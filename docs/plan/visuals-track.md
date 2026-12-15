@@ -12,6 +12,29 @@ The first six changes have landed and await visual acceptance. Continue with the
 - For place changes, link the proofread zone and location briefs, decisions, room evidence and whole-place captures. Track unresolved player observations separately from approved changes.
 - For controls, change an effect and reopen Graphics. The displayed value and resulting environment must agree. Changing presets must not leave an undisclosed expensive effect active.
 
+- In Tharbad and Ost-in-Edhil, follow a street across the last detailed room to the adjoining land. No bare rectangles, sudden loss of surface detail or repeated steps reveal the room grid.
+- Follow a natural bank from above and at a low angle. The land silhouette and waterline agree through bends and under bridges. Painted edges over square geometry fail.
+- Straight built quays, retaining walls and paving retain their alignment. Floors, exits, bridge clearance, water levels at crossings and room selection remain usable from both storeys.
+
+## City ground and water
+
+The user assigned this work to graphics on 2026-12-15. Start with [ground and relief](../tasks/backlog/features/FEAT.259.md), then [riverbanks and water](../tasks/backlog/features/FEAT.260.md). Agree on the shared bank edge before building either mesh. Test the general rules on both cities. Do not hide defects with buildings, fog, vegetation or a shorter draw distance.
+
+The Prancing Pony screenshot belongs to the inn layout repair (FIX.1172), outside this comparison. The [ruined buildings west of Cobblestone Street](../tasks/backlog/mapedits/MAPEDIT.580.md) are a separate placement request. Judge the exposed ground independently of what eventually stands on it.
+
+### Repeatable views
+
+Use these capture console views at hour 13, Forward+, 1280 × 800. The December 15 development captures at `d6cc41207c` locate defects. Repeat on the implementation base and candidate with matching weather and zoom. Include a normal play view and a continuous zoom through each changed edge.
+
+```text
+@hour 13
+tharbad:11530:orbit:25:0.91:72
+greyflood:11595:orbit:55:0.71:42
+bluff:13246:orbit:25:0.88:65
+ost:13303:orbit:315:0.92:90
+river:13375:orbit:40:0.95:75
+```
+
 ## Original baseline, 2026-12-13
 
 The following gaps describe the starting point of FEAT.609 (lighting proof of concept).

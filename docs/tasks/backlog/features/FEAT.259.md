@@ -6,28 +6,40 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+verification: {"visual": "Ground detail and natural slopes continue beyond streets while built edges remain sharp", "scenario": "Cross thresholds and switch storeys without gaps or buried paving"}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "Round-trip mixed ground and compare a slope with a retaining wall in the mesh fixture"
+deep_check: "Rebake and compare street edges, footing, storeys and fallback in both cities"
 ---
 
-# FEAT.259 — Instance land 2: ground classes per point and textured ground and faces in frame land
+# FEAT.259 — City terrain between rooms and beyond streets in Tharbad and Ost-in-Edhil
+
 ## Goal and scope
 
-Step 4 of the study's order (bake+game, M): ground classes per point (a bake plane, frame_land.bin schema 3) and textured ground in
-src/runtime/world/frame_land.gd from ground_surface.gdshaderinc (grass, brush, forest floor) and mountain_surface.gdshaderinc with
-assets/mountain textures (rock, scree, snow); the faces in textured rock, not today's flat debug-like colours; class borders blended along
-edge_wander lines. Today the frame ground is flat vertex-coloured quads, not by room terrain (study §3).
+The user, 2026-12-15, reported “the ugly terrain blocks, also in the cities” and “the empty spots, water, blocks right outside etc.” They excluded the Prancing Pony picture and redirected the comparison to Ost-in-Edhil and Tharbad.
+
+At Tharbad 11530 the paved street borders a flat olive rectangle. At Ost-in-Edhil 13246 the detailed ground stops abruptly. At 13303 check exposed ground between ruins. Trace each visible surface before changing it. Keep building placement and the inn layout separate.
+
+FrameLand draws broad soil tints on flat runs and upright faces at height changes. InstanceSurround supplies DETAIL_NONE. Carry the local ground class through the bake, blend soil, grass, gravel and rock into the adjoining room and shape natural slopes across grid boundaries. Keep steep authored cuts. FEAT.260 owns the shoreline and water.
+
+Preserve frame.land_height and frame.land_rock in bake/side_pieces/frame_land.py (make and inside_rock). Register any new ground classification once. The November schema number and shader names are proposals. Check the current file reader, reuse existing terrain materials and measure bake time and bytes per frame.
 
 ## Acceptance
 
-- No class border along a straight cell line for more than 1 cell.
-- No debug-coloured face material in a frame.
-- The bake time and size per frame are noted in the hand-over.
+- At 11530 the open plot has a legible ground surface up to the paving. No plain rectangular patch or soil drawn over the street remains.
+- At 13246 and 13303 grain and ground cover continue past the last detailed room. No natural material boundary follows a straight grid line for more than one cell.
+- In profile, a natural incline crosses cell edges without a repeated flat tread and vertical riser. Exposed faces show their earth or rock material, including at the bluff.
+- Built steps, walls and foundations keep their intended edges. Walking both ways across a threshold leaves no gaps, buried paving, floating props or flicker when changing storey.
+- Compare frame size and bake time with the same input before and after. Record the fallback appearance and frame cost under the track checks.
 
 ## Validation
 
-preview_bake.sh with one capture of Tharbad 11530 and Ost-in-Edhil 13246 (study views); a python check of the class plane's borders;
-quick_gate.
+Capture rooms: 11530 13246 13303
+
+Extend tests/test_frame_land.py with adjacent ground classes, a diagonal slope and a built retaining edge. Check class round trip, boundary runs and unchanged room footing. Extend frame_land_made_up_smoke to inspect the actual mesh across the slope and the retained wall. Run instance_surround_smoke for the fallback without frame land. Use the [matched views](../../../plan/visuals-track.md#repeatable-views) to inspect seams that data tests cannot see.
 
 ## Decisions and evidence
+
 
 Source: the instance land study `storage-notes/instance-land-2026-11-12/REPORT.md` (ThinkPad worker, 2026-11-12; design calls by Fable, user asleep), its BEFORE captures
 `storage-notes/instance-land-2026-11-12/captures/<room>-play.png` and `-wide.png` (1732, 1618, 1651, 11530, 11595, 7989, 13246, 37364, 37571) and its plan-view mock-ups
@@ -37,9 +49,4 @@ clipmap is not reusable (another lattice, world-box textures).
 
 ## Handoff / resume
 
-Updated: 2026-11-12 (Europe/Berlin)
-Commit: none
-Implemented: nothing yet
-Validation: none yet
-Next action: after FEAT.258: the class plane in frame_land.py, then frame_land.gd's textured ground
-Blockers / unverified: none
+2026-12-15. Refined for the [Improving visuals track](../../../plan/visuals-track.md#city-ground-and-water). Open for implementation. Check FEAT.258 coastal inputs before changing shared shore data. Hand the common bank boundary to FEAT.260.
