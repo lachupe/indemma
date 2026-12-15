@@ -577,9 +577,30 @@ def topics_of(events: list[dict]) -> dict[str, dict]:
 def notes_of(events: list[dict]) -> dict[str, list[dict]]:
     found: dict[str, list[dict]] = {}
     for event in reversed(status_messages.Messages(events).reports()):
-        if event["kind"] == "note" and event.get("topic"):
+        if event["kind"] == "note" and event.get("topic") and event.get("actor") != "tool":
             found.setdefault(event["topic"], []).append(event)
     return found
+
+
+def topic_handoffs(events: list[dict]) -> dict[str, dict]:
+    current = {}
+    for entry in events:
+        if entry["kind"] != "note" or not entry.get("topic") or entry.get("actor") == "tool":
+            continue
+        key = entry["topic"].casefold()
+        old = current.get(key, {})
+        if (bool(entry.get("handoff")), entry["at"]) >= (bool(old.get("handoff")), old.get("at", "")):
+            current[key] = entry
+    return current
+
+
+def handoff_line(entry: dict) -> str:
+    label = "Handover" if entry.get("handoff") else "Earlier note"
+    place = " ".join(x for x in (entry.get("about"), entry.get("branch"), entry.get("sha", "")[:10]) if x)
+    text = " ".join(entry.get("text", "").split())
+    if len(text) > 600:
+        text = text[:597] + "…"
+    return " · ".join(x for x in (label, entry["topic"], entry["at"], status_messages.sender_of(entry), place, text) if x)
 
 
 def clock(text: str) -> str:
@@ -621,10 +642,14 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
             out.extend(f"      {question}" for question in row.get("asked", []))
         if len(found) > rows:
             out.append(f"    and {len(found) - rows} more")
-    out.append("\n== tickets (gate passed = package; picture-verified = user; accepted = closed)")
-    out.append(f"  {'':10}" + "".join(f"{c:>8}" for c in COLUMNS))
+    out.append("\n== tickets (package = gated, user = awaiting acceptance, closed = done or superseded)")
+    columns = ["open", "aside", *COLUMNS[1:]]
+    out.append(f"  {'':10}" + "".join(f"{c:>8}" for c in columns))
+    aside = set_aside(board["records"])
     for kind, row in counts(board["records"]).items():
-        out.append(f"  {KINDS[kind]:10}" + "".join(f"{row[c]:>8}" for c in COLUMNS))
+        row["aside"] = aside[kind]
+        row["open"] -= row["aside"]
+        out.append(f"  {KINDS[kind]:10}" + "".join(f"{row[c]:>8}" for c in columns))
     out.append("\n== machines")
     for snapshot in board["machines"]:
         seen = relative(status_store.moment(snapshot["at"]), now)

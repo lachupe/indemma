@@ -4,9 +4,7 @@ checked: 2026-12-01
 ---
 # Commands manual
 
-Every command here exists and behaves as the page says (checked against each script's own usage text, 2026-10-24).
-No wrapper tool stands behind it: the user chose a manual with worked examples over new kit tools (K1/K2 of
-`docs/tasks/optimize/PLAN.md`). When a script's header and a page disagree, the script wins; fix the page.
+Start with the command for your role. Check the script and flag any mismatch with a decision or procedure.
 
 Each section: what for, the command, an example with real arguments, what you see, common traps. Run everything from
 the worktree root. Machine limits come from `tools/machine.sh --show`, never from numbers typed here.

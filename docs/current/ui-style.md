@@ -4,16 +4,10 @@ checked: 2026-12-03
 ---
 # UI and UX guide
 
-The one guide for the client's interface: how it scales, its type, colours, spacing, separators, buttons and their
-highlights, click feedback, tooltips, windows and their sizes, lists and tables, how data is shown, icons, motion, and
-who owns each region of the HUD. It comes from the Fable reviews of 2026-11-12 (the HUD), 2026-12-01 (the dialogs)
-and 2026-12-03 (this one, on main 1696a6c70; findings in `<storage>/ux-1203/FINDINGS.md`). Rules come first, each
-with its number; examples after. Where the code and this page disagree, the code is today and this page is the
-target; a change to a rule here needs the user's word. The six open questions of that review were decided by Fable on
-2026-12-03 while the user was away (ADR 0224-0227, section 16); the user may overturn any of them.
+This guide describes the intended interface. Check [HUD and input](hud-and-input.md) for implementation
+and the [decision index](../adr/INDEX.md) for later changes.
 
-The user, 2026-12-03: "I want a clean, crisp interface with no bullshit and still great looks." Read as five tests
-that every control, window and line of text must pass:
+Apply these five checks to each control, window and line of text.
 
 1. **It is data or a control.** No decoration, no restating, no developer's word, no sentence where a figure does.
 2. **It is shown, not written.** A quantity is a bar, a figure in a column or a coloured state word; prose only where
@@ -25,7 +19,7 @@ that every control, window and line of text must pass:
 
 Standing choices that win over this page ([decisions](../decisions/current-project-decisions.md),
 [HUD and input](hud-and-input.md)): a muted, Tolkien-like look; readability over atmosphere; every window stands in
-the window area right of the player's frame and its HP bars, which it never covers (ADR 0235, superseding 0016 and 0194); the
+the area outside the protected left and bottom HUD regions (ADR 0344). The
 Log's "(auto: ...)" lines and the room card's Drawn/Missing lines stay; effects are split by ADR 0191; letter keys are
 for play (ADR 0117). Three older choices met the user's words of 2026-12-03 and were decided anew (section 16): tooltips in play (ADR 0226
 supersedes ADR 0115 in part), the windows' larger type (ADR 0224 supersedes ADR 0195's numbers), and the interface
@@ -64,7 +58,7 @@ size outside the type scale exists.
 
 Window controls keep the 28 px target (`WINDOW_HIT`).
 
-2.3 **A list row is SMALL, never BODY** (the user, 2026-12-03: "Char seletion screen uses too big font imho"): the
+2.3 **A list row is SMALL, never BODY**: the
 name in `title` colour at SMALL, the other columns at SMALL in `text`, metadata at TINY in `text_dim`. Emphasis in a
 row is colour and weight, never a larger size.
 
@@ -125,9 +119,9 @@ faint ground of its own colour (0.22) with an edge of it (0.55). Rules 3.2 (1) a
 font, size and everything else follow this page. OB, DB and PB keep their own hues too (`figure_ob` `figure_db`
 `figure_pb`, a rise or fall `figure_rose` / `figure_fell`).
 
-**Read at a glance over daylight** (the user, 2026-11-12: "Yes, make them stand out"): the status line's words,
+**Read at a glance over daylight**: the status line's words,
 figures and letters and the hero's name carry a 4 px dark outline (`glance_outline`, `HudStyle.glance()`) and stand
-on a corner ground, darker rather than brighter ink (the user, 2026-11-12: "Gradually more dark"):
+on a corner ground, darker rather than brighter ink:
 `HudStyle.corner_ground(control, corner, reach_down, alpha, hold, pad, bleed)`, the token `surface_corner`, darkest in
 the screen corner the block stands in, running on to the screen's edges there (`bleed`) and easing out over a tail past
 the block (`pad`). The figures' freshness fades no lower than 0.72.
@@ -157,10 +151,8 @@ groups inside a window have no frame of their own.
 
 ## 5. Buttons and their states
 
-The user, 2026-12-03: "I liked buttons highlights for example.", and later the same day: "I actually was talking
-about one change previous review introduced - highlighting "default" or "agreeable" choice" (ADR 0227, amended). The
-highlight the user meant is the **default mark**: the standing 1 px `focus` edge on a dialog's default or agreeable
-choice (Play online, Play Idwar, Rent and log off, Buy, Practise, Continue, Save), shown at rest, before the pointer
+The **default mark** (ADR 0227) is the standing 1 px `focus` edge on a dialog's default or agreeable
+choice (Play online, Play [character], Rent and log off, Buy, Practise, Continue, Save), shown at rest, before the pointer
 comes. Every window and dialog with such a choice marks it, and only through `HudStyle.set_role(button, &"primary")`
 (or `HudStyle.window_button(..., &"primary")`): the `WindowPrimary` theme variation draws it; no window copies the
 look. A disabled default keeps a faint edge (the edge at half strength), so the default still reads while it waits
@@ -193,7 +185,7 @@ a window: no `add_theme_stylebox_override("hover", ...)` outside `hud_style.gd` 
 irreversible loss only (Quit, Delete, Reset keys). Enter = primary where the dialog holds the keyboard; in play the
 command line keeps Enter and a window takes the mouse and Escape only. Escape = dismiss.
 
-5.5 A primary is named for its outcome beside what it acts on ("Buy 3 · 4s 20c", "Play Idwar", "Rent and log off");
+5.5 A primary is named for its outcome beside what it acts on ("Buy 3 · 4s 20c", "Play [character]", "Rent and log off");
 never "OK", "Apply", "Submit". A button that opens a further step ends in "…".
 
 5.6 A button never changes width while it shows: its least width is the widest of its words
@@ -232,12 +224,8 @@ answered yet").
 
 ## 7. Tooltips
 
-*(ADR 0226, superseding ADR 0115's "No need for extra tooltips in non-editor mode" in part: the code carried about 50
-`tooltip_text` lines in play, and the user, 2026-12-03, lists "Tooltips" among the wanted improvements. Tooltips are
-allowed in play, but only to name things. Amended by the user the same day: "Actually i'd like to keep things like item
-stats, spells info, additional effect info and may be some more. For the normal UI - i am fine. Possibly we need to
-remove the tooltip that shows info where the props came from. Keep that for the room info details": game information
-explains, see 7.5.)*
+ADR 0226 amends ADR 0115. A control can have a short label or a disabled reason.
+Game information can include details such as item stats or spell effects. Asset sources belong in room details.
 
 7.1 One tooltip look (the theme's `TooltipPanel`): `surface_window` ground, 1 px `outline`, radius 4, padding 8 x 4,
 SMALL `text`, at most 2 lines of 40 characters (a game-information hover, 7.5, as long as its facts need). It appears after 0.5 s at rest, 8 px below the pointer, flipped to stay
@@ -291,11 +279,10 @@ Start and service window sections and actions stay visible down to the minimum l
 Variable-length lists scroll inside their own panes (`HudStyle.scroll_body()`). A list uses the space its rows need
 up to the room left by the other controls, and a window never scrolls sideways.
 
-8.4 **A window never covers what the player needs:** in play, the player's frame with its HP bars, the action bar,
-the lower right, the minimap and the loading line; before a character is in, another window's rows or its primary
-button. Windows stand in the one window area (ADR 0235, the user 2026-12-03: "Let inventory dialog take more space.
-Allow all dialogs to take space up to avatars HP bars."): `Hud.window_area()`, through `Hud.dialog_region()`; it may
-cover the room info panel. The sheet (the inventory) fills the larger side of it (`Hud.largest_area()`).
+8.4 **Keep the room and controls visible.** Dialogs stay to the right of the avatar, Room Info,
+Log and any open left panels, above the action and Stats bars. They may overlap the minimap.
+Inventory and the character sheet fill the available sheet area (ADR 0344).
+Before login, keep other windows' rows and primary buttons accessible.
 
 8.5 **Details stand to the right** of the list they describe wherever the window is at least 720 wide (the user,
 2026-12-03: "Info for character appears BELOW, while there is plenty of space to the right"): list pane, a vertical
@@ -305,8 +292,7 @@ rule, a details pane 280-360 wide with its own actions at its foot. Narrower, th
 tabs of one window); a confirmation is a step inside its window (body swapped, foot swapped), never a second window
 over it.
 
-8.7 **The loading panel's place** (the user, 2026-12-03: "The window is covered by shader loading status. Shader
-loading may be wider, take less vertical space"): one line at the very bottom edge of the screen, full width less 12
+8.7 **The loading panel's place**: one line at the very bottom edge of the screen, full width less 12
 either side, 28 high: `[title · percent] [bar, expanding] [what is compiling, dim] [seconds] [Details]`. It is not a
 window and never stands over one. In play ("Settling · you can move") it is the same one line, at most 560 wide, over
 the action block (never over the bar or the lower right), gone 4 s after it is ready (ADR 0227); which form shows is
@@ -343,8 +329,7 @@ scanned ("● in the game", "ready", "wait 4 min", "retired"; the character list
 exceptions take colour.
 
 9.5 **Show what the source shows.** A list made from MUME's own list keeps every column of it that a player
-decides by (the user, 2026-12-03: "dropped important information from the original list - last login, retired or
-not"); a column is dropped only when it is in the details pane and never needed to choose between rows.
+uses to choose an entry, including last login and retirement status. In particular, a column is dropped only when it is in the details pane and never needed to choose between rows.
 
 9.6 Tools stand over the list in one row: search (expanding, with a "×" to clear) left, then filters, then actions
 that are not about one row (Refresh, Create…) right. Sorting is by the column heads, not by a row of buttons. The
@@ -430,8 +415,7 @@ leaves no gap. The troubles' column grows upward from the figures to 12 under th
 13.3 **The avatar's bar is one component**: the good effects' row is a child of `UnitFrame`, sized by it; the frame
 is laid out once per layout and reports its height.
 
-**Corner grounds** (FEAT.266; the user, 2026-11-12: "Gradually more dark and place most important things closer to the
-corners"). One layer, `HudCorners`, draws them under every corner block:
+**Corner grounds** (FEAT.266). One layer, `HudCorners`, draws them under every corner block:
 
 | Block | Corner | Alpha | Note |
 |---|---|---|---|
@@ -475,10 +459,10 @@ words in `warning`. An empty list is one short line with its frame hidden (`Acti
 stays as it was while its action is pending. tests/action_receipt_smoke.gd holds the rules.
 
 **Laid out by task** (FEAT.434, the dialogs review page 4; FIX.820): the inventory's doll always stands beside the
-carried list, in every size, tab and state (the user, 2026-12-03: "I wanted character silhoute to always be there");
+carried list, in every size, tab and state;
 dragging onto the doll wears, off it removes. A narrow sheet shrinks both columns to their least widths
 (`InventoryWindow.DOLL_LEAST`, `CARRIED_LEAST`; the list's tool rows wrap); narrower still the sheet runs on over the
-minimap, never over the player's frame (ADR 0235). FEAT.434's Equipment / Carried switch is gone. The Ground is a labelled drawer ("Ground (4) ▾"). An action names its source, destination and amount before
+minimap, outside the protected HUD area (ADR 0344). FEAT.434's Equipment / Carried switch is gone. The Ground is a labelled drawer ("Ground (4) ▾"). An action names its source, destination and amount before
 it goes: the chooser's title names the item, its line "item → destination", its button Wear here, Move here, Pour here
 or Give N; Get all names its count and container ("Get all 5 from Pouch"), Grab all its count; Cancel remaining names
 the steps left, in `warning`, apart from the sheet's "×". The character sheet leads with name, level, class and vitals,
@@ -498,9 +482,7 @@ from a window's own constant)*.
 
 ## 16. Decisions behind this page
 
-The review's six questions (`<storage>/ux-1203/FINDINGS.md`, "Questions for the user") were decided by Fable on
-2026-12-03 while the user was away (the user: "fable is decider for complicated things"); the user may overturn any of
-them, and each stands in FEAT.475's "Question for the user" until the user has looked.
+The interface review decisions are recorded in FEAT.475 and the linked ADRs. Later amendments take precedence.
 
 | Question | Decision | ADR |
 |---|---|---|

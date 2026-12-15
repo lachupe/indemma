@@ -14,7 +14,7 @@ test/gate round; fix tests; hand over. No preview or gate per small step.
 Per-step previews and gates cost hours and quota while the block waits.
 
 ## Consequences
-Supersedes [0048](0048-preview-bake-before-hand-over.md); refined by [0070](0070-pictures-then-tests.md).
+Supersedes [0048](archive/0048-preview-bake-before-hand-over.md); refined by [0070](0070-pictures-then-tests.md).
 
 ## Sources
 The coordinator's notes, 2026-11-11.

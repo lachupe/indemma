@@ -25,6 +25,8 @@ HELPER = str(ROOT / "tools" / "godot_slot.sh")
 class GodotSlot(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix="godot-slot-test-"))
+        self.board = self.root / "board"
+        subprocess.run(["git", "init", "-q", str(self.board)], check=True)
         self.slots = self.root / "slots"
         self.thermal = self.root / "thermal"
         self.bin = self.root / "bin"
@@ -50,7 +52,7 @@ class GodotSlot(unittest.TestCase):
         self.conf = self.root / "machine.conf"
         self.settings = {}
         self.env.update(
-            PATH=f"{self.bin}:{self.env['PATH']}", GODOT_SLOT_DIR=str(self.slots), MUME_MACHINE_CONF=str(self.conf),
+            INDEMMA_STATUS_REPO=str(self.board), PATH=f"{self.bin}:{self.env['PATH']}", GODOT_SLOT_DIR=str(self.slots), MUME_MACHINE_CONF=str(self.conf),
             GODOT_SLOT_THERMAL_DIR=str(self.thermal), GODOT_SLOT_LOAD="100000", GODOT_SLOT_MEM_GB="0", GODOT_SLOT_GB="0",
             STAGGER="0", GODOT_SLOT_POLL="0.1", GODOT_SLOT_WAIT="30", WORK_SLICE="0", GODOT_SLOT_PLAYER="0",
             GODOT_SLOT_PRESSURE=str(self.pressure), GODOT_SLOT_CGROUP=str(self.root / "cgroup"), SCRATCH=str(self.root))
@@ -834,34 +836,33 @@ class GodotSlot(unittest.TestCase):
         idle = subprocess.run([HELPER, "--package-wait"], env=self.env, capture_output=True, text=True, timeout=20)
         self.assertEqual(idle.returncode, 0)
 
+    def notices(self):
+        events = [json.loads(line) for path in self.board.glob("events/*/*.jsonl") for line in path.read_text().splitlines()]
+        return " ".join(e["text"] for e in events if e.get("to") == "coordinator" and e["topic"] == "slots")
+
     def test_a_waiting_package_stops_a_hung_light_job(self):
         self.limit(1)
-        channel = self.root / "FROM-LAPTOP.md"
-        channel.write_text("# channel\n")
         job = self.start("sleep", "40", GODOT_SLOT_TIMEOUT="3000", GODOT_SLOT_TIMEOUT_MAX="100000")
         time.sleep(2.5)
         package = self.package_up()
-        mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid), GODOT_SLOT_TIMEOUT_MAX="1",
-                           GODOT_SLOT_CHANNEL=str(channel))
+        mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid), GODOT_SLOT_TIMEOUT_MAX="1")
         self.finish(job, mine, within=40)
         self.assertNotEqual(job.returncode, 0)
         self.assertEqual(mine.returncode, 0)
-        self.assertIn("HANG: stopped", channel.read_text())
-        self.assertIn("for package pkg", channel.read_text())
+        self.assertIn("HANG: stopped", self.notices())
+        self.assertIn("for package pkg", self.notices())
         self.assertIn("HANG: stopped", (self.slots / "runs.log").read_text())
         package.kill()
 
     def test_a_waiting_package_leaves_a_young_light_job_alone(self):
         self.limit(1)
-        channel = self.root / "FROM-LAPTOP.md"
-        channel.write_text("# channel\n")
         job = self.marked("young", 2.0)
         time.sleep(0.4)
         package = self.package_up()
-        mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid), GODOT_SLOT_CHANNEL=str(channel))
+        mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid))
         self.finish(job, mine)
         self.assertEqual(job.returncode, 0)
-        self.assertNotIn("HANG", channel.read_text())
+        self.assertNotIn("HANG", self.notices())
         self.assertGreaterEqual(self.events()[("pkgjob", "start")], self.events()[("young", "end")])
         package.kill()
 
@@ -869,8 +870,6 @@ class GodotSlot(unittest.TestCase):
         """2026-12-04: the stopper read the helper's age, so a job that waited 3501.7 s and ran 36.9 s was stopped as
         "running 3537 s" the moment it got its slot. The age is the command's, since it got its slot."""
         self.limit(1)
-        channel = self.root / "FROM-LAPTOP.md"
-        channel.write_text("# channel\n")
         meminfo = self.root / "meminfo"
         meminfo.write_text("MemTotal: 104857600 kB\nMemAvailable: 0 kB\n")
         # It waits 5 s in line (too little memory), longer than the package's cap of 4 s, then runs 3 s.
@@ -882,27 +881,24 @@ class GodotSlot(unittest.TestCase):
             self.assertLess(time.time(), deadline, "the job never started")
             time.sleep(0.02)
         package = self.package_up()
-        mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid), GODOT_SLOT_TIMEOUT_MAX="4",
-                           GODOT_SLOT_CHANNEL=str(channel))
+        mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid), GODOT_SLOT_TIMEOUT_MAX="4")
         self.finish(job, mine, within=40)
         self.assertEqual(job.returncode, 0, job.stderr.read())
         self.assertEqual(mine.returncode, 0)
-        self.assertNotIn("HANG", channel.read_text())
+        self.assertNotIn("HANG", self.notices())
         package.kill()
 
     def test_a_waiting_package_stops_an_exclusive_waiter_that_holds_slots(self):
         self.limit(1)
-        channel = self.root / "FROM-LAPTOP.md"
-        channel.write_text("# channel\n")
         # An older copy of the script: an --exclusive waiter that holds a slot and has not started its command.
         holder = subprocess.Popen(["bash", "-c", f'exec 9>> "{self.slots}/slot.0"; flock -n 9; exec -a "godot_slot.sh --exclusive fake" sleep 40'],
                                   env=self.env)
         self.started.append(holder)
         time.sleep(0.5)
         package = self.package_up()
-        mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid), GODOT_SLOT_CHANNEL=str(channel))
+        mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid))
         self.finish(mine, holder, within=40)
-        self.assertIn("an --exclusive waiter holding slots", channel.read_text())
+        self.assertIn("an --exclusive waiter holding slots", self.notices())
         package.kill()
 
     @unittest.skipUnless(shutil.which("taskset"), "no taskset")

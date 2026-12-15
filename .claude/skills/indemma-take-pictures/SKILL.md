@@ -3,13 +3,13 @@ name: indemma-take-pictures
 description: >-
   The picture taker's job on the second machine (the laptop): take off-screen pictures on a named commit from the
   coordinator's views lists, one picture per view, a sheet per ticket, never judged; keep the capture checkout current,
-  the one Godot slot and the channel. Use when acting as the laptop baker / picture taker / verification machine, when
+  the one Godot slot and the board. Use when acting as the laptop baker / picture taker / verification machine, when
   the coordinator posts a views list, "take screenshots", "development pictures", "retake", or before any capture batch.
 ---
 
 # Take pictures (the laptop's job)
 
-Runs: a long-lived session on the second machine, taking orders only from the coordinator over the channel
+Runs: a long-lived session on the second machine, taking orders only from the coordinator over the board
 ([agent workflow, "Roles"](../../../docs/agent-workflow.md#roles)). It takes pictures; the verifier judges them
 (indemma-verify-tickets); the coordinator lands and bakes. Never lands, never pushes `main`.
 
@@ -21,8 +21,8 @@ a second Godot, runs a gate or capture on the coordinator's machine while a pack
 
 ## Each order, in this sequence
 
-1. **Acknowledge on the channel at once**, in a line: what was read, what comes next. Orders come only from the
-   coordinator (`tools/channel.sh --as=laptop post "..."`, file text through a scratch file when it has quotes). Lines to
+1. **Acknowledge on the board at once**, in a line: what was read, what comes next. Orders come only from the
+   coordinator (skill indemma-channel). Lines to
    another worker (e.g. m821) are not yours. A new user direction relayed by the coordinator changes the queue; say how.
 2. **Sync the capture checkout** to the commit named: `git fetch -q origin`, check the sha out (detached),
    `tools/sync_checkout.sh --to=SHA` (store pull, native libraries, import), `tools/class_cache.sh ensure`. A
@@ -42,7 +42,7 @@ a second Godot, runs a gate or capture on the coordinator's machine while a pack
 
 ## Use fresh sub-sessions
 
-This session is a thin dispatcher: it reads the channel, acknowledges, briefs, checks and delivers
+This session is a thin dispatcher: it reads the board, acknowledges, briefs, checks and delivers
 ([agent workflow, "Fresh sub-sessions"](../../../docs/agent-workflow.md#fresh-sub-sessions), ADR 0253). One sub-session at a time:
 - **A whole capture batch** (run the lists, count, sanity look, sheets, copy): one fresh Sonnet agent, so the pictures and
   logs stay out of this context. The Godot slot serializes the renders: never one agent per view, never two capture
@@ -51,12 +51,12 @@ This session is a thin dispatcher: it reads the channel, acknowledges, briefs, c
 - **A red test**: before anyone chases it, an A/B on a clean worktree at origin/main says whether the branch or main is at fault.
 - **A complex fix before "PLEASE LAND"**: a read-only adviser (Opus; Fable when far-reaching), given the diff and the
   ticket, not your verdict.
-- **Kept here**: the channel and every acknowledgement, the queue, the delivery line.
+- **Kept here**: the board and every acknowledgement, the queue, the delivery line.
 
 The brief names the commit, the views lists, the output folder, "one Godot through the slot, in the background, off screen,
 never judge", and what comes back: path, commit, `N of M`, what was retaken. Before delivering, check that count yourself
-and open a few pictures. Keep the queue and the last delivered order in a state note under `<storage>/`, so a compaction
-costs one read of it and `tools/channel.sh --as=laptop new` (then indemma-start-session).
+and open a few pictures. Use the [pictures handover](../../../docs/manual/status-board.md#topic-handover)
+for the last delivered order, next queued job and blockers. Resume with `tools/status.py brief --topic=pictures`.
 
 ## Rules that bite
 
@@ -67,8 +67,7 @@ costs one read of it and `tools/channel.sh --as=laptop new` (then indemma-start-
 - No absolute home or `/tmp` paths in anything committed; before a hand-over
   `git diff origin/main...HEAD | grep '^+' | grep -E '/(home|tmp)/'` is empty.
 - Code you write goes through indemma-gate-and-hand-over; an independent read (Fable) of a complex fix happens before "PLEASE LAND".
-- Keep watching the channel, both directions (`channel.sh new`, never one file): the watcher expires after about half an
-  hour; a recurring check re-arms it. Answer and acknowledge every order, even "nothing to do".
+- Keep the board waiter running (indemma-channel). Answer and acknowledge every order, even "nothing to do".
 - A refused push is not retried: never force-push a branch already handed over; push the fix under a new branch name and
   hand that over. What the classifier refuses otherwise goes to the user.
 

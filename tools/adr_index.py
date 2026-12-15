@@ -2,7 +2,7 @@
 """docs/adr/INDEX.md: the entry lines are written by hand (one per ADR, in their section), the "By tag" lists are generated.
 
     tools/adr_index.py build     rewrite the "By tag" lists from the tags on the entry lines
-    tools/adr_index.py check     exit 1 when the file differs from what build would write
+    tools/adr_index.py check     check tags and coverage of current and archived records
     tools/adr_index.py reserve "title"   the next ADR number, reserved on origin for everyone (refs/tickets/ADR.NNNN, the tickets'
                                  own atomic counter: a number pushed once is never handed out again); prints NNNN-kebab-title.md
     tools/adr_index.py dupes     exit 1 when two ADR files share a number across origin/main and this checkout (the gate's check)
@@ -109,7 +109,7 @@ def merge_texts(base, ours, theirs):
     result = {}
     for num in order:
         value = three_way(b.get(num), o.get(num), t.get(num), f"ADR {num}")
-        if value is not None:  # deleted on one side and untouched on the other: gone
+        if value is not None:
             result[num] = value
     return render(merged.stdout.split("\n"), result)
 
@@ -132,9 +132,42 @@ def numbered_files(names):
     return {num: sorted(files) for num, files in by.items()}
 
 
+def coverage_errors(folder):
+    records = {}
+    errors = []
+    for directory, index in ((folder, "INDEX.md"), (folder / "archive", "README.md")):
+        files = {path.name for path in directory.glob("*.md") if ADR_FILE.fullmatch(path.name)}
+        listed = set()
+        page = directory / index
+        lines = page.read_text().splitlines() if page.is_file() else []
+        for line in lines:
+            if match := ENTRY.match(line):
+                number = match[1]
+                target = re.search(r"\]\(([^)]+)\) · ", line)
+                if not target or target[1] not in files or not target[1].startswith(number + "-"):
+                    errors.append(f"{page}: invalid target for ADR {number}")
+                    continue
+                if number in records:
+                    errors.append(f"{page}: duplicate ADR {number}")
+                records[number] = line
+                listed.add(target[1])
+        for name in sorted(files - listed):
+            errors.append(f"{page}: missing {name}")
+    for number, line in records.items():
+        for successor in successors(line):
+            if successor not in records:
+                errors.append(f"ADR {number}: missing successor {successor}")
+    return errors
+
+
+def successors(line):
+    status = line.partition(" · ")[2].partition(" · ")[0]
+    return re.findall(r"\b\d{4}\b", status.partition(" by ")[2])
+
+
 def origin_files(ref="origin/main"):
-    out = subprocess.run(["git", "ls-tree", "--name-only", f"{ref}:docs/adr"], capture_output=True, text=True)
-    return out.stdout.split() if out.returncode == 0 else []
+    out = subprocess.run(["git", "ls-tree", "-r", "--name-only", f"{ref}:docs/adr"], capture_output=True, text=True)
+    return [Path(name).name for name in out.stdout.splitlines()] if out.returncode == 0 else []
 
 
 def branch_files(ref="origin/main"):
@@ -162,7 +195,7 @@ def reserve(title):
     every origin branch and here and every number reserved before. Returns the file name to write."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import task_index
-    local = [p.name for p in Path("docs/adr").glob("*.md")]
+    local = [p.name for p in Path("docs/adr").rglob("*.md")]
 
     def candidate(reserved):
         taken = set(numbered_files(origin_files() + local)) | set(reserved) | set(task_index.remote_numbers("ADR", Path.cwd()))
@@ -179,10 +212,12 @@ def main(argv):
         text = path.read_text()
         new = rebuild(text)
         if mode == "check":
+            errors = coverage_errors(path.parent)
             if new != text:
-                print(f"adr_index: {INDEX} is not what `tools/adr_index.py build` writes", file=sys.stderr)
-                return 1
-            return 0
+                errors.append(f"{INDEX} needs `tools/adr_index.py build`")
+            for error in errors:
+                print(f"adr_index: {error}", file=sys.stderr)
+            return int(bool(errors))
         path.write_text(new)
         return 0
     if mode == "reserve":

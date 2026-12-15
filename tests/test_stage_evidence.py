@@ -3,7 +3,7 @@
 Every active record at `shots`, `live` or `user` carries `landed:` (a landed `Fixes:` trailer, tools/land_stages.py) or
 `proven:` (its named tests passed on main, tools/verify_tickets.py prove; never a map edit) naming an ancestor of HEAD, or
 at `user` the one-time `verified_before` of the 2026-12-02 page; no stage note is a sweep's word. Ratchet 0. Then the
-tools that write that evidence, on scratch records: prove and tools/unstage_sweeps.py.
+tools that write that evidence, on scratch records: landed test proofs.
 
     python3 -m unittest tests/test_stage_evidence.py
 """
@@ -17,14 +17,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 import task_index  # noqa: E402
-import unstage_sweeps  # noqa: E402
+import land_stages
 import verify_tickets  # noqa: E402
 from test_accept import write_record  # noqa: E402
 
 
-
-# FIX.791 step 10: a landing queues its tickets for pictures under <storage>/verify-queue; these tests land fixture commits,
-# so storage is a scratch folder (subprocesses inherit it), never the machine's own.
 _STORAGE = None
 
 
@@ -84,9 +81,38 @@ class Scratch(unittest.TestCase):
         return next(r for r in task_index.load(self.root) if r["id"] == ident)
 
 
+    def landed_for_proof(self, ident):
+        row = self.record(ident)
+        tests = land_stages.tests_of((self.root / row["path"]).read_text())
+        task_index.set_landed(self.root, row, git(self.root, "rev-parse", "HEAD")[:12] + " 2026-12-02")
+        task_index.set_field(self.root, self.record(ident), "stage", "shots")
+        task_index.set_field(self.root, self.record(ident), land_stages.PROVE_FIELD, ",".join(tests))
+        git(self.root, "commit", "-qam", "landing evidence")
+        git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
+
+
 class ProveTest(Scratch):
+    def setUp(self):
+        super().setUp()
+        self.landed_for_proof("FIX.4")
+
+    def test_a_named_test_cannot_close_a_player_ticket(self):
+        path = self.root / self.record("FIX.1")["path"]
+        path.write_text(path.read_text() + "Validation: test_y.py\n")
+        task_index.set_landed(self.root, self.record("FIX.1"), git(self.root, "rev-parse", "HEAD")[:12] + " 2026-12-02")
+        git(self.root, "commit", "-qam", "visible fix")
+        git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
+        with self.assertRaisesRegex(ValueError, "prove_by"):
+            verify_tickets.prove("FIX.1", self.root, runner=lambda *_: True)
+        self.assertEqual(self.record("FIX.1")["stage"], "shots")
+
+    def test_local_changes_cannot_shorten_the_required_checks(self):
+        path = self.root / self.record("FIX.4")["path"]
+        path.write_text(path.read_text().replace("badges_smoke and ", "").replace("badges_smoke,", ""))
+        with self.assertRaisesRegex(ValueError, "committed ticket"):
+            verify_tickets.prove("FIX.4", self.root, runner=lambda *_: True)
+
     def test_named_tests_green_on_main_prove_it_and_close_it(self):
-        # ADR 0222: a test- or tool-only ticket closes on its evidence and never reaches the user's page
         ran = []
         said = verify_tickets.prove("FIX.4", self.root, runner=lambda t, root: ran.append(t) or True, day="2026-12-02")
         self.assertEqual(ran, ["badges_smoke", "test_x.py"])
@@ -98,12 +124,12 @@ class ProveTest(Scratch):
         self.assertNotIn("FIX.4", "".join(w for _, w in task_index.evidence_problems(task_index.load(self.root), self.root)))
 
     def test_several_in_one_checkout(self):
-        # 2026-12-02: the first proof's own record write made the checkout "dirty" for the next nine.
         path = self.root / self.record("FIX.1")["path"]
         path.write_text(path.read_text() + "Proof: test_y.py\n")
         other = self.root / self.record("FIX.6")["path"]
         other.write_text(other.read_text() + "Proof: test_z.py\n")
-        git(self.root, "commit", "-qam", "names a test")
+        self.landed_for_proof("FIX.1")
+        self.landed_for_proof("FIX.6")
         git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
         verify_tickets.prove("FIX.4", self.root, runner=lambda t, root: True)
         verify_tickets.prove("FIX.1", self.root, runner=lambda t, root: True)
@@ -126,38 +152,15 @@ class ProveTest(Scratch):
         with self.assertRaisesRegex(ValueError, "names no test"):
             verify_tickets.prove("FIX.1", self.root, runner=lambda t, root: True)
         git(self.root, "commit", "-q", "--allow-empty", "-m", "a branch commit")
-        with self.assertRaisesRegex(ValueError, "clean checkout at origin/main"):   # a branch commit, off main's line
+        with self.assertRaisesRegex(ValueError, "clean checkout at origin/main"):
             verify_tickets.prove("FIX.4", self.root, runner=lambda t, root: True)
 
 
-class UnstageTest(Scratch):
-    def test_the_sweeps_go_back_the_pictured_keep_user_once(self):
-        changes = unstage_sweeps.unstage(self.root)
-        self.assertEqual(sorted(changes), ["FIX.1: unstaged from shots", "FIX.2: unstaged from live",
-                                           "FIX.3: keeps user, verified_before 2026-12-02", "FIX.4: unstaged from user",
-                                           "FIX.6: unstaged from shots", "MAPEDIT.5: unstaged from user"])
-        for ident in ("FIX.1", "FIX.2", "FIX.4", "FIX.6", "MAPEDIT.5"):
-            row = self.record(ident)
-            self.assertNotIn("stage", row)
-            self.assertEqual(row["status"], "open")
-        self.assertEqual((self.record("FIX.3")["stage"], self.record("FIX.3")["verified_before"]), ("user", "2026-12-02"))
-        text = (self.root / self.record("FIX.2")["path"]).read_text()
-        self.assertIn("## Unstaged 2026-12-02 (FIX.791)", text)
-        self.assertIn("its live check is still to do: live: after rent, the top line and the start card agree", text)
-        self.assertIn("first candidate for the fingerprint check", (self.root / self.record("FIX.1")["path"]).read_text())
-        self.assertEqual(task_index.evidence_problems(task_index.load(self.root), self.root), [])
-        self.assertEqual(unstage_sweeps.unstage(self.root), [], "a second run changes nothing")
-
-    def test_a_proven_record_stays(self):
-        verify_tickets.prove("FIX.4", self.root, runner=lambda t, root: True, day="2026-12-02")
-        git(self.root, "commit", "-qam", "proof")
-        git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
-        self.assertNotIn("FIX.4: unstaged from user", unstage_sweeps.unstage(self.root))
-        self.assertEqual(self.record("FIX.4")["status"], "done")
-
+class HistoricEvidenceTest(Scratch):
     def test_verified_before_is_accepted_at_user_only(self):
-        unstage_sweeps.unstage(self.root)
+        task_index.set_field(self.root, self.record("FIX.3"), "verified_before", task_index.VERIFIED_BEFORE)
         row = self.record("FIX.3")
+        self.assertNotIn(row["path"], [path for path, _ in task_index.evidence_problems([row], self.root)])
         with self.assertRaises(task_index.StageRefused):
             task_index.set_stage(self.root, row, "shots")
 

@@ -17,7 +17,7 @@ never dropped.
 415 dwarven and 504 Mannish rooms showed plain walls although their readings named their builders.
 
 ## Consequences
-Supersedes [0007](0007-mannish-kit-bree-only.md). Free-standing buildings later become models ([0085](0085-free-standing-building-model-plus-inside.md)).
+Supersedes [0007](archive/0007-mannish-kit-bree-only.md). Free-standing buildings later become models ([0085](0085-free-standing-building-model-plus-inside.md)).
 
 ## Sources
 The coordinator's notes, 2026-11-12.

@@ -1,16 +1,12 @@
 ---
 id: "FIX.1089"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "6b3ed9c50125 2026-12-11"
-stage: "shots"
-branch: "fix/release-fixture-bake"
-stage_note: "landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.1089 (no pictures)"
-prove_by: "props_smoke,variance_smoke"
 ---
 
 # FIX.1089 — Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the empty unbaked folder
@@ -68,3 +64,8 @@ under_bridge and vertical_entrance checks follow the bake's rules (described sec
 Validation: each of the seven alone, green (tests/run_all.sh --no-cache --no-shared); the gate record of the branch head.
 Next action: the fail-loud guard on the unbaked folder, after the remaining silent readers move (Acceptance)
 Blockers / unverified: FIX.1088 (variance) and FIX.1029 (props) not done here: opened baked, variance shows 9 other reds.
+
+## Verification routing 2026-12-15
+
+The seven fixture changes landed in 6b3ed9c50125. The two smoke names in the scope belong to other tickets.
+The requested guard remains in Acceptance and the handoff above. Keep this open pending that guard.

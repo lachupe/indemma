@@ -6,10 +6,8 @@ Tags: process, map-edits
 ## The user's words
 > I do not understand how we managed to do everything except exactly the thing I wanted from the start.
 
-> Fuck. Once again ... Just do it now, fix it, exactly as I said.
-
 ## Context
-On 2026-10-02 a study judged Pandora by "exit lines saved" and dropped the user's actual ask ([0004](0004-follow-pandora-layout.md)).
+On 2026-10-02 a study judged Pandora by "exit lines saved" and dropped the user's actual ask ([0004](archive/0004-follow-pandora-layout.md)).
 On 2026-10-17 (K01 Dangerous Climb) "leave the last room for the top only" was rewritten as "116257 alone in the last
 cell" when the user meant the last cell free land for the mountain's top.
 

@@ -9,8 +9,7 @@ owner: "unassigned"
 landed: "159a7eb9311a 2026-12-10"
 stage: "shots"
 branch: "feat/fx-520"
-stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.520 (no pictures)"
-prove_by: "fx_player_smoke"
+stage_note: "The 159a7eb9311a trailer recorded earlier client work. Check spell casting and impact visuals against the request."
 ---
 
 # FEAT.520 — The fx seam and the first spell looks (client only)

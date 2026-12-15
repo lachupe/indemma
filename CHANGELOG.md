@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — The README now covers installation and development requirements. The decision index separates proposals and archived rules, and session briefs follow replacements.
+
+## 2026-12-15 — The status board now carries project notices and topic handovers. Start with tools/status.py brief to find the current handover or ticket.
+
+## 2026-12-15 — Sessions can locate the assigned goal and original decisions with tools/status.py brief ID. The board distinguishes open and set-aside tickets and verification checks the landed work.
+
 ## 2026-12-15 — Scenery loads skip unused meshes and Fast rooms unpacks ground meshes in C++.
 
 ## 2026-12-15 — Trace the repeated room tile work to both ground and scenery requests.
@@ -290,9 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-10 — An action can now put a named button on the quick action bar over the cells with #quick (for example #quick -for 30 Group Gandalf=group Gandalf), and #unquick takes it away.
 
 ## 2026-12-10 — A start after a crash comes up on safer settings for the stage that stopped and says which (FEAT.565, FIX.1002)
-
-## 2026-12-10 — The launcher picks the first start's renderer and graphics preset from a rough hardware table (FEAT.573)
-
-## 2026-12-10 — Some spells touch the whole sound for a moment: black breath lowers music and ambience, darkness dulls the highs, hold brings a short hush.
-
-## 2026-12-10 — Mobs cry out by their kind when they attack, are hit and die (undead, wolves, bears, orcs, trolls, rats, bats, insects, people), and skills sound: bash, backstab, rescue, flee, bows and crossbows made ready.

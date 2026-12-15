@@ -46,6 +46,23 @@ def add_entry(text, after_line_start, num, tags):
 
 
 class BuildTest(unittest.TestCase):
+    def test_decision_indexes_cover_all_records(self):
+        self.assertEqual(adr_index.coverage_errors(ROOT / "docs/adr"), [])
+
+    def test_unlisted_and_mislinked_decisions_are_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "INDEX.md").write_text(INDEX)
+            for name in ("0001-one.md", "0002-two.md", "0003-wrong.md"):
+                (folder / name).touch()
+            archive = folder / "archive"
+            archive.mkdir()
+            (archive / "0004-old.md").touch()
+            errors = "\n".join(adr_index.coverage_errors(folder))
+            self.assertIn("invalid target for ADR 0003", errors)
+            self.assertIn("missing 0003-wrong.md", errors)
+            self.assertIn("missing 0004-old.md", errors)
+
     def test_build_is_stable_and_check_notices_a_stale_list(self):
         self.assertEqual(adr_index.rebuild(INDEX), INDEX)
         stale = INDEX.replace("0001, 0003", "0003")

@@ -1,5 +1,5 @@
 # 0048 — Every bake-touching change is made to work in a preview bake before hand-over
-Status: superseded by [0049](0049-code-first-one-check-round.md)
+Status: superseded by [0049](../0049-code-first-one-check-round.md)
 Date: 2026-11-11   Decided by: the user via the coordinator
 Tags: bake, process, tests   Tickets: FEAT.222
 

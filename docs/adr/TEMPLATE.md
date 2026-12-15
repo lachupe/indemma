@@ -3,8 +3,9 @@ Status: accepted | superseded by NNNN | proposed
 Date: YYYY-MM-DD   Decided by: the user (or: the user via the coordinator)
 Tags: caves, bake, doors   Tickets: FEAT.x, FIX.y
 
-## The user's words
-> Quoted exactly as found, typos kept. If none was recorded, say so.
+## Evidence
+Cite the dated source. Include only a short exact excerpt if the wording determines the rule.
+Omit personal details, prompts and conversation.
 
 ## Context
 What was seen or tried that called for the decision. A few lines; link long material by ticket id or repo path.

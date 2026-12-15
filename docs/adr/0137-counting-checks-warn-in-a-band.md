@@ -1,5 +1,5 @@
 # 0137 — Counting checks warn in a band and fail past it; rule checks stay hard
-Status: accepted
+Status: accepted, revised in part by 0149
 Date: 2026-11-26   Decided by: the user (via the coordinator)
 Tags: tests, landing, bake, process   Tickets: FEAT.358, FEAT.357
 

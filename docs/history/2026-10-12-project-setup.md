@@ -71,7 +71,7 @@ Prepared solution:
 
 This follows [Codex instruction discovery](https://developers.openai.com/codex/guides/agents-md/)
 and [Claude's documented shared-file import](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools).
-Start tools in the actual repository/worktree: a Codex session in `~/mume`
+Start tools in the actual repository/worktree: a Codex session in the workspace parent
 does not automatically load instructions from the child `mume3d` repository. Other
 tools should explicitly read AGENTS or use a supported native include wrapper.
 For the current parent-directory saved project, `docs/workspace-AGENTS.example.md`

@@ -575,7 +575,7 @@ for round in 1 2 3; do
   tools/sync_checkout.sh "--from=$before_merge" || { note "tools/sync_checkout.sh did not finish (above): the tests below may fail for that reason" >&2; }
   mapfile -t touched < <(git diff --name-only "$base"...HEAD)
   if (( ${#touched[@]} )) && [[ -x tools/claim.sh ]] && ! tools/claim.sh --check "${touched[@]}"; then
-    note "the files above are claimed by another session: make sure it knows (SendMessage) before this lands" >&2
+    note "the files above are claimed by another session: make sure it knows (tools/status.py say) before this lands" >&2
   fi
   # The bake, decided here (the user, 2026-11-07: "land.sh recognizes when baking is required and when not"). bake/needs.py on
   # the merge result is the one answer: fresh (0) lands with the gate alone; anything else needs a bake, which --bake runs here

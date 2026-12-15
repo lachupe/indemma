@@ -17,7 +17,7 @@ source_lines: "2593-2607"
 
 Final paragraph explicitly seen live: quiet prac/stat worked; nothing left.
 
-Evidence: ["TODO.md:2593", "MMapper git d7cce115", "tests/quiet_read_smoke.gd"]
+Evidence in the [original record and mapper revision](../../../history/todo-before-2026-10-12.md#L2593-L2607) and `tests/quiet_read_smoke.gd`.
 
 ## Acceptance and validation
 
@@ -39,10 +39,6 @@ The following is dated source material; the triage above and current decisions/c
   ran; whether the "prac: not read" warning appeared in the Info tab. The capture shows the quiet prac DID go and was
   answered whole (11:09:14, Input.Reply mume3d-2): look at why the slots did not fill from it; and no quiet `stat`
   exists at login yet (archive: tasks/live-test-2026-10-03/README.md (git tag docs-archive-2026-10-21)).
-  **Built 2026-10-03** (CHANGELOG; MMapper d7cce115): MMapper sent no MMapper.Char.Skills because a character with
-  no spells gets the heading "Skill  Knowledge  Difficulty  Class" and the reader waited for "Skill / Spell"; both
-  open the table now, and the heading (MUME's `<header>`) no longer leaks into the terminal during the quiet read.
-  A quiet `stat` goes once a session with the first room, after the `prac` (CharStatRequest). Unverified live; the
-  MMapper build the user runs needs rebuilding with d7cce115.
-  **Done, seen live** (the second run of 2026-10-03, below: "The quiet prac filled the slots and the quiet stat went
-  (d7cce115 works live)"); tests/quiet_read_smoke.gd holds the client's half. Nothing left.
+
+The [build and live verification notes](../../../history/todo-before-2026-10-12.md#L2601-L2607)
+preserve the original mapper revision. The user confirmed that the quiet commands worked.

@@ -379,12 +379,10 @@ is_open)`), and `raise()` moves one shown again to the top. Close dialog closes 
 the details dialog, the Log rule and Gag editors, Settings, the login, account, profile and offline screens, the
 Log off dialog, Keys and aliases; by their owners: the inventory window, character sheet, skills list, trade
 windows, loot dialog and Zone card. `SheetHost` shows the character sheet and the inventory as tabs of one sheet, one open at a
-time. Popups use `Hud.add_popup()`, which places each in `Hud.dialog_region()` (over the log where it does not fit
-beside it; `WindowPlace`, src/runtime/hud/window_place.gd); full windows in `Hud.settings_region()`. Every window stands
-in one window area (ADR 0235, the user 2026-12-03: "Allow all dialogs to take space up to avatars HP bars"): right of
-the player's frame (`Hud.window_left()`), under the menu's row, above the action bar, the lower right and the loading
-line (`Hud.window_floor()`), clear of the minimap (`Hud.clear_of_map()`); it may cover the room card, never the HP
-bars. The sheet fills the larger side of the area (`Hud.largest_area()`). A window that narrows itself (`fit_room()`,
+time. Popups use `Hud.add_popup()`. Dialogs use the bounds from
+`Hud.full_dialog_region()` and `Hud.settings_region()` (ADR 0344). They keep the avatar, Room Info, Log,
+open left panels, action bar and Stats visible. The minimap may be covered.
+A window that narrows itself (`fit_room()`,
 FIX.739) is fitted to it (`tests/window_fit_smoke.gd`, `tests/startup_in_game_smoke.gd`). Every window's ground is
 `HudStyle.window_ground()`, the palette's `surface_window` (FEAT.232); Godot's base controls are themed in
 `UiTheme.write()` (FEAT.233). Every window's head is `HudStyle.window_head()` (title 16, the one "×" in a 24 px
@@ -398,10 +396,9 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 `StartController` runs the start: phases `idle` (a test, `--profile=`, `--no-profile`), `choose`, `connecting`,
 `in`, `offline_list`, `offline`.
 
-1. `StartScreen` stands over the loading map with **Play online** and **Play offline**, each with its outcome
-   (FEAT.436; Enter and the primary are Play offline while MMapper is not there, else Play online), and inside Play
-   online whether MMapper's port answers (`MmapperProbe`); with none, a message and Try again. Only Play online connects to MMapper, which then connects
-   to MUME; while connecting it shows progress and Cancel.
+1. `StartScreen` offers **Play online** and **Play offline**. The online transport is either the
+   integrated core or a separate MMapper. Only the latter needs a local proxy.
+   See [connection settings](player-guide.md#starting).
 2. `LoginDialog` appears while `MMapper.Session.State` carries `login`: the name, then the pass phrase masked. Each
    answer is sent only on Continue (the name) or Log in (the pass phrase), or Enter, one field at a time in a
    vertical form (FEAT.436), through `SessionController.send_login()` with `secret`, which bypasses the

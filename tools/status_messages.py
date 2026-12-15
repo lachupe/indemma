@@ -1,6 +1,7 @@
 """Read the status store's messages, acknowledgements and reports as conversations."""
 import datetime
 import getpass
+import sys
 import uuid
 
 import status_store
@@ -148,6 +149,20 @@ class Messages:
         else:
             to = parent.get("session") or parent.get("actor") or parent["machine"]
         return {"type": kind, "parent": parent_id, "to": to}
+
+
+def notify(topic: str, text: str, root=status_store.ROOT, report: bool = False) -> bool:
+    try:
+        fields = {**status_store.place(root), "id": ident(), "topic": topic, "text": text,
+                  "actor": "tool", "name": topic, "session": ""}
+        if not report:
+            fields["to"] = "coordinator"
+        if status_store.append("note" if report else "message", fields, root=root):
+            return True
+    except (OSError, ValueError) as error:
+        print(f"status: {error}", file=sys.stderr)
+    print(f"status: board notice unavailable — {text}", file=sys.stderr)
+    return False
 
 
 def post(to: str, text: str, topic: str = "", about: str = "", options: list[str] | None = None, as_user: bool = False,

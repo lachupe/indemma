@@ -34,7 +34,7 @@ are not proven that way, and baked layers need their tool or the package. Work i
 3. **Pictures before.** `tools/verify_capture.sh VIEWS OUT` (CHECKOUT defaults to this one): one line a view,
    `name:mapid:eyes:BEARING[:PITCH]` at eye level (pitch in radians, 0.6 looks up at a ceiling) or
    `name:mapid:orbit:YAW:PITCH:SIZE` from above (e.g. `:orbit:0:0.8:55` a room, `:orbit:0:1.2:110` a cavern). Never while a
-   package runs (`tools/coordinator_status.sh`); a new worktree needs `tools/worktree_setup.sh` and
+   package runs (`tools/godot_slot.sh --package-status`); a new worktree needs `tools/worktree_setup.sh` and
    `tools/class_cache.sh ensure DIR` first. Make one sheet a block; show the user.
 4. **Fill each card.** What is this place (smithy, shop, guild, home, hall, shrine)? What the words name that is missing
    or wrong? What such a place of that people and age holds though no word names it (ours: mark it so)? Which edits?

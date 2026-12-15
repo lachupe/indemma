@@ -29,7 +29,7 @@ tools/quick_gate.sh --auto                   # the picked tests; a bake change s
 
 | Exit | Meaning |
 |---|---|
-| 0 | all passed |
+| 0 | gate passed. Report any shared reds and checks waiting for the package bake (ADR 0285). |
 | 1 | something failed (the failing tests and up to 8 error lines are listed) |
 | 5 | usage or refusal: unknown test name (no cap on changed files since 2026-11-30) |
 | 75 | no Godot slot, or the worktree is not ready: **neither pass nor failure**, run it again |
@@ -38,13 +38,20 @@ tools/quick_gate.sh --auto                   # the picked tests; a bake change s
 `tools/gdlint_baseline.json`, and reports gdformat's view without failing: [profiling.md](profiling.md#gdlint-and-gdformat-in-the-quick-gate).
 
 **Traps**: run it once per hand-over (a batch gets one); it leaves a record for HEAD that `tools/handover_check.sh`
-reads, so commit first. Offline: `--no-fetch`. A test unknown to you: `ls tests/*_smoke.gd`. Docs only: it says "no test".
+reads, so commit first. Offline: `--no-fetch`. A test unknown to you: `ls tests/*_smoke.gd`. Text-only changes skip the gate and handover check (ADR 0057).
+
+For test-only closure (ADR 0222), a clean full gate records passing smoke names and completed Python
+modules, including preflight results reused on that tree. Missing or failed checks never count.
+A commit that only updates ticket history lacks implementation evidence. See [ticket routing](../agents/issue-tracker.md#evidence-and-closure).
 
 **Stopping a gate** (or a landing): its `xargs -P ... work` loop is left to init and keeps starting smokes. Find it from a
 `godot_slot.sh` child up (`ps -o ppid=`), kill it by pid, then its children; check with `ps -eo pid,args | grep indemma-gate`.
 Never `pkill -f` a pattern your own command line contains: it kills your shell (2026-10-18).
 
 ## preview_bake.sh (the one trial bake)
+
+Outside the normal gate and package workflow. Workers never bake. Only use this for an explicitly
+assigned trial look. The coordinator builds the release in the landing package.
 
 **For**: look at a map or bake edit in minutes instead of a full trial. Bakes what the edit touches into the worktree's
 scratch, building on the kept trial and the incremental stages; never the found refresh, the store push, a census or a suite.

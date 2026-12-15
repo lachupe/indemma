@@ -1,5 +1,5 @@
 # 0040 — A cave way on flat ground is a hole with a rocky rim
-Status: superseded by [0043](0043-cave-mouth-faces-its-exit.md)
+Status: superseded by [0043](../0043-cave-mouth-faces-its-exit.md)
 Date: 2026-11-08   Decided by: not recorded
 Tags: caves, entrances
 
