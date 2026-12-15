@@ -30146,11 +30146,11 @@
     "src/shared/world/shaders/land_near_codec.gdshaderinc": "b0db4d176eff2d48d14939fe341a7eddf49963deae5b57aa4750e463329b5023",
     "src/shared/world/shaders/land_paint.gdshaderinc": "cd541442b17a4b52b3e5def386cc5088fdba9ffc733d1f495dbeda595f0bd8e4",
     "src/shared/world/shaders/land_vertex.gdshaderinc": "5e294136ec8226542cd41211ab3502d950bba9bb8f306805c66416b49c8f69f1",
-    "src/shared/world/shaders/land_way.gdshaderinc": "e9564240e34648f0e1e350a9c26b68807ae83c5cf4452c2b0b8aaaf691e385f9",
+    "src/shared/world/shaders/land_way.gdshaderinc": "e078a0c420e9ba5c9ad67c644f4c6c0a24e4d433f1da0a0a23ca3fa23cf7d53b",
     "src/shared/world/shaders/mountain_rock.gdshaderinc": "85f3b89be615439244589ae4f4fbab0024b960c63f6eddc9af718c4ca8cf6b45",
     "src/shared/world/shaders/mountain_surface.gdshaderinc": "694937b70a7689fe1a1978951da8d396d30515ea4b3e507996f25d16faa14b42",
-    "src/shared/world/shaders/road_line.gdshaderinc": "57194a45d6d7c8fd48b524ed0a80e33a33013158db9f9c0aca687879fbdbde80",
-    "src/shared/world/shaders/road_stones.gdshaderinc": "0c49505c45407912e70cd8e39ac330a3d34c1cf766486bedf20222063f78ce75",
+    "src/shared/world/shaders/road_line.gdshaderinc": "9cdc2737df3fd6befde20626ab866906548bcb9f72f90875e0550a4e60750fa8",
+    "src/shared/world/shaders/road_stones.gdshaderinc": "e15007ff6628060b2af33830c9c2c67938c13f80d9b0a8101cd34c29beba0809",
     "src/shared/world/shaders/road_surface.gdshaderinc": "9ec38d7c06baeb21602c3643adda9cf0f798a8f3e53967c0d1b3bcf96e301780",
     "src/shared/world/shaders/road_wear.gdshaderinc": "f3cb52845b4bebe5471194e483bc52819aaf11fd39ea20dcf1aeb31b3c50b89e",
     "src/shared/world/shaders/rock_parallax.gdshaderinc": "c0f102791b96c194afa75fb50f65b1024b3644afc11ebc986defe4983f9d9502",
@@ -31036,8 +31036,8 @@
   "8t": {
    "code": {
     "bake/inputs/portal_change.py": "34f889c44a6fce93d76eec63893e47f454e03db05a28a8ea3eacb412c1b8c782",
-    "bake/room_tiles/kinds.py": "887ba193765603aa8769292539cf9b2b0244069f8ba6c21cbd48e3acb5554dcf",
-    "bake/room_tiles/produce.py": "a3819a124d14e1af078cf415c8b552258b5ee06e5065b455a2ac6eca16e77008",
+    "bake/room_tiles/kinds.py": "3610df14e726d494ad2ae21128d25666015f867cf1e76ca219bbd623a6a8b606",
+    "bake/room_tiles/produce.py": "996efe573122ed234b681d5c1081a18ed2af0acc418d3fd69aa308777ed7ea95",
     "bake/shared/common.py": "d677261183bc2c7e1b96cf960904232c66ff8b75bf91aae6cb037606eebb1ce1",
     "bake/shared/game_file.py": "7ff1b09b75c16241ac9e7c572e563418ee7389de68e7115f29948664d1a433e8",
     "bake/shared/godot_bytes.py": "f205f9e394ad7e302cd7f5728013adb6ae502bdc777ffcba72fc5ee434c54ad7",
@@ -31226,7 +31226,7 @@
    ],
    "static": {
     "bake/room_tiles/produce.gd": "07d6ee2aeabfd27dfa62f6082d77175cb24f0409f12352b844c6c138614eea4a",
-    "bake/room_tiles/room_emit.gd": "5bc5406632667f97fcf7f8e68011af170ad0332c7f6be3b615fb29fe73898d39",
+    "bake/room_tiles/room_emit.gd": "e07d844e4316ad281520c2210f22c87be681f0ff3b6a958bf030a0a597daed19",
     "bake/steps/bake_step.gd": "44681d92c7e3ab6ee3ac7fefc8b45dc186435837e0164bc827ce69f88a20f6f1",
     "godot engine": "4.7.2.stable.official.ed1daf0bf",
     "native/band_body.gdextension": "faa4a47ab6bad22c62af4ef0e546b2cd7e0ad266e26b77acae856cb688c347e7",
@@ -31252,6 +31252,7 @@
     "src/shared/map/baked_rooms.gd": "12738d105d93102a701244d5a0f02b8b5c1e9ca599a8ab21ed3da6be2588bec0",
     "src/shared/map/baked_world.gd": "f76d8d5e9f6adb9b787d3e25ed9e959b8b08ee39d64ec300fb4bffa292da95c0",
     "src/shared/map/canopy.gd": "0f94c2a1140890f4f2d55fdf044e22f00fe52069006f3132a4010de539cf155b",
+    "src/shared/map/compass.gd": "47ca55056af6aa18c4d940c62dababe6930a1c88b24b174dad71766902905a17",
     "src/shared/map/cover_cells.gd": "99ca45a3ab13ee991c7e0255b1736ad822fad802899014f75d9178e05b20b63c",
     "src/shared/map/cover_codecs.gd": "527be32c1314c85cde7340961e5f6b9bb87dfb5cfe81aae66fd234eaddaa5b2b",
     "src/shared/map/edge_doors.gd": "6c33724969eaec0ccf3f744db8aefd8e61011e367b77d0c14a4c2dd2b77a4729",
@@ -31337,11 +31338,11 @@
     "src/shared/rooms/model_set.gd": "9d420e50728982b62c94afa88615d2bea1346188caa90e7c6b4b2120e77cb09e",
     "src/shared/rooms/nature_kit.gd": "d033085798b92a50d69b1923ce7b63d21aa86e6d19c2e34fbdec17f51b5e91ee",
     "src/shared/rooms/piece_placer.gd": "914b5b2e1781187d5735cd054907ddb88a1ce880dfb86507705397e73d070426",
-    "src/shared/rooms/prop_plan.gd": "70372d017dfd1d012557cf369af834ad7957bed43ad3029ff55d0c7b1b29f91c",
+    "src/shared/rooms/prop_plan.gd": "2291cf65376179b60c23675043b1422ea3b9eb4243575fe149b4bcf65692904f",
     "src/shared/rooms/road_lines.gd": "8a76eeef17f49365b0e70f2e2a0ae56fffc46d2c01859b0e9c1cec1e090e6f75",
-    "src/shared/rooms/room_floor.gd": "2725f5b4b25026bcbfaed00441e06a94fc5cd67a702fca9b585746349577bd8f",
-    "src/shared/rooms/room_sink.gd": "4dec246cab30ae8700c630897da7d4ee61197790b108377d7b55021aeebd3b09",
-    "src/shared/rooms/room_tile_keys.gd": "035abf2a418fd42079eef0114dedf3da3a0e42802f2422f32f377ff09b71a001",
+    "src/shared/rooms/room_floor.gd": "0d2bcf4845faec30e79c1b7d256e9bcbecd4e48f31afeea4583052bb54001c03",
+    "src/shared/rooms/room_sink.gd": "37458253061e7208cd9778f9f6972ac134c38b9210cbb93e289431913b427410",
+    "src/shared/rooms/room_tile_keys.gd": "d74cd4c132992635eecbbb09b1323fd901b3314f1922b3f961152f6e073b9cb3",
     "src/shared/rooms/side_dressing.gd": "93c40ab27bd1aa9bd796370b6b7f3c2f42978afaf8a3330fd6426746ffeaa193",
     "src/shared/rooms/terrain_placing.gd": "d1eec5acf39956af9a3ddb4ab2ef0f6dbd51b47de63a2dce37ab24dd85322b0a",
     "src/shared/rooms/tree_species.gd": "f7e1b442be2aed743b331959c75d0ea792aca8fc54103608065697ef7d9f1e84"
@@ -31350,7 +31351,7 @@
   "8te": {
    "code": {
     "bake/room_tiles/export.py": "6fa9272e62885986d28774a1fe3550659352dc7fd9ab669882a4b5d3c42619f8",
-    "bake/room_tiles/kinds.py": "887ba193765603aa8769292539cf9b2b0244069f8ba6c21cbd48e3acb5554dcf",
+    "bake/room_tiles/kinds.py": "3610df14e726d494ad2ae21128d25666015f867cf1e76ca219bbd623a6a8b606",
     "bake/shared/common.py": "d677261183bc2c7e1b96cf960904232c66ff8b75bf91aae6cb037606eebb1ce1",
     "bake/shared/vocab.py": "abf0de6cce5492a98d9cb882c6185c06cc6fcfc62abbd97094cfbbfbd30230e5",
     "bake/tiles/pack.py": "567c75b6a0616305f2018832991e0bf699c65fd8ff35c317addb2e35f72f5495",
@@ -31364,8 +31365,8 @@
   },
   "8tp": {
    "code": {
-    "bake/room_tiles/kinds.py": "887ba193765603aa8769292539cf9b2b0244069f8ba6c21cbd48e3acb5554dcf",
-    "bake/room_tiles/packed.py": "53d15aa4dcdf5860bbd33af33be8f932ab97564d37b3b121739abca66b8dafa5",
+    "bake/room_tiles/kinds.py": "3610df14e726d494ad2ae21128d25666015f867cf1e76ca219bbd623a6a8b606",
+    "bake/room_tiles/packed.py": "317d4583b175894fdee06f6883fa3611fc620b984ba472fa8e871b7f7ef89d0a",
     "bake/shared/common.py": "d677261183bc2c7e1b96cf960904232c66ff8b75bf91aae6cb037606eebb1ce1",
     "bake/shared/game_file.py": "7ff1b09b75c16241ac9e7c572e563418ee7389de68e7115f29948664d1a433e8",
     "bake/shared/godot_bytes.py": "f205f9e394ad7e302cd7f5728013adb6ae502bdc777ffcba72fc5ee434c54ad7",
@@ -31376,7 +31377,13 @@
    "data": {
     "data/vocab/terrain_kinds.json": "0c30dcfe1996423b6d1b7ce718c4806b40392853b10864b09480db8e44407730"
    },
-   "reads": [],
+   "reads": [
+    [
+     "f",
+     "data/vocab/terrain_kinds.json",
+     "0c30dcfe1996423b6d1b7ce718c4806b40392853b10864b09480db8e44407730"
+    ]
+   ],
    "static": {}
   },
   "8w": {
@@ -31636,7 +31643,7 @@
   "data/world/terrain_facts_hand.json": "bad202687d62716f7933bbd61eeab91d82265948d7e4313752eeed454fdebf64",
   "data/world_overlay.json": "falls:9767137e9f1ab29c0c3f5860ccaa418298d9fbee09e29daef177063bc7f4b948"
  },
- "key": "1eafa7cb6bcf9333ff603a52ba8b841bb8ff910ed100c4f98a04621ae24a6d3b",
+ "key": "f44c44905248ab3b48ac87f6d12b2aeb570b23e6795373b66c842c04e08c7268",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -31679,8 +31686,8 @@
    "sha256": "a66785ac52b1c66a215153eaa122900cdf74c0c0dcf0550d7315970af0258057"
   },
   "far_levels.0.bin": {
-   "bytes": 37648543,
-   "sha256": "9cc7d4052aa4ed8b54e207438ae0d895c17022dbc6cb02b6f7dff9dc5fedfcd7"
+   "bytes": 37648547,
+   "sha256": "b324e4163070a48ff973e48ad619af5c9341b7cb76998ae94bc848a0c057d3ee"
   },
   "far_levels.1.bin": {
    "bytes": 24,
@@ -31851,8 +31858,8 @@
    "sha256": "365ba9676a9f027d2116785ab62a070225905f1e21cf8802a2a384a41613900e"
   },
   "room_tiles.bin": {
-   "bytes": 27622016,
-   "sha256": "c17d2f2f3b497bf50af922ece4386af04446f3fefb52eba238247d8e8d3e8b44"
+   "bytes": 28816645,
+   "sha256": "2b033e2c688a338d1486b6f7830c3622152297332ccad2e5dee994a3ef9b631f"
   },
   "rooms.json.gz": {
    "bytes": 13016535,
