@@ -1,14 +1,15 @@
 ---
 id: "FIX.1163"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "b34305bf7466 2026-12-15"
+stage: "shots"
 branch: "fix/sound-space-dec15"
-assignment: {"session": "01a278d0-2f19-7f62-9ae5-d44e134e02c0", "machine": "archalpha", "started": "2026-12-15T18:27:31Z"}
+stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1163 — Sound: Keep authored bearings and use consistent room audibility

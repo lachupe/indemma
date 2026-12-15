@@ -1,7 +1,7 @@
 ---
 id: "FEAT.628"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "input_layer_smoke, input_routing_smoke and wave5_ux_smoke"
 deep_check: "Headless world input over panels, custom bindings and room art hover, then visual inspection of the corner"
 implementers: ["01a27b34-5e86-7440-85d9-f7ba645d2c56"]
-stage: "gate"
+landed: "763918dba760 2026-12-15"
+stage: "live"
 branch: "ui/view-pan-dec15"
-assignment: {"session": "01a27b34-5e86-7440-85d9-f7ba645d2c56", "machine": "archalpha", "started": "2026-12-15T19:42:56Z"}
+stage_note: "Coordinator \u00b7 scenario \u00b7 Left drag pans, clicks and other bindings still work, Reset view follows the character again"
 ---
 
 # FEAT.628 — Pan the main view with left drag and simplify room controls
