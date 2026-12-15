@@ -1,15 +1,12 @@
 ---
 id: "FIX.1156"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f57870684d67 2026-12-15"
-stage: "user"
-branch: "chore/tests-dec15"
-stage_note: "verified by shots 2026-12-15: Yes. In 52-close the loaded cart at lower left sits on its wheels clear of the wall and neighbouring props. Both play directions show a clear central route to t"
 ---
 
 # FIX.1156 — Mine cart extends beyond its reserved placement width
