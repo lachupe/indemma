@@ -1,24 +1,20 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# SideDraw draws what the bake placed (borders design 2026-11-03 sections 7-10, slice P1.6, FEAT.67). Rules, not map state:
-#   T4  the draw code has no per-room branch (its source names no room, view or edge key) and one edge's pieces come from one record;
-#       the old deciders of RoomSides.build_side() carry the `baked` guard on every branch the bake now covers;
-#   draw  a tile of the file becomes one MultiMesh a mesh, every closed course's piece drawn once, an opening's none, every pose finite and
-#         standing inside its tile's reach, small meshes with a visibility range but none on a piece the bake keeps far (FIX.505: the
-#         record's CLOSES_BIT);
-#   T7  (the plan, sides.json) every entrance is one record at one point, seen from both faces, and an entrance's edge is not a closed
-#       course for SidePieces.of() (it excludes every edge whose kind is not closed or void);
-#   frame  pieces stand inside the world (finite), their footprint and height positive;
-#   kits  (S3.3 B1) every kit module the file names is in its `kits` table and loads the kit's own mesh, the table's width and height are the
-#         mesh's (what the bake stretched it by), a mirrored module is a mesh of its own with a positive scale, an edge's modules stand under
-#         one node in the palette's material, kit_drawn() names the edge, and the fade makes them see-through and back (synthetic file).
-#         A mirrored wall look keeps its front faces, built in code with no index or a model (FIX.516).
-#   inside  (MAPEDIT.971) a kit edge the header lists `inside_only` (a building model's kit wall) shows only while the body stands in one of
-#         its building's rooms, built or followed on a room change, and never fades while hidden.
-#   worker  (PERF.14) a worker poses a tile (SideDraw.pose_tile()) exactly as the main thread does, from the main thread's job.
-#
-#   ./run.sh --headless --script tests/side_draw_smoke.gd
+
+class StreamingDraw extends SideDraw:
+	var delivered: Array[Vector4i] = []
+
+	func took(posed: Dictionary, tile: Vector4i) -> void:
+		delivered.append(tile)
+		super.took(posed, tile)
+
+	func finish_requests() -> void:
+		for pass_index: int in range(3):
+			if _jobs.pending() == 0:
+				break
+			_jobs.drain()
+			_jobs.poll(_jobs.pending())
 
 var failed: bool = false
 
@@ -33,16 +29,11 @@ func run() -> void:
 		end_test(1)
 		return
 	check(pieces.count > 0 and pieces.tiles.size() > 0, "it holds pieces by tile")
-	# MAPEDIT.407: a thicket that closes its side draws the dense model, never the open one the eye sees through; one that closes nothing keeps
-	# its place's pick
 	if SideDraw.modelled("thicket") and NatureKit.has(str(SideDraw.models_of("thicket")[SideDraw.CLOSED_MODEL["thicket"]])):
 		for at: int in range(16):
 			check(SideDraw.variant_of("thicket", at, at * 3.7, at * 1.3, true) == "thicket" + SideDraw.VARIANT + str(SideDraw.CLOSED_MODEL["thicket"]),
 				"a closing thicket draws the dense model (%d)" % at)
-	# FIX.554: a wall look's parapet box as the bake writes it (side_kits.table(): the look and its piece, no file) is drawn in the piece's stone
 	check_kit_mesh("kit:look/timber/wall:box", {"path": "", "width": 1.0, "height": 1.0, "depth": 0.6, "mirror": false, "box": true, "look": "timber", "piece": "wall"})
-	# No fallback box in the world: every mesh the file names has a stand-in or a model, and one given a model draws it installed, not
-	# the plain box (trial 8: a notch lip drawn as untextured boxes the user called "totally broken").
 	for mesh_name: String in pieces.meshes:
 		if SideKitDraw.is_kit(mesh_name):
 			check_kit_mesh(mesh_name, pieces.kit_meshes.get(mesh_name, {}))
@@ -56,9 +47,6 @@ func run() -> void:
 	for tile: Vector4i in pieces.frame_tiles:
 		total += pieces.frame_tiles[tile].y
 	check(total == pieces.count, "the tiles hold every piece once")
-	# MAPEDIT.523: an edge the bake draws has a piece, or nothing is meant to stand on it (the raised land closes it, a city's interface);
-	# an empty edge counted drawn stood the old builders down and left the side bare (Dead End 120445). Another drawer's (`held`, S4 K2: a twin
-	# edge's pieces on the same line, a town wall) is not bare.
 	var holds := PackedByteArray()
 	holds.resize(pieces.edges.size())
 	for at: int in range(pieces.count):
@@ -69,7 +57,6 @@ func run() -> void:
 		if pieces.closed[edge] == 1 and holds[edge] == 0 and not pieces.interface.has(key) and not pieces.land_edges.has(key) and not pieces.held.has(key):
 			bare.append(key)
 	check(bare.is_empty(), "every edge the bake draws holds a piece or is the land's, an interface's or held by another drawer (%d bare): %s" % [bare.size(), bare.slice(0, 6)])
-	# T4: no per-room branch in the draw.
 	var source: String = FileAccess.get_file_as_string("res://src/runtime/world/side_draw.gd")
 	var code: PackedStringArray = []
 	for line: String in source.split("\n"):
@@ -78,7 +65,6 @@ func run() -> void:
 	var body: String = "\n".join(code)
 	for word: String in ["MapRoomView", "room_id", ".draws(", "edge_index", "\"edge\"", "catalogue.rooms[", "RoomSides"]:
 		check(not body.contains(word), "side_draw.gd names no room or edge (T4): " + word)
-	# Draw the densest tile.
 	var best := Vector2i.ZERO
 	var most: int = -1
 	for tile: Vector2i in pieces.tiles:
@@ -87,7 +73,6 @@ func run() -> void:
 			best = tile
 	var draw := SideDraw.new()
 	draw.pieces = pieces
-	# FIX.396: a wall's stone is the made-here block: unit long, its depth BLOCK_DEPTH, unit tall on y 0, normals unit and finite.
 	var stone: Mesh = draw.mesh_of("block")
 	check(stone != null and stone.get_surface_count() == 1, "the block mesh is made")
 	if stone != null:
@@ -110,8 +95,6 @@ func run() -> void:
 	check(draw.built.has(SideDraw.key_of(best)), "the tile is built")
 	check(draw.instances == expected, "every piece of a closed course is drawn once, none of an opening's (%d of %d)" % [draw.instances, expected])
 	var node: Node3D = draw.built[SideDraw.key_of(best)]
-	# One MultiMesh a mesh a part (SideDraw.PART, FEAT.314): a part's stand-in layers name each mesh once, so no more than the meshes there are;
-	# a kit edge's layers stand under its own holder (SideKitDraw, one a module and look), so their number grows with the kit edges a tile holds.
 	check(node.find_children("*", "MultiMeshInstance3D", true, false).size() == draw.layers, "every MultiMesh is counted a layer (%d layers)" % draw.layers)
 	for part: Node in node.get_children():
 		if not part.name.begins_with("Part_"):
@@ -139,7 +122,6 @@ func run() -> void:
 	check(inside, "every pose is finite and stands in its tile")
 	check_worker_pose(draw, SideDraw.key_of(best))
 	draw.free()
-	# Discovery: a piece shows only where one of its edge's rooms is drawn; discovering a room rebuilds only the tiles it changes.
 	var pick: int = -1
 	for at: int in range(span.x, span.x + span.y):
 		var edge: int = pieces.data.decode_u32(at * SidePieces.RECORD + 17)
@@ -159,7 +141,7 @@ func run() -> void:
 		hidden.build_tile(SideDraw.key_of(best))
 		check(hidden.instances == 0 and hidden.built.has(SideDraw.key_of(best)), "no room discovered: the tile draws nothing (%d)" % hidden.instances)
 		var other := Vector2i(best.x + 100000, best.y)
-		hidden.build_tile(SideDraw.key_of(other))     # a tile with no pieces: built the real way, so free_tile finds it a child
+		hidden.build_tile(SideDraw.key_of(other))
 		hidden.follow_discovery()
 		check(hidden.built[SideDraw.key_of(best)].get_child_count() == 0, "no change in discovery: nothing is rebuilt")
 		DiscoveryPolicy.of(map).visit(pieces.room_a[pick])
@@ -181,7 +163,6 @@ func run() -> void:
 	check_land_hidden(pieces)
 	check_room_tiles(pieces)
 	check_kit_looks()
-	# T7 on the plan.
 	if FileAccess.file_exists("res://data/world/sides.json"):
 		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/sides.json"))
 		var entrances: int = 0
@@ -199,12 +180,6 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 
-## A sight step swaps one shown record for another in the same tile (the count stays one): the incremental drawer is byte-for-byte on the
-## same record set as a fresh full recompute, does not replace an unrelated tile, and ignores sight revisions while Discovery mode is off.
-## FIX.505: what the bake keeps far is never hidden at a distance: every such small piece of the tile stands in a layer with no visibility range,
-## and no layer key a closing piece can take has a hide distance.
-## PERF.14: a worker poses a tile as the main thread does (SideDraw.pose_tile() on the tile's job, SideDraw.tile_job()): the same layers,
-## parts, instance buffers and far-level bias; a built tile's job misses no facts (SideDraw.learn()).
 func check_worker_pose(draw: SideDraw, tile: Vector4i) -> void:
 	var job: Dictionary = draw.tile_job(tile)
 	var next: Dictionary = draw.tile_job(tile)
@@ -322,41 +297,35 @@ func check_incremental_discovery() -> void:
 	check(changed.built[first] == first_off and changed.built[other] == other_off,
 		"a sight revision while Discovery mode is off rechecks no side tile")
 	changed.free()
-	var streaming := SideDraw.new()
+	var streaming := StreamingDraw.new()
 	streaming.take_pieces(made)
 	streaming.catalogue = map
 	streaming.follow_discovery()
 	streaming.async = true
-	streaming._here = SideDraw.centre_of(first)
-	streaming._reach = SidePieces.TILE * 2.0
+	streaming.build_near(SideDraw.centre_of(first), 0)
 	streaming.build_tile(first)
+	var original: Node3D = streaming.built[first]
 	streaming.ask_tile(other)
 	streaming.rebuild_tiles([first])
-	check(streaming._asked.has(other), "a model arriving on one tile preserves another wall in flight")
 	streaming.rebuild_tiles([first])
-	for attempt: int in range(3):
-		streaming._jobs.drain()
-		streaming._jobs.poll(8)
-		if streaming._asked.is_empty():
-			break
-	check(streaming.built.has(other) and streaming._asked.is_empty(),
-		"only current results attach and the unrelated tile finishes (built %s, pending %s)" % [streaming.built.keys(), streaming._asked.keys()])
+	streaming.finish_requests()
+	check(streaming.built.has(other) and streaming.delivered.has(other),
+		"a model arriving on one tile preserves another wall in flight")
+	check(streaming.built.has(first) and streaming.built[first] != original and not streaming.building(),
+		"the current replacement attaches and both tiles finish")
+	streaming.delivered.clear()
 	streaming.free_tile(other)
 	streaming.ask_tile(other)
 	streaming.rebuild_tiles([other])
-	streaming._jobs.drain()
-	streaming._jobs.poll(8)
-	check(not streaming.built.has(other) and streaming._asked.is_empty(), "invalidating an unfinished tile rejects its old result")
+	streaming.finish_requests()
+	check(not streaming.built.has(other) and streaming.delivered.is_empty(), "invalidating an unfinished tile rejects its old result")
 	streaming.ask_tile(other)
 	streaming.clear()
-	streaming._jobs.drain()
-	streaming._jobs.poll(8)
-	check(streaming.built.is_empty(), "clearing all tiles still rejects every outstanding result")
+	streaming.finish_requests()
+	check(streaming.built.is_empty() and streaming.delivered.is_empty(), "clearing all tiles still rejects every outstanding result")
 	streaming.free()
 
 
-## A ridge lip's pseudo edge key ("lip:<ridge>/<room>#k") and a key with no "|" read without a crash, a lip shows when its room is drawn,
-## and a mound's dark colour is lifted; synthetic records, one tree piece and one lip crag.
 func check_lips() -> void:
 	check(SidePieces.rooms_of("lip:ridge:253.-72/4411#2") == PackedStringArray(["4411", ""]), "a lip's room is the one after the slash")
 	check(SidePieces.rooms_of("steps:9:north|7:south") == PackedStringArray(["9", "7"]), "a way's steps show with the way's two rooms")
@@ -407,12 +376,11 @@ func check_lips() -> void:
 	draw.build_tile(SideDraw.key_of(Vector2i.ZERO))
 	check(draw.instances == 3 and draw.layers == 2, "tree and rock pieces draw (%d in %d layers)" % [draw.instances, draw.layers])
 	draw.free()
-	# Trees 2k (and the kit-trees trial): a tree piece is a kit model with no "tree_" prefix, and it still has a mesh (bake 8: none did).
 	var trees_key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.TREES_KEY]
 	ProjectSettings.set_setting(trees_key, "2k")
 	var kit := SideDraw.new()
 	kit.pieces = made
-	kit.follow_trees()   # reads the kit's looks for the Trees row, as the game does on a change
+	kit.follow_trees()
 	kit.build_tile(SideDraw.key_of(Vector2i.ZERO))
 	var meshed: bool = kit.layers == 2
 	for layer: Node in (kit.built[SideDraw.key_of(Vector2i.ZERO)] as Node3D).find_children("*", "MultiMeshInstance3D", true, false):
@@ -424,8 +392,6 @@ func check_lips() -> void:
 		and SideDraw.lifted_colour(Color8(0x4a, 0x5a, 0x2c)).s <= SideDraw.UNDERGROWTH_SATURATION + 0.001, "dark undergrowth is lifted, light is not, no lifted green is lime")
 
 
-## A kit module `mesh_name` of the file, by its table row `facts`: the kit's own mesh, as wide and tall as the table says (the bake's sizes,
-## bake/side_pieces/side_kits.py MODULES), and its mirror a copy of the same bounds turned end to end.
 func check_kit_mesh(mesh_name: String, facts: Dictionary) -> void:
 	check(not facts.is_empty() and (facts.has("look") or ResourceLoader.exists(str(facts.get("path", "")))),
 		"the kit mesh %s is in the kits table with its file (or the wall look it is built of)" % mesh_name)
@@ -435,8 +401,6 @@ func check_kit_mesh(mesh_name: String, facts: Dictionary) -> void:
 	if shape == null:
 		return
 	var box: AABB = shape.get_aabb()
-	# A wall look's piece is built here (WallPieces), its top as uneven as the look (rough stone's falls short of HEIGHT by
-	# about 2 cm): the bake lays it at the module's size (LOOK_SIZE), so it is held to 5 cm; a kit's model file to 2.
 	var near: float = 0.05 if facts.has("look") else 0.02
 	check(absf(box.size.x - float(facts.get("width", 0.0))) < near and absf(box.size.y - float(facts.get("height", 0.0))) < near,
 		"%s is as wide and tall as the bake laid it (%s, table %s x %s)" % [mesh_name, box.size, facts.get("width"), facts.get("height")])
@@ -444,7 +408,6 @@ func check_kit_mesh(mesh_name: String, facts: Dictionary) -> void:
 		var plain: Mesh = kits.mesh_of(mesh_name.trim_suffix(":m"), facts.merged({"mirror": false}, true))
 		check(plain != shape and absf(box.position.x + plain.get_aabb().end.x) < 0.01, "%s is the module turned end to end" % mesh_name)
 
-## A synthetic file of one cave wall: two modules back to back (one mirrored) and a spur, on one edge, a room on either side.
 func check_kits() -> void:
 	var kits := {"meshes": {
 		"kit:cavekit/template-wall": {"path": "res://assets/cavekit/template-wall.glb", "width": 4.0, "height": 4.05, "depth": 0.5, "mirror": false},
@@ -502,7 +465,7 @@ func check_kits() -> void:
 			var scale: Vector3 = multi.get_instance_transform(k).basis.get_scale()
 			good = good and scale.x > 0.0 and scale.y > 0.0 and scale.z > 0.0 and absf(scale.y - 420.0 / 405.0) < 0.05 if layer.name.contains("wall") else good
 	check(good, "every module has its mesh, a palette material and no negative scale")
-	(draw.built[SideDraw.key_of(Vector2i.ZERO)] as Node3D).position = Vector3.ZERO   # the window's origin is none here: the tile at the world's
+	(draw.built[SideDraw.key_of(Vector2i.ZERO)] as Node3D).position = Vector3.ZERO
 	var camera := Camera3D.new()
 	camera.position = Vector3(8.0, 12.0, -20.0)
 	get_root().add_child(camera)
@@ -518,8 +481,6 @@ func check_kits() -> void:
 	draw.queue_free()
 	camera.queue_free()
 
-## MAPEDIT.971: a building model's kit wall (the header's `inside_only`: edge -> the building's rooms) is hidden with the body outside the
-## building and shown inside it, whether its tile is built after the room change or before (SideDraw.follow_inside()).
 func check_inside_only(draw: SideDraw, made: SidePieces, camera: Camera3D) -> void:
 	var tile: Vector4i = SideDraw.key_of(Vector2i.ZERO)
 	made.inside_only = {"1:east|2:west": ["1"]}
@@ -537,7 +498,6 @@ func check_inside_only(draw: SideDraw, made: SidePieces, camera: Camera3D) -> vo
 	draw.follow_inside("1")
 	draw.rebuild_tiles([tile])
 	check(((draw.built[tile] as Node3D).get_child(0) as Node3D).visible, "a tile built with the body inside shows it")
-	# FIX.632: a room's door leaf in such a wall's doorway (InsideOnly.tag_leaves()) shows and hides with the wall, one hung since too.
 	var leaf := MeshInstance3D.new()
 	leaf.set_meta(InsideOnly.META, PackedStringArray(["1"]))
 	leaf.add_to_group(InsideOnly.LEAVES)
@@ -552,8 +512,6 @@ func check_inside_only(draw: SideDraw, made: SidePieces, camera: Camera3D) -> vo
 	draw.rebuild_tiles([tile])
 	check(((draw.built[tile] as Node3D).get_child(0) as Node3D).visible, "a kit wall not listed shows wherever the body is")
 
-## B2: a wall look's piece (no file) is built by WallPieces and drawn in WallPieces.material(); a wall kit's own colours and the look's tint reach
-## the material as the table says, and the same look at another shade is another material.
 func check_kit_looks() -> void:
 	var kits := SideKitDraw.new()
 	var look_facts := {"path": "", "width": 4.0, "height": 2.4, "depth": 0.0, "mirror": false, "look": MaterialRule.TIMBER, "piece": "wall"}
@@ -563,8 +521,6 @@ func check_kit_looks() -> void:
 	var plain: ShaderMaterial = kits.material_of(shape, "kit:look/timber/wall", row, 2, look_facts)
 	check(plain != null and plain == kits.material_of(shape, "kit:look/timber/wall", row, 2, look_facts)
 		and plain != kits.material_of(shape, "kit:look/timber/wall", row, 0, look_facts), "its palette material is kept per shade")
-	# A mirrored piece is the same kind of mesh as its plain one and draws in the same material, whichever of the two a drawer meets first
-	# (the material is kept by the unmirrored name): a mirrored timber model once lost its model mark and drew pale cream, plain white boards.
 	for look: String in MaterialRule.PIECE_LOOKS:
 		for piece: String in ["wall", "wall_detail"]:
 			var facts: Dictionary = look_facts.merged({"look": look, "piece": piece}, true)
@@ -578,8 +534,6 @@ func check_kit_looks() -> void:
 				and same_material(SideKitDraw.new().material_of(turned, name + ":m", look_row, 2, facts),
 					SideKitDraw.new().material_of(straight, name, look_row, 2, facts)),
 				"the mirrored %s %s draws as its plain one" % [look, piece])
-	# FIX.516: a mirrored piece keeps its front faces, built in code (no index) or a model (indexed): as large a share of its triangles is
-	# wound as a front face against its own normals as in its plain piece (the rough stone wall's copy stood inside out, 0 against 1).
 	for look: String in MaterialRule.PIECE_LOOKS:
 		for piece: String in WallPieces.PIECES:
 			var facts: Dictionary = look_facts.merged({"look": look, "piece": piece}, true)
@@ -606,9 +560,6 @@ func check_kit_looks() -> void:
 	var palette: ShaderMaterial = kits.material_of(base, "kit:own/b", row, 2, {"path": "x"})
 	check(coloured != null and palette != null and coloured != palette, "a kit in its own colours is not drawn in the palette's")
 
-## Whether two palette materials draw alike: one shader, every uniform equal.
-## The share of `mesh`'s triangles wound as Godot draws a front face (clockwise seen from the front: the corners' cross product points away from
-## the side its normals face), indexed or not.
 func front_share(mesh: Mesh) -> float:
 	var front: int = 0
 	var total: int = 0
@@ -695,9 +646,6 @@ func check_land_hidden(pieces: SidePieces) -> void:
 	print("  storey switch under the land: %.3f ms" % out_ms)
 	draw.free()
 
-## S3.4 B2: a local frame's tiles are built in their frame and storey only, stand their storey up, stay built (hidden) when another frame is drawn and
-## come back with it, and are freed when the frame cache releases the frame. The frame with the most pieces (Moria's size in the shipped file) is timed:
-## built cold, then put away and shown again as a frame switch does (SideDraw's share of it).
 func check_frames(pieces: SidePieces) -> void:
 	if pieces.frame_tiles.is_empty():
 		print("  (the file holds no frame tiles: frames not checked)")
@@ -722,7 +670,7 @@ func check_frames(pieces: SidePieces) -> void:
 	draw.pieces = pieces
 	draw.follow_origin(Vector3i.ZERO)
 	var began: int = Time.get_ticks_usec()
-	draw.follow_frame(frame, storeys.slice(0, 1))   # one storey drawn: the others' tiles are not built
+	draw.follow_frame(frame, storeys.slice(0, 1))
 	draw.build_near(Vector2.ZERO, 0)
 	for key: Vector4i in keys:
 		if key.y == storeys[0]:
@@ -745,7 +693,6 @@ func check_frames(pieces: SidePieces) -> void:
 	var instances: int = draw.instances
 	var layers: int = draw.layers
 	var built_keys: int = draw.built.size()
-	# A frame switch: the world drawn, then the frame again (the tiles are kept, only shown).
 	var swing: int = Time.get_ticks_usec()
 	draw.follow_frame(0, [0])
 	var gone: bool = true
