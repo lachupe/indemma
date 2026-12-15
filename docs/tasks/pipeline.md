@@ -4,9 +4,9 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 54, gate 24, package 0, baking 0, shots 127, live 3, user 0 (208 in flight).
+Counts: fixing 55, gate 24, package 0, baking 0, shots 127, live 3, user 0 (209 in flight).
 
-## fixing (54) — a worker is on it
+## fixing (55) — a worker is on it
 
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.432](../../docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1) — no branch — verification 2026-12-01: failed, see the record
@@ -16,6 +16,7 @@ Counts: fixing 54, gate 24, package 0, baking 0, shots 127, live 3, user 0 (208 
 - [MAPEDIT.1299](../../docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks… (open, P1) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1320](../../docs/tasks/backlog/mapedits/MAPEDIT.1320.md) 93651 Inside a Small Stone Building (the sentry box on the Road to Th… (open, P1) — fix/sentry-box-93651 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1322](../../docs/tasks/backlog/mapedits/MAPEDIT.1322.md) there is no exit north (open, P1) — fix/mapedit-1322-north — verification 2026-12-03: failed, see the record
+- [FEAT.604](../../docs/tasks/backlog/features/FEAT.604.md) Split stage 2 into independently resumable release steps (open, P2) — no branch — Bake reshaping to verify interrupted 7p reuses completed tiles and matches a clean run.
 - [FIX.94](../../docs/tasks/backlog/fixes/FIX.94.md) An angular shard at the elven gate's right jamb (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.99](../../docs/tasks/backlog/fixes/FIX.99.md) The Hidden Camp's rock cap is not seen from the room it is entered fr… (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.226](../../docs/tasks/backlog/fixes/FIX.226.md) A Great Hall (34276): a stretched, shattered rock band between the wa… (open, P2) — no branch — verification 2026-12-01: failed, see the record
