@@ -6,13 +6,13 @@ priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "Lighting and shadow settings match whole-room results in Bree, outdoors and in the inn.", "scenario": "Switch presets and independent effects in Graphics, reopen and check active values, costs and dependencies."}
-topic_plan: "self"
-fast_check: "graphics_settings_smoke and lighting_smoke"
-deep_check: "Compare fixed Bree rooms, active settings and GPU cost by renderer"
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
 stage: "gate"
 branch: "feat/advanced-lighting"
+verification: {"visual": "Lighting and shadow settings match whole-room results in Bree, outdoors and in the inn.", "scenario": "Switch presets and independent effects in Graphics, reopen and check active values, costs and dependencies."}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "graphics_settings_smoke and lighting_smoke"
+deep_check: "Compare fixed Bree rooms, active settings and GPU cost by renderer"
 ---
 
 # FEAT.625 — Lighting and shadows — reconcile atmosphere, terrain, bounce light and graphics costs
@@ -45,3 +45,5 @@ Enhanced previously overwrote SSAO Off and forced Natural over Map. Classic inhe
 Updated 2026-12-15 Europe/Berlin. Implemented the shared settings resolver, independent contact shadows and surface reflections, preset reset, renderer limits, grouped costs and conditional controls. The original lighting and launcher tests passed. The first graphics run caught an old Laptop file with no atmosphere key. Preset detection now compares only explicit lighting overrides against each candidate. The three targeted tests passed after correction.
 
 The first off-screen performance probe took the manual layout path and reported missing baked ground and room looks. Discard its figures. Use normal game loading, a fixed camera, a warm baseline before and after each toggle, and a separate GPU pass from the gate. Visual and performance verification remain open.
+
+December 15, runtime at 122348bc15. All six Godot checks passed, including 604 graphics checks, 358 lighting checks and 49 launcher checks. The registry check caught the missing generated architecture table update, now regenerated. [Screenshot key and measurement method](../../../plan/graphics-techniques.md#reading-the-evidence). The Forward+ probe exercised the actual controls and captured the four named rooms plus the menu. Sunlight visibly shapes the porch, screen reflections made little difference in this street view. Treat the cost descriptions as relative. Another package started during the run, restored GPU medians varied from 5.9 to 12.2 ms and the runner reported 15 ObjectDB instances at shutdown. Repeat the performance pass in isolation. No new bake or visual approval is implied.

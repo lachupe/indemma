@@ -6,10 +6,10 @@ priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
 owner: "unassigned"
-verification: {"judgement": "Approve whole-room comparisons and costs for the implemented graphics slices."}
-topic_plan: "self"
-fast_check: "Compare fixed Bree views"
-deep_check: "Check regions, zoom, renderers and performance"
+verification: {"judgement": "Approve the atlas across distances, proofread place briefs and the measured whole-room results."}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "Compare the Bree route, room evidence and control states"
+deep_check: "Inspect a continuous zoom in town, open land, forest and interior with HUD, renderer fallbacks and frame costs"
 ---
 
 # FEAT.624 — Advanced graphics epic — a readable, hand-painted world from street to atlas
@@ -17,7 +17,7 @@ deep_check: "Check regions, zoom, renderers and performance"
 
 The user, 2026-12-15, Advanced Graphics: “Do we have a graphics track? Write down all findings, May be just as an epic yet, but with enough detail.” Follow-up: “My bad. I wrote 1, but ment to say 2. Lightining and shadows” and “But you can start with 1 then 2”.
 
-Extend the [Improving visuals track](../../../plan/visuals-track.md). Start with FEAT.625 (lighting and shadows). The design below is proposed, including the priorities. Keep the existing renderer and use room evidence to give places distinct identities. Preserve muted earthy art (ADR 0012), detailed painted surfaces (0077), organic outlines (0003), visible occupants, exits and readable survey views (0114). Respect old hardware (0292, 0298) and the shader input ceiling (0293). No new world bake, asset purchase or change of art direction is authorized by this record.
+Extend the [Improving visuals track](../../../plan/visuals-track.md). Start with FEAT.625 (lighting and shadows). The user endorsed the [living atlas and progressive distance treatment](../../../adr/0373-a-living-hand-painted-atlas-changes-artistic-treatment-with-viewing-di.md) and [proofread zone and place briefs with player feedback](../../../adr/0374-zones-and-places-get-proofread-art-briefs-and-repeated-looksmaxing-rou.md) on 2026-12-15. The [first Bree and Pony composition](../../../adr/0375-bree-reads-through-hill-hedge-and-road-the-pony-through-its-five-rooms.md), algorithms and priorities remain proposals. See the [techniques](../../../plan/graphics-techniques.md). Keep the existing renderer and use room evidence to give places distinct identities. Preserve muted earthy art (ADR 0012), detailed painted surfaces (0077), organic outlines (0003), visible occupants, exits and readable survey views (0114). Respect old hardware (0292, 0298) and the shader input ceiling (0293). No new world bake or asset purchase is part of this record.
 
 ## Findings and experiments
 
@@ -36,6 +36,7 @@ The December 13–14 experiments under `<storage>/visuals-poc/` precede full acc
 
 - Compare current baseline, lighting, materials, contacts, composition and artistic distance treatment incrementally. Same camera, weather, time, renderer and scale. Label any concept artwork separately. Show day, damp dusk, night, orbit and survey. Check the whole room, travel between rooms and the normal HUD.
 - Use Bree square 117078, street 117089 and countryside 117097, plus an Old Forest canopy, Blue Mountains interior and cave threshold. Record additional room IDs and camera settings with each study. Confirm the player, occupants and routes remain visible, including low settings.
+- Check the [zone](../../../plan/bree-art.md) and [place](../../../plan/prancing-pony-art.md) briefs against the room text, then record each focused round, the player findings and the resulting decisions.
 - Give each implemented slice its own record, measured frame and memory costs, fallback and visual verdict. A proposal alone cannot close the epic.
 
 ## Validation
