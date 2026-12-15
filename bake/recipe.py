@@ -157,6 +157,7 @@ SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water
 RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                  ("3l", "front_stairs.var")) + world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8", "*"), ("8o", "*"),
                  ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8te", "room_tiles.bin"))
+ROOM_TILE_PIECES = tuple(("store", kind) for kind in (room_tiles_kinds.IN, *room_tiles_kinds.PAYLOADS))
 ROOM_TILES_READS = world_files((
     "classes.bin", "cover.bin", "cuts.bin", "edges.var", "faces.bin", "frame_land.bin", "ground_field.bin", "height.bin",
     "height_fine.bin", "heights.var", "land_cells.bin", "ledges.var", "massifs.var", "mouth_seats.var", "play_zones.var", "sea_mask.bin",
@@ -278,9 +279,9 @@ RELEASE_STEPS = {
                reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile",) + FAR_RASTER_KINDS),
                writes=tuple("far_levels.%d.bin" % part for part in range(4)) + tuple(("store", prefix + part) for prefix in ("far_levels.", "far_packed.") for part in TILE_PARTS)),
     "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), entry="bake.room_tiles.produce",
-               reads=ROOM_TILES_READS, writes=tuple(("store", kind) for kind in (room_tiles_kinds.IN, room_tiles_kinds.GROUND, room_tiles_kinds.TREES, room_tiles_kinds.FILE))),
+               reads=ROOM_TILES_READS, writes=ROOM_TILE_PIECES + (("store", room_tiles_kinds.FILE),)),
     "8tp": Code(rows=("room_tiles_packed",), entry="bake.room_tiles.packed",
-                reads=tuple(("store", kind) for kind in (room_tiles_kinds.IN, room_tiles_kinds.GROUND, room_tiles_kinds.TREES)),
+                reads=ROOM_TILE_PIECES,
                 writes=tuple(("store", kind) for kind in (room_tiles_kinds.TILE, room_tiles_kinds.TILE_OF, "room_tiles_packed.code"))),
     "8te": Code(rows=("room_tiles_export",), entry="bake.room_tiles.export",
                 reads=tuple(("store", kind) for kind in (room_tiles_kinds.TILE, room_tiles_kinds.TILE_OF, room_tiles_kinds.FILE)),
