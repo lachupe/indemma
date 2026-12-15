@@ -140,6 +140,7 @@ var place_envelope := PlaceEnvelope.new()
 
 var chimney_shaft: WindowHook = preload("res://src/runtime/world/chimney_shaft.gd").new()
 
+var sides := SideDraw.new()
 var map_filler: WindowHook = preload("res://src/runtime/world/map_filler.gd").new()
 
 var ladder_tail := RoomLadder.Tail.new()
@@ -163,7 +164,10 @@ func _init() -> void:
 	add_child(waterfalls)
 	add_child(place_cover); add_child(place_particles)
 	add_child(place_envelope)
-	add_child(map_filler); var sides := SideDraw.new(); sides.async = true; sides.attach(self); add_child(sides)
+	add_child(map_filler)
+	sides.async = true
+	sides.attach(self)
+	add_child(sides)
 	edges.name = "Edges"; add_child(edges)
 	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover)
 	add_child(chimney_shaft)
