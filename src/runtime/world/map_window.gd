@@ -288,6 +288,8 @@ func refresh(id: String) -> void:
 	if id != current:
 		reach_preload.note_step(current, id, now_msec)
 	current = id
+	if warmer.enabled:
+		KitLoad.history.visit(catalogue.field(current, "area", ""))
 	var around: String = id
 	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
 	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
@@ -567,8 +569,8 @@ func stream(delta: float) -> void:
 			reach_preload.after_retiring()
 		at = charge_split(FILL, at, left)
 	if not stepped and not layout_pending and catalogue != null and overlay != null:
-		var flight: int = KitLoad.in_flight()
-		var can_warm: bool = warmer.enabled and flight < KitWarmer.IN_FLIGHT_MOST and (warmer.busy() > flight or not pending.is_empty())
+		var nearby: bool = not pending.is_empty() or not local_spaces.spaces_waiting.is_empty()
+		var can_warm: bool = warmer.waiting(nearby, can_predict())
 		left = budget.take(WARM, PRIORITY_PREFETCH if can_warm else -1)
 		if left > 0:
 			at = lap()
@@ -671,6 +673,7 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	QuitClock.mark("the window leaves the tree (its children, the cached frames' among them, have)")
 	barrier_preload.drain()
+	KitLoad.history.save()
 	KitLoad.settle(false)
 	if not QuitExit.planned():
 		plans.queue.drain(false)
@@ -738,16 +741,22 @@ func distant_made() -> void:
 const WARM_SCAN_PENDING: int = 16
 const ARRIVAL_ROOMS: int = 9
 
+func can_predict() -> bool:
+	return not reach_preload.memory_short() and (not budget.pacing.online or budget.pacing.reason == "clear")
+
 func warm_ahead(until: int) -> void:
 	if not warmer.enabled or Time.get_ticks_usec() >= until:
 		return
 	warmer.follow(catalogue, overlay)
-	warmer.warm_kit()
-	warmer.poll(until)
-	var next: Array[String] = []
-	next.append_array(pending.slice(0, WARM_SCAN_PENDING))
-	next.append_array(reach_preload.upcoming(KitWarmer.LOOK_AHEAD))
-	warmer.scan(local_spaces.spaces_waiting, next, until)
+	warmer.scan(local_spaces.spaces_waiting, pending.slice(0, WARM_SCAN_PENDING), until)
+	var predict: bool = can_predict()
+	var route: Array[String] = []
+	if predict and Time.get_ticks_usec() < until:
+		KitLoad.history.poll()
+		route = reach_preload.model_route(KitWarmer.LOOK_AHEAD)
+	warmer.poll(until, KitWarmer.BACKGROUND if predict else 0, route)
+	if predict and Time.get_ticks_usec() < until:
+		warmer.warm_kit(mini(until, Time.get_ticks_usec() + 1000))
 
 var _stale: Dictionary[String, bool] = {}
 

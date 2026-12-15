@@ -7,7 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "perf/fair-stream-dec15"
+branch: "perf/near-stream-dec15"
 ---
 
 # PERF.112 — Share frame time fairly between loaded models, rooms and nearby terrain

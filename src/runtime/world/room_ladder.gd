@@ -86,12 +86,24 @@ func shells_waiting() -> int:
 func props_waiting() -> int:
 	return _props.size() + _ready_props.size()
 
+func visible_replacements() -> Dictionary:
+	var count: int = 0
+	var oldest: int = 0
+	var now: int = Time.get_ticks_msec()
+	for key: int in _ready_props:
+		var view := instance_from_id(key) as MapRoomView
+		if view != null and window.views.get(view.id) == view:
+			count += _ready_props[key].size()
+			var since: int = _ready_props[key][0][1]
+			oldest = maxi(oldest, now - since)
+	return {"visible_swaps": count, "visible_swap_wait_ms": oldest}
+
 func queue_prop(draw: Callable, key: int) -> void:
 	if not is_instance_id_valid(key) or not is_instance_valid(window):
 		return
 	if not _ready_props.has(key):
 		_ready_props[key] = []
-	_ready_props[key].append(draw)
+	_ready_props[key].append([draw, Time.get_ticks_msec()])
 
 func _next_replacement(visible_only: bool) -> MapRoomView:
 	var nearest: MapRoomView = null
@@ -115,7 +127,8 @@ func _replace_prop(nearest: MapRoomView) -> bool:
 	if nearest == null:
 		return false
 	var key: int = nearest.get_instance_id()
-	var draw: Callable = _ready_props[key].pop_front()
+	var entry: Array = _ready_props[key].pop_front()
+	var draw: Callable = entry[0]
 	if _ready_props[key].is_empty():
 		_ready_props.erase(key)
 	var started: int = Time.get_ticks_usec()

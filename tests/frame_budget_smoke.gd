@@ -47,13 +47,13 @@ func check_turns() -> void:
 			var owner: StringName = queues[i]
 			var got: int = turns.offer(owner, priorities[i], left)
 			if got > 0:
-				grants[owner] = int(grants.get(owner, 0)) + 1
+				grants[owner] = TypedRead.int_of(grants, owner) + 1
 				first.append(owner)
 				left -= got
 		check(left == 0, "a ready queue uses each available turn without double spending")
 	check(first.size() == 60 and first[1] == &"fill", "the body beats distant work on a simultaneous miss")
 	for owner: StringName in queues:
-		check(int(grants.get(owner, 0)) >= 5, "continuous demand gets turns for %s" % owner)
+		check(TypedRead.int_of(grants, owner) >= 5, "continuous demand gets turns for %s" % owner)
 	turns.advance(61)
 	turns.measure(&"tile", 20000)
 	turns.offer(&"tile", 1, 0)

@@ -190,7 +190,10 @@ func play_snapshot() -> Dictionary:
 	var state: Dictionary = {"online": link.is_open(), "enemy_here": facts.enemy_here,
 		"room_fight": facts.room_fight, "fighting": facts.fighting, "pinned": facts.pinned}
 	if is_instance_valid(window):
-		state.merge({"rooms_pending": window.pending.size(), "shell_queue": window.ladder.shells_waiting(),
+		state.merge(KitLoad.play_stats())
+		state.merge(window.ladder.visible_replacements())
+		state.merge({"hot_reads": window.warmer.hot_reads, "route_reads": window.warmer.route_reads,
+			"rooms_pending": window.pending.size(), "shell_queue": window.ladder.shells_waiting(),
 			"prop_queue": window.ladder.props_waiting(), "props_replaced": window.ladder.props_replaced,
 			"models_in_flight": KitLoad.in_flight(), "room_rung": window.ladder.rung_of(window.current)})
 	return state
@@ -206,6 +209,8 @@ func _ready() -> void:
 		if not migrated.is_empty():
 			print(migrated)
 		var io: IoQueue = IoQueue.install(get_tree().root)
+		if KitLoad.playing():
+			KitLoad.history.open(FindsShare.world_key)
 		io.quiet_source = func() -> bool:
 			return not link.is_open() or vitals.position() in ["resting", "sleeping"]
 	render_scale.gpu_source = _gpu_usec

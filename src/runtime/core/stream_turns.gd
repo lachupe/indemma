@@ -39,7 +39,7 @@ func cancel(owner: StringName) -> void:
 
 func offer(owner: StringName, priority: int, left: int) -> int:
 	if _turn != &"" and owner != _turn:
-		left = maxi(0, left - int(_cost.get(_turn, MIN_TURN)))
+		left = maxi(0, left - TypedRead.int_of(_cost, _turn, MIN_TURN))
 	if priority >= 0:
 		if left > 0:
 			cancel(owner)

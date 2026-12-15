@@ -38,6 +38,22 @@ the available time. Only one reservation is active. It ends on an offer or expir
 frame without demand. The first call still goes to land while the horizon is building. The
 ladder keeps its body-first ordering. An offer does not prove that the job finished.
 
+## Predictive model reads
+
+KitWarmer starts arrival, local space and nearby room reads before looking ahead.
+If the link is quiet and reach has memory, queued moves come first among predictions.
+Otherwise, with no moves queued, favour an exit aligned with the last step. Reuse
+the reach list after that. A turn discards unstarted route reads. An active read
+can finish. Background work starts only while fewer than two files are in flight,
+leaving four of the six warmer slots available to immediate demand.
+
+Then prefer locally popular models within the ordinary kit sweep. The client stores
+only counts by hashed area and model path in `user://model_use.json`, up to 32 models
+in each of 12 areas. The history is optional, decays on reload and is ignored on
+a client version or world key mismatch. A path from history must already be queued
+by the current kit. Returning to a held model refreshes its existing 60 second hold.
+No model data is duplicated on disk. The I/O queue handles history reads and saves.
+
 ## Adaptive scenery budget
 
 While connected, the link polls before MapWindow, which flushes queued console rendering and
@@ -86,6 +102,10 @@ These records contain counts, state flags and timings. They omit commands and ou
 | `packages`, `output_chars`, `backlogs` | Packages entering decode, terminal characters and reports of more packages waiting. Divide by the actual span for rates. |
 | `wait_frames`, `wait_queue` | Longest continuous wait for a positive offer among participating queues and the queue name. Counts frames since a denial. |
 | `stream_over_us` | Largest positive difference between charged scenery time and its frame allowance during the interval. |
+| `model_hits`, `model_misses`, `models_held` | Cumulative real scene returns and stand-in returns, then models held now. Count repeated lookups even when they share a stand-in. |
+| `route_reads`, `hot_reads` | Reads started by a predicted room or the local hot list for this window. |
+| `models_waiting`, `model_wait_ms` | Files with late callbacks and age of the oldest wait, across all views. |
+| `visible_swaps`, `visible_swap_wait_ms` | Ready prop draws in the active window and the oldest time queued. Excludes props whose models have yet to arrive. |
 | `held_us`, `stream_us`, `budget_us` | Peak main thread held time, peak charged streaming time and the allowance on that streaming frame. Peaks can occur on different frames. |
 
 A timing of -1 means no sample. Combat and scenery are snapshots at the interval end.
