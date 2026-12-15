@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "98d6e7064f291f0676fbcf1f36325341"
 requested_at: "2026-11-20T00:12:12Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.797"
 ---
 
 # MAPEDIT.1111 — i bet all of this is a ruined numenor style. Is it?

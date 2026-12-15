@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.641 — Built rooms beside cave 5114 (weathertop-2) read as flat floating slabs

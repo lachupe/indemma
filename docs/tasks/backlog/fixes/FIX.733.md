@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.733 — Side land: a notch cuts a third room's stand its way's strip crosses (97983 ground seam, s1130h)

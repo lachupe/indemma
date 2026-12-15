@@ -8,6 +8,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
+import finds
 import land_stages
 import task_index
 import ticket_review
@@ -129,7 +130,7 @@ class Verification(unittest.TestCase):
         self.assertNotIn("review", self.get())
         batch["FIX.2"]["checks"]["regression"]["evidence"] = "breaks previous install"
         self.apply(batch)
-        self.assertEqual(self.get("FIX.2")["stage"], "fixing")
+        self.assertNotIn("stage", self.get("FIX.2"))
         self.assertEqual(self.get()["stage"], "live")
         task_index.ask_user(self.root, self.get(), "user 2026-12-15 chose playback", None, "2026-12-15")
         self.assertEqual(self.get()["stage"], "user")
@@ -171,10 +172,97 @@ class Verification(unittest.TestCase):
         self.assertGreater(retry["views"], first["views"])
         self.assertIn("FIX.1/123-side-east.png", retry["tickets"][0]["pictures"])
 
+    def test_dated_answers_invalidate_a_prepared_tool_review(self):
+        path = self.plan({"test": "API behaviour"})
+        task_index.close_proven(self.root, self.land(), "abcdef123456 2026-12-15 test_step.py")
+        for answer in ("Must work offline.", "Keep both transports."):
+            previous = self.result()
+            path.write_text(path.read_text() + f"\n## Answer 2026-12-15\n\n{answer}\n")
+            with self.assertRaisesRegex(ValueError, "stale"):
+                self.apply({"FIX.1": previous})
+        self.apply({"FIX.1": self.result()})
+        self.assertTrue(routes.reviewed(self.root, self.get()))
+
+    def test_feedback_does_not_assign_the_reviewer_but_rework_records_each_builder(self):
+        self.plan({"test": "API behaviour"})
+        task_index.close_proven(self.root, self.land(), "abcdef123456 2026-12-15 test_step.py")
+        rejected = self.result()
+        rejected["checks"]["regression"]["verdict"] = "fail"
+        self.apply({"FIX.1": rejected})
+        self.assertEqual(self.get()["implementers"], ["worker"])
+        self.assertFalse(routes.review_ready(self.get()))
+        self.assertNotIn("proof_landing", self.get())
+        with mock.patch.dict(os.environ, {"INDEMMA_SESSION_ID": "second-builder"}):
+            task_index.set_stage(self.root, self.get(), "fixing")
+        with mock.patch.dict(os.environ, {"INDEMMA_SESSION_ID": "gate-owner"}):
+            task_index.set_stage(self.root, self.get(), "gate")
+        self.assertEqual(set(self.get()["implementers"]), {"worker", "second-builder", "gate-owner"})
+        land_stages.stage_one(self.root, self.get(), "222222222222", "2026-12-15", "shots", "")
+        task_index.close_proven(self.root, self.get(), "222222222222 2026-12-15 test_step.py")
+        with self.assertRaisesRegex(ValueError, "implementer"):
+            self.apply({"FIX.1": self.result()}, "second-builder")
+
+    def test_far_retake_without_saved_pose_is_wider_and_cannot_be_silently_truncated(self):
+        self.plan({"visual": "door fits"}, extra="Capture rooms: 123")
+        self.land()
+        out = self.root / "out"
+        first = verify_tickets.plan_capture(["FIX.1"], None, out, self.root)
+        first["head"] = "abcdef123456"
+        (out / "index.json").write_text(json.dumps(first))
+        verdict = out / "verdicts.json"
+        verdict.write_text(json.dumps({"FIX.1": {"verdict": "retake", "reason": "out of frame", "look_at": "123 FAR"}}))
+        with mock.patch.object(task_index, "is_ancestor", return_value=True):
+            verify_tickets.apply_verdicts(verdict, self.root, day="2026-12-15")
+        retry = verify_tickets.plan_capture(["FIX.1"], None, out, self.root)
+        self.assertNotIn("FIX.1/123-far.png", first["tickets"][0]["pictures"])
+        self.assertIn("FIX.1/123-far.png", retry["tickets"][0]["pictures"])
+        with mock.patch.object(verify_tickets, "MAX_VIEWS", 2), self.assertRaisesRegex(ValueError, "far"):
+            verify_tickets.plan_capture(["FIX.1"], None, out, self.root)
+
+    def test_same_day_visual_pass_keeps_current_bytes_and_historical_proof(self):
+        path = self.plan({"visual": "door fits"}, extra="Capture rooms: 123")
+        self.land()
+        keep = self.root / "keep"
+        kept = keep / finds.AFTER_DIR
+        snapshots = []
+        with mock.patch.object(task_index, "is_ancestor", return_value=True), mock.patch.object(finds, "after_dir", return_value=kept):
+            for value, sha in ((1, "abcdef123456"), (2, "222222222222")):
+                if snapshots:
+                    task_index.set_stage(self.root, self.get(), "fixing")
+                    land_stages.stage_one(self.root, self.get(), sha, "2026-12-15", "shots", "")
+                out = self.root / sha
+                index = verify_tickets.plan_capture(["FIX.1"], None, out, self.root)
+                index["head"] = sha
+                (out / "index.json").write_text(json.dumps(index))
+                for name in index["tickets"][0]["pictures"]:
+                    (out / name).write_bytes(bytes([value]) * verify_tickets.BLANK_BYTES)
+                file = out / "verdicts.json"
+                file.write_text(json.dumps({"FIX.1": {"verdict": "pass", "reason": "yes"}}))
+                verify_tickets.apply_verdicts(file, self.root, day="2026-12-15")
+                pictures = finds.kept_pictures(path.read_text(), keep)["after"]
+                self.assertEqual({p.read_bytes()[0] for p in pictures}, {value})
+                self.assertEqual(self.get()["visual_proof"]["pictures"],
+                                 ["<keep>/" + p.relative_to(keep).as_posix() for p in pictures])
+                self.assertEqual(self.result()["landed"].split()[0], sha)
+                snapshots.append(pictures)
+            self.assertEqual({p.read_bytes()[0] for p in snapshots[0]}, {1})
+            self.assertTrue(set(snapshots[0]).isdisjoint(snapshots[1]))
+            text = path.read_text()
+            before, after = text.rsplit("## Verification", 1)
+            path.write_text(before + "## Verification" + after.replace(snapshots[1][0].name, snapshots[0][0].name))
+            with self.assertRaisesRegex(ValueError, "missing proof"):
+                self.result()
+            path.write_text(text)
+            snapshots[1][0].write_bytes(snapshots[0][0].read_bytes())
+            with self.assertRaisesRegex(ValueError, "changed proof picture"):
+                self.result()
+
     def test_failure_evidence_cannot_break_metadata(self):
         self.plan({"live": "door opens"})
         ticket_review.observe(self.root, self.land(), "live", "abcdef123456", "Expected --- Actual", True)
-        self.assertIn("Expected --- Actual", self.get()["stage_note"])
+        self.assertNotIn("stage", self.get())
+        self.assertNotIn("branch", self.get())
+        self.assertIn("Expected --- Actual", (self.root / self.get()["path"]).read_text())
 
     def test_visual_pass_needs_actual_capture_and_review_before_acceptance(self):
         self.plan({"visual": "door fits"}, extra="Capture rooms: 123")

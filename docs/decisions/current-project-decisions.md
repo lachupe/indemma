@@ -24,7 +24,13 @@ One invocation holds landing authority at a time. Registration is observation, n
 board; acknowledgements mean read, explicit action requests require completion. A topic opens across the board with ticket
 priorities, dependencies and calendar history. Planned and spent hours come from explicit ticket records.
 The service follows up on stalled work and requests separate worker and reviewer evidence during active work.
+The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
+Workers return a report and preserved checkout to the coordinator for review.
 A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
+
+[ADR 0379](../adr/0379-reconcile-active-assignments-separately-from-topic-ownership.md) separates topic responsibility from active work.
+The service warns inactive assignees after 24 hours and releases safe assignments after 72 hours.
+Ambiguity goes to the coordinator. Failed verification returns work to the open backlog with findings.
 
 ## Refinement and review (2026-12-15)
 
@@ -201,6 +207,16 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
 - Players can rebind command line shortcuts and camera gestures. Starter files teach door commands and
   group chat. Players can import personal rules for all characters or just the current character.
   See [ADR 0359](../adr/0359-personal-rules-are-player-imports-and-starter-controls-are-editable.md).
+- The world should read as a living, hand-painted atlas. Group detail progressively with distance
+  ([ADR 0373](../adr/0373-a-living-hand-painted-atlas-changes-artistic-treatment-with-viewing-di.md)).
+  Keep the same 3D elevations, silhouettes, occlusion and picking throughout the blend
+  ([ADR 0377](../adr/0377-the-atlas-keeps-the-height-of-the-3d-world.md)).
+  Trial the shift to cartography beyond the bird’s-eye view, in the main world only
+  ([proposal 0376](../adr/0376-try-the-atlas-beyond-the-aerial-view-in-the-open-world.md)).
+  Use proofread zone and location briefs, repeated place passes and player findings
+  ([ADR 0374](../adr/0374-zones-and-places-get-proofread-art-briefs-and-repeated-looksmaxing-rou.md)).
+- Lighting and shadow controls show the active result and explain performance costs
+  ([ADR 0372](../adr/0372-graphics-shows-the-active-lighting-and-shadow-choices-and-explains-the.md)).
 - First-run graphics settings depend on hardware and adapter overrides. See the
   [renderer selection rules](../renderer-choice.md). Default render resolution
   is now 100% on every adapter; automatic 75% is superseded. Respect explicit

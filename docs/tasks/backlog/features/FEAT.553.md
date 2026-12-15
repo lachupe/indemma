@@ -5,9 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
-stage: "gate"
-branch: "feat/bed-stingers-553"
+owner: "Sound"
 ---
 
 # FEAT.553 — Ambience stingers: a quiet steady bed per biome plus random single sounds by biome, time of day and season, placed in 3D
@@ -80,3 +78,7 @@ keeps them over its fallback's (BedStingers.owner): a shore plays the hills' fil
 sheep are also what a room's words now sound where they state them (pt.birds, pt.sheep had no file). Not built: the
 town bell and the far wolf (dropped by the user), an owl, frogs (no free recording). Left of the ticket: the weather
 filter, the season, a switch per sound in Settings.
+
+## Current work 2026-12-15
+
+Sound confirmed the bed and land stingers in `2908d7a25b` and `5d26c1af02`. Weather, season, individual switches, owl and frog recordings and listening remain. The bell and wolf stay excluded.

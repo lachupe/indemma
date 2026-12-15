@@ -5,6 +5,7 @@
                                       goal order, latest topic handover, local ticket and decision links
     tools/status.py handoff --topic=NAME [--about=ID] [--continue] --done=TEXT --next=TEXT --blocked=TEXT
                                       publish the current topic handover as a board note
+    tools/status.py report --topic=NAME --tickets=ID[,ID] --change=TEXT --effect=TEXT --remaining=TEXT [--sha=SHA] [--picture=ID:INDEX]
     tools/status.py capacity          provider limits from local usage reports, missing windows stay unknown
     tools/status.py board [--no-fetch] [--rows=N]
                                       the board: what waits on the user, ticket counts, machines, and each session's
@@ -32,6 +33,7 @@
                                       publish the current topic report
     tools/status.py resolve ID --state=done|blocked|working|superseded [TEXT]
                                       update an actionable request; acknowledgement only means read
+    tools/status.py workers status | limit 0|1|2 | queue ID --topic=NAME
     tools/status.py service install|status|start|restart|stop [--root=CHECKOUT]
                                       persistent board service, independent of agent chats
     tools/status.py coordinator enable|pause|retry|status [--adapter=codex|command]
@@ -669,6 +671,7 @@ def page(named: dict) -> int:
 
     def collect() -> dict:
         board = status_board.collect(fetch=not named.get("no-fetch"))
+        board["main_graph"] = store.git(ROOT, "rev-list", "--parents", "origin/main").stdout
         return {**board, "accept": status_accept.collect(ROOT, board["records"])}
 
     if isinstance(named.get("out"), str):
@@ -713,6 +716,20 @@ def main(argv: list[str]) -> int:
         return 2
     command, words = argv[0], argv[1:]
     named, rest = options(words)
+    if command == "report":
+        import status_reports
+        try:
+            return status_reports.publish(ROOT, named, rest)
+        except (ValueError, OSError) as error:
+            print(f"status: {error}", file=sys.stderr)
+            return 2
+    if command == "workers":
+        import status_workers
+        try:
+            return status_workers.command(rest[0] if rest else "status", named, rest[1:])
+        except (ValueError, OSError) as error:
+            print(f"status: {error}", file=sys.stderr)
+            return 1
     if command == "capacity":
         for name, data in status_capacity.snapshot(store.ours).items():
             print(status_capacity.describe(name, data, store.now().timestamp()))

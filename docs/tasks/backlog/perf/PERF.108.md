@@ -6,9 +6,6 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "Perf session"
-stage: "gate"
-branch: "perf/36-static-props"
-stage_note: "Side index and mounted prop spans. Hold until the one-room comparison. Needs a package bake."
 ---
 
 # PERF.108 — Ground and side layouts of a room baked: the game reads the ground and side facts instead of working them out per room
@@ -58,3 +55,7 @@ Validation: 54 side frame tests and scratch file checks for drawing, earth banks
 Next action: after the one-room comparison, package the export and reader together. Verify the Halls and Bree.
 Then move static prop placement (PERF.36) and profile the remaining ground and side work.
 Blockers / unverified: NEEDS BAKE. No pictures, laptop timing or post-bake Halls timing yet. Keep this ticket open.
+
+## Current work 2026-12-15
+
+The side index in `a9b5ef3028` and PERF.36 approach plans in `d28cc872c5` are on main. Performance retains both prototype holds in PERF.36. Verify the paired reader and export with matching world and native library, then check Halls and Bree and profile remaining ground and side work.

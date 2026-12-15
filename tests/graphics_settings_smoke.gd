@@ -3,7 +3,6 @@ extends "res://tests/test_support.gd"
 
 const SKULL_POLE: String = "res://assets/props/meshy-singles-c/Deathtrap_Skull_Pole.glb"
 
-
 var PATH: String = test_path("graphics-settings-smoke.cfg")
 
 var failed: bool = false
@@ -465,6 +464,66 @@ func check_sizes() -> void:
 	var unknown: Array[Vector2i] = GraphicsSettings.window_sizes(Vector2i.ZERO)
 	check(unknown.size() == 1 and unknown[0] == GraphicsSettings.PROJECT_SIZE, "the project's own on an unknown screen")
 
+func check_lighting_profiles(dialog: GraphicsDialog) -> void:
+	var cfg: String = PATH + ".lighting"
+	var saved: String = dialog.path
+	dialog.path = cfg
+	var env := Environment.new()
+	var overrides: Dictionary = {"light_ssao": false, "light_ssr": false, "land_light": "map", "light_sdfgi": true,
+		"light_sdfgi_sky": false, "light_sdfgi_occlusion": false, "light_sdfgi_energy": 1.0, "light_ambient_fill": 0.7}
+	var enhanced: Dictionary = GraphicsSettings.lighting_for("enhanced", "forward_plus")
+	GraphicsSettings.apply_lighting(env, enhanced)
+	check(env.glow_enabled and env.tonemap_mode == Environment.TONE_MAPPER_AGX and env.ssao_enabled and env.ssr_enabled
+		and not env.ssil_enabled and not env.sdfgi_enabled and enhanced["land_light"] == "natural", "Enhanced defaults match the rendered effects")
+	var custom: Dictionary = GraphicsSettings.lighting_for("enhanced", "forward_plus", overrides)
+	var fill: float = GraphicsSettings.apply_lighting(env, custom)
+	check(not env.ssao_enabled and not env.ssr_enabled and env.glow_enabled and env.sdfgi_enabled and not env.sdfgi_use_occlusion
+		and not env.sdfgi_read_sky_light and is_equal_approx(env.sdfgi_energy, 1.0) and is_equal_approx(fill, 0.7)
+		and custom["land_light"] == "map", "explicit choices override Enhanced independently")
+	var classic: Dictionary = GraphicsSettings.lighting_for("classic", "forward_plus", {"light_ssao": true, "light_ssil": true})
+	fill = GraphicsSettings.apply_lighting(env, classic)
+	var fresh := Environment.new()
+	GraphicsSettings.apply_lighting(fresh, classic)
+	check(env.ssao_enabled and env.ssil_enabled and not env.ssr_enabled and not env.sdfgi_enabled and not env.glow_enabled
+		and env.tonemap_mode == Environment.TONE_MAPPER_LINEAR and is_equal_approx(fill, 1.0)
+		and is_equal_approx(env.ssao_power, fresh.ssao_power) and is_equal_approx(env.ssao_detail, fresh.ssao_detail),
+		"returning to Classic clears Enhanced tuning and restores ambient fill")
+	for name: String in GraphicsSettings.PRESETS:
+		for key: String in overrides:
+			GraphicsSettings.store(key, overrides[key], cfg)
+		GraphicsSettings.write_lighting("ssil", true, cfg)
+		check(GraphicsSettings.store_preset(name, cfg), "write lighting preset " + name)
+		var settings: Dictionary = GraphicsSettings.lighting_in(cfg)
+		var high: bool = name in ["balanced", "full"]
+		check(settings["ssao"] == high and settings["ssr"] == high and not settings["ssil"] and not settings["sdfgi"]
+			and settings["land_light"] == ("natural" if high else "map") and GraphicsSettings.preset_of(GraphicsSettings.preset_rows(cfg)) == name,
+			"preset restores its lighting budget " + name)
+		dialog.refresh()
+		check(dialog.pickers["cascades"].disabled == (not high) and dialog.pickers["tree_shadows"].disabled == (not high),
+			"sun shadows control their dependent rows")
+		GraphicsSettings.write_lighting("sdfgi", true, cfg)
+		check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(cfg)) == "custom", "world bounce leaves a preset")
+	GraphicsSettings.write_lighting("ssil", true, cfg)
+	for method: String in ["mobile", "gl_compatibility", "forward_plus"]:
+		var settings: Dictionary = GraphicsSettings.lighting_in(cfg, method)
+		fill = GraphicsSettings.apply_lighting(env, settings)
+		dialog.fill_lighting(method)
+		var forward: bool = method == "forward_plus"
+		check(dialog.selected("ssao") == env.ssao_enabled and dialog.selected("ssr") == env.ssr_enabled
+			and dialog.selected("sdfgi") == env.sdfgi_enabled and dialog.selected("ssil") == env.ssil_enabled
+			and env.ssao_enabled == forward and env.ssil_enabled == forward and env.sdfgi_enabled == forward and env.ssr_enabled == forward
+			and dialog.pickers["ssil"].disabled == (not forward) and dialog.setting_rows["ambient_fill"].visible == forward
+			and env.glow_enabled == (method != "gl_compatibility") and is_equal_approx(fill, 1.0), "controls match " + method)
+	dialog.picked("ssao", dialog.values["ssao"].find(false))
+	dialog.picked("land_light", dialog.values["land_light"].find("map"))
+	dialog.picked("ssr", dialog.values["ssr"].find(false))
+	dialog.refresh()
+	check(not dialog.selected("ssao") and not dialog.selected("ssr") and dialog.selected("land_light") == "map"
+		and dialog.selected("atmosphere") == "enhanced", "Enhanced preserves individual choices across a refresh")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg))
+	dialog.path = saved
+	dialog.refresh()
+
 func check_menu() -> void:
 	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -490,14 +549,21 @@ func check_menu() -> void:
 		app.queue_free()
 		return
 	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "dim", "scale", "dynamic_scale",
-		"textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees",
-		"tree_shadows", "water", "features", "barrier", "land", "land_mesh", "fine", "atmosphere", "clouds",
-		"land_light", "ssao", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill"],
+		"textures", "characters", "full_textures", "warm", "atmosphere", "land_light", "shadows", "cascades", "tree_shadows",
+		"ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill",
+		"props", "trees", "clouds", "water", "features", "barrier", "land", "land_mesh", "fine", "atlas"],
 		"its rows: %s" % str(dialog.pickers.keys()))
 	dialog.path = PATH
 	dialog.running.clear()
 	dialog.refresh()
 	check(not dialog.restart_line.visible, "nothing changed: no restart line")
+	check(dialog.selected("atlas") == false and not GraphicsSettings.atlas_in(PATH), "atlas starts off")
+	dialog.picked("atlas", 1)
+	dialog.refresh()
+	check(dialog.selected("atlas") == true and GraphicsSettings.atlas_in(PATH) and not dialog.restart_line.visible,
+		"atlas auto persists and needs no restart")
+	dialog.picked("atlas", 0)
+	check(not GraphicsSettings.atlas_in(PATH), "atlas switches off again")
 	var full: OptionButton = dialog.pickers["full_textures"]
 	var was: int = full.selected
 	var other: int = 1 - was if full.item_count == 2 else was
@@ -513,25 +579,13 @@ func check_menu() -> void:
 	dialog.mark_restart()
 	check(not dialog.restart_line.visible and not dialog.notes["full_textures"].text.begins_with(GraphicsDialog.CHANGED),
 		"set back: the marks go")
-	var shipped: Dictionary = GraphicsSettings.lighting_in(PATH + ".none")
-	check(shipped == GraphicsSettings.LIGHTING_DEFAULTS and not shipped["ssao"] and not shipped["ssil"] and not shipped["sdfgi"],
-		"lighting rows as shipped: SSAO, SSIL and SDFGI off, the rest at their defaults")
+	check_lighting_profiles(dialog)
+	var previous_contact: bool = GraphicsSettings.lighting_in(PATH)["ssao"]
 	check(not GraphicsSettings.write_lighting("sdfgi_energy", 3.0, PATH) and not GraphicsSettings.write_lighting("ssao", 1.0, PATH)
 		and not GraphicsSettings.write_lighting("glow", true, PATH), "a lighting value or row not offered is refused")
 	check(GraphicsSettings.write_lighting("sdfgi", true, PATH) and GraphicsSettings.write_lighting("ambient_fill", 0.7, PATH)
 		and GraphicsSettings.lighting_in(PATH)["sdfgi"] == true and is_equal_approx(GraphicsSettings.lighting_in(PATH)["ambient_fill"], 0.7)
-		and GraphicsSettings.lighting_in(PATH)["ssao"] == false, "lighting rows round-trip, each on its own")
-	var env := Environment.new()
-	var rows: Dictionary = {"ssao": true, "ssil": false, "sdfgi": true, "sdfgi_occlusion": false, "sdfgi_sky": false,
-		"sdfgi_energy": 1.0, "ambient_fill": 0.7}
-	var fill: float = GraphicsSettings.apply_lighting(env, rows, "forward_plus")
-	check(env.ssao_enabled and not env.ssil_enabled and env.sdfgi_enabled and not env.sdfgi_use_occlusion and not env.sdfgi_read_sky_light
-		and is_equal_approx(env.sdfgi_energy, 1.0) and is_equal_approx(fill, 0.7), "the environment draws what the rows say, the fill's share returned")
-	fill = GraphicsSettings.apply_lighting(env, rows, "mobile")
-	check(not env.ssao_enabled and not env.ssil_enabled and not env.sdfgi_enabled and is_equal_approx(fill, 1.0),
-		"on Mobile none of them is drawn and the flat fill stays whole")
-	rows["sdfgi"] = false
-	check(is_equal_approx(GraphicsSettings.apply_lighting(env, rows, "forward_plus"), 1.0), "the fill is whole while World light is off")
+		and GraphicsSettings.lighting_in(PATH)["ssao"] == previous_contact, "lighting rows round-trip, each on its own")
 	var asked: Array[bool] = []
 	dialog.lighting_chosen.connect(func() -> void: asked.append(true))
 	dialog.refresh()
@@ -554,7 +608,7 @@ func check_menu() -> void:
 		and GraphicsSettings.sky_clouds_for("volumetric", "forward_plus") == "volumetric"
 		and GraphicsSettings.sky_clouds_for("flat", "mobile") == "flat", "volumetric clouds draw flat on Compatibility; a choice holds elsewhere")
 	dialog.picked("clouds", (dialog.values["clouds"] as Array).find("flat"))
-	check(GraphicsSettings.land_light_in(PATH + ".none") == "map", "land light is Map where nothing was chosen")
+	check(GraphicsSettings.land_light_in(PATH + ".none") == "natural", "the default Enhanced profile lights terrain naturally")
 	dialog.picked("land_light", (dialog.values["land_light"] as Array).find("natural"))
 	check(GraphicsSettings.land_light_in(PATH) == "natural", "land light Natural is stored")
 	check(GraphicsSettings.land_light_for("natural", "gl_compatibility") == "map"
@@ -572,24 +626,11 @@ func check_menu() -> void:
 	check(GraphicsSettings.atmosphere_in(PATH) == "classic", "atmosphere Classic is stored")
 	dialog.picked("atmosphere", (dialog.values["atmosphere"] as Array).find("enhanced"))
 	check(GraphicsSettings.atmosphere_in(PATH) == "enhanced", "atmosphere Enhanced is stored")
-	var atmo_env := Environment.new()
-	check(GraphicsSettings.apply_atmosphere(atmo_env, "enhanced", "forward_plus")
-		and atmo_env.tonemap_mode == Environment.TONE_MAPPER_AGX
-		and atmo_env.glow_enabled and atmo_env.ssao_enabled and atmo_env.ssr_enabled and not atmo_env.ssil_enabled,
-		"enhanced atmosphere enables AgX, glow, SSAO and SSR without SSIL on Forward+")
 	check(GraphicsSettings.PRESETS["minimum"]["atmosphere"] == "classic"
 		and GraphicsSettings.PRESETS["laptop"]["atmosphere"] == "classic"
 		and GraphicsSettings.PRESETS["balanced"]["atmosphere"] == "enhanced"
 		and GraphicsSettings.PRESETS["full"]["atmosphere"] == "enhanced",
 		"minimum and laptop presets keep Classic atmosphere while balanced and full enable Enhanced")
-	check(GraphicsSettings.apply_atmosphere(atmo_env, "enhanced", "mobile")
-		and atmo_env.tonemap_mode == Environment.TONE_MAPPER_AGX
-		and atmo_env.glow_enabled and not atmo_env.ssr_enabled,
-		"enhanced atmosphere keeps AgX and glow without SSR on Mobile")
-	check(not GraphicsSettings.apply_atmosphere(atmo_env, "classic", "forward_plus")
-		and atmo_env.tonemap_mode == Environment.TONE_MAPPER_LINEAR
-		and not atmo_env.glow_enabled and not atmo_env.ssr_enabled,
-		"classic atmosphere restores linear tone mapping without glow or SSR")
 	var lighting := MapLighting.new()
 	var sky := Environment.new()
 	lighting.environment = sky
@@ -600,7 +641,7 @@ func check_menu() -> void:
 		"Natural takes the sky's share of the ambient under the open sky")
 	lighting.land_natural = false
 	lighting.apply_land_light()
-	check(sky.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR, "Map keeps the hour's colour as the only ambient")
+	check(sky.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR and is_zero_approx(sky.ambient_light_sky_contribution), "Map keeps the hour's colour as the only ambient")
 	lighting.free()
 	check(GraphicsSettings.water_in(PATH + ".none") == "low", "water is low where nothing was chosen")
 	dialog.picked("water", (dialog.values["water"] as Array).find("plain"))

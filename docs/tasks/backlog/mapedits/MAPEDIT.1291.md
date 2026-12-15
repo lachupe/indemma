@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bb884d6f1d4b2f02ad310742750d6bc7"
 requested_at: "2026-11-28T01:08:17Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.794"
 ---
 
 # MAPEDIT.1291 — we need to learn to place exit down and the ruin over each other. There should be dark opening in th
@@ -132,7 +131,8 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 ## Root cause (2026-12-02)
 
-Covered by FIX.794, FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+Covered by FIX.794.
+Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
 
 ## Request picture
 

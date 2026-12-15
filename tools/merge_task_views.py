@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 VIEWS = ("TODO.md", "docs/tasks/pipeline.md")
-STAGE_KEYS = ("stage", "branch", "stage_note")
+STAGE_KEYS = ("stage", "branch", "stage_note", "assignment")
 KEYS = ("status", *STAGE_KEYS)
 FINAL = {"done", "superseded"}
 

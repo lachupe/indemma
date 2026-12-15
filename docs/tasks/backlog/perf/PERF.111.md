@@ -6,9 +6,6 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "perf/111-visible-props"
-stage_note: "Visible props and prefetch. Matched GPU and laptop timings remain open."
 ---
 
 # PERF.111 — Visible props stay on stand-ins after their models arrive, including the street lamps in Bree
@@ -116,3 +113,7 @@ probe end despite no pending model reads. A separate run during other tests (rem
 12 lamp posts on real meshes while non-prop doors and bushes still used stand-ins. It ended before
 the whole city had finished. Identify the last two renewal entries in a settled run. The matched
 off-screen walk and actual laptop check remain open. See PERF.112 for fairness across the rest of the frame.
+
+## Current work 2026-12-15
+
+The visible prop and prefetch changes merged in `18b664e568`. Identify the two outstanding renewals on a settled run and compare the matched GPU walk and laptop delay.

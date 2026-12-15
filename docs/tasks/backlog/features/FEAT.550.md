@@ -6,8 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Sound"
-stage: "gate"
-branch: "feat/step-sounds-550"
 ---
 
 # FEAT.550 — Action sounds: footsteps by ground, water and riding, items and shop, doors, character moments and UI, each group with its own switch
@@ -102,3 +100,7 @@ Blockers / unverified: FEAT.532's ShotVoices pool; typed events for items/shop/d
 - The user's listen, 2026-12-09 (verbatim, the same message as on FEAT.584): "page - too long, unclear why this sound",
   "open close - what? doors - does not fit", "swim - strange". Done: a tab turn is a tick, a window opening and closing
   a soft rise and fall (Kenney maximize, minimize), swim strokes are small splashes from another pack.
+
+## Current work 2026-12-15
+
+Sound confirmed the steps and interface changes in `ab0fc5b8ec`, `c3d53b5e57` and `4dfaaa4ecd`. Remaining work includes item, shop, door, character and interface cues, group switches and listening checks.

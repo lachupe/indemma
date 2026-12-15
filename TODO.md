@@ -12,7 +12,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.791](docs/tasks/backlog/fixes/FIX.791.md) Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it… (open, P0)
 - [FIX.800](docs/tasks/backlog/fixes/FIX.800.md) One fact, one writer: a registry of what the player sees and who decides it, the architecture map,… (open, P0)
 - [FIX.832](docs/tasks/backlog/fixes/FIX.832.md) A hand row has a receipt: every hand line ends each bake taken, moved, waiting or dropped (Fable H2… (open, P0)
-- [FIX.996](docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile),… (open, P0)
+- [FIX.996](docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile),… (needs-verification, P0)
 - [FIX.1008](docs/tasks/backlog/fixes/FIX.1008.md) Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round (open, P0)
 - [FIX.1087](docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which cli… (needs-verification, P0)
 - [FIX.1089](docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the… (open, P0)
@@ -66,6 +66,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.600](docs/tasks/backlog/features/FEAT.600.md) Story-off settle input and rectangle census as pieces (4) (open, P1)
 - [FEAT.601](docs/tasks/backlog/features/FEAT.601.md) Answer uncached land faces in Python (6e) (open, P1)
 - [FEAT.603](docs/tasks/backlog/features/FEAT.603.md) One ground and tree producer for room tiles (8t) (open, P1)
+- [FEAT.627](docs/tasks/backlog/features/FEAT.627.md) Reconcile ticket assignments in the status service and return failed checks to the backlog (open, P1)
 - [FIX.96](docs/tasks/backlog/fixes/FIX.96.md) A dark vertical line down the cliff and a long spike out of the slope on the Grey Mountains climb (open, P1)
 - [FIX.121](docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1)
 - [FIX.371](docs/tasks/backlog/fixes/FIX.371.md) Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: need… (open, P1)
@@ -73,8 +74,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.537](docs/tasks/backlog/fixes/FIX.537.md) One wall dressing per complex (Blue Mountains) (open, P1)
 - [FIX.538](docs/tasks/backlog/fixes/FIX.538.md) Remove the rock plinth under way-in pieces: the bake seats every piece, the game adds no foot (open, P1)
 - [FIX.570](docs/tasks/backlog/fixes/FIX.570.md) Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white bould… (open, P1)
-- [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 
-Showing 66 of 189. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 183. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3365 records; blocked=2; done=1991; needs-review=3; needs-verification=167; open=956; parked=20; superseded=226.
+Accounting: 3372 records; blocked=2; done=1994; needs-review=3; needs-verification=182; open=944; parked=20; superseded=227.

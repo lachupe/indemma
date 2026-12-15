@@ -6,6 +6,26 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — Sound tests now clean up listeners before their map windows and exercise mute with initialized audio buses.
+
+## 2026-12-15 — Weather can use the installed fallback recording outdoors and through a roof.
+
+## 2026-12-15 — Missing sounds free their slots. Audio commands explain unavailable tracks and allow four one-shots and four loops at once.
+
+## 2026-12-15 — The Journal shows what landed, its effect, remaining work and a session-selected ticket picture.
+
+## 2026-12-15 — Graphics offers an optional Atlas treatment for distant open-world terrain while keeping the landscape in 3D.
+
+## 2026-12-15 — Graphics groups lighting and shadows, explains their costs and lets you switch contact shadows and surface reflections independently.
+
+## 2026-12-15 — Ticket review rejects stale captures and changed requirements, tracks rework authors and respects wide retake requests.
+
+## 2026-12-15 — Spell effects leave notifications clear and the normal mix returns immediately on disconnect.
+
+## 2026-12-15 — Queue workers from Topics, manage parallelism and usage in Workers, and read progress in Journal.
+
+## 2026-12-15 — A disposable agent trial tests 16 decisions about bake requirements, ownership, verification and recovery.
+
 ## 2026-12-15 — The status board and CLI show local Codex usage, coverage, ticket completions and rework.
 
 ## 2026-12-15 — The board follows up missed decisions and unfinished work, gathers paired worker and advisor reports, and holds disputed branches at handover.
@@ -277,23 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-11 — Windows and panels made but never shown no longer leave their parts behind when they are freed.
 
 ## 2026-12-11 — Ctrl+T now switches back from the transcript too.
-
-## 2026-12-11 — The instance cache test counts nodes once the sides are built; dropped piles no longer read a freed room
-
-## 2026-12-11 — Door leaves now fit their openings everywhere; the check allows none.
-
-## 2026-12-11 — The 0.2.0 release notes name what landed since 12-08: faster loading, smoother walking, fight and step sounds, the Fornost freeze.
-
-## 2026-12-11 — The auto-examine no longer repeats a mob it or you looked at in the last week, even when MUME did not answer or renamed it.
-
-## 2026-12-11 — In first person on a horse the view rides in the saddle; the horse no longer runs ahead of you.
-
-## 2026-12-11 — The inventory window shows a dragged item on its new place at once, settles it when MUME answers and puts it back when MUME refuses; a mob handing a gift back shows at once.
-
-## 2026-12-11 — The hover card over figures shows again.
-
-## 2026-12-11 — A partly lit room no longer leaves the body behind: the position sync tracks it from the move and the room's name and exits.
-
-## 2026-12-11 — The stairs and ladders between a bridge and the river under it stand beside the deck again.
-
-## 2026-12-11 — A door in a rock face no longer stands a flying black square in front of the cliff.

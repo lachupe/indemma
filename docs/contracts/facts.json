@@ -7019,6 +7019,7 @@
     "src/runtime/rooms/wall_pieces.gd",
     "src/runtime/rooms/way_lid.gd",
     "src/runtime/rooms/way_looks/way_looks.gd",
+    "src/runtime/rooms/way_looks/inlay_look.gd",
     "src/runtime/rooms/way_openings.gd",
     "tools/found_gd/edges/kit_face.gd",
     "tools/door_fit.py"
@@ -7968,8 +7969,43 @@
    "state": "settled"
   },
   {
+   "id": "sound.load",
+   "sees": "Each audio request loads, fails or is cancelled once. Failed sounds release their voices and report once per ID. Area music follows ZoneBook and has no command file.",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/sound_engine.gd:read_audio",
+   "record": "data/audio/sound_catalogue.json (dynamic, files and compatible fallbacks)",
+   "readers": [
+    "src/runtime/audio/command_voices.gd",
+    "src/runtime/audio/loop_voices.gd",
+    "src/runtime/audio/point_sounds.gd",
+    "src/runtime/audio/shot_voices.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "KitLoad\\.(late|ask)\\(",
+     "paths": [
+      "src/runtime/audio/*.gd"
+     ],
+     "allow": [
+      "src/runtime/audio/sound_engine.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1162"
+    }
+   ],
+   "guards": [
+    "tests/audio_command_smoke.gd",
+    "tests/point_sounds_smoke.gd",
+    "tests/music_player_smoke.gd"
+   ],
+   "drawn_check": "tests/audio_command_smoke.gd (the dummy driver releases failed voices and ignores a stopped request after the same ID starts again)",
+   "ticket": "FIX.1162",
+   "state": "settled"
+  },
+  {
    "id": "sound.command",
-   "sees": "what the player's #audio command does, typed, on a key or a button, or in an #action body: play a catalogue id once or looped (at most 4 loops from commands, the fifth refused) on the catalogue's bus, 2d at the listener, an id with no file through its fallback; stop one id or all; list the ids with what each is, its status and whether it has a file; set a bus's volume (master, music, ambience, effects, notify; 0-100) and mute or unmute all, the music or the ambience through SoundSettings, so the strip and Settings > Sound show it at once; an unknown id, bus or subcommand answered with a message; nothing plays in an agent's or a test's silent run; the command's sounds stop when the link ends",
+   "sees": "what the player's #audio command does, typed, on a key or a button, or in an #action body: play a catalogue id once or looped (up to 4 one-shots and 4 loops from commands, including pending loads) on the catalogue's bus, 2d at the listener, an id with no file through its fallback; stop one id or all; list the ids with what each is, its status and whether it has a file; set a bus's volume (master, music, ambience, effects, notify; 0-100) and mute or unmute all, the music or the ambience through SoundSettings, so the strip and Settings > Sound show it at once; an unknown id, bus or subcommand answered with a message; nothing plays in an agent's or a test's silent run; the command's sounds stop when the link ends",
    "stage": "game runtime",
    "owner": "src/runtime/app/audio_command.gd:run",
    "record": "data/audio/sound_catalogue.json (ids, files, fallback, bus, gain_db); user://renderer.cfg [indemma] sound_* (SoundSettings)",
@@ -8312,7 +8348,7 @@
   },
   {
    "id": "sound.spell_touch",
-   "sees": "what a spell's landing does to the mix for a moment: by the spell's name in data/audio/spell_touches.json, a few dB off named buses (black breath: music and ambience 3 dB for 2 s; hold: a half second of near silence after its clicks) or the master low-pass closed (darkness dulls the highs for 2 s); eased in and out over a fifth of a second, two alike never adding up, the notifications never touched; set by SpellSounds at the impact, applied by the SoundEngine with the sliders' levels",
+   "sees": "what a spell's landing does to the mix for a moment: by the impact cue in data/audio/spell_touches.json, once per live cue serial, a few dB off named buses (black breath: music and ambience 3 dB for 2 s; hold: a half second of near silence after its clicks) or the game low-pass closed (darkness dulls the highs for 2 s); eased in and out over a fifth of a second, two alike never adding up, the notifications never touched; set by SpellSounds at the impact, applied by the SoundEngine with the sliders' levels",
    "stage": "game runtime",
    "owner": "src/runtime/audio/spell_touches.gd:touch",
    "record": "data/audio/spell_touches.json",
@@ -8334,7 +8370,7 @@
    "guards": [
     "tests/spell_touches_smoke.gd"
    ],
-   "drawn_check": "tests/spell_touches_smoke.gd (made touches: ease in, hold, ease out, a wait, the low-pass glide, two alike not adding; every shipped touch short, never louder, never on notifications; the engine lowers the named bus, closes the master low-pass and restores both)",
+   "drawn_check": "tests/spell_touches_smoke.gd (made touches: ease in, hold, ease out, a wait, the low-pass glide, two alike not adding; every shipped touch short, never louder, never on notifications; the engine lowers the named bus, filters game audio while notifications bypass it and restores both at expiry and session end)",
    "ticket": "FEAT.581",
    "state": "open"
   },
@@ -11187,10 +11223,10 @@
   },
   {
    "id": "render.atmosphere",
-   "sees": "whether the world renders with Classic linear lighting or Enhanced AgX tone mapping, subtle HDR bloom, Forward+ SSAO/SSR, sky ambient, soft shadows and outdoor aerial haze",
+   "sees": "active atmosphere, terrain lighting, contact shadows, reflections and bounce after applying explicit choices and renderer limits",
    "stage": "runtime: lighting",
-   "owner": "src/runtime/render/graphics_settings.gd:apply_atmosphere",
-   "record": "user://renderer.cfg [indemma] atmosphere",
+   "owner": "src/runtime/render/graphics_settings.gd:lighting_for",
+   "record": "user://renderer.cfg [indemma] atmosphere, land_light and light_*",
    "readers": [
     "src/runtime/render/map_lighting.gd",
     "src/runtime/world/land_bake.gd",
@@ -11284,6 +11320,27 @@
    ],
    "drawn_check": "tests/room_materials_smoke.gd (verifies town floor material dressing and wall_grime_sides uniform; visually verified on Forward+ Bree captures)",
    "ticket": "FEAT.613",
+   "state": "settled"
+  },
+  {
+   "id": "camera.atlas_amount",
+   "sees": "how far the distant terrain palette blends in for the visible world frame at the effective zoom",
+   "stage": "runtime: camera",
+   "owner": "src/runtime/app/camera_controller.gd:atlas_amount",
+   "record": "Graphics atlas preference, default off",
+   "readers": [
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/world/world_terrain.gd",
+    "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/map_areas_smoke.gd",
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/map_areas_smoke.gd checks both terrain materials and the frame transition at a fixed zoom",
+   "ticket": "FEAT.626",
    "state": "settled"
   },
   {
@@ -11636,6 +11693,25 @@
     "tests/test_status_dispatch.py"
    ],
    "drawn_check": "tests/test_status_dispatch.py exercises the owning result",
+   "ticket": "FEAT.620",
+   "state": "settled"
+  },
+  {
+   "id": "status.worker_run",
+   "sees": "managed assignments, reservations and worker outcomes",
+   "stage": "status board",
+   "owner": "tools/status_workers.py:locked",
+   "record": "private Arch worker ledger",
+   "readers": [
+    "tools/status_service.py",
+    "tools/status_worker_ui.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_workers.py"
+   ],
+   "drawn_check": "tests/test_status_workers.py exercises the owning result",
    "ticket": "FEAT.620",
    "state": "settled"
   },

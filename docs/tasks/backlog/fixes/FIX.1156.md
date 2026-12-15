@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f57870684d67 2026-12-15"
-stage: "shots"
+stage: "user"
 branch: "chore/tests-dec15"
-stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+stage_note: "verified by shots 2026-12-15: Yes. In 52-close the loaded cart at lower left sits on its wheels clear of the wall and neighbouring props. Both play directions show a clear central route to t"
 ---
 
 # FIX.1156 — Mine cart extends beyond its reserved placement width
@@ -56,3 +56,11 @@ mesh children. Every drawn cart measured within the reservation. The fingerprint
 no accent seeding. A whole-room visual check is still due after landing.
 
 The parallel performance branch also recorded the mine cart width issue as FIX.1154.
+
+## Verification 2026-12-15: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1156/2026-12-15-52-play-north.png
+- <keep>/finds/after-pictures/FIX.1156/2026-12-15-52-play-south.png
+- <keep>/finds/after-pictures/FIX.1156/2026-12-15-52-overview.png
+- <keep>/finds/after-pictures/FIX.1156/2026-12-15-52-close.png

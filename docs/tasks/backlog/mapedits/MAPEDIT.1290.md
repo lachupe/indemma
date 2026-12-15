@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "33e2862a2c446348af3bce4e478a6e7b"
 requested_at: "2026-11-28T01:07:12Z"
-stage: "fixing"
-branch: "mapedit/misty-west-1129@219116b24"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1290 — this room in the room w s w is strange. why do we have it?

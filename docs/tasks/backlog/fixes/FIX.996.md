@@ -1,13 +1,11 @@
 ---
 id: "FIX.996"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "claude/fix-996-patch-draw-bounded-09038f"
 ---
 
 # FIX.996 — macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile), MacBook Pro Radeon Pro 5300M
@@ -132,3 +130,7 @@ by hand" or show the safe start doing its work. The ticket closes on 1 to 4; a r
 row "Old GPUs". Left open elsewhere: the start ladder FEAT.565, the plain land FEAT.566, the start record FEAT.567, start
 smokes FEAT.568, the minimum-spec text FEAT.569, symbols FEAT.570, the readbacks FIX.1001, the land bake off after two trips
 FIX.1002.
+
+## Current work 2026-12-15
+
+The bounded drawing change merged in `34e6e92917` and warm-up work followed in `8d093aa866`. The Intel Mac startup, adapter and fallback checks above still need the target hardware.

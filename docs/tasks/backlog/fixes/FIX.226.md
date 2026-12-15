@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.226"
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.226 — A Great Hall (34276): a stretched, shattered rock band between the wall's cornice and the vault

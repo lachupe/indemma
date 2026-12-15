@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d1c4ab2d33c46f36ae93254c94684c85"
 requested_at: "2026-11-28T00:46:07Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.797"
 ---
 
 # MAPEDIT.1273 — the building to the east is long, rectangular, stretches to the east

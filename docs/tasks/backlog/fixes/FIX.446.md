@@ -6,8 +6,6 @@ priority: "P2"
 area: "rooms/client"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.446 — Client leftovers: secret cover, unbaked slab, city and gate decided at runtime, loosened tests, stale records

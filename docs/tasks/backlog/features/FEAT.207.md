@@ -5,9 +5,10 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
-stage: "gate"
-branch: "perf/bake-reach-1203"
+stage: "fixing"
+branch: "bake/queue-followup-1215"
+stage_note: "Bake reshaping is testing the reach of isolated one-room edits on different frames with PERF.79."
+owner: "Bake reshaping"
 ---
 
 # FEAT.207 — The land bake re-bakes only what an edit reaches: a hand edit's impact assessed per place, not the whole map
@@ -155,3 +156,7 @@ Not built, ranked by what a release would save (each needs its own slice):
 Next action: the area bake (FEAT.223's jobs), the record stays open for it
 bake/touched.py, bake/release.sh, tools/world_bake.py (land_stage window), bake/fine_stage.py (stamp window).
 Blockers / unverified: step 3 not approved; reach.py's smoke on a real landing diff (not only HEAD~40) waits for the next package.
+
+## Current work 2026-12-15
+
+Bake reshaping confirmed active reach tests with PERF.79 on `bake/queue-followup-1215`. Check edits in different frames against full output, unaffected tiles and elapsed time. The earlier gate covered only a slice.

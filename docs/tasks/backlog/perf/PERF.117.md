@@ -1,13 +1,11 @@
 ---
 id: "PERF.117"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "perf/near-stream-dec15"
 ---
 
 # PERF.117 — Prepare nearby terrain incrementally and share immutable side tile inputs
@@ -37,3 +35,7 @@ relocations compare the two windows individually. Side tiles reuse read-only inp
 snapshots and the frame index. See detail_changed_smoke and side_draw_smoke.
 The land.owned, land.base and land.upload scopes distinguish remaining synchronous
 costs. Arrival timing, rendered parity and sustained movement remain to be measured.
+
+## Current work 2026-12-15
+
+Terrain preparation merged in `36ab3d552e`. Verify visible parity, sustained motion and timing on the Bree arrival and return with Performance.

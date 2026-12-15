@@ -55,7 +55,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0289 — The land stage is computed in every pass and keeps no result in the store](0289-the-land-stage-is-computed-in-every-pass-and-keeps-no-result-in-the-st.md) · accepted · bake, store, caches
 - [0290 — A shared red is the same failing checks, not only the same test](0290-a-shared-red-is-the-same-failing-checks-not-only-the-same-test.md) · accepted · landing, tests, process
 - [0294 — A landed ticket goes to the acceptance page without pictures only by the user's word, through `stage ID ask-user`](0294-a-ticket-no-picture-can-judge-goes-to-the-acceptance-page-by-the-user.md) · accepted · acceptance, verify, tickets, process
-- [0306 — Live ticket state is events in a state repository written by the tools; topics are records](0306-live-ticket-state-is-events-in-a-state-repository-written-by-the-tools.md) · accepted, revised in part by 0366 · process, tickets, landing, sessions
+- [0306 — Live ticket state is events in a state repository written by the tools; topics are records](0306-live-ticket-state-is-events-in-a-state-repository-written-by-the-tools.md) · accepted, revised in part by 0366 and 0379 · process, tickets, landing, sessions
 - [0311 — A piece that closes a side fades like a wall, never removed](0311-a-piece-that-closes-a-side-fades-like-a-wall-never-removed.md) · accepted · sides, camera, sight
 - [0323 — A package is one record and one code: its held lock, the merged tree's own tools, phases resumed where they stopped](0323-a-package-is-one-record-and-one-code-its-held-lock-the-merged-tree-s-o.md) · accepted · landing, process, tooling
 - [0340 — Status questions, reports and replies share the message log](0340-status-questions-reports-and-replies-share-the-message-log.md) · accepted · process, sessions
@@ -68,6 +68,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0368 — Durable status and short-lived coordinator runs](0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md) · accepted · process, sessions, tooling
 - [0370 — Route new bugs and map edits by the evidence needed](0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md) · accepted · tickets, verify, acceptance
 - [0371 — Refine and independently review every new ticket against topic and regression criteria](0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md) · accepted · process, tickets, tests, agents
+- [0379 — Reconcile active assignments separately from topic ownership](0379-reconcile-active-assignments-separately-from-topic-ownership.md) · accepted · process, tickets, sessions
 
 ## Bake, data and map truth
 
@@ -364,6 +365,10 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0309 — Every MUME character has a profile; MUME's data is its base](0309-every-mume-character-has-a-profile-mume-s-data-is-its-base.md) · accepted · ui, profile, start-up, client
 - [0338 — A new character imports from the built-in templates or another profile; only the shipped keys exist](0338-new-characters-get-the-shipped-keys-only-no-key-layouts-and-no-import.md) · accepted · input, ui, profile, client
 - [0319 — Start and service window sections fit their window](0319-start-and-service-window-sections-fit-their-window.md) · accepted · ui, profile, start-up
+- [0372 — Graphics shows the active lighting and shadow choices and explains their cost](0372-graphics-shows-the-active-lighting-and-shadow-choices-and-explains-the.md) · accepted · rendering, settings, perf
+- [0373 — A living hand-painted atlas changes artistic treatment with viewing distance](0373-a-living-hand-painted-atlas-changes-artistic-treatment-with-viewing-di.md) · accepted · art, camera, rendering
+- [0374 — Zones and places get proofread art briefs and repeated looksmaxing rounds](0374-zones-and-places-get-proofread-art-briefs-and-repeated-looksmaxing-rou.md) · accepted · art, rooms, process
+- [0377 — The atlas keeps the height of the 3D world](0377-the-atlas-keeps-the-height-of-the-3d-world.md) · accepted · art, camera, rendering, heights
 
 ## Proposals
 
@@ -371,6 +376,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0296 — Release notes ride in the signed manifest, and a reporter is thanked by name only if they opted in](0296-release-notes-ride-in-the-signed-manifest-and-a-reporter-is-thanked-by.md) · proposed · release, launcher, privacy, tickets
 - [0002 — A space is a local frame with members and Portals, not an anchored room](0002-space-is-a-local-frame.md) · proposed (the user, 2026-10-21, FEAT.76 grilling); the design is FEAT.83. · spaces, layout, architecture
 - [0060 — One room database as the source of every room input](0060-one-room-database.md) · proposed · data, readings, architecture
+- [0375 — Bree reads through hill, hedge and road, the Pony through its five rooms](0375-bree-reads-through-hill-hedge-and-road-the-pony-through-its-five-rooms.md) · proposed · art, cities, rooms
+- [0376 — Try the atlas beyond the aerial view in the open world](0376-try-the-atlas-beyond-the-aerial-view-in-the-open-world.md) · proposed · art, camera, rendering
 
 ## By tag
 
@@ -378,7 +385,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **agents**: 0160, 0206, 0253, 0371
 - **animation**: 0208
 - **architecture**: 0002, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0321, 0324, 0328, 0346, 0352, 0354, 0355, 0356, 0357, 0362
-- **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
+- **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274, 0341
 - **audio**: 0213, 0272, 0274, 0276
 - **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362
@@ -386,12 +393,12 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **bridges**: 0228, 0249
 - **bugs**: 0019
 - **caches**: 0289, 0291
-- **camera**: 0068, 0069, 0092, 0113, 0114, 0311
+- **camera**: 0068, 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377
 - **canyons**: 0054, 0168
 - **caves**: 0043, 0083, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229, 0247, 0249
 - **ceilings**: 0186, 0190
 - **channel**: 0201
-- **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
+- **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174, 0375
 - **client**: 0223, 0272, 0302, 0304, 0305, 0309, 0333, 0338, 0359
 - **combat**: 0264, 0268, 0275, 0364
 - **communication**: 0030
@@ -423,7 +430,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **growth**: 0211
 - **guide**: 0301
 - **hand**: 0210, 0232
-- **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260
+- **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260, 0377
 - **hills**: 0053, 0061
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259
 - **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0276, 0301, 0341, 0342, 0344, 0347
@@ -456,12 +463,12 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301, 0342
 - **pandora**: 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0316, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0316, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369, 0372
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250, 0296
-- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371
+- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371, 0374, 0379
 - **profile**: 0307, 0309, 0319, 0333, 0338
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331, 0337
@@ -471,16 +478,16 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **references**: 0075, 0124
 - **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293, 0296, 0298, 0310, 0312
 - **render**: 0242, 0243, 0269, 0292, 0298
-- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270
+- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
 - **roofs**: 0174, 0259, 0334
-- **rooms**: 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325, 0329, 0334, 0360, 0369
+- **rooms**: 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325, 0329, 0334, 0360, 0369, 0374, 0375
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145, 0297, 0327
 - **security**: 0207
-- **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0368
-- **settings**: 0301, 0342, 0344
+- **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0368, 0379
+- **settings**: 0301, 0342, 0344, 0372
 - **shaders**: 0293, 0312, 0350
 - **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311, 0331
 - **sight**: 0311
@@ -497,7 +504,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290, 0371
 - **theme**: 0301, 0341, 0342
-- **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371
+- **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371, 0379
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323, 0366, 0368
 - **tools**: 0220
 - **trees**: 0315

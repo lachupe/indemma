@@ -66,6 +66,11 @@ def refresh(data: dict, snapshot, root=status_store.ROOT) -> dict:
         data["message"] = "" if data["state"] == "online" else "Repository synchronization is delayed; showing stored state."
         if synced:
             data["last_sync"] = status_store.stamp()
+        if data["state"] == "online":
+            import status_dispatch
+            if status_dispatch.read(status_dispatch.folder() / "config.json").get("enabled"):
+                import status_reconcile
+                data["reconciliation"] = status_reconcile.tick(root, data.get("reconciliation", {}), status_store.now())
     except Exception as error:
         print(f"status service refresh: {type(error).__name__}: {error}", file=sys.stderr, flush=True)
         data.update(state="degraded", message="Status refresh failed; showing stored state. See service journal.")
@@ -102,6 +107,8 @@ def serve(named: dict) -> int:
                 print(f"coordinator supervisor: {type(error).__name__}: {error}", file=sys.stderr, flush=True)
             stop.wait(30)
 
+    import status_workers
+    threading.Thread(target=status_workers.supervise, args=(status.ROOT, stop), name="worker-dispatch", daemon=True).start()
     threading.Thread(target=coordinate, name="coordinator-dispatch", daemon=True).start()
     worker = threading.Thread(target=watch, name="status-refresh", daemon=True)
     worker.start()

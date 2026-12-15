@@ -8,9 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "befb16b1d65eef873d57b039b2f359bc"
 requested_at: "2026-11-28T00:29:10Z"
-stage: "fixing"
-branch: "mapedit/troll-caves-1129@f8cf87f2d"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.791"
 ---
 
 # MAPEDIT.1263 — this room should be 1w, then the exit down may be a slope or stair going D E
@@ -99,4 +97,5 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 ## Root cause (2026-12-02)
 
-Covered by FIX.791, FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+Covered by FIX.791.
+Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

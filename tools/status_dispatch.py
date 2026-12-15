@@ -72,7 +72,8 @@ def signals(events: list[dict], machines: list[dict]) -> list[str]:
     directed = [entry for entry in messages.entries if entry.get("kind") in status_messages.KINDS
                 and status_messages.recipient(entry).casefold() in routes and entry.get("name") != "Coordinator service"]
     pending = {entry["id"] for entry in messages.pending_requests() if status_messages.recipient(entry).casefold() in routes
-               and entry.get("resolution", {}).get("state") != "blocked"}
+               and entry.get("resolution", {}).get("state") != "blocked"
+               and not (entry.get("reconciliation") and entry.get("acks"))}
     found = [entry["id"] for entry in directed if (
         entry["id"] in pending if entry.get("request") else
         "answer" not in entry if entry.get("type") == "question" else not entry.get("acks"))]
@@ -116,7 +117,16 @@ Keep this checkout clean: isolate changes in a new worktree. Preserve shared lib
 Do not wait in a permanent loop. Start durable jobs with job.sh, report progress/blockers and hand off on the board, then exit.
 Acknowledge messages only after reading them. Complete actionable requests with resolve only after verifying the outcome.
 At most 20 minutes in this run. Leave detached jobs running and document the next check; the service will revisit active work.
-Do not send app, email or Slack messages. Project messages use status.py. No new workers unless explicitly authorized.
+Do not send app, email or Slack messages. Project messages use status.py.
+Use tools/status.py workers status before scheduling. For a current user Do next, Prioritize topic or explicit unblocked
+continuation, queue ONE eligible, unowned ticket via tools/status.py workers queue ID --topic="NAME" --request=REQUEST_ID if no owner
+can resume. Respect existing holds and limits. Do not start workers by any other route. Queueing alone is not pickup.
+On worker completion inspect the preserved workspace and report. Arrange independent review and normal gate and
+handover before any authorized landing. Never treat a worker report as a passed gate or new landing authority.
+Before landing, check for the author session's user report on the branch tip. Request a missing report from the
+author. For work you integrate from a managed worker, verify its findings and submit the report as integrating
+session using tools/status.py report --sha=SHA --topic=NAME --tickets=ID --change=TEXT --effect=TEXT --remaining=TEXT.
+Include --picture=ID:INDEX when relevant. Do not invent results or hold otherwise approved work for a missing report.
 Work root: {root}
 Trigger references: {json.dumps(inputs)}
 Previous run summary: {previous.get('summary', 'none')}

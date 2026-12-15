@@ -6,6 +6,7 @@ import json
 
 METHODS = ("test", "scenario", "measurement", "live", "visual", "judgement")
 OBSERVED = ("scenario", "measurement", "live")
+EVIDENCE_FIELDS = ("review", "visual_proof", "checked", "proven", "proof_landing")
 READY = ("fixing", "gate", "package", "baking", "shots", "user")
 
 
@@ -127,6 +128,8 @@ def fingerprint(root, row: dict) -> str:
     scope = {k: row.get(k) for k in ("id", "landed", "proof_landing", "topic_plan", "checked", "proven", "visual_proof", "implementers")}
     scope["criteria"] = requirements(root, row, text)
     scope["request"] = [section(text, heading) for heading in ("Goal and scope", "Request", "Request and captured context", "Validation")]
+    scope["request"].extend(part.strip() for part in re.split(r"(?=^## )", text, flags=re.M)
+                            if re.match(r"## (?:Answer\b|Acceptance [^\n]+: broken\b)", part))
     return hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
 
 
@@ -142,7 +145,9 @@ def proof_matches(root, row: dict) -> bool:
         return False
     text = (root / row["path"]).read_text()
     if "visual" in row["verification"]:
-        return row["visual_proof"].get("scope") == visual_scope(text)
+        import finds
+        kept = [f"<keep>/{name}" for name in finds.kept_names(text)["after"]]
+        return row["visual_proof"].get("scope") == visual_scope(text) and row["visual_proof"]["pictures"] == kept
     if "test" in row["verification"]:
         import task_index
         import land_stages

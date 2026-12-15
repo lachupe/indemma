@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b32780f9339296d0b5dc3820e89af22e"
 requested_at: "2026-11-28T00:22:00Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1257 — i guess the light of the lantern should be stronger, lighter
@@ -133,3 +131,7 @@ Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1257.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Recheck 2026-12-15
+
+The linked work is closed. Recheck this room against the original feedback before deciding if it needs another fix.

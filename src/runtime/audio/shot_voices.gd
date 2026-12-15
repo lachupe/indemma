@@ -84,8 +84,7 @@ var engine: SoundEngine
 var sounds: SoundCatalogue
 var spots: Array[Voice] = []
 var flats: Array[Voice] = []
-var streams: Dictionary[String, AudioStream] = {}
-var asked: Dictionary[String, bool] = {}
+var asked: Dictionary[String, SoundEngine.Request] = {}
 var last: Dictionary[String, float] = {}
 var rng := RandomNumberGenerator.new()
 var clock: float = 0.0
@@ -126,15 +125,13 @@ func muted(bus: StringName) -> bool:
 func warm(ids: Array[String]) -> void:
 	for id: String in ids:
 		for path: String in sounds.paths_of(sounds.playable(id)):
-			stream_of(path)
+			stream_of(id, path)
 
-func stream_of(path: String) -> AudioStream:
-	if streams.has(path):
-		return streams[path]
-	if not asked.has(path):
-		asked[path] = true
-		KitLoad.late(path, func(got: Resource) -> void: streams[path] = got as AudioStream)
-	return streams.get(path)
+func stream_of(id: String, path: String) -> AudioStream:
+	if not asked.has(path) or (asked[path].state == SoundEngine.Request.State.FAILED and engine.available(path)):
+		asked[path] = engine.request(id, path)
+		engine.read_audio(asked[path])
+	return asked[path].stream
 
 func voices() -> Array[Voice]:
 	var all: Array[Voice] = spots.duplicate()
@@ -164,7 +161,8 @@ func heard(playable: String, place: SoundPlace.Place) -> float:
 	return SoundMix.heard(sounds.number(playable, "unit_size", UNIT), sounds.number(playable, "max_distance", REACH), distance)
 
 func play(shot: Shot) -> bool:
-	var playable: String = sounds.playable(shot.id)
+	var recording := engine.recording(sounds, shot.id, rng)
+	var playable: String = recording.id
 	if playable.is_empty():
 		return false
 	var bus: StringName = shot.bus(sounds, playable)
@@ -173,8 +171,7 @@ func play(shot: Shot) -> bool:
 	var level: float = sounds.gain_of(playable) * db_to_linear(shot.gain_db) * heard(playable, shot.place)
 	if level <= 0.0:
 		return false
-	var paths: PackedStringArray = sounds.paths_of(playable)
-	var stream: AudioStream = stream_of(paths[rng.randi_range(0, paths.size() - 1)])
+	var stream: AudioStream = stream_of(shot.id, recording.path)
 	if stream == null:
 		return false
 	var pool: Array[Voice] = spots if shot.place.placed else flats
@@ -268,6 +265,10 @@ func end(shot: Shot) -> void:
 				voice.end()
 
 func stop_all() -> void:
+	for path: String in asked.keys():
+		if asked[path].state == SoundEngine.Request.State.PENDING:
+			asked[path].cancel()
+			asked.erase(path)
 	last.clear()
 	for voice: Voice in voices():
 		if voice.shot != null:

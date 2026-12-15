@@ -2,9 +2,21 @@
 
 Closing the visual gap between the live 3D world and atmospheric medieval RPG presentation (target reference: Market Square, Bree at twilight with warm amber lanterns, glowing windows, damp cobblestones, grounded half-timbered facades, and crisp contact shadows).
 
-Start with the lighting proof of concept in FEAT.609.
+The first six changes have landed and await visual acceptance. Continue with the [advanced graphics epic](../tasks/backlog/features/FEAT.624.md), [lighting and shadow controls](../tasks/backlog/features/FEAT.625.md), the [living atlas](living-atlas.md) and [technique guide](graphics-techniques.md).
 
-## Gaps measured against the target (2026-12-13)
+## Topic acceptance
+
+- Show the affected place at normal gameplay distance and during continuous zoom. Preserve player visibility, routes, discovery and landmark identity. A readable still with a popping or obscured transition fails.
+- For the [3D atlas](living-atlas.md#keeping-the-atlas-in-3d), compare terrain depth, silhouettes and picks at the same pose. Check the [Rivendell gorge and shelf](rivendell-art.md) in profile and from above. Separate existing terrain faults from changes caused by the atlas.
+- Compare matching light, weather, camera and renderer settings. Explain the visible difference, GPU and memory trade-offs and fallback. Separate estimates from measurements.
+- For place changes, link the proofread zone and location briefs, decisions, room evidence and whole-place captures. Track unresolved player observations separately from approved changes.
+- For controls, change an effect and reopen Graphics. The displayed value and resulting environment must agree. Changing presets must not leave an undisclosed expensive effect active.
+
+## Original baseline, 2026-12-13
+
+The following gaps describe the starting point of FEAT.609 (lighting proof of concept).
+
+### Gaps measured against the target
 
 1. **No post-processing pipeline**: `MapLighting` leaves Godot's `Environment` on default Linear tonemapping, with no Glow/Bloom, no color grading, no SSR on wet streets, and no clear-sky atmospheric depth haze.
 2. **Flat, over-bright ambient and disabled indirect shadows**: `MapLighting` uses a near-1:1 sun/ambient ratio (`0.74` vs `0.62`) and high night ambient floor (`0.38` / `0.34`); `SSAO`, `SSIL`, `SDFGI`, and `land_light = natural` are all off by default, leaving props ungrounded and shadows flat grey.
@@ -12,7 +24,7 @@ Start with the lighting proof of concept in FEAT.609.
 4. **Town lighting lacks warm/cool split**: Outdoor streets lack clustered warm lantern pools and dusk/night emissive building windows against cool twilight sky light.
 5. **Architecture, grounding, and framing**: Bree mixes detailed Meshy character/building models with bare flat room walls, untextured geometric primitives, axis-aligned dirt/cobble seams, minimal wall-base clutter, and a steep cardinal default camera that hides facades and grazing specular reflections.
 
-## Order
+### Order of the first six experiments
 
 Each slice is one ticket and one branch, gated and pictured before the next builds on it. No slice may regress Mobile or Compatibility readability or exceed frame budgets on low-end GPUs (every expensive Forward+ effect stays gated behind `GraphicsSettings`).
 
@@ -25,6 +37,6 @@ Each slice is one ticket and one branch, gated and pictured before the next buil
 | 5 | FEAT.613 | Town ground macro-variation, organic road/plaza borders, and puddle pooling (moss/damp/wall-grime noise, curved road transitions, low-spot puddles in `terrain_body.gdshaderinc`) | no |
 | 6 | FEAT.614 | Oblique 3/4 town camera framing and diagonal default yaw (~35-45 deg pitch, ~25-35 deg yaw so facades, lanterns, sky rim, and grazing specular reflections show cleanly) | no |
 
-## How to verify
+### How to verify the first six experiments
 
 Capture the same fixed rooms (Bree Prancing Pony Square `117078`, Bree street `117089`, Old East Road outside Bree `117097`) across day (`12.5`), twilight (`20.0`), rain/wet twilight (`20.0` + `rain`), and oblique 3/4 angles (`orbit:30:0.65:34` and `orbit:0:0.7:46`) through `tools/capture_console.gd` on Forward+, comparing baseline vs. enabled side by side and measuring GPU frame time via `tools/render_probe.gd`.

@@ -6,8 +6,6 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "perf/41-visibility"
 ---
 
 # PERF.40 — far shadows cut and the LOD threshold per preset (HLOD study, package 1)
@@ -86,3 +84,7 @@ cold cache (kit_ms 2793) and is left out.
 Updated: 2026-12-05
 Implemented: the shadow cascades setting (perf/40-shadows); LOD threshold per preset and the tree shadow rule (PERF.41)
 Next action: land with perf/41-visibility
+
+## Current work 2026-12-15
+
+The visibility and shadows work merged through `ecb8ad4fe7`. The measured cascade saving fell short of the target. Recheck shadow counts and near-view quality on both machines before choosing the next change.

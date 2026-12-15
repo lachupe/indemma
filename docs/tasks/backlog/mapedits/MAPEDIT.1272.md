@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fded876464b04eeac4e76b116ac2e35e"
 requested_at: "2026-11-28T00:44:00Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.797"
 ---
 
 # MAPEDIT.1272 — now that there is a model to the north, the exit 1n. This room and room E N suggest the the building

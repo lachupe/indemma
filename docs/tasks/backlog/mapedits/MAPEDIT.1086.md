@@ -8,9 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b774c0d7f8c332720cd474ca62a2dbd6"
 requested_at: "2026-11-19T01:22:08Z"
-stage: "fixing"
-branch: "mapedit/pack-1119"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.791"
 ---
 
 # MAPEDIT.1086 — instance

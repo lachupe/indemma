@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a32f5afb78dc10a483eb51e7e1c6d249"
 requested_at: "2026-11-20T22:50:00Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.798"
 ---
 
 # MAPEDIT.1152 — why is this a hill?

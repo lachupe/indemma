@@ -6,9 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-branch: "mapedit/emyn-heart"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # MAPEDIT.1148 — Emyn-nu-Fuin heart: 27 rooms in the gap, the rest split into instances, each canyon its own

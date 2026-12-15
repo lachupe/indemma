@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ced9f100e21d066f6c2f430808c33ce2"
 requested_at: "2026-11-20T00:53:42Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.797"
 ---
 
 # MAPEDIT.1130 — we had a ticket and started working on the actual midieval signs and billboards and posts. We shall 

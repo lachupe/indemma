@@ -6,9 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/lane1-small"
-stage_note: "slice 1 of several: one figure point; the rules themselves remain"
 ---
 
 # FIX.808 — What clears between the camera and the figure: one sight rule, not five tests
@@ -91,3 +88,7 @@ Slice 1 (2026-12-03, branch fix/lane1-small): one figure point and one eye share
   own cut in WorldTerrain); the shader twins keep SIGHT_AT_EYE/FOLIAGE_AT_EYE 0.15 written out; the row has no
   drawn_check yet; ModelSight.middle() passes no room scale (older than this slice; Fable's review 2026-12-04). Folding them into named classes of SightCone changes what the player sees and needs the before/after
   pictures the acceptance asks for.
+
+## Current work 2026-12-15
+
+Only the figure point change merged in `29c25f3b61`. The remaining sight rules still need before and after pictures.

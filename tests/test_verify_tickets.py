@@ -1,5 +1,5 @@
 """The screenshot check of landed tickets: tools/land_stages.py's choice, tools/verify_tickets.py's capture plan, judge brief
-and `apply` of verdicts (pass -> user, fail -> fixing with the reason, twice, refusals). No Godot, no ssh.
+and `apply` of verdicts (pass -> user, fail -> open backlog with the reason, twice, refusals). No Godot, no ssh.
 
     python3 -m unittest tests/test_verify_tickets.py
 """
@@ -205,7 +205,7 @@ class ApplyTest(Records):
         passed, failed = self.record("MAPEDIT.1"), self.record("FIX.2")
         self.assertEqual((passed["status"], passed["stage"]), ("needs-verification", "user"))
         self.assertIn("verified by shots 2026-11-14", passed["stage_note"])
-        self.assertEqual((failed["status"], failed["stage"]), ("open", "fixing"))
+        self.assertEqual((failed["status"], failed.get("stage")), ("open", None))
         text = (self.root / failed["path"]).read_text()
         self.assertIn("## Verification 2026-11-14: failed", text)
         self.assertIn("> the pool is still deep\n> second line", text)

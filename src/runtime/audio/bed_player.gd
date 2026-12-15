@@ -47,9 +47,12 @@ func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalo
 	place = layer(SoundMix.AMBIENCE, "Place")
 
 func layer(bus: StringName, label: String, gains: Callable = Callable()) -> LoopVoices:
-	var voices := LoopVoices.new(engine, bus, label, sounds.path_of, gains if gains.is_valid() else sounds.gain_of)
+	var voices := LoopVoices.new(engine, bus, label, recording_path, gains if gains.is_valid() else sounds.gain_of)
 	add_child(voices)
 	return voices
+
+func recording_path(id: String) -> String:
+	return sounds.resolve(id, engine.available).path
 
 static func mix(catalogue: SoundCatalogue, wanted: String, daylight: float, sky: String, exposed: bool) -> Mix:
 	var out := Mix.new()

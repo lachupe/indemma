@@ -111,7 +111,7 @@ func moment_shots(phase: String, at: Vector3, facts: Dictionary) -> Array[ShotVo
 					out.append(felt)
 	return out
 
-func on_sounded(_cue: StringName, phase: StringName, _source: Node3D, at: Vector3, facts: Dictionary) -> void:
+func on_sounded(cue: StringName, phase: StringName, _source: Node3D, at: Vector3, facts: Dictionary) -> void:
 	var serial: int = int(TypedRead.num(facts, "serial", -1.0))
 	var moment: String = String(phase)
 	if moment != "gather" and murmurs.has(serial):
@@ -123,7 +123,7 @@ func on_sounded(_cue: StringName, phase: StringName, _source: Node3D, at: Vector
 	if moment == "gather" and not made.is_empty():
 		murmurs[serial] = made[0]
 	if moment == "impact":
-		shots.engine.touch(word(TypedRead.text(facts, "spell")))
+		shots.engine.touches.touch(String(cue), serial, shots.engine.now())
 
 func forget() -> void:
 	for shot: ShotVoices.Shot in murmurs.values():

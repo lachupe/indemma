@@ -6,9 +6,6 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "perf/114-room-queue"
-stage_note: "Room tile queues for production, packing and export. Requires the shared index and recipe from Bake reshaping."
 ---
 
 # PERF.114 — Room tile input, packing and export queues before and after an edit
@@ -76,3 +73,7 @@ Validation: fixture before and after a look edit, reverse readers, forced run, m
 interrupted production and packing, clean byte comparison and file recovery.
 Next action: measure touched rooms and tiles in the integrated one-edit replay.
 Blockers / unverified: production replay and remaining global inputs.
+
+## Current work 2026-12-15
+
+The queue work through `4aeb7cb205` and `0c4585e5f2` is on main. Check the integrated production replay through 8te, including edit, undo and unchanged results, and account for global inputs.

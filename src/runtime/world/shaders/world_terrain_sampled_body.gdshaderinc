@@ -195,6 +195,24 @@ vec3 land_near_detail(vec2 xz, float road, float eye_away, vec3 to_eye, float sh
 }
 #endif
 
+uniform float atlas_amount = 0.0;
+
+vec3 atlas_colour(vec3 atlas_base, vec3 atlas_slope, float atlas_road, float atlas_water, float atlas_marsh) {
+	float lightness = dot(atlas_base, COVER_LUMA);
+	float green = smoothstep(0.0, 0.065, atlas_base.g - atlas_base.b) * (1.0 - smoothstep(0.01, 0.09, atlas_base.r - atlas_base.g));
+	float canopy = green * (1.0 - smoothstep(0.045, 0.19, lightness));
+	vec3 wash = mix(vec3(1.09, 1.03, 0.91), vec3(0.74, 0.97, 0.91), canopy);
+	wash = mix(wash, vec3(0.81, 1.03, 1.08), atlas_marsh * 0.65);
+	vec3 pigment = max(vec3(0.0), mix(vec3(lightness), atlas_base, 1.22));
+	vec3 land = mix(pigment * wash, atlas_base, smoothstep(0.34, 0.65, lightness));
+	float hill = dot(atlas_slope.xz, normalize(SLOPE_LIGHT_FROM.xz));
+	land *= 1.0 + hill * 0.27;
+	vec3 ochre = vec3(0.44, 0.27, 0.115) * (0.72 + lightness);
+	land = mix(land, ochre, smoothstep(0.015, 0.55, atlas_road) * 0.68);
+	vec3 channel = mix(atlas_base, vec3(0.045, 0.215, 0.265) * (0.72 + lightness), 0.63);
+	return mix(land, channel, smoothstep(0.015, 0.78, atlas_water));
+}
+
 void fragment() {
 	vec2 uv = world_uv(world_xz);
 	float cut_rim;
@@ -245,6 +263,10 @@ void fragment() {
 		marsh_here = marsh_near.marsh;
 	}
 #endif
+	if (atlas_amount > 0.0) {
+		color = mix(color, atlas_colour(color, normal, road_here, max(sea, river), marsh_here), atlas_amount);
+		lit_bump = normalize(mix(lit_bump, normal, 0.58 * atlas_amount));
+	}
 	LandWeather weather;
 	color = land_marks(color, uv, class_wander, max(sea, river), baked_hold, road_here, weather);
 #ifdef GROUND_SURFACE

@@ -67,7 +67,7 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
     open record to needs-verification, and the stage when the record has not reached it (never backwards, FIX.585)."""
     previous = row.get("landed")
     if "verification" in row and previous != f"{sha[:12]} {day}":
-        for field in ("review", "visual_proof", "checked", "proven", "proof_landing"):
+        for field in routes.EVIDENCE_FIELDS:
             if field in row:
                 task_index.unset_field(root, row, field)
     if row.get(PROVE_FIELD):
@@ -141,8 +141,8 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
             asks = unheld_asks(root, row["id"]) if stage == "shots" else []
             if asks:
                 task_index.set_landed(root, row, f"{fixed[row['id']][:12]} {day}")
-                task_index.set_stage(root, next(r for r in task_index.load(root) if r["id"] == row["id"]), "fixing",
-                                     note=f"landed {day}, but the bake did not hold its hand statements: {'; '.join(asks)}")
+                evidence = f"\n## Verification {day}: failed\n\nBake {fixed[row['id']][:12]} did not hold these statements. " + " / ".join(asks) + "\n"
+                task_index.return_to_backlog(root, row, evidence)
                 continue
             if stage_one(root, row, fixed[row["id"]], day, stage, note):
                 pictured.append(row["id"])
@@ -340,8 +340,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    for row in move(Path(args.root), args.base, args.head, args.stage, args.dry_run):
+    root = Path(args.root)
+    moved = move(root, args.base, args.head, args.stage, args.dry_run)
+    for row in moved:
         print(row["id"], row["path"])
+    if not args.dry_run and args.head == "HEAD" and args.stage == "shots":
+        import status_reconcile
+        try:
+            for row in status_reconcile.clear_released(root, task_index.load(root)):
+                print(row["id"], row["path"], "released")
+        except (OSError, ValueError, KeyError) as error:
+            print(f"Assignment sync deferred: {error}", file=sys.stderr)
     return 0
 
 

@@ -5,9 +5,7 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
-branch: "fix/821-start-round1"
+owner: "unassigned"
 ---
 
 # FIX.821 — The game takes 13.9 GB at the character select (no rooms cached), swapping a 30 GB machine
@@ -135,3 +133,7 @@ The user, asked how a typed `play NAME` should wait: "I thought we said we allow
 is another story". Online Play now opens once the world is prepared and `ShaderWarmup.holds_play()` is false (a start not proven warm
 holds it while its pass compiles; a warm start never). ADR 0242 item 9 replaces item 5. A typed `play NAME` needs no hold: on a warm
 start nothing is to wait for.
+
+## Current work 2026-12-15
+
+Round one merged in `d46b1dad68`. Measure character selection with the world ready for Play and check the 6 GB target and regression warning with the memory track.

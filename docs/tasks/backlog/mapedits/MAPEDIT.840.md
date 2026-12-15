@@ -5,10 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Caves track session"
-stage: "fixing"
-branch: "mapedit/pack-1119"
-stage_note: "verification 2026-12-01: failed, see the record"
+owner: "unassigned"
 ---
 
 # MAPEDIT.840 — 21446 east: the miniature has no walls, make it an instance; its place is right

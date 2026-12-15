@@ -745,3 +745,4 @@ road_offsets_parity_smoke fast
 wave4_dialogs_smoke fast
 wave4_text_core_smoke fast
 props_unlit_drawn_smoke map
+rock_door_size_smoke fast

@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "69080fc3a052435194af9ba45fe907b9"
 requested_at: "2026-11-28T00:52:32Z"
-stage: "fixing"
-branch: "mapedit/misty-west-1129@219116b24"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1278 — there is no exit west. Its a lake

@@ -29,7 +29,7 @@ or `<storage>/...`, served when the file is on this machine) is listed above the
 the answer (the user, 2026-12-01: "Preferably add a questions section to acceptance app"). A named id with a question
 needs no stage. Submit saves the answers beside the verdicts.
 
-`apply`: Done sets the status done and clears the stage; Broken sets status open, stage fixing and appends
+`apply`: Done sets the status done and clears the stage; Broken reopens the backlog without assigning work and appends
 "## Acceptance DATE: broken" with the user's comment verbatim; Skip changes nothing. A comment on Done is kept the same
 way. Case comments are appended under "## Acceptance DATE: cases", one quoted item per room, verbatim; they never change
 the status or stage. An answer is appended under "## Answer DATE" (the question quoted, the user's words verbatim) and
@@ -58,18 +58,12 @@ import task_index  # noqa: E402
 TEMPLATE = ROOT / "tools/accept/page.html"
 VERDICTS = ("done", "broken", "skip")
 PAGE_STAGE = "user"
-# A room named in a record's prose: "14538 Rivulet near the Sirannon", "room 14538", "rooms 14538/119089". Not an id's
-# number (FIX.497), a sha, a year or a count ("1736 points": the name must start with a capital).
-# What may not stand right before a room number, for every room picker (this one and verify_tickets.rooms_of): part of a
-# word, an id (FIX.497), a #hash, a path, a range, and a colon, so a file:line ("world_terrain.gdshader:646", FIX.683)
-# or a time is never a room.
 NO_ROOM_BEFORE = r"(?<![\w.#/:-])"
 ROOM_WORD = re.compile(NO_ROOM_BEFORE + r"(?:rooms? (\d{3,6})\b|(\d{3,6}) ((?:[A-Z][\w',-]*)(?: (?:of|the|in|on|near|under|by|a|an|"
                        r"and|[A-Z][\w',-]*))*))")
 GROUPS = {"mapedit": "Map edits", "fix": "Fixes", "feature": "Features", "perf": "Performance"}
 
 
-# --- Rows --------------------------------------------------------------------------------------------------------
 
 def request_block(text: str) -> dict:
     """The record's first ```json block (the captured mrequest), or {} when there is none or it does not parse."""
@@ -98,9 +92,9 @@ def sample_room(text: str) -> tuple[str, str]:
     for match in ROOM_WORD.finditer(body):
         room = match[1] or match[2]
         if len(room) == 4 and room.startswith("20"):
-            continue  # a year
+            continue
         if not is_room(room, match[3] or ""):
-            continue  # a count or a number that is no room of the map ("330 M indices")
+            continue
         name = re.sub(r"(?: (?:of|the|in|on|near|under|by|a|an|and))+$", "", (match[3] or "").strip(" ,"))
         return room, name.strip(" ,")
     return "", ""
@@ -184,7 +178,7 @@ def cases_of(text: str) -> list[dict]:
     for line in lines[1:]:
         cells = split(line)
         if all(set(c) <= set("-: ") for c in cells):
-            continue  # the |---| line
+            continue
         cell = dict(zip(header, cells))
         rest = [f"{h}: {c}" if h not in ("description", "case") else c
                 for h, c in zip(header, cells) if h not in ("room", "name") and c]
@@ -355,7 +349,6 @@ def render_page(rows: list[dict], token: str, template: Path = TEMPLATE, questio
     return template.read_text().replace("__ROWS__", data)
 
 
-# --- Submit ------------------------------------------------------------------------------------------------------
 
 class Refused(ValueError):
     """A submitted body the server does not accept (the page shows the message)."""
@@ -530,7 +523,6 @@ def serve(rows: list[dict], port: int, storage: Path, questions: list[dict] | No
                       f"Acceptance page for {len(rows)} tickets and {asked} questions", files)
 
 
-# --- apply -------------------------------------------------------------------------------------------------------
 
 def acceptance_section(day: str, verdict: str, comment: str, source: str) -> str:
     quoted = "\n".join("> " + line if line else ">" for line in comment.splitlines())
@@ -601,7 +593,7 @@ def apply(results_file: Path, root: Path = task_index.ROOT) -> list[str]:
         text = path.read_text()
         section = answer_section(day, answer["question"], str(answer["answer"]).strip(), results_file.name)
         if section in text:
-            continue  # applied before
+            continue
         path.write_text(drop_question(text, answer["question"]).rstrip("\n") + "\n" + section)
         changes.append(f"{answer['id']}: added '## Answer {day}' with the user's words; the question left its section")
     for result in results:
@@ -619,8 +611,10 @@ def apply(results_file: Path, root: Path = task_index.ROOT) -> list[str]:
         record = by_id[ident]
         path = root / record["path"]
         section = acceptance_section(day, verdict, comment, results_file.name) if comment else ""
+        if verdict == "broken" and not comment:
+            section = f"\n## Acceptance {day}: broken\n\nRejected without comment ({results_file.name}).\n"
         if section and section in path.read_text():
-            continue  # this result was applied before
+            continue
         if record.get(task_index.BLOCKED_FIELD) == "user":
             changes.append(f"{ident}: {verdict} REFUSED: blocked_on: user (answer its question first, then unblock)")
             continue
@@ -633,13 +627,12 @@ def apply(results_file: Path, root: Path = task_index.ROOT) -> list[str]:
                 task_index.set_stage(root, current, "none")
                 changes.append(f"{ident}: stage cleared")
         else:
-            if record["status"] != "open":
-                task_index.set_status(root, record, "open")
-                changes.append(f"{ident}: status open")
-            current = reload(root, ident)
-            if current.get("stage") != "fixing":
-                task_index.set_stage(root, current, "fixing", note=f"acceptance {day}: broken, see the record")
-                changes.append(f"{ident}: stage fixing")
+            if record.get("stage") in ("fixing", "gate", "package", "baking") or record.get("hold") or record.get("blocked_on"):
+                changes.append(f"{ident}: broken REFUSED: active work or hold")
+                continue
+            task_index.return_to_backlog(root, record, section)
+            changes.append(f"{ident}: open backlog, rejection recorded")
+            continue
         if section:
             with path.open("a") as file:
                 file.write(section)
@@ -649,7 +642,6 @@ def apply(results_file: Path, root: Path = task_index.ROOT) -> list[str]:
     return changes
 
 
-# --- CLI ---------------------------------------------------------------------------------------------------------
 
 def counts(root: Path = ROOT) -> str:
     """The line printed instead of an unverified page (FIX.791): what is verified, landed but not pictured, and open."""

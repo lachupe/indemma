@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2e20bacc45867c6f4b95c07c1ec36b4f"
 requested_at: "2026-11-28T00:20:11Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.793"
 ---
 
 # MAPEDIT.1256 — this probably is hewn stone, but it needs a better texture then

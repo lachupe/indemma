@@ -17,6 +17,10 @@ at zoom 140-300, not trees; probably small dressing or tufts drawn black far off
 Pictures on arch: the sibling storage/check294/woods/117098-z170.png, storage/check294/sides/117098-far.png, storage/check294/replica/c-zoom170.png.
 Find the class first (which pieces, which material or LOD path turns them black), fix at the source.
 
+## Additional visual evidence, 2026-12-15
+
+The [live atlas comparison](../../../plan/living-atlas.md#first-live-terrain-trial) shows concentrated near-black specks around Bree and Rivendell at much greater distance. Compare `<storage>/visuals-poc/atlas626/world1/before.png` against `paint.png` (117097 at 1700), and `ridge-before.png` against `ridge-after.png` (7058 at 1550). Both Off images already show them. Check the original 140–300 range and the new range with each drawing layer isolated before deciding whether they share a cause. Keep normal shadow and discovery behaviour in the control.
+
 ## Goal and scope
 
 <Observable behavior; owned paths; relevant contract/design links.>
