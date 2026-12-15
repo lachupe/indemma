@@ -10,8 +10,11 @@ verification: {"test": "The original clear sequence permits an otherwise eligibl
 topic_plan: "self"
 fast_check: "Run test_status_workers.py for clear, real hold and event ordering."
 deep_check: "Exercise task_index stage none through a disposable board and check eligibility plus rejection of held records."
-implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
 landed: "51dcb03f1fd9 2026-12-15"
+implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
+stage: "gate"
+branch: "fix/reconcile-pickups-dec15"
+assignment: {"session": "01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf", "machine": "archalpha", "started": "2026-12-15T18:18:26Z"}
 ---
 
 # FIX.1169 — Worker queue treats a cleared ticket stage as active
@@ -73,3 +76,9 @@ No worker was dispatched for this check.
 - deep_check fail · The disposable CLI admitted a normal release and refused a held record, but also admitted work after an old assignee cleared a newer assignee on the same ticket.
 - test fail · The original false hold is fixed. An independent active assignment can still be lost after a handover.
 - regression fail · status_reconcile.held treats a stale gate pickup as inactive. In two worktrees, change the record on main, pick up the current version and publish gate from the old version. eligible returned no refusal. Both queue and dispatch call eligible.
+
+## Review corrections 2026-12-15
+
+The queue and board now consider applicable events in order. A previous assignee cannot clear
+or advance work after a handover. The original reviewer’s stale-gate and old-clear sequences
+now retain the current session and block a second worker. Both are covered in test_status_reconcile.py.

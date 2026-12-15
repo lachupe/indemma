@@ -95,7 +95,8 @@ class Workers(unittest.TestCase):
         clear = dict(stage, stage="none")
         records = {"FIX.1": self.board["records"][0]}
         self.assertFalse(workers.eligible("FIX.1", records, [stage, clear]))
-        for changes in ([stage, dict(clear, ticket="FIX.2")], [clear, dict(stage, stage="gate")],
+        for changes in ([dict(kind="note", handoff=True, about="FIX.1", blocked="waiting"), clear],
+                        [stage, dict(clear, ticket="FIX.2")], [clear, dict(stage, stage="gate")],
                         [dict(kind="status", ticket="FIX.1", status="blocked"), clear],
                         [stage, dict(kind="status", ticket="FIX.1", status="open")]):
             self.assertTrue(workers.eligible("FIX.1", records, changes))
