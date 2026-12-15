@@ -193,12 +193,15 @@ def unresolved_reds(record: dict) -> list[str]:
     return lines
 
 
-def accepted(record: dict, since: int = 0, phase: str = "") -> tuple[bool, list[str]]:
+def accepted(record: dict, since: int = 0, phase: str = "", *, handover: bool = False) -> tuple[bool, list[str]]:
     if int(record.get("recorded") or 0) < since:
         return False, ["the gate record is older than this gate"]
     if phase:
         if record.get("phase") != phase or record.get("named"):
             return False, [f"the record does not cover the {phase} gate phase"]
+    elif record.get("kind") == "worker":
+        if not handover or record.get("named") or record.get("phase"):
+            return False, ["a worker gate covers handover only. Run the landing with --gate"]
     elif record.get("full_gate") is not True:
         return False, ["the record is not a full gate"]
     if record.get("dirty"):
@@ -270,7 +273,7 @@ def record_gate(args: argparse.Namespace) -> Path:
         "new_reds": [name for name in new if name not in bake_reds], "shared_reds": shared, "changed_reds": changed,
         "failed_checks": checks_of(results, reds), "needs_bake": args.needs_bake, "bake_reds": bake_reds,
         "own_reds": tests_new_to_main(head, base, bake_reds) if base and args.needs_bake else [],
-        "checks_failed": bool(args.checks_failed), "bad_checks": args.bad_checks.split(), "full_gate": not named and not args.phase,
+        "checks_failed": bool(args.checks_failed), "bad_checks": args.bad_checks.split(), "full_gate": args.kind != "worker" and not named and not args.phase,
         "named": named, "phase": args.phase,
     }
     faults = unresolved_reds(record)

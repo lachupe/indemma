@@ -40,7 +40,8 @@ line), python_unittests where a Python file changed; then the map-tier tests the
 "# suggested (map tier): ", which a landing does not run unless it names them. --explain (on stderr) says which
 changed file picked each test, and which reached none. Nothing here runs Godot or changes a file.
 
---python-modules prints, one a line, the Python test modules (tests.test_x) the changed files need, for the quick gate
+--python-modules selects the worker checks using test edits, direct imports, exact paths and literal guards.
+--python-modules --landing expands the selection to the merged branch's Python checks
 (tools/py_tests.sh runs them, a process each): a changed tests/test_x.py; every test module whose reach holds the
 changed file, where reach is what the module imports (ast: `import`, `from ... import`, importlib.import_module,
 resolved against the importer's folder, tools/, tests/, the project (the package bake) and the folders under tools/ that sys.path.insert names), what
@@ -317,13 +318,49 @@ def _scan_python(tree: ast.AST) -> tuple[list[tuple[int, str]], list[tuple[str, 
     return imports, found
 
 
+LANDING_HEADERS = {"# runs: godot", "# reads: world"}
+PROP_RULES = "data/props/rules.json"
+
+
+def prop_transforms_only(before: dict, after: dict) -> bool:
+    def policy(document):
+        result = dict(document)
+        result["kinds"] = {}
+        for name, spec in document["kinds"].items():
+            if not isinstance(spec, dict) or not isinstance(spec.get("pieces", []), list):
+                raise ValueError(name)
+            kind = dict(spec)
+            if "pieces" in kind:
+                kind["pieces"] = [
+                    {key: value for key, value in piece.items()
+                     if key not in {"yaw", "width", "height", "dx", "dy", "dz"} or type(value) not in (int, float)}
+                    for piece in kind["pieces"]
+                ]
+            result["kinds"][name] = kind
+        return json.dumps(result, sort_keys=True)
+
+    try:
+        return before != after and policy(before) == policy(after)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+
+
+def prop_edit(base: str, head: str | None) -> bool:
+    try:
+        after = git("show", f"{head}:{PROP_RULES}") if head else (ROOT / PROP_RULES).read_text()
+        return prop_transforms_only(json.loads(git("show", f"{base}:{PROP_RULES}")), json.loads(after))
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return False
+
+
 class PythonGraph:
     """What each Python and shell file under bake/, tools/ and tests/ reaches: the files it imports (resolved as sys.path
     would: its own folder, tools/, tests/, the project, else any folder under tools/ that a sys.path.insert may name), the scripts
     and data files whose paths its code writes, and the folders it names. Words never count: a stem in a comment or a
     docstring, or a name inside a longer path, reaches nothing."""
 
-    def __init__(self, root: Path = ROOT, *, imports_only: bool = False):
+    def __init__(self, root: Path = ROOT, *, imports_only: bool = False, worker: bool = False):
+        self.worker = worker
         self.root = root
         self.imports_only = imports_only
         self.files: set[str] = set()
@@ -341,13 +378,22 @@ class PythonGraph:
         self.unresolved: dict[str, list[tuple[int, str]]] = {}
         if imports_only:
             return
+        slow = root / "tests/landing_python.txt"
+        deferred = set(slow.read_text().splitlines()) if worker and slow.is_file() else set()
         cache = self._cache_path()
         version = hashlib.sha256(Path(__file__).read_bytes() + Path(pick_walks.__file__).read_bytes()
                                  + sys.version.encode() + "\0".join(sorted(self.files)).encode()).hexdigest()
         previous = self._cached_rows(cache, version)
         rows = {}
         for f in sorted(self.files):
+            is_test = f.startswith("tests/test_") and f.endswith(".py")
+            if worker and not is_test:
+                continue
             text = (root / f).read_text(errors="replace")
+            if is_test:
+                self.guards[f] = self._guards(f, text)
+                if worker and (Path(f).name in deferred or LANDING_HEADERS.intersection(text.splitlines())):
+                    continue
             digest = hashlib.sha256(text.encode()).hexdigest()
             row = previous.get(f)
             if row and row[0] == digest:
@@ -362,8 +408,6 @@ class PythonGraph:
                 self.edges[f], self.named[f] = self._scan(f, text)
                 row = [digest, sorted(self.edges[f]), sorted(self.named[f]), self.walks.get(f), self.unresolved.get(f)]
             rows[f] = row
-            if f.startswith("tests/test_") and f.endswith(".py"):
-                self.guards[f] = self._guards(f, text)
         if cache and rows != previous:
             self._save_rows(cache, version, rows)
 
@@ -372,7 +416,7 @@ class PythonGraph:
             return None
         try:
             folder = subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=self.root, text=True)
-            return Path(folder.strip()) / "python-test-graph.json"
+            return Path(folder.strip()) / ("python-worker-graph.json" if self.worker else "python-test-graph.json")
         except (OSError, subprocess.CalledProcessError):
             return None
 
@@ -467,7 +511,7 @@ class PythonGraph:
             except (SyntaxError, ValueError):
                 print(f"pick_tests: {f} does not parse; it reaches nothing", file=sys.stderr)
                 return edges, named
-            walks, unresolved = pick_walks.walked(tree, f) if f not in NOT_WALKERS else ([], [])
+            walks, unresolved = pick_walks.walked(tree, f) if not self.worker and f not in NOT_WALKERS else ([], [])
             if walks:
                 self.walks[f] = walks
             if unresolved:
@@ -533,13 +577,15 @@ def python_import_closure(script: str, root: Path = ROOT, *, module_root: Path |
     return PythonGraph(root, imports_only=True).closure(script, module_root=module_root)
 
 
-def python_reach(changed: list[str], root: Path = ROOT,
-                 graph: PythonGraph | None = None) -> tuple[dict[str, list[str]], list[str]]:
-    """The Python test modules the changed files need, each with why; and the changed tools/tests scripts that no
-    test reaches (the header)."""
-    graph = graph or PythonGraph(root)
-    tests = sorted(f for f in graph.files if f.startswith("tests/test_") and f.endswith(".py"))
-    closures = {t: graph.closure(t) for t in tests}
+def python_reach(changed: list[str], root: Path = ROOT, graph: PythonGraph | None = None,
+                 *, worker: bool = False, prop_transforms: bool = False) -> tuple[dict[str, list[str]], list[str]]:
+    graph = graph or PythonGraph(root, worker=worker)
+    worker = graph.worker
+    tests = sorted(t for t in graph.guards if t in graph.edges)
+    direct = {t: {t} | graph.edges[t] for t in tests}
+    closures = {} if worker else {t: graph.closure(t) for t in tests}
+    demand = root / "tests/python_on_demand.txt"
+    outside = set(demand.read_text().splitlines()) if prop_transforms and demand.is_file() else set()
     picked: dict[str, list[str]] = {}
     unreached: list[str] = []
     for f in changed:
@@ -547,12 +593,24 @@ def python_reach(changed: list[str], root: Path = ROOT,
             continue
         reached = False
         for t in tests:
-            module = Path(t).stem
-            why = "changed" if f == t else graph.reaches(closures[t], f, t)
-            if not why:
-                why = next((f"guards: {g}" for g in graph.guards.get(t, ()) if fnmatch.fnmatch(f, g)), "")
+            if f == t:
+                why = "changed"
+            elif worker:
+                if f in direct[t]:
+                    why = "direct dependency"
+                elif f in graph.named[t]:
+                    why = "direct reference"
+                elif f in graph.guards[t]:
+                    why = f"guards: {f}"
+                else:
+                    continue
+            else:
+                near = prop_transforms and f == PROP_RULES and Path(t).name not in outside
+                why = graph.reaches(direct[t] if near else closures[t], f, t)
+                if not why:
+                    why = next((f"guards: {g}" for g in graph.guards[t] if fnmatch.fnmatch(f, g)), "")
             if why:
-                picked.setdefault(module, []).append(f"{f} ({why})")
+                picked.setdefault(Path(t).stem, []).append(f"{f} ({why})")
                 reached = reached or not (why.startswith("guards: ") and "*" in why)
         if not reached and f.split("/")[0] in PY_DIRS and f.endswith((".py", ".sh")):
             unreached.append(f)
@@ -685,7 +743,7 @@ def durations_table() -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--base", default="origin/main")
-    parser.add_argument("--head", default="HEAD")
+    parser.add_argument("--head")
     parser.add_argument("--files", default="")
     parser.add_argument("--files-from", default="", help="a file naming the changed files, one a line")
     parser.add_argument("--explain", action="store_true")
@@ -693,6 +751,7 @@ def main() -> int:
     parser.add_argument("--record", default="")
     parser.add_argument("--map-budget", type=int, default=0)
     parser.add_argument("--python-modules", action="store_true")
+    parser.add_argument("--landing", action="store_true", help="include indirect Python dependencies and integration suites")
     parser.add_argument("--always", action="store_true")
     parser.add_argument("--unresolved", action="store_true", help="the walks (glob, os.walk, ls-files) of a module whose root is computed")
     parser.add_argument("--covers", default="", help="a source file: the smokes that exercise it")
@@ -738,10 +797,12 @@ def main() -> int:
         with open(args.files_from, encoding="utf-8") as handle:
             args.files = ",".join(line.strip() for line in handle if line.strip())
     changed = ([f for f in args.files.split(",") if f] if args.files
-               else [f for f in git("diff", "--name-only", args.base, args.head).splitlines() if f])
+               else [f for f in git("diff", "--name-only", args.base, args.head or "HEAD").splitlines() if f])
     if args.python_modules:
         try:
-            picked, unreached = python_reach(changed)
+            head = args.head if args.files else args.head or "HEAD"
+            transforms = args.landing and PROP_RULES in changed and prop_edit(args.base, head)
+            picked, unreached = python_reach(changed, worker=not args.landing, prop_transforms=transforms)
         except PickError as error:
             print(f"pick_tests: {error}", file=sys.stderr)
             return 2
@@ -751,7 +812,8 @@ def main() -> int:
             for module in sorted(picked):
                 print(f"#   {module}: {'; '.join(picked[module][:3])}", file=sys.stderr)
         if unreached:
-            print("pick_tests: no Python test reaches " + ", ".join(unreached), file=sys.stderr)
+            prefix = "no Python test reaches" if args.landing else "no direct worker test for"
+            print(f"pick_tests: {prefix} " + ", ".join(unreached), file=sys.stderr)
         return 0
     known = tiers()
     tests = sorted(p.stem for p in (ROOT / "tests").glob("*_smoke.gd"))
