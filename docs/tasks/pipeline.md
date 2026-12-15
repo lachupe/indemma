@@ -4,14 +4,16 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 1, package 0, baking 0, shots 144, live 9, user 0 (155 in flight).
+Counts: fixing 1, gate 3, package 0, baking 0, shots 143, live 9, user 0 (156 in flight).
 
 ## fixing (1) — a worker is on it
 
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — bake/queue-followup-1215 — Bake reshaping is testing the reach of isolated one-room edits on different frames with PERF.79.
 
-## gate (1) — branch waiting for or in the quick gate
+## gate (3) — branch waiting for or in the quick gate
 
+- [PERF.98](../../docs/tasks/backlog/perf/PERF.98.md) House, entrance and landmark models load and draw first: they are see… (needs-verification, P1) — perf/98-miniature-shells — no note
+- [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (needs-verification, P1) — perf/98-miniature-shells — no note
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (open, P2) — fix/sound-mix-dec15 — no note
 
 ## package (0) — gated, waiting for the next landing package
@@ -22,7 +24,7 @@ none
 
 none
 
-## shots (144) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (143) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1090](../../docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mi… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -100,7 +102,6 @@ none
 - [PERF.64](../../docs/tasks/backlog/perf/PERF.64.md) Input to send and game output to screen: measured, and never more tha… (needs-verification, P1) — perf/64-input-output-delay — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.78](../../docs/tasks/backlog/perf/PERF.78.md) Cave shell: tasks read back from the piece store, and the largest tas… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.93](../../docs/tasks/backlog/perf/PERF.93.md) A failed release bake resumes at its failed step (needs-verification, P1) — feat/bake-resume — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [PERF.98](../../docs/tasks/backlog/perf/PERF.98.md) House, entrance and landmark models load and draw first: they are see… (needs-verification, P1) — perf/house-models-first — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.116](../../docs/tasks/backlog/perf/PERF.116.md) Show recent command and output delays alongside frame and streaming a… (needs-verification, P1) — perf/play-delays — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FEAT.434](../../docs/tasks/backlog/features/FEAT.434.md) Inventory and character sheet laid out by task (dialogs review page 4) (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.456](../../docs/tasks/backlog/features/FEAT.456.md) One line engine: recognise MUME's messages, the player's rules (#acti… (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
