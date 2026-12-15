@@ -54,9 +54,8 @@ func mouse_button(canvas_point: Vector2, button: MouseButton, down: bool, mask: 
 	Input.parse_input_event(event)
 	await settle(1)
 
-## A press, a short drag with the button held and the release: a right drag orbits, a middle one pans.
 func drag(canvas_point: Vector2, button: MouseButton) -> void:
-	var mask: int = MOUSE_BUTTON_MASK_RIGHT if button == MOUSE_BUTTON_RIGHT else MOUSE_BUTTON_MASK_MIDDLE
+	var mask: int = 1 << (button - 1)
 	await mouse_button(canvas_point, button, true, mask)
 	for step: int in range(4):
 		var motion := InputEventMouseMotion.new()
@@ -133,6 +132,11 @@ func rebind_controls() -> void:
 	var rig: OrbitRig = app.rig
 	var yaw: float = rig.yaw
 	var focus: Vector3 = rig.focus
+	await drag(point, MOUSE_BUTTON_LEFT)
+	check(not rig.focus.is_equal_approx(focus) and is_equal_approx(rig.yaw, yaw), "the default left drag pans without orbiting")
+	focus = rig.focus
+	await tap(point, MOUSE_BUTTON_LEFT)
+	check(rig.focus.is_equal_approx(focus), "a left click leaves the panned view alone")
 	await drag(point, MOUSE_BUTTON_RIGHT)
 	check(not rig.focus.is_equal_approx(focus) and is_equal_approx(rig.yaw, yaw), "the right drag pans without orbiting")
 	await drag(point, MOUSE_BUTTON_MIDDLE)

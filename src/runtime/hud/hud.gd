@@ -69,6 +69,7 @@ var peeks := Peeks.new()
 var cycle_strip := CycleStrip.new()
 var bindings: InputBindings = InputBindings.as_shipped()
 var minimap := Minimap.new()
+var art_corner := Control.new()
 var palette := HudPalette.new()
 var icons := HudIcons.new()
 var frame := UnitFrame.new()
@@ -300,6 +301,12 @@ func _ready() -> void:
 	menu_layer.add_child(menu_back)
 	menu_layer.add_child(menu)
 	top.add_child(minimap)
+	art_corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(art_corner)
+	art_corner.add_child(info.art_thumb)
+	info.art_thumb.size = InfoBar.ART_THUMB_SIZE
+	info.art_thumb.visibility_changed.connect(queue_layout)
+	art_corner.visibility_changed.connect(info.hide_art_preview)
 	minimap.corner_size_changed.connect(func() -> void: layout(screen))
 	minimap.corner_size_kept.connect(func() -> void: windows_resized.emit())
 	strip.visibility_changed.connect(queue_layout)
@@ -590,7 +597,7 @@ func band_panel_shown() -> bool:
 	return smart.band
 
 func under_map() -> float:
-	return map_corner.end.y
+	return art_corner.get_rect().end.y if art_corner.visible and info.art_thumb.visible else map_corner.end.y
 
 enum Mount {
 	POPUP,
@@ -854,11 +861,16 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	status_corner.size = size
 	status_corner.place_rows(Rect2(size.x - EDGE_PAD - corner_width, 0.0, corner_width, size.y - BOTTOM_INSET))
 	var menu_bottom: float = menu_back.get_rect().end.y + GAP_BELOW_MENU
-	var stats_top: float = status_corner.minimap_floor()
+	art_corner.visible = minimap.visible and not map_large
+	var art_size: Vector2 = info.art_thumb.size
+	var art_height: float = art_size.y + MARGIN if art_corner.visible and info.art_thumb.visible else 0.0
+	var stats_top: float = status_corner.minimap_floor() - art_height
 	var awareness_right: float = maxf(room_panel_rect().end.x, frame.get_rect().end.x if frame.visible else 0.0)
 	map_corner = minimap.corner_rect(size, menu_bottom, stats_top - MARGIN, awareness_right + REGION_GAP)
 	var default_map_side: float = Minimap.default_side(size.y)
-	status_corner.place_upper(map_corner.end.y + MARGIN)
+	art_corner.position = Vector2(map_corner.end.x - art_size.x, map_corner.end.y + MARGIN)
+	art_corner.size = art_size
+	status_corner.place_upper(under_map() + MARGIN)
 	var notice_left: float = frame.get_rect().end.x + margin
 	highlight_notice.position = Vector2(notice_left, maxf(frame.position.y, GAME_TIME_HEIGHT + 6.0))
 	highlight_notice.size = Vector2(maxf(minf(460.0, map_corner.position.x - margin - notice_left), 0.0), HighlightNotice.height_for())
@@ -936,7 +948,7 @@ func place_text_overlays(log_right: float, corner_width: float, corner_left: flo
 		var drawer_w: float = clampf(corner_width, 320.0, 420.0)
 		var right_edge: float = screen.x - EDGE_PAD
 		var bottom_edge: float = status_corner.rest_top() - MARGIN
-		var top_floor: float = maxf(map_corner.end.y + MARGIN, top_bar_end)
+		var top_floor: float = maxf(under_map() + MARGIN, top_bar_end)
 		var drawer_h: float = clampf(bottom_edge - top_floor, 180.0, 440.0)
 		WindowPlace.apply_class(comms_drawer, Vector2(drawer_w, drawer_h))
 		var fitted_comms: Vector2 = WindowPlace.fit_content(comms_drawer, drawer_h)

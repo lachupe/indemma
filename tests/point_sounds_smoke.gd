@@ -32,6 +32,7 @@ func run() -> void:
 	check_calls()
 	check_failed_calls()
 	check_rooms()
+	check_bearings()
 	await check_marked()
 	await check_silent()
 	end_test(0)
@@ -219,7 +220,7 @@ func check_calls() -> void:
 	check(fallen, "a call that falls back to another file keeps the asked id's reach")
 	root.add_child(points)
 	points.set_process(false)
-	points.callers = {"pt.wolves": 1.0}
+	points.callers = {"pt.wolves": points.caller("pt.wolves", 1.0)}
 	points.call_round(ear)
 	points.clock = 100.0
 	points.call_round(ear)
@@ -233,7 +234,7 @@ func check_failed_calls() -> void:
 	root.add_child(points)
 	points.set_process(false)
 	points.sounds.folder = "res://absent-sounds-pack"
-	points.callers = {"pt.bells": 1.0, "pt.wolves": 1.0}
+	points.callers = {"pt.bells": points.caller("pt.bells", 1.0), "pt.wolves": points.caller("pt.wolves", 1.0)}
 	points.call_round(Vector3.ZERO)
 	points.clock = 100.0
 	points.call_round(Vector3.ZERO)
@@ -249,14 +250,47 @@ func check_failed_calls() -> void:
 		check(voice.player.stream != null, "both call slots can play again")
 	dispose(points)
 
+func check_bearings() -> void:
+	var points := made_points()
+	root.add_child(points)
+	points.set_process(false)
+	var map := made_up_catalogue({"1": {"exits": {"east": "2"}}, "2": {"cell": Vector3i(1, 0, 0), "exits": {"west": "1"}}})
+	map.layout.take_grounds({"1": {}, "2": {}})
+	var window := MapWindow.new()
+	window.catalogue = map
+	window.process_mode = Node.PROCESS_MODE_DISABLED
+	root.add_child(window)
+	var key := RoomKey.of(map, "2", RoomKey.Purpose.PORTABLE)
+	points.points[key] = [["pt.bells", "north", "loud"], ["pt.bells", "around", "normal"]]
+	var ear := Vector3.UP * SoundEngine.HEAD
+	var reached := RoomHearing.reached(map, "1", null)
+	points.written(map, window, reached, ear)
+	points.call_round(ear)
+	points.clock += 100.0
+	points.call_round(ear)
+	points.glide(0.1, ear)
+	var voice := points.calls[0]
+	check(voice.source != null and voice.player.playing and voice.player.global_position.x > 0.0
+		and voice.player.global_position.z < 0.0 and voice.source.scale == PointSounds.LOUD_REACH,
+		"a bell north in the eastern room keeps both the source room and the named side")
+	check(points.calls[1].source == null, "two descriptions of the same call schedule one voice")
+	var at := voice.player.global_position
+	points.glide(0.1, ear + Vector3.RIGHT)
+	check(voice.player.global_position.is_equal_approx(at), "a bell stays in place as the listener moves")
+	points.points[key] = [["pt.bells", "above", "normal"]]
+	points.written(map, window, reached, ear)
+	check(points.call_place(ear, points.callers["pt.bells"]).y > ear.y, "above has a vertical bearing")
+	window.free()
+	dispose(points)
+
 func check_rooms() -> void:
 	var map: MapCatalogue = made_map()
-	var reached: Array[String] = PointSounds.rooms_near(map, "1", PointSounds.RINGS)
-	check(not PointSounds.hears(map, "1", reached, "2"), "a room a storey up with no way there is not heard through the floor")
-	check(PointSounds.hears(map, "1", reached, "3"), "a room up a way is heard")
-	check(PointSounds.hears(map, "1", reached, "4"), "a room on the body's storey is heard")
-	check(not PointSounds.hears(map, "1", reached, "5"), "a room a storey down with no way is not heard")
-	check(not PointSounds.hears(map, "1", reached, ""), "a mark with no room is not heard")
+	var reached := RoomHearing.reached(map, "1", null)
+	check(not reached.has("2"), "a room a storey up with no way there is not heard through the floor")
+	check(reached.has("3"), "a room up a way is heard")
+	check(not reached.has("4"), "a disconnected room on the same storey cannot be heard through the wall")
+	check(not reached.has("5"), "a room a storey down with no way is not heard")
+	check(not reached.has(""), "a mark with no room is not heard")
 	var window := MapWindow.new()
 	var view := MapRoomView.new()
 	view.id = "3"
@@ -318,14 +352,14 @@ func check_marked() -> void:
 	check(voices.size() == 1 and is_equal_approx(voices[0].player.volume_db, linear_to_db(SoundMix.heard(3.0, 14.0, 3.0))),
 		"the voice's volume is SoundMix's curve at its distance")
 	engine.listener.global_position = Vector3(-7.0, 0.0, 0.0)
-	engine.points.tick(PointSounds.PICK_EVERY)
+	engine.points.tick(RoomHearing.PICK_EVERY)
 	for count: int in 6:
 		engine.points.tick(0.1)
 	voices = playing(engine)
 	check(voices.size() == 1 and voices[0].player.global_position.is_equal_approx(Vector3(-8.0, 0.0, 0.0)),
 		"walking on moves the sound to the fire now nearest")
 	engine.listener.global_position = Vector3(200.0, 0.0, 0.0)
-	engine.points.tick(PointSounds.PICK_EVERY)
+	engine.points.tick(RoomHearing.PICK_EVERY)
 	for count: int in 20:
 		engine.points.tick(0.1)
 	check(playing(engine).is_empty(), "out of reach the sound fades out and stops")

@@ -19,6 +19,8 @@ var ports: Contexts
 var classes: Dictionary = {}
 var heard: Dictionary[String, float] = {}
 var room: String = ""
+var catalogue: MapCatalogue
+var baked: WorldRows
 var sounding: String = OPEN
 
 func _init(contexts: Contexts) -> void:
@@ -53,10 +55,10 @@ static func glided(from: Dictionary[String, float], to: Dictionary[String, float
 		out[field] = lerpf(from[field] if from.has(field) else to[field], to[field], clampf(share, 0.0, 1.0))
 	return out
 
-func class_here(map: MapCatalogue, window: MapWindow, id: String) -> String:
-	if map == null or id.is_empty():
+func class_here(map: MapCatalogue, id: String) -> String:
+	if map == null or not map.rooms.has(id):
 		return OPEN
-	var view: MapRoomView = window.view_of(id) if window != null else null
+	var sky: String = BakedRooms.sky(map, id) if BakedRooms.of(map).rows != null else BakedRooms.OPEN
 	var family: String = ""
 	var members: int = 1
 	if map.layout != null:
@@ -64,7 +66,7 @@ func class_here(map: MapCatalogue, window: MapWindow, id: String) -> String:
 		if space != MapLayout.WORLD:
 			family = map.layout.family_of(space)
 			members = maxi(1, TypedRead.arr(map.layout.space(space), "members").size())
-	return class_of(map.field(id, "terrain", ""), view.sky if view != null else BakedRooms.OPEN, family, members)
+	return class_of(map.field(id, "terrain", ""), sky, family, members)
 
 static func effect() -> AudioEffectReverb:
 	var bus: int = AudioServer.get_bus_index(SoundMix.WORLD)
@@ -86,10 +88,14 @@ static func set_on(reverb: AudioEffectReverb, values: Dictionary[String, float])
 
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"audio.acoustics")
-	var here: String = ports.body_view.body_room
-	if here != room:
+	var here: String = RoomHearing.listener_room(ports.body_view)
+	var map: MapCatalogue = ports.map.catalogue() if not here.is_empty() else null
+	var facts: WorldRows = BakedRooms.of(map).rows if map != null else null
+	if here != room or map != catalogue or facts != baked:
 		room = here
-		sounding = class_here(ports.map.catalogue(), ports.map.window(), here)
+		catalogue = map
+		baked = facts
+		sounding = class_here(map, here)
 	heard = glided(heard, wanted(sounding), delta / GLIDE)
 	var reverb: AudioEffectReverb = effect()
 	if reverb != null:
@@ -98,3 +104,6 @@ func _process(delta: float) -> void:
 
 func forget() -> void:
 	room = ""
+	catalogue = null
+	baked = null
+	sounding = OPEN

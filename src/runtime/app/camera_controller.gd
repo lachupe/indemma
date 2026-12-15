@@ -219,6 +219,8 @@ const PRESETS: Dictionary[StringName, Vector2] = {HIGH_VIEW: Vector2(0.8, 21.0),
 var sight := SightClear.new()
 ## Each orbit mode's tilt and zoom as the player last left it.
 var _poses: Dictionary[StringName, Vector2] = PRESETS.duplicate()
+var _reset_offer: QuickButtons.Entry
+
 ## Whether the body's room is under a roof or in an instance (under_cover()), as keep_view() last found it, and for
 ## which room and frame.
 var _covered: bool = false
@@ -512,10 +514,26 @@ func under_cover() -> bool:
 		return false
 	return TravelZoom.instance_place(window, here) or BakedRooms.indoor(ports.map.catalogue(), here)
 
+func update_reset_offer() -> void:
+	const LABEL := "Reset view"
+	var detached: bool = not ports.body.first_person() and not ports.body_view.current.is_empty() and not ports.body.rig.follow_enabled
+	if not detached and _reset_offer == null:
+		return
+	var quick: QuickButtons = ports.ui.hud.quick
+	if detached:
+		if quick.entries.size() < QuickButtons.MOST and quick.entry_of(LABEL) == null:
+			quick.put(LABEL, "#view reset", QuickButtons.PRIORITY_LEAST)
+			_reset_offer = quick.entry_of(LABEL)
+	else:
+		if quick.entry_of(LABEL) == _reset_offer:
+			quick.take(LABEL)
+		_reset_offer = null
+
 ## Each frame the map camera is shown: under a roof or in an instance third person stands at the high view's pose and
 ## the player's tilt keeps the old floor (OrbitRig.PITCH_LEAST_COVERED); out again it is itself, as it was left. A tilt
 ## or a zoom the player set and left for POSE_SAVE_AFTER is the mode's own, and saved.
 func keep_view(delta: float) -> void:
+	update_reset_offer()
 	if ports.body.first_person() or ports.body_view.current.is_empty():
 		return
 	var key: String = "%s|%s" % [ports.body_view.current, ports.map.window().active_frame if ports.map.window() != null else ""]

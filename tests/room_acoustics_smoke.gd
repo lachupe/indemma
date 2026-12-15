@@ -3,6 +3,7 @@ extends "res://tests/combat_smoke.gd"
 
 func run() -> void:
 	class_checks()
+	await stream_checks()
 	table_checks()
 	glide_checks()
 	bus_checks()
@@ -55,4 +56,33 @@ func bus_checks() -> void:
 	var acoustics := RoomAcoustics.new(null)
 	RoomAcoustics.set_on(reverb, acoustics.wanted(RoomAcoustics.HALL))
 	check(is_equal_approx(reverb.wet, acoustics.wanted(RoomAcoustics.HALL)["wet"]) and reverb.dry == 1.0, "the dry sound stays whole")
+	acoustics.free()
+
+func stream_checks() -> void:
+	var first := made_up_catalogue({"1": {}, "2": {}})
+	var second := made_up_catalogue({"1": {}})
+	BakedFixture.room_rows(first, {"1": {"sky": BakedRooms.ROOFED}, "2": {"sky": BakedRooms.UNDERGROUND}})
+	BakedFixture.room_rows(second, {"1": {"sky": BakedRooms.OPEN}})
+	var maps: Array[MapCatalogue] = [first]
+	var ports := Contexts.new()
+	ports.map.bind_ports(func() -> MapCatalogue: return maps[0], func() -> MapOverlay: return MapOverlay.new(),
+		func() -> MapWindow: return null)
+	var acoustics := RoomAcoustics.new(ports)
+	root.add_child(acoustics)
+	ports.body_view.stand("1")
+	ports.body_view.view("2")
+	await settle()
+	check(acoustics.sounding == RoomAcoustics.ROOM, "a roofed room has its echo before the view streams in")
+	ports.body_view.set_peeking(true)
+	await settle()
+	check(acoustics.sounding == RoomAcoustics.CAVE, "the peeking listener hears the cave")
+	ports.body_view.set_peeking(false)
+	await settle()
+	check(acoustics.sounding == RoomAcoustics.ROOM, "releasing peek restores the body's room")
+	maps[0] = second
+	await settle()
+	check(acoustics.sounding == RoomAcoustics.OPEN, "replacing the map invalidates the same room id")
+	BakedFixture.room_rows(second, {"1": {"sky": BakedRooms.UNDERGROUND}})
+	await settle()
+	check(acoustics.sounding == RoomAcoustics.CAVE, "replacing the baked rows refreshes the same room on the same map")
 	acoustics.free()
