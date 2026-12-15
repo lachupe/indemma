@@ -176,15 +176,19 @@ def ticket_brief(row: dict, text: str) -> dict:
         rooms = accept.rooms_in_text(prose)
         name = accept.sample_room(prose)[1]
     picture = request.get("picture")
+    retake = last_retake(text)
+    angles = sides_of(side_words) + [v for line in VIEWS_LINE.findall(text) for v in line.split() if v == "far"]
+    if retake and "verification" in row:
+        angles = list(dict.fromkeys(sides_of(retake) + angles))
     return {"camera_room": room, "landed": row.get("landed"), "condition": row.get("verification", {}).get("visual"),
             "id": row["id"], "kind": row["kind"], "title": row["title"], "stage": row.get("stage", ""),
             "status": row["status"], "rooms": rooms[:MAX_ROOMS], "room_name": name, "words": user_words,
             "clauses": clauses_of(str(request.get("description") or "")),
-            "sides": sides_of(side_words) + [v for line in VIEWS_LINE.findall(text) for v in line.split() if v == "far"],
+            "sides": angles,
             "outcome": outcome, "earlier_failures": len(failed), "path": row["path"],
             "request_picture": request_picture(text), "camera": picture.get("camera") if isinstance(picture, dict) else {},
             "changed": room_changes.changed(row["id"]),
-            "retake": last_retake(text)}
+            "retake": retake}
 
 
 def last_retake(text: str) -> str:
@@ -309,7 +313,6 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
         named = accept.named_rooms(text)
         if "verification" in row:
             brief["scope"] = routes.visual_scope(text)
-            brief["sides"] = list(dict.fromkeys(sides_of(brief["retake"]) + brief["sides"]))
             brief["rooms"] = routes.visual_rooms(text)
             if not brief["rooms"]:
                 raise ValueError(f"{row['id']}: missing capture room")

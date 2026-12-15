@@ -23,7 +23,7 @@ class Verification(unittest.TestCase):
         self.root = Path(folder.name)
         self.enterContext(mock.patch.dict(os.environ, {"MUME_STORAGE": folder.name, "INDEMMA_SESSION_ID": "worker"}))
         self.enterContext(mock.patch("status_store.session", side_effect=lambda: {"session": os.environ["INDEMMA_SESSION_ID"]}))
-        self.topic = self.root / "docs/plan/test.md"
+        self.topic = self.root / "docs" / "plan" / "test.md"
         self.topic.parent.mkdir(parents=True)
         self.topic.write_text("## Topic acceptance\n\n- Steps exchange pieces through the store.\n- Unchanged runs write nothing.\n")
 
@@ -34,7 +34,7 @@ class Verification(unittest.TestCase):
         path = write_record(self.root, ident, "fix", body=f"## Goal and scope\n\n{extra}\n\n## Acceptance\n\n"
                            "- The edited step runs once.\n- Neighbours stay unchanged.\n\n## Validation\n\ntest_step.py\n")
         row = self.get(ident)
-        for k, v in {"verification": checks, "topic_plan": "docs/plan/test.md", "fast_check": "edit one piece",
+        for k, v in {"verification": checks, "topic_plan": self.topic.relative_to(self.root).as_posix(), "fast_check": "edit one piece",
                      "deep_check": "cold bake, interrupt then resume"}.items():
             task_index.set_field(self.root, row, k, v)
         return path
