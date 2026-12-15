@@ -73,7 +73,8 @@ two: floor plate 119241 Mirror of Ice 18.45 over the land, bridge 13669 Mountain
 ## Handoff / resume
 
 Updated: 2026-10-27 CET
-Commit: branch claude/fix-warp-mmapper-cells (from origin/main ee2cbfdac)
+Branch: claude/fix-warp-mmapper-cells
+Indemma commit 2a03a0a8c, based on origin/main ee2cbfdac
 Implemented: mmapper_cells; named places on a cell or a hand summit; the audit's four anchors.
 Validation: unit test OK on arch. redhorn_pass_smoke: o0 pass; f1, h1, h2 one check short, "15161
 Terrain_boulder 0.33-0.36" over the 0.3 hang limit (the fix's one-time land shift; the road's orders and steps

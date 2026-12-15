@@ -4,7 +4,7 @@ kind: "mapedit"
 status: "done"
 priority: "P1"
 area: "geometry/presentation"
-legacy_id: "MAPEDIT.48"
+legacy_id: "MAPEDIT.48 (height/step4 before renumbering to MAPEDIT.65)"
 owner: "unassigned"
 ---
 

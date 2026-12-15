@@ -621,10 +621,14 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
             out.extend(f"      {question}" for question in row.get("asked", []))
         if len(found) > rows:
             out.append(f"    and {len(found) - rows} more")
-    out.append("\n== tickets (gate passed = package; picture-verified = user; accepted = closed)")
-    out.append(f"  {'':10}" + "".join(f"{c:>8}" for c in COLUMNS))
+    out.append("\n== tickets (package = gated, user = awaiting acceptance, closed = done or superseded)")
+    columns = ["open", "aside", *COLUMNS[1:]]
+    out.append(f"  {'':10}" + "".join(f"{c:>8}" for c in columns))
+    aside = set_aside(board["records"])
     for kind, row in counts(board["records"]).items():
-        out.append(f"  {KINDS[kind]:10}" + "".join(f"{row[c]:>8}" for c in COLUMNS))
+        row["aside"] = aside[kind]
+        row["open"] -= row["aside"]
+        out.append(f"  {KINDS[kind]:10}" + "".join(f"{row[c]:>8}" for c in columns))
     out.append("\n== machines")
     for snapshot in board["machines"]:
         seen = relative(status_store.moment(snapshot["at"]), now)

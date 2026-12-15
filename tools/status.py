@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The status board (FEAT.583, docs/manual/status-board.md): who works on what, what waits and what got lost.
 
+    tools/status.py brief [ID]        local goal order, ticket, relevant sections and decision links, without fetching
     tools/status.py board [--no-fetch] [--rows=N]
                                       the board: what waits on the user, ticket counts, machines, and each session's
                                       machine, topic, ticket and backlog
@@ -29,7 +30,7 @@
     tools/status.py reply ID TEXT      reply in the conversation
     tools/status.py comms [--no-fetch] [--topic=TOPIC] [--session=WHO]
                                       open questions, status reports and conversations
-    tools/status.py inbox             open questions and unread messages for this session
+    tools/status.py inbox [--brief]   open questions and unread messages, --brief folds older broadcasts
     tools/status.py ack ID... | --all this session has read its messages
     tools/status.py note --topic=TOPIC [--about=ID] TEXT
                                       this session's state note on a topic: what is done, what is next, what blocks
@@ -332,8 +333,12 @@ def unread_here(target: Path) -> list[dict]:
     return status_messages.unread(events, status_messages.me(events), now)
 
 
-def inbox(target: Path) -> int:
+def inbox(target: Path, brief: bool = False) -> int:
     found = unread_here(target)
+    if brief and found:
+        for line in status_wake.turn_lines(found, store.now(), None):
+            print(line)
+        return 0
     questions = [m for m in found if m.get("type") == "question"]
     unread = [m for m in found if m.get("type") != "question"]
     if questions:
@@ -654,9 +659,22 @@ def main(argv: list[str]) -> int:
     if command == "notes":
         store.sync()
         return notes(rest)
+    if command == "brief":
+        import session_brief
+        if named or len(rest) > 1:
+            print("usage: tools/status.py brief [ID]", file=sys.stderr)
+            return 2
+        try:
+            print("\n".join(session_brief.brief(ROOT, *rest)))
+        except ValueError as error:
+            print(error, file=sys.stderr)
+            return 1
+        return 0
     if command == "inbox":
-        store.sync()
-        return inbox(store.store_root())
+        ok, reason = store.sync()
+        if not ok:
+            print(f"status: showing local messages only ({reason})", file=sys.stderr)
+        return inbox(store.store_root(), brief=bool(named.get("brief")))
     if command == "answers":
         store.sync()
         return answers(store.store_root())

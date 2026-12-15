@@ -11,6 +11,14 @@ messages follow [ADR 0345](../adr/0345-the-status-page-takes-the-user-s-acceptan
 
 ## Reading it
 
+    tools/status.py brief [ID]         local goal order and one ticket's source locations, no network
+    tools/status.py inbox --brief      directed messages and recent broadcasts, older broadcasts counted
+
+Brief reads this checkout, using the board's Goal, Topic and Group tables. It follows ticket ADR references,
+ADR headers naming the ticket and indexed replacements. Search by area too. Use plain `inbox` to read
+older broadcasts before acknowledging them. A failed sync means only local messages are available.
+
+
     tools/status.py board              the whole board
     tools/status.py lost               the lost items alone, 30 rows each
     tools/status.py priorities [--apply]   the priorities the user set on the page that the records here lack; --apply writes them
@@ -20,9 +28,8 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
 - **waits on you** includes questions from sessions addressed to `user` or `all`, tickets with open questions,
   tickets at stage `user`, and tickets with `needs-decision` or an explicit `blocked_on: user` marker. A ticket
   question section with only `None.` is empty.
-- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; *Open* counts only records with status `open` and no stage, *Set aside* the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
-  The three kinds of tested are three columns: `package` (the gate passed), `user` (picture-verified after the
-  landing), `closed` (accepted).
+- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; *Open* counts only records with status `open` and no stage, *Set aside* (terminal `aside`) the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
+  `package` means gated, `user` awaits acceptance, and `closed` includes proven and superseded records.
 - **machines**: each machine's last snapshot (its place, memory, disk, the running package, the queue, the recorded jobs).
 - **landings and queue**: three parts, in this order (the user, 2026-12-10: "first waiting then in progress and then
   landed"). *In progress*: each recorded job running now (a package is its `package-NAME`
@@ -195,8 +202,8 @@ The page's Communication tab sends and reads the same entries (see "The page"). 
 Answered questions and addressed messages with responses keep their conversation history. `comms` can filter
 entries by topic or sender, including the responses to every matching entry. Use `--no-fetch` for the local store.
 
-The channel between the machines (`tools/channel.sh`) and SendMessage stay in use until these have run for a day on
-both machines.
+Address project sessions through the board. The file channel still carries package, slot and standalone
+acceptance notifications and existing assignments. Use indemma-channel for that compatibility path.
 
 ## Waking a session
 

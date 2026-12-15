@@ -4,14 +4,16 @@ checked: 2026-10-30
 ---
 # docs/ map
 
-Code, contracts and decisions win over any dated document. Start at [the project index](project-index.md).
+Start with the assigned [ticket](agents/issue-tracker.md) and its [project index](project-index.md) row.
+[Goals](plan/goals.md) set the order. [Decisions](adr/INDEX.md) preserve user intent.
+Use [current docs](current/) and checks to compare implementation with that intent.
 
 ## Current reference
 
 - [`contracts/`](contracts/README.md): boundaries, owners and checks. [`decisions/`](decisions/current-project-decisions.md): standing decisions.
 - [`specs/`](specs/): the MMapper protocol and the HUD specs. [`adr/`](adr/), [`agents/`](agents/): ADRs and agent-skill config.
 - [`agent-workflow.md`](agent-workflow.md), [`setup.md`](setup.md): how to work, test and land.
-- [`tasks/backlog/`](tasks/backlog/README.md): every task record (`tools/task_index.py`); `tasks/<name>/` are the active workspaces.
+- [`tasks/backlog/`](tasks/backlog/README.md): every task record (`tools/task_index.py`). Consult effort folders only through a relevant record.
 - [`references/`](references/), [`relief/`](relief/cliff-second-route.md), [`reviews/`](reviews/2026-10-12-project-setup.md): facts and one review that code or data cites.
 - Game and lore studies (special-place studies, statues, picture batch prompts, room-object reviews) live in the sibling
   indemma-knowledge repository (`tools/store_paths.py knowledge`, [ADR 0096](adr/0096-knowledge-repo-is-the-shareable-study-base.md)).

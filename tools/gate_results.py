@@ -88,9 +88,8 @@ def main_file(sha: str) -> Path:
     return storage() / "main" / f"{sha}.json"
 
 
-# What a map-tier run does not read: text at the top and under docs/ (tools/ is kept whole: the tests run its .gd and .sh files).
 TEXT_ENTRIES = ("docs", ".claude", "AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTEXT.md", "README.md", "TODO.md")
-ANCESTORS = 200                 # first-parent commits searched back for a stored result
+ANCESTORS = 200
 
 
 def tree_key(sha: str) -> str:
@@ -227,6 +226,29 @@ def gate_summary(record: dict, wall: int) -> str:
     return f"PASSED in {wall} s{bake}"
 
 
+def python_passes(output: Path) -> set[str]:
+    selection = output.parent / "python-modules.txt"
+    if not selection.is_file():
+        return set()
+    selected = {name.removeprefix("tests.") + ".py" for name in selection.read_text().splitlines()}
+    folder = output.parent / "python"
+    timed = folder / "times.txt"
+    failed = folder / "failed.txt"
+    passed = set()
+    if timed.is_file():
+        for line in timed.read_text().splitlines():
+            fields = line.split()
+            if len(fields) == 2 and fields[0].isdigit():
+                passed.add(fields[1])
+    for name in ("python", "python-godot"):
+        reused = output.parent / name / "reused.txt"
+        if reused.is_file():
+            passed.update(reused.read_text().splitlines())
+    if failed.is_file():
+        passed.difference_update(failed.read_text().splitlines())
+    return passed.intersection(selected)
+
+
 def record_gate(args: argparse.Namespace) -> Path:
     head = resolve(args.head, "HEAD")
     results = Path(args.results_opt or args.results) if args.results_opt or args.results else None
@@ -238,10 +260,13 @@ def record_gate(args: argparse.Namespace) -> Path:
     bake_reds = sorted(set(args.bake_reds.split()))
     reds = reds_of(verdicts)
     named = args.named.split()
+    passed = {name for name, code in verdicts.items() if code == 0}
+    if args.output and not args.dirty and not args.checks_failed and not named and not args.phase:
+        passed.update(python_passes(Path(args.output)))
     record = {
         "head": head, "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "kind": args.kind, "status": args.status,
         "line": args.line, "dirty": args.dirty, "main": base, "main_known": known, "recorded": int(time.time()),
-        "reds": reds, "passed": sorted(name for name, code in verdicts.items() if code == 0),
+        "reds": reds, "passed": sorted(passed),
         "new_reds": [name for name in new if name not in bake_reds], "shared_reds": shared, "changed_reds": changed,
         "failed_checks": checks_of(results, reds), "needs_bake": args.needs_bake, "bake_reds": bake_reds,
         "own_reds": tests_new_to_main(head, base, bake_reds) if base and args.needs_bake else [],

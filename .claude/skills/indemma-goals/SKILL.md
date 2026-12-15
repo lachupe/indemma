@@ -11,9 +11,8 @@ description: >-
 Runs: this session (the session's model) ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
 The list: docs/plan/goals.md. Only the user adds, drops or reorders a goal; you update State and Next.
-1. For each goal row, measure, never from memory: its tickets (`tools/task_index.py show ID`, stage and status), what
-   landed since the last update (`git log origin/main --since=... --format=%s | grep ID`), what waits for the user
-   (docs/tasks/review/REVIEW-LIST.md, `tools/accept.py` stage `user`).
+1. Measure the relevant row on origin/main. Use `tools/status.py board` for stages and user decisions.
+   Check the record's `landed` or `proven` evidence. A log mention alone proves nothing.
 2. State: one line, what the player sees now and the numbers that move (closed of total, rooms left). Say plainly when a
    number did not move since the last update.
 3. Next: the one action that moves the goal, and who owns it.

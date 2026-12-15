@@ -15,15 +15,12 @@ not a progress report or a replacement for executable contracts. Open work lives
 change to a decision. A newer explicit user decision overrides an older one; a
 proposal or a historical coordinator assessment does not.
 
-## Geometry editing and presentation come first
+## Geometry editing and visual acceptance
 
 ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0019](../adr/0019-remove-bug-class-at-source.md), [0063](../adr/0063-verify-tickets-on-pictures.md), [0064](../adr/0064-judge-the-whole-room.md), [0070](../adr/0070-pictures-then-tests.md), [0080](../adr/0080-one-gate-one-bake.md).
 
-The working order is editing tools, corrected map geometry, then features that need
-final room positions. Presentation readiness includes checking the drawn result and
-interaction, not merely a passing layout test. The user's current review asks to
-prioritize geometry editing and presentation readiness; the older mountain-block
-assessment is evidence of the rollout method, not an immutable priority queue.
+Current priorities and sequencing live in [goals](../plan/goals.md). When a feature depends on final room positions,
+settle the geometry first. Check the drawn result and interaction as well as layout.
 
 Preserve reproducible before/after edits, their reasons, undo, and named places to
 look at. Headless tests establish geometry behavior; they do not establish that the
@@ -117,11 +114,9 @@ ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/0008-readi
   offsets, keep the sources, we can regenerate offsets if needed. But we applied the
   offsets and we are done. Now the hand changes come on top. I do not want this layer
   to freeze the zones in stone." and, earlier that day, "Later hand moves win, pandora
-  is just a recommendation". `data/overlays/pandora.json` is not kept equal to
-  `data/world/pandora_areas.json` or to the areas' expected layouts, and no test
-  pins the zones (`pandora_areas_smoke` is removed). The
-  sources and the generator stay for an on-demand regeneration, a deliberate act that
-  is followed by a review of the hand edits it would override.
+  is just a recommendation". [ADR 0118](../adr/0118-pandora-only-seeds-positions.md) makes
+  `data/overlays/pandora_seed.json` a source of initial positions. Readings, hand changes and solves
+  can move them freely. The original source is preserved in `data/world/readings/retired/pandora.json`.
 - Structured room readings retain supporting quotes and can be checked again.
   MUME flags are hard facts; a single player's log is not the specification. The
   long-term decision is to reuse stored reading facts instead of repeatedly

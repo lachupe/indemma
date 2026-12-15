@@ -28,20 +28,19 @@ Distilled from the nights of 11-03, 11-08, 11-10/11/12, 11-19/20, 11-22, 11-25, 
 4. **Load the other machine** within what its `machine.conf` allows (`tools/machine.sh --show`): the edit machine bakes
    trials, takes pictures and owns subtopics (a found bug class, a map-edit area). The edit machine's trial bakes are
    looks, never releases (its Python differs, so the bake keys do; the landing bake runs on the test machine; ADR 0143,
-   0200). Post its queue on the channel (`tools/channel.sh --as=SIDE post`, SIDE the machine you run on), ordered, with
+   0200). Send its queue through indemma-channel, ordered, with
    "decide simple calls yourself; log them in the tickets". It hands branches over; the one coordinator session lands
    (ADR 0200), the landing commands running on the test machine.
-5. Check the channel (`tools/channel.sh --as=SIDE new`) at every loop step; a harness Monitor on that command, where the
-   session has one, expires after 30 minutes: re-arm it.
+5. Follow indemma-channel for board waits, acknowledgments and legacy job notifications.
 
 ## 2. The loop
 
 - **One bake at a time on the test machine**: every bake is a batched package (skill indemma-run-batch); no preview or
   trial bakes on the test machine while one runs; trials go to the edit machine. Collect ready branches, land them
-  together; text-only branches land outside packages (`land.sh --no-tests`, or `--gate` when it refuses).
+  together; text-only branches land outside packages (`land.sh --no-tests` after confirming the diff is text only).
 - **On each PLEASE LAND**: check origin's SHA equals the handed-over one; text-only -> land now; bake-touching -> next
   package. Reply LANDED to the owner; remove worktrees the owner hands back.
-- **After each package**: skill indemma-verify-tickets (`tools/verify_tickets.py capture --stage=shots`, a verifier
+- **After each package**: skill indemma-verify-tickets (`python3 tools/verify_tickets.py capture --queue`, a verifier
   judges every picture on the whole room, `apply` on a docs branch), as indemma-run-batch step 7.
 - **Packages**: start each from a checkout at origin/main (land_package.sh refuses stale landing tools); resume with
   `tools/land_package.sh --resume NAME` (the flag first); no captures on the machine while a package runs.

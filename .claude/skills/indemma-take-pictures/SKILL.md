@@ -22,7 +22,7 @@ a second Godot, runs a gate or capture on the coordinator's machine while a pack
 ## Each order, in this sequence
 
 1. **Acknowledge on the channel at once**, in a line: what was read, what comes next. Orders come only from the
-   coordinator (`tools/channel.sh --as=laptop post "..."`, file text through a scratch file when it has quotes). Lines to
+   coordinator (skill indemma-channel). Lines to
    another worker (e.g. m821) are not yours. A new user direction relayed by the coordinator changes the queue; say how.
 2. **Sync the capture checkout** to the commit named: `git fetch -q origin`, check the sha out (detached),
    `tools/sync_checkout.sh --to=SHA` (store pull, native libraries, import), `tools/class_cache.sh ensure`. A
@@ -56,7 +56,7 @@ This session is a thin dispatcher: it reads the channel, acknowledges, briefs, c
 The brief names the commit, the views lists, the output folder, "one Godot through the slot, in the background, off screen,
 never judge", and what comes back: path, commit, `N of M`, what was retaken. Before delivering, check that count yourself
 and open a few pictures. Keep the queue and the last delivered order in a state note under `<storage>/`, so a compaction
-costs one read of it and `tools/channel.sh --as=laptop new` (then indemma-start-session).
+starts with indemma-start-session and that note.
 
 ## Rules that bite
 
@@ -67,8 +67,7 @@ costs one read of it and `tools/channel.sh --as=laptop new` (then indemma-start-
 - No absolute home or `/tmp` paths in anything committed; before a hand-over
   `git diff origin/main...HEAD | grep '^+' | grep -E '/(home|tmp)/'` is empty.
 - Code you write goes through indemma-gate-and-hand-over; an independent read (Fable) of a complex fix happens before "PLEASE LAND".
-- Keep watching the channel, both directions (`channel.sh new`, never one file): the watcher expires after about half an
-  hour; a recurring check re-arms it. Answer and acknowledge every order, even "nothing to do".
+- Keep the board waiter running (indemma-channel). Answer and acknowledge every order, even "nothing to do".
 - A refused push is not retried: never force-push a branch already handed over; push the fix under a new branch name and
   hand that over. What the classifier refuses otherwise goes to the user.
 

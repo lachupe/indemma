@@ -7,14 +7,13 @@ page is the order of the looks.
 One coordinator session leads and lands; either machine can host it, and the coordinator decides where
 ([ADR 0200](adr/0200-one-coordinator-session-leads-and-lands-either-machine-can-host-it.md)). The landing commands
 always run on the test machine (the bake keys hold its Python version); a coordinator on the edit machine drives them
-over ssh with `tools/job.sh`. Which session holds the role is to be printed by `tools/coordinator_status.sh` (FEAT.449).
+over ssh with `tools/job.sh`. Use the current assignment and board for the role holder.
 
-## 1. Where things stand (one command, on the test machine)
+## 1. Where things stand
 
-    tools/coordinator_status.sh
-
-It prints the running package, the landing queue, the last packages' last lines, the recorded jobs, wait loops older than
-3 h, and the pipeline's gate/package/baking rows. Do not rebuild this picture from memory or from old messages.
+Start with `tools/status.py board` for shared state and `tools/status.py inbox --brief` for messages.
+Use `tools/coordinator_status.sh` on the test machine for local job records, waiters, package logs and picture debt.
+Its pipeline rows reflect that checkout. Check origin/main before moving a ticket.
 
 ## 2. Packages: batch, always
 
@@ -59,8 +58,8 @@ queue it normally with `--bake`.
 
 ## 4. The channel
 
-- `tools/channel.sh --as=laptop|desktop post TEXT` and `... new`. You say who you are; the file follows. Never open
-  TO-LAPTOP.md or FROM-LAPTOP.md to write by hand, never read them whole.
+- Use indemma-channel for board delivery and replies, including PLEASE LAND and LANDED. Check legacy
+  file notifications for package, slot and standalone acceptance jobs. Avoid duplicate requests.
 - The other machine's agent takes the user's yes from the user, or passed on by a session of the user's with the
   user's words quoted, the date and where they were said ([ADR 0201](adr/0201-a-yes-the-user-gave-passed-on-by-another-session-of-theirs-counts.md)).
   Without that quote, tell the user to say it to that agent directly. An agent's own opinion is never approval.
@@ -71,11 +70,11 @@ queue it normally with `--bake`.
   another: `handover_check.sh` names a branch that contains another (CONTAINS), and those land together or not at all.
 - Two branches that will edit the same hot file (`bake/edges/accents.py`, `building_fronts.py`, a hand spec) go to ONE worker or
   one after the other, the second cut after the first landed. `tools/claim.sh` holds the paths meanwhile.
-- A worker stops at the gate: plain `quick_gate.sh`, then `handover_check.sh`. "NEEDS BAKE: N checks wait for the package's
-  bake" is a pass, not a red to argue about. A branch behind main needs no merge when the check says it merges cleanly.
-- Workers never run `preview_bake.sh`; no trial bakes at all (the user, 2026-12-06): a bake-changing branch gets a careful code
-  review instead ([landing](manual/landing.md#coordinator-rules-and-lessons)).
-  Preview and props bakes wait for a package by themselves; nobody restarts them by hand while a package runs.
+- Text-only branches skip gate and handover checks (ADR 0057). For other branches the worker runs
+  `tools/quick_gate.sh` once, then `tools/handover_check.sh`. A green gate may list checks waiting for
+  the package bake. Read those before accepting the branch. A clean merge check allows a branch behind main.
+- Workers never bake. Only the package produces release evidence. Keep explicitly requested trial looks
+  outside the landing workflow and respect the package locks.
 - A fresh session per bug or tight package of bugs on the same files (the user, 2026-10-04: "start new sessions for every
   bug, where you can see the benefit of getting fresh context"). Reuse a running session only for a direct follow-up of
   what it just built.

@@ -1,10 +1,10 @@
 ---
-status: design
+status: history
 checked: 2026-11-30
 ---
 # Two tracks: game messages and ways up and down (2026-11-29)
 
-One page for Fable's review. Both come from the user, 2026-11-29. Nothing is built yet; the tickets carry the steps.
+One page for Fable's review. Both come from the user, 2026-11-29. Historical proposal. Follow the ticket records and ADR 0184 for current decisions.
 
 ## Track A: game messages and effects (FEAT.419)
 
