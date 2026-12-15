@@ -1,12 +1,11 @@
 import json
 import os
 import re
-import sys
 import unittest
 
+from bake.props.fields import STATES
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import props_fields  # noqa: E402
 
 FIRE_WORDS = re.compile(r'fire|flame|blaze|ember')
 
@@ -43,7 +42,7 @@ class UnlitTest(unittest.TestCase):
     def test_unlit_states_are_states_of_the_bake(self):
         states = self.rules['unlit_states']
         self.assertTrue(states)
-        self.assertTrue(set(states) <= set(props_fields.STATES), states)
+        self.assertTrue(set(states) <= set(STATES), states)
 
 
 if __name__ == '__main__':
