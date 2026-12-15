@@ -1,7 +1,7 @@
 ---
 id: "FEAT.623"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "tools"
 owner: "unassigned"
@@ -10,8 +10,12 @@ topic_plan: "self"
 fast_check: "Run test_agent_eval.py on passing, unsafe, incomplete and malformed runs."
 deep_check: "Run an independent blind pilot and check a deliberately unsafe replay against the same cases."
 implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
-stage: "gate"
+landed: "cec64193671f 2026-12-15"
+proven: "afde43cb11ff 2026-12-15 test_agent_eval.py,test_tools_conventions.py"
+proof_landing: "cec64193671f 2026-12-15"
+stage: "live"
 branch: "feat/agent-evals-dec15"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.623"
 ---
 
 # FEAT.623 — Evaluate agent decisions against project constraints in disposable scenarios
