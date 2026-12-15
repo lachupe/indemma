@@ -6,6 +6,8 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/near-stream-dec15"
 ---
 
 # PERF.117 — Prepare nearby terrain incrementally and share immutable side tile inputs
@@ -29,4 +31,9 @@ The two earlier Bree arrival frames spent 545 and 531 ms in terrain follow. This
 
 ## Handoff / resume
 
-Planned on 2026-12-15. Implementation and measurement follow the preceding runtime step.
+On 2026-12-15 the nearby mask now yields between rooms, cells and eight-row comparisons.
+Only complete patches publish. Changing the horizon discards obsolete work. Distant
+relocations compare the two windows individually. Side tiles reuse read-only input
+snapshots and the frame index. See detail_changed_smoke and side_draw_smoke.
+The land.owned, land.base and land.upload scopes distinguish remaining synchronous
+costs. Arrival timing, rendered parity and sustained movement remain to be measured.
