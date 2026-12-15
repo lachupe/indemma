@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 0, package 0, baking 0, shots 141, live 6, user 1 (149 in flight).
+Counts: fixing 1, gate 0, package 0, baking 0, shots 141, live 6, user 0 (148 in flight).
 
 ## fixing (1) — a worker is on it
 
@@ -175,6 +175,6 @@ none
 - [FIX.1161](../../docs/tasks/backlog/fixes/FIX.1161.md) Sound: Trigger spell touches from confirmed outcomes and reset the mix (needs-verification, P2) — fix/sound-touch-dec15 — Sound lead to check tell clarity during black breath and baseline after reconnect in play. Darkness and hold need upstream confirmed outcomes.
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 
-## user (1) — waiting for the user's own check
+## user (0) — waiting for the user's own check
 
-- [FIX.1156](../../docs/tasks/backlog/fixes/FIX.1156.md) Mine cart extends beyond its reserved placement width (needs-verification, P2) — chore/tests-dec15 — verified by shots 2026-12-15: Yes. In 52-close the loaded cart at lower left sits on its wheels clear of the wall and neighbouring props. Both play directions show a clear central route to t
+none

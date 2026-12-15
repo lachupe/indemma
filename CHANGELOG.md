@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — The bake plan lists five follow-ups for incremental calculation and export, with test cases and measurements.
+
 ## 2026-12-15 — The fast-loop test plan links the four follow-ups and the evidence each needs.
 
 ## 2026-12-15 — Sound tests now clean up listeners before their map windows and exercise mute with initialized audio buses.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-11 — Seven map tests check the baked world the game draws instead of an unbaked copy.
 
 ## 2026-12-11 — A death, a lost or gained level and lost experience now show in the notices at the lower right, with the time in their tooltip.
-
-## 2026-12-11 — Windows and panels made but never shown no longer leave their parts behind when they are freed.
