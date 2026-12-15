@@ -175,6 +175,16 @@ func _enter_tree() -> void:
 		OS.add_logger(error_ring)
 		_error_ring_added = true
 
+func prioritize_play(budget: FrameBudget) -> void:
+	FrameBudget.begin(&"session.present")
+	console.flush_render()
+	session_controller.flush_facts()
+	var facts: ActionFacts = readers.actions.current_facts()
+	var fight: bool = facts.engaged() or facts.room_fight == ActionFacts.YES or facts.position == "fighting"
+	var known: bool = facts.enemy_here != ActionFacts.UNSAID and facts.room_fight != ActionFacts.UNSAID and facts.fighting != ActionFacts.UNSAID
+	budget.pacing.update(Time.get_ticks_usec(), link.is_open(), facts.enemy_here == ActionFacts.YES, fight, known, budget.delays, FrameBudget.SLICE_CAP_USEC)
+	FrameBudget.end(&"session.present")
+
 func play_snapshot() -> Dictionary:
 	var facts: ActionFacts = readers.actions.current_facts()
 	var state: Dictionary = {"online": link.is_open(), "enemy_here": facts.enemy_here,
@@ -301,6 +311,8 @@ func _ready() -> void:
 	_fill_editor_context(contexts.editor)
 	ExplorerRoot.wire_controllers(self)
 	window.budget.play_source = play_snapshot
+	window.budget.play_turn = prioritize_play
+	combat_feed.blow.connect(window.budget.pacing.blow)
 	PackageRouter.of(link).on_terminal(window.budget.delays.terminal_output)
 	add_child(window)
 	add_child(rig)

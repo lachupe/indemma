@@ -1039,9 +1039,9 @@ func queue_render() -> void:
 	if _render_queued:
 		return
 	_render_queued = true
-	call_deferred(&"_flush_render")
+	call_deferred(&"flush_render")
 
-func _flush_render() -> void:
+func flush_render() -> void:
 	if not _render_queued:
 		return
 	_render_queued = false

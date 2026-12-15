@@ -103,6 +103,8 @@ static func play_tip(sample: Dictionary) -> String:
 		"Main thread %s · Streaming %s / %s budget" % [ms(TypedRead.int_of(sample, "held_us")), ms(TypedRead.int_of(sample, "stream_us")), ms(TypedRead.int_of(sample, "budget_us"))],
 		"%d packages · %d text characters · %d backlogs" % [sample["packages"], sample["output_chars"], sample["backlogs"]]
 	]
+	if sample.has("pacing"):
+		lines.append("Scenery · %s · %s ms allowance" % [sample["pacing"], ms(TypedRead.int_of(sample, "allowance_us"))])
 	if sample.has("rooms_pending"):
 		lines.append("Queues · Rooms %d · Shells %d · Props %d · Models in flight %d" % [
 			sample["rooms_pending"], sample["shell_queue"], sample["prop_queue"], sample["models_in_flight"]])

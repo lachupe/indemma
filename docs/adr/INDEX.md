@@ -150,7 +150,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0314 — Each bake step owns a code folder, and each kept piece is keyed by the code it ran](0314-each-bake-step-owns-a-code-folder-and-each-kept-piece-is-keyed-by-the.md) · accepted · bake, store, perf, architecture
 - [0317 — The room you stand in is built whole first, then rooms by distance](0317-the-room-you-stand-in-is-built-whole-first-then-rooms-by-distance.md) · accepted · perf, streaming, rooms
 - [0324 — A code set holds the code that ran for its step and decides its output](0324-a-code-set-holds-the-code-that-ran-for-its-step-and-decides-its-output.md) · accepted · bake, store, perf, architecture
-- [0325 — Standing still the view fills faster, and the arrival's models are read first](0325-standing-still-the-view-fills-faster-and-the-arrival-s-models-are-read-first.md) · accepted · perf, streaming, rooms
+- [0325 — Standing still the view fills faster, and the arrival's models are read first](0325-standing-still-the-view-fills-faster-and-the-arrival-s-models-are-read-first.md) · accepted; decision 1 for online play superseded by 0364 · perf, streaming, rooms
 - [0328 — The bake is inputs, Python transformers and pieces in the store; files are written only by the exporters at the end](0328-the-bake-inputs-python-transformers-pieces-in-the-store-exporters-at-t.md) · accepted · bake, store, architecture, perf
 - [0329 — Houses and entrance models seen from afar are read and placed first](0329-houses-and-entrance-models-seen-from-afar-are-read-and-placed-first.md) · accepted · perf, streaming, rooms
 - [0346 — Every bake step reads only its in/ folder and writes only its out/ folder](0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md) · accepted · bake, architecture, process
@@ -162,6 +162,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0357 — Import and memo inputs use a record's data channel](0357-import-and-memo-inputs-use-a-records-data-channel.md) · accepted · bake, perf, architecture
 - [0361 — Try native unpacking for room tile meshes](0361-try-native-unpacking-for-room-tile-meshes.md) · accepted · perf, native
 - [0363 — Judge streaming by play responsiveness and visible detail together](0363-judge-streaming-by-play-responsiveness-and-visible-detail-together.md) · accepted · perf, input, streaming
+- [0364 — Give commands and text first use of each frame and pace scenery for combat](0364-give-commands-and-text-first-use-of-each-frame-and-pace-scenery-for-co.md) · accepted · perf, input, streaming, combat
 
 ## Land, layout and sides
 
@@ -382,7 +383,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
 - **client**: 0223, 0272, 0302, 0304, 0305, 0309, 0338
-- **combat**: 0264, 0268, 0275
+- **combat**: 0264, 0268, 0275, 0364
 - **communication**: 0030
 - **culture**: 0007, 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231
 - **data**: 0047, 0055, 0060, 0120, 0175
@@ -415,7 +416,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259
 - **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276, 0301
 - **icons**: 0158, 0167, 0171
-- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0363
+- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0363, 0364
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
 - **keys**: 0255
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229
@@ -443,7 +444,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0316, 0317, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0361, 0363
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0316, 0317, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0361, 0363, 0364
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -479,7 +480,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **spending**: 0026, 0058, 0111, 0112
 - **start-up**: 0209, 0242, 0243, 0269, 0292, 0298, 0307, 0309, 0319
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0324, 0328, 0350
-- **streaming**: 0244, 0313, 0316, 0317, 0325, 0329, 0363
+- **streaming**: 0244, 0313, 0316, 0317, 0325, 0329, 0363, 0364
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290

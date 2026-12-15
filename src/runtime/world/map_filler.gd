@@ -79,8 +79,10 @@ func process_frame_work() -> void:
 		visible = false
 		return
 	visible = shown and window.details_shown and window.active_frame == MapLayout.WORLD
-	if visible:
+	if visible and not window.budget.yield_scenery():
 		take_posed()
+		if window.budget.yield_scenery():
+			return
 		build_near(window, ASKED_AT_ONCE)
 		cover_beyond(window)
 
@@ -328,7 +330,7 @@ func take_posed() -> void:
 	var taken: int = 0
 	while true:
 		var left: int = budget.take(&"map_filler.take", 1) if budget != null else 0
-		if taken > 0 and left <= 0:
+		if left <= 0 and (taken > 0 or (budget != null and budget.pacing.online)):
 			return
 		if budget != null:
 			budget.open(&"map_filler.take")

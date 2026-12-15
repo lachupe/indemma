@@ -17,7 +17,8 @@ var _inside: bool = false
 var _material: ShaderMaterial = null
 
 func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vector3i, inside: bool, at: Vector3, window: MapWindow) -> void:
-	_jobs.poll(TAKEN_A_FRAME)
+	if window == null or not window.budget.yield_scenery():
+		_jobs.poll(1 if window != null and window.budget.pacing.online else TAKEN_A_FRAME)
 	if shells != file:
 		file = shells
 		_shapes = []
@@ -34,13 +35,15 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 			place(key)
 	if file == null or window == null or not file.frames.has(frame):
 		return
+	if window.budget.yield_scenery():
+		return
 	if _shapes.size() < file.formation_kinds.size():
 		var started: int = Time.get_ticks_usec()
 		FrameBudget.begin(&"cave_formations.shapes")
 		make_shapes(started + FrameBudget.left_now(&"cave_formations.shapes"))
 		FrameBudget.end(&"cave_formations.shapes")
 		FrameBudget.charge(&"cave_formations.shapes", Time.get_ticks_usec() - started)
-	if _shapes.size() == file.formation_kinds.size():
+	if _shapes.size() == file.formation_kinds.size() and not window.budget.yield_scenery():
 		ask_near(frame, storeys, at, window)
 
 func make_shapes(until: int) -> void:

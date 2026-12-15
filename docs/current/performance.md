@@ -29,6 +29,34 @@ Current state, every load test and every change: [perf/progress.md](../perf/prog
 | `tools/headless_gpu_run.sh` | runs a probe on a chosen GPU off screen (cage or Xvfb), with the GPU's clock and load in `gpu.csv` |
 | `tests/ring0_tiles_smoke.gd`, `tests/float_smoke.gd`, `tests/graphics_settings_smoke.gd` | the tiles whole and crack-free; where figures stand on both meshes; the rows |
 
+## Adaptive scenery budget
+
+While connected, the link polls before MapWindow, which flushes queued console rendering and
+the action facts before model callbacks and room work. Input, text, poll counts and the
+backlog signal come from DelayMeter. No log or HUD refresh is required to react.
+
+Initial ceilings per frame, in order of precedence (ADR 0364)
+
+| Situation | Maximum scenery time |
+|---|---:|
+| Packages left over after polling | 0 ms |
+| Enemy player reported in the room | 1 ms |
+| Character engaged or pinned, fighting stance, room fight or recent blow | 2 ms |
+| Recent input, command, terminal text, delayed output or at least eight packages this poll | 2 ms |
+| Incomplete information about the room or character | 4 ms |
+| Quiet with known combat state | Up to 12 ms, paced to spare time |
+
+Activity holds for 400 ms and danger for 1.5 s. Recovery adds up to 1 ms per 100 ms of
+elapsed time, at most 1 ms in a single frame. A quiet stationary player gets the margin
+normally kept for movement. Every online request also checks elapsed frame time against the
+preset's main thread target less 2 ms. During combat and traffic the shorter allowance also
+runs against the wall clock. An admitted task can overrun. Network transit and GPU waits
+remain outside this policy. The game keeps the chosen FPS cap.
+
+Frame times shows the current reason and assigned allowance in the tooltip. Play records
+include `pacing` and `allowance_us` at the end of the interval. Use `budget_us` to compare with
+the peak streaming frame. A queue length alone cannot establish what appeared on screen.
+
 ## Reading the play trace
 
 In View → Frame times, hover over FPS for the last completed interval (about one second).

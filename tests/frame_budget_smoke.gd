@@ -10,6 +10,8 @@ func _initialize() -> void:
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	await check_slice()
+	check_adaptive_play()
+	await check_text_turn()
 	await check_watched()
 	await check_forced()
 	await check_stretch()
@@ -78,6 +80,82 @@ func check_slice() -> void:
 	await process_frame
 	measured.begin_frame(FrameBudget.Mode.STEP, false)
 	check(measured.cap() == FrameBudget.SLICE_FLOOR_USEC, "walking again the slice is the paced one (%d)" % measured.cap())
+
+func check_adaptive_play() -> void:
+	var budget := fresh()
+	budget.target_held_usec = 15000
+	budget.still = true
+	budget.base_held_usec = 5000
+	var pace := budget.pacing
+	var traffic: DelayMeter = budget.delays
+	var now: int = 0
+	for tick: int in 15:
+		now += 100000
+		pace.update(now, true, false, false, true, traffic, FrameBudget.SLICE_CAP_USEC)
+	var quiet: int = budget.stream_slice()
+	budget.still = false
+	check(quiet == 10000 and budget.stream_slice() < quiet, "a quiet stationary frame can spend the measured spare time")
+	budget.still = true
+	pace.update(now, true, false, true, true, traffic, FrameBudget.SLICE_CAP_USEC)
+	var fighting: int = budget.stream_slice()
+	pace.update(now, true, true, true, true, traffic, FrameBudget.SLICE_CAP_USEC)
+	var enemy: int = budget.stream_slice()
+	check(enemy > 0 and enemy < fighting and fighting < quiet, "an enemy and a mob fight both override the still allowance immediately")
+	now += 100000
+	pace.update(now, true, false, false, true, traffic, FrameBudget.SLICE_CAP_USEC)
+	check(budget.stream_slice() == enemy, "a missing combat update does not lift the restriction")
+	now += 2000000
+	pace.update(now, true, false, false, true, traffic, FrameBudget.SLICE_CAP_USEC)
+	check(budget.stream_slice() > enemy and budget.stream_slice() < quiet, "recovery ramps up even after a long pause")
+	for tick: int in 15:
+		now += 100000
+		pace.update(now, true, false, false, false, traffic, FrameBudget.SLICE_CAP_USEC)
+	check(budget.stream_slice() <= FrameBudget.SLICE_FLOOR_USEC, "unknown occupants cannot claim a quiet room")
+	traffic.input(now, 1)
+	pace.update(now, true, false, false, true, traffic, FrameBudget.SLICE_CAP_USEC)
+	check(pace.reason == "traffic" and budget.stream_slice() <= fighting, "typing restricts even an otherwise quiet room")
+	now += 1000000
+	traffic.received_text(12, now)
+	pace.update(now, true, false, false, true, traffic, FrameBudget.SLICE_CAP_USEC)
+	check(pace.reason == "traffic", "incoming text protects the next draw")
+	now += 1000000
+	traffic.drained(now)
+	for packet: int in 16:
+		traffic.delivering(true)
+		traffic.delivering(false)
+	pace.update(now, true, false, false, true, traffic, FrameBudget.SLICE_CAP_USEC)
+	check(pace.reason == "traffic", "a burst without text also reduces scenery time")
+	traffic.waits()
+	pace.update(now, true, true, true, true, traffic, FrameBudget.SLICE_CAP_USEC)
+	check(budget.stream_slice() == 0, "queued network output takes priority even over combat scenery")
+	traffic.drained(now + 16000)
+	pace.update(now + 16000, true, true, true, true, traffic, FrameBudget.SLICE_CAP_USEC)
+	check(budget.stream_slice() > 0 and budget.stream_slice() <= enemy, "after draining, resume in combat at the slower pace")
+	check(pace.remaining(enemy, 15000, 3000, now + 19000) == 0, "late jobs cannot restart an expired combat allowance")
+	check(pace.remaining(4000, 15000, 15000, now + 16000) == 0, "a frame spent on link and text has no time left for streaming")
+	pace.update(now + 32000, false, false, false, false, traffic, FrameBudget.SLICE_CAP_USEC)
+	check(budget.stream_slice() == FrameBudget.SLICE_CAP_USEC, "offline scene tools keep their existing allowance")
+
+func check_text_turn() -> void:
+	var budget := fresh()
+	var console := ConsolePanel.new()
+	root.add_child(console)
+	await process_frame
+	var order: Array[String] = []
+	budget.play_turn = func(active: FrameBudget) -> void:
+		console.flush_render()
+		if console.transcript.get_parsed_text().contains("incoming"):
+			order.append("text")
+		active.pacing.update(1000, true, false, false, true, active.delays, FrameBudget.SLICE_CAP_USEC)
+	console.write("incoming\n")
+	check(budget.take(&"kit.swap") == 0, "model work cannot run ahead of the session turn")
+	budget.begin_frame(FrameBudget.Mode.REST, true)
+	budget.begin_frame(FrameBudget.Mode.REST, true)
+	check(order == ["text"], "the transcript is ready before streaming and the session turn runs only once")
+	budget.spent(&"fill", budget.cap())
+	check(budget.yield_scenery(), "an exhausted online allowance defers optional jobs")
+	console.queue_free()
+	await process_frame
 
 func check_forced() -> void:
 	var budget: FrameBudget = fresh()

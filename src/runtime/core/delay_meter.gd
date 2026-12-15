@@ -19,6 +19,9 @@ var _backlog: bool = false
 var _delivering: int = 0
 var _drained_at: int = -1
 var gap_worst_usec: int = 0
+var activity_at: int = -1000000
+var poll_packages: int = 0
+var backed_up: bool = false
 var _send_peak: int = -1
 var _show_peak: int = -1
 var _gap_peak: int = -1
@@ -65,10 +68,12 @@ static func note_backlog() -> void:
 		meter.waits()
 
 func input(now_usec: int, frame: int) -> void:
+	activity_at = now_usec
 	_input_at = now_usec
 	_input_frame = frame
 
 func sent(now_usec: int, frame: int) -> void:
+	activity_at = now_usec
 	if _input_at < 0 or _delivering > 0:
 		return
 	var frames_apart: int = frame - _input_frame
@@ -89,15 +94,20 @@ func terminal_output(text: String, _source: String, _go_ahead: bool) -> void:
 
 func received_text(length: int, now_usec: int) -> void:
 	_output_chars += length
+	if length > 0:
+		activity_at = now_usec
 	if length > 0 and _text_at < 0:
 		_text_at = now_usec
 
 func delivering(on: bool) -> void:
 	if on:
 		_packages += 1
+		poll_packages += 1
 	_delivering = _delivering + 1 if on else maxi(0, _delivering - 1)
 
 func drained(now_usec: int) -> void:
+	poll_packages = 0
+	backed_up = false
 	if _drained_at >= 0:
 		_gap_peak = maxi(_gap_peak, now_usec - _drained_at)
 		gap_worst_usec = maxi(gap_worst_usec, _gap_peak)
@@ -105,6 +115,7 @@ func drained(now_usec: int) -> void:
 
 func waits() -> void:
 	_backlogs += 1
+	backed_up = true
 	_backlog = true
 
 func drawn(now_usec: int) -> void:
@@ -113,6 +124,8 @@ func drawn(now_usec: int) -> void:
 		_text_at = -1
 	if _arrived_at < 0:
 		return
+	if now_usec - _arrived_at > LIMIT_USEC:
+		activity_at = now_usec
 	add(SHOW, now_usec - _arrived_at)
 	if not _backlog:
 		_arrived_at = -1
@@ -156,6 +169,9 @@ func take_recent() -> Dictionary:
 
 func clear() -> void:
 	take_recent()
+	activity_at = -1000000
+	poll_packages = 0
+	backed_up = false
 	_drained_at = -1
 	for path: String in PATHS:
 		_samples[path] = PackedInt64Array()

@@ -127,7 +127,7 @@ func process_frame_work(delta: float) -> void:
 		return
 	if stale(window):
 		_waiting = true
-	if _waiting:
+	if _waiting and not window.budget.yield_scenery():
 		var started: int = Time.get_ticks_usec()
 		var ready: bool = prepare(window, window.budget.take(PREPARE))
 		window.budget.spent(PREPARE, Time.get_ticks_usec() - started)

@@ -293,9 +293,11 @@ func _process(_delta: float) -> void:
 func process_frame_work(_delta: float) -> void:
 	stats["mask_frame_most_us"] = maxi(int(stats.get("mask_frame_most_us", 0)), takeup._frame_work_us)
 	takeup._frame_work_us = 0
-	meter.begin()
-	takeup.jobs.poll(1)
-	meter.end()
+	var budget: FrameBudget = FrameBudget.shared()
+	if budget == null or not budget.yield_scenery():
+		meter.begin()
+		takeup.jobs.poll(1)
+		meter.end()
 	Prof.begin("terrain.show_settled")
 	show_settled()
 	Prof.end("terrain.show_settled")
@@ -314,13 +316,14 @@ func process_frame_work(_delta: float) -> void:
 	if next_water != _water_handed:
 		_water_handed = next_water
 		WaterShaders.sync_tree(get_tree(), WaterShaders.ssr_active())
-	if not _preparing.is_empty():
+	if not _preparing.is_empty() and (budget == null or not budget.yield_scenery()):
 		prepare_mask()
 	follow_way_holes()
 	if not visible:
 		LandBakeScript.frame(self, true)
 		return
-	textures.update_detail()
+	if budget == null or not budget.yield_scenery():
+		textures.update_detail()
 	var viewport: Viewport = get_viewport()
 	var camera: Camera3D = viewport.get_camera_3d() if viewport != null else null
 	if camera == null:

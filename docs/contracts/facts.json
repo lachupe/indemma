@@ -6350,12 +6350,18 @@
   },
   {
    "id": "frame.stream_slice",
-   "sees": "how much of a frame the streaming of the world may take (rooms, plans laid, wakes, the reach, the surround, stand-ins, kit swaps, the land's tiles, cover, exit lines, the distant map): one slice a frame shared by all of them, the preset's target held time less the base held time of the frames before, between a floor and a cap; slow frames shrink it so the work spreads over more frames (ADR 0313); while the body stands still (no step for ReachPreload's walk time and the camera still: ReachPreload.standing_still(), the one answer, passed by the window to FrameBudget.begin_frame()) the slice is the cap, so the view fills about three times faster on a slow machine, and the frame returns to its own length once the work runs out (ADR 0325)",
+   "sees": "how much time scenery may take after the link and console. FrameBudget applies PlayPacing to the preset target less measured base time. While connected, backlog, enemies, combat, traffic, uncertainty and elapsed time can reduce the allowance below the ordinary floor, even when still. Recover gradually. Offline keep the original moving slice and the still cap (ADRs 0313, 0325, 0364).",
    "stage": "game runtime",
    "owner": "src/runtime/core/frame_budget.gd:stream_slice",
-   "record": "user://logs/frames.jsonl (cap_ms on long frames; stream_slice_ms and base_held_ms in the minute line)",
+   "record": "user://logs/frames.jsonl (pacing and allowance_us in online samples, pacing and cap_ms on long frames; stream_slice_ms and base_held_ms in the minute line)",
    "readers": [
     "src/runtime/world/map_window.gd:stream",
+    "src/runtime/core/play_pacing.gd",
+    "src/runtime/app/map_explorer.gd:prioritize_play",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/cave_formation_draw.gd",
+    "src/runtime/world/map_filler.gd",
+    "src/runtime/hud/frame_stats.gd",
     "src/runtime/render/kit_load.gd:poll",
     "src/runtime/world/world_terrain.gd:ring0_cut_frame",
     "src/runtime/world/cover_clutter.gd:process_frame_work",
@@ -6379,7 +6385,7 @@
     "tests/frame_budget_smoke.gd",
     "tests/reach_preload_smoke.gd"
    ],
-   "drawn_check": "tests/frame_budget_smoke.gd check_slice() (one sum: what an owner spends is gone for the next; the slice is the target held time less the base held time with the streaming taken off, never under the floor or over the cap; frames held long by other work shrink the next frame's slice; standing still the slice is the cap, walking again the paced one)",
+   "drawn_check": "tests/frame_budget_smoke.gd checks shared time, offline behavior, input, combat, enemy, backlog, recovery, deadlines and queued console rendering before streaming",
    "ticket": "PERF.88",
    "state": "settled"
   },

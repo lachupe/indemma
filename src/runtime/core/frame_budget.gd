@@ -3,6 +3,8 @@ extends RefCounted
 
 enum Mode { REST, FILLING, STEP }
 
+const PlayPacing = preload("res://src/runtime/core/play_pacing.gd")
+
 const SLICE_FLOOR_USEC: int = 4000
 const SLICE_CAP_USEC: int = 12000
 const BASE_WEIGHT: int = 8
@@ -51,6 +53,9 @@ var last_frame: Dictionary = {}
 var meter: HeldMeter = HeldMeter.new()
 var delays: DelayMeter = DelayMeter.new()
 var play_source: Callable
+var play_turn: Callable
+var pacing := PlayPacing.new()
+var _turn_pending: bool = false
 var recent_play: Dictionary = {}
 var _play_start: int = -1
 var _play_held: int = -1
@@ -295,13 +300,27 @@ func begin_frame(frame_mode: Mode, standing_still: bool = false) -> void:
 	roll()
 	mode = frame_mode
 	still = standing_still
+	if _turn_pending:
+		play_turn.call(self)
+		_turn_pending = false
 	_slice = stream_slice()
 
 func take(_owner: StringName, _priority: int = 0) -> int:
 	roll()
-	return maxi(0, _slice - _cap_used)
+	if _turn_pending:
+		return 0
+	var left: int = maxi(0, _slice - _cap_used)
+	if not pacing.online or left == 0:
+		return left
+	var now: int = Time.get_ticks_usec()
+	return pacing.remaining(left, target_held_usec, now - _frame_started, now)
+
+func yield_scenery() -> bool:
+	return _turn_pending or (pacing.online and take(&"scenery") == 0)
 
 func stream_slice() -> int:
+	if pacing.online:
+		return pacing.allowance(target_held_usec, base_held_usec, still, SLICE_FLOOR_USEC)
 	if still:
 		return SLICE_CAP_USEC
 	return clampi(target_held_usec - base_held_usec, SLICE_FLOOR_USEC, SLICE_CAP_USEC)
@@ -391,6 +410,7 @@ func roll() -> void:
 		close_frame(now - _frame_started, work, clock)
 	_frame = frame
 	_frame_started = now
+	_turn_pending = play_turn.is_valid()
 	_slice = stream_slice()
 	_spent = {}
 	_forced = {}
@@ -518,7 +538,8 @@ func sample_play(now: int, held: int, stream: int, allowance: int) -> void:
 		return
 	recent_play = delays.take_recent()
 	recent_play.merge({"play": true, "at_us": now, "span_us": now - _play_start,
-		"held_us": _play_held, "stream_us": _play_stream, "budget_us": _play_cap, "still": still})
+		"held_us": _play_held, "stream_us": _play_stream, "budget_us": _play_cap, "still": still,
+		"pacing": pacing.reason, "allowance_us": _slice})
 	_play_start = now
 	_play_held = -1
 	_play_stream = 0
@@ -650,6 +671,7 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 	if play_source.is_valid():
 		line["at_us"] = Time.get_ticks_usec()
 		line["play_state"] = play_source.call()
+		line["pacing"] = pacing.reason
 	if TypedRead.int_of(last_frame, "held_usec", -1) >= 0:
 		line["held_ms"] = snappedf(TypedRead.int_val(last_frame["held_usec"]) / 1000.0, 0.01)
 	if TypedRead.int_of(last_frame, "gpu_usec", -1) >= 0:
