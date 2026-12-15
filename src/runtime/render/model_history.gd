@@ -35,6 +35,7 @@ func poll() -> void:
 
 func restore(stamp: String, data: Variant) -> void:
 	_stamp = stamp
+	_changed = false
 	_next_save = Time.get_ticks_msec() + SAVE_MSEC
 	_areas.clear()
 	revision += 1
@@ -88,10 +89,13 @@ func ranked() -> Array:
 	paths.sort_custom(func(a: String, b: String) -> bool: return scores[a] > scores[b])
 	return paths
 
+func snapshot() -> Dictionary:
+	return {"stamp": _stamp, "areas": _areas.duplicate(true)}
+
 func save() -> void:
 	if not _changed or IoQueue.shared() == null:
 		return
 	_next_save = Time.get_ticks_msec() + SAVE_MSEC
 	_changed = false
-	var record := {"stamp": _stamp, "areas": _areas.duplicate(true)}
+	var record: Dictionary = snapshot()
 	IoQueue.in_order(JsonFile.write.bind(PATH, record, JsonFile.Style.TAB_KEPT), PATH)

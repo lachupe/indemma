@@ -134,9 +134,9 @@ func history_limits() -> void:
 	for i: int in range(40):
 		history.used("res://model%d" % i)
 	history.used("res://model39")
-	history.used("user://outside")
+	history.used(test_path("outside.glb"))
 	check(history.ranked().size() == History.MODELS and history.ranked().front() == "res://model39", "bounded hot list ranks repeated use first")
-	var data := {"stamp": "pack", "areas": history._areas.duplicate(true)}
+	var data: Dictionary = history.snapshot()
 	history.restore("pack", data)
 	check(history.ranked().front() == "res://model39", "a matching pack restores the hot list")
 	history.visit("Elsewhere")
@@ -144,12 +144,12 @@ func history_limits() -> void:
 	history.visit("Bree")
 	history.restore("changed", data)
 	check(history.ranked().is_empty(), "a changed pack discards the old scores")
-	history.restore("pack", {"stamp": "pack", "areas": {history._area: {"res://bad": [], "other": 1}}})
+	history.restore("pack", {"stamp": "pack", "areas": {"Bree".sha256_text(): {"res://bad": [], "other": 1}}})
 	check(history.ranked().is_empty(), "malformed history is ignored")
 	for i: int in range(20):
 		history.visit(str(i))
 		history.used("res://model")
-	check(history._areas.size() == History.AREAS, "old areas are evicted")
+	check(history.snapshot().areas.size() == History.AREAS, "old areas are evicted")
 
 func predicted_rooms() -> void:
 	var window := MapWindow.new()
@@ -165,21 +165,20 @@ func predicted_rooms() -> void:
 	check_eq(preload_rooms.model_route(1), ["two"], "queued moves lead within the prediction limit")
 	preload_rooms.hint_moves(["three"])
 	check_eq(preload_rooms.model_route(2), ["three"], "turning discards the previous route")
-	preload_rooms._reach_low = true
+	preload_rooms.note_memory({"rooms": 1}, {"low": true, "rooms": 1})
 	check(preload_rooms.model_route(2).is_empty(), "memory pressure stops prediction")
 	window.free()
 
 func priority(paths: Array[String], reader: OrderReader) -> void:
-	var previous := KitLoad.history
-	KitLoad.history = History.new()
-	KitLoad.history.restore("pack", null)
-	KitLoad.history.visit("Bree")
-	KitLoad.history.used(paths[5])
-	KitLoad.history.used(paths[4])
-	var warmer := KitWarmer.new()
+	var history := KitLoad.history()
+	history.restore("pack", null)
+	history.visit("Bree")
+	history.used(paths[5])
+	history.used(paths[4])
+	var warmer := RoomWarmer.new()
 	warmer.enabled = true
 	warmer.follow(MapCatalogue.new(), MapOverlay.new())
-	warmer._room_paths["next"] = PackedStringArray([paths[2], paths[3]])
+	warmer.files = PackedStringArray([paths[2], paths[3]])
 	warmer.want(paths[0])
 	warmer.want(paths[4])
 	warmer.poll(-1, 0)
@@ -194,4 +193,4 @@ func priority(paths: Array[String], reader: OrderReader) -> void:
 	warmer.poll(-1, KitWarmer.BACKGROUND, [])
 	check_eq(reader.asked, [ModelTextures.resolve(paths[4]), ModelTextures.resolve(paths[0])], "after turning, only queued hot models then the sweep")
 	check(warmer.hot_reads == 1 and warmer.route_reads == 1, "read priority counters count starts once")
-	KitLoad.history = previous
+	history.restore("", null)

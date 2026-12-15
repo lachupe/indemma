@@ -210,7 +210,7 @@ func _ready() -> void:
 			print(migrated)
 		var io: IoQueue = IoQueue.install(get_tree().root)
 		if KitLoad.playing():
-			KitLoad.history.open(FindsShare.world_key)
+			KitLoad.history().open(FindsShare.world_key)
 		io.quiet_source = func() -> bool:
 			return not link.is_open() or vitals.position() in ["resting", "sleeping"]
 	render_scale.gpu_source = _gpu_usec

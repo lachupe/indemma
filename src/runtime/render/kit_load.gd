@@ -23,9 +23,12 @@ const HOLD_MSEC: int = 60000
 const SWEEP_MSEC: int = 500
 const SETTLE_USEC: int = 500
 
+const History := preload("res://src/runtime/render/model_history.gd")
+
 class State:
 	extends RefCounted
 
+	var history := History.new()
 	var flight: Dictionary[String, int] = {}
 	var held: Dictionary[String, Resource] = {}
 	var wanted_msec: Dictionary[String, int] = {}
@@ -52,7 +55,9 @@ static var _s: State = State.new()
 
 static var mode: Mode = Mode.OFFLINE
 static var reader: Reader = Reader.new()
-static var history := preload("res://src/runtime/render/model_history.gd").new()
+
+static func history() -> History:
+	return _s.history
 
 static func _static_init() -> void:
 	mode = Mode.PLAY if threaded() else Mode.OFFLINE
@@ -89,7 +94,7 @@ static func scene(path: String, label: StringName = &"kit.load") -> PackedScene:
 		if Threads.main():
 			_s.counts["read"] += 1
 		return ResourceLoader.load(resolved) as PackedScene
-	history.used(path)
+	_s.history.used(path)
 	var found: Resource = _in_memory(resolved)
 	if found is PackedScene:
 		_s.wanted_msec[resolved] = Time.get_ticks_msec()

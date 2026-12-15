@@ -151,9 +151,9 @@ func poll(until: int = -1, background_limit: int = IN_FLIGHT_MOST, route: Array[
 				continue
 			if _queue.is_empty() or (until >= 0 and Time.get_ticks_usec() >= until):
 				break
-			if _revision != KitLoad.history.revision:
-				_revision = KitLoad.history.revision
-				_hot = KitLoad.history.ranked()
+			if _revision != KitLoad.history().revision:
+				_revision = KitLoad.history().revision
+				_hot = KitLoad.history().ranked()
 			while not _hot.is_empty():
 				var candidate: String = _hot.pop_front()
 				if _queued.has(candidate) and not _queued[candidate]:

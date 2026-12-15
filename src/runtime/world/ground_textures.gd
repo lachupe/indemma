@@ -253,10 +253,12 @@ func update_detail(budget: FrameBudget = null) -> void:
 	var catalogue: MapCatalogue = terrain._horizon._kept_catalogue
 	if catalogue == null:
 		return
-	var layout: MapLayout = catalogue.layout
+	prepare_detail(terrain._horizon, catalogue.layout, budget)
+
+func prepare_detail(horizon: MapHorizon, layout: MapLayout, budget: FrameBudget = null, until: int = -1) -> void:
 	var centre := Vector2i(roundi(terrain.focus_xz.x / Grid.SIZE) + terrain.origin.x, roundi(-terrain.focus_xz.y / Grid.SIZE) + terrain.origin.y)
-	var key: String = "%d|%d|%d|%s|%d|%s|%s" % [terrain._horizon.detail_revision, centre.x, centre.y, terrain.rooms_drawn, terrain._horizon.level,
-		terrain._horizon.frame, terrain.held_floors_drawn()]
+	var key: String = "%d|%d|%d|%s|%d|%s|%s" % [horizon.detail_revision, centre.x, centre.y, terrain.rooms_drawn, horizon.level,
+		horizon.frame, terrain.held_floors_drawn()]
 	if key == _detail_key:
 		_patch = null
 		return
@@ -264,14 +266,15 @@ func update_detail(budget: FrameBudget = null) -> void:
 	var left: int = mini(2000, budget.take(&"land.detail", MapWindow.PRIORITY_FILL)) if budget != null else -1
 	if left == 0:
 		return
-	var until: int = started + left if left > 0 else -1
+	if left > 0:
+		until = started + left if until < 0 else mini(until, started + left)
 	if _patch == null or _patch.key != key:
 		_patch = Patch.new()
 		_patch.key = key
 		_patch.bytes.resize(DETAIL_CELLS * DETAIL_CELLS * MASK_TEXELS * MASK_TEXELS)
-		if terrain._horizon.level == 0 and terrain._horizon.frame == MapLayout.WORLD:
-			_patch.ids = terrain._horizon.hidden_ids.keys()
-			_patch.spaces = terrain._horizon.hidden_tiles.keys()
+		if horizon.level == 0 and horizon.frame == MapLayout.WORLD:
+			_patch.ids = horizon.hidden_ids.keys()
+			_patch.spaces = horizon.hidden_tiles.keys()
 	advance_detail(layout, centre, until)
 	var elapsed: int = Time.get_ticks_usec() - started
 	terrain.count("detail_us", elapsed)
@@ -285,7 +288,7 @@ func advance_detail(layout: MapLayout, centre: Vector2i, until: int) -> void:
 	var bytes: PackedByteArray = _patch.bytes
 	var partial: Dictionary = _patch.partial
 	var box := Rect2(west - 0.5, north - DETAIL_CELLS + 0.5, DETAIL_CELLS, DETAIL_CELLS)
-	if terrain._horizon.level == 0 and terrain._horizon.frame == MapLayout.WORLD:
+	if not _patch.ids.is_empty() or not _patch.spaces.is_empty():
 		var surfaced: bool = layout.ground != null and layout.ground.owns_any()
 		var held: Dictionary[String, bool] = terrain.held_rooms()
 		while _patch.room < _patch.ids.size():

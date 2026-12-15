@@ -289,7 +289,7 @@ func refresh(id: String) -> void:
 		reach_preload.note_step(current, id, now_msec)
 	current = id
 	if warmer.enabled:
-		KitLoad.history.visit(catalogue.field(current, "area", ""))
+		KitLoad.history().visit(catalogue.field(current, "area", ""))
 	var around: String = id
 	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
 	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
@@ -673,7 +673,7 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	QuitClock.mark("the window leaves the tree (its children, the cached frames' among them, have)")
 	barrier_preload.drain()
-	KitLoad.history.save()
+	KitLoad.history().save()
 	KitLoad.settle(false)
 	if not QuitExit.planned():
 		plans.queue.drain(false)
@@ -752,7 +752,7 @@ func warm_ahead(until: int) -> void:
 	var predict: bool = can_predict()
 	var route: Array[String] = []
 	if predict and Time.get_ticks_usec() < until:
-		KitLoad.history.poll()
+		KitLoad.history().poll()
 		route = reach_preload.model_route(KitWarmer.LOOK_AHEAD)
 	warmer.poll(until, KitWarmer.BACKGROUND if predict else 0, route)
 	if predict and Time.get_ticks_usec() < until:

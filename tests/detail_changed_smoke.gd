@@ -47,28 +47,25 @@ func check_pending() -> void:
 	land.surface.loaded = true
 	land.materials.append(ShaderMaterial.new())
 	var horizon := MapHorizon.new()
-	land._horizon = horizon
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "one", Vector3i.ZERO, "FIELD", {})
-	horizon._kept_catalogue = map
 	horizon.hidden_ids["one"] = true
 	var textures: GroundTextures = land.textures
 	var budget := FrameBudget.new()
 	budget.begin_frame(FrameBudget.Mode.FILLING)
 	budget.spent(&"full", budget.cap())
-	textures.update_detail(budget)
+	textures.prepare_detail(horizon, map.layout, budget)
 	check(textures.detail_bytes.is_empty(), "a full budget defers the first mask")
-	textures.update_detail()
+	textures.prepare_detail(horizon, map.layout)
 	check(textures.detail_bytes.count(255) > 0, "the current patch publishes only after completion")
 	var first: PackedByteArray = textures.detail_bytes
-	textures._patch = GroundTextures.Patch.new()
-	textures._patch.key = "old"
-	textures.advance_detail(map.layout, Vector2i.ZERO, 0)
+	horizon.detail_revision += 1
+	textures.prepare_detail(horizon, map.layout, null, 0)
 	check(textures.detail_bytes == first, "expiry keeps the published patch")
 	horizon.hidden_ids.clear()
 	horizon.detail_revision += 1
-	textures.update_detail()
-	check(textures._patch == null and textures.detail_bytes.count(255) == 0, "a changed horizon cancels stale work")
+	textures.prepare_detail(horizon, map.layout)
+	check(textures.detail_bytes.count(255) == 0, "a changed horizon cancels stale work")
 	horizon.free()
 	land.free()
 
