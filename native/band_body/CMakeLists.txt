@@ -9,7 +9,7 @@ set(GODOTCPP_TARGET "template_release" CACHE STRING "" FORCE)
 set(GODOTCPP_BUILD_PROFILE "${CMAKE_CURRENT_SOURCE_DIR}/build_profile.json" CACHE FILEPATH "" FORCE)
 add_subdirectory("${GODOT_CPP_DIR}" godot-cpp)
 
-add_library(band_body SHARED src/register_types.cpp src/native_bands.cpp src/terrain.cpp src/body.cpp)
+add_library(band_body SHARED src/register_types.cpp src/native_bands.cpp src/terrain.cpp src/body.cpp src/tile_arrays.cpp)
 target_link_libraries(band_body PRIVATE godot-cpp)
 # GDScript's arithmetic, to the bit: no fused multiply-add, no fast math, the plain x86-64 instruction set.
 # the parity flags come from tools/native_cache.py (PARITY_FLAGS), passed in by tools/build_native.sh: one definition for every native build

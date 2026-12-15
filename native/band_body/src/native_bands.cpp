@@ -13,6 +13,7 @@ void NativeBands::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("cell_hash", "a", "b"), &NativeBands::cell_hash);
 	ClassDB::bind_method(D_METHOD("lattice24", "x", "y"), &NativeBands::lattice24);
 	ClassDB::bind_method(D_METHOD("rng_draws", "seed", "count"), &NativeBands::rng_draws);
+	ClassDB::bind_method(D_METHOD("tile_arrays", "raw", "at", "points", "indices", "layers", "base", "flags", "uv", "uv2"), &NativeBands::tile_arrays);
 	ClassDB::bind_method(D_METHOD("version"), &NativeBands::version);
 }
 
