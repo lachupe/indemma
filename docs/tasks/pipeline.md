@@ -4,15 +4,15 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 0, package 0, baking 0, shots 139, live 5, user 2 (147 in flight).
+Counts: fixing 1, gate 1, package 0, baking 0, shots 139, live 5, user 2 (148 in flight).
 
 ## fixing (1) — a worker is on it
 
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — bake/queue-followup-1215 — Bake reshaping is testing the reach of isolated one-room edits on different frames with PERF.79.
 
-## gate (0) — branch waiting for or in the quick gate
+## gate (1) — branch waiting for or in the quick gate
 
-none
+- [FEAT.626](../../docs/tasks/backlog/features/FEAT.626.md) Living atlas trial — preserve 3D relief and paint regional terrain be… (open, P2) — feat/atlas-terrain-dec15 — no note
 
 ## package (0) — gated, waiting for the next landing package
 
