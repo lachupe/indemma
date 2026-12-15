@@ -13,13 +13,13 @@ var _last_usec: int = 0
 var _written_ms: int = 0
 
 static func attach(hud: Hud) -> FrameStats:
-	var made := FrameStats.new()
-	made._hud = hud
+	var made := FrameStats.new(hud)
 	made.visible = made.saved_shown()
 	hud.attach_capture_mark(made)
 	return made
 
-func _init() -> void:
+func _init(hud: Hud = null) -> void:
+	_hud = hud
 	name = "FrameStats"
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	vertical_alignment = VERTICAL_ALIGNMENT_CENTER

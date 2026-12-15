@@ -110,6 +110,7 @@ func arithmetic() -> void:
 
 func play_windows() -> void:
 	var probe := FrameBudget.new()
+	probe.log_path = "user://play-delay-%d.jsonl" % OS.get_process_id()
 	probe.play_source = func() -> Dictionary: return {"online": true, "enemy_here": ActionFacts.UNSAID}
 	probe.sample_play(0, -1, 2000, 9000)
 	var measured := probe.delays
@@ -132,12 +133,17 @@ func play_windows() -> void:
 	check(sample["stream_us"] == 17500 and sample["budget_us"] == 7500 and sample["held_us"] == 44000,
 		"the heaviest streaming frame keeps its own allowance")
 	check(sample["packages"] == 1 and sample["output_chars"] == 12 and sample["text_us"] == 600 and sample["backlogs"] == 1
-		and sample["enemy_here"] == ActionFacts.UNSAID and probe._lines.size() == 1,
+		and sample["enemy_here"] == ActionFacts.UNSAID,
 		"the release sample keeps text timing separate and leaves unknown threats unknown")
 	check(FrameStats.play_line(sample).contains("47.0") and FrameStats.play_tip(sample).contains("44.5"),
 		"the status and tooltip convert microseconds to milliseconds")
 	measured.received_text(1, 1950000)
 	probe.sample_play(2000000, -1, 0, 12000)
+	probe.flush()
+	var lines: PackedStringArray = FileAccess.get_file_as_string(probe.log_path).split("\n", false)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(probe.log_path))
+	check(lines.size() == 2 and TypedRead.flag(TypedRead.dict_of(JSON.parse_string(lines[0])), "play"),
+		"online intervals reach the frame log with a distinct record type")
 	var idle: Dictionary = probe.recent_play
 	check(idle["send_us"] == -1 and idle["show_us"] == -1 and idle["packages"] == 0 and idle["backlogs"] == 0
 		and FrameStats.play_line(idle).contains("—") and measured.count(DelayMeter.SHOW) == 2,

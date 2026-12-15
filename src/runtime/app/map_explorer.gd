@@ -301,7 +301,7 @@ func _ready() -> void:
 	_fill_editor_context(contexts.editor)
 	ExplorerRoot.wire_controllers(self)
 	window.budget.play_source = play_snapshot
-	link.terminal_output.connect(window.budget.delays.terminal_output)
+	PackageRouter.of(link).on_terminal(window.budget.delays.terminal_output)
 	add_child(window)
 	add_child(rig)
 	add_child(fps)
