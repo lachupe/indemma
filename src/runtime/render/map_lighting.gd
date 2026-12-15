@@ -1,7 +1,6 @@
 class_name MapLighting
 extends Node3D
 
-
 signal lightning(strength: float)
 signal bolt_called(point: Vector3, strength: float)
 signal settings_changed
@@ -203,10 +202,10 @@ static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
 		if GraphicsSettings.cascades_count(count) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 
 func refresh_lighting() -> void:
-	var method: String = RenderingServer.get_current_rendering_method()
-	_ambient_scale = GraphicsSettings.apply_lighting(environment, GraphicsSettings.live_lighting(), method)
-	atmosphere_enhanced = GraphicsSettings.apply_atmosphere(environment, GraphicsSettings.live_atmosphere(), method)
-	land_natural = GraphicsSettings.effective_land_light() == "natural"
+	var lighting: Dictionary = GraphicsSettings.live_lighting()
+	_ambient_scale = GraphicsSettings.apply_lighting(environment, lighting)
+	atmosphere_enhanced = lighting["atmosphere"] == "enhanced"
+	land_natural = lighting["land_light"] == "natural"
 	sun.shadow_blur = ENHANCED_SHADOW_BLUR if atmosphere_enhanced else 1.0
 	sun.light_angular_distance = ENHANCED_SUN_ANGLE if atmosphere_enhanced else 0.0
 	lantern.light_color = _effective_lantern_color()
@@ -234,7 +233,9 @@ func apply_land_light() -> void:
 	if land_natural:
 		var share: float = lerpf(ENHANCED_SKY_SHARE_NIGHT, ENHANCED_SKY_SHARE_DAY, _daylight) if atmosphere_enhanced else NATURAL_SKY_SHARE
 		environment.ambient_light_sky_contribution = share * (1.0 - clampf(_under, 0.0, 1.0))
-		environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+	else:
+		environment.ambient_light_sky_contribution = 0.0
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 
 var _ambient_scale: float = 1.0
 var land_natural: bool = false
@@ -457,7 +458,6 @@ func advance(delta: float) -> void:
 	else:
 		keep_steady()
 
-
 const STEADY: float = 0.001
 const STEADY_FLOOR: float = 0.0001
 const REFRESH: float = 0.5
@@ -550,7 +550,6 @@ func _process(delta: float) -> void:
 func process_frame_work(delta: float) -> void:
 	advance(delta)
 	warm_step(delta)
-
 
 const WARM_AT := Vector3(0.0, -3000.0, 0.0)
 const WARM_FIRST: Array[String] = ["terrain.gdshader", "palette.gdshader", "palette_fade.gdshader",
@@ -822,7 +821,6 @@ func follow_light_direction(delta: float) -> void:
 	var weight: float = clampf(1.0 - exp(-TIME_RESPONSE * delta), 0.0, 1.0)
 	light_vector = SkyModel.turn(light_vector, wanted, weight)
 	aim_sun()
-
 
 const SUN_STEP_DEGREES: float = 0.25
 const LOW_SUN_HIGH: float = 0.57
