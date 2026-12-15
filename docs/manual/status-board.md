@@ -67,6 +67,16 @@ can be bookmarked. **All topics** returns to the list. Select a count to jump to
 report and current sessions sit above the tickets named in the goals list. Within each group, higher
 priorities appear first. Use P0–P3 on open tickets to request a priority change.
 
+**Prioritize topic** asks the coordinator to advance the next eligible work on that topic. **Do next**
+selects one ticket across the board. It takes precedence over topic preferences. These are one-time
+requests. P0–P3 remain the controls for a lasting change to a ticket’s priority.
+
+**Overview → Your priorities** shows open requests, blockers and the three most recent outcomes on
+distinct targets. Select a request to return to its topic. **Withdraw** removes the preference and
+leaves jobs already running intact. Withdraw the existing next ticket before selecting a different one.
+The coordinator reports pickup or a blocker and verifies pickup before marking the request handled.
+Handling a request leaves ticket completion and landing checks to the usual workflow.
+
 The timeline uses a shared UTC calendar. A solid bar spans the first and last dated records
 (creation, ticket, status, stage, landing or proof). A single observation occupies one day. Dashed
 bars show the schedule. The vertical line marks today. A dependency links to its row if the ticket is

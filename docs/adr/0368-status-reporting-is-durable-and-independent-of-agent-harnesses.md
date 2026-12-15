@@ -48,6 +48,11 @@ board area with its own address. The goals list defines membership. Ticket recor
 dependencies, plans and effort. Calendar spans and measured gate runtimes remain distinct from effort.
 Missing hours stay unknown. The existing priority requests and session reports remain authoritative.
 
+The user also requested “I need to see and quickly intervene if needed.” A one-time topic priority
+or next-ticket request goes through the coordinator using the board’s tracked messages. One ticket can
+be next. A preference neither authorises new workers nor cancels jobs. The overview shows the response
+and lets the user withdraw an open preference.
+
 ## Owner check
 
 `status_store.append` owns events and `put_machine` owns snapshots. `status_runtime.sessions` folds session

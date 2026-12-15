@@ -6,6 +6,7 @@ import status_board
 import status_overview
 import status_priority
 import status_store
+import status_work
 from status_overview import e
 
 
@@ -103,6 +104,9 @@ def details(board, now, live):
             groups[group(t)].append(t)
         out.append(f'<section hidden class="topic-focus" id="{prefix}"><a href="#topics">← All topics</a>'
                    f'<h2 tabindex="-1">{e(row["name"])}</h2>')
+        out.append(status_work.control(board, row["name"], live, closed=bool(row["tickets"]) and row["counts"]["done"] == len(row["tickets"])))
+        if live:
+            out.append('<p class="dim">Requests go to the coordinator. Do next selects one eligible ticket. Withdrawing leaves running jobs intact.</p>')
         summary = [("In progress", len(groups["In progress"])), ("To verify", len(groups["To verify"])),
                    ("On hold", len(groups["On hold"])), ("Backlog", len(groups["Backlog"])),
                    ("Closed", f'{len(groups["Done / Archive"])} / {len(items)}')]
@@ -146,9 +150,10 @@ def details(board, now, live):
                 seen = sorted(dates[ident])
                 span = f'{seen[0]} – {seen[-1]}' if len(seen) > 1 else str(seen[0]) if seen else ""
                 plan = " – ".join(t.get("schedule", ()))
+                control = status_work.control(board, row["name"], live, ident) if t["column"] not in ("closed", "unknown") else ""
                 out.append(f'<article class="topic-row" id="{prefix}-{ident}"><div><b>{ident}</b> {e(status_board.ticket_title(t) or "Not on main")}'
                            f'<div class="dim">{e(state)} · {e(t.get("owner") or "unassigned")}</div>{dependency(t, records, ids, prefix)}</div>'
-                           f'<div>{status_priority.control(t, live and t["column"] not in ("closed", "unknown"))}</div>'
+                           f'<div>{status_priority.control(t, live and t["column"] not in ("closed", "unknown"))}{control}</div>'
                            f'<div>{lane(t)}<small>{span}{" · Plan " + plan if plan else ""}</small></div>'
                            f'<div>Planned {hours(t.get("planned"))}<br>Spent {hours(t.get("spent"))}</div></article>')
         out.append("</section>")

@@ -17,13 +17,14 @@ import threading
 
 import status_accept
 import status_board
+import status_work
+import status_topic
 import status_runs
 import status_messages
 import status_priority
 import status_store
 import status_transcript
 import status_overview
-import status_topic
 
 PORT = 8583
 BIND = "127.0.0.1"
@@ -111,6 +112,12 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .pulse-grid strong { font-size: 1.5rem; color: var(--ink); margin-right: .25rem; }
 .service-line { border-top: 1px solid var(--line); margin-top: .7rem; padding-top: .5rem; color: var(--muted); }
 .service-line span { display: block; font-size: .85rem; }
+.work-control, .work-line { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; overflow-wrap:anywhere; }
+.work-control { position:relative; font-size:.86rem; margin:.4rem 0; }
+.work-control button { min-height:42px; padding:.45rem .8rem; color:var(--action); border-color:var(--action); background:var(--action-bg); }
+.work-control button[data-withdraw="1"] { color:var(--muted); background:var(--surface); border-color:var(--line); }
+.work-line { justify-content:space-between; border-top:1px solid var(--line); }
+.work-line .work-control { max-width:100%; }
 .alert-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .alert-actions button, .alert-actions select { min-height: 44px; }
 .alert-actions select { max-width: 100%; min-width: 0; padding: .5rem; font: inherit; background: var(--wash); color: var(--ink); }
@@ -353,6 +360,22 @@ document.addEventListener("input", (event) => {
   if (query) document.querySelectorAll("#comms .threads details.history").forEach((entry) => { entry.open = true; });
 });
 document.addEventListener("click", async (event) => {
+  const work = event.target.closest("[data-work]");
+  if (work) {
+    const note = work.parentElement.querySelector("[role=status]");
+    const data = work.dataset;
+    work.disabled = true;
+    note.textContent = "Saving…";
+    try {
+      const result = await fetch("/work", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({token:token(), action:data.work, topic:data.topic, ticket:data.item,
+          revision:data.revision, withdraw:data.withdraw === "1"})});
+      note.textContent = await result.text();
+      if (result.ok) await again();
+    } catch { note.textContent = "Refresh to check whether the request was saved."; }
+    finally { work.disabled = false; }
+    return;
+  }
   const control = event.target.closest("[data-alert-action]");
   if (control) {
     const group = control.closest("[data-alert]");
@@ -1001,7 +1024,7 @@ def panel(name: str, parts: list[str]) -> str:
 def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetime.datetime | None = None,
          paused: bool = False, token: str = "") -> str:
     live = bool(token)
-    board = {**board, "records": status_priority.annotate(board["records"], board["events"])}
+    board = {**board, "work": status_work.requests(board["events"]), "records": status_priority.annotate(board["records"], board["events"])}
     messages = status_messages.Messages(board["events"])
     unread = frozenset(m["id"] for m in status_messages.unread_for_user(board["events"], now) if m.get("id"))
     for_user = [q for q in messages.open_questions() if status_messages.waits_on_user(q)]
@@ -1031,6 +1054,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     out.append('</nav></div></header><main class="shell">')
     notes = ['<div data-part id="notes">' + "".join(f'<p class="note">{e(note)}</p>' for note in board["notes"]) + "</div>"]
     out.append(panel("overview", [status_overview.pulse(board, now, waiting + len(for_user)),
+                                  status_work.overview(board, live, status_overview.key),
                                   waits(board, for_user, now, unread, live, tags), *notes,
                                   status_overview.issues(board, now, live), '<div class="dashboard">',
                                   sessions(board, now, live), status_overview.topics(board, now, compact=True, live=live), "</div>"]))
@@ -1170,6 +1194,11 @@ class Source:
         with self.lock:
             return [*(self.board[1] if self.board else {}).get("events", []), *self.extra]
 
+    def work(self, data: dict) -> tuple[int, str]:
+        with self.lock:
+            board = self.current(status_store.now())
+        return status_work.apply(board, data, self.write)
+
     def alert(self, data: dict) -> tuple[int, str]:
         with self.lock:
             self.lived = None
@@ -1257,7 +1286,7 @@ def handler(source: Source) -> type:
                     and kind == "application/json" and size is not None and 0 < size <= MAX_BODY)
 
         def do_POST(self):
-            done = {"/act": source.act, "/say": source.say, "/alert": source.say, "/priority": source.prioritize}.get(self.path)
+            done = {"/work": source.say, "/act": source.act, "/say": source.say, "/alert": source.say, "/priority": source.prioritize}.get(self.path)
             size = self.size()
             if not done or not source.token or not self.own(size):
                 self.send_error(403)
@@ -1270,7 +1299,9 @@ def handler(source: Source) -> type:
             if not isinstance(data, dict) or not isinstance(data.get("token"), str) or not secrets.compare_digest(data["token"], source.token):
                 self.send_error(403)
                 return
-            if self.path == "/alert":
+            if self.path == "/work":
+                code, said = source.work(data)
+            elif self.path == "/alert":
                 code, said = source.alert(data)
             elif self.path == "/act":
                 code, said = source.act(data, source.accepted(), source.write)

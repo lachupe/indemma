@@ -6,6 +6,7 @@ import re
 import status_board
 import status_messages
 import status_store
+import status_work
 
 
 def e(value) -> str:
@@ -72,6 +73,7 @@ def topics(board: dict, now, compact: bool = False, live: bool = False) -> str:
         if not parts.get("next") and row.get("next"):
             out.append(f'<div class="report-field"><b>Planned next</b> {e(status_board.brief(row["next"], 180))}</div>')
         out.append(f'<p class="topic-counts">{counts["active"]} active · {counts["verification"]} to verify · {counts["done"]} done</p>')
+        out.append(status_work.control(board, row["name"], live, closed=bool(row["tickets"]) and row["counts"]["done"] == len(row["tickets"])))
         if not compact:
             active_tickets = [t for t in row["tickets"] if t["column"] != "closed"]
             done = [t for t in row["tickets"] if t["column"] == "closed"]
