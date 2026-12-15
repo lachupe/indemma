@@ -51,6 +51,11 @@ class Page(unittest.TestCase):
         self.assertNotIn("Internal gate note", journal)
         self.assertIn("Accepted", journal)
         self.assertIn("FIX.1 · Mine cart", journal)
+        events.append(dict(base, kind="note", topic="Maps", handoff=True, done="Cart fits", blocked="Old wait"))
+        journal = status_page.status_worker_ui.journal(data)
+        self.assertIn("Cart fits", journal)
+        self.assertNotIn("Old wait", journal.split("<details>")[0])
+        self.assertIn("Old wait", journal.split("<details>")[1])
         events.append(dict(base, kind="message_state", of="a", state="done"))
         self.assertNotIn("Internal gate note", status_page.status_overview.issues(data, NOW))
 

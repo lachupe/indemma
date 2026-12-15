@@ -169,8 +169,17 @@ def journal(board):
             name = event.get("ticket", name)
             if name in records and (title := status_board.ticket_title(records[name])):
                 name += " · " + title
+        details = ""
+        if label == "Progress" and (event.get("done") or event.get("doing")):
+            text = event.get("done") or event["doing"]
+            extra = [("Now", event.get("doing") if event.get("done") else ""), ("Next", event.get("next")),
+                     ("Reported blocker", status_board.blocker(event))]
+            lines = "".join(f'<p><b>{title}</b> {e(value)}</p>' for title, value in extra if value)
+            if lines:
+                details = f'<details><summary>Team notes at the time</summary>{lines}</details>'
+        body = f'<p class="entry-text">{e(text)}</p>' if text else ""
         items.append(f'<article class="card"><div class="dim">{e(when)} · {label}</div><b>{e(name)}</b>'
-                     f'<p class="entry-text">{e(text)}</p></article>')
+                     f'{body}{details}</article>')
     return '<section id="journal-feed"><h2>Project journal</h2>' + ("".join(reversed(items[-40:])) or "<p>No updates yet.</p>") + "</section>"
 
 

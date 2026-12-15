@@ -163,7 +163,7 @@ def issues(board: dict, now, live: bool = False) -> str:
         for item in team:
             owner = item.get("owner")
             title = item["title"]
-            if owner and owner != title:
+            if owner and owner != title and not title.casefold().endswith(" · " + owner.casefold()):
                 title += " · " + owner
             out.append(f'<details><summary>{e(title)}</summary>{issue_card(item, targets, live)}</details>')
         out.append("</details>")
