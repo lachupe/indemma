@@ -6,8 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "91001b94b674 2026-12-15"
+stage: "shots"
 branch: "feat/player-defaults"
+stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FEAT.619 — Ship neutral starter aliases and bindings, keep personal files importable and let players rebind fixed inputs

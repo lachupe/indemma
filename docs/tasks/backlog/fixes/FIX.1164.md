@@ -1,13 +1,15 @@
 ---
 id: "FIX.1164"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "c671946c8cf0 2026-12-15"
+stage: "shots"
 branch: "fix/sound-pool-dec15"
+stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1164 — Sound: Cancel delayed voices and expire them on schedule
