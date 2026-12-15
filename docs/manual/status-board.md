@@ -428,7 +428,7 @@ Name every affected ticket. Keep each answer within 200 characters. Use `--sha=C
 or correction. The latest submission by that session on that commit wins. A managed worker supplies its
 summary in the final response and the integrating session verifies and submits it on the committed tip.
 Pictures are optional. Choose a relevant ticket picture by zero-based index. The original request comes
-first if present, followed by verified views. The selection binds to the recorded filename. A different
+first if present, followed by verified views. The author must have the picture locally. The selection binds to the recorded filename and bytes. A different
 picture at the same index cannot silently replace it. The Journal identifies the source of each view.
 
 The Journal groups session reports under the first recorded landing containing their commit on main.

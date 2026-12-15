@@ -1,10 +1,22 @@
+import hashlib
 import html
+from pathlib import Path
 import re
 
 import status_accept
 import status_board
 import status_messages
 import status_store
+
+
+def picture_digest(name, data):
+    return hashlib.sha256(name.encode() + b"\0" + data).hexdigest()
+
+
+def picture_data(name):
+    from bake.shared import paths
+    keep = Path(paths.keep())
+    return (keep / name).read_bytes()
 
 
 def publish(root, named, rest):
@@ -35,7 +47,10 @@ def publish(root, named, rest):
         name = status_accept.picture_name([records[ident]], ident, index)
         if not name:
             raise ValueError("Picture is absent from the ticket")
-        form.update(picture=name, pictured=ident)
+        data = picture_data(name)
+        if not data:
+            raise ValueError("Selected picture is empty")
+        form.update(picture=name, pictured=ident, digest=picture_digest(name, data))
     event = status_store.append("report", {**status_store.place(root), **form, "sha": sha, "tickets": ids,
                                            "id": status_messages.ident()}, root=root)
     if not event:
@@ -85,10 +100,11 @@ def card(report, records):
     if ident in report["tickets"]:
         record = records.get(ident, {})
         for index, pic in enumerate(record.get("pictures", [])):
-            if pic["name"] == report.get("picture") and status_accept.picture_name([record], ident, str(index)):
-                url = f"/pic/{ident}/{index}"
+            if (pic["name"] == report.get("picture") and status_accept.picture_name([record], ident, str(index))
+                    and re.fullmatch("[0-9a-f]{64}", report.get("digest", ""))):
+                url = f'/pic/{ident}/{index}/{report["digest"]}'
                 label = e(f'{ident} · {pic["label"]}')
-                out.append(f'<a href="{url}" target="_blank" rel="noopener"><img loading="lazy" src="{url}" alt="{label}">{label}</a>')
+                out.append(f'<a href="{url}" target="_blank" rel="noopener"><img loading="lazy" src="{url}" alt="Screenshot unavailable">{label}</a>')
                 break
         else:
             out.append('<p>Selected screenshot unavailable.</p>')
