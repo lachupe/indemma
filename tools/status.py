@@ -5,6 +5,7 @@
                                       goal order, latest topic handover, local ticket and decision links
     tools/status.py handoff --topic=NAME [--about=ID] [--continue] --done=TEXT --next=TEXT --blocked=TEXT
                                       publish the current topic handover as a board note
+    tools/status.py report --topic=NAME --tickets=ID[,ID] --change=TEXT --effect=TEXT --remaining=TEXT [--sha=SHA] [--picture=ID:INDEX]
     tools/status.py capacity          provider limits from local usage reports, missing windows stay unknown
     tools/status.py board [--no-fetch] [--rows=N]
                                       the board: what waits on the user, ticket counts, machines, and each session's
@@ -670,6 +671,7 @@ def page(named: dict) -> int:
 
     def collect() -> dict:
         board = status_board.collect(fetch=not named.get("no-fetch"))
+        board["main_graph"] = store.git(ROOT, "rev-list", "--parents", "origin/main").stdout
         return {**board, "accept": status_accept.collect(ROOT, board["records"])}
 
     if isinstance(named.get("out"), str):
@@ -714,6 +716,13 @@ def main(argv: list[str]) -> int:
         return 2
     command, words = argv[0], argv[1:]
     named, rest = options(words)
+    if command == "report":
+        import status_reports
+        try:
+            return status_reports.publish(ROOT, named, rest)
+        except (ValueError, OSError) as error:
+            print(f"status: {error}", file=sys.stderr)
+            return 2
     if command == "workers":
         import status_workers
         try:
