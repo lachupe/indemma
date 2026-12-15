@@ -30,6 +30,10 @@ def report(named: dict, root=status_store.ROOT, write=status_store.append) -> di
     return write("session", {**fields, **status_store.place()}, root=root)
 
 
+def current(row: dict) -> bool:
+    return row.get("status") in {"working", "waiting", "blocked", "idle"}
+
+
 def sessions(events: list[dict], machine: str, discovered: list[dict], now: datetime.datetime,
              jobs: list[dict] | None = None) -> list[dict]:
     found = {row["id"]: dict(row) for row in discovered if row.get("id")}
@@ -58,8 +62,13 @@ def sessions(events: list[dict], machine: str, discovered: list[dict], now: date
             row["name"] = event["name"]
     for row in found.values():
         seen = float(row.get("updated") or 0)
+        if row.get("state") and row.get("reported_at"):
+            seen = status_store.moment(row["reported_at"]).timestamp()
         row["stale"] = not seen or now.timestamp() - seen > FRESH_MINUTES * 60
         state = row.get("state") or {"busy": "working"}.get(row.get("status"), row.get("status", "unknown"))
+        if row.get("live_idle") and row["stale"] and state != "closed":
+            state = "idle"
+            row["stale"] = False
         active = [j for j in jobs or [] if j.get("session") == row["id"]]
         if active and state not in ("closed", "blocked"):
             state = "waiting" if all(j.get("waiting") for j in active) else "working"

@@ -513,10 +513,11 @@ def quick_message(one: dict, live: bool) -> str:
 
 def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
     found = status_board.sessions_of(board, now)
-    active = [one for one in found if one.get("status") != "closed"]
+    active = status_board.current_sessions(found)
+    unknown = [one for one in found if one.get("status") == "unknown"]
     closed = [one for one in found if one.get("status") == "closed"]
     busy = sum(1 for one in active if one.get("status") == "working")
-    hint = '<span class="dim">Unknown means no current work report. A message waits until the recipient checks in.</span>'
+    hint = '<span class="dim">Idle sessions are included. Unconfirmed sessions are listed separately.</span>'
     out = [f'<section id="sessions"><div class="section-head"><h2>Sessions: {len(active)} open, {busy} working</h2>{hint}</div><div class="cards">']
     for one in sorted(active, key=lambda s: (s.get("status") != "working", s["place"], s.get("name") or "")):
         items, shown = one["backlog"], status_board.BACKLOG_SHOWN
@@ -540,6 +541,10 @@ def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
     if not active:
         out.append('<div class="card dim">No session is currently reporting.</div>')
     out.append("</div>")
+    if unknown:
+        out.append(f'<details id="session-unconfirmed"><summary>Unconfirmed sessions ({len(unknown)})</summary>' + "".join(
+            f'<p>{e(status_board.session_name(one))} · {e(one["place"])} · {e(one["topic"])} {output_link(one, live)}</p>'
+            for one in unknown) + '</details>')
     if closed:
         out.append(f'<details id="session-archive"><summary>Archived sessions ({len(closed)})</summary>' + "".join(
             f'<p>{e(one.get("name") or one["id"][:8])} · {e(one.get("topic", "unknown"))}</p>' for one in closed) + '</details>')

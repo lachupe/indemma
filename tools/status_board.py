@@ -400,6 +400,10 @@ def backlog_of(name: str, records: list[dict], named: list[dict]) -> tuple[list[
     return sorted(rows.values(), key=ranked), " and ".join(links)
 
 
+def current_sessions(rows: list[dict]) -> list[dict]:
+    return [row for row in rows if status_runtime.current(row)]
+
+
 def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
     hello, last, noted = topics_of(board["events"]), {}, {}
     by_branch = slices(board["events"])
@@ -423,7 +427,7 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
         registered = status_runtime.sessions(board["events"], machine["machine"], discovered, now,
                                              machine.get("jobs", []) if live_machine(machine, now) else [])
         for one in registered:
-            if offline(one, signs, now):
+            if offline(one, signs, now) and not (one.get("live_idle") or one.get("observed_jobs")):
                 continue
             said, name = hello.get(one.get("id", ""), {}), one.get("name", "")
             topics = one.get("topics") or said.get("topics") or []
@@ -447,14 +451,14 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
 def topic_reports(board: dict, now: datetime.datetime) -> list[dict]:
     listed = tracks(board.get("goals", ""), board["records"])
     found = {row["name"].casefold(): dict(row) for row in listed}
-    sessions = sessions_of(board, now)
+    sessions = current_sessions(sessions_of(board, now))
     handoffs = topic_handoffs(board["events"])
     reports = topic_updates(board["events"])
     names = [name for row in sessions for name in row.get("topics", [])] + [e["topic"] for e in [*handoffs.values(), *reports.values()] if e.get("handoff") or e["kind"] == "topic"]
     for name in names:
         found.setdefault(name.casefold(), {"name": name, "level": "topic", "tickets": [], "who": ""})
     for key, row in found.items():
-        row["sessions"] = [s for s in sessions if s["status"] != "closed" and
+        row["sessions"] = [s for s in sessions if
                            (key in {t.casefold() for t in s.get("topics", [])} or plain(s.get("name", "")) in names_in(row["who"]))]
         row["report"] = reports.get(key)
         row["handoff"] = handoffs.get(key)
@@ -741,8 +745,8 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
         out.append(f"  {part}{f' (the last {LANDED_SHOWN})' if part == 'landed' else ''}: {len(found)}")
         out += [f"    {queue_line(one)}" for one in found]
     out.append("\n== sessions")
-    sessions = sessions_of(board, now)
-    for one in sorted(sessions, key=lambda s: (s.get("status") != "busy", s.get("name") or "")):
+    sessions = current_sessions(sessions_of(board, now))
+    for one in sorted(sessions, key=lambda s: (s.get("status") != "working", s.get("name") or "")):
         out += [f"  {line}" for line in session_lines(one)]
     if not sessions:
         out.append("  no session in a recent snapshot")

@@ -90,7 +90,7 @@ def topics(board: dict, now, compact: bool = False, live: bool = False) -> str:
 
 
 def pulse(board: dict, now, decisions: int) -> str:
-    sessions = [s for s in status_board.sessions_of(board, now) if s["status"] != "closed"]
+    sessions = status_board.current_sessions(status_board.sessions_of(board, now))
     working = sum(s["status"] == "working" for s in sessions)
     waiting = len(status_board.queue(board, now)["waiting"])
     issues = status_board.attention(board, now)
