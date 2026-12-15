@@ -9,6 +9,7 @@ import time
 import uuid
 from pathlib import Path
 
+import status_board
 import status_messages
 import status_store
 
@@ -66,7 +67,7 @@ def configure(action: str, named: dict) -> int:
 def signals(events: list[dict], machines: list[dict]) -> list[str]:
     messages = status_messages.Messages(events)
     routes = {"coordinator"} | {event["session"].casefold() for event in events
-                               if event.get("session") and event.get("role") in routes}
+                               if event.get("session") and event.get("role") == "coordinator"}
     directed = [entry for entry in messages.entries if entry.get("kind") in status_messages.KINDS
                 and status_messages.recipient(entry).casefold() in routes and entry.get("name") != "Coordinator service"]
     pending = {entry["id"] for entry in messages.pending_requests() if status_messages.recipient(entry).casefold() in routes}
@@ -75,7 +76,7 @@ def signals(events: list[dict], machines: list[dict]) -> list[str]:
         if status_store.now() - status_store.moment(machine["at"]) > datetime.timedelta(minutes=10):
             continue
         found += [f"job:{machine['machine']}:{job['name']}" for job in machine.get("jobs", [])
-                  if job.get("session", "").startswith("coordinator-") or __import__("status_board").kind_of(job.get("what", "") + " " + job["name"]) in ("landing", "bake")]
+                  if job.get("session", "").startswith("coordinator-") or status_board.kind_of(job.get("what", "") + " " + job["name"]) in ("landing", "bake")]
         found += [f"queue:{machine['machine']}:{line}" for line in machine.get("queue", [])]
         if machine.get("package"):
             found.append(f"package:{machine['machine']}:{machine['package']}")

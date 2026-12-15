@@ -754,7 +754,7 @@ def comms(messages: status_messages.Messages, unread: frozenset, receivers: list
     readable = [i for i in unread if not messages.by_id.get(i, {}).get("type") == "question"]
     mark = (f'<button type="button" class="quiet" data-ack="{e(" ".join(sorted(readable)[:MAX_IDS]))}">Mark {len(readable)} read</button>'
             if live and readable else "")
-    out = ['<section id="comms"><div class="section-head"><h2>Communication</h2>'
+    out = ['<section id="comms"><div class="section-head"><h2>Messages</h2>'
            f'<span class="dim">threads: {len(top)} · unread for you: {len(unread)} {mark}</span></div><div class="comms-grid">',
            send_form(receivers, live), '<div class="threads"><label class="message-filter">Filter messages '
            '<input type="search" data-message-filter placeholder="Topic, session or text"></label>']
@@ -817,7 +817,7 @@ def waits(board: dict, for_user: list[dict], now: datetime.datetime, unread: fro
 
 
 def acceptance(board: dict, live: bool) -> str:
-    out = ['<section id="accept" class="waits"><div class="section-head"><h2>Acceptance</h2>'
+    out = ['<section id="accept" class="waits"><div class="section-head"><h2>Decisions and reviews</h2>'
            '<span class="dim">Click a picture to enlarge it; arrow keys move, Esc closes. Every click is an event the '
            "ticket's owner reads with <code>tools/status.py answers</code>.</span></div>"]
     if board.get("accept") is not None:

@@ -64,6 +64,13 @@ class Dispatch(unittest.TestCase):
             self.assertTrue(result["failed"])
             run.assert_not_called()
 
+    def test_registered_coordinator_receives_direct_replies_without_granting_a_worker_the_role(self):
+        hello = {"kind": "hello", "at": self.event["at"], "machine": "test", "session": "lead", "role": "coordinator"}
+        worker = {**hello, "session": "worker", "role": "worker"}
+        direct = {**self.event, "id": "direct", "to": "lead"}
+        other = {**self.event, "id": "other", "to": "worker"}
+        self.assertEqual(status_dispatch.signals([hello, worker, self.event, direct, other], []), ["direct", "request"])
+
     def test_ack_is_not_completion_for_an_explicit_action_request(self):
         event = {**self.event, "request": True}
         ack = {"kind": "ack", "at": event["at"], "of": [event["id"]]}
