@@ -122,6 +122,10 @@ continuation, queue ONE eligible, unowned ticket via tools/status.py workers que
 can resume. Respect existing holds and limits. Do not start workers by any other route. Queueing alone is not pickup.
 On worker completion inspect the preserved workspace and report. Arrange independent review and normal gate and
 handover before any authorized landing. Never treat a worker report as a passed gate or new landing authority.
+Before landing, check for the author session's user report on the branch tip. Request a missing report from the
+author. For work you integrate from a managed worker, verify its findings and submit the report as integrating
+session using tools/status.py report --sha=SHA --topic=NAME --tickets=ID --change=TEXT --effect=TEXT --remaining=TEXT.
+Include --picture=ID:INDEX when relevant. Do not invent results or hold otherwise approved work for a missing report.
 Work root: {root}
 Trigger references: {json.dumps(inputs)}
 Previous run summary: {previous.get('summary', 'none')}

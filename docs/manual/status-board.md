@@ -412,6 +412,29 @@ confirming why it no longer applies. This does not terminate running processes o
 Missing worker or advisor responses after ten minutes, or an objection, trigger one coordinator escalation
 per review. The next interval begins after both reports pass. A review reminder alone cannot start a worker.
 
+## Session reports for the user
+
+From the exact pushed commit, before asking for landing, the author writes a short report.
+
+```sh
+tools/status.py report --topic="Improving visuals track" --tickets=FEAT.624,MAPEDIT.1367 \
+  --change="Recorded how ridges should obscure valleys as the camera zooms out." \
+  --effect="This is a design decision. The game still looks the same." \
+  --remaining="Test the view across zoom levels and measure the bridge approaches." \
+  --picture=MAPEDIT.1367:0
+```
+
+Name every affected ticket. Keep each answer within 200 characters. Use `--sha=COMMIT` for a late report
+or correction. The latest submission by that session on that commit wins. A managed worker supplies its
+summary in the final response and the integrating session verifies and submits it on the committed tip.
+Pictures are optional. Choose a relevant ticket picture by zero-based index. The original request comes
+first if present, followed by verified views. The author must have the picture locally. The selection binds to the recorded filename and bytes. A different
+picture at the same index cannot silently replace it. The Journal identifies the source of each view.
+
+The Journal groups session reports under the first recorded landing containing their commit on main.
+It keeps the branch and commit in expandable details. Missing reports are identified explicitly.
+A report is neither verification nor permission to land.
+
 ## Managed workers and journal
 
 Open **Topics**, expand a topic and choose **Queue worker** on an open unassigned ticket.

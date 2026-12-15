@@ -3,6 +3,8 @@ import time
 
 import status_capacity
 import status_workers
+import status_reports
+import status_store
 
 
 def e(value):
@@ -89,7 +91,11 @@ def panel(board, live):
 
 def journal(board):
     items = []
+    records = {r["id"]: r for r in board.get("records", [])}
+    reports = status_reports.linked(board["events"], board.get("main_graph", ""))
+    shown = set()
     for event in board["events"]:
+        when = status_store.moment(event["at"]).astimezone().strftime("%d %b · %H:%M %Z")
         kind = event["kind"]
         if event.get("worker_run") and kind == "note":
             label = "Worker report"
@@ -98,14 +104,19 @@ def journal(board):
         elif kind in ("answered", "delegated", "verdict"):
             label = "Decision"
         elif kind == "landed":
-            label = "Landed"
+            sha = event.get("sha")
+            if board.get("main_graph") and (sha not in reports or sha in shown):
+                continue
+            shown.add(sha)
+            items.append(status_reports.landing(event, reports.get(sha, []), records, when))
+            continue
         elif kind == "message_state" and event.get("state") == "blocked":
             label = "Blocked"
         else:
             continue
         name = event.get("topic") or event.get("ticket") or event.get("branch", "")
         text = event.get("text") or event.get("landed", "")
-        items.append(f'<article class="card"><div class="dim">{e(event["at"])} · {label}</div><b>{e(name)}</b>'
+        items.append(f'<article class="card"><div class="dim">{e(when)} · {label}</div><b>{e(name)}</b>'
                      f'<p class="entry-text">{e(text)}</p></article>')
     return '<section id="journal-feed"><h2>Project journal</h2>' + ("".join(reversed(items[-40:])) or "<p>No updates yet.</p>") + "</section>"
 
@@ -116,6 +127,10 @@ STYLE = """
 .worker-action {display:inline-flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.25rem .4rem .25rem 0;max-width:100%}
 .worker-action button {min-height:44px}
 .worker-action [role=status] {overflow-wrap:anywhere}
+.report img {display:block;width:min(100%,32rem);height:auto;margin:.6rem 0;border-radius:.5rem}
+.report {padding:.6rem 0}
+.report + .report {border-top:1px solid var(--line)}
+.report h3 {margin:.3rem 0}
 #journal-feed, #worker-jobs {overflow-wrap:anywhere}
 """
 
