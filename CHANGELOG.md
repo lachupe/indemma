@@ -6,6 +6,28 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — The status board and CLI show local Codex usage, coverage, ticket completions and rework.
+
+## 2026-12-15 — The board follows up missed decisions and unfinished work, gathers paired worker and advisor reports, and holds disputed branches at handover.
+
+## 2026-12-15 — Prioritize a topic or choose the next ticket, follow progress and withdraw open requests from Overview.
+
+## 2026-12-15 — New tickets carry acceptance criteria, verification routes and independent reviews. The board reports provider limits when available.
+
+## 2026-12-15 — Select a topic to see current work, dependencies, planned and reported hours, and a ticket timeline across the board.
+
+## 2026-12-15 — Streaming checks now cover stale terrain and model choices during a turn.
+
+## 2026-12-15 — Open coordinator run reports and timestamped activity from Landings, including results from detached jobs.
+
+## 2026-12-15 — Acknowledge alerts or choose a session to clarify and close them from Issues and blockers.
+
+## 2026-12-15 — The client learns which models are used often nearby and reads ahead along likely exits when play is quiet.
+
+## 2026-12-15 — Nearby terrain updates can span frames, and neighbouring side tiles reuse model information.
+
+## 2026-12-15 — Waiting scenery gets a turn while commands and incoming text keep priority.
+
 ## 2026-12-15 — A local room move with unchanged terrain can reuse the Land and World calculations.
 
 ## 2026-12-15 — A local room edit has less layout work and an unchanged output can now stop a change to the people calculation.
@@ -275,24 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-11 — The stairs and ladders between a bridge and the river under it stand beside the deck again.
 
 ## 2026-12-11 — A door in a rock face no longer stands a flying black square in front of the cliff.
-
-## 2026-12-11 — Transcript mode (Ctrl+T, #mode transcript): a full-screen transcript for fights, the world not drawn under it
-
-## 2026-12-11 — The room you stand in now finishes first, walls, trees and props, before rooms further out; the land under you appears at once at the start instead of seconds later.
-
-## 2026-12-11 — On the Laptop and Minimum presets the game keeps fewer rooms built (at most 3 GB and 2 GB), so a laptop swaps less; the start holds a little less memory.
-
-## 2026-12-11 — Stairs and ladders up to a room drawn over part of the room below now stand under that room, and the way down above them stands at the top of the same flight.
-
-## 2026-12-11 — The far land is mipmapped: distant land no longer shimmers.
-
-## 2026-12-10 — The status board refreshes without moving the page or closing opened rows.
-
-## 2026-12-10 — The status board shows the seven groups of unfinished topics again.
-
-## 2026-12-10 — A failed release bake is kept and resumes at its failed step
-
-(release.sh --resume=DIR [--from=TAG]; land_package.sh --resume continues
-the package's kept bake; refused, naming the step, when earlier code changed).
-
-## 2026-12-10 — The far land ships with the game (baked far levels); the land shader fits 16 textures on every renderer.
