@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — The status board no longer asks again about the five approved stage 2 steps.
+
 ## 2026-12-15 — The gate reports broken documentation paths before the bake.
 
 ## 2026-12-15 — The warm-read tests use local map inputs and avoid twenty redundant bakes.
@@ -294,5 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-10 — Tests that compared the baked world with rules the game no longer runs now read the baked records.
 
 ## 2026-12-10 — Dispel evil cries out: a short choir in a chapel.
-
-## 2026-12-10 — The tests that lay the map out several times free each world before the next, and test processes give freed memory back to the system.
