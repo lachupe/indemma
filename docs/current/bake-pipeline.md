@@ -62,7 +62,7 @@ and that one disagree, that one was checked against the code last (2026-12-13; i
 | `bake/water/water_bake.py` | Rivers as one shape each, lakes, beds, banks, the steps between reaches (`water_reaches`) |
 | `bake/planes/planes_faces_stage.py`, `bake/planes/planes_faces.py` | The planes-and-faces stage: the land solved again tile by tile, files rewritten in place |
 | `bake/planes/planes_region.py` | One tile of the stage (`planes_region.run`, called by the stage; only the planes step's code key holds it): `STEPS` over a `RegionContext` (window, words, planes, side kinds, stand areas, faces, ledges, side strips, targets, solve, water, style, measures, report) |
-| `tools/room_planes.py` | Every natural room's plane `(h, gx, gy)` solved map-wide before the tiles |
+| `bake/planes/room_planes.py` | Every natural room's plane `(h, gx, gy)` solved map-wide before the tiles |
 | `tools/side_facts.py`, `bake/planes/land_features.py`, `bake/planes/massifs.py`, `bake/planes/word_cliffs.py` | Side facts from words, catalogue land features, hand massifs and up/down steps, word cliffs: the stage's extra terms |
 | `bake/land/sea.py`, `bake/planes/side_kinds.py`, `tools/readings_sides.py` | Stages of the planes stage on the bake's own land (BAKE.12, BAKE.16): the sea mask from this bake's classes, the side kinds (`side_kinds.json` in the out folder, the faces' families and the rock barrier masses read it) ; `readings_sides.json` is an input built from clean inputs alone (the readings, the hand layers, the found layer's skies; no land) before the bake, at release step 1 or by `tools/readings_sides.py` on a branch: every layout reads it |
 | `tools/height_quick_world.sh` | The quick bake beside `data/world`, for the `@quick` test variants |

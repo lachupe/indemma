@@ -5,6 +5,12 @@ from __future__ import annotations
 from bake.room_rules.room_facts import reads, words
 
 
+def reading_says_tree(reading):
+    """The reading alone, before the room rules can infer a climb from the map."""
+    entry = ((reading or {}).get("verdicts") or {}).get("up_a_tree")
+    return bool(entry and entry[0])
+
+
 def said_up_a_tree(overlay, rid):
     if overlay is None:
         return None

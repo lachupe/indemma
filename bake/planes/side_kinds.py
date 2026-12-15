@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One kind for every closed outdoor side (FEAT.91 package 17, docs/tasks/natural-separators/BARRIER-WORDS.md "Default").
+"""One kind for every closed outdoor side (FEAT.91 package 17).
 
 The unit is the EDGE between two cells of the grid at one level (one barrier per edge, package 11): every closed side
 (no way through it, readings_sides.closed_ways()) of an outdoor room (OUTDOOR) lies on one, and both rooms' copies of

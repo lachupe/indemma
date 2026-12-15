@@ -37,7 +37,7 @@ import re
 
 from bake.surface.land_world import LETTER_OF, feature_value, features, form as land_form, is_outdoor, rock as land_rock, verdict
 from bake.surface import canyon_gorge
-from bake.shared import lexicon
+from bake.shared import lexicon, vocab
 from bake.inputs import sky as room_sky  # noqa: E402
 from bake.shared.grid import STEEP_MIN  # noqa: E402
 
@@ -49,7 +49,7 @@ RIM_LANDFORMS = ('cliff_top', 'trench_rim')
 NOT_BED = RIM_LANDFORMS + ('ledge',)            # on the rim or on the wall, never the bed
 # the rock family of the room's faces (land_world.rock(): lc-3 `rock`) that is earth, not rock: a brook's banks, a canyon's earth walls
 EARTH_ROCKS = ('clay', 'earth_bank', 'peat')
-WATER_TERRAINS = ('WATER', 'RAPIDS', 'UNDERWATER', 'SHALLOW')
+WATER_TERRAINS = tuple(vocab.terrain('water_and_under'))
 STEP = {'n': (0, 1), 'e': (1, 0), 's': (0, -1), 'w': (-1, 0)}
 AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
 # The depth by class (units; the design's C3, the user's "canyons need not be deep otherwise"): a crevice or a gully a storey, a

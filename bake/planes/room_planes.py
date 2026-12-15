@@ -34,6 +34,7 @@ import time
 import numpy as np
 
 from bake.shared import exit_rule
+from bake.planes import landform_names
 from bake.planes import planes_faces as pf
 from bake.surface import surface_bake as sb
 from bake.surface import constraint_pieces
@@ -146,7 +147,7 @@ WALL_WALK = float(TUNING["wall_walk"])     # units: the most an agreed wall's up
                                 # (its neighbours follow it up; 0: off. Without, 27 of 30 new steps of 7 were these walks)
 WALL_AGAINST = bool(TUNING["wall_against"])   # also where the story solve put them the other way by more than a face
 WALL_LEAST = 6.0                # units: word_cliffs.HEIGHT_LEAST
-HIGH_NAME = re.compile(r"\b(high|higher|upper|top|crest|atop|summit|peaks?|ridges?|plateau|heights|above|overlook(?:ing)?|cliff ?tops?|ledges?)\b", re.I)
+HIGH_NAME = re.compile(r"\b(high|higher|upper|top|crest|atop|summit|peaks?|" + landform_names.noun("ridge", "ridge") + r"|plateau|heights|above|overlook(?:ing)?|cliff ?tops?|ledges?)\b", re.I)
 LOW_NAME = re.compile(r"\b(lower|bottom|valley|vale|ravine|canyon|gorge|depression|hollow|under|below|beneath|foot|floor|pit|dell|"
                       r"gully|gulch|basin|trench|chasm)\b", re.I)
 

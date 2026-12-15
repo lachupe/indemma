@@ -81,6 +81,11 @@ class Heights(unittest.TestCase):
         rooms = world({1: ('Ground', 'plain', [], None), 2: ('Deck', 'plain', [], None)}, [(1, 'u', 2)])
         self.assertEqual(land_heights.perches(rooms), {2: {'parent': 1, 'gap_m': 4.6, 'kind': 'deck'}})
 
+    def test_perch_uses_the_recorded_tree_verdict(self):
+        rooms = world({1: ('Ground', 'plain', [], None), 2: ('Crown', 'plain', [], None)}, [(1, 'u', 2)])
+        rooms[2].reading["verdicts"]["up_a_tree"] = [True, "high in a tree"]
+        self.assertEqual(land_heights.perches(rooms)[2]["kind"], "crown")
+
     def test_flat_gap_pairs_count_equal_z(self):
         rooms = world({1: ('a', 'plain', [], None), 2: ('b', 'plain', [], None)}, [(1, 'u', 2)], z={1: 0, 2: 0})
         self.assertEqual(land_heights.flat_gap_pairs(rooms), (1, 1))

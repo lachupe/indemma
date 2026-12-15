@@ -25,10 +25,10 @@ not metres (docs/current/bake-pipeline.md, "The stages").
 
 The Arda data is downloaded separately (it is not in the repository; bake.json says where from):
 
-    python3 tools/world_bake.py                         # default map (map.conf) and data root
-    python3 tools/world_bake.py --map ../adra.xml --arda DIR
-    python3 tools/world_bake.py --preview /tmp/world.png   # also a picture to look at
-    python3 tools/world_bake.py --out DIR               # into another folder (a trial; data/world is not touched)
+    python3 -m bake.world_bake                         # default map (map.conf) and data root
+    python3 -m bake.world_bake --map ../adra.xml --arda DIR
+    python3 -m bake.world_bake --preview /tmp/world.png   # also a picture to look at
+    python3 -m bake.world_bake --out DIR               # into another folder (a trial; data/world is not touched)
 
 The local spaces and where the rooms stand come from data/overlays/found.json's `bake` section (made by `found
 bake-input`, R.4's landing 7; refused when stale), or `--spaces FILE` with a list of the shape `found bake-input

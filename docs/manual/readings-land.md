@@ -23,7 +23,7 @@ Quotes are 2 to 10 words (the worked examples are two-word names).
 
 Prompt `indemma-knowledge/prompts/land-canyons-lc2-2026-11-12.md` (what changed is at its top). Scope now includes FOREST rooms
 and every INDOORS room (INDOORS answers only floor, enclosure, ceiling_m, notice, props, way_in; the checker empties the land fields).
-New fields, checked by `tools/land_fields.py` against closed lists: `name_facts` (the only place for conf 0.95; the quote must be in
+New fields, checked by `bake/surface/land_fields.py` against closed lists: `name_facts` (the only place for conf 0.95; the quote must be in
 the NAME), `notice`, `props` (kind, verbatim amount, verbatim look), `trees`, `enclosure` (trees|rock|walls|hedge), `ceiling_m`,
 `floor` (built_plane|deck|ground), `way_in` (required for exits to CAVERN, TUNNEL, INDOORS and every up/down; missing is filled
 unknown 0.2). Accent rows carry a verbatim `amount`. A side row keeps its conf when its quote has no direction word (counted as
@@ -37,7 +37,7 @@ unknown 0.2). Accent rows carry a verbatim `amount`. A side row keeps its conf w
 ## lc-3 (2026-11-15): roads, floor material and builder, plant sizes, earth types
 
 Prompt `indemma-knowledge/prompts/land-canyons-lc3-2026-11-15.md` (what changed is at its top; sized by the land-cover census
-`indemma-knowledge/census/land-cover-2026-11-15/`). New and changed fields, checked by `tools/land_fields.py`:
+`indemma-knowledge/census/land-cover-2026-11-15/`). New and changed fields, checked by `bake/surface/land_fields.py`:
 
 - `road`: `{"surface": [surface, condition, conf, quote], "verge": [[base cover, "both"|[sides], conf, quote], ...]}` or null.
   Surfaces are FEAT.248's kinds plus cobbles, sand, mud. A surface whose word is not in its quote becomes `unknown` (counted

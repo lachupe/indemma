@@ -345,6 +345,22 @@ class Runner(unittest.TestCase):
         with open(os.path.join(self.work, tag, step_folders.LOG)) as handle:
             return handle.read()
 
+    def test_one_declared_piece_ignores_siblings_but_tracks_removal_and_contract_changes(self):
+        self.steps["a"] = self.steps["a"]._replace(reads=(("store", "layout_room"),), single_keys=(("layout_room", "meta"),))
+        store = piece_store.Store(store_paths.bake_store())
+        self.addCleanup(store.close)
+        with store.tx() as tx:
+            tx.put("layout_room", "meta", {"schema": 1}, "layout_rooms")
+        self.assertEqual(step_folders.run("a", self.work, self.command("a")), 0)
+        with store.tx() as tx:
+            tx.put("layout_room", "other", {"position": 2}, "layout_rooms")
+        self.assertTrue(step_folders.done(self.work, "a"))
+        with store.tx() as tx:
+            tx.remove("layout_room", "meta", "layout_rooms")
+        self.assertIn("layout_room", step_folders.why_not(self.work, "a"))
+        self.steps["a"] = self.steps["a"]._replace(single_keys=())
+        self.assertIn("declared input keys", step_folders.why_not(self.work, "a"))
+
     def test_three_steps_run_and_each_reads_through_its_links(self):
         self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
         self.assertEqual(self.ran(), ["a", "b", "c"])

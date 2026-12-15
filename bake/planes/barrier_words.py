@@ -40,6 +40,7 @@ import re
 
 from bake.inputs import readings_sides as rs  # noqa: E402
 from bake.inputs import room_reading as rr  # noqa: E402
+from bake.planes import landform_names
 from bake.shared import words as word_lists  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
@@ -87,10 +88,10 @@ KINDS = [
     ('cliff', r'cliff\w*|precipice\w*|sheer (?:rock|stone|face|wall)\w*|rock ?faces?|crags?|craggy'),
     ('chasm', r'chasms?|gorges?|ravines?|abyss|crevasses?|gully|gullies|drops? (?:off|away|sharply|down)|'
               r'sheer drop|steep drop|drops?|ledges?|pit|cracks?|fissures?'),
-    ('slope', r'slopes?|banks?|riverbanks?|embankments?|escarpments?|scarps?|inclines?|hillsides?|mounds?|dikes?|'
-              r'dykes?|levees?|rises?|ridges?'),
+    ('slope', r'slopes?|banks?|riverbanks?|embankments?|escarpments?|scarps?|inclines?|' + landform_names.noun('slope', 'hillside') + r'|mounds?|dikes?|'
+              r'dykes?|levees?|rises?|' + landform_names.noun('ridge', 'ridge')),
     ('rock', r'boulders?|rocks?|rocky|rubble|scree|stones|debris|outcrop\w*|slabs?|talus|granite'),
-    ('mountain', r'mountains?|peaks?|mountainside|hills?'),
+    ('mountain', r'mountains?|peaks?|mountainside|' + landform_names.noun('hill', 'hill')),
     ('ice', r'ice|icy|snow\w*|glaciers?'),
     ('marsh', r'marsh\w*|bogs?|boggy|swamp\w*|mire|quagmire|mud|muddy|reeds?|rushes|fens?'),
     ('water', r'rivers?|streams?|currents?|rapids|waters?|lakes?|pools?|sea|waves|torrent|brook|creek'),

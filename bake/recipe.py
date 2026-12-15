@@ -67,6 +67,7 @@ class Code(NamedTuple):
     writes: tuple = ()
     sources: bool | tuple = False
     data: tuple = ()
+    single_keys: tuple = ()
 
 
 GODOT_RUN = "run.sh"
@@ -191,11 +192,12 @@ RELEASE_STEPS = {
     "props": Code(sources=True, rows=("props",), entry="bake.props.transform_props",
                   reads=store_reads(transform_props.STEP),
                   writes=tuple(("store", kind) for kind in props_kinds.KINDS + ("props.code",))),
-    "3l": Code(sources=True, data=("data/world/rule_settings.json",), entry="bake.layout_rooms.transform_layout_rooms",
+    "3l": Code(sources=True, data=("data/world/rule_settings.json", "data/props/way_shapes.json", "data/props/ways.json",
+                                    "data/vocab/ground_colours.json", "data/vocab/space_kinds.json"), entry="bake.layout_rooms.transform_layout_rooms",
                reads=store_reads(transform_layout_rooms.STEP),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),
     "1t": Code(rows=("terrain_facts",), entry="bake.facts.terrain_facts",
-               sources=MAP, data=(FACTS_HAND,),
+               sources=MAP, data=(FACTS_HAND,), single_keys=(("layout_room", "meta"),),
                reads=AREA_READS + (("store", "layout_room"), ("store", "layout_elevation")),
                writes=(("store", "terrain_fact"), ("store", "terrain_fact_area"))),
     "3": Code(sources=True, entry="bake.edges.transform_edges",

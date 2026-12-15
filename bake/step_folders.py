@@ -263,13 +263,13 @@ def _kinds_since(seq):
         held.close()
 
 
-def _seqs(kinds):
+def _seqs(kinds, single_keys=()):
     from bake.shared import store
     if not kinds or not os.path.isfile(paths.bake_store()):
         return {kind: 0 for kind in kinds}
     held = store.Store(paths.bake_store(), create=False)
     try:
-        return held.reader().seqs(kinds)
+        return held.reader().seqs(kinds, single_keys)
     finally:
         held.close()
 
@@ -569,7 +569,8 @@ def check(work, tag, record=None, ran=None):
     done = {"format": FORMAT, "tag": tag, "store": _store_id(work), "code": (record or {}).get("code", {}), "static": static_sums(tag),
             "data": dict(static_data(tag), **(record or {}).get("data", {})), "knobs": manifest.knobs(),
             "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "undeclared_data_reads": loose, "inputs": _inputs(work, tag),
-            "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
+            "kinds": _seqs(sorted(read_kinds), _code(tag).single_keys), "single_keys": dict(_code(tag).single_keys),
+            "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
             "reads": [row for row in (record or {}).get("reads", ()) if row[1].split("/", 1)[0] in READ_ROOTS and not manifest.per_room_data(row[1], selected_map=selected_map)], "out": _tree_sums(out)}
     done["output_files"] = _output_files(out, done["out"])
     if ran is not None:
@@ -755,7 +756,7 @@ def linked_sums(work, tag):
 
 
 def _changed_inputs(tag, previous):
-    now = _seqs(sorted(previous))
+    now = _seqs(sorted(previous), _code(tag).single_keys)
     moved = {kind for kind in now if now[kind] != previous[kind]}
     transformer = recipe.TRANSFORMERS.get(_code(tag).entry)
     reads_piece = getattr(transformer, "reads_piece", None)
@@ -782,6 +783,8 @@ def why_not(work, tag, argv=None):
         return "its done.json is of format %s, not %d" % (held.get("format", 1), FORMAT)
     if held.get("store") != _store_id(work):
         return "another piece store"
+    if held.get("single_keys", {}) != dict(_code(tag).single_keys):
+        return "its declared input keys changed"
     if set(held["kinds"]) != set(kind_reads(tag)) or set(held["written"]) != set(kind_writes(tag)) or set(held["out"]) != set(file_writes(tag)):
         return "its declared inputs or outputs changed"
     if _code(tag).always:

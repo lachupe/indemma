@@ -457,11 +457,15 @@ class Tx:
             _note("r", kind)
         return out
 
-    def seqs(self, kinds):
-        """{kind: the highest seq of its rows, 0 for a kind with none}: what a run read of a kind is, unchanged while this is."""
+    def seqs(self, kinds, single_keys=()):
+        """Latest write or removal, restricted to one key for a kind whose reader names only that piece."""
         out = {}
+        limited = dict(single_keys)
         for kind in sorted(set(kinds)):
-            row = self.db.execute("SELECT MAX(seq) FROM piece WHERE kind=?", (kind,)).fetchone()
+            if kind in limited:
+                row = self.db.execute("SELECT MAX(seq) FROM piece WHERE kind=? AND key=?", (kind, limited[kind])).fetchone()
+            else:
+                row = self.db.execute("SELECT MAX(seq) FROM piece WHERE kind=?", (kind,)).fetchone()
             out[kind] = row[0] or 0
         return out
 

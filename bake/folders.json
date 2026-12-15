@@ -485,6 +485,7 @@
     "bake.layout_rooms.kinds",
     "bake.layout_rooms.layout_emit",
     "bake.layout_rooms.stair_pieces",
+    "bake.layout_rooms.portal_move",
     "bake.layout_rooms.seat_vertical",
     "bake.layout_rooms.transform_layout_rooms"
    ],
@@ -819,6 +820,7 @@
    "modules": [
     "bake.planes.abrupt_face",
     "bake.planes.barrier_words",
+    "bake.planes.landform_names",
     "bake.planes.blade_census",
     "bake.planes.building_fronts",
     "bake.planes.building_size",
