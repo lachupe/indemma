@@ -815,6 +815,31 @@ class TryAll(StepProject, unittest.TestCase):
             code = step_folders.try_all(self.work, lambda tag: self.command(tag, (scripts or {}).get(tag)), start, stop)
         return code, said.getvalue()
 
+    def test_release_processes_share_syntax_sums_across_steps_and_inherited_runs(self):
+        from bake.shared import code_ran
+        path = os.path.join(self.project, "calculation.py")
+        with open(path, "w") as handle:
+            handle.write("def solve(): return 42\n")
+
+        def check(*args):
+            return code_ran.sums([path], self.project)
+
+        def release(tag):
+            with mock.patch.object(step_folders, "run", side_effect=check), mock.patch.dict(code_ran._FILE_SUMS, {}, clear=True):
+                return step_folders.main(["run", tag, "--work", self.work, "--", "python3", path])
+
+        first = release("a")
+        with mock.patch.object(manifest, "source_bytes", side_effect=AssertionError):
+            self.assertEqual(release("b"), first)
+            previous, self.work = self.work, os.path.join(self.tmp, "next")
+            os.makedirs(self.work)
+            with mock.patch.object(step_folders, "_store_id", return_value="same"):
+                step_folders.inherit(self.work, previous)
+            self.assertEqual(release("c"), first)
+        with open(path, "w") as handle:
+            handle.write("def solve(): return 43\n")
+        self.assertNotEqual(release("a"), first)
+
     def test_fresh_run_inherits_completed_outputs_only_from_its_own_store(self):
         from bake import bake_store_driver
         with mock.patch("bake.inputs.ingest.ingest"), mock.patch.object(store_paths, "scratch", return_value=self.tmp):

@@ -1571,9 +1571,13 @@ def _store_id(work):
 
 def inherit(work, previous):
     """Start an empty release from the last successful run. The normal step checks still decide what runs."""
+    from bake.shared import code_ran
     identity = _store_id(work)
     if not identity or identity != _store_id(previous):
         return
+    sums = os.path.join(previous, code_ran.SOURCE_CACHE)
+    if os.path.isfile(sums):
+        shutil.copyfile(sums, os.path.join(work, code_ran.SOURCE_CACHE))
     for tag in order():
         if tag in OUTSIDE:
             continue
@@ -1718,7 +1722,9 @@ def main(argv=None):
     if a.what == "recalculate":
         return try_all(a.work, start=a.step or a.start, stop=a.step, map_path=a.map, cold=True, recalculate=True)
     if a.what == "run":
-        return run(a.tag, a.work, rest, a.from_run, a.manual_from)
+        from bake.shared import code_ran
+        with code_ran.source_cache(a.work):
+            return run(a.tag, a.work, rest, a.from_run, a.manual_from)
     if a.what == "try":
         return try_step(a.tag, a.work, a.from_run, a.map)
     if a.what == "try-all":

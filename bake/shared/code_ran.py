@@ -599,6 +599,7 @@ def kernel(path):
     saw([os.path.realpath(path)])
 
 
+SOURCE_CACHE = "source-sums.json"
 _FILE_SUMS = {}
 _SOURCE_SUMS = None
 
@@ -608,7 +609,7 @@ def source_cache(work):
     """Reuse Python syntax sums only for byte-identical source and the same normalizer, under the runner's bake lock."""
     global _SOURCE_SUMS
     from bake.shared import manifest, paths
-    path = os.path.join(work, "source-sums.json")
+    path = os.path.join(work, SOURCE_CACHE)
     with open(manifest.__file__, "rb") as handle:
         version = sys.version + hashlib.file_digest(handle, "sha256").hexdigest()
     old = paths.read_json(path, missing_ok=True, default={})
