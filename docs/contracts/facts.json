@@ -11187,10 +11187,10 @@
   },
   {
    "id": "render.atmosphere",
-   "sees": "whether the world renders with Classic linear lighting or Enhanced AgX tone mapping, subtle HDR bloom, Forward+ SSAO/SSR, sky ambient, soft shadows and outdoor aerial haze",
+   "sees": "active atmosphere, terrain lighting, contact shadows, reflections and bounce after applying explicit choices and renderer limits",
    "stage": "runtime: lighting",
-   "owner": "src/runtime/render/graphics_settings.gd:apply_atmosphere",
-   "record": "user://renderer.cfg [indemma] atmosphere",
+   "owner": "src/runtime/render/graphics_settings.gd:lighting_for",
+   "record": "user://renderer.cfg [indemma] atmosphere, land_light and light_*",
    "readers": [
     "src/runtime/render/map_lighting.gd",
     "src/runtime/world/land_bake.gd",

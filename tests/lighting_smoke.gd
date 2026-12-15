@@ -734,6 +734,21 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	check(lighting.environment.fog_mode == Environment.FOG_MODE_DEPTH
 		and lighting.environment.fog_aerial_perspective > 0.0 and lighting.environment.fog_density > 0.0,
 		"enhanced atmosphere adds subtle aerial depth haze outdoors")
+	GraphicsSettings.set_live_lighting("ssao", false)
+	GraphicsSettings.set_live_lighting("ssr", false)
+	GraphicsSettings.set_live_land_light("map")
+	lighting.refresh_lighting()
+	lighting.advance(0.0)
+	check(lighting.environment.glow_enabled and not lighting.environment.ssao_enabled and not lighting.environment.ssr_enabled
+		and lighting.environment.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR and not lighting.flat_light()["natural"]
+		and GraphicsSettings.effective_land_light() == "map", "the runtime, land shader and ambient source respect Enhanced overrides")
+	for key: String in ["light_ssao", "light_ssr", "land_light"]:
+		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], null)
+	lighting.refresh_lighting()
+	lighting.advance(0.0)
+	check(lighting.land_natural and lighting.environment.ambient_light_source == Environment.AMBIENT_SOURCE_BG
+		and lighting.environment.ssr_enabled == (RenderPath.method() == "forward_plus")
+		and lighting.environment.ssao_enabled == (RenderPath.method() == "forward_plus"), "removing overrides restores renderer defaults")
 	lighting.enter(catalogue, overlay, "4", true)
 	check(lighting.environment.fog_aerial_perspective == 0.0 and lighting.environment.fog_density > 0.0,
 		"underground keeps rock haze rules under enhanced atmosphere")

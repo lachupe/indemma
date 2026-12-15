@@ -203,6 +203,12 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
 - Players can rebind command line shortcuts and camera gestures. Starter files teach door commands and
   group chat. Players can import personal rules for all characters or just the current character.
   See [ADR 0359](../adr/0359-personal-rules-are-player-imports-and-starter-controls-are-editable.md).
+- The world should read as a living, hand-painted atlas. Group detail progressively with distance
+  ([ADR 0373](../adr/0373-a-living-hand-painted-atlas-changes-artistic-treatment-with-viewing-di.md)).
+  Use proofread zone and location briefs, repeated place passes and player findings
+  ([ADR 0374](../adr/0374-zones-and-places-get-proofread-art-briefs-and-repeated-looksmaxing-rou.md)).
+- Lighting and shadow controls show the active result and explain performance costs
+  ([ADR 0372](../adr/0372-graphics-shows-the-active-lighting-and-shadow-choices-and-explains-the.md)).
 - First-run graphics settings depend on hardware and adapter overrides. See the
   [renderer selection rules](../renderer-choice.md). Default render resolution
   is now 100% on every adapter; automatic 75% is superseded. Respect explicit
