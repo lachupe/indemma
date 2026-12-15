@@ -38,3 +38,6 @@ tests/test_import_cache.py
 
 Use the existing package lock path and BAKE_LOCK override. This is a tooling constraint with no game facts.
 See the queue791215a landing log, step 6w and board report e70140241427. Use temporary checkouts for regression tests.
+
+The guard landed in d54c0bcb6b via 9bac517e3c and 6dc6fd3501 without the landing trailer.
+The follow-up verifies lock release on an exceptional cleanup exit and supplies the missing ticket link.
