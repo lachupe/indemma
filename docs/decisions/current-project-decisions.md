@@ -10,6 +10,12 @@ This page summarizes [accepted decisions](../adr/INDEX.md). Follow amendments at
 Check open work in the [ticket tracker](../agents/issue-tracker.md) and implementation boundaries
 in [contracts](../contracts/README.md). Preserve task IDs when recording a change.
 
+## Streaming during play
+
+[ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)
+shares available scenery time by proximity and waiting age. Commands and text retain priority.
+See the [Performance track](../plan/room-build-track.md#runtime-streaming) for order and evidence.
+
 ## Durable coordinator and status (2026-12-15)
 
 [ADR 0368](../adr/0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md): the persistent board service

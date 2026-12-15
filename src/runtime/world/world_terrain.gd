@@ -374,9 +374,13 @@ func ring0_cut_frame() -> void:
 	if ring0_tiles != null:
 		var ground: GroundHeight = near_ground()
 		ring0_tiles.use_ground(ground, Vector2(origin.x, -origin.y) * Grid.SIZE)
-		var started: int = Time.get_ticks_usec()
-		ring0_tiles.build_step(started + FrameBudget.left_now(Ring0TilesScript.BUILD))
-		FrameBudget.charge(Ring0TilesScript.BUILD, Time.get_ticks_usec() - started)
+		if ring0_tiles.waiting():
+			var budget: FrameBudget = FrameBudget.shared()
+			var left: int = budget.take(Ring0TilesScript.BUILD, MapWindow.PRIORITY_FILL) if budget != null else FrameBudget.SLICE_CAP_USEC
+			if left > 0:
+				var started: int = Time.get_ticks_usec()
+				ring0_tiles.build_step(started + left)
+				FrameBudget.charge(Ring0TilesScript.BUILD, Time.get_ticks_usec() - started)
 	var standing: GroundHeight = near_ground()
 	if standing != null:
 		standing.ring0_tiled = ring0_tiles != null

@@ -29,7 +29,7 @@ class Tail:
 		if window.layout_pending or window.catalogue == null or window.stepped_now():
 			return
 		var started: int = Time.get_ticks_usec()
-		var left: int = window.budget.take(MapWindow.FILL, MapWindow.PRIORITY_FILL)
+		var left: int = window.budget.take(&"fill.ahead")
 		if left <= 0:
 			return
 		window.budget.open(&"fill.ahead")

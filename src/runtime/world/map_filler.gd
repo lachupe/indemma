@@ -327,10 +327,9 @@ func took(posed: Dictionary, chunk: Vector2i) -> void:
 
 func take_posed() -> void:
 	var budget: FrameBudget = FrameBudget.shared()
-	var taken: int = 0
-	while true:
+	while _jobs.pending() > 0:
 		var left: int = budget.take(&"map_filler.take", 1) if budget != null else 0
-		if left <= 0 and (taken > 0 or (budget != null and budget.pacing.online)):
+		if budget != null and left <= 0:
 			return
 		if budget != null:
 			budget.open(&"map_filler.take")
@@ -339,7 +338,6 @@ func take_posed() -> void:
 			budget.close_spent(left <= 0)
 		if got == 0:
 			return
-		taken += 1
 
 func forget_asked() -> void:
 	_jobs.bump(JOBS)

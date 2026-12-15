@@ -10,6 +10,7 @@ func _initialize() -> void:
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	await check_slice()
+	check_turns()
 	check_adaptive_play()
 	await check_text_turn()
 	await check_watched()
@@ -32,6 +33,44 @@ func fresh() -> FrameBudget:
 	var budget := FrameBudget.new()
 	budget.log_path = folder.path_join("frames.jsonl")
 	return budget
+
+func check_turns() -> void:
+	var turns := preload("res://src/runtime/core/stream_turns.gd").new()
+	var queues: Array[StringName] = [&"kit.swap", &"distant", &"fill", &"land.ring0", &"fill.warm"]
+	var priorities: Array[int] = [1, 3, 0, 1, 4]
+	var grants: Dictionary[StringName, int] = {}
+	var first: Array[StringName] = []
+	for frame: int in 60:
+		turns.advance(frame)
+		var left: int = 1000
+		for i: int in queues.size():
+			var owner: StringName = queues[i]
+			var got: int = turns.offer(owner, priorities[i], left)
+			if got > 0:
+				grants[owner] = int(grants.get(owner, 0)) + 1
+				first.append(owner)
+				left -= got
+		check(left == 0, "a ready queue uses each available turn without double spending")
+	check(first.size() == 60 and first[1] == &"fill", "the body beats distant work on a simultaneous miss")
+	for owner: StringName in queues:
+		check(int(grants.get(owner, 0)) >= 5, "continuous demand gets turns for %s" % owner)
+	turns.advance(61)
+	turns.measure(&"tile", 20000)
+	turns.offer(&"tile", 1, 0)
+	turns.advance(62)
+	check(turns.offer(&"early", 0, 4000) == 1000, "even an expensive queue reserves at most three milliseconds")
+	check(turns.offer(&"tile", 1, 0) == 0, "a reservation cannot bypass a zero play allowance")
+	turns.advance(63)
+	check(turns.offer(&"tile", 1, 2300) == 2300 and turns.offer(&"late", 2, 1900) == 1900, "unused time returns immediately")
+	turns.offer(&"obsolete", 1, 0)
+	turns.advance(64)
+	turns.advance(65)
+	check(turns.offer(&"early", 0, 12000) == 12000, "a vanished queue cannot hold subsequent frames")
+	turns.sample(3100, 2000)
+	turns.sample(400, 2000)
+	var report: Dictionary = turns.take_stats()
+	check(report.wait_frames > 0 and report.stream_over_us == 1100, "report wait and peak overrun independently")
+	check(turns.take_stats().wait_frames == 0 and turns.take_stats().stream_over_us == 0, "reset scheduling peaks after sampling")
 
 func check_slice() -> void:
 	var budget: FrameBudget = fresh()

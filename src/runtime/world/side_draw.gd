@@ -137,17 +137,21 @@ func _process(_delta: float) -> void:
 			follow_body(window.current)
 			follow_inside(window.inside_room())
 			FrameBudget.end(&"side_draw.follow")
-			if _kits.looks_waiting() and not window.budget.yield_scenery():
-				var started: int = Time.get_ticks_usec()
-				FrameBudget.begin(&"side_draw.looks")
-				_kits.build_looks(pieces, started + FrameBudget.left_now(&"side_draw.looks"))
-				FrameBudget.end(&"side_draw.looks")
-				FrameBudget.charge(&"side_draw.looks", Time.get_ticks_usec() - started)
-			if not window.budget.yield_scenery():
+			if _kits.looks_waiting():
+				var looks_left: int = window.budget.take(&"side_draw.looks", MapWindow.PRIORITY_FILL)
+				if looks_left > 0:
+					var started: int = Time.get_ticks_usec()
+					FrameBudget.begin(&"side_draw.looks")
+					_kits.build_looks(pieces, started + looks_left)
+					FrameBudget.end(&"side_draw.looks")
+					window.budget.spent(&"side_draw.looks", Time.get_ticks_usec() - started)
+			var centre := Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE)
+			var needed: bool = _near_pending or centre != _here or _reach != reach_now() or not _asked.is_empty() or not _rebuild.is_empty()
+			var near_left: int = window.budget.take(&"side_draw.near", MapWindow.PRIORITY_FILL if needed else -1)
+			if near_left > 0:
 				var near_at: int = Time.get_ticks_usec()
-				build_near(Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE), TILES_PER_FRAME)
-				if window.budget.pacing.online:
-					FrameBudget.charge(&"side_draw.near", Time.get_ticks_usec() - near_at)
+				build_near(centre, TILES_PER_FRAME, near_at + near_left)
+				window.budget.spent(&"side_draw.near", Time.get_ticks_usec() - near_at)
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
 			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
@@ -354,15 +358,18 @@ func building() -> bool:
 	return not _asked.is_empty() or not _rebuild.is_empty() or (visible and not waiting().is_empty())
 
 func forget_asked() -> void:
+	_near_pending = true
 	_jobs.bump(JOBS)
 	_asked.clear()
 
 func reach_now() -> float:
 	return DrawReach.far_reach(detail, DrawReach.in_eyes())
 
-func build_near(here: Vector2, most: int) -> void:
-	var paced: bool = attached != null and attached.budget.pacing.online
-	var until: int = Time.get_ticks_usec() + attached.budget.take(&"side_draw.near") if paced else -1
+var _near_pending: bool = true
+
+func build_near(here: Vector2, most: int, until: int = -1) -> void:
+	var paced: bool = until >= 0
+	_near_pending = true
 	var reach: float = reach_now()
 	var half: float = SidePieces.TILE * 0.5
 	FrameBudget.begin(&"side_draw.free")
@@ -392,9 +399,11 @@ func build_near(here: Vector2, most: int) -> void:
 				ask_tile(tile)
 	if not async:
 		var near: Array[Vector4i] = waiting()
+		_near_pending = near.size() > most
 		near.sort_custom(func(a: Vector4i, b: Vector4i) -> bool: return centre_of(a).distance_to(here) < centre_of(b).distance_to(here))
 		for k: int in range(mini(most, near.size())):
 			if paced and Time.get_ticks_usec() >= until:
+				_near_pending = true
 				return
 			build_tile(near[k])
 		return
@@ -402,6 +411,7 @@ func build_near(here: Vector2, most: int) -> void:
 	for tile: Vector4i in waiting():
 		if not _asked.has(tile):
 			missing.append(tile)
+	_near_pending = not missing.is_empty()
 	missing.sort_custom(func(a: Vector4i, b: Vector4i) -> bool: return centre_of(a).distance_to(here) < centre_of(b).distance_to(here))
 	for k: int in range(mini(maxi(most * ASKED_PER_TILE - _asked.size(), 0), missing.size())):
 		if paced and Time.get_ticks_usec() >= until:

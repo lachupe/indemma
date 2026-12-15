@@ -160,6 +160,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0361 — Try native unpacking for room tile meshes](0361-try-native-unpacking-for-room-tile-meshes.md) · accepted · perf, native
 - [0363 — Judge streaming by play responsiveness and visible detail together](0363-judge-streaming-by-play-responsiveness-and-visible-detail-together.md) · accepted · perf, input, streaming
 - [0364 — Give commands and text first use of each frame and pace scenery for combat](0364-give-commands-and-text-first-use-of-each-frame-and-pace-scenery-for-co.md) · accepted · perf, input, streaming, combat
+- [0369 — Share spare scenery time across waiting queues without delaying play](0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md) · accepted · perf, streaming, rooms
 
 ## Land, layout and sides
 
@@ -451,7 +452,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301, 0342
 - **pandora**: 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0316, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0361, 0363, 0364
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0316, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0361, 0363, 0364, 0369
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -470,7 +471,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
 - **roofs**: 0174, 0259, 0334
-- **rooms**: 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325, 0329, 0334
+- **rooms**: 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325, 0329, 0334, 0369
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145, 0297, 0327
 - **security**: 0207
@@ -487,7 +488,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **spending**: 0026, 0058, 0111, 0112
 - **start-up**: 0209, 0242, 0243, 0269, 0292, 0298, 0307, 0309, 0319, 0333
 - **store**: 0024, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0350
-- **streaming**: 0244, 0313, 0316, 0317, 0325, 0329, 0363, 0364
+- **streaming**: 0244, 0313, 0316, 0317, 0325, 0329, 0363, 0364, 0369
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290

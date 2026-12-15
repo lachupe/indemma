@@ -195,7 +195,7 @@ static func poll() -> void:
 		if _s.arrived.is_empty():
 			return
 	var started: int = Time.get_ticks_usec()
-	var left: int = FrameBudget.left_now(SWAP)
+	var left: int = budget.take(SWAP, 1 if not _s.arrived.is_empty() or not _s.flight.is_empty() else -1) if budget != null else FrameBudget.SLICE_CAP_USEC
 	if left <= 0:
 		return
 	if paced:

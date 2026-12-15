@@ -35,12 +35,13 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 			place(key)
 	if file == null or window == null or not file.frames.has(frame):
 		return
-	if window.budget.yield_scenery():
-		return
 	if _shapes.size() < file.formation_kinds.size():
+		var left: int = window.budget.take(&"cave_formations.shapes", MapWindow.PRIORITY_FILL)
+		if left <= 0:
+			return
 		var started: int = Time.get_ticks_usec()
 		FrameBudget.begin(&"cave_formations.shapes")
-		make_shapes(started + FrameBudget.left_now(&"cave_formations.shapes"))
+		make_shapes(started + left)
 		FrameBudget.end(&"cave_formations.shapes")
 		FrameBudget.charge(&"cave_formations.shapes", Time.get_ticks_usec() - started)
 	if _shapes.size() == file.formation_kinds.size() and not window.budget.yield_scenery():

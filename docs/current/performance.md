@@ -29,6 +29,15 @@ Current state, every load test and every change: [perf/progress.md](../perf/prog
 | `tools/headless_gpu_run.sh` | runs a probe on a chosen GPU off screen (cage or Xvfb), with the GPU's clock and load in `gpu.csv` |
 | `tests/ring0_tiles_smoke.gd`, `tests/float_smoke.gd`, `tests/graphics_settings_smoke.gd` | the tiles whole and crack-free; where figures stand on both meshes; the rows |
 
+## Waiting scenery
+
+FrameBudget lends time left by the preceding queue immediately. A queue asking for work with
+a priority and receiving zero can reserve a turn next frame. One frame of waiting offsets
+one priority level. The reservation follows a smoothed charge bounded to 1–3 ms, always inside
+the available time. Only one reservation is active. It ends on an offer or expires after a
+frame without demand. The first call still goes to land while the horizon is building. The
+ladder keeps its body-first ordering. An offer does not prove that the job finished.
+
 ## Adaptive scenery budget
 
 While connected, the link polls before MapWindow, which flushes queued console rendering and
@@ -75,6 +84,8 @@ These records contain counts, state flags and timings. They omit commands and ou
 | `text_us` | First nonempty terminal output signal in a frame to post-draw, worst in the interval. This measures a draw opportunity. Text may be filtered, buffered or off screen. |
 | `poll_gap_us` | Longest gap between main thread link polls. This includes the normal frame period. |
 | `packages`, `output_chars`, `backlogs` | Packages entering decode, terminal characters and reports of more packages waiting. Divide by the actual span for rates. |
+| `wait_frames`, `wait_queue` | Longest continuous wait for a positive offer among participating queues and the queue name. Counts frames since a denial. |
+| `stream_over_us` | Largest positive difference between charged scenery time and its frame allowance during the interval. |
 | `held_us`, `stream_us`, `budget_us` | Peak main thread held time, peak charged streaming time and the allowance on that streaming frame. Peaks can occur on different frames. |
 
 A timing of -1 means no sample. Combat and scenery are snapshots at the interval end.
