@@ -77,3 +77,4 @@ class Dispatch(unittest.TestCase):
         self.assertIn("request", status_dispatch.signals([event, ack], []))
         resolved = {"kind": "message_state", "at": event["at"], "of": event["id"], "state": "done"}
         self.assertNotIn("request", status_dispatch.signals([event, ack, resolved], []))
+        self.assertNotIn("request", status_dispatch.signals([event, resolved], []))
