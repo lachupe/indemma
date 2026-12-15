@@ -719,12 +719,16 @@ func backdrop_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: Ma
 	check(travelled[travelled.size() - 1] > 0.95 and presence[presence.size() - 1] > 0.95,
 		"sky: within two seconds the open sky is there: %.2f, dome %.2f" % [travelled[travelled.size() - 1], presence[presence.size() - 1]])
 
+func contact_profile(environment: Environment) -> Vector4:
+	return Vector4(environment.ssao_radius, environment.ssao_intensity, environment.ssao_power, environment.ssao_light_affect)
+
 func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	GraphicsSettings.set_live_atmosphere("enhanced")
 	lighting.refresh_lighting()
 	lighting.enter(catalogue, overlay, "1", true)
 	lighting.frame(20.0)
 	lighting.advance(0.0)
+	var enhanced_contact := contact_profile(lighting.environment)
 	check((lighting.environment.ssao_light_affect > 0.0) == lighting.environment.ssao_enabled, "enhanced contact shadows reach lit surfaces only when active")
 	check(lighting.atmosphere_enhanced and lighting.land_natural, "enhanced atmosphere enables natural sky-lit ground")
 	check(lighting.environment.tonemap_mode == Environment.TONE_MAPPER_AGX and lighting.environment.glow_enabled,
@@ -751,6 +755,8 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	check(lighting.land_natural and lighting.environment.ambient_light_source == Environment.AMBIENT_SOURCE_BG
 		and lighting.environment.ssr_enabled == (RenderPath.method() == "forward_plus")
 		and lighting.environment.ssao_enabled == (RenderPath.method() == "forward_plus"), "removing overrides restores renderer defaults")
+	check(contact_profile(lighting.environment).is_equal_approx(enhanced_contact),
+		"removing the contact shadow override restores Enhanced shading on this renderer")
 	lighting.enter(catalogue, overlay, "4", true)
 	check(lighting.environment.fog_aerial_perspective == 0.0 and lighting.environment.fog_density > 0.0,
 		"underground keeps rock haze rules under enhanced atmosphere")
