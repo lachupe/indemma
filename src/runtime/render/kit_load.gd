@@ -188,9 +188,13 @@ static func _auto_poll() -> void:
 static func poll() -> void:
 	if mode != Mode.PLAY or (_s.flight.is_empty() and _s.arrived.is_empty() and _s.held.is_empty()):
 		return
-	var started: int = Time.get_ticks_usec()
 	var budget: FrameBudget = FrameBudget.shared()
 	var paced: bool = budget != null and budget.pacing.online
+	if not paced:
+		_read_completed(Time.get_ticks_msec(), -1)
+		if _s.arrived.is_empty():
+			return
+	var started: int = Time.get_ticks_usec()
 	var left: int = FrameBudget.left_now(SWAP)
 	if left <= 0:
 		return
@@ -198,12 +202,11 @@ static func poll() -> void:
 		left = ceili(left * 0.5)
 	var until: int = started + left
 	FrameBudget.begin(SWAP)
-	var scan_until: int = until if _s.arrived.is_empty() else started + ceili(left * 0.5)
-	_read_completed(Time.get_ticks_msec(), scan_until if paced else -1)
-	if not paced:
-		until = Time.get_ticks_usec() + left
+	if paced:
+		var scan_until: int = until if _s.arrived.is_empty() else started + ceili(left * 0.5)
+		_read_completed(Time.get_ticks_msec(), scan_until)
 	while not _s.arrived.is_empty() and Time.get_ticks_usec() < until:
-		_deliver(until)
+		_deliver(until if paced else -1)
 	FrameBudget.charge(SWAP, Time.get_ticks_usec() - started)
 	FrameBudget.end(SWAP)
 
