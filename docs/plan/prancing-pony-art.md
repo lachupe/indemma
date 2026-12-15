@@ -33,3 +33,26 @@ The square invites you in. The front room gives you a choice. A traveller lookin
 5. **Player walk.** Ask someone familiar with the Pony to find lodging, the notice board and the quieter game room. Ask where the entrance felt ambiguous or a familiar detail was missing. Retain the exact observation and show the same view after addressing it.
 
 At a distance, keep the roof group, open square and change of road direction. In the street, preserve the board, moving water and entrance. Close up, let the blue wall, clock, painting, mugs and chess pieces repay a second look.
+
+## First playable building
+
+The model came from the image library entry `men/buildings/prancing-pony-front`. Compare its proportions at playing zoom. The long ridge runs along the street. The porch breaks the eaves over the entrance at the east end of the three-room frontage. Adjust the spacing of windows and dormers to the real rooms. The fire in the Lounge gives the chimney a place to stand.
+
+```text
+North ↑
+outside inn    Common Room      Lodging Foyer
+                    |                 |
+Game Room ─────── Lounge ─────── Front Room       Stable
+                                      |              |
+Old East Road ─ Old East Road ─ Sign and fountain ─ Cobble Street
+```
+
+Check the corner north of the Game Room from Hill Road. Keep the burrow approach clear. Check the stable from Cobble Street and the front room's east windows. Inspect the baked building groups where the stable touches the inn. ADR 0334 joins adjacent roofed cells inside instances. Resolve any accidental grouping at the building definition before drawing the roof. Keep the wall closed between buildings.
+
+### Order of work
+
+1. Reproduce FIX.1174, the visible interior walls, with the original shell. Keep a second miniature as a lasting check.
+2. Use FIX.1172 and MAPEDIT.1450 to recover the five floors, real openings and uninterrupted player scale. Walk each route before adding ornament.
+3. Fit the FEAT.633 house kit to the long street wall, continuous roof, return around the back and recessed corner. Compare first in plain daylight with the sign, fountain and stable in view. Show this view for the first visual decision.
+4. Walk through the porch. Cut away the upper structure together, keep the street wall of the neighbouring stable intact and restore the whole roof on departure. A visible upper storey adds no navigable floor.
+5. Check each room against the table above. Repeat at dusk with the street lamp, lounge fire and window light. Test the reverse approach from the stable as well as the road.
