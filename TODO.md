@@ -66,6 +66,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.600](docs/tasks/backlog/features/FEAT.600.md) Story-off settle input and rectangle census as pieces (4) (open, P1)
 - [FEAT.601](docs/tasks/backlog/features/FEAT.601.md) Answer uncached land faces in Python (6e) (open, P1)
 - [FEAT.603](docs/tasks/backlog/features/FEAT.603.md) One ground and tree producer for room tiles (8t) (open, P1)
+- [FEAT.627](docs/tasks/backlog/features/FEAT.627.md) Reconcile ticket assignments in the status service and return failed checks to the backlog (open, P1)
 - [FIX.96](docs/tasks/backlog/fixes/FIX.96.md) A dark vertical line down the cliff and a long spike out of the slope on the Grey Mountains climb (open, P1)
 - [FIX.121](docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1)
 - [FIX.371](docs/tasks/backlog/fixes/FIX.371.md) Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: need… (open, P1)
@@ -73,8 +74,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.537](docs/tasks/backlog/fixes/FIX.537.md) One wall dressing per complex (Blue Mountains) (open, P1)
 - [FIX.538](docs/tasks/backlog/fixes/FIX.538.md) Remove the rock plinth under way-in pieces: the bake seats every piece, the game adds no foot (open, P1)
 - [FIX.570](docs/tasks/backlog/fixes/FIX.570.md) Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white bould… (open, P1)
-- [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 
-Showing 66 of 183. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 184. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3372 records; blocked=2; done=1994; needs-review=3; needs-verification=183; open=943; parked=20; superseded=227.
+Accounting: 3372 records; blocked=2; done=1995; needs-review=3; needs-verification=181; open=944; parked=20; superseded=227.
