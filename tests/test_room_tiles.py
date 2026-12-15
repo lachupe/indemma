@@ -90,6 +90,58 @@ class RoomTilesStore(unittest.TestCase):
         self.assertEqual(made.asks[ten[4]:ten[4] + ten[5]], [(1, False, "north", 10, pack.NO_ROOM_ID)])
         self.assertEqual(len(pack.read_tile(made.tile(ten[1]), variant=True)[pack.PLACEMENTS][0]["position"]), 3)
 
+    def test_a_prop_only_room_queues_its_readers_without_a_world_scan(self):
+        fact = {"id": "11", "look": {"props": ["lamp"]}}
+        with self.store.tx() as tx:
+            tx.put(produce.FACT, "mume:11", fact, "rooms")
+            tx.put(kinds.IN, "11|props", {"key": "mume:11", "shape": produce.shape(fact)}, produce.STEP)
+            tx.put(kinds.IN, "12|trees.full", {"reads": ["11"]}, produce.STEP)
+            tx.put(kinds.IN, "13|props", {"reads": ["14"]}, produce.STEP)
+            produce.finish(tx, produce.STEP, "initial:file", tx.seq_now(), True)
+        with self.store.tx() as tx:
+            tx.put(produce.FACT, "mume:11", dict(fact, look={"props": ["mailbox"]}), "rooms")
+        with self.store.tx() as tx, patch.object(Tx, "all", side_effect=AssertionError):
+            scope, _ = produce.select(tx, produce.STEP, "initial:edit")
+            self.assertEqual(scope, {"11", "12"})
+
+    def test_first_prop_on_an_empty_room_uses_field_history_and_rejects_shape_changes(self):
+        fact = {"id": "11", "look": {}}
+        with self.store.tx() as tx:
+            tx.put(produce.FACT, "mume:11", fact, "rooms", fields=True)
+            tx.put(kinds.IN, "12|props", {"reads": ["11"]}, produce.STEP)
+            produce.finish(tx, produce.STEP, "initial:file", tx.seq_now(), True)
+        with self.store.tx() as tx:
+            tx.put(produce.FACT, "mume:11", dict(fact, look={"props": ["lamp"]}), "rooms", fields=True)
+        with self.store.tx() as tx, patch.object(Tx, "all", side_effect=AssertionError):
+            self.assertEqual(produce.select(tx, produce.STEP, "initial:edit")[0], {"11", "12"})
+            tx.put(produce.FACT, "mume:11", dict(fact, terrain="FOREST"), "rooms", fields=True)
+            self.assertIsNone(produce.select(tx, produce.STEP, "initial:edit")[0])
+
+    def test_props_without_ground_repack_only_the_changed_tile_and_remove_the_last_pose(self):
+        def place(x):
+            return {"props": {"stamp": str(x), "emit": game_file.encode({"lamp": {"x": x}}, native=True)}}
+
+        self.rooms[1]["families"] = place(2)
+        _, _, original = self.bake(self.rooms)
+        self.assertEqual(original.room(11)[3], kinds.FAMILY_BITS["props"])
+        self.assertEqual(self.bake(self.rooms)[0], 0)
+        self.rooms[1]["families"] = place(4)
+        redone, written, result = self.bake(self.rooms)
+        self.assertEqual(redone, 1)
+        self.assertTrue(written)
+        row = result.room(11)
+        records, batches = pack.read_tile(result.tile(row[1]), variant=True)[pack.GEOMETRY]
+        self.assertFalse(batches)
+        slots = game_file.decode(records[row[2]])
+        self.assertEqual(game_file.decode(slots[kinds.FAMILIES.index("props")]), {"lamp": {"x": 4}})
+        self.assertEqual(self.bake(self.rooms)[0], 0)
+        del self.rooms[1]
+        redone, written, result = self.bake(self.rooms)
+        self.assertEqual(redone, 1)
+        self.assertTrue(written)
+        self.assertNotIn(11, [room[0] for room in result.rooms])
+        self.assertIsNone(self.store.reader().get_bytes(kinds.PROPS, "11"))
+
     def test_a_tile_s_keys_are_its_own(self):
         _, _, made = self.bake(self.rooms)
         twelve = made.room(12)
@@ -324,7 +376,7 @@ class RoomTilesStore(unittest.TestCase):
                 tx.put("frame", "p", {"kind": "portal", "rooms": {"10": [1], "11": [2]}}, "edges")
                 tx.put(kinds.IN, "10|ground", {"frame": "p", "key": key}, "test")
                 tx.put(kinds.IN, "12|ground", {"reads": ["11"]}, "test")
-                tx.put_bytes(kinds.GROUND, "11", self.rooms[1]["families"]["ground"]["emit"], "test")
+                tx.put_bytes(kinds.PROPS, "11", b"stored pose", "test")
                 produce.finish(tx, produce.STEP, produce.proof(tx, self.folder, CODE, DATA), tx.seq_now(), True)
             with self.store.tx() as tx:
                 tx.put("entry", name, {"local": [2, 2, 1]}, "map", fields=True)
@@ -336,8 +388,8 @@ class RoomTilesStore(unittest.TestCase):
             proof = produce.proof(tx, self.folder, CODE, DATA)
             scope, _ = produce.select(tx, produce.STEP, proof)
             self.assertEqual(scope, {"10", "11", "12"})
-            plans = produce.saved_plans(tx, scope, tx.step(produce.STEP)["seen"], {"11|ground": "a11", "10|ground": "a10"})
-            self.assertEqual(set(plans), {"11"})
+            plans = produce.saved_plans(tx, scope, tx.step(produce.STEP)["seen"], {"11|props": "a11", "10|props": "a10"})
+            self.assertEqual(plans, {"11": b"stored pose"})
             self.assertIsNone(produce.select(tx, produce.STEP, produce.proof(tx, self.folder, "changed", DATA))[0])
             inputs["height.bin"] = "different"
             self.assertIsNone(produce.select(tx, produce.STEP, produce.proof(tx, self.folder, CODE, DATA))[0])

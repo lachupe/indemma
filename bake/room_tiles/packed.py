@@ -57,6 +57,8 @@ def tile_bytes(rooms, read):
                 trees = game_file.decode(read(kinds.TREES, "%s|%s" % (room, kit)))
                 slots[1 + k] = bytes(trees["record"])
                 groups += placement_groups(trees["rows"], index, names)
+        if "props" in families:
+            slots[kinds.FAMILIES.index("props")] = read(kinds.PROPS, room)
         records[index] = game_file.encode(slots, native=True)
     sections = {pack.KEYS: pack.pack_keys(materials, names), pack.GEOMETRY: pack.pack_geometry(batches, records)}
     if groups:
@@ -86,12 +88,12 @@ def room_row(d, room):
 def changed_rooms(d):
     if d.keys(kinds.IN) is ALL:
         return {key.split("|", 1)[0] for key in d.held(kinds.IN)} | set(d.held(kinds.TILE_OF)), set()
-    payloads = {key.split("|", 1)[0] for kind in (kinds.GROUND, kinds.TREES) for key in d.keys(kind)}
+    payloads = {key.split("|", 1)[0] for kind in kinds.PAYLOADS for key in d.keys(kind)}
     return {key.split("|", 1)[0] for key in d.keys(kinds.IN)} | payloads, payloads
 
 
 def run(store, say=print):
-    d = Dirty(STEP, [kinds.IN, kinds.GROUND, kinds.TREES], store=store, own_line=True)
+    d = Dirty(STEP, [kinds.IN, *kinds.PAYLOADS], store=store, own_line=True)
     try:
         if kinds.forced():
             d.all = True

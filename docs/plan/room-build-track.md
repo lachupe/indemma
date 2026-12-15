@@ -53,7 +53,9 @@ one-room edit comparison. The coordinator keeps these branches out of that compa
    host order to resolve static placements per room. Begin with wall fixtures including lamps. Keep the order and
    occupied footprints of neighbouring items when migrating a family. Export stable item and model keys, local
    transforms, material and interaction data. Check for identical placement, picking and discovery, including an
-   edited room and its affected neighbours. Delete the corresponding live placement as each family switches.
+   edited room and its affected neighbours. Retain the same solver for live edits. Skip the search for a matching baked pose.
+   The user confirmed this on 2026-12-15. Reuse the room queue, indexed readers, stamps and parallel shards.
+   Compare a cold run, an unchanged run and a single edit in a private store.
    Reconcile the older `perf/36-props` experiment against current inputs before reuse.
 3. **Warm-up and creation (PERF.36).** Derive a deduplicated model list from the actual placements in the arrival
    room and its nearest visible exits. Preserve the existing entrance priority (ADR 0329). Measure first playable

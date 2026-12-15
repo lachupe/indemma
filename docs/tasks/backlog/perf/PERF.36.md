@@ -6,6 +6,9 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "Perf session"
+stage: "gate"
+branch: "perf/36-final-placements"
+assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-15T21:24:05Z"}
 ---
 
 # PERF.36 — Baked room geometry as streamed tiles: one tile store and loader for caves, rooms and interiors
@@ -239,3 +242,30 @@ before extending this representation. PERF.113 covers the tile read itself.
 ## Current work 2026-12-15
 
 The approach plans through `d28cc872c5` and PERF.108 index through `a9b5ef3028` are on main. Performance retains the holds on `perf/36-props` and `perf/36-props-bake`. Check one room with matching world and native library, then measure detail arrival and blocked frames before extending placement.
+
+### Final prop placement, 2026-12-15
+
+The user wants placement decisions made during the bake, retaining runtime placement for live edits.
+Use the store and change detection, parallelize production and minimize work for a small edit. Prefer Python.
+Keep the existing Python queue, store transactions and export. Use shared placement math in the existing
+headless shards to preserve the editor's random sequence. Check final poses, occupied space, openings,
+edit invalidation, picking metadata and the amount of work after one change. The seven laptop bypass
+runs reproduced the long draw stall even with props disabled. This change targets routine room work.
+
+Step 8t now saves a selected slot instead of a list of candidates. A prop record has its own stamp and
+slot in the existing tile, including rooms without ground. The Python queue handles look changes through
+any existing family, or through look-only field history for the first prop in a previously empty room.
+It also queues indexed readers. Unknown history and structural changes retain the conservative rebuild.
+Step 8tp repacks changed tiles. No alternate Python implementation of placement math is needed.
+
+Supported slots include pins, exact wall and floor anchors, edges, quadrants, corners, approaches and
+flat walls. Reuse requires compatible openings, lane constraints, anchors, retained blockers and a usable
+spot. Live edits can still search. The view still handles spacing, model fit and seating, ceiling height,
+water, hosts, scatter, generated items and interaction nodes. Measure these separately before moving more.
+
+Private test store, two shards, full room producer only, 2026-12-15 (storage/perf/prop-final-1215).
+29,875 rooms, 70,981 families, 267.986 s cold. Unchanged 0.204 s, no shard. Replacing a lamp with a
+mailbox in the private Bree 117089 input took 6.286 s. One room and four families ran on one shard.
+Only the prop payload changed along with input metadata. The next unchanged pass took 0.201 s.
+After the edit, 15,391 rooms held 23,345 poses, including 10,329 rooms without ground. A stored
+pose is not a measured runtime hit. The full tour, laptop and visual checks remain open.

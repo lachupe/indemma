@@ -270,12 +270,10 @@ func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: flo
 		input["rectangles"] = rectangles
 		input["height"] = height
 
-func stamp(prop_plan: Dictionary = {}) -> String:
+func stamp() -> String:
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	context.update(var_to_bytes([key, input]))
-	if not prop_plan.is_empty():
-		context.update(var_to_bytes(prop_plan))
 	return context.finish().hex_encode().substr(0, STAMP_LENGTH)
 
 func produce() -> RoomSink:

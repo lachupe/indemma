@@ -256,7 +256,7 @@
  "src/map/baked_file.gd": "src/shared/map/baked_file.gd",
  "src/map/cave_rule.gd": "src/shared/map/cave_rule.gd",
  "src/map/chimney_levels.gd": "src/runtime/map/chimney_levels.gd",
- "src/map/compass.gd": "src/runtime/map/compass.gd",
+ "src/map/compass.gd": "src/shared/map/compass.gd",
  "src/map/corpse_route.gd": "src/runtime/map/corpse_route.gd",
  "src/map/feature_layer.gd": "src/shared/map/feature_layer.gd",
  "src/map/flee_risk.gd": "src/runtime/map/flee_risk.gd",

@@ -2,6 +2,8 @@ class_name RoomTileKeys
 extends RefCounted
 
 const GROUND: int = 1
+const PROPS: int = 8
+const PROPS_SLOT: int = 3
 const TREES: Dictionary[String, int] = {"full": 2, "light": 4}
 const OVERLAY_BYTES: int = 8
 const DIAL: String = "dial"

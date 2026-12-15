@@ -40,6 +40,14 @@ static func sink_of(catalogue: MapCatalogue, id: String, overlay: MapOverlay, kn
 	var store: TileStore = of(catalogue)
 	return RoomSink.from_tile(tile_of(store, row), store.room_index(row), store, id)
 
+static func props_of(catalogue: MapCatalogue, id: String, overlay: MapOverlay, knowledge: WayKnowledge) -> Dictionary:
+	var row: int = usable_row(catalogue, id, overlay, knowledge, RoomTileKeys.PROPS)
+	if row < 0:
+		return {}
+	var store: TileStore = of(catalogue)
+	var held: Dictionary = tile_of(store, row, [TileStore.RECORDS_ONLY, TileStore.PLACEMENTS])
+	return TileStore.room_record(held.get(TileStore.GEOMETRY, {}), store.room_index(row), RoomTileKeys.PROPS_SLOT)
+
 static func dressing_of(catalogue: MapCatalogue, id: String, kit: String, overlay: MapOverlay, knowledge: WayKnowledge) -> Dictionary:
 	var store: TileStore = of(catalogue)
 	if str(store.code.get(RoomTileKeys.DIAL, "")) != RoomTileKeys.dial_digest(catalogue):

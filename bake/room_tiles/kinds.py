@@ -9,6 +9,8 @@ from bake.shared import common, manifest
 IN = "room_tiles.in"
 GROUND = "room_tiles.ground"
 TREES = "room_tiles.trees"
+PROPS = "room_tiles.props"
+PAYLOADS = (GROUND, TREES, PROPS)
 FILE = "room_tiles.file"
 TILE = "room_tiles.tile"
 TILE_OF = "room_tiles.tile_of"
@@ -16,8 +18,8 @@ EXPORT = "room_tiles.export"
 OUT = "room_tiles.bin"
 CELLS = 8
 KITS = ("full", "light")
-FAMILIES = ("ground",) + tuple("trees." + kit for kit in KITS)
-FAMILY_BITS = {"ground": 1, "trees.full": 2, "trees.light": 4}
+FAMILIES = ("ground",) + tuple("trees." + kit for kit in KITS) + ("props",)
+FAMILY_BITS = {"ground": 1, "trees.full": 2, "trees.light": 4, "props": 8}
 PRODUCER = "src/shared/rooms/ground_producer.gd"
 DRESSING = "src/shared/rooms/dressing_site.gd"
 HARNESS = "bake/room_tiles/produce.gd"
@@ -36,6 +38,8 @@ def payload(key):
     room, family = key.split("|", 1)
     if family == "ground":
         return GROUND, room
+    if family == "props":
+        return PROPS, room
     return TREES, "%s|%s" % (room, family.split(".", 1)[1])
 
 
