@@ -388,16 +388,35 @@ def silent_branches(branches: list[dict], found: dict[str, dict], now: datetime.
     return sorted(silent, key=lambda b: b["hours"]), forgotten
 
 
-def ready_not_taken(branches: list[dict], found: dict[str, dict], now: datetime.datetime, hours: float = READY_HOURS) -> list[dict]:
-    waiting = []
-    for branch in branches:
-        entry = found.get(branch["name"], {})
-        ready = entry.get("handover")
-        if not ready or ready.get("result") != "ok" or ready.get("sha") != branch["sha"] or taken(entry):
+LAND_REQUEST = re.compile(r"\bPLEASE\s+LAND\s+([^\s@]+)\s*@\s*([0-9a-f]{7,40})\b", re.I)
+
+
+def landing_requests(board: dict, found: dict):
+    routes = {"coordinator"} | {e["session"].casefold() for e in board["events"]
+                                if e.get("session") and e.get("role") == "coordinator"}
+    tips = {branch["name"]: branch for branch in board["branches"]}
+    requests = {}
+    for entry in status_messages.Messages(board["events"]).entries:
+        if not entry.get("request") or status_messages.recipient(entry) not in routes:
             continue
+        match = LAND_REQUEST.search(entry.get("text", ""))
+        if match and (branch := tips.get(match[1])) and branch["sha"].startswith(match[2].lower()):
+            requests[match[1]] = entry
+    for name, request in requests.items():
+        if request.get("resolution", {}).get("state", "pending") not in ("pending", "working"):
+            continue
+        history = found.get(name, {})
+        if any(history.get(kind, {}).get("at", "") >= request["at"] for kind in ("queue", "package", "landed")):
+            continue
+        yield tips[name], request
+
+
+def ready_not_taken(board: dict, found: dict, now: datetime.datetime, hours: float = READY_HOURS) -> list[dict]:
+    waiting = []
+    for branch, ready in landing_requests(board, found):
         age = age_hours(now, status_store.moment(ready["at"]).timestamp())
         if age > hours:
-            waiting.append({**branch, "hours": age, "by": ready.get("name") or ready.get("session", "")[:8]})
+            waiting.append({**branch, "hours": age, "by": status_messages.sender_of(ready)})
     return sorted(waiting, key=lambda b: -b["hours"])
 
 
@@ -739,13 +758,10 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
             waiting.append(item("bake", who(said, names), tickets_of(found, branches),
                                 age_hours(now, status_store.moment(said["at"]).timestamp()) if said else late, f"queued package {line}",
                                 machine["machine"]))
-    for branch in board["branches"]:
-        entry = found.get(branch["name"], {})
-        ready = entry.get("handover")
-        if ready and ready.get("result") == "ok" and ready.get("sha") == branch["sha"] and not taken(entry):
-            waiting.append(item("landing", who(ready, names), tickets_of(found, [branch["name"]]),
-                                age_hours(now, status_store.moment(ready["at"]).timestamp()),
-                                f"handed over {branch['name']} @ {branch['sha'][:10]}", ready.get("machine", "")))
+    for branch, ready in landing_requests(board, found):
+        waiting.append(item("landing", who(ready, names).splitlines()[0], tickets_of(found, [branch["name"]], ready.get("about", "")),
+                            age_hours(now, status_store.moment(ready["at"]).timestamp()),
+                            f"handed over {branch['name']} @ {branch['sha'][:10]}", ready.get("machine", "")))
     landed = []
     for event in recent_landings(board["events"], shown):
         branches = [*(event.get("branches") or []), *([event["branch"]] if event.get("branch") else [])]
@@ -804,7 +820,7 @@ def silent_machines(machines: list[dict], now: datetime.datetime, minutes: float
 def lost(board: dict, now: datetime.datetime) -> dict:
     found = slices(board["events"])
     silent, forgotten = silent_branches(board["branches"], found, now)
-    return {"ready, not taken": ready_not_taken(board["branches"], found, now), "silent branches": silent,
+    return {"ready, not taken": ready_not_taken(board, found, now), "silent branches": silent,
             "forgotten branches": forgotten, "tickets adrift": tickets_adrift(board["records"], board["branches"], found, now),
             "dirty worktrees": dirty_worktrees(board["machines"], now),
             "unanswered messages": status_messages.unanswered(board["events"], now), "silent machines": silent_machines(board["machines"], now)}
@@ -934,7 +950,7 @@ def render(board: dict, now: datetime.datetime, rows: int = 8) -> str:
 
 def lost_lines(board: dict, now: datetime.datetime, rows: int = 30) -> list[str]:
     missing = lost(board, now)
-    out = ["== lost?", f"  ready, not taken (hand-over check passed over {READY_HOURS} h ago, in no queue or package): {len(missing['ready, not taken'])}"]
+    out = ["== lost?", f"  ready, not taken (landing requested over {READY_HOURS} h ago, in no queue or package): {len(missing['ready, not taken'])}"]
     out += [f"    {b['name']} @ {b['sha'][:10]}, {span(b['hours'])}, by {b['by']}" for b in missing["ready, not taken"][:rows]]
     out.append(f"  unlanded branches silent for over {SILENT_HOURS} h: {len(missing['silent branches'])} "
                f"(and {missing['forgotten branches']} older than {FORGOTTEN_DAYS} days)")
