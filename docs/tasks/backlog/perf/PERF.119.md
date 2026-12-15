@@ -1,7 +1,7 @@
 ---
 id: "PERF.119"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "Compare direct picks for props and worker verdicts"
 deep_check: "Time a cart edit and broad changes, run the focused footprint smoke and scratch landing regressions"
 implementers: ["01a278cf-0406-7893-a091-95a8ed296dcf"]
-stage: "gate"
+landed: "a7abb73418d0 2026-12-15"
+proven: "7db0f96559b4 2026-12-15 prop_footprint_smoke,test_gate_results.py,test_quick_gate_gate.py,test_worker_gate.py"
+proof_landing: "a7abb73418d0 2026-12-15"
+stage: "live"
 branch: "perf/one-minute-gate"
-stage_note: "Cart and broad worker replays passed. Validate the merge selection and hand over for coordinator landing and independent review."
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare PERF.119"
 ---
 
 # PERF.119 — Keep the worker quick gate near one minute and route broader tests to landing and verification
