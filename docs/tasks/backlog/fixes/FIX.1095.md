@@ -8,6 +8,10 @@ renamed_from: []
 owner: "unassigned"
 stage: "gate"
 branch: "coord/1095-1215"
+verification: {"visual": "The east rock door fits the falls in 12353 and the pictured West-gate in 14967 retains its opening and face."}
+topic_plan: "self"
+fast_check: "Run rock_door_size_smoke for doorway bounds and pictured West-gate dimensions."
+deep_check: "Run way_object_smoke and inspect whole-room east-facing views in 12353 and 14967 with found doors visible."
 ---
 
 # FIX.1095 — A found rock door's face is sized from the West-gate, not its own doorway (12353 Glanduin falls, MAPEDIT.465)
@@ -33,6 +37,8 @@ Fact and owner: way.side_opening (bake/edges/way_opening.py:fitted_leaf) owns th
 - 12353's found door reads as a door in the rock about its doorway's size (8.2 wide, 5.2 tall incl. 0.5 sunk, was 13.8 x 8.7).
 
 ## Validation
+
+Capture rooms: 12353, 14967
 
 tests/rock_door_size_smoke.gd; quick_gate. Look at 12353 in the next package's shots.
 
