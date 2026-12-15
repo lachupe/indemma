@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 0, package 0, baking 0, shots 141, live 8, user 2 (152 in flight).
+Counts: fixing 1, gate 0, package 0, baking 0, shots 141, live 8, user 1 (151 in flight).
 
 ## fixing (1) — a worker is on it
 
@@ -177,7 +177,6 @@ none
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 - [FIX.1169](../../docs/tasks/backlog/fixes/FIX.1169.md) Worker queue treats a cleared ticket stage as active (needs-verification, P2) — fix/reconcile-pickups-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FIX.1169
 
-## user (2) — waiting for the user's own check
+## user (1) — waiting for the user's own check
 
-- [FIX.1095](../../docs/tasks/backlog/fixes/FIX.1095.md) A found rock door's face is sized from the West-gate, not its own doo… (needs-verification, P1) — coord/1095-1215 — Visual checks and independent review passed
 - [FIX.1156](../../docs/tasks/backlog/fixes/FIX.1156.md) Mine cart extends beyond its reserved placement width (needs-verification, P2) — chore/tests-dec15 — verified by shots 2026-12-15: Yes. In 52-close the loaded cart at lower left sits on its wheels clear of the wall and neighbouring props. Both play directions show a clear central route to t
