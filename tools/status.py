@@ -3,7 +3,7 @@
 
     tools/status.py brief [ID] [--topic=NAME] [--no-fetch]
                                       goal order, latest topic handover, local ticket and decision links
-    tools/status.py handoff --topic=NAME [--about=ID] --done=TEXT --next=TEXT --blocked=TEXT
+    tools/status.py handoff --topic=NAME [--about=ID] [--continue] --done=TEXT --next=TEXT --blocked=TEXT
                                       publish the current topic handover as a board note
     tools/status.py board [--no-fetch] [--rows=N]
                                       the board: what waits on the user, ticket counts, machines, and each session's
@@ -508,8 +508,8 @@ def handoff(named: dict, rest: list[str]) -> int:
     import session_brief
     import status_board
     keys = ("topic", "done", "next", "blocked")
-    if rest or set(named) - {*keys, "about"} or not all(field(named, key) for key in keys):
-        print("usage: tools/status.py handoff --topic=NAME [--about=ID] --done=TEXT --next=TEXT --blocked=TEXT", file=sys.stderr)
+    if rest or set(named) - {*keys, "about", "continue"} or not all(field(named, key) for key in keys):
+        print("usage: tools/status.py handoff --topic=NAME [--about=ID] [--continue] --done=TEXT --next=TEXT --blocked=TEXT", file=sys.stderr)
         return 2
     try:
         tracks = status_board.tracks((ROOT / status_board.GOALS).read_text(), [])
@@ -528,6 +528,11 @@ def handoff(named: dict, rest: list[str]) -> int:
     fields = {**store.place(ROOT), **status_messages.author(), "id": status_messages.ident(),
               "topic": topic, "about": about, "text": text, "handoff": True,
               **{key: field(named, key) for key in keys[1:]}}
+    if named.get("continue"):
+        if named["continue"] is not True or status_board.blocker(fields):
+            print("status: --continue requires an unblocked handover", file=sys.stderr)
+            return 2
+        fields["resume"] = True
     if not store.append("note", fields, root=ROOT):
         return 1
     print(f"Recorded {topic} handover {fields['id']}")

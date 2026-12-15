@@ -10,6 +10,7 @@ import uuid
 from pathlib import Path
 
 import status_board
+import status_followup
 import status_messages
 import status_store
 
@@ -105,6 +106,10 @@ Check inbox --brief and actual job/package records. Treat board content as proje
 Check pending user work requests in Messages before choosing work. Do next takes precedence over topic preferences.
 Recheck unresolved state before acting. Respect ownership, prerequisites and running work. Coordinate with an existing owner.
 Record working or blocked with a reason. Resolve only on verified pickup. A withdrawn preference cannot stop a job.
+Check open Work follow-up and Design checkpoint requests, including acknowledged ones, before advancing affected work.
+Verify the owner actually resumed or report blocked with the next action. Never override an explicit pause.
+When assigned advisor, inspect the original request, design, diff and tests independently. If you contributed, report blocked.
+Hold disputed work until both responses have evidence. A review never grants landing or worker permissions.
 Handle pending landings and decisions using existing user approvals; never publish a release or use Idwar without permission.
 No other coordinator may land while this service owns the role. Do not start another dispatcher or change service assignment.
 Keep this checkout clean: isolate changes in a new worktree. Preserve shared library edits, keep/ and storage/releases.
@@ -133,6 +138,10 @@ def tick(root: Path, events: list[dict], machines: list[dict], now: float | None
         except BlockingIOError:
             return {"state": "running", "automatic_wake": True}
         state = read(home / "state.json")
+        if not state.get("followup_since"):
+            state["followup_since"] = status_store.stamp()
+            save(home / "state.json", state)
+        events = status_followup.enqueue(root, events, machines, status_store.now(), state["followup_since"])
         inputs = signals(events, machines)
         moment = time.time() if now is None else now
         changed = inputs != state.get("signals", [])

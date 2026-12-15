@@ -53,6 +53,15 @@ or next-ticket request goes through the coordinator using the board’s tracked 
 be next. A preference neither authorises new workers nor cancels jobs. The overview shows the response
 and lets the user withdraw an open preference.
 
+## Progress and design checks, 2026-12-15
+
+For FEAT.620 the user asked the coordinator to check whether work remains sound and faithful to the
+original design with a secondary advisor while collecting progress. The service watches answered board
+questions, explicit continuation handovers and unfinished working reports. Active workers and independent
+reviewers submit separate evidence through existing request states. A reported discrepancy holds the
+affected branch at handover. The coordinator handles missing pickup, missing reviews and disagreements.
+Timing defaults and registration are in the status manual. The watcher grants no authority to launch workers.
+
 ## Owner check
 
 `status_store.append` owns events and `put_machine` owns snapshots. `status_runtime.sessions` folds session

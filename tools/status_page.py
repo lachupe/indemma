@@ -845,7 +845,7 @@ def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozense
         out.append("</ol>")
     if live and entry.get("id") and kind != "response":
         out.append(answer_box(entry, kind == "question" and "answer" not in entry and status_messages.waits_on_user(entry)))
-        if entry.get("request") and entry.get("resolution", {}).get("state") not in ("done", "superseded"):
+        if entry.get("request") and not entry.get("checkpoint") and entry.get("resolution", {}).get("state") not in ("done", "superseded"):
             out.append(f'<button type="button" class="quiet" data-resolve="{e(entry["id"])}">Mark request handled</button>')
     if entry["responses"]:
         out.append('<div class="responses">' + "".join(entry_card(reply, now, unread, live, tags, scope + entry.get("id", "") + "-") for reply in entry["responses"]) + "</div>")

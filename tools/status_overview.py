@@ -5,6 +5,7 @@ import re
 
 import status_board
 import status_messages
+import status_followup
 import status_store
 import status_work
 
@@ -152,9 +153,24 @@ def issues(board: dict, now, live: bool = False) -> str:
     out.extend(cards[:8])
     if len(cards) > 8:
         out.append('<details id="more-issues"><summary>Other reported issues</summary>' + "".join(cards[8:]) + '</details>')
+    messages = status_messages.Messages(board["events"])
+    checks = status_followup.review_pairs(messages)
+    if checks:
+        out.append('<h3>Design checks</h3>')
+        def check_order(pair):
+            open_check = any(item.get("resolution", {}).get("state") not in ("done", "superseded") for item in pair.values())
+            return open_check, max(item["at"] for item in pair.values())
+        for pair in sorted(checks.values(), key=check_order, reverse=True)[:6]:
+            first = next(iter(pair.values()))
+            out.append(f'<div class="card"><b>{e(first["topic"])}</b> · {e(status_board.relative(status_store.moment(first["at"]), now))}')
+            for side in ("worker", "advisor"):
+                response = pair.get(side, {}).get("resolution", {})
+                state = response.get("state", "pending")
+                out.append(f'<p><b>{side.title()} · {e(state)}</b> {e(status_board.brief(response.get("text", ""), 260))}</p>')
+            out.append("</div>")
     linked = {issue["assignment"]["id"] for issue in found if issue["assignment"]}
-    requests = [status_board.request_summary(entry) for entry in status_messages.Messages(board["events"]).pending_requests()
-                if entry["id"] not in linked and entry.get("resolution", {}).get("state") != "blocked"]
+    requests = [status_board.request_summary(entry) for entry in messages.pending_requests()
+                if entry["id"] not in linked and not entry.get("checkpoint") and entry.get("resolution", {}).get("state") != "blocked"]
     if requests:
         out.append(f'<details id="open-requests"><summary>Pending and in progress ({len(requests)})</summary>' + "".join(
             f'<p><b>{e(item["title"])} · {e(item["state"])}</b> {e(item["text"])}</p>' for item in requests) + '</details>')

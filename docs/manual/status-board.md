@@ -382,6 +382,28 @@ Until the first handover the brief labels the latest existing note as earlier co
 for history only. Preserve old files as evidence. When taking over an older topic, move any still relevant
 decision to its ticket or ADR once and publish the next action here. Do not maintain a separate handover file.
 
+## Continuation and design checks
+
+While dispatch is enabled, the Arch service checks progress locally. The first rollout starts watching
+new events without replaying old questions. A user answer on a board question or a handover marked
+`--continue` gets a coordinator follow-up after ten minutes without pickup. Use that flag only for an
+unblocked next action. An ordinary handover can pause indefinitely. A working topic or session with a
+next step and no progress gets a check after thirty minutes. Fresh activity, reported holds, outstanding
+user questions and running jobs defer follow-up. Acknowledging an answer alone does not count as progress.
+The coordinator verifies pickup or records a blocker. The service cannot force a desktop chat to resume.
+
+After thirty minutes of reported work, a recently active registered session receives a Design checkpoint.
+The service sends a separate request to an active registered advisor or to the coordinator for independent
+review. Each reports evidence and the next step through `resolve ID --state=done "Evidence and next step"`.
+If the work conflicts with the original goal, evidence is missing or the reviewer is involved, use
+`resolve ID --state=blocked "Reason"`. Overview shows both reports. A blocked check prevents handover
+on its named branch until resolved with evidence. The coordinator can supersede an obsolete request after
+confirming why it no longer applies. This does not terminate running processes or undo a landing.
+
+Missing worker or advisor responses after ten minutes, or an objection, trigger one coordinator escalation
+per review. The next interval begins after both reports pass. The board does not start additional workers.
+A board request is not an operating-system interrupt. Check the inbox between stages.
+
 ## Where the state lives
 
 The state store is a clone of the private repository indemma-status beside the game's checkout
