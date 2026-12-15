@@ -1,13 +1,15 @@
 ---
 id: "FIX.1161"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "e86149bcaa37 2026-12-15"
+stage: "shots"
 branch: "fix/sound-touch-dec15"
+stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1161 — Sound: Trigger spell touches from confirmed outcomes and reset the mix
