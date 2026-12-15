@@ -19,13 +19,17 @@ var interface_edges: Dictionary[String, bool] = {}
 var edge_index: Dictionary[String, int] = {}
 var closed: PackedByteArray = PackedByteArray()
 var joined: PackedByteArray = PackedByteArray()
-const COURSE_ROLES: PackedStringArray = ["core", "hero", "cover", "small", "filler", "kit_wall", "kit_seam", "kit_post", "kit_plain"]
-const KIT_ROLES: PackedStringArray = ["kit_wall", "kit_seam", "kit_post"]
+const CLOSED: int = 1
+const JOINED: int = 2
+const KIT: int = 4
+const PLAIN: int = 8
 var _shells: TileStore = null
 var kit_edges: PackedByteArray = PackedByteArray()
 var plain_edges: PackedByteArray = PackedByteArray()
-var kit_pieces: Dictionary[int, PackedInt32Array] = {}
-var kit_storeys: Dictionary[int, PackedInt32Array] = {}
+var _role_flags: PackedByteArray = PackedByteArray()
+var _walls: PackedInt32Array = PackedInt32Array()
+var _layouts: Array = []
+var _shapes: Array = []
 const STANDS_FROM: float = 0.1
 var kit_meshes: Dictionary = {}
 var kit_looks: Array = []
@@ -210,7 +214,7 @@ func shells() -> TileStore:
 	return _shells if _shells != null else TileStore.new()
 
 func shell_wall(at: int) -> bool:
-	if not roles[data[at * RECORD + 1] & ROLE_MASK] in KIT_ROLES or _shells == null or _shells.owned.is_empty():
+	if (_role_flags[data[at * RECORD + 1] & ROLE_MASK] & KIT) == 0 or _shells == null or _shells.owned.is_empty():
 		return false
 	var edge: int = data.decode_u32(at * RECORD + 17)
 	return (room_a[edge].is_empty() or _shells.owns(room_a[edge])) and (room_b[edge].is_empty() or _shells.owns(room_b[edge]))
@@ -244,24 +248,22 @@ func kit_drawn(ways: BakedEdges, id: String, side: int) -> bool:
 	var key: String = key_of(ways, id, side)
 	return not key.is_empty() and draws(key) and kit_edges[edge_index[key]] == 1
 
-func wall_drawn(ways: BakedEdges, id: String, side: int) -> bool:
-	var key: String = key_of(ways, id, side)
-	return not key.is_empty() and draws(key) and (kit_edges[edge_index[key]] == 1 or plain_edges[edge_index[key]] == 1)
+func wall_layout(key: String) -> Array:
+	if not draws(key):
+		return []
+	var index: int = _walls[edge_index[key]]
+	return _layouts[index] if index >= 0 else []
 
-func wall_top(ways: BakedEdges, id: String, side: int) -> float:
-	if not wall_drawn(ways, id, side):
-		return 0.0
-	var layout: MapLayout = ways.catalogue_of().layout
-	var floor: float = SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))
-	var edge: int = edge_index[key_of(ways, id, side)]
-	var on_edge: PackedInt32Array = kit_pieces.get(edge, PackedInt32Array())
-	var storeys: PackedInt32Array = kit_storeys.get(edge, PackedInt32Array())
+func wall_spans(wall: Array) -> Array:
+	return _shapes[int(wall[0])] if not wall.is_empty() else []
+
+func wall_top(wall: Array, floor: float) -> float:
 	var top: float = 0.0
-	for k: int in range(on_edge.size()):
-		var at: int = on_edge[k]
-		var base: float = storeys[k] * Grid.LEVEL_HEIGHT + data.decode_s16(at * RECORD + 6) / 100.0
-		if base <= floor + STANDS_FROM:
-			top = maxf(top, base + data.decode_u16(at * RECORD + 12) / 100.0 - floor)
+	if not wall.is_empty():
+		for level: Array in wall[1]:
+			var base: float = int(level[0]) * Grid.LEVEL_HEIGHT + int(level[1]) / 100.0
+			if base <= floor + STANDS_FROM:
+				top = maxf(top, base + int(level[2]) / 100.0 - floor)
 	return top
 
 func kit_way(ways: BakedEdges, id: String, side: int) -> String:
@@ -296,6 +298,7 @@ func read(path: String) -> bool:
 
 
 func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
+	loaded = false
 	if began < 0:
 		began = Time.get_ticks_msec()
 	if raw.size() < 8 or raw.slice(0, 4).get_string_from_ascii() != "SIDP":
@@ -319,16 +322,13 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	if data.size() != count * RECORD:
 		reason = "records are %d bytes, the header says %d pieces" % [data.size(), count]
 		return false
-	edge_index.clear()
-	room_a.resize(edges.size())
-	room_b.resize(edges.size())
-	_lit.resize(edges.size())
-	_lit.fill(0)
-	for i: int in range(edges.size()):
-		edge_index[edges[i]] = i
-		var rooms: PackedStringArray = rooms_of(edges[i])
-		room_a[i] = rooms[0]
-		room_b[i] = rooms[1]
+	if not header.get("side_index") is Dictionary:
+		reason = "missing side index, rebake side pieces"
+		push_error("SidePieces: " + reason)
+		return false
+	frames = PackedStringArray(header.get("frames", [""]))
+	if not _read_index(header["side_index"], header.get("tiles", [])):
+		return false
 	entrances = header.get("entrances", {}) as Dictionary if header.get("entrances", {}) is Dictionary else {}
 	tower_ways.clear()
 	for key: Variant in header.get("tower_ways", []):
@@ -337,15 +337,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	interface_edges.clear()
 	for key: String in interface:
 		interface_edges[key] = true
-	tiles.clear()
-	frame_tiles.clear()
-	frames = PackedStringArray(header.get("frames", [""]))
-	for entry: Variant in header.get("tiles", []):
-		var row: Array = entry
-		if row.size() > 5 and (int(row[4]) != 0 or int(row[5]) != 0):
-			frame_tiles[Vector4i(int(row[4]), int(row[5]), int(row[0]), int(row[1]))] = Vector2i(int(row[2]), int(row[3]))
-			continue
-		tiles[Vector2i(int(row[0]), int(row[1]))] = Vector2i(int(row[2]), int(row[3]))
 	land_edges = PackedStringArray(header.get("land", []))
 	var kits: Dictionary = header.get("kits", {}) as Dictionary if header.get("kits", {}) is Dictionary else {}
 	kit_meshes = kits.get("meshes", {}) as Dictionary if kits.get("meshes", {}) is Dictionary else {}
@@ -371,34 +362,98 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	room_drawn = PackedStringArray()
 	for reason: Variant in (header.get("room_drawn", []) as Array if header.get("room_drawn", []) is Array else []):
 		room_drawn.append(str(reason))
-	var shown_elsewhere := PackedStringArray()
-	for key: Variant in held:
-		if not str(held[key]) in room_drawn:
-			shown_elsewhere.append(str(key))
-	_mark_closed(land_edges + interface + shown_elsewhere)
-	index_rooms()
 	loaded = true
 	reason = ""
 	load_ms = Time.get_ticks_msec() - began
 	return true
 
+func _read_index(index: Dictionary, rows: Array) -> bool:
+	for field: String in ["flags", "role_flags", "walls", "tile_edges", "layouts", "shapes"]:
+		if not index.get(field, []) is Array:
+			reason = "invalid side index " + field
+			return false
+	var flags := PackedByteArray(index.get("flags", []))
+	_role_flags = PackedByteArray(index.get("role_flags", []))
+	_walls = PackedInt32Array(index.get("walls", []))
+	_layouts = index.get("layouts", [])
+	_shapes = index.get("shapes", [])
+	var tile_edges: Array = index.get("tile_edges", [])
+	if _role_flags.size() != roles.size() or flags.size() != edges.size() or _walls.size() != edges.size() or tile_edges.size() != rows.size():
+		reason = "side index does not match edges or tiles"
+		return false
+	for shape: Variant in _shapes:
+		if not shape is Array or shape.is_empty():
+			reason = "invalid wall spans"
+			return false
+		for span: Variant in shape:
+			if not span is Dictionary or not span.has_all(["kind", "from", "to", "face", "top"]):
+				reason = "invalid wall span"
+				return false
+	for wall: Variant in _layouts:
+		if not wall is Array or wall.size() != 2 or int(wall[0]) < 0 or int(wall[0]) >= _shapes.size() or not wall[1] is Array:
+			reason = "invalid wall layout"
+			return false
+		for level: Variant in wall[1]:
+			if not level is Array or level.size() != 3:
+				reason = "invalid wall height"
+				return false
+	closed.resize(edges.size())
+	joined.resize(edges.size())
+	kit_edges.resize(edges.size())
+	plain_edges.resize(edges.size())
+	edge_index.clear()
+	room_a.resize(edges.size())
+	room_b.resize(edges.size())
+	_lit.resize(edges.size())
+	_lit.fill(0)
+	for i: int in range(edges.size()):
+		closed[i] = int(bool(flags[i] & CLOSED))
+		joined[i] = int(bool(flags[i] & JOINED))
+		kit_edges[i] = int(bool(flags[i] & KIT))
+		plain_edges[i] = int(bool(flags[i] & PLAIN))
+		if _walls[i] < -1 or _walls[i] >= _layouts.size() or (_walls[i] >= 0) != bool(flags[i] & (KIT | PLAIN)):
+			reason = "invalid wall index"
+			return false
+		edge_index[edges[i]] = i
+		var rooms: PackedStringArray = rooms_of(edges[i])
+		room_a[i] = rooms[0]
+		room_b[i] = rooms[1]
+	return _read_tiles(rows, tile_edges)
+
+func _read_tiles(rows: Array, tile_edges: Array) -> bool:
+	tiles.clear()
+	frame_tiles.clear()
+	_room_tiles.clear()
+	var world_rows := PackedInt32Array()
+	var frame_rows := PackedInt32Array()
+	for i: int in range(rows.size()):
+		if not rows[i] is Array or rows[i].size() < 4 or not tile_edges[i] is Array:
+			reason = "invalid side tile"
+			return false
+		var tile: Array = rows[i]
+		if tile.size() > 5 and (int(tile[4]) != 0 or int(tile[5]) != 0):
+			frame_rows.append(i)
+		else:
+			world_rows.append(i)
+	for i: int in world_rows + frame_rows:
+		var row: Array = rows[i]
+		var key := Vector4i(int(row[4]) if row.size() > 5 else 0, int(row[5]) if row.size() > 5 else 0, int(row[0]), int(row[1]))
+		var span := Vector2i(int(row[2]), int(row[3]))
+		if key.x != 0 or key.y != 0:
+			frame_tiles[key] = span
+		else:
+			tiles[Vector2i(key.z, key.w)] = span
+		for value: Variant in tile_edges[i]:
+			var edge: int = int(value)
+			if edge < 0 or edge >= edges.size():
+				reason = "invalid tile edge"
+				return false
+			_add_room_tile(room_a[edge], key)
+			_add_room_tile(room_b[edge], key)
+	return true
+
 func tiles_of_room(room: String) -> Dictionary:
 	return _room_tiles.get(room, {})
-
-func index_rooms() -> void:
-	_room_tiles.clear()
-	for tile: Vector2i in tiles:
-		_index_span(Vector4i(0, 0, tile.x, tile.y), tiles[tile])
-	for key: Vector4i in frame_tiles:
-		_index_span(key, frame_tiles[key])
-
-func _index_span(key: Vector4i, span: Vector2i) -> void:
-	var seen: Dictionary[int, bool] = {}
-	for at: int in range(span.x, span.x + span.y):
-		seen[data.decode_u32(at * RECORD + 17)] = true
-	for edge: int in seen:
-		_add_room_tile(room_a[edge], key)
-		_add_room_tile(room_b[edge], key)
 
 func _add_room_tile(room: String, key: Vector4i) -> void:
 	if room.is_empty():
@@ -406,50 +461,6 @@ func _add_room_tile(room: String, key: Vector4i) -> void:
 	if not _room_tiles.has(room):
 		_room_tiles[room] = {}
 	(_room_tiles[room] as Dictionary)[key] = true
-
-func _mark_closed(empty: PackedStringArray) -> void:
-	closed.resize(edges.size())
-	closed.fill(0)
-	joined.resize(edges.size())
-	joined.fill(0)
-	kit_edges.resize(edges.size())
-	kit_edges.fill(0)
-	plain_edges.resize(edges.size())
-	plain_edges.fill(0)
-	kit_pieces.clear()
-	kit_storeys.clear()
-	var starts := PackedInt32Array()
-	var storey_of_start: Dictionary[int, int] = {}
-	for key: Vector4i in frame_tiles:
-		if frame_tiles[key].y > 0:
-			starts.append(frame_tiles[key].x)
-			storey_of_start[frame_tiles[key].x] = key.y
-	for tile: Vector2i in tiles:
-		if tiles[tile].y > 0:
-			starts.append(tiles[tile].x)
-			storey_of_start[tiles[tile].x] = 0
-	starts.sort()
-	for at: int in range(count):
-		var edge: int = data.decode_u32(at * RECORD + 17)
-		closed[edge] = 1
-		var role: String = roles[data[at * RECORD + 1] & ROLE_MASK]
-		if not role in COURSE_ROLES:
-			joined[edge] = 1
-		if role in KIT_ROLES:
-			kit_edges[edge] = 1
-		elif role == "kit_plain":
-			plain_edges[edge] = 1
-		if role in KIT_ROLES or role == "kit_plain":
-			var on_edge: PackedInt32Array = kit_pieces.get(edge, PackedInt32Array())
-			on_edge.append(at)
-			kit_pieces[edge] = on_edge
-			var storeys: PackedInt32Array = kit_storeys.get(edge, PackedInt32Array())
-			var tile_start: int = starts.bsearch(at, false) - 1
-			storeys.append(storey_of_start[starts[tile_start]] if tile_start >= 0 else 0)
-			kit_storeys[edge] = storeys
-	for key: String in empty:
-		if edge_index.has(key):
-			closed[edge_index[key]] = 1
 
 func lit(edge: int, map: MapCatalogue) -> bool:
 	if map == null:

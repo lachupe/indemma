@@ -65,18 +65,12 @@ func inside_only(id: String, side: int) -> PackedStringArray:
 	var key: String = pieces.key_of(ways, id, side) if pieces != null else ""
 	return PackedStringArray(pieces.inside_only.get(key, []) as Array) if not key.is_empty() else PackedStringArray()
 
-## Whether the bake's pieces on room `id`'s side `side` are a wall standing corner to corner (SidePieces.wall_drawn(): a kit's walls, a plank door's
-## plain wall), what is mounted on a wall may hang on (RoomSides.walled(), PropWallArt.wall_stretches(): FEAT.67 S3.4 D1).
-func walled_by_bake(id: String, side: int) -> bool:
-	var ways: BakedEdges = BakedEdges.of(catalogue)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
-	return pieces != null and pieces.wall_drawn(ways, id, side)
-
-## How high the bake's wall on room `id`'s side `side` stands over the floor (SidePieces.wall_top()), 0.0 where it draws none.
 func wall_top_by_bake(id: String, side: int) -> float:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
-	return pieces.wall_top(ways, id, side) if pieces != null else 0.0
+	if pieces == null:
+		return 0.0
+	return pieces.wall_top(pieces.wall_layout(pieces.key_of(ways, id, side)), SpaceRead.floor_in_frame(layout, id, layout.frame_of(id)))
 
 ## Begins room `view`'s build of `catalogue` and `overlay` (its `room_build`, null without a map), and keeps the bake's facts of its four sides in
 ## `view.bake_sides` (bake_sides()): the passes that run after the build ends, when `room_build` is gone, read them there (side()).
@@ -87,16 +81,17 @@ static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	view.bake_sides = made.bake_sides(view.id) if made != null and overlay != null and catalogue.rooms.has(view.id) else ([] as Array[Dictionary])
 	return made
 
-## The bake's facts of room `id`'s four sides, per side: `drawn` (drawn_by_bake()), `walled` (walled_by_bake()), `top` (wall_top_by_bake()),
-## `entrance` (entrance_of()) and `kit_way` (kit_way()). What the room's ceiling (RoomSides.side_top()) and what is mounted on its walls
-## (RoomSides.walled(), PropWallArt.wall_stretches()) meet after the build: read through `room_build` then, they found no bake (null), and a risen
-## ceiling stood over a kit wall with a slot under it, a mural on a bake's wall found no wall (FEAT.67 S4c's verifier reds).
 func bake_sides(id: String) -> Array[Dictionary]:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	var floor: float = NAN
 	var found: Array[Dictionary] = []
 	for side: int in range(4):
-		var drawn: bool = drawn_by_bake(id, side)
-		found.append({"drawn": drawn, "walled": walled_by_bake(id, side), "top": wall_top_by_bake(id, side),
-			"entrance": entrance_of(id, side), "kit_way": kit_way(id, side)})
+		var wall: Array = pieces.wall_layout(pieces.key_of(ways, id, side)) if pieces != null else []
+		if not wall.is_empty() and is_nan(floor):
+			floor = SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))
+		found.append({"drawn": drawn_by_bake(id, side), "walled": not wall.is_empty(),
+			"top": pieces.wall_top(wall, floor) if pieces != null else 0.0, "stretches": pieces.wall_spans(wall) if pieces != null else []})
 	return found
 
 ## The bake's facts of `view`'s side `side` (bake_sides()), {} where none were read (no map, no bake, or no build yet).
