@@ -9,8 +9,8 @@ Rooms are placed by a cheapest-first walk (hard before soft before flat); an edg
 """
 import heapq
 
-from bake.room_rules.room_facts import trees
-from bake.surface.land_world import HORIZONTAL, LETTER_OF, is_outdoor
+from bake.inputs.tree_flag import UP_A_TREE
+from bake.surface.land_world import HORIZONTAL, LETTER_OF, is_outdoor, verdict
 
 # The user's rule (2026-11-12): the storey height varies per room. A gap uses the room's own ceiling_m wherever one
 # exists (data/overlays/readings_ceilings.json, or a pr-1 place `levels` metres figure) and falls back to this.
@@ -128,6 +128,6 @@ def perches(rooms):
         if parent is None:
             continue
         others = [l for l in room.exs if l != 'd']
-        kind = 'crown' if trees.reading_says_tree(room.reading) else 'deck' if not others else 'upper'
+        kind = 'crown' if verdict(room, UP_A_TREE) else 'deck' if not others else 'upper'
         out[a] = {'parent': parent, 'gap_m': storey_m(rooms[parent]), 'kind': kind}
     return out

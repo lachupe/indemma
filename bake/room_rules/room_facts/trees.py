@@ -2,19 +2,14 @@
 from the forest floor (a FOREST room a FOREST room's way up leads to, its name not the land rising or the forest floor)."""
 from __future__ import annotations
 
+from bake.inputs.tree_flag import UP_A_TREE
 from bake.room_rules.room_facts import reads, words
-
-
-def reading_says_tree(reading):
-    """The reading alone, before the room rules can infer a climb from the map."""
-    entry = ((reading or {}).get("verdicts") or {}).get("up_a_tree")
-    return bool(entry and entry[0])
 
 
 def said_up_a_tree(overlay, rid):
     if overlay is None:
         return None
-    said = overlay.rooms().get(rid, {}).get("up_a_tree")
+    said = overlay.rooms().get(rid, {}).get(UP_A_TREE)
     return said if isinstance(said, bool) else None
 
 

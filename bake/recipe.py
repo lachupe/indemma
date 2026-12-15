@@ -44,7 +44,7 @@ from bake.props import kinds as props_kinds
 from bake.room_rules import settle_input
 from bake.room_tiles import kinds as room_tiles_kinds
 from bake.rooms import transform_rooms
-from bake.shared import code_ran, found_layer, hand_layer_files, land_surface_pieces, snapshots, surface_resume, world_io
+from bake.shared import code_ran, found_layer, hand_layer_files, land_surface_pieces, snapshots, surface_resume, way_shape, world_io
 from bake.shared.common import PROJECT
 from bake.shared.manifest import WAYS_RECORDS
 from bake.side_pieces import side_pieces
@@ -192,7 +192,7 @@ RELEASE_STEPS = {
     "props": Code(sources=True, rows=("props",), entry="bake.props.transform_props",
                   reads=store_reads(transform_props.STEP),
                   writes=tuple(("store", kind) for kind in props_kinds.KINDS + ("props.code",))),
-    "3l": Code(sources=True, data=("data/world/rule_settings.json", "data/props/way_shapes.json", "data/props/ways.json",
+    "3l": Code(sources=True, data=("data/world/rule_settings.json", way_shape.TABLE, "data/props/ways.json",
                                     "data/vocab/ground_colours.json", "data/vocab/space_kinds.json"), entry="bake.layout_rooms.transform_layout_rooms",
                reads=store_reads(transform_layout_rooms.STEP),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),

@@ -115,7 +115,8 @@
     "bake.inputs.sky",
     "bake.inputs.space_records",
     "bake.inputs.spaces",
-    "bake.inputs.transform"
+    "bake.inputs.transform",
+    "bake.inputs.tree_flag"
    ]
   },
   {
