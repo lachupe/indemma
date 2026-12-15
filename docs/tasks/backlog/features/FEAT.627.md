@@ -1,7 +1,7 @@
 ---
 id: "FEAT.627"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,11 +12,6 @@ fast_check: "Run test_status_reconcile.py and test_verification_routes.py on sim
 deep_check: "Replay intake, review, rejection, landing and dispatch across disposable repositories. Check duplicate suppression and fresh holds."
 implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
 landed: "51dcb03f1fd9 2026-12-15"
-proven: "793362a84e55 2026-12-15 test_accept.py,test_agent_eval.py,test_fixes_trailer.py,test_status_reconcile.py,test_status_workers.py,test_tied_feed.py,test_verification_routes.py,test_verify_tickets.py"
-proof_landing: "51dcb03f1fd9 2026-12-15"
-stage: "live"
-branch: "feat/reconcile-dec15"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.627"
 ---
 
 # FEAT.627 — Reconcile ticket assignments in the status service and return failed checks to the backlog
@@ -51,3 +46,15 @@ data, a partial landing, restart, exact-record writeback and pending review. Fai
 broken acceptance with and without comments, visual and live failures, failed independent review
 and unmet bake statements. The broader run passed 310 tests and the focused rerun passed 254.
 No live ticket was artificially aged or rejected.
+
+## Independent review 2026-12-15 · 51dcb03f1fd9 2026-12-15 · gpt-6.3-astra · 01a27ae9-6458-77c0-8943-ad4e4fa55fe1
+
+- ticket-1 pass · The acceptance, verifier, route and trailer tests passed. task_index.return_to_backlog removes stale proof and stage while keeping findings, landing and implementers. Retakes stay at shots and passed tools still require review.
+- ticket-2 fail · In two worktrees on the same record, stage fixing in A then B. The board showed B until A ran stage none. status_reconcile.assignments dropped B. Partial gate landing itself correctly stayed open.
+- ticket-3 pass · status_service.refresh calls tick while online and assigned. Main and closed session changes invalidate its 900 second cache. The simulated clock test warned once at 24 hours and released safe work at 72 hours.
+- ticket-4 fail · In the Assignment fixture, block the coordinator request after closing the session, advance 74 hours and refresh the machine. Changing only record_blob then makes decide release the same held assignment. protections matches the hold by revision.
+- ticket-5 fail · project shows corrections after restart, but scope includes the record blob. Amending the text of one closed assignment made decide emit a second request with a different issue identity.
+- fast_check pass · Both requested suites passed locally at 87a01303a0 with virtual time and disposable records.
+- deep_check fail · Replayed review, rejection, landing and simulated dispatch. The ordinary routes passed. Updating the record during the same assignment defeated duplicate suppression and the coordinator hold.
+- test pass · All 152 tests across the nine named suites passed locally. The service and worker fixtures use isolated state and a simulated provider.
+- regression fail · A pickup for the current revision followed by a gate event from an older checkout made board_at lose the pickup and eligible admit another worker. Select applicable events before replacing state and preserve the current assignee across stale clears.
