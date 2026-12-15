@@ -28,7 +28,7 @@ class Dispatch(unittest.TestCase):
         status_dispatch.save(self.folder / "config.json", {"enabled": True, "adapter": "command", "command": command})
 
     def test_paused_dispatch_does_not_run_an_agent(self):
-        with mock.patch.object(subprocess, "run") as run:
+        with mock.patch.object(subprocess, "Popen") as run:
             self.assertFalse(status_dispatch.tick(self.root, [self.event], [])["automatic_wake"])
             run.assert_not_called()
 
@@ -41,7 +41,7 @@ class Dispatch(unittest.TestCase):
             result = status_dispatch.tick(self.root, [self.event], [], now=100)
             self.assertFalse(result["failed"])
             self.assertIn("ONE bounded run", capture.read_text())
-            with mock.patch.object(subprocess, "run") as run:
+            with mock.patch.object(subprocess, "Popen") as run:
                 status_dispatch.tick(self.root, [self.event], [], now=101)
                 run.assert_not_called()
             import fcntl
@@ -55,11 +55,11 @@ class Dispatch(unittest.TestCase):
             result = status_dispatch.tick(self.root, [self.event], [], now=100)
             self.assertTrue(result["failed"])
             self.assertEqual(report.call_args.args[0], "message")
-            with mock.patch.object(subprocess, "run") as run:
+            with mock.patch.object(subprocess, "Popen") as run:
                 status_dispatch.tick(self.root, [self.event], [], now=9999999999)
                 run.assert_not_called()
         status_dispatch.save(self.folder / "state.json", {"state": "running", "signals": ["request"]})
-        with mock.patch.object(subprocess, "run") as run:
+        with mock.patch.object(subprocess, "Popen") as run:
             result = status_dispatch.tick(self.root, [self.event], [])
             self.assertTrue(result["failed"])
             run.assert_not_called()

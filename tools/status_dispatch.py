@@ -3,6 +3,7 @@ import fcntl
 import json
 import os
 import shutil
+import signal
 import subprocess
 import time
 import uuid
@@ -74,8 +75,7 @@ def signals(events: list[dict], machines: list[dict]) -> list[str]:
         if status_store.now() - status_store.moment(machine["at"]) > datetime.timedelta(minutes=10):
             continue
         found += [f"job:{machine['machine']}:{job['name']}" for job in machine.get("jobs", [])
-                  if job.get("session", "").startswith("coordinator-") or any(
-                      word in job.get("what", "") for word in ("land.sh", "land_package.sh", "release.sh"))]
+                  if job.get("session", "").startswith("coordinator-") or __import__("status_board").kind_of(job.get("what", "") + " " + job["name"]) in ("landing", "bake")]
         found += [f"queue:{machine['machine']}:{line}" for line in machine.get("queue", [])]
         if machine.get("package"):
             found.append(f"package:{machine['machine']}:{machine['package']}")
@@ -142,9 +142,19 @@ def tick(root: Path, events: list[dict], machines: list[dict], now: float | None
                    INDEMMA_HARNESS=config["adapter"], INDEMMA_COORDINATOR_RUN=run)
         try:
             with open(log, "w") as output:
-                done = subprocess.run(command(config, root, result), input=prompt(root, inputs, state), text=True,
-                                      stdout=output, stderr=subprocess.STDOUT, env=env, cwd=root, timeout=1200)
-            success = done.returncode == 0
+                child = subprocess.Popen(command(config, root, result), stdin=subprocess.PIPE, text=True,
+                                         stdout=output, stderr=subprocess.STDOUT, env=env, cwd=root, start_new_session=True)
+                try:
+                    child.communicate(prompt(root, inputs, state), timeout=1200)
+                except subprocess.TimeoutExpired:
+                    os.killpg(child.pid, signal.SIGTERM)
+                    try:
+                        child.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        os.killpg(child.pid, signal.SIGKILL)
+                        child.wait()
+                    raise ValueError("Coordinator invocation exceeded its 20-minute budget; detached jobs remain recorded.")
+            success = child.returncode == 0
             if result.is_file():
                 summary = result.read_text().strip()
             elif config["adapter"] == "command":
@@ -152,9 +162,9 @@ def tick(root: Path, events: list[dict], machines: list[dict], now: float | None
                     output.seek(0, 2)
                     output.seek(max(0, output.tell() - 4000))
                     summary = output.read().decode("utf-8", errors="replace").strip()
-                summary = summary or f"Adapter exited {done.returncode}; see run log."
+                summary = summary or f"Adapter exited {child.returncode}; see run log."
             else:
-                summary = f"Adapter exited {done.returncode}; see run log."
+                summary = f"Adapter exited {child.returncode}; see run log."
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
             success, summary = False, f"{type(error).__name__}: {error}"
         state.update(state="idle" if success else "failed", failed=not success, finished_at=status_store.stamp(),
