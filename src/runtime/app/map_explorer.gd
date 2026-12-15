@@ -192,6 +192,7 @@ func play_snapshot() -> Dictionary:
 	if is_instance_valid(window):
 		state.merge(KitLoad.play_stats())
 		state.merge(window.ladder.visible_replacements())
+		state.merge(window.sides.stream_stats())
 		state.merge({"hot_reads": window.warmer.hot_reads, "route_reads": window.warmer.route_reads,
 			"rooms_pending": window.pending.size(), "shell_queue": window.ladder.shells_waiting(),
 			"prop_queue": window.ladder.props_waiting(), "props_replaced": window.ladder.props_replaced,

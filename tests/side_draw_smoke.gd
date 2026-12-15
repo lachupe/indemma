@@ -184,7 +184,8 @@ func check_worker_pose(draw: SideDraw, tile: Vector4i) -> void:
 	var job: Dictionary = draw.tile_job(tile)
 	var next: Dictionary = draw.tile_job(tile)
 	check(is_same(job.facts, next.facts) and is_same(job.dial, next.dial) and is_same(job.looks, next.looks), "successive jobs reuse stable input snapshots")
-	var learned: String = SideDraw.FACT_FILE + "test-missing"
+	check(is_same(job.files, next.files) and job.files.is_read_only(), "model availability is shared read-only")
+	var learned: String = SideDraw.FACT_TREE + "test-missing"
 	draw.learn(PackedStringArray([learned]))
 	check(not job.facts.has(learned) and draw.shared_facts().has(learned), "new facts leave the earlier worker input intact")
 	var here: Dictionary = SideDraw.pose_tile(job)
@@ -303,7 +304,28 @@ func check_incremental_discovery() -> void:
 	streaming.follow_discovery()
 	streaming.async = true
 	streaming.build_near(SideDraw.centre_of(first), 0)
-	streaming.build_tile(first)
+	var initial: Dictionary = streaming.tile_job(first)
+	streaming.take_pieces(null)
+	streaming.take_pieces(made)
+	streaming.follow_discovery()
+	var refreshed: Dictionary = streaming.tile_job(first)
+	check(not is_same(initial.files, refreshed.files) and initial.files == refreshed.files,
+		"model changes replace the snapshot without disturbing earlier jobs")
+	var spent := FrameBudget.new()
+	spent.spent(&"other", FrameBudget.SLICE_CAP_USEC)
+	streaming.stream_near(SideDraw.centre_of(first), spent)
+	check(streaming.stream_stats().side_wait_ms >= 0 and streaming.stream_stats().side_jobs == 0,
+		"a denied turn starts the wait without starting work")
+	streaming.ask_tile(first)
+	streaming.finish_requests()
+	check(streaming.built.has(first) and streaming.delivered.count(first) <= 2,
+		"a cold tile learns all selected meshes on the first pass (%d deliveries)" % streaming.delivered.count(first))
+	streaming.free_tile(first)
+	streaming.delivered.clear()
+	streaming.ask_tile(first)
+	streaming.finish_requests()
+	check(streaming.built.has(first) and streaming.delivered.count(first) == 1, "a warm tile needs one worker pass")
+	streaming.delivered.clear()
 	var original: Node3D = streaming.built[first]
 	streaming.ask_tile(other)
 	streaming.rebuild_tiles([first])
@@ -313,8 +335,21 @@ func check_incremental_discovery() -> void:
 		"a model arriving on one tile preserves another wall in flight")
 	check(streaming.built.has(first) and streaming.built[first] != original and not streaming.building(),
 		"the current replacement attaches and both tiles finish")
+	streaming.stream_near(SideDraw.centre_of(first), FrameBudget.new())
+	var complete: Dictionary = streaming.stream_stats()
+	check(complete.side_wait_ms == -1 and complete.side_last_ms >= 0 and complete.side_mesh_waits > 0,
+		"the trace distinguishes completed work from an active wait")
+	var idle := FrameBudget.new()
+	streaming.stream_near(SideDraw.centre_of(first), idle)
+	check(not idle.report().has(&"side_draw.near"), "a settled view skips the nearby tile scan")
+	streaming.stream_near(SideDraw.centre_of(other), spent)
+	check(streaming.stream_stats().side_wait_ms >= 0, "movement wakes an idle queue with no allowance")
+	streaming.stream_near(SideDraw.centre_of(first), spent)
+	check(streaming.stream_stats().side_wait_ms == -1, "returning before work starts drops the obsolete wait")
 	streaming.delivered.clear()
 	streaming.free_tile(other)
+	streaming.stream_near(SideDraw.centre_of(first), spent)
+	check(streaming.stream_stats().side_wait_ms >= 0, "a released tile wakes the nearby queue")
 	streaming.ask_tile(other)
 	streaming.rebuild_tiles([other])
 	streaming.finish_requests()

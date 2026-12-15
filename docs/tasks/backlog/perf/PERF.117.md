@@ -6,9 +6,14 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+verification: {"scenario": "Cold tiles resolve variants on the first worker pass and keep the same transforms on return"}
+topic_plan: "docs/plan/room-build-track.md"
+fast_check: "Side tile worker fixture covers cold and warm dispatch, change invalidation and immutable snapshots"
+deep_check: "Compare actual Bree tiles and walk on the edit machine with the same pack"
+implementers: ["01a27600-f831-7392-80c3-94078c569be0"]
 stage: "gate"
-branch: "perf/98-miniature-shells"
-assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-15T22:10:32Z"}
+branch: "perf/117-side-facts"
+assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-15T22:51:02Z"}
 ---
 
 # PERF.117 — Prepare nearby terrain incrementally and share immutable side tile inputs
@@ -20,7 +25,10 @@ See the [approved order](../../../plan/room-build-track.md#runtime-streaming). K
 
 ## Acceptance
 
-Yield between terrain pieces. Keep old data valid during changes and reject stale work. Side workers receive stable inputs without repeated deep copies per tile. Preserve discovery and changes to the ground, models and distance settings. Keep ADR 0364 command and text priority and the existing bake contract.
+- Yield between terrain pieces. Keep old data valid during changes and reject stale work.
+- Give side workers stable inputs without repeated deep copies per tile. Preserve discovery and changes to the ground, models and distance settings.
+- A cold side tile can request the actual mesh on its first worker pass. Once those facts arrive the next pass completes. An unchanged, warm tile completes in one pass.
+- Keep ADR 0364 command and text priority and the existing bake contract.
 
 ## Validation
 
@@ -56,3 +64,21 @@ arrival, local discovery change or storey change invalidates affected pending re
 built tiles. A complete discovery reset or map clear still invalidates all outstanding results.
 The two-tile regression failed before the change and passed afterwards, including rejection of
 obsolete work during refresh and clear. The measured laptop delay has not been reproduced.
+
+## Cold side tiles and queue timing, 2026-12-15
+
+The user wants the worker diagnosis and streaming improvements in parallel. Defer the
+transport rewrite. Text presentation still depends on drawing. The offline worker stack
+probe and the two normal Play launches with shared caches are separate from this change.
+
+SideDraw resolves installed variants when gathering visible records. A shared, immutable
+snapshot covers only the encountered kinds. A new table or changed model choices discard
+the snapshot and outstanding jobs. The worker still picks the actual variant and requests
+only its required mesh facts. Keep model trials and local changes working before a bake.
+
+The synthetic cold tile took three deliveries before this change. A cold tile now needs
+at most two and a warm tile needs one. In the headless Bree check, the four tiles beside
+the Pony took 10 pose passes before and 7 after. All four serialized pose hashes and all
+five visibility observations matched. Evidence in `<storage>/perf/side-facts-1215/`.
+Check the release trace for time without a turn and time to drain. Neither metric proves
+the final models were visible. Real-device presentation timing remains open.

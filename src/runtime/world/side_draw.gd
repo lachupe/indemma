@@ -42,7 +42,6 @@ const PART: float = SidePieces.TILE / PARTS
 const CLOSING: String = ":closes"
 const TILES_PER_FRAME: int = 2
 const KEEP_MARGIN: float = 64.0
-const FACT_FILE: String = "file:"
 const FACT_TREE: String = "tree:"
 const TAKEN_A_FRAME: int = 2
 const ASKED_PER_TILE: int = 3
@@ -70,6 +69,7 @@ var _source: Object = null
 var _origin := Vector3i(1 << 30, 0, 0)
 var _meshes: Dictionary[String, Mesh] = {}
 var _facts: Dictionary = {}
+var _files: Dictionary[String, Dictionary] = {}
 var _dial: Dictionary = {}
 var _dial_source: Dictionary = {}
 var async: bool = false
@@ -119,6 +119,8 @@ func _process(_delta: float) -> void:
 		follow_trees()
 		FrameBudget.end(&"side_draw.trees")
 		visible = shown and window.details_shown
+		if not visible or pieces == null:
+			_near_since = -1
 		if visible and pieces != null:
 			FrameBudget.begin(&"side_draw.place")
 			follow_frame(pieces.frames.find(str(window.active_frame)), window.storeys_drawn())
@@ -147,12 +149,7 @@ func _process(_delta: float) -> void:
 					FrameBudget.end(&"side_draw.looks")
 					window.budget.spent(&"side_draw.looks", Time.get_ticks_usec() - started)
 			var centre := Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE)
-			var needed: bool = _near_pending or centre != _here or _reach != reach_now() or not _asked.is_empty() or not _rebuild.is_empty()
-			var near_left: int = window.budget.take(&"side_draw.near", MapWindow.PRIORITY_FILL if needed else -1)
-			if near_left > 0:
-				var near_at: int = Time.get_ticks_usec()
-				build_near(centre, TILES_PER_FRAME, near_at + near_left)
-				window.budget.spent(&"side_draw.near", Time.get_ticks_usec() - near_at)
+			stream_near(centre, window.budget)
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
 			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
@@ -178,6 +175,8 @@ func follow_frame(frame: int, storeys: Array[int]) -> void:
 	if frame == _frame and storeys == _storeys:
 		return
 	_near_pending = true
+	_near_since = -1
+	_last_near_ms = -1
 	_frame = frame
 	_storeys = storeys.duplicate()
 	for key: Vector4i in built:
@@ -214,6 +213,7 @@ func keys_of(frame: int) -> Array:
 
 func follow_trees() -> void:
 	var trees: String = GraphicsSettings.live_tree_kit() + "|" + OS.get_environment(NatureKit.TREE_TRIAL_ENV)
+	trees += "|" + OS.get_environment(MODEL_TRIAL_ENV)
 	if trees == _trees_seen:
 		return
 	if _trees_seen != "-" and trees.get_slice("|", 0) != _trees_seen.get_slice("|", 0):
@@ -221,14 +221,18 @@ func follow_trees() -> void:
 	_trees_seen = trees
 	_looks = NatureKit.trial_looks().duplicate(true)
 	_looks.make_read_only()
+	_reset_models()
+
+func _reset_models() -> void:
+	clear()
 	_meshes.clear()
 	_facts = {}
-	clear()
+	_files = {}
 
 func take_pieces(wanted: SidePieces) -> void:
 	if is_same(wanted, pieces):
 		return
-	clear()
+	_reset_models()
 	pieces = wanted
 	_kits.use(wanted)
 	_by_frame.clear()
@@ -347,6 +351,8 @@ func built_records(tile: Vector4i) -> PackedInt32Array:
 	return _shown.get(tile, PackedInt32Array())
 
 func clear() -> void:
+	_near_since = -1
+	_last_near_ms = -1
 	forget_asked()
 	_rebuild.clear()
 	_policy = null
@@ -374,6 +380,33 @@ func reach_now() -> float:
 	return DrawReach.far_reach(detail, DrawReach.in_eyes())
 
 var _near_pending: bool = true
+var _near_since: int = -1
+var _last_near_ms: int = -1
+var _mesh_waits: int = 0
+
+func stream_stats() -> Dictionary:
+	return {"side_wait_ms": Time.get_ticks_msec() - _near_since if _near_since >= 0 else -1,
+		"side_last_ms": _last_near_ms, "side_jobs": _asked.size(), "side_mesh_waits": _mesh_waits}
+
+func stream_near(centre: Vector2, budget: FrameBudget) -> void:
+	if _frame < 0:
+		return
+	var needed: bool = _near_pending or centre != _here or _reach != reach_now() or not _asked.is_empty() or not _rebuild.is_empty()
+	if not needed:
+		_near_since = -1
+		if _jobs.pending() == 0:
+			return
+	if needed and _near_since < 0:
+		_near_since = Time.get_ticks_msec()
+	var left: int = budget.take(&"side_draw.near", MapWindow.PRIORITY_FILL if needed else -1)
+	if left <= 0:
+		return
+	var started: int = Time.get_ticks_usec()
+	build_near(centre, TILES_PER_FRAME, started + left)
+	budget.spent(&"side_draw.near", Time.get_ticks_usec() - started)
+	if _near_since >= 0 and not _near_pending and _asked.is_empty() and _rebuild.is_empty():
+		_last_near_ms = Time.get_ticks_msec() - _near_since
+		_near_since = -1
 
 func build_near(here: Vector2, most: int, until: int = -1) -> void:
 	var paced: bool = until >= 0
@@ -440,6 +473,7 @@ func took(posed: Dictionary, tile: Vector4i) -> void:
 		return
 	var names: PackedStringArray = posed["missing"]
 	if not names.is_empty():
+		_mesh_waits += 1
 		FrameBudget.begin(&"side_draw.learn")
 		learn(names)
 		FrameBudget.end(&"side_draw.learn")
@@ -486,6 +520,7 @@ func free_tile(tile: Vector4i) -> void:
 		if bool(holder.get_meta("faded", false)):
 			if attached != null and attached.wall_fade != null:
 				SideKitDraw.count_faded(holder, false, attached.wall_fade.kit_faded_rooms)
+	_near_pending = true
 	built.erase(tile)
 	_tiles_version += 1
 	_shown.erase(tile)
@@ -503,7 +538,13 @@ func tile_job(tile: Vector4i) -> Dictionary:
 			continue
 		if pieces.shell_gap(pieces.data.decode_u32(at * SidePieces.RECORD + 17), tile.x):
 			continue
+		if mesh_name != "tree" and not _files.has(mesh_name):
+			if _files.is_read_only():
+				_files = _files.duplicate()
+			_files[mesh_name] = model_facts(mesh_name)
 		records.append(at)
+	if not _files.is_read_only():
+		_files.make_read_only()
 	var ground: GroundHeight = catalogue.layout.ground if catalogue != null and catalogue.layout != null else null
 	if ground == null or not ground.has_land() or tile.x != 0 or tile.y != 0:
 		ground = null
@@ -514,7 +555,7 @@ func tile_job(tile: Vector4i) -> Dictionary:
 		_dial_source = source
 		_dial = source.duplicate(true)
 		_dial.make_read_only()
-	return {"tile": tile, "pieces": pieces, "records": records, "banks": bank_records(tile), "facts": shared_facts(), "dial": _dial,
+	return {"tile": tile, "pieces": pieces, "records": records, "banks": bank_records(tile), "facts": shared_facts(), "files": _files, "dial": _dial,
 		"looks": _looks, "ground": ground}
 
 func shared_facts() -> Dictionary:
@@ -528,12 +569,7 @@ func learn(names: PackedStringArray) -> void:
 			continue
 		if _facts.is_read_only():
 			_facts = _facts.duplicate()
-		if fact.begins_with(FACT_FILE):
-			var mesh_name: String = fact.trim_prefix(FACT_FILE)
-			var models: Array = models_of(mesh_name)
-			_facts[fact] = {"models": models.map(func(model: Variant) -> bool: return NatureKit.has(str(model))), "modelled": modelled(mesh_name),
-				"closed": CLOSED_MODEL.has(mesh_name) and models.size() > int(CLOSED_MODEL[mesh_name]) and NatureKit.has(str(models[CLOSED_MODEL[mesh_name]]))}
-		elif fact.begins_with(FACT_TREE):
+		if fact.begins_with(FACT_TREE):
 			_facts[fact] = {"height": NatureKit.height_of(fact.trim_prefix(FACT_TREE))}
 		else:
 			var shape: Mesh = mesh_of(fact)
@@ -547,6 +583,7 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 	var tile: Vector4i = job["tile"]
 	var table: SidePieces = job["pieces"]
 	var facts: Dictionary = job["facts"]
+	var files: Dictionary = job["files"]
 	var dial: Dictionary = job["dial"]
 	var looks: Dictionary = job["looks"]
 	var ground: GroundHeight = job["ground"]
@@ -578,10 +615,7 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 			basis = Basis(Vector3.UP, float(one["yaw"])).scaled(Vector3(rise, rise, rise))
 			local.y -= ForestBand.SINK
 		else:
-			var file: Dictionary = facts.get(FACT_FILE + mesh_name, {})
-			if file.is_empty():
-				missing[FACT_FILE + mesh_name] = true
-				continue
+			var file: Dictionary = files[mesh_name]
 			drawn = variant_from(mesh_name, edge, float(one["x"]), float(one["y"]), bool(one.get("closes", false)), file)
 			var layer: Dictionary = facts.get(drawn, {})
 			if layer.is_empty():
@@ -701,10 +735,16 @@ static func base_of(key: String) -> String:
 	return key.trim_suffix(CLOSING).get_slice(VARIANT, 0)
 
 static func variant_of(mesh_name: String, edge: int, x: float, y: float, closes: bool = false) -> String:
-	var models: Array = models_of(mesh_name)
-	return variant_from(mesh_name, edge, x, y, closes, {"models": models.map(func(model: Variant) -> bool: return NatureKit.has(str(model))),
-		"modelled": modelled(mesh_name), "closed": CLOSED_MODEL.has(mesh_name) and models.size() > int(CLOSED_MODEL[mesh_name])
-		and NatureKit.has(str(models[CLOSED_MODEL[mesh_name]]))})
+	return variant_from(mesh_name, edge, x, y, closes, model_facts(mesh_name))
+
+static func model_facts(mesh_name: String) -> Dictionary:
+	var installed: Array = models_of(mesh_name).map(func(model: Variant) -> bool: return NatureKit.has(str(model)))
+	installed.make_read_only()
+	var closed: int = CLOSED_MODEL.get(mesh_name, -1)
+	var result := {"models": installed, "modelled": not installed.is_empty() and bool(installed[0]),
+		"closed": closed >= 0 and closed < installed.size() and bool(installed[closed])}
+	result.make_read_only()
+	return result
 
 static func variant_from(mesh_name: String, edge: int, x: float, y: float, closes: bool, file: Dictionary) -> String:
 	var installed: Array = file["models"]
@@ -725,10 +765,8 @@ func build_tile(tile: Vector4i) -> void:
 func posed_here(tile: Vector4i) -> Dictionary:
 	var job: Dictionary = tile_job(tile)
 	var posed: Dictionary = pose_tile(job)
-	for _again: int in range(2):
-		var names: PackedStringArray = posed["missing"]
-		if names.is_empty():
-			break
+	var names: PackedStringArray = posed["missing"]
+	if not names.is_empty():
 		learn(names)
 		job["facts"] = shared_facts()
 		posed = pose_tile(job)

@@ -26,6 +26,14 @@ world packs, machine settings and caches. The earlier offline start at Bree loca
 at 29.98 s and 10.46 s on repeat. It did not reproduce a late lamp after walking. The original measurements
 are in `<storage>/perf/bree-arch-1215/RESULTS.md`. Live play and the laptop route remain separate checks.
 
+## Topic acceptance
+
+- Preserve command and transcript priority. Keep transport unchanged. A blocked draw also delays visible text.
+- On a cold walk, measure worker stacks separately from a pair of normal Play launches sharing one disposable cache. Record startup caps separately from completed warm-ups.
+- Resolve side model availability before posing. Reuse stable data and invalidate it on changes. Coordinate baked dimensions and transforms with the bake owner. Retain the live edit path.
+- On return, measure nearby real models, outstanding visible detail and completion time alongside frame and poll gaps. Compare existing exit prediction and per-area history against immediate demand under the same memory limit.
+- Test scene reuse and batching only where construction or attachment is measured. Reject stale transforms, discovery leaks, duplicate nodes and retained memory beyond the existing budget.
+
 ## Where the time goes
 
 Measured on the test machine in the real game loop, at the Dwarven Halls (room 85, 35 rooms), capped at 60 fps:

@@ -106,6 +106,8 @@ These records contain counts, state flags and timings. They omit commands and ou
 | `route_reads`, `hot_reads` | Reads started by a predicted room or the local hot list for this window. |
 | `models_waiting`, `model_wait_ms` | Files with late callbacks and age of the oldest wait, across all views. |
 | `visible_swaps`, `visible_swap_wait_ms` | Ready prop draws in the active window and the oldest time queued. Excludes props whose models have yet to arrive. |
+| `side_wait_ms`, `side_last_ms` | Elapsed time for the current run of nearby side work, including denied turns, and duration of the last completed run. −1 means idle or no previous completion, respectively. Movement can extend a run. A drained queue does not guarantee final model callbacks or a presented frame. |
+| `side_jobs`, `side_mesh_waits` | Active tile requests and cumulative worker deliveries that still needed mesh data in this window. |
 | `held_us`, `stream_us`, `budget_us` | Peak main thread held time, peak charged streaming time and the allowance on that streaming frame. Peaks can occur on different frames. |
 
 A timing of -1 means no sample. Combat and scenery are snapshots at the interval end.
