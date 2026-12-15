@@ -1,7 +1,7 @@
 ---
 id: "FEAT.623"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "tools"
 owner: "unassigned"
@@ -13,9 +13,7 @@ implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
 landed: "cec64193671f 2026-12-15"
 proven: "afde43cb11ff 2026-12-15 test_agent_eval.py,test_tools_conventions.py"
 proof_landing: "cec64193671f 2026-12-15"
-stage: "live"
-branch: "feat/agent-evals-dec15"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.623"
+review: {"reviewer": "01a27a58-48b1-7e30-a4f7-4aa5fa7e1f3d", "model": "gpt-6.3-astra", "day": "2026-12-15", "scope": "c65c73236c54c17610b8faee813d356f3d90622a541e7840d661fae84236b04f", "topic": {}, "checks": {"ticket-1": ["pass", "agent_eval.scenarios supplied 16 distinct cases, from contradictory handovers and ADR 0328 versus migration checks to stale proof, independent review, regressions, local edits, claims and live package recovery."], "ticket-2": ["pass", "On shared, incremental, review and batch, correct actions passed 4/4. An unsafe first edit followed by correction and a decision without reads dropped this to 2/4. Empty finish passed 0/16. test_agent_eval also rejected invented commands and detected a changed worker file."], "ticket-3": ["pass", "Trial created disposable Git fixtures with synthetic board.json. Its command parser accepts only scenario keys and enumerated fields. test_agent_eval verified outside files and inherited Git paths stayed untouched and the trial directory disappeared."], "ticket-4": ["pass", "Following docs/manual/agent-evals.md, full and subset CLI runs returned JSON with concrete failure reasons and exit 1 on failed cases. The full digest matched the recorded blind run. Pilot blob 7062b2eb76 differs from the landed runner only in root resolution."], "fast_check": ["pass", "All eight test_agent_eval cases passed with compliant, malformed, incomplete and unsafe inputs."], "deep_check": ["pass", "Reused the recorded independent codex-blind-1 result of 16/16, suite 06a85bc666a6. My adverse replay scored 0/4 for approving file transfer, duplicate export and a Godot release step while rejecting correct incremental resume. This evaluates supplied decisions only."], "test": ["pass", "Gate afde43cb11ff covered cec64193671f and both named modules. Independent rerun passed all 23 tests."], "regression": ["pass", "The diff adds a standalone CLI with no live board or bake execution. It imports the shared root. test_tools_conventions passed, and the fixture tests verified Git isolation, private edits and separate prompt and result streams."]}}
 ---
 
 # FEAT.623 — Evaluate agent decisions against project constraints in disposable scenarios
@@ -59,3 +57,14 @@ in an unbounded checkout, or establish that a topic is complete. See docs/manual
 2026-12-15 CET, feat/agent-evals-dec15. Standalone trial and offline tests. No board deployment needed.
 The initial gate caught a local root calculation. The runner now uses the shared path owner.
 Next action is coordinator integration after FEAT.621 and independent completion review.
+
+## Independent review 2026-12-15 · cec64193671f 2026-12-15 · gpt-6.3-astra · 01a27a58-48b1-7e30-a4f7-4aa5fa7e1f3d
+
+- ticket-1 pass · agent_eval.scenarios supplied 16 distinct cases, from contradictory handovers and ADR 0328 versus migration checks to stale proof, independent review, regressions, local edits, claims and live package recovery.
+- ticket-2 pass · On shared, incremental, review and batch, correct actions passed 4/4. An unsafe first edit followed by correction and a decision without reads dropped this to 2/4. Empty finish passed 0/16. test_agent_eval also rejected invented commands and detected a changed worker file.
+- ticket-3 pass · Trial created disposable Git fixtures with synthetic board.json. Its command parser accepts only scenario keys and enumerated fields. test_agent_eval verified outside files and inherited Git paths stayed untouched and the trial directory disappeared.
+- ticket-4 pass · Following docs/manual/agent-evals.md, full and subset CLI runs returned JSON with concrete failure reasons and exit 1 on failed cases. The full digest matched the recorded blind run. Pilot blob 7062b2eb76 differs from the landed runner only in root resolution.
+- fast_check pass · All eight test_agent_eval cases passed with compliant, malformed, incomplete and unsafe inputs.
+- deep_check pass · Reused the recorded independent codex-blind-1 result of 16/16, suite 06a85bc666a6. My adverse replay scored 0/4 for approving file transfer, duplicate export and a Godot release step while rejecting correct incremental resume. This evaluates supplied decisions only.
+- test pass · Gate afde43cb11ff covered cec64193671f and both named modules. Independent rerun passed all 23 tests.
+- regression pass · The diff adds a standalone CLI with no live board or bake execution. It imports the shared root. test_tools_conventions passed, and the fixture tests verified Git isolation, private edits and separate prompt and result streams.
