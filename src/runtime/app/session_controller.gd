@@ -509,11 +509,14 @@ func queue_facts() -> void:
 	if _facts_due:
 		return
 	_facts_due = true
-	update_facts.call_deferred()
+	flush_facts.call_deferred()
 
-func engaged() -> bool:
+func flush_facts() -> void:
 	if _facts_due:
 		update_facts()
+
+func engaged() -> bool:
+	flush_facts()
 	return actions != null and actions.current_facts().engaged()
 
 func write_report(line: String) -> void:

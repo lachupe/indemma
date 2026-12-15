@@ -11,6 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.status_support import copy_status_tools
+
 REAL = Path(__file__).resolve().parent.parent
 
 
@@ -24,6 +26,7 @@ class Handover(unittest.TestCase):
         (self.repo / "tools").mkdir(parents=True)
         for name in ("handover_check.py", "gate_results.py", "uid_check.py", "merge_task_views.py", "status_store.py"):
             shutil.copy2(REAL / "tools" / name, self.repo / "tools" / name)
+        copy_status_tools(self.repo / "tools")
         (self.repo / "bake" / "shared").mkdir(parents=True)
         for name in ("__init__.py", "shared/__init__.py", "shared/paths.py", "shared/code_ran.py"):
             shutil.copy2(REAL / "bake" / name, self.repo / "bake" / name)
@@ -65,7 +68,7 @@ class Handover(unittest.TestCase):
         code, said = self.check("--what=fix the thing", "--left=a look in the editor")
         self.assertEqual(code, 0, said)
         sha = self.git("rev-parse", "HEAD")
-        self.assertIn(f"- feat/x (fix the thing): SHA {sha}; gate tests: 4 of 4 passed; PASSED in 20 s; reds shared with main: "
+        self.assertIn(f"PLEASE LAND feat/x @ {sha} (fix the thing); gate tests: 4 of 4 passed; PASSED in 20 s; reds shared with main: "
                       "redhorn_pass_smoke. Left: a look in the editor.", said)
 
     def test_each_refusal(self):
@@ -139,7 +142,7 @@ class Handover(unittest.TestCase):
         self.git("push", "-q", "origin", "main")
         self.git("checkout", "-q", "feat/x")
         code, said = self.check()
-        self.assertEqual(code, 0, said)   # further behind than 5, but the trial merge is clean: no merge and no second gate
+        self.assertEqual(code, 0, said)
         self.assertIn("6 behind main, merges cleanly", said)
         code, said = self.check("--max-behind-clean=5")
         self.assertEqual(code, 1, said)

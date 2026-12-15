@@ -1,29 +1,34 @@
 ---
 status: current
-checked: 2026-11-25
+checked: 2026-12-15
 ---
 # Current project decisions
 
-> **The record is [docs/adr](../adr/INDEX.md).** Each user decision has an Architecture Decision Record there with
-> the user's words, the reason and what it superseded; this page is the short standing summary. Where the two
-> differ, the newer ADR wins. Each section below names the ADRs that state it.
+This page summarizes [accepted decisions](../adr/INDEX.md). Follow amendments at the source.
+[Superseded records](../adr/archive/README.md) explain earlier behavior.
 
-Accepted constraints carried forward on 2026-10-12. This is the short policy record,
-not a progress report or a replacement for executable contracts. Open work lives in
-[TODO](../../TODO.md); implemented interfaces are indexed in
-[contracts](../contracts/README.md). Preserve existing task IDs when recording a
-change to a decision. A newer explicit user decision overrides an older one; a
-proposal or a historical coordinator assessment does not.
+Check open work in the [ticket tracker](../agents/issue-tracker.md) and implementation boundaries
+in [contracts](../contracts/README.md). Preserve task IDs when recording a change.
 
-## Geometry editing and presentation come first
+## Durable coordinator and status (2026-12-15)
+
+[ADR 0368](../adr/0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md): the persistent board service
+owns state refresh and, when explicitly assigned, launches bounded coordinator invocations through a harness adapter.
+One invocation holds landing authority at a time. Registration is observation, never assignment. Reports belong on the
+board; acknowledgements mean read, explicit action requests require completion. See FEAT.620 and the status manual.
+
+## Session coordination
+
+Start from [AGENTS.md](../../AGENTS.md) and `tools/status.py brief`. Use the board for messages and the
+[current topic handover](../manual/status-board.md#topic-handover). Tickets preserve original requests,
+answers and evidence. See [ADR 0366](../adr/0366-use-the-status-board-for-all-project-messages.md).
+
+## Geometry editing and visual acceptance
 
 ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0019](../adr/0019-remove-bug-class-at-source.md), [0063](../adr/0063-verify-tickets-on-pictures.md), [0064](../adr/0064-judge-the-whole-room.md), [0070](../adr/0070-pictures-then-tests.md), [0080](../adr/0080-one-gate-one-bake.md).
 
-The working order is editing tools, corrected map geometry, then features that need
-final room positions. Presentation readiness includes checking the drawn result and
-interaction, not merely a passing layout test. The user's current review asks to
-prioritize geometry editing and presentation readiness; the older mountain-block
-assessment is evidence of the rollout method, not an immutable priority queue.
+Current priorities and sequencing live in [goals](../plan/goals.md). When a feature depends on final room positions,
+settle the geometry first. Check the drawn result and interaction as well as layout.
 
 Preserve reproducible before/after edits, their reasons, undo, and named places to
 look at. Headless tests establish geometry behavior; they do not establish that the
@@ -35,9 +40,9 @@ Evidence: [archived plan and geometry backlog](../history/todo-before-2026-10-12
 
 ## Map truth, coordinates and editing
 
-ADRs: [0009](../adr/0009-mmapper-owns-the-grid.md), [0010](../adr/0010-edits-are-overlay-entries.md), [0002](../adr/0002-space-is-a-local-frame.md), [0017](../adr/0017-one-baked-height-field.md), [0018](../adr/0018-no-storeys-for-outdoor-heights.md).
+ADRs: [0265](../adr/0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md), [0010](../adr/0010-edits-are-overlay-entries.md), [0203](../adr/0203-outdoor-up-down-rooms-that-are-truly-stacked-may-sit-on-a-storey.md), [0017](../adr/0017-one-baked-height-field.md), [0018](../adr/0018-no-storeys-for-outdoor-heights.md).
 
-- MMapper owns the integer grid and room graph. Intentional hand-flattened subareas
+- The [map seed](../current/map-seed.md) owns integer coordinates, rooms and exits. Intentional hand-flattened subareas
   remain intentional. Float placement, local frames, scaling and 3D presentation
   belong in Indemma; do not merge the abandoned MMapper float-layout experiment or
   integer reshaper as a shortcut.
@@ -55,8 +60,7 @@ ADRs: [0009](../adr/0009-mmapper-owns-the-grid.md), [0010](../adr/0010-edits-are
   silently addressing a different room after an export is renumbered. Fingerprints
   are content-based stand-ins, not permanent identities.
 - The minimap deliberately stays a 2D MMapper-grid view: terrain, roads, shops,
-  guilds, walls, doors and one-ways, and (the user, 2026-12-03: "draw lines connecting
-  rooms, oneway marks, draw texts as minimapper does"; FEAT.495) lines between rooms
+  guilds, walls, doors, one-way markers and lines between rooms
   that are not a plain step apart and the mapper's texts, lines and arrows, in our own
   strokes, never MMapper's icons. It reads its grid only through MinimapSource (fact
   minimap.cell). The 3D layout's float coordinates do not replace that contract.
@@ -69,7 +73,7 @@ Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-e
 
 ## Directions, miniatures and instances
 
-ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layered-places-follow-exits.md), [0023](../adr/0023-prefer-instance-over-miniature.md), [0044](../adr/0044-underground-places-are-instances.md), [0046](../adr/0046-instances-are-first-class.md), [0043](../adr/0043-cave-mouth-faces-its-exit.md), [0083](../adr/0083-cave-hints-become-shape.md), [0086](../adr/0086-shire-houses-follow-shire-culture.md). The death-trap bullet below is superseded by [0081](../adr/0081-deathtrap-hard-override.md).
+ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layered-places-follow-exits.md), [0023](../adr/0023-prefer-instance-over-miniature.md), [0044](../adr/0044-underground-places-are-instances.md), [0046](../adr/0046-instances-are-first-class.md), [0043](../adr/0043-cave-mouth-faces-its-exit.md), [0083](../adr/0083-cave-hints-become-shape.md), [0086](../adr/0086-shire-houses-follow-shire-culture.md), [0081](../adr/0081-deathtrap-hard-override.md).
 
 - **Direction first.** Check an exit's declared direction before other hints. An up
   exit normally goes up, and a down exit down. Description-backed outdoor or mine
@@ -91,7 +95,8 @@ ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layere
 - A miniature's shell may stand over its rooms and come off when the player enters.
   A cave mouth should read as an opening in rock; a door set in rock is not made into
   a free-standing portal merely because a model is available.
-- Draw deathtrap entrances as warnings; omit deathtrap rooms. A room under a bridge
+- Keep the skull marker. Draw falls as pits and other death traps according to their description.
+  Omit red plates, city textures and roads in death traps. A room under a bridge
   is below its deck at the river's level. Hobbit-hole architecture belongs to the
   Shire; outside it use the place's own house type.
 
@@ -113,15 +118,9 @@ ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/0008-readi
 - Generated shipped layers are regenerated by their producer, not casually patched
   by hand. Refresh the found/bake inputs after a relevant layer change through the
   designated writer; keep map/rules/layer hashes and stale diagnostics.
-- **The Pandora layer is applied and done (2026-10-21).** The user: "we applied the
-  offsets, keep the sources, we can regenerate offsets if needed. But we applied the
-  offsets and we are done. Now the hand changes come on top. I do not want this layer
-  to freeze the zones in stone." and, earlier that day, "Later hand moves win, pandora
-  is just a recommendation". `data/overlays/pandora.json` is not kept equal to
-  `data/world/pandora_areas.json` or to the areas' expected layouts, and no test
-  pins the zones (`pandora_areas_smoke` is removed). The
-  sources and the generator stay for an on-demand regeneration, a deliberate act that
-  is followed by a review of the hand edits it would override.
+- [ADR 0118](../adr/0118-pandora-only-seeds-positions.md) makes
+  `data/overlays/pandora_seed.json` a source of initial positions. Readings, hand changes and solves
+  can move them freely. The original source is preserved in `data/world/readings/retired/pandora.json`.
 - Structured room readings retain supporting quotes and can be checked again.
   MUME flags are hard facts; a single player's log is not the specification. The
   long-term decision is to reuse stored reading facts instead of repeatedly
@@ -134,8 +133,7 @@ ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/0008-readi
   the rendered/eased surface are different stages. Water/bridge and miniature-land
   behavior must be preserved through bake and overlay changes.
 
-- One wall dressing per complex (the user, 2026-11-15, of the Blue Mountains: "It shouldn't change dressing that easily. Only if the
-  room descriptions, room type (cave, crevice maybe) strongly suggest that the change is needed"): an area flagged `complex` wears its
+- Use one wall dressing per complex. In general, an area flagged `complex` wears its
   people's wall kit in every walled room, or the natural rock where a room's own words or type say so; "rough" walls or a neighbour's
   look never switch a room (`ComplexRule`, FIX.537; `tools/dressing_census.gd` lists the rooms that differ and why). A natural cave inside a complex is stated natural by hand: in the Blue Mountains halls
   Gabil Felak and its pool wear rough natural rock, the user's choice of 2026-11-29 ([0104](../adr/0104-one-wall-dressing-per-complex.md),
@@ -151,7 +149,7 @@ Oct 10 look-only sky (archive: history/changelog-through-2026-10-11.md#2026-10-1
 
 ## Readability, discovery and figures
 
-ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-lines-in-nature.md), [0011](../adr/0011-discovery-hides-undiscovered.md), [0016](../adr/0016-room-info-panel-never-covered.md), [0031](../adr/0031-renderer-by-gpu.md), [0077](../adr/0077-detailed-hand-painted-models.md), [0075](../adr/0075-tolkien-sources-not-rings-of-power.md), [0090](../adr/0090-default-figure-playable-race.md).
+ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-lines-in-nature.md), [0011](../adr/0011-discovery-hides-undiscovered.md), [0344](../adr/0344-core-hud-keeps-room-awareness-visible.md), [0226](../adr/0226-tooltips-name-never-explain.md), [0298](../adr/0298-old-gpus-and-the-release-first-preset-by-a-launcher-table-crash-report.md), [0077](../adr/0077-detailed-hand-painted-models.md), [0075](../adr/0075-tolkien-sources-not-rings-of-power.md), [0090](../adr/0090-default-figure-playable-race.md).
 
 - Muted, earthy Tolkien art; stronger regional identity where appropriate, not
   cartoonish or modern. Lighting, mood and palette must not obscure the readable map.
@@ -164,8 +162,7 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
 - Everyone in the player's room remains visible, with nobody behind the player or
   camera. Character art uses Meshy/Quaternius with Tolkien-specific additions;
   Standout 7 was removed. Preserve original models and provenance.
-- Model look (the user, 2026-11-19: "Aren't the trees a bit too lowpoly? Our general style shifted away from it"; "Future prompts
-  should drop it"): picture prompts ask for stylised, richly detailed hand-painted game art (painted surface detail,
+- Model picture prompts ask for stylised, richly detailed hand-painted game art (painted surface detail,
   natural silhouettes), never low-poly, faceted, flat-shaded or a Kenney/Quaternius kit look; still muted, matte,
   Tolkien-sober, not photoreal. The shared wording is `tools/meshy/family.json` `looks`; models made before stay.
 - Dwarf figure height is **1.25**, superseding the older approximate 1.35 prompt;
@@ -173,18 +170,14 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   game's wall grid. A place's culture/condition selects fitting props: the Blue
   Mountains city must not become a rustic timber village by random kit selection.
 - Small restrained labels; letter keys and Tab are for play, camera/view/interface
-  actions go in menus. No new play tooltips except requested mob/item stat cards
-  and zone hover. Vitals and affects attach to the player's top-left unit frame.
-- No window or dialog covers the room info panel: it is crucial information (the
-  user, 2026-10-16, FEAT.25). Combat never interrupts a dialog; being attacked is
-  shown in the room info panel instead. The one exception: the large map (M) may
-  cover it (the user, 2026-11-12, FIX.451).
+  actions go in menus. Tooltips can name controls, explain disabled states and show game
+  information. Put general help in the guide.
+- Dialogs leave the avatar, Room Info, Log, open left panels, action bar and Stats visible.
+  They may cover the minimap. Combat does not interrupt a dialog.
 - HUD v1 round 3 assigns F1–F12 to the twelve skill/spell cells by default. Only these shipped keys exist: no other
   key layout is shipped or offered (the user, 2026-12-12, ADR 0338).
-- Mobile is the automatic renderer on integrated GPUs, Forward+ on discrete GPUs;
-  Compatibility remains a fallback and the web renderer, but is not a target (the user, 2026-11-01: "we want the
-  best and quickest results on normal systems"): a feature that does not work on it gets a switch to disable it and
-  a line in a list of such features, nothing more. Default render resolution
+- First-run graphics settings depend on hardware and adapter overrides. See the
+  [renderer selection rules](../renderer-choice.md). Default render resolution
   is now 100% on every adapter; automatic 75% is superseded. Respect explicit
   settings. Default model texture detail is High.
 
@@ -198,63 +191,28 @@ Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-e
 
 ## MUME boundary and durable state
 
-ADRs: [0009](../adr/0009-mmapper-owns-the-grid.md), [0034](../adr/0034-one-mmapper-version.md), [0001](../adr/0001-gags-in-a-client-engine.md), [0120](../adr/0120-mmapper-flags-are-game-facts.md), [0121](../adr/0121-mume-parsing-and-commands-live-in-mmapper.md), [0122](../adr/0122-every-mume-reply-may-be-paged.md), [0123](../adr/0123-affects-tracked-from-their-messages.md).
+ADRs: [0265](../adr/0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md), [0034](../adr/0034-one-mmapper-version.md), [0213](../adr/0213-one-line-engine-recognise-the-player-s-rules-destinations.md), [0302](../adr/0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md), [0120](../adr/0120-mmapper-flags-are-game-facts.md), [0121](../adr/0121-mume-parsing-and-commands-live-in-mmapper.md), [0122](../adr/0122-every-mume-reply-may-be-paged.md), [0123](../adr/0123-affects-tracked-from-their-messages.md).
 
-MUME parsing lives in MMapper and reaches the client through documented `MMapper.*`
+The shared C++ libraries parse MUME text for both hosts. The client receives documented `MMapper.*`
 packages; consume additions with labelled stubs if their feature comes later.
 Protocol capabilities distinguish older servers from unavailable gameplay facts.
 Affects are tracked from up/down/refresh messages, not invented durations; character
 modes use GMCP. `data/mobs/mobs.json` is the mob database itself.
 
-The accepted later trigger/log direction is no embedded powwow/Mudlet: triggers use
-MMapper events; MMapper tags/filters important output and the client edits the rules.
-The proposed Log replaces the old transcript location. These decisions do not imply
-the parked trigger UI or Log editor is complete.
-
-Evidence: [protocol](../specs/mmapper_frontend_protocol_spec.md),
-[Protocol constants](../../src/runtime/session/protocol.gd),
-[parked implementation and accepted decisions](../history/todo-before-2026-10-12.md#z-parked).
+The client uses powwow-style command syntax. Rules are lines in configuration files. The shared
+line engine handles log rules, gags and highlights. See [session and protocol](../current/session-and-protocol.md)
+and [player configuration](../current/player-guide.md).
 
 ## Repositories and where files live
 
-ADRs: [0024](../adr/0024-raw-sources-in-keep.md), [0094](../adr/0094-knowledge-repo-holds-knowledge.md), [0096](../adr/0096-knowledge-repo-is-the-shareable-study-base.md).
+Follow the [repository and storage guide](../manual/store-and-machine.md#where-a-file-goes).
+Tickets stay in Indemma. Events and messages go to the board (ADR 0306). Knowledge stays private
+and whole (ADR 0141). Older provenance in `data/` may name the old image-batches, gem-studies or
+statues folders. Look in the knowledge repository under `generations/image-batches/`,
+`readings/gem-studies/` or `proposals/statues/` respectively.
 
-- **indemma**: what the game, the bake and the tools read; tickets (`docs/tasks/backlog`, `TODO.md`); ADRs; Indemma's own
-  engineering docs and studies (performance, bake, rendering).
-- **indemma-knowledge**: the shareable base of game and lore studies — how each was done (question, method, prompts),
-  what came out (results, overviews, write-ups) and finding pictures; picture batch prompts (`generations/`). A study
-  goes there from its start and must make sense to a reader outside the project.
-- **indemma-store**: release and runtime files only.
-- **keep/** (Arch desktop, backed up by hand): what cost money or the user's time and cannot be remade (sources,
-  picture inboxes, rejects, files over 95 MB). **storage/**: what a command can make again (scratch).
-- Finished run output (map-edit batches, before/after censuses, manifests) is not kept; its finding goes into the
-  study, the ticket or the overlay entry's origin. Older provenance strings in `data/` that cite docs/image-batches/,
-  docs/gem-studies/ or docs/statues/ (the old folders) now resolve in indemma-knowledge (`generations/image-batches/`,
-  `readings/gem-studies/`, `proposals/statues/`).
-- Open: whether the ticket records move to an agent ticket tool such as beads (they stay in Indemma either way).
+## Open decisions
 
-## Pending choices and conflicts are not accepted defaults
-
-Proposed or held ADRs: [0002](../adr/0002-space-is-a-local-frame.md), [0060](../adr/0060-one-room-database.md), [0084](../adr/0084-abr-caves-wait-for-study.md).
-
-Route these through their existing tickets and preserve the alternatives in the
-[archived decision queue](../history/todo-before-2026-10-12.md#u-decisions-waiting-for-the-user):
-
-- 1.15: quarter-cell land-mask resolution, conditional on a visible defect.
-- 1.18: remaining instance groupings, including Emyn-nu-Fuin and Angmar.
-- FIX.135: Fornost's Great Hall versus A Nice Garden overlapping cell and the Foyer
-  house placement. Accepted temporary half cells are not approval of either choice.
-- FIX.50/FIX.41/FIX.75: unresolved roof grouping/fade choices; FEAT.16: remaining
-  chasm width and trail placement; A.15/MAPEDIT.15: when dwarven doorways omit leaves.
-- A.11: Freyja-derived region palette/mood implementation is a proposal; using the
-  paintings as a reference is accepted. Do not silently accept every proposed tint.
-- Discovery wording: visual check F7 permits a space's exterior once its entrance
-  is known, while the later miniature-footprint rule requires an entered room.
-  Preserve both distinct cases and inspect the policy before broadening disclosure.
-
-Do **not** reopen choices already resolved merely because they remain in old U:
-the 70% reach threshold, the Oct 10 combined bake, the East Gate miniature, Bree's
-accepted hedge, and the White Ship docking/outside choices have newer records.
-`GeometryOps`' old “one layout at end”/“bare IDs refused in every script” prose is
-also superseded by its As built behavior (dependent-line layouts; game compatibility
-only). Historical source text remains unchanged for auditability.
+[Proposals](../adr/INDEX.md#proposals) require a decision before they can set policy.
+Check the ticket and subsequent decisions before reopening an item from the
+[historical decision queue](../history/todo-before-2026-10-12.md#u-decisions-waiting-for-the-user).

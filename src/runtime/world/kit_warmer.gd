@@ -77,11 +77,13 @@ func arrive(ids: Array[String]) -> void:
 	_order([], ids, -1)
 	poll()
 
-func poll() -> void:
+func poll(until: int = -1) -> void:
 	if not enabled:
 		return
 	var poll_at: int = Time.get_ticks_usec()
 	while KitLoad.in_flight() < IN_FLIGHT_MOST and not (_rooms_queue.is_empty() and _queue.is_empty()):
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			break
 		var path: String = _rooms_queue.pop_front() if not _rooms_queue.is_empty() else _queue.pop_front()
 		_queued.erase(path)
 		if KitLoad.ask(path):

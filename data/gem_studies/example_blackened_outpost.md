@@ -122,4 +122,4 @@ Changed:
 Open questions answered here:
 - Q1 (gate names) is a to-do in the game, not a picture question. Q2 (the drop from the ledge) stays with the user, from pictures of the place (design Q7).
 
-Door names missing on the map are a to-do in the game (tell the user before a live look), not a picture question. See [REVIEW.md](REVIEW.md).
+Door names missing on the map are a to-do in the game (tell the user before a live look), not a picture question. See `readings/gem-studies-r1/REVIEW.md` in the knowledge repository.

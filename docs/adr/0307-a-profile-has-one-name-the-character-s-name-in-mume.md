@@ -4,10 +4,6 @@ Date: 2026-12-09   Decided by: the user
 Tags: ui, profile, start-up   Tickets: FIX.1012
 
 ## The user's words
-On the start list's Role column, which showed "plays Idwar" beside the profile Idwar:
-> "what is the "role" on the player selection dialog at the beginning? I see it has "plays Idwar" for Idwar - makes no sense"
-
-After hearing that a profile kept a name of its own and, separately, the MUME character it plays:
 > "We should probably simplify this. There is one name - mume name."
 
 ## Decision

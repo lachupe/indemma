@@ -22,7 +22,7 @@ Tags: land-cover, ground, art   Tickets: FEAT.290
 The first look was patchy and bright and could not be read by colour.
 
 ## Consequences
-Supersedes [0066](0066-ground-blend-edge-bands.md).
+Supersedes [0066](archive/0066-ground-blend-edge-bands.md).
 
 ## Sources
 The coordinator's notes, 2026-11-16.

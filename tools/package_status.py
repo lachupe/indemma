@@ -281,7 +281,7 @@ def status(name, storage=None, jobs=None, slots=None, now=None):
                    'failed': 'tools/land_package.sh --resume %s [BRANCH...]  (BRANCH: the fix branches; --dry-run first shows the steps)' % name,
                    'interrupted': 'tools/land_package.sh --resume %s [BRANCH...]  (the run died without a FAILED line; no failed-phase, so it redoes from the landing step)' % name,
                    }.get(out['state'], 'unknown: no resume from here. The run may still be live where it started: ask on its host '
-                         '(tools/coordinator_status.sh, tools/wait_for.sh package-%s), or read %s by hand' % (name, folder))
+                         '(tools/status.py board, tools/wait_for.sh package-%s), or read %s by hand' % (name, folder))
     return out
 
 

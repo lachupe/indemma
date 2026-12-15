@@ -25,7 +25,7 @@ holds that a tooltip never repeats its control's words and counts icon-only cont
 `tests/test_hud_style_contract.py` forbids a tooltip literal of two sentences or over 80 characters.
 
 ## Why
-Icons need names and disabled controls need reasons; help sentences are clutter ("no bullshit"). Naming keeps 0115's
+Icons need names and disabled controls need reasons; help sentences are clutter. Naming keeps 0115's
 intent (the play screen does not explain itself) while matching what the user asked for since.
 
 ## Consequences

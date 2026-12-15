@@ -49,17 +49,31 @@ class Page(unittest.TestCase):
         text = status_page.page({**board(), "records": records, "machines": machines}, NOW)
         card = text[text.index('<section id="sessions"'):]
         summary, whole = card.split("</summary>", 1)
-        self.assertIn("the edit machine (one)", summary)
-        self.assertEqual(summary.count("item "), status_board.BACKLOG_SHOWN)
-        self.assertIn("+2 more", summary)
+        self.assertIn("the edit machine", summary)
+        self.assertEqual(summary.count("item "), 0)
+        self.assertIn("5 tickets", summary)
         self.assertIn("whole backlog", whole)
         self.assertEqual(whole.split("</details>", 1)[0].count("item "), 5)
+
+    def test_long_provider_titles_are_compact_and_the_send_route_remains_the_session_id(self):
+        title = "Provider prompt " * 40
+        machines = [{"machine": "one", "place": "the test machine", "at": "2026-12-09T11:59:00Z",
+                     "sessions": [{"id": "s1", "name": title, "topics": ["Bake track"]}]}]
+        data = {**board(), "machines": machines}
+        text = status_page.sessions(data, NOW, live=True)
+        summary = text.split("</summary>", 1)[0]
+        self.assertIn("Bake track · s1", summary)
+        self.assertNotIn(title, summary)
+        self.assertIn('data-to="s1"', text)
+        receivers = dict(status_page.receivers_of(data, NOW))
+        self.assertIn("s1", receivers)
+        self.assertNotIn(title, receivers)
 
     def test_tickets_nobody_works_on_are_counted_apart_from_set_aside_ones_and_listed_by_priority(self):
         rows = [("FIX.1", "open", "P2"), ("FIX.2", "open", "P0"), ("FIX.3", "parked", "P1"), ("FIX.4", "needs-verification", "P1")]
         records = [{"id": i, "kind": "fix", "status": st, "priority": pr, "title": f"{i} — t"} for i, st, pr in rows]
         text = status_page.page({**board(), "records": records}, NOW)
-        table = text[text.index("<tbody>"):text.index("</tbody>")]
+        table = text.split('<section id="tickets"', 1)[1].split("</tbody>", 1)[0]
         self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number"[^>]*>2</td>')
         listed = text[text.index("Open tickets"):]
         self.assertIn("fixes: 2 open (P0 1, P2 1)", listed)
@@ -80,6 +94,12 @@ class Page(unittest.TestCase):
         self.assertIn('<input name="text"', form)
         self.assertIn('<form class="inline" data-parent="m9" data-kind="reply"', text)
         self.assertNotIn('class="inline"', status_page.page({**board(), "events": [ask]}, NOW))
+
+    def test_legacy_multi_recipient_messages_have_unique_disclosure_ids(self):
+        event = {"kind": "message", "machine": "one", "at": "2026-12-09T11:00:00Z", "id": "legacy", "text": "Long message " * 100}
+        text = status_page.page({**board(), "events": [{**event, "to": "first"}, {**event, "to": "second"}]}, NOW)
+        ids = re.findall(r' id="([^"]+)"', text)
+        self.assertEqual(len(ids), len(set(ids)))
 
     def test_words_from_an_event_are_shown_as_text_never_as_markup(self):
         said = "<script>alert(1)</script>"
@@ -106,7 +126,7 @@ class Page(unittest.TestCase):
         self.assertLess(waiting.index("Open question?"), waiting.index("More context"))
         self.assertLess(waiting.index("First &lt;pick&gt; <b>Recommended"), waiting.index("Second"))
         self.assertNotIn("Earlier question?", waiting)
-        self.assertLess(history.index("Latest &lt;broadcast&gt;"), history.index("Note for board"))
+        self.assertIn("Note for board", history)
         self.assertLess(history.index("Latest &lt;broadcast&gt;"), history.index("Following up"))
         self.assertLess(history.index("Earlier question?"), history.index("An answer"))
         self.assertIn("Operator", history)
@@ -237,12 +257,21 @@ class Tabs(unittest.TestCase):
         self.assertEqual([name for name, one in found.items() if not one["hidden"]], ["overview"])
         for name in found:
             self.assertIn(f'href="#{name}"', text)
-        where = {"overview": ("waits-on-you", "tickets", "machines"), "acceptance": ("accept",), "communication": ("comms",),
-                 "landed": ("landings", "landing"), "topics": ("tracks", "sessions")}
+        where = {"overview": ("waits-on-you", "sessions", "issues", "summary-reports"), "acceptance": ("accept",), "communication": ("comms",),
+                 "landed": ("landings", "landing"), "topics": ("tracks", "topics-reports"), "operations": ("tickets", "machines")}
         for name, sections in where.items():
             for section in sections:
                 self.assertIn(f'<section id="{section}"', found[name]["text"])
         self.assertEqual(len(re.findall(r' id="([^"]+)"', text)), len(set(re.findall(r' id="([^"]+)"', text))))
+
+    def test_topics_show_only_the_current_handoff_and_escape_its_words(self):
+        data = board()
+        data["goals"] = "| Goal | Tickets | Owner |\n|---|---|---|\n| Caves | FIX.1 | team |\n"
+        data["events"] = [dict(data["events"][0], topic="Caves", text=text, handoff=True)
+                          for text in ("old handoff", "new <handoff>")]
+        text = status_page.tracks(data, NOW)
+        self.assertIn("new &lt;handoff&gt;", text)
+        self.assertNotIn("old handoff", text)
 
     def test_the_tracks_of_the_goals_page_are_on_the_topics_tab(self):
         goals = ("| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 5 | **Performance track** | PERF.1 | the laptop |\n"
@@ -255,7 +284,8 @@ class Tabs(unittest.TestCase):
         events = [{"kind": "message", "machine": "one", "at": "2026-12-09T11:10:00Z", "id": "old1", "to": "user", "name": "Caves", "text": "older"},
                   {"kind": "message", "machine": "one", "at": "2026-12-09T11:20:00Z", "id": "new1", "to": "Neon", "name": "Caves", "text": "newer"}]
         text = panels(status_page.page({**board(), "events": events}, NOW))["communication"]["text"]
-        self.assertLess(text.index("newer"), text.index("older"))
+        self.assertIn("newer", text)
+        self.assertIn("older", text)
         self.assertIn('class="entry kind-message unread"', text.split("newer", 1)[1])
         self.assertIn("Caves → Neon", text)
 

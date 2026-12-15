@@ -12,7 +12,7 @@ Alias, Binding, Prompted binding, Close dialog ...) are those of [CONTEXT.md](..
 
 | Path | Role |
 |---|---|
-| `run.sh` | Starts the game: `./run.sh -- --map=<arda.xml> --mmapper=ws://127.0.0.1:4243` |
+| `run.sh` | Starts the development client with the tracked map seed |
 | `data/config/system/keys.txt`, `src/runtime/hud/input_bindings.gd`, `src/runtime/hud/fight_keys.gd` | The keys and mouse Bindings this guide lists |
 | `src/runtime/hud/keys_dialog.gd` | Keys and aliases window, where every Binding in effect is listed and edited |
 | `src/runtime/app/input_controller.gd` | The in-game help text (`help_text()`), written from the key table |
@@ -25,9 +25,13 @@ Command-line options read by the game (`src/runtime/app/map_explorer.gd`, `src/r
 
 ## Starting
 
-1. The **start window** stands over the map while it loads: **Play online** or **Play offline**, each with what it
-   does (Enter takes the one open), and under Play online a line saying whether MMapper is running; if not, Try again.
-2. **Play online** connects to MMapper, which connects to MUME. When MUME asks for the account name and pass phrase,
+For packaged builds, follow the [installation instructions](../../README.md#playing).
+
+1. Choose **Play offline** to explore with a local profile. For **Play online**, select **Integrated MMapper core**
+   to connect directly to MUME. To play alongside another client, run the [MMapper fork](https://github.com/lachupe/MMapper/tree/mume3d)
+   with a map loaded and the local proxy enabled. Connect your other client to it, then choose **MMapper** in Indemma.
+   The default endpoint is `ws://127.0.0.1:4243`. Use `--mmapper=ws://127.0.0.1:PORT` for a different port.
+2. When MUME asks for the account name and pass phrase,
    the **login window** asks for them; the pass phrase never reaches the transcript or the command history.
    "Use the terminal" or Escape answers on the command line instead; "Back to login form" at the top brings the window
    back, and Back on the pass phrase step returns to the start window.
@@ -35,10 +39,9 @@ Command-line options read by the game (`src/runtime/app/map_explorer.gd`, `src/r
    can play now; a click shows the rest (race, profile, where, rent) with Info, and **Play [name]** plays it. Create
    character… at the list's head is its own step. Each character plays its own profile; one without a profile gets one
    made first. Opened while playing, the window names the character in the game and only shows.
-4. **Play offline** lists the stored profiles; one is played in free travel, with nothing sent to MUME.
-5. If MUME or MMapper goes away, the start window comes back and says why.
+4. If the connection closes, the start window shows the reason.
 
-A **profile** holds a name, the MUME character it plays, sex, side, race and subrace, class (warrior, ranger,
+An online **profile** uses the MUME character's name. It stores sex, side, race and subrace, class (warrior, ranger,
 scout, healer, mage), a body chosen in a turning preview, and the map mode. A click on the portrait top left opens
 it. The profile's body is the player's figure, at its race's height.
 
@@ -153,8 +156,7 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   system level: the keys of this guide and a few aliases (`oe n` opens the door north, `ce`, `le`, `ue`, `pe` close,
   lock, unlock and pick it, `gt TEXT` tells the group, `x` examines the target). Over it stands `core.txt`, what all
   your characters share, and over that `characters/NAME.txt`, one character's own lines, which begins with
-  `#include core`. A new player's `core.txt` starts as a copy of the shipped template, Mr.
-  Azazello's own setup in short sections, each opened by a comment saying what it is for (targeting: `tt NAME`, F1
+  `#include core`. A new player's `core.txt` starts as a copy of the shipped template in short sections, each opened by a comment saying what it is for (targeting: `tt NAME`, F1
   kills `$target`; the pack and pouch: `gp THING`, `pp THING`; the `$door` system: `do NAME`, F5 to F8 and Keypad +/-
   open and close it; equipment swaps, potions, scrolls and herb kits; notices from MUME's lines; the names of herbs,
   keys and spell words under MUME's lines), and a new warrior's or mage's file as a copy of that class's (its keys on
@@ -206,11 +208,10 @@ opens the Zone card.
 
 ## The live link
 
-MMapper keeps the connection to MUME, parses its text and matches rooms; this client receives the terminal stream
-and positions and sends commands back. Build MMapper with `-DWITH_FRONTEND=ON`, set
-`Frontend protocol enabled=true` under `[Connection]` in its settings, and start with
-`./run.sh -- --map=<the map MMapper has open> --mmapper=ws://127.0.0.1:4243`. The MMapper mark at the top links or
-unlinks. MMapper serves one driving client; others watch. Mapper commands such as `_help` work, answered by MMapper.
+[Choose a connection](#starting) before going online. Both modes use the same MUME parser.
+The integrated core runs inside Indemma. With a separate MMapper, the mapper supplies the current
+room ID. Indemma uses its own map for rendering. If the mapper cannot identify a room, positioning
+resumes when it recognizes a room again.
 
 ## How to verify
 

@@ -5,7 +5,9 @@ identify the requested repository and read its own `AGENTS.md`; if it has no
 AGENTS yet, read its `CLAUDE.md` explicitly as a temporary fallback. Do not assume
 instructions for one repository apply to another.
 
-- Client: `indemma/`; mapper/protocol: `MMapper/`.
+- Client: `indemma/` or `mume3d/`. Mapper/protocol: `MMapper/`.
+- In the client checkout start at `AGENTS.md` and run `tools/status.py brief` for ticket and topic entry points.
+  All project messages and topic handovers use the status board.
 - Editing in another worktree: read that worktree's instructions and inspect its
   branch/dirty paths before editing. Run Git commands in that repository.
 - Do not recursively read instruction files, handovers or backlogs in all worktrees.

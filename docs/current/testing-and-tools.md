@@ -21,7 +21,7 @@ measuring tools: captures, probes, the map report and the audits. Code structure
 | `tests/shared_runner.gd`, `tests/shared_split.py` | Many fast tests in one Godot, and their logs split back |
 | `tests/test_*.py` | Python unittests (`python_unittests`); `tests/python_on_demand.txt` lists those run only by name |
 | `run.sh` | Starts Godot for the game, a test or a tool; `--quiet` |
-| `map.conf` | The default map: the store's current map, else `adra.xml` beside the main checkout; `MUME_MAP` overrides |
+| `map.conf` | The default map is the tracked seed in `data/map/`. `MUME_MAP` can select another seed folder |
 | `tools/godot_slot.sh` | The machine's Godot slots: one limit for every session |
 | `tools/quick_gate.sh` | What a session runs before handing a branch over |
 | `tools/pick_tests.py` | The tests a set of changed files needs |

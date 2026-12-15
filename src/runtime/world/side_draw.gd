@@ -1,110 +1,49 @@
 class_name SideDraw
 extends WindowHook
-## Draws the pieces the bake placed on the sides of the world (borders design 2026-11-03, sections 7-9, slice P1.6; FEAT.67): the closed
-## courses and openings of data/world/side_pieces.bin (SidePieces), one MultiMesh a stand-in mesh per 16-unit part of a 64-unit tile (PART), built a few a frame for the tiles
-## round the player and freed past them. The bake decided and placed every piece; this only draws. There is no per-room branch
-## (tests/side_draw_smoke.gd, T4): the edge key of a piece is not even looked at here.
-##
-## Meshes (design section 9): StandIns' rock, log, wall, fence, mound, reed, snow and ice; the forest's own tree models for a tree
-## (TREES: the kit trees the forest band and the band growth plant, in the band's palette, one MultiMesh a model, a piece's model
-## picked by a hash of its place, scaled evenly to its height as the forest scales its trees) and a box for the small frame parts. A piece's colour is the instance colour (the stand-ins are white), its size the bake's
-## footprint diameter and height. Small pieces (SMALL) are drawn only as far as their size allows (DrawReach.decor()), unless the bake
-## keeps them far (FIX.505).
-##
-## What it covers: SidePieces.draws(), closed courses and, since FEAT.67 P2.2 S2, an opening's enclosure, frame, lintel, ford and mouth; since S3.3
-## B1 a cave's kit walls on the land (mesh "kit:...", SideKitDraw: the kit's own files, faded between the camera and the player as room walls are).
-## RoomBuild.drawn_by_bake() tells the old per-room builders (RoomSides.build_side()) to stand down on the same edges; the door's leaf
-## is the room's, hung in the bake's gap (SidePieces.entrance_of()).
-## The distance dial (FEAT.294, FEAT.296): a course's pieces get lower far from the figure, in the shader, by their custom data (SideDial).
-## PERF.14: a tile is posed on a worker (tile_job() on the main thread: what shows and snapshots; pose_tile() there: the poses and the
-## MultiMesh buffers; take_tile() back here a few a frame: the nodes, banks and kit walls). build_tile() runs the same three at once.
 
-## The mesh names of the file and the StandIns kind that stands for each; "" is a made-here shape (box).
 const KIND_OF: Dictionary[String, String] = {
-	"rock": "rock", "stone": "rock", "rubble": "rock", "log": "log", "wall": "wall", "fence": "fence_post_rail", "mound": "mound",   # "mound" is listed for tests/side_draw_smoke.gd; it is drawn by BankMesh, never as a stand-in (mesh_of())
+	"rock": "rock", "stone": "rock", "rubble": "rock", "log": "log", "wall": "wall", "fence": "fence_post_rail", "mound": "mound",
 	"tuft": "mound", "reed": "reed", "snow": "snow", "ice": "ice", "tree": "", "post": "", "lintel": "", "step": "", "cobble": "",
 	"mouth": "", "scree": "rock", "thicket": "mound", "lip_crag": "rock", "crown": "", "limb": "", "block": "",
 	"wall_broken": "wall", "fence_fallen": "fence_post_rail", "ruin_run": "wall", "ruin_breach": "wall", "ruin_run_numenorean": "wall",
 }
-## The file's mesh names drawn with a model of their own, by the kit pieces (NatureKit.has()) that draw them; a name whose pieces are not
-## installed keeps its stand-in (KIND_OF). The models of the urgent batch of 2026-11-06 (FEAT.178): crest-overhang-crag for a ridge lip's crags.
-## PERF.35, the model set of 2026-11-21 (data/props/meshy_kits/models-1121.json): the forest edge's thicket (dense and open, in place of
-## forest-edge-thicket-dark), the tussock for a tuft, the fallen log, the boulder, angular rock and slab for a rock, the fieldstones for a stone
-## and rubble, the scree heap, the split-rail and wattle runs for a fence. Each is scaled to the piece's footprint and height by its own bounds,
-## its foot at the piece's ground, in its own materials (no instance colour). A name with several models draws one of them by a hash of the
-## piece's place (variant_of()); a long piece (LINEAR) by its edge, so one side's fence is one kind of fence.
-## MODEL_TRIAL_ENV ("lip_crag=night_crag_foot,post=...") swaps others in for a capture by hand, before a piece has records of its own.
 const MODEL_OF: Dictionary[String, Array] = {
 	"lip_crag": ["urgent_crest_overhang_crag"], "thicket": ["m1121_thicket_dense", "m1121_thicket_open"],
-	"step": ["urgent_trail_step_module"],   # P1.8: a made way's tread
+	"step": ["urgent_trail_step_module"],
 	"tuft": ["m1121_tussock"], "log": ["m1121_log_fallen"],
 	"rock": ["m1121_boulder", "m1121_rock_angular", "m1121_rock_slab"], "stone": ["m1121_stones"], "rubble": ["m1121_stones"],
 	"scree": ["m1121_scree"],
-	# a side of ice (bake/side_pieces/side_pieces.py SPEC "ice": "ice-filled cracks", glaciers) is the glacier-ice mound model, long along the side; its
-	# stand-in was a cluster of flat pale boxes that read as untextured white cubes on the mountains (beside the Troll Caves, 2026-11-24).
-	# Twice: the first stretched to the piece's height (tall bright shards), the second its low, darker look (LOW_LOOK)
 	"ice": ["mapedit_ice_mound", "mapedit_ice_mound"],
 	"fence": ["m1121_fence_split_rail", "m1121_fence_split_rail", "m1121_fence_split_rail", "m1121_fence_wattle"],
-	# FEAT.318: the desolation models (data/props/meshy_kits/desolation-models-1119.json): a ruined room's broken field wall, a desolated
-	# room's fallen fence panel, a ruin course's standing stretch (the Mannish run, its breach beside an exit, the Numenorean run)
 	"wall_broken": ["desolation_models_dry_stone_field_wall_broken"], "fence_fallen": ["desolation_models_post_rail_fence_fallen"],
 	"ruin_run": ["desolation_models_ruin_wall_mannish_run"], "ruin_breach": ["desolation_models_ruin_wall_mannish_breach"],
 	"ruin_run_numenorean": ["desolation_models_ruin_wall_numenorean_run"],
-	# FIX.629: a town's wall and a building's back wall (SPEC "town_wall", "building_back") are the stone town-wall module, not the stand-in's
-	# stacked pale blocks (the white boxes either side of the Fallen Inn's yard way, 4724, showcase 2026-11-24)
 	"wall": ["urgent_town_wall_stone_module"],
 }
-## The model a piece that closes its side draws (SidePieces' closes bit), by its number in MODEL_OF: the dense thicket, never the open one whose
-## stems the eye sees through (MAPEDIT.407, 11426 south: "separate bushes with see-through gaps" on a side with no exit).
 const CLOSED_MODEL: Dictionary[String, int] = {"thicket": 0}
-## What joins a mesh name and its model's number in a layer's key (variant_of()).
 const VARIANT: String = "#"
 const MODEL_TRIAL_ENV: String = "INDEMMA_SIDE_MODELS"
 const LEAFY: PackedStringArray = ["thicket"]
 const TREES: Array[String] = ["tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d",
 	"tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d",
 	"tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d", "tree_pine", "tree_pine_b", "tree_pine_c", "tree_pine"]
-## Undergrowth (bramble, thicket, hedge, tussock) is drawn no darker than this value (HSV): the bake's dark leaf colours read black from above;
-## and no more saturated than UNDERGROWTH_SATURATION, so the lift makes no bright lime of a dark green (trial 7, the user: muted Tolkien look).
 const UNDERGROWTH: PackedStringArray = ["tuft", "thicket"]
 const UNDERGROWTH_VALUE: float = 0.46
 const UNDERGROWTH_SATURATION: float = 0.32
-## Meshes drawn long along the piece's yaw (their footprint diameter is their length).
 const LINEAR: PackedStringArray = ["wall", "fence", "log", "limb", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"]
-## S3.1: a crown (a leaf clump, TerrainDressing.crown_mesh(), fitted by its bounds) and a limb (a bark cylinder along x, its length the footprint
-## diameter, its height and, by THIN, its depth the bark's thickness) stand lifted at the platform; their z is their middle, as the mesh is centred.
-## The limb's colour is the bake's piece colour.
-## A doorway's frame parts drawn as a thin box (FEAT.67 P2.2 S2): their footprint diameter is their length along the yaw (the side's
-## line), this their depth across it in units: a lintel is a beam over the gap, not a block.
 const THIN: Dictionary[String, float] = {"lintel": 0.35, "limb": 0.38}
-## The pieces of a tree room's canopy (bake/side_pieces/side_canopy.py): its leaf clumps and the limb along each side. Drawn as one, through the leaves'
-## material (canopy_material()): left out together where they stand between the camera and the figure's room. A limb drawn in the plain
-## material stayed where its crowns were left out, and floated across the room as a bare brown bar (MAPEDIT.881: 2734 and 2735, stacked up
-## the tree over 2733, beside 2736).
 const CANOPY_PIECES: PackedStringArray = ["crown", "limb"]
-## A ruin wall model drawn this many times deeper than its length scales it (the user, 2026-11-19, 13903: "darker and heavier"): the run keeps its length
-## (runs still butt), gains mass across the line; the darker stone is the catalogue's `gain` (NatureKit.darkened()). Less than 1: a long
-## model kept long (the ice mound, 1 : 0.52 in plan), not squeezed to a square.
 const DEEPER: Dictionary[String, float] = {"ruin_run": 1.6, "ruin_breach": 1.6, "ruin_run_numenorean": 1.4, "ice": 0.6}
-## A model of MODEL_OF drawn in its own proportions, not stretched to the piece's height (scaled evenly to its footprint, never taller than the
-## stretched one, DEEPER left out), and toned by the colour given (Palette.shade(), LOW_SATURATION): {mesh name: {model's number: tone}}. The
-## user, 2026-11-24: icy mountain sides keep both looks, tall bright ice shards and low old glacier ice, greyer blue, by a piece's place.
 const LOW_LOOK: Dictionary[String, Dictionary] = {"ice": {1: Color(0.5, 0.56, 0.64)}}
 const LOW_SATURATION: float = 0.65
-## Small pieces: drawn only as far as their size allows (DrawReach.decor(); design section 8), but those the bake keeps far (SidePieces.CLOSES_BIT: a piece that closes its
-## side, and every piece of a side with no exit) show at every distance a tile is built at, so a closed side looks the same at every zoom
-## (FIX.505, the user at 116931, 117223 and 5806, 2026-11-14; decided by Fable, 2026-11-14). Trees, reeds and tufts close nothing (bake/side_pieces/side_sparse.py MESHES, FIX.496b): they keep their ranges.
 const SMALL: PackedStringArray = ["stone", "tuft", "rubble", "step", "cobble", "scree"]
-## A tile's pieces are drawn in PARTS x PARTS parts, PART units square (build_tile()): what Godot culls and takes a far level by.
 const PARTS: int = 4
 const PART: float = SidePieces.TILE / PARTS
 const CLOSING: String = ":closes"
 const TILES_PER_FRAME: int = 2
 const KEEP_MARGIN: float = 64.0
-## The prefixes of _facts' names (learn()).
 const FACT_FILE: String = "file:"
 const FACT_TREE: String = "tree:"
-## The workers' owner in _jobs, the tiles taken up at most in a frame, and how many asked a tile build_near() may build in a frame.
 const JOBS: StringName = &"side_tiles"
 const TAKEN_A_FRAME: int = 2
 const ASKED_PER_TILE: int = 3
@@ -112,47 +51,32 @@ const ASKED_PER_TILE: int = 3
 var shown: bool = true
 var detail: String = ""
 var pieces: SidePieces = null
-## Tiles built: their node, by key_of(): (frame, storey, tx, ty), the frame an index into SidePieces.frames (0 the world: its land at storey 0, its rooms off it at theirs).
-## The tiles of a frame put away stay built and hidden (the frame cache's rule) until FrameCache.released names the frame.
 var built: Dictionary[Vector4i, Node3D] = {}
 var instances: int = 0
 var layers: int = 0
-## The map whose Discovery rule decides which pieces show (null: all show), the revisions of it the tiles were built for, and per tile the
-## record indexes then shown.
 var catalogue: MapCatalogue = null
 var _policy: DiscoveryPolicy = null
 var _map_revision: int = -1
 var _sight_revision: int = -1
 var _seen: Dictionary[String, bool] = {}
-## The room the body stands in, as far as which of a miniature's storeys are drawn with it (SidePieces.drawn_with()), and the key of that answer:
-## the miniature and its storey the body stands on, "" outside any, "-" before the first.
 var _body: String = ""
 var _body_key: String = "-"
-var _here := Vector2(INF, INF)   # the point build_near() builds round (units of the frame drawn), and its reach
+var _here := Vector2(INF, INF)
 var _reach: float = 0.0
 var _shown: Dictionary[Vector4i, PackedInt32Array] = {}
-## The frame drawn (an index into SidePieces.frames, -1 where the file has none) and the storeys of it drawn (MapWindow.storeys_drawn()).
 var _frame: int = 0
 var _storeys: Array[int] = [0]
-var _by_frame: Dictionary = {}   # frame index -> Array[Vector4i], the keys of pieces.frame_tiles
+var _by_frame: Dictionary = {}
 var _source: Object = null
 var _origin := Vector3i(1 << 30, 0, 0)
 var _meshes: Dictionary[String, Mesh] = {}
-## The mesh facts workers pose pieces by (learn()), by name: a file mesh name under FACT_FILE, a tree's height under FACT_TREE, a layer
-## mesh under its own name. Cleared with _meshes.
 var _facts: Dictionary = {}
-## PERF.14: build_near() and rebuild_tiles() pose their tiles on workers (pose_tile()) and take them up a few a frame, a rebuilt tile's
-## old node shown until its new one comes; false (a drawer made by a test or tool) builds them on the main thread in the call (build_tile()).
-## The window's drawer sets it (MapWindow).
 var async: bool = false
 var _jobs := JobQueue.new()
 var _asked: Dictionary[Vector4i, bool] = {}
-## The built tiles asked again (rebuild_tiles()): their node stays until the worker's new one is taken up.
 var _rebuild: Dictionary[Vector4i, bool] = {}
 var _kits := SideKitDraw.new()
-var _shell := CaveShellDraw.new()   # FEAT.212 POC: the bake's cave shells
-## The Trees row the tiles were built for and the kit's trees swapped in (NatureKit.trial_looks(), read again only when
-## the row changes, as MapFiller does for the forest band).
+var _shell := CaveShellDraw.new()
 var _trees_seen: String = "-"
 var _looks: Dictionary = {}
 var _material: Material = null
@@ -161,7 +85,6 @@ func _init() -> void:
 	name = "SideDraw"
 	add_child(_shell)
 
-## Hears the window's frame cache let a frame go: its tiles are freed (the only time a frame put away loses them but for a new piece table).
 func attach(to: MapWindow) -> void:
 	super.attach(to)
 	to.cache.released.connect(on_released)
@@ -214,13 +137,17 @@ func _process(_delta: float) -> void:
 			follow_body(window.current)
 			follow_inside(window.inside_room())
 			FrameBudget.end(&"side_draw.follow")
-			if _kits.looks_waiting():
+			if _kits.looks_waiting() and not window.budget.yield_scenery():
 				var started: int = Time.get_ticks_usec()
 				FrameBudget.begin(&"side_draw.looks")
 				_kits.build_looks(pieces, started + FrameBudget.left_now(&"side_draw.looks"))
 				FrameBudget.end(&"side_draw.looks")
 				FrameBudget.charge(&"side_draw.looks", Time.get_ticks_usec() - started)
-			build_near(Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE), TILES_PER_FRAME)
+			if not window.budget.yield_scenery():
+				var near_at: int = Time.get_ticks_usec()
+				build_near(Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE), TILES_PER_FRAME)
+				if window.budget.pacing.online:
+					FrameBudget.charge(&"side_draw.near", Time.get_ticks_usec() - near_at)
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
 			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
@@ -229,34 +156,25 @@ func _process(_delta: float) -> void:
 				_fade_key = key
 				if camera != null:
 					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout):
-						fade.kit_walls_changed()   # a room's kit wall faded or came back: its lid is looked at again
+						fade.kit_walls_changed()
 				if window.catalogue.rooms.has(window.current):
-					SideKitDraw.fade_over(built, window.to_global(here))   # a gate tower the body stands in (FIX.540)
+					SideKitDraw.fade_over(built, window.to_global(here))
 			FrameBudget.end(&"side_draw.fade")
 	FrameBudget.end(&"side_draw")
 
-## What the kit walls were last faded for (fade_key()): while it stays the same nothing is looked at again, so that a
-## still view does not walk every wall of every tile each frame (PERF.53: a still frame's work on the user's machine).
 var _fade_key: Array = []
-## Counts every tile built or freed: a part of fade_key(), as a tile replaced under the same key is new walls.
 var _tiles_version: int = 0
 
-## What the walls' fade depends on: the camera's place and lens, the body's point and room, the see-through switch,
-## the frame, storeys and origin drawn, and the tiles built.
 func fade_key(camera: Camera3D, focus: Vector3, transparent: bool, here: Vector3, room: String) -> Array:
 	var lens: Array = [camera.global_transform, camera.projection, camera.size, camera.fov] if camera != null else []
 	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, _tiles_version]
 
-## The frame drawn and its storeys: the tiles of that frame and of those storeys show, every other tile built stays hidden. The world is
-## frame 0: its land's storey 0 and a storey off it (a cellar, a cave under the land, an attic: FEAT.67 S4 B2) while the window draws them
-## (B8: standing in a cave under the land, the land's pieces hide as the land's rooms do, and show again going up; tiles are hidden, kept). -1 is a frame the file knows nothing of.
 func follow_frame(frame: int, storeys: Array[int]) -> void:
 	_frame = frame
 	_storeys = storeys.duplicate()
 	for key: Vector4i in built:
 		built[key].visible = key.x == _frame and key.y in _storeys
 
-## Takes the window's origin: every tile built is placed anew.
 func follow_origin(origin: Vector3i) -> void:
 	if origin == _origin:
 		return
@@ -264,21 +182,17 @@ func follow_origin(origin: Vector3i) -> void:
 	for tile: Vector4i in built:
 		built[tile].position = tile_position(tile)
 
-## The key of the world's tile `tile`.
 static func key_of(tile: Vector2i, frame: int = 0, storey: int = 0) -> Vector4i:
 	return Vector4i(frame, storey, tile.x, tile.y)
 
-## The records (first, count) of the tile `key`, from the world's table or a frame's.
 func span_of(key: Vector4i) -> Vector2i:
 	return span_in(pieces, key)
 
-## span_of() in `pieces`, any thread.
 static func span_in(table: SidePieces, key: Vector4i) -> Vector2i:
 	if key.x == 0 and key.y == 0:
 		return table.tiles.get(Vector2i(key.z, key.w), Vector2i.ZERO)
 	return table.frame_tiles.get(key, Vector2i.ZERO)
 
-## The keys of the tiles of frame `frame` the file has: the world's land's at storey 0 and its storeys off it, a frame's, from their rows.
 func keys_of(frame: int) -> Array:
 	if _by_frame.is_empty():
 		for key: Vector4i in pieces.frame_tiles:
@@ -292,20 +206,18 @@ func keys_of(frame: int) -> Array:
 		return all
 	return _by_frame.get(frame, [])
 
-## The kit's trees follow the Trees row as the forest band's do (MapFiller): on a change the looks are read again and the tiles rebuilt.
 func follow_trees() -> void:
 	var trees: String = GraphicsSettings.live_tree_kit() + "|" + OS.get_environment(NatureKit.TREE_TRIAL_ENV)
 	if trees == _trees_seen:
 		return
 	if _trees_seen != "-" and trees.get_slice("|", 0) != _trees_seen.get_slice("|", 0):
-		NatureMeshes.forget_made()   # the level moved: its models from now on
+		NatureMeshes.forget_made()
 	_trees_seen = trees
 	_looks = NatureKit.trial_looks()
 	_meshes.clear()
 	_facts.clear()
 	clear()
 
-## Takes the pieces of the map's edge table; other pieces drop the tiles built.
 func take_pieces(wanted: SidePieces) -> void:
 	if is_same(wanted, pieces):
 		return
@@ -314,8 +226,6 @@ func take_pieces(wanted: SidePieces) -> void:
 	_kits.use(wanted)
 	_by_frame.clear()
 
-## Where the map's discovery changed since the tiles were built, builds again only tiles touching rooms whose drawn state may have changed.
-## A configure (new knowledge or mode) rebuilds every built tile. A sight change with Discovery mode off updates the stamp and nothing else.
 func follow_discovery() -> void:
 	if pieces == null:
 		return
@@ -367,21 +277,20 @@ func _renew_tile(tile: Vector4i, id: int) -> void:
 		rebuild_tiles([tile])
 
 func rebuild_tiles(tiles: Array) -> void:
-	forget_asked()   # a tile posed by a worker for the sight before this one is not taken up
+	forget_asked()
 	if async:
 		for tile: Vector4i in tiles:
 			if built.has(tile):
 				_rebuild[tile] = true
-		for tile: Vector4i in _rebuild:
-			ask_tile(tile)   # those of an earlier change still waiting too, for what shows now
+		if attached == null or not attached.budget.pacing.online:
+			for tile: Vector4i in _rebuild:
+				ask_tile(tile)
 		return
 	for tile: Vector4i in tiles:
 		if built.has(tile):
 			free_tile(tile)
 			build_tile(tile)
 
-## Where the body comes onto another storey of a miniature, or into or out of one, the tiles holding a wall of a miniature's room are built
-## again: its storeys over the body's (or all but a cellar's own) are left out with their rooms (shows()).
 func follow_body(body: String) -> void:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
 	if layout == null:
@@ -400,9 +309,6 @@ func follow_body(body: String) -> void:
 				affected[tile] = true
 	rebuild_tiles(affected.keys())
 
-## MAPEDIT.971: on a room change, a building model's kit walls show while the body is in one of its rooms and hide again outside
-## (SideKitDraw.inside_shows()), as its model is taken off; tiles built later take the room from `_kits.here`. The rooms' door leaves in
-## those walls' doorways (InsideOnly.tag_leaves()) follow on every call: a room built since has hung its leaf shown.
 func follow_inside(room: String) -> void:
 	if is_inside_tree():
 		InsideOnly.follow(get_tree(), room)
@@ -411,11 +317,9 @@ func follow_inside(room: String) -> void:
 	_kits.here = room
 	SideKitDraw.follow_inside(built, room)
 
-## Whether edge number `edge` shows: a closed course (SidePieces.draws()), lit under the Discovery rule, and of a room drawn with the body.
 func shows(edge: int) -> bool:
 	return pieces.closed[edge] == 1 and pieces.lit(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
 
-## The record indexes of `tile` that show now (shows()). Keeping identity, not only a count, makes a same-count sight swap checkable.
 func shown_records(tile: Vector4i) -> PackedInt32Array:
 	var span: Vector2i = span_of(tile)
 	var records := PackedInt32Array()
@@ -425,11 +329,9 @@ func shown_records(tile: Vector4i) -> PackedInt32Array:
 			records.append(at)
 	return records
 
-## How many pieces of `tile` show now (shows()).
 func shown_count(tile: Vector4i) -> int:
 	return shown_records(tile).size()
 
-## The record indexes the built tile currently holds, for checks that compare an incremental update with a fresh build.
 func built_records(tile: Vector4i) -> PackedInt32Array:
 	return _shown.get(tile, PackedInt32Array())
 
@@ -445,15 +347,12 @@ func clear() -> void:
 	for tile: Vector4i in built.keys():
 		free_tile(tile)
 
-## Where tile `tile` stands in the window: its south-west corner (world x east, y north in units; window z is south). A frame's pieces are
-## off their storey's level (z in the file), so the tile stands that storey up; the world's land's z is absolute (its storey is 0), a world storey off it is off that level as a frame's (S4 B2).
 func tile_position(tile: Vector4i) -> Vector3:
 	return Vector3(tile.z * SidePieces.TILE - _origin.x * Grid.SIZE, (tile.y - _origin.z) * Grid.LEVEL_HEIGHT, -(tile.w * SidePieces.TILE - _origin.y * Grid.SIZE))
 
 func building() -> bool:
 	return not _asked.is_empty() or not _rebuild.is_empty() or (visible and not waiting().is_empty())
 
-## Drops the workers' tiles not taken up yet: their results, made from what was shown before, are let go (JobQueue.bump()).
 func forget_asked() -> void:
 	_jobs.bump(JOBS)
 	_asked.clear()
@@ -461,9 +360,9 @@ func forget_asked() -> void:
 func reach_now() -> float:
 	return DrawReach.far_reach(detail, DrawReach.in_eyes())
 
-## Builds the nearest missing tiles of the frame drawn (its storeys drawn, in a frame) within reach of point `here` (units of that frame), at most
-## `most`, and frees those of it well past it. The tiles of a frame put away are not looked at: they stay for its return.
 func build_near(here: Vector2, most: int) -> void:
+	var paced: bool = attached != null and attached.budget.pacing.online
+	var until: int = Time.get_ticks_usec() + attached.budget.take(&"side_draw.near") if paced else -1
 	var reach: float = reach_now()
 	var half: float = SidePieces.TILE * 0.5
 	FrameBudget.begin(&"side_draw.free")
@@ -475,11 +374,28 @@ func build_near(here: Vector2, most: int) -> void:
 		return
 	_here = here
 	_reach = reach
-	_jobs.poll(TAKEN_A_FRAME)
+	if paced:
+		for index: int in TAKEN_A_FRAME:
+			if Time.get_ticks_usec() >= until or _jobs.poll(1) == 0:
+				break
+		for tile: Vector4i in _rebuild:
+			if Time.get_ticks_usec() >= until or _asked.size() >= most * ASKED_PER_TILE:
+				return
+			if not _asked.has(tile):
+				ask_tile(tile)
+		if Time.get_ticks_usec() >= until:
+			return
+	else:
+		_jobs.poll(TAKEN_A_FRAME)
+		for tile: Vector4i in _rebuild:
+			if not _asked.has(tile):
+				ask_tile(tile)
 	if not async:
 		var near: Array[Vector4i] = waiting()
 		near.sort_custom(func(a: Vector4i, b: Vector4i) -> bool: return centre_of(a).distance_to(here) < centre_of(b).distance_to(here))
 		for k: int in range(mini(most, near.size())):
+			if paced and Time.get_ticks_usec() >= until:
+				return
 			build_tile(near[k])
 		return
 	var missing: Array[Vector4i] = []
@@ -488,20 +404,19 @@ func build_near(here: Vector2, most: int) -> void:
 			missing.append(tile)
 	missing.sort_custom(func(a: Vector4i, b: Vector4i) -> bool: return centre_of(a).distance_to(here) < centre_of(b).distance_to(here))
 	for k: int in range(mini(maxi(most * ASKED_PER_TILE - _asked.size(), 0), missing.size())):
+		if paced and Time.get_ticks_usec() >= until:
+			return
 		ask_tile(missing[k])
 
-## Asks a worker to pose tile `tile` (PERF.14: tile_job() here, pose_tile() there, take_tile() back here in a later frame).
 func ask_tile(tile: Vector4i) -> void:
 	FrameBudget.begin(&"side_draw.ask")
 	_asked[tile] = true
 	_jobs.run(JOBS, _jobs.stamp(JOBS), SideDraw.pose_tile.bind(tile_job(tile)), took.bind(tile))
 	FrameBudget.end(&"side_draw.ask")
 
-## A worker's posed tile `tile` back on the main thread: built where it is still wanted (not built meanwhile, within reach, of the frame
-## and storeys drawn); a job that met names it had no facts for is asked again once they are learnt.
 func took(posed: Dictionary, tile: Vector4i) -> void:
 	_asked.erase(tile)
-	var again: bool = _rebuild.has(tile) and built.has(tile)   # a rebuild: the node is there, wherever it stands now
+	var again: bool = _rebuild.has(tile) and built.has(tile)
 	if pieces == null or (not again and (built.has(tile) or tile.x != _frame or not tile.y in _storeys or not within_reach(tile))):
 		return
 	var names: PackedStringArray = posed["missing"]
@@ -509,13 +424,13 @@ func took(posed: Dictionary, tile: Vector4i) -> void:
 		FrameBudget.begin(&"side_draw.learn")
 		learn(names)
 		FrameBudget.end(&"side_draw.learn")
-		ask_tile(tile)
+		if attached == null or not attached.budget.pacing.online:
+			ask_tile(tile)
 		return
 	if again:
 		free_tile(tile)
 	take_tile(tile, posed)
 
-## The tiles of the frame drawn (of its storeys drawn, in a frame) within reach and not built yet.
 func waiting() -> Array[Vector4i]:
 	var missing: Array[Vector4i] = []
 	for tile: Vector4i in drawn_keys():
@@ -523,7 +438,6 @@ func waiting() -> Array[Vector4i]:
 			missing.append(tile)
 	return missing
 
-## The keys of the tiles the file has of the frame drawn: of its storeys drawn, in a frame.
 func drawn_keys() -> Array[Vector4i]:
 	var keys: Array[Vector4i] = []
 	if _frame < 0 or pieces == null:
@@ -533,11 +447,9 @@ func drawn_keys() -> Array[Vector4i]:
 			keys.append(tile)
 	return keys
 
-## The middle of tile `tile` (units of its frame).
 static func centre_of(tile: Vector4i) -> Vector2:
 	return Vector2((tile.z + 0.5) * SidePieces.TILE, (tile.w + 0.5) * SidePieces.TILE)
 
-## Whether tile `tile` lies within the reach build_near() builds tiles in round the point it was last given.
 func within_reach(tile: Vector4i) -> bool:
 	return centre_of(tile).distance_to(_here) <= _reach + SidePieces.TILE * 0.75
 
@@ -545,7 +457,7 @@ func free_tile(tile: Vector4i) -> void:
 	var node: Node3D = built.get(tile)
 	if node == null:
 		return
-	for child: Node in node.find_children("*", "MultiMeshInstance3D", true, false):   # a kit edge's layers stand under its node (SideKitDraw)
+	for child: Node in node.find_children("*", "MultiMeshInstance3D", true, false):
 		var layer := child as MultiMeshInstance3D
 		if layer != null:
 			instances -= layer.multimesh.instance_count
@@ -554,7 +466,7 @@ func free_tile(tile: Vector4i) -> void:
 	for holder: Node in node.get_children():
 		if bool(holder.get_meta("faded", false)):
 			if attached != null and attached.wall_fade != null:
-				SideKitDraw.count_faded(holder, false, attached.wall_fade.kit_faded_rooms)   # its rooms' faded walls go with it
+				SideKitDraw.count_faded(holder, false, attached.wall_fade.kit_faded_rooms)
 	built.erase(tile)
 	_tiles_version += 1
 	_shown.erase(tile)
@@ -562,10 +474,6 @@ func free_tile(tile: Vector4i) -> void:
 	remove_child(node)
 	node.queue_free()
 
-## What a worker needs to pose tile `tile`'s drawn pieces (pose_tile()), made on the main thread (PERF.14): the records that show
-## (shows(): the Discovery rule and the body's storey read the map, main-thread only) and are drawn as a layer piece (not a kit's module,
-## not an earth bank, not in a cave shell's gap), and snapshots of what the worker reads: the mesh facts (_facts, copied: mesh_of() makes
-## meshes on the main thread only), the distance dial's numbers, the kit trees' looks, the land under the tile (GroundHeight.frozen(), a worker's copy).
 func tile_job(tile: Vector4i) -> Dictionary:
 	var shown: PackedInt32Array = shown_records(tile)
 	_shown[tile] = shown
@@ -573,7 +481,7 @@ func tile_job(tile: Vector4i) -> Dictionary:
 	for at: int in shown:
 		var mesh_name: String = pieces.meshes[pieces.data[at * SidePieces.RECORD]]
 		if SideKitDraw.is_kit(mesh_name) or mesh_name == BankMesh.MESH:
-			continue   # a kit's module: SideKitDraw.build(); an earth bank: one mesh a tile (bank_of())
+			continue
 		if pieces.shell_gap(pieces.data.decode_u32(at * SidePieces.RECORD + 17), tile.x):
 			continue
 		records.append(at)
@@ -581,13 +489,10 @@ func tile_job(tile: Vector4i) -> Dictionary:
 	if ground == null or not ground.has_land() or tile.x != 0 or tile.y != 0:
 		ground = null
 	else:
-		ground = ground.frozen()   # what a load of the land re-attaches in place stays out of the worker's copy
+		ground = ground.frozen()
 	return {"tile": tile, "pieces": pieces, "records": records, "banks": bank_records(tile), "facts": _facts.duplicate(true), "dial": DistanceDial.numbers(catalogue).duplicate(true),
 		"looks": _looks.duplicate(true), "ground": ground}
 
-## The facts a worker poses a piece by, by name (tile_job(), pose_tile()), made here on the main thread for the names a job missed:
-## a file mesh name's models installed ({"models": [bool, ...], "modelled"}), a layer mesh's foot, fit, whether it is drawn in its own
-## materials and in palette materials ({"shape": false} where no mesh draws it), a tree's height ({"height"}).
 func learn(names: PackedStringArray) -> void:
 	for fact: String in names:
 		if _facts.has(fact):
@@ -680,10 +585,6 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 	return {"missing": PackedStringArray(missing.keys()), "layers": made,
 		"bank": bank_of(table, tile, job["banks"] as Array, ground) if missing.is_empty() else [[], 0]}
 
-## One layer of pose_tile(): its parts' instance buffers (FarLevels.cells_of(): Godot culls a MultiMesh and takes its far level by its
-## whole box, so a tile's thicket drawn as one stood whole in the view where a corner of it did; Bree: 330 k of 494 k primitives drawn,
-## some 40 k on screen). On the distance dial (SideDial) where a piece of it is and its material draws the dial: a stand-in in the
-## dial's material, a model in palette materials.
 static func layer_of(key: String, list: Array, colours: Array, customs: Array, fact: Dictionary) -> Dictionary:
 	var mesh_name: String = base_of(key)
 	var own: bool = bool(fact.get("own", false))
@@ -702,13 +603,12 @@ static func layer_of(key: String, list: Array, colours: Array, customs: Array, f
 			var pose: Transform3D = list[k]
 			poses.append(pose)
 			var b: Basis = pose.basis
-			# MultiMesh.buffer's rows: the basis by rows, each with its origin's part last
 			rows[at] = b.x.x; rows[at + 1] = b.y.x; rows[at + 2] = b.z.x; rows[at + 3] = pose.origin.x
 			rows[at + 4] = b.x.y; rows[at + 5] = b.y.y; rows[at + 6] = b.z.y; rows[at + 7] = pose.origin.y
 			rows[at + 8] = b.x.z; rows[at + 9] = b.y.z; rows[at + 10] = b.z.z; rows[at + 11] = pose.origin.z
 			at += 12
 			if not own:
-				var colour: Color = colours[k]   # sRGB: the material converts (vertex_color_is_srgb), once
+				var colour: Color = colours[k]
 				rows[at] = colour.r; rows[at + 1] = colour.g; rows[at + 2] = colour.b; rows[at + 3] = colour.a
 				at += 4
 			if dialled:
@@ -718,9 +618,6 @@ static func layer_of(key: String, list: Array, colours: Array, customs: Array, f
 		parts[part] = [rows, chosen.size(), FarLevels.bias_of(poses), FarLevels.plan_of(poses)]
 	return {"own": own, "dialled": dialled, "count": list.size(), "parts": parts}
 
-## What the distance dial asks of tile `tile`'s sides (SideDial): the places on the ground (x, z in the tile) of each side's course
-## pieces in it, {edge: [Vector2, ...]}, and those of every opening's own part (SideDial.OPENING_ROLES) in it and its eight
-## neighbours, so a wall coming up to its gate meets it across a tile's border.
 static func line_facts(table: SidePieces, tile: Vector4i) -> Array:
 	var courses: Dictionary = {}
 	var openings := PackedVector2Array()
@@ -752,7 +649,6 @@ static func line_facts(table: SidePieces, tile: Vector4i) -> Array:
 					(courses[edge] as Array).append(place)
 	return [courses, openings]
 
-## How far `place` stands from the nearest of `points` (INF: none).
 static func nearest(points: PackedVector2Array, place: Vector2) -> float:
 	var best: float = INF
 	for point: Vector2 in points:
@@ -767,26 +663,18 @@ static func _pose(into: Array, key: String, pose: Transform3D, colour: Color, cu
 	(into[1][key] as Array).append(colour)
 	(into[2][key] as Array).append(custom)
 
-## Whether a tile's layer `key` (a key of poses_of()) is drawn only as far as its size allows (DrawReach.decor()): a small piece; never
-## what closes its side (FIX.505), nor a tree (FIX.552).
 static func ranged(key: String) -> bool:
 	return base_of(key) in SMALL and not key.ends_with(CLOSING)
 
-## The file's mesh name of a layer's key (poses_of()): without its closing mark and its model's number (variant_of()).
 static func base_of(key: String) -> String:
 	return key.trim_suffix(CLOSING).get_slice(VARIANT, 0)
 
-## The layer's mesh of a piece of `mesh_name` on edge `edge` at world point (x, y): `mesh_name` where it has one model or none, else
-## mesh_name, VARIANT and the number of its model (MODEL_OF), by a hash of the place (of the edge for a long piece), so a tile rebuilt
-## draws the same.
 static func variant_of(mesh_name: String, edge: int, x: float, y: float, closes: bool = false) -> String:
 	var models: Array = models_of(mesh_name)
 	return variant_from(mesh_name, edge, x, y, closes, {"models": models.map(func(model: Variant) -> bool: return NatureKit.has(str(model))),
 		"modelled": modelled(mesh_name), "closed": CLOSED_MODEL.has(mesh_name) and models.size() > int(CLOSED_MODEL[mesh_name])
 		and NatureKit.has(str(models[CLOSED_MODEL[mesh_name]]))})
 
-## variant_of() from the file mesh's facts (learn()): which of its models are installed, whether it is modelled, whether its closing model is;
-## any thread.
 static func variant_from(mesh_name: String, edge: int, x: float, y: float, closes: bool, file: Dictionary) -> String:
 	var installed: Array = file["models"]
 	if installed.size() < 2 or not bool(file["modelled"]):
@@ -797,8 +685,6 @@ static func variant_from(mesh_name: String, edge: int, x: float, y: float, close
 	var at: int = posmod(n ^ (n >> 13), installed.size())
 	return mesh_name + VARIANT + str(at) if bool(installed[at]) else mesh_name
 
-## Builds tile `tile` now, on the main thread: its job (tile_job()) posed here (pose_tile()) and taken up (take_tile()). build_near() asks
-## the same of a worker (PERF.14); the tests and a rebuild of a tile on a Discovery or storey change come here.
 func build_tile(tile: Vector4i) -> void:
 	FrameBudget.begin(&"side_draw.poses")
 	var posed: Dictionary = posed_here(tile)
@@ -880,8 +766,6 @@ func take_tile(tile: Vector4i, posed: Dictionary) -> void:
 	KitLoad.when_in(ModelMeshes.under(node), _renew_tile.bind(tile, node.get_instance_id()))
 	_tiles_version += 1
 
-## The earth bank records round tile `tile` that show (shows(), main thread): those of the tile and its eight neighbours, [Vector2i tile, record]
-## each, for pose_tile()'s bank (bank_of()).
 func bank_records(tile: Vector4i) -> Array:
 	var found: Array = []
 	for dy: int in range(-1, 2):
@@ -895,9 +779,6 @@ func bank_records(tile: Vector4i) -> Array:
 					found.append([Vector2i(key.z, key.w), at])
 	return found
 
-## The earth bank of tile `tile`, one mesh: the mound pieces the tile holds and those of its eight neighbours reaching into it
-## (BankMesh.REACH_MARGIN), so a bank crossing a tile's border is one bank (`records`: bank_records()). Any thread (pose_tile()): [the mesh's
-## surface arrays (BankMesh.arrays_of(), [] for none), how many of the tile's own pieces it draws].
 static func bank_of(table: SidePieces, tile: Vector4i, records: Array, ground: GroundHeight) -> Array:
 	var centres := PackedVector3Array()
 	var widths := PackedFloat32Array()
@@ -925,7 +806,6 @@ static func bank_of(table: SidePieces, tile: Vector4i, records: Array, ground: G
 	return [BankMesh.arrays_of(centres, widths, heights, tints, Rect2(0.0, -size, size, size), Vector2(tile.z * size, tile.w * size),
 		land_of(ground, tile), sides), own]
 
-## The earth bank posed (bank_of()) under `node` ("Side_bank"), on the main thread. Returns how many of the tile's own pieces it draws.
 func add_bank(node: Node3D, bank: Array) -> int:
 	var shape: ArrayMesh = BankMesh.mesh_of(bank[0] as Array)
 	if shape != null:
@@ -939,9 +819,6 @@ func add_bank(node: Node3D, bank: Array) -> int:
 		node.add_child(layer)
 	return int(bank[1])
 
-## The land under tile `tile`, as BankMesh.build() and the distance dial read it: (x, z of the tile's frame) -> the world land's height
-## (`ground`, a GroundHeight.frozen(): the triangles the terrain draws) for the world's land at storey 0; NAN where `ground` is null
-## (tile_job(): a frame's or another storey's tile has no land field). Any thread.
 static func land_of(ground: GroundHeight, tile: Vector4i) -> Callable:
 	if ground == null:
 		return func(_x: float, _z: float) -> float: return NAN
@@ -954,10 +831,6 @@ func material() -> Material:
 		_material = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE)
 	return _material
 
-## The material of a canopy piece (CANOPY_PIECES): a textured kit crown keeps its leaf texture under the bake's tone (the instance colour); an
-## untextured crown and the limb are drawn in the tone alone. Through the palette's leaves (Palette.foliage()), so that a piece between the camera
-## and the room the figure is in is left out: drawn as a plain vertex-coloured piece, the crowns of a tree room's sides stood over it and hid it
-## (MAPEDIT.882-884), and its limbs stood bare where the crowns were left out (MAPEDIT.881).
 func canopy_material(shape: Mesh) -> Material:
 	if shape == null:
 		return material()
@@ -970,7 +843,6 @@ func canopy_material(shape: Mesh) -> Material:
 		shape.set_meta(&"side_canopy_material", Palette.foliage(Palette.shade(source, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE)))
 	return shape.get_meta(&"side_canopy_material")
 
-## The mesh drawing the file's mesh `name`: a StandIns shape (seed 0) or a made-here box; null for an unknown name.
 func mesh_of(mesh_name: String) -> Mesh:
 	return ModelMeshes.keep(_meshes, mesh_name, _make_mesh.bind(mesh_name))
 
@@ -1000,7 +872,6 @@ func _make_mesh(key: String) -> Mesh:
 		made = StandIns.mesh(kind, 0) if not kind.is_empty() else box()
 	return made
 
-## The holder of part `part` of tile node `node` ("Part_x_z", made the first time): what one part's layers stand under.
 static func part_node(node: Node3D, part: Vector2i) -> Node3D:
 	var name: String = "Part_%d_%d" % [part.x, part.y]
 	var found: Node3D = node.get_node_or_null(name)
@@ -1010,30 +881,24 @@ static func part_node(node: Node3D, part: Vector2i) -> Node3D:
 		node.add_child(found)
 	return found
 
-## Whether the file's mesh `mesh_name` is drawn with its model (model_of(), installed).
 static func modelled(mesh_name: String) -> bool:
 	return not model_of(mesh_name).is_empty() and NatureKit.has(model_of(mesh_name))
 
-## The kit piece drawing the file's mesh `mesh_name`, the first of models_of(); "" for none.
 static func model_of(mesh_name: String) -> String:
 	var models: Array = models_of(mesh_name)
 	return "" if models.is_empty() else str(models[0])
 
-## The kit pieces drawing the file's mesh `mesh_name`: MODEL_TRIAL_ENV's one, else MODEL_OF's, [] for none.
 static func models_of(mesh_name: String) -> Array:
 	for pair: String in OS.get_environment(MODEL_TRIAL_ENV).split(",", false):
 		if pair.get_slice("=", 0) == mesh_name:
 			return [pair.get_slice("=", 1)]
 	return MODEL_OF.get(mesh_name, [])
 
-## The tone of layer mesh `drawn` (a key of poses_of(), "ice#1") drawn in its LOW_LOOK: [Color], or [] where it has none.
 static func low_tone(drawn: String) -> Array:
 	var looks: Dictionary = LOW_LOOK.get(base_of(drawn), {})
 	var at: int = int(drawn.get_slice(VARIANT, 1)) if drawn.contains(VARIANT) else 0
 	return [looks[at]] if looks.has(at) else []
 
-## The scale that makes the file's footprint diameter and height of `mesh_name` fit `shape`: x for both ground axes, y for the height. A stand-in
-## by its facts; any other mesh (a model, the box) by its bounds.
 static func fit_of(mesh_name: String, shape: Mesh) -> Vector2:
 	var facts: Dictionary = (shape as StandInMesh.Shape).facts if shape is StandInMesh.Shape else {}
 	if facts.is_empty():
@@ -1056,10 +921,6 @@ static func leaves(source: Mesh, closes: bool = false) -> Mesh:
 static func shape_of(key: String) -> String:
 	return key if base_of(key) in LEAFY else key.trim_suffix(CLOSING)
 
-## A copy of model `source` in palette materials of its own colours (Palette.shade(), white, its saturation kept): what a line's model
-## (SideDial: a rock, stones, a tussock, a fence) needs to come down on the distance dial, which the palette's vertex() draws
-## (DialRanks.palette_drawn()); in its own StandardMaterial3D it stood at full height however far (PERF.35's models, FIX.612).
-## `tone` [Color] (low_tone()) darkens and greys it, LOW_SATURATION.
 static func in_palette(source: Mesh, tone: Array = []) -> Mesh:
 	var copy: Mesh = GpuReadback.copy(source)
 	var tint: Color = tone[0] if not tone.is_empty() else Color.WHITE
@@ -1071,7 +932,6 @@ static func in_palette(source: Mesh, tone: Array = []) -> Mesh:
 			copy.surface_set_material(surface, own)
 	return copy
 
-## The forest's model `kind` in the band's palette (MapFiller.mesh_for(): the country palette, as a wood with no region of its own).
 static func tree_mesh(kind: String) -> Mesh:
 	var source: Mesh = TerrainDressing.mesh_for(kind)
 	var colours: Array = Palette.for_room({})
@@ -1082,16 +942,13 @@ static func tree_mesh(kind: String) -> Mesh:
 			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(Palette.shade(own, colours[0], float(colours[1]))), source, surface))
 	return copy
 
-## Which of TREES a tree piece at world point (x, y) is: a hash of its place, so a tile rebuilt draws the same tree.
 static func tree_of(x: float, y: float) -> String:
 	var n: int = int(floor(x * 8.0)) * 73856093 ^ int(floor(y * 8.0)) * 19349663
 	return TREES[posmod(n ^ (n >> 13), TREES.size())]
 
-## `colour` with its value (HSV) lifted to UNDERGROWTH_VALUE where it is lower and its saturation held to UNDERGROWTH_SATURATION: dark muted green.
 static func lifted_colour(colour: Color) -> Color:
 	return Color.from_hsv(colour.h, minf(colour.s, UNDERGROWTH_SATURATION), maxf(colour.v, UNDERGROWTH_VALUE), colour.a)
 
-## A unit-long bark cylinder lying along x, centred on y 0 (a limb: the piece's w is its length, its h its thickness; THIN gives its depth).
 static func limb() -> Mesh:
 	var shape := CylinderMesh.new()
 	shape.top_radius = 0.5
@@ -1102,7 +959,7 @@ static func limb() -> Mesh:
 	var arrays: Array = shape.get_mesh_arrays()
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-	var turn := Basis(Vector3.FORWARD, PI / 2.0)   # the cylinder's axis y onto x
+	var turn := Basis(Vector3.FORWARD, PI / 2.0)
 	for i: int in range(vertices.size()):
 		vertices[i] = turn * vertices[i]
 		normals[i] = turn * normals[i]
@@ -1112,9 +969,6 @@ static func limb() -> Mesh:
 	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return made
 
-## One stone of a dry-stone or ruin wall (FIX.396): a unit-long (x), BLOCK_DEPTH-deep (z), unit-tall box standing on y 0, its edges and corners rounded
-## by BLOCK_BEVEL and every vertex shifted a little by a hash of its place (the same place the same shift, so the faces still meet): no two stones
-## of a wall are the same size and the same outline, but the one mesh, scaled by the bake's width and height and tinted by its colour.
 const BLOCK_BEVEL: float = 0.12
 const BLOCK_DEPTH: float = 0.8
 const BLOCK_SHIFT: float = 0.03
@@ -1139,7 +993,7 @@ static func block() -> Mesh:
 		var shift := Vector3(float(place & 255), float((place >> 8) & 255), float((place >> 16) & 255)) / 255.0 - Vector3(0.5, 0.5, 0.5)
 		made += shift * BLOCK_SHIFT * 2.0
 		if at.y < 0.0:
-			made.y = -0.5   # its foot stays flat on the base
+			made.y = -0.5
 		made.z *= BLOCK_DEPTH
 		normals[i] = Vector3(normals[i].x, normals[i].y, normals[i].z / BLOCK_DEPTH).normalized()
 		vertices[i] = made + Vector3(0.0, 0.5, 0.0)
@@ -1150,7 +1004,6 @@ static func block() -> Mesh:
 	GpuReadback.add_held(made_mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return made_mesh
 
-## A unit box standing on y 0.
 static func box() -> Mesh:
 	var shape := BoxMesh.new()
 	return lifted(shape)

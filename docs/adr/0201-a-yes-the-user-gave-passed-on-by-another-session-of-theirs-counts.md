@@ -1,5 +1,5 @@
 # 0201 — A yes the user gave, passed on by another session of theirs, counts
-Status: accepted
+Status: accepted, revised in part by 0366 (transport)
 Date: 2026-12-01   Decided by: the user via the coordinator
 Tags: process, channel
 
@@ -16,7 +16,7 @@ A yes from the user, passed on by another session of the user's (a coordinator p
 The user's words above.
 
 ## Consequences
-Skill mume3d-channel step 4, skill mume3d-live-play step 1 and docs/COORDINATOR.md "4. The channel" say so.
+Skill mume3d-channel step 4, skill mume3d-live-play step 1 and docs/COORDINATOR.md "4. The status board" say so.
 
 ## Sources
 The user, 2026-12-01, answering the pre-public audit's open questions (given to the arch coordinator); the audit hand-over, section 4.

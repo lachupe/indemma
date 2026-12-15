@@ -1,3 +1,4 @@
+# preflight: change-only
 """A bake of unchanged inputs reads its height windows back: world_bake.main() run twice on a small made-up map, each run in a scratch
 folder of its own as bake/release.sh makes one, the three story passes in one process. The run is the bake's own up to the windows
 (land_compile, hold_people, read_stage, fit_stage with arda_cache.prepared, solve_stage, window_regions, Regions,
@@ -13,6 +14,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+from contextlib import closing
+from functools import partial
 from unittest import mock
 
 from PIL import Image
@@ -21,6 +24,8 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
+from bake.surface import land_world
+from bake.inputs import sky
 from bake.land import house_solve, water_falls
 from bake.land import story
 from bake.room_rules import settle_input
@@ -116,9 +121,14 @@ class Fixture:
         cls.layout = {"rooms": {}, "spaces": {}}
         write_json(os.path.join(cls.overlays, "layout_hand.json"), cls.layout)
         shutil.copy(hand_layer_files.path_of("land"), os.path.join(cls.overlays, "land_hand.json"))
+        reading_land = os.path.join(cls.overlays, "readings_land.json.gz")
         cls.real_window_regions, cls.real_main = window_regions_module.window_regions, world_bake.main
         for patch in (mock.patch.dict(os.environ, {"MUME_CACHE": os.path.join(home, "cache"), STORE_ENV: os.path.join(home, "pieces.sqlite"),
                                                    "SCRATCH": cls.scratch, "MUME_BAKE_ARDA_CACHE": "on"}),
+                      mock.patch.object(land_world, "load", partial(land_world.load, readings_dir=cls.overlays)),
+                      mock.patch.object(land_world, "load_land", partial(land_world.load_land, path=reading_land)),
+                      mock.patch.object(land_world, "CEILINGS", os.path.join(cls.overlays, "readings_ceilings.json")),
+                      mock.patch.object(land_world, "PLACES", os.path.join(cls.overlays, "readings_places.json")),
                       mock.patch.object(arda_cache, "make", make), mock.patch.object(arda_cache, "make_pictures", make_pictures),
                       mock.patch.object(solve_stage, "window_regions", cls.window_regions), mock.patch.object(world_bake, "main", cls.main),
                       mock.patch.object(world_bake, "log", lambda *a: None), mock.patch.object(arda_cache, "log", lambda *a: None),
@@ -186,7 +196,8 @@ class Fixture:
         cls.recording_after_windows = []
         process_reads = reads.start()
         try:
-            with mock.patch.object(world_bake, "PROCESS_READS", process_reads):
+            with (mock.patch.object(world_bake, "PROCESS_READS", process_reads),
+                  mock.patch.object(sky, "stamp", partial(sky.stamp, found_path=found))):
                 code = world_bake.main(argv)
         finally:
             reads.stop(process_reads)
@@ -320,13 +331,17 @@ class KeyedByValue(Fixture, unittest.TestCase):
         if found is not None:
             type(self).found = found
         try:
-            edited = self.bake()
+            with tempfile.TemporaryDirectory(dir=self.home.name) as work:
+                store = os.path.join(work, "pieces.sqlite")
+                with closing(Store(os.environ[STORE_ENV], create=False)) as baseline, closing(Store(store)) as snapshot:
+                    baseline.db.backup(snapshot.db)
+                with mock.patch.dict(os.environ, {STORE_ENV: store}):
+                    edited = self.bake()
         finally:
             write_json(os.path.join(self.overlays, "readings.json"), kept_readings)
             write_json(os.path.join(self.overlays, "layout_hand.json"), kept_layout)
             type(self).found = kept_found
             type(self).settle = kept_settle
-            self.bake()
         for name in PASSES:
             self.assertEqual(edited[name][0].blocks, self.warm[name][0].blocks, name)
         return edited

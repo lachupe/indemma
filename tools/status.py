@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """The status board (FEAT.583, docs/manual/status-board.md): who works on what, what waits and what got lost.
 
+    tools/status.py brief [ID] [--topic=NAME] [--no-fetch]
+                                      goal order, latest topic handover, local ticket and decision links
+    tools/status.py handoff --topic=NAME [--about=ID] --done=TEXT --next=TEXT --blocked=TEXT
+                                      publish the current topic handover as a board note
     tools/status.py board [--no-fetch] [--rows=N]
                                       the board: what waits on the user, ticket counts, machines, and each session's
                                       machine, topic, ticket and backlog
@@ -21,7 +25,19 @@
                                       it runs in are added)
     tools/status.py hello [--role=ROLE] [--topics=A,B]
                                       what this session is: its role and the topics it leads
-    tools/status.py say --to=WHO [--topic=TOPIC] [--about=ID] TEXT
+    tools/status.py session --state=STATE [--doing=TEXT] [--next=TEXT] [--blocked=TEXT]
+                                      provider-neutral session heartbeat and explicit progress
+    tools/status.py topic --topic=NAME --state=STATE [--done=TEXT] [--next=TEXT] [--blocked=TEXT]
+                                      publish the current topic report
+    tools/status.py resolve ID --state=done|blocked|working|superseded [TEXT]
+                                      update an actionable request; acknowledgement only means read
+    tools/status.py service install|status|start|restart|stop [--root=CHECKOUT]
+                                      persistent board service, independent of agent chats
+    tools/status.py coordinator enable|pause|retry|status [--adapter=codex|command]
+                                      explicitly assign or pause bounded coordinator dispatch
+    tools/status.py serve [--port=N]
+                                      serve the board and refresh shared state continuously
+    tools/status.py say --to=WHO [--topic=TOPIC] [--about=ID] [--request] TEXT
                                       a message to a session (its name), a role, a machine or `all`
     tools/status.py ask --to=WHO [--options='A|B|C'] [--topic=TOPIC] [--about=ID] TEXT
                                       ask a question; the first option is recommended
@@ -29,7 +45,7 @@
     tools/status.py reply ID TEXT      reply in the conversation
     tools/status.py comms [--no-fetch] [--topic=TOPIC] [--session=WHO]
                                       open questions, status reports and conversations
-    tools/status.py inbox             open questions and unread messages for this session
+    tools/status.py inbox [--brief]   open questions and unread messages, --brief folds older broadcasts
     tools/status.py ack ID... | --all this session has read its messages
     tools/status.py note --topic=TOPIC [--about=ID] TEXT
                                       this session's state note on a topic: what is done, what is next, what blocks
@@ -40,7 +56,7 @@
                                       prints this session's unread messages
     tools/status.py wait [--minutes=110]
                                       wait until a message addressed to this session arrives (not a broadcast), print
-                                      it and end; a session keeps one running as a background command
+                                      it and end; this poll alone does not wake an idle agent
     tools/status.py sync [--quiet]    bring the state store in step with origin
     tools/status.py setup [--hooks]   clone the state store beside this checkout; --hooks adds the session hooks to the
                                       settings of the folder the sessions start in
@@ -65,6 +81,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import status_store as store  # noqa: E402
 import status_messages  # noqa: E402
 import status_wake  # noqa: E402
+import status_harnesses
+import status_runtime
 
 BEAT_SECONDS = 120
 WORKTREES_SECONDS = 1800
@@ -102,6 +120,9 @@ def setup(named: dict) -> int:
             print(f"status: the first push failed: {pushed.stderr.strip()}", file=sys.stderr)
             return 1
     print(f"status: the state store is at {target}")
+    if named.get("service"):
+        import status_service
+        return status_service.install(named)
     if named.get("hooks"):
         settings = store.beside() / ".claude" / "settings.json"
         data = json.loads(settings.read_text()) if settings.is_file() else {}
@@ -136,21 +157,11 @@ def alive(pid) -> bool:
 
 
 def sessions_here() -> list[dict]:
-    found = []
-    for file in sorted(store.sessions_dir().glob("*.json")):
-        try:
-            data = json.loads(file.read_text())
-        except (ValueError, OSError):
-            continue
-        if not alive(data.get("pid")):
-            continue
-        folder = Path(str(data.get("cwd", "")))
-        if not store.ours(folder):
-            continue
-        found.append({"id": data.get("sessionId", ""), "name": data.get("name", ""), "status": data.get("status", ""),
-                      "folder": folder.name, "updated": int(data.get("updatedAt") or 0) // 1000,
-                      "bridge": data.get("bridgeSessionId", "")})
-    return found
+    now = store.now()
+    found, issues = status_harnesses.discover(store.sessions_dir(), store.ours, alive, now.timestamp())
+    for issue in issues:
+        print(f"status: {issue}", file=sys.stderr)
+    return status_runtime.sessions(store.read_events(), store.machine(), found, now)
 
 
 def memory_free_gb() -> float | None:
@@ -332,8 +343,12 @@ def unread_here(target: Path) -> list[dict]:
     return status_messages.unread(events, status_messages.me(events), now)
 
 
-def inbox(target: Path) -> int:
+def inbox(target: Path, brief: bool = False) -> int:
     found = unread_here(target)
+    if brief and found:
+        for line in status_wake.turn_lines(found, store.now(), None):
+            print(line)
+        return 0
     questions = [m for m in found if m.get("type") == "question"]
     unread = [m for m in found if m.get("type") != "question"]
     if questions:
@@ -377,7 +392,8 @@ def say(named: dict, rest: list[str], question: bool = False) -> int:
             print(f"status: no session, role or machine is called {to!r} now; receivers: {', '.join(shown)}, "
                   "or a session id (8 characters or whole)", file=sys.stderr)
             return 2
-    written = status_messages.post(to, text, field(named, "topic"), field(named, "about"), choices, root=ROOT)
+    written = status_messages.post(to, text, field(named, "topic"), field(named, "about"), choices, root=ROOT,
+                                   request=bool(named.get("request")))
     if not written:
         return 1
     print(f"status: {'question' if question else 'message'} {written['id']} to {to}")
@@ -449,17 +465,20 @@ def open_page(named: dict) -> int:
     port = int(named.get("port", status_page.PORT))
     url = f"http://{status_page.BIND}:{port}/"
     if not reachable(status_page.BIND, port):
-        log = store.storage() / "status-page.log"
-        log.parent.mkdir(parents=True, exist_ok=True)
-        with open(log, "ab") as out:
-            subprocess.Popen([sys.executable, str(ROOT / "tools/status.py"), "page", f"--port={port}"], stdin=subprocess.DEVNULL,
-                             stdout=out, stderr=out, start_new_session=True)
+        import status_service
+        installed = subprocess.run(["systemctl", "--user", "is-enabled", status_service.UNIT], capture_output=True).returncode == 0
+        if installed:
+            if status_service.command("start", named):
+                return 1
+        else:
+            print("status: install the persistent board first: tools/status.py service install", file=sys.stderr)
+            return 1
         for _ in range(40):
             if reachable(status_page.BIND, port):
                 break
             time.sleep(0.25)
         else:
-            print(f"status: the page did not start; see {log}", file=sys.stderr)
+            print(f"status: the page did not start; see the service journal", file=sys.stderr)
             return 1
     print(url)
     if named.get("browser"):
@@ -482,6 +501,36 @@ def comms(named: dict) -> int:
         for entry in selected:
             print(f"  [{status_messages.topic_of(entry)}]")
             print("\n".join(status_messages.thread_lines(entry)))
+    return 0
+
+
+def handoff(named: dict, rest: list[str]) -> int:
+    import session_brief
+    import status_board
+    keys = ("topic", "done", "next", "blocked")
+    if rest or set(named) - {*keys, "about"} or not all(field(named, key) for key in keys):
+        print("usage: tools/status.py handoff --topic=NAME [--about=ID] --done=TEXT --next=TEXT --blocked=TEXT", file=sys.stderr)
+        return 2
+    try:
+        tracks = status_board.tracks((ROOT / status_board.GOALS).read_text(), [])
+        topic = session_brief.topic_name(tracks, field(named, "topic"))
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
+    about = field(named, "about")
+    if "about" in named and not status_board.TICKET.fullmatch(about):
+        print("status: --about needs one ticket ID", file=sys.stderr)
+        return 2
+    text = " · ".join(f"{key.title()} — {field(named, key)}" for key in keys[1:])
+    if len(text) > 600:
+        print("status: shorten the handover to 600 characters including labels. Put evidence in the ticket.", file=sys.stderr)
+        return 2
+    fields = {**store.place(ROOT), **status_messages.author(), "id": status_messages.ident(),
+              "topic": topic, "about": about, "text": text, "handoff": True,
+              **{key: field(named, key) for key in keys[1:]}}
+    if not store.append("note", fields, root=ROOT):
+        return 1
+    print(f"Recorded {topic} handover {fields['id']}")
     return 0
 
 
@@ -538,6 +587,8 @@ def beat(named: dict) -> int:
     if not store.live(ROOT) or not store.ready(target):
         return 0
     session = store.session()["session"]
+    if session:
+        status_runtime.report({key: value for key, value in named.items() if key in status_runtime.FIELDS}, root=ROOT, write=store.append)
     found = unread_here(target)
     waiting = status_wake.waiting(target, session) if session else None
     if said.get("hook_event_name") == "Stop":
@@ -552,14 +603,21 @@ def beat(named: dict) -> int:
     since = (store.now() - store.moment(last["at"])).total_seconds() if last.get("at") else None
     if since is not None and since < BEAT_SECONDS and not named.get("force"):
         return 0
+    store.put_machine(complete_snapshot(last, bool(named.get("force"))), target)
+    return 0
+
+
+def complete_snapshot(last: dict | None = None, force: bool = False) -> dict:
+    if last is None:
+        mine = store.store_root() / "machines" / f"{store.machine()}.json"
+        last = json.loads(mine.read_text()) if mine.is_file() else {}
     snapshot = snapshot_now()
     stale = not last.get("worktrees_at") or (store.now() - store.moment(last["worktrees_at"])).total_seconds() > WORKTREES_SECONDS
-    if stale or named.get("force"):
+    if stale or force:
         snapshot["worktrees"], snapshot["worktrees_at"] = worktrees_here(), snapshot["at"]
     else:
         snapshot["worktrees"], snapshot["worktrees_at"] = last.get("worktrees", []), last["worktrees_at"]
-    store.put_machine(snapshot, target)
-    return 0
+    return snapshot
 
 
 def place() -> str:
@@ -571,11 +629,13 @@ def snapshot_now() -> dict:
     storage = store.storage()
     package = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--package-status"], capture_output=True, text=True)
     queue = storage / "landing-queue.txt"
+    jobs = jobs_here()
+    sessions = status_runtime.sessions(store.read_events(), store.machine(), sessions_here(), store.now(), jobs)
     return {"at": store.stamp(), "machine": store.machine(), "place": place(), "boot": boot(), "memory_free_gb": memory_free_gb(),
                 "disk_free_gb": round(shutil.disk_usage(storage).free / 2**30),
                 "memory_total_gb": memory_total_gb(), "disk_total_gb": round(shutil.disk_usage(storage).total / 2**30),
                 "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1,
-                "godots": godots_here(), "slots": slots_here(), "sessions": sessions_here(), "jobs": jobs_here(),
+                "godots": godots_here(), "slots": slots_here(), "sessions": sessions, "jobs": jobs,
                 "package": package.stdout.strip().splitlines()[0] if package.returncode == 0 and package.stdout.strip() else "",
                 "queue": [line for line in queue.read_text().splitlines() if line.split()] if queue.is_file() else []}
 
@@ -610,6 +670,12 @@ def page(named: dict) -> int:
         return 0
     bind, port = str(named.get("bind", status_page.BIND)), int(named.get("port", status_page.PORT))
     def live(board: dict) -> dict:
+        if named.get("service"):
+            import status_service
+            target = store.store_root() / "machines" / f"{store.machine()}.json"
+            mine = json.loads(target.read_text()) if target.is_file() else {}
+            machines = [mine, *(m for m in board["machines"] if m["machine"] != mine.get("machine"))] if mine else board["machines"]
+            return {**board, "machines": machines, "events": store.read_events(), "service": status_service.health()}
         mine = snapshot_now()
         kept = next((m for m in board["machines"] if m["machine"] == mine["machine"]), {})
         mine["worktrees"], mine["worktrees_at"] = kept.get("worktrees", []), kept.get("worktrees_at", "")
@@ -620,8 +686,9 @@ def page(named: dict) -> int:
     pictures = lambda name: status_accept.picture_bytes(name, Path(paths.keep()), cache, paths.machine("TEST_HOST", ""))
     acting = lambda data, accepted, write: status_accept.act(data, accepted, storage, write=write)
     transcripts = status_transcript.Transcripts(store.machine(), store.sessions_dir().parent, paths.machine("TEST_HOST", ""))
+    import status_service
     source = status_page.Source(collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send,
-                                prioritize=status_priority.request, transcripts=transcripts)
+                                prioritize=status_priority.request, transcripts=transcripts, health=status_service.health)
     served = status_page.server(source, bind, port)
     print(f"status: the board is at http://{bind}:{served.server_address[1]}/ (Ctrl-C ends it)", flush=True)
     try:
@@ -637,10 +704,57 @@ def main(argv: list[str]) -> int:
         return 2
     command, words = argv[0], argv[1:]
     named, rest = options(words)
+    if command == "coordinator":
+        import status_dispatch
+        try:
+            return status_dispatch.configure(rest[0] if rest else "status", named)
+        except (ValueError, OSError) as error:
+            print(f"status: {error}", file=sys.stderr)
+            return 2
+    if command in ("service", "serve"):
+        import status_service
+        try:
+            return status_service.serve(named) if command == "serve" else status_service.command(rest[0] if rest else "status", named)
+        except (ValueError, OSError, subprocess.CalledProcessError) as error:
+            print(f"status: {error}", file=sys.stderr)
+            return 1
+    if command == "session":
+        try:
+            written = status_runtime.report(named)
+        except ValueError as error:
+            print(f"status: {error}", file=sys.stderr)
+            return 2
+        return 0 if written else 1
+    if command == "topic":
+        topic = field(named, "topic")
+        if not topic or named.get("state", "unknown") not in status_runtime.TOPIC_STATES:
+            print("status: topic requires --topic=NAME and a valid --state", file=sys.stderr)
+            return 2
+        fields = {key: named[key] for key in ("topic", "state", "done", "doing", "next", "blocked", "about") if key in named}
+        if any(len(str(value)) > 600 for value in fields.values()):
+            print("status: each report field must fit in 600 characters", file=sys.stderr)
+            return 2
+        fields.update(id=status_messages.ident(), text="\n".join(f"{key.capitalize()}: {fields[key]}" for key in
+                      ("state", "done", "doing", "next", "blocked") if fields.get(key)), **store.place())
+        return 0 if store.append("topic", fields, root=ROOT) else 1
+    if command == "resolve":
+        try:
+            written = status_messages.resolve(rest[0] if rest else "", field(named, "state"), " ".join(rest[1:]), root=ROOT)
+        except ValueError as error:
+            print(f"status: {error}", file=sys.stderr)
+            return 2
+        return 0 if written else 1
+    if command == "notify":
+        if len(rest) != 2 or not all(rest) or set(named) - {"report"}:
+            print("usage: tools/status.py notify [--report] TOPIC TEXT", file=sys.stderr)
+            return 2
+        return 0 if status_messages.notify(*rest, root=ROOT, report=bool(named.get("report"))) else 1
     if command == "event":
         return event(words)
     if command == "hello":
-        fields = {"role": named.get("role", ""), "topics": [t for t in str(named.get("topics", "")).split(",") if t and t != "True"]}
+        fields = {"role": named.get("role", ""), "topics": [t.strip() for t in str(named.get("topics", "")).split(",") if t.strip() and t != "True"],
+                  "name": named.get("name", ""), "harness": named.get("harness") or status_harnesses.current(),
+                  "wake": named.get("wake", "manual")}
         store.append("hello", fields, root=ROOT)
         return 0
     if command in ("say", "ask"):
@@ -649,14 +763,38 @@ def main(argv: list[str]) -> int:
         return respond(command, rest)
     if command == "comms":
         return comms(named)
+    if command == "handoff":
+        return handoff(named, rest)
     if command == "note":
         return note(named, rest)
     if command == "notes":
         store.sync()
         return notes(rest)
+    if command == "brief":
+        import session_brief
+        if set(named) - {"topic", "no-fetch"} or len(rest) > 1 or ("topic" in named and not field(named, "topic")):
+            print("usage: tools/status.py brief [ID] [--topic=NAME] [--no-fetch]", file=sys.stderr)
+            return 2
+        events = []
+        if rest or "topic" in named:
+            if "no-fetch" not in named:
+                ok, reason = store.sync()
+                if not ok:
+                    print(f"status: local handovers only ({reason})", file=sys.stderr)
+            else:
+                print("status: local handovers only", file=sys.stderr)
+            events = store.read_events()
+        try:
+            print("\n".join(session_brief.brief(ROOT, *rest, topic=field(named, "topic"), events=events)))
+        except ValueError as error:
+            print(error, file=sys.stderr)
+            return 1
+        return 0
     if command == "inbox":
-        store.sync()
-        return inbox(store.store_root())
+        ok, reason = store.sync()
+        if not ok:
+            print(f"status: showing local messages only ({reason})", file=sys.stderr)
+        return inbox(store.store_root(), brief=bool(named.get("brief")))
     if command == "answers":
         store.sync()
         return answers(store.store_root())

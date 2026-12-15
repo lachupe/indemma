@@ -6414,12 +6414,18 @@
   },
   {
    "id": "frame.stream_slice",
-   "sees": "how much of a frame the streaming of the world may take (rooms, plans laid, wakes, the reach, the surround, stand-ins, kit swaps, the land's tiles, cover, exit lines, the distant map): one slice a frame shared by all of them, the preset's target held time less the base held time of the frames before, between a floor and a cap; slow frames shrink it so the work spreads over more frames (ADR 0313); while the body stands still (no step for ReachPreload's walk time and the camera still: ReachPreload.standing_still(), the one answer, passed by the window to FrameBudget.begin_frame()) the slice is the cap, so the view fills about three times faster on a slow machine, and the frame returns to its own length once the work runs out (ADR 0325)",
+   "sees": "how much time scenery may take after the link and console. FrameBudget applies PlayPacing to the preset target less measured base time. While connected, backlog, enemies, combat, traffic, uncertainty and elapsed time can reduce the allowance below the ordinary floor, even when still. Recover gradually. Offline keep the original moving slice and the still cap (ADRs 0313, 0325, 0364).",
    "stage": "game runtime",
    "owner": "src/runtime/core/frame_budget.gd:stream_slice",
-   "record": "user://logs/frames.jsonl (cap_ms on long frames; stream_slice_ms and base_held_ms in the minute line)",
+   "record": "user://logs/frames.jsonl (pacing and allowance_us in online samples, pacing and cap_ms on long frames; stream_slice_ms and base_held_ms in the minute line)",
    "readers": [
     "src/runtime/world/map_window.gd:stream",
+    "src/runtime/core/play_pacing.gd",
+    "src/runtime/app/map_explorer.gd:prioritize_play",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/cave_formation_draw.gd",
+    "src/runtime/world/map_filler.gd",
+    "src/runtime/hud/frame_stats.gd",
     "src/runtime/render/kit_load.gd:poll",
     "src/runtime/world/world_terrain.gd:ring0_cut_frame",
     "src/runtime/world/cover_clutter.gd:process_frame_work",
@@ -6443,7 +6449,7 @@
     "tests/frame_budget_smoke.gd",
     "tests/reach_preload_smoke.gd"
    ],
-   "drawn_check": "tests/frame_budget_smoke.gd check_slice() (one sum: what an owner spends is gone for the next; the slice is the target held time less the base held time with the streaming taken off, never under the floor or over the cap; frames held long by other work shrink the next frame's slice; standing still the slice is the cap, walking again the paced one)",
+   "drawn_check": "tests/frame_budget_smoke.gd checks shared time, offline behavior, input, combat, enemy, backlog, recovery, deadlines and queued console rendering before streaming",
    "ticket": "PERF.88",
    "state": "settled"
   },
@@ -6487,9 +6493,10 @@
    "sees": "how long the client takes from an input it handled (a key, a mouse button: the window's input event) to the command handed to the link (CommandSink's send returned: the WebSocket frame queued and sent, or the line handed to the link's thread, which writes MUME's socket at once (link.heartbeat)): the last 512 sends' median, 95th and worst, how many left a frame after their input (send_late), and how many left more than one frame after their input (send_skipped); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
    "stage": "game runtime",
    "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
-   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns",
+   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns; recent peaks in play records and View > Frame times",
    "readers": [
     "src/runtime/core/frame_budget.gd",
+    "src/runtime/hud/frame_stats.gd",
     "tools/perf_tour.gd"
    ],
    "mirrors": [],
@@ -6504,12 +6511,14 @@
   },
   {
    "id": "output.show_delay",
-   "sees": "how long the client takes from the game's output read (the moment the link's thread had the core's package, or a package handed to the link) to the frame drawn with it (RenderingServer.frame_post_draw): the last 512 frames' median, 95th and worst; packages left for the next frame by the link's frame budget count from their arrival; not measured while nothing is drawn (headless, the unseen window); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
+   "sees": "how long the client takes from the game's output read (the moment the link's thread had the core's package, or a package handed to the link) to the frame drawn with it (RenderingServer.frame_post_draw): the last 512 frames' median, 95th and worst; packages left for the next frame by the link's frame budget count from their arrival; not measured while nothing is drawn (headless, the unseen window); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails. Separately time the first nonempty terminal output signal to post-draw and count terminal characters and package deliveries",
    "stage": "game runtime",
    "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
-   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns",
+   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns; recent peaks in play records and View > Frame times",
    "readers": [
     "src/runtime/core/frame_budget.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/hud/frame_stats.gd",
     "tools/perf_tour.gd"
    ],
    "mirrors": [],
@@ -8879,7 +8888,7 @@
     "tools/preview_bake.sh",
     "bake/release.sh",
     "tools/status.py",
-    "tools/coordinator_status.sh",
+    "tools/verify_capture.sh",
     "tools/package_status.py:live_package"
    ],
    "mirrors": [],
@@ -9494,7 +9503,7 @@
    "id": "status.machine_snapshot",
    "sees": "a machine's last state: free memory and disk, the running package, the landing queue, the recorded jobs, the live sessions and the worktrees with their uncommitted files",
    "stage": "status board",
-   "owner": "tools/status.py:beat",
+   "owner": "tools/status_store.py:put_machine",
    "record": "<state store>/machines/<machine>.json",
    "readers": [
     "tools/status_board.py:render",
@@ -11513,6 +11522,101 @@
    ],
    "drawn_check": "tests/shop_window_smoke.gd checks that switching rows or reopening the shop cannot attach old descriptions to another item",
    "ticket": "FIX.1152",
+   "state": "settled"
+  },
+  {
+   "id": "status.session_state",
+   "sees": "reported session work, freshness and observed job activity",
+   "stage": "status board",
+   "owner": "tools/status_runtime.py:sessions",
+   "record": "<status store> events or private service metadata",
+   "readers": [
+    "tools/status.py",
+    "tools/status_board.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_runtime.py"
+   ],
+   "drawn_check": "tests/test_status_runtime.py exercises the owning result",
+   "ticket": "FEAT.620",
+   "state": "settled"
+  },
+  {
+   "id": "status.topic_report",
+   "sees": "latest topic progress independently of explicit handover",
+   "stage": "status board",
+   "owner": "tools/status_board.py:topic_updates",
+   "record": "<status store> events or private service metadata",
+   "readers": [
+    "tools/session_brief.py",
+    "tools/status_overview.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_board.py"
+   ],
+   "drawn_check": "tests/test_status_board.py exercises the owning result",
+   "ticket": "FEAT.620",
+   "state": "settled"
+  },
+  {
+   "id": "status.request_state",
+   "sees": "whether an explicit action request is pending or completed",
+   "stage": "status board",
+   "owner": "tools/status_messages.py:Messages",
+   "record": "<status store> events or private service metadata",
+   "readers": [
+    "tools/status_dispatch.py",
+    "tools/status_page.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_dispatch.py"
+   ],
+   "drawn_check": "tests/test_status_dispatch.py exercises the owning result",
+   "ticket": "FEAT.620",
+   "state": "settled"
+  },
+  {
+   "id": "status.service_health",
+   "sees": "live board process identity, synchronization and dispatch state",
+   "stage": "status board",
+   "owner": "tools/status_service.py:health",
+   "record": "<status store> events or private service metadata",
+   "readers": [
+    "tools/status_overview.py",
+    "tools/status.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_service.py"
+   ],
+   "drawn_check": "tests/test_status_service.py exercises the owning result",
+   "ticket": "FEAT.620",
+   "state": "settled"
+  },
+  {
+   "id": "status.coordinator_run",
+   "sees": "single bounded coordinator invocation and durable run outcome",
+   "stage": "status board",
+   "owner": "tools/status_dispatch.py:tick",
+   "record": "<status store> events or private service metadata",
+   "readers": [
+    "tools/status_service.py",
+    "tools/status_overview.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_dispatch.py"
+   ],
+   "drawn_check": "tests/test_status_dispatch.py exercises the owning result",
+   "ticket": "FEAT.620",
    "state": "settled"
   }
  ],

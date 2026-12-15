@@ -229,9 +229,7 @@
   "docs/tasks/backlog/mapedits/MAPEDIT.9.md": 2,
   "docs/tasks/backlog/mapedits/MAPEDIT.91.md": 1
  },
- "missing": {
-  "docs/decisions/current-project-decisions.md": 1
- },
+ "missing": {},
  "citations": {
   "bake/inputs/room_reading.py": 1,
   "src/runtime/hud/character_effects.gd": 1,
@@ -259,7 +257,6 @@
   "tests/status_line_smoke.gd": 1,
   "tests/test_meshy_install.py": 1,
   "tools/arrow_census.py": 1,
-  "tools/handover_check.py": 1,
   "tools/meshy/family.json": 3,
   "tools/pandora_place.py": 1,
   "tools/place_readings_apply.py": 2,

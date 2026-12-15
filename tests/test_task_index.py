@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 
+from tests.status_support import copy_status_tools
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import task_index
@@ -180,6 +182,7 @@ class Scratch:
         (seed / "tools").mkdir()
         for name in ("task_index.py", "status_store.py"):
             shutil.copy(ROOT / "tools" / name, seed / "tools" / name)
+        copy_status_tools(seed / "tools")
         (seed / "docs/tasks").mkdir(parents=True)
         for name in ("TEMPLATE.md", "MAPEDIT-TEMPLATE.md"):
             shutil.copy(ROOT / "docs/tasks" / name, seed / "docs/tasks" / name)
@@ -391,6 +394,7 @@ class PipelineStageTest(unittest.TestCase):
         (self.root / "tools").mkdir()
         for name in ("task_index.py", "status_store.py"):
             shutil.copy(ROOT / "tools" / name, self.root / "tools" / name)
+        copy_status_tools(self.root / "tools")
         for n, status in enumerate(("open", "open", "open", "done"), 1):
             write_record(self.root, f"FIX.{n}", f"Title {n}", status=status)
 

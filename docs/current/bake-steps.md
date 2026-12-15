@@ -490,10 +490,7 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
   and `verified.json` last; a half-placed world has no stamp, and `tools/store_check.py world-pending` refuses it.
 - **12**: `tools/store.sh push`.
 
-## 4. Why is it so complicated?
-
-The user, 2026-12-13: "Why is it so complicated?? Do we really need this like it is??" Here is each source of complexity,
-why it exists today, and whether it is still needed.
+## 4. Stage dependencies and remaining migrations
 
 | Source | Why it exists | Still needed? |
 |---|---|---|
@@ -505,7 +502,7 @@ why it exists today, and whether it is still needed.
 | Three code keys | the runner, `needs.py` and the transformers each grew their own | One would do (candidate 6). |
 | File caches with their own keys | speed before the store existed: story cache, Arda cache, surface keep, snapshot runs, call caches | ADR 0328 says no; being moved into pieces (FEAT.586). |
 | The sandbox (bwrap) and folder checks | steps read each other's scratch and the last release | Yes. They cost 0.4-5 s a step and have caught real breaks. |
-| The overlay stack, hand layers, found layer | Authored changes are reversible and traceable. MMapper owns the grid. | Yes. Authoring owns the refresh (ADR 0352). |
+| The overlay stack, hand layers, found layer | Authored changes are reversible and traceable. The map seed owns the grid. | Yes. Authoring owns the refresh (ADR 0352). |
 | float32 exactness in ports | a port proves byte equality with the Godot it replaces | Only during the switch. After it, only where the game still computes the same fact live. |
 | Non-release tiers of `world_bake.py` | the baseline, the quick world, the in-process tail | Doubtful: two code paths for one job. |
 | Two incremental frameworks | the transformer driver came first, `Dirty` later | One would do. |

@@ -4,14 +4,14 @@ checked: 2026-10-30
 ---
 # Session and protocol
 
-How the client talks to MUME through MMapper and what it makes of what comes back: the link and its packages, the
+How the client talks to MUME through the built-in core or a separate MMapper and what it makes of what comes back: the link and its packages, the
 Transcript, the Log and the Line rules on it, the fight's events and how the figures play them, the group and the
 followers, the client's own reads, the keepers' windows, and the rules that decide what a press may send.
 
 Terms are those of [CONTEXT.md](../../CONTEXT.md) (Transcript, Log, Line rule, Gag, Gag list, Highlight, Stub, Info
 sheet, Refusal, Command, Client command). The wire contract is
 [the MMapper frontend protocol spec](../specs/mmapper_frontend_protocol_spec.md); this page links its sections and does
-not copy them. Why Gags run in the client is [ADR 0001](../adr/0001-gags-in-a-client-engine.md).
+not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-s-rules-destinations.md) and [0302](../adr/0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md) for line processing and client syntax.
 
 ## File map
 

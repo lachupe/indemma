@@ -3,8 +3,7 @@
 How rooms get built and drawn faster: the order of the work, who does it, and how it is measured. Written 2026-12-12 from
 PERF.100's measurements.
 
-The user, 2026-12-12: "write down the plan, performance track. Pass it to the laptop to implement, one by one, in alignment
-with bake split, after the split is finished."
+Implement the steps in order, coordinating each change with the bake split after it finishes.
 
 ## Where the time goes
 

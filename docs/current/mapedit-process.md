@@ -88,7 +88,7 @@ timing per step and `VERDICT: PASSED` or `FAILED`; the pictures land in `$SCRATC
 `--then=` takes one smoke by name or `capture[:ROOMS[:DIR]]`. An edit that moves land (a height statement, a moved room)
 takes 18-20 minutes (measured 2026-11-10: a height statement 1210 s on a fresh trial, 1053 s on the kept one; a moved room 1138 s),
 plus about a minute for the capture; a light preview (edges, sides) takes 3-5 minutes. A landing package that starts meanwhile holds
-the capture's Godot start until it ends (twice 22 minutes on 2026-11-10). Post it as a heavy job in the laptop channel and wait for a landing package to end (exit 75 means
+the capture's Godot start until it ends (twice 22 minutes on 2026-11-10). Coordinate the trial on the board and wait for a landing package to end (exit 75 means
 one runs: run it again later). What each step costs: [bake pipeline](bake-pipeline.md#the-preview-bake-feat222).
 
 ## Shared files
@@ -98,11 +98,8 @@ Batches do not edit these; a needed change goes in the hand-over: `data/overlays
 the `arrows*.json` specs, `town_icons.json`, `layout_batch.json`, `fix10.json`, `docs/model-requests.md`
 (model wishes become rows sent to the model session), `TODO.md`, `CHANGELOG.md`.
 
-## Desktop lanes
+## Jobs
 
-Before every desktop job read the laptop channel's `FROM-LAPTOP.md`: while the integrator's heavy job (a bake) has no
-`ENDED` line, start nothing there. Every Godot run is on the desktop (`ssh arch`), `--headless`, through `run.sh` / `tools/godot_slot.sh`. A worker or
-verifier posts a `## Light job (ThinkPad <session>, HH:MM): what, ~time. ENDED line follows.` line in the laptop channel's
-`FROM-LAPTOP.md` before it starts and `<session>: light job ENDED (HH:MM).` after:
-smokes, probes and at most two captures at once. Bakes are the integrator's only, except the preview bake above
-(scratch only; post it as a heavy job, one at a time).
+Use the status board for job coordination. Check `tools/machine.sh --show` for limits and
+`tools/godot_slot.sh --package-status` for a running package. Run Godot headless through the slot.
+Wait for a package before capturing and take one capture at a time. Only the coordinator authorizes a trial bake.

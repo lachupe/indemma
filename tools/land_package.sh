@@ -46,8 +46,6 @@
 # STALE TOOLS (FIX.705): a plain start refuses (exit 5, nothing merged, locked or baked) when the checkout it runs from lacks tools/ or
 # bake/ files origin/main changed; checked once at the start only (never mid-run; --resume skips it). --allow-stale-tools runs anyway,
 # noted in steps.log.
-# Each step is a line in <storage>/packages/NAME/steps.log (`tools/package_status.py NAME` reads it: attempts, failures, next command); the laptop channel (<storage>/laptop-channel/FROM-LAPTOP.md, when
-# present) gets a Heavy line at the start and an ENDED line at the end. Exit 0 landed, 1 failed (the step named), 5 usage, or ROLE (machine.conf) not integrator.
 set -uo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 orig=("$@")
@@ -121,6 +119,7 @@ if (( dry )); then
 fi
 source "$here/tools/lib/machine.sh"
 require_integrator land_package.sh
+say() { python3 -B "$here/tools/status.py" notify package "$*" || true; }
 if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]] && (( ! resume && ! continuing )); then
   source "$here/tools/lib/stale_tools.sh"
   git -C "$here" fetch -q origin || { echo "land_package.sh: fetch failed" >&2; exit 1; }
@@ -133,8 +132,7 @@ if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]] && (( ! resume && ! continuing )); then
         printf '  e.g. %s\n' "${stale_files[@]:0:5}")"
       echo "$refusal" >&2
       mkdir -p "$log_dir" && printf '== %s NOT STARTED (stale landing tools)\n%s\n' "$(date +%H:%M)" "$refusal" >> "$log_dir/steps.log"
-      [[ -f "$storage/laptop-channel/FROM-LAPTOP.md" ]] && printf '\ncoordinator: package %s NOT STARTED: %s tool file(s) behind origin/main in %s (steps.log).\n' \
-        "$name" "${#stale_files[@]}" "$here" >> "$storage/laptop-channel/FROM-LAPTOP.md"
+      say "package $name NOT STARTED: ${#stale_files[@]} tool file(s) behind origin/main (steps.log)"
       exit 5
     fi
   fi
@@ -144,7 +142,6 @@ if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
 fi
 
 mkdir -p "$log_dir"
-channel="$storage/laptop-channel/FROM-LAPTOP.md"
 step() {
   echo "== $(date +%H:%M) $*" | tee -a "$log_dir/steps.log"
   python3 -B "$here/tools/status.py" event package "package=$name" "step=$*" "branches=$(IFS=,; echo "${branches[*]}")" > /dev/null || true
@@ -152,7 +149,6 @@ step() {
 keep_log() { [[ -s "$1" ]] || return 0; local n=1; while [[ -e "${1%.log}.attempt-$n.log" ]]; do n=$((n+1)); done; mv "$1" "${1%.log}.attempt-$n.log"; }
 source "$here/tools/lib/job.sh"
 job_record "package-$name" "$log_dir/steps.log" "land_package $name ${branches[*]}"
-say() { [[ -f "$channel" ]] && printf '\n%s\n' "$*" >> "$channel"; return 0; }
 attempt() { sed -n "s/^$1 //p" "$attempt_file" 2>/dev/null | head -n 1; }
 home="$here"
 (( ! continuing )) || home="$(attempt home)"
@@ -198,7 +194,7 @@ if (( ! continuing )); then
     done < <(cd "$here" && python3 tools/landing_queue.py absorb "${have[@]}")
   fi
   [[ -z "${LAND_PACKAGE_STALE_TOOLS:-}" ]] || step "--allow-stale-tools: ran with stale landing tools ($LAND_PACKAGE_STALE_TOOLS)"
-  say "## Heavy job (coordinator, $(date +%H:%M)): package $name (${#branches[@]} branches). Packages first: other jobs wait, trial bakes are refused until it ends."
+  (( resume )) || step "STARTED $name (${#branches[@]} branches)"
   phase=fetch
   cd "$here" && git fetch -q origin || fail "fetch"
   if (( resume )) && [[ ! -d "$wt" ]]; then fail "resume: no landing worktree $wt"; fi

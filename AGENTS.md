@@ -5,31 +5,25 @@ rules only. Procedures are skills, commands are the manual, and task state lives
 
 ## Start
 
-- Start in the repository or worktree root, not the parent `mume/`. Check `git status --short`, the branch and
-  `git worktree list`. Read the assigned task (`tools/task_index.py show ID`) and its row of
-  [the project index](docs/project-index.md); never load the whole backlog, changelog or a handover chain.
-- Code and executable contracts are current truth; accepted designs explain intent; dated research and handovers are
-  evidence. Report a conflict with the task, do not revive an old plan.
-- Taste and standing choices: [decisions](docs/decisions/current-project-decisions.md); checkable rules:
-  [contracts](docs/contracts/README.md). Old owners, pauses and proposals are not policy.
-- **Record decisions (an important step).** A decision by the user that changes how something is built or judged gets
-  an ADR in [docs/adr](docs/adr/INDEX.md), in the same landing as the change; before proposing a design, search the index
-  (`grep -i WORD docs/adr/INDEX.md`) and read the section for your area. A newer ADR overrides an older one; the old one is marked superseded, never rewritten.
-- **Skills first.** Procedures for the common jobs are skills, `.claude/skills/<name>/SKILL.md`, linked for Codex as
-  `.agents/skills/<name>` (one body; `tests/test_agent_skills.py`). Claude and Codex load them by their `description`;
-  any other agent reads the one that fits before starting. Each says where it runs (`Runs:`).
-- **First, skill indemma-start-session**: the current goals ([docs/plan/goals.md](docs/plan/goals.md)), the
-  [roadmap](docs/plan/roadmap.md), your role and where the state lives; again after every compaction.
-- Steps and ownership: [agent workflow](docs/agent-workflow.md). Commands: [manual](docs/manual/README.md). Words:
-  [CONTEXT.md](CONTEXT.md), on demand.
-- Search with the fff MCP tools when the session has them (`fff`, `fff-mmapper`, `fff-knowledge`, `fff-store`); name
-  the folder in the first query. Without them, or in a sibling worktree, use Grep with an explicit path.
+1. Start here on entry and after compaction. Follow [indemma-start-session](.claude/skills/indemma-start-session/SKILL.md).
+   From the worktree root run **`tools/status.py brief`** for names, **`tools/status.py brief ID`** for a ticket
+   or **`tools/status.py brief --topic="NAME"`** for the current handover. Check `tools/status.py inbox --brief`.
+   Use the [status board](docs/manual/status-board.md#topic-handover) for all project messages and topic handovers.
+   Check `tools/status.py service status` and `tools/status.py coordinator status`; enabled dispatch owns the coordinator assignment.
+   Read the request, latest answers, acceptance and applicable [project index](docs/project-index.md) row.
+2. Before proposing or editing, search `rg -i WORD docs/adr/INDEX.md` and read the matching decisions and
+   accepted design. Follow supersession links, including partial reversals. The latest explicit user decision
+   governs intent. Code and [contracts](docs/contracts/README.md) show current behavior. If they differ, name
+   the gap and check it against the request. A summary, handover, proposal or old owner cannot change a decision.
+3. Record changed decisions in an [ADR](docs/adr/INDEX.md#how-to-add-an-adr) with the implementation.
+   Cite the source and preserve exact wording where it determines scope. Keep personal commentary and raw prompts
+   out of guides. Link the ticket, update the [standing summary](docs/decisions/current-project-decisions.md)
+   and archive fully replaced decisions. See [ticket refinement](docs/agents/issue-tracker.md).
+4. Read the matching procedure in `.claude/skills/<name>/SKILL.md` (linked as `.agents/skills/<name>`).
+   [Roles](docs/agent-workflow.md), [commands](docs/manual/README.md) and [terms](CONTEXT.md) are on demand.
+   Use fff when available for this checkout, naming the folder, otherwise search explicit paths.
 
 ## Principles
-
-The user's rules, with the reason; each came from a day that went wrong.
-
-The user, 2026-12-05: "Setup a general rule - no comments in the code." and "Do not quick fi, solve the root cause."
 
 - **No comments in the code.** Write none in code (GDScript, Python, shell, shaders, tests); delete the ones in code you
   change. The why goes in the commit message, the ticket, the ADR or `docs/`; names say the what. Only lines a tool reads
@@ -49,7 +43,7 @@ The user, 2026-12-05: "Setup a general rule - no comments in the code." and "Do 
    a timing or load check warns. Nor a source file's wording: no test that a script or shader contains some text (a check
    that FORBIDS an old way across the tree stays). Reason: we edit geometry a lot, and four of five reds one day were
    stale snapshots; on 2026-11-07 a landing failed on a test that land.sh still held an old sentence.
-3. **One track at a time, priced first.** Finish a track, hand over, ask what is next. State workers, model and rough time
+3. **One track at a time, priced first.** Finish and hand over the assigned track before starting another. State workers, model and rough time
    before starting; at most two workers and one adviser at once; which job runs where and on which model:
    [fresh agents and models](docs/agent-workflow.md#fresh-agents-and-models) (ADR 0160). New findings become tickets; fix
    at once only what breaks main. Reason: every task exploded in tokens, time and workers.
@@ -73,10 +67,11 @@ The user, 2026-12-05: "Setup a general rule - no comments in the code." and "Do 
 - Godot 4.7.2, typed GDScript (C++ GDExtension only for optimization); Forward+, Mobile, Compatibility. No addons in what the
   game runs or ships; a tool that helps debug or test may be added if it never ships and needs no editor for any test
   ([ADR 0220](docs/adr/0220-addons-only-for-debugging-and-testing.md)).
-  MUME parsing lives in sibling MMapper and arrives as `MMapper.*` packages
-  ([spec](docs/specs/mmapper_frontend_protocol_spec.md)); read its `AGENTS.md` before editing it.
-- MMapper owns the integer grid and room graph; float coordinates and local spaces live here. Authored changes are
-  reversible overlay entries with provenance; every prop keeps its reason.
+  MUME text parsing and the protocol live in the shared C++ libraries, used by the embedded core and
+  the separate MMapper fork. See the [protocol contract](docs/specs/mmapper_frontend_protocol_spec.md).
+  Read the target repository's instructions before editing it.
+- Indemma owns the [room and exit seed](docs/current/map-seed.md) in `data/map/` (ADR 0265).
+  MMapper exports are import inputs. Keep 3D placement and visual overrides in the overlay layers with provenance.
 - Use typed contexts, `Protocol`, `Grid`, `MaterialLibrary`, `LayoutPipeline`; `tests/architecture_smoke.gd` enforces
   `tests/architecture_allowlist.json`. Folders by who runs the code: `bake/`, `src/shared/<layer>/`,
   `src/runtime/<layer>/`, `tools/` ([architecture](docs/current/architecture.md#layers)).
@@ -84,13 +79,11 @@ The user, 2026-12-05: "Setup a general rule - no comments in the code." and "Do 
   ([game messages](docs/current/game-messages.md#the-sources-and-the-census)). `data/mobs/mobs.json` is the mob database.
 - A new kind of data from MMapper is wired end to end in the same change: the client decodes it and exposes it, with
   labelled stub handlers where nothing uses it yet, never a package the client silently drops.
-- MUME community data (the wiki, player-kept lists, MumeDB) may be imported without a licence hunt (the user, "This is
-  a freeware"); record the source URL and fetch date beside the data. Commercial packs are not community data.
+- MUME community data (the wiki, player-kept lists, MumeDB) may be imported without a licence hunt; record the source URL and fetch date beside the data. Commercial packs are not community data.
 - Record asset provenance; flag redistribution limits before committing a pack (the user checks licensing). Models:
   [model process](docs/current/model-process.md); catalogues, reuse first: [catalogue index](docs/current/assets-and-models.md#catalogues).
-- Where a file goes ([ADR 0096](docs/adr/0096-knowledge-repo-is-the-shareable-study-base.md), skill indemma-where-files-go):
-  what the game, bake or tools read stays in Indemma; studies go to indemma-knowledge; a command can remake it →
-  `storage/`; it cost money or the user's time → `keep/` (delete nothing there).
+- Use the [repository and storage guide](docs/manual/store-and-machine.md#where-a-file-goes) and skill
+  indemma-where-files-go. Preserve irreplaceable sources in `keep/` and use `storage/` for scratch.
 
 ## Verify
 
@@ -101,7 +94,7 @@ The user, 2026-12-05: "Setup a general rule - no comments in the code." and "Do 
 - Before hand-over run `tools/quick_gate.sh` once (plain, no `--auto`), then `tools/handover_check.sh`; a text-only
   branch needs neither (ADR 0057). Exit 75 is neither pass nor failure ([tests and gates](docs/manual/tests-and-gates.md)).
 - **Workers do not bake** ([ADR 0140](docs/adr/0140-one-builder-batched-bakes.md)): the landing package's bake is the
-  release; a trial look before landing is the coordinator's call ([coordinator rules](docs/manual/landing.md#coordinator-rules-and-lessons)).
+  release; any separate trial needs the coordinator's explicit scope ([coordinator rules](docs/manual/landing.md#coordinator-rules-and-lessons)).
 - A ratchet (a `tests/*ratchet*.json` ceiling, a size limit) rises only by the user's word, never to land a package.
 - Wait for a job only on its record (`tools/wait_for.sh NAME`); never `pgrep -f`, `pkill -f` or a loop on a log line.
   Commit each script and shader's `.uid`; run `tools/worktree_setup.sh` before a worktree's first Godot run.
@@ -111,14 +104,14 @@ The user, 2026-12-05: "Setup a general rule - no comments in the code." and "Do 
 - Keep other sessions' dirty files intact: never stash, reset, switch the shared checkout's branch, `git add -A`, or
   remove another's worktree or lock. Use a branch/worktree beside active work, stage only your files, claim paths with
   `tools/claim.sh` ([workflow](docs/agent-workflow.md#branches-and-integration)).
-- Only the designated integrator (`ROLE=integrator`) lands and pushes Indemma `main` and MMapper `mume3d` on `lachupe`,
+- Only the designated coordinator using an integrator machine (`ROLE=integrator`) lands and pushes Indemma `main` and MMapper `mume3d` on `lachupe`,
   never MMapper `master`; always through `tools/land_package.sh` or `tools/land.sh`, never by hand. Others push their
   branch and hand over branch, SHA and gate evidence (skill indemma-gate-and-hand-over); report only when ready or blocked.
 - The coordinator is the one builder: one coherent batch, one package, one bake, resumed on failure, never restarted
   (skill indemma-run-batch; [coordinator rules](docs/manual/landing.md#coordinator-rules-and-lessons); reread
   [the checklist](docs/COORDINATOR.md) after every compaction).
-- No ticket reaches the user unchecked, and a ticket is judged on the WHOLE room, never only the line it names (skill
+- No ticket reaches the user unchecked. Judge room changes on the WHOLE room. Tools-only changes close on proof under ADR 0222 (skill
   indemma-verify-tickets). Every ticket in flight has a pipeline stage ([pipeline](docs/tasks/pipeline.md)).
-- Commit as `lachupe@gmail.com`. The CHANGELOG entry comes from a `Changelog:` trailer via `land.sh`; never edit
+- Check the project Git identity with `git config user.email` before committing. The CHANGELOG entry comes from a `Changelog:` trailer via `land.sh`; never edit
   `CHANGELOG.md` on a branch.
 - `data/overlays/found.json` has one designated writer; never write `data/world_overlay.json` from a worktree.

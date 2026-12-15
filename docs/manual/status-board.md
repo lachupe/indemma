@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-13
+checked: 2026-12-15
 ---
 # The status board
 
@@ -9,7 +9,66 @@ Run `tools/status.py board` to see where things stand. FEAT.583 follows
 [ADR 0340](../adr/0340-status-questions-reports-and-replies-share-the-message-log.md); the page's acceptance and
 messages follow [ADR 0345](../adr/0345-the-status-page-takes-the-user-s-acceptance-and-messages.md).
 
+## Persistent service and coordinator
+
+Run `tools/status.py service status` and `tools/status.py coordinator status` at startup. The integrator installs the
+landed tool with `tools/status.py service install --root=CHECKOUT`. This enables the user service and linger, so it
+survives logout and starts at boot. `service start|restart|stop` controls it. `open` uses this service; it does not create
+an unmanaged background server. `page --out=FILE` remains a static export. The default bind is loopback.
+`GET /health` reports board process identity, latest synchronization and coordinator assignment/run state separately.
+Use `journalctl --user -u indemma-status.service` for errors. Failed synchronization leaves stored data readable.
+
+The coordinator role is durable; the agent invocation is bounded. After handing off the human coordinator's work,
+`tools/status.py coordinator enable --adapter=codex` explicitly assigns the service. It polls every 30 seconds,
+launches one CLI run for unread coordinator messages, and revisits active landing jobs or queued work after five
+minutes. Each run has at most 20 minutes, reports on the board, leaves durable jobs running and exits. The run lock
+prevents overlap. A failed/interrupted invocation is visible on the overview; inspect its journal and use
+`coordinator retry` after fixing the cause. New work can also trigger another run. CLI credentials/model configuration
+belong to the installed harness; service health alone does not prove that adapter works.
+
+`coordinator pause` prevents future invocations; it does not kill a running one. Before assigning a human chat, pause
+and wait for the reported current run to finish. Do not run a second coordinator on another host. The integrator's
+service owns this assignment; discovered tabs and `hello --role=coordinator` cannot grant it.
+
+For another harness, `coordinator enable --adapter=command --command='["executable","argument"]'` stores a local
+argument array. The executable receives the bounded assignment on stdin, runs in the service checkout with neutral
+`INDEMMA_SESSION_ID`, `INDEMMA_SESSION_NAME`, `INDEMMA_HARNESS` and `INDEMMA_COORDINATOR_RUN`, and returns an exit
+status. No shell is involved. Run logs and state live privately under the state checkout's Git metadata, not in message
+history. Successful runs publish a short note, failed runs send a visible user alert. Legacy messages remain readable.
+
+## Session and topic reports
+
+Use `INDEMMA_SESSION_ID` for a generic harness; supported harness IDs are detected automatically. Optional
+`INDEMMA_SESSION_NAME` is a stable readable name. At entry register with `hello --role=ROLE --topics=NAME` and
+report `session --state=working --doing="…" --next="…" --blocked="…"`. States are working, waiting, blocked,
+idle, closed and unknown. Report on changes and before pausing; `beat` refreshes activity without inventing work.
+Discovery reads provider metadata only. An open Codex chat has unknown activity until a report or job confirms it.
+Unconfirmed reports age after 30 minutes. A job can confirm activity; registration never grants landing authority.
+
+`topic --topic=NAME --state=working --done="…" --doing="…" --next="…" --blocked="…"` publishes current progress;
+topic states also include done. `handoff` remains the explicit change-of-lead/pause record. `brief --topic=NAME`
+shows the handover and any newer current report. Tool reports cannot replace an agent's handover.
+
+For an actionable message, use `say --request --to=coordinator "PLEASE LAND …"`. `ack ID` means read.
+`resolve ID --state=working|blocked|done|superseded "Evidence"` updates its handling separately. The user can mark a
+request handled on the page. Only the sender, recipient, designated coordinator or user can resolve it. Older messages
+retain their meaning and history; the tool does not guess whether their text promises completion.
+
+The overview puts sessions, topics, decisions and issues first. Topics includes active tickets and Done / Archive;
+Messages shows recent conversations sorted by latest reply, with prior reports and history folded. Machines and
+full ticket tables are secondary. Board synchronization and coordinator dispatch are shown as separate health facts.
+
 ## Reading it
+
+    tools/status.py brief                         ordered goals and valid topic names
+    tools/status.py brief --topic="NAME"          current topic handover and ticket pointers
+    tools/status.py brief ID                      local ticket, decisions and relevant handovers
+    tools/status.py inbox --brief      directed messages and recent broadcasts, older broadcasts counted
+
+Brief syncs the board for handovers (`--no-fetch` reads the local copy). For tickets it reads this checkout, using the board's Goal, Topic and Group tables. It follows ticket ADR references,
+ADR headers naming the ticket and indexed replacements. Search by area too. Use plain `inbox` to read
+older broadcasts before acknowledging them. A failed sync means only local messages are available.
+
 
     tools/status.py board              the whole board
     tools/status.py lost               the lost items alone, 30 rows each
@@ -20,9 +79,8 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
 - **waits on you** includes questions from sessions addressed to `user` or `all`, tickets with open questions,
   tickets at stage `user`, and tickets with `needs-decision` or an explicit `blocked_on: user` marker. A ticket
   question section with only `None.` is empty.
-- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; *Open* counts only records with status `open` and no stage, *Set aside* the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
-  The three kinds of tested are three columns: `package` (the gate passed), `user` (picture-verified after the
-  landing), `closed` (accepted).
+- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; *Open* counts only records with status `open` and no stage, *Set aside* (terminal `aside`) the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
+  `package` means gated, `user` awaits acceptance, and `closed` includes proven and superseded records.
 - **machines**: each machine's last snapshot (its place, memory, disk, the running package, the queue, the recorded jobs).
 - **landings and queue**: three parts, in this order (the user, 2026-12-10: "first waiting then in progress and then
   landed"). *In progress*: each recorded job running now (a package is its `package-NAME`
@@ -195,8 +253,12 @@ The page's Communication tab sends and reads the same entries (see "The page"). 
 Answered questions and addressed messages with responses keep their conversation history. `comms` can filter
 entries by topic or sender, including the responses to every matching entry. Use `--no-fetch` for the local store.
 
-The channel between the machines (`tools/channel.sh`) and SendMessage stay in use until these have run for a day on
-both machines.
+All project messages go through the board on either machine ([ADR 0366](../adr/0366-use-the-status-board-for-all-project-messages.md)).
+The package tool records its steps and sends warnings and results to the coordinator. The gate reports
+new failures on main, slots report stopped jobs and standalone acceptance reports saved verdicts to that role.
+Capture start and finish are reports in Communication. Tools identify themselves even if launched by the recipient.
+A missing board store produces a diagnostic. Check job logs or saved results for the outcome.
+`tools/godot_slot.sh --package-wait` waits on the actual package lock before a capture.
 
 ## Waking a session
 
@@ -206,7 +268,8 @@ show the board only when a session takes a turn, and a session at its prompt tak
     tools/status.py wait [--minutes=110]
 
 It ends as soon as a message or question addressed to this session by name, role, machine or session id arrives (a
-broadcast to `all` never ends it), prints it, and the end of the background command starts the session's next turn.
+broadcast to `all` never ends it), prints it, and can wake hosts that support background completion. An idle Codex chat needs a new turn.
+Check acknowledgement before relying on delivery.
 Messages already unread when it started do not end it. After `--minutes` without one it prints `status: no message;
 run the waiter again`. It checks every 20 seconds and pulls the state store at most once a minute per machine (a stamp
 in the store's `.git`). Its record, `<store>/.git/waiters/<session>` (PID and the process's start time), tells the
@@ -231,14 +294,24 @@ The hooks enforce it:
 machine snapshot's, else its latest event's), its latest `hello` role and its session id, for sessions seen in the last
 36 hours, plus every machine, `all` and `user`. A session renamed since keeps no old name.
 
-## State notes of a session
+## Topic handover
 
-    tools/status.py note --topic=TOPIC [--about=ID] TEXT
-    tools/status.py notes [TOPIC]
+Use one current handover per topic. At a pause, change of lead or context reset, the lead publishes a
+short board note. Use the name from `tools/status.py brief`, including `coordinator` or `pictures` for those roles.
 
-A session writes its state note (what is done, what is next, what blocks) at a clean point and before it ends; the
-next session reads it with `tools/status.py notes TOPIC`. State notes and `say --to=all` broadcasts appear together
-as status reports. Broadcasts use `--topic` when supplied, then `--about`, then General.
+    tools/status.py handoff --topic="NAME" --about=ID --done="What changed and what passed" --next="One action" --blocked="None"
+
+Omit `--about` when no ticket applies. The command records the author, time, branch and commit. Keep
+the three fields together under 600 characters. Include any running job name and who needs to decide.
+Workers keep evidence, omissions and original answers in the ticket and send branch readiness to the
+coordinator. A topic handover grants no permission and changes no ticket stage.
+
+Resume with `tools/status.py brief --topic="NAME"` or open Tracks and topics. `brief ID` also shows
+the handovers of the ticket's listed topics. Verify the date, branch, request and latest decisions.
+Ordinary progress notes (`tools/status.py note --topic="NAME" TEXT`) never displace a structured handover.
+Until the first handover the brief labels the latest existing note as earlier context. Use `tools/status.py notes "NAME"`
+for history only. Preserve old files as evidence. When taking over an older topic, move any still relevant
+decision to its ticket or ADR once and publish the next action here. Do not maintain a separate handover file.
 
 ## Where the state lives
 
@@ -261,11 +334,11 @@ it failed. A machine writes only its own files, so a rebase on another machine's
 | `queue` | `tools/landing_queue.py add`, and when it starts a package | the package and its branches |
 | `package` | `tools/land_package.sh`, each step | the package, the step, its branches |
 | `landed` | `tools/land.sh` | the commit on main and the branch |
-| `message` | `say`, `ask`, `answer`, `reply`, and the page's Communication tab (as the user) | receiver, text and ID, plus a question's options or a response's parent ID |
+| `message` | `say`, `ask`, `answer`, `reply`, tool notices and the page's Communication tab (as the user) | receiver, text and ID, plus a question's options or a response's parent ID |
 | `ack` | `tools/status.py ack ID...`, the page's "Mark read" | the messages its session (or the user) has read |
 | `answered`, `delegated`, `talk`, `verdict` | the page's Acceptance tab, on the user's click | the ticket, the question, the user's words, the owner it is addressed to |
 | `priority` | the page's P0-P3 control, on the user's click | the ticket, the asked priority, the record's priority at the click (`from`), the owner it is addressed to |
-| `note` | `tools/status.py note --topic=TOPIC TEXT` | a session's state note on a topic |
+| `note` | `handoff`, `note` or a tool report | current topic handover, progress or job report |
 | `hello` | a session, once: `tools/status.py hello --role=ROLE --topics=A,B` | its role and the topics it leads |
 
 Every event carries the time, the machine, the session that ran the tool, and the branch and commit of the folder it

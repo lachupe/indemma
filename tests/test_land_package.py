@@ -8,13 +8,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAMED = re.search(r"python3 -m (bake\.[\w.]+) judge found_flags", (ROOT / "tools/land_package.sh").read_text()).group(1)
+from tests.status_support import ROOT as STATUS_ROOT
+
 REAL = ("tools/land_package.sh", "tools/lib/machine.sh", "tools/lib/job.sh", "tools/lib/detach.sh", "tools/status_store.py")
+REAL = tuple(dict.fromkeys((*REAL, *(str(path.relative_to(STATUS_ROOT)) for path in (STATUS_ROOT / "tools").glob("status*.py")))))
 STORE_PATHS = """import os, sys
 print({"storage": os.environ["STUB_STORAGE"], "map": os.environ["STUB_MAP"]}.get(sys.argv[1], ""))
 """
 STEP = '#!/usr/bin/env bash\necho "{name}" >> "$CALLS"\n{body}\n'
 STUBS = {
-    "tools/status.py": "",
+    "tools/status.py": 'import sys\nprint(" ".join(sys.argv[1:]))\n',
     "tools/sync_checkout.sh": STEP.format(name="sync", body=""),
     "tools/place_by_hand.py": 'import os\nopen(os.environ["CALLS"], "a").write("specs\\n")\n',
     "tools/godot_slot.sh": '#!/usr/bin/env bash\nexec "$@"\n',
@@ -125,6 +128,7 @@ class LandPackage(unittest.TestCase):
         steps = (self.storage / "packages/pkg/steps.log").read_text()
         self.assertIn("ok:   found diff: 0 flagged entries", steps)
         self.assertIn("LANDED", steps)
+        self.assertIn("notify package coordinator: package pkg ENDED, landed", done.stdout)
 
     def test_a_resume_starts_at_the_failed_phase_when_the_merge_brings_nothing(self):
         self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
@@ -132,6 +136,7 @@ class LandPackage(unittest.TestCase):
         done, calls = self.run_package("pkg", "--alone", "feat/a")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertEqual(calls, ["sync", "specs", "found", "preflight"])
+        self.assertIn("notify package coordinator: package pkg ENDED, FAILED", done.stdout)
         self.assertEqual((self.storage / "packages/pkg/failed-phase").read_text().strip(), "preflight")
         (self.tmp / "preflight-red").unlink()
         done, calls = self.run_package("--resume", "pkg")
