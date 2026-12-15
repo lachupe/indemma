@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — Scenery loads skip unused meshes and Fast rooms unpacks ground meshes in C++.
+
+## 2026-12-15 — Trace the repeated room tile work to both ground and scenery requests.
+
+## 2026-12-15 — Record tile decoding costs and a plan to avoid repeated mesh work.
+
+## 2026-12-15 — Street lamps and other props can show their loaded models while nearby rooms are still being built.
+
 ## 2026-12-15 — Fixed incoming documents inheriting another reader tab’s expanded list.
 
 ## 2026-12-15 — Fixed missing window commands, late replies changing the wrong view, stale palette colours, dialog ordering, combat notices and compact profile layouts.
@@ -288,11 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-10 — Some spells touch the whole sound for a moment: black breath lowers music and ambience, darkness dulls the highs, hold brings a short hush.
 
 ## 2026-12-10 — Mobs cry out by their kind when they attack, are hit and die (undead, wolves, bears, orcs, trolls, rats, bats, insects, people), and skills sound: bash, backstab, rescue, flee, bows and crossbows made ready.
-
-## 2026-12-10 — Places sound of what they are: streets, inns, shops, smithies, kitchens, camp fires, temples, prisons, dens and hives have their own ambience over the land's, heard faintly from next door.
-
-## 2026-12-10 — Your aliases, keys, variables, buttons and actions now live in one config folder: core.txt for all your characters and one file per character, moved there from the old files on first start with a backup of each.
-
-## 2026-12-10 — The ground beside rooms built in detail no longer lags behind the walk when the land is drawn from its bake.
-
-## 2026-12-10 — Logging in to MUME always plays that character's profile, made from MUME's data where there is none; MUME's race, side and class override an offline profile
