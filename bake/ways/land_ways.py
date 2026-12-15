@@ -33,7 +33,7 @@ def put(store, state, stage=baked_layout.LAND):
 
 
 def ways_of(tx, made, stage=baked_layout.LAND):
-    """The way rules of a land step over the context its layout `made` (transform_layout_rooms.Laid) holds: its catalogue, overlay,
+    """The way rules of a land step over the context its layout `made` (solve.Laid) holds: its catalogue, overlay,
     people, front stairs and land, and a World of its own over the layout it laid out (the stage's own views, the geometry LandLayout
     reads)."""
     return ways_on(tx, made.stage_world(), made.land, made.front, stage)
@@ -156,11 +156,22 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, o
     return made
 
 
+def baked_ways(made):
+    """The layout slice the ways steps (6w, 8s) read through LandLayout: only the 13 ground record keys and 11 layout fields LandLayout reads."""
+    from bake.layout_py import ground_records
+    from bake.layout_py import map_layout as ml
+    state = made.state
+    made.readers.attach(made.world)
+    reads, records = made.views()
+    ml.put(state.layout, "grounds", ground_records.records(reads, state.layout, made.world, None, records.grounds, ground_records.WAY_KEYS))
+    return baked_layout.way_state_of(state.catalogue, state.layout)
+
+
 def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.LAND, mode=STEP):
-    """The layout of land step `mode` on its in/ folder `land` (transform_layout_rooms.land_step, filled and encoded by baked_ways()), put as
-    the `stage` layout pieces. Returns the layout (transform_layout_rooms.Laid), whose context the step's way decisions keep."""
+    """The layout of land step `mode` on its in/ folder `land` (solve.land_step, filled and encoded by baked_ways()), put as
+    the `stage` layout pieces. Returns the layout (solve.Laid), whose context the step's way decisions keep."""
     from bake.inputs import room_reading
-    from bake.layout_rooms import stair_pieces, transform_layout_rooms
+    from bake.layout_rooms import stair_pieces, solve
     from bake.people import people_pieces
     from bake.props import pieces
     from bake.shared import keys as keys_mod
@@ -170,8 +181,8 @@ def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.
         props = pieces.rooms_of(tx)
         people = people_pieces.doc_of(tx)
         front = stair_pieces.ids_of(tx, {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_folder)).items()})
-    made = transform_layout_rooms.land_step(mode, map_folder, land, props, people, front, edges=edges)
-    state = transform_layout_rooms.baked_ways(made)
+    made = solve.land_step(mode, map_folder, land, props, people, front, edges=edges)
+    state = baked_ways(made)
     counts = put(store, state, stage)
     say("ways on the %s: its layout, %d pieces of %d rooms; %d changed, %d the same, %d removed" % (
         stage, counts["pieces"], len(state.get("room_ids", [])), counts["changed"], counts["same"], counts["removed"]))
@@ -211,8 +222,8 @@ def main(argv=None):
                                      "pieces (way_end, way_side, ledge_course).")
     parser.add_argument("--map", required=True)
     parser.add_argument("--store", default=None)
-    from bake.layout_rooms import transform_layout_rooms
-    transform_layout_rooms.seeded(argv)
+    from bake.layout_rooms import solve
+    solve.seeded(argv)
     a = parser.parse_args(argv)
     from bake.layout_py import world_surface
     from bake.props import pieces

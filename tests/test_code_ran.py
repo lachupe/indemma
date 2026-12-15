@@ -309,6 +309,17 @@ class Record(Fixture):
             held = code_ran.code()
         self.assertEqual(sorted(held), [self.pkg + "/lazy_pkg.py"])
 
+    def test_land_faces_reach_the_geometry_without_the_dry_layout_producer(self):
+        from bake.edge_land import transform_edge_land
+        from bake.layout_py import land_input
+        with unittest.mock.patch.object(land_input, "of_step", side_effect=LookupError("reached the land reader")):
+            with code_ran.step("consumer"):
+                with self.assertRaisesRegex(LookupError, "reached the land reader"):
+                    transform_edge_land.faces_of(["face"], "map", None, {}, {}, {})
+                used = code_ran.code()
+        self.assertIn("bake/layout_rooms/solve.py", used)
+        self.assertNotIn("bake/layout_rooms/transform_layout_rooms.py", used)
+
     def test_a_piece_reader_records_the_contract_without_the_producer(self):
         from bake.layout_rooms import stair_pieces
         from bake.people import people_pieces

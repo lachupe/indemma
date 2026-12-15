@@ -1,6 +1,8 @@
 """The automatic cave wave and its input filter use the same test for a frame."""
 
-WET_TERRAINS = ("WATER", "SHALLOW", "RAPIDS", "UNDERWATER")
+from bake.shared import vocab
+
+WET_TERRAINS = vocab.terrain("water_and_under")
 
 
 def under_rock(frame) -> bool:

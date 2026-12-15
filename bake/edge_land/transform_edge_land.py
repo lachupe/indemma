@@ -44,12 +44,12 @@ class AnswersFailed(Exception):
 
 
 def faces_of(questions, map_path, land, props, people, front):
-    """{question: answer} of the face questions on stage 1's land `land`: the 6e layout on it (transform_layout_rooms.land_step) asked
+    """{question: answer} of the face questions on stage 1's land `land`: the 6e layout on it (solve.land_step) asked
     whether each side shows a raised face (answers.faces)."""
     if not questions:
         return {}
-    from bake.layout_rooms import transform_layout_rooms
-    state = transform_layout_rooms.land_step("6e", map_path, land, props, people, front).state
+    from bake.layout_rooms import solve
+    state = solve.land_step("6e", map_path, land, props, people, front).state
     return land_answers.faces(state.catalogue, state.overlay, state.layout, questions)
 
 
@@ -216,8 +216,8 @@ def main(argv=None):
     parser.add_argument("--stage", required=True, help="the stage of the land's pieces: land (stage 1's), world (the shipped land's)")
     parser.add_argument("--store", default=None)
     parser.add_argument("--ingested", action="store_true", help="use the release ingestion cursor for the map and overlay layers")
-    from bake.layout_rooms import transform_layout_rooms
-    transform_layout_rooms.seeded(argv)
+    from bake.layout_rooms import solve
+    solve.seeded(argv)
     a = parser.parse_args(argv)
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())

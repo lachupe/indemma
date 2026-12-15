@@ -3422,6 +3422,7 @@
    "owner": "data/vocab/terrain_kinds.json",
    "record": "data/vocab/terrain_kinds.json (water, water_and_under, water_still, open_water, water_deep_and_under)",
    "readers": [
+    "bake/cave_shell/frame_rule.py",
     "bake/surface/land_looks.py",
     "bake/surface/land_trench.py",
     "bake/shared/vocab.py",
@@ -3441,7 +3442,6 @@
       "src/runtime/ground/drawn_ground.gd"
      ],
      "known": [
-      "bake/cave_shell/rooms.py",
       "bake/side_pieces/city_ring.py",
       "bake/coarse_plan/plan_world.py",
       "bake/surface/cover_stage.py",

@@ -20,12 +20,26 @@ class NoLandHere(ValueError):
     pass
 
 
+def baked(made):
+    """The layout's records of itself after the seat (layout_facts.fill, LayoutFacts.fill) over the live state of `made`, then the state as
+    BakedLayout keeps it (baked_layout.state_of): what a land step puts as its layout pieces."""
+    from bake.layout_rooms import solve
+    from bake.layout_py import layout_facts
+    from bake.ways import ground_asks
+    state = made.state
+    made.readers.attach(made.world)
+    asks = ground_asks.GroundAsks(solve.ways_laid(made))
+    reads, records = made.views()
+    layout_facts.fill(layout_facts.Facts(reads, made.world, state.catalogue, state.overlay, state.layout), asks, records.grounds)
+    return baked_layout.state_of(state.catalogue, state.layout)
+
+
 def produce(map_path, input_dir, out, props, people, front, project=PROJECT):
     """The found tool's `land` verb on the step's in/ folder (found_tool.land): the placement answers searched on its land, checked,
     written as found_land.json with overlay.var into `out`; the game's load laid out on the land through the seat (lay_out), its records
     filled and encoded (baked()). Returns the baked state."""
     from bake.layout_py import found_tool, land_input, layout_land, overlay_load
-    from bake.layout_rooms import transform_layout_rooms as chain
+    from bake.layout_rooms import solve
     from bake.ways import way_records
     try:
         ends = way_records.game_ends(input_dir)
@@ -40,16 +54,16 @@ def produce(map_path, input_dir, out, props, people, front, project=PROJECT):
         if not land.surface.fits(state.catalogue, state.layout):
             raise NoLandHere("found land: no baked land for this map in %s (world.json made for another map)" % input_dir)
         layout_land.use_land(state.layout, land.surface.sampler())
-        return chain.place(state)
+        return solve.place(state)
 
-    baked = {}
+    result = {}
 
     def load(state):
-        baked["state"] = chain.baked(chain.lay_out(map_path, land.people, props, chain.PROPS_LAYER, project, land, state))
+        result["state"] = baked(solve.lay_out(map_path, land.people, props, solve.PROPS_LAYER, project, land, state))
         return state
 
-    found_tool.land(map_path, project, land.people, found_path, input_dir, out, relayout, load, props, chain.PROPS_LAYER, land)
-    return baked["state"]
+    found_tool.land(map_path, project, land.people, found_path, input_dir, out, relayout, load, props, solve.PROPS_LAYER, land)
+    return result["state"]
 
 
 def put(store, state, stage=baked_layout.WORLD):
@@ -139,8 +153,8 @@ def main(argv=None):
     packed = sub.add_parser("pack", help="a fixture: a producer's emitted layout as the game's layout.var, through the pieces' form, no store")
     packed.add_argument("emit")
     packed.add_argument("out")
-    from bake.layout_rooms import transform_layout_rooms
-    transform_layout_rooms.seeded(argv)
+    from bake.layout_rooms import solve
+    solve.seeded(argv)
     a = parser.parse_args(argv)
     if a.what == "pack":
         pack(a.emit, a.out)

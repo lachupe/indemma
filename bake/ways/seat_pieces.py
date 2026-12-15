@@ -175,8 +175,8 @@ def main(argv=None):
     for name in ("map", "world"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--store", default=None)
-    from bake.layout_rooms import transform_layout_rooms
-    transform_layout_rooms.seeded(argv)
+    from bake.layout_rooms import solve
+    solve.seeded(argv)
     a = parser.parse_args(argv)
     from bake.layout_py import world_surface
     from bake.props import pieces

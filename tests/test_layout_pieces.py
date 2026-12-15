@@ -15,7 +15,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake.layout_rooms import transform_layout_rooms as T
+from bake.layout_rooms import solve, transform_layout_rooms as T
 from bake.inputs import transform
 from bake.shared import godot_variant  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
@@ -189,7 +189,7 @@ class Runs(unittest.TestCase):
         from bake.room_rules.room_facts.catalogue import Catalogue
         source = map_catalogue.Catalogue(os.path.join(self.tmp, "project"))
         source.load_map(T.RUN["map"])
-        expected, actual = Catalogue.read(T.RUN["map"]), T.rule_catalogue(source)
+        expected, actual = Catalogue.read(T.RUN["map"]), solve.rule_catalogue(source)
         self.assertEqual(list(expected.rooms.items()), list(actual.rooms.items()))
         self.assertEqual(expected.keys, actual.keys)
         self.assertEqual(expected.cells, actual.cells)
