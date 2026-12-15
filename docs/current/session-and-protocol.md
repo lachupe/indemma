@@ -276,7 +276,7 @@ shards (0.6 s) on `broken`; fades (0.25 s) on the 8 s timeout (`CAST_TIMEOUT`), 
 ### Spell and fight effects (FEAT.520)
 
 `FxPlayer` (child of `CombatDirector`, facts row `fx.event_look`) is the one player of event effects; it listens to
-nothing. CombatDirector and its helpers call `play_fx(cue, {caster, target, lands_at, point, spell})` with the figures
+nothing. CombatDirector and its helpers call `play_fx(cue, {caster, who, target, target_name, lands_at, point, spell})` with the figures
 they resolved and the impact time they computed: `on_cast()` the gather glow in the hands (neutral for everybody, gone
 with the ring: `end_ring()`), the fizzle and the backfire; `CombatBlows.release()` the finish burst, once per cast
 (`RELEASE_WINDOW`); `CombatBlows.strike()` a spell's carrier, arriving at the answer's impact time; `on_affect()` the
@@ -286,7 +286,11 @@ spell); a spell's school (its colour) and level (which alone gives the scale) co
 
 Each played cue is also a record (`FxCue`), drawn or not: `FxPlayer.sounded(cue, phase, source, at, facts)` gives its
 moments, gather, release, fizzle, backfire, carrier, impact, kill and ended, before the look-up, the Spell effects
-setting and the budget. `facts` holds `yours`, `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
+setting and the budget. The cue records `caster_is_player` and `target_is_player` independently where known.
+The cue's `carried` flag links its impact to its flight. Each moment's `positioned` says whether the relevant figure or an explicit point supplies a position.
+An unseen caster stays centred even when the target supplies fallback coordinates. An incoming carrier
+sounds at its visible caster and lands with a centred strike and thump. Self casts and beneficial affects
+have no incoming thump. Visual priority stays separate. Other facts include `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
 `lands_at` and `serial` (gather and its ended share one, as do a carrier's moments; `to` at the carrier). A caster with no figure still sounds (`source` null,
 `at` the target, else the caster, else the listener); `CombatDirector.on_unseen_cast()` keeps such casts by name with
 the ring's timeout. Blows and the parry's sparks never sound through it: they are CombatBlows' own. The sound engine

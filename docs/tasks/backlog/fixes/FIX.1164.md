@@ -1,0 +1,43 @@
+---
+id: "FIX.1164"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+stage: "gate"
+branch: "fix/sound-pool-dec15"
+---
+
+# FIX.1164 — Sound: Cancel delayed voices and expire them on schedule
+## Goal and scope
+
+User, 15 December 2026, [Sound review and original request](../../../plan/sound.md)
+
+> And then start fixing & implementing
+
+Cancel before start, expire on time and reset cooldowns. Keep the existing maximum stagger and fade for playing voices.
+
+Fact and owner — sound.world_source · ShotVoices.play and tick.
+
+## Acceptance
+
+- Cancel a waiting request immediately with no playback. Account for delay exactly once including a tick spanning start or expiry.
+- Release pending and active shots and cooldowns at session reset. Preserve the normal fade and within-session cooldown.
+
+## Validation
+
+tests/fight_sounds_smoke.gd, tests/spell_shots_smoke.gd.
+
+## Decisions and evidence
+
+A cancelled delayed gather still started. Delay was added twice to the lifetime. Cooldowns survived session reset.
+
+## Handoff / resume
+
+15 December 2026 CET · Reviewed on the audio paths shared with `1077bc3bf4`.
+ShotVoices schedules starts and deadlines on one clock. It drops a cancelled reservation immediately,
+tracks cooldowns separately from pending voices and clears both on stop. New tests cross the start and end
+in one tick, cancel a staggered gather and replace a pending lower-priority copy.
+The combat audio smoke passed 106 checks. Next action is the combined gate and coordinator handoff. Live listening remains open.

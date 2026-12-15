@@ -691,16 +691,21 @@ func foe_view(view: EntityView) -> EntityView:
 	return occupants.view_of(foe) if foe >= 0 else null
 
 func play_fx(cue: String, facts: Dictionary = {}) -> FxCue:
-	var given: Variant = facts.get("caster", null)
-	var caster: EntityView = given as EntityView if is_instance_valid(given) and given is EntityView else null
-	var who: String = str(facts.get("who", ""))
+	var caster: EntityView = FxPlayer.figure_of(facts.get("caster"))
+	var target: EntityView = FxPlayer.figure_of(facts.get("target"))
+	var who: String = TypedRead.text(facts, "who")
+	var target_name: String = TypedRead.text(facts, "target_name")
 	var said: Dictionary = facts.duplicate()
+	if caster != null or not who.is_empty():
+		said["caster_is_player"] = is_player(caster, who)
+	if target != null or not target_name.is_empty():
+		said["target_is_player"] = is_player(target, target_name)
 	said["voice"] = voices.of(caster, who)
-	said["strained"] = _strained and ((caster != null and caster == actor) or CombatFeed.is_you(who))
+	said["strained"] = _strained and TypedRead.flag(said, "caster_is_player")
 	return fx.play(cue, said)
 
-func own_cast(view: EntityView, name: String) -> bool:
-	return (view != null and view == actor) or CombatFeed.is_you(name)
+func is_player(view: EntityView, who: String) -> bool:
+	return (view != null and view == actor) or CombatFeed.is_you(who)
 
 func on_cast(event: Dictionary) -> void:
 	var name: String = str(event.get("actor", ""))
@@ -709,7 +714,7 @@ func on_cast(event: Dictionary) -> void:
 		on_unseen_cast(name, event)
 		return
 	var key: int = view.get_instance_id()
-	var own: bool = own_cast(view, name)
+	var own: bool = is_player(view, name)
 	match str(event.get("phase", "")):
 		"started":
 			if own:
@@ -755,7 +760,7 @@ func on_unseen_cast(name: String, event: Dictionary) -> void:
 			if yours:
 				_strained = CombatFeed.strained(event)
 			_casts[name] = [null, now + CastRing.CAST_TIMEOUT]
-			play_fx("cast/gather", {"who": name, "yours": yours})
+			play_fx("cast/gather", {"who": name})
 		"step":
 			if _casts.has(name):
 				_casts[name][1] = maxf(float(_casts[name][1]), now + CastRing.CAST_TIMEOUT)
@@ -768,7 +773,7 @@ func on_unseen_cast(name: String, event: Dictionary) -> void:
 			if yours:
 				_strained = CombatFeed.strained(event)
 			_casts.erase(name)
-			play_fx("cast/backfire" if str(event.get("detail", "")) == "backfire" else "cast/fizzle", {"who": name, "yours": yours})
+			play_fx("cast/backfire" if str(event.get("detail", "")) == "backfire" else "cast/fizzle", {"who": name})
 			if yours:
 				_strained = false
 

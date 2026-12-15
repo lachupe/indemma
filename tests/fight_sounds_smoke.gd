@@ -13,6 +13,8 @@ func run() -> void:
 	await burst_checks()
 	await voice_checks()
 	await cap_checks()
+	await timing_checks()
+	await admission_checks()
 	print("fight sounds smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -268,6 +270,12 @@ func cap_checks() -> void:
 		if engine.shots.play(shot):
 			played += 1
 	check(most > 0 and played == most, "one sound plays at most its max_instances at once: %d of %d" % [played, most])
+	var personal := ShotVoices.Shot.new()
+	personal.id = "fight.parry"
+	personal.rank = 5
+	engine.shots.clock += 0.2
+	check(engine.shots.play(personal) and engine.shots.sounding("fight.parry") == most and personal in sounding(engine),
+		"a player parry replaces a weaker placed parry at the ID cap")
 	engine.shots.stop_all()
 	var low: Array[ShotVoices.Shot] = []
 	for id: String in ["fight.hit.slash", "fight.hit.crush", "fight.hit.pierce", "fight.dodge"]:
@@ -294,5 +302,96 @@ func cap_checks() -> void:
 	far.id = "fight.parry"
 	far.place = SoundPlace.point(Vector3(500.0, 0.0, 0.0))
 	check(engine.shots.heard("fight.parry", far.place) == 0.0, "past its reach a sound is silent")
+	far.rank = 10
+	engine.shots.clock += 1.0
+	var before: Array[ShotVoices.Shot] = sounding(engine)
+	var last: float = engine.shots.last[far.id]
+	check(not engine.shots.play(far) and before == sounding(engine) and engine.shots.last[far.id] == last,
+		"an inaudible request takes neither a voice nor a cooldown")
+	engine.queue_free()
+	await settle()
+
+func admission_checks() -> void:
+	var engine: SoundEngine = made_engine()
+	var shots: ShotVoices = engine.shots
+	var notes := NotifySounds.new(shots)
+	engine.add_child(notes)
+	var ui := UiSounds.new(shots)
+	engine.add_child(ui)
+	engine.settings.set_value(SoundSettings.TELL, SoundSettings.TELL_ALWAYS, false)
+	await settle()
+	var effects: Array[ShotVoices.Shot] = []
+	for id: String in ["fight.hurt", "voice.man.scream", "spell.land.struck", "spell.fire"]:
+		var shot := ShotVoices.Shot.new()
+		shot.id = id
+		shot.rank = int(shots.sounds.number(id, "priority", 1.0)) + 2
+		effects.append(shot)
+	engine.settings.set_value(SoundSettings.EFFECTS_ON, false, false)
+	for effect: ShotVoices.Shot in effects:
+		check(not shots.play(effect), "muted effects leave voices free")
+	check(shots.last.is_empty() and shots.sounding() == 0, "mute consumes no cooldown")
+	check(notes.tell() and shots.sounding() == 1, "a tell remains audible with Effects off")
+	engine.settings.set_value(SoundSettings.NOTIFY_ON, false, false)
+	check(shots.sounding() == 0 and not notes.group_tell() and not ui.play(UiSounds.ALERT), "Notify mute releases and blocks alerts")
+	engine.settings.set_value(SoundSettings.NOTIFY_ON, true, false)
+	engine.settings.set_value(SoundSettings.EFFECTS_ON, true, false)
+	shots.clock += 2.0
+	for effect: ShotVoices.Shot in effects:
+		check(shots.play(effect), "an audible effect occupies a voice")
+	check(shots.sounding() == ShotVoices.FLATS and not ui.play(UiSounds.CLICK), "a click yields to a full pool")
+	check(notes.tell() and ui.play(UiSounds.ALERT), "a tell and critical alert displace higher-ranked effects")
+	check(shots.sounding() == ShotVoices.FLATS, "alerts respect the voice budget")
+	engine.settings.set_value(SoundSettings.EFFECTS, 0.0, false)
+	check(shots.sounding() == 2 and shots.sounding("note.tell") == 1 and shots.sounding("ui.alert") == 1,
+		"zero effects volume releases only effects")
+	for voice: ShotVoices.Voice in shots.flats:
+		if voice.shot != null:
+			check(voice.flat.bus == SoundMix.NOTIFY, "notifications use Notify")
+	engine.settings.set_value(SoundSettings.MUTE, true, false)
+	check(shots.sounding() == 0 and not notes.group_tell(), "master mute also frees notifications")
+	engine.queue_free()
+	await settle()
+
+func timing_checks() -> void:
+	var engine: SoundEngine = made_engine()
+	var shots: ShotVoices = engine.shots
+	var first := ShotVoices.Shot.new()
+	first.id = "cast.orc"
+	var next := ShotVoices.Shot.new()
+	next.id = first.id
+	next.span = 0.2
+	var gap: float = shots.sounds.number(first.id, "cooldown_s", 0.0)
+	check(shots.play(first) and shots.play(next), "the second murmur is queued")
+	shots.end(next)
+	check(shots.sounding() == 1 and next not in sounding(engine), "ending a pending gather immediately frees its voice")
+	check(shots.play(next), "a cancelled reservation leaves no extra cooldown")
+	var personal := ShotVoices.Shot.new()
+	personal.id = first.id
+	personal.span = next.span
+	personal.rank = 5
+	check(shots.play(personal) and next not in sounding(engine) and first in sounding(engine),
+		"a player cast inherits the queued slot and respects the playing murmur")
+	next = personal
+	shots.tick(gap + 0.02)
+	var queued: ShotVoices.Voice = null
+	for voice: ShotVoices.Voice in shots.flats:
+		if voice.shot == next:
+			queued = voice
+	check(queued != null and queued.started and is_equal_approx(queued.ends_at - shots.clock, next.span - 0.02),
+		"the tick crossing the start consumes the elapsed portion of the span once")
+	shots.tick(next.span - 0.01)
+	check(next not in sounding(engine), "a late tick ends the finite sound by its deadline")
+	shots.stop_all()
+	check(shots.play(first) and shots.play(next), "reset frees voices and cooldowns")
+	shots.tick(gap + next.span + 0.01)
+	check(next not in sounding(engine) and is_equal_approx(shots.last[first.id], shots.clock - gap - next.span - 0.01),
+		"a tick beyond both deadlines skips the delayed sound")
+	shots.stop_all()
+	check(shots.play(first) and shots.play(next), "another pair can queue")
+	shots.end(next)
+	shots.tick(gap + 0.01)
+	check(next not in sounding(engine), "no cancelled murmur starts on a later tick")
+	shots.stop_all()
+	check(shots.last.is_empty() and shots.sounding() == 0, "session reset forgets all reservations")
 	engine.queue_free()
 	await settle()
