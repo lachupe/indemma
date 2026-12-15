@@ -21,6 +21,23 @@ checked: 2026-12-15
   `python3 tools/agent_cost.py` shows each session's and worker's context, turns, cache use and rebuilds
   after pauses; one over 250k is flagged.
 
+## Agent efficiency
+
+Open **Machines and tickets → Agent efficiency** on the live board for the last 24 hours, or run
+`python3 tools/agent_efficiency.py --since=7d`. Add `--json` for ticket IDs, coverage and missing data.
+The report reads the local Codex index and usage events on demand, including archived project sessions.
+It does not publish prompts or write to the board. The command uses the local origin/main ref without fetching.
+
+- Input includes cache hits. Turn time sums completed turns, including waits and parallel sessions.
+- Ticket counts use first-parent changes on main. A ticket reaching done counts once in the period.
+  A transition from the user stage is shown separately. A failed gate is a run, not a rejected ticket.
+  Gate events with no locally resolvable commit are excluded and counted separately.
+- The period average divides all local project tokens by tickets reaching done across the project.
+  Work in progress and bulk closures can move it sharply. It cannot establish billing or individual cost.
+- The JSON breakdown matches usage timestamps to a single fixing-to-gate interval on the same session and branch.
+  It looks back seven extra days for starts. Missing, unfinished or overlapping intervals leave usage unassigned.
+  Use `task_index.py stage` when work starts and when ready to gate. Late updates reduce coverage.
+
 ## Fresh agents and models
 
 The user, 2026-11-28 ([ADR 0160](adr/0160-fresh-agents-and-models-by-job.md)); refines AGENTS.md principles 3 and 4. Each skill's
