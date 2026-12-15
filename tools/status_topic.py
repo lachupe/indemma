@@ -115,7 +115,7 @@ def details(board, now, live):
         out.append("</div>")
         report = row.get("latest_report")
         for session in row["sessions"]:
-            out.append(f'<p><b>{e(status_board.session_name(session))}</b> · {e(session["status"])} · {e(session.get("doing") or session.get("next") or "No update")}</p>')
+            out.append(f'<p><b>{e(status_board.session_name(session))}</b> · {e(session["status"])} · {e(session.get("doing") or session.get("next") or session.get("current") or "No update")}</p>')
         if not row["sessions"]:
             out.append(f'<p class="dim">No current session · {e(row.get("who") or "No owner listed")}</p>')
         if report:

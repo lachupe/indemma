@@ -431,6 +431,11 @@ def current_sessions(rows: list[dict]) -> list[dict]:
     return [row for row in rows if status_runtime.current(row)]
 
 
+def topic_aliases(listed: list[dict]) -> dict[str, str]:
+    names = {row["name"].casefold() for row in listed}
+    return {name[:-6]: name for name in names if name.endswith(" track") and name[:-6] not in names}
+
+
 def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
     hello, last, noted = topics_of(board["events"]), {}, {}
     by_branch = slices(board["events"])
@@ -443,6 +448,7 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
             last[event["session"]] = event
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
     every = tracks(board.get("goals", ""), board["records"])
+    aliases = topic_aliases(every)
     signs = last_signs(board["events"])
     found = []
     machines = {one["machine"]: one for one in board["machines"]}
@@ -458,7 +464,7 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
                 continue
             said, name = hello.get(one.get("id", ""), {}), one.get("name", "")
             topics = one.get("topics") or said.get("topics") or []
-            named = [t for t in every if t["name"].casefold() in {v.casefold() for v in topics}
+            named = [t for t in every if t["name"].casefold() in {aliases.get(v.casefold(), v.casefold()) for v in topics}
                      or (plain(name) and plain(name) in names_in(t["who"]))]
             backlog, link = backlog_of(name, board["records"], named)
             event = last.get(one.get("id", ""))
@@ -479,14 +485,17 @@ def topic_reports(board: dict, now: datetime.datetime) -> list[dict]:
     listed = tracks(board.get("goals", ""), board["records"])
     found = {row["name"].casefold(): dict(row) for row in listed}
     sessions = current_sessions(sessions_of(board, now))
-    handoffs = topic_handoffs(board["events"])
-    reports = topic_updates(board["events"])
+    aliases = topic_aliases(listed)
+    updates = [{**entry, "topic": aliases[key]} if (key := entry["topic"].casefold()) in aliases else entry
+               for entry in board["events"] if entry["kind"] in ("topic", "note") and entry.get("topic")]
+    handoffs = topic_handoffs(updates)
+    reports = topic_updates(updates)
     names = [name for row in sessions for name in row.get("topics", [])] + [e["topic"] for e in [*handoffs.values(), *reports.values()] if e.get("handoff") or e["kind"] == "topic"]
     for name in names:
-        found.setdefault(name.casefold(), {"name": name, "level": "topic", "tickets": [], "who": ""})
+        found.setdefault(aliases.get(name.casefold(), name.casefold()), {"name": name, "level": "topic", "tickets": [], "who": ""})
     for key, row in found.items():
         row["sessions"] = [s for s in sessions if
-                           (key in {t.casefold() for t in s.get("topics", [])} or plain(s.get("name", "")) in names_in(row["who"]))]
+                           (key in {aliases.get(t.casefold(), t.casefold()) for t in s.get("topics", [])} or plain(s.get("name", "")) in names_in(row["who"]))]
         row["report"] = reports.get(key)
         row["handoff"] = handoffs.get(key)
         row["latest_report"] = max((entry for entry in (row["report"], row["handoff"]) if entry),

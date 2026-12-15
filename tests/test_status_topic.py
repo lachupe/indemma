@@ -63,6 +63,20 @@ class TopicDetail(unittest.TestCase):
         self.assertIn('Spent</b> Unreported', text)
         self.assertNotIn('data-prio=', text)
 
+    def test_short_registration_maps_only_to_an_unambiguous_track(self):
+        self.board["goals"] = self.board["goals"].replace("Doors", "Doors track")
+        self.board["machines"] = [dict(machine="one", at=status_store.stamp(self.now), sessions=[
+            dict(id="worker", name="Worker", status="working", updated=self.now.timestamp(), topics=["doors"])])]
+        self.board["events"] = [dict(kind="topic", topic="Doors", at=status_store.stamp(self.now), doing="Test")]
+        rows = status_board.topic_reports(self.board, self.now)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["sessions"][0]["id"], "worker")
+        self.assertEqual(rows[0]["latest_report"]["doing"], "Test")
+        self.board["goals"] += "| Doors | FIX.3 | Team |\n"
+        track, separate = status_board.topic_reports(self.board, self.now)
+        self.assertEqual(track["sessions"], [])
+        self.assertEqual(separate["sessions"][0]["id"], "worker")
+
     def test_empty_topic(self):
         self.board["goals"] = self.board["goals"].replace("FIX.1, FIX.2", "")
         self.assertIn('No tickets linked', status_topic.details(self.board, self.now, False))
