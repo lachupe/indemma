@@ -257,7 +257,7 @@ upper_storey_town_smoke parked
 elostirion_roof_smoke map
 plain_roof_smoke fast
 terrain_smoke map timeout=1200
-room_materials_smoke fast
+room_materials_smoke map
 masonry_rule_smoke fast
 wall_kits_smoke fast
 timber_doorway_smoke fast

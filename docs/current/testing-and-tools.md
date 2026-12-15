@@ -47,8 +47,8 @@ Measured during the 2026-12-15 cleanup on arch:
   `test_step_folders.py` from 138 cases in 31 s to 102 in 25 s. A selector run over the same diff returned
   198 Python modules in 26.5 s cold and 2.0 s warm.
 - Placement previously recorded 624 s. The map check keeps the Misty block and samples ten seeded distant
-  rooms instead of fifty. `placement_contract_smoke@full` samples 300. The smaller sample can miss isolated
-  defects. The local-spaces check used to have two identical nightly invocations. One run recorded 164 s.
+  rooms instead of fifty. `placement_contract_smoke@full` samples 300. The first cleanup gate measured 137 s for 942 placements at 22 stops including 12 in the block. The numbers
+  come from different runs. The smaller sample can miss isolated defects. The local-spaces check used to have two identical nightly invocations. One run recorded 164 s.
 - A count can show that a test exercised its input. Prefer a complete key comparison, explicit examples,
   or an invariant over a moving map total. Justified pits and natural face counts warn under
   [ADR 0149](../adr/0149-detector-counts-are-report-only.md). Unexplained pits fail. Other limits in

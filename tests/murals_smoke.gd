@@ -7,20 +7,20 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const CheckPlaces = preload("res://tools/murals/check_places.gd")
 
 const SECOND_SEARCH: Dictionary[String, String] = {
-	"mume:5819312": "men_battle", # 9634 A Chamber Hollowed out of the Earth: "a coarsely-depicted but vivid battle picture"
-	"mume:1940443": "dwarven", # 795 A Small Chamber: "The northern wall pictures dwarves fighting dragons"
-	"mume:11914490": "elven", # 1501 Cave in the Tower Hills: "covered with elven pictures"
-	"mume:16513628": "dwarven", # 37516 The Tomb of Duraz II: "Paintings depicting scenes from his life" (by hand)
-	"mume:10860421": "orcish", # 115911 Black Cavern: "pictographs depicting what appear to be scenes of war"
-	"mume:9818829": "fornost_citadel", # 3974 Inside the Old House: "a splendid mosaic on the south wall"
-	"mume:13687411": "men_battle", # 3864 The Soldiers Quarters: "a couple of paintings of famous battles" (by hand)
+	"mume:5819312": "men_battle",
+	"mume:1940443": "dwarven",
+	"mume:11914490": "elven",
+	"mume:16513628": "dwarven",
+	"mume:10860421": "orcish",
+	"mume:9818829": "fornost_citadel",
+	"mume:13687411": "men_battle",
 }
 
 const BUILT: Dictionary[String, String] = {
-	"mume:598433": "wall", # 1773 Osse's Temple
-	"mume:11696219": "wall", # 13355 Court of the Mirdain
-	"mume:5819312": "wall", # 9634 A Chamber Hollowed out of the Earth
-	"mume:9068073": "ceiling", # 13354 Inside a Circular Antechamber
+	"mume:598433": "wall",
+	"mume:11696219": "wall",
+	"mume:5819312": "wall",
+	"mume:9068073": "ceiling",
 }
 
 var failed: bool = false
@@ -170,7 +170,8 @@ func laid_once(catalogue: MapCatalogue, overlay: MapOverlay, id: String, once: b
 	root.add_child(view)
 	view.build_map_room(catalogue, overlay, id)
 	var ceiling: MeshInstance3D = RoomCeiling.build(view, catalogue, overlay)
-	var art: ShaderMaterial = RoomCeiling.ceiling_art(view, catalogue, {}) as ShaderMaterial
+	view.add_child(ceiling)
+	var art := ceiling.get_active_material(0) as ShaderMaterial if ceiling.mesh != null else null
 	check(art != null and bool(art.get_shader_parameter("once")) == once,
 		"%s (%s): a scene or dome is laid once over the room's ceiling, a pattern one picture a cell (once %s)" % [id, name_of(catalogue, id), once])
 	if once and ceiling.mesh != null:
@@ -178,7 +179,6 @@ func laid_once(catalogue: MapCatalogue, overlay: MapOverlay, id: String, once: b
 		var middle: Vector3 = box.get_center()
 		check(absf(middle.x) < 0.5 and absf(middle.z) < 0.5,
 			"%s (%s): the picture laid once is centred on the room's ceiling (its mesh's middle %s in the room's own frame)" % [id, name_of(catalogue, id), middle])
-	ceiling.free()
 	view.free()
 
 func name_of(catalogue: MapCatalogue, id: String) -> String:
