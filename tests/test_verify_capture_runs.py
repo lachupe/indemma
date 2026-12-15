@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STUB = r'''#!/usr/bin/env bash
+if [[ "$1" == --package-wait=* ]]; then exit "${PACKAGE_RESULT:-0}"; fi
 out="" script=""
 for a in "$@"; do
   [[ "$a" == --out=* ]] && out="${a#--out=}"
@@ -34,7 +35,7 @@ class CaptureRuns(unittest.TestCase):
         shutil.copy2(ROOT / "tools/verify_capture.sh", repo / "tools/verify_capture.sh")
         (repo / "map.conf").write_text("MUME_MAP=/nowhere/map.xml\n")
         (repo / "tools/machine.sh").write_text('machine_resolve() { machine_value=""; }\n')
-        (repo / "tools/store_paths.py").write_text(f"print({str(self.tmp / 'storage')!r})\n")
+        (repo / "tools/status.py").write_text("import sys\nprint(' '.join(sys.argv[1:]))\n")
         (repo / "tools/godot_slot.sh").write_text(STUB)
         (repo / "tools/godot_slot.sh").chmod(0o755)
         env = {k: v for k, v in os.environ.items() if not k.startswith(("GODOT_SLOT", "VERIFY", "GIT_"))}
@@ -54,12 +55,21 @@ class CaptureRuns(unittest.TestCase):
         out = self.tmp / "out"
         done = subprocess.run(["bash", str(self.repo / "tools/verify_capture.sh"), str(self.views), str(out), str(self.repo)],
                               env={**self.env, **env}, capture_output=True, text=True, timeout=60)
-        runs = (self.tmp / "runs.log").read_text().split("RUN\n")[1:]
+        log = self.tmp / "runs.log"
+        runs = log.read_text().split("RUN\n")[1:] if log.exists() else []
         return done, out, runs
+
+    def test_wait_timeout_ends_before_a_capture_or_start_report(self):
+        done, out, runs = self.capture(PACKAGE_RESULT="75")
+        self.assertEqual(done.returncode, 75)
+        self.assertFalse(out.exists())
+        self.assertNotIn("notify", done.stdout)
+        self.assertFalse(runs)
 
     def test_the_views_go_in_runs_that_fit_the_cap(self):
         done, out, runs = self.capture()
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(done.stdout.count("notify --report capture"), 2)
         self.assertEqual(len(runs), 3, "33 views at 14 a run (240 s + 45 s a view under 900 s)")
         viewed = []
         for n, run in enumerate(runs):

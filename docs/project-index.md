@@ -20,18 +20,17 @@ a design's dated status before treating it as accepted. Shared working policy is
 | Rendering and performance | `src/runtime/world/`, `src/runtime/render/`, `native/` | [performance](current/performance.md), [world streaming](current/world-streaming.md), `renderer-choice.md`, `../native/README.md` | relevant headless smoke; serial timing/capture separately |
 | Bodies, animation, assets | `src/runtime/bodies/`, `src/runtime/world/`, `data/asset-provenance.json`, `tools/meshy/` | [props and figures](current/props-and-figures.md), [assets and models](current/assets-and-models.md), [model process](current/model-process.md), [asset stores](current/asset-stores.md), [animation lab](current/animation-lab.md) | relevant figure/animation smoke and pipeline tests |
 | HUD, input, inventory, combat | `src/runtime/hud/`, `src/runtime/session/`, `src/runtime/app/` | [HUD and input](current/hud-and-input.md), [HUD style](current/ui-style.md), [player guide](current/player-guide.md), [session and protocol](current/session-and-protocol.md) | named HUD/model/command smoke; replay |
+| Sessions, tickets and coordination | `tools/status.py`, `tools/task_index.py`, `tools/land_stages.py`, `tools/verify_tickets.py` | [refinement and closure](agents/issue-tracker.md), [board](manual/status-board.md), [handover](manual/landing.md#hand-over) | `test_session_brief`, `test_stage_evidence`, `test_tied_feed`, `test_status_messages` |
 | Development and tests | `tools/quick_gate.sh`, `tools/pick_tests.py`, `tools/verifier.sh`, `tests/run_all.sh`, `tests/tiers.txt` | [testing and tools](current/testing-and-tools.md), `agent-workflow.md`, `setup.md` | quick gate, Python harness tests, verifier status |
 
 ## State and records
 
-- `TODO.md`: generated geometry-first priority view. Full FIX/MAPEDIT/FEAT and
-  legacy task records live in `docs/tasks/backlog/`; use `tools/task_index.py list/show`.
-- [What waits for the user's look](tasks/review/REVIEW-LIST.md): the map first, by region, then the named items.
+- `TODO.md` is a generated priority view. Use `tools/status.py brief ID` and `tools/task_index.py show ID`
+  for one record. The [board](manual/status-board.md) shows what waits for the user's look.
 - [Current decisions](decisions/current-project-decisions.md) and
   [contract navigation](contracts/README.md) retain accepted policy outside the archive.
-- `docs/tasks/<task>/`: acceptance, evidence, decisions and handoff. Use
-  [the template](tasks/TEMPLATE.md) for substantial new work. Inspect existing task
-  status before reuse; directories can contain completed work or proposals.
+- The [ticket](agents/issue-tracker.md) holds scope, acceptance and handoff. A separate design is for shared
+  detail. A dated task folder alone says nothing about whether the work is active.
 - `CHANGELOG.md`: recent integrated outcomes; older entries have a historical index
   at `archive: history/changelog-index.md (git tag docs-archive-2026-10-21)` and detailed reasons can stay in commit bodies.
 - `docs/history/`: dated context to read on demand, not a session startup chain.

@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "7a24580ef1ed 2026-12-13"
 stage: "shots"
 stage_note: "landed 2026-12-13, test-only: python3 tools/verify_tickets.py prove FEAT.608 (no pictures)"
-prove_by: "test_status_wait.py,test_status_wake.py"
+prove_by: "test_status_messages.py,test_status_store.py,test_status_wake.py"
 ---
 
 # FEAT.608 — Board messages wake idle sessions: a waiter, a blocking Stop hook, checked receivers, quiet broadcasts
@@ -100,7 +100,7 @@ When no waiter runs for the session, the turn-start output ends with the line th
 
 ## Validation
 
-`python3 -m unittest tests.test_status_messages tests.test_status_store` plus a new `tests/test_status_wait.py`;
+Run `test_status_messages.py`, `test_status_store.py` and `test_status_wake.py` (the waiter shipped in the wake module).
 `tools/quick_gate.sh`; one live check: a message to this session from another shell while the session waits.
 
 ## Decisions and evidence

@@ -65,7 +65,7 @@ class Handover(unittest.TestCase):
         code, said = self.check("--what=fix the thing", "--left=a look in the editor")
         self.assertEqual(code, 0, said)
         sha = self.git("rev-parse", "HEAD")
-        self.assertIn(f"- feat/x (fix the thing): SHA {sha}; gate tests: 4 of 4 passed; PASSED in 20 s; reds shared with main: "
+        self.assertIn(f"PLEASE LAND feat/x @ {sha} (fix the thing); gate tests: 4 of 4 passed; PASSED in 20 s; reds shared with main: "
                       "redhorn_pass_smoke. Left: a look in the editor.", said)
 
     def test_each_refusal(self):
@@ -139,7 +139,7 @@ class Handover(unittest.TestCase):
         self.git("push", "-q", "origin", "main")
         self.git("checkout", "-q", "feat/x")
         code, said = self.check()
-        self.assertEqual(code, 0, said)   # further behind than 5, but the trial merge is clean: no merge and no second gate
+        self.assertEqual(code, 0, said)
         self.assertIn("6 behind main, merges cleanly", said)
         code, said = self.check("--max-behind-clean=5")
         self.assertEqual(code, 1, said)

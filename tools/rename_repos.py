@@ -418,7 +418,7 @@ NAMES_KEPT = [
      'a branch on GitHub; renaming it is a GitHub step of its own (push indemma, keep mume3d until every machine moved)'),
     ('lines marked `rename_repos: keep` and files marked `rename_repos: keep-file`',
      'the fallbacks to the old names (bake/shared/paths.py OLD_NAMES, tools/env_names.sh, UserDataMigration, the old folder '
-     'probes in channel.sh, gem_shots.py, mapedit_batch.py, agent_cost.py, preview_bake.sh)'),
+     'probes in gem_shots.py, mapedit_batch.py, agent_cost.py, preview_bake.sh)'),
     ('history: CHANGELOG.md, docs/history/, docs/adr/, docs/archive/, docs/tasks/archive/, docs/reviews/, '
      'docs/perf/measurements/, closed task records, dated lines of task records, dated folders of the knowledge '
      'repository and the store', 'records of the past (the user, 2026-12-01: "Docs, the historic ones can stay as they are")'),

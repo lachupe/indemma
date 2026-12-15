@@ -1,5 +1,5 @@
 # 0306 — Live ticket state is events in a state repository written by the tools; topics are records
-Status: accepted
+Status: accepted; superseded in part by 0366 (temporary transport and coordinator summary)
 Date: 2026-12-09   Decided by: the user
 Tags: process, tickets, landing, sessions   Tickets: FEAT.583
 

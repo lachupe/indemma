@@ -4,7 +4,7 @@ kind: "feature"
 status: "superseded"
 priority: "P2"
 area: "feature"
-legacy_id: "FEAT.63"
+legacy_id: "FEAT.63 (height/step4 before renumbering to FEAT.68)"
 owner: "unassigned"
 ---
 

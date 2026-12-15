@@ -64,7 +64,7 @@ back: 15104 Hollin 71.07 (main 64.2), 15269 131.50 over 15270 127.45 (main 124.9
 
 ## Why it does not cure MAPEDIT.140 (FIX.303)
 
-The why-the-height-solve-tips session found the cause (FIX.303, branch claude/fix-warp-mmapper-cells 2a03a0a8c):
+The why-the-height-solve-tips session found the cause (FIX.303, Indemma commit 2a03a0a8c):
 119159 is bake.json `named` "Caradhras"'s only control point of the Arda warp, and the warp was fitted after the hand
 moves, so moving 119159 moved Arda's heightmap under the whole region (2.3 km at Hollin). Every room's prior changed;
 no spring of 119159 was involved. The trial above confirms it: silencing 119159 in every solve changes nothing outside

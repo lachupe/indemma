@@ -14,9 +14,9 @@ The format is the user's (2026-11-22): "Give me a short summary - where are you 
 
 Measure first, never from memory or an old handover:
 1. Main's head: `git fetch -q origin && git log -1 --oneline origin/main`.
-2. What runs and waits: `tools/coordinator_status.sh` on the test machine (from the edit machine over ssh); a package: `python3 tools/package_status.py NAME` (read-only; says where it failed and the next command); a job: `tools/wait_for.sh` names, never `pgrep`.
-3. Counts from the ticket records on origin/main: `python3 tools/task_index.py list --kind=fix` and `--kind=mapedit` (id, status, priority), stages from `docs/tasks/pipeline.md`. Closed = done or superseded; awaiting check = needs-verification or stage shots/live/user; being worked = stage fixing/gate/package/baking; the rest open.
-4. Decisions: the coordinator's hand-over file (`<storage>/coordinator/HANDOVER.md` on the test machine, docs/COORDINATOR.md section 7) and docs/adr/INDEX.md for what was decided.
+2. `tools/status.py board` for current sessions, tickets and waits. For package detail, `python3 tools/package_status.py NAME`.
+3. Closed includes done and superseded. Report fixing/gate/package/baking separately from shots/live/user.
+4. Decisions come from the user's latest answers and applicable ADRs. Handoffs point to evidence.
 
 Then answer short, in game terms (what the player sees, not check ids):
 - where things stand, one line;

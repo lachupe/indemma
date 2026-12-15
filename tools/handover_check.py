@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refuses a bad hand-over (docs/tasks/agent-efficiency/PLAN.md, B). Run it in the worktree before reporting a branch:
+"""Refuses a bad hand-over (docs/manual/landing.md). Run it in the worktree before reporting a branch:
 
     tools/handover_check.sh [--what=TEXT] [--left=TEXT] [--max-behind=N] [--no-fetch]
 
@@ -14,8 +14,7 @@ Fails (exit 1, every failed check named) unless:
   4. the Godot import is newer than the merge of main, when that merge changed importable files
      (`./run.sh --headless --import` after the merge);
   5. a gate record exists for HEAD (tools/quick_gate.sh leaves one), from a clean tree, passed, with no red beyond
-     main's (new reds fail; reds main has too are named; reds with no stored main result fail: run
-     `tools/quick_gate.sh --auto` for a bake change, or ask the coordinator to record main: tools/remote_gate.sh --record-main);
+     main's (new reds fail; reds main has too are named; reds with no stored main result fail: ask the coordinator to record main: tools/remote_gate.sh --record-main);
      a NEEDS BAKE branch's red in a test main does not have yet (its file is on the branch, not on origin/main) is the
      branch's own expected red, named in the line, never "beyond main's" (FIX.728);
   6. every script this branch adds or renames (*.gd, *.gdshader) has its .uid committed (tools/uid_check.py);
@@ -25,7 +24,7 @@ Fails (exit 1, every failed check named) unless:
      instead of deleting it (else `Duplicate-touched: <fact id>: <reason>`); either refusal names the owner.
 Says, without failing: the other unlanded branches this one contains (they land together or not at all), and the checks
 that wait for the package's bake (the gate's NEEDS BAKE: tools/quick_gate.sh).
-On success prints the paste-ready line for docs/tasks/thinkpad-queue/TASK.md, under "Done": branch, SHA, gate line, reds
+On success prints the coordinator handover: branch, SHA, gate line, reds
 shared with main, what is left.
 """
 from __future__ import annotations
@@ -69,7 +68,7 @@ def scripted(path: str) -> bool:
     try:
         import facts  # noqa: PLC0415  (the registry merges by row, its page is regenerated: FIX.800)
         by_facts = facts.merged_by_script(path)
-    except ImportError:  # a test's fixture repo carries no bake/
+    except ImportError:
         by_facts = False
     return (by_facts or merge_task_views.is_view(path) or merge_task_views.is_record(path)
             or path == "docs/adr/INDEX.md"
@@ -167,7 +166,7 @@ def check_claims(root: Path) -> str | None:
 
 def check_facts(root: Path) -> str | None:
     if not (root / "docs" / "contracts" / "facts.json").is_file():
-        return None  # a tree with no registry (a test's fixture repo) has no owners to hold
+        return None
     import facts  # noqa: PLC0415
     base = git("merge-base", "origin/main", "HEAD", root=root)
     found = facts.refusals(facts.load(str(root)), git("diff", "-U0", base, "HEAD", root=root),
@@ -179,7 +178,7 @@ def done_line(root: Path, record: dict, what: str, left: str, notes: list[str] |
     branch = git("rev-parse", "--abbrev-ref", "HEAD", root=root)
     sha = git("rev-parse", "HEAD", root=root)
     shared = ", ".join(record.get("shared_reds", [])) or "none"
-    return (f"- {branch}{f' ({what})' if what else ''}: SHA {sha}; gate {record.get('line') or 'passed'}; "
+    return (f"PLEASE LAND {branch} @ {sha}{f' ({what})' if what else ''}; gate {record.get('line') or 'passed'}; "
             f"reds shared with main: {shared}.{''.join(f' {note}.' for note in notes or [])} Left: {left or 'nothing'}.")
 
 
@@ -214,7 +213,7 @@ def main() -> int:
             print(f"handover_check: FAIL: {fault}")
         print(f"handover_check: REFUSED: {len(faults)} problem(s); fix them and run it again")
         return 1
-    print("handover_check: ok. Paste under \"Done\" in docs/tasks/thinkpad-queue/TASK.md:")
+    print("handover_check: ok. Push and verify the remote SHA before sending to the coordinator.")
     print(done_line(root, record, args.what, args.left, notes))
     return 0
 

@@ -1,11 +1,11 @@
 ---
 status: current
-checked: 2026-11-14
+checked: 2026-12-15
 ---
 # Landing: worktree, land, task records, hand-over
 
-Policy: [agent-workflow.md](../agent-workflow.md#branches-and-integration). Only the designated integrator lands and
-pushes main and edits CHANGELOG.md; a worker pushes its branch and reports.
+Policy: [agent-workflow.md](../agent-workflow.md#branches-and-integration). The designated coordinator lands on the integrator machine.
+The landing writes CHANGELOG.md. A worker pushes its branch and reports.
 
 ## Worktree routine
 
@@ -46,9 +46,8 @@ tools/land.sh --session="RC: x" --gate --mmapper=db/foo    # MMapper branch db/f
 **Two modes.** `--gate` runs `quick_gate.sh` on the merge result. `--no-tests` lands what was gated: it reads
 `<git common dir>/gate-results/<tip sha>.json` (which `quick_gate.sh` left for the branch tip) and refuses (exit 5, naming
 the wanted record) when there is none, when the gate did not pass or when it was made on a dirty tree; a diff of text only
-(`*.md`, `docs/`, symlinks such as the `.agents/skills` links) needs none. Both modes keep the queue and the readiness check. In both modes a gate red on tests alone, every one of them red in main's stored result too, passes and is named in the log, `ACCEPTED shared red: <test> (main <sha>)` (`tools/gate_results.py accept`, ADR 0285); a new red, a failed check other than the tests, or no stored result of main still stops it. Still working but to be deleted once the
-coordinator stops using "picked tests" (last used 2026-10-25): no mode (the tests `pick_tests.py` picks), `--tests=a,b`,
-`--full`, `--all-fast`. Also `--wait=MIN`, `--queue-wait=MIN`, `--after-package=MIN`.
+(`*.md`, `docs/`, symlinks such as the `.agents/skills` links) needs none. Both modes keep the queue and the readiness check. In both modes a gate red on tests alone, every one of them red in main's stored result too, passes and is named in the log, `ACCEPTED shared red: <test> (main <sha>)` (`tools/gate_results.py accept`, ADR 0285); a new red, a failed check other than the tests, or no stored result of main still stops it. Use `--wait=MIN`, `--queue-wait=MIN` or `--after-package=MIN` for waits.
+
 **Beside a live package only text lands** (R2, Fable's exits3 review 2026-12-04): a landing that is not the package's own and runs
 tests or a bake (anything but `--no-tests` without `--bake`) is refused with exit 2, before it waits in the landing queue and again
 once it holds it; `--after-package=MIN` waits outside the queue for the package's end instead, for MIN minutes from its start: a
@@ -79,7 +78,7 @@ A conflict only in generated task views (`TODO.md`, `docs/tasks/pipeline.md`, th
 READMEs) or in ticket records does not drop a branch: the views are rebuilt (`task_index.py rebuild`); a record keeps both sides
 (`tools/merge_task_views.py record`, FIX.791): in the frontmatter every key of both, status and stage from the further status,
 main's `landed:` and other fields where both have one; in the body both sides' lines, main's first. Any other conflict still drops it.
-While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and the channel) Light jobs whose command
+While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and on the board) Light jobs whose command
 has run (since it got its slot, not since it joined the line) longer than `GODOT_SLOT_TIMEOUT_MAX` (900 s) and `--exclusive` waiters that hold slots. A Light job's timeout is capped at that value
 (a package's own jobs and `GODOT_SLOT_UNCAPPED=1`, the release bake, are exempt); an `--exclusive` waiter takes all slots at once or none. The next line of `<storage>/landing-queue.txt` starts as it ends.
 Batched by default: a starting package takes every waiting line of the queue into itself (one bake), and
@@ -187,8 +186,8 @@ The archive goes beside the main checkout, not into the repo. `tools/changelog_a
 
 ## Task records
 
-**For**: one canonical Markdown record per task in `docs/tasks/backlog/{mapedits,fixes,features}/`; `TODO.md` and the
-indexes are generated. `tools/task_index.py` is not executable: run it with `python3`.
+**For**: one canonical Markdown record per task in `docs/tasks/backlog/{mapedits,fixes,features,perf}/`; `TODO.md` and the
+indexes are generated. See [refinement and closure](../agents/issue-tracker.md).
 
 ```
 python3 tools/task_index.py show FEAT.82                       # one record
@@ -212,7 +211,7 @@ python3 tools/task_index.py check                              # "Task indexes c
 
 ## Screenshot check
 
-**For**: no ticket reaches the user's page unchecked. The landing (land.sh, so land_package.sh) moves every ticket a landed
+**For**: no ticket reaches the user's page unchecked. The landing (land.sh, so land_package.sh) routes each visual ticket a landed
 commit's `Fixes:` trailer names (`tools/land_stages.py`) to stage `shots` and writes `landed: "<sha> <day>"` into its record,
 in one commit beside the CHANGELOG entry. The trailer is the ONLY source of "landed" (FIX.791): an id in a subject, a body, a
 branch field or a file name lands nothing, so an intake, verdict or triage commit can never put a ticket on the page.
@@ -223,7 +222,7 @@ main's world before its merges and on the landed world after; tools/room_changes
 apply refuses a pass on an unchanged room (FIX.791 step 5). After each package the coordinator runs:
 
 ```
-python3 tools/verify_tickets.py capture --stage=shots          # or IDS...; --plan-only; --local (this machine's Godot)
+python3 tools/verify_tickets.py capture --queue          # or IDS...; --plan-only; --local (this machine's Godot)
 python3 tools/verify_tickets.py judge DIR                      # the verifier agent's brief (Opus or Fable)
 python3 tools/verify_tickets.py apply DIR/verdicts.json        # on a branch: pass -> stage user, fail -> fixing, status open
 ```
@@ -234,8 +233,8 @@ side, up/down views when named, an overview and a close view; all in ONE off-scr
 (`VERIFY_SSH`, default ssh to the test machine; its checkout `VERIFY_DIR`, i.e. landed main) through `tools/verify_capture.sh`, a Light job
 that waits for a running package. DIR (default `<storage>/ticket-shots/DATE-HHMM`) gets `<ID>/<room>-<view>.png`,
 `<ID>/ticket.md` (rooms, the user's words and last "broken", the fix's Outcome note) and `index.json` (with the main sha drawn).
-The verifier Reads every picture and writes `{"ID": {"verdict": "pass"|"fail", "reason": "...", "look_at": "..."}}`: pass
-only when the room matches the user's words; unsure is a fail with what to look at. `apply` refuses the whole file on an
+The verifier reads every picture and writes `{"ID": {"verdict": "pass"|"fail"|"retake", "reason": "...", "look_at": "..."}}`: pass
+only when the room matches the user's words; unclear pictures stay at shots for a retake with a named view. `apply` refuses the whole file on an
 unknown id or verdict and changes nothing the second time; a fail appends `## Verification DATE: failed` with the reason and
 the picture paths. Only `user` tickets reach `tools/accept.py`; there is no switch to force others (FIX.791), it prints the counts instead.
 
@@ -249,19 +248,13 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
   One exception the package makes itself (FIX.791 9c): a gate red that only some branches reach (tools/package_culprit.py:
   the branch that edits the red test, else those whose change picks it) drops those branches, merges land/NAME again with
   the rest and queues `--resume NAME` first (tools/landing_queue.py resume); the dropped branches go back to their sessions.
-- **No trial bakes** (the user, 2026-12-06: "Seems like a waste of time and resources. Better review the code better"): a
-  bake-changing branch gets a careful code review before PLEASE LAND (the change read against the post-bake tests it will
-  meet and against the bake's inputs and keys); the landing package's bake is the only bake.
-- **Pipeline stages** (`tools/task_index.py stage ID... STAGE`, view [pipeline](../tasks/pipeline.md)): `fixing` → `gate`
-  → `package` → `baking` → `shots` → `live` → `user`; the user's OK sets done. Workers set fixing and gate, the
-  coordinator package and baking; the landing itself sets shots. FIX.791: `shots`, `live` and `user` need `landed:` (written
-  only by the landing, from a `Fixes:` trailer) or `proven:` (`verify_tickets.py prove`: the tests the record names pass on a
-  clean origin/main; never a map edit) naming an ancestor of HEAD; `user` comes only from `verify_tickets.py apply` (a pass
-  with its pictures) or `prove`; the 12 picture-verified tickets of the 2026-12-02 page keep `user` with `verified_before`
-  (tools/unstage_sweeps.py, once; tests/test_stage_evidence.py holds every record to this, ratchet 0); a note in a sweep's
-  words (triage, likely-fixed, names it, already on main) is refused at any stage.
+- **No routine trial bakes** (the user, 2026-12-06). Check bake inputs, keys and post-bake tests
+  before handover. The landing package produces the release.
+- Follow the [stage and evidence table](../agents/issue-tracker.md#evidence-and-closure). The landing routes
+  test-only work to gate proof or `prove_by`. Use `capture --queue` for the oldest pending picture batch.
+  A full `capture --stage=shots` is an explicit backlog pass.
 - **No ticket reaches the user unchecked** (the user, 2026-11-14: "shitload of broken stuff after the checking of done
-  tickets"; "add checking if the fix really works"): after each package `tools/verify_tickets.py capture --stage=shots`,
+  tickets"; "add checking if the fix really works"): after each package `python3 tools/verify_tickets.py capture --queue`,
   a verifier agent judges every picture (see "Screenshot check"). Never mark a map edit verified from a green gate.
 - **The WHOLE room** (the user, 2026-11-15, after MAPEDIT.800 passed with one odd wall and a grey floor): every side, the
   floor and the look against the user's words, by the worker before staging and by the verifier. A ticket closed as a side

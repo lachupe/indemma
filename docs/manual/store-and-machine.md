@@ -154,7 +154,7 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `DISK_FLOOR_GB` | free GB a landing keeps: below it `land.sh` and `land_package.sh` make no new worktree and start no bake, and say so (40; 0 turns it off) |
 | `FAR_TILES` | `on`\|`off`: may the bake's far step (`bake/far/far_levels.py`) draw far tiles here, on a capture-class GPU (`off`); `bake/release.sh --run` refuses at its start where it is `off` |
 | `ROLE` | `integrator`\|`worker`: whether sessions on this machine land and push main (`worker`; no landing script reads it yet, FEAT.449) |
-| `TEST_HOST` | the test machine's ssh name when it is not this one (empty: here); `tools/channel.sh` reads it |
+| `TEST_HOST` | the test machine's ssh name when it is not this one (empty: here) |
 
 **See** (`--show`): `GODOT_SLOTS   12   <path>/machine.conf`, one row per key, `default` where unset. An environment
 variable of the same name beats the file (except `GODOT_SLOTS`). **Traps**: the verifier's own settings are in
