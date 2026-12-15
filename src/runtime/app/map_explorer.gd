@@ -849,6 +849,8 @@ func process_frame_work(delta: float) -> void:
 	if world_terrain != null:
 		var areas: float = camera_controller.area_amount()
 		world_terrain.set_area_amount(areas)
+		world_terrain.set_atlas_amount(CameraController.atlas_amount(window, body_view.current, rig, first_person,
+			not loading and world_terrain.absolute and GraphicsSettings.live_atlas()))
 		zones.frame(areas)
 		if catalogue != null:
 			place_labels.frame(camera_controller.far_share(), rig.camera, catalogue.mapped, space_shown, place_of, DiscoveryPolicy.of(catalogue).map_revision)

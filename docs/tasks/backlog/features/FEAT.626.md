@@ -1,0 +1,45 @@
+---
+id: "FEAT.626"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "presentation/graphics"
+renamed_from: []
+owner: "unassigned"
+verification: {"visual": "Keep relief and colour across zoom and clear on instance entry", "scenario": "Atlas Off and Auto persist and respond live without changing overlays"}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "map_areas_smoke and graphics_settings_smoke"
+deep_check: "Compare the same world pose on both lighting paths, enter Bree and return at survey distance"
+implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
+stage: "gate"
+branch: "feat/atlas-terrain-dec15"
+---
+
+# FEAT.626 — Living atlas trial — preserve 3D relief and paint regional terrain beyond Nearby in the open world
+## Goal and scope
+
+Advanced Graphics, 2026-12-15. “Height, the atlas has to keep height!” The user asked for more room-derived terrain and colour, little ink and paper, and a later transition in the big world. Continue [FEAT.624, advanced graphics](FEAT.624.md) with the first [live terrain experiment](../../../plan/living-atlas.md#keeping-the-atlas-in-3d). ADRs 0011, 0017, 0069, 0293, 0373 and 0377 apply. Trial the boundaries of proposal 0376 behind Graphics → Atlas. This pass changes the material only. Later work on route classification, forests and settlement symbols stays in the epic.
+
+Fact and owner: new camera.atlas_amount in CameraController.atlas_amount.
+
+## Acceptance
+
+- Off is the default. Auto persists independently of quality presets, takes effect live and explains scope and shader work.
+- Auto leaves Nearby, first person, missing or changing frames and every instance untouched. Return to the world at the same effective zoom restores the blend. The zone overlay remains independent.
+- Preserve the existing mesh, heights, slope directions, occlusion, discovery, weather, picks and lighting options. Emphasise regional colours, actual road and water coverage and broad slopes without a new pass, sampler, load or bake.
+- Compare on and off at fixed poses, including the ridge silhouette and a portal transition. No pale wash, sliding marks or abrupt steps.
+
+## Validation
+
+Capture rooms: 117097 117078 7058
+Run map_areas_smoke for zoom, frame and material behavior and graphics_settings_smoke for persistence and control. Compare near and far on the same renderer. Wider acceptance includes the [topic checks](../../../plan/visuals-track.md#topic-acceptance), matched GPU timings, renderer fallbacks and an outward and return journey.
+
+## Decisions and evidence
+
+The first trial uses a logarithmic blend over effective view size 460 to 1500 from the offline study. These are engineering choices for comparison. No region-specific rules or new discovery data.
+
+## Handoff / resume
+
+2026-12-15 Europe/Berlin. First trial on feat/atlas-terrain-dec15. Visual judgement and broader performance evidence pending.
+
+Implemented the frame and effective zoom checks, persistent opt-in switch and shared sampled terrain shader. Existing colour and coverage inputs supply the palette and road, marsh and water contrast. Dark green grouping is a colour cue only. No new label, hidden route or geometry inputs. The first shader compile caught an argument name collision. Renamed it and reran both headless checks successfully (25 area checks, 616 graphics checks). GPU timings, final appearance and independent review remain open.

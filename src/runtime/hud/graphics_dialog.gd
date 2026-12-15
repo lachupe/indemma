@@ -129,6 +129,7 @@ func _init() -> void:
 	add_row("land", "Land detail")
 	add_row("land_mesh", "Land mesh")
 	add_row("fine", "Fine ground")
+	add_row("atlas", "Atlas")
 
 func add_heading(words: String) -> void:
 	var group := VBoxContainer.new()
@@ -285,6 +286,8 @@ func refresh() -> void:
 	fill("land_mesh", GraphicsSettings.LAND_MESH_CHOICES, ["4x4 (sharp cliffs)", "Adaptive (4x4 at cliffs)", "2x2", "1x1"],
 		GraphicsSettings.land_mesh_in(path))
 	notes["land_mesh"].text = NOTE_LAND_MESH
+	fill("atlas", [false, true], ["Off", "Auto"], GraphicsSettings.atlas_in(path))
+	notes["atlas"].text = "Auto adds terrain shading at distant world zooms. No extra render pass."
 	fill("fine", [true, false], ["On", "Off"], GraphicsSettings.ground_fine_in(path))
 	notes["fine"].text = NOTE_FINE if LandBakeScript.available() else NOTE_FINE_COMPATIBILITY
 	notes["land"].text = NOTE_LAND if LandBakeScript.available() else NOTE_LAND_COMPATIBILITY
@@ -435,6 +438,9 @@ func picked(key: String, index: int) -> void:
 		"land_mesh":
 			GraphicsSettings.write_land_mesh(str(value), path)
 			said.emit("Land mesh: %s" % pickers[key].get_item_text(index))
+		"atlas":
+			if not GraphicsSettings.write_atlas(bool(value), path):
+				said.emit("Could not save the atlas setting.")
 		"fine":
 			GraphicsSettings.write_ground_fine(bool(value), path)
 			said.emit("Fine ground: %s. %s" % [pickers[key].get_item_text(index), NOTE_FINE])

@@ -618,6 +618,20 @@ func whole_map_size() -> float:
 	var span: Vector3 = horizon.maximum - horizon.minimum
 	return maxf(span.x, span.z) * 0.55 + 40.0
 
+const ATLAS_BEGIN: float = 460.0
+const ATLAS_FULL: float = 1500.0
+
+static func atlas_amount(window: MapWindow, current: String, rig: OrbitRig, first_person: bool, enabled: bool) -> float:
+	if not enabled or first_person or window == null or current.is_empty() or current != window.current:
+		return 0.0
+	var size: float = rig.seen_size()
+	if size <= ATLAS_BEGIN or window.active_frame != MapLayout.WORLD or not window.horizon.built or window.horizon.frame != MapLayout.WORLD:
+		return 0.0
+	var map: MapCatalogue = window.catalogue
+	if map == null or map.layout == null or not map.rooms.has(current) or map.layout.frame_of(current) != MapLayout.WORLD:
+		return 0.0
+	return smoothstep(log(ATLAS_BEGIN), log(ATLAS_FULL), log(size))
+
 func area_amount() -> float:
 	var whole: float = whole_map_size()
 	if ports.body.first_person() or whole <= 0.0:

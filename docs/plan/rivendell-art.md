@@ -23,6 +23,8 @@ The [valley decision](../adr/0171-rivendell-valley-from-the-lore-parts-first-ins
 
 ## A discrepancy to measure first
 
+The 2026-12-15 world bake records eight outside entrances. Only 7492 north reserves the two exterior cells (386, −76) and (387, −76). The other seven are waymarks. At eight fine height samples per axis per cell that gives a 16 × 8 grid across the pair. The house footprint occupies part of one cell. Check the strip left for banks after water and footings, including continuity into surrounding terrain. Entrances alone give no extra sculpting area.
+
 The [exterior composition](../../data/overlays/gems_hand.json) still sets `gem.rivendell-house` to level 14. Its original reasoning places it about 4 above the pool and 8 below the north rim. The [height statements](../../data/overlays/heights_hand.json) changed on 2026-12-01. In the checked height bake the north rim (119699) is now 30 and the pool room (6969) about 6. The same shelf is nominally **8 above the pool and 16 below the rim**. The high spur (7058) is 30.5. These are room floors and an authored shelf level, not measurements at the bridge ends. Do not copy the former offsets into a fix.
 
 ## Proposed passes
