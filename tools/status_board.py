@@ -469,7 +469,7 @@ def topic_reports(board: dict, now: datetime.datetime) -> list[dict]:
 def attention(board: dict, now: datetime.datetime) -> list[dict]:
     found = []
     for machine in silent_machines(board["machines"], now):
-        found.append({"title": f"{machine['machine']} is not reporting", "text": "Machine and job information may be out of date."})
+        found.append({"title": f"{machine.get('place') or machine['machine']} is not reporting", "text": "Machine and job information may be out of date."})
     for one in sessions_of(board, now):
         if one.get("blocked"):
             found.append({"title": one.get("name") or one["id"][:8], "text": one["blocked"]})
