@@ -273,8 +273,8 @@ RoadStone road_stone_at(vec2 xz, int kind, vec3 wear, float pixel) {
 			sd = max(sd, (abs(p.x) + abs(p.y) - (b.x + b.y - chip)) * 0.7071);
 		}
 	}
-	// the outline a little ragged: the noise of the place (about a tenth of a unit), finer than a stone
-	sd += (stones_noise(xz / 0.9 + vec2(0.31, 0.77)).g - 0.5) * (kind == ROAD_STONES_GRAVEL ? 0.008 : (domed ? 0.018 : 0.026));
+	vec3 rubble = stones_noise(xz / 0.9 + vec2(0.31, 0.77)).rgb;
+	sd += (rubble.g - 0.5) * (kind == ROAD_STONES_GRAVEL ? 0.008 : (domed ? 0.018 : 0.026));
 	float face = smoothstep(-aa, aa, -sd);
 	// the top: worn down from a dome (setts, pebbles) or flat with a tilt (flags), each stone at its own height
 	vec2 pn = p / max(b, vec2(0.01));
@@ -312,8 +312,20 @@ RoadStone road_stone_at(vec2 xz, int kind, vec3 wear, float pixel) {
 		h -= r.crack * 0.35;
 	}
 	if (kind != ROAD_STONES_GRAVEL && fract(h0 * 29.7) < wear.z * (kind == ROAD_STONES_FIELD ? 0.5 : 1.0)) {
-		face = 0.0;
-		h = fill * 0.8;
+		if (courses) {
+			float detail = 1.0 - smoothstep(0.012, 0.06, pixel);
+			vec2 fracture = vec2(h1 < 0.5 ? -1.0 : 1.0, h2 < 0.5 ? -1.0 : 1.0);
+			float lip = smoothstep(0.54, 1.38, dot(pn, fracture) + (rubble.r - 0.5) * 1.4);
+			float chips = mix(0.18, 1.0 - smoothstep(0.08, 0.29, rubble.g), detail);
+			float silt = mix(0.5, rubble.b, detail);
+			float fragments = r.edge * max(lip, chips * (0.28 + silt * 0.42));
+			h = fill + r.edge * (0.04 + 0.14 * silt) + fragments * 0.31;
+			face = fragments;
+			r.crack = 0.0;
+		} else {
+			face = 0.0;
+			h = fill * 0.8;
+		}
 	}
 	r.foot = (1.0 - smoothstep(0.0, 0.05, sd)) * (1.0 - face);
 	r.stone = face;
