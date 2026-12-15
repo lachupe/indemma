@@ -1,7 +1,7 @@
 ---
 id: "FEAT.627"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -14,9 +14,7 @@ implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
 landed: "d0543ad039a7 2026-12-15"
 proven: "3799fe4a3ee6 2026-12-15 test_accept.py,test_agent_eval.py,test_fixes_trailer.py,test_status_reconcile.py,test_status_workers.py,test_tied_feed.py,test_verification_routes.py,test_verify_tickets.py"
 proof_landing: "d0543ad039a7 2026-12-15"
-stage: "live"
-branch: "fix/reconcile-handoff-dec15"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.627"
+review: {"reviewer": "01a27b66-f8c2-79c0-94e4-b6939dff4df4", "model": "gpt-6.3-astra", "day": "2026-12-15", "scope": "79cc3d7a1ccf8f77d33fb5a9fff7a565dffcd2b762371dc21c68fc963199100c", "topic": {}, "checks": {"ticket-1": ["pass", "The acceptance, verifier, observation, review and bake fixtures kept findings and returned failures to open without a stage. return_to_backlog removes stale proof and keeps landing and author history. Retakes stayed at shots and successful routes passed."], "ticket-2": ["pass", "The lane showed session, branch and start separately from owner. In two Service checkouts the successor replaced the persisted builder and a matching clear removed both worker and stage. A partial merge left the ticket open without proof."], "ticket-3": ["pass", "status_service.refresh invokes tick when online and assigned. Main and session completion invalidate the 900 second cache. The simulated clock warned once at 24 hours and safely released at 72 hours."], "ticket-4": ["pass", "The protection fixtures retained live work, local edits, missing or stale snapshots, pending reviews and handovers. A blocked request kept one identity across edits. Branch, owner, hold and blocked status each prevented admission in my replay."], "ticket-5": ["pass", "test_status_reconcile kept one issue and request through resume, closure, restart and blocked resolution. Done removed the issue. Release projection, later pickups and interrupted writes passed."], "fast_check": ["pass", "test_status_reconcile and test_verification_routes passed on 78127c776d with temporary repositories and simulated time."], "deep_check": ["pass", "Disposable intake, rejection, review and simulated dispatch passed. After transfer, clear and former worker closure I ran two fresh reconciliation passes. Both produced zero corrections and no coordinator signal. Admission remained blocked until the clear landed."], "test": ["pass", "All 220 tests in 13 suites passed locally. Proof 3799fe4a3ee6 covers all eight named suites for d0543ad039a7. No live jobs, settings or worker authorization changed."], "regression": ["pass", "Both committed-clear fixtures failed with the earlier assignments reader and passed with d0543ad039. task_index records the displaced assignment. The new reader hides its stage while preserving the committed branch guard. Stale events did not clear a newer worker."]}}
 ---
 
 # FEAT.627 — Reconcile ticket assignments in the status service and return failed checks to the backlog
@@ -110,3 +108,15 @@ replaced, so returning the record to its original content cannot revive that pic
 use real stage commands on one and two checkouts, close the former worker, check for unwanted
 dispatch, commit the clear and admit the next pickup. Both original cases failed before the
 correction. The 243 focused tests passed after it.
+
+## Independent review 2026-12-15 · d0543ad039a7 2026-12-15 · gpt-6.3-astra · 01a27b66-f8c2-79c0-94e4-b6939dff4df4
+
+- ticket-1 pass · The acceptance, verifier, observation, review and bake fixtures kept findings and returned failures to open without a stage. return_to_backlog removes stale proof and keeps landing and author history. Retakes stayed at shots and successful routes passed.
+- ticket-2 pass · The lane showed session, branch and start separately from owner. In two Service checkouts the successor replaced the persisted builder and a matching clear removed both worker and stage. A partial merge left the ticket open without proof.
+- ticket-3 pass · status_service.refresh invokes tick when online and assigned. Main and session completion invalidate the 900 second cache. The simulated clock warned once at 24 hours and safely released at 72 hours.
+- ticket-4 pass · The protection fixtures retained live work, local edits, missing or stale snapshots, pending reviews and handovers. A blocked request kept one identity across edits. Branch, owner, hold and blocked status each prevented admission in my replay.
+- ticket-5 pass · test_status_reconcile kept one issue and request through resume, closure, restart and blocked resolution. Done removed the issue. Release projection, later pickups and interrupted writes passed.
+- fast_check pass · test_status_reconcile and test_verification_routes passed on 78127c776d with temporary repositories and simulated time.
+- deep_check pass · Disposable intake, rejection, review and simulated dispatch passed. After transfer, clear and former worker closure I ran two fresh reconciliation passes. Both produced zero corrections and no coordinator signal. Admission remained blocked until the clear landed.
+- test pass · All 220 tests in 13 suites passed locally. Proof 3799fe4a3ee6 covers all eight named suites for d0543ad039a7. No live jobs, settings or worker authorization changed.
+- regression pass · Both committed-clear fixtures failed with the earlier assignments reader and passed with d0543ad039. task_index records the displaced assignment. The new reader hides its stage while preserving the committed branch guard. Stale events did not clear a newer worker.
