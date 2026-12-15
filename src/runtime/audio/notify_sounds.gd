@@ -45,4 +45,5 @@ func told(event: String) -> bool:
 	var shot := ShotVoices.Shot.new()
 	shot.id = shots.sounds.heard_on(event)
 	shot.rank = int(shots.sounds.number(shot.id, "priority", 1.0))
+	shot.urgent = true
 	return shots.play(shot)

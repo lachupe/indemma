@@ -29,6 +29,7 @@ var start_controller: StartController
 var thing_card: ThingCard
 var ground_loot: GroundLoot
 var examine_popup: ExaminePopup
+var camera_pointer := InputBindings.Pointer.new()
 var engine := CommandEngine.new()
 var prompt := PromptField.new()
 var tellers: PackedStringArray = []
@@ -110,11 +111,20 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = ports.ui.hud.peeks.watch(args.strip_edges().to_lower(), holding)
 		if not why.is_empty():
 			engine.said.emit("#peek: " + why, true), "Windows", "Peek")
+	add("camera", "#camera zoom-in|zoom-out, or on a mouse button: orbit (room menu on click), pan (recentre on click), primary (map drag)",
+		func(args: String, _c: Dictionary) -> void:
+			if args in ["zoom-in", "zoom-out"]:
+				ports.body.rig.wheel(args == "zoom-out")
+				ports.body.rig.update_camera()
+			else:
+				engine.said.emit("#camera: bind orbit, pan or primary directly to a mouse button.", true), "Camera", "Camera")
 	add("pointer", "#pointer: a held key's (hold:Ctrl): the pointer is free while it is down, and the view does not turn", func(_a: String, _c: Dictionary) -> void:
 		if holding == null:
 			engine.said.emit("#pointer: bind it to a held key (hold:Ctrl=#pointer)", true)
 		else:
 			input_controller.camera_controller.hold_pointer_free(holding), "Camera", "Free pointer")
+	add("edit", "#edit earlier|later|clear|word|backspace|copy|paste|page-up|page-down: edit the command line or scroll the transcript",
+		func(args: String, _c: Dictionary) -> void: ports.ui.console.edit_command(args.strip_edges()), "Text", "Edit line")
 	add("complete", "#complete: complete the word being typed in the command line", func(_a: String, _c: Dictionary) -> void:
 		if ports.ui.console.is_typing():
 			ports.ui.console.complete(), "Text", "Complete")
@@ -163,8 +173,7 @@ func _init(explorer_ports: Contexts) -> void:
 		var point: Vector2 = context.get("point", ports.ui.viewport().get_mouse_position())
 		room_menu.show_room_context(point), "Windows", "Room menu")
 	add("reload", "#reload: read the rules files again", func(_a: String, _c: Dictionary) -> void: reload(true), "Rules", "Reload the rules")
-	add("import", "#import [FILE]: take in the #alias, #bind, #var, #action and #gag lines"
-		+ " of a file (import.txt in the config folder)", func(args: String, _c: Dictionary) -> void: import_file(args), "Rules", "Import")
+	add("import", "#import [-char] [FILE]: merge rules from a file (default import.txt in the config folder)", func(args: String, _c: Dictionary) -> void: import_file(args), "Rules", "Import")
 	add("export", "#export [FILE]: write every rule to one file (export.txt in the config folder)", func(args: String, _c: Dictionary) -> void: export_file(args), "Rules", "Export")
 	add("goto", "#goto ID: the view to a room by its MMapper id (mume:N and fp: keys too); in a game, the view only", func(args: String, _c: Dictionary) -> void:
 		ports.ui.console.write_notice(session_controller.navigator.goto_command(args)), "Moving", "Go to")
@@ -329,8 +338,10 @@ func add(name: String, about: String, handler: Callable, group: String = "Rules"
 ## to the front each time it asks (PromptField.ask(), ask_search()).
 func setup() -> void:
 	ports.ui.hud.mount(prompt, Hud.Mount.OVERLAY, prompt.cancel)
-	# The resolver knows each command's group from the start (the F-key rule, which keys wait while typing).
 	ports.ui.hud.bindings.group_of = engine.group_of
+	camera_pointer.bindings = bindings()
+	ports.body.rig.map_pointer = camera_pointer.mapped
+	ports.ui.hud.minimap.pointer.bindings = bindings()
 	join_known()
 	for cells: ActionButtons in cell_rows():
 		cells.run = func(command: String) -> void: run(command)
@@ -338,9 +349,7 @@ func setup() -> void:
 		cells.edit_slot = open_slot
 	ports.ui.hud.action_bar.engine = engine
 	ports.ui.hud.quick.run = func(command: String) -> void: run(command)
-	# The hero frame's "flee at once" button (FEAT.512) runs its Command here, as a cell or a key does.
 	ports.ui.hud.frame.run = func(command: String) -> void: run(command)
-	# The command line reads Escape before the explorer does (its own _input): it asks the contexts here.
 	ports.ui.console.dismiss_foreground = escape_contexts
 	_poll.name = "RulesPoll"
 	_poll.wait_time = POLL_S
@@ -659,6 +668,8 @@ func input_contexts() -> Array[String]:
 	if DialogStack.top(ports.ui.viewport().get_tree()) != null:
 		contexts.append(InputBindings.DIALOG)
 	var focused: Control = ports.ui.viewport().gui_get_focus_owner()
+	if focused == ports.ui.console.input and ports.ui.console.is_typing():
+		contexts.append(InputBindings.LINE)
 	if focused is LineEdit or focused is TextEdit:
 		contexts.append(InputBindings.TEXT)
 	return contexts
@@ -674,7 +685,6 @@ func mouse(button: InputEventMouseButton) -> bool:
 		return false
 	if over_gui(ports.ui.viewport()):
 		return false
-	# Space held: a left click is where to escape to (InputController.escape_click()).
 	if button.button_index == MOUSE_BUTTON_LEFT and input_controller.flee_held():
 		return false
 	if ports.body.first_person() and ports.ui.hud.map_large:
@@ -690,8 +700,9 @@ func mouse(button: InputEventMouseButton) -> bool:
 			continue
 		var bound: Array = mouse_binding(input)
 		if bound[0]:
-			# A shipped Right on a figure waits for the button to go up (right_click()): holding it orbits the camera.
-			if button.button_index == MOUSE_BUTTON_RIGHT and not profile_binds(input):
+			if str(bound[1]) in InputBindings.CAMERA_BUTTONS:
+				return false
+			if button.button_index == MOUSE_BUTTON_RIGHT and bindings().camera_button(button) == MOUSE_BUTTON_RIGHT and not profile_binds(input):
 				return false
 			found = true
 			command = bound[1]
@@ -920,7 +931,7 @@ func thing_press(thing_index: int, press: InputEventMouseButton) -> bool:
 		if input.is_empty():
 			continue
 		var bound: Array = mouse_binding(input)
-		if bound[0]:
+		if bound[0] and str(bound[1]) not in InputBindings.CAMERA_BUTTONS:
 			if str(bound[1]).is_empty():
 				return true
 			run_bound(str(bound[1]), context)
@@ -940,7 +951,7 @@ func figure_press(id: int, press: InputEventMouseButton) -> bool:
 		if input.is_empty():
 			continue
 		var bound: Array = mouse_binding(input)
-		if bound[0]:
+		if bound[0] and str(bound[1]) not in InputBindings.CAMERA_BUTTONS:
 			if str(bound[1]).is_empty():
 				return true
 			run_bound(str(bound[1]), context)
@@ -1136,11 +1147,13 @@ func file_in_folder(args: String, fallback: String) -> String:
 		name = fallback
 	return name if name.is_absolute_path() or name.begins_with("user://") else ConfigTree.folder(root).path_join(name)
 
-## #import [FILE]: the #alias, #bind, #var, #action and #gag lines of a file into the Core profile (-char: the Character's).
 func import_file(args: String) -> void:
 	var into: InputProfile = engine.core
 	var text: String = args.strip_edges()
 	if text.begins_with("-char"):
+		if engine.character.character.is_empty():
+			engine.said.emit("#import: choose a character first.", true)
+			return
 		into = engine.character
 		text = text.trim_prefix("-char").strip_edges()
 	var path: String = file_in_folder(text, "import.txt")
@@ -1149,20 +1162,27 @@ func import_file(args: String) -> void:
 		return
 	var trial := InputProfile.new(into.character)
 	var errors: PackedStringArray = trial.read_text(FileAccess.get_file_as_string(path), path.get_file())
-	for alias: String in trial.aliases:
-		into.aliases[alias] = trial.aliases[alias]
-	for key: String in trial.bindings:
-		into.bindings[key] = trial.bindings[key]
-	for variable: String in trial.vars:
-		into.vars[variable] = trial.vars[variable]
-	for key: String in trial.actions:
-		into.actions[key] = trial.actions[key]
-	engine.rules_edited()
+	into.aliases.merge(trial.aliases, true)
+	into.bindings.merge(trial.bindings, true)
+	into.vars.merge(trial.vars, true)
+	into.lists.merge(trial.lists, true)
+	into.actions.merge(trial.actions, true)
+	for label: String in trial.buttons:
+		into.button_icons.erase(label)
+	into.buttons.merge(trial.buttons, true)
+	into.button_icons.merge(trial.button_icons, true)
+	for named: String in trial.includes:
+		if named != ConfigTree.CORE and not into.includes.has(named):
+			into.includes[named] = -1
 	save(into)
+	for variable: String in trial.vars:
+		engine.vars.erase(variable)
+	errors.append_array(engine.restack())
 	engine.start_vars()
 	main_menu.lay_keys(main_menu.key_profile())
-	engine.said.emit("Imported %d aliases, %d bindings, %d variables, %d actions into %s from %s.%s" % [trial.aliases.size(), trial.bindings.size(),
-		trial.vars.size(), trial.actions.size(), into.name, path.get_file(), ("\n" + "\n".join(errors)) if not errors.is_empty() else ""], not errors.is_empty())
+	engine.said.emit("Imported %d aliases, %d bindings, %d variables, %d actions, %d buttons and %d lists into %s from %s.%s" % [
+		trial.aliases.size(), trial.bindings.size(), trial.vars.size(), trial.actions.size(), trial.buttons.size(), trial.lists.size(),
+		into.name, path.get_file(), ("\n" + "\n".join(errors)) if not errors.is_empty() else ""], not errors.is_empty())
 
 ## #export [FILE]: every rule of both profiles to one file of Client commands.
 func export_file(args: String) -> void:

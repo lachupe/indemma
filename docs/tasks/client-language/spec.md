@@ -29,14 +29,13 @@ named-action layer; GMCP feeds panes, Lua sees `gmcp.Char.Vitals.hp`).
    interface. `examine $mob` sends; `#examine $mob` sends the same and opens the popup with the reply.
 3. **Built-in `#` commands exist only where client code is needed.** Grouped, each group one help page.
    Everything else is a plain game command, an alias or an action.
-4. **Continuous and text-editing input stays native:** camera drag, orbit, pan, wheel zoom, Space held with a click
-   (escape that way; it suppresses the tap's `flee`), Tab completing in the command line, Alt released ending a
-   ghost step, editing keys inside text fields. They are listed read-only in the keys window.
+4. **The binding chooses the gesture or editing command** (ADR 0359). Camera and minimap use the resolved
+   button for the whole drag. Command line editing uses the `line` context. Other fields keep their own editing keys.
 5. **A menu entry or a cell shows the key whose binding is exactly its command** (compared after trimming and
    whitespace normalising, before alias expansion; a key bound to an alias shows on no menu entry, by design).
 6. **The rules the key table enforced survive as `#bind` refusals or resolver rules:** one chord per context per
-   file, a later file wins and `#bind` says whom it took the chord from; no Camera or Windows command on an F key;
-   no key that types a character while typing (`TAKEN_WHILE_TYPING`); a `global:` context read ahead of text
+   file, a later file wins and `#bind` says whom it took the chord from.
+   Printable characters stay available while typing. There is a `global:` context read ahead of text
    fields; keypad bindings read ahead of the GUI by physical position (they work while typing and with a menu
    open); no key repeat; developer commands refuse while the developer switch is off; bindings re-read when MMapper
    names another character.

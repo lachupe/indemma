@@ -154,7 +154,7 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 	var carried: FxCue = null
 	if is_spell(event) and outcome == "hit":
 		carried = dir.play_fx(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender,
-			"who": attacker_name, "lands_at": answer_at, "yours": yours or CombatFeed.is_you(attacker_name) or CombatFeed.is_you(target_name)})
+			"who": attacker_name, "target_name": target_name, "lands_at": answer_at})
 	later(dir, answer_at, [attacker, defender], func() -> void:
 		dir.fx.land(carried, now_seconds(dir))
 		answer(dir, event, attacker if is_instance_valid(attacker) else null,
@@ -395,7 +395,7 @@ static func on_earthquake(dir: CombatDirector, event: Dictionary) -> void:
 	dir.quake.emit(CombatDirector.QUAKE)
 	var caster: EntityView = dir.figure(caster_name)
 	release(dir, caster, "earthquake", caster_name)
-	var quake: Dictionary = {"caster": caster, "who": caster_name, "yours": CombatFeed.is_you(caster_name)}
+	var quake: Dictionary = {"caster": caster, "who": caster_name}
 	if caster != null:
 		quake["point"] = caster.global_position
 	dir.play_fx("area/earthquake", quake)
@@ -526,7 +526,7 @@ static func release(dir: CombatDirector, view: EntityView, spell: String = "", w
 	dir._released[key] = now
 	if view != null:
 		view.actions.act("cast_break" if Spells.aim_of(spell) == Spells.SELF else "cast_release")
-	dir.play_fx("cast/release", {"caster": view, "who": who, "spell": spell, "yours": CombatFeed.is_you(who)})
+	dir.play_fx("cast/release", {"caster": view, "who": who, "spell": spell})
 
 ## What floats beside the blow: MUME's own words for how hard it landed, "Extremely hard and
 ## shatters it!", or just "Parry", "Block", "Intercept", "Dodge", "Miss"; for a spell with nothing

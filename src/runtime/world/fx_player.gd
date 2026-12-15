@@ -186,11 +186,12 @@ func play(cue: String, facts: Dictionary = {}) -> FxCue:
 	var record := FxCue.new()
 	record.cue = cue
 	record.opening = opening_of(cue)
-	record.caster = _figure(facts.get("caster", null))
-	record.target = _figure(facts.get("target", null))
+	record.caster = figure_of(facts.get("caster", null))
+	record.target = figure_of(facts.get("target", null))
 	record.seen_caster = record.caster != null
 	record.point = facts.get("point", null)
-	record.holder = _holder(record.caster, str(facts.get("who", "")))
+	var who: String = TypedRead.text(facts, "who")
+	record.holder = _holder(record.caster, who)
 	record.lands_at = float(facts.get("lands_at", now))
 	record.window = float(FxShow.AFTER.get(look_of(cue), PLAIN_AFTER))
 	var spell: String = Spells.named(str(facts.get("spell", "")))
@@ -199,8 +200,11 @@ func play(cue: String, facts: Dictionary = {}) -> FxCue:
 	_serial += 1
 	record.serial = _serial
 	record.facts = Spells.identity(spell)
-	record.facts.merge({"yours": bool(facts.get("yours", false)) or _priority(record.caster, record.target) == 2,
-		"lands_at": record.lands_at, "serial": record.serial, "voice": TypedRead.text(facts, "voice", CasterVoice.PLAIN),
+	for role: String in ["caster_is_player", "target_is_player"]:
+		if facts.has(role):
+			record.facts[role] = TypedRead.flag(facts, role)
+	record.facts.merge({"lands_at": record.lands_at, "serial": record.serial, "carried": record.opening == &"carrier",
+		"voice": TypedRead.text(facts, "voice", CasterVoice.PLAIN),
 		"strained": bool(facts.get("strained", false))})
 	if record.opening in CAST_PHASES:
 		_release_held(record.holder, record.opening != &"release")
@@ -260,7 +264,7 @@ func _draw(record: FxCue, now: float) -> FxShow:
 	return show
 
 func let_go(view: EntityView, at_once: bool = false, who: String = "") -> void:
-	_release_held(_holder(_figure(view), who), at_once)
+	_release_held(_holder(figure_of(view), who), at_once)
 
 func _release_held(holder: String, at_once: bool) -> void:
 	if holder.is_empty():
@@ -278,7 +282,7 @@ func _release_held(holder: String, at_once: bool) -> void:
 	_end(record)
 
 func holding(view: EntityView, who: String = "") -> bool:
-	var record: FxCue = _held.get(_holder(_figure(view), who), null)
+	var record: FxCue = _held.get(_holder(figure_of(view), who), null)
 	return record != null and record.live
 
 func _stop_shows() -> void:
@@ -315,6 +319,7 @@ func _sound(record: FxCue, phase: StringName) -> void:
 	var second: EntityView = record.caster_here() if near_target else record.target_here()
 	var source: EntityView = first if first != null else second
 	var facts: Dictionary = record.facts.duplicate()
+	facts["positioned"] = first != null or record.point is Vector3
 	if phase == &"carrier" and record.target_here() != null:
 		facts["to"] = FxShow.chest_of(record.target)
 	sounded.emit(StringName(record.cue), phase, source, _place(record, source), facts)
@@ -347,7 +352,7 @@ func play_every(view: EntityView) -> void:
 		play(cue, facts)
 		most = saved
 
-static func _figure(given: Variant) -> EntityView:
+static func figure_of(given: Variant) -> EntityView:
 	return given as EntityView if is_instance_valid(given) and given is EntityView else null
 
 func _priority(caster: EntityView, target: EntityView) -> int:

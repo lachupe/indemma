@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +34,22 @@ class PythonTestTimeout(unittest.TestCase):
                    GODOT_SLOT_TIMEOUT="")
         return subprocess.run(["tools/py_tests.sh", str(self.out), "test_example.py"], cwd=self.repo, env=env,
                               capture_output=True, text=True, timeout=15)
+
+    def test_board_and_actor_are_local_to_each_fixture(self):
+        inherited = dict.fromkeys((
+            "INDEMMA_STATUS_REPO", "INDEMMA_SESSION_ID", "INDEMMA_SESSION_NAME", "INDEMMA_COORDINATOR_RUN",
+            "INDEMMA_HARNESS", "INDEMMA_MACHINE", "INDEMMA_SESSIONS_DIR", "CODEX_THREAD_ID", "CODEX_SESSION_ID",
+            "CLAUDE_CODE_SESSION_ID", "CLAUDE_PID",
+        ), "parent")
+        with patch.dict(os.environ, inherited):
+            done = self.run_module(f"""import os
+import unittest
+
+class Example(unittest.TestCase):
+    def test_parent_context(self):
+        self.assertFalse(set({list(inherited)!r}).intersection(os.environ))
+""")
+        self.assertEqual(done.returncode, 0, (self.out / "test_example.py.log").read_text())
 
     def test_waiting_for_a_slot_does_not_spend_the_modules_timeout(self):
         done = self.run_module("""# runs: godot

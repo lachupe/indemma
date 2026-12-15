@@ -16,14 +16,18 @@ class Shot:
 	var rank: int = 0
 	var span: float = 0.0
 	var pitch: float = 1.0
+	var urgent: bool = false
+
+	func outranks(other: Shot) -> bool:
+		return urgent if urgent != other.urgent else rank > other.rank
 
 class Voice:
 	var spot: AudioStreamPlayer3D = null
 	var flat: AudioStreamPlayer = null
 	var shot: Shot = null
 	var playing: String = ""
-	var wait: float = 0.0
-	var left: float = INF
+	var starts_at: float = 0.0
+	var ends_at: float = INF
 	var level: float = 1.0
 	var stream: AudioStream = null
 	var started: bool = false
@@ -70,7 +74,7 @@ class Voice:
 		playing = ""
 		stream = null
 		started = false
-		left = INF
+		ends_at = INF
 
 var engine: SoundEngine
 var sounds: SoundCatalogue
@@ -81,6 +85,7 @@ var asked: Dictionary[String, bool] = {}
 var last: Dictionary[String, float] = {}
 var rng := RandomNumberGenerator.new()
 var clock: float = 0.0
+var inaudible: Array[StringName] = []
 
 func _init(owner_engine: SoundEngine, catalogue: SoundCatalogue = null) -> void:
 	name = "Shots"
@@ -98,6 +103,21 @@ func _init(owner_engine: SoundEngine, catalogue: SoundCatalogue = null) -> void:
 		voice.flat.name = "Flat%d" % index
 		add_child(voice.flat)
 		flats.append(voice)
+	engine.settings.changed.connect(update_channels)
+	update_channels()
+
+func update_channels(_key: StringName = &"") -> void:
+	var levels: Dictionary[StringName, Dictionary] = SoundMix.levels(engine.settings, false)
+	inaudible.clear()
+	for bus: StringName in levels:
+		if TypedRead.flag(levels[bus], "mute") or TypedRead.num(levels[bus], "db") <= SoundMix.SILENT_DB:
+			inaudible.append(bus)
+	for voice: Voice in voices():
+		if voice.shot != null and muted(sounds.bus_of(voice.playing)):
+			voice.end()
+
+func muted(bus: StringName) -> bool:
+	return SoundMix.MASTER in inaudible or bus in inaudible
 
 func warm(ids: Array[String]) -> void:
 	for id: String in ids:
@@ -118,8 +138,11 @@ func voices() -> Array[Voice]:
 	return all
 
 func sounding(id: String = "") -> int:
+	return count_in(voices(), id)
+
+static func count_in(pool: Array[Voice], id: String) -> int:
 	var count: int = 0
-	for voice: Voice in voices():
+	for voice: Voice in pool:
 		if voice.shot != null and (id.is_empty() or voice.playing == id):
 			count += 1
 	return count
@@ -140,44 +163,72 @@ func play(shot: Shot) -> bool:
 	var playable: String = sounds.playable(shot.id)
 	if playable.is_empty():
 		return false
+	var bus: StringName = sounds.bus_of(playable)
+	if muted(bus):
+		return false
+	var level: float = sounds.gain_of(playable) * db_to_linear(shot.gain_db) * heard(playable, shot.place)
+	if level <= 0.0:
+		return false
 	var paths: PackedStringArray = sounds.paths_of(playable)
 	var stream: AudioStream = stream_of(paths[rng.randi_range(0, paths.size() - 1)])
 	if stream == null:
 		return false
-	if sounding(playable) >= int(sounds.number(playable, "max_instances", SPOTS)):
-		return false
-	var wait: float = staggered(clock - (last[playable] if last.has(playable) else -INF), sounds.number(playable, "cooldown_s", 0.0))
-	if wait < 0.0:
-		return false
-	var voice: Voice = taken(flats if not shot.place.placed else spots, shot.rank)
+	var pool: Array[Voice] = spots if shot.place.placed else flats
+	var all: Array[Voice] = voices()
+	var replaced: Voice = null
+	if count_in(all, playable) >= int(sounds.number(playable, "max_instances", SPOTS)):
+		replaced = weakest(pool, shot, playable)
+		if replaced == null:
+			replaced = weakest(all, shot, playable)
+		if replaced == null:
+			return false
+	var voice: Voice = replaced if replaced in pool else weakest(pool, shot)
 	if voice == null:
 		return false
-	last[playable] = clock + wait
+	var latest: float = last.get(playable, -INF)
+	for pending: Voice in all:
+		if pending != replaced and pending != voice and pending.playing == playable and not pending.started:
+			latest = maxf(latest, pending.starts_at)
+	var wait: float = staggered(clock - latest, sounds.number(playable, "cooldown_s", 0.0))
+	if wait < 0.0:
+		return false
+	if replaced != null and replaced != voice:
+		replaced.end()
+	if not voice.free_now():
+		voice.end()
 	voice.shot = shot
 	voice.playing = playable
-	voice.to_bus(sounds.bus_of(playable))
+	voice.to_bus(bus)
 	voice.stream = stream
-	voice.wait = wait
-	voice.left = shot.span + wait if shot.span > 0.0 else INF
-	voice.level = sounds.gain_of(playable) * db_to_linear(shot.gain_db) * heard(playable, shot.place)
+	voice.starts_at = clock + wait
+	voice.ends_at = voice.starts_at + shot.span if shot.span > 0.0 else INF
+	voice.level = level
 	voice.loud(voice.level)
 	if wait <= 0.0:
-		voice.begin(pitched(playable, shot))
+		begin(voice)
 	return true
+
+func begin(voice: Voice) -> void:
+	last[voice.playing] = voice.starts_at
+	voice.begin(pitched(voice.playing, voice.shot))
 
 func pitched(playable: String, shot: Shot) -> float:
 	var wide: float = maxf(1.0, sounds.number(playable, "random_pitch", 1.0))
 	return shot.pitch * rng.randf_range(1.0 / wide, wide)
 
-static func taken(pool: Array[Voice], rank: int) -> Voice:
+static func weakest(pool: Array[Voice], shot: Shot, only: String = "") -> Voice:
 	var lowest: Voice = null
 	for voice: Voice in pool:
+		if not only.is_empty() and voice.playing != only:
+			continue
 		if voice.free_now():
 			return voice
-		if voice.shot.rank < rank and (lowest == null or voice.shot.rank < lowest.shot.rank):
+		if not shot.outranks(voice.shot):
+			continue
+		if lowest == null or lowest.shot.outranks(voice.shot):
 			lowest = voice
-	if lowest != null:
-		lowest.end()
+		elif not voice.started and not voice.shot.outranks(lowest.shot):
+			lowest = voice
 	return lowest
 
 func _process(delta: float) -> void:
@@ -190,23 +241,27 @@ func tick(delta: float) -> void:
 	for voice: Voice in voices():
 		if voice.shot == null:
 			continue
-		if not voice.started:
-			voice.wait -= delta
-			if voice.wait <= 0.0:
-				voice.begin(pitched(voice.playing, voice.shot))
-			continue
-		voice.left -= delta
-		if voice.left <= 0.0 or not voice.sounding():
+		if clock >= voice.ends_at or (voice.started and not voice.sounding()):
 			voice.end()
-		elif voice.left < FADE:
-			voice.loud(voice.level * voice.left / FADE)
+			continue
+		if not voice.started:
+			if clock < voice.starts_at:
+				continue
+			begin(voice)
+		var left: float = voice.ends_at - clock
+		if left < FADE:
+			voice.loud(voice.level * left / FADE)
 
 func end(shot: Shot) -> void:
 	for voice: Voice in voices():
 		if voice.shot == shot:
-			voice.left = minf(voice.left, FADE) if voice.started else 0.0
+			if voice.started:
+				voice.ends_at = minf(voice.ends_at, clock + FADE)
+			else:
+				voice.end()
 
 func stop_all() -> void:
+	last.clear()
 	for voice: Voice in voices():
 		if voice.shot != null:
 			voice.end()

@@ -381,7 +381,7 @@ static func on_affect(dir: CombatDirector, who: String, effect: String, phase: S
 	if effect.is_empty():
 		return
 	if not effect in CombatFeed.HARMS and (phase == "up" or (phase == "refresh" and effect == "heal")):
-		dir.play_fx(FxPlayer.affect_cue(effect), {"target": view, "yours": CombatFeed.is_you(who)})
+		dir.play_fx(FxPlayer.affect_cue(effect), {"target": view, "target_name": who})
 	if view == null:
 		return
 	if phase != "down" and dir._casts.has(view.get_instance_id()) and Spells.aim_of(effect) == Spells.SELF:

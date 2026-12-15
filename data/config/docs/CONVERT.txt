@@ -84,7 +84,7 @@ Conditions (`#if`, `#else`), arithmetic, timers, loops, event handlers, Log leve
 
 ## Do not convert (the client does this itself)
 
-Skip these and list them under "Left out — Indemma handles this natively": the walking keys and shipped door, look, score and flee keys; Tab and click targeting; the map, automatic doors and any mapper or speedwalk script; health, mood and group bars built from the prompt; spell and ill timers; sound packs; line colouring of MUME's own messages; shipped aliases `gt`, `x`, `oe`, `ce`, `le`, `ue`, `pe`. If the player's rule only repeats what `system/` files or `templates/core.txt` already provide, skip it too and explain why.
+Skip these and list them under "Left out — Indemma handles this natively": the walking keys and shipped door, look, score and flee keys; Tab and click targeting; the map, automatic doors and any mapper or speedwalk script; health, mood and group bars built from the prompt; spell and ill timers; sound packs; line colouring of MUME's own messages; system aliases `oe` and `ce`. Keep the player’s own alias names and key choices when they differ from the defaults. The example `gt` is only present in a new core. Include it if the player uses it.
 
 ## Check before you answer
 
