@@ -1,15 +1,16 @@
 ---
 id: "MAPEDIT.1301"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "9c7b5a15f7e63a9de73d6f1f1acd5648"
 requested_at: "2026-11-28T11:42:36Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+landed: "c808784a56b8 2026-12-15"
+stage: "shots"
+stage_note: "landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1301 — we need a stone house model, smaller one, placed closer to the room border south

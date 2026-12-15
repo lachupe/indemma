@@ -9,6 +9,15 @@ Run `tools/status.py board` to see where things stand. FEAT.583 follows
 [ADR 0340](../adr/0340-status-questions-reports-and-replies-share-the-message-log.md); the page's acceptance and
 messages follow [ADR 0345](../adr/0345-the-status-page-takes-the-user-s-acceptance-and-messages.md).
 
+## Reviewer capacity
+
+`tools/status.py capacity` shows local provider readings. Machines show reported five-hour and weekly utilization,
+UTC resets and sample age. Codex uses recent project usage events by reported window duration. The project's
+Claude status line passes its quota fields to `tools/status_capacity.py`. Only percentages, window names, reset and
+sample times, and CLI presence enter machine snapshots. Sessions share provider budgets. Do not sum them.
+Missing or reset windows are unknown. Readings older than 30 minutes are stale. A CLI can be installed but signed out.
+Use a fresh session on an available model. When capacity is exhausted keep the review pending.
+
 ## Persistent service and coordinator
 
 Run `tools/status.py service status` and `tools/status.py coordinator status` at startup. The integrator installs the
@@ -42,6 +51,8 @@ Use `INDEMMA_SESSION_ID` for a generic harness; supported harness IDs are detect
 `INDEMMA_SESSION_NAME` is a stable readable name. At entry register with `hello --role=ROLE --topics=NAME` and
 report `session --state=working --doing="…" --next="…" --blocked="…"`. States are working, waiting, blocked,
 idle, closed and unknown. Report on changes and before pausing; `beat` refreshes activity without inventing work.
+Current session names show the agent and, when available, the model from that session’s provider metadata.
+The label can change on refresh. Missing model information leaves the agent name alone.
 Discovery reads provider metadata only. An open Codex chat has unknown activity until a report or job confirms it.
 Unconfirmed reports age after 30 minutes. A job can confirm activity; registration never grants landing authority.
 
@@ -57,6 +68,40 @@ retain their meaning and history; the tool does not guess whether their text pro
 The overview puts sessions, topics, decisions and issues first. Topics includes active tickets and Done / Archive;
 Messages shows recent conversations sorted by latest reply, with prior reports and history folded. Machines and
 full ticket tables are secondary. Board synchronization and coordinator dispatch are shown as separate health facts.
+
+## Focus on a topic
+
+Select a card on **Topics** or **Overview** to use the whole board area for that topic. The address
+can be bookmarked. **All topics** returns to the list. Select a count to jump to a group. The latest
+report and current sessions sit above the tickets named in the goals list. Within each group, higher
+priorities appear first. Use P0–P3 on open tickets to request a priority change.
+
+**Prioritize topic** asks the coordinator to advance the next eligible work on that topic. **Do next**
+selects one ticket across the board. It takes precedence over topic preferences. These are one-time
+requests. P0–P3 remain the controls for a lasting change to a ticket’s priority.
+
+**Overview → Your priorities** shows open requests, blockers and the three most recent outcomes on
+distinct targets. Select a request to return to its topic. **Withdraw** removes the preference and
+leaves jobs already running intact. Withdraw the existing next ticket before selecting a different one.
+The coordinator reports pickup or a blocker and verifies pickup before marking the request handled.
+Handling a request leaves ticket completion and landing checks to the usual workflow.
+
+The timeline uses a shared UTC calendar. A solid bar spans the first and last dated records
+(creation, ticket, status, stage, landing or proof). A single observation occupies one day. Dashed
+bars show the schedule. The vertical line marks today. A dependency links to its row if the ticket is
+in this topic. Outside dependencies show the recorded status when known. A mention alone is not a dependency.
+
+Ticket owners can add these optional lines to a ticket body, one per field. Hours are cumulative decimal
+hours for the ticket. Update the existing value as work proceeds. Dates are inclusive.
+
+    Depends on: FIX.1, FIX.2
+    Schedule: 2026-12-15 to 2026-12-18
+    Planned hours: 6
+    Spent hours: 2.5
+
+The board reads landed records. It shows how many tickets contributed hours and leaves missing values
+unreported. Gate runtime sums recorded tests on branches linked to the topic, once per gate even when
+several tickets share a branch. It is separate from spent hours.
 
 ## Reading it
 
@@ -121,9 +166,42 @@ the backlog. Clicking on session opens up complete backlog." Each fact is read w
 
 Which sessions are listed: `beat` writes only the sessions whose working folder lies under a folder named `mume`,
 `mume3d*` or `indemma*` (`status_store.ours`), on every machine; the edit machine's other work stays off the board.
-A session whose last sign of life (its session file's last update, or its latest event on the board) is more than 36
+Session and topic counts include working, waiting, blocked and idle sessions. A report expires after 30 minutes.
+A running job can confirm activity. A live provider process reporting idle remains idle on a fresh machine snapshot.
+Unconfirmed chats appear under Unconfirmed sessions and stay reachable from the message form.
+An offline session whose last sign of life (its session file's last update, or its latest event on the board) is more than 36
 hours old (`status_board.OFFLINE_HOURS`; the user: "Remove offline sessions or rather sessions offline for over 1.5 - 2
 days") is left out of the session cards, the text board and the send form's receivers; its messages stay in the threads.
+
+The Issues count covers service failures, lost contact with a builder or recorded workload, current session and
+topic blockers, blocked requests and outstanding tool alerts. A silent edit machine with no recorded workload
+appears offline under Machines. The diagnostic `lost` command still lists silent machines. Handover notes stay
+on their topics. Pending and working requests appear separately and show the latest update.
+
+## Respond to an alert
+
+Under **Overview → Issues and blockers**, **Acknowledge** records that you saw this alert.
+It stays visible until the cause clears. This leaves the recipient’s inbox and the ticket state alone.
+A changed blocker can be acknowledged again.
+
+Choose a current session or **Coordinator**, then **Clarify & close**. The board sends a tracked request with the
+alert and source reference. The coordinator service checks its queue automatically. Other sessions receive the
+request when they check in. The card shows the investigation status and update. The full conversation stays in
+**Messages**. The assigned session should reply with evidence, clear the source if authorised and resolve the
+investigation. If the cause remains, report the blocker and next action. Closing the investigation alone does
+not clear a live condition.
+
+## Coordinator run history
+
+On the Arch service, open **Landings → Run log** beside a job or landing, or select a run ID under
+**Coordinator runs**. Each report shows the run state, the final response when available and timestamped
+board activity, including later updates from detached jobs. A finished run can leave a landing in progress.
+Use the landing commit to confirm completion. Links use the recorded session, package or commit.
+Older entries without that evidence have no link.
+
+The loopback service reads the local board checkout’s `.git/coordinator/<run>.result` and board events.
+Raw terminal logs in `.git/coordinator/<run>.log` stay on Arch and can contain sensitive command output.
+Run history is local to that checkout. Static snapshots and standalone preview servers omit it.
 
 ## The page
 
@@ -312,6 +390,28 @@ Ordinary progress notes (`tools/status.py note --topic="NAME" TEXT`) never displ
 Until the first handover the brief labels the latest existing note as earlier context. Use `tools/status.py notes "NAME"`
 for history only. Preserve old files as evidence. When taking over an older topic, move any still relevant
 decision to its ticket or ADR once and publish the next action here. Do not maintain a separate handover file.
+
+## Continuation and design checks
+
+While dispatch is enabled, the Arch service checks progress locally. The first rollout starts watching
+new events without replaying old questions. A user answer on a board question or a handover marked
+`--continue` gets a coordinator follow-up after ten minutes without pickup. Use that flag only for an
+unblocked next action. An ordinary handover can pause indefinitely. A working topic or session with a
+next step and no progress gets a check after thirty minutes. Fresh activity, reported holds, outstanding
+user questions and running jobs defer follow-up. Acknowledging an answer alone does not count as progress.
+The coordinator verifies pickup or records a blocker. The service cannot force a desktop chat to resume.
+
+After thirty minutes of reported work, a recently active registered session receives a Design checkpoint.
+The service sends a separate request to an active registered advisor or to the coordinator for independent
+review. Each reports evidence and the next step through `resolve ID --state=done "Evidence and next step"`.
+If the work conflicts with the original goal, evidence is missing or the reviewer is involved, use
+`resolve ID --state=blocked "Reason"`. Overview shows both reports. A blocked check prevents handover
+on its named branch until resolved with evidence. The coordinator can supersede an obsolete request after
+confirming why it no longer applies. This does not terminate running processes or undo a landing.
+
+Missing worker or advisor responses after ten minutes, or an objection, trigger one coordinator escalation
+per review. The next interval begins after both reports pass. The board does not start additional workers.
+A board request is not an operating-system interrupt. Check the inbox between stages.
 
 ## Where the state lives
 

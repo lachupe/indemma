@@ -3,7 +3,28 @@
 How rooms get built and drawn faster: the order of the work, who does it, and how it is measured. Written 2026-12-12 from
 PERF.100's measurements.
 
-Implement the steps in order, coordinating each change with the bake split after it finishes.
+Coordinate the original room build steps below with Bake reshaping. The following runtime work can proceed independently.
+
+## Runtime streaming
+
+On 15 December 2026 the user approved this order. The network, commands and transcript retain first use of
+the frame under ADR 0364. A zero allowance stops optional starts even for an old request. Preserve the frame
+rate setting. The existing room and model caches own memory. Keep the world format and bake writers unchanged.
+
+1. PERF.112 (fair scheduling). Within the available time, prefer the current room and visible work. Let
+   other ready queues age into a turn, lend slack and drop obsolete requests. Measure waits and overruns.
+2. PERF.117 (terrain and side jobs). Prepare terrain incrementally, share stable side job inputs and
+   measure the remaining cost of mask generation, rings, minimap and model callbacks. Aim for 1–3 ms
+   between yields. Consider native code for measured CPU work that stays at runtime.
+3. PERF.118 (model reuse). Prioritize predicted exits and a bounded local history behind immediate demand.
+   Respect memory pressure, asset changes and the current location. Record hits and remaining placeholders.
+   PERF.106 still owns building entire neighbouring places.
+
+Measure entry on foot, standing, return and combat pressure. Report first real nearby detail, oldest missing
+visible item, time to completion, held p95/p99, command and transcript delays together. Compare equivalent
+world packs, machine settings and caches. The earlier offline start at Bree local:117089 saw a lamp mesh
+at 29.98 s and 10.46 s on repeat. It did not reproduce a late lamp after walking. The original measurements
+are in `<storage>/perf/bree-arch-1215/RESULTS.md`. Live play and the laptop route remain separate checks.
 
 ## Where the time goes
 

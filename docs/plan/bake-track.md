@@ -22,6 +22,19 @@ and writes its own pieces directly to the store. A step can run and resume by na
 inputs require no computation. Files exist only as end results. Final exporters write only the game's binaries, with
 no JSON twins. A folder check (ADR 0346) establishes isolation during migration. It still allows file handoffs.
 
+## Topic acceptance
+
+The final state follows ADR 0328. A migration exception is unfinished work. Folder isolation alone proves only ADR 0346.
+
+- A release bake starts no Godot. Every transformer runs in Python with declared inputs, outputs and one owner.
+- Trace a producer and its consumer through the piece store. No intermediate files, JSON or parallel caches carry results between steps.
+- Run each step independently by name. Interrupt it and resume from completed pieces without restarting its predecessors.
+- Change one input and observe only affected pieces recomputing. An unchanged replay performs no transformations or export writes.
+- Only final exporters write game files. The client reads the resulting binaries without JSON twins or intermediate dependencies.
+
+Use one coordinated batch for release proof. A ticket identifies its contribution and checks the impacted consumers.
+The topic stays open while any step still depends on a migration exception.
+
 ## 2. Rules every worker gets
 
 1. The goal above, verbatim, and [AGENTS.md](../../AGENTS.md): no comments in code, root causes only, tests guard rules not map state.
@@ -57,7 +70,7 @@ itself needs no extra bake.
 | Direct piece reads and writes, cache removal and final binary exports | Bake reshaping | FEAT.586 | — | Open across both land stages and their consumers |
 | Area masks, terrain facts and story-off inputs | Bake reshaping | FEAT.607, FEAT.598, FEAT.600 | — | Remove the Pandora map dependency and the remaining Godot calculations |
 | Layout, ways, edges and raised faces | Bake reshaping | FEAT.599, FEAT.601, PERF.110 | feat/ways-store | Ways landed. FEAT.599 owns the shared face rule and FEAT.601 its use on land. PERF.110 covers the cold edge run. |
-| Independent land steps | Bake reshaping | FEAT.586 (stage 1), FEAT.604 (stage 2) | — | Stage 2 boundaries await the user |
+| Independent land steps | Bake reshaping | FEAT.586 (stage 1), FEAT.604 (stage 2) | — | Verify paint tile reuse after interrupting 7p |
 | Found, readings’ sides and props decisions | Bake reshaping | FEAT.605, FEAT.606 | — | Migrate the landing paths and committed-layer readers |
 | Far tiles | Bake reshaping | FEAT.602 | — | Replace Godot drawing and compare decoded tiles |
 | Ground and tree production, tile packaging and loading | Bake reshaping with the perf session | FEAT.603, PERF.36 | perf/36-tiles-store | FEAT.603 covers the single producer. PERF.36 owns tile integration, including future props from FEAT.606. |
@@ -98,7 +111,7 @@ reads layout, overlay and way binaries. Check both sides in `bake/recipe.py` bef
 | 6e | edges on the land | Python + Godot | 93 s | ~ | ~ | + | + | - | + | + | FEAT.601 uses FEAT.599’s rule for uncached faces and migrates resolved edge readers | open |
 | 6c | cave shell's rooms | Python | 8 s | + | + | + | ~ | + | + | + | Read resolved edges as pieces (FEAT.601) | partly |
 | 6w | ledges and way ends | Python + Godot | 228 s | ~ | + | + | + | + | + | + | FEAT.599 ports stage 1 layout. Consume resolved edge pieces (FEAT.601). | partly |
-| 7 | stage 2, world | Python | 645 s | + | ~ | + | ~ | - | ~ | + | FEAT.586 removes file dependencies. PERF.79 checks replay. FEAT.604 splits the command. | split blocked on user |
+| 7 | stage 2, world | Python | 645 s | + | ~ | + | ~ | - | ~ | + | FEAT.586 removes file dependencies. PERF.79 checks replay. FEAT.604 split the five steps after planes and faces. The timing predates the split. | 7p interruption check pending |
 | 8s | ways seated | Python + Godot | 201 s | ~ | + | + | + | + | + | + | FEAT.599 ports final-land layout and preserves way seating | partly |
 | 8w | way records | Python | 6 s | + | + | + | ~ | ~ | + | + | Move readers to way pieces and export the game binary only at the end (FEAT.586) | partly |
 | 8 | found land, layout into the store | Python + Godot | 102 s | ~ | ~ | + | ~ | ~ | + | + | FEAT.599 covers placement search and read-back, layout and overlay pieces | open |
@@ -125,7 +138,7 @@ steps are additional work. Nine commands involved Godot (1t, 3l, 4, 6e, 6w, 8s, 
 | Replace generated layer inputs and the map match | Bake reshaping | FEAT.605, FEAT.606, FEAT.607 | Preserve found approval and hand overrides. Migrate readers with the writers. |
 | Port shared layout and elevation, terrain facts, census and land faces | Bake reshaping | FEAT.599, FEAT.598, FEAT.600, FEAT.601 | Coordinate the shared calculations. PERF.110 covers cold edge performance. |
 | Move both land stages and remaining file caches to pieces | Bake reshaping | FEAT.586, PERF.79 | Use FEAT.517’s journal to check changed pieces and PERF.79 to measure unchanged replay. |
-| Split the land stages into independent release steps | Bake reshaping | FEAT.586, FEAT.604 | Stage 2 waits for the user's decision. Preserve selective tile replay. |
+| Split the land stages into independent release steps | Bake reshaping | FEAT.586, FEAT.604 | Keep planes and faces together in step 7. Check selective tile replay across 7p, 7v, 7c, 7s and 7k. |
 | Replace Godot drawing and room production | Bake reshaping and perf session | FEAT.602, FEAT.603, PERF.36 | Verify against the original render and decoded room results. |
 | Finish exporters and checks | Bake reshaping | FEAT.586 | Remove intermediate file reads and resume dependencies. Export game binaries only. |
 
@@ -358,7 +371,7 @@ Inventory from 2026-12-10, extended with FEAT.598–607 and PERF.110 on 2026-12-
 - PERF.80 (P1, open): A package resume re-runs only what its fix touched, not preflight and the whole gate
 - PERF.82 (P1, open): A landing imports only when something to import changed; a text-only landing waits for no Godot slot
 - [FEAT.602](../tasks/backlog/features/FEAT.602.md) (P2, open) — Draw far tiles without Godot (8f)
-- [FEAT.604](../tasks/backlog/features/FEAT.604.md) (P2, blocked on user) — Split stage 2 into independently resumable release steps
+- [FEAT.604](../tasks/backlog/features/FEAT.604.md) (P2, open) — Split stage 2 into independently resumable release steps
 - [FEAT.605](../tasks/backlog/features/FEAT.605.md) (P2, open) — Bring found refresh and readings’ sides into the piece store (1 and 1s)
 - [FEAT.606](../tasks/backlog/features/FEAT.606.md) (P2, open) — Move the existing props writer into the release recipe
 - [FEAT.607](../tasks/backlog/features/FEAT.607.md) (P2, open) — Build area masks from MMapper without the Pandora map (1m)

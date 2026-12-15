@@ -10,18 +10,40 @@ This page summarizes [accepted decisions](../adr/INDEX.md). Follow amendments at
 Check open work in the [ticket tracker](../agents/issue-tracker.md) and implementation boundaries
 in [contracts](../contracts/README.md). Preserve task IDs when recording a change.
 
+## Streaming during play
+
+[ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)
+shares available scenery time by proximity and waiting age. Commands and text retain priority.
+See the [Performance track](../plan/room-build-track.md#runtime-streaming) for order and evidence.
+
 ## Durable coordinator and status (2026-12-15)
 
 [ADR 0368](../adr/0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md): the persistent board service
 owns state refresh and, when explicitly assigned, launches bounded coordinator invocations through a harness adapter.
 One invocation holds landing authority at a time. Registration is observation, never assignment. Reports belong on the
-board; acknowledgements mean read, explicit action requests require completion. See FEAT.620 and the status manual.
+board; acknowledgements mean read, explicit action requests require completion. A topic opens across the board with ticket
+priorities, dependencies and calendar history. Planned and spent hours come from explicit ticket records.
+The service follows up on stalled work and requests separate worker and reviewer evidence during active work.
+A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
+
+## Refinement and review (2026-12-15)
+
+[ADR 0370](../adr/0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md) separates future verification from
+the existing backlog. [ADR 0371](../adr/0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md)
+requires topic and ticket acceptance criteria, risk-based tests and independent review for all new work.
+Use [the ticket procedure](../agents/issue-tracker.md). A fresh session may use the same available model.
 
 ## Session coordination
 
 Start from [AGENTS.md](../../AGENTS.md) and `tools/status.py brief`. Use the board for messages and the
 [current topic handover](../manual/status-board.md#topic-handover). Tickets preserve original requests,
 answers and evidence. See [ADR 0366](../adr/0366-use-the-status-board-for-all-project-messages.md).
+
+## Stage 2 of the bake
+
+[ADR 0346](../adr/0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md)
+keeps planes and faces in step 7. Paint, ring gates, cover, side pieces and the cave shell each run
+as a separate step. [FEAT.604](../tasks/backlog/features/FEAT.604.md) tracks resume verification.
 
 ## Geometry editing and visual acceptance
 

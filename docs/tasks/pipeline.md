@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 52, gate 23, package 0, baking 0, shots 132, live 3, user 0 (210 in flight).
+Counts: fixing 52, gate 28, package 0, baking 0, shots 140, live 5, user 0 (225 in flight).
 
 ## fixing (52) — a worker is on it
 
@@ -16,6 +16,7 @@ Counts: fixing 52, gate 23, package 0, baking 0, shots 132, live 3, user 0 (210 
 - [MAPEDIT.1299](../../docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks… (open, P1) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1320](../../docs/tasks/backlog/mapedits/MAPEDIT.1320.md) 93651 Inside a Small Stone Building (the sentry box on the Road to Th… (open, P1) — fix/sentry-box-93651 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1322](../../docs/tasks/backlog/mapedits/MAPEDIT.1322.md) there is no exit north (open, P1) — fix/mapedit-1322-north — verification 2026-12-03: failed, see the record
+- [FEAT.604](../../docs/tasks/backlog/features/FEAT.604.md) Split stage 2 into independently resumable release steps (open, P2) — no branch — Bake reshaping to verify interrupted 7p reuses completed tiles and matches a clean run.
 - [FIX.94](../../docs/tasks/backlog/fixes/FIX.94.md) An angular shard at the elven gate's right jamb (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.99](../../docs/tasks/backlog/fixes/FIX.99.md) The Hidden Camp's rock cap is not seen from the room it is entered fr… (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.226](../../docs/tasks/backlog/fixes/FIX.226.md) A Great Hall (34276): a stretched, shattered rock band between the wa… (open, P2) — no branch — verification 2026-12-01: failed, see the record
@@ -58,10 +59,9 @@ Counts: fixing 52, gate 23, package 0, baking 0, shots 132, live 3, user 0 (210 
 - [MAPEDIT.1285](../../docs/tasks/backlog/mapedits/MAPEDIT.1285.md) the exits up/down plate to the east of me is flickering. You can see… (open, P2) — caves/b10a-opening-spot@6f4e4b192451c4f29abc50f20b41d288b9ad82e6 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1290](../../docs/tasks/backlog/mapedits/MAPEDIT.1290.md) this room in the room w s w is strange. why do we have it? (open, P2) — mapedit/misty-west-1129@219116b24 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1291](../../docs/tasks/backlog/mapedits/MAPEDIT.1291.md) we need to learn to place exit down and the ruin over each other. The… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
-- [MAPEDIT.1301](../../docs/tasks/backlog/mapedits/MAPEDIT.1301.md) we need a stone house model, smaller one, placed closer to the room b… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (23) — branch waiting for or in the quick gate
+## gate (28) — branch waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
@@ -71,7 +71,10 @@ Counts: fixing 52, gate 23, package 0, baking 0, shots 132, live 3, user 0 (210 
 - [PERF.18](../../docs/tasks/backlog/perf/PERF.18.md) shader compiles in play: close the warm-up's gaps (open, P1) — fix/821-start-round1 — no note
 - [PERF.84](../../docs/tasks/backlog/perf/PERF.84.md) MapLayout reads rooms and spaces by key, lazily (open, P1) — perf/81-layout-by-key — no note
 - [PERF.111](../../docs/tasks/backlog/perf/PERF.111.md) Visible props stay on stand-ins after their models arrive, including… (open, P1) — perf/111-visible-props — Visible props and prefetch. Matched GPU and laptop timings remain open.
-- [PERF.112](../../docs/tasks/backlog/perf/PERF.112.md) Share frame time fairly between loaded models, rooms and nearby terra… (open, P1) — perf/112-play-budget — no note
+- [PERF.112](../../docs/tasks/backlog/perf/PERF.112.md) Share frame time fairly between loaded models, rooms and nearby terra… (open, P1) — perf/near-stream-dec15 — no note
+- [PERF.114](../../docs/tasks/backlog/perf/PERF.114.md) Room tile input, packing and export queues before and after an edit (open, P1) — perf/114-room-queue — Room tile queues for production, packing and export. Requires the shared index and recipe from Bake reshaping.
+- [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (open, P1) — perf/near-stream-dec15 — no note
+- [PERF.118](../../docs/tasks/backlog/perf/PERF.118.md) Reuse locally popular models and predict reads along the next exits (open, P1) — perf/near-stream-dec15 — no note
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.422](../../docs/tasks/backlog/features/FEAT.422.md) Release build: the first start compiles shaders for minutes behind a… (open, P2) — fix/821-start-round1 — no note
 - [FEAT.442](../../docs/tasks/backlog/features/FEAT.442.md) Newcomer guide: an illustrated wizard during the first shader compile… (open, P2) — feat/guide-shell-442 — slice 1: shell and walk; needs the user's look
@@ -81,9 +84,11 @@ Counts: fixing 52, gate 23, package 0, baking 0, shots 132, live 3, user 0 (210 
 - [FEAT.553](../../docs/tasks/backlog/features/FEAT.553.md) Ambience stingers: a quiet steady bed per biome plus random single so… (open, P2) — feat/bed-stingers-553 — no note
 - [FEAT.597](../../docs/tasks/backlog/features/FEAT.597.md) Copy / Reset Char…: copy another character's rules, reset to a class… (open, P2) — feat/ux-track5a-copy-reset — no note
 - [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
+- [PERF.36](../../docs/tasks/backlog/perf/PERF.36.md) Baked room geometry as streamed tiles: one tile store and loader for… (open, P2) — perf/36-approach-plans — Bake pinned poses and approach and corner lists. Measure after step 8t with the native trial.
 - [PERF.37](../../docs/tasks/backlog/perf/PERF.37.md) Land rings as hollow squares: no coarser ring rasterised and discarde… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.38](../../docs/tasks/backlog/perf/PERF.38.md) A light land-shader variant for the live outer rings: one-tap de-tili… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.40](../../docs/tasks/backlog/perf/PERF.40.md) far shadows cut and the LOD threshold per preset (HLOD study, package… (open, P2) — perf/41-visibility — no note
+- [PERF.108](../../docs/tasks/backlog/perf/PERF.108.md) Ground and side layouts of a room baked: the game reads the ground an… (open, P2) — perf/36-static-props — Side index and mounted prop spans. Hold until the one-room comparison. Needs a package bake.
 - [PERF.113](../../docs/tasks/backlog/perf/PERF.113.md) Decode each room tile section once and measure native unpacking on th… (open, P2) — perf/113-tile-decode — Trial native mesh unpack and skip dressing meshes. Laptop and repeated route timings outstanding.
 - [PERF.24](../../docs/tasks/backlog/perf/PERF.24.md) dynamic resolution: the render scale follows the frame time (a switch) (open, P3) — perf/24-render-scale — no note
 
@@ -95,7 +100,7 @@ none
 
 none
 
-## shots (132) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (140) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1090](../../docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mi… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -127,6 +132,7 @@ none
 - [FIX.1121](../../docs/tasks/backlog/fixes/FIX.1121.md) Up in a Tree (1379) has two ground levels: the deck and a dark see-th… (needs-verification, P1) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1129](../../docs/tasks/backlog/fixes/FIX.1129.md) Looting does not work (ground loot / click / dialog) (needs-verification, P1) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1130](../../docs/tasks/backlog/fixes/FIX.1130.md) Client Settings UI: overlapping lines, stray footer help wall, offlin… (needs-verification, P1) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1160](../../docs/tasks/backlog/fixes/FIX.1160.md) Sound: Route reaction sounds once per incoming message (needs-verification, P1) — fix/sound-reactions-dec15 — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.1353](../../docs/tasks/backlog/mapedits/MAPEDIT.1353.md) make this room an instance, i guess (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1373](../../docs/tasks/backlog/mapedits/MAPEDIT.1373.md) there should be no walls to the south i think. Also there is some str… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1374](../../docs/tasks/backlog/mapedits/MAPEDIT.1374.md) make the icon smaller a a bit more to the east (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -215,13 +221,20 @@ none
 - [FIX.1152](../../docs/tasks/backlog/fixes/FIX.1152.md) Keep window commands, delayed MUD replies and paging tied to the requ… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1153](../../docs/tasks/backlog/fixes/FIX.1153.md) Keep tall profile forms inside the available window on compact displa… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1156](../../docs/tasks/backlog/fixes/FIX.1156.md) Mine cart extends beyond its reserved placement width (needs-verification, P2) — chore/tests-dec15 — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [MAPEDIT.392](../../docs/tasks/backlog/mapedits/MAPEDIT.392.md) east is small village, needs some proper handling (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.452](../../docs/tasks/backlog/mapedits/MAPEDIT.452.md) east is still looking absolutelly impossible to traverse and yet ther… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.877](../../docs/tasks/backlog/mapedits/MAPEDIT.877.md) probably double. The room is completelly covered by trees, which do n… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [MAPEDIT.890](../../docs/tasks/backlog/mapedits/MAPEDIT.890.md) north needs a huge tree icon (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [MAPEDIT.891](../../docs/tasks/backlog/mapedits/MAPEDIT.891.md) actually a hollow trunk icon (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.913](../../docs/tasks/backlog/mapedits/MAPEDIT.913.md) the ground here is flickering a lot. Seems like 2 ground plus piers d… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.935](../../docs/tasks/backlog/mapedits/MAPEDIT.935.md) the rocks at the border of the river all along look like sides that b… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [MAPEDIT.993](../../docs/tasks/backlog/mapedits/MAPEDIT.993.md) i think we need special models for this towers. there are a few aroun… (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [MAPEDIT.1046](../../docs/tasks/backlog/mapedits/MAPEDIT.1046.md) only the icon is not clear, may be this tunnel like cave? with two en… (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [MAPEDIT.1071](../../docs/tasks/backlog/mapedits/MAPEDIT.1071.md) east needs one proper icon, ocish camp icon likely (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.1181](../../docs/tasks/backlog/mapedits/MAPEDIT.1181.md) the stone is too small to cover the whole hole leading down (needs-verification, P2) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1245](../../docs/tasks/backlog/mapedits/MAPEDIT.1245.md) this and room 1e flicker, but BELOW the pier. the pier is ok (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1267](../../docs/tasks/backlog/mapedits/MAPEDIT.1267.md) this is not a chrone, this is a chair! (needs-verification, P2) — no branch — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [MAPEDIT.1301](../../docs/tasks/backlog/mapedits/MAPEDIT.1301.md) we need a stone house model, smaller one, placed closer to the room b… (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.1302](../../docs/tasks/backlog/mapedits/MAPEDIT.1302.md) the fireplace to the north is BROKEN. we need a proper model and no f… (needs-verification, P2) — no branch — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [PERF.42](../../docs/tasks/backlog/perf/PERF.42.md) every drawn mesh has levels of detail (HLOD study, package 3) (needs-verification, P2) — perf/42-levels-at-the-memo — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.58](../../docs/tasks/backlog/perf/PERF.58.md) Tests that re-lay the layout free the old one and give memory back (f… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -230,8 +243,10 @@ none
 - [FIX.949](../../docs/tasks/backlog/fixes/FIX.949.md) No closing piece in a door's opening: empty the door-opening ratchet (needs-verification, P3) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.990](../../docs/tasks/backlog/fixes/FIX.990.md) Piece store: drop kinds no step owns (needs-verification, P3) — fix/990-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
-## live (3) — waiting for verification in the live game
+## live (5) — awaiting a scenario, measurement, live check, review or user decision
 
+- [FEAT.621](../../docs/tasks/backlog/features/FEAT.621.md) Route new bugs and map edits to the checks that can verify them (needs-verification, P1) — feat/verification-routes-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.621
+- [FEAT.622](../../docs/tasks/backlog/features/FEAT.622.md) Measure Codex usage and ticket outcomes (needs-verification, P1) — feat/agent-efficiency-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.622
 - [FIX.1158](../../docs/tasks/backlog/fixes/FIX.1158.md) Sound: keep the caster and target distinct for incoming spell directi… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 - [FIX.1159](../../docs/tasks/backlog/fixes/FIX.1159.md) Sound: Protect tells and alerts from inaudible or lower priority effe… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.

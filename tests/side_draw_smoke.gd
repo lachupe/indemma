@@ -207,6 +207,11 @@ func run() -> void:
 ## parts, instance buffers and far-level bias; a built tile's job misses no facts (SideDraw.learn()).
 func check_worker_pose(draw: SideDraw, tile: Vector4i) -> void:
 	var job: Dictionary = draw.tile_job(tile)
+	var next: Dictionary = draw.tile_job(tile)
+	check(is_same(job.facts, next.facts) and is_same(job.dial, next.dial) and is_same(job.looks, next.looks), "successive jobs reuse stable input snapshots")
+	var learned: String = SideDraw.FACT_FILE + "test-missing"
+	draw.learn(PackedStringArray([learned]))
+	check(not job.facts.has(learned) and draw.shared_facts().has(learned), "new facts leave the earlier worker input intact")
 	var here: Dictionary = SideDraw.pose_tile(job)
 	check((here["missing"] as PackedStringArray).is_empty(), "a built tile's job misses no mesh facts (%s)" % [here["missing"]])
 	var there: Array = [{}]

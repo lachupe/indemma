@@ -16,6 +16,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.keepers = keepers
 	explorer.add_feature(keepers)
 	explorer.add_feature(explorer.contexts.ui.sound)
+	explorer.contexts.ui.sound.notes.bind(explorer.commands.engine.fates)
 	explorer.add_feature(preload("res://src/runtime/features/fight_hooks.gd").new())
 	explorer.thing_card.containers = preload("res://src/runtime/features/container_view.gd").new()
 	explorer.thing_card.containers.card = explorer.thing_card

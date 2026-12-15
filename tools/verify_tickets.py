@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import subprocess
@@ -31,7 +32,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import task_index  # noqa: E402
 import accept  # noqa: E402
 import room_changes  # noqa: E402
-import land_stages  # noqa: E402
+import land_stages
+import verification_routes as routes
 
 def git(*args: str) -> str:
     return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True).stdout
@@ -173,14 +175,20 @@ def ticket_brief(row: dict, text: str) -> dict:
         prose = re.sub(r"^## Verification.*?(?=^## |\Z)", "", text, flags=re.M | re.S)
         rooms = accept.rooms_in_text(prose)
         name = accept.sample_room(prose)[1]
-    return {"id": row["id"], "kind": row["kind"], "title": row["title"], "stage": row.get("stage", ""),
+    picture = request.get("picture")
+    retake = last_retake(text)
+    angles = sides_of(side_words) + [v for line in VIEWS_LINE.findall(text) for v in line.split() if v == "far"]
+    if retake and "verification" in row:
+        angles = list(dict.fromkeys(sides_of(retake) + angles))
+    return {"camera_room": room, "landed": row.get("landed"), "condition": row.get("verification", {}).get("visual"),
+            "id": row["id"], "kind": row["kind"], "title": row["title"], "stage": row.get("stage", ""),
             "status": row["status"], "rooms": rooms[:MAX_ROOMS], "room_name": name, "words": user_words,
             "clauses": clauses_of(str(request.get("description") or "")),
-            "sides": sides_of(side_words) + [v for line in VIEWS_LINE.findall(text) for v in line.split() if v == "far"],
+            "sides": angles,
             "outcome": outcome, "earlier_failures": len(failed), "path": row["path"],
-            "request_picture": request_picture(text), "camera": (request.get("picture") or {}).get("camera") or {},
+            "request_picture": request_picture(text), "camera": picture.get("camera") if isinstance(picture, dict) else {},
             "changed": room_changes.changed(row["id"]),
-            "retake": last_retake(text)}
+            "retake": retake}
 
 
 def last_retake(text: str) -> str:
@@ -204,10 +212,14 @@ def player_pose(camera: dict | None) -> str:
     if not isinstance(camera, dict):
         return ""
     position = camera.get("position")
+    if not isinstance(position, list):
+        return ""
     try:
         x, y, z = (float(v) for v in position)
         heading, down = float(camera["heading_degrees"]), float(camera["looking_down_degrees"])
-    except (TypeError, ValueError, KeyError):
+    except (TypeError, ValueError, KeyError, OverflowError):
+        return ""
+    if not all(math.isfinite(v) for v in (x, y, z, heading, down)) or not -90 <= down <= 90:
         return ""
     return f"{x:g}:{y:g}:{z:g}:{heading:g}:{down:g}"
 
@@ -290,23 +302,40 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
     if skipped:
         print(f"capture: test-only, no pictures (python3 tools/verify_tickets.py prove {' '.join(skipped)})", file=sys.stderr)
     chosen = [r for r in chosen if not r.get(land_stages.PROVE_FIELD)]
+    for row in chosen:
+        if "verification" in row and routes.pending(row)[:1] != ["visual"]:
+            raise ValueError(f"{row['id']}: not ready for visual verification")
     out.mkdir(parents=True, exist_ok=True)
     tickets, specs = [], []
     for row in chosen:
         text = (root / row["path"]).read_text()
         brief = ticket_brief(row, text)
         named = accept.named_rooms(text)
-        if named:
+        if "verification" in row:
+            brief["scope"] = routes.visual_scope(text)
+            brief["rooms"] = routes.visual_rooms(text)
+            if not brief["rooms"]:
+                raise ValueError(f"{row['id']}: missing capture room")
+        elif named:
             brief["rooms"] = named[:MAX_ROOMS]
         setups = setups_of(text, brief["words"])
         brief["setup"] = [line for setup in setups for line in setup]
-        views = [v for n, room in enumerate(brief["rooms"])
-                 for v in views_for(row["id"], room, brief["sides"], brief.get("camera") if n == 0 else None)]
+        views = []
+        for room in brief["rooms"]:
+            camera = brief["camera"] if room == brief["camera_room"] else None
+            options = views_for(row["id"], room, brief["sides"], camera)
+            if "verification" in row and player_pose(camera) and not brief["retake"]:
+                options = [v for v in options if v[0].endswith(("-player", "-overview", "-up", "-down", "-far"))
+                           or "-side-" in v[0]]
+            views.extend(options)
         if MAX_VIEWS:
             kinds = ("-player", "-play-", "-overview", "-close", "-far", "-side-", "-up", "-down")
             kind = lambda v: next((k for k in kinds if k in v[0]), "")
             first = [next(v for v in views if kind(v) == k) for k in kinds if any(kind(v) == k for v in views)]
             views = (first + [v for v in views if v not in first])[:MAX_VIEWS]
+        if "verification" in row and any(not any(stem == f"{room}-overview" for stem, _ in views)
+                                         for room in brief["rooms"]):
+            raise ValueError(f"{row['id']}: raise --max-views to include each whole room")
         brief["pictures"] = []
         for number, setup in enumerate(setups, 1):
             mark = f"-s{number}" if len(setups) > 1 else ""
@@ -401,6 +430,7 @@ def judge(out: Path) -> str:
                      + (f"The words hold {len(t['clauses'])} asks; a pass answers each in `clauses`, in this order, \"yes: "
                         "where\" (a \"no\" on any is a fail):\n" + "".join(f"{n}. {c}\n" for n, c in enumerate(t["clauses"], 1))
                         + "\n" if len(t.get("clauses") or []) > 1 else "")
+                     + (f"Visual criterion: {t['condition']}\n" if t.get("condition") else "")
                      + f"The fix's note:\n\n{t['outcome'] or '(none)'}\n\n"
                      + (f"The last verifier asked for this view (a retake): {t['retake']}\n\n" if t.get("retake") else "")
                      + ("Its rooms did NOT change in the landing (tools/room_changes.py): fail, 'unchanged room'.\n\n"
@@ -470,7 +500,8 @@ def waiting_landings(folder: Path | None = None) -> list[Path]:
 
 def next_landing(root: Path = ROOT, folder: Path | None = None) -> tuple[Path, list[str]] | None:
     """(queue file, its ids still at shots) of the oldest waiting landing with any left; an emptied one is marked done."""
-    at_shots = {r["id"] for r in task_index.load(root) if r.get("stage") == "shots" and r["status"] not in task_index.FINAL}
+    at_shots = {r["id"] for r in task_index.load(root) if r.get("stage") == "shots" and r["status"] not in task_index.FINAL
+                and not r.get(land_stages.PROVE_FIELD)}
     for path in waiting_landings(folder):
         entry = json.loads(path.read_text())
         ids = [i for i in entry["ids"] if i in at_shots]
@@ -548,12 +579,30 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
             continue
         path = root / record["path"]
         kind = kind_of(v)
+        if "verification" in record:
+            brief = next((t for t in index["tickets"] if t.get("id") == ident), {})
+            head = index.get("head")
+            if (record.get("stage") != "shots" or routes.pending(record)[:1] != ["visual"]
+                    or (only is None and (not head or brief.get("landed") != record.get("landed")
+                        or not task_index.is_ancestor(root, record["landed"].split()[0], head)))
+                    or brief.get("scope") != routes.visual_scope(path.read_text())
+                    or brief.get("condition") != record["verification"]["visual"]):
+                changes.append(f"{ident}: REFUSED, stale or mismatched visual evidence")
+                continue
+            if kind == "pass" and (not files.get(ident) or not all(shown(f) for f in files[ident])):
+                changes.append(f"{ident}: pass REFUSED, missing or blank pictures")
+                continue
         room_changes.note_verdict(ident, kind, day, changes_folder)
         if kind == "retake":
             section = retake_section(day, str(v.get("reason", "")), str(v.get("look_at", "")))
+            if "verification" in record:
+                section += f"Capture plan: {brief['scope']}\n"
             if section not in path.read_text():
                 with path.open("a") as file:
                     file.write(section)
+                if "verification" in record:
+                    token = len(sections(path.read_text(), "Retake"))
+                    land_stages.queue_landing([ident], record["landed"].split()[0], day, retry=f"-{ident}-retake-{token}")
                 changes.append(f"{ident}: retake, stays at {record.get('stage') or 'its stage'}: {v['look_at']}")
             continue
         if kind == "pass":
@@ -565,6 +614,15 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
             if missing:
                 changes.append(f"{ident}: pass REFUSED, ask(s) not answered yes in `clauses`: {'; '.join(missing)} "
                                "(answer each, or write fail)")
+                continue
+            if "verification" in record:
+                import finds
+                kept = finds.keep_after_pictures(root, record, files[ident], day)
+                task_index.set_field(root, record, "visual_proof", {"landed": record["landed"], "pictures": kept,
+                                     "scope": brief["scope"], "condition": brief["condition"],
+                                     "head": head, "reason": str(v.get("reason", ""))})
+                task_index.set_stage(root, record, "live", note=routes.await_review(record))
+                changes.append(f"{ident}: visual check passed, independent review required")
                 continue
             if record.get("stage") != "user":
                 try:
@@ -642,6 +700,8 @@ def prove(ident: str, root: Path = ROOT, runner=run_test, day: str | None = None
     day = day or time.strftime("%Y-%m-%d")
     task_index.close_proven(root, record, f"{head[:12]} {day} {','.join(tests)}")
     task_index.write_indexes(task_index.load(root), root, todo=task_index.on_main(root))
+    if "verification" in record:
+        return f"{ident}: proven on {head[:12]}, independent review required"
     return f"{ident}: proven by {', '.join(tests)} on {head[:12]}; done (ADR 0222: no acceptance page)"
 
 
@@ -714,7 +774,7 @@ def main() -> int:
     if not a.args and not a.stage:
         ap.error("capture IDS... or --stage=shots or --queue")
     from bake.shared import paths  # noqa: PLC0415
-    out = Path(a.out or Path(paths.storage()) / "ticket-shots" / time.strftime("%Y-%m-%d-%H%M"))
+    out = Path(a.out or Path(paths.storage()) / "ticket-shots" / time.strftime("%Y-%m-%d-%H%M%S"))
     try:
         index = plan_capture(a.args, a.stage, out)
     except ValueError as error:

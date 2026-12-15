@@ -161,8 +161,10 @@ func never_waits(pieces: Array[String], reader: HeldReader) -> void:
 		for piece: String in WallPieces.PIECES:
 			check(WallPieces.mesh(piece, look) != null, "wall piece %s/%s: a mesh while its file is being read" % [look, piece])
 	var holder := Node3D.new()
+	var misses: int = KitLoad.play_stats()["model_misses"]
 	var placed: Node = KitLoad.instance(NatureKit.path_of(pieces[0]), holder)
 	check(placed != null and KitLoad.is_stand_in(KitLoad.scene(NatureKit.path_of(pieces[0]))), "instance(): the stand-in placed at once")
+	check_eq(KitLoad.play_stats()["model_misses"], misses + 2, "repeat misses count even with one shared stand-in")
 	var after: Dictionary = KitLoad.counts()
 	check_eq(reader.waited, 0, "the reader was never waited on")
 	check_eq(int(after["read"]) - int(before["read"]), 0, "no file read on the main thread in play")

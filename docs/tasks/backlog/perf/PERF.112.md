@@ -7,7 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "perf/112-play-budget"
+branch: "perf/near-stream-dec15"
 ---
 
 # PERF.112 — Share frame time fairly between loaded models, rooms and nearby terrain
@@ -122,3 +122,19 @@ Updated 2026-12-15 CET. The adaptive slice is ready for integration. Frame budge
 and kit checks run headless. Check live behavior through the local release trace. Remaining
 work on this ticket includes fairness among late queues, ready wait ages, individual expensive
 jobs and measuring visible completion under sustained pressure. No GPU or live play claim.
+
+## Follow-up approved on 2026-12-15
+
+The user said “Ok, go as you planned, update the track first.” The adaptive budget and release
+trace landed at f0abedf036. First implement fairness within that allowance. Keep queue age,
+unused time and service cost visible. PERF.117 covers terrain and side preparation. PERF.118
+covers model read-ahead. See the [track](../../../plan/room-build-track.md#runtime-streaming).
+
+## Runtime queue turns, 2026-12-15
+
+ADR 0369 adds one reservation for a denied queue inside the shared allowance. Age breaks
+persistent priority differences. Callers report readiness, limit optional starts and return
+unused time. Keep measuring completion separately. The one-second play sample records
+wait_frames, wait_queue and stream_over_us. Check continuous demand and the zero cap in
+frame_budget_smoke, plus the room, side, ring and model smoke tests. Live traffic,
+GPU presentation and progress after walking into Bree remain unverified.

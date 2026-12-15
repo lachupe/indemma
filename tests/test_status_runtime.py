@@ -29,6 +29,21 @@ class Runtime(unittest.TestCase):
         self.assertEqual(observed["status"], "working")
         self.assertEqual(observed["observed_jobs"], ["gate"])
 
+    def test_recent_metadata_cannot_renew_expired_work(self):
+        now = NOW + datetime.timedelta(hours=1)
+        native = [{"id": "s", "updated": now.timestamp(), "status": "unknown"}]
+        rows = status_runtime.sessions([self.event(state="working")], "test", native, now)
+        self.assertFalse(status_runtime.current(rows[0]))
+
+    def test_idle_process_must_still_be_alive(self):
+        with tempfile.TemporaryDirectory() as home:
+            folder = Path(home)
+            (folder / "1.json").write_text('{"pid":1,"sessionId":"s","status":"idle","updatedAt":1000}')
+            for alive in (True, False):
+                native = status_harnesses.claude_sessions(folder, lambda cwd: True, lambda pid: alive)
+                rows = status_runtime.sessions([], "test", native, NOW)
+                self.assertEqual([r["status"] for r in rows], ["idle"] if alive else [])
+
     def test_neutral_service_identity_and_provider_metadata_are_one_session(self):
         events = [self.event(harness_session="native", state="working", name="Coordinator run")]
         native = [{"id": "native", "name": "CLI task", "status": "unknown", "harness": "codex"}]
@@ -60,3 +75,9 @@ class Runtime(unittest.TestCase):
                 db.executemany("INSERT INTO threads VALUES(?,?,?,?,?)", [("a", "Open", "project", 100, 0), ("b", "Closed", "project", 100, 1)])
             rows = status_harnesses.codex_sessions(path, lambda cwd: cwd == "project", 0)
             self.assertEqual([row["status"] for row in rows], ["unknown", "closed"])
+            self.assertFalse(rows[0]["model"])
+            with sqlite3.connect(path / "state_5.sqlite") as db:
+                db.execute("ALTER TABLE threads ADD COLUMN model TEXT")
+                db.execute("UPDATE threads SET model = 'model-a' WHERE id = 'a'")
+            rows = status_harnesses.codex_sessions(path, lambda cwd: True, 0)
+            self.assertEqual({row["id"]: row["model"] for row in rows}, {"a": "model-a", "b": ""})

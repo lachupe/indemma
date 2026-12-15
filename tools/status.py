@@ -3,8 +3,9 @@
 
     tools/status.py brief [ID] [--topic=NAME] [--no-fetch]
                                       goal order, latest topic handover, local ticket and decision links
-    tools/status.py handoff --topic=NAME [--about=ID] --done=TEXT --next=TEXT --blocked=TEXT
+    tools/status.py handoff --topic=NAME [--about=ID] [--continue] --done=TEXT --next=TEXT --blocked=TEXT
                                       publish the current topic handover as a board note
+    tools/status.py capacity          provider limits from local usage reports, missing windows stay unknown
     tools/status.py board [--no-fetch] [--rows=N]
                                       the board: what waits on the user, ticket counts, machines, and each session's
                                       machine, topic, ticket and backlog
@@ -82,6 +83,7 @@ import status_store as store  # noqa: E402
 import status_messages  # noqa: E402
 import status_wake  # noqa: E402
 import status_harnesses
+import status_capacity
 import status_runtime
 
 BEAT_SECONDS = 120
@@ -508,8 +510,8 @@ def handoff(named: dict, rest: list[str]) -> int:
     import session_brief
     import status_board
     keys = ("topic", "done", "next", "blocked")
-    if rest or set(named) - {*keys, "about"} or not all(field(named, key) for key in keys):
-        print("usage: tools/status.py handoff --topic=NAME [--about=ID] --done=TEXT --next=TEXT --blocked=TEXT", file=sys.stderr)
+    if rest or set(named) - {*keys, "about", "continue"} or not all(field(named, key) for key in keys):
+        print("usage: tools/status.py handoff --topic=NAME [--about=ID] [--continue] --done=TEXT --next=TEXT --blocked=TEXT", file=sys.stderr)
         return 2
     try:
         tracks = status_board.tracks((ROOT / status_board.GOALS).read_text(), [])
@@ -528,6 +530,11 @@ def handoff(named: dict, rest: list[str]) -> int:
     fields = {**store.place(ROOT), **status_messages.author(), "id": status_messages.ident(),
               "topic": topic, "about": about, "text": text, "handoff": True,
               **{key: field(named, key) for key in keys[1:]}}
+    if named.get("continue"):
+        if named["continue"] is not True or status_board.blocker(fields):
+            print("status: --continue requires an unblocked handover", file=sys.stderr)
+            return 2
+        fields["resume"] = True
     if not store.append("note", fields, root=ROOT):
         return 1
     print(f"Recorded {topic} handover {fields['id']}")
@@ -635,7 +642,7 @@ def snapshot_now() -> dict:
                 "disk_free_gb": round(shutil.disk_usage(storage).free / 2**30),
                 "memory_total_gb": memory_total_gb(), "disk_total_gb": round(shutil.disk_usage(storage).total / 2**30),
                 "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1,
-                "godots": godots_here(), "slots": slots_here(), "sessions": sessions, "jobs": jobs,
+                "godots": godots_here(), "slots": slots_here(), "capacity": status_capacity.snapshot(store.ours), "sessions": sessions, "jobs": jobs,
                 "package": package.stdout.strip().splitlines()[0] if package.returncode == 0 and package.stdout.strip() else "",
                 "queue": [line for line in queue.read_text().splitlines() if line.split()] if queue.is_file() else []}
 
@@ -687,7 +694,9 @@ def page(named: dict) -> int:
     acting = lambda data, accepted, write: status_accept.act(data, accepted, storage, write=write)
     transcripts = status_transcript.Transcripts(store.machine(), store.sessions_dir().parent, paths.machine("TEST_HOST", ""))
     import status_service
-    source = status_page.Source(collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send,
+    import status_dispatch
+    run_folder = status_dispatch.folder() if named.get("service") and bind == "127.0.0.1" else None
+    source = status_page.Source(run_folder=run_folder, collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send,
                                 prioritize=status_priority.request, transcripts=transcripts, health=status_service.health)
     served = status_page.server(source, bind, port)
     print(f"status: the board is at http://{bind}:{served.server_address[1]}/ (Ctrl-C ends it)", flush=True)
@@ -704,6 +713,10 @@ def main(argv: list[str]) -> int:
         return 2
     command, words = argv[0], argv[1:]
     named, rest = options(words)
+    if command == "capacity":
+        for name, data in status_capacity.snapshot(store.ours).items():
+            print(status_capacity.describe(name, data, store.now().timestamp()))
+        return 0
     if command == "coordinator":
         import status_dispatch
         try:

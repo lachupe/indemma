@@ -71,6 +71,8 @@ var _source: Object = null
 var _origin := Vector3i(1 << 30, 0, 0)
 var _meshes: Dictionary[String, Mesh] = {}
 var _facts: Dictionary = {}
+var _dial: Dictionary = {}
+var _dial_source: Dictionary = {}
 var async: bool = false
 var _jobs := JobQueue.new()
 var _asked: Dictionary[Vector4i, bool] = {}
@@ -137,17 +139,21 @@ func _process(_delta: float) -> void:
 			follow_body(window.current)
 			follow_inside(window.inside_room())
 			FrameBudget.end(&"side_draw.follow")
-			if _kits.looks_waiting() and not window.budget.yield_scenery():
-				var started: int = Time.get_ticks_usec()
-				FrameBudget.begin(&"side_draw.looks")
-				_kits.build_looks(pieces, started + FrameBudget.left_now(&"side_draw.looks"))
-				FrameBudget.end(&"side_draw.looks")
-				FrameBudget.charge(&"side_draw.looks", Time.get_ticks_usec() - started)
-			if not window.budget.yield_scenery():
+			if _kits.looks_waiting():
+				var looks_left: int = window.budget.take(&"side_draw.looks", MapWindow.PRIORITY_FILL)
+				if looks_left > 0:
+					var started: int = Time.get_ticks_usec()
+					FrameBudget.begin(&"side_draw.looks")
+					_kits.build_looks(pieces, started + looks_left)
+					FrameBudget.end(&"side_draw.looks")
+					window.budget.spent(&"side_draw.looks", Time.get_ticks_usec() - started)
+			var centre := Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE)
+			var needed: bool = _near_pending or centre != _here or _reach != reach_now() or not _asked.is_empty() or not _rebuild.is_empty()
+			var near_left: int = window.budget.take(&"side_draw.near", MapWindow.PRIORITY_FILL if needed else -1)
+			if near_left > 0:
 				var near_at: int = Time.get_ticks_usec()
-				build_near(Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE), TILES_PER_FRAME)
-				if window.budget.pacing.online:
-					FrameBudget.charge(&"side_draw.near", Time.get_ticks_usec() - near_at)
+				build_near(centre, TILES_PER_FRAME, near_at + near_left)
+				window.budget.spent(&"side_draw.near", Time.get_ticks_usec() - near_at)
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
 			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
@@ -170,6 +176,9 @@ func fade_key(camera: Camera3D, focus: Vector3, transparent: bool, here: Vector3
 	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, _tiles_version]
 
 func follow_frame(frame: int, storeys: Array[int]) -> void:
+	if frame == _frame and storeys == _storeys:
+		return
+	_near_pending = true
 	_frame = frame
 	_storeys = storeys.duplicate()
 	for key: Vector4i in built:
@@ -195,15 +204,13 @@ static func span_in(table: SidePieces, key: Vector4i) -> Vector2i:
 
 func keys_of(frame: int) -> Array:
 	if _by_frame.is_empty():
+		_by_frame[0] = []
 		for key: Vector4i in pieces.frame_tiles:
 			if not _by_frame.has(key.x):
 				_by_frame[key.x] = []
 			(_by_frame[key.x] as Array).append(key)
-	if frame == 0:
-		var all: Array = (_by_frame.get(0, []) as Array).duplicate()
 		for tile: Vector2i in pieces.tiles:
-			all.append(key_of(tile))
-		return all
+			(_by_frame[0] as Array).append(key_of(tile))
 	return _by_frame.get(frame, [])
 
 func follow_trees() -> void:
@@ -213,9 +220,10 @@ func follow_trees() -> void:
 	if _trees_seen != "-" and trees.get_slice("|", 0) != _trees_seen.get_slice("|", 0):
 		NatureMeshes.forget_made()
 	_trees_seen = trees
-	_looks = NatureKit.trial_looks()
+	_looks = NatureKit.trial_looks().duplicate(true)
+	_looks.make_read_only()
 	_meshes.clear()
-	_facts.clear()
+	_facts = {}
 	clear()
 
 func take_pieces(wanted: SidePieces) -> void:
@@ -354,15 +362,18 @@ func building() -> bool:
 	return not _asked.is_empty() or not _rebuild.is_empty() or (visible and not waiting().is_empty())
 
 func forget_asked() -> void:
+	_near_pending = true
 	_jobs.bump(JOBS)
 	_asked.clear()
 
 func reach_now() -> float:
 	return DrawReach.far_reach(detail, DrawReach.in_eyes())
 
-func build_near(here: Vector2, most: int) -> void:
-	var paced: bool = attached != null and attached.budget.pacing.online
-	var until: int = Time.get_ticks_usec() + attached.budget.take(&"side_draw.near") if paced else -1
+var _near_pending: bool = true
+
+func build_near(here: Vector2, most: int, until: int = -1) -> void:
+	var paced: bool = until >= 0
+	_near_pending = true
 	var reach: float = reach_now()
 	var half: float = SidePieces.TILE * 0.5
 	FrameBudget.begin(&"side_draw.free")
@@ -392,9 +403,11 @@ func build_near(here: Vector2, most: int) -> void:
 				ask_tile(tile)
 	if not async:
 		var near: Array[Vector4i] = waiting()
+		_near_pending = near.size() > most
 		near.sort_custom(func(a: Vector4i, b: Vector4i) -> bool: return centre_of(a).distance_to(here) < centre_of(b).distance_to(here))
 		for k: int in range(mini(most, near.size())):
 			if paced and Time.get_ticks_usec() >= until:
+				_near_pending = true
 				return
 			build_tile(near[k])
 		return
@@ -402,6 +415,7 @@ func build_near(here: Vector2, most: int) -> void:
 	for tile: Vector4i in waiting():
 		if not _asked.has(tile):
 			missing.append(tile)
+	_near_pending = not missing.is_empty()
 	missing.sort_custom(func(a: Vector4i, b: Vector4i) -> bool: return centre_of(a).distance_to(here) < centre_of(b).distance_to(here))
 	for k: int in range(mini(maxi(most * ASKED_PER_TILE - _asked.size(), 0), missing.size())):
 		if paced and Time.get_ticks_usec() >= until:
@@ -490,13 +504,25 @@ func tile_job(tile: Vector4i) -> Dictionary:
 		ground = null
 	else:
 		ground = ground.frozen()
-	return {"tile": tile, "pieces": pieces, "records": records, "banks": bank_records(tile), "facts": _facts.duplicate(true), "dial": DistanceDial.numbers(catalogue).duplicate(true),
-		"looks": _looks.duplicate(true), "ground": ground}
+	var source: Dictionary = DistanceDial.numbers(catalogue)
+	if not is_same(source, _dial_source):
+		_dial_source = source
+		_dial = source.duplicate(true)
+		_dial.make_read_only()
+	return {"tile": tile, "pieces": pieces, "records": records, "banks": bank_records(tile), "facts": shared_facts(), "dial": _dial,
+		"looks": _looks, "ground": ground}
+
+func shared_facts() -> Dictionary:
+	if not _facts.is_read_only():
+		_facts.make_read_only()
+	return _facts
 
 func learn(names: PackedStringArray) -> void:
 	for fact: String in names:
 		if _facts.has(fact):
 			continue
+		if _facts.is_read_only():
+			_facts = _facts.duplicate()
 		if fact.begins_with(FACT_FILE):
 			var mesh_name: String = fact.trim_prefix(FACT_FILE)
 			var models: Array = models_of(mesh_name)
@@ -699,7 +725,7 @@ func posed_here(tile: Vector4i) -> Dictionary:
 		if names.is_empty():
 			break
 		learn(names)
-		job["facts"] = _facts.duplicate(true)
+		job["facts"] = shared_facts()
 		posed = pose_tile(job)
 	return posed
 

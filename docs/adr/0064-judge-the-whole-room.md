@@ -1,5 +1,5 @@
 # 0064 — A ticket is judged on the whole room, never only the side or line it names
-Status: accepted
+Status: accepted, revised in part by 0370
 Date: 2026-11-15   Decided by: the user
 Tags: acceptance, map-edits, process   Tickets: MAPEDIT.800
 

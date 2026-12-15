@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1071"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "20d3f081a44613861b4f96e1627d59ce"
 requested_at: "2026-11-19T01:06:00Z"
+landed: "c808784a56b8 2026-12-15"
+stage: "shots"
+stage_note: "landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1071 — east needs one proper icon, ocish camp icon likely

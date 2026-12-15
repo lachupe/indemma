@@ -17,8 +17,9 @@ Commands and traps: docs/manual/landing.md, "Task records"; the tracker: docs/ag
 2. New: `python3 tools/task_index.py new --kind=feature|fix|mapedit|perf --title="..."` reserves the number on origin (offline: `--provisional`, then `assign` before landing). Write the user's words, the rooms, what done looks like. Words that ask for a model: indemma-request-model adds its row, linked both ways.
 3. Edit a record's metadata, then `rebuild` and `check`. Never edit `TODO.md` or an index; a branch need not commit `TODO.md`.
 4. Follow [evidence and closure](../../../docs/agents/issue-tracker.md#evidence-and-closure).
+   For a new ticket follow [indemma-refine](../indemma-refine/SKILL.md) and record its route.
    Set `stage ID fixing`, then `stage ID gate --branch=BRANCH` before the final commit.
-   For tools-only proof, the landing writes `prove_by` when needed. Green closes directly (ADR 0222).
+   For tools-only proof, the landing writes `prove_by` when needed. New work needs [indemma-review](../indemma-review/SKILL.md) before closure (ADR 0371).
    Visual work waits for a verifier and the user's acceptance. Only an explicit dated instruction permits
    `stage ID ask-user --why="..."` for a landed ticket (ADR 0294).
 5. A user decision that changes how something is built or judged: an ADR in docs/adr (INDEX.md, "How to add an ADR") in the same landing; its number from `python3 tools/adr_index.py reserve "Title"` (one shared counter; the gate refuses a number taken twice).

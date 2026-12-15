@@ -195,6 +195,9 @@ def main() -> int:
     gate_fault, record = check_gate(root)
     main_fault, main_note = check_main_merged(root, args.max_behind, not args.no_fetch, args.max_behind_clean)
     faults = [f for f in (check_clean(root), main_fault, check_store(root), check_import(root), gate_fault, check_uids(root), check_claims(root), check_facts(root)) if f]
+    if status_store.live(root) and status_store.ready(status_store.store_root()):
+        import status_followup
+        faults.extend(status_followup.review_holds(status_store.read_events(), status_store.place(root).get("branch")))
     notes = [main_note] if main_note else []
     if record.get("bake_reds") or record.get("needs_bake"):
         waiting = ", ".join(record.get("bake_reds") or []) or "none red"

@@ -1,6 +1,8 @@
 class_name LineFates
 extends RefCounted
 
+signal sounds_changed(ids: Array[String])
+
 const NATIVE_LIBRARY: String = "res://native/mumecore_godot.gdextension"
 const NATIVE_CLASS: StringName = &"LineEngineNode"
 const LIBRARY_ENV: String = "INDEMMA_NATIVE_CORE_LIBRARY"
@@ -12,6 +14,8 @@ const ATTENTION: Dictionary[String, int] = {"pulse": 2, "notice": 3}
 
 var engine: RefCounted
 var missing: String = ""
+var sound_ids: Array[String] = []
+var _kind_sounds: Dictionary[String, Dictionary] = {}
 
 func _init() -> void:
 	engine = make_engine()
@@ -80,13 +84,33 @@ func available() -> bool:
 func clean(plain: String) -> String:
 	return str(engine.call(&"clean_line", plain)) if engine != null else plain.replace("\r", "").strip_edges()
 
+static func sound_of(fate: Dictionary, inherited: String) -> String:
+	for decision: Dictionary in fate.get("decisions", []):
+		if TypedRead.text(decision, "field") == "sound":
+			return TypedRead.text(fate, "sound")
+	return inherited
+
+func for_kind(kind: String) -> Dictionary:
+	if not _kind_sounds.has(kind):
+		_kind_sounds[kind] = explain_line("", "", false, {"rule": kind})
+	return _kind_sounds[kind]
+
 func set_rows(specs: Array) -> PackedStringArray:
+	_kind_sounds.clear()
 	var problems: PackedStringArray = []
 	if engine == null:
 		return problems
 	for status: Dictionary in engine.call(&"set_rules", specs):
 		if not str(status["error"]).is_empty():
 			problems.append("%s: %s" % [status["id"], status["error"]])
+	var ids: Array[String] = []
+	for row: Dictionary in specs:
+		var id: String = TypedRead.text(row, "sound")
+		if not id.is_empty() and id not in ids and TypedRead.flag(row, "enabled", true):
+			ids.append(id)
+	if ids != sound_ids:
+		sound_ids = ids
+		sounds_changed.emit(sound_ids)
 	return problems
 
 func evaluate_line(plain: String, ansi: String = "", own: bool = false, given: Dictionary = {}, tags: PackedStringArray = [],

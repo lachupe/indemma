@@ -3,6 +3,7 @@
 `collect` reads; everything else is a function of what it read, so each rule of the lost-items report is tested alone.
 """
 import datetime
+import hashlib
 import html
 import re
 import subprocess
@@ -54,6 +55,32 @@ GOAL_CHARS = 420
 SHOTS = re.compile(r"^Pipeline: landed tickets to shots \(([^)]*)\)")
 
 
+def valid_day(value):
+    try:
+        return datetime.date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def planning(text: str, row: dict) -> dict:
+    dependencies, notes = [], []
+    for value in [row.get("blocked_on"), row.get("depends_on"), *re.findall(
+            r"(?im)^(?:depends on|dependencies|blocked by):[ \t]*(.*)$", text)]:
+        if value and (found := TICKET.findall(str(value))):
+            dependencies.extend(found)
+        elif value and str(value).strip().lower() not in ("none", "none.", "n/a", "—"):
+            notes.append(str(value).strip())
+    result = {"dependency_notes": notes, "depends": list(dict.fromkeys(i for i in dependencies if i != row["id"]))}
+    for field in ("planned", "spent"):
+        match = re.search(rf"(?im)^{field} hours:[ \t]*(\d{{1,6}}(?:\.\d{{1,2}})?)[ \t]*$", text)
+        if match:
+            result[field] = float(match[1])
+    match = re.search(r"(?im)^Schedule:[ \t]*(\d{4}-\d\d-\d\d) +to +(\d{4}-\d\d-\d\d)[ \t]*$", text)
+    if match and valid_day(match[1]) and valid_day(match[2]) and match[1] <= match[2]:
+        result["schedule"] = match.groups()
+    return result
+
+
 def records_at(root, ref: str = "origin/main") -> list[dict]:
     names = [n for n in status_store.git(root, "ls-tree", "-r", "--name-only", ref, RECORDS).stdout.splitlines()
              if n.endswith(".md") and n.count("/") == RECORDS.count("/") + 2]
@@ -68,6 +95,7 @@ def records_at(root, ref: str = "origin/main") -> list[dict]:
         if not text.startswith("---\n"):
             continue
         row = task_index.front_of(text)
+        row.update(planning(text, row))
         row["path"] = name
         row["title"] = task_index.read_title(text)
         asked = accept.questions_of(text) if row["status"] not in task_index.FINAL else {}
@@ -400,6 +428,15 @@ def backlog_of(name: str, records: list[dict], named: list[dict]) -> tuple[list[
     return sorted(rows.values(), key=ranked), " and ".join(links)
 
 
+def current_sessions(rows: list[dict]) -> list[dict]:
+    return [row for row in rows if status_runtime.current(row)]
+
+
+def topic_aliases(listed: list[dict]) -> dict[str, str]:
+    names = {row["name"].casefold() for row in listed}
+    return {name[:-6]: name for name in names if name.endswith(" track") and name[:-6] not in names}
+
+
 def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
     hello, last, noted = topics_of(board["events"]), {}, {}
     by_branch = slices(board["events"])
@@ -412,6 +449,7 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
             last[event["session"]] = event
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
     every = tracks(board.get("goals", ""), board["records"])
+    aliases = topic_aliases(every)
     signs = last_signs(board["events"])
     found = []
     machines = {one["machine"]: one for one in board["machines"]}
@@ -423,11 +461,11 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
         registered = status_runtime.sessions(board["events"], machine["machine"], discovered, now,
                                              machine.get("jobs", []) if live_machine(machine, now) else [])
         for one in registered:
-            if offline(one, signs, now):
+            if offline(one, signs, now) and not (one.get("live_idle") or one.get("observed_jobs")):
                 continue
             said, name = hello.get(one.get("id", ""), {}), one.get("name", "")
             topics = one.get("topics") or said.get("topics") or []
-            named = [t for t in every if t["name"].casefold() in {v.casefold() for v in topics}
+            named = [t for t in every if t["name"].casefold() in {aliases.get(v.casefold(), v.casefold()) for v in topics}
                      or (plain(name) and plain(name) in names_in(t["who"]))]
             backlog, link = backlog_of(name, board["records"], named)
             event = last.get(one.get("id", ""))
@@ -447,15 +485,18 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
 def topic_reports(board: dict, now: datetime.datetime) -> list[dict]:
     listed = tracks(board.get("goals", ""), board["records"])
     found = {row["name"].casefold(): dict(row) for row in listed}
-    sessions = sessions_of(board, now)
-    handoffs = topic_handoffs(board["events"])
-    reports = topic_updates(board["events"])
+    sessions = current_sessions(sessions_of(board, now))
+    aliases = topic_aliases(listed)
+    updates = [{**entry, "topic": aliases[key]} if (key := entry["topic"].casefold()) in aliases else entry
+               for entry in board["events"] if entry["kind"] in ("topic", "note") and entry.get("topic")]
+    handoffs = topic_handoffs(updates)
+    reports = topic_updates(updates)
     names = [name for row in sessions for name in row.get("topics", [])] + [e["topic"] for e in [*handoffs.values(), *reports.values()] if e.get("handoff") or e["kind"] == "topic"]
     for name in names:
-        found.setdefault(name.casefold(), {"name": name, "level": "topic", "tickets": [], "who": ""})
+        found.setdefault(aliases.get(name.casefold(), name.casefold()), {"name": name, "level": "topic", "tickets": [], "who": ""})
     for key, row in found.items():
-        row["sessions"] = [s for s in sessions if s["status"] != "closed" and
-                           (key in {t.casefold() for t in s.get("topics", [])} or plain(s.get("name", "")) in names_in(row["who"]))]
+        row["sessions"] = [s for s in sessions if
+                           (key in {aliases.get(t.casefold(), t.casefold()) for t in s.get("topics", [])} or plain(s.get("name", "")) in names_in(row["who"]))]
         row["report"] = reports.get(key)
         row["handoff"] = handoffs.get(key)
         row["latest_report"] = max((entry for entry in (row["report"], row["handoff"]) if entry),
@@ -467,27 +508,113 @@ def topic_reports(board: dict, now: datetime.datetime) -> list[dict]:
     return list(found.values())
 
 
+def blocker(entry: dict) -> str:
+    value = str(entry.get("blocked") or "").strip()
+    if entry.get("state") in ("closed", "done") or value.casefold().rstrip(".") in ("none", "nothing", "not blocked", "no"):
+        return ""
+    return value
+
+
+def request_summary(entry: dict) -> dict:
+    resolution = entry.get("resolution", {})
+    target = entry.get("address") or entry.get("to") or "unknown"
+    subject = entry.get("about") or entry.get("topic") or "Request"
+    return {"title": f"{subject} · {target}", "text": brief(resolution.get("text") or entry.get("text", ""), 220),
+            "state": resolution.get("state", "pending"), "id": entry["id"]}
+
+
 def attention(board: dict, now: datetime.datetime) -> list[dict]:
     found = []
-    for machine in silent_machines(board["machines"], now):
-        found.append({"title": f"{machine.get('place') or machine['machine']} is not reporting", "text": "Machine and job information may be out of date."})
-    for one in sessions_of(board, now):
-        if one.get("blocked"):
-            found.append({"title": one.get("name") or one["id"][:8], "text": one["blocked"]})
-        elif one.get("stale") and one.get("state") == "working":
-            found.append({"title": f"No recent update from {one['name']}", "text": one.get("doing") or "Work is not confirmed as still running."})
+    service = board.get("service", {})
+    coordinator = service.get("coordinator", {})
+    if coordinator.get("failed"):
+        found.append({"source": "run:" + coordinator.get("run", ""), "title": "Coordinator run failed", "text": coordinator.get("summary") or "Inspect the service run log before retrying."})
+    if service.get("state") in ("offline", "degraded"):
+        found.append({"source": "service:" + service.get("started_at", ""), "title": "Board service", "text": service.get("message") or "Status information may be delayed."})
+    for machine in board["machines"]:
+        if live_machine(machine, now):
+            continue
+        work = any(machine.get(key) for key in ("jobs", "package", "queue", "godots"))
+        if work or machine.get("service") or machine.get("place") == "the test machine":
+            found.append({"source": machine["machine"] + machine["at"], "title": f"{machine.get('place') or machine['machine']} is not reporting",
+                          "text": "Check the last recorded workload." if work else "Check the board service."})
+    for one in current_sessions(sessions_of(board, now)):
+        if reason := blocker(one):
+            found.append({"source": "session:" + one["id"], "title": session_name(one), "text": reason})
     for report in topic_reports(board, now):
         latest = report.get("latest_report") or {}
-        if latest.get("blocked"):
-            found.append({"title": report["name"], "text": latest["blocked"]})
+        if latest.get("kind") == "topic" and (reason := blocker(latest)):
+            found.append({"source": "topic:" + report["name"] + latest["at"], "title": report["name"], "text": reason})
+    titles = {row["id"]: ticket_title(row) for row in board["records"]}
     messages = status_messages.Messages(board["events"])
     for entry in messages.pending_requests():
-        found.append({"title": f"Request to {entry.get('address') or entry.get('to', 'unknown')}",
-                      "text": brief(entry.get("text", ""), 220), "id": entry["id"]})
+        if entry.get("resolution", {}).get("state") == "blocked":
+            issue = request_summary(entry)
+            issue["source"] = entry["id"] + entry["resolution"]["at"]
+            issue["about"] = entry.get("about", "")
+            issue["investigation"] = bool(entry.get("alert_key"))
+            if title := titles.get(entry.get("about")):
+                issue["title"] = f'{entry["about"]} · {brief(title, 90)}'
+            found.append(issue)
     for message in status_messages.unanswered(board["events"], now):
-        if message.get("actor") == "tool":
+        if message.get("actor") == "tool" and not message.get("request"):
             found.append({"title": "Tool alert awaiting attention", "text": brief(message.get("text", ""), 220), "id": message["id"]})
-    return found
+    seen = {event.get("alert_key") for event in board["events"] if event["kind"] == "alert_ack" and event.get("actor") == "user"}
+    assigned = {entry["alert_key"]: entry for entry in messages.entries
+                if entry.get("alert_key") and entry.get("request") and entry.get("actor") == "user"}
+    for issue in found:
+        identity = issue.get("source") or issue["id"]
+        key = hashlib.sha256(f"{identity}\n{issue['text']}".encode()).hexdigest()[:24]
+        issue.update(key=key, acknowledged=key in seen, assignment=assigned.get(key))
+    linked = {issue["assignment"]["id"] for issue in found if issue["assignment"]}
+    return [issue for issue in found if issue.get("id") not in linked]
+
+
+def alert_targets(board: dict, now: datetime.datetime) -> dict[str, str]:
+    targets = {"coordinator": "Coordinator"}
+    for row in current_sessions(sessions_of(board, now)):
+        if row.get("role") != "coordinator" and row["id"].casefold() not in ("all", "user", "coordinator"):
+            targets[row["id"]] = f'{session_name(row)} · {row["id"][:8]}'
+    return targets
+
+
+def respond_to_alert(board: dict, data: dict, write) -> tuple[int, str]:
+    now = status_store.now()
+    action = data.get("action")
+    if action not in ("acknowledge", "clarify"):
+        return 400, "Invalid alert action"
+    target = data.get("to")
+    if action == "clarify" and (not isinstance(target, str) or target not in alert_targets(board, now)):
+        return 400, "Choose a current session or the coordinator"
+
+    def fields(events):
+        current = attention({**board, "events": events}, now)
+        issue = next((row for row in current if row["key"] == data.get("key")), None)
+        if not issue:
+            raise ValueError("This alert has changed. Refresh the board.")
+        values = {**status_messages.author(True), "alert_key": issue["key"]}
+        if action == "acknowledge":
+            if issue["acknowledged"]:
+                raise ValueError("Already acknowledged")
+            return values
+        prior = issue.get("assignment") or {}
+        if issue.get("investigation") or (prior and prior.get("resolution", {}).get("state") not in ("done", "superseded")):
+            raise ValueError("Already assigned. Check Messages for progress.")
+        text = (f'Clarify and close this alert. {issue["title"]} — {issue["text"]} '
+                f'Source {issue.get("id") or issue["key"]}. Check the current evidence and reply with the cause and outcome. '
+                'After verification, clear the original alert at its source if you own it and resolve this request with evidence. '
+                'If still open, report blocked and the next step. '
+                'Existing permissions and ownership still apply.')
+        return {**values, "id": status_messages.ident(), "to": target, "topic": "Board alerts",
+                "about": issue.get("about") or issue.get("id", ""), "text": text, "request": True}
+
+    try:
+        written = write("alert_ack" if action == "acknowledge" else "message", fields)
+    except ValueError as error:
+        return 409, str(error)
+    if not written:
+        return 500, "Could not save this action"
+    return 200, "Acknowledged" if action == "acknowledge" else "Request sent"
 
 
 def session_name(one: dict) -> str:
@@ -498,10 +625,17 @@ def session_name(one: dict) -> str:
     return brief((topics[0] if topics else one.get("role") or "Session") + " · " + one.get("id", "")[:8], 80)
 
 
+def session_agent(one: dict) -> str:
+    harness = one.get("harness", "")
+    agent = {"codex": "Codex", "claude": "Claude", "generic": ""}.get(harness, harness)
+    return " · ".join(part for part in (agent, one.get("model")) if part)
+
+
 def session_lines(one: dict, shown: int = BACKLOG_SHOWN) -> list[str]:
     items = [f"{t['id']} {t.get('priority', '?')} {t['column']}: {ticket_title(t)}" for t in one["backlog"]]
     rest = len(items) - shown
-    return ([f"{session_name(one)} ({one.get('status', '?')}), on {one['place']} ({one['machine']})",
+    label = " · ".join(filter(None, (session_name(one), session_agent(one))))
+    return ([f"{label} ({one.get('status', '?')}), on {one['place']} ({one['machine']})",
              f"  topic: {one['topic']}", f"  now: {one['current']}",
              f"  backlog: {len(items)} (linked by {one['link']})" if one["link"] != "unknown" else "  backlog: unknown"]
             + [f"    {line}" for line in items[:shown]] + ([f"    +{rest} more"] if rest > 0 else []))
@@ -557,6 +691,7 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
             branch = job.get("branch") or branches.get(job.get("folder"), "")
             one = item(kind_of(job.get("what", "") + " " + job["name"]), session, tickets_of(found, [branch], job.get("what", "")),
                        job["minutes"] / 60 + late, f"{job['name']}: {job.get('what', '')}", machine["machine"])
+            one["session_id"] = job.get("session", "")
             (waiting if job.get("waiting") else running).append(one)
         for line in machine.get("queue", []):
             said = queued.get(line.split()[0])
@@ -578,6 +713,7 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
                            age_hours(now, status_store.moment(event["at"]).timestamp()),
                            f"package {event['package']}" if event.get("package") else f"{event.get('branch', '')} {str(event.get('landed', ''))[:10]}",
                            event.get("machine", "")))
+        landed[-1]["session_id"] = event.get("session", "")
     return {"waiting": sorted(waiting, key=lambda i: -i["hours"]), "in progress": sorted(running, key=lambda i: -i["hours"]),
             "landed": landed}
 
@@ -725,7 +861,10 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
     out.append("\n== machines")
     for snapshot in board["machines"]:
         seen = relative(status_store.moment(snapshot["at"]), now)
-        age = f"seen {seen}" if live_machine(snapshot, now) else f"last seen {seen} (stale snapshot)"
+        if not live_machine(snapshot, now):
+            out.append(f"  {snapshot['machine']} offline, last seen {seen}")
+            continue
+        age = f"seen {seen}"
         out.append(f"  {snapshot['machine']} ({snapshot.get('place') or 'unknown'}): {age}; {snapshot.get('memory_free_gb', '?')} GB memory and "
                    f"{snapshot.get('disk_free_gb', '?')} GB disk free; up since {clock(snapshot['boot']) if snapshot.get('boot') else '?'}")
         if snapshot.get("package"):
@@ -741,8 +880,8 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
         out.append(f"  {part}{f' (the last {LANDED_SHOWN})' if part == 'landed' else ''}: {len(found)}")
         out += [f"    {queue_line(one)}" for one in found]
     out.append("\n== sessions")
-    sessions = sessions_of(board, now)
-    for one in sorted(sessions, key=lambda s: (s.get("status") != "busy", s.get("name") or "")):
+    sessions = current_sessions(sessions_of(board, now))
+    for one in sorted(sessions, key=lambda s: (s.get("status") != "working", s.get("name") or "")):
         out += [f"  {line}" for line in session_lines(one)]
     if not sessions:
         out.append("  no session in a recent snapshot")

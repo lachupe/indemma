@@ -91,6 +91,7 @@ var stat_request: CharStatRequest = null
 var quiet: QuietRead = null
 var transcript: TranscriptFilter = null
 var important_log: ImportantLog = null
+var tell_receipts := LastTeller.new()
 var auto_commands := AutoCommands.new()
 var sink := CommandSink.new()
 var verbs := ClientVerbs.new()
@@ -213,6 +214,7 @@ func setup_link() -> void:
 	important_log.availability_changed.connect(console.use_log)
 	console.use_log(important_log.available())
 	important_log.line_added.connect(on_log_line)
+	important_log.incoming.connect(on_reaction)
 	if readers.comms_feed != null:
 		important_log.watch_line.connect(readers.comms_feed.on_watch_line)
 	setup_gags()
@@ -681,7 +683,7 @@ func on_entity_seen(_element: Dictionary) -> void:
 func on_speech_heard(element: Dictionary) -> void:
 	hud.messages.speech(element)
 	console.write_to("comms", XmlStream.text(element))
-	remember_teller(LastTeller.from_speech(element))
+	remember_teller(LastTeller.from_speech(element), XmlStream.text(element), LastTeller.Source.MARKUP)
 	hud.group_calls().speech(element)
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_speech(element)
@@ -691,7 +693,7 @@ func on_magic_seen(_element: Dictionary) -> void:
 
 func on_channel_text(payload: Dictionary) -> void:
 	note_unread(Protocol.COMM_CHANNEL_TEXT + " " + str(payload.get("channel", "?")))
-	remember_teller(LastTeller.from_channel(payload))
+	remember_teller(LastTeller.from_channel(payload), TypedRead.text(payload, "text"), LastTeller.Source.CHANNEL)
 	hud.group_calls().channel_text(payload)
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_channel_text(payload)
@@ -701,15 +703,35 @@ func on_group_tell(_package: String, payload: Variant) -> void:
 	var speaker: String = TypedRead.text(fields, "speaker")
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_group_tell(fields)
-	if not CombatFeed.is_you(speaker) and ports.ui.sound != null and ports.ui.sound.notes != null:
-		ports.ui.sound.notes.group_tell()
+	notify_tell(LastTeller.GROUP, LastTeller.teller(speaker), AnsiText.plain(TypedRead.text(fields, "text")), LastTeller.Source.GROUP)
 
-func remember_teller(named: String) -> void:
-	if not named.is_empty():
-		commands.engine.set_var(LastTeller.VAR_NAME, named)
-		commands.told_by(named)
-		if ports.ui.sound != null and ports.ui.sound.notes != null:
-			ports.ui.sound.notes.tell()
+func remember_teller(named: String, text: String, source: LastTeller.Source) -> void:
+	if named.is_empty():
+		return
+	commands.engine.set_var(LastTeller.VAR_NAME, named)
+	commands.told_by(named)
+	var plain: String = AnsiText.plain(text)
+	var parts: Dictionary = GroupCalls.split_line(plain)
+	var words: String = TypedRead.text(parts, "said") if LastTeller.teller(TypedRead.text(parts, "who")) == named else plain
+	notify_tell(LastTeller.DIRECT, named, words, source)
+
+func notify_tell(kind: String, speaker: String, words: String, source: LastTeller.Source, verdict: Dictionary = {}) -> void:
+	if speaker.is_empty() or words.is_empty() or ports.ui.sound == null or ports.ui.sound.notes == null or commands == null:
+		return
+	if not tell_receipts.first_copy(kind, speaker, words, source, readers.clock.seconds()):
+		return
+	var choice: Dictionary = commands.engine.rule_fates().for_kind(kind) if verdict.is_empty() else verdict
+	ports.ui.sound.notes.message(kind, choice)
+
+func on_reaction(verdict: Dictionary) -> void:
+	var kind: String = TypedRead.text(verdict, "kind_id")
+	if kind in [LastTeller.DIRECT, LastTeller.GROUP]:
+		var parts: Dictionary = GroupCalls.split_line(TypedRead.text(verdict, "cleaned"))
+		var speaker: String = LastTeller.teller(TypedRead.text(parts, "who"))
+		if not speaker.is_empty():
+			notify_tell(kind, speaker, TypedRead.text(parts, "said"), LastTeller.Source.LOG, verdict)
+	elif ports.ui.sound != null and ports.ui.sound.notes != null:
+		ports.ui.sound.notes.message(kind, verdict)
 
 func on_rooms_known(package: String, _payload: Variant) -> void:
 	note_unread(package)
@@ -904,6 +926,7 @@ func on_link_state(state: String) -> void:
 			show_body()
 
 func forget_features() -> void:
+	tell_receipts.forget()
 	hud.group_calls().forget()
 	hud.quick.clear()
 	ground_cover.forget()

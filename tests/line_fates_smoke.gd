@@ -57,9 +57,13 @@ func levels_and_reactions() -> void:
 	typed(made, "#reaction comm.tell level=2 zone=toast sound=chime")
 	var fate: Dictionary = made.fate_of_entry(tell)
 	check(int(fate["level"]) == 2 and fate["zone"] == "toast" and fate["sound"] == "chime", "a later reaction row sets level, zone and sound: %s" % [fate])
+	check(LineFates.sound_of(fate, "default") == "chime", "the native winner supplies a replacement")
+	typed(made, "#reaction comm.tell sound=off")
+	check(LineFates.sound_of(made.fate_of_entry(tell), "default").is_empty(), "an explicit silent winner suppresses the default")
 	typed(made, "#reaction comm.tell off")
 	fate = made.fate_of_entry(tell)
 	check(int(fate["level"]) == 6 and fate["zone"] == "log" and fate["sound"] == "", "#reaction KIND off cuts the earlier reaction rows: %s" % [fate])
+	check(LineFates.sound_of(fate, "default") == "default", "without a sound decision the caller inherits the default")
 	typed(made, "#level 11")
 	check(not notes.is_empty() and notes[0].contains("#level"), "a level out of 0..10 is refused: %s" % [notes])
 	typed(made, "#level hungry=12")
@@ -201,7 +205,8 @@ func table_and_dialog() -> void:
 	check(LogRulesTable.style_words(mark_row) == "green bold notice {$1}" and LogRulesTable.zone_words(mark_row) == "notice", "a mark row shows its style and the notice zone")
 	table.show_filter("reaction")
 	var reaction_row: Dictionary = table.rows()[0]
-	check(LogRulesTable.zone_words(reaction_row) == "toast" and LogRulesTable.sound_words(reaction_row) == "chime" and LogRulesTable.level_words(reaction_row) == "3", "a reaction row shows level, zone and sound")
+	check(LogRulesTable.zone_words(reaction_row) == "toast" and LogRulesTable.sound_words(reaction_row) == "chime" and LogRulesTable.level_words(reaction_row) == "3",
+		"a reaction row shows level, zone and sound")
 	table.show_filter("all")
 	check(made.set_key_on(">lv", false) and level_of(made, entry("A rat scurries in.", 2)) == 2, "the On switch turns a rule off by its key")
 	check(made.set_key_on(">lv", true) and level_of(made, entry("A rat scurries in.", 2)) == 7, "and on")
@@ -215,7 +220,8 @@ func table_and_dialog() -> void:
 		return "it is not a rule" if made.stopped() else ""
 	dialog.drop_rule = func(action: Dictionary) -> void: made.remove_rule_of(action)
 	dialog.open_for(entry("Quux barks."), true)
-	check(dialog.pattern_field.text == "^Quux barks." and dialog.winner_label.text == "Now: level 0 by #gag ^Quux", "Edit Line Fate opens on a line with its pattern and what rules it now: %s" % dialog.winner_label.text)
+	check(dialog.pattern_field.text == "^Quux barks." and dialog.winner_label.text == "Now: level 0 by #gag ^Quux",
+		"Edit Line Fate opens on a line with its pattern and what rules it now: %s" % dialog.winner_label.text)
 	dialog.open_rule(made.core.actions["gag ^Quux"])
 	check(dialog.level_choice() == 0 and dialog.pattern_field.text == "^Quux", "Edit opens an existing gag as it stands")
 	dialog.level_button.select(4)

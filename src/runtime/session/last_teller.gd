@@ -1,27 +1,43 @@
 class_name LastTeller
 extends RefCounted
 
-# Who last told the player something (FEAT.41; the user's Powwow `te`, 2026-10-15): the variable $tell, set as each
-# tell comes in, so that the Core profile's `#alias te=tell $tell $0` and R (the Prompted binding labelled
-# "tell <name>:", data/config/system/keys.txt) answer them.
-#
-# Two of MUME's own structured sources name the teller; neither is the client reading MUME's prose:
-#   - GMCP Comm.Channel.Text on the "tells" channel (Comm.Channel.List names it so), whose `talker` is who spoke;
-#   - MUME's XML markup of the tell (MMapper.Xml.Element, tag "tell"), whose <character> child names them:
-#       {"tag": "tell", "children": [{"tag": "character", "text": "Kili"}], "text": "Kili tells you 'hi'"}
-# MUME marks a keeper's quote up as a tell as well ("The innkeeper tells you 'It will cost you ...'", a live capture of
-# 2026-10-11): a talker named with an article is a mob and is left alone, as is the player's own ("You tell ...").
-# MMapper's MMapper.Log.Line tags the line comm.tell but carries no name, so it is not read here.
-#
-# MUME's own `reply` is the boards' (storage/logs-survey: the 2006 board news "If you reply to a message on a board,
-# you can now automatically quote ... > reply quoted 1234"), not an answer to a tell; so R tells $tell.
+enum Source { MARKUP, CHANNEL, GROUP, LOG }
 
+const DIRECT: String = "comm.tell"
+const GROUP: String = "comm.gtell"
+const COPY_WINDOW: float = 2.0
+const MAX_RECENT: int = 64
 const VAR_NAME: String = "tell"
-## Comm.Channel.List's name for the channel of tells.
 const CHANNELS: PackedStringArray = ["tells", "tell"]
 const ARTICLES: PackedStringArray = ["a", "an", "the", "some"]
 
-## The teller of a tell the player received, from MUME's markup of it (XmlStream.speech_heard); "" for anything else.
+class Receipt:
+	var key: String
+	var stamp: float
+	var sources: Array[Source] = []
+
+var _recent: Array[Receipt] = []
+
+func first_copy(kind: String, speaker: String, words: String, source: Source, now: float) -> bool:
+	while not _recent.is_empty() and now - _recent[0].stamp > COPY_WINDOW:
+		_recent.pop_front()
+	var key: String = kind + "\n" + speaker.to_lower() + "\n" + words.strip_edges()
+	for receipt: Receipt in _recent:
+		if receipt.key == key and source not in receipt.sources:
+			receipt.sources.append(source)
+			return false
+	var fresh := Receipt.new()
+	fresh.key = key
+	fresh.stamp = now
+	fresh.sources.append(source)
+	_recent.append(fresh)
+	if _recent.size() > MAX_RECENT:
+		_recent.pop_front()
+	return true
+
+func forget() -> void:
+	_recent.clear()
+
 static func from_speech(element: Dictionary) -> String:
 	if XmlStream.tag(element) != "tell":
 		return ""
@@ -34,11 +50,9 @@ static func from_speech(element: Dictionary) -> String:
 	for child: Variant in children:
 		if child is Dictionary and XmlStream.tag(child) in [Protocol.XML_TAG_CHARACTER, Protocol.XML_TAG_PLAYER]:
 			var named: String = AnsiText.plain(XmlStream.text(child)).strip_edges()
-			# The talker stands first in a tell the player received; a mob's has its article before it.
 			return teller(named) if not named.is_empty() and line.begins_with(named) else ""
 	return ""
 
-## The teller of a GMCP Comm.Channel.Text on the channel of tells; "" for any other channel or the player's own.
 static func from_channel(payload: Dictionary) -> String:
 	if not str(payload.get("channel", "")).to_lower() in CHANNELS:
 		return ""
@@ -46,7 +60,6 @@ static func from_channel(payload: Dictionary) -> String:
 		return ""
 	return teller(AnsiText.plain(str(payload.get("talker", ""))).strip_edges())
 
-## The word `tell` takes for a talker: the first run of letters of the name; "" for nobody, the player or a mob.
 static func teller(named: String) -> String:
 	var words: PackedStringArray = named.split(" ", false)
 	if words.is_empty() or words[0].to_lower() in ARTICLES or words[0].to_lower() == "you":

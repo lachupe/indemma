@@ -27,3 +27,13 @@ Runs: this session ([agent workflow, "Fresh agents and models"](../../../docs/ag
 5. Use the board on both machines, including for tool alerts. Check the ticket and job records for the
    actual result. Wait for jobs with `tools/wait_for.sh NAME`. Use the [topic handover](../../../docs/manual/status-board.md#topic-handover)
    for a change of lead. Confirm delivery by reply or acknowledgement. An idle Codex chat may need a new turn.
+
+## Continuation and design checks
+
+After a decision, report pickup or a blocker. Continue independent work while waiting for answers.
+At a Design checkpoint compare the original ticket, current decisions and actual change. The worker
+and advisor respond separately with `tools/status.py resolve ID --state=done "Evidence and next step"`
+if aligned, or `--state=blocked` with the discrepancy. Hold disputed work and report the correction
+before resolving it. Acknowledging a message never substitutes for the check. Register as `advisor`
+only when assigned to independent review. An involved reviewer must disclose the conflict and seek
+another reviewer. Follow [the board manual](../../../docs/manual/status-board.md#continuation-and-design-checks).

@@ -1,6 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const History := preload("res://src/runtime/render/model_history.gd")
+const LayoutOrder := preload("res://tests/layout_order_smoke.gd")
+
 class RoomWarmer:
 	extends KitWarmer
 
@@ -26,6 +29,8 @@ class OrderReader:
 		return ResourceLoader.load(resolved)
 
 func run() -> void:
+	history_limits()
+	predicted_rooms()
 	var paths: Array[String] = kit_paths()
 	if paths.size() < KitWarmer.IN_FLIGHT_MOST + 4:
 		skip("too few NatureKit files installed")
@@ -35,6 +40,11 @@ func run() -> void:
 	var was: KitLoad.Reader = KitLoad.reader
 	KitLoad.reader = reader
 	KitLoad.mode = KitLoad.Mode.PLAY
+	priority(paths, reader)
+	reader.done = true
+	KitLoad.settle(false)
+	reader.done = false
+	reader.asked.clear()
 	queued_across_scans(paths, reader)
 	KitLoad.settle(false)
 	reader.done = false
@@ -116,3 +126,71 @@ func queued_across_scans(paths: Array[String], reader: OrderReader) -> void:
 	KitLoad.poll()
 	warmer.scan([], ["here"], -1)
 	check(warmer.busy() == 0, "a completed request stays out of the queue")
+
+func history_limits() -> void:
+	var history := History.new()
+	history.restore("pack", null)
+	history.visit("Bree")
+	for i: int in range(40):
+		history.used("res://model%d" % i)
+	history.used("res://model39")
+	history.used(test_path("outside.glb"))
+	check(history.ranked().size() == History.MODELS and history.ranked().front() == "res://model39", "bounded hot list ranks repeated use first")
+	var data: Dictionary = history.snapshot()
+	history.restore("pack", data)
+	check(history.ranked().front() == "res://model39", "a matching pack restores the hot list")
+	history.visit("Elsewhere")
+	check(history.ranked().is_empty(), "different areas have separate preferences")
+	history.visit("Bree")
+	history.restore("changed", data)
+	check(history.ranked().is_empty(), "a changed pack discards the old scores")
+	history.restore("pack", {"stamp": "pack", "areas": {"Bree".sha256_text(): {"res://bad": [], "other": 1}}})
+	check(history.ranked().is_empty(), "malformed history is ignored")
+	for i: int in range(20):
+		history.visit(str(i))
+		history.used("res://model")
+	check(history.snapshot().areas.size() == History.AREAS, "old areas are evicted")
+
+func predicted_rooms() -> void:
+	var window := MapWindow.new()
+	var map := MapCatalogue.new()
+	LayoutOrder.add_room(map, "one", Vector3i.ZERO, "FIELD", {"east": "two", "west": "three"})
+	LayoutOrder.add_room(map, "two", Vector3i.RIGHT)
+	LayoutOrder.add_room(map, "three", Vector3i.LEFT)
+	window.catalogue = map
+	window.current = "one"
+	var preload_rooms: ReachPreload = window.reach_preload
+	preload_rooms.reach_enabled = true
+	preload_rooms.hint_moves(["two", "three"])
+	check_eq(preload_rooms.model_route(1), ["two"], "queued moves lead within the prediction limit")
+	preload_rooms.hint_moves(["three"])
+	check_eq(preload_rooms.model_route(2), ["three"], "turning discards the previous route")
+	preload_rooms.note_memory({"rooms": 1}, {"low": true, "rooms": 1})
+	check(preload_rooms.model_route(2).is_empty(), "memory pressure stops prediction")
+	window.free()
+
+func priority(paths: Array[String], reader: OrderReader) -> void:
+	var history := KitLoad.history()
+	history.restore("pack", null)
+	history.visit("Bree")
+	history.used(paths[5])
+	history.used(paths[4])
+	var warmer := RoomWarmer.new()
+	warmer.enabled = true
+	warmer.follow(MapCatalogue.new(), MapOverlay.new())
+	warmer.files = PackedStringArray([paths[2], paths[3]])
+	warmer.want(paths[0])
+	warmer.want(paths[4])
+	warmer.poll(-1, 0)
+	check(reader.asked.is_empty(), "no general reads under pressure")
+	warmer.want(paths[1], true)
+	warmer.poll(-1, KitWarmer.BACKGROUND, ["next"])
+	check_eq(reader.asked, [ModelTextures.resolve(paths[1]), ModelTextures.resolve(paths[2])], "immediate room then route, with capacity reserved")
+	reader.done = true
+	KitLoad.poll()
+	reader.done = false
+	reader.asked.clear()
+	warmer.poll(-1, KitWarmer.BACKGROUND, [])
+	check_eq(reader.asked, [ModelTextures.resolve(paths[4]), ModelTextures.resolve(paths[0])], "after turning, only queued hot models then the sweep")
+	check(warmer.hot_reads == 1 and warmer.route_reads == 1, "read priority counters count starts once")
+	history.restore("", null)

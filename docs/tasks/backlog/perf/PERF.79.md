@@ -171,3 +171,58 @@ reference by SHA-256. Land took 9.4 s and World 5.1 s inside the steps (12 s and
 including checks). The whole isolated run through World took 95 s, including 58 s for 6w.
 Only the two retained-state read lists changed in the Land store, and only the exported
 edge table changed in the World store. A later release still needs its own verification.
+
+## Unchanged replay on 2026-12-15
+
+Package `perf791215` landed at `1e50eba852`. The cold run started at store sequence 1 and took 3,725 seconds including a 176-second push. Job `warmcheck-perf791215` started at sequence 259 in the same store and took 28 seconds for the release steps. It reused all 32 steps through verification, including the verification stamp. Only placement ran, into a separate directory. The two manifests matched byte for byte.
+
+Times in seconds come from `<storage>/packages/perf791215/land.log` and `<storage>/jobs/warmcheck-perf791215.log`. Each step is rounded independently.
+
+| Step | Work | Cold | Replay |
+|---|---|---:|---:|
+| 1m | Area masks | 1 | 0 |
+| 1r | Relief | 1 | 0 |
+| 2 | Facts | 10 | 1 |
+| 2p | People | 4 | 0 |
+| props | Props | 23 | 0 |
+| 3l | Room layout | 54 | 1 |
+| 1t | Terrain | 2 | 0 |
+| 3 | Edges | 98 | 1 |
+| 3r | Rooms | 43 | 0 |
+| 5 | Land | 1032 | 3 |
+| 6e | Land edges | 34 | 0 |
+| 6c | Cave frames | 20 | 1 |
+| 6w | Way ends | 110 | 1 |
+| 7 | World | 349 | 2 |
+| 7p | Paint | 34 | 0 |
+| 7v | Gem gates | 1 | 0 |
+| 7c | Cover | 53 | 1 |
+| 7s | Side pieces | 106 | 1 |
+| 7k | Cave shell | 288 | 1 |
+| 8s | Ground ways | 76 | 1 |
+| 8w | Way records | 7 | 0 |
+| 8 | Found land | 88 | 1 |
+| 8o | Ground owners | 7 | 0 |
+| 8i | Land inputs | 18 | 0 |
+| 8x | Layout binary | 10 | 1 |
+| 8g | Far rasters | 6 | 0 |
+| 8f | Far levels | 528 | 1 |
+| 8t | Room tiles | 412 | 1 |
+| 8tp | Tile pack | 54 | 0 |
+| 8te | Tile export | 2 | 0 |
+| 9 | Manifest | 4 | 1 |
+| 10 | Verify | 56 | 0 |
+| 11 | Placement | 2 | 1 |
+| 12 | Store push | 176 | Skipped |
+
+## Verifier-only edit on 2026-12-15
+
+Job `bake-test-verify-code` used an isolated copy of the `perf791215` replay folder and its store at sequence 259.
+All 32 receipts were valid before the edit. Changing only a print call in `bake/tools/verify.py` invalidated step 10 alone.
+The runner skipped the other 31 steps and finished in 70.4 seconds, including 66.8 seconds for verification and 0.6 seconds
+for its checks. Only receipt 10 changed. The verification stamp changed only in `verifier_key` and `verified`.
+All 32 receipts were valid on the next check.
+
+Job `bake-code-outputs` confirmed that all 80 output hashes matched the cold bake and the manifest verified.
+Both jobs exited 0. See `<storage>/bake-split/queue-restart/evidence.md`. This measures step reuse.
+The change queue requirement above also calls for measuring work inside steps when inputs change.

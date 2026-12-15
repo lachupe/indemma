@@ -1,5 +1,5 @@
 # 0222 — A ticket that changes only tests or tools closes on its evidence, not on the acceptance page
-Status: accepted
+Status: accepted, revised in part by 0371
 Date: 2026-12-02   Decided by: the user (via the coordinator)
 Tags: verify, tickets   Tickets: FIX.554, FIX.560, FIX.609, FIX.610, FIX.633, FIX.675, FIX.750, FIX.751, FIX.756, FIX.757, FIX.758, FIX.759
 

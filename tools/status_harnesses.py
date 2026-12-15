@@ -32,6 +32,10 @@ def current() -> str:
     return "claude" if os.environ.get("CLAUDE_CODE_SESSION_ID") else "generic"
 
 
+def model_name(value) -> str:
+    return " ".join(value.split())[:100] if isinstance(value, str) else ""
+
+
 def claude_sessions(folder: Path, ours, alive) -> list[dict]:
     found = []
     for file in sorted(folder.glob("*.json")):
@@ -41,6 +45,8 @@ def claude_sessions(folder: Path, ours, alive) -> list[dict]:
                 continue
             found.append({"id": data.get("sessionId", ""), "name": data.get("name", ""),
                           "status": data.get("status", "unknown"), "harness": "claude", "wake": "poll",
+                          "model": model_name(data.get("model")),
+                          "live_idle": data.get("status") == "idle",
                           "folder": Path(data.get("cwd", "")).name,
                           "updated": int(data.get("updatedAt") or 0) // 1000,
                           "bridge": data.get("bridgeSessionId", "")})
@@ -57,12 +63,13 @@ def codex_sessions(folder: Path, ours, since: float) -> list[dict]:
         required = {"id", "title", "cwd", "updated_at", "archived"}
         if not required <= columns:
             raise ValueError("session metadata schema is unsupported")
-        for ident, title, cwd, updated, archived in db.execute(
-                "SELECT id, title, cwd, updated_at, archived FROM threads WHERE updated_at >= ?", (since,)):
+        model_column = "model" if "model" in columns else "NULL"
+        for ident, title, cwd, updated, archived, model in db.execute(
+                f"SELECT id, title, cwd, updated_at, archived, {model_column} FROM threads WHERE updated_at >= ?", (since,)):
             if ours(cwd or ""):
                 found.append({"id": ident, "name": title or ident[:8], "harness": "codex", "wake": "manual",
                               "status": "closed" if archived else "unknown", "folder": Path(cwd).name,
-                              "updated": updated})
+                              "updated": updated, "model": model_name(model)})
     return found
 
 

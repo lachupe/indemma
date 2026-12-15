@@ -30,6 +30,24 @@ var detail_bytes := PackedByteArray()
 var _detail_corner := Vector2i.ZERO
 var _detail_key: String = ""
 
+class Patch:
+	var key: String
+	var ids: Array = []
+	var spaces: Array = []
+	var room: int = 0
+	var space: int = 0
+	var cell: int = 0
+	var row: int = 0
+	var bytes := PackedByteArray()
+	var partial: Dictionary = {}
+	var changed := Rect2i()
+
+var _patch: Patch
+
+func reset_detail() -> void:
+	_detail_key = ""
+	_patch = null
+
 var sight_texture: ImageTexture
 var sight_bytes := PackedByteArray()
 var sight_box := Vector4i.ZERO
@@ -171,9 +189,17 @@ func seen_marks(rects: Array[Rect2]) -> Dictionary[int, int]:
 	return GroundRaster.seen_marks(takeup.base if drawn else null, terrain.surface.west, terrain.surface.north, terrain.surface.width, terrain.surface.height, rects)
 
 static func detail_changed(before: PackedByteArray, before_corner: Vector2i, after: PackedByteArray, after_corner: Vector2i,
-		side: int) -> Rect2i:
+		side: int, start_row: int = 0, rows: int = -1) -> Rect2i:
 	var held_before: bool = before.size() == side * side
 	var held_after: bool = after.size() == side * side
+	if not held_before and not held_after:
+		return Rect2i()
+	if held_before and held_after and (absi(before_corner.x - after_corner.x) >= side or absi(before_corner.y - after_corner.y) >= side):
+		var lost: Rect2i = detail_changed(before, before_corner, PackedByteArray(), before_corner, side, start_row, rows)
+		var gained: Rect2i = detail_changed(PackedByteArray(), after_corner, after, after_corner, side, start_row, rows)
+		if not lost.has_area():
+			return gained
+		return lost.merge(gained) if gained.has_area() else lost
 	var low := Vector2i(1 << 30, 1 << 30)
 	var high := Vector2i(-(1 << 30), -(1 << 30))
 	var first_row: int = mini(before_corner.y if held_before else after_corner.y, after_corner.y if held_after else before_corner.y)
@@ -182,6 +208,9 @@ static func detail_changed(before: PackedByteArray, before_corner: Vector2i, aft
 	var last: int = maxi(before_corner.x if held_before else after_corner.x, after_corner.x if held_after else before_corner.x) + side
 	var shared_first: int = maxi(before_corner.x, after_corner.x)
 	var shared_last: int = mini(before_corner.x, after_corner.x) + side
+	first_row += start_row
+	if rows >= 0:
+		last_row = mini(first_row + rows, last_row)
 	for row: int in range(first_row, last_row):
 		var b: int = row - before_corner.y
 		var a: int = row - after_corner.y
@@ -218,30 +247,55 @@ static func detail_cells(texels: Rect2i) -> Rect2:
 static func left_to_land(land_draws: bool, held: Dictionary[String, bool], id: String, floor_drawn: Callable) -> bool:
 	return land_draws or (held.has(id) and not bool(floor_drawn.call(id)))
 
-func update_detail() -> void:
+func update_detail(budget: FrameBudget = null) -> void:
 	if terrain._horizon == null or terrain.surface == null or not terrain.surface.loaded or terrain.materials.is_empty():
 		return
 	var catalogue: MapCatalogue = terrain._horizon._kept_catalogue
 	if catalogue == null:
 		return
-	var layout: MapLayout = catalogue.layout
+	prepare_detail(terrain._horizon, catalogue.layout, budget)
+
+func prepare_detail(horizon: MapHorizon, layout: MapLayout, budget: FrameBudget = null, until: int = -1) -> void:
 	var centre := Vector2i(roundi(terrain.focus_xz.x / Grid.SIZE) + terrain.origin.x, roundi(-terrain.focus_xz.y / Grid.SIZE) + terrain.origin.y)
-	var key: String = "%d|%d|%d|%s|%d|%s|%s" % [terrain._horizon.detail_revision, centre.x, centre.y, terrain.rooms_drawn, terrain._horizon.level,
-		terrain._horizon.frame, terrain.held_floors_drawn()]
+	var key: String = "%d|%d|%d|%s|%d|%s|%s" % [horizon.detail_revision, centre.x, centre.y, terrain.rooms_drawn, horizon.level,
+		horizon.frame, terrain.held_floors_drawn()]
 	if key == _detail_key:
+		_patch = null
 		return
-	_detail_key = key
+	var started: int = Time.get_ticks_usec()
+	var left: int = mini(2000, budget.take(&"land.detail", MapWindow.PRIORITY_FILL)) if budget != null else -1
+	if left == 0:
+		return
+	if left > 0:
+		until = started + left if until < 0 else mini(until, started + left)
+	if _patch == null or _patch.key != key:
+		_patch = Patch.new()
+		_patch.key = key
+		_patch.bytes.resize(DETAIL_CELLS * DETAIL_CELLS * MASK_TEXELS * MASK_TEXELS)
+		if horizon.level == 0 and horizon.frame == MapLayout.WORLD:
+			_patch.ids = horizon.hidden_ids.keys()
+			_patch.spaces = horizon.hidden_tiles.keys()
+	advance_detail(layout, centre, until)
+	var elapsed: int = Time.get_ticks_usec() - started
+	terrain.count("detail_us", elapsed)
+	if budget != null:
+		budget.spent(&"land.detail", elapsed)
+
+func advance_detail(layout: MapLayout, centre: Vector2i, until: int) -> void:
 	var west: int = centre.x - DETAIL_CELLS / 2
 	var north: int = centre.y + DETAIL_CELLS / 2 - 1
 	var side: int = DETAIL_CELLS * MASK_TEXELS
-	var bytes := PackedByteArray()
-	bytes.resize(side * side)
-	var partial: Dictionary = {}
+	var bytes: PackedByteArray = _patch.bytes
+	var partial: Dictionary = _patch.partial
 	var box := Rect2(west - 0.5, north - DETAIL_CELLS + 0.5, DETAIL_CELLS, DETAIL_CELLS)
-	if terrain._horizon.level == 0 and terrain._horizon.frame == MapLayout.WORLD:
+	if not _patch.ids.is_empty() or not _patch.spaces.is_empty():
 		var surfaced: bool = layout.ground != null and layout.ground.owns_any()
 		var held: Dictionary[String, bool] = terrain.held_rooms()
-		for id: String in terrain._horizon.hidden_ids:
+		while _patch.room < _patch.ids.size():
+			if until >= 0 and Time.get_ticks_usec() >= until:
+				return
+			var id: String = _patch.ids[_patch.room]
+			_patch.room += 1
 			if surfaced and left_to_land(layout.ground.land_draws(id), held, id, terrain.floor_drawn):
 				continue
 			var rect: Rect2 = layout.rect_of(id)
@@ -258,14 +312,37 @@ func update_detail() -> void:
 				continue
 			if box.intersects(rect):
 				GroundRaster.mark_in(bytes, rect, partial, west, north, DETAIL_CELLS, DETAIL_CELLS)
-		for space: StringName in terrain._horizon.hidden_tiles:
+		while _patch.space < _patch.spaces.size():
+			if until >= 0 and Time.get_ticks_usec() >= until:
+				return
+			var space: StringName = _patch.spaces[_patch.space]
 			var cells: Array = takeup.base.space_cells.get(space, [])
-			if surfaced and FootRead.land_owns_foot(layout, space, cells):
-				continue
-			for cell: Vector3i in cells:
-				GroundRaster.mark_in(bytes, RectIndex.cell_rect(cell), partial, west, north, DETAIL_CELLS, DETAIL_CELLS)
+			if _patch.cell > 0 or not surfaced or not FootRead.land_owns_foot(layout, space, cells):
+				while _patch.cell < cells.size():
+					if until >= 0 and Time.get_ticks_usec() >= until:
+						return
+					var cell: Vector3i = cells[_patch.cell]
+					GroundRaster.mark_in(bytes, RectIndex.cell_rect(cell), partial, west, north, DETAIL_CELLS, DETAIL_CELLS)
+					_patch.cell += 1
+			_patch.cell = 0
+			_patch.space += 1
 	var corner := Vector2i(west * MASK_TEXELS, -north * MASK_TEXELS)
-	var moved: Rect2i = detail_changed(detail_bytes, _detail_corner, bytes, corner, side)
+	var height: int = side
+	var shift: Vector2i = (corner - _detail_corner).abs()
+	if not detail_bytes.is_empty() and shift.x < side and shift.y < side:
+		height += shift.y
+	while _patch.row < height:
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			return
+		var change: Rect2i = detail_changed(detail_bytes, _detail_corner, bytes, corner, side, _patch.row, 8)
+		if change.has_area():
+			_patch.changed = _patch.changed.merge(change) if _patch.changed.has_area() else change
+		_patch.row += 8
+	if until >= 0 and Time.get_ticks_usec() >= until:
+		return
+	var moved: Rect2i = _patch.changed
+	_detail_key = _patch.key
+	_patch = null
 	_detail_corner = corner
 	detail_bytes = bytes
 	if moved.has_area():

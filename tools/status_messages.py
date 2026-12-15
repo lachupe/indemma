@@ -196,6 +196,19 @@ def resolve(ident: str, state: str, text: str = "", as_user: bool = False,
         if not entry or not entry.get("request"):
             raise ValueError("no actionable request with that ID")
         who = me(events)
+        if entry.get("checkpoint") and state == "superseded" and not as_user and who.get("role") != "coordinator":
+            raise ValueError("only the user or coordinator may retire an obsolete check")
+        if entry.get("checkpoint") and state != "superseded":
+            role = entry["side"]
+            session = who.get("session")
+            receiver = entry.get("to")
+            assigned = session == receiver or (receiver == "coordinator" and who.get("role") == "coordinator")
+            if as_user or not session or not assigned or (role == "advisor" and session == entry["check_owner"]):
+                raise ValueError("the assigned worker and a separate advisor must each report their own check")
+            if entry.get("resolution", {}).get("state") == "blocked" and state not in ("done", "blocked"):
+                raise ValueError("resolve the discrepancy with evidence")
+            if state in ("done", "blocked") and not text.strip():
+                raise ValueError("give evidence or a blocker for this review")
         if not as_user and not mine(entry, who) and recipient(entry) not in answers_to(who) and who.get("role") != "coordinator":
             raise ValueError("only the sender, recipient, coordinator or user can resolve this request")
         return {**author(as_user), "of": ident, "state": state, "text": text}
