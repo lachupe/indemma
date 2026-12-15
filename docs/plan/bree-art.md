@@ -1,5 +1,7 @@
 # Bree | A town seen from the road
 
+[Implementation order, scale rules and stage acceptance](city-house-implementation.md)
+
 A traveller reaches Bree along packed earth, follows the hedge to the gate and finds the inn where the road opens out. The moment of arrival is the widening of the street. Preserve the space that makes that possible.
 
 [Atlas direction](living-atlas.md) · [Accepted hill and boundary](../adr/0167-bree-on-its-hill-gentle-town-side-steep-back-dike-and-hedge.md) · [Proposed local treatment](../adr/0375-bree-reads-through-hill-hedge-and-road-the-pony-through-its-five-rooms.md) · [Room text](../../data/map/rooms/117.txt)

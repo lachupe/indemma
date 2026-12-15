@@ -1,5 +1,7 @@
 # A house kit for square rooms
 
+[Implementation order, scale rules and stage acceptance](city-house-implementation.md)
+
 Proposal for [FEAT.633](../tasks/backlog/features/FEAT.633.md), 2026-12-15. [ADR 0384](../adr/0384-city-house-kit.md) settles the building roles. The component list and roof construction below are proposals. No production models have been commissioned or rendered.
 
 ## What to borrow
@@ -46,7 +48,7 @@ The high game-room window belongs in the Pony pass before sign-off. The first fi
 
 ### Where quality comes from
 
-Author one finished reference bay and one complete narrow house alongside the blockout. Use precise geometry for joints and apertures. Give the window a real recess, the door a thick reveal and the roof a readable edge and underside. Use authored set pieces for the porch, dormer, decorated frames and chimney. Keep load-bearing edges and pivots exact when adapting a generated model. A single generated house mesh has no reliable separable joints.
+Block out one reference bay and a complete narrow house first. Finish their artwork after the Bree block pilot and place study. Use precise geometry for joints and apertures. Give the window a real recess, the door a thick reveal and the roof a readable edge and underside. Use authored set pieces for the porch, dormer, decorated frames and chimney. Keep load-bearing edges and pivots exact when adapting a generated model. A single generated house mesh has no reliable separable joints.
 
 Use shared tiling plank, plaster, rubble stone, brick and shingle surfaces. A shared texture strip can carry beam edges, mouldings and iron straps. Keep grain direction and board width constant. Adjust repeated plain surfaces by material coordinates. Vary paint, repairs and shutter state per building with stable choices. Reserve silhouette changes for structure. At distance keep the roof, chimney, entrance and large braces. Batch static parts by material within a visibility group. Keep moving leaves and cutaway elements separately controllable.
 
@@ -88,4 +90,4 @@ For the Pony test a second ridge over the rear wing first. At a nominal rise of 
 - [MapRoof](../../src/runtime/rooms/map_roof.gd) already receives a building cluster, coverage and ridge direction. Preserve its visibility and wall-top checks. Resolve the inn and adjoining stable grouping before roof generation. Honor ADR 0334. Map a plain test opening, an offset one and an adjoining no-exit wall before detailing.
 - Keep one assembly description. Produce an entrance aligned to BuildingFront, a closed shell controlled by LocalSpaceRoot, or a static placeholder without new travel. Keep the full-size inn’s usable floors, partitions and roof independently visible. A role change must never manufacture extra rooms.
 - First fit a plain wall, window, door, inside and outside turns and a gabled roof. Close a four-sided loop, rotate it, add a neighbouring room and vary its width. Then test the five-room L and one cramped miniature. Inspect from above, from inside and from the street with warm windows and shut doors. Validate no double faces, holes, unexpected occlusion, floor seams or stuck routes.
-- After these checks finish the prototype bay, roof joint and narrow house. Compare static batches, frame time and memory on the same route before and after. Keep the [Bree material choices and role checks](bree-art.md) and [Pony walk](prancing-pony-art.md) with the trial.
+- After the Bree block pilot and place study finish the prototype bay, roof joint and narrow house. Compare static batches, frame time and memory on the same route before and after. Keep the [Bree material choices and role checks](bree-art.md) and [Pony walk](prancing-pony-art.md) with the trial.
