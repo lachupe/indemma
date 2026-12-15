@@ -13,6 +13,9 @@ var context_motion: float = 0.0
 var touchpad_gestures: bool = true
 var alt_left_orbit: bool = true
 var touchpad_pan_speed: float = 1.0
+var _primary_down: bool = false
+var _primary_motion := Vector2.ZERO
+var _primary_dragged: bool = false
 var _middle_down: bool = false
 var _middle_dragged: bool = false
 var _middle_at := Vector2.ZERO
@@ -832,6 +835,8 @@ func _input(event: InputEvent) -> void:
 		var button := event as InputEventMouseButton
 		if map_pointer.is_valid():
 			button = map_pointer.call(event, true) as InputEventMouseButton
+		if button.button_index == MOUSE_BUTTON_LEFT:
+			_primary_down = false
 		if button.pressed:
 			if button.button_index == MOUSE_BUTTON_RIGHT:
 				context_press_active = false
@@ -902,6 +907,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			pan(mouse.relative)
 			update_camera()
 			return
+		if _primary_down and (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			_primary_motion += mouse.relative
+			if not _primary_dragged and _primary_motion.length() < CONTEXT_DRAG_THRESHOLD:
+				return
+			_primary_dragged = true
+			pan(_primary_motion)
+			_primary_motion = Vector2.ZERO
+			if is_inside_tree():
+				get_viewport().set_input_as_handled()
+			update_camera()
+			return
 		if (mouse.button_mask & MOUSE_BUTTON_MASK_MIDDLE) != 0 or _middle_down:
 			if _middle_down and mouse.position.distance_to(_middle_at) > CONTEXT_DRAG_THRESHOLD:
 				_middle_dragged = true
@@ -933,6 +949,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if is_inside_tree():
 				get_viewport().set_input_as_handled()
 			return
+		if button.button_index == MOUSE_BUTTON_LEFT:
+			_primary_down = button.pressed and map_pointer.is_valid()
+			_primary_motion = Vector2.ZERO
+			_primary_dragged = false
 		if button.button_index == MOUSE_BUTTON_LEFT and alt_left_orbit:
 			if button.pressed and button.alt_pressed:
 				_alt_orbit_down = true

@@ -117,6 +117,7 @@ func build_menu() -> void:
 	entries.add(&"view.room", "Minimap/View", "High view", camera_controller.focus_room, 50, "#view high")
 	entries.add(&"view.third", "Minimap/View", "Third person", camera_controller.third_person, 50, "#view third")
 	entries.add(&"view.first", "Minimap/View", "First person", camera_controller.first_person_view, 50, "#view first")
+	entries.add(&"view.reset", "Minimap/View", "Reset view", camera_controller.reset_view, 51, "#view reset")
 	entries.add(&"view.nearby", "Minimap/View", "Nearby view", camera_controller.nearby_view, 51)
 	entries.add(&"view.whole", "Minimap/View", "Whole map", camera_controller.overview, 52)
 	entries.add(&"view.face_north", "Minimap/View", "Face north", camera_controller.face_north, 53)

@@ -305,6 +305,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Look, view and interface
 
+- [0381 — Left drag pans the main view and artwork sits under the minimap](0381-left-drag-pans-the-main-view-and-room-controls-move-under-the-minimap.md) · accepted · ui, camera, hud
 - [0359 — Personal rules are player imports and starter controls are editable](0359-personal-rules-are-player-imports-and-starter-controls-are-editable.md) · accepted · input, ui, client
 - [0333 — Offline characters are their own kind; a new one is made by a wizard with an import or templates step](0333-offline-characters-are-their-own-kind-a-new-one-is-made-by-a-wizard-wi.md) · accepted, revised in part by 0338 · ui, profile, start-up, client
 - [0341 — Ship three OFL fonts for the interface: Spectral, Fira Sans and JetBrains Mono](0341-shipped-three-font-stack-spectral-fira-sans-jetbrains-mono.md) · accepted · hud, ui, theme, fonts, assets
@@ -394,7 +395,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **bridges**: 0228, 0249
 - **bugs**: 0019
 - **caches**: 0289, 0291
-- **camera**: 0068, 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377
+- **camera**: 0068, 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381
 - **canyons**: 0054, 0168
 - **caves**: 0043, 0083, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229, 0247, 0249
 - **ceilings**: 0186, 0190
@@ -434,7 +435,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260, 0377
 - **hills**: 0053, 0061
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259
-- **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0276, 0301, 0341, 0342, 0344, 0347
+- **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0276, 0301, 0341, 0342, 0344, 0347, 0381
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0347, 0359, 0363, 0364
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171, 0334
@@ -510,7 +511,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **tools**: 0220
 - **trees**: 0315
 - **tripo**: 0112
-- **ui**: 0011, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333, 0338, 0341, 0342, 0344, 0347, 0359
+- **ui**: 0011, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333, 0338, 0341, 0342, 0344, 0347, 0359, 0381
 - **variety**: 0331
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294, 0370

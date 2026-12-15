@@ -14,6 +14,11 @@ in [contracts](../contracts/README.md). Preserve task IDs when recording a chang
 
 [ADR 0380](../adr/0380-local-sound-and-reverb-follow-the-listener-through-known-open-exits.md) gives nearby sound and reverb to the listener, including the peeking ghost. Music follows the body. Room sound travels through known open exits. Named bearings stay in their source rooms. Placed shots and points share the moving listener's distance curve.
 
+## Main view and room controls
+
+[ADR 0381](../adr/0381-left-drag-pans-the-main-view-and-room-controls-move-under-the-minimap.md) sets left drag to pan and adds Reset view.
+Room artwork sits under the minimap. The gear holds the room mode setting.
+
 ## Streaming during play
 
 [ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)
