@@ -1,3 +1,4 @@
+# preflight: change-only
 """The release set holds every file a code path of the game or the bake may need (FEAT.440 step 2, ADR 0196): the real
 census over this checkout and the library it pulled, `tools/asset_census.py check`. A rule over the whole tree, not a
 count: it fails naming each used file the release set (data/release/) lacks, each listed file the library lacks, and
@@ -26,7 +27,7 @@ class ReleaseClosure(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             code = ac.main(["check"])
-        if code == 75:  # no asset list: neither a pass nor a failure (the census says why on stderr)
+        if code == 75:
             self.skipTest("no asset list here: the check gave no verdict")
         self.assertEqual(code, 0, out.getvalue()[-6000:])
 

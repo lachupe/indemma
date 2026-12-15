@@ -10730,6 +10730,27 @@
    "state": "settled"
   },
   {
+   "id": "prop.lit",
+   "sees": "whether a prop emits light or fire. Broken or ruined props retain their models without flames, glow or light pools",
+   "stage": "4 game (GDScript)",
+   "owner": "src/runtime/rooms/prop_looks.gd:unlit",
+   "record": "data/props/rules.json unlit_states (the states of the bake that put a fire out) and `fire` on a procedural part; the item's baked `state` reaches MapProps.place() through PropLooks.tagged_slot()",
+   "readers": [
+    "src/runtime/rooms/map_props.gd:dress",
+    "src/runtime/rooms/map_props.gd:kit_piece",
+    "src/runtime/rooms/prop_lights.gd:attach"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_props_unlit.py",
+    "tests/prop_variants_smoke.gd"
+   ],
+   "drawn_check": "tests/props_unlit_drawn_smoke.gd (a whole hearth and cauldron draw their fire part, a broken or ruined one none; a torch's kit flame likewise)",
+   "ticket": "FIX.797 step 6",
+   "state": "open"
+  },
+  {
    "id": "item.condition",
    "sees": "which of the four steps (new, well-maintained, used, worn, the worst worn drawn as torn) an item's condition word is, its dot colour and its card line",
    "stage": "game runtime",
@@ -11617,6 +11638,34 @@
    "drawn_check": "tests/test_status_dispatch.py exercises the owning result",
    "ticket": "FEAT.620",
    "state": "settled"
+  },
+  {
+   "id": "model.replacement",
+   "sees": "which installed model represents a kit piece at the selected graphics detail",
+   "stage": "prop rules",
+   "owner": "data/props/rules.json:model_set",
+   "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their light variants",
+   "readers": [
+    "src/shared/rooms/model_set.gd:entry",
+    "src/shared/rooms/nature_kit.gd:entry_of"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "const\\s+(REPLACED|LIGHT_OF)\\b",
+     "paths": ["src/shared/rooms/*.gd", "src/runtime/rooms/*.gd"],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1117 moved the kit replacement and light tables into the prop rules"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/reed_beds_smoke.gd"
+   ],
+   "drawn_check": "tests/reed_beds_smoke.gd (the selected reed mesh loads from the release pack and fits its bed height)",
+   "ticket": "FIX.1117",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

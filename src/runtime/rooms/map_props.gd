@@ -304,7 +304,7 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 		return null
 	var slot: Dictionary = {"position": resolved["position"], "yaw": resolved["yaw"], "side": resolved["side"], "exact": true, "hung": resolved["hung"]}
 	var spec: Dictionary = {"place": str(item["anchor"]), "pieces": pieces, "footprint": float(kind_spec.get("footprint", 0.5))}
-	var holder: Node3D = place(group, spec, "", slot, room)
+	var holder: Node3D = place(group, spec, "", PropLooks.tagged_slot(slot, item, room), room)
 	var extent: AABB = extent_of(holder)
 	if extent.size.y <= 0.0:
 		push_error("MapProps: the exact hand item %s of room %s draws nothing (pieces %s)" % [item["id"], room.id if room != null else "", item["pieces"]])
@@ -405,7 +405,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	for slot: Dictionary in spots:
 		if PropSlots.in_stairwell(room, slot["position"], radius):
 			continue
-		var holder: Node3D = place(group, spec, appearance, slot, room)
+		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 		own_pillar(holder, room, catalogue)
 		reach_ceiling(holder, room, catalogue, overlay); PropArrangement.slim(holder)
 		holder.name = kind
@@ -491,7 +491,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 			if (hung and not PropSlots.clear_of_opening(room, [], slot, radius)) or PropSlots.way_through(room, side) or PropSlots.in_stairwell(room, slot["position"], radius) \
 					or not unoccupied_by(PropSlots.footprints(spec, slot), taken):
 				continue
-			var holder: Node3D = place(group, spec, appearance, slot, room)
+			var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 			if mounted(holder) and not walled_slot(room, slot):
 				group.remove_child(holder)
 				holder.free()
@@ -760,6 +760,7 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	return holder
 
 static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, room: MapRoomView, watch: bool) -> void:
+	var item_state: String = str(slot.get("item_state", ""))
 	var paths := PackedStringArray()
 	var parent: Node3D = holder
 	var afloat: bool = str(spec.get("place", "")) == "water"
@@ -794,11 +795,13 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			piece.merge((swaps["of"] as Dictionary).get(str((entry as Dictionary).get("piece", "")), {}), true)
 		if piece.get("any") is Array and not (piece["any"] as Array).is_empty() and (not swaps.has("piece") or swaps.has("any")):
 			piece["piece"] = PropLooks.any_piece(piece["any"], "%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index],
-				room.banned_styles if room != null else [], str(slot.get("item_culture", "")), str(slot.get("item_state", "")))
+				room.banned_styles if room != null else [], str(slot.get("item_culture", "")), item_state)
 		if swaps.has("piece"):
 			piece.erase("procedural")
 		elif swaps.has("procedural"):
 			piece.erase("piece")
+		if bool(piece.get("fire", false)) and piece.has("procedural") and PropLooks.unlit(item_state):
+			continue
 		var offset := Vector3(float(piece.get("dx", 0.0)), float(piece.get("dy", 0.0)), float(piece.get("dz", 0.0)))
 		var node: Node3D = null
 		var turn: float = 0.0
@@ -819,7 +822,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			view.scale = Vector3.ONE * float(piece.get("scale", 1.0))
 			node = view
 		else:
-			node = kit_piece(piece, room)
+			node = kit_piece(piece, room, item_state)
 			if node == null and piece.has("built"):
 				var stand_in := RoomObjectView.new()
 				stand_in.build(str(piece["built"]), appearance)
@@ -857,7 +860,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)
 	PropDetail.apply(holder, extent)
-	PropLights.attach(holder, laid, extent, room)
+	PropLights.attach(holder, laid, extent, room, item_state)
 	if not paths.is_empty():
 		var children: Array[int] = []
 		for child: Node in holder.get_children():
@@ -916,7 +919,7 @@ static func extent_of(holder: Node3D) -> AABB:
 		first = false
 	return extent
 
-static func kit_piece(piece: Dictionary, room: MapRoomView) -> MeshInstance3D:
+static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String = "") -> MeshInstance3D:
 	var name: String = str(piece.get("piece", ""))
 	var mesh: Mesh = NatureMeshes.mesh(name)
 	if mesh == null:
@@ -965,7 +968,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView) -> MeshInstance3D:
 			node.set_surface_override_material(surface, room.kit_surface_material(mesh, surface) if tint == room.kit_tint and saturation == room.kit_saturation
 				else Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, tint, saturation))
 	var burns: Variant = FIRE_PIECES.get(name, NatureKit.entry_of(name).get("fire"))
-	if burns is Dictionary:
+	if burns is Dictionary and not PropLooks.unlit(item_state):
 		var box: AABB = mesh.get_aabb()
 		var spec: Dictionary = burns
 		var fire: FireView = FireView.make(str(spec["kind"]), box.size.x * float(spec["width"]), box.size.x * float(spec["height"]))

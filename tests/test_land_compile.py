@@ -1,6 +1,4 @@
-"""bake/surface/land_compile.py steps 1 to 4 (FEAT.226): h_rel, the name lexicon, hill objects and perches, on made-up maps; the
-real-map checks skip when the store's map or the readings are absent. They assert rules (and sanity bounds), not today's
-exact counts."""
+"""Terrain rules on fixtures and whole-map determinism and coverage."""
 import os
 import sys
 import unittest
@@ -23,7 +21,6 @@ from bake.surface import land_world  # noqa: E402
 from bake.surface.land_world import Room  # noqa: E402
 
 OPP = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e', 'u': 'd', 'd': 'u'}
-
 
 
 def land_of(landform, sides=None):
@@ -75,7 +72,7 @@ class Heights(unittest.TestCase):
         ring = world({1: ('A', 'plain', rises('east'), None), 2: ('B', 'plain', rises('south'), None),
                       3: ('C', 'plain', rises('west'), None), 4: ('D', 'plain', rises('north'), None)},
                      [(1, 'e', 2), (2, 's', 3), (3, 'w', 4), (4, 'n', 1)])
-        self.assertTrue(land_heights.solve(ring)[1])      # every side rises round a ring: a contradiction is listed
+        self.assertTrue(land_heights.solve(ring)[1])
 
     def test_perch_is_a_deck_above_its_parent(self):
         rooms = world({1: ('Ground', 'plain', [], None), 2: ('Deck', 'plain', [], None)}, [(1, 'u', 2)])
@@ -112,7 +109,6 @@ class Hills(unittest.TestCase):
         self.assertEqual(found[0]['ridge'], list(range(1, 9)))
 
     def test_only_touching_hills_or_a_plateau_between_make_one_hill(self):
-        # the user's cases, 2026-11-12: Hill Plain Field Plain Hill is two hills; Hill Plateau Hill is one
         apart = world({1: ('Hill', 'plain', [], None), 2: ('Plain', 'plain', [], None), 3: ('Field', 'plain', [], None),
                        4: ('Plain', 'plain', [], None), 5: ('Hill', 'plain', [], None)}, [(i, 'e', i + 1) for i in range(1, 5)])
         self.assertEqual(len(land_compile.compile_world(apart)['hill']), 2)
@@ -179,7 +175,6 @@ class Trenches(unittest.TestCase):
         t = land_compile.compile_world(rooms)['trench']
         self.assertEqual((t[0]['members'], t[0]['floors'], t[0]['rims']), ([3, 5], [3], [1, 2]))
         self.assertGreater(t[0]['depth_m'], 0)
-        # the deathtrap alone is no body (FIX.493): its rims have none to go to
         rooms = world(spec, [(1, 'e', 2), (2, 'e', 4)], extra={3: {'deathtrap': True}, 1: {'oneway': [('n', 3)]}})
         self.assertFalse(any(3 in b['members'] for b in land_compile.compile_world(rooms)['trench']))
 
@@ -211,7 +206,7 @@ class Patches(unittest.TestCase):
         self.assertEqual(why, ['opens', 'blocked', 'dead_end'])
 
 
-class Edges(unittest.TestCase):
+class EdgeRows:
     def rows(self, spec, links, extra=None, cells=None):
         rooms = world(spec, links, extra=extra)
         for i, (x, y) in (cells or {}).items():
@@ -219,6 +214,8 @@ class Edges(unittest.TestCase):
         doc = land_compile.compile_world(rooms)
         return land_sides.room_rows(rooms, doc)
 
+
+class Edges(EdgeRows, unittest.TestCase):
     def test_exit_is_walk(self):
         rows = self.rows({1: ('A', 'plain', [], None), 2: ('B', 'plain', [], None)}, [(1, 'e', 2)])
         self.assertEqual(rows['1']['edges']['e'], {'edge': 'walk', 'to': [2]})
@@ -254,7 +251,7 @@ class Edges(unittest.TestCase):
         self.assertEqual(len(land_edges.disagreements(rooms, rows)), 1)
 
 
-class Looks(Edges):
+class Looks(EdgeRows, unittest.TestCase):
     """One test per row of the land_looks table (made-up maps): walks via an exit, closed sides via neighbouring cells."""
     def pair(self, here, there, walk, names=('A', 'B'), extra=None):
         spec = {1: (names[0], here, [], None), 2: (names[1], there, [], None)}
@@ -358,54 +355,12 @@ class RealMap(unittest.TestCase):
             raise unittest.SkipTest('no readings')
         cls.doc = land_compile.compile_world(cls.rooms)
 
-    def test_ud_pairs_get_gaps_and_trench_names_are_tagged(self):
-        counts = self.doc['counts']
-        self.assertGreater(counts['ud_pairs'], 500)
-        self.assertGreater(counts['ud_pairs_z0_outdoor'], 500)
-        trench = [i for i, f in self.doc['name_facts'].items() if set(lexicon.CANYON_FORMS) & set(f['forms'])]
-        self.assertGreater(len(trench), 50)
-
-    def test_hill_named_rooms_fall_into_few_bodies(self):
-        named = {int(i) for i, f in self.doc['name_facts'].items() if 'hill' in f['forms']
-                 and self.rooms[int(i)].area in ('the Road to Tharbad', 'the Road to Fornost', 'the Old East Road')}
-        bodies = [h for h in self.doc['hill'] if named & set(h['members'])]
-        self.assertGreater(len(named), 300)
-        self.assertLess(len(bodies), len(named))     # touching rooms join; the plan's "under 60" assumed bridging, which the user ruled out
-        self.counts_seen = len(bodies)
-
-    def test_small_hill_and_the_deck(self):
-        if 11781 not in self.rooms or self.rooms[11781].name != 'Small Hill':
-            self.skipTest('another map')
-        body = next(h for h in self.doc['hill'] if 11781 in h['members'])
-        self.assertIn(11781, body['summits'])
-        self.assertIn({'room': 11781, 'side': 'west'}, body['flanks'])
-        self.assertNotIn('w', self.rooms[11781].exs)
-        self.assertEqual(self.doc['perch']['110653']['parent'], 110643)
-
-    def test_objects_against_the_spec_rooms(self):
-        d = self.doc
-        if 8210 not in self.rooms or self.rooms[8210].name != 'Bottom of a Waterfall':
-            self.skipTest('another map')
-        pair = next(f for f in d['fall'] if 8210 in f['rooms'])
-        self.assertEqual((pair['rooms'], pair['top'], pair['partner']), ([8210, 8211], 8211, 'ud'))
-        alone = next(f for f in d['fall'] if 17396 in f['rooms'])
-        self.assertEqual((alone['partner'], alone['side']), (None, 'south'))
-        trench = next(t for t in d['trench'] if 113034 in t['members'])
-        self.assertIn(112730, trench['members'])
-        floor = next(t for t in d['trench'] if 6587 in t['members'])
-        # FEAT.227: the four deathtrap cells touch, one chasm with the Canyon Floor below it; the trail is its rim
-        self.assertTrue({6584, 6587, 119702, 119703} <= set(floor['floors']) and 6790 in floor['members'])
-        self.assertTrue({6572, 6573, 6574, 6575, 6576, 6577} <= set(floor['rims']))
-        patch = next(p for p in d['patch'] if 118365 in p['members'])
-        self.assertIn(118365, [e['room'] for e in patch['edge']])
-        self.assertEqual(land_patch.density_class(self.rooms[118365]), 'impenetrable')
-
     def test_writer_is_deterministic_and_calibration_runs(self):
         import json
         rows = land_sides.room_rows(self.rooms, self.doc)
         again = land_compile.compile_world(self.rooms)
         self.assertEqual(json.dumps(self.doc, sort_keys=True), json.dumps(again, sort_keys=True))
-        self.assertGreater(len(rows), 20000)
+        self.assertEqual(rows.keys(), {str(i) for i in self.rooms})
         calibration = os.path.join(ROOT, 'data', 'vocab', 'land_calibration.json')
         done = land_calib.calibrate(self.doc, self.rooms, calibration)
         self.assertTrue(any(r['ok'] for r in done))

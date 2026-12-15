@@ -232,7 +232,7 @@ through `Placement` with `STAND` (`EntityView`). Figures in water swim at the wa
 | `tests/props_smoke.gd` | Rules on synthetic rooms, layering, placement in rendered fixtures; with `--map` the whole map; `--capture` pictures | map |
 | `tests/props_seeding_smoke.gd` | Every room's props asked under the shipped layers; seeded accents drawn and held by room_items(); `--dump` for tools/props_census.py | map |
 | `tests/placement_contract_smoke.gd` | The footing contract over the Misty block and random rooms | map, `timeout=2400` |
-| `tests/arrangement_size_smoke.gd` | Columns the words set out in a room larger than a cell | map |
+| `tests/arrangement_size_smoke.gd` | Column spacing around synthetic walls, rows and rings | fast |
 | `tests/containers_smoke.gd` | Live containers | map |
 | `tests/crowd_smoke.gd`, `tests/group_figures_smoke.gd`, `tests/figure_pool_smoke.gd` | The crowd's places and groups | fast |
 | `tests/occupant_spots_smoke.gd`, `tests/occupant_bodies_smoke.gd`, `tests/figures_ground_smoke.gd` | One figure to a keeper's spot, bodies, figures on the drawn ground | map |

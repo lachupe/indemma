@@ -1,3 +1,4 @@
+# preflight: change-only
 """found.json reaches the bake only through its data (the user, 2026-12-14): bake/shared/found_layer.py is the one accessor of the found
 layer and its sum_of() the one sum every freshness path keys it by (the step keys of bake/shared/manifest.py and bake/step_folders.py,
 the bake's input sums of bake/bake_inputs.py, a recorded read's digest in bake/shared/reads.py). A rewrite of the file that changes no

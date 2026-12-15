@@ -102,13 +102,13 @@ static func kind_of(laid: Array[String]) -> String:
 			return PIECE_KINDS[name]
 	return ""
 
-static func attach(holder: Node3D, laid: Array[String], extent: AABB, room: MapRoomView) -> void:
+static func attach(holder: Node3D, laid: Array[String], extent: AABB, room: MapRoomView, item_state: String) -> void:
 	if holder == null or extent.size == Vector3.ZERO:
 		return
 	if room != null and room.miniature:
 		return
 	var kind: String = kind_of(laid)
-	if kind.is_empty():
+	if kind.is_empty() or PropLooks.unlit(item_state):
 		return
 	var spec: Dictionary = KIND_SPECS[kind]
 	var sky: String = room.sky if room != null else BakedRooms.OPEN
