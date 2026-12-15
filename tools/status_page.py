@@ -543,7 +543,7 @@ def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
     out.append("</div>")
     if unknown:
         out.append(f'<details id="session-unconfirmed"><summary>Unconfirmed sessions ({len(unknown)})</summary>' + "".join(
-            f'<p>{e(status_board.session_name(one))} · {e(one["place"])} · {e(one["topic"])} {output_link(one, live)}</p>'
+            f'<p>{e(status_board.session_name(one))} · {e(one["place"])} · {e(one["topic"])} {output_link(one, live)}</p>{quick_message(one, live)}'
             for one in unknown) + '</details>')
     if closed:
         out.append(f'<details id="session-archive"><summary>Archived sessions ({len(closed)})</summary>' + "".join(
