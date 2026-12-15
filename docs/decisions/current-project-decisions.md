@@ -10,6 +10,11 @@ This page summarizes [accepted decisions](../adr/INDEX.md). Follow amendments at
 Check open work in the [ticket tracker](../agents/issue-tracker.md) and implementation boundaries
 in [contracts](../contracts/README.md). Preserve task IDs when recording a change.
 
+## Main view and room controls
+
+[ADR 0381](../adr/0381-left-drag-pans-the-main-view-and-room-controls-move-under-the-minimap.md) sets left drag to pan and adds Reset view.
+Room artwork sits under the minimap. The gear holds the room mode setting.
+
 ## Streaming during play
 
 [ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)

@@ -85,8 +85,14 @@ In **first person** the mouse looks around; W goes the way you face, S back, A a
 and up, and looking at the way up or down W takes it. The keypad keeps its compass. Escape frees the pointer to
 click in the world, again to take it back. A crosshair marks the middle; a click picks whoever is under it.
 
-**Mouse**: right click opens the room menu; right drag orbits; middle drag or Shift + left drag pans; the wheel
-zooms. On the **minimap**: left drag pans, a double click recentres, the wheel zooms, and a right click opens the room
+**Drag with the left mouse button** to pan the main view. Middle drag and Shift + left drag also pan.
+Choose **Reset view** on the quick-action bar to follow your character again. You can also use the minimap’s
+View menu or type `#view reset`. Right click opens the room menu, right drag orbits and the wheel zooms.
+
+When a room has artwork, hover over the thumbnail below the minimap to preview it or click to enlarge it.
+Use the room settings gear to switch between Classic and Modern.
+
+On the **minimap**, left drag pans, a double click recentres, the wheel zooms, and a right click opens the room
 menu with Go to this room, the views (Room view, Nearby view, Whole map, Face north) and the map (Find a room…,
 Go through, Discovery mode, Exit lines inside places). The large map shows the same map larger over the world;
 the keys still play while it is open.

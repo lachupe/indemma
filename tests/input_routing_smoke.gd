@@ -453,6 +453,13 @@ func escape_order(console: ConsolePanel) -> void:
 		"and the camera looks at the character: %s, the figure at %s" % [app.rig.focus, app.actor.global_position])
 	check(minimap.pan == Vector2.ZERO, "and recentres the panned minimap: %s" % minimap.pan)
 	check(not app.first_person, "and stays in the map view")
+	app.rig.pan(Vector2(100.0, 0.0))
+	await settle(3)
+	check(app.hud.quick.is_visible_in_tree() and "Reset view" in app.hud.quick.drawn_labels(), "panning offers Reset view")
+	app.hud.quick.press("Reset view")
+	await settle(3)
+	check(app.rig.follow_enabled and app.rig.follow_target == app.actor and app.hud.quick.entry_of("Reset view") == null,
+		"Reset view restores follow and leaves the quick bar")
 
 	# 4. The first-person pointer: Escape frees it, and a left click on the world then does not take it.
 	await send(KEY_V, 86, KEY_NONE, false, false, true)

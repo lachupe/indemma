@@ -254,16 +254,16 @@ func walk(args: String, ghost: bool) -> String:
 		navigator.move_key(direction, ghost)
 	return ""
 
-## #view next|prev|first|third|high.
 func view(args: String) -> String:
 	match args.strip_edges().to_lower():
+		"reset": camera_controller.reset_view()
 		"next": camera_controller.cycle_view(1)
 		"prev", "previous": camera_controller.cycle_view(-1)
 		"high": camera_controller.focus_room()
 		"oblique": camera_controller.oblique_view()
 		"third": camera_controller.third_person()
 		"first": camera_controller.first_person_view()
-		_: return "next, prev, first, third, high or oblique"
+		_: return "next, prev, first, third, high, oblique or reset"
 	return ""
 
 ## #turn left|right: a quarter turn of the orbit camera, eased (FEAT.292).

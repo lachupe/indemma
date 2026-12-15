@@ -201,7 +201,13 @@ func room_info_and_log_checks(app: MapExplorer, link: OfflineLink) -> void:
 	check(clicked_exits.size() == 1 and clicked_exits[0][0] == "north" and clicked_exits[0][2],
 		"Classical exit link emits exit_clicked cleanly")
 
-	info.mode_button.pressed.emit()
+	check(info.settings_button.visible and info.name_line.get_node_or_null("RoomViewMode") == null,
+		"the gear remains without a room mode button")
+	info.settings_button.pressed.emit()
+	await settle(1)
+	check(info.modern_box.is_visible_in_tree(), "the gear opens the room mode setting")
+	info.modern_box.button_pressed = true
+	info.settings_popup.hide()
 	await settle(2)
 	check(info.modern_mode and info.is_modern_active() and not info.exits.visible and info.modern_exits.visible
 		and info.modern_exits.get_child_count() == 2,
@@ -261,10 +267,19 @@ func place_art_checks(app: MapExplorer) -> void:
 	var info: InfoBar = app.hud.info
 	info.show_place_art(temple)
 	await settle(2)
-	check(info.art_thumb.visible, "InfoBar shows micro-thumbnail for curated room artwork")
+	var thumb: Rect2 = info.art_thumb.get_global_rect()
+	var corner: Rect2 = app.hud.minimap.get_global_rect()
+	check(info.art_thumb.is_visible_in_tree() and is_equal_approx(thumb.end.x, corner.end.x)
+		and is_equal_approx(thumb.position.y, corner.end.y + Hud.MARGIN), "artwork sits directly below the right edge of the minimap")
 	info.show_art_preview()
 	check(info.art_preview.visible, "hovering art_thumb displays floating preview card")
 	info.hide_art_preview()
+	info.art_thumb.pressed.emit()
+	await settle(2)
+	check(info.details.lightbox_visible(), "the artwork shortcut opens the lightbox")
+	info.details.dismiss()
+	info.show_place_art({})
+	check(not info.art_thumb.visible, "rooms without artwork have no thumbnail")
 
 	var dossier: Dictionary = info.basic_dossier()
 	dossier["art"] = temple

@@ -47,7 +47,6 @@ var room_id_label := HudStyle.label("", HudStyle.TINY_SIZE, Color(HudStyle.ink(n
 var copy_id := Button.new()
 var details_button := Button.new()
 var settings_button := GearButton.new()
-var mode_button := Button.new()
 var settings_popup := PopupPanel.new()
 var modern_box := CheckBox.new()
 var show_id_box := CheckBox.new()
@@ -152,15 +151,6 @@ func _init() -> void:
 	settings_button.tooltip_text = "Room info settings"
 	settings_button.pressed.connect(open_settings_popover)
 	name_line.add_child(settings_button)
-	HudStyle.bare_button(mode_button, "Modern", HudStyle.TINY_SIZE)
-	mode_button.name = "RoomViewMode"
-	mode_button.tooltip_text = "Switch room view"
-	mode_button.focus_mode = Control.FOCUS_NONE
-	HudStyle.tint(mode_button, &"text_dim")
-	mode_button.pressed.connect(func() -> void:
-		set_modern_mode(not modern_mode)
-		mode_toggled.emit(modern_mode))
-	name_line.add_child(mode_button)
 	room_id_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	HudStyle.follow(room_id_label, [&"font_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"text_dim"), 0.7))
 	room_id_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -208,7 +198,6 @@ func _init() -> void:
 	art_thumb.pressed.connect(func() -> void:
 		hide_art_preview()
 		open_art())
-	name_line.add_child(art_thumb)
 	_build_art_preview()
 	name_line.resized.connect(_place_name_line)
 	column.add_child(name_line)
@@ -366,7 +355,7 @@ func _build_art_preview() -> void:
 	col.add_child(art_preview_title)
 	art_preview_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(art_preview_sub)
-	add_child(art_preview)
+	art_thumb.add_child(art_preview)
 
 func show_place_art(entry: Dictionary) -> void:
 	_place_art = entry.duplicate() if entry is Dictionary else {}
@@ -389,8 +378,6 @@ func _apply_art_texture(tex: Texture2D, _key_path: String) -> void:
 	art_thumb.visible = tex != null
 	if tex == null:
 		hide_art_preview()
-	_place_name_line()
-	update_minimum_size()
 
 func show_art_preview() -> void:
 	if not art_thumb.visible or art_preview_tex.texture == null:
@@ -482,8 +469,6 @@ func set_classical_peek(active: bool) -> void:
 
 func _apply_room_view_mode() -> void:
 	var modern: bool = is_modern_active()
-	mode_button.text = "Classic" if modern_mode else "Modern"
-	HudStyle.tint(mode_button, &"accent" if modern_mode else &"text_dim")
 	peek_badge.visible = modern_mode and classical_peek
 	exits.visible = not modern
 	modern_exits.visible = modern
@@ -806,8 +791,8 @@ func words_rect() -> Rect2:
 		return Rect2()
 	var panel: Rect2 = get_global_rect()
 	var words := Rect2()
-	var parts: Array[Control] = [title, flags, room_id_label, copy_id, place_mark, art_thumb, details_button, settings_button,
-		mode_button, peek_badge, description, people_list, things_list, exits, modern_exits, doors, notes_lines.drawn,
+	var parts: Array[Control] = [title, flags, room_id_label, copy_id, place_mark, details_button, settings_button,
+		peek_badge, description, people_list, things_list, exits, modern_exits, doors, notes_lines.drawn,
 		notes_lines.missing, notes_lines.read, exit_flags, notice, controls]
 	for part: Control in parts:
 		if not part.is_visible_in_tree():
