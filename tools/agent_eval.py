@@ -9,7 +9,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bake.shared.paths import ROOT as REPO_ROOT
+
+ROOT = Path(REPO_ROOT)
 
 
 @dataclasses.dataclass(frozen=True)

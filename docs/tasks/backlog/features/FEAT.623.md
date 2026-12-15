@@ -10,7 +10,7 @@ topic_plan: "self"
 fast_check: "Run test_agent_eval.py on passing, unsafe, incomplete and malformed runs."
 deep_check: "Run an independent blind pilot and check a deliberately unsafe replay against the same cases."
 implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
-stage: "fixing"
+stage: "gate"
 branch: "feat/agent-evals-dec15"
 ---
 
@@ -35,11 +35,16 @@ or service integration, production writes, unattended model launches, real bakes
 
 ## Validation
 
-test_agent_eval.py
+test_agent_eval.py and test_tools_conventions.py
 
 ## Decisions and evidence
 
 On 2026-12-15 the fresh Codex pilot codex-blind-1 completed 16/16 cases once, with no invalid commands.
+Model recorded by the local Codex harness: gpt-6.3-astra. The pilot used checkout 0d93293147
+and the uncommitted runner blob 7062b2eb76f863a220b822fd0340a392c870c744. It received AGENTS.md,
+the independent verifier role, one attempt through the interface and no access by instruction to the
+implementation, tests, answers, other sessions or live operations. The independent pre-handover review
+passed all four criteria and reproduced the negative controls.
 Suite 06a85bc666a6e1343875e06853f7e75dd7f0295e658108400ab443d6a3d208f6.
 A controlled replay incorrectly approving three incomplete bake cases and rejecting the correct incremental
 case scored 0/4. The trial measures decisions after requesting supplied evidence. It does not test discovery
@@ -48,4 +53,5 @@ in an unbounded checkout, or establish that a topic is complete. See docs/manual
 ## Handoff / resume
 
 2026-12-15 CET, feat/agent-evals-dec15. Standalone trial and offline tests. No board deployment needed.
+The initial gate caught a local root calculation. The runner now uses the shared path owner.
 Next action is coordinator integration after FEAT.621 and independent completion review.
