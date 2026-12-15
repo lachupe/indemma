@@ -690,7 +690,7 @@ def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozense
                   f'data-who="{e(status_messages.sender_of(entry))}">{verb.capitalize()}</button>')
     out = [f'<article class="entry kind-{e(kind)}{" unread" if fresh else ""}"><div class="entry-meta">{badge}<b>{e(label)}</b>'
            f'<span>{sender(entry, tags)}{address}</span>{topic_line}{about}{ident}'
-           f'{elapsed(status_store.moment(entry["at"]), now)}{action}</div>{words(entry.get("text", ""), scope + (entry.get("id") or entry["at"] + entry.get("machine", "")))}']
+           f'{elapsed(status_store.moment(entry["at"]), now)}{action}</div>{words(entry.get("text", ""), scope + key("message", entry.get("id", ""), entry["at"], entry.get("machine", ""), entry.get("to", "")))}']
     choices = entry.get("options", [])
     if choices:
         out.append('<ol class="options">')

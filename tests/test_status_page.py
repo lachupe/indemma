@@ -81,6 +81,12 @@ class Page(unittest.TestCase):
         self.assertIn('<form class="inline" data-parent="m9" data-kind="reply"', text)
         self.assertNotIn('class="inline"', status_page.page({**board(), "events": [ask]}, NOW))
 
+    def test_legacy_multi_recipient_messages_have_unique_disclosure_ids(self):
+        event = {"kind": "message", "machine": "one", "at": "2026-12-09T11:00:00Z", "id": "legacy", "text": "Long message " * 100}
+        text = status_page.page({**board(), "events": [{**event, "to": "first"}, {**event, "to": "second"}]}, NOW)
+        ids = re.findall(r' id="([^"]+)"', text)
+        self.assertEqual(len(ids), len(set(ids)))
+
     def test_words_from_an_event_are_shown_as_text_never_as_markup(self):
         said = "<script>alert(1)</script>"
         machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s1", "name": said}]}]
