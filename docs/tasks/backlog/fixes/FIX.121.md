@@ -5,12 +5,10 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 legacy_id: "FIX.121"
-owner: "Caves track session"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "804-879"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
+owner: "unassigned"
 ---
 
 # FIX.121 Tall falls outdoors: a flat-topped table with sheer straight faces

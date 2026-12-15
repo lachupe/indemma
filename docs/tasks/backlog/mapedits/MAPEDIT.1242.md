@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "498a34e20b07ded98564e3dc00d6a103"
 requested_at: "2026-11-26T21:42:37Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.794"
 ---
 
 # MAPEDIT.1242 — exit north has no walls, only an arch

@@ -8,9 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "377296a27771b276bb7f638bdeea11e3"
 requested_at: "2026-11-20T00:01:21Z"
-stage: "fixing"
-branch: "mapedit/land-200-200-1201"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.798"
 ---
 
 # MAPEDIT.1105 — the bridge needs some landing into the room it goes in. Right now it just hangs there

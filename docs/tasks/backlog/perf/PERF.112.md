@@ -1,13 +1,11 @@
 ---
 id: "PERF.112"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "perf/near-stream-dec15"
 ---
 
 # PERF.112 — Share frame time fairly between loaded models, rooms and nearby terrain
@@ -138,3 +136,7 @@ unused time. Keep measuring completion separately. The one-second play sample re
 wait_frames, wait_queue and stream_over_us. Check continuous demand and the zero cap in
 frame_budget_smoke, plus the room, side, ring and model smoke tests. Live traffic,
 GPU presentation and progress after walking into Bree remain unverified.
+
+## Current work 2026-12-15
+
+Frame scheduling merged in `36ab3d552e`. Performance still needs the on-foot and return trips through Bree to check queue fairness, latency and visible progress.

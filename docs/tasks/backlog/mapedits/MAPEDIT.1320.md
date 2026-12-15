@@ -5,10 +5,8 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "cities-icons"
-stage: "fixing"
-branch: "fix/sentry-box-93651"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+owner: "unassigned"
+covered_by: "FIX.797"
 ---
 
 # MAPEDIT.1320 — 93651 Inside a Small Stone Building (the sentry box on the Road to Tharbad): Stonewatch_Tower, not a timbered house

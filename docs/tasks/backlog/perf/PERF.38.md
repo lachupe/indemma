@@ -6,8 +6,6 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "perf/38-far-rings-merged"
 ---
 
 # PERF.38 — A light land-shader variant for the live outer rings: one-tap de-tiling, normals per pixel from the heights, no bump (Terrain3D's lightweight shader)
@@ -93,3 +91,7 @@ never relearned. Rows: live_far gpu 47.90 ms, baked_far 45.13 ms (the far rings 
 Next action: the coordinating session reviews the merge; then the quick gate's record stands for landing.
 Blockers / unverified: the far look at 500 and 1500 (the user's eye); Forward+ and the desktop's GPU; the 2-3 ms gain at
 play zoom only (the far rings are small there).
+
+## Current work 2026-12-15
+
+The combined ring work merged in `fb33ab0f99`. Check the views at 500 and 1500 and measure Forward+ GPU cost at play zoom with PERF.37.

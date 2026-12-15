@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "82f51062428b39d06825566ceb6afed8"
 requested_at: "2026-11-28T00:26:14Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1260 — the arrow down disappeared below the rock, most of the time, because the exit from D did not reach o
@@ -138,3 +136,7 @@ Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1260.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Recheck 2026-12-15
+
+The linked work is closed. Recheck this room against the original feedback before deciding if it needs another fix.

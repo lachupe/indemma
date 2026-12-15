@@ -5,9 +5,7 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.346"]
-owner: "Release train"
-stage: "gate"
-branch: "fix/821-start-round1"
+owner: "unassigned"
 ---
 
 # PERF.18 — shader compiles in play: close the warm-up's gaps
@@ -75,3 +73,7 @@ the first body's frame is about a second. Numbers and the proposed fix: PERF.52,
 The figure previews' share: FigureStage (no MSAA, a figure shown once its pipelines are through) and CompileWait (the
 warm-up's "compiled" rule, one owner) landed with PERF.52; Medieval_Woman's kind added to the held set; a check that
 every player body's kinds are held. The tour's "no pipeline after the start" is not measured here: PERF.18 stays open.
+
+## Current work 2026-12-15
+
+The held set changed in `d46b1dad68` and `8d093aa866`. Compare the older `perf/18-warm-gaps` work against those changes before taking it up. The warm-cache tour must still account for every compile in play.

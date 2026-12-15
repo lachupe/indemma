@@ -1,13 +1,11 @@
 ---
 id: "PERF.24"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "perf"
 renamed_from: []
-owner: "Release train"
-stage: "gate"
-branch: "perf/24-render-scale"
+owner: "unassigned"
 ---
 
 # PERF.24 — dynamic resolution: the render scale follows the frame time (a switch)
@@ -113,3 +111,7 @@ Implemented: the owner, the rule, the switch (off), the stamp without the live s
 Validation: M-a (above); smokes and quick gate pending
 Next action: M-b on the test machine; M-c and the look on the laptop
 Blockers / unverified: one unexplained 19 ms reading of the viewport's CPU at one of three first FSR changes; held time +1.4 ms on that frame; watched in M-b (D-FSR); 4K; the laptop
+
+## Current work 2026-12-15
+
+The dynamic scale switch merged in `9adeb4c487`. Compare the on and off tours, including the first scale change, a steady camera and the laptop run.

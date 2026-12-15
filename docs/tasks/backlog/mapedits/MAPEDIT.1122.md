@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6dd11dce85a627f9a40adbf6583e20f5"
 requested_at: "2026-11-20T00:23:09Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.797"
 ---
 
 # MAPEDIT.1122 — this should be elven place

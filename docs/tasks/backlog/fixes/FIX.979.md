@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-stage_note: "filed from the secret-doors picture check 2026-12-07; for a worker"
 ---
 
 # FIX.979 — 10991 A Dirty Cabin: the secret exit east to 10995 A Small Footpath shows an open gap with sky in both states
@@ -35,3 +33,7 @@ Capture 10991 and 10995 in both states (FIX.980's set-up), judge the whole room.
 Updated: 2026-12-07
 Next action: a worker finds why the east side is an open gap in both states.
 Blockers / unverified: none
+
+## Current work 2026-12-15
+
+The earlier entry filed the open gap for investigation. Compare 10991 and 10995 with the secret found and unfound before choosing a repair.

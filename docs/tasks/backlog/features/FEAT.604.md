@@ -6,8 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Bake reshaping"
-stage: "fixing"
-stage_note: "Bake reshaping to verify interrupted 7p reuses completed tiles and matches a clean run."
 ---
 
 # FEAT.604 — Split stage 2 into independently resumable release steps

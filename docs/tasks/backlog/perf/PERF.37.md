@@ -6,8 +6,6 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "perf/38-far-rings-merged"
 ---
 
 # PERF.37 — Land rings as hollow squares: no coarser ring rasterised and discarded under the finer one (Terrain3D's ring meshes)
@@ -75,3 +73,7 @@ Validation: tests/land_rings_smoke.gd green (every snap offset, both ring 0 form
 Next action: once feat/split runs on a current store: the probe A-B (frame_cost_probe at play zoom and --zoom=1500, two
 commits), the tour for the record, one pair of off-screen pictures as a zero diff; quick gate.
 Blockers / unverified: the gain; map tests on the branch (feat/split's store record names a world pack gone from the store).
+
+## Current work 2026-12-15
+
+The combined ring work merged in `fb33ab0f99`. Compare play and distant views with matching world data and measure the gain with PERF.38.

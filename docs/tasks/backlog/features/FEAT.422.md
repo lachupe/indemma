@@ -5,9 +5,7 @@ status: "open"
 priority: "P2"
 area: "release"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
-branch: "fix/821-start-round1"
+owner: "unassigned"
 ---
 
 # FEAT.422 — Release build: the first start compiles shaders for minutes behind a black screen; show progress
@@ -42,3 +40,7 @@ Implemented: nothing yet
 Validation: none
 Next action: after FIX.720: measure the second start; then show the warm-up progress on the start screen
 Blockers / unverified: none
+
+## Current work 2026-12-15
+
+The warm start path merged in `d46b1dad68`. Check progress on first start and measure repeat shader compilation on the same machine before deciding what remains.

@@ -6,8 +6,6 @@ priority: "P2"
 area: "bake/pits"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.550 — High Ledge 8604: an unsaid closed hollow 5.7 deep after the trivial-1115 map edits

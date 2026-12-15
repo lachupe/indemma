@@ -6,8 +6,6 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "perf/81-layout-by-key"
 ---
 
 # PERF.84 — MapLayout reads rooms and spaces by key, lazily
@@ -85,3 +83,7 @@ Not done: frames, places, doors and the rest (~135 MB static) by key: ~250 call 
 places.local 26) and the bake's layout pipeline writes the same objects; next to the laptop's ~7 GB of freed-but-kept heap
 (PERF.2) it is the smaller cut.
 Next action: the rest of the per-key reader only if a measured start still shows the layout; malloc_trim (PERF.2) first.
+
+## Current work 2026-12-15
+
+The first layout change merged in `08b2228942`. Measure layout memory after the heap work in PERF.2 before deciding which remaining tables to read by key.

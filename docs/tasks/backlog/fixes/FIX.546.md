@@ -6,9 +6,6 @@ priority: "P2"
 area: "bake/sides"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-branch: "fix/green-banks-546"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.546 — Green banks as default room separators between open rooms

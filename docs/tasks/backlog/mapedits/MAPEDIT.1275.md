@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5f8278ca026032bf04c00ac508f6e411"
 requested_at: "2026-11-28T00:48:14Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.798"
 ---
 
 # MAPEDIT.1275 — too few trees for the forest

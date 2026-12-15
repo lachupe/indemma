@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d319c3c8cbf85d4a4156c9104a3825a1"
 requested_at: "2026-11-23T00:13:31Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.798"
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this

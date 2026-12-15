@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.729 — 118889: its side passage sits behind a rock overhang since the s1129q shell changes (B1/B2/FIX.655)

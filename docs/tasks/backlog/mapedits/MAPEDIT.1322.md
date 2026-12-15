@@ -9,9 +9,7 @@ owner: "unassigned"
 request_id: "971eef0a15f1ffbfc7636a631d7922e6"
 requested_at: "2026-12-01T20:32:07Z"
 landed: "9035bd75911a 2026-12-03"
-stage: "fixing"
-branch: "fix/mapedit-1322-north"
-stage_note: "verification 2026-12-03: failed, see the record"
+covered_by: "FIX.793"
 ---
 
 # MAPEDIT.1322 — there is no exit north

@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "426e15251987c904893ab5d24bf8e7e7"
 requested_at: "2026-11-18T22:28:08Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.797"
 ---
 
 # MAPEDIT.1000 — countless bones and skills, moaaar!

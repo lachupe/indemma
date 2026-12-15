@@ -1,13 +1,11 @@
 ---
 id: "PERF.118"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "perf/near-stream-dec15"
 ---
 
 # PERF.118 — Reuse locally popular models and predict reads along the next exits
@@ -37,3 +35,7 @@ background starts. KitLoad records real returns, misses and pending callback age
 counts visible replacements ready to draw. See [trace fields](../../../current/performance.md#reading-the-play-trace).
 The warmer checks cover changing routes, pressure, priority, score limits and invalidation.
 The loader checks count repeated misses. Return timing, on-foot Bree and live play remain open.
+
+## Current work 2026-12-15
+
+Model read-ahead merged in `36ab3d552e`. Check live demand, repeated reads and model latency on the Bree walk and return with Performance.

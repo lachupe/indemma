@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a3723ff7ff55854835c0be7e32dca69f"
 requested_at: "2026-11-28T01:02:32Z"
-stage: "fixing"
-branch: "caves/b10a-opening-spot@6f4e4b192451c4f29abc50f20b41d288b9ad82e6"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1285 — the exits up/down plate to the east of me is flickering. You can see part of the piece
@@ -134,8 +131,13 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 ## Root cause (2026-12-02)
 
-Covered by FIX.795, FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+Covered by FIX.795.
+Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
 
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1285.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Recheck 2026-12-15
+
+The linked work is closed. Recheck this room against the original feedback before deciding if it needs another fix.

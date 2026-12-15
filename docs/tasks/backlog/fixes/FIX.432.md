@@ -6,8 +6,6 @@ priority: "P1"
 area: "rooms/exits"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.432 — The exit out of 5532 is unrecognisable: only some rock on the ground
