@@ -267,6 +267,7 @@ func build_rings() -> void:
 		mesh.custom_aabb = AABB(Vector3(-extent / 2.0, -REACH, -extent / 2.0), Vector3(extent, REACH * 2.0, extent))
 		var material := ShaderMaterial.new()
 		material.shader = SHADER
+		material.set_shader_parameter("atlas_amount", atlas_amount)
 		LandBind.ring(material, spacing, LandRingsScript.coarse(index), extent / 2.0,
 			SKIRT_FINE if index == 0 else minf(spacing * 1.5, SKIRT_MOST), index == 0)
 		material.set_shader_parameter("ring0_step", spacing / float(_ring0_sub))
@@ -985,6 +986,15 @@ func take_ground(input: GroundInput) -> void:
 	ways._ground_key = "" if input == null or input.layout == null else SecretWays.offsets_key_for(input.catalogue, input.layout)
 	if input != null and _horizon != null:
 		seek_base(_horizon.making_table())
+
+var atlas_amount: float = 0.0
+
+func set_atlas_amount(amount: float) -> void:
+	if is_equal_approx(amount, atlas_amount):
+		return
+	atlas_amount = amount
+	for each: ShaderMaterial in materials:
+		each.set_shader_parameter("atlas_amount", amount)
 
 var area_amount: float = 0.0
 

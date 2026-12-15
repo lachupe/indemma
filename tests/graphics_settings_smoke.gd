@@ -551,12 +551,19 @@ func check_menu() -> void:
 	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "dim", "scale", "dynamic_scale",
 		"textures", "characters", "full_textures", "warm", "atmosphere", "land_light", "shadows", "cascades", "tree_shadows",
 		"ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill",
-		"props", "trees", "clouds", "water", "features", "barrier", "land", "land_mesh", "fine"],
+		"props", "trees", "clouds", "water", "features", "barrier", "land", "land_mesh", "fine", "atlas"],
 		"its rows: %s" % str(dialog.pickers.keys()))
 	dialog.path = PATH
 	dialog.running.clear()
 	dialog.refresh()
 	check(not dialog.restart_line.visible, "nothing changed: no restart line")
+	check(dialog.selected("atlas") == false and not GraphicsSettings.atlas_in(PATH), "atlas starts off")
+	dialog.picked("atlas", 1)
+	dialog.refresh()
+	check(dialog.selected("atlas") == true and GraphicsSettings.atlas_in(PATH) and not dialog.restart_line.visible,
+		"atlas auto persists and needs no restart")
+	dialog.picked("atlas", 0)
+	check(not GraphicsSettings.atlas_in(PATH), "atlas switches off again")
 	var full: OptionButton = dialog.pickers["full_textures"]
 	var was: int = full.selected
 	var other: int = 1 - was if full.item_count == 2 else was

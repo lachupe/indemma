@@ -28,6 +28,7 @@ const WATER_KEY: String = "water"
 const WATER_CHOICES: Array[String] = ["plain", "low", "high"]
 const WATER_DEFAULT: String = "low"
 const WATER_SSR_STEPS: Dictionary[String, int] = {"plain": 0, "low": 16, "high": 32}
+const ATLAS_KEY: String = "atlas"
 const GROUND_FINE_KEY: String = "ground_fine"
 const GROUND_FINE_DEFAULT: bool = true
 const DYNAMIC_SCALE_KEY: String = "dynamic_scale"
@@ -287,6 +288,17 @@ static func live_land_features() -> bool:
 
 static func write_land_features(on: bool, path: String = CFG) -> bool:
 	return store(LAND_FEATURES_KEY, on, path)
+
+static func atlas_in(path: String = CFG) -> bool:
+	var value: Variant = stored(ATLAS_KEY, false, path)
+	return value is bool and value
+
+static func live_atlas() -> bool:
+	var value: Variant = live(ATLAS_KEY, false)
+	return value is bool and value
+
+static func write_atlas(on: bool, path: String = CFG) -> bool:
+	return store(ATLAS_KEY, on, path)
 
 static func ground_fine_in(path: String = CFG) -> bool:
 	var value: Variant = stored(GROUND_FINE_KEY, GROUND_FINE_DEFAULT, path)

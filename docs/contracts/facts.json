@@ -11288,6 +11288,27 @@
    "state": "settled"
   },
   {
+   "id": "camera.atlas_amount",
+   "sees": "how far the distant terrain palette blends in for the visible world frame at the effective zoom",
+   "stage": "runtime: camera",
+   "owner": "src/runtime/app/camera_controller.gd:atlas_amount",
+   "record": "Graphics atlas preference, default off",
+   "readers": [
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/world/world_terrain.gd",
+    "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/map_areas_smoke.gd",
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/map_areas_smoke.gd checks both terrain materials and the frame transition at a fixed zoom",
+   "ticket": "FEAT.626",
+   "state": "settled"
+  },
+  {
    "id": "camera.high_framing",
    "sees": "the selectable High View camera framing preset (Classic north vs Oblique 3/4 pitch, zoom and diagonal yaw) and its persistence",
    "stage": "runtime: camera",
