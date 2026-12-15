@@ -28,18 +28,21 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_floor_maps() -> void:
+	var catalogue := MapCatalogue.new()
 	var params: Dictionary = {"floor_kind": 2}
 	var maps: Dictionary[String, Texture] = {}
-	RoomAttach.bind_floor_maps(maps)
-	var plain := RoomAttach.ground_material(GroundProducer.LAND, params) as ShaderMaterial
+	RoomAttach.bind_floor_maps(catalogue, maps)
+	var plain := RoomAttach.ground_material(catalogue, GroundProducer.LAND, params) as ShaderMaterial
 	check(plain.get_shader_parameter("floor_grain_on") != true, "missing ground pack keeps ordinary floors")
 	if RenderPath.method() == "gl_compatibility":
 		return
 	for key: String in LandTable.GROUND_MAPS:
 		maps[key] = Texture2DArray.new()
-	RoomAttach.bind_floor_maps(maps)
-	var street := RoomAttach.ground_material(GroundProducer.LAND, params) as ShaderMaterial
-	var river := RoomAttach.ground_material(GroundProducer.WATER, params) as ShaderMaterial
+	RoomAttach.bind_floor_maps(catalogue, maps)
+	var street := RoomAttach.ground_material(catalogue, GroundProducer.LAND, params) as ShaderMaterial
+	var other := RoomAttach.ground_material(MapCatalogue.new(), GroundProducer.LAND, params) as ShaderMaterial
+	check(other.get_shader_parameter("floor_grain_on") != true, "floor scans stay with the map that supplied them")
+	var river := RoomAttach.ground_material(catalogue, GroundProducer.WATER, params) as ShaderMaterial
 	check(street.get_shader_parameter("floor_grain_on") == true, "room streets enable the installed scans")
 	for key: String in maps:
 		check(street.get_shader_parameter(key) == maps[key], "the floor shares the world's %s" % key)
@@ -51,8 +54,8 @@ func check_floor_maps() -> void:
 			"valid layer and nonzero colour reference for %s" % key)
 	check(params == {"floor_kind": 2} and street.get_shader_parameter("floor_kind") == 2, "drawing preserves room floor facts")
 	maps.clear()
-	RoomAttach.bind_floor_maps(maps)
-	plain = RoomAttach.ground_material(GroundProducer.LAND, params) as ShaderMaterial
+	RoomAttach.bind_floor_maps(catalogue, maps)
+	plain = RoomAttach.ground_material(catalogue, GroundProducer.LAND, params) as ShaderMaterial
 	check(plain.get_shader_parameter("floor_grain_on") != true, "resetting the pack clears the floor treatment")
 
 func check_vocabulary() -> void:

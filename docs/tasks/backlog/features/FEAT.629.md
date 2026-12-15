@@ -64,6 +64,10 @@ The earth is the clearest improvement. Submit the material change with the exist
 
 Room materials passed 202 checks on the default path and 192 on headless Compatibility. Mobile drew all 50 shaders off screen, 91 checks. The full Compatibility draw run hit the chosen 250-second limit without logging a shader error. The headless Compatibility parse passed all 91 checks. Compared all 45 file variants from `tools/shader_inputs.py` with the parent of 8314a543e0 after preprocessing and ignoring whitespace (`compare_gl.py` and `compare_gl.log` beside the capture script). Compatibility had zero changed variants. Only `terrain_land.gdshader` changed on Mobile and Forward+.
 
+The targeted Compatibility draw passed all three checks with the real OpenGL driver (`terrain-gl_compatibility/godot.log` beside the capture script). The full suite timeout remains separate.
+
+The first package gate rejected a global texture cache under ARCH.27. The world now hands the validated texture references to its own catalogue on configuration, including when reusing existing terrain rings. Rooms read their own catalogue during attachment. The material test checks that a second catalogue stays independent. The shader is unchanged.
+
 ## Handoff / resume
 
-2026-12-15 Europe/Berlin. Candidate on feat/ground-material-dec15. First user look and independent verification remain open. Check the fallback on a live Compatibility renderer when available. Snow, special culture floors, a dedicated gravel road and actual mobile hardware were outside the Bree comparison.
+2026-12-15 Europe/Berlin. Candidate on feat/ground-material-dec15. First user look and independent verification remain open. Snow, special culture floors, a dedicated gravel road and actual mobile hardware were outside the Bree comparison.

@@ -58,6 +58,7 @@ var ring0_tiles: Node3D = null
 var _followed := Vector2.INF
 var way_out := Vector2.INF
 var _land_catalogue: MapCatalogue
+var _ground_maps: Dictionary[String, Texture] = {}
 var _hidden_key := Vector3i(-1, -1, -1)
 var stats: Dictionary = {}
 
@@ -128,6 +129,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	FrameBudget.begin(&"terrain.rings")
 	if rings.is_empty():
 		build_rings()
+	RoomAttach.bind_floor_maps(window.catalogue, _ground_maps)
 	FrameBudget.end(&"terrain.rings")
 	bound = []
 	bound.append_array(materials)
@@ -256,8 +258,7 @@ func build_rings() -> void:
 	Prof.begin("terrain.build_rings")
 	var started: int = Time.get_ticks_msec()
 	var vertices: int = 0
-	var ground_maps: Dictionary[String, Texture] = ground_surface_maps()
-	RoomAttach.bind_floor_maps(ground_maps)
+	_ground_maps = ground_surface_maps()
 	_ring0_sub = ring0_sub_of(GraphicsSettings.live_land_mesh())
 	for index: int in range(LandRingsScript.LEVELS):
 		var spacing: float = LandRingsScript.spacing(index)
@@ -272,7 +273,7 @@ func build_rings() -> void:
 		LandBind.ring(material, spacing, LandRingsScript.coarse(index), extent / 2.0,
 			SKIRT_FINE if index == 0 else minf(spacing * 1.5, SKIRT_MOST), index == 0)
 		material.set_shader_parameter("ring0_step", spacing / float(_ring0_sub))
-		LandBind.ground([material], ground_maps)
+		LandBind.ground([material], _ground_maps)
 		var ring := MeshInstance3D.new()
 		ring.name = "Ring%d" % index
 		ring.mesh = mesh
