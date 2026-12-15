@@ -456,6 +456,12 @@ Codex, Claude, prclaude and Antigravity independently for workers and coordinato
 a profile. Save priorities to route future starts to the first eligible profile. This leaves active jobs,
 the designated coordinator and custom coordinator commands alone. An exhausted list waits for capacity.
 
+On **Workers**, use **Save account limits** separately from priorities. Parallel counts active managed workers.
+Starts and distinct topics count over the last five hours, including failed starts. At the topic cap, existing
+topics can continue. Zero parallel, starts or topics pauses the profile. Blank starts or topics add no cap.
+Blank reserve uses the global percentage. Changes affect future worker starts only. Manual sessions share
+provider quota and observed external workers count toward the global parallel limit. Laptop work Claude stays manual.
+
 The service refreshes usage every ten minutes. Run `tools/status.py capacity` for a fresh local check.
 Claude and prclaude use separate accounts and require weekly and five-hour readings. Weekly-only readings
 allow one worker. Unknown or stale readings block new starts. The default reserve is 20%. Failed workers

@@ -61,6 +61,63 @@ class Workers(unittest.TestCase):
         data["settings"]["limit"] = 0
         self.assertIsNone(choose())
 
+    def test_account_controls_and_revision(self):
+        providers = workers.status_providers
+        limits = {name: dict(providers.WORKER_LIMITS) for name in providers.LABELS}
+        action = dict(action="allowances", revision=0, allowances=limits)
+        for key, bad in (("parallel", 3), ("parallel", None), ("starts", -1), ("topics", False), ("reserve", 101)):
+            limits["codex"][key] = bad
+            self.assertEqual(workers.control(action)[0], 400)
+            limits["codex"][key] = providers.WORKER_LIMITS[key]
+        limits["codex"].update(parallel=0, starts=4, topics=2, reserve=5)
+        self.assertEqual(workers.control(action)[0], 200)
+        self.assertEqual(workers.control(action)[0], 409)
+        data = workers.read()
+        self.assertNotIn("routing", data)
+        self.assertEqual(data["allowances"], limits)
+        self.assertIsNone(workers.admission(data, self.capacity, self.now, 40)[0])
+        panel = status_page.status_worker_ui.panel(dict(workers=data), True)
+        self.assertIn('data-account="codex" aria-label="Codex Starts / 5h" value="4"', panel)
+        self.assertIn("Save account limits", panel)
+        self.assertIn("Queue worker", panel)
+
+    def test_account_fallback_topics_and_expiry(self):
+        providers = workers.status_providers
+        limits = {name: dict(providers.WORKER_LIMITS) for name in providers.LABELS}
+        limits["codex"].update(parallel=1, starts=2, topics=1, reserve=5)
+        data = dict(workers.read(), allowances=limits, routing=dict(workers=["codex", "claude"], coordinator=["codex"]))
+        self.capacity["codex"]["windows"]["weekly"]["used"] = 90
+        def choose(topic, active=()):
+            return providers.choose(data, "workers", self.capacity, self.now, active, topic)
+        job = dict(provider="codex", topic="Doors", started=self.now-100, state="reviewed")
+        data["jobs"].append(job)
+        self.assertEqual(choose("Doors"), "codex")
+        self.assertEqual(choose("Walls"), "claude")
+        self.assertEqual(choose("Doors", [job]), "claude")
+        self.assertIsNone(providers.choose(data, "coordinator", self.capacity, self.now))
+        data["jobs"].append(dict(job, failed=True, finished=self.now-1000, started=self.now-1500))
+        self.assertEqual(choose("Doors"), "claude")
+        self.now += workers.WINDOW
+        for window in self.capacity["codex"]["windows"].values():
+            window.update(at=self.now, reset=self.now+3600)
+        self.assertEqual(choose("Walls"), "codex")
+
+    def test_topic_limit_skips_blocked_head(self):
+        self.board["goals"] = self.board["goals"].replace("FIX.1, FIX.2", "FIX.1") + "| Walls | FIX.2 | Team |\n"
+        self.assertEqual(workers.control(self.queue, self.board)[0], 200)
+        self.assertEqual(workers.control(dict(self.queue, topic="Walls", ticket="FIX.2", revision=1), self.board)[0], 200)
+        with workers.locked() as data:
+            data["allowances"] = {n: dict(workers.status_providers.WORKER_LIMITS, topics=1)
+                                  for n in workers.status_providers.LABELS}
+            data["jobs"].append(dict(state="reviewed", provider="codex", topic="Walls", started=self.now-60))
+        with patch.object(workers.status_service, "health", return_value=dict(automatic_wake=True, state="online")), \
+                patch.object(workers, "board_at", return_value=self.board), \
+                patch.object(workers.shutil, "disk_usage", return_value=type("Disk", (), {"free": 50e9})), \
+                patch.object(workers, "launch") as start:
+            workers.tick(self.root, self.capacity)
+            self.assertEqual(start.call_args.args[1]["ticket"], "FIX.2")
+            self.assertIn("Topic limit", workers.read()["jobs"][0]["hold"])
+
     def test_missing_window_and_running_reservations(self):
         data = workers.read()
         data["settings"]["limit"] = 2

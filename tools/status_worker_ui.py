@@ -44,7 +44,7 @@ def limits(value, now):
     for period in ("5h", "weekly"):
         sample = value.get("windows", {}).get(period)
         if not sample or sample["reset"] <= now:
-            fields.append(f"{period} —")
+            fields.append(f"{period} unknown")
             continue
         reset = time.strftime("%d %b %H:%M %Z", time.localtime(sample["reset"]))
         age = int(max(0, now - sample["at"]) / 60)
@@ -68,7 +68,7 @@ def providers(data, live, now, run):
         value = capacity.get(name, {})
         why = status_providers.available(name, value, reserve, now) if value else "Checking usage"
         model = status_providers.model(name, value)
-        out.append(f'<div class="provider"><div><b>{title}</b> · {e(why or "Available")}<div class="dim">{e(model)}</div>')
+        out.append(f'<div class="provider"><div><b>{title}</b> · {e(model)}<div class="dim">Default reserve check · {e(why or "Available")}</div>')
         if value.get("groups"):
             for group, windows in value["groups"].items():
                 label = "Gemini" if group == "gemini" else "Claude and GPT"
@@ -87,6 +87,35 @@ def providers(data, live, now, run):
         out.append("</div>")
     if live:
         out.append(button(data, "routing", "Save priorities"))
+    return "".join(out) + "</div></section>"
+
+
+def allowances(data, live, now):
+    out = ['<section id="worker-accounts"><h2>Worker allowances by account</h2>',
+           '<p>Starts and distinct topics count over the last five hours. Blank means no extra cap or the default reserve. '
+           'Zero starts pauses that account. Global limits still apply. Manual sessions share quota but do not spend these starts.</p>',
+           '<div class="worker-settings provider-settings">']
+    for name, title in status_providers.LABELS.items():
+        row = data.get("allowances", {}).get(name, status_providers.WORKER_LIMITS)
+        count = sum(j["state"] in status_workers.ACTIVE and j["provider"] == name for j in data["jobs"])
+        starts, topics = status_providers.worker_usage(data, name, now)
+        why = status_providers.worker_status(data, name, data.get("capacity", {}).get(name, {}), now, count)
+        if name not in status_providers.preferences(data)["workers"]:
+            why = "Off in priorities"
+        if not why and row["topics"] is not None and len(topics) >= row["topics"]:
+            why = "Existing topics only"
+        out.append(f'<div class="account"><div><b>{title}</b> · {e(why or "Available")}<br>'
+                   f'{count} active · {starts} starts · {len(topics)} topics</div>')
+        for key, label, maximum in (("parallel", "Parallel", 2), ("starts", "Starts / 5h", 999),
+                                    ("topics", "Topics / 5h", 999), ("reserve", "Reserve %", 100)):
+            value = "" if row[key] is None else row[key]
+            placeholder = data["settings"]["reserve"] if key == "reserve" else "No cap"
+            out.append(f'<label>{label}<input type="number" min="0" max="{maximum}" name="{key}" data-account="{name}" '
+                       f'aria-label="{title} {label}" value="{value}" placeholder="{placeholder}"'
+                       + (" required" if key == "parallel" else "") + ("" if live else " disabled") + "></label>")
+        out.append("</div>")
+    if live:
+        out.append(button(data, "allowances", "Save account limits"))
     return "".join(out) + "</div></section>"
 
 
@@ -114,8 +143,9 @@ def panel(board, live):
             out.append("</select></label>")
         out.append(button(data, "settings", "Apply limits") + "</div>")
     out.append('<p class="dim">Limits apply to new starts. Cached reads are separate. Missing usage reserves the full allocation. '
-               'A Codex weekly reading alone allows at most one Codex worker. Select an open ticket in <a href="#topics">Topics</a> to queue work.</p></section>')
+               'A Codex weekly reading alone allows at most one Codex worker. In <a href="#topics">Topics</a>, expand a topic and choose <b>Queue worker</b> on an open unassigned ticket to authorize one run.</p></section>')
     out.append(providers(data, live, now, board.get("service", {}).get("coordinator", {})))
+    out.append(allowances(data, live, now))
     out.append('<section id="worker-jobs"><h2>Assignments</h2>')
     history = sorted([j for j in data["jobs"] if j.get("state") in ("cancelled", "reviewed")], key=lambda j:j["finished"], reverse=True)
     jobs = [j for j in data["jobs"] if j["state"] in (*status_workers.ACTIVE, "queued", "review")] + history[:10]
@@ -185,7 +215,10 @@ def journal(board):
 
 STYLE = """
 .worker-settings {display:flex;align-items:end;gap:.8rem;flex-wrap:wrap}
-.worker-settings select {display:block;background:var(--wash);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.5rem;font:inherit;min-height:44px}
+.account {display:flex;gap:.7rem;align-items:end;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:.6rem 0}
+.account>div {flex:1 1 17rem}
+.account input {width:6rem}
+.worker-settings input,.worker-settings select {display:block;background:var(--wash);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.5rem;font:inherit;min-height:44px}
 .provider-settings {display:grid;grid-template-columns:minmax(0,1fr)}
 .provider {display:grid;grid-template-columns:minmax(0,1fr) repeat(2,8.5rem);gap:.6rem;align-items:center;border-bottom:1px solid var(--line);padding:.5rem 0}
 .provider select {width:100%}
@@ -202,6 +235,9 @@ STYLE = """
 """
 
 SCRIPT = """
+document.addEventListener("input", ev => {
+  if (ev.target.matches("input[data-account]")) ev.target.closest(".worker-settings").dataset.editing = "yes";
+});
 const orderedProviders = (form,role) => [...form.querySelectorAll("select[data-role]")].filter(s=>s.dataset.role===role && Number(s.value)).sort((a,b)=>a.value-b.value);
 document.addEventListener("change", ev => {
   const box = ev.target.closest(".worker-settings");
@@ -218,7 +254,13 @@ document.addEventListener("click", async ev => {
   const d = b.dataset, note = b.parentElement.querySelector("[role=status]");
   const payload = {token:token(), action:d.worker, revision:Number(d.revision), id:d.job, topic:d.scope, ticket:d.job};
   const form = b.closest(".worker-settings");
-  if (d.worker==="routing") {
+  if (d.worker==="allowances") {
+    payload.allowances={};
+    for (const field of form.querySelectorAll("input[data-account]")) {
+      if (!field.reportValidity()) return;
+      (payload.allowances[field.dataset.account] ??= {})[field.name]=field.value==="" ? null : field.valueAsNumber;
+    }
+  } else if (d.worker==="routing") {
     payload.routing=Object.fromEntries(["workers","coordinator"].map(role=>[role,orderedProviders(form,role).map(s=>s.dataset.name)]));
   } else if (form) {
     payload.settings = Object.fromEntries([...form.querySelectorAll("select")].map(s=>[s.name,Number(s.value)]));

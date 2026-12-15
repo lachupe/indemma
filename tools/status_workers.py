@@ -20,7 +20,7 @@ import status_work
 
 DEFAULT = {"limit": 1, "reserve": 20, "budget": 200000, "claude": False}
 ACTIVE = ("starting", "running")
-WINDOW = 5 * 3600
+WINDOW = status_providers.WINDOW
 PORTION = 50000
 
 
@@ -35,6 +35,8 @@ def read():
     data = json.loads(path.read_text())
     if not isinstance(data, dict) or type(data.get("revision")) is not int or not isinstance(data.get("jobs"), list) or not valid(data.get("settings")):
         raise ValueError("Invalid worker ledger. Dispatch stopped.")
+    if "allowances" in data and not status_providers.valid_allowances(data["allowances"]):
+        raise ValueError("Invalid worker allowances")
     if "routing" in data and not status_providers.valid(data["routing"]):
         raise ValueError("Invalid provider order")
     return data
@@ -78,7 +80,7 @@ def admission(data, capacity, now, free_gb, external=0):
         return None, "No worker providers selected"
     selected = status_providers.choose(data, "workers", capacity, now, active)
     if not selected:
-        return None, "Waiting for fresh usage readings or more provider headroom"
+        return None, "Check account limits, usage and reserves below"
     return selected, "Capacity available"
 
 
@@ -104,7 +106,11 @@ def control(action, board=None):
     with locked() as data:
         if type(action.get("revision")) is not int or action.get("revision") != data["revision"]:
             return 409, "Settings or queue changed. Refresh first."
-        if cmd == "routing":
+        if cmd == "allowances":
+            if not status_providers.valid_allowances(action.get("allowances")):
+                return 400, "Invalid account limits"
+            data["allowances"] = action["allowances"]
+        elif cmd == "routing":
             if not status_providers.valid(action.get("routing")):
                 return 400, "Choose unique providers and at least one coordinator"
             data["routing"] = action["routing"]
@@ -222,6 +228,13 @@ def tick(root, capacity=None):
                 job["hold"] = "Topic membership changed"
             if job["hold"]:
                 continue
+            provider = status_providers.choose(data, "workers", capacity, now,
+                                               [j for j in data["jobs"] if j["state"] in ACTIVE], job["topic"])
+            if not provider:
+                job["hold"] = "Topic limit reached on available accounts"
+                data["reason"] = job["hold"]
+                continue
+            data["reason"] = "Capacity available"
             job.update(state="starting", provider=provider, model=status_providers.model(provider, capacity[provider]), started=now,
                        branch="worker/" + job["id"], main=board["main"], basis=records[job["ticket"]].get("record_blob"), allowance=min(PORTION, data["settings"]["budget"]))
             data["revision"] += 1
