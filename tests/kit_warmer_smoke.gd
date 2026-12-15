@@ -92,10 +92,21 @@ func rooms_before_the_kit(paths: Array[String], reader: OrderReader) -> void:
 func houses_before_rooms(paths: Array[String], reader: OrderReader) -> void:
 	var warmer := RoomWarmer.new()
 	warmer.enabled = true
-	warmer.follow(MapCatalogue.new(), MapOverlay.new())
+	var map := MapCatalogue.new()
+	map.layout = MapLayout.new(map)
+	warmer.follow(map, MapOverlay.new())
 	var house_file: String = paths[KitWarmer.IN_FLIGHT_MOST + 1]
 	var room_file: String = paths[KitWarmer.IN_FLIGHT_MOST + 2]
-	warmer.space_files[&"house"] = PackedStringArray([house_file])
+	map.layout.frames.spaces[&"house"] = {"display": "miniature", "model": house_file}
+	map.layout.frames.spaces[&"rooms"] = {"display": "miniature"}
+	map.layout.frames.spaces[&"built"] = {"display": "miniature", "model": EntranceModels.BUILT}
+	check(warmer.files_of(&"house") == PackedStringArray([house_file]), "the miniature needs its exterior mesh")
+	check(warmer.files_of(&"rooms").is_empty() and warmer.files_of(&"built").is_empty(), "rooms with no exterior mesh require no read")
+	var window := MapWindow.new()
+	check(not window.ladder_waiting(), "an empty window asks for no turn")
+	window.local_spaces.spaces_waiting.append(&"house")
+	check(window.ladder_waiting(), "a house waiting on its own still gets a turn")
+	window.free()
 	warmer.want(paths[0])
 	warmer.files = PackedStringArray([room_file])
 	warmer.want(room_file, true)
