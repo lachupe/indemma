@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 54, gate 25, package 0, baking 0, shots 126, live 0, user 0 (205 in flight).
+Counts: fixing 54, gate 24, package 0, baking 0, shots 126, live 0, user 0 (204 in flight).
 
 ## fixing (54) — a worker is on it
 
@@ -63,11 +63,10 @@ Counts: fixing 54, gate 25, package 0, baking 0, shots 126, live 0, user 0 (205 
 - [MAPEDIT.1302](../../docs/tasks/backlog/mapedits/MAPEDIT.1302.md) the fireplace to the north is BROKEN. we need a proper model and no f… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (25) — branch waiting for or in the quick gate
+## gate (24) — branch waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
-- [FEAT.620](../../docs/tasks/backlog/features/FEAT.620.md) Persistent status service and readable session/topic reporting (open, P1) — feat/status-service-dec15 — no note
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.797](../../docs/tasks/backlog/fixes/FIX.797.md) One model record per place: what a hand or the words say is drawn; no… (open, P1) — fix/chooser-types — no note
 - [FIX.821](../../docs/tasks/backlog/fixes/FIX.821.md) The game takes 13.9 GB at the character select (no rooms cached), swa… (open, P1) — fix/821-start-round1 — no note
