@@ -110,6 +110,7 @@ func check_replacements(window: MapWindow) -> void:
 	var retired := MapRoomView.new()
 	window.ladder.queue_prop(draw, retired.get_instance_id())
 	retired.free()
+	check_eq(window.ladder.visible_replacements()["visible_swaps"], ids.size(), "only visible replacements enter the trace")
 	check(not window.ladder.window_whole(), "ready visible props keep the window busy")
 	window.ladder.step(-1)
 	check(order == ids, "replacements run from the body out and skip retired rooms (%s)" % [order])

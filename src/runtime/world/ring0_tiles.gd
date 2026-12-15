@@ -220,6 +220,9 @@ func _want() -> void:
 		return maxi(absi(a.x - middle.x), absi(a.y - middle.y)) < maxi(absi(b.x - middle.x), absi(b.y - middle.y)))
 	_wanted = all
 
+func waiting() -> bool:
+	return not _wanted.is_empty()
+
 func build_step(until: int) -> bool:
 	if _wanted.is_empty():
 		return false

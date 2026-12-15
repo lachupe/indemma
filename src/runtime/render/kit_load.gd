@@ -23,9 +23,12 @@ const HOLD_MSEC: int = 60000
 const SWEEP_MSEC: int = 500
 const SETTLE_USEC: int = 500
 
+const History := preload("res://src/runtime/render/model_history.gd")
+
 class State:
 	extends RefCounted
 
+	var history := History.new()
 	var flight: Dictionary[String, int] = {}
 	var held: Dictionary[String, Resource] = {}
 	var wanted_msec: Dictionary[String, int] = {}
@@ -44,6 +47,7 @@ class State:
 	var stood_in: Dictionary[String, int] = {}
 	var swept_msec: int = 0
 	var hooked: bool = false
+	var misses: int = 0
 	var counts: Dictionary[String, float] = {"real": 0.0, "stand_ins": 0.0, "read": 0.0, "asked": 0.0,
 		"loaded": 0.0, "failed": 0.0, "retried": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0}
 
@@ -51,6 +55,9 @@ static var _s: State = State.new()
 
 static var mode: Mode = Mode.OFFLINE
 static var reader: Reader = Reader.new()
+
+static func history() -> History:
+	return _s.history
 
 static func _static_init() -> void:
 	mode = Mode.PLAY if threaded() else Mode.OFFLINE
@@ -87,11 +94,13 @@ static func scene(path: String, label: StringName = &"kit.load") -> PackedScene:
 		if Threads.main():
 			_s.counts["read"] += 1
 		return ResourceLoader.load(resolved) as PackedScene
+	_s.history.used(path)
 	var found: Resource = _in_memory(resolved)
 	if found is PackedScene:
 		_s.wanted_msec[resolved] = Time.get_ticks_msec()
 		_s.counts["real"] += 1
 		return found as PackedScene
+	_s.misses += 1
 	FrameBudget.begin(label, path)
 	ask(path)
 	note_stand_in(path)
@@ -106,7 +115,11 @@ static func has(path: String) -> bool:
 	return _s.failed.has(resolved) or _in_memory(resolved) != null or not ResourceLoader.exists(resolved)
 
 static func requested(path: String) -> bool:
-	return _s.flight.has(ModelTextures.resolve(path)) or has(path)
+	var resolved: String = ModelTextures.resolve(path)
+	if _s.held.has(resolved):
+		_s.wanted_msec[resolved] = Time.get_ticks_msec()
+		return true
+	return _s.flight.has(resolved) or has(path)
 
 static func is_stand_in(resource: Resource) -> bool:
 	return resource != null and resource.has_meta(STAND_IN)
@@ -195,7 +208,7 @@ static func poll() -> void:
 		if _s.arrived.is_empty():
 			return
 	var started: int = Time.get_ticks_usec()
-	var left: int = FrameBudget.left_now(SWAP)
+	var left: int = budget.take(SWAP, 1 if not _s.arrived.is_empty() or not _s.flight.is_empty() else -1) if budget != null else FrameBudget.SLICE_CAP_USEC
 	if left <= 0:
 		return
 	if paced:
@@ -259,6 +272,14 @@ static func pending() -> int:
 
 static func in_flight() -> int:
 	return _s.flight.size()
+
+static func play_stats() -> Dictionary:
+	var oldest: int = 0
+	var now: int = Time.get_ticks_msec()
+	for since: int in _s.late_since.values():
+		oldest = maxi(oldest, now - since)
+	return {"model_hits": _s.counts["real"], "model_misses": _s.misses,
+		"models_held": _s.held.size(), "model_wait_ms": oldest, "models_waiting": _s.late_since.size()}
 
 static func counts() -> Dictionary[String, float]:
 	var found: Dictionary[String, float] = _s.counts.duplicate()
@@ -470,6 +491,7 @@ static func _sweep(now: int) -> void:
 			continue
 		if now - int(_s.wanted_msec.get(resolved, 0)) > HOLD_MSEC:
 			_s.held.erase(resolved)
+			_s.wanted_msec.erase(resolved)
 			_s.counts["released"] += 1
 
 static func _hook() -> void:

@@ -6,6 +6,8 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/near-stream-dec15"
 ---
 
 # PERF.118 — Reuse locally popular models and predict reads along the next exits
@@ -29,4 +31,9 @@ The reused-cache Bree observation reached the first lamp sooner. Shader and file
 
 ## Handoff / resume
 
-Planned on 2026-12-15. Implementation and measurement follow the preceding runtime step.
+On 2026-12-15 KitWarmer gained bounded route prediction and per-area ranking within the kit sweep.
+Immediate rooms and waiting buildings keep precedence. Play pressure and low memory pause
+background starts. KitLoad records real returns, misses and pending callback ages. RoomLadder
+counts visible replacements ready to draw. See [trace fields](../../../current/performance.md#reading-the-play-trace).
+The warmer checks cover changing routes, pressure, priority, score limits and invalidation.
+The loader checks count repeated misses. Return timing, on-foot Bree and live play remain open.

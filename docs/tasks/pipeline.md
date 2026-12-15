@@ -5,6 +5,7 @@
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
 Counts: fixing 52, gate 26, package 0, baking 0, shots 140, live 3, user 0 (221 in flight).
+Counts: fixing 52, gate 25, package 0, baking 0, shots 139, live 3, user 0 (219 in flight).
 
 ## fixing (52) — a worker is on it
 
@@ -62,6 +63,7 @@ Counts: fixing 52, gate 26, package 0, baking 0, shots 140, live 3, user 0 (221 
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
 ## gate (26) — branch waiting for or in the quick gate
+## gate (25) — branch waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
@@ -73,6 +75,9 @@ Counts: fixing 52, gate 26, package 0, baking 0, shots 140, live 3, user 0 (221 
 - [PERF.111](../../docs/tasks/backlog/perf/PERF.111.md) Visible props stay on stand-ins after their models arrive, including… (open, P1) — perf/111-visible-props — Visible props and prefetch. Matched GPU and laptop timings remain open.
 - [PERF.112](../../docs/tasks/backlog/perf/PERF.112.md) Share frame time fairly between loaded models, rooms and nearby terra… (open, P1) — perf/112-play-budget — no note
 - [PERF.114](../../docs/tasks/backlog/perf/PERF.114.md) Room tile input, packing and export queues before and after an edit (open, P1) — perf/114-room-queue — Room tile queues for production, packing and export. Requires the shared index and recipe from Bake reshaping.
+- [PERF.112](../../docs/tasks/backlog/perf/PERF.112.md) Share frame time fairly between loaded models, rooms and nearby terra… (open, P1) — perf/near-stream-dec15 — no note
+- [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (open, P1) — perf/near-stream-dec15 — no note
+- [PERF.118](../../docs/tasks/backlog/perf/PERF.118.md) Reuse locally popular models and predict reads along the next exits (open, P1) — perf/near-stream-dec15 — no note
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.422](../../docs/tasks/backlog/features/FEAT.422.md) Release build: the first start compiles shaders for minutes behind a… (open, P2) — fix/821-start-round1 — no note
 - [FEAT.442](../../docs/tasks/backlog/features/FEAT.442.md) Newcomer guide: an illustrated wizard during the first shader compile… (open, P2) — feat/guide-shell-442 — slice 1: shell and walk; needs the user's look

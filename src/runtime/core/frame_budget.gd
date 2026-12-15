@@ -55,6 +55,7 @@ var delays: DelayMeter = DelayMeter.new()
 var play_source: Callable
 var play_turn: Callable
 var pacing := PlayPacing.new()
+var turns := preload("res://src/runtime/core/stream_turns.gd").new()
 var _turn_pending: bool = false
 var recent_play: Dictionary = {}
 var _play_start: int = -1
@@ -216,6 +217,7 @@ func close_spent(forced: bool = false) -> int:
 	attributed += own
 	if detail:
 		count_piece(closed, _closed_what, own)
+	turns.measure(closed, _closed_uncapped)
 	_cap_used += _closed_uncapped
 	charged += _closed_uncapped
 	if forced:
@@ -305,7 +307,10 @@ func begin_frame(frame_mode: Mode, standing_still: bool = false) -> void:
 		_turn_pending = false
 	_slice = stream_slice()
 
-func take(_owner: StringName, _priority: int = 0) -> int:
+func take(owner: StringName, priority: int = -1) -> int:
+	return turns.offer(owner, priority, remaining())
+
+func remaining() -> int:
 	roll()
 	if _turn_pending:
 		return 0
@@ -316,7 +321,7 @@ func take(_owner: StringName, _priority: int = 0) -> int:
 	return pacing.remaining(left, target_held_usec, now - _frame_started, now)
 
 func yield_scenery() -> bool:
-	return _turn_pending or (pacing.online and take(&"scenery") == 0)
+	return _turn_pending or (pacing.online and remaining() == 0)
 
 func stream_slice() -> int:
 	if pacing.online:
@@ -357,6 +362,7 @@ func spent(owner: StringName, usec: int, forced: bool = false) -> void:
 	attributed += usec
 	if detail:
 		count_piece(owner, "", usec)
+	turns.measure(owner, usec)
 	_cap_used += usec
 	charged += usec
 	if forced:
@@ -382,6 +388,7 @@ func stretch(owner: StringName, own: int, capped: int, left: int) -> void:
 	attributed += own
 	if detail:
 		count_piece(owner, "", own)
+	turns.measure(owner, capped)
 	_cap_used += capped
 	charged += capped
 	_cap_forced += over
@@ -409,6 +416,7 @@ func roll() -> void:
 		var work: int = _drawn_at - _frame_started if _drawn_frame == _frame and _drawn_at >= _frame_started else -1
 		close_frame(now - _frame_started, work, clock)
 	_frame = frame
+	turns.advance(frame)
 	_frame_started = now
 	_turn_pending = play_turn.is_valid()
 	_slice = stream_slice()
@@ -528,6 +536,7 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 		flush_in_background()
 
 func sample_play(now: int, held: int, stream: int, allowance: int) -> void:
+	turns.sample(stream, allowance)
 	if _play_start < 0:
 		_play_start = now
 	_play_held = maxi(_play_held, held)
@@ -537,6 +546,7 @@ func sample_play(now: int, held: int, stream: int, allowance: int) -> void:
 	if now - _play_start < 1000000:
 		return
 	recent_play = delays.take_recent()
+	recent_play.merge(turns.take_stats())
 	recent_play.merge({"play": true, "at_us": now, "span_us": now - _play_start,
 		"held_us": _play_held, "stream_us": _play_stream, "budget_us": _play_cap, "still": still,
 		"pacing": pacing.reason, "allowance_us": _slice})
