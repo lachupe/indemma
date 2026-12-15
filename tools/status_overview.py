@@ -112,19 +112,47 @@ def pulse(board: dict, now, decisions: int) -> str:
             f' <span><b>Coordinator dispatch:</b> {e(dispatch)}. Other session wake-up is reported per session.</span></p></section>')
 
 
-def issues(board: dict, now) -> str:
+def issue_card(issue: dict, targets: dict, live: bool) -> str:
+    out = [f'<div class="issue"><b>{e(issue["title"])}</b><p>{e(issue["text"])}</p>']
+    assignment = issue.get("assignment") or {}
+    resolution = assignment.get("resolution", {})
+    state = resolution.get("state", "pending")
+    if assignment:
+        owner = assignment.get("address") or targets.get(assignment["to"], assignment["to"])
+        out.append(f'<p>Investigation · {e(owner)} · {e(state)} · <code>{e(assignment["id"])}</code></p>')
+        replies = assignment.get("responses", [])
+        update = resolution.get("text") or (replies[-1]["text"] if replies else "")
+        if update:
+            out.append(f'<p>{e(status_board.brief(update, 260))}</p>')
+    if live:
+        out.append(f'<div class="alert-actions" id="alert-{issue["key"]}" data-alert="{issue["key"]}">')
+        if issue["acknowledged"]:
+            out.append('<span class="dim">Acknowledged</span>')
+        else:
+            out.append('<button type="button" class="quiet" data-alert-action="acknowledge">Acknowledge</button>')
+        if not issue.get("investigation") and (not assignment or state in ("done", "superseded")):
+            out.append('<select aria-label="Investigate with"><option value="">Choose session…</option>')
+            out.extend(f'<option value="{e(ident)}">{e(name)}</option>' for ident, name in targets.items())
+            out.append('</select><button type="button" data-alert-action="clarify">Clarify &amp; close</button>')
+        out.append('<span role="status" class="dim"></span></div>')
+    return "".join(out) + "</div>"
+
+
+def issues(board: dict, now, live: bool = False) -> str:
     found = status_board.attention(board, now)
+    count = "1 needs attention" if len(found) == 1 else f"{len(found)} need attention"
     out = ['<section id="issues"><div class="section-head"><h2>Issues and blockers</h2>'
-           f'<span class="dim">{len(found)} need attention</span></div>']
+           f'<span class="dim">{count}</span></div>']
     if not found:
         out.append('<p class="dim">No reported blockers or outstanding alerts.</p>')
-    for issue in found[:8]:
-        out.append(f'<div class="issue"><b>{e(issue["title"])}</b><p>{e(issue["text"])}</p></div>')
-    if len(found) > 8:
-        out.append('<details id="more-issues"><summary>Other reported issues</summary>' + "".join(
-            f'<div class="issue"><b>{e(i["title"])}</b><p>{e(i["text"])}</p></div>' for i in found[8:]) + '</details>')
+    targets = status_board.alert_targets(board, now) if live else {}
+    cards = [issue_card(issue, targets, live) for issue in found]
+    out.extend(cards[:8])
+    if len(cards) > 8:
+        out.append('<details id="more-issues"><summary>Other reported issues</summary>' + "".join(cards[8:]) + '</details>')
+    linked = {issue["assignment"]["id"] for issue in found if issue["assignment"]}
     requests = [status_board.request_summary(entry) for entry in status_messages.Messages(board["events"]).pending_requests()
-                if entry.get("resolution", {}).get("state") != "blocked"]
+                if entry["id"] not in linked and entry.get("resolution", {}).get("state") != "blocked"]
     if requests:
         out.append(f'<details id="open-requests"><summary>Pending and in progress ({len(requests)})</summary>' + "".join(
             f'<p><b>{e(item["title"])} · {e(item["state"])}</b> {e(item["text"])}</p>' for item in requests) + '</details>')

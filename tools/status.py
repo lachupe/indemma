@@ -687,7 +687,9 @@ def page(named: dict) -> int:
     acting = lambda data, accepted, write: status_accept.act(data, accepted, storage, write=write)
     transcripts = status_transcript.Transcripts(store.machine(), store.sessions_dir().parent, paths.machine("TEST_HOST", ""))
     import status_service
-    source = status_page.Source(collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send,
+    import status_dispatch
+    run_folder = status_dispatch.folder() if named.get("service") and bind == "127.0.0.1" else None
+    source = status_page.Source(run_folder=run_folder, collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send,
                                 prioritize=status_priority.request, transcripts=transcripts, health=status_service.health)
     served = status_page.server(source, bind, port)
     print(f"status: the board is at http://{bind}:{served.server_address[1]}/ (Ctrl-C ends it)", flush=True)

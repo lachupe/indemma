@@ -17,6 +17,7 @@ import threading
 
 import status_accept
 import status_board
+import status_runs
 import status_messages
 import status_priority
 import status_store
@@ -110,6 +111,9 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .pulse-grid strong { font-size: 1.5rem; color: var(--ink); margin-right: .25rem; }
 .service-line { border-top: 1px solid var(--line); margin-top: .7rem; padding-top: .5rem; color: var(--muted); }
 .service-line span { display: block; font-size: .85rem; }
+.alert-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.alert-actions button, .alert-actions select { min-height: 44px; }
+.alert-actions select { max-width: 100%; min-width: 0; padding: .5rem; font: inherit; background: var(--wash); color: var(--ink); }
 .issue { border-left: 3px solid var(--urgent); padding: .35rem .7rem; margin-top: .4rem; }
 .message-filter { margin-bottom: .7rem; }
 .session-agent { font-size: .85rem; overflow-wrap: anywhere; }
@@ -332,7 +336,8 @@ const again = async () => {
     if (reply.ok) swap(new DOMParser().parseFromString(await reply.text(), "text/html"));
   } catch (error) { console.warn(error); } finally { fetching = false; }
 };
-const busy = () => (window.typing && window.typing()) || document.activeElement?.matches("input, textarea")
+const busy = () => (window.typing && window.typing()) || document.activeElement?.matches("input, textarea, select")
+  || [...document.querySelectorAll(".alert-actions select")].some(field => field.value)
   || [...document.querySelectorAll("main input:not([type=hidden]), main textarea")].some(edited)
   || String(window.getSelection() || "").length > 0;
 const every = Number(document.body.dataset.refresh || 0);
@@ -348,6 +353,30 @@ document.addEventListener("input", (event) => {
   if (query) document.querySelectorAll("#comms .threads details.history").forEach((entry) => { entry.open = true; });
 });
 document.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-alert-action]");
+  if (control) {
+    const group = control.closest("[data-alert]");
+    const note = group.querySelector("[role=status]");
+    const picker = group.querySelector("select");
+    const action = control.dataset.alertAction;
+    if (action === "clarify" && !picker?.value) {
+      note.textContent = "Choose a session first.";
+      picker?.focus();
+      return;
+    }
+    control.disabled = true;
+    try {
+      const response = await fetch("/alert", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: token(), key: group.dataset.alert, action, to: picker?.value }) });
+      note.textContent = await response.text();
+      if (response.ok) {
+        if (picker) picker.value = "";
+        await again();
+      }
+    } catch { note.textContent = "Connection lost. Refresh to check the result."; }
+    finally { control.disabled = false; }
+    return;
+  }
   const button = event.target.closest("[data-resolve]");
   if (!button) return;
   button.disabled = true;
@@ -677,6 +706,28 @@ def tracks(board: dict, now: datetime.datetime, live: bool = False) -> str:
     return "".join(out)
 
 
+def run_link(board: dict, ident: str, label: str = "Run log") -> str:
+    if ident not in board.get("runs", {}) or not status_runs.RUN.fullmatch(ident):
+        return ""
+    return f' <a href="/run/{ident}" target="_blank" rel="noopener">{e(label)}</a>'
+
+
+def run_history(board: dict) -> str:
+    runs = board.get("runs", {})
+    if not runs:
+        return ""
+    out = ['<section id="coordinator-runs"><h2>Coordinator runs</h2>']
+    for n, (ident, row) in enumerate(sorted(runs.items(), key=lambda pair: pair[1]["at"], reverse=True)):
+        if n == 8:
+            out.append(f'<details id="older-runs"><summary>{len(runs) - n} earlier runs</summary>')
+        work = " · ".join([*row["packages"], *dict.fromkeys(row["commits"])])
+        out.append(f'<p>{run_link(board, ident, ident)} · {e(row["state"])} '
+                   f'<span class="dim">{e(row["at"])}</span><br>{e(work)}</p>')
+    if len(runs) > 8:
+        out.append("</details>")
+    return "".join(out) + "</section>"
+
+
 def glass(board: dict, now: datetime.datetime) -> str:
     found = status_board.queue(board, now)
     out = ['<section id="landing"><div class="section-head"><h2>Landings and queue</h2></div>']
@@ -694,10 +745,11 @@ def glass(board: dict, now: datetime.datetime) -> str:
                 context.append(one["track"])
             if one["about"]:
                 context.append(one["about"])
+            link = run_link(board, status_runs.run_id({"session": one.get("session_id", "")}))
             when = status_board.span(one["hours"])
             if part == "landed":
                 when += " ago"
-            out.append(f'<tr class="{e(one["kind"])}"><td class="dim">{e(when)}</td><td><b>{e(one["what"])}</b>'
+            out.append(f'<tr class="{e(one["kind"])}"><td class="dim">{e(when)}</td><td><b>{e(one["what"])}</b>{link}'
                        f'<div class="dim">{e(" · ".join(context))}</div></td></tr>')
         out.append('</tbody></table></div>' if entries else '<p class="dim">None</p>')
         out.append("</div>")
@@ -923,9 +975,10 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
                '<th scope="col">Package</th><th scope="col">Changes</th></tr></thead><tbody>')
     for package in list(reversed(found))[:rows]:
         when = elapsed(datetime.datetime.fromtimestamp(package["at"], datetime.timezone.utc), now)
+        links = "".join(run_link(board, ident) for ident in status_runs.related(board.get("runs", {}), package))
         changes = package.get("changes", [])
         summary = changes[0] if changes else ", ".join(package["branches"]) or " ".join(package["tickets"]) or "Pipeline update"
-        out.append(f'<tr><td class="dim">{when}</td><td><b>{e(package["package"] or "—")}</b> <span class="dim">{e(package["sha"][:10])}</span></td>'
+        out.append(f'<tr><td class="dim">{when}</td><td><b>{e(package["package"] or "—")}</b> <span class="dim">{e(package["sha"][:10])}</span>{links}</td>'
                    f'<td><details id="{key("landed", package["sha"], package["package"])}"><summary>{e(summary)}'
                    f'{f" <span class=dim>+{len(changes) - 1} more</span>" if len(changes) > 1 else ""}</summary>'
                    f'<div class="info">{"<br>".join(e(c) for c in changes[1:])}<br><b>branches</b> {e(", ".join(package["branches"]))}'
@@ -979,12 +1032,12 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     notes = ['<div data-part id="notes">' + "".join(f'<p class="note">{e(note)}</p>' for note in board["notes"]) + "</div>"]
     out.append(panel("overview", [status_overview.pulse(board, now, waiting + len(for_user)),
                                   waits(board, for_user, now, unread, live, tags), *notes,
-                                  status_overview.issues(board, now), '<div class="dashboard">',
+                                  status_overview.issues(board, now, live), '<div class="dashboard">',
                                   sessions(board, now, live), status_overview.topics(board, now, compact=True, live=live), "</div>"]))
     bodies = {
         "acceptance": [acceptance(board, live)],
         "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
-        "landed": ['<div class="pair">', landings(board, now, rows), glass(board, now), "</div>"],
+        "landed": ['<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", run_history(board)],
         "topics": [status_overview.topics(board, now, live=live),
                    '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>',
                    status_topic.details(board, now, live)],
@@ -1055,9 +1108,10 @@ def same_event(event: dict) -> str:
 
 class Source:
     def __init__(self, collect=status_board.collect, rows: int = 12, fresh: float = FRESH_SECONDS, live=None, quick: float = LIVE_SECONDS,
-                 act=None, pictures=None, say=None, writer=status_store.append, prioritize=None, transcripts=None, health=None):
+                 act=None, pictures=None, say=None, writer=status_store.append, prioritize=None, transcripts=None, health=None, run_folder=None):
         self.collect, self.rows, self.fresh, self.live, self.quick = collect, rows, fresh, live, quick
         self.act, self.pictures, self.say, self.writer, self.prioritize, self.transcripts = act, pictures, say, writer, prioritize, transcripts
+        self.run_folder = run_folder
         self.health = health
         self.token = secrets.token_urlsafe(24) if act or say or prioritize else ""
         self.extra: list[dict] = []
@@ -1072,8 +1126,20 @@ class Source:
             self.made.clear()
             self.lived = None
         if not self.lived or (now - self.lived[0]).total_seconds() >= self.quick:
-            self.lived = (now, self.live(self.board[1]) if self.live else self.board[1])
+            data = self.live(self.board[1]) if self.live else self.board[1]
+            if self.run_folder:
+                active = data.get("service", {}).get("coordinator", {})
+                data = {**data, "runs": status_runs.index(self.run_folder, data["events"], active)}
+            self.lived = (now, data)
         return self.lived[1]
+
+    def run_report(self, ident: str) -> bytes | None:
+        if not self.run_folder or not status_runs.RUN.fullmatch(ident):
+            return None
+        with self.lock:
+            data = self.current(status_store.now())
+        row = data["runs"].get(ident)
+        return status_runs.report(self.run_folder, ident, row, data["events"]) if row else None
 
     def text(self, force: bool = False, paused: bool = False) -> str:
         with self.lock:
@@ -1103,6 +1169,12 @@ class Source:
             self.text()
         with self.lock:
             return [*(self.board[1] if self.board else {}).get("events", []), *self.extra]
+
+    def alert(self, data: dict) -> tuple[int, str]:
+        with self.lock:
+            self.lived = None
+            board = self.current(status_store.now())
+        return status_board.respond_to_alert(board, data, self.write)
 
     def unread(self) -> frozenset:
         return readable(self.events(), status_store.now())
@@ -1149,6 +1221,16 @@ def handler(source: Source) -> type:
                     return
                 self.reply(200, found[0], found[1])
                 return
+            if path.startswith("/run/"):
+                if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
+                    self.send_error(403)
+                    return
+                body = source.run_report(path[5:])
+                if body is None:
+                    self.send_error(404)
+                else:
+                    self.reply(200, body)
+                return
             if path.startswith("/session/") and source.transcripts:
                 if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
                     self.send_error(403)
@@ -1175,7 +1257,7 @@ def handler(source: Source) -> type:
                     and kind == "application/json" and size is not None and 0 < size <= MAX_BODY)
 
         def do_POST(self):
-            done = {"/act": source.act, "/say": source.say, "/priority": source.prioritize}.get(self.path)
+            done = {"/act": source.act, "/say": source.say, "/alert": source.say, "/priority": source.prioritize}.get(self.path)
             size = self.size()
             if not done or not source.token or not self.own(size):
                 self.send_error(403)
@@ -1188,7 +1270,9 @@ def handler(source: Source) -> type:
             if not isinstance(data, dict) or not isinstance(data.get("token"), str) or not secrets.compare_digest(data["token"], source.token):
                 self.send_error(403)
                 return
-            if self.path == "/act":
+            if self.path == "/alert":
+                code, said = source.alert(data)
+            elif self.path == "/act":
                 code, said = source.act(data, source.accepted(), source.write)
             elif self.path == "/priority":
                 code, said = source.prioritize(data, source.records(), source.events(), source.write)
