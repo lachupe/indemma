@@ -5,7 +5,7 @@ const REPLACED: Dictionary = {
 	"fern": "m1121_bracken", "stump": "m1121_stump_cut", "log": "m1121_log_fallen", "log_small": "m1121_log_fallen",
 	"mushrooms_tan": "m1121_mushrooms", "mushrooms_red": "m1121_mushrooms",
 	"flower_yellow": "m1121_wildflowers", "flower_red": "m1121_wildflowers", "flower_purple": "m1121_wildflowers",
-	"bush_flowering": "m1121_wild_rose",
+	"bush_flowering": "m1121_wild_rose", "reed": "lcplants_reed_clump_c",
 }
 
 const LIGHT_OF: Dictionary = {
