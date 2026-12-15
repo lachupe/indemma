@@ -760,12 +760,13 @@ def _changed_inputs(tag, previous):
     transformer = recipe.TRANSFORMERS.get(_code(tag).entry)
     reads_piece = getattr(transformer, "reads_piece", None)
     if moved and reads_piece and os.path.isfile(paths.bake_store()):
+        from bake.inputs.transform import affected
         from bake.shared.store import Store
         store = Store(paths.bake_store(), create=False)
         try:
             tx = store.reader()
             moved = {kind for kind in moved if now[kind] < previous[kind] or
-                     any(reads_piece(kind, key) for key in tx.moved(kind, previous[kind], now[kind]))}
+                     any(affected(transformer, tx, kind, key, previous[kind]) for key in tx.moved(kind, previous[kind], now[kind]))}
         finally:
             store.close()
     return sorted(moved)

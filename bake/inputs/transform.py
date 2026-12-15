@@ -50,6 +50,7 @@ class Step(NamedTuple):
     export: Callable
     wakes: Callable | None = None
     reads_piece: Callable | None = None
+    layout_fields: tuple = ()
     POOLED: bool = False
     SKIPPABLE: bool = False
     INDEXES: dict | None = None
@@ -114,11 +115,18 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
     return dict(counts, export=result)
 
 
+def affected(T, tx, kind, key, seen):
+    reads = getattr(T, "reads_piece", None)
+    if reads and not reads(kind, key):
+        return False
+    fields = getattr(T, "layout_fields", ())
+    return not fields or kind != "entry" or not key.startswith(input_view.LAYOUT_ROOM) or tx.affects(kind, key, seen, fields)
+
+
 def read_changes(T, tx, seen):
     """The pieces of T.INPUTS changed since `seen` that T reads: all of them, or those T.reads_piece() takes."""
     moved = tx.changed(T.INPUTS, seen)
-    reads = getattr(T, "reads_piece", None)
-    return moved if reads is None else [piece for piece in moved if reads(*piece)]
+    return [(kind, key) for kind, key in moved if affected(T, tx, kind, key, seen)]
 
 
 def compute(T, calls, tx, got):

@@ -37,6 +37,8 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS piece (kind TEXT NOT NULL, key TEXT NOT NULL, hash BLOB, value BLOB, seq INTEGER NOT NULL, by TEXT NOT NULL,
                                   PRIMARY KEY (kind, key));
 CREATE INDEX IF NOT EXISTS piece_changed ON piece (kind, seq);
+CREATE TABLE IF NOT EXISTS field_change (kind TEXT NOT NULL, key TEXT NOT NULL, since INTEGER NOT NULL, last INTEGER NOT NULL,
+                                         fields TEXT NOT NULL, PRIMARY KEY (kind,key)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS label (id INTEGER PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL, UNIQUE(kind, name));
 CREATE TABLE IF NOT EXISTS membership (reader INTEGER NOT NULL, source INTEGER NOT NULL, PRIMARY KEY (reader, source)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS readers_by_source ON membership (source, reader);
@@ -243,11 +245,11 @@ class Tx:
         row = self.db.execute("SELECT hash FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
         return row[0] if row is not None else None
 
-    def put(self, kind, key, value, by):
+    def put(self, kind, key, value, by, *, fields=False):
         """Read-on-write: equal bytes do nothing (False); different bytes replace the value and move its seq to this one's (True)."""
-        return self.put_bytes(kind, key, canon(value), by)
+        return self.put_bytes(kind, key, canon(value), by, fields=fields)
 
-    def put_bytes(self, kind, key, data, by):
+    def put_bytes(self, kind, key, data, by, *, fields=False):
         """put() of raw bytes (FEAT.517: a tile of a binary file, a span of a text file): no canon(), the same hash, seq and journal."""
         data = bytes(data)
         new = digest(data)
@@ -257,22 +259,50 @@ class Tx:
         if old == new:
             self.puts["same"] += 1
             return False
+        if fields:
+            self._field_change(kind, key, load(data))
         self.db.execute("INSERT OR REPLACE INTO piece VALUES (?,?,?,?,?,?)", (kind, key, new, data, self.seq, by))
         self.db.execute("INSERT INTO journal VALUES (?,?,?,?,?,?)", (self.seq, kind, key, by, old, new))
         self.puts["changed"] += 1
         return True
 
-    def remove(self, kind, key, by):
+    def remove(self, kind, key, by, *, fields=False):
         """A piece gone: its row stays with no hash, so changed() shows the removal. False where there was none."""
         _note("w", kind)
         self._guard(kind, key, None, by)
         old = self._hash(kind, key)
         if old is None:
             return False
+        if fields:
+            self._field_change(kind, key, {})
         self.db.execute("UPDATE piece SET hash=NULL, value=NULL, seq=?, by=? WHERE kind=? AND key=?", (self.seq, by, kind, key))
         self.db.execute("INSERT INTO journal VALUES (?,?,?,?,?,?)", (self.seq, kind, key, by, old, None))
         self.puts["removed"] += 1
         return True
+
+    def _field_change(self, kind, key, value):
+        """One bounded record per watched piece. Each field retains its last change across independent reader cursors."""
+        previous = self.db.execute("SELECT seq,value FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
+        last, data = previous or (0, None)
+        old = load(data) if data is not None else {}
+        if not isinstance(old, dict) or not isinstance(value, dict):
+            return
+        held = self.db.execute("SELECT since,fields FROM field_change WHERE kind=? AND key=? AND last=?", (kind, key, last)).fetchone()
+        since, fields = (held[0], json.loads(held[1])) if held else (last, {})
+        for name in old.keys() | value.keys():
+            if name not in old or name not in value or canon(old[name]) != canon(value[name]):
+                fields[name] = self.seq
+        self.db.execute("INSERT OR REPLACE INTO field_change VALUES (?,?,?,?,?)", (kind, key, since, self.seq, json.dumps(fields)))
+
+    def affects(self, kind, key, since, names):
+        """An unknown or incomplete field history wakes the reader conservatively."""
+        _note("r", kind)
+        row = self.db.execute("SELECT f.fields FROM field_change f JOIN piece p USING(kind,key) "
+                              "WHERE f.kind=? AND f.key=? AND f.since<=? AND f.last=p.seq", (kind, key, since)).fetchone()
+        if row is None:
+            return True
+        changed = json.loads(row[0])
+        return any(changed.get(name, -1) > since for name in names)
 
     def _drop_index(self, kind):
         self.db.execute("DELETE FROM membership WHERE reader IN (SELECT id FROM label WHERE kind=?)", (kind,))
@@ -372,7 +402,7 @@ class Tx:
         out = []
         for kind in kinds:
             _note("r", kind)
-            out.extend((kind, r[0]) for r in self.db.execute("SELECT key FROM piece WHERE kind=? AND seq>? ORDER BY key", (kind, since)))
+            out.extend((kind, key) for key in self.moved(kind, since, self.seq_now()))
         return out
 
     def hashes(self, kinds):

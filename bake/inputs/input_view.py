@@ -5,9 +5,10 @@ import json
 import os
 from functools import cached_property
 
-from bake.shared import found_layer
+from bake.shared import found_layer, hand_layer_files
 
 FOUND = found_layer.REL
+LAYOUT_ROOM = "data/overlays/" + os.path.basename(hand_layer_files.path_of("layout")) + "#rooms#"
 
 
 def room_named(entry_key):

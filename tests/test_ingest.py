@@ -197,6 +197,35 @@ class Ingest(unittest.TestCase):
         self.assertEqual(ingest.space_named("data/overlays/layout_hand.json#spaces#space:a"), "space:a")
         self.assertIsNone(ingest.space_named("data/overlays/layout_hand.json#rooms#mume:9001"))
 
+    def test_position_alone_never_reaches_people_or_props_but_an_older_change_survives(self):
+        from bake.inputs import transform
+        from bake.people import transform_people
+        from bake.props import transform_props
+        rel = "data/overlays/layout_hand.json"
+        key = rel + "#rooms#mume:9001"
+
+        def stamp(**fields):
+            self.layer({rel: {"schema": 4, "rooms": {"mume:9001": fields} if fields else {}}})
+            self.ingest()
+            return self.store.reader().seq_now()
+
+        def watched(since):
+            return [step.NAME for step in (transform_people.STEP, transform_props.STEP)
+                    if transform.affected(step, self.store.reader(), "entry", key, since)]
+
+        before = stamp()
+        moved = stamp(position=[2, 0, 0])
+        self.assertEqual(watched(before), [])
+        people = stamp(position=[2, 0, 0], materials={"culture": "men"})
+        self.assertEqual(watched(moved), ["people"])
+        both = stamp(position=[2, 0, 0], materials={"culture": "men"}, sky="roofed")
+        self.assertEqual(watched(people), ["props"])
+        stamp(position=[3, 0, 0], materials={"culture": "men"}, sky="roofed")
+        self.assertEqual(watched(both), [])
+        self.assertEqual(watched(before), ["people", "props"])
+        stamp()
+        self.assertEqual(watched(both), ["people", "props"])
+
     def test_people_reads_piece_and_wakes_use_room_named_and_keep_spaces_whole(self):
         from bake.inputs import transform
         from bake.people import transform_people

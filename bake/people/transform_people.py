@@ -108,8 +108,9 @@ def export(tx, got, say=print):
     return len(doc["people"])
 
 
+layout_fields = ("culture", "materials")
 STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
-            wakes=wakes, reads_piece=reads_piece, POOLED=POOLED)
+            wakes=wakes, reads_piece=reads_piece, layout_fields=layout_fields, POOLED=POOLED)
 
 
 def main(argv=None):

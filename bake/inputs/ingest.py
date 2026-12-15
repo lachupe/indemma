@@ -87,13 +87,13 @@ def entries(project=PROJECT, layers=LAYERS):
 def _sync(tx, kind, values, got, layers=None):
     n = 0
     for key, value in values.items():
-        if tx.put(kind, key, value, BY):
+        if tx.put(kind, key, value, BY, fields=kind == "entry" and key.startswith(input_view.LAYOUT_ROOM)):
             got.changed.append((kind, key))
             n += 1
     previous = tx.keys(kind) if layers is None else (key for rel in layers for key in tx.layer_keys(rel))
     for key in previous:
         if key not in values:
-            if tx.remove(kind, key, BY):
+            if tx.remove(kind, key, BY, fields=kind == "entry" and key.startswith(input_view.LAYOUT_ROOM)):
                 got.changed.append((kind, key))
                 n += 1
     got.counts[kind] = (len(values), n)
