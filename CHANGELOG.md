@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — Street flagstones are smaller relative to people and buildings, with proportionate joints, chips and depth.
+
+## 2026-12-16 — Missing paving stones leave shallow pockets of grit and broken stone. Enhanced contact shadows give gates and scenery more depth in daylight.
+
+## 2026-12-16 — The world bake now chooses positions for common props, including lamps, and keeps live edits responsive to changes in the room.
+
+## 2026-12-16 — Town paving has straighter, uneven courses, worn joints and softer transitions into tracks. Wet stone and contact shading respond to the surface.
+
 ## 2026-12-15 — A wall or model refresh no longer throws away work on other nearby walls.
 
 ## 2026-12-15 — Miniature buildings now preload their exterior model before the queue places them.
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-12 — way_placement_smoke checks the way rules (linked ends at one point, stacked ways up, plate openings clear of standing spots) instead of one bake's rooms
 
 ## 2026-12-12 — A way over the ground now points at the room it leads to where the two rooms' land plates are centred off their line.
-
-## 2026-12-12 — A house drawn smaller than its cell draws its stairs at its size, under its roof; ruined catacomb ways down sit on the land again
-
-## 2026-12-11 — The variation test checks the map as the game draws it.
-
-## 2026-12-11 — Fields, forests, hills, marshes, shores and towns have their own occasional sounds: birds, sheep, a crow, gulls, a far dog, crickets at night.
-
-## 2026-12-11 — The containers test runs again on every map gate.
