@@ -176,6 +176,9 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   They may cover the minimap. Combat does not interrupt a dialog.
 - HUD v1 round 3 assigns F1–F12 to the twelve skill/spell cells by default. Only these shipped keys exist: no other
   key layout is shipped or offered (the user, 2026-12-12, ADR 0338).
+- Players can rebind command line shortcuts and camera gestures. Starter files teach door commands and
+  group chat. Players can import personal rules for all characters or just the current character.
+  See [ADR 0359](../adr/0359-personal-rules-are-player-imports-and-starter-controls-are-editable.md).
 - First-run graphics settings depend on hardware and adapter overrides. See the
   [renderer selection rules](../renderer-choice.md). Default render resolution
   is now 100% on every adapter; automatic 75% is superseded. Respect explicit

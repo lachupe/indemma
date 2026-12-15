@@ -331,7 +331,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0117 — Letter keys are for play; camera, view and interface functions go in menus](0117-letter-keys-are-for-play.md) · accepted · ui, hud
 - [0124 — Lore texts stop before The Hobbit (T.A. 2941)](0124-lore-texts-stop-before-the-hobbit.md) · accepted · references, lore
 - [0125 — Sunrise and sunset messages matter by the player's race](0125-sun-messages-rank-by-race.md) · accepted · log, hud
-- [0148 — Every input is a binding to a command; there is no key table](0148-every-input-is-a-binding-to-a-command.md) · accepted · ui, input
+- [0148 — Every input is a binding to a command; there is no key table](0148-every-input-is-a-binding-to-a-command.md) · accepted, revised in part by 0359 · ui, input
 - [0156 — An #action may send to MUME; the Gags are #gag actions](0156-an-action-may-send-to-mume.md) · accepted · ui, input, log
 - [0157 — A great hall gets its size from bigger rooms; scaled figures only as a last resort](0157-size-a-great-hall-by-its-rooms-never-scaled-figures-first.md) · accepted · scale, blue-mountains, caves, layout
 - [0159 — Config layers: a shipped core, include files (the user's `aza`, packs), the character's file last](0159-config-layers-shipped-core-include-files-character.md) · accepted · ui, input
@@ -353,7 +353,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0276 — The sound strip is mute plus one panel with a tick and a slider per channel](0276-the-sound-strip-is-mute-plus-one-panel-with-a-tick-and-a-slider-per-ch.md) · accepted · ui, hud, audio
 - [0277 — One store and one pass for the player's line rules now; the matcher stays in the client until FEAT.456](0277-one-store-and-one-pass-for-the-player-s-line-rules-now-the-matcher-sta.md) · accepted · log, ui, input, architecture
 - [0302 — The client language stays powwow form; one line engine in the libraries; config in four layers on disk](0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md) · accepted · input, ui, log, architecture, client
-- [0304 — A gag is Log level 0; config is system, core, player and character by includes; shipped templates are copied and become the player's](0304-a-gag-is-log-level-0-config-is-system-core-player-and-character-by-inc.md) · accepted · input, ui, log, client
+- [0304 — A gag is Log level 0; config is system, core, player and character by includes; shipped templates are copied and become the player's](0304-a-gag-is-log-level-0-config-is-system-core-player-and-character-by-inc.md) · accepted, revised in part by 0359 · input, ui, log, client
 - [0305 — Config has three levels: system, core and character; a way of playing is an include](0305-config-has-three-levels-system-core-and-character-a-way-of-playing-is.md) · accepted · input, ui, client
 - [0307 — A profile has one name: the character's name in MUME](0307-a-profile-has-one-name-the-character-s-name-in-mume.md) · accepted · ui, profile, start-up
 - [0309 — Every MUME character has a profile; MUME's data is its base](0309-every-mume-character-has-a-profile-mume-s-data-is-its-base.md) · accepted · ui, profile, start-up, client
