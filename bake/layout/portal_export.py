@@ -12,7 +12,7 @@ from bake.shared import game_file, manifest, paths
 
 ROOM = baked.kind_of(baked.ROOM, baked.SEAT)
 SPACE = baked.kind_of(baked.SPACE, baked.SEAT)
-INPUTS = portal_change.KINDS + (ROOM, SPACE, "frame_land:out", "frame_storeys:out")
+INPUTS = portal_change.KINDS + (ROOM, SPACE, "frame_land:out")
 PACKS = {"7:edges.var", "7:edges.json.gz", "7:manifest.json", "7:hand_receipts.json", "7s:side_pieces.bin",
          "7s:frame_land.bin", "7s:side_ways.json.gz", "7s:hand_receipts.json", "8w:ways.var", "8w:ways.json.gz"}
 PLACES = "layout/places/"
@@ -33,8 +33,6 @@ def plan(tx, held, change):
         if kind in portal_change.KINDS or (kind, key) in targets:
             continue
         if kind == "frame_land:out" and key == move.frame:
-            continue
-        if kind == "frame_storeys:out" and key.rsplit("|", 2)[0] == move.frame:
             continue
         return None
     return dict(room=move.room, frame=move.frame, cell=tx.get("layout_room", move.key)["cell"])

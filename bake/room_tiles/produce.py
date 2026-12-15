@@ -211,7 +211,7 @@ def run(world, map_path, shards, store, say=print):
     if scope is not None and not scope:
         return 0
     if scope is not None:
-        shards = min(shards, len(scope))
+        shards = min(shards, (len(scope) + 255) // 256)
     seen, produced = set(), 0
     with paths.handover(STEP) as folder:
         stamps = os.path.join(folder, "stamps.var")
@@ -220,7 +220,7 @@ def run(world, map_path, shards, store, say=print):
         if reason == "portal move and its readers":
             reader = store.reader()
             plans = saved_plans(reader, scope, reader.step(STEP)["seen"], kept)
-            say("room tiles: %d prop plans retained, %d rooms to check" % (len(plans), len(scope) - len(plans)))
+            say("room tiles: %d prop plans retained, %d to check" % (len(plans), len(scope) - len(plans)))
         with open(stamps, "wb") as handle:
             handle.write(game_file.encode({"stamps": kept, "plans": plans, "rooms": sorted(scope) if scope is not None else None}, native=True))
         env = dict(os.environ, MUME_WORLD_FINE=os.path.realpath(world))
