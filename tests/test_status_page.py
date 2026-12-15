@@ -560,6 +560,8 @@ class Drawn(unittest.TestCase):
         events = [{"at": "2026-12-09T10:00:00Z", "machine": "one", "kind": "handover", "branch": "fix/a", "sha": sha, "result": "ok", "name": "Caves", "session": "s1"},
                   {"at": "2026-12-09T10:00:00Z", "machine": "one", "kind": "handover", "branch": "fix/b", "sha": sha, "result": "ok"},
                   {"at": "2026-12-09T10:30:00Z", "machine": "one", "kind": "queue", "branch": "fix/b", "package": "p"}]
+        events.append(dict(at=events[0]["at"], machine="one", name="Caves", kind="message", id="request",
+                           request=True, to="coordinator", text=f"PLEASE LAND fix/a @ {sha}"))
         branches = [{"name": "fix/a", "sha": sha, "committed": 0}, {"name": "fix/b", "sha": sha, "committed": 0}]
         machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z", "package": "p: baking", "queue": ["q fix/c"], "memory_free_gb": 2,
                      "memory_total_gb": 30, "disk_free_gb": 90, "disk_total_gb": 900, "load": 3.0, "cores": 12,

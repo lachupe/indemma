@@ -73,23 +73,21 @@ class Slices(unittest.TestCase):
 
 
 class Lost(unittest.TestCase):
-    def test_a_checked_branch_nobody_took_is_listed_until_it_is_queued_or_moves_on(self):
-        ready = event("handover", 5, branch="fix/a", sha="a" * 40, result="ok", name="Sounds")
-        waiting = status_board.ready_not_taken([branch("fix/a", 6)], status_board.slices([ready]), NOW)
-        self.assertEqual([(b["name"], b["by"]) for b in waiting], [("fix/a", "Sounds")])
-        queued = status_board.slices([ready, event("queue", 4, package="p", branches=["fix/a"])])
-        self.assertEqual(status_board.ready_not_taken([branch("fix/a", 6)], queued, NOW), [])
-        moved = [branch("fix/a", 1, sha="b" * 40)]
-        self.assertEqual(status_board.ready_not_taken(moved, status_board.slices([ready]), NOW), [])
-        fresh = status_board.slices([event("handover", 1, branch="fix/a", sha="a" * 40, result="ok")])
-        self.assertEqual(status_board.ready_not_taken([branch("fix/a", 6)], fresh, NOW), [])
-        refused = status_board.slices([event("handover", 5, branch="fix/a", sha="a" * 40, result="refused")])
-        self.assertEqual(status_board.ready_not_taken([branch("fix/a", 6)], refused, NOW), [])
+    def test_overdue_landing_requires_a_current_request_after_the_last_pickup(self):
+        ready = event("handover", 7, branch="fix/a", sha="a" * 40, result="ok")
+        request = event("message", 5, id="r", request=True, name="Sounds", to="coordinator", text="PLEASE LAND fix/a @ aaaaaaaaaa")
+        queued = event("queue", 4, package="p", branches=["fix/a"])
 
-    def test_a_queued_branch_checked_again_later_waits_again(self):
-        found = status_board.slices([event("queue", 9, package="p", branches=["fix/a"]),
-                                     event("handover", 5, branch="fix/a", sha="a" * 40, result="ok")])
-        self.assertEqual(len(status_board.ready_not_taken([branch("fix/a", 6)], found, NOW)), 1)
+        def waiting(*events):
+            data = {"branches": [branch("fix/a", 8)], "events": list(events)}
+            return status_board.ready_not_taken(data, status_board.slices(events), NOW)
+
+        self.assertEqual(waiting(ready), [])
+        self.assertEqual(waiting(ready, request)[0]["by"], "Sounds")
+        self.assertEqual(waiting(request, queued), [])
+        self.assertEqual(waiting(request, queued, dict(request, id="new", at=ago(3)))[0]["hours"], 3)
+        self.assertEqual(waiting(dict(request, at=ago(1))), [])
+        self.assertEqual(waiting(request, event("message_state", 2, of="r", state="blocked")), [])
 
     def test_silent_branches_are_the_unlanded_ones_nothing_touched_for_a_day(self):
         branches = [branch("old", 30), branch("fresh", 2), branch("gated", 30), branch("queued", 30), branch("ancient", 24 * 40)]
@@ -121,7 +119,8 @@ class Lost(unittest.TestCase):
 
     def test_the_board_names_what_it_found(self):
         board = {"main": "abc", "notes": [], "records": [record("FIX.1", questions=1)], "branches": [branch("fix/a", 6)],
-                 "machines": [], "events": [event("handover", 5, branch="fix/a", sha="a" * 40, result="ok", name="Sounds")]}
+                 "machines": [], "events": [event("message", 5, id="r", request=True, to="coordinator",
+                                                   text="PLEASE LAND fix/a @ aaaaaaaaaa", name="Sounds")]}
         text = status_board.render(board, NOW)
         for expected in ("FIX.1", "== landings and queue", "== sessions"):
             self.assertIn(expected, text)
@@ -245,6 +244,38 @@ class Queue(unittest.TestCase):
         return {"records": [record("FIX.1"), record("FIX.2")], "branches": [], "goals": goals, "bake_track": "FIX.2",
                 "events": events, "machines": [{"machine": "one", "at": ago(0), "sessions": [{"id": "s1", "name": "Caves"}], "jobs": jobs}]}
 
+    def test_only_active_landing_requests_for_the_exact_remote_tip_wait(self):
+        request = event("message", 3, id="r", request=True, to="coordinator", about="FIX.1",
+                        text="Updated. PLEASE LAND docs/a @ aaaaaaaaaa (text only)")
+        checked = event("handover", 9, branch="docs/a", sha="a" * 40, result="ok")
+
+        def waiting(*events):
+            data = dict(self.board(list(events), []), branches=[branch("docs/a", 10)])
+            return status_board.queue(data, NOW)["waiting"]
+
+        self.assertEqual(waiting(checked), [])
+        self.assertEqual(waiting(dict(request, request=False)), [])
+        self.assertEqual(waiting(dict(request, to="worker")), [])
+        self.assertEqual(waiting(dict(request, text="PLEASE LAND docs/a @ bbbbbbbbbb")), [])
+        self.assertEqual(waiting(request, event("package", 1, branches=["docs/a"], step="merge")), [])
+        for state in ("blocked", "superseded", "done"):
+            self.assertEqual(waiting(checked, request, event("message_state", 2, of="r", state=state)), [])
+        active = waiting(request, event("ack", 2, of=["r"]), event("message_state", 1, of="r", state="working"))
+        self.assertEqual([(i["what"], i["hours"], i["tickets"]) for i in active], [("handed over docs/a @ aaaaaaaaaa", 3, ["FIX.1"])])
+
+    def test_finished_slot_runs_remain_visible_between_samples(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            self.assertEqual(status.recent_slot_runs(folder), [])
+            (folder / "runs.log").write_text("2026-12-16T00:01:02 waited=0.1 ran=1.2 code=0 peak=23 wt=x sha=y cmd=<draw>\n"
+                                             "2026-12-16T00:01:03 waited=3 ran=- code=75 peak=- wt=x sha=y cmd=timeout\n")
+            recent = status.recent_slot_runs(folder)
+            self.assertEqual(len(recent), 1)
+            html = status_page.slot_view(dict(machine="one", slots=dict(limit=6, occupied=0, held=[], recent=recent)))
+            self.assertIn("6 open", html)
+            self.assertIn("1.2s", html)
+            self.assertIn("&lt;draw&gt;", html)
+
     def test_running_and_waiting_are_longest_first_and_a_job_without_a_session_is_unknown(self):
         jobs = [{"name": "a", "minutes": 5, "what": "tools/quick_gate.sh", "session": "s1", "branch": "fix/FIX.1-x"},
                 {"name": "b", "minutes": 50, "what": "tools/run_all.sh"},
@@ -335,6 +366,14 @@ class Queue(unittest.TestCase):
                            timeout=10, check=True)
             self.assertFalse(owner.exists())
             self.assertTrue((Path(tmp) / "old" / owner.name).is_file())
+
+    def test_exclusive_import_reserves_the_configured_capacity_despite_old_lock_files(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(status_store, "git", return_value=mock.Mock(stdout=tmp)), \
+                mock.patch.object(status.subprocess, "run", return_value=mock.Mock(stdout="6")), \
+                mock.patch.object(status, "slot_ids", return_value=list(range(12))):
+            slots = status.slots_here()
+            self.assertEqual(slots["held"], list(range(6)))
+            self.assertEqual(slots["occupied"], 6)
 
     def test_slots_count_held_work_locks_and_exclude_waiters_and_other_locks(self):
         with tempfile.TemporaryDirectory() as tmp:

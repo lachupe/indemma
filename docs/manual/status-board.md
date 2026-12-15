@@ -130,8 +130,8 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
 - **landings and queue**: three parts, in this order (the user, 2026-12-10: "first waiting then in progress and then
   landed"). *In progress*: each recorded job running now (a package is its `package-NAME`
   job), longest first, with how long it runs. *Waiting*: jobs waiting in the machine's job queue (`job.sh --when-free`),
-  queued packages (`landing-queue.txt`, with the `queue` event that put them there) and branches whose hand-over check
-  passed that nobody took, longest first, with how long they wait. *Landed* shows the last five distinct commits,
+  queued packages (`landing-queue.txt`, with the `queue` event that put them there) and actionable coordinator requests
+  (`PLEASE LAND branch @ SHA`) for current unmerged tips still outside the queue or package, longest first, with how long they wait. *Landed* shows the last five distinct commits,
   newest first. A package's `LANDED` event supplies its branches and excludes dropped branches. Entries show the
   session, tickets and track when recorded, and the kind from the command (`bake`: land_package, release and preview
   or props bakes; `landing`: land.sh or a hand-over; `tests`: quick_gate, run_all, unittest; `screenshots`: capture,
@@ -297,7 +297,7 @@ results included. Long runs go through `tools/job.sh start status-page -- ...`.
 
 | Line | Rule |
 |---|---|
-| ready, not taken | the hand-over check passed on the branch's present commit over 2 hours ago, and no queue line or package names the branch since |
+| ready, not taken | an actionable landing request names the current tip for over 2 hours, and no queue line or package names the branch since |
 | silent branches | an unlanded branch on origin with no commit and no event for 24 hours, in no queue or package; those older than 30 days are only counted |
 | tickets adrift | a ticket at stage `fixing` or `gate` that names no branch, or whose branch is landed or gone from origin, or silent for 3 days |
 | dirty worktrees | a worktree with uncommitted tracked files whose last commit is over 24 hours old |
@@ -461,7 +461,10 @@ Claude and prclaude use separate accounts and require weekly and five-hour readi
 allow one worker. Unknown or stale readings block new starts. The default reserve is 20%. Failed workers
 cool down for 15 minutes.
 
-**Landings** shows sampled Godot slot occupancy, elapsed running and waiting times and worker limits.
+**Landings** reads local Godot locks on live refresh and shows the five most recent completed slot runs.
+The scheduler reserves all configured slots for exclusive imports. Python bake steps can run with all Godot slots open.
+A successful handover check alone never creates a landing request. Use `say --request --to=coordinator` with
+`PLEASE LAND branch @ SHA`. Blocked, superseded and completed requests leave Waiting. Acknowledgement keeps them there.
 An open slot can still have a queue because of memory limits or package priority. Waits are time already
 spent in line. Expand Background services for idle queue watchers and status listeners. A package and its
 launcher appear as one job.

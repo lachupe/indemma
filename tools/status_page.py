@@ -815,6 +815,11 @@ def slot_view(machine):
                       else e(machine.get("package") or "Reserved · command unavailable"))
             out.append(f'<div class="occupied"><b>Slot {index+1} · Occupied</b><br>{detail}</div>')
         out.append("</div>")
+    if slots.get("recent"):
+        out.append('<details id="recent-slots-' + e(machine["machine"]) + '"><summary>Recent completed Godot slot runs</summary>')
+        for run in slots["recent"]:
+            out.append(f'<p>{e(run["at"].replace("T", " "))} · {run["seconds"]:g}s · exit {run["code"]} · {e(run["what"])}</p>')
+        out.append("</details>")
     for waiter in slots.get("waiters", []):
         out.append(f'<p>Waiting {duration(waiter["seconds"])} · {e(waiter["what"])}</p>')
     if slots.get("waiting") and used < limit:
@@ -827,7 +832,9 @@ def resources(board, now):
     for machine in board["machines"]:
         if not status_board.live_machine(machine, now):
             continue
-        out.append(f'<h3>{e(machine["machine"])} · sampled {elapsed(status_store.moment(machine["at"]), now)}</h3>')
+        sampled = status_store.moment(machine.get("slots_at", machine["at"]))
+        out.append(f'<h3>{e(machine["machine"])} · slots sampled {elapsed(sampled, now)}</h3>')
+        out.append('<p class="dim">Only Godot work takes slots. A bake can run other steps with all slots open.</p>')
         out.append(slot_view(machine))
         _, background = status_board.job_groups(machine.get("jobs", []))
         if background:

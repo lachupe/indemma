@@ -327,6 +327,23 @@ def slot_command(pid):
     return command.partition("godot_slot.sh ")[2].removeprefix("-- ") or command or "Command unavailable"
 
 
+def recent_slot_runs(folder: Path) -> list[dict]:
+    try:
+        with (folder / "runs.log").open("rb") as stream:
+            stream.seek(max(0, stream.seek(0, os.SEEK_END) - 8192))
+            lines = stream.read().decode(errors="replace").splitlines()
+    except OSError:
+        return []
+    runs = []
+    for line in reversed(lines):
+        match = re.fullmatch(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d) waited=\S+ ran=(\d+(?:\.\d+)?) code=(\d+) .* cmd=(.+)", line)
+        if match:
+            runs.append({"at": match[1], "seconds": float(match[2]), "code": int(match[3]), "what": match[4]})
+            if len(runs) == 5:
+                break
+    return runs
+
+
 def slots_here() -> dict:
     folder = Path(store.git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()) / "godot-slots"
     try:
@@ -335,6 +352,7 @@ def slots_here() -> dict:
         said = []
     holders, waits = [], []
     held = slot_ids(folder, Path("/proc/locks").read_text())
+    limit = int(said[0]) if said and said[0].isdigit() else None
     now = store.now().timestamp()
     for charge in sorted(folder.glob("charge.*")):
         try:
@@ -348,6 +366,8 @@ def slots_here() -> dict:
             seconds = max(0, int(now - began))
             holders.append({"slot": int(charge.suffix[1:]), "minutes": seconds // 60, "seconds": seconds,
                             "gb": float(words[2]) if len(words) > 2 else 0.0, "what": slot_command(words[0])})
+    if limit and not holders and set(range(limit)).issubset(held):
+        held = list(range(limit))
     queue = folder / "queue"
     for ticket in queue.iterdir() if queue.is_dir() else []:
         try:
@@ -360,7 +380,7 @@ def slots_here() -> dict:
         if len(words) >= 2 and started(words[0]) == words[1]:
             waits.append({"seconds": max(0, int(now - entered)), "what": slot_command(words[0])})
     waits.sort(key=lambda w: -w["seconds"])
-    return {"limit": int(said[0]) if said and said[0].isdigit() else None, "occupied": len(held), "held": held,
+    return {"limit": limit, "occupied": len(held), "held": held, "recent": recent_slot_runs(folder),
             "waiting": len(waits), "waiters": waits, "longest_wait": waits[0]["seconds"] // 60 if waits else 0,
             "holders": sorted(holders, key=lambda h: -h["minutes"])}
 
@@ -723,6 +743,8 @@ def page(named: dict) -> int:
             import status_service
             target = store.store_root() / "machines" / f"{store.machine()}.json"
             mine = json.loads(target.read_text()) if target.is_file() else {}
+            if mine:
+                mine.update(slots=slots_here(), slots_at=store.stamp())
             machines = [mine, *(m for m in board["machines"] if m["machine"] != mine.get("machine"))] if mine else board["machines"]
             return {**board, "machines": machines, "events": store.read_events(), "service": status_service.health()}
         mine = snapshot_now()
