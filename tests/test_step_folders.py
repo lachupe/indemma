@@ -1146,7 +1146,7 @@ def release_output_paths(path):
 
 
 def python_modules():
-    found = [os.path.join(ROOT, "tools", "world_bake.py")]
+    found = [os.path.join(ROOT, "bake/world_bake.py")]
     for folder, _dirs, files in os.walk(os.path.join(ROOT, "bake")):
         found += [os.path.join(folder, name) for name in files if name.endswith(".py")]
     return sorted(found)

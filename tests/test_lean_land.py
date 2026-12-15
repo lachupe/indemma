@@ -12,7 +12,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "bake"))
 import recipe  # noqa: E402
-import world_bake  # noqa: E402
+from bake import world_bake  # noqa: E402
 
 MAP = "/nowhere/map.xml"
 
@@ -92,7 +92,7 @@ class Recipe(unittest.TestCase):
         for line in done.stdout.splitlines():
             if line.startswith("["):
                 tag = line[1:line.index("]")]
-            elif line.startswith("    nice -n") and "world_bake.py" in line:
+            elif line.startswith("    nice -n") and "bake.world_bake" in line:
                 runs[tag] = line.split()
         self.assertIn("--lean-land", runs["5"])
         self.assertNotIn("--lean-land", runs["7"])

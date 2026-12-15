@@ -32,7 +32,7 @@ class Scratch(unittest.TestCase):
         self.assertTrue(os.path.basename(folder).startswith("bake-shifts-"))
 
     def test_the_stage_removes_its_folder_when_it_fails(self):
-        import planes_faces_stage as stage
+        from bake.planes import planes_faces_stage as stage
         seen = []
 
         def failing(world, inputs, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None):
@@ -79,7 +79,7 @@ class Scratch(unittest.TestCase):
             self.assertFalse(os.path.exists(gone), gone)
 
     def test_the_stage_sweeps_dead_folders_and_marks_its_own(self):
-        import planes_faces_stage as stage
+        from bake.planes import planes_faces_stage as stage
         dead = self._folder("planes_faces_dead", {"pid": 2 ** 22 + 12345, "start": "1"})
         seen = []
 
@@ -92,7 +92,7 @@ class Scratch(unittest.TestCase):
         self.assertFalse(os.path.exists(dead))
 
     def test_the_bake_removes_what_its_passes_made(self):
-        import world_bake
+        from bake import world_bake
         made_in = []
 
         def bake(argv, made):
@@ -107,7 +107,7 @@ class Scratch(unittest.TestCase):
         self.assertEqual(os.listdir(self.home.name), [])
 
     def test_no_bake_stage_uses_the_system_temp(self):
-        for name in ("tools/world_bake.py", "tools/planes_faces_stage.py"):
+        for name in ("bake/world_bake.py", "bake/planes/planes_faces_stage.py"):
             with open(os.path.join(ROOT, name), encoding="utf-8") as source:
                 text = source.read()
             self.assertIsNone(re.search(r"tempfile\.(mkdtemp|gettempdir|mkstemp)", text), name)

@@ -420,7 +420,7 @@ class NoFallback(unittest.TestCase):
         """A ratchet at 0 (tests/found_reads_support.py fallbacks()): no bake function that reads the found layer, at any depth and under
         any import name, catches a missing or unreadable file into a value or asks whether it is there but to refuse. NAMED_APART
         report on the file, they do not feed the bake."""
-        modules = found_reads_support.load_modules(ROOT, extra=["tools/world_bake.py"])
+        modules = found_reads_support.load_modules(ROOT, extra=["bake/world_bake.py"])
         self.assertEqual(found_reads_support.fallbacks(modules, NAMED_APART), [])
 
 
@@ -429,7 +429,7 @@ class OneAccessor(unittest.TestCase):
         """A ratchet at 0: no string in bake/ or tools/world_bake.py names found.json as a path (a word in a message or a docstring may
         speak of it) but in the accessor; every other reader takes found_layer.PATH, REL or load()."""
         files = [os.path.join(base, name) for base, _dirs, names in os.walk(os.path.join(ROOT, "bake")) for name in names if name.endswith(".py")]
-        files.append(os.path.join(ROOT, "tools", "world_bake.py"))
+        files.append(os.path.join(ROOT, "bake/world_bake.py"))
         offenders = []
         for path in sorted(files):
             rel = os.path.relpath(path, ROOT).replace(os.sep, "/")

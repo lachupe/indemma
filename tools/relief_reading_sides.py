@@ -160,7 +160,7 @@ def main(argv=None):
     with open(a.areas, encoding='utf-8') as handle:
         configs = {c['name']: c for c in json.load(handle)['areas']}
     if not a.map:
-        import world_bake
+        from bake import world_bake
         a.map = world_bake.default_map()
     mm = pandora_survey.load_mmapper(a.map)
     keys = room_keys.overlay_keys(mm)

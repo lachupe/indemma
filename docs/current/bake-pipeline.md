@@ -5,7 +5,7 @@ checked: 2026-10-30
 # The bake pipeline
 
 The bake lays a Middle-earth heightmap under MUME's rooms and writes the land, the water and the ground the client draws.
-It runs offline in Python (`tools/world_bake.py` and its modules) on the map, Arda, the found layer and the hand layers, and
+It runs offline in Python (`bake/world_bake.py` and its modules) on the map, Arda, the found layer and the hand layers, and
 writes `data/world/`. This page covers its stages, inputs, outputs, recipes, determinism and timings. How the analysis that
 feeds it is made is in [map-knowledge.md](map-knowledge.md); how the client reads the land is in ground-and-ways.md.
 
@@ -17,7 +17,7 @@ and that one disagree, that one was checked against the code last (2026-12-13; i
 
 | Path | Role |
 |---|---|
-| `tools/world_bake.py` | Command line, `BakeContext` and `STAGES` (read, fit, solve, land, fine_field, write, planes); re-exports every name of `bake/` |
+| `bake/world_bake.py` | Command line, `BakeContext` and `STAGES` (read, fit, solve, land, fine_field, write, planes); re-exports every name of `bake/` |
 | `bake/shared/common.py` | Log, project paths, terrain sets, JSON, digests, the FLOW order |
 | `bake/shared/mapxml.py` | `read_map()`, `default_map()`: the MMapper XML |
 | `bake/shared/shapefile.py`, `bake/land/arda.py` | ME-GIS shapefiles; Arda as pictures, the blend of room heights into the heightmap, the coast carve |
@@ -60,11 +60,11 @@ and that one disagree, that one was checked against the code last (2026-12-13; i
 | `bake/surface/surface_window.py`, `surface_solve.py`, `surface_tile.py` | One tile: its window rasterised, the SOR/CG solvers, `tile_job()` |
 | `bake/surface/surface_blades.py`, `surface_rivers.py`, `surface_borders.py`, `surface_paint.py`, `surface_outputs.py` | The whole-grid passes (blades, crags, notches; rivers, drainage; room borders), the paint, the outputs |
 | `bake/water/water_bake.py` | Rivers as one shape each, lakes, beds, banks, the steps between reaches (`water_reaches`) |
-| `tools/planes_faces_stage.py`, `bake/planes/planes_faces.py` | The planes-and-faces stage: the land solved again tile by tile, files rewritten in place |
+| `bake/planes/planes_faces_stage.py`, `bake/planes/planes_faces.py` | The planes-and-faces stage: the land solved again tile by tile, files rewritten in place |
 | `bake/planes/planes_region.py` | One tile of the stage (`planes_region.run`, called by the stage; only the planes step's code key holds it): `STEPS` over a `RegionContext` (window, words, planes, side kinds, stand areas, faces, ledges, side strips, targets, solve, water, style, measures, report) |
 | `tools/room_planes.py` | Every natural room's plane `(h, gx, gy)` solved map-wide before the tiles |
-| `tools/side_facts.py`, `tools/land_features.py`, `tools/massifs.py`, `tools/word_cliffs.py` | Side facts from words, catalogue land features, hand massifs and up/down steps, word cliffs: the stage's extra terms |
-| `bake/land/sea.py`, `tools/side_kinds.py`, `tools/readings_sides.py` | Stages of the planes stage on the bake's own land (BAKE.12, BAKE.16): the sea mask from this bake's classes, the side kinds (`side_kinds.json` in the out folder, the faces' families and the rock barrier masses read it) ; `readings_sides.json` is an input built from clean inputs alone (the readings, the hand layers, the found layer's skies; no land) before the bake, at release step 1 or by `tools/readings_sides.py` on a branch: every layout reads it |
+| `tools/side_facts.py`, `bake/planes/land_features.py`, `bake/planes/massifs.py`, `bake/planes/word_cliffs.py` | Side facts from words, catalogue land features, hand massifs and up/down steps, word cliffs: the stage's extra terms |
+| `bake/land/sea.py`, `bake/planes/side_kinds.py`, `tools/readings_sides.py` | Stages of the planes stage on the bake's own land (BAKE.12, BAKE.16): the sea mask from this bake's classes, the side kinds (`side_kinds.json` in the out folder, the faces' families and the rock barrier masses read it) ; `readings_sides.json` is an input built from clean inputs alone (the readings, the hand layers, the found layer's skies; no land) before the bake, at release step 1 or by `tools/readings_sides.py` on a branch: every layout reads it |
 | `tools/height_quick_world.sh` | The quick bake beside `data/world`, for the `@quick` test variants |
 | `bake/room_rules/settle_input.py` | the settle input steps 5 and 7 make in process from step `3l` and `3r` pieces (no step between) |
 | `bake/room_tiles/` (`step.py`, `produce.gd`, `rooms.py`) | The room tiles step (8t, PERF.36): each drawn room's ground by the game's producer, stamped, packed into `room_tiles.bin` |
@@ -139,7 +139,7 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
 
 ### The planes-and-faces stage
 
-`tools/planes_faces_stage.py` `run(world, inputs_path, map_path, block, readings)` rewrites the world in place after the bake:
+`bake/planes/planes_faces_stage.py` `run(world, inputs_path, map_path, block, readings)` rewrites the world in place after the bake:
 1. holds the hand statements' rooms and those of heights.json's `statements` and `hand_floors` (`pf.HOLD`);
 2. reads side facts (`side_facts.facts_for_map`) and land features (`land_features.build`);
 3. solves every room's plane at once (`room_planes.solve`, with `story_orders()` from the bake's `--readings`);
@@ -184,9 +184,9 @@ which check reads it.
 | `fine_field.stamped` | `bake/land/fine_stage.py`, `bake/land/fine.py`, `bake/land/settle.py`, `bake/mountain/field.py` | the rooms stamped on the fine grid, the mountains' field | floors, plates |
 | `fine_field` | `tools/surface_bake.py` and `bake/surface_*.py`, `bake/water/water_bake.py` | the solved surface, the water, the paint | plates, floors, banks, pits; `tests.test_water_bake`; contract 8 (quick bake) |
 | `write` | `write_stage`, `bake/edges/door_sites.py` `hold()`, `bake/shared/fineio.py` | the world's files | the verify (sha256, derivation, doors, ledges, parity) |
-| `planes.tiles` | `tools/planes_faces_stage.py` steps 1-5, `bake/planes/planes_region.py`, `room_planes.py`, `side_facts.py`, `land_features.py` | the land solved again tile by tile | pits, plates, floors; side facts measured (`planes_faces.json`) |
-| `planes.massifs` | `tools/massifs.py` (massifs, up/down steps) | massifs, steps | `tests.test_massifs`, `tests.test_updown_steps` |
-| `planes.word_cliffs` | `tools/word_cliffs.py` | word cliffs | `tests.test_word_cliffs` |
+| `planes.tiles` | `bake/planes/planes_faces_stage.py` steps 1-5, `bake/planes/planes_region.py`, `room_planes.py`, `side_facts.py`, `land_features.py` | the land solved again tile by tile | pits, plates, floors; side facts measured (`planes_faces.json`) |
+| `planes.massifs` | `bake/planes/massifs.py` (massifs, up/down steps) | massifs, steps | `tests.test_massifs`, `tests.test_updown_steps` |
+| `planes.word_cliffs` | `bake/planes/word_cliffs.py` | word cliffs | `tests.test_word_cliffs` |
 | `planes.beds` | `planes_join.join_tiles()`: steps between tiles' reaches, `water_verdict.sheet_beds()` | the beds under the client's sheet | banks; `tests.test_water_spikes` |
 | `planes.pits` | `bake/land/pits.py` `fill()` in the join | hollows filled to their spill | pits (the verify) |
 | `planes` | the join's `doors.hold()`, the banks, the side land, `pits.fill()` again after them (a rim those passes closed leaves no pit: FIX.442; held there the doors' thresholds where whole, `doors.whole_mask()`), `contract()`, the sea mask | the shipped world | all of the verify; the map tier (`quick_gate.sh --auto`: `height_invariants`, `ways_ends`, `placement_contract`, ...) |
@@ -246,7 +246,7 @@ unless `--allow-stale-bake`. Run the found refresh first ([map-knowledge.md](map
 | `ledges.json` | The ledges' courses shipped | `WorldSurface` |
 | `massifs.json` | The massifs laid by the stage | `WorldSurface` |
 | `sea_mask.bin`, `sea_mask.json` | Sea apart from lakes, made from `classes.bin` (its `classes_sha256`) | `WorldSurface.load_sea_mask()` |
-| `side_kinds.json` | One kind per closed outdoor side on this bake's land (`tools/side_kinds.py`), kept in the bake's folder only (neither the store nor git; its sha is in `manifest.json`) | The planes stage's face kinds and rock masses |
+| `side_kinds.json` | One kind per closed outdoor side on this bake's land (`bake/planes/side_kinds.py`), kept in the bake's folder only (neither the store nor git; its sha is in `manifest.json`) | The planes stage's face kinds and rock masses |
 | `rock.bin`, `corridors.bin`, `steps.json`, `unstacked_ups.json`, `planes_faces.json` | Steepness per texel, walked corridors (the surface's rows for the planes stage's word cliffs; written again by `bake/paint/paint_stage.py` with the final floors and land), up/down steps, unpaired ups, the stage report | Tools and checks only |
 | `ground_field.bin` | The ground field (PERF.62): what the ground is at every point a unit apart, from `cover.bin`, in tiles of 16 x 16 cells (`bake/surface/cover_field.py`) | `GroundFieldFile`, `GroundFieldWindow` (a ring of 3 x 3 tiles round the camera) |
 | `land_inputs.bin` | The land's pictures made once in the bake (`bake/land_inputs/land_inputs.py`): country, the regions' rock, owned cells, plate cuts and the palette (kept as pieces in the store) | `LandInputsFile`, on the loader's thread; nothing in the game computes them again |
@@ -282,7 +282,7 @@ The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are
 ADR 0314: the bake's code lives in folders, one per step or library, declared in `bake/folders.json`:
 - **Libraries** are ordered, and each may import the libraries before it. They hold machinery (the store, keys, codecs, readers
   of inputs), never a step's rule.
-- **Steps** are imported only by the orchestrators (`above`: tools/world_bake.py, tools/planes_faces_stage.py, the commands and
+- **Steps** are imported only by the orchestrators (`above`: bake/world_bake.py, bake/planes/planes_faces_stage.py, the commands and
   bake/tools), and by other steps file by file. A rule several steps use is one file in the folder of the step that owns the fact.
   Each step that uses it declares that file, with its reason, in its `imports`. A step that needs another step's result, not its
   rule, reads that step's pieces.

@@ -13,6 +13,10 @@ Tags: bake, perf, architecture   Tickets: PERF.79, FEAT.517, FEAT.586
 
 > Steps must be restartable. If I want to, i have to be able to just say - recalculate step (or from step) X
 
+> The code changes and what they trigger. My proposition - nearly completely independent folders.
+
+> This path only calculation shouldn't make the full map re-layout much slower though
+
 ## Context
 
 Moving one room for MAPEDIT.1328 resized its containing space. The layout changed 56 room records.
@@ -32,6 +36,11 @@ diagnostics and scheduling state private. A genuinely global dependency must be 
 
 Keep the calculation in the step's folder. Keep orchestration and storage out of calculation keys. Move any
 calculation still in a tool into its owner before dropping its dependency. A tool edit alone should cost no bake.
+
+Test code edits separately from data edits. In ADR 0324's recorded code, keep the calculation and its
+executed dependencies, including helpers called through the runner. Skip the runner itself. A calculation
+whose inputs are already fully keyed may stop recording callers at its own entry file. Check both the full
+recalculation time and the cost of a single edit against the same map.
 
 Support ordinary resume, forced recalculation of a single step and forced recalculation of a suffix. Keep
 unrelated completed work. Validate prerequisites before forgetting results. Recalculation ends before placement

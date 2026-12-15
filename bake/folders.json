@@ -111,6 +111,7 @@
     "bake.inputs.rect_points",
     "bake.inputs.regions",
     "bake.inputs.room_reading",
+    "bake.inputs.side_readings",
     "bake.inputs.sky",
     "bake.inputs.space_records",
     "bake.inputs.spaces",
@@ -239,6 +240,7 @@
   }
  ],
  "runner": {
+  "dispatch": ["bake.inputs.transform"],
   "why": "The code that runs, records or stores a step and decides none of its output (ADR 0324): no code set holds it, and a step's declared code stops at it.",
   "modules": [
    "bake.bake_inputs",
@@ -569,7 +571,7 @@
       "bake.mountain.field"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ]
     }
    }
@@ -641,10 +643,10 @@
    "code": {
     "world": {
      "python": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "stop": [
-      "planes_faces_stage"
+      "bake.planes.planes_faces_stage"
      ]
     },
     "relief": {
@@ -671,7 +673,7 @@
     }
    },
    "entry": [
-    "world_bake",
+    "bake.world_bake",
     "bake.land.relief"
    ]
   },
@@ -751,7 +753,7 @@
       "bake.surface.cover_field"
      ],
      "callers": [
-      "world_bake",
+      "bake.world_bake",
       "bake.surface.cover_stage"
      ]
     },
@@ -763,7 +765,7 @@
     }
    },
    "entry": [
-    "world_bake"
+    "bake.world_bake"
    ]
   },
   "water": {
@@ -816,6 +818,7 @@
   "planes": {
    "modules": [
     "bake.planes.abrupt_face",
+    "bake.planes.barrier_words",
     "bake.planes.blade_census",
     "bake.planes.building_fronts",
     "bake.planes.building_size",
@@ -833,6 +836,7 @@
     "bake.planes.instance_rules",
     "bake.planes.join_pieces",
     "bake.planes.land_features",
+    "bake.planes.massifs",
     "bake.planes.mouth_body",
     "bake.planes.mouth_choice",
     "bake.planes.mouth_deck",
@@ -850,9 +854,12 @@
     "bake.planes.planes_guard",
     "bake.planes.planes_keep",
     "bake.planes.planes_region",
+    "bake.planes.room_planes",
     "bake.planes.side_angle",
+    "bake.planes.side_kinds",
     "bake.planes.sites",
-    "bake.planes.walked_surface"
+    "bake.planes.walked_surface",
+    "bake.planes.word_cliffs"
    ],
    "imports": {
     "bake.edges.door_sites": "the one place a door stands (door_point, out_reach): a mouth, a front and a face stand at the door",
@@ -862,16 +869,21 @@
     "bake.land.deck_floor": "a deck's height: the planes stage applies the floor stage's rule again on its solved planes",
     "bake.land.face_line": "the one natural face line: the planes' faces, crests and mouths wander on it as the land's do",
     "bake.land.landform_field": "the land step's interface (the landform field): the faces and the land features read the land's objects through it",
+    "bake.land.readings": "the directed uphill orders for the room plane solver",
     "bake.land.sea": "the sea mask rule (the land's sea reader): a face kind beside the sea is chalk",
     "bake.land.water_links": "the planes' channel joins rooms of water by the one rule of the water links (gap_touch, water_links)",
     "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
+    "bake.side_pieces.side_small": "the side classifier shares the rules for small obstacles with the side producer",
     "bake.surface.constraint_pieces": "the surface's interface, its constraint pieces: the planes join's key leaves out the fields the constraints do not read (NOT_READ)",
     "bake.surface.desolation": "building_fronts reads which rooms are desolate by the surface step's one desolation rule",
+    "bake.surface.surface_bake": "the room planes use the same constraint grid, slopes and rectangle index as the surface",
+    "bake.surface.surface_blades": "cliff masks use the surface blade removal rule",
     "bake.surface.surface_cuts": "the surface's door point and side vectors (door_point, SIDE_VEC): a door's point on its side is cut by the one rule",
     "bake.surface.surface_plates": "the surface's plate rule (plate kinds and their objects): the planes classify and join the plates the surface lays",
     "bake.surface.surface_window": "the surface's window rasters (raster_plates, raster_corridors, objects_for_window): the planes' tiles rasterise the surface's objects as the surface does",
     "bake.water.bridges_under": "a bridge's deck and clear height (the water's under-bridge rule): a deck mouth stands over it",
     "bake.water.deck_plates": "the deck rects and footprints (decks_of, _rect, _points_of): a bridge's walked end is the deck's rect's edge",
+    "bake.water.fall_cliff": "massif cuts preserve the faces carrying waterfalls",
     "bake.water.marsh": "the one marsh rule (planes_guard): a marsh room's wet look is the water's, the planes keep its ground by it",
     "bake.water.mouth_water": "the water at a mouth (SHORE_BAND, shore_of): a bank mouth's shore is the water's rule",
     "bake.water.wade": "the wade rule (shallows): a shallow's bed is the water's rule, laid on the planes' heights",
@@ -883,7 +895,7 @@
    "code": {
     "planes": {
      "python": [
-      "planes_faces_stage"
+      "bake.planes.planes_faces_stage"
      ]
     }
    },
@@ -896,7 +908,7 @@
     }
    },
    "entry": [
-    "planes_faces_stage"
+    "bake.planes.planes_faces_stage"
    ]
   },
   "ways": {
@@ -1201,7 +1213,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1212,7 +1224,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1223,7 +1235,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1234,7 +1246,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1245,7 +1257,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1256,7 +1268,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1267,7 +1279,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1278,7 +1290,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1289,7 +1301,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1300,7 +1312,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1311,7 +1323,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1476,7 +1488,7 @@
       "bake.edge_land.land_cells_step"
      ],
      "callers": [
-      "planes_faces_stage",
+      "bake.planes.planes_faces_stage",
       "bake.land_fixture"
      ]
     },
@@ -1485,7 +1497,7 @@
       "bake.edge_land.side_banks"
      ],
      "callers": [
-      "planes_faces_stage",
+      "bake.planes.planes_faces_stage",
       "bake.land_fixture"
      ]
     }
@@ -1613,6 +1625,8 @@
   "bake.needles",
   "bake.needs",
   "bake.place",
+  "bake.planes.planes_faces_stage",
+  "bake.planes.planes_join",
   "bake.recipe",
   "bake.shape_checks",
   "bake.step_folders",
@@ -1657,7 +1671,6 @@
   "bake.tools.wall_owners_census",
   "bake.tools.water_spikes",
   "bake.tools.ways_census",
-  "planes_faces_stage",
-  "world_bake"
+  "bake.world_bake"
  ]
 }

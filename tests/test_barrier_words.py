@@ -11,7 +11,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import barrier_words as bw  # noqa: E402
+from bake.planes import barrier_words as bw  # noqa: E402
 
 ALL = ['n', 'e', 's', 'w']
 
@@ -77,7 +77,7 @@ class Sentences(unittest.TestCase):
 
 
 def _default_map():
-    import world_bake  # noqa: E402
+    from bake import world_bake  # noqa: E402
     return world_bake.default_map()
 
 

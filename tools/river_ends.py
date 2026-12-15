@@ -152,7 +152,7 @@ def route(line, occupied, start, side, length=10.0, shy=frozenset()):
 
 def frame(map_path, arda):
     """(recipe, rooms, warp grid, ME-GIS folder): the bake's own frame (the map's rooms placed as the bake places them, the Arda cache's warp)."""
-    import world_bake as wb
+    from bake import world_bake as wb
     from bake.land import arda_cache
     with open(os.path.join(ROOT, "data/world/bake.json")) as handle:
         recipe = json.load(handle)

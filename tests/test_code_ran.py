@@ -309,6 +309,17 @@ class Record(Fixture):
             held = code_ran.code()
         self.assertEqual(sorted(held), [self.pkg + "/lazy_pkg.py"])
 
+    def test_the_dispatcher_does_not_hide_the_calculation(self):
+        from bake.inputs import transform
+        from types import SimpleNamespace
+        self.assertIn(os.path.realpath(transform.__file__), code_ran.runner_files())
+        with self.step():
+            transform.compute(SimpleNamespace(compute=lambda calls, tx, got: self.story.run(1)), {1}, None, None)
+            used = code_ran.code()
+        self.assertIn(self.pkg + "/story.py", used)
+        self.assertIn(self.pkg + "/steps.py", used)
+        self.assertNotIn("bake/inputs/transform.py", used)
+
     def test_the_runner_and_the_code_it_calls_count_in_no_set(self):
         write(self.path("machine"), "from . import steps\n\n\ndef serve(x):\n    return steps.step(x)\n")
         machine = __import__(self.pkg + ".machine", fromlist=["serve"])
@@ -585,6 +596,38 @@ class Record(Fixture):
             surface.solve(2)
         self.assertEqual(self.names(inner), ["surface.py"])
         self.assertEqual(self.names(outer), ["surface.py"])
+
+    def test_an_explicit_calculation_keeps_its_rules_and_constants_but_not_its_launcher(self):
+        write(self.path("launch"), "def go(calculation, root):\n    return calculation(root, 2)\n")
+        write(self.path("calculate"), """\
+            from bake.shared import code_ran
+            from .steps import step
+            from .tables import TABLE
+
+
+            def compute(root, number):
+                with code_ran.step("blocks", root, calculation=__file__) as run:
+                    step(number + TABLE["up"])
+                return run
+            """)
+        compute = __import__(self.pkg + ".calculate", fromlist=["compute"]).compute
+        go = __import__(self.pkg + ".launch", fromlist=["go"]).go
+        with code_ran.span("release", self.root) as release:
+            run = go(compute, self.root)
+        self.assertEqual(sorted(os.path.basename(f) for f in run.code()), ["calculate.py", "steps.py", "tables.py"])
+        self.assertIn("launch.py", self.names(release))
+        held = run.code()
+        self.rewrite("launch", "root, 2", "root, 3")
+        self.assertEqual(code_ran.changed_files(held, self.root), [])
+        for name, old, new in (("calculate", "number +", "number -"), ("steps", "+ 1", "+ 2"), ("tables", "2.0", "3.0")):
+            with self.subTest(name=name):
+                self.rewrite(name, old, new)
+                self.assertIn(self.pkg + "/" + name + ".py", code_ran.changed_files(held, self.root))
+
+    def test_an_unknown_calculation_cannot_silently_hide_the_callers(self):
+        with self.assertRaises(ValueError):
+            with code_ran.step("absent", self.root, calculation=self.path("absent")):
+                pass
 
     def test_the_functions_on_the_stack_when_a_record_begins_are_held(self):
         write(self.path("inline"), """\
@@ -978,7 +1021,7 @@ class Pools(unittest.TestCase):
                 for name in files:
                     path = os.path.join(folder, name)
                     rel = os.path.relpath(path, ROOT)
-                    if not name.endswith(".py") or rel in self.OWN or not (rel.startswith("bake/") or rel == "tools/world_bake.py"):
+                    if not name.endswith(".py") or rel in self.OWN or not (rel.startswith("bake/") or rel == "bake/world_bake.py"):
                         continue
                     with open(path, encoding="utf-8") as handle:
                         tree = ast.parse(handle.read())

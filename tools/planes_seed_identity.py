@@ -45,7 +45,7 @@ def child(run_dir, cells, out):
     """Run the stage over `cells` in the child and write the changed files' digests to `out`."""
     os.environ["BAKE_JOBS"] = "1"
     os.environ.setdefault("OMP_NUM_THREADS", "1")
-    from tools import planes_faces_stage
+    from bake.planes import planes_faces_stage
     run = json.load(open(os.path.join(run_dir, "run.json")))
     folders = {s["name"]: os.path.join(run_dir, s["folder"]) for s in run["snapshots"]}
     argv = run["argv"]

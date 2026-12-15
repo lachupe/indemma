@@ -405,7 +405,7 @@ class HeightsOfIsLiftOf(unittest.TestCase):
 
     def test_relief_read_reads_the_level_the_bake_does(self):
         import relief_read
-        import world_bake
+        from bake import world_bake
         recipe = dict(a_recipe(), heights=self.curve_recipe()["heights"], sources={"dem": {"path": "dem.jpg"}, "gis": {"path": "gis"}})
         level = Image.fromarray(np.random.default_rng(2).uniform(0.0, 255.0, (8, 6)).astype(np.float32), "F")
         calls = []
@@ -434,7 +434,7 @@ class PlanesTilesCoverTheBlock(unittest.TestCase):
     side, also when the span is a multiple of the tile size (its east column and south row were in no tile)."""
 
     def test_every_room_in_one_tile(self):
-        import planes_faces_stage as pfs
+        from bake.planes import planes_faces_stage as pfs
         for block, size in (((0, 35, 0, 35), 35), ((400, 505, -180, -20), 35), ((0, 200, -120, 0), 35), ((3, 10, -7, 7), 7)):
             X0, X1, Y0, Y1 = block
             centres = [(x, y) for x in range(X0, X1 + 1) for y in range(Y0, Y1 + 1)]
@@ -448,7 +448,7 @@ class TilesSideBySide(unittest.TestCase):
     """The tiles in several processes commit the same world as the loop: each tile solved on what the tiles before it within reach left."""
 
     def run_tiles(self, jobs):
-        import planes_faces_stage as pfs
+        from bake.planes import planes_faces_stage as pfs
         tiles = pfs.tiles_of({"specs": [{"rect": [x, y, 1, 1]} for x in range(0, 200, 7) for y in range(-120, 0, 9)]}, (0, 200, -120, 0), 35, 10)
         world = {}                                  # tile -> what its solve read and made
         order = []
@@ -476,7 +476,7 @@ class TilesSideBySide(unittest.TestCase):
         return tiles, order, world
 
     def test_same_world_as_the_loop(self):
-        import planes_faces_stage as pfs
+        from bake.planes import planes_faces_stage as pfs
         tiles, order, world = self.run_tiles(1)
         self.assertGreater(len(tiles), 12)
         for jobs in (2, 5):
@@ -493,7 +493,7 @@ class TilesSideBySide(unittest.TestCase):
         self.assertTrue(pfs)
 
     def test_a_lost_process_stops_the_stage(self):
-        import planes_faces_stage as pfs
+        from bake.planes import planes_faces_stage as pfs
         tiles = [((x, x + 34, -34, 0), 1) for x in range(0, 140, 35)]
         with self.assertRaises(RuntimeError):
             pfs.tiles_side_by_side(tiles, 2, lambda k: os._exit(3) if k == 2 else ("solved", None, {}, None), lambda *a: None, 10)
@@ -546,7 +546,7 @@ class OutOfOrderCommit(unittest.TestCase):
 
     def run_world(self, jobs):
         import numpy as np
-        import planes_faces_stage as pfs
+        from bake.planes import planes_faces_stage as pfs
         from bake.shared.tile_order import CommitOrder
         tiles = self.tiles()
         w = self.world()
@@ -877,7 +877,7 @@ class WordCliffLines(unittest.TestCase):
 
     @staticmethod
     def every_segment(corridors, win, box):
-        import word_cliffs as wc
+        from bake.planes import word_cliffs as wc
         j0, j1, i0, i1 = win
         jj, ii = np.mgrid[j0:j1, i0:i1]
         ex = box["west"] - 0.5 + (ii + 0.5) / wc.FINE
@@ -894,7 +894,7 @@ class WordCliffLines(unittest.TestCase):
         return out, ex, ny
 
     def test_the_same_masks(self):
-        import word_cliffs as wc
+        from bake.planes import word_cliffs as wc
         rng = random.Random(7)
         box = {"west": -40, "north": 30}
         for _ in range(40):
@@ -960,7 +960,7 @@ class WorkerCountTest(unittest.TestCase):
 
 
 def ms_compass():
-    import massifs
+    from bake.planes import massifs
     return massifs.COMPASS
 
 

@@ -304,7 +304,7 @@ class OwnPlate(unittest.TestCase):
                 self.assertLessEqual(row["level"], min(9.0, north) + 1e-3)
 
     def test_bed_plane_held(self):
-        import room_planes as rp
+        from bake.planes import room_planes as rp
         inputs = camp()
         planes = rp.solve(inputs, {}, set(), {}, say=lambda m: None)
         self.assertEqual(planes[self.bid], (float(np.float16(9.0)), 0.0, 0.0), "the bed stands flat at its level in the planes")

@@ -28,7 +28,7 @@ class WalkedShores(unittest.TestCase):
     """Mirrormere: 16465 (391,-154) and 16466 (391,-153) at 56.44, the Rocky Path 16291 and 16290 west of them at 65.7 and 69.2 (hills)."""
 
     def setUp(self):
-        import room_planes
+        from bake.planes import room_planes
         self.rp = room_planes
 
     def test_the_rocky_path_comes_down_to_the_lake(self):
@@ -54,7 +54,7 @@ class RiversStep(unittest.TestCase):
     110781 south of them at 29.67 and 30.30, 110833 at 31.3: the river steps down to lie between its banks (the user's choice)."""
 
     def setUp(self):
-        import room_planes
+        from bake.planes import room_planes
         self.rp = room_planes
         self.level = {"110836": 37.375, "110839": 33.53125, "110840": 33.53125, "110841": 33.53125, "110842": 26.5}
         self.joined = [("110836", "110839"), ("110839", "110840"), ("110840", "110841"), ("110841", "110842")]

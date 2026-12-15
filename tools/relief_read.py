@@ -584,7 +584,7 @@ def gaussian(grid, sigma):
 def bake_heightmap(map_path, arda, spaces_path, recipe_path, found_path=None, allow_stale=False):
     """The bake's heightmap over its whole box, in world units at its texels: the Arda stage the bake runs (arda_cache.prepared(), through
     the same spaces, found.json and positions as bake.land.read_stage()), its `level` through the height curve (arda.heights_of())."""
-    import world_bake as wb
+    from bake import world_bake as wb
     from bake.land import arda_cache
     from bake.land.arda import heights_of
     with open(recipe_path) as handle:
@@ -605,7 +605,7 @@ def bake_channel(map_path, spaces_path, recipe_path):
     """The bake's channel over the whole map (world_bake.channel_flows(), imported read-only), as [(upstream room,
     downstream room)] by map id: MMapper's FLOW exits and the unflagged water the bake joins to them, between the
     rooms the bake stands on the land (level 0, the map's main body, no room of a client's space)."""
-    import world_bake as wb
+    from bake import world_bake as wb
     with open(recipe_path) as handle:
         recipe = json.load(handle)
     rooms = wb.read_map(map_path)
@@ -2935,7 +2935,7 @@ def main(argv=None):
         params[name] = None if value in ("none", "None") else float(value)
     map_path = args.map
     if map_path is None:
-        import world_bake
+        from bake import world_bake
         map_path = world_bake.default_map()
     rooms = load_map(map_path)
     key_of = room_keys.overlay_keys(rooms)

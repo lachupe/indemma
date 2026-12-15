@@ -87,7 +87,7 @@ class BakeLineage(unittest.TestCase):
         self.assertNotIn("stub package prevents bake", done.stderr)
 
     def test_world_bake_refuses_before_compiling_land_or_writing_the_manifest(self):
-        import world_bake
+        from bake import world_bake
 
         with mock.patch.object(keys, "LINEAGE_FILE", self.root / keys.LINEAGE_PATH), \
                 mock.patch.object(world_bake.land_compile, "compile_into", side_effect=AssertionError("started the bake")), \

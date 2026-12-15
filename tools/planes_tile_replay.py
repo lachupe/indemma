@@ -36,7 +36,7 @@ def main(argv=None):
     import numpy as np
     from bake.planes import planes_region
     from bake.shared import paths as store_paths
-    import planes_faces_stage
+    from bake.planes import planes_faces_stage
     run = json.load(open(os.path.join(args.run, "run.json")))
     world_src = [os.path.join(args.run, s["folder"], "world") for s in run["snapshots"] if s["name"] == "write"]
     if not world_src or not os.path.isdir(world_src[0]):

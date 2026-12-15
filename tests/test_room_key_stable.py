@@ -176,7 +176,7 @@ KNOWN_MAP_HASH_CODE = {
     "tools/room_scout.py",
     "tools/special_places.py",
     "bake/facts/terrain_facts.py",
-    "tools/world_bake.py",
+    "bake/world_bake.py",
     "tools/zone_models.gd",
 }
 KNOWN_MAP_HASH_DATA = {

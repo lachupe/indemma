@@ -11,8 +11,8 @@ state, every float as Godot's JSON text gives it.
 
     python3 -m bake.layout_rooms.transform_layout_rooms --map=M --front-stairs=FILE --people=FILE [--store=P] [--readings=DIR] [--no-ingest]
 
-The producer lays out the whole map every run; the pieces are put read-on-write, so only the rooms whose layout moved change, and the
-rooms step (bake/rooms/transform_rooms.py) wakes on those."""
+A move inside a stable portal frame updates the views of that frame and its connections. A structural edit, unknown
+history or code change rebuilds the full layout. The shared placement state is still prepared for both paths."""
 from __future__ import annotations
 
 import json
@@ -21,7 +21,7 @@ import sys
 
 from bake.shared import godot_variant
 from bake.shared.common import PROJECT
-from bake.inputs import ingest
+from bake.inputs import ingest, input_view
 from bake.inputs.transform import Step, WHOLE_MAP
 from bake.layout_rooms.kinds import ELEVATION, LAND, META, OUTPUT, SCHEMA, SPACE, STAIR, STAIRS_SCHEMA, STOREY
 
@@ -111,17 +111,28 @@ def ways_laid(made):
     return land_layout.LandLayout.of_state(made.state.layout, made.land, made.positions, made.views()[1])
 
 
+def rule_catalogue(catalogue):
+    """The room rules use the seed in numeric order and share the parsed fields and exits with the layout."""
+    from bake.room_rules.room_facts.catalogue import Catalogue
+    from bake.shared import keys
+    return Catalogue({
+        rid: {"room_id": rid, "server_id": room["server_id"], "name": room["name"], "fields": room["fields"],
+              "exits": room["exits"], "coord": tuple(room["map_position_enu"]),
+              "key": keys.SERVER_PREFIX + room["server_id"] if room["server_id"] else keys.unserved_key(rid)}
+        for rid, room in sorted(catalogue.rooms.items(), key=lambda item: int(item[0]))
+    })
+
+
 def seated(state, map_path, people, props, project=PROJECT, land=None):
     from bake.edges import land_ask
     from bake.layout import land_layout
     from bake.layout_rooms import layout_emit, seat_vertical
-    from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.room_rules.room_facts.overlay import Overlay
     from bake.room_rules.room_facts.people import People
     from bake.room_rules.room_facts.world import World
     from bake.ways import ground_placed, placed_ways
     catalogue, overlay, layout = state.catalogue, state.overlay, state.layout
-    rooms = Catalogue.read(map_path)
+    rooms = rule_catalogue(catalogue)
     readers = layout_emit.Readers(catalogue, overlay, layout)
     emit = layout_emit.Emit(catalogue, overlay, readers)
     world = World(rooms, Overlay.load(rooms, project, props=props), People.of_doc(rooms, people), layout_emit.LiveLayout(emit))
@@ -173,18 +184,21 @@ def land_step(mode, map_path, folder, props, people, front, project=PROJECT, edg
     return lay_out(map_path, land.people, props, PROPS_LAYER, project, land)
 
 
-def produce(map_path, tx, project=PROJECT, say=print):
+def prepared(map_path, tx, project):
+    from bake.people import people_pieces
+    from bake.props import pieces as props_pieces
+    return lay_out(map_path, people_pieces.doc_of(tx), props_pieces.rooms_of(tx), PROPS_LAYER, project)
+
+
+def produce(map_path, tx, project=PROJECT, say=print, made=None):
     from bake.edges import land_ask
     from bake.layout_py import map_layout as ml
     from bake.layout_rooms import front_stairs, layout_emit
-    from bake.people import people_pieces
     from bake.shared import plate_rim
-    from bake.props import pieces as props_pieces
     from bake.ways import ground_placed, placed_ways
-    props = props_pieces.rooms_of(tx)
-    people = people_pieces.doc_of(tx)
     say("layout_rooms: the layout of the whole map")
-    made = lay_out(map_path, people, props, PROPS_LAYER, project)
+    if made is None:
+        made = prepared(map_path, tx, project)
     catalogue, overlay, layout = made.state.catalogue, made.state.overlay, made.state.layout
     stairs = front_stairs.made(placed_ways.Ways(made.world, land_ask.Asked({}), ways_laid(made), [], ground_placed.Ground(), {}), layout,
                                plate_rim.HOLE_MARGIN)
@@ -219,8 +233,79 @@ def all_calls(got):
     return set(got.keys.values()) | {META}
 
 
+def moved_frames(changed, tx):
+    seen = tx.step(NAME)["seen"]
+    frames = {}
+    for kind, key in changed:
+        if kind != "entry" or not key.startswith(input_view.LAYOUT_ROOM) or tx.changed_fields(kind, key, seen) != {"local"}:
+            return None
+        before = tx.get(OUTPUT, input_view.room_named(key))
+        if not before or before["realised"] or not before["frame"] or before["parents"] != [""]:
+            return None
+        frame = before["frame"]
+        local = (tx.get(kind, key) or {}).get("local")
+        if local is not None and (not isinstance(local, dict) or local.get("space") != frame):
+            return None
+        old = tx.get(SPACE, frame)
+        if not old or old["display"] != "portal" or old["footprints"] or old["front_way"]["dir"] in ("up", "down"):
+            return None
+        frames[frame] = old
+    return frames
+
+
+def connected(made, frames):
+    from bake.layout_py import map_layout as ml
+    from bake.layout_rooms import layout_emit
+    layout = made.state.layout
+    ml.build_incoming(layout)
+    selected = set()
+    for frame, old in frames.items():
+        if frame not in layout.frames.spaces or layout.frames.children.get(frame):
+            return None
+        if layout_emit.godot_json(layout_emit.frame_space(layout, frame)) != old:
+            return None
+        selected.add(old["front"])
+        for rid in old["members"]:
+            if ml.frame_of(layout, rid) != frame or ml.realised(layout, rid):
+                return None
+            selected.add(rid)
+            selected.update(layout.frames.incoming.get(rid, ()))
+            for way in layout.rooms[rid]["exits"].values():
+                selected.update(way.get("outgoing", ()))
+    return {str(rid) for rid in selected if str(rid) in layout.rooms}
+
+
+def wakes(changed, tx, got):
+    from bake.layout_py import map_layout as ml
+    frames = moved_frames(changed, tx)
+    if not frames:
+        return None
+    made = prepared(RUN["map"], tx, got.project)
+    got.notes[NAME] = made
+    selected = connected(made, frames)
+    if not selected:
+        print("layout_rooms: the shape or membership of a frame changed")
+        return None
+    by_id = {rid: made.rooms.keys[rid] for rid in selected}
+    for rid, key in by_id.items():
+        old = tx.get(OUTPUT, key)
+        if not old or old["realised"] or old["frame"] != ml.frame_of(made.state.layout, rid) or tx.get(STAIR, key) is not None:
+            print("layout_rooms: the frame reaches a stair or a room seated on land", rid)
+            return None
+    got.notes["selected"] = by_id
+    return set(by_id.values())
+
+
 def compute(calls, tx, got):
-    made = produce(RUN["map"], tx, got.project)
+    notes = got.notes
+    state = notes.get(NAME)
+    if state is not None and "selected" in notes:
+        from bake.layout_rooms import layout_emit
+        state.readers.attach(state.world)
+        ids = notes["selected"]
+        views, _ = state.emit.rooms(sorted(ids))
+        return {(OUTPUT, ids[rid]): layout_emit.godot_json(view) for rid, view in views.items()}
+    made = produce(RUN["map"], tx, got.project, made=state)
     keys = {str(i): k for i, k in got.keys.items()}
     return {piece: value for piece, value in pieces(made, keys).items() if calls.intersection(makers(piece[0], piece[1], value))}
 
@@ -248,12 +333,13 @@ def write_stairs(data, out):
 
 def export(tx, got, say=print):
     stairs = dict(tx.all(STAIR))
-    count = len(tx.keys(OUTPUT)) + len(tx.keys(SPACE)) + len(stairs) + len(tx.keys(STOREY)) + len(tx.keys(LAND)) + len(tx.keys(ELEVATION))
     out = RUN.get("front_stairs") or ""
     if out:
-        write_stairs(stairs_text(stairs, got.keys), out)
-    say("layout_rooms: %d pieces, the front stairs of %d rooms -> %s" % (count, len(stairs), out))
-    return count
+        made = got.notes.get(NAME)
+        keys = {made.rooms.ids[key]: key for key in stairs} if made else got.keys
+        write_stairs(stairs_text(stairs, keys), out)
+    say("layout_rooms: the front stairs of %d rooms -> %s" % (len(stairs), out))
+    return len(stairs)
 
 
 def seeded(argv):
@@ -273,7 +359,7 @@ def words(argv=None):
 
 
 STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
-            SKIPPABLE=SKIPPABLE, INDEXES=INDEXES)
+            wakes=wakes, SKIPPABLE=SKIPPABLE, INDEXES=INDEXES)
 
 
 def main(argv=None):

@@ -16,8 +16,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import massifs  # noqa: E402
-import planes_join  # noqa: E402
+from bake.planes import massifs  # noqa: E402
+from bake.planes import planes_join  # noqa: E402
 from bake.water import fall_cliff  # noqa: E402
 
 BOX = {"west": 0, "north": 4}

@@ -31,7 +31,7 @@ from bake.side_plan import side_hand
 from bake.shared import hand_layer_files
 from bake.shared import code_ran, reads  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV, Store  # noqa: E402
-import world_bake  # noqa: E402
+from bake import world_bake  # noqa: E402
 
 ROOMS = 60
 PASSES = ("trial-a", "trial-b", "real")

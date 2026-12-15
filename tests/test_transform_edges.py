@@ -457,7 +457,7 @@ class OneWriter(unittest.TestCase):
     def test_world_bake_reads_edges_from_store_and_refuses_when_missing(self):
         from types import SimpleNamespace
         sys.path.insert(0, os.path.join(ROOT, "tools"))
-        import world_bake
+        from bake import world_bake
         with tempfile.TemporaryDirectory(prefix="wb_edges_") as tmp:
             given = inputs(os.path.join(tmp, "in"))
             store_path = os.path.join(tmp, "pieces.sqlite")

@@ -294,15 +294,18 @@ class Tx:
                 fields[name] = self.seq
         self.db.execute("INSERT OR REPLACE INTO field_change VALUES (?,?,?,?,?)", (kind, key, since, self.seq, json.dumps(fields)))
 
-    def affects(self, kind, key, since, names):
-        """An unknown or incomplete field history wakes the reader conservatively."""
+    def changed_fields(self, kind, key, since):
+        """None means the field history does not cover this reader's cursor."""
         _note("r", kind)
         row = self.db.execute("SELECT f.fields FROM field_change f JOIN piece p USING(kind,key) "
                               "WHERE f.kind=? AND f.key=? AND f.since<=? AND f.last=p.seq", (kind, key, since)).fetchone()
         if row is None:
-            return True
-        changed = json.loads(row[0])
-        return any(changed.get(name, -1) > since for name in names)
+            return None
+        return {name for name, seq in json.loads(row[0]).items() if seq > since}
+
+    def affects(self, kind, key, since, names):
+        changed = self.changed_fields(kind, key, since)
+        return changed is None or not changed.isdisjoint(names)
 
     def _drop_index(self, kind):
         self.db.execute("DELETE FROM membership WHERE reader IN (SELECT id FROM label WHERE kind=?)", (kind,))

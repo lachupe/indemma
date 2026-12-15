@@ -157,7 +157,7 @@ class SmallInputsPieces(unittest.TestCase):
         import argparse
         from unittest import mock
         from bake.land import readings
-        import world_bake
+        from bake import world_bake
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
             with self.assertRaisesRegex(SystemExit, "step 2"):
                 readings.read_reading_facts("map")

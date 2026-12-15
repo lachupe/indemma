@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(PROJECT, "tools"))
 
-import world_bake  # noqa: E402
+from bake import world_bake  # noqa: E402
 from bake.land import land_lay
 from bake.land import knowledge
 from bake.land import horns

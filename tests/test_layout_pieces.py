@@ -72,13 +72,60 @@ class Pieces(unittest.TestCase):
         made["spaces"] = {"k1": {"display": "portal"}}
         with mock.patch.object(T, "produce", return_value=made):
             T.RUN.update(map="unused")
-            got = mock.Mock(keys={1: "k1"})
+            got = mock.Mock(keys={1: "k1"}, notes={})
             self.assertEqual(set(T.compute({"k1"}, None, got)), {(T.OUTPUT, "k1")})
             meta_pieces = set(T.compute({T.META}, None, got))
             self.assertTrue({(T.OUTPUT, T.META), (T.SPACE, "k1")}.issubset(meta_pieces))
             self.assertIn((T.STOREY, "storeys"), meta_pieces)
             self.assertIn((T.LAND, "bridges"), meta_pieces)
             self.assertIn((T.ELEVATION, "1|9"), meta_pieces)
+
+
+class PortalEdit(unittest.TestCase):
+    def setUp(self):
+        self.entry = ("entry", T.input_view.LAYOUT_ROOM + "k1")
+        self.before = {"frame": "court", "realised": False, "parents": [""]}
+        self.space = {"display": "portal", "front_way": {"dir": "east"}, "footprints": [], "front": "2", "members": ["1"]}
+        self.data = {(T.OUTPUT, "k1"): self.before, (T.SPACE, "court"): self.space, self.entry: {"local": {"space": "court"}}}
+        self.tx = mock.Mock()
+        self.tx.step.return_value = {"seen": 1}
+        self.tx.changed_fields.return_value = {"local"}
+        self.tx.get.side_effect = lambda kind, key: self.data.get((kind, key))
+
+    def test_move_and_removal_revisit_the_previous_frame(self):
+        self.assertEqual(T.moved_frames([self.entry], self.tx), {"court": self.space})
+        del self.data[self.entry]
+        self.assertEqual(T.moved_frames([self.entry], self.tx), {"court": self.space})
+
+    def test_missing_history_mixed_changes_and_new_frame_need_whole_layout(self):
+        for fields in (None, {"local", "place"}, {"size"}):
+            self.tx.changed_fields.return_value = fields
+            self.assertIsNone(T.moved_frames([self.entry], self.tx))
+        self.tx.changed_fields.return_value = {"local"}
+        self.assertIsNone(T.moved_frames([self.entry, ("exit", "k1")], self.tx))
+        self.data[self.entry]["local"]["space"] = "elsewhere"
+        self.assertIsNone(T.moved_frames([self.entry], self.tx))
+
+    def test_front_incoming_outgoing_and_stair_fallback(self):
+        from bake.layout_py import map_layout as ml
+        from bake.layout_rooms import layout_emit
+        made = mock.Mock()
+        made.rooms.keys = {str(i): "k%d" % i for i in range(1, 5)}
+        layout = made.state.layout
+        layout.frames.spaces = {"court": self.space}
+        layout.frames.children = {}
+        layout.frames.incoming = {"1": ["3"]}
+        layout.rooms = {rid: {"exits": {"west": {"outgoing": ["4"]}}} for rid in made.rooms.keys}
+        self.data.update({(T.OUTPUT, key): self.before for key in made.rooms.keys.values()})
+        got = mock.Mock(notes={})
+        with mock.patch.object(T, "prepared", return_value=made), mock.patch.object(ml, "build_incoming"), \
+                mock.patch.object(ml, "frame_of", return_value="court"), mock.patch.object(ml, "realised", return_value=False), \
+                mock.patch.object(layout_emit, "frame_space", return_value=self.space):
+            self.assertEqual(T.wakes([self.entry], self.tx, got), {"k1", "k2", "k3", "k4"})
+            self.data[T.STAIR, "k3"] = {"up": {}}
+            self.assertIsNone(T.wakes([self.entry], self.tx, mock.Mock(notes={})))
+            layout.frames.children["court"] = ["nest"]
+            self.assertIsNone(T.connected(made, {"court": self.space}))
 
 
 class Runs(unittest.TestCase):
@@ -90,6 +137,16 @@ class Runs(unittest.TestCase):
         T.RUN.update(map=os.path.join(self.tmp, "map"))
         self.code = step_codes.codes({T.NAME: "code"})
         self.code.start()
+
+    def test_rule_catalogue_matches_seed_including_keys_cells_and_exits(self):
+        from bake.layout_py import map_catalogue
+        from bake.room_rules.room_facts.catalogue import Catalogue
+        source = map_catalogue.Catalogue(os.path.join(self.tmp, "project"))
+        source.load_map(T.RUN["map"])
+        expected, actual = Catalogue.read(T.RUN["map"]), T.rule_catalogue(source)
+        self.assertEqual(list(expected.rooms.items()), list(actual.rooms.items()))
+        self.assertEqual(expected.keys, actual.keys)
+        self.assertEqual(expected.cells, actual.cells)
 
     def tearDown(self):
         self.code.stop()

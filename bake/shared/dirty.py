@@ -96,7 +96,7 @@ def as_worker(parent):
 
 
 class Dirty:
-    def __init__(self, step, input_kinds, store=None, own_line=False):
+    def __init__(self, step, input_kinds, store=None, own_line=False, *, calculation=None):
         from bake.shared import manifest
         self.step, self.input_kinds, self.own_line = step, list(input_kinds), own_line
         store_mod._note("s", step)
@@ -109,7 +109,7 @@ class Dirty:
         seq = db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
         self.read_seq = int(seq[0]) if seq else 0
         self._read = Tx(db, 0)
-        self.run = code_ran.step(step)
+        self.run = code_ran.step(step, calculation=calculation) if calculation else code_ran.step(step)
         self.run.__enter__()
         self._ended = weakref.finalize(self, self.run.__exit__, None, None, None)
         try:

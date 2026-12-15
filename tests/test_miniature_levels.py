@@ -187,7 +187,7 @@ class LandSlopesDownToALevelledSpace(unittest.TestCase):
     def solve(self, level_the_space):
         from bake.inputs import miniature_levels as ml
         from bake.surface import surface_bake as sb
-        import room_planes as rp
+        from bake.planes import room_planes as rp
 
         def room(x):
             return {"id": str(x), "x": x, "y": 3, "terrain": "FIELD", "f": 10.0, "name": "A Field", "sides": "FFFF",

@@ -74,17 +74,21 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
         state = tx.step(T.NAME)
         with code_ran.step(T.NAME) as run:
             kept = code_ran.Kept.of(tx, T.NAME, state["code"])
-            if kept.fresh() and T.REACH == WHOLE_MAP and getattr(T, "SKIPPABLE", False) and not read_changes(T, tx, state["seen"]):
-                calls, why = set(), "none (step skip: no input piece changed, code key equal)"
-            elif not kept.fresh() or T.REACH == WHOLE_MAP:
+            calls = None
+            if kept.fresh() and (T.REACH != WHOLE_MAP or getattr(T, "SKIPPABLE", False)):
+                moved = read_changes(T, tx, state["seen"])
+                if not moved:
+                    calls, why = set(), "none (step skip: no input piece changed, code key equal)"
+                elif getattr(T, "wakes", None):
+                    calls = T.wakes(moved, tx, got)
+                    why = "woken"
+            if calls is None:
                 calls = set(T.all_calls(got))
                 if not getattr(T, "KINDS", ()):
                     calls.update(r[0] for r in tx.db.execute("SELECT DISTINCT call FROM made WHERE step=?", (T.NAME,)))
                 why = "every call (%s)" % (WHOLE_MAP if T.REACH == WHOLE_MAP else "code new" if kept.new else "code changed: %s" % kept.why if not kept.current else kept.why)
             else:
-                moved = read_changes(T, tx, state["seen"])
-                calls = set(T.wakes(moved, tx, got)) if moved else set()
-                why = "woken"
+                calls = set(calls)
             produced = compute(T, calls, tx, got) if calls else {}
             before = dict(tx.puts)
             if isinstance(produced, Delta):

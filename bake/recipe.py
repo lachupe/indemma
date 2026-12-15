@@ -37,6 +37,7 @@ from bake.inputs import hand_receipts
 from bake.land import landform_field
 from bake.layout import baked_layout
 from bake.layout_rooms import transform_layout_rooms
+from bake.edge_land import transform_edge_land
 from bake.people import transform_people
 from bake.props import transform_props
 from bake.props import kinds as props_kinds
@@ -51,7 +52,7 @@ from bake.surface import constraint_pieces, paint_files
 from bake.ways import gate_pieces, land_ways, seat_pieces, shell_pieces, wall_pieces, way_pieces
 
 PYTHON = "python3"
-WORLD_BAKE = "tools/world_bake.py"
+WORLD_BAKE = "bake.world_bake"
 TIERS = ("release-land", "release-world", "baseline-fast", "baseline-full", "quick")
 STORY_PASSES = "3"
 
@@ -203,10 +204,10 @@ RELEASE_STEPS = {
     "3r": Code(sources=True, entry="bake.rooms.transform_rooms",
                reads=store_reads(transform_rooms.STEP),
                writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", transform_rooms.ROW), ("store", "rooms.code"))),
-    "5": Code(sources=True, entry="world_bake", reads=BAKE_READS + EDGE_READS,
+    "5": Code(sources=True, entry=WORLD_BAKE, reads=BAKE_READS + EDGE_READS,
               writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + (snapshots.STORE_KIND, land_surface_pieces.kind("land")) + surface_resume.STORE_KINDS)),
-    "6e": Code(sources=True, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",
-               reads=tuple(("store", kind) for kind in ("edge", "edge_land", "edge_table", "land_cells.land", "side_bank.land", land_surface_pieces.kind("land"), "props_room", "people", "layout_stair")),
+    "6e": Code(sources=MAP, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",
+               reads=tuple(("store", kind) for kind in transform_edge_land.inputs("land")),
                writes=tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.inputs", "edge_land.code"))),
     "6c": Code(sources=MASONRY,
                rows=("cave_shell_members",), entry="bake.cave_shell.shell_members",
@@ -217,7 +218,7 @@ RELEASE_STEPS = {
                + tuple(("store", kind) for kind in WAY_BASE_KINDS if ("store", kind) not in EDGE_LAND_READS),
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.LAND)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in way_pieces.KINDS + (way_pieces.READS, code_ran.kind_of(way_pieces.BY)))),
-    "7": Code(sources=True, entry="world_bake",
+    "7": Code(sources=True, entry=WORLD_BAKE,
               reads=BAKE_READS + EDGE_LAND_READS + tuple(("store", kind) for kind in (snapshots.STORE_KIND,) + surface_resume.STORE_KINDS + ("shell_room", "shell_frame", way_pieces.LEDGE, way_pieces.END, way_pieces.SIDE))
               + tuple(("store", kind) for kind in ("layout_room",) + CONSTRAINT_KINDS + tuple("planes.land." + part for part in PLANES_KINDS)),
               writes=STAGE_TWO_FILES + tuple(("store", kind) for kind in WORLD_KINDS)),
@@ -294,7 +295,7 @@ def command(tier, map, out, *, arda=None,
     if tier not in TIERS:
         raise ValueError("no tier %s: %s" % (tier, ", ".join(TIERS)))
     release = tier.startswith("release")
-    argv = [PYTHON, WORLD_BAKE, "--map", map]
+    argv = [PYTHON, "-m", WORLD_BAKE, "--map", map]
     if tier.startswith("baseline"):
         argv += ["--arda", arda, "--surface-workers", str(workers)]
         argv += (["--surface", "quick", "--story-passes", "1", "--planes-faces", "off", "--surface-dump", dump] if tier == "baseline-fast"

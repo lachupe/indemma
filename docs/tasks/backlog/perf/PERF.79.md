@@ -114,3 +114,14 @@ The user clarified the original queue design in ADR 0256. “So that each next s
 Measure this before the work, not only after writing results. A warm consumer with no relevant changes should do zero domain work and enumerate no unchanged inputs to discover that. Use the existing indexed changed keys since the consumer's own cursor. Map them to dependent work through stored reverse reads and scoped membership, including old and new footprints, empty locations, removals and changed neighbours. Feed forward only changed output keys. Keep cache bookkeeping separate from payload dependencies. Advance the cursor atomically with outputs and dependency changes, so interruption and retry lose no work. Keep genuinely global inputs explicit and report their reason.
 
 For the mound case measure inputs visited, calls scheduled, outputs offered to the store and changed values separately. Test the edit, undo, a second unchanged run and a stopped consumer against a clean bake. The next boundary is layout to edges to land. A full table built to determine which three entries moved does not meet the requirement.
+
+## Isolated replay on the test machine, 2026-12-15
+
+The burial mound edit and its undo matched the full layout across all six layout piece kinds.
+Step 3l submitted 59 records, including three connections, and changed 56 in one portal frame.
+The edit through 3r matched the saved 21 piece groups and both room export hashes. The edge step
+submitted three changes. With the verified land held, 6e checked one changed question list and
+issued zero land or face queries. The warm setup in 3l still places the map. This remains open.
+
+The user also wants code edits tested separately and local work to avoid slowing full layout.
+Test launcher, tool, calculation and shared rule edits independently against the recorded dependencies.

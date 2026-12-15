@@ -84,7 +84,7 @@ class Readers(unittest.TestCase):
         self.assertEqual(frame_land.shelled("space:deep", {"7": 0, "12": 0, "99": 0}, shell), {"7", "12"})
 
     def test_a_world_bake_off_the_release_puts_the_record_in_its_scratch_store(self):
-        import world_bake
+        from bake import world_bake
         table = {"edges": [], "frames": {}}
         ctx = types.SimpleNamespace(args=types.SimpleNamespace(tile_pieces=None, edge_land=None, map="map"), _edges_table=table)
         with mock.patch.object(shell_members, "members", return_value=(ROOMS, FRAMES)) as made:
@@ -97,7 +97,7 @@ class Readers(unittest.TestCase):
             shutil.rmtree(scratch, ignore_errors=True)
 
     def test_a_release_world_bake_reads_the_steps_record_and_puts_none(self):
-        import world_bake
+        from bake import world_bake
         ctx = types.SimpleNamespace(args=types.SimpleNamespace(tile_pieces="world", ledges=True, map="map"))
         with mock.patch.object(shell_members, "members") as made:
             world_bake.ways_store(ctx)

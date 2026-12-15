@@ -12,7 +12,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))  # the project, for the package bake
 sys.path.insert(0, os.path.dirname(__file__))
-import world_bake  # noqa: E402
+from bake import world_bake  # noqa: E402
 from bake.land import story  # noqa: E402
 from test_world_bake import river_map  # noqa: E402
 

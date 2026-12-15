@@ -21,7 +21,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 from bake.side_plan import side_hand  # noqa: E402
-import side_kinds  # noqa: E402
+from bake.planes import side_kinds  # noqa: E402
 
 OVERLAYS = os.path.join(ROOT, "data", "overlays")
 HEIGHTS = os.path.join(ROOT, "data", "world", "heights.json")

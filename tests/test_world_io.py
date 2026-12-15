@@ -133,8 +133,8 @@ class Held(unittest.TestCase):
         """planes_faces_stage's passes after the tiles, massifs.apply(), word_cliffs.apply() and face_kinds.run() write through the
         folder: no open(..., "w") of a world file and no hand zstd/zlib writer of the grid in them."""
         import ast
-        for rel, names in (("tools/planes_faces_stage.py", ("join_tiles", "contract")), ("tools/massifs.py", ("apply",)),
-                           ("tools/word_cliffs.py", ("apply",)), ("bake/planes/face_kinds.py", ("run",))):
+        for rel, names in (("bake/planes/planes_faces_stage.py", ("join_tiles", "contract")), ("bake/planes/massifs.py", ("apply",)),
+                           ("bake/planes/word_cliffs.py", ("apply",)), ("bake/planes/face_kinds.py", ("run",))):
             with open(os.path.join(ROOT, rel)) as handle:
                 tree = ast.parse(handle.read())
             for node in ast.walk(tree):
