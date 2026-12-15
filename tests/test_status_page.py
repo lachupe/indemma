@@ -29,6 +29,22 @@ def board(text: str = "plain") -> dict:
 
 
 class Page(unittest.TestCase):
+    def test_agent_and_model_follow_current_sessions_without_changing_message_addresses(self):
+        rows = [{"id": "native", "name": "Run", "harness": "codex", "model": "model-<a>"},
+                {"id": "idle", "name": "Small arch", "harness": "claude", "status": "idle", "live_idle": True},
+                {"id": "old", "name": "Finished", "harness": "codex", "model": "past", "status": "closed"}]
+        event = {"kind": "session", "machine": "one", "at": NOW.strftime(status_store.STAMP), "session": "lead",
+                 "harness_session": "native", "state": "working", "name": "Coordinator"}
+        data = {**board(), "machines": [{"machine": "one", "at": NOW.strftime(status_store.STAMP), "sessions": rows}], "events": [event]}
+        text = status_page.sessions(data, NOW, live=True)
+        self.assertIn("Codex · model-&lt;a&gt;", text)
+        self.assertIn(">Claude</span>", text)
+        self.assertNotIn("past", text)
+        self.assertIn('data-to="lead"', text)
+        self.assertNotIn('data-to="native"', text)
+        self.assertEqual(text.count('class="dim session-agent"'), 2)
+
+
     def test_idle_offline_machine_is_quiet_but_missing_work_or_service_is_visible(self):
         machine = {"machine": "laptop", "place": "the edit machine", "at": "2026-12-09T08:00:00Z",
                    "memory_free_gb": 1, "sessions": [{"id": "stopped", "status": "working"}]}

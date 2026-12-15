@@ -72,6 +72,7 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .service-line span { display: block; font-size: .85rem; }
 .issue { border-left: 3px solid var(--urgent); padding: .35rem .7rem; margin-top: .4rem; }
 .message-filter { margin-bottom: .7rem; }
+.session-agent { font-size: .85rem; overflow-wrap: anywhere; }
 .session-meta { display: block; margin: .2rem 0 .45rem; }
 .session-report { margin-top: .35rem; }
 .session-report b { text-transform: none; }
@@ -532,12 +533,14 @@ def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
         extra = ([f'last event: {e(last["kind"])} {e(last.get("branch") or "")} ({elapsed(status_store.moment(last["at"]), now)})'] if last else []) + \
                 ([f'note: {e(status_board.brief(note.get("text", ""), 200))}'] if note else []) + \
                 [f'name: {e(one.get("name", ""))}; role: {e(one.get("role") or "unknown")}; folder {e(one.get("folder") or "unknown")}; backlog linked by {e(one["link"])}']
-        state = "Needs update" if one.get("status") == "unknown" else one.get("status", "unknown").capitalize()
+        state = one["status"].capitalize()
+        agent = status_board.session_agent(one)
+        label = f'<span class="dim session-agent">{e(agent)}</span> ' if agent else ""
         seen = datetime.datetime.fromtimestamp(float(one.get("updated") or 0), datetime.timezone.utc)
         details = status_overview.report_fields({key: one[key] for key in ("next", "blocked") if one.get(key)}, compact=True)
-        out.append(f'<div class="card"><details id="{key("session", one.get("id") or one.get("name", ""))}"><summary>{tag(one["tag"])}<b>{e(status_board.session_name(one))}</b> '
+        out.append(f'<div class="card"><details id="{key("session", one.get("id") or one.get("name", ""))}"><summary>{tag(one["tag"])}<b>{e(status_board.session_name(one))}</b> {label}'
                    f'<span class="state state-{e(one.get("status", "unknown"))}">{e(state)}</span>'
-                   f'<span class="dim session-meta">{e(one["place"])} · {e(one.get("harness", "unreported"))} · last activity {elapsed(seen, now)}</span> '
+                   f'<span class="dim session-meta">{e(one["place"])} · last activity {elapsed(seen, now)}</span> '
                    f'{output_link(one, live)}'
                    f'<div class="session-report"><b>Topic</b> {e(one["topic"])}</div><div class="session-report"><b>Now</b> {e(one["current"])}</div>{details}'
                    f'<div class="dim">{backlog} tickets · wake: {e(one.get("wake", "manual"))}</div></summary>'

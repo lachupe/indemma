@@ -42,6 +42,8 @@ Use `INDEMMA_SESSION_ID` for a generic harness; supported harness IDs are detect
 `INDEMMA_SESSION_NAME` is a stable readable name. At entry register with `hello --role=ROLE --topics=NAME` and
 report `session --state=working --doing="…" --next="…" --blocked="…"`. States are working, waiting, blocked,
 idle, closed and unknown. Report on changes and before pausing; `beat` refreshes activity without inventing work.
+Current session names show the agent and, when available, the model from that session’s provider metadata.
+The label can change on refresh. Missing model information leaves the agent name alone.
 Discovery reads provider metadata only. An open Codex chat has unknown activity until a report or job confirms it.
 Unconfirmed reports age after 30 minutes. A job can confirm activity; registration never grants landing authority.
 
