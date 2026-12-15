@@ -1,17 +1,19 @@
 ---
 id: "FIX.1095"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "coord/1095-1215"
 verification: {"visual": "The east rock door fits the falls in 12353 and the pictured West-gate in 14967 retains its opening and face."}
 topic_plan: "self"
 fast_check: "Run rock_door_size_smoke for doorway bounds and pictured West-gate dimensions."
 deep_check: "Run way_object_smoke and inspect whole-room east-facing views in 12353 and 14967 with found doors visible."
+landed: "9ca51ad1bf29 2026-12-15"
+stage: "shots"
+branch: "coord/1095-1215"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1095 --session=ID \u00b7 Verifier \u00b7 visual \u00b7 The east rock door fits the falls in 12353 and the pictured West-gate in 14967 retains its opening and face. \u00b7 capture --queue"
 ---
 
 # FIX.1095 — A found rock door's face is sized from the West-gate, not its own doorway (12353 Glanduin falls, MAPEDIT.465)
