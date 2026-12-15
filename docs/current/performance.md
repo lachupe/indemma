@@ -60,7 +60,7 @@ While connected, the link polls before MapWindow, which flushes queued console r
 the action facts before model callbacks and room work. Input, text, poll counts and the
 backlog signal come from DelayMeter. No log or HUD refresh is required to react.
 
-Initial ceilings per frame, in order of precedence (ADR 0364)
+Ceilings per frame in order of precedence (ADRs 0364 and 0387)
 
 | Situation | Maximum scenery time |
 |---|---:|
@@ -69,18 +69,29 @@ Initial ceilings per frame, in order of precedence (ADR 0364)
 | Character engaged or pinned, fighting stance, room fight or recent blow | 2 ms |
 | Recent input, command, terminal text, delayed output or at least eight packages this poll | 2 ms |
 | Incomplete information about the room or character | 4 ms |
-| Quiet with known combat state | Up to 12 ms, paced to spare time |
+| Quiet and moving | 8 ms |
+| Quiet and still, capped FPS, at least eight pending rooms and waiting buildings combined | 20 ms |
+| Other quiet stationary play | 15 ms |
 
 Activity holds for 400 ms and danger for 1.5 s. Recovery adds up to 1 ms per 100 ms of
-elapsed time, at most 1 ms in a single frame. A quiet stationary player gets the margin
-normally kept for movement. Every online request also checks elapsed frame time against the
-preset's main thread target less 2 ms. During combat and traffic the shorter allowance also
-runs against the wall clock. An admitted task can overrun. Network transit and GPU waits
-remain outside this policy. The game keeps the chosen FPS cap.
+elapsed time, at most 1 ms in a single frame. Quiet play uses the selected frame period.
+With a large queue the stationary target can stretch to 40 ms, keeping longer periods
+when the player selects a lower cap. Pressure and uncapped play use the detail preset's
+main thread target. Subtract the smoothed non-streaming cost and a 2 ms margin.
+The normal 4 ms scheduling floor still yields to recovery, pressure and the actual
+elapsed deadline. Combat and traffic also have a shorter wall clock limit.
+An admitted task can overrun. The player's FPS setting stays unchanged.
 
 Frame times shows the current reason and assigned allowance in the tooltip. Play records
-include `pacing` and `allowance_us` at the end of the interval. Use `budget_us` to compare with
+include `pacing`, `target_us`, `catch_up` and `allowance_us` at the end of the interval. Use `budget_us` to compare with
 the peak streaming frame. A queue length alone cannot establish what appeared on screen.
+
+The room ladder can yield between items, gem stands, zone dressing, occupants,
+surfaces and material retention. The completion callback has its own `room.dressed`
+scope. Within `room.props`, `props.items` covers item selection, `props.slot` covers
+ordinary placement checks and fallback search, and `props.nodes` covers holder
+creation and dressing. Nested costs are subtracted from the parent. Each reported
+owner is a total for the frame and can include multiple rooms.
 
 ## Reading the play trace
 

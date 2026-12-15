@@ -8,6 +8,7 @@ const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
 
 
 static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Dictionary]:
+	FrameBudget.begin(&"props.items", room.id)
 	var records: Array[Dictionary] = []
 	var fates: Dictionary = {}
 	room.set_meta(PropFates.META, fates)
@@ -35,6 +36,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	if TerrainPlacing.words_rock_is_a_top(catalogue, room.id):
 		items = PropFates.lose(items, fates, "the top of a single boulder or rock carries no stone", func(item: Dictionary) -> bool: return item["origin"] != "hand" and rock_item(item))
 	items = DeckShape.one_deck(PropFates.lose(items, fates, "a settlement's ring prop, or the room's gem draws it (GemSchema.replaces_props)", func(item: Dictionary) -> bool: return item["origin"] != "hand" and ((str(item["prop"]).get_slice("@", 0) == "palisade" and catalogue.layout.ground.faces_ring(room.id, Grid.SIDES.find(str(item["prop"]).get_slice("@", 1)))) or GemSchema.replaces_props(catalogue.layout, room.id))), fates)
+	FrameBudget.end(&"props.items")
 	if items.is_empty() and exact.is_empty():
 		return records
 	var taken: Array[Vector3] = PropSlots.occupied(room)
@@ -157,6 +159,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			slot = PropPlan.pinned(room.prop_plan, item)
 		elif kind == PropWallArt.MURAL:
 			slot = PropWallArt.fresco_slot(room, sides, taken, toward)
+		FrameBudget.begin(&"props.slot", room.id)
 		if slot.is_empty():
 			var rng := RandomNumberGenerator.new()
 			rng.seed = PropPlan.slot_seed(key, item)
@@ -179,6 +182,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				and (SidePieces.in_interface(catalogue, room.id, int(slot.get("side", -1))) or SidePieces.drawn_in(catalogue, room.id, int(slot.get("side", -1)))))):
 			slot = {}
 			fates[str(item["id"])] = "left out on a bridge's air or a closed side a city or the bake draws"
+		FrameBudget.end(&"props.slot")
 		if slot.is_empty():
 			PropAmounts.unplaced(item, name, unplaced, fates, "no free place in the room")
 			continue
@@ -729,6 +733,7 @@ static func deck_level(catalogue: MapCatalogue, id: String) -> float:
 const FRONTAGE_SINK: float = 0.05
 
 static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, room: MapRoomView) -> Node3D:
+	FrameBudget.begin(&"props.nodes", room.id if room != null else "")
 	var holder := Node3D.new()
 	holder.name = str(spec.get("place", "prop"))
 	holder.position = slot["position"]
@@ -757,6 +762,7 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	holder.rotation.y = float(slot["yaw"])
 	group.add_child(holder)
 	dress(holder, spec, appearance, slot, room, true)
+	FrameBudget.end(&"props.nodes")
 	return holder
 
 static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, room: MapRoomView, watch: bool) -> void:

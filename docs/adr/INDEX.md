@@ -74,6 +74,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 ## Bake, data and map truth
 
 - [0369 — Share spare scenery time across waiting queues without delaying play](0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md) · accepted · perf, streaming, rooms
+- [0387 — Give quiet play spare frame time for nearby scenery](0387-give-quiet-play-spare-frame-time-for-nearby-scenery.md) · accepted · perf, streaming
 - [0321 — A piece kind belongs to its writer; bake begin drops kinds no recipe step writes](0321-a-piece-kind-belongs-to-its-writer-bake-begin-drops-kinds-no-recipe-step-writes.md) · accepted · bake, architecture, store
 - [0322 — The planes tiles are 16 cells, solved as a chain in a fixed colour order, the whole map's parts shared by the fork](0322-the-planes-tiles-are-16-cells-solved-as-a-chain-in-a-fixed-colour-orde.md) · accepted · bake, land, perf, store
 - [0008 — A room reading overrides Pandora and rule layouts; the user's hand corrections stand over both](0008-readings-override-pandora.md) · accepted · readings, layout, pandora
@@ -470,7 +471,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301, 0342
 - **pandora**: 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0316, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369, 0372
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0316, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369, 0372, 0387
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -506,7 +507,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **spending**: 0026, 0058, 0111, 0112
 - **start-up**: 0209, 0242, 0243, 0269, 0292, 0298, 0307, 0309, 0319, 0333
 - **store**: 0024, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0350
-- **streaming**: 0244, 0313, 0316, 0317, 0325, 0329, 0363, 0364, 0369
+- **streaming**: 0244, 0313, 0316, 0317, 0325, 0329, 0363, 0364, 0369, 0387
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290, 0371, 0378

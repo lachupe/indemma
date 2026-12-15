@@ -6417,7 +6417,7 @@
   },
   {
    "id": "frame.stream_slice",
-   "sees": "how much time scenery may take after the link and console. FrameBudget applies PlayPacing to the preset target less measured base time. While connected, backlog, enemies, combat, traffic, uncertainty and elapsed time can reduce the allowance below the ordinary floor, even when still. Recover gradually. Offline keep the original moving slice and the still cap (ADRs 0313, 0325, 0364).",
+   "sees": "how much time scenery may take after the link and console. FrameBudget applies PlayPacing to the quiet frame period or preset target less measured base time. A large nearby queue can extend the quiet stationary target (ADR 0387). While connected, backlog, enemies, combat, traffic, uncertainty and elapsed time can reduce the allowance below the ordinary floor, even when still. Recover gradually. Offline keep the original moving slice and the still cap (ADRs 0313, 0325, 0364).",
    "stage": "game runtime",
    "owner": "src/runtime/core/frame_budget.gd:stream_slice",
    "record": "user://logs/frames.jsonl (pacing and allowance_us in online samples, pacing and cap_ms on long frames; stream_slice_ms and base_held_ms in the minute line)",

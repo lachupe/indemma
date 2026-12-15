@@ -23,6 +23,8 @@ Room artwork sits under the minimap. The gear holds the room mode setting.
 
 [ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)
 shares available scenery time by proximity and waiting age. Commands and text retain priority.
+[ADR 0387](../adr/0387-give-quiet-play-spare-frame-time-for-nearby-scenery.md)
+allows a quiet stationary view with substantial work waiting to target a 40 ms frame.
 See the [Performance track](../plan/room-build-track.md#runtime-streaming) for order and evidence.
 
 ## Durable coordinator and status (2026-12-15)

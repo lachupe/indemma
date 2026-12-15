@@ -26,6 +26,9 @@ func check_order(window: MapWindow) -> void:
 	var before: Dictionary[String, bool] = {}
 	for id: String in window.views:
 		before[id] = true
+	var finished: Array[String] = []
+	var record: Callable = func(id: String) -> void: finished.append(id)
+	window.room_dressed.connect(record)
 	window.refresh(body)
 	check(window.pending.size() > 1 and window.pending[0] == body, "the body's room leads the ladder's queue: %s" % [window.pending.slice(0, 3)])
 	check(not window.views.has(body) or window.ladder.rung_of(body) >= RoomRung.SHELL,
@@ -49,6 +52,9 @@ func check_order(window: MapWindow) -> void:
 				out_of_order.append_array(nearer_unfinished(window, before, id))
 		for id: String in either_or_none(window):
 			check(false, "frame %d: room %s is drawn by both or by neither" % [frames, id])
+	window.room_dressed.disconnect(record)
+	check(finished.count(body) == 1 and window.ladder.rung_of(body) == RoomRung.PROPS,
+		"the body room finishes its ordered stages and announces completion once")
 	check(window.settled(), "the walk's window settles in frames (%d frames)" % frames)
 	check(first_shell == body, "the body's room reaches its shell first: %s" % first_shell)
 	check(out_of_order.is_empty(), "nearest first (ADR 0317): no room moves up a rung while a nearer room of the window is unfinished: %s" % [out_of_order.slice(0, 6)])

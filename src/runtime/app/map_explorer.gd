@@ -182,7 +182,7 @@ func prioritize_play(budget: FrameBudget) -> void:
 	var facts: ActionFacts = readers.actions.current_facts()
 	var fight: bool = facts.engaged() or facts.room_fight == ActionFacts.YES or facts.position == "fighting"
 	var known: bool = facts.enemy_here != ActionFacts.UNSAID and facts.room_fight != ActionFacts.UNSAID and facts.fighting != ActionFacts.UNSAID
-	budget.pacing.update(Time.get_ticks_usec(), link.is_open(), facts.enemy_here == ActionFacts.YES, fight, known, budget.delays, FrameBudget.SLICE_CAP_USEC)
+	budget.pacing.update(Time.get_ticks_usec(), link.is_open(), facts.enemy_here == ActionFacts.YES, fight, known, budget.delays)
 	FrameBudget.end(&"session.present")
 
 func play_snapshot() -> Dictionary:

@@ -6,9 +6,6 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "Perf session"
-stage: "gate"
-branch: "perf/36-final-placements"
-assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-15T21:24:05Z"}
 ---
 
 # PERF.36 — Baked room geometry as streamed tiles: one tile store and loader for caves, rooms and interiors
@@ -79,12 +76,8 @@ The user's answers to the 2026-12-10 design (storage perf/tiles-1210/DESIGN.md s
 
 ## Handoff / resume
 
-Updated: 2026-11-23
-Commit: ticket only; the pilot's code is on poc/cave-shell-v2
-Implemented: the format and loader for the cave shell only (FEAT.212)
-Validation: pilot captures and timings above; no tour
-Next action: finish the cave shell's tour numbers, then choose the first other kind of room from the tour
-Blockers / unverified: PERF.1 tour numbers; the cave shell is not landed
+See [Disposition, 2026-12-16](#disposition-2026-12-16) for current scope, prototype holds
+and required verification. Earlier slices below record the implementation history.
 
 ### 2026-12-04: slice of PERF.50 (blocked frame time under 15 ms)
 
@@ -269,3 +262,29 @@ mailbox in the private Bree 117089 input took 6.286 s. One room and four familie
 Only the prop payload changed along with input metadata. The next unchanged pass took 0.201 s.
 After the edit, 15,391 rooms held 23,345 poses, including 10,329 rooms without ground. A stored
 pose is not a measured runtime hit. The full tour, laptop and visual checks remain open.
+
+## Disposition, 2026-12-16
+
+Keep PERF.36 open. Final static slot selection landed in e74c9accb3 with c1700d64ed
+and 2711681fec. No package is waiting for the old prop experiments. Keep both held
+and out of the landing queue.
+
+- `perf/36-props` at 2ae7064443 is superseded. The instance row experiment did not
+  replace the live producer. The per-room batching trial increased node count and cost.
+- `perf/36-props-bake` at c568aaa02b is superseded. Retain its dependency findings.
+  Its broad timing category included room finishing work. Use the current room store,
+  shared slot solver and separate measurements from PERF.112.
+
+The landed pack on the 24-room Bree route used 14 saved slots and 31 search calls
+including retries. The lamp in 117089 used the stored approach slot with no search.
+All 32 records per pass and holder snapshots matched the same rooms with plans disabled.
+Two balanced warm repeats totalled 40.324 ms without plans and 40.027 ms with plans.
+This does not demonstrate a speedup. In one first-use sample in 117064, node construction
+and dressing occupied 21.836 ms and ordinary slot checks 0.273 ms. Headless results in
+`<storage>/perf/quiet-1216/pack.log`. These timings exclude the final frame draw.
+
+Remaining proof covers scene creation and model readiness, memory on eviction, tile
+boundaries, edits, picking and visual parity, and a matched laptop tour. Keep live
+decisions for state and edits. Evaluate further static families against the tour.
+Route the results for independent review against the original acceptance criteria
+before proposing closure.
