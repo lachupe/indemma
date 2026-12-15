@@ -1,7 +1,7 @@
 ---
 id: "FEAT.626"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
@@ -11,8 +11,10 @@ topic_plan: "docs/plan/visuals-track.md"
 fast_check: "map_areas_smoke and graphics_settings_smoke"
 deep_check: "Compare the same world pose on both lighting paths, enter Bree and return at survey distance"
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
-stage: "gate"
+landed: "f2f3a2fc2fa0 2026-12-15"
+stage: "live"
 branch: "feat/atlas-terrain-dec15"
+stage_note: "Coordinator \u00b7 scenario \u00b7 Atlas Off and Auto persist and respond live without changing overlays"
 ---
 
 # FEAT.626 — Living atlas trial — preserve 3D relief and paint regional terrain beyond Nearby in the open world
