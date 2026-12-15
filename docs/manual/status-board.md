@@ -174,7 +174,9 @@ hours old (`status_board.OFFLINE_HOURS`; the user: "Remove offline sessions or r
 days") is left out of the session cards, the text board and the send form's receivers; its messages stay in the threads.
 
 The Issues count covers service failures, lost contact with a builder or recorded workload, current session and
-topic blockers, blocked requests and outstanding tool alerts. A silent edit machine with no recorded workload
+topic blockers, blocked investigations and outstanding tool alerts. **Team follow-up** separates
+ticket requests between sessions, working sessions waiting on another step and design checks.
+Expand a team wait for the latest explanation and alert actions. Decisions are under **Waits on you**. A silent edit machine with no recorded workload
 appears offline under Machines. The diagnostic `lost` command still lists silent machines. Handover notes stay
 on their topics. Pending and working requests appear separately and show the latest update.
 
@@ -472,7 +474,7 @@ Each fresh CLI receives the ticket, decisions and topic handover in a separate c
 estimate before editing. The runner stops after 30 minutes or on a reported allowance overrun. Reports
 and interrupted work stay in review. Inspect the preserved checkout before archiving a report or retrying.
 The coordinator arranges review, gate and integration. Archiving leaves files intact.
-**Journal** collects recent worker reports, topic progress, decisions, blockers and landings.
+**Journal** collects recent worker reports, topic progress, decisions and landings. Internal request history stays in Messages.
 A board request is not an operating-system interrupt. Check the inbox between stages.
 
 ## Where the state lives

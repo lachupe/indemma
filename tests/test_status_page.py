@@ -29,6 +29,31 @@ def board(text: str = "plain") -> dict:
 
 
 class Page(unittest.TestCase):
+    def test_team_waits_checks_and_decisions_have_separate_places(self):
+        base = dict(at="2026-12-09T11:59:00Z", machine="one", session="lead")
+        events = [dict(base, kind="session", state="working", blocked="Coordinator integration."),
+                  dict(base, kind="message", id="a", to="coordinator", request=True, about="FIX.1", text="Land"),
+                  dict(base, kind="message_state", of="a", state="blocked", text="Internal gate note"),
+                  dict(base, kind="verdict", ticket="FIX.1", verdict="accepted")]
+        for side in ("worker", "advisor"):
+            events.extend([dict(base, kind="message", actor="tool", id=side, checkpoint="review", side=side,
+                                topic="Mine cart review", to="worker", request=True, text="Check"),
+                           dict(base, kind="message_state", of=side, state="done", text="Checked")])
+        data = dict(board(), events=events, records=[dict(id="FIX.1", title="Mine cart", status="done")])
+        text = status_page.status_overview.issues(data, NOW, True)
+        issues, team = text.split('id="team-followup"')
+        self.assertIn("0 need attention", issues)
+        for value in ("Coordinator integration.", "Internal gate note", "Mine cart review", "0 open · 1 complete"):
+            self.assertNotIn(value, issues)
+            self.assertIn(value, team)
+        self.assertIn("Clarify &amp; close", team)
+        journal = status_page.status_worker_ui.journal(data)
+        self.assertNotIn("Internal gate note", journal)
+        self.assertIn("Accepted", journal)
+        self.assertIn("FIX.1 · Mine cart", journal)
+        events.append(dict(base, kind="message_state", of="a", state="done"))
+        self.assertNotIn("Internal gate note", status_page.status_overview.issues(data, NOW))
+
     def test_agent_and_model_follow_current_sessions_without_changing_message_addresses(self):
         rows = [{"id": "native", "name": "Run", "harness": "codex", "model": "model-<a>"},
                 {"id": "idle", "name": "Small arch", "harness": "claude", "status": "idle", "live_idle": True},

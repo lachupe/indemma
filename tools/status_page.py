@@ -673,7 +673,12 @@ def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
         agent = status_board.session_agent(one)
         label = f'<span class="dim session-agent">{e(agent)}</span> ' if agent else ""
         seen = datetime.datetime.fromtimestamp(float(one.get("updated") or 0), datetime.timezone.utc)
-        details = status_overview.report_fields({key: one[key] for key in ("next", "blocked") if one.get(key)}, compact=True)
+        fields = {key: one[key] for key in ("next", "blocked") if one.get(key)}
+        if not status_board.blocker(one):
+            fields.pop("blocked", None)
+        if one.get("status") in ("working", "waiting") and "blocked" in fields:
+            fields["waiting"] = fields.pop("blocked")
+        details = status_overview.report_fields(fields, compact=True)
         out.append(f'<div class="card"><details id="{key("session", one.get("id") or one.get("name", ""))}"><summary>{tag(one["tag"])}<b>{e(status_board.session_name(one))}</b> {label}'
                    f'<span class="state state-{e(one.get("status", "unknown"))}">{e(state)}</span>'
                    f'<span class="dim session-meta">{e(one["place"])} · last activity {elapsed(seen, now)}</span> '

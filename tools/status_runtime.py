@@ -53,6 +53,8 @@ def sessions(events: list[dict], machine: str, discovered: list[dict], now: date
         row = found.setdefault(ident, {"id": ident, "status": "unknown", "wake": "manual"})
         row["updated"] = max(float(row.get("updated") or 0), moment.timestamp())
         if event["kind"] in ("hello", "session"):
+            if event.get("state") in ("working", "waiting", "idle", "closed"):
+                row.pop("blocked", None)
             row.update({key: event[key] for key in FIELDS if key in event and
                         (key != "name" or event[key] != ident[:8] or not row.get("name"))})
             row["reported_at"] = event["at"]

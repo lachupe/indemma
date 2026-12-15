@@ -1,6 +1,7 @@
 import html
 import time
 
+import status_board
 import status_providers
 import status_workers
 import status_reports
@@ -159,12 +160,15 @@ def journal(board):
             shown.add(sha)
             items.append(status_reports.landing(event, reports.get(sha, []), records, when))
             continue
-        elif kind == "message_state" and event.get("state") == "blocked":
-            label = "Blocked"
         else:
             continue
         name = event.get("topic") or event.get("ticket") or event.get("branch", "")
         text = event.get("text") or event.get("landed", "")
+        if kind == "verdict":
+            label = e(event.get("verdict", "Decision").capitalize())
+            name = event.get("ticket", name)
+            if name in records and (title := status_board.ticket_title(records[name])):
+                name += " · " + title
         items.append(f'<article class="card"><div class="dim">{e(when)} · {label}</div><b>{e(name)}</b>'
                      f'<p class="entry-text">{e(text)}</p></article>')
     return '<section id="journal-feed"><h2>Project journal</h2>' + ("".join(reversed(items[-40:])) or "<p>No updates yet.</p>") + "</section>"

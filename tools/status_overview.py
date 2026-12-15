@@ -35,9 +35,9 @@ def report_parts(entry: dict | None) -> dict:
 
 
 def report_fields(parts: dict, compact: bool = False) -> str:
-    labels = {"done": "Done", "doing": "Now", "next": "Next", "blocked": "Blocked", "update": "Update"}
+    labels = {"done": "Done", "doing": "Now", "next": "Next", "blocked": "Blocked", "waiting": "Waiting on", "update": "Update"}
     out = []
-    for name in ("doing", "done", "next", "blocked", "update"):
+    for name in ("doing", "done", "next", "blocked", "waiting", "update"):
         if parts.get(name):
             text = str(parts[name])
             shown = status_board.brief(text, 180 if compact else 420)
@@ -97,7 +97,7 @@ def pulse(board: dict, now, decisions: int) -> str:
     sessions = status_board.current_sessions(status_board.sessions_of(board, now))
     working = sum(s["status"] == "working" for s in sessions)
     waiting = len(status_board.queue(board, now)["waiting"])
-    issues = status_board.attention(board, now)
+    issues = [i for i in status_board.attention(board, now) if not i.get("team")]
     service = board.get("service", {})
     state = service.get("state", "unmanaged")
     service_label = {"online": "Online", "starting": "Starting", "degraded": "Sync delayed", "offline": "Stopped",
@@ -143,6 +143,8 @@ def issue_card(issue: dict, targets: dict, live: bool) -> str:
 
 def issues(board: dict, now, live: bool = False) -> str:
     found = status_board.attention(board, now)
+    team = [i for i in found if i.get("team")]
+    found = [i for i in found if not i.get("team")]
     count = "1 needs attention" if len(found) == 1 else f"{len(found)} need attention"
     out = ['<section id="issues"><div class="section-head"><h2>Issues and blockers</h2>'
            f'<span class="dim">{count}</span></div>']
@@ -153,14 +155,28 @@ def issues(board: dict, now, live: bool = False) -> str:
     out.extend(cards[:8])
     if len(cards) > 8:
         out.append('<details id="more-issues"><summary>Other reported issues</summary>' + "".join(cards[8:]) + '</details>')
+    out.append('</section><section id="team-followup"><h2>Team follow-up</h2>'
+               '<p class="dim">The team owns these next steps. Questions for you appear under '
+               '<a href="#waits-on-you">Waits on you</a>.</p>')
+    if team:
+        out.append(f'<details><summary>Waiting on the team ({len(team)})</summary>')
+        for item in team:
+            owner = item.get("owner")
+            title = item["title"]
+            if owner and owner != title:
+                title += " · " + owner
+            out.append(f'<details><summary>{e(title)}</summary>{issue_card(item, targets, live)}</details>')
+        out.append("</details>")
     messages = status_messages.Messages(board["events"])
     checks = status_followup.review_pairs(messages)
     if checks:
-        out.append('<h3>Design checks</h3>')
+        remaining = sum(any(pair.get(side, {}).get("resolution", {}).get("state") not in ("done", "superseded")
+                            for side in ("worker", "advisor")) for pair in checks.values())
+        out.append(f'<details id="design-checks"><summary>Design checks · {remaining} open · {len(checks)-remaining} complete</summary>')
         def check_order(pair):
             open_check = any(item.get("resolution", {}).get("state") not in ("done", "superseded") for item in pair.values())
             return open_check, max(item["at"] for item in pair.values())
-        for pair in sorted(checks.values(), key=check_order, reverse=True)[:6]:
+        for pair in sorted(checks.values(), key=check_order, reverse=True):
             first = next(iter(pair.values()))
             out.append(f'<div class="card"><b>{e(first["topic"])}</b> · {e(status_board.relative(status_store.moment(first["at"]), now))}')
             for side in ("worker", "advisor"):
@@ -168,7 +184,8 @@ def issues(board: dict, now, live: bool = False) -> str:
                 state = response.get("state", "pending")
                 out.append(f'<p><b>{side.title()} · {e(state)}</b> {e(status_board.brief(response.get("text", ""), 260))}</p>')
             out.append("</div>")
-    linked = {issue["assignment"]["id"] for issue in found if issue["assignment"]}
+        out.append("</details>")
+    linked = {issue["assignment"]["id"] for issue in found + team if issue["assignment"]}
     requests = [status_board.request_summary(entry) for entry in messages.pending_requests()
                 if entry["id"] not in linked and not entry.get("checkpoint") and entry.get("resolution", {}).get("state") != "blocked"]
     if requests:

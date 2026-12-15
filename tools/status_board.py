@@ -543,7 +543,8 @@ def attention(board: dict, now: datetime.datetime) -> list[dict]:
                           "text": "Check the last recorded workload." if work else "Check the board service."})
     for one in current_sessions(sessions_of(board, now)):
         if reason := blocker(one):
-            found.append({"source": "session:" + one["id"], "title": session_name(one), "text": reason})
+            found.append({"source": "session:" + one["id"], "title": session_name(one), "text": reason,
+                          "team": one.get("status") in ("working", "waiting"), "owner": session_name(one)})
     for report in topic_reports(board, now):
         latest = report.get("latest_report") or {}
         if latest.get("kind") == "topic" and (reason := blocker(latest)):
@@ -556,6 +557,10 @@ def attention(board: dict, now: datetime.datetime) -> list[dict]:
             issue["source"] = entry["id"] + entry["resolution"]["at"]
             issue["about"] = entry.get("about", "")
             issue["investigation"] = bool(entry.get("alert_key"))
+            target = entry.get("to", "")
+            issue["owner"] = entry.get("address") or ("Coordinator" if target == "coordinator" else target[:8])
+            issue["team"] = bool(entry.get("session") and target and target != "user" and entry.get("about")
+                                 and not entry.get("actor") and not issue["investigation"] and not entry.get("checkpoint"))
             if title := titles.get(entry.get("about")):
                 issue["title"] = f'{entry["about"]} · {brief(title, 90)}'
             found.append(issue)
