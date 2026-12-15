@@ -205,6 +205,8 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   See [ADR 0359](../adr/0359-personal-rules-are-player-imports-and-starter-controls-are-editable.md).
 - The world should read as a living, hand-painted atlas. Group detail progressively with distance
   ([ADR 0373](../adr/0373-a-living-hand-painted-atlas-changes-artistic-treatment-with-viewing-di.md)).
+  Trial the shift to cartography beyond the bird’s-eye view, in the main world only
+  ([proposal 0376](../adr/0376-try-the-atlas-beyond-the-aerial-view-in-the-open-world.md)).
   Use proofread zone and location briefs, repeated place passes and player findings
   ([ADR 0374](../adr/0374-zones-and-places-get-proofread-art-briefs-and-repeated-looksmaxing-rou.md)).
 - Lighting and shadow controls show the active result and explain performance costs
