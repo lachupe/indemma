@@ -269,6 +269,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Models, houses and kits
 
+- [0382 — Build the Prancing Pony at Bree scale and use its look across Bree](0382-build-the-prancing-pony-at-bree-scale-and-use-its-look-across-bree.md) · accepted · cities, houses, walls
 - [0326 — Meshy 7.5 is not adopted; meshy-t2.5 stays the house model](0326-meshy-7-5-not-adopted-meshy-t2-5-stays-the-house-model.md) · accepted · models, meshy
 - [0337 — Frozen room contents seed static props from fixtures](0337-frozen-room-contents-seed-static-props-from-fixtures.md) · accepted · props, bake
 - [0024 — Raw model sources, rejects and big files live in keep/, never in the store](0024-raw-sources-in-keep.md) · accepted · models, store, assets
@@ -401,7 +402,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **caves**: 0043, 0083, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229, 0247, 0249
 - **ceilings**: 0186, 0190
 - **channel**: 0201
-- **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174, 0375
+- **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382
 - **client**: 0223, 0272, 0302, 0304, 0305, 0309, 0333, 0338, 0359
 - **combat**: 0264, 0268, 0275, 0364
 - **communication**: 0030
@@ -435,7 +436,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hand**: 0210, 0232
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260, 0377
 - **hills**: 0053, 0061
-- **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259
+- **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259, 0382
 - **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0276, 0301, 0341, 0342, 0344, 0347, 0381
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0347, 0359, 0363, 0364
@@ -516,6 +517,6 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **variety**: 0331
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294, 0370
-- **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234
+- **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234, 0382
 - **water**: 0033, 0050, 0099, 0108, 0171, 0249
 - **ways**: 0185, 0228, 0247, 0287, 0327, 0330

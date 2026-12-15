@@ -4,9 +4,16 @@ The square invites you in. The front room gives you a choice. A traveller lookin
 
 [Bree](bree-art.md) · [Room evidence](../../data/map/rooms/117.txt) · [Existing inn and portal](../../data/overlays/layout_hand.json) · [Local proposal](../adr/0375-bree-reads-through-hill-hedge-and-road-the-pony-through-its-five-rooms.md)
 
+## Topic acceptance
+
+- Walk north from the sign into the front room at continuous town scale. Walk west twice to the Game Room. Return by the same doors.
+- The Common Room opens off the Lounge and the Lodging Foyer off the front room. Leave the northwest corner outside the inn. Preserve Hill Road access to the burrow and Cobble Street access to the stable.
+- From the street, see one continuous frontage with the entrance aligned to the sign. From inside, see the partitions and floors without street paving or a phantom sixth room. Check the return and the roof cutaway.
+- For the subsequent kit trial use the inn’s pale panels, dark timber, stone base and roofline on a second Bree frontage of a different width. Keep the Pony distinctive through its sign and entrance.
+
 ## Room-by-room proof
 
-Preserve the existing inn model, five-room space and portal under the sign. Test the entrance with the exterior present and with the interior revealed. The rooms below describe permanent features in the text. Their emphasis and grouping are design proposals.
+[ADR 0382](../adr/0382-build-the-prancing-pony-at-bree-scale-and-use-its-look-across-bree.md) settles the layout and architectural direction. The inn is the first trial for the Bree kit described in FEAT.612. The rooms below describe permanent features in the text. Their emphasis and grouping are design proposals.
 
 | Room | Required anchors | Composition and check |
 |---|---|---|
