@@ -4,15 +4,18 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 0, package 0, baking 0, shots 141, live 7, user 0 (149 in flight).
+Counts: fixing 1, gate 4, package 0, baking 0, shots 141, live 7, user 0 (153 in flight).
 
 ## fixing (1) — a worker is on it
 
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — bake/queue-followup-1215 — Bake reshaping is testing the reach of isolated one-room edits on different frames with PERF.79.
 
-## gate (0) — branch waiting for or in the quick gate
+## gate (4) — branch waiting for or in the quick gate
 
-none
+- [FEAT.627](../../docs/tasks/backlog/features/FEAT.627.md) Reconcile ticket assignments in the status service and return failed… (open, P1) — fix/reconcile-issues-dec15 — no note
+- [FEAT.628](../../docs/tasks/backlog/features/FEAT.628.md) Pan the main view with left drag and simplify room controls (open, P2) — ui/view-pan-dec15 — no note
+- [FIX.1163](../../docs/tasks/backlog/fixes/FIX.1163.md) Sound: Keep authored bearings and use consistent room audibility (open, P2) — fix/sound-space-dec15 — no note
+- [FIX.1171](../../docs/tasks/backlog/fixes/FIX.1171.md) Prevent import cache cleanup from interrupting active landing bakes (open, P2) — fix/cache-bake-guard-dec15 — no note
 
 ## package (0) — gated, waiting for the next landing package
 
