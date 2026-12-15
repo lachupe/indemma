@@ -1,7 +1,7 @@
 ---
 id: "FEAT.630"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "docs/plan/visuals-track.md"
 fast_check: "Shader and graphics smoke tests plus matched Bree street view"
 deep_check: "Compare dry and wet ground, junction, wall and prop bases at play distance and close, including distance fade and renderer fallbacks"
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
-stage: "gate"
+landed: "ab49e17c3c61 2026-12-16"
+stage: "shots"
 branch: "feat/handlaid-paving-dec15"
-assignment: {"session": "01a27933-e09a-7701-89c7-569e1def750d", "machine": "archalpha", "started": "2026-12-15T21:04:30Z"}
+stage_note: "Verifier \u00b7 visual \u00b7 Straight but uneven stone courses, soft shoulders, wet material differences and contact below buildings and props in matching Bree views \u00b7 capture --queue"
 ---
 
 # FEAT.630 — Hand-laid town paving without repeating waves in the courses

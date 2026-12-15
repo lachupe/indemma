@@ -4,19 +4,16 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 7, package 0, baking 0, shots 143, live 9, user 0 (160 in flight).
+Counts: fixing 1, gate 4, package 0, baking 0, shots 146, live 9, user 0 (160 in flight).
 
 ## fixing (1) — a worker is on it
 
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — bake/queue-followup-1215 — Bake reshaping is testing the reach of isolated one-room edits on different frames with PERF.79.
 
-## gate (7) — branch waiting for or in the quick gate
+## gate (4) — branch waiting for or in the quick gate
 
 - [PERF.98](../../docs/tasks/backlog/perf/PERF.98.md) House, entrance and landmark models load and draw first: they are see… (needs-verification, P1) — perf/98-miniature-shells — no note
 - [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (needs-verification, P1) — perf/98-miniature-shells — no note
-- [FEAT.630](../../docs/tasks/backlog/features/FEAT.630.md) Hand-laid town paving without repeating waves in the courses (open, P2) — feat/handlaid-paving-dec15 — no note
-- [FEAT.632](../../docs/tasks/backlog/features/FEAT.632.md) Worn paving gaps and contact shadows beneath scenery (open, P2) — feat/paving-wear-dec15 — no note
-- [FEAT.634](../../docs/tasks/backlog/features/FEAT.634.md) Scale town paving to people and buildings (open, P2) — feat/paving-scale-dec15 — no note
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (open, P2) — fix/sound-mix-dec15 — no note
 - [PERF.36](../../docs/tasks/backlog/perf/PERF.36.md) Baked room geometry as streamed tiles: one tile store and loader for… (open, P2) — perf/36-final-placements — no note
 
@@ -28,7 +25,7 @@ none
 
 none
 
-## shots (143) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (146) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1090](../../docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mi… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -132,6 +129,9 @@ none
 - [FEAT.619](../../docs/tasks/backlog/features/FEAT.619.md) Ship neutral starter aliases and bindings, keep personal files import… (needs-verification, P2) — feat/player-defaults — Landed in 0e9b5ae260. Check starter controls and the bindings editor, then verify imports, rebinding, reset and the real clipboard in play.
 - [FEAT.628](../../docs/tasks/backlog/features/FEAT.628.md) Pan the main view with left drag and simplify room controls (needs-verification, P2) — ui/view-pan-dec15 — Verifier · visual · Artwork sits under the right edge of the minimap and room mode is accessible through the gear · capture --queue
 - [FEAT.629](../../docs/tasks/backlog/features/FEAT.629.md) Fine ground in local spaces — scanned materials on paths and paving,… (needs-verification, P2) — feat/ground-material-dec15 — Verifier · visual · Roads show finer texture without seams, double joints, wet glare or interference with special floors · capture --queue
+- [FEAT.630](../../docs/tasks/backlog/features/FEAT.630.md) Hand-laid town paving without repeating waves in the courses (needs-verification, P2) — feat/handlaid-paving-dec15 — Verifier · visual · Straight but uneven stone courses, soft shoulders, wet material differences and contact below buildings and props in matching Bree views · capture --queue
+- [FEAT.632](../../docs/tasks/backlog/features/FEAT.632.md) Worn paving gaps and contact shadows beneath scenery (needs-verification, P2) — feat/paving-wear-dec15 — Verifier · visual · Broken stones leave uneven pockets and grounded scenery keeps legible bases in Bree daylight without a dark rim · capture --queue
+- [FEAT.634](../../docs/tasks/backlog/features/FEAT.634.md) Scale town paving to people and buildings (needs-verification, P2) — feat/paving-scale-dec15 — Verifier · visual · Street flags look smaller against the same person and buildings, with distinct joints and relief. · capture --queue
 - [FIX.245](../../docs/tasks/backlog/fixes/FIX.245.md) Props seeded from the map's frozen contents: loose objects left by pl… (needs-verification, P2) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1042](../../docs/tasks/backlog/fixes/FIX.1042.md) way_placement_smoke red on main: a stale stacked-pair check and defau… (needs-verification, P2) — fix/1042-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1059](../../docs/tasks/backlog/fixes/FIX.1059.md) One owner of 'this cell touches the true sea': the sea mask's three c… (needs-verification, P2) — fix/1059-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply

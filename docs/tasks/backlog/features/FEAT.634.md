@@ -1,7 +1,7 @@
 ---
 id: "FEAT.634"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "docs/plan/visuals-track.md"
 fast_check: "Compare the flag dimensions and unaffected layouts, check shader inputs"
 deep_check: "Bree at walking and playing distance, square, rain, zoom and GPU terrain draws"
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
-stage: "gate"
+landed: "a280824d171e 2026-12-16"
+stage: "shots"
 branch: "feat/paving-scale-dec15"
-assignment: {"session": "01a27933-e09a-7701-89c7-569e1def750d", "machine": "archalpha", "started": "2026-12-15T22:21:37Z"}
+stage_note: "Verifier \u00b7 visual \u00b7 Street flags look smaller against the same person and buildings, with distinct joints and relief. \u00b7 capture --queue"
 ---
 
 # FEAT.634 — Scale town paving to people and buildings

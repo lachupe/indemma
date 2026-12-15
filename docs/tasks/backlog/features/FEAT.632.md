@@ -1,7 +1,7 @@
 ---
 id: "FEAT.632"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "docs/plan/visuals-track.md"
 fast_check: "Shader and lighting checks with unchanged sampler inventory"
 deep_check: "Compare the same street at walking and playing distance in clear weather and rain, and toggle contact shadows in the square"
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
-stage: "gate"
+landed: "3d4c274443de 2026-12-16"
+stage: "shots"
 branch: "feat/paving-wear-dec15"
-assignment: {"session": "01a27933-e09a-7701-89c7-569e1def750d", "machine": "archalpha", "started": "2026-12-15T21:49:15Z"}
+stage_note: "Verifier \u00b7 visual \u00b7 Broken stones leave uneven pockets and grounded scenery keeps legible bases in Bree daylight without a dark rim \u00b7 capture --queue"
 ---
 
 # FEAT.632 — Worn paving gaps and contact shadows beneath scenery
