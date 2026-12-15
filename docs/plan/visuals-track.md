@@ -7,6 +7,7 @@ The first six changes have landed and await visual acceptance. Continue with the
 ## Topic acceptance
 
 - Show the affected place at normal gameplay distance and during continuous zoom. Preserve player visibility, routes, discovery and landmark identity. A readable still with a popping or obscured transition fails.
+- For the [3D atlas](living-atlas.md#keeping-the-atlas-in-3d), compare terrain depth, silhouettes and picks at the same pose. Check the [Rivendell gorge and shelf](rivendell-art.md) in profile and from above. Separate existing terrain faults from changes caused by the atlas.
 - Compare matching light, weather, camera and renderer settings. Explain the visible difference, GPU and memory trade-offs and fallback. Separate estimates from measurements.
 - For place changes, link the proofread zone and location briefs, decisions, room evidence and whole-place captures. Track unresolved player observations separately from approved changes.
 - For controls, change an effect and reopen Graphics. The displayed value and resulting environment must agree. Changing presets must not leave an undisclosed expensive effect active.

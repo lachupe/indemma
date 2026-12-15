@@ -123,3 +123,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1367.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Exterior reference, 2026-12-15
+
+See the [Rivendell brief](../../../plan/rivendell-art.md) for the user's separate valley reference, the room descriptions and the changed height differences around the original house shelf. Check the bridge contacts and the view into the bowl west of the falls before changing river levels. This is design evidence only. The original request and its visual acceptance remain open.
