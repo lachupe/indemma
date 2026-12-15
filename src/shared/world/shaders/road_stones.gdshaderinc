@@ -210,10 +210,9 @@ RoadStone road_stone_at(vec2 xz, int kind, vec3 wear, float pixel) {
 	if (courses) {
 		float len;
 		id = road_stone_cell(xz, kind, len, p);
-		// some long flags split in two at their own place, so a course is no row of equal blocks
 		float hs = cell_hash(id + ivec2(4049, 2711));
-		if (kind == ROAD_STONES_FLAGS && hs < 0.4) {
-			float cut = (fract(hs * 13.7) - 0.5) * 0.4 * len;
+		if (kind == ROAD_STONES_FLAGS && len > size.y * 1.35 && hs < 0.4) {
+			float cut = (fract(hs * 13.7) - 0.5) * (len - size.y);
 			bool left = p.x < cut;
 			float l2 = left ? (cut + len * 0.5) : (len * 0.5 - cut);
 			p.x -= left ? (cut - l2 * 0.5) : (cut + l2 * 0.5);
