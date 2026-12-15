@@ -1,6 +1,8 @@
 import json
 import os
 import shlex
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -28,6 +30,16 @@ class Service(unittest.TestCase):
         self.assertEqual(fields["Restart"], "always")
         self.assertIn("INDEMMA_SESSION_ID", fields["UnsetEnvironment"].split())
         self.assertEqual(fields["WantedBy"], "default.target")
+
+    @unittest.skipUnless(shutil.which("systemd-analyze"), "systemd parser is unavailable")
+    def test_generated_unit_is_accepted_by_the_service_manager_parser(self):
+        with tempfile.TemporaryDirectory() as home:
+            root = Path(home) / "checkout with spaces"
+            root.mkdir()
+            unit = Path(home) / status_service.UNIT
+            unit.write_text(status_service.unit(root, Path(home) / "state", sys.executable))
+            checked = subprocess.run(["systemd-analyze", "--user", "verify", str(unit)], capture_output=True, text=True)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
 
     def test_sync_failure_preserves_a_readable_snapshot_and_reports_degraded(self):
         with mock.patch.object(status_service.status_store, "put_machine") as put, \

@@ -121,7 +121,7 @@ def quote(value) -> str:
 def unit(root: Path, store: Path, executable: str, port: int = 8583) -> str:
     return "\n".join([
         "[Unit]", "Description=Indemma status board", "After=network.target", "",
-        "[Service]", "Type=simple", f"WorkingDirectory={quote(root)}",
+        "[Service]", "Type=simple", "WorkingDirectory=" + str(root).replace("%", "%%"),
         f"ExecStart={quote(executable)} {quote(root / 'tools/status.py')} serve --port={port}",
         f"Environment={quote('INDEMMA_STATUS_REPO=' + str(store))}", "Environment=PYTHONUNBUFFERED=1", f"Environment={quote('PATH=' + os.environ.get('PATH', os.defpath))}",
         "UnsetEnvironment=" + " ".join(IDENTITY_KEYS), "Restart=always", "RestartSec=3",
