@@ -18,6 +18,8 @@ import threading
 import status_accept
 import status_board
 import status_work
+import status_worker_ui
+import status_workers
 import status_topic
 import status_runs
 import status_messages
@@ -343,7 +345,7 @@ const again = async () => {
     if (reply.ok) swap(new DOMParser().parseFromString(await reply.text(), "text/html"));
   } catch (error) { console.warn(error); } finally { fetching = false; }
 };
-const busy = () => (window.typing && window.typing()) || document.activeElement?.matches("input, textarea, select")
+const busy = () => document.querySelector(".worker-settings[data-editing]") || (window.typing && window.typing()) || document.activeElement?.matches("input, textarea, select")
   || [...document.querySelectorAll(".alert-actions select")].some(field => field.value)
   || [...document.querySelectorAll("main input:not([type=hidden]), main textarea")].some(edited)
   || String(window.getSelection() || "").length > 0;
@@ -1012,7 +1014,7 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
     return "".join(out)
 
 
-TABS = (("overview", "Overview"), ("topics", "Topics"), ("communication", "Messages"),
+TABS = (("overview", "Overview"), ("topics", "Topics"), ("workers", "Workers"), ("journal", "Journal"), ("communication", "Messages"),
         ("acceptance", "Decisions and reviews"), ("landed", "Landings"), ("operations", "Machines and tickets"))
 
 
@@ -1037,7 +1039,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     out = ["<!DOCTYPE html>", '<html lang="en"><head><meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
            f'<meta name="page-token" content="{e(token)}">',
-           "<title>Indemma status</title>", f"<style>{STYLE}{status_accept.STYLE}{status_priority.STYLE}</style></head>"]
+           "<title>Indemma status</title>", f"<style>{STYLE}{status_accept.STYLE}{status_priority.STYLE}{status_worker_ui.STYLE}</style></head>"]
     out.append(f'<body data-refresh="{RELOAD_SECONDS}">' if collected and not paused else "<body>")
     out += ['<header><div class="shell" data-part id="head"><div class="heading"><div><h1>Indemma status</h1>',
             f'<p class="dim">Main <code>{e(board["main"])}</code> · {"Read " + elapsed(collected, now) if collected else "Snapshot " + e(now.astimezone().strftime("%Y-%m-%d %H:%M %Z"))}</p></div>']
@@ -1059,6 +1061,8 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
                                   status_overview.issues(board, now, live), '<div class="dashboard">',
                                   sessions(board, now, live), status_overview.topics(board, now, compact=True, live=live), "</div>"]))
     bodies = {
+        "workers": [status_worker_ui.panel(board, live)],
+        "journal": [status_worker_ui.journal(board)],
         "acceptance": [acceptance(board, live)],
         "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
         "landed": ['<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", run_history(board)],
@@ -1067,7 +1071,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
                    status_topic.details(board, now, live)],
         "operations": ['<div class="pair">', machines(board, now), tickets(board, now, live), '</div>']}
     out.extend(panel(name, bodies[name]) for name, _ in TABS[1:])
-    out.append(f"</main><script>{SCRIPT}{status_accept.SCRIPT}{status_priority.SCRIPT}</script></body></html>")
+    out.append(f"</main><script>{SCRIPT}{status_accept.SCRIPT}{status_priority.SCRIPT}{status_worker_ui.SCRIPT}</script></body></html>")
     return "\n".join(out) + "\n"
 
 
@@ -1154,6 +1158,11 @@ class Source:
             if self.run_folder:
                 active = data.get("service", {}).get("coordinator", {})
                 data = {**data, "runs": status_runs.index(self.run_folder, data["events"], active)}
+                if self.run_folder.parent == status_workers.folder().parent:
+                    try:
+                        data["workers"] = status_workers.read()
+                    except (ValueError, OSError):
+                        data["notes"] = [*data.get("notes", []), "Worker ledger unavailable. Check the service."]
             self.lived = (now, data)
         return self.lived[1]
 
@@ -1193,6 +1202,20 @@ class Source:
             self.text()
         with self.lock:
             return [*(self.board[1] if self.board else {}).get("events", []), *self.extra]
+
+    def workers(self, data: dict) -> tuple[int, str]:
+        with self.lock:
+            self.lived = None
+            board = self.current(status_store.now())
+        if "workers" not in board:
+            return 403, "Use the local worker service"
+        try:
+            result = status_workers.control(data, board)
+        except (OSError, ValueError):
+            return 503, "Worker ledger unavailable"
+        with self.lock:
+            self.lived = None
+        return result
 
     def work(self, data: dict) -> tuple[int, str]:
         with self.lock:
@@ -1286,7 +1309,7 @@ def handler(source: Source) -> type:
                     and kind == "application/json" and size is not None and 0 < size <= MAX_BODY)
 
         def do_POST(self):
-            done = {"/work": source.say, "/act": source.act, "/say": source.say, "/alert": source.say, "/priority": source.prioritize}.get(self.path)
+            done = {"/workers": source.say if source.run_folder else None, "/work": source.say, "/act": source.act, "/say": source.say, "/alert": source.say, "/priority": source.prioritize}.get(self.path)
             size = self.size()
             if not done or not source.token or not self.own(size):
                 self.send_error(403)
@@ -1299,7 +1322,9 @@ def handler(source: Source) -> type:
             if not isinstance(data, dict) or not isinstance(data.get("token"), str) or not secrets.compare_digest(data["token"], source.token):
                 self.send_error(403)
                 return
-            if self.path == "/work":
+            if self.path == "/workers":
+                code, said = source.workers(data)
+            elif self.path == "/work":
                 code, said = source.work(data)
             elif self.path == "/alert":
                 code, said = source.alert(data)

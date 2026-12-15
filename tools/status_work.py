@@ -61,7 +61,7 @@ def apply(board, data, write):
         task = f"Do {ticket} next when eligible" if ticket else f"Prioritize the next eligible work on {topic}"
         text = (task + ". Coordinate with the owner. Respect dependencies, current approvals and running jobs. "
                 "Check the request is still open before acting. Report working or blocked with a reason. "
-                "Resolve with evidence when the agreed work is taken up. No permission to start new workers.")
+                "Resolve with evidence when the agreed work is taken up. Use only the managed worker queue for new assignments.")
         return {**author, "id": status_messages.ident(), "to": "coordinator", "work_action": action,
                 "topic": topic, "about": ticket, "request": True, "text": text}
 

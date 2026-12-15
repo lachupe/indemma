@@ -31,6 +31,7 @@
                                       publish the current topic report
     tools/status.py resolve ID --state=done|blocked|working|superseded [TEXT]
                                       update an actionable request; acknowledgement only means read
+    tools/status.py workers status | limit 0|1|2 | queue ID --topic=NAME
     tools/status.py service install|status|start|restart|stop [--root=CHECKOUT]
                                       persistent board service, independent of agent chats
     tools/status.py coordinator enable|pause|retry|status [--adapter=codex|command]
@@ -711,6 +712,13 @@ def main(argv: list[str]) -> int:
         return 2
     command, words = argv[0], argv[1:]
     named, rest = options(words)
+    if command == "workers":
+        import status_workers
+        try:
+            return status_workers.command(rest[0] if rest else "status", named, rest[1:])
+        except (ValueError, OSError) as error:
+            print(f"status: {error}", file=sys.stderr)
+            return 1
     if command == "coordinator":
         import status_dispatch
         try:

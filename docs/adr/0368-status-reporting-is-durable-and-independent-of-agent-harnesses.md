@@ -62,6 +62,15 @@ reviewers submit separate evidence through existing request states. A reported d
 affected branch at handover. The coordinator handles missing pickup, missing reviews and disagreements.
 Timing defaults and registration are in the status manual. The watcher grants no authority to launch workers.
 
+## Managed assignments (2026-12-15)
+
+The user asked to “actually start fresh workers when needed, give them the topic handover and manage
+parallel work and token limits automatically.” The Arch service owns admission and starts one isolated
+CLI per assignment. Only explicit assignments or coordinator selections tied to active requests qualify.
+Missing capacity holds work, with one Codex slot allowed on fresh weekly-only telemetry. The local token
+budget reserves capacity before launch. Final counts depend on provider reporting. The service retains
+interrupted work for inspection. Workers receive no landing authority.
+
 ## Owner check
 
 `status_store.append` owns events and `put_machine` owns snapshots. `status_runtime.sessions` folds session

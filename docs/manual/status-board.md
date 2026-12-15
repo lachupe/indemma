@@ -401,7 +401,35 @@ on its named branch until resolved with evidence. The coordinator can supersede 
 confirming why it no longer applies. This does not terminate running processes or undo a landing.
 
 Missing worker or advisor responses after ten minutes, or an objection, trigger one coordinator escalation
-per review. The next interval begins after both reports pass. The board does not start additional workers.
+per review. The next interval begins after both reports pass. A review reminder alone cannot start a worker.
+
+## Managed workers and journal
+
+Open **Topics**, expand a topic and choose **Queue worker** on an open unassigned ticket.
+An explicit queue entry authorizes one run. A coordinator can also queue an eligible ticket against a
+current priority or continuation request using `tools/status.py workers queue ID --topic=NAME --request=REQUESTID`.
+Withdrawing that request before dispatch holds the assignment. The service never sweeps the backlog for work.
+It rechecks main, topic membership, ownership, stages, dependencies and decisions before launch.
+
+**Workers** shows holds, quota readings, elapsed minutes, reported estimates, model, branch and report.
+Move a queued assignment first or remove it. Apply a parallel limit of zero to pause new starts while
+running work finishes. CLI equivalents include `tools/status.py workers status` and `tools/status.py workers limit 0`.
+Use the Arch service for all changes. The queue and usage ledger stay private to that host.
+
+Every 30 seconds the service checks synchronization, coordinator availability, free disk (20 GB minimum)
+and capacity. Default one worker, maximum two including observed external workers. Codex with only a weekly
+reading is limited to one. Claude is opt-in and needs fresh weekly and five-hour readings. Routing prefers
+available headroom and reduces parallelism near the reserve (default 20%). Failures cool down for 15 minutes.
+The rolling five-hour budget defaults to 200,000 fresh input plus output tokens. Cached reads are separate.
+Each active or unmetered run reserves 50,000 tokens. This controls admission. A provider can report usage
+only after a turn finishes, so an individual turn can exceed the reservation. Other chats affect provider
+readings but do not spend this local budget.
+
+Each fresh CLI receives the ticket, decisions and topic handover in a separate checkout. It is asked to
+estimate before editing. The runner stops after 30 minutes or on a reported allowance overrun. Reports
+and interrupted work stay in review. Inspect the preserved checkout before archiving a report or retrying.
+The coordinator arranges review, gate and integration. Archiving leaves files intact.
+**Journal** collects recent worker reports, topic progress, decisions, blockers and landings.
 A board request is not an operating-system interrupt. Check the inbox between stages.
 
 ## Where the state lives

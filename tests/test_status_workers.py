@@ -1,0 +1,163 @@
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import status_page
+import status_store
+import status_worker_run as runner
+import status_workers as workers
+
+
+class Workers(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        env = patch.dict(os.environ, HOME=temp.name, INDEMMA_STATUS_REPO=str(self.root / "store"))
+        env.start()
+        self.addCleanup(env.stop)
+        self.now = time.time()
+        self.board = dict(main="abc", goals="| Topic | Tickets | Owner |\n|---|---|---|\n| Doors | FIX.1, FIX.2 | Team |\n",
+                          records=[dict(id=f"FIX.{n}", title="Door", kind="fix", priority="P2", status="open") for n in (1, 2)],
+                          events=[], machines=[], notes=[], branches=[])
+        self.queue = dict(action="queue", ticket="FIX.1", topic="Doors", revision=0)
+        self.capacity = {n: dict(installed=True, windows={k: dict(used=40, at=self.now, reset=self.now+3600)
+                                                        for k in ("5h", "weekly")}) for n in ("codex", "claude")}
+
+    def test_usage_counts_only_uncached_input_and_output(self):
+        data = dict(tokens=0, cached=0, metered=False)
+        usage = dict(input_tokens=18, output_tokens=3, cached_input_tokens=19)
+        runner.account(data, dict(type="turn.completed", usage=usage))
+        self.assertFalse(data["metered"])
+        usage["cached_input_tokens"] = 10
+        runner.account(data, dict(type="turn.completed", usage=usage))
+        self.assertEqual(data, dict(input=8, output=3, tokens=11, cached=10, metered=True))
+
+    def test_idle_approval_and_budget(self):
+        data = workers.read()
+        def choose(external=0, free=50):
+            return workers.admission(data, self.capacity, self.now, free, external)[0]
+        self.assertEqual(choose(), "codex")
+        self.assertIsNone(choose(1))
+        self.assertIsNone(choose(free=12))
+        self.capacity["codex"]["windows"]["weekly"]["used"] = 83
+        self.assertIsNone(choose())
+        data["settings"]["claude"] = True
+        self.assertEqual(choose(), "claude")
+        self.capacity["claude"]["windows"]["5h"]["at"] -= 3600
+        self.assertIsNone(choose())
+        self.capacity["claude"]["windows"]["5h"]["at"] = self.now
+        data["jobs"].append(dict(state="review", finished=self.now, allowance=50000, metered=True, tokens=180000))
+        self.assertIsNone(choose())
+        data["jobs"][0]["finished"] -= 18001
+        self.assertEqual(choose(), "claude")
+        data["settings"]["limit"] = 0
+        self.assertIsNone(choose())
+
+    def test_missing_window_and_running_reservations(self):
+        data = workers.read()
+        data["settings"]["limit"] = 2
+        data["jobs"] = [dict(state="running", provider="codex", allowance=50000)]
+        self.assertEqual(workers.consumed(data["jobs"], self.now), 50000)
+        def choose():
+            return workers.admission(data, self.capacity, self.now, 40)[0]
+        self.assertEqual(choose(), "codex")
+        self.capacity["codex"]["windows"]["5h"]["used"] = 67
+        self.assertIsNone(choose())
+        del self.capacity["codex"]["windows"]["5h"]
+        self.assertIsNone(choose())
+        data["jobs"].clear()
+        self.assertEqual(choose(), "codex")
+        self.capacity["codex"]["windows"].clear()
+        self.assertIsNone(choose())
+
+    def test_controls_reject_duplicates_stale_posts_and_unsafe_limits(self):
+        submit = lambda **data: workers.control({**self.queue, **data}, self.board)[0]
+        self.assertEqual(submit(ticket="bad"), 400)
+        self.assertEqual(submit(topic="unknown"), 409)
+        self.assertEqual(submit(action="settings", settings={**workers.DEFAULT, "limit": 6}), 400)
+        self.assertEqual(submit(), 200)
+        self.assertEqual(submit(), 409)
+        self.assertEqual(submit(revision=1), 409)
+        ident = workers.read()["jobs"][0]["id"]
+        self.assertEqual(submit(action="cancel", id=ident, revision=1), 200)
+        self.assertEqual(submit(revision=2), 200)
+
+    def test_assignment_requires_an_open_ticket_and_current_request(self):
+        row = self.board["records"][0]
+        for hold in [dict(owner="Someone"), dict(status="blocked"), dict(stage="fixing"), dict(depends=["FIX.2"]), dict(questions=1)]:
+            self.assertTrue(workers.eligible("FIX.1", {"FIX.1": {**row, **hold}}, []))
+        event = dict(kind="message", to="coordinator", actor="user", request=True, id="a", work_action="next",
+                     topic="Doors", about="FIX.1", at=status_store.stamp())
+        self.board["events"].append(event)
+        self.assertEqual(workers.control({**self.queue, "request": "a"}, self.board)[0], 200)
+        self.board["events"].append(dict(kind="message_state", of="a", state="superseded", at=status_store.stamp()))
+        self.assertFalse(workers.authorized(workers.read()["jobs"][0], self.board["events"]))
+
+    def test_supervisor_does_not_duplicate_a_running_worker_or_restart_a_lost_one(self):
+        workers.control(self.queue, self.board)
+        workers.control({**self.queue, "ticket": "FIX.2", "revision": 1}, self.board)
+        def launch(root, job):
+            job.update(pid=99, process_start="abc")
+        with patch.object(workers.status_capacity, "snapshot", return_value=self.capacity), \
+                patch.object(workers.status_service, "health", return_value=dict(automatic_wake=True, state="online")), \
+                patch.object(workers, "board_at", return_value=self.board), \
+                patch.object(workers.shutil, "disk_usage", return_value=type("Disk", (), {"free": 50e9})), \
+                patch.object(workers.status_service, "started", return_value="abc") as started, \
+                patch.object(workers, "launch", side_effect=launch) as start:
+            workers.tick(self.root)
+            workers.tick(self.root)
+            self.assertEqual(start.call_count, 1)
+            started.return_value = "other"
+            workers.tick(self.root)
+            data = workers.read()
+            self.assertEqual(data["jobs"][0]["state"], "review")
+            self.assertEqual(start.call_count, 2)
+            self.assertEqual(data["jobs"][1]["ticket"], "FIX.2")
+
+    def test_worker_launch_and_handover_with_isolated_git_and_cli(self):
+        for folder in ("docs/plan", "docs/adr", "docs/tasks/backlog/fixes"):
+            (self.root / folder).mkdir(parents=True)
+        (self.root / "docs/plan/goals.md").write_text(self.board["goals"])
+        (self.root / "docs/adr/INDEX.md").write_text("")
+        row = self.board["records"][0]
+        contents = "".join(f"{key}: {json.dumps(value)}\n" for key, value in row.items())
+        (self.root / "docs/tasks/backlog/fixes/FIX.1.md").write_text("---\n" + contents + "---\n# FIX.1 — Door\n")
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(self.root), *args], text=True).strip()
+        git("init", "-q")
+        git("add", "docs")
+        git("-c", "user.name=test", "-c", "user.email=test@example.org", "commit", "-qm", "test")
+        workers.control(self.queue, self.board)
+        with workers.locked() as data:
+            job = data["jobs"][0]
+            job.update(main=git("rev-parse", "HEAD"), branch="worker/test", state="starting", pid=os.getpid(),
+                       started=self.now, allowance=50000, provider="codex", model="fixture")
+        events = [dict(kind="note", topic="Doors", handoff=True, text="Existing hinge approved", at=status_store.stamp())]
+        script = """import sys,json,pathlib
+assert "Existing hinge approved" in sys.stdin.read()
+pathlib.Path('.godot/worker-estimate').write_text('12')
+pathlib.Path('made.txt').write_text('door')
+print(json.dumps(dict(type='item.completed',item=dict(type='agent_message',text='Ready <test>'))))
+print(json.dumps(dict(type='turn.completed',usage=dict(input_tokens=20,cached_input_tokens=5,output_tokens=9))))"""
+        with patch.object(status_store, "ROOT", self.root), patch.object(status_store, "read_events", return_value=events), \
+                patch.object(runner, "arguments", return_value=[sys.executable, "-c", script]), \
+                patch.object(status_store, "append", side_effect=lambda kind, fields: events.append(dict(kind=kind, at=status_store.stamp(), **fields))):
+            runner.run(job["id"])
+        job = workers.read()["jobs"][0]
+        self.assertEqual((job["state"], job["tokens"], job["estimate"]), ("review", 24, 12))
+        self.assertTrue((Path(job["path"]) / "made.txt").exists())
+        self.assertFalse((self.root / "made.txt").exists())
+        self.assertTrue(events[-1]["request"])
+        self.assertEqual(events[-1]["to"], "coordinator")
+        html = status_page.page({**self.board, "workers": workers.read()}, status_store.now(), token="test")
+        self.assertIn("Ready &lt;test&gt;", html)
+        self.assertIn("estimate 12 min", html)
+        self.assertIn('data-worker="settings"', html)
