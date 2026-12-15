@@ -35,6 +35,8 @@ const int ROAD_STONES_ROCKS = 6;
 // fieldstones, round cobbles: irregular rounded stones of mixed sizes, packed with earth and moss between, each domed (the user,
 // 2026-11-17: "maybe we should try some more irregular round stones?"): an old road's, a country lane's cobbles
 const int ROAD_STONES_FIELD = 7;
+const int ROAD_STONES_STREET_FLAGS = 8;
+const float STREET_FLAG_RATIO = 0.58;
 
 // The stone of a town's street (sRGB): the one source both the rooms' street floors (terrain_body.gdshaderinc) and the land's way of
 // cut stone beside them (road_surface.gdshaderinc, COVER_ROAD_FLAGSTONES and COVER_ROAD_SETTS) lay, with the same stones at the same size,
@@ -52,8 +54,16 @@ float street_mottle(vec2 xz) {
 	return 0.9 + stones_noise(xz / 9.0 + vec2(0.29, 0.61)).r * 0.2;
 }
 
+bool road_stones_flags(int kind) {
+	return kind == ROAD_STONES_FLAGS || kind == ROAD_STONES_STREET_FLAGS;
+}
+
+float road_stone_unit(int kind) {
+	return kind == ROAD_STONES_STREET_FLAGS ? STREET_FLAG_RATIO : 1.0;
+}
+
 bool road_stones_in_courses(int kind) {
-	return kind == ROAD_STONES_FLAGS || kind == ROAD_STONES_COBBLES || kind == ROAD_STONES_LONG_SETTS;
+	return road_stones_flags(kind) || kind == ROAD_STONES_COBBLES || kind == ROAD_STONES_LONG_SETTS;
 }
 
 bool road_stones_domed(int kind) {
@@ -73,7 +83,7 @@ vec2 road_stone_size(int kind) {
 		: kind == ROAD_STONES_RANDOM_FLAGS ? vec2(0.52)
 		: kind == ROAD_STONES_GRAVEL ? vec2(0.085)
 		: kind == ROAD_STONES_ROCKS ? vec2(0.42)
-		: kind == ROAD_STONES_FIELD ? vec2(0.27) : vec2(0.64, 0.46);
+		: kind == ROAD_STONES_FIELD ? vec2(0.27) : vec2(0.64, 0.46) * road_stone_unit(kind);
 }
 
 // The size a stone reads at: the course's height, the lattice's cell; the look fades to its mean past a pixel of about twice it.
@@ -89,7 +99,7 @@ float road_stone_depth(int kind) {
 		: kind == ROAD_STONES_LONG_SETTS ? 0.065
 		: kind == ROAD_STONES_GRAVEL ? 0.03
 		: kind == ROAD_STONES_ROCKS ? 0.12
-		: kind == ROAD_STONES_FIELD ? 0.075 : 0.06;
+		: kind == ROAD_STONES_FIELD ? 0.075 : 0.06 * road_stone_unit(kind);
 }
 
 float road_course_y(vec2 xz, float course) {
@@ -153,11 +163,10 @@ ivec2 road_stone_cell(vec2 xz, int kind, out float len, out vec2 p) {
 		len = size.x;
 		return road_stone_scatter(kind == ROAD_STONES_FIELD ? road_field_point(xz) : xz, size.x, p, edge);
 	}
-	// the course: its own shift along and its stones' length (flagstones from about 0.45 to 0.85 units, setts less varied)
 	float cy = road_course_y(xz, size.y);
 	float row = floor(cy / size.y);
 	float rh = cell_hash(ivec2(int(row), 7919));
-	len = size.x * (kind == ROAD_STONES_FLAGS ? mix(0.72, 1.32, rh) : mix(0.82, 1.2, rh));
+	len = size.x * (road_stones_flags(kind) ? mix(0.72, 1.32, rh) : mix(0.82, 1.2, rh));
 	float along = xz.x + cell_hash(ivec2(int(row), 104729)) * len;
 	float col = floor(along / len);
 	float f = along / len - col;
@@ -195,8 +204,11 @@ struct RoadStone {
 // domed), rounded arrises, corners chipped, its outline a little ragged, some long flags split in two, deep joints filled with dirt and
 // moss (more by the wear), some stones cracked and a few gone. `wear`: x moss and grass in the joints, y a share cracked, z a share
 // gone. Gravel and rocks are domed stones in a bed of earth that stands a little higher than a paved joint.
-RoadStone road_stone_at(vec2 xz, int kind, vec3 wear, float pixel) {
+RoadStone road_stone_at(vec2 xz, int lay, vec3 wear, float world_pixel) {
 	RoadStone r;
+	float unit = road_stone_unit(lay);
+	int kind = lay == ROAD_STONES_STREET_FLAGS ? ROAD_STONES_FLAGS : lay;
+	float pixel = world_pixel / unit;
 	vec2 size = road_stone_size(kind);
 	bool courses = road_stones_in_courses(kind);
 	bool domed = road_stones_domed(kind);
@@ -209,7 +221,9 @@ RoadStone road_stone_at(vec2 xz, int kind, vec3 wear, float pixel) {
 	float fill = 0.1;
 	if (courses) {
 		float len;
-		id = road_stone_cell(xz, kind, len, p);
+		id = road_stone_cell(xz, lay, len, p);
+		p /= unit;
+		len /= unit;
 		float hs = cell_hash(id + ivec2(4049, 2711));
 		if (kind == ROAD_STONES_FLAGS && len > size.y * 1.35 && hs < 0.4) {
 			float cut = (fract(hs * 13.7) - 0.5) * (len - size.y);

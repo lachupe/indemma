@@ -402,7 +402,7 @@ vec3 cobbles(vec2 p, vec2 sp, int lay, vec3 colour, float pixel, out vec3 stones
 }
 // Flags on the floor of a town and indoors.
 vec3 paving(vec2 p, vec2 sp, vec3 colour, float pixel, out vec3 stones_out) {
-	return street_stones(p, sp, ROAD_STONES_FLAGS, STREET_WEAR, colour, pixel, stones_out);
+	return street_stones(p, sp, ROAD_STONES_STREET_FLAGS, STREET_WEAR, colour, pixel, stones_out);
 }
 // The dwarves' common floor (FEAT.313; ordinary towns, mines, outposts): cut slabs laid in courses of different heights (bands of DWARVEN_BAND units holding two, three or a tall and
 // a short course), each course its own slab length and offset (running bond), so large slabs lie beside small ones. Warm grey, each slab its
@@ -546,7 +546,7 @@ vec3 earth_floor(vec2 p, float pixel) {
 // in the holes and along the seams over broad patches -- Snake Alley (11549): "The paved street is quite broken and
 // covered with mud and rubbish".
 vec3 broken_paving(vec2 p, vec2 sp, vec3 colour, float pixel, out vec3 stones_out) {
-	vec3 stone = street_stones(p, sp, ROAD_STONES_FLAGS, BROKEN_WEAR, colour, pixel, stones_out);
+	vec3 stone = street_stones(p, sp, ROAD_STONES_STREET_FLAGS, BROKEN_WEAR, colour, pixel, stones_out);
 	vec3 mud = earth_floor(p * 1.4, pixel) * vec3(0.7, 0.67, 0.62);
 	// Mud lies in broad patches, deepest where a slab is gone; at a patch's edge it fills the joints first, low places before high.
 	float patch = smoothstep(0.42, 0.72, noise(p * 0.3 + 2.7) * 0.7 + noise(p * 1.1) * 0.3);
@@ -584,7 +584,7 @@ vec3 land(vec2 p, vec2 sp, vec3 color, int kind, float pixel, out vec3 stones_ou
 	} else if (kind == 3 && culture_floor == CULTURE_FLOOR_DWARVEN_GRAND) {
 		ground = mix(ground, dwarven_grand(p, pixel, stones_out), 0.88);
 	} else if (kind == 3) {
-		ground = paving(p, sp, street_stone_srgb(ROAD_STONES_FLAGS) * street_mottle(p), pixel, stones_out);
+		ground = paving(p, sp, street_stone_srgb(ROAD_STONES_STREET_FLAGS) * street_mottle(p), pixel, stones_out);
 	} else if (kind == 8) {
 		// A street of bare earth (GroundEdges.BARE_EARTH, FIX.116) as the rooms round it lay it: built_floor()'s earth.
 		ground = mix(ground, earth_floor(p, pixel), 0.55);
@@ -1417,7 +1417,7 @@ int street_lay(out float scale, out vec3 wear) {
 	wear = STREET_WEAR;
 	if (terrain_type == 3 && culture_floor == 0) {
 		if (floor_kind == 0) {
-			return ROAD_STONES_FLAGS;
+			return ROAD_STONES_STREET_FLAGS;
 		} else if (floor_kind == 4) {
 			return ROAD_STONES_COBBLES;
 		} else if (floor_kind == 5 || floor_kind == 6) {
@@ -1426,7 +1426,7 @@ int street_lay(out float scale, out vec3 wear) {
 			return ROAD_STONES_FLAGS;
 		} else if (floor_kind == 9) {
 			wear = BROKEN_WEAR;
-			return ROAD_STONES_FLAGS;
+			return ROAD_STONES_STREET_FLAGS;
 		}
 	}
 	return !floor_is_street() && any(greaterThan(road_styles, vec4(2.5))) && road_widths != vec4(0.0) ? road_cobbles_lay() : ROAD_STONES_NONE;
