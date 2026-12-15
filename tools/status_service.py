@@ -102,6 +102,8 @@ def serve(named: dict) -> int:
                 print(f"coordinator supervisor: {type(error).__name__}: {error}", file=sys.stderr, flush=True)
             stop.wait(30)
 
+    import status_workers
+    threading.Thread(target=status_workers.supervise, args=(status.ROOT, stop), name="worker-dispatch", daemon=True).start()
     threading.Thread(target=coordinate, name="coordinator-dispatch", daemon=True).start()
     worker = threading.Thread(target=watch, name="status-refresh", daemon=True)
     worker.start()

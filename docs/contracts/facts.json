@@ -11640,6 +11640,25 @@
    "state": "settled"
   },
   {
+   "id": "status.worker_run",
+   "sees": "managed assignments, reservations and worker outcomes",
+   "stage": "status board",
+   "owner": "tools/status_workers.py:locked",
+   "record": "private Arch worker ledger",
+   "readers": [
+    "tools/status_service.py",
+    "tools/status_worker_ui.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_workers.py"
+   ],
+   "drawn_check": "tests/test_status_workers.py exercises the owning result",
+   "ticket": "FEAT.620",
+   "state": "settled"
+  },
+  {
    "id": "model.replacement",
    "sees": "which installed model represents a kit piece at the selected graphics detail",
    "stage": "prop rules",

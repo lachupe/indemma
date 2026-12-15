@@ -7,6 +7,7 @@ import status_overview
 import status_priority
 import status_store
 import status_work
+import status_worker_ui
 from status_overview import e
 
 
@@ -38,7 +39,7 @@ def group(ticket):
 
 
 def hours(value):
-    return "—" if value is None else f"{value:g} h"
+    return "—" if value is None else f"{round(value, 2):g} h"
 
 
 def effort(items, field):
@@ -98,6 +99,13 @@ def details(board, now, live):
     for row in status_board.topic_reports(board, now):
         prefix = status_overview.key("focus", row["name"])
         items = row["tickets"]
+        for item in items:
+            jobs = [job for job in board.get("workers", {}).get("jobs", []) if job["ticket"] == item["id"] and job.get("started")]
+            estimates = [job["estimate"] for job in jobs if job.get("estimate")]
+            if estimates:
+                item.setdefault("planned", estimates[0] / 60)
+            if jobs:
+                item.setdefault("spent", sum(max(0, job.get("finished", now.timestamp()) - job["started"]) for job in jobs) / 3600)
         ids = {t["id"] for t in items}
         groups = defaultdict(list)
         for t in items:
@@ -138,7 +146,7 @@ def details(board, now, live):
             out.append(f' · Gate runtime on linked branches {int(seconds // 60)}m {int(seconds % 60)}s')
         out.append('</div><h3>Ticket timeline</h3>'
                    f'<p class="dim">{limits} · UTC · <b class="history-key">━</b> First to last record · '
-                   '<b class="plan-key">┄</b> Scheduled · Vertical line marks today. Bars show calendar spans. Hours are reported separately.</p>')
+                   '<b class="plan-key">┄</b> Scheduled · Vertical line marks today. Bars show calendar spans. Hours use explicit records or managed worker estimates and elapsed run time.</p>')
         for label in ("In progress", "To verify", "On hold", "Backlog", "Done / Archive"):
             rows = groups[label]
             if not rows:
@@ -151,6 +159,7 @@ def details(board, now, live):
                 span = f'{seen[0]} – {seen[-1]}' if len(seen) > 1 else str(seen[0]) if seen else ""
                 plan = " – ".join(t.get("schedule", ()))
                 control = status_work.control(board, row["name"], live, ident) if t["column"] not in ("closed", "unknown") else ""
+                control += status_worker_ui.ticket_control(board, row["name"], t, live)
                 out.append(f'<article class="topic-row" id="{prefix}-{ident}"><div><b>{ident}</b> {e(status_board.ticket_title(t) or "Not on main")}'
                            f'<div class="dim">{e(state)} · {e(t.get("owner") or "unassigned")}</div>{dependency(t, records, ids, prefix)}</div>'
                            f'<div>{status_priority.control(t, live and t["column"] not in ("closed", "unknown"))}{control}</div>'

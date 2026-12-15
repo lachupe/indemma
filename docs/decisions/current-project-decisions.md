@@ -24,6 +24,8 @@ One invocation holds landing authority at a time. Registration is observation, n
 board; acknowledgements mean read, explicit action requests require completion. A topic opens across the board with ticket
 priorities, dependencies and calendar history. Planned and spent hours come from explicit ticket records.
 The service follows up on stalled work and requests separate worker and reviewer evidence during active work.
+The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
+Workers return a report and preserved checkout to the coordinator for review.
 A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
 
 ## Refinement and review (2026-12-15)

@@ -407,5 +407,6 @@ with no row has no owner: add the row in the same branch as the code that decide
 | whether an explicit action request is pending or completed (`status.request_state`) | status board | `tools/status_messages.py:Messages` | none | settled (FEAT.620) |
 | live board process identity, synchronization and dispatch state (`status.service_health`) | status board | `tools/status_service.py:health` | none | settled (FEAT.620) |
 | single bounded coordinator invocation and durable run outcome (`status.coordinator_run`) | status board | `tools/status_dispatch.py:tick` | none | settled (FEAT.620) |
+| managed assignments, reservations and worker outcomes (`status.worker_run`) | status board | `tools/status_workers.py:locked` | none | settled (FEAT.620) |
 | which installed model represents a kit piece at the selected graphics detail (`model.replacement`) | prop rules | `data/props/rules.json:model_set` | none | open (FIX.1117) |
 <!-- end of the facts table -->

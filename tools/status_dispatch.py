@@ -116,7 +116,12 @@ Keep this checkout clean: isolate changes in a new worktree. Preserve shared lib
 Do not wait in a permanent loop. Start durable jobs with job.sh, report progress/blockers and hand off on the board, then exit.
 Acknowledge messages only after reading them. Complete actionable requests with resolve only after verifying the outcome.
 At most 20 minutes in this run. Leave detached jobs running and document the next check; the service will revisit active work.
-Do not send app, email or Slack messages. Project messages use status.py. No new workers unless explicitly authorized.
+Do not send app, email or Slack messages. Project messages use status.py.
+Use tools/status.py workers status before scheduling. For a current user Do next, Prioritize topic or explicit unblocked
+continuation, queue ONE eligible, unowned ticket via tools/status.py workers queue ID --topic="NAME" --request=REQUEST_ID if no owner
+can resume. Respect existing holds and limits. Do not start workers by any other route. Queueing alone is not pickup.
+On worker completion inspect the preserved workspace and report. Arrange independent review and normal gate and
+handover before any authorized landing. Never treat a worker report as a passed gate or new landing authority.
 Work root: {root}
 Trigger references: {json.dumps(inputs)}
 Previous run summary: {previous.get('summary', 'none')}
