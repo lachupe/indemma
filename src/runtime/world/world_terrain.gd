@@ -257,6 +257,7 @@ func build_rings() -> void:
 	var started: int = Time.get_ticks_msec()
 	var vertices: int = 0
 	var ground_maps: Dictionary[String, Texture] = ground_surface_maps()
+	RoomAttach.bind_floor_maps(ground_maps)
 	_ring0_sub = ring0_sub_of(GraphicsSettings.live_land_mesh())
 	for index: int in range(LandRingsScript.LEVELS):
 		var spacing: float = LandRingsScript.spacing(index)

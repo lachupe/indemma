@@ -46,7 +46,7 @@ const NOTE_ATMOSPHERE: String = "Enhanced adds glow, haze and softer shadows. Cl
 const NOTE_ATMOSPHERE_COMPATIBILITY: String = "Compatibility uses Classic atmosphere"
 const NOTE_LIGHTING_OTHER: String = "Requires Forward+"
 const NOTE_LAND_MESH: String = "Ground shape near you: 4x4 keeps cliff edges sharp, Adaptive is sharp only at cliffs, 2x2 and 1x1 are coarser and faster"
-const NOTE_FINE: String = "Sharp ground pictures near you; off is faster, and the baked land looks softer"
+const NOTE_FINE: String = "Adds grain and relief to nearby ground and streets. Turn off to reduce GPU work."
 const NOTE_WATER: String = "Foam, light on shallow beds, reflections of banks and far shores; High reflects further and costs more"
 const NOTE_WATER_COMPATIBILITY: String = "Foam and light on shallow beds; this renderer draws no reflections"
 const NOTE_FINE_COMPATIBILITY: String = "This renderer draws the ground without pictures"
@@ -443,7 +443,7 @@ func picked(key: String, index: int) -> void:
 				said.emit("Could not save the atlas setting.")
 		"fine":
 			GraphicsSettings.write_ground_fine(bool(value), path)
-			said.emit("Fine ground: %s. %s" % [pickers[key].get_item_text(index), NOTE_FINE])
+			said.emit("Fine ground: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
 		"atmosphere":
 			GraphicsSettings.write_atmosphere(str(value), path)
 			said.emit("Atmosphere: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])

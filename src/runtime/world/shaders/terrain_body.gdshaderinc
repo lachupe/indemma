@@ -1431,6 +1431,50 @@ int street_lay(out float scale, out vec3 wear) {
 	}
 	return !floor_is_street() && any(greaterThan(road_styles, vec4(2.5))) && road_widths != vec4(0.0) ? road_cobbles_lay() : ROAD_STONES_NONE;
 }
+#if defined(LAND_FLOOR) && !defined(CLIFF) && CURRENT_RENDERER != RENDERER_COMPATIBILITY
+#define ROOM_GRAIN
+uniform bool floor_grain_on = false;
+uniform sampler2DArray gs_albedo_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+uniform sampler2DArray gs_normal_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+uniform vec4 earth_sample;
+uniform vec4 gravel_sample;
+uniform vec4 stone_sample;
+
+vec3 street_grain(float style, vec3 bed) {
+	if (style > 2.5) {
+		return floor_is_street() ? bed : vec3(0.0, 0.0, 1.0);
+	}
+	return style > 1.5 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+}
+
+vec3 floor_grain() {
+	if (terrain_type != 3 || culture_floor != 0) {
+		return vec3(0.0);
+	}
+	if (floor_kind == 2) {
+		return vec3(1.0, 0.0, 0.0);
+	}
+	if (floor_kind == 8) {
+		return vec3(0.0, 1.0, 0.0);
+	}
+	return vec3(0.0, 0.0, (floor_kind == 0 || floor_kind == 4 || floor_kind == 9) ? 1.0 : 0.0);
+}
+
+void floor_picture(vec2 at, vec2 dx, vec2 dy, vec4 picture, float tile, float amount, inout vec3 colour, inout vec2 detail) {
+	if (amount > 0.001) {
+		vec3 coord = vec3(at / tile, picture.w);
+		vec4 grain = textureGrad(gs_albedo_map, coord, dx / tile, dy / tile);
+		vec3 packed_normal = textureGrad(gs_normal_map, coord, dx / tile, dy / tile).rgb;
+		vec3 ratio = grain.rgb / picture.rgb;
+		float value = dot(ratio, vec3(0.299, 0.587, 0.114));
+		vec3 pigment = mix(vec3(value), ratio, 0.32);
+		pigment *= mix(0.68, 1.03, packed_normal.b);
+		colour *= mix(vec3(1.0), clamp(pigment, vec3(0.35), vec3(1.65)), amount);
+		detail += (packed_normal.rg * 2.0 - 1.0) * vec2(1.0, -1.0) * amount;
+	}
+}
+#endif
+
 void fragment() {
 	// In room units from the room's middle, whatever it is stretched over.
 	vec2 real = local_point * room_scale;
@@ -2100,6 +2144,24 @@ void fragment() {
 	road_water *= smoothstep(0.3, 0.8, cover.w) * road;
 	surface = mix(surface, surface * 0.42 + vec3(0.03, 0.04, 0.055), road_water * 0.82);
 	vec3 albedo = mix(ground, surface, road);
+#ifdef ROOM_GRAIN
+	vec2 floor_slope = vec2(0.0);
+	if (ground_fine && floor_grain_on) {
+		vec2 grain_dx = dFdx(p);
+		vec2 grain_dy = dFdy(p);
+		float grain_share = (1.0 - smoothstep(0.035, 0.11, pixel)) * (1.0 - water_cover) * (1.0 - road_water);
+		vec3 bed = floor_grain();
+		vec3 lane = street_grain(style, bed);
+		if (partner_share > 0.0) {
+			lane = mix(lane, street_grain(partner_style, bed), partner_share);
+		}
+		vec3 grains = mix(bed, lane, road) * grain_share;
+		float top = mix(street_relief.z, road_relief.z, road);
+		floor_picture(p, grain_dx, grain_dy, earth_sample, 3.2, grains.x * 0.88, albedo, floor_slope);
+		floor_picture(p, grain_dx, grain_dy, gravel_sample, 2.6, grains.y * 0.88, albedo, floor_slope);
+		floor_picture(street_at, grain_dx, grain_dy, stone_sample, 1.8, grains.z * smoothstep(0.12, 0.56, top), albedo, floor_slope);
+	}
+#endif
 	if (terrain_type == 3 && wall_grime_sides != vec4(0.0)) {
 		vec2 wall_extent = 8.0 * room_scale;
 		vec4 from_wall = vec4(real.x + wall_extent.x, real.y + wall_extent.y, wall_extent.x - real.x, wall_extent.y - real.y);
@@ -2160,6 +2222,9 @@ void fragment() {
 	}
 	NORMAL = land_normal;
 	vec2 stones_slope = mix(street_relief.xy, road_relief.xy, road) * (1.0 - open_water) * (1.0 - road_water) * (1.0 - lying) * (1.0 - puddle * 0.92);
+#ifdef ROOM_GRAIN
+	stones_slope += floor_slope * 0.62 * (1.0 - lying) * (1.0 - puddle);
+#endif
 	if (dot(stones_slope, stones_slope) > 1e-8) {
 		vec3 lifted = normalize((INV_VIEW_MATRIX * vec4(land_normal, 0.0)).xyz + vec3(stones_slope.x, 0.0, stones_slope.y));
 		NORMAL = normalize((VIEW_MATRIX * vec4(lifted, 0.0)).xyz);
