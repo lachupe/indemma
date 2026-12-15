@@ -178,6 +178,8 @@ time, .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .send { position: sticky; top: 7.5rem; display: grid; gap: .5rem; padding: .7rem; background: var(--wash);
   border: 1px solid var(--line); border-radius: 8px; }
 .send label { display: grid; gap: .15rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.send .request-toggle { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; font-weight: 400; cursor: pointer; }
+.send .request-toggle input { flex: none; width: 1rem; height: 1rem; margin: 0; cursor: pointer; }
 .send .two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .send .row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .send .replying { color: var(--urgent); font-weight: 600; }
@@ -880,19 +882,18 @@ def send_form(receivers: list[tuple[str, str]], live: bool) -> str:
     if not live:
         return '<div class="send"><h3>Send a message</h3><p class="dim">Sending works on the served page: tools/status.py open.</p></div>'
     options = "".join(f'<option value="{e(name)}"' + (f' label="{e(said)} · {e(name)}">' if said else ">") for name, said in receivers)
-    return ('<form id="send" class="send" autocomplete="off"><h3>Send a message as the user</h3>'
+    return ('<form id="send" class="send" autocomplete="off"><h3>Send a message</h3>'
             '<p class="replying" hidden><span></span> <button type="button" class="quiet" data-cancel>Cancel</button></p>'
             '<input type="hidden" name="parent"><input type="hidden" name="kind">'
             '<label class="to">To <input name="to" list="receivers" maxlength="80" required '
-            'placeholder="a session, a role, a machine or all"></label>'
+            'placeholder="Session, role, machine or all"></label>'
             f'<datalist id="receivers">{options}</datalist>'
             '<div class="two"><label>Topic <input name="topic" maxlength="80" placeholder="optional"></label>'
-            '<label>About <input name="about" maxlength="80" placeholder="ticket or branch, optional"></label></div>'
+            '<label>About <input name="about" maxlength="80" placeholder="Ticket or branch"></label></div>'
             f'<label>Text <textarea name="text" rows="5" maxlength="{MAX_TEXT}" required></textarea></label>'
-            '<label><input type="checkbox" name="request" value="on"> Track as a request until handled</label>'
+            '<label class="request-toggle"><input type="checkbox" name="request" value="on"> Track as a request until handled</label>'
             '<div class="row"><button type="submit">Send</button><span class="said dim" aria-live="polite"></span></div>'
-            '<p class="dim">Written to the board as the user, the same message <code>tools/status.py say</code> writes; '
-            'the receiver reads it with <code>tools/status.py inbox</code>.</p></form>')
+            '<p class="dim">Sent as you on the status board.</p></form>')
 
 
 def receivers_of(board: dict, now: datetime.datetime) -> list[tuple[str, str]]:
