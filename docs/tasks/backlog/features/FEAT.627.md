@@ -10,8 +10,11 @@ verification: {"test": "Isolated service reconciliation and failed verification 
 topic_plan: "self"
 fast_check: "Run test_status_reconcile.py and test_verification_routes.py on simulated clock and records."
 deep_check: "Replay intake, review, rejection, landing and dispatch across disposable repositories. Check duplicate suppression and fresh holds."
-implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
 landed: "c4e2a3ebae78 2026-12-15"
+implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
+stage: "gate"
+branch: "fix/reconcile-handoff-dec15"
+assignment: {"session": "01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf", "machine": "archalpha", "started": "2026-12-15T20:34:58Z"}
 ---
 
 # FEAT.627 — Reconcile ticket assignments in the status service and return failed checks to the backlog
@@ -96,3 +99,12 @@ failed before the change and passed with the correction. The 108 related tests a
 - deep_check fail · Intake, rejection and simulated worker dispatch passed. After the persisted handover and clear in ticket-2, a fresh machine report and a closed builder session made tick request a coordinator check for the replaced builder. status_dispatch.signals included that request.
 - test pass · All 127 tests in the eight proof suites and test_status_dispatch passed. The c4e2a3ebae78 landing matches the recorded proof. Temporary repositories and simulated providers left live work unchanged.
 - regression fail · status_reconcile.assignments handles a pickup but ignores a matching clear when the record already has a worker. Prevent the old assignment from resurfacing. Preserve independent admission barriers. Testing branch, owner, hold and blocked status separately confirmed each still prevented admission.
+
+## Committed assignment after handover
+
+A matching explicit clear now removes the worker and stage on the board. The committed branch
+still prevents admission until the clear lands. A handover identifies which earlier pickup it
+replaced, so returning the record to its original content cannot revive that pickup. The tests
+use real stage commands on one and two checkouts, close the former worker, check for unwanted
+dispatch, commit the clear and admit the next pickup. Both original cases failed before the
+correction. The 243 focused tests passed after it.

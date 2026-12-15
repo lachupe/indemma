@@ -252,6 +252,45 @@ class Service(unittest.TestCase):
         board = status_workers.board_at(self.root)
         self.assertFalse(status_workers.eligible("FIX.1", {"FIX.1": board["records"][0]}, board["events"]))
 
+    def test_committed_assignment_cleared_on_same_branch_keeps_branch_guard(self):
+        self.stage("fixing")
+        self.commit()
+        self.stage("none")
+        board = status_workers.board_at(self.root)
+        row = board["records"][0]
+        self.assertNotIn("assignment", row)
+        self.assertNotIn("stage", row)
+        self.assertEqual(row["branch"], "work")
+        self.assertTrue(status_workers.eligible("FIX.1", {"FIX.1": row}, board["events"]))
+        self.commit()
+        board = status_workers.board_at(self.root)
+        self.assertFalse(status_workers.eligible("FIX.1", {"FIX.1": board["records"][0]}, board["events"]))
+
+    def test_transferred_clear_never_resurrects_previous_assignee(self):
+        self.stage("fixing")
+        self.commit()
+        other = self.second_checkout()
+        with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="newreader"):
+            self.stage("fixing")
+            self.assert_assigned("newreader")
+            self.stage("none")
+        store.append("session", dict(state="closed", branch="work"), root=self.root, push=False)
+        now = store.stamp()
+        store.put_machine(dict(machine="test", at=now, worktrees_at=now, worktrees=[]), push=False)
+        self.assertEqual(reconcile.tick(self.root, {}, store.now())["corrections"], 0)
+        board = status_workers.board_at(self.root)
+        row = board["records"][0]
+        self.assertNotIn("assignment", row)
+        self.assertNotIn("stage", row)
+        self.assertFalse(status_dispatch.signals(board["events"], []))
+        self.assertTrue(status_workers.eligible("FIX.1", {"FIX.1": row}, board["events"]))
+        with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="nextreader"):
+            self.commit()
+            board = status_workers.board_at(self.root)
+            self.assertFalse(status_workers.eligible("FIX.1", {"FIX.1": board["records"][0]}, board["events"]))
+            self.stage("fixing")
+        self.assert_assigned("nextreader")
+
     def test_gate_still_claims_original_record_after_local_commit(self):
         self.stage("fixing")
         self.git(self.root, "commit", "-qam", "working")

@@ -922,7 +922,7 @@ def main() -> None:
                         place["pickup"] = assignment
                         if started:
                             place["continuing"] = True
-                if stage == "none" and row.get("assignment"):
+                if row.get("assignment") and (stage == "none" or (assignment and not place.get("continuing"))):
                     place.update(relinquish=row["assignment"], assigned_branch=row.get("branch"))
                 base = git_out(ROOT, "merge-base", "HEAD", "origin/main").stdout.strip() or "HEAD"
                 basis = git_out(ROOT, "rev-parse", "--verify", base + ":" + row["path"])

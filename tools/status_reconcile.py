@@ -27,7 +27,12 @@ def activity(row, events):
         if row.get("released") and event.get("action") == "released" and event.get("scope") == row["released"]:
             active = {}
             continue
-        if (event["kind"] != "stage" and not event.get("pickup")) or not applicable(row, event):
+        if event["kind"] != "stage" and not event.get("pickup"):
+            continue
+        if not applicable(row, event):
+            if (not row.get("assignment") and active.get("pickup") and event.get("relinquish") == active["pickup"]
+                    and event.get("assigned_branch") == active.get("branch")):
+                active = {}
             continue
         pickup = active.get("pickup") or row.get("assignment")
         branch = active.get("branch") or row.get("branch")
@@ -77,6 +82,10 @@ def assignments(records, events):
         if row.get("status") != "open" or row.get("stage") not in (*WORK, None):
             continue
         event = activity(row, changes.get(row["id"], []))
+        if event.get("stage") == "none" and event.get("basis") and event.get("relinquish"):
+            for field in ("stage", "stage_note", "assignment"):
+                row.pop(field, None)
+            continue
         if event.get("pickup") and event.get("stage") in WORK:
             row["_projected"] = row.get("assignment") != event["pickup"] or row.get("stage") != event["stage"]
             row.update(assignment=event["pickup"], branch=event["branch"], stage=event["stage"])
