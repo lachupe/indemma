@@ -3,6 +3,8 @@ set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root" || exit 5
 source tools/machine.sh
+unset INDEMMA_STATUS_REPO INDEMMA_SESSION_ID INDEMMA_SESSION_NAME INDEMMA_COORDINATOR_RUN INDEMMA_HARNESS
+unset INDEMMA_MACHINE INDEMMA_SESSIONS_DIR CODEX_THREAD_ID CODEX_SESSION_ID CLAUDE_CODE_SESSION_ID CLAUDE_PID
 (( $# >= 1 )) || { echo "usage: tools/py_tests.sh OUT MODULE..." >&2; exit 5; }
 out="$1"; shift
 mkdir -p "$out" || exit 5
