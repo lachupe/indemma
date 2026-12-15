@@ -111,3 +111,18 @@ Implemented: record-only reads and the optional numeric mirror. Probes in `<stor
 Validation: tile_store, room_tiles and dressing_rows smokes, parity.gd and the off-screen pair.
 Next action: measure nearby detail and blocked frames on repeated routes after bake integration.
 Blockers / unverified: laptop, walking, concurrent misses and end-to-end benefit.
+
+## Coordinator architecture check (2026-12-15)
+
+Checked the Owner handover against ADR 0212 on the runtime integration tree. The existing
+`tiles.store` owner remains `TileStore.decode_tile`; it validates sections and selects the
+numeric decoder. `tile_arrays.cpp` is a declared mirror of that owner, with valid, malformed
+and truncated batches compared by `tile_store_smoke`. The native call neither selects records
+nor writes bake output. The records-only dressing path reads the same record prefix and
+placements without constructing mesh arrays. Optional native support follows ADR 0361;
+it does not introduce an older-world fallback. The branch reports 3,051 stored tiles and
+11,288 batches compared byte for byte with zero differences. No new ownership blocker found.
+
+The combined runtime landing also carries PERF.111 and the companion PERF.111/112 records
+through the handed-over docs commit. Producer branches and room-queue integration stay
+separate. Laptop arrival validation waits for their matching world and native library.
