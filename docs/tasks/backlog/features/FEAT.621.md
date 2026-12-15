@@ -1,7 +1,7 @@
 ---
 id: "FEAT.621"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -14,9 +14,9 @@ implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
 landed: "14383c776f6e 2026-12-15"
 proven: "f69313075b07 2026-12-15 test_agent_skills.py,test_landing.py,test_mapedit_inbox.py,test_session_brief.py,test_status_capacity.py,test_status_page.py,test_task_index.py,test_tied_feed.py,test_verification_routes.py,test_verify_tickets.py"
 proof_landing: "14383c776f6e 2026-12-15"
-stage: "live"
+stage: "fixing"
 branch: "feat/verification-routes-dec15"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.621"
+stage_note: "Review failed \u00b7 ticket-3, ticket-4, regression"
 ---
 
 # FEAT.621 — Route new bugs and map edits to the checks that can verify them
@@ -50,3 +50,16 @@ The user explicitly accepted related batch reviews with separate verdicts. The s
 fresh reviewer session. A pre-handover reviewer identified stale scope, retake, attribution and migration cases.
 Tests exercise these with synthetic repositories and records. A visual plan cannot prove matching in-game framing.
 The service must load the landed tools for the board and the new ticket rules to take effect.
+
+## Independent review 2026-12-15 · 14383c776f6e 2026-12-15 · gpt-6.3-astra · 01a27a58-48b1-7e30-a4f7-4aa5fa7e1f3d
+
+- ticket-1 pass · task_index.py new and mapedit_inbox.markdown initialize verification. The refinement skill requires a focused question for unresolved choices. test_verification_routes rejected missing method, room and acceptance at fixing or gate. test_task_index rejected removal of the new field.
+- ticket-2 pass · test_verification_routes held scenario and measurement before queuing visual, denied early ask-user and routed a legacy ticket to shots. test_ask_user and test_tied_feed passed. ADR 0370 preserves the limited legacy exception.
+- ticket-3 fail · test_verification_routes confirmed saved pose only for 123 and both overviews. With no pose, apply a retake with look_at '123 far'. verify_tickets.ticket_brief ignores far and plan_capture repeats the same north, south, overview and close views. Add a distinct wider view and a regression test.
+- ticket-4 fail · A second same-day landing for the same room reused the first image bytes in finds.keep_after_pictures. ticket_review.prepare accepted the second SHA with stale pictures. Adding a new dated Answer also left a prepared tool review unchanged in verification_routes.fingerprint. Bind evidence to each capture and include later user answers in scope.
+- ticket-5 pass · status.py capacity reported Codex weekly 47% used with reset and freshness, unknown 5h and unknown Claude windows. test_status_capacity rejected malformed budgets and confirmed stale, expired and private-field handling.
+- ticket-6 pass · Parsed five separate Topic acceptance items in docs/plan/bake-track.md. They require Python, store-only transfer, restart, incremental reuse and binary-only export independently of ADR 0346. test_verification_routes rejected an omitted topic item and a changed plan.
+- fast_check pass · test_verification_routes and test_status_capacity passed on synthetic tickets and quota events at 583b457da1.
+- deep_check pass · 224 passing tests across all ten named modules plus test_task_migration and test_ask_user. Scratch tests covered intake, proof, landing, board and legacy tickets.
+- test pass · land_stages.gate_proof confirmed f69313075b07 passed all ten validation modules and covered 14383c776f6e. Their independent rerun passed.
+- regression fail · task_index.set_stage records the author at initial fixing but skips explicit fixing after a prior landing. A new rework author handing off before gate can be absent from implementers and eligible to review. Distinguish an explicit work claim from an automatic rejection and test this handoff.
