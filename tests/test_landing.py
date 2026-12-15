@@ -3,7 +3,7 @@ store.sh/run.sh/native_libs.py recording their calls, tools/merge_allowlist.py, 
 
     python3 -m unittest tests/test_landing.py
 """
-# reads: world
+# preflight: change-only
 import datetime
 import json
 import os
@@ -34,7 +34,7 @@ for key in [k for k in ENV if k.startswith(("GATE_", "LANDING_")) or k in ("STUB
 class MergeAllowlistTest(unittest.TestCase):
     def test_lower_of_two_changes_one_sided_changes_and_removals(self):
         base = {"counts": {"k": {"a": 5, "b": 5, "c": 5, "gone": 2, "stays": 2}}}
-        ours = {"counts": {"k": {"a": 3, "b": 5, "c": 4, "stays": 2, "mine": 1}}}       # a, c lowered; "gone" removed; new "mine"
+        ours = {"counts": {"k": {"a": 3, "b": 5, "c": 4, "stays": 2, "mine": 1}}}
         theirs = {"counts": {"k": {"a": 4, "b": 2, "c": 5, "gone": 2, "stays": 2, "theirs": 7}}}
         merged = merge_allowlist.merge(base, ours, theirs)["counts"]["k"]
         self.assertEqual(merged, {"a": 3, "b": 2, "c": 4, "stays": 2, "theirs": 7, "mine": 1})
@@ -62,11 +62,11 @@ class ChangelogAddTest(unittest.TestCase):
         done = self.run_tool(f"--file={entry}", "--text=Title only\n  - indented body")
         self.assertEqual(done.returncode, 0, done.stderr)
         text = self.log.read_text()
-        self.assertLess(text.index("Title only"), text.index("From a file"))   # the later entry is on top
+        self.assertLess(text.index("Title only"), text.index("From a file"))
         self.assertLess(text.index("From a file"), text.index("old (X.1)"))
         self.assertIn("## 2026-10-30 — Title only\n\n- indented body\n", text)
         self.assertEqual(done.stdout.splitlines(), ["Title only", "From a file (A.1)"])
-        self.assertEqual(self.run_tool(f"--file={entry}").stdout, "")             # already on top: not written twice
+        self.assertEqual(self.run_tool(f"--file={entry}").stdout, "")
         self.assertEqual(self.log.read_text().count("From a file"), 1)
 
     def test_trailers_of_a_range(self):
@@ -78,7 +78,7 @@ class ChangelogAddTest(unittest.TestCase):
         for n, message in enumerate(("first\n\nChangelog: One (T.1)\n  - body of one", "second, none", "third\n\nChangelog: Three (T.3)")):
             (repo / "f").write_text(str(n + 2)); git(repo, "commit", "-qam", message)
         keep = changelog_add.ROOT
-        changelog_add.ROOT = repo          # trailers() runs git in ROOT
+        changelog_add.ROOT = repo
         try:
             self.assertEqual(changelog_add.trailers("main~3..main"), ["One (T.1)\n  - body of one", "Three (T.3)"])
         finally:
@@ -134,8 +134,6 @@ class SyncCheckoutTest(unittest.TestCase):
         self.assertEqual(calls, ["store pull", "native restore --no-build", "run --headless --import"])
 
     def test_pull_follows_the_files_not_the_git_diff(self):
-        # FIX.360: the remembered commit is HEAD itself (the --no-tests landing case): no diff at all. A stale file
-        # (store check fails) pulls; files that match (store check passes) do not, even with a store.json change in the diff.
         done, calls = self.sync(f"--from={self.base}", "--no-import", STUB_CHECK_EXIT="1")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("store pull", calls)
@@ -149,7 +147,7 @@ class SyncCheckoutTest(unittest.TestCase):
         self.commit(native__band_body__src__x_dot_cpp="int x;\n")
         done, calls = self.sync(f"--from={self.base}", "--no-import", STUB_CHECK_EXIT="0")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(calls, ["native restore"])        # without --no-build: restore builds the library when the cache lacks it
+        self.assertEqual(calls, ["native restore"])
 
     def test_text_change_does_nothing_and_local_flag_reaches_the_pull(self):
         self.commit(docs__a_dot_md="x\n")
@@ -240,7 +238,7 @@ class LandBase(unittest.TestCase):
         self.main = tmp / "main"
         git(tmp, "clone", "-q", str(self.scratch.origin), str(self.main))
         (self.main / ".git/info").mkdir(exist_ok=True)
-        (self.main / ".git/info/attributes").write_text("TODO.md merge=text\n")   # a TODO.md conflict, as before AGT.1's union
+        (self.main / ".git/info/attributes").write_text("TODO.md merge=text\n")
         (tmp / "scratch").mkdir()
         self.env = {**ENV, "SCRATCH": str(tmp / "scratch"), "PYTHON_JOBS": "1",
                     "MUME_GATE_STORAGE": str(tmp / "gate-store")}
@@ -265,7 +263,6 @@ class LandBase(unittest.TestCase):
 
     def origin_changelog(self):
         return git(self.scratch.origin, "show", "main:CHANGELOG.md").stdout
-
 
 
 class LandShTest(LandBase):
@@ -302,7 +299,7 @@ class LandShTest(LandBase):
         said = done.stdout + done.stderr
         self.assertEqual(done.returncode, 7, said)
         landed = git(self.scratch.origin, "rev-parse", "--short", "main").stdout.strip()
-        self.assertEqual(git(self.scratch.origin, "show", "main:review.pdf").stdout, "committed")   # the landing stands
+        self.assertEqual(git(self.scratch.origin, "show", "main:review.pdf").stdout, "committed")
         self.assertEqual(git(self.main, "rev-parse", "HEAD").stdout.strip(), before)
         red = [line for line in said.splitlines() if line.startswith("land.sh: RED: ")]
         self.assertTrue(any("review.pdf" in line for line in red), said)
@@ -311,7 +308,6 @@ class LandShTest(LandBase):
 
     def test_landed_tickets_move_to_shots_and_others_stay(self):
         wt = self.worktree("tickets")
-        # FIX.791: only a `Fixes:` trailer lands a ticket; an id in the subject or body (FIX.4, FIX.3) lands nothing.
         write_record(wt, "FIX.2", "Fixed by a trailer", status="open")
         write_record(wt, "FIX.3", "Fixed but not landed here", status="needs-verification")
         write_record(wt, "FIX.4", "Named in the subject only", status="needs-verification")
@@ -543,8 +539,6 @@ class LandShTest(LandBase):
         a, b = self.worktree("h"), self.worktree("i")
         self.commit(a, "one\n\nChangelog: One (T.3)", one_dot_txt="1")
         self.commit(b, "two\n\nChangelog: Two (T.4)", two_dot_txt="2")
-        # The first landing's gate holds until the second says it waits: no timing, so a loaded machine cannot let the first
-        # finish before the second starts (the race failed the feed landing twice on 2026-12-03).
         hold, mark, log2 = (Path(self.tmp.name) / n for n in ("hold", "mark", "second.log"))
         first = subprocess.Popen(["bash", "tools/land.sh", "--session=one", "--gate"], cwd=a,
                                  env={**self.env, "STUB_GATE_HOLD": str(hold), "STUB_GATE_MARK": str(mark)},
@@ -597,7 +591,6 @@ class BesideAPackage(LandBase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         wt = self.worktree("p3")
         self.commit(wt, "own\n\nChangelog: Own (T.22)", own_dot_txt="o")
-        # No package (the package's own land.sh sees none: tests/test_godot_slot.py, --package-status from a member).
         mark.unlink()
         done = self.land(wt, "--gate", STUB_PACKAGE=str(mark))
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
@@ -638,7 +631,6 @@ class BesideAPackage(LandBase):
         self.commit(wt, "queued\n\nChangelog: Queued (T.24)", queued_dot_txt="q")
         lock = self.main / ".git/landing-queue.lock"
         mark = Path(self.tmp.name, "package-live")
-        # The queue's holder starts a package before it lets go.
         holder = subprocess.Popen(["flock", str(lock), "sh", "-c", f"sleep 1; touch {mark}"])
         self.addCleanup(holder.kill)
         time.sleep(0.3)
@@ -880,7 +872,7 @@ if __name__ == "__main__":
         text = self.origin_changelog()
         self.assertEqual(text.count("From the file (T.9)"), 1)
         self.assertNotIn("From the trailer", text)
-        self.assertEqual(text.count(f"## {TODAY} — "), 2)               # the file's entry and the seed's old one
+        self.assertEqual(text.count(f"## {TODAY} — "), 2)
         wt = self.worktree("i")
         self.commit(wt, "feature 2\n\nChangelog: Second trailer (T.10)", feature2_dot_txt="x")
         done = self.land(wt, "--gate", "--changelog=Text title\n  - text body")
@@ -888,7 +880,7 @@ if __name__ == "__main__":
         text = self.origin_changelog()
         self.assertIn("Text title", text)
         self.assertNotIn("Second trailer", text)
-        wt = self.worktree("j")                                         # neither given: the trailers are read
+        wt = self.worktree("j")
         self.commit(wt, "feature 3\n\nChangelog: Third trailer (T.11)", feature3_dot_txt="x")
         self.assertEqual(self.land(wt, "--gate").returncode, 0)
         self.assertEqual(self.origin_changelog().count("Third trailer (T.11)"), 1)
@@ -920,7 +912,7 @@ class MMapperForkBase(LandBase):
         self.checkout = tmp / "MMapper"
         git(self.checkout, "remote", "rename", "origin", "machine-local-alias")
         self.pushes = tmp / "pushes.log"
-        for repo, label in ((self.bare, "mm"), (self.scratch.origin, "origin")):     # an ordered log of who got a push
+        for repo, label in ((self.bare, "mm"), (self.scratch.origin, "origin")):
             hook = repo / "hooks/pre-receive"
             hook.write_text(f'#!/usr/bin/env bash\n[ -z "$PUSH_LOG" ] || echo {label} >> "$PUSH_LOG"\nexit 0\n')
             hook.chmod(0o755)
@@ -934,7 +926,6 @@ class MMapperForkBase(LandBase):
         return wt
 
 
-
 class LandMMapperTest(MMapperForkBase):
     """AGT.12: land.sh and the MMapper half."""
 
@@ -943,13 +934,12 @@ class LandMMapperTest(MMapperForkBase):
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn(f"{self.sha['c1']} is on machine-local-alias/tgt", done.stdout)
-        self.assertEqual(self.log_pushes(), ["origin"])                 # no flag: MMapper is never pushed
+        self.assertEqual(self.log_pushes(), ["origin"])
         self.assertEqual(git(self.checkout, "rev-parse", "HEAD").stdout.strip(), self.sha["c1"])
         self.assertIn("no rebuild needed", done.stdout)
-        # a sha that is on feat only, and one that exists nowhere: refused, nothing merged, nothing pushed
         for name, sha, hint in (("m2", self.sha["c2"], "--mmapper=tgt"), ("m3", "0123456789abcdef0123456789abcdef01234567", "")):
             wt = self.needing(name, sha, branch="feat" if name == "m2" else "tgt")
-            other = self.worktree("other-" + name)                      # main moves, so a merge would change wt's HEAD
+            other = self.worktree("other-" + name)
             self.commit(other, "moves main", moved_dot_txt=name)
             self.assertEqual(self.land(other, "--gate").returncode, 0)
             head = git(wt, "rev-parse", "HEAD").stdout
@@ -989,7 +979,7 @@ class LandMMapperTest(MMapperForkBase):
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertEqual(git(self.bare, "rev-parse", "tgt").stdout.strip(), self.sha["c1"])
         self.assertEqual(self.log_pushes(), [])
-        git(self.dev, "checkout", "-q", "tgt")                          # the target moves on without feat's commit
+        git(self.dev, "checkout", "-q", "tgt")
         (self.dev / "c3.txt").write_text("c3")
         git(self.dev, "add", "-A"); git(self.dev, "commit", "-qm", "c3"); git(self.dev, "push", "-q", "origin", "tgt")
         done = self.land(wt, "--gate", "--mmapper=feat")
@@ -1004,13 +994,13 @@ class LandMMapperGuiLineTest(MMapperForkBase):
 
     def setUp(self):
         super().setUp()
-        git(self.dev, "checkout", "-q", "tgt")                          # the target gains the GUI paths
+        git(self.dev, "checkout", "-q", "tgt")
         for path in ("src/mainwindow/w.cpp", "src/display/d.cpp"):
             (self.dev / path).parent.mkdir(parents=True, exist_ok=True)
             (self.dev / path).write_text(path)
         git(self.dev, "add", "-A"); git(self.dev, "commit", "-qm", "gui"); git(self.dev, "push", "-q", "origin", "tgt")
         self.sha["gui"] = git(self.dev, "rev-parse", "HEAD").stdout.strip()
-        git(self.dev, "checkout", "-q", "-b", "core")                   # core: merged the target, then dropped the GUI
+        git(self.dev, "checkout", "-q", "-b", "core")
         git(self.dev, "rm", "-rq", "src/mainwindow", "src/display")
         (self.dev / "core.txt").write_text("core")
         git(self.dev, "add", "-A"); git(self.dev, "commit", "-qm", "core only"); git(self.dev, "push", "-q", "origin", "core")
@@ -1035,7 +1025,7 @@ class LandMMapperGuiLineTest(MMapperForkBase):
         self.assertEqual(git(self.bare, "rev-parse", "tgt").stdout.strip(), self.sha["gui"])
 
     def test_the_checkout_never_fast_forwards_onto_a_target_without_the_gui(self):
-        git(self.dev, "push", "-q", "origin", "core:tgt")               # someone already moved the target (2026-11-30)
+        git(self.dev, "push", "-q", "origin", "core:tgt")
         wt = self.worktree("g3")
         self.commit(wt, "plain", plain_dot_txt="x")
         done = self.land(wt, "--gate", MMAPPER_REMOTE="machine-local-alias")

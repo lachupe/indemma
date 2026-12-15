@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 REAL = Path(__file__).resolve().parent.parent
-MODULE = "import os, unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n        open(os.environ['RAN_LOG'], 'a').write('{name}\\n')\n"
+MODULE = "import os, unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n        self.assertNotIn('PY_TEST_REUSE', os.environ)\n        open(os.environ['RAN_LOG'], 'a').write('{name}\\n')\n"
 PREFLIGHT = """import sys
 if sys.argv[1] == "modules":
     print("test_tier.py")
@@ -70,6 +70,12 @@ class Scratch(unittest.TestCase):
         self.assertEqual(self.py_tests("one"), ["test_other", "test_tier"])
         self.assertEqual(self.py_tests("two"), ["test_other"])
         self.assertEqual((self.tmp / "two/reused.txt").read_text().split(), ["test_tier.py"])
+
+    def test_no_reuse_runs_both_and_does_not_change_nested_runners(self):
+        self.py_tests("seed")
+        self.env["PY_TEST_REUSE"] = "0"
+        self.assertEqual(self.py_tests("fresh"), ["test_other", "test_tier"])
+        self.assertFalse((self.tmp / "fresh/reused.txt").exists())
 
     def test_another_tree_or_a_changed_file_runs_it_again(self):
         self.py_tests("one")

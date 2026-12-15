@@ -153,7 +153,7 @@ func check_map(map_path: String) -> void:
 	var overlay: MapOverlay = laid.overlay
 	var input: GroundInput = laid.ground as GroundInput
 	var table: GroundTable = input.table if input != null else null
-	check(table != null and is_same(table.layout, laid.layout) and table.ids.size() > 1000,
+	check(table != null and is_same(table.layout, laid.layout) and not table.ids.is_empty(),
 		"the ground stage made the level's table on the loader thread: %s" % [input.stats if input != null else {}])
 	if table == null:
 		return

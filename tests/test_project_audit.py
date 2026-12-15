@@ -2,9 +2,7 @@
 archive pointers are not, and the standing reference documents have no broken link. Its stale-citation check: a
 missing `docs/….md` named in src, tools or tests is reported, archive pointers, archived folders and the exemption
 list are not, the repository has none, and every exemption is still needed."""
-# reads: world
-
-# The audit lists every tracked file with `git ls-files` and filters in code, which the picker cannot read.
+# preflight: change-only
 # guards: docs/*.md src/*.gd bake/*.py tools/*.py tests/*.py
 import fnmatch
 import subprocess
@@ -121,7 +119,7 @@ class DocPathsTest(unittest.TestCase):
         self.assertEqual([f["path"] for f in found], ["tools/x.py", "docs/gone.md"])
 
     def test_home_hits_count_per_file_under_docs(self):
-        home = "/ho" + "me"   # the test_store_paths guard refuses the literal in a committed file
+        home = "/ho" + "me"
         write(self.root, "docs/current/a.md", home + "/db/x and " + home + "/aza/y\n")
         write(self.root, "docs/tasks/w/run.sh", "W=" + home + "/aza/x\n")
         write(self.root, "src/a.gd", "# " + home + "/db\n")
@@ -279,7 +277,7 @@ class ProbeTicketsTest(unittest.TestCase):
     def test_the_repository_probes_are_listed(self):
         files = [p for p in project_audit.git("ls-files").decode().split("\n") if p]
         found = project_audit.probe_tickets(project_audit.ROOT, files)
-        self.assertIsInstance(found["missing"], list)  # reported, not failed: the unticketed ones are listed by the audit
+        self.assertIsInstance(found["missing"], list)
 
 
 if __name__ == "__main__":

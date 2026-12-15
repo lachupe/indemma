@@ -405,7 +405,7 @@ ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.
 | Test (tier) | Holds |
 |---|---|
 | `long_frames_smoke` (nightly) | no frame of a walk through Bree and Fornost over 250 ms of main-thread time; median step frame ≤ 50 ms; room budget 400 |
-| `instance_step_perf_smoke` (nightly, idle) | the step back into a kept Bree under 12 ms of script time, the step out under 16 ms |
+| `tools/perf_quick.sh`, `tools/perf_tour.sh` | measure frame costs on repeatable routes. `instance_cache_smoke` checks reuse on return |
 | `reach_preload_smoke` (nightly, serial) | the step's own time under 16 ms median and 8 ms fastest; a standing fill under 40 ms a room, no fill frame over 100 ms |
 | `instance_surround_smoke` (fast, serial) | the surround's build times |
 | `frame_budget_smoke` (fast) | the stream slice (one sum, target less base held time, floor and cap) and the long-frame log |
@@ -422,7 +422,7 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 - Map tier: `layout_pipeline_smoke`, `instance_cache_smoke` (serial, timeout 900), `ground_model_smoke`,
   `ground_build_smoke`, `ground_diff_smoke`, `road_facts_smoke`, `room_data_cache_smoke`, `shader_warmup_smoke`,
   `seat_vertical_smoke`, `map_smoke`.
-- Nightly: `long_frames_smoke`, `reach_preload_smoke`, `instance_step_perf_smoke`, `startup_monitor_smoke`,
+- Nightly: `long_frames_smoke`, `reach_preload_smoke`, `startup_monitor_smoke`,
   `parse_stress_smoke`, `instance_cache_smoke@full`.
 - Numbers, not tests: `./run.sh --headless --script tools/perf_probe.gd -- --map=<map> [--load] [--room=ID]`, and
   `tools/reach_probe.gd`, `tools/crossing_probe.gd`, `tools/long_frames_probe.gd`.

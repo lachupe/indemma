@@ -241,9 +241,9 @@ parts (`shape` ridge, line or box, `height`, `open`, `sight`) and seeing regions
 
 ## How to verify
 
-- Fast tier: `weather_smoke` (clock, weather, sky model, dome, cover, previews, headless), `look_sky_smoke`,
+- Fast tier: `weather_smoke` (clock, weather, sky model, dome, cover, previews, headless), `look_sky_smoke`, `room_sky_smoke`,
   `call_lightning_smoke`, `waterfall_addons_smoke`.
-- Map tier: `lighting_smoke`, `room_sky_smoke`, `horizon_smoke`, `water_sheet_smoke`, `waterfalls_smoke`,
+- Map tier: `lighting_smoke`, `horizon_smoke`, `water_sheet_smoke`, `waterfalls_smoke`,
   `water_flume_smoke`, `water_depth_smoke`, `waterfront_smoke`, `sea_colour_smoke`, `instance_sea_smoke`,
   `hud_log_clock_smoke`.
 - Python (`python3 -m unittest`): `tests.test_water_bake`, `tests.test_water_spikes`, `tests.test_weather_logs`,

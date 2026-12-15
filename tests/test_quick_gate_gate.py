@@ -2,7 +2,7 @@
 
     python3 -m unittest tests.test_quick_gate_gate
 """
-# reads: world
+# preflight: change-only
 import json
 import subprocess
 import sys
@@ -96,11 +96,14 @@ class Gate(Scratch):
         (self.repo / "tests/perf_smoke.gd.uid").write_text("uid://perf\n")
         self.git("add", "tests/perf_smoke.gd.uid")
         with (self.repo / "tests/tiers.txt").open("a") as file:
-            file.write("perf_smoke nightly idle\n")
+            file.write("perf_smoke nightly idle\ndraw_smoke capture\n")
+        (self.repo / "tests/draw_smoke.gd").write_text("extends SceneTree\n")
+        (self.repo / "tests/draw_smoke.gd.uid").write_text("uid://draw\n")
+        self.git("add", "tests/draw_smoke.gd.uid")
         code, said = self.gate()
         self.assertEqual(code, 0, said)
-        self.assertNotIn("perf_smoke", self.engine_ran())
-        self.assertIn("perf_smoke is in the nightly, live or parked tier: not run unless named", said)
+        self.assertFalse({"perf_smoke", "draw_smoke"} & set(self.engine_ran()))
+        self.assertIn("perf_smoke is in the nightly, live, capture or parked tier: not run unless named", said)
         done = self.run_in("tools/quick_gate.sh", "perf_smoke", TEST_IDLE_WAIT="0")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("perf_smoke", self.engine_ran())
@@ -123,7 +126,6 @@ class Gate(Scratch):
         (self.repo / "src/thing.gd").write_text("# changed\n")
         code, said = self.gate()
         self.assertEqual(self.engine_ran(), ["architecture_smoke", "overlay_source_smoke", "scripts_compile_smoke"])
-        # One of the pair red fails the gate.
         (self.repo / "tests/architecture_smoke.gd").write_text("# FAIL\n")
         code, said = self.gate()
         self.assertEqual(code, 1, said)
@@ -159,7 +161,7 @@ class Gate(Scratch):
         record = json.loads((self.repo / ".git/gate-results" / f"{head}.json").read_text())
         self.assertEqual(record["bake_reds"], ["gamma_smoke"])
         self.assertEqual(record["needs_bake"], "bake data/world: needs a bake (world)")
-        (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n")   # a fast test reads no baked world
+        (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n")
         code, said = self.gate()
         self.assertEqual(code, 1, said)
         self.assertNotIn("NEEDS BAKE", said)
@@ -234,7 +236,6 @@ class Gate(Scratch):
         self.assertEqual(code, 1, said)
         self.assertIn("KILLED: test_world_read (exit 143", said)
         self.assertNotIn("NEEDS BAKE", said)
-        # The HANG stopper's line written since the gate began is shown under it; an older one is not.
         slots = Path(self.env["GODOT_SLOT_DIR"])
         slots.mkdir(parents=True, exist_ok=True)
         (slots / "runs.log").write_text(
@@ -254,7 +255,6 @@ class Gate(Scratch):
     def test_a_pass_with_errors_is_explained(self):
         self.git("checkout", "-q", "-b", "work")
         (self.repo / "tests/beta_smoke.gd").write_text("# log: ERROR: the pack is missing\n# log: ERROR: again\n")
-        # two tests besides the compile check (which runs first and alone, FIX.385), so that they share a Godot
         (self.repo / "tests/alpha_smoke.gd").write_text("# alpha, changed\n")
         code, said = self.gate()
         self.assertEqual(code, 0, said)
@@ -275,7 +275,6 @@ class Gate(Scratch):
         code, said = self.gate()
         self.assertEqual(code, 0, said)
         self.assertIn("uid: none untracked", said)
-        # An ignored folder's are nobody's.
         (self.repo / ".godot/x.gd.uid").write_text("uid://def\n")
         code, said = self.gate()
         self.assertEqual(code, 0, said)
@@ -336,7 +335,7 @@ class Gate(Scratch):
         self.git("checkout", "-q", "-b", "work")
         (self.repo / "data/own.json").write_text("{}\n")
         self.commit("own")
-        code, said = self.gate("--no-fetch")       # no cap on changed files (the user, 2026-11-30: "Remove the limit")
+        code, said = self.gate("--no-fetch")
         self.assertEqual(code, 0, said)
         self.assertNotIn("stale or rewritten", said)
         self.assertIn("6 files changed against", said)
@@ -351,7 +350,7 @@ class Gate(Scratch):
         self.assertIn("docs: 1 text file(s) only: no test", said)
         self.assertIn("dry run: nothing was run", said)
         (self.repo / "data/overlays").mkdir(parents=True, exist_ok=True)
-        (self.repo / "data/overlays/heights_hand.json").write_text("{}\n")      # a bake input (bake/shared/manifest.py)
+        (self.repo / "data/overlays/heights_hand.json").write_text("{}\n")
         code, said = self.gate("--dry-run")
         self.assertEqual(code, 0, said)
         self.assertIn("plan = bake", said)
@@ -388,7 +387,6 @@ class Gate(Scratch):
         done = self.run_in("python3", "tools/gate_results.py", "compare", str(results), **env)
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertIn("new on the branch 1: alpha_smoke; shared with main 1: gamma_smoke", done.stdout)
-        # Not at origin/main, or dirty: refused.
         (self.repo / "src/thing.gd").write_text("# changed\n")
         done = self.run_in("tools/quick_gate.sh", "--record-main", "--no-fetch", **env)
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
@@ -417,11 +415,6 @@ class Gate(Scratch):
 
     def test_the_gate_runs_a_process_per_picked_module_through_the_one_runner(self):
         """TEST.1: the gate and run_all share tools/py_tests.sh; neither runs unittest itself."""
-        for script in ("tools/quick_gate.sh", "tests/run_all.sh"):
-            text = (REAL / script).read_text()
-            code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
-            self.assertEqual(code.count("tools/py_tests.sh "), 1, f"{script}: one call site of tools/py_tests.sh")
-            self.assertNotIn("-m unittest", code, f"{script} runs no unittest of its own")
         shim = self.tmp / "shim"
         shim.mkdir()
         (shim / "python3").write_text(f'#!/bin/sh\necho "$*" >> "{self.tmp}/python3.log"\nexec "{sys.executable}" "$@"\n')
@@ -435,7 +428,10 @@ class Gate(Scratch):
         self.assertIn("python: 3 modules passed (3 modules, 0 failed", said)
         runs = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m unittest" in line]
         self.assertEqual(sorted(line.split()[-1] for line in runs), ["test_one.py", "test_three.py", "test_two.py"])
-        self.assertEqual(len(runs), 3, "one process per module")
+        done = self.run_in("tests/run_all.sh", "test_two.py", "test_three.py", PATH=f"{shim}:{self.env['PATH']}")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        after = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m unittest" in line]
+        self.assertEqual(sorted(line.split()[-1] for line in after[len(runs):]), ["test_three.py", "test_two.py"])
         times = (self.repo / ".git/python-durations").read_text().split()
         self.assertIn("test_two.py", times, "the run's times are kept for the next one's order")
 
@@ -444,7 +440,6 @@ class Gate(Scratch):
         code, said = self.gate()
         self.assertEqual(code, 1, said)
         self.assertIn("FAILED: the Python picker", said)
-
 
 
 if __name__ == "__main__":

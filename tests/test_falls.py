@@ -9,7 +9,6 @@
 
     python3 -m unittest tests.test_falls
 """
-# reads: world
 import os
 import sys
 import unittest
@@ -57,7 +56,6 @@ class Falls(unittest.TestCase):
         self.assertEqual(side_facts.death_sides(mm[1], mm), {"n"})
 
     def test_a_death_step_is_a_drop_at_the_rooms_edge(self):
-        # FIX.493: the room stepping into a deathtrap owns the drop (no body behind it), the deepest source of its side
         mm = {1: {"exs": {"n": [9], "e": [3]}, "xf": {"n": set(), "e": set()}, "load": [], "name": "Upon the Peak", "desc": ""},
               9: {"exs": {}, "xf": {}, "load": ["DEATHTRAP"], "name": "Above the Clouds", "desc": "You plummet towards the distant earth."},
               3: {"exs": {}, "xf": {}, "load": [], "name": "A Ledge", "desc": ""}}
@@ -111,7 +109,7 @@ class RaiseStopsAtFall(unittest.TestCase):
         fall = {j * width + i for i, j in cell_texels(1, 0, box, texels)}
         flat = [0.0] * (width * rows)
         covered, _ = raise_land(flat, raises, rooms, height, rooms_height, box, texels, width, rows)
-        self.assertTrue(any(covered[k] > 0.0 for k in fall))            # without the fall rule, `through` covers the cell
+        self.assertTrue(any(covered[k] > 0.0 for k in fall))
         kept, report = raise_land(flat, raises, rooms, height, rooms_height, box, texels, width, rows, falls=["2"])
         self.assertTrue(all(kept[k] == 0.0 for k in fall))
         self.assertEqual(report[0]["through_a_fall_refused"], ["2"])
