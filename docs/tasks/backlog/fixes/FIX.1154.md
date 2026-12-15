@@ -1,7 +1,7 @@
 ---
 id: "FIX.1154"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -38,3 +38,7 @@ Implemented: reproduction only
 Validation: `<storage>/perf/room-decode-1215/props-main.log` and props-control.log
 Next action: check model axes and footprint with the visuals owner.
 Blockers / unverified: visual choice and placement coverage.
+
+## Superseded by FIX.1156 on 2026-12-15
+
+The same width failure is tracked for acceptance in [FIX.1156](FIX.1156.md). Commit f57870684d67 turned the model to align its long axis with the reserved length. The unchanged props check passed and all 17 drawn carts in the comparison fit. Four views of furnished room 52 show clear paths between carts and to the stairs. This replaces the earlier handoff above.
