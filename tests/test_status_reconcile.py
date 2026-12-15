@@ -284,6 +284,30 @@ class Service(unittest.TestCase):
             self.assertEqual(reconcile.tick(self.root, {}, now), {})
         self.assertFalse(any(e.get("action") == "released" for e in store.read_events()))
 
+    def test_pending_issue_survives_resume_reclose_block_and_restart_until_resolved(self):
+        self.stage("fixing")
+        now = store.stamp()
+        store.put_machine(dict(machine="test", at=now, worktrees_at=now, worktrees=[]), push=False)
+
+        def refresh(kind, **fields):
+            store.append(kind, fields, root=self.root, push=False)
+            reconcile.tick(self.root, {}, store.now())
+            board = status_workers.board_at(self.root)
+            board.update(machines=store.read_machines(), branches=[], notes=[])
+            return [issue["key"] for issue in status_board.attention(board, store.now())
+                    if issue.get("about") == "FIX.1"]
+
+        first = refresh("session", state="closed", branch="work")
+        self.assertEqual(len(first), 1)
+        self.assertEqual(refresh("session", state="working", branch="work"), first)
+        self.assertEqual(refresh("session", state="closed", branch="work"), first)
+        requests = [e for e in store.read_events() if e.get("reconciliation") and e.get("request")]
+        self.assertEqual(len(requests), 1)
+        ident = requests[0]["id"]
+        self.assertEqual(refresh("message_state", of=ident, state="blocked", text="Wait for lead"), first)
+        self.assertEqual(refresh("session", state="closed", branch="work"), first)
+        self.assertFalse(refresh("message_state", of=ident, state="done", text="Handed over"))
+
     def test_paused_service_only_refreshes(self):
         self.git(self.root, "remote", "add", "origin", str(self.root))
         with patch.object(store, "sync", return_value=(True, "")), patch.object(status_dispatch, "read", return_value={}), patch.object(reconcile, "tick") as tick:
