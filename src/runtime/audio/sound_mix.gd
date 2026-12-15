@@ -58,3 +58,8 @@ static func dull_db(near: float) -> float:
 static func shelf_db(dull: float, volume: float) -> float:
 	var open: float = 1.0 - minf(1.0, volume)
 	return 0.0 if open <= 0.0 else clampf(dull / open, SILENT_DB, 0.0)
+
+static func apply_distance(voice: AudioStreamPlayer3D, gain: float, close: float) -> void:
+	var volume: float = gain * close
+	voice.volume_db = linear_to_db(maxf(volume, db_to_linear(SILENT_DB)))
+	voice.attenuation_filter_db = shelf_db(dull_db(close), volume)

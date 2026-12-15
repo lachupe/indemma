@@ -10,6 +10,10 @@ This page summarizes [accepted decisions](../adr/INDEX.md). Follow amendments at
 Check open work in the [ticket tracker](../agents/issue-tracker.md) and implementation boundaries
 in [contracts](../contracts/README.md). Preserve task IDs when recording a change.
 
+## Spatial sound
+
+[ADR 0380](../adr/0380-local-sound-and-reverb-follow-the-listener-through-known-open-exits.md) gives nearby sound and reverb to the listener, including the peeking ghost. Music follows the body. Room sound travels through known open exits. Named bearings stay in their source rooms. Placed shots and points share the moving listener's distance curve.
+
 ## Streaming during play
 
 [ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)
