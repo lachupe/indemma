@@ -11579,14 +11579,23 @@
   {
    "id": "model.replacement",
    "sees": "which installed model represents a kit piece at the selected graphics detail",
-   "stage": "shared GDScript",
-   "owner": "src/shared/rooms/model_set.gd:entry",
-   "record": "ModelSet.REPLACED and LIGHT_OF, resolved against the imported piece catalogue",
+   "stage": "prop rules",
+   "owner": "data/props/rules.json:model_set",
+   "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their light variants",
    "readers": [
+    "src/shared/rooms/model_set.gd:entry",
     "src/shared/rooms/nature_kit.gd:entry_of"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "const\\s+(REPLACED|LIGHT_OF)\\b",
+     "paths": ["src/shared/rooms/*.gd", "src/runtime/rooms/*.gd"],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1117 moved the kit replacement and light tables into the prop rules"
+    }
+   ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
     "tests/reed_beds_smoke.gd"

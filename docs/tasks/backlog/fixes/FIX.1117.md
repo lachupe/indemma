@@ -14,7 +14,8 @@ branch: "fix1117-reed-main"
 ## Goal and scope
 
 Reed beds scale a small flat kit plant to chest height. Use the installed reed clump for the reed role
-through `model.replacement` in `ModelSet.entry`. `NatureKit.entry_of` consumes the resolved model.
+through `model.replacement` in `data/props/rules.json`. `ModelSet.entry` reads both model tables for
+`NatureKit.entry_of` in the room tile producer and the game.
 
 ## Acceptance
 
@@ -24,17 +25,24 @@ through `model.replacement` in `ModelSet.entry`. `NatureKit.entry_of` consumes t
 ## Validation
 
 `tests/reed_beds_smoke.gd` checks the resolved release path, mesh surfaces and scale at the bed height.
-Inspect the whole room against the original request picture.
+`tests/graphics_settings_smoke.gd` compares full and light paths. `tests/test_bake_runtime_separate.py`
+checks that shared code introduces no new decision. Inspect the whole room against the original request picture.
 
 ## Decisions and evidence
 
 The original plant was 0.28 m tall. The installed rush clump is 1.2 m tall for a nominal 1.6 m bed.
 The runtime check replaces the source-text parser from the original handover.
 
+The shared decision check rejected the GDScript tables as the owner. The existing prop rules input
+now holds both mappings. The bake and game still use the same reader and imported piece catalogue.
+
 ## Handoff / resume
 
-2026-12-15. Integrated `dfc674dc8d` from board message `71f5a8`. The current integration needs its
-gate, a compatible tile bake and whole-room verification.
+2026-12-15. Integrated `dfc674dc8d` from board message `71f5a8`. Board review `0b8cc3228536` confirmed
+the migration of all 11 replacements and 40 light variants. Jobs `proof-model-rules-2fc38aacd104`
+and `proof-model-drawn-2fc38aacd104` passed three Python modules and three uncached Godot tests,
+including 13 reed checks and 579 graphics checks. The combined gate, compatible tile bake and
+whole-room verification are still due.
 
 ## Request (the user's install, 2026-12-12)
 
