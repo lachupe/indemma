@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "land/runtime-b815e2df90e3"
 ---
 
 # FIX.1167 — Keep simulated main failures in gate tests off the live coordinator board
@@ -27,8 +29,8 @@ and `tests/test_landing.py`.
 
 ## Validation
 
-Exercise `tests/test_quick_gate_gate.py` and `tests/test_landing.py` with a temporary parent board and the simulated failing map
-tier. Check the real notification path against an isolated board in `tests/test_status_messages.py`.
+Run `tests/test_py_tests.py`, `tests/test_status_messages.py`, `tests/test_status_store.py`,
+`tests/test_status_board.py` and `tests/test_gate_syntax.py` under the inherited service environment.
 
 ## Decisions and evidence
 
@@ -41,4 +43,7 @@ and makes `status_store.live` true even for the synthetic repository. Alert `3de
 ## Handoff / resume
 
 2026-12-15. Reproduced during the runtime integration gate on base `610a88209c`.
-Isolate the environment at the test boundary and validate against temporary stores.
+The original gate failed four modules when the service identity overrode simulated actors.
+Commit `c339b4e98a` isolates the board and identities in the Python runner. The parent job retains its
+identity. All four modules and the runner regression passed in `proof-fixture-b815e2df90e3`.
+Verify the full integration gate and check the board for synthetic notifications.
