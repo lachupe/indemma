@@ -15,8 +15,8 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.side_pieces import side_compose
 from bake.rooms import drawn_sides  # noqa: E402
 from bake.surface import land_compile  # noqa: E402
-import land_sides  # noqa: E402
-from land_world import Room  # noqa: E402
+from bake.surface import land_sides  # noqa: E402
+from bake.surface.land_world import Room  # noqa: E402
 
 OPP = {"n": "s", "s": "n", "e": "w", "w": "e"}
 
@@ -58,7 +58,7 @@ class Beside(unittest.TestCase):
 
 
 def room(i, name, landform, x, y, exits=None, summary=""):
-    import land_fields
+    from bake.surface import land_fields
     word = land_fields.EARLIER_FORM.get(landform, landform)
     reading = {"verdicts": {"indoors": [False, "x"], "landform": [landform, "x"]}, "rises": [], "features": [], "summary": summary}
     return Room(i, "k%d" % i, name, "A", 0, {d: tuple(t) for d, t in (exits or {}).items()}, reading, None, None, "MOUNTAINS", x, y,

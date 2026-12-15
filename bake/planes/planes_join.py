@@ -96,7 +96,7 @@ def lower_lone_tops(h, band, relief=2.0):
 
 
 def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_list=(), inputs=None, falls=(), map_path=None, held_faces=(),
-               people=None, store=None, store_base=None):
+               people=None, store=None, store_base=None, levels=None):
     """The tiles' water joined: the steps between reaches side by side that no tile made (a river running from one tile into the next),
     and the bed let down under the water's sheet over the whole map once (water_verdict.sheet_beds()); then the portals' doors' thresholds
     at their rooms' floors (bake/edges/door_sites.py hold(), the water never raised), the last change to the land. `world`: a WorldFolder (the
@@ -303,7 +303,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # a door on a bridge's walked end (the cave of the room under the deck) leaves the deck's abutment alone: the land comes to the deck's end
     doors_.mark_deck_ends(door_list, surface_doc["plates"])
     deck_ends_kept = deck_ends.deck_end_mask(surface_doc["plates"], meta["box"], fine.shape)
-    import room_planes; door_report = doors_.hold(fine, meta["box"], list(door_list), doors_.game_floors(room_planes.write_levels(world.load("heights.json")["rooms"]), doc.get("decks")), wet=final > 0, deck_end_keep=deck_ends_kept)  # (the mouths' land is laid after the doors, banks and side land: below)  # the rooms at the floors they ship at (FIX.366; 3985 east)
+    from bake.planes import room_planes
+    door_report = doors_.hold(fine, meta["box"], list(door_list), doors_.game_floors(room_planes.write_levels(world.load("heights.json")["rooms"], levels or {}), doc.get("decks")), wet=final > 0, deck_end_keep=deck_ends_kept)  # (the mouths' land is laid after the doors, banks and side land: below)  # the rooms at the floors they ship at (FIX.366; 3985 east)
     # (a door's threshold wins, but a door on a deck's walked end not on the deck's abutment)
     faces.release(doors_.whole_mask(fine.shape, meta["box"], [d for d in door_list if not d.get("deck_end")], world.load("heights.json")["rooms"])
                   | (doors_.whole_mask(fine.shape, meta["box"], [d for d in door_list if d.get("deck_end")], world.load("heights.json")["rooms"]) & ~deck_ends_kept))

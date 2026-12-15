@@ -24,13 +24,9 @@ import collections
 import json
 import math
 import os
-import sys
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-if HERE not in sys.path:
-    sys.path.insert(0, os.path.dirname(HERE))
 from bake.shared.land_samples import load_fine  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared.noise import smoothstep  # noqa: E402  (3.0 - 2.0 t there, 3 - 2 t here: the same floats)
@@ -41,7 +37,9 @@ from bake.shared.common import env  # noqa: E402
 from bake.water import fall_cliff
 from bake.side_plan import side_record
 from bake.shared import vocab  # noqa: E402
-OVERLAY = os.path.join(os.path.dirname(HERE), "data", "overlays", "massifs.json")
+from bake.shared.common import PROJECT
+
+OVERLAY = os.path.join(PROJECT, "data", "overlays", "massifs.json")
 STYLES = ("sheer", "stepped", "spires")
 CUT_LEAST = 1.5            # units: two plateaus nearer than this meet without a cut (the land eases between them)
 EASE = 2                   # points over which the solved land (walks, water, walked sides) eases into a plateau

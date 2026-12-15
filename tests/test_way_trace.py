@@ -149,6 +149,24 @@ class OnlyEqualsWhole(unittest.TestCase):
             given["extra_entries"] = {"data/overlays/found.json#facts#chamber#1": True}
         self.assertEqual(self.edited(edit), set())
 
+    def test_a_space_edit_does_not_request_the_whole_layout(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        from bake.ways import way_trace
+        from bake.layout import baked_layout
+        store, _ = store_in(self)
+        given = made_up()
+        given["overlay"] = {"spaces": {"space:hall": {"rooms": ["1"]}}}
+        given["layout_rooms"] = {"1": {"space": "space:hall"}, "2": {"space": "elsewhere"}}
+        ingest(store, given)
+        change = ("entry", "data/overlays/layout_hand.json#spaces#space:hall")
+        catalogue = SimpleNamespace(ids={"1": "1"}, keys={"1": "1"}, room_of_key=str)
+        with store.tx() as tx, mock.patch.object(tx, "all", side_effect=AssertionError):
+            tokens = way_trace.tokens_of([change], catalogue, baked_layout.LAND, tx)
+            self.assertIn("1", tokens)
+            self.assertIn(way_trace.SPACE + "space:hall", tokens)
+            self.assertNotIn("2", tokens)
+
     def test_a_room_leaving_a_space_wakes_only_the_space_and_equals_the_cold_run(self):
         store, folder = store_in(self)
         given = made_up()

@@ -122,7 +122,7 @@ class Recipe(unittest.TestCase):
 
 class Read(unittest.TestCase):
     def test_the_bake_reads_the_front_stairs_as_the_layout_steps_pieces_and_copies_none(self):
-        import world_bake
+        from bake import world_bake
         for flag in ("--people=/p", "--front-stairs=/f"):
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 world_bake.argument_parser().parse_args([flag])

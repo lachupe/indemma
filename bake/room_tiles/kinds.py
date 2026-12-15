@@ -4,7 +4,7 @@ import hashlib
 import os
 import struct
 
-from bake.shared import manifest
+from bake.shared import common, manifest
 
 IN = "room_tiles.in"
 GROUND = "room_tiles.ground"
@@ -56,3 +56,7 @@ def tile_value(raw_size, packed):
 
 def split(value):
     return RAW_SIZE.unpack_from(value, 0)[0], value[RAW_SIZE.size:]
+
+
+def forced():
+    return common.env("MUME_BAKE_CALL_CACHE") == "off"

@@ -1933,7 +1933,7 @@ def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=Non
     if len(result["unseated"]) > most:
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d leaf ways whose seat stands no wall, over the ceiling %d (%s: it only falls)" % (len(result["unseated"]), most, SEAT_RATCHET))
-    sf.write(os.path.join(into, "side_pieces.bin"), result, framed)
+    sf.write(os.path.join(into, "side_pieces.bin"), result, framed, memo)
     if ways_store is not None:
         wall_pieces.step(ways_store, result["face_walls"])
     return text

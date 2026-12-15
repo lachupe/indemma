@@ -95,6 +95,22 @@ class Overlay(unittest.TestCase):
         overlay_load.layer(target, {"rooms": {"1": {"boundaries": {"east": "door"}, "note": "b"}}})
         self.assertEqual(target["rooms"]["1"], {"note": "b", "boundaries": {"north": "wall", "east": "door"}})
 
+    def test_layer_preserves_a_local_position_merges_portals_and_owns_its_values(self):
+        target = overlay_load.empty()
+        first = {"local": {"space": "hall", "at": [1, 2]}, "size": {"in": "local"},
+                 "portals": {"1 up": {"size": [1, 2], "at": [2, 4]}}}
+        second = {"local": {"space": "hall"}, "portals": {"1 up": {"at": [5, 6]}}}
+        for entry in (first, second):
+            overlay_load.layer(target, {"rooms": {"1": entry}})
+        room = target["rooms"]["1"]
+        self.assertEqual(room["local"], first["local"])
+        self.assertEqual(room["portals"]["1 up"], {"size": [1, 2], "at": [5, 6]})
+        room["portals"]["1 up"]["at"][0] = 9
+        self.assertEqual(second["portals"]["1 up"]["at"], [5, 6])
+        overlay_load.layer(target, {"rooms": {"1": {"local": {"space": "yard"}}}})
+        self.assertNotIn("size", target["rooms"]["1"])
+        self.assertIn("size", first)
+
     def test_provenance_notes_each_layer_that_names_an_entry(self):
         index_of, paths = {}, []
         overlay_load.note_layer(index_of, paths, "b", 2, {"rooms": {"1": {}}})
@@ -127,6 +143,8 @@ class Overlay(unittest.TestCase):
             self.assertIn("mm:2", shipped_ov.props["data"]["rooms"])
             own_ov = overlay_load.load_files(catalogue, tmp, layers=["res://tests/own_layer.json"])
             self.assertEqual(own_ov.props["data"]["rooms"].get("2"), {"note": "from-layer"})
+            own_ov.props["data"]["rooms"]["2"]["note"] = "local"
+            self.assertEqual(own_ov.props["base"]["rooms"]["2"]["note"], "from-layer")
 
 
 class SpaceRules(unittest.TestCase):

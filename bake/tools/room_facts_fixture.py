@@ -445,7 +445,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
     from bake.layout import land_layout, transform_layout
     from bake.layout_py import (godot_values as gv, land_input, layout_load, map_elevation, map_layout as ml,
                                 overlay_bake, overlay_load, world_surface as ws)
-    from bake.layout_rooms import layout_emit, seat_vertical, transform_layout_rooms as chain
+    from bake.layout_rooms import layout_emit, seat_vertical, solve
     from bake.room_rules.room_facts import catalogue as cat_mod
     from bake.shared import keys as keys_mod, map_seed
     from bake.shared.common import PROJECT
@@ -472,7 +472,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
         land_in1 = land_input.of_step("8", selected_land, heights_on=story_on, ends=ends_pass1, people=people, front=front)
         ground = land_layout.Land.of_surface(land_in1.surface, selected_land)
     else:
-        ground = land_layout.SampledLand(chain.no_land())
+        ground = land_layout.SampledLand(solve.no_land())
     if layers:
         layer_stack = [tuple(entry) if isinstance(entry, (list, tuple)) else entry for entry in layers]
     elif edited:
@@ -487,19 +487,19 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
         pass_front = land_in.front if land_in is not None else {}
         state = layout_load.load(map_path, project, pass_people, bake_folder=land_in.folder if land_in is not None else "",
                                  land=land_in, layers=layer_stack, edge_table=edge_table_gv)
-        chain.place(state, land_in.surface if land_in is not None else None)
+        solve.place(state, land_in.surface if land_in is not None else None)
         readers = layout_emit.Readers(state.catalogue, state.overlay, state.layout)
         emit = layout_emit.Emit(state.catalogue, state.overlay, readers)
         world = World(rooms, overlay_mod.Overlay(state.overlay.props["data"], state.overlay.props["found"]),
                       People.of_doc(rooms, pass_people), layout_emit.LiveLayout(emit))
         world.prepare()
-        made = chain.Laid(state, readers, emit, world, rooms, ground, positions)
+        made = solve.Laid(state, readers, emit, world, rooms, ground, positions)
         made.front = pass_front
         shell = map_elevation.shell_store(state.catalogue).owned if (land_in is not None and land_in.shell) else ()
         seat_vertical.commit_seat(state.layout, state.overlay,
-                                  placed_ways.Ways(world, land_ask.Live(state.layout), chain.ways_laid(made), shell,
+                                  placed_ways.Ways(world, land_ask.Live(state.layout), solve.ways_laid(made), shell,
                                                    ground_placed.Ground(), pass_front, ends))
-        return made, chain.baked(made)
+        return made, transform_layout.baked(made)
 
     made1, baked1 = run_pass(land_in1, None, ends_pass1)
     os.makedirs(folder, exist_ok=True)

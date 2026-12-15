@@ -106,6 +106,24 @@ class SmallInputsPieces(unittest.TestCase):
         self.assertEqual(doc["cells"], {"1": [0, 0, 0]})
         self.assertEqual(doc["way_down_reach"], 1.7)
 
+    def test_only_a_surface_cell_move_changes_the_land_input_but_all_moves_reach_layout(self):
+        from unittest import mock
+        from bake.room_rules.room_facts.catalogue import Catalogue
+        self.put_settle_inputs()
+
+        def place(frame, realised, x):
+            room = {"frame": frame, "realised": realised, "cell": [x, 0, 0], "centre": [x, 0], "size": [1, 1]}
+            with self.store.tx() as tx:
+                tx.put("layout_room", "mume:1", room, "layout_rooms")
+            self.assertEqual(settle_input.layout_rects("map", self.path)["1"]["cell"], [x, 0, 0])
+            return step_pieces.digest(settle_input.document("map", self.path))
+
+        with mock.patch.object(Catalogue, "read", return_value=self.catalogue()):
+            self.assertNotEqual(place("", False, 0), place("", False, 1))
+            for frame, realised in (("inside", False), ("", True)):
+                with self.subTest(frame=frame, realised=realised):
+                    self.assertEqual(place(frame, realised, 0), place(frame, realised, 1))
+
     def test_load_relief_reads_from_store_and_exits_cleanly_without_store(self):
         from unittest import mock
         from bake.land import knowledge
@@ -139,7 +157,7 @@ class SmallInputsPieces(unittest.TestCase):
         import argparse
         from unittest import mock
         from bake.land import readings
-        import world_bake
+        from bake import world_bake
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
             with self.assertRaisesRegex(SystemExit, "step 2"):
                 readings.read_reading_facts("map")

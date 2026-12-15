@@ -264,7 +264,6 @@
   "tools/relief_read.py": 2,
   "tools/remote_gate.sh": 1,
   "tools/render_capture_set.sh": 1,
-  "tools/see_through.py": 1,
-  "tools/side_kinds.py": 1
+  "tools/see_through.py": 1
  }
 }

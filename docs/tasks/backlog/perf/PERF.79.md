@@ -114,3 +114,60 @@ The user clarified the original queue design in ADR 0256. “So that each next s
 Measure this before the work, not only after writing results. A warm consumer with no relevant changes should do zero domain work and enumerate no unchanged inputs to discover that. Use the existing indexed changed keys since the consumer's own cursor. Map them to dependent work through stored reverse reads and scoped membership, including old and new footprints, empty locations, removals and changed neighbours. Feed forward only changed output keys. Keep cache bookkeeping separate from payload dependencies. Advance the cursor atomically with outputs and dependency changes, so interruption and retry lose no work. Keep genuinely global inputs explicit and report their reason.
 
 For the mound case measure inputs visited, calls scheduled, outputs offered to the store and changed values separately. Test the edit, undo, a second unchanged run and a stopped consumer against a clean bake. The next boundary is layout to edges to land. A full table built to determine which three entries moved does not meet the requirement.
+
+## Isolated replay on the test machine, 2026-12-15
+
+The burial mound edit and its undo matched the full layout across all six layout piece kinds.
+Step 3l submitted 59 records, including three connections, and changed 56 in one portal frame.
+The edit through 3r matched the saved 21 piece groups and both room export hashes. The edge step
+submitted three changes. With the verified land held, 6e checked one changed question list and
+issued zero land or face queries. The warm setup in 3l still places the map. This remains open.
+
+The user also wants code edits tested separately and local work to avoid slowing full layout.
+Test launcher, tool, calculation and shared rule edits independently against the recorded dependencies.
+
+## Single edits and calculation boundaries, 2026-12-15
+
+Isolated on the test machine at 588a27e626. The burial mound move and undo each took 22 s
+through room export. A pinned portal with a detached floor now uses the affected frame and
+connections. Layout computed 56 records in 1.2 s, edges computed three and room export
+encoded one row. With the verified land held, 6e checked one changed list and asked no
+land or face questions. Step 6c skipped both ways. An independent membership calculation
+matched all 3,743 rooms, their owners and all 602 frames.
+
+Removing one local placement inside the rotten tree took 37 s through room export and
+restoring it took 40 s. Shared floors still need full layout preparation. The edit
+submitted three layout records, thirteen edge records and two updated room rows.
+Independent forced rebuilds of 3l, 3 and 3r computed 32,051, 343,255 and 60,114 records.
+Each produced zero changes and matched all 21 saved groups and both room export files.
+An ordinary replay then kept all nine early steps. The new private river record is checked
+separately against the full layout. Full layout measured 48 s on the mound and 59 s on
+the tree while the gate ran. These are isolated stage timings, not release timings.
+
+Editing the dry layout producer used to invalidate 6e. Its placement and seating calculation
+now lives in solve.py. The producer selects 3l alone in the measured set, and the shared
+calculation selects 3l and 6e. A people producer diagnostic and its undo each ran 2p alone.
+Shared rules still select every recorded reader of that file. A print change in the verifier
+invalidated only step 10 across all 32 saved release records. This last result is a dependency
+test. The two consecutive package bakes required above are still outstanding, as are warm
+land and world assembly. Evidence in storage/bake-split/queue-restart/progress.md and
+storage/jobs/queue-solve-edits.log, queue-solve-scope.log and queue-verify-scope.log.
+
+## Land and World exports, 2026-12-15
+
+Integrated the static sides and mounted props (PERF.108) and prop placement and approach lists
+(PERF.36) on the queue branch. A fresh Land calculation took 766.2 s, World 338.5 s. Changing
+the layout and room-fact producers to record fields reran 3l and 3r once. Their 32,051 and
+60,114 computed outputs changed no pieces and Land stayed done.
+
+Undoing the burial mound move changed the placement of one portal member and the finish of
+one closed edge. Land took 8.5 s and World 5.0 s inside the steps. Both pairs of edge files
+matched the archived pre-edit release. Step 6e checked one list with no queries, 6c skipped.
+Step 6w still prepared 61,544 pieces to change two. It decided ways for 58 rooms and took
+61 s including checks. Further queue work is needed here and on the tail of the bake.
+
+On reapplying the edit, all 50 Land and 46 World outputs matched the same-code full
+reference by SHA-256. Land took 9.4 s and World 5.1 s inside the steps (12 s and 7 s
+including checks). The whole isolated run through World took 95 s, including 58 s for 6w.
+Only the two retained-state read lists changed in the Land store, and only the exported
+edge table changed in the World store. A later release still needs its own verification.

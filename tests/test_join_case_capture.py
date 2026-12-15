@@ -12,8 +12,8 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
-import planes_faces_stage as stage  # noqa: E402
-import planes_join  # noqa: E402
+from bake.planes import planes_faces_stage as stage  # noqa: E402
+from bake.planes import planes_join  # noqa: E402
 from bake.shared import manifest  # noqa: E402
 from bake.shared.world_io import WorldFolder  # noqa: E402
 
@@ -58,7 +58,7 @@ class OneDefinition(unittest.TestCase):
         self.assertEqual(bound, {"pf": "pf", "sb": "sb", "world": "folder", "waded": {"7"}, "descs": {"7": "A ford"},
                                  "rooms_seen": {"7": {"terrain": "shallow"}}, "reaches_before": 3, "door_list": [{"room": "7", "side": "n"}],
                                  "inputs": {"specs": [], "waded": ["7"]}, "falls": [("7", "8")], "map_path": "maps/none.xml",
-                                 "held_faces": [{"rows": [1, 2]}], "people": {"7": "hobbit"}, "store": store, "store_base": "b"})
+                                 "held_faces": [{"rows": [1, 2]}], "people": {"7": "hobbit"}, "levels": None, "store": store, "store_base": "b"})
 
     def test_no_keep_is_no_store(self):
         args = made_up_args()

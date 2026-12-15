@@ -98,8 +98,11 @@
     "bake.inputs.hand_readers",
     "bake.inputs.hand_receipts",
     "bake.inputs.ingest",
+    "bake.inputs.input_view",
+    "bake.inputs.portal_change",
     "bake.inputs.instance_types",
     "bake.inputs.landform_facts",
+    "bake.inputs.layout_members",
     "bake.inputs.miniature_levels",
     "bake.inputs.overlay_layer",
     "bake.inputs.pandora_match",
@@ -110,10 +113,12 @@
     "bake.inputs.rect_points",
     "bake.inputs.regions",
     "bake.inputs.room_reading",
+    "bake.inputs.side_readings",
     "bake.inputs.sky",
     "bake.inputs.space_records",
     "bake.inputs.spaces",
-    "bake.inputs.transform"
+    "bake.inputs.transform",
+    "bake.inputs.tree_flag"
    ]
   },
   {
@@ -136,6 +141,7 @@
     "bake.room_rules.room_facts.reads",
     "bake.room_rules.room_facts.secrets_hidden",
     "bake.room_rules.room_facts.sky",
+    "bake.room_rules.room_facts.stored_layout",
     "bake.room_rules.room_facts.trees",
     "bake.room_rules.room_facts.water",
     "bake.room_rules.room_facts.wear",
@@ -238,9 +244,11 @@
   }
  ],
  "runner": {
+  "dispatch": ["bake.inputs.transform"],
   "why": "The code that runs, records or stores a step and decides none of its output (ADR 0324): no code set holds it, and a step's declared code stops at it.",
   "modules": [
    "bake.bake_inputs",
+   "bake.inputs.transform",
    "bake.shared.code_ran",
    "bake.shared.data_sums",
    "bake.shared.dirty",
@@ -276,14 +284,6 @@
      "python": [
       "bake.facts.terrain_facts"
      ]
-    },
-    "relief": {
-     "python": [
-      "relief_read"
-     ],
-     "stop": [
-      "world_bake"
-     ]
     }
    },
    "rows": {
@@ -303,17 +303,13 @@
       "data/world/bake.json"
      ]
     },
-    "relief": {
-     "code": "relief"
-    },
     "terrain_facts": {
      "code": "terrain_facts"
     }
    },
    "entry": [
     "bake.inputs.area_masks",
-    "bake.facts.terrain_facts",
-    "relief_read"
+    "bake.facts.terrain_facts"
    ]
   },
   "people": {
@@ -448,6 +444,7 @@
     "bake.edges.per_room",
     "bake.edges.portal_look",
     "bake.edges.portals",
+    "bake.edges.queued",
     "bake.edges.records",
     "bake.edges.runs",
     "bake.edges.step",
@@ -492,7 +489,9 @@
     "bake.layout_rooms.kinds",
     "bake.layout_rooms.layout_emit",
     "bake.layout_rooms.stair_pieces",
+    "bake.layout_rooms.portal_move",
     "bake.layout_rooms.seat_vertical",
+    "bake.layout_rooms.solve",
     "bake.layout_rooms.transform_layout_rooms"
    ],
    "imports": {
@@ -506,8 +505,6 @@
     "bake.ways.ground_placed": "Ground: the placed ways' ground over the layout, no land (the ways' one owner)",
     "bake.edges.land_ask": "Asked: the land questions answered as a bake with no land answers them (the edge step's one owner of a land answer)",
     "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)",
-    "bake.ways.ground_asks": "GroundAsks: the ground records' way keys (gw, pc) asked of the way rules over the live layout (the ways' one owner)",
-    "bake.layout.baked_layout": "state_of: the land layout's state as BakedLayout keeps it (the layout step's one encoder)",
     "bake.people.people_pieces": "doc_of: the people pieces step 3l reads from the store instead of people.json"
    },
    "rows": {
@@ -578,7 +575,7 @@
       "bake.mountain.field"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ]
     }
    }
@@ -613,6 +610,7 @@
     "bake.land.read_stage",
     "bake.land.readings",
     "bake.land.reads_before_windows",
+    "bake.land.relief",
     "bake.land.relief_land",
     "bake.land.room_heights",
     "bake.land.room_land",
@@ -649,10 +647,15 @@
    "code": {
     "world": {
      "python": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "stop": [
-      "planes_faces_stage"
+      "bake.planes.planes_faces_stage"
+     ]
+    },
+    "relief": {
+     "python": [
+      "bake.land.relief"
      ]
     }
    },
@@ -668,10 +671,14 @@
      "data": [
       "data/props/way_shapes.json"
      ]
+    },
+    "relief": {
+     "code": "relief"
     }
    },
    "entry": [
-    "world_bake"
+    "bake.world_bake",
+    "bake.land.relief"
    ]
   },
   "coarse_plan": {
@@ -697,7 +704,19 @@
     "bake.surface.desolation",
     "bake.surface.house_pads",
     "bake.surface.land_compile",
+    "bake.surface.land_crest",
+    "bake.surface.land_edges",
+    "bake.surface.land_falls",
+    "bake.surface.land_fields",
+    "bake.surface.land_heights",
+    "bake.surface.land_hills",
+    "bake.surface.land_looks",
+    "bake.surface.land_names",
+    "bake.surface.land_patch",
+    "bake.surface.land_sides",
     "bake.surface.land_table",
+    "bake.surface.land_trench",
+    "bake.surface.land_world",
     "bake.surface.owned_cells",
     "bake.surface.paint_classes",
     "bake.surface.paint_files",
@@ -729,7 +748,8 @@
     "bake.rooms.trail_rooms": "road_surfaces reads the rooms a trail passes by the rooms step's one trail rule",
     "bake.water.marsh": "the one marsh rule (marshiness): a marsh room's wet look is read by the water and planes stages",
     "bake.water.water_bake": "the water step's entry (water_reaches): the surface build lays the water's flat reaches among its constraints before the solve",
-    "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it"
+    "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it",
+    "bake.rooms.drawn_sides": "the surface compiler reads the layout rectangles through DrawnLayout"
    },
    "rows": {
     "cover_field": {
@@ -737,7 +757,7 @@
       "bake.surface.cover_field"
      ],
      "callers": [
-      "world_bake",
+      "bake.world_bake",
       "bake.surface.cover_stage"
      ]
     },
@@ -749,7 +769,7 @@
     }
    },
    "entry": [
-    "world_bake"
+    "bake.world_bake"
    ]
   },
   "water": {
@@ -802,6 +822,8 @@
   "planes": {
    "modules": [
     "bake.planes.abrupt_face",
+    "bake.planes.barrier_words",
+    "bake.planes.landform_names",
     "bake.planes.blade_census",
     "bake.planes.building_fronts",
     "bake.planes.building_size",
@@ -819,6 +841,7 @@
     "bake.planes.instance_rules",
     "bake.planes.join_pieces",
     "bake.planes.land_features",
+    "bake.planes.massifs",
     "bake.planes.mouth_body",
     "bake.planes.mouth_choice",
     "bake.planes.mouth_deck",
@@ -836,9 +859,12 @@
     "bake.planes.planes_guard",
     "bake.planes.planes_keep",
     "bake.planes.planes_region",
+    "bake.planes.room_planes",
     "bake.planes.side_angle",
+    "bake.planes.side_kinds",
     "bake.planes.sites",
-    "bake.planes.walked_surface"
+    "bake.planes.walked_surface",
+    "bake.planes.word_cliffs"
    ],
    "imports": {
     "bake.edges.door_sites": "the one place a door stands (door_point, out_reach): a mouth, a front and a face stand at the door",
@@ -848,16 +874,21 @@
     "bake.land.deck_floor": "a deck's height: the planes stage applies the floor stage's rule again on its solved planes",
     "bake.land.face_line": "the one natural face line: the planes' faces, crests and mouths wander on it as the land's do",
     "bake.land.landform_field": "the land step's interface (the landform field): the faces and the land features read the land's objects through it",
+    "bake.land.readings": "the directed uphill orders for the room plane solver",
     "bake.land.sea": "the sea mask rule (the land's sea reader): a face kind beside the sea is chalk",
     "bake.land.water_links": "the planes' channel joins rooms of water by the one rule of the water links (gap_touch, water_links)",
     "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
+    "bake.side_pieces.side_small": "the side classifier shares the rules for small obstacles with the side producer",
     "bake.surface.constraint_pieces": "the surface's interface, its constraint pieces: the planes join's key leaves out the fields the constraints do not read (NOT_READ)",
     "bake.surface.desolation": "building_fronts reads which rooms are desolate by the surface step's one desolation rule",
+    "bake.surface.surface_bake": "the room planes use the same constraint grid, slopes and rectangle index as the surface",
+    "bake.surface.surface_blades": "cliff masks use the surface blade removal rule",
     "bake.surface.surface_cuts": "the surface's door point and side vectors (door_point, SIDE_VEC): a door's point on its side is cut by the one rule",
     "bake.surface.surface_plates": "the surface's plate rule (plate kinds and their objects): the planes classify and join the plates the surface lays",
     "bake.surface.surface_window": "the surface's window rasters (raster_plates, raster_corridors, objects_for_window): the planes' tiles rasterise the surface's objects as the surface does",
     "bake.water.bridges_under": "a bridge's deck and clear height (the water's under-bridge rule): a deck mouth stands over it",
     "bake.water.deck_plates": "the deck rects and footprints (decks_of, _rect, _points_of): a bridge's walked end is the deck's rect's edge",
+    "bake.water.fall_cliff": "massif cuts preserve the faces carrying waterfalls",
     "bake.water.marsh": "the one marsh rule (planes_guard): a marsh room's wet look is the water's, the planes keep its ground by it",
     "bake.water.mouth_water": "the water at a mouth (SHORE_BAND, shore_of): a bank mouth's shore is the water's rule",
     "bake.water.wade": "the wade rule (shallows): a shallow's bed is the water's rule, laid on the planes' heights",
@@ -869,7 +900,7 @@
    "code": {
     "planes": {
      "python": [
-      "planes_faces_stage"
+      "bake.planes.planes_faces_stage"
      ]
     }
    },
@@ -882,7 +913,7 @@
     }
    },
    "entry": [
-    "planes_faces_stage"
+    "bake.planes.planes_faces_stage"
    ]
   },
   "ways": {
@@ -890,6 +921,7 @@
     "bake.ways.gate_pieces",
     "bake.ways.kinds",
     "bake.ways.land_ways",
+    "bake.ways.portal",
     "bake.ways.plate_fit",
     "bake.ways.ground_asks",
     "bake.ways.inside_stand",
@@ -937,7 +969,9 @@
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
     "bake.props.kinds": "the props piece kind a way's room is woken by",
     "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
-    "bake.layout_rooms.transform_layout_rooms": "land_step, baked: the 6w and 8s layout on the step's land, put as the stage's layout pieces (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)",
+    "bake.layout.portal_frame": "the same frame fit and placement over the previous land or seat",
+    "bake.rooms.transform_rooms": "world_of reads the current room rules on the stored dry layout",
+    "bake.layout_rooms.solve": "land_step: share placement and vertical seating with the dry layout without importing its producer",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
     "bake.people.people_pieces": "rows_of, doc_of: the people pieces read from the store instead of people.json"
    },
@@ -1068,6 +1102,7 @@
     "bake.cave_shell.checks",
     "bake.cave_shell.field",
     "bake.cave_shell.formations",
+    "bake.cave_shell.frame_rule",
     "bake.cave_shell.frame_slice",
     "bake.cave_shell.masonry",
     "bake.cave_shell.mesh",
@@ -1117,6 +1152,7 @@
     "bake.side_pieces.entrance_stretch",
     "bake.side_pieces.frame_land",
     "bake.side_pieces.frame_land_file",
+    "bake.side_pieces.frame_rect",
     "bake.side_pieces.gap_rule",
     "bake.side_pieces.hold_proofs",
     "bake.side_pieces.leaf_frame",
@@ -1187,7 +1223,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1198,7 +1234,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1209,7 +1245,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1220,7 +1256,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1231,7 +1267,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1242,7 +1278,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1253,7 +1289,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1264,7 +1300,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1275,7 +1311,29 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
+     ]
+    },
+    "side_index": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "bake.world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
+     ]
+    },
+    "side_index_view": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1286,7 +1344,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1297,7 +1355,7 @@
       "bake.side_pieces.side_pieces"
      ],
      "callers": [
-      "world_bake"
+      "bake.world_bake"
      ],
      "data": [
       "data/props/way_shapes.json"
@@ -1430,7 +1488,7 @@
     "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers",
     "bake.props.kinds": "the props piece kind the face answers are keyed by",
     "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
-    "bake.layout_rooms.transform_layout_rooms": "land_step: the 6e layout on the step's land, its raised faces answered over it (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)",
+    "bake.layout_rooms.solve": "land_step: share placement and vertical seating with the dry layout without importing its producer",
     "bake.layout_rooms.kinds": "STAIR: the front stairs piece kind tracked in Dirty inputs",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
     "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json"
@@ -1462,7 +1520,7 @@
       "bake.edge_land.land_cells_step"
      ],
      "callers": [
-      "planes_faces_stage",
+      "bake.planes.planes_faces_stage",
       "bake.land_fixture"
      ]
     },
@@ -1471,7 +1529,7 @@
       "bake.edge_land.side_banks"
      ],
      "callers": [
-      "planes_faces_stage",
+      "bake.planes.planes_faces_stage",
       "bake.land_fixture"
      ]
     }
@@ -1483,10 +1541,14 @@
     "bake.layout.land_layout",
     "bake.layout.layout_rows",
     "bake.layout.room_rows",
+    "bake.layout.portal_export",
+    "bake.layout.portal_frame",
     "bake.layout.transform_layout"
    ],
    "imports": {
-    "bake.layout_rooms.transform_layout_rooms": "place, lay_out, baked: the found land's search and the game's load laid out on the step's land (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)",
+    "bake.layout_rooms.portal_move": "the same isolated storey geometry that made the dry layout pieces",
+    "bake.ways.ground_asks": "GroundAsks: the ground records' way keys (gw, pc) asked of the way rules over the live layout (the ways' one owner)",
+    "bake.layout_rooms.solve": "place, lay_out: share placement and vertical seating with the dry layout without importing its producer",
     "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)",
     "bake.ways.way_records": "game_ends: the way records' ends the game's load places the ways by (the ways' one reader of the records file)",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
@@ -1524,7 +1586,8 @@
   },
   "ground_owners": {
    "modules": [
-    "bake.ground_owners.ground_owners"
+    "bake.ground_owners.ground_owners",
+    "bake.ground_owners.portal_export"
    ],
    "imports": {
     "bake.layout.baked_layout": "the layout step's interface: the ground owners read the baked layout's frames, rects, claims, grounds and places",
@@ -1551,11 +1614,18 @@
     "bake.room_tiles.packed",
     "bake.room_tiles.produce"
    ],
-   "imports": {},
+   "imports": {
+    "bake.ways.way_pieces": "the rooms whose way ends changed",
+    "bake.ways.seat_pieces": "the rooms whose seated ways changed"
+   },
    "code": {
     "room_tiles": {
      "python": [
       "bake.room_tiles.produce"
+     ],
+     "stop": [
+      "bake.ways.way_pieces",
+      "bake.ways.seat_pieces"
      ]
     },
     "room_tiles_packed": {
@@ -1595,10 +1665,13 @@
   "bake.bake_inputs",
   "bake.bake_store_driver",
   "bake.held_over_drops",
+  "bake.land_exports",
   "bake.land_fixture",
   "bake.needles",
   "bake.needs",
   "bake.place",
+  "bake.planes.planes_faces_stage",
+  "bake.planes.planes_join",
   "bake.recipe",
   "bake.shape_checks",
   "bake.step_folders",
@@ -1643,7 +1716,6 @@
   "bake.tools.wall_owners_census",
   "bake.tools.water_spikes",
   "bake.tools.ways_census",
-  "planes_faces_stage",
-  "world_bake"
+  "bake.world_bake"
  ]
 }

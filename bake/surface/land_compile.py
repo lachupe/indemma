@@ -14,20 +14,17 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'tools'))
-import land_calib  # noqa: E402
-import land_crest  # noqa: E402
-import land_edges  # noqa: E402
-import land_falls  # noqa: E402
-import land_heights  # noqa: E402
-import land_hills  # noqa: E402
-import land_looks  # noqa: E402
-import land_names  # noqa: E402
-import land_patch  # noqa: E402
-import land_report  # noqa: E402
-import land_sides  # noqa: E402
-import land_trench  # noqa: E402
-import land_world  # noqa: E402
+from bake.surface import land_crest  # noqa: E402
+from bake.surface import land_edges  # noqa: E402
+from bake.surface import land_falls  # noqa: E402
+from bake.surface import land_heights  # noqa: E402
+from bake.surface import land_hills  # noqa: E402
+from bake.surface import land_looks  # noqa: E402
+from bake.surface import land_names  # noqa: E402
+from bake.surface import land_patch  # noqa: E402
+from bake.surface import land_sides  # noqa: E402
+from bake.surface import land_trench  # noqa: E402
+from bake.surface import land_world  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 INPUTS = {'readings': land_world.READINGS, 'ceilings': land_world.CEILINGS, 'places': land_world.PLACES,
@@ -105,6 +102,7 @@ def dump(path, doc):
 
 
 def main(argv=None):
+    from tools import land_calib, land_report
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[1])
     ap.add_argument('--map', default=None)
     ap.add_argument('--out', required=True)

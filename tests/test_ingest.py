@@ -10,11 +10,12 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from xml.sax.saxutils import escape, quoteattr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.inputs import folk, ingest  # noqa: E402
+from bake.inputs import folk, ingest, input_view  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import map_import  # noqa: E402
@@ -113,6 +114,52 @@ class Ingest(unittest.TestCase):
             pieces = {kind: tx.all(kind) for kind in ("room", "exit", "cell", "room.rr", "room.pm", "reading", "entry")}
         return got, pieces
 
+    def test_replay_does_not_open_any_domain_or_resubmit_any_piece(self):
+        self.ingest()
+        with mock.patch.object(ingest, "_read", side_effect=AssertionError), mock.patch.object(ingest, "_sync", side_effect=AssertionError), \
+                mock.patch("bake.shared.mapxml.rooms_of", side_effect=AssertionError), mock.patch("bake.inputs.reading_store.load_readings", side_effect=AssertionError):
+            got, _ = self.ingest()
+            self.assertEqual(got.changed, [])
+
+    def test_reader_changes_only_revisit_their_own_inputs(self):
+        from bake.inputs import hand_layers, reading_store
+        from bake.shared import manifest
+        original = manifest.code_sha
+        for module, kind in ((hand_layers, "entry"), (reading_store, "reading")):
+            self.ingest()
+            with mock.patch.object(manifest, "code_sha", side_effect=lambda path: "edited" if path == module.__file__ else original(path)):
+                got, _ = self.ingest()
+                self.assertEqual(set(got.counts), {kind})
+                self.assertEqual(got.changed, [])
+                self.assertFalse(self.ingest()[0].counts)
+
+    def test_layer_deletion_and_undo_visit_only_that_layer(self):
+        rel = "data/overlays/place_culture.json"
+        _, original = self.ingest()
+        path = os.path.join(self.project, rel)
+        with open(path) as f:
+            doc = json.load(f)
+        with mock.patch.object(ingest, "_read", wraps=ingest._read) as read, mock.patch("bake.shared.mapxml.rooms_of", side_effect=AssertionError):
+            os.remove(path)
+            got, after = self.ingest()
+            key = rel + "#rooms#mume:9001"
+            self.assertEqual(got.changed, [("entry", key)])
+            self.assertNotIn(key, after["entry"])
+            self.layer({rel: doc})
+            got, restored = self.ingest()
+            self.assertEqual(restored, original)
+            self.assertEqual(got.changed, [("entry", key)])
+            self.assertEqual([call.args[0] for call in read.call_args_list], [rel, rel])
+
+    def test_rolled_back_input_changes_remain_pending(self):
+        self.ingest()
+        self.layer({"data/overlays/place_culture.json": {}})
+        with self.assertRaises(InterruptedError), self.store.tx() as tx:
+            ingest.ingest(tx, self.seed, self.readings, self.project)
+            raise InterruptedError
+        got, _ = self.ingest()
+        self.assertEqual(got.changed, [("entry", "data/overlays/place_culture.json#rooms#mume:9001")])
+
     def test_rooms_and_exits_are_the_map_as_written(self):
         _got, pieces = self.ingest()
         rooms, exits = expected()
@@ -144,7 +191,7 @@ class Ingest(unittest.TestCase):
             "data/overlays/found.json#facts#sky#mume:9001": "open", "data/overlays/found.json#facts#sky#mm:3": "roofed",
             "data/overlays/found.json#facts#masonry#mume:9001": {"drawer": "shell"},
             "data/overlays/found.json#facts#chamber#mume:9001": True, "data/overlays/found.json#facts#chamber#mm:3": True})
-        self.assertEqual({ingest.room_named(key) for key in found}, {"mume:9001", "mm:3"})
+        self.assertEqual({input_view.room_named(key) for key in found}, {"mume:9001", "mm:3"})
         facts["sky"]["mm:3"] = "underground"
         facts["chamber"].remove("mm:3")
         self.layer({"data/overlays/found.json": {"spaces": {}, "facts": facts}})
@@ -152,15 +199,44 @@ class Ingest(unittest.TestCase):
         self.assertEqual(sorted(got.changed), [("entry", "data/overlays/found.json#facts#chamber#mm:3"), ("entry", "data/overlays/found.json#facts#sky#mm:3")])
 
     def test_room_named_reads_the_room_of_a_rooms_entry_and_of_a_fact_entry_only(self):
-        self.assertEqual(ingest.room_named("data/overlays/place_culture.json#rooms#mume:9001"), "mume:9001")
-        self.assertEqual(ingest.room_named("data/overlays/found.json#facts#chamber#mm:3"), "mm:3")
-        self.assertTrue(ingest.is_found_fact("data/overlays/found.json#facts#chamber#mm:3"))
-        self.assertFalse(ingest.is_found_fact("data/overlays/place_culture.json#rooms#mume:9001"))
+        self.assertEqual(input_view.room_named("data/overlays/place_culture.json#rooms#mume:9001"), "mume:9001")
+        self.assertEqual(input_view.room_named("data/overlays/found.json#facts#chamber#mm:3"), "mm:3")
+        self.assertTrue(input_view.is_found_fact("data/overlays/found.json#facts#chamber#mm:3"))
+        self.assertFalse(input_view.is_found_fact("data/overlays/place_culture.json#rooms#mume:9001"))
         for other in ("data/overlays/found.json#spaces#space:a", "data/overlays/regions.json#areas#Testland", "data/overlays/regions.json#facts#a#b",
                       "data/overlays/regions.json#schema#="):
-            self.assertIsNone(ingest.room_named(other))
-        self.assertEqual(ingest.space_named("data/overlays/layout_hand.json#spaces#space:a"), "space:a")
-        self.assertIsNone(ingest.space_named("data/overlays/layout_hand.json#rooms#mume:9001"))
+            self.assertIsNone(input_view.room_named(other))
+        self.assertEqual(input_view.space_named("data/overlays/layout_hand.json#spaces#space:a"), "space:a")
+        self.assertIsNone(input_view.space_named("data/overlays/layout_hand.json#rooms#mume:9001"))
+
+    def test_position_alone_never_reaches_people_or_props_but_an_older_change_survives(self):
+        from bake.inputs import transform
+        from bake.people import transform_people
+        from bake.props import transform_props
+        rel = "data/overlays/layout_hand.json"
+        key = rel + "#rooms#mume:9001"
+
+        def stamp(**fields):
+            self.layer({rel: {"schema": 4, "rooms": {"mume:9001": fields} if fields else {}}})
+            self.ingest()
+            return self.store.reader().seq_now()
+
+        def watched(since):
+            return [step.NAME for step in (transform_people.STEP, transform_props.STEP)
+                    if transform.affected(step, self.store.reader(), "entry", key, since)]
+
+        before = stamp()
+        moved = stamp(position=[2, 0, 0])
+        self.assertEqual(watched(before), [])
+        people = stamp(position=[2, 0, 0], materials={"culture": "men"})
+        self.assertEqual(watched(moved), ["people"])
+        both = stamp(position=[2, 0, 0], materials={"culture": "men"}, sky="roofed")
+        self.assertEqual(watched(people), ["props"])
+        stamp(position=[3, 0, 0], materials={"culture": "men"}, sky="roofed")
+        self.assertEqual(watched(both), [])
+        self.assertEqual(watched(before), ["people", "props"])
+        stamp()
+        self.assertEqual(watched(both), ["people", "props"])
 
     def test_people_reads_piece_and_wakes_use_room_named_and_keep_spaces_whole(self):
         from bake.inputs import transform

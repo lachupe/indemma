@@ -24,7 +24,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
-import land_world
+from bake.surface import land_world
 from bake.inputs import sky
 from bake.land import house_solve, water_falls
 from bake.land import story
@@ -36,7 +36,7 @@ from bake.side_plan import side_hand
 from bake.shared import hand_layer_files
 from bake.shared import code_ran, reads  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV, Store  # noqa: E402
-import world_bake  # noqa: E402
+from bake import world_bake  # noqa: E402
 
 ROOMS = 60
 PASSES = ("trial-a", "trial-b", "real")

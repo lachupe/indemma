@@ -307,6 +307,14 @@ class Stamps(Folder):
     """The stamps say whether the data is still valid: read apart from the view (found_layer.stamps()), keyed nowhere, and a stamp that
     differs from today's refuses the release (the preflight) or the bake section (found_bake()), never rebakes."""
 
+    def test_a_generated_fixture_carries_its_own_rule_stamps(self):
+        self.path = os.path.join(self.project, "fixture-found-99.json")
+        self.write(dict(FOUND, rooms={}, spaces={}, facts={}))
+        with open(os.path.join(self.project, overlay_load.SPACE_IDS), "w") as handle:
+            json.dump({"ids": {}}, handle)
+        overlay = overlay_load.load_files(None, self.project, layers=[self.path])
+        self.assertEqual(overlay.props["_found_stamps"], found_layer.stamps(FOUND))
+
     def test_the_stamps_are_read_apart(self):
         self.write(FOUND)
         self.assertEqual(found_layer.load(self.path, part=found_layer.stamps),
@@ -413,7 +421,7 @@ class NoFallback(unittest.TestCase):
         """A ratchet at 0 (tests/found_reads_support.py fallbacks()): no bake function that reads the found layer, at any depth and under
         any import name, catches a missing or unreadable file into a value or asks whether it is there but to refuse. NAMED_APART
         report on the file, they do not feed the bake."""
-        modules = found_reads_support.load_modules(ROOT, extra=["tools/world_bake.py"])
+        modules = found_reads_support.load_modules(ROOT, extra=["bake/world_bake.py"])
         self.assertEqual(found_reads_support.fallbacks(modules, NAMED_APART), [])
 
 
@@ -422,7 +430,7 @@ class OneAccessor(unittest.TestCase):
         """A ratchet at 0: no string in bake/ or tools/world_bake.py names found.json as a path (a word in a message or a docstring may
         speak of it) but in the accessor; every other reader takes found_layer.PATH, REL or load()."""
         files = [os.path.join(base, name) for base, _dirs, names in os.walk(os.path.join(ROOT, "bake")) for name in names if name.endswith(".py")]
-        files.append(os.path.join(ROOT, "tools", "world_bake.py"))
+        files.append(os.path.join(ROOT, "bake/world_bake.py"))
         offenders = []
         for path in sorted(files):
             rel = os.path.relpath(path, ROOT).replace(os.sep, "/")

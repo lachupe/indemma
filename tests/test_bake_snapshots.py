@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 
 from bake.shared import snapshots  # noqa: E402
-import world_bake  # noqa: E402
+from bake import world_bake  # noqa: E402
 
 ORDER_UPTO_PLANES = list(snapshots.ORDER)
 

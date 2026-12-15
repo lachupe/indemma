@@ -21,7 +21,7 @@ planes_step), with none of that:
   - the tilt bounded by class (TILT_BOUND), as rounds.
 A sparse conjugate-gradient solve of the normal equations (numpy only), Jacobi preconditioned, warm started each round.
 
-  planes = room_planes.solve(inputs, descs, hold, side_facts, say)    # {id: (h, gx, gy)}, and solve.report
+  planes = room_planes.solve(inputs, descs, hold, side_facts, say)    # {id: (h, gx, gy)}, and optional result tables
 """
 from __future__ import annotations
 
@@ -33,15 +33,14 @@ import time
 
 import numpy as np
 
-import sys
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared import exit_rule
+from bake.planes import landform_names
 from bake.planes import planes_faces as pf
 from bake.surface import surface_bake as sb
 from bake.surface import constraint_pieces
 from bake.land import landform_field as lf
 from bake.shared import solver
-import word_cliffs
+from bake.planes import word_cliffs
 from bake.shared.grid import TUNING
 
 FACE_DROP = pf.FACE_DROP
@@ -148,7 +147,7 @@ WALL_WALK = float(TUNING["wall_walk"])     # units: the most an agreed wall's up
                                 # (its neighbours follow it up; 0: off. Without, 27 of 30 new steps of 7 were these walks)
 WALL_AGAINST = bool(TUNING["wall_against"])   # also where the story solve put them the other way by more than a face
 WALL_LEAST = 6.0                # units: word_cliffs.HEIGHT_LEAST
-HIGH_NAME = re.compile(r"\b(high|higher|upper|top|crest|atop|summit|peaks?|ridges?|plateau|heights|above|overlook(?:ing)?|cliff ?tops?|ledges?)\b", re.I)
+HIGH_NAME = re.compile(r"\b(high|higher|upper|top|crest|atop|summit|peaks?|" + landform_names.noun("ridge", "ridge") + r"|plateau|heights|above|overlook(?:ing)?|cliff ?tops?|ledges?)\b", re.I)
 LOW_NAME = re.compile(r"\b(lower|bottom|valley|vale|ravine|canyon|gorge|depression|hollow|under|below|beneath|foot|floor|pit|dell|"
                       r"gully|gulch|basin|trench|chasm)\b", re.I)
 
@@ -300,7 +299,7 @@ def wall_freed(ineq, uppers):
     return [q for q in ineq if not (q[3] == "walk cap" and (q[0] in uppers or q[1] in uppers))]
 
 
-def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=()):
+def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=(), result=None):
     """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260)."""
     t0 = time.time()
     from bake.shared.common import Clock
@@ -803,12 +802,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                    walked=bool((pairs.get((hi, lo)) or pairs.get((lo, hi)) or {}).get("walked")))
         if rec["letter"] is not None and (hi, lo) not in pairs:
             rec["letter"] = pf.OPP[rec["letter"]]           # the letter is the upper room's side toward the lower
-    UPDOWN_PAIRS.clear()
-    UPDOWN_PAIRS.update(steps)
-    ROOMS.clear()
-    ROOMS.update(rooms)
-    KLASS.clear()
-    KLASS.update(klass)
+
     def finish(x):
         """The planes of the solve, the rivers stepped under the land beside them."""
         planes = {}
@@ -870,9 +864,8 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
             worst.append((round(st - d, 2), hi, lo, what))
     for i, f in floors.items():
         planes[i] = (f, 0.0, 0.0)
-    LEVELS.clear()
-    LEVELS.update({room: (space_levels[e["space"]], floors.get(room), stands.get(room)) for room, e in ((inputs.get("levels") or {}).get("rooms") or {}).items()
-                   if e["space"] in space_levels})
+    levels = {room: (space_levels[e["space"]], floors.get(room), stands.get(room)) for room, e in ((inputs.get("levels") or {}).get("rooms") or {}).items()
+                   if e["space"] in space_levels}
     rep["miniature_levels"] = {"spaces": len(space_levels), "rooms": len(floors)}
     moved = np.array([planes[i][0] - rooms[i]["f"] for i in free]) if free else np.zeros(0)
     rep.update(rounds=rounds, cg=iters[-1] if iters else None, cg_iterations=sum(i for i, _ in iters), unmet=dict(unmet),
@@ -891,21 +884,22 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     for i, (h, gx, gy) in list(planes.items()):
         if i not in keep_own:
             planes[i] = (solver.grid_value(h), solver.grid_value(gx, solver.SLOPE_GRID), solver.grid_value(gy, solver.SLOPE_GRID))
-    solve.report = rep
+    if result is not None:
+        result.update(report=rep, rooms=rooms, steps=steps, levels=levels, klass=klass)
     return planes
 
 
-def space_levels(levels):
+def space_levels(levels, solved):
     """{space id: level} of the miniatures solve() levelled (FIX.366), read off LEVELS by the answer's `levels` `rooms` (their spaces)."""
     rooms = (levels or {}).get("rooms") or {}
-    return {rooms[room]["space"]: level for room, (level, _floor, _stand) in sorted(LEVELS.items()) if room in rooms}
+    return {rooms[room]["space"]: level for room, (level, _floor, _stand) in sorted(solved.items()) if room in rooms}
 
 
-def write_levels(rooms):
+def write_levels(rooms, solved):
     """FIX.366: heights.json's `rooms` (in place): each room of a miniature gets its space's `level` (the client stands the space on it) and,
     but for a land room, its floor there where it is on its ground (the land follows it) and where it stands (`stand`) when that is another
     height: a room lifted off its ground keeps its plane, the land does not rise to it (solve()'s LEVELS). Returns `rooms`."""
-    for rid, (level, floor, stand) in LEVELS.items():
+    for rid, (level, floor, stand) in solved.items():
         row = rooms.get(str(rid))
         if row is not None and "under_water" not in row:      # a room under the water stands at its water's level (water_verdict.levels())
             row["level"] = level
@@ -914,19 +908,3 @@ def write_levels(rooms):
             if stand is not None and abs(stand - float(row.get("floor", stand))) > 0.0005:
                 row["stand"] = stand
     return rooms
-
-
-solve.report = {}
-UPDOWN_PAIRS = {}
-ROOMS = {}
-LEVELS = {}
-KLASS = {}
-
-
-def solve_tables():
-    """The tables solve() leaves beside its planes, by name: what a solve read back from the store (bake/planes/join_pieces.py) puts back.
-    UPDOWN_PAIRS: (hi, lo) -> {hi, lo, step, letter (hi's side toward lo; None: they touch at a corner), klass, walked}; ROOMS: the rooms
-    it solved (surface_bake's records: rect, cx, cy, exits, cls); LEVELS: room -> (the level of the miniature it is a room of, its floor
-    there or None for a land room or one lifted off its ground, where it stands or None) (FIX.366: heights.json `level`); KLASS: their
-    classes (planes_faces.classify(): built, cultivated, natural, water, bridge)."""
-    return {"UPDOWN_PAIRS": UPDOWN_PAIRS, "ROOMS": ROOMS, "LEVELS": LEVELS, "KLASS": KLASS}

@@ -20,7 +20,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-import planes_faces_stage as pfs  # noqa: E402
+from bake.planes import planes_faces_stage as pfs  # noqa: E402
 from bake.planes import planes_keep  # noqa: E402
 from bake.planes import planes_faces as pf  # noqa: E402
 from bake.planes.planes_context import PlanesContext, WorldKeep  # noqa: E402

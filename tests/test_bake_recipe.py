@@ -164,18 +164,10 @@ def step(name):
     sys.exit(1 if name == os.environ.get("STUB_FAIL") else 0)
 """
 STUB_RECIPE = """import sys
-from typing import NamedTuple
-class Code(NamedTuple):
-    godot: tuple = ()
-    files: tuple = ()
-    rows: tuple = ()
-    entry: str = ""
-    always: str = ""
-    reads: tuple = ()
-    writes: tuple = ()
-    sources: bool = False
-    data: tuple = ()
+from collections import namedtuple
+Code = namedtuple("Code", %r, defaults=%r)
 MODULES = %r
+TRANSFORMERS = {}
 OUTSIDE = ("11", "12")
 RELEASE_STEPS = {tag: Code(entry="" if tag in OUTSIDE else MODULES.get(tag, "bake.s_" + tag), always="a stub" if tag in OUTSIDE else "") for tag in %r if tag != "12"}
 RELEASE_STEPS = {tag: RELEASE_STEPS.get(tag, Code(files=("tools/store.sh",), always="a stub")) for tag in %r}
@@ -188,7 +180,7 @@ if __name__ == "__main__":
             print("%%s\\tinput %%s\\tpython3 -m bake.s_%%s" %% (tag, tag, tag))
     elif what == "command":
         print("\\n".join(["python3", "-m", "bake.s_5" if sys.argv[2] == "release-land" else "bake.s_7", "--out=" + value("--out")]))
-""" % (STUB_MODULES, STUB_TAGS, STUB_TAGS)
+""" % (recipe.Code._fields, tuple(recipe.Code()), STUB_MODULES, STUB_TAGS, STUB_TAGS)
 
 
 class StubRelease(unittest.TestCase):

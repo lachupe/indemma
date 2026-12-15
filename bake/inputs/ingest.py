@@ -21,9 +21,10 @@ The raw room, exit and cell pieces have no reader yet but tests/test_ingest.py: 
 from __future__ import annotations
 
 import collections
+import json
 import os
 
-from bake.inputs import folk
+from bake.inputs import folk, input_view
 from bake.shared import found_layer, paths
 from bake.shared import overlay_defaults
 from bake.shared.common import PROJECT
@@ -33,59 +34,6 @@ FOUND = found_layer.REL
 
 
 LAYERS = tuple(dict.fromkeys(overlay_defaults.DEFAULTS + tuple(folk.INPUTS)))
-
-
-def room_named(entry_key):
-    """The room key a layer entry piece belongs to: `<file>#rooms#<key>`, or the found layer's `#facts#<family>#<key>`; None for any other."""
-    parts = entry_key.split("#", 3)
-    if len(parts) == 3 and parts[1] == "rooms":
-        return parts[2]
-    if len(parts) == 4 and parts[0] == FOUND and parts[1] == "facts":
-        return parts[3]
-    return None
-
-
-def is_found_fact(entry_key):
-    return entry_key.startswith(FOUND + "#facts#")
-
-
-def space_named(entry_key):
-    parts = entry_key.split("#", 2)
-    if len(parts) == 3 and parts[1] == "spaces":
-        return parts[2]
-    return None
-
-
-def reads_non_fact(kind, key):
-    return not (kind == "entry" and is_found_fact(key))
-
-
-def space_entry_rooms(tx, entry_key, layouts=None):
-    space = space_named(entry_key)
-    if space is None or tx is None:
-        return None
-    if tx.get("entry", entry_key) is None:
-        return None
-    views = tx.all("layout_room") if layouts is None else layouts
-    members = {key for key, view in views.items() if isinstance(view, dict) and view.get("space") == space}
-    if not members and tx.get("layout_space", space) is None:
-        return None
-    return members
-
-
-def entry_targets(tx, key, catalogue, layouts=None):
-    if is_found_fact(key):
-        return set(), None
-    named = room_named(key)
-    if named is not None:
-        return {catalogue.keys.get(catalogue.room_of_key(named), named)}, None
-    space = space_named(key)
-    if space is not None:
-        members = space_entry_rooms(tx, key, layouts)
-        if members is None:
-            return None, None
-        return {catalogue.keys.get(catalogue.room_of_key(m), m) for m in members}, space
-    return None, None
 
 
 def _facts(rel, facts):
@@ -113,10 +61,10 @@ def _read(rel, project):
     return folk._read(rel, project)
 
 
-def entries(project=PROJECT):
+def entries(project=PROJECT, layers=LAYERS):
     """{entry key: value} of every layer of LAYERS, read through folk._read() (the people step's reader)."""
     out = {}
-    for rel in LAYERS:
+    for rel in layers:
         doc = _read(rel, project)
         for section, v in sorted((doc or {}).items()):
             if section.startswith("_"):
@@ -135,47 +83,23 @@ def entries(project=PROJECT):
     return out
 
 
-class Ingested:
-    """What one ingest read, for the steps of the same transaction: the two loaders' maps, the keys, the readings, the layer documents;
-    `notes` {step: what its compute leaves for its export}."""
-
-    def __init__(self, mm_rr, mm_pm, keys, readings, project):
-        self.mm_rr, self.mm_pm, self.keys, self.readings, self.project = mm_rr, mm_pm, keys, readings, project
-        self.by_key = {k: i for i, k in keys.items()}
-        self.changed, self.counts, self.notes = [], {}, {}
-
-
-def _sync(tx, kind, values, got, by=BY):
-    """Put every value of `kind`, remove the pieces of `kind` not among them; the changed keys go into got.changed."""
+def _sync(tx, kind, values, got, layers=None):
     n = 0
     for key, value in values.items():
-        if tx.put(kind, key, value, by):
+        if tx.put(kind, key, value, BY, fields=kind == "entry" and key.startswith(input_view.LAYOUT_ROOM)):
             got.changed.append((kind, key))
             n += 1
-    for key in tx.keys(kind):
+    previous = tx.keys(kind) if layers is None else (key for rel in layers for key in tx.layer_keys(rel))
+    for key in previous:
         if key not in values:
-            if tx.remove(kind, key, by):
+            if tx.remove(kind, key, BY, fields=kind == "entry" and key.startswith(input_view.LAYOUT_ROOM)):
                 got.changed.append((kind, key))
                 n += 1
     got.counts[kind] = (len(values), n)
 
 
-def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print, sync=True):
-    """Every input into pieces (the module's kinds), in transaction `tx`. Returns an Ingested; its `changed` [(kind, key)] are the
-    pieces whose bytes moved. Prints the counts per kind (pieces, changed). `sync` False (a step under the bake's driver, whose one
-    ingest at the bake's start put the pieces, FEAT.517 F3): the inputs are read for the step, no piece is put."""
-    from bake.inputs import pandora_survey, room_reading
-    from bake.shared import keys as keys_mod
-    from bake.inputs.reading_store import load_readings
-    readings_dir = readings_dir or os.path.join(project, "data", "world", "readings")
-    mm_rr = room_reading.load(map_path)
-    mm_pm = pandora_survey.load_mmapper(map_path)
-    keys = keys_mod.overlay_keys(mm_rr)
-    readings = load_readings(mm_pm, readings_dir)
-    got = Ingested(mm_rr, mm_pm, keys, readings, project)
-    if not sync:
-        say("ingest: read only (the bake's ingest ran at its start)")
-        return got
+def _map(tx, got):
+    keys, map_path = got.keys, got.map_path
     from bake.shared import mapxml
     raw, raw_exits = mapxml.raw_rooms(map_path)
     rooms, exits, cells = {}, {}, collections.defaultdict(list)
@@ -194,9 +118,56 @@ def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print, sync=Tru
     _sync(tx, "room", rooms, got)
     _sync(tx, "exit", exits, got)
     _sync(tx, "cell", {c: sorted(v) for c, v in cells.items()}, got)
-    _sync(tx, "room.rr", {keys[i]: dict(r, id=i) for i, r in mm_rr.items()}, got)
-    _sync(tx, "room.pm", {keys[i]: dict(r, id=i) for i, r in mm_pm.items()}, got)
-    _sync(tx, "reading", {keys[i]: r for i, r in readings.items()}, got)
-    _sync(tx, "entry", entries(project), got)
-    say("ingest: " + ", ".join("%s %d (%d changed)" % (kind, n, c) for kind, (n, c) in got.counts.items()))
+    _sync(tx, "room.rr", {keys[i]: dict(r, id=i) for i, r in got.mm_rr.items()}, got)
+    _sync(tx, "room.pm", {keys[i]: dict(r, id=i) for i, r in got.mm_pm.items()}, got)
+
+MAP_KINDS = ("room", "exit", "cell", "room.rr", "room.pm")
+INPUT_KINDS = MAP_KINDS + ("reading", "entry")
+
+
+def _sources(got):
+    from bake.inputs import hand_layers, pandora_survey, reading_store, room_reading
+    from bake.shared import exit_rule, hand_layer_files, keys, manifest, map_seed, mapxml, vocab
+
+    def code(*modules):
+        return [manifest.code_sha(module.__file__) for module in modules]
+
+    reader = [manifest.code_sha(__file__), manifest.code_sha(input_view.__file__)]
+    mapping = code(pandora_survey, room_reading, exit_rule, keys, map_seed, mapxml, vocab)
+    mapping.append(manifest.file_sha(os.path.join(vocab.DIR, "directions.json")))
+    overlays = code(folk, found_layer, hand_layers, hand_layer_files, overlay_defaults, paths)
+    layers = {}
+    for rel in LAYERS:
+        path = os.path.join(got.project, rel)
+        layers[rel] = manifest.file_sha(path) if os.path.isfile(path) else None
+    readings = {os.path.basename(path): manifest.file_sha(path) for path in room_reading.reading_files([got.readings_dir])}
+    return {"reader": reader, "map_reader": mapping, "layer_reader": overlays, "reading_reader": code(reading_store),
+            "map": map_seed.file_digest(got.map_path), "readings": readings, "layers": layers}
+
+
+def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print, sync=True):
+    """Synchronise the changed source files once. The source receipt commits with their pieces and tombstones."""
+    got = input_view.current(tx, map_path, readings_dir, project)
+    old = got.receipt
+    if not sync:
+        return got
+    now = _sources(got)
+    full = now["reader"] != old.get("reader") or old.get("written") != tx.seqs(INPUT_KINDS)
+    moved = full or now["map_reader"] != old.get("map_reader") or now["map"] != old["map"]
+    if moved:
+        _map(tx, got)
+        got.room_count = len(got.keys)
+    if moved or now["reading_reader"] != old.get("reading_reader") or now["readings"] != old["readings"]:
+        _sync(tx, "reading", {got.keys[i]: r for i, r in got.readings.items()}, got)
+    if full or now["layer_reader"] != old.get("layer_reader"):
+        _sync(tx, "entry", entries(project), got)
+    else:
+        layers = now["layers"]
+        changed = sorted((layers.keys() ^ old["layers"].keys()) | {rel for rel in layers if layers[rel] != old["layers"].get(rel)})
+        if changed:
+            _sync(tx, "entry", entries(project, [rel for rel in changed if rel in layers]), got, layers=changed)
+    if got.counts:
+        now.update(rooms=got.room_count, written=tx.seqs(INPUT_KINDS))
+        tx.db.execute("INSERT OR REPLACE INTO meta VALUES ('input_sources', ?)", (json.dumps(now, sort_keys=True),))
+    say("ingest: " + (", ".join("%s %d (%d changed)" % (kind, n, c) for kind, (n, c) in got.counts.items()) or "no source changes"))
     return got

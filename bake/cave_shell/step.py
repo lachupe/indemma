@@ -24,6 +24,7 @@ from bake.shared import call_cache, code_ran
 from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, surface, tone, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
+from bake.cave_shell.frame_rule import under_rock
 
 
 WAVES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "cave_shell_waves.json")
@@ -31,13 +32,6 @@ PILOT = os.path.join(os.path.dirname(WAVES), "cave_shell_pilot.json")
 
 
 UNDER_ROCK = "under_rock"
-
-
-def under_rock(frame) -> bool:
-    """Whether every room of a frame (the edge table's `frames` entry) lies under rock: a cavern, a tunnel or water, its sky underground."""
-    rows = list(frame.get("rooms", {}).values())
-    return bool(rows) and not frame.get("vessel") and all(
-        r[8] == "underground" and (r[9] in ("CAVERN", "TUNNEL") or r[9] in room_data.WET_TERRAINS) for r in rows)
 
 
 def wave_frames(path=WAVES, table=None):

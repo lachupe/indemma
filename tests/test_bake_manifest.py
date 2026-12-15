@@ -135,7 +135,7 @@ class Declaration(unittest.TestCase):
 
     def test_every_kernel_native_py_compiles_is_code(self):
         """A C++ kernel counts like a C one: an edit of mountain_kernels.cpp must change every key that holds native.py."""
-        kernels = {os.path.basename(k) for k in manifest.kernels(manifest.code_files("world_bake"))}
+        kernels = {os.path.basename(k) for k in manifest.kernels(manifest.code_files("bake.world_bake"))}
         self.assertTrue({"story_sweeps.c", "mountain_kernels.cpp"} <= kernels, kernels)
 
     def test_a_key_holds_only_the_kernels_its_code_loads(self):
@@ -349,7 +349,7 @@ class RecipeInputOnly(unittest.TestCase):
         self.assertNotIn("data/world/bake.json", manifest.release_commits())
 
     def test_world_json_has_no_clock(self):
-        with open(os.path.join(ROOT, "tools", "world_bake.py")) as handle:
+        with open(os.path.join(ROOT, "bake/world_bake.py")) as handle:
             self.assertNotIn('"timings": timings', handle.read())
 
 

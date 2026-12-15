@@ -12,21 +12,19 @@ The room's land shape and rock (FEAT.289) are read here and nowhere else in the 
                    (a room the land reading never read: its stated or implied rr-6 verdict through land_fields.EARLIER_FORM)
   rock(room)       the lc-3 rock family (land_fields.ROCK_FAMILY: granite, limestone, chalk ...), or None
   rock_row(room)   {"v", "tint", "conf", "src"}: src "lc-3", or "words" (a room never read: limestone/chalk or sandstone in its words)
-The compiled room_land row carries both (tools/land_sides.py room_rows()); the bake reads them there (bake/planes/face_kinds.py).
+The compiled room_land row carries both (bake/surface/land_sides.py room_rows()); the bake reads them there (bake/planes/face_kinds.py).
 """
 import glob
 import gzip
 import json
 import os
-import sys
 from typing import NamedTuple
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.inputs import sky as room_sky  # noqa: E402
 from bake.shared import words  # noqa: E402
-import land_fields  # noqa: E402
+from bake.surface import land_fields  # noqa: E402
 
 ROOT = store_paths.ROOT
 READINGS = os.path.join(ROOT, 'data', 'world', 'readings')

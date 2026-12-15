@@ -282,7 +282,7 @@ def main(argv=None):
     ap.add_argument('--show', default='', help='XML ids (comma-separated) whose line, or its absence, to print')
     a = ap.parse_args(argv)
     if not a.map:
-        import world_bake
+        from bake import world_bake
         a.map = world_bake.default_map()
     mm = rr.load(a.map)
     keys, _ = rr.by_key(mm)

@@ -33,12 +33,13 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import pickle
 import time
 
 import numpy as np
 
-from bake.shared import piece_runner
+from bake.shared import common, piece_runner
 from bake.shared.dirty import ALL, Dirty
 
 VIEW, FIRST, PLAN, LAID = "side_view", "side_first", "side_plan", "side_laid"
@@ -302,10 +303,19 @@ class Memo:
         self.land_sign = {}
         self._models = None
         self._retired = []
+        scratch = common.env("BAKE_STEP_SCRATCH")
+        self.portal = None
+        if scratch and os.path.isfile(os.path.join(scratch, "portal_change.json")):
+            with open(os.path.join(scratch, "portal_change.json")) as handle:
+                self.portal = json.load(handle)["frame"]
 
     def view(self, c):
         """Puts every view piece (side_view), then reads the side_first step's dirty set from them."""
         from bake.side_pieces import side_bodies as sb, side_canopy as cn, side_pieces as sp
+        if self.portal:
+            self.land_sign = {key: value for key, value in self.store_rows(K_LAND).items() if value is not None}
+            self.report["global_tables"] = ["retained for " + self.portal]
+            return
         world, ground = c.world, c.ground
         from bake.side_pieces import side_kits as sk
         extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)]}
@@ -356,7 +366,12 @@ class Memo:
             self.report["dirty_by"][d.step] = "all (global piece changed)"
             return set(keys)
         land, wt, own = set(moved[K_LAND]), set(moved[K_WORLD]), set(moved[K_KEY])
-        out = {k for k in keys if k in own or self.deps[k][0] & land or self.deps[k][1] & wt}
+        if not land and not wt:
+            out = own.intersection(keys)
+        elif self.portal:
+            out = set(keys)
+        else:
+            out = {k for k in keys if k in own or self.deps[k][0] & land or self.deps[k][1] & wt}
         self.report["dirty_by"][d.step] = {"keys": len(own), "land_tiles": len(land), "world_tiles": len(wt), "dirty": len(out)}
         return out
 

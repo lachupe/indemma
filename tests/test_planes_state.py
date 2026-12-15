@@ -13,7 +13,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(HERE, "..", "bake", "planes", "planes_faces.py")
 # the planes stage's callers of planes_faces' functions (as names inside it, as pf.NAME outside)
-CALLERS = [SOURCE, os.path.join(HERE, "..", "tools", "planes_faces_stage.py"), os.path.join(HERE, "..", "bake", "planes", "planes_region.py")]
+CALLERS = [SOURCE, os.path.join(HERE, "..", "bake/planes/planes_faces_stage.py"), os.path.join(HERE, "..", "bake", "planes", "planes_region.py")]
 
 # module-level mutable bindings still allowed (the stage's facts: S3)
 STATE_ALLOWED = set()

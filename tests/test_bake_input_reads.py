@@ -16,7 +16,7 @@ from bake import bake_inputs  # noqa: E402
 
 
 TOP = "*"
-ENTRY = "world_bake"
+ENTRY = "bake.world_bake"
 
 
 def named_paths(statements):

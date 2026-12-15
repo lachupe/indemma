@@ -20,10 +20,10 @@ vantage  rooms whose words say a `drop` (counted only, Fable R5): `strong` when 
 import collections
 import math
 
-import land_hills
-import land_world
-from land_world import LETTER_OF, features, form, is_outdoor, verdict
-from bake.shared import lexicon  # noqa: E402 (land_world puts the project on the path)
+from bake.surface import land_hills
+from bake.surface import land_world
+from bake.surface.land_world import LETTER_OF, features, form, is_outdoor, verdict
+from bake.shared import lexicon
 
 CREST_LANDFORMS = ('ridge',)       # land_world.form() words
 HALF_PLAIN, HALF_BROAD = 4.0, 6.0        # units past the walk tube (R4: plain ridge 8 wide, broad 12)

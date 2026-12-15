@@ -16,6 +16,34 @@ from bake.shared import manifest, paths  # noqa: E402
 from bake.shared import store as store_mod  # noqa: E402
 
 
+class Readers(unittest.TestCase):
+    def test_index_follows_replacement_deletion_and_rollback_without_scanning(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = store_mod.Store(os.path.join(folder, "pieces.sqlite"))
+            self.addCleanup(store.close)
+            with store.tx() as tx:
+                tx.put("reads", "one", ["old", "missing"], "a")
+                tx.put("reads", "two", ["old"], "a")
+                tx.refresh_index("reads", lambda value: value)
+                self.assertEqual(tx.readers("reads", {"old"}), {"one", "two"})
+            with self.assertRaises(InterruptedError), store.tx() as tx:
+                tx.remove("reads", "one", "a")
+                tx.refresh_index("reads", lambda value: value)
+                raise InterruptedError
+            with store.tx() as tx:
+                self.assertEqual(tx.readers("reads", {"missing"}), {"one"})
+                tx.put("reads", "one", ["new"], "a")
+                tx.remove("reads", "two", "a")
+                seen = []
+                tx.refresh_index("reads", lambda value: seen.append(value) or value)
+                self.assertEqual(seen, [["new"]])
+                self.assertEqual(tx.readers("reads", {"new"}), {"one"})
+                self.assertEqual(tx.readers("reads", {"missing", "old"}), set())
+            with store.tx() as tx:
+                tx.refresh_index("reads", mock.Mock(side_effect=AssertionError))
+                self.assertEqual(tx.readers("reads", {"new"}), {"one"})
+
+
 class RecipeWriters(unittest.TestCase):
     def test_every_step_name_is_a_recipe_writer(self):
         names = [ingest.BY, "verify", "verify.sheet", "planes.land.join.banks", "land.land.trial-a", "solve_regions.land.real"]

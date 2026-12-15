@@ -3,23 +3,21 @@ bake/edges/edge_pieces.py kind edge_land) answered by THIS bake's stage-1 land, 
 
     python3 -m bake.edge_land.transform_edge_land --map=M --stage=S [--store=P]
 
-A river's bank, the land and the sea at a cell are read from the store's `side_bank` and `land_cells` pieces of stage S
-(bake/edge_land/answers.py) every run (the `land_surface.<stage>` pieces give the box); a rock face is the layout's on that land
-(faces_of(): the 6e layout in Python), laid out only when the face questions, the land, the props, the people, the front stairs or the
-code moved (faces_key(); piece ASKED/"faces"). The answers are pieces of kind `land_answer` (question -> answer): the change log names
-the questions whose answer moved, and the records they pick are the only ones that change (answered_edges.pick()).
+An edge whose alternatives changed can ask the same questions. Reuse those answers without loading the map, the land
+or the other edges. An edit confined to non-realised rooms of an unchanged local frame uses the same land. The question
+itself includes the local face decision. A new question, a change to the frame or land, or incomplete history requires a
+fresh decision. Answers, the question lists, membership, counts and the cursor commit together.
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
 import sys
 
 from bake.edge_land import land_cells_step, side_banks
 from bake.edges import edge_pieces
+from bake.inputs import input_view
 from bake.edge_land import answers as land_answers
-from bake.edge_land.answered_edges import ANSWER, ASKED, FACES, NoAlternative, UnlistedAnswer, answered
+from bake.edge_land.answered_edges import ANSWER, ASKED, FACES, NoAlternative, UnlistedAnswer, pick
 from bake.edges import land_ask
 from bake.layout_rooms import kinds as layout_kinds, stair_pieces
 from bake.people import people_pieces
@@ -30,11 +28,13 @@ from bake.layout_py import world_surface
 from bake.shared import land_surface_pieces
 
 NAME = "edge_land"
+FACE_INPUTS = "edge_land.inputs"
 
 
 def inputs(stage):
-    return edge_pieces.KINDS + (land_cells_step.kind(stage), side_banks.kind(stage), land_surface_pieces.kind(stage),
-                                props_kinds.ROOM, people_pieces.KIND, layout_kinds.STAIR)
+    return ("room", "cell", "exit", "entry", layout_kinds.OUTPUT, layout_kinds.SPACE, layout_kinds.STOREY, layout_kinds.LAND, layout_kinds.ELEVATION,
+            "edge", edge_pieces.LAND, edge_pieces.TABLE, land_cells_step.kind(stage), side_banks.kind(stage),
+            land_surface_pieces.kind(stage), props_kinds.ROOM, people_pieces.KIND, layout_kinds.STAIR)
 
 
 class AnswersFailed(Exception):
@@ -44,43 +44,107 @@ class AnswersFailed(Exception):
 
 
 def faces_of(questions, map_path, land, props, people, front):
-    """{question: answer} of the face questions on stage 1's land `land`: the 6e layout on it (transform_layout_rooms.land_step) asked
+    """{question: answer} of the face questions on stage 1's land `land`: the 6e layout on it (solve.land_step) asked
     whether each side shows a raised face (answers.faces)."""
     if not questions:
         return {}
-    from bake.layout_rooms import transform_layout_rooms
-    state = transform_layout_rooms.land_step("6e", map_path, land, props, people, front).state
+    from bake.layout_rooms import solve
+    state = solve.land_step("6e", map_path, land, props, people, front).state
     return land_answers.faces(state.catalogue, state.overlay, state.layout, questions)
 
 
-def piece_sums(held):
-    return {key: hashlib.sha256(data).hexdigest() for key, data in sorted(held.items())}
-
-
-def props_sums(held):
-    """{room key: sha256} of the props pieces' bytes ({key: bytes}); raises NoProps where there is none (the props step has not run)."""
-    if not held:
-        raise props_pieces.NoProps("the store holds no props pieces: run the props step")
-    return piece_sums(held)
-
-
-def faces_key(data, map_path, land, questions, props, people, stairs):
-    """What the face answers are answers of: the step's tables (manifest.step_data(); a change of its code empties the held answers, Dirty), the bake's input sums with the map's, the land's content
-    (land.sums()), the props, people and front-stairs pieces the rooms are laid out with, and the face questions."""
+def faces_key(reader, stage, map_path, ingested):
     from bake.shared import manifest
-    from bake import bake_inputs
-    return manifest.key({"data": data, "inputs": bake_inputs.input_sums({"map": map_path}), "land": land.sums(),
-                         "props": props, "people": people, "stairs": stairs, "questions": questions})
+    versions = reader.seqs([kind for kind in inputs(stage) if kind not in ("edge", edge_pieces.LAND, "entry", layout_kinds.OUTPUT)])
+    sources = {}
+    if not ingested:
+        import os
+        from bake.shared import map_seed, overlay_defaults
+        from bake.shared.common import PROJECT
+        sources["map"] = map_seed.file_digest(map_path)
+        for rel in overlay_defaults.DEFAULTS:
+            path = os.path.join(PROJECT, rel)
+            sources[rel] = manifest.file_sha(path) if os.path.isfile(path) else None
+    return manifest.key({"data": manifest.step_data(NAME), "sources": sources, "versions": versions})
 
 
-def run_step(store, map_path, stage, say=print, ask=None):
-    """One run: the edge step's table from its pieces; the bank, land and sea answers read from the `side_bank` and `land_cells` pieces of `stage`; the face answers read
-    back when faces_key() is the kept one and every face question is held, else answered by `ask` (faces_of()); the answers and
-    the key put as pieces with the cursor in one transaction. Returns its counts."""
+def local_frame(view):
+    return view.get("frame") if view and view.get("realised") is False else None
+
+
+def local_moves(d, reader):
+    """Only placement inside the same unbuilt frames. Both sides of the edit must be known."""
+    moved = set(d.keys(layout_kinds.OUTPUT))
+    for key in d.keys("entry"):
+        if not key.startswith(input_view.LAYOUT_ROOM) or reader.changed_fields("entry", key, d.cursor) != {"local"}:
+            return False
+        moved.add(input_view.room_named(key))
+    for key in moved:
+        frame = local_frame(reader.get(layout_kinds.OUTPUT, key))
+        if not frame or frame != reader.get(FACE_INPUTS, "local/" + key):
+            return False
+    return bool(moved)
+
+
+def alternate(reader, edge, entry, answers):
+    chosen = pick(entry, answers)
+    if chosen is None:
+        return False
+    record, _ = chosen
+    source = reader.get("edge", edge)
+    if not source or source["key"] != record["key"]:
+        raise NoAlternative("edge_land: %s answered as %s" % (edge, record["key"]))
+    return True
+
+
+def reuse(d, reader, context, say):
+    """A changed alternative can ask the same questions. Recheck that edge alone against its answers."""
+    old = reader.get(FACE_INPUTS, FACES)
+    if d.all or not old or old["context"] != context or not reader.get(ASKED, FACES):
+        return
+    if d.keys("entry") or d.keys(layout_kinds.OUTPUT):
+        if not d.keys("entry") or not local_moves(d, reader):
+            return
+    changes = {}
+    counts = old["counts"]
+    pending = set(d.keys("edge")) | set(d.keys(edge_pieces.LAND))
+    for edge in pending:
+        entry = reader.get(edge_pieces.LAND, edge)
+        saved = reader.get(FACE_INPUTS, "edge/" + edge)
+        if not entry and not saved:
+            continue
+        if not entry or not saved or entry["questions"] != saved[0]:
+            return
+        answers = {q: reader.get(ANSWER, q) for q in saved[0]}
+        if None in answers.values():
+            return
+        chosen = alternate(reader, edge, entry, answers)
+        if chosen != saved[1]:
+            changes[edge] = (saved[0], chosen)
+            counts["answered"] += 1 if chosen else -1
+    for edge, record in changes.items():
+        d.put(FACE_INPUTS, "edge/" + edge, record)
+    if changes:
+        d.put(FACE_INPUTS, FACES, old)
+    d.done()
+    say("edge_land: %d changed question lists checked, no land or face queries" % len(pending))
+    return dict(counts, moved=0, read_back=True, visited=len(pending))
+
+
+def run_step(store, map_path, stage, say=print, ask=None, *, ingested=False):
+    """Use queued alternatives before loading a map, terrain, or all the questions."""
     from bake.inputs import room_reading
     from bake.shared import keys as keys_mod
     from bake.shared.dirty import Dirty
     from bake.shared.store import canon, load
+    reader = store.reader()
+    if reader.get(edge_pieces.TABLE, "meta") is None:
+        raise SystemExit("edge_land: the store holds no edge table (run bake/edges/transform_edges.py first)")
+    d = Dirty(NAME, inputs(stage), store=store)
+    context = faces_key(reader, stage, map_path, ingested)
+    result = reuse(d, reader, context, say)
+    if result is not None:
+        return result
     mm = room_reading.load(map_path)
     keys = {str(i): k for i, k in keys_mod.overlay_keys(mm).items()}
     reader = store.reader()
@@ -88,12 +152,8 @@ def run_step(store, map_path, stage, say=print, ask=None):
     meta = land.read_json("world.json")
     if not world_surface.fits_rooms(meta, mm):
         raise world_surface.NoLand("land at store:land_surface.%s does not fit this map" % stage)
-    d = Dirty(NAME, inputs(stage), store=store)
-    pieces = {(kind, key): load(data) for kind in edge_pieces.KINDS for key, data in d.all_bytes(kind).items()}
-    if not pieces:
-        raise SystemExit("edge_land: the store holds no edge table (run bake/edges/transform_edges.py first)")
-    table = json.loads(edge_pieces.join(pieces, keys))
-    questions = sorted({q for entry in table["land_if"].values() for q in entry["questions"]})
+    entries = reader.all(edge_pieces.LAND)
+    questions = sorted({q for entry in entries.values() for q in entry["questions"]})
     faces = [q for q in questions if land_answers.kind_of(q) == land_ask.FACE]
     asked_of_land = [q for q in questions if land_answers.kind_of(q) != land_ask.FACE]
     if asked_of_land:
@@ -103,22 +163,21 @@ def run_step(store, map_path, stage, say=print, ask=None):
     else:
         answers = {}
     held = d.all_bytes(ANSWER)
-    from bake.shared import manifest
-    people = people_pieces.doc_of(reader)
-    front = stair_pieces.ids_of(reader, {k: i for i, k in keys.items()})
-    props = d.all_bytes(props_kinds.ROOM)
-    key = canon(faces_key(manifest.step_data(NAME), map_path, land, faces, props_sums(props),
-                          piece_sums(d.all_bytes(people_pieces.KIND)), piece_sums(d.all_bytes(layout_kinds.STAIR))))
-    read_back = not d.all and d.get_bytes(ASKED, FACES) == key and all(q in held for q in faces)
+    before = reader.get(FACE_INPUTS, FACES)
+    read_back = bool(not d.all and before and before["context"] == context and not d.keys("entry")
+                     and not d.keys(layout_kinds.OUTPUT) and all(q in held for q in faces))
     if read_back:
         answers.update({q: load(held[q]) for q in faces})
-    elif faces:
-        loaded_props = {k: load(v) for k, v in props.items()}
-        answers.update(ask(faces, map_path, land, loaded_props) if ask else faces_of(faces, map_path, land, loaded_props, people, front))
+    else:
+        people = people_pieces.doc_of(reader)
+        front = stair_pieces.ids_of(reader, {k: i for i, k in keys.items()})
+        props = props_pieces.rooms_of(reader)
+        if faces:
+            answers.update(ask(faces, map_path, land, props) if ask else faces_of(faces, map_path, land, props, people, front))
     missing = [q for q in questions if q not in answers]
     if missing:
         raise AnswersFailed(missing)
-    d.put(ASKED, FACES, key)
+    d.put(ASKED, FACES, canon(True))
     moved = 0
     for q in questions:
         data = canon(answers[q])
@@ -128,13 +187,27 @@ def run_step(store, map_path, stage, say=print, ask=None):
     for q in set(held) - set(questions):
         d.remove(ANSWER, q)
         moved += 1
-    _resolved, changed = answered(table, answers)
+    changed = 0
+    stale = set(reader.keys(FACE_INPUTS)) - {FACES}
+    for edge, entry in entries.items():
+        chosen = alternate(reader, edge, entry, answers)
+        changed += chosen
+        stale.discard("edge/" + edge)
+        d.put(FACE_INPUTS, "edge/" + edge, [entry["questions"], chosen])
+    for key, view in reader.all(layout_kinds.OUTPUT).items():
+        frame = local_frame(view)
+        if frame:
+            stale.discard("local/" + key)
+            d.put(FACE_INPUTS, "local/" + key, frame)
+    for key in stale:
+        d.remove(FACE_INPUTS, key)
+    counts = dict(asked=len(entries), questions=len(questions), faces=len(faces), answered=changed)
+    d.put(FACE_INPUTS, FACES, dict(context=context, counts=counts))
     d.done()
     say("edge_land: %d records asked the land (%d questions, %d faces %s, %d answers moved); %d answered other than no land -> store" % (
-        len(table["land_if"]), len(questions), len(faces), "read back" if read_back or not faces else "laid out", moved,
-        len(changed)))
-    return {"asked": len(table["land_if"]), "questions": len(questions), "faces": len(faces), "moved": moved, "answered": len(changed),
-            "read_back": read_back}
+        len(entries), len(questions), len(faces), "read back" if read_back or not faces else "laid out", moved,
+        changed))
+    return dict(counts, moved=moved, read_back=read_back, visited=len(entries))
 
 
 def main(argv=None):
@@ -142,13 +215,14 @@ def main(argv=None):
     parser.add_argument("--map", required=True)
     parser.add_argument("--stage", required=True, help="the stage of the land's pieces: land (stage 1's), world (the shipped land's)")
     parser.add_argument("--store", default=None)
-    from bake.layout_rooms import transform_layout_rooms
-    transform_layout_rooms.seeded(argv)
+    parser.add_argument("--ingested", action="store_true", help="use the release ingestion cursor for the map and overlay layers")
+    from bake.layout_rooms import solve
+    solve.seeded(argv)
     a = parser.parse_args(argv)
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        run_step(store, a.map, a.stage)
+        run_step(store, a.map, a.stage, ingested=a.ingested)
     except (AnswersFailed, NoAlternative, UnlistedAnswer, land_answers.NotAQuestion, NoLand, NoBanks, world_surface.NoLand,
                 props_pieces.NoProps, people_pieces.NoPeople, stair_pieces.NoStairs, LookupError) as error:
         print("edge_land: %s; nothing put, no file written" % error, file=sys.stderr)

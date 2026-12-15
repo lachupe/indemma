@@ -19,7 +19,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
 from bake.facts import terrain_facts as tf  # noqa: E402
-import world_bake  # noqa: E402
+from bake import world_bake  # noqa: E402
+
 def room(name, terrain, x, y, exs, server, desc=""):
     return dict(name=name, desc=desc, area="A", server=server, terrain=terrain, x=x, y=y, z=0,
                 ex={d: t[0] for d, t in exs.items()}, exs=exs, xf={d: set() for d in exs})

@@ -147,10 +147,9 @@ def street(f, rid):
     return False
 
 
-def town_under(f, rid):
+def town_under(f, rid, offset=1):
     layout = f.layout
-    cell = ml.cell_of(layout, rid)
-    return [other for other in rect_index.near_point(layout, ml.centre_of(layout, rid), OVER_TOWN_CELLS, ml.frame_of(layout, rid), cell[2] - 1)
+    return [other for other in rect_index.near_point(layout, ml.centre_of(layout, rid), OVER_TOWN_CELLS, ml.frame_of(layout, rid), ml.storey_of(layout, rid) - offset)
             if not ml.realised(layout, other) and street(f, other) and f.sky(other) == sky_mod.OPEN]
 
 
@@ -175,6 +174,13 @@ def over_town(f, frame, storey, depth=0):
             continue
         if town_under(f, rid):
             return True
+        for foot in ml.of_room(layout, rid, "down"):
+            if ml.frame_of(layout, foot) != frame or ml.storey_of(layout, foot) != storey - 1:
+                continue
+            if ml.realised(layout, foot) or ml.deathtrap(layout, foot) or f.sky(foot) == sky_mod.UNDERGROUND:
+                continue
+            if rid in ml.of_room(layout, foot, "up") and town_under(f, foot, offset=0):
+                return True
         for under in rect_index.below(layout, rid):
             lower = str(under)
             if ml.realised(layout, lower) or f.sky(lower) == sky_mod.UNDERGROUND:

@@ -649,7 +649,7 @@ def blend_blocks(C, results, old, pieces, say):
 
 def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     """build() up to the ledges' notch, which nothing before it reads: the state the rest of build() goes on from (FEAT.107)."""
-    pieces = surface_pieces.Pieces(keep.get("store")) if keep and mode == "release" else None
+    pieces = surface_pieces.Pieces(keep.get("store"), calculation=__file__) if keep and mode == "release" else None
     C = constraint_pieces.constraints(inputs, workers, say, "surface", pieces)
     pairs = C.pairs
     C.cache_dir = cache

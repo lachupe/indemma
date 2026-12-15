@@ -6,6 +6,22 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — A local room move with unchanged terrain can reuse the Land and World calculations.
+
+## 2026-12-15 — A local room edit has less layout work and an unchanged output can now stop a change to the people calculation.
+
+## 2026-12-15 — A local move in an independent portal frame now sends only the affected room views to the next bake step.
+
+## 2026-12-15 — Room tiles follow room changes and update both the old and new tile when a room moves.
+
+## 2026-12-15 — Static prop plans use the same positions and angles as rooms rebuilt during play.
+
+## 2026-12-15 — Room tiles now carry pinned prop poses and approach and corner choices for lamps and other scenery.
+
+## 2026-12-15 — Keep the original kit wall choices and mounting widths in the side index.
+
+## 2026-12-15 — Load baked wall and tile information directly when entering the world.
+
 ## 2026-12-15 — Message rules can replace or silence tell sounds and play a notification once for an incoming line.
 
 ## 2026-12-15 — Current sessions show their agent and available model beside the session name.
@@ -280,19 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 the package's kept bake; refused, naming the step, when earlier code changed).
 
 ## 2026-12-10 — The far land ships with the game (baked far levels); the land shader fits 16 textures on every renderer.
-
-## 2026-12-10 — The HUD's action buttons, fight line and log redraw only when what they show changes, which takes several milliseconds off every frame.
-
-## 2026-12-10 — The game's link to MUME now reads and answers MUME on its own thread, so a slow or frozen frame no longer stalls the network or typed commands, and new output reaches the Log first thing in the next frame.
-
-## 2026-12-10 — Rooms near you are built in small pieces spread over frames, your own room first, so walking stays smooth while the world fills in; the distant map stands in for a room until its walls are up.
-
-## 2026-12-10 — The Laptop and Minimum presets draw less as the view zooms out: small props drop out by their size on screen, no extra trees are added far off, trees turn simple sooner and less ground cover is laid.
-
-## 2026-12-10 — Weak laptops draw less around you: on the laptop and minimum presets the window of fully built rooms is 5 cells, filled nearest first, and the forest and side fillers reach only as far as DrawReach allows; beyond the window a far ring of simple shapes stands in for distant rooms, so the horizon stays without their full cost.
-
-## 2026-12-10 — The game loads much faster and needs about 3.5 GB less memory: the baked room and edge tables are read one row at a time instead of held whole (load stage 38.6 s to 5.1 s, memory after a load 9.1 GB to 5.6 GB on the test machine).
-
-## 2026-12-10 — The game reads the baked layout from a row file: ground records one room at a time, no whole-map tree at load.
-
-## 2026-12-10 — Ways up and down stand inside their rooms again, yard gates fit their openings and paths past a corner lie on the ground.

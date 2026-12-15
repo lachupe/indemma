@@ -5,7 +5,7 @@ form `fall`). The partner is found by up/down first (a room above or below: the 
 then by a horizontal neighbour the room reads `--` toward that has water, else there is none and the fall keeps the side
 the water runs to (`partner: null`, `side`). Fall rooms joined by a partner are one object.
 """
-from land_world import LETTER_OF, feature_value, features, verdict
+from bake.surface.land_world import LETTER_OF, feature_value, features, verdict
 
 FALL_WORDS = ('waterfall', 'falls', 'cascade', 'cataract', 'chute')
 SIDES = {'north': 'n', 'east': 'e', 'south': 's', 'west': 'w'}

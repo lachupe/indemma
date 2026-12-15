@@ -2,6 +2,7 @@
 piece for the whole map and the producer schema a reader refuses an older one by."""
 from __future__ import annotations
 
+NAME = "layout_rooms"
 OUTPUT = "layout_room"
 SPACE = "layout_space"
 STAIR = "layout_stair"

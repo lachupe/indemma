@@ -35,7 +35,7 @@ class StepKind(unittest.TestCase):
         self.assertFalse(water_model.is_fall({"drop": 5.0, "named": False, "across": False}))
 
     def test_no_other_module_keeps_the_numbers(self):
-        for path in ("bake/water/water_bake.py", "bake/tools/water_spikes.py", "bake/water/water_spikes.py", "bake/tools/landmarks.py", "tools/planes_faces_stage.py"):
+        for path in ("bake/water/water_bake.py", "bake/tools/water_spikes.py", "bake/water/water_spikes.py", "bake/tools/landmarks.py", "bake/planes/planes_faces_stage.py"):
             with open(os.path.join(ROOT, path)) as handle:
                 text = handle.read()
             for line in text.splitlines():
@@ -79,7 +79,7 @@ class Shipped(unittest.TestCase):
         # does not have; every step writer takes the drop from water_model.step_drop and the kind from step_kind
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
         stray = []
-        for name in (os.path.join("bake", "water", "water_bake.py"), os.path.join("bake", "planes", "planes_faces.py"), os.path.join("tools", "planes_faces_stage.py")):
+        for name in (os.path.join("bake", "water", "water_bake.py"), os.path.join("bake", "planes", "planes_faces.py"), os.path.join("bake/planes/planes_faces_stage.py")):
             with open(os.path.join(root, name)) as handle:
                 text = handle.read()
             stray += ["%s: %s" % (name, m) for m in re.findall(r'"drop": round\(drop[^)]*\)|drop < 0\.3 else', text)]

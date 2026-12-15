@@ -7,25 +7,25 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from bake.surface import land_compile  # noqa: E402
 import land_calib  # noqa: E402
-import land_edges  # noqa: E402
-import land_falls  # noqa: E402
-import land_heights  # noqa: E402
-import land_hills  # noqa: E402
-import land_names  # noqa: E402
+from bake.surface import land_edges  # noqa: E402
+from bake.surface import land_falls  # noqa: E402
+from bake.surface import land_heights  # noqa: E402
+from bake.surface import land_hills  # noqa: E402
+from bake.surface import land_names  # noqa: E402
 from bake.shared import lexicon  # noqa: E402
-import land_patch  # noqa: E402
+from bake.surface import land_patch  # noqa: E402
 import land_report  # noqa: E402
-import land_sides  # noqa: E402
-import land_trench  # noqa: E402
-import land_world  # noqa: E402
-from land_world import Room  # noqa: E402
+from bake.surface import land_sides  # noqa: E402
+from bake.surface import land_trench  # noqa: E402
+from bake.surface import land_world  # noqa: E402
+from bake.surface.land_world import Room  # noqa: E402
 
 OPP = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e', 'u': 'd', 'd': 'u'}
 
 
 def land_of(landform, sides=None):
     """The land reading entry of a made-up room: its landform (an rr-6 word is taken through the merge's map) as the lc-3 form."""
-    import land_fields
+    from bake.surface import land_fields
     word = land_fields.EARLIER_FORM.get(landform, landform)
     return {'form': [word if word in land_fields.FORM else 'unknown', 0.7, None], 'sides': sides or {}}
 
@@ -77,6 +77,11 @@ class Heights(unittest.TestCase):
     def test_perch_is_a_deck_above_its_parent(self):
         rooms = world({1: ('Ground', 'plain', [], None), 2: ('Deck', 'plain', [], None)}, [(1, 'u', 2)])
         self.assertEqual(land_heights.perches(rooms), {2: {'parent': 1, 'gap_m': 4.6, 'kind': 'deck'}})
+
+    def test_perch_uses_the_recorded_tree_verdict(self):
+        rooms = world({1: ('Ground', 'plain', [], None), 2: ('Crown', 'plain', [], None)}, [(1, 'u', 2)])
+        rooms[2].reading["verdicts"]["up_a_tree"] = [True, "high in a tree"]
+        self.assertEqual(land_heights.perches(rooms)[2]["kind"], "crown")
 
     def test_flat_gap_pairs_count_equal_z(self):
         rooms = world({1: ('a', 'plain', [], None), 2: ('b', 'plain', [], None)}, [(1, 'u', 2)], z={1: 0, 2: 0})

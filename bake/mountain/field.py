@@ -1011,7 +1011,7 @@ class MountainField:
         d = None
         if pieces is not None:
             from bake.shared.dirty import Dirty
-            d = Dirty(STEP, [], store=pieces.get("store"))
+            d = Dirty(STEP, [], store=pieces.get("store"), calculation=__file__)
         kept_pieces = d.kept_bytes(KIND) if d is not None else {}
         live = set()
         if M is not None:

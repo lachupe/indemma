@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import sys
+import uuid
 import zlib
 
 from bake.far import far_levels_file as flf
@@ -91,9 +92,13 @@ def recipe_writer(by):
 
 def begin(map_path, work, out, readings=None):
     from bake.inputs import ingest
+    from bake import step_folders
+    fresh = not os.path.isdir(work) or not os.listdir(work)
     store = _store()
     try:
         with store.tx() as tx:
+            tx.db.execute("INSERT OR IGNORE INTO meta VALUES ('store_id', ?)", (uuid.uuid4().hex,))
+            meta = dict(tx.db.execute("SELECT name, value FROM meta WHERE name IN ('store_id','last_good')"))
             dropped = tx.drop_orphan_kinds(recipe_writer)
             ingest.ingest(tx, map_path, readings)
             tx.db.execute("INSERT OR REPLACE INTO meta VALUES ('bake_begin', ?)", (tx.seq,))
@@ -101,7 +106,9 @@ def begin(map_path, work, out, readings=None):
     finally:
         store.close()
     os.makedirs(os.path.join(work, ".store"), exist_ok=True)
-    paths.write_json(os.path.join(work, ".store", "begin.json"), {"seq": seq, "map": map_path, "out": out})
+    paths.write_json(os.path.join(work, ".store", "begin.json"), {"seq": seq, "map": map_path, "out": out, "store": meta["store_id"]})
+    if fresh and meta.get("last_good"):
+        step_folders.inherit(work, meta["last_good"])
     print("store: bake begins at seq %d (%s)" % (seq, store_path()))
     if dropped:
         print("store: dropped %d kinds no recipe step writes: %s" % (len(dropped), ", ".join(dropped)))
@@ -115,7 +122,7 @@ def end(work, label=None):
     try:
         rows = store.db.execute("SELECT kind, by, old_hash IS NULL, new_hash IS NULL, COUNT(*) FROM journal WHERE seq>=? "
                                 "GROUP BY kind, by, old_hash IS NULL, new_hash IS NULL", (seq,)).fetchall()
-        live = store.reader().live_counts()
+        live = store.reader().live_counts(row[0] for row in rows)
         late_ingest = store.db.execute("SELECT COUNT(*) FROM journal WHERE seq>? AND by='ingest'", (seq,)).fetchone()[0]
     finally:
         store.close()

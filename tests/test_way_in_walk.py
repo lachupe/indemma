@@ -19,7 +19,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.shared import exit_rule, paths  # noqa: E402
 from bake.inputs import room_reading as rr  # noqa: E402
-from room_planes import WALK_CAP  # noqa: E402
+from bake.planes.room_planes import WALK_CAP  # noqa: E402
 
 HEIGHTS = os.path.join(ROOT, "data", "world", "heights.json")
 FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
@@ -30,7 +30,7 @@ class WallFreed(unittest.TestCase):
     """Rules over synthetic rows (room_planes.wall_freed()): an agreed wall's upper room loses its sides' walk caps, never its way in's."""
 
     def test_a_way_in_keeps_its_cap_under_an_agreed_wall(self):
-        import room_planes
+        from bake.planes import room_planes
         ineq = [("1", "2", -4.6, "walk cap", 1e6), ("1", "9", -4.6, room_planes.WAY_IN_CAP, 1e6), ("9", "1", -4.6, room_planes.WAY_IN_CAP, 1e6),
                 ("3", "4", -4.6, "walk cap", 1e6)]
         kept = room_planes.wall_freed(ineq, {"1"})

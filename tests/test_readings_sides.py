@@ -488,7 +488,7 @@ class Shipped(unittest.TestCase):
 
 
 def _default_map():
-    import world_bake  # noqa: E402  (the map ./run.sh loads: MUME_MAP, else map.conf's adra.xml beside the main checkout)
+    from bake import world_bake  # noqa: E402  (the map ./run.sh loads: MUME_MAP, else map.conf's adra.xml beside the main checkout)
     return world_bake.default_map()
 
 

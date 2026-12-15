@@ -27,7 +27,7 @@ from bake.planes import planes_faces as pf
 from bake.shared import map_seed, paths
 from bake.shared.world_io import WorldFolder
 from bake.surface import surface_bake, surface_io
-from tools import planes_faces_stage, side_kinds
+from bake.planes import planes_faces_stage, side_kinds
 
 
 class CourseLevels(unittest.TestCase):

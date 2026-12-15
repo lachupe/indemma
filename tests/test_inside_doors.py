@@ -51,21 +51,14 @@ class LevelledSpaceDoor(unittest.TestCase):
 
     def test_the_threshold_is_held_at_the_level_not_the_plane(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
-        import room_planes
+        from bake.planes import room_planes
         box = {"west": 0, "east": 9, "south": 0, "north": 9}
         land = np.full((10 * door_sites.FINE, 10 * door_sites.FINE), 14.27)
         rooms_doc = {"r": {"floor": 14.27, "core": [20, 22, 36, 38], "inset": [0, 0, 0, 0]}}
         door = door_sites.doors_of([{"space": "s", "room": "r", "side": "east", "display": "portal", "icon": "waymark", "cells": []}],
                               {"r": (2.0, 4.5, 1.0, 1.0)})
         wet = np.zeros(land.shape, bool)
-        saved = dict(room_planes.LEVELS)
-        room_planes.LEVELS.clear()
-        room_planes.LEVELS["r"] = (12.45, 12.45, None)
-        try:
-            room_planes.write_levels(rooms_doc)
-        finally:
-            room_planes.LEVELS.clear()
-            room_planes.LEVELS.update(saved)
+        room_planes.write_levels(rooms_doc, {"r": (12.45, 12.45, None)})
         self.assertEqual(rooms_doc["r"]["floor"], 12.45)
         self.assertTrue(door_sites.faults(land, box, door, rooms_doc, wet))
         door_sites.hold(land, box, door, rooms_doc, wet)

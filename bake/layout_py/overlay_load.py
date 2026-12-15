@@ -193,12 +193,7 @@ def note_unplaced(unplaced, path, candidate):
 
 
 def layer(target, addition):
-    for group in GROUPS:
-        for key, value in (addition.get(group) or {}).items():
-            existing = copy.deepcopy(target[group].get(key, {}))
-            patch = room_overlay.lay_room_over(existing, value) if group == "rooms" else value
-            room_overlay.merge_patch(existing, patch)
-            target[group][key] = existing
+    room_overlay.layer(target, addition, GROUPS)
 
 
 def note_layer(index_of, paths, path, index, candidate):
@@ -257,7 +252,7 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
     none edited, the game's overlay included): the MapOverlay object. `found_land` the bound found_land.json (layout_found.read_found_land), kept where found.json is."""
     table_doc = load_json(os.path.join(project, SPACE_IDS))
     table = table_doc["ids"] if isinstance(table_doc, dict) and isinstance(table_doc.get("ids"), dict) else {}
-    merged, under, loaded, found, stamps, unplaced, warnings = empty(), empty(), [], {}, {}, {}, []
+    merged, loaded, found, stamps, unplaced, warnings = empty(), [], {}, {}, {}, []
     index_of, paths = {}, []
     paths_read = shipped(props_path if props is not None else "") if layers is None else layers
     shipped_defaults = frozenset(shipped())
@@ -271,6 +266,8 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
             candidate, stamps = found_layer.load(full, parse=parse_json, part=found_and_stamps)
         else:
             candidate = load_json(full)
+            if isinstance(candidate, dict) and is_found(candidate):
+                candidate, stamps = found_and_stamps(candidate)
         candidate = read_file(candidate, path, table, warnings, props_layer)
         own = path not in shipped_defaults and not props_layer
         if is_found(candidate):
@@ -282,12 +279,11 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
         room_overlay.bind_rooms(candidate, catalogue, own=own)
         bind_spaces(candidate, catalogue, own=own)
         note_unplaced(unplaced, path, candidate)
-        layer(under, candidate)
         note_layer(index_of, paths, path, index, candidate)
         layer(merged, candidate)
         loaded.append(path)
     revalidate(merged, catalogue, warnings)
-    return make_overlay(merged, base=under, warnings=warnings, unplaced=unplaced, sources=loaded,
+    return make_overlay(merged, base=copy.deepcopy(merged), warnings=warnings, unplaced=unplaced, sources=loaded,
                         found=found, found_land=(found_land or {}) if found else {},
                         provenance_index=index_of, provenance_paths=paths, found_stamps=stamps)
 

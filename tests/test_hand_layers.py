@@ -172,7 +172,7 @@ class GoodFiles(Layer):
 
 class ReadingFacts(Layer):
     def readers(self, map_path, reading, hand_path):
-        import room_planes
+        from bake.planes import room_planes
         from bake.land import readings
         yield lambda: readings.load_reading_facts({}, map_path, reading, hand_path, {})
         yield lambda: readings.exit_orders(map_path, reading, hand_path)

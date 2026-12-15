@@ -65,6 +65,7 @@ _STACK = []
 _FILLS = []
 _TOOL = []
 _RUNNER = []
+_DISPATCH = set()
 _ENTRY = []
 IMPORTING = "<frozen importlib._bootstrap"
 
@@ -103,13 +104,17 @@ def runner_files():
         try:
             from bake.shared import step_rows
             found = set()
-            for name in step_rows.runner(step_rows.read(PROJECT)):
+            doc = step_rows.read(PROJECT)
+            dispatch = doc["runner"].get("dispatch", ())
+            for name in step_rows.runner(doc):
                 if name in _ENTRY:
                     continue
                 base = os.path.join(PROJECT, *name.split("."))
                 for path in (base + ".py", os.path.join(base, "__init__.py")):
                     if os.path.isfile(path):
                         found.add(_real(path))
+                        if name in dispatch:
+                            _DISPATCH.add(_real(path))
             _RUNNER.append(frozenset(found))
         finally:
             _MAKING.pop()
@@ -227,14 +232,14 @@ def _stack(frame):
 def _boundary(run, frame):
     """The frame whose call made `frame` (a function that starts) not the code of `run`'s step, None when it is: the outermost frame of an import
     or of the runner (runner_files()) between `frame` and the stack `run` began on. A module's body (import time: its values are the import
-    rule's job, close()) and what a runner function calls (the step's machinery) are not code the record's step ran."""
+    rule's job, close()) and what a runner function calls (the step's machinery) are not code the record's step ran. A dispatcher is excluded itself but invokes the calculation."""
     begun, runner, found = run.begun, runner_files(), None
     frame = frame.f_back
     while frame is not None:
         if frame in begun:
             return found
         path = frame.f_code.co_filename
-        if path.startswith(IMPORTING) or _real(path) in runner:
+        if path.startswith(IMPORTING) or (_real(path) in runner and _real(path) not in _DISPATCH):
             found = frame
         frame = frame.f_back
     return found
@@ -331,13 +336,14 @@ class Run:
     already closed (saw(), a forked worker's spool). `stamps`: each file's (mtime, size) when it joined. `begun`: the stack's frames when it began,
     held while it runs: a function started under it while an import runs is import time."""
 
-    def __init__(self, name, root=ROOTS, spooled=True, boundary=False, callers=True, data=False, release=False):
+    def __init__(self, name, root=ROOTS, spooled=True, boundary=False, callers=True, data=False, release=False, calculation=None):
         self.name = name
         self.data = {}
         self.filling = data
         self.boundary = boundary
         self.release = release
         self.callers = callers
+        self.calculation = calculation
         self.root = tuple(_real(base) for base in roots(root))
         self.under = tuple(base + os.sep for base in self.root)
         self.files = set()
@@ -354,12 +360,18 @@ class Run:
         self.resumers = []
 
     def __enter__(self):
+        frames = _stack(sys._getframe(1))
+        first = 0
+        if self.calculation is not None:
+            path = _real(self.calculation)
+            first = next((i for i in reversed(range(len(frames))) if _real(frames[i].f_code.co_filename) == path), None)
+            if first is None:
+                raise ValueError("calculation is not on the active stack: %s" % path)
         if self.spooled:
             from bake.shared import paths, reads
             handle, self.spool = tempfile.mkstemp(prefix="code-ran-", suffix=reads.CODE_SPOOL_SUFFIX, dir=paths.scratch())
             os.close(handle)
         runner_files()
-        frames = _stack(sys._getframe(1))
         self.begun = frozenset(frames)
         self.resumers = [_code_key(f.f_code) for f in frames if f.f_code.co_flags & GENERATING]
         _RESUMERS.update(self.resumers)
@@ -368,7 +380,7 @@ class Run:
             _FILLS.append(self)
         _use_tool()
         if self.callers:
-            self._take_stack(frames)
+            self._take_stack(frames[first:])
         return self
 
     def _take_stack(self, frames):
@@ -483,10 +495,10 @@ def tables_now(held, root=ROOTS):
     return out
 
 
-def step(name, root=ROOTS):
+def step(name, root=ROOTS, *, calculation=None):
     """The record of a step run in this process, from its entry on. A step record is a boundary: the files an inner step record sees stay out of
-    the step records outside it."""
-    return Run(name, root, boundary=True)
+    the step records outside it. A calculation that keys every argument by value can start its caller list at its own entry file."""
+    return Run(name, root, boundary=True, calculation=calculation)
 
 
 def span(name, root=ROOTS, release=False):

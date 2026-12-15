@@ -22,9 +22,10 @@ Each entry also carries `look_by` (the words or terrain that chose it). `edge` i
 """
 import collections
 
-from land_world import feature_value, features, form, verdict
+from bake.shared import vocab
+from bake.surface.land_world import feature_value, features, form, verdict
 
-WATER_TERRAIN = ('WATER', 'SHALLOW', 'RAPIDS')
+WATER_TERRAIN = tuple(vocab.terrain('water'))
 CLIFF_WORDS = ('cliff', 'scarp', 'crag', 'sheer', 'rock face')
 LAND = ('high', 'low', 'cut')
 

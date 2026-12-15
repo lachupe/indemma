@@ -250,6 +250,7 @@ static func cut_in_the_way(mesh: Mesh) -> bool:
 
 func check_incremental_discovery() -> void:
 	var header := {"schema": 1, "inside_only": {}, "meshes": ["rock"], "roles": ["core"], "edges": ["a:north", "b:north", "c:north"],
+		"side_index": {"flags": [1, 1, 1], "role_flags": [1], "tile_edges": [[0, 1], [2]], "walls": [-1, -1, -1]},
 		"count": 3, "tiles": [[0, 0, 0, 2], [1, 0, 2, 1]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()
@@ -329,6 +330,7 @@ func check_lips() -> void:
 		"the pseudo sides are kept out of the edge table's exclusion")
 	check(SidePieces.rooms_of("9:north|7:south") == PackedStringArray(["9", "7"]) and SidePieces.rooms_of("9:north") == PackedStringArray(["9", ""]), "a plain key and one without a bar read")
 	var header := {"schema": 1, "meshes": ["tree", "rock"], "roles": ["core", "hero"], "edges": ["lip:ridge:1.2/4411#0", "lonely", "5:north|6:south", "7:north|8:south", "9:north|10:south"],
+		"side_index": {"flags": [1, 1, 1, 0, 1], "role_flags": [1, 1], "tile_edges": [[0, 1, 2]], "walls": [-1, -1, -1, -1, -1]},
 		"inside_only": {}, "interface": ["9:north|10:south"], "count": 3, "tiles": [[0, 0, 0, 3]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()
@@ -414,6 +416,8 @@ func check_kits() -> void:
 		"kit:cavekit/template-detail": {"path": "res://assets/cavekit/template-detail.glb", "width": 2.64, "height": 4.35, "depth": 0.0, "mirror": false}},
 		"looks": [["afab98", 0.2]]}
 	var header := {"schema": 1, "inside_only": {}, "meshes": ["rock", "kit:cavekit/template-wall", "kit:cavekit/template-wall:m", "kit:cavekit/template-detail"],
+		"side_index": {"flags": [5], "role_flags": [1, 5, 5], "tile_edges": [[0]], "walls": [0], "layouts": [[0, [[0, 1000, 420]]]],
+			"shapes": [[{"kind": "wall", "face": 7.5, "from": -8, "to": -4, "top": 4.15}]]},
 		"roles": ["core", "kit_wall", "kit_seam"], "edges": ["1:east|2:west"], "kits": kits, "count": 3, "tiles": [[0, 0, 0, 3]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()
@@ -437,6 +441,15 @@ func check_kits() -> void:
 		raw.append_array(record)
 	var made := SidePieces.new()
 	check(made.from_raw(raw), "a kit file reads: " + made.reason)
+	var wall: Array = made.wall_layout("1:east|2:west")
+	check(is_equal_approx(made.wall_top(wall, 10.0), 4.2) and made.wall_top(wall, 9.0) == 0.0, "wall height follows the live floor")
+	var view := MapRoomView.new()
+	view.wall_kit = "timber"
+	view.bake_sides.append({"drawn": true, "stretches": made.wall_spans(wall)})
+	var spans: Array[Dictionary] = PropWallArt.baked_stretches(view, 0)
+	check(spans.size() == 1 and spans[0]["from"] == -8.0 and spans[0]["kit"] == "timber" and not made.wall_spans(wall)[0].has("kit"),
+		"mounts use the exported spans without changing the shared wall")
+	view.free()
 	check(made.kit_meshes.size() == 3 and made.kit_looks.size() == 1 and made.kit_edges[0] == 1 and made.draws("1:east|2:west"),
 		"its kits table reads and the edge is a kit's, drawn by the bake")
 	var draw := SideDraw.new()
@@ -547,7 +560,7 @@ func check_kit_looks() -> void:
 	for corner: Vector3 in [Vector3(0, 0, 0), Vector3(0, 1, 0), Vector3(1, 0, 0)]:
 		bare.set_normal(Vector3.BACK)
 		bare.add_vertex(corner)
-	var one: ArrayMesh = bare.commit()
+	var one: ArrayMesh = GpuReadback.commit(bare)
 	check(front_share(one) == 1.0 and front_share(SideKitDraw.mirrored(one)) == 1.0, "a mesh with no index is wound again when mirrored")
 	var base: Mesh = kits.mesh_of("kit:cavekit/template-wall", {"path": "res://assets/cavekit/template-wall.glb"})
 	if base == null:

@@ -15,12 +15,12 @@ import json
 import os
 import sys
 
-from bake.inputs import folk, ingest
+from bake.inputs import folk, input_view
 from bake.people import people_pieces
 from bake.shared import godot_variant
-from bake.inputs.transform import PER_CALL
+from bake.inputs.transform import Step, PER_CALL
 
-NAME = "people"
+NAME = people_pieces.NAME
 REACH = PER_CALL
 POOLED = True
 INPUTS = ("room.rr", "entry")
@@ -35,7 +35,7 @@ def reads_piece(kind, key):
     rel = key.split("#", 1)[0]
     if rel in READ_FILES:
         return True
-    return rel == ingest.FOUND and ingest.space_named(key) is not None
+    return rel == input_view.FOUND and input_view.space_named(key) is not None
 
 
 def all_calls(got):
@@ -48,7 +48,7 @@ def wakes(changed, tx, got):
         if kind == "room.rr":
             calls.add(key)
             continue
-        room = ingest.room_named(key)
+        room = input_view.room_named(key)
         if room is None:
             return all_calls(got) | calls
         calls.add(room)
@@ -108,10 +108,15 @@ def export(tx, got, say=print):
     return len(doc["people"])
 
 
+layout_fields = ("culture", "materials")
+STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
+            wakes=wakes, reads_piece=reads_piece, layout_fields=layout_fields, POOLED=POOLED)
+
+
 def main(argv=None):
     from bake.inputs import transform
     return transform.main(
-        sys.modules[__name__],
+        STEP,
         "The people of every room (facts.json place.people) on the piece store: people.json.",
         argv,
         extra=lambda p: p.add_argument("--out", required=True),
