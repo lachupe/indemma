@@ -194,6 +194,15 @@ static func make_buses() -> void:
 			return
 	AudioServer.add_bus_effect(master, AudioEffectHardLimiter.new())
 
+static func capture_mix(buffer_seconds: float) -> Dictionary[StringName, AudioEffectCapture]:
+	var meters: Dictionary[StringName, AudioEffectCapture] = {}
+	for bus: StringName in SoundMix.BUSES:
+		var meter := AudioEffectCapture.new()
+		meter.buffer_length = buffer_seconds
+		AudioServer.add_bus_effect(AudioServer.get_bus_index(bus), meter)
+		meters[bus] = meter
+	return meters
+
 static func make_echo() -> void:
 	if RoomAcoustics.effect() != null:
 		return
