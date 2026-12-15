@@ -84,7 +84,7 @@ class Migration(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "tools").mkdir()
-            for name in ("task_index.py", "status_store.py"):
+            for name in ("task_index.py", "status_store.py", "verification_routes.py"):
                 shutil.copy2(ROOT / "tools" / name, root / "tools" / name)
             copy_status_tools(root / "tools")
             directory = root / "docs/tasks/backlog/mapedits"

@@ -27,6 +27,8 @@ import status_priority
 import status_store
 import status_transcript
 import status_overview
+import status_capacity
+import verification_routes
 
 PORT = 8583
 BIND = "127.0.0.1"
@@ -527,7 +529,14 @@ def tickets(board: dict, now: datetime.datetime, live: bool = False) -> str:
                    f'</div></td><td class="number">{row["closed"]}</td></tr>')
     out.append('</tbody></table></div><div class="legend">' + "".join(
         f'<span><i style="background:{fill(phase)}"></i>{e(phase)} ({e(", ".join(stages))}) {sum(row[c] for row in counted.values() for c in stages)}</span>'
-        for phase, stages in PHASES.items()) + "</div>" + not_started_list(board, live) + "</section>")
+        for phase, stages in PHASES.items()) + "</div>")
+    checks = verification_routes.waiting(board["records"])
+    if checks:
+        out.append(f'<details><summary>Verification · {len(checks)} routed tickets</summary><ul>')
+        for row in checks:
+            out.append(f'<li><b>{e(row["title"])}</b> · {e(row.get("stage_note") or row["stage"])}</li>')
+        out.append('</ul></details>')
+    out.append(not_started_list(board, live) + "</section>")
     return "".join(out)
 
 
@@ -558,6 +567,8 @@ def machines(board: dict, now: datetime.datetime) -> str:
         alerts += ["disk nearly full: clean up (skill indemma-cleanup)"] if disk is not None and disk < DISK_LOW_GB else []
         out.append(f'<div class="machine"><h3>{e(one.get("place") or one["machine"])}</h3>'
                    f'<div class="dim">{e(one["machine"])} · seen {elapsed(at, now)}</div>')
+        for name, data in one.get("capacity", {}).items():
+            out.append(f'<p>{e(status_capacity.describe(name, data, now.timestamp()))}</p>')
         out.append(meter("CPU", None if load is None or not cores else load / cores * 100,
                          "no data yet" if load is None else f"load {load} of {cores} cores"))
         out.append(meter("RAM", None if free is None or not total else (total - free) / total * 100,

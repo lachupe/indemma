@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(HERE))
 import changelog_add  # noqa: E402
 import merge_allowlist  # noqa: E402
-from test_task_index import Scratch, git, write_record  # noqa: E402
+from test_task_index import Scratch, git, write_new_record
 from tests.test_preflight import copy_lineage_checker, write_lineage_fixture  # noqa: E402
 
 TODAY = datetime.date.today().isoformat()
@@ -308,9 +308,9 @@ class LandShTest(LandBase):
 
     def test_landed_tickets_move_to_shots_and_others_stay(self):
         wt = self.worktree("tickets")
-        write_record(wt, "FIX.2", "Fixed by a trailer", status="open")
-        write_record(wt, "FIX.3", "Fixed but not landed here", status="needs-verification")
-        write_record(wt, "FIX.4", "Named in the subject only", status="needs-verification")
+        write_new_record(wt, "FIX.2", "Fixed by a trailer", status="open")
+        write_new_record(wt, "FIX.3", "Fixed but not landed here", status="needs-verification")
+        write_new_record(wt, "FIX.4", "Named in the subject only", status="needs-verification")
         git(wt, "add", "-A"); git(wt, "commit", "-qm", "records FIX.3")
         self.commit(wt, "Fix the bridge, FIX.4 is next\n\nChangelog: Bridge fixed (FIX.2)\nFixes: FIX.2", bridge_dot_txt="x")
         done = self.land(wt, "--gate")
@@ -414,7 +414,7 @@ class LandShTest(LandBase):
         """FIX.789 follow-up: two slice branches each append a block to one ticket's Handoff; the second lands with both."""
         a, b = self.worktree("ta"), self.worktree("tb")
         for wt in (a, b):
-            write_record(wt, "FIX.9", "Two slices")
+            write_new_record(wt, "FIX.9", "Two slices")
         git(a, "add", "-A"); git(a, "commit", "-qm", "FIX.9 record")
         self.assertEqual(self.land(a, "--gate").returncode, 0)
         git(b, "fetch", "-q", "origin"); git(b, "reset", "-q", "--hard", "origin/main")
@@ -921,7 +921,7 @@ class MMapperForkBase(LandBase):
 
     def needing(self, name, sha, field="MMapper: {url} {branch} {sha}", branch="tgt"):
         wt = self.worktree(name)
-        write_record(wt, "FIX.5", "Needs the mapper", body="\n" + field.format(url=self.url, branch=branch, sha=sha) + "\n")
+        write_new_record(wt, "FIX.5", "Needs the mapper", body="\n" + field.format(url=self.url, branch=branch, sha=sha) + "\n")
         git(wt, "add", "-A"); git(wt, "commit", "-qm", "record\n\nChangelog: Needs the mapper (FIX.5)")
         return wt
 

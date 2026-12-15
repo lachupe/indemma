@@ -211,6 +211,10 @@ python3 tools/task_index.py check                              # "Task indexes c
 
 ## Screenshot check
 
+For new tickets follow [the evidence route](../agents/issue-tracker.md#refine-once-before-fixing).
+A usable saved pose gives the reported room its player view and overview, plus requested sides.
+A retake restores the fuller set and adds the named direction. A routed pass waits for independent review.
+
 **For**: no ticket reaches the user's page unchecked. The landing (land.sh, so land_package.sh) routes each visual ticket a landed
 commit's `Fixes:` trailer names (`tools/land_stages.py`) to stage `shots` and writes `landed: "<sha> <day>"` into its record,
 in one commit beside the CHANGELOG entry. The trailer is the ONLY source of "landed" (FIX.791): an id in a subject, a body, a
@@ -223,15 +227,15 @@ apply refuses a pass on an unchanged room (FIX.791 step 5). After each package t
 
 ```
 python3 tools/verify_tickets.py capture --queue          # or IDS...; --plan-only; --local (this machine's Godot)
-python3 tools/verify_tickets.py judge DIR                      # the verifier agent's brief (Opus or Fable)
-python3 tools/verify_tickets.py apply DIR/verdicts.json        # on a branch: pass -> stage user, fail -> fixing, status open
+python3 tools/verify_tickets.py judge DIR                      # the independent verifier's brief
+python3 tools/verify_tickets.py apply DIR/verdicts.json        # on a branch: pass -> review (legacy user), fail -> fixing
 ```
 
-`capture` plans per ticket up to three rooms (the request's viewed and current room, numbers in the title, a FIX's named
+For legacy tickets `capture` plans up to three rooms (the request's viewed and current room, numbers in the title, a FIX's named
 rooms) and per room a play view towards each side the user named (north ... ; north and south when none), the eyes on that
 side, up/down views when named, an overview and a close view; all in ONE off-screen Godot on the test machine
 (`VERIFY_SSH`, default ssh to the test machine; its checkout `VERIFY_DIR`, i.e. landed main) through `tools/verify_capture.sh`, a Light job
-that waits for a running package. DIR (default `<storage>/ticket-shots/DATE-HHMM`) gets `<ID>/<room>-<view>.png`,
+that waits for a running package. DIR (default `<storage>/ticket-shots/DATE-HHMMSS`) gets `<ID>/<room>-<view>.png`,
 `<ID>/ticket.md` (rooms, the user's words and last "broken", the fix's Outcome note) and `index.json` (with the main sha drawn).
 The verifier reads every picture and writes `{"ID": {"verdict": "pass"|"fail"|"retake", "reason": "...", "look_at": "..."}}`: pass
 only when the room matches the user's words; unclear pictures stay at shots for a retake with a named view. `apply` refuses the whole file on an
