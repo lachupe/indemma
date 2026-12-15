@@ -70,7 +70,8 @@ def signals(events: list[dict], machines: list[dict]) -> list[str]:
                                if event.get("session") and event.get("role") == "coordinator"}
     directed = [entry for entry in messages.entries if entry.get("kind") in status_messages.KINDS
                 and status_messages.recipient(entry).casefold() in routes and entry.get("name") != "Coordinator service"]
-    pending = {entry["id"] for entry in messages.pending_requests() if status_messages.recipient(entry).casefold() in routes}
+    pending = {entry["id"] for entry in messages.pending_requests() if status_messages.recipient(entry).casefold() in routes
+               and entry.get("resolution", {}).get("state") != "blocked"}
     found = [entry["id"] for entry in directed if (
         entry["id"] in pending if entry.get("request") else
         "answer" not in entry if entry.get("type") == "question" else not entry.get("acks"))]

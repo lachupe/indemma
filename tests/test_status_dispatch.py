@@ -71,6 +71,13 @@ class Dispatch(unittest.TestCase):
         other = {**self.event, "id": "other", "to": "worker"}
         self.assertEqual(status_dispatch.signals([hello, worker, self.event, direct, other], []), ["direct", "request"])
 
+    def test_blocked_request_waits_for_new_input_instead_of_polling_an_agent(self):
+        event = {**self.event, "request": True}
+        blocked = {"kind": "message_state", "at": event["at"], "of": event["id"], "state": "blocked"}
+        self.assertEqual(status_dispatch.signals([event, blocked], []), [])
+        answer = {**self.event, "id": "answer", "type": "reply", "parent": event["id"]}
+        self.assertEqual(status_dispatch.signals([event, blocked, answer], []), ["answer"])
+
     def test_ack_is_not_completion_for_an_explicit_action_request(self):
         event = {**self.event, "request": True}
         ack = {"kind": "ack", "at": event["at"], "of": [event["id"]]}
