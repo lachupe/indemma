@@ -1,13 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The last teller (FEAT.41, LastTeller) in the explorer, with no map (a link that records what would be sent):
-#   - a tell received sets $tell from MUME's own markup of it (its <character>) or from GMCP Comm.Channel.Text on the
-#     tells channel (its talker); a keeper's quote, the player's own tell and other channels leave it alone;
-#   - R (a shipped binding, pressed as a real key) opens the Prompted field labelled "tell <name>:" and Enter tells them; the Core profile's `te` alias
-#     (`tell $tell $0`, the user's own) tells them too.
-#
-#   ./run.sh --headless --script tests/last_teller_smoke.gd
 
 var ROOT: String = "user://last_teller_smoke-%d" % OS.get_process_id()
 var failed: bool = false
@@ -31,14 +24,11 @@ func typed(line: String) -> Array[String]:
 	app.console.submit(line)
 	return link.sent.duplicate()
 
-## MUME's markup of a tell as MMapper hands it on (MMapper.Xml.Element; the innkeeper's from a live capture of
-## 2026-10-11).
 static func tell(line: String, named: String) -> Dictionary:
 	return {"category": "communication", "tag": "tell", "text": line,
 		"children": [{"category": "entity", "tag": "character", "text": named}]}
 
 func run() -> void:
-	# What is read, alone.
 	check(LastTeller.from_speech(tell("Kili tells you 'meet me at the ford'", "Kili")) == "Kili", "a player's tell names them")
 	check(LastTeller.from_speech(tell("\u001b[32mThe \u001b[1minnkeeper\u001b[0;32m tells you 'It will cost you 25 copper pennies per day.'\u001b[0m",
 		"\u001b[1minnkeeper\u001b[0;32m")) == "", "a keeper's quote is no teller")
@@ -84,7 +74,6 @@ func run() -> void:
 	await settle()
 	check(link.sent == ["tell Kili wait for me"] and not prompt.visible, "Enter tells them: %s" % [link.sent])
 
-	# A tell comes: its markup through the link, as MMapper sends it.
 	link.package_received.emit("MMapper.Xml.Element", tell("Kili tells you 'meet me at the ford'", "Kili"))
 	await settle(1)
 	check(engine.vars.get("tell") == "Kili", "a tell received sets $tell: %s" % [engine.vars.get("tell")])
@@ -95,7 +84,6 @@ func run() -> void:
 	await settle(1)
 	check(engine.vars.get("tell") == "Ellara", "GMCP Comm.Channel.Text sets it too: %s" % [engine.vars.get("tell")])
 
-	# R: the field labelled with the teller; Enter tells them.
 	link.sent.clear()
 	await press("R")
 	check(prompt.visible and prompt.whom.text == "Ellara", "R fills in the last teller: '%s'" % prompt.whom.text)
@@ -120,7 +108,6 @@ func run() -> void:
 	await press("F")
 	check(link.sent == ["flee"], "F flees: %s" % [link.sent])
 
-	# G: group tell, the same field as the gtell button (FEAT.42).
 	link.sent.clear()
 	await press("G")
 	check(prompt.visible and prompt.caption.text == "gtell:", "G opens the group tell's field: '%s'" % prompt.caption.text)
@@ -129,12 +116,101 @@ func run() -> void:
 	await settle()
 	check(link.sent == ["tell group heal me"], "Enter tells the group: %s" % [link.sent])
 
-	# The user's `te` (the Core profile's alias) answers the same way.
 	typed("#alias te=tell $tell $0")
 	check(typed("te on my way") == ["tell Ellara on my way"], "te tells the last teller: %s" % [link.sent])
 
+	reaction_checks()
 	app.queue_free()
 	await settle(2)
 	if not failed:
 		print("PASS: a tell received sets $tell from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); R opens the tell field with the last teller and a pick of the others, and tells them, as `te` does; Alt+T has a name box and a words box; G opens 'gtell:'")
 	end_test(1 if failed else 0)
+
+func ranked(sequence: int, kind: String, plain: String) -> Dictionary:
+	return {"seq": sequence, "plain": plain, "text": plain, "priority": 10, "tags": ["comm", kind], "rule": "d.tag." + kind}
+
+func reaction_checks() -> void:
+	var sound: SoundEngine = app.contexts.ui.sound
+	var shots: ShotVoices = sound.shots
+	shots.set_process(false)
+	var log: ImportantLog = app.session_controller.important_log
+	var engine: CommandEngine = app.commands.engine
+	sound.settings.set_value(SoundSettings.TELL, SoundSettings.TELL_ALWAYS, false)
+	engine.run_typed("#reaction comm.tell sound=ui.alert")
+	shots.stop_all()
+	var first: String = "Kili tells you 'meet at the bridge'"
+	var entry: Dictionary = ranked(101, "comm.tell", first)
+	link.package_received.emit("MMapper.Xml.Element", tell(first, "Kili"))
+	link.channel_text.emit({"channel": "tells", "talker": "Kili", "text": "meet at the bridge"})
+	link.package_received.emit("MMapper.Log.Line", entry)
+	check(shots.sounding() == 1 and shots.sounding("ui.alert") == 1, "markup, body-only GMCP and Log play the replacement once")
+	link.package_received.emit("MMapper.Log.Line", entry)
+	check(shots.sounding() == 1, "repeated sequence stays quiet")
+	var second: String = "Kili tells you 'meet at the inn'"
+	link.package_received.emit("MMapper.Log.Line", ranked(102, "comm.tell", second))
+	link.package_received.emit("MMapper.Xml.Element", tell(second, "Kili"))
+	link.channel_text.emit({"channel": "tells", "talker": "Kili", "text": second})
+	check(shots.sounding("ui.alert") == 2 and shots.sounding() == 2, "a different rapid tell sounds even with the Log first")
+	for voice: ShotVoices.Voice in shots.flats:
+		if voice.shot != null:
+			check(voice.started and voice.flat.bus == SoundMix.NOTIFY, "tell replacement plays on Notify")
+	shots.stop_all()
+	engine.run_typed("#reaction comm.tell sound=off")
+	link.channel_text.emit({"channel": "tell", "talker": "Kili", "text": "quiet"})
+	link.package_received.emit("MMapper.Log.Line", ranked(103, "comm.tell", "Kili tells you 'quiet'"))
+	check(shots.sounding() == 0 and engine.vars.get("tell") == "Kili", "sound off silences both paths and preserves replies")
+	engine.run_typed("#reaction comm.tell off")
+	link.channel_text.emit({"channel": "tells", "talker": "Kili", "text": "back"})
+	link.channel_text.emit({"channel": "tells", "talker": "Gandalf", "text": "back"})
+	check(shots.sounding("note.tell") == 2, "removing the reaction restores the default for two distinct senders")
+	shots.stop_all()
+	engine.run_typed("#reaction comm.gtell sound=spell.fire")
+	link.package_received.emit("MMapper.Comm.Group", {"speaker": "Kili", "text": "wait"})
+	link.package_received.emit("MMapper.Log.Line", ranked(104, "comm.gtell", "Kili tells the group 'wait'"))
+	link.package_received.emit("MMapper.Comm.Group", {"speaker": "you", "text": "on my way"})
+	check(shots.sounding() == 1 and shots.sounding("spell.fire") == 1, "only the incoming group tell sounds once")
+	sound.settings.set_value(SoundSettings.EFFECTS_ON, false, false)
+	check(shots.sounding() == 1 and shots.flats[0].flat.bus == SoundMix.NOTIFY, "a world sample used for a tell stays on Notify")
+	sound.settings.set_value(SoundSettings.NOTIFY_ON, false, false)
+	link.package_received.emit("MMapper.Comm.Group", {"speaker": "Kili", "text": "here"})
+	check(shots.sounding() == 0, "muting Notify releases and silences custom pings")
+	sound.settings.set_value(SoundSettings.NOTIFY_ON, true, false)
+	sound.settings.set_value(SoundSettings.EFFECTS_ON, true, false)
+	sound.settings.set_value(SoundSettings.TELL, SoundSettings.TELL_NEVER, false)
+	link.package_received.emit("MMapper.Comm.Group", {"speaker": "Kili", "text": "now"})
+	link.package_received.emit("MMapper.Xml.Element", tell("Kili tells you 'ready'", "Kili"))
+	check(shots.sounding() == 0, "Never applies to both custom and default tell sounds")
+	engine.run_typed("#reaction comm.narrate sound=ui.click level=0")
+	var other: Dictionary = ranked(105, "comm.narrate", "Kili narrates 'here'")
+	link.package_received.emit("MMapper.Log.Line", other)
+	check(shots.sounding("ui.click") == 1, "a live non-tell reaction is independent of Log visibility and tell policy")
+	shots.stop_all()
+	log.add_line(other)
+	engine.fate_of_entry(other)
+	log.entries()
+	var echoed: Dictionary = ranked(106, "comm.narrate", "echo")
+	echoed["tags"] = ["echo"]
+	link.package_received.emit("MMapper.Log.Line", echoed)
+	check(shots.sounding() == 0, "history, re-evaluation and echoed commands do not make sounds")
+	engine.run_typed("#reaction comm.narrate sound=pt.bells")
+	engine.rule_fates()
+	for path: String in shots.sounds.paths_of("pt.bells"):
+		check(shots.asked.has(path), "the profile warms each custom take before a message arrives")
+	link.package_received.emit("MMapper.Log.Line", ranked(107, "comm.narrate", "Kili narrates 'listen'"))
+	check(shots.sounding("pt.bells") == 1, "the first message plays a custom recording")
+	shots.stop_all()
+	engine.run_typed("#reaction comm.narrate sound=bed.cave")
+	link.package_received.emit("MMapper.Log.Line", ranked(108, "comm.narrate", "Kili narrates 'later'"))
+	check(shots.sounding() == 0, "a loop cannot occupy a notification voice")
+	var pairs := LastTeller.new()
+	check(pairs.first_copy(LastTeller.DIRECT, "Kili", "again", LastTeller.Source.MARKUP, 0.0)
+		and pairs.first_copy(LastTeller.DIRECT, "Kili", "again", LastTeller.Source.MARKUP, 0.1)
+		and not pairs.first_copy(LastTeller.DIRECT, "Kili", "again", LastTeller.Source.CHANNEL, 0.2)
+		and not pairs.first_copy(LastTeller.DIRECT, "Kili", "again", LastTeller.Source.CHANNEL, 0.3),
+		"two repeated messages pair with two channel copies")
+	check(pairs.first_copy(LastTeller.DIRECT, "Kili", "again", LastTeller.Source.LOG, 3.0),
+		"after the copy window an identical message stands alone")
+	pairs.forget()
+	check(pairs.first_copy(LastTeller.DIRECT, "Kili", "again", LastTeller.Source.MARKUP, 3.1),
+		"copies from an old session cannot swallow a new message")
+	shots.set_process(true)

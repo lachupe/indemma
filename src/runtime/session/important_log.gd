@@ -2,6 +2,7 @@ class_name ImportantLog
 extends Node
 
 signal line_added(entry: Dictionary)
+signal incoming(verdict: Dictionary)
 signal availability_changed(on: bool)
 signal watch_line(watch: String, entry: Dictionary)
 
@@ -12,6 +13,7 @@ var version: int = 0
 var received: int = 0
 var fate: Callable
 var gagged: int = 0
+var _last_sequence: int = -1
 var watched: int = 0
 var noticed: Callable
 var ignored_packages: int = 0
@@ -43,12 +45,18 @@ func receive(_package: String, payload: Variant) -> void:
 	if payload is Array:
 		for each: Variant in payload:
 			if each is Dictionary:
-				add_line(each)
+				add_line(each, true)
 	elif payload is Dictionary:
-		add_line(payload)
+		add_line(payload, true)
 
-func add_line(fields: Dictionary) -> void:
+func add_line(fields: Dictionary, live: bool = false) -> void:
 	var verdict: Dictionary = fate.call(fields) if fate.is_valid() else {}
+	if live:
+		var sequence: int = TypedRead.int_of(fields, "seq", -1)
+		var fresh: bool = sequence < 0 or sequence > _last_sequence
+		_last_sequence = maxi(sequence, _last_sequence)
+		if fresh and not verdict.is_empty() and not TypedRead.flag(fields, "local") and "echo" not in fields.get("tags", []):
+			incoming.emit(verdict)
 	if not verdict.is_empty() and int(verdict["level"]) == 0:
 		gagged += 1
 		return
@@ -77,6 +85,7 @@ func on_session_state(payload: Dictionary) -> void:
 
 func on_link_state(state: String) -> void:
 	if state != "connected":
+		_last_sequence = -1
 		_set_version(0)
 
 func _set_version(next: int) -> void:

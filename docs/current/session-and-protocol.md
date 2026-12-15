@@ -192,6 +192,16 @@ without `log` >= 1 the Log shows the full stream. Client Line rules apply on top
   (`#reaction KIND off` cuts the earlier reaction rows of a kind), `#action`. The later row wins a field, a later layer
   beats an earlier one; every matching `#action` fires. `#gag`, `#level`, `#mark`, `#reaction` list them with their hits and
   `#unlevel`, `#unmark`, `#unreaction`, `#ungag` take one away; a `>label` is a switch.
+- **Reaction sounds** (FIX.1160). Use `#reaction comm.tell sound=ui.alert` to replace the direct tell ping,
+  `#reaction comm.gtell sound=off` to silence group tells, or `#reaction comm.tell off` to restore the default.
+  Other kinds such as `comm.narrate` have no default reaction sound. Use a one-shot catalogue ID. These
+  alerts play on Notifications, including when the recording normally belongs to Effects. The tell setting
+  still applies to direct and group tells. Explicit `#audio` actions keep their own routing.
+  A live ranked line uses the native sound decision before Log filtering. A structured tell that arrives
+  first uses the same engine's kind decision without counting an extra rule hit. LastTeller pairs matching
+  copies from different sources by channel, sender and message for two seconds, up to 64 recent messages.
+  Distinct messages may sound together within the voice limits. Redrawing the Log and evaluating an
+  existing entry in the rule editor never trigger playback.
 - **Line start**: a prompt glued to the front of a line (`![ CW HP:Hurt>No way! ...`) is removed before the rules read
   it (`LineEngineNode.clean_line`); the Transcript keeps the line as it came.
 - **Marks** replace the Highlights: `user://highlights.txt` was moved once into `#mark` lines (`RulesMigration.migrate_highlights`,

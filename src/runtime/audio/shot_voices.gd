@@ -17,6 +17,10 @@ class Shot:
 	var span: float = 0.0
 	var pitch: float = 1.0
 	var urgent: bool = false
+	var notification: bool = false
+
+	func bus(sounds: SoundCatalogue, playable: String) -> StringName:
+		return SoundMix.NOTIFY if notification else sounds.bus_of(playable)
 
 	func outranks(other: Shot) -> bool:
 		return urgent if urgent != other.urgent else rank > other.rank
@@ -113,7 +117,7 @@ func update_channels(_key: StringName = &"") -> void:
 		if TypedRead.flag(levels[bus], "mute") or TypedRead.num(levels[bus], "db") <= SoundMix.SILENT_DB:
 			inaudible.append(bus)
 	for voice: Voice in voices():
-		if voice.shot != null and muted(sounds.bus_of(voice.playing)):
+		if voice.shot != null and muted(voice.shot.bus(sounds, voice.playing)):
 			voice.end()
 
 func muted(bus: StringName) -> bool:
@@ -163,7 +167,7 @@ func play(shot: Shot) -> bool:
 	var playable: String = sounds.playable(shot.id)
 	if playable.is_empty():
 		return false
-	var bus: StringName = sounds.bus_of(playable)
+	var bus: StringName = shot.bus(sounds, playable)
 	if muted(bus):
 		return false
 	var level: float = sounds.gain_of(playable) * db_to_linear(shot.gain_db) * heard(playable, shot.place)
@@ -185,11 +189,13 @@ func play(shot: Shot) -> bool:
 	var voice: Voice = replaced if replaced in pool else weakest(pool, shot)
 	if voice == null:
 		return false
-	var latest: float = last.get(playable, -INF)
-	for pending: Voice in all:
-		if pending != replaced and pending != voice and pending.playing == playable and not pending.started:
-			latest = maxf(latest, pending.starts_at)
-	var wait: float = staggered(clock - latest, sounds.number(playable, "cooldown_s", 0.0))
+	var wait: float = 0.0
+	if not shot.notification:
+		var latest: float = last.get(playable, -INF)
+		for pending: Voice in all:
+			if pending != replaced and pending != voice and pending.playing == playable and not pending.started:
+				latest = maxf(latest, pending.starts_at)
+		wait = staggered(clock - latest, sounds.number(playable, "cooldown_s", 0.0))
 	if wait < 0.0:
 		return false
 	if replaced != null and replaced != voice:
@@ -209,7 +215,8 @@ func play(shot: Shot) -> bool:
 	return true
 
 func begin(voice: Voice) -> void:
-	last[voice.playing] = voice.starts_at
+	if not voice.shot.notification:
+		last[voice.playing] = voice.starts_at
 	voice.begin(pitched(voice.playing, voice.shot))
 
 func pitched(playable: String, shot: Shot) -> float:

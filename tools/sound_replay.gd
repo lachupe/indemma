@@ -60,6 +60,6 @@ func run() -> void:
 		print("sound_replay: round %d of %d, sounds played so far: %s" % [turn + 1, rounds, ", ".join(played)])
 	if HeadlessWorld.flag("tell"):
 		app.contexts.ui.sound.notes.focused = func() -> bool: return false
-		app.contexts.ui.sound.notes.tell()
+		link.feed([[Protocol.COMM_CHANNEL_TEXT, {"channel": "tells", "talker": "Kili", "text": "Hello"}]])
 		await HeadlessWorld.frames(self, 90)
 	quit(0)
