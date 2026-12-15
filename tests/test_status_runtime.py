@@ -16,6 +16,16 @@ NOW = status_store.moment("2026-12-15T12:00:00Z")
 
 
 class Runtime(unittest.TestCase):
+    def test_explicit_resumption_clears_a_previous_blocker_but_registration_does_not(self):
+        events = [self.event(state="blocked", blocked="Coordinator integration."), self.event(role="worker")]
+        def current():
+            return status_runtime.sessions(events, "test", [], NOW)[0]
+        self.assertEqual(current()["blocked"], "Coordinator integration.")
+        events.append(self.event(state="working"))
+        self.assertNotIn("blocked", current())
+        events.append(self.event(state="waiting", blocked="Review"))
+        self.assertEqual(current()["blocked"], "Review")
+
     def event(self, **fields):
         return dict(kind="session", session="s", machine="test", at="2026-12-15T11:59:00Z", **fields)
 

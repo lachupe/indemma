@@ -1,0 +1,161 @@
+import datetime
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import status
+import status_board
+import status_dispatch
+import status_page
+import status_providers as providers
+import status_store
+import status_worker_run
+import status_workers
+
+
+class Providers(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        env = patch.dict(os.environ, HOME=tmp.name, INDEMMA_STATUS_REPO=tmp.name)
+        env.start()
+        self.addCleanup(env.stop)
+        self.now = datetime.datetime.fromisoformat("2026-12-15T17:00:00+00:00").timestamp()
+        self.cap = {n: dict(installed=True, windows={k: dict(at=self.now, used=22, reset=self.now+600)
+                                                     for k in ("weekly", "5h")}) for n in providers.LABELS}
+        self.routes = {"workers": ["prclaude", "antigravity"], "coordinator": ["codex", "claude"]}
+
+    def test_usage_reading_ignores_model_only_limits_and_missing_sessions(self):
+        text = ("Current session: 4% used · resets Dec 15, 10pm (Europe/Berlin)\n"
+                "Current week (all models): 95% used · resets Dec 19, 11:59am (Europe/Berlin)\n"
+                "Current week (Fable): 10% used · resets Dec 16, 6:59am (Europe/Berlin)")
+        samples = providers.claude_windows(dict(result=text, num_turns=0), self.now)
+        self.assertEqual(samples["5h"]["used"], 4)
+        self.assertEqual(samples["weekly"]["used"], 95)
+        self.assertEqual(samples["weekly"]["reset"], datetime.datetime.fromisoformat("2026-12-19T10:59:00+00:00").timestamp())
+        self.assertEqual(providers.claude_windows(dict(result=text, num_turns=1), self.now), {})
+        del samples["5h"]
+        self.assertTrue(providers.available("prclaude", dict(installed=True, windows=samples), 20, self.now))
+
+    def test_antigravity_separates_pools_and_ignores_disabled_buckets(self):
+        groups = [dict(buckets=[dict(id=name+"-weekly", window="weekly", remaining_fraction=value,
+                                     reset_time="2026-12-18T23:17:47Z"), dict(disabled=True)])
+                  for name, value in (("gemini", 0), ("3p", .75))]
+        result = providers.agy_groups(dict(command=dict(data=dict(groups=groups))), self.now)
+        self.assertEqual(result["gemini"]["weekly"]["used"], 100)
+        self.assertEqual(result["3p"]["weekly"]["used"], 25)
+        self.assertNotIn("5h", result["3p"])
+
+    def test_only_save_priorities_changes_legacy_routing(self):
+        with status_workers.locked() as data:
+            data["settings"]["claude"] = True
+        for name, usage in (("codex", 75), ("claude", 10)):
+            for window in self.cap[name]["windows"].values():
+                window["used"] = usage
+        def choose():
+            return providers.choose(status_workers.read(), "workers", self.cap, self.now)
+        self.assertEqual(choose(), "claude")
+        for revision, extra in enumerate(({}, {"claude": False})):
+            limits = dict(limit=2, reserve=20, budget=150000, **extra)
+            self.assertEqual(status_workers.control(dict(revision=revision, action="settings", settings=limits))[0], 200)
+            ledger = status_workers.read()
+            self.assertNotIn("routing", ledger)
+            self.assertTrue(ledger["settings"]["claude"])
+            self.assertEqual(choose(), "claude")
+        routes = dict(workers=["codex", "claude"], coordinator=["codex"])
+        self.assertEqual(status_workers.control(dict(revision=2, action="routing", routing=routes))[0], 200)
+        self.assertEqual(choose(), "codex")
+
+    def test_provider_order_is_persistent_separate_and_skips_stale_or_exhausted(self):
+        def save(routes):
+            return status_workers.control(dict(revision=0, action="routing", routing=routes))[0]
+        self.assertEqual(save(dict(self.routes, coordinator=[])), 400)
+        self.assertEqual(save(dict(self.routes, workers=["shell"])), 400)
+        self.assertEqual(save(dict(self.routes, workers=["codex", "codex"])), 400)
+        self.assertEqual(save(self.routes), 200)
+        self.assertEqual(save(self.routes), 409)
+        ledger = status_workers.read()
+        def choose(role):
+            return providers.choose(ledger, role, self.cap, self.now)
+        self.assertEqual(choose("workers"), "prclaude")
+        self.assertEqual(choose("coordinator"), "codex")
+        self.cap["prclaude"]["windows"]["weekly"]["used"] = 80
+        self.cap["codex"]["windows"]["weekly"]["at"] -= 3600
+        self.assertEqual(choose("workers"), "antigravity")
+        self.assertEqual(choose("coordinator"), "claude")
+        self.cap["antigravity"]["installed"] = False
+        self.assertIsNone(choose("workers"))
+
+    def test_profile_isolation_and_commands(self):
+        base = dict(ANTHROPIC_API_KEY="test", CLAUDE_CONFIG_DIR="other")
+        for name, profile in (("prclaude", ".claudepr"), ("claude", ".claude")):
+            env = providers.environment(name, base)
+            self.assertEqual(Path(env["CLAUDE_CONFIG_DIR"]), self.root / profile)
+            self.assertNotIn("ANTHROPIC_API_KEY", env)
+            self.assertEqual(status_worker_run.arguments(dict(provider=name, model="sonnet"))[0], "claude")
+        self.assertEqual(base["CLAUDE_CONFIG_DIR"], "other")
+        self.assertEqual(status_dispatch.command(dict(adapter="antigravity", model="model"), self.root, self.root)[0], "agy")
+
+    def test_coordinator_holds_and_continues_under_same_assignment(self):
+        home = status_dispatch.folder()
+        home.mkdir(parents=True)
+        config = dict(enabled=True, adapter="codex")
+        status_dispatch.save(home / "config.json", config)
+        with status_workers.locked() as data:
+            data.update(routing=self.routes, capacity={})
+        event = dict(id="pick", kind="message", text="test", session="other", at=status_store.stamp(), to="coordinator")
+        with patch.object(status_dispatch.subprocess, "Popen") as run, patch.object(status_store, "append"):
+            result = status_dispatch.tick(self.root, [event], [], self.now)
+            self.assertEqual(result["state"], "waiting")
+            run.assert_not_called()
+            self.cap["codex"]["installed"] = False
+            with status_workers.locked() as data:
+                data["capacity"] = self.cap
+            run.return_value.returncode = 0
+            result = status_dispatch.tick(self.root, [event], [], self.now)
+            self.assertEqual(result["provider"], "claude")
+            self.assertEqual(run.call_args.args[0][0], "claude")
+            self.assertEqual(status_dispatch.read(home / "config.json"), config)
+
+
+class Queue(unittest.TestCase):
+    def test_watchers_and_nested_package_are_not_extra_active_jobs(self):
+        jobs = [dict(name=name, what=what, minutes=5, folder="mume3d") for name, what in (
+            ("gate-queue", "gate-queue.sh"), ("codex-queue", "queue.sh"), ("listener", "tools/status.py wait"),
+            ("launch-a", "tools/land_package.sh a feat/example"), ("package-a", "land_package a"),
+            ("status-gate", "tools/quick_gate.sh"))]
+        active, background = status_board.job_groups(jobs)
+        self.assertEqual([j["name"] for j in active], ["package-a", "status-gate"])
+        self.assertIn("feat/example", active[0]["what"])
+        self.assertEqual(len(background), 3)
+        machine = dict(machine="arch", jobs=jobs, at=status_store.stamp(), worktrees=[
+            dict(name="mume3d", branch="fix/FIX.1"), dict(name="mume3d", branch="fix/FIX.2")])
+        queue = status_board.queue(dict(events=[], machines=[machine], branches=[], records=[]), status_store.now())
+        self.assertFalse(any(row["tickets"] for row in queue["in progress"]))
+
+    def test_slot_identifiers_and_separate_wait_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp)/"slot.1"
+            file.touch()
+            data = file.stat()
+            key = f"{os.major(data.st_dev):x}:{os.minor(data.st_dev):x}:{data.st_ino}"
+            self.assertEqual(status.slot_ids(file.parent, f"1: FLOCK ADVISORY WRITE 42 {key} 0 EOF"), [1])
+        slots = dict(limit=2, occupied=1, held=[1], waiting=1, waiters=[dict(seconds=65, what="next")],
+                     holders=[dict(slot=1, seconds=34, what="test <one>")])
+        text = status_page.slot_view(dict(slots=slots))
+        for value in ("Slot 1 · Open", "Slot 2 · Occupied", "34s running", "Waiting 1m 05s", "test &lt;one&gt;"):
+            self.assertIn(value, text)
+
+    def test_external_worker_explains_occupied_slot(self):
+        machine = dict(machine="arch", at=status_store.stamp(), jobs=[dict(name="check", minutes=3)],
+                       sessions=[dict(id="abc", status="working", role="worker", topics=["Workflow"], observed_jobs=["check"])])
+        data = dict(external=1, jobs=[], settings=dict(limit=1))
+        text = status_page.resources(dict(machines=[machine], workers=data), status_store.now())
+        self.assertIn("0 open · 1 active", text)
+        self.assertIn("External worker · Workflow", text)
+        self.assertIn("check · running 3m", text)

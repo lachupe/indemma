@@ -10,6 +10,7 @@ from pathlib import Path
 
 import session_brief
 import status_messages
+import status_providers
 import status_service
 import status_store
 import status_workers
@@ -19,10 +20,7 @@ def arguments(job):
     if job["provider"] == "codex":
         return ["codex", "exec", "--sandbox", "workspace-write", "-c", 'approval_policy="never"',
                 "--model", job["model"], "--json", "-"]
-    if job["provider"] == "claude":
-        return ["claude", "-p", "--model", job["model"], "--permission-mode", "acceptEdits", "--output-format",
-                "stream-json", "--verbose", "--tools", "Read,Glob,Grep,Edit,Write", "--max-turns", "20"]
-    raise ValueError("Unknown worker provider")
+    return status_providers.alternate_command(job["provider"], job["model"])
 
 
 def brief(job, root, events):
@@ -49,8 +47,8 @@ def account(data, event):
     if kind == "item.completed" and item.get("type") == "agent_message":
         data["report"] = item.get("text", "")[:4000]
     if kind == "result":
-        data["report"] = str(event.get("result") or "")[:4000]
-        if event.get("is_error"):
+        data["report"] = str(event.get("result") or event.get("response") or "")[:4000]
+        if event.get("is_error") or event.get("status", "SUCCESS") != "SUCCESS":
             data["failed"] = True
     if kind not in ("turn.completed", "result") or not isinstance(event.get("usage"), dict):
         return
@@ -131,6 +129,7 @@ def run(ident):
     job = update(ident, state="running")
     root = Path.home() / ".codex/worktrees" / ("worker-" + ident) / "mume3d"
     env = {k: v for k, v in os.environ.items() if k not in status_service.IDENTITY_KEYS and k != "INDEMMA_COORDINATOR_RUN"}
+    env = status_providers.environment(job["provider"], env)
     name = "Worker " + job["ticket"]
     env.update(INDEMMA_SESSION_ID="worker-" + ident, INDEMMA_SESSION_NAME=name, INDEMMA_HARNESS=job["provider"])
     author = dict(session="worker-" + ident, name=name, harness=job["provider"], model=job["model"],

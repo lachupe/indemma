@@ -1,6 +1,8 @@
 """tools/import_cache.py on a temporary fake tree (FEAT.154): stale detection, prune, hard-linking only identical content,
 and the busy-checkout rule (a fake /proc)."""
+import fcntl
 import os
+from unittest.mock import patch
 import sys
 import tempfile
 import unittest
@@ -172,6 +174,38 @@ class BusyAndDedupe(unittest.TestCase):
         self.assertNotEqual(self.ino(self.wt, old), self.ino(self.wt2, old))
         # a second plan finds nothing left to do
         self.assertEqual(ic.plan_dedupe(self.roots, busy={})[0], [])
+
+    def test_package_lock_prevents_cleanup_without_godot(self):
+        lock = os.path.join(self.tmp.name, "bake.lock")
+        old = os.path.join(self.wt, ic.IMPORTED, "old-%s.ctex" % H3)
+        name = "a.png-%s.ctex" % H1
+        before = self.ino(self.wt, name)
+        with patch.dict(os.environ, BAKE_LOCK=lock), patch.object(ic, "git_toplevel", return_value=self.wt), \
+                patch.object(ic, "list_worktrees", return_value=self.roots):
+            with open(lock, "a") as package:
+                fcntl.flock(package, fcntl.LOCK_EX)
+                for command in (["dedupe", "--all-worktrees", "--apply"], ["prune"]):
+                    self.assertEqual(ic.main(command), 75)
+                    self.assertEqual(ic.main(command + ["--dry-run"]), 0)
+                self.assertEqual(self.ino(self.wt, name), before)
+                self.assertTrue(os.path.exists(old))
+            self.assertEqual(ic.main(["dedupe", "--all-worktrees", "--apply"]), 0)
+            self.assertEqual(self.ino(self.wt, name), self.ino(self.main, name))
+            self.assertEqual(ic.main(["prune"]), 0)
+            self.assertFalse(os.path.exists(old))
+
+    def test_cleanup_holds_default_lock_until_writes_return(self):
+        lock = os.path.join(self.tmp.name, "bake.lock")
+        def attempt_package(args):
+            with open(lock, "a") as package:
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(package, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return 0
+        with patch.dict(os.environ, BAKE_LOCK="", MUME_STORAGE=self.tmp.name), \
+                patch.object(ic, "cmd_dedupe", side_effect=attempt_package):
+            self.assertEqual(ic.main(["dedupe", "--all-worktrees", "--apply"]), 0)
+        with open(lock, "a") as package:
+            fcntl.flock(package, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
     def test_cli_dedupe_default_is_dry_run(self):
         a = "a.png-%s.ctex" % H1

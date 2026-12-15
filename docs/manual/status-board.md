@@ -174,7 +174,9 @@ hours old (`status_board.OFFLINE_HOURS`; the user: "Remove offline sessions or r
 days") is left out of the session cards, the text board and the send form's receivers; its messages stay in the threads.
 
 The Issues count covers service failures, lost contact with a builder or recorded workload, current session and
-topic blockers, blocked requests and outstanding tool alerts. A silent edit machine with no recorded workload
+topic blockers, blocked investigations and outstanding tool alerts. **Team follow-up** separates
+ticket requests between sessions, working sessions waiting on another step and design checks.
+Expand a team wait for the latest explanation and alert actions. Decisions are under **Waits on you**. A silent edit machine with no recorded workload
 appears offline under Machines. The diagnostic `lost` command still lists silent machines. Handover notes stay
 on their topics. Pending and working requests appear separately and show the latest update.
 
@@ -449,9 +451,20 @@ running work finishes. CLI equivalents include `tools/status.py workers status` 
 Use the Arch service for all changes. The queue and usage ledger stay private to that host.
 
 Every 30 seconds the service checks synchronization, coordinator availability, free disk (20 GB minimum)
-and capacity. Default one worker, maximum two including observed external workers. Codex with only a weekly
-reading is limited to one. Claude is opt-in and needs fresh weekly and five-hour readings. Routing prefers
-available headroom and reduces parallelism near the reserve (default 20%). Failures cool down for 15 minutes.
+and capacity. Default one worker, maximum two including observed external workers. On **Workers**, rank
+Codex, Claude, prclaude and Antigravity independently for workers and coordinator. Choose Off to exclude
+a profile. Save priorities to route future starts to the first eligible profile. This leaves active jobs,
+the designated coordinator and custom coordinator commands alone. An exhausted list waits for capacity.
+
+The service refreshes usage every ten minutes. Run `tools/status.py capacity` for a fresh local check.
+Claude and prclaude use separate accounts and require weekly and five-hour readings. Weekly-only readings
+allow one worker. Unknown or stale readings block new starts. The default reserve is 20%. Failed workers
+cool down for 15 minutes.
+
+**Landings** shows sampled Godot slot occupancy, elapsed running and waiting times and worker limits.
+An open slot can still have a queue because of memory limits or package priority. Waits are time already
+spent in line. Expand Background services for idle queue watchers and status listeners. A package and its
+launcher appear as one job.
 The rolling five-hour budget defaults to 200,000 fresh input plus output tokens. Cached reads are separate.
 Each active or unmetered run reserves 50,000 tokens. This controls admission. A provider can report usage
 only after a turn finishes, so an individual turn can exceed the reservation. Other chats affect provider
@@ -461,7 +474,7 @@ Each fresh CLI receives the ticket, decisions and topic handover in a separate c
 estimate before editing. The runner stops after 30 minutes or on a reported allowance overrun. Reports
 and interrupted work stay in review. Inspect the preserved checkout before archiving a report or retrying.
 The coordinator arranges review, gate and integration. Archiving leaves files intact.
-**Journal** collects recent worker reports, topic progress, decisions, blockers and landings.
+**Journal** collects recent worker reports, topic progress, decisions and landings. Internal request history stays in Messages.
 A board request is not an operating-system interrupt. Check the inbox between stages.
 
 ## Where the state lives

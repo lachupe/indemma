@@ -6,6 +6,7 @@ messages as the user through tools/status_messages.py.
     tools/status.py page --out=FILE                                 write it once
 """
 import datetime
+import status_post
 import hashlib
 import html
 import http.server
@@ -178,6 +179,12 @@ time, .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .send { position: sticky; top: 7.5rem; display: grid; gap: .5rem; padding: .7rem; background: var(--wash);
   border: 1px solid var(--line); border-radius: 8px; }
 .send label { display: grid; gap: .15rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.slot-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.5rem;margin:.5rem 0}
+.slot-list div {border:1px solid var(--line);border-radius:6px;padding:.5rem;overflow-wrap:anywhere}
+.slot-list .occupied {background:var(--action-bg);color:var(--action)}
+#queue-capacity p {margin:.45rem 0;overflow-wrap:anywhere}
+.send .request-toggle { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; font-weight: 400; cursor: pointer; }
+.send .request-toggle input { flex: none; width: 1rem; height: 1rem; margin: 0; cursor: pointer; }
 .send .two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .send .row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .send .replying { color: var(--urgent); font-weight: 600; }
@@ -321,6 +328,9 @@ const checked = (field) => ["checkbox", "radio"].includes(field.type);
 const edited = (field) => checked(field) ? field.checked : Boolean(field.value);
 const served = new Map([...parts(document)].map(([id, el]) => [id, el.outerHTML]));
 const swap = (fresh) => {
+  const meta = 'meta[name="page-token"]';
+  const nextToken = fresh.querySelector(meta)?.content;
+  if (nextToken) document.querySelector(meta).content = nextToken;
   const y = window.scrollY, focus = spotOf(document.activeElement);
   const typed = [...document.querySelectorAll("main input:not([type=hidden]), main textarea")].filter(edited)
     .map((f) => [spotOf(f), checked(f) ? f.checked : f.value]);
@@ -355,7 +365,7 @@ const busy = () => document.querySelector(".worker-settings[data-editing]") || (
   || String(window.getSelection() || "").length > 0;
 const every = Number(document.body.dataset.refresh || 0);
 if (every) setInterval(() => { if (Date.now() - last >= every * 1000 && !busy()) again(); }, 1000);
-const post = (body) => fetch("/say", { method: "POST", headers: { "Content-Type": "application/json" },
+const post = (body) => boardFetch("/say", { method: "POST", headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ token: token(), ...body }) });
 document.addEventListener("input", (event) => {
   if (!event.target.matches("[data-message-filter]")) return;
@@ -373,7 +383,7 @@ document.addEventListener("click", async (event) => {
     work.disabled = true;
     note.textContent = "Saving…";
     try {
-      const result = await fetch("/work", {method:"POST", headers:{"Content-Type":"application/json"},
+      const result = await boardFetch("/work", {method:"POST", headers:{"Content-Type":"application/json"},
         body:JSON.stringify({token:token(), action:data.work, topic:data.topic, ticket:data.item,
           revision:data.revision, withdraw:data.withdraw === "1"})});
       note.textContent = await result.text();
@@ -395,7 +405,7 @@ document.addEventListener("click", async (event) => {
     }
     control.disabled = true;
     try {
-      const response = await fetch("/alert", { method: "POST", headers: { "Content-Type": "application/json" },
+      const response = await boardFetch("/alert", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: token(), key: group.dataset.alert, action, to: picker?.value }) });
       note.textContent = await response.text();
       if (response.ok) {
@@ -594,17 +604,19 @@ def machines(board: dict, now: datetime.datetime) -> str:
             waiting = f', {slots["waiting"]} waiting for one' if slots.get("waiting") else ""
             use = f"{occupied} of {limit} slots" if limit and occupied is not None else "occupancy unavailable"
             out.append(meter("Slots", occupied / limit * 100 if limit and occupied is not None else None, use + waiting))
+        jobs, background = status_board.job_groups(one.get("jobs", []))
         inside = [f'<div class="busy-line"><b>{e(g["kind"])}</b> {e(g["folder"])} <span class="dim">{e(g["what"])} · {g["minutes"]} min · {g["gb"]} GB</span></div>'
                   for g in godots]
         inside += [f'<div class="busy-line"><b>holds a slot</b> {h["minutes"]} min, {h["gb"]} GB · <span class="dim">{e(h["what"])}</span></div>'
                    for h in holders]
         inside += [f'<div class="busy-line"><b>{"waiting" if j.get("waiting") else "job"}</b> {e(j["name"])} <span class="dim">{j["minutes"]} min · {e(j.get("what", ""))}</span></div>'
-                   for j in one.get("jobs", [])]
+                   for j in jobs]
+        inside += [f'<div class="busy-line"><b>Background</b> {e(j["description"])}</div>' for j in background]
         inside += [f'<div class="busy-line"><b>package</b> {e(one["package"])}</div>'] if one.get("package") else []
         inside += [f'<div class="busy-line"><b>queue</b> {e(line)}</div>' for line in one.get("queue", [])]
         inside += [f'<div class="busy-line"><b>worktree</b> {e(w["name"])} <span class="dim">{e(w.get("branch", "?"))} · {w["dirty"]} changed file(s)</span></div>'
                    for w in one.get("worktrees", []) if w.get("dirty")]
-        out.append(f'<details id="{key("machine", one["machine"])}"><summary class="dim">{len(godots)} Godot processes, {len(one.get("jobs", []))} jobs, '
+        out.append(f'<details id="{key("machine", one["machine"])}"><summary class="dim">{len(godots)} Godot processes, {len(jobs)} jobs, '
                    f'{len(one.get("queue", []))} queued{", a package" if one.get("package") else ""}</summary>{"".join(inside) or "nothing running"}</details>')
         out.append("</div>")
     if not board["machines"]:
@@ -661,7 +673,12 @@ def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
         agent = status_board.session_agent(one)
         label = f'<span class="dim session-agent">{e(agent)}</span> ' if agent else ""
         seen = datetime.datetime.fromtimestamp(float(one.get("updated") or 0), datetime.timezone.utc)
-        details = status_overview.report_fields({key: one[key] for key in ("next", "blocked") if one.get(key)}, compact=True)
+        fields = {key: one[key] for key in ("next", "blocked") if one.get(key)}
+        if not status_board.blocker(one):
+            fields.pop("blocked", None)
+        if one.get("status") in ("working", "waiting") and "blocked" in fields:
+            fields["waiting"] = fields.pop("blocked")
+        details = status_overview.report_fields(fields, compact=True)
         out.append(f'<div class="card"><details id="{key("session", one.get("id") or one.get("name", ""))}"><summary>{tag(one["tag"])}<b>{e(status_board.session_name(one))}</b> {label}'
                    f'<span class="state state-{e(one.get("status", "unknown"))}">{e(state)}</span>'
                    f'<span class="dim session-meta">{e(one["place"])} · last activity {elapsed(seen, now)}</span> '
@@ -769,6 +786,84 @@ def run_history(board: dict) -> str:
     return "".join(out) + "</section>"
 
 
+def duration(seconds):
+    minutes, seconds = divmod(max(0, int(seconds)), 60)
+    if minutes < 1:
+        return f"{seconds}s"
+    if minutes < 60:
+        return f"{minutes}m {seconds:02d}s"
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours}h {minutes:02d}m"
+
+
+def slot_view(machine):
+    slots = machine.get("slots") or {}
+    limit, used = slots.get("limit"), slots.get("occupied")
+    if limit is None or used is None:
+        return '<p class="dim">Godot slot usage unavailable</p>'
+    held = slots.get("held", [])
+    holders = {h["slot"]: h for h in slots.get("holders", []) if "slot" in h}
+    out = [f'<p><b>Godot · {max(0, limit-used)} open · {used} occupied</b> · {slots.get("waiting", 0)} waiting</p>']
+    if "held" in slots:
+        out.append('<div class="slot-list">')
+        for index in sorted(set(range(limit)) | set(held)):
+            if index not in held:
+                out.append(f'<div>Slot {index+1} · Open</div>')
+                continue
+            holder = holders.get(index)
+            detail = (f'{e(holder["what"])} · {duration(holder["seconds"])} running' if holder
+                      else e(machine.get("package") or "Reserved · command unavailable"))
+            out.append(f'<div class="occupied"><b>Slot {index+1} · Occupied</b><br>{detail}</div>')
+        out.append("</div>")
+    for waiter in slots.get("waiters", []):
+        out.append(f'<p>Waiting {duration(waiter["seconds"])} · {e(waiter["what"])}</p>')
+    if slots.get("waiting") and used < limit:
+        out.append('<p class="dim">Open slots can still be waiting on memory, load or a package reservation.</p>')
+    return "".join(out)
+
+
+def resources(board, now):
+    out = ['<section id="queue-capacity"><h2>Slots and wait times</h2>']
+    for machine in board["machines"]:
+        if not status_board.live_machine(machine, now):
+            continue
+        out.append(f'<h3>{e(machine["machine"])} · sampled {elapsed(status_store.moment(machine["at"]), now)}</h3>')
+        out.append(slot_view(machine))
+        _, background = status_board.job_groups(machine.get("jobs", []))
+        if background:
+            out.append(f'<details><summary>Background services ({len(background)})</summary>')
+            for job in background:
+                out.append(f'<p>{e(job["description"])} · {e(job["name"])} · up {duration(job["minutes"]*60)}</p>')
+            out.append("</details>")
+    data = board.get("workers")
+    if data:
+        now_s = now.timestamp()
+        managed = [j for j in data["jobs"] if j["state"] in status_workers.ACTIVE]
+        waiting = [j for j in data["jobs"] if j["state"] == "queued"]
+        used = len(managed) + data.get("external", 0)
+        limit = data["settings"]["limit"]
+        out.append(f'<p><b>Workers · {max(0, limit-used)} open · {used} active</b> · limit {limit} · {len(waiting)} waiting · <a href="#workers">Controls</a></p>')
+        if data.get("external"):
+            jobs = {j["name"]: j for m in board["machines"] if status_board.live_machine(m, now)
+                    for j in m.get("jobs", [])}
+            for session in status_workers.external_workers(board["machines"], now).values():
+                topic = ", ".join(session.get("topics", [])) or session["id"][:8]
+                tasks = []
+                for name in session.get("observed_jobs", []):
+                    if name in jobs:
+                        job = jobs[name]
+                        state = "waiting" if job.get("waiting") else "running"
+                        tasks.append(f'{name} · {state} {duration(job.get("run_seconds", job["minutes"]*60))}')
+                detail = ", ".join(tasks) or session.get("doing") or "No job reported"
+                out.append(f'<p>External worker · {e(topic)} · {e(session.get("harness", ""))} · {e(detail)}</p>')
+        for job in managed + waiting:
+            wait = job["state"] == "queued"
+            age = duration(now_s - job["queued" if wait else "started"])
+            detail = job.get("hold") or data.get("reason", "") if wait else job["provider"]
+            out.append(f'<p>{e(job["topic"])} · {e(job["ticket"])} · {"Waiting" if wait else "Running"} {age} · {e(detail)}</p>')
+    return "".join(out) + "</section>"
+
+
 def glass(board: dict, now: datetime.datetime) -> str:
     found = status_board.queue(board, now)
     out = ['<section id="landing"><div class="section-head"><h2>Landings and queue</h2></div>']
@@ -790,6 +885,12 @@ def glass(board: dict, now: datetime.datetime) -> str:
             when = status_board.span(one["hours"])
             if part == "landed":
                 when += " ago"
+            elif part == "waiting":
+                when = "Waiting " + duration(one["hours"] * 3600)
+            else:
+                when = "Running " + duration(one["hours"] * 3600)
+                if one.get("wait_seconds"):
+                    when += " · waited " + duration(one["wait_seconds"])
             out.append(f'<tr class="{e(one["kind"])}"><td class="dim">{e(when)}</td><td><b>{e(one["what"])}</b>{link}'
                        f'<div class="dim">{e(" · ".join(context))}</div></td></tr>')
         out.append('</tbody></table></div>' if entries else '<p class="dim">None</p>')
@@ -880,19 +981,18 @@ def send_form(receivers: list[tuple[str, str]], live: bool) -> str:
     if not live:
         return '<div class="send"><h3>Send a message</h3><p class="dim">Sending works on the served page: tools/status.py open.</p></div>'
     options = "".join(f'<option value="{e(name)}"' + (f' label="{e(said)} · {e(name)}">' if said else ">") for name, said in receivers)
-    return ('<form id="send" class="send" autocomplete="off"><h3>Send a message as the user</h3>'
+    return ('<form id="send" class="send" autocomplete="off"><h3>Send a message</h3>'
             '<p class="replying" hidden><span></span> <button type="button" class="quiet" data-cancel>Cancel</button></p>'
             '<input type="hidden" name="parent"><input type="hidden" name="kind">'
             '<label class="to">To <input name="to" list="receivers" maxlength="80" required '
-            'placeholder="a session, a role, a machine or all"></label>'
+            'placeholder="Session, role, machine or all"></label>'
             f'<datalist id="receivers">{options}</datalist>'
             '<div class="two"><label>Topic <input name="topic" maxlength="80" placeholder="optional"></label>'
-            '<label>About <input name="about" maxlength="80" placeholder="ticket or branch, optional"></label></div>'
+            '<label>About <input name="about" maxlength="80" placeholder="Ticket or branch"></label></div>'
             f'<label>Text <textarea name="text" rows="5" maxlength="{MAX_TEXT}" required></textarea></label>'
-            '<label><input type="checkbox" name="request" value="on"> Track as a request until handled</label>'
+            '<label class="request-toggle"><input type="checkbox" name="request" value="on"> Track as a request until handled</label>'
             '<div class="row"><button type="submit">Send</button><span class="said dim" aria-live="polite"></span></div>'
-            '<p class="dim">Written to the board as the user, the same message <code>tools/status.py say</code> writes; '
-            'the receiver reads it with <code>tools/status.py inbox</code>.</p></form>')
+            '<p class="dim">Sent as you on the status board.</p></form>')
 
 
 def receivers_of(board: dict, now: datetime.datetime) -> list[tuple[str, str]]:
@@ -1081,13 +1181,13 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
         "journal": [status_worker_ui.journal(board)],
         "acceptance": [acceptance(board, live)],
         "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
-        "landed": ['<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", run_history(board)],
+        "landed": [resources(board, now), '<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", run_history(board)],
         "topics": [status_overview.topics(board, now, live=live),
                    '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>',
                    status_topic.details(board, now, live)],
         "operations": ['<div class="pair">', machines(board, now), tickets(board, now, live), '</div>']}
     out.extend(panel(name, bodies[name]) for name, _ in TABS[1:])
-    out.append(f"</main><script>{SCRIPT}{status_accept.SCRIPT}{status_priority.SCRIPT}{status_worker_ui.SCRIPT}</script></body></html>")
+    out.append(f"</main><script>{status_post.SCRIPT}{SCRIPT}{status_accept.SCRIPT}{status_priority.SCRIPT}{status_worker_ui.SCRIPT}</script></body></html>")
     return "\n".join(out) + "\n"
 
 
@@ -1177,6 +1277,10 @@ class Source:
                 if self.run_folder.parent == status_workers.folder().parent:
                     try:
                         data["workers"] = status_workers.read()
+                        capacity = data["workers"].get("capacity")
+                        if capacity:
+                            data["machines"] = [{**m, "capacity": capacity} if m["machine"] == status_store.machine()
+                                                else m for m in data["machines"]]
                     except (ValueError, OSError):
                         data["notes"] = [*data.get("notes", []), "Worker ledger unavailable. Check the service."]
             self.lived = (now, data)
@@ -1267,8 +1371,10 @@ class Source:
 
 def handler(source: Source) -> type:
     class Page(http.server.BaseHTTPRequestHandler):
-        def reply(self, code: int, body: bytes, kind: str = "text/html; charset=utf-8") -> None:
+        def reply(self, code: int, body: bytes, kind: str = "text/html; charset=utf-8", expired=False) -> None:
             self.send_response(code)
+            if expired:
+                self.send_header("X-Board-Error", "expired-page")
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
@@ -1346,15 +1452,15 @@ def handler(source: Source) -> type:
             done = {"/workers": source.say if source.run_folder else None, "/work": source.say, "/act": source.act, "/say": source.say, "/alert": source.say, "/priority": source.prioritize}.get(self.path)
             size = self.size()
             if not done or not source.token or not self.own(size):
-                self.send_error(403)
+                self.reply(403, b"Not saved. Open the board using its local address and port, then try again.", "text/plain")
                 return
             try:
                 data = json.loads(self.rfile.read(size))
             except ValueError:
                 self.send_error(400)
                 return
-            if not isinstance(data, dict) or not isinstance(data.get("token"), str) or not secrets.compare_digest(data["token"], source.token):
-                self.send_error(403)
+            if not isinstance(data, dict) or not isinstance(data.get("token"), str) or not data["token"].isascii() or not secrets.compare_digest(data["token"], source.token):
+                self.reply(403, b"Not saved. The board restarted. Refresh the page and try again.", "text/plain", expired=True)
                 return
             if self.path == "/workers":
                 code, said = source.workers(data)

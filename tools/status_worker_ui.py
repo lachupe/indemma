@@ -1,7 +1,8 @@
 import html
 import time
 
-import status_capacity
+import status_board
+import status_providers
 import status_workers
 import status_reports
 import status_store
@@ -38,6 +39,57 @@ def usage(job, now):
     return f'{e(job["provider"])} · {e(job["model"])} · {minutes} min elapsed{estimate}{tokens}'
 
 
+def limits(value, now):
+    fields = []
+    for period in ("5h", "weekly"):
+        sample = value.get("windows", {}).get(period)
+        if not sample or sample["reset"] <= now:
+            fields.append(f"{period} —")
+            continue
+        reset = time.strftime("%d %b %H:%M %Z", time.localtime(sample["reset"]))
+        age = int(max(0, now - sample["at"]) / 60)
+        fields.append(f'{period} {100 - sample["used"]:g}% left · resets {reset} · {age}m ago')
+    return "<br>".join(fields)
+
+
+def providers(data, live, now, run):
+    routes = status_providers.preferences(data)
+    capacity = data.get("capacity", {})
+    reserve = data["settings"]["reserve"]
+    actual = run.get("provider")
+    out = ['<section id="provider-order"><h2>Provider priorities</h2>',
+           '<p>Set a first choice and fallbacks for each role. Off excludes a profile. Changes apply to new runs.</p>']
+    if actual:
+        out.append(f'<p>Coordinator · {e(actual)} · {e(run.get("state", ""))}</p>')
+    if "routing" not in data:
+        out.append('<p class="dim">Until you save priorities, workers prefer available headroom and the coordinator keeps its existing assignment.</p>')
+    out.append('<div class="worker-settings provider-settings">')
+    for name, title in status_providers.LABELS.items():
+        value = capacity.get(name, {})
+        why = status_providers.available(name, value, reserve, now) if value else "Checking usage"
+        model = status_providers.model(name, value)
+        out.append(f'<div class="provider"><div><b>{title}</b> · {e(why or "Available")}<div class="dim">{e(model)}</div>')
+        if value.get("groups"):
+            for group, windows in value["groups"].items():
+                label = "Gemini" if group == "gemini" else "Claude and GPT"
+                out.append(f'<div class="dim">{label} · {limits(dict(windows=windows), now)}</div>')
+        else:
+            out.append(f'<div class="dim">{limits(value, now)}</div>')
+        out.append("</div>")
+        for role in status_providers.ROLES:
+            names = routes[role]
+            current = names.index(name)+1 if name in names else 0
+            out.append(f'<label>{role.title()}<select aria-label="{title} {role}" data-role="{role}" data-name="{name}"'
+                       + ("" if live else " disabled") + ">")
+            for n, label in enumerate(("Off", "1 · First", "2", "3", "4")):
+                out.append(f'<option value="{n}"{" selected" if n == current else ""}>{label}</option>')
+            out.append("</select></label>")
+        out.append("</div>")
+    if live:
+        out.append(button(data, "routing", "Save priorities"))
+    return "".join(out) + "</div></section>"
+
+
 def panel(board, live):
     data = board.get("workers")
     if not data:
@@ -50,22 +102,20 @@ def panel(board, live):
     out = [f'<section id="worker-limits"><h2>Workers</h2><p><b>{active} managed · {data.get("external", 0)} other workers · '
            f'{settings["limit"]} limit</b> · {e(reason)}</p><p>{used:,} / {settings["budget"]:,} tokens spent or reserved over five hours'
            f' · {data.get("free_gb", "—")} GB free</p>']
-    for provider, value in data.get("capacity", {}).items():
-        out.append(f'<p class="dim">{e(status_capacity.describe(provider, value, now))}</p>')
     if live:
         out.append('<div class="worker-settings">')
         for name, label, options in (("limit", "Parallel workers", [0, 1, 2]), ("reserve", "Provider reserve (%)", [10, 20, 30, 40, 50]),
-                                     ("budget", "Five-hour token budget", [50000, 100000, 200000, 400000, 800000]),
-                                     ("claude", "Providers", [False, True])):
+                                     ("budget", "Five-hour token budget", [50000, 100000, 200000, 400000, 800000])):
             out.append(f'<label>{label}<select name="{name}">')
             for option in sorted(set(options + [settings[name]])):
-                shown = ("Codex + Claude" if option else "Codex") if name == "claude" else ("Pause new work" if not option else f"{option:,}")
+                shown = ("Pause new work" if not option else f"{option:,}")
                 selected = " selected" if settings[name] == option else ""
                 out.append(f'<option value="{int(option)}"{selected}>{shown}</option>')
             out.append("</select></label>")
         out.append(button(data, "settings", "Apply limits") + "</div>")
     out.append('<p class="dim">Limits apply to new starts. Cached reads are separate. Missing usage reserves the full allocation. '
                'A Codex weekly reading alone allows at most one Codex worker. Select an open ticket in <a href="#topics">Topics</a> to queue work.</p></section>')
+    out.append(providers(data, live, now, board.get("service", {}).get("coordinator", {})))
     out.append('<section id="worker-jobs"><h2>Assignments</h2>')
     history = sorted([j for j in data["jobs"] if j.get("state") in ("cancelled", "reviewed")], key=lambda j:j["finished"], reverse=True)
     jobs = [j for j in data["jobs"] if j["state"] in (*status_workers.ACTIVE, "queued", "review")] + history[:10]
@@ -110,20 +160,37 @@ def journal(board):
             shown.add(sha)
             items.append(status_reports.landing(event, reports.get(sha, []), records, when))
             continue
-        elif kind == "message_state" and event.get("state") == "blocked":
-            label = "Blocked"
         else:
             continue
         name = event.get("topic") or event.get("ticket") or event.get("branch", "")
         text = event.get("text") or event.get("landed", "")
+        if kind == "verdict":
+            label = e(event.get("verdict", "Decision").capitalize())
+            name = event.get("ticket", name)
+            if name in records and (title := status_board.ticket_title(records[name])):
+                name += " · " + title
+        details = ""
+        if label == "Progress" and (event.get("done") or event.get("doing")):
+            text = event.get("done") or event["doing"]
+            extra = [("Now", event.get("doing") if event.get("done") else ""), ("Next", event.get("next")),
+                     ("Reported blocker", status_board.blocker(event))]
+            lines = "".join(f'<p><b>{title}</b> {e(value)}</p>' for title, value in extra if value)
+            if lines:
+                details = f'<details><summary>Team notes at the time</summary>{lines}</details>'
+        body = f'<p class="entry-text">{e(text)}</p>' if text else ""
         items.append(f'<article class="card"><div class="dim">{e(when)} · {label}</div><b>{e(name)}</b>'
-                     f'<p class="entry-text">{e(text)}</p></article>')
+                     f'{body}{details}</article>')
     return '<section id="journal-feed"><h2>Project journal</h2>' + ("".join(reversed(items[-40:])) or "<p>No updates yet.</p>") + "</section>"
 
 
 STYLE = """
 .worker-settings {display:flex;align-items:end;gap:.8rem;flex-wrap:wrap}
 .worker-settings select {display:block;background:var(--wash);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.5rem;font:inherit;min-height:44px}
+.provider-settings {display:grid;grid-template-columns:minmax(0,1fr)}
+.provider {display:grid;grid-template-columns:minmax(0,1fr) repeat(2,8.5rem);gap:.6rem;align-items:center;border-bottom:1px solid var(--line);padding:.5rem 0}
+.provider select {width:100%}
+.provider .dim {font-size:.84rem;overflow-wrap:anywhere}
+@media(max-width:42rem){.provider{grid-template-columns:repeat(2,minmax(0,1fr))}.provider>div{grid-column:1/-1}.provider label{font-size:.9rem}}
 .worker-action {display:inline-flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.25rem .4rem .25rem 0;max-width:100%}
 .worker-action button {min-height:44px}
 .worker-action [role=status] {overflow-wrap:anywhere}
@@ -135,9 +202,15 @@ STYLE = """
 """
 
 SCRIPT = """
+const orderedProviders = (form,role) => [...form.querySelectorAll("select[data-role]")].filter(s=>s.dataset.role===role && Number(s.value)).sort((a,b)=>a.value-b.value);
 document.addEventListener("change", ev => {
   const box = ev.target.closest(".worker-settings");
   if (box) box.dataset.editing = "yes";
+  const picked=ev.target;
+  if (!box || !picked.dataset.role) return;
+  const order=orderedProviders(box,picked.dataset.role).filter(s=>s!==picked);
+  if (Number(picked.value)) order.splice(Number(picked.value)-1,0,picked);
+  order.forEach((s,i)=>s.value=String(i+1));
 });
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-worker]");
@@ -145,13 +218,14 @@ document.addEventListener("click", async ev => {
   const d = b.dataset, note = b.parentElement.querySelector("[role=status]");
   const payload = {token:token(), action:d.worker, revision:Number(d.revision), id:d.job, topic:d.scope, ticket:d.job};
   const form = b.closest(".worker-settings");
-  if (form) {
+  if (d.worker==="routing") {
+    payload.routing=Object.fromEntries(["workers","coordinator"].map(role=>[role,orderedProviders(form,role).map(s=>s.dataset.name)]));
+  } else if (form) {
     payload.settings = Object.fromEntries([...form.querySelectorAll("select")].map(s=>[s.name,Number(s.value)]));
-    payload.settings.claude = Boolean(payload.settings.claude);
   }
   b.disabled = true;
   try {
-    const reply = await fetch("/workers", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+    const reply = await boardFetch("/workers", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
     note.textContent = await reply.text();
     if (reply.ok) {
       if (form) delete form.dataset.editing;

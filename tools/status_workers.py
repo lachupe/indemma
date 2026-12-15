@@ -12,6 +12,7 @@ import status_board
 import status_capacity
 import status_dispatch
 import status_messages
+import status_providers
 import status_reconcile
 import status_service
 import status_store
@@ -21,7 +22,6 @@ DEFAULT = {"limit": 1, "reserve": 20, "budget": 200000, "claude": False}
 ACTIVE = ("starting", "running")
 WINDOW = 5 * 3600
 PORTION = 50000
-MODELS = {"codex": "gpt-6.3-astra", "claude": "sonnet"}
 
 
 def folder():
@@ -35,6 +35,8 @@ def read():
     data = json.loads(path.read_text())
     if not isinstance(data, dict) or type(data.get("revision")) is not int or not isinstance(data.get("jobs"), list) or not valid(data.get("settings")):
         raise ValueError("Invalid worker ledger. Dispatch stopped.")
+    if "routing" in data and not status_providers.valid(data["routing"]):
+        raise ValueError("Invalid provider order")
     return data
 
 
@@ -72,29 +74,12 @@ def admission(data, capacity, now, free_gb, external=0):
     left = settings["budget"] - consumed(jobs, now)
     if left < min(PORTION, settings["budget"]):
         return None, "Five-hour worker budget reserved or spent"
-    options = []
-    for name in MODELS:
-        if name == "claude" and not settings["claude"]:
-            continue
-        provider = capacity.get(name, {})
-        windows = provider.get("windows", {})
-        if not provider.get("installed") or not windows or "weekly" not in windows:
-            continue
-        if any(not (-60 <= now - w["at"] <= status_capacity.STALE and now < w["reset"]
-                    and 0 <= w["used"] <= 100) for w in windows.values()):
-            continue
-        if "5h" not in windows and name != "codex":
-            continue
-        margin = 100 - max(w["used"] for w in windows.values()) - settings["reserve"]
-        count = sum(j["provider"] == name for j in active)
-        if any(job.get("provider") == name and job.get("failed") and now - job["finished"] < 900 for job in jobs):
-            continue
-        if margin <= 0 or count and ("5h" not in windows or margin < 20):
-            continue
-        options.append((margin - 10 * count, name == "codex", name))
-    if not options:
+    if not status_providers.preferences(data)["workers"]:
+        return None, "No worker providers selected"
+    selected = status_providers.choose(data, "workers", capacity, now, active)
+    if not selected:
         return None, "Waiting for fresh usage readings or more provider headroom"
-    return max(options)[2], "Capacity available"
+    return selected, "Capacity available"
 
 
 def eligible(ticket, records, events):
@@ -119,10 +104,19 @@ def control(action, board=None):
     with locked() as data:
         if type(action.get("revision")) is not int or action.get("revision") != data["revision"]:
             return 409, "Settings or queue changed. Refresh first."
-        if cmd == "settings":
-            if not valid(action.get("settings")):
+        if cmd == "routing":
+            if not status_providers.valid(action.get("routing")):
+                return 400, "Choose unique providers and at least one coordinator"
+            data["routing"] = action["routing"]
+            data["settings"]["claude"] = "claude" in data["routing"]["workers"]
+        elif cmd == "settings":
+            limits = action.get("settings")
+            if not isinstance(limits, dict):
                 return 400, "Invalid limits"
-            data["settings"] = action["settings"]
+            settings = {**limits, "claude": data["settings"]["claude"]}
+            if not valid(settings):
+                return 400, "Invalid limits"
+            data["settings"] = settings
         elif cmd == "queue":
             ticket, topic = action.get("ticket"), action.get("topic")
             if not isinstance(ticket, str) or not status_board.TICKET.fullmatch(ticket) or not isinstance(topic, str):
@@ -185,14 +179,19 @@ def launch(root, job):
     return child
 
 
-def tick(root):
+def external_workers(machines, now):
+    return {s["id"]: s for m in machines if status_board.live_machine(m, now)
+            for s in m.get("sessions", []) if s.get("status") == "working" and s.get("role") == "worker"
+            and not s["id"].startswith("worker-")}
+
+
+def tick(root, capacity=None):
     now = time.time()
-    capacity = status_capacity.snapshot(status_store.ours)
+    if capacity is None:
+        capacity = status_capacity.snapshot(status_store.ours)
     free = shutil.disk_usage(root).free / 1e9
     machines = status_store.read_machines()
-    external = {s["id"] for m in machines if status_board.live_machine(m, status_store.now())
-                for s in m.get("sessions", []) if s.get("status") == "working" and s.get("role") == "worker"
-                and not s["id"].startswith("worker-")}
+    external = external_workers(machines, status_store.now())
     health = status_service.health()
     ready = health["state"] == "online" and health.get("automatic_wake")
     board = board_at(root) if ready and any(j["state"] == "queued" for j in read()["jobs"]) else None
@@ -223,7 +222,7 @@ def tick(root):
                 job["hold"] = "Topic membership changed"
             if job["hold"]:
                 continue
-            job.update(state="starting", provider=provider, model=MODELS[provider], started=now,
+            job.update(state="starting", provider=provider, model=status_providers.model(provider, capacity[provider]), started=now,
                        branch="worker/" + job["id"], main=board["main"], basis=records[job["ticket"]].get("record_blob"), allowance=min(PORTION, data["settings"]["budget"]))
             data["revision"] += 1
             return launch(root, job)
@@ -231,10 +230,17 @@ def tick(root):
 
 def supervise(root, stop):
     children = []
+    capacity = {}
+    refresh = 0
     while not stop.is_set():
         try:
             children = [child for child in children if child.poll() is None]
-            child = tick(root)
+            if time.monotonic() >= refresh:
+                capacity = status_providers.scan()
+                refresh = time.monotonic() + status_providers.INTERVAL
+            if stop.is_set():
+                break
+            child = tick(root, capacity)
             if child:
                 children.append(child)
         except Exception as error:

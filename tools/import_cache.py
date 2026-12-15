@@ -469,7 +469,20 @@ def main(argv=None):
     p = sub.add_parser("missing", help="the .import files whose imported file is missing (exit 4 when any)")
     p.add_argument("--under", action="append", help="only below this folder (repeatable), e.g. assets")
     args = ap.parse_args(argv)
-    return {"missing": cmd_missing, "report": cmd_report, "prune": cmd_prune, "dedupe": cmd_dedupe, "ready": cmd_ready, "fill": cmd_fill}[args.cmd](args)
+    command = {"missing": cmd_missing, "report": cmd_report, "prune": cmd_prune,
+               "dedupe": cmd_dedupe, "ready": cmd_ready, "fill": cmd_fill}[args.cmd]
+    if args.cmd not in ("prune", "dedupe") or args.dry_run or (args.cmd == "dedupe" and not args.apply):
+        return command(args)
+    import fcntl
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from bake.step_folders import lock_path
+    with open(lock_path(), "a") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("Cache cleanup deferred: bake or package lock held.", file=sys.stderr)
+            return 75
+        return command(args)
 
 
 if __name__ == "__main__":
