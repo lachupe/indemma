@@ -1,4 +1,7 @@
-"""Export changed portal placements and wall finishes from a verified Land or World calculation."""
+"""Export changed portal placements and wall finishes from a verified Land or World calculation.
+
+The step runner invokes python3 -m bake.land_exports through the read recorder, with its folder and verified change.
+"""
 from __future__ import annotations
 
 import contextlib
@@ -9,6 +12,7 @@ import sys
 
 from bake.inputs import input_view
 from bake.shared import manifest, paths, reads
+from bake.ways import way_pieces
 
 HAND = input_view.LAYOUT_ROOM.partition("#")[0]
 KEPT = ("land_keep.stamp", "land_keep.surface")
@@ -34,7 +38,7 @@ def plan(tx, held, hand):
     world = held["tag"] == "7"
     allowed = {"layout_room", "room_fact", "frame", "edge", "edge_land"}
     if world:
-        allowed.update((*KEPT, "way_end"))
+        allowed.update((*KEPT, way_pieces.END))
     if changed - allowed or not {"frame", "layout_room"} <= changed:
         return None
     moved = {k: tx.moved(k, previous[k], latest[k]) for k in changed}
@@ -61,7 +65,7 @@ def plan(tx, held, hand):
             return None
     rid = str(tx.get("room_fact", key)["id"])
     members = space["rooms"]
-    if rid not in members or any(name not in members for name in moved.get("way_end", ())):
+    if rid not in members or any(name not in members for name in moved.get(way_pieces.END, ())):
         return None
     edges = sorted(set(moved.get("edge", ())) | set(moved.get("edge_land", ())))
     if any(not name.startswith(key + ":") for name in edges):
