@@ -508,6 +508,13 @@ func rooms_within(cells: int) -> Dictionary[String, bool]:
 	return found
 
 func stream(delta: float) -> void:
+	var stepped: bool = stepped_now()
+	budget.target_held_usec = DrawReach.stream_target_usec()
+	budget.begin_frame(frame_mode(stepped), not stepped and reach_preload.standing_still(Time.get_ticks_msec()))
+	if budget.play_turn.is_valid():
+		KitLoad.poll()
+	if budget.yield_scenery():
+		return
 	follow_reach()
 	local_spaces.apply_shells()
 	barrier_preload.poll()
@@ -515,9 +522,6 @@ func stream(delta: float) -> void:
 	_budget_wait -= delta
 	if _budget_wait <= 0.0 and follow_memory and catalogue != null:
 		follow_budget()
-	var stepped: bool = stepped_now()
-	budget.target_held_usec = DrawReach.stream_target_usec()
-	budget.begin_frame(frame_mode(stepped), not stepped and reach_preload.standing_still(Time.get_ticks_msec()))
 	var changed: Array[String] = []
 	var at: int = lap()
 	var left: int = 0
@@ -544,17 +548,17 @@ func stream(delta: float) -> void:
 			reserve_rooms()
 			reach_preload.after_retiring()
 		at = charge_split(FILL, at, left)
-	if not stepped and not layout_pending and catalogue != null and overlay != null:
+	if not stepped and not layout_pending and catalogue != null and overlay != null and not budget.yield_scenery():
 		at = lap()
 		left = budget.take(&"fill.warm")
 		warm_ahead(at + left)
 		at = charge_split(&"fill.warm", at, left)
-	if not stepped:
+	if not stepped and not budget.yield_scenery():
 		left = budget.take(FILL, PRIORITY_FILL)
 		sync_boundaries()
 		at = charge_split(FILL, at, left)
 		left = budget.take(FILL, PRIORITY_FILL)
-		var done: int = roofing.build_waiting_ceilings(at + left - _ceiling_cost)
+		var done: int = roofing.build_waiting_ceilings(at + left - _ceiling_cost) if left > 0 or not budget.pacing.online else 0
 		if done > 0:
 			_ceiling_cost = cost_after(_ceiling_cost, (Time.get_ticks_usec() - at) / done)
 		at = charge_split(FILL, at, left)
@@ -566,12 +570,12 @@ func stream(delta: float) -> void:
 		left = budget.take(FILL, PRIORITY_FILL)
 		update_boundaries_near(changed)
 		at = charge_split(FILL, at, left)
-	if not stepped and not layout_pending and catalogue != null:
+	if not stepped and not layout_pending and catalogue != null and not budget.yield_scenery():
 		budget.open(&"far.rooms")
 		follow_far()
 		budget.close(&"far.rooms")
 		at = lap()
-	if not stepped:
+	if not stepped and not budget.yield_scenery():
 		left = budget.take(ROOFS, PRIORITY_ROOFS)
 		var done: int = roofing.sync_dirty_roofs(at + left - _lid_cost)
 		if done > 0:
@@ -584,6 +588,8 @@ func stream(delta: float) -> void:
 		stand_in_renew.step(at + left)
 		budget.close(&"fill.stand_ins")
 		at = charge_split(FILL, at, left)
+	if budget.yield_scenery():
+		return
 	if cache.evicting_count() > 0:
 		budget.open(CACHE_FREE)
 		freed_most = maxi(freed_most, free_evicted(delta))
@@ -604,11 +610,11 @@ func stream(delta: float) -> void:
 			at = charge_split(ReachPreload.SURROUND_AHEAD, at, left)
 		if not local_spaces.spaces_ahead.is_empty() and local_spaces.spaces_waiting.is_empty() and pending.is_empty():
 			left = budget.take(SPACES, PRIORITY_FILL)
-			if local_spaces.build_space_ahead():
+			if (left > 0 or not budget.pacing.online) and local_spaces.build_space_ahead():
 				_space_cost = cost_after(_space_cost, Time.get_ticks_usec() - at)
 			at = charge_split(SPACES, at, left)
 		local_spaces.sweep_if_due()
-		if reach_preload.ahead_waiting() and ladder.shells_waiting() == 0 and pending.is_empty() and not horizon.building \
+		if not budget.yield_scenery() and reach_preload.ahead_waiting() and ladder.shells_waiting() == 0 and pending.is_empty() and not horizon.building \
 				and plans.pending() < PLANS_WAITING_MOST:
 			reach_preload.build_next_ahead()
 	if mobs != null and not stepped:
@@ -709,7 +715,7 @@ const ARRIVAL_ROOMS: int = 9
 func warm_ahead(until: int) -> void:
 	warmer.follow(catalogue, overlay)
 	warmer.warm_kit()
-	warmer.poll()
+	warmer.poll(until if budget.pacing.online else -1)
 	var next: Array[String] = []
 	next.append_array(pending.slice(0, WARM_SCAN_PENDING))
 	next.append_array(reach_preload.upcoming(KitWarmer.LOOK_AHEAD))

@@ -6,6 +6,8 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/112-play-budget"
 ---
 
 # PERF.112 — Share frame time fairly between loaded models, rooms and nearby terrain
@@ -92,8 +94,31 @@ of the reported land cover delay.
    oldest visible placeholder, held p95/p99, input delay, GPU and frame pacing. Include start, walking
    into Bree and standing still, on Balanced and Laptop. Verify the actual laptop separately.
 
+## Play priorities, 2026-12-15
+
+ADR 0363 and PERF.116 add evidence for the next scheduling change. Preserve the cap and
+reserve time for command processing and text before deciding the streaming allowance.
+Use observed ready work, poll gaps, text delays and delivery backlog alongside activity.
+Enter strict pacing immediately for combat including mobs, with the tightest allowance
+on a reported enemy player. Keep a short recovery period after the last signal. Treat
+unknown data conservatively. Only relax for a quiet, stationary player. Split expensive
+jobs so they can yield. A changed allowance cannot interrupt a job already running.
+Measure progress of nearby detail even under strict pacing. Thresholds remain open.
+
+## Adaptive play budget, 2026-12-15
+
+> Ok, go for the adaptive budget too. Make sure networking and text rendering always have priority, especially in combat.
+
+Implemented ADR 0364 on the release trace branch. FrameBudget uses live pressure independently
+of sampling. Move model delivery behind the link and console. Rotate read checks and yield
+between callbacks of one model. While online give the model poll up to half of the remaining
+slice, returning unused time to the frame. Apply the remaining allowance before optional
+roof, warmup, space, side, cave, filler, cover and terrain work. Keep the prior offline rules.
+Report the active reason and allowance beside the timing evidence.
+
 ## Handoff / resume
 
-Updated 2026-12-14 CET. Audit and proposal only. No global scheduling or preset change. First add
-per-owner counts of ready work, oldest wait, zero offers and actual time to the diagnostic tour.
-Coordinate with PERF.68 (arrival hitch) and the room build track before changing shared code.
+Updated 2026-12-15 CET. The adaptive slice is ready for integration. Frame budget, console
+and kit checks run headless. Check live behavior through the local release trace. Remaining
+work on this ticket includes fairness among late queues, ready wait ages, individual expensive
+jobs and measuring visible completion under sustained pressure. No GPU or live play claim.

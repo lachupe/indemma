@@ -35,6 +35,9 @@ class State:
 	var late: Dictionary[String, Array] = {}
 	var late_since: Dictionary[String, int] = {}
 	var arrived: Array[String] = []
+	var next_call: int = 0
+	var delivering: Resource
+	var next_read: int = 0
 	var fitted: Dictionary[String, PackedScene] = {}
 	var scopes: Array[Dictionary] = []
 	var record: Dictionary = {}
@@ -63,7 +66,7 @@ static func ask(path: String) -> bool:
 		return false
 	var resolved: String = ModelTextures.resolve(path)
 	_s.wanted_msec[resolved] = Time.get_ticks_msec()
-	if _s.held.has(resolved) or _s.flight.has(resolved) or _s.failed.has(resolved):
+	if _s.held.has(resolved) or _s.flight.has(resolved) or _s.failed.has(resolved) or _s.arrived.has(resolved):
 		return false
 	if ResourceLoader.get_cached_ref(resolved) != null:
 		return false
@@ -177,11 +180,44 @@ static func into(target: Object, property: StringName, path: String) -> void:
 		if is_instance_valid(target):
 			target.set(property, real))
 
+static func _auto_poll() -> void:
+	var budget: FrameBudget = FrameBudget.shared()
+	if budget == null or not budget.play_turn.is_valid():
+		poll()
+
 static func poll() -> void:
-	if mode != Mode.PLAY:
+	if mode != Mode.PLAY or (_s.flight.is_empty() and _s.arrived.is_empty() and _s.held.is_empty()):
 		return
-	var now: int = Time.get_ticks_msec()
-	for resolved: String in _s.flight.keys():
+	var budget: FrameBudget = FrameBudget.shared()
+	var paced: bool = budget != null and budget.pacing.online
+	if not paced:
+		_read_completed(Time.get_ticks_msec(), -1)
+		if _s.arrived.is_empty():
+			return
+	var started: int = Time.get_ticks_usec()
+	var left: int = FrameBudget.left_now(SWAP)
+	if left <= 0:
+		return
+	if paced:
+		left = ceili(left * 0.5)
+	var until: int = started + left
+	FrameBudget.begin(SWAP)
+	if paced:
+		var scan_until: int = until if _s.arrived.is_empty() else started + ceili(left * 0.5)
+		_read_completed(Time.get_ticks_msec(), scan_until)
+	while not _s.arrived.is_empty() and Time.get_ticks_usec() < until:
+		_deliver(until if paced else -1)
+	FrameBudget.charge(SWAP, Time.get_ticks_usec() - started)
+	FrameBudget.end(SWAP)
+
+static func _read_completed(now: int, until: int) -> void:
+	var paths: Array = _s.flight.keys()
+	for offset: int in paths.size():
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			return
+		_s.next_read %= paths.size()
+		var resolved: String = paths[_s.next_read]
+		_s.next_read += 1
 		match reader.status(resolved):
 			ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 				pass
@@ -189,30 +225,24 @@ static func poll() -> void:
 				_arrive(resolved, reader.take(resolved), now)
 			_:
 				_arrive(resolved, null, now)
-	if now - _s.swept_msec >= SWEEP_MSEC:
+	if now - _s.swept_msec >= SWEEP_MSEC and (until < 0 or Time.get_ticks_usec() < until):
 		_s.swept_msec = now
 		_sweep(now)
-	if _s.arrived.is_empty():
-		return
-	var started: int = Time.get_ticks_usec()
-	var until: int = started + FrameBudget.left_now(SWAP)
-	FrameBudget.begin(SWAP)
-	while not _s.arrived.is_empty() and Time.get_ticks_usec() < until:
-		_deliver(_s.arrived.pop_front(), now)
-	FrameBudget.charge(SWAP, Time.get_ticks_usec() - started)
-	FrameBudget.end(SWAP)
 
 static func settle(deliver: bool = true) -> void:
 	while not _s.flight.is_empty():
-		poll()
+		_read_completed(Time.get_ticks_msec(), -1)
 		if not _s.flight.is_empty():
 			RenderingServer.force_sync()
 			OS.delay_usec(SETTLE_USEC)
 	if deliver:
 		while not _s.arrived.is_empty():
-			_deliver(_s.arrived.pop_front(), Time.get_ticks_msec())
+			_deliver(-1)
 		return
 	_s.arrived.clear()
+	_s.delivering = null
+	_s.next_read = 0
+	_s.next_call = 0
 	_s.late.clear()
 	_s.late_since.clear()
 	_s.held.clear()
@@ -225,7 +255,7 @@ static func pending() -> int:
 	var count: int = 0
 	for resolved: String in _s.late:
 		count += (_s.late[resolved] as Array).size()
-	return count
+	return count - _s.next_call
 
 static func in_flight() -> int:
 	return _s.flight.size()
@@ -410,20 +440,29 @@ static func _give_up(resolved: String) -> void:
 	if _s.late.has(resolved):
 		_s.arrived.append(resolved)
 
-static func _deliver(resolved: String, now: int) -> void:
+static func _deliver(until: int) -> void:
+	var resolved: String = _s.arrived.front()
 	var calls: Array = _s.late.get(resolved, [])
-	var got: Resource = _s.held.get(resolved)
+	if _s.next_call == 0:
+		_s.delivering = _s.held.get(resolved)
+	while _s.next_call < calls.size():
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			return
+		var callback: Callable = calls[_s.next_call]
+		_s.next_call += 1
+		if callback.is_valid():
+			callback.call(_s.delivering)
+			_s.counts["swapped"] += 1
+	_s.next_call = 0
+	_s.delivering = null
+	_s.arrived.pop_front()
 	_s.late.erase(resolved)
 	_s.fitted.erase(resolved)
 	if _s.late_since.has(resolved):
-		var waited: float = float(now - _s.late_since[resolved])
+		var waited: float = float(Time.get_ticks_msec() - _s.late_since[resolved])
 		_s.late_since.erase(resolved)
 		_s.counts["late_ms"] += waited
 		_s.counts["late_worst_ms"] = maxf(_s.counts["late_worst_ms"], waited)
-	for call: Callable in calls:
-		if call.is_valid():
-			call.call(got)
-			_s.counts["swapped"] += 1
 
 static func _sweep(now: int) -> void:
 	for resolved: String in _s.held.keys():
@@ -440,4 +479,4 @@ static func _hook() -> void:
 	if tree == null:
 		return
 	_s.hooked = true
-	tree.process_frame.connect(Callable(KitLoad, &"poll"))
+	tree.process_frame.connect(Callable(KitLoad, &"_auto_poll"))

@@ -1,5 +1,5 @@
 # 0325 — Standing still the view fills faster, and the arrival's models are read first
-Status: accepted
+Status: accepted; decision 1 for online play superseded by 0364
 Date: 2026-12-11   Decided by: the user
 Tags: perf, streaming, rooms   Tickets: PERF.95
 

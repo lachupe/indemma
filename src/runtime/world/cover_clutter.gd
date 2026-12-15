@@ -102,7 +102,9 @@ func process_frame_work() -> void:
 	if window == null or window.catalogue == null:
 		return
 	visible = shown and window.details_shown and window.active_frame == MapLayout.WORLD
-	_jobs.poll(PLANS_AT_ONCE)
+	if window.budget.yield_scenery():
+		return
+	_jobs.poll(1 if window.budget.pacing.online else PLANS_AT_ONCE)
 	if not visible or not refresh(window):
 		return
 	var focus: Vector2 = focus_point(window)

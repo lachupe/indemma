@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — The network and console go first. Scenery loading slows during combat and recovers after activity clears.
+
+## 2026-12-15 — Hover over FPS to see recent command, text and scenery delays. Local performance logs include combat signals and loading queues.
+
 ## 2026-12-15 — The README now covers installation and development requirements. The decision index separates proposals and archived rules, and session briefs follow replacements.
 
 ## 2026-12-15 — The status board now carries project notices and topic handovers. Start with tools/status.py brief to find the current handover or ticket.
@@ -292,7 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-10 — Duke's reading aids and notices (herb, key and spell names, spells wearing off, poisons) are an optional config file, switched on with #include duke.
 
 ## 2026-12-10 — A new player's config starts as Mr. Azazello's own setup, in short explained sections, with keys for warrior, mage, healer, scout, ranger, shaman and troll.
-
-## 2026-12-10 — An action can now put a named button on the quick action bar over the cells with #quick (for example #quick -for 30 Group Gandalf=group Gandalf), and #unquick takes it away.
-
-## 2026-12-10 — A start after a crash comes up on safer settings for the stage that stopped and says which (FEAT.565, FIX.1002)
