@@ -6,6 +6,44 @@ const QUIET_ENV: String = "INDEMMA_SOUND"
 const QUIET_ARG: String = "--no-sound"
 const LOUD_ARG: String = "--sound"
 
+class Request:
+	enum State { PENDING, LOADED, FAILED, CANCELLED }
+
+	var state: State = State.PENDING
+	var path: String
+	var stream: AudioStream
+	var completed: Callable
+	var failed: Callable
+
+	func _init(file: String, callback: Callable, report: Callable) -> void:
+		path = file
+		completed = callback
+		failed = report
+
+	func cancel() -> void:
+		if state != State.PENDING:
+			return
+		state = State.CANCELLED
+		completed = Callable()
+		failed = Callable()
+
+	func finish(resource: Resource) -> void:
+		if state != State.PENDING:
+			return
+		stream = resource as AudioStream
+		if stream != null and stream.get_length() <= 0.0:
+			stream = null
+		state = State.FAILED if stream == null else State.LOADED
+		if stream == null and failed.is_valid():
+			failed.call(path)
+		var callback: Callable = completed
+		completed = Callable()
+		failed = Callable()
+		if callback.is_valid():
+			callback.call(stream)
+
+var failed_ids: Dictionary[String, bool] = {}
+var failed_paths: Dictionary[String, bool] = {}
 var settings: SoundSettings
 var silent: bool = false
 var listener: AudioListener3D = null
@@ -92,6 +130,32 @@ func _enter_tree() -> void:
 		listener.name = "Listener"
 		add_child(listener)
 	listener.make_current()
+
+func request(id: String, path: String, callback: Callable = Callable()) -> Request:
+	return Request.new(path, callback, report_failure.bind(id))
+
+func report_failure(path: String, id: String) -> void:
+	if path.begins_with("res://") and ResourceLoader.exists(path):
+		failed_paths[path] = true
+	if not failed_ids.has(id):
+		failed_ids[id] = true
+		push_warning("Audio: %s (%s)" % [id, path])
+
+func available(path: String) -> bool:
+	return not path.is_empty() and not failed_paths.has(path) and ResourceLoader.exists(path)
+
+func recording(sounds: SoundCatalogue, id: String, rng: RandomNumberGenerator = null) -> SoundCatalogue.Recording:
+	var found := sounds.resolve(id, available, rng)
+	if found.kind == SoundCatalogue.Recording.Kind.MISSING:
+		report_failure(found.path, id)
+	return found
+
+func read_audio(ticket: Request) -> void:
+	if not available(ticket.path):
+		ticket.finish(null)
+		return
+	KitLoad.ask(ticket.path)
+	KitLoad.late(ticket.path, ticket.finish)
 
 func stream_voice(bus: StringName) -> AudioStreamPlayer:
 	var voice := AudioStreamPlayer.new()

@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/sound-assets-dec15"
 ---
 
 # FIX.1162 — Sound: Finish failed sound loads and bound command playback
@@ -15,9 +17,11 @@ User, 15 December 2026, [Sound review and original request](../../../plan/sound.
 
 > And then start fixing & implementing
 
+> Ok, continue with the sound system fixes. Missing files and playback limits next.
+
 Complete every playback request, including missing assets, and bound commands. Preserve the four-loop command limit, compatible fallbacks and ZoneBook area playback. Keep changes scoped to audio.
 
-Fact and owner — sound.command · AudioCommand.run and sound.points · PointSounds.chosen.
+Fact and owner — sound.load · SoundEngine.read_audio, sound.command · AudioCommand.run and sound.points · PointSounds.chosen.
 
 ## Acceptance
 
@@ -26,7 +30,8 @@ Fact and owner — sound.command · AudioCommand.run and sound.points · PointSo
 
 ## Validation
 
-tests/audio_command_smoke.gd, tests/point_sounds_smoke.gd.
+Headless Godot passed 60 checks in tests/audio_command_smoke.gd, 49 in tests/point_sounds_smoke.gd and 10 in tests/music_player_smoke.gd.
+The refusal case exercises the threaded KitLoad path. The zone test plays the Shire, keeps it through a missing track and changes to Angmar.
 
 ## Decisions and evidence
 
@@ -35,4 +40,7 @@ The dynamic music.zone placeholder stranded a pending command. A missing call ca
 ## Handoff / resume
 
 15 December 2026 CET · Reviewed on the audio paths shared with `1077bc3bf4`.
-Open for implementation. Next action for Sound is to reproduce the acceptance cases above in the named checks.
+Sound chose four concurrent command one-shots to match the four loops. Each limit includes pending reads. A full pool refuses another start. Game shots retain their own priorities and limits.
+The catalogue distinguishes dynamic zone music, silent entries, absent files and available recordings. Commands and world sounds can use an installed alternate take or a compatible fallback. A failed read releases its slot. A cancelled request ignores late completion. The engine warns once per failed ID and skips known bad resources for its lifetime.
+
+Six closer missing loops suppressed the seventh valid loop on all three selections before the admission fix. All three now play it. The regression check also restores the loudest ID after six quieter recordings have filled the pool. Manual listening remains with the Sound plan.

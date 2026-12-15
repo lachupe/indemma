@@ -8,13 +8,13 @@ const SOUNDS: Dictionary = {
 	"pt.torch": {"files": [], "loop": true, "emitter": "nearest", "fallback": "pt.fire", "unit_size": 5.0, "max_distance": 24.0},
 	"pt.forge": {"files": ["points/forge.ogg"], "loop": true, "emitter": "nearest", "unit_size": 6.0, "max_distance": 36.0},
 	"pt.stream": {"files": ["points/stream.ogg"], "loop": true, "emitter": "nearest", "unit_size": 5.0, "max_distance": 26.0},
-	"pt.a": {"files": ["a.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
-	"pt.b": {"files": ["b.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
-	"pt.c": {"files": ["c.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
-	"pt.d": {"files": ["d.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
-	"pt.e": {"files": ["e.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
-	"pt.f": {"files": ["f.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
-	"pt.g": {"files": ["g.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
+	"pt.a": {"files": ["points/drips.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
+	"pt.b": {"files": ["points/drips.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
+	"pt.c": {"files": ["points/drips.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
+	"pt.d": {"files": ["points/drips.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
+	"pt.e": {"files": ["points/drips.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
+	"pt.f": {"files": ["points/drips.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
+	"pt.g": {"files": ["points/drips.ogg"], "loop": true, "emitter": "nearest", "unit_size": 3.0, "max_distance": 40.0},
 	"pt.bells": {"files": ["points/bell_1.ogg", "points/bell_2.ogg"], "loop": false, "emitter": "calls",
 		"unit_size": 10.0, "max_distance": 60.0, "interval_s": [2.0, 5.0]},
 	"pt.loose": {"files": [], "loop": false, "emitter": "calls", "fallback": "pt.fire",
@@ -28,7 +28,9 @@ func run() -> void:
 	check_area()
 	check_curve()
 	check_choice()
+	check_loop_admission()
 	check_calls()
+	check_failed_calls()
 	check_rooms()
 	await check_marked()
 	await check_silent()
@@ -167,6 +169,31 @@ func check_choice() -> void:
 	points.engine.free()
 	points.free()
 
+func check_loop_admission() -> void:
+	var points := made_points()
+	root.add_child(points)
+	points.set_process(false)
+	var sources: Array[PointSounds.Source] = []
+	for id: String in ["pt.a", "pt.b", "pt.c", "pt.d", "pt.e", "pt.f", "pt.g"]:
+		sources.append(PointSounds.Source.new(id, Vector3(4.0 + 3.0 * sources.size(), 0.0, 0.0)))
+	points.sounds.sounds["pt.a"]["files"] = ["absent.ogg"]
+	for cycle: int in 2:
+		points.hold(points.chosen(sources, Vector3.ZERO))
+		points.glide(PointSounds.FADE, Vector3.ZERO)
+		var last := points.voice_of("pt.g")
+		check(points.voice_of("pt.a") == null and last != null and last.player.playing
+			and points.free_voice(points.loops) == null, "one missing loud loop leaves room for all six quieter recordings")
+	points.sounds.sounds["pt.a"]["files"] = SOUNDS["pt.a"]["files"]
+	for cycle: int in 2:
+		points.hold(points.chosen(sources, Vector3.ZERO))
+		points.glide(PointSounds.FADE, Vector3.ZERO)
+	var first := points.voice_of("pt.a")
+	check(first != null and first.player.playing and points.voice_of("pt.g") == null
+		and points.free_voice(points.loops) == null, "the restored loop returns after the quietest voice fades away")
+	var engine := points.engine
+	points.free()
+	engine.free()
+
 func check_calls() -> void:
 	var points: PointSounds = made_points()
 	points.rng.seed = 531
@@ -198,6 +225,28 @@ func check_calls() -> void:
 	var playing: PointSounds.Voice = points.calls[0]
 	check(playing.source != null and playing.source.id == "pt.wolves" and playing.path.begins_with(points.sounds.folder.path_join("points/bell_")),
 		"the fallback gives the file, the asked id the reach")
+	points.engine.free()
+	points.free()
+
+func check_failed_calls() -> void:
+	var points: PointSounds = made_points()
+	root.add_child(points)
+	points.set_process(false)
+	points.sounds.folder = "res://absent-sounds-pack"
+	points.callers = {"pt.bells": 1.0, "pt.wolves": 1.0}
+	points.call_round(Vector3.ZERO)
+	points.clock = 100.0
+	points.call_round(Vector3.ZERO)
+	check(points.engine.failed_ids.has("pt.bells") and points.engine.failed_ids.has("pt.wolves"),
+		"both intermittent calls tried their recording")
+	for voice: PointSounds.Voice in points.calls:
+		check(voice.source == null and voice.ticket == null and voice.sound.is_empty(), "a missing call frees its place immediately")
+	points.sounds.folder = SoundCatalogue.FILES
+	points.clock = 200.0
+	points.call_round(Vector3.ZERO)
+	points.glide(0.1, Vector3.ZERO)
+	for voice: PointSounds.Voice in points.calls:
+		check(voice.player.stream != null, "both call slots can play again")
 	points.engine.free()
 	points.free()
 
