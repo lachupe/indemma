@@ -12,7 +12,7 @@ fast_check: "input_layer_smoke, input_routing_smoke and wave5_ux_smoke"
 deep_check: "Headless world input over panels, custom bindings and room art hover, then visual inspection of the corner"
 implementers: ["01a27b34-5e86-7440-85d9-f7ba645d2c56"]
 landed: "763918dba760 2026-12-15"
-checked: {"scenario": {"condition": "Left drag pans, clicks and other bindings still work, Reset view follows the character again", "landed": "763918dba760 2026-12-15", "evidence": "client1215g, <storage>/tmp/indemma-gate-2497382/tests. input_layer_smoke passed 70 checks including default left drag without orbit, click preserving focus and custom bindings. input_routing_smoke passed 238 checks including Reset view restoring actor follow and leaving the quick bar."}}
+checked: {"scenario": {"condition": "Left drag pans, clicks and other bindings still work, Reset view follows the character again", "landed": "763918dba760 2026-12-15", "evidence": "client1215g, gate 2497382, package land.log. input_layer_smoke passed 70 checks including default left drag without orbit, click preserving focus and custom bindings. input_routing_smoke passed 238 checks including Reset view restoring actor follow and leaving the quick bar."}}
 stage: "shots"
 branch: "ui/view-pan-dec15"
 stage_note: "Verifier \u00b7 visual \u00b7 Artwork sits under the right edge of the minimap and room mode is accessible through the gear \u00b7 capture --queue"
