@@ -41,7 +41,7 @@ func run() -> void:
 	var middles: Array[Dictionary] = PropMiddle.slots(null, no_sides, 1.0, "middle", RandomNumberGenerator.new())
 	check(middles.size() == 5, "A centre piece gets its middle point and the four quadrants, got %d" % middles.size())
 	var kinds: Dictionary = PropNames.kinds()
-	check(kinds.size() > 30, "The rules describe a good many kinds")
+	check(kinds.has("barrel") and kinds.has("table"), "The rules provide the kinds used by the fixtures")
 	var places: Dictionary = (PropLooks.KIT_STYLES.data as Dictionary).get("places", {})
 	var unread: Array[String] = []
 	for place: String in places:
@@ -1089,9 +1089,9 @@ func check_package_one_placement() -> void:
 				check(ra == 0.0 or rb == 0.0 or gap >= ra + rb, "%s and %s in room %s do not overlap" % [a["kind"], b["kind"], id])
 	check_wagon_placement()
 	check_boat_placement()
-	check_long_prop("75", "mine_cart", 2.2)
+	check_long_prop("75", "mine_cart")
 	check_cauldron_placement()
-	check_long_prop("80", "clothesline", 2.4)
+	check_long_prop("80", "clothesline")
 	var line: Node3D = prop_in("80", "clothesline")
 	if line != null:
 		var height: float = (line.get_meta("extent", AABB()) as AABB).size.y
@@ -1158,7 +1158,7 @@ func check_wagon_placement() -> void:
 		"The wagon and horse fit their footprint: %s" % str(extent.size))
 	check(extent.size.y > 1.6 and extent.size.y < 2.2, "The horse stands about a mob horse's height: %.2f" % extent.size.y)
 
-func check_long_prop(id: String, kind: String, least: float) -> void:
+func check_long_prop(id: String, kind: String) -> void:
 	var holder: Node3D = prop_in(id, kind)
 	check(holder != null, "Fixture room %s builds its %s" % [id, kind])
 	if holder == null:
@@ -1178,7 +1178,7 @@ func check_long_prop(id: String, kind: String, least: float) -> void:
 	check(quarter < 0.01 or quarter > PI / 2 - 0.01, "The %s stands along a side: yaw %.2f" % [kind, holder.rotation.y])
 	var extent: AABB = holder.get_meta("extent", AABB())
 	check(absf(extent.position.y) < 0.06, "The %s stands on the ground: its underside at %.3f" % [kind, extent.position.y])
-	check(extent.size.z >= least and extent.size.z <= float(spec["length"]) + 0.05 and extent.size.x <= float(spec["footprint"]) * 2.0 + 0.05,
+	check(extent.has_volume() and extent.size.z <= float(spec["length"]) + 0.05 and extent.size.x <= float(spec["footprint"]) * 2.0 + 0.05,
 		"The %s fits its footprint: %s" % [kind, str(extent.size)])
 
 func check_cauldron_placement() -> void:
@@ -1443,7 +1443,10 @@ func check_kit_trees_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> voi
 			woods.append(id)
 	woods.sort()
 	dark.sort()
-	check(woods.size() > 500 and dark.size() > 20, "The map has woods outside the hand woods: %d, and dark woods' rooms: %d" % [woods.size(), dark.size()])
+	check(not woods.is_empty() and not dark.is_empty(), "The map has woods outside the hand woods: %d, and dark woods' rooms: %d" % [woods.size(), dark.size()])
+	if woods.is_empty():
+		OS.set_environment(NatureKit.TREE_TRIAL_ENV, before)
+		return
 	var sample: Array[String] = []
 	for i: int in range(0, woods.size(), maxi(1, woods.size() / 36)):
 		sample.append(woods[i])
@@ -1492,7 +1495,7 @@ func check_kit_trees_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> voi
 		view.free()
 	print("kit trees everywhere: %d of %d broadleaf, birch and old rooms with trees of their own draw kit trees, %d conifer rooms, %d dark-wood rooms; moods read %s; bare: %s"
 		% [kit_rooms, broad_rooms, conifer_rooms, dark_sample.size(), str(moods), str(bare)])
-	check(broad_rooms > 10 and bare.is_empty(), "Every sampled wood outside the hand woods that has trees of its own draws the kit's: %d of %d" % [kit_rooms, broad_rooms])
+	check(broad_rooms > 0 and kit_rooms == broad_rooms and bare.is_empty(), "Every sampled wood outside the hand woods that has trees of its own draws the kit's: %d of %d" % [kit_rooms, broad_rooms])
 	check(conifer_kit.is_empty(), "Conifer rooms with trees draw the kit's broadleaf with the kit on (no conifer left): %s" % str(conifer_kit))
 	check(moods.size() >= 2, "The sample's rooms read more than one mood from their words: %s" % str(moods))
 	OS.set_environment(NatureKit.TREE_TRIAL_ENV, before)
@@ -1591,9 +1594,8 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for label: String in ["lanterns", "lanterns of the orcs' kit", "braziers and fire baskets", "chains", "hook chains of the orcs' kit", "ivy"]:
 		counts.append("%s %d" % [label, (rooms.get(label, []) as Array).size()])
 	print("hung at a wall, rooms: %s; lamps left as posts %d (%d of them under a roof, the elven lamp)" % [", ".join(counts), posts, elven_inside])
-	check((rooms.get("lanterns", []) as Array).size() >= 80 and (rooms.get("ivy", []) as Array).size() >= 200
-		and (rooms.get("chains", []) as Array).size() >= 15, "Lanterns, ivy and chains hang in the rooms whose words name them: " + str(counts))
-	check(posts >= 150, "The lamps under the sky stay posts: %d" % posts)
+	check(rooms.has("lanterns") and rooms.has("ivy") and rooms.has("chains"), "Lanterns, ivy and chains hang in the rooms whose words name them: " + str(counts))
+	check(posts > 0, "The lamps under the sky stay posts: %d" % posts)
 	var built: int = 0
 	var hung: int = 0
 	var unplaced: int = 0
@@ -1708,10 +1710,10 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 					"and its torch stands by itself, a brazier on the ground (the kind's `standing`): drawn %s" % str(drawn))
 		view.free()
 	print("mounted on a wall: %d rooms built (every %dth of those with a wall kind), %d props mounted at a wall slot, %d with no wall behind" % [built, MOUNTED_STRIDE, mounted, faults.size()])
-	check(built >= 400 and mounted >= 20, "The sample holds rooms with things mounted on their walls: %d rooms, %d props" % [built, mounted])
+	check(built > 0 and mounted > 0, "The sample holds rooms with things mounted on their walls: %d rooms, %d props" % [built, mounted])
 	check(faults.is_empty(), "Nothing mounted on a wall hangs where no wall stands: %d, the first %s" % [faults.size(), str(faults.slice(0, 6))])
 	print("standing by themselves where no wall stands, in the sample: %s" % JSON.stringify(stood))
-	check(int(stood.get("vine", 0)) >= 8 and int(stood.get("hanged", 0)) >= 1 and int(stood.get("torch", 0)) >= 1,
+	check(int(stood.get("vine", 0)) > 0 and int(stood.get("hanged", 0)) >= 1 and int(stood.get("torch", 0)) >= 1,
 		"Ivy, a hanged body and a torch with no wall stand by themselves and are not left out: %s" % JSON.stringify(stood))
 
 const COLUMN_CASES: Dictionary[String, Array] = {

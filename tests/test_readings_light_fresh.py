@@ -2,7 +2,6 @@
 readings, the map, tools/readings_light.py, bake/inputs/room_reading.py and the regions, whose palettes its tints nudge) matches the tree. On
 2026-12-01 126 rooms' tints were darker than their region, made against older region colours. The fix is `python3 tools/readings_light.py`
 (and review its diff: never edit the file by hand). The same guard as tests/test_readings_materials_fresh.py (FIX.738)."""
-# reads: world
 import json
 import os
 import sys
@@ -24,7 +23,6 @@ class ReadingsLightFresh(unittest.TestCase):
             cls.header = json.load(handle).get('inputs') or {}
 
     def test_every_input_file_matches(self):
-        # The map is compared below, where the store has it; the readings are a world pack's, absent without the store.
         if not os.path.isdir(os.path.join(ROOT, 'data', 'world', 'readings')):
             self.skipTest('no world pack here')
         now = rm.inputs_digest(None)['files']
@@ -36,7 +34,7 @@ class ReadingsLightFresh(unittest.TestCase):
     def test_digest_with_the_map(self):
         try:
             path = store_paths.map_path()
-        except Exception:  # no store on this machine
+        except Exception:
             self.skipTest('no map here')
         if not path or not os.path.exists(path) or not os.path.isdir(os.path.join(ROOT, 'data', 'world', 'readings')):
             self.skipTest('no map here')

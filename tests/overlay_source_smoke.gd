@@ -1,50 +1,20 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# No test reads the user's live overlay (data/world_overlay.json). The user's decision of 2026-10-01: the map tests
-# run against the layers that ship with the project (data/overlays/*.json), with a committed fixture under
-# tests/fixtures/ over them where a test needs a hand's entries. The live file changes as the user edits the map, so
-# a number frozen against it drifts and a test fails with no change in the code.
-#
-# Three things keep it so:
-#   - MapSource.OVERLAY is "" (the shipped layers alone) and MapSource.layers() refuses the live file (checked here);
-#   - test_support fails a test whose explorer holds an overlay read from the live file (checked here, on a made-up
-#     holder: _live_overlay_held());
-#   - this test reads every file under tests/ and every tool a test loads, and fails where a line of code names the
-#     live file, by its path or by a constant that holds it (GAME_OVERLAY), beyond ALLOWED below. A comment may name
-#     it. A test that has to name it for a reason of its own gets a line in ALLOWED with the reason, never a silent
-#     exception.
-# It also fails a line of a test that writes an overlay under res://: a test writes to user://.
-#
-#   ./run.sh --headless --script tests/overlay_source_smoke.gd      (no map)
 
 const MapSource = preload("res://tests/map_source.gd")
 
-## What names the live overlay in code: its file name (every spelling of its path ends in it) and the constants that
-## hold it (OverlaySchema.GAME_OVERLAY, GeoTool.DEFAULT_OVERLAY).
 const NAMES: Array[String] = ["world_overlay.json", "GAME_OVERLAY", "DEFAULT_OVERLAY", "user_overlay("]
 
-## The files that may name it, each with how many code lines do and why. The count is exact: one more fails, one
-## fewer fails too, so that the line here is lowered with it.
 const ALLOWED: Dictionary[String, int] = {
-	# What is_live() compares with (OverlaySchema.GAME_OVERLAY, the one definition).
 	"res://tests/map_source.gd": 1,
-	# The guard's own copy of the path (LIVE_OVERLAY), so that the base of every test loads no other script.
 	"res://tests/test_support.gd": 1,
-	# NAMES above, and guard()'s spellings of the path, which is_live() is asked about and nothing opens.
 	"res://tests/overlay_source_smoke.gd": 4,
-	# The studio must never write the game's overlay: the test takes the file's md5 before and after (its bytes,
-	# whatever they are, never read as an overlay) and sets the path to see the studio turn it back.
 	"res://tests/demo_studio_smoke.gd": 3,
-	# The tool's own default for a user at the command line: the overlay the explorer last opened, else the game's.
-	# The tests give it their layers (load_world(), --overlay=tests/fixtures/...).
 	"res://tools/geo_tool.gd": 5,
-	# The probe's own run() measures the land as the user has it (begin_load with the game's overlay);
-	# ground_audit_smoke preloads it for its measuring functions only and never calls run().
 	"res://tools/terrain_faults_probe.gd": 1,
 }
 
-## A call that writes an overlay, on a line that also names a res:// path.
 const WRITES: Array[String] = ["write_text(", "save_file(", "save_overlay("]
 
 var failed: bool = false
@@ -59,7 +29,6 @@ func run() -> void:
 	print("overlay_source_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-## What the tests load.
 func source() -> void:
 	var shipped: Array[String] = []
 	shipped.assign(MapOverlay.DEFAULTS)
@@ -73,7 +42,6 @@ func source() -> void:
 	for layer: String in shipped:
 		check(not MapSource.is_live(layer), "A shipped layer is not the live overlay: " + layer)
 
-## What is refused. is_live() knows the file by every spelling of its path.
 func guard() -> void:
 	var live: String = OverlaySchema.GAME_OVERLAY
 	for spelling: String in [live, live.trim_prefix("res://"), "./" + live.trim_prefix("res://"), ProjectSettings.globalize_path(live),
@@ -83,7 +51,6 @@ func guard() -> void:
 			"user://world_overlay.json"]:
 		check(not MapSource.is_live(other), "and not '%s'" % other)
 	check(LIVE_OVERLAY == live, "test_support's copy of the path is MapSource's")
-	# test_support's own check, on a holder as the explorer is one: a node whose `overlay` has `sources`.
 	var holder := Holder.new()
 	holder.overlay = MapOverlay.new()
 	root.add_child(holder)
@@ -101,7 +68,6 @@ func guard() -> void:
 class Holder extends Node:
 	var overlay: MapOverlay
 
-## Every script under tests/, and every tool a test names, line by line.
 func scan() -> void:
 	var files: Array[String] = []
 	var tools: Array[String] = []
@@ -109,7 +75,8 @@ func scan() -> void:
 	for file: String in DirAccess.get_files_at("res://tests"):
 		if file.get_extension() in ["gd", "sh", "py"]:
 			files.append("res://tests/" + file)
-	check(files.size() > 100, "The tests are read: %d files" % files.size())
+	check(get_script().resource_path in files and "res://tests/run_all.sh" in files and "res://tests/test_support.gd" in files,
+		"The scan reaches this smoke, the suite runner and the common test base")
 	for path: String in files:
 		for found: RegExMatch in named.search_all(FileAccess.get_file_as_string(path)):
 			if not tools.has(found.get_string()) and FileAccess.file_exists(found.get_string()):
@@ -132,7 +99,6 @@ func scan() -> void:
 	for path: String in ALLOWED:
 		check(seen.has(path), "ALLOWED names a file that was read: " + path)
 
-## The lines of a file that are code: not blank, not a comment from their first character on.
 func code_lines(path: String) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	for line: String in FileAccess.get_file_as_string(path).split("\n"):
@@ -141,8 +107,6 @@ func code_lines(path: String) -> PackedStringArray:
 			lines.append(line)
 	return lines
 
-## Every overlay among the fixtures (a JSON object with a `schema` and `rooms` or `spaces`; tests/fixtures holds
-## other tests' files too) is one the game reads.
 func fixtures() -> void:
 	var read: int = 0
 	var paths: Array[String] = []

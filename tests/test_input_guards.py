@@ -4,7 +4,6 @@ the bake (exits3 attempt 2: found.json without facts.masonry, 13 minutes into th
 
     python3 -m unittest tests.test_input_guards
 """
-# reads: world
 import ast
 import json
 import os

@@ -29,6 +29,12 @@ Start from [AGENTS.md](../../AGENTS.md) and `tools/status.py brief`. Use the boa
 [current topic handover](../manual/status-board.md#topic-handover). Tickets preserve original requests,
 answers and evidence. See [ADR 0366](../adr/0366-use-the-status-board-for-all-project-messages.md).
 
+## Stage 2 of the bake
+
+[ADR 0346](../adr/0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md)
+keeps planes and faces in step 7. Paint, ring gates, cover, side pieces and the cave shell each run
+as a separate step. [FEAT.604](../tasks/backlog/features/FEAT.604.md) tracks resume verification.
+
 ## Geometry editing and visual acceptance
 
 ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0019](../adr/0019-remove-bug-class-at-source.md), [0063](../adr/0063-verify-tickets-on-pictures.md), [0064](../adr/0064-judge-the-whole-room.md), [0070](../adr/0070-pictures-then-tests.md), [0080](../adr/0080-one-gate-one-bake.md).

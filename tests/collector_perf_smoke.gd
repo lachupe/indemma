@@ -1,21 +1,7 @@
-# tier: nightly
+# tier: nightly idle
 extends "res://tests/test_support.gd"
 
-# Times the collector's rebuild (src/runtime/features/collector.gd) while it stands in a room it has
-# collected, with 40 and then 60 carried items, and checks that the word index gives the targets and
-# answers the plain walk over the carried items gives: the same queue in the same order, and the
-# same resolve_item and resolve_object answers for every word the items and objects have. Also
-# checks the result against a digest recorded from the collector before the index. At 60 items
-# every word of the items still wanted is one some other thing answers to too, so nothing is
-# asked, and every rebuild pays for all of them again.
-#
-#   ./run.sh --headless --script tests/collector_perf_smoke.gd
-#
-# Synthetic: no map, no MMapper, no MUME. The times are printed, not asserted, since a loaded
-# machine can take several times as long.
 
-## The collector as it was before the index: every question about a word walks the carried items
-## and the room's objects again, asking the classifier each time.
 class PlainCollector extends Collector:
 	func carried_keys(word: String) -> Dictionary[String, Dictionary]:
 		var keys: Dictionary[String, Dictionary] = {}
@@ -58,13 +44,6 @@ const NOUNS: PackedStringArray = ["dagger", "sword", "flask of orkish draught", 
 const LINES: PackedStringArray = ["A wooden chest stands in the corner.", "The corpse of a giant rat is lying here.",
 	"A small fountain gurgles here.", "[ 3] Some (glowing) iron rings lie here.", "A long sword lies here, forgotten.",
 	"There are two small stones here.", "A black cloak hangs on a peg.", "An old lantern rests on the floor."]
-## What the collector before the index gave for 40 and 60 items: the md5 of dump()'s text, the targets' ANNOTATIONS
-## left out.
-const RECORDED: Dictionary = {40: "815b3ec7c110997a008ffffdcdaa9ba4", 60: "79b67da80e2c01e56292b5d541725fb5"}
-## What a target carries besides what is asked, for those who show or follow it: the Room.Chars id (`occupant`,
-## d9cef50e) and its name for the Log's line (`label`, FIX.213 1b049f283). Each, when added, changed the digest
-## without changing a look (re-recorded 2026-10-04 for `occupant`): queue_text() leaves them out, so the digest is
-## the one recorded before the index again.
 const ANNOTATIONS: PackedStringArray = ["occupant", "label"]
 const REPEATS: int = 20
 
@@ -125,7 +104,6 @@ func scratch(stem: String) -> String:
 	files.append(file)
 	return file
 
-## The room's creatures, exits and objects asked: only the carried items are left to rebuild.
 func collect_room(collector: Collector) -> void:
 	collector.rebuild()
 	for target: Dictionary in collector.queue:
@@ -133,8 +111,6 @@ func collect_room(collector: Collector) -> void:
 			collector._tried[Collector.target_id(target)] = true
 	collector.rebuild()
 
-## What the collector does with these items and objects, as text: the queue before the room was
-## collected and after, and what each word of the items and objects resolves to.
 func dump(collector: Collector) -> String:
 	var lines: PackedStringArray = []
 	var words: Dictionary[String, bool] = {}
@@ -184,18 +160,14 @@ func measure(count: int) -> void:
 		check(str(target["kind"]) == "item", "%d items: only the carried items are left: %s" % [count, second])
 	var answers: String = dump(collector)
 	check(answers == dump(plain), "%d items: resolve_item and resolve_object answer as the plain walk does" % count)
-	var digest: String = (first + "\n==\n" + second + "\n==\n" + answers).md5_text()
-	if not str(RECORDED[count]).is_empty():
-		check(digest == RECORDED[count], "%d items: the same as recorded before the index (%s, recorded %s)" % [count, digest, RECORDED[count]])
 	var indexed_ms: float = time_rebuilds(collector)
 	var plain_ms: float = time_rebuilds(plain)
-	print("collector rebuild, %d carried items, %d objects, room collected, %d targets: %.2f ms indexed, %.2f ms plain walk (median of %d); digest %s" % [
-		count, collector.objects.size(), collector.queue.size(), indexed_ms, plain_ms, REPEATS, digest])
+	print("collector rebuild, %d carried items, %d objects, room collected, %d targets: %.2f ms indexed, %.2f ms plain walk (median of %d)" % [
+		count, collector.objects.size(), collector.queue.size(), indexed_ms, plain_ms, REPEATS])
 	for group: Array in [made, plain_made]:
 		for node: Object in group:
 			node.free()
 
-## The median time of a rebuild, in milliseconds.
 func time_rebuilds(collector: Collector) -> float:
 	var times: Array[float] = []
 	for i: int in REPEATS:

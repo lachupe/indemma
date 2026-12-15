@@ -1,0 +1,38 @@
+---
+id: "FIX.1157"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.1157 — Use the selected found layer for sky when compiling land from an alternate map
+
+## Goal and scope
+
+When world_bake receives --found for a separate map, land compilation should use that same layer for sky.
+The room.sky owner is tools/found_gd/rooms/sky_rule.gd:sky. Keep bake/inputs/sky.py as the reader of recorded skies.
+
+## Acceptance
+
+- Give two found layers different recorded skies for one synthetic room. Compiling with either layer uses its
+  answer and records no read of the other layer.
+- Keep the ordinary default when no alternate layer is supplied.
+
+## Validation
+
+Exercise bake/surface/land_compile.py compile_into through tools/land_world.py load with a small map and
+two found inputs. Run test_sky_parity and test_warm_read_back and the ordinary quick gate.
+
+## Decisions and evidence
+
+During the tests review on 2026-12-15 a trace at 363a4d9ee7 showed that land_compile passes found into
+read_drawn but calls load with just the map. Its sky.stamp then reads data/overlays/found.json, even with
+an explicit scratch --found. The warm-read fixture now supplies its own sky input to keep that test isolated.
+
+## Handoff / resume
+
+Open at discovery. Check the call chain above without the fixture's patch and propagate the caller's choice.
+The effect on a shipped bake with default inputs has not been measured.

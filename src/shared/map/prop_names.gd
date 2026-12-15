@@ -43,5 +43,8 @@ const DEFAULT_LIMITS: Dictionary = {"max_props": 6, "max_same": 2}
 static func kinds() -> Dictionary:
 	return (RULES.data as Dictionary).get("kinds", {})
 
+static func unlit_states() -> Array:
+	return (RULES.data as Dictionary).get("unlit_states", [])
+
 static func limits() -> Dictionary:
 	return DEFAULT_LIMITS.merged((RULES.data as Dictionary).get("limits", {}), true)
