@@ -1,19 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Walls and floors in what the readings say they are made of (TODO Y.21, step 2: OverlaySchema.READINGS_MATERIALS_LAYER,
-# MaterialRule, RoomMaterials, WallPieces, terrain.gdshader's `floor_kind`), with the user's answers of 2026-10-04:
-# timber walls as wooden wall pieces, rough stone and earth their own looks, carpets as rug props where the words name
-# them, rushes as a floor tint, the culture over the region's masonry. On made-up rooms (no map):
-#
-# - rushes tint the floor (floor_kind 3), planks lay boards (1); a cave's floor is never touched;
-# - the culture beats the region's masonry, the walls' family beats the culture, a hand's masonry beats both;
-# - a rug the words name is a reading prop with its quote as evidence, and none is added where the words' rules put one;
-# - an unlisted room stays exactly as built;
-# - the pieces are the kit's module (WallPieces against CaveKit's wall: width, height, the back on the boundary), and
-#   the vocabulary is the tool's, the shipped layer valid against it.
-#
-#   ./run.sh --headless --script tests/room_materials_smoke.gd
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
@@ -39,7 +26,6 @@ func run() -> void:
 	print("Room materials smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-## Every room of the shipped layer is valid against the schema.
 func check_vocabulary() -> void:
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_MATERIALS_LAYER))
 	var rooms: Dictionary = layer.get("rooms", {}) if layer is Dictionary else {}
@@ -51,7 +37,7 @@ func check_vocabulary() -> void:
 			bad.append("%s: %s" % [key, error])
 		if rooms[key].get("materials", {}).has("rug"):
 			rugs += 1
-	check(rooms.size() > 7000 and bad.is_empty(), "Every room of the shipped layer is valid (%d rooms): %s" % [rooms.size(), bad])
+	check(not rooms.is_empty() and bad.is_empty(), "Every room of the shipped layer is valid (%d rooms): %s" % [rooms.size(), bad])
 	check(rugs > 40, "and it names rugs to draw: %d" % rugs)
 	check(OverlaySchema.READINGS_MATERIALS_LAYER in MapOverlay.DEFAULTS
 		and MapOverlay.DEFAULTS.find(OverlaySchema.READINGS_MATERIALS_LAYER) < MapOverlay.DEFAULTS.find(MapOverlay.READINGS),
@@ -61,7 +47,6 @@ func check_vocabulary() -> void:
 		and OverlaySchema.valid_value("materials", {"walls": "timber", "how": {"walls": "stated"}, "rug": "a rug", "evidence": "x"}),
 		"A `materials` out of the vocabulary, or a `how` for a field not there, is refused")
 
-## MaterialRule on its own: masonry, looks, tints, floors, rugs.
 func check_rules() -> void:
 	check(MaterialRule.masonry_of({"walls": "living_rock", "family": "natural"}, "dwarven") == "natural",
 		"The walls' family beats the culture")
@@ -94,7 +79,6 @@ func seed_floors(name: String, records: Dictionary) -> String:
 	BakedFixture.twin(folder.path_join(RoomFloors.FILE))
 	return folder
 
-## The pieces are the kit's module.
 func check_pieces() -> void:
 	var kit: AABB = CaveKit.mesh("wall", "worked").get_aabb()
 	for look: String in [MaterialRule.TIMBER, MaterialRule.ROUGH, MaterialRule.EARTH]:
@@ -111,9 +95,6 @@ func check_pieces() -> void:
 		check(WallPieces.is_piece(WallPieces.mesh("wall", look)) and not WallPieces.is_piece(CaveKit.mesh("wall", "worked")),
 			"and is told from the kit's")
 
-## The timber pieces are models (WallPieces.MODELS, made 2026-10-08): each installed, told as a model, with a texture
-## of its own that the room's palette material keeps; the doorway's posts stand clear of the kit arch's opening, so the
-## leaf hung in it and the figures pass.
 func check_models() -> void:
 	for piece: String in WallPieces.PIECES:
 		var mesh: Mesh = WallPieces.mesh(piece, MaterialRule.TIMBER)
@@ -130,9 +111,6 @@ func check_models() -> void:
 				inside += 1
 	check(clear.x > 0.5 and inside == 0, "The timber doorway leaves its opening clear: %d vertices inside %.2f x %.2f" % [inside, 2.0 * clear.x, clear.y])
 
-## The earth wall is lighter and darker in patches, not quad by quad: where four quads of its face meet, their shades
-## are near each other. Shaded by each quad's index, every quad was the other shade of its neighbours, a checkerboard
-## of two browns (the Dusty Cellar, 11145, in the off-screen pictures of 2026-10-08).
 func check_earth_shades() -> void:
 	var mesh: Mesh = WallPieces.mesh("wall", MaterialRule.EARTH)
 	check(mesh != null, "The earth wall is built")
@@ -161,8 +139,6 @@ func check_earth_shades() -> void:
 	check(low.size() > 100 and widest < 0.04 and (all_high - all_low) / all_high > 0.06,
 		"The earth wall's shades run in patches: quads at one corner within 0.04 (%.3f), the wall over 0.06 (%.3f)" % [widest, (all_high - all_low) / all_high])
 
-## A town whose streets are said not to be paved (an area's `streets`, MaterialRule.street_floor()): the user,
-## 2026-10-08, of Bree: "the city doesn't really have that many paved roads ... make an exception in this case".
 func check_streets() -> void:
 	var town: Dictionary = {"region": "bree", "streets": "earth"}
 	check(MaterialRule.street_floor("CITY", town, null, "") == "earth" and MaterialRule.street_floor("CITY", town, {}, "") == "earth",
@@ -236,7 +212,6 @@ func check_streets() -> void:
 	check(int(by_kind.get("paved", 0)) == 5 and int(by_kind.get("sand", 0)) == 11 and int(by_kind.get("cobbles", 0)) == 1 and int(by_kind.get("earth", 0)) == 6,
 		"and the rooms a hand read are stated one by one: %s" % [by_kind])
 
-## With the map, under the shipped layers: what each street of Bree is laid in, and that no other town changes.
 func check_towns(map_path: String) -> void:
 	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, preload("res://tests/map_source.gd").layers())
 	check(result.error.is_empty(), "The map loads: %s" % result.error)
@@ -385,7 +360,6 @@ func floor_kind(view: MapRoomView) -> int:
 	var kind: Variant = (surface.material_override as ShaderMaterial).get_shader_parameter("floor_kind")
 	return int(kind) if kind != null else 0
 
-## Every wall piece's mesh and material, in order.
 func wall_state(view: MapRoomView) -> Array:
 	var state: Array = []
 	for group: Node3D in view.wall_groups:

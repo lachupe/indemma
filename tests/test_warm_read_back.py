@@ -1,3 +1,4 @@
+# preflight: change-only
 """A bake of unchanged inputs reads its height windows back: world_bake.main() run twice on a small made-up map, each run in a scratch
 folder of its own as bake/release.sh makes one, the three story passes in one process. The run is the bake's own up to the windows
 (land_compile, hold_people, read_stage, fit_stage with arda_cache.prepared, solve_stage, window_regions, Regions,

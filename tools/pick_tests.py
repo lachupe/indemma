@@ -72,10 +72,13 @@ import argparse
 import ast
 import collections
 import fnmatch
+import hashlib
+import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -338,13 +341,63 @@ class PythonGraph:
         self.unresolved: dict[str, list[tuple[int, str]]] = {}
         if imports_only:
             return
+        cache = self._cache_path()
+        version = hashlib.sha256(Path(__file__).read_bytes() + Path(pick_walks.__file__).read_bytes()
+                                 + sys.version.encode() + "\0".join(sorted(self.files)).encode()).hexdigest()
+        previous = self._cached_rows(cache, version)
+        rows = {}
         for f in sorted(self.files):
             text = (root / f).read_text(errors="replace")
-            edges, named = self._scan(f, text)
-            self.edges[f] = edges
-            self.named[f] = named
+            digest = hashlib.sha256(text.encode()).hexdigest()
+            row = previous.get(f)
+            if row and row[0] == digest:
+                _, edges, named, walks, unresolved = row
+                self.edges[f] = set(edges)
+                self.named[f] = set(named)
+                if walks:
+                    self.walks[f] = walks
+                if unresolved:
+                    self.unresolved[f] = [tuple(item) for item in unresolved]
+            else:
+                self.edges[f], self.named[f] = self._scan(f, text)
+                row = [digest, sorted(self.edges[f]), sorted(self.named[f]), self.walks.get(f), self.unresolved.get(f)]
+            rows[f] = row
             if f.startswith("tests/test_") and f.endswith(".py"):
                 self.guards[f] = self._guards(f, text)
+        if cache and rows != previous:
+            self._save_rows(cache, version, rows)
+
+    def _cache_path(self) -> Path | None:
+        if not (self.root / ".git").exists():
+            return None
+        try:
+            folder = subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=self.root, text=True)
+            return Path(folder.strip()) / "python-test-graph.json"
+        except (OSError, subprocess.CalledProcessError):
+            return None
+
+    @staticmethod
+    def _cached_rows(path: Path | None, version: str) -> dict:
+        if path:
+            try:
+                checksum, content = path.read_bytes().split(b"\n", 1)
+                if hashlib.sha256(content).hexdigest().encode() == checksum:
+                    saved = json.loads(content)
+                    if saved["version"] == version:
+                        return saved["rows"]
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+        return {}
+
+    @staticmethod
+    def _save_rows(path: Path, version: str, rows: dict) -> None:
+        content = json.dumps({"version": version, "rows": rows}).encode()
+        try:
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+                handle.write(hashlib.sha256(content).hexdigest().encode() + b"\n" + content)
+            os.replace(handle.name, path)
+        except OSError:
+            pass
 
     def _guards(self, f: str, text: str) -> list[str]:
         globs: list[str] = []

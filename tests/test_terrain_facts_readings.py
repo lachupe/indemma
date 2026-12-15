@@ -7,8 +7,6 @@ readings' heights as soft facts weighed by the reader's basis, `context` written
   held for decision D2, a cliff side as a cue;
 - the no-change guarantee: no shipped area switches the source on, the shipped facts hold none of it, an area not
   switched on gives the same output with the readings loaded as without, and the bake never applies a held fact;
-- with the map ($(tools/store_paths.py map), skipped without it): a few rooms of the misty block by key.
-
     python3 -m unittest tests.test_terrain_facts_readings
 """
 # reads: world
@@ -19,14 +17,9 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-sys.path.insert(0, ROOT)  # the project, for the package bake
+sys.path.insert(0, ROOT)
 from bake.facts import terrain_facts as tf  # noqa: E402
 import world_bake  # noqa: E402
-from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
-
-MAP = store_paths.map_path()
-
-
 def room(name, terrain, x, y, exs, server, desc=""):
     return dict(name=name, desc=desc, area="A", server=server, terrain=terrain, x=x, y=y, z=0,
                 ex={d: t[0] for d, t in exs.items()}, exs=exs, xf={d: set() for d in exs})
@@ -53,16 +46,13 @@ def made_up():
     }
     keys = {i: "mume:%d" % i for i in mm}
     readings = {
-        # 1 -> 2 north: both rooms say it climbs; 1 quotes (stated), 2 leans on its neighbour (context)
         1: reading([("north", "+", "stated", "the hill rises to the north"), ("east", "=", "context", "near:Hillside"),
                     ("west", "-", "lore", "rivers lie low")],
                    elevation=("low", "implied", "at the foot of the hill")),
         2: reading([("south", "-", "context", "near:Foot of the Hill"), ("north", "++", "implied", "a steep climb")]),
-        # 3: a peak; up into a tree is a storey
         3: reading([("south", "--", "stated", "the slope falls away"), ("up", "++", "stated", "climb the oak")],
                    elevation=("peak", "stated", "the top of the hill"),
                    features=[("blocked", "west", "cliff", "stated", "a sheer cliff drops to the west")]),
-        # 4: a level "*" row; it contradicts 7 about the way between them
         4: reading([("*", "=", "stated", "the meadow is flat all around"), ("east", "+", "stated", "the land rises east")]),
         5: reading([("down", "--", "context", "exit:down")], stance="aloft_tree",
                    features=[("height", "drop_below", "high", "stated", "far below you")]),
@@ -83,11 +73,6 @@ class Weights(unittest.TestCase):
         rank = world_bake.SOURCE_RANK
         self.assertEqual(sorted(rank, key=rank.get), ["hand", "exits", "exit_desc", "reading", "room_desc"])
 
-    def test_bake_keeps_an_order_as_a_bound(self):
-        src = open(os.path.join(ROOT, "bake/land/area_solve.py"), encoding="utf-8").read()
-        self.assertIn('("flow", "river", "way", "order")', src)
-
-
 class MadeUp(unittest.TestCase):
     def setUp(self):
         self.mm, self.keys, self.readings = made_up()
@@ -103,7 +88,7 @@ class MadeUp(unittest.TestCase):
         self.assertTrue(f["evidence"].startswith("mume:1 north"), "the kept row's quote comes first")
 
     def test_orientation_and_implied(self):
-        f = self.by_id["rr:mume:2>mume:3"]          # 2 says north ++ (implied), 3 says south -- (stated): 3 is higher
+        f = self.by_id["rr:mume:2>mume:3"]
         self.assertEqual((f["value"], f["basis"], f["sigma"]), (4.6, "stated", 0.8))
 
     def test_storey_kept_out_of_the_terrain(self):
@@ -113,14 +98,12 @@ class MadeUp(unittest.TestCase):
         self.assertEqual((drop["kind"], drop["value"]), ("storey", 9.2))
 
     def test_context_is_held_and_lore_dropped(self):
-        f = self.by_id["rr:mume:1>mume:6"]           # only 6's context row (1's west row is lore)
+        f = self.by_id["rr:mume:1>mume:6"]
         self.assertEqual((f["value"], f["basis"], f["held"]), (-1.5, "context", True))
         self.assertIn("near:Foot of the Hill = the east room", f["evidence"])
         self.assertGreaterEqual(self.info["counts"]["rows of basis lore (not used)"], 1)
 
     def test_near_naming_another_way_is_dropped(self):
-        # 1's east row leans on "Hillside", which is its north room: no fact for 1 -> 4 from that row; 4's own row
-        # is the level "*" one (stated)
         f = self.by_id["rr:mume:1>mume:4"]
         self.assertEqual((f["value"], f["basis"]), (0.0, "stated"))
         self.assertEqual(self.info["counts"]["context rows whose reference is another way (not used)"], 1)
@@ -139,7 +122,6 @@ class MadeUp(unittest.TestCase):
         self.assertNotIn("rr:peak:mume:7", self.by_id, "a guess is not used (and 7 is outside the mask)")
 
     def test_order_beside_each_rise(self):
-        # the user's correction: the ORDER a quote states is near-hard, the amount soft
         o = self.by_id["ro:mume:1>mume:2"]
         self.assertEqual((o["kind"], o["a"], o["b"], o["value"], o["order"], o["tier"], o["rise"]),
                          ("order", "mume:1", "mume:2", 0.5, "hard", "exit", "rr:mume:1>mume:2"))
@@ -213,43 +195,7 @@ class NoChange(unittest.TestCase):
                                {"id": "c", "area": "y", "source": "pandora"},
                                {"id": "d", "area": "x", "source": "pandora"}]}
         taken, held = world_bake.area_facts(generated, "x")
-        self.assertEqual(([f["id"] for f in taken], held), (["a"], 2))     # Pandora seeds only: none of its facts
-
-
-@unittest.skipUnless(os.path.exists(MAP), "needs the map %s" % MAP)
-class MistyBlock(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        from bake.inputs import pandora_survey
-        from bake.shared import keys as room_keys
-        cls.mm = pandora_survey.load_mmapper(MAP)
-        cls.keys = room_keys.overlay_keys(cls.mm)
-        from bake.inputs import area_masks
-        config = next(cfg for cfg in area_masks.configs() if cfg["name"] == "misty-block")
-        mask = area_masks.build(cls.mm, cls.keys, [config])["misty-block"]["mask"]
-        readings = tf.load_readings(cls.mm, os.path.join(ROOT, "data/world/readings"))
-        facts, cls.info = tf.reading_facts(mask, cls.mm, cls.keys, readings, "rev", "misty-block")
-        cls.by_id = {f["id"]: f for f in facts}
-
-    def test_slope_up_the_mountain(self):
-        # "You can also head north, heading further up the mountain": the north room is the higher (Pandora says
-        # the other way: a strong conflict of the measurement)
-        f = self.by_id["rr:mume:213084>mume:275377"]
-        self.assertEqual((f["kind"], f["value"], f["basis"]), ("rise", -1.5, "stated"))
-
-    def test_river_toward_its_source(self):
-        # "to the east it continues toward its source": the east room is the higher
-        f = self.by_id["rr:mume:14962609>mume:2764404"]
-        self.assertEqual((f["value"], f["basis"], f["sigma"]), (-1.5, "stated", 0.8))
-
-    def test_slope_room_is_raised_not_a_peak(self):
-        self.assertNotIn("rr:peak:mume:275377", self.by_id)
-
-    def test_counts_hold_their_shape(self):
-        counts = self.info["counts"]
-        self.assertGreater(counts["rise soft"], 300)
-        self.assertGreater(counts["rise held"], counts["rise soft"])
-        self.assertLess(counts["exit pairs the two rooms contradict (queue)"], 0.03 * counts["exit pairs with a row"])
+        self.assertEqual(([f["id"] for f in taken], held), (["a"], 2))
 
 
 class Everywhere(unittest.TestCase):

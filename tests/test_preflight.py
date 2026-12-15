@@ -3,7 +3,7 @@ the modules that check map-bound files; the map-bound check names a file made fr
 
     python3 -m unittest tests.test_preflight
 """
-# reads: world
+# preflight: change-only
 import json
 import os
 from pathlib import Path
@@ -115,6 +115,8 @@ class Tier(unittest.TestCase):
 
     def test_the_tier_is_chosen_by_rule(self):
         names = ["edges.json.gz", "water.json", "props.json.gz"]
+        for header in ("# reads: world", "# preflight: change-only"):
+            self.assertNotEqual(preflight.classify(header + '\nopen("data/x.json")', names), "preflight")
         self.assertEqual(preflight.classify('p = os.path.join(ROOT, "data", "overlays", "found.json")', names), "preflight")
         self.assertEqual(preflight.classify('HAND = os.path.join(ROOT, "tools", "place_by_hand")', names), "preflight")
         self.assertEqual(preflight.classify('W = os.path.join(ROOT, "data", "world")\nopen(os.path.join(W, "edges.json.gz"))', names),

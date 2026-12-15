@@ -22,8 +22,9 @@ durations="$common/python-durations"
 passes="$common/python-passes"
 tree_key() { [[ -z "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]] && git rev-parse -q --verify 'HEAD^{tree}' 2>/dev/null; }
 tree="$(tree_key)"
+[[ -z "${MUME_WORLD_FINE:-}" && -z "${INDEMMA_HEIGHTS:-}" ]] || tree=""
 reused=()
-if [[ -n "$tree" && -f "$passes/$tree" ]]; then
+if [[ "${PY_TEST_REUSE:-1}" == 1 && -n "$tree" && -f "$passes/$tree" ]]; then
   mapfile -t reusable < <(python3 tools/preflight.py modules 2>/dev/null | grep -xF -f <(git ls-files tests | sed 's|^tests/||') | grep -xF -f "$passes/$tree")
   left=()
   for module in "${modules[@]}"; do

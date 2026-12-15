@@ -1,12 +1,69 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-15
 ---
 # Testing and tools
 
 How Indemma is checked: the headless smoke tests and their base, the tiers, how a change's tests are picked, the
 quick gate a session runs before handing over, the background verifier, landing, the result cache, and the
 measuring tools: captures, probes, the map report and the audits. Code structure is in [architecture.md](architecture.md).
+
+## Choosing a check
+
+| Goal | Entry point | What a pass establishes |
+|---|---|---|
+| Check an edit | `tools/quick_gate.sh` | File checks, affected Python modules and the Godot selection described below. Use `--add-test=NAME` to extend it. |
+| Exercise one behaviour | `tests/run_all.sh NAME_smoke test_example.py` | Just the named scripts or modules. A named Python run cannot supply a cached pass or a duration for the aggregate suite. |
+| Catch bad inputs before a package bake | `tools/preflight.sh` after sync, applied specs and found refresh | Committed inputs, map binding, input guards, applied specs and the side probe where available. Inspect the probe log for a skip. |
+| Check a merged package | Coordinator's `tools/land.sh --gate --bake` | With a required bake, selected fast Godot tests and Python without `# reads: world` run before it. Step 10 (`bake/tools/verify.py`) checks the actual release, including file hashes, grid sizes, door and floor alignment, water and props. The after phase runs selected non-fast Godot tests and declared Python world readers. Without a bake the gate runs once. |
+| Exercise the broad suites | `tests/run_all.sh --tier=fast` or `--tier=map` | Fast includes the regular Python suite, which can read the world. Map exercises real loading, traversal, geometry and drawing. The full verifier is a separate overnight or requested run. |
+| Measure performance | `tools/perf_quick.sh`, `tools/perf_tour.sh` | Compare the same route, build and machine. A smoke should fail for wrong work, lost state or leaked resources. Use idle timing warnings for noisy wall time. |
+| Check expensive or special cases | Explicit nightly, capture or live tier | Extended sampling and stress, a real renderer, or a connected session. Check machine and user permissions first. |
+
+### Inventory and costs
+
+Run `python3 tools/test_inventory.py` for current totals by goal and slow examples. Redirect
+`python3 tools/test_inventory.py --csv` to a scratch file for the individual modules, scripts and variants.
+The split column applies **only to selected checks**. The preflight column explains the separate package selection.
+Named methods, guard patterns and direct code uses are navigation aids. Inline assertions, dynamic dispatch and
+fixtures can exercise more. Blank times mean no local observation. The last seconds in the shared Git directory
+can predate an edit, include slot waits or reflect a different machine load. Parallel workers and shared Godots
+make summing these times misleading. Compare actual wall time in `test-runs.log` and inspect the run's
+`results.txt`, Python `times.txt` and per-test logs.
+
+On 2026-12-15 there were 717 Godot scripts plus 14 variants, 728 Python modules under tests (11 outside
+the aggregate), two standalone Python tool tests and four JavaScript files invoked through Python when Node is
+available. The two renderer-only base scripts remain addressable by name. The capture tier runs their variants.
+Retired readings, probes and the release workflow's artifact checks are outside these suites.
+
+Measured during the 2026-12-15 cleanup on arch:
+
+- The main map run at `2133fd5f96` took 2,393 s with four jobs. It reported 151 passes and 17 failures.
+  The last full verifier result was from December 9. Always check the tested revision before comparing failures.
+- Package Python preflight went from 137 to 113 modules. All 113 ran in 44 s with six workers.
+  A warm-read audit alone had previously recorded 241 s. It still runs on relevant changes and in the regular suite.
+  This measures the new Python batch, not a complete package or a paired wall-time saving.
+- Six unittest hierarchies inherited 89 test executions twice. Sharing setup without inheriting tests brought
+  `test_step_folders.py` from 138 cases in 31 s to 102 in 25 s. A selector run over the same diff returned
+  198 Python modules in 26.5 s cold and 2.0 s warm.
+- Placement previously recorded 624 s. The map check keeps the Misty block and samples ten seeded distant
+  rooms instead of fifty. `placement_contract_smoke@full` samples 300. The smaller sample can miss isolated
+  defects. The local-spaces check used to have two identical nightly invocations. One run recorded 164 s.
+- A count can show that a test exercised its input. Prefer a complete key comparison, explicit examples,
+  or an invariant over a moving map total. Justified pits and natural face counts warn under
+  [ADR 0149](../adr/0149-detector-counts-are-report-only.md). Unexplained pits fail. Other limits in
+  `data/count_bands.json` still have hard bands, including defect ceilings, large water loss and missing props.
+
+### Maintaining selection
+
+Declare the tier on the first line of a smoke and run `python3 tools/tiers.py --write`, then `--check`.
+Keep variants in `tests/tiers.txt`. Duplicate names, missing scripts and unknown tiers fail the check.
+For Python, inspect `python3 tools/preflight.py modules --why` and
+`python3 tools/pick_tests.py --python-modules --explain --files=PATH`. Use `# guards:` for dynamic dependencies,
+`# reads: world` for baked outputs, `# runs: godot` for slot-taking modules and `# preflight: change-only`
+for tool tests that mention data in a fixture or perform an expensive audit. That last directive only removes
+the unconditional preflight run. The picker caches parsed dependencies per worktree, invalidating changed
+sources and rebuilding on scanner, Python version or file-list changes. This cache holds no verdicts.
 
 ## File map
 
@@ -19,7 +76,7 @@ measuring tools: captures, probes, the map report and the audits. Code structure
 | `tests/map_source.gd` | The map and the overlay a map test uses: shipped layers or a `tests/fixtures/` overlay |
 | `tests/run_all.sh` | Runs tests through the slots and the result cache; writes logs and `results.txt` |
 | `tests/shared_runner.gd`, `tests/shared_split.py` | Many fast tests in one Godot, and their logs split back |
-| `tests/test_*.py` | Python unittests (`python_unittests`); `tests/python_on_demand.txt` lists those run only by name |
+| `tests/test_*.py` | Python unittests (`python_unittests`); `tests/python_on_demand.txt` excludes modules from the aggregate, still available by name or change selection |
 | `run.sh` | Starts Godot for the game, a test or a tool; `--quiet` |
 | `map.conf` | The default map: the store's current map, else `adra.xml` beside the main checkout; `MUME_MAP` overrides |
 | `tools/godot_slot.sh` | The machine's Godot slots: one limit for every session |
@@ -71,15 +128,15 @@ the contract. The tests that load through the explorer (`begin_load`) share noth
 
 ## Tiers
 
-`tests/tiers.txt`: one line per test, `name tier [words]`. An unlisted test is `map`.
+`tests/tiers.txt`: one line per test, `name tier [words]`. The fallback for an unlisted test is `map`, but declarations must pass `tools/tiers.py --check`.
 
 | Tier | What | Run by |
 |---|---|---|
-| `fast` | No map, seconds each; most share Godots | the verifier at every head; `--tier=fast` |
+| `fast` | Small Godot scenarios, most share processes, plus the Python suite | the verifier at every head; `--tier=fast` |
 | `map` | Needs the map | the verifier (picked within a budget, or whole) |
 | `capture` | Draws off screen under xvfb | on demand, `--tier=capture` |
 | `live` | Needs a running MMapper (`session_live_smoke`) | only `--tier=live` |
-| `nightly` | Timing checks and long full runs | `--tier=nightly --no-cache`, once a day on an idle machine |
+| `nightly` | Timing checks and long full runs | `--tier=nightly --no-cache`, explicitly or on a configured idle machine |
 | `parked` | Kept, run only by name | by name |
 
 Words after the tier: `serial` (alone, after the others), `idle` (alone, once the load is at most `INDEMMA_IDLE_LOAD`
@@ -97,8 +154,8 @@ and no Godot runs), `own` (a fast test that needs its own Godot), `timeout=SECON
 - Test runs get their own `user://`; the game's is never touched. A test run with a stale class cache re-imports
   under an exclusive slot.
 - `tests/run_all.sh [--tier=T] [--jobs=N] [--out=DIR] [--no-cache] [--coarse] [--first=a,b] [--cold]
-  [--record-deps] [--no-shared] [name_smoke ...]`. Without names or a tier it runs everything but live, nightly
-  and parked, plus `python_unittests`. The longest tests start first, by the last run's times
+  [--record-deps] [--no-shared] [name_smoke ...]`. Without names or a tier it runs fast and map
+  plus `python_unittests`, the same as `--tier=all`. The longest tests start first, by the last run's times
   (`<git common dir>/test-durations`). Each test is killed after `TEST_TIMEOUT` (600 s) unless its line gives a
   `timeout=`.
 - Each test's line in `OUT/results.txt` is
@@ -147,21 +204,25 @@ the rest go after `# left to the nightly run: `. `--always` prints the fixed pai
 
 ## The quick gate
 
-`tools/quick_gate.sh [--base=REV] [--no-cache] [--map=PATH] [name_smoke ...]` is all a session runs before handing
+`tools/quick_gate.sh [--base=REV] [--no-cache] [--map=PATH] [--add-test=NAME]` is all a session runs before handing
 over. It checks the files changed against the merge base with `origin/main`, committed or not, untracked included.
+Positional smoke names produce a **partial gate**. They replace normal Python and Godot selection,
+including compilation and the always pair. File checks still run. `--auto --dry-run` previews an optional
+broader plan. Worker handover uses the plain gate.
+
 1. **Worktree readiness.** `tools/worktree_setup.sh --check`. If the worktree is not ready it runs the setup once;
    still not ready, it exits 75 with `NOT READY (not a test failure)`.
 2. Every changed `*.json` parses.
 3. Every changed `.sh` passes `bash -n` and every changed `.py` compiles.
 4. No untracked `*.uid`.
 5. The Python modules `pick_tests.py --python-modules` names run beside the Godot.
-6. One `tests/run_all.sh --jobs=1` runs:
+6. One `tests/run_all.sh` invocation uses the configured job count and slots. It runs
    - `scripts_compile_smoke` when a `.gd` or `project.godot` changed;
-   - the changed `tests/*_smoke.gd`, except nightly ones unless named;
+   - the changed `tests/*_smoke.gd`, in fast or map;
    - the ALWAYS pair when a `.gd`, a data/tests JSON or `project.godot` changed;
-   - the tests named on the command line.
+   - the tests added with `--add-test=NAME`.
 
-   Results come through the cache.
+   Results can use the pass cache. `--no-cache` also disables reuse of Python preflight passes.
 7. **Failure lines (T1).** For each test that failed, leaked, timed out or left unpaired geometry, up to 8 lines of
    `ERROR`, `SCRIPT ERROR`, `test_support: FAIL`, `FAILED CHECK` or `  at:` are printed as
    `quick_gate:   NAME: ...`. A pass with `errors=N` prints `WARN NAME: N error lines (first: ...)`.
@@ -172,14 +233,14 @@ or not ready (run again; not a failure), 5 usage. The broad tiers are the verifi
 
 ## The verifier
 
-`tools/verifier.sh` is one loop per machine (`--once`, `--status`, `--stop`). It watches `origin/main` and verifies
-each new head in its own worktree, `.claude/worktrees/verifier`.
+`tools/verifier.sh` is one loop per machine (`--once`, `--status`, `--stop`). Run overnight or when requested (ADR 0025). While active it watches `origin/main` and verifies
+new heads in its own worktree, `.claude/worktrees/verifier`.
 1. It runs the fast tier with `python_unittests`.
 2. It runs the map tier. With `map=budget`, that is the picked tests within `map_budget` seconds plus every test still
    red. With `map=whole`, it is every non-serial map test.
 3. It runs the serial tests, with their tier (`serial=with`) or when idle (`serial=idle`).
 4. It records dependency lists for tests that really ran, within `record_budget`.
-5. It runs the nightly tier once a day from `nightly_hour`, on an idle machine.
+5. Only a set `nightly_hour` enables the separate daily idle tier. It was unset here on December 15. A green fast and map run therefore says nothing about nightly cases.
 
 The verdict always says what ran: `GREEN`, `PARTIAL` (nothing red, some tests left out) or `RED`, with counts. A red
 test is rerun at the head (green again means flaky), then at the last verified head. If it is red there too it was red
@@ -193,7 +254,9 @@ command-line option overrides the matching `VERIFIER_<KEY>` variable, which over
 ## Landing and claims
 
 `tools/land.sh --session="NAME" [--gate | --no-tests | --tests=... | --full | --all-fast] [--dry-run | --show-tests]`
-is the integrator's way onto main.
+is the integrator's way onto main. The default uses the change picker, with map suggestions left out unless
+required or explicitly named. `--all-fast` selects fast plus regular Python. `--full` runs `--tier=all --no-cache`.
+`--tests=...` extends a picked, fast or gate run. See [the package sequence](#choosing-a-check).
 - It waits for `.git/landing-queue.lock`, merges `origin/main` and runs the tests outside the push lock. It then takes
   `.git/landing-lock`, checks main has not moved, and pushes fast-forward only. If main moved it repeats, at most
   three rounds, unless only text or files the branch does not touch moved it.

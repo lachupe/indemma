@@ -27,7 +27,7 @@ class MainPutNamesTheTestedCommit(unittest.TestCase):
         self.assertIn("--sha", done.stderr)
 
 
-class MainResult(unittest.TestCase):
+class GateRepository:
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -50,6 +50,8 @@ class MainResult(unittest.TestCase):
         git(self.repo, "commit", "-q", "-m", rel)
         return git(self.repo, "rev-parse", "HEAD")
 
+
+class MainResult(GateRepository, unittest.TestCase):
     def test_a_docs_only_commit_finds_its_parents_result(self):
         x = self.commit("src/a.gd", "1")
         gate_results.put_main(x, "a_smoke 1 3\nb_smoke 0 2\n")
@@ -171,7 +173,7 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class MainRedAlarm(MainResult):
+class MainRedAlarm(GateRepository, unittest.TestCase):
     """'Main is red' (2026-11-29): one channel line per test newly red on main, naming the landing that first turned it red; once
     until green."""
 
@@ -187,7 +189,7 @@ class MainRedAlarm(MainResult):
         a = self.commit("src/a.gd", "1")
         gate_results.put_main(a, "x_smoke 0 1\n")
         gate_results.main_red_alarm(a, [], complete=True)
-        b = self.commit("src/a.gd", "2")                         # the landing that breaks x_smoke
+        b = self.commit("src/a.gd", "2")
         gate_results.put_main(b, "x_smoke 1 1\n")
         c = self.commit("src/a.gd", "3")
         gate_results.put_main(c, "x_smoke 1 1\n")
@@ -196,12 +198,12 @@ class MainRedAlarm(MainResult):
         self.assertIn(f"first red at {b[:9]}", posted[0])
         self.assertIn(f"last green {a[:9]}", posted[0])
         self.assertIn("x_smoke", ch.read_text())
-        self.assertEqual(gate_results.main_red_alarm(c, ["x_smoke"], complete=False), [])   # deduped
+        self.assertEqual(gate_results.main_red_alarm(c, ["x_smoke"], complete=False), [])
         d = self.commit("src/a.gd", "4")
-        gate_results.main_red_alarm(d, [], complete=True)                                     # green: forgotten
+        gate_results.main_red_alarm(d, [], complete=True)
         e = self.commit("src/a.gd", "5")
         gate_results.put_main(e, "x_smoke 1 1\n")
-        self.assertEqual(len(gate_results.main_red_alarm(e, ["x_smoke"], complete=True)), 1)  # red again: said again
+        self.assertEqual(len(gate_results.main_red_alarm(e, ["x_smoke"], complete=True)), 1)
 
     def test_without_a_channel_it_only_prints(self):
         a = self.commit("src/a.gd", "1")

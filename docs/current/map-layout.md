@@ -411,7 +411,7 @@ the ground under its footprint. The rooms of a compact space stand level in thei
 | `tests/space_model_smoke.gd` | fast | a space's outside drawn as a model file |
 | `tests/space_rules_cache_smoke.gd` | fast | the rules' cache key |
 | `tests/layout_pipeline_smoke.gd` | map | the load's stages in order |
-| `tests/local_spaces_smoke.gd` | map | spaces on the real map (`@full` nightly) |
+| `tests/local_spaces_smoke.gd` | nightly | spaces on the real map, one idle run |
 | `tests/rectangles_smoke.gd` | map | the rectangle index against the cell answers |
 | `tests/overlay_keys_smoke.gd` | map | fingerprints, keys, stale positions |
 | `tests/room_moves_smoke.gd`, `tests/relax_smoke.gd` | map | hand moves, groups, `mrelax` |
