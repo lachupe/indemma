@@ -97,6 +97,13 @@ changes end on disconnect. Only a matching impact starts a mix change, once per 
 The last two need verified MUME success lines and typed events in the shared parser. Do not infer success from
 an utterance, the next prompt, a refresh or an interruption. See the [outcome replay](../tasks/backlog/fixes/FIX.1161.md).
 
+**Missed darkness casts, 15 December 2026.** A character can enter an already dark area without
+hearing the spell. `Char.Vitals.light` supplies the prompt symbol. Use `o` for current room darkness,
+including on arrival, while keeping the spell sound silent without a confirmed impact. The glyph
+does not identify the cause, origin, range or remaining duration. An update without a light field
+adds no evidence. See [FEAT.117, local darkness and late arrival](../tasks/backlog/features/FEAT.117.md#local-darkness-when-the-cast-was-missed)
+for the approximate 3×3 observation, variable reach, nighttime uncertainty and visual checks.
+
 Sources · `src/runtime/world/combat_director.gd:111–113,722–731`, `combat_states.gd:379–388`, `src/runtime/session/combat_feed.gd:113–117,231–237`, `weather_state.gd:42–43`, `src/runtime/audio/spell_sounds.gd:121–137`, `data/audio/spell_touches.json`.
 
 ### 5. A missing resource can appear to play forever
