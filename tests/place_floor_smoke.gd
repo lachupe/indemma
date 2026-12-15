@@ -3,18 +3,6 @@ extends "res://tests/test_support.gd"
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 
-# The floor by the place kind under the open sky (PlaceFloor, FIX.266; MAPEDIT.91 8343 Animal Pen: "natural granite forms the sides", held
-# as a flat floor plate over an 18 unit drop), no map:
-#   - an INDOORS room whose name names a built thing on the ground (a pen, a farmhouse) is a built floor, and a natural place -- its land's
-#     terrain -- once the overlay states its sky open (MapOverlay.open_skies(), MapCatalogue.open_skies);
-#   - one whose name names a thing off the ground (a tower's top, battlements, a ferry) keeps its built floor under the open sky, but
-#     one whose name puts it before, outside or below such a thing (Before the Castle Gate) is the ground beside it;
-#   - the same rule holds inside an instance: a cavern is rock, while a named armoury keeps its built floor;
-#   - a roofed sky changes nothing;
-#   - a room whose walls are stated natural rock has a cavern's floor, a look only, bare where its words call it smooth (FIX.537).
-# The bake reads the same lists (bake/land/fine.py natural_places(); tests/test_held_over_drops.py holds them equal).
-#
-#   ./run.sh --headless --script tests/place_floor_smoke.gd
 
 var failed: bool = false
 
@@ -75,6 +63,7 @@ func run() -> void:
 		"a named building room in the same instance keeps its built floor")
 	var floor_overlay := MapOverlay.new()
 	check_eq(BakedFixture.layout(framed, floor_overlay), "", "the made-up cavern's layout is baked")
+	check_eq(BakedFixture.ways(framed, floor_overlay), "", "the cavern edges and ways are baked")
 	for spec: Array in [["50", GroundKinds.TYPES["MOUNTAINS"]], ["51", GroundKinds.TYPES["INDOORS"]]]:
 		var room_id: String = str(spec[0])
 		var view := MapRoomView.new()
@@ -92,6 +81,13 @@ func run() -> void:
 	var hall := MapCatalogue.new()
 	hall.index_room(room("40", "CITY", "Great Cavern", [0, 0, 0], {"east": "41"}))
 	hall.index_room(room("41", "CITY", "A Paved Street", [1, 0, 0], {"west": "40"}))
+	check(CultureFloors.look_of("elven") != 0 and CultureFloors.look_of("dwarven") != 0
+		and CultureFloors.look_of("dwarven", "grand") != 0
+		and CultureFloors.look_of("dwarven", "grand") != CultureFloors.look_of("dwarven", "common"),
+		"Elven and dwarven floors have looks, with a distinct grand dwarven floor")
+	check(RoomMaterials.closed_sides(hall, "40") == Vector4(1, 1, 0, 1)
+		and RoomMaterials.closed_sides(hall, "41") == Vector4(0, 1, 1, 1),
+		"The floor border opens on both sides of the east-west exit")
 	var rock_overlay := MapOverlay.new()
 	rock_overlay.set_room_entry("40", {"masonry": "natural"})
 	rock_overlay.set_room_entry("41", {"masonry": "dressed_stone"})
@@ -106,6 +102,7 @@ func run() -> void:
 	check(TerrainDressing.smooth_floor(hall, "40") and not TerrainDressing.smooth_floor(hall, "41"),
 		"a floor its words call smooth stands bare of stalagmites, a plain one does not")
 	check_eq(BakedFixture.layout(hall, rock_overlay), "", "the made-up hall's layout is baked")
+	check_eq(BakedFixture.ways(hall, rock_overlay), "", "the hall edges and ways are baked")
 	for spec: Array in [["40", GroundKinds.TYPES[PlaceFloor.ROCK_FLOOR]], ["41", GroundKinds.TYPES["CITY"]]]:
 		var view := MapRoomView.new()
 		root.add_child(view)

@@ -79,6 +79,17 @@ static func raised_land() -> WorldSurfaceScript:
 	surface.owned.resize(surface.width * surface.height)
 	surface.owned.fill(1)
 	surface.owned_cells = surface.width * surface.height
+	var bits := PackedByteArray()
+	bits.resize(surface.width * surface.height)
+	bits.fill(LandCellFacts.LAND)
+	var cells := LandCellFacts.new()
+	cells.west = surface.west
+	cells.north = surface.north
+	cells.width = surface.width
+	cells.height = surface.height
+	cells.bits = bits
+	surface.land_cells = cells
+	surface.side_banks = BakedFixture.rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {}})
 	surface.loaded = true
 	surface.space_heights = {"hut": {"level": RAISED}}
 	return surface
@@ -345,8 +356,7 @@ func check_rules_key() -> void:
 		check(path in RulesHash.SOURCES, "The rules' ledger holds the code of %s" % path)
 	check(not "res://tools/found_gd/rooms/map_buildings.gd" in RulesHash.SOURCES, "and not the drawing's (ARCH.16, tests/rules_hash_smoke.gd)")
 	var constants: String = RulesHash.rules_constants()
-	check(RuleSettings.new().digest() in constants and str(SkyRule.POCKET_ROOMS) in constants
-		and SkyRule.POCKET_ROOMS == SkyRule.POCKET_ROOMS,
+	check(RuleSettings.new().digest() in constants and str(SkyRule.POCKET_ROOMS) in constants,
 		"and the values of the settings and constants it reads from other scripts: %s" % constants.left(80))
 	var map: MapCatalogue = sky_map()
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, sky_overlay(), false)

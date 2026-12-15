@@ -279,7 +279,7 @@ class MapStamps(unittest.TestCase):
         self.assertEqual(committed, [], "a release output kept in the store's pack or the bake's folder is in git")
 
 
-class Runner(unittest.TestCase):
+class StepProject:
     """A made-up recipe of three steps with shell commands, in a work folder, a piece store, a cache and a checkout of its own: what the runner
     watches outside a step's folder is the test's alone, never a .godot or a cache another run writes meanwhile."""
 
@@ -345,6 +345,8 @@ class Runner(unittest.TestCase):
         with open(os.path.join(self.work, tag, step_folders.LOG)) as handle:
             return handle.read()
 
+
+class Runner(StepProject, unittest.TestCase):
     def test_three_steps_run_and_each_reads_through_its_links(self):
         self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
         self.assertEqual(self.ran(), ["a", "b", "c"])
@@ -774,7 +776,7 @@ class Runner(unittest.TestCase):
             self.assertTrue(os.path.exists(two))
 
 
-class TryAll(Runner):
+class TryAll(StepProject, unittest.TestCase):
     def setUp(self):
         super().setUp()
         self.enterContext(mock.patch.object(step_folders, "_preflight", return_value=0))

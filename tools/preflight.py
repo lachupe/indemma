@@ -11,7 +11,9 @@ before tools/land.sh and its bake, so a red that needs no bake costs a minute, n
     python3 tools/preflight.py sides-save [DIR]          keep DIR's bake-only files for the probe (release.sh, after its verify)
 
 THE TIER is chosen by rule, not by a list (tests/test_preflight.py holds the rule):
-  a tests/test_*.py module is in it when its code names committed data (data/..., tools/place_by_hand, docs/tasks), names no file the
+  A module declaring # reads: world waits for the baked world. A fixture or full audit that mentions data but tests the
+  machinery can declare # preflight: change-only. The ordinary change picker and verifier still apply.
+  Otherwise a tests/test_*.py module is in it when its code names committed data (data/..., tools/place_by_hand, docs/tasks), names no file the
   bake writes (bake/shared/manifest.py OUTPUTS, RELEASE_COMMITS' readings_sides.json, PACK_EXTRAS) and runs none of the gate or
   landing scripts (those test the machinery that is running, and the branch's own gate ran them). A module with a check of the baked world
   beside checks of committed files is split in two (tests/test_house_walls.py and tests/test_house_walls_baked.py).
@@ -43,9 +45,7 @@ from bake.shared import map_seed  # noqa: E402
 ROOT = paths.ROOT
 TESTS = os.path.join(ROOT, "tests")
 
-# Committed data a module names: the hand layers, overlays, specs, tickets, readings.
 DATA = re.compile(r"""data/|["']data["']|place_by_hand|docs/tasks|["']tasks["']""")
-# The gate and landing machinery: a module that runs it tests the tools, not the package's data.
 MACHINERY = ("quick_gate.sh", "land.sh", "land_package.sh", "run_all.sh", "godot_slot.sh", "py_tests.sh", "preflight.sh",
              "remote_gate", "handover_check", "worktree_setup")
 RELIEF = "data/world/relief.json"
@@ -62,12 +62,15 @@ def baked_names():
     from bake.shared import found_layer, manifest
     names = set(manifest.OUTPUTS) | {os.path.basename(p) for p in manifest.RELEASE_COMMITS if p != found_layer.REL}
     names |= {n for extras in manifest.PACK_EXTRAS.values() for n in extras}
-    names.discard("store.json")   # data/store.json: the store's record, not a baked file a test reads
+    names.discard("store.json")
     return sorted(names)
 
 
 def classify(source, names):
-    """Why a module is in the tier or not: "preflight", "baked: NAME", "machinery: NAME" or "no data"."""
+    if "# reads: world" in source.splitlines():
+        return "baked: declared"
+    if "# preflight: change-only" in source.splitlines():
+        return "change-only"
     baked = re.search(r"(?<![\w.])(%s)(?!\w)" % "|".join(re.escape(n) for n in names), source)
     if baked:
         return "baked: " + baked.group(1)
@@ -135,17 +138,9 @@ def map_bound(map_path, root=ROOT, tier=None):
     return problems
 
 
-# The side rules on the shipped world (Fable's exits3 review R4 (b), 2026-12-04): exits3's first attempt failed T10 (90 doubled sides) 33
-# minutes in, in the bake's side stage; the stage's own path (bake/side_pieces.stage(), the bake's extras() runs it) with the package's code on
-# the world data/world holds (the kept release's) says the same in about three minutes. A rule failure is a red before the bake. Rest risk:
-# a branch that changes the land itself (stage 1 and the planes) can still fail only in the bake, on land this probe has not got.
-# The release verify's other rules (bake/tools/verify.py verify_fine()) are not run here: they read the check-only files (rock.bin, corridors.bin)
-# that the planes stage rewrites and neither the store's pack nor the keep holds as the release's verify read them.
-
-
-NOT_RUN = 2      # sides_probe(): the probe could not run (preflight.sh says SIDES PROBE NOT RUN on its last line)
+NOT_RUN = 2
 LAYOUT = 3
-SIDES_KEYS = 2   # the bake keys whose bake-only files the probe keeps (<storage>/preflight-sides/<key>/)
+SIDES_KEYS = 2
 
 
 def sides_store():
@@ -263,7 +258,7 @@ def sides_probe(map_path, world, scratch):
     left = kept_world(world, copy)
     from bake import needs
     from bake.shared import manifest
-    needed = sorted(set(left) - manifest.CHECK_ONLY)      # the check-only files (rock.bin, corridors.bin) are no input of the side stage
+    needed = sorted(set(left) - manifest.CHECK_ONLY)
     if needed:
         print("sides: NOT RUN: the world lacks %s (%s does not hold the recorded bytes)" % (", ".join(needed), sides_store()))
         return NOT_RUN

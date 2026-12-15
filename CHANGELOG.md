@@ -6,6 +6,20 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — The status board no longer asks again about the five approved stage 2 steps.
+
+## 2026-12-15 — The gate reports broken documentation paths before the bake.
+
+## 2026-12-15 — The warm-read tests use local map inputs and avoid twenty redundant bakes.
+
+## 2026-12-15 — Mine carts now fit the space reserved for them along the track.
+
+## 2026-12-15 — Uncached Python checks no longer change nested runner behaviour.
+
+## 2026-12-15 — Check the materials the game uses and retain clearance checks when prop models change.
+
+## 2026-12-15 — Faster test selection and fewer duplicate and map-dependent checks, with a test inventory and clearer gate instructions.
+
 ## 2026-12-15 — Tells and critical alerts take priority over busy combat sounds. Muted effects and cancelled casts release their voices.
 
 ## 2026-12-15 — Incoming spells sound from the visible caster and land with a centred impact on the player.
@@ -282,17 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-10 — Tests that compared the baked world with rules the game no longer runs now read the baked records.
 
 ## 2026-12-10 — Dispel evil cries out: a short choir in a chapel.
-
-## 2026-12-10 — The tests that lay the map out several times free each world before the next, and test processes give freed memory back to the system.
-
-## 2026-12-10 — Map tests that only read the laid-out world share one per test process instead of laying the map out each (about 70 s a test).
-
-## 2026-12-10 — Meshes the game builds keep their data where it is needed, so building rooms reads nothing back from the graphics card.
-
-## 2026-12-10 — A start that died comes up safer for the stage it died in and says which; the land bake stays off after two failed tries.
-
-## 2026-12-10 — The launcher picks a first start's renderer and preset from a table of graphics cards and memory.
-
-## 2026-12-10 — Every model mesh gets its levels of detail in one place; mirrored wall pieces and hedges have them for the first time.
-
-## 2026-12-10 — The client measures its own delay from input to send and from game output to screen; a command no longer waits a frame or a round trip before it leaves.

@@ -2,7 +2,7 @@
 
     python3 -m unittest tests.test_gate_auto
 """
-# reads: world
+# preflight: change-only
 import json
 import os
 import subprocess
@@ -30,7 +30,7 @@ class Plan(unittest.TestCase):
         for path in ("bake/land/pits.py", "tools/world_bake.py", "tools/planes_faces_stage.py", "bake/planes/planes_faces.py",
                      "bake/water/water_bake.py", "data/overlays/heights_hand.json", "data/overlays/land_hand.json",
                      "data/overlays/found.json",
-                     "data/overlays/landmarks_hand.json"):      # FEAT.137 P3: its fall facts change the land
+                     "data/overlays/landmarks_hand.json"):
             chosen = gate_auto.plan([path], picker=fake_picker)
             self.assertEqual((chosen["kind"], chosen["bake"], chosen["tests"]), ("bake", True, []), path)
 
