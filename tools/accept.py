@@ -29,7 +29,7 @@ or `<storage>/...`, served when the file is on this machine) is listed above the
 the answer (the user, 2026-12-01: "Preferably add a questions section to acceptance app"). A named id with a question
 needs no stage. Submit saves the answers beside the verdicts.
 
-`apply`: Done sets the status done and clears the stage; Broken sets status open, stage fixing and appends
+`apply`: Done sets the status done and clears the stage; Broken reopens the backlog without assigning work and appends
 "## Acceptance DATE: broken" with the user's comment verbatim; Skip changes nothing. A comment on Done is kept the same
 way. Case comments are appended under "## Acceptance DATE: cases", one quoted item per room, verbatim; they never change
 the status or stage. An answer is appended under "## Answer DATE" (the question quoted, the user's words verbatim) and
@@ -611,6 +611,8 @@ def apply(results_file: Path, root: Path = task_index.ROOT) -> list[str]:
         record = by_id[ident]
         path = root / record["path"]
         section = acceptance_section(day, verdict, comment, results_file.name) if comment else ""
+        if verdict == "broken" and not comment:
+            section = f"\n## Acceptance {day}: broken\n\nRejected without comment ({results_file.name}).\n"
         if section and section in path.read_text():
             continue
         if record.get(task_index.BLOCKED_FIELD) == "user":
@@ -625,13 +627,12 @@ def apply(results_file: Path, root: Path = task_index.ROOT) -> list[str]:
                 task_index.set_stage(root, current, "none")
                 changes.append(f"{ident}: stage cleared")
         else:
-            if record["status"] != "open":
-                task_index.set_status(root, record, "open")
-                changes.append(f"{ident}: status open")
-            current = reload(root, ident)
-            if current.get("stage") != "fixing":
-                task_index.set_stage(root, current, "fixing", feedback=True, note=f"acceptance {day}: broken, see the record")
-                changes.append(f"{ident}: stage fixing")
+            if record.get("stage") in ("fixing", "gate", "package", "baking") or record.get("hold") or record.get("blocked_on"):
+                changes.append(f"{ident}: broken REFUSED: active work or hold")
+                continue
+            task_index.return_to_backlog(root, record, section)
+            changes.append(f"{ident}: open backlog, rejection recorded")
+            continue
         if section:
             with path.open("a") as file:
                 file.write(section)

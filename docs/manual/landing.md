@@ -228,7 +228,7 @@ apply refuses a pass on an unchanged room (FIX.791 step 5). After each package t
 ```
 python3 tools/verify_tickets.py capture --queue          # or IDS...; --plan-only; --local (this machine's Godot)
 python3 tools/verify_tickets.py judge DIR                      # the independent verifier's brief
-python3 tools/verify_tickets.py apply DIR/verdicts.json        # on a branch: pass -> review (legacy user), fail -> fixing
+python3 tools/verify_tickets.py apply DIR/verdicts.json        # on a branch: pass -> review (legacy user), fail -> open backlog
 ```
 
 For legacy tickets `capture` plans up to three rooms (the request's viewed and current room, numbers in the title, a FIX's named

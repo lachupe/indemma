@@ -692,6 +692,8 @@ def ticket_lane(ticket: dict, board: dict, now: datetime.datetime, flights: dict
     slices = flights.get(ticket["id"], [])
     info = [f'stage <b>{e(ticket["column"])}</b>', f"created {when}",
             f'owner {e(ticket.get("owner", "unassigned"))}']
+    if assignment := ticket.get("assignment"):
+        info.append(f'working session {e(assignment["session"])} · {e(ticket.get("branch", ""))} · since {e(assignment["started"])}')
     info += [f'names {e(", ".join(ticket["mentions"]))}'] if ticket.get("mentions") else []
     info += [f'slices: {e(", ".join(slices))}'] if slices else []
     return (f'<details id="{key("lane", track, ticket["id"])}"><summary class="lane"><span><span class="chip"><i style="background:{fill(ticket["column"])}"></i>'

@@ -150,7 +150,7 @@ class Verdicts(Scratch):
             "MAPEDIT.2": {"verdict": "not judged", "reason": "no picture of the north side", "look_at": "1 north side"},
             "MAPEDIT.3": {"verdict": "fail", "reason": "no: the north side is open", "look_at": "1 north"}})
         self.assertEqual((self.record("MAPEDIT.1")["stage"], self.record("MAPEDIT.2")["stage"]), ("shots", "shots"))
-        self.assertEqual(self.record("MAPEDIT.3")["stage"], "fixing")
+        self.assertNotIn("stage", self.record("MAPEDIT.3"))
         text = (self.root / self.record("MAPEDIT.1")["path"]).read_text()
         self.assertIn("## Retake 2026-12-03", text)
         self.assertIn("Missing view: 116659 north, eye height from inside", text)

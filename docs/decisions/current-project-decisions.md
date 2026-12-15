@@ -28,6 +28,10 @@ The Arch service launches fresh workers for queued tickets within disk, parallel
 Workers return a report and preserved checkout to the coordinator for review.
 A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
 
+[ADR 0379](../adr/0379-reconcile-active-assignments-separately-from-topic-ownership.md) separates topic responsibility from active work.
+The service warns inactive assignees after 24 hours and releases safe assignments after 72 hours.
+Ambiguity goes to the coordinator. Failed verification returns work to the open backlog with findings.
+
 ## Refinement and review (2026-12-15)
 
 [ADR 0370](../adr/0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md) separates future verification from

@@ -55,7 +55,7 @@ for a specific non-picture check, review or dated decision. Only a genuine live-
 | judgement | Identify the subjective question. Only the user decides it. |
 
 Record each scenario, measurement or live outcome in order on a records branch. Use the exact short revision
-from `landed`. Add `--failed` to return a failed check to fixing. The tools never execute text supplied by a ticket.
+from `landed`. Add `--failed` to return a failed check to the open backlog. The tools never execute text supplied by a ticket.
 
 ```sh
 tools/ticket_review.py observe ID scenario --landed=SHA --evidence="Both directions passed in replay RUN"
@@ -65,6 +65,19 @@ When a tied ticket lacks a builder, verify the original branch identity and use
 `tools/ticket_review.py attribute ID --session=ID`. A fresh reviewer uses
 [indemma-review](../../.claude/skills/indemma-review/SKILL.md) for all criteria, tests and regressions.
 Review cannot replace user acceptance. Preserve evidence in the ticket and commit only the reviewed records.
+
+## Who is working on a ticket
+
+Use `tools/task_index.py stage ID fixing` in the working branch at pickup. Repeat from the
+receiving session on handover. This records the session, machine, branch and start separately
+from topic and ticket ownership. Use `stage ID none` to relinquish work. Record any hold explicitly.
+After failed verification keep the finding and leave the ticket open without an assignment.
+
+The assigned service checks changes on refresh and every 15 minutes. After a 24-hour warning,
+report progress, hand over or release the ticket. At 72 hours the service releases only safe
+inactive assignments. Check Issues for releases and unresolved ownership. The coordinator checks
+the branch, jobs, holds and remaining work before resolving an ambiguity. The next landing
+persists matching releases. See [ADR 0379](../adr/0379-reconcile-active-assignments-separately-from-topic-ownership.md).
 
 ## Evidence and closure
 
@@ -77,7 +90,7 @@ without being ready for the user. Recheck the original request and later answers
 | Gate passed and branch collected, then package running | Coordinator | `package`, then `baking` where applicable |
 | A change lands | Landing tools | `Fixes:` names only completed work. Related room tickets enter through the changed-room feed. The landing writes `landed`. |
 | Only tools, tests or records changed and the ticket names checks | Landing or verifier | A gate covering the fix and listing every check as passed proves it. Otherwise `shots` with `prove_by` waits for `python3 tools/verify_tickets.py prove ID` on clean main. New tickets close after review. Legacy tickets close directly (ADRs 0222 and 0371). |
-| Visual change | Verifier | At `shots`, judge the whole result against the request. Pass with pictures moves to independent review, then `user`, failure to `fixing`, unclear pictures need a retake. |
+| Visual change | Verifier | At `shots`, judge the whole result against the request. Pass with pictures moves to independent review, then `user`, failure to the open backlog, unclear pictures need a retake. |
 | Live check or a judgment pictures cannot provide | Coordinator | `live` when needed. Only an explicit dated user decision permits `stage ID ask-user --why=...` from landed shots or live (ADR 0294). |
 | Awaiting the user at `user` | Coordinator applies acceptance | Done closes, Broken reopens with the user's words, Skip leaves it pending. |
 | Waiting on a user decision | Owner | `block ID --question=...` clears the stage. Record the answer, unblock and assign the next action together. |

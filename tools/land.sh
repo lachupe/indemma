@@ -387,8 +387,13 @@ stage_landed() {
   [[ -n "$moved" ]] || return 0
   python3 tools/task_index.py rebuild > /dev/null 2>&1
   git add -- $(cut -d' ' -f2 <<< "$moved") TODO.md docs/tasks/pipeline.md 2>/dev/null
-  if git -c user.email="${LAND_EMAIL:-lachupe@gmail.com}" commit -q -m "Pipeline: landed tickets to shots ($(cut -d' ' -f1 <<< "$moved" | paste -sd' '))"; then
-    note "to shots (screenshot verification next): $(cut -d' ' -f1 <<< "$moved" | paste -sd' ')"
+  local title="Pipeline: landed tickets to shots ($(awk 'NF==2 {print $1}' <<< "$moved" | paste -sd' '))"
+  if grep -q ' released$' <<< "$moved"; then
+    if ! awk 'NF==2 {found=1} END {exit !found}' <<< "$moved"; then title="Pipeline:"; fi
+    title+=" released assignments ($(awk '$3=="released" {print $1}' <<< "$moved" | paste -sd' '))"
+  fi
+  if git -c user.email="${LAND_EMAIL:-lachupe@gmail.com}" commit -q -m "$title"; then
+    note "ticket stages updated: $(cut -d' ' -f1 <<< "$moved" | paste -sd' ')"
   else
     git reset -q --hard HEAD; note "the shots commit could not be made; no ticket moved" >&2
   fi

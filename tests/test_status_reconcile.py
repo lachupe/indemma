@@ -1,0 +1,250 @@
+import datetime
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import status_board
+import status_dispatch
+import status_page
+import status_reconcile as reconcile
+import status_service
+import status_store as store
+import status_workers
+import task_index
+from tests.status_support import copy_status_tools
+from tests.test_accept import write_record
+
+
+class Assignment(unittest.TestCase):
+    def setUp(self):
+        self.now = store.now().replace(microsecond=0)
+        self.ticket = "FIX.1"
+        self.owner = dict(session="reader", machine="host", started=self.at(74))
+        self.row = dict(id=self.ticket, stage="fixing", branch="work", assignment=self.owner, status="open",
+                        owner="Sound", record_blob="abc", title="Door")
+        self.machine = dict(machine="host", at=self.at(0), worktrees_at=self.at(0), worktrees=[])
+        self.events = []
+
+    def at(self, hours):
+        return store.stamp(self.now - datetime.timedelta(hours=hours))
+
+    def result(self, jobs=None, machines=None, branches=None):
+        return reconcile.decide(self.row, self.events, [self.machine] if machines is None else machines, jobs or [],
+                                branches or {}, self.now)
+
+    def save(self, result):
+        self.events.append(dict(kind="message" if result.get("to") else "reconcile", at=self.at(0), **result))
+
+    def test_inactive_warning_is_once_and_only_the_matching_assignment_expires(self):
+        self.owner["started"] = self.at(23)
+        self.assertIsNone(self.result())
+        self.owner["started"] = self.at(24)
+        notice = self.result()
+        self.assertEqual(notice["to"], "reader")
+        self.save(notice)
+        self.assertIsNone(self.result())
+        self.now += datetime.timedelta(hours=48)
+        self.machine.update(at=self.at(0), worktrees_at=self.at(0))
+        release = self.result()
+        self.assertEqual(release["action"], "released")
+        self.save(release)
+        self.assertIsNone(self.result())
+        board = reconcile.project(dict(records=[dict(self.row)], events=self.events), self.now)
+        row = board["records"][0]
+        self.assertEqual(row["owner"], "Sound")
+        self.assertNotIn("stage", row)
+        self.assertNotIn("branch", row)
+        self.assertIn("released", board["reconciliation"][0]["title"])
+        for change in (dict(record_blob="changed"), dict(assignment=dict(self.owner, session="new"))):
+            newer = reconcile.project(dict(records=[{**self.row, **change}], events=self.events))
+            self.assertEqual(newer["records"][0]["stage"], "fixing")
+
+    def test_protect_work_holds_missing_snapshots_and_newer_commits(self):
+        for fields in (dict(hold=True), dict(blocked_on="user"), dict(stage_note="Hold until review"), dict(questions=1)):
+            with patch.dict(self.row, fields):
+                self.assertNotEqual(self.result()["action"], "released")
+        for machines in ([], [dict(self.machine, at=self.at(1))], [dict(self.machine, worktrees_at=self.at(1))],
+                         [dict(self.machine, worktrees=[dict(branch="work", dirty=1)])]):
+            self.assertNotEqual(self.result(machines=machines)["action"], "released")
+        for m in (dict(jobs=[dict(session="reader")]), dict(sessions=[dict(id="reader", status="working")]),
+                  dict(queue=["work @ ffff"])):
+            self.assertIsNone(self.result(machines=[dict(self.machine, **m)]))
+        for state in ("review", "starting", "running", "queued"):
+            self.assertIsNone(self.result(jobs=[dict(state=state, ticket=self.ticket)]))
+        self.assertIsNone(self.result(branches={"work": {"committed": self.now.timestamp()}}))
+        self.events.append(dict(kind="message", at=self.at(73), request=True, id="land", about=self.ticket, to="coordinator"))
+        self.assertIsNone(self.result())
+
+    def test_stopped_session_requests_one_bounded_check_without_retrying_it(self):
+        self.events.append(dict(kind="session", session="reader", state="closed", branch="work", at=self.at(1)))
+        action = self.result()
+        self.assertTrue(action["request"])
+        self.save(action)
+        self.assertEqual(status_dispatch.signals(self.events, []), [action["id"]])
+        self.assertIsNone(self.result())
+        self.events.append(dict(kind="message_state", of=action["id"], state="blocked", at=self.at(0)))
+        self.assertFalse(status_dispatch.signals(self.events, []))
+        self.assertIsNone(self.result())
+
+    def test_pickup_updates_assignment_and_only_matching_backlog_revision(self):
+        self.row.pop("assignment")
+        self.row.pop("stage")
+        self.row.pop("branch")
+        self.events.append(dict(kind="stage", pickup=self.owner, ticket=self.ticket, branch="work",
+                                stage="fixing", basis="abc", at=self.at(1)))
+        board = reconcile.project(dict(records=[dict(self.row)], events=self.events))
+        row = board["records"][0]
+        self.assertEqual(row["assignment"], self.owner)
+        self.assertEqual(row["branch"], "work")
+        page = status_page.ticket_lane(dict(row, column="fixing"), board, self.now, {})
+        self.assertIn("reader", page)
+        self.assertIn("Sound", page)
+        for stage in ("live", "user", "shots", "package", "baking"):
+            row = dict(self.row, stage=stage)
+            self.assertFalse(list(reconcile.assignments([row], self.events)))
+        self.assertFalse(list(reconcile.assignments([dict(self.row, record_blob="changed")], self.events)))
+
+    def test_new_pickup_on_unchanged_branch_has_not_landed(self):
+        for stage in ("gate", "fixing"):
+            self.row.update(stage=stage, _projected=True)
+            self.assertIsNone(self.result(branches={"work": dict(merged=True, committed=self.now.timestamp())}))
+
+    def test_hold_survives_timeout_and_ack_does_not_repeat_dispatch(self):
+        self.events.append(dict(kind="session", session="reader", state="closed", branch="work", at=self.at(1)))
+        action = self.result()
+        self.save(action)
+        self.events.append(dict(kind="ack", of=[action["id"]], at=self.at(0)))
+        self.assertFalse(status_dispatch.signals(self.events, []))
+        self.events.append(dict(kind="message_state", of=action["id"], state="blocked", at=self.at(0)))
+        self.now += datetime.timedelta(hours=80)
+        self.machine.update(at=self.at(0), worktrees_at=self.at(0))
+        self.assertIsNone(self.result())
+
+    def test_partial_landing_clears_gate_without_a_pass(self):
+        self.row.update(stage="gate")
+        partial = self.result(branches={"work":dict(merged=True, committed=self.now.timestamp())})
+        self.assertEqual(partial["action"], "released")
+        self.save(partial)
+        board = reconcile.project(dict(records=[dict(self.row)], events=self.events))
+        self.assertEqual(board["records"][0]["status"], "open")
+        self.assertNotIn("landed", board["records"][0])
+
+
+class Service(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        home = Path(temp.name)
+        self.root, self.state = home / "repo", home / "store"
+        env = patch.dict(os.environ, HOME=temp.name, INDEMMA_STATUS_REPO=str(self.state),
+                         INDEMMA_MACHINE="test", INDEMMA_SESSION_ID="builder",
+                         GIT_AUTHOR_NAME="test", GIT_COMMITTER_NAME="test",
+                         GIT_AUTHOR_EMAIL="test@example.com", GIT_COMMITTER_EMAIL="test@example.com")
+        env.start()
+        self.addCleanup(env.stop)
+        for folder in (self.root, self.state):
+            folder.mkdir()
+            self.git(folder, "init", "-q", "-b", "work")
+        self.path = write_record(self.root, "FIX.1", "fix")
+        copy_status_tools(self.root / "tools")
+        for tool in ("task_index.py", "verification_routes.py"):
+            shutil.copy(ROOT / "tools" / tool, self.root / "tools")
+        (self.root / ".git/info/exclude").write_text("tools/\n")
+        self.commit()
+
+    def git(self, folder, *args):
+        return subprocess.run(["git", *args], cwd=folder, capture_output=True, text=True, check=True).stdout.strip()
+
+    def commit(self):
+        self.git(self.root, "add", "docs")
+        self.git(self.root, "commit", "-qm", "record")
+        self.git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
+
+    def stage(self, stage):
+        subprocess.run([sys.executable, "tools/task_index.py", "stage", "FIX.1", stage],
+                       cwd=self.root, capture_output=True, text=True, check=True)
+
+    def test_real_stage_clear_and_hold_in_isolated_board(self):
+        self.stage("fixing")
+        board = status_workers.board_at(self.root)
+        self.assertEqual(board["records"][0]["assignment"]["session"], "builder")
+        self.stage("none")
+        board = status_workers.board_at(self.root)
+        row = board["records"][0]
+        events = board["events"]
+        self.assertFalse(status_workers.eligible("FIX.1", {"FIX.1": row}, events))
+        self.assertTrue(status_workers.eligible("FIX.1", {"FIX.1": dict(row, owner="other")}, events))
+        self.stage("gate")
+        self.assertTrue(status_workers.eligible("FIX.1", {"FIX.1": row}, store.read_events()))
+
+    def test_gate_still_claims_original_record_after_local_commit(self):
+        self.stage("fixing")
+        self.git(self.root, "commit", "-qam", "working")
+        self.stage("gate")
+        projected = status_workers.board_at(self.root)["records"][0]
+        self.assertEqual(projected["stage"], "gate")
+        self.assertEqual(projected["assignment"]["session"], "builder")
+        self.assertTrue(projected["_projected"])
+
+    def test_release_checks_local_edits_and_rechecks_before_append(self):
+        self.stage("gate")
+        self.commit()
+        now = store.now()
+        store.put_machine(dict(machine="test", at=store.stamp(now), worktrees_at=store.stamp(now), worktrees=[]), push=False)
+        real = store.append
+        dirty = self.root / "work.txt"
+        def race(*args, **kwargs):
+            dirty.write_text("untracked")
+            return real(*args, **kwargs)
+        with patch.object(store, "append", race):
+            self.assertEqual(reconcile.tick(self.root, {}, now), {})
+        self.assertFalse(any(e.get("reconciliation") for e in store.read_events()))
+        self.assertEqual(reconcile.tick(self.root, {}, now)["corrections"], 1)
+        self.assertEqual(store.read_events()[-1]["action"], "check assignment")
+        dirty.unlink()
+        def reassigned(*args, **kwargs):
+            real("stage", dict(ticket="FIX.1", stage="fixing", branch="new"), root=self.root, push=False)
+            return real(*args, **kwargs)
+        with patch.object(store, "append", reassigned):
+            self.assertEqual(reconcile.tick(self.root, {}, now), {})
+        self.assertFalse(any(e.get("action") == "released" for e in store.read_events()))
+
+    def test_paused_service_only_refreshes(self):
+        self.git(self.root, "remote", "add", "origin", str(self.root))
+        with patch.object(store, "sync", return_value=(True, "")), patch.object(status_dispatch, "read", return_value={}), patch.object(reconcile, "tick") as tick:
+            state = status_service.refresh({}, lambda: dict(machine="test"), self.root)
+        self.assertEqual(state["state"], "online")
+        tick.assert_not_called()
+
+    def test_refresh_landing_restart_and_writeback_only_on_exact_record(self):
+        self.stage("gate")
+        self.commit()
+        self.git(self.root, "remote", "add", "origin", str(self.root))
+        self.git(self.root, "branch", "main")
+        now = store.now()
+        snapshot = dict(machine="test", at=store.stamp(now), worktrees_at=store.stamp(now), worktrees=[])
+        with patch.object(store, "sync", return_value=(True, "")), patch.object(status_dispatch, "read", return_value={"enabled": True}):
+            state = status_service.refresh({}, lambda: snapshot.copy(), self.root)
+        self.assertEqual(state["state"], "online")
+        first = state["reconciliation"]
+        self.assertEqual(first["corrections"], 1)
+        self.assertEqual(reconcile.tick(self.root, first, now + datetime.timedelta(seconds=1)), first)
+        self.assertEqual(reconcile.tick(self.root, {}, now)["corrections"], 0)
+        board = status_workers.board_at(self.root)
+        self.assertEqual(len(board["reconciliation"]), 1)
+        self.assertNotIn("stage", board["records"][0])
+        text = self.path.read_text()
+        self.path.write_text(text + "\nNew decision\n")
+        self.assertFalse(reconcile.clear_released(self.root, task_index.load(self.root)))
+        self.path.write_text(text)
+        self.assertTrue(reconcile.clear_released(self.root, task_index.load(self.root)))
+        self.assertNotIn("stage", task_index.load(self.root)[0])
+        self.assertFalse(reconcile.clear_released(self.root, task_index.load(self.root)))

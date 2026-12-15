@@ -10,6 +10,10 @@ verification: {"test": "The original clear sequence permits an otherwise eligibl
 topic_plan: "self"
 fast_check: "Run test_status_workers.py for clear, real hold and event ordering."
 deep_check: "Exercise task_index stage none through a disposable board and check eligibility plus rejection of held records."
+implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
+stage: "gate"
+branch: "feat/reconcile-dec15"
+assignment: {"session": "01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf", "machine": "archalpha", "started": "2026-12-15T17:31:17Z"}
 ---
 
 # FIX.1169 — Worker queue treats a cleared ticket stage as active
@@ -38,7 +42,7 @@ Keep the eligibility decision in `tools/status_workers.py:eligible` for both que
 
 ## Validation
 
-test_status_workers.py and test_task_index.py
+test_status_workers.py, test_status_reconcile.py and test_task_index.py
 
 ## Reproduction 2026-12-15
 
@@ -54,3 +58,9 @@ With the open FIX.1 fixture in test_status_workers.py, compare these event seque
 The first case returned “Board reports an active stage or hold”. Both fixing and gate were correctly
 refused in isolation. During the audit, republishing the unchanged open status removed the false
 hold for 37 records. No job was queued. Correct the reader and test the original sequence.
+
+## Verification
+
+The isolated CLI sequence now admits the cleared ticket. The worker tests reject a later gate,
+another ticket's clear, explicit ownership, holds, dependencies and independent status blocks.
+No worker was dispatched for this check.

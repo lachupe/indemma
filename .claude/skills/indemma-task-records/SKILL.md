@@ -18,7 +18,7 @@ Commands and traps: docs/manual/landing.md, "Task records"; the tracker: docs/ag
 3. Edit a record's metadata, then `rebuild` and `check`. Never edit `TODO.md` or an index; a branch need not commit `TODO.md`.
 4. Follow [evidence and closure](../../../docs/agents/issue-tracker.md#evidence-and-closure).
    For a new ticket follow [indemma-refine](../indemma-refine/SKILL.md) and record its route.
-   Set `stage ID fixing`, then `stage ID gate --branch=BRANCH` before the final commit.
+   At pickup or handover, record the active session with `stage ID fixing`, then `stage ID gate --branch=BRANCH` before the final commit.
    For tools-only proof, the landing writes `prove_by` when needed. New work needs [indemma-review](../indemma-review/SKILL.md) before closure (ADR 0371).
    Visual work waits for a verifier and the user's acceptance. Only an explicit dated instruction permits
    `stage ID ask-user --why="..."` for a landed ticket (ADR 0294).

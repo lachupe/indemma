@@ -12,6 +12,7 @@ import status_board
 import status_capacity
 import status_dispatch
 import status_messages
+import status_reconcile
 import status_service
 import status_store
 import status_work
@@ -102,15 +103,14 @@ def eligible(ticket, records, events):
         return "Ticket missing, closed, held or already in progress"
     if row.get("owner") not in ("unassigned", None, ""):
         return "Ticket already has an owner"
+    if row.get("blocked_on") or row.get("hold") or row.get("assignment"):
+        return "Ticket has a hold or active assignment"
     if row.get("asked_user") or row.get("questions") or row.get("dependency_notes") or row.get("covered_by"):
         return "Check decisions and dependencies first"
     if any(records.get(i, {}).get("status") != "done" for i in row.get("depends", [])):
         return "An explicit dependency is unfinished"
-    for event in reversed(events):
-        if event.get("ticket") == ticket and event["kind"] in ("stage", "status"):
-            if event.get("stage") or event.get("status", "open") != "open":
-                return "Board reports an active stage or hold"
-            break
+    if status_reconcile.held(row, events):
+        return "Board reports an active stage or hold"
     return ""
 
 
@@ -173,8 +173,9 @@ def board_at(root):
     ref = status_store.git(root, "rev-parse", "--verify", "origin/main").stdout.strip()
     if not ref:
         raise ValueError("No main revision available")
-    return dict(main=ref, goals=status_store.git(root, "show", f"{ref}:{status_board.GOALS}").stdout,
-                records=status_board.records_at(root, ref), events=status_store.read_events())
+    board = dict(main=ref, goals=status_store.git(root, "show", f"{ref}:{status_board.GOALS}").stdout,
+                 records=status_board.records_at(root, ref), events=status_store.read_events())
+    return status_reconcile.project(board)
 
 
 def launch(root, job):
@@ -223,7 +224,7 @@ def tick(root):
             if job["hold"]:
                 continue
             job.update(state="starting", provider=provider, model=MODELS[provider], started=now,
-                       branch="worker/" + job["id"], main=board["main"], allowance=min(PORTION, data["settings"]["budget"]))
+                       branch="worker/" + job["id"], main=board["main"], basis=records[job["ticket"]].get("record_blob"), allowance=min(PORTION, data["settings"]["budget"]))
             data["revision"] += 1
             return launch(root, job)
 

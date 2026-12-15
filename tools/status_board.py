@@ -16,6 +16,7 @@ import accept  # noqa: E402
 import finds  # noqa: E402
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
+import status_reconcile
 import status_runtime
 import task_index  # noqa: E402
 import verify_tickets  # noqa: E402
@@ -89,7 +90,8 @@ def records_at(root, ref: str = "origin/main") -> list[dict]:
     data, at, rows = done.stdout, 0, []
     for name in names:
         end = data.index(b"\n", at)
-        size = int(data[at:end].split()[-1])
+        blob, _, length = data[at:end].split()
+        size = int(length)
         text = data[end + 1:end + 1 + size].decode()
         at = end + 2 + size
         if not text.startswith("---\n"):
@@ -97,6 +99,7 @@ def records_at(root, ref: str = "origin/main") -> list[dict]:
         row = task_index.front_of(text)
         row.update(planning(text, row))
         row["path"] = name
+        row["record_blob"] = blob.decode()
         row["title"] = task_index.read_title(text)
         asked = accept.questions_of(text) if row["status"] not in task_index.FINAL else {}
         row["questions"] = len(asked.get("items") or [])
@@ -153,13 +156,13 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
         ok, said = status_store.sync(store)
         if not ok:
             notes.append(f"the state store is not in step with origin: {said}")
-    return {"main": status_store.git(root, "rev-parse", "--short", "origin/main").stdout.strip(), "notes": notes,
+    return status_reconcile.project({"main": status_store.git(root, "rev-parse", "--short", "origin/main").stdout.strip(), "notes": notes,
             "records": records_at(root), "branches": branches_at(root),
             "goals": status_store.git(root, "show", f"origin/main:{GOALS}").stdout, "landings": landings_at(root),
             "bake_track": status_store.git(root, "show", f"origin/main:{BAKE_TRACK}").stdout,
             "created": created_at(root),
             "events": status_store.read_events(store) if ready else [],
-            "machines": status_store.read_machines(store) if ready else []}
+            "machines": status_store.read_machines(store) if ready else []})
 
 
 def named_merge(subject: str) -> tuple[str, str] | None:
@@ -524,7 +527,7 @@ def request_summary(entry: dict) -> dict:
 
 
 def attention(board: dict, now: datetime.datetime) -> list[dict]:
-    found = []
+    found = [dict(issue) for issue in board.get("reconciliation", [])]
     service = board.get("service", {})
     coordinator = service.get("coordinator", {})
     if coordinator.get("failed"):
@@ -548,7 +551,7 @@ def attention(board: dict, now: datetime.datetime) -> list[dict]:
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
     messages = status_messages.Messages(board["events"])
     for entry in messages.pending_requests():
-        if entry.get("resolution", {}).get("state") == "blocked":
+        if entry.get("resolution", {}).get("state") == "blocked" and not entry.get("reconciliation"):
             issue = request_summary(entry)
             issue["source"] = entry["id"] + entry["resolution"]["at"]
             issue["about"] = entry.get("about", "")
@@ -557,7 +560,7 @@ def attention(board: dict, now: datetime.datetime) -> list[dict]:
                 issue["title"] = f'{entry["about"]} · {brief(title, 90)}'
             found.append(issue)
     for message in status_messages.unanswered(board["events"], now):
-        if message.get("actor") == "tool" and not message.get("request"):
+        if message.get("actor") == "tool" and not message.get("request") and not message.get("reconciliation"):
             found.append({"title": "Tool alert awaiting attention", "text": brief(message.get("text", ""), 220), "id": message["id"]})
     seen = {event.get("alert_key") for event in board["events"] if event["kind"] == "alert_ack" and event.get("actor") == "user"}
     assigned = {entry["alert_key"]: entry for entry in messages.entries

@@ -90,6 +90,19 @@ class Workers(unittest.TestCase):
         self.assertEqual(submit(action="cancel", id=ident, revision=1), 200)
         self.assertEqual(submit(revision=2), 200)
 
+    def test_clear_is_ticket_specific_and_preserves_independent_holds(self):
+        stage = dict(kind="stage", ticket="FIX.1", stage="fixing")
+        clear = dict(stage, stage="none")
+        records = {"FIX.1": self.board["records"][0]}
+        self.assertFalse(workers.eligible("FIX.1", records, [stage, clear]))
+        for changes in ([stage, dict(clear, ticket="FIX.2")], [clear, dict(stage, stage="gate")],
+                        [dict(kind="status", ticket="FIX.1", status="blocked"), clear],
+                        [stage, dict(kind="status", ticket="FIX.1", status="open")]):
+            self.assertTrue(workers.eligible("FIX.1", records, changes))
+        for field in ("hold", "blocked_on", "branch", "covered_by", "dependency_notes", "assignment"):
+            row = {**records["FIX.1"], field: "pending"}
+            self.assertTrue(workers.eligible("FIX.1", {"FIX.1": row}, [clear]))
+
     def test_assignment_requires_an_open_ticket_and_current_request(self):
         row = self.board["records"][0]
         for hold in [dict(owner="Someone"), dict(status="blocked"), dict(stage="fixing"), dict(depends=["FIX.2"]), dict(questions=1)]:

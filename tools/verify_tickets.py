@@ -3,7 +3,7 @@
 
     python3 tools/verify_tickets.py capture [IDS... | --stage=shots] [--out=DIR] [--plan-only] [--local]
     python3 tools/verify_tickets.py judge DIR                 # the brief for the verifier agent, who writes DIR/verdicts.json
-    python3 tools/verify_tickets.py apply DIR/verdicts.json   # on a branch: pass -> stage user, fail -> fixing (status open),
+    python3 tools/verify_tickets.py apply DIR/verdicts.json   # on a branch: pass -> stage user, fail -> open backlog,
                                                               # retake (weak, not judged) -> stays at shots, the view named
     python3 tools/verify_tickets.py apply --trial DIR/verdicts.json   # a trial's pictures: kept, stand when the landed print equals
     python3 tools/verify_tickets.py prove ID [ID...]          # landed prove_by tests green on main -> proven, done
@@ -552,7 +552,7 @@ def retake_section(day: str, reason: str, look_at: str) -> str:
 
 def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = None, only: set[str] | None = None,
                    changes_folder: Path | None = None) -> list[str]:
-    """pass -> stage user (note "verified by shots DATE"); fail -> status open, stage fixing, a '## Verification DATE:
+    """pass -> stage user (note "verified by shots DATE"); fail -> open backlog, a '## Verification DATE:
     failed' section with the reason and the picture paths; retake (kind_of(): "weak", "not judged", a weak pass) -> stays
     at its stage with a '## Retake DATE' section naming the missing view (`look_at`, required), never user. ValueError
     (nothing changed) on an unknown id or verdict, or a retake naming no view. `only`: these ids of the file (a trial's
@@ -598,6 +598,9 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
             if kind == "pass" and (not files.get(ident) or not all(shown(f) for f in files[ident])):
                 changes.append(f"{ident}: pass REFUSED, missing or blank pictures")
                 continue
+        if kind == "fail" and (record.get("stage") in ("fixing", "gate", "package", "baking") or record.get("blocked_on") or record.get("hold")):
+            changes.append(f"{ident}: fail REFUSED, active work or hold")
+            continue
         room_changes.note_verdict(ident, kind, day, changes_folder)
         if kind == "retake":
             section = retake_section(day, str(v.get("reason", "")), str(v.get("look_at", "")))
@@ -645,14 +648,8 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
         section = verification_section(day, str(v.get("reason", "")), str(v.get("look_at", "")), pictures.get(ident, []))
         if section in path.read_text():
             continue
-        if record["status"] != "open":
-            task_index.set_status(root, record, "open")
-            changes.append(f"{ident}: status open")
-        current = next(r for r in task_index.load(root) if r["id"] == ident)
-        task_index.set_stage(root, current, "fixing", feedback=True, note=f"verification {day}: failed, see the record")
-        with path.open("a") as file:
-            file.write(section)
-        changes.append(f"{ident}: stage fixing, '## Verification {day}: failed' added")
+        task_index.return_to_backlog(root, record, section)
+        changes.append(f"{ident}: open backlog, '## Verification {day}: failed' added")
     if changes:
         task_index.write_indexes(task_index.load(root), root, todo=task_index.on_main(root))
     return changes

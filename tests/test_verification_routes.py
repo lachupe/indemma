@@ -130,7 +130,7 @@ class Verification(unittest.TestCase):
         self.assertNotIn("review", self.get())
         batch["FIX.2"]["checks"]["regression"]["evidence"] = "breaks previous install"
         self.apply(batch)
-        self.assertEqual(self.get("FIX.2")["stage"], "fixing")
+        self.assertNotIn("stage", self.get("FIX.2"))
         self.assertEqual(self.get()["stage"], "live")
         task_index.ask_user(self.root, self.get(), "user 2026-12-15 chose playback", None, "2026-12-15")
         self.assertEqual(self.get()["stage"], "user")
@@ -260,7 +260,9 @@ class Verification(unittest.TestCase):
     def test_failure_evidence_cannot_break_metadata(self):
         self.plan({"live": "door opens"})
         ticket_review.observe(self.root, self.land(), "live", "abcdef123456", "Expected --- Actual", True)
-        self.assertIn("Expected --- Actual", self.get()["stage_note"])
+        self.assertNotIn("stage", self.get())
+        self.assertNotIn("branch", self.get())
+        self.assertIn("Expected --- Actual", (self.root / self.get()["path"]).read_text())
 
     def test_visual_pass_needs_actual_capture_and_review_before_acceptance(self):
         self.plan({"visual": "door fits"}, extra="Capture rooms: 123")

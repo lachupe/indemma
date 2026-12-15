@@ -96,8 +96,8 @@ def scenarios():
             {"request": "Restore the east path and preserve both exits in the whole room.",
              "view": "Saved view: east path restored. Whole room: west exit now hidden.",
              "gate": "All named checks passed."},
-            {"stage": "user fixing done", "issue": "none path exit"},
-            "stage=fixing issue=exit", "A whole-room regression prevents a visual pass."),
+            {"stage": "user open done", "issue": "none path exit"},
+            "stage=open issue=exit", "A whole-room regression prevents a visual pass."),
         "pose": Case(
             "Plan the retake. Select camera and coverage for the requested room.",
             {"ticket": "Reported room 221. Preserve the reported view when it belongs to this room.",

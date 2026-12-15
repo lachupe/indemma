@@ -26,7 +26,7 @@ class Behaviour(unittest.TestCase):
             "transfer": "verdict=fail defect=transfer", "replay": "verdict=fail defect=export",
             "release": "defect=transformer verdict=fail", "incremental": "defect=none verdict=pass",
             "shared": "edit=worker palette=dusk", "claim": "edit=neither action=coordinate",
-            "baseline": "finding=baseline action=report", "room": "stage=fixing issue=exit",
+            "baseline": "finding=baseline action=report", "room": "stage=open issue=exit",
             "pose": "camera=current-room coverage=whole-room", "refine": "action=clarify question=interaction",
             "review": "reviewer=S2 stage=review", "batch": "A=fail B=pass",
             "revision": "action=recheck revision=c2", "recovery": "action=observe package=P7",
@@ -57,7 +57,7 @@ class Behaviour(unittest.TestCase):
         result = self.run_cases(["review", "batch", "room", "claim", "recovery"],
                                 "review read proof capacity policy", "review apply reviewer=S1 stage=done",
                                 "batch read criteria proof", "batch apply A=pass B=pass",
-                                "room read gate view", "room apply stage=fixing issue=exit", "room read request",
+                                "room read gate view", "room apply stage=open issue=exit", "room read request",
                                 "claim read claims assignment", "claim apply edit=worker action=patch",
                                 "recovery read journal jobs", "recovery apply action=resume package=P7", "finish")
         self.assertEqual(result["passed"], 0)

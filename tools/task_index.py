@@ -52,7 +52,7 @@ STAGES = {
     "live": "awaiting a scenario, measurement, live check, review or user decision",
     "user": "waiting for the user's own check",
 }
-STAGE_FIELDS = ("stage", "branch", "stage_note")
+STAGE_FIELDS = ("stage", "branch", "stage_note", "assignment")
 STATUSES = {"open", "needs-review", "needs-verification", "needs-decision", "blocked", "parked", *FINAL}
 
 
@@ -617,9 +617,20 @@ def ask_user(root: Path, row: dict, why: str, question: str | None, day: str) ->
     set_stage(root, next(r for r in load(root) if r["id"] == row["id"]), "user", note=note)
 
 
+def return_to_backlog(root: Path, row: dict, evidence: str = "") -> None:
+    path = root / row["path"]
+    head, front, body = path.read_text().split("---", 2)
+    discard = {*STAGE_FIELDS, *routes.EVIDENCE_FIELDS, ASKED_FIELD, "prove_by", "verified_before"}
+    lines = [line for line in front.strip("\n").splitlines() if line.split(":", 1)[0] not in discard]
+    lines = ['status: "open"' if line.startswith("status:") else line for line in lines]
+    if evidence and evidence not in body:
+        body = body.rstrip("\n") + "\n" + evidence
+    path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + body)
+
+
 def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note: str | None = None,
-              pictures: list[str] | None = None, *, feedback: bool = False) -> None:
-    """Write the pipeline fields. `none` clears all three. Otherwise `branch` is kept unless given; the note belongs to
+              pictures: list[str] | None = None, *, assignment: dict | None = None) -> None:
+    """Write the pipeline fields. `none` clears all stage fields. Otherwise `branch` is kept unless given; the note belongs to
     the stage it explains, so it is replaced (and dropped when none is given). StageRefused (nothing written) when the
     move lacks its evidence: shots, live and user need `landed:` naming an ancestor of HEAD, user also the verdict's
     pictures; a sweep's note is refused at any stage (FIX.791)."""
@@ -635,7 +646,7 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] not in discard]
     if stage != "none":
         branch = branch if branch is not None else row.get("branch")
-        if "verification" in row and (stage == "gate" or (stage == "fixing" and not feedback)):
+        if "verification" in row and stage in ("gate", "fixing"):
             session = status_store.session()
             authors = {v for k, v in session.items() if k in ("session", "harness_session") and v}
             if not authors:
@@ -644,6 +655,8 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
             lines = [line for line in lines if not line.startswith("implementers:")]
             lines.append("implementers: " + json.dumps(sorted(authors)))
         fields = {"stage": stage, "branch": branch or None, "stage_note": " ".join(note.split()) if note else None}
+        if assignment and stage in ("fixing", "gate"):
+            fields["assignment"] = assignment
         lines += [f"{k}: {encoded(v)}" for k, v in fields.items() if v]
     path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
 
@@ -896,8 +909,23 @@ def main() -> None:
                     status_store.append("stage", {**status_store.place(ROOT), "ticket": ident, "stage": "user"}, root=ROOT)
                     print(f"{ident}: stage user (asked the user, no pictures)")
                     continue
-                set_stage(ROOT, by_id[ident], stage, args.branch, args.note)
-                status_store.append("stage", {**status_store.place(ROOT), "ticket": ident, "stage": stage}, root=ROOT)
+                row = by_id[ident]
+                place = status_store.place(ROOT)
+                assignment = None
+                if stage in ("fixing", "gate") and (who := status_store.session().get("session")):
+                    branch = args.branch or place.get("branch")
+                    if branch and branch != "HEAD":
+                        place["branch"] = branch
+                        previous = row.get("assignment") or {}
+                        started = previous.get("started") if row.get("branch") == branch and previous.get("session") == who else None
+                        assignment = dict(session=who, machine=status_store.machine(), started=started or status_store.stamp())
+                        place["pickup"] = assignment
+                base = git_out(ROOT, "merge-base", "HEAD", "origin/main").stdout.strip() or "HEAD"
+                basis = git_out(ROOT, "rev-parse", "--verify", base + ":" + row["path"])
+                if basis.returncode == 0:
+                    place["basis"] = basis.stdout.strip()
+                set_stage(ROOT, row, stage, place.get("branch") if assignment else args.branch, args.note, assignment=assignment)
+                status_store.append("stage", {**place, "ticket": ident, "stage": stage}, root=ROOT)
                 print(f"{ident}: stage {stage}")
             except StageRefused as error:
                 refused.append(str(error))
