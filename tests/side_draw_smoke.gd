@@ -322,6 +322,37 @@ func check_incremental_discovery() -> void:
 	check(changed.built[first] == first_off and changed.built[other] == other_off,
 		"a sight revision while Discovery mode is off rechecks no side tile")
 	changed.free()
+	var streaming := SideDraw.new()
+	streaming.take_pieces(made)
+	streaming.catalogue = map
+	streaming.follow_discovery()
+	streaming.async = true
+	streaming._here = SideDraw.centre_of(first)
+	streaming._reach = SidePieces.TILE * 2.0
+	streaming.build_tile(first)
+	streaming.ask_tile(other)
+	streaming.rebuild_tiles([first])
+	check(streaming._asked.has(other), "a model arriving on one tile preserves another wall in flight")
+	streaming.rebuild_tiles([first])
+	for attempt: int in range(3):
+		streaming._jobs.drain()
+		streaming._jobs.poll(8)
+		if streaming._asked.is_empty():
+			break
+	check(streaming.built.has(other) and streaming._asked.is_empty(),
+		"only current results attach and the unrelated tile finishes (built %s, pending %s)" % [streaming.built.keys(), streaming._asked.keys()])
+	streaming.free_tile(other)
+	streaming.ask_tile(other)
+	streaming.rebuild_tiles([other])
+	streaming._jobs.drain()
+	streaming._jobs.poll(8)
+	check(not streaming.built.has(other) and streaming._asked.is_empty(), "invalidating an unfinished tile rejects its old result")
+	streaming.ask_tile(other)
+	streaming.clear()
+	streaming._jobs.drain()
+	streaming._jobs.poll(8)
+	check(streaming.built.is_empty(), "clearing all tiles still rejects every outstanding result")
+	streaming.free()
 
 
 ## A ridge lip's pseudo edge key ("lip:<ridge>/<room>#k") and a key with no "|" read without a crash, a lip shows when its room is drawn,

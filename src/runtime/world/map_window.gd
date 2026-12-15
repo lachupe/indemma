@@ -513,7 +513,7 @@ func rooms_within(cells: int) -> Dictionary[String, bool]:
 	return found
 
 func ladder_waiting() -> bool:
-	return not pending.is_empty() or not ladder.idle() or not resting_pool.waking.is_empty()
+	return not pending.is_empty() or not ladder.idle() or not resting_pool.waking.is_empty() or not local_spaces.spaces_waiting.is_empty()
 
 func ladder_priority() -> int:
 	if ladder.building(current) or (not pending.is_empty() and pending.front() == current):

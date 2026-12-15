@@ -7,9 +7,9 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "81799b769d8e 2026-12-11"
-stage: "shots"
-branch: "perf/house-models-first"
-stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "gate"
+branch: "perf/98-miniature-shells"
+assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-15T22:04:45Z"}
 ---
 
 # PERF.98 — House, entrance and landmark models load and draw first: they are seen from afar
@@ -57,3 +57,21 @@ Implemented: see Goal and scope.
 Validation: kit_warmer_smoke passes (7 checks); quick_gate below
 Next action: land with the next client package
 Blockers / unverified: none
+
+## Miniature model read order, 2026-12-15
+
+The user reported that the walls appeared about a minute after entering Bree on the laptop, while
+writing a ticket beside the Prancing Pony. The report concerns the timing of the walls. The layout and
+duplicate wall lines belong to FIX.1172 and ADR 0382. The inn will use its actual rooms at town scale.
+This follow-up covers the general case of miniatures that still have an exterior model.
+
+LocalSpaceRoot.model_files skipped every miniature even though build_shell reads its model. A cold
+space was marked ready while the file was still unrequested. Collect the installed exterior when the
+same shell rule applies. Spaces without an exterior and generated structures need no extra file.
+Count waiting spaces when the room ladder asks for its turn, including when no room or prop remains.
+
+The regression test failed four checks before the change and passed 27 checks after it. A headless
+probe on the current world (storage/perf/ppi-1215/ppi-d.log) confirmed the cold model was required,
+requested before placement and used without a placeholder on first construction. The probe explicitly
+waited for delivery. It does not time the laptop delay. The separate side tiles contained 17 kit edges
+touching the five rooms, only two marked interior-only. Shared that fixture with the layout owner.

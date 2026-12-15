@@ -65,7 +65,14 @@ static func way_leads_in(map: MapCatalogue, record: Dictionary) -> bool:
 static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var files := PackedStringArray()
 	var record: Dictionary = map.layout.space(id)
-	if record.is_empty() or str(record.get("display", "portal")) == "miniature":
+	if record.is_empty():
+		return files
+	var shown: String = str(record.get("display", "portal"))
+	if shown == "miniature":
+		if shelled(record, shown):
+			var shell_path: String = str(record["model"])
+			if shell_path.begins_with("res://") and ResourceLoader.exists(shell_path):
+				files.append(shell_path)
 		return files
 	var way: Dictionary = map.layout.front_way(id)
 	var front: Dictionary = BuildingFront.of(map, way)
