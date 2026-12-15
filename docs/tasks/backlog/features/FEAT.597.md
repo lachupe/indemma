@@ -1,13 +1,11 @@
 ---
 id: "FEAT.597"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "feat/ux-track5a-copy-reset"
 ---
 
 # FEAT.597 — Copy / Reset Char…: copy another character's rules, reset to a class starter or wipe to System + Core, a .bak first; no Open folder or Import buttons
@@ -55,9 +53,10 @@ Open questions for the UX lead / the user (recommended first):
 
 ## Handoff / resume
 
-Updated: 2026-12-12
-Commit: branch feat/ux-track5a-copy-reset
-Implemented: as above.
-Validation: char_copy_reset_smoke, log_settings_smoke pass; quick_gate below.
-Next action: the coordinator lands it after the UX lead's Track 1 (base 516a98f16b).
-Blockers / unverified: no picture taken.
+Updated 2026-12-15. The combined settings work in `f0a3dcfaf1` and `386573bf0a` replaced the
+original `feat/ux-track5a-copy-reset` branch. The coordinator excluded that branch from integration.
+The original worker reported char_copy_reset_smoke and log_settings_smoke passing. No picture was taken.
+
+Verify the current Client Settings dialog, disabled actions without a character, and the backup and
+reload behaviour for copy, reset and wipe with disposable settings. Check the reset include question
+above against the current design before closure.
