@@ -60,7 +60,7 @@ def topics(board: dict, now, compact: bool = False, live: bool = False) -> str:
         if state == "working" and report and now - status_store.moment(report["at"]) > datetime.timedelta(minutes=30) and not any(s["status"] == "working" for s in active):
             state = "unknown"
         label = "Needs update" if state == "unknown" else state.capitalize()
-        owners = ", ".join(one.get("name") or one["id"][:8] for one in active) or "No session reporting"
+        owners = ", ".join(status_board.session_name(one) for one in active) or "No session reporting"
         counts = row["counts"]
         out.append(f'<article class="topic-card" id="{key(scope, row["name"])}"><div class="section-head">'
                    f'<h3>{e(row["name"])}</h3><span class="state state-{e(state)}">{e(label)}</span></div>'

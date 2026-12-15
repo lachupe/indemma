@@ -55,6 +55,20 @@ class Page(unittest.TestCase):
         self.assertIn("whole backlog", whole)
         self.assertEqual(whole.split("</details>", 1)[0].count("item "), 5)
 
+    def test_long_provider_titles_are_compact_and_the_send_route_remains_the_session_id(self):
+        title = "Provider prompt " * 40
+        machines = [{"machine": "one", "place": "the test machine", "at": "2026-12-09T11:59:00Z",
+                     "sessions": [{"id": "s1", "name": title, "topics": ["Bake track"]}]}]
+        data = {**board(), "machines": machines}
+        text = status_page.sessions(data, NOW, live=True)
+        summary = text.split("</summary>", 1)[0]
+        self.assertIn("Bake track · s1", summary)
+        self.assertNotIn(title, summary)
+        self.assertIn('data-to="s1"', text)
+        receivers = dict(status_page.receivers_of(data, NOW))
+        self.assertIn("s1", receivers)
+        self.assertNotIn(title, receivers)
+
     def test_tickets_nobody_works_on_are_counted_apart_from_set_aside_ones_and_listed_by_priority(self):
         rows = [("FIX.1", "open", "P2"), ("FIX.2", "open", "P0"), ("FIX.3", "parked", "P1"), ("FIX.4", "needs-verification", "P1")]
         records = [{"id": i, "kind": "fix", "status": st, "priority": pr, "title": f"{i} — t"} for i, st, pr in rows]

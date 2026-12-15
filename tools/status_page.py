@@ -505,7 +505,7 @@ def output_link(one: dict, live: bool) -> str:
 def quick_message(one: dict, live: bool) -> str:
     if not live:
         return ""
-    to, name = one.get("id") or one.get("name", ""), one.get("name") or str(one.get("id", ""))[:8]
+    to, name = one.get("id") or one.get("name", ""), status_board.session_name(one)
     return (f'<form class="quick" data-to="{e(to)}" autocomplete="off"><input name="text" maxlength="{MAX_TEXT}" required '
             f'placeholder="message to {e(name)}, Enter sends" aria-label="message to {e(name)}"><button type="submit">Send</button>'
             '<span class="said dim" aria-live="polite"></span></form>')
@@ -526,11 +526,11 @@ def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
         whole = "".join(backlog_item(t, live) for t in items)
         extra = ([f'last event: {e(last["kind"])} {e(last.get("branch") or "")} ({elapsed(status_store.moment(last["at"]), now)})'] if last else []) + \
                 ([f'note: {e(status_board.brief(note.get("text", ""), 200))}'] if note else []) + \
-                [f'role: {e(one.get("role") or "unknown")}; folder {e(one.get("folder") or "unknown")}; backlog linked by {e(one["link"])}']
+                [f'name: {e(one.get("name", ""))}; role: {e(one.get("role") or "unknown")}; folder {e(one.get("folder") or "unknown")}; backlog linked by {e(one["link"])}']
         state = "Needs update" if one.get("status") == "unknown" else one.get("status", "unknown").capitalize()
         seen = datetime.datetime.fromtimestamp(float(one.get("updated") or 0), datetime.timezone.utc)
         details = status_overview.report_fields({key: one[key] for key in ("next", "blocked") if one.get(key)}, compact=True)
-        out.append(f'<div class="card"><details id="{key("session", one.get("id") or one.get("name", ""))}"><summary>{tag(one["tag"])}<b>{e(one.get("name") or one.get("id", "")[:8])}</b> '
+        out.append(f'<div class="card"><details id="{key("session", one.get("id") or one.get("name", ""))}"><summary>{tag(one["tag"])}<b>{e(status_board.session_name(one))}</b> '
                    f'<span class="state state-{e(one.get("status", "unknown"))}">{e(state)}</span>'
                    f'<span class="dim session-meta">{e(one["place"])} · {e(one.get("harness", "unreported"))} · last activity {elapsed(seen, now)}</span> '
                    f'{output_link(one, live)}'
@@ -735,7 +735,9 @@ def send_form(receivers: list[tuple[str, str]], live: bool) -> str:
 def receivers_of(board: dict, now: datetime.datetime) -> list[tuple[str, str]]:
     found = {status_messages.EVERYONE: "", "coordinator": ""}
     for one in status_board.sessions_of(board, now):
-        found.update({n: one["tag"] for n in (one.get("name"), one.get("role")) if n})
+        found.update({n: one["tag"] for n in (one.get("name"), one.get("role")) if n and len(n) <= 80 and "\n" not in n})
+        if one.get("id"):
+            found[one["id"]] = one["tag"] + " · " + status_board.session_name(one)
     since = now - datetime.timedelta(hours=status_board.OFFLINE_HOURS)
     found.update({h["role"]: "" for h in board["events"] if h["kind"] == "hello" and h.get("role")
                   and h["role"] not in found and status_store.moment(h["at"]) >= since})
