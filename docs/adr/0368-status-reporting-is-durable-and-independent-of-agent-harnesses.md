@@ -40,6 +40,28 @@ An acknowledgement means read. An explicit actionable request stays pending unti
 infer completion from message text. Show sessions, topic progress, decisions and issues first; detailed tickets,
 finished tickets, old conversations and tool reports remain available behind secondary views or disclosure controls.
 
+## Topic focus, 2026-12-15
+
+For FEAT.620 the user requested “full area available, not real full screen” for one topic, including
+tickets, dependencies, a Gantt view, priorities and time planned and spent. Each topic opens in the
+board area with its own address. The goals list defines membership. Ticket records supply explicit
+dependencies, plans and effort. Calendar spans and measured gate runtimes remain distinct from effort.
+Missing hours stay unknown. The existing priority requests and session reports remain authoritative.
+
+The user also requested “I need to see and quickly intervene if needed.” A one-time topic priority
+or next-ticket request goes through the coordinator using the board’s tracked messages. One ticket can
+be next. A preference neither authorises new workers nor cancels jobs. The overview shows the response
+and lets the user withdraw an open preference.
+
+## Progress and design checks, 2026-12-15
+
+For FEAT.620 the user asked the coordinator to check whether work remains sound and faithful to the
+original design with a secondary advisor while collecting progress. The service watches answered board
+questions, explicit continuation handovers and unfinished working reports. Active workers and independent
+reviewers submit separate evidence through existing request states. A reported discrepancy holds the
+affected branch at handover. The coordinator handles missing pickup, missing reviews and disagreements.
+Timing defaults and registration are in the status manual. The watcher grants no authority to launch workers.
+
 ## Owner check
 
 `status_store.append` owns events and `put_machine` owns snapshots. `status_runtime.sessions` folds session

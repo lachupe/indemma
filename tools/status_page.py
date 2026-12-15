@@ -17,6 +17,9 @@ import threading
 
 import status_accept
 import status_board
+import status_work
+import status_topic
+import status_runs
 import status_messages
 import status_priority
 import status_store
@@ -54,6 +57,45 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .dashboard { display: grid; grid-template-columns: minmax(20rem, .9fr) minmax(0, 1.3fr); gap: .8rem; align-items: start; }
 .dashboard .cards { grid-template-columns: minmax(0, 1fr); }
 .topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
+.topic-card { position:relative; }
+.topic-card:has(.open-topic:hover), .topic-card:focus-within { border-color:var(--action); background:var(--wash); }
+.open-topic { text-decoration:none; }
+.open-topic::after { content:""; position:absolute; inset:0; }
+.topic-card details { position:relative; }
+.topic-focus { overflow-wrap:anywhere; }
+.topic-focus h2 { font-size:clamp(1.45rem,3vw,2.1rem); margin:.5rem 0; outline:none; }
+.topic-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:.45rem; }
+.topic-metrics > * { text-decoration:none; padding:.65rem .85rem; background:var(--wash); border-radius:6px; color:var(--muted); }
+.topic-metrics strong { display:block; font-size:1.45rem; color:var(--ink); }
+.topic-metrics > :first-child strong, .history-key { color:var(--action); }
+.topic-metrics > :last-child strong { color:var(--done); }
+.effort { padding-block:.8rem; border-block:1px solid var(--line); margin-block:1rem; }
+.topic-metrics a:hover { outline:1px solid var(--action); }
+.topic-metrics { margin-bottom:.8rem; }
+.topic-group { scroll-margin-top:9rem; }
+.topic-group h3 { grid-column:1/3; }
+.topic-axis { display:flex; justify-content:space-between; color:var(--muted); }
+.topic-row .prio { max-width:100%; flex-wrap:wrap; gap:.2rem; }
+.topic-row .prio button { min-width:1.9rem; min-height:2rem; }
+.topic-group { padding:.45rem .7rem; background:var(--wash); margin:.8rem 0 0; }
+.topic-row, .topic-group { display:grid; align-items:center; gap:1rem; padding:.75rem; border-bottom:1px solid var(--line);
+  grid-template-columns:minmax(0,1.3fr) 9rem minmax(0,1fr) 8rem; scroll-margin-top:10rem; }
+.topic-row:target { background:var(--action-bg); outline:2px solid var(--action); }
+.topic-row small { color:var(--muted); font-variant-numeric:tabular-nums; }
+.requires { margin-top:.3rem; font-size:.86rem; }
+.periods { position:relative; height:1.65rem; background:repeating-linear-gradient(90deg,var(--line) 0 1px,var(--wash) 1px 25%); overflow:hidden; color:var(--muted); text-align:center; }
+.periods::after { content:""; position:absolute; left:var(--today); height:100%; top:0; width:2px; background:var(--urgent); }
+.period { position:absolute; min-width:2px; height:.5rem; border-radius:2px; top:.25rem; }
+.recorded { background:var(--action); }
+.scheduled { border:2px dashed var(--s2); top:.95rem; }
+.plan-key { color:var(--s2); }
+@media(max-width:950px) {
+  .topic-group { display:block; }
+  .topic-axis { margin-top:.4rem; }
+  .topic-row { grid-template-columns:minmax(0,1fr) auto; gap:.4rem; padding:.8rem 0; }
+  .topic-row > :first-child, .topic-row > :nth-child(3) { grid-column:1/-1; }
+  .topic-row > :last-child { grid-column:2; grid-row:2; }
+}
 .topic-card { border: 1px solid var(--line); border-radius: 8px; padding: .8rem; min-width: 0; overflow-wrap: anywhere; }
 .topic-card .section-head { margin-bottom: .2rem; }
 .topic-card details { border-top: 1px solid var(--line); margin-top: .5rem; padding-top: .4rem; }
@@ -70,6 +112,15 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .pulse-grid strong { font-size: 1.5rem; color: var(--ink); margin-right: .25rem; }
 .service-line { border-top: 1px solid var(--line); margin-top: .7rem; padding-top: .5rem; color: var(--muted); }
 .service-line span { display: block; font-size: .85rem; }
+.work-control, .work-line { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; overflow-wrap:anywhere; }
+.work-control { position:relative; font-size:.86rem; margin:.4rem 0; }
+.work-control button { min-height:42px; padding:.45rem .8rem; color:var(--action); border-color:var(--action); background:var(--action-bg); }
+.work-control button[data-withdraw="1"] { color:var(--muted); background:var(--surface); border-color:var(--line); }
+.work-line { justify-content:space-between; border-top:1px solid var(--line); }
+.work-line .work-control { max-width:100%; }
+.alert-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.alert-actions button, .alert-actions select { min-height: 44px; }
+.alert-actions select { max-width: 100%; min-width: 0; padding: .5rem; font: inherit; background: var(--wash); color: var(--ink); }
 .issue { border-left: 3px solid var(--urgent); padding: .35rem .7rem; margin-top: .4rem; }
 .message-filter { margin-bottom: .7rem; }
 .session-agent { font-size: .85rem; overflow-wrap: anywhere; }
@@ -215,6 +266,14 @@ summary { overflow-wrap: anywhere; }
 @media (max-width: 70rem) { .pair, .comms-grid { grid-template-columns: minmax(0, 1fr); } .send { position: static; } }
 @media (max-width: 34rem) { .shell { width: calc(100% - 1rem); } section { padding-inline: .65rem; } .lane { grid-template-columns: 1fr; }
   .entry-meta time { margin-left: 0; } header { position: static; } .send .two { grid-template-columns: 1fr; }
+  body:has(.topic-focus:not([hidden])) .tabs { flex-wrap:nowrap; }
+  body:has(.topic-focus:not([hidden])) .heading > :first-child { display:none; }
+  body:has(.topic-focus:not([hidden])) .heading { padding:.3rem; }
+  .topic-metrics { grid-template-columns:repeat(3,1fr); font-size:.78rem; }
+  .topic-metrics > * { padding:.35rem; }
+  .topic-metrics strong { font-size:1.1rem; }
+  .topic-row .prio { max-width:10rem; }
+  .topic-row .prio button { min-height:2.5rem; min-width:2.3rem; }
   h1 { font-size: 1.25rem; } .heading { padding-top: .6rem; } .tabs { flex-wrap: wrap; } .tabs a { padding: .35rem .5rem; } }
 """
 SCRIPT = """
@@ -227,10 +286,18 @@ const choose = (scroll = true) => {
   const panels = [...document.querySelectorAll(".tab-panel")];
   const want = decodeURIComponent(location.hash.slice(1));
   const target = want ? document.getElementById(want) || document.getElementById("panel-" + want) : null;
+  const focus = target && target.closest(".topic-focus");
+  const topics = document.getElementById("panel-topics");
+  for (const child of topics.children) child.hidden = focus ? child !== focus : child.classList.contains("topic-focus");
   const panel = (target && target.closest(".tab-panel")) || panels[0];
   panels.forEach((p) => { p.hidden = p !== panel; });
   document.querySelectorAll("[data-tab]").forEach((a) => a.setAttribute("aria-selected", String("panel-" + a.dataset.tab === panel.id)));
   if (!scroll) return;
+  if (focus === target && focus) {
+    focus.querySelector("h2").focus({preventScroll:true});
+    window.scrollTo(0,0);
+    return;
+  }
   if (target && target !== panel) target.scrollIntoView(); else window.scrollTo(0, 0);
 };
 const reopen = (root) => root.querySelectorAll("details[id]").forEach((d) => { if (d.id in opened) d.open = opened[d.id]; });
@@ -276,7 +343,8 @@ const again = async () => {
     if (reply.ok) swap(new DOMParser().parseFromString(await reply.text(), "text/html"));
   } catch (error) { console.warn(error); } finally { fetching = false; }
 };
-const busy = () => (window.typing && window.typing()) || document.activeElement?.matches("input, textarea")
+const busy = () => (window.typing && window.typing()) || document.activeElement?.matches("input, textarea, select")
+  || [...document.querySelectorAll(".alert-actions select")].some(field => field.value)
   || [...document.querySelectorAll("main input:not([type=hidden]), main textarea")].some(edited)
   || String(window.getSelection() || "").length > 0;
 const every = Number(document.body.dataset.refresh || 0);
@@ -292,6 +360,46 @@ document.addEventListener("input", (event) => {
   if (query) document.querySelectorAll("#comms .threads details.history").forEach((entry) => { entry.open = true; });
 });
 document.addEventListener("click", async (event) => {
+  const work = event.target.closest("[data-work]");
+  if (work) {
+    const note = work.parentElement.querySelector("[role=status]");
+    const data = work.dataset;
+    work.disabled = true;
+    note.textContent = "Saving…";
+    try {
+      const result = await fetch("/work", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({token:token(), action:data.work, topic:data.topic, ticket:data.item,
+          revision:data.revision, withdraw:data.withdraw === "1"})});
+      note.textContent = await result.text();
+      if (result.ok) await again();
+    } catch { note.textContent = "Refresh to check whether the request was saved."; }
+    finally { work.disabled = false; }
+    return;
+  }
+  const control = event.target.closest("[data-alert-action]");
+  if (control) {
+    const group = control.closest("[data-alert]");
+    const note = group.querySelector("[role=status]");
+    const picker = group.querySelector("select");
+    const action = control.dataset.alertAction;
+    if (action === "clarify" && !picker?.value) {
+      note.textContent = "Choose a session first.";
+      picker?.focus();
+      return;
+    }
+    control.disabled = true;
+    try {
+      const response = await fetch("/alert", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: token(), key: group.dataset.alert, action, to: picker?.value }) });
+      note.textContent = await response.text();
+      if (response.ok) {
+        if (picker) picker.value = "";
+        await again();
+      }
+    } catch { note.textContent = "Connection lost. Refresh to check the result."; }
+    finally { control.disabled = false; }
+    return;
+  }
   const button = event.target.closest("[data-resolve]");
   if (!button) return;
   button.disabled = true;
@@ -621,6 +729,28 @@ def tracks(board: dict, now: datetime.datetime, live: bool = False) -> str:
     return "".join(out)
 
 
+def run_link(board: dict, ident: str, label: str = "Run log") -> str:
+    if ident not in board.get("runs", {}) or not status_runs.RUN.fullmatch(ident):
+        return ""
+    return f' <a href="/run/{ident}" target="_blank" rel="noopener">{e(label)}</a>'
+
+
+def run_history(board: dict) -> str:
+    runs = board.get("runs", {})
+    if not runs:
+        return ""
+    out = ['<section id="coordinator-runs"><h2>Coordinator runs</h2>']
+    for n, (ident, row) in enumerate(sorted(runs.items(), key=lambda pair: pair[1]["at"], reverse=True)):
+        if n == 8:
+            out.append(f'<details id="older-runs"><summary>{len(runs) - n} earlier runs</summary>')
+        work = " · ".join([*row["packages"], *dict.fromkeys(row["commits"])])
+        out.append(f'<p>{run_link(board, ident, ident)} · {e(row["state"])} '
+                   f'<span class="dim">{e(row["at"])}</span><br>{e(work)}</p>')
+    if len(runs) > 8:
+        out.append("</details>")
+    return "".join(out) + "</section>"
+
+
 def glass(board: dict, now: datetime.datetime) -> str:
     found = status_board.queue(board, now)
     out = ['<section id="landing"><div class="section-head"><h2>Landings and queue</h2></div>']
@@ -638,10 +768,11 @@ def glass(board: dict, now: datetime.datetime) -> str:
                 context.append(one["track"])
             if one["about"]:
                 context.append(one["about"])
+            link = run_link(board, status_runs.run_id({"session": one.get("session_id", "")}))
             when = status_board.span(one["hours"])
             if part == "landed":
                 when += " ago"
-            out.append(f'<tr class="{e(one["kind"])}"><td class="dim">{e(when)}</td><td><b>{e(one["what"])}</b>'
+            out.append(f'<tr class="{e(one["kind"])}"><td class="dim">{e(when)}</td><td><b>{e(one["what"])}</b>{link}'
                        f'<div class="dim">{e(" · ".join(context))}</div></td></tr>')
         out.append('</tbody></table></div>' if entries else '<p class="dim">None</p>')
         out.append("</div>")
@@ -714,7 +845,7 @@ def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozense
         out.append("</ol>")
     if live and entry.get("id") and kind != "response":
         out.append(answer_box(entry, kind == "question" and "answer" not in entry and status_messages.waits_on_user(entry)))
-        if entry.get("request") and entry.get("resolution", {}).get("state") not in ("done", "superseded"):
+        if entry.get("request") and not entry.get("checkpoint") and entry.get("resolution", {}).get("state") not in ("done", "superseded"):
             out.append(f'<button type="button" class="quiet" data-resolve="{e(entry["id"])}">Mark request handled</button>')
     if entry["responses"]:
         out.append('<div class="responses">' + "".join(entry_card(reply, now, unread, live, tags, scope + entry.get("id", "") + "-") for reply in entry["responses"]) + "</div>")
@@ -867,9 +998,10 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
                '<th scope="col">Package</th><th scope="col">Changes</th></tr></thead><tbody>')
     for package in list(reversed(found))[:rows]:
         when = elapsed(datetime.datetime.fromtimestamp(package["at"], datetime.timezone.utc), now)
+        links = "".join(run_link(board, ident) for ident in status_runs.related(board.get("runs", {}), package))
         changes = package.get("changes", [])
         summary = changes[0] if changes else ", ".join(package["branches"]) or " ".join(package["tickets"]) or "Pipeline update"
-        out.append(f'<tr><td class="dim">{when}</td><td><b>{e(package["package"] or "—")}</b> <span class="dim">{e(package["sha"][:10])}</span></td>'
+        out.append(f'<tr><td class="dim">{when}</td><td><b>{e(package["package"] or "—")}</b> <span class="dim">{e(package["sha"][:10])}</span>{links}</td>'
                    f'<td><details id="{key("landed", package["sha"], package["package"])}"><summary>{e(summary)}'
                    f'{f" <span class=dim>+{len(changes) - 1} more</span>" if len(changes) > 1 else ""}</summary>'
                    f'<div class="info">{"<br>".join(e(c) for c in changes[1:])}<br><b>branches</b> {e(", ".join(package["branches"]))}'
@@ -892,7 +1024,7 @@ def panel(name: str, parts: list[str]) -> str:
 def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetime.datetime | None = None,
          paused: bool = False, token: str = "") -> str:
     live = bool(token)
-    board = {**board, "records": status_priority.annotate(board["records"], board["events"])}
+    board = {**board, "work": status_work.requests(board["events"]), "records": status_priority.annotate(board["records"], board["events"])}
     messages = status_messages.Messages(board["events"])
     unread = frozenset(m["id"] for m in status_messages.unread_for_user(board["events"], now) if m.get("id"))
     for_user = [q for q in messages.open_questions() if status_messages.waits_on_user(q)]
@@ -922,15 +1054,17 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     out.append('</nav></div></header><main class="shell">')
     notes = ['<div data-part id="notes">' + "".join(f'<p class="note">{e(note)}</p>' for note in board["notes"]) + "</div>"]
     out.append(panel("overview", [status_overview.pulse(board, now, waiting + len(for_user)),
+                                  status_work.overview(board, live, status_overview.key),
                                   waits(board, for_user, now, unread, live, tags), *notes,
-                                  status_overview.issues(board, now), '<div class="dashboard">',
+                                  status_overview.issues(board, now, live), '<div class="dashboard">',
                                   sessions(board, now, live), status_overview.topics(board, now, compact=True, live=live), "</div>"]))
     bodies = {
         "acceptance": [acceptance(board, live)],
         "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
-        "landed": ['<div class="pair">', landings(board, now, rows), glass(board, now), "</div>"],
+        "landed": ['<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", run_history(board)],
         "topics": [status_overview.topics(board, now, live=live),
-                   '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>'],
+                   '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>',
+                   status_topic.details(board, now, live)],
         "operations": ['<div class="pair">', machines(board, now), tickets(board, now, live), '</div>']}
     out.extend(panel(name, bodies[name]) for name, _ in TABS[1:])
     out.append(f"</main><script>{SCRIPT}{status_accept.SCRIPT}{status_priority.SCRIPT}</script></body></html>")
@@ -998,9 +1132,10 @@ def same_event(event: dict) -> str:
 
 class Source:
     def __init__(self, collect=status_board.collect, rows: int = 12, fresh: float = FRESH_SECONDS, live=None, quick: float = LIVE_SECONDS,
-                 act=None, pictures=None, say=None, writer=status_store.append, prioritize=None, transcripts=None, health=None):
+                 act=None, pictures=None, say=None, writer=status_store.append, prioritize=None, transcripts=None, health=None, run_folder=None):
         self.collect, self.rows, self.fresh, self.live, self.quick = collect, rows, fresh, live, quick
         self.act, self.pictures, self.say, self.writer, self.prioritize, self.transcripts = act, pictures, say, writer, prioritize, transcripts
+        self.run_folder = run_folder
         self.health = health
         self.token = secrets.token_urlsafe(24) if act or say or prioritize else ""
         self.extra: list[dict] = []
@@ -1015,8 +1150,20 @@ class Source:
             self.made.clear()
             self.lived = None
         if not self.lived or (now - self.lived[0]).total_seconds() >= self.quick:
-            self.lived = (now, self.live(self.board[1]) if self.live else self.board[1])
+            data = self.live(self.board[1]) if self.live else self.board[1]
+            if self.run_folder:
+                active = data.get("service", {}).get("coordinator", {})
+                data = {**data, "runs": status_runs.index(self.run_folder, data["events"], active)}
+            self.lived = (now, data)
         return self.lived[1]
+
+    def run_report(self, ident: str) -> bytes | None:
+        if not self.run_folder or not status_runs.RUN.fullmatch(ident):
+            return None
+        with self.lock:
+            data = self.current(status_store.now())
+        row = data["runs"].get(ident)
+        return status_runs.report(self.run_folder, ident, row, data["events"]) if row else None
 
     def text(self, force: bool = False, paused: bool = False) -> str:
         with self.lock:
@@ -1046,6 +1193,17 @@ class Source:
             self.text()
         with self.lock:
             return [*(self.board[1] if self.board else {}).get("events", []), *self.extra]
+
+    def work(self, data: dict) -> tuple[int, str]:
+        with self.lock:
+            board = self.current(status_store.now())
+        return status_work.apply(board, data, self.write)
+
+    def alert(self, data: dict) -> tuple[int, str]:
+        with self.lock:
+            self.lived = None
+            board = self.current(status_store.now())
+        return status_board.respond_to_alert(board, data, self.write)
 
     def unread(self) -> frozenset:
         return readable(self.events(), status_store.now())
@@ -1092,6 +1250,16 @@ def handler(source: Source) -> type:
                     return
                 self.reply(200, found[0], found[1])
                 return
+            if path.startswith("/run/"):
+                if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
+                    self.send_error(403)
+                    return
+                body = source.run_report(path[5:])
+                if body is None:
+                    self.send_error(404)
+                else:
+                    self.reply(200, body)
+                return
             if path.startswith("/session/") and source.transcripts:
                 if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
                     self.send_error(403)
@@ -1118,7 +1286,7 @@ def handler(source: Source) -> type:
                     and kind == "application/json" and size is not None and 0 < size <= MAX_BODY)
 
         def do_POST(self):
-            done = {"/act": source.act, "/say": source.say, "/priority": source.prioritize}.get(self.path)
+            done = {"/work": source.say, "/act": source.act, "/say": source.say, "/alert": source.say, "/priority": source.prioritize}.get(self.path)
             size = self.size()
             if not done or not source.token or not self.own(size):
                 self.send_error(403)
@@ -1131,7 +1299,11 @@ def handler(source: Source) -> type:
             if not isinstance(data, dict) or not isinstance(data.get("token"), str) or not secrets.compare_digest(data["token"], source.token):
                 self.send_error(403)
                 return
-            if self.path == "/act":
+            if self.path == "/work":
+                code, said = source.work(data)
+            elif self.path == "/alert":
+                code, said = source.alert(data)
+            elif self.path == "/act":
                 code, said = source.act(data, source.accepted(), source.write)
             elif self.path == "/priority":
                 code, said = source.prioritize(data, source.records(), source.events(), source.write)

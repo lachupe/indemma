@@ -35,4 +35,6 @@ Runs: this session (the session's model) ([agent workflow, "Fresh agents and mod
    request, recent answers, role instructions and current evidence. Correct unsupported instructions in your
    own state note and report any correction. Preserve original decisions and other sessions' records.
 7. At a topic change or pause, the lead publishes [one handover](../../../docs/manual/status-board.md#topic-handover)
-   with `tools/status.py handoff`. Workers update their ticket and message the lead. Do not start a handover file.
+   with `tools/status.py handoff`. Add `--continue` for explicitly ready, unblocked work that needs another
+   turn. Leave it off for a deliberate pause. Report the working state, current branch and next action on
+   pickup. Check the board between stages and before handover. Workers update their ticket and message the lead. Do not start a handover file.
