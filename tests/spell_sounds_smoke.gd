@@ -79,7 +79,7 @@ func phase_order_checks() -> void:
 	check(serials_paired(heard, "gather") and serials_paired(heard, "carrier"), "gather and carrier each end once, by serial")
 	for one: Dictionary in heard:
 		var facts: Dictionary = one["facts"]
-		check(facts["yours"] == true, "%s:%s is the player's" % [one["cue"], one["phase"]])
+		check(facts.get("caster_is_player") == true and not TypedRead.flag(facts, "target_is_player"), "%s:%s is the player's" % [one["cue"], one["phase"]])
 		if one["cue"] != "cast/gather":
 			check(facts["spell"] == "fireball" and facts["school"] == "fire" and int(facts["level"]) == 15,
 				"%s:%s names the fireball, its school and level from the spell table: %s" % [one["cue"], one["phase"], facts])
@@ -104,7 +104,8 @@ func kill_order_checks() -> void:
 	fx.advance(now + 3.0)
 	check(phases_of(heard) == PackedStringArray(["spell/lightning bolt:carrier", "spell/lightning bolt:impact",
 		"spell/lightning bolt:kill", "spell/lightning bolt:ended"]), "a killing bolt: carrier, impact, kill, ended: %s" % [phases_of(heard)])
-	check(heard.size() == 4 and heard[1]["facts"]["serial"] == heard[3]["facts"]["serial"] and heard[0]["facts"]["yours"] == false,
+	check(heard.size() == 4 and heard[1]["facts"]["serial"] == heard[3]["facts"]["serial"] and heard[0]["facts"].get("caster_is_player") == false
+		and heard[0]["facts"].get("target_is_player") == false,
 		"one serial through the bolt's moments, not the player's")
 	await end_fight(room)
 
@@ -223,6 +224,11 @@ func unseen_caster_checks() -> void:
 	var actor: EntityView = room["actor"]
 	var heard: Array[Dictionary] = []
 	listen(director.fx, heard)
+	var unknown: FxCue = director.play_fx("affect/heal", {"target_name": "you"})
+	check(not unknown.facts.has("caster_is_player") and unknown.facts.get("target_is_player") == true,
+		"an unseen target keeps its role without inventing a caster")
+	director.fx.forget()
+	heard.clear()
 	feed.receive("MMapper.Combat.Event", cast_event("started", "a hidden mage"))
 	check(heard.size() == 1 and heard[0]["phase"] == "gather" and heard[0]["source"] == null
 		and (heard[0]["at"] as Vector3).is_equal_approx(FxShow.chest_of(actor)),

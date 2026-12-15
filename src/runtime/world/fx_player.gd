@@ -180,6 +180,9 @@ func live_shows() -> Array[FxShow]:
 			found.append(show)
 	return found
 
+func is_player(view: EntityView, who: String) -> bool:
+	return (view != null and view == player) or CombatFeed.is_you(who)
+
 func play(cue: String, facts: Dictionary = {}) -> FxCue:
 	var now: float = clock.call()
 	played[cue] = int(played.get(cue, 0)) + 1
@@ -190,7 +193,9 @@ func play(cue: String, facts: Dictionary = {}) -> FxCue:
 	record.target = _figure(facts.get("target", null))
 	record.seen_caster = record.caster != null
 	record.point = facts.get("point", null)
-	record.holder = _holder(record.caster, str(facts.get("who", "")))
+	var who: String = TypedRead.text(facts, "who")
+	var target_name: String = TypedRead.text(facts, "target_name")
+	record.holder = _holder(record.caster, who)
 	record.lands_at = float(facts.get("lands_at", now))
 	record.window = float(FxShow.AFTER.get(look_of(cue), PLAIN_AFTER))
 	var spell: String = Spells.named(str(facts.get("spell", "")))
@@ -199,8 +204,12 @@ func play(cue: String, facts: Dictionary = {}) -> FxCue:
 	_serial += 1
 	record.serial = _serial
 	record.facts = Spells.identity(spell)
-	record.facts.merge({"yours": bool(facts.get("yours", false)) or _priority(record.caster, record.target) == 2,
-		"lands_at": record.lands_at, "serial": record.serial, "voice": TypedRead.text(facts, "voice", CasterVoice.PLAIN),
+	if record.caster != null or not who.is_empty():
+		record.facts["caster_is_player"] = is_player(record.caster, who)
+	if record.target != null or not target_name.is_empty():
+		record.facts["target_is_player"] = is_player(record.target, target_name)
+	record.facts.merge({"lands_at": record.lands_at, "serial": record.serial, "carried": record.opening == &"carrier",
+		"voice": TypedRead.text(facts, "voice", CasterVoice.PLAIN),
 		"strained": bool(facts.get("strained", false))})
 	if record.opening in CAST_PHASES:
 		_release_held(record.holder, record.opening != &"release")
@@ -315,6 +324,7 @@ func _sound(record: FxCue, phase: StringName) -> void:
 	var second: EntityView = record.caster_here() if near_target else record.target_here()
 	var source: EntityView = first if first != null else second
 	var facts: Dictionary = record.facts.duplicate()
+	facts["positioned"] = first != null or record.point is Vector3
 	if phase == &"carrier" and record.target_here() != null:
 		facts["to"] = FxShow.chest_of(record.target)
 	sounded.emit(StringName(record.cue), phase, source, _place(record, source), facts)

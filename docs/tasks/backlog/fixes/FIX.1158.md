@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/sound-spell-roles-dec15"
 ---
 
 # FIX.1158 — Sound: keep the caster and target distinct for incoming spell direction and impact
@@ -35,4 +37,8 @@ An orc fireball played centred at 0 dB with no received thump. Either participan
 ## Handoff / resume
 
 15 December 2026 CET · Reviewed on the audio paths shared with `1077bc3bf4`.
-Open for implementation. Next action for Sound is to reproduce the acceptance cases above in the named checks.
+The cue now carries independent roles, position availability and whether it flew. SpellSounds reads
+those facts without querying a player node or retaining a second history of projectiles.
+Incoming hits carry a thump. Self casts and beneficial affects do not. Unknown origins stay centred.
+The spell shots smoke passed 108 checks including ten combat-feed cases in full and off modes.
+Next action is the branch gate and coordinator handoff. Live listening remains unverified.
