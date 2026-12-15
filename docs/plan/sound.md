@@ -17,6 +17,13 @@ interpretation with its domain and use one playback policy. The proposals below 
 The measurements describe the pre-fix client at `d6cc41207c`. The relevant audio, data and combat paths
 match `1077bc3bf4`. Checks used synthetic events, headless Godot and local packs. Live play and listening remain open.
 
+## Topic acceptance
+
+- Match audible actions to typed events. Keep a remote caster directional and a hit on the player personal.
+- Preserve the listener's master volume and mute. Tell alerts follow notification settings through combat and spell effects.
+- A cancelled, failed or replayed action leaves no stray sound. Disconnect restores the current mix immediately.
+- Check direction, timing and loudness by ear on the listening route below. Automated routing checks cover the event path only.
+
 ## Work queue
 
 | Record | Scope and first proof |
@@ -77,7 +84,18 @@ Sources · `native/mumecore_godot/src/line_engine_node.cpp:68,98`, `src/runtime/
 ### 4. A spell can have a recipe and no path to trigger it
 **Reproduced for completed casts.** Darkness and hold each emitted gather, ended and release, with zero mix changes. `SpellSounds` applies touches only on impact. The documented damaging spell list includes black breath. The normal damage and affect lists omit darkness and hold. Darkness state also arrives through `Event.Darkness` in `WeatherState`. A separate impact event could cause a touch, but none is established for these ordinary casts. The 73 spell rows describe identity. Playback still needs proof per event.
 
-Define which event proves each effect took hold. Use the confirmed darkness transition and a typed successful hold outcome where available. Keep refused and resisted casts distinct. Deduplicate release, damage and effect reports. Add a table of trigger coverage and replay each named special case. Avoid firing every completed cast as an impact.
+**Follow-up for FIX.1161 (spell outcomes and reset).** The gameplay channels now pass through a Game bus.
+Notifications go directly to Master, sharing its volume and limiter. The filter opens and all spell volume
+changes end on disconnect. Only a matching impact starts a mix change, once per active cue serial.
+
+| Spell | Confirmation | Coverage |
+|---|---|---|
+| Black breath | A confirmed hit opens a carrier. Its impact starts the two-second music and ambience dip. | The shared parser emits the hit for the player's exhalation. Replayed without a target. |
+| Darkness | An explicit darkness effect taking hold would filter the game for two seconds. | Synthetic effect only. World darkness reports the state of Arda and cannot confirm this spell. |
+| Hold | An explicit hold effect taking hold would quiet the game after the clicks. | Synthetic effect only. Paralysis alone does not identify its cause. |
+
+The last two need verified MUME success lines and typed events in the shared parser. Do not infer success from
+an utterance, the next prompt, a refresh or an interruption. See the [outcome replay](../tasks/backlog/fixes/FIX.1161.md).
 
 Sources · `src/runtime/world/combat_director.gd:111–113,722–731`, `combat_states.gd:379–388`, `src/runtime/session/combat_feed.gd:113–117,231–237`, `weather_state.gd:42–43`, `src/runtime/audio/spell_sounds.gd:121–137`, `data/audio/spell_touches.json`.
 

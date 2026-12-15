@@ -17,7 +17,8 @@ var shots: ShotVoices = null
 var fights: FightSounds = null
 var skills: SkillSounds = null
 var touches: SpellTouches = SpellTouches.shipped()
-var touched: bool = false
+var touched: bool:
+	get: return not touches.live.is_empty()
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var notes: NotifySounds = null
 var spells: SpellSounds = null
@@ -107,13 +108,19 @@ func spot_voice(bus: StringName) -> AudioStreamPlayer3D:
 	return voice
 
 static func make_buses() -> void:
+	if AudioServer.get_bus_index(SoundMix.GAME) < 0:
+		AudioServer.add_bus(1)
+		AudioServer.set_bus_name(1, SoundMix.GAME)
+	AudioServer.set_bus_send(AudioServer.get_bus_index(SoundMix.GAME), SoundMix.MASTER)
 	for bus: StringName in SoundMix.BUSES:
-		if AudioServer.get_bus_index(bus) >= 0:
+		if bus == SoundMix.MASTER:
 			continue
-		AudioServer.add_bus()
-		var index: int = AudioServer.bus_count - 1
-		AudioServer.set_bus_name(index, bus)
-		AudioServer.set_bus_send(index, SoundMix.MASTER)
+		var index: int = AudioServer.get_bus_index(bus)
+		if index < 0:
+			AudioServer.add_bus()
+			index = AudioServer.bus_count - 1
+			AudioServer.set_bus_name(index, bus)
+		AudioServer.set_bus_send(index, SoundMix.GAME if bus in SoundMix.GAME_CHANNELS else SoundMix.MASTER)
 	make_muffled()
 	make_echo()
 	make_dull()
@@ -132,20 +139,20 @@ static func make_echo() -> void:
 	AudioServer.add_bus_effect(AudioServer.get_bus_index(SoundMix.WORLD), echo)
 
 static func dull() -> AudioEffectLowPassFilter:
-	var master: int = AudioServer.get_bus_index(SoundMix.MASTER)
-	for at: int in AudioServer.get_bus_effect_count(master):
-		if AudioServer.get_bus_effect(master, at) is AudioEffectLowPassFilter:
-			return AudioServer.get_bus_effect(master, at)
+	var game: int = AudioServer.get_bus_index(SoundMix.GAME)
+	for at: int in AudioServer.get_bus_effect_count(game):
+		if AudioServer.get_bus_effect(game, at) is AudioEffectLowPassFilter:
+			return AudioServer.get_bus_effect(game, at)
 	return null
 
 static func make_dull() -> void:
 	if dull() != null:
 		return
-	var master: int = AudioServer.get_bus_index(SoundMix.MASTER)
+	var game: int = AudioServer.get_bus_index(SoundMix.GAME)
 	var low := AudioEffectLowPassFilter.new()
 	low.cutoff_hz = SpellTouches.OPEN_HZ
-	AudioServer.add_bus_effect(master, low, 0)
-	AudioServer.set_bus_effect_enabled(master, 0, false)
+	AudioServer.add_bus_effect(game, low, 0)
+	AudioServer.set_bus_effect_enabled(game, 0, false)
 
 static func make_muffled() -> void:
 	if AudioServer.get_bus_index(SoundMix.MUFFLED) >= 0:
@@ -160,32 +167,30 @@ static func make_muffled() -> void:
 	AudioServer.add_bus_effect(index, low)
 
 func apply() -> void:
+	var time: float = now()
 	var levels: Dictionary[StringName, Dictionary] = SoundMix.levels(settings, silent)
 	for bus: StringName in levels:
 		var index: int = AudioServer.get_bus_index(bus)
 		if index < 0:
 			continue
-		AudioServer.set_bus_volume_db(index, TypedRead.num(levels[bus], "db") + touches.db_of(String(bus).to_lower(), now()))
+		var change: float = touches.db_of(String(bus).to_lower(), time) if bus in SoundMix.GAME_CHANNELS else 0.0
+		AudioServer.set_bus_volume_db(index, TypedRead.num(levels[bus], "db") + change)
 		AudioServer.set_bus_mute(index, TypedRead.flag(levels[bus], "mute"))
-	var master: int = AudioServer.get_bus_index(SoundMix.MASTER)
+	var game: int = AudioServer.get_bus_index(SoundMix.GAME)
 	var low: AudioEffectLowPassFilter = dull()
 	if low != null:
-		low.cutoff_hz = touches.cutoff(now())
-		for at: int in AudioServer.get_bus_effect_count(master):
-			if AudioServer.get_bus_effect(master, at) == low:
-				AudioServer.set_bus_effect_enabled(master, at, low.cutoff_hz < SpellTouches.OPEN_HZ)
+		low.cutoff_hz = touches.cutoff(time)
+		for at: int in AudioServer.get_bus_effect_count(game):
+			if AudioServer.get_bus_effect(game, at) == low:
+				AudioServer.set_bus_effect_enabled(game, at, low.cutoff_hz < SpellTouches.OPEN_HZ)
 
 func now() -> float:
 	return TypedRead.num_of(clock.call())
 
-func touch(spell: String) -> void:
-	if touches.touch(spell, now()):
-		touched = true
-
 func tick_touches() -> void:
 	if not touched:
 		return
-	touched = not touches.idle(now())
+	touches.idle(now())
 	apply()
 
 func _process(_delta: float) -> void:
@@ -210,6 +215,8 @@ static func ear(body: Contexts.BodyContext, peeking: bool = false) -> Transform3
 	return Transform3D(Basis(Vector3.UP, yaw), at)
 
 func forget() -> void:
+	touches.forget()
+	apply()
 	if commands != null:
 		commands.stop_all()
 	if shots != null:
