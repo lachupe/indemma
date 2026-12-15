@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — Tells and critical alerts take priority over busy combat sounds. Muted effects and cancelled casts release their voices.
+
+## 2026-12-15 — Incoming spells sound from the visible caster and land with a centred impact on the player.
+
+## 2026-12-15 — New characters start with simple aliases and movable class buttons. Rebind command line shortcuts, mouse drags and zoom in Settings, and import your own shortcuts and buttons.
+
 ## 2026-12-15 — Status prioritizes sessions, topics, decisions and blockers, with persistent board service and bounded coordinator dispatch.
 
 ## 2026-12-15 — The network and console go first. Scenery loading slows during combat and recovers after activity clears.
@@ -290,9 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-10 — Every model mesh gets its levels of detail in one place; mirrored wall pieces and hedges have them for the first time.
 
 ## 2026-12-10 — The client measures its own delay from input to send and from game output to screen; a command no longer waits a frame or a round trip before it leaves.
-
-## 2026-12-10 — Sounds: a bow shot for shooting, a heavier bash, mob cries tidied after listening
-
-## 2026-12-10 — A new player's config is one core file with Mr. Azazello's whole setup in explained sections, and a keys file for a warrior and for a mage.
-
-## 2026-12-10 — Duke's reading aids and notices (herb, key and spell names, spells wearing off, poisons) are an optional config file, switched on with #include duke.
