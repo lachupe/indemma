@@ -6,6 +6,7 @@ messages as the user through tools/status_messages.py.
     tools/status.py page --out=FILE                                 write it once
 """
 import datetime
+import status_post
 import hashlib
 import html
 import http.server
@@ -323,6 +324,9 @@ const checked = (field) => ["checkbox", "radio"].includes(field.type);
 const edited = (field) => checked(field) ? field.checked : Boolean(field.value);
 const served = new Map([...parts(document)].map(([id, el]) => [id, el.outerHTML]));
 const swap = (fresh) => {
+  const meta = 'meta[name="page-token"]';
+  const nextToken = fresh.querySelector(meta)?.content;
+  if (nextToken) document.querySelector(meta).content = nextToken;
   const y = window.scrollY, focus = spotOf(document.activeElement);
   const typed = [...document.querySelectorAll("main input:not([type=hidden]), main textarea")].filter(edited)
     .map((f) => [spotOf(f), checked(f) ? f.checked : f.value]);
@@ -357,7 +361,7 @@ const busy = () => document.querySelector(".worker-settings[data-editing]") || (
   || String(window.getSelection() || "").length > 0;
 const every = Number(document.body.dataset.refresh || 0);
 if (every) setInterval(() => { if (Date.now() - last >= every * 1000 && !busy()) again(); }, 1000);
-const post = (body) => fetch("/say", { method: "POST", headers: { "Content-Type": "application/json" },
+const post = (body) => boardFetch("/say", { method: "POST", headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ token: token(), ...body }) });
 document.addEventListener("input", (event) => {
   if (!event.target.matches("[data-message-filter]")) return;
@@ -375,7 +379,7 @@ document.addEventListener("click", async (event) => {
     work.disabled = true;
     note.textContent = "Saving…";
     try {
-      const result = await fetch("/work", {method:"POST", headers:{"Content-Type":"application/json"},
+      const result = await boardFetch("/work", {method:"POST", headers:{"Content-Type":"application/json"},
         body:JSON.stringify({token:token(), action:data.work, topic:data.topic, ticket:data.item,
           revision:data.revision, withdraw:data.withdraw === "1"})});
       note.textContent = await result.text();
@@ -397,7 +401,7 @@ document.addEventListener("click", async (event) => {
     }
     control.disabled = true;
     try {
-      const response = await fetch("/alert", { method: "POST", headers: { "Content-Type": "application/json" },
+      const response = await boardFetch("/alert", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: token(), key: group.dataset.alert, action, to: picker?.value }) });
       note.textContent = await response.text();
       if (response.ok) {
@@ -1088,7 +1092,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
                    status_topic.details(board, now, live)],
         "operations": ['<div class="pair">', machines(board, now), tickets(board, now, live), '</div>']}
     out.extend(panel(name, bodies[name]) for name, _ in TABS[1:])
-    out.append(f"</main><script>{SCRIPT}{status_accept.SCRIPT}{status_priority.SCRIPT}{status_worker_ui.SCRIPT}</script></body></html>")
+    out.append(f"</main><script>{status_post.SCRIPT}{SCRIPT}{status_accept.SCRIPT}{status_priority.SCRIPT}{status_worker_ui.SCRIPT}</script></body></html>")
     return "\n".join(out) + "\n"
 
 
@@ -1268,8 +1272,10 @@ class Source:
 
 def handler(source: Source) -> type:
     class Page(http.server.BaseHTTPRequestHandler):
-        def reply(self, code: int, body: bytes, kind: str = "text/html; charset=utf-8") -> None:
+        def reply(self, code: int, body: bytes, kind: str = "text/html; charset=utf-8", expired=False) -> None:
             self.send_response(code)
+            if expired:
+                self.send_header("X-Board-Error", "expired-page")
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
@@ -1347,15 +1353,15 @@ def handler(source: Source) -> type:
             done = {"/workers": source.say if source.run_folder else None, "/work": source.say, "/act": source.act, "/say": source.say, "/alert": source.say, "/priority": source.prioritize}.get(self.path)
             size = self.size()
             if not done or not source.token or not self.own(size):
-                self.send_error(403)
+                self.reply(403, b"Not saved. Open the board using its local address and port, then try again.", "text/plain")
                 return
             try:
                 data = json.loads(self.rfile.read(size))
             except ValueError:
                 self.send_error(400)
                 return
-            if not isinstance(data, dict) or not isinstance(data.get("token"), str) or not secrets.compare_digest(data["token"], source.token):
-                self.send_error(403)
+            if not isinstance(data, dict) or not isinstance(data.get("token"), str) or not data["token"].isascii() or not secrets.compare_digest(data["token"], source.token):
+                self.reply(403, b"Not saved. The board restarted. Refresh the page and try again.", "text/plain", expired=True)
                 return
             if self.path == "/workers":
                 code, said = source.workers(data)

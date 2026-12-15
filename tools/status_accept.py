@@ -353,7 +353,7 @@ document.addEventListener("click", async (ev) => {
   const ask = button.closest(".ask"), q = button.closest(".q"), field = button.parentElement.querySelector("input, textarea");
   const reply = button.parentElement.querySelector(".reply");
   button.disabled = true;
-  const sent = await fetch("/act", { method: "POST", headers: { "Content-Type": "application/json" },
+  const sent = await boardFetch("/act", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token: token(), action: button.dataset.act,
       ticket: ask.dataset.ticket, qid: q ? q.dataset.qid : "", text: field ? field.value : "" }) })
     .finally(() => { button.disabled = false; });

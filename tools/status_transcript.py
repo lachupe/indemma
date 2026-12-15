@@ -6,6 +6,7 @@ tool call, with a box that sends the session a board message and a link that ope
     GET /session/<id>/feed   the entries as JSON, polled by the view
 """
 import datetime
+import status_post
 import hashlib
 import html
 import json
@@ -254,7 +255,7 @@ if (form) form.addEventListener("submit", async (ev) => {
   const button = form.querySelector("button");
   button.disabled = true;
   const token = document.querySelector('meta[name="page-token"]').content;
-  const sent = await fetch("/say", { method: "POST", headers: { "Content-Type": "application/json" },
+  const sent = await boardFetch("/say", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token, to: page.to, text: form.text.value }) }).finally(() => { button.disabled = false; });
   form.querySelector(".said").textContent = await sent.text();
   if (sent.ok) form.text.value = "";
@@ -279,7 +280,7 @@ def view(one: dict, data: dict, token: str, poll: int) -> str:
         f' ({e(one.get("machine") or "?")})</span>{opened}<a href="/#sessions">the board</a>'
         f'<span id="state" class="dim">{data["count"]} entries</span></div></header>',
         f'<main id="entries">{data["html"]}</main><button id="jump" type="button">Newest</button>', box,
-        f"<script>{SCRIPT}</script></body></html>", ""])
+        f"<script>{status_post.SCRIPT}{SCRIPT}</script></body></html>", ""])
 
 
 class Transcripts:

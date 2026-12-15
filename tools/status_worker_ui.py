@@ -151,7 +151,7 @@ document.addEventListener("click", async ev => {
   }
   b.disabled = true;
   try {
-    const reply = await fetch("/workers", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+    const reply = await boardFetch("/workers", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
     note.textContent = await reply.text();
     if (reply.ok) {
       if (form) delete form.dataset.editing;

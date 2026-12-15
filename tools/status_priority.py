@@ -98,7 +98,7 @@ document.addEventListener("click", async (ev) => {
   ev.preventDefault(); ev.stopPropagation();
   const group = button.closest(".prio");
   group.querySelectorAll("button").forEach((b) => { b.disabled = true; });
-  const sent = await fetch("/priority", { method: "POST", headers: { "Content-Type": "application/json" },
+  const sent = await boardFetch("/priority", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token: token(), ticket: group.dataset.ticket, priority: button.dataset.prio }) })
     .finally(() => group.querySelectorAll("button").forEach((b) => { b.disabled = false; }));
   const said = await sent.text();
