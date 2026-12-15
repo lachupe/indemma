@@ -76,6 +76,7 @@ Follow each ticket for current work and the board for pending answers.
 | Status board | FEAT.583, FEAT.608, FEAT.620, FIX.1167 |
 | Landing and slot tools | PERF.80, PERF.82, FIX.1037, FIX.1038, FEAT.591 |
 | Readings (gr-1) | FEAT.582 |
+| Agent evaluations | FEAT.623 |
 | Release checks | FIX.760, FEAT.238 |
 | Start screens and profiles | FIX.1012-1015 |
 | Guide | FEAT.585, FIX.1016 |
