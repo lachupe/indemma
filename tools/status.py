@@ -5,6 +5,7 @@
                                       goal order, latest topic handover, local ticket and decision links
     tools/status.py handoff --topic=NAME [--about=ID] --done=TEXT --next=TEXT --blocked=TEXT
                                       publish the current topic handover as a board note
+    tools/status.py capacity          provider limits from local usage reports, missing windows stay unknown
     tools/status.py board [--no-fetch] [--rows=N]
                                       the board: what waits on the user, ticket counts, machines, and each session's
                                       machine, topic, ticket and backlog
@@ -82,6 +83,7 @@ import status_store as store  # noqa: E402
 import status_messages  # noqa: E402
 import status_wake  # noqa: E402
 import status_harnesses
+import status_capacity
 import status_runtime
 
 BEAT_SECONDS = 120
@@ -635,7 +637,7 @@ def snapshot_now() -> dict:
                 "disk_free_gb": round(shutil.disk_usage(storage).free / 2**30),
                 "memory_total_gb": memory_total_gb(), "disk_total_gb": round(shutil.disk_usage(storage).total / 2**30),
                 "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1,
-                "godots": godots_here(), "slots": slots_here(), "sessions": sessions, "jobs": jobs,
+                "godots": godots_here(), "slots": slots_here(), "capacity": status_capacity.snapshot(store.ours), "sessions": sessions, "jobs": jobs,
                 "package": package.stdout.strip().splitlines()[0] if package.returncode == 0 and package.stdout.strip() else "",
                 "queue": [line for line in queue.read_text().splitlines() if line.split()] if queue.is_file() else []}
 
@@ -704,6 +706,10 @@ def main(argv: list[str]) -> int:
         return 2
     command, words = argv[0], argv[1:]
     named, rest = options(words)
+    if command == "capacity":
+        for name, data in status_capacity.snapshot(store.ours).items():
+            print(status_capacity.describe(name, data, store.now().timestamp()))
+        return 0
     if command == "coordinator":
         import status_dispatch
         try:

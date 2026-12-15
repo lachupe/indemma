@@ -11,6 +11,15 @@ follow the batch workflow in `docs/agent-workflow.md`.
 These three lines are sufficient to file a request. Fill the remaining fields when
 processing it; expand into a separate design only when the change needs one.
 
+## Acceptance
+
+- <The requested change and how to see it, including nearby geometry that must remain correct.>
+
+## Validation
+
+Capture rooms: <room numbers for manual entries>
+Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+
 ## Edit and acceptance
 
 Batch / shared handoff: <IDs or link; owner/worktree>

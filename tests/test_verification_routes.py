@@ -1,0 +1,211 @@
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+
+import land_stages
+import task_index
+import ticket_review
+import verification_routes as routes
+import verify_tickets
+from tests.test_accept import write_record
+
+
+class Verification(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.enterContext(mock.patch.dict(os.environ, {"MUME_STORAGE": folder.name, "INDEMMA_SESSION_ID": "worker"}))
+        self.enterContext(mock.patch("status_store.session", side_effect=lambda: {"session": os.environ["INDEMMA_SESSION_ID"]}))
+        self.topic = self.root / "docs/plan/test.md"
+        self.topic.parent.mkdir(parents=True)
+        self.topic.write_text("## Topic acceptance\n\n- Steps exchange pieces through the store.\n- Unchanged runs write nothing.\n")
+
+    def get(self, ident="FIX.1"):
+        return next(r for r in task_index.load(self.root) if r["id"] == ident)
+
+    def plan(self, checks, ident="FIX.1", extra=""):
+        path = write_record(self.root, ident, "fix", body=f"## Goal and scope\n\n{extra}\n\n## Acceptance\n\n"
+                           "- The edited step runs once.\n- Neighbours stay unchanged.\n\n## Validation\n\ntest_step.py\n")
+        row = self.get(ident)
+        for k, v in {"verification": checks, "topic_plan": "docs/plan/test.md", "fast_check": "edit one piece",
+                     "deep_check": "cold bake, interrupt then resume"}.items():
+            task_index.set_field(self.root, row, k, v)
+        return path
+
+    def land(self, ident="FIX.1"):
+        task_index.set_stage(self.root, self.get(ident), "gate")
+        land_stages.stage_one(self.root, self.get(ident), "abcdef123456", "2026-12-15", "shots", "legacy")
+        return self.get(ident)
+
+    def result(self, ident="FIX.1"):
+        prepared = ticket_review.prepare(self.root, self.get(ident))
+        for key, check in prepared["checks"].items():
+            check.update(verdict="pass", evidence=f"checked {key} in run R")
+        return prepared
+
+    def apply(self, results, who="reviewer"):
+        with mock.patch.dict(os.environ, {"INDEMMA_SESSION_ID": who}):
+            return ticket_review.apply(self.root, {i: self.get(i) for i in results}, results, "Codex")
+
+    def test_refinement_without_a_real_check_cannot_enter_work(self):
+        path = self.plan({})
+        with self.assertRaisesRegex(ValueError, "method"):
+            task_index.set_stage(self.root, self.get(), "fixing")
+        task_index.set_field(self.root, self.get(), "verification", {"visual": "door fits"})
+        with self.assertRaisesRegex(ValueError, "Capture rooms"):
+            task_index.set_stage(self.root, self.get(), "gate")
+        task_index.set_field(self.root, self.get(), "verification", {"test": "test the step"})
+        path.write_text(path.read_text().replace("## Acceptance", "## Draft"))
+        with self.assertRaisesRegex(ValueError, "Acceptance"):
+            task_index.set_stage(self.root, self.get(), "gate")
+
+    def test_multi_method_waits_for_evidence_then_queues_only_visual(self):
+        self.plan({"measurement": "latency", "scenario": "open", "visual": "no crack"}, extra="Capture rooms: 123")
+        row = self.land()
+        self.assertEqual(row["stage"], "live")
+        with self.assertRaises(ValueError):
+            ticket_review.observe(self.root, row, "scenario", "old", "unrelated", False)
+        with self.assertRaises(ValueError):
+            task_index.ask_user(self.root, row, "user 2026-12-15", None, "2026-12-15")
+        ticket_review.observe(self.root, row, "scenario", "abcdef123456", "walked through", False)
+        self.assertEqual(self.get()["stage"], "live")
+        ticket_review.observe(self.root, self.get(), "measurement", "abcdef123456", "8ms", False)
+        self.assertEqual(self.get()["stage"], "shots")
+        self.assertEqual(verify_tickets.next_landing(self.root)[1], ["FIX.1"])
+        with self.assertRaises(ValueError):
+            ticket_review.prepare(self.root, self.get())
+
+    def test_gated_tool_still_requires_fresh_complete_review(self):
+        self.plan({"test": "check step"})
+        row = self.land()
+        task_index.close_proven(self.root, row, "abcdef123456 2026-12-15 test_step.py")
+        self.assertEqual(self.get()["status"], "needs-verification")
+        batch = {"FIX.1": self.result()}
+        with self.assertRaisesRegex(ValueError, "implementer"):
+            self.apply(batch, "worker")
+        with self.assertRaises(ValueError):
+            task_index.set_status(self.root, self.get(), "done")
+        del batch["FIX.1"]["checks"]["topic-2"]
+        with self.assertRaisesRegex(ValueError, "every criterion"):
+            self.apply(batch)
+        self.apply({"FIX.1": self.result()})
+        self.assertEqual(self.get()["status"], "done")
+        self.assertTrue(routes.reviewed(self.root, self.get()))
+        self.topic.write_text(self.topic.read_text() + "- Future scope.\n")
+        self.assertFalse(task_index.problems(task_index.load(self.root), self.root))
+
+    def test_changed_validation_requires_new_proof(self):
+        path = self.plan({"test": "test the step"})
+        task_index.close_proven(self.root, self.land(), "abcdef123456 2026-12-15 test_step.py")
+        path.write_text(path.read_text().replace("Validation\n\ntest_step.py", "Validation\n\ntest_new.py"))
+        with self.assertRaisesRegex(ValueError, "missing proof"):
+            self.result()
+
+    def test_a_failed_second_review_revokes_prior_approval(self):
+        self.plan({"judgement": "feel"})
+        self.land()
+        self.apply({"FIX.1": self.result()})
+        changed = self.result()
+        changed["checks"]["regression"]["verdict"] = "fail"
+        self.apply({"FIX.1": changed})
+        self.assertFalse(routes.reviewed(self.root, self.get()))
+
+    def test_batch_checks_scope_before_mutation_and_verdicts_are_per_ticket(self):
+        for ident in ("FIX.1", "FIX.2"):
+            self.plan({"judgement": "feel"}, ident)
+            self.land(ident)
+        batch = {i: self.result(i) for i in ("FIX.1", "FIX.2")}
+        batch["FIX.2"]["checks"]["regression"]["verdict"] = "fail"
+        batch["FIX.2"]["checks"]["regression"]["evidence"] = ""
+        with self.assertRaisesRegex(ValueError, "regression"):
+            self.apply(batch)
+        self.assertNotIn("review", self.get())
+        batch["FIX.2"]["checks"]["regression"]["evidence"] = "breaks previous install"
+        self.apply(batch)
+        self.assertEqual(self.get("FIX.2")["stage"], "fixing")
+        self.assertEqual(self.get()["stage"], "live")
+        task_index.ask_user(self.root, self.get(), "user 2026-12-15 chose playback", None, "2026-12-15")
+        self.assertEqual(self.get()["stage"], "user")
+
+    def test_topic_change_invalidates_review_and_observations_do_not_survive_relanding(self):
+        self.plan({"live": "hear one alert"})
+        ticket_review.observe(self.root, self.land(), "live", "abcdef123456", "one", False)
+        form = self.result()
+        self.topic.write_text(self.topic.read_text() + "- Keep old saves.\n")
+        with self.assertRaisesRegex(ValueError, "stale"):
+            self.apply({"FIX.1": form})
+        land_stages.stage_one(self.root, self.get(), "aaaaaaa", "2026-12-16", "shots", "")
+        self.assertEqual(routes.pending(self.get()), ["live"])
+
+    def test_saved_camera_belongs_only_to_reported_room_and_keeps_overview(self):
+        request = {"context": {"viewed_room": "123"}, "picture": {"camera":
+                   {"position": [1.5, 2, 3], "heading_degrees": 45, "looking_down_degrees": 32}}}
+        path = self.plan({"visual": "door fits"}, extra="\x60\x60\x60json\n" + json.dumps(request) +
+                         "\n\x60\x60\x60\nCapture rooms: 456 123")
+        self.land()
+        out = self.root / "out"
+        first = verify_tickets.plan_capture(["FIX.1"], None, out, self.root)
+        files = first["tickets"][0]["pictures"]
+        self.assertIn("FIX.1/123-player.png", files)
+        self.assertIn("FIX.1/123-overview.png", files)
+        self.assertNotIn("FIX.1/456-player.png", files)
+        self.assertIn(":123:pose:1.5:2:3:45:32", (out / "views.txt").read_text())
+        self.assertEqual(verify_tickets.player_pose({**request["picture"]["camera"], "position": ["nan", 2, 3]}), "")
+        queued = land_stages.queue_landing(["FIX.1"], "abcdef123456", "2026-12-15")
+        verify_tickets.mark_captured(queued, out)
+        first["head"] = "abcdef123456"
+        (out / "index.json").write_text(json.dumps(first))
+        verdict = out / "verdicts.json"
+        verdict.write_text(json.dumps({"FIX.1": {"verdict": "retake", "reason": "unclear", "look_at": "east"}}))
+        with mock.patch.object(task_index, "is_ancestor", return_value=True):
+            verify_tickets.apply_verdicts(verdict, self.root, day="2026-12-15")
+        self.assertEqual(verify_tickets.next_landing(self.root)[1], ["FIX.1"])
+        retry = verify_tickets.plan_capture(["FIX.1"], None, out, self.root)
+        self.assertGreater(retry["views"], first["views"])
+        self.assertIn("FIX.1/123-side-east.png", retry["tickets"][0]["pictures"])
+
+    def test_failure_evidence_cannot_break_metadata(self):
+        self.plan({"live": "door opens"})
+        ticket_review.observe(self.root, self.land(), "live", "abcdef123456", "Expected --- Actual", True)
+        self.assertIn("Expected --- Actual", self.get()["stage_note"])
+
+    def test_visual_pass_needs_actual_capture_and_review_before_acceptance(self):
+        self.plan({"visual": "door fits"}, extra="Capture rooms: 123")
+        self.land()
+        out = self.root / "out"
+        index = verify_tickets.plan_capture(["FIX.1"], None, out, self.root)
+        file = out / "verdicts.json"
+        file.write_text(json.dumps({"FIX.1": {"verdict": "pass", "reason": "yes, frame fits"}}))
+        self.assertIn("REFUSED", verify_tickets.apply_verdicts(file, self.root)[0])
+        index["head"] = "abcdef123456"
+        (out / "index.json").write_text(json.dumps(index))
+        with mock.patch.object(task_index, "is_ancestor", return_value=True), mock.patch("finds.after_dir", return_value=self.root / "kept"):
+            self.assertIn("REFUSED", verify_tickets.apply_verdicts(file, self.root)[0])
+            for pic in index["tickets"][0]["pictures"]:
+                (out / pic).write_bytes(b"x" * verify_tickets.BLANK_BYTES)
+            path = self.root / self.get()["path"]
+            original = path.read_text()
+            path.write_text(original.replace("rooms: 123", "rooms: 999"))
+            self.assertIn("REFUSED", verify_tickets.apply_verdicts(file, self.root)[0])
+            path.write_text(original)
+            verify_tickets.apply_verdicts(file, self.root)
+            self.assertEqual(self.get()["stage"], "live")
+            self.apply({"FIX.1": self.result()})
+            self.assertEqual(self.get()["stage"], "user")
+
+    def test_landing_routes_new_tickets_and_preserves_legacy(self):
+        self.plan({"measurement": "time"})
+        write_record(self.root, "FIX.2", "fix")
+        with mock.patch.object(land_stages, "fixes", return_value={"FIX.1": "abcdef1", "FIX.2": "abcdef2"}), \
+             mock.patch.object(land_stages, "git", return_value="abc1234"):
+            land_stages.move(self.root, "base")
+        self.assertEqual(self.get()["stage"], "live")
+        self.assertEqual(self.get("FIX.2")["stage"], "shots")
+        self.assertEqual(verify_tickets.next_landing(self.root)[1], ["FIX.2"])

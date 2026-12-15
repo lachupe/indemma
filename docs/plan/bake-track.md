@@ -22,6 +22,19 @@ and writes its own pieces directly to the store. A step can run and resume by na
 inputs require no computation. Files exist only as end results. Final exporters write only the game's binaries, with
 no JSON twins. A folder check (ADR 0346) establishes isolation during migration. It still allows file handoffs.
 
+## Topic acceptance
+
+The final state follows ADR 0328. A migration exception is unfinished work. Folder isolation alone proves only ADR 0346.
+
+- A release bake starts no Godot. Every transformer runs in Python with declared inputs, outputs and one owner.
+- Trace a producer and its consumer through the piece store. No intermediate files, JSON or parallel caches carry results between steps.
+- Run each step independently by name. Interrupt it and resume from completed pieces without restarting its predecessors.
+- Change one input and observe only affected pieces recomputing. An unchanged replay performs no transformations or export writes.
+- Only final exporters write game files. The client reads the resulting binaries without JSON twins or intermediate dependencies.
+
+Use one coordinated batch for release proof. A ticket identifies its contribution and checks the impacted consumers.
+The topic stays open while any step still depends on a migration exception.
+
 ## 2. Rules every worker gets
 
 1. The goal above, verbatim, and [AGENTS.md](../../AGENTS.md): no comments in code, root causes only, tests guard rules not map state.

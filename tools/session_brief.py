@@ -4,6 +4,7 @@ from pathlib import Path
 import adr_index
 import status_board
 import task_index
+import verification_routes as routes
 
 
 def decisions(root: Path, ident: str, text: str) -> list[str]:
@@ -78,6 +79,13 @@ def brief(root: Path, ident: str = "", topic: str = "", events: list[dict] | Non
     lines += [row["title"], row["path"], "Tracks — " + (", ".join(matches) or "no direct listing"),
               " · ".join(f"{key}={row[key]}" for key in
                          ("priority", "status", "stage", "blocked_on", "owner", "branch", "stage_note") if row.get(key))]
+    if "verification" in row:
+        issue = routes.readiness(root, row, text)
+        if issue:
+            lines.append(f"Refine · {issue} · tools/task_index.py route")
+        else:
+            lines.append(f"Acceptance · {row['topic_plan']}")
+            lines.extend(f"  {k} · {v}" for k, v in routes.requirements(root, row, text).items())
     if not topic:
         for name in matches:
             if entry := handoffs.get(name.casefold()):
