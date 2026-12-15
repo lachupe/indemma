@@ -11,6 +11,7 @@ func run() -> void:
 	root.add_child(window)
 	window.configure(map, overlay, at(Vector2i.ZERO))
 	window.settle_now()
+	check_replacements(window)
 	await check_order(window)
 	await check_cancel(window)
 	check_rungs(window)
@@ -96,3 +97,20 @@ func check_rungs(window: MapWindow) -> void:
 		if not window.views.has(id) and window.horizon.draws(id) and window.ladder.rung_of(id) != RoomRung.FAR:
 			far.append(id)
 	check(far.is_empty(), "a room the distant map draws is at the far rung: %s" % [far])
+
+func check_replacements(window: MapWindow) -> void:
+	var order: Array[String] = []
+	var draw: Callable = func(view: MapRoomView) -> bool:
+		order.append(view.id)
+		return true
+	var ids: Array[String] = [window.current, at(Vector2i(1, 0)), at(Vector2i(2, 0))]
+	for i: int in range(ids.size() - 1, -1, -1):
+		var view: MapRoomView = window.views[ids[i]]
+		window.ladder.queue_prop(draw, view.get_instance_id())
+	var retired := MapRoomView.new()
+	window.ladder.queue_prop(draw, retired.get_instance_id())
+	retired.free()
+	check(not window.ladder.window_whole(), "ready visible props keep the window busy")
+	window.ladder.step(-1)
+	check(order == ids, "replacements run from the body out and skip retired rooms (%s)" % [order])
+	check(window.ladder.window_whole() and window.ladder.props_waiting() == 0, "the replacement queue drains")

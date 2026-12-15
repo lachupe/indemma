@@ -102,6 +102,9 @@ static func has(path: String) -> bool:
 	var resolved: String = ModelTextures.resolve(path)
 	return _s.failed.has(resolved) or _in_memory(resolved) != null or not ResourceLoader.exists(resolved)
 
+static func requested(path: String) -> bool:
+	return _s.flight.has(ModelTextures.resolve(path)) or has(path)
+
 static func is_stand_in(resource: Resource) -> bool:
 	return resource != null and resource.has_meta(STAND_IN)
 
@@ -115,7 +118,7 @@ static func late(path: String, call: Callable) -> void:
 		call.call(ResourceLoader.load(resolved))
 		return
 	var found: Resource = _in_memory(resolved)
-	if found != null:
+	if found != null and not _s.arrived.has(resolved):
 		call.call(found)
 		return
 	if _s.failed.has(resolved):

@@ -11,6 +11,8 @@ func _init(owner_window: MapWindow) -> void:
 
 func _entered(node: Node) -> void:
 	if KitLoad.mode == KitLoad.Mode.PLAY and (node is MapRoomView or node is MapRoof or node is LocalSpaceRoot):
+		if node is MapRoomView:
+			(node as MapRoomView).queue_prop = window.ladder.queue_prop.bind(node.get_instance_id())
 		_waiting.append(node.get_instance_id())
 
 func waiting() -> int:
@@ -24,7 +26,7 @@ func step(until: int) -> void:
 		if node is MapRoomView and (node as MapRoomView).rung < RoomRung.PROPS:
 			unfinished.append(id)
 		elif node != null and node.is_inside_tree():
-			KitLoad.when_in(ModelMeshes.under(node), _arrived.bind(id))
+			KitLoad.when_in(ModelMeshes.under(node, false), _arrived.bind(id))
 	_waiting.append_array(unfinished)
 	var still: Array[int] = []
 	for id: int in _unheld:

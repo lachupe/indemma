@@ -6,17 +6,18 @@ class HeldReader:
 
 	var asked: Dictionary[String, bool] = {}
 	var done: bool = false
+	var ready: String = ""
 	var waited: int = 0
 
 	func ask(resolved: String) -> bool:
 		asked[resolved] = true
 		return true
 
-	func status(_resolved: String) -> ResourceLoader.ThreadLoadStatus:
-		return ResourceLoader.THREAD_LOAD_LOADED if done else ResourceLoader.THREAD_LOAD_IN_PROGRESS
+	func status(resolved: String) -> ResourceLoader.ThreadLoadStatus:
+		return ResourceLoader.THREAD_LOAD_LOADED if done or resolved == ready else ResourceLoader.THREAD_LOAD_IN_PROGRESS
 
 	func take(resolved: String) -> Resource:
-		if not done:
+		if not done and resolved != ready:
 			waited += 1
 		return ResourceLoader.load(resolved)
 
@@ -81,6 +82,7 @@ func run() -> void:
 		skip("no NatureKit piece installed")
 		end_test(0)
 		return
+	props_ready_independently()
 	offline_reads(pieces[0])
 	var early: Dictionary[String, AABB] = made_offline(pieces)
 	var reader := HeldReader.new()
@@ -376,3 +378,48 @@ func failed_read_retried_once() -> void:
 	check(shape != null and KitLoad.stand_in_mesh(path) != null and KitLoad.stand_in_mesh(path).get_aabb() == shape.get_aabb(), "the stand-in keeps its record's shape")
 	KitLoad.ask(path)
 	check_eq(int(reader.asked.get(resolved, 0)), 2, "a failed file is not asked again")
+
+func props_ready_independently() -> void:
+	var reader := HeldReader.new()
+	var was: KitLoad.Reader = KitLoad.reader
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var window := MapWindow.new()
+	root.add_child(window)
+	var view := MapRoomView.new()
+	view.id = "here"
+	view.rung = RoomRung.PROPS
+	window.current = view.id
+	window.views[view.id] = view
+	window.add_child(view)
+	var group := Node3D.new()
+	view.add_child(group)
+	var slot := {"position": Vector3.ZERO, "yaw": 0.0}
+	var lamp := {"pieces": [{"piece": "single_lantern_post", "height": 2.9}]}
+	var other := {"pieces": [{"piece": "rustic_lamp_post", "height": 2.9}]}
+	var first := MapProps.place(group, lamp, "", slot, view)
+	var second := MapProps.place(group, other, "", slot, view)
+	var removed := MapProps.place(group, lamp, "", slot, view)
+	removed.free()
+	check(not ModelMeshes.under(first).is_empty() and not ModelMeshes.under(second).is_empty(), "both props start as stand-ins")
+	window.stand_in_renew.step(-1)
+	reader.ready = ModelTextures.resolve(NatureKit.path_of("single_lantern_post"))
+	KitLoad.poll()
+	window.ladder.step(Time.get_ticks_usec())
+	check(not ModelMeshes.under(first).is_empty(), "an exhausted slice runs no replacement")
+	window.ladder.step(-1)
+	check(ModelMeshes.under(first).is_empty() and not ModelMeshes.under(second).is_empty(), "a ready prop replaces itself while another model in the room waits")
+	var direct := MapProps.place(group, lamp, "", slot, view)
+	check(MapProps.extent_of(first).is_equal_approx(MapProps.extent_of(direct)), "late and early props have equal bounds")
+	var lights: Array[Node] = first.find_children("*", "OmniLight3D", true, false)
+	check(lights.size() == 1 and lights[0].get("position") == direct.get_node("PropLamp").get("position"), "one light at the real model's height")
+	reader.done = true
+	KitLoad.settle()
+	check(window.pending.is_empty(), "arriving props never schedule the room for rebuilding")
+	window.ladder.step(-1)
+	check(ModelMeshes.under(view).is_empty() and window.views[view.id] == view and window.created_count == 0, "the original view has real props without a shell rebuild")
+	window.free()
+	KitLoad.settle(false)
+	ModelMeshes.forget("")
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
