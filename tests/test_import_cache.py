@@ -207,6 +207,14 @@ class BusyAndDedupe(unittest.TestCase):
         with open(lock, "a") as package:
             fcntl.flock(package, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
+    def test_failed_cleanup_releases_the_package_lock(self):
+        lock = os.path.join(self.tmp.name, "bake.lock")
+        with patch.dict(os.environ, BAKE_LOCK=lock), patch.object(ic, "cmd_dedupe", side_effect=RuntimeError):
+            with self.assertRaises(RuntimeError):
+                ic.main(["dedupe", "--all-worktrees", "--apply"])
+        with open(lock, "a") as package:
+            fcntl.flock(package, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
     def test_cli_dedupe_default_is_dry_run(self):
         a = "a.png-%s.ctex" % H1
         before = self.ino(self.wt, a)
