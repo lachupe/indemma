@@ -119,6 +119,35 @@ class MemoComputesWhatChanged(unittest.TestCase):
         out = memo.first(c, sorted(c.geos), mod.candidates)
         return out, list(self.calls)
 
+    def test_portal_queue_prepares_only_its_frame_and_missing_views(self):
+        rows = {"east": b"1", "west": b"2", "retired": b"3"}
+        prepared, computed = [], []
+
+        def view(k):
+            prepared.append(k)
+            return rows[k]
+
+        def compute(keys):
+            computed.extend(keys)
+            return {k: rows[k] for k in keys}
+
+        def run(portal, shared=b"common"):
+            prepared.clear()
+            computed.clear()
+            memo = side_keys.Memo(self.store)
+            memo.portal = portal
+            out = memo.by_view("frame_land", rows, compute, shared, part=16, view=view, queued={portal})
+            self.assertEqual(out, rows)
+            return list(prepared), sorted(computed)
+
+        self.assertEqual(run(None), (sorted(rows), sorted(rows)))
+        del rows["retired"]
+        rows.update(east=b"4", new=b"5")
+        self.assertEqual(run("east"), (["east", "new"], ["east", "new"]))
+        self.assertEqual(run("east"), (["east"], []))
+        self.assertEqual(run("east", b"changed"), (sorted(rows), sorted(rows)))
+        self.assertEqual(run(None, b"changed"), (sorted(rows), []))
+
     def test_reuse_and_recompute(self):
         fine = np.zeros((160, 320), np.float32)
         recs = {"near": {"look": "x"}, "far": {"look": "y"}}
