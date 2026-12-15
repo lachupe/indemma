@@ -474,12 +474,9 @@ def main(argv=None):
     if args.cmd not in ("prune", "dedupe") or args.dry_run or (args.cmd == "dedupe" and not args.apply):
         return command(args)
     import fcntl
-    lock = os.environ.get("BAKE_LOCK")
-    if not lock:
-        tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "store_paths.py")
-        storage = subprocess.check_output([sys.executable, tool, "storage"], text=True).strip()
-        lock = os.path.join(storage, "bake.lock")
-    with open(lock, "a") as handle:
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from bake.step_folders import lock_path
+    with open(lock_path(), "a") as handle:
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
