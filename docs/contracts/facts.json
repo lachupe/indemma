@@ -7969,8 +7969,43 @@
    "state": "settled"
   },
   {
+   "id": "sound.load",
+   "sees": "Each audio request loads, fails or is cancelled once. Failed sounds release their voices and report once per ID. Area music follows ZoneBook and has no command file.",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/sound_engine.gd:read_audio",
+   "record": "data/audio/sound_catalogue.json (dynamic, files and compatible fallbacks)",
+   "readers": [
+    "src/runtime/audio/command_voices.gd",
+    "src/runtime/audio/loop_voices.gd",
+    "src/runtime/audio/point_sounds.gd",
+    "src/runtime/audio/shot_voices.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "KitLoad\\.(late|ask)\\(",
+     "paths": [
+      "src/runtime/audio/*.gd"
+     ],
+     "allow": [
+      "src/runtime/audio/sound_engine.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1162"
+    }
+   ],
+   "guards": [
+    "tests/audio_command_smoke.gd",
+    "tests/point_sounds_smoke.gd",
+    "tests/music_player_smoke.gd"
+   ],
+   "drawn_check": "tests/audio_command_smoke.gd (the dummy driver releases failed voices and ignores a stopped request after the same ID starts again)",
+   "ticket": "FIX.1162",
+   "state": "settled"
+  },
+  {
    "id": "sound.command",
-   "sees": "what the player's #audio command does, typed, on a key or a button, or in an #action body: play a catalogue id once or looped (at most 4 loops from commands, the fifth refused) on the catalogue's bus, 2d at the listener, an id with no file through its fallback; stop one id or all; list the ids with what each is, its status and whether it has a file; set a bus's volume (master, music, ambience, effects, notify; 0-100) and mute or unmute all, the music or the ambience through SoundSettings, so the strip and Settings > Sound show it at once; an unknown id, bus or subcommand answered with a message; nothing plays in an agent's or a test's silent run; the command's sounds stop when the link ends",
+   "sees": "what the player's #audio command does, typed, on a key or a button, or in an #action body: play a catalogue id once or looped (up to 4 one-shots and 4 loops from commands, including pending loads) on the catalogue's bus, 2d at the listener, an id with no file through its fallback; stop one id or all; list the ids with what each is, its status and whether it has a file; set a bus's volume (master, music, ambience, effects, notify; 0-100) and mute or unmute all, the music or the ambience through SoundSettings, so the strip and Settings > Sound show it at once; an unknown id, bus or subcommand answered with a message; nothing plays in an agent's or a test's silent run; the command's sounds stop when the link ends",
    "stage": "game runtime",
    "owner": "src/runtime/app/audio_command.gd:run",
    "record": "data/audio/sound_catalogue.json (ids, files, fallback, bus, gain_db); user://renderer.cfg [indemma] sound_* (SoundSettings)",

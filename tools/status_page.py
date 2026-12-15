@@ -20,6 +20,7 @@ import status_accept
 import status_board
 import status_work
 import status_worker_ui
+import status_reports
 import status_workers
 import status_topic
 import status_runs
@@ -1292,8 +1293,13 @@ def handler(source: Source) -> type:
                 return
             if path.startswith("/pic/") and source.pictures:
                 parts = path.split("/")
-                name = status_accept.picture_name(source.records(), parts[2], parts[3]) if len(parts) == 4 else None
-                found = source.pictures(name) if name else None
+                name = status_accept.picture_name(source.records(), parts[2], parts[3]) if len(parts) in (4, 5) else None
+                try:
+                    found = source.pictures(name) if name else None
+                except OSError:
+                    found = None
+                if found and len(parts) == 5 and status_reports.picture_digest(name, found[0]) != parts[4]:
+                    found = None
                 if not found:
                     self.send_error(404)
                     return

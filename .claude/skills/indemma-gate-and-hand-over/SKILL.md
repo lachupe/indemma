@@ -15,6 +15,12 @@ Commands: docs/manual/tests-and-gates.md and docs/manual/landing.md ("Worktree r
 Check the diff against the original request, current ADRs and recorded acceptance checks before handover.
 Report any unmet clause explicitly. Never name an incomplete ticket in a Fixes trailer.
 
+Before **every** landing request, including documentation, send a short report for the user from the
+pushed tip with `tools/status.py report --topic="NAME" --tickets=ID[,ID] --change="What changed" --effect="What the user will notice" --remaining="What remains"`.
+Use plain language. State when only the design changed. Include a relevant recorded screenshot when available
+with `--picture=ID:INDEX` (zero-based ticket picture, original request first when present). One report per tip
+covers all its tickets. Resubmit on amended commits. See the status manual for corrections.
+
 1. Worktree: `git worktree add ... -b BRANCH origin/main`, `tools/worktree_setup.sh` (`--check`: exit 0 ready, needed before Godot), `tools/store.sh pull` after a merge moved `data/store.json`, `./run.sh --headless --import` after a merge brought assets. Never stash, reset, `git add -A` or touch another session's worktree.
 2. Tests for a file: `tools/pick_tests.py --covers=FILE` (take two or three from the top); `--explain` shows what the gate will choose. The landing picker requires found_fresh_smoke and found_equivalence_smoke for rule code. The plain worker gate has its own smaller selection.
 3. **Text only** (the diff is only `*.md`, docs/, ticket records, symlinks such as `.agents/skills` links; ADR 0057): no gate and no `handover_check.sh` (it always wants a gate record for HEAD). Set the ticket's stage, commit, push, check origin's SHA, and hand over "PLEASE LAND BRANCH @ SHA (text only: land.sh --no-tests)". A `tools/`, `tests/`, `data/` or code file is not text: steps 4-9.

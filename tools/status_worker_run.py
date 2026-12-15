@@ -36,7 +36,9 @@ No other workers, external messages, network, publishing, live game, credentials
 Leave changes in this checkout. Do not stage, commit, push, land, bake or edit other worktrees.
 Run appropriate small local checks only. The coordinator arranges the gate and integration after review.
 Time limit 30 minutes. Finish early with a checkpoint if the work needs another decision or more time.
-Your final report goes to the project board. Give done, evidence, remaining work, blockers and next action.
+Your final report goes to the user on the project board. Start with topic and ticket, then give three short
+lines labelled Change, Effect and Remaining in plain language. Mention an existing relevant ticket screenshot
+and whether it is the original request or a verified result. Then give evidence, blockers and next action.
 No secrets or raw terminal output. Brief from the board follows.
 """ + "\n".join(lines)
 

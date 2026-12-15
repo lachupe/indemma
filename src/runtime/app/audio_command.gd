@@ -12,8 +12,8 @@ const MUTES: Dictionary[String, Array] = {
 }
 const ABOUT: String = "#audio {play|loop|stop|list|volume|mute|unmute} ...: the sounds of the catalogue and the mix (#help sound: each)"
 const PAGES: Dictionary[String, String] = {
-	"play": "#audio {play} {ID}: the catalogue's sound ID once, on its bus (#audio {list} gives the ids)",
-	"loop": "#audio {loop} {ID}: the sound ID looping until #audio {stop} {ID}; up to 4 sounds can loop at once",
+	"play": "#audio {play} {ID}: the catalogue's sound ID once, on its bus (up to %d at once)" % CommandVoices.SHOTS,
+	"loop": "#audio {loop} {ID}: the sound ID looping until #audio {stop} {ID} (up to %d loops at once)" % CommandVoices.LOOPS,
 	"stop": "#audio {stop} {ID|all}: the sound ID stopped, or every sound a command started",
 	"list": "#audio {list} [{TEXT}]: the catalogue's ids (those holding TEXT), with what each is, whether it has a file and whether it sounds now",
 	"volume": "#audio {volume} {master|music|ambience|effects|notify} {0-100}: a volume, as Settings › Sound & Alerts sets it",
@@ -70,10 +70,18 @@ func start(voices: CommandVoices, rest: PackedStringArray, looped: bool) -> Repl
 	match voices.start(id, looped):
 		CommandVoices.Start.UNKNOWN:
 			return Reply.new("#audio %s: no sound %s in the catalogue (#audio {list} gives the ids)." % [verb, id], true)
+		CommandVoices.Start.ZONE:
+			return Reply.new("#audio %s: %s follows your area automatically." % [verb, id], true)
+		CommandVoices.Start.MISSING:
+			return Reply.new("#audio %s: cannot load %s." % [verb, id], true)
+		CommandVoices.Start.LOADING:
+			return Reply.new("#audio: loading %s." % id)
 		CommandVoices.Start.NO_FILE:
 			return Reply.new("#audio %s: %s has no sound file yet (%s)." % [verb, id, TypedRead.text(voices.sounds.entry(id), "status")], true)
 		CommandVoices.Start.FULL:
-			return Reply.new("#audio loop: up to %d sounds can loop at once and all %d loop now; each loops until #audio {stop} {ID}, so stop one first." % [CommandVoices.LOOPS, CommandVoices.LOOPS], true)
+			if not looped:
+				return Reply.new("#audio play: up to %d sounds can play at once." % CommandVoices.SHOTS, true)
+			return Reply.new("#audio loop: all %d loop slots are in use. Stop one with #audio {stop} {ID} first." % CommandVoices.LOOPS, true)
 		CommandVoices.Start.SILENT:
 			return Reply.new("#audio %s: sound is off in this run." % verb, true)
 	return Reply.new("#audio: %s %s." % [id, "loops" if looped else "plays"])
@@ -97,9 +105,18 @@ func listed(voices: CommandVoices, rest: PackedStringArray) -> Reply:
 		var entry: Dictionary = voices.sounds.entry(str(id))
 		if not wanted.is_empty() and not str(id).to_lower().contains(wanted) and not TypedRead.text(entry, "what").to_lower().contains(wanted):
 			continue
-		var file: String = "file" if not voices.sounds.files(str(id)).is_empty() else \
-			("by " + voices.sounds.playable(str(id)) if not voices.sounds.playable(str(id)).is_empty() else "no file")
+		var recording := voices.sounds.resolve(str(id), voices.engine.available)
+		var file: String = "no file"
+		match recording.kind:
+			SoundCatalogue.Recording.Kind.ZONE:
+				file = "automatic area music"
+			SoundCatalogue.Recording.Kind.MISSING:
+				file = "missing file"
+			SoundCatalogue.Recording.Kind.FILE:
+				file = "file" if recording.id == str(id) else "by " + recording.id
 		var now: String = ", looping" if voices.looping(str(id)) else ", playing" if voices.sounding(str(id)) else ""
+		if voices.loading(str(id)):
+			now = ", loading"
 		lines.append("%s: %s (%s, %s%s)" % [id, TypedRead.text(entry, "what"), TypedRead.text(entry, "status"), file, now])
 	if lines.is_empty():
 		return Reply.new("#audio list: no sound holds %s." % wanted, true)

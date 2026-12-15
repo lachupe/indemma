@@ -2,20 +2,21 @@ class_name LoopVoices
 extends Node
 
 class FileRead:
-	var path: String = ""
-	var slot: int = -1
+	var ticket: SoundEngine.Request
 	var task: int = -1
 	var stream: AudioStream = null
 
+var owner_engine: SoundEngine
 var fade: MusicFade = MusicFade.new()
 var voices: Array[AudioStreamPlayer] = []
-var pending: Array[String] = []
+var pending: Array[SoundEngine.Request] = []
 var starts: Array[float] = []
 var reads: Array[FileRead] = []
 var path_of: Callable
 var gain_of: Callable
 
 func _init(engine: SoundEngine, bus: StringName, label: String, paths: Callable, gains: Callable = Callable()) -> void:
+	owner_engine = engine
 	name = label
 	path_of = paths
 	gain_of = gains
@@ -23,7 +24,7 @@ func _init(engine: SoundEngine, bus: StringName, label: String, paths: Callable,
 		var voice: AudioStreamPlayer = engine.stream_voice(bus)
 		voice.name = "Voice%d" % index
 		voices.append(voice)
-		pending.append("")
+		pending.append(null)
 		starts.append(0.0)
 		add_child(voice)
 
@@ -45,22 +46,20 @@ func tick(delta: float, fade_seconds: float, scale: float, paused: bool) -> void
 
 func start(order: MusicFade.Order) -> void:
 	var path: String = str(path_of.call(order.key))
-	if path.is_empty():
-		fade.loaded(order.slot, false)
-		return
 	starts[order.slot] = order.at
-	pending[order.slot] = path
-	if path.begins_with("res://"):
-		KitLoad.late(path, arrived.bind(order.slot, path))
+	var ticket := owner_engine.request(order.key, path, arrived.bind(order.slot))
+	pending[order.slot] = ticket
+	if path.is_empty() or path.begins_with("res://"):
+		owner_engine.read_audio(ticket)
 		return
 	var read := FileRead.new()
-	read.path = path
-	read.slot = order.slot
+	read.ticket = ticket
 	read.task = Workers.start(LoopVoices.read_file.bind(read))
 	reads.append(read)
 
 static func read_file(read: FileRead) -> void:
-	read.stream = AudioStreamMP3.load_from_file(read.path)
+	if FileAccess.file_exists(read.ticket.path):
+		read.stream = AudioStreamMP3.load_from_file(read.ticket.path)
 
 func take_reads() -> void:
 	if reads.is_empty():
@@ -72,16 +71,11 @@ func take_reads() -> void:
 			continue
 		Workers.wait(read.task)
 		Workers.forget(read.task)
-		arrived(read.stream, read.slot, read.path)
+		read.ticket.finish(read.stream)
 	reads = out
 
-func arrived(got: Resource, index: int, path: String) -> void:
-	if pending[index] != path:
-		return
-	pending[index] = ""
-	begin(index, got as AudioStream)
-
-func begin(index: int, stream: AudioStream) -> void:
+func arrived(stream: AudioStream, index: int) -> void:
+	pending[index] = null
 	if stream == null:
 		fade.loaded(index, false)
 		return
@@ -96,10 +90,9 @@ func begin(index: int, stream: AudioStream) -> void:
 
 func stop(order: MusicFade.Order) -> void:
 	var voice: AudioStreamPlayer = voices[order.slot]
-	if not pending[order.slot].is_empty():
-		if pending[order.slot].begins_with("res://"):
-			KitLoad.release(pending[order.slot])
-		pending[order.slot] = ""
+	if pending[order.slot] != null:
+		pending[order.slot].cancel()
+		pending[order.slot] = null
 	elif voice.stream != null:
 		fade.keep(order.key, voice.get_playback_position())
 	voice.stop()

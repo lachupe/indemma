@@ -75,3 +75,13 @@ with adapter wake at 11:19:33 UTC. The session read all three requests and poste
 The status-systemd-gate-dec15 and land-status-rollout-dec15 job records confirm the correction and landing.
 Next action: use the coordinator journal for the exit result and the board for subsequent work.
 Unverified: no reboot performed. The shared checkout retains local image edits.
+
+## Follow-up · 2026-12-15 session landing reports
+
+The user requested “THis data has to be provided by the sessions themself, in a short prepared report form. For me.”
+and “May be provide a screenshot, if there is one available etc”. An atlas landing showed only a branch and hash.
+
+The Journal must show the author’s topic, ticket titles, change, effect and remaining work, and a labelled
+preview of a selected recorded picture. A combined landing retains each report. A missing report is explicit.
+A replaced screenshot, unrelated commit or draft must never be shown as evidence. Verify with
+`tests/test_status_reports.py` and the live atlas example on desktop and phone layouts.

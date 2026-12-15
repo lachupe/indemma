@@ -4,9 +4,10 @@ extends "res://tests/test_support.gd"
 var PATH: String = test_path("music-player-smoke.cfg")
 
 func run() -> void:
-	var map: MapCatalogue = made_up_catalogue({"1": {}, "2": {}, "3": {}})
+	var map: MapCatalogue = made_up_catalogue({"1": {}, "2": {}, "3": {}, "4": {}})
 	map.rooms["1"]["fields"]["area"] = ["the Shire"]
 	map.rooms["2"]["fields"]["area"] = ["Angmar"]
+	map.rooms["4"]["fields"]["area"] = ["Unrecorded area"]
 	check(MusicPlayer.track_of(map, "1") == "shire" and MusicPlayer.track_of(map, "3") == "" and MusicPlayer.track_of(map, "9") == "",
 		"an area's track is its key; a room with no area or not on the map has none")
 	await check_drawn(map)
@@ -58,6 +59,10 @@ func check_drawn(map: MapCatalogue) -> void:
 	contexts.body_view.view("2")
 	engine.music.tick(6.0)
 	check(voice_of(engine, "angmar") == null, "looking at another room changes no music")
+	check(engine.commands.start("music.zone", true) == CommandVoices.Start.ZONE, "a command cannot replace the area track")
+	await walk_to(engine, contexts, "4")
+	check(engine.music.track.fade.missing.has(MusicPlayer.track_of(map, "4")) and voice_of(engine, "shire") == shire,
+		"a missing area track settles and keeps the previous music")
 	await walk_to(engine, contexts, "2")
 	var angmar: AudioStreamPlayer = voice_of(engine, "angmar")
 	check(angmar != null and angmar.bus == SoundMix.MUSIC and is_equal_approx(angmar.volume_linear, 1.0) and voice_of(engine, "shire") == null,
