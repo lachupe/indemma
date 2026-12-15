@@ -655,6 +655,7 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
             branch = job.get("branch") or branches.get(job.get("folder"), "")
             one = item(kind_of(job.get("what", "") + " " + job["name"]), session, tickets_of(found, [branch], job.get("what", "")),
                        job["minutes"] / 60 + late, f"{job['name']}: {job.get('what', '')}", machine["machine"])
+            one["session_id"] = job.get("session", "")
             (waiting if job.get("waiting") else running).append(one)
         for line in machine.get("queue", []):
             said = queued.get(line.split()[0])
@@ -676,6 +677,7 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
                            age_hours(now, status_store.moment(event["at"]).timestamp()),
                            f"package {event['package']}" if event.get("package") else f"{event.get('branch', '')} {str(event.get('landed', ''))[:10]}",
                            event.get("machine", "")))
+        landed[-1]["session_id"] = event.get("session", "")
     return {"waiting": sorted(waiting, key=lambda i: -i["hours"]), "in progress": sorted(running, key=lambda i: -i["hours"]),
             "landed": landed}
 

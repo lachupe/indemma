@@ -148,6 +148,18 @@ request when they check in. The card shows the investigation status and update. 
 investigation. If the cause remains, report the blocker and next action. Closing the investigation alone does
 not clear a live condition.
 
+## Coordinator run history
+
+On the Arch service, open **Landings → Run log** beside a job or landing, or select a run ID under
+**Coordinator runs**. Each report shows the run state, the final response when available and timestamped
+board activity, including later updates from detached jobs. A finished run can leave a landing in progress.
+Use the landing commit to confirm completion. Links use the recorded session, package or commit.
+Older entries without that evidence have no link.
+
+The loopback service reads the local board checkout’s `.git/coordinator/<run>.result` and board events.
+Raw terminal logs in `.git/coordinator/<run>.log` stay on Arch and can contain sensitive command output.
+Run history is local to that checkout. Static snapshots and standalone preview servers omit it.
+
 ## The page
 
     tools/status.py open [--browser]                    serve it in the background if nothing listens, print the URL
