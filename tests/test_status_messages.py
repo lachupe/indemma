@@ -38,6 +38,31 @@ TOOLS = {"session": "s-tools", "name": "Tools", "role": "topic", "machine": "one
 OTHER = {"session": "s-other", "name": "Sounds", "role": "topic", "machine": "two"}
 
 
+class Requests(unittest.TestCase):
+    def test_only_sender_recipient_coordinator_or_user_can_resolve_a_request(self):
+        events = [message("action", "Tools", 5, request=True)]
+        def write(kind, fields, **kwargs):
+            value = fields(events)
+            events.append({"kind": kind, "at": ago(0), **value})
+            return events[-1]
+        with mock.patch.object(status_messages, "me", return_value=OTHER):
+            with self.assertRaises(ValueError):
+                status_messages.resolve("action", "done", write=write)
+        with mock.patch.object(status_messages, "me", return_value=TOOLS):
+            status_messages.resolve("action", "working", write=write)
+            self.assertEqual(len(status_messages.Messages(events).pending_requests()), 1)
+            status_messages.resolve("action", "done", write=write)
+            self.assertEqual(status_messages.Messages(events).pending_requests(), [])
+        self.assertEqual(len([e for e in events if e["kind"] == "message_state"]), 2)
+
+    def test_new_reply_raises_an_old_conversation_without_deleting_history(self):
+        events = [message("old", "Tools", 20), message("new", "Tools", 10),
+                  message("reply", "Tools", 1, parent="old", type="reply")]
+        threads = status_messages.Messages(events).threads()
+        self.assertEqual([entry["id"] for entry in threads], ["old", "new"])
+        self.assertEqual(threads[0]["responses"][0]["id"], "reply")
+
+
 class Reach(unittest.TestCase):
     def test_a_message_reaches_a_name_a_role_a_machine_and_everyone_but_not_its_sender(self):
         events = [message("a", "tools", 5), message("b", "TOPIC", 5), message("c", "one", 5), message("d", "all", 5),

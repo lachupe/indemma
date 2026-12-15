@@ -26,6 +26,7 @@ def read(path: Path) -> dict:
 
 def save(path: Path, value: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.chmod(0o700)
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(value, sort_keys=True) + "\n")
     temporary.chmod(0o600)
@@ -43,7 +44,10 @@ def configure(action: str, named: dict) -> int:
         if adapter == "command" and (not isinstance(command, list) or not command or
                                      not all(isinstance(word, str) and word for word in command)):
             raise ValueError("--command must be a JSON argument array; the prompt is passed on stdin")
-        config.update(enabled=True, adapter=adapter, command=command, assigned_at=status_store.stamp())
+        if adapter == "codex" and not shutil.which("codex"):
+            raise ValueError("Codex CLI is unavailable")
+        config.update(enabled=True, adapter=adapter, command=command, executable=shutil.which("codex") or "",
+                      assigned_at=status_store.stamp())
         save(target, config)
     elif action == "pause":
         config["enabled"] = False
@@ -81,7 +85,7 @@ def signals(events: list[dict], machines: list[dict]) -> list[str]:
 def command(config: dict, root: Path, result: Path) -> list[str]:
     if config["adapter"] == "command":
         return list(config["command"])
-    executable = shutil.which("codex")
+    executable = config.get("executable") or shutil.which("codex")
     if not executable:
         raise ValueError("Codex CLI is unavailable; configure a command adapter or install it")
     return [executable, "exec", "--sandbox", "danger-full-access", "-c", 'approval_policy="never"',
@@ -110,6 +114,7 @@ Finish with a concise outcome including landed SHAs, blockers and next action.
 def tick(root: Path, events: list[dict], machines: list[dict], now: float | None = None) -> dict:
     home = folder()
     home.mkdir(parents=True, exist_ok=True)
+    home.chmod(0o700)
     config = read(home / "config.json")
     if not config.get("enabled"):
         return {"state": "paused", "automatic_wake": False}
@@ -140,7 +145,16 @@ def tick(root: Path, events: list[dict], machines: list[dict], now: float | None
                 done = subprocess.run(command(config, root, result), input=prompt(root, inputs, state), text=True,
                                       stdout=output, stderr=subprocess.STDOUT, env=env, cwd=root, timeout=1200)
             success = done.returncode == 0
-            summary = result.read_text().strip() if result.is_file() else f"Adapter exited {done.returncode}; see run log."
+            if result.is_file():
+                summary = result.read_text().strip()
+            elif config["adapter"] == "command":
+                with open(log, "rb") as output:
+                    output.seek(0, 2)
+                    output.seek(max(0, output.tell() - 4000))
+                    summary = output.read().decode("utf-8", errors="replace").strip()
+                summary = summary or f"Adapter exited {done.returncode}; see run log."
+            else:
+                summary = f"Adapter exited {done.returncode}; see run log."
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
             success, summary = False, f"{type(error).__name__}: {error}"
         state.update(state="idle" if success else "failed", failed=not success, finished_at=status_store.stamp(),

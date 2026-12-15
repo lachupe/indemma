@@ -1,3 +1,4 @@
+import datetime
 import getpass
 import json
 import os
@@ -37,6 +38,8 @@ def health() -> dict:
         pid = 0
     if pid <= 0 or not data.get("start") or started(pid) != data["start"]:
         return {**data, "state": "offline", "message": "Board service process has stopped."}
+    if data.get("at") and status_store.now() - status_store.moment(data["at"]) > datetime.timedelta(minutes=3):
+        data.update(state="degraded", message="Board refresh is overdue; showing stored state.")
     import status_dispatch
     config = status_dispatch.read(status_dispatch.folder() / "config.json")
     run = status_dispatch.read(status_dispatch.folder() / "state.json")
@@ -120,7 +123,7 @@ def unit(root: Path, store: Path, executable: str, port: int = 8583) -> str:
         "[Unit]", "Description=Indemma status board", "After=network.target", "",
         "[Service]", "Type=simple", f"WorkingDirectory={quote(root)}",
         f"ExecStart={quote(executable)} {quote(root / 'tools/status.py')} serve --port={port}",
-        f"Environment={quote('INDEMMA_STATUS_REPO=' + str(store))}", "Environment=PYTHONUNBUFFERED=1",
+        f"Environment={quote('INDEMMA_STATUS_REPO=' + str(store))}", "Environment=PYTHONUNBUFFERED=1", f"Environment={quote('PATH=' + os.environ.get('PATH', os.defpath))}",
         "UnsetEnvironment=" + " ".join(IDENTITY_KEYS), "Restart=always", "RestartSec=3",
         "TimeoutStopSec=15", "", "[Install]", "WantedBy=default.target", ""])
 
