@@ -207,6 +207,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0068 — The active area round the figure is not bald](0068-active-area-not-bald.md) · accepted · land-cover, camera, dial
 - [0072 — One placer for cover and trees; every installation carries an amount from its words](0072-one-placer-amount-from-words.md) · accepted · land-cover, props, placement
 - [0074 — Dwarven floors: regular big squares for grand halls, an ashlar mix for lesser towns](0074-dwarven-floors-grand-and-common.md) · accepted · floors, culture, dwarves, art
+- [0385 — Judge town paving scale against people and buildings](0385-judge-town-paving-scale-against-people-and-buildings.md) · accepted · roads, art, cities
 - [0076 — Old country roads use round fieldstones; cut flagstones stay for places that ask](0076-round-fieldstone-country-roads.md) · accepted · roads, land-cover, art
 - [0211 — A room's words outrank its name for land and growth](0211-a-room-s-words-outrank-its-name-for-land-and-growth.md) · accepted · land-cover, readings, growth
 - [0212 — A fact the player sees has one writer; the registry names it](0212-a-fact-the-player-sees-has-one-writer-the-registry-names-it.md) · accepted · architecture, bake, tests, process
@@ -390,7 +391,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **agents**: 0160, 0206, 0253, 0371
 - **animation**: 0208
 - **architecture**: 0002, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0321, 0324, 0328, 0346, 0352, 0354, 0355, 0356, 0357, 0362
-- **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377
+- **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274, 0341
 - **audio**: 0213, 0272, 0274, 0276, 0380
 - **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362
@@ -403,7 +404,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **caves**: 0043, 0083, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229, 0247, 0249
 - **ceilings**: 0186, 0190
 - **channel**: 0201
-- **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384
+- **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385
 - **client**: 0223, 0272, 0302, 0304, 0305, 0309, 0333, 0338, 0359
 - **combat**: 0264, 0268, 0275, 0364
 - **communication**: 0030
@@ -485,7 +486,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **render**: 0242, 0243, 0269, 0292, 0298
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377
 - **repositories**: 0096, 0141, 0188
-- **roads**: 0076
+- **roads**: 0076, 0385
 - **roofs**: 0174, 0259, 0334, 0384
 - **rooms**: 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325, 0329, 0334, 0360, 0369, 0374, 0375
 - **scale**: 0069, 0089, 0091, 0157

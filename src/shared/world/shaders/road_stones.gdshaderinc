@@ -35,6 +35,8 @@ const int ROAD_STONES_ROCKS = 6;
 // fieldstones, round cobbles: irregular rounded stones of mixed sizes, packed with earth and moss between, each domed (the user,
 // 2026-11-17: "maybe we should try some more irregular round stones?"): an old road's, a country lane's cobbles
 const int ROAD_STONES_FIELD = 7;
+const int ROAD_STONES_STREET_FLAGS = 8;
+const float STREET_FLAG_RATIO = 0.58;
 
 // The stone of a town's street (sRGB): the one source both the rooms' street floors (terrain_body.gdshaderinc) and the land's way of
 // cut stone beside them (road_surface.gdshaderinc, COVER_ROAD_FLAGSTONES and COVER_ROAD_SETTS) lay, with the same stones at the same size,
@@ -52,8 +54,16 @@ float street_mottle(vec2 xz) {
 	return 0.9 + stones_noise(xz / 9.0 + vec2(0.29, 0.61)).r * 0.2;
 }
 
+bool road_stones_flags(int kind) {
+	return kind == ROAD_STONES_FLAGS || kind == ROAD_STONES_STREET_FLAGS;
+}
+
+float road_stone_unit(int kind) {
+	return kind == ROAD_STONES_STREET_FLAGS ? STREET_FLAG_RATIO : 1.0;
+}
+
 bool road_stones_in_courses(int kind) {
-	return kind == ROAD_STONES_FLAGS || kind == ROAD_STONES_COBBLES || kind == ROAD_STONES_LONG_SETTS;
+	return road_stones_flags(kind) || kind == ROAD_STONES_COBBLES || kind == ROAD_STONES_LONG_SETTS;
 }
 
 bool road_stones_domed(int kind) {
@@ -73,7 +83,7 @@ vec2 road_stone_size(int kind) {
 		: kind == ROAD_STONES_RANDOM_FLAGS ? vec2(0.52)
 		: kind == ROAD_STONES_GRAVEL ? vec2(0.085)
 		: kind == ROAD_STONES_ROCKS ? vec2(0.42)
-		: kind == ROAD_STONES_FIELD ? vec2(0.27) : vec2(0.64, 0.46);
+		: kind == ROAD_STONES_FIELD ? vec2(0.27) : vec2(0.64, 0.46) * road_stone_unit(kind);
 }
 
 // The size a stone reads at: the course's height, the lattice's cell; the look fades to its mean past a pixel of about twice it.
@@ -89,15 +99,15 @@ float road_stone_depth(int kind) {
 		: kind == ROAD_STONES_LONG_SETTS ? 0.065
 		: kind == ROAD_STONES_GRAVEL ? 0.03
 		: kind == ROAD_STONES_ROCKS ? 0.12
-		: kind == ROAD_STONES_FIELD ? 0.075 : 0.06;
+		: kind == ROAD_STONES_FIELD ? 0.075 : 0.06 * road_stone_unit(kind);
 }
 
-// The courses' line (y): bent along the way, slowly and a little more briskly, and each course its own height, so the setts' rows are no
-// ruled grid seen from above (the user: "the grid still reads regular"; roads-3, 2026-11-18: "less like a grid from above"). Monotonic
-// in y (its slope stays over 0.6), so every point has one course; the bends along x leave that alone.
 float road_course_y(vec2 xz, float course) {
-	return xz.y + course * (0.22 * sin(xz.y / course * 0.83 + 1.7) + 0.6 * sin(xz.x * 0.41 + 0.9 * sin(xz.x * 0.13))
-		+ 0.27 * sin(xz.x * 0.97 + 2.3 + 0.7 * sin(xz.y * 0.21)));
+	vec2 grid = xz / (course * vec2(4.5, 1.0));
+	vec2 f = fract(grid);
+	vec4 corners = lattice_hash(ivec2(floor(grid)));
+	vec2 offsets = mix(corners.xz, corners.yw, smoothstep(0.0, 1.0, f.x));
+	return xz.y + course * 0.42 * (mix(offsets.x, offsets.y, f.y) - 0.5);
 }
 
 // The joint at the start of stone `col` of course `row`, in stones' lengths from the lattice's own: each joint shifted on its own, so
@@ -153,11 +163,10 @@ ivec2 road_stone_cell(vec2 xz, int kind, out float len, out vec2 p) {
 		len = size.x;
 		return road_stone_scatter(kind == ROAD_STONES_FIELD ? road_field_point(xz) : xz, size.x, p, edge);
 	}
-	// the course: its own shift along and its stones' length (flagstones from about 0.45 to 0.85 units, setts less varied)
 	float cy = road_course_y(xz, size.y);
 	float row = floor(cy / size.y);
 	float rh = cell_hash(ivec2(int(row), 7919));
-	len = size.x * (kind == ROAD_STONES_FLAGS ? mix(0.72, 1.32, rh) : mix(0.82, 1.2, rh));
+	len = size.x * (road_stones_flags(kind) ? mix(0.72, 1.32, rh) : mix(0.82, 1.2, rh));
 	float along = xz.x + cell_hash(ivec2(int(row), 104729)) * len;
 	float col = floor(along / len);
 	float f = along / len - col;
@@ -195,12 +204,15 @@ struct RoadStone {
 // domed), rounded arrises, corners chipped, its outline a little ragged, some long flags split in two, deep joints filled with dirt and
 // moss (more by the wear), some stones cracked and a few gone. `wear`: x moss and grass in the joints, y a share cracked, z a share
 // gone. Gravel and rocks are domed stones in a bed of earth that stands a little higher than a paved joint.
-RoadStone road_stone_at(vec2 xz, int kind, vec3 wear, float pixel) {
+RoadStone road_stone_at(vec2 xz, int lay, vec3 wear, float world_pixel) {
 	RoadStone r;
+	float unit = road_stone_unit(lay);
+	int kind = lay == ROAD_STONES_STREET_FLAGS ? ROAD_STONES_FLAGS : lay;
+	float pixel = world_pixel / unit;
 	vec2 size = road_stone_size(kind);
 	bool courses = road_stones_in_courses(kind);
 	bool domed = road_stones_domed(kind);
-	float joint = kind == ROAD_STONES_COBBLES ? 0.022 : (kind == ROAD_STONES_LONG_SETTS ? 0.02 : 0.03);
+	float joint = courses ? (kind == ROAD_STONES_FLAGS ? 0.021 : 0.016) : 0.03;
 	float aa = max(pixel, 0.002) * 0.7;
 	float sd;
 	vec2 p;
@@ -209,11 +221,12 @@ RoadStone road_stone_at(vec2 xz, int kind, vec3 wear, float pixel) {
 	float fill = 0.1;
 	if (courses) {
 		float len;
-		id = road_stone_cell(xz, kind, len, p);
-		// some long flags split in two at their own place, so a course is no row of equal blocks
+		id = road_stone_cell(xz, lay, len, p);
+		p /= unit;
+		len /= unit;
 		float hs = cell_hash(id + ivec2(4049, 2711));
-		if (kind == ROAD_STONES_FLAGS && hs < 0.4) {
-			float cut = (fract(hs * 13.7) - 0.5) * 0.4 * len;
+		if (kind == ROAD_STONES_FLAGS && len > size.y * 1.35 && hs < 0.4) {
+			float cut = (fract(hs * 13.7) - 0.5) * (len - size.y);
 			bool left = p.x < cut;
 			float l2 = left ? (cut + len * 0.5) : (len * 0.5 - cut);
 			p.x -= left ? (cut - l2 * 0.5) : (cut + l2 * 0.5);
@@ -222,10 +235,11 @@ RoadStone road_stone_at(vec2 xz, int kind, vec3 wear, float pixel) {
 		}
 		float h1c = cell_hash(id + ivec2(3571, 0));
 		float h2c = cell_hash(id + ivec2(0, 6151));
-		// the stone in its cell: smaller than the cell by a joint that varies, shifted within it
-		b = vec2(len, size.y) * 0.5 - joint * 0.5 - vec2(h1c, h2c) * joint * 0.6;
-		p -= (vec2(h2c, h1c) - 0.5) * joint * 0.9;
-		float round_r = min((kind == ROAD_STONES_FLAGS ? 0.03 : 0.05) * mix(0.6, 1.6, fract(cell_hash(id) * 7.31)), min(b.x, b.y) * 0.9);
+		vec2 half_cell = vec2(len, size.y) * 0.5;
+		vec2 fit = vec2(h1c, h2c);
+		b = half_cell - joint * (0.55 + fit * 0.48);
+		p -= joint * ((fit.yx - 0.5) * 0.58 + (fract(fit * 13.7) - 0.5) * 0.74 * p.yx / half_cell.yx);
+		float round_r = min((kind == ROAD_STONES_FLAGS ? 0.048 : 0.055) * mix(0.6, 1.6, fract(hs * 7.31)), min(b.x, b.y) * 0.9);
 		vec2 q = abs(p) - b + round_r;
 		sd = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - round_r;
 	} else {
@@ -273,8 +287,8 @@ RoadStone road_stone_at(vec2 xz, int kind, vec3 wear, float pixel) {
 			sd = max(sd, (abs(p.x) + abs(p.y) - (b.x + b.y - chip)) * 0.7071);
 		}
 	}
-	// the outline a little ragged: the noise of the place (about a tenth of a unit), finer than a stone
-	sd += (stones_noise(xz / 0.9 + vec2(0.31, 0.77)).g - 0.5) * (kind == ROAD_STONES_GRAVEL ? 0.008 : (domed ? 0.018 : 0.026));
+	vec4 rubble = stones_noise(xz / 0.9 + vec2(0.31, 0.77));
+	sd += (rubble.g - 0.5) * (kind == ROAD_STONES_GRAVEL ? 0.008 : (domed ? 0.018 : 0.026));
 	float face = smoothstep(-aa, aa, -sd);
 	// the top: worn down from a dome (setts, pebbles) or flat with a tilt (flags), each stone at its own height
 	vec2 pn = p / max(b, vec2(0.01));
@@ -292,6 +306,9 @@ RoadStone road_stone_at(vec2 xz, int kind, vec3 wear, float pixel) {
 	// the surface's own wear: hollows a few tenths of a unit across
 	top -= stones_noise(xz / 1.3 + vec2(0.53, 0.19)).b * 0.12;
 	float wear_r = (domed ? 0.07 : 0.05) * mix(0.7, 1.4, h1) * (kind == ROAD_STONES_GRAVEL ? 0.4 : (kind == ROAD_STONES_FIELD ? 1.3 : 1.0));
+	if (courses) {
+		wear_r *= mix(0.53, 0.92, h0);
+	}
 	r.edge = smoothstep(0.0, wear_r, -sd);
 	fill += 0.08 * h1;
 	// the bed between scattered stones: packed earth, uneven
@@ -309,8 +326,20 @@ RoadStone road_stone_at(vec2 xz, int kind, vec3 wear, float pixel) {
 		h -= r.crack * 0.35;
 	}
 	if (kind != ROAD_STONES_GRAVEL && fract(h0 * 29.7) < wear.z * (kind == ROAD_STONES_FIELD ? 0.5 : 1.0)) {
-		face = 0.0;
-		h = fill * 0.8;
+		if (courses) {
+			float detail = 1.0 - smoothstep(0.012, 0.06, pixel);
+			vec2 fracture = vec2(h1 < 0.5 ? -1.0 : 1.0, h2 < 0.5 ? -1.0 : 1.0);
+			float lip = smoothstep(0.16, 0.78, dot(pn, fracture) + (rubble.r - 0.5) * 1.6);
+			float chips = mix(0.21, smoothstep(0.63, 0.82, rubble.a), detail);
+			float silt = mix(0.5, rubble.b, detail);
+			float fragments = r.edge * max(lip, chips * (0.52 + silt * 0.34));
+			h = fill + r.edge * (0.06 + 0.11 * silt) + fragments * 0.41;
+			face = fragments;
+			r.crack = 0.0;
+		} else {
+			face = 0.0;
+			h = fill * 0.8;
+		}
 	}
 	r.foot = (1.0 - smoothstep(0.0, 0.05, sd)) * (1.0 - face);
 	r.stone = face;
@@ -378,7 +407,8 @@ vec4 road_stones_look(vec2 xz, int kind, vec3 wear, float pixel, out vec2 slope)
 	bool scattered = road_stones_bedded(kind);
 	float tone = (scattered ? mix(0.82, 1.22, hsh.x) : mix(0.8, 1.16, hsh.x)) * (fract(hsh.y * 7.7) < 0.12 ? 0.82 : 1.0);
 	vec3 face = (kind == ROAD_STONES_FIELD ? mix(vec3(0.98, 0.97, 0.98), vec3(1.07, 1.0, 0.91), hsh.y) : mix(vec3(0.93, 0.98, 1.06), vec3(1.07, 1.0, 0.91), hsh.y)) * tone;
-	face *= mix(0.92, 1.07, stones_noise(xz / 0.35 + vec2(hsh.x, hsh.z)).a);
+	vec4 grain = stones_noise(xz / 0.35 + vec2(hsh.x, hsh.z));
+	face *= mix(0.92, 1.07, grain.a);
 	float lichen = smoothstep(0.62, 0.8, stones_noise(xz / 0.6 + hsh.zx * 3.0).r) * step(hsh.z, 0.35 + wear.x * 0.4)
 		* (kind == ROAD_STONES_GRAVEL ? 0.0 : 1.0);
 	face = mix(face, face * vec3(1.08, 1.06, 0.72), lichen * 0.7);
@@ -403,6 +433,11 @@ vec4 road_stones_look(vec2 xz, int kind, vec3 wear, float pixel, out vec2 slope)
 	dirt = mix(dirt, dirt * vec3(0.85, 1.12, 0.7), moss * (kind == ROAD_STONES_FIELD ? 1.0 : (scattered ? 0.5 : 0.0)));
 	if (!scattered) {
 		dirt = mix(dirt, vec3(0.56, 0.68, 0.38), moss);
+	}
+	if (road_stones_in_courses(kind)) {
+		float fines = grain.r;
+		dirt *= mix(0.84, 1.28, fines);
+		face = mix(face, dirt, (1.0 - r.edge) * (0.13 + 0.46 * fines));
 	}
 	vec3 c = mix(dirt, face, r.stone);
 	// ambient occlusion: low places darker, the joints most (in a bed: only the ring at a stone's foot, where the bed meets it)

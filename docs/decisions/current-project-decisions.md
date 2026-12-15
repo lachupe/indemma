@@ -227,6 +227,8 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
 - Players can rebind command line shortcuts and camera gestures. Starter files teach door commands and
   group chat. Players can import personal rules for all characters or just the current character.
   See [ADR 0359](../adr/0359-personal-rules-are-player-imports-and-starter-controls-are-editable.md).
+- Use smaller street flags. Judge scale against the same person and building at walking and playing distances
+  ([ADR 0385](../adr/0385-judge-town-paving-scale-against-people-and-buildings.md)).
 - The world should read as a living, hand-painted atlas. Group detail progressively with distance
   ([ADR 0373](../adr/0373-a-living-hand-painted-atlas-changes-artistic-treatment-with-viewing-di.md)).
   Keep the same 3D elevations, silhouettes, occlusion and picking throughout the blend

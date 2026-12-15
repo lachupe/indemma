@@ -17,7 +17,8 @@ const float GS_PAVING_JOINTS = 1.7;
 
 int road_stones_kind(int surface, int condition) {
 	return surface == COVER_ROAD_PAVED || surface == COVER_ROAD_COBBLES ? ROAD_STONES_FIELD
-		: surface == COVER_ROAD_FLAGSTONES || surface == COVER_ROAD_BROKEN || surface == COVER_ROAD_DWARVEN_TILES ? ROAD_STONES_FLAGS
+		: surface == COVER_ROAD_FLAGSTONES || surface == COVER_ROAD_BROKEN ? ROAD_STONES_STREET_FLAGS
+		: surface == COVER_ROAD_DWARVEN_TILES ? ROAD_STONES_FLAGS
 		: surface == COVER_ROAD_SETTS ? ROAD_STONES_COBBLES
 		: surface == COVER_ROAD_GRAVEL ? ROAD_STONES_GRAVEL
 		: surface == COVER_ROAD_STONY ? ROAD_STONES_ROCKS : ROAD_STONES_NONE;

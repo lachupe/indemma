@@ -402,7 +402,7 @@ vec3 cobbles(vec2 p, vec2 sp, int lay, vec3 colour, float pixel, out vec3 stones
 }
 // Flags on the floor of a town and indoors.
 vec3 paving(vec2 p, vec2 sp, vec3 colour, float pixel, out vec3 stones_out) {
-	return street_stones(p, sp, ROAD_STONES_FLAGS, STREET_WEAR, colour, pixel, stones_out);
+	return street_stones(p, sp, ROAD_STONES_STREET_FLAGS, STREET_WEAR, colour, pixel, stones_out);
 }
 // The dwarves' common floor (FEAT.313; ordinary towns, mines, outposts): cut slabs laid in courses of different heights (bands of DWARVEN_BAND units holding two, three or a tall and
 // a short course), each course its own slab length and offset (running bond), so large slabs lie beside small ones. Warm grey, each slab its
@@ -546,7 +546,7 @@ vec3 earth_floor(vec2 p, float pixel) {
 // in the holes and along the seams over broad patches -- Snake Alley (11549): "The paved street is quite broken and
 // covered with mud and rubbish".
 vec3 broken_paving(vec2 p, vec2 sp, vec3 colour, float pixel, out vec3 stones_out) {
-	vec3 stone = street_stones(p, sp, ROAD_STONES_FLAGS, BROKEN_WEAR, colour, pixel, stones_out);
+	vec3 stone = street_stones(p, sp, ROAD_STONES_STREET_FLAGS, BROKEN_WEAR, colour, pixel, stones_out);
 	vec3 mud = earth_floor(p * 1.4, pixel) * vec3(0.7, 0.67, 0.62);
 	// Mud lies in broad patches, deepest where a slab is gone; at a patch's edge it fills the joints first, low places before high.
 	float patch = smoothstep(0.42, 0.72, noise(p * 0.3 + 2.7) * 0.7 + noise(p * 1.1) * 0.3);
@@ -584,7 +584,7 @@ vec3 land(vec2 p, vec2 sp, vec3 color, int kind, float pixel, out vec3 stones_ou
 	} else if (kind == 3 && culture_floor == CULTURE_FLOOR_DWARVEN_GRAND) {
 		ground = mix(ground, dwarven_grand(p, pixel, stones_out), 0.88);
 	} else if (kind == 3) {
-		ground = paving(p, sp, street_stone_srgb(ROAD_STONES_FLAGS) * street_mottle(p), pixel, stones_out);
+		ground = paving(p, sp, street_stone_srgb(ROAD_STONES_STREET_FLAGS) * street_mottle(p), pixel, stones_out);
 	} else if (kind == 8) {
 		// A street of bare earth (GroundEdges.BARE_EARTH, FIX.116) as the rooms round it lay it: built_floor()'s earth.
 		ground = mix(ground, earth_floor(p, pixel), 0.55);
@@ -1417,7 +1417,7 @@ int street_lay(out float scale, out vec3 wear) {
 	wear = STREET_WEAR;
 	if (terrain_type == 3 && culture_floor == 0) {
 		if (floor_kind == 0) {
-			return ROAD_STONES_FLAGS;
+			return ROAD_STONES_STREET_FLAGS;
 		} else if (floor_kind == 4) {
 			return ROAD_STONES_COBBLES;
 		} else if (floor_kind == 5 || floor_kind == 6) {
@@ -1426,28 +1426,19 @@ int street_lay(out float scale, out vec3 wear) {
 			return ROAD_STONES_FLAGS;
 		} else if (floor_kind == 9) {
 			wear = BROKEN_WEAR;
-			return ROAD_STONES_FLAGS;
+			return ROAD_STONES_STREET_FLAGS;
 		}
 	}
 	return !floor_is_street() && any(greaterThan(road_styles, vec4(2.5))) && road_widths != vec4(0.0) ? road_cobbles_lay() : ROAD_STONES_NONE;
 }
-#if defined(LAND_FLOOR) && !defined(CLIFF) && CURRENT_RENDERER != RENDERER_COMPATIBILITY
-#define ROOM_GRAIN
-uniform bool floor_grain_on = false;
-uniform sampler2DArray gs_albedo_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
-uniform sampler2DArray gs_normal_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
-uniform vec4 earth_sample;
-uniform vec4 gravel_sample;
-uniform vec4 stone_sample;
-
-vec3 street_grain(float style, vec3 bed) {
+vec3 road_material_weights(float style, vec3 bed) {
 	if (style > 2.5) {
 		return floor_is_street() ? bed : vec3(0.0, 0.0, 1.0);
 	}
 	return style > 1.5 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
 }
 
-vec3 floor_grain() {
+vec3 floor_material_weights() {
 	if (terrain_type != 3 || culture_floor != 0) {
 		return vec3(0.0);
 	}
@@ -1459,6 +1450,15 @@ vec3 floor_grain() {
 	}
 	return vec3(0.0, 0.0, (floor_kind == 0 || floor_kind == 4 || floor_kind == 9) ? 1.0 : 0.0);
 }
+
+#if defined(LAND_FLOOR) && !defined(CLIFF) && CURRENT_RENDERER != RENDERER_COMPATIBILITY
+#define ROOM_GRAIN
+uniform bool floor_grain_on = false;
+uniform sampler2DArray gs_albedo_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+uniform sampler2DArray gs_normal_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+uniform vec4 earth_sample;
+uniform vec4 gravel_sample;
+uniform vec4 stone_sample;
 
 void floor_picture(vec2 at, vec2 dx, vec2 dy, vec4 picture, float tile, float amount, inout vec3 colour, inout vec2 detail) {
 	if (amount > 0.001) {
@@ -2062,9 +2062,6 @@ void fragment() {
 		nearest = road_line_field(real, p, map_origin, 8.0 * room_scale, road_widths, edge_widths, road_styles, road_offsets,
 			pixel, across, arm_width, style, ruts);
 	}
-	// Towards a side its road leaves by into a room that draws it in another style, the road goes over to that style
-	// (road_partner_styles): how much of the point is the other style's, none ROAD_STYLE_BLEND in from the side and
-	// half at it, where the room across is at half of this one's -- so both draw one road there.
 	float partner_style = style;
 	float partner_share = 0.0;
 	// Only a room with such a road at all works it out (the uniforms say): T8 (3c37d52) cost an Intel Xe iGPU 9.9 ms a
@@ -2090,15 +2087,21 @@ void fragment() {
 				partner_style = body_pick4(road_partner_styles, side);
 			}
 		}
-		partner_share = 0.5 * (1.0 - smoothstep(0.0, ROAD_STYLE_BLEND, in_from));
-		// A street's edge is clean and a track's ragged (road_line_ragged()): the edge goes over as the style does.
-		if (partner_share > 0.0 && (style > 2.5) != (partner_style > 2.5)) {
-			nearest += (road_line_ragged(p, partner_style, pixel) - road_line_ragged(p, style, pixel)) * partner_share;
+		if ((style > 2.5) != (partner_style > 2.5)) {
+			if (style > 2.5) {
+				float lip = 0.35 + 1.45 * road_noise(p * 0.92);
+				partner_share = 1.0 - smoothstep(0.0, lip + 0.85, in_from);
+				nearest += (road_line_ragged(p, partner_style, pixel) - road_line_ragged(p, style, pixel)) * partner_share;
+			}
+		} else {
+			partner_share = 0.5 * (1.0 - smoothstep(0.0, ROAD_STYLE_BLEND, in_from));
 		}
 	}
-	float edge_wobble = (road_fbm(p * 1.6, pixel) - 0.5) * 0.38 + (noise(p * 4.2) - 0.5) * 0.14;
-	float street_edge = 1.0 - smoothstep(-0.18, 0.14 + pixel * 1.5, nearest + edge_wobble);
-	float track_edge = 1.0 - smoothstep(-0.22, 0.24, nearest + edge_wobble * 0.85);
+	float shoulder = road_fbm(p * 1.6, pixel) - 0.5;
+	float edge_wobble = shoulder * 0.56 + (noise(p * 4.2) - 0.5) * 0.19;
+	float street_edge = 1.0 - smoothstep(-0.2, 0.19 + pixel * 1.5, nearest + edge_wobble);
+	float fringe = 0.36 + shoulder * 0.28;
+	float track_edge = 1.0 - smoothstep(-fringe, fringe + pixel, nearest + edge_wobble);
 	float road = style > 2.5 ? street_edge : track_edge;
 	if (partner_share > 0.0) {
 		road = mix(road, partner_style > 2.5 ? street_edge : track_edge, partner_share);
@@ -2144,22 +2147,23 @@ void fragment() {
 	road_water *= smoothstep(0.3, 0.8, cover.w) * road;
 	surface = mix(surface, surface * 0.42 + vec3(0.03, 0.04, 0.055), road_water * 0.82);
 	vec3 albedo = mix(ground, surface, road);
+	vec3 bed = floor_material_weights();
+	vec3 lane = road_material_weights(style, bed);
+	if (partner_share > 0.0) {
+		lane = mix(lane, road_material_weights(partner_style, bed), partner_share);
+	}
+	vec3 weights = mix(bed, lane, road);
+	float stone_height = mix(street_relief.z, road_relief.z, road);
 #ifdef ROOM_GRAIN
 	vec2 floor_slope = vec2(0.0);
 	if (ground_fine && floor_grain_on) {
 		vec2 grain_dx = dFdx(p);
 		vec2 grain_dy = dFdy(p);
 		float grain_share = (1.0 - smoothstep(0.035, 0.11, pixel)) * (1.0 - water_cover) * (1.0 - road_water);
-		vec3 bed = floor_grain();
-		vec3 lane = street_grain(style, bed);
-		if (partner_share > 0.0) {
-			lane = mix(lane, street_grain(partner_style, bed), partner_share);
-		}
-		vec3 grains = mix(bed, lane, road) * grain_share;
-		float top = mix(street_relief.z, road_relief.z, road);
+		vec3 grains = weights * grain_share;
 		floor_picture(p, grain_dx, grain_dy, earth_sample, 3.2, grains.x * 0.88, albedo, floor_slope);
 		floor_picture(p, grain_dx, grain_dy, gravel_sample, 2.6, grains.y * 0.88, albedo, floor_slope);
-		floor_picture(street_at, grain_dx, grain_dy, stone_sample, 1.8, grains.z * smoothstep(0.12, 0.56, top), albedo, floor_slope);
+		floor_picture(street_at, grain_dx, grain_dy, stone_sample, 1.8, grains.z * smoothstep(0.12, 0.56, stone_height), albedo, floor_slope);
 	}
 #endif
 	if (terrain_type == 3 && wall_grime_sides != vec4(0.0)) {
@@ -2173,6 +2177,8 @@ void fragment() {
 			}
 		}
 		float wall_grime = 1.0 - smoothstep(0.05, 1.35, nearest_wall + grime_wobble);
+		float silt = wall_grime * (0.32 + 0.4 * shoulder) * weights.z * (1.0 - smoothstep(0.18, 0.67, stone_height));
+		albedo = mix(albedo, vec3(0.32, 0.265, 0.19), silt);
 		albedo *= mix(vec3(1.0), vec3(0.76, 0.78, 0.73), wall_grime * 0.65);
 	}
 #ifdef CLIFF
@@ -2194,9 +2200,9 @@ void fragment() {
 	specular = mix(specular, 0.18, sea * open_water);
 	roughness = mix(roughness, 0.08, road_water);
 	specular = mix(specular, 0.55, road_water);
-	float stone_height = mix(street_relief.z, road_relief.z, road);
-	float crowns = smoothstep(0.72, 0.95, stone_height) * (1.0 - open_water);
-	roughness = mix(roughness, 0.58, crowns * 0.75);
+	float crowns = smoothstep(0.62, 0.94, stone_height) * (1.0 - open_water) * (1.0 - road_water);
+	float polish = crowns * weights.z;
+	roughness = mix(roughness, 0.67 - 0.19 * polish, crowns);
 	specular = mix(specular, 0.34, crowns);
 	float wet = cover.w * (1.0 - open_water);
 	float frost = cover.y;
@@ -2210,8 +2216,11 @@ void fragment() {
 			float hollow_pool = hollow * smoothstep(0.35, 0.85, wet) * smoothstep(0.32, 0.65, noise(p * 0.42 + vec2(5.3, 13.7))) * 0.38;
 			puddle = clamp(puddle + hollow_pool, 0.0, 1.0);
 		}
-		roughness = mix(mix(roughness, 0.36, wet), 0.04, puddle);
-		specular = mix(mix(specular, 0.46, wet), 0.72, puddle);
+		float damp = 0.36 + dot(weights, vec3(0.23, 0.17, 0.13)) - 0.27 * polish;
+		float wet_specular = 0.46 - dot(weights, vec3(0.16, 0.11, 0.1)) + 0.13 * polish;
+		float standing_water = max(puddle, road_water);
+		roughness = mix(mix(roughness, damp, wet), 0.04, standing_water);
+		specular = mix(mix(specular, wet_specular, wet), 0.72, standing_water);
 	}
 	if (frost > 0.001) {
 		roughness = mix(roughness, 0.7, frost * 0.5);
