@@ -11,7 +11,7 @@ import os
 import sys
 
 from bake.inputs import input_view
-from bake.inputs.portal_change import PLACEMENT
+from bake.inputs.portal_change import PLACEMENT, ROOM_APPEARANCE
 from bake.shared import manifest, paths, reads
 from bake.ways import way_pieces
 
@@ -58,7 +58,7 @@ def plan(tx, held, hand):
             return None
     for name in moved.get("room_fact", ()):
         fields = tx.changed_fields("room_fact", name, previous["room_fact"])
-        if name not in moved["layout_room"] or not fields or fields - {"look", "sides"}:
+        if name not in moved["layout_room"] or not fields or fields - ROOM_APPEARANCE:
             return None
     for kind in KEPT:
         if kind in moved and (moved[kind] != ["meta"] or tx.changed_fields(kind, "meta", previous[kind]) != {"reads"}):
@@ -73,9 +73,10 @@ def plan(tx, held, hand):
     return dict(world=world, frame=frame, room=rid, edges=edges, previous=hand, current=current)
 
 
-def same_shape(old, new):
+def same_shape(old, new, field=None):
     if isinstance(old, dict) and isinstance(new, dict):
-        return old.keys() - FINISH == new.keys() - FINISH and all(same_shape(old[k], new[k]) for k in old.keys() - FINISH)
+        finish = FINISH | {"tint"} if field == "kit_a" else FINISH
+        return old.keys() - finish == new.keys() - finish and all(same_shape(old[k], new[k], k) for k in old.keys() - finish)
     if isinstance(old, list) and isinstance(new, list):
         return len(old) == len(new) and all(same_shape(x, y) for x, y in zip(old, new))
     return old == new

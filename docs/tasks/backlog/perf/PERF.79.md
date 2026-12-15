@@ -274,3 +274,28 @@ as the step store. A diagnostic edit should leave the verdicts reusable. The fac
 point at the calculation. Jobs queue-geometry-diff, queue-geometry-house, queue-tower-return, queue-tile-proof,
 queue-tower-tiles, queue-rows-tower, queue-isolation-test and queue-scope-tests cover these changes. The last two
 passed 202 and 281 tests respectively, with overlapping coverage.
+
+## Edges after a house split, 2026-12-15
+
+The complete layout for room 101424 matched 32,052 pieces. The room's four closed walls changed their tint.
+A different wall family or geometry still requires the solver. Room tint fields and the near wall tint now travel
+with the local finishes. An unmodelled house can split without changing the model table. This requires a fixed
+portal with no model or inside record for any member before or after and unchanged unplaced exits.
+
+On the first undo the edge step requested 30,179 saved pieces for four rooms. Changing a fact link loaded the
+entire reads and facts tables to remove unreachable facts. Follow only the previous and current dependencies
+of the affected readers. Keep dependencies used by another reader outside this set, including indirect readers.
+The test removes a cycle and preserves the two facts still used from outside, with whole-table loads forbidden.
+
+Jobs queue-split-tower, queue-tower-edges and queue-split-complete measured the move with a pause for the tint
+and summary fix. Land 11.86 s, World 9.03 s, ways and seating three rooms apiece. Paint, cover and cave shell
+kept. Sides computed one frame and three storeys, but took 76.6 s including assembly. Tile production made one
+family and the packer rebuilt one tile. Verification reused 22 checks and ran four. Both layout files matched
+a whole export, 13 of 80 outputs changed and the manifest verified. The undo restored all 80 outputs. The
+subsequent receipt check noticed the new edge code being tested. Do not treat this split run as a single timing.
+
+Job queue-source-probes checked seven isolated source edits. Seating, side frames, tile packing, gates and
+verification logging affected only 8s, 7s, 8tp, 7v and 10 respectively. The driver affected 9. The prop queue
+affected props and 9. In queue-source-runs the logging edit reused all 26 verdicts in 5.6 seconds. The gate rule
+checked 13 sides. The prop counting rule ran all 30,058 calls and changed no outputs. Undo restored all 80 files
+and all 32 step receipts were reusable. Aggregate prop reporting still shares the room calculation's code scope.

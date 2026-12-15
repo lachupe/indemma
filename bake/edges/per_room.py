@@ -120,11 +120,16 @@ def decided_again(step, kept, tokens):
 
 
 def facts_of(step, kept, again, pieces):
+    roots = (token for (kind, _key), read in pieces.items() if kind == READS for token in read if token.startswith(FACT_TOKENS))
+    return reached_facts(step, kept, again, roots)
+
+
+def reached_facts(step, kept, again, roots):
     held = {token: fact for token, fact in kept.items() if token not in again}
     for token, (value, found) in step.facts.held.items():
         held[token_of(step, token)] = (value, read_of(step, found))
     reached = set()
-    ahead = [token for (kind, _key), read in pieces.items() if kind == READS for token in read if token.startswith(FACT_TOKENS)]
+    ahead = list(roots)
     while ahead:
         token = ahead.pop()
         if token in reached:

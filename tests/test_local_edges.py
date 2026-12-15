@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from bake import land_exports as exports
@@ -76,6 +77,25 @@ class PortalExports(unittest.TestCase):
             tx.put("ledge_course", "b", [1], "ways")
         self.assertIsNone(self.plan())
 
+    def test_only_the_near_wall_tint_can_change_with_the_finish(self):
+        old = dict(edge("stone"), kit_a={"tint": [1, 1, 1], "family": "worked"})
+        new = dict(edge("wood"), kit_a={"tint": [0.95, 1, 1], "family": "worked"})
+        self.assertTrue(exports.same_shape(old, new))
+        new["kit_a"]["family"] = "rough"
+        self.assertFalse(exports.same_shape(old, new))
+        self.assertFalse(exports.same_shape({"kit_b": {"tint": [1]}}, {"kit_b": {"tint": [2]}}))
+
+    def test_a_house_split_without_a_model_preserves_the_summary(self):
+        from bake.edges import per_room as units, queued
+        step = SimpleNamespace(catalogue=SimpleNamespace(keys={"a": "x", "b": "y"}),
+                               layout=SimpleNamespace(frame_of=lambda rid: "portal"))
+        row = dict(unplaced=[], house=dict(key="a", record={}, inside=[]))
+        before = {(units.FRAME, "portal"): frame(1), (units.ROOM, "x"): row, (units.ROOM, "y"): row}
+        after = {(units.ROOM, "y"): dict(row, house=dict(row["house"], key="b"))}
+        self.assertTrue(queued.same_summary(step, before, after, ["b"]))
+        after[units.ROOM, "y"]["house"]["record"] = {"model": "mill"}
+        self.assertFalse(queued.same_summary(step, before, after, ["b"]))
+
     def test_shape_or_other_frame_member_requires_solver(self):
         base = {"frames": {"portal": frame(1)}, "edges": [edge("stone")]}
         for key in ("member", "level", "wall"):
@@ -87,3 +107,24 @@ class PortalExports(unittest.TestCase):
             if key == "wall":
                 table["edges"][0]["kind"] = "open"
             self.assertFalse(exports.refresh(self.store.reader(), table, self.plan(), {"a:west": 0}, {}))
+
+    def test_retiring_fact_links_keeps_external_users_and_removes_unreachable_cycles(self):
+        from bake.edges import per_room as units, queued, transform_edges
+        from bake.room_rules.room_facts import reads
+        keys = {rid: rid for rid in "abcde"}
+        step = SimpleNamespace(catalogue=SimpleNamespace(keys=keys, ids=keys), facts=SimpleNamespace(held={}))
+        a, b, c, d, e = (reads.fact_token(key, "sky") for key in keys)
+        with self.store.tx() as tx:
+            for key, dependencies in zip(keys, ([b, c, d], [a], [], [], [c])):
+                tx.put(units.FACTS, key, {"sky": [True, dependencies]}, "edges")
+            tx.put(units.READS, "old", [a], "edges")
+            tx.put(units.READS, "other", [d, e], "edges")
+            tx.refresh_index(units.FACTS, queued.dependencies)
+            tx.refresh_index(units.READS, iter)
+        with self.store.tx() as tx, patch.object(store.Tx, "all", side_effect=AssertionError):
+            previous = transform_edges.Previous(tx, True)
+            owners = {(units.READS, "old")}
+            updated = queued.changed_facts(step, previous, set(), {}, owners)
+            self.assertEqual(set(updated), {(units.FACTS, "c"), (units.FACTS, "d")})
+            self.assertEqual({key for kind, key in owners if kind == units.FACTS}, set("abcd"))
+            self.assertNotIn((units.READS, "other"), previous)
