@@ -75,7 +75,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.538](docs/tasks/backlog/fixes/FIX.538.md) Remove the rock plinth under way-in pieces: the bake seats every piece, the game adds no foot (open, P1)
 - [FIX.570](docs/tasks/backlog/fixes/FIX.570.md) Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white bould… (open, P1)
 
-Showing 66 of 188. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 189. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3343 records; blocked=2; done=1989; needs-review=3; needs-verification=147; open=956; parked=20; superseded=226.
-Accounting: 3344 records; blocked=2; done=1989; needs-review=3; needs-verification=148; open=956; parked=20; superseded=226.
+Accounting: 3345 records; blocked=2; done=1989; needs-review=3; needs-verification=148; open=957; parked=20; superseded=226.
