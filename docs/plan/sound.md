@@ -36,7 +36,7 @@ match `1077bc3bf4`. Checks used synthetic events, headless Godot and local packs
 | [FIX.1163 · World direction](../tasks/backlog/fixes/FIX.1163.md) | Keep authored bearings, align room hearing, distance, streaming and reverb. |
 | [FIX.1164 · Scheduled playback](../tasks/backlog/fixes/FIX.1164.md) | Cancel before start, expire on time and reset cooldowns. |
 | [FIX.1165 · Test ownership](../tasks/backlog/fixes/FIX.1165.md) | Free listeners before captured context and check engine logs. |
-| [FIX.1166 · Pack coverage and mix](../tasks/backlog/fixes/FIX.1166.md) | Report playable coverage, measure the combined output and run the listening route. |
+| [FIX.1166 · Pack coverage and mix](../tasks/backlog/fixes/FIX.1166.md) | Installed audit and offline measurements complete. Listen to the saved stereo route before tuning. |
 
 Existing work continues under FEAT.528 (strip, ADR 0276), FEAT.550 (actions, doors, levels, death and UI),
 FEAT.564 (place loops and point duplication), FEAT.553 (stingers, weather, seasons and switches),
@@ -144,9 +144,33 @@ Sources · `src/runtime/audio/point_sounds.gd:154–185,197–223,340–382,414�
 
 Integrated loudness measured with the project's FFmpeg EBU R128 helper gave the following results. The 12 base and weather files measured −32.2 to −32.0 LUFS, the ten activity files −32.3 to −32.0 LUFS, and the 43 zone tracks −17.9 to −14.3 LUFS. Their medians were −32.1, −32.1 and −14.3 LUFS respectively. The squared slider curve applies −12.0 dB to music at 50% and −8.9 dB to ambience at 60%. This gives roughly 14.6 dB difference between a median music track and a single full-strength base loop. Master scales both equally. Place-specific trims lower the activity layer further.
 
-That is a potential masking problem. The estimate comes from individual files. The combined game output still needs listening and measurement. The effects pipeline uses different peak ceilings for each family and pitch variation for repeated sounds. Peak consistency does not guarantee equal perceived loudness. The street, shop and inn loops contain recognisable events at fixed offsets and repeat every 24 seconds.
+That is a potential masking problem. The estimate comes from individual files. The offline measurement follows below. Listening remains open. The effects pipeline uses different peak ceilings for each family and pitch variation for repeated sounds. Peak consistency does not guarantee equal perceived loudness. The street, shop and inn loops contain recognisable events at fixed offsets and repeat every 24 seconds.
 
 Use a short offline listening route before changing defaults. Compare a quiet field with music on and off, a turn beside water, a street to a smithy through a door, and a cave fight with a tell and incoming spell. Stay in the same shop for several loops. Check direction, speech-like cues, repetitive transients and whether the background masks footsteps. If music dominates, try a music trim first and preserve player settings. Move conspicuous recurring events into the existing occasional sound scheduler where repetition is distracting.
+
+### FIX.1166 · Installed pack and offline mix, 15 December 2026
+
+Run `python3 tools/sound_coverage.py` from an imported checkout with the sounds and zones packs installed. The JSON report groups catalogue IDs by what Godot can actually load. An unavailable take fails the audit even if a different take or fallback plays. It checks release membership, pack licence files, catalogue metadata, recipe sources, import descriptors, source and imported checksums, and stream length. It compares the compiled table with its readings when present. It does not rebuild the recordings or establish rights. [ADR 0274](../adr/0274-the-zone-music-ships-under-cc-by-sa-4-0-in-the-base-release-while-alph.md) still limits music distribution to alpha.
+
+The installed packs passed for 271 referenced Ogg files and 43 zone tracks. Of 207 IDs, 153 played directly, 12 used a fallback, 36 remain planned, three have skill replacements, two are deliberately silent, one selects music dynamically and none lacked a promised recording. The replacements are bash, backstab and flee. A miss already has its swing and hunger would repeat every tick. Neither needs another cue by default. All 110 explicit event keys, 21 bed stinger references and 781 place assignments reached recordings. This measures file availability, not event delivery.
+
+**Outside the catalogue.** The checkout also contained 26 Ogg files with no current recipe or catalogue reference. They include 14 voice, nine spell, two mob and one skill take. The [earlier selection](../tasks/backlog/features/FEAT.532.md) explicitly retired force 3 and travel 2 and 3. The audit lists these files separately. Do not reconnect them or infer that every install includes them. Any store cleanup needs a comparison with the release contents first.
+
+The earlier assignment gaps remain. Of 11,920 points, 9,866 play directly, 153 use fallbacks and 1,901 await content. Rustling, echoes and voices account for 1,499 of the latter. Of 30,001 base assignments, 25,184 play directly, 1,481 use fallbacks and 3,336 await indoor or inn tone. The 2,717 room keys without a playable assignment can still have other sound. These counts describe the checked table only.
+
+**Replay.** Add `--route EMPTY_FOLDER` to the command above with FFmpeg installed. Allow about three minutes. Keep the output local. Listen to `Master.wav` in stereo, then compare the four channel WAVs. The report gives the time windows in seconds and each window's integrated LUFS and true peak in dBTP. A null result means digital silence. These are simultaneous measurements on Godot's audio buses after effects and their own volume settings. Only Master includes the master volume. The route uses made rooms, the shipped terrain table and recordings, default nonpersistent settings, a fixed random seed and a direct start of the Bree track at full fade gain. It exercises the mixer without a live character or a music crossfade.
+
+| Seconds | Listen for | Measured on the offline route |
+|---|---|---|
+| 0–12 | Field alone, then music from 6 s | Master went from −48.3 to −37.0 LUFS. In the music window the track exceeded ambience by 11.8 LU. |
+| 12–16 | Eight grass steps | Music −33.5, World −49.5 LUFS. Individual half-second steps ranged from −50.4 to −48.3 LUFS. Check whether the attack survives the music. |
+| 16–24 | Turn halfway beside running water | Ambience channel RMS favoured the right by 5.2 dB before the turn and the left by 5.1 dB after. |
+| 24–48 | Street, closed door, open at 38 s, walk in at 43 s | Ambience settled to silence behind the shut door, then −56.1 LUFS next door and −42.3 inside. The music was 30.8 LU above the adjacent smithy. |
+| 48–62 | Cave fight, three incoming spells, tell at the second impact | In the tell window Notify was −34.9 and World −22.6 LUFS. The tell reaches the mix. Check whether it stands out. |
+| 62–139 | Shop with music stopped | Three settled 24 s cycles each measured −51.1 LUFS on Master with −28.9 dBTP. Mono waveform correlation exceeded 0.999 across cycles. The strongest transient recurred near 78.6, 102.6 and 126.6 s. |
+| 139–153 | Return to the field, then a forced bird stinger at 145 s | Master measured −44.6 LUFS in the bird window. The probe forces the scheduled call due to isolate its level. |
+
+The full route measured −32.9 LUFS with a −16.3 dBTP maximum. This one route showed room for peaks and potential masking at default settings. It cannot establish how the balance sounds across tracks or how distracting a repeating latch is. **Listening by ear remains open.** Keep player settings and defaults unchanged until that check. FEAT.553 owns ambient calls and FEAT.564 owns the place recordings. Keep any later changes to repeating details coordinated with both.
 
 ## Reliability and maintenance
 

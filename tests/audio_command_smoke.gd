@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Coverage = preload("res://tools/sound_coverage.gd")
+
 class AudioWarnings extends Logger:
 	var count: int = 0
 
@@ -32,6 +34,7 @@ const SOUNDS: Dictionary = {
 }
 
 func run() -> void:
+	check_coverage()
 	check_arguments()
 	check_pages()
 	await check_play_and_loops()
@@ -42,6 +45,25 @@ func run() -> void:
 	await check_action()
 	await check_silent()
 	end_test(0)
+
+func check_coverage() -> void:
+	var rows := SOUNDS.duplicate(true)
+	rows["bed.hills"]["files"].append("beds/absent.ogg")
+	rows["weather.storm"]["files"] = ["beds/missing.ogg"]
+	rows["music.zone"] = {"bus": "music", "dynamic": "zone"}
+	rows["old"] = {"bus": "world", "status": "superseded"}
+	rows["quiet"] = {"bus": "world", "status": "silent"}
+	var usable := func(path: String) -> bool: return path.get_file() not in ["cave.ogg", "absent.ogg", "missing.ogg"]
+	var issues := PackedStringArray()
+	var report := Coverage.inspect_pack(SoundCatalogue.new(rows), usable, issues)
+	check(report["bed.hills"]["kind"] == "direct" and report["bed.cave"]["kind"] == "missing",
+		"a surviving take plays but a lost last take is missing")
+	check(report["weather.storm"] == {"kind": "fallback", "plays": "weather.rain"},
+		"coverage follows the installed fallback after a missing file")
+	check(report["music.zone"]["kind"] == "dynamic" and report["note.hungry"]["kind"] == "planned"
+		and report["old"]["kind"] == "superseded" and report["quiet"]["kind"] == "silent",
+		"inactive, planned and dynamic ids are distinct")
+	check(issues.size() == 4, "all three lost takes and the one unplayable id are reported")
 
 func made(silent: bool) -> Array:
 	var contexts := Contexts.new()
