@@ -4,14 +4,16 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 1, package 0, baking 0, shots 143, live 7, user 0 (152 in flight).
+Counts: fixing 1, gate 3, package 0, baking 0, shots 143, live 7, user 0 (154 in flight).
 
 ## fixing (1) — a worker is on it
 
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — bake/queue-followup-1215 — Bake reshaping is testing the reach of isolated one-room edits on different frames with PERF.79.
 
-## gate (1) — branch waiting for or in the quick gate
+## gate (3) — branch waiting for or in the quick gate
 
+- [FEAT.627](../../docs/tasks/backlog/features/FEAT.627.md) Reconcile ticket assignments in the status service and return failed… (open, P1) — fix/reconcile-handoff-dec15 — no note
+- [FEAT.629](../../docs/tasks/backlog/features/FEAT.629.md) Fine ground in local spaces — scanned materials on paths and paving,… (open, P2) — feat/ground-material-dec15 — no note
 - [FIX.1171](../../docs/tasks/backlog/fixes/FIX.1171.md) Prevent import cache cleanup from interrupting active landing bakes (open, P2) — fix/cache-bake-guard-dec15 — no note
 
 ## package (0) — gated, waiting for the next landing package
