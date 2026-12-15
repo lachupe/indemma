@@ -14,6 +14,7 @@ landed: "9ca51ad1bf29 2026-12-15"
 stage: "shots"
 branch: "coord/1095-1215"
 stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1095 --session=ID \u00b7 Verifier \u00b7 visual \u00b7 The east rock door fits the falls in 12353 and the pictured West-gate in 14967 retains its opening and face. \u00b7 capture --queue"
+implementers: ["1fad1507-6854-5983-b851-e93746d39bdd", "coordinator-1417f3c6c2d2"]
 ---
 
 # FIX.1095 — A found rock door's face is sized from the West-gate, not its own doorway (12353 Glanduin falls, MAPEDIT.465)
