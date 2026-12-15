@@ -691,13 +691,21 @@ func foe_view(view: EntityView) -> EntityView:
 	return occupants.view_of(foe) if foe >= 0 else null
 
 func play_fx(cue: String, facts: Dictionary = {}) -> FxCue:
-	var given: Variant = facts.get("caster", null)
-	var caster: EntityView = given as EntityView if is_instance_valid(given) and given is EntityView else null
-	var who: String = str(facts.get("who", ""))
+	var caster: EntityView = FxPlayer.figure_of(facts.get("caster"))
+	var target: EntityView = FxPlayer.figure_of(facts.get("target"))
+	var who: String = TypedRead.text(facts, "who")
+	var target_name: String = TypedRead.text(facts, "target_name")
 	var said: Dictionary = facts.duplicate()
+	if caster != null or not who.is_empty():
+		said["caster_is_player"] = is_player(caster, who)
+	if target != null or not target_name.is_empty():
+		said["target_is_player"] = is_player(target, target_name)
 	said["voice"] = voices.of(caster, who)
-	said["strained"] = _strained and fx.is_player(caster, who)
+	said["strained"] = _strained and TypedRead.flag(said, "caster_is_player")
 	return fx.play(cue, said)
+
+func is_player(view: EntityView, who: String) -> bool:
+	return (view != null and view == actor) or CombatFeed.is_you(who)
 
 func on_cast(event: Dictionary) -> void:
 	var name: String = str(event.get("actor", ""))
@@ -706,7 +714,7 @@ func on_cast(event: Dictionary) -> void:
 		on_unseen_cast(name, event)
 		return
 	var key: int = view.get_instance_id()
-	var own: bool = fx.is_player(view, name)
+	var own: bool = is_player(view, name)
 	match str(event.get("phase", "")):
 		"started":
 			if own:

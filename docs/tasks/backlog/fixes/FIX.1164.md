@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/sound-pool-dec15"
 ---
 
 # FIX.1164 — Sound: Cancel delayed voices and expire them on schedule
@@ -35,4 +37,7 @@ A cancelled delayed gather still started. Delay was added twice to the lifetime.
 ## Handoff / resume
 
 15 December 2026 CET · Reviewed on the audio paths shared with `1077bc3bf4`.
-Open for implementation. Next action for Sound is to reproduce the acceptance cases above in the named checks.
+ShotVoices schedules starts and deadlines on one clock. It drops a cancelled reservation immediately,
+tracks cooldowns separately from pending voices and clears both on stop. New tests cross the start and end
+in one tick, cancel a staggered gather and replace a pending lower-priority copy.
+The combat audio smoke passed 106 checks. Next action is the combined gate and coordinator handoff. Live listening remains open.

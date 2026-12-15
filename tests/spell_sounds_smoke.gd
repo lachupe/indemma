@@ -99,7 +99,7 @@ func kill_order_checks() -> void:
 	var heard: Array[Dictionary] = []
 	listen(fx, heard)
 	var now: float = Time.get_ticks_msec() / 1000.0
-	fx.play(FxPlayer.spell_cue("lightning bolt"), {"caster": man, "target": orc, "lands_at": now + 0.3})
+	director.play_fx(FxPlayer.spell_cue("lightning bolt"), {"caster": man, "target": orc, "lands_at": now + 0.3})
 	fx.slain(orc, now + 0.1)
 	fx.advance(now + 3.0)
 	check(phases_of(heard) == PackedStringArray(["spell/lightning bolt:carrier", "spell/lightning bolt:impact",

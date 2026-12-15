@@ -180,21 +180,17 @@ func live_shows() -> Array[FxShow]:
 			found.append(show)
 	return found
 
-func is_player(view: EntityView, who: String) -> bool:
-	return (view != null and view == player) or CombatFeed.is_you(who)
-
 func play(cue: String, facts: Dictionary = {}) -> FxCue:
 	var now: float = clock.call()
 	played[cue] = int(played.get(cue, 0)) + 1
 	var record := FxCue.new()
 	record.cue = cue
 	record.opening = opening_of(cue)
-	record.caster = _figure(facts.get("caster", null))
-	record.target = _figure(facts.get("target", null))
+	record.caster = figure_of(facts.get("caster", null))
+	record.target = figure_of(facts.get("target", null))
 	record.seen_caster = record.caster != null
 	record.point = facts.get("point", null)
 	var who: String = TypedRead.text(facts, "who")
-	var target_name: String = TypedRead.text(facts, "target_name")
 	record.holder = _holder(record.caster, who)
 	record.lands_at = float(facts.get("lands_at", now))
 	record.window = float(FxShow.AFTER.get(look_of(cue), PLAIN_AFTER))
@@ -204,10 +200,9 @@ func play(cue: String, facts: Dictionary = {}) -> FxCue:
 	_serial += 1
 	record.serial = _serial
 	record.facts = Spells.identity(spell)
-	if record.caster != null or not who.is_empty():
-		record.facts["caster_is_player"] = is_player(record.caster, who)
-	if record.target != null or not target_name.is_empty():
-		record.facts["target_is_player"] = is_player(record.target, target_name)
+	for role: String in ["caster_is_player", "target_is_player"]:
+		if facts.has(role):
+			record.facts[role] = TypedRead.flag(facts, role)
 	record.facts.merge({"lands_at": record.lands_at, "serial": record.serial, "carried": record.opening == &"carrier",
 		"voice": TypedRead.text(facts, "voice", CasterVoice.PLAIN),
 		"strained": bool(facts.get("strained", false))})
@@ -269,7 +264,7 @@ func _draw(record: FxCue, now: float) -> FxShow:
 	return show
 
 func let_go(view: EntityView, at_once: bool = false, who: String = "") -> void:
-	_release_held(_holder(_figure(view), who), at_once)
+	_release_held(_holder(figure_of(view), who), at_once)
 
 func _release_held(holder: String, at_once: bool) -> void:
 	if holder.is_empty():
@@ -287,7 +282,7 @@ func _release_held(holder: String, at_once: bool) -> void:
 	_end(record)
 
 func holding(view: EntityView, who: String = "") -> bool:
-	var record: FxCue = _held.get(_holder(_figure(view), who), null)
+	var record: FxCue = _held.get(_holder(figure_of(view), who), null)
 	return record != null and record.live
 
 func _stop_shows() -> void:
@@ -357,7 +352,7 @@ func play_every(view: EntityView) -> void:
 		play(cue, facts)
 		most = saved
 
-static func _figure(given: Variant) -> EntityView:
+static func figure_of(given: Variant) -> EntityView:
 	return given as EntityView if is_instance_valid(given) and given is EntityView else null
 
 func _priority(caster: EntityView, target: EntityView) -> int:

@@ -68,7 +68,7 @@ func ids(made: Array[ShotVoices.Shot]) -> PackedStringArray:
 
 func sounding(engine: SoundEngine, id: String) -> bool:
 	for voice: ShotVoices.Voice in engine.shots.voices():
-		if voice.shot != null and voice.shot.id == id and voice.left > ShotVoices.FADE:
+		if voice.shot != null and voice.shot.id == id and voice.ends_at > engine.shots.clock + ShotVoices.FADE:
 			return true
 	return false
 

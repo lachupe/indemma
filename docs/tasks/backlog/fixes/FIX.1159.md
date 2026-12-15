@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/sound-pool-dec15"
 ---
 
 # FIX.1159 — Sound: Protect tells and alerts from inaudible or lower priority effects
@@ -35,4 +37,8 @@ Four muted effects consumed all centred slots and rejected a tell. Range is chec
 ## Handoff / resume
 
 15 December 2026 CET · Reviewed on the audio paths shared with `1077bc3bf4`.
-Open for implementation. Next action for Sound is to reproduce the acceptance cases above in the named checks.
+ShotVoices uses SoundMix levels to reject inaudible requests and free muted channels.
+NotifySounds and UiSounds mark tells and critical alerts as urgent. The pool compares urgency before rank
+and keeps the existing limits. At an ID cap it can replace a weaker copy across the two pools.
+The regression cases cover muted and saturated playback, actual Notify routing, distance and a player parry.
+The combat audio smoke passed 106 checks. Next action is the combined gate and coordinator handoff. Live listening remains open.

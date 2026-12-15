@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "fix/sound-spell-roles-dec15"
+branch: "fix/sound-pool-dec15"
 ---
 
 # FIX.1158 — Sound: keep the caster and target distinct for incoming spell direction and impact
@@ -41,4 +41,5 @@ The cue now carries independent roles, position availability and whether it flew
 those facts without querying a player node or retaining a second history of projectiles.
 Incoming hits carry a thump. Self casts and beneficial affects do not. Unknown origins stay centred.
 The spell shots smoke passed 108 checks including ten combat-feed cases in full and off modes.
-Next action is the branch gate and coordinator handoff. Live listening remains unverified.
+The ownership check caught a CombatFeed reference in FxPlayer. CombatDirector now supplies both
+roles and the effects layer only carries them. All 30 ownership tests passed after the move. Repeat the gate with the playback changes. Live listening remains unverified.
