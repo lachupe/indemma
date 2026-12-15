@@ -99,6 +99,7 @@
     "bake.inputs.hand_receipts",
     "bake.inputs.ingest",
     "bake.inputs.input_view",
+    "bake.inputs.portal_change",
     "bake.inputs.instance_types",
     "bake.inputs.landform_facts",
     "bake.inputs.layout_members",
@@ -920,6 +921,7 @@
     "bake.ways.gate_pieces",
     "bake.ways.kinds",
     "bake.ways.land_ways",
+    "bake.ways.portal",
     "bake.ways.plate_fit",
     "bake.ways.ground_asks",
     "bake.ways.inside_stand",
@@ -967,6 +969,8 @@
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
     "bake.props.kinds": "the props piece kind a way's room is woken by",
     "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
+    "bake.layout_rooms.portal_move": "the same isolated storey geometry that made the dry layout pieces",
+    "bake.rooms.transform_rooms": "world_of reads the current room rules on the stored dry layout",
     "bake.layout_rooms.solve": "land_step: share placement and vertical seating with the dry layout without importing its producer",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
     "bake.people.people_pieces": "rows_of, doc_of: the people pieces read from the store instead of people.json"
@@ -1312,6 +1316,28 @@
       "data/props/way_shapes.json"
      ]
     },
+    "side_index": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "bake.world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
+     ]
+    },
+    "side_index_view": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ],
+     "callers": [
+      "bake.world_bake"
+     ],
+     "data": [
+      "data/props/way_shapes.json"
+     ]
+    },
     "side_census": {
      "python": [
       "bake.side_pieces.side_pieces"
@@ -1514,6 +1540,7 @@
     "bake.layout.land_layout",
     "bake.layout.layout_rows",
     "bake.layout.room_rows",
+    "bake.layout.portal_export",
     "bake.layout.transform_layout"
    ],
    "imports": {
@@ -1556,7 +1583,8 @@
   },
   "ground_owners": {
    "modules": [
-    "bake.ground_owners.ground_owners"
+    "bake.ground_owners.ground_owners",
+    "bake.ground_owners.portal_export"
    ],
    "imports": {
     "bake.layout.baked_layout": "the layout step's interface: the ground owners read the baked layout's frames, rects, claims, grounds and places",
@@ -1583,7 +1611,10 @@
     "bake.room_tiles.packed",
     "bake.room_tiles.produce"
    ],
-   "imports": {},
+   "imports": {
+    "bake.ways.way_pieces": "the rooms whose way ends changed",
+    "bake.ways.seat_pieces": "the rooms whose seated ways changed"
+   },
    "code": {
     "room_tiles": {
      "python": [

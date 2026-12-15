@@ -580,6 +580,13 @@ def check(work, tag, record=None, ran=None):
             "kinds": _seqs(sorted(read_kinds), _code(tag).single_keys), "single_keys": dict(_code(tag).single_keys),
             "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
             "reads": [row for row in (record or {}).get("reads", ()) if row[1].split("/", 1)[0] in READ_ROOTS and not manifest.per_room_data(row[1], selected_map=selected_map)], "out": _tree_sums(out)}
+    if record and record.get("portal_change"):
+        change = record["portal_change"]
+        if tag == "8":
+            change["after"] = dict(done["written"])
+            change["after"].update(_seqs([recipe.WORLD_EDGES[1]]))
+            change["frame_after"] = done["inputs"]["7s:frame_land.bin"]
+        done["portal_change"] = change
     done["output_files"] = _output_files(out, done["out"])
     if ran is not None:
         done["ran_s"] = round(ran, 1)
@@ -1138,6 +1145,24 @@ def _export_change(work, tag):
     from bake import land_exports
     from bake.shared.store import Store
     held = _done_record(work, tag)
+    if tag == "8":
+        from bake.layout import portal_export
+        change = (_done_record(work, "7") or {}).get("portal_change")
+        if not change or held["sources"] != _sources(tag, held["argv"], work, {land_exports.HAND: change["previous"]}):
+            return None
+        now = _inputs(work, tag)
+        if any(now.get(k) != held["inputs"].get(k) for k in (now.keys() | held["inputs"].keys()) - portal_export.PACKS):
+            return None
+        if _reuse_problem(work, tag, dict(held, inputs=now), pieces=False):
+            return None
+        with contextlib.closing(Store(paths.bake_store(), create=False)) as store:
+            plan = portal_export.plan(store.reader(), held, change)
+        if plan:
+            plan["before"] = dict(held["written"])
+            plan["before"].update(change["before"])
+            plan["frame_before"] = held["inputs"]["7s:frame_land.bin"]
+            return held, plan
+        return None
     if _reuse_problem(work, tag, held, pieces=False):
         return None
     with open(os.path.join(folder(work, tag), "out", "manifest.json")) as handle:
@@ -1146,7 +1171,69 @@ def _export_change(work, tag):
         return None
     with contextlib.closing(Store(paths.bake_store(), create=False)) as store:
         plan = land_exports.plan(store.reader(), held, hand)
+        if plan and tag == "7":
+            kind = recipe.WORLD_EDGES[1]
+            plan["before"] = {kind: held["written"][kind]}
     return (held, plan) if plan else None
+
+
+def _portal_sides(work, tag):
+    from bake import land_exports
+    from bake.shared.store import Store
+    from bake.ways import way_pieces
+    world = _done_record(work, "7") or {}
+    change = world.get("portal_change")
+    if not change:
+        return None
+    held = _done_record(work, tag)
+    edges = recipe.WORLD_EDGES[1]
+    if held["kinds"][edges] != change["before"][edges] or _reuse_problem(work, tag, held, pieces=False):
+        return None
+    with contextlib.closing(Store(paths.bake_store(), create=False)) as store:
+        tx = store.reader()
+        cursors = tx.seqs(held["kinds"])
+        if cursors[edges] != world["written"][edges]:
+            return None
+        moved = {k for k, seq in held["kinds"].items() if cursors[k] != seq}
+        if tag == "7s":
+            if moved != {edges} or held["sources"] != _sources(tag, held["argv"], work, {land_exports.HAND: change["previous"]}):
+                return None
+            return held, change
+        frame = change["frame"]
+        if moved - {edges, "frame", way_pieces.END} or tx.get("shell_frame", frame) is not None:
+            return None
+        if tx.moved("frame", held["kinds"]["frame"], cursors["frame"]) != [frame]:
+            return None
+        members = tx.get("frame", frame)["rooms"]
+        ways = tx.moved(way_pieces.END, held["kinds"][way_pieces.END], cursors[way_pieces.END])
+        if any(room not in members for room in ways):
+            return None
+        return dict(held, kinds=cursors), change
+
+
+def _portal_reader(work, tag):
+    """Match both ends of a local layout change to this reader's cursor, including the previous edge table."""
+    change = (_done_record(work, "8") or {}).get("portal_change")
+    if not change or "after" not in change:
+        return None
+    held = _done_record(work, tag)
+    now = _inputs(work, tag)
+    kinds = _seqs(sorted(held["kinds"]), held.get("single_keys", ()))
+    for kind, cursor in held["kinds"].items():
+        if kind in change["before"]:
+            if cursor != change["before"][kind] or kinds[kind] != change["after"][kind]:
+                return None
+        elif cursor != kinds[kind]:
+            return None
+    previous = dict(held["inputs"])
+    frames = "7s:frame_land.bin"
+    if frames in previous:
+        if previous[frames] != change["frame_before"]:
+            return None
+        previous[frames] = change["frame_after"]
+    if previous != now or _reuse_problem(work, tag, dict(held, kinds=kinds, inputs=now)):
+        return None
+    return dict(held, kinds=kinds, inputs=now), change
 
 
 def _include_previous(record, held):
@@ -1180,8 +1267,24 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
         say(message)
         return 1
     update = None
-    if tag in ("5", "7") and not (recalculate or from_run) and why.startswith("its sources changed"):
+    sides = None
+    if not (recalculate or from_run):
+        if tag == "7s" and why.startswith("its sources changed"):
+            sides = _portal_sides(work, tag)
+        if tag == "7k" and why.startswith("piece kinds it read changed"):
+            shell = _portal_sides(work, tag)
+            if shell:
+                paths.write_json(os.path.join(folder(work, tag), DONE), shell[0], sort_keys=True)
+                say("changed portal and its ways are outside the cave shell")
+                return 0
+    if tag in ("5", "7", "8") and not (recalculate or from_run) and why.startswith("its sources changed"):
         update = _export_change(work, tag)
+    if tag in ("8o", "8i", "8g", "8f") and not (recalculate or from_run) and why.startswith(("a step it reads ran again", "piece kinds it read changed")):
+        update = _portal_reader(work, tag)
+        if update and tag != "8o":
+            paths.write_json(os.path.join(folder(work, tag), DONE), update[0], sort_keys=True)
+            say("portal move kept the surface and room rows, advanced the input cursor")
+            return 0
     try:
         prepare(work, tag, command, from_run, reuse=bool(update))
     except Broke as error:
@@ -1190,6 +1293,9 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
     base = folder(work, tag)
     tmp = os.path.join(base, "tmp")
     env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_selected_map(command, work))
+    env.pop("BAKE_STEP_PORTAL", None)
+    if sides:
+        env["BAKE_STEP_PORTAL"] = sides[1]["frame"]
     if recalculate:
         env["MUME_BAKE_CALL_CACHE"] = "off"
         if code.entry == recipe.WORLD_BAKE:
@@ -1220,7 +1326,8 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
     if code.entry and tag not in OUTSIDE:
         if update:
             original = command
-            command = step_record.command("bake.land_exports", base, json.dumps(update[1]))
+            entry = {"8": "bake.layout.portal_export", "8o": "bake.ground_owners.portal_export"}.get(tag, "bake.land_exports")
+            command = step_record.command(entry, base, json.dumps(update[1]))
         else:
             command = launched(command, code.entry)
         env[step_record.ENV] = record_file
@@ -1239,7 +1346,7 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
         returncode = wait_stopping(start_step(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT))
     ran = time.time() - began
     if update and returncode == 76:
-        say("edge export requires the full calculation")
+        say("export requires the full calculation")
         return run(tag, work, original)
     if returncode != 0:
         if tag not in OUTSIDE and os.path.isfile(os.path.join(base, BEFORE)):
@@ -1260,8 +1367,11 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
             return 1
         with open(record_file) as handle:
             record = json.load(handle)
+        if sides:
+            _include_previous(record, sides[0])
         if update:
             _include_previous(record, update[0])
+            record["portal_change"] = update[1]
     try:
         check(work, tag, record, ran)
     except Broke as error:

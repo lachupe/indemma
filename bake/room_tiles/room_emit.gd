@@ -5,13 +5,13 @@ const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const GROUND: String = "ground"
 const TREES: String = "trees."
 
-static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary) -> Dictionary:
+static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary, plans: Dictionary = {}) -> Dictionary:
 	knowledge.take()
 	var own: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, id)
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, knowledge)
 	var families: Dictionary = {}
 	if ground.laid:
-		var plan: Dictionary = prop_plan(catalogue, overlay, id)
+		var plan: Dictionary = bytes_to_var(plans[id]).get("prop_plan", {}) if plans.has(id) else prop_plan(catalogue, overlay, id)
 		var stamp: String = RoomTileKeys.with_own(ground.stamp(plan), own)
 		families[GROUND] = {"stamp": stamp}
 		if str(stored.get(id + "|" + GROUND, "")) != stamp:

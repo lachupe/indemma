@@ -384,6 +384,36 @@ class SideIndex(unittest.TestCase):
         for members, (_, _, start, count, _, _) in zip(index["tile_edges"], head["tiles"], strict=True):
             self.assertEqual(members, sorted(set(rec["edge"][start:start + count])))
 
+    def test_static_index_only_rebuilds_changed_storey_and_rebases_later_edges(self):
+        class Cache:
+            def __init__(self):
+                self.rows = {}
+
+            def by_view(self, step, views, compute, common, part):
+                self.todo = [k for k, value in views.items() if self.rows.get(k, (None,))[0] != (value, common)]
+                for key, row in compute(self.todo).items():
+                    self.rows[key] = ((views[key], common), row)
+                return {k: self.rows[k][1] for k in views}
+
+        memo = Cache()
+        roles = ["kit_wall", "join"]
+
+        def index(n, cache, height):
+            rec = np.zeros(n + 1, sp.RECORD)
+            rec["role"][:n] = 1
+            rec["edge"] = np.arange(n + 1)
+            rec["h"][n] = height
+            return sf.side_index([str(i) for i in range(n + 1)], roles, [[1, 2, 0, n, 0, 0], [3, 4, n, 1, 1, 1]],
+                                 rec, {}, {}, [], ["", "cave"], cache)
+
+        self.assertEqual(index(1, memo, 100), index(1, None, 100))
+        self.assertEqual(index(2, memo, 100), index(2, None, 100))
+        self.assertEqual(memo.todo, ["|0"])
+        self.assertEqual(index(2, memo, 120), index(2, None, 120))
+        self.assertEqual(memo.todo, ["cave|1"])
+        self.assertEqual(index(2, memo, 120), index(2, None, 120))
+        self.assertFalse(memo.todo)
+
     def test_distinct_bases_and_storeys_keep_their_own_tallest_piece(self):
         rec = np.zeros(6, sp.RECORD)
         rec["edge"] = [0, 0, 0, 1, 0, 2]

@@ -300,6 +300,38 @@ class RoomTilesStore(unittest.TestCase):
             tx.remove(produce.FACT, "new", "rooms")
             self.assertIsNone(produce.select(tx, produce.STEP, "initial:file")[0])
 
+    def test_one_portal_reuses_prop_plans_and_does_not_visit_other_frames(self):
+        from bake.inputs import input_view
+        key = "test:10"
+        name = input_view.LAYOUT_ROOM + key
+        inputs = {"layout.var": "old", "height.bin": "land", "rooms.var": "old"}
+        with patch.object(produce.step_record, "input_sums", return_value=inputs):
+            with self.store.tx() as tx:
+                tx.put("room", key, {"map_id": 10}, "map")
+                tx.put("layout_room", key, {"frame": "p", "realised": False, "fronts_from": [], "cell": [1, 2, 1]}, "layout", fields=True)
+                tx.put("frame", "p", {"kind": "portal", "rooms": {"10": [1], "11": [2]}}, "edges")
+                tx.put(kinds.IN, "10|ground", {"frame": "p", "key": key}, "test")
+                tx.put(kinds.IN, "12|ground", {"reads": ["11"]}, "test")
+                tx.put_bytes(kinds.GROUND, "11", self.rooms[1]["families"]["ground"]["emit"], "test")
+                produce.finish(tx, produce.STEP, produce.proof(tx, self.folder, CODE, DATA), tx.seq_now(), True)
+            with self.store.tx() as tx:
+                tx.put("entry", name, {"local": [2, 2, 1]}, "map", fields=True)
+                tx.put("layout_room", key, {"frame": "p", "realised": False, "fronts_from": [], "cell": [2, 2, 1]}, "layout", fields=True)
+                tx.put("frame", "p", {"kind": "portal", "rooms": {"10": [2], "11": [2]}}, "edges")
+            inputs["layout.var"] = "new"
+            tx = self.store.reader()
+            proof = produce.proof(tx, self.folder, CODE, DATA)
+            scope, _ = produce.select(tx, produce.STEP, proof)
+            self.assertEqual(scope, {"10", "11", "12"})
+            plans = produce.saved_plans(tx, scope, tx.step(produce.STEP)["seen"], {"11|ground": "a11", "10|ground": "a10"})
+            self.assertEqual(set(plans), {"11"})
+            self.assertIsNone(produce.select(tx, produce.STEP, produce.proof(tx, self.folder, "changed", DATA))[0])
+            inputs["height.bin"] = "different"
+            self.assertIsNone(produce.select(tx, produce.STEP, produce.proof(tx, self.folder, CODE, DATA))[0])
+            with self.store.tx() as writer:
+                writer.put("baked_room", "13", {"extra": True}, "layout")
+            self.assertIsNone(produce.select(tx, produce.STEP, proof)[0])
+
     def test_resume_after_a_kill_produces_only_what_is_missing(self):
         produce.put_chunk(self.store, self.rooms[:2], CODE, set(), DATA)
         kept = produce.kept_stamps(self.store, CODE, DATA)

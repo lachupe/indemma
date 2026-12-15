@@ -130,10 +130,11 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, o
             way_pieces.put_reads(tx, made.held)
         else:
             ends = checked(ways, made.ends, say, project) if (made.woken or made.gone) else {}
-            update_sides = bool(tx.changed(SIDE_KINDS, state["seen"])) or (bool(sides) and not tx.keys(way_pieces.SIDE))
-            update_ledges = bool(made.woken or made.gone)
+            update_sides = sides is not None and (bool(tx.changed(SIDE_KINDS, state["seen"])) or (bool(sides) and not tx.keys(way_pieces.SIDE)))
+            update_ledges = made.courses is not None and bool(made.woken or made.gone)
             after = way_pieces.put_delta(tx, ends, sides, made.courses, made.held, made.woken, made.gone,
                                          update_sides=update_sides, update_ledges=update_ledges)
+        tx.refresh_index(way_pieces.READS, way_trace.dependencies)
         return kept, made, ends, before, after
     if outer_run is None:
         with code_ran.step(way_pieces.BY) as run:
@@ -146,11 +147,11 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, o
     tx.set_step(way_pieces.BY, kept.settle(tx, settle_run))
     moved = {k: after[k] - before.get(k, 0) for k in after}
     by = collections.Counter(end.get("placed_by", "") for own in ends.values() for end in own.values())
-    by.update("side " + str(row.get("kind", "")) for row in sides.values())
+    by.update("side " + str(row.get("kind", "")) for row in (sides or {}).values())
     courses = made.courses or {}
     say("ways on the land: %d rooms decided of %d (%s), %d rooms' ways, %d side ways (%s), %d ledge courses (%d whole); pieces %d changed, "
         "%d the same, %d removed" % (
-            len(made.woken), len(ways.w.catalogue.keys), "code " + kept.why if not kept.fresh() else "per edit", len(ends), len(sides),
+            len(made.woken), len(ways.w.catalogue.keys), "code " + kept.why if not kept.fresh() else "per edit", len(ends), len(sides or {}),
             ", ".join("%s %d" % kv for kv in sorted(by.items())), len(courses), sum(1 for c in courses.values() if c["whole"]),
             moved["changed"], moved["same"], moved["removed"]))
     return made
@@ -205,10 +206,18 @@ def step(store, map_folder, land=None, say=print, project=None):
         state = tx.step(way_pieces.BY)
         kept = code_ran.Kept.of(tx, way_pieces.BY, state["code"])
         top = baked_layout.Staged(tx, baked_layout.LAND).get(baked_layout.FIELD, baked_layout.STATE)
-        if kept.fresh() and top is not None and top.get("land_stamp") == stamp and tx.keys(way_pieces.READS) and not relevant_changes(tx, kinds, state["seen"]):
+        ready = kept.fresh() and top is not None and top.get("land_stamp") == stamp and bool(tx.live_counts((way_pieces.READS,))[way_pieces.READS])
+        changes = relevant_changes(tx, kinds, state["seen"]) if ready else []
+        if ready and not changes:
             tx.set_step(way_pieces.BY, state["code"])
             say("ways on the land: 0 rooms decided (nothing changed); pieces 0 changed, 0 the same, 0 removed")
             return way_trace.Traced({}, None, set(), {}, set(), False)
+        if ready:
+            from bake.ways import portal
+            with code_ran.step(way_pieces.BY) as run:
+                ways = portal.local(tx, changes, state["seen"], map_folder, land, baked_layout.LAND, say)
+                if ways is not None:
+                    return decided(tx, ways, None, project, say, outer_run=run, land_stamp=stamp)
     with code_ran.step(way_pieces.BY) as run:
         edges = answered_table(store, map_folder)
         made = laid_out(store, map_folder, land, edges, say)

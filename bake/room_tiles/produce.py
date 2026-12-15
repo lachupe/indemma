@@ -9,7 +9,9 @@ import sys
 import time
 from contextlib import nullcontext
 
+from bake.inputs import portal_change
 from bake.room_tiles import kinds
+from bake.ways import seat_pieces, way_pieces
 from bake.shared import code_ran, game_file, manifest, paths, reads, step_record
 from bake.shared.store import Store, canon, store_path
 
@@ -19,7 +21,10 @@ POLL_S = 1.0
 
 
 FACT = "room_fact"
-INPUTS = (FACT, "room", "exit", "rooms.code")
+LOCAL = ("baked_room", "baked_ground", way_pieces.END, *seat_pieces.KINDS)
+FRAMES = ("baked_space", "frame_land:out")
+INPUTS = (FACT, "rooms.code", "baked_layout", *portal_change.KINDS, *LOCAL, *FRAMES)
+PACKS = {"layout.var", "room_rows.bin", "overlay.var", "edges.var", "frame_land.bin", "ways.var"}
 
 
 def shape(fact):
@@ -35,7 +40,34 @@ def proof(tx, world, code, data):
     rooms = files.get("rooms.var", "none")
     files = {name: value for name, value in files.items() if name != "rooms.var"}
     global_key = hashlib.sha256(canon([code, data, files, tx.step("rooms")["code"]])).hexdigest()
-    return global_key + ":" + rooms
+    fixed = {name: None if name in PACKS else value for name, value in files.items()}
+    local_key = hashlib.sha256(canon([code, data, fixed, tx.step("rooms")["code"]])).hexdigest()
+    return ":".join((global_key, rooms, local_key))
+
+
+def portal_rooms(tx, changes, since, before, key):
+    old, new = before.split(":"), key.split(":")
+    if len(old) != 3 or len(new) != 3 or old[2] != new[2] or step_record.input_sums() is None:
+        return None
+    move = portal_change.single(tx, [(k, v) for k, v in changes if k not in FRAMES], since, LOCAL)
+    if not move or any(name != move.frame for kind, name in changes if kind in FRAMES):
+        return None
+    previous = tx.get(kinds.IN, move.room + "|ground")
+    if not previous or previous.get("frame") != move.frame or previous.get("key") != move.key:
+        return None
+    rooms = set(move.members)
+    rooms.update(token.split("|", 1)[0] for token in tx.readers(kinds.IN, move.members))
+    return rooms
+
+
+def saved_plans(tx, rooms, since, kept):
+    changed = {str(tx.get("room", key)["map_id"]) for key in tx.moved(FACT, since, tx.seq_now())}
+    changed.update(token.split("|", 1)[0] for token in tx.readers(kinds.IN, changed))
+    for key in tx.moved("entry", since, tx.seq_now()):
+        room = portal_change.input_view.room_named(key)
+        changed.add(str(tx.get("room", room)["map_id"]))
+    return {rid: game_file.decode(tx.get_bytes(kinds.GROUND, rid))["record"] for rid in rooms - changed
+            if rid + "|ground" in kept}
 
 
 def select(tx, step, key):
@@ -45,9 +77,12 @@ def select(tx, step, key):
         return None, "explicit recalculation"
     if not before:
         return None, "first run or unfinished global pass"
-    if before.partition(":")[0] != key.partition(":")[0]:
-        return None, "producer, tables or global world input changed"
     changes = tx.changed(INPUTS, state["seen"])
+    if before.partition(":")[0] != key.partition(":")[0]:
+        rooms = portal_rooms(tx, changes, state["seen"], before, key)
+        if rooms is not None:
+            return rooms, "portal move and its readers"
+        return None, "producer, tables or global world input changed"
     if not changes:
         if before != key:
             return None, "rooms file changed outside the room queue"
@@ -181,8 +216,13 @@ def run(world, map_path, shards, store, say=print):
     with paths.handover(STEP) as folder:
         stamps = os.path.join(folder, "stamps.var")
         kept = kept_stamps(store, code, data, scope)
+        plans = {}
+        if reason == "portal move and its readers":
+            reader = store.reader()
+            plans = saved_plans(reader, scope, reader.step(STEP)["seen"], kept)
+            say("room tiles: %d prop plans retained, %d rooms to check" % (len(plans), len(scope) - len(plans)))
         with open(stamps, "wb") as handle:
-            handle.write(game_file.encode({"stamps": kept, "rooms": sorted(scope) if scope is not None else None}, native=True))
+            handle.write(game_file.encode({"stamps": kept, "plans": plans, "rooms": sorted(scope) if scope is not None else None}, native=True))
         env = dict(os.environ, MUME_WORLD_FINE=os.path.realpath(world))
         runs = []
         for shard in range(shards):
