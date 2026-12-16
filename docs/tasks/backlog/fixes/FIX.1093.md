@@ -59,7 +59,9 @@ rock at the water; a dry hollow beside water at the floor makes no dip.
 
 Checked on the real land without a bake (2026-12-16, the kept bake of 17:42, step 7's output, lay_all on the two mouths only):
 8466:north now reads "the threshold lies below the floor" (dip; reach level 74.0, floor 79.95, 8 water points in its regions);
-928:west stays "water before the side" (no stored reach in its regions).
+928:west stays "water before the side" (no stored reach in its regions). Probe and its output: <storage>/branch-review-1216/fix-1093-probe/.
+The join passes its own reach levels (`level`, from the same water labels as `wet`) into mouth_land.apply(); water_levels() reads them
+from disk only for a standalone run (re-review R1).
 
 ## Handoff / resume
 

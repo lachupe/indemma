@@ -1408,7 +1408,7 @@ def edges_of(world):
     return gem_fronts.fitted(edges, world.load("surface.json") if world.exists("surface.json") else None)
 
 
-def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces=None, people=None):
+def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces=None, people=None, level=None):
     """Every raising and bank mouth on the world folder's land, in place (a WorldFolder or its path). Returns the counts. The join
     (tools/planes_join.py) passes its land `fine` (float32, changed in place, not written: the join writes it) and its water `wet` (bool):
     the mouths are laid there once the rooms of water stand at their reaches' levels and the closed sides' banks and the beds are made (the
@@ -1418,7 +1418,8 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     (7642 N's door beside 7645 N's mouth, the bake re-check). `canyon`: the join's abrupt_face.Guard (FEAT.227): the mouth owns the land
     behind its room (Fable E7/E12): the canyon's points in a laid footprint are let go, the rest are its own cliff (lay_all()). `pieces`:
     bake/join_pieces.Patches, each mouth's laying an object (_lay_all(), FEAT.517 R2 A). `people`: {MMapper id: people} of the people step's
-    file (bake/inputs/folk.py ids_of()), the building fronts' cultures."""
+    file (bake/inputs/folk.py ids_of()), the building fronts' cultures. `level`: the join's water reach levels over the grid (NaN where
+    dry), from the same water as `wet`; a standalone run reads them from water.json and water.bin (water_levels())."""
     from bake.planes import planes_faces as pf
     from bake.shared.world_io import as_folder, read_raster
     world = as_folder(world)
@@ -1468,7 +1469,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
         mouth_doors = None
     rows, laid = lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, ways=ways, mouth_doors=mouth_doors,
                          canyon=None if canyon is None else np.where(canyon.mask, canyon.part, 0).astype(np.int8), pieces=pieces,
-                         level=water_levels(world, fine.shape))
+                         level=water_levels(world, fine.shape) if level is None else level)
     seated = write_seats(world, rows, looks, sites)
     if canyon is not None:
         canyon.release(laid_mask(world, fine.shape))
