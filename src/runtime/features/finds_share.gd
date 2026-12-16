@@ -17,7 +17,7 @@ extends Node
 # log text). The player's choice is kept in install.cfg: ask (RequestPictureDialog: Yes, No, Always, Never), always or
 # never, changeable in Settings › Data and logs › Picture with map requests. The picture waits beside its record as
 # <root>/outbox/<id>.webp64 (base64); once the record is taken it is uploaded on its own (PUT /v1/pictures/<id>) and leaves the
-# outbox only when that succeeds (or the Worker no longer has the request). Requests held for the program go without one.
+# outbox only when that succeeds (or the Worker no longer has the request). A request held for the program takes the view when typed and asks on joining, as any other (FIX.919).
 
 ## The world pack's bake key, a record's `world_key` (FEAT.125: the manifest's `key`, bake/shared/manifest.py).
 const WORLD_MANIFEST: String = "res://data/world/manifest.json"
@@ -166,10 +166,11 @@ func set_joined(join: bool) -> void:
 	wait = SOON
 	save_config()
 	tell("Data collection program: %s." % ("joined, thank you; your tickets go to the Indemma project" if join else "left; nothing more is sent"))
-	if join:
-		for request: Dictionary in held:
-			file_request(request) # held while out of the program: no picture of a view long gone
+	var waiting: Array[Dictionary] = held.duplicate()
 	held.clear()
+	if join:
+		for entry: Dictionary in waiting:
+			route(entry, false)
 
 func answer_offer(join: bool) -> void:
 	if join:
@@ -211,26 +212,41 @@ func save_config() -> void:
 	IoQueue.replace(root.path_join("install.cfg"), config.encode_to_text())
 
 ## MapeditRequest.send: one request into the outbox while in the program; out of it, held while the program is offered.
-## What to tell the player: {ok, message}.
+## Either way the view is taken now, as the command is typed. What to tell the player: {ok, message}.
 func queue_request(request: Dictionary) -> Dictionary:
-	var id: String = str(request["request_id"])
+	var entry: Dictionary = new_entry(request)
 	if not enabled:
-		held.append(request)
+		held.append(entry)
 		open_program()
-		return {"ok": true, "message": "mapedit request %s waits: map requests go to the Indemma project, so join the data collection program to send it." % id}
+		return {"ok": true, "message": "mapedit request %s waits: map requests go to the Indemma project, so join the data collection program to send it." % str(request["request_id"])}
+	return route(entry, true)
+
+## A request's waiting entry, {request, image, grabbed, choice, done, sync, camera}: the view is taken now (a coroutine
+## finishing on its own), unless the player never adds one.
+func new_entry(request: Dictionary) -> Dictionary:
+	var entry: Dictionary = {"request": request, "image": null, "grabbed": false, "choice": "", "done": false, "sync": false}
 	if picture_mode == PICTURE_NEVER:
-		return file_request(request)
-	# The view is taken now, at the moment the command was typed, whatever the answer will be; it is dropped on No.
-	# "sync": while this call runs, a request filed at once is told by its answer, not by tell().
-	var entry: Dictionary = {"request": request, "image": null, "grabbed": false, "choice": "", "done": false, "sync": true}
+		entry["grabbed"] = true
+		entry["camera"] = {}
+		return entry
 	entry["camera"] = RequestPicture.camera_facts(get_viewport().get_camera_3d()) if is_inside_tree() else {}
-	if picture_mode == PICTURE_ALWAYS:
+	take_picture(entry)
+	return entry
+
+## The one way an entry goes to the outbox: never, no question; always, no question; ask, the picture question first.
+## `sync`: the caller tells the answer (queue_request()'s message); else finish_entry() tells it.
+func route(entry: Dictionary, sync: bool) -> Dictionary:
+	var id: String = str(entry["request"]["request_id"])
+	entry["sync"] = sync
+	if picture_mode == PICTURE_NEVER:
+		entry["choice"] = RequestPictureDialog.NO
+	elif picture_mode == PICTURE_ALWAYS:
 		entry["choice"] = RequestPictureDialog.YES
 	else:
 		asking.append(entry)
 		if asking.size() == 1:
 			picture_dialog.open()
-	take_picture(entry)
+	finish_entry(entry)
 	entry["sync"] = false
 	if entry["done"]:
 		return {"ok": true, "message": str(entry.get("message", ""))}
