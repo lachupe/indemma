@@ -12,6 +12,7 @@ from bake.edges import edge_pieces
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import gap_rule
+from bake.layout_py import overlay_check
 from bake.side_pieces import way_clear
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
@@ -409,7 +410,7 @@ class UnderModel(unittest.TestCase):
         edges = [{"key": "r:south|o:north", "a": "r", "b": "o", "dir_a": "south", "kind": "drawn",
                   "portal": {"face": "a", "entrance_model": "guardpost", "space": "space:outpost"}},
                  {"key": "s:south|p:north", "a": "s", "b": "p", "dir_a": "south", "kind": "drawn",
-                  "portal": {"face": "a", "model": building_size.MODEL_BUILT, "entrance_model": "cottage"}}]
+                  "portal": {"face": "a", "model": overlay_check.MODEL_BUILT, "entrance_model": "cottage"}}]
         over = sm.model_rooms({"scales": {"o": 0.4375, "p": 0.5}}, edges)
         self.assertEqual(over, {})
         for side in ("east", "south", "west"):

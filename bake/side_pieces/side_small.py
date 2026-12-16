@@ -20,7 +20,8 @@ import numpy as np
 
 from bake.edges import edge_pieces
 from bake.shared import common
-from bake.planes.building_size import HOUSE_TALLEST, MODEL_BUILT, WALL_OUT, model_size
+from bake.layout_py.overlay_check import MODEL_BUILT
+from bake.planes.building_size import HOUSE_TALLEST, WALL_OUT, model_size
 from bake.side_pieces import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn
 from bake.side_plan import side_stand as sstand
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.planes.building_size import MODEL_BUILT
+from bake.layout_py.overlay_check import MODEL_BUILT
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.side_records import door_models
 
