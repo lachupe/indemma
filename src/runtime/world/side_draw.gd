@@ -73,6 +73,8 @@ var _dial: Dictionary = {}
 var _dial_source: Dictionary = {}
 var async: bool = false
 var _jobs := JobQueue.new()
+var _ready_tiles: Dictionary[Vector4i, Dictionary] = {}
+var _delivery_until: int = -1
 var _asked: Dictionary[Vector4i, StringName] = {}
 var _rebuild: Dictionary[Vector4i, bool] = {}
 var _kits := SideKitDraw.new()
@@ -282,6 +284,7 @@ func rebuild_tiles(tiles: Array) -> void:
 			if _asked.has(tile):
 				_jobs.bump(_asked[tile])
 				_asked.erase(tile)
+				_ready_tiles.erase(tile)
 				_near_pending = true
 			if built.has(tile):
 				_rebuild[tile] = true
@@ -325,10 +328,16 @@ func shows(edge: int) -> bool:
 func shown_records(tile: Vector4i) -> PackedInt32Array:
 	var span: Vector2i = span_of(tile)
 	var records := PackedInt32Array()
-	for at: int in range(span.x, span.x + span.y):
-		var edge: int = pieces.data.decode_u32(at * SidePieces.RECORD + 17)
+	var stops: PackedInt32Array = pieces.edge_ends.get(span.x, PackedInt32Array())
+	var start: int = span.x
+	var runs: int = span.y if stops.is_empty() else stops.size()
+	for i: int in runs:
+		var end: int = start + 1 if stops.is_empty() else span.x + stops[i]
+		var edge: int = pieces.data.decode_u32(start * SidePieces.RECORD + 17)
 		if shows(edge):
-			records.append(at)
+			for at: int in range(start, end):
+				records.append(at)
+		start = end
 	return records
 
 func shown_count(tile: Vector4i) -> int:
@@ -362,6 +371,7 @@ func forget_asked() -> void:
 	for owner: StringName in _asked.values():
 		_jobs.bump(owner)
 	_asked.clear()
+	_ready_tiles.clear()
 
 func reach_now() -> float:
 	return DrawReach.far_reach(detail, DrawReach.in_eyes())
@@ -409,10 +419,8 @@ func build_near(here: Vector2, most: int, until: int = -1) -> void:
 		return
 	_here = here
 	_reach = reach
+	poll_tiles(until)
 	if paced:
-		for index: int in TAKEN_A_FRAME:
-			if Time.get_ticks_usec() >= until or _jobs.poll(1) == 0:
-				break
 		for tile: Vector4i in _rebuild:
 			if Time.get_ticks_usec() >= until or _asked.size() >= most * ASKED_PER_TILE:
 				return
@@ -421,7 +429,6 @@ func build_near(here: Vector2, most: int, until: int = -1) -> void:
 		if Time.get_ticks_usec() >= until:
 			return
 	else:
-		_jobs.poll(TAKEN_A_FRAME)
 		for tile: Vector4i in _rebuild:
 			if not _asked.has(tile):
 				ask_tile(tile)
@@ -446,6 +453,18 @@ func build_near(here: Vector2, most: int, until: int = -1) -> void:
 			return
 		ask_tile(missing[k])
 
+func poll_tiles(until: int) -> void:
+	_delivery_until = until
+	for index: int in TAKEN_A_FRAME:
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			break
+		if not _ready_tiles.is_empty():
+			var tile: Vector4i = _ready_tiles.keys()[0]
+			finish_tile(_ready_tiles[tile], tile, until)
+		elif _jobs.poll(1) == 0:
+			break
+	_delivery_until = -1
+
 func ask_tile(tile: Vector4i) -> void:
 	FrameBudget.begin(&"side_draw.ask")
 	var owner := StringName("side_tiles:%s" % str(tile))
@@ -454,11 +473,23 @@ func ask_tile(tile: Vector4i) -> void:
 	FrameBudget.end(&"side_draw.ask")
 
 func took(posed: Dictionary, tile: Vector4i) -> void:
-	_asked.erase(tile)
+	finish_tile(posed, tile, _delivery_until)
+
+func finish_tile(posed: Dictionary, tile: Vector4i, until: int) -> void:
+	_ready_tiles.erase(tile)
 	var again: bool = _rebuild.has(tile) and built.has(tile)
 	if pieces == null or (not again and (built.has(tile) or tile.x != _frame or not tile.y in _storeys or not within_reach(tile))):
+		_asked.erase(tile)
 		return
 	var names: PackedStringArray = posed["missing"]
+	if names.is_empty() and until >= 0:
+		FrameBudget.begin(&"side_draw.models")
+		var ready: bool = _kits.prime(pieces, posed["kits"], until)
+		FrameBudget.end(&"side_draw.models")
+		if not ready:
+			_ready_tiles[tile] = posed
+			return
+	_asked.erase(tile)
 	if not names.is_empty():
 		_mesh_waits += 1
 		FrameBudget.begin(&"side_draw.learn")
@@ -533,11 +564,22 @@ func tile_job(tile: Vector4i) -> Dictionary:
 	var shown: PackedInt32Array = shown_records(tile)
 	_shown[tile] = shown
 	var records := PackedInt32Array()
+	var kits := PackedInt32Array()
+	var last_edge: int = -1
+	var gap: bool = false
 	for at: int in shown:
 		var mesh_name: String = pieces.meshes[pieces.data[at * SidePieces.RECORD]]
-		if SideKitDraw.is_kit(mesh_name) or mesh_name == BankMesh.MESH:
+		if mesh_name == BankMesh.MESH:
 			continue
-		if pieces.shell_gap(pieces.data.decode_u32(at * SidePieces.RECORD + 17), tile.x):
+		var edge: int = pieces.data.decode_u32(at * SidePieces.RECORD + 17)
+		if edge != last_edge:
+			last_edge = edge
+			gap = pieces.shell_gap(edge, tile.x)
+		if gap:
+			continue
+		if SideKitDraw.is_kit(mesh_name):
+			if not pieces.shell_wall(at):
+				kits.append(at)
 			continue
 		if mesh_name != "tree" and not _files.has(mesh_name):
 			if _files.is_read_only():
@@ -556,7 +598,7 @@ func tile_job(tile: Vector4i) -> Dictionary:
 		_dial_source = source
 		_dial = source.duplicate(true)
 		_dial.make_read_only()
-	return {"tile": tile, "pieces": pieces, "records": records, "banks": bank_records(tile), "facts": shared_facts(), "files": _files, "dial": _dial,
+	return {"tile": tile, "pieces": pieces, "records": records, "kits": kits, "banks": bank_records(tile), "facts": shared_facts(), "files": _files, "dial": _dial,
 		"looks": _looks, "ground": ground}
 
 func shared_facts() -> Dictionary:
@@ -649,6 +691,7 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 		for key: String in poses:
 			made[key] = layer_of(key, poses[key] as Array, colours[key] as Array, customs[key] as Array, facts.get(key.trim_suffix(CLOSING), {}) as Dictionary)
 	return {"missing": PackedStringArray(missing.keys()), "layers": made,
+		"kits": SideKitDraw.prepare(table, Vector2i(tile.z, tile.w), job["kits"]) if missing.is_empty() else {},
 		"bank": bank_of(table, tile, job["banks"] as Array, ground) if missing.is_empty() else [[], 0]}
 
 static func layer_of(key: String, list: Array, colours: Array, customs: Array, fact: Dictionary) -> Dictionary:
@@ -825,7 +868,7 @@ func take_tile(tile: Vector4i, posed: Dictionary) -> void:
 	node.set_meta(&"bank_pieces", banked)
 	instances += banked
 	FrameBudget.begin(&"side_draw.kits")
-	var kits: Vector2i = _kits.build(pieces, Vector2i(tile.z, tile.w), span_of(tile), node, shows, tile.x)
+	var kits: Vector2i = _kits.build(pieces, node, posed["kits"])
 	FrameBudget.end(&"side_draw.kits")
 	instances += kits.x
 	layers += kits.y
@@ -842,7 +885,13 @@ func bank_records(tile: Vector4i) -> Array:
 		for dx: int in range(-1, 2):
 			var key := Vector4i(tile.x, tile.y, tile.z + dx, tile.w + dy)
 			var span: Vector2i = span_of(key)
-			for at: int in range(span.x, span.x + span.y):
+			if span.y <= 0:
+				continue
+			var indexed: bool = pieces.bank_offsets.has(span.x)
+			var offsets: PackedInt32Array = pieces.bank_offsets.get(span.x, PackedInt32Array())
+			var length: int = offsets.size() if indexed else span.y
+			for i: int in length:
+				var at: int = span.x + (offsets[i] if indexed else i)
 				if pieces.meshes[pieces.data[at * SidePieces.RECORD]] != BankMesh.MESH:
 					continue
 				if shows(pieces.data.decode_u32(at * SidePieces.RECORD + 17)):

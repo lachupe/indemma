@@ -4,10 +4,14 @@ extends "res://tests/test_support.gd"
 
 class StreamingDraw extends SideDraw:
 	var delivered: Array[Vector4i] = []
+	var expired: bool = false
 
 	func took(posed: Dictionary, tile: Vector4i) -> void:
 		delivered.append(tile)
-		super.took(posed, tile)
+		if expired:
+			finish_tile(posed, tile, 0)
+		else:
+			super.took(posed, tile)
 
 	func finish_requests() -> void:
 		for pass_index: int in range(3):
@@ -204,7 +208,7 @@ func check_worker_pose(draw: SideDraw, tile: Vector4i) -> void:
 			for part: Vector2i in mine:
 				same = same and other.has(part) and mine[part][0] == other[part][0] and int(mine[part][1]) == int(other[part][1]) \
 					and is_equal_approx(float(mine[part][2]), float(other[part][2]))
-	same = same and theirs["bank"] == here["bank"]
+	same = same and theirs["bank"] == here["bank"] and theirs["kits"] == here["kits"]
 	check(same and not (here["layers"] as Dictionary).is_empty(), "a worker poses the tile, its bank too, as the main thread does (%d layers)" % (here["layers"] as Dictionary).size())
 
 func check_closing_unhidden(node: Node3D, closing: int) -> void:
@@ -232,7 +236,7 @@ static func cut_in_the_way(mesh: Mesh) -> bool:
 
 func check_incremental_discovery() -> void:
 	var header := {"schema": 1, "inside_only": {}, "meshes": ["rock"], "roles": ["core"], "edges": ["a:north", "b:north", "c:north"],
-		"side_index": {"flags": [1, 1, 1], "role_flags": [1], "tile_edges": [[0, 1], [2]], "walls": [-1, -1, -1]},
+		"side_index": {"flags": [1, 1, 1], "role_flags": [1], "tile_edges": [[0, 1], [2]], "tile_ends": [[1, 2], [1]], "tile_banks": [[], []], "walls": [-1, -1, -1]},
 		"count": 3, "tiles": [[0, 0, 0, 2], [1, 0, 2, 1]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()
@@ -444,14 +448,41 @@ func check_kit_mesh(mesh_name: String, facts: Dictionary) -> void:
 		var plain: Mesh = kits.mesh_of(mesh_name.trim_suffix(":m"), facts.merged({"mirror": false}, true))
 		check(plain != shape and absf(box.position.x + plain.get_aabb().end.x) < 0.01, "%s is the module turned end to end" % mesh_name)
 
+func check_banked_ranges() -> void:
+	var made := SidePieces.new()
+	made.meshes = PackedStringArray(["rock", BankMesh.MESH])
+	made.edges = PackedStringArray(["1:north", "2:north"])
+	made.closed = PackedByteArray([1, 1])
+	made.count = 6
+	made.data.resize(6 * SidePieces.RECORD)
+	for i: int in 6:
+		made.data[i * SidePieces.RECORD] = int(i == 3 or i == 5)
+		made.data.encode_u32(i * SidePieces.RECORD + 17, int(i >= 4))
+	var span := Vector2i(2, 4)
+	made.tiles[Vector2i(-1, 0)] = span
+	var draw := SideDraw.new()
+	draw.pieces = made
+	var key := SideDraw.key_of(Vector2i(-1, 0))
+	var other := SideDraw.key_of(Vector2i.ZERO)
+	var shown: PackedInt32Array = draw.shown_records(key)
+	var banks: Array = draw.bank_records(other)
+	check(not made.read_runs(span, [0, 1], [2, 3], [1, 3]), "incomplete runs fail validation")
+	check(not made.read_runs(span, [0, 1], [2, 4], [1, 4]), "a bank outside its tile fails validation")
+	check(made.read_runs(span, [0, 1], [2, 4], [1, 3]), "the index is relative to each tile")
+	check(shown.size() == 4 and banks.size() == 2 and draw.shown_records(key) == shown and draw.bank_records(other) == banks, "indexed visibility and neighbouring banks match the original pack")
+	made.closed[0] = 0
+	check(draw.shown_records(key) == PackedInt32Array([4, 5]) and draw.bank_records(other) == [banks[1]], "live exclusions remove a whole run and its bank")
+	draw.free()
+
 func check_kits() -> void:
+	check_banked_ranges()
 	var kits := {"meshes": {
 		"kit:cavekit/template-wall": {"path": "res://assets/cavekit/template-wall.glb", "width": 4.0, "height": 4.05, "depth": 0.5, "mirror": false},
 		"kit:cavekit/template-wall:m": {"path": "res://assets/cavekit/template-wall.glb", "width": 4.0, "height": 4.05, "depth": 0.5, "mirror": true},
 		"kit:cavekit/template-detail": {"path": "res://assets/cavekit/template-detail.glb", "width": 2.64, "height": 4.35, "depth": 0.0, "mirror": false}},
 		"looks": [["afab98", 0.2]]}
 	var header := {"schema": 1, "inside_only": {}, "meshes": ["rock", "kit:cavekit/template-wall", "kit:cavekit/template-wall:m", "kit:cavekit/template-detail"],
-		"side_index": {"flags": [5], "role_flags": [1, 5, 5], "tile_edges": [[0]], "walls": [0], "layouts": [[0, [[0, 1000, 420]]]],
+		"side_index": {"flags": [5], "role_flags": [1, 5, 5], "tile_edges": [[0]], "tile_ends": [[3]], "tile_banks": [[]], "walls": [0], "layouts": [[0, [[0, 1000, 420]]]],
 			"shapes": [[{"kind": "wall", "face": 7.5, "from": -8, "to": -4, "top": 4.15}]]},
 		"roles": ["core", "kit_wall", "kit_seam"], "edges": ["1:east|2:west"], "kits": kits, "count": 3, "tiles": [[0, 0, 0, 3]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
@@ -476,6 +507,29 @@ func check_kits() -> void:
 		raw.append_array(record)
 	var made := SidePieces.new()
 	check(made.from_raw(raw), "a kit file reads: " + made.reason)
+	var waiting := StreamingDraw.new()
+	waiting.take_pieces(made)
+	waiting.async = true
+	var tile := SideDraw.key_of(Vector2i.ZERO)
+	waiting.build_near(SideDraw.centre_of(tile), 0)
+	var job: Dictionary = waiting.tile_job(tile)
+	var result: Array = [{}]
+	var task: int = WorkerThreadPool.add_task(func() -> void: result[0] = SideDraw.pose_tile(job))
+	WorkerThreadPool.wait_for_task_completion(task)
+	var on_main: Dictionary = SideDraw.pose_tile(job)
+	check(result[0]["kits"] == on_main["kits"] and on_main["kits"]["models"].size() == 3, "workers prepare the same kit groups, transforms and fade lines")
+	waiting.expired = true
+	waiting.ask_tile(tile)
+	waiting.finish_requests()
+	check(waiting.built.is_empty() and waiting.stream_stats().side_jobs == 1, "an expired turn holds the ready tile without attaching it")
+	waiting.rebuild_tiles([tile])
+	waiting.poll_tiles(-1)
+	check(waiting.built.is_empty() and waiting.stream_stats().side_jobs == 0, "an edit discards the obsolete delivery")
+	waiting.ask_tile(tile)
+	waiting.finish_requests()
+	waiting.poll_tiles(-1)
+	check(waiting.built.has(tile) and waiting.delivered.size() == 2, "the current delivery resumes without a third worker run")
+	waiting.free()
 	var wall: Array = made.wall_layout("1:east|2:west")
 	check(is_equal_approx(made.wall_top(wall, 10.0), 4.2) and made.wall_top(wall, 9.0) == 0.0, "wall height follows the live floor")
 	var view := MapRoomView.new()

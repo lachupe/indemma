@@ -405,11 +405,12 @@ class SideIndex(unittest.TestCase):
         memo = Cache()
         roles = ["kit_wall", "join"]
 
-        def index(n, cache, height):
+        def index(n, cache, height, bank=False):
             rec = np.zeros(n + 1, sp.RECORD)
             rec["role"][:n] = 1
             rec["edge"] = np.arange(n + 1)
             rec["h"][n] = height
+            rec["mesh"][n] = sp.MESHES.index("mound") if bank else 0
             return sf.side_index([str(i) for i in range(n + 1)], roles, [[1, 2, 0, n, 0, 0], [3, 4, n, 1, 1, 1]],
                                  rec, {}, {}, [], ["", "cave"], cache)
 
@@ -420,6 +421,12 @@ class SideIndex(unittest.TestCase):
         self.assertEqual(memo.todo, ["cave|1"])
         self.assertEqual(index(2, memo, 120), index(2, None, 120))
         self.assertFalse(memo.todo)
+        changed = index(2, memo, 120, True)
+        self.assertEqual(memo.todo, ["cave|1"])
+        self.assertEqual(changed, index(2, None, 120, True))
+        self.assertEqual(changed["tile_banks"], [[], [0]])
+        self.assertEqual(index(3, memo, 120, True)["tile_banks"], [[], [0]])
+        self.assertEqual(memo.todo, ["|0"])
 
     def test_distinct_bases_and_storeys_keep_their_own_tallest_piece(self):
         rec = np.zeros(6, sp.RECORD)
@@ -432,6 +439,7 @@ class SideIndex(unittest.TestCase):
                               {"other": "world", "room": "inside"}, ["inside"])
         self.assertEqual(index["flags"], [5, 9, 3, 1, 0])
         self.assertEqual(index["tile_edges"], [[0, 1], [0, 2]])
+        self.assertEqual(index["tile_ends"], [[3, 4], [1, 2]])
         self.assertEqual(index["walls"][2:], [-1] * 3)
         shape, profile = index["layouts"][index["walls"][0]]
         self.assertEqual(profile, ((-2, -10, 420), (-2, 200, 400), (1, -10, 410)))

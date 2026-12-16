@@ -1,20 +1,6 @@
 class_name SideKitDraw
 extends RefCounted
-## SideDraw's kit branch (FEAT.67 P2.2 S3.3 B1, B2): the kit modules the bake laid on the world's land (bake/side_pieces/side_kits.py: a cave's rock walls, buildings' and dressed stone walls, corner posts), drawn
-## from the header's `kits` table (SidePieces.kit_meshes, kit_looks), never from a stand-in. The bake decided and placed every module; this only draws.
-##
-## - A module's mesh is the kit's own file, read once by the kits' reader (CaveKit.loaded(), KitLoad); its mirrored copy (":m") is a copy of the
-##   mesh turned end to end with its faces wound again, never a negative scale (a MultiMesh turns those inside out).
-## - Its transform: the bake's yaw, scaled along x by its footprint over the module's width, in height by its height over the module's, across
-##   by the table's depth (0: as along). Not the stand-ins' fit (the THIN trap: a wall would be as deep as long).
-## - A wall look's piece ("kit:look/<look>/<piece>", no file) is built by WallPieces.mesh() and drawn in WallPieces.material(); a wall kit's own colours (`own`)
-##   are its tint times the shade times the look's tint (see material_of()).
-## - Its material: the module's rock through the palette (Palette.shade() of its rock surface, as MapRoomView.shaded_material()), in the look the
-##   rgb names (the room's palette and saturation, Palette.for_room()) at the shade its blue names (Palette.WALL_SHADES). No instance colours.
-## - One MultiMesh per edge, mesh, look and shade, under a node for the edge, so that an edge fades whole: the user, 2026-11-08 (Q3), bake-drawn
-##   cave and house walls between the camera and the player fade as room walls do, by the rule the rooms' walls follow (Chamber.fades()).
 
-## How far from the focus an edge's walls are looked at for the fade (units); past it none stands tall enough on the screen to fade.
 const FADE_REACH: float = 48.0
 const EDGE_PREFIX: String = "Kit_"
 
@@ -23,11 +9,9 @@ var _built: Dictionary = {}
 var _looks_done: bool = false
 var _meshes: Dictionary[String, Mesh] = {}
 var _materials: Dictionary[String, ShaderMaterial] = {}
-## The room the body stands in, as SideDraw last gave it (follow_inside()): a building model's kit walls show while it is one of the building's.
 var here: String = ""
 
 
-## Whether the file's mesh `mesh_name` is a kit module ("kit:<pack>/<file>").
 static func is_kit(mesh_name: String) -> bool:
 	return mesh_name.begins_with("kit:")
 
@@ -63,18 +47,15 @@ static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	var base_name: String = mesh_name.trim_suffix(":m")
 	var base: Mesh
 	if bool(facts.get("box", false)) and facts.has("look"):
-		base = plain_box(WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"])))   # a wall look's parapet: a box of its piece's stone (FIX.554)
+		base = plain_box(WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"])))
 	elif facts.has("look"):
-		base = WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"]))   # a wall look's piece (B2): built here, no file
+		base = WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"]))
 	elif bool(facts.get("box", false)):
-		base = plain_box(CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", ""))))   # a plank door's plain wall (S3.4 D1)
+		base = plain_box(CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", ""))))
 	else:
 		base = CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.substr(4), str(facts.get("path", "")))
 	return mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
 
-## A unit box, its foot at 0 and its middle over the origin, in the rock of kit file `file` (its ROCK_MATERIALS surface, as material_of() reads it):
-## a plain wall of the kit's stone, sized by the piece (the table's width and height 1, depth its own; bake/side_pieces/side_kits.py BOX). Null where the file
-## is not installed.
 static func plain_box(file: Mesh) -> Mesh:
 	if file == null:
 		return null
@@ -86,8 +67,6 @@ static func plain_box(file: Mesh) -> Mesh:
 			rock = candidate
 			rock_surface = surface
 			break
-	# The kit's texture is an atlas of swatches: every corner of the box takes the middle of the wall's own swatch (the mean of its rock
-	# surface's UVs), so the box is the wall's stone, even (a BoxMesh's own UVs drew a patchwork of the atlas, or half of each face dark).
 	var spot := Vector2(0.5, 0.5)
 	var arrays: Array = GpuReadback.arrays(file, rock_surface)
 	if not arrays.is_empty() and arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array and not (arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array).is_empty():
@@ -118,7 +97,7 @@ static func plain_box(file: Mesh) -> Mesh:
 			var points: Array[Vector3] = []
 			for c: Vector2 in corners:
 				points.append(normal * 0.5 + u * (c.x - 0.5) + v * (c.y - 0.5) + Vector3(0, 0.5, 0))
-			for k: int in [0, 2, 1, 0, 3, 2]:   # clockwise seen from outside: the front face
+			for k: int in [0, 2, 1, 0, 3, 2]:
 				tool.set_normal(normal)
 				tool.set_uv(spot)
 				tool.add_vertex(points[k])
@@ -127,7 +106,6 @@ static func plain_box(file: Mesh) -> Mesh:
 	made.surface_set_material(0, rock)
 	return made
 
-## `source` turned end to end (x to -x), its triangles wound the other way so that its faces still face out.
 static func mirrored(source: Mesh) -> Mesh:
 	var made := ArrayMesh.new()
 	for surface: int in range(source.get_surface_count()):
@@ -149,8 +127,6 @@ static func mirrored(source: Mesh) -> Mesh:
 				tangents[i] = -tangents[i]
 				tangents[i + 3] = -tangents[i + 3]
 			arrays[Mesh.ARRAY_TANGENT] = tangents
-		# Every triangle wound again, indexed or not: a mesh built in code (WallPieces: rough stone, earth, cloth) has no index, and its
-		# mirrored copy stood inside out, its fronts culled and its back-to-back faces fighting (FIX.516, the flicker in Hallway 5091).
 		var index: PackedInt32Array
 		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array and not (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
 			index = arrays[Mesh.ARRAY_INDEX]
@@ -209,17 +185,13 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 		made = Palette.with_relief(Palette.shade(source, tint * step * tone, saturation))
 	return made
 
-## Builds the kit modules among `pieces`' records `span` (first, count) of tile `tile` under `node` (the tile's node, in tile space), those `drawn` lets through (the edge drawn
-## and lit: SideDraw.poses_of()'s test); returns [instances, layers].
-func build(pieces: SidePieces, tile: Vector2i, span: Vector2i, node: Node3D, drawn: Callable, frame: int = -1) -> Vector2i:
-	var by_edge: Dictionary = {}   # edge key -> {group key -> [mesh name, look, shade, transforms]}
-	var lines: Dictionary = {}     # edge key -> [sum of the walls' places, count, normal]
-	for at: int in range(span.x, span.x + span.y):
+static func prepare(pieces: SidePieces, tile: Vector2i, records: PackedInt32Array) -> Dictionary:
+	var by_edge: Dictionary = {}
+	var lines: Dictionary = {}
+	var models: Dictionary[String, bool] = {}
+	for at: int in records:
 		var mesh_name: String = pieces.meshes[pieces.data[at * SidePieces.RECORD]]
-		if not is_kit(mesh_name) or not drawn.call(pieces.data.decode_u32(at * SidePieces.RECORD + 17)):
-			continue
-		if pieces.shell_wall(at) or pieces.shell_gap(pieces.data.decode_u32(at * SidePieces.RECORD + 17), frame):   # FEAT.212 POC: the cave shell is this side
-			continue
+		models[mesh_name] = true
 		var facts: Dictionary = pieces.kit_meshes.get(mesh_name, {})
 		var one: Dictionary = pieces.piece(tile, at)
 		var colour: Color = one["colour"]
@@ -237,22 +209,35 @@ func build(pieces: SidePieces, tile: Vector2i, span: Vector2i, node: Node3D, dra
 		if not (by_edge[edge] as Dictionary).has(group):
 			by_edge[edge][group] = [mesh_name, look, colour.b8, []]
 		(by_edge[edge][group][3] as Array).append(Transform3D(basis, local))
-		if one["role"] in ["kit_wall", "kit_plain"]:   # the wall's line at its foot: where the edge's walls fade (a plank door's plain wall too)
-			# At the foot, not the tile's level: a storey's tile stands a storey off its walls' floor (FEAT.67 S4 B2: a cellar's walls stood a storey
-			# under that level and looked too short on the screen to fade, Chamber.fades()).
+		if one["role"] in ["kit_wall", "kit_plain"]:
 			var line: Array = lines.get(edge, [Vector3.ZERO, 0, basis.z.normalized(), basis.x.normalized(), INF, -INF])
 			var run: float = local.dot(line[3] as Vector3)
 			var half: float = float(one["w"]) * 0.5
 			lines[edge] = [(line[0] as Vector3) + local, int(line[1]) + 1, line[2], line[3], minf(float(line[4]), run - half), maxf(float(line[5]), run + half)]
+	return {"groups": by_edge, "lines": lines, "models": models.keys()}
+
+func prime(pieces: SidePieces, prepared: Dictionary, until: int) -> bool:
+	for mesh_name: String in prepared["models"]:
+		var facts: Dictionary = pieces.kit_meshes.get(mesh_name, {})
+		if (_built if facts.has("look") else _meshes).has(mesh_name):
+			continue
+		if Time.get_ticks_usec() >= until:
+			return false
+		mesh_of(mesh_name, facts)
+	return Time.get_ticks_usec() < until
+
+func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
+	var by_edge: Dictionary = prepared["groups"]
+	var lines: Dictionary = prepared["lines"]
 	var made := Vector2i.ZERO
 	for edge: String in by_edge:
 		var holder := Node3D.new()
 		holder.name = EDGE_PREFIX + edge.replace(":", "_").replace("|", "__")
 		holder.set_meta("rooms", PackedStringArray(Array(edge.split("|", false)).map(func(face: String) -> String: return face.get_slice(":", 0))))
-		if pieces.inside_only.has(edge):   # MAPEDIT.971: a building model's kit wall, seen from inside only (inside_shows())
+		if pieces.inside_only.has(edge):
 			holder.set_meta(InsideOnly.META, PackedStringArray(pieces.inside_only[edge] as Array))
 			holder.visible = inside_shows(holder, here)
-		if lines.has(edge):   # no wall's line (a palisade ring's posts and gate, S3.4 D2b): nothing to fade by
+		if lines.has(edge):
 			var line: Array = lines[edge]
 			var middle: Vector3 = (line[0] as Vector3) / maxf(float(line[1]), 1.0)
 			var run: Vector3 = line[3]
@@ -291,25 +276,17 @@ func build(pieces: SidePieces, tile: Vector2i, span: Vector2i, node: Node3D, dra
 		node.add_child(holder)
 	return made
 
-## Whether kit edge node `holder` shows with the body in room `room`: always, but a building model's kit wall (meta "inside_only": the building's
-## rooms) only while `room` is one of them, the moment the model is taken off (MapRoof.take_off(); the user, 2026-11-17, MAPEDIT.971-975: "no
-## walls in this room" inside a Dunland hut; 2026-11-11: no walls round a hut seen from outside).
 static func inside_shows(holder: Node, room: String) -> bool:
 	return InsideOnly.shows(holder, room)
 
-## Shows or hides the inside-only kit walls of the tiles `built` (SideDraw's) for the body in room `room` (inside_shows()); called on a room change only.
 static func follow_inside(built: Dictionary, room: String) -> void:
 	for tile: Variant in built:
 		for holder: Node in (built[tile] as Node).get_children():
 			if holder.has_meta(InsideOnly.META):
 				(holder as Node3D).visible = inside_shows(holder, room)
 
-## Models a body may stand inside (a ring's gate tower over its gate rooms, FIX.540; MAPEDIT.485's shots: "its roof is opaque and hides the
-## character"): faded as a wall is (Chamber.translucent_copy()) while the room the body stands in lies within their bounds (fade_over()).
 const FADE_OVER: PackedStringArray = ["Tharbad_Gate_Tower"]
 
-## Fades the FADE_OVER layers of the tiles `built` (SideDraw's) whose bounds hold `subject` (global: the middle of the room the body stands in),
-## and puts the rest back.
 static func fade_over(built: Dictionary, subject: Vector3) -> void:
 	for tile: Variant in built:
 		var node: Node3D = built[tile]
@@ -335,8 +312,6 @@ static func fade_over(built: Dictionary, subject: Vector3) -> void:
 				if opaque != null:
 					layer.material_override = Chamber.translucent_copy(opaque) if inside else opaque
 
-## Counts `holder`'s rooms in or out of `rooms` ({room: kit walls of it faded}, WallFade.kit_faded_rooms) as its walls fade or come back;
-## true where a room came in or went out (a lid over a room whose wall faded fades too: WindowRoofs.walls_faded(), MAPEDIT.789).
 static func count_faded(holder: Node, faded: bool, rooms: Dictionary) -> bool:
 	var changed: bool = false
 	for id: String in holder.get_meta("rooms", PackedStringArray()):

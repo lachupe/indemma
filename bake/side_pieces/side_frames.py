@@ -1023,19 +1023,28 @@ def index_part(bits, rows, counts):
     pieces = bits[rows["role"] & (sp.CLOSES_BIT - 1)]
     flags = np.zeros(int(rows["edge"].max()) + 1, np.uint8)
     np.bitwise_or.at(flags, rows["edge"], pieces)
-    tiles, start = [], 0
+    tiles, ends, banks, start = [], [], [], 0
     for count in counts:
-        tiles.append(np.unique(rows["edge"][start:start + count]).tolist())
+        block = rows[start:start + count]
+        edges = block["edge"]
+        if np.any(edges[1:] < edges[:-1]):
+            raise ValueError("side tile must be ordered by edge")
+        keys, lengths = np.unique(edges, return_counts=True)
+        tiles.append(keys.tolist())
+        ends.append(lengths.cumsum().tolist())
+        banks.append(np.flatnonzero(block["bank"]).tolist())
         start += count
     walls = rows[(pieces & (EDGE_KIT | EDGE_PLAIN)) != 0]
     profiles = defaultdict(dict)
     for edge, z, h in zip(walls["edge"].tolist(), walls["z"].tolist(), walls["h"].tolist()):
         profile = profiles[edge]
         profile[z] = max(profile.get(z, 0), h)
-    return flags, tiles, dict(profiles)
+    return flags, tiles, dict(profiles), ends, banks
 
 
 def index_parts(bits, tiles, rec, names, memo):
+    from bake.side_pieces import side_pieces as sp
+    bank = sp.MESHES.index("mound")
     groups = {}
     for _, _, start, count, frame, storey in tiles:
         groups.setdefault((frame, storey), (start, []))[1].append(count)
@@ -1043,9 +1052,11 @@ def index_parts(bits, tiles, rec, names, memo):
     for (frame, storey), (start, counts) in groups.items():
         key = "%s|%d" % (names[frame] if names else frame, storey)
         block = rec[start:start + sum(counts)]
-        rows = np.empty(len(block), dtype=[(k, rec.dtype[k]) for k in ("edge", "role", "z", "h")])
-        for name in rows.dtype.names:
+        fields = ("edge", "role", "z", "h")
+        rows = np.empty(len(block), dtype=[(k, rec.dtype[k]) for k in fields] + [("bank", "?")])
+        for name in fields:
             rows[name] = block[name]
+        rows["bank"] = block["mesh"] == bank
         offset = int(rows["edge"].min())
         rows["edge"] -= offset
         offsets[key] = (offset, storey)
@@ -1071,11 +1082,13 @@ def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, names=None
     for i, key in enumerate(edges):
         if held.get(key) in room_drawn:
             flags[i] = 0
-    tile_edges = []
+    tile_edges, tile_ends, tile_banks = [], [], []
     profiles = defaultdict(dict)
-    for offset, storey, (part, members, walls) in index_parts(bits, tiles, rec, names, memo):
+    for offset, storey, (part, members, walls, ends, banks) in index_parts(bits, tiles, rec, names, memo):
         flags[offset:offset + len(part)] |= part
         tile_edges.extend([[offset + edge for edge in tile] for tile in members])
+        tile_ends.extend(ends)
+        tile_banks.extend(banks)
         for edge, heights in walls.items():
             profile = profiles[offset + edge]
             for z, h in heights.items():
@@ -1097,7 +1110,8 @@ def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, names=None
             lookup[layout] = len(layouts)
             layouts.append(layout)
         walls[edge] = lookup[layout]
-    return {"role_flags": bits.tolist(), "flags": flags.tolist(), "tile_edges": tile_edges, "walls": walls, "layouts": layouts, "shapes": shapes}
+    return {"role_flags": bits.tolist(), "flags": flags.tolist(), "tile_edges": tile_edges, "tile_ends": tile_ends,
+            "tile_banks": tile_banks, "walls": walls, "layouts": layouts, "shapes": shapes}
 
 
 def tile_rows(order, tx, ty, frame, storey):

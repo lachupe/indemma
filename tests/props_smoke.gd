@@ -30,7 +30,32 @@ func kinds_of(records: Array[Dictionary]) -> Array[String]:
 		result.append(str(record["kind"]))
 	return result
 
+func check_measured_detail() -> void:
+	var holder := Node3D.new()
+	var arm := Node3D.new()
+	arm.rotation.y = 0.6
+	arm.scale = Vector3(1.0, 1.2, 0.9)
+	holder.add_child(arm)
+	for size: float in [1.4, 0.12]:
+		var piece := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3.ONE * size
+		piece.mesh = box
+		piece.position.x = size
+		arm.add_child(piece)
+	var other := holder.duplicate() as Node3D
+	var expected: AABB = MapProps.extent_of(holder)
+	PropDetail.apply(holder, expected)
+	check(MapProps.extent_of(other, true) == expected, "one measurement preserves a nested prop's bounds")
+	for i: int in arm.get_child_count():
+		var old := arm.get_child(i) as MeshInstance3D
+		var fresh := other.get_child(0).get_child(i) as MeshInstance3D
+		check(old.cast_shadow == fresh.cast_shadow and old.visibility_range_end == fresh.visibility_range_end, "reused bounds preserve each piece's shadow and draw range")
+	holder.free()
+	other.free()
+
 func run() -> void:
+	check_measured_detail()
 	check(TownKit.STREET_PROPS.is_empty() and TownKit.INDOOR_PROPS.is_empty(), "No town pieces are scattered at random in street or indoor rooms (FIX.23)")
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
 	var no_sides: Array[Dictionary] = []

@@ -12,8 +12,8 @@ fast_check: "Side tile worker fixture covers cold and warm dispatch, change inva
 deep_check: "Compare actual Bree tiles and walk on the edit machine with the same pack"
 implementers: ["01a27600-f831-7392-80c3-94078c569be0"]
 stage: "gate"
-branch: "perf/117-side-facts"
-assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-15T22:51:02Z"}
+branch: "perf/36-assembly"
+assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-16T01:14:00Z"}
 ---
 
 # PERF.117 — Prepare nearby terrain incrementally and share immutable side tile inputs
@@ -82,3 +82,33 @@ the Pony took 10 pose passes before and 7 after. All four serialized pose hashes
 five visibility observations matched. Evidence in `<storage>/perf/side-facts-1215/`.
 Check the release trace for time without a turn and time to drain. Neither metric proves
 the final models were visible. Real-device presentation timing remains open.
+
+## Prop nodes and kit assembly, 2026-12-16
+
+The user asks to optimize prop nodes and kit assembly and move more work to the bake.
+This continues the scene creation work in PERF.36. The separate model preparation branch
+remains independent. Extend the existing Python side index in its per-frame and storey
+store pieces. Include tile-local boundaries of each edge and the bank records needed
+by neighbouring tiles. Keep the 21-byte records and read existing packs. Check the
+store keys on local edits and exact agreement of the indexed and unindexed draws.
+
+Use a visibility snapshot for side workers. Prepare kit groups, transforms and fade
+geometry off the main thread. Keep live discovery, shell ownership, scene objects and
+materials on the client. Avoid measuring a prop's meshes twice during dressing. Verify
+the same extents, shadows, bounds, interactions and draw poses, and time the main-thread
+cost separately from worker time. Preserve command and text priority.
+
+### Assembly measurements, 2026-12-16
+
+In the offline Bree probe, 24 prop holder signatures and all 66 kit group and fade
+signatures matched the control. Across 11 tiles, warm median main-thread gathering
+fell from 36.1 to 11.4 ms and kit assembly from 31.1 to 9.0 ms (five repeats,
+1,012 kit layers per pass). The paired bounds and detail step on five procedural
+models took 20–25% less time. These are isolated costs. A simulated 2 ms allowance
+split cold model preparation into 30 turns. One turn still took 10.5 ms because
+one mesh build cannot yield. The longest remaining tile attachment took 3.0 ms.
+
+The Python index probe used existing records in a disposable pack. Run the normal
+side bake for the new index. Old packs retain the scan path. Still open are
+rendered current-room detail latency on the laptop, terrain preparation and review.
+Evidence is in storage/perf/assembly-1216/RESULTS.md.

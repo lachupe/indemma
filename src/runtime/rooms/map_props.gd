@@ -860,12 +860,11 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			if not missing.is_empty():
 				node.set_meta(ModelMeshes.LOCAL_RENEWAL, true)
 				paths.append_array(missing)
-	var extent: AABB = extent_of(holder)
+	var extent: AABB = extent_of(holder, true)
 	holder.set_meta("extent", extent)
 	holder.set_meta("bed", BED_STONE if stone else BED_PLANT if plant else "")
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)
-	PropDetail.apply(holder, extent)
 	PropLights.attach(holder, laid, extent, room, item_state)
 	if not paths.is_empty():
 		var children: Array[int] = []
@@ -915,14 +914,20 @@ static func laid_name(piece: Dictionary, node: Node3D, smial: bool) -> String:
 		return str(piece["piece"])
 	return "procedural:%s" % piece.get("procedural", piece.get("built", ""))
 
-static func extent_of(holder: Node3D) -> AABB:
+static func extent_of(holder: Node3D, apply_detail: bool = false) -> AABB:
 	var extent := AABB()
-	var first: bool = true
-	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
-		var drawn := child as MeshInstance3D
+	var meshes: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false)
+	var sizes := PackedFloat64Array()
+	if apply_detail:
+		sizes.resize(meshes.size())
+	for i: int in meshes.size():
+		var drawn := meshes[i] as MeshInstance3D
 		var local: AABB = NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()
-		extent = local if first else extent.merge(local)
-		first = false
+		extent = local if i == 0 else extent.merge(local)
+		if apply_detail:
+			sizes[i] = local.size[local.size.max_axis_index()]
+	if apply_detail:
+		PropDetail.apply_measured(holder, extent, meshes, sizes)
 	return extent
 
 static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String = "") -> MeshInstance3D:
