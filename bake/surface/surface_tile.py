@@ -185,8 +185,7 @@ def tile_job(job):
         h = unblade(h, hard | cor | (ssw > 0) | araise, drop=BLADE_DROP + BLADE_EXTRA * C.mountain.share_block(y0, y1, x0, x1))
     else:
         h = unblade(h, hard | cor | (ssw > 0) | araise)
-    h = np.where(hard, pvalue, h)
-    land_mask.write(h, np.where(cor, np.clip(h, ctarget - 0.05, ctarget + 0.05), h), cor, keep=cor)
+    h = seat(h, hard, pvalue, cor, ctarget)
     stats["seconds"] = round(time.time() - t_start, 2)
     h = h.astype(np.float32)
     if cache_file:
@@ -197,6 +196,15 @@ def tile_job(job):
     if digest is not None and kept is not None:
         stats["digest"] = digest
     return ty, tx, win, h, ch, cv, stats, held
+
+
+def seat(h, hard, pvalue, cor, ctarget):
+    """The tile's land with its plates at their heights (`hard` points take `pvalue`) and its walked corridors within 0.05 of their target
+    (`cor` points, `ctarget`): the clip goes in through land_mask.write() with the plates and corridors held, so the settle never moves a
+    plate or corridor point and the land beside them gives way. Returns the new land."""
+    h = np.where(hard, pvalue, h)
+    land_mask.write(h, np.where(cor, np.clip(h, ctarget - 0.05, ctarget + 0.05), h), cor, keep=hard | cor)
+    return h
 
 
 def held_core(C, ty, tx, win, owner, ctarget):

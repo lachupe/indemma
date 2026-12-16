@@ -7781,7 +7781,7 @@
     "bake/surface/surface_blades.py:crag_all",
     "bake/surface/surface_blades.py:unblade_all",
     "bake/land/valleys.py:cut",
-    "bake/surface/surface_tile.py:tile_job"
+    "bake/surface/surface_tile.py:seat"
    ],
    "mirrors": [],
    "forbid": [],

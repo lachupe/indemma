@@ -164,6 +164,21 @@ class Passes(unittest.TestCase):
             self.assertEqual(new_spikes(land, h), (0, 0), "seed %d" % seed)
         self.assertGreater(cut, 0, "the notch cut")
 
+    def test_the_tiles_corridor_clip_never_moves_a_plate_point(self):
+        from bake.surface import surface_tile as st
+        land = np.zeros((9, 9), np.float32)
+        hard = np.zeros(land.shape, bool)
+        hard[4, 4] = True
+        pvalue = np.where(hard, 0.8, 0.0).astype(np.float32)
+        cor = np.zeros(land.shape, bool)
+        cor[3:6, 3:6] = True
+        cor &= ~hard
+        land[cor] = 0.5
+        ctarget = np.where(cor, -1.0, np.nan).astype(np.float32)
+        h = st.seat(land, hard, pvalue, cor, ctarget)
+        self.assertEqual(float(h[4, 4]), float(np.float32(0.8)), "the plate point holds")
+        self.assertTrue((np.abs(h[cor] - ctarget[cor]) <= 0.05 + 1e-6).all(), "the corridor stays within its clip")
+
     def test_the_drains_let_down(self):
         from bake.surface import surface_rivers as sr
         land = steep_land(40, 40, slope=0.2)
