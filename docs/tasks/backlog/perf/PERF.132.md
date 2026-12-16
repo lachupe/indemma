@@ -171,3 +171,14 @@ ticket_review.py prepare refused (stage gate, not live): verdicts recorded here;
 - 7. [info] Ran lighting_smoke (362 ok) and shader_warmup_smoke (92 ok, "LET ME IN; 34 kinds go to the tail") on 2e57a46dab. No comments or absolute paths added; facts row render.warm_features present with drawn_check. Mobile/Compatibility: lighting_for forces ssao/ssr/ssil/sdfgi off when method != forward_plus, so groups_of is empty and FeatureWarm never starts; warm_groups returns [] off Forward+. Scope decided in begin_warmup after RendererChoice.check_at_start -> StartPick.settle stored the preset. SDFGI notice once per session (_told_later).
 
 Criteria: table per row (partial: before only, after in prose); minimum/laptop scope kept (pass by tests/graphics_settings_smoke.gd check_warm_scope, no GPU cold start per preset yet); full start any row compiles nothing (fail: lighting rows only, finding 3); SSAO/SSR/SSIL/SDFGI on in play with dialog note (logic pass by GPU probe, note fails as specified, finding 2); MSAA rows (pass: no such rows); LET ME IN opens the world at once (fail during the view hold, finding 1; pass during the set, shader_warmup_smoke). Pictures of the button and note: pending.
+
+### Re-review 2026-12-16 (claude-opus; branch @ 81e36ad199): LAND
+
+The fixes in 2e57a46dab..81e36ad199, checked one by one:
+- 1. Pass. A press during HOLD, or during its OPEN marker, goes straight to Stage.OPEN, and Hold.HIDDEN's STEP ends one step later. New test: the held cold view opens within a few frames. Note: a press during the view hold no longer sets `capped`, so the stamp can be written even though the view was not proven built. The tail and seal still run, so this is acceptable.
+- 2. Pass in code. The dialog's lighting rows show "Compiling shaders · N s" on a 1 s timer, and SDFGI shows "after a restart" (`MapLighting.feature_notes`, `GraphicsDialog.show_feature_notes`). Cosmetic: all three rows of the normal-roughness group show "Compiling" even if only one is on. A picture is still pending.
+- 3. Pass as a boundary. The text is written in Goal and scope, and PERF.133 is filed for the shader-swapping rows.
+- 4. Pass. `let_in()` calls `_wait.finish()`.
+- 5. Pass. Pieces carry their kind as `warm_kind` metadata, and let_in puts `_batch` and `_showing` back into the tail. The test now asserts that `tail_kinds` is at least the number of kinds left.
+- 6. Pass. The check now requires `pending` on Forward+ and the dialog's note.
+Tests run on the merge: shader_warmup_smoke, 95 checks ok; lighting_smoke, 363 checks ok.
