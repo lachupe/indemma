@@ -27,9 +27,9 @@ an unmanaged background server. `page --out=FILE` remains a static export. The d
 `GET /health` reports board process identity, latest synchronization and coordinator assignment/run state separately.
 Use `journalctl --user -u indemma-status.service` for errors. Failed synchronization leaves stored data readable.
 
-The service and the coordinator use separate checkouts (ADR 0398). `coordinator enable --root=CHECKOUT` names the
-coordinator's work root; without it a run works in the service checkout. To deploy a board change, update the service
-checkout and run `tools/status.py service restart`; no bake or landing has to end first. Jobs started with
+The service runs from the coordinator's checkout, a locked worktree pinned to main (ADR 0398): `service install
+--root=CHECKOUT` and `coordinator enable --root=CHECKOUT` name the same folder. To deploy a board change, move that
+checkout to main and run `tools/status.py service restart`; no bake or landing has to end first. Jobs started with
 `tools/job.sh` run in their own systemd user scope where the user manager lingers, so a restart never stops them. Jobs
 started before that change stay in the service's group until they end.
 
