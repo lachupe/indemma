@@ -222,6 +222,21 @@ class Plan(unittest.TestCase):
             self.assertEqual(rooms['k:1']['materials']['floor'], covering)
             self.assertNotIn('floor', rooms.get('k:2', {}).get('materials', {}))
 
+    def test_a_work_room_keeps_its_rock_and_open_terrain_takes_nothing(self):
+        planks = [('built', 'floor_material', 'planks', 'stated', 'a floor of planks')]
+        dwarven = [('built', 'structures', 'forge', 'stated', 'a forge'), ('provenance', 'built_by', 'dwarven', 'stated', 'dwarves')]
+        mm = {1: room([2, 3, 4], name='The Hall'), 2: room([1], name='The Smithy'),
+              3: room([1], terrain='UNDERWATER'), 4: room([1], terrain='FOREST')}
+        rooms, _ = self.run_plan(mm, {
+            1: reading(planks, ground=('x', 'guess')),
+            2: reading(dwarven, ground=('x', 'guess')),
+            3: reading(ground=('x', 'guess')),
+            4: reading(ground=('x', 'guess'))})
+        self.assertEqual(rooms['k:2']['materials']['floor'], 'rock')
+        self.assertEqual(rooms['k:2']['materials']['how']['floor'], 'implied')
+        self.assertNotIn('floor', rooms.get('k:3', {}).get('materials', {}))
+        self.assertNotIn('floor', rooms.get('k:4', {}).get('materials', {}))
+
     def test_building_fill_without_an_area(self):
         """FIX.653: a room with no area (found since the areas were drawn: A Cozy Bedroom behind a hidden door) is of its
         neighbours' area and takes its building's walls; it never carries walls between two named areas."""

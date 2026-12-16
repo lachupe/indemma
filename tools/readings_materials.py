@@ -73,6 +73,7 @@ STATES = ('ruined', 'forgotten', 'abandoned', 'neglected', 'worn', 'defiled')
 QUOTED = ('stated', 'implied')
 CAVES = {'CAVERN', 'TUNNEL'}
 NOT_IN_CAVES = {'timber', 'wattle', 'hide', 'living_wood'}
+BUILDING_FLOOR_TERRAINS = ('INDOORS', 'CITY', 'ROAD')
 STRUCTURAL_FLOORS = {'flagstones', 'cobbles', 'tiles', 'marble', 'planks'}
 BUILT_FLOORS = {'flagstones', 'cobbles', 'tiles', 'marble', 'planks', 'rushes', 'carpet', 'broken'}
 BUILDING_STEPS = 3
@@ -661,14 +662,22 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
         hit = building_walk(i, walls, lambda t: walls[t][1] != 'region' and not rule_made(t))
         if hit:
             filled[i] = says(hit, walls) + (walls[hit[1]][3],)
+    walls.update(filled)
     for i, r in current.items():
-        if i in floors or not walled_room(i, r):
+        culture = culture_of(r)
+        if i in floors or not culture or culture[0] != 'dwarven' or mm[i]['terrain'] not in WORK_FLOOR_TERRAINS:
+            continue
+        builtish = i in walls and walls[i][0] != 'living_rock' or built_something(r)
+        kind = hall_kind(mm[i], floor_words())
+        if builtish and kind is not None and kind.get('floor'):
+            floors[i] = (kind['floor'], 'implied', 'a dwarven %s room (data/vocab/dwarven_floor_words.json)' % kind['look'])
+    for i, r in current.items():
+        if i in floors or mm[i]['terrain'] not in BUILDING_FLOOR_TERRAINS or not walled_room(i, r):
             continue
         hit = building_walk(i, floors, lambda t: floors[t][0] in STRUCTURAL_FLOORS and floors[t][1] not in ('region', 'guess')
                             and t not in caves and not street(mm[t], current[t]))
         if hit:
             filled_floors[i] = says(hit, floors)
-    walls.update(filled)
     floors.update(filled_floors)
     road_floors(mm, current, floors, count)
     for i, r in current.items():
@@ -708,14 +717,6 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
             entry['culture'] = culture[0]
             how['culture'] = culture[1]
             if culture[0] == 'dwarven' and mm[i]['terrain'] not in OPEN_TERRAINS:
-                kind = hall_kind(mm[i], floor_words())
-                # Only where a floor is laid over the terrain (bake/rooms/room_floors.py: INDOORS, and CITY for rock): in a TUNNEL or CAVERN the rock
-                # is the terrain's own, and a written floor would only make the room read as built.
-                if kind is not None and kind.get('floor') and 'floor' not in entry and mm[i]['terrain'] in WORK_FLOOR_TERRAINS:
-                    # FIX.738: a work room (a smithy, the ironworks, a mine) lies on its kind's floor where its words state none.
-                    entry['floor'] = kind['floor']
-                    how['floor'] = 'implied'
-                    evidence.append('floor %s (implied) a dwarven %s room (data/vocab/dwarven_floor_words.json)' % (kind['floor'], kind['look']))
                 look = floor_look(mm[i], floor_words())
                 if look:
                     entry['floor_look'] = look
