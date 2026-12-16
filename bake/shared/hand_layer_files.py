@@ -10,6 +10,7 @@ LAYERS = {
     "heights": ("heights_hand.json", ("statements",)),
     "land": ("land_hand.json", ("summits", "lakes", "ridges", "horns", "walks")),
     "rivers": ("rivers_hand.json", ("courses",)),
+    "survey_curated": ("survey_curated.json", ()),
     "sea_sides": ("sea_sides_hand.json", ()),
     "facts": ("terrain_facts_hand.json", ("facts",)),
     "layout": ("layout_hand.json", ()),

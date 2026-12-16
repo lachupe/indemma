@@ -225,8 +225,8 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     extra["doors"] = doors_.doors_of((solved or {}).get("entrances"), rects)
     kept, fronts = doors_.clearance((solved or {}).get("entrances"), rects)
     # the regions' mountains (FEAT.91 package 14): each room's area's form knobs, read in the one place an area becomes a region
-    from bake.inputs.regions import form_of_room
-    forms = [form_of_room(rooms[spec["id"]]) for spec in specs]
+    from bake.inputs.regions import forms_for_rooms
+    forms = forms_for_rooms(rooms, (spec["id"] for spec in specs))
     clock.lap("walks_doors_forms")
     mountain, mountain_report = MountainField.build(box, coarse, water, [(spec["rect"], natural.get(spec["id"], rooms[spec["id"]]["terrain"]), spec["f"])
                                                                          for spec in specs], texels, say=log,

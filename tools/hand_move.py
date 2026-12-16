@@ -219,10 +219,12 @@ def ties(root: str, rooms: list[Room], keys: dict[str, str]) -> list[Tie]:
                     out.append(Tie("side:%s.%s" % (other_id, LETTER[side]), "sides_hand.json %s" % name,
                                    "%s faces the old cell" % said, every, (name, said)))
 
+    moving_keys = {room.key: room.id for room in rooms}
     for section, rows in sorted(hand(root, "land").items()):
         if section == "open_water_sides" and isinstance(rows, dict):
-            for room_id, sides in sorted(rows.items()):
-                if room_id in ids:
+            for key, sides in sorted(rows.items()):
+                if key in moving_keys:
+                    room_id = moving_keys[key]
                     out.append(Tie("land:open_water_sides.%s" % room_id, "land_hand.json open_water_sides %s" % room_id,
                                    ", ".join(sides)))
             continue

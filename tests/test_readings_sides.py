@@ -295,9 +295,11 @@ class SeaEdges(unittest.TestCase):
     def test_hand_list(self):
         # open_sea: every side without a way (1's east has its way to 2, left as it is); sea_cliff: the sides named, with
         # `cliff`; through_way opens a side with a way.
-        self.setUpHand({'1': {'treatment': 'open_sea', 'evidence': 'e'},
-                        '6': {'treatment': 'sea_cliff', 'sides': ['west'], 'evidence': 'c'},
-                        '2': {'treatment': 'open_sea', 'sides': ['south'], 'through_way': True, 'evidence': 'w'}})
+        for i in (1, 2, 6):
+            self.mm[i]["server"] = str(100 + i)
+        self.setUpHand({'mume:101': {'treatment': 'open_sea', 'evidence': 'e'},
+                        'mume:106': {'treatment': 'sea_cliff', 'sides': ['west'], 'evidence': 'c'},
+                        'mume:102': {'treatment': 'open_sea', 'sides': ['south'], 'through_way': True, 'evidence': 'w'}})
         rooms, _ = rs.plan(self.mm, self.keys, {}, {})
         self.assertEqual(sorted(rooms['k1']['side_kinds']), ['north', 'south', 'west'])
         self.assertEqual(rooms['k1']['boundaries'], {'north': 'none', 'south': 'none', 'west': 'none'})
