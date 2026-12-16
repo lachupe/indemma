@@ -143,6 +143,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0260 — A height leaves its solve on a 1/1024 grid, and an edit stops spreading where its change falls under that threshold](0260-a-height-leaves-its-solve-on-a-1-1024-grid-and-an-edit-stops-spreading.md) · accepted · bake, heights, solver, store, architecture
 - [0261 — Land tiles are 8 cells with 4 of overlap, blended by smooth wandering weights; the land leaves them as blocks on the 1/1024 grid](0261-land-tiles-are-8-cells-with-4-of-overlap-blended-by-smooth-wandering-w.md) · accepted · bake, land, surface, store
 - [0265 — The map is our own text seed in git; MMapper's export is an import into it](0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md) · accepted · map, mmapper, bake, architecture, store
+- [0396 — A door needs both faces of a two-way side; the map is corrected where older maps show it](0396-a-door-needs-both-faces-of-a-two-way-side-and-the-map-is-corrected-whe.md) · accepted · doors, map, bake
 - [0266 — The game loads a baked layout; it lays nothing out](0266-the-game-loads-a-baked-layout-it-lays-nothing-out.md) · accepted · bake, architecture, layout
 - [0262 — World pack files the game reads are Godot binary twins](0262-world-pack-files-the-game-reads-are-godot-binary-twins.md) · accepted, revised in part by 0310 · bake, release, store, perf, architecture
 - [0269 — Releases bake the Forward+ shaders on Vulkan; Windows is pinned to Vulkan](0269-releases-bake-forward-shaders-on-vulkan-windows-pinned-to-vulkan.md) · accepted · release, render, perf, start-up
@@ -405,7 +406,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274, 0341
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362
+- **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362, 0396
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
 - **bugs**: 0019
@@ -429,7 +430,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **distribution**: 0199
 - **docs**: 0057, 0094, 0096, 0141
 - **documentation**: 0367
-- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327, 0380
+- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327, 0380, 0396
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
 - **edges**: 0257, 0295, 0303
@@ -464,7 +465,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **link**: 0313
 - **log**: 0125, 0156, 0213, 0277, 0302, 0304
 - **lore**: 0124
-- **map**: 0265
+- **map**: 0265, 0396
 - **map-edits**: 0006, 0010, 0045, 0064, 0138, 0187, 0281
 - **memory**: 0244, 0316
 - **menus**: 0165

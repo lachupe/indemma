@@ -25,7 +25,7 @@
   "4:up": {"flags": [], "exit": true, "unlisted": false, "targets": [], "far": "", "door": false},
   "4:down": {"flags": ["ROAD", "NO_MATCH"], "exit": true, "unlisted": true, "targets": ["3", "2"], "far": "3", "door": false},
   "7:up": {"flags": [], "exit": true, "unlisted": false, "targets": ["2", "8"], "far": "8", "door": false},
-  "8:down": {"flags": [], "exit": true, "unlisted": false, "targets": ["7"], "far": "7", "door": false},
+  "8:down": {"flags": ["DOOR"], "exit": true, "unlisted": false, "targets": ["7"], "far": "7", "door": true},
   "5:west": {"flags": ["DOOR"], "exit": true, "unlisted": false, "targets": ["6"], "far": "6", "door": false},
   "5:up": {"flags": ["DOOR"], "exit": true, "unlisted": false, "targets": ["6"], "far": "6", "door": true},
   "5:north": {"flags": ["DOOR", "DAMAGE"], "exit": true, "unlisted": false, "targets": ["6"], "far": "6", "door": true},

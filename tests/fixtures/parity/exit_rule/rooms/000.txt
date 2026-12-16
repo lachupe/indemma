@@ -116,6 +116,8 @@ coord 4 0 1
 terrain CAVERN
 exit down
   to 7
+  exitflag DOOR
+  door_kept FIX.927: a door the way back does not flag stays (made up)
 
 room mm:5
 id 5

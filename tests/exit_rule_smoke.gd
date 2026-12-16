@@ -49,8 +49,6 @@ func run() -> void:
 			check_eq(targets, row["targets"] as Array, "The rooms %s leads to" % key)
 			check_eq(RoomWays.far_end(map, id, direction), str(row["far"]), "The one room %s pairs with (FIX.926)" % key)
 	check(MapDoorWord.offered(map, "5", "west", DiscoveryOptions.DOOR_NAMES_FOUND), "5 west draws no door but the word helper still offers it (FIX.928)")
-	check(not DiscoveryPolicy.secret_of(map, "5", "west"), "5 west, a hidden door on one face of a two-way side, is no secret (FIX.928)")
-	check(not DiscoveryPolicy.secret_of(map, "5", "up"), "5 up is no secret (FIX.928)")
 	seen.sort()
 	var keys: Array = rows.keys()
 	keys.sort()

@@ -60,7 +60,8 @@ class ExitRuleParity(unittest.TestCase):
 
     def exits_of(self):
         """The raw rows of the map (the seed as written, before the readers take a door off), as exit_rule.far() reads them."""
-        return {str(r.id): [(e.dir, [t.strip() for t in e.to], [f.strip() for f in e.flags]) for e in r.exits] for r in map_seed.read(self.map).rooms}
+        return {str(r.id): [(e.dir, [t.strip() for t in e.to], [f.strip() for f in e.flags], bool(e.all("door_kept"))) for e in r.exits]
+                for r in map_seed.read(self.map).rooms}
 
     def test_door_faces(self):
         """exit_rule.door_face() of the raw map is the row's `door` (FIX.928), and seed_doors() holds exactly those faces."""
