@@ -145,14 +145,14 @@ func build(doc: Dictionary) -> AABB:
 	ground.mesh = plate
 	ground.material_override = MaterialLibrary.standard(Color("6f7a5c"))
 	var slope: float = float((doc["inputs"] as Dictionary).get("slope", 0.0))
-	ground.position = Vector3(bounds.get_center().x, -0.41, bounds.get_center().z)
+	var plate_y: float = -0.41
 	if slope != 0.0:
 		var pivot: Vector3 = vec(doc["pivot_local"])
 		var turn: float = deg_to_rad(float(doc["heading"]))
 		var along := Vector3(cos(turn), 0.0, -sin(turn))
-		var height: float = slope * (Vector3(bounds.get_center().x, 0.0, bounds.get_center().z).dot(along) + pivot.x)
-		ground.position.y = height - 0.1
+		plate_y = slope * (Vector3(bounds.get_center().x, 0.0, bounds.get_center().z).dot(along) + pivot.x) - 0.1
 		ground.rotation = Vector3(0.0, turn, atan(slope))
+	ground.position = Vector3(bounds.get_center().x, plate_y, bounds.get_center().z)
 	stage.add_child(ground)
 	return bounds
 
