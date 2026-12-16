@@ -51,9 +51,8 @@ extends Node3D
 # if the renderer was asked for a pipeline meanwhile (_examine()): a kind neither shipped nor recorded goes into
 # RECORD, at most RECORD_MOST of them, and is warmed at the next start. So do the feature combinations the library
 # keeps (MaterialLibrary.kept_materials()) that no piece's kind has: a material swapped onto a piece already
-# standing. `--warm-record` records every kind met, with or without a renderer, none taken as known: SHIPPED is
-# made so, headless
-# (tools/long_frames_probe.gd over the towns, the caves and a crowd).
+# standing. `--warm-record` records every kind met, with or without a renderer, none taken as known: the walk
+# tools/warm_kinds.sh --walk takes into SHIPPED with the figures and the catalogues (ADR 0271).
 #
 # Where it runs (wanted(), default_on()): on Mobile and on Forward+ by default (Forward+ since 2026-10-02, the
 # user's yes), on every adapter; on an Intel one with the hidden hold, and the pipeline cache's chunk is
@@ -1895,7 +1894,7 @@ func _provided(ids: Array[String]) -> void:
 		return
 	var asked: Array[String] = []
 	for id: String in ids:
-		if not _materials.has(id) and (id.begins_with("res://") or id.begins_with(CODE)):
+		if not _materials.has(id) and id.begins_with("res://"):
 			asked.append(id)
 	if asked.is_empty():
 		return

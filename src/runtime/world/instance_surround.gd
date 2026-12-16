@@ -61,6 +61,8 @@ const LAND_UNIFORMS: Array[String] = ["world_height", "world_box", "world_origin
 	"noise_map"]
 const TileShader: Shader = preload("res://src/runtime/world/shaders/horizon.gdshader")
 const ReliefShader: Shader = preload("res://src/runtime/world/shaders/horizon_relief.gdshader")
+const TILE_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_wedge.gdshader")
+const RELIEF_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_relief_wedge.gdshader")
 const CACHE_MOST: int = 16
 const JOB_OWNER: StringName = &"surround"
 
@@ -655,9 +657,7 @@ func add_views(wanted: Array) -> void:
 		views[room] = node
 		var wedge: Dictionary = entry["wedge"]
 		var tiles := ShaderMaterial.new()
-		tiles.shader = wedge_shader(TileShader, "world_point")
-		if tiles.shader == null:
-			continue
+		tiles.shader = TILE_WEDGE_SHADER
 		var land := MeshInstance3D.new()
 		land.name = "Land"
 		var plane := ShapeLibrary.make_plane(Vector2(SKIRT * 2.0, SKIRT * 2.0))
@@ -690,9 +690,7 @@ func add_views(wanted: Array) -> void:
 		if horizon == null or not bool(horizon.get("built")):
 			continue
 		var relief := ShaderMaterial.new()
-		relief.shader = wedge_shader(ReliefShader, "world.xz")
-		if relief.shader == null:
-			continue
+		relief.shader = RELIEF_WEDGE_SHADER
 		var source: ShaderMaterial = horizon.get("material")
 		for name: String in ["ramp_near", "ramp_far", "max_angle", "haze_distance", "haze_cap", "base", "shade"]:
 			relief.set_shader_parameter(name, source.get_shader_parameter(name))
@@ -774,39 +772,6 @@ func set_wedge(material: ShaderMaterial, wedge: Dictionary) -> void:
 	material.set_shader_parameter("wedge_cos", WEDGE_COS)
 	material.set_shader_parameter("wedge_lip", ROUND_LIP if wedge.has("half") else LIP + 3.0)
 	material.set_shader_parameter("wedge_half", wedge.get("half", Vector2.ZERO))
-
-static var _wedge_shaders: Dictionary[String, Shader] = {}
-
-static func wedge_shader(source: Shader, point: String) -> Shader:
-	var key: String = source.resource_path
-	if _wedge_shaders.has(key):
-		return _wedge_shaders[key]
-	var test: String = """uniform vec2 wedge_apex = vec2(0.0);
-uniform vec2 wedge_side = vec2(0.0);
-uniform vec2 wedge_facing = vec2(1.0, 0.0);
-uniform float wedge_cos = 0.866;
-uniform float wedge_lip = 2.0;
-uniform vec2 wedge_half = vec2(0.0);
-// Drawn only past the lip of a room's opening and inside its wedge (InstanceSurround, looks_out); for a room that
-// looks out all round (wedge_half set), only past the lip all round its rectangle.
-bool outside_wedge(vec2 p) {
-	if (wedge_half.x > 0.0) {
-		return length(max(abs(p - wedge_apex) - wedge_half, vec2(0.0))) < wedge_lip;
-	}
-	vec2 v = p - wedge_apex;
-	return dot(p - wedge_side, wedge_facing) < wedge_lip || dot(v, wedge_facing) < wedge_cos * length(v);
-}
-void fragment() {
-	if (outside_wedge(%s)) {
-		discard;
-	}""" % point
-	var shader := Shader.new()
-	if source.code.count("void fragment() {") != 1:
-		push_warning("InstanceSurround: %s has no single fragment() to clip to a wedge; no view is drawn" % key)
-		return null
-	shader.code = source.code.replace("void fragment() {", test)
-	_wedge_shaders[key] = shader
-	return shader
 
 func update_views() -> void:
 	if views.is_empty() or map_window == null or not visible:
