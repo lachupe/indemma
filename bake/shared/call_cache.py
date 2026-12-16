@@ -168,12 +168,25 @@ def recorded(call):
     return value, sorted(files.items()), code
 
 
+def in_checkout(path):
+    """`path` by its path in CHECKOUT when it lies under it, else absolute: how TaskStore names a file, so an entry reads alike in every worktree."""
+    path = os.path.abspath(path)
+    return os.path.relpath(path, CHECKOUT) if path.startswith(CHECKOUT + os.sep) else path
+
+
+def from_checkout(name):
+    """The file in_checkout() named, in this CHECKOUT."""
+    return name if os.path.isabs(name) else os.path.join(CHECKOUT, name)
+
+
 class TaskStore:
     """The results of a step's tasks kept by what they read (bake-speed 2026-12-03: the cave shell's storeys, bake/cave_shell/step.py). A task is a
-    pure function of its arguments, handed over as bytes (a pickle: exact); the key holds the Python, numpy and pickle versions, the checkout, the bytes
-    of the files `named` (what the code reads when it is imported: no task can record those), the task's name and its arguments. An entry also holds the
-    files the task opened while it ran and the code the step had run (recorded()), and hits only while each file still reads the same and each code
-    file has its sum (code_ran.hit(): an entry without a code set is made again). So a hit is the value the task would return: nothing is assumed untouched.
+    pure function of its arguments, handed over as bytes (a pickle: exact); the key holds the Python, numpy and pickle versions, the files `named` (what
+    the code reads when it is imported: no task can record those) by their path in the checkout and their bytes, the task's name and its arguments. An
+    entry also holds the files the task opened while it ran, a file of the checkout by its path in it (in_checkout()), and the code the step had run
+    (recorded()), and hits only while each file, in the checkout that asks, still reads the same and each code file has its sum (code_ran.hit(): an
+    entry without a code set is made again). So a hit is the value the task would return, in whichever worktree it was made: nothing is assumed
+    untouched, and no folder is part of a key (FIX.1003).
     Under store_paths.cache("bake-tasks/<label>"); MUME_BAKE_CALL_CACHE=off: no store (open() returns None). prune() keeps the entries a run used
     and, of the others, the newest within KEEP_BYTES."""
     KEEP_BYTES = 1 << 30
@@ -190,11 +203,10 @@ class TaskStore:
         import numpy
         os.makedirs(folder, exist_ok=True)
         self.folder, self.used = folder, set()
-        digest = hashlib.sha256(VERSION + b"tasks 2\0")
-        digest.update(os.path.realpath(CHECKOUT).encode() + b"\0")
+        digest = hashlib.sha256(VERSION + b"tasks 3\0")
         digest.update(("%s %s %s" % (sys.version, numpy.__version__, pickle.format_version)).encode())
         for path in named:
-            digest.update(b"\0" + os.path.abspath(path).encode() + b"\0" + file_sha(path).encode())
+            digest.update(b"\0" + in_checkout(path).encode() + b"\0" + file_sha(path).encode())
         self.base = digest.digest()
 
     def key(self, name, chunks):
@@ -217,9 +229,10 @@ class TaskStore:
                 entry = pickle.load(handle)
         except (OSError, pickle.UnpicklingError, EOFError, AttributeError, ValueError):
             return MISS
-        if not all(holds(p, sha) for p, sha in entry["files"]) or not code_ran.hit(entry.get("code")):
+        files = {from_checkout(name): sha for name, sha in entry["files"]}
+        if not all(holds(p, sha) for p, sha in files.items()) or not code_ran.hit(entry.get("code")):
             return MISS
-        code_ran._handed(dict(entry["files"]))
+        code_ran._handed(files)
         self.used.add(key)
         return entry["value"]
 
@@ -231,7 +244,7 @@ class TaskStore:
         try:
             partial = "%s.%d.part" % (path, os.getpid())
             with open(partial, "wb") as handle:
-                pickle.dump({"files": list(files), "value": value, "code": code}, handle, protocol=pickle.HIGHEST_PROTOCOL)
+                pickle.dump({"files": [(in_checkout(p), sha) for p, sha in files], "value": value, "code": code}, handle, protocol=pickle.HIGHEST_PROTOCOL)
             os.replace(partial, path)
             self.used.add(key)
         except OSError as error:
