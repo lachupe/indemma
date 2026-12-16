@@ -17,7 +17,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.1008](docs/tasks/backlog/fixes/FIX.1008.md) Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round (open, P0)
 - [FIX.1087](docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which cli… (needs-verification, P0)
 - [FIX.1089](docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the… (open, P0)
-- [FIX.1090](docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mirror KitFace, which lacks wear… (needs-verification, P0)
 - [FIX.1091](docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_model() read two different way f… (needs-verification, P0)
 - [FIX.1092](docs/tasks/backlog/fixes/FIX.1092.md) The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the la… (needs-verification, P0)
 - [FIX.1093](docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's side floats at the room's flo… (needs-verification, P0)
@@ -25,8 +24,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.1172](docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge (open, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 - [PERF.51](docs/tasks/backlog/perf/PERF.51.md) The overlay is merged once, not in every Godot (open, P0)
-- [PERF.63](docs/tasks/backlog/perf/PERF.63.md) Link quality ping stutters the game every 5 s (250-390 ms frames from session.link_quality) (needs-verification, P0)
-- [PERF.83](docs/tasks/backlog/perf/PERF.83.md) The baked room and edge tables cost 3.7 GB in the game: rows read on demand (needs-verification, P0)
 - [FEAT.74](docs/tasks/backlog/features/FEAT.74.md) Up/down between neighbours: a real step in the land (a higher upper room, a cut face between them) (open, P1)
 - [FEAT.113](docs/tasks/backlog/features/FEAT.113.md) Bushes: the Kenney bushes replaced by the Meshy rustic set and the Quaternius megakit (open, P1)
 - [FEAT.118](docs/tasks/backlog/features/FEAT.118.md) Miniatures as rooms of the bake at their own heights: open ground first, then every unstacked outdo… (open, P1)
@@ -41,7 +38,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.322](docs/tasks/backlog/features/FEAT.322.md) Battlements and tower tops: wall-walk and tower-top pieces from the room's words (open, P1)
 - [FEAT.324](docs/tasks/backlog/features/FEAT.324.md) Movable door leaves on building models (open, P1)
 - [FEAT.349](docs/tasks/backlog/features/FEAT.349.md) Sockets step 2b: away gems get their own bed plate and an approach per entering room (open, P1)
-- [FEAT.393](docs/tasks/backlog/features/FEAT.393.md) Every hand-named model is drawn as told, the land shaped to fit (one hand row, check 1) (open, P1)
 - [FEAT.397](docs/tasks/backlog/features/FEAT.397.md) Chest models from the item pictures, matched to the room lines by their words (open, P1)
 - [FEAT.399](docs/tasks/backlog/features/FEAT.399.md) Retire the Kenney and Quaternius kits: replace what the game still draws, delete the dead files (open, P1)
 - [FEAT.407](docs/tasks/backlog/features/FEAT.407.md) Rivendell's house kit: white stone and pale wood walls with porches, balconies and vines; white til… (open, P1)
@@ -74,7 +70,11 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.538](docs/tasks/backlog/fixes/FIX.538.md) Remove the rock plinth under way-in pieces: the bake seats every piece, the game adds no foot (open, P1)
 - [FIX.570](docs/tasks/backlog/fixes/FIX.570.md) Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white bould… (open, P1)
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
+- [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
+- [FIX.798](docs/tasks/backlog/fixes/FIX.798.md) Land and growth follow the room's words: every read land word is an ask the bake meets or lists (ro… (open, P1)
+- [FIX.821](docs/tasks/backlog/fixes/FIX.821.md) The game takes 13.9 GB at the character select (no rooms cached), swapping a 30 GB machine (open, P1)
+- [FIX.903](docs/tasks/backlog/fixes/FIX.903.md) Tree ways drawn as miniatures: a trunk with its door (the user: "Trunk with its door") (open, P1)
 
-Showing 66 of 197. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 193. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3419 records; blocked=2; done=2019; needs-review=3; needs-verification=185; open=961; parked=20; superseded=229.
+Accounting: 3419 records; blocked=2; done=2050; needs-review=3; needs-verification=155; open=960; parked=20; superseded=229.
