@@ -7,8 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "fix/sound-mix-dec15"
-assignment: {"session": "01a278d0-2f19-7f62-9ae5-d44e134e02c0", "machine": "archalpha", "started": "2026-12-15T20:53:59Z"}
+branch: "records/landed-trailers-1216"
+stage_note: "code on main ca1c176e1f, fd5ed37d33, 2cab3ae346 without a Fixes: trailer; the records landing records/landed-trailers-1216 carries it"
+assignment: {"session": "coordinator-85f0ef5cd1ff", "machine": "archalpha", "started": "2026-12-16T15:07:55Z"}
 ---
 
 # FIX.1166 — Sound: Validate sound coverage in installed packs and measure the mix

@@ -8,8 +8,9 @@ renamed_from: []
 owner: "unassigned"
 landed: "81799b769d8e 2026-12-11"
 stage: "gate"
-branch: "perf/98-miniature-shells"
-assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-15T22:04:45Z"}
+branch: "records/landed-trailers-1216"
+stage_note: "code on main 311da43821 without a Fixes: trailer; the records landing records/landed-trailers-1216 carries it"
+assignment: {"session": "coordinator-85f0ef5cd1ff", "machine": "archalpha", "started": "2026-12-16T15:07:53Z"}
 ---
 
 # PERF.98 — House, entrance and landmark models load and draw first: they are seen from afar
