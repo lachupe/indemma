@@ -101,6 +101,7 @@ func begin_warmup() -> void:
 	warmup.adopt_device()
 	warmup.raise_chunk()
 	warmup.feature_groups = warm_groups(RenderingServer.get_current_rendering_method())
+	warmup.features_compiled = ports.ui.lighting.feature_warm.see
 	warmup.begin()
 	startup.graphics_extra = warmup.graphics_extra()
 

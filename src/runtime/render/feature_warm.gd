@@ -12,7 +12,7 @@ const AT_START_ONLY: Array[String] = [SDFGI]
 const VIEW_SIZE := Vector2i(64, 64)
 const MARK_AFTER_FRAMES: int = 2
 
-static var seen: Dictionary[String, bool] = {}
+var seen: Dictionary[String, bool] = {}
 
 var _view: SubViewport = null
 var _groups: PackedStringArray = []
@@ -67,7 +67,7 @@ static func live(groups: PackedStringArray) -> PackedStringArray:
 	return found
 
 
-static func unseen(groups: PackedStringArray) -> PackedStringArray:
+func unseen(groups: PackedStringArray) -> PackedStringArray:
 	var found: PackedStringArray = []
 	for group: String in groups:
 		if not seen.get(group, false):
@@ -75,7 +75,7 @@ static func unseen(groups: PackedStringArray) -> PackedStringArray:
 	return found
 
 
-static func see(groups: PackedStringArray) -> void:
+func see(groups: PackedStringArray) -> void:
 	for group: String in groups:
 		seen[group] = true
 
