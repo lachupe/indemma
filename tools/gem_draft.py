@@ -26,6 +26,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
+from bake.shared import keys
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared import found_layer  # noqa: E402
 from bake.shared import mapxml  # noqa: E402
@@ -55,7 +56,7 @@ def guess_way(direction, doorname, doorflags, flags):
 
 def draft(rooms, members, place="atop", cells=None, gem="room_model", server=None, ways_into=None, kit=None, front=None, space=None):
     """The draft row. `rooms` {map room id: [(direction, [target ids], flags, doorflags, doorname)]}; `members` the gem's room ids; `server`
-    {map id: server id} for the row's `mume:` keys (none: the ids as given); `ways_into` the keys "<room> <direction>" of the ways into an
+    {map id: server id} for the row's portable room keys; `ways_into` the keys "<room> <direction>" of the ways into an
     AWAY gem's space (found.json's portals): with them those ways are the table, without them the away rooms' doors. `kit` a
     gem_layout.KITS name (a composed gem: ring gates for doors, openings for the rest), `front` the key of the main exit (the space's
     front), `space` the space's name."""
@@ -91,7 +92,7 @@ def draft(rooms, members, place="atop", cells=None, gem="room_model", server=Non
             entry["main"] = True
         exits.append(entry)
     name = space.split(":", 1)[1] if space else "draft"
-    row = {"id": "gem.%s" % name, "socket": "land", "gem": gem, "rooms": {"mume:%s" % server.get(m, m): place for m in members},
+    row = {"id": "gem.%s" % name, "socket": "land", "gem": gem, "rooms": {keys.room_key(m, server.get(m)): place for m in members},
            "cells": cells or [1, 1], "exits": exits, "turn": "auto", "base": "pad", "share": "auto"}
     if space:
         row["space"] = space
@@ -163,8 +164,8 @@ def main(argv=None):
     ap.add_argument("--kit", default="", choices=("",) + tuple(sorted(gem_layout.KITS)), help="a composed gem from a kit preset")
     a = ap.parse_args(argv)
     view, server = map_view(a.map or mapxml.default_map())
-    by_server = {s: m for m, s in server.items()}
-    a.rooms = [by_server.get(r[5:] if r.startswith("mume:") else r, r) if r not in view else r for r in a.rooms]
+    resolve = keys.resolver({rid: {"server": server.get(rid)} for rid in view}, own=True)
+    a.rooms = [r if r in view else (resolve(r) or resolve(keys.room_key(None, r)) or r) for r in a.rooms]
     unknown = [r for r in a.rooms if r not in view]
     if unknown:
         sys.exit("gem_draft.py: not on the map: %s" % ", ".join(unknown))

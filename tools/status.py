@@ -36,7 +36,7 @@
     tools/status.py workers status | ready --topic=NAME | limit 0..10 | queue ID --topic=NAME
     tools/status.py service install|status|start|restart|stop [--root=CHECKOUT]
                                       persistent board service, independent of agent chats
-    tools/status.py coordinator enable|pause|retry|status [--adapter=codex|command]
+    tools/status.py coordinator enable|pause|retry|status [--adapter=codex|command] [--root=CHECKOUT]
                                       explicitly assign or pause bounded coordinator dispatch
     tools/status.py serve [--port=N]
                                       serve the board and refresh shared state continuously

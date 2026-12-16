@@ -11,8 +11,9 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.shared.grid import STEP_MAX  # noqa: E402
-from bake.land.settle import Settling, deck_ends, settle_surface  # noqa: E402
+from bake.land.settle import Settling, deck_banks, deck_ends, settle_surface  # noqa: E402
 from bake.land.story import statement_held
+from bake.verification.checks import deck_end_faults  # noqa: E402
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE  # noqa: E402
 
 
@@ -83,6 +84,47 @@ class DeckEnds(unittest.TestCase):
         moved, unmet = deck_ends(st, surface)
         self.assertEqual((surface["m"], moved), (5.0, {}))
         self.assertEqual({r["why"] for r in unmet}, {"decks apart"})
+
+
+class DeckEndReadBack(unittest.TestCase):
+    def baked(self):
+        land = {(0, 0): -3.0, (2, 0): 1.5, (1, 0): 3.0, (1, 1): 2.0, (1, -1): 2.0}
+        _, result = settle(DeckEnds().river(), land, {"under": [["r2", "b", "r1", "r3"]], "bridges": ["b"]})
+        surface = result["surface"]
+        return {"deck_ends": {"pairs": [list(p) for p in result["deck_end_pairs"]], "unmet": result["deck_ends_unmet"]},
+                "fixed": {"b": {"floor": surface["b"]}},
+                "rooms": {k: {"floor": v} for k, v in surface.items() if k != "b"}}
+
+    def test_the_settled_ends_read_back_held(self):
+        heights = self.baked()
+        self.assertEqual(sorted(map(tuple, heights["deck_ends"]["pairs"])), [("b", "u"), ("b", "v")])
+        self.assertEqual(deck_end_faults(heights), ([], 2, 0))
+
+    def test_a_bank_a_later_pass_moves_off_the_step_is_a_fault(self):
+        heights = self.baked()
+        heights["rooms"]["u"]["floor"] -= 3.0
+        faults, held, _ = deck_end_faults(heights)
+        self.assertEqual(([(d, b) for d, b, _ in faults], held), ([("b", "u")], 1))
+
+    def test_a_deck_a_later_pass_raises_off_the_step_is_a_fault_at_both_ends(self):
+        heights = self.baked()
+        heights["fixed"]["b"]["floor"] += STEP_MAX + 1.0
+        self.assertEqual(sorted(b for _, b, _ in deck_end_faults(heights)[0]), ["u", "v"])
+
+    def test_a_listed_built_bank_is_not_counted(self):
+        rooms = DeckEnds().river("CITY")
+        cell = {k: (v["x"], v["y"], 0) for k, v in rooms.items()}
+        st = Settling(rooms, cell, {"surface_ids": list(rooms), "under": [["r2", "b", "r1", "r3"]], "bridges": ["b"]}, lambda x, y: 0.0)
+        surface = {"u": -3.0, "b": 5.0, "v": 4.0, "r1": 2.0, "r2": 0.5, "r3": 2.0}
+        _, unmet = deck_ends(st, surface)
+        heights = {"deck_ends": {"pairs": [list(p) for p in deck_banks(st, surface)], "unmet": unmet}, "fixed": {"b": {"floor": 5.0}},
+                   "rooms": {k: {"floor": v} for k, v in surface.items() if k != "b"}}
+        self.assertEqual(deck_end_faults(heights), ([], 1, 0))
+
+    def test_a_pair_without_a_written_floor_is_unread(self):
+        heights = self.baked()
+        del heights["rooms"]["v"]
+        self.assertEqual(deck_end_faults(heights), ([], 1, 1))
 
 
 class HeldEveryPart(unittest.TestCase):

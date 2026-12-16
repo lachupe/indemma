@@ -491,7 +491,7 @@ def fine_field_stage(ctx):
         coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, lambda: edges_table_of(ctx), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out, edges_digest_of(args))
         land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
     clock.lap("land_extras, coarse_bodies")
-    open_sides, sea_rooms = hand_open_sides()
+    open_sides, sea_rooms = hand_open_sides(args.map)
     sea_level = float(heights["height_curve"][0][1])
     solved = {"hand": not args.story_shifts_only, "mode": "off" if args.story_shifts_only else args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": tile_keep.resume_of(args), "floors_only": floors_only, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
               "edges": None if floors_only else edges_houses_of(ctx), "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
@@ -585,9 +585,10 @@ def write_stage(ctx):
                            "its flat core [i0, i1, j0, j1] (half open, of height_fine.bin) and the band widths [n, e, s, w]; "
                            "overlaps: [smaller, larger] rects that share points, the smaller wins; fixed: the floors of rooms the grid does not "
                            "hold (a bridge's deck, settle_surface()), {room: {floor, kind, water (a deck that is its river's own cell: "
-                           "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/sockets/gem_nodes.py).",
+                           "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); deck_ends: {pairs: [[deck, bank]] settle.deck_banks()'s, unmet: [{deck, bank, gap, why}] the banks settle.deck_ends() listed}; a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/sockets/gem_nodes.py).",
                    "fixed": dict(sorted(fine_extra["fixed"].items(), key=lambda kv: int(kv[0]))),
                    "hand_floors": fine_extra.get("hand_floors") or [],
+                   "deck_ends": fine_extra.get("deck_ends") or {"pairs": [], "unmet": []},
                    "vacated": [list(c) for c in sorted(vacated_cells(rooms, ctx.spaces, spaces_source.get("realised", {})))],
                    **house_solve.record(solve["house_rooms"], rooms, solve["house_spaces"], spaces_source.get("realised", {})), "report": fine_report, "overlaps": fine_overlaps,
                    "rooms": {**{k: dict({"floor": v["floor"], "sides": v["sides"], "core": v["core"], "inset": v["inset"]}, **({"land": True} if k in land_of else {}), **(solve.get("landform") or {}).get(k, {}))
@@ -737,7 +738,7 @@ def planes_stage(ctx):
     edges_data = edges_table_of(ctx)
     site_step.write(args.map, edges_data, args.out, log)
     if not args.tail_steps:
-        play_zones.write(args.out, log)
+        play_zones.write(args.out, log, map_path=args.map)
     room_floors.write(args.map, shell_rooms.floor_rooms(edges_data, args.map), args.out, log)
     planes_clock = stage_clocks.Parts()
     if args.planes_faces != "off" and planes_dump:

@@ -25,7 +25,7 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `tools/relief_read.py`, `tools/relief_show.py`, `tools/relief_reading_sides.py` | The relief reading, its pictures, and the readings' side cues for it |
 | `tools/room_scout.py`, `src/runtime/session/zone_scout.gd` | Zone scouting: what a player's walk records for the reading |
 | `tools/found.gd`, `tools/found_gd/steps/found_tool.gd`, `tools/found_refresh.sh` | The found tool and its refresh |
-| `tools/found_gd/layout/found_layer.gd` | `FoundLayer`: found.json's format, matcher, diff, accept and reject |
+| `tools/found_gd/layout/found_layer.gd`, `bake/layout_py/found_review.py`, `bake/layout_py/found_fresh.py` | `FoundLayer` (format, matcher, diff); `found_review.py` (review, accept, reject); `found_fresh.py` (freshness and status) |
 | `tools/found_gd/layout/rule_settings.gd` | `RuleSettings`: the rules' thresholds and word lists from `data/world/rule_settings.json` |
 | `src/shared/map/word_lists.gd`, `data/vocab/room_words.json` | `WordLists`: the drawing's word lists (not a space rule's), compiled once at class load; `src/shared/map/room_words.gd`: a room's one text |
 | `tools/found_gd/layout/space_rules.gd`, `src/map/space_rules_*.gd`, `tools/found_gd/rooms/sky_rule.gd`, `src/shared/map/map_layout.gd`, `tools/found_gd/ground/map_elevation.gd` | The dynamic rules (S, K, L, E) |
@@ -184,8 +184,8 @@ The found tool runs the space rules and the facts once, offline, and keeps what 
 a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`).
 
 - `./run.sh --headless --no-header --script tools/found.gd -- --map=MAP <command>`. Commands: `run [--steps=1-5]`
-  (keys, facts, sky, space rules, the rules' moves), `status`, `bake-input [--out=FILE]`,
-  `refresh --since=DIR`. Review, accept and reject: `python3 -m bake.layout_py.found_review`; status by hand:
+  (keys, facts, sky, space rules, the rules' moves), `bake-input [--out=FILE]`, `refresh --since=DIR`. Review, accept and
+  reject: `python3 -m bake.layout_py.found_review`, the one writer of decisions (the refresh's and the landing's too); status:
   `python3 -m bake.layout_py.found_fresh --status`.
 - found.json sections: `found` (header: tool, rules stamp, layers' hashes, steps, census; no map hash, ADR 0255: the answers apply to
   any map their stable keys bind in, and which answers an edit changes is the found refresh's question, never the load's),
@@ -202,7 +202,13 @@ a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`)
   are explained, `bake-input`, `status`. Then the writer checks its own write: `tests/found_equivalence_smoke.gd` lays the
   map out from the stored answers and from the rules and holds them equal (not after `--dry-run`; it left the landing gate
   on 2026-12-06 and is otherwise nightly, and required by the picker when rule code changes). Exit 0 fresh, 1 refused or
-  stored != computed (review by hand), 2 usage, 75 no slot. It refuses during a merge: never hand-merge found.json, take
+  stored != computed (review by hand), 2 usage, 75 no slot. Before the refresh the script keeps found.json, the hand's spaces
+  layer and the last run's files (`found_review keep`, which gives a token), and on any failure or an interrupt puts them all
+  back as they were (`found_review put-back` with that token, never another refresh's copies) once found.json or the spaces layer was written, so a failed refresh leaves nothing half done; a refresh refused before
+  it wrote keeps its run's diff for review by hand. An accept or reject writes
+  the run record first and found.json last, so one killed halfway leaves a record that no longer matches and the next decision
+  asks for a new run.
+  It refuses during a merge: never hand-merge found.json, take
   either side and refresh.
 - **Order with the bake.** found refresh → world bake → step 8 (found land). found.json holds nothing that depends on the baked land
   (no `placed`, no `layers.land`), so a bake never makes it stale. The land-dependent answers, each space's fit beside its

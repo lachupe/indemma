@@ -54,6 +54,14 @@ Rule test above; tools/quick_gate.sh; the next bake's verify shows the deck-end 
 - Not in this ticket (FIX.798's owner): the half-switched `anywhere`/`taken` cells (room_heights.py:579, :750) and the two roundings
   (drawn_at() half up vs cells_of() half to even), review section 4 root cause and new paths 3.
 
+## Duplicate check (2026-12-16)
+
+Parts (a) and (c) were built under FIX.798/FIX.800 on branch fix/stab-798-800-1216 (905601746a, queued in package bake1216b):
+settle.deck_banks() pairs every deck with its bank, heights.json carries `deck_ends` {pairs, unmet}, and the release verify
+(bake/verification/checks.py verify_deck_ends) reads every pair back from the final floors (rule `deck_ends_record`, counting
+row `deck_ends`). Still open here: (b) the bank's other sides, and renaming settle's deck_ends() apart from bake/deck_ends.py.
+When that branch lands, this ticket keeps (b) and the rename only.
+
 ## Handoff / resume
 
 Updated: 2026-12-05 (local time)

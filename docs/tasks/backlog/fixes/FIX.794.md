@@ -253,6 +253,13 @@ way is drawn as the wall (its cover) until the character has discovered it; from
 gone and the way shows (a door where MUME has one, its leaf swung by open or shut). "Discovered" is the player's knowledge
 (`found`), keyed the same way as the way's state (section "One key for a way's state").
 
+## Next slice (2026-12-16): the leaf in its doorway, one state from both rooms
+
+From the ticket analysis (<storage>/ticket-analysis-1216/clusters.md class B, 16 reports since 12-08): (a) a leaf's hinge, width and
+height come from the opening and its plane lies in the opening's depth (request f9346ea3, MAPEDIT.1244, FIX.1020, FIX.1095); (b) the
+door seen from both rooms is one state and does not appear or vanish with the viewer's room (MAPEDIT.1412, 1413); (c) a census measures
+leaf-in-opening on every leaf way and reports offsets over 0.1. The swing (b of the analysis) is on fix/794-open-leaf-1216.
+
 ## Handoff / resume
 
 Updated: 2026-12-02 (coordinator)

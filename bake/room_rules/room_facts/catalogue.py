@@ -38,7 +38,7 @@ def room_of(room, doors):
 class Catalogue:
     def __init__(self, rooms):
         self.rooms = Tracked(rooms)
-        self.server_ids = {r["server_id"]: i for i, r in rooms.items() if r["server_id"]}
+        self._room_servers = {i: {"server": r["server_id"]} for i, r in rooms.items()}
         cells = {}
         for i, r in rooms.items():
             cells.setdefault(r["coord"], []).append(i)
@@ -46,7 +46,7 @@ class Catalogue:
         self.keys = {i: r["key"] for i, r in rooms.items()}
         self.ids = {r["key"]: i for i, r in rooms.items()}
         self._streets = None
-        self._lineage = None
+        self._resolvers = {}
         self.discovery = None
 
     @classmethod
@@ -80,21 +80,12 @@ class Catalogue:
     def drawn(self, rid):
         return rid in self.rooms and not self.deathtrap(rid)
 
-    def lineage_state(self):
-        if self._lineage is None:
-            mm = {int(i): {"server": r["server_id"]} for i, r in self.rooms.items()}
-            self._lineage = keys_mod.lineage(mm)[0]
-        return self._lineage
-
     def room_of_key(self, key, own=False):
-        if key.startswith(keys_mod.SERVER_PREFIX):
-            return self.server_ids.get(key[len(keys_mod.SERVER_PREFIX):], "")
-        if key.startswith(keys_mod.LINEAGE_PREFIX):
-            if not own and self.lineage_state() != "same":
-                return ""
-            number = key[len(keys_mod.LINEAGE_PREFIX):]
-            return number if number in self.rooms else ""
-        return key if key in self.rooms else ""
+        if key in self._room_servers:
+            return key
+        if own not in self._resolvers:
+            self._resolvers[own] = keys_mod.resolver(self._room_servers, own=own)
+        return self._resolvers[own](key) or ""
 
     def streets(self):
         if self._streets is None:
