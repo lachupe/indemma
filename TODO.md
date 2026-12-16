@@ -75,9 +75,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.821](docs/tasks/backlog/fixes/FIX.821.md) The game takes 13.9 GB at the character select (no rooms cached), swapping a 30 GB machine (open, P1)
 - [FIX.903](docs/tasks/backlog/fixes/FIX.903.md) Tree ways drawn as miniatures: a trunk with its door (the user: "Trunk with its door") (open, P1)
 
-Showing 66 of 197. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 192. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3421 records; blocked=2; done=2017; needs-review=3; needs-verification=183; open=967; parked=20; superseded=229.
-Showing 66 of 191. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
-
-Accounting: 3420 records; blocked=2; done=2060; needs-review=3; needs-verification=156; open=944; parked=21; superseded=234.
+Accounting: 3422 records; blocked=2; done=2060; needs-review=3; needs-verification=156; open=946; parked=21; superseded=234.

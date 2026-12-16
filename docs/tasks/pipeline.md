@@ -4,27 +4,18 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 9, package 0, baking 0, shots 138, live 11, user 0 (159 in flight).
-Counts: fixing 0, gate 0, package 0, baking 0, shots 6, live 10, user 114 (130 in flight).
+Counts: fixing 0, gate 4, package 0, baking 0, shots 6, live 10, user 114 (134 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
-## gate (9) — branch waiting for or in the quick gate
+## gate (4) — branch waiting for or in the quick gate
 
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
 - [FIX.928](../../docs/tasks/backlog/fixes/FIX.928.md) A door needs both faces (or a one-way's one face): a door flagged on… (open, P1) — fix/928-door-faces-1216 — no note
 - [FIX.936](../../docs/tasks/backlog/fixes/FIX.936.md) No input stamps on stored results: place readings' bundle_hash, the r… (open, P1) — fix/936-input-stamps-1216 — no note
 - [FIX.1118](../../docs/tasks/backlog/fixes/FIX.1118.md) A cave crystal formation stands on open ground at Rocky Hills (113543… (open, P1) — fix/1118-crystals-1216 — no note
-- [PERF.98](../../docs/tasks/backlog/perf/PERF.98.md) House, entrance and landmark models load and draw first: they are see… (needs-verification, P1) — perf/98-miniature-shells — no note
-- [PERF.112](../../docs/tasks/backlog/perf/PERF.112.md) Share frame time fairly between loaded models, rooms and nearby terra… (needs-verification, P1) — perf/112-side-turn — no note
-- [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (needs-verification, P1) — perf/36-assembly — no note
-- [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (open, P2) — fix/sound-mix-dec15 — no note
-- [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (open, P2) — perf/105-static — no note
-## gate (0) — branch waiting for or in the quick gate
-
-none
 
 ## package (0) — gated, waiting for the next landing package
 
