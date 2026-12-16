@@ -3244,9 +3244,7 @@
       "bake/inputs/rect_points.py",
       "bake/layout_py/map_layout.py"
      ],
-     "known": [
-      "bake/side_pieces/city_ring.py"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     },
     {
@@ -3259,9 +3257,7 @@
      "allow": [
       "bake/layout_py/map_layout.py"
      ],
-     "known": [
-      "bake/tools/place_walls_census.py"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     }
    ],
