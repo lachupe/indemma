@@ -90,6 +90,7 @@ var map_catalogue: MapCatalogue
 var map_overlay: MapOverlay
 var measured: Dictionary[String, bool] = {}
 var tops: Dictionary[String, float] = {}
+var lows: Dictionary[String, float] = {}
 static var _eave_height: float = -1.0
 static var _wall_height: float = -1.0
 var fascia: MeshInstance3D
@@ -436,24 +437,17 @@ func fit(views: Dictionary, _catalogue: MapCatalogue) -> void:
 		if measured.has(key):
 			continue
 		measured[key] = true
-		var top: float = 0.0
+		var walled: Array[float] = []
 		for side: int in range(view.wall_shells.size()):
-			var built: float = float(view.freed_sides[side]["roof"]) if view.freed_sides.has(side) else tallest_in(view.wall_shells[side], view, true, 0.0)
-			var own: float = minf(built, MAX_BASE - CLEARANCE)
-			top = maxf(top, lid_height(view, maxf(own, float(RoomBuild.side(view, side).get("top", 0.0)))))
-		var ascent: Node3D = view.get_node_or_null("Ground/Ascent") as Node3D
-		if ascent != null and is_inside_tree() and view.is_inside_tree():
-			top = maxf(top, (global_transform.affine_inverse() * view.global_transform * Vector3(0.0, tallest_in(ascent, view) * view.wall_scale, 0.0)).y)
-		tops[room] = top
-	var needed: float = base
-	for top: float in tops.values():
-		needed = maxf(needed, top + CLEARANCE)
-	if tops.size() >= rooms.size() and not tops.is_empty():
-		needed = BASE
-		for top: float in tops.values():
-			needed = maxf(needed, top + CLEARANCE)
-	if absf(needed - base) > 0.01 and (needed > base or tops.size() >= rooms.size()):
-		lift(needed - base)
+			var top: float = wall_top(view, side)
+			if top > 0.0:
+				walled.append(top)
+		if not walled.is_empty():
+			tops[room] = walled.max()
+			lows[room] = walled.min()
+	if tops.is_empty():
+		return
+	seat_on(tops.values().max(), lows.values().min())
 
 func wall_top(view: MapRoomView, side: int) -> float:
 	var top: float = RoomSides.side_top(view, side, true)
@@ -462,11 +456,6 @@ func wall_top(view: MapRoomView, side: int) -> float:
 	if not is_inside_tree() or not view.is_inside_tree():
 		return maxf(top, 0.0) * in_lid_units(view)
 	return maxf((global_transform.affine_inverse() * view.global_transform * Vector3(0.0, top, 0.0)).y, 0.0)
-
-func lid_height(view: MapRoomView, height: float) -> float:
-	if not is_inside_tree() or not view.is_inside_tree():
-		return maxf(height, 0.0) * in_lid_units(view)
-	return maxf((global_transform.affine_inverse() * view.global_transform * Vector3(0.0, height, 0.0)).y, 0.0)
 
 func in_lid_units(view: Node3D) -> float:
 	if not is_inside_tree() or not view.is_inside_tree():
@@ -492,18 +481,25 @@ static func over_face(piece: Node, node: Node) -> bool:
 		walk = walk.get_parent()
 	return false
 
-func lift(amount: float) -> void:
+func seat_on(height: float, lowest: float) -> void:
 	if covering == "turf":
 		return
-	base += amount
+	var amount: float = height - base
+	base = height
 	for i: int in range(finials.size()):
 		finials[i].y += amount
 	for piece: MeshInstance3D in pieces:
-		if piece == fascia:
-			piece.scale.y = base + fascia_extra - fascia_bottom
-		else:
+		if piece != fascia:
 			piece.position.y += amount
+	if fascia != null:
+		set_fascia(lowest)
 	refresh_extent()
+
+func set_fascia(lowest: float) -> void:
+	fascia_bottom = lowest - FASCIA_MIN
+	fascia.position.y = fascia_bottom
+	fascia.scale.y = base + fascia_extra - fascia_bottom
+	fascia.visible = base + fascia_extra - lowest >= FASCIA_MIN
 
 func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		eaves: Dictionary[Vector3i, Array], anchor: Vector3i, ridge_x: bool, look: Dictionary, kit_name: String) -> bool:
@@ -758,10 +754,8 @@ func build_fascia(cells: Array, present: Dictionary[Vector3i, bool],
 		0.95, MaterialLibrary.CULL_OFF)
 	add_mesh(board, material, "Fascia")
 	fascia = pieces.back()
-	fascia_bottom = walls - FASCIA_MIN
-	fascia.position.y = fascia_bottom
 	fascia_extra = ELVEN_KICK * 0.9 if covering == "elven" and kit.is_empty() else 0.0
-	fascia.scale.y = base + fascia_extra - fascia_bottom
+	set_fascia(walls)
 
 static func cell_footprint(reach: Array) -> Rect2:
 	var half: float = Grid.SIZE / 2.0
