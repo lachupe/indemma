@@ -411,18 +411,18 @@ func way_piece(view: MapRoomView, direction: String, key: String) -> MeshInstanc
 	return null
 
 ## How many pieces the leaves of the ways of `view` out of `direction` draw now (WayObject: the hinge face draws the leaf, so ask both rooms).
-func leaves_swung_open(view: MapRoomView, direction: String) -> bool:
-	for way: WayObject in WayObject.of_view(view):
-		if way.direction() == direction and way.shown == WayObject.LEAF and not WayFixture.swung_open(way):
-			return false
-	return true
-
 func way_leaf_pieces(view: MapRoomView, direction: String) -> int:
 	var count: int = 0
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == direction and way.shown == WayObject.LEAF:
 			count += WayFixture.pieces(way).size()
 	return count
+
+func leaves_swung_open(view: MapRoomView, direction: String) -> bool:
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() == direction and way.shown == WayObject.LEAF and not WayFixture.swung_open(way):
+			return false
+	return true
 
 # ---------------------------------------------------------------------------------------------------
 # Doors by name (TODO 3.1): a door called wall, a tapestry, a bookcase, and ways down under a

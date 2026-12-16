@@ -659,9 +659,9 @@ func leaf_node() -> Node3D:
 		piece.position = middle
 		node.add_child(piece)
 	var right: bool = kind in GATE_LEAVES or str(node.get_meta("pivot")) == "right"
-	var hinge := Vector3(board.x * 0.5 if right else -board.x * 0.5, 0.0, middle.z)
+	var hinge := Vector3(board.x * 0.5 if right else -board.x * 0.5, 0.0, middle.z - board.z * 0.5)
 	for piece: Node in node.get_children():
-		if piece is MeshInstance3D and piece.name == "LeafPiece" and Door.of(piece) == null:
+		if not kind in SOFT_LEAVES and piece is MeshInstance3D and piece.name == "LeafPiece" and Door.of(piece) == null:
 			var mesh_piece := piece as MeshInstance3D
 			WayLid.hang_leaf(view, mesh_piece, Transform3D.IDENTITY, Vector3.DOWN if right else Vector3.UP, hinge, Vector3.ONE,
 				Transform3D(Basis(), -hinge) * mesh_piece.transform, WayLid.DOOR_SWING)
