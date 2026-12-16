@@ -654,6 +654,7 @@ head_ties_smoke map
 figure_stage_smoke fast
 sound_mix_smoke fast
 material_kinds_smoke fast
+warm_kinds_smoke map
 spell_sounds_smoke map
 cast_stance_smoke map own
 caster_voice_smoke map

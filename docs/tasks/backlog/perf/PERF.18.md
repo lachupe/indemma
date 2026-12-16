@@ -81,3 +81,22 @@ The held set changed in `d46b1dad68` and `8d093aa866`. Compare the older `perf/1
 ## Branch review 2026-12-16
 
 Branch origin/perf/18-warm-gaps (reviewed 2026-12-16): the biggest item: 29 WIP commits / 104 files: held set generated from the catalogues (tools/warm_kinds.sh, data/render/warm_kinds.json, ADR 0271), warm-up paced by CompileWait markers and made off the main thread (ShaderMaker), spatial shaders moved to files with a ratchet on Shader.new(), ResourceMemo, tour/RISE measuring tools, first timing windows. Not on main; docs/plan/hardening-old-gpus-draft.md S10 (the user 2026-12-08) and its line 616 rely on this ticket's tour. Left: resume it as the base of hardening S10, only with an owner: re-merge main in one sitting (31 conflicts; the shader move and facts rows are the bulk), regenerate warm_kinds.json, then one proof tour. If nobody takes S10 soon, copy ADR 0271 and the ticket's timing tables to main and park the branch.
+
+## Slice 2026-12-16 (perf/18-warm-gaps-1216): every shader a file, the held set generated
+
+Ported from `perf/18-warm-gaps` onto main's files (not merged). Done:
+- Every spatial shader is a file: the cast ring, the exit lines (`exit_line`, `exit_line_through`), the maze and place
+  mists (`mist.gdshaderinc`, `maze_mist`, `mist_edge_thin`), the tufts (`tuft`, `TUFT_SINK` in the palette's include) and
+  the looks-out views (`horizon_wedge`, `horizon_relief_wedge`, `WEDGE_CLIP`). `Shader.new()` is forbidden under `src/`
+  (facts row `render.shader_files`, none known). A `code:` kind can no longer be drawn.
+- `data/render/warm_kinds.json` is written by `tools/warm_kinds.sh` (figures, catalogues, and the walk with `--walk`;
+  a walk adds, a kind leaves when it can no longer be made); `tests/warm_kinds_smoke.gd` fails when it is stale.
+  122 kinds (figure 12, catalogue 22, walk 88) against 86; the deleted land shader's kind and need and the code
+  kind left out. 17 spatial shader files are still held on no format, a ceiling in `tests/unheld_kinds_ratchet.json`.
+- ADR 0271 brought onto main (items 1 and 2 done).
+
+Left: ADR 0271 item 3 (the per-machine record stops feeding; "drawn but not held" log line and count); the 17 files
+held on no format (LandBake's variants, water, stand-in, the mists, exit lines, looks-out views: the headless walk
+does not draw them); ShaderMaker (shaders made off the main thread), CompileWait pacing, ResourceMemo and the tour's
+RISE lines, to be re-derived against main. Proof: the coordinator's warm-cache Bree tour against main before this
+branch (PERF.112's Bree tail run, 784a5e0c) — fewer "additional" kinds in its observations and no compile in play.
