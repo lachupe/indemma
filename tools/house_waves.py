@@ -24,12 +24,13 @@ import sys
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-sys.path[:0] = [ROOT, HERE]
+sys.path[:0] = [os.path.dirname(HERE), HERE]
 
 import gem_spec  # noqa: E402
 import house_models  # noqa: E402
 import house_spaces  # noqa: E402
+from bake.shared.paths import ROOT
+from bake.shared.keys import room_key
 from bake.side_pieces import town_houses
 from bake.shared import found_layer  # noqa: E402
 from bake.inputs import folk  # noqa: E402
@@ -392,9 +393,9 @@ def doorstep_taken(members, way, rooms, layer_rooms):
     return ""
 
 
-def moved_under(found_rooms, room):
+def moved_under(found_rooms, room, *, map_id=None):
     """Whether the rules (L-4) stand this map room under its way up: its found row's move."""
-    row = found_rooms.get("mume:%s" % room.get("server")) or {}
+    row = found_rooms.get(room_key(map_id, room.get("server"))) or {}
     return ((row.get("found") or {}).get("move") or {}).get("how") == "under its way up"
 
 
@@ -578,7 +579,7 @@ def run(world, shire=False):
         row.update(display=display, space=space or "space:house-" + members[0], front="%s %s" % way, type=kind_type, others=others, icon=icon_of(kind_type))
         if kind_type != TOWER:
             row["model"] = model_path(kind_type)
-        if any(moved_under(found_rooms, rooms[m]) for m in members):
+        if any(moved_under(found_rooms, rooms[m], map_id=m) for m in members):
             row["under"] = True
         if space and space not in pilot_spaces:
             row["apart"] = True     # a place the rules made (a miniature): its rooms were never the land's, so they stay out of its solve (house_apart)

@@ -63,8 +63,9 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-sys.path[:0] = [ROOT, HERE]
+sys.path[:0] = [os.path.dirname(HERE), HERE]
+from bake.shared.paths import ROOT
+from bake.shared import keys
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import found_layer  # noqa: E402
 from bake.shared import map_seed  # noqa: E402
@@ -250,7 +251,7 @@ def grow_rooms(rooms, seeds, limit):
     return ids
 
 
-def resolve(arg, rows, found, rooms, by_server, row_files=SWEEP_FILES, grow=0):
+def resolve(arg, rows, found, rooms, id_of, row_files=SWEEP_FILES, grow=0):
     """A PLACE argument as {slug, name, spaces, rooms, cells, row, source}. `grow` adds up to that many neighbouring rooms of
     the same area to a place named by rooms only (the bed stays the named rooms' cells)."""
     row, spaces, ids, source = None, [], [], arg
@@ -267,11 +268,11 @@ def resolve(arg, rows, found, rooms, by_server, row_files=SWEEP_FILES, grow=0):
         ids = [i for i in ids if i in rooms]
         row = next((r for r in rows if r.get('space') in spaces), None)
     else:
-        ids = [by_server.get(k[5:], k[5:]) if k.startswith('mume:') else k for k in arg.split(',') if k]
+        ids = [id_of.get(k, k) for k in arg.split(',') if k]
     if row is not None:
         spaces = list(dict.fromkeys(([row['space']] if row.get('space') else []) + spaces + list(row.get('also') or ())))
         if not spaces and not ids:
-            ids = [by_server.get(k.split(':', 1)[1], k.split(':', 1)[1]) for k in (row.get('rooms') or {})]
+            ids = [id_of.get(k, k) for k in (row.get('rooms') or {})]
     for space in spaces:
         if not space_rooms(found, space):
             raise SystemExit('gem_study: no space %s in the found layer' % space)
@@ -566,7 +567,7 @@ def cmd_prepare(a):
     found = found_layer.load(a.found)
     rows = gem_spec.gems_rows(a.gems)
     rooms = load_rooms(a.map)
-    by_server = {r.server: r.id for r in rooms.values() if r.server}
+    id_of = keys.room_index({r.id: {'server': r.server} for r in rooms.values()})
     mobs = json.load(open(MOBS, encoding='utf-8'))['mobs']
     today = datetime.date.today().isoformat()
     version = prompt_version(STUDY_PROMPT)
@@ -579,7 +580,7 @@ def cmd_prepare(a):
         places += ['row:%s' % name for name in top_places(int(arg[4:]))] if arg.startswith('top:') else [arg]
     for arg in places:
         try:
-            place = resolve(arg, rows, found, rooms, by_server, tuple(a.rows or ()) + SWEEP_FILES, a.grow)
+            place = resolve(arg, rows, found, rooms, id_of, tuple(a.rows or ()) + SWEEP_FILES, a.grow)
         except SystemExit as error:
             print('%s: left out: %s' % (arg, error))
             continue

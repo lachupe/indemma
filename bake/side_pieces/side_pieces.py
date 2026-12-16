@@ -989,6 +989,8 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
         g = sb.geo_of(sys.modules[__name__], world, e, body) if body else geo_of(world, e, rec, runs)
         if g is None and body:
             why[key] = "indoor_body"
+        if e and "entrance" in rec and (wall := sc.hand_marked(world, e)):
+            over_wall[key] = wall; held[key] = OVER_WALL; counts["ways_over_hand_walls"] += 1; continue
         if g is None or ("entrance" in rec and rec.get("frame") == "plate" and portals.laid_apart(world, e)):
             if "entrance" in rec:
                 counts["entrances_without_frame"] += 1

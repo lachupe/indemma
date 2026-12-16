@@ -63,13 +63,13 @@ def in_bake(out, map_path, say=print, ways_store=None):
         say("  cave shell: " + line.strip())
 
 
-def zoned(out, say=print):
+def zoned(out, say=print, map_path=None):
     """After the shell: OUT/cave_shell.bin read whole (verify()), then OUT/play_zones.json from the hand layer and the shell's
     play_zones_cave.json (bake/play_zones.py write()) and its game twin play_zones.var."""
     from bake import play_zones
     from bake.shared import game_rows
     say(verify(out))
-    play_zones.write(out, say)
+    play_zones.write(out, say, map_path=map_path)
     game_rows.write(os.path.join(out, play_zones.FILE))
 
 
@@ -520,5 +520,5 @@ if __name__ == "__main__":
     edges = world_io.EdgesPiece(args.edges_piece) if args.edges_piece else args.edges
     print(run(args.out, json.load(open(args.frames)) if args.frames else None, edges, args.map, args.jobs, args.ways_store or (store_paths.bake_store() if args.zones else None)))
     if args.zones:
-        zoned(args.out)
+        zoned(args.out, map_path=args.map)
     sys.exit(0)

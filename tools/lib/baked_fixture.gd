@@ -501,18 +501,32 @@ static func _surface_doc(layout: MapLayout) -> Dictionary:
 			var cell: Vector2i = key
 			chunks_out.append([cell.x, cell.y, Array(surface.water_chunks[key])])
 		out["water_chunks"] = chunks_out
-	if surface.land_cells != null:
-		var lc: LandCellFacts = surface.land_cells
-		out["land_cells"] = {
-			"west": lc.west,
-			"north": lc.north,
-			"width": lc.width,
-			"height": lc.height,
-			"bits": Marshalls.raw_to_base64(lc.bits.compress(FileAccess.COMPRESSION_DEFLATE)),
-		}
-	if surface.side_banks != null and not str(surface.side_banks.path).is_empty():
-		out["side_banks_path"] = ProjectSettings.globalize_path(str(surface.side_banks.path))
+	assert(surface.land_cells != null and surface.side_banks != null and not str(surface.side_banks.path).is_empty(),
+		"a made-up surface needs its land cell facts and side banks, as a bake writes them: BakedFixture.whole_land(surface)")
+	var lc: LandCellFacts = surface.land_cells
+	out["land_cells"] = {
+		"west": lc.west,
+		"north": lc.north,
+		"width": lc.width,
+		"height": lc.height,
+		"bits": Marshalls.raw_to_base64(lc.bits.compress(FileAccess.COMPRESSION_DEFLATE)),
+	}
+	out["side_banks_path"] = ProjectSettings.globalize_path(str(surface.side_banks.path))
 	return out
+
+
+static func whole_land(surface: WorldSurfaceScript) -> void:
+	var bits := PackedByteArray()
+	bits.resize(surface.width * surface.height)
+	bits.fill(LandCellFacts.LAND)
+	var cells := LandCellFacts.new()
+	cells.west = surface.west
+	cells.north = surface.north
+	cells.width = surface.width
+	cells.height = surface.height
+	cells.bits = bits
+	surface.land_cells = cells
+	surface.side_banks = rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {}})
 
 
 static func _land_key(land_dir: String) -> String:
