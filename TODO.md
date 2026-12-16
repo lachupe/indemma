@@ -8,6 +8,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 
 ## Active P0 and open P1
 
+- [FEAT.453](docs/tasks/backlog/features/FEAT.453.md) Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, gr… (open, P0)
 - [FEAT.586](docs/tasks/backlog/features/FEAT.586.md) The bake is Python: every Godot step ported, steps talk through the store, the last step writes the… (open, P0)
 - [FIX.791](docs/tasks/backlog/fixes/FIX.791.md) Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it… (open, P0)
 - [FIX.800](docs/tasks/backlog/fixes/FIX.800.md) One fact, one writer: a registry of what the player sees and who decides it, the architecture map,… (open, P0)
@@ -21,6 +22,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.1092](docs/tasks/backlog/fixes/FIX.1092.md) The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the la… (needs-verification, P0)
 - [FIX.1093](docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's side floats at the room's flo… (needs-verification, P0)
 - [FIX.1094](docs/tasks/backlog/fixes/FIX.1094.md) borders_smoke checks 0 room views: a built view no longer holds room_build, so border_place reads {} (open, P0)
+- [FIX.1172](docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge (open, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 - [PERF.51](docs/tasks/backlog/perf/PERF.51.md) The overlay is merged once, not in every Godot (open, P0)
 - [PERF.63](docs/tasks/backlog/perf/PERF.63.md) Link quality ping stutters the game every 5 s (250-390 ms frames from session.link_quality) (needs-verification, P0)
@@ -43,7 +45,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.397](docs/tasks/backlog/features/FEAT.397.md) Chest models from the item pictures, matched to the room lines by their words (open, P1)
 - [FEAT.399](docs/tasks/backlog/features/FEAT.399.md) Retire the Kenney and Quaternius kits: replace what the game still draws, delete the dead files (open, P1)
 - [FEAT.407](docs/tasks/backlog/features/FEAT.407.md) Rivendell's house kit: white stone and pale wood walls with porches, balconies and vines; white til… (open, P1)
-- [FEAT.453](docs/tasks/backlog/features/FEAT.453.md) Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, gr… (open, P1)
 - [FEAT.460](docs/tasks/backlog/features/FEAT.460.md) One capture session drives the game: go to a room, set the camera, take pictures, and answer who de… (open, P1)
 - [FEAT.461](docs/tasks/backlog/features/FEAT.461.md) MMapper fork: the frontend endpoint for Indemma on by default, with a checkbox and a port field in… (open, P1)
 - [FEAT.469](docs/tasks/backlog/features/FEAT.469.md) ADR 0223 slice 2: a native fuzz of the core's telnet, GMCP and MCCP input in indemma-libs (open, P1)
@@ -73,8 +74,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.538](docs/tasks/backlog/fixes/FIX.538.md) Remove the rock plinth under way-in pieces: the bake seats every piece, the game adds no foot (open, P1)
 - [FIX.570](docs/tasks/backlog/fixes/FIX.570.md) Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white bould… (open, P1)
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
-- [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
 
-Showing 66 of 196. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 197. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3419 records; blocked=2; done=2017; needs-review=3; needs-verification=183; open=965; parked=20; superseded=229.
+Accounting: 3419 records; blocked=2; done=2017; needs-review=3; needs-verification=185; open=963; parked=20; superseded=229.
