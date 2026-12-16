@@ -113,7 +113,7 @@ func through(doc: Dictionary, file: String) -> void:
 		var p: Dictionary = entry as Dictionary
 		if str(p["role"]) != "clear" or n >= 6:
 			continue
-		var at: Vector3 = vec(p["origin"])
+		var at: Vector3 = Draw.vec(p["origin"])
 		var yaw: float = deg_to_rad(float(p["yaw"]))
 		var normal := Vector3(sin(yaw), 0.0, cos(yaw))
 		var camera := Camera3D.new()
@@ -147,7 +147,7 @@ func build(doc: Dictionary) -> AABB:
 	var slope: float = float((doc["inputs"] as Dictionary).get("slope", 0.0))
 	var plate_y: float = -0.41
 	if slope != 0.0:
-		var pivot: Vector3 = vec(doc["pivot_local"])
+		var pivot: Vector3 = Draw.vec(doc["pivot_local"])
 		var turn: float = deg_to_rad(float(doc["heading"]))
 		var along := Vector3(cos(turn), 0.0, -sin(turn))
 		plate_y = slope * (Vector3(bounds.get_center().x, 0.0, bounds.get_center().z).dot(along) + pivot.x) - 0.1
@@ -192,7 +192,3 @@ func shoot(bounds: AABB, bearing: float, pitch: float, file: String) -> void:
 	print("wrote " + file)
 	camera.queue_free()
 	await process_frame
-
-
-func vec(value: Variant) -> Vector3:
-	return Draw.vec(value)
