@@ -371,7 +371,7 @@ func pointer_checks(minimap: Minimap) -> void:
 	minimap.reveal(["7"] as Array[String])
 	check(not reach.is_empty() and minimap.get("_extent") == reach,
 		"a room revealed widens the reach the pans keep to, not a scan of the whole map again: %s" % str(minimap.get("_extent")))
-	minimap._process(0.016)
+	minimap.make_tiles()
 	check(minimap.tiles().has(Vector3i(2, 0, 0)) and not before.has(Vector3i(2, 0, 0)),
 		"the frame makes the tiles that came into sight, once: %s" % str(minimap.tiles().keys()))
 	var in_sight: int = 0

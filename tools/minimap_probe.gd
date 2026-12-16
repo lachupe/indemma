@@ -102,7 +102,7 @@ func costs() -> void:
 		minimap.marks_in_sight())
 	timed("entrances_in_sight", func() -> void: minimap.entrances_in_sight())
 	timed("group_marks", func() -> void: minimap.group_marks())
-	timed("tooltip", func() -> void: minimap._get_tooltip(middle))
+	timed("tooltip", func() -> void: minimap.get_tooltip(middle))
 	timed("room_at", func() -> void: minimap.room_at(middle))
 	timed("place_tiles", func() -> void: minimap.place_tiles())
 	timed("update_frame", func() -> void: minimap.update_frame())
@@ -191,12 +191,9 @@ func watch(node: Node) -> void:
 		(node as CanvasItem).draw.connect(func() -> void: mark_draws += 1)
 
 func send(event: InputEventMouse) -> void:
-	if HeadlessWorld.flag("app"):
-		event.global_position = minimap.get_global_transform_with_canvas() * event.position
-		event.position = event.global_position
-		root.push_input(event, true)
-	else:
-		minimap._gui_input(event)
+	event.global_position = minimap.get_global_transform_with_canvas() * event.position
+	event.position = event.global_position
+	root.push_input(event, true)
 
 func frames(count: int) -> void:
 	for _frame: int in count:
