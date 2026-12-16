@@ -164,30 +164,50 @@ def ground_of_text(name, desc):
     return walls, floor or walls
 
 
-ROCK_KIND = re.compile(r"\b(granite|marble|basalt)(?:ic)?\b")
 ROCK_THINGS = (r"(?:altars?|tables?|thrones?|dais|pillars?|columns?|coffins?|sarcophag\w*|slabs?|blocks?|rubble|boulders?|chunks?|piles?|"
                r"heaps?|statues?|sculptures?|doors?|curbs?|stairs?|steps?|tiles?|panels?|overhangs?|bluffs?|exterior|formations?|"
                r"intrusions?|dust|bridges?|benches?|basins?|fountains?|veins?|flecks?|streaks?|bands?|patches|tablets?|layers?)")
 ROCK_NOT = re.compile(rf"\b{ROCK_THINGS}\b(?: of| from)?[^.;,]{{0,25}}?\b(?:granite|marble|basalt)\w*"
                       rf"|\b(?:granite|marble|basalt)\w*(?:[ ,-]+(?!(?:with|and|or|of|in)\b)\w+){{0,1}}[ ,-]+{ROCK_THINGS}\b(?! (?:making up|that form|which form|form|of the) )"
                       r"|\b(?:granite|marble|basalt)-(?:like|smooth|white|hard)\b|\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
-ROCK_HOLDERS = re.compile(r"\b(?:walls?|ceiling|roof|floors?|sides|tunnels?|passage\w*|hall\w*|corridors?|caverns?|caves?|chambers?|alley|"
-                          r"bedrock|rock|room|mountainside|lined|carved|cut|hewn|dug|constructed|built|excavated|delved|bored|chisell?ed)\b"
-                          r"|\bthe (?:granite|marble|basalt) is\b")
+ROCK_OTHER = r"(?:limestone|sandstone|slate|shale|chalk|flint|obsidian|quartz\w*|gneiss|schist|dolomite|porphyry)"
+ROCK_ANY = re.compile(rf"\b(?:(granite|marble|basalt)(?:ic)?|{ROCK_OTHER})\b")
+ROCK_WORD = r"(?:granite|marble|basalt)(?:ic)?"
+ROCK_HOLLOW = (r"(?:walls?|ceilings?|roofs?|floors?|sides|tunnels?|passage\w*|halls?|hallways?|corridors?|caverns?|caves?|chambers?|alley|"
+               r"bedrock|rocks?|room|mountainside|cliffs?|outcrops?|alcoves?|niches?|pits?|grottos?|vaults?|crypts?|tombs?|stairwells?|"
+               r"shafts?|galler(?:y|ies)|workshops?|holes?|hollows?)")
+ROCK_MAKING = (r"(?:lined|carved|cut|hewn|dug|constructed|built|excavated|delved|bored|chisell?ed|moulded|molded|etched|made|formed|worn|"
+               r"composed|walled)")
+ROCK_MADE = re.compile(rf"\b{ROCK_MAKING}\b[^.;,]{{0,30}}?\b(?:of|in|into|from|through|is|are|was|were|with)\b[^.;]{{0,24}}?\b{ROCK_WORD}\b")
+ROCK_NEAR = (re.compile(rf"\b{ROCK_HOLLOW}\b[^.;,]{{0,30}}?"
+                        rf"\b(?:of|in|into|from|through|is|are|was|were|(?:covered|lined|faced|paved|clad|made) with)\b[^.;]{{0,24}}?\b{ROCK_WORD}\b"),
+             re.compile(rf"\b{ROCK_WORD}(?:[ -]\w+){{0,2}}?[ -]{ROCK_HOLLOW}\b"),
+             re.compile(rf"\b{ROCK_WORD}(?:[ -]\w+)?[ -](?:blocks?|slabs?|stones?)\b (?:of|that form|which form|making up|form)(?: the)? "
+                        rf"{ROCK_HOLLOW}\b"),
+             re.compile(rf"\b{ROCK_WORD} of (?:the|this|its)(?: \w+){{0,2}} {ROCK_HOLLOW}\b"),
+             re.compile(rf"\bthe (?:[\w-]+,? ){{0,3}}?{ROCK_WORD} (?:is|are|was|were|has been|have been)\b"))
+ROCK_LIKENESS = re.compile(r"\b(?:texture|colou?r|hue|shade|sheen|look) of\b[^.;,]{0,12}?")
+ROCK_HOLLOW_ANY = re.compile(rf"\b{ROCK_HOLLOW}\b")
 
 
 def rock_of_text(name, desc):
-    """The rock a room's words make its hollow of: "granite", "marble", "basalt" or "". Its name ("Granite Hallway"), else the first such
-    word in a sentence that names what holds the room (ROCK_HOLDERS: "carved out of solid granite", "black basalt walls"); a thing in the
-    room of it (an altar, pillars, rubble, a throne: ROCK_NOT) or a likeness ("marble-like walls") is no rock of the hollow."""
-    kind = ROCK_KIND.search((name or "").lower())
-    if kind:
-        return kind.group(1)
+    """The rock a room's words make its hollow of: "granite", "marble", "basalt" or "". Its name ("Granite Hallway"; a name of another
+    rock, "Limestone Tunnel", is none of these), else the first rock named where a rock word is joined to what holds the room (ROCK_NEAR:
+    "the walls are of marble", "black basalt walls", "the granite of the northern wall", "the grey granite is"), or to a making word in
+    a sentence that names the hollow (ROCK_MADE: "this passage is carved out of solid granite"; "all of them are made from marble" is a
+    thing); another rock named first there ("walls of limestone and granite") is none of these. A thing in the room of it (an altar,
+    pillars, rubble: ROCK_NOT) or a likeness ("marble-like walls", "the texture of granite") is no rock of the hollow."""
+    low = (name or "").lower()
+    first = ROCK_ANY.search(low)
+    if first:
+        return first.group(1) or ""
     for s in re.split(r"[.!?]+", " ".join((desc or "").lower().split())):
-        s = ROCK_NOT.sub(" ", s)
-        kind = ROCK_KIND.search(s)
-        if kind and ROCK_HOLDERS.search(s):
-            return kind.group(1)
+        s = ROCK_LIKENESS.sub(" likeness ", ROCK_NOT.sub(" ", s))
+        hits = [m.start() for p in ROCK_NEAR for m in p.finditer(s)]
+        if ROCK_HOLLOW_ANY.search(s):
+            hits += [m.start() for m in ROCK_MADE.finditer(s)]
+        if hits:
+            return ROCK_ANY.search(s, min(hits)).group(1) or ""
     return ""
 
 

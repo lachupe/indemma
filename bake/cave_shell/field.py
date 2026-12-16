@@ -34,7 +34,7 @@ STEP = 0.5
 
 
 
-COLUMN_SIZE = 0.55
+COLUMN_SIZE = 1.5
 HEX_NORMALS = np.array([[np.cos(a), np.sin(a)] for a in np.radians([0.0, 60.0, 120.0])])
 
 
@@ -81,7 +81,7 @@ FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
             # FEAT.453 step 7: a tree's hollow, inside a trunk or woven of web among boughs (the user: "they are WOOD TRUNK tunnels"): a round
             # tube, its plan rounder than a cave's and its wall smooth (grown, not broken), its roof a high round vault, no lumps.
             "tree": Finish(0.35, 0.40, 0.95, 0.66, 0.42, 0.50, 1.8, 1.00, rise=1.6, lump=0.35),
-            "columnar": Finish(0.10, 0.12, 0.25, 0.66, 0.42, 0.30, 1.0, 0.15, rise=1.3, lump=0.3, column=0.38)}
+            "columnar": Finish(0.10, 0.12, 0.25, 0.66, 0.42, 0.30, 1.0, 0.15, rise=1.3, lump=0.3, column=0.7)}
 ROUND_FORMS = ("natural", "burrow", "tree", "columnar")     # forms whose ways are round tubes, not squared (way())
 PLAN_MOST = 0.95                # the most of its cell's half a hollow takes, whatever its folk: a rib stays beside it
 WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers

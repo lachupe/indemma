@@ -262,6 +262,16 @@ class Rules(unittest.TestCase):
             "34270": ("Hall", "The blocks that form the walls and floor are made of a dark basalt-like substance.", ""),
             "60215": ("Passage", "Falling boulders and crumbling granite now block passage to the north and west.", ""),
             "21370": ("Cave", "Water once used to flow here, between the granite and limestone layers.", ""),
+            "113372": ("Small Tomb", "The sarcophagi are covered with heavy lids. All of them are made from marble, with nearly illegible runes "
+                       "carved into their surfaces.", ""),
+            "9454": ("Limestone Tunnel", "The rock here is basalt, granite, and veins of limestone.", ""),
+            "118706": ("Low Cavern", "The walls, now the texture of granite, slide into the floor making the available space to stand scarce.", ""),
+            "9417": ("A Cave", "Swirls of sulphur lie in veins along the black skin of these granite rocks.", "granite"),
+            "115807": ("Long, Narrow Tunnel", "The walls are narrow, and formed of a jagged, grey basalt stone.", "basalt"),
+            "109496": ("Hollowed-out Core", "The solid, coarse-grained granite has been excavated to create a sort of crossroads deep underground.",
+                       "granite"),
+            "34297": ("Western Gathering Hall", "This is a huge square chamber with smooth, glimmering walls of diamond- patterned basalt and black "
+                      "obsidian.", "basalt"),
         }
         for key, (name, desc, want) in cases.items():
             self.assertEqual(tone.rock_of_text(name, desc), want, key)
@@ -284,17 +294,32 @@ class Rules(unittest.TestCase):
         self.assertLess(float(np.ptp(face)), 1e-9, "across one face of a column the rib stands at one height")
         self.assertAlmostEqual(float(column_ribs(np.array([0.0]), np.array([0.0]))[0]), 0.5)
         self.assertAlmostEqual(float(column_ribs(np.array([COLUMN_SIZE]), np.array([0.0]))[0]), -0.5)
-        plain, basalt = room(1, 10, 10), room(1, 10, 10, rock="basalt")
-        walls = []
-        for r in (plain, basalt):
+        import dataclasses
+        from bake.cave_shell import field as F
+        columnar = F.FINISHES["columnar"]
+
+        def wall(r):
             f = StoreyField(place([r]), 0)
             cx, cy = r.centre
-            ys = np.linspace(cy - 6, cy + 6, 241)
-            xs = np.linspace(cx, cx + 9, 361)
+            ys = np.arange(cy - 3.5, cy + 3.5, F.STEP)
+            xs = np.arange(cx, cx + 10.0, F.STEP)
             X, Y = np.meshgrid(xs, ys)
-            inside = f(X, Y) < 0
-            walls.append(xs[inside.shape[1] - 1 - np.argmax(inside[:, ::-1], axis=1)])
-        self.assertGreater(len(set(np.round(walls[1], 3))), 2, "the basalt wall steps in and out column by column")
+            d = f(X, Y)
+            k = np.argmax(d > 0, axis=1)
+            rows = np.arange(len(ys))
+            a, b = d[rows, k - 1], d[rows, k]
+            return xs[k - 1] - F.STEP * a / (b - a)
+
+        for x, y in ((10, 10), (3, 7), (20, 4), (-5, 12)):
+            r = room(1, x, y, rock="basalt")
+            ribbed = wall(r)
+            try:
+                F.FINISHES["columnar"] = dataclasses.replace(columnar, column=0.0)
+                smooth = wall(r)
+            finally:
+                F.FINISHES["columnar"] = columnar
+            self.assertGreater(float(np.std(ribbed - smooth)), 0.1,
+                               "the columns move the wall where the mesh samples it (field.STEP), not under it: %s" % ((x, y),))
 
     def test_a_troll_hold_is_dug_for_trolls_three_metres_tall(self):
         """FEAT.453 B (the user: "warrens has to host huge almost 3m big trolls"): a troll hold by its area's or its own name stands taller and
