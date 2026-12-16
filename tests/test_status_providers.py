@@ -106,7 +106,9 @@ class Providers(unittest.TestCase):
             env = providers.environment(name, base)
             self.assertEqual(Path(env["CLAUDE_CONFIG_DIR"]), self.root / profile)
             self.assertNotIn("ANTHROPIC_API_KEY", env)
-            self.assertEqual(status_worker_run.arguments(dict(provider=name, model="sonnet"))[0], "claude")
+            command = status_worker_run.arguments(dict(provider=name, model="sonnet"))
+            self.assertEqual(command[0], "claude")
+            self.assertIn("Bash", command[command.index("--tools") + 1].split(","))
         self.assertEqual(base["CLAUDE_CONFIG_DIR"], "other")
         self.assertEqual(status_dispatch.command(dict(adapter="antigravity", model="model"), self.root, self.root)[0], "agy")
 
