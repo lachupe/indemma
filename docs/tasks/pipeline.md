@@ -4,17 +4,18 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 4, package 0, baking 0, shots 10, live 13, user 110 (137 in flight).
+Counts: fixing 0, gate 5, package 0, baking 0, shots 10, live 13, user 110 (138 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
-## gate (4) — branch waiting for or in the quick gate
+## gate (5) — branch waiting for or in the quick gate
 
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
 - [FIX.936](../../docs/tasks/backlog/fixes/FIX.936.md) No input stamps on stored results: place readings' bundle_hash, the r… (open, P1) — fix/936-input-stamps-1216 — no note
 - [FIX.943](../../docs/tasks/backlog/fixes/FIX.943.md) Nine river FLOW pairs rise downstream in the solve's final heights: t… (open, P1) — fix/943-river-flow-1216 — no note
+- [FIX.1003](../../docs/tasks/backlog/fixes/FIX.1003.md) The bake's task cache is keyed by the checkout folder: every new work… (open, P1) — fix/1003-task-store-1216 — no note
 - [FIX.843](../../docs/tasks/backlog/fixes/FIX.843.md) A hand side line on a land room's face that a way from a local frame… (open, P2) — fix/843-hand-frame-1216 — no note
 
 ## package (0) — gated, waiting for the next landing package
