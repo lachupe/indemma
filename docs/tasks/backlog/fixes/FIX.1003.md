@@ -1,15 +1,20 @@
 ---
 id: "FIX.1003"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bake reshaping"
+owner: "unassigned"
 verification: {"scenario": "The branch's own tests and proof named in this record pass on current main"}
 topic_plan: "self"
 fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
+implementers: ["01ab0d71-576f-5153-9bbd-647eddb114b5"]
+landed: "20c47b71bee3 2026-12-16"
+stage: "live"
+branch: "fix/1003-task-store-1216"
+stage_note: "Coordinator \u00b7 scenario \u00b7 The branch's own tests and proof named in this record pass on current main"
 ---
 
 # FIX.1003 — The bake's task cache is keyed by the checkout folder: every new worktree rebuilds the cave shell
@@ -60,3 +65,12 @@ Blockers / unverified: the real bake across worktrees.
 ## Branch review 2026-12-16
 
 Branch origin/fix/task-store-portable (reviewed 2026-12-16): (one commit, 98202d68ad, 3 files) TaskStore keys by path-in-checkout + sha instead of realpath(CHECKOUT) (in_checkout()/from_checkout(), tests TaskStorePortableTest); this record came with the branch. Not on main: bake/shared/call_cache.py:194 still digests realpath(CHECKOUT) (the file moved from bake/call_cache.py, so port by hand: about 50 lines plus its test, bump the key version "tasks 2" so old entries drop); worth landing, saves about 200 s per package bake.
+
+## Slice 2026-12-16 (branch fix/1003-task-store-1216, from origin/fix/task-store-portable)
+
+Ported onto bake/shared/call_cache.py: TaskStore's base key holds no checkout folder (key version "tasks 3", so the old
+entries drop); the named files go by their path in the checkout plus sha, the files a task opened are saved by
+call_cache.in_checkout() and load() resolves them in the asking checkout (from_checkout()) before the sums are checked and
+handed to code_ran. The code a task ran was already named by its path in the project (bake/shared/code_ran.py), so it
+needed no change. kept() keeps the checkout in its key, as decided above. Tests: tests/test_call_cache.py
+TaskStorePortableTest. Left: the coordinator's bake in a second worktree reads back the cave shell's tasks.

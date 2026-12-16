@@ -81,7 +81,7 @@ func run() -> void:
 	check(way.shown == WayObject.LEAF and made_meta(way) == "cloth", "indoors the curtain is a hanging leaf (%s, %s)" % [way.shown, made_meta(way)])
 	check(not arched(view), "with no arched frame")
 	doors.open(curtain, "east", true)
-	check(way.shown == WayObject.NOTHING, "and open, nothing hangs")
+	check(WayFixture.swung_open(way), "and open, the curtain is drawn aside")
 	view.free()
 
 	check(look(map, slab) == "rock", "A slab of rock in a cavern's words: rock look")
