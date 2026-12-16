@@ -1423,8 +1423,7 @@ class Source:
     def ticket_report(self, ident: str) -> bytes | None:
         if not status_board.TICKET.fullmatch(ident):
             return None
-        with self.lock:
-            data = self.current(status_store.now())
+        data = self.current(status_store.now())
 
         def read(row: dict) -> str:
             said = status_store.git(status_store.ROOT, "cat-file", "-p", row["record_blob"], timeout=10) if row.get("record_blob") else None

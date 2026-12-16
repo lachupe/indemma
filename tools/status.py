@@ -274,13 +274,23 @@ def usual_minutes(folder: Path) -> dict[str, int]:
     return {kind: int(sorted(values[-10:])[len(values[-10:]) // 2]) for kind, values in found.items() if values}
 
 
+FIXES_SEEN: dict[tuple[str, str], list[str]] = {}
+
+
 def fixes_of(revisions: list[str]) -> list[str]:
+    def sha(revision: str) -> str:
+        said = store.git(ROOT, "rev-parse", "--verify", "-q", f"{revision}^{{commit}}", timeout=5)
+        return said.stdout.strip() if said.returncode == 0 else ""
+    main = sha("origin/main") if revisions else ""
     ids: list[str] = []
-    for revision in revisions:
-        said = store.git(ROOT, "log", "--format=%(trailers:key=Fixes,valueonly,separator=%x20)", f"origin/main..{revision}",
-                         timeout=5)
-        if said.returncode == 0:
-            ids += re.findall(r"\b(?:FIX|FEAT|MAPEDIT|PERF)\.\d+\b", said.stdout)
+    for tip in filter(None, map(sha, revisions if main else [])):
+        if (main, tip) not in FIXES_SEEN:
+            said = store.git(ROOT, "log", "--format=%(trailers:key=Fixes,valueonly,separator=%x20)", f"{main}..{tip}",
+                             timeout=5)
+            if said.returncode != 0:
+                continue
+            FIXES_SEEN[(main, tip)] = re.findall(r"\b(?:FIX|FEAT|MAPEDIT|PERF)\.\d+\b", said.stdout)
+        ids += FIXES_SEEN[(main, tip)]
     return list(dict.fromkeys(ids))
 
 
