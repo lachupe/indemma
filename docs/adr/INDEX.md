@@ -135,8 +135,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0239 — The bake builds only what a change reaches, kept by everything it reads](0239-the-bake-builds-only-what-a-change-reaches-kept-by-everything-it-reads.md) · accepted · bake, architecture, process
 - [0242 — A start proven warm by its stamp does not hold the world for the shader warm-up](0242-a-start-proven-warm-by-its-stamp-does-not-hold-the-world-for-the-shade.md) · accepted · start-up, render, perf
 - [0243 — A first start waits for the shipped kinds and its first view; kinds from earlier play compile after the view](0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) · accepted, revised in part by 0271 · start-up, render, perf
-- [0244 — The room cache's budget is what is left of the game's share, not a share of its own](0244-the-room-cache-s-budget-is-what-is-left-of-the-game-s-share-not-a-shar.md) · accepted · memory, perf, streaming
-- [0316 — The Graphics presets carry the room cache's ceiling; the Laptop preset's is lower](0316-the-graphics-presets-carry-the-room-cache-s-ceiling-the-laptop-preset.md) · accepted · memory, perf, streaming
+- [0244 — The room cache's budget is what is left of the game's share, not a share of its own](0244-the-room-cache-s-budget-is-what-is-left-of-the-game-s-share-not-a-shar.md) · accepted, revised in part by 0404 · memory, perf, streaming
+- [0316 — The Graphics presets carry the room cache's ceiling; the Laptop preset's is lower](0316-the-graphics-presets-carry-the-room-cache-s-ceiling-the-laptop-preset.md) · accepted, revised in part by 0404 ·
+- [0404 — The game requires a models cache and a constructed-rooms cache of 4 to 8 GB each, sized from free memory at start](0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md) · accepted · memory, perf, streaming, start-up memory, perf, streaming
 - [0251 — Smoothness is judged by how long a frame holds the main thread, under about 15 ms; the C++ client engine waits](0251-smoothness-is-judged-by-how-long-a-frame-holds-the-main-thread-under-a.md) · accepted · perf, input
 - [0255 — A room is keyed by its server id, else its MMapper id; never by the map file's hash or the room's words](0255-a-room-is-keyed-by-its-server-id-else-its-mmapper-id-never-by-the-map-hash.md) · accepted · overlays, keys, mmapper, architecture
 - [0256 — Bake results live in a local piece store; inputs stay text in git](0256-bake-results-live-in-a-local-piece-store-inputs-stay-text-in-git.md) · accepted · bake, architecture, store, release
@@ -407,6 +408,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 ## By tag
 
 - **acceptance**: 0029, 0063, 0064, 0294, 0345, 0370
+- **accepted**: 0316
 - **agents**: 0160, 0206, 0253, 0371
 - **animation**: 0208
 - **architecture**: 0002, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0321, 0324, 0328, 0346, 0352, 0354, 0355, 0356, 0357, 0362
@@ -474,7 +476,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **lore**: 0124
 - **map**: 0265, 0396
 - **map-edits**: 0006, 0010, 0045, 0064, 0138, 0187, 0281
-- **memory**: 0244, 0316
+- **memory**: 0244, 0404
 - **menus**: 0165
 - **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153, 0326
 - **miniatures**: 0023, 0044, 0097, 0110, 0127, 0147, 0180, 0187, 0234
@@ -488,7 +490,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301, 0342
 - **pandora**: 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0271, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0316, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369, 0372, 0387
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0271, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369, 0372, 0387, 0404
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -505,6 +507,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **render**: 0242, 0243, 0269, 0271, 0292, 0298
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377
 - **repositories**: 0096, 0141, 0188
+- **revised in part by 0404 ·**: 0316
 - **roads**: 0076, 0385
 - **roofs**: 0174, 0259, 0334, 0384
 - **room-info**: 0394
@@ -525,8 +528,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
 - **start-up**: 0209, 0242, 0243, 0269, 0271, 0292, 0298, 0307, 0309, 0319, 0333
+- **start-up memory**: 0404
 - **store**: 0024, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0350
-- **streaming**: 0244, 0313, 0316, 0317, 0325, 0329, 0363, 0364, 0369, 0387
+- **streaming**: 0244, 0313, 0317, 0325, 0329, 0363, 0364, 0369, 0387, 0404
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290, 0371, 0378

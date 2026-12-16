@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-15
+checked: 2026-12-16
 ---
 # Current project decisions
 
@@ -26,6 +26,13 @@ shares available scenery time by proximity and waiting age. Commands and text re
 [ADR 0387](../adr/0387-give-quiet-play-spare-frame-time-for-nearby-scenery.md)
 allows a quiet stationary view with substantial work waiting to target a 40 ms frame.
 See the [Performance track](../plan/room-build-track.md#runtime-streaming) for order and evidence.
+
+## Loading and memory caches (2026-12-16)
+
+[ADR 0404](../adr/0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md): the game requires a
+models cache and a constructed-rooms cache of 4-8 GB each, sized from free memory at start (about 14 GB with the game).
+A "Loading models" start step loads every placed model and never releases it; Play opens with no stand-in in the start
+room. Revises in part ADRs 0244 and 0316. Plan: [loading track](../plan/loading-track.md).
 
 ## Durable coordinator and status (2026-12-15)
 

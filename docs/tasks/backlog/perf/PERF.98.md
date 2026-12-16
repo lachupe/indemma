@@ -78,3 +78,8 @@ touching the five rooms, only two marked interior-only. Shared that fixture with
 
 ### Closed 2026-12-16
 The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.
+
+## Loading topic 2026-12-16
+
+Unchanged by the Loading topic (ADR 0404, `docs/plan/loading-track.md`): houses first orders building, while PERF.127
+removes the waits for the files. Houses and landmarks are few placements each and stay in this order.
