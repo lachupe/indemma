@@ -6020,7 +6020,7 @@
    "sees": "which shader kinds a start compiles and when: a kind whose Graphics feature is off never; the load's hold only what the first view needs (no kind bound to a place, no heavy kind on an adapter with no clean start on record), light before heavy, heavy ones alone; the tail the rest, the start room's place first (the twins, this machine's record newest first, the project's other shaders' sources last)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:pick",
-   "record": "data/render/warm_kinds.json#needs (place, heavy, setting by material); user://warm_kinds.json (the record; no shader made in code, unmakeable kinds forgotten)",
+   "record": "data/render/warm_kinds.json#needs (place, heavy, setting by material); user://warm_kinds.json (the record; unmakeable kinds forgotten)",
    "readers": [
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/app/startup_watch.gd"
@@ -6045,6 +6045,35 @@
    ],
    "drawn_check": "tests/warm_pick_smoke.gd (an off feature's kinds never picked; underground holds no land, sea or horizon kind; no heavy kind held on an unproven adapter; every shipped kind with its feature on compiled once, in the hold or the tail)",
    "ticket": "PERF.18; FIX.996 S10",
+   "state": "settled"
+  },
+  {
+   "id": "render.shader_files",
+   "sees": "which spatial shaders the game draws with: every one a .gdshader file (variants by #define and #include), loaded by path, so the warm-up's held set and the release's shader baker can name and make it; none built from text in code",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/warm_materials.gd:made",
+   "record": "src/runtime/world/shaders/*.gdshader",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd",
+    "tests/shader_compile_smoke.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bShader\\.new\\(\\)",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.18 (the cast ring, exit lines, mists, tufts and looks-out views' shaders as files)"
+    }
+   ],
+   "guards": [
+    "tests/shader_compile_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_compile_smoke.gd (every .gdshader under src/ and every include they reach compiles, drawn under xvfb on each renderer in the capture tier)",
+   "ticket": "PERF.18 (a shader made in code has a hash for an id, which no held set can name or make again)",
    "state": "settled"
   },
   {

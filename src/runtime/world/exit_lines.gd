@@ -54,8 +54,8 @@ var _jumps: Dictionary[String, Array] = {}
 var _wells: Dictionary[String, Vector3] = {}
 var _waiting: bool = false
 
-static var _shader: Shader
-static var _shader_through: Shader
+const SHADER: Shader = preload("res://src/runtime/world/shaders/exit_line.gdshader")
+const THROUGH_SHADER: Shader = preload("res://src/runtime/world/shaders/exit_line_through.gdshader")
 
 func _init() -> void:
 	name = "ExitLines"
@@ -63,13 +63,8 @@ func _init() -> void:
 	mesh_instance.mesh = _mesh
 	DrawReach.none(mesh_instance)
 	mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	if _shader == null:
-		_shader = Shader.new()
-		_shader.code = shader_code(false)
-		_shader_through = Shader.new()
-		_shader_through.code = shader_code(true)
-	_material.shader = _shader
-	_through.shader = _shader_through
+	_material.shader = SHADER
+	_through.shader = THROUGH_SHADER
 	for material: ShaderMaterial in [_material, _through]:
 		material.set_shader_parameter("colour", line_colour)
 		material.set_shader_parameter("edge_colour", EDGE_COLOUR)
@@ -429,49 +424,6 @@ func vertex(point: Vector3, along: Vector3, offset: Vector2, alpha: float, side:
 	_mesh.surface_set_color(Color(1.0 if core else 0.0, 1.0, 1.0, alpha))
 	_mesh.surface_add_vertex(point)
 	_corners += 1
-
-static func shader_code(through: bool) -> String:
-	return """shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, fog_disabled%s;
-
-#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
-
-uniform vec4 colour : source_color = vec4(0.86, 0.73, 0.47, 1.0);
-uniform vec4 edge_colour : source_color = vec4(0.16, 0.13, 0.09, 0.5);
-uniform float core_share = 0.5;
-uniform float strength = 0.85;
-uniform float pull = 0.35;
-
-void vertex() {
-	vec4 view = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
-	vec4 ahead = MODELVIEW_MATRIX * vec4(VERTEX + NORMAL, 1.0);
-	if (PROJECTION_MATRIX[3][3] > 0.5) {
-		view.z += pull;
-	} else {
-		view.xyz *= 1.0 - pull / max(-view.z, pull * 4.0);
-	}
-	vec4 clip = PROJECTION_MATRIX * view;
-	vec4 there = PROJECTION_MATRIX * ahead;
-	vec2 half_size = VIEWPORT_SIZE * 0.5;
-	vec2 run = vec2(1.0, 0.0);
-	if (clip.w > 0.0001 && there.w > 0.0001) {
-		run = (there.xy / there.w - clip.xy / clip.w) * half_size;
-	}
-	float span = length(run);
-	vec2 along = span > 0.0001 ? run / span : vec2(1.0, 0.0);
-	vec2 across = vec2(-along.y, along.x);
-	float scale = max(1.0, VIEWPORT_SIZE.y / 1080.0);
-	vec2 offset = (along * UV.x + across * UV.y) * scale;
-	clip.xy += offset / half_size * clip.w;
-	POSITION = clip;
-}
-
-void fragment() {
-	float core = (1.0 - smoothstep(core_share - 0.12, core_share + 0.12, abs(UV2.x))) * COLOR.r;
-	ALBEDO = to_output(mix(srgb_in(edge_colour.rgb), srgb_in(colour.rgb), core));
-	ALPHA = COLOR.a * strength * mix(edge_colour.a, 1.0, core);
-}
-""" % (", depth_test_disabled" if through else "")
 
 func jumps_of(id: String) -> Array:
 	if _jumps.has(id):

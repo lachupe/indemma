@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 # Every shader the game draws with compiles: each .gdshader under src/ (and with them every .gdshaderinc they
-# include), and the shaders the scripts build from code (maze mist, cast ring, exit lines, the review views). A
+# include); no script builds a shader from code (facts row render.shader_files). A
 # SHADER ERROR logged while one is compiled fails the test and names the shader.
 #
 # Two stages. The shading language: every renderer, the headless one included, parses a shader when it is first
@@ -102,8 +102,6 @@ func run() -> void:
 		check(shader != null and shader.code != "", "%s loads" % path)
 		if shader != null:
 			shaders.append({"name": path, "shader": shader})
-	for built in built_shaders():
-		shaders.append(built)
 	shaders.append_array(check_includes(shaders, includes))
 
 	# The shading language itself, which even the headless renderer runs when a shader is first handed to it.
@@ -162,23 +160,6 @@ func load_shader(path: String) -> Shader:
 	var shader := Shader.new()
 	shader.code = text
 	return shader
-
-## The shaders the scripts build from their own text rather than load from a file.
-func built_shaders() -> Array[Dictionary]:
-	var found: Array[Dictionary] = []
-	var sources := {
-		"maze_mist.gd SHADER": func() -> String: return load("res://src/runtime/world/maze_mist.gd").SHADER,
-		"cast_ring.gd SHADER_CODE": func() -> String: return load("res://src/runtime/bodies/cast_ring.gd").SHADER_CODE,
-		"exit_lines.gd shader_code(false)": func() -> String: return load("res://src/runtime/world/exit_lines.gd").shader_code(false),
-		"exit_lines.gd shader_code(true)": func() -> String: return load("res://src/runtime/world/exit_lines.gd").shader_code(true),
-	}
-	for name: String in sources:
-		var code: String = (sources[name] as Callable).call()
-		check(code.begins_with("shader_type") or "shader_type" in code, "%s is shader code" % name)
-		var shader := Shader.new()
-		shader.code = code
-		found.append({"name": name, "shader": shader})
-	return found
 
 ## Every include under src/ is compiled by some shader drawn here, directly or through another include, so a
 ## broken include cannot go unnoticed because nothing drawn here reads it. One that no shader includes yet (one
