@@ -3086,6 +3086,46 @@
    "state": "settled"
   },
   {
+   "id": "roof.seat",
+   "sees": "the height a building's lid stands at: its eaves on the top of its rooms' walls as drawn (RoomSides.side_top() of every side of every built room under it, the tallest), never lifted for what stands inside (a way up runs on under its slopes or through it into the storey above); the board under the eaves only from the lowest wall's top up to them; a lid with no built wall under it keeps its default (eave_height())",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/map_roof.gd:fit",
+   "record": "",
+   "readers": [
+    "src/runtime/world/window_roofs.gd",
+    "src/runtime/world/local_space_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "Ground/Ascent|\"Ascent\"",
+     "paths": [
+      "src/runtime/rooms/map_roof.gd",
+      "src/runtime/rooms/lid_placement.gd",
+      "src/runtime/world/window_roofs.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1194: the lid is never lifted to clear a way up"
+    },
+    {
+     "pattern": "func lift\\(",
+     "paths": [
+      "src/runtime/rooms/map_roof.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1194: one seat (seat_on()) from the walls' top, no lift by an amount"
+    }
+   ],
+   "guards": [
+    "tests/lid_seat_smoke.gd"
+   ],
+   "drawn_check": "tests/town_sides_smoke.gd lid_checks() (tests/roof_fit.gd: every town lid's eaves within FLOAT of the walls' top as built, none sunk)",
+   "ticket": "FIX.1194 (FIX.1087's lift for the way up)",
+   "state": "settled"
+  },
+  {
    "id": "space.elevation_word",
    "sees": "which word of a room's name or description says a way climbs or drops, and by how much (MapElevation's word records)",
    "stage": "3l",
