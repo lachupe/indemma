@@ -22,6 +22,7 @@ import os
 
 import numpy as np
 
+from bake.shared import keys
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 BANK_STEP = 1.0
 UNDER = "under"
@@ -46,7 +47,7 @@ def waterfalls(doc):
 
 def falls_sides(root=None, rooms=None):
     """{room id: side letter} of every room whose overlay `waterfall` comes down on a side (`side`): the overlays OVERLAYS, keyed
-    "mume:<server>", the room ids from the map (`rooms`: {id: server}; default the map ./run.sh loads)."""
+    by portable room key, the room ids from the map (`rooms`: {id: server}; default the map ./run.sh loads)."""
     root = root or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     sides = {}
     for name in OVERLAYS:
@@ -63,7 +64,8 @@ def falls_sides(root=None, rooms=None):
     if rooms is None:
         from bake.shared import mapxml
         rooms = {str(r.id): str(r.server) for r in mapxml.rooms_of(mapxml.default_map())}
-    return {rid: sides["mume:%s" % server] for rid, server in rooms.items() if "mume:%s" % server in sides}
+    resolve = keys.resolver({rid: {"server": server} for rid, server in rooms.items()})
+    return {rid: side for key, side in sides.items() if (rid := resolve(key)) is not None}
 
 
 def under_bridge(plate, plates, middle):

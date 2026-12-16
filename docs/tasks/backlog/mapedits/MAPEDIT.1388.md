@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1388"
 kind: "mapedit"
-status: "needs-verification"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,7 @@ request_id: "f7dfdc095d110ad188d20c259771f92c"
 requested_at: "2026-12-08T21:19:27Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 803d41cea051d55d the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
+superseded_by: "MAPEDIT.1457"
 ---
 
 # MAPEDIT.1388 — broken ground to the north. I guess it is a miniature with an icon? Still broken
@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1388.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-16 by MAPEDIT.1457
+
+A fresh request on the same room (MAPEDIT.1457, 2026-12-16) carries its ask; the page shows the new one only (FIX.791 step 6).

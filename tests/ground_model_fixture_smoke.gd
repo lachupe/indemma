@@ -23,6 +23,7 @@ static func fixture_surface() -> WorldSurfaceScript:
 	surface.ground.fill(Color(0.42, 0.45, 0.34))
 	surface.ground.generate_mipmaps()
 	surface.info = {"schema": WorldSurfaceScript.SCHEMA, "made_up": "tests/ground_model_fixture_smoke.gd"}
+	BakedFixture.whole_land(surface)
 	surface.loaded = true
 	return surface
 

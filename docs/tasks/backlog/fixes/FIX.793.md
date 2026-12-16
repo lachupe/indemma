@@ -198,6 +198,17 @@ The last three rows were found by title in the open backlog and not traced; the 
 - The door half of REQ-67 (what the leaf of the "pillars" secret is and how it opens) belongs to exits and doors (B).
 - The storey half of MAPEDIT.1247 (a cellar standing at storey 0 under its house) belongs to up/down ways and storeys (D).
 
+## Reports of 2026-12-16 and the next step
+
+The user, 2026-12-16: "The double walls and bree houses upper parts seem to be the biggest issue." New reports: MAPEDIT.1453 (Old
+Courtyard 5584): "Wtf is with this bree addition to the walls everywhere now? This does not work!" (a Bree half-timbered upper house
+drawn over a ruin's wall); MAPEDIT.1383 broken again 12-16 ("Still the same"); 8 reports since 12-08 on 4 rooms (<storage>/
+ticket-analysis-1216/clusters.md class A). A named second wall layer still in the game: TownFacades draws its own course at the side's
+normal * (half + 0.30) whatever the side's owner (town_facades.gd; <storage>/ticket-analysis-1216/bree-poc.md section 3), and the bake's
+T10 check counts only the bake's pieces, so the user sees doubles the check passes.
+Next: a cause pass on the user's eight rooms (which drawer lays each of the two courses), then one owner per stretch for the game's
+layers too (TownFacades, RoomWindows, house model shells), with a test that forbids a second course.
+
 ## Handoff / resume
 
 Updated: 2026-12-02 (coordinator)

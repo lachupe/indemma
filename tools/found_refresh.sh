@@ -14,11 +14,11 @@
 # land, so a bake never makes it stale and there is no second refresh. The placement answers (the fits), which read
 # the land, are found_land.json in the bake's folder, written once after the bake by step 8 (bake/layout_py/found_tool.py).
 # Exit 0: found.json is fresh (changed or byte for byte as it was; commit it by name). Exit 1: refused or failed, the
-# unexplained entries listed and found.json as it was: `python3 -m bake.layout_py.found_review review`, then accept or reject there by hand, `bake-input`,
+# unexplained entries listed and found.json as it was (found_review keep / put-back): `python3 -m bake.layout_py.found_review review`, then accept or reject there by hand, `bake-input`,
 # `status`. Exit 2: usage. Exit 75: no Godot slot came, run it again. --dry-run writes nothing.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-source tools/machine.sh   # SCRATCH, as release.sh
+source tools/machine.sh
 map="" dry=() base=""
 for argument in "$@"; do
   case "$argument" in
@@ -43,8 +43,9 @@ else
   mapfile -t bases < <(git log -4 --format=%H -- "$found")
 fi
 [[ ${#bases[@]} -gt 0 ]] || { echo "found_refresh.sh: no commit holds $found" >&2; exit 2; }
-# What may change what the tool finds, beside the layers: listed for the reader, with the layers' commits.
-watched=(data/overlays data/world/rule_settings.json src/map tools/found_gd/layout/space_rules.gd src/shared/map/map_layout.gd tools/found_gd/rooms/map_buildings.gd tools/found_gd/ground/map_elevation.gd tools/found_gd/ground/terrain_facts.gd tools/found_gd/ground/layout_land.gd tools/found.gd tools/found_gd/steps/found_tool.gd)
+raw_watched="$(python3 -m bake.layout_py.found_fresh --authoring-paths)" || { echo "found_refresh.sh: cannot list authoring paths" >&2; exit 2; }
+[[ -n "$raw_watched" ]] || { echo "found_refresh.sh: authoring paths list is empty" >&2; exit 2; }
+mapfile -t watched <<< "$raw_watched"
 since=""
 for sha in "${bases[@]}"; do
   dir="$work/${sha:0:10}"
@@ -69,6 +70,16 @@ for sha in "${bases[@]}"; do
   done < <(git status --porcelain -- "${watched[@]}")
   since="${since:+$since,}$dir"
 done
+token=""
+put_back() {
+  [[ -n "$token" ]] && python3 -m bake.layout_py.found_review put-back --token="$token"
+  token=""
+}
+trap 'put_back; exit 130' INT
+trap 'put_back; exit 143' TERM
+if [[ ${#dry[@]} -eq 0 ]]; then
+  token="$(python3 -m bake.layout_py.found_review keep)" && [[ -n "$token" ]] || { echo "found_refresh.sh: cannot keep the found state" >&2; exit 2; }
+fi
 echo "found_refresh.sh: started $(date +%H:%M:%S); the layers as of ${bases[0]:0:10} ($(cat "$work/${bases[0]:0:10}/base.txt"))"
 ./run.sh --headless --no-header --script tools/found.gd -- --map="$map" --since="$since" "${dry[@]}" refresh
 code=$?
@@ -78,5 +89,10 @@ if [[ $code -eq 0 && ${#dry[@]} -eq 0 ]]; then
   code=$?
   echo "found_refresh.sh: stored == computed (tests/found_equivalence_smoke.gd), exit $code"
 fi
+if [[ $code -eq 0 && -n "$token" ]]; then
+  python3 -m bake.layout_py.found_review drop --token="$token"
+  token=""
+fi
+put_back
 [[ $code -eq 0 ]] && ! git diff --quiet -- "$found" && echo "found_refresh.sh: $found changed; commit it by name with the change it follows (git add $found)"
 exit $code

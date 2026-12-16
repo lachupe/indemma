@@ -70,3 +70,21 @@ The user added “But we will render the actual pieces tomorrow.” and “THis 
 > Then we do bree. And then we can apply this to other houses around bree.
 
 The user asked for step-by-step acceptance, full near size, safe zoom, moss, clutter, wall detail, roof variants, chimney smoke, stable damage and abandoned, defiled and broken-down appearances. Plan for Elven, Númenórean and Dwarven reuse. The specification distinguishes the requested capabilities from implementation proposals. No prototype or gameplay check is claimed by this record.
+
+## Review 2026-12-16 against the usual reports (Stabilization session)
+
+The user asked: does the POC consider miniatures, ledges, stairs, up and down exits; will it solve the usual issues (double walls, Bree
+houses' upper parts, miniatures with the city kit, exits down, doors). Full study: <storage>/ticket-analysis-1216/bree-poc.md.
+- The 12-15 film (pony-to-bree-dec15) is the FEAT.624 graphics experiment over today's drawing, not this kit's POC; the kit is planned,
+  not built. The Pony's own map fix is FIX.1172/MAPEDIT.1450 (layout only).
+- Miniatures: kept as they are; none of FIX.380, FIX.1174, MAPEDIT.1456 is solved by the kit.
+- Up/down exits and stairs: not modelled ("No new navigable storey"); the Pony pilot has none. MapRoof.fit()'s lift over the stair
+  (FIX.1087, broken 12-16; FIX.1194) stays.
+- Double walls: a new wall drawer beside TownFacades until migration, so it can add doubles (FIX.793; MAPEDIT.1453).
+- Doors: the kit leaves the leaf to the way (FIX.794).
+
+Gaps to close before the Bree block pilot (stage 6), in order: FIX.1172 landed; one owner per stretch with the kit as that owner and
+TownFacades/RoomWindows placement deleted (FIX.793); the way record owns door and leaf (FIX.794); ways up and down in the kit contract,
+the floor leaving room and the roof never lifted (FIX.1192, FIX.1194), Freebooters' Society 117683 in the pilot; a Bree miniature beside a
+kit house in the pilot (FIX.380, FIX.1174); a rule for a decorative upper storey over a real room above; ledges out of scope.
+The block lab (stages 0-3) touches no map and can start.

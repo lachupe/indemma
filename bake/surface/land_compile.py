@@ -87,7 +87,7 @@ def compile_into(map_path, out, settle=None, spaces=None, found=None, allow_stal
     from bake.side_plan.open_sides import hand_open_sides
     rooms = land_world.load(map_path)
     layout = land_world.read_drawn(map_path, spaces, found, allow_stale)
-    doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides()[0], read_land_extras()['not_canyon'],
+    doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides(map_path)[0], read_land_extras()['not_canyon'],
                         not_crest=read_land_extras()['not_crest'], layout=layout)
     os.makedirs(out, exist_ok=True)
     dump(os.path.join(out, landform_field.GROUPS), doc)
@@ -123,7 +123,7 @@ def main(argv=None):
             settle = settle_input.document(a.map or land_world.store_paths.map_path())
         except (NoStore, settle_input.NoSettleInput) as error:
             sys.exit("no settle input (%s); or pass --no-settle" % error)
-    doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides()[0], read_land_extras()['not_canyon'],
+    doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides(a.map)[0], read_land_extras()['not_canyon'],
                         not_crest=read_land_extras()['not_crest'], layout=layout)
     inputs = dict(INPUTS)
     inputs['map'] = a.map or land_world.store_paths.map_path()

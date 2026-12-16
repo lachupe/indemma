@@ -321,6 +321,8 @@ func on_the_row() -> void:
 	say(Protocol.MMAPPER_CHAR_SKILLS, {"rows": MAGE, "complete": true})
 	enter(BACKROOM, "60227", WEST_DOOR, {"w": {"flags": ["closed"]}})
 	var place: Button = row.place_buttons[0]
+	check(not row.visible, "the door's actions wait for the player to open them")
+	row.toggle_actions()
 	check(row.visible and row.which.text == "west · exit" and place.visible and place.text == "Melt the ice ?" and not lit(place),
 		"the Backroom, its door merely shut: the row has Melt the ice, dim with \"?\": \"%s\"" % place.text)
 	check(panel.large_text() != "Melt the ice", "and the panel does not offer what is not known to apply: \"%s\"" % panel.large_text())

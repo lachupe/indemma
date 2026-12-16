@@ -19,6 +19,10 @@ in [contracts](../contracts/README.md). Preserve task IDs when recording a chang
 [ADR 0381](../adr/0381-left-drag-pans-the-main-view-and-room-controls-move-under-the-minimap.md) sets left drag to pan and adds Reset view.
 Room artwork sits under the minimap. The gear holds the room mode setting.
 
+## Prop order
+
+[ADR 0395](../adr/0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md) ("Lamps first", 2026-12-16): prop kinds with a `spacing`, the street lamps, choose their slot before a room's other loose props, in the window and in the bake's prop plan alike.
+
 ## Streaming during play
 
 [ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)
@@ -44,6 +48,7 @@ The Arch service launches fresh workers for queued tickets within disk, parallel
 [ADR 0392](../adr/0392-waiting-only-lists-finished-landing-handovers.md) reserves Waiting for explicit landing handovers until pickup.
 Workers return a report and preserved checkout to the coordinator for review.
 A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
+[ADR 0398](../adr/0398-board-deploys-never-wait-for-a-bake.md): board deploys never wait for a bake. Jobs leave their starter's cgroup, the service and the coordinator use separate checkouts, the board moves to its own repository (FEAT.645), the user's Issues list shows only what the coordinator raises (FEAT.646), and a ticket branch lands only with a `Fixes:` or `Root:` trailer (FIX.1189).
 
 [ADR 0379](../adr/0379-reconcile-active-assignments-separately-from-topic-ownership.md) separates topic responsibility from active work.
 The service warns inactive assignees after 24 hours and releases safe assignments after 72 hours.
