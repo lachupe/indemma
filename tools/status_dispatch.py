@@ -121,7 +121,11 @@ Do not wait in a permanent loop. Start durable jobs with job.sh, report progress
 Acknowledge messages only after reading them. Complete actionable requests with resolve only after verifying the outcome.
 At most 20 minutes in this run. Leave detached jobs running and document the next check; the service will revisit active work.
 Do not send app, email or Slack messages. Project messages use status.py.
-Use tools/status.py workers status before scheduling. For a current user Do next, Prioritize topic or explicit unblocked
+Use tools/status.py workers status before scheduling. For a topic priority check tools/status.py workers ready --topic="NAME".
+Consider independent ready tickets in priority order when another ticket is held. Check claims and scope before pickup.
+A held ticket or capacity wait alone does not block the track. Keep capacity waits separate from ticket holds.
+Never substitute for a specific Do next or a direct assignment. Never duplicate a queued or running pickup.
+For a current user Do next, Prioritize topic or explicit unblocked
 continuation, queue ONE eligible, unowned ticket via tools/status.py workers queue ID --topic="NAME" --request=REQUEST_ID if no owner
 can resume. Respect existing holds and limits. Do not start workers by any other route. Queueing alone is not pickup.
 On worker completion inspect the preserved workspace and report. Arrange independent review and normal gate and

@@ -37,8 +37,8 @@ NAMED = re.compile(r"\b(fix|feat|mapedit|perf)[/-]?(\d+)(?![\d.])", re.I)
 BAKE_TRACK = "docs/plan/bake-track.md"
 LANDED_SHOWN = 5
 BACKLOG_SHOWN = 3
-JOB_KINDS = (("bake", ("land_package", "release.sh", "release_bake", "preview_bake", "props_bake", "bake.sh")),
-             ("landing", ("land.sh",)),
+JOB_KINDS = (("landing", ("land_package", "land.sh")),
+             ("bake", ("release.sh", "release_bake", "preview_bake", "props_bake", "bake.sh")),
              ("screenshots", ("capture", "verify_tickets", "shot")),
              ("tests", ("quick_gate", "run_all", "unittest", "pytest", "test")))
 LANDING_DAYS = 14
@@ -230,7 +230,12 @@ def tracks(goals: str, records: list[dict]) -> list[dict]:
     state = {row["id"]: row for row in records}
     found: list[dict] = []
     head: list[str] = []
+    parents = {}
+    parent = None
     for line in goals.splitlines():
+        if line.startswith("#"):
+            section = re.search(r"\(goal (\d+)\)\s*$", line, re.I)
+            parent = parents.get(section[1]) if section else None
         if not line.startswith("|"):
             head = []
             continue
@@ -256,6 +261,11 @@ def tracks(goals: str, records: list[dict]) -> list[dict]:
                       "state": said.get("state", ""), "next": said.get("next", ""),
                       "tickets": [{**state.get(i, {}), "id": i, "column": column(state[i]) if i in state else "unknown",
                                    "title": state[i]["title"] if i in state else ""} for i in ids]})
+        if level == "goal" and said.get("#") and said.get("tickets", "").casefold() == "the list below":
+            parents[said["#"]] = found[-1]
+        if level == "topic" and parent is not None:
+            existing = {ticket["id"] for ticket in parent["tickets"]}
+            parent["tickets"].extend(dict(ticket) for ticket in found[-1]["tickets"] if ticket["id"] not in existing)
     return found
 
 
@@ -721,17 +731,22 @@ def tickets_of(found: dict[str, dict], branches: list[str], text: str = "") -> l
 
 def job_groups(jobs):
     active, background = [], []
-    launchers = {job["name"][7:]: job for job in jobs if job["name"].startswith("launch-")
-                 and "land_package" in job.get("what", "")}
     packages = {job["name"][8:] for job in jobs if job["name"].startswith("package-")
                 and "land_package" in job.get("what", "")}
+    launchers = {}
+    for job in jobs:
+        match = re.search(r"(?:^|[/ ])land_package[.]sh (?:--resume )?([A-Za-z0-9_.-]+)(?: |$)", job.get("what", ""))
+        if match and match[1] in packages and not job["name"].startswith("package-"):
+            launchers[match[1]] = job
     for job in jobs:
         name, what = job["name"], job.get("what", "")
-        if name.startswith("launch-") and name[7:] in packages and "land_package" in what:
+        if job in launchers.values():
             continue
-        if name.startswith("package-") and name[8:] in packages & launchers.keys():
+        if name.startswith("package-") and name[8:] in launchers:
             launcher = launchers[name[8:]]
             job = {**job, "what": launcher["what"], "session": job.get("session") or launcher.get("session", "")}
+        if job.get("phase"):
+            job = {**job, "what": job["phase"] + " · " + job["what"]}
         service = {"gate-queue": "Test gate queue watcher", "codex-queue": "Codex job queue watcher"}.get(name)
         if re.search(r"(?:^|/)status[.]py (?:serve|wait|beat|watch)(?: |$)", what):
             service = "Status board service or listener"
@@ -780,7 +795,7 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
         for line in machine.get("queue", []):
             said = queued.get(line.split()[0])
             branches = (said.get("branches") or []) if said else line.split()[1:]
-            waiting.append(item("bake", who(said, names), tickets_of(found, branches),
+            waiting.append(item("landing", who(said, names), tickets_of(found, branches),
                                 age_hours(now, status_store.moment(said["at"]).timestamp()) if said else late, f"queued package {line}",
                                 machine["machine"]))
     for branch, ready in landing_requests(board, found):
@@ -790,7 +805,7 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
     landed = []
     for event in recent_landings(board["events"], shown):
         branches = [*(event.get("branches") or []), *([event["branch"]] if event.get("branch") else [])]
-        landed.append(item("bake" if event["kind"] == "package" else "landing", who(event, names), tickets_of(found, branches),
+        landed.append(item("landing", who(event, names), tickets_of(found, branches),
                            age_hours(now, status_store.moment(event["at"]).timestamp()),
                            f"package {event['package']}" if event.get("package") else f"{event.get('branch', '')} {str(event.get('landed', ''))[:10]}",
                            event.get("machine", "")))

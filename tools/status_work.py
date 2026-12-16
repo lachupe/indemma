@@ -81,7 +81,7 @@ def control(board, topic, live, ticket="", closed=False):
     label = "Do next" if ticket else "Prioritize topic"
     resolution = entry.get("resolution", {})
     state = resolution.get("state", "pending")
-    status = {"pending": "Requested", "working": "Picked up", "blocked": "Blocked",
+    status = {"pending": "Requested", "working": "Coordinator handling request", "blocked": "Blocked ticket request" if ticket else "Pickup delayed",
               "done": "Handled", "superseded": "Withdrawn"}.get(state, state)
     escape = html.escape
     text = ""

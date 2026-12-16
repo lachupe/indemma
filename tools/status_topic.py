@@ -108,7 +108,8 @@ def details(board, now, live):
         ids = {t["id"] for t in items}
         groups = defaultdict(list)
         for t in items:
-            groups[group(t)].append(t)
+            check = board.get("ticket_checks", {}).get(t["id"], ("", ""))[0]
+            groups["On hold" if check == "held" else group(t)].append(t)
         out.append(f'<section hidden class="topic-focus" id="{prefix}"><a href="#topics">← All topics</a>'
                    f'<h2 tabindex="-1">{e(row["name"])}</h2>')
         out.append(status_work.control(board, row["name"], live, closed=bool(row["tickets"]) and row["counts"]["done"] == len(row["tickets"])))
@@ -153,6 +154,9 @@ def details(board, now, live):
                 span = f'{seen[0]} – {seen[-1]}' if len(seen) > 1 else str(seen[0]) if seen else ""
                 plan = " – ".join(t.get("schedule", ()))
                 control = status_work.control(board, row["name"], live, ident) if t["column"] not in ("closed", "unknown") else ""
+                check, reason = board.get("ticket_checks", {}).get(ident, ("", ""))
+                if check == "held":
+                    control += f'<div class="dim">{e(reason)}</div>'
                 control += status_worker_ui.ticket_control(board, row["name"], t, live)
                 out.append(f'<article class="topic-row" id="{prefix}-{ident}"><div><b>{ident}</b> {e(status_board.ticket_title(t) or "Not on main")}'
                            f'<div class="dim">{e(state)} · {e(t.get("owner") or "unassigned")}</div>{dependency(t, records, ids, prefix)}</div>'

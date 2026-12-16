@@ -88,6 +88,19 @@ def topic_activity(board, row):
             result = request.get("resolution", {})
             lines.append(e(status_board.brief(result.get("text") or "Awaiting coordinator pickup", 180)))
     group = next((key for key in GROUPS if key in signals), "inactive")
+    checks = board.get("ticket_checks", {})
+    remaining = [t for t in row["tickets"] if t["column"] != "closed"]
+    ready = sorted((t for t in remaining if checks.get(t["id"], ("",))[0] == "ready"),
+                   key=lambda t: t.get("priority") or "Z")
+    held = [t for t in remaining if checks.get(t["id"], ("",))[0] == "held"]
+    if ready:
+        links = [f'<a href="#{key("focus", name)}-{e(t["id"])}">{e(t.get("priority") or "")} {e(t["id"])}</a>'
+                 for t in ready[:4]]
+        lines.append(f'<b>Ready for pickup · {len(ready)}</b> ' + " · ".join(links))
+    if held:
+        label = "Track blocked" if len(held) == len(remaining) and "working" not in signals else "Tickets on hold"
+        lines.append(f'<b>{label} · {len(held)}</b> ' + " · ".join(
+            f'<a href="#{key("focus", name)}-{e(t["id"])}">{e(t["id"])}</a> {e(checks[t["id"]][1])}' for t in held[:3]))
     priorities = [t.get("priority") for t in row["tickets"] if t["column"] != "closed"]
     spread = " · ".join(f"{p} × {priorities.count(p)}" for p in status_priority.LEVELS if p in priorities)
     if not lines:

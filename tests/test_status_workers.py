@@ -55,6 +55,20 @@ class Workers(unittest.TestCase):
         for bad in (-1, False, 9999):
             self.assertFalse(workers.valid(dict(workers.DEFAULT, budget=bad)))
 
+    def test_running_worker_identity_is_visible_before_settings(self):
+        data = workers.read()
+        ui = status_page.status_worker_ui
+        self.assertIn("No workers running", ui.panel(dict(workers=data), True))
+        data["jobs"].append(dict(id="abc", state="running", topic="Doors", ticket="FIX.1",
+                                 nickname="Small Arch", provider="prclaude", model="sonnet", started=self.now))
+        page = ui.panel(dict(workers=data), True)
+        top = page.split("Parallel workers")[0]
+        self.assertIn("Small Arch · running", top)
+        self.assertIn('href="#assignment-abc"', top)
+        self.assertIn('id="assignment-abc"', page)
+        self.assertIn("worker-abc", top)
+        self.assertNotIn("No workers running", top)
+
     def test_idle_approval_and_budget(self):
         data = workers.read()
         data["settings"]["budget"] = 200000
@@ -99,6 +113,26 @@ class Workers(unittest.TestCase):
         self.assertEqual(save(2, claude='Arch <"test">'), 200)
         self.assertIn("Arch &lt;&quot;test&quot;&gt;", status_page.status_worker_ui.providers(workers.read(), True, self.now, {}))
 
+    def test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits(self):
+        providers = workers.status_providers
+        limits = {name: dict(providers.WORKER_LIMITS, starts=4) for name in providers.LABELS}
+        action = dict(action="configure", settings=dict(limit=2, budget=0, reserve=30), revision=0,
+                      allowances=limits, nicknames=dict(providers.LABELS, claude="Arch"),
+                      routing=providers.preferences(workers.read()))
+        before = workers.read()
+        self.assertEqual(workers.control(dict(action, routing={}))[0], 400)
+        self.assertEqual(workers.read(), before)
+        self.assertEqual(workers.control(action)[0], 200)
+        saved = workers.read()
+        self.assertNotIn("routing", saved)
+        self.assertEqual(saved["allowances"], limits)
+        self.assertEqual(saved["nicknames"]["claude"], "Arch")
+        self.assertEqual(saved["settings"]["reserve"], 30)
+        self.assertEqual(workers.control(action)[0], 409)
+        action["routing"]["workers"] = ["claude"]
+        self.assertEqual(workers.control(dict(action, revision=1))[0], 200)
+        self.assertEqual(workers.read()["routing"]["workers"], ["claude"])
+
     def test_account_controls_and_revision(self):
         providers = workers.status_providers
         limits = {name: dict(providers.WORKER_LIMITS) for name in providers.LABELS}
@@ -116,7 +150,9 @@ class Workers(unittest.TestCase):
         self.assertIsNone(workers.admission(data, self.capacity, self.now, 40)[0])
         panel = status_page.status_worker_ui.panel(dict(workers=data), True)
         self.assertIn('data-account="codex" aria-label="Codex Starts / 5h" value="4"', panel)
-        self.assertIn("Save account limits", panel)
+        self.assertEqual(panel.count("Save changes"), 1)
+        self.assertEqual(panel.count('class="provider"'), 4)
+        self.assertNotIn("Save priorities", panel)
         self.assertIn("Queue worker", panel)
 
     def test_account_fallback_topics_and_expiry(self):
@@ -139,6 +175,44 @@ class Workers(unittest.TestCase):
         for window in self.capacity["codex"]["windows"].values():
             window.update(at=self.now, reset=self.now+3600)
         self.assertEqual(choose("Walls"), "codex")
+
+    def test_parent_can_pick_only_explicitly_linked_children(self):
+        self.board["goals"] = ("| # | Goal | Tickets |\n|---|---|---|\n| 2 | Finish | the list below |\n"
+                               "## Groups (goal 2)\n| Group | Tickets |\n|---|---|\n| Doors | FIX.1 |\n| Walls | FIX.1 |\n"
+                               "### Later\n| Topic | Tickets |\n|---|---|\n| Extras | FIX.2 |\n")
+        listed = workers.status_board.tracks(self.board["goals"], self.board["records"])
+        self.assertEqual([t["id"] for t in listed[0]["tickets"]], ["FIX.1"])
+        self.board["events"].append(dict(kind="message", actor="user", to="coordinator", id="p", request=True,
+                                         topic="Finish", work_action="topic", at=status_store.stamp()))
+        action = dict(self.queue, topic="Finish", request="p")
+        self.assertEqual(workers.control(dict(action, ticket="FIX.2"), self.board)[0], 409)
+        self.assertEqual(workers.control(action, self.board)[0], 200)
+
+    def test_holds_checked_while_capacity_is_missing(self):
+        self.assertEqual(workers.control(self.queue, self.board)[0], 200)
+        self.board["records"][0]["depends"] = ["FIX.9"]
+        with patch.object(workers.status_service, "health", return_value=dict(automatic_wake=True, state="online")), \
+                patch.object(workers, "board_at", return_value=self.board), patch.object(workers, "launch") as launch:
+            workers.tick(self.root, {})
+            data = workers.read()
+            self.assertEqual(data["jobs"][0]["hold"], "Waiting for FIX.9")
+            self.assertEqual(workers.ticket_checks(self.board, data["jobs"])["FIX.2"][0], "ready")
+            self.board["records"][0]["depends"] = []
+            workers.tick(self.root, {})
+            self.assertEqual(workers.read()["jobs"][0]["hold"], "")
+            launch.assert_not_called()
+
+    def test_held_queue_head_does_not_prevent_independent_pickup(self):
+        self.assertEqual(workers.control(self.queue, self.board)[0], 200)
+        self.assertEqual(workers.control(dict(self.queue, ticket="FIX.2", revision=1), self.board)[0], 200)
+        self.board["records"][0]["depends"] = ["FIX.2"]
+        with patch.object(workers.status_service, "health", return_value=dict(automatic_wake=True, state="online")), \
+                patch.object(workers, "board_at", return_value=self.board), \
+                patch.object(workers.shutil, "disk_usage", return_value=type("Disk", (), {"free": 50e9})), \
+                patch.object(workers, "launch") as start:
+            workers.tick(self.root, self.capacity)
+            self.assertEqual(start.call_args.args[1]["ticket"], "FIX.2")
+            self.assertEqual(workers.read()["jobs"][0]["hold"], "Waiting for FIX.2")
 
     def test_topic_limit_skips_blocked_head(self):
         self.board["goals"] = self.board["goals"].replace("FIX.1, FIX.2", "FIX.1") + "| Walls | FIX.2 | Team |\n"
@@ -269,4 +343,4 @@ print(json.dumps(dict(type='turn.completed',usage=dict(input_tokens=20,cached_in
         html = status_page.page({**self.board, "workers": workers.read()}, status_store.now(), token="test")
         self.assertIn("Ready &lt;test&gt;", html)
         self.assertIn("estimate 12 min", html)
-        self.assertIn('data-worker="settings"', html)
+        self.assertIn('data-worker="configure"', html)

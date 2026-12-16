@@ -1193,6 +1193,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     else:
         decisions = {t["id"] for rows in status_board.waits_on_user(board["records"]).values() for t in rows}
     board.update(decision_ids=decisions, user_questions=for_user,
+                 ticket_checks=status_workers.ticket_checks(board, (board.get("workers") or {}).get("jobs", [])),
                  aliases=status_board.topic_aliases(status_board.tracks(board.get("goals", ""), board["records"])),
                  topic_jobs=status_worker_ui.topic_jobs(board.get("workers") or {}, now.timestamp()))
     counts = {"acceptance": waiting, "communication": len(unread)}
