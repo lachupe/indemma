@@ -13,7 +13,7 @@ extends "res://tests/test_support.gd"
 #     guess between two of a name;
 #   - the mount the player rides is left out, and comes back when it is led;
 #   - a click picks the follower's figure and makes it the one orders go to; a click on it again, or on the block
-#     beside the lines, goes back to all; a double click sends nothing; the right click is the frame's menu;
+#     beside the lines, goes back to all; a double click sends nothing; the right click opens nothing;
 #   - twenty updates make no new nodes; a follower that leaves is gone, and is no longer the one;
 #   - short of room the block counts what it cannot show;
 #   - the state on the line, from FollowersState: without MMapper's followers package a follower in another room is
@@ -95,9 +95,7 @@ func build() -> void:
 	director.vitals = vitals
 	director.chars = chars
 	column = hud.group
-	# The column's own tiers and its followers' block, as GroupFrames lays them without `across`: the HUD shows the
-	# group across the top since HUD v1 (tests/hud_top_band_smoke.gd), and the followers' block works the same there.
-	column.across = false
+	column.view.set_value("stands", GroupView.STAND_LEFT)
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -133,10 +131,19 @@ func run() -> void:
 		{"id": 7, "name": "a big orc", "type": "npc"},
 	])
 	await settle()
-	check(group.followers().size() == 3 and column.shown == [2, 3] and column.kind_of(2) == GroupFrames.Kind.FULL,
+	check(group.followers().size() == 3 and column.shown == [2, 3] and column.tier_of(2) == GroupView.CORE,
 		"the creatures are not among the members' frames: %s" % [column.shown])
 	check(column.follower_shown == [30, 31, 32] and column.followers_block.visible and column.followers_block.title == "Followers",
 		"they stand in a block called Followers, in the group's order: %s" % [column.follower_shown])
+	check(column.party_figures()["players"].has(22) and column.view.map_marks().any(func(mark: Dictionary) -> bool: return int(mark["id"]) == 3),
+		"Sam's figure is marked as the group's and Sam is on the minimap")
+	column.view.choose("Sam", GroupView.HIDDEN)
+	check(not column.party_figures()["players"].has(22) and column.party_figures()["players"].has(21)
+		and not column.view.map_marks().any(func(mark: Dictionary) -> bool: return int(mark["id"]) == 3) and column.item_of(3) == null,
+		"hidden, Sam has no card, no minimap mark and no group mark on his figure")
+	column.view.choose("Sam", GroupView.AUTO)
+	check(column.party_figures()["players"].has(22) and column.view.map_marks().any(func(mark: Dictionary) -> bool: return int(mark["id"]) == 3),
+		"shown again, both marks come back")
 	var sam: Control = column.item_of(3)
 	check(column.followers_block.position.y >= sam.get_rect().end.y + GroupFrames.GAP
 		and near(column.size.y, column.followers_block.get_rect().end.y, 0.5),
@@ -163,7 +170,7 @@ func run() -> void:
 		"a led mount is in the block as any follower: %s" % horse.text())
 	var one_line: bool = true
 	for item: GroupFrames.FollowerLine in [eagle, wolf, horse]:
-		one_line = one_line and item.size == Vector2(column.column_width, GroupFrames.FOLLOWER_HEIGHT) and item.tooltip_text.is_empty()
+		one_line = one_line and item.size == Vector2(minf(column.column_width, GroupFrames.FOLLOWERS_WIDTH), GroupFrames.FOLLOWER_HEIGHT) and item.tooltip_text.is_empty()
 	check(one_line and wolf.position.y - eagle.position.y == GroupFrames.FOLLOWER_HEIGHT + GroupFrames.FOLLOWER_GAP,
 		"one line each, no tooltips: %s" % eagle.size)
 
@@ -221,7 +228,7 @@ func run() -> void:
 		"one in another room can be the one, with no figure to pick")
 	say("Group.Update", {"id": 30, "mapid": 100})
 	eagle.gui_input.emit(click(MOUSE_BUTTON_RIGHT))
-	check(column.menu.visible and column.menu_for == 30 and column.picked == 30, "the right click is the frame's menu, and picks nothing")
+	check(not column.menu.visible and column.picked == 30, "the right click picks nothing; a follower has no shown-as menu (FEAT.492: outside the Group window)")
 	column.menu.hide()
 	check(sent.is_empty(), "no click on a follower's line sent anything: %s" % [sent])
 	column.next_follower()
@@ -255,15 +262,6 @@ func run() -> void:
 	await settle()
 	check(line(30) == null and column.follower_shown == [31, 32] and column.picked == 0 and picks.back() == 0
 		and column.followers_block.get_child_count() == 2, "a follower that leaves is gone from the block, and orders go to all again")
-	# Hidden by its menu: no line, still one to order.
-	line(32).gui_input.emit(click(MOUSE_BUTTON_RIGHT))
-	column.menu.id_pressed.emit(2)
-	column.menu.hide()
-	# Since 2026-10-02 the horse, ridden above, is a mount and takes no orders (it was ordered with the others): hiding
-	# its line takes nothing from those an order reaches, and it stays a follower.
-	check(column.follower_shown == [31] and column.bound_followers().size() == 2 and column.orderable().size() == 1,
-		"hidden by its menu it has no line and is still a follower; a mount, it is not one to order: %d" % column.orderable().size())
-	column.prefs.set_choice("trained horse", "auto")
 
 	# Only followers, no other player: the block right under the player's frame's room.
 	say("Group.Set", [PLAYERS[0], npc(30, "a mother eagle", {"label": "one"})])
@@ -282,9 +280,9 @@ func run() -> void:
 	for id: int in column.follower_shown:
 		all_lines = all_lines and line(id).size.y == GroupFrames.FOLLOWER_HEIGHT
 	check(all_lines, "still one line each")
-	column.place(column.position, hud.frame.size.x, column.position.y + GroupFrames.block_height(4) + 1.0, hud.frame.portrait_side)
+	column.place(column.position, hud.frame.size.x, column.position.y + GroupFrames.block_height(4) + 1.0)
 	check(column.follower_shown.size() == 4 and column.followers_left_out == 2 and column.followers_block.title == "Followers · 2 more"
-		and column.shown.is_empty() and column.left_out == 2 and column.size.y <= GroupFrames.block_height(4) + GroupFrames.LINE_HEIGHT + GroupFrames.GAP * 2.0 + 1.0,
+		and column.shown.is_empty() and column.left_out == 2 and column.size.y <= GroupFrames.block_height(4) + GroupFrames.CHIP_HEIGHT + GroupFrames.GAP * 2.0 + 1.0,
 		"short of room: four lines, the title counts the rest: %s (%s players shown, %d left out)" % [column.followers_block.title, column.shown, column.left_out])
 	hud.layout(Vector2(1920, 1080))
 	group.clear()
@@ -337,7 +335,7 @@ func with_the_package() -> void:
 	check(column.picked == spider_id and spider.picked and director.targets.selected == 46 and column.picked_member().get("name") == "a hairy spider",
 		"a click makes it the one, and picks its figure")
 	spider.gui_input.emit(click(MOUSE_BUTTON_RIGHT))
-	check(column.menu.visible and column.menu_for == spider_id, "the right click is its menu")
+	check(not column.menu.visible and column.picked == spider_id, "the right click opens no menu on a follower and keeps the pick")
 	column.menu.hide()
 	# Grouped: the member's id; the same line, still the one.
 	say("Group.Add", npc(33, "a hairy spider"))

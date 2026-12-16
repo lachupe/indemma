@@ -119,10 +119,6 @@ var wimpy_set: Callable
 ## The full hit points the wimpy line is a share of, -1 while unknown.
 var _hp_most: float = -1.0
 var portrait_side: float = 0.0
-## The hit-point bar's height, and whether the experience line is drawn: the player's frame has both
-## as drawn above; a group member's full frame (GroupFrames.MemberFrame) has a smaller bar and no
-## experience.
-var hp_height: float = HP_HEIGHT
 var with_xp: bool = true
 ## The player's own frame as HUD v1 draws it (Hud sets it): see HERO_TALL.
 var hero: bool = false
@@ -174,7 +170,7 @@ static func portrait_for(height: float) -> float:
 
 ## The bars' stack, experience included where it is drawn; the left block is as tall.
 func stack() -> float:
-	return hp_height + 2.0 * (BAR_GAP + BAR_HEIGHT) + (XP_GAP + XP_HEIGHT if with_xp else 0.0)
+	return HP_HEIGHT + 2.0 * (BAR_GAP + BAR_HEIGHT) + (XP_GAP + XP_HEIGHT if with_xp else 0.0)
 
 ## Places the portrait, the bars and the experience line for a left block `side` pixels wide, and
 ## takes the size they need. The bars are BAR_SHARE left blocks wide unless `bars` says otherwise.
@@ -190,8 +186,8 @@ func layout_for(side: float, bars: float = -1.0) -> void:
 	portrait.position = Vector2(PAD, PAD)
 	portrait.size = Vector2(side, tall - NAME_GAP - NAME_HEIGHT)
 	hp.position = Vector2(column, PAD)
-	hp.size = Vector2(bar_width, hp_height)
-	mana.position = Vector2(column, hp.position.y + hp_height + BAR_GAP)
+	hp.size = Vector2(bar_width, HP_HEIGHT)
+	mana.position = Vector2(column, hp.position.y + HP_HEIGHT + BAR_GAP)
 	mana.size = Vector2(bar_width, BAR_HEIGHT)
 	moves.position = Vector2(column, mana.position.y + BAR_HEIGHT + BAR_GAP)
 	moves.size = Vector2(bar_width, BAR_HEIGHT)

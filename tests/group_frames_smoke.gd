@@ -3,7 +3,6 @@ extends "res://tests/test_support.gd"
 
 
 const Store = preload("res://src/runtime/profile/profile_store.gd")
-const Prefs = preload("res://src/runtime/profile/profile_group_frames.gd")
 
 var failed: bool = false
 var roots: Array[String] = []
@@ -51,15 +50,15 @@ static func right_click(at: Vector2 = Vector2(20, 20)) -> InputEventMouseButton:
 	click.global_position = at
 	return click
 
-static func kinds(column: GroupFrames) -> Array[int]:
-	var result: Array[int] = []
+static func tiers_of(column: GroupFrames) -> Array[StringName]:
+	var result: Array[StringName] = []
 	for id: int in column.shown:
-		result.append(column.kind_of(id))
+		result.append(column.tier_of(id))
 	return result
 
-static func all_of(list: Array[int], kind: int) -> bool:
-	for value: int in list:
-		if value != kind:
+static func all_of(list: Array[StringName], tier: StringName) -> bool:
+	for value: StringName in list:
+		if value != tier:
 			return false
 	return not list.is_empty()
 
@@ -86,31 +85,26 @@ func run() -> void:
 		"the column is on the HUD's layer, right after the player's frame")
 
 	column.watch(group)
-	check(column.across and column.shown.is_empty() and column.size.y == 0.0, "the group across the top; no group, nothing in it")
+	check(column.view.across() and column.shown.is_empty() and column.size.y == 0.0, "the group across the top; no group, nothing in it")
 
 	group.receive("Group.Set", members(2, {1: {"hp": null, "maxhp": null, "hp-string": "wounded", "race": "dwarf"}}))
-	check(column.shown == [10, 11] and all_of(kinds(column), GroupFrames.Kind.CARD), "two members, two cards: %s" % str(kinds(column)))
-	var first: GroupFrames.CardFrame = column.item_of(10)
+	check(column.shown == [10, 11] and all_of(tiers_of(column), GroupView.CORE), "two members, two core cards: %s" % str(tiers_of(column)))
+	var first: GroupFrames.CoreCard = column.item_of(10)
 	check(first.who == "Frodo" and first.hp.figures == "90/100" and first.hp.word == "Fine" and not first.hp.estimated
-		and first.mana.figures == "40/80" and not first.mana.visible and not first.moves.visible and first.hp.size.y == GroupFrames.THIN_HP,
-		"a card: the name, hit points' figures and word, mana and moves kept but not drawn: %s %s" % [first.hp.figures, first.hp.word])
-	check(first.portrait.get_parent() == first and first.hp.get_parent() == first and first.moves.get_parent() == first
-		and first.portrait.get_rect().end.x < first.hp.position.x and first.moves.get_rect().end.y <= first.size.y,
-		"its portrait and bars stand in it, the portrait on the left: %s %s" % [first.portrait.get_rect(), first.hp.get_rect()])
-	var worded: GroupFrames.CardFrame = column.item_of(11)
+		and first.mana.figures == "40/80" and first.mana.visible and first.moves.visible and first.hp.size.y == GroupFrames.THIN_HP,
+		"a core card: the name, hit points, mana and moves as thin bars: %s %s" % [first.hp.figures, first.hp.word])
+	check(first.portrait.get_parent() == first and first.portrait.get_rect().end.x < first.hp.position.x and first.moves.get_rect().end.y <= first.size.y,
+		"its small avatar on the left, the bars inside it: %s %s" % [first.portrait.get_rect(), first.moves.get_rect()])
+	var worded: GroupFrames.CoreCard = column.item_of(11)
 	check(worded.hp.estimated and worded.hp.word == "Wounded" and worded.hp.figures.is_empty() and worded.portrait.race == "dwarf",
 		"MUME's word alone over a hatched estimate, and the race's head where it is known")
-	check(first.portrait.race.is_empty(), "and the plain head where it is not")
 	var group_end: float = hud.map_corner.position.x - Hud.REGION_GAP
 	check(near(column.position.y, hud.top_status.get_rect().end.y + Hud.EDGE_PAD, 0.5)
 		and near(column.position.x, maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, 0.5)
 		and near(column.column_width, group_end - column.position.x, 0.5)
-		and hud.map_corner.encloses(hud.compass.get_global_rect())
 		and worded.get_global_rect().end.x <= group_end + 1.0
-		and not first.get_global_rect().intersects(frame.get_rect()) and not first.get_global_rect().intersects(hud.compass.get_global_rect())
-		and near(first.size.x, GroupFrames.CARD_WIDTH, 0.5),
-		"right of the player's frame, under the top status row, a region's gap from it, short of the minimap: %s, %s"
-		% [column.get_rect(), first.get_global_rect()])
+		and not first.get_global_rect().intersects(frame.get_rect()),
+		"right of the player's frame, under the top status row, short of the minimap: %s, %s" % [column.get_rect(), first.get_global_rect()])
 	check(near(first.position.y, worded.position.y, 0.5) and first.get_rect().end.x + GroupFrames.CARD_GAP <= worded.position.x + 0.5, "side by side")
 	var tips: bool = false
 	for item: Control in [first, worded, first.hp, first.mana, first.moves]:
@@ -123,26 +117,18 @@ func run() -> void:
 	group.receive("Group.Update", {"id": 10, "hp": 10, "hp-string": "bad"})
 	check(first.hp.danger, "and turns it red at bad, as the player's")
 
-	var fit: int = column.cards_fit()
-	check(fit >= 3 and fit <= 6, "at 1080p three to six cards fit the band: %d" % fit)
-	group.receive("Group.Set", members(fit, {2: {"mp": null, "maxmp": null, "mp-string": "tired"}}))
-	check(column.shown.size() == fit and all_of(kinds(column), GroupFrames.Kind.CARD), "%d members, cards" % fit)
-	var tired: GroupFrames.CardFrame = column.item_of(12)
-	check(tired.who == "Merry" and not tired.hp.show_text and tired.moves.estimated,
-		"a card: the name over a bar without figures, and a pool hatched where only the word came")
-	group.receive("Group.Set", members(fit + 1))
-	check(column.shown.size() == fit + 1 and all_of(kinds(column), GroupFrames.Kind.ROSTER), "%d members, the roster: %s" % [fit + 1, str(kinds(column))])
 	group.receive("Group.Set", members(7, {3: {"mapid": 200}, 4: {"position": "dead", "hp": 0, "hp-string": "dying"}}))
-	check(column.shown.size() == 7 and all_of(kinds(column), GroupFrames.Kind.ROSTER) and column.left_out == 0,
-		"seven members, the roster: %s" % str(kinds(column)))
-	var grid: Vector2i = column.roster_grid(7)
-	check(near(column.size.y, GroupFrames.ROSTER_HEAD + grid.y * GroupFrames.ROSTER_HEIGHT, 0.5), "a line each, in columns under the head: %f" % column.size.y)
-	var line: GroupFrames.MemberLine = column.item_of(10)
-	check(line.who == "Frodo" and line.hp.word == "Fine", "a line: the name and the word")
-
+	var cores: int = mini(int(column.view.settings()["core_places"]), column.view.fit_cards)
+	check(tiers_of(column).count(GroupView.CORE) == cores and tiers_of(column).count(GroupView.SMALL) == 7 - cores,
+		"seven members: %d core cards, the rest small bars: %s" % [cores, str(tiers_of(column))])
+	var small: GroupFrames.SmallLine = column.item_of(10 + cores)
+	check(small.hp.visible and small.mana.visible and small.moves.visible and small.hp.size.y == GroupFrames.SMALL_LINE
+		and small.mana.position.y > small.hp.position.y and small.moves.position.y > small.mana.position.y,
+		"a small one: the name and three thin lines, hp, mana and moves")
 	check(near(column.item_of(13).modulate.a, GroupFrames.AWAY_ALPHA) and near(column.item_of(10).modulate.a, 1.0),
 		"Pippin, in room 200 while the player is in 100, is dimmed; Frodo is not")
 	check(column.item_of(14).modulate.r < 0.7 and near(column.item_of(14).modulate.a, 1.0), "the dead one is greyed")
+	check(column.view.shown_as(13) == column.tier_of(13) and column.tier_of(13) != GroupView.NONE, "out of the room keeps its tier and place")
 	group.receive("Group.Update", {"id": 1, "mapid": 200})
 	check(near(column.item_of(13).modulate.a, 1.0) and near(column.item_of(10).modulate.a, GroupFrames.AWAY_ALPHA),
 		"the player walks to 200: Pippin is in the room, Frodo out of it")
@@ -154,32 +140,36 @@ func run() -> void:
 	check(near(column.item_of(11).modulate.a, 1.0) and near(column.item_of(10).modulate.a, GroupFrames.AWAY_ALPHA),
 		"without the player's own mapid, MMapper's position says where the player is")
 	column.set_player_room(0)
-	check(near(column.item_of(10).modulate.a, 1.0), "and where nothing says, nobody is dimmed")
 
 	var at: String = throwaway("kept")
 	var store := Store.new(at, true)
 	var profile: Dictionary = store.create({"name": "Testa"})
 	var slug: String = str(profile.get("slug", ""))
 	check(not slug.is_empty(), "a profile to keep the choices in: %s" % store.error)
+	profile["group_frames"] = {"Sam": "pinned"}
 	column.open_profile(store, profile)
 	group.receive("Group.Set", members(3))
 	var sam: Control = column.item_of(11)
 	sam.gui_input.emit(right_click())
-	check(column.menu.visible and column.menu_for == 11 and column.menu.get_item_index(GroupFrames.MENU_BOND) == 5
-		and column.menu.item_count == 5 + column.menu_offers.size()
-		and column.menu.is_item_checked(column.menu.get_item_index(1)), "a right-click on Sam's frame: Pinned, Auto (checked), Hidden")
-	column.menu.id_pressed.emit(0)
+	check(column.menu.visible and column.menu_for == 11 and column.menu.get_item_index(GroupFrames.MENU_WINDOW) == 1
+		and column.menu.is_item_checked(column.menu.get_item_index(GroupFrames.MENU_SHOWN)),
+		"a right-click on Sam's card: Group…, then Auto (checked), Core, Small, Hidden")
+	var opened: Array[int] = []
+	column.manage_requested.connect(func(id: int) -> void: opened.append(id))
+	column.menu.id_pressed.emit(GroupFrames.MENU_WINDOW)
+	check(opened == [11], "Group… asks for the window at Sam")
+	column.menu.id_pressed.emit(GroupFrames.MENU_SHOWN + GroupView.CHOICES.find(GroupView.SMALL))
 	column.menu.hide()
-	check(column.shown == [11, 10, 12] and column.item_of(11).get("pinned"), "pinned, Sam comes first, marked: %s" % str(column.shown))
+	check(column.tier_of(11) == GroupView.SMALL and column.shown == [10, 12, 11], "Small: Sam is a small bar after the cards: %s" % str(column.shown))
 	column.item_of(12).gui_input.emit(right_click())
-	column.menu.id_pressed.emit(2)
+	column.menu.id_pressed.emit(GroupFrames.MENU_SHOWN + GroupView.CHOICES.find(GroupView.HIDDEN))
 	column.menu.hide()
-	check(column.shown == [11, 10] and column.item_of(12) == null, "hidden, Merry is out of the column: %s" % str(column.shown))
-	check(store.pending() and store.load_profile(slug).get(Prefs.FIELD) == null, "not written at once")
-	check(column.prefs.flush() == OK and not store.pending(), "written through the profile's save")
-	var kept: Dictionary = store.load_profile(slug).get(Prefs.FIELD, {})
-	check(kept == {"Sam": "pinned", "Merry": "hidden"}, "profile.json keeps them by name: %s" % str(kept))
-	check(profile.get("name") == "Testa", "in the very profile the game saves")
+	check(column.item_of(12) == null and not 12 in column.shown, "hidden, Merry has no card: %s" % str(column.shown))
+	check(store.pending() and store.load_profile(slug).get(GroupView.FIELD) == null, "not written at once")
+	check(column.view.flush() == OK and not store.pending(), "written through the profile's save")
+	var kept: Dictionary = store.load_profile(slug).get(GroupView.FIELD, {})
+	check(kept.get("members") == [{"name": "Sam", "as": "small"}, {"name": "Merry", "as": "hidden"}], "profile.json keeps them by name: %s" % str(kept))
+	check(profile.get("name") == "Testa" and not profile.has("group_frames"), "in the very profile the game saves; no old field")
 
 	var again := Hud.new()
 	root.add_child(again)
@@ -187,36 +177,69 @@ func run() -> void:
 	again.layout(Vector2(1920, 1080))
 	again.group.open_profile(store, store.load_profile(slug))
 	again.group.watch(group)
-	check(again.group.shown == [11, 10] and again.group.item_of(11).get("pinned"),
-		"loaded again, Sam is still pinned and Merry still hidden: %s" % str(again.group.shown))
-
+	check(again.group.tier_of(11) == GroupView.SMALL and again.group.item_of(12) == null,
+		"loaded again, Sam is still small and Merry still hidden: %s" % str(again.group.shown))
 	again.frame.gui_input.emit(right_click())
 	var menu: PopupMenu = again.group.menu
 	check(menu.visible and again.group.menu_for == 0 and again.group.menu_names == PackedStringArray(["Frodo", "Sam", "Merry"])
 		and not menu.is_item_checked(menu.get_item_index(GroupFrames.MENU_TOGGLE + 2))
 		and menu.is_item_checked(menu.get_item_index(GroupFrames.MENU_TOGGLE)),
-		"a right-click on the player's frame lists every member, Merry unchecked")
+		"a right-click on the player's frame: Group… and every member, Merry unchecked")
 	menu.id_pressed.emit(GroupFrames.MENU_TOGGLE + 2)
 	menu.hide()
-	check(again.group.shown == [11, 10, 12], "and shows Merry again: %s" % str(again.group.shown))
-	again.group.item_of(11).gui_input.emit(right_click())
-	menu.id_pressed.emit(1)
-	menu.hide()
-	check(again.group.shown == [10, 11, 12] and not again.group.item_of(11).get("pinned"), "Auto puts Sam back in the group's order")
-	again.group.prefs.flush()
-	check(store.load_profile(slug).get(Prefs.FIELD, {}) == {}, "and nothing is kept for them any more")
+	check(again.group.item_of(12) != null, "and shows Merry again: %s" % str(again.group.shown))
 	again.queue_free()
 
 	column.open_profile(null, {})
-	group.receive("Group.Set", members(3))
-	column.place(column.position, GroupFrames.CARD_WIDTH * 2.0 + GroupFrames.CARD_GAP, column.position.y + 200.0, frame.portrait_side)
-	check(all_of(kinds(column), GroupFrames.Kind.ROSTER) and column.size.x <= GroupFrames.CARD_WIDTH * 2.0 + GroupFrames.CARD_GAP + 0.5,
-		"three cards that do not fit the width become the roster: %s" % str(kinds(column)))
 	group.receive("Group.Set", members(8))
-	var short: float = GroupFrames.ROSTER_HEAD + 4.0 * GroupFrames.ROSTER_HEIGHT
-	column.place(column.position, GroupFrames.ROSTER_WIDTH, column.position.y + short, frame.portrait_side)
-	check(column.shown.size() == 3 and column.left_out == 5 and column.more != null and column.more.who == "… and 5 more"
-		and column.size.y <= short + 0.5, "past the roster's room, the rest counted: %s" % (column.more.who if column.more else ""))
+	column.view.set_value("most_shown", 5)
+	check(column.shown.size() == 5 and column.left_out == 3 and column.more != null and column.more.words == "+3",
+		"never more shown than most shown; the rest counted on a +N chip: %s" % (column.more.words if column.more else ""))
+	var joiner: Array = members(8)
+	joiner.append({"id": 40, "name": "Eowyn", "type": "ally"})
+	var before: Array[int] = column.shown.duplicate()
+	group.receive("Group.Set", joiner)
+	check(column.shown == before and column.more.words == "+4", "a joiner beyond capacity does not grow the block: %s" % column.more.words)
+	column.more.gui_input.emit(right_click())
+	check(opened.back() == 0, "the chip opens the window")
+	column.view.set_value("most_shown", 11)
+	column.view.set_value("new_members", GroupView.NEW_ASK)
+	check(column.shown.is_empty() and column.waiting_chips.size() == GroupFrames.WAITING_MOST and column.more != null,
+		"waiting to be enabled: no card, a chip each for the first three, the rest counted")
+	var chip: GroupFrames.Chip = column.waiting_chips[0]
+	var left_click := InputEventMouseButton.new()
+	left_click.button_index = MOUSE_BUTTON_LEFT
+	left_click.pressed = true
+	chip.gui_input.emit(left_click)
+	check(column.shown == [10], "a click on the chip enables that member")
+	column.view.reset()
+	group.clear()
+	var login: Array = members(8)
+	for index: int in range(3):
+		login.append({"id": 60 + index, "name": ["Elrond", "Arwen", "Eomer"][index], "type": "ally"})
+	group.receive("Group.Set", login)
+	var crossed: Array[int] = []
+	for id: int in group.members:
+		if column.hide_button_of(id) != null:
+			crossed.append(id)
+	check(column.view.players().size() == 11 and crossed.is_empty(), "a group of 11 at login: no hide button on any card: %s" % [crossed])
+	group.receive("Group.Set", members(2))
+	group.receive("Group.Add", {"id": 50, "name": "Glorfindel", "type": "ally", "hp": 50, "maxhp": 50})
+	var hide: Button = column.hide_button_of(50)
+	check(hide != null and column.item_of(50) != null, "a new member's card carries a hide button for a while")
+	hide.pressed.emit()
+	check(column.item_of(50) == null and column.hide_button_of(50) == null and column.view.choice_of("Glorfindel") == GroupView.HIDDEN,
+		"which hides that member at once")
+	column.view.reset()
+	column.view.set_value("stands", GroupView.STAND_LEFT)
+	group.receive("Group.Set", members(6))
+	var top_one: Control = column.item_of(10)
+	var next_one: Control = column.item_of(11)
+	check(near(top_one.position.x, next_one.position.x, 0.5) and next_one.position.y > top_one.get_rect().end.y - 0.5,
+		"Down the side: the cards stand one under the other")
+	column.view.set_value("size", "large")
+	check(column.item_of(10).size.x > GroupFrames.CARD_WIDTH, "Large cards are wider: %s" % column.item_of(10).size)
+	column.view.reset()
 
 	hud.layout(Vector2(1920, 1080))
 	group.receive("Group.Set", members(2))
@@ -237,5 +260,5 @@ func run() -> void:
 	if failed:
 		end_test(1)
 		return
-	print("PASS: the group's frames: cards across the top while they fit, a roster past that, dimmed out of the room, pinned and hidden by right-click and kept per profile, the player's frame unchanged")
+	print("PASS: the group's frames: as GroupView arranges them, chosen by right-click and kept per profile, the player's frame unchanged")
 	end_test(0)

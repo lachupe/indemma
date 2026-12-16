@@ -141,6 +141,33 @@ Validation: none
 Next action: after the UI package lands (group_frames.gd, the window area): slice 1 of the design (the owner, the store, its smoke), then frames, window, drag and sizes
 Blockers / unverified: none
 
+Slice 2026-12-16 (branch feat/492-group-view-1216, from origin/feat/group-view-492's GroupView): the whole design in
+one branch. `GroupView` owns how each player is shown (shipped: 4 core places, 11 most shown, Normal, Across the top,
+new members appear by themselves); `GroupFrames` draws `GroupView.arranged()` only (core card: small avatar, name,
+thin hp/mana/moves; small: name and three thin lines; "+N" chip; "Name joined · show" chips while waiting; a hide
+button on a joiner's card for 8 s; Left column stacks the same place); the size tiers, the roster, `across` as a field
+and `profile_group_frames.gd` are deleted, the old `group_frames` field is not migrated; hidden and waiting members
+leave the minimap (`GroupView.map_marks()`) and the world's group marks (`party_figures()`); the Group window
+(`src/runtime/hud/group_window.gd`, View › Group…, the card's and the player's frame's right-click Group…, the chips);
+registry row `group.shown_as`, ADR 0393. Follower lines lost their Pinned/Auto/Hidden menu (outside the window by the
+design). Not built: dragging rows to reorder places, free drag of cards (places decided 2026-12-08).
+Review fixes 2026-12-16 (review HOLD, branch-review-1216/review-492.md): no hide button for the login group list
+(GroupState.forming), a copied profile takes `group_view`, the first save erases `group_frames`, `#window group`,
+"Left column" is "Down the side", hidden members leave the minimap and the world's marks (follower_frames_smoke).
+
+## Who is in the group data (the user's question, answered 2026-12-10)
+
+The user, asked what "who supports group manager, (how to turn it on)" meant: "I am not sure if people can disable it in
+game or the player has to enable it somehow too."
+
+MUME's help (read 2026-12-10): https://mume.org/help/group says "The health of your group members, where they are, and
+details about their states, such as their position, condition, and other affects are automatically shared."
+https://mume.org/help/gmcp_group: "Group.<command> are sent from the server as something changes about the player's
+group", every field of a member optional but `id`. The pages name no way for a member to switch the sharing off and no
+step to switch it on. So: nothing to enable, every member of the group is in the data; the window needs no "supports"
+column. A member whose fields MUME leaves out (a "Someone", no hp figures) is shown with what there is. The only switch
+is ours: View › Group frames, the window's first control.
+
 ## Answer 2026-12-08
 
 The question: "Where each card appears": places set in the window, or dragging cards on the screen? Recommended: places. The order of the rows says which place each member takes, and "Stands" puts the places across the top or in a column at the left; windows stay clear of the cards and a joiner has a place without being asked. Dragging every card anywhere on the HUD and keeping its position is about twice the work (a position per person, joiners with none, windows dodging loose cards, other window sizes) and is not built unless the user says so. Decided by Fable meanwhile, the user may overturn: kept per profile (per character played), not for all the user's characters; a freed core place goes to the next automatic member; followers stay outside the window.

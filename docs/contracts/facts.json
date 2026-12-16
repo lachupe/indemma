@@ -5025,6 +5025,35 @@
    "state": "settled"
   },
   {
+   "id": "group.shown_as",
+   "sees": "how each player of the group is shown: core (a card with a small avatar, the name and thin hp, mana and moves bars), small (the name and three thin lines hp, mana, moves), no place (counted on a +N chip), hidden, or waiting to be enabled (a chip); the core places and most shown cut to what fits, hand choices first in their stored order, then automatic members in the group's order; hidden or waiting means no card, no minimap mark and no group mark on the figure in the world; stored per profile by name",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/group_view.gd:arrange",
+   "record": "profile.json group_view",
+   "readers": [
+    "src/runtime/hud/group_frames.gd",
+    "src/runtime/hud/group_window.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(FULL_MOST|COMPACT_MOST|cards_fit|roster_grid|ProfileGroupFrames\\w*)\\b",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.492 (GroupFrames draws GroupView.arranged() only; the size tiers and the pin menu are gone)"
+    }
+   ],
+   "guards": [
+    "tests/group_view_smoke.gd",
+    "tests/group_window_smoke.gd"
+   ],
+   "drawn_check": "tests/group_frames_smoke.gd (the cards and small bars GroupFrames draws for 2, 7 and 9 members, never more than most shown, the +N chip, waiting chips, the joiner's hide button, both stands and the card sizes)",
+   "ticket": "FEAT.492",
+   "state": "settled"
+  },
+  {
    "id": "settings.store",
    "sees": "every choice the player made that the next run starts from: the HUD's sizes and ticks, the Log's view, the sky, socials, the keys, the camera, the developer menu; and the played profile's own (the room's Autoresize, Spiders as ladybirds, its view and minimap size)",
    "stage": "game runtime",

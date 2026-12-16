@@ -123,14 +123,14 @@ func run() -> void:
 	check(bound_root.get_child_count() == 1, "bind() twice leaves one timer")
 	var first: String = FileAccess.get_file_as_string(path)
 	profiles.set_field(mine, "friends", {"orc": "foe"})
-	profiles.set_field(mine, "group_frames", {"Sam": "pinned"})
+	profiles.set_field(mine, "group_view", {"core_places": 2})
 	check(profiles.pending() and FileAccess.get_file_as_string(path) == first and ProfileStore.get_field(mine, "friends") == {"orc": "foe"},
 		"two writers' fields wait together, nothing written yet")
 	check(profiles.saver().waiting(), "and one window is open")
 	profiles.saver().due_ms = Time.get_ticks_msec()
 	profiles.process_frame_work()
 	var kept: Dictionary = ProfileStore.read_json(path)
-	check(not profiles.pending() and kept.get("friends") == {"orc": "foe"} and kept.get("group_frames") == {"Sam": "pinned"}
+	check(not profiles.pending() and kept.get("friends") == {"orc": "foe"} and kept.get("group_view") == {"core_places": 2}
 		and not kept.has("slug"), "once due, one write holds both: %s" % [kept])
 	check(profiles.set_field_now(mine, "mode", "explorer") == OK and not profiles.pending()
 		and ProfileStore.read_json(path).get("mode") == "explorer", "set_field_now() writes at once")

@@ -51,11 +51,6 @@ extends HBoxContainer
 #     <profile folder>/profile.json
 #     "wimpy_share": {"<Character>": {"share": 0.25, "wimpy": 30}}
 #
-# A wimpy other than the one kept is a wimpy the player set, and the share is taken afresh from it; the same
-# wimpy with another maximum leaves the share alone. Written through the profile store's own save, as the group
-# frames' choices are (profile_group_frames.gd): a few seconds after a change, and at once on closing. With no
-# profile open it lasts for the run.
-#
 # StatsBar owns the row and refreshes it; it stands alone, as pills, in tests/badges_smoke.gd.
 
 const AWAIT_SECONDS: float = 5.0

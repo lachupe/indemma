@@ -82,7 +82,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("dismiss", "#dismiss: Close dialog, the top-most one open", func(_a: String, _c: Dictionary) -> void: close_dialog(), "Windows", "Close dialog")
 	add("leave", "#leave: Leave field, the text field typed into (the command line keeps its text)", func(_a: String, _c: Dictionary) -> void: leave_field(), "Windows", "Leave field")
 	add("back", "#back: Play escape: the large map, then the first-person look, then the camera", func(_a: String, _c: Dictionary) -> void: input_controller.escape(), "Windows", "Play escape")
-	add("window", "#window map|inventory|sheet|skills|keys|keymap|settings|grid|line: open or close a window (line: type a command)", func(args: String, _c: Dictionary) -> void:
+	add("window", "#window map|inventory|sheet|skills|keys|keymap|settings|group|grid|line: open or close a window (line: type a command)", func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.window(args)
 		if not why.is_empty():
 			engine.said.emit("#window: " + why, true), "Windows", "Window")
