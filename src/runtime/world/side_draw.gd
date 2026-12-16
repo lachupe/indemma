@@ -64,7 +64,6 @@ var _reach: float = 0.0
 var _shown: Dictionary[Vector4i, PackedInt32Array] = {}
 var _frame: int = 0
 var _storeys: Array[int] = [0]
-var _by_frame: Dictionary = {}
 var _source: Object = null
 var _origin := Vector3i(1 << 30, 0, 0)
 var _meshes: Dictionary[String, Mesh] = {}
@@ -140,16 +139,16 @@ func _process(_delta: float) -> void:
 			follow_body(window.current)
 			follow_inside(window.inside_room())
 			FrameBudget.end(&"side_draw.follow")
+			var centre := Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE)
+			stream_near(centre, window.budget)
 			if _kits.looks_waiting():
-				var looks_left: int = window.budget.take(&"side_draw.looks", MapWindow.PRIORITY_FILL)
+				var looks_left: int = window.budget.take(&"side_draw.looks", MapWindow.PRIORITY_PREFETCH)
 				if looks_left > 0:
 					var started: int = Time.get_ticks_usec()
 					FrameBudget.begin(&"side_draw.looks")
 					_kits.build_looks(pieces, started + looks_left)
 					FrameBudget.end(&"side_draw.looks")
 					window.budget.spent(&"side_draw.looks", Time.get_ticks_usec() - started)
-			var centre := Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE)
-			stream_near(centre, window.budget)
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
 			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
@@ -200,17 +199,6 @@ static func span_in(table: SidePieces, key: Vector4i) -> Vector2i:
 		return table.tiles.get(Vector2i(key.z, key.w), Vector2i.ZERO)
 	return table.frame_tiles.get(key, Vector2i.ZERO)
 
-func keys_of(frame: int) -> Array:
-	if _by_frame.is_empty():
-		_by_frame[0] = []
-		for key: Vector4i in pieces.frame_tiles:
-			if not _by_frame.has(key.x):
-				_by_frame[key.x] = []
-			(_by_frame[key.x] as Array).append(key)
-		for tile: Vector2i in pieces.tiles:
-			(_by_frame[0] as Array).append(key_of(tile))
-	return _by_frame.get(frame, [])
-
 func follow_trees() -> void:
 	var trees: String = GraphicsSettings.live_tree_kit() + "|" + OS.get_environment(NatureKit.TREE_TRIAL_ENV)
 	trees += "|" + OS.get_environment(MODEL_TRIAL_ENV)
@@ -235,7 +223,6 @@ func take_pieces(wanted: SidePieces) -> void:
 	_reset_models()
 	pieces = wanted
 	_kits.use(wanted)
-	_by_frame.clear()
 
 func follow_discovery() -> void:
 	if pieces == null:
@@ -486,25 +473,39 @@ func took(posed: Dictionary, tile: Vector4i) -> void:
 
 func waiting() -> Array[Vector4i]:
 	var missing: Array[Vector4i] = []
-	for tile: Vector4i in drawn_keys():
-		if not built.has(tile) and within_reach(tile):
-			missing.append(tile)
+	if _frame < 0 or pieces == null or not _here.is_finite():
+		return missing
+	var radius: float = tile_reach()
+	var first := Vector2i(((_here - Vector2.ONE * radius) / SidePieces.TILE).floor())
+	var last := Vector2i(((_here + Vector2.ONE * radius) / SidePieces.TILE).floor())
+	for storey: int in _storeys:
+		for x: int in range(first.x, last.x + 1):
+			for y: int in range(first.y, last.y + 1):
+				var tile := Vector4i(_frame, storey, x, y)
+				if span_of(tile).y > 0 and not built.has(tile) and within_reach(tile):
+					missing.append(tile)
 	return missing
 
 func drawn_keys() -> Array[Vector4i]:
 	var keys: Array[Vector4i] = []
 	if _frame < 0 or pieces == null:
 		return keys
-	for tile: Vector4i in keys_of(_frame):
-		if tile.y in _storeys:
+	for tile: Vector4i in pieces.frame_tiles:
+		if tile.x == _frame and tile.y in _storeys:
 			keys.append(tile)
+	if _frame == 0 and 0 in _storeys:
+		for tile: Vector2i in pieces.tiles:
+			keys.append(key_of(tile))
 	return keys
 
 static func centre_of(tile: Vector4i) -> Vector2:
 	return Vector2((tile.z + 0.5) * SidePieces.TILE, (tile.w + 0.5) * SidePieces.TILE)
 
+func tile_reach() -> float:
+	return _reach + SidePieces.TILE * 0.75
+
 func within_reach(tile: Vector4i) -> bool:
-	return centre_of(tile).distance_to(_here) <= _reach + SidePieces.TILE * 0.75
+	return centre_of(tile).distance_to(_here) <= tile_reach()
 
 func free_tile(tile: Vector4i) -> void:
 	var node: Node3D = built.get(tile)

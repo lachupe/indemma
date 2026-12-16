@@ -35,8 +35,21 @@ FrameBudget lends time left by the preceding queue immediately. A queue asking f
 a priority and receiving zero can reserve a turn next frame. One frame of waiting offsets
 one priority level. The reservation follows a smoothed charge bounded to 1–3 ms, always inside
 the available time. Only one reservation is active. It ends on an offer or expires after a
-frame without demand. The first call still goes to land while the horizon is building. The
-ladder keeps its body-first ordering. An offer does not prove that the job finished.
+frame without demand. If the same queue wins again after missing its reservation, earlier
+optional batches yield until it gets its turn. Body work keeps its ordinary allowance.
+If the deadline still prevents service, the queue rejoins at the back while its measured
+wait keeps growing. The first call still goes to land while the horizon is building.
+The ladder keeps its body-first ordering. An offer does not prove that the job finished.
+
+SideDraw checks the baked tile index within reach on the drawn storeys before warming
+unused wall styles. It checks the exact distance to each tile centre inside that square.
+The local query and the worker results use the same reach test.
+
+Grass and other ground cover now report demand separately as `grass.settle` and
+`cover.settle`. Their turns include collecting finished work, submitting plans for
+nearby chunks and attaching the results. Hidden layers have no reservation. The
+terrain detail mask can skip unchanged blocks of rows at the same origin. A change
+of origin still compares overlapping cells and the entering and leaving strips.
 
 ## Predictive model reads
 

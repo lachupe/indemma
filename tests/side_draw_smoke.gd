@@ -19,6 +19,7 @@ class StreamingDraw extends SideDraw:
 var failed: bool = false
 
 func run() -> void:
+	check_near_lookup()
 	var pieces := SidePieces.new()
 	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
 	if not FileAccess.file_exists(path):
@@ -743,4 +744,37 @@ func check_frames(pieces: SidePieces) -> void:
 	print("  frame %s: %d pieces, %d tiles built cold in %.1f ms, out and back in %.3f ms" % [pieces.frames[frame], weight[frame], built_keys, cold, back])
 	draw.on_released(StringName(pieces.frames[frame]), 0)
 	check(draw.built.is_empty() and draw.instances == 0, "the frame cache releasing the frame frees its tiles")
+	draw.free()
+
+func check_near_lookup() -> void:
+	var draw := SideDraw.new()
+	draw.pieces = SidePieces.new()
+	var anchor := Vector2i(-5, -2)
+	var centre: Vector2 = SideDraw.centre_of(SideDraw.key_of(anchor))
+	for x: int in range(-12, 4):
+		for y: int in range(-8, 6):
+			var cell := Vector2i(x, y)
+			draw.pieces.tiles[cell] = Vector2i(0, 1)
+			for frame: int in [0, 1]:
+				for level: int in [-1, 0, 1]:
+					if frame != 0 or level != 0:
+						draw.pieces.frame_tiles[SideDraw.key_of(cell, frame, level)] = Vector2i(0, 1)
+	var ready := Node3D.new()
+	draw.add_child(ready)
+	draw.built[SideDraw.key_of(anchor)] = ready
+	check(draw.waiting().is_empty(), "no nearby requests before the first centre")
+	for frame: int in [0, 1, -1]:
+		draw.follow_frame(frame, [-1, 0])
+		for detail: String in ["near", "normal", "far"]:
+			draw.detail = detail
+			for offset: float in [0.0, -0.5, 0.5]:
+				draw.build_near(centre + Vector2.RIGHT * offset, 0)
+				var expected: Array[Vector4i] = []
+				for tile: Vector4i in draw.drawn_keys():
+					if draw.within_reach(tile) and not draw.built.has(tile):
+						expected.append(tile)
+				var found: Array[Vector4i] = draw.waiting()
+				expected.sort()
+				found.sort()
+				check(found == expected, "near lookup matches full enumeration across origins, reach boundaries, frames and storeys")
 	draw.free()
