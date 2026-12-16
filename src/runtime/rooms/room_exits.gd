@@ -349,16 +349,14 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	else:
 		var well: Node3D = view.stair_frames[direction].get_parent() as Node3D
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * well.transform
+	if hidden:
+		hang_when_found(view, catalogue, hatch, entry, direction)
+		return
 	var on_land: bool = WayModel.is_way(view, direction)
 	var secret: bool = DiscoveryPolicy.secret_of(catalogue, view.id, direction)
 	var material: StandardMaterial3D = view.trim
 	var center: Vector3 = place["center"]
 	var opening: Vector2 = place["size"]
-	if hidden:
-		cover_until_found(view, catalogue, hatch, entry, direction, center, opening)
-		if on_land:
-			lay_lid(view, hatch)
-		return
 	var seamless: bool = BakedEdges.seamless(catalogue, view.id, direction)
 	var door_lid: Dictionary = WayLid.lid_of(view, direction) if found_lid.is_empty() else found_lid
 	if str(door_lid.get("leaf", "")).is_empty():
@@ -398,13 +396,8 @@ static func lay_lid(view: MapRoomView, hatch: Node3D) -> void:
 	Placement.lay_on_land(hatch, AABB(Vector3(box.position.x, 0.0, box.position.z), Vector3(box.size.x, 0.0, box.size.z)),
 		func(at: Vector3) -> float: return DrawnGround.in_room(view, at * Vector3(1, 0, 1)))
 
-const COVER_NODE: String = "WayCover"
-
-static func cover_until_found(view: MapRoomView, catalogue: MapCatalogue, hatch: Node3D, entry: Dictionary, direction: String, center: Vector3, opening: Vector2) -> void:
+static func hang_when_found(view: MapRoomView, catalogue: MapCatalogue, hatch: Node3D, entry: Dictionary, direction: String) -> void:
 	var lid: Dictionary = WayLid.lid_of(view, direction)
-	var cover := view.box(hatch, center + Vector3.UP * 0.01, Vector3(opening.x, 0.04, opening.y),
-		lid_material(view, catalogue, lid, direction, BakedEdges.seamless(catalogue, view.id, direction)))
-	cover.name = COVER_NODE
 	if catalogue == null:
 		return
 	var found_it: Callable = func(id: String, way: String) -> void:
