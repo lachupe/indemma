@@ -130,7 +130,7 @@ def run(ident):
     root = Path.home() / ".codex/worktrees" / ("worker-" + ident) / "mume3d"
     env = {k: v for k, v in os.environ.items() if k not in status_service.IDENTITY_KEYS and k != "INDEMMA_COORDINATOR_RUN"}
     env = status_providers.environment(job["provider"], env)
-    name = "Worker " + job["ticket"]
+    name = f'{job.get("nickname", job["provider"])} worker {job["ticket"]}'
     env.update(INDEMMA_SESSION_ID="worker-" + ident, INDEMMA_SESSION_NAME=name, INDEMMA_HARNESS=job["provider"])
     author = dict(session="worker-" + ident, name=name, harness=job["provider"], model=job["model"],
                   branch=job["branch"], ticket=job["ticket"], topics=[job["topic"]], role="worker", wake="adapter")

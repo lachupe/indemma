@@ -36,7 +36,7 @@ def usage(job, now):
     minutes = max(0, int((job.get("finished", now) - job["started"]) / 60))
     estimate = f' · estimate {job["estimate"]} min' if job.get("estimate") else ""
     tokens = f' · {job.get("input", 0):,} fresh input · {job.get("output", 0):,} output · {job.get("cached", 0):,} cached' if job.get("metered") else ""
-    return f'{e(job["provider"])} · {e(job["model"])} · {minutes} min elapsed{estimate}{tokens}'
+    return f'{e(job.get("nickname", job["provider"]))} ({e(job["provider"])}) · {e(job["model"])} · {minutes} min elapsed{estimate}{tokens}'
 
 
 def limits(value, now):
@@ -59,16 +59,19 @@ def providers(data, live, now, run):
     actual = run.get("provider")
     out = ['<section id="provider-order"><h2>Provider priorities</h2>',
            '<p>Set a first choice and fallbacks for each role. Off excludes a profile. Changes apply to new runs.</p>']
+    if live:
+        out.append(nicknames(data))
     if actual:
-        out.append(f'<p>Coordinator · {e(actual)} · {e(run.get("state", ""))}</p>')
+        out.append(f'<p>Coordinator · {e(status_providers.account_name(data, actual))} ({e(actual)}) · {e(run.get("state", ""))}</p>')
     if "routing" not in data:
         out.append('<p class="dim">Until you save priorities, workers prefer available headroom and the coordinator keeps its existing assignment.</p>')
     out.append('<div class="worker-settings provider-settings">')
-    for name, title in status_providers.LABELS.items():
+    for name in status_providers.LABELS:
+        title = e(status_providers.account_name(data, name))
         value = capacity.get(name, {})
         why = status_providers.available(name, value, reserve, now) if value else "Checking usage"
         model = status_providers.model(name, value)
-        out.append(f'<div class="provider"><div><b>{title}</b> · {e(model)}<div class="dim">Default reserve check · {e(why or "Available")}</div>')
+        out.append(f'<div class="provider"><div><b>{title}</b> ({name}) · {e(model)}<div class="dim">Default reserve check · {e(why or "Available")}</div>')
         if value.get("groups"):
             for group, windows in value["groups"].items():
                 label = "Gemini" if group == "gemini" else "Claude and GPT"
@@ -90,12 +93,23 @@ def providers(data, live, now, run):
     return "".join(out) + "</div></section>"
 
 
+def nicknames(data):
+    out = ['<details><summary>Edit account nicknames</summary>',
+           '<p>Swap names together. Priorities, quotas and allowances stay with the CLI profile. '
+           'Assignments keep the name used at launch.</p><div class="worker-settings">']
+    for name in status_providers.LABELS:
+        value = e(status_providers.account_name(data, name))
+        out.append(f'<label>{name}<input required maxlength="32" data-nickname="{name}" value="{value}"></label>')
+    return "".join(out) + button(data, "nicknames", "Save nicknames") + "</div></details>"
+
+
 def allowances(data, live, now):
     out = ['<section id="worker-accounts"><h2>Worker allowances by account</h2>',
            '<p>Starts and distinct topics count over the last five hours. Blank means no extra cap or the default reserve. '
            'Zero starts pauses that account. Global limits still apply. Manual sessions share quota but do not spend these starts.</p>',
            '<div class="worker-settings provider-settings">']
-    for name, title in status_providers.LABELS.items():
+    for name in status_providers.LABELS:
+        title = e(status_providers.account_name(data, name))
         row = data.get("allowances", {}).get(name, status_providers.WORKER_LIMITS)
         count = sum(j["state"] in status_workers.ACTIVE and j["provider"] == name for j in data["jobs"])
         starts, topics = status_providers.worker_usage(data, name, now)
@@ -104,7 +118,7 @@ def allowances(data, live, now):
             why = "Off in priorities"
         if not why and row["topics"] is not None and len(topics) >= row["topics"]:
             why = "Existing topics only"
-        out.append(f'<div class="account"><div><b>{title}</b> · {e(why or "Available")}<br>'
+        out.append(f'<div class="account"><div><b>{title}</b> ({name}) · {e(why or "Available")}<br>'
                    f'{count} active · {starts} starts · {len(topics)} topics</div>')
         for key, label, maximum in (("parallel", "Parallel", 2), ("starts", "Starts / 5h", 999),
                                     ("topics", "Topics / 5h", 999), ("reserve", "Reserve %", 100)):
@@ -236,7 +250,7 @@ STYLE = """
 
 SCRIPT = """
 document.addEventListener("input", ev => {
-  if (ev.target.matches("input[data-account]")) ev.target.closest(".worker-settings").dataset.editing = "yes";
+  if (ev.target.matches("input[data-account],input[data-nickname]")) ev.target.closest(".worker-settings").dataset.editing = "yes";
 });
 const orderedProviders = (form,role) => [...form.querySelectorAll("select[data-role]")].filter(s=>s.dataset.role===role && Number(s.value)).sort((a,b)=>a.value-b.value);
 document.addEventListener("change", ev => {
@@ -254,7 +268,13 @@ document.addEventListener("click", async ev => {
   const d = b.dataset, note = b.parentElement.querySelector("[role=status]");
   const payload = {token:token(), action:d.worker, revision:Number(d.revision), id:d.job, topic:d.scope, ticket:d.job};
   const form = b.closest(".worker-settings");
-  if (d.worker==="allowances") {
+  if (d.worker==="nicknames") {
+    payload.nicknames={};
+    for (const field of form.querySelectorAll("input[data-nickname]")) {
+      if (!field.reportValidity()) return;
+      payload.nicknames[field.dataset.nickname]=field.value.trim();
+    }
+  } else if (d.worker==="allowances") {
     payload.allowances={};
     for (const field of form.querySelectorAll("input[data-account]")) {
       if (!field.reportValidity()) return;

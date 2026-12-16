@@ -35,6 +35,8 @@ def read():
     data = json.loads(path.read_text())
     if not isinstance(data, dict) or type(data.get("revision")) is not int or not isinstance(data.get("jobs"), list) or not valid(data.get("settings")):
         raise ValueError("Invalid worker ledger. Dispatch stopped.")
+    if "nicknames" in data and not status_providers.valid_names(data["nicknames"]):
+        raise ValueError("Invalid account names")
     if "allowances" in data and not status_providers.valid_allowances(data["allowances"]):
         raise ValueError("Invalid worker allowances")
     if "routing" in data and not status_providers.valid(data["routing"]):
@@ -106,7 +108,11 @@ def control(action, board=None):
     with locked() as data:
         if type(action.get("revision")) is not int or action.get("revision") != data["revision"]:
             return 409, "Settings or queue changed. Refresh first."
-        if cmd == "allowances":
+        if cmd == "nicknames":
+            if not status_providers.valid_names(action.get("nicknames")):
+                return 400, "Use distinct names of 1–32 characters. Other CLI names are reserved."
+            data["nicknames"] = action["nicknames"]
+        elif cmd == "allowances":
             if not status_providers.valid_allowances(action.get("allowances")):
                 return 400, "Invalid account limits"
             data["allowances"] = action["allowances"]
@@ -235,7 +241,8 @@ def tick(root, capacity=None):
                 data["reason"] = job["hold"]
                 continue
             data["reason"] = "Capacity available"
-            job.update(state="starting", provider=provider, model=status_providers.model(provider, capacity[provider]), started=now,
+            job.update(state="starting", provider=provider, nickname=status_providers.account_name(data, provider),
+                       model=status_providers.model(provider, capacity[provider]), started=now,
                        branch="worker/" + job["id"], main=board["main"], basis=records[job["ticket"]].get("record_blob"), allowance=min(PORTION, data["settings"]["budget"]))
             data["revision"] += 1
             return launch(root, job)

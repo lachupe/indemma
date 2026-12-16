@@ -456,6 +456,9 @@ Codex, Claude, prclaude and Antigravity independently for workers and coordinato
 a profile. Save priorities to route future starts to the first eligible profile. This leaves active jobs,
 the designated coordinator and custom coordinator commands alone. An exhausted list waits for capacity.
 
+Under **Provider priorities**, select **Edit account nicknames**. Swap names in one save. Profile IDs,
+permissions and quota history stay fixed. New worker sessions use the name at launch. Address messages by session ID.
+
 On **Workers**, use **Save account limits** separately from priorities. Parallel counts active managed workers.
 Starts and distinct topics count over the last five hours, including failed starts. At the topic cap, existing
 topics can continue. Zero parallel, starts or topics pauses the profile. Blank starts or topics add no cap.
