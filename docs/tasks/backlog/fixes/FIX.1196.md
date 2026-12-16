@@ -1,7 +1,7 @@
 ---
 id: "FIX.1196"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "docs/plan/loading-track.md"
 fast_check: "A smoke runs KitLoad's reader while the RenderingServer is held and counts the files delivered"
 deep_check: "The walls probe cold and warm on the test machine, before and after"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
-stage: "gate"
+landed: "ae9d1772a49a 2026-12-16"
+stage: "live"
 branch: "fix/loading-preload-1216"
-assignment: {"session": "f0ffa217-da62-406a-9669-09db27bf1a09", "machine": "archalpha", "started": "2026-12-16T19:32:05Z"}
+stage_note: "Coordinator \u00b7 scenario \u00b7 The cause of the stall is shown in a log of the reads and the warm-up"
 ---
 
 # FIX.1196 — Model reads stall behind the cold shader warm-up: walls appear 10 s after the room
