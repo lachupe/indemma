@@ -38,9 +38,9 @@ const STAGES: Array[Dictionary] = [
 	{"id": "rooms", "name": "Building the rooms around you", "part": SETTLING, "unit": "rooms",
 		"explain": "The rooms near the body built in detail, a few a frame, so that the frames keep coming."},
 	{"id": "models", "name": "Loading models", "part": SETTLING, "unit": "models",
-		"explain": "Every model a room of the release places (walls, kits and props), read once beside the shaders and kept"
-			+ " for the whole session, so that no room waits for its files (ADR 0404).",
-		"why": "Reading every placed model once; they are kept, so the rooms never wait for these files later."},
+		"explain": "Every model the world can use (walls, kits, props, bodies, animation libraries, room pictures), read"
+			+ " beside the shaders and kept for the whole session. Play waits for it; shaders may finish later (ADR 0404).",
+		"why": "Reading every model once before play; they are kept, so nothing is read from disk once you play."},
 	{"id": "distant", "name": "Drawing the distant map", "part": SETTLING, "unit": "rooms",
 		"explain": "The flat map of the whole level, out to the edge: thousands of rooms, made a slice a frame."},
 	{"id": "mask", "name": "Preparing the land's mask", "part": SETTLING, "unit": "roads",
@@ -72,7 +72,7 @@ const SOURCES: Dictionary[String, String] = {
 	"capped": "stopped after its time; the rest compile when first seen",
 }
 const DEFAULT_MS: Dictionary[String, int] = {"boot": 2000, "map": 1400, "overlay": 50, "land": 100, "layout": 1000,
-	"ground": 150, "edges": 3000, "view": 1500, "rooms": 3000, "models": 2000, "distant": 3000,
+	"ground": 150, "edges": 3000, "view": 1500, "rooms": 3000, "models": 30000, "distant": 3000,
 	"mask": 600, "graphics": 1000, "horizon": 1500, "renderer": 0}
 const TYPICAL_RUNS: int = 20
 const SLOW_MS: int = 1500

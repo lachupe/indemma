@@ -81,8 +81,17 @@ rooms'; new: a fact row for the models cache's membership (owner KitLoad).
   - KitWarmer's read-ahead counts only the reads a room asked for, and `want(of_room)` hurries a kept file.
   - The start line names the rooms cache the plan applies (and the size and limit when lower) and says when a hand-set
     `cache_max_mb` was raised to the 4 GB floor; Minimum and Laptop carry 4096 MB.
-  - `tools/land.sh` writes the placed list (the order) after every release bake and pushes it; the shipped-list
+  - The placed list only orders the reads: `tools/land.sh` does not write or push it after a landing (main stays the
+    gated SHA; re-review N2); refresh it by hand with `tools/asset_list.py placed` on a branch. The shipped-list
     snapshot test is removed.
+- Re-review HOLD (Fable, 2026-12-16, `<storage>/reviews/loading-preload-1216-rereview.md`), N1: the list missed 42
+  run-time bodies (made_for, notables, mobs), the Ladybird and the animation libraries. `listed()` now adds every
+  shipped file under `assets/creatures/` and `assets/animations/` (ResourceLoader.list_directory, so the export's
+  remaps count; texture variants and tiers left out, as `ModelTextures` picks them); `zone_models`/`races` reading is
+  gone. Smoke `models_listed_and_loaded` checks the rule: every shipped non-variant file is listed, and every body
+  made_for, notables, mobs, zone_models and races name is listed. `data/players/body-plan.json` is read only by
+  `tools/player_bodies.py`, not by the game; its files are under `assets/creatures/`. N6: the step's explain text and
+  its default time (30 s) corrected.
   - Kept models in swap are not measured (all runs swap 0); PERF.128 and PERF.2 hold it.
 
 ## Handoff / resume
@@ -104,5 +113,11 @@ Measured 2026-12-16, walls probe on the test machine (Laptop preset, machine sha
   warm Bree: main 43.5 / 161.1 and 10.9 / 74.8, branch 8.5 / 86.8 and 4.2 / 43.1. The spread between two runs of the
   same side is larger than between the sides (gpu_ms itself moved 1.1-4.5 ms): no regression shown. Table:
   `<storage>/loading-1216/ab-final.txt`.
-Next action: Fable re-review, then land
+Follow-ups from the re-review, not needed now:
+- N3: a closed Reader stays closed for the process; a second explorer in one process would get stand-ins and an
+  instant models step. `close()` should leave a fresh Reader, or `ModelPreload.begin` reopen it.
+- N4: a quit not passing the window-close branch leaves the reader unjoined (engine warning at exit, exit 0).
+- N5: cold start not shown to be not worse (inside the spread); a start with the OS file cache empty and the laptop
+  (PERF.131) unmeasured; memory on a 16 GB machine or a 4 GB card unmeasured.
+Next action: land
 Blockers / unverified: kept models under swap not measured (PERF.128, PERF.2); the laptop's numbers (PERF.131)

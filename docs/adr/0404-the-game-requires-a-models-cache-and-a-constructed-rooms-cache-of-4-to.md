@@ -61,7 +61,8 @@ on demand and released them after `HOLD_MSEC`.
 So, replacing the parts of items 1, 2 and 4 above that size the models cache:
 - The **models cache has no size limit**: every model the world can use is always preloaded, in the Loading step,
   and kept for the session. That is the placed models of the release first, then every model with a stand-in row
-  (`data/render/model_stand_ins.json`) and the bodies the zones and races name. The start line reports the memory the
+  (`data/render/model_stand_ins.json`), the room pictures, and every shipped body and animation library (the release's
+  `assets/creatures/` and `assets/animations/`). The start line reports the memory the
   game holds once they are in; nothing stops at a size.
 - Play opens only when every listed model is in. Shaders may still finish after entry (ADR 0242's gate stays); models
   may not. A model read after the step ended is a bug: KitLoad counts it (`after_ready`) and warns once a file.

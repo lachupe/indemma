@@ -6294,10 +6294,10 @@
   },
   {
    "id": "model.preload_list",
-   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, written by tools/asset_list.py placed after each release bake), then every model with a stand-in row (data/render/model_stand_ins.json), then the bodies the zones and races name (data/mobs/zone_models.json, data/races.json) and the room pictures (data/places/room_art.json)",
+   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, the read order, refreshed by hand with tools/asset_list.py placed), then every model with a stand-in row (data/render/model_stand_ins.json), the room pictures (data/places/room_art.json) and every shipped file under assets/creatures/ and assets/animations/ (texture variants and tiers excluded)",
    "stage": "game runtime",
    "owner": "src/runtime/render/model_preload.gd:listed",
-   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/mobs/zone_models.json, data/races.json, data/places/room_art.json",
+   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/places/room_art.json, assets/creatures/, assets/animations/",
    "readers": [
     "src/runtime/app/startup_watch.gd"
    ],
@@ -6307,7 +6307,7 @@
     "tests/kit_load_smoke.gd",
     "tests/test_asset_list.py"
    ],
-   "drawn_check": "tests/kit_load_smoke.gd models_listed_and_loaded() (the list holds the placed models first, every stand-in row's model and the zones' bodies; an animated model loads through the Loading step without a hang) and tests/test_asset_list.py Placed (kits first then pieces by rooms)",
+   "drawn_check": "tests/kit_load_smoke.gd models_listed_and_loaded() (the list holds the placed models first, every stand-in row's model, every shipped body and animation file, and every body made_for, notables, mobs, zone_models and races name; an animated model loads through the Loading step without a hang) and tests/test_asset_list.py Placed (kits first then pieces by rooms)",
    "ticket": "PERF.127",
    "state": "settled"
   },

@@ -198,10 +198,10 @@ least of three amounts:
 The start line names the rooms cache the plan applies; where a limit below lowers it, it adds the size and the limit.
 
 The models cache holds every model the world can use, with no size limit (ADR 0404 as amended): `ModelPreload.listed()`
-takes the placed models of the release first (`data/render/placed_models.json`, written by `tools/asset_list.py placed`
-after each release bake, in `tools/land.sh`), then every model with a stand-in row (`data/render/model_stand_ins.json`),
-then the bodies the zones and races name (`data/mobs/zone_models.json`, `data/races.json`) and the room pictures
-(`data/places/room_art.json`). The "Loading models" step
+takes the placed models of the release first (`data/render/placed_models.json`, the read order only, refreshed by hand
+with `tools/asset_list.py placed`), then every model with a stand-in row (`data/render/model_stand_ins.json`), the room
+pictures (`data/places/room_art.json`) and every shipped file under `assets/creatures/` and `assets/animations/` (every
+body and animation library any body owner can name; texture variants and tiers excluded). The "Loading models" step
 keeps them all (`KitLoad.keep()`, behind every read a room asks for; the 60 s release passes them over; RigPool finds
 a kept body in the resource cache). The step ends once every one is in, the rooms around the body are built and no
 stand-in waits; Play waits for it, shaders may not (ADR 0242). Its line reports the RAM and video memory the game holds

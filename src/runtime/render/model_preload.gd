@@ -2,8 +2,7 @@ class_name ModelPreload
 extends RefCounted
 
 const LIST: String = "res://data/render/placed_models.json"
-const BODIES: String = "res://data/mobs/zone_models.json"
-const RACES: String = "res://data/races.json"
+const SHIPPED_FOLDERS: PackedStringArray = ["res://assets/creatures/", "res://assets/animations/"]
 const ROOM_ART: String = "res://data/places/room_art.json"
 const STEP: String = "models"
 const ASSETS: String = "res://assets/"
@@ -27,16 +26,45 @@ static func listed() -> PackedStringArray:
 	kit_files.sort()
 	for path: Variant in kit_files:
 		_add(str(path), order, seen)
-	for source: Array in [[BODIES, EXTENSIONS], [RACES, EXTENSIONS], [ROOM_ART, PICTURES]]:
-		var named: Array[String] = []
-		gather(JsonFile.read(str(source[0])), named, source[1])
-		named.sort()
-		for path: String in named:
-			_add(path, order, seen)
+	var pictures: Array[String] = []
+	gather(JsonFile.read(ROOM_ART), pictures, PICTURES)
+	pictures.sort()
+	for path: String in pictures:
+		_add(path, order, seen)
+	var variants: Dictionary[String, bool] = variant_files()
+	for folder: String in SHIPPED_FOLDERS:
+		for path: String in shipped(folder):
+			if not variants.has(path):
+				_add(path, order, seen)
 	var found := PackedStringArray()
 	for path: String in order:
 		if ResourceLoader.exists(path):
 			found.append(path)
+	return found
+
+static func shipped(folder: String) -> Array[String]:
+	var found: Array[String] = []
+	for name: String in ResourceLoader.list_directory(folder):
+		if name.ends_with("/"):
+			found.append_array(shipped(folder + name))
+		elif name.get_extension().to_lower() in EXTENSIONS:
+			found.append(folder + name)
+	found.sort()
+	return found
+
+static func variant_files() -> Dictionary[String, bool]:
+	var found: Dictionary[String, bool] = {}
+	var low: Variant = ModelTextures.INDEX.data
+	if low is Dictionary:
+		for path: Variant in (low as Dictionary).values():
+			found[str(path)] = true
+	var tiers: Variant = ModelTextures.TIERS.data
+	var bodies: Dictionary = TypedRead.dict_of((tiers as Dictionary).get("bodies", {})) if tiers is Dictionary else {}
+	for row: Variant in bodies.values():
+		if row is Dictionary:
+			for key: String in ["medium", "high"]:
+				if (row as Dictionary).has(key):
+					found[str((row as Dictionary)[key])] = true
 	return found
 
 static func _add(path: String, order: Array[String], seen: Dictionary[String, bool]) -> void:

@@ -729,16 +729,11 @@ for round in 1 2 3; do
   echo "$(date '+%Y-%m-%d %H:%M:%S') $landed $branch \"$session\" $result$verifier_line" >> "$log"
   note "landed $landed ($result)${verifier_line}"
   python3 -B tools/status.py event landed "landed=$landed" "branch=$branch" "result=$result" > /dev/null || true
+  # FEAT.398 (ADR 0161): after a release bake, the asset list of this release (every installed piece, what places it, the rooms
+  # that draw it) from the bake's outputs here, and its change since the last release. A report: it never fails the landing (ADR 0152).
   if [[ -n "${made_by:-}" ]]; then
     python3 tools/asset_list.py build "--release=$landed" 2>&1 | sed 's/^/land.sh: /' \
       || note "the asset list was not written (above); the landing stands" >&2
-    if python3 tools/asset_list.py placed 2>&1 | sed 's/^/land.sh: /' && ! git diff --quiet -- data/render/placed_models.json; then
-      git add -- data/render/placed_models.json \
-        && git -c user.email="${LAND_EMAIL:-lachupe@gmail.com}" commit -q -m "The placed models of release ${landed:0:10} (tools/asset_list.py placed, ADR 0404)" \
-        && git push -q "$remote" HEAD:main \
-        && note "the placed models list of this release committed and pushed ($(git rev-parse --short HEAD))" \
-        || note "the placed models list changed but was not pushed; land it: tools/land.sh --no-tests" >&2
-    fi
   fi
   if (( cleanup )); then
     git fetch -q "$remote" main 2>/dev/null

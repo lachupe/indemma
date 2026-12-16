@@ -80,6 +80,8 @@ class CountingReader:
 const MISSING: String = "res://assets/no-such-kit/none.glb"
 const ANIMATED: String = CaveKit.LEAF_FILE
 const FRAMES_MOST_S: float = 60.0
+const BODY_SOURCES: Array[String] = ["res://data/mobs/made_for.json", "res://data/mobs/notables.json",
+	"res://data/mobs/mobs.json", "res://data/mobs/zone_models.json", "res://data/races.json"]
 const POLLS_MOST: int = 10000
 
 var failed: bool = false
@@ -532,10 +534,19 @@ func models_listed_and_loaded() -> void:
 	var record: Dictionary = TypedRead.dict_of(TypedRead.dict_of(JsonFile.read(KitLoad.RECORD)).get("models", {}))
 	var missed: Array = record.keys().filter(func(path: Variant) -> bool: return ResourceLoader.exists(str(path)) and not str(path) in listed)
 	check(missed.is_empty(), "every model with a stand-in row is loaded before play (%d missed, first %s)" % [missed.size(), missed.slice(0, 3)])
-	var bodies: Array[String] = []
-	ModelPreload.gather(JsonFile.read(ModelPreload.BODIES), bodies)
-	var unlisted: Array = bodies.filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
-	check(unlisted.is_empty(), "every body the zones name is loaded before play (%d missed, first %s)" % [unlisted.size(), unlisted.slice(0, 3)])
+	var variants: Dictionary[String, bool] = ModelPreload.variant_files()
+	var shipped: Array[String] = []
+	for folder: String in ModelPreload.SHIPPED_FOLDERS:
+		shipped.append_array(ModelPreload.shipped(folder))
+	check(not shipped.is_empty(), "bodies and animation libraries are shipped")
+	var unshipped: Array = shipped.filter(func(path: String) -> bool: return not variants.has(path) and not path in listed)
+	check(unshipped.is_empty(), "every shipped body and animation file is loaded before play (%d missed, first %s)" % [unshipped.size(), unshipped.slice(0, 3)])
+	var named: Array[String] = []
+	for source: String in BODY_SOURCES:
+		ModelPreload.gather(JsonFile.read(source), named)
+	var unnamed: Array = named.filter(func(path: String) -> bool:
+		return ResourceLoader.exists(path) and not variants.has(path) and not path in listed)
+	check(unnamed.is_empty(), "every body the mob and race data can name is loaded before play (%d missed, first %s)" % [unnamed.size(), unnamed.slice(0, 3)])
 	if not ResourceLoader.exists(ANIMATED) or ResourceLoader.has_cached(ModelTextures.resolve(ANIMATED)):
 		skip("no animated model left to read (%s)" % ANIMATED)
 		return
