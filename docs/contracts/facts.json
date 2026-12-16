@@ -1717,7 +1717,7 @@
   },
   {
    "id": "way.lid",
-   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut or hidden (a hidden one's cover until found); over a way model on the land, laid by its whole footprint (Placement.lay_on_land(): leaned to the land, no point of its rim over it; FIX.1092)",
+   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut; a hidden one shows nothing until found (ADR 0327); over a way model on the land, laid by its whole footprint (Placement.lay_on_land(): leaned to the land, no point of its rim over it; FIX.1092)",
    "stage": "6 game",
    "owner": "src/shared/map/way_shape.gd:hatch",
    "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
@@ -1736,13 +1736,25 @@
      ],
      "known": [],
      "removed_by": "FIX.795 round 3 (RoomExits.build_vertical_door()'s default lid place deleted: the lid reads WayShape.hatch() in the way's well)"
+    },
+    {
+     "pattern": "\\bcover_until_found\\(|\\bRoomExits\\.COVER_NODE\\b",
+     "paths": [
+      "src/**/*.gd",
+      "tests/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1192 (ADR 0327: an unfound secret way down shows nothing at its spot in Discovery mode; the slab RoomExits.cover_until_found() laid over its opening deleted, RoomExits.hang_when_found() hangs the lid once found)"
     }
    ],
    "guards": [
-    "tests/way_openings_smoke.gd"
+    "tests/way_openings_smoke.gd",
+    "tests/way_markers_smoke.gd"
    ],
-   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way; a way down's leaf, and a hidden one's cover until found, lie over exactly its opening, and the cover goes at once when found); tests/catacomb_entrance_smoke.gd way_marks() (the lid of a way down on the land)",
-   "ticket": "FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`); step 5 (a way down's lid over its whole opening, RoomExits.cover_until_found() for a hidden one)",
+   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way; a way down's leaf lies over exactly its opening; a hidden one shows nothing until found, then its lid at once); tests/catacomb_entrance_smoke.gd way_marks() (the lid of a way down on the land)",
+   "ticket": "FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`); step 5 (a way down's lid over its whole opening, RoomExits.cover_until_found() for a hidden one); FIX.1192 (no slab over an unfound secret way down)",
    "state": "settled"
   },
   {
