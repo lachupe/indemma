@@ -52,6 +52,7 @@ class Fixture:
     holes: tuple[tuple[Fraction, Fraction, Fraction, Fraction], ...] = ()
     tags: tuple[str, ...] = field(default=())
     family: str = P.DEFAULT_FAMILY
+    setting: str = ""
 
 
 def _rot(heading: float, x: float, z: float) -> tuple[float, float]:
@@ -67,6 +68,7 @@ def _xyz(point: tuple[float, float], y: float) -> tuple[float, float, float]:
 class Builder:
     def __init__(self, fixture: Fixture, heading: int, variants: dict[str, str], detail: bool, lift: float = 0.0):
         self.fixture = fixture
+        self.kit = P.KITS[fixture.family]
         self.heading = heading % 360
         self.variants = variants
         self.detail = detail
@@ -112,12 +114,14 @@ class Builder:
                  variant=variant, storey=storey, group=group)
 
 
-def _faces(line: Line) -> tuple[str, str, str]:
+def _faces(line: Line, kit: P.Kit) -> tuple[str, str, str, str]:
     if line.kind in ("partition", "door", "secret"):
-        return "interior", "interior", "wall"
+        return "interior", "", "interior", ""
     if line.shell == "dressing":
-        return "exterior", "solid", "backing"
-    return "exterior", "interior", "wall"
+        return "exterior", "", "solid", kit.backing
+    if line.shell == "rock":
+        return "solid", kit.backing, "interior", ""
+    return "exterior", "", "interior", ""
 
 
 def _door_rows(b: Builder, line: Line, seg: Segment, door: Door, base: float, state: str) -> dict:
@@ -195,7 +199,7 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
     source = {"run": line.name, "interval": [float(seg.start), float(seg.end)], "part": seg.part, "from": seg.source,
               "rule": "reserved aperture" if part.opening else ("fill bay" if part.length else "residual infill")}
     depth, skin, top = float(P.WALL_DEPTH), float(P.SKIN), float(P.STOREY)
-    outer, inner, inner_part = _faces(line)
+    outer, outer_part, inner, inner_part = _faces(line, b.kit)
     b.markers.append({"key": f"{key}/joint", "kind": "joint", "at": b.world(*_xyz(b.run_point(line, float(seg.start), 0.0), base))})
     b.add(f"{key}/anchor", seg.part, "anchor", "anchor", "walls", source,
           _xyz(b.run_point(line, float(seg.start + seg.end) / 2, 0.0), base), (float(seg.width), 0.0, 0.0), line.yaw,
@@ -206,8 +210,8 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
                      storey)
 
     if part.opening is None:
-        box("exterior", seg.part, outer, t0, t1, -skin, 0.0, 0.0, top)
-        box("interior", inner_part if inner_part != "wall" else seg.part, inner, t0, t1, -depth, -skin, 0.0, top)
+        box("exterior", outer_part or seg.part, outer, t0, t1, -skin, 0.0, 0.0, top)
+        box("interior", inner_part or seg.part, inner, t0, t1, -depth, -skin, 0.0, top)
         if variant == "beam":
             box("beam", seg.part, "exterior", t0, t1, 0.0, 0.2, top * 0.5 - 0.15, top * 0.5 + 0.15)
         return
@@ -217,7 +221,7 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
     sill, head = float(o.sill), float(o.head)
     proj = float(part.projection[0]) * (2 if variant == "deep" else 1) if line.kind == "exterior" else 0.0
     door = doors.get(seg.source)
-    if seg.part in P.HIDDEN_PARTS:
+    if seg.part in b.kit.hidden:
         for name, role, z0, z1 in (("exterior", outer, -skin, 0.0), ("interior", inner, -depth, -skin)):
             box(f"{name}-left", "secret_panel", role, t0, c0, z0, z1, 0.0, top)
             box(f"{name}-right", "secret_panel", role, c1, t1, z0, z1, 0.0, top)
@@ -235,11 +239,11 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
     front = -skin if blind else -depth
     box("jamb-left", seg.part, "frame", t0, c0, front, proj, 0.0, top)
     box("jamb-right", seg.part, "frame", c1, t1, front, proj, 0.0, top)
-    box("lintel", seg.part, "frame", c0, c1, front, proj, head, top)
+    box("lintel", part.lintel or seg.part, "frame", c0, c1, front, proj, head, top)
     box("sill", seg.part, "frame", c0, c1, front, proj, 0.0, sill)
     if blind:
         box("glass", "blind_glass", "frame", c0, c1, -skin, -skin + 0.1, sill, head)
-        box("backing", "backing", "solid", t0, t1, -depth, -skin, 0.0, top)
+        box("backing", b.kit.backing, "solid", t0, t1, -depth, -skin, 0.0, top)
         return
     box("clear", seg.part, "clear", c0, c1, -depth, 0.0, sill, head)
     if sill == 0.0:
@@ -423,10 +427,10 @@ def _detail(b: Builder, lines: dict) -> None:
 def lone_or_rooms(fixture: Fixture):
     rooms = list(fixture.rooms)
     if rooms:
-        lines, wrong = derive(rooms, list(fixture.shared), list(fixture.openings))
-        return lines, wrong, vertices_of(rooms)
+        lines, wrong = derive(rooms, list(fixture.shared), list(fixture.openings), fixture.family, fixture.setting == "rock")
+        return lines, wrong, vertices_of(rooms, fixture.family)
     declared = [_as_line(r) for r in fixture.runs]
-    table = run_vertices(declared)
+    table = run_vertices(declared, fixture.family)
     return trim_ends(declared, tables_of(table)), [], table
 
 
@@ -435,14 +439,14 @@ def _as_line(r: Run) -> Line:
     return Line(r.name, r.start, r.end, 0, "exterior", (), "full", r.apertures, (), (end_of(r.ends[0]), end_of(r.ends[1])), -1)
 
 
-def _fits(lines: list[Line]) -> dict[str, Fit]:
+def _fits(lines: list[Line], family: str) -> dict[str, Fit]:
     out = {}
     for line in lines:
         if line.kind == "open":
             seg = Segment(P.q(0), line.length, "open_passage", f"{line.name}/open")
             out[line.name] = Fit(line.name, line.length, (seg,), ())
         else:
-            out[line.name] = fit_run(line.name, line.length, list(line.apertures), line.ends)
+            out[line.name] = fit_run(line.name, line.length, list(line.apertures), line.ends, family)
     return out
 
 
@@ -477,7 +481,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         floor = max(corners) + float(P.PLINTH)
     b = Builder(fixture, heading, dict(variants or {}), detail, floor)
     lines, wrong, table = lone_or_rooms(fixture)
-    fits = _fits(lines)
+    fits = _fits(lines, fixture.family)
     diagnostics = [d.row() for d in wrong] + [d.row() for line in lines for d in fits[line.name].diagnostics]
     by_name = {line.name: line for line in lines}
     door_rows: list[dict] = []

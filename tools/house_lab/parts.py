@@ -77,6 +77,7 @@ class Part:
     opening: Opening | None = None
     projection: tuple[Fraction, Fraction] = (q(0), q(0))
     variants: tuple[str, ...] = field(default=("block",))
+    lintel: str = ""
 
     def adjustable(self) -> bool:
         return self.length is None
@@ -87,7 +88,7 @@ class Part:
         return self.least < width <= self.most
 
 
-FAMILY_PARTS: dict[str, dict[str, Part]] = {DEFAULT_FAMILY: {p.key: p for p in (
+TIMBER_PARTS = (
     Part("wall", "bay", q(4), variants=("block", "beam")),
     Part("wall_half", "bay", q(2), variants=("block", "beam")),
     Part("plain_end", "infill", None, least=q(0), most=q(2)),
@@ -101,21 +102,61 @@ FAMILY_PARTS: dict[str, dict[str, Part]] = {DEFAULT_FAMILY: {p.key: p for p in (
     Part("post_inside", "frame", CORNER),
     Part("post_tee", "frame", CORNER),
     Part("post_cross", "frame", CORNER),
-)}}
-PARTS = FAMILY_PARTS[DEFAULT_FAMILY]
+)
+DWARVEN_PARTS = (
+    Part("ashlar", "bay", q(4)),
+    Part("ashlar_half", "bay", q(2)),
+    Part("ashlar_end", "infill", None, least=q(0), most=q(2)),
+    Part("portal", "aperture", q(4), opening=Opening(q("2.0"), q(0), q("2.8")), projection=(q("0.5"), q(0)),
+         lintel="lintel_heavy"),
+    Part("lintel_heavy", "frame", q(4)),
+    Part("open_passage", "passage", None, least=q(0), most=q(10000)),
+    Part("pier_corner", "frame", CORNER),
+    Part("pier_inner", "frame", CORNER),
+    Part("pier_wall", "frame", CORNER),
+    Part("column", "frame", CORNER),
+    Part("rock_backing", "infill", None, least=q(0), most=q(10000)),
+    Part("vault_rib", "frame", None, least=q(0), most=q(10000)),
+    Part("vault_block", "frame", None, least=q(0), most=q(10000)),
+    Part("slab_ceiling", "frame", None, least=q(0), most=q(10000)),
+)
+FAMILY_PARTS: dict[str, dict[str, Part]] = {
+    DEFAULT_FAMILY: {p.key: p for p in TIMBER_PARTS},
+    "dwarven": {p.key: p for p in DWARVEN_PARTS},
+}
+MEASURES["dwarven"] = TIMBER_HOUSE
+PARTS: dict[str, Part] = {key: part for family in FAMILY_PARTS.values() for key, part in family.items()}
 
-VERTEX_KINDS = ("outside", "inside", "tee", "cross", "along", "free")
-FAMILY_POSTS: dict[str, dict[str, str | None]] = {DEFAULT_FAMILY: {
-    "outside": "post_outside", "inside": "post_inside", "tee": "post_tee", "cross": "post_cross", "along": None,
-    "free": None}}
-POSTS = FAMILY_POSTS[DEFAULT_FAMILY]
-POST_PARTS = tuple(p for p in PARTS if p.startswith("post_"))
 
-FILL_BAYS = ("wall", "wall_half")
-APERTURE_PARTS = {"window": ("window",), "door": ("door", "gate"), "secret": ("secret_panel",)}
-HIDDEN_PARTS = ("secret_panel",)
+@dataclass(frozen=True)
+class Kit:
+    fill: tuple[str, ...]
+    apertures: dict[str, tuple[str, ...]]
+    hidden: tuple[str, ...]
+    posts: dict[str, str | None]
+    backing: str
+    end: str
+
+
+KITS: dict[str, Kit] = {
+    DEFAULT_FAMILY: Kit(("wall", "wall_half"), {"window": ("window",), "door": ("door", "gate"), "secret": ("secret_panel",)},
+                        ("secret_panel",), {"outside": "post_outside", "inside": "post_inside", "tee": "post_tee",
+                                            "cross": "post_cross", "along": None, "free": None}, "backing", "plain_end"),
+    "dwarven": Kit(("ashlar", "ashlar_half"), {"door": ("portal",)}, (),
+                   {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
+                    "free": None}, "rock_backing", "ashlar_end"),
+}
+FILL_BAYS = KITS[DEFAULT_FAMILY].fill
+APERTURE_PARTS = KITS[DEFAULT_FAMILY].apertures
+HIDDEN_PARTS = KITS[DEFAULT_FAMILY].hidden
+POSTS = KITS[DEFAULT_FAMILY].posts
+POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}))
+CEILING_PARTS = ("vault_rib", "vault_block", "slab_ceiling")
 
 MATERIALS: dict[str, str] = {
+    "ashlar": "stone", "ashlar_half": "stone", "ashlar_end": "stone", "portal": "stone", "lintel_heavy": "stone",
+    "pier_corner": "stone", "pier_inner": "stone", "pier_wall": "stone", "column": "stone", "rock_backing": "rock",
+    "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",
@@ -130,8 +171,8 @@ def material(part: str) -> str:
     return MATERIALS.get(part, "plaster")
 
 
-def surround_for(kind: str, span: Fraction) -> Part | None:
-    for key in APERTURE_PARTS.get(kind, ()):
+def surround_for(kind: str, span: Fraction, family: str = DEFAULT_FAMILY) -> Part | None:
+    for key in KITS[family].apertures.get(kind, ()):
         if PARTS[key].fits(span):
             return PARTS[key]
     return None

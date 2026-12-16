@@ -21,6 +21,7 @@ class Room:
     z1: Fraction
     storey: int = 0
     decorative: bool = False
+    hall: str = ""
 
     def contains(self, x: Fraction, z: Fraction) -> bool:
         return self.x0 < x < self.x1 and self.z0 < z < self.z1
@@ -97,6 +98,7 @@ class Vertex:
     rooms: tuple[str, ...]
     box: tuple[Fraction, Fraction, Fraction, Fraction] | None
     legs: tuple[tuple[str, tuple[Fraction, Fraction, Fraction, Fraction]], ...] = ()
+    part: str | None = None
 
     def blocks(self, yaw: int) -> list[tuple[Fraction, Fraction, Fraction, Fraction]]:
         along = "x" if yaw % 180 == 0 else "z"
@@ -108,10 +110,6 @@ class Vertex:
         prefix = "" if self.storey == 0 else f"s{self.storey}/"
         return f"{prefix}vertex/{float(self.at[0]):g},{float(self.at[1]):g}"
 
-    @property
-    def part(self) -> str | None:
-        return P.POSTS[self.kind] if self.box is not None else None
-
 
 QUADRANTS = ((-1, -1), (1, -1), (-1, 1), (1, 1))
 HALF_EDGES = {"n": (0, -1), "e": (1, 0), "s": (0, 1), "w": (-1, 0)}
@@ -121,8 +119,8 @@ def _q(v) -> Fraction:
     return P.q(v)
 
 
-def room(key: str, x0, z0, x1, z1, storey: int = 0, decorative: bool = False) -> Room:
-    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative)
+def room(key: str, x0, z0, x1, z1, storey: int = 0, decorative: bool = False, hall: str = "") -> Room:
+    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative, hall)
 
 
 def _edges(r: Room) -> list[tuple[tuple[Fraction, Fraction], tuple[Fraction, Fraction], str]]:
@@ -236,7 +234,8 @@ def _wall_kind(spec: Shared | None) -> str:
     return spec.kind if spec else "partition"
 
 
-def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening]) -> tuple[list[Line], list[Diagnostic]]:
+def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening], family: str = P.DEFAULT_FAMILY,
+           rock: bool = False) -> tuple[list[Line], list[Diagnostic]]:
     wrong = overlaps(rooms)
     if wrong:
         return [], wrong
@@ -244,7 +243,7 @@ def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening
     lines: list[Line] = []
     storeys = sorted({r.storey for r in rooms})
     specs = {tuple(sorted((s.a, s.b))): s for s in shared_specs}
-    vertices = vertices_of(rooms)
+    vertices = vertices_of(rooms, family)
     tables = {storey: {at: v for (s, at), v in vertices.items() if s == storey} for storey in storeys}
     for storey in storeys:
         level = [r for r in rooms if r.storey == storey]
@@ -258,7 +257,7 @@ def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening
         names = _names([(r[1], r[2]) for r in raw_runs], prefix)
         for (li, a, b, edges), name in zip(raw_runs, names):
             rooms_on = tuple(sorted({e[2] for e in edges}))
-            shell = "dressing" if all(by_key[k].decorative for k in rooms_on) else "full"
+            shell = "dressing" if all(by_key[k].decorative for k in rooms_on) else ("rock" if rock else "full")
             lines.append(Line(name, a, b, storey, "exterior", rooms_on, shell, (), (),
                               (End("free", P.q(0)), End("free", P.q(0))), li))
         for (pair, vertical, coord), pieces in sorted(shared.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2])):
@@ -323,7 +322,7 @@ def _post_box(kind: str, at, quads: tuple, walls: dict[str, bool]):
     return None
 
 
-def vertices_of(rooms: list[Room]) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
+def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
     out = {}
     for storey in sorted({r.storey for r in rooms}):
         level = [r for r in rooms if r.storey == storey]
@@ -336,10 +335,10 @@ def vertices_of(rooms: list[Room]) -> dict[tuple[int, tuple[Fraction, Fraction]]
             kind = kind_of(quads, walls)
             if kind is None:
                 continue
-            has_post = P.POSTS[kind] is not None
-            box = _post_box(kind, at, quads, walls) if has_post else None
+            part = P.KITS[family].posts[kind]
+            box = _post_box(kind, at, quads, walls) if part is not None else None
             legs = _legs(at, quads) if kind == "inside" else ()
-            out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs)
+            out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs, part if box is not None else None)
     return out
 
 
@@ -365,13 +364,14 @@ def _end_quads(line: Line, at_end: bool, kind: str) -> tuple:
     return tuple("" if i == empty else line.name for i in range(4))
 
 
-def run_vertices(lines: list[Line]) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
+def run_vertices(lines: list[Line], family: str = P.DEFAULT_FAMILY) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
     out = {}
     for line in lines:
         for at_end, node, end in ((False, line.start, line.ends[0]), (True, line.end, line.ends[1])):
             quads = _end_quads(line, at_end, end.kind)
-            box = _post_box(end.kind, node, quads, {}) if P.POSTS.get(end.kind) is not None else None
-            out[(line.storey, node)] = Vertex(node, line.storey, end.kind, quads, box)
+            part = P.KITS[family].posts.get(end.kind)
+            box = _post_box(end.kind, node, quads, {}) if part is not None else None
+            out[(line.storey, node)] = Vertex(node, line.storey, end.kind, quads, box, (), part if box is not None else None)
     return out
 
 

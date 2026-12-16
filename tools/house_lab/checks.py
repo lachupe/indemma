@@ -166,7 +166,7 @@ def _stop_faults(r: dict, key: str, v: dict, at_end: bool, margin: float) -> lis
 def coverage(fixture) -> list[str]:
     out = []
     lines, _, _ = plan_mod.lone_or_rooms(fixture)
-    for result in plan_mod._fits(lines).values():
+    for result in plan_mod._fits(lines, fixture.family).values():
         if result.ok:
             out.extend(coverage_faults(result))
     return out
