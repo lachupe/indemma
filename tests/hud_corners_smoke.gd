@@ -66,6 +66,7 @@ func word_width(hud: Hud) -> void:
 
 func run() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.content_scale_factor = 1.0
 	root.size = Vector2i(1280, 800)
 	var hud := Hud.new()
 	root.add_child(hud)
