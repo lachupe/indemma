@@ -658,8 +658,6 @@ func add_views(wanted: Array) -> void:
 		var wedge: Dictionary = entry["wedge"]
 		var tiles := ShaderMaterial.new()
 		tiles.shader = TILE_WEDGE_SHADER
-		if tiles.shader == null:
-			continue
 		var land := MeshInstance3D.new()
 		land.name = "Land"
 		var plane := ShapeLibrary.make_plane(Vector2(SKIRT * 2.0, SKIRT * 2.0))
@@ -693,8 +691,6 @@ func add_views(wanted: Array) -> void:
 			continue
 		var relief := ShaderMaterial.new()
 		relief.shader = RELIEF_WEDGE_SHADER
-		if relief.shader == null:
-			continue
 		var source: ShaderMaterial = horizon.get("material")
 		for name: String in ["ramp_near", "ramp_far", "max_angle", "haze_distance", "haze_cap", "base", "shade"]:
 			relief.set_shader_parameter(name, source.get_shader_parameter(name))

@@ -100,3 +100,8 @@ held on no format (LandBake's variants, water, stand-in, the mists, exit lines, 
 does not draw them); ShaderMaker (shaders made off the main thread), CompileWait pacing, ResourceMemo and the tour's
 RISE lines, to be re-derived against main. Proof: the coordinator's warm-cache Bree tour against main before this
 branch (PERF.112's Bree tail run, 784a5e0c) — fewer "additional" kinds in its observations and no compile in play.
+
+Review round 2026-12-16 (LAND-WITH-NOTES): the water shaders' kinds carry the Water setting (SSR ones off on "plain",
+plain ones off on "low"/"high"); warm_kinds_smoke and the 17-file ceiling warn instead of failing, and quick_gate runs
+warm_kinds_smoke when a model, kit, weapon or render file changes and prints "WARN warm_kinds: ... run
+tools/warm_kinds.sh". The rest of the review's notes: PERF.126.

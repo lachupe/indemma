@@ -126,6 +126,8 @@ func synthetic() -> void:
 	check(mist.place_instance.visible and mist.place_instance.get_parent() == mist, "The place mist shows")
 	var material: ShaderMaterial = mist.place_instance.material_override
 	check(material != null and material != mist.mesh_instance.material_override, "with a material of its own")
+	var code: String = (load("res://src/runtime/world/shaders/mist.gdshaderinc") as ShaderInclude).code
+	check(not code.contains("sin(dot"), "Hashed on whole numbers, not by a sine")
 	check(is_equal_approx(float(material.get_shader_parameter("opacity")), 1.0), "Its opacity is the fade, whole by day")
 	var mesh: ArrayMesh = mist.place_instance.mesh
 	check(mesh.get_surface_count() == 1, "One mesh for the window's misty places")
