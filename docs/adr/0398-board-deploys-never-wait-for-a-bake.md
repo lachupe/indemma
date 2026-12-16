@@ -20,11 +20,13 @@ would have killed the bake, and a new board version could only reach that checko
 
 1. A detached job leaves its starter's cgroup: `tools/lib/detach.sh` runs it in its own systemd user scope where the
    user manager lingers, so restarting the board service, or any starter, never stops it.
-2. The board service and the coordinator have separate checkouts. `tools/status.py coordinator enable --root=CHECKOUT`
-   names the coordinator's work root; the service installs from its own checkout. Deploying the board is: update the
-   service checkout, `tools/status.py service restart`. No bake or landing has to end first.
-3. The board moves to its own repository (FEAT.645) with its own fast tests, so a board change does not queue behind
-   game landings at all.
+2. The board service runs from the coordinator's checkout, a locked worktree pinned to main that no session or
+   landing works in; `tools/status.py service install --root=CHECKOUT` and `tools/status.py coordinator enable
+   --root=CHECKOUT` name the same folder (the user, 2026-12-16: "use the board from the coordinator checkout").
+   Deploying the board is: move that checkout to main, `tools/status.py service restart`. No bake or landing has to
+   end first.
+3. The operations tools and the board stay on main for now; moving them to their own branch or repository (FEAT.645)
+   waits (the user, 2026-12-16: "The tool may be moved later").
 4. The user's Issues list shows only what the coordinator raises; reconciliation findings go to the coordinator, and the
    user's page has no Acknowledge button for items the user cannot act on (FEAT.646).
 5. A branch that a ticket record names lands only with a `Fixes:` or `Root:` trailer; hand-over and landing refuse it

@@ -33,9 +33,9 @@ who runs it, how long it has run and how long such a job usually takes (past lan
 bake). Branch, commit, job and command sit under the row's details. A ticket id anywhere on the page opens
 `/ticket/ID`: the record, its stage, branch, landing and board history.
 
-The service and the coordinator use separate checkouts (ADR 0398). `coordinator enable --root=CHECKOUT` names the
-coordinator's work root; without it a run works in the service checkout. To deploy a board change, update the service
-checkout and run `tools/status.py service restart`; no bake or landing has to end first. Jobs started with
+The service runs from the coordinator's checkout, a locked worktree pinned to main (ADR 0398): `service install
+--root=CHECKOUT` and `coordinator enable --root=CHECKOUT` name the same folder. To deploy a board change, move that
+checkout to main and run `tools/status.py service restart`; no bake or landing has to end first. Jobs started with
 `tools/job.sh` run in their own systemd user scope where the user manager lingers, so a restart never stops them. Jobs
 started before that change stay in the service's group until they end.
 
