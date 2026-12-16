@@ -1,15 +1,13 @@
 ---
 id: "FIX.1093"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "8ea165195dbc 2026-12-12"
 asked_user: "2026-12-16 8ea165195dbc c3b76e05f89bd073 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
-branch: "fix/release-map-shape-2"
 ---
 
 # FIX.1093 — A cave mouth the bake calls water_rock for water before a land room's side floats at the room's floor with no foot (space:a-deep-valley, 8466 north)
@@ -42,6 +40,15 @@ placement_contract_smoke by name (about 8 min).
   more than OPEN_LOW under the floor (shore_under_floor()) is unlaid "the threshold lies below the floor" (dip), not "water before
   the side"; mouth_choice.mouth_word() then draws the land knob, which ModelFooting.knob_on_land() stands at the floor with a foot of
   rock down to the lowest land. tests/test_mouth_land.py holds it on a made-up valley.
+
+## The user, 2026-12-16: still floating
+
+Request 3a9d2a8173d8ec12105d3e2426206bd7 (install 86c4c606, Perilous Path 8466), verbatim:
+
+> The cave mount is levitating off the northern side of the room
+
+Picture: <keep>/finds/request-pictures/3a9d2a8173d8ec12105d3e2426206bd7.webp (the rock mouth stands over the water on the north side
+of the room, with no foot under it). The landing of 2026-12-12 did not hold it; back to open.
 
 ## Handoff / resume
 
