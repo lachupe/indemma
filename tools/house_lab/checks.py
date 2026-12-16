@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 
+from tools.house_lab import parts as P
 from tools.house_lab import plan as plan_mod
 from tools.house_lab.wall_fit import coverage_faults, fit_run
 
@@ -67,12 +68,65 @@ def loop_faults(doc: dict) -> list[str]:
             continue
         b = nxt[0]
         turn = (b["yaw"] - a["yaw"]) % 360
-        want = {"outside": 90, "inside": 270}.get(b["ends"][0])
-        if want is None or abs(turn - want) > 1e-6:
-            out.append(f"{a['key']} -> {b['key']} turns {turn} degrees at a corner marked {b['ends'][0]}")
-    posts = [p for p in doc["placements"] if p["part"] == "corner_post" and p["role"] == "solid"]
-    if runs and len(posts) != len(runs):
-        out.append(f"{len(posts)} corner posts for {len(runs)} corners")
+        want = {"outside": (90,), "inside": (270,), "tee": (0,), "cross": (0, 90, 270)}.get(b["ends"][0])
+        if want is None or not any(abs(turn - w) <= 1e-6 for w in want):
+            out.append(f"{a['key']} -> {b['key']} turns {turn} degrees at a vertex marked {b['ends'][0]}")
+    return out
+
+
+def vertex_faults(doc: dict) -> list[str]:
+    out = []
+    by_key: dict[str, dict] = {}
+    places: dict[tuple, list[str]] = {}
+    for v in doc["vertices"]:
+        if v["key"] in by_key:
+            out.append(f"{v['key']} is listed twice")
+        by_key[v["key"]] = v
+        places.setdefault((v["storey"], *(round(c, 3) for c in (v["at"][0], v["at"][2]))), []).append(v["key"])
+    for where, keys in places.items():
+        if len(keys) > 1:
+            out.append(f"{len(keys)} vertices at {where}: {', '.join(keys)}")
+    posts: dict[str, list[dict]] = {}
+    for p in doc["placements"]:
+        if p["part"] not in P.POST_PARTS:
+            continue
+        key = p["source"].get("vertex")
+        if key not in by_key:
+            out.append(f"{p['key']} is a post that belongs to no vertex")
+            continue
+        posts.setdefault(key, []).append(p)
+    for key, v in by_key.items():
+        found = posts.get(key, [])
+        if v["part"] is None and found:
+            out.append(f"{key} ({v['kind']}) takes no post but has {len(found)}")
+        if v["part"] is not None and len(found) != 1:
+            out.append(f"{key} ({v['kind']}) has {len(found)} posts, not one")
+        for p in found:
+            if p["part"] != v["part"] or p["source"].get("kind") != v["kind"]:
+                out.append(f"{p['key']} is {p['part']} at a {v['kind']} vertex")
+            box = v["box"]
+            local = p["local"]["origin"]
+            if box is not None and (abs(local[0] - (box[0] + box[2]) / 2) > JOINT_TOLERANCE
+                                    or abs(local[2] - (box[1] + box[3]) / 2) > JOINT_TOLERANCE):
+                out.append(f"{p['key']} is not on the post of {key}")
+    legs: dict[str, set] = {}
+    for r in doc["runs"]:
+        for k, end, kind, margin in zip(r["vertices"], (r["start"], r["end"]), r["ends"], r["margins"]):
+            v = by_key.get(k)
+            if v is None:
+                out.append(f"{r['key']} ends on no vertex")
+                continue
+            if math.dist((v["at"][0], v["at"][2]), (end[0], end[2])) > JOINT_TOLERANCE:
+                out.append(f"{r['key']} ends away from {k}")
+            if v["kind"] != kind:
+                out.append(f"{r['key']} end is marked {kind} but {k} is {v['kind']}")
+            if v["part"] is None and margin > 0:
+                out.append(f"{r['key']} stops short of {k}, which has no post")
+            if r["kind"] == "exterior":
+                legs.setdefault(k, set()).add(margin)
+    for k, margins in legs.items():
+        if len(margins) > 1:
+            out.append(f"the exterior runs meeting at {k} stop at different distances {sorted(margins)}")
     return out
 
 
@@ -98,7 +152,8 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
         if doc["diagnostics"]:
             faults[f"heading {h} diagnostics"] = [f"{d['code']}: {d['reason']}" for d in doc["diagnostics"]]
             continue
-        for name, found in (("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc))):
+        for name, found in (("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
+                            ("vertex", vertex_faults(doc))):
             if found:
                 faults[f"heading {h} {name}"] = found
     cover = coverage(fixture)

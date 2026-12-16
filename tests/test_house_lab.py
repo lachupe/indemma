@@ -4,7 +4,7 @@ import math
 import unittest
 from fractions import Fraction
 
-from tools.house_lab import checks, plan
+from tools.house_lab import checks, footprint, plan
 from tools.house_lab import parts as P
 from tools.house_lab.wall_fit import aperture, coverage_faults, fit_run
 
@@ -61,7 +61,7 @@ class PlacementRules(unittest.TestCase):
 
     def test_overlap_check_sees_a_doubled_post(self):
         doc = plan.build(self.cottage)
-        post = next(p for p in doc["placements"] if p["part"] == "corner_post")
+        post = next(p for p in doc["placements"] if p["part"] in P.POST_PARTS)
         doc["placements"].append(dict(post, key="extra/post"))
         self.assertTrue(checks.solid_overlaps(doc))
 
@@ -175,6 +175,101 @@ class WallFit(unittest.TestCase):
         self.assertTrue(checks.clear_faults(doc))
 
 
+def _rooms(*rows) -> plan.Fixture:
+    rooms = tuple(plan.room(*row) for row in rows)
+    return plan.Fixture("probe", "probe", rooms=rooms, size=(P.q(48), P.q(48)), pivot=(P.q(16), P.q(16)))
+
+
+class VertexPosts(unittest.TestCase):
+    def test_an_l_has_outside_corners_one_inside_corner_and_one_tee(self):
+        f = _rooms(("a", 0, 0, 32, 16), ("b", 0, 16, 16, 32))
+        kinds = sorted(v.kind for v in footprint.vertices_of(list(f.rooms)).values())
+        self.assertEqual(kinds, ["inside", "outside", "outside", "outside", "outside", "outside", "tee"])
+        self.assertEqual(checks.run_all(f), {})
+
+    def test_an_interior_tee_where_a_room_meets_two_others(self):
+        f = _rooms(("a", 0, 0, 16, 16), ("b", 16, 0, 32, 16), ("c", 8, 16, 24, 32))
+        table = footprint.vertices_of(list(f.rooms))
+        self.assertEqual(table[(0, (P.q(16), P.q(16)))].kind, "tee")
+        self.assertEqual(table[(0, (P.q(16), P.q(16)))].part, "post_tee")
+        self.assertEqual(checks.run_all(f), {})
+
+    def test_a_cross_where_four_cells_meet(self):
+        f = _rooms(("a", 0, 0, 16, 16), ("b", 16, 0, 32, 16), ("c", 0, 16, 16, 32), ("d", 16, 16, 32, 32))
+        table = footprint.vertices_of(list(f.rooms))
+        self.assertEqual(table[(0, (P.q(16), P.q(16)))].kind, "cross")
+        self.assertEqual(sorted(v.kind for v in table.values()).count("cross"), 1)
+        self.assertEqual(checks.run_all(f), {})
+
+    def test_a_courtyard_has_four_inside_corners(self):
+        kinds = [v.kind for v in footprint.vertices_of(list(FIXTURES["courtyard"].rooms)).values()]
+        self.assertEqual(kinds.count("inside"), 4)
+        self.assertEqual(checks.run_all(FIXTURES["courtyard"]), {})
+
+    def test_the_kind_follows_the_four_cells(self):
+        self.assertEqual(footprint.kind_of(("a", "", "", ""), {}), "outside")
+        self.assertEqual(footprint.kind_of(("a", "a", "", ""), {}), "along")
+        self.assertEqual(footprint.kind_of(("a", "b", "", ""), {}), "tee")
+        self.assertEqual(footprint.kind_of(("a", "", "", "b"), {}), "cross")
+        self.assertEqual(footprint.kind_of(("a", "b", "c", ""), {}), "inside")
+        walls = {"n": True, "e": False, "s": True, "w": False}
+        self.assertEqual(footprint.kind_of(("a", "b", "a", "b"), walls), "along")
+
+    def test_one_post_a_vertex_and_every_run_end_on_one(self):
+        for key in ("cottage", "pony", "courtyard", "hall3", "return-narrow", "upper-real", "height-change"):
+            for h in HEADINGS:
+                doc = plan.build(FIXTURES[key], h)
+                self.assertEqual(checks.vertex_faults(doc), [], f"{key} {h}")
+                posts = [p for p in doc["placements"] if p["part"] in P.POST_PARTS]
+                self.assertEqual(len(posts), len({p["source"]["vertex"] for p in posts}), f"{key} {h}")
+                self.assertEqual(len(posts), len([v for v in doc["vertices"] if v["part"]]), f"{key} {h}")
+
+    def test_runs_meeting_at_a_vertex_stop_alike(self):
+        doc = plan.build(FIXTURES["pony"])
+        by_vertex: dict[str, set] = {}
+        for r in doc["runs"]:
+            if r["kind"] == "exterior":
+                for v, m in zip(r["vertices"], r["margins"]):
+                    by_vertex.setdefault(v, set()).add(m)
+        self.assertTrue(by_vertex)
+        for v, margins in by_vertex.items():
+            self.assertEqual(len(margins), 1, v)
+
+    def test_no_run_draws_its_own_corner(self):
+        doc = plan.build(FIXTURES["cottage"])
+        for p in doc["placements"]:
+            if p["part"] in P.POST_PARTS:
+                self.assertIn("vertex", p["source"])
+                self.assertNotIn("run", p["source"])
+
+    def test_a_planted_second_post_is_refused(self):
+        doc = plan.build(FIXTURES["rooms-partition"])
+        post = next(p for p in doc["placements"] if p["part"] == "post_tee")
+        doc["placements"].append(dict(post, key="extra/post"))
+        self.assertTrue(any("2 posts" in f for f in checks.vertex_faults(doc)))
+        self.assertTrue(checks.solid_overlaps(doc))
+
+    def test_a_post_that_belongs_to_no_vertex_is_refused(self):
+        doc = plan.build(FIXTURES["cottage"])
+        post = next(p for p in doc["placements"] if p["part"] in P.POST_PARTS)
+        doc["placements"].append(dict(post, key="extra/post", source={"rule": "a run's own corner", "run": "south"}))
+        self.assertTrue(any("no vertex" in f for f in checks.vertex_faults(doc)))
+
+    def test_a_post_off_its_vertex_and_a_missing_post_are_refused(self):
+        doc = plan.build(FIXTURES["cottage"])
+        post = next(p for p in doc["placements"] if p["part"] in P.POST_PARTS)
+        post["local"] = dict(post["local"], origin=[post["local"]["origin"][0] + 2.0] + post["local"]["origin"][1:])
+        self.assertTrue(any("not on the post" in f for f in checks.vertex_faults(doc)))
+        doc = plan.build(FIXTURES["cottage"])
+        gone = next(p for p in doc["placements"] if p["part"] in P.POST_PARTS)
+        doc["placements"].remove(gone)
+        self.assertTrue(any("not one" in f for f in checks.vertex_faults(doc)))
+
+    def test_an_aperture_into_a_tee_post_is_named(self):
+        doc = plan.build(FIXTURES["fail-tee"])
+        self.assertEqual(doc["diagnostics"][0]["code"], "aperture_in_tee")
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -207,10 +302,8 @@ class SharedSides(unittest.TestCase):
         doc = plan.build(FIXTURES["rooms-partition"])
         part = next(r for r in doc["runs"] if r["kind"] == "partition")
         self.assertEqual(part["ends"], ["tee", "tee"])
-        self.assertEqual(part["margins"], [1.0, 1.0])
-        fronts = [r for r in doc["runs"] if r["kind"] == "exterior" and r["keep"]]
-        self.assertEqual(len(fronts), 2)
-        self.assertEqual(len([p for p in doc["placements"] if p["part"] == "corner_post"]), 4)
+        self.assertEqual(part["margins"], [float(P.CORNER)] * 2)
+        self.assertEqual(checks.vertex_faults(doc), [])
 
     def test_open_passage_has_no_wall_and_a_clear_volume(self):
         doc = plan.build(FIXTURES["rooms-open"])
@@ -297,7 +390,7 @@ class SharedSides(unittest.TestCase):
         doc = plan.build(FIXTURES["height-change"])
         tops = {(r["key"], r["storey"]): r["top"] for r in doc["runs"] if r["kind"] == "exterior"}
         self.assertIn(("s1/south", 1), tops)
-        self.assertEqual(tops[("south", 0)], float(P.STOREY))
+        self.assertEqual(tops[("south-1", 0)], float(P.STOREY))
         self.assertAlmostEqual(tops[("s1/south", 1)], float(P.LEVEL + P.STOREY))
         party = next(r for r in doc["runs"] if r["kind"] == "door")
         self.assertEqual(party["rooms"][0], "tall")
@@ -308,7 +401,7 @@ class SharedSides(unittest.TestCase):
                                delta=0.71)
 
     def test_failures_are_named(self):
-        codes = {"fail-swing": "swing_blocked", "fail-tee": "aperture_on_tee", "fail-valley": "valley_without_outlet"}
+        codes = {"fail-swing": "swing_blocked", "fail-tee": "aperture_in_tee", "fail-valley": "valley_without_outlet"}
         for key, code in codes.items():
             doc = plan.build(FIXTURES[key])
             self.assertEqual(doc["diagnostics"][0]["code"], code, key)
@@ -331,7 +424,9 @@ class RoofsAndFloors(unittest.TestCase):
         self.assertEqual(len(doc["roof"]["ranges"]), 1)
         self.assertEqual(len(doc["roof"]["fields"]), 2)
         self.assertEqual(len(doc["roof"]["gables"]), 2)
-        self.assertEqual(len([p for p in doc["placements"] if p["part"] == "corner_post"]), 4)
+        self.assertEqual(checks.vertex_faults(doc), [])
+        self.assertEqual(len([p for p in doc["placements"] if p["part"] in P.POST_PARTS]),
+                         len([v for v in doc["vertices"] if v["part"]]))
 
     def test_valleys_drain_outside(self):
         for key, count in (("block2x2", 1), ("pony", 1), ("courtyard", 4)):
@@ -382,7 +477,7 @@ class RoofsAndFloors(unittest.TestCase):
     def test_no_gap_between_storeys_on_the_face(self):
         for key in ("upper-real", "upper-deco", "height-change"):
             doc = plan.build(FIXTURES[key])
-            for run in ("south",):
+            for run in (next(r["key"] for r in doc["runs"] if r["key"].startswith("south") and r["storey"] == 0),):
                 ys = sorted({round(y, 3) for t, y, d in checks.face_samples(doc, run) if d == -0.15})
                 self.assertEqual(ys[0], 0.125)
 

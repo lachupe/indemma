@@ -69,7 +69,6 @@ class Line:
     apertures: tuple[Aperture, ...]
     doors: tuple[Door, ...]
     ends: tuple[End, End]
-    keep: tuple[tuple[Fraction, Fraction, str], ...]
     loop: int = -1
 
     @property
@@ -88,6 +87,28 @@ class Line:
         lo_x, hi_x = sorted((self.start[0], self.end[0]))
         lo_z, hi_z = sorted((self.start[1], self.end[1]))
         return lo_x <= x <= hi_x and lo_z <= z <= hi_z
+
+
+@dataclass(frozen=True)
+class Vertex:
+    at: tuple[Fraction, Fraction]
+    storey: int
+    kind: str
+    rooms: tuple[str, ...]
+    box: tuple[Fraction, Fraction, Fraction, Fraction] | None
+
+    @property
+    def key(self) -> str:
+        prefix = "" if self.storey == 0 else f"s{self.storey}/"
+        return f"{prefix}vertex/{float(self.at[0]):g},{float(self.at[1]):g}"
+
+    @property
+    def part(self) -> str | None:
+        return P.POSTS[self.kind] if self.box is not None else None
+
+
+QUADRANTS = ((-1, -1), (1, -1), (-1, 1), (1, 1))
+HALF_EDGES = {"n": (0, -1), "e": (1, 0), "s": (0, 1), "w": (-1, 0)}
 
 
 def _q(v) -> Fraction:
@@ -180,19 +201,29 @@ def _loops(exterior: list[tuple]) -> list[list[tuple]]:
     return loops
 
 
-def _merge(loop: list[tuple]) -> list[tuple]:
+def _merge(loop: list[tuple], table: dict) -> list[tuple]:
     yaws = [_yaw(e[0], e[1]) for e in loop]
     n = len(loop)
-    first = next(i for i in range(n) if yaws[i] != yaws[i - 1])
+
+    def cut(i: int) -> bool:
+        return yaws[i] != yaws[i - 1] or _cuts(table, loop[i][0])
+
+    first = next(i for i in range(n) if cut(i))
     order = loop[first:] + loop[:first]
     runs: list[list] = []
     for e in order:
-        if runs and _yaw(runs[-1][0], runs[-1][1]) == _yaw(e[0], e[1]):
+        joined = runs and _yaw(runs[-1][0], runs[-1][1]) == _yaw(e[0], e[1]) and not _cuts(table, e[0])
+        if joined:
             runs[-1][1] = e[1]
             runs[-1][2].append(e)
         else:
             runs.append([e[0], e[1], [e]])
     return runs
+
+
+def _cuts(table: dict, at) -> bool:
+    vertex = table.get(at)
+    return vertex is not None and vertex.kind != "along"
 
 
 def _wall_kind(spec: Shared | None) -> str:
@@ -207,6 +238,8 @@ def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening
     lines: list[Line] = []
     storeys = sorted({r.storey for r in rooms})
     specs = {tuple(sorted((s.a, s.b))): s for s in shared_specs}
+    vertices = vertices_of(rooms)
+    tables = {storey: {at: v for (s, at), v in vertices.items() if s == storey} for storey in storeys}
     for storey in storeys:
         level = [r for r in rooms if r.storey == storey]
         above = [r for r in rooms if r.storey == storey + 1]
@@ -214,21 +247,14 @@ def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening
         prefix = "" if storey == 0 else f"s{storey}/"
         raw_runs = []
         for li, loop in enumerate(_loops(exterior)):
-            merged = _merge(loop)
-            for i, (a, b, edges) in enumerate(merged):
-                prev = merged[i - 1]
-                turn = (_yaw(a, b) - _yaw(prev[0], prev[1])) % 360
-                raw_runs.append((li, a, b, edges, "outside" if turn == 90 else "inside", i))
+            for a, b, edges in _merge(loop, tables[storey]):
+                raw_runs.append((li, a, b, edges))
         names = _names([(r[1], r[2]) for r in raw_runs], prefix)
-        corner_at = {}
-        for (li, a, b, edges, corner, i), name in zip(raw_runs, names):
-            corner_at[a] = corner
-        for (li, a, b, edges, corner, i), name in zip(raw_runs, names):
-            end_corner = corner_at[b]
+        for (li, a, b, edges), name in zip(raw_runs, names):
             rooms_on = tuple(sorted({e[2] for e in edges}))
             shell = "dressing" if all(by_key[k].decorative for k in rooms_on) else "full"
             lines.append(Line(name, a, b, storey, "exterior", rooms_on, shell, (), (),
-                              (_corner_end(corner), _corner_end(end_corner, at_end=True)), (), li))
+                              (End("free", P.q(0)), End("free", P.q(0))), li))
         for (pair, vertical, coord), pieces in sorted(shared.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2])):
             if any(by_key[k].decorative for k in pair):
                 continue
@@ -247,18 +273,79 @@ def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening
                     start, end = end, start
                 other = pair[1] if pair[0] == owner else pair[0]
                 lines.append(Line(f"{prefix}{owner}|{other}", start, end, storey, _wall_kind(spec), (owner, other), "full",
-                                  (), (), (End("free", P.q(0)), End("free", P.q(0))), ()))
+                                  (), (), (End("free", P.q(0)), End("free", P.q(0)))))
     lines, more = _attach(lines, rooms, shared_specs, openings)
     wrong.extend(more)
-    lines = _shared_ends(lines)
-    lines = _tees(lines)
+    lines = _ends(lines, tables)
     return sorted(lines, key=lambda line: (line.storey, line.kind != "exterior", line.name)), wrong
 
 
-def _corner_end(kind: str, at_end: bool = False) -> End:
-    if kind == "outside":
-        return End("outside", P.CORNER)
-    return End("inside", P.q(0))
+def kind_of(quads: tuple, walls: dict[str, bool]) -> str | None:
+    nw, ne, sw, se = quads
+    occupied = sum(k != "" for k in quads)
+    if occupied == 0 or (occupied == 4 and not any(walls.values())):
+        return None
+    if occupied == 1:
+        return "outside"
+    if occupied == 3:
+        return "inside"
+    if occupied == 2:
+        if (nw != "" and se != "") or (ne != "" and sw != ""):
+            return "cross"
+        return "along" if len({k for k in quads if k}) == 1 else "tee"
+    count = sum(walls.values())
+    return {2: "along", 3: "tee"}.get(count, "cross")
+
+
+def _post_box(kind: str, at, quads: tuple, walls: dict[str, bool]):
+    x, z = at
+    c = P.CORNER
+    if kind in ("outside", "inside"):
+        want = kind == "outside"
+        index = next(i for i, k in enumerate(quads) if (k != "") == want)
+        sx, sz = QUADRANTS[index] if kind == "outside" else tuple(-v for v in QUADRANTS[index])
+        return (min(x, x + sx * c), min(z, z + sz * c), max(x, x + sx * c), max(z, z + sz * c))
+    if kind == "cross":
+        return (x - c, z - c, x + c, z + c)
+    if kind == "tee":
+        missing = next(name for name, wall in walls.items() if not wall)
+        dx, dz = HALF_EDGES[missing]
+        dx, dz = -dx, -dz
+        if dx:
+            return (min(x, x + dx * c), z - c, max(x, x + dx * c), z + c)
+        return (x - c, min(z, z + dz * c), x + c, max(z, z + dz * c))
+    return None
+
+
+def vertices_of(rooms: list[Room]) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
+    out = {}
+    for storey in sorted({r.storey for r in rooms}):
+        level = [r for r in rooms if r.storey == storey]
+        points = {p for r in level for p in ((r.x0, r.z0), (r.x1, r.z0), (r.x1, r.z1), (r.x0, r.z1))}
+        for at in sorted(points):
+            found = [_at(level, at[0] + sx * EPS, at[1] + sz * EPS) for sx, sz in QUADRANTS]
+            quads = tuple(r.key if r else "" for r in found)
+            nw, ne, sw, se = quads
+            walls = {"n": nw != ne, "e": ne != se, "s": sw != se, "w": nw != sw}
+            kind = kind_of(quads, walls)
+            if kind is None:
+                continue
+            has_post = P.POSTS[kind] is not None
+            box = _post_box(kind, at, quads, walls) if has_post else None
+            out[(storey, at)] = Vertex(at, storey, kind, quads, box)
+    return out
+
+
+def run_vertices(lines: list[Line]) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
+    out = {}
+    for line in lines:
+        for at_end, node, end in ((False, line.start, line.ends[0]), (True, line.end, line.ends[1])):
+            box = None
+            if end.kind == "outside":
+                span = (line.length - P.CORNER, line.length) if at_end else (P.q(0), P.CORNER)
+                box = band(line, span[0], span[1], P.CORNER)
+            out[(line.storey, node)] = Vertex(node, line.storey, end.kind, (), box)
+    return out
 
 
 def _names(pairs, prefix: str) -> list[str]:
@@ -347,7 +434,7 @@ def _attach(lines: list[Line], rooms: list[Room], shared_specs: list[Shared], op
     for line in lines:
         rows = sorted(pending[line.name], key=lambda r: r[0].start)
         out.append(Line(line.name, line.start, line.end, line.storey, line.kind, line.rooms, line.shell,
-                        tuple(a for a, _ in rows), tuple(d for _, d in rows if d is not None), line.ends, line.keep,
+                        tuple(a for a, _ in rows), tuple(d for _, d in rows if d is not None), line.ends,
                         line.loop))
     return out, wrong
 
@@ -365,63 +452,34 @@ def band(line: Line, t0: Fraction | None = None, t1: Fraction | None = None, dep
     return min(xs), min(zs), max(xs), max(zs)
 
 
-def post(line: Line):
-    if line.ends[0].kind == "outside":
-        return band(line, P.q(0), P.CORNER, P.CORNER)
-    if line.ends[0].kind == "inside" and line.kind == "exterior":
-        return band(line, -P.CORNER, P.q(0), P.CORNER)
-    return None
-
-
 def _area(a, b) -> bool:
     return min(a[2], b[2]) - max(a[0], b[0]) > EPS and min(a[3], b[3]) - max(a[1], b[1]) > EPS
 
 
-def _shared_ends(lines: list[Line]) -> list[Line]:
+def _holds(o: Line, line: Line, node) -> bool:
+    if o.kind == "open" or node not in (o.start, o.end) or (o.yaw - line.yaw) % 180 == 0:
+        return False
+    return o.kind == "exterior" or o.name < line.name
+
+
+def _ends(lines: list[Line], tables: dict[int, dict]) -> list[Line]:
     out = []
     for line in lines:
-        if line.kind == "exterior":
-            out.append(line)
-            continue
+        table = tables[line.storey]
         same = [o for o in lines if o.storey == line.storey and o is not line]
-        obstacles = []
-        for o in same:
-            if o.kind == "exterior":
-                obstacles.append(band(o))
-                p = post(o)
-                if p is not None:
-                    obstacles.append(p)
-            elif o.kind != "open" and _through(o, line, same):
-                obstacles.append(band(o))
         ends = []
-        for at_end in (False, True):
-            ends.append(_trim(line, obstacles, at_end))
+        for at_end, node in ((False, line.start), (True, line.end)):
+            vertex = table.get(node)
+            obstacles = [vertex.box] if vertex is not None and vertex.box is not None else []
+            if line.kind != "exterior":
+                obstacles += [band(o) for o in same if _holds(o, line, node)]
+            ends.append(End(vertex.kind if vertex is not None else "free", _trim(line, obstacles, at_end)))
         out.append(Line(line.name, line.start, line.end, line.storey, line.kind, line.rooms, line.shell, line.apertures,
-                        line.doors, (ends[0], ends[1]), line.keep, line.loop))
+                        line.doors, (ends[0], ends[1]), line.loop))
     return out
 
 
-def _through(o: Line, line: Line, same: list[Line]) -> bool:
-    if (o.yaw - line.yaw) % 180 == 0:
-        return False
-    nodes = [line.start, line.end]
-    for node in nodes:
-        if not o.has(*node):
-            continue
-        if node not in (o.start, o.end):
-            return True
-        partner = [p for p in same if p is not o and p.kind != "open" and (p.yaw - o.yaw) % 180 == 0
-                   and node in (p.start, p.end) and (p.start[0] == o.start[0] or p.start[1] == o.start[1])]
-        if partner:
-            return True
-        crossing = [p for p in same if p is not o and p.kind not in ("open", "exterior") and (p.yaw - o.yaw) % 180
-                    and node in (p.start, p.end)]
-        if min([p.name for p in crossing] + [o.name]) == o.name and line.name != o.name:
-            return True
-    return False
-
-
-def _trim(line: Line, obstacles: list, at_end: bool) -> End:
+def _trim(line: Line, obstacles: list, at_end: bool) -> Fraction:
     length = line.length
     probe = P.q(2) if length > 4 else length / 2
     strip = band(line, length - probe, length) if at_end else band(line, P.q(0), probe)
@@ -437,29 +495,4 @@ def _trim(line: Line, obstacles: list, at_end: bool) -> End:
         else:
             reach = max((c[0] - line.start[0]) * ux + (c[1] - line.start[1]) * uz for c in corners)
             margin = max(margin, reach)
-    return End("tee" if margin > 0 else "free", margin)
-
-
-def _tees(lines: list[Line]) -> list[Line]:
-    out = []
-    for line in lines:
-        if line.kind != "exterior":
-            out.append(line)
-            continue
-        keep = []
-        for o in lines:
-            if o.kind == "exterior" or o.storey != line.storey:
-                continue
-            for node, end in ((o.start, o.ends[0]), (o.end, o.ends[1])):
-                if end.kind != "tee" or not line.has(*node):
-                    continue
-                b = band(o)
-                ux, uz = STEP[line.yaw]
-                lo = (b[0] - line.start[0]) * ux + (b[1] - line.start[1]) * uz
-                hi = (b[2] - line.start[0]) * ux + (b[3] - line.start[1]) * uz
-                lo, hi = sorted((lo, hi))
-                if hi > 0 and lo < line.length:
-                    keep.append((max(lo, P.q(0)), min(hi, line.length), o.name))
-        out.append(Line(line.name, line.start, line.end, line.storey, line.kind, line.rooms, line.shell, line.apertures,
-                        line.doors, line.ends, tuple(sorted(keep)), line.loop))
-    return out
+    return margin

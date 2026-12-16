@@ -110,7 +110,7 @@ def _design(prefix: str, scale: str) -> plan.Fixture:
                  room("top", 0, 32, 16, 48, 1, decorative=True))
         shared = (Shared("mid", "front", "door", P.q(8), source="way:front-mid"),
                   Shared("back", "mid", "door", P.q(8), source="way:mid-back"))
-        openings = (_w("front", "south", 8, "door", source="way:street"), _w("front", "east", 8, source="window:east"),
+        openings = (_w("front", "south", 8, "door", source="way:street"), _w("front", "east", 40, source="window:east"),
                     _w("top", "south", 8, source="window:upper"))
         return _fixture(f"{prefix}", "the guild design: 3 rooms deep, one decorative upper storey", rooms, shared, openings, (16, 48),
                         roof="z")
@@ -153,7 +153,7 @@ def _h5() -> plan.Fixture:
     rooms = (room("h5-front", 0, 16, 16, 32), room("h5-back", 0, 0, 16, 16), room("h5-up", 0, 0, 16, 32, 1, decorative=True))
     shared = (Shared("h5-back", "h5-front", "door", P.q(8), source="way:h5-front-back"),)
     openings = (_w("h5-front", "south", 8, "door", source="way:lane"), _w("h5-back", "west", 8, "door", source="way:alley"),
-                _w("h5-front", "east", 8, source="window:front"), _w("h5-back", "east", 24, source="window:back"))
+                _w("h5-front", "east", 24, source="window:front"), _w("h5-back", "east", 8, source="window:back"))
     return _fixture("h5", "two doors: front to the lane, back to the alley; a decorative upper storey", rooms, shared, openings,
                     (16, 32), roof="z")
 
@@ -217,7 +217,7 @@ def _pony() -> plan.Fixture:
 
 def _entrance_design() -> plan.Fixture:
     return replace(_design("h11", "full"), key="h11", about="instance entrance: the guild design, offset door and a second entrance",
-                   openings=_design("h11", "full").openings + (_w("front", "west", 8, "door", source="way:second entrance"),))
+                   openings=_design("h11", "full").openings + (_w("front", "west", 40, "door", source="way:second entrance"),))
 
 
 def _house(key, fixture, street, role, base, size_class, at=(0, 0), **extra) -> House:

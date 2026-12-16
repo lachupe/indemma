@@ -71,8 +71,8 @@ class End:
 
     @property
     def code(self) -> str:
-        return {"outside": "aperture_in_corner_post", "inside": "aperture_in_corner_post",
-                "tee": "aperture_in_tee"}.get(self.kind, "aperture_in_end")
+        return {"outside": "aperture_in_corner_post", "inside": "aperture_in_corner_post", "tee": "aperture_in_tee",
+                "cross": "aperture_in_cross"}.get(self.kind, "aperture_in_end")
 
 
 def end_of(value) -> End:
@@ -84,8 +84,7 @@ def end_of(value) -> End:
     return End(kind, q(margin))
 
 
-def _reserve(run: str, length: Fraction, ends: tuple[End, End], apertures: list[Aperture],
-             keep: tuple[tuple[Fraction, Fraction, str], ...]):
+def _reserve(run: str, length: Fraction, ends: tuple[End, End], apertures: list[Aperture]):
     placed: list[Segment] = []
     wrong: list[Diagnostic] = []
     low = ends[0].margin
@@ -93,7 +92,6 @@ def _reserve(run: str, length: Fraction, ends: tuple[End, End], apertures: list[
     previous: Aperture | None = None
     for a in apertures:
         part = surround_for(a.kind, a.span)
-        blocked = [k for k in keep if a.start < k[1] and k[0] < a.end]
         if a.start < 0 or a.end > length:
             wrong.append(Diagnostic("aperture_outside_run", run, a.start, a.end, a.kind,
                                     f"{a.source} reaches past the run [0, {float(length):g}]"))
@@ -102,10 +100,6 @@ def _reserve(run: str, length: Fraction, ends: tuple[End, End], apertures: list[
             wrong.append(Diagnostic(end.code, run, a.start, a.end, a.kind,
                                     f"{a.source} overlaps the {end.kind} end of {float(end.margin):g}; "
                                     f"clear span is [{float(low):g}, {float(high):g}]"))
-        elif blocked:
-            k = blocked[0]
-            wrong.append(Diagnostic("aperture_on_tee", run, a.start, a.end, a.kind,
-                                    f"{a.source} crosses {k[2]} meeting the wall at [{float(k[0]):g}, {float(k[1]):g}]"))
         elif previous is not None and a.start < previous.end:
             wrong.append(Diagnostic("apertures_overlap", run, a.start, previous.end, a.kind,
                                     f"{a.source} overlaps {previous.source}"))
@@ -141,12 +135,12 @@ def _pack(start: Fraction, end: Fraction, from_end: bool, source: str) -> list[S
     return out
 
 
-def fit_run(run: str, length, apertures: list[Aperture], ends=(True, True), keep=()) -> Fit:
+def fit_run(run: str, length, apertures: list[Aperture], ends=(True, True)) -> Fit:
     length = q(length)
     if length <= 0:
         return Fit(run, length, (), (Diagnostic("run_without_length", run, q(0), length, "run", "the run has no length"),))
     ordered = sorted(apertures, key=lambda a: (a.start, a.end, a.kind, a.source))
-    reserved, wrong = _reserve(run, length, (end_of(ends[0]), end_of(ends[1])), ordered, tuple(keep))
+    reserved, wrong = _reserve(run, length, (end_of(ends[0]), end_of(ends[1])), ordered)
     if wrong:
         return Fit(run, length, (), tuple(wrong))
     segments: list[Segment] = []
