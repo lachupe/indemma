@@ -174,6 +174,7 @@ def available(name, provider, reserve, now, running=0):
     return ""
 
 
+MAX_PARALLEL = 10
 WORKER_LIMITS = {"parallel": 2, "starts": None, "topics": None, "reserve": None}
 WINDOW = 5 * 3600
 
@@ -182,7 +183,7 @@ def valid_allowances(rows):
     return isinstance(rows, dict) and set(rows) == set(LABELS) and all(
         isinstance(row, dict) and set(row) == set(WORKER_LIMITS) and all(
             (value is None and WORKER_LIMITS[key] is None) or
-            (type(value) is int and 0 <= value <= {"parallel": 2, "reserve": 100}.get(key, 999))
+            (type(value) is int and 0 <= value <= {"parallel": MAX_PARALLEL, "reserve": 100}.get(key, 999))
             for key, value in row.items()) for row in rows.values())
 
 
