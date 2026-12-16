@@ -6,7 +6,7 @@ from fractions import Fraction
 
 from tools.house_lab import checks, plan
 from tools.house_lab import parts as P
-from tools.house_lab.wall_fit import aperture, coverage_faults, fit
+from tools.house_lab.wall_fit import aperture, coverage_faults, fit_run
 
 HEADINGS = (0, 90, 180, 270)
 
@@ -106,27 +106,27 @@ class WallFit(unittest.TestCase):
         self.assertEqual(got, [(P.q(a), P.q(b), part) for a, b, part in rows])
 
     def test_centred_surround(self):
-        self.assert_run(fit("s", 16, [aperture("door", 8, 4, "w")]),
+        self.assert_run(fit_run("s", 16, [aperture("door", 8, 4, "w")]),
                         [(0, 4, "wall"), (4, 6, "wall_half"), (6, 10, "door"), (10, 12, "wall_half"), (12, 16, "wall")])
 
     def test_reserved_span_of_four_point_four(self):
-        self.assert_run(fit("s", 16, [aperture("door", 8, "4.4", "w")]),
+        self.assert_run(fit_run("s", 16, [aperture("door", 8, "4.4", "w")]),
                         [(0, 4, "wall"), (4, "5.8", "plain_end"), ("5.8", "10.2", "gate"), ("10.2", 12, "plain_end"),
                          (12, 16, "wall")])
 
     def test_displaced_entrance(self):
-        self.assert_run(fit("s", 16, [aperture("door", 11, 4, "w")]),
+        self.assert_run(fit_run("s", 16, [aperture("door", 11, 4, "w")]),
                         [(0, 4, "wall"), (4, 8, "wall"), (8, 9, "plain_end"), (9, 13, "door"), (13, 14, "plain_end"),
                          (14, 16, "wall_half")])
 
     def test_two_windows(self):
-        self.assert_run(fit("s", 16, [aperture("window", 6, 4, "a"), aperture("window", 10, 4, "b")]),
+        self.assert_run(fit_run("s", 16, [aperture("window", 6, 4, "a"), aperture("window", 10, 4, "b")]),
                         [(0, 4, "wall"), (4, 8, "window"), (8, 12, "window"), (12, 16, "wall")])
 
     def test_every_door_offset_covers_exactly_once(self):
         centre = Fraction(33, 10)
         while centre <= Fraction(127, 10):
-            result = fit("s", 16, [aperture("door", centre, 4, "w")], (True, True))
+            result = fit_run("s", 16, [aperture("door", centre, 4, "w")], (True, True))
             self.assertEqual(result.diagnostics, (), str(centre))
             self.assertEqual(coverage_faults(result), [], str(centre))
             for s in result.segments:
@@ -145,7 +145,7 @@ class WallFit(unittest.TestCase):
             "no_part_for_aperture": [aperture("door", 8, 3, "w")],
         }
         for code, openings in cases.items():
-            result = fit("s", 16, openings, (True, True))
+            result = fit_run("s", 16, openings, (True, True))
             self.assertEqual([d.code for d in result.diagnostics][:1], [code])
             self.assertEqual(result.segments, ())
 

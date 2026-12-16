@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from tools.house_lab import parts as P
-from tools.house_lab.wall_fit import Aperture, Fit, aperture, fit
+from tools.house_lab.wall_fit import Aperture, Fit, aperture, fit_run
 
 SCHEMA = 1
 ROUND = 4
@@ -310,7 +310,7 @@ def _detail(b: Builder, runs: dict[str, Run]) -> None:
 def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = None, detail: bool = True) -> dict:
     b = Builder(fixture, heading, dict(variants or {}), detail)
     runs = {r.name: r for r in fixture.runs}
-    fits = {r.name: fit(r.name, r.length, list(r.apertures), r.ends) for r in fixture.runs}
+    fits = {r.name: fit_run(r.name, r.length, list(r.apertures), r.ends) for r in fixture.runs}
     diagnostics = [d.row() for r in fixture.runs for d in fits[r.name].diagnostics]
     run_rows = []
     for r in fixture.runs:

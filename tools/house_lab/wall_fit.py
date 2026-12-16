@@ -114,7 +114,7 @@ def _pack(start: Fraction, end: Fraction, from_end: bool, source: str) -> list[S
     return out
 
 
-def fit(run: str, length, apertures: list[Aperture], ends: tuple[bool, bool] = (True, True)) -> Fit:
+def fit_run(run: str, length, apertures: list[Aperture], ends: tuple[bool, bool] = (True, True)) -> Fit:
     length = q(length)
     ordered = sorted(apertures, key=lambda a: (a.start, a.end, a.kind, a.source))
     reserved, wrong = _reserve(run, length, ends, ordered)
