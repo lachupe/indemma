@@ -125,6 +125,7 @@ static var player_tree: PackedStringArray = [
 	"Minimap › View › High view",
 	"Minimap › View › Third person",
 	"Minimap › View › First person",
+	"Minimap › View › Reset view",
 	"Minimap › View › Nearby view",
 	"Minimap › View › Whole map",
 	"Minimap › View › Face north",

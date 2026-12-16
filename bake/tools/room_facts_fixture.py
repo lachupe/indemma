@@ -36,6 +36,7 @@ from bake.rooms import transform_rooms
 from bake.shared import exit_rule, game_file, game_rows, godot_variant
 from bake.tools import fixture_edges
 from bake.edges import per_room
+from bake.layout_py import godot_values as gv
 from bake.room_rules.room_facts import overlay as overlay_mod
 from bake.room_rules.room_facts.catalogue import Catalogue
 from bake.room_rules.room_facts.layout import Layout
@@ -43,13 +44,15 @@ from bake.room_rules.room_facts.people import People
 from bake.room_rules.room_facts.world import World
 
 
-class GridSampler:
-    def __init__(self, cells):
-        self.west, self.east, self.south, self.north = cells["box"]
-        self.rows = cells["rows"]
-        self.land_folder = cells.get("land_folder") or ""
-        self.banks = cells.get("banks")
-        self._holder = None
+class GridSampler(gv.Bound):
+    def __new__(cls, cells):
+        made = super().__new__(cls, None, "", "RefCounted(sampled_land.gd)::height")
+        made.west, made.east, made.south, made.north = cells["box"]
+        made.rows = cells["rows"]
+        made.land_folder = cells.get("land_folder") or ""
+        made.banks = cells.get("banks")
+        made._holder = None
+        return made
 
     def __call__(self, x, y):
         row, col = self.north - y, x - self.west
@@ -75,7 +78,6 @@ class GridSampler:
 
 def _to_gv(value, objects, made):
     from bake.layout import layout_rows
-    from bake.layout_py import godot_values as gv
     if isinstance(value, game_file.Name):
         return str(value)
     if isinstance(value, game_file.Int):
@@ -140,7 +142,7 @@ def _image_of_doc(spec, fmt):
 
 
 def _surface_of_doc(spec):
-    from bake.layout_py import godot_values as gv, world_surface as ws
+    from bake.layout_py import world_surface as ws
     from bake.shared import vec32
     surface = ws.WorldSurface()
     surface.west = int(spec["west"])
@@ -205,8 +207,7 @@ def _surface_of_doc(spec):
 
 
 def _hydrate_layout(given, land=None):
-    from bake.layout_py import (godot_values as gv, ground_choice, map_catalogue, overlay_load, rule_settings,
-                                world_surface as ws)
+    from bake.layout_py import layout_land, map_catalogue, overlay_load, rule_settings, world_surface as ws
     from bake.layout_rooms import layout_emit
     from bake.shared.common import PROJECT
     rooms = {}
@@ -253,11 +254,11 @@ def _hydrate_layout(given, land=None):
         surface = ws.WorldSurface()
         if not surface.load_file(os.path.join(land, "world.json")):
             raise RuntimeError("WorldSurface.load_file(%s) failed: %s" % (land, surface.error))
-        ground_choice.attach(layout, surface)
+        layout_land.use_land(layout, surface.sampler())
     elif given.get("surface"):
-        ground_choice.attach(layout, _surface_of_doc(given["surface"]))
+        layout_land.use_land(layout, _surface_of_doc(given["surface"]).sampler())
     elif given.get("land") and given["land"].get("rows"):
-        ground_choice.attach_sampler(layout, GridSampler(given["land"]))
+        layout_land.use_land(layout, GridSampler(given["land"]))
     overlay = overlay_load.make_overlay(overlay_data(given), found=given.get("found") or {})
     readers = layout_emit.Readers(catalogue, overlay, layout)
     emit = layout_emit.Emit(catalogue, overlay, readers)
@@ -447,7 +448,7 @@ def _select_land(rooms, land_dir, explicit):
 def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, explicit_land=False, story_on=True, project=None):
     from bake.edges import land_ask
     from bake.layout import land_layout, transform_layout
-    from bake.layout_py import (godot_values as gv, land_input, layout_load, map_elevation, map_layout as ml,
+    from bake.layout_py import (land_input, layout_load, map_elevation, map_layout as ml,
                                 overlay_bake, overlay_load, world_surface as ws)
     from bake.layout_rooms import layout_emit, seat_vertical, solve
     from bake.room_rules.room_facts import catalogue as cat_mod
