@@ -231,19 +231,17 @@ def generate(name, provider, model, prompt, settings, how, sources=(), parents=N
     sys.path.insert(0, os.path.join(HERE, "..", "meshy"))
     import meshy
     if sources:
-        # an edit keeps its background, as v1 did (v2 makes it transparent unless told)
         body = {"ai_model": model, "prompt": prompt, "reference_image_urls": [meshy.data_uri(picture(s)) for s in sources],
                 "background": "opaque"}
         path = "/image-to-image"
     else:
-        # settings as recorded: remove_background False (--keep-background, v1's word) is v2's background "opaque"
         body = dict({"ai_model": model, "prompt": prompt}, **{k: v for k, v in settings.items() if k != "remove_background"})
         if settings.get("remove_background") is False:
             body["background"] = "opaque"
         path = "/text-to-image"
     if settings.get("generate_multi_view"):
         body.pop("aspect_ratio", None)
-        body.pop("background", None)   # multi-view pictures are always transparent
+        body.pop("background", None)
         if sources:
             body["generate_multi_view"] = True
     task = meshy_task(path, body, dry)

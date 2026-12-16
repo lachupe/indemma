@@ -621,8 +621,6 @@ def request(thing, family=None, model="meshy-t2"):
     negative = ", ".join(dict.fromkeys(negative))
     polycount = kind_block.get("polycount", cls["polycount"])
     model_info = family.data["models"]["choices"][model]
-    # Meshy API v2 bodies (one call paints too; v2 has no negative prompt or symmetry field). A texture prompt needs the
-    # meshy-7 paint model: meshy-n1 paints from a picture alone.
     text3d = {"prompt": model_prompt, "ai_model": model, "topology": "triangle", "target_polycount": polycount,
               "should_remesh": True, "should_texture": True, "texture_model": "meshy-7", "texture_prompt": texture_prompt,
               "enable_pbr": False, "target_formats": ["glb"], "moderation": False}
@@ -632,7 +630,6 @@ def request(thing, family=None, model="meshy-t2"):
     if cls.get("pose_3d"):
         text3d["pose_mode"] = image3d["pose_mode"] = cls["pose_3d"]
     if model_info.get("smart_topology"):
-        # T2 and T2.5 (Meshy's game models) make their own smart topology, no remesh, as meshy.py sends them.
         for body in (text3d, image3d):
             body.pop("should_remesh", None)
     text3d["_indemma"] = {"name": name, "class": cls_id, "kind": kind, "endpoint": TEXT_TO_3D}

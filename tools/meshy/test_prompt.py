@@ -278,16 +278,14 @@ class PromptTest(unittest.TestCase):
             self.assertNotIn("realistic", dumped.replace("realistic adult proportions", ""))
 
     def test_models(self):
-        t2 = self.make({"class": "prop", "name": "a crate"}, model="meshy-t2")
-        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
-        import meshy   # the bodies must pass the API v2 field check meshy.py runs before sending
+        import meshy
         t2 = self.make({"class": "prop", "name": "a crate"}, model="meshy-t2")
         for body in (t2["model"]["text3d_body"], t2["model"]["image3d_body"]):
             self.assertEqual(body["ai_model"], "meshy-t2")
             self.assertNotIn("should_remesh", body)
             self.assertNotIn("image_url", body)
             self.assertIn("target_polycount", body)
-            self.assertEqual(body["texture_model"], "meshy-7")   # it carries a texture prompt, which meshy-n1 refuses
+            self.assertEqual(body["texture_model"], "meshy-7")
             meshy.check_v2({k: v for k, v in body.items() if k != "_indemma"}, "test")
         t25 = self.make({"class": "prop", "name": "a crate"}, model="meshy-t2.5")
         for body in (t25["model"]["text3d_body"], t25["model"]["image3d_body"]):

@@ -48,8 +48,6 @@ import urllib.request
 
 BASE = "https://api.meshy.ai/openapi/v2"
 FINAL = ("SUCCEEDED", "FAILED", "CANCELED")
-# v1 fields that v2 answers with 400 parameter_unknown (docs.meshy.ai/en/api/migrate-to-v2/reference, 2026-12-03),
-# with what replaces them; an old body file or a v1 habit stops here, before a request leaves the machine.
 GONE = {"mode": "one call: should_texture and texture_model (tools/meshy/prompt.py makes the body)",
         "preview_task_id": "one text3d call", "model_type": "ai_model alone (meshy-t2.5 is smart topology)",
         "remove_background": "background ('opaque' keeps it; transparent is the default)",
@@ -276,7 +274,6 @@ def parser():
     rig.add_argument("job")
     rig.add_argument("--height", type=float, default=1.8)
     rig.add_argument("--quadruped", action="store_true", help="a four-legged beast (Meshy's quadruped rig; same price)")
-    # v2's default skeleton is mixamo; meshyrig is what v1 made (v2's has 28 bones in metres, v1's 24 in centimetres).
     rig.add_argument("--skeleton", default="meshyrig", help="skeleton_template for a biped: meshyrig, mixamo, ue5_mannequin, ...")
     rig.add_argument("--model", help="rig this local .glb (sent as a data URI) instead of the job's own model")
     remesh = sub.add_parser("remesh", parents=[dry])
@@ -297,7 +294,7 @@ def parser():
     multi3d.add_argument("job")
     multi3d.add_argument("--polys", type=int, default=3000)
     multi3d.add_argument("--model", default="latest", help="latest (7.1), meshy-7.1, meshy-6, meshy-6-lite (no T2 here)")
-    multi3d.add_argument("--texture-model", default="", choices=("",) + TEXTURE_MODELS)
+    multi3d.add_argument("--texture-model", default="", choices=("", "meshy-7", "meshy-n1"))
     shape = sub.add_parser("outline")
     shape.add_argument("file")
     return top
@@ -313,7 +310,7 @@ def main():
     elif args.command == "outline":
         outline(args.file)
     elif args.command == "image":
-        body = {"ai_model": args.model, "prompt": args.prompt, "aspect_ratio": args.aspect}   # v2: transparent by default
+        body = {"ai_model": args.model, "prompt": args.prompt, "aspect_ratio": args.aspect}
         if args.pose:
             body["pose_mode"] = args.pose
         if args.multi:
@@ -342,7 +339,7 @@ def main():
                 "target_polycount": args.polys, "should_texture": True, "enable_pbr": args.pbr, "target_formats": ["glb"],
                 "texture_model": texture_model(args.texture_model, args.model, args.texture_prompt, args.pbr)}
         if not args.model.startswith("meshy-t2"):
-            body["should_remesh"] = True   # T2 and T2.5 (the game models) make their own smart topology, no remesh
+            body["should_remesh"] = True
         if args.pose:
             body["pose_mode"] = args.pose
         if args.texture_prompt:
@@ -373,7 +370,6 @@ def main():
     elif args.command == "text3d":
         body = json.load(open(args.body))
         body.pop("_indemma", None)
-        # One call makes the mesh and paints it (v2; the preview and refine steps stop 2027-03-15).
         task = run(args.job, "text3d", "/text-to-3d", body)
         out = os.path.join(job_dir(args.job), "model.glb")
         download(glb_url(task), out)
@@ -417,7 +413,7 @@ def main():
     elif args.command == "rig":
         body = {"height_meters": args.height}
         if args.quadruped:
-            body["animation_type"] = "quadruped"   # skeleton_template is for bipeds only (400 with a quadruped)
+            body["animation_type"] = "quadruped"
         else:
             body["skeleton_template"] = args.skeleton
         if args.model:

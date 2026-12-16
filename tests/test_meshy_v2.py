@@ -112,7 +112,7 @@ class Steps(unittest.TestCase):
         self.assertEqual((path, got), ("/text-to-3d", ["https://x/c.glb"]))
         self.assertNotIn("_indemma", body)
         commands = next(a for a in meshy.parser()._actions if a.dest == "command").choices
-        self.assertNotIn("refine", commands)   # the two-step text-to-3D ends 2027-03-15
+        self.assertNotIn("refine", commands)
 
 
 class Pictures(unittest.TestCase):
