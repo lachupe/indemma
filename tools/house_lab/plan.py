@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from tools.house_lab import parts as P
-from tools.house_lab.footprint import Door, End, Line, Opening, Room, Shared, derive, room
+from tools.house_lab.footprint import Door, Line, Opening, Room, Shared, Vertex, derive, room, run_vertices, vertices_of
 from tools.house_lab.roof import RoofBuilder
 from tools.house_lab.wall_fit import Aperture, Diagnostic, Fit, Segment, aperture, fit_run
 
@@ -281,20 +281,26 @@ def _open(b: Builder, line: Line, result: Fit) -> None:
                  base + top - header, storey=line.storey)
 
 
-def _corner(b: Builder, line) -> None:
-    kind = line.ends[0].kind
-    if kind not in ("outside", "inside"):
-        return
-    c = float(P.CORNER)
-    storey = getattr(line, "storey", 0)
-    base, top = storey * float(P.LEVEL), float(P.STOREY)
-    t0, t1 = (0.0, c) if kind == "outside" else (-c, 0.0)
-    source = {"run": line.name, "interval": [t0, t1], "part": "corner_post", "from": f"{line.name}/start",
-              "rule": f"a run owns the {kind} corner at its start"}
-    b.box_on_run(line, f"{line.name}/corner", "corner_post", "solid", "walls", source, t0, t1, -c, 0.0, base, base + top,
-                 storey=storey)
-    b.markers.append({"key": f"{line.name}/corner-axes", "kind": "axes",
-                      "at": b.world(*_xyz(b.run_point(line, 0.0, 0.0), base)), "yaw": (line.yaw + b.heading) % 360})
+def _posts(b: Builder, table: dict) -> None:
+    top = float(P.STOREY)
+    for v in sorted(table.values(), key=lambda v: (v.storey, v.at)):
+        if v.box is None:
+            continue
+        x0, z0, x1, z1 = (float(c) for c in v.box)
+        base = v.storey * float(P.LEVEL)
+        source = {"vertex": v.key, "kind": v.kind, "part": v.part, "rooms": [k for k in v.rooms if k],
+                  "rule": f"the {v.kind} vertex owns one post"}
+        b.add(f"post/{v.key}", v.part, "box", "solid", "walls", source, ((x0 + x1) / 2, base + top / 2, (z0 + z1) / 2),
+              (x1 - x0, top, z1 - z0), storey=v.storey)
+        b.markers.append({"key": f"{v.key}/axes", "kind": "axes", "at": b.world(float(v.at[0]), base, float(v.at[1])),
+                          "yaw": b.heading % 360})
+
+
+def _vertex_row(b: Builder, v: Vertex) -> dict:
+    base = v.storey * float(P.LEVEL)
+    return {"key": v.key, "kind": v.kind, "storey": v.storey, "at": b.world(float(v.at[0]), base, float(v.at[1])),
+            "rooms": [k for k in v.rooms if k], "part": v.part,
+            "box": [float(c) for c in v.box] if v.box is not None else None}
 
 
 def _floors(b: Builder, rooms: list[Room]) -> None:
@@ -357,12 +363,29 @@ def _steps(b: Builder, door_line: Line, row: dict, floor: float, proj: float) ->
                      c0 - 0.2, c1 + 0.2, z0, z0 + tread, -drop - 0.3, -i * rise)
 
 
+def _side_runs(lines: dict, side: str) -> list:
+    runs = [r for n, r in lines.items() if r.kind == "exterior" and r.storey == 0 and (n == side or n.startswith(f"{side}-"))]
+    return sorted(runs, key=lambda r: (r.start[0], r.start[1]))
+
+
+def _on_side(lines: dict, side: str, t: float):
+    runs = _side_runs(lines, side)
+    ends = {r.end for r in runs}
+    origin = next((r for r in runs if r.start not in ends), runs[0])
+    for r in runs:
+        offset = float(abs(r.start[0] - origin.start[0]) + abs(r.start[1] - origin.start[1]))
+        if offset <= t <= offset + float(r.length):
+            return r, t - offset
+    return runs[0], t
+
+
 def _porch(b: Builder, lines: dict, fits: dict) -> None:
     f = b.fixture
     if not f.porch:
         return
-    run = lines[f.porch]
-    doors = [s for s in fits[run.name].segments if P.PARTS[s.part].family == "aperture" and P.PARTS[s.part].opening.sill == 0]
+    found = [(r, [s for s in fits[r.name].segments
+                  if P.PARTS[s.part].family == "aperture" and P.PARTS[s.part].opening.sill == 0]) for r in _side_runs(lines, f.porch)]
+    run, doors = next((r, d) for r, d in found if d)
     door = doors[0]
     mid = float(door.start + door.end) / 2
     width, depth, top = 6.0, 3.0, float(P.STOREY)
@@ -383,13 +406,12 @@ def _porch(b: Builder, lines: dict, fits: dict) -> None:
 def _detail(b: Builder, lines: dict) -> None:
     f = b.fixture
     if f.lamp:
-        run = lines[f.lamp[0]]
-        x, z = b.run_point(run, float(f.lamp[1]), 6.0)
+        run, along = _on_side(lines, f.lamp[0], float(f.lamp[1]))
+        x, z = b.run_point(run, along, 6.0)
         b.add("street/lamp", "lamp", "box", "reserve", "reserve", {"rule": "street lamp position kept clear", "run": run.name},
               (x, 2.0, z), (0.6, 4.0, 0.6), run.yaw)
     if f.detail and b.detail:
-        run = lines[f.detail[0]]
-        t = float(f.detail[1])
+        run, t = _on_side(lines, f.detail[0], float(f.detail[1]))
         b.sockets.append({"key": "detail/sign", "purpose": "sign bracket", "at": b.world(*_xyz(b.run_point(run, t, 0.0), 3.4)),
                           "source": {"run": run.name, "along": t}})
         x, z = b.run_point(run, t, 0.9)
@@ -399,8 +421,7 @@ def _detail(b: Builder, lines: dict) -> None:
 
 def _as_line(r: Run) -> Line:
     from tools.house_lab.wall_fit import end_of
-    return Line(r.name, r.start, r.end, 0, "exterior", (), "full", r.apertures, (), (end_of(r.ends[0]), end_of(r.ends[1])),
-                (), -1)
+    return Line(r.name, r.start, r.end, 0, "exterior", (), "full", r.apertures, (), (end_of(r.ends[0]), end_of(r.ends[1])), -1)
 
 
 def _fits(lines: list[Line]) -> dict[str, Fit]:
@@ -410,7 +431,7 @@ def _fits(lines: list[Line]) -> dict[str, Fit]:
             seg = Segment(P.q(0), line.length, "open_passage", f"{line.name}/open")
             out[line.name] = Fit(line.name, line.length, (seg,), ())
         else:
-            out[line.name] = fit_run(line.name, line.length, list(line.apertures), line.ends, line.keep)
+            out[line.name] = fit_run(line.name, line.length, list(line.apertures), line.ends)
     return out
 
 
@@ -448,6 +469,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         lines, wrong = derive(rooms, list(fixture.shared), list(fixture.openings))
     else:
         lines, wrong = [_as_line(r) for r in fixture.runs], []
+    table = vertices_of(rooms) if rooms else run_vertices(lines)
     fits = _fits(lines)
     diagnostics = [d.row() for d in wrong] + [d.row() for line in lines for d in fits[line.name].diagnostics]
     by_name = {line.name: line for line in lines}
@@ -463,21 +485,21 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                          "base": base, "top": base + float(P.STOREY), "rooms": list(line.rooms),
                          "start": b.world(sx, base, sz), "end": b.world(ex, base, ez),
                          "ends": [e.kind for e in line.ends], "margins": [float(e.margin) for e in line.ends],
-                         "keep": [[float(a), float(c), n] for a, c, n in line.keep],
+                         "vertices": [table[(line.storey, line.start)].key if (line.storey, line.start) in table else "",
+                                      table[(line.storey, line.end)].key if (line.storey, line.end) in table else ""],
                          "segments": [{"start": float(s.start), "end": float(s.end), "part": s.part, "from": s.source}
                                       for s in result.segments]})
     roof = None
     if not diagnostics:
         for line in lines:
             result = fits[line.name]
-            if line.kind == "exterior":
-                _corner(b, line)
             if line.kind == "open":
                 _open(b, line, result)
                 continue
             doors = {d.source: d for d in line.doors}
             for i in range(len(result.segments)):
                 _segment_solids(b, line, result, i, doors, door_rows, door_state)
+        _posts(b, table)
         if rooms:
             _floors(b, rooms)
             if fixture.slope:
@@ -504,7 +526,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,
                    "decorative": r.decorative} for r in rooms],
         "holes": [[float(v) for v in h] for h in fixture.holes],
-        "runs": run_rows, "doors": door_rows, "roof": roof.rows() if roof else None,
+        "runs": run_rows, "vertices": [_vertex_row(b, v) for _, v in sorted(table.items())], "doors": door_rows, "roof": roof.rows() if roof else None,
         "pivot_local": [float(fixture.pivot[0]), 0.0, float(fixture.pivot[1])],
         "diagnostics": diagnostics,
         "placements": sorted(b.placements, key=lambda p: p["key"]),
@@ -603,8 +625,8 @@ def fixtures() -> dict[str, Fixture]:
                 size=(_q(32), _q(16)), roof="x", pivot=(_q(8), _q(16)), tags=("stage2", "stage3")),
         _pair("fail-swing", "intentional failure: a door swinging into a 2-unit closet", "door",
               {"openings": (_w("a", "south", 8, "door", source="way:a south"),)}, b_width=2, at=8),
-        _pair("fail-tee", "intentional failure: a window across the partition's T-junction", "partition",
-              {"openings": (_w("a", "south", 16, source="window:on the tee"),)}),
+        _pair("fail-tee", "intentional failure: a window into the partition's T post", "partition",
+              {"openings": (_w("a", "south", "13.5", source="window:on the tee"),)}),
         Fixture("hall3", "3x1 hall, three rooms in a row, one ridge", rooms=tuple(room(f"h{i}", 16 * i, 0, 16 * i + 16, 16)
                 for i in range(3)), shared=(Shared("h0", "h1", "door", _q(8), source="way:h0-h1"),
                                             Shared("h1", "h2", "open")),

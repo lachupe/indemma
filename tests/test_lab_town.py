@@ -111,6 +111,22 @@ class LabTown(unittest.TestCase):
         bad = replace(self.town, houses=tuple(h if x.key == "h12" else x for x in self.town.houses))
         self.assertTrue(any("well" in r for r in town.town_faults(bad)["streets"]))
 
+    def test_the_town_draws_every_post_kind_once_a_vertex(self):
+        kinds = set()
+        for h in self.town.houses:
+            if h.fixture:
+                doc = plan.build(h.fixture, 0)
+                self.assertEqual(checks.vertex_faults(doc), [], h.key)
+                kinds |= {v["kind"] for v in doc["vertices"]}
+        self.assertTrue({"outside", "inside", "tee"} <= kinds)
+
+    def test_a_second_post_on_a_town_house_is_refused(self):
+        fixture = next(h.fixture for h in self.town.houses if h.fixture and h.key == "h5")
+        doc = plan.build(fixture, 0)
+        post = next(p for p in doc["placements"] if p["part"] in P.POST_PARTS)
+        doc["placements"].append(dict(post, key="extra/post"))
+        self.assertTrue(checks.vertex_faults(doc))
+
 
 if __name__ == "__main__":
     unittest.main()

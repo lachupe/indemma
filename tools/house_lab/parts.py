@@ -97,9 +97,21 @@ FAMILY_PARTS: dict[str, dict[str, Part]] = {DEFAULT_FAMILY: {p.key: p for p in (
     Part("gate", "aperture", q("4.4"), opening=Opening(q("2.75"), q(0), q("3.4")), projection=(q("0.2"), q(0))),
     Part("secret_panel", "aperture", q(4), opening=Opening(q("2.0"), q(0), q("3.0"))),
     Part("open_passage", "passage", None, least=q(0), most=q(10000)),
-    Part("corner_post", "frame", CORNER),
+    Part("post_outside", "frame", CORNER),
+    Part("post_inside", "frame", CORNER),
+    Part("post_tee", "frame", CORNER),
+    Part("post_cross", "frame", CORNER),
+    Part("post_free", "frame", CORNER),
+    Part("post_along", "frame", CORNER),
 )}}
 PARTS = FAMILY_PARTS[DEFAULT_FAMILY]
+
+VERTEX_KINDS = ("outside", "inside", "tee", "cross", "along", "free")
+FAMILY_POSTS: dict[str, dict[str, str | None]] = {DEFAULT_FAMILY: {
+    "outside": "post_outside", "inside": "post_inside", "tee": "post_tee", "cross": "post_cross", "along": None,
+    "free": None}}
+POSTS = FAMILY_POSTS[DEFAULT_FAMILY]
+POST_PARTS = tuple(p for p in PARTS if p.startswith("post_"))
 
 FILL_BAYS = ("wall", "wall_half")
 APERTURE_PARTS = {"window": ("window",), "door": ("door", "gate"), "secret": ("secret_panel",)}
@@ -107,7 +119,8 @@ HIDDEN_PARTS = ("secret_panel",)
 
 MATERIALS: dict[str, str] = {
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
-    "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "corner_post": "timber",
+    "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
+    "post_tee": "timber", "post_cross": "timber", "post_free": "timber", "post_along": "timber",
     "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",
     "footing": "stone", "step": "stone", "threshold": "stone", "roof_plane": "shingle", "gable": "plaster",
     "ridge": "ridge", "flashing": "lead", "chimney": "stone", "chimney_cap": "stone", "porch": "boards", "post": "timber",

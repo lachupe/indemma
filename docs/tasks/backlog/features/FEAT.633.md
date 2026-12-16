@@ -165,6 +165,27 @@ The block lab (stages 0-3) touches no map and can start.
   The 0.19 closet of H4 is spec data only (`House.thin`): the lab refuses a room thinner than a wall (Q4). The placeholder lots carry no fixture.
 - Tests: `tests/test_lab_town.py` (14).
 
+### Slice 6 — corner ownership by the room-corner vertex (2026-12-17, branch feat/633-corner-owner)
+
+- Rule (research, Townscaper and Skyrim corners): a post belongs to the grid vertex where up to four rooms meet, one post per vertex per storey,
+  never to a wall run. `footprint.vertices_of` reads the four cells round every room corner and names the kind: outside (one cell), inside (three),
+  tee (a partition meets a wall, or three rooms), cross (four rooms, or two meeting at a point), along (straight wall, no post) and free (a lone
+  run's open end). The old "a run owns the corner at its start" path (`_corner`, `post()`, `_corner_end`, `_tees`, `_through`, keep-out intervals,
+  `aperture_on_tee`) is deleted.
+- Post shapes: outside is the occupied cell's 1.3 square; inside the 1.3 square in the cell diagonal to the empty one; tee a 2.6 x 1.3 box centred on
+  the stem; cross 2.6 x 2.6. Every wall run, exterior or shared, ends on a vertex and stops at that post's face, so the exterior runs meeting at a vertex
+  stop at the same distance.
+- Exterior runs now split at every tee and cross vertex (a 48-unit front is three runs, named `south-1..3`); `porch`, `lamp` and `detail` name a side and
+  resolve to the run holding that position. A window that reaches into a tee post is `aperture_in_tee`; a cross gives `aperture_in_cross`.
+- Parts (family-neutral, swappable per family in `parts.FAMILY_POSTS`): `post_outside`, `post_inside`, `post_tee`, `post_cross`, `post_free`, `post_along`
+  replace `corner_post`.
+- Check `checks.vertex_faults` (in `run_all`): vertices unique per point and storey, every run end on one vertex of its kind, exactly one post per
+  postable vertex and none elsewhere, every post sourced from a vertex and on its box, legs stopping alike. Tests: `VertexPosts` in
+  tests/test_house_lab.py (L, interior T, cross, courtyard, kind table, planted second post, orphan post, moved and missing post) and two in
+  tests/test_lab_town.py.
+- Found: three town openings (h5 front and back east windows, the guild design's front east window, h11's second entrance) were given world positions
+  outside their own room and only matched because the old east wall was one merged run; fixed in town.py.
+- Limit: two posts in a room thinner than 2.6 (a 2-unit closet beside a tee) overlap, and the solid-overlap check refuses it.
 ### Slice 7 — the lab town scene, no bake (2026-12-17, branch feat/633-lab-scene)
 
 - The user: "We have to do a full lab then. I want to see it work in all conditions first." The scene draws the planner's town straight from `python3 -m tools.house_lab dump --town [--out FILE]` (`tools/house_lab/town_dump.py`: every house's solids, markers, sockets, door foot and frame, streets, lots, rings, props, camp; lots without a fixture carry their guild design). No bake, no map.
