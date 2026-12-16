@@ -75,7 +75,7 @@ func run(owner: StringName, stamp: int, work: Callable, take_up: Callable) -> in
 ## Hands `job` to the pool, or holds it (task -1) while the first run of its key is going.
 func _start(job: Job) -> void:
 	# A static function: a Callable to a method holds no reference to its object, and the queue may go before the task.
-	var task: int = Workers.start(JobQueue._execute.bind(job.work, job.holder), job.key, false, "JobQueue %s" % job.owner)
+	var task: int = Workers.start(JobQueue._execute.bind(job.work, job.holder), job.key, true, "JobQueue %s" % job.owner)
 	if task < 0:
 		job.held = true
 		return

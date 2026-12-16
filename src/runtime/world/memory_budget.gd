@@ -21,9 +21,10 @@ const BY_CEILING: String = "ceiling"
 const BY_SHARE: String = "share"
 const BY_AVAILABLE: String = "available"
 const BY_LOW_WATER: String = "low water"
-const BY_GAME: String = "the game's share"
-const FLOOR_ROOMS: int = ROOMS_UNKNOWN
 const BY_NOTHING: String = "unknown"
+const CACHE_LEAST_BYTES: int = 4 << 30
+const CACHE_MOST_BYTES: int = 8 << 30
+const REQUIRED_BYTES: int = 14 << 30
 
 static func shares_memory(adapter: int) -> bool:
 	return adapter != RenderingDevice.DEVICE_TYPE_DISCRETE_GPU
@@ -51,8 +52,8 @@ static func ceiling_bytes(from_env: String = "", lower_mb: Variant = 0) -> int:
 		ceiling = mini(ceiling, int(lower["megabytes"]) << 20)
 	return ceiling
 
-static func plan(physical: int, available: int, amount: Variant = "", ceiling: int = -1, held: int = 0, own: int = -1,
-		own_swap: int = -1, held_most: int = -1) -> Dictionary:
+static func plan(physical: int, available: int, amount: Variant = "", ceiling: int = -1, held: int = 0,
+		own_swap: int = -1) -> Dictionary:
 	if ceiling < 0:
 		ceiling = ceiling_bytes()
 	var set_to: Dictionary = parse_amount(amount)
@@ -63,10 +64,6 @@ static func plan(physical: int, available: int, amount: Variant = "", ceiling: i
 		percent = -1.0
 	elif physical > 0:
 		share = int(physical * (percent / 100.0))
-	var by_game: bool = false
-	if share >= 0 and own >= 0 and not set_to.has("megabytes"):
-		share = maxi(share - maxi(own - maxi(maxi(held, 0), held_most), 0), FLOOR_ROOMS * ROOM_BYTES)
-		by_game = true
 	@warning_ignore("integer_division")
 	var half: int = (available + maxi(held, 0)) / 2 if available > 0 else -1
 	var bytes: int = ceiling
@@ -76,7 +73,7 @@ static func plan(physical: int, available: int, amount: Variant = "", ceiling: i
 		limit = BY_NOTHING
 	if share >= 0 and share < bytes:
 		bytes = share
-		limit = BY_GAME if by_game else BY_SHARE
+		limit = BY_SHARE
 	if half >= 0 and half < bytes:
 		bytes = half
 		limit = BY_AVAILABLE
@@ -90,8 +87,13 @@ static func plan(physical: int, available: int, amount: Variant = "", ceiling: i
 	@warning_ignore("integer_division")
 	var rooms: int = bytes / ROOM_BYTES
 	return {"bytes": bytes, "held": maxi(held, 0), "limit": limit, "share": share, "percent": percent,
-		"by_hand": not set_to.is_empty(), "ceiling": ceiling, "half": half, "low": low, "rooms": rooms, "own": own,
-		"own_swap": own_swap, "held_most": maxi(held_most, maxi(held, 0))}
+		"by_hand": not set_to.is_empty(), "ceiling": ceiling, "half": half, "low": low, "rooms": rooms,
+		"own_swap": own_swap}
+
+static func caches(physical: int, free: int) -> Dictionary:
+	@warning_ignore("integer_division")
+	var each: int = clampi(free / 4, CACHE_LEAST_BYTES, CACHE_MOST_BYTES) if free > 0 else CACHE_LEAST_BYTES
+	return {"models": each, "rooms": each, "under": physical > 0 and physical < REQUIRED_BYTES}
 
 static func low_water(physical: int) -> int:
 	return maxi(LOW_WATER_BYTES, int(maxi(physical, 0) * LOW_WATER_SHARE))
@@ -139,7 +141,7 @@ static func ceiling_set() -> Variant:
 			return argument.trim_prefix(CEILING_ARGUMENT)
 	return ProjectSettings.get_setting(CEILING_SETTING, 0)
 
-static func read(held_rooms: int = 0, environment: Dictionary = {}, held_most_rooms: int = -1) -> Dictionary:
+static func read(held_rooms: int = 0, environment: Dictionary = {}) -> Dictionary:
 	var physical: int = int(OS.get_memory_info().get("physical", -1))
 	var available: Dictionary = available_bytes()
 	var adapter: int = RenderingServer.get_video_adapter_type()
@@ -148,10 +150,14 @@ static func read(held_rooms: int = 0, environment: Dictionary = {}, held_most_ro
 	var rss: int = TypedRead.int_of(game, "rss_mb", -1)
 	var swapped: int = TypedRead.int_of(game, "swap_mb", -1)
 	var own: int = ((rss + maxi(swapped, 0)) << 20) if rss >= 0 else -1
-	var facts: Dictionary = plan(physical, int(available["bytes"]), amount_set(), ceiling_bytes(from_env, ceiling_set()),
-		maxi(held_rooms, 0) * ROOM_BYTES, own, (swapped << 20) if swapped >= 0 else -1,
-		held_most_rooms * ROOM_BYTES if held_most_rooms >= 0 else -1)
-	facts.merge({"physical": physical, "available": int(available["bytes"]), "source": str(available["source"]),
+	var held: int = maxi(held_rooms, 0) * ROOM_BYTES
+	var sizes: Dictionary = caches(physical, int(available["bytes"]) + maxi(own, held))
+	var ceiling: int = ceiling_bytes(from_env, ceiling_set()) if not from_env.strip_edges().is_empty() \
+		else mini(maxi(ceiling_bytes("", ceiling_set()), CACHE_LEAST_BYTES), int(sizes["rooms"]))
+	var facts: Dictionary = plan(physical, int(available["bytes"]), amount_set(), ceiling, held,
+		(swapped << 20) if swapped >= 0 else -1)
+	facts.merge({"own": own, "models_cache": int(sizes["models"]), "rooms_cache": int(sizes["rooms"]),
+		"under": bool(sizes["under"]), "physical": physical, "available": int(available["bytes"]), "source": str(available["source"]),
 		"adapter": adapter, "shared": shares_memory(adapter), "entries": entries_for(int(facts["rooms"])),
 		"video_used": int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED))})
 	return facts
@@ -176,10 +182,6 @@ static func words(facts: Dictionary) -> String:
 		BY_SHARE:
 			applied = setting
 			others = [ceiling, free]
-		BY_GAME:
-			applied = "%s, %s, of which the game holds %s GB beside its rooms" % [BY_GAME, setting,
-				gigabytes(maxi(int(facts.get("own", 0)) - TypedRead.int_of(facts, "held", 0), 0))]
-			others = [ceiling, free]
 		BY_AVAILABLE:
 			applied = "half of the %s GB available" % gigabytes(half * 2)
 			others = ["setting " + setting, ceiling]
@@ -194,8 +196,17 @@ static func words(facts: Dictionary) -> String:
 	if bool(facts.get("low", false)):
 		low_words = "; the game's own swap is over the low-water mark and the RAM available near it" \
 			if TypedRead.int_of(facts, "own_swap", -1) > low_water(physical) else "; the RAM available is under the low-water mark"
-	return "cache: %s GB (%s; %s), about %d rooms%s" % [gigabytes(int(facts.get("bytes", 0))), applied, ", ".join(others), rooms,
-		low_words]
+	return "cache: %s GB (%s; %s), about %d rooms%s%s" % [gigabytes(int(facts.get("bytes", 0))), applied, ", ".join(others), rooms,
+		low_words, caches_words(facts)]
+
+static func caches_words(facts: Dictionary) -> String:
+	if not facts.has("models_cache"):
+		return ""
+	var said: String = "; models cache %s GB, rooms cache %s GB" % [gigabytes(int(facts["models_cache"])),
+		gigabytes(int(facts["rooms_cache"]))]
+	if bool(facts.get("under", false)):
+		said += "; under the memory requirement of %s GB RAM" % gigabytes(REQUIRED_BYTES)
+	return said
 
 static func gigabytes(bytes: int) -> String:
 	return "%.1f" % (bytes / 1073741824.0) if bytes > 0 else "0.0"

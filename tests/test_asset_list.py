@@ -144,5 +144,30 @@ class Change(unittest.TestCase):
         self.assertEqual(al.read(os.path.join(folder, "latest.json.gz"))["release"], "b")
 
 
+class Placed(unittest.TestCase):
+    def test_placed_lists_existing_kits_first_then_pieces_by_rooms(self):
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        for rel in ("assets/kit/wall.glb", "assets/kit/door.glb", "assets/props/a.glb", "assets/props/b.glb",
+                    "assets/props/named.glb", "assets/props/unused.glb"):
+            os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+            open(os.path.join(root, rel), "w").close()
+        data = {"files": {"res://assets/kit/door.glb": 3, "res://assets/kit/wall.glb": 9, "res://assets/look/x/gate.glb": 50},
+                "pieces": {"a": {"path": "res://assets/props/a.glb", "status": "may", "rooms": 0, "may_rooms": 4},
+                           "b": {"path": "res://assets/props/b.glb", "status": "drawn", "rooms": 20, "may_rooms": 0},
+                           "w": {"path": "res://assets/kit/wall.glb", "status": "drawn", "rooms": 99, "may_rooms": 0},
+                           "n": {"path": "res://assets/props/named.glb", "status": "named", "rooms": 0, "may_rooms": 0},
+                           "u": {"path": "res://assets/props/unused.glb", "status": "unused", "rooms": 0, "may_rooms": 0}}}
+        self.assertEqual(al.placed(data, root), ["res://assets/kit/wall.glb", "res://assets/kit/door.glb",
+                                                 "res://assets/props/b.glb", "res://assets/props/a.glb"])
+
+    def test_the_shipped_list_names_only_files_that_exist(self):
+        with open(os.path.join(ROOT, al.PLACED), encoding="utf-8") as handle:
+            models = json.load(handle)["models"]
+        self.assertTrue(models)
+        self.assertEqual(len(models), len(set(models)))
+        self.assertEqual([m for m in models if not os.path.isfile(os.path.join(ROOT, m.removeprefix("res://")))], [])
+
+
 if __name__ == "__main__":
     unittest.main()

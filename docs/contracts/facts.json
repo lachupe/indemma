@@ -6262,14 +6262,15 @@
   },
   {
    "id": "memory.room_budget",
-   "sees": "how many rooms the game keeps built: the game's share of the RAM less what the rest of the game holds, floored, under the ceiling and the available-memory rules; the ceiling lowered by the Graphics preset's cache_max row (Minimum and Laptop lower, ADR 0316); the game's own swap counts as low water (ADR 0244)",
+   "sees": "how many rooms the game keeps built: the constructed-rooms cache, 4-8 GB sized from the memory free at start (MemoryBudget.caches(), ADR 0404), lowered by a by-hand INDEMMA_ROOM_BUDGET_GB or a preset's cache_max_mb but never under 4 GB by a preset, under the available-memory rules; the game's own swap counts as low water (ADR 0244 item 2); the models cache is sized by the same rule",
    "stage": "game runtime",
    "owner": "src/runtime/world/memory_budget.gd:plan",
    "record": "",
    "readers": [
-    "src/runtime/world/map_window.gd",
     "src/runtime/app/map_explorer.gd",
-    "src/runtime/render/graphics_settings.gd"
+    "src/runtime/render/graphics_settings.gd",
+    "src/runtime/render/model_preload.gd",
+    "src/runtime/world/map_window.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -6277,8 +6278,44 @@
     "tests/frame_cache_smoke.gd",
     "tests/launcher_graphics_smoke.gd"
    ],
-   "drawn_check": "tests/frame_cache_smoke.gd (for any input the game and its rooms plan past the share only at the floor; own swap over the mark gives low)",
-   "ticket": "PERF.2",
+   "drawn_check": "tests/frame_cache_smoke.gd (each cache between 4 and 8 GB and together at most half of what is free; under 14 GB of RAM is under the requirement; the start line names both caches; own swap over the mark gives low)",
+   "ticket": "PERF.127",
+   "state": "settled"
+  },
+  {
+   "id": "model.placed_list",
+   "sees": "which models the game loads at start and keeps for the session: every model a room of the release places, kits first, then by rooms (ADR 0404)",
+   "stage": "tools",
+   "owner": "tools/asset_list.py:placed",
+   "record": "data/render/placed_models.json models[] (res:// paths)",
+   "readers": [
+    "src/runtime/render/model_preload.gd:listed"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_asset_list.py"
+   ],
+   "drawn_check": "tests/test_asset_list.py Placed (kits first then pieces by rooms, only drawn or may, only files that exist; the shipped list names only existing files)",
+   "ticket": "PERF.127",
+   "state": "settled"
+  },
+  {
+   "id": "model.kept",
+   "sees": "a placed model, once read at start, stays in memory for the whole session: KitLoad never releases it, so a room never waits for its file again (ADR 0404)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/kit_load.gd:keep",
+   "record": "",
+   "readers": [
+    "src/runtime/render/model_preload.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/kit_load_smoke.gd"
+   ],
+   "drawn_check": "tests/kit_load_smoke.gd kept_models_never_released() (a kept model survives the sweep and release(); the released count names only the model not kept; a dropped window lets go) and reads_beside_a_busy_pool() (a model read finishes while every low-priority pool lane is busy, FIX.1196)",
+   "ticket": "PERF.127",
    "state": "settled"
   },
   {

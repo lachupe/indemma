@@ -123,7 +123,7 @@ func step(near: Vector2i) -> bool:
 		_dropped.erase(best)
 		return _show(best, images)
 	var job := Inflate.new(_read, best)
-	var task: int = Workers.start(func() -> void: job.run(), _key, false, "TileRing tile")
+	var task: int = Workers.start(func() -> void: job.run(), _key, true, "TileRing tile")
 	if task >= 0:
 		_task = task
 		_job = job

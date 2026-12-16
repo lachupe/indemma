@@ -36,6 +36,28 @@ class FailingReader:
 	func take(_resolved: String) -> Resource:
 		return null
 
+class KeptReader:
+	extends KitLoad.Reader
+
+	var later: Dictionary[String, bool] = {}
+	var hurried: Dictionary[String, bool] = {}
+
+	func ask(_resolved: String) -> bool:
+		return true
+
+	func ask_after(resolved: String) -> bool:
+		later[resolved] = true
+		return true
+
+	func hurry(resolved: String) -> void:
+		hurried[resolved] = true
+
+	func status(_resolved: String) -> ResourceLoader.ThreadLoadStatus:
+		return ResourceLoader.THREAD_LOAD_LOADED
+
+	func take(resolved: String) -> Resource:
+		return ResourceLoader.load(resolved)
+
 const MISSING: String = "res://assets/no-such-kit/none.glb"
 const POLLS_MOST: int = 10000
 
@@ -104,8 +126,11 @@ func run() -> void:
 	KitLoad.settle(false)
 	failed_read_retried_once()
 	KitLoad.settle(false)
+	kept_models_never_released()
+	KitLoad.settle(false)
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
+	reads_beside_a_busy_pool()
 	end_test(1 if failed else 0)
 
 func nature_pieces() -> Array[String]:
@@ -380,6 +405,75 @@ func failed_read_retried_once() -> void:
 	check(shape != null and KitLoad.stand_in_mesh(path) != null and KitLoad.stand_in_mesh(path).get_aabb() == shape.get_aabb(), "the stand-in keeps its record's shape")
 	KitLoad.ask(path)
 	check_eq(int(reader.asked.get(resolved, 0)), 2, "a failed file is not asked again")
+
+func kept_models_never_released() -> void:
+	var paths: Array[String] = []
+	var read: Variant = JsonFile.read(KitLoad.RECORD)
+	for path: Variant in ((read as Dictionary).get("models", {}) if read is Dictionary else {}):
+		if ResourceLoader.exists(str(path)) and not KitLoad.has(str(path)):
+			paths.append(str(path))
+		if paths.size() == 2:
+			break
+	if paths.size() < 2:
+		skip("fewer than two models not in memory yet")
+		return
+	var reader := KeptReader.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var kept: String = paths[0]
+	var other: String = paths[1]
+	check(KitLoad.keep(kept), "a placed model is asked for at start")
+	check(reader.later.has(ModelTextures.resolve(kept)), "a kept model is read after what the rooms ask for")
+	KitLoad.ask(kept)
+	check(reader.hurried.has(ModelTextures.resolve(kept)), "a room asking for a kept model still queued moves it to the front")
+	KitLoad.ask(other)
+	var polls: int = 0
+	while KitLoad.in_flight() > 0 and polls < POLLS_MOST:
+		KitLoad.poll()
+		polls += 1
+	check_eq(KitLoad.kept_in(), Vector2i(1, 1), "the kept model counts as in once it arrived")
+	var released: float = KitLoad.counts()["released"]
+	var held: float = KitLoad.counts()["held"]
+	KitLoad.sweep(Time.get_ticks_msec() + KitLoad.HOLD_MSEC + 1)
+	KitLoad.release(kept)
+	check(KitLoad.has(kept), "a kept model is never released, by the sweep or by hand")
+	check_eq(KitLoad.counts()["held"], held - 1.0, "a model not kept is released once unused for HOLD_MSEC")
+	check_eq(KitLoad.counts()["released"] - released, 1.0, "the released count names only the model not kept")
+	check_eq(KitLoad.counts()["kept"], 1.0, "one model kept")
+	KitLoad.settle(false)
+	check_eq(KitLoad.kept_in(), Vector2i(1, 1), "a window replaced keeps the kept models: the models cache is the session's")
+	check(KitLoad.has(kept), "a kept model is still in after the window's settle")
+	KitLoad.close()
+	check_eq(KitLoad.kept_in(), Vector2i.ZERO, "the game's exit lets every kept model go")
+
+func reads_beside_a_busy_pool() -> void:
+	var path: String = ""
+	var read: Variant = JsonFile.read(KitLoad.RECORD)
+	for model: Variant in ((read as Dictionary).get("models", {}) if read is Dictionary else {}):
+		if ResourceLoader.exists(str(model)) and not ResourceLoader.has_cached(ModelTextures.resolve(str(model))):
+			path = str(model)
+			break
+	if path.is_empty():
+		skip("every model with a stand-in is in memory already")
+		return
+	var gate := Semaphore.new()
+	var blockers: Array[int] = []
+	for i: int in range(OS.get_processor_count()):
+		blockers.append(Workers.start(func() -> void: gate.wait(), null, false, "busy low-priority lane"))
+	var reader := KitLoad.Reader.new()
+	var resolved: String = ModelTextures.resolve(path)
+	check(reader.ask(resolved), "the reader takes the file")
+	var polls: int = 0
+	while reader.status(resolved) == ResourceLoader.THREAD_LOAD_IN_PROGRESS and polls < POLLS_MOST:
+		OS.delay_msec(1)
+		polls += 1
+	var arrived: bool = reader.status(resolved) == ResourceLoader.THREAD_LOAD_LOADED and reader.take(resolved) is PackedScene
+	for blocker: int in blockers:
+		gate.post()
+	for blocker: int in blockers:
+		WorkerThreadPool.wait_for_task_completion(blocker)
+	reader.stop()
+	check(arrived, "a model read finishes while every low-priority lane of the worker pool is busy (FIX.1196): %s" % path)
 
 func props_ready_independently() -> void:
 	ModelMeshes.forget("")

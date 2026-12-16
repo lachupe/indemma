@@ -36,6 +36,7 @@ func release() -> void:
 	ports = null
 
 var warmup := ShaderWarmup.new()
+var models_ahead := ModelPreload.new()
 
 var _distant_note: String = ""
 var _load_held: bool = false
@@ -49,6 +50,7 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
+	models_ahead.begin(monitor, MemoryBudget.read())
 	Watchdog.busy(&"load", "loading a map and warming the shaders", Watchdog.LOAD_MOST_S)
 	_load_held = true
 	var opts := BakedMapLoad.Options.new()
@@ -244,6 +246,7 @@ func watch_startup() -> void:
 		warmup.view_built(ports.map.window() != null and ports.map.window().drawn_whole())
 	if startup.is_active():
 		watch_graphics(startup.note_frame())
+		models_ahead.follow(startup, startup.state_of("rooms") in ["done", "skipped"])
 		if startup.settling():
 			if startup.state_of("rooms") == "running":
 				var made: int = ports.map.window().created_count

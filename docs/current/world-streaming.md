@@ -181,18 +181,25 @@ each subsystem `stash(state)` their own when the frame is put away and `restore(
 ## The memory budget
 
 `MemoryBudget.read()` sets the room budget at `configure()`, and `follow_budget()` reads it again every
-`REFRESH_SECONDS` = 5 s. It is the least of three amounts:
+`REFRESH_SECONDS` = 5 s. The game has two caches, each 4-8 GB (ADR 0404): `MemoryBudget.caches()` sizes the models cache
+and the constructed-rooms cache from the memory free at start (MemAvailable plus what the game itself holds, so the size
+stays put as the game grows): together at most half of it, split evenly, each clamped to 4-8 GB. A machine with less than
+14 GB of RAM is under the requirement and says so on the start line; it runs with the floors. The room budget is the
+least of three amounts:
 
-- **the ceiling**, 8 GB: `INDEMMA_ROOM_BUDGET_GB` (`run.sh --room-budget-gb=N`). It is only lowered by
-  `indemma/memory/cache_max_mb` or `--cache-max=MB`. The Graphics presets write that setting (their `cache_max` row,
-  `GraphicsSettings.store_preset()`): Minimum 2048 MB, Laptop 3072 MB, Balanced and Full 0 (no lowering). The Laptop
-  value is sized from what the measured game leaves on the edit machine (30.5 GB RAM, about 10.5 GB held beside the
-  rooms): the user's hand ceiling of 4 GB "helped a lot" (PERF.2, ADR 0316);
-- **the share**, half the physical RAM for the whole game: `indemma/memory/cache_ram_mb` (megabytes or `"50%"`, also in
-  `user://renderer.cfg`) or `--cache-ram=`. A share in percent is the game's (ADR 0244): what the game holds beside its
-  kept rooms (`ProcessMemory`, resident + swapped) comes off it, never under `FLOOR_ROOMS` rooms ("the game's share");
-  a share in megabytes stays the cache's own;
+- **the rooms cache**, as above. `INDEMMA_ROOM_BUDGET_GB` (`run.sh --room-budget-gb=N`) replaces it by hand. The Graphics
+  presets' `cache_max` row (`indemma/memory/cache_max_mb`, `--cache-max=MB`) may lower it, never under 4 GB (ADR 0404
+  revises ADR 0316's Minimum 2048 MB and Laptop 3072 MB);
+- **the share**, half the physical RAM: `indemma/memory/cache_ram_mb` (megabytes or `"50%"`, also in
+  `user://renderer.cfg`) or `--cache-ram=`. What the game holds beside its rooms no longer comes off it (ADR 0404 revises
+  ADR 0244 item 1);
 - **half of what is available**, read from `/proc/meminfo` MemAvailable on Linux, counting what the kept rooms hold.
+
+The models cache holds every placed model of the release (`data/render/placed_models.json`, written by
+`tools/asset_list.py placed`), read at start in the "Loading models" step (`ModelPreload`) and kept by KitLoad for the
+session (`KitLoad.keep()`; the 60 s release passes them over). The step ends once every listed file is in, the rooms
+around the body are built and no stand-in waits; Play waits for it. The models are read on KitLoad's own reader thread,
+never on the engine's worker pool, whose low-priority lanes the shader compiles fill on a cold start (FIX.1196).
 
 One more bound keeps the plan above the mark it reacts to: the bytes planned never exceed what the kept rooms hold plus
 what is available above the low-water mark (`BY_LOW_WATER`, "low water"), so a full cache does not push the machine

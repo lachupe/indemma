@@ -10,6 +10,10 @@ verification: {"measurement": "0 kit, wall and model stand-ins after the Loading
 topic_plan: "docs/plan/loading-track.md"
 fast_check: "Smokes on KitLoad's pin (never released) and MemoryBudget's two cache sizes (4-8 GB, under-requirement case)"
 deep_check: "The walls probe cold and warm, stand-in counts after the start and after a relocation"
+implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
+stage: "gate"
+branch: "fix/loading-preload-1216"
+assignment: {"session": "f0ffa217-da62-406a-9669-09db27bf1a09", "machine": "archalpha", "started": "2026-12-16T19:32:05Z"}
 ---
 
 # PERF.127 — A Loading models step at start fills a never-released models cache with every placed model
@@ -50,11 +54,26 @@ rooms'; new: a fact row for the models cache's membership (owner KitLoad).
 - Study sections 1-5: every placed model costs 1.36 GB together, every model 2.29 GB.
 - Decided by the user 2026-12-16 (accepted proposal): "every placed model", "never releases it", "zero stand-ins".
 
+- Built 2026-12-16: `tools/asset_list.py placed` writes `data/render/placed_models.json` (649 models of the release,
+  kit files first, then drawn and may-be-drawn pieces by rooms; only existing files). `ModelPreload` (new,
+  `src/runtime/render/model_preload.gd`) runs the start monitor's "models" step ("Loading models", unit models):
+  `KitLoad.keep` pins each listed file, queued after the rooms' urgent reads; the step ends when every file is in,
+  the rooms step is done and nothing is pending, and stops pinning past the models cache's size. Kept files are never
+  released (`release`, `sweep` and `settle(false)` skip them); `KitLoad.close()` at the explorer's exit drops them.
+  `MemoryBudget.caches` sizes both caches (each clamp(free/4, 4 GB, 8 GB), under-requirement below 14 GB of RAM); the
+  rooms ceiling is the rooms cache; the start line names both sizes. ADR 0244's by-game share and ADR 0316's sub-4 GB
+  ceilings are removed from the code.
+- Measured (walls probe, test machine): kept 649 after the step cold and warm; released 124 / 174 (none kept);
+  loading_ms cold 44.9 -> 41.4 s, warm 19.7 -> 20.9 s (within the 2 s allowance); Bree side stand-ins at the end
+  4.1 s -> 0 cold, 1.2 s -> 0 warm.
+
 ## Handoff / resume
 
 Updated: 2026-12-16 (CET)
-Commit: ticket only (records/loading-1216)
-Implemented: nothing yet
-Validation: none
-Next action: build with FIX.1196 on fix/loading-preload-1216
-Blockers / unverified: none
+Commit: fix/loading-preload-1216 (with FIX.1196)
+Implemented: the models step, the kept set in KitLoad, the two cache sizes in MemoryBudget, the placed list
+Validation: kit_load_smoke (`kept_models_never_released`), frame_cache_smoke (ADR 0404 caches), startup_monitor_smoke,
+tests/test_asset_list.py (Placed); walls probe cold and warm before/after
+Next action: land; then check the relocation stand-ins on the landed build
+Blockers / unverified: room stand-ins after a relocation (Bree room stand-ins peaked at 3 cold, 6 warm during the walk;
+the side stand-ins were 0); the "Loading models" line seen only by the step's state, no picture

@@ -126,7 +126,7 @@ func build(catalogue: MapCatalogue, threaded: bool = true) -> void:
 	stats = {"resolve_ms": Time.get_ticks_msec() - _started_ms}
 	var specs: Array[Dictionary] = specs_of(landmarks)
 	if threaded:
-		_task = Workers.start(_run.bind(specs), null, false, "Horizon meshes")
+		_task = Workers.start(_run.bind(specs), null, true, "Horizon meshes")
 		building = true
 	else:
 		apply(build_arrays(specs))

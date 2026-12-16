@@ -7,6 +7,7 @@ edited by hand; it replaces the hand-kept "built, not used" page. Written to <st
     tools/asset_list.py unused [--kit=KIT] [--list=FILE]                             built, not used: the pieces no room draws, by kit
     tools/asset_list.py piece NAME... | room ID... [--list=FILE]                     one piece's rooms and placers; what one room draws
     tools/asset_list.py diff OLD NEW                                                 the change between two lists
+    tools/asset_list.py placed [--list=FILE] [--out=FILE]                            the placed models the game loads at start
 
 Exit 0 whatever the list says (ADR 0152: a report never fails a landing); 2 only when an input is missing.
 
@@ -394,6 +395,35 @@ def cmd_show(a):
     return 0
 
 
+PLACED = os.path.join("data", "render", "placed_models.json")
+
+
+def placed(data, root=ROOT):
+    kits = sorted(data.get("files", {}).items(), key=lambda kv: (-kv[1], kv[0]))
+    pieces = sorted(((p["path"], p.get("rooms", 0) + p.get("may_rooms", 0)) for p in data.get("pieces", {}).values()
+                     if p.get("status") in ("drawn", "may") and p.get("path")), key=lambda kv: (-kv[1], kv[0]))
+    models = []
+    for path, _ in kits + pieces:
+        if path not in models and os.path.isfile(os.path.join(root, path.removeprefix("res://"))):
+            models.append(path)
+    return models
+
+
+def cmd_placed(a):
+    data = read(a.list or os.path.join(out_dir(), "latest.json.gz"))
+    if data is None:
+        print("asset_list: no list yet (tools/asset_list.py build)", file=sys.stderr)
+        return 2
+    models = placed(data)
+    out = a.out or os.path.join(ROOT, PLACED)
+    with open(out, "w", encoding="utf-8") as handle:
+        json.dump({"what": "Every model a room of the release places, kits first, then by rooms (tools/asset_list.py placed; ADR 0404)",
+                   "release": data.get("release") or "", "made": data.get("made") or "", "models": models}, handle, indent=1)
+        handle.write("\n")
+    print("asset_list: %d placed models of release %s written to %s" % (len(models), data.get("release") or "?", out))
+    return 0
+
+
 def cmd_diff(a):
     print("\n".join(summary(read(a.old), read(a.new))))
     return 0
@@ -418,8 +448,11 @@ def main(argv=None):
     d = sub.add_parser("diff")
     d.add_argument("old")
     d.add_argument("new")
+    pl = sub.add_parser("placed")
+    pl.add_argument("--list", default="")
+    pl.add_argument("--out", default="")
     a = ap.parse_args(argv)
-    return {"build": cmd_build, "unused": cmd_unused, "piece": cmd_show, "room": cmd_show, "diff": cmd_diff}[a.cmd](a)
+    return {"build": cmd_build, "unused": cmd_unused, "piece": cmd_show, "room": cmd_show, "diff": cmd_diff, "placed": cmd_placed}[a.cmd](a)
 
 
 if __name__ == "__main__":

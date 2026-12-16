@@ -919,6 +919,7 @@ func _exit_tree() -> void:
 	render_scale.unwatch()
 	LabelKinds.end_frame()
 	if worker != null: worker.wait_to_finish()
+	KitLoad.close()
 	zones.finish()
 	if _error_ring_added:
 		OS.remove_logger(error_ring)

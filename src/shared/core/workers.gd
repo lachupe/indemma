@@ -38,7 +38,7 @@ static var _waited: Dictionary[int, bool] = {}
 ## Starts `work` on a WorkerThreadPool thread and returns the task id. With a `key` (a non-empty String), the key's
 ## first start runs alone: while it has not finished, nothing is started and -1 is returned. `high` is the pool's
 ## high priority; `description` shows in the engine's profiler.
-static func start(work: Callable, key: Variant = null, high: bool = false, description: String = "") -> int:
+static func start(work: Callable, key: Variant = null, high: bool = true, description: String = "") -> int:
 	var gate: String = key if key is String else ""
 	if not gate.is_empty():
 		Workers.settle(gate)

@@ -33,15 +33,15 @@ on demand and released them after `HOLD_MSEC`.
 ## Decision
 1. The game has two caches with a required size each: the **models cache** (loaded model files and the meshes made from
    them) and the **constructed-rooms cache** (built rooms, today FrameCache's entries). Each is between **4 GB and 8 GB**.
-2. Both are sized once at start from the memory free at that moment (MemAvailable, the game's own size counted as in
-   ADR 0244): together they take at most half of it, split evenly, each clamped to 4-8 GB. `MemoryBudget` stays the one
+2. Both are sized from the memory free at start (MemAvailable plus what the game itself holds, so the size stays put as
+   the game grows): together they take at most half of it, split evenly, each clamped to 4-8 GB. `MemoryBudget` stays the one
    owner of the numbers (fact `memory.room_budget`, and a models row beside it).
 3. The **minimum requirement** is the two floors plus the game's own memory: about 14 GB of RAM (4 + 4 + ~5.5 GB). A
-   machine with less free memory at start runs with the floors and its start line says it is under the requirement;
-   it is not refused.
+   machine with less RAM runs with the floors and its start line says it is under the requirement; it is not refused.
 4. The models cache loads **every placed model** of the release (the release's asset list) in a "Loading models · N / M"
-   step at start, beside the shader warm-up, and never releases them (PERF.127). Models outside that list (named pieces,
-   live edits) also stay in it until it is full. A model that was swapped out or evicted costs a file read, never a
+   step at start, beside the shader warm-up, and never releases them (PERF.127); the step stops keeping more once what
+   it loaded reaches the models cache's size. Models outside that list (named pieces, live edits) keep KitLoad's 60 s
+   release. A model that was swapped out or evicted costs a file read, never a
    rebuild: its derived meshes come ready from the bake (PERF.128).
 5. A constructed room evicted from RAM or swapped out reloads from a disk level of the rooms cache in the user folder,
    not rebuilt (PERF.129).
