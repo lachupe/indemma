@@ -1052,6 +1052,17 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.793 S4b (A): a gate tower's footprint is a span laid round (city_ring.tower_spans()), the gate side's enclosure a candidate rule, the stack's rest checked inside candidates()"
+    },
+    {
+     "pattern": "TownFacades|town_facades|FACADE_",
+     "paths": [
+      "src/**/*.gd",
+      "bake/*.py",
+      "bake/*/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 C1, ADR 0402: a runtime facade layer laid its own course on the side line of 269 rooms beside the stretch owner's; a facade is a finish of the owning wall, never a separate layer"
     }
    ],
    "guards": [
