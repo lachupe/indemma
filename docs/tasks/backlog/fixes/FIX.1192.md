@@ -63,9 +63,9 @@ Implemented: ADR 0327: an unfound secret way down shows nothing (RoomExits.cover
 RoomExits.hang_when_found() hangs the lid once found); facts way.lid forbids the old path; tests/way_markers_smoke.gd (fast: one
 arrow per way up or down, Discovery on and off; nothing at an unfound secret way down's spot; found, its lid at once, lying on the
 ground under its whole footprint); door_ways_down_smoke follows the ADR. Game only: no bake needed.
-Validation: quick_gate on the branch (see the hand-over line).
+Validation: quick_gate PASSED in 68 s (3 of 3 tests, python 6 modules); by name: way_markers_smoke ok (28 checks; red on main: the WayCover slab), door_ways_down_smoke ok (30 checks, map tier). Probe of the user rooms on today's bake: <storage>/ticket-analysis-1216/way-1192.md.
 Next action: new tickets for (1) a secret side's cover cut from its face's own wall, no plain block (FIX.794's drawer, bake
 cover_of() + WayObject.cover_node()/leaf_node()), (2) a pier's way down a ladder beside the deck, not stairs through it (bake,
 WayRules.lean(), ADR 0228). Acceptance items 1 (census over the release world), 2 (hatches on uneven land: FIX.1092) and 4 (the
 user's rooms) are not all covered here.
-Blockers / unverified: the in-game probe of the user's rooms (<storage>/tmp/w1192/probe_ways.gd) waited behind a package.
+Blockers / unverified: pictures of the user's rooms (none taken: workers do not capture).
