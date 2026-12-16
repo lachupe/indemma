@@ -105,3 +105,240 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
     if cover:
         faults["coverage"] = cover
     return faults
+
+
+def _inside(pt, rect, tol=1e-6) -> bool:
+    return rect[0] - tol <= pt[0] <= rect[1] + tol and rect[2] - tol <= pt[1] <= rect[3] + tol
+
+
+def door_faults(doc: dict) -> list[str]:
+    out = []
+    depth = doc["inputs"]["wall_depth"]
+    for d in doc["doors"]:
+        c0, c1 = d["clear"]
+        env = d["envelope"]
+        states = d["states"]
+        closed = states["closed"]["corners"]
+        ts = sorted(p[0] for p in closed)
+        if ts[0] > c0 + 1e-6 or ts[-1] < c1 - 1e-6:
+            out.append(f"{d['key']}: the closed leaf does not cover the opening")
+        for name, row in states.items():
+            for p in row["corners"]:
+                if not d["hidden"] and not _inside(p, env):
+                    out.append(f"{d['key']}: {name} leaf corner {p} leaves the swing envelope")
+        open_ = states["open"]["corners"]
+        lo, hi = min(p[0] for p in open_), max(p[0] for p in open_)
+        if not d["hidden"] and (hi > c0 + 1e-6 and lo < c1 - 1e-6):
+            out.append(f"{d['key']}: the open leaf stands in the passage")
+        if states["return"]["angle"] != states["opening"]["angle"] or DOOR_CYCLE[-1] != "closed":
+            out.append(f"{d['key']}: the return does not retrace the opening to closed")
+        a, b, z0, z1 = d["approach_swing"]
+        if not d["hidden"] and min(z1, env[3]) - max(z0, env[2]) > 1e-6:
+            out.append(f"{d['key']}: the swing-side approach stands in the swing")
+        a, b, z0, z1 = d["approach_other"]
+        if min(z1, env[3]) - max(z0, env[2]) > 1e-6 and abs(z1 - z0) > 0:
+            out.append(f"{d['key']}: the far-side approach stands in the swing")
+        if d["swing"] < 0 and env[3] > (0.0 if d["hidden"] else -depth) + 1e-6:
+            out.append(f"{d['key']}: the swing crosses to the other face")
+    return out
+
+
+DOOR_CYCLE = ("closed", "opening", "open", "return", "closed")
+
+
+def face_cover(doc: dict, run: str, roles=("exterior", "interior", "frame", "solid", "leaf")) -> set:
+    cells = set()
+    for p in doc["placements"]:
+        if p["source"].get("run") != run and not p["key"].startswith(run + "/"):
+            continue
+        if p["role"] not in roles or p["shape"] != "box":
+            continue
+        cells.add((p["part"] if p["part"] not in ("secret_panel", "secret_leaf") else "wall", tuple(p["origin"]),
+                   tuple(p["size"]), p["role"] if p["role"] != "leaf" else "interior"))
+    return cells
+
+
+def face_samples(doc: dict, run: str, step: float = 0.25) -> set:
+    line = next(r for r in doc["runs"] if r["key"] == run)
+    boxes = [aabb(p) for p in doc["placements"] if p["role"] in ("exterior", "interior", "frame", "solid", "leaf")
+             and (p["source"].get("run") == run or p["key"].startswith(run + "/")) and aabb(p) is not None]
+    sx, sy, sz = line["start"]
+    ex, _, ez = line["end"]
+    length = line["length"]
+    ux, uz = (ex - sx) / length, (ez - sz) / length
+    nx, nz = -uz, ux
+    hits = set()
+    n = int(length / step)
+    for i in range(n):
+        t = (i + 0.5) * step
+        for depth in (-0.15, -0.65):
+            x, z = sx + ux * t - nx * depth, sz + uz * t - nz * depth
+            for j in range(int(line["top"] - line["base"]) * 4):
+                y = line["base"] + (j + 0.5) * 0.25
+                if any(b[0][0] <= x <= b[1][0] and b[0][1] <= y <= b[1][1] and b[0][2] <= z <= b[1][2] for b in boxes):
+                    hits.add((round(t, 3), round(y, 3), depth))
+    return hits
+
+
+def field_height(f: dict, x: float, z: float) -> float:
+    v = z if f["axis"] == "x" else x
+    return f["ridge_y"] - abs(v - f["ridge"]) * f["tan"]
+
+
+def roof_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
+    out = []
+    roof = doc["roof"]
+    fields = roof["fields"]
+    rooms = doc["rooms"]
+    top = {}
+    for r in rooms:
+        x0, z0, x1, z1 = r["rect"]
+        i = 0
+        while x0 + (i + 0.5) * step < x1:
+            j = 0
+            while z0 + (j + 0.5) * step < z1:
+                key = (round(x0 + (i + 0.5) * step, 3), round(z0 + (j + 0.5) * step, 3))
+                top[key] = max(top.get(key, 0), r["storey"] + 1)
+                j += 1
+            i += 1
+    for (x, z), h in top.items():
+        over = [f for f in fields if f["height"] == h and f["plan"][0] <= x < f["plan"][1] and f["plan"][2] <= z < f["plan"][3]]
+        if len(over) != 1:
+            out.append(f"({x}, {z}) at height {h} lies under {len(over)} roof fields")
+    eave = doc["inputs"]["stand_ins"]["roof"]["eave"]
+    for x0, z0, x1, z1 in doc["holes"]:
+        x, z = x0 + eave + 0.01, z0 + eave + 0.01
+        while x < x1 - eave:
+            z = z0 + eave + 0.01
+            while z < z1 - eave:
+                if any(f["plan"][0] < x < f["plan"][1] and f["plan"][2] < z < f["plan"][3] for f in fields):
+                    out.append(f"the hole at ({x:.2f}, {z:.2f}) is roofed")
+                z += step
+            x += step
+    return out
+
+
+def seam_faults(doc: dict) -> list[str]:
+    out = []
+    roof = doc["roof"]
+    lines = set()
+    for r in doc["rooms"]:
+        x0, z0, x1, z1 = r["rect"]
+        lines |= {x0, x1} if roof["axis"] == "x" else {-z0, -z1}
+    for f in roof["fields"]:
+        rng = next(r for r in roof["ranges"] if r["key"] == f["range"])
+        for u in f["u"]:
+            if rng["u"][0] < u < rng["u"][1] and any(abs(u - c) < 1e-6 for c in lines):
+                out.append(f"{f['key']} ends on the internal room boundary {u:g}")
+    for g in roof["gables"]:
+        rng = next(r for r in roof["ranges"] if r["key"] == g["range"])
+        if rng["ends"][0 if abs(g["at"] - rng["u"][0]) < 1e-9 else 1] not in ("free", "lower"):
+            out.append(f"{g['key']} stands on an internal boundary")
+    return out
+
+
+def valley_faults(doc: dict) -> list[str]:
+    return [f"{v['key']} has no outlet" for v in doc["roof"]["valleys"] if not any(o["open"] for o in v["outlets"])]
+
+
+def seat_faults(doc: dict) -> list[str]:
+    out = []
+    for f in doc["roof"]["fields"]:
+        x0, x1, z0, z1 = f["plan"]
+        edge = f["edge_at"]
+        mid_u = (f["u"][0] + f["u"][1]) / 2
+        x, z = (mid_u, edge) if f["axis"] == "x" else (edge, -mid_u)
+        if abs(field_height(f, x, z) - f["top"]) > JOINT_TOLERANCE:
+            out.append(f"{f['key']}: underside {field_height(f, x, z):.4f} at the wall line, wall top {f['top']}")
+        p = next(p for p in doc["placements"] if p["key"] == f["key"])
+        drawn = box_underside(p, doc, x, z)
+        if drawn is not None and abs(drawn - field_height(f, x, z) - doc["inputs"]["floor"]) > 0.01:
+            out.append(f"{f['key']}: drawn underside {drawn:.4f} differs from the field {field_height(f, x, z):.4f}")
+    for g in doc["roof"]["gables"]:
+        p = next(p for p in doc["placements"] if p["key"] == g["key"])
+        base = p["local"]["origin"][1] - p["size"][1] / 2
+        if abs(base - g["base"]) > JOINT_TOLERANCE:
+            out.append(f"{g['key']}: gable base {base} is not the wall top {g['base']}")
+    return out
+
+
+def box_underside(p: dict, doc: dict, x: float, z: float) -> float | None:
+    ox, oy, oz = p["local"]["origin"]
+    yaw, pitch = math.radians(p["local"]["yaw"]), math.radians(p["local"]["pitch"])
+    sx, sy, sz = p["size"]
+    fwd = (math.sin(yaw) * math.cos(pitch), -math.sin(pitch), math.cos(yaw) * math.cos(pitch))
+    up = (math.sin(yaw) * math.sin(pitch), math.cos(pitch), math.cos(yaw) * math.sin(pitch))
+    bx, by, bz = ox - up[0] * sy / 2, oy - up[1] * sy / 2, oz - up[2] * sy / 2
+    if abs(up[1]) < 1e-9:
+        return None
+    return by - (up[0] * (x - bx) + up[2] * (z - bz)) / up[1] + doc["inputs"]["floor"]
+
+
+def clash_faults(doc: dict, step: float = 1.0) -> list[str]:
+    out = []
+    fields = doc["roof"]["fields"]
+    thick = doc["inputs"]["stand_ins"]["roof"]["thick"]
+    for i, a in enumerate(fields):
+        for b in fields[i + 1:]:
+            x0, x1 = max(a["plan"][0], b["plan"][0]), min(a["plan"][1], b["plan"][1])
+            z0, z1 = max(a["plan"][2], b["plan"][2]), min(a["plan"][3], b["plan"][3])
+            if x1 - x0 <= 1e-6 or z1 - z0 <= 1e-6:
+                continue
+            if a["height"] == b["height"]:
+                out.append(f"{a['key']} and {b['key']} overlap in plan")
+                continue
+            hi, lo = (a, b) if a["height"] > b["height"] else (b, a)
+            for x in (x0 + 0.01, (x0 + x1) / 2, x1 - 0.01):
+                for z in (z0 + 0.01, (z0 + z1) / 2, z1 - 0.01):
+                    top = field_height(lo, x, z) + thick / math.cos(math.atan(lo["tan"]))
+                    if field_height(hi, x, z) < top - 1e-6:
+                        out.append(f"{hi['key']} cuts {lo['key']} at ({x:.2f}, {z:.2f})")
+    return out
+
+
+def absent_storey_faults(doc: dict) -> list[str]:
+    out = []
+    real = {(r["storey"], tuple(r["rect"])) for r in doc["rooms"] if not r["decorative"]}
+    storeys = {r["storey"] for r in doc["rooms"] if not r["decorative"]}
+    for p in doc["placements"]:
+        if p["role"] in ("interior", "furnishing") or p["part"] == "floor":
+            if p["storey"] not in storeys:
+                out.append(f"{p['key']} stands at storey {p['storey']} which has no room")
+    return out
+
+
+def group_faults(doc: dict) -> list[str]:
+    keys = {p["key"]: p for p in doc["placements"]}
+    out = []
+    for p in doc["placements"]:
+        if p["parent"]:
+            parent = keys.get(p["parent"])
+            if parent is None:
+                out.append(f"{p['key']}: parent {p['parent']} is missing")
+            elif parent["group"] != p["group"]:
+                out.append(f"{p['key']}: group {p['group']!r} differs from its parent's {parent['group']!r}")
+    return out
+
+
+def visible(doc: dict, viewer: int | None) -> set[str]:
+    if viewer is None:
+        return {p["key"] for p in doc["placements"]}
+    return {p["key"] for p in doc["placements"] if p["group"] != "lid" and p["storey"] <= viewer}
+
+
+def footing_faults(doc: dict) -> list[str]:
+    out = []
+    slope, floor = doc["inputs"]["slope"], doc["inputs"]["floor"]
+    course = 0.5
+    for p in doc["placements"]:
+        if p["part"] != "footing":
+            continue
+        lo, hi = aabb(p)
+        px = doc["pivot_local"][0]
+        ground_min = min(slope * (lo[0] + px), slope * (hi[0] + px)) if doc["heading"] == 0 else None
+        if ground_min is not None and lo[1] > ground_min + 1e-6:
+            out.append(f"{p['key']}: bottom {lo[1]:.3f} floats over ground {ground_min:.3f}")
+        steps = (floor - 0.3 - lo[1]) / course
+        if abs(steps - round(steps)) > 1e-6:
+            out.append(f"{p['key']}: bottom {lo[1]:.3f} is not a whole course below the floor")
+    return out

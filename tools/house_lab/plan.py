@@ -154,7 +154,8 @@ def _door_rows(b: Builder, line: Line, seg: Segment, door: Door, base: float, st
     return {"key": key, "run": line.name, "source": door.source, "hidden": door.hidden, "swing": s, "hinge": door.hinge,
             "clear": [c0, c1], "head": head, "base": base, "face": zf, "states": states, "envelope": envelope,
             "approach_swing": [c0, c1, min(near), max(near)], "approach_other": [c0, c1, min(far), max(far)],
-            "state": state}
+            "state": state, "exterior": line.kind == "exterior",
+            "foot": b.world(*_xyz(b.run_point(line, mid, 0.0), base))}
 
 
 def _leaf(b: Builder, line: Line, row: dict, storey: int) -> None:

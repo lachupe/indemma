@@ -75,12 +75,18 @@ def derive_ranges(rooms: list[Room], axis: str, span: Fraction) -> tuple[Frame, 
         vs.add(t)
         t += span
     us, vs = sorted(us), sorted(vs)
-    out: list[Range] = []
+    bands: list[list] = []
     for v0, v1 in zip(vs, vs[1:]):
         vm = (v0 + v1) / 2
+        profile = tuple(_height_at(rooms, frame, (u0 + u1) / 2, vm) for u0, u1 in zip(us, us[1:]))
+        if bands and bands[-1][2] == profile and v1 - bands[-1][0] <= span and (v0 - lo) % span != 0:
+            bands[-1][1] = v1
+        else:
+            bands.append([v0, v1, profile])
+    out: list[Range] = []
+    for v0, v1, profile in bands:
         cur: Range | None = None
-        for u0, u1 in zip(us, us[1:]):
-            h = _height_at(rooms, frame, (u0 + u1) / 2, vm)
+        for (u0, u1), h in zip(zip(us, us[1:]), profile):
             if cur is not None and h == cur.height and cur.u1 == u0:
                 cur.u1 = u1
                 continue
