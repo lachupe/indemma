@@ -1,14 +1,12 @@
 ---
 id: "PERF.78"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "e794013a0ab9 2026-12-11"
-stage: "shots"
-stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.78 — Cave shell: tasks read back from the piece store, and the largest tasks split
@@ -75,3 +73,7 @@ again at every run from the given records (taken(), the one reader take_in uses 
 (way_walls.json), never read back from the ways.json.gz it rewrites; world_bake hands --ways to the shell. Rule test: the step run twice
 on one folder writes the same bytes and reads every task back (red before: a-dark-tunnel-2's second run baked 12 of 12 again and wrote
 other bytes).
+
+## Closure on 2026-12-16
+
+The landed shell split and corrected way inputs (e794013a0ab9) passed test_cave_shell_store and test_cave_shell_rerun against b6427c749a. Cold and warm files matched and every task was reused with zero baked on replay. The same-folder case passed separately with the shipped way records. The test harness warned about unclosed readers. The recorded full comparison above reused all 4,883 tasks and explains the slow whole-storey meshes. The December 15 perf791215 cold and warm release pair verified the manifest. The warm release reused the entire step, so the task counts come from the direct comparison. The later queue791215a step 7k log still reports slow tiles and openings. The timing exception remains relevant for the whole-storey distance field and individual hidden patches.

@@ -1,15 +1,12 @@
 ---
 id: "FIX.1147"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0fc5d52c029f 2026-12-15"
-stage: "shots"
-branch: "fix/ux-review-dec14"
-stage_note: "landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1147 — Inset the pre-game controls and dismiss Start-up details when opening Settings
@@ -34,3 +31,9 @@ start_screen_smoke, login_dialog_smoke and an offline 1920×1080 capture with th
 The user's startup screenshot showed Settings touching the frame and Details covering Settings.
 The shorter buttons had one pixel above and five below. Use the tallest visible control to size
 the row, then pad its bounds. Observe the Settings window opening so all entry points dismiss Details.
+
+## Closure on 2026-12-16
+
+0fc5d52c02 sized the row from its tallest control and dismissed Details on Settings open. Startup controls were inspected at three display sizes.
+
+The user approved the UI branch on December 15 and the architecture review cleared it (board 481eba5c76f5). The branch landed through 07dc78d882. This legacy closure uses the recorded checks and branch approval under ADR 0370. No new screenshot verdict or individual acceptance is implied. File a recurrence if the symptom returns.

@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 4, package 0, baking 0, shots 146, live 14, user 0 (165 in flight).
+Counts: fixing 1, gate 4, package 0, baking 0, shots 134, live 6, user 0 (145 in flight).
 
 ## fixing (1) — a worker is on it
 
@@ -25,7 +25,7 @@ none
 
 none
 
-## shots (146) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (134) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1090](../../docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mi… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -101,8 +101,6 @@ none
 - [MAPEDIT.1441](../../docs/tasks/backlog/mapedits/MAPEDIT.1441.md) holding torch in a very wrong way (needs-verification, P1) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1442](../../docs/tasks/backlog/mapedits/MAPEDIT.1442.md) UX improve the info side of the chars. Most of the info above is alre… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.64](../../docs/tasks/backlog/perf/PERF.64.md) Input to send and game output to screen: measured, and never more tha… (needs-verification, P1) — perf/64-input-output-delay — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [PERF.78](../../docs/tasks/backlog/perf/PERF.78.md) Cave shell: tasks read back from the piece store, and the largest tas… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [PERF.93](../../docs/tasks/backlog/perf/PERF.93.md) A failed release bake resumes at its failed step (needs-verification, P1) — feat/bake-resume — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.116](../../docs/tasks/backlog/perf/PERF.116.md) Show recent command and output delays alongside frame and streaming a… (needs-verification, P1) — perf/play-delays — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FEAT.434](../../docs/tasks/backlog/features/FEAT.434.md) Inventory and character sheet laid out by task (dialogs review page 4) (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.456](../../docs/tasks/backlog/features/FEAT.456.md) One line engine: recognise MUME's messages, the player's rules (#acti… (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -140,18 +138,8 @@ none
 - [FIX.1114](../../docs/tasks/backlog/fixes/FIX.1114.md) Third person: the camera follows the mouse by default (needs-verification, P2) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1115](../../docs/tasks/backlog/fixes/FIX.1115.md) World smokes leak the session (SessionController and its peers) at ex… (needs-verification, P2) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1122](../../docs/tasks/backlog/fixes/FIX.1122.md) Settings: the keys section kept nothing after FIX.1113; settings_sect… (needs-verification, P2) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.1145](../../docs/tasks/backlog/fixes/FIX.1145.md) Keep reader content and communication replies tied to the visible sel… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.1146](../../docs/tasks/backlog/fixes/FIX.1146.md) Keep in-game windows off the visible action and status rows (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.1147](../../docs/tasks/backlog/fixes/FIX.1147.md) Inset the pre-game controls and dismiss Start-up details when opening… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.1148](../../docs/tasks/backlog/fixes/FIX.1148.md) Include creature models used by room props in the loading stand-in ca… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.1149](../../docs/tasks/backlog/fixes/FIX.1149.md) Exercise the current layout loading steps in the Start-up monitor smo… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.1150](../../docs/tasks/backlog/fixes/FIX.1150.md) Refresh framed buttons with the active palette and keep reopened dial… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.1151](../../docs/tasks/backlog/fixes/FIX.1151.md) Keep combat notices readable and correctly targeted during bursts (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.1152](../../docs/tasks/backlog/fixes/FIX.1152.md) Keep window commands, delayed MUD replies and paging tied to the requ… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.1153](../../docs/tasks/backlog/fixes/FIX.1153.md) Keep tall profile forms inside the available window on compact displa… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1162](../../docs/tasks/backlog/fixes/FIX.1162.md) Sound: Finish failed sound loads and bound command playback (needs-verification, P2) — fix/sound-assets-dec15 — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1163](../../docs/tasks/backlog/fixes/FIX.1163.md) Sound: Keep authored bearings and use consistent room audibility (needs-verification, P2) — fix/sound-space-dec15 — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
-- [FIX.1165](../../docs/tasks/backlog/fixes/FIX.1165.md) Sound: Tear down audio fixtures before their map contexts (needs-verification, P2) — fix/sound-assets-dec15 — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.392](../../docs/tasks/backlog/mapedits/MAPEDIT.392.md) east is small village, needs some proper handling (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.452](../../docs/tasks/backlog/mapedits/MAPEDIT.452.md) east is still looking absolutelly impossible to traverse and yet ther… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.877](../../docs/tasks/backlog/mapedits/MAPEDIT.877.md) probably double. The room is completelly covered by trees, which do n… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -174,22 +162,14 @@ none
 - [FIX.949](../../docs/tasks/backlog/fixes/FIX.949.md) No closing piece in a door's opening: empty the door-opening ratchet (needs-verification, P3) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.990](../../docs/tasks/backlog/fixes/FIX.990.md) Piece store: drop kinds no step owns (needs-verification, P3) — fix/990-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
-## live (14) — awaiting a scenario, measurement, live check, review or user decision
+## live (6) — awaiting a scenario, measurement, live check, review or user decision
 
-- [FEAT.631](../../docs/tasks/backlog/features/FEAT.631.md) Coordinator checks disk space, cleans idle disposable files and repor… (needs-verification, P1) — feat/coordinator-disk-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.631
 - [FIX.1158](../../docs/tasks/backlog/fixes/FIX.1158.md) Sound: keep the caster and target distinct for incoming spell directi… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 - [FIX.1159](../../docs/tasks/backlog/fixes/FIX.1159.md) Sound: Protect tells and alerts from inaudible or lower priority effe… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
-- [PERF.119](../../docs/tasks/backlog/perf/PERF.119.md) Keep the worker quick gate near one minute and route broader tests to… (needs-verification, P1) — perf/one-minute-gate — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare PERF.119
 - [FEAT.625](../../docs/tasks/backlog/features/FEAT.625.md) Lighting and shadows — reconcile atmosphere, terrain, bounce light an… (needs-verification, P2) — feat/advanced-lighting — Coordinator · scenario · Switch presets and independent effects in Graphics, reopen and check active values, costs and dependencies.
 - [FEAT.626](../../docs/tasks/backlog/features/FEAT.626.md) Living atlas trial — preserve 3D relief and paint regional terrain be… (needs-verification, P2) — feat/atlas-terrain-dec15 — Coordinator · scenario · Atlas Off and Auto persist and respond live without changing overlays
-- [FEAT.635](../../docs/tasks/backlog/features/FEAT.635.md) Separate unmerged branch activity and dirty worktrees from landing re… (needs-verification, P2) — feat/board-branch-activity — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.635
-- [FEAT.636](../../docs/tasks/backlog/features/FEAT.636.md) Editable account allowances for worker dispatch (needs-verification, P2) — feat/worker-allowances — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.636
-- [FEAT.637](../../docs/tasks/backlog/features/FEAT.637.md) Editable nicknames for Arch worker accounts (needs-verification, P2) — feat/account-names — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.637
-- [FEAT.638](../../docs/tasks/backlog/features/FEAT.638.md) Make managed worker token caps opt-in (needs-verification, P2) — feat/optional-worker-budget — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.638
 - [FIX.1161](../../docs/tasks/backlog/fixes/FIX.1161.md) Sound: Trigger spell touches from confirmed outcomes and reset the mix (needs-verification, P2) — fix/sound-touch-dec15 — Sound lead to check tell clarity during black breath and baseline after reconnect in play. Darkness and hold need upstream confirmed outcomes.
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
-- [FIX.1171](../../docs/tasks/backlog/fixes/FIX.1171.md) Prevent import cache cleanup from interrupting active landing bakes (needs-verification, P2) — fix/cache-bake-guard-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FIX.1171
-- [FIX.1175](../../docs/tasks/backlog/fixes/FIX.1175.md) Show actionable landing requests and current Godot slot use on the bo… (needs-verification, P2) — fix/board-landing-waits — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FIX.1175
 
 ## user (0) — waiting for the user's own check
 

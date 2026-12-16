@@ -1,15 +1,12 @@
 ---
 id: "FIX.1148"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "7d4601d88117 2026-12-15"
-stage: "shots"
-branch: "fix/ux-review-dec14"
-stage_note: "landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1148 — Include creature models used by room props in the loading stand-in catalogue
@@ -34,3 +31,9 @@ The folder scan skips creatures. The static horse comes through NatureKit and Ki
 animated creatures. The audit failed only for that horse. Read the actual piece catalogues as
 well as the folders. Regeneration also applies the existing gem rule to the broken arch fragment.
 The horse now produces one surface with the source model's bounds.
+
+## Closure on 2026-12-16
+
+7d4601d881 added explicit catalogue paths to the folder scan. Only the stationary horse failed before regeneration. Stand-in checks passed and KitLoad returned one fitted surface. Packaged installation remains untested.
+
+The user approved the UI branch on December 15 and the architecture review cleared it (board 481eba5c76f5). The branch landed through 07dc78d882. This legacy closure uses the recorded checks and branch approval under ADR 0370. No new screenshot verdict or individual acceptance is implied. File a recurrence if the symptom returns.

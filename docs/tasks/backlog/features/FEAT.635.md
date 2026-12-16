@@ -1,7 +1,7 @@
 ---
 id: "FEAT.635"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,9 +14,7 @@ implementers: ["01a27bd1-c990-7730-b2b5-88691f389d0b"]
 landed: "1c495444867f 2026-12-16"
 proven: "f9273e419899 2026-12-16 test_status_board.py,test_status_page.py"
 proof_landing: "1c495444867f 2026-12-16"
-stage: "live"
-branch: "feat/board-branch-activity"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.635"
+review: {"reviewer": "01a27c44-7c4f-7d33-bce9-6315c878f92b", "model": "GPT-6", "day": "2026-12-16", "scope": "a412738078eb8902712965d146d143b5a9fdb04f9fd8354ff279f91cabcd6801", "topic": {}, "checks": {"ticket-1": ["pass", "branch_activity keys by name and SHA. Live Landings grouped feat/topic-activity c10a59eabe as origin and local together with FEAT.639. Page fixtures cover quiet and divergent tips."], "ticket-2": ["pass", "Live machine filtering reads tracked dirty worktrees independently of branch membership. Stale snapshot tests passed."], "ticket-3": ["pass", "Activity rendering escapes values and leaves landing_requests untouched. Page isolation tests passed."], "fast_check": ["pass", "test_status_board and test_status_page passed including branch activity."], "deep_check": ["pass", "Rendered Landings listed active tips while Waiting was empty. Verified local and remote grouping separately from requests."], "test": ["pass", "Recent, quiet and dirty groups are separate in branch_activity and the page tests."], "regression": ["pass", "Reviewed 1c49544486 and caller. A mismatched event SHA cannot refresh a divergent tip. Local branches never enter the origin request lookup."]}}
 ---
 
 # FEAT.635 — Separate unmerged branch activity and dirty worktrees from landing requests
@@ -37,3 +35,13 @@ Run tests/test_status_board.py and tests/test_status_page.py. Compare the live l
 ## Decisions and evidence
 
 Use the existing board silence threshold and only the server checkout's local branches. A recent commit or event shows activity, not an assignment. A dirty checkout is evidence to inspect before cleanup.
+
+## Independent review 2026-12-16 · 1c495444867f 2026-12-16 · GPT-6 · 01a27c44-7c4f-7d33-bce9-6315c878f92b
+
+- ticket-1 pass · branch_activity keys by name and SHA. Live Landings grouped feat/topic-activity c10a59eabe as origin and local together with FEAT.639. Page fixtures cover quiet and divergent tips.
+- ticket-2 pass · Live machine filtering reads tracked dirty worktrees independently of branch membership. Stale snapshot tests passed.
+- ticket-3 pass · Activity rendering escapes values and leaves landing_requests untouched. Page isolation tests passed.
+- fast_check pass · test_status_board and test_status_page passed including branch activity.
+- deep_check pass · Rendered Landings listed active tips while Waiting was empty. Verified local and remote grouping separately from requests.
+- test pass · Recent, quiet and dirty groups are separate in branch_activity and the page tests.
+- regression pass · Reviewed 1c49544486 and caller. A mismatched event SHA cannot refresh a divergent tip. Local branches never enter the origin request lookup.

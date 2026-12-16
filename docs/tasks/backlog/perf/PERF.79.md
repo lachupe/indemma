@@ -326,3 +326,7 @@ queue-extra-inputs and queue-extra-check. The first well comparison used an unse
 resumed that comparison with the actual private map. Timings and source probes are in
 `<storage>/bake-split/queue-restart/conversion/evidence.md`. These tests do not establish local scope for a
 terrain change, a raw map block edit or a move that changes frame membership.
+
+## Remaining verification on 2026-12-16
+
+The 28 s unchanged replay and verifier-only check above cover perf791215. The subsequent queue791215a release at 26c9609cd4 resumed from 6w and verified successfully. That tests restart, not an unchanged run of the integrated queue. After the bake pause, compare the integrated cold and unchanged receipts including Land and World, and inspect declared-read warnings in both attempts. See board handover fdd11f9d8bde and <storage>/bake-split/queue-restart/conversion/evidence.md.

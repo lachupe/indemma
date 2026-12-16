@@ -1,7 +1,7 @@
 ---
 id: "PERF.110"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -42,3 +42,7 @@ the same hashes. tests/test_edges_per_room.py: a pooled whole run equals the run
 Next action: land with the batch; the release bake confirms the time.
 Blockers / unverified: every builtins.id audit event (deepcopy, id() keys) runs the read recording's Python hook under a step record;
 not measured alone, a ticket if it shows.
+
+## Closure on 2026-12-16
+
+cd3b3eb2f8 parallelized the cold edge calculation. The recorded 139.7 s empty-step comparison preserved all 343,251 hashes and the compressed edge file. The cold release in <storage>/packages/perf791215/land.log took 98 s for step 3, below the 180 s target. The unchanged replay took 1 s. The separate audit hook cost does not affect the acceptance threshold.
