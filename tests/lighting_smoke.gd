@@ -754,8 +754,11 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	FeatureWarm.seen.clear()
 	lighting.refresh_lighting()
 	var pending: bool = lighting.feature_warm != null and lighting.feature_warm.running()
-	check(not pending or (not lighting.environment.ssao_enabled and not lighting.environment.ssr_enabled
-		and lighting.environment.glow_enabled), "PERF.132: a feature not compiled yet stays off, the rest applies at once")
+	var compiling: bool = RenderPath.method() != "forward_plus" or pending
+	check(compiling and not lighting.environment.ssao_enabled and not lighting.environment.ssr_enabled
+		and lighting.environment.glow_enabled, "PERF.132: a feature not compiled yet stays off while FeatureWarm compiles it, the rest applies at once")
+	check(RenderPath.method() != "forward_plus" or str(lighting.feature_notes().get("ssao", "")).begins_with("Compiling"),
+		"PERF.132: the Graphics dialog's SSAO row says it is compiling")
 	var waited: int = 0
 	while lighting.feature_warm != null and lighting.feature_warm.running() and waited < 600:
 		await process_frame

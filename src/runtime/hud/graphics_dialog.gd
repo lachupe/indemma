@@ -68,6 +68,8 @@ var row_box := VBoxContainer.new()
 var close_button := Button.new()
 var pickers: Dictionary[String, OptionButton] = {}
 var notes: Dictionary[String, Label] = {}
+var feature_notes: Callable
+var _feature_timer := Timer.new()
 var setting_rows: Dictionary[String, SettingsWindow.Row] = {}
 const RESTART_ROWS: PackedStringArray = ["renderer", "textures", "characters", "full_textures", "warm"]
 var running: Dictionary[String, Variant] = {}
@@ -79,6 +81,9 @@ var on_close: Callable
 var _head: HBoxContainer
 
 func _init() -> void:
+	_feature_timer.wait_time = 1.0
+	_feature_timer.timeout.connect(show_feature_notes)
+	add_child(_feature_timer)
 	name = "GraphicsDialog"
 	visible = false
 	WindowPlace.fit(self, &"list")
@@ -329,6 +334,19 @@ func fill_lighting(method: String = RenderPath.method()) -> void:
 		setting_rows[row].set_enabled(active)
 		pickers[row].disabled = not active
 		notes[row].text = noted(LIGHTING_NOTES[row], LIGHTING_TAILS[row]) if forward else NOTE_LIGHTING_OTHER
+	show_feature_notes()
+
+func show_feature_notes() -> void:
+	var said: Dictionary = feature_notes.call() if feature_notes.is_valid() else {}
+	for row: String in said:
+		if notes.has(row):
+			notes[row].text = str(said[row])
+	var compiling: bool = said.values().any(func(each: Variant) -> bool: return str(each).begins_with("Compiling"))
+	if compiling and _feature_timer.is_stopped() and _feature_timer.is_inside_tree():
+		_feature_timer.start()
+	elif not compiling and not _feature_timer.is_stopped():
+		_feature_timer.stop()
+		fill_lighting()
 
 func fill(key: String, items: Array, names: Array, chosen: Variant) -> void:
 	var picker: OptionButton = pickers[key]
@@ -356,6 +374,7 @@ func picked(key: String, index: int) -> void:
 	if key in GraphicsSettings.LIGHTING_ROWS:
 		GraphicsSettings.write_lighting(key, value, path)
 		lighting_chosen.emit()
+		show_feature_notes()
 		said.emit("%s: %s" % [LIGHTING_NAMES[key], pickers[key].get_item_text(index)])
 		refresh()
 		return
@@ -448,6 +467,7 @@ func picked(key: String, index: int) -> void:
 			GraphicsSettings.write_atmosphere(str(value), path)
 			said.emit("Atmosphere: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
 			lighting_chosen.emit()
+			show_feature_notes()
 		"clouds":
 			GraphicsSettings.write_sky_clouds(str(value), path)
 			said.emit("Sky clouds: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
@@ -455,6 +475,7 @@ func picked(key: String, index: int) -> void:
 			GraphicsSettings.write_land_light(str(value), path)
 			said.emit("Terrain lighting: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
 			lighting_chosen.emit()
+			show_feature_notes()
 		"water":
 			GraphicsSettings.write_water(str(value), path)
 			said.emit("Water: %s" % pickers[key].get_item_text(index))
@@ -468,6 +489,7 @@ func choose_preset(name: String) -> void:
 	shadows_chosen.emit(bool(preset["shadows"]))
 	cascades_chosen.emit(int(preset["cascades"]))
 	lighting_chosen.emit()
+	show_feature_notes()
 	said.emit("Graphics: %s" % GraphicsSettings.PRESET_NAMES[name])
 
 func mark_restart() -> void:

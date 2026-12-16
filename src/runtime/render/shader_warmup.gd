@@ -1434,6 +1434,9 @@ func _advance(frame_ms: float) -> void:
 				_kicked = []
 				_mark(Stage.ATTACH, 1, true)
 		Stage.MARK:
+			if let_in_pressed and _after_mark == Stage.OPEN:
+				stage = Stage.OPEN
+				return
 			if _after_mark == Stage.REVEAL:
 				_bind_ms = maxf(_bind_ms, frame_ms)
 				if _marker_wait > 0:
@@ -1531,7 +1534,9 @@ func _advance(frame_ms: float) -> void:
 		Stage.AWAIT_VIEW:
 			pass
 		Stage.HOLD:
-			if _view_built or let_in_pressed or now - _hold_started_ms > VIEW_CAP_MS:
+			if let_in_pressed:
+				stage = Stage.OPEN
+			elif _view_built or now - _hold_started_ms > VIEW_CAP_MS:
 				capped = capped or not _view_built
 				_mark(Stage.OPEN, 2, true)
 		Stage.OPEN:
@@ -1558,9 +1563,9 @@ func _advance(frame_ms: float) -> void:
 			if _showed and frame_ms > SLOW_MS:
 				_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
 			_showed = false
-			if now < _pause_until_ms:
+			if now < _pause_until_ms and not let_in_pressed:
 				return
-			if _step_number > 0 and _step_far >= _far_own:
+			if _step_number > 0 and (_step_far >= _far_own or let_in_pressed):
 				_say_step("done", _far_own, frame_ms)
 				steps = _step_number
 				_let_go()
@@ -1752,8 +1757,13 @@ func let_in() -> void:
 	if not offers_let_in():
 		return
 	let_in_pressed = true
+	if _wait != null:
+		_wait.finish()
 	if not set_done:
 		var rest: Array[Dictionary] = []
+		for piece: Node3D in _batch + _showing:
+			if is_instance_valid(piece) and piece.has_meta(&"warm_kind"):
+				rest.append(piece.get_meta(&"warm_kind"))
 		rest.append_array(_queue)
 		rest.append_array(_later)
 		_later = rest
@@ -1972,6 +1982,7 @@ func _make_piece(kind: Dictionary) -> Node3D:
 		forget(kind)
 		return null
 	piece.visible = false
+	piece.set_meta(&"warm_kind", kind)
 	if piece.get_parent() == null:
 		_stage_root.add_child(piece)
 	piece.position = spot

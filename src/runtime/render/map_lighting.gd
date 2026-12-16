@@ -231,6 +231,19 @@ func refresh_lighting() -> void:
 		feature_warm.begin(missing, environment)
 		said.emit("Compiling shaders for %s; it switches on when they are ready." % FeatureWarm.words(missing))
 
+func feature_notes() -> Dictionary:
+	var said: Dictionary = {}
+	if feature_warm != null and feature_warm.running():
+		for group: String in feature_warm.groups():
+			for row: String in FeatureWarm.rows_of(group):
+				said[row] = "Compiling shaders · %d s; switches on when ready" % (feature_warm.elapsed_ms() / 1000)
+	var lighting: Dictionary = GraphicsSettings.live_lighting()
+	for group: String in FeatureWarm.unseen(FeatureWarm.groups_of(lighting)):
+		if group in FeatureWarm.AT_START_ONLY:
+			for row: String in FeatureWarm.rows_of(group):
+				said[row] = "Switches on after a restart: its shaders compile while the game loads"
+	return said
+
 func _apply_lighting(lighting: Dictionary) -> void:
 	FeatureWarm.see(FeatureWarm.groups_of(lighting))
 	_ambient_scale = GraphicsSettings.apply_lighting(environment, lighting)
