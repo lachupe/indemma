@@ -1,19 +1,20 @@
 ---
 id: "FIX.1003"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bake reshaping"
+owner: "unassigned"
 verification: {"scenario": "The branch's own tests and proof named in this record pass on current main"}
 topic_plan: "self"
 fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
 implementers: ["01ab0d71-576f-5153-9bbd-647eddb114b5"]
-stage: "gate"
+landed: "20c47b71bee3 2026-12-16"
+stage: "live"
 branch: "fix/1003-task-store-1216"
-assignment: {"session": "01ab0d71-576f-5153-9bbd-647eddb114b5", "machine": "archalpha", "started": "2026-12-16T15:55:02Z"}
+stage_note: "Coordinator \u00b7 scenario \u00b7 The branch's own tests and proof named in this record pass on current main"
 ---
 
 # FIX.1003 — The bake's task cache is keyed by the checkout folder: every new worktree rebuilds the cave shell
