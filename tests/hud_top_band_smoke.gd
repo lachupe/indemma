@@ -6,9 +6,8 @@ extends "res://tests/test_support.gd"
 #     the 66 × 96 one too small: its circle was only 66 across), the frame still about 96 high, the long segmented hit-point track with its
 #     figures in the middle, thin mana and moves tracks without text, the effects' row under them inside the portrait's
 #     height; unknown pools say "—", never zero; the bars draw the palette's tokens and follow a change;
-#   - the group across the top: two members as cards side by side, twenty as a roster of four columns of five filled
-#     down then across under "GROUP · 20", the group's order kept; a narrow band shows fewer and counts the rest,
-#     and a place narrower than a roster column only the count, or nothing;
+#   - the group across the top as GroupView arranges it: two members as core cards side by side, twenty as core
+#     cards then small bars with the rest counted on a chip, nothing past a narrow place;
 #   - the portrait's picture (the catalogue, assets/ui/avatars/index.json): a profile with no choice keeps the
 #     silhouette, a saved choice shows in the circle, a group member's MUME words (race, sex, class) find one.
 #
@@ -64,71 +63,55 @@ func run() -> void:
 	check(frame.hp.fill_colour().is_equal_approx(UiTheme.colour(UiTheme.DEFAULT, &"hp")), "and back")
 	frame.queue_free()
 
-	# -- The group across the top --
 	var state := GroupState.new()
 	root.add_child(state)
 	var group := GroupFrames.new()
-	group.across = true
 	root.add_child(group)
 	group.watch(state)
-	group.place(Vector2(400.0, 20.0), 700.0, 200.0, 66.0)
+	group.place(Vector2(400.0, 20.0), 700.0, 200.0)
 	state.receive(Protocol.GROUP_SET, [you(), ally(10, "Elda"), ally(11, "Borin")])
 	group.refresh()
 	await process_frame
 	var elda: Control = group.item_of(10)
 	var borin: Control = group.item_of(11)
-	check(group.kind_of(10) == GroupFrames.Kind.CARD and group.kind_of(11) == GroupFrames.Kind.CARD, "two members are cards")
+	check(group.tier_of(10) == GroupView.CORE and group.tier_of(11) == GroupView.CORE, "two members are core cards")
 	check(elda != null and borin != null and is_equal_approx(elda.position.y, borin.position.y) and borin.position.x > elda.get_rect().end.x,
 		"side by side, in the group's order")
 	check(group.size.x <= 700.0 + 0.5, "inside the band: %.0f" % group.size.x)
-	var card_face: Vector2 = (elda as GroupFrames.CardFrame).portrait.size
+	var card_face: Vector2 = (elda as GroupFrames.CoreCard).portrait.size
 	check(card_face.x >= 48.0 and is_equal_approx(card_face.x, card_face.y)
-		and (elda as GroupFrames.CardFrame).portrait.get_rect().end.y <= elda.size.y,
-		"a card's portrait is a square of at least 48 (it was a 32 px circle), inside the card: %s" % card_face)
+		and (elda as GroupFrames.CoreCard).portrait.get_rect().end.y <= elda.size.y,
+		"a card's portrait is a square of at least 48, inside the card: %s" % card_face)
 	var list: Array = [you()]
 	for index: int in range(20):
 		list.append(ally(20 + index, "Member%d" % index))
 	state.receive(Protocol.GROUP_SET, list)
-	group.place(Vector2(400.0, 20.0), 560.0, 200.0, 66.0)
+	group.place(Vector2(400.0, 20.0), 1100.0, 260.0)
 	await process_frame
-	check(group.shown.size() == 20 and group.left_out == 0 and group.kind_of(20) == GroupFrames.Kind.ROSTER,
-		"twenty as a roster, all shown: %d shown, %d left out" % [group.shown.size(), group.left_out])
+	var shown_most: int = int(group.view.settings()["most_shown"])
+	check(group.shown.size() <= shown_most and group.left_out == 20 - group.shown.size() and group.more != null
+		and group.more.words == "+%d" % group.left_out,
+		"twenty: no more shown than most shown, the rest counted: %d shown, %s" % [group.shown.size(), group.more.words if group.more else ""])
 	var first: Control = group.item_of(20)
-	var fifth: Control = group.item_of(24)
-	var sixth: Control = group.item_of(25)
-	var last: Control = group.item_of(39)
-	check(is_equal_approx(first.position.x, fifth.position.x) and fifth.position.y > first.position.y
-		and sixth.position.x > first.position.x and is_equal_approx(sixth.position.y, first.position.y),
-		"columns of five, filled down then across")
-	check(is_equal_approx(last.position.x, 3.0 * (GroupFrames.ROSTER_WIDTH + GroupFrames.ROSTER_GAP)), "four columns")
-	check(group.roster_head != null and group.roster_head.visible and group.roster_head.text == "GROUP · 20", "headed GROUP · 20")
-	var head: Control = (first as GroupFrames.RosterLine).head
-	check(head.size.x >= 26.0 and is_equal_approx(head.size.x, head.size.y) and head.get_rect().end.y <= first.size.y
-		and head.get_rect().end.x < (first as GroupFrames.RosterLine).hp.position.x,
-		"a roster line's head is a square of at least 26 (it was 15 wide), left of the name and the bar: %s" % head.size)
-	check(group.get_rect().end.y <= 200.0 + 0.5, "within the band's height")
-	group.place(Vector2(400.0, 20.0), 2.0 * GroupFrames.ROSTER_WIDTH + GroupFrames.ROSTER_GAP + 2.0, 200.0, 66.0)
-	await process_frame
-	check(group.shown.size() == 9 and group.left_out == 11 and group.more != null and group.more.who == "… and 11 more",
-		"a narrow band: two columns, the rest counted: %d shown, %d left" % [group.shown.size(), group.left_out])
-	check("10 shown" in group.roster_head.text or "9 shown" in group.roster_head.text, "the head says how many show: %s" % group.roster_head.text)
-	# A place narrower than one roster column (at 1280 × 1228 the frame ends 17 px short of the minimap): the count
-	# alone, clipped to the place, or nothing; never a roster column over the minimap.
-	group.place(Vector2(400.0, 20.0), 100.0, 200.0, 66.0)
-	await process_frame
+	var small_one: Control = null
+	for id: int in group.shown:
+		if group.tier_of(id) == GroupView.SMALL:
+			small_one = group.item_of(id)
+			break
+	check(first is GroupFrames.CoreCard and small_one is GroupFrames.SmallLine, "core cards first, then small bars")
 	var reach: float = 0.0
 	for child: Node in group.get_children():
 		if child is Control and (child as Control).visible:
 			reach = maxf(reach, (child as Control).get_rect().end.x)
-	check(group.shown.is_empty() and group.roster_head.visible and group.roster_head.text == "GROUP · 20" and reach <= 100.0 + 0.5
-		and group.size.x <= 100.0 + 0.5, "a place narrower than a roster column: GROUP · 20 alone, inside it: %.0f wide" % reach)
-	group.place(Vector2(400.0, 20.0), 17.5, 200.0, 66.0)
-	await process_frame
-	reach = 0.0
-	for child: Node in group.get_children():
-		if child is Control and (child as Control).visible:
-			reach = maxf(reach, (child as Control).get_rect().end.x)
-	check(group.shown.is_empty() and reach <= 17.5 + 0.5 and group.size.x <= 17.5 + 0.5, "17 px: nothing drawn past the place: %.0f" % reach)
+	check(reach <= 1100.0 + 0.5 and group.get_rect().end.y <= 260.0 + 0.5, "within the band: %.0f wide" % reach)
+	for width: float in [100.0, 17.5]:
+		group.place(Vector2(400.0, 20.0), width, 200.0)
+		await process_frame
+		reach = 0.0
+		for child: Node in group.get_children():
+			if child is Control and (child as Control).visible:
+				reach = maxf(reach, (child as Control).get_rect().end.x)
+		check(group.shown.is_empty() and reach <= width + 0.5, "a place narrower than a card: nothing drawn past it (%.1f): %.0f" % [width, reach])
 	group.queue_free()
 	state.queue_free()
 
@@ -158,5 +141,5 @@ func run() -> void:
 
 	await process_frame
 	if not failed:
-		print("PASS: the top band: the hero frame, cards and the roster across the top, the portrait's picture from the catalogue")
+		print("PASS: the top band: the hero frame, core cards and small bars across the top, the portrait's picture from the catalogue")
 	end_test(1 if failed else 0)

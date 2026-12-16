@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "c2737f8ebc892739c4cce1691868aa18"
 requested_at: "2026-12-11T12:16:37Z"
 landed: "24d2ebd8d58d 2026-12-12"
-stage: "shots"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 24d2ebd8d58d 315c2c3f1a401ccd the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1428 — this image on the ceiling is twisted

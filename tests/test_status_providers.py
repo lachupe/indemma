@@ -40,7 +40,16 @@ class Providers(unittest.TestCase):
         self.assertEqual(samples["weekly"]["reset"], datetime.datetime.fromisoformat("2026-12-19T10:59:00+00:00").timestamp())
         self.assertEqual(providers.claude_windows(dict(result=text, num_turns=1), self.now), {})
         del samples["5h"]
-        self.assertTrue(providers.available("prclaude", dict(installed=True, windows=samples), 20, self.now))
+        self.assertEqual(providers.available("prclaude", dict(installed=True, windows=samples), 20, self.now),
+                         "At or below reserve")
+
+    def test_accounts_without_a_five_hour_window_start_on_their_weekly_reading(self):
+        weekly = dict(weekly=dict(at=self.now, used=5, reset=self.now + 600))
+        for name in providers.LABELS:
+            account = dict(installed=True, windows=weekly)
+            self.assertEqual(providers.available(name, account, 20, self.now), "")
+            self.assertEqual(providers.available(name, account, 20, self.now, running=1), "")
+        self.assertEqual(providers.available("claude", dict(installed=True, windows={}), 20, self.now), "Usage unknown")
 
     def test_antigravity_separates_pools_and_ignores_disabled_buckets(self):
         groups = [dict(buckets=[dict(id=name+"-weekly", window="weekly", remaining_fraction=value,
@@ -97,7 +106,9 @@ class Providers(unittest.TestCase):
             env = providers.environment(name, base)
             self.assertEqual(Path(env["CLAUDE_CONFIG_DIR"]), self.root / profile)
             self.assertNotIn("ANTHROPIC_API_KEY", env)
-            self.assertEqual(status_worker_run.arguments(dict(provider=name, model="sonnet"))[0], "claude")
+            command = status_worker_run.arguments(dict(provider=name, model="sonnet"))
+            self.assertEqual(command[0], "claude")
+            self.assertIn("Bash", command[command.index("--tools") + 1].split(","))
         self.assertEqual(base["CLAUDE_CONFIG_DIR"], "other")
         self.assertEqual(status_dispatch.command(dict(adapter="antigravity", model="model"), self.root, self.root)[0], "agy")
 

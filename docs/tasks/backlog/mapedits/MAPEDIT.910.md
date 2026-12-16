@@ -96,3 +96,7 @@ Look 2026-11-22 (o910): 3129 now has its walls (no roof): from outside a walled 
 ### Remaining task
 
 Give space:tunnel-under-the-hedge-3129 family cave (hand line in layout_hand.json via tools/place_by_hand) so the closed shell covers it; confirm by capture from outside; if it still reads as a box, ask for a cover model.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: keep open, narrowed to a cover for the room: 3129 is a walled box without a roof and looks fully open from outside; the ask is a roof or cover (a model or cave question), not the walls.

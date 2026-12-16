@@ -1,0 +1,41 @@
+extends SceneTree
+
+const Census = preload("res://tools/warm_kinds_census.gd")
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+
+
+func _initialize() -> void:
+	call_deferred("run")
+
+
+func run() -> void:
+	var checking: bool = OS.get_cmdline_user_args().has("--check")
+	var walk_file: String = HeadlessWorld.argument("walk")
+	var walked: Array[Dictionary] = Census.shipped_of(Census.WALK)
+	if not walk_file.is_empty():
+		var recorded: Array[Dictionary] = ShaderWarmup.read_file(walk_file)
+		if recorded.is_empty():
+			printerr("warm_kinds: the walk's record %s has no kinds" % walk_file)
+			quit(1)
+			return
+		walked.append_array(recorded)
+	var census := Census.new()
+	var text: String = census.held_set(root, walked)
+	for line: String in census.dropped:
+		print("warm_kinds: cannot be made, left out: ", line)
+	for path: String in census.needs_dropped:
+		print("warm_kinds: a need names no shader, left out: ", path)
+	var unheld: PackedStringArray = census.shader_files_unheld()
+	for path: String in unheld:
+		print("warm_kinds: a spatial shader file held on no format: ", path)
+	print("warm_kinds: %d spatial shader files held on no format" % unheld.size())
+	if checking:
+		var stale: bool = FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) != text
+		print("warm_kinds: ", "stale, run tools/warm_kinds.sh" if stale else "current", " (%s)" % census.counts())
+		quit(1 if stale else 0)
+		return
+	var out := FileAccess.open(ShaderWarmup.SHIPPED, FileAccess.WRITE)
+	out.store_string(text)
+	out.close()
+	print("warm_kinds: %d kinds written (%s)" % [census.found.size(), census.counts()])
+	quit(0)

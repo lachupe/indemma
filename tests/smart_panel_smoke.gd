@@ -269,6 +269,7 @@ func off_as_shipped() -> void:
 	await laid_out()
 	var off_height: float = hud.bars.size.y
 	var reach: float = roundf(hud.screen.x * 0.5 - hud.bars.position.x - hud.bars.size.x * Hud.SMART_REACH)
+	var row_least: float = hud.left_row.size.x + 12.0 if hud.left_row.visible else 0.0
 	check(hud.doors.has_door() and not hud.doors.visible and not panel.visible
 		and hud.variables.door_value.text == "Door: e · gate",
 		"with the panel off the current door is in Stats")
@@ -278,7 +279,7 @@ func off_as_shipped() -> void:
 	await laid_out()
 	check(hud.band_panel_shown() and panel.visible and panel.large_text() == "Standing · nothing to do",
 		"switched on, it shows: '%s'" % panel.large_text())
-	check(absf(panel.position.x - reach) < 1.5 and not hud.doors.visible and hud.bars.size.y > off_height,
+	check(absf(panel.position.x - clampf(reach, row_least, maxf(row_least, hud.bars.size.x - panel.size.x))) < 1.5 and not hud.doors.visible and hud.bars.size.y > off_height,
 		"the Smart panel takes its own space")
 	hud.set_band_panel_shown(false)
 	look()

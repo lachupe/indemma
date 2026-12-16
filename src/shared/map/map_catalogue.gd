@@ -220,6 +220,7 @@ func load_map(path: String, counter: Callable = Callable(), parallel: bool = tru
 	if rooms.is_empty():
 		return fail("The map seed holds no room: " + path)
 	source_hash = hashing.finish().hex_encode()
+	ExitRule.finish_doors(rooms)
 	place_mob_marks()
 	index_fingerprints()
 	check_lineage()

@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 
-from bake.shared import ctx, native, surface_pieces
+from bake.shared import ctx, land_mask, native, surface_pieces
 from bake.shared import piece_runner
 from bake.shared.grid import FINE
 from bake.mountain.field import value_noise
@@ -220,8 +220,9 @@ def _blade_band(h, surf, keep, wet, lev, drop, j0, j1, workers):
     out = unblade(surf[a:b], skirt | wet[a:b], drop, m, rounds=2, ways=BLADE_WAYS, least=least, threads=workers).astype(np.float32)
     lo, hi = j0 - a, j1 - a
     changed = out[lo:hi] < before[lo:hi] - 1e-6
-    h[j0:j1] = np.where(changed, out[lo:hi], h[j0:j1])
-    surf[j0:j1] = np.where(changed, out[lo:hi], surf[j0:j1])
+    old = h[j0:j1].copy()
+    land_mask.write(h, out[lo:hi], changed, win=(j0, j1, 0, columns), keep=(skirt | wet[a:b])[lo:hi])
+    surf[j0:j1] = np.where(h[j0:j1] != old, h[j0:j1], surf[j0:j1])
     return int(changed.sum()), _fins(h, keep, wet, lev, j0, j1)
 
 
@@ -251,7 +252,8 @@ def _fins(h, keep, wet, lev, j0, j1):
             top = np.fmax(left, right) + BLADE_BANK
             fin = both & (hb > np.fmax(left, right) + WATER_FIN_DROP)
             fins += int(fin.sum())
-            hb[fin] = top[fin]
+            land_mask.write(h, np.where(fin, top, hb), fin, win=(j0, j1, 0, hb.shape[1]), keep=held_now | core_wet,
+                            floor=np.where(both, top, np.nan))
     return fins
 
 
@@ -266,7 +268,7 @@ NOTCH_OUT = 0.6
 
 
 def notch_ledges(C, h, ledges, held, label, say):
-    """NOTCH_*: in place; returns the points lowered."""
+    """NOTCH_*: in place, each ledge's notch over all its lanes as one land_mask.write(); returns the points lowered."""
     if not ledges:
         return 0
     t = time.time()
@@ -282,6 +284,7 @@ def notch_ledges(C, h, ledges, held, label, say):
         n = float(np.hypot(*out))
         out = out / n if n > 0.01 else np.array([0.0, 1.0])
         lanes = course[1:-1]
+        cuts = []
         for a, b in zip(lanes[:-1], lanes[1:]):
             pa, pb = np.array([a[0], a[2]]), np.array([b[0], b[2]])
             lo = np.minimum(pa, pb) - (NOTCH_FLAT + NOTCH_BACK + NOTCH_SIDE)
@@ -307,12 +310,21 @@ def notch_ledges(C, h, ledges, held, label, say):
             side = 1.0 - smoothstep(0.0, NOTCH_SIDE, beyond)
             inside = (into >= -NOTCH_OUT) & (into <= NOTCH_FLAT + NOTCH_BACK) & (side > 0.0)
             block = h[j0:j1, i0:i1]
-            target = block + (want - block) * side
-            free = inside & (target < block - 1e-3) & (held[j0:j1, i0:i1] != 1)
-            if label is not None:
-                free &= label[j0:j1, i0:i1] == 0
-            lowered += int(free.sum())
-            block[free] = target[free].astype(block.dtype)
+            cuts.append(((j0, j1, i0, i1), block + (want - block) * side, inside))
+        if not cuts:
+            continue
+        J0, J1 = min(c[0][0] for c in cuts), max(c[0][1] for c in cuts)
+        I0, I1 = min(c[0][2] for c in cuts), max(c[0][3] for c in cuts)
+        block = h[J0:J1, I0:I1]
+        target = np.full(block.shape, np.inf)
+        for (j0, j1, i0, i1), cut, inside in cuts:
+            part = target[j0 - J0:j1 - J0, i0 - I0:i1 - I0]
+            part[inside] = np.minimum(part[inside], cut[inside])
+        fixed = held[J0:J1, I0:I1] == 1
+        if label is not None:
+            fixed |= label[J0:J1, I0:I1] != 0
+        free = (target < block - 1e-3) & ~fixed
+        lowered += land_mask.write(h, np.where(free, target, block), free, win=(J0, J1, I0, I1), keep=fixed)["written"]
     say("  ledges: %d notched (%d points cut under their lanes) in %.1fs" % (len(ledges), lowered, time.time() - t))
     return lowered
 
@@ -413,7 +425,7 @@ def crag_all(C, h, label, cutbits, held, say, pieces=None):
         add = crag_relief(h[a:b].astype(np.float64), stony, high_band, fade, x, z)[j0 - a:j1 - a]
         live = np.abs(add) > 1e-3
         changed += int(live.sum())
-        h[j0:j1] = np.where(live, h[j0:j1] + add, h[j0:j1]).astype(h.dtype)
+        land_mask.write(h, h[j0:j1] + add, live, win=(j0, j1, 0, columns), keep=(held[j0:j1] > 0) | wet[j0:j1] | cut[j0:j1])
         if kept is not None:
             made += 1
             pieces.put(surface_pieces.CRAG, key, surface_pieces.wrap(digest, np.array([int(live.sum())], "<i8").tobytes()

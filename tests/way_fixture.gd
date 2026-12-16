@@ -98,3 +98,15 @@ static func leaf_as_baked(leaf: Dictionary, kit: String = "") -> Dictionary:
 			leaf["per_face"] = {"a": {"slab": {"kit": "", "family": ""}}}
 	leaf["scale"] = 1.0
 	return leaf
+
+static func swung_open(way: WayObject) -> bool:
+	var node: Node3D = way.get_node_or_null(WayObject.LEAF_NODE) as Node3D
+	if node == null or not node.visible:
+		return true
+	var body: Node = node.get_node_or_null("Collider")
+	if body != null:
+		for shape: Node in body.get_children():
+			if not (shape as CollisionShape3D).disabled:
+				return false
+	var leaves: Array[MeshInstance3D] = WayObject.hung_leaves(node)
+	return not leaves.is_empty() and leaves.all(func(leaf: MeshInstance3D) -> bool: return Door.of(leaf).open)

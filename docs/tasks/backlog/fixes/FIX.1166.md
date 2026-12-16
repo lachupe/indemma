@@ -1,14 +1,15 @@
 ---
 id: "FIX.1166"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/sound-mix-dec15"
-assignment: {"session": "01a278d0-2f19-7f62-9ae5-d44e134e02c0", "machine": "archalpha", "started": "2026-12-15T20:53:59Z"}
+stage: "shots"
+branch: "records/landed-trailers-1216"
+stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+landed: "796826e35863 2026-12-16"
 ---
 
 # FIX.1166 — Sound: Validate sound coverage in installed packs and measure the mix

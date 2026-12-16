@@ -87,6 +87,8 @@ var notes: String = ""
 var graphics: LauncherGraphics = null
 ## The running check installs because "Update automatically" is on (not because Update was clicked).
 var _automatic_run: bool = false
+var marker_path: String = UncleanExit.PATH
+var unclean: Dictionary = {}
 
 
 func _init(install_root: String, run_platform: String = this_platform(), on_windows: bool = OS.has_feature("windows")) -> void:
@@ -98,6 +100,16 @@ func _init(install_root: String, run_platform: String = this_platform(), on_wind
 	installer.switching.connect(_on_switching)
 	installer.verifying.connect(_on_verifying)
 	automatic = read_automatic(root)
+
+
+func notice_unclean(alive: Callable = LauncherInstaller.process_named) -> Dictionary:
+	unclean = UncleanExit.take(alive, marker_path)
+	return unclean
+
+
+func unclean_log() -> String:
+	var path: String = str(unclean.get("log", ""))
+	return path if not path.is_empty() and FileAccess.file_exists(path) else ""
 
 
 static func this_platform() -> String:

@@ -165,7 +165,7 @@ func build() -> void:
 	frames.watch(group)
 	frames.bind_fight(director.targets)
 	frames.assist_requested.connect(bar.request_assist)
-	frames.place(Vector2(20, 160), 246.0, 700.0, UnitFrame.PORTRAIT_MIN)
+	frames.place(Vector2(20, 160), 246.0, 700.0)
 
 func run() -> void:
 	root.size = Vector2i(1280, 800)

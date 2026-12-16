@@ -1,59 +1,59 @@
 {
  "_comment": [
-  "The sea's hand list (the user, 2026-10-04, TODO FIX.69): \"Shoreline rule is a mistake and only exceptions should be treated differently.\" Every room whose sides open on the sea, by map room id, read by tools/readings_sides.py into readings_sides.json `side_kinds` sea_edge (boundaries none). Any other side without an exit keeps its usual wall or side kind.",
+  "The sea's hand list (the user, 2026-10-04, TODO FIX.69): \"Shoreline rule is a mistake and only exceptions should be treated differently.\" Every room whose sides open on the sea, by portable room key, read by bake/readings_sides.py into readings_sides.json `side_kinds` sea_edge (boundaries none). Any other side without an exit keeps its usual wall or side kind.",
   "treatment: open_sea = open water, no rock, hedge or band (the sides default to every side without a way); sea_cliff = a face of rock from the cliff top down to the sea with a rocky edge along its top (src/rooms/sea_cliffs.gd).",
   "Waterfront water sides (piers, quays, docks: readings_place.json `waterfront` water_sides, FIX.73) are open water too and are not listed here.",
   "Extend this file for any further room the user names."
  ],
  "rooms": {
-  "104383": {
+  "mume:16615243": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"the actual rooms with the sea like 104383, should have no rocks\"; listed: 104384-104392"
   },
-  "104384": {
+  "mume:16758983": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"the actual rooms with the sea like 104383, should have no rocks\"; listed: 104384-104392"
   },
-  "104385": {
+  "mume:12297063": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"the actual rooms with the sea like 104383, should have no rocks\"; listed: 104384-104392"
   },
-  "104386": {
+  "mume:10443096": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"the actual rooms with the sea like 104383, should have no rocks\"; listed: 104384-104392"
   },
-  "104387": {
+  "mume:9834573": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"the actual rooms with the sea like 104383, should have no rocks\"; listed: 104384-104392"
   },
-  "104388": {
+  "mume:516151": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"the actual rooms with the sea like 104383, should have no rocks\"; listed: 104384-104392"
   },
-  "104389": {
+  "mume:8144577": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"the actual rooms with the sea like 104383, should have no rocks\"; listed: 104384-104392"
   },
-  "104390": {
+  "mume:4349309": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"the actual rooms with the sea like 104383, should have no rocks\"; listed: 104384-104392"
   },
-  "104391": {
+  "mume:15614924": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"the actual rooms with the sea like 104383, should have no rocks\"; listed: 104384-104392"
   },
-  "104392": {
+  "mume:2028474": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"the actual rooms with the sea like 104383, should have no rocks\"; listed: 104384-104392"
   },
-  "104393": {
+  "mume:1534740": {
    "treatment": "open_sea",
    "sides": [
     "west"
    ],
    "evidence": "the user, 2026-10-15 (answer 18): \"yes, add River Lhun 104393 and 104394 to the sea list\" (their west sides open sea, no rocky bank)"
   },
-  "104394": {
+  "mume:264660": {
    "treatment": "open_sea",
    "sides": [
     "west",
@@ -61,39 +61,39 @@
    ],
    "evidence": "the user, 2026-10-15 (answer 18): \"yes, add River Lhun 104393 and 104394 to the sea list\" (their west sides open sea, no rocky bank); the user, 2026-10-16 (MAPEDIT.2 follow-up, \"all three\"): the pocket of the world's water in the cell 61,-63, north of River Lhun 104394, west of 104370 and south of 104364, kept rocky banks on the cells' lines (seen 2026-10-15, MAPEDIT2-104393-west-after.png): open water there"
   },
-  "110691": {
+  "mume:14573649": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"A few more exceptions\" (open sea: no cliff over the sea in the words)"
   },
-  "110690": {
+  "mume:3797934": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"A few more exceptions\" (open sea: no cliff over the sea in the words)"
   },
-  "110701": {
+  "mume:5337203": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"A few more exceptions\" (open sea: no cliff over the sea in the words)"
   },
-  "110700": {
+  "mume:15829926": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"A few more exceptions\" (open sea: no cliff over the sea in the words)"
   },
-  "110698": {
+  "mume:16418255": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"A few more exceptions\" (open sea: no cliff over the sea in the words)"
   },
-  "110699": {
+  "mume:10417009": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"A few more exceptions\" (open sea: no cliff over the sea in the words)"
   },
-  "110704": {
+  "mume:13094143": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"A few more exceptions\" (open sea: no cliff over the sea in the words)"
   },
-  "110563": {
+  "mume:11313598": {
    "treatment": "open_sea",
    "evidence": "the user, 2026-10-04: \"A few more exceptions\" (open sea: no cliff over the sea in the words)"
   },
-  "255": {
+  "mume:10194472": {
    "treatment": "sea_cliff",
    "sides": [
     "north",
@@ -101,42 +101,42 @@
    ],
    "evidence": "the user, 2026-10-04: \"Yes, cliff face to the water\" (FIX.69(a) Q2) and \"shore line like in 255 SHOULD have a wall to the west. there are rocks\""
   },
-  "256": {
+  "mume:11277284": {
    "treatment": "sea_cliff",
    "sides": [
     "west"
    ],
    "evidence": "the user, 2026-10-04: \"Yes, cliff face to the water\" (FIX.69(a) Q2) and \"shore line like in 255 SHOULD have a wall to the west. there are rocks\""
   },
-  "110681": {
+  "mume:15987590": {
    "treatment": "sea_cliff",
    "sides": [
     "west"
    ],
    "evidence": "the user, 2026-10-04: \"Yes, cliff face to the water\" (FIX.69(a) Q2) and \"shore line like in 255 SHOULD have a wall to the west. there are rocks\""
   },
-  "110680": {
+  "mume:4715041": {
    "treatment": "sea_cliff",
    "sides": [
     "west"
    ],
    "evidence": "the user, 2026-10-04: \"Yes, cliff face to the water\" (FIX.69(a) Q2) and \"shore line like in 255 SHOULD have a wall to the west. there are rocks\""
   },
-  "110593": {
+  "mume:11574972": {
    "treatment": "sea_cliff",
    "sides": [
     "north"
    ],
    "evidence": "the user, 2026-10-04: \"Yes, cliff face to the water\" (FIX.69(a) Q2) and \"shore line like in 255 SHOULD have a wall to the west. there are rocks\""
   },
-  "7442": {
+  "mume:10790904": {
    "treatment": "sea_cliff",
    "sides": [
     "south"
    ],
    "evidence": "the user, 2026-10-04: \"Yes, cliff face to the water\" (FIX.69(a) Q2) and \"shore line like in 255 SHOULD have a wall to the west. there are rocks\""
   },
-  "1770": {
+  "mume:16419381": {
    "treatment": "open_sea",
    "sides": [
     "south"
@@ -144,14 +144,14 @@
    "through_way": true,
    "evidence": "the user, 2026-10-04 (TODO FIX.69): Small Beach (1770, Grey Havens) on the far shore of the Sparkling Pond; its walls give way to the open shore edge"
   },
-  "104370": {
+  "mume:14831396": {
    "treatment": "open_sea",
    "sides": [
     "west"
    ],
    "evidence": "the user, 2026-10-16 (MAPEDIT.2 follow-up, \"all three\"): the pocket of the world's water in the cell 61,-63, north of River Lhun 104394, west of 104370 and south of 104364, kept rocky banks on the cells' lines (seen 2026-10-15, MAPEDIT2-104393-west-after.png): open water there"
   },
-  "104364": {
+  "mume:16253543": {
    "treatment": "open_sea",
    "sides": [
     "south",
@@ -159,21 +159,21 @@
    ],
    "evidence": "the user, 2026-10-16 (MAPEDIT.2 follow-up, \"all three\"): the pocket of the world's water in the cell 61,-63, north of River Lhun 104394, west of 104370 and south of 104364, kept rocky banks on the cells' lines (seen 2026-10-15, MAPEDIT2-104393-west-after.png): open water there; the user, 2026-10-16 (MAPEDIT.2, the river mouth seen from 104364): \"this is about room 104364, 104363, 104361 - the need the same gulf treatement, to get rid of the rocky edge to the west\"; 104362, between 104361 and 104363 on the same bank, with them so the open west side runs unbroken"
   },
-  "104361": {
+  "mume:2500673": {
    "treatment": "open_sea",
    "sides": [
     "west"
    ],
    "evidence": "the user, 2026-10-16 (MAPEDIT.2, the river mouth seen from 104364): \"this is about room 104364, 104363, 104361 - the need the same gulf treatement, to get rid of the rocky edge to the west\"; 104362, between 104361 and 104363 on the same bank, with them so the open west side runs unbroken"
   },
-  "104362": {
+  "mume:6039057": {
    "treatment": "open_sea",
    "sides": [
     "west"
    ],
    "evidence": "the user, 2026-10-16 (MAPEDIT.2, the river mouth seen from 104364): \"this is about room 104364, 104363, 104361 - the need the same gulf treatement, to get rid of the rocky edge to the west\"; 104362, between 104361 and 104363 on the same bank, with them so the open west side runs unbroken"
   },
-  "104363": {
+  "mume:11026287": {
    "treatment": "open_sea",
    "sides": [
     "west"

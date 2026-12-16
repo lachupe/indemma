@@ -599,6 +599,9 @@ func in_the_game() -> void:
 	for width: int in [1280, 1422]:
 		root.size = Vector2i(width, 800)
 		await settle(6)
+		hud.room_width_share = info.prose_card_width() / float(width)
+		hud.layout()
+		await settle(3)
 		link.feed([[Protocol.ROOM_CHARS_SET, []]])
 		contents([])
 		await settle(3)
@@ -609,9 +612,6 @@ func in_the_game() -> void:
 		await settle(6)
 		check(is_equal_approx(hud.screen.x, float(width)) and people.rows.size() == 12 and things.rows.size() == 7,
 			"at %d logical: a row for each of twelve people and each of seven kinds of thing" % width)
-		# FEAT.27: at the card's default width -- 80 monospace characters of prose -- nothing wraps: one line per
-		# row, the rows one under the other, and a sentence longer than the line is cut at its end (RoomList's
-		# unwrapped rows).
 		var one_each: bool = true
 		var below: float = 0.0
 		for index: int in range(12):
@@ -620,10 +620,9 @@ func in_the_game() -> void:
 			below += people.row_rect(index).size.y
 		check(one_each, "each figure one row, one line high, the rows one under the other (people %.1f wide)" % people.size.x)
 		check(not people.laid(0).has("lines") and not things.laid(0).has("lines"),
-			"and nothing wraps at the default width: no row has lines of its own")
+			"and nothing wraps on a card 80 characters wide: no row has lines of its own")
 		var log_top: float = app.console.get_global_rect().position.y if app.console.visible else hud.screen.y
 		if width == 1280:
-			# Autoresize on (HUD v1 §4): the card grows downward to hold them all, short of the log.
 			check(info.size.y > height and info.get_global_rect().end.y <= log_top + 0.5
 				and (people.rows_in_sight() == 12 or info.get_global_rect().end.y >= log_top - InfoBar.LINE_GAP - 12.0),
 				"Autoresize: the card grows downward to hold the crowd, short of the log: %.1f high (was %.1f), log at %.1f" % [info.size.y, height, log_top])
@@ -652,20 +651,18 @@ func in_the_game() -> void:
 
 	# -- The prose's fallback: a narrow card wraps again --
 	# FEAT.27: the card fits 80 monospace characters by default; where the user drags it narrower than that, the
-	# words wrap again rather than run out of sight (the viewport fallback).
 	hud.room_width_share = 0.2
 	hud.layout()
 	await settle(8)
 	check(people.wrap and things.wrap and info.description.autowrap_mode != TextServer.AUTOWRAP_OFF
 		and people.row_rect(0).size.y > people.line_height() and wrapped_whole(people, 0),
 		"a card dragged narrower than 80 characters wraps its rows again: %.1f wide, row %.1f high" % [people.size.x, people.row_rect(0).size.y])
-	hud.room_width_share = 0.0
+	hud.room_width_share = info.prose_card_width() / hud.screen.x
 	hud.layout()
 	await settle(8)
-	# The rows go back to one line each; the description always wraps (FIX.625: it shows in full at any width).
 	check(not people.wrap and is_equal_approx(people.row_rect(0).size.y, people.line_height())
 		and info.description.autowrap_mode != TextServer.AUTOWRAP_OFF,
-		"and back at the default width the rows are one line each, the description still wrapped")
+		"and back at 80 characters wide the rows are one line each, the description still wrapped")
 
 	# -- The body elsewhere, and the dark --
 	link.feed([[Protocol.ROOM_CHARS_SET, [{"id": 61, "name": "a big orc", "type": "npc", "position": "resting"}]]])

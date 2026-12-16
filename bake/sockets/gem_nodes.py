@@ -20,6 +20,7 @@ does a row whose `level` is "way": its pad stands at the floor of its main way i
 round it, whose floors stay what they are with no gem there (the tower mill in 117336's own cell pulled that room's floor down by 0.32)."""
 from __future__ import annotations
 
+from bake.shared import keys
 from bake.sockets import socket_bed
 from bake.shared import vocab
 from bake.shared.common import WATERY
@@ -158,7 +159,7 @@ def enter(rooms, spaces, body, left_out, log):
     """bake.land.solve_stage()'s step before the story: the hand's gem rows resolved as the surface resolves them, their AWAY gems' nodes
     added to `rooms` (in place). Returns (nodes, stand_in, the solve's body: `body` and the nodes)."""
     from bake.inputs import hand_layers
-    rows, _refused = socket_bed.resolve(hand_layers.gems(), {"mume:%s" % r["server"]: i for i, r in rooms.items() if r.get("server")},
+    rows, _refused = socket_bed.resolve(hand_layers.gems(), keys.room_index(rooms),
                                         socket_bed.gem_pieces())
     found, stand_in = nodes(rows, spaces, {i: r for i, r in rooms.items() if i in body and i not in left_out})
     rooms.update(found)

@@ -148,6 +148,13 @@ class Messages:
         parent = self.by_id.get(parent_id)
         if parent is None:
             raise ValueError(f"unknown message {parent_id}")
+        if kind == "decided":
+            if parent.get("type") != "question" or not waits_on_user(parent):
+                raise ValueError(f"{parent_id} is not a question to the user")
+            if "answer" in parent:
+                raise ValueError(f"question {parent_id} is already answered")
+            return {"type": "answer", "parent": parent_id, "to": parent.get("session") or parent.get("actor") or parent["machine"],
+                    "relayed": True}
         if kind == "answer":
             if parent.get("type") != "question":
                 raise ValueError(f"{parent_id} is not a question")

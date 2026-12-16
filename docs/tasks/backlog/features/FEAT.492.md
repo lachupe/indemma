@@ -1,11 +1,14 @@
 ---
 id: "FEAT.492"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "UX/UI"
+owner: "unassigned"
+landed: "0ac8ff8a3f52 2026-12-16"
+asked_user: "2026-12-16 0ac8ff8a3f52 d48bc874491c12cd the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 ---
 
 # FEAT.492 — Group manager window: core avatars, small bars, hidden, capacity, scale and where each card stands
@@ -140,6 +143,33 @@ Implemented: none
 Validation: none
 Next action: after the UI package lands (group_frames.gd, the window area): slice 1 of the design (the owner, the store, its smoke), then frames, window, drag and sizes
 Blockers / unverified: none
+
+Slice 2026-12-16 (branch feat/492-group-view-1216, from origin/feat/group-view-492's GroupView): the whole design in
+one branch. `GroupView` owns how each player is shown (shipped: 4 core places, 11 most shown, Normal, Across the top,
+new members appear by themselves); `GroupFrames` draws `GroupView.arranged()` only (core card: small avatar, name,
+thin hp/mana/moves; small: name and three thin lines; "+N" chip; "Name joined · show" chips while waiting; a hide
+button on a joiner's card for 8 s; Left column stacks the same place); the size tiers, the roster, `across` as a field
+and `profile_group_frames.gd` are deleted, the old `group_frames` field is not migrated; hidden and waiting members
+leave the minimap (`GroupView.map_marks()`) and the world's group marks (`party_figures()`); the Group window
+(`src/runtime/hud/group_window.gd`, View › Group…, the card's and the player's frame's right-click Group…, the chips);
+registry row `group.shown_as`, ADR 0393. Follower lines lost their Pinned/Auto/Hidden menu (outside the window by the
+design). Not built: dragging rows to reorder places, free drag of cards (places decided 2026-12-08).
+Review fixes 2026-12-16 (review HOLD, branch-review-1216/review-492.md): no hide button for the login group list
+(GroupState.forming), a copied profile takes `group_view`, the first save erases `group_frames`, `#window group`,
+"Left column" is "Down the side", hidden members leave the minimap and the world's marks (follower_frames_smoke).
+
+## Who is in the group data (the user's question, answered 2026-12-10)
+
+The user, asked what "who supports group manager, (how to turn it on)" meant: "I am not sure if people can disable it in
+game or the player has to enable it somehow too."
+
+MUME's help (read 2026-12-10): https://mume.org/help/group says "The health of your group members, where they are, and
+details about their states, such as their position, condition, and other affects are automatically shared."
+https://mume.org/help/gmcp_group: "Group.<command> are sent from the server as something changes about the player's
+group", every field of a member optional but `id`. The pages name no way for a member to switch the sharing off and no
+step to switch it on. So: nothing to enable, every member of the group is in the data; the window needs no "supports"
+column. A member whose fields MUME leaves out (a "Someone", no hp figures) is shown with what there is. The only switch
+is ours: View › Group frames, the window's first control.
 
 ## Answer 2026-12-08
 

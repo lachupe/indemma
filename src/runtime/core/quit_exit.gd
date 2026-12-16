@@ -7,11 +7,6 @@ extends RefCounted
 # (the playground's _exit_tree: the writer closed, every store's close handler run, the threads joined), now() makes
 # every write a node would have made as it was freed (save_all()) and ends the process (OS.kill on its own pid).
 #
-# What writes when it is freed owns a SavedStore (JsonStore, MobDatabase, LiveCapture, ModeBadges, ProfileKnowledge,
-# ProfileXpFloors, ProfileGroupFrames), which registers its owner's save_at_exit(): each writes only what is not yet
-# written, so the second call writes nothing. A new node that writes at NOTIFICATION_PREDELETE must have one too
-# (io_queue_smoke checks the sources).
-#
 # Not taken (the whole free runs as before, and the drains wait for their jobs):
 #   - with --verbose (Godot's own: the leak hunt names what is left at exit), or INDEMMA_FREE_AT_EXIT=1;
 #   - headless (the tests and probes end as they always did), unless INDEMMA_FAST_EXIT=1 (tools/quit_probe.gd);
@@ -79,7 +74,7 @@ static func save_all(root: Node) -> int:
 
 ## Saves what is left and ends the process. The writer is closed by now (the root's last child, it left first); one
 ## still open writes what waits first.
-static func now(root: Node) -> void:
+static func now(root: Node, at_end: Callable = Callable()) -> void:
 	var asked: int = save_all(root)
 	var queue: IoQueue = IoQueue.shared()
 	if queue != null:
@@ -92,6 +87,8 @@ static func now(root: Node) -> void:
 	if not mended.is_empty():
 		QuitClock.mark("the pipeline cache's last save named less than it held: cut to its header (%s)" % ", ".join(mended))
 	QuitClock.mark("everything saved (%d asked); the process ends without the free" % asked)
+	if at_end.is_valid():
+		at_end.call()
 	OS.kill(OS.get_process_id())
 
 ## Whether the engine's pipeline cache file at `path` is whole: as long as its header and the data's size the header

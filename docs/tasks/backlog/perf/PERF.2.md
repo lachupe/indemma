@@ -96,7 +96,7 @@ start/compute and in_order (also when the caller passes a count), the planes til
 MemAvailable rule and the planes tiles' plain BAKE_JOBS read; piece_runner's STEP_MB moved to pool_size as the floors.
 The coordinator's rule after an independent review (2026-12-16): never more workers than the old rules, and at normal memory (25 GB free,
 an empty ledger) exactly as many; fix the cause, not a blanket reserve. So godot_slot.sh's ledger is the one record of memory promises
-for both sides: a sized pool writes its promise there (pool.PID.N: workers times charge, tools/lib/slot_charge.py promise(), removed when
+for both sides: a sized pool writes its promise there (pool.PID.N: workers times charge, bake/shared/slot_charge.py promise(), removed when
 it ends), godot_slot's admit counts the pools' owed growth (their promise less their workers' private memory) beside the Godots', and
 workers_for() counts both. Rule: processes wanted (BAKE_PIECE_WORKERS, else BAKE_JOBS), capped by (MemAvailable less the pool's old reserve,
 3 GB, the cave shell GODOT_SLOT_GB, less the ledger's owed growth) over the step's charge: its old charge (STEP_MB, the cave shell 1 GB,
@@ -108,3 +108,10 @@ steps size by the floors. tools/worktree_setup.sh deletes the old record bake-po
 godot_slot.sh writes a charge through a temp file and rename; slot_charge never sweeps an unreadable charge younger than a minute.
 Bake output: unchanged by design (worker counts only); the batch bake compares with the previous release.
 Next action: the next release bake fills worker-peaks.json; read its "worker peak" lines against the charges.
+
+## Loading topic 2026-12-16 (ADR 0404)
+
+The user decided on 2026-12-16 that the game requires a models cache and a constructed-rooms cache of 4-8 GB each,
+sized from free memory at start (ADR 0404, plan `docs/plan/loading-track.md`). That revises in part ADR 0244 (the room
+cache's size) and ADR 0316 (the preset ceilings under 4 GB). This ticket's no-swap proof on the edit machine stays; the
+sizing itself is built in PERF.127 (models cache and both sizes) and PERF.129 (the rooms cache's disk level).

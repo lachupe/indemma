@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "82cc6cddaaea 2026-12-15"
-stage: "shots"
+asked_user: "2026-12-16 82cc6cddaaea 1ff70c94d0421d68 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 branch: "fix1117-reed-main"
-stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1117 — A plant drawn as a few flat green triangles beside the body at A Worn Path (253)

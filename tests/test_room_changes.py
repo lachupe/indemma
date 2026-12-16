@@ -18,7 +18,7 @@ import accept  # noqa: E402
 import room_changes  # noqa: E402
 from test_accept import write_record  # noqa: E402
 
-accept._MAP_NAMES = {}   # no map read: a room number is not checked against it
+accept.map_names = dict
 
 
 def git(root, *args):

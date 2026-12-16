@@ -1,15 +1,12 @@
 ---
 id: "PERF.61"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "f7c7e674b028 2026-12-08"
-stage: "shots"
-branch: "claude/heuristic-tu-f45c9c"
-stage_note: "landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.61 — A local change of the land requeues its own chunks
@@ -77,3 +74,6 @@ Blockers / unverified: no tour leg discovers a room (Discovery mode off), so the
 which of the after-run's two changes was the full one is not logged; the two runs had different machine load (tile
 counts over a leg depend on frame rate). Not fixed, for tickets: `update_detail()` changes the detail mask, which the
 bake's rooms loop reads (cell_built()), and never announces it.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

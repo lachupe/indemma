@@ -14,7 +14,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.side_plan import side_record
-from bake.shared import exit_rule, mapxml
+from bake.shared import exit_rule, map_seed, mapxml
 from tools import mm2_xml
 
 FOLDER = os.path.join(ROOT, "tests", "fixtures", "parity")
@@ -42,10 +42,10 @@ class ExitRuleParity(unittest.TestCase):
     def test_rows(self):
         for key, to, flags in self.exits():
             row = self.doc["rows"][key]
-            self.assertEqual(flags, row["flags"], key)
+            self.assertEqual(flags, [f for f in row["flags"] if f != "DOOR" or row["door"]], key)
             self.assertEqual(exit_rule.is_exit(flags), row["exit"], key)
             self.assertEqual(exit_rule.unlisted(flags), row["unlisted"], key)
-            finished = [flag for flag in row["flags"] if flag != exit_rule.NO_EXIT] + ([exit_rule.EXIT] if row["exit"] else [])
+            finished = [flag for flag in flags if flag != exit_rule.NO_EXIT] + ([exit_rule.EXIT] if row["exit"] else [])
             self.assertEqual(exit_rule.finish_flags(flags), finished, key)
             self.assertEqual(exit_rule.targets(flags, to, self.rooms), row["targets"], key)
             self.assertEqual(exit_rule.far(self.exits_of(), key.split(":")[0], key.split(":")[1]), row["far"], key)
@@ -59,8 +59,33 @@ class ExitRuleParity(unittest.TestCase):
         self.assertEqual(exit_rule.of_room(rooms, next(iter(rooms)), "nowhere"), [])
 
     def exits_of(self):
-        """The raw rows of the map, as exit_rule.far() reads them."""
-        return {r.id: [(e.dir, list(e.to), list(e.flags)) for e in r.exits] for r in mapxml.rooms_of(self.map)}
+        """The raw rows of the map (the seed as written, before the readers take a door off), as exit_rule.far() reads them."""
+        return {str(r.id): [(e.dir, [t.strip() for t in e.to], [f.strip() for f in e.flags], bool(e.all("door_kept"))) for e in r.exits]
+                for r in map_seed.read(self.map).rooms}
+
+    def test_door_faces(self):
+        """exit_rule.door_face() of the raw map is the row's `door` (FIX.928), and seed_doors() holds exactly those faces."""
+        exits = self.exits_of()
+        for key, row in self.doc["rows"].items():
+            rid, direction = key.split(":")
+            self.assertEqual(exit_rule.door_face(exits, rid, direction), row["door"], key)
+        self.assertEqual({"%s:%s" % face for face in exit_rule.seed_doors(map_seed.read(self.map).rooms)},
+                         {key for key, row in self.doc["rows"].items() if row["door"]})
+
+    def test_the_read_map_holds_no_one_face_door_on_a_two_way_side(self):
+        """Every reader of the seed (mapxml, the room catalogue, map_seed.neutral) holds a DOOR only where door_face() says; a hidden door
+        on one face of a two-way side (5 west, 6919 west) hides nothing (FIX.928)."""
+        from bake.room_rules.room_facts.catalogue import Catalogue
+        seen = Catalogue.read(self.map)
+        neutral = {"%s:%s" % (r["id"], e["dir"]): e for r in map_seed.neutral(map_seed.read(self.map))["rooms"] for e in r["exits"]}
+        for key, row in self.doc["rows"].items():
+            rid, direction = key.split(":")
+            for flags in (seen.rooms[rid]["exits"][direction]["flags"], neutral[key]["flags"]):
+                self.assertEqual("DOOR" in flags, row["door"], key)
+        west = seen.rooms["5"]["exits"]["west"]
+        self.assertEqual((west["door_name"], west["door_flags"], west.get("map_door")), ("rock", ["HIDDEN"], True))
+        self.assertNotIn("map_door", seen.rooms["5"]["exits"]["up"])
+        self.assertNotIn(("5", "west"), mapxml.hidden_ways(mapxml.rooms_of(self.map)))
 
     def test_the_map_holds_each_exit_flag(self):
         """Every flag MMapper writes (tools/mm2_xml.py; EXIT written inverted, as NO_EXIT) is on some exit of the map."""
@@ -129,6 +154,87 @@ class MapEdges(unittest.TestCase):
         if "7488:south|" in found:
             self.skipTest("the world was baked before FIX.924: %d one-face records with face b's portal (NEEDS BAKE)" % len(found))
         self.assertEqual(found[:12], [], "a one-face record drawn with the far room's way in")
+
+
+class MapDoors(unittest.TestCase):
+    """FIX.928 over the shipped map: a door needs both faces of a two-way side, a one-way's its own face (the user 2026-12-05: "This does
+    not exits, unless a oneway, really. That place i reported - there is no door, for sure")."""
+
+    def setUp(self):
+        from bake.shared import paths
+        self.map = paths.map_path()
+        if not os.path.exists(self.map):
+            self.skipTest("no map (tools/store.sh pull)")
+        self.kept = {(str(r.id), e.dir) for r in map_seed.read_cached(self.map).rooms for e in r.exits if e.all("door_kept")}
+        self.raw = {str(r.id): {e.dir: ([t.strip() for t in e.to], [f.strip() for f in e.flags]) for e in r.exits}
+                    for r in map_seed.read_cached(self.map).rooms}
+
+    def test_the_corrected_sides_of_the_map(self):
+        """The seed edits of FIX.928 (the user 2026-12-16): 6919 west has no door and is no secret; 5210 east is a door on both faces;
+        4602 north, a true one-way door, keeps its hidden door; the brush's door_kept faces stay doors."""
+        from bake.room_rules.room_facts.catalogue import Catalogue
+        seen = Catalogue.read(self.map)
+        if "6919" not in seen.rooms:
+            self.skipTest("6919 is not in this map")
+        west = seen.rooms["6919"]["exits"]["west"]
+        self.assertNotIn("DOOR", west["flags"])
+        self.assertNotIn("map_door", west)
+        self.assertEqual(seen.rooms["116313"]["exits"]["east"]["flags"].count("DOOR"), 0)
+        self.assertIn("DOOR", seen.rooms["5210"]["exits"]["east"]["flags"])
+        self.assertIn("DOOR", seen.rooms["5211"]["exits"]["west"]["flags"])
+        north = seen.rooms["4602"]["exits"]["north"]
+        self.assertIn("DOOR", north["flags"])
+        self.assertIn("HIDDEN", north["door_flags"])
+        self.assertIn("DOOR", seen.rooms["5334"]["exits"]["south"]["flags"])
+
+    def test_no_reader_of_the_map_holds_a_one_face_door_on_a_two_way_side(self):
+        found = []
+        for rid, room in mapxml.read_map(self.map).items():
+            for direction, to, flags in room["exits"]:
+                if "DOOR" not in flags or direction not in exit_rule.BACK:
+                    continue
+                for target in exit_rule.targets(flags, to, self.raw):
+                    way = self.raw[target].get(exit_rule.BACK[direction])
+                    if way and exit_rule.is_exit(way[1]) and rid in way[0] and "DOOR" not in way[1] and (rid, direction) not in self.kept:
+                        found.append("%s:%s|%s" % (rid, direction, target))
+        self.assertEqual(found[:12], [], "a door read on one face of a two-way side")
+
+    def test_a_face_that_is_no_door_keeps_the_words_of_its_door(self):
+        """The fixture's 5 west (a hidden door on one face of a two-way side) draws no door and is no secret, but keeps its name for typing:
+        map_door marks it, the name stays (FIX.928)."""
+        from bake.room_rules.room_facts.catalogue import Catalogue
+        west = Catalogue.read(fixture()[1]).rooms["5"]["exits"]["west"]
+        self.assertNotIn("DOOR", west["flags"])
+        self.assertEqual((west["door_name"], west.get("map_door")), ("rock", True))
+
+    def test_the_reported_cave_has_no_door_west(self):
+        """MAPEDIT.1362, Sinister-looking Cave 6919: "West for sure has no door. None at all. The western room confirms it." """
+        rooms = mapxml.read_map(self.map)
+        if "6919" not in rooms:
+            self.skipTest("6919 is not in this map")
+        self.assertNotIn("DOOR", [x for x in rooms["6919"]["exits"] if x[0] == "west"][0][2])
+        self.assertNotIn(("6919", "west"), mapxml.hidden_ways(mapxml.rooms_of(self.map)))
+
+    def test_the_baked_edges_draw_no_one_face_door(self):
+        """The drawn check (docs/contracts/facts.json `door.faces`): no edge of data/world/edges.json.gz between two faces that lead to each
+        other is a door where the map flags DOOR on one face only, but a `door_kept` face (the Thorny Brush: its door stands, the way back has none). Skipped as NEEDS BAKE while 6919:west|116313:east is still drawn a door."""
+        path = os.path.join(ROOT, "data", "world", "edges.json.gz")
+        if not os.path.exists(path):
+            self.skipTest("no baked world")
+        with gzip.open(path) as handle:
+            edges = json.load(handle).get("edges") or []
+        doors = {rid: {d: "DOOR" in way[1] for d, way in ways.items()} for rid, ways in self.raw.items()}
+
+        def one_face(e):
+            a, b = doors.get(e["a"], {}).get(e["dir_a"]), doors.get(e["b"], {}).get(e["dir_b"])
+            if a == b:
+                return False
+            return (e["a"], e["dir_a"]) not in self.kept if a else (e["b"], e["dir_b"]) not in self.kept
+
+        found = [e["key"] for e in edges if e.get("door") and e.get("exit_a") and e.get("exit_b") and one_face(e)]
+        if any(e["key"] == "6919:west|116313:east" and e.get("door") for e in edges):
+            self.skipTest("the world was baked before FIX.928: 6919 west is still drawn a door (NEEDS BAKE)")
+        self.assertEqual(found[:12], [], "an edge drawn as a door from one face's DOOR")
 
 
 if __name__ == "__main__":

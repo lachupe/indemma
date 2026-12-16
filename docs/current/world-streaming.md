@@ -34,7 +34,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/runtime/render/shader_warmup.gd` | `ShaderWarmup`: the Forward+ and Mobile warm-up, its record of kinds and its stage of the start record |
 | `src/runtime/render/shape_library.gd`, `src/runtime/rooms/prop_detail.gd` | shared prop meshes; which prop pieces cast shadows and how far they are drawn |
 | `src/runtime/render/renderer_choice.gd`, `src/runtime/render/render_path.gd` | the renderer chosen per adapter, the frame cap and render scale; which renderer runs and the sun's gain |
-| `data/render/warm_kinds.json`, `user://warm_kinds.json` | the warm-up's shipped kinds and those this machine met |
+| `data/render/warm_kinds.json` (`tools/warm_kinds.sh`), `user://warm_kinds.json` | the warm-up's held set, generated (ADR 0271), and the kinds this machine met |
 | `user://renderer.cfg` | the project-settings override: renderer, frame cap, scale, memory settings |
 | `tools/perf_probe.gd`, `crossing_probe.gd`, `reach_probe.gd`, `long_frames_probe.gd`, `batch_probe.gd`, `bake_probe.gd`, `pipeline_probe.gd`, `thread_bench.gd`, `export_bench.sh`, `export_runner.gd` | probes that print the numbers; none is a test |
 | `tools/room_fingerprint.gd`, `tools/batch_captures.sh`, `tools/capture_diff.py` | a room's whole build as text; batching on and off as captures, and their diff |
@@ -324,8 +324,9 @@ once; shaders ask `OUTPUT_IS_SRGB`, sky shaders the global uniform `linear_outpu
 **Forward+ and Mobile** (`ShaderWarmup`, begun in `StartupWatch.begin_warmup()` beside the loader):
 
 - The pass shows each *kind* on a hidden stage. A kind is a material or shader on a surface format and primitive.
-  The kinds are `data/render/warm_kinds.json` plus `user://warm_kinds.json`, the kinds this machine met (up to
-  `RECORD_MOST` = 256; no shader made in code; a recorded kind that cannot be made is forgotten). The pass waits for
+  The kinds are `data/render/warm_kinds.json`, written by `tools/warm_kinds.sh` from the figures, the catalogues and a
+  headless walk (ADR 0271), plus `user://warm_kinds.json`, the kinds this machine met (up to `RECORD_MOST` = 256; a
+  recorded kind that cannot be made is forgotten). Every spatial shader is a file, so every kind can be named. The pass waits for
   the worker threads to go idle, then shows the batch.
 - Only the shipped kinds hold the load (`held_and_later()`, ADR 0243); the twins, then the recorded kinds (newest
   first), compile in the tail after the first view.

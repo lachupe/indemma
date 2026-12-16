@@ -72,7 +72,7 @@ class Room:
 
 def room_key(room) -> str:
     from bake.shared import keys
-    return keys.SERVER_PREFIX + room.server if room.server else keys.unserved_key(room.id)
+    return keys.room_key(room.id, room.server)
 
 
 def map_rooms(map_path: str | None = None) -> dict[str, Room]:

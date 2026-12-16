@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -326,6 +327,33 @@ class Served(unittest.TestCase):
         connection = http.client.HTTPConnection("127.0.0.1", self.port)
         connection.request("GET", "/")
         self.assertIn("orange", connection.getresponse().read().decode())
+
+    def test_a_verdict_is_answered_while_a_page_render_is_still_running(self):
+        rendering, release = threading.Event(), threading.Event()
+        drawn = status_page.page
+
+        def slow(*args, **named):
+            rendering.set()
+            release.wait(20)
+            return drawn(*args, **named)
+
+        def get():
+            connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=15)
+            connection.request("GET", "/")
+            connection.getresponse().read()
+
+        with mock.patch.object(status_page, "page", slow):
+            reader = threading.Thread(target=get)
+            reader.start()
+            self.assertTrue(rendering.wait(5))
+            try:
+                started = time.monotonic()
+                self.assertEqual(self.post({"action": "accept", "ticket": "FIX.9", "qid": "", "text": ""}), 200)
+                self.assertLess(time.monotonic() - started, 5)
+                self.assertEqual(self.rec.events[0]["kind"], "verdict")
+            finally:
+                release.set()
+                reader.join(15)
 
     def test_a_post_that_is_not_the_pages_own_is_refused(self):
         good = {"action": "answer", "ticket": "FIX.7", "qid": "FIX.7?1", "text": "x"}

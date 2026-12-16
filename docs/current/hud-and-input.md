@@ -21,7 +21,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/hud/hud.gd` | `Hud`: owns every region, its canvas layers and `layout()`; the room/log sizes and drags |
 | `src/runtime/hud/hud_style.gd`, `hud_palette.gd`, `ui_theme.gd`, `hud_fade.gd`, `hud_icons.gd` | Shared type and colours, the live palette, the theme files' loader and the Theme's one writer (`data/ui/`), fading grounds, the generated spell/skill/effect pictures |
 | `src/runtime/hud/unit_frame.gd`, `vital_bar.gd`, `xp_bar.gd`, `character_effects.gd` | The player's frame top left: portrait, three pools, experience hairline, watched effects |
-| `src/runtime/hud/group_frames.gd` | The group's frames beside the player's frame |
+| `src/runtime/hud/group_frames.gd`, `group_window.gd`; `src/runtime/session/group_view.gd` | The group's cards and small bars as `GroupView` arranges them, and the Group window that sets who is shown and how (FEAT.492) |
 | `src/runtime/hud/info_bar.gd`, `room_list.gd`, `room_details_window.gd` | The room card under the frame, its people/things lists, the Details window |
 | `src/runtime/hud/thing_card.gd`, `subject_verbs.gd`, `hover_card.gd`, `examine_popup.gd` | The thing card, the one list of a subject's verbs, the hover card, the details (examine) dialog |
 | `src/runtime/hud/minimap.gd`, `game_clock_label.gd`, `zone_card.gd`, `zone_notice.gd` | The minimap and large map, MUME's time, the Zone card and Zone found notice |
@@ -44,7 +44,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/app/room_menu.gd` | The room menu (map, eyes, minimap) and the minimap's View/Map sections |
 | `src/runtime/app/start_controller.gd`, `log_off_controller.gd`, `profiles_controller.gd`, `discovery_controller.gd` | Start/login flow, Log off, who plays, Discovery evidence |
 | `src/runtime/profile/discovery_policy.gd`, `src/runtime/profile/discovery_options.gd` | What may be drawn in Discovery mode; its per-profile options |
-| `src/runtime/profile/profile_store.gd`, `profile_knowledge.gd`, `profile_group_frames.gd`, `profile_xp_floors.gd` | Profile folders, map progress, group-frame choices, experience floors |
+| `src/runtime/profile/profile_store.gd`, `profile_knowledge.gd`, `profile_xp_floors.gd` | Profile folders, map progress, experience floors (the group view keeps its own field: `src/runtime/session/group_view.gd`) |
 | `data/keys/classes/*.json`, `data/keys/characters/*.json` | Shipped class and character key layers (seeds) |
 | `data/ui/smart_panel.json`, `data/ui/skills.json` | Quick-action ranking; skill preference order |
 | `user://map-loader.json` | Client settings (below); `user://profiles/`, `user://config/core.txt`, `user://config/characters/NAME.txt` etc. are the player's |
@@ -125,7 +125,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | `Settings/<tab>` | `SettingsWindow` categories, in three rail groups: Look & Play (Interface & HUD, Graphics & Camera, Sound & Alerts, Gameplay & Discovery, the last holding the Comfort rows), Built-in client (Client Settings), Account (Profiles & Data) |
 | `Settings › Log & Transcript` | After Client Settings; opens the dedicated Log & Transcript dialog, the same one the prompt gear opens; it is not a Settings tab. |
 | `Settings/Log & Transcript` | After Profiles & Data, in order: Room descriptions in the transcript, Automatic commands in the Log. Both shortcuts update the same settings as the dialog. |
-| `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
+| `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, First person, Reset view, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
 | `Character` | the system buttons and their "…": Character sheet, Skills and spells, Inventory, Trophies, Shop, Guild, Inn |
 | `HUD` | single controls: Play online (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the grid icon, FEAT.463: what is wrong, then `#createticket`) |
 | `Developer` | overlay editor and overlay files, sky previews, mob panel, collector, offline doors stop steps (FIX.421), demo studio |

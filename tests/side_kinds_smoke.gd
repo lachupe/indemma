@@ -292,7 +292,7 @@ func gate_checks() -> void:
 			drawers += 1
 			check(not WayFixture.pieces(way).is_empty(), "%s %s: the gate has its leaf" % [pair[0], direction])
 			WayObject.hold_open(view, true)
-			check(way.shown == WayObject.NOTHING and WayFixture.pieces(way).is_empty(), "%s %s: open, the window holds nothing" % [pair[0], direction])
+			check(WayFixture.swung_open(way), "%s %s: open, the gate stands swung open" % [pair[0], direction])
 			WayObject.hold_open(view, false)
 			check(way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty(), "%s %s: and shut again the gate stands" % [pair[0], direction])
 	check(drawers <= 1, "the gate has one leaf in all, not one to each room (%d)" % drawers)

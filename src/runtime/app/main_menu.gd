@@ -291,6 +291,7 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		func() -> bool: return ports.ui.hud.quick_actions_shown(), 21)
 	entries.add_check(&"view.group_frames", interface, "Group frames", func() -> void: ports.ui.hud.set_group_shown(not ports.ui.hud.group_shown),
 		func() -> bool: return ports.ui.hud.group_shown, 22)
+	entries.add(&"view.group_window", interface, GroupWindow.TITLE + "…", func() -> void: session_controller.group_window.open(), 22, "#window group")
 	entries.add_check(&"view.room_description", interface, "Room description", func() -> void:
 		ports.ui.hud.info.set_description_shown(not ports.ui.hud.info.description_shown())
 		ports.ui.remember_settings(),

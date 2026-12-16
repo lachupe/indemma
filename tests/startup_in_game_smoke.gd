@@ -316,7 +316,7 @@ func run() -> void:
 		for count: int in [5, 12]:
 			await group_of(count)
 			var roster: Rect2 = hud.group_rect()
-			check(hud.group.across and roster.has_area(), "%s: a group of %d across the top: %s" % [window, count, roster])
+			check(hud.group.view.across() and roster.has_area(), "%s: a group of %d across the top: %s" % [window, count, roster])
 			var floor_y: float = hud.window_floor()
 			var menu_foot: float = hud.menu.get_global_rect().end.y
 			check(floor_y <= line.position.y + 0.5, "%s, group of %d: the floor is above the loading band" % [window, count])

@@ -91,6 +91,11 @@ class Beat(unittest.TestCase):
     def test_stop_with_nothing_to_say_prints_nothing(self):
         self.assertEqual(self.run_beat({"hook_event_name": "Stop"}, [entry("b", "all", 1)], True), "")
 
+    def test_a_run_the_controller_wakes_is_never_asked_for_a_waiter(self):
+        with mock.patch.dict(os.environ, INDEMMA_WAKE="adapter"):
+            self.assertEqual(self.run_beat({"hook_event_name": "Stop"}, [], False), "")
+            self.assertNotIn(status_wake.WAITER_LINE, self.run_beat({"hook_event_name": "UserPromptSubmit"}, [], False))
+
     def test_prompt_prints_the_turn_lines(self):
         printed = self.run_beat({"hook_event_name": "UserPromptSubmit"}, [entry("d", "tools", 1)], False)
         self.assertIn("text d", printed)

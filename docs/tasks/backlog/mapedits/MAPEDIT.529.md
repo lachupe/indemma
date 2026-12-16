@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.529"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -102,3 +102,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ### Remaining task
 
 Take a capture of 95760 and 95761; if their west/south sides are walls, set `boundaries: none` on those sides (hand line, layout_hand.json) so the columns read open.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: closed. MMapper already holds all four exits of 95760; a missing drawn exit is a draw bug and comes as a fresh report with a picture.

@@ -10,10 +10,11 @@ verification: {"scenario": "Quiet catch-up yields immediately to input and comba
 topic_plan: "docs/plan/room-build-track.md"
 fast_check: "frame_budget_smoke and room_ladder_smoke with pressure and deadline transitions"
 deep_check: "Match pack and settings on the Bree arrival, recording text latency and missing detail"
-implementers: ["01a27600-f831-7392-80c3-94078c569be0"]
-stage: "gate"
-branch: "perf/112-side-turn"
-assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-16T00:51:47Z"}
+implementers: ["01a27600-f831-7392-80c3-94078c569be0", "31406a2e-7fe1-4496-9608-1f40045aaa57", "coordinator-85f0ef5cd1ff"]
+landed: "796826e35863 2026-12-16"
+stage: "live"
+branch: "records/landed-trailers-1216"
+stage_note: "Coordinator \u00b7 scenario \u00b7 Quiet catch-up yields immediately to input and combat and restores the regular ceiling as nearby work drains"
 ---
 
 # PERF.112 — Share frame time fairly between loaded models, rooms and nearby terrain

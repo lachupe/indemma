@@ -25,7 +25,7 @@ static func offered(catalogue: MapCatalogue, id: String, direction: String, door
 	if catalogue == null or not catalogue.rooms.has(id):
 		return false
 	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
-	if not "DOOR" in entry.get("flags", []):
+	if not ExitRule.map_door(entry):
 		return false
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if policy == null or not policy.enabled or not DiscoveryPolicy.secret_of(catalogue, id, direction):

@@ -50,6 +50,11 @@ def configure(action: str, named: dict) -> int:
             raise ValueError("--command must be a JSON argument array; the prompt is passed on stdin")
         if adapter == "codex" and not shutil.which("codex"):
             raise ValueError("Codex CLI is unavailable")
+        if named.get("root"):
+            work = Path(named["root"]).absolute()
+            if not (work / "tools/status.py").is_file():
+                raise ValueError(f"{work} is no Indemma checkout")
+            config["root"] = str(work)
         config.update(enabled=True, adapter=adapter, command=command, executable=shutil.which("codex") or "",
                       assigned_at=status_store.stamp())
         save(target, config)
@@ -149,6 +154,7 @@ def tick(root: Path, events: list[dict], machines: list[dict], now: float | None
     config = read(home / "config.json")
     if not config.get("enabled"):
         return {"state": "paused", "automatic_wake": False}
+    root = Path(config["root"]) if config.get("root") else root
     with open(home / "run.lock", "a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -186,7 +192,7 @@ def tick(root: Path, events: list[dict], machines: list[dict], now: float | None
                if key not in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "INDEMMA_SESSION_ID", "INDEMMA_SESSION_NAME")}
         env = status_providers.environment(config["adapter"], env)
         env.update(INDEMMA_SESSION_ID="coordinator-" + run, INDEMMA_SESSION_NAME="Coordinator " + run,
-                   INDEMMA_HARNESS=config["adapter"], INDEMMA_COORDINATOR_RUN=run)
+                   INDEMMA_HARNESS=config["adapter"], INDEMMA_COORDINATOR_RUN=run, INDEMMA_WAKE="adapter")
         try:
             with open(log, "w") as output:
                 child = subprocess.Popen(command(config, root, result), stdin=subprocess.PIPE, text=True,

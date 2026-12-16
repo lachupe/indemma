@@ -80,3 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: keep open as is; no direction beyond the request itself yet.

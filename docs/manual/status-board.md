@@ -27,6 +27,12 @@ an unmanaged background server. `page --out=FILE` remains a static export. The d
 `GET /health` reports board process identity, latest synchronization and coordinator assignment/run state separately.
 Use `journalctl --user -u indemma-status.service` for errors. Failed synchronization leaves stored data readable.
 
+The service and the coordinator use separate checkouts (ADR 0398). `coordinator enable --root=CHECKOUT` names the
+coordinator's work root; without it a run works in the service checkout. To deploy a board change, update the service
+checkout and run `tools/status.py service restart`; no bake or landing has to end first. Jobs started with
+`tools/job.sh` run in their own systemd user scope where the user manager lingers, so a restart never stops them. Jobs
+started before that change stay in the service's group until they end.
+
 The coordinator role is durable; the agent invocation is bounded. After handing off the human coordinator's work,
 `tools/status.py coordinator enable --adapter=codex` explicitly assigns the service. It polls every 30 seconds,
 launches one CLI run for unread coordinator messages, and revisits active landing jobs or queued work after five
@@ -40,7 +46,7 @@ and wait for the reported current run to finish. Do not run a second coordinator
 service owns this assignment; discovered tabs and `hello --role=coordinator` cannot grant it.
 
 For another harness, `coordinator enable --adapter=command --command='["executable","argument"]'` stores a local
-argument array. The executable receives the bounded assignment on stdin, runs in the service checkout with neutral
+argument array. The executable receives the bounded assignment on stdin, runs in the coordinator root with neutral
 `INDEMMA_SESSION_ID`, `INDEMMA_SESSION_NAME`, `INDEMMA_HARNESS` and `INDEMMA_COORDINATOR_RUN`, and returns an exit
 status. No shell is involved. Run logs and state live privately under the state checkout's Git metadata, not in message
 history. Successful runs publish a short note, failed runs send a visible user alert. Legacy messages remain readable.
@@ -262,7 +268,7 @@ session through the same path as the form below, and "sent" shows beside it. No 
 wakes it within about a minute (see "Waking a session").
 
 Sending: the form takes To (a session's name, a role, a machine or `all`; the list suggests the known ones), an optional
-topic and about, and the text. Every entry on the served page carries its own reply field; a question waiting on you also has one button per option and **You decide**, each sending the answer at once (the Answer button still opens the long form). Reply on an entry answers in its thread (the receiver is its author); Answer on a
+topic and about, and the text. Every entry on the served page carries its own reply field; a question waiting on you also has one button per option, **You decide** and **Already decided** (you answered it elsewhere; the asker looks up your answer), each sending the answer at once (the Answer button still opens the long form). Reply on an entry answers in its thread (the receiver is its author); Answer on a
 question addressed to you closes it. The page writes these through `tools/status_messages.py` (post, respond, ack), the
 functions `say`, `answer`, `reply` and `ack` use, with you as the author (`actor: user`), and the receiver reads them
 with `tools/status.py inbox`. A click on the Acceptance tab is an event (`answered`, `delegated`, `talk`, `verdict`)
@@ -379,6 +385,9 @@ The hooks enforce it:
   `beat` blocks it, with the reason, when a message to this session is unread or no waiter runs. It never blocks a
   stop Claude Code is already continuing because of a Stop hook (`stop_hook_active`), so a session gets one reminder,
   not a loop. Broadcasts never block.
+- **Runs the board starts** (workers and coordinator runs) carry `INDEMMA_WAKE=adapter`: the controller wakes
+  them, so the hooks never ask them for a waiter. Claude workers get Bash with the file tools and run in auto
+  permission mode; their limit is the 30-minute run time.
 
 `say` and `ask` refuse a receiver no session holds now and list the ones that exist: each session's current name (the
 machine snapshot's, else its latest event's), its latest `hello` role and its session id, for sessions seen in the last
@@ -456,6 +465,7 @@ Withdrawing that request before dispatch holds the assignment. The service never
 It rechecks main, topic membership, ownership, stages, dependencies and decisions before launch.
 
 **Workers** shows holds, quota readings, elapsed minutes, reported estimates, model, branch and report.
+The parallel limit runs from 0 to 10, globally and per account (ADR 0397).
 Move a queued assignment first or remove it. Apply a parallel limit of zero to pause new starts while
 running work finishes. CLI equivalents include `tools/status.py workers status` and `tools/status.py workers limit 0`.
 Use the Arch service for all changes. The queue and usage ledger stay private to that host.
@@ -477,8 +487,9 @@ Blank reserve uses the global percentage. Changes affect future worker starts on
 provider quota and observed external workers count toward the global parallel limit. Laptop work Claude stays manual.
 
 The service refreshes usage every ten minutes. Run `tools/status.py capacity` for a fresh local check.
-Claude and prclaude use separate accounts and require weekly and five-hour readings. Weekly-only readings
-allow one worker. Unknown or stale readings block new starts. The default reserve is 20%. Failed workers
+Claude and prclaude use separate accounts. Every account needs a weekly reading; the five-hour reading counts
+when the account has one, and accounts without a five-hour window (Claude Ultra, Codex) start on the weekly reading
+alone. Unknown or stale readings block new starts. The default reserve is 20%. Failed workers
 cool down for 15 minutes.
 
 **Branch activity** in Landings groups unmerged local and origin tips by their latest commit or board event.

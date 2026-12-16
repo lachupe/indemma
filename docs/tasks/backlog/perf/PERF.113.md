@@ -1,7 +1,7 @@
 ---
 id: "PERF.113"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -127,3 +127,6 @@ separate. Laptop arrival validation waits for their matching world and native li
 ## Current work 2026-12-15
 
 The tile reader trial merged in `10e6e53323`. Compare repeated arrivals and the laptop route with the matching world and native library before judging the trial.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

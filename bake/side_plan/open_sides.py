@@ -56,19 +56,25 @@ SEA_CHECK_OVER = 0.5
 OTHER_RIM = 8.0
 
 
-def hand_open_sides():
+def hand_open_sides(map_path=None):
     """({room id: [side names]}, [sea room ids]): the open-water sides the hand lists, the one reader of both layers: sea_sides_hand.json's
     open_sea rooms (an empty list: every side the room has no exit on) and land_hand.json's open_water_sides. world_bake.py lays the
     water over them; land_compile (tools/land_trench.py) never stands a canyon wall on them (FEAT.289: the River Bruinen leaves 6969
     through its east side, a gorge's wall there stood land over its water)."""
-    from bake.inputs import hand_layers
+    from bake.inputs import readings_sides
+    from bake.shared import keys
+    resolve = keys.map_resolver(map_path)
     from bake.inputs.hand_readers import read_land_extras
     sides = {}
-    for room_id, raw in (hand_layers.read("sea_sides").get("rooms") or {}).items():
-        if isinstance(raw, dict) and raw.get("treatment") == "open_sea":
-            sides[str(room_id)] = [str(side) for side in raw.get("sides") or []]
+    for key, raw in readings_sides.load_sea_hand().items():
+        room_id = resolve(key)
+        if room_id is not None and isinstance(raw, dict) and raw.get("treatment") == "open_sea":
+            sides[room_id] = [str(side) for side in raw.get("sides") or []]
     sea = sorted(sides, key=int)
-    sides.update(read_land_extras()["open_water_sides"])
+    for key, listed in read_land_extras()["open_water_sides"].items():
+        room_id = resolve(key)
+        if room_id is not None:
+            sides[room_id] = listed
     return sides, sea
 
 

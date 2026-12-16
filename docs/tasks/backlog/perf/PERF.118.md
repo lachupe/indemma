@@ -1,7 +1,7 @@
 ---
 id: "PERF.118"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -39,3 +39,12 @@ The loader checks count repeated misses. Return timing, on-foot Bree and live pl
 ## Current work 2026-12-15
 
 Model read-ahead merged in `36ab3d552e`. Check live demand, repeated reads and model latency on the Bree walk and return with Performance.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.
+
+## Loading topic 2026-12-16
+
+Partly superseded by PERF.127 (ADR 0404): every placed model is loaded at start into a models cache that never releases
+it, so the hot list and the read-ahead matter only for files outside that cache (named pieces, live edits). Evidence:
+the loading study (indemma-knowledge `studies/loading-1216/`).

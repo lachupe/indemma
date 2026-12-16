@@ -5724,7 +5724,6 @@
 				"tree:apple"
 			],
 			"landmark": true,
-			"indoor": false,
 			"name": "\\borchard\\b"
 		},
 		{
@@ -6655,7 +6654,6 @@
 			"props": [
 				"tree"
 			],
-			"indoor": false,
 			"appearance": "\\b(oak|apple|elm|beech|ash|birch|willow|pine|fir|yew|maple|chestnut|holly|poplar|cedar|spruce|mallorn|larch|rowan|alder|hazel|withered|dead|ancient|black)\\b",
 			"contents": "\\b(?:oak|trees?|elm|beech|ash|birch|willow|pine|fir|yew|maple|chestnut|poplar|cedar|spruce|mallorn|larch|rowan|alder|hazel)s? (?:with [^.,]{0,50} )?(?:looms|grows|stands|towers|rises|spreads)"
 		},
@@ -7467,7 +7465,6 @@
 			"props": [
 				"tree:apple"
 			],
-			"indoor": false,
 			"description": "\\b(?:apple trees?|orchard|fruit trees?)\\b"
 		},
 		{
@@ -8585,7 +8582,6 @@
 			"id": "hollow-tree-desc",
 			"_comment": "A hollow tree the prose names (2026-10-08; 35 rooms say hollow tree, trunk or oak): the Meshy hollow trunk, under the sky.",
 			"props": ["tree:hollow"],
-			"indoor": false,
 			"description": "\\bhollow(?:ed)?(?:[- ]out)? (?:old |dead |oak |elm |beech |willow )?(?:trees?|trunks?|oaks?|elms?|willows?)\\b",
 			"not": "\\b(?:inside|within|interior of) (?:of )?(?:the|a|an|this) (?:[a-z-]+ ){0,3}(?:tree|trunk|oak)\\b|\\b(?:flet|talan)s?\\b"
 		},

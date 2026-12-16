@@ -24741,8 +24741,6 @@ coord 340 -70 0
 loadflag WATER
 exit west
   to 116313
-  doorflag HIDDEN
-  exitflag DOOR
 exit up
   to 6923
   to 119854
