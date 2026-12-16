@@ -601,7 +601,8 @@ func leaf_node() -> Node3D:
 	node.set_meta("leaf", kind)
 	add_child(node)
 	var pivot: String = str(leaf.get("pivot", "left"))
-	node.set_meta("pivot", pivot if face == "a" else ("right" if pivot == "left" else "left"))
+	var side_pivot: String = pivot if face == "a" else ("right" if pivot == "left" else "left")
+	node.set_meta("pivot", side_pivot)
 	node.set_meta("hinge", hinge_of(row))
 	var colour: Color = MATERIAL_COLOURS.get(leaf_material(), PLAIN_COLOUR)
 	# The leaf's size is the row's (leaf.size, which the bake decided with the folk's door, data/folk_sizes.json), never a constant
@@ -658,7 +659,7 @@ func leaf_node() -> Node3D:
 		piece.mesh = block(board, colour)
 		piece.position = middle
 		node.add_child(piece)
-	var right: bool = kind in GATE_LEAVES or str(node.get_meta("pivot")) == "right"
+	var right: bool = kind in GATE_LEAVES or side_pivot == "right"
 	var hinge := Vector3(board.x * 0.5 if right else -board.x * 0.5, 0.0, middle.z - board.z * 0.5)
 	for piece: Node in node.get_children():
 		if not kind in SOFT_LEAVES and piece is MeshInstance3D and piece.name == "LeafPiece" and Door.of(piece) == null:
