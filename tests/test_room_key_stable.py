@@ -180,7 +180,6 @@ KNOWN_MAP_HASH_CODE = {
     "tools/zone_models.gd",
 }
 KNOWN_MAP_HASH_DATA = {
-    "data/world/relief.json",
     "data/world/world.json",
 }
 NOT_A_STAMP = ("data/store.json",)
