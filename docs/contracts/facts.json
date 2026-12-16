@@ -11974,7 +11974,10 @@
    "forbid": [
     {
      "pattern": "const\\s+(REPLACED|LIGHT_OF)\\b",
-     "paths": ["src/shared/rooms/*.gd", "src/runtime/rooms/*.gd"],
+     "paths": [
+      "src/shared/rooms/*.gd",
+      "src/runtime/rooms/*.gd"
+     ],
      "allow": [],
      "known": [],
      "removed_by": "FIX.1117 moved the kit replacement and light tables into the prop rules"
@@ -12019,6 +12022,28 @@
    "drawn_check": "tests/launcher_unclean_smoke.gd (the launcher window's notice words, the log's path and its buttons)",
    "ticket": "FEAT.472",
    "state": "settled"
+  },
+  {
+   "id": "river.falls_downstream",
+   "sees": "a river never runs uphill: the lower room of every FLOW exit stands at or under its upper room in the heights the solve leaves; where it would not, the lower room is cut down (never the upper raised); the story keeps each pair as a `flow` guarantee, which the floors' read-back lists where a later step makes it rise",
+   "stage": "3 bake Python",
+   "owner": "bake/land/water_rules.py:cut_channel",
+   "record": "the solve's room heights (room_heights(), report `rivers` cut_down_last, rising_in_the_solve); heights.json story.guarantees `flow`",
+   "readers": [
+    "bake/land/room_heights.py",
+    "bake/land/area_solve.py",
+    "bake/land/story.py",
+    "bake/verification/checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_world_bake.py",
+    "tests/test_floor_guarantees.py"
+   ],
+   "drawn_check": "tests/test_world_bake.py (Rivers: no step after the cut leaves a river rising)",
+   "ticket": "FIX.943",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

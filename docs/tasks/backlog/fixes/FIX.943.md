@@ -6,6 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/943-river-flow-1216"
+assignment: {"session": "01ab0d71-576f-5153-9bbd-647eddb114b5", "machine": "archalpha", "started": "2026-12-16T15:55:21Z"}
 ---
 
 # FIX.943 — Nine river FLOW pairs rise downstream in the solve's final heights: the knowledge layer's area solves and the canyons' sink and clamps undo the channel cut
@@ -67,3 +70,14 @@ Blockers / unverified: whether the later stages (story, fine field, water stage)
 ## Branch review 2026-12-16
 
 Branch origin/fix/river-cut-last (reviewed 2026-12-16): half is on main (cut_channel last: bake/land/area_solve.py:808, bake/land/room_heights.py:617). Not on main: the story guarantee kind "flow" (bake/land/story.py:814 lists only hand_face_line; tests/test_floor_guarantees.py:24 KINDS lacks it) and the test "no step after the cut leaves a river rising". Left: port about 10 lines in story.py + 2 tests onto bake/land/ (3 conflicts in the old paths), then update this handoff (it is a stale "filed only"); needs a bake only with the next batch. Worth landing.
+
+## Slice 2026-12-16 (branch fix/943-river-flow-1216, from origin/fix/river-cut-last)
+
+The review line above read the cut as already last; it was not: main cut the channel at the water step, before the area
+solves, the silent rooms and the canyons. This branch moves `water_rules.cut_channel` in `bake/land/room_heights.py` after
+the canyons (the report's `cut_down_last`, `falls_over_their_limit`, `in_a_ring_of_flow_exits` and `rising_in_the_solve`
+are taken there), adds the story's `flow` guarantee (`bake/land/story.py`: every FLOW pair, upper over lower by at least
+0) so the floors' read-back lists a river a later step makes rise, and the facts row `river.falls_downstream`. Tests:
+tests/test_world_bake.py Rivers (no step after the cut leaves a river rising), tests/test_floor_guarantees.py (`flow`).
+Next after the bake: read heights.json's `flow` guarantees in the verify report; any broken pair names the later writer
+(the fine land or the planes, per the 12-07 note), a new slice of this ticket.
