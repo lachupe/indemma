@@ -141,7 +141,7 @@ def _pack(start: Fraction, end: Fraction, from_end: bool, source: str) -> list[S
     return out
 
 
-def fit(run: str, length, apertures: list[Aperture], ends=(True, True), keep=()) -> Fit:
+def fit_run(run: str, length, apertures: list[Aperture], ends=(True, True), keep=()) -> Fit:
     length = q(length)
     if length <= 0:
         return Fit(run, length, (), (Diagnostic("run_without_length", run, q(0), length, "run", "the run has no length"),))

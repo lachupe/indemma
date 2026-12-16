@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 
 from tools.house_lab import plan as plan_mod
-from tools.house_lab.wall_fit import coverage_faults, fit
+from tools.house_lab.wall_fit import coverage_faults, fit_run
 
 JOINT_TOLERANCE = 0.001
 SOLID_ROLES = ("exterior", "interior", "frame", "solid", "furnishing")
@@ -79,7 +79,7 @@ def loop_faults(doc: dict) -> list[str]:
 def coverage(fixture) -> list[str]:
     out = []
     for r in fixture.runs:
-        result = fit(r.name, r.length, list(r.apertures), r.ends)
+        result = fit_run(r.name, r.length, list(r.apertures), r.ends)
         if result.ok:
             out.extend(coverage_faults(result))
     if fixture.rooms:

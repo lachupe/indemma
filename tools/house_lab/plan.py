@@ -7,7 +7,7 @@ from fractions import Fraction
 from tools.house_lab import parts as P
 from tools.house_lab.footprint import Door, End, Line, Opening, Room, Shared, derive, room
 from tools.house_lab.roof import RoofBuilder
-from tools.house_lab.wall_fit import Aperture, Diagnostic, Fit, Segment, aperture, fit
+from tools.house_lab.wall_fit import Aperture, Diagnostic, Fit, Segment, aperture, fit_run
 
 SCHEMA = 2
 ROUND = 4
@@ -410,7 +410,7 @@ def _fits(lines: list[Line]) -> dict[str, Fit]:
             seg = Segment(P.q(0), line.length, "open_passage", f"{line.name}/open")
             out[line.name] = Fit(line.name, line.length, (seg,), ())
         else:
-            out[line.name] = fit(line.name, line.length, list(line.apertures), line.ends, line.keep)
+            out[line.name] = fit_run(line.name, line.length, list(line.apertures), line.ends, line.keep)
     return out
 
 
