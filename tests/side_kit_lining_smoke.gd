@@ -23,11 +23,11 @@ func run() -> void:
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	var source := ArrayMesh.new()
-	source.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_surface(source, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	source.surface_set_material(0, StandardMaterial3D.new())
 	var share: float = 0.05
 	var flat: Mesh = SideKitDraw.flattened(source, share)
-	var got: Array = flat.surface_get_arrays(0)
+	var got: Array = GpuReadback.arrays(flat, 0)
 	var vertices: PackedVector3Array = got[Mesh.ARRAY_VERTEX]
 	var turned: PackedVector3Array = got[Mesh.ARRAY_NORMAL]
 	check_eq(vertices.size(), points.size(), "every vertex is kept")
