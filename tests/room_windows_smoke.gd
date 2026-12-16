@@ -6,6 +6,7 @@ const MapReportTool = preload("res://tools/map_report.gd")
 const HUNTING_CABIN: String = "707"
 
 var failed: bool = false
+var dressed: Array[String] = []
 
 func _initialize() -> void: call_deferred("run")
 
@@ -29,6 +30,9 @@ func run() -> void:
 	check(rooms.size() > 0, "the map has inhabited rooms with a side onto the open")
 	var windowed: int = 0
 	var windows: int = 0
+	var buildings := BuildingIndex.new()
+	buildings.configure(map)
+	var modelled: int = 0
 	for id: String in rooms:
 		var view := MapRoomView.new()
 		root.add_child(view)
@@ -47,9 +51,42 @@ func run() -> void:
 			check((pieces.inside_only.get(key, []) as Array).is_empty(),
 				"%s %s: a window on a kit wall a model's outside covers" % [id, Grid.SIDES[side]])
 			check_inside(id, side, window_box(slot), pieces.wall_spans(wall), pieces.wall_foot(wall, floor), pieces.wall_top(wall, floor))
+		var under_model: Array[int] = sides_under_model(view)
+		for slot: Dictionary in slots:
+			check(not TypedRead.int_of(slot, "side") in under_model,
+				"%s %s: a RoomWindows window on a kit wall a building model covers" % [id, Grid.SIDES[TypedRead.int_of(slot, "side")]])
+		if not under_model.is_empty():
+			modelled += 1
+			check_model_windows(map, overlay, buildings, id)
 		view.free()
-	print("room_windows_smoke: %d of %d inhabited rooms with a side onto the open keep windows, %d windows" % [windowed, rooms.size(), windows])
+	print("room_windows_smoke: %d of %d inhabited rooms with a side onto the open keep windows, %d windows; %d under a building model" % [windowed, rooms.size(), windows, modelled])
+	print("room_windows_smoke: building models with their own windows: %s" % ", ".join(dressed))
 	end_test(1 if failed else 0)
+
+func sides_under_model(view: MapRoomView) -> Array[int]:
+	var found: Array[int] = []
+	for side: int in range(4):
+		if TypedRead.flag(RoomBuild.side(view, side), "outside_model"):
+			found.append(side)
+	return found
+
+func check_model_windows(map: MapCatalogue, overlay: MapOverlay, buildings: BuildingIndex, id: String) -> void:
+	var key: String = buildings.key_of(id)
+	if key.is_empty():
+		return
+	var level: int = map.layout.cell_of(id).z
+	var cluster: Dictionary = BuildingIndex.on_level(buildings.building(key), level, level, map.layout)
+	if cluster.is_empty():
+		return
+	var roof := MapRoof.new()
+	roof.map_catalogue = map
+	roof.map_overlay = overlay
+	root.add_child(roof)
+	roof.build(cluster, {"tint": Color.WHITE, "saturation": 1.0, "roof": Color.WHITE, "gable": Color.WHITE})
+	if roof.has_meta("turf_model") and not ModelWindows.specs_for(roof.named_model).is_empty():
+		dressed.append("%s %s" % [id, roof.named_model.get_file()])
+		check(roof.window_panes != null, "%s: the building model %s over it carries its own windows (ModelWindows)" % [id, roof.named_model.get_file()])
+	roof.free()
 
 func candidates(map: MapCatalogue) -> Array[String]:
 	var found: Array[String] = []

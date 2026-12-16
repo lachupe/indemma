@@ -101,6 +101,8 @@ var extent := AABB()
 var pieces: Array[MeshInstance3D] = []
 var labels: Array[String] = []
 var faded: bool = false
+var taken_inside: bool = false
+var window_panes: MultiMeshInstance3D = null
 var roof_facts: Dictionary = {}
 
 func build(cluster: Dictionary, look: Dictionary) -> void:
@@ -326,8 +328,20 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
 			Palette.DETAIL_NONE), "TurfWorn")
 		set_meta("turf_model", name)
+		dress_windows(seat)
 		return true
 	return false
+
+func dress_windows(seat: Transform3D) -> void:
+	var catalogue: MapCatalogue = map_catalogue
+	if named_model.is_empty() or catalogue == null or not rooms.any(func(id: String) -> bool: return RoomWindows.inhabited(catalogue, id)):
+		return
+	window_panes = ModelWindows.dress(self, named_model, seat, anchor_id, RoomWindows.room_text(catalogue, anchor_id))
+	show_windows()
+
+func show_windows() -> void:
+	if window_panes != null:
+		window_panes.visible = not taken_inside and not faded
 
 func on_house_floor() -> bool:
 	var catalogue: MapCatalogue = map_catalogue
@@ -1043,6 +1057,8 @@ func take_off(inside: bool) -> void:
 		visible = keeps_inside or not inside
 		return
 	visible = true
+	taken_inside = inside
+	show_windows()
 	for piece: MeshInstance3D in pieces:
 		piece.visible = not inside or label_of(piece) in FRONT_PARTS
 
@@ -1057,6 +1073,7 @@ func set_faded(value: bool) -> void:
 	if value == faded:
 		return
 	faded = value
+	show_windows()
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material
 		piece.material_override = Chamber.translucent_copy(material) if value else material

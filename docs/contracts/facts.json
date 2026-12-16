@@ -11613,8 +11613,8 @@
    "record": "RoomWindowFrames, RoomWindowPanes and RoomWindowShutters MultiMeshInstance3D driven by global shader uniform night_glow; placed from RoomBuild.side() (the side's wall layout in side_pieces.bin: stretches, foot, top, outside_model)",
    "readers": [
     "src/runtime/rooms/map_room_view.gd",
-    "src/runtime/rooms/portal_icon.gd",
-    "src/runtime/rooms/model_windows.gd"
+    "src/runtime/rooms/model_windows.gd",
+    "src/runtime/rooms/portal_icon.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -11637,7 +11637,7 @@
     "tests/lighting_smoke.gd",
     "tests/room_windows_smoke.gd"
    ],
-   "drawn_check": "tests/room_windows_smoke.gd (every RoomWindows slot of the inhabited rooms with a side onto the open, 707 A Hunting Cabin among them, lies inside its side's drawn bake wall: on its wall stretches, between its foot and top, in its thickness; never on a model's inside wall)",
+   "drawn_check": "tests/room_windows_smoke.gd (every RoomWindows slot of the inhabited rooms with a side onto the open, 707 A Hunting Cabin among them, lies inside its side's drawn bake wall: on its wall stretches, between its foot and top, in its thickness; none on a kit wall a building model covers, and a model with SPECS over such a room carries ModelWindows' panes)",
    "ticket": "FIX.1203",
    "state": "settled"
   },
@@ -11727,17 +11727,19 @@
   },
   {
    "id": "render.model_windows",
-   "sees": "which inhabited Meshy town and village building models attach glowing mullioned window panes at dusk and night",
+   "sees": "which inhabited Meshy town and village building models attach glowing mullioned window panes at dusk and night (on a PortalIcon's model and on a MapRoof turf model over its rooms alike, FIX.1203)",
    "stage": "runtime: rooms",
-   "owner": "src/runtime/rooms/model_windows.gd:attach",
+   "owner": "src/runtime/rooms/model_windows.gd:dress",
    "record": "ModelWindowPanes MultiMeshInstance3D driven by global shader uniform night_glow",
    "readers": [
+    "src/runtime/rooms/map_roof.gd",
     "src/runtime/rooms/portal_icon.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/lighting_smoke.gd"
+    "tests/lighting_smoke.gd",
+    "tests/room_windows_smoke.gd"
    ],
    "drawn_check": "tests/lighting_smoke.gd (warm_lights_checks verifies ModelWindows.specs_for on Prancing_Pony_Inn vs House_Ruined)",
    "ticket": "FEAT.612",
