@@ -211,6 +211,41 @@ def _khuzur() -> plan.Fixture:
                     openings, (32, 16), roof="x")
 
 
+def _h15() -> plan.Fixture:
+    rooms = (room("h15-nw", 0, 0, 16, 16), room("h15-n", 16, 0, 32, 16), room("h15-ne", 32, 0, 48, 16),
+             room("h15-sw", 0, 16, 16, 32), room("h15-s", 16, 16, 32, 32), room("h15-se", 32, 16, 48, 32),
+             room("h15-up-w", 0, 0, 16, 32, 1), room("h15-up-m", 16, 0, 32, 32, 1), room("h15-up-e", 32, 0, 48, 32, 1))
+    shared = (Shared("h15-nw", "h15-n", "partition", source="a solid partition"),
+              Shared("h15-n", "h15-ne", "open", source="an open passage"),
+              Shared("h15-sw", "h15-s", "door", P.q(24), swing_into="h15-s", source="way:h15-sw-s (hinged leaf)"),
+              Shared("h15-s", "h15-se", "partition", source="a solid partition"),
+              Shared("h15-nw", "h15-sw", "door", P.q(8), swing_into="h15-sw", source="way:h15-nw-sw"),
+              Shared("h15-n", "h15-s", "partition", source="a solid partition"),
+              Shared("h15-ne", "h15-se", "door", P.q(40), swing_into="h15-ne", source="way:h15-ne-se"),
+              Shared("h15-up-w", "h15-up-m", "door", P.q(8), swing_into="h15-up-m", source="way:h15-up-w-m"),
+              Shared("h15-up-m", "h15-up-e", "open", source="an open passage upstairs"))
+    openings = (_w("h15-s", "south", 24, "door", source="way:lane"), _w("h15-sw", "south", 8, source="window:ground-sw"),
+                _w("h15-se", "south", 40, source="window:ground-se"), _w("h15-nw", "north", 8, source="window:ground-nw"),
+                _w("h15-n", "north", 24, source="window:ground-n"), _w("h15-ne", "north", 40, source="window:ground-ne"),
+                _w("h15-up-w", "south", 8, source="window:up-w"), _w("h15-up-m", "south", 24, source="window:up-m"),
+                _w("h15-up-e", "south", 40, source="window:up-e"), _w("h15-up-m", "north", 24, source="window:up-m-north"))
+    return _fixture("h15", "inside rooms over two storeys: a solid partition, an open passage, a hinged doorway, T posts where a "
+                    "partition meets the outer wall, a cross where four rooms meet", rooms, shared, openings, (48, 32), roof="x")
+
+
+def _dwarf_hall() -> plan.Fixture:
+    cells = (("nw", 0, 0), ("n", 16, 0), ("ne", 32, 0), ("sw", 0, 16), ("s", 16, 16), ("se", 32, 16))
+    rooms = tuple(room(f"dh-{k}", x, z + 0, x + 16, z + 16, hall="great-hall") for k, x, z in cells) + (
+        room("dh-chamber", 48, 0, 64, 16),)
+    pairs = (("nw", "n"), ("n", "ne"), ("sw", "s"), ("s", "se"), ("nw", "sw"), ("n", "s"), ("ne", "se"))
+    shared = tuple(Shared(f"dh-{a}", f"dh-{b}", "open", source=f"the hall's cells {a} and {b} are one space") for a, b in pairs)
+    shared += (Shared("dh-chamber", "dh-ne", "door", P.q(8), swing_into="dh-chamber", source="way:hall-chamber (stone doorway)"),)
+    openings = (_w("dh-s", "south", 24, "door", source="way:the hall's portal"),)
+    return _fixture("dwarf-hall", "a dwarven hall under rock: rock-backed walls, a deep stone portal, piers, two free columns, one "
+                    "floor and one vaulted ceiling, a lesser chamber through a stone doorway", rooms, shared, openings, (64, 32),
+                    roof="", family="dwarven", setting="rock")
+
+
 def _pony() -> plan.Fixture:
     return replace(plan.fixtures()["pony"], key="pony-town", tags=("town",))
 
@@ -252,7 +287,8 @@ def build_town() -> Town:
                rows=("Q1", "Q4", "Q10", "D2", "E3")),
         _house("h5", _h5(), "lane", "playable", "timber", "small", rows=("B4", "C2", "E3")),
         _house("h9", _h9(), "lane", "playable", "stone", "small", rows=("E2", "F2")),
-    ], lane, 0, {"h2": GAP, "h3": GAP, "h4": GAP, "h5": GAP + ALLEY_WIDTH, "h9": GAP})
+        _house("h15", _h15(), "lane", "playable", "timber", "big", stairs=(("h15-s", "h15-up-m"),), rows=("D1", "D2", "F5")),
+    ], lane, 0, {"h2": GAP, "h3": GAP, "h4": GAP, "h5": GAP + ALLEY_WIDTH, "h9": GAP, "h15": GAP})
 
     edge = {h.key: h for h in lane_row}
     alley_x = edge["h4"].at[0] + edge["h4"].footprint[0] + GAP
@@ -288,6 +324,8 @@ def build_town() -> Town:
                        "timber", "small", design="guild", rows=("B1", "B2", "B3", "B4", "B5", "S1", "S6")), at=(q(-250), q(-110))),
         replace(_house("far-lot", None, "road", "placeholder", "timber", "small", design="guild", rows=("B1", "A3"),
                        about="placeholder lot on open land"), at=(q(-290), q(-110))),
+        replace(_house("dwarf-hall", _dwarf_hall(), "rock", "underground_hall", "stone", "big",
+                       rows=("D1", "D2", "E1", "F5", "G1")), at=(q(-240), q(90))),
     ]
     houses = tuple(lane_row + wide_row + square_row + slope_row + outer)
 

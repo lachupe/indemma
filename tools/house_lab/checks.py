@@ -163,6 +163,70 @@ def _stop_faults(r: dict, key: str, v: dict, at_end: bool, margin: float) -> lis
     return out
 
 
+def _shared_edge(a: dict, b: dict) -> float:
+    ax0, az0, ax1, az1 = a["rect"]
+    bx0, bz0, bx1, bz1 = b["rect"]
+    if ax1 == bx0 or bx1 == ax0:
+        return max(0.0, min(az1, bz1) - max(az0, bz0))
+    if az1 == bz0 or bz1 == az0:
+        return max(0.0, min(ax1, bx1) - max(ax0, bx0))
+    return 0.0
+
+
+def wall_faults(doc: dict) -> list[str]:
+    out = []
+    depth = doc["inputs"]["wall_depth"]
+    by_key = {p["key"]: p for p in doc["placements"]}
+    have: dict[tuple, float] = {}
+    for r in doc["runs"]:
+        if r["kind"] != "exterior":
+            have[(r["storey"], tuple(sorted(r["rooms"])))] = have.get((r["storey"], tuple(sorted(r["rooms"]))), 0.0) + r["length"]
+    real = [r for r in doc["rooms"] if not r["decorative"]]
+    for i, a in enumerate(real):
+        for b in real[i + 1:]:
+            if a["storey"] != b["storey"]:
+                continue
+            edge = _shared_edge(a, b)
+            got = have.pop((a["storey"], tuple(sorted((a["key"], b["key"])))), 0.0)
+            if abs(got - edge) > JOINT_TOLERANCE:
+                out.append(f"{a['key']}|{b['key']}: {got:g} of wall stands on a shared side of {edge:g}")
+    for (storey, pair), length in have.items():
+        out.append(f"{pair[0]}|{pair[1]}: a wall of {length:g} stands where the rooms do not touch")
+    for r in doc["runs"]:
+        if r["kind"] == "open":
+            continue
+        low, high = r["margins"][0], r["length"] - r["margins"][1]
+        for seg in r["segments"]:
+            key = f"{r['key']}/{seg['start']:g}-{seg['end']:g}"
+            if min(seg["end"], high) - max(seg["start"], low) <= 1e-9 or seg["part"] in P.PARTS and P.PARTS[seg["part"]].key in ("secret_panel",):
+                continue
+            opening = P.PARTS[seg["part"]].opening
+            outer, inner = by_key.get(f"{key}/exterior"), by_key.get(f"{key}/interior")
+            if opening is None:
+                if outer is None or inner is None:
+                    out.append(f"{key}: a wall bay without both of its two finishes")
+                    continue
+                if abs(outer["size"][2] + inner["size"][2] - depth) > JOINT_TOLERANCE:
+                    out.append(f"{key}: the finishes are {outer['size'][2] + inner['size'][2]:g} thick, the wall {depth:g}")
+                gap = math.dist((outer["local"]["origin"][0], outer["local"]["origin"][2]),
+                                (inner["local"]["origin"][0], inner["local"]["origin"][2]))
+                if abs(gap - (outer["size"][2] + inner["size"][2]) / 2) > JOINT_TOLERANCE:
+                    out.append(f"{key}: the two finishes do not meet on one wall")
+                if r["kind"] in ("partition", "door") and (outer["role"] != "interior" or inner["role"] != "interior"):
+                    out.append(f"{key}: a partition without lining on a side")
+                if r["kind"] == "exterior" and r["shell"] == "full" and (outer["role"], inner["role"]) != ("exterior", "interior"):
+                    out.append(f"{key}: an outer wall without an exterior and an interior finish")
+            elif r["shell"] != "dressing":
+                if outer is not None or inner is not None:
+                    out.append(f"{key}: a finish stands in the opening")
+                clears = [p for p in doc["placements"] if p["key"] == f"{key}/clear"]
+                if len(clears) != 1:
+                    out.append(f"{key}: {len(clears)} holes for one opening")
+                elif abs(clears[0]["size"][2] - depth) > JOINT_TOLERANCE:
+                    out.append(f"{key}: the hole is {clears[0]['size'][2]:g} deep, the wall {depth:g}")
+    return out
+
+
 def coverage(fixture) -> list[str]:
     out = []
     lines, _, _ = plan_mod.lone_or_rooms(fixture)
@@ -180,7 +244,7 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
             faults[f"heading {h} diagnostics"] = [f"{d['code']}: {d['reason']}" for d in doc["diagnostics"]]
             continue
         for name, found in (("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
-                            ("vertex", vertex_faults(doc))):
+                            ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc))):
             if found:
                 faults[f"heading {h} {name}"] = found
     cover = coverage(fixture)

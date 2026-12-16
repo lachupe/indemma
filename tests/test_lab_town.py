@@ -54,7 +54,7 @@ class LabTown(unittest.TestCase):
         self.assertTrue(any(len(h.real_storeys()) >= 2 for h in houses))
         self.assertTrue(any(len(h.storeys()) > len(h.real_storeys()) for h in houses))
         self.assertEqual({h.role for h in houses}, {"playable", "miniature", "placeholder", "instance_entrance",
-                                                    "walkable_outer_house"})
+                                                    "walkable_outer_house", "underground_hall"})
         kinds = {s.kind for s in self.town.streets}
         self.assertTrue({"lane", "alley", "wide", "square", "slope", "cross"} <= kinds)
         widths = {s.key: min(s.x1 - s.x0, s.z1 - s.z0) for s in self.town.streets}
