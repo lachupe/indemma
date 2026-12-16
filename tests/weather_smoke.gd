@@ -29,6 +29,7 @@ func luminance(color: Color) -> float:
 	return color.r * 0.3 + color.g * 0.59 + color.b * 0.11
 
 func run() -> void:
+	GraphicsSettings.set_live_atmosphere("classic")
 	clock_follows_the_sun()
 	clock_follows_mmapper()
 	clock_previews()
@@ -807,11 +808,8 @@ func menu() -> void:
 	var lighting := MapLighting.new()
 	var ground := GroundCover.new()
 	var edge := EdgeMenu.new()
-	# The Developer submenu is drawn only while Developer is on (FEAT.59).
 	edge.registry.set_developer(true)
 	SkyPreview.build(edge, clock, weather, lighting, ground)
-	# The previews are submenus of Developer > Sky, and the lightning's flashes a setting of the Settings window's
-	# Comfort tab (docs/current/hud-and-input.md, "Menus and the menu registry", FEAT.59): each entry by its label, chosen through the registry.
 	var ids: Dictionary = {}
 	for line: String in edge.registry.tree():
 		ids[line.get_slice(" › ", line.get_slice_count(" › ") - 1)] = edge.registry.id_at(line)
@@ -819,7 +817,7 @@ func menu() -> void:
 		"Developer > Sky has its submenus, and Settings › Comfort the lightning's flashes")
 	for label: String in ["Follow the game", "Dawn", "Noon", "Night, full moon", "A day in two minutes",
 			"Full moon", "Crescent, evening", "New moon", "Rain", "Storm", "Snow", "Blizzard",
-			"Dense fog", "The Darkness", "Deep snow", "Frozen water", "Wet ground", "No flashes"]:
+			"Dense fog", "The Darkness", "Deep snow", "Frozen water", "Wet ground"]:
 		check(ids.has(label), "The Sky menus offer %s" % label)
 	edge.registry.run(ids["Crescent, evening"])
 	check(clock.previewing() and clock.moon_up and clock.moon_waxing and clock.moon_fullness() < 0.35,
@@ -848,7 +846,7 @@ func menu() -> void:
 	check(weather.darkness == "none", "and taken away again")
 	var saved: Array[int] = [0]
 	lighting.settings_changed.connect(func() -> void: saved[0] += 1)
-	edge.registry.run(ids["No flashes"])
+	edge.registry.run(SkyPreview.id_of("game.flashes", "off"))
 	check(lighting.flashes == "off", "Flashes can be turned off")
 	check(saved[0] == 1, "and the choice is announced, to be remembered between runs")
 	lighting.set_flashes("bright")
