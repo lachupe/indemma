@@ -7,7 +7,7 @@ from bake.inputs import input_view
 from bake.layout_py import layout_found, layout_spaces, map_catalogue, map_layout as ml, rule_settings, space_schema
 from bake.layout_rooms import layout_emit
 from bake.layout_rooms.kinds import LAND, OUTPUT, STAIR
-from bake.shared import map_seed
+from bake.shared import exit_rule, map_seed
 
 
 def isolated(rid, views, space):
@@ -25,13 +25,14 @@ def isolated(rid, views, space):
 
 def catalogue_of(got, selected):
     source = map_catalogue.Catalogue(got.project)
+    doors = exit_rule.seed_doors(map_seed.read_cached(got.map_path).rooms)
     for block in sorted({map_seed.block_of(rid) for rid in selected}):
         path = Path(got.map_path) / "rooms" / block
         if not path.is_file():
             return None
         for room in map_seed.parse_rooms(path.read_text(encoding="utf-8"), str(path)):
             if str(room.id) in selected:
-                source.index_room(map_catalogue.room_of(room))
+                source.index_room(map_catalogue.room_of(room, doors))
     if source.rooms.keys() != selected:
         return None
     catalogue = source.godot({})
