@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — ADR 0405 records that board-started Claude workers run with a shell.
+
 ## 2026-12-16 — The Loading topic is planned: models and rooms caches of 4-8 GB, preload every placed model at start
 
 ## 2026-12-16 — Removed the half-timbered facade layer that was drawn onto town walls across the map (a second wall over the real one).
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-13 — A change to the UI theme no longer makes the baked room tiles read as stale, so rooms are no longer produced at run time after UI work.
 
 ## 2026-12-13 — New worktrees no longer stop on the retired gag native library
-
-## 2026-12-13 — The status page's session output finds new sessions at once and keeps working while the board tab is closed
