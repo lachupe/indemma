@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — Waiting shows finished handovers until testing starts. Machine jobs have their own queue.
+
 ## 2026-12-16 — See limits and quota together on Workers. Edit shared settings and per-account exceptions in one save.
 
 ## 2026-12-16 — See eligible work alongside ticket holds, identify running workers and follow one progress row per landing package.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-12 — In third person the camera follows the mouse by default, also for installs that had saved the old default
 
 ## 2026-12-12 — The character setup page names its choices plainly: aliases and bindings imported from built-in templates, the default keys, Discovery options in words
-
-## 2026-12-12 — Character creation: the body is chosen with the portrait; the portrait arrows change the body, and only bodies of the chosen race are offered
