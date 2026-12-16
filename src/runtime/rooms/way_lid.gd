@@ -157,6 +157,10 @@ static func set_door_open(view: MapRoomView, direction: String, open: bool, anim
 	if copy[0] != view:
 		return set_door_open(copy[0], copy[1], open, animate, not away)
 	var leaves: Array[MeshInstance3D] = door_leaves(view, direction)
+	swing_leaves(view, leaves, open, animate, away)
+	return not leaves.is_empty()
+
+static func swing_leaves(view: MapRoomView, leaves: Array[MeshInstance3D], open: bool, animate: bool = true, away: bool = false) -> void:
 	for leaf: MeshInstance3D in leaves:
 		var door: Door = Door.of(leaf)
 		var open_angle: float = door.open_angle
@@ -167,14 +171,10 @@ static func set_door_open(view: MapRoomView, direction: String, open: bool, anim
 			door.tween = null
 		door.open = open
 		var from: float = door.angle
-		# A leaf that turns about an upright hinge: DOWN, UP for the left of a pair, which is mirrored (hang_own_leaf()), and
-		# the second half of a door of growth or a rolled boulder (docs/current/room-rendering.md, "Doors").
 		if open and absf(door.axis.y) > 0.99 and away != door.away and not door.fixed:
 			if away and not door.has_away_hinge:
 				door.away_hinge = away_hinge(view, leaf)
 				door.has_away_hinge = true
-			# Turning the other way from where it stands: through shut, at once, which a swing under way the other
-			# way only is when the body has changed rooms.
 			door.away = away
 			from = 0.0
 		if not animate or not view.is_inside_tree() or is_equal_approx(from, target):
@@ -184,7 +184,6 @@ static func set_door_open(view: MapRoomView, direction: String, open: bool, anim
 		swing.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		swing.tween_method(func(angle: float) -> void: turn_leaf(view, angle, leaf), from, target, door.seconds * absf(target - from) / open_angle)
 		door.tween = swing
-	return not leaves.is_empty()
 
 ## Marks every leaf hung directly in these nodes as a DELAYED door's (Door.DELAYED_SWING_SECONDS).
 static func slow_leaves(holders: Array) -> void:

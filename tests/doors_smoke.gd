@@ -275,6 +275,10 @@ func leaf_angle(view: MapRoomView, direction: String) -> float:
 		return Door.of(leaf).angle
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == direction:
+			var node: Node = way.get_node_or_null(WayObject.LEAF_NODE)
+			var hung: Array[MeshInstance3D] = WayObject.hung_leaves(node) if node != null else ([] as Array[MeshInstance3D])
+			if not hung.is_empty():
+				return Door.of(hung[0]).angle
 			return WayLid.DOOR_SWING if WayObject.open_at(view, direction) else 0.0
 	return -1.0
 
@@ -407,6 +411,12 @@ func way_piece(view: MapRoomView, direction: String, key: String) -> MeshInstanc
 	return null
 
 ## How many pieces the leaves of the ways of `view` out of `direction` draw now (WayObject: the hinge face draws the leaf, so ask both rooms).
+func leaves_swung_open(view: MapRoomView, direction: String) -> bool:
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() == direction and way.shown == WayObject.LEAF and not WayFixture.swung_open(way):
+			return false
+	return true
+
 func way_leaf_pieces(view: MapRoomView, direction: String) -> int:
 	var count: int = 0
 	for way: WayObject in WayObject.of_view(view):
@@ -516,7 +526,7 @@ func check_wall_door() -> String:
 	var ways: Array[WayObject] = WayObject.of_view(view).filter(func(one: WayObject) -> bool: return one.direction() == "east")
 	check(not door_open(view, "east"), "It is built shut")
 	WayObject.hold_open(view, true)
-	check(door_open(view, "east") and way_leaf_pieces(view, "east") == 0, "Opened, its window holds nothing")
+	check(door_open(view, "east") and leaves_swung_open(view, "east"), "Opened, its leaf stands swung open, nothing shut in the window")
 	WayObject.hold_open(view, false)
 	check(not door_open(view, "east") and not ways.is_empty() and ways[0].shown in [WayObject.LEAF, WayObject.NOTHING], "and shut again")
 	return "a wall's slab"
@@ -560,7 +570,7 @@ func check_cloth_door() -> String:
 	check(not framed(view, 2), "with no frame")
 	check(label_text(view, 2) == "tapestry" or label_text(other, 0) == "tapestry", "An ordinary door by name keeps its label: %s" % label_text(view, 2))
 	WayObject.hold_open(view, true)
-	check(way_leaf_pieces(view, "east") + way_leaf_pieces(other, "west") == 0, "Opened, nothing hangs in the window")
+	check(leaves_swung_open(view, "east") and leaves_swung_open(other, "west"), "Opened, nothing hangs shut in the window")
 	WayObject.hold_open(view, false)
 	return "a tapestry"
 
@@ -866,7 +876,7 @@ func check_swing_away() -> String:
 	check(not door_open(near, "east"), "A shut door stands shut")
 	app.link.feed([["Room.Info", {"id": 650, "name": "Room 150", "exits": {"e": {"id": 651, "name": "door"}}}]])
 	check(door_open(near, "east") and (not far_stands or door_open(far, "west")), "A door MUME says is open is open from both rooms")
-	check(way_leaf_pieces(near, "east") == 0 and (not far_stands or way_leaf_pieces(far, "west") == 0), "its window holds nothing in either")
+	check(leaves_swung_open(near, "east") and (not far_stands or leaves_swung_open(far, "west")), "its window holds nothing shut in either")
 	app.link.feed([["Room.Info", {"id": 651, "name": "Room 151", "exits": {"w": {"id": 650, "name": "door"}}}]])
 	check(door_open(far, "west") or far.freed_sides.has(0) or door_open(near, "east"), "and from the higher room too")
 	app.session_controller.on_link_state("disconnected")

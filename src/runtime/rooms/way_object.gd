@@ -5,10 +5,6 @@ extends Node3D
 # data/world/ways.json.gz (WaySides, written by bake/steps/bake_ways.gd; read through WayRecords.sides()). One WayObject per face: it hangs
 # under that face's room view, whose own frame the row's window is in ([east, north] from the room's middle, on its floor).
 #
-# The user (2026-12-02): "The cover of the secret should go away as soon as its discovered." What fills the window (filling()):
-#   open (from either face)                   nothing: no mesh and no collider in the window, from either face
-#   this face secret, the way found by neither the cover: the face's own wall wear (or, with no wall, the door's concealing leaf)
-#   closed (found, or no secret)              the leaf: its file, else built from its kind and material
 # The state is the game's, never the row's: the door's open or shut as DoorState holds it, and "found" as DiscoveryPolicy holds it, for
 # either face's room and direction. follow() listens to both, so opening or finding from either room changes the window at once,
 # without the room built again (draw_state() swaps only this node's children). A row drawn by a model ("model:<space id>") gets no WayObject.
@@ -234,10 +230,8 @@ func stand_on(ground: Callable) -> void:
 	position = Vector3(position.x, height if is_finite(height) else 0.0, position.z)
 
 static func filling(row_in: Dictionary, f: String, open: bool, found: bool) -> String:
-	if open:
-		return NOTHING
 	var face_row: Dictionary = (row_in.get("faces", {}) as Dictionary).get(f, {})
-	if bool(face_row.get("secret", false)) and not found and face_row.get("cover") is Dictionary:
+	if not open and bool(face_row.get("secret", false)) and not found and face_row.get("cover") is Dictionary:
 		return COVER
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
 	if str(leaf.get("kind", "none")) in ["none", ""] or not WayRecords.shuts(row_in) or not seats(row_in).has(f):
@@ -280,6 +274,8 @@ func leaf_thickness() -> float:
 func draw_state(open: bool, found: bool) -> void:
 	var now: String = MARKER if not over_wall.is_empty() else filling(row, face, open, found)
 	if now == shown:
+		if now == LEAF:
+			swing(open, true)
 		return
 	shown = now
 	made += 1
@@ -288,7 +284,6 @@ func draw_state(open: bool, found: bool) -> void:
 			continue
 		remove_child(child)
 		child.queue_free()
-	# A secret's cover has no words over it: they would give it away (the old doorway's rule).
 	if label != null:
 		label.visible = now != COVER
 	match now:
@@ -296,8 +291,32 @@ func draw_state(open: bool, found: bool) -> void:
 			fade_with_side(cover_node())
 		LEAF:
 			fade_with_side(leaf_node())
+			swing(open, false)
 		MARKER:
 			marker()
+
+func swing(open: bool, animate: bool) -> void:
+	var node: Node3D = get_node_or_null(LEAF_NODE) as Node3D
+	if node == null:
+		return
+	var view: MapRoomView = room_view()
+	var leaves: Array[MeshInstance3D] = hung_leaves(node)
+	var body: StaticBody3D = node.get_node_or_null("Collider") as StaticBody3D
+	if body != null:
+		for shape: Node in body.get_children():
+			(shape as CollisionShape3D).disabled = open
+	if leaves.is_empty():
+		node.visible = not open
+		return
+	WayLid.swing_leaves(view, leaves, open, animate and view != null and is_inside_tree())
+
+static func hung_leaves(node: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for child: Node in node.get_children():
+		if child is MeshInstance3D and Door.of(child) != null:
+			out.append(child as MeshInstance3D)
+		out.append_array(hung_leaves(child))
+	return out
 
 ## What fills the window (a leaf, a cover) and the frame fade with the side's wall they stand in, as the old drawers' leaves did standing
 ## in its wall group: every drawn piece under `node` follows the side (Chamber.fade_with_side()). Hung under the room view's HOLDER, not in
@@ -639,6 +658,13 @@ func leaf_node() -> Node3D:
 		piece.mesh = block(board, colour)
 		piece.position = middle
 		node.add_child(piece)
+	var right: bool = kind in GATE_LEAVES or str(node.get_meta("pivot")) == "right"
+	var hinge := Vector3(board.x * 0.5 if right else -board.x * 0.5, 0.0, middle.z)
+	for piece: Node in node.get_children():
+		if piece is MeshInstance3D and piece.name == "LeafPiece" and Door.of(piece) == null:
+			var mesh_piece := piece as MeshInstance3D
+			WayLid.hang_leaf(view, mesh_piece, Transform3D.IDENTITY, Vector3.DOWN if right else Vector3.UP, hinge, Vector3.ONE,
+				Transform3D(Basis(), -hinge) * mesh_piece.transform, WayLid.DOOR_SWING)
 	if not kind in SOFT_LEAVES:
 		node.add_child(collider(board, middle))
 	return node

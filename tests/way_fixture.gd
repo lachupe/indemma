@@ -72,6 +72,18 @@ static func way_on(view: MapRoomView, side: int, doors: Node) -> WayObject:
 	return null
 
 ## The pieces a way's leaf (or cover) draws: the meshes under WayLeaf (WayCover), the look's own children, not the plain board.
+static func swung_open(way: WayObject) -> bool:
+	var node: Node3D = way.get_node_or_null(WayObject.LEAF_NODE) as Node3D
+	if node == null or not node.visible:
+		return true
+	var body: Node = node.get_node_or_null("Collider")
+	if body != null:
+		for shape: Node in body.get_children():
+			if not (shape as CollisionShape3D).disabled:
+				return false
+	var leaves: Array[MeshInstance3D] = WayObject.hung_leaves(node)
+	return not leaves.is_empty() and leaves.all(func(leaf: MeshInstance3D) -> bool: return Door.of(leaf).open)
+
 static func pieces(way: WayObject, node_name: String = WayObject.LEAF_NODE) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
 	var node: Node = way.get_node_or_null(node_name)
