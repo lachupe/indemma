@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — The status board starts workers on accounts that only have a weekly limit.
+
 ## 2026-12-16 — Prepare wall instances in the bake and reuse repeated pieces of shelves, benches and chessboards.
 
 ## 2026-12-16 — Speed up preparing nearby walls and props and spread cold wall model loading over multiple frames.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-12 — The status page takes the user's acceptance: pictures to enlarge, Accept and Not yet, questions with You decide, Submit and let's talk; tools/status.py open starts it.
 
 ## 2026-12-12 — The 0.2.1 update has its own What's new text in the launcher
-
-## 2026-12-12 — No more square grid in the grass of open fields.
