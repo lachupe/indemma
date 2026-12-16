@@ -163,6 +163,8 @@ def one_face(e, k, doors=None, landing=False):
         from bake.side_pieces import side_compose
         out["dir_a"] = side_compose.opposite(e["dir_a"])
     out.update(a=e[k], key=face_key(e[k], out["dir_a"]), edge=e["key"], across=e[o])
+    if e.get("exit_" + o):
+        out["exit_across"] = True
     disc = e.get("discovery") or {}
     if ("secret_" + k) in disc:
         out["discovery"] = dict(disc, secret=bool(disc["secret_" + k]))

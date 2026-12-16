@@ -7,6 +7,7 @@ import hashlib
 import math
 import os
 
+from bake.shared.keys import SERVER_PREFIX, LINEAGE_PREFIX
 from bake.layout_py import edge_doors, godot_math as gm, map_layout
 from bake.layout_py.godot_values import GodotObject, PackedStringArray, Vector3, Vector3i, load_json, native
 from bake.shared import exit_rule, keys, map_seed, vec32
@@ -14,8 +15,6 @@ from bake.shared import exit_rule, keys, map_seed, vec32
 MAP_FILE = "map.txt"
 MARKERS_FILE = "markers.txt"
 ROOMS_FOLDER = "rooms"
-SERVER_PREFIX = "mume:"
-LINEAGE_PREFIX = "mm:"
 LINEAGE_FILE = "data/world/map_lineage.json"
 LINEAGE_MIN_ANCHORS = 8
 LINEAGE_SHARE = 0.75
@@ -283,7 +282,7 @@ class Catalogue:
         if rid not in self.rooms:
             return ""
         server = str(self.rooms[rid].get("server_id", ""))
-        return SERVER_PREFIX + server if server else keys.unserved_key(rid)
+        return keys.room_key(rid, server)
 
     def unresolved(self, key, why):
         self.unresolved_keys[key] = why

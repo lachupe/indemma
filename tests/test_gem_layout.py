@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 from bake.sockets import gem_layout as gl  # noqa: E402
 from bake.inputs import hand_layers  # noqa: E402
+from bake.shared import keys  # noqa: E402
 from bake.sockets import socket_bed as sbed  # noqa: E402
 
 RECORDS = {"tent": {"width": 3.6, "depth": 3.6}, "fire": {"width": 1.0, "depth": 1.0, "fire": {"kind": "campfire"}},
@@ -293,7 +294,7 @@ class Draft(unittest.TestCase):
         row.update(reason="r", author="a", made="2026-11-21")
         self.assertEqual(hand_layers.gem_fault(row), "")
         rooms = {"1": room(4, 0, 10.0, (("east", "9"),), cls="mountains"), "2": room(6, 0, 11.0, (("west", "9"),), cls="mountains")}
-        sockets, refused = sbed.resolve([row], {"mume:1": "1", "mume:2": "2"}, {})
+        sockets, refused = sbed.resolve([row], keys.room_index({"1": {}, "2": {}}, own=True), {})
         self.assertEqual(refused, [])
         plates = {i: {"kind": "blob", "f": r["f"], "tilt": (0, 0), "rects": [], "clip": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
         out = sbed.lay(rooms, plates, sockets)[0]

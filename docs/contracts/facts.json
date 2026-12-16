@@ -233,6 +233,8 @@
     "tests/overlay_keys_smoke.gd",
     "tests/test_room_key_stable.py",
     "tests/test_hand_room_keys.py",
+    "tests/test_hand_room_key_readers.py",
+    "tests/test_room_key_makers.py",
     "tests/test_room_keys.py"
    ],
    "drawn_check": "tests/hand_edits_hold_smoke.gd keys_resolve() (on the shipped map with every shipped layer laid out: the map is of the layers' lineage; every key of every layer file, read from the file, names a room through MapCatalogue.room_of_key(), every mm: key a room MUME gave no id; then every hand position, on 95615, 95624, 60845, 120221 as on every room, holds)",
@@ -813,14 +815,17 @@
    "sees": "where a bridge's or deck's end meets the room it leads to: within a walkable step (bake.json heights.step_max) of that room's floor, the bank brought to the step, for every bridge (no per-bridge statement)",
    "stage": "3 bake Python",
    "owner": "bake/land/settle.py:deck_ends",
-   "record": "settle_surface()'s `deck_ends` (bank: [was, now]) and `deck_ends_unmet` (a built bank, a deathtrap, a bank between two decks too far apart); the banks' floors go on as the specs' floors in bake/land/fine_stage.py",
+   "record": "heights.json `deck_ends`: `pairs` [[deck, bank]] (settle.deck_banks(), the pairs the rule holds) and `unmet` (a built bank, a deathtrap, a bank between two decks too far apart); the banks' floors go on as the specs' floors in bake/land/fine_stage.py",
    "readers": [
-    "bake/land/fine_stage.py"
+    "bake/land/fine_stage.py",
+    "bake/verification/checks.py"
    ],
    "mirrors": [],
    "forbid": [],
-   "guards": [],
-   "drawn_check": "tests/test_statement_intent.py DeckEnds (a rule test on made-up rooms; a read-back of the baked banks against their decks is still to write)",
+   "guards": [
+    "bake/verification/checks.py"
+   ],
+   "drawn_check": "bake/verification/checks.py deck_end_faults(): every recorded pair read back against the floors the bake wrote last (count_bands deck_ends); tests/test_statement_intent.py DeckEnds (the rule on made-up rooms)",
    "ticket": "FIX.798 step 5",
    "state": "open"
   },
@@ -3282,9 +3287,7 @@
       "bake/inputs/rect_points.py",
       "bake/layout_py/map_layout.py"
      ],
-     "known": [
-      "bake/side_pieces/city_ring.py"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     },
     {
@@ -3297,9 +3300,7 @@
      "allow": [
       "bake/layout_py/map_layout.py"
      ],
-     "known": [
-      "bake/tools/place_walls_census.py"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     }
    ],
@@ -11964,7 +11965,10 @@
    "forbid": [
     {
      "pattern": "const\\s+(REPLACED|LIGHT_OF)\\b",
-     "paths": ["src/shared/rooms/*.gd", "src/runtime/rooms/*.gd"],
+     "paths": [
+      "src/shared/rooms/*.gd",
+      "src/runtime/rooms/*.gd"
+     ],
      "allow": [],
      "known": [],
      "removed_by": "FIX.1117 moved the kit replacement and light tables into the prop rules"
@@ -12009,6 +12013,28 @@
    "drawn_check": "tests/launcher_unclean_smoke.gd (the launcher window's notice words, the log's path and its buttons)",
    "ticket": "FEAT.472",
    "state": "settled"
+  },
+  {
+   "id": "river.falls_downstream",
+   "sees": "a river never runs uphill: the lower room of every FLOW exit stands at or under its upper room in the heights the solve leaves; where it would not, the lower room is cut down (never the upper raised); the story keeps each pair as a `flow` guarantee, which the floors' read-back lists where a later step makes it rise",
+   "stage": "3 bake Python",
+   "owner": "bake/land/water_rules.py:cut_channel",
+   "record": "the solve's room heights (room_heights(), report `rivers` cut_down_last, rising_in_the_solve); heights.json story.guarantees `flow`",
+   "readers": [
+    "bake/land/room_heights.py",
+    "bake/land/area_solve.py",
+    "bake/land/story.py",
+    "bake/verification/checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_world_bake.py",
+    "tests/test_floor_guarantees.py"
+   ],
+   "drawn_check": "tests/test_world_bake.py (Rivers: no step after the cut leaves a river rising)",
+   "ticket": "FIX.943",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

@@ -53,6 +53,17 @@ static func ordered(openings: int, reach: float, anchors: Dictionary, rng: Rando
 	slots.append_array(quadrant_slots(rng, reach, anchors, "corner"))
 	return slots
 
+static func spaced(item: Dictionary) -> bool:
+	return float((PropNames.kinds().get(PropNames.kind_of(str(item["prop"])), {}) as Dictionary).get("spacing", 0.0)) > 0.0
+
+static func spaced_first(items: Array[Dictionary]) -> Array[Dictionary]:
+	var first: Array[Dictionary] = []
+	var rest: Array[Dictionary] = []
+	for item: Dictionary in items:
+		(first if spaced(item) else rest).append(item)
+	first.append_array(rest)
+	return first
+
 static func slot_seed(key: String, item: Dictionary) -> int:
 	return ("%s:props-v2:%s" % [key, item.get("place_key", item["id"])]).hash()
 
