@@ -79,6 +79,63 @@ class TopicDetail(unittest.TestCase):
         self.assertEqual(track["sessions"], [])
         self.assertEqual(separate["sessions"][0]["id"], "worker")
 
+    def test_history_does_not_drive_current_activity(self):
+        self.board["events"] = [dict(kind="topic", topic="Doors", at=status_store.stamp(self.now),
+                                     state="blocked", blocked="Old <package>", doing="Stale job")]
+        page = status_page.page(self.board, self.now, token="live")
+        topics = page.split('id="topics-reports"')[1].split('</section>')[0]
+        self.assertIn("Inactive · 1", topics)
+        self.assertIn("P2 × 1", topics)
+        self.assertNotIn("P3 ×", topics)
+        self.assertIn("Old &lt;package&gt;", topics.split("Report history")[1])
+        self.assertNotIn("Old &lt;package&gt;", topics.split("Report history")[0])
+        self.assertNotIn('class="state state-blocked"', topics)
+        self.assertIn('href="#' + status_overview.key("focus", "Doors") + '-FIX.1"', topics)
+        self.assertIn('!field.closest(".worker-settings")', page)
+
+    def test_decision_overrides_live_work_and_queue_without_hiding_them(self):
+        self.board["machines"] = [dict(machine="one", at=status_store.stamp(self.now), sessions=[
+            dict(id="worker", name="Worker", status="working", updated=self.now.timestamp(), topics=["Doors"])])]
+        self.board["workers"] = dict(settings=dict(status_page.status_workers.DEFAULT), revision=1,
+                                     checked=self.now.timestamp(), reason="Reserve",
+                                     jobs=[dict(id="abc", ticket="FIX.1", state="queued", topic="Doors",
+                                                queued=self.now.timestamp(), hold="Check <hold>")])
+        def topics():
+            page = status_page.page(self.board, self.now, token="live")
+            return page.split('id="topics-reports"')[1].split('</section>')[0]
+        self.ticket["stage"] = "user"
+        text = topics()
+        self.assertIn("Needs your decision · 1", text)
+        self.assertIn('href="#accept"', text)
+        self.assertIn("Check &lt;hold&gt;", text)
+        self.assertIn("Worker</b> · working", text)
+        self.assertEqual(text.count('class="topic-card"'), 1)
+        self.ticket["stage"] = "fixing"
+        self.assertIn("Working now · 1", topics())
+        self.board["machines"].clear()
+        self.assertIn("Queued · 1", topics())
+        self.board["workers"]["jobs"].clear()
+        self.assertIn("Inactive · 1", topics())
+
+    def test_only_open_questions_and_requests_need_action(self):
+        question = dict(kind="message", type="question", id="q", to="user", topic="Doors", text="Which <door>?",
+                        at=status_store.stamp(self.now), machine="one", session="s")
+        self.board["events"] = [question]
+        text = status_page.page(self.board, self.now)
+        self.assertIn("Needs your decision · 1", text)
+        self.assertIn('href="#waits-on-you">Answer on Overview', text)
+        self.board["events"].append(dict(kind="message", type="answer", parent="q", id="a", to="s", at=status_store.stamp(self.now),
+                                         machine="one", actor="user", text="First"))
+        self.board["events"].append(dict(kind="message", at=status_store.stamp(self.now), id="m",
+                                         actor="user", to="coordinator", topic="Doors", work_action="next",
+                                         request=True, about="FIX.1", text="Please advance"))
+        text = status_page.page(self.board, self.now)
+        self.assertIn("Waiting on agents · 1", text)
+        self.assertIn("Do next · FIX.1", text)
+        self.board["events"].append(dict(kind="message_state", at=status_store.stamp(self.now),
+                                         of="m", state="done", text="Done"))
+        self.assertIn("Inactive · 1", status_page.page(self.board, self.now))
+
     def test_empty_topic(self):
         self.board["goals"] = self.board["goals"].replace("FIX.1, FIX.2", "")
         self.assertIn('No tickets linked', status_topic.details(self.board, self.now, False))

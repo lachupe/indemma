@@ -1,4 +1,3 @@
-import datetime
 import hashlib
 import html
 import re
@@ -7,6 +6,7 @@ import status_board
 import status_messages
 import status_followup
 import status_store
+import status_priority
 import status_work
 
 
@@ -45,52 +45,117 @@ def report_fields(parts: dict, compact: bool = False) -> str:
     return "".join(out)
 
 
+GROUPS = {"decision": "Needs your decision", "working": "Working now", "queued": "Queued",
+          "waiting": "Waiting on agents", "inactive": "Inactive"}
+
+
+def topic_activity(board, row):
+    name = row["name"]
+    ids = {t["id"] for t in row["tickets"]}
+    decisions = sorted(ids.intersection(board.get("decision_ids", ())))
+    questions = []
+    for question in board.get("user_questions", ()):
+        topic = (question.get("topic") or "").casefold()
+        if question.get("about") in ids or board.get("aliases", {}).get(topic, topic) == name.casefold():
+            questions.append(question)
+    lines = []
+    signals = set()
+    if questions:
+        signals.add("decision")
+        lines.append(f'<a href="#waits-on-you">Answer on Overview</a> · {e(status_board.brief(questions[0]["text"], 140))}')
+    if decisions:
+        signals.add("decision")
+        lines.append(f'<a href="#accept">Review or decide</a> · {e(", ".join(decisions))}')
+    for session in row["sessions"]:
+        state = session["status"]
+        if state not in ("working", "waiting", "blocked"):
+            continue
+        signals.add("working" if state == "working" else "waiting")
+        detail = (session.get("blocked") if state != "working" else "") or session.get("current", "")
+        lines.append(f'<b>{e(status_board.session_name(session))}</b> · {e(state)}'
+                     + (f' · {e(status_board.brief(detail, 160))}' if detail and detail != "unknown" else ""))
+    for state, description in board.get("topic_jobs", {}).get(name, []):
+        signals.add(state)
+        lines.append(f'<a href="#workers">{e(description)}</a>')
+    for request in board.get("work", {}).values():
+        if request.get("topic") != name or not status_work.active(request):
+            continue
+        signals.add("waiting")
+        next_ticket = request.get("about") if request["work_action"] == "next" else ""
+        label = "Do next · " + next_ticket if next_ticket else "Prioritized topic"
+        lines.append(f'<a href="#work-requests"><b>{e(label)}</b></a>')
+        if next_ticket:
+            result = request.get("resolution", {})
+            lines.append(e(status_board.brief(result.get("text") or "Awaiting coordinator pickup", 180)))
+    group = next((key for key in GROUPS if key in signals), "inactive")
+    priorities = [t.get("priority") for t in row["tickets"] if t["column"] != "closed"]
+    spread = " · ".join(f"{p} × {priorities.count(p)}" for p in status_priority.LEVELS if p in priorities)
+    if not lines:
+        lines.append('No current work reported' if priorities or not row["tickets"] else 'All listed tickets closed')
+    lines.append(f'<span class="dim">Open priorities</span> {spread or "—"}')
+    return group, "".join(f'<div class="topic-signal">{line}</div>' for line in lines)
+
+
+def report_history(row, now, scope):
+    report = row.get("latest_report")
+    if not report:
+        return ""
+    age = status_board.relative(status_store.moment(report["at"]), now)
+    parts = report_parts(report)
+    fields = report_fields(parts) if "update" not in parts else ""
+    return (f'<details id="{key(scope + "-history", row["name"])}"><summary>Report history · {e(age)}</summary>'
+            f'{fields}<p class="entry-text">{e(report.get("text", ""))}</p>'
+            f'<p class="dim">{e(status_messages.sender_of(report))} · {e(report["at"])} · {e(report.get("id", ""))}</p></details>')
+
+
+def topic_card(board, row, now, scope, group, signals, live):
+    name = row["name"]
+    counts = row["counts"]
+    out = [f'<article class="topic-card" id="{key(scope, name)}"><div class="section-head">'
+           f'<h3><a class="open-topic" href="#{key("focus", name)}">{e(name)} ↗</a></h3>'
+           f'<span class="state state-{group}">{GROUPS[group]}</span></div>', signals,
+           f'<p class="topic-counts">{counts["active"] + counts["verification"]} unfinished ({counts["verification"]} to verify) · {counts["done"]} done</p>',
+           status_work.control(board, name, live, closed=bool(row["tickets"]) and counts["done"] == len(row["tickets"]))]
+    if scope == "topics":
+        for closed, label in ((False, "Unfinished tickets"), (True, "Done / Archive")):
+            items = [t for t in row["tickets"] if (t["column"] == "closed") == closed]
+            if not items:
+                continue
+            anchor = key("topic-archive" if closed else "topic-tickets", name)
+            out.append(f'<details id="{anchor}"><summary>{label} ({len(items)})</summary>')
+            for t in sorted(items, key=lambda x: x.get("priority") or "Z"):
+                out.append(f'<div class="ticket-brief"><a href="#{key("focus", name)}-{e(t["id"])}">'
+                           f'{e(t.get("priority") or "—")} · {e(t["id"])}</a> {e(status_board.ticket_title(t))} '
+                           f'<span class="dim">· {e(t["column"])}</span></div>')
+            out.append('</details>')
+    out.append(report_history(row, now, scope))
+    return "".join(out) + '</article>'
+
+
 def topics(board: dict, now, compact: bool = False, live: bool = False) -> str:
-    reports = status_board.topic_reports(board, now)
-    if compact:
-        reports = [r for r in reports if r["level"] == "goal" or r["sessions"]]
     scope = "summary" if compact else "topics"
-    out = [f'<section id="{scope}-reports"><div class="section-head"><h2>{"Topic progress" if compact else "Topics and reports"}</h2>'
-           '<span class="dim">Latest reports, owners and next steps</span></div><div class="topic-grid">']
-    for row in reports:
-        report = row.get("latest_report")
-        parts = report_parts(report)
-        state = (report or {}).get("state", "")
-        active = row["sessions"]
-        if not state:
-            states = {one["status"] for one in active}
-            state = next((name for name in ("blocked", "working", "waiting", "idle") if name in states), "unknown")
-        if state == "working" and report and now - status_store.moment(report["at"]) > datetime.timedelta(minutes=30) and not any(s["status"] == "working" for s in active):
-            state = "unknown"
-        label = "Needs update" if state == "unknown" else state.capitalize()
-        owners = ", ".join(status_board.session_name(one) for one in active) or "No session reporting"
-        counts = row["counts"]
-        out.append(f'<article class="topic-card" id="{key(scope, row["name"])}"><div class="section-head">'
-                   f'<h3><a class="open-topic" href="#{key("focus", row["name"])}">{e(row["name"])} ↗</a></h3><span class="state state-{e(state)}">{e(label)}</span></div>'
-                   f'<p class="dim">{e(owners)}</p>')
-        if report:
-            out.append(f'<p class="dim">Last report {e(status_board.relative(status_store.moment(report["at"]), now))}</p>')
-        out.append(report_fields(parts, compact) if parts else '<p class="dim">No progress report yet.</p>')
-        if not parts.get("next") and row.get("next"):
-            out.append(f'<div class="report-field"><b>Planned next</b> {e(status_board.brief(row["next"], 180))}</div>')
-        out.append(f'<p class="topic-counts">{counts["active"]} active · {counts["verification"]} to verify · {counts["done"]} done</p>')
-        out.append(status_work.control(board, row["name"], live, closed=bool(row["tickets"]) and row["counts"]["done"] == len(row["tickets"])))
-        if not compact:
-            active_tickets = [t for t in row["tickets"] if t["column"] != "closed"]
-            done = [t for t in row["tickets"] if t["column"] == "closed"]
-            def tickets(items):
-                return "".join(f'<div class="ticket-brief"><b>{e(t["id"])}</b> {e(status_board.ticket_title(t))} '
-                               f'<span class="dim">· {e(t["column"])}</span></div>' for t in items)
-            out.append(f'<details id="{key("topic-tickets", row["name"])}"><summary>Active tickets ({len(active_tickets)})</summary>{tickets(active_tickets)}</details>')
-            out.append(f'<details class="archive" id="{key("topic-archive", row["name"])}"><summary>Done / Archive ({len(done)})</summary>{tickets(done)}</details>')
-            if report:
-                out.append(f'<details id="{key("topic-full-report", row["name"])}"><summary>Full report and source</summary>'
-                           f'<p class="entry-text">{e(report.get("text", ""))}</p><p class="dim">'
-                           f'{e(status_messages.sender_of(report))} · {e(report["at"])} · {e(report.get("id", ""))}</p></details>')
-        out.append('</article>')
-    if not reports:
+    groups = {name: [] for name in GROUPS}
+    for row in status_board.topic_reports(board, now):
+        group, signals = topic_activity(board, row)
+        if compact and row["level"] != "goal" and group == "inactive":
+            continue
+        groups[group].append(topic_card(board, row, now, scope, group, signals, live))
+    out = [f'<section id="{scope}-reports"><h2>{"Topic progress" if compact else "Topics"}</h2>']
+    if not compact:
+        out.append('<p>Open a topic to change ticket priorities. P0 is highest. Prioritize topic asks for one pickup. '
+                   '<a href="#waits-on-you">Check all decisions</a></p><div class="topic-jumps">')
+        for group, cards in groups.items():
+            label = f'{GROUPS[group]} · {len(cards)}'
+            out.append(f'<a href="#topics-{group}">{label}</a>' if cards else f'<span class="dim">{label}</span>')
+        out.append('</div>')
+    for group, cards in groups.items():
+        if cards:
+            if not compact:
+                out.append(f'<h3 id="topics-{group}">{GROUPS[group]} · {len(cards)}</h3>')
+            out.append('<div class="topic-grid">' + "".join(cards) + '</div>')
+    if not any(groups.values()):
         out.append('<p class="dim">No topics have been registered.</p>')
-    return "".join(out) + '</div></section>'
+    return "".join(out) + '</section>'
 
 
 def pulse(board: dict, now, decisions: int) -> str:

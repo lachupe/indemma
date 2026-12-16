@@ -71,6 +71,12 @@ full ticket tables are secondary. Board synchronization and coordinator dispatch
 
 ## Focus on a topic
 
+On **Topics**, check **Needs your decision** for questions and acceptance links. **Working now** means a live
+session or managed run. **Queued** links to a worker assignment. **Waiting on agents** covers current waits,
+pending coordinator requests and worker reviews. **Inactive** means no current work is reported. A topic
+appears in the first matching group and retains other signals on its card. Open priorities count unfinished
+tickets by P0–P3. Expand **Report history** to read the last report and any earlier blockers it describes.
+
 Select a card on **Topics** or **Overview** to use the whole board area for that topic. The address
 can be bookmarked. **All topics** returns to the list. Select a count to jump to a group. The latest
 report and current sessions sit above the tickets named in the goals list. Within each group, higher
