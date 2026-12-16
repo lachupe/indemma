@@ -29,6 +29,7 @@ class OrderReader:
 		return ResourceLoader.load(resolved)
 
 func run() -> void:
+	room_models()
 	history_limits()
 	predicted_rooms()
 	var paths: Array[String] = kit_paths()
@@ -205,3 +206,26 @@ func priority(paths: Array[String], reader: OrderReader) -> void:
 	check_eq(reader.asked, [ModelTextures.resolve(paths[4]), ModelTextures.resolve(paths[0])], "after turning, only queued hot models then the sweep")
 	check(warmer.hot_reads == 1 and warmer.route_reads == 1, "read priority counters count starts once")
 	history.restore("", null)
+
+func room_models() -> void:
+	var map := MapCatalogue.new()
+	LayoutOrder.add_room(map, "one", Vector3i.ZERO)
+	var overlay := MapOverlay.new()
+	var warmer := KitWarmer.new()
+	warmer.enabled = true
+	overlay.look_rule = func(source: MapOverlay, _map: MapCatalogue, id: String) -> Dictionary:
+		return source.room_entry(id)
+	overlay.set_room_entry("one", {"props": []})
+	warmer.follow(map, overlay)
+	warmer.scan([], ["one"], -1)
+	overlay.set_room_entry("one", {"props": ["tree"]})
+	warmer.follow(map, overlay)
+	warmer.scan([], ["one"], -1)
+	check_eq(warmer.scanned, 2, "editing the same overlay invalidates the remembered room files")
+	var spec: Dictionary = NatureKit.trial_spec("tree", PropNames.kinds()["tree"], "one")
+	var paths: PackedStringArray = warmer.room_files("one")
+	for part: Dictionary in spec["pieces"]:
+		var choices: Array = part.get("any", [part.get("piece", "")])
+		for piece: String in choices:
+			if NatureKit.has(piece):
+				check(NatureKit.path_of(piece) in paths, "preload includes the room's selected model " + piece)

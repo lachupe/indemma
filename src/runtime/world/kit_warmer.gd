@@ -14,6 +14,8 @@ var _queued: Dictionary[String, bool] = {}
 var _room_paths: Dictionary[String, PackedStringArray] = {}
 var _catalogue: MapCatalogue = null
 var _overlay: MapOverlay = null
+var _forgotten: int = -1
+var _trial: bool = false
 var _last_rooms: Array[String] = []
 var _last_spaces: Array[StringName] = []
 var _kit_warmed: bool = false
@@ -41,10 +43,15 @@ var poll_usec: int = 0
 func follow(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	if not enabled:
 		return
-	if is_same(catalogue, _catalogue) and is_same(overlay, _overlay) and _room_paths.size() < ROOMS_MOST:
+	var revision: int = overlay.forgotten if overlay != null else -1
+	var trial: bool = NatureKit.trial_on()
+	var changed: bool = not is_same(catalogue, _catalogue) or not is_same(overlay, _overlay) or revision != _forgotten or trial != _trial
+	if not changed and _room_paths.size() < ROOMS_MOST:
 		return
-	if not is_same(catalogue, _catalogue) or not is_same(overlay, _overlay):
+	if changed:
 		_prioritize({}, true)
+	_forgotten = revision
+	_trial = trial
 	_catalogue = catalogue
 	_overlay = overlay
 	_route.clear()
@@ -225,11 +232,14 @@ func room_files(id: String) -> PackedStringArray:
 	for item: Dictionary in items:
 		var name: String = str(item.get("prop", ""))
 		var kind: String = PropNames.kind_of(name)
+		var spec: Dictionary = PropNames.kinds().get(kind, {})
+		var selected: Dictionary = NatureKit.trial_spec(kind, spec, id)
+		if not is_same(spec, selected):
+			gather(selected, pieces, 0)
+			continue
 		if not _kind_pieces.has(kind):
 			var of_kind: Dictionary[String, bool] = {}
-			var spec: Variant = PropNames.kinds().get(kind, {})
-			if spec is Dictionary:
-				gather(spec, of_kind, 0)
+			gather(spec, of_kind, 0)
 			_kind_pieces[kind] = of_kind.keys()
 		for piece: String in _kind_pieces[kind]:
 			pieces[piece] = true

@@ -6,6 +6,9 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "Perf session"
+stage: "gate"
+branch: "perf/36-prepared-props"
+assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-16T00:03:43Z"}
 ---
 
 # PERF.36 — Baked room geometry as streamed tiles: one tile store and loader for caves, rooms and interiors
@@ -288,3 +291,39 @@ boundaries, edits, picking and visual parity, and a matched laptop tour. Keep li
 decisions for state and edits. Evaluate further static families against the tour.
 Route the results for independent review against the original acceptance criteria
 before proposing closure.
+
+## First model use, 2026-12-16
+
+The user asked about baking node creation, retaining prepared models, procedural costs, C++ and
+per-edit baking. The landed prop step uses the existing store, Python queue, reverse reads and tile
+packer. A look-only edit with known history can be local. A shard still opens the world. The exporter
+writes the whole changed pack. Changes outside the covered inputs can still require a global pass.
+The room tile Python suite passed 24 tests and room_tiles_smoke passed 223 checks. No new bake.
+
+The existing ModelMeshes memo keeps prepared meshes. KitWarmer now asks NatureKit for the room's
+model choices and drops stale requests from the priority list after an overlay revision. Three tree
+models missing on the 24-room Bree route were covered, with all 41 observed imported references in
+the room lists. Selecting an actual variant, interactions, node attachment and live edits stay in play.
+A procedural fingerpost used 80 or 95 mesh instances and a bridge 52. Reuse shared geometry where
+possible. Avoid retaining unbounded trees of mutable nodes.
+
+The first-use cost hidden inside props.nodes included distance mesh generation. Time it as kit.levels.
+FarLevels supplies thresholds and selection. Its optional numeric mirror in Fast rooms clusters vertices
+on the main thread. Workers, disabled native code and older libraries keep the script. No new build
+step or persistent cache. The existing native key includes the source change.
+
+Headless probes in <storage>/perf/prep-1216, with the same stored world and offline kit loading.
+The paired preparation runs (lod0 and lod1) measured 123.047 ms script and 8.943 ms native in
+ModelMeshes.leveled across 20 models, maximum 21.155 and 1.264 ms. All 20 serialized level metadata
+hashes matched. The files-only runs (demand0 and demand1) kept each room's files loaded and created
+meshes on demand. Total first MapProps.build time across 24 rooms was 277.287 and 102.146 ms,
+maximum 42.098 and 13.817 ms respectively. Fast rooms was toggled as a whole. These are single pairs,
+not frame or laptop timings. The real route needs GPU, memory, interaction and visual checks. Compare
+per-edit placement work and keep independent review open. The laptop cache pair in
+<storage>/perf/bree-stacks-20261216T000000Z predates this change. No worker stacks were captured.
+
+The first architecture check rejected a renderer dependency on the room loader. RoomPlans now
+supplies the optional native function to the model memo at initialization. The architecture check
+passed with the same limits. A repeat during integration checks (final1) matched all 20 hashes and
+41 imported references. Level generation took 26.002 ms total and 6.694 ms maximum in that run.
+Compare timings under similar machine load. This is still capable of exceeding a 3 ms slice.

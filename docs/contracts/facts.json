@@ -3750,7 +3750,13 @@
     "src/runtime/world/barrier_preload.gd",
     "tools/frame_cost_probe.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "native/band_body/src/model_levels.cpp",
+     "of": "src/runtime/render/far_levels.gd",
+     "parity": "tests/model_levels_smoke.gd"
+    }
+   ],
    "forbid": [
     {
      "pattern": "FarLevels\\.with_levels\\(",

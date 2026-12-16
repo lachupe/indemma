@@ -5,6 +5,7 @@
 namespace godot {
 
 void NativeBands::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("model_levels", "points", "normals", "indices", "cell", "count", "share", "facing"), &NativeBands::model_levels);
 	ClassDB::bind_method(D_METHOD("body", "ctx"), &NativeBands::body);
 	ClassDB::bind_method(D_METHOD("configure", "spec"), &NativeBands::configure);
 	ClassDB::bind_method(D_METHOD("ground_height", "relief", "edge", "local"), &NativeBands::ground_height);

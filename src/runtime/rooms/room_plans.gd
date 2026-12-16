@@ -16,6 +16,7 @@ var unlaned: bool = false
 var held_back: bool = false
 
 func _init() -> void:
+	ModelMeshes.use_native(native)
 	FastRooms.announce(native != null, BandBodies.native_wanted(), workers, BandBodies.native_missing())
 var waiting: Dictionary[int, Dictionary] = {}
 var ready: Array[int] = []

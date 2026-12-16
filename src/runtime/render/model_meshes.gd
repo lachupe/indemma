@@ -4,6 +4,7 @@ extends RefCounted
 class Memo:
 	extends RefCounted
 
+	var cluster := Callable()
 	var made: Dictionary[String, Mesh] = {}
 	var makers: Dictionary[String, Callable] = {}
 	var waits_on: Dictionary[String, PackedStringArray] = {}
@@ -61,10 +62,13 @@ static func keep(cache: Dictionary, key: Variant, make: Callable) -> Variant:
 				cache.erase(key))
 	return made
 
+static func use_native(body: Object) -> void:
+	_m.cluster = Callable(body, &"model_levels") if body != null and body.has_method(&"model_levels") else Callable()
+
 static func leveled(mesh: Mesh) -> Mesh:
 	if mesh == null or is_stand_in(mesh) or not GpuReadback.at_hand(mesh):
 		return mesh
-	return FarLevels.with_levels(mesh)
+	return FarLevels.with_levels(mesh, _m.cluster if Threads.main() else Callable())
 
 static func found(key: String) -> Mesh:
 	if not _m.made.has(key):

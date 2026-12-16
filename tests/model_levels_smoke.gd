@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 var failed: bool = false
 
 func run() -> void:
+	check_native()
 	check_memo_entries()
 	check_once()
 	check_no_read_back()
@@ -34,7 +35,7 @@ func sheet(offset: float = 0.0) -> ArrayMesh:
 	GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return made
 
-func bare(triangles: int) -> ArrayMesh:
+func bare_arrays(triangles: int) -> Array:
 	var points := PackedVector3Array([Vector3.ZERO, Vector3(4.0, 0.0, 0.0), Vector3(0.0, 0.0, 4.0)])
 	var index := PackedInt32Array()
 	for at: int in range(triangles):
@@ -43,8 +44,11 @@ func bare(triangles: int) -> ArrayMesh:
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_INDEX] = index
+	return arrays
+
+func bare(triangles: int) -> ArrayMesh:
 	var made := ArrayMesh.new()
-	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, bare_arrays(triangles))
 	return made
 
 func levelled(mesh: Mesh) -> bool:
@@ -150,7 +154,7 @@ func check_kinds() -> void:
 	standing.set_meta(KitLoad.STAND_IN, "res://none.glb")
 	kinds[&"stand_in"] = standing
 	var even := ArrayMesh.new()
-	var arrays: Array = GpuReadback.arrays(bare(400), 0)
+	var arrays: Array = bare_arrays(400)
 	GpuReadback.add_surface(even, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	check(is_same(ModelMeshes.leveled(even), even), "a mesh whose clustering wins nothing is kept as it is")
 	kinds[&"nothing_won"] = even
@@ -159,3 +163,35 @@ func check_kinds() -> void:
 		check(FarLevels.WITHOUT.has(kind), "%s is in the list of what has no levels, with its reason" % kind)
 	for kind: StringName in FarLevels.WITHOUT:
 		check(not FarLevels.WITHOUT[kind].is_empty(), "%s has a reason" % kind)
+
+func check_native() -> void:
+	var body: Object = BandBodies.native_if_wanted()
+	if body == null:
+		return
+	check(body.has_method(&"model_levels"), "Fast rooms has the model level generator")
+	if not body.has_method(&"model_levels"):
+		return
+	var cluster := Callable(body, &"model_levels")
+	ModelMeshes.use_native(RefCounted.new())
+	check(levelled(ModelMeshes.leveled(sheet())), "older libraries retain script levels")
+	ModelMeshes.use_native(body)
+	var mesh: ArrayMesh = sheet(-3.17)
+	var arrays: Array = GpuReadback.arrays(mesh, 0).duplicate(true)
+	var size: float = mesh.get_aabb().get_longest_axis_size()
+	var faces := PackedVector3Array([Vector3.RIGHT, Vector3.LEFT, Vector3.UP, Vector3.DOWN, Vector3.BACK, Vector3.FORWARD, Vector3.ONE])
+	var varied := PackedVector3Array()
+	for i: int in range((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()):
+		varied.append(faces[(i / 9) % faces.size()])
+	for normals: Variant in [arrays[Mesh.ARRAY_NORMAL], varied, null, PackedVector3Array([Vector3.LEFT])]:
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		for facing: bool in [true, false]:
+			var script: Dictionary = FarLevels.clustered(arrays, size, facing)
+			var native: Dictionary = FarLevels.clustered(arrays, size, facing, cluster)
+			check(var_to_bytes(native) == var_to_bytes(script), "distances and triangle indices match the script exactly")
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for bad: int in [-1, varied.size()]:
+		indices[0] = bad
+		check(FarLevels.clustered(arrays, size, true, cluster).is_empty(), "native generator rejects invalid indices")
+	indices[0] = 0
+	indices.resize(indices.size() - 1)
+	check(FarLevels.clustered(arrays, size, true, cluster).is_empty(), "native generator rejects incomplete triangles")
