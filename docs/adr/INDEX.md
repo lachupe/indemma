@@ -261,6 +261,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0131 — Read both rooms' words and the door name before drawing a way in](0131-read-both-rooms-and-the-door-before-a-way-in.md) · accepted · entrances, instances, readings, doors
 - [0132 — The cave-mouth seat limits stay hard; the seat choice inside them is graded; water mouths are always drawn](0132-mouth-seat-limits-hard-choice-graded.md) · accepted · entrances, caves, bake, tests
 - [0401 — A cave mouth with free land beyond gets a proper entrance; on flat land the small rock grows](0401-a-cave-mouth-with-free-land-beyond-gets-a-proper-entrance-on-flat-land.md) · accepted · caves, entrances, land
+- [0403 — One structural module a slot, the other room's side a lining of the same wall](0403-one-structural-module-a-slot-the-other-room-s-side-a-lining-of-the-sam.md) · accepted · bake, sides, walls, kits
 - [0136 — A room named as a cave is cave rock, whatever built kit it wears](0136-cave-named-rooms-are-rock.md) · accepted · caves, walls, bake
 - [0150 — Moria's built rooms keep the dwarven kit; only natural caves are rock](0150-moria-built-rooms-keep-the-dwarven-kit.md) · accepted · caves, culture, dwarves, kits, bake
 - [0138 — A room added inside an instance or legend home joins that home](0138-new-rooms-join-their-home.md) · accepted · instances, spaces, map-edits, layout
@@ -413,7 +414,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274, 0341
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362, 0396
+- **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362, 0396, 0403
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249, 0332
 - **bugs**: 0019
@@ -463,7 +464,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0347, 0359, 0363, 0364
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171, 0334
 - **keys**: 0255
-- **kits**: 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229, 0384, 0386
+- **kits**: 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229, 0384, 0386, 0403
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0281, 0286, 0288, 0322, 0401
 - **land-cover**: 0065, 0067, 0068, 0072, 0076, 0211, 0315, 0339
 - **landing**: 0027, 0051, 0057, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306, 0323, 0378, 0398
@@ -516,7 +517,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **settings**: 0301, 0342, 0344, 0372, 0393
 - **shaders**: 0293, 0312, 0350
 - **sheet**: 0246
-- **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311, 0331
+- **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311, 0331, 0403
 - **sight**: 0311
 - **skills**: 0160, 0161, 0253
 - **solver**: 0260
@@ -540,6 +541,6 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **variety**: 0331
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294, 0332, 0370
-- **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234, 0382
+- **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234, 0382, 0403
 - **water**: 0033, 0050, 0099, 0108, 0171, 0249
 - **ways**: 0185, 0228, 0247, 0287, 0327, 0330

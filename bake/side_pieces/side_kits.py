@@ -3,9 +3,9 @@
 A closed side whose faces the room's own builders wall with a kit (tools/found_gd/edges/kit_face.gd, written by the edge bake as `kit_a` and `kit_b` on
 data/world/edges.json.gz, the wall kits' files as its `kit_table`) gets the kit's modules from the bake, laid as MapRoomView.build_cave_boundary()
 lays them and RoomMaterials.dress_walls() dresses them: four wall segments a side, ONE module a slot (FIX.793 C2: one wall a stretch, two
-finishes), the owner face's (owner_of()) standing in its own half of the line, and on the other face, where a room or the land looks at it,
-that face's LINING: its own piece as a veneer LINING_DEPTH deep flush on the line (role kit_lining, mesh "kit:<file>:lining"), never a second
-module; now and then the broken wall in place of one, mirrored end to end half the time, a spur of rock against a natural wall's joins
+finishes, ADR 0403), the owner face's (owner_of()) standing in its own half of the line, and on the other face, where a room or the land looks at
+it, that face's LINING: its own piece as a veneer LINING_DEPTH deep flush on the line (role kit_lining, mesh "kit:<file>:lining", built flat by
+the game: lining_name()), never a second module; now and then the broken wall in place of one, mirrored end to end half the time, a spur of rock against a natural wall's joins
 (soften_seams()), each in one of the shades; each face finished in the wall kit of the room it looks into, or of its walls' own look (timber,
 rough stone, earth, cloth: WallPieces), in that room's palette and tint; and one post at each corner of a side whose kit has one (build_end_posts()). SideDraw draws them
 (src/runtime/world/side_draw.gd and side_kit_draw.gd) and the room's builders stand down there (SidePieces.kit_drawn()): one drawer a side.
@@ -61,7 +61,8 @@ from bake.shared import code_ran, glb
 KIT = "kit_wall"
 LINING = "kit_lining"
 LINED = "lining"
-LINING_DEPTH = 0.06
+LINING_DEPTH = 0.15
+FLAT = "flat"
 LOOK_WALL_DEPTH = 0.7
 WAY_KINDS = ("opening", "drawn", "open")
 PLAIN = "kit_plain"
@@ -155,7 +156,9 @@ def mesh_name(file, mirror=False):
 
 
 def lining_name(file):
-    """The mesh of `file` laid as a lining (LINING_DEPTH deep whatever the model's depth: table())."""
+    """The mesh of `file` laid as a lining, LINING_DEPTH deep whatever the model's depth: its header row's `flat` (table()) is the share of the
+    model's depth the game builds the mesh at (SideKitDraw.flattened(): its normals turned with it), drawn at depth 1.0, so the instance's pose
+    squashes nothing (a MultiMesh turns normals by the pose itself, not its inverse transpose)."""
     return "kit:%s:%s" % (file, LINED)
 
 
@@ -953,8 +956,8 @@ def table(kit_meshes):
         file, _, mirror = name[4:].partition(":")
         if mirror == LINED:
             width, height = bounds(file)[:2]
-            meshes[name] = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": width, "height": height,
-                            "depth": round(LINING_DEPTH / depth_of(file), 4), "mirror": False}
+            meshes[name] = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": width, "height": height, "depth": 1.0, "mirror": False,
+                            FLAT: round(LINING_DEPTH / depth_of(file), 4)}
             if file.startswith(LOOK):
                 meshes[name]["look"], meshes[name]["piece"] = file.split("/")[1:3]
             if own_of(file):

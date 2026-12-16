@@ -386,7 +386,8 @@ class Buildings(unittest.TestCase):
         self.assertTrue(house and all(p.mesh.startswith("kit:wallkits/dwarven/") and p.role == sk.KIT for p in house))
         field = [p for p in walls if p not in house]
         self.assertTrue(all(p.mesh.startswith("kit:dungeonkit/") and p.mesh.endswith(":" + sk.LINED) and p.role == sk.LINING for p in field))
-        self.assertEqual(sk.table(sk.names(field))["meshes"][field[0].mesh]["depth"], round(sk.LINING_DEPTH / sk.depth_of(field[0].mesh[4:].split(":")[0]), 4))
+        row = sk.table(sk.names(field))["meshes"][field[0].mesh]
+        self.assertEqual((row["depth"], row[sk.FLAT]), (1.0, round(sk.LINING_DEPTH / sk.depth_of(field[0].mesh[4:].split(":")[0]), 4)))
         for rule in ("T0", "T1", "T3", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)
 

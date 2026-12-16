@@ -195,6 +195,11 @@ ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/0008-readi
   the rendered/eased surface are different stages. Water/bridge and miniature-land
   behavior must be preserved through bake and overlay changes.
 
+- One wall a stretch: each slot of a closed side stands one structural module, the owner's; the other room's side
+  is a lining of that same wall, never a second module, and the bake's T10 fails two modules at one slot (FIX.793,
+  the user 2026-12-16: "The double walls and bree houses upper parts seem to be the biggest issue.";
+  [0403](../adr/0403-one-structural-module-a-slot-the-other-room-s-side-a-lining-of-the-sam.md), with ADR 0402).
+
 - Use one wall dressing per complex. In general, an area flagged `complex` wears its
   people's wall kit in every walled room, or the natural rock where a room's own words or type say so; "rough" walls or a neighbour's
   look never switch a room (`ComplexRule`, FIX.537; `tools/dressing_census.gd` lists the rooms that differ and why). A natural cave inside a complex is stated natural by hand: in the Blue Mountains halls
