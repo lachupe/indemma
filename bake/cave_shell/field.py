@@ -33,6 +33,29 @@ from bake.shared.noise import value_noise
 STEP = 0.5
 
 
+
+COLUMN_SIZE = 0.55
+HEX_NORMALS = np.array([[np.cos(a), np.sin(a)] for a in np.radians([0.0, 60.0, 120.0])])
+
+
+def column_ribs(px, py, size=COLUMN_SIZE):
+    """-0.5..0.5 at plan points: how far a point stands toward the middle of its hexagonal column (0.5) from the seams (-0.5), in the hex
+    metric (the largest of three projections), so that a wall of equal offset runs in flat faces meeting at edges, column by column."""
+    a1 = np.array([2.0 * size, 0.0])
+    a2 = np.array([size, np.sqrt(3.0) * size])
+    det = a1[0] * a2[1] - a1[1] * a2[0]
+    u = (px * a2[1] - py * a2[0]) / det
+    v = (py * a1[0] - px * a1[1]) / det
+    best = np.full(np.shape(px), np.inf)
+    for di in (0.0, 1.0):
+        for dj in (0.0, 1.0):
+            i, j = np.floor(u) + di, np.floor(v) + dj
+            dx = px - (i * a1[0] + j * a2[0])
+            dy = py - (i * a1[1] + j * a2[1])
+            hexd = np.max(np.abs(dx[..., None] * HEX_NORMALS[:, 0] + dy[..., None] * HEX_NORMALS[:, 1]), axis=-1)
+            best = np.minimum(best, hexd)
+    return 0.5 - np.clip(best / size, 0.0, 1.0)
+
 @dataclass(frozen=True)
 class Finish:
     wander: float       # share of face_line's wander
@@ -45,6 +68,7 @@ class Finish:
     soft: float         # share of the outline's smoothing it takes
     rise: float = 1.0   # how much its roof rises away from the walls (mesh.roof_field()): a burrow's hangs nearly flat, sagging between lumps
     lump: float = 1.0   # how big its roof's lumps are
+    column: float = 0.0
 
 
 FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
@@ -56,8 +80,9 @@ FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
             "burrow": Finish(0.30, 0.75, 0.55, 0.70, 0.46, 0.60, 1.6, 1.00, rise=0.2, lump=1.7),
             # FEAT.453 step 7: a tree's hollow, inside a trunk or woven of web among boughs (the user: "they are WOOD TRUNK tunnels"): a round
             # tube, its plan rounder than a cave's and its wall smooth (grown, not broken), its roof a high round vault, no lumps.
-            "tree": Finish(0.35, 0.40, 0.95, 0.66, 0.42, 0.50, 1.8, 1.00, rise=1.6, lump=0.35)}
-ROUND_FORMS = ("natural", "burrow", "tree")     # forms whose ways are round tubes, not squared (way())
+            "tree": Finish(0.35, 0.40, 0.95, 0.66, 0.42, 0.50, 1.8, 1.00, rise=1.6, lump=0.35),
+            "columnar": Finish(0.10, 0.12, 0.25, 0.66, 0.42, 0.30, 1.0, 0.15, rise=1.3, lump=0.3, column=0.38)}
+ROUND_FORMS = ("natural", "burrow", "tree", "columnar")     # forms whose ways are round tubes, not squared (way())
 PLAN_MOST = 0.95                # the most of its cell's half a hollow takes, whatever its folk: a rib stays beside it
 WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers
 WAY_NARROW = 2.6                # radius of any other way
@@ -609,6 +634,8 @@ class StoreyField:
         d = np.full(px.shape, 1e9)
         for r in self.members:
             d = np.minimum(d, self.room_shape(qx, qy, r))
+        if any(FINISHES[r.form].column for r in self.members):
+            d = d + fade * self.blended(px, py, "column") * column_ribs(qx, qy)
         for a, b, _, path in self.links:
             radius, melt, square = link_radius(self.place.rooms[a], self.place.rooms[b])
             line = np.full(px.shape, 1e9)
