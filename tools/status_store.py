@@ -8,6 +8,7 @@ Each machine writes only its own files, so a rebase of one machine's commits on 
 import contextlib
 import datetime
 import fcntl
+import functools
 import json
 import os
 import re
@@ -87,6 +88,7 @@ def stamp(moment: datetime.datetime | None = None) -> str:
     return (moment or now()).strftime(STAMP)
 
 
+@functools.lru_cache(maxsize=1 << 16)
 def moment(text: str) -> datetime.datetime:
     return datetime.datetime.strptime(text, STAMP).replace(tzinfo=datetime.timezone.utc)
 
