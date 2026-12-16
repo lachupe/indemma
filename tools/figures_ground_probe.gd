@@ -550,10 +550,6 @@ static func report(rows: Array[Dictionary], threshold: float) -> int:
 
 # -- The ground audit's figures (R.3 P0, check f; tests/ground_audit_smoke.gd) --------------------------------------------
 
-## The kinds of room a figure stands, wades or swims in, as the audit asks them: a room of open water alone among the land
-## drawn as a pool or a creek's run (WaterRooms.pool_shape()), a river's course with its banks painted (course_sides()),
-## other open water, the shallows, a river room under a bridge's deck (LandRead.under_bridge()), the deck itself
-## (river_under()), a waterfront's deck (MapPresentation.waterfront_deck(), FIX.73), and land. Rooms of the world's frame that can be stood in.
 static func figure_kind(explorer: Node3D, id: String) -> String:
 	var catalogue: MapCatalogue = explorer.catalogue
 	var layout: MapLayout = catalogue.layout
@@ -563,8 +559,6 @@ static func figure_kind(explorer: Node3D, id: String) -> String:
 		return "under a bridge"
 	if not MapLayout.river_under(layout, id).is_empty():
 		return "bridge deck"
-	# A pier, jetty, dock or landing (FIX.73): its people stand on its deck over the water, not on the water room's floor
-	# (A Ruined Log Dock in the River Anduin, 105885, sampled as a creek's run, its figures 1.20 "over the ground").
 	if not MapPresentation.waterfront_deck(catalogue, explorer.overlay, id).is_empty():
 		return "waterfront deck"
 	var terrain: String = catalogue.field(id, "terrain", "")
@@ -577,6 +571,8 @@ static func figure_kind(explorer: Node3D, id: String) -> String:
 		if RoomFloor.course_sides(catalogue, id) != Vector4.ZERO:
 			return "river course (painted banks)"
 		return "shallows" if terrain == "SHALLOW" else "open water"
+	if layout.storey_of(id) != 0:
+		return ""
 	if terrain in ["FIELD", "FOREST"]:
 		return "land (field, forest)"
 	if terrain in ["HILLS", "MOUNTAINS"]:

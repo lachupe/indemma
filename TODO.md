@@ -19,9 +19,9 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.1089](docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the… (open, P0)
 - [FIX.1091](docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_model() read two different way f… (needs-verification, P0)
 - [FIX.1092](docs/tasks/backlog/fixes/FIX.1092.md) The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the la… (needs-verification, P0)
-- [FIX.1093](docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's side floats at the room's flo… (open, P0)
+- [FIX.1093](docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's side floats at the room's flo… (needs-verification, P0)
 - [FIX.1094](docs/tasks/backlog/fixes/FIX.1094.md) borders_smoke checks 0 room views: a built view no longer holds room_build, so border_place reads {} (open, P0)
-- [FIX.1172](docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge (open, P0)
+- [FIX.1172](docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge (needs-verification, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 - [PERF.51](docs/tasks/backlog/perf/PERF.51.md) The overlay is merged once, not in every Godot (open, P0)
 - [FEAT.74](docs/tasks/backlog/features/FEAT.74.md) Up/down between neighbours: a real step in the land (a higher upper room, a cut face between them) (open, P1)
@@ -62,19 +62,19 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.603](docs/tasks/backlog/features/FEAT.603.md) One ground and tree producer for room tiles (8t) (open, P1)
 - [FEAT.633](docs/tasks/backlog/features/FEAT.633.md) Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree (open, P1)
 - [FEAT.644](docs/tasks/backlog/features/FEAT.644.md) Workers page shows the running workers: ticket, live progress, session to open and its transcript (open, P1)
+- [FEAT.645](docs/tasks/backlog/features/FEAT.645.md) Status board in its own repository, deployed in minutes (open, P1)
+- [FEAT.646](docs/tasks/backlog/features/FEAT.646.md) Issues reach the user only when the coordinator raises them (open, P1)
 - [FIX.96](docs/tasks/backlog/fixes/FIX.96.md) A dark vertical line down the cliff and a long spike out of the slope on the Grey Mountains climb (open, P1)
 - [FIX.121](docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1)
 - [FIX.371](docs/tasks/backlog/fixes/FIX.371.md) Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: need… (open, P1)
+- [FIX.380](docs/tasks/backlog/fixes/FIX.380.md) Down/up exits default to miniatures: make instance the auto default for vertical spaces, miniature… (open, P1)
 - [FIX.432](docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1)
 - [FIX.537](docs/tasks/backlog/fixes/FIX.537.md) One wall dressing per complex (Blue Mountains) (open, P1)
 - [FIX.538](docs/tasks/backlog/fixes/FIX.538.md) Remove the rock plinth under way-in pieces: the bake seats every piece, the game adds no foot (open, P1)
 - [FIX.570](docs/tasks/backlog/fixes/FIX.570.md) Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white bould… (open, P1)
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 - [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
-- [FIX.798](docs/tasks/backlog/fixes/FIX.798.md) Land and growth follow the room's words: every read land word is an ask the bake meets or lists (ro… (open, P1)
-- [FIX.821](docs/tasks/backlog/fixes/FIX.821.md) The game takes 13.9 GB at the character select (no rooms cached), swapping a 30 GB machine (open, P1)
-- [FIX.903](docs/tasks/backlog/fixes/FIX.903.md) Tree ways drawn as miniatures: a trunk with its door (the user: "Trunk with its door") (open, P1)
 
-Showing 66 of 192. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 210. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3425 records; blocked=2; done=2060; needs-review=3; needs-verification=158; open=947; parked=21; superseded=234.
+Accounting: 3453 records; blocked=2; done=2060; needs-review=3; needs-verification=160; open=970; parked=21; superseded=237.

@@ -32,6 +32,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared.keys import resolver
 from bake.inputs import landform_facts  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
@@ -258,7 +259,9 @@ def cmd_prepare(a):
     if a.keys:
         with open(a.keys, encoding='utf-8') as f:
             wanted = {line.strip() for line in f if line.strip()}
-        ids = [i for i in ids if keys[i] in wanted or 'mume:%d' % i in wanted]
+        resolve = resolver(mm, own=True)
+        wanted_ids = {resolve(key) for key in wanted}
+        ids = [i for i in ids if i in wanted_ids]
     if a.areas:
         want = {x.strip() for x in a.areas.split(',')}
         ids = [i for i in ids if rr.area_of(mm, i) in want]
@@ -611,14 +614,13 @@ def cmd_check(a):
 def calibration(a):
     """The checks over CALIBRATION.jsonl against the live map's texts; each row's `_expect.discards` must be met."""
     mm = rr.load(a.map)
-    keys, index = rr.by_key(mm)
+    keys, _ = rr.by_key(mm)
+    resolve = resolver(mm, own=True)
     failed = 0
     with open(a.calibration, encoding='utf-8') as f:
         rows = [json.loads(line) for line in f if line.strip()]
     for row in rows:
-        i = index.get(row['key'])
-        if i is None and row['key'].startswith('mume:') and row['key'][5:].isdigit():
-            i = int(row['key'][5:]) if int(row['key'][5:]) in mm else None     # the calibration file names MMapper ids
+        i = resolve(row['key'])
         if i is None:
             print('%s: not in the map' % row['key'])
             failed += 1

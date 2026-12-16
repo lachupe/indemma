@@ -51,7 +51,7 @@ def landings(rows: list[dict]) -> dict[str, dict]:
     return found
 
 
-def rooms_of(text: str) -> list[str]:
+def rooms_of(text: str, names: dict[str, str] | None = None) -> list[str]:
     ctx = re.search(r"```json\n(.*?)\n```", text, re.S)
     out: list[str] = []
     if ctx:
@@ -62,9 +62,9 @@ def rooms_of(text: str) -> list[str]:
         except ValueError:
             pass
     title = re.sub(r"^\S+\s*", "", re.search(r"^# (.+)$", text, re.M)[1])
-    out += accept.rooms_in_text(title)
+    out += accept.rooms_in_text(title, names)
     out += [n for n in re.findall(accept.NO_ROOM_BEFORE + r"(\d{4,6})\b", title)
-            if (not n.startswith("20") or len(n) != 4) and accept.is_room(n, "")]
+            if (not n.startswith("20") or len(n) != 4) and accept.is_room(n, "", names)]
     seen = []
     for r in out:
         if r not in seen:

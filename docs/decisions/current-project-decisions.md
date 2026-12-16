@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-15
+checked: 2026-12-16
 ---
 # Current project decisions
 
@@ -19,6 +19,10 @@ in [contracts](../contracts/README.md). Preserve task IDs when recording a chang
 [ADR 0381](../adr/0381-left-drag-pans-the-main-view-and-room-controls-move-under-the-minimap.md) sets left drag to pan and adds Reset view.
 Room artwork sits under the minimap. The gear holds the room mode setting.
 
+## Prop order
+
+[ADR 0395](../adr/0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md) ("Lamps first", 2026-12-16): prop kinds with a `spacing`, the street lamps, choose their slot before a room's other loose props, in the window and in the bake's prop plan alike.
+
 ## Streaming during play
 
 [ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)
@@ -26,6 +30,13 @@ shares available scenery time by proximity and waiting age. Commands and text re
 [ADR 0387](../adr/0387-give-quiet-play-spare-frame-time-for-nearby-scenery.md)
 allows a quiet stationary view with substantial work waiting to target a 40 ms frame.
 See the [Performance track](../plan/room-build-track.md#runtime-streaming) for order and evidence.
+
+## Loading and memory caches (2026-12-16)
+
+[ADR 0404](../adr/0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md): the game requires a
+models cache and a constructed-rooms cache of 4-8 GB each, sized from free memory at start (about 14 GB with the game).
+A "Loading models" start step loads every placed model and never releases it; Play opens with no stand-in in the start
+room. Revises in part ADRs 0244 and 0316. Plan: [loading track](../plan/loading-track.md).
 
 ## Durable coordinator and status (2026-12-15)
 
@@ -37,6 +48,7 @@ priorities, dependencies and calendar history. Planned and spent hours come from
 The service follows up on stalled work and requests separate worker and reviewer evidence during active work.
 The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
 [ADR 0399](../adr/0399-board-workers-off-the-user-provides-sessions.md), 2026-12-16: managed workers are off for now (limit 0); the user provides the sessions and the coordinator keeps running from the service.
+[ADR 0405](../adr/0405-board-started-claude-workers-run-with-a-shell-the-run-time-is-their-li.md), 2026-12-16: a board-started Claude worker runs in auto mode with Bash; the 30-minute run time is its limit, no turn cap.
 [ADR 0388](../adr/0388-per-account-worker-allowances-on-arch.md) adds per-account limits for managed worker starts, topics, parallel work and quota reserves.
 [ADR 0389](../adr/0389-optional-token-limits-for-managed-workers.md) makes local token limits opt-in. Provider reserves and timeouts still apply.
 [ADR 0390](../adr/0390-topic-cards-separate-current-work-from-report-history.md) groups topics by current activity and keeps historical blockers in report history.
@@ -44,6 +56,7 @@ The Arch service launches fresh workers for queued tickets within disk, parallel
 [ADR 0392](../adr/0392-waiting-only-lists-finished-landing-handovers.md) reserves Waiting for explicit landing handovers until pickup.
 Workers return a report and preserved checkout to the coordinator for review.
 A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
+[ADR 0398](../adr/0398-board-deploys-never-wait-for-a-bake.md): board deploys never wait for a bake. Jobs leave their starter's cgroup, the service and the coordinator use separate checkouts, the board moves to its own repository (FEAT.645), the user's Issues list shows only what the coordinator raises (FEAT.646), and a ticket branch lands only with a `Fixes:` or `Root:` trailer (FIX.1189).
 
 [ADR 0379](../adr/0379-reconcile-active-assignments-separately-from-topic-ownership.md) separates topic responsibility from active work.
 The service warns inactive assignees after 24 hours and releases safe assignments after 72 hours.
@@ -193,6 +206,10 @@ ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/0008-readi
   picking must agree with the ground actually drawn; the layout solver's floor and
   the rendered/eased surface are different stages. Water/bridge and miniature-land
   behavior must be preserved through bake and overlay changes.
+
+- A facade (half-timbered upper storey, plinth, gable) is a finish of the one piece that owns its stretch of side, never a runtime layer
+  of its own on a side line; TownFacades is deleted and the Bree upper storey returns as the town house kit's finish (FEAT.633)
+  ([0402](../adr/0402-a-facade-is-a-finish-of-the-wall-that-owns-its-stretch-never-a-separat.md)).
 
 - Use one wall dressing per complex. In general, an area flagged `complex` wears its
   people's wall kit in every walled room, or the natural rock where a room's own words or type say so; "rough" walls or a neighbour's

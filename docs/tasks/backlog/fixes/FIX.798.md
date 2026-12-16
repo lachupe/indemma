@@ -386,3 +386,24 @@ This round:
 Tests: tests/test_statement_intent.py (deck ends on made-up rooms; held per part).
 Not done: fine_stage's later passes (keep_statements, water floors, rim_decks raising a deck to its rims) may move a bank or deck after
 deck_ends(); a read-back of every deck end against its bank in bake/verify.py is the next guard (the contract `statements` names it).
+
+### Step 5: the deck ends read back (2026-12-16, fix/stab-798-800-1216)
+
+The rule and the record share one pair list: bake/land/settle.py deck_banks() yields the (deck, bank) pairs deck_ends() holds, and
+settle_surface() returns them as `deck_end_pairs`. fine_stage.py hands them on with deck_ends()' `unmet`, and the world bake writes both
+as heights.json `deck_ends` {pairs, unmet}. bake/verification/checks.py deck_end_faults() reads every pair not listed as unmet against
+the floors the bake wrote last (`fixed` for the deck, `rooms` for the bank). The release verify counts the pairs off by more than
+STEP_MAX as `deck_ends` (data/count_bands.json, base 9, fail on any above). Registry row bridge.deck_end names the guard.
+
+Measured on the 12-16 world (the landing store's settle input, today's heights.json): 125 pairs, 4 listed (built or deathtrap), 112
+held, 9 off. Each of the 9 is an open bank that a pass after the settle moved again:
+7176-7177 Old Trail -6.16, 12833-12834 East of a Small Bridge -4.60, 21924-21923 On a Flet +4.16, 118738-118739 Mountain Slope -3.97,
+14893-14894 Hollin Road -3.92, 12833-12832 West of the Small Bridge -3.38, 13669-13668 Mountain Plateau +2.95, 119246-119247 Mountain
+Slope -2.80, 7014-6986 Bruinen River Bluff -2.51 (bank minus deck).
+
+Next: find the pass that moves each bank back (keep_statements, water_floors, flows_let_down, rim_decks or the planes stage's bridge
+floors) and make it keep the deck end. Then lower the band to 0 and make `deck_ends` a rule check.
+Review (fresh agent, 2026-12-16, VERDICT LAND; <storage>/branch-review-1216/stab-798-800.md): a heights.json without the record now
+fails (`deck_ends_record`, a rule check) and a pair whose floors the bake no longer writes counts with the ones off the step, so the
+read-back cannot pass without reading. Left for the next step: the band counts, not names, the 9 pairs; the bank is read at `floor`
+as statement_faults() and guarantee_faults() read it.

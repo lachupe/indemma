@@ -233,7 +233,7 @@ func explorer_checks() -> void:
 	check(app.knowledge.room_count() == 0 and app.window.views.is_empty(), "a position alone discovers nothing")
 	link.package_received.emit("Room.Info", {"id": 101, "exits": {"e": {"id": 102}}})
 	link.position_changed.emit({"serverId": 101})
-	await settle(4)
+	await await_until(func() -> bool: return app.window.views.has("1"), 10.0, "the discovered room's view")
 	check(app.knowledge.room_count() == 1 and map.mapped("1") and app.window.views.has("1"), "Room.Info with the position discovers the room")
 	# The Exits menu and the panel name no room not entered, and count none.
 	var labels: Array[String] = menu_labels("Minimap/Map/Go through")

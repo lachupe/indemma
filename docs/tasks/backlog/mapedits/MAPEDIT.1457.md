@@ -1,0 +1,131 @@
+---
+id: "MAPEDIT.1457"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "54f013c30dfa8bec2a092652e8618d4b"
+requested_at: "2026-12-16T17:09:59Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+follows: "MAPEDIT.1388"
+---
+
+# MAPEDIT.1457 — WTF is this gate as an entrance??
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "6559",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "6559"
+  },
+  "created_at": "2026-12-16T17:09:59Z",
+  "description": "WTF is this gate as an entrance??",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "4379b54355cfab0849d82025f365675ff56024773ce1e650e7f08b1c4215bfae",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 105532,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 348.2,
+      "looking_down_degrees": 27.2,
+      "position": [
+        5416.02,
+        33.86,
+        483.27
+      ]
+    },
+    "format": "webp",
+    "height": 969,
+    "width": 1599
+  },
+  "request_id": "54f013c30dfa8bec2a092652e8618d4b",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          364,
+          -63
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          364,
+          -63,
+          2.8345787525177
+        ]
+      },
+      "key": "mume:13373470",
+      "map_id": "6559",
+      "mmapper_cell": [
+        364,
+        -63,
+        0
+      ],
+      "name": "Rock Hill"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-16T17:10:09.586Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks roughly north (heading 348.2°, slightly west of north) from above, tilted down about 27°, with a 40° field of view. The player's figure stands near the centre of the picture, with a cyan selection ring on the ground under it. The viewed room is Rock Hill (6559), which is the only captured room, so the player most likely stands in it.
+
+**What is drawn:**
+- **Centre, far:** a free-standing grey stone arch (gate) with a rounded opening and a keystone, about two storeys tall. Its inner sides show shadow, and no wall runs off either side of it.
+- **Ground:** pale sand-tan dirt with scattered small grey pebbles and dark dirt specks across the whole foreground.
+- **Left, mid-distance:** a low stone wall of mixed grey and brown stones, partly broken, ending in a gap before the gate.
+- **Right, mid-distance:** a short low grey stone wall fragment with two yellow-green shrubs beside it.
+- **Right edge, near:** a large cluster of yellow-green and red-flowered bushes and grey rocks.
+- **Left edge:** dense dark-green deciduous trees and bushes.
+- **Background:** rolling green hill with conifers and scattered trees.
+- **Figure:** one small brown humanoid figure directly in front of the arch.
+
+**What looks wrong against the request:** The request asks about the gate as an entrance. The arch stands alone, with no wall connecting it to the stone walls on either side, so it reads as an isolated monument rather than a gateway in a boundary. The gap between it and the left wall is the main oddity.
+
+**Also seen:** Two wall fragments end abruptly with no connection to anything. Several bushes and rocks sit at the edges as if placed on the edge of the room. These are visual observations only, and I cannot tell from the picture which exit the arch is meant to represent.
+
+**Which pieces the request points at:** The arch in the centre of the view, in room Rock Hill (6559). I am fairly confident about the room, since it is the only captured room and is the viewed room. I am less sure which exit the gate is meant to mark, because the picture does not show exit arrows.
+
+_Read at intake on 2026-12-16 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1457.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

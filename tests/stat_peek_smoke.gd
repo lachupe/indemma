@@ -33,6 +33,10 @@ func let_go() -> void:
 		hold.finish(false)
 
 ## Every control of the corner's rows, shown or not, and where it stands.
+func place(corner: StatusCorner, area: Rect2) -> void:
+	corner.place_rows(area)
+	corner.place_upper(area.position.y)
+
 func corner_rects(corner: StatusCorner) -> Dictionary:
 	var out: Dictionary = {}
 	for node: Node in corner.rows.find_children("*", "Control", true, false):
@@ -64,7 +68,7 @@ func run() -> void:
 	enter.physical_keycode = KEY_ENTER
 	check(hud.bindings.command_for(InputBindings.PLAY, enter) == "#window line", "the main Enter still goes to the command line")
 
-	corner.place(Rect2(800.0, 300.0, 400.0, 500.0))
+	place(corner, Rect2(800.0, 300.0, 400.0, 500.0))
 	var before: Dictionary = corner_rects(corner)
 
 	# Press: asked once, shown at once (a waiting line), the rows hidden whole.
@@ -95,7 +99,7 @@ func run() -> void:
 	check(stat.showing, "let go before 3 s, still shown")
 	hud.peeks.tick(0.2)
 	check(not stat.showing and corner.rows.visible, "gone at 3 s")
-	corner.place(Rect2(800.0, 300.0, 400.0, 500.0))
+	place(corner, Rect2(800.0, 300.0, 400.0, 500.0))
 	check(corner_rects(corner) == before, "the corner's rows stand where they stood")
 
 	# A fresh answer shows at the press; held past 3 s it goes on the release.
@@ -125,7 +129,7 @@ func run() -> void:
 	check(stat.showing, "the button let go: still shown to 3 s")
 	hud.peeks.tick(0.2)
 	check(not stat.showing and corner.rows.visible, "and gone after")
-	corner.place(Rect2(800.0, 300.0, 400.0, 500.0))
+	place(corner, Rect2(800.0, 300.0, 400.0, 500.0))
 	check(corner_rects(corner) == before, "the corner's rows stand where they stood, again")
 
 	for hold: HeldKeys.Hold in held.take_all():

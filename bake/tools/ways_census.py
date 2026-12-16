@@ -51,6 +51,7 @@ import subprocess
 import sys
 import time
 
+from bake.shared import keys
 from bake.shared.paths import ROOT
 
 SOURCES = {"hand": "hand", "words": "words", "flag": "climb", "terrain": "terrain", "door": "door"}
@@ -68,13 +69,16 @@ COLUMNS = ("key", "a", "b", "dir_a", "dir_b", "kind", "material", "kind_source",
 
 
 def area_cultures(path):
-    """{map area: its prevailing culture} from place_culture.json's rooms, through the map's room keys (mume:SERVER)."""
+    """{map area: its prevailing culture} from place_culture.json's rooms, through the map's portable room keys."""
     from bake.shared import mapxml
     with open(path, encoding="utf-8") as handle:
         rooms = json.load(handle).get("rooms", {})
     votes = collections.defaultdict(collections.Counter)
-    for k, m in mapxml.read_map(mapxml.default_map()).items():
-        row = rooms.get("mume:%s" % m.get("server", ""))
+    mm = mapxml.read_map(mapxml.default_map())
+    resolve = keys.resolver(mm)
+    assigned = {room_id: row for key, row in rooms.items() if (room_id := resolve(key)) is not None}
+    for room_id, m in mm.items():
+        row = assigned.get(room_id)
         if row and row.get("culture"):
             votes[m.get("area") or ""][row["culture"]] += 1
     return {a: c.most_common(1)[0][0] for a, c in votes.items() if c}

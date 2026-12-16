@@ -36,6 +36,22 @@ class Detach(unittest.TestCase):
                 except BlockingIOError:
                     self.fail("the detached job still holds the starter's lock (an inherited descriptor)")
 
+    def test_a_detached_job_leaves_its_starters_cgroup(self):
+        scope = subprocess.run(["bash", "-c", 'source "$1"; detach_scope', "probe", HELPER],
+                               capture_output=True, text=True, check=True).stdout
+        if not scope:
+            self.skipTest("no lingering systemd user manager on this machine")
+        with tempfile.TemporaryDirectory() as scratch:
+            mark = os.path.join(scratch, "cgroup")
+            script = 'source "$1"; detach bash -c \'cat /proc/self/cgroup > "$0.tmp"; mv "$0.tmp" "$0"; sleep 2\' "$2"'
+            subprocess.run(["bash", "-c", script, "starter", HELPER, mark], check=True, timeout=10)
+            deadline = time.time() + 5
+            while not os.path.exists(mark) and time.time() < deadline:
+                time.sleep(0.05)
+            with open(mark) as job, open("/proc/self/cgroup") as starter:
+                self.assertNotEqual(job.read(), starter.read(),
+                                    "a restart of the starter's service would kill this job")
+
     def test_no_tool_detaches_by_hand(self):
         found = []
         for base, _dirs, files in os.walk(os.path.join(ROOT, "tools")):

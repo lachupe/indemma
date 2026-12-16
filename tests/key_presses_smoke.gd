@@ -78,7 +78,7 @@ func language() -> void:
 		and InputBindings.parse("Option") != null and InputBindings.parse("Option").text == "Alt",
 		"the system's own words for a modifier are read as the files' (Option is Alt, Command is Meta)")
 	# Every line of every shipped profile file is taken: no binding, alias or button the game ships is refused.
-	for path: String in shipped_profile_files("res://data/config"):
+	for path: String in shipped_profile_files(ConfigTree.SYSTEM) + shipped_profile_files(ConfigTree.TEMPLATES):
 		var shipped := InputProfile.new()
 		var refused: PackedStringArray = shipped.read_text(FileAccess.get_file_as_string(path), path.get_file())
 		check(refused.is_empty(), "%s: every line is taken: %s" % [path, refused])
