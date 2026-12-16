@@ -99,10 +99,13 @@ def whole_block(inputs):
     return int(min(xs)) - 1, int(max(xs)) + 1, int(min(ys)) - 1, int(max(ys)) + 1
 
 
+TILES_STEP = "planes_tiles"
+
+
 def bake_jobs():
-    """BAKE_JOBS of machine.conf (tools/machine.sh): the processes the tiles may use at once; default all cores."""
-    value = store_paths.machine("BAKE_JOBS", "")
-    return max(1, int(value)) if value.isdigit() else (os.cpu_count() or 1)
+    """The processes the tiles may use at once: BAKE_JOBS of machine.conf, as the bake's one memory rule allows (pool_size.workers_for())."""
+    from bake.shared import pool_size
+    return pool_size.workers_for(TILES_STEP)
 
 
 def tiles_side_by_side(tiles, jobs, solve, commit, reach):
@@ -115,7 +118,7 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
     tiles that are not neighbours may commit in either order; what that order moves (the reaches' ids, the order of lists and of
     dicts' keys) is put back in tile order by bake/tile_order.CommitOrder. So every tile sees what it would have seen in the loop,
     and the files are the same bytes for any `jobs`. Returns the clock: the processes' solving seconds together, this process's
-    committing and waiting seconds, the most processes at once."""
+    committing and waiting seconds, the most processes at once, the most private memory a tile's process took (MB)."""
     import multiprocessing
     from multiprocessing.connection import wait
     before = [[j for j in range(k) if near(tiles[j][0], tiles[k][0], reach)] for k in range(len(tiles))]
@@ -126,7 +129,8 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
         outcome = solve(k)
         if outcome[0] == "solved":
             outcome = outcome[:3] + (None,) + outcome[4:]
-        outcome += (time.time() - began,)
+        from bake.shared import pool_size
+        outcome += (time.time() - began, pool_size.private_mb())
         try:
             conn.send(outcome)
         except Exception as e:                      # a result that cannot be sent: the parent stops the stage
@@ -134,7 +138,7 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
         conn.close()
 
     committed, started, done, running = set(), set(), {}, {}
-    clock = {"solve": 0.0, "commit": 0.0, "wait": 0.0, "most": 0}
+    clock = {"solve": 0.0, "commit": 0.0, "wait": 0.0, "most": 0, "peak_mb": 0}
     try:
         while len(committed) < len(tiles):
             for k in range(len(tiles)):
@@ -170,8 +174,9 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
                 process.join()
                 if outcome[0] == "lost":
                     raise RuntimeError(outcome[1])
-                clock["solve"] += outcome[-1]
-                done[k] = (outcome[:-1], t, outcome[-1])
+                clock["solve"] += outcome[-2]
+                clock["peak_mb"] = max(clock["peak_mb"], outcome[-1])
+                done[k] = (outcome[:-2], t, outcome[-2])
     finally:
         for receive, (_k, process, _t) in running.items():
             process.kill()
@@ -617,7 +622,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
 
     jobs = bake_jobs()
     if jobs > 1 and len(tiles) > 1:
-        say("planes and faces: the tiles in up to %d processes (BAKE_JOBS), their windows made ahead in %d" % (jobs, max(jobs - 1, 1)))
+        say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, max(jobs - 1, 1)))
         import gc
         gc.freeze()
         ahead = WindowsAhead(tile_inputs, tiles, max(jobs - 1, 1), scratch, whole, skip=kept.reuse)
@@ -635,6 +640,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         ended = False
         try:
             clock = tiles_side_by_side(tiles, jobs, solve, commit, pf.READ_CELLS)
+            from bake.shared import pool_size
+            pool_size.note_peak(TILES_STEP, clock["peak_mb"])
             ended = True
         finally:
             ahead.close(ended)

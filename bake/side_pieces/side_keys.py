@@ -39,7 +39,7 @@ import time
 
 import numpy as np
 
-from bake.shared import common, piece_runner
+from bake.shared import common, piece_runner, pool_size
 from bake.shared.dirty import ALL, Dirty
 
 VIEW, FIRST, PLAN, LAID = "side_view", "side_first", "side_plan", "side_laid"
@@ -403,7 +403,7 @@ class Memo:
             fresh[k] = data
             d.put(kind, k, data)
             d.checkpoint()
-        piece_runner.as_done(fn, todo, piece_runner.workers_for(step, len(todo)), take, step)
+        piece_runner.as_done(fn, todo, pool_size.workers_for(step, len(todo)), take, step)
         self.report.setdefault("by_view", {})[step] = "%d computed, %.1f s" % (len(todo), time.monotonic() - started)
         return fresh
 
@@ -509,7 +509,7 @@ class Memo:
                     fresh[k] = pack(pickle.dumps(value, protocol=PICKLE))
                     d.put(okind, k, fresh[k])
                 d.checkpoint()
-            piece_runner.as_done(compute, parts, piece_runner.workers_for(step, len(parts)), take, step)
+            piece_runner.as_done(compute, parts, pool_size.workers_for(step, len(parts)), take, step)
             out = {}
             for k in sorted(views):
                 out[k] = pickle.loads(unpack(fresh[k] if k in fresh else kept[k]))

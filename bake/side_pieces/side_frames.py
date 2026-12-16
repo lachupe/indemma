@@ -646,8 +646,8 @@ def lay_storeys(base, common, jobs, memo=None):
     shared = dict(common, base=base)
 
     def compute(js):
-        from bake.shared import piece_runner
-        return piece_runner.map_ordered(lambda job: storey_alone(shared, job), js, piece_runner.workers_for("frame_storeys", len(js)), "frame_storeys")
+        from bake.shared import piece_runner, pool_size
+        return piece_runner.map_ordered(lambda job: storey_alone(shared, job), js, pool_size.workers_for("frame_storeys", len(js)), "frame_storeys")
     if memo is None:
         packed = compute(jobs)
     else:

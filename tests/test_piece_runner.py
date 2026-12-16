@@ -15,7 +15,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.shared import piece_runner, store as store_mod  # noqa: E402
+from bake.shared import piece_runner, pool_size, store as store_mod  # noqa: E402
 from bake.shared.dirty import Dirty  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
@@ -175,13 +175,32 @@ class Runner(unittest.TestCase):
         self.assertEqual(took, [])
 
     def test_workers_for_budget(self):
-        with mock.patch.dict(os.environ, {piece_runner.ENV: ""}), mock.patch.object(piece_runner, "jobs", return_value=12), \
-                mock.patch.object(piece_runner, "_mem_available_mb", return_value=piece_runner.RESERVE_MB + 2000):
-            self.assertEqual(piece_runner.workers_for("x"), 2)
-            self.assertEqual(piece_runner.workers_for("people"), 10)
-            self.assertEqual(piece_runner.workers_for("people", 3), 3)
-        with mock.patch.dict(os.environ, {piece_runner.ENV: "12"}):
-            self.assertEqual(piece_runner.workers_for("x"), 12)
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.ENV: "", pool_size.RECORD_ENV: os.path.join(folder, "peaks.json")}), \
+                mock.patch.object(pool_size, "jobs", return_value=12), mock.patch.object(pool_size, "reserve_mb", return_value=3000), \
+                mock.patch.object(pool_size, "mem_available_mb", return_value=3000 + 2 * pool_size.DEFAULT_MB):
+            self.assertEqual(pool_size.workers_for("x"), 2)
+            pool_size.note_peak("people", 200)
+            self.assertEqual(pool_size.workers_for("people"), 12)
+            self.assertEqual(pool_size.workers_for("people", 3), 3)
+            self.assertEqual(pool_size.workers_for("people", want=4), 4)
+            pool_size.note_peak("people", pool_size.DEFAULT_MB * 2)
+            self.assertEqual(pool_size.workers_for("people"), 1)
+            pool_size.note_peak("people", 100)
+            self.assertEqual(pool_size.workers_for("people"), 1, "a smaller run never lowers the charge")
+        with mock.patch.dict(os.environ, {pool_size.ENV: "12"}):
+            self.assertEqual(pool_size.workers_for("x"), 12)
+
+    def test_every_pool_is_held_to_the_memory_rule(self):
+        with mock.patch.object(piece_runner, "workers_for", return_value=1) as rule:
+            self.assertEqual(piece_runner.map_ordered(lambda k: k * 2, list(range(20)), 8, "memory_rule_case"), [k * 2 for k in range(20)])
+            self.assertEqual(piece_runner.compute("memory_rule_case", range(20), lambda k: -k, workers=8), {k: -k for k in range(20)})
+        self.assertGreaterEqual(rule.call_count, 2)
+
+    def test_a_pool_notes_its_workers_peak(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.RECORD_ENV: os.path.join(folder, "peaks.json")}):
+            piece_runner.map_ordered(lambda k: k, list(range(20)), 2, "peak_case")
+            self.assertGreater(pool_size.worker_mb("peak_case"), 0)
+            self.assertIn("peak_case", pool_size._peaks(os.path.join(folder, "peaks.json")))
 
     def test_parts_cover_the_calls(self):
         got = piece_runner.parts("people", set(range(50)), lambda part: {k: -k for k in part})

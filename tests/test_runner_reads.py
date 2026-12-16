@@ -29,6 +29,8 @@ MACHINERY = {
     "bake/shared/paths.py": {name: OWN for name in (
         "_start_time", "arda_pulled", "downloads", "has_arda", "has_store_repo", "main", "scratch_dir", "sibling_checkout", "sweep_dead_scratch",
         "user_config", "write_json")},
+    "bake/shared/pool_size.py": {name: "the pool's memory rule: free memory, a worker's own and the measured peaks; no output follows them"
+                                 for name in ("mem_available_mb", "private_mb", "_peaks", "note_peak")},
     "bake/shared/reads.py": {name: "the recorder itself: its frames are nobody's, the frame beyond decides" for name in (
         "Recording._take_spool", "Recording.add", "Recording.adopt", "Recording.reads", "_append", "_imports_from",
         "digest", "file_sha", "fingerprint")},
@@ -110,12 +112,12 @@ class WhoseRead(unittest.TestCase):
         return sorted({row[1] for row in recording.fingerprint({self.folder: "p"})})
 
     def test_resource_measurements_are_no_data_of_memos_or_persistent_calls(self):
-        from bake.shared import call_cache, piece_runner
+        from bake.shared import call_cache, pool_size
         from bake.shared.data_sums import SYSTEM
 
         @code_ran.memo()
         def measure():
-            return piece_runner._mem_available_mb(), piece_runner._private_mb()
+            return pool_size.mem_available_mb(), pool_size.private_mb()
 
         with code_ran.step("resources") as run:
             _value, files, _code = call_cache.recorded(measure)

@@ -211,14 +211,14 @@ class Inputs:
 
     def rooms(self):
         """{room: tile_pieces.record() of its fields}, the rooms' records made on the pool (piece_runner.map_ordered(): pure, by the fork)."""
-        from bake.shared import piece_runner
+        from bake.shared import piece_runner, pool_size
         from bake.shared.tile_pieces import record
         out = {}
         for name, by_room in self.fields.items():
             for room, v in by_room.items():
                 out.setdefault(room, {})[name] = v
         names = list(out)
-        made = piece_runner.map_ordered(lambda room: record(out[room]), names, piece_runner.workers_for("planes_records", len(names)),
+        made = piece_runner.map_ordered(lambda room: record(out[room]), names, pool_size.workers_for("planes_records", len(names)),
                                         "planes_records")
         return dict(zip(names, made))
 

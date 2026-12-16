@@ -116,9 +116,9 @@ def one(world, rid):
 
 
 def compute(calls, tx, got):
-    from bake.shared import piece_runner
+    from bake.shared import piece_runner, pool_size
     catalogue = got.notes.get(NAME)
-    local = catalogue is not None and len(calls) * piece_runner.jobs() < len(catalogue.ids)
+    local = catalogue is not None and len(calls) * pool_size.jobs() < len(catalogue.ids)
     world = world_of(tx, got, local=local)
     ids = world.catalogue.ids
     order = sorted((ids[k] for k in calls if k in ids), key=int)

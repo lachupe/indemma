@@ -106,22 +106,17 @@ def built_parts(f, place, storey):
 SPLIT_ROOMS = 100
 PLAN_ROOMS = 25
 ROOMS_PART = 12
-WORKER_GB = 1.0
 LONG_TASK = 30.0
 
 
+POOL_STEP = "cave_shell"
+
+
 def workers(jobs=None):
-    """The pool's processes: `jobs`, else BAKE_WORKERS of machine.conf (ctx.machine_workers()), lowered so that what is free now (MemAvailable)
-    keeps room for one capture Godot (GODOT_SLOT_GB of machine.conf, 8 GB by default) beside WORKER_GB a worker. At least 1."""
-    from bake.shared import ctx, paths
-    want = jobs if jobs else ctx.machine_workers()
-    try:
-        with open("/proc/meminfo") as handle:
-            free = next(int(line.split()[1]) for line in handle if line.startswith("MemAvailable:")) / 1048576.0
-    except (OSError, StopIteration):
-        return max(1, want)
-    keep = float(paths.machine("GODOT_SLOT_GB", "") or 8)
-    return max(1, min(want, int((free - keep) / WORKER_GB)))
+    """The pool's processes: `jobs`, else BAKE_WORKERS of machine.conf (ctx.machine_workers()), as the bake's one memory rule allows
+    (pool_size.workers_for())."""
+    from bake.shared import ctx, pool_size
+    return pool_size.workers_for(POOL_STEP, want=jobs if jobs else ctx.machine_workers())
 
 
 def placed(place_bytes, spots):
@@ -270,6 +265,12 @@ def _call(task):
     return result, time.perf_counter() - started, files, code
 
 
+def _pooled_call(task):
+    """_call() in a pool's worker, with the worker's private memory (pool_size.private_mb()) after it."""
+    from bake.shared import pool_size
+    return _call(task), pool_size.private_mb()
+
+
 KEPT_TASKS = (frame_prep, plan_part, tiles_task, openings_task, rooms_part, grown_task, secret_task)
 
 
@@ -380,17 +381,21 @@ class Bake:
                 self.done(key, *pickle.loads(pickle.dumps(_call(task), protocol=pickle.HIGHEST_PROTOCOL)))
             return
         from concurrent.futures import FIRST_COMPLETED, wait
-        from bake.shared import piece_runner
+        from bake.shared import piece_runner, pool_size
         running = {}
+        peak = 0
         with piece_runner.pool(jobs) as pool:
             while self.waiting:
                 while self.ready and len(running) < jobs:
                     _rank, _n, key, task = heapq.heappop(self.ready)
-                    running[pool.submit(_call, task)] = key
+                    running[pool.submit(_pooled_call, task)] = key
                 done, _ = wait(running, return_when=FIRST_COMPLETED)
                 for future in sorted(done, key=lambda f: repr(running[f])):
                     key = running.pop(future)
-                    self.done(key, *future.result())
+                    got, mb = future.result()
+                    peak = max(peak, mb)
+                    self.done(key, *got)
+        pool_size.note_peak(POOL_STEP, peak)
 
     def frame(self, frame):
         """(prep, {storey: (storey_task, [secret_task in place.secrets' order])}) of a frame, however it was baked."""

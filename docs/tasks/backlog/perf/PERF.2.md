@@ -87,3 +87,16 @@ The startup budget merged in `d46b1dad68` and the layout slice in `08b2228942`. 
 ## Branch review 2026-12-16
 
 Branch origin/perf/2-memory (reviewed 2026-12-16): every bake pool sized by one rule: (MemAvailable - PLAYER_RESERVE_GB) / the step's measured worker peak (kept in <git common dir>/bake-pools/peaks.json), in piece_runner.workers_for(); tools/machine.sh, planes_faces_stage and cave_shell/step callers; tests/test_piece_runner.py; ticket text (4 small commits). Main has only the cave shell's local version (bake/cave_shell/step.py:114-120) and bake/shared/piece_runner.py only logs worker peak. Left: rebase by hand onto bake/shared/piece_runner.py (5 conflicts: cave_shell/step.py, PERF.2.md, machine.sh, planes_faces_stage.py, piece_runner.py), check against the bake conversion first (steps now run as recipe pieces); worth landing for the memory kills of 12-03 and 12-05; about half a day.
+
+### Slice 2026-12-16 (branch perf/2-pool-sizing-1216): every bake pool sized by one memory rule
+
+Re-done from origin/perf/2-memory on today's tree. One owner: `bake/shared/pool_size.py` workers_for() (a runner module, bake/folders.json
+`runner`: it decides no output, a pool gives the same bytes for any count). Rule: the processes wanted (BAKE_PIECE_WORKERS, else BAKE_JOBS)
+capped by (MemAvailable less PLAYER_RESERVE_GB and 3 GB) over the step's worker charge, the most a worker of that step was ever measured to
+take (private memory) with a 15 % margin, kept in `<git common dir>/bake-pools/peaks.json`; 1700 MB for a step never measured. Every pool
+asks it and notes its peak: piece_runner's imap, as_done, start/compute and in_order (also when the caller passes a count), the planes
+tiles, the cave shell. Deleted: piece_runner's STEP_MB table, the cave shell's own MemAvailable rule (WORKER_GB, GODOT_SLOT_GB reserve) and
+the planes tiles' plain BAKE_JOBS read. tools/py_tests.sh gives a test run its own record (BAKE_POOL_PEAKS), so small test pools never set a
+bake's charge. The cave shell's reserve falls from GODOT_SLOT_GB to PLAYER_RESERVE_GB + 3 GB like every other pool.
+Bake output: unchanged by design (worker counts only).
+Next action: the next package bake fills peaks.json; read its "worker peak" lines against the charges.

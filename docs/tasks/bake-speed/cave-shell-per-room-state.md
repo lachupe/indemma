@@ -17,9 +17,8 @@ Task: 7k (bake/cave_shell/step.py) redoes only the shells and zones whose own in
   step_record.begin() imports numpy first, FORK_SAFE goes false and the count is 1.
 - In the release, the 1 comes from workers(), which allows (MemAvailable - GODOT_SLOT_GB 8) / WORKER_GB 1. It drops to 1 under ~10 GB free.
   The same bake's piece runner had already been capped at 7 workers by its own memory budget.
-- The two memory budgets are separate: piece_runner.workers_for (RESERVE_MB 3000 + STEP_MB) and cave_shell.step.workers (8 GB Godot reserve).
-  Folding them into one API is a principle-1 change, and it touches the Godot reserve (the 2026-11-07 OOM). That is a policy question for
-  the Coordinator; the user decides it.
+- PERF.2 (2026-12-16) folded the two budgets into one: every bake pool, the cave shell's included, asks bake/shared/pool_size.py
+  workers_for() (MemAvailable less PLAYER_RESERVE_GB and 3 GB, over the step's measured worker peak).
 
 ## Why a one-room edit costs a whole frame
 
