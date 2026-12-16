@@ -1,7 +1,7 @@
 ---
 id: "FEAT.635"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "Run branch activity and page tests"
 deep_check: "Compare remote and local tips with the rendered Landings section and check queue isolation"
 implementers: ["01a27bd1-c990-7730-b2b5-88691f389d0b"]
-stage: "gate"
+landed: "1c495444867f 2026-12-16"
+proven: "f9273e419899 2026-12-16 test_status_board.py,test_status_page.py"
+proof_landing: "1c495444867f 2026-12-16"
+stage: "live"
 branch: "feat/board-branch-activity"
-assignment: {"session": "01a27bd1-c990-7730-b2b5-88691f389d0b", "machine": "archalpha", "started": "2026-12-15T23:50:07Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.635"
 ---
 
 # FEAT.635 — Separate unmerged branch activity and dirty worktrees from landing requests

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.636"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "tests/test_status_workers.py"
 deep_check: "tests/test_status_providers.py and live Workers readback"
 implementers: ["01a27bd1-c990-7730-b2b5-88691f389d0b"]
-stage: "gate"
+landed: "fac779cee465 2026-12-16"
+proven: "f9273e419899 2026-12-16 test_status_providers.py,test_status_workers.py"
+proof_landing: "fac779cee465 2026-12-16"
+stage: "live"
 branch: "feat/worker-allowances"
-assignment: {"session": "01a27bd1-c990-7730-b2b5-88691f389d0b", "machine": "archalpha", "started": "2026-12-15T23:55:41Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.636"
 ---
 
 # FEAT.636 — Editable account allowances for worker dispatch
