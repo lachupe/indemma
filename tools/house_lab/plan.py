@@ -51,6 +51,7 @@ class Fixture:
     slope: Fraction = P.q(0)
     holes: tuple[tuple[Fraction, Fraction, Fraction, Fraction], ...] = ()
     tags: tuple[str, ...] = field(default=())
+    family: str = P.DEFAULT_FAMILY
 
 
 def _rot(heading: float, x: float, z: float) -> tuple[float, float]:
@@ -435,6 +436,8 @@ def plan_faults(doc: dict) -> list[dict]:
 
 def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = None, detail: bool = True,
           door_state: str = "closed") -> dict:
+    if fixture.family not in P.MEASURES or fixture.family not in P.FAMILY_PARTS:
+        raise ValueError(f"{fixture.key}: no kit family {fixture.family} (has {', '.join(sorted(P.MEASURES))})")
     rooms = list(fixture.rooms)
     floor = 0.0
     if rooms and fixture.slope:
@@ -497,7 +500,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         "variants": dict(sorted(b.variants.items())), "detail": detail, "door_state": door_state,
         "inputs": {"cell": float(P.CELL), "level": float(P.LEVEL), "storey": float(P.STOREY), "rise": float(P.RISE),
                    "wall_depth": float(P.WALL_DEPTH), "corner": float(P.CORNER), "folk": P.FOLK["folk"],
-                   "floor": floor, "slope": float(fixture.slope), "stand_ins": {"roof": P.ROOF_STAND_IN.row()}},
+                   "floor": floor, "slope": float(fixture.slope), "family": fixture.family, "stand_ins": {"roof": P.ROOF_STAND_IN.row()}},
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,
                    "decorative": r.decorative} for r in rooms],
         "holes": [[float(v) for v in h] for h in fixture.holes],

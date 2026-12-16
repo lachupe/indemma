@@ -16,19 +16,7 @@ LEVEL = q(LEVEL_HEIGHT)
 FOLK = folk.size_of("mannish")
 STOREY = q(FOLK["storey"])
 RISE = q(FOLK["rise"])
-WALL_DEPTH = q(1)
-SKIN = q("0.3")
-CORNER = q("1.3")
-FLOOR_DEPTH = q("0.3")
 JOIST_ZONE = LEVEL - STOREY
-RIDGE_SIZE = q("0.5")
-LEAF = q("0.1")
-COURSE = q("0.5")
-RISER = q("0.25")
-TREAD = q("0.35")
-PLINTH = q("0.3")
-HEADER = q("0.4")
-LEAN_MIN_PITCH = 10.0
 
 
 @dataclass(frozen=True)
@@ -42,7 +30,34 @@ class RoofStandIn:
         return {"owner": self.owner, "eave": float(self.eave), "verge": float(self.verge), "thick": float(self.thick)}
 
 
-ROOF_STAND_IN = RoofStandIn(eave=q("0.8"), verge=q("0.5"), thick=q("0.3"), owner="roof.numbers")
+@dataclass(frozen=True)
+class Measures:
+    wall_depth: Fraction
+    skin: Fraction
+    corner: Fraction
+    floor_depth: Fraction
+    ridge: Fraction
+    leaf: Fraction
+    course: Fraction
+    riser: Fraction
+    tread: Fraction
+    plinth: Fraction
+    header: Fraction
+    lean_min_pitch: float
+    roof: RoofStandIn
+
+
+TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
+                        course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
+                        lean_min_pitch=10.0, roof=RoofStandIn(eave=q("0.8"), verge=q("0.5"), thick=q("0.3"),
+                                                              owner="roof.numbers"))
+DEFAULT_FAMILY = "timber_house"
+MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE}
+M = MEASURES[DEFAULT_FAMILY]
+WALL_DEPTH, SKIN, CORNER, FLOOR_DEPTH = M.wall_depth, M.skin, M.corner, M.floor_depth
+RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = M.ridge, M.leaf, M.course, M.riser, M.tread, M.plinth, M.header
+LEAN_MIN_PITCH = M.lean_min_pitch
+ROOF_STAND_IN = M.roof
 
 
 @dataclass(frozen=True)
@@ -72,7 +87,7 @@ class Part:
         return self.least < width <= self.most
 
 
-PARTS: dict[str, Part] = {p.key: p for p in (
+FAMILY_PARTS: dict[str, dict[str, Part]] = {DEFAULT_FAMILY: {p.key: p for p in (
     Part("wall", "bay", q(4), variants=("block", "beam")),
     Part("wall_half", "bay", q(2), variants=("block", "beam")),
     Part("plain_end", "infill", None, least=q(0), most=q(2)),
@@ -83,7 +98,8 @@ PARTS: dict[str, Part] = {p.key: p for p in (
     Part("secret_panel", "aperture", q(4), opening=Opening(q("2.0"), q(0), q("3.0"))),
     Part("open_passage", "passage", None, least=q(0), most=q(10000)),
     Part("corner_post", "frame", CORNER),
-)}
+)}}
+PARTS = FAMILY_PARTS[DEFAULT_FAMILY]
 
 FILL_BAYS = ("wall", "wall_half")
 APERTURE_PARTS = {"window": ("window",), "door": ("door", "gate"), "secret": ("secret_panel",)}
