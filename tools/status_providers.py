@@ -165,14 +165,48 @@ def available(name, provider, reserve, now, running=0):
     return ""
 
 
-def choose(data, role, capacity, now, active=()):
+WORKER_LIMITS = {"parallel": 2, "starts": None, "topics": None, "reserve": None}
+WINDOW = 5 * 3600
+
+
+def valid_allowances(rows):
+    return isinstance(rows, dict) and set(rows) == set(LABELS) and all(
+        isinstance(row, dict) and set(row) == set(WORKER_LIMITS) and all(
+            (value is None and WORKER_LIMITS[key] is None) or
+            (type(value) is int and 0 <= value <= {"parallel": 2, "reserve": 100}.get(key, 999))
+            for key, value in row.items()) for row in rows.values())
+
+
+def worker_usage(data, name, now):
+    recent = [j for j in data["jobs"] if j.get("provider") == name and
+              j.get("started") is not None and j["started"] > now - WINDOW]
+    return len(recent), {j["topic"] for j in recent}
+
+
+def worker_status(data, name, provider, now, count, topic=None):
+    row = data.get("allowances", {}).get(name, WORKER_LIMITS)
+    if count >= row["parallel"]:
+        return "Parallel limit reached" if row["parallel"] else "Paused"
+    starts, topics = worker_usage(data, name, now)
+    if row["starts"] is not None and starts >= row["starts"]:
+        return "Session limit reached"
+    if row["topics"] is not None and (not row["topics"] or
+            topic is not None and topic not in topics and len(topics) >= row["topics"]):
+        return "Topic limit reached"
+    if any(j.get("provider") == name and j.get("failed") and now - j["finished"] < 900 for j in data["jobs"]):
+        return "Cooling down after failure"
+    reserve = data["settings"]["reserve"] if row["reserve"] is None else row["reserve"]
+    return available(name, provider, reserve, now, count)
+
+
+def choose(data, role, capacity, now, active=(), topic=None):
     options = []
     for name in preferences(data)[role]:
         count = sum(j["provider"] == name for j in active)
-        if available(name, capacity.get(name, {}), data["settings"]["reserve"], now, count):
-            continue
-        if role == "workers" and any(j.get("provider") == name and j.get("failed") and now - j["finished"] < 900
-                                     for j in data["jobs"]):
+        if role == "workers":
+            if worker_status(data, name, capacity.get(name, {}), now, count, topic):
+                continue
+        elif available(name, capacity.get(name, {}), data["settings"]["reserve"], now, count):
             continue
         if "routing" in data or role != "workers":
             return name

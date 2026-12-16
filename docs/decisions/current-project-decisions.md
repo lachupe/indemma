@@ -36,6 +36,7 @@ board; acknowledgements mean read, explicit action requests require completion. 
 priorities, dependencies and calendar history. Planned and spent hours come from explicit ticket records.
 The service follows up on stalled work and requests separate worker and reviewer evidence during active work.
 The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
+[ADR 0388](../adr/0388-per-account-worker-allowances-on-arch.md) adds per-account limits for managed worker starts, topics, parallel work and quota reserves.
 Workers return a report and preserved checkout to the coordinator for review.
 A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
 
