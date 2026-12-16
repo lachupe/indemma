@@ -10,6 +10,10 @@ verification: {"visual": "One frontage, five continuous floors and clear neighbo
 topic_plan: "docs/plan/prancing-pony-art.md"
 fast_check: "Compare five room rectangles and side owners with the street opening"
 deep_check: "Walk in and out, check roof cutaway and a cramped miniature"
+implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+stage: "gate"
+branch: "fix/1172-pony-in-bree"
+assignment: {"session": "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f", "machine": "archalpha", "started": "2026-12-16T15:39:25Z"}
 ---
 
 # FIX.1172 — Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge
