@@ -25,6 +25,27 @@ User clarification, 2026-12-15, on the street view from the Sign of the Prancing
 | --- | --- |
 | FIX.1172, Pony street view, request 58af840149f616f500ed6ef091120bc2 | “And i also just realized that the WALLS around the pony inn are the walls of the INNER ROOMS. This broke down some time ago.” |
 
+## Findings (2026-12-16, mume-b3, on origin/main 6dc2b9d99d and its bake)
+
+A probe (headless, full map) listed every visible GeometryInstance3D within 4 units of a shelled miniature's model, outside the model,
+from the street, inside and back on the street, for the Pony (117078 / 117079) and the Bree gate tower (120219 / 117641):
+
+- From outside, nothing of the inner rooms draws round either model on today's bake: only the street's own lamp and props, a
+  neighbour's roof and ground, and a SideDraw bank tile west of the Pony. The user's picture (timber wall pieces along the Pony's
+  street front, outside the model) came from their install's older bake; it does not reproduce on main.
+- Inside, NO wall of the miniature's rooms draws either: the room views hold empty wall holders (unnamed Node3D groups), props and a
+  door leaf. The second half of the acceptance ("entering reveals the interior walls") fails today.
+- The rooms' sides are not the room views' to draw. The bake lays an in-place miniature's own sides at the room's scale
+  (bake/side_pieces/side_miniature.py own_side(), side_small.py), and SideDraw's window-level tiles draw them, apart from
+  LocalSpaceRoot.apply_shell()'s room-view toggle. Rooms under a building model are side_small.model_rooms() "building" rows, held
+  by the model (hold_proofs "model", TAKEN_OFF with the body inside), so with the model on nothing is laid for them, and with it off
+  nothing either. A fix makes one owner show those sides exactly while the body is under the shell: the bake lays them (held, not
+  dropped) and the game's SideDraw pieces of a shelled space follow LocalSpaceRoot.under_shell(), or the room views draw them.
+  Decide which with tools/facts.py who on the side's owner (FIX.793's one owner per stretch) before writing.
+- Probe: tests/probe_1174.gd in the worktree of fix/1174-miniature-walls (untracked; run with tests/run_all.sh probe_1174). The
+  check for the smoke: the same listing as assertions in space_shell_smoke (guard tower and decaying tower; the Pony leaves miniatures
+  with FIX.1172).
+
 ## Request picture
 
 <keep>/finds/request-pictures/FIX.1174.webp
