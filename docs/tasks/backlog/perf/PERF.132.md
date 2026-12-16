@@ -81,11 +81,37 @@ Specialization (background, harmless), Canvas (2D, no precompilation). The shade
 Other games: most hold a "Compiling shaders" screen; some (Horizon Zero Dawn) compile in the menu and let the player
 skip, with stutters after. Unreal skips the draw until the pipeline is ready; Godot waits instead.
 
+### Probe 2026-12-16: what each feature compiles (outcome 1)
+
+`tools/feature_probe.gd` (one Godot a feature, empty caches, the test machine: RTX 3060 Ti, Forward+; one box per warm
+material of `WarmMaterials.all()`, a sun and an omni light with shadows). Logs: `<storage>/tmp/feature-probe-1216/`.
+Switched on in play, after the scene's 131 base pipelines were through:
+
+| Feature | Surface | Draw | Longest frame | Note |
+|---|---|---|---|---|
+| SSAO | 30 | 0 | 8.1 s | the normal-roughness group: one of SSAO, SSR, SSIL compiles it for all three |
+| SSR | 30 | 0 | 8.6 s | same group |
+| SSIL | 30 | 0 | 9.9 s | same group |
+| SDFGI | 90 | 0 | 24.2 s | the group's 30 and 60 of its own |
+| TAA | 50 | 0 | 30.1 s | motion vectors; the game has no TAA row |
+| FSR2 | 50 | 0 | 29.8 s | motion vectors; the game has no FSR2 row |
+| MSAA 2x / 4x | 0 | 77 | 0.1 s | Draw compiles, also with MSAA on from the start: the viewport's MSAA is never precompiled (the engine follows the project setting); the game sets no MSAA |
+| glow, volumetric fog, FXAA, debanding, 16-bit shadow atlas, shadows off | 0 | 0 | under 0.1 s | free |
+
+Switching a feature off and on again compiles nothing; meshes made after it compile it with the rest (0 more).
+On from the start, the same scene's cold compile: none 131 pipelines (31.8 s), SSAO 161 (37.1 s), SDFGI 221 (54.7 s),
+TAA 181 (37.4 s). So the scopes, by the game's rows (Lighting: ssao, ssr, ssil, sdfgi):
+- minimum: the features its settings have on (none of the four);
+- laptop: the normal-roughness group (+30 pipelines here, about +20 %), no SDFGI;
+- full: the group and SDFGI (+90, about +70 %).
+The rows that swap shaders (water, clouds, atmosphere, land) are kinds, not features: their scope is the same split
+over `warm_kinds.json`'s setting-tagged kinds (PERF.18's water tags).
+
 ## Handoff / resume
 
 Updated: 2026-12-16 CET
-Commit: ticket only
-Implemented: nothing yet
-Validation: none
-Next action: the probe (outcome 1)
+Commit: perf/132-let-me-in
+Implemented: outcome 1 (probe and table); outcome 4 (LET ME IN) on perf/132-let-me-in, smoke green (92 checks)
+Validation: tests/shader_warmup_smoke.gd
+Next action: outcome 2 (scopes from StartPick's preset), then outcome 3 (Apply)
 Blockers / unverified: none
