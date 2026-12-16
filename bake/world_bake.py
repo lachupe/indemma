@@ -585,9 +585,10 @@ def write_stage(ctx):
                            "its flat core [i0, i1, j0, j1] (half open, of height_fine.bin) and the band widths [n, e, s, w]; "
                            "overlaps: [smaller, larger] rects that share points, the smaller wins; fixed: the floors of rooms the grid does not "
                            "hold (a bridge's deck, settle_surface()), {room: {floor, kind, water (a deck that is its river's own cell: "
-                           "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/sockets/gem_nodes.py).",
+                           "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); deck_ends: {pairs: [[deck, bank]] settle.deck_banks()'s, unmet: [{deck, bank, gap, why}] the banks settle.deck_ends() listed}; a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/sockets/gem_nodes.py).",
                    "fixed": dict(sorted(fine_extra["fixed"].items(), key=lambda kv: int(kv[0]))),
                    "hand_floors": fine_extra.get("hand_floors") or [],
+                   "deck_ends": fine_extra.get("deck_ends") or {"pairs": [], "unmet": []},
                    "vacated": [list(c) for c in sorted(vacated_cells(rooms, ctx.spaces, spaces_source.get("realised", {})))],
                    **house_solve.record(solve["house_rooms"], rooms, solve["house_spaces"], spaces_source.get("realised", {})), "report": fine_report, "overlaps": fine_overlaps,
                    "rooms": {**{k: dict({"floor": v["floor"], "sides": v["sides"], "core": v["core"], "inset": v["inset"]}, **({"land": True} if k in land_of else {}), **(solve.get("landform") or {}).get(k, {}))

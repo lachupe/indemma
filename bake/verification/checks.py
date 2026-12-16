@@ -23,7 +23,7 @@ from bake.shared.common import PROJECT, is_deck, log
 from bake.land import landform_field
 from bake.shared.world_io import derived_coarse
 from bake.shared.fineio import read_fine
-from bake.shared.grid import FINE
+from bake.shared.grid import FINE, STEP_MAX
 from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
@@ -481,6 +481,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
     run("statements", statements)
     run("guarantees", lambda: verify_guarantees(folder, expect))
+    run("deck_ends", lambda: verify_deck_ends(w.heights(), expect))
     run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
     run("house_faults", lambda: verify_house_faults(folder, expect))
     run("house_pads", lambda: verify_house_pads(folder, expect))
@@ -707,6 +708,39 @@ def statement_faults(folder, tolerance=STATEMENT_SHORT):
             for ok, text in horns_.shape_checks(row, fine, world["box"], FINE, floors, places, limits()["climb_max"], land_.saddles):
                 (held if ok else faults).append(text)
     return faults, held
+
+
+def deck_end_faults(heights, step=STEP_MAX, tolerance=STATEMENT_SHORT):
+    """bridge.deck_end's read-back (FIX.798 step 5): every (deck, bank) pair settle.deck_ends() held (heights.json `deck_ends.pairs`) read
+    against the floors the bake wrote last (`fixed` for the deck, `rooms` for the bank), so a later pass that moves a bank or a deck past a
+    walkable step of the other is a line here. A pair the rule listed (`deck_ends.unmet`: a built bank, a deathtrap, two decks too far apart)
+    is not counted; a pair whose floors the bake no longer writes is unread. Returns (faults [(deck, bank, gap)], held, unread)."""
+    record = heights.get("deck_ends") or {}
+    listed = {(str(row["deck"]), str(row["bank"])) for row in record.get("unmet") or ()}
+    floors = {k: float(v["floor"]) for k, v in (heights.get("rooms") or {}).items() if "floor" in v}
+    decks = {k: float(v["floor"]) for k, v in (heights.get("fixed") or {}).items() if "floor" in v}
+    faults, held, unread = [], 0, 0
+    for deck, bank in record.get("pairs") or ():
+        deck, bank = str(deck), str(bank)
+        if (deck, bank) in listed:
+            continue
+        if deck not in decks or bank not in floors:
+            unread += 1
+            continue
+        gap = floors[bank] - decks[deck]
+        if abs(gap) > step + tolerance:
+            faults.append((deck, bank, round(gap, 2)))
+        else:
+            held += 1
+    return faults, held, unread
+
+
+def verify_deck_ends(heights, expect):
+    """deck_end_faults() as a count (data/count_bands.json `deck_ends`)."""
+    faults, held, unread = deck_end_faults(heights)
+    faults.sort(key=lambda row: -abs(row[2]))
+    expect.count("deck_ends", len(faults), "deck ends: every bridge's end within %.1f of its bank's floor: %d held, %d off %s, %d unread" % (
+        STEP_MAX, held, len(faults), faults[:6], unread))
 
 
 def guarantee_faults(folder, tolerance=STATEMENT_SHORT):
