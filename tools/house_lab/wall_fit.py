@@ -77,7 +77,8 @@ def _reserve(run: str, length: Fraction, ends: tuple[bool, bool], apertures: lis
                                     f"{a.source} reaches past the run [0, {float(length):g}]"))
         elif a.start < low or a.end > high:
             wrong.append(Diagnostic("aperture_in_corner_post", run, a.start, a.end, a.kind,
-                                    f"{a.source} overlaps a corner post of {float(CORNER):g}; clear span is [{float(low):g}, {float(high):g}]"))
+                                    f"{a.source} overlaps a corner post of {float(CORNER):g}; "
+                                    f"clear span is [{float(low):g}, {float(high):g}]"))
         elif previous is not None and a.start < previous.end:
             wrong.append(Diagnostic("apertures_overlap", run, a.start, previous.end, a.kind,
                                     f"{a.source} overlaps {previous.source}"))
