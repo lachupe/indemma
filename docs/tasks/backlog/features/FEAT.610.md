@@ -7,9 +7,9 @@ area: "presentation/lighting"
 renamed_from: []
 owner: "unassigned"
 landed: "1584784968f1 2026-12-13"
-stage: "shots"
+asked_user: "2026-12-16 1584784968f1 7d69c279e2ae0fe4 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 branch: "feat/visuals-610-warm-lights"
-stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.610 — Visuals 2: Warm town street lighting, torches, campfires, carried lights and inhabited building windows

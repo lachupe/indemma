@@ -100,3 +100,7 @@ Verdict c (failed verification, still open): FIX.497 made the shallow wading dep
 > "Should be done"
 
 Closed as done.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: 'Does it read as water? Reread the description, if it say water. close'. Reread: 3486's words (a gully's mouth in the scarp, the trail between it and the marsh to the south, a frog) name no water in the room; the map's SHALLOW terrain is the only water. The user's call is to close; no drawn-as-land feature is built. The wading depth (FIX.497) stays.

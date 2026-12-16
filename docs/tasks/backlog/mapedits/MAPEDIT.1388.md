@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "f7dfdc095d110ad188d20c259771f92c"
 requested_at: "2026-12-08T21:19:27Z"
 landed: "62ba87491e16 2026-12-09"
-stage: "shots"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 62ba87491e16 803d41cea051d55d the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1388 — broken ground to the north. I guess it is a miniature with an icon? Still broken

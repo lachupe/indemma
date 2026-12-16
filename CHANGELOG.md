@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — Questions the user already decided elsewhere can be closed on the board, by the user ("Already decided") or by the session that heard the answer.
+
 ## 2026-12-16 — The status board's parallel worker limit can be set up to 10.
 
 ## 2026-12-16 — Packages with a map edit no longer stop in their sync step before their bake.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-12 — The status page keeps what you opened across refreshes, lets you set P0-P3 on any ticket row, and sends a quick message from each session card
 
 ## 2026-12-12 — The status page shows each session's live output in its own tab, with a message box and an Open in Claude link
-
-## 2026-12-12 — Sessions hand ticket changes over at once and list a track's tickets in its goals row, so the status board shows them

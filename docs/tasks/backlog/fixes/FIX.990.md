@@ -1,15 +1,12 @@
 ---
 id: "FIX.990"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 landed: "8772ee5218da 2026-12-12"
-stage: "shots"
-branch: "fix/990-codex"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.990 — Piece store: drop kinds no step owns
@@ -88,3 +85,6 @@ history. Readers open read-only (far levels, constraint readback, the change rep
 drop would remove nothing. Tests (tests/test_piece_kinds.py): the drop on a temporary store, two writers fail, and
 requirement 2 on the checkout's own store (read-only; passed on the landing store). Left open: a kind a live step stopped
 writing is not dropped by begin (its writer is still a step); the edge step's RETIRED list stays for those.
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.

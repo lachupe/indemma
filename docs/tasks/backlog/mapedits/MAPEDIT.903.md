@@ -156,3 +156,7 @@ the release: the replay's), 15575/15584/15609 at 2.80, 15610/15617/15667/15700 a
 ## Current work 2026-12-15
 
 The depth and waterfall changes through `c4590e458a` are on main. The separate trailer commit `d964809aee` is outside main. Recheck the valley, Ford and falls on a current bake before accepting the result.
+
+## Question for the user
+
+Landed and never pictured: is it right when you look at room 6969 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)

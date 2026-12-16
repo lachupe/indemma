@@ -1,14 +1,12 @@
 ---
 id: "FIX.1110"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "ad0a4f8f5752 2026-12-12"
-stage: "shots"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1110 — Compatibility colour space: cover_clutter, cave_formation and road_surface through colour_space.gdshaderinc
@@ -47,3 +45,6 @@ Implemented: cover_clutter, cave_formation, road_surface routed through colour_s
 Validation: pending gate
 Next action: run GATE_JOBS=1 tools/quick_gate.sh and hand over
 Blockers / unverified: none
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.

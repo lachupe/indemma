@@ -965,7 +965,7 @@ def answer_box(entry: dict, asked: bool) -> str:
     parent, verb = e(entry["id"]), "answer" if asked else "reply"
     picks = ""
     if asked:
-        wanted = [*entry.get("options", []), "You decide"]
+        wanted = [*entry.get("options", []), "You decide", "Already decided"]
         picks = "".join(f'<button type="button" data-pick="{e(choice)}" data-parent="{parent}" data-kind="answer">{e(choice)}</button>'
                         for choice in dict.fromkeys(wanted))
     return (f'<form class="inline" data-parent="{parent}" data-kind="{verb}" autocomplete="off"><div class="row">{picks}</div>'

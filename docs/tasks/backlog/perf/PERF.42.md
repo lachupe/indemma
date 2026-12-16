@@ -1,15 +1,12 @@
 ---
 id: "PERF.42"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "6b36b691cf23 2026-12-10"
-stage: "shots"
-branch: "perf/42-levels-at-the-memo"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.42 — every drawn mesh has levels of detail (HLOD study, package 3)
@@ -104,3 +101,6 @@ Blockers / unverified: none for the gate. On the bake package's tree (feat/edges
 `_file_mesh()` returns `GpuReadback.copy(found) if copied else found` (the comment above FILE_KEY that names the old call
 is gone there already); way_looks.gd `slab_mesh()` merges clean; facts.json merges by `tools/facts.py merge`;
 tests/tiers.txt by `tools/tiers.py --write`; docs/architecture/where-things-are-decided.md by `tools/facts.py table --write`.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

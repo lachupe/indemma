@@ -77,3 +77,7 @@ Outcome (batch B4 2026-11-10, branch mapedit/rocks-b4): not done; held back by t
 The alternative, "a rock mass to the north" (over the Valley Cave 14935 at 354,-153, the Gully's way north), is land or bake work, not props. It goes to P2.2 as well.
 Undo: nothing written.
 Waits: open until P2.2's vacated-cells fix lands, or the rock mass is made in the land.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: keep open as is; no direction beyond the request itself yet.

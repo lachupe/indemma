@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "c6e3a0cbb89a7b8ac46d8291c4a5f96d"
 requested_at: "2026-11-16T21:17:53Z"
 landed: "c808784a56b8 2026-12-15"
-stage: "shots"
-stage_note: "landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-16 c808784a56b8 ac4d2b271af9eeb3 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.890 — north needs a huge tree icon

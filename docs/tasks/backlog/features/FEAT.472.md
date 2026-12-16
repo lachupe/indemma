@@ -1,14 +1,12 @@
 ---
 id: "FEAT.472"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "2d3d2557f329 2026-12-16"
-stage: "shots"
-stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FEAT.472 — A watchdog thread (no frame for 30 s: log what ran, mark an unclean exit, exit) and timestamps on log lines
@@ -61,3 +59,6 @@ Unverified: a windowed run; Windows (no /proc: the report says so).
 Review 2026-12-16 (LAND-WITH-NOTES, storage review-perf2-472.md): Watchdog.stop() no longer waits out the watcher's
 100 ms period (it sleeps in 2 ms slices and checks its stop flag); a game started without the launcher keeps an unread
 stalled or crashed marker as `earlier` and writes it back at its clean quit, so the launcher still shows it.
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.
