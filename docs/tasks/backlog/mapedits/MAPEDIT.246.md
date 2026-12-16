@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.246"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -88,3 +88,7 @@ Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: folded into MAPEDIT.1423, the one bridge ticket (with a review of all bridge models).

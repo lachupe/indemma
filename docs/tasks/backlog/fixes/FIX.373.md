@@ -1,7 +1,7 @@
 ---
 id: "FIX.373"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -45,3 +45,6 @@ Implemented: tests/test_support.gd refuses a quick bake that is missing or not c
 Validation: test_surface_rim_both_modes; the shared quick world (<git common dir>/height-quick-world) is from 2026-10-28, plates keyed `r` (older code), and is NOT current today (height_quick_world.sh --check exit 1, 2026-12-03)
 Next action: make the quick world current (tools/height_quick_world.sh, ~10 min, the nightly's or the coordinator's run) and run `tests/run_all.sh height_checks` on the test machine: 4 of 4 closes this ticket
 Blockers / unverified: why the 2026-11-06 remake stopped is unknown (height-quick-world.work holds the inputs and their logs, no bake.log: the bake step never started or its log was not written); the @quick tests have not run through their checks on a current quick world
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.

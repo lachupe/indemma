@@ -84,7 +84,7 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	var area: ActiveArea = null
 	var sides: Array[Dictionary] = []
 	var key: String = OverlayKeys.stable_key(catalogue, id)
-	for item: Dictionary in loose:
+	for item: Dictionary in PropPlan.spaced_first(loose):
 		var name: String = str(item["prop"])
 		var spec: Dictionary = PropNames.kinds().get(PropNames.kind_of(name), {})
 		if spec.is_empty() or item.has("on") or not PropNames.side_of(name).is_empty():

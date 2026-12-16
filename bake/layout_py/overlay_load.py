@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import os
 
+from bake.shared.keys import SERVER_PREFIX, LINEAGE_PREFIX
 from bake.inputs import overlay_layer
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Opaque, PackedInt32Array, load_json, native, parse_json, stringify
 from bake.layout_py import godot_math as gm
@@ -20,8 +21,6 @@ RES = "res://"
 FOUND_LAYER = RES + found_layer.REL
 READINGS_SIDES_LAYER = "res://data/overlays/readings_sides.json"
 SPACE_IDS = "data/overlays/space_ids.json"
-SERVER_PREFIX = "mume:"
-LINEAGE_PREFIX = "mm:"
 GAME_OVERLAY = "res://data/world_overlay.json"
 SKY_OPEN = "open"
 NATURAL = "natural"

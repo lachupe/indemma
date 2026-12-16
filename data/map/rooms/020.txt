@@ -5658,9 +5658,9 @@ exit south
   to 20713
 exit east
   doorname crevice
+  to 100921
   doorflag HIDDEN
   exitflag DOOR
-  exitflag UNMAPPED
 exit west
   to 20711
 exit down

@@ -8,11 +8,8 @@ tests/test_overlay_layer.py asserts the two agree. `write_layer()` writes the ca
 non-ASCII kept, one trailing newline) through a temporary file and an atomic replace, so a stopped run never leaves
 half a layer.
 """
-import hashlib
 import json
 import os
-
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 SCHEMA = 3
 WORLD = 'mume'
@@ -100,28 +97,3 @@ def layout(file):
         lines.append('\t%s: %s' % (json.dumps(key, ensure_ascii=False), text))
     return '{\n' + ',\n'.join(lines) + '\n}\n'
 
-
-def inputs_digest(input_files, map_path=None, readings_dir=None, root=None):
-    """{'digest', 'files': {name: sha256}} of a generated layer's inputs: the reading files the layers read (room_reading.reading_files: the stored room readings, not the other readings beside
-    them), each of `input_files`
-    (paths under `root`) and, where given, the map. Kept in the layer's header (`inputs`) and compared with the tree by its freshness test
-    (FIX.738: the materials; FIX.755: the light), so an input changed without the tool run again is caught. Each file is summed by
-    manifest.code_sha(), the bake's one rule for a code sum: a Python module by its syntax tree without docstrings, a script without its
-    comments, the found layer by its view, any other file by its bytes; a docstring or comment edit leaves the digest."""
-    from bake.shared import manifest
-    root = root or ROOT
-    files = {}
-
-    def add(name, path):
-        files[name] = manifest.code_sha(path)
-    if readings_dir:
-        from bake.inputs import room_reading
-        for path in room_reading.reading_files([readings_dir]):
-            add(os.path.relpath(path, root), path)
-    for rel in input_files:
-        if os.path.exists(os.path.join(root, rel)):
-            add(rel, os.path.join(root, rel))
-    if map_path and os.path.exists(map_path):
-        from bake.shared import map_seed
-        files['map:' + map_seed.file_name(map_path)] = map_seed.file_digest(map_path)
-    return {'digest': hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(), 'files': files}

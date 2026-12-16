@@ -210,6 +210,9 @@ func _ready() -> void:
 		if not migrated.is_empty():
 			print(migrated)
 		var io: IoQueue = IoQueue.install(get_tree().root)
+		game_log = GameLog.made()
+		OS.add_logger(game_log)
+		watchdog = Watchdog.install(self, game_log)
 		if KitLoad.playing():
 			KitLoad.history().open(FindsShare.world_key)
 		io.quiet_source = func() -> bool:
@@ -908,6 +911,8 @@ func process_frame_work(delta: float) -> void:
 		FrameBudget.end(&"explorer.sight")
 
 var _quitting: bool = false
+var game_log: GameLog = null
+var watchdog: Watchdog = null
 
 func _exit_tree() -> void:
 	QuitClock.mark("the playground leaves the tree (its children have)")
@@ -920,7 +925,10 @@ func _exit_tree() -> void:
 		_error_ring_added = false
 	QuitClock.mark("the playground's threads joined")
 	if QuitExit.planned():
-		QuitExit.now(get_tree().root)
+		QuitExit.now(get_tree().root, watchdog.finish if watchdog != null else Callable())
+	if game_log != null:
+		OS.remove_logger(game_log)
+		game_log = null
 	world_hover.clear()
 	hud.info.place_art.clear_cache()
 	MaterialLibrary.clear()

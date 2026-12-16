@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+from bake.shared import keys
 from bake.shared import code_ran
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -57,16 +58,28 @@ def land_of_area(area, data=None, region_name=None):
     return land
 
 
-def form_of_room(room, data=None):
-    """The form knobs of a room (a bake room: `area`, `server`): its area's, with its own `land.form` (regions.json `rooms`, by its overlay key
-    mume:<server>) over them key by key, each held to FORM_RANGE: a dale in a mountain area (Mirrormere's, in the Redhorn Pass)."""
+def form_of_room(room, data=None, *, key=None):
+    """The room's land.form over its area's form knobs, with each knob held to FORM_RANGE."""
     data = load() if data is None else data
     form = form_of_area(room.get("area") or "", data)
-    own = ((data.get("rooms") or {}).get("mume:%s" % room["server"]) or {}) if room.get("server") else {}
+    if key is None:
+        key = keys.room_key(None, room.get("server"))
+    own = (data.get("rooms") or {}).get(key) or {}
     for key, value in ((own.get("land") or {}).get("form") or {}).items():
         if key in FORM_RANGE:
             form[key] = min(max(float(value), FORM_RANGE[key][0]), FORM_RANGE[key][1])
     return form
+
+
+def forms_for_rooms(rooms, ids, data=None):
+    data = load() if data is None else data
+    resolve = keys.resolver(rooms)
+    key_of = {}
+    for key in data.get("rooms") or {}:
+        room_id = resolve(key)
+        if room_id is not None and (room_id not in key_of or keys.server_id_of(key)):
+            key_of[room_id] = key
+    return [form_of_room(rooms[room_id], data, key=key_of.get(room_id, "")) for room_id in ids]
 
 
 def form_of_area(area, data=None):

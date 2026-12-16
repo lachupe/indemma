@@ -1,11 +1,15 @@
 ---
 id: "FIX.1118"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "57d8f55b0ab0 2026-12-16"
+stage: "shots"
+branch: "fix/1118-crystals-1216"
+stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1118 — A cave crystal formation stands on open ground at Rocky Hills (113543); flat untextured stone blocks to its west
@@ -52,3 +56,13 @@ Arrived 2026-12-12T10:34:31Z, install 10947ad3, client 0.2.0. Picture: on open r
 ## Branch review 2026-12-16
 
 Branch origin/fix/codex-1123 (reviewed 2026-12-16): keep as the design source for FIX.1118 and FIX.1123. It holds Baker.placement_allowed (owns prop.sky / prop.water, one roof answer for trees and crystals), hanging vs floor formations in the registry and rr7, landmark designation, new tests (test_props_sky_layer, test_props_bake) and a regenerated props layer; it contains fix/crystals-1118 (the first half) and the stage_note "HOLD rework passed Python checks". It cannot merge: it is based on tools/props_bake.py and data/overlays/props.json.gz, which FEAT.606 (1f0702db21) moved into bake/props/ pieces. Left (medium, needs a bake batch): port Baker.under_its_sky / placement_allowed and the two tests into bake/props/decide.py and the pieces, drop the props.json.gz and rules.json merges, regenerate. The FIX.1123 source-correction table (sky requests for rooms 17155 and 99390) goes to the found-layer owner. The v0.2.2 tag does not contain it; branch land/v022 is only a scratch merge of it.
+
+## Slice 2026-12-16 (fix/1118-crystals-1216)
+
+Ported from fix/codex-1123 into main's bake/props/: `Baker.placement_allowed` (bake/props/decide.py) owns `prop.sky` and
+`prop.water` with one roof answer per room (recorded sky or a hand layer's roof). Small crystals under an open sky, trees and
+boats afloat under cover, land growth and boats afloat under water are refused on every path (reading props, rows, exits, word
+rules, flag sets, contents) before they can merge. Flag sets take indoor or outdoor by that roof answer, not by terrain. The tree
+word rules lost `indoor: false`. Tests: tests/test_props_bake.py (UnderItsSky, PlacementAtEveryPath); drawn check
+tests/test_props_sky_layer.py, red on the current release with exactly 113543 Rocky Hills and 5679 Rocky Plains, green after
+the bake. Needs a bake. The stones west: FEAT.399 item 4.

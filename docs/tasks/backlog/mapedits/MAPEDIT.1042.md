@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1042"
 kind: "mapedit"
-status: "open"
+status: "parked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -90,3 +90,7 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > not a legendhome yet
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: mark Faine's Lair 113527 a legend home (a player's home, a possessive name): place work skips it. This overrides 'not a legendhome yet' of 2026-11-20. Parked: no drawing work; the mark is the decision, to be read by the place/legend-home list when that exists.

@@ -213,7 +213,6 @@ func dressing_checks() -> void:
 	check(current(zombie) == "Zombie_Walk_Fwd", "and walks its own walk (%s)" % current(zombie))
 	zombie.free()
 
-	# A wizard in a plain man's body: a wizard's body may wear a hat of its own already.
 	var wizard: EntityView = build({"model": HUNTER, "accessories": ["staff", "hat",
 		{"kind": "light", "style": "lantern"}, "cloak"]})
 	watch(wizard)
@@ -233,14 +232,12 @@ func dressing_checks() -> void:
 		check(absf(foot.y) < 0.1, "its foot on the floor while standing (%.2f)" % foot.y)
 		var brim: float = (hat.get_child(0) as Node3D).global_position.y
 		check(brim > HEIGHT * 0.8 and brim < HEIGHT * 1.05, "the hat sits on the head (%.2f)" % brim)
-		# Sized to the head beneath it, which on these bodies is big, but not to the ears.
 		var widest: float = 0.0
 		for shape: Node in hat.find_children("*", "MeshInstance3D", true, false):
 			var cylinder := (shape as MeshInstance3D).mesh as CylinderMesh
 			if cylinder != null:
 				widest = maxf(widest, cylinder.bottom_radius * (shape as MeshInstance3D).global_basis.get_scale().x)
 		check(widest > HEIGHT * 0.1 and widest < HEIGHT * 0.3, "the hat's brim is a hat's, not a parasol (%.2f)" % widest)
-		# It moves with the head: lying down takes it to the floor.
 		wizard.set_pose("sleeping")
 		await idle_out(wizard)
 		check((hat.get_child(0) as Node3D).global_position.y < HEIGHT * 0.4,
@@ -251,17 +248,15 @@ func dressing_checks() -> void:
 		var glowing: bool = false
 		for shape: Node in lantern.find_children("*", "MeshInstance3D", true, false):
 			var tint := (shape as MeshInstance3D).material_override as StandardMaterial3D
-			if tint != null and tint.emission_enabled and tint.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+			if tint != null and tint.emission_enabled:
 				glowing = true
-		check(glowing, "the lantern glows by an emissive, unshaded shape")
-	# Kept through a new body.
+		check(glowing, "the lantern glows by an emissive shape (FEAT.610: lit, not unshaded)")
 	wizard.attach_accessory("crown", {})
 	wizard.rebody({"model": KNIGHT, "height": HEIGHT, "accessories": ["staff"]}, "")
 	check(wizard.find_child("Worn_crown", true, false) != null and wizard.find_child("Worn_staff", true, false) != null,
 		"props are kept through a new body")
 	watched = null
 	wizard.free()
-	# A GLB body wears them too, and the default body.
 	var goblin: EntityView = build({"model": GOBLIN, "accessories": ["circlet", "light"]})
 	await create_timer(0.3).timeout
 	check(goblin.find_child("Worn_circlet", true, false) != null and goblin.find_child("Worn_light", true, false) != null,
@@ -275,8 +270,6 @@ func dressing_checks() -> void:
 	plain.free()
 	await process_frame
 
-## A bow on the Knight: on guard it stands in the bow's ready pose; a shot's draw puts the left hand,
-## which holds the bow, ahead of the chest at shoulder height, and the body stays standing where it is.
 func bow_checks() -> void:
 	var view: EntityView = build({"model": KNIGHT})
 	watch(view)

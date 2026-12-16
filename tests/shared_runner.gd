@@ -80,6 +80,8 @@ class Driver extends RefCounted:
 	var root_scale_size: Vector2i
 	var root_scale_mode: Window.ContentScaleMode
 	var root_scale_aspect: Window.ContentScaleAspect
+	var root_metas: PackedStringArray = []
+	var root_resized: Array[Callable] = []
 
 	## The engine's pacing as the runner found it, put back after every test (T.15, second step). A headless Godot
 	## sleeps OS.low_processor_usage_mode_sleep_usec (6900 by default) between frames, so its frames come at about
@@ -106,6 +108,8 @@ class Driver extends RefCounted:
 		root_scale_size = tree.root.content_scale_size
 		root_scale_mode = tree.root.content_scale_mode
 		root_scale_aspect = tree.root.content_scale_aspect
+		root_metas = PackedStringArray(tree.root.get_meta_list().map(func(name: StringName) -> String: return String(name)))
+		root_resized.assign(tree.root.get_signal_connection_list(&"size_changed").map(func(link: Dictionary) -> Callable: return link["callable"]))
 
 	## The window and the input as a Godot of its own starts with them: the root's size and scale, no mouse button
 	## or key held (a test that pressed one through Input.parse_input_event and never let go).
@@ -118,6 +122,12 @@ class Driver extends RefCounted:
 		if Input.mouse_mode != mouse_mode:
 			Input.mouse_mode = mouse_mode
 		tree.paused = false
+		for link: Dictionary in tree.root.get_signal_connection_list(&"size_changed"):
+			if not root_resized.has(link["callable"]):
+				tree.root.size_changed.disconnect(link["callable"])
+		for name: StringName in tree.root.get_meta_list():
+			if not String(name) in root_metas:
+				tree.root.remove_meta(name)
 		tree.root.size = root_size
 		tree.root.content_scale_factor = root_scale
 		tree.root.content_scale_size = root_scale_size

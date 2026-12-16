@@ -66,3 +66,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch fix/fall-rooms gone (2026-12-01); b
 
 Closed/marked by the wide round 2026-12-03: bake/side_compose.py:63,830 'fall_air' rule; bake/fall_cliff.py:27 in_air(); bake-visible. Status needs-verification.
 
+
+## Question for the user
+
+Landed and never pictured: is it right when you look in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)

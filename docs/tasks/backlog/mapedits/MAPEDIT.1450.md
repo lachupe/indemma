@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1450"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,6 +12,11 @@ verification: {"visual": "Full-size west and entrance rooms with connected rear 
 topic_plan: "docs/plan/prancing-pony-art.md"
 fast_check: "Check game room, lounge and entrance widths and alignment"
 deep_check: "Walk all branches after baking and compare street and cutaway"
+implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+landed: "4a73611598d4 2026-12-16"
+stage: "shots"
+branch: "fix/1172-pony-in-bree"
+stage_note: "Verifier \u00b7 visual \u00b7 Full-size west and entrance rooms with connected rear pair \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1450 — Bree, restore the Game Room and the inn entrance to full size

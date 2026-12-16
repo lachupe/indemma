@@ -141,12 +141,37 @@ class FoundStatusTests(unittest.TestCase):
             code, _ = found_fresh.status("m", self.found, self.work, allow_open=False)
             self.assertEqual(code, 1)
 
-    def test_authoring_paths_includes_moved_rules_and_rule_settings(self):
-        paths_list = found_fresh.authoring_paths()
-        for expected in ("data/overlays", "tools/place_by_hand", "tools/found_gd", "tools/found.gd", "data/world/rule_settings.json"):
-            self.assertIn(expected, paths_list)
-        self.assertTrue(any(p.startswith("tools/found_gd/layout/") for p in paths_list))
-        self.assertTrue(any(p.startswith("tools/found_gd/ground/") for p in paths_list))
+    def test_authoring_paths_covers_every_bake_module_the_decision_writer_and_freshness_load(self):
+        import subprocess
+        probe = ("import sys, os; import bake.layout_py.found_review, bake.layout_py.found_fresh; "
+                 "print('\\n'.join(os.path.relpath(m.__file__, sys.argv[1]).replace(os.sep, '/') for m in list(sys.modules.values()) "
+                 "if getattr(m, '__file__', None) and os.path.abspath(m.__file__).startswith(os.path.join(sys.argv[1], 'bake') + os.sep)))")
+        loaded = subprocess.run([sys.executable, "-c", probe, ROOT], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+        triggers = set(found_fresh.authoring_paths())
+        self.assertTrue(loaded)
+        self.assertEqual(sorted(set(loaded) - triggers), [])
+
+    def test_authoring_paths_covers_every_repo_file_current_stamps_opens(self):
+        import builtins
+        from bake.shared import map_seed
+        seed = os.path.join(self.tmp.name, "seed")
+        map_seed.write(seed, map_seed.Seed([("version", "1")], [map_seed.Room("mm:1", [("id", "1"), ("name", "A room"), ("coord", "0 0 0"), ("terrain", "INDOORS")])], []))
+        opened = set()
+        real_open = builtins.open
+        def spy_open(file, *args, **kwargs):
+            if isinstance(file, (str, os.PathLike)):
+                full = os.path.abspath(os.fspath(file))
+                if full.startswith(ROOT + os.sep):
+                    opened.add(os.path.relpath(full, ROOT).replace(os.sep, "/"))
+            return real_open(file, *args, **kwargs)
+        with mock.patch.object(builtins, "open", spy_open):
+            found_fresh.current_stamps(seed)
+        triggers = found_fresh.authoring_paths()
+        def covered(rel):
+            return any(rel == t or rel.startswith(t.rstrip("/") + "/") for t in triggers)
+        uncovered = sorted(rel for rel in opened if not rel.endswith(".py") and not covered(rel))
+        self.assertEqual(uncovered, [], "current_stamps() opened files not under authoring_paths(): %s" % uncovered)
+        self.assertTrue(opened)
 
     def test_accept_allow_empty_succeeds_only_on_valid_empty_diff(self):
         from bake.layout_py import found_review
@@ -157,6 +182,15 @@ class FoundStatusTests(unittest.TestCase):
         self.assertEqual(found_review.main(["accept", "--all", "--found=" + self.found, "--dir=" + self.work]), 1)
         os.remove(os.path.join(self.work, "found.diff.json"))
         self.assertEqual(found_review.main(["accept", "--all", "--allow-empty", "--found=" + self.found, "--dir=" + self.work]), 1)
+
+    def test_shipped_layer_list_matches_default_current_stamps(self):
+        from bake.layout_py import overlay_load
+        from bake.shared import map_seed
+        seed = os.path.join(self.tmp.name, "seed")
+        map_seed.write(seed, map_seed.Seed([("version", "1")], [map_seed.Room("mm:1", [("id", "1"), ("name", "A room"), ("coord", "0 0 0"), ("terrain", "INDOORS")])], []))
+        default_stamps = found_fresh.current_stamps(seed)
+        explicit_stamps = found_fresh.current_stamps(seed, layer_paths=list(overlay_load.shipped()))
+        self.assertEqual(default_stamps, explicit_stamps)
 
 
 if __name__ == "__main__":

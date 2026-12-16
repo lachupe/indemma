@@ -27,7 +27,7 @@ import numpy as np
 
 from bake.shared import vocab
 from bake.edges.doorways import LINE_MOST, doorway_box, walk_points
-from bake.needles import NEEDLE          # a needle: this much over all land two points round it (the one owner, bake/needles.py)
+from bake.shared.needles import NEEDLE          # a needle: this much over all land two points round it (the one owner, bake/shared/needles.py)
 
 ZONE = 4              # a cell peak is looked for within this many points of the cell (a tilted plane's corner runs over its side)
 PROM = 1.0          # a cell peak stands this much over every point of the ring round its cell (land held up from beyond is no peak)

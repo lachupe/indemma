@@ -201,7 +201,7 @@ def main() -> int:
     notes = [main_note] if main_note else []
     if record.get("bake_reds") or record.get("needs_bake"):
         waiting = ", ".join(record.get("bake_reds") or []) or "none red"
-        notes.append(f"NEEDS BAKE ({record.get('needs_bake') or 'the props layer'}); waiting for the package's bake: {waiting}")
+        notes.append(f"NEEDS BAKE ({record.get('needs_bake') or 'data/world'}); waiting for the package's bake: {waiting}")
     if record.get("own_reds"):
         notes.append(f"the branch's own new test(s), red until the bake (main does not have them yet): {', '.join(record['own_reds'])}")
     inside = contained(root)

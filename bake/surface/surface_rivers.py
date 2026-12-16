@@ -9,7 +9,7 @@ import numpy as np
 
 from bake.shared.common import log
 from bake.land import valleys
-from bake.shared import ctx, surface_pieces
+from bake.shared import ctx, land_mask, surface_pieces
 from bake.shared.ctx import point_cell
 from bake.shared.grid import FINE
 from bake.surface.surface_plates import plate_sd
@@ -159,7 +159,8 @@ def _finish_course(C, h, rv, keep):
     skirt = held_skirt(held, CUT_GRADE)
     bed_core = (dm <= (canyon["half"] if canyon else 2.0) + 1.0)
     bank = np.where(bed_core, bank, np.maximum(bank, skirt.ravel()))
-    h[Y0:Y1, X0:X1] = np.where(free, np.minimum(sub, bank), sub).reshape(X.shape)
+    land_mask.write(h, np.minimum(sub, bank).reshape(X.shape), free.reshape(X.shape), win=(Y0, Y1, X0, X1),
+                    keep=(owner >= 0) | ~np.isnan(ctarget))
     if not canyon:
         keep = gentle_bank(C, h, path, level, keep)
     after = bilinear_pts(h, path)
@@ -200,7 +201,8 @@ def gentle_bank(C, h, path, level, keep=None):
     dm = d2 * UNIT
     sub = h[Y0:Y1, X0:X1].ravel()
     free = away.ravel() & (owner.ravel() < 0) & np.isnan(ctarget.ravel()) & (dm <= valleys.LIMIT)
-    h[Y0:Y1, X0:X1] = np.where(free, np.minimum(sub, valleys.profile(sub, level[::2][kk], dm, 2.0)), sub).reshape(X.shape)
+    land_mask.write(h, np.minimum(sub, valleys.profile(sub, level[::2][kk], dm, 2.0)).reshape(X.shape), free.reshape(X.shape),
+                    win=(Y0, Y1, X0, X1), keep=(owner >= 0) | ~np.isnan(ctarget))
     return keep
 
 
@@ -280,7 +282,7 @@ def drain_flows(C, h, say=log, pieces=None):
         cell, j0, i0 = cell_block(rid)
         if cell not in protected:
             protected[cell] = _held_cell(C, j0, i0)
-        return ~protected[cell]
+        return land_mask.clean(~protected[cell], keep=protected[cell])
     for net, key, digest in todo:
         mine, worst = _drain_network(C, h, net, cell_block, free_of)
         lowered |= mine
@@ -365,8 +367,10 @@ def _drain_network(C, h, net, cell_block, free_of):
             wb = _drain_bump() * free
             delta = rise * FINE * FINE / max(float(wb.sum()), 1e-6) * wb
             new = np.where(free, np.maximum(blk - delta, min(floor - 3.0, float(blk.min()))), blk)
+            blk = blk.copy()
+            land_mask.write(h, new, free, win=(jd, jd + FINE, id_, id_ + FINE), keep=~free)
+            new = h[jd:jd + FINE, id_:id_ + FINE]
             moved = moved or bool((new != blk).any())
-            h[jd:jd + FINE, id_:id_ + FINE] = new
             lowered.add(cd)
             worst = max(worst, rise - (float(blk.mean()) - float(new.mean())))
         if not moved:

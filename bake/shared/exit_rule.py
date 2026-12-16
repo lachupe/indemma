@@ -11,7 +11,11 @@ tests/fixtures/parity/exit_rule/ (a map seed), one exit for each flag MMapper wr
   Fable's review 2026-12-05). `unlisted()` names the hint for the rules that read it (a door hidden from one face).
 - The rooms an exit leads to are its <to> rooms that are rooms of the map, in the file's order.
 
-A rule of the two faces of one side (which face's door makes the side a door, FIX.928) belongs beside these, here and in ExitRule.
+A door is a rule of the two faces of one side (FIX.928, the user 2026-12-05: "This does not exits, unless a oneway, really"): a way with a
+way back (two-way) is a door only where both faces flag DOOR; a way with none takes its door from its own face. `seed_doors()` is the one
+answer for a whole map, asked where the seed is read (mapxml, the room catalogues); `without_door()` takes the DOOR flag off the faces it
+calls none, so no later reader draws a DOOR that is no door; the door's name and door flags stay, and `map_door` marks the exit as one MUME still
+calls a door (the words, not the drawing). The way back is a room the exit leads to whose exit the opposite way leads here.
 """
 from __future__ import annotations
 
@@ -21,6 +25,8 @@ EXIT = "EXIT"
 NO_EXIT = "NO_EXIT"
 NO_MATCH = "NO_MATCH"
 BACK = vocab.opposite(6)
+DOOR = "DOOR"
+MAP_DOOR = "map_door"
 
 
 def is_exit(flags) -> bool:
@@ -86,3 +92,48 @@ def walk_kind(flags, targets, deathtrap):
         return "death"
     return "climb" if "CLIMB" in flags else "walk"
 
+
+
+def side_door(near_flags, near_leads, far_flags, far_leads) -> bool:
+    if near_leads and far_leads:
+        return DOOR in (near_flags or ()) and DOOR in (far_flags or ())
+    if near_leads:
+        return DOOR in (near_flags or ())
+    return bool(far_leads) and DOOR in (far_flags or ())
+
+
+def door_face(exits_of, rid, direction) -> bool:
+    """Whether room `rid`'s exit `direction` is a door: its own face flags DOOR and every way back flags DOOR too. `exits_of` {room id:
+    [(direction, [to], [raw flags], kept)]}; `kept` (the seed's `door_kept` line, FIX.927: the Thorny Brush lets you in, not out) keeps a door the
+    way back does not flag."""
+    rows = [row for row in exits_of.get(rid) or () if row[0] == direction]
+    if not rows or not is_exit(rows[0][2]) or DOOR not in (rows[0][2] or ()):
+        return False
+    own = rows[0]
+    if len(own) > 3 and own[3]:
+        return True
+    back = BACK.get(direction)
+    if back is None:
+        return True
+    for target in targets(own[2], own[1], exits_of):
+        for way in exits_of.get(target) or ():
+            if way[0] == back and is_exit(way[2]) and rid in (way[1] or ()) and not side_door(own[2], True, way[2], True):
+                return False
+    return True
+
+
+def door_faces(exits_of) -> set:
+    return {(rid, row[0]) for rid, rows in exits_of.items() for row in rows or () if DOOR in (row[2] or ()) and door_face(exits_of, rid, row[0])}
+
+
+def seed_doors(rooms) -> set:
+    """{(room id, direction)} of every door of the seed's rooms (map_seed Rooms): door_faces() over their exits."""
+    return door_faces({str(r.id): [(e.dir, [t.strip() for t in e.to], [f.strip() for f in e.flags], bool(e.all("door_kept"))) for e in r.exits] for r in rooms})
+
+
+def without_door(doors, rid, direction, flags):
+    """The flags of an exit as the bake reads it: a DOOR that is not in `doors` is taken off (the same list where it stays). The door's name and
+    door flags stay on the exit, the words MUME takes the door by (`$map.door`, hearing); `map_door` marks them (MAP_DOOR)."""
+    if DOOR in flags and (str(rid), direction) not in doors:
+        return [f for f in flags if f != DOOR]
+    return flags

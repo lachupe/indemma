@@ -16,7 +16,7 @@ def rooms(world=None):
     path = os.path.join(world or os.path.join(paths.ROOT, "data", "world"), OVERLAY)
     out = {}
     for room, entry in godot_read.read_file(path)["data"]["rooms"].items():
-        key = keys.SERVER_PREFIX + entry["server_id"] if entry.get("server_id") else keys.unserved_key(room)
+        key = keys.room_key(room, entry.get("server_id"))
         out[key] = {"baked_props": entry.get("baked_props") or []}
         if "variant" in entry:
             out[key]["variant"] = entry["variant"]

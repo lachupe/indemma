@@ -38,7 +38,7 @@ class Dry(unittest.TestCase):
             body = os.path.join(d, "body.json")
             open(png, "wb").write(b"\x89PNG")
             open(glb, "wb").write(b"glTF")
-            json.dump({"mode": "preview", "prompt": "a crate"}, open(body, "w"))
+            json.dump({"prompt": "a crate", "texture_model": "meshy-7"}, open(body, "w"))
             job = os.path.join(d, "job")
             os.makedirs(job)
             open(os.path.join(job, "image.png"), "wb").write(b"\x89PNG")
@@ -46,7 +46,7 @@ class Dry(unittest.TestCase):
                 with open(os.path.join(job, "tasks.jsonl"), "a") as out:
                     out.write(json.dumps({"step": step, "id": "t-" + step, "status": "SUCCEEDED"}) + "\n")
             given = {"image": ["--prompt", "a crate"], "image3d": ["--image", png], "multi3d": [], "text3d": ["--body", body],
-                     "refine": [], "retexture": ["--from-image"], "remesh": ["--model", glb], "rig": ["--model", glb]}
+                     "retexture": ["--from-image"], "remesh": ["--model", glb], "rig": ["--model", glb]}
             self.assertEqual(set(given), set(steps()) - FREE, "a new paid step needs a dry case here")
 
             def no_network(*a, **k):

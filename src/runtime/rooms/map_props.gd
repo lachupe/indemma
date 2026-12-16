@@ -72,11 +72,17 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			ground = PropLooks.accent_ground(overlay.resolve(catalogue, room.id), room)
 			break
 	var order: Array[int] = []
-	for fixed: bool in [true, false]:
-		for index: int in range(items.size()):
-			if items[index].has("art"):
-				continue
-			if items[index].has("at") == fixed and (fixed or PropNames.kind_of(str(items[index]["prop"])) != PropWallArt.MURAL):
+	var free: Array[int] = []
+	for index: int in range(items.size()):
+		if items[index].has("art"):
+			continue
+		if items[index].has("at"):
+			order.append(index)
+		elif PropNames.kind_of(str(items[index]["prop"])) != PropWallArt.MURAL:
+			free.append(index)
+	for spaced: bool in [true, false]:
+		for index: int in free:
+			if PropPlan.spaced(items[index]) == spaced:
 				order.append(index)
 	for index: int in range(items.size()):
 		if not items[index].has("at") and not items[index].has("art") and PropNames.kind_of(str(items[index]["prop"])) == PropWallArt.MURAL:

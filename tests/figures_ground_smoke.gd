@@ -10,8 +10,9 @@ extends "res://tests/test_support.gd"
 # 45 of 224 off by up to 1.9 (through a hill, over a hollow); at rest, the ground's function stood up to 0.19 off the
 # mesh between its points.
 #
-# Not here: a bridge's deck and a tree's platform, whose crowd stands over the whole cell and off the deck's edge in the
-# air (docs/current/props-and-figures.md, "The room's people"); placement among props.
+# Not here: a bridge's deck, and a room the room.storey rule (tools/found_gd/layout/storey_rule.gd) raises off storey 0
+# (a tree's platform, a flet), whose crowd stands on its own floor, not the land; FiguresProbe.figure_kind() holds the
+# audit's land rooms to storey 0 by the same rule. Placement among props is not here either.
 #
 #   ./run.sh --headless --script tests/figures_ground_smoke.gd -- --map=/path/to/arda.xml
 

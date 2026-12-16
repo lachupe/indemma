@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "708e9d5320401d7529e434a3d68bf8c8"
 requested_at: "2026-12-11T11:46:24Z"
 landed: "f5a8f9e5b6d1 2026-12-11"
-stage: "shots"
-stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 f5a8f9e5b6d1 62c3c8151ae7596d the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1442 — UX improve the info side of the chars. Most of the info above is already on the screen left. Just on

@@ -1,14 +1,12 @@
 ---
 id: "PERF.58"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "a8945f50a701 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.58 — Tests that re-lay the layout free the old one and give memory back (found_equivalence, ground_model, adopt_overlay, layout_pipeline)
@@ -54,3 +52,6 @@ Premises that moved: adopt_overlay_smoke is gone; found_equivalence_smoke and gr
 ground_model_smoke no longer re-lays (the game lays nothing out, ADR 0266). PERF.2's malloc_trim engine call is not in the tree
 and GDScript cannot reach it, so the heap is given back by the allocator's own rule (the fixed threshold above) and by the
 shared runner's restart past its memory cap. What takes a map test to 9-10 GB now is the game's read of the baked layout: PERF.81.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

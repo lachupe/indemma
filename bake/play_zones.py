@@ -9,7 +9,7 @@ Every place is in the ROOM'S OWN FRAME, never the world's: x east and z south of
 
 The sources, in order; the first that names a room wins (the others' rows for it are listed under `shadowed`):
   1. hand    data/overlays/play_zones_hand.json `play_zones` (read through bake/inputs/hand_layers.py), one row per place or room group:
-             {id, place, scale, zone?, dressing?, rooms: {room id: {zone?, scale?, dressing?, note?}}, reason, author, made}. A
+             {id, place, scale, zone?, dressing?, rooms: {portable key: {zone?, scale?, dressing?, note?}}, reason, author, made}. A
              room's own zone, scale or dressing overrides the row's. A zone is one of
                {"disc": {"at": [x, z], "radius": r}}           radius default DISC_RADIUS * scale (FEAT.303's disc at the figure's size)
                {"rect": {"at": [x, z], "size": [w, d], "turn": degrees}}
@@ -41,6 +41,7 @@ import json
 import math
 import os
 
+from bake.shared import keys
 from bake.inputs import hand_layers
 
 FILE = "play_zones.json"
@@ -204,13 +205,13 @@ def fault(rec):
 
 
 def hand_records(rows):
-    """{room id: record} from the hand's rows; a row without provenance or a room's record that fails stops the bake."""
+    """{portable room key: record} from the hand's rows; a row without provenance or a room's record that fails stops the bake."""
     out = {}
     for row in rows:
         ident = row["id"]
         if not hand_layers.provenance_ok(row):
             raise hand_layers.HandLayerError("play zone %s: no reason, author or made" % ident)
-        for room, own in (row.get("rooms") or {}).items():
+        for room, own in hand_layers.room_rows(ident, row.get("rooms") or {}).items():
             own = own or {}
             zone = own.get("zone") or row.get("zone")
             if zone is None:
@@ -258,10 +259,19 @@ def cave_records(out_dir):
     return kept, refused
 
 
-def build(hand_rows, out_dir=None):
+def build(hand_rows, out_dir=None, *, resolve):
     """The document: each source's rooms, the first source that names a room winning (SOURCES' order)."""
-    layers = {"hand": hand_records(hand_rows)}
-    layers["cave"], refused = cave_records(out_dir) if out_dir else ({}, [])
+    hand = {}
+    cave, refused = cave_records(out_dir) if out_dir else ({}, [])
+    for key, rec in hand_records(hand_rows).items():
+        room = resolve(key)
+        if room is None:
+            refused.append({"room": key, "why": "hand room key does not bind to this map"})
+        elif str(room) in hand:
+            raise hand_layers.HandLayerError("play zone %s: room %s is in row %s too" % (rec["row"], key, hand[str(room)]["row"]))
+        else:
+            hand[str(room)] = rec
+    layers = {"hand": hand, "cave": cave}
     rooms, shadowed = {}, []
     for source in SOURCES:
         for room, rec in sorted(layers[source].items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else kv[0]):
@@ -273,14 +283,15 @@ def build(hand_rows, out_dir=None):
             "census": {source: len(layers[source]) for source in SOURCES}}
 
 
-def write(out, say=print, hand=None):
+def write(out, say=print, hand=None, map_path=None):
     """OUT/play_zones.json from the hand layer (`hand`, a file, else the shipped one) and OUT's cave file."""
     rows = list(hand_layers.read(hand or "play_zones").get("play_zones") or [])
-    document = build(rows, out)
+    own = bool(hand and hand != "play_zones" and os.path.realpath(hand) != os.path.realpath(hand_layers.path_of("play_zones")))
+    document = build(rows, out, resolve=keys.map_resolver(map_path, own=own))
     with open(os.path.join(out, FILE), "w", encoding="utf-8") as handle:
         json.dump(document, handle, ensure_ascii=False, separators=(",", ":"))
         handle.write("\n")
-    say("  play zones: %d rooms (%s); %d shadowed, %d cave rows refused" % (
+    say("  play zones: %d rooms (%s); %d shadowed, %d rows refused" % (
         len(document["rooms"]), ", ".join("%s %d" % kv for kv in document["census"].items()), len(document["shadowed"]),
         len(document["refused"])))
     return document
@@ -290,8 +301,9 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", required=True, help="the bake folder")
     p.add_argument("--hand", help="another hand layer (a test's)")
+    p.add_argument("--map", help="the map the hand layer names")
     a = p.parse_args(argv)
-    write(a.out, hand=a.hand)
+    write(a.out, hand=a.hand, map_path=a.map)
     return 0
 
 

@@ -8,6 +8,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 
 ## Active P0 and open P1
 
+- [FEAT.453](docs/tasks/backlog/features/FEAT.453.md) Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, gr… (open, P0)
 - [FEAT.586](docs/tasks/backlog/features/FEAT.586.md) The bake is Python: every Godot step ported, steps talk through the store, the last step writes the… (open, P0)
 - [FIX.791](docs/tasks/backlog/fixes/FIX.791.md) Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it… (open, P0)
 - [FIX.800](docs/tasks/backlog/fixes/FIX.800.md) One fact, one writer: a registry of what the player sees and who decides it, the architecture map,… (open, P0)
@@ -16,15 +17,13 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.1008](docs/tasks/backlog/fixes/FIX.1008.md) Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round (open, P0)
 - [FIX.1087](docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which cli… (needs-verification, P0)
 - [FIX.1089](docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the… (open, P0)
-- [FIX.1090](docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mirror KitFace, which lacks wear… (needs-verification, P0)
 - [FIX.1091](docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_model() read two different way f… (needs-verification, P0)
 - [FIX.1092](docs/tasks/backlog/fixes/FIX.1092.md) The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the la… (needs-verification, P0)
 - [FIX.1093](docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's side floats at the room's flo… (needs-verification, P0)
 - [FIX.1094](docs/tasks/backlog/fixes/FIX.1094.md) borders_smoke checks 0 room views: a built view no longer holds room_build, so border_place reads {} (open, P0)
+- [FIX.1172](docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge (needs-verification, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 - [PERF.51](docs/tasks/backlog/perf/PERF.51.md) The overlay is merged once, not in every Godot (open, P0)
-- [PERF.63](docs/tasks/backlog/perf/PERF.63.md) Link quality ping stutters the game every 5 s (250-390 ms frames from session.link_quality) (needs-verification, P0)
-- [PERF.83](docs/tasks/backlog/perf/PERF.83.md) The baked room and edge tables cost 3.7 GB in the game: rows read on demand (needs-verification, P0)
 - [FEAT.74](docs/tasks/backlog/features/FEAT.74.md) Up/down between neighbours: a real step in the land (a higher upper room, a cut face between them) (open, P1)
 - [FEAT.113](docs/tasks/backlog/features/FEAT.113.md) Bushes: the Kenney bushes replaced by the Meshy rustic set and the Quaternius megakit (open, P1)
 - [FEAT.118](docs/tasks/backlog/features/FEAT.118.md) Miniatures as rooms of the bake at their own heights: open ground first, then every unstacked outdo… (open, P1)
@@ -39,17 +38,13 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.322](docs/tasks/backlog/features/FEAT.322.md) Battlements and tower tops: wall-walk and tower-top pieces from the room's words (open, P1)
 - [FEAT.324](docs/tasks/backlog/features/FEAT.324.md) Movable door leaves on building models (open, P1)
 - [FEAT.349](docs/tasks/backlog/features/FEAT.349.md) Sockets step 2b: away gems get their own bed plate and an approach per entering room (open, P1)
-- [FEAT.393](docs/tasks/backlog/features/FEAT.393.md) Every hand-named model is drawn as told, the land shaped to fit (one hand row, check 1) (open, P1)
 - [FEAT.397](docs/tasks/backlog/features/FEAT.397.md) Chest models from the item pictures, matched to the room lines by their words (open, P1)
 - [FEAT.399](docs/tasks/backlog/features/FEAT.399.md) Retire the Kenney and Quaternius kits: replace what the game still draws, delete the dead files (open, P1)
 - [FEAT.407](docs/tasks/backlog/features/FEAT.407.md) Rivendell's house kit: white stone and pale wood walls with porches, balconies and vines; white til… (open, P1)
-- [FEAT.453](docs/tasks/backlog/features/FEAT.453.md) Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, gr… (open, P1)
 - [FEAT.460](docs/tasks/backlog/features/FEAT.460.md) One capture session drives the game: go to a room, set the camera, take pictures, and answer who de… (open, P1)
 - [FEAT.461](docs/tasks/backlog/features/FEAT.461.md) MMapper fork: the frontend endpoint for Indemma on by default, with a checkbox and a port field in… (open, P1)
 - [FEAT.469](docs/tasks/backlog/features/FEAT.469.md) ADR 0223 slice 2: a native fuzz of the core's telnet, GMCP and MCCP input in indemma-libs (open, P1)
 - [FEAT.471](docs/tasks/backlog/features/FEAT.471.md) ADR 0223 slice 6: the net_edge contract rule (no network parsing outside the decoders) (open, P1)
-- [FEAT.472](docs/tasks/backlog/features/FEAT.472.md) A watchdog thread (no frame for 30 s: log what ran, mark an unclean exit, exit) and timestamps on l… (open, P1)
-- [FEAT.473](docs/tasks/backlog/features/FEAT.473.md) The launcher notices an unclean exit at the next start and offers the log (open, P1)
 - [FEAT.486](docs/tasks/backlog/features/FEAT.486.md) Hunting: track and pursue, the trail's direction on the map and in 3D, and a pursue key on the HUD (open, P1)
 - [FEAT.516](docs/tasks/backlog/features/FEAT.516.md) Piece store slice 2: edges as pieces, edges.json.gz from one Python exporter, the rooms mode and ed… (open, P1)
 - [FEAT.517](docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1)
@@ -66,15 +61,20 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.601](docs/tasks/backlog/features/FEAT.601.md) Answer uncached land faces in Python (6e) (open, P1)
 - [FEAT.603](docs/tasks/backlog/features/FEAT.603.md) One ground and tree producer for room tiles (8t) (open, P1)
 - [FEAT.633](docs/tasks/backlog/features/FEAT.633.md) Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree (open, P1)
+- [FEAT.644](docs/tasks/backlog/features/FEAT.644.md) Workers page shows the running workers: ticket, live progress, session to open and its transcript (open, P1)
+- [FEAT.645](docs/tasks/backlog/features/FEAT.645.md) Status board in its own repository, deployed in minutes (open, P1)
+- [FEAT.646](docs/tasks/backlog/features/FEAT.646.md) Issues reach the user only when the coordinator raises them (open, P1)
 - [FIX.96](docs/tasks/backlog/fixes/FIX.96.md) A dark vertical line down the cliff and a long spike out of the slope on the Grey Mountains climb (open, P1)
 - [FIX.121](docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1)
 - [FIX.371](docs/tasks/backlog/fixes/FIX.371.md) Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: need… (open, P1)
+- [FIX.380](docs/tasks/backlog/fixes/FIX.380.md) Down/up exits default to miniatures: make instance the auto default for vertical spaces, miniature… (open, P1)
 - [FIX.432](docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1)
 - [FIX.537](docs/tasks/backlog/fixes/FIX.537.md) One wall dressing per complex (Blue Mountains) (open, P1)
 - [FIX.538](docs/tasks/backlog/fixes/FIX.538.md) Remove the rock plinth under way-in pieces: the bake seats every piece, the game adds no foot (open, P1)
 - [FIX.570](docs/tasks/backlog/fixes/FIX.570.md) Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white bould… (open, P1)
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
+- [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
 
-Showing 66 of 195. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 209. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3412 records; blocked=2; done=2017; needs-review=3; needs-verification=181; open=960; parked=20; superseded=229.
+Accounting: 3448 records; blocked=2; done=2060; needs-review=3; needs-verification=159; open=966; parked=21; superseded=237.

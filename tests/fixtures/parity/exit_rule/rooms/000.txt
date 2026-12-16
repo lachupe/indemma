@@ -116,3 +116,45 @@ coord 4 0 1
 terrain CAVERN
 exit down
   to 7
+  exitflag DOOR
+  door_kept FIX.927: a door the way back does not flag stays (made up)
+
+room mm:5
+id 5
+name Room 5
+coord 2 0 5
+terrain CAVERN
+exit west
+  doorname rock
+  to 6
+  exitflag DOOR
+  doorflag HIDDEN
+exit up
+  doorname hatch
+  to 6
+  exitflag DOOR
+exit north
+  doorname brush
+  to 6
+  exitflag DOOR
+  exitflag DAMAGE
+  doorflag DELAYED
+exit south
+  doorname grate
+  exitflag DOOR
+  exitflag UNMAPPED
+
+room mm:6
+id 6
+name Room 6
+coord 3 0 5
+terrain CAVERN
+exit east
+  to 5
+exit down
+  doorname hatch
+  to 5
+  exitflag DOOR
+exit west
+  to 5
+  exitflag DOOR

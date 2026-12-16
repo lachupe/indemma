@@ -1,7 +1,7 @@
 ---
 id: "PERF.105"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -10,10 +10,11 @@ verification: {"scenario": "Visibility, edit fallback and per-item detail surviv
 topic_plan: "docs/plan/room-build-track.md"
 fast_check: "Compare baked and live kit batches and check repeated decorative geometry, picking, bounds and reach."
 deep_check: "Compare room nodes and draw calls on the Halls loop and time arrival in Bree with the new pack."
-implementers: ["01a27600-f831-7392-80c3-94078c569be0"]
-stage: "gate"
-branch: "perf/105-static"
-assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-16T01:32:14Z"}
+implementers: ["01a27600-f831-7392-80c3-94078c569be0", "31406a2e-7fe1-4496-9608-1f40045aaa57", "coordinator-85f0ef5cd1ff"]
+landed: "796826e35863 2026-12-16"
+stage: "live"
+branch: "records/landed-trailers-1216"
+stage_note: "Coordinator \u00b7 scenario \u00b7 Visibility, edit fallback and per-item detail survive batching."
 ---
 
 # PERF.105 — Repeated props drawn as one batch per kind and room (torches, lanterns, columns, clutter)

@@ -3,7 +3,7 @@
 	"_comment": [
 		"The hand's summits: land with no room in it (tools/world_bake.py read_hand_summits(), MAPEDIT.53). Only the bake reads this file.",
 		"A summit: at [x, y] in MMapper cells of the world's frame as the client draws them, height (units), radius (cells), optional steep {toward (degrees, 0 east, 90 north), radius}: the far side shorter, so steeper. The bake raises the coarse land to it, smoothly, the edge wandering by noise; the rooms and their bands are stamped after it. Required: id (LH.n, reserved with tools/hand_ids.py new LH), at, height, reason, author, made.",
-		"Also read by the bake: `lakes` (review 22: the lake stands as high as the world's rooms that touch it allow, less `step`; its shore room just above; the river RV.1 starts at its outflow), `open_water_sides` (D3: {room: [sides]} that open on water: the land across lies at the room's water level, no bank wall), `ridges` (D1: land raised behind rooms, to the room's floor falling by `grade` a unit over `cells` cells toward `toward`, degrees, 0 east, 90 north).",
+		"Also read by the bake: `lakes` (review 22: the lake stands as high as the world's rooms that touch it allow, less `step`; its shore room just above; the river RV.1 starts at its outflow), `open_water_sides` (D3: {portable room key: [sides]} that open on water: the land across lies at the room's water level, no bank wall), `ridges` (D1: land raised behind rooms, to the room's floor falling by `grade` a unit over `cells` cells toward `toward`, degrees, 0 east, 90 north).",
 		"`not_canyon` (MAPEDIT.1146): rooms that are never a canyon member whatever their words or land reading: tools/land_compile.py hands them to land_trench.trenches(), so no canyon body, sink, census or room_land edge counts them. Each {id NC.n (tools/hand_ids.py new NC), room, reason, author, made, request}.",
 		"The hand's horns (FEAT.227 Ridges A, bake/horns.py): one row per mountain drawn as one summit with knife-edge aretes; read by nothing in the bake yet (Ridges B lays them, Ridges C deletes the summits a row replaces).",
 		"`walks` (MAPEDIT.1303): the walked way between two rooms at most `grade` steep (rise over run), softer than its rooms' class lets the surface walk it (bake/hand.py walk_grades(): the surface's corridor bends to that grade, the side land lays its band at it). Required: id (LW.n, tools/hand_ids.py new LW), rooms [a, b], grade (over 0, at most 1), reason, author, made.",
@@ -517,13 +517,13 @@
 		}
 	],
 	"open_water_sides": {
-		"104356": [
+		"mume:4147130": [
 			"west"
 		],
-		"104359": [
+		"mume:15116905": [
 			"north"
 		],
-		"6969": [
+		"mume:3391999": [
 			"east"
 		]
 	},

@@ -1,0 +1,206 @@
+extends RefCounted
+
+const Avatars = preload("res://src/runtime/profile/avatar_catalogue.gd")
+const ContainerView = preload("res://src/runtime/features/container_view.gd")
+const WeaponProps = preload("res://src/runtime/bodies/weapon_props.gd")
+const FIGURE: String = "figure"
+const CATALOGUE: String = "catalogue"
+const WALK: String = "walk"
+const ORDER: PackedStringArray = [FIGURE, CATALOGUE, WALK]
+const VERSION: int = 2
+
+var root: Node
+var warm: ShaderWarmup
+var found: Dictionary[String, Dictionary] = {}
+var dropped: PackedStringArray = []
+var needs_dropped: PackedStringArray = []
+
+
+static func shipped_of(source: String) -> Array[Dictionary]:
+	var kinds: Array[Dictionary] = []
+	var parsed: Variant = JsonFile.read(ShaderWarmup.SHIPPED)
+	if not parsed is Dictionary:
+		return kinds
+	for entry: Variant in (parsed as Dictionary).get("kinds", []):
+		if entry is Dictionary and str((entry as Dictionary).get("s", WALK)) == source:
+			var kind: Dictionary = entry
+			kinds.append({"m": str(kind["m"]), "f": int(kind.get("f", 0)), "p": int(kind.get("p", Mesh.PRIMITIVE_TRIANGLES)),
+				"i": bool(kind.get("i", false))})
+	return kinds
+
+
+static func unmakeable(kind: Dictionary) -> String:
+	var id: String = str(kind["m"])
+	if id.begins_with(ShaderWarmup.CODE):
+		return "a shader made in code"
+	if id.begins_with("res://") and not ResourceLoader.exists(id):
+		return "no such shader"
+	if id.begins_with(ShaderWarmup.STD) and ShaderWarmup.plain_from(id) == null:
+		return "no such standard material"
+	return ""
+
+
+func held_set(under: Node, walked: Array[Dictionary]) -> String:
+	root = under
+	warm = ShaderWarmup.new()
+	figures()
+	catalogues()
+	for kind: Dictionary in walked:
+		take(kind, WALK)
+	warm.free()
+	return document()
+
+
+func figures() -> void:
+	var players: PackedStringArray = Avatars.new().bodies()
+	for path: String in players:
+		figure(path, true)
+	for path: String in CreatureCatalogue.load_default().model_paths:
+		if not players.has(path):
+			figure(path, false)
+
+
+func figure(path: String, preview: bool) -> void:
+	var view := EntityView.new()
+	view.high_quality_preview = preview
+	root.add_child(view)
+	view.configure_creature({"model": path, "height": 1.8}, "")
+	read_under(view, FIGURE)
+	view.free()
+
+
+func catalogues() -> void:
+	for piece: String in sorted(NatureKit.PIECES.keys() + NatureKit.imported_pieces().keys()):
+		var path: String = NatureKit.path_of(piece)
+		if not path.is_empty() and ResourceLoader.exists(path):
+			kit_mesh(NatureMeshes.from_scene(KitLoad.scene(path), NatureMeshes.making_entry(piece)))
+	if TownKit.available():
+		for piece: String in sorted(TownKit.PIECES.keys()):
+			kit_mesh(TownKit.mesh(piece))
+	for family: String in sorted(WallKits.packs().keys()):
+		for piece: String in sorted(CaveKit.PIECES.keys()):
+			kit_mesh(CaveKit.mesh(piece, family))
+	for look: String in sorted(WallPieces.MODELS.keys()):
+		for piece: String in WallPieces.MODELS[look]:
+			kit_mesh(WallPieces.model(piece, look))
+	for look: String in sorted(WallPieces.COURSES.keys()):
+		for piece: String in WallPieces.COURSES[look]:
+			kit_mesh(WallPieces.course(piece, look))
+	var items: String = ContainerView.MODELS.get_base_dir()
+	for file: String in DirAccess.get_files_at(items):
+		if file.get_extension() == "fbx":
+			kit_mesh(ContainerView.model_mesh(file.get_basename()))
+	weapons()
+
+
+func sorted(keys: Array) -> PackedStringArray:
+	var names: PackedStringArray = []
+	for key: Variant in keys:
+		if not names.has(str(key)):
+			names.append(str(key))
+	names.sort()
+	return names
+
+
+func kit_mesh(mesh: Mesh) -> void:
+	if mesh == null:
+		return
+	var own := MeshInstance3D.new()
+	own.mesh = mesh
+	read(own, CATALOGUE)
+	var shaded := MeshInstance3D.new()
+	shaded.mesh = mesh
+	for surface: int in range(mesh.get_surface_count()):
+		var source := mesh.surface_get_material(surface) as StandardMaterial3D
+		if source != null:
+			shaded.set_surface_override_material(surface, Palette.shade(source, Color.WHITE, 1.0))
+	read(shaded, CATALOGUE)
+	own.free()
+	shaded.free()
+
+
+func weapons() -> void:
+	var table: Dictionary = WeaponProps.data()
+	for name: String in sorted(TypedRead.dict(table, "models").keys() + TypedRead.dict(table, "kits").keys()):
+		var prop := Node3D.new()
+		root.add_child(prop)
+		if WeaponProps.add_model(prop, name, name):
+			read_under(prop, CATALOGUE)
+		prop.free()
+
+
+func read_under(node: Node, source: String) -> void:
+	for piece: Node in node.find_children("*", "GeometryInstance3D", true, false):
+		read(piece as GeometryInstance3D, source)
+
+
+func read(piece: GeometryInstance3D, source: String) -> void:
+	for kind: Dictionary in warm.kinds_of(piece):
+		take(kind, source)
+
+
+func take(kind: Dictionary, source: String) -> void:
+	var id: String = ShaderWarmup.kind_id(kind)
+	if found.has(id):
+		return
+	var why: String = unmakeable(kind)
+	if not why.is_empty():
+		var line: String = "%s (%s)" % [id, why]
+		if not dropped.has(line):
+			dropped.append(line)
+		return
+	found[id] = {"m": str(kind["m"]), "f": int(kind["f"]), "p": int(kind["p"]), "i": bool(kind["i"]), "s": source}
+
+
+func needs() -> Dictionary:
+	var kept: Dictionary = {}
+	var table: Dictionary = ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)
+	var names: Array = table.keys()
+	names.sort()
+	for path: Variant in names:
+		if ResourceLoader.exists(str(path)):
+			kept[str(path)] = table[path]
+		else:
+			needs_dropped.append(str(path))
+	return kept
+
+
+func document() -> String:
+	var table: Dictionary = needs()
+	var need_lines: PackedStringArray = []
+	for path: String in table:
+		need_lines.append("\t\t%s: %s" % [JSON.stringify(path), JSON.stringify(table[path], "", true)])
+	var lines: PackedStringArray = []
+	for source: String in ORDER:
+		var ids: Array[String] = []
+		for id: String in found:
+			if found[id]["s"] == source:
+				ids.append(id)
+		ids.sort()
+		for id: String in ids:
+			lines.append("\t\t" + JSON.stringify(found[id], "", false))
+	return "{\n\t\"version\": %d,\n\t\"needs\": {\n%s\n\t},\n\t\"kinds\": [\n%s\n\t]\n}\n" % [VERSION, ",\n".join(need_lines),
+		",\n".join(lines)]
+
+
+func counts() -> String:
+	var by: Dictionary[String, int] = {}
+	for id: String in found:
+		var source: String = found[id]["s"]
+		by[source] = by.get(source, 0) + 1
+	var words: PackedStringArray = []
+	for source: String in ORDER:
+		words.append("%s %d" % [source, by.get(source, 0)])
+	return ", ".join(words)
+
+
+func shader_files_unheld() -> PackedStringArray:
+	var held: Dictionary[String, bool] = {}
+	for id: String in found:
+		held[str(found[id]["m"])] = true
+	var files: PackedStringArray = []
+	for path: String in WarmMaterials.shader_paths():
+		if not held.has(path) and (load(path) as Shader).get_mode() == Shader.MODE_SPATIAL:
+			files.append(path)
+	files.sort()
+	return files

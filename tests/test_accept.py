@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import accept  # noqa: E402
 
-accept._MAP_NAMES = {}   # no map read in the tests: a room number is not checked against it
+accept.map_names = dict
 import task_index  # noqa: E402
 
 REQUEST = {"context": {"current_room": "11", "viewed_room": "22"}, "description": "the bridge is too low",
