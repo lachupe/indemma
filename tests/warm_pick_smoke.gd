@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 var failed: bool = false
 const PLACES: Array[String] = ["", ShaderWarmup.OUTDOORS, ShaderWarmup.UNDERGROUND]
-const OUTDOOR_SHADERS: Array[String] = ["world_terrain", "terrain_land", "horizon", "horizon_relief", "sea_surround"]
+const OUTDOOR_SHADERS: Array[String] = ["world_terrain_sampled", "terrain_land", "horizon", "horizon_relief", "sea_surround"]
 
 
 func run() -> void:

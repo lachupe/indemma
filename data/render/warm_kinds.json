@@ -1,7 +1,7 @@
 {
 	"version": 1,
 	"needs": {
-		"res://src/runtime/world/shaders/world_terrain.gdshader": {"place":"outdoors","heavy":true},
+		"res://src/runtime/world/shaders/world_terrain_sampled.gdshader": {"place":"outdoors","heavy":true},
 		"res://src/runtime/world/shaders/terrain_land.gdshader": {"place":"outdoors","heavy":true},
 		"res://src/runtime/world/shaders/terrain.gdshader": {"heavy":true},
 		"res://src/runtime/world/shaders/horizon.gdshader": {"place":"outdoors"},
@@ -19,7 +19,7 @@
 		{"m":"std:StandardMaterial3D|0|0|2|0|false|0|1|0|0|false|false|false|false|false|false|false|0|0|false|0|false|false|false|false|false|false|false|false|0|false|false|false|false|false|false|false|false|false|false|0|false|0|0|false|false|false|false|3|true|false|false|0|false|false|false|false|false|false|false|false|0|0|0|0","f":7,"p":3,"i":false},
 		{"m":"res://src/runtime/world/shaders/palette_fade.gdshader","f":23,"p":3,"i":false},
 		{"m":"std:StandardMaterial3D|1|0|2|0|false|0|1|0|0|false|false|false|false|false|false|false|0|0|false|0|false|false|false|false|false|false|false|false|0|false|false|false|false|false|false|false|false|false|false|0|false|0|0|false|false|false|false|3|true|false|false|0|false|false|false|false|false|false|false|false|0|0|0|0","f":7,"p":3,"i":false},
-		{"m":"res://src/runtime/world/shaders/world_terrain.gdshader","f":9,"p":3,"i":false},
+		{"m":"res://src/runtime/world/shaders/world_terrain_sampled.gdshader","f":9,"p":3,"i":false},
 		{"m":"res://src/runtime/world/shaders/horizon_relief.gdshader","f":63,"p":3,"i":false},
 		{"m":"res://src/runtime/world/shaders/palette.gdshader","f":536870935,"p":3,"i":false},
 		{"m":"std:StandardMaterial3D|0|0|2|0|false|0|1|0|0|false|false|false|false|false|false|false|0|0|false|0|false|false|false|false|false|false|false|false|0|false|false|false|false|false|false|false|false|false|false|0|false|0|0|false|false|false|false|3|true|false|false|0|false|false|false|false|false|false|false|false|0|0|0|0","f":536870935,"p":3,"i":false},
