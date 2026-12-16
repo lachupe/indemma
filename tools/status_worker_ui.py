@@ -142,21 +142,22 @@ def panel(board, live):
     active = sum(j["state"] in status_workers.ACTIVE for j in data["jobs"])
     reason = data.get("reason", "Starting") if now - data.get("checked", 0) < 120 else "Controller has no recent check"
     used = status_workers.consumed(data["jobs"], now)
+    budget = f'{settings["budget"]:,}' if settings["budget"] else "No limit"
     out = [f'<section id="worker-limits"><h2>Workers</h2><p><b>{active} managed · {data.get("external", 0)} other workers · '
-           f'{settings["limit"]} limit</b> · {e(reason)}</p><p>{used:,} / {settings["budget"]:,} tokens spent or reserved over five hours'
+           f'{settings["limit"]} limit</b> · {e(reason)}</p><p>{used:,} / {budget} tokens spent or reserved over five hours'
            f' · {data.get("free_gb", "—")} GB free</p>']
     if live:
         out.append('<div class="worker-settings">')
         for name, label, options in (("limit", "Parallel workers", [0, 1, 2]), ("reserve", "Provider reserve (%)", [10, 20, 30, 40, 50]),
-                                     ("budget", "Five-hour token budget", [50000, 100000, 200000, 400000, 800000])):
+                                     ("budget", "Five-hour token budget", [0, 50000, 100000, 200000, 400000, 800000])):
             out.append(f'<label>{label}<select name="{name}">')
             for option in sorted(set(options + [settings[name]])):
-                shown = ("Pause new work" if not option else f"{option:,}")
+                shown = f"{option:,}" if option else ("No limit" if name == "budget" else "Pause new work")
                 selected = " selected" if settings[name] == option else ""
                 out.append(f'<option value="{int(option)}"{selected}>{shown}</option>')
             out.append("</select></label>")
         out.append(button(data, "settings", "Apply limits") + "</div>")
-    out.append('<p class="dim">Limits apply to new starts. Cached reads are separate. Missing usage reserves the full allocation. '
+    out.append('<p class="dim">Limits apply to new starts. Cached reads are separate. No limit removes local token caps only. Provider quotas and time limits still apply. '
                'A Codex weekly reading alone allows at most one Codex worker. In <a href="#topics">Topics</a>, expand a topic and choose <b>Queue worker</b> on an open unassigned ticket to authorize one run.</p></section>')
     out.append(providers(data, live, now, board.get("service", {}).get("coordinator", {})))
     out.append(allowances(data, live, now))

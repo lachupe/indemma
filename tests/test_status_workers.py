@@ -40,8 +40,24 @@ class Workers(unittest.TestCase):
         runner.account(data, dict(type="turn.completed", usage=usage))
         self.assertEqual(data, dict(input=8, output=3, tokens=11, cached=10, metered=True))
 
+    def test_unlimited_default_still_meters_and_obeys_timeout(self):
+        data = workers.read()
+        self.assertEqual(data["settings"]["budget"], 0)
+        self.assertIn('<option value="0" selected>No limit</option>', status_page.status_worker_ui.panel(dict(workers=data), True))
+        data["jobs"].append(dict(state="review", finished=self.now, allowance=0, metered=True, tokens=300000))
+        self.assertEqual(workers.consumed(data["jobs"], self.now), 300000)
+        self.assertEqual(workers.admission(data, self.capacity, self.now, 40)[0], "codex")
+        data["settings"]["budget"] = 200000
+        self.assertIsNone(workers.admission(data, self.capacity, self.now, 40)[0])
+        self.assertFalse(runner.stop_reason(time.monotonic()+10, 0, 300000))
+        self.assertTrue(runner.stop_reason(time.monotonic()+10, 50000, 50000))
+        self.assertTrue(runner.stop_reason(time.monotonic()-1, 0, 0))
+        for bad in (-1, False, 9999):
+            self.assertFalse(workers.valid(dict(workers.DEFAULT, budget=bad)))
+
     def test_idle_approval_and_budget(self):
         data = workers.read()
+        data["settings"]["budget"] = 200000
         def choose(external=0, free=50):
             return workers.admission(data, self.capacity, self.now, free, external)[0]
         self.assertEqual(choose(), "codex")

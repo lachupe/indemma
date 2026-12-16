@@ -80,6 +80,14 @@ def update(ident, **fields):
         return dict(entry)
 
 
+def stop_reason(deadline, allowance, tokens):
+    if time.monotonic() > deadline:
+        return "Time limit reached"
+    if allowance and tokens >= allowance:
+        return "Reported token allowance reached"
+    return ""
+
+
 def execute(cmd, root, prompt, env, job, report, timeout=1800):
     data = {"tokens": 0, "cached": 0, "metered": False, "report": ""}
     with (status_workers.folder() / (job["id"] + ".log")).open("xb") as log:
@@ -100,9 +108,9 @@ def execute(cmd, root, prompt, env, job, report, timeout=1800):
             proc.stdin.write(prompt.encode())
             proc.stdin.close()
             while proc.poll() is None:
-                if time.monotonic() > deadline or data["tokens"] >= job["allowance"]:
+                if reason := stop_reason(deadline, job["allowance"], data["tokens"]):
                     data["failed"] = True
-                    data["stop"] = "Time or reported token allowance reached"
+                    data["stop"] = reason
                     break
                 report()
                 try:

@@ -18,7 +18,7 @@ import status_service
 import status_store
 import status_work
 
-DEFAULT = {"limit": 1, "reserve": 20, "budget": 200000, "claude": False}
+DEFAULT = {"limit": 1, "reserve": 20, "budget": 0, "claude": False}
 ACTIVE = ("starting", "running")
 WINDOW = status_providers.WINDOW
 PORTION = 50000
@@ -58,12 +58,13 @@ def locked():
 def valid(settings):
     return isinstance(settings, dict) and set(settings) == set(DEFAULT) and all(
         type(settings[key]) is type(value) for key, value in DEFAULT.items()) and (
-        0 <= settings["limit"] <= 2 and 10 <= settings["reserve"] <= 80 and 10000 <= settings["budget"] <= 2000000)
+        0 <= settings["limit"] <= 2 and 10 <= settings["reserve"] <= 80 and
+        (settings["budget"] == 0 or 10000 <= settings["budget"] <= 2000000))
 
 
 def consumed(jobs, now):
     return sum(max(j.get("tokens", 0), j["allowance"] if j["state"] in ACTIVE or not j.get("metered") else 0)
-               for j in jobs if j.get("allowance") and j.get("finished", now) > now - WINDOW)
+               for j in jobs if "allowance" in j and j.get("finished", now) > now - WINDOW)
 
 
 def admission(data, capacity, now, free_gb, external=0):
@@ -76,7 +77,7 @@ def admission(data, capacity, now, free_gb, external=0):
     if free_gb < 20:
         return None, "Less than 20 GB free. Check safe cleanup candidates."
     left = settings["budget"] - consumed(jobs, now)
-    if left < min(PORTION, settings["budget"]):
+    if settings["budget"] and left < min(PORTION, settings["budget"]):
         return None, "Five-hour worker budget reserved or spent"
     if not status_providers.preferences(data)["workers"]:
         return None, "No worker providers selected"

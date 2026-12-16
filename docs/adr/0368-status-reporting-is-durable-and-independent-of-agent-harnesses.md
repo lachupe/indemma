@@ -1,5 +1,5 @@
 # 0368 — Durable status and short-lived coordinator runs
-Status: accepted
+Status: accepted, revised in part by 0389
 Date: 2026-12-15   Decided by: the user (target), Codex (implementation)
 Tags: process, sessions, tooling   Tickets: FEAT.620
 
@@ -67,7 +67,7 @@ Timing defaults and registration are in the status manual. The watcher grants no
 The user asked to “actually start fresh workers when needed, give them the topic handover and manage
 parallel work and token limits automatically.” The Arch service owns admission and starts one isolated
 CLI per assignment. Only explicit assignments or coordinator selections tied to active requests qualify.
-Missing capacity holds work, with one Codex slot allowed on fresh weekly-only telemetry. The local token
+Missing capacity holds work, with one Codex slot allowed on fresh weekly-only telemetry. Under ADR 0389 the optional local token
 budget reserves capacity before launch. Final counts depend on provider reporting. The service retains
 interrupted work for inspection. Workers receive no landing authority.
 

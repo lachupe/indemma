@@ -481,8 +481,8 @@ A successful handover check alone never creates a landing request. Use `say --re
 An open slot can still have a queue because of memory limits or package priority. Waits are time already
 spent in line. Expand Background services for idle queue watchers and status listeners. A package and its
 launcher appear as one job.
-The rolling five-hour budget defaults to 200,000 fresh input plus output tokens. Cached reads are separate.
-Each active or unmetered run reserves 50,000 tokens. This controls admission. A provider can report usage
+The five-hour token budget defaults to **No limit**. Reported fresh input and output still count. Cached reads are separate.
+With a finite budget each new active or unmetered run reserves up to 50,000 tokens. This controls admission. A provider can report usage
 only after a turn finishes, so an individual turn can exceed the reservation. Other chats affect provider
 readings but do not spend this local budget.
 
