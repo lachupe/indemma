@@ -487,7 +487,7 @@ def ranked(row: dict) -> tuple:
     return (row.get("priority") or "P9", COLUMNS.index(row["column"]) if row.get("column") in COLUMNS else len(COLUMNS), row["id"])
 
 
-def owned(records: list[dict]) -> dict[str, list[dict]]:
+def owners_of(records: list[dict]) -> dict[str, list[dict]]:
     found: dict[str, list[dict]] = {}
     for row in records:
         if row["status"] not in task_index.FINAL and (owner := plain(row.get("owner", ""))):
@@ -541,7 +541,7 @@ def board_sessions(events: list[dict], records: list[dict], machines: list[dict]
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
     every = tracks(board.get("goals", ""), board["records"])
     aliases = topic_aliases(every)
-    owners = owned(board["records"])
+    owners = owners_of(board["records"])
     signs = last_signs(board["events"])
     found = []
     machines = {one["machine"]: one for one in board["machines"]}
