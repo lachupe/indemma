@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 5, package 0, baking 0, shots 134, live 11, user 0 (151 in flight).
+Counts: fixing 1, gate 5, package 0, baking 0, shots 136, live 11, user 0 (153 in flight).
 
 ## fixing (1) — a worker is on it
 
@@ -26,7 +26,7 @@ none
 
 none
 
-## shots (134) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (136) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1090](../../docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mi… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -35,6 +35,7 @@ none
 - [FIX.1093](../../docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's… (needs-verification, P0) — fix/release-map-shape-2 — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.63](../../docs/tasks/backlog/perf/PERF.63.md) Link quality ping stutters the game every 5 s (250-390 ms frames from… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.83](../../docs/tasks/backlog/perf/PERF.83.md) The baked room and edge tables cost 3.7 GB in the game: rows read on… (needs-verification, P0) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.492](../../docs/tasks/backlog/features/FEAT.492.md) Group manager window: core avatars, small bars, hidden, capacity, sca… (needs-verification, P1) — no branch — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FEAT.565](../../docs/tasks/backlog/features/FEAT.565.md) One start ladder: every risky stage of a start recorded before it run… (needs-verification, P1) — feat/565-start-ladder — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.573](../../docs/tasks/backlog/features/FEAT.573.md) The launcher picks the first start's preset from a rough hardware tab… (needs-verification, P1) — feat/573-launcher-hardware-table — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.595](../../docs/tasks/backlog/features/FEAT.595.md) Offline characters and the new-character wizard: Play offline makes a… (needs-verification, P1) — feat/offline-wizard — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -132,6 +133,7 @@ none
 - [FEAT.632](../../docs/tasks/backlog/features/FEAT.632.md) Worn paving gaps and contact shadows beneath scenery (needs-verification, P2) — feat/paving-wear-dec15 — Verifier · visual · Broken stones leave uneven pockets and grounded scenery keeps legible bases in Bree daylight without a dark rim · capture --queue
 - [FEAT.634](../../docs/tasks/backlog/features/FEAT.634.md) Scale town paving to people and buildings (needs-verification, P2) — feat/paving-scale-dec15 — Verifier · visual · Street flags look smaller against the same person and buildings, with distinct joints and relief. · capture --queue
 - [FIX.245](../../docs/tasks/backlog/fixes/FIX.245.md) Props seeded from the map's frozen contents: loose objects left by pl… (needs-verification, P2) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.919](../../docs/tasks/backlog/fixes/FIX.919.md) A map request held for the data collection question is sent without t… (needs-verification, P2) — no branch — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1042](../../docs/tasks/backlog/fixes/FIX.1042.md) way_placement_smoke red on main: a stale stacked-pair check and defau… (needs-verification, P2) — fix/1042-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1059](../../docs/tasks/backlog/fixes/FIX.1059.md) One owner of 'this cell touches the true sea': the sea mask's three c… (needs-verification, P2) — fix/1059-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1110](../../docs/tasks/backlog/fixes/FIX.1110.md) Compatibility colour space: cover_clutter, cave_formation and road_su… (needs-verification, P2) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply

@@ -51,7 +51,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.472](docs/tasks/backlog/features/FEAT.472.md) A watchdog thread (no frame for 30 s: log what ran, mark an unclean exit, exit) and timestamps on l… (open, P1)
 - [FEAT.473](docs/tasks/backlog/features/FEAT.473.md) The launcher notices an unclean exit at the next start and offers the log (open, P1)
 - [FEAT.486](docs/tasks/backlog/features/FEAT.486.md) Hunting: track and pursue, the trail's direction on the map and in 3D, and a pursue key on the HUD (open, P1)
-- [FEAT.492](docs/tasks/backlog/features/FEAT.492.md) Group manager window: core avatars, small bars, hidden, capacity, scale and where each card stands (open, P1)
 - [FEAT.516](docs/tasks/backlog/features/FEAT.516.md) Piece store slice 2: edges as pieces, edges.json.gz from one Python exporter, the rooms mode and ed… (open, P1)
 - [FEAT.517](docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1)
 - [FEAT.518](docs/tasks/backlog/features/FEAT.518.md) Heights on a 1/1024 grid, local re-solve, per-part stops and a tolerance compare: the spread of a h… (open, P1)
@@ -74,7 +73,8 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.537](docs/tasks/backlog/fixes/FIX.537.md) One wall dressing per complex (Blue Mountains) (open, P1)
 - [FIX.538](docs/tasks/backlog/fixes/FIX.538.md) Remove the rock plinth under way-in pieces: the bake seats every piece, the game adds no foot (open, P1)
 - [FIX.570](docs/tasks/backlog/fixes/FIX.570.md) Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white bould… (open, P1)
+- [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 
-Showing 66 of 196. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 195. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3412 records; blocked=2; done=2017; needs-review=3; needs-verification=179; open=962; parked=20; superseded=229.
+Accounting: 3412 records; blocked=2; done=2017; needs-review=3; needs-verification=181; open=960; parked=20; superseded=229.

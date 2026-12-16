@@ -1,11 +1,14 @@
 ---
 id: "FIX.919"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "378591106db8 2026-12-16"
+stage: "shots"
+stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.919 — A map request held for the data collection question is sent without the picture question after the player joins
