@@ -605,8 +605,6 @@ func leaf_node() -> Node3D:
 	node.set_meta("pivot", side_pivot)
 	node.set_meta("hinge", hinge_of(row))
 	var colour: Color = MATERIAL_COLOURS.get(leaf_material(), PLAIN_COLOUR)
-	# The leaf's size is the row's (leaf.size, which the bake decided with the folk's door, data/folk_sizes.json), never a constant
-	# here; the window's where a row has none.
 	var said: Array = leaf.get("size", []) if leaf.get("size") is Array else []
 	var board := Vector3(float(said[0]), float(said[1]), leaf_thickness()) if said.size() == 2 else Vector3(size.x, size.y, leaf_thickness())
 	var middle := Vector3(0.0, board.y * 0.5, size.z * 0.5)
