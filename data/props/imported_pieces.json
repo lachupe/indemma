@@ -7932,35 +7932,6 @@
 			"item": 3,
 			"what": "a small palisaded woodmen village as one outside model, 12.5 x 9.7 m: a closed ring of sharpened stakes, a thatched hall and a watchtower on the front wall, huts, a rail pasture and a well inside (building:village-palisaded-woodmen, Meshy places-1 village, 19,496 triangles kept whole)"
 		},
-		"icons_fornost_tile": {
-			"path": "res://assets/props/meshy-icons/Fornost_Tile.glb",
-			"width": 20.33,
-			"depth": 15.0,
-			"height": 4.86,
-			"gem": {
-				"size": [
-					20.33,
-					15.0
-				],
-				"floor": 0.0,
-				"sink": 0.0,
-				"doors": [
-					{
-						"bearing": 90,
-						"at": -1.44,
-						"width": 0.75,
-						"size": "small",
-						"leaf": "double",
-						"name": "the town's south gatehouse"
-					}
-				],
-				"measured": "2026-11-22, the top view of the model (the gatehouse passage at x +0.071 of the tile's 1.0)"
-			},
-			"centre": true,
-			"kit": "icons-1122",
-			"item": 2,
-			"what": "Fornost as one map tile, 20 x 15 m (a 1.35:1 diorama with its own low ground): the Old Castle on its rocky hill by the south gate with its drawbridge west, the pond under its cliff, the walled town with a double-gated south gatehouse, the stream through the east wall, the ruins of the old city north-west behind a palisade (building:fornost-tile, Hi3D v3.0 job keep/hi3d/fornost-v30, 298,239 triangles, kept whole)"
-		},
 		"icons_castle_ruined_broken_road": {
 			"path": "res://assets/props/meshy-icons/Castle_Ruined_Broken_Road_Leaves.glb",
 			"width": 14.0113,
