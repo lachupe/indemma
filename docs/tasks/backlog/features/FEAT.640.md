@@ -1,7 +1,7 @@
 ---
 id: "FEAT.640"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "tests/test_status_workers.py"
 deep_check: "tests/test_status_topic.py and served topic readback"
 implementers: ["01a27bd1-c990-7730-b2b5-88691f389d0b"]
-stage: "gate"
+landed: "cb169a0c2316 2026-12-16"
+proven: "4c7dd8d3fc2c 2026-12-16 test_status_topic.py,test_status_workers.py"
+proof_landing: "cb169a0c2316 2026-12-16"
+stage: "live"
 branch: "feat/topic-readiness"
-assignment: {"session": "01a27bd1-c990-7730-b2b5-88691f389d0b", "machine": "archalpha", "started": "2026-12-16T00:37:05Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.640"
 ---
 
 # FEAT.640 — Distinguish blocked tickets from blocked tracks

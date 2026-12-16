@@ -1,15 +1,12 @@
 ---
 id: "FIX.1149"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0fc5d52c029f 2026-12-15"
-stage: "shots"
-branch: "fix/ux-review-dec14"
-stage_note: "landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1149 — Exercise the current layout loading steps in the Start-up monitor smoke test
@@ -32,3 +29,9 @@ startup_monitor_smoke with the stored map, including the synthetic monitor and p
 
 The old test stopped with invalid dictionary accesses for the retired spaces and seat steps.
 Use the loader's actual stage names and compare the reported count to the running app.
+
+## Closure on 2026-12-16
+
+0fc5d52c02 replaced retired loader keys with the actual stages. The startup monitor test passed against the full map with the actual space count. The two minimap fixture diagnostics concern separate fixtures.
+
+The user approved the UI branch on December 15 and the architecture review cleared it (board 481eba5c76f5). The branch landed through 07dc78d882. This legacy closure uses the recorded checks and branch approval under ADR 0370. No new screenshot verdict or individual acceptance is implied. File a recurrence if the symptom returns.

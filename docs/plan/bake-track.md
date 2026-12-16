@@ -104,7 +104,7 @@ reads layout, overlay and way binaries. Check both sides in `bake/recipe.py` bef
 | 2p | people | Python | 6 s | + | ~ | + | + | - | + | + | Migrate stage and layout readers to `people` pieces (FEAT.586) | open |
 | props | props decisions | Python | 22 s | + | + | + | + | + | + | + | FEAT.606: pieces only; Godot steps are handed the pieces as a layer in their own tmp until they are ported | holds |
 | 3l | rooms layout | Python + Godot | 94 s | ~ | ~ | + | + | - | + | + | FEAT.599 covers no-land layout, front stairs and the shared raised-face rule | open |
-| 3 | edges | Python | 813 s | + | ~ | + | + | - | + | + | Both stages read edge pieces (FEAT.586). Parallelize the cold calculation (PERF.110). | open |
+| 3 | edges | Python | 813 s | + | ~ | + | + | - | + | + | Both stages read edge pieces (FEAT.586). PERF.110 parallelized the cold calculation. The December 15 release took 98 s. | open |
 | 3r | rooms | Python | 53 s | + | ~ | + | + | - | + | + | Move room readers to `room_fact` pieces (FEAT.586) | open |
 | 4 | bake facts | Godot | 64 s | - | - | + | - | - | + | + | FEAT.600 supplies story-off settle and census pieces to both stages | open |
 | 5 | stage 1, land (`tools/world_bake.py`) | Python | 745 s | + | ~ | + | ~ | - | ~ | + | FEAT.586 moves inputs, caches and results to pieces and splits the stage. PERF.79 checks replay. | open |
@@ -383,10 +383,10 @@ Inventory from 2026-12-10, extended with FEAT.598–607 and PERF.110 on 2026-12-
 - [FEAT.600](../tasks/backlog/features/FEAT.600.md) (P1, open) — Story-off settle input and rectangle census as pieces (4)
 - [FEAT.601](../tasks/backlog/features/FEAT.601.md) (P1, open) — Answer uncached land faces in Python (6e)
 - [FEAT.603](../tasks/backlog/features/FEAT.603.md) (P1, open) — One ground and tree producer for room tiles (8t)
-- [PERF.110](../tasks/backlog/perf/PERF.110.md) (P1, open) — Parallelize the cold edge calculation in step 3
+- [PERF.110](../tasks/backlog/perf/PERF.110.md) (P1, done) — Cold edge calculation in 98 s with matching output in the controlled comparison
 - PERF.76 (P1, open): Planes and faces follow the 8-cell tile decision (ADR 0261): stage 2 redoes what the ledges touch, not 59 of 62 tiles
 - PERF.77 (P1, open): Planes and faces: the whole-map passes after the tiles run per piece on the pool, not on one core
-- PERF.78 (P1, open): Cave shell: tasks read back from the piece store, and the largest tasks split
+- PERF.78 (P1, done) — Cave shell replay verified with matching bytes. Large storey meshes remain whole.
 - PERF.79 (P1, open): A bake with unchanged inputs replays in seconds: stage 1 and stage 2 still take 15 minutes
 - PERF.80 (P1, open): A package resume re-runs only what its fix touched, not preflight and the whole gate
 - PERF.82 (P1, open): A landing imports only when something to import changed; a text-only landing waits for no Godot slot

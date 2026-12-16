@@ -1,15 +1,12 @@
 ---
 id: "PERF.93"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "ab896ab86059 2026-12-10"
-stage: "shots"
-branch: "feat/bake-resume"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.93 — A failed release bake resumes at its failed step
@@ -70,3 +67,7 @@ Implemented: points 1-7 of the brief (keep, resume, refuse, pass-through, tests,
 Validation: see the PLEASE LAND line.
 Next action: land between packages (no bake); the first failed package bake is the live check of the resume.
 Blockers / unverified: a resume on a real kept folder (the stage-2 snapshot context read from a moved folder) is not yet seen live.
+
+## Closure on 2026-12-16
+
+The real resume required by the handoff succeeded. Package queue791215a resumed the failed 20261215-202036-world folder at 6w, carried the earlier land snapshot through World, verified, pushed and landed at 26c9609cd4. See <storage>/packages/queue791215a/land.log. All 31 recipe and 57 landing tests passed on b6427c749a, including failed receipts, repeated failure, no failed push and explicit restart. Current restart semantics follow ADR 0362 and the bake pipeline manual. A successful folder moves to bake-kept for reuse. This does not prove a clean versus unchanged replay.

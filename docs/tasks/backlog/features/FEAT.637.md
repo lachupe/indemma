@@ -1,7 +1,7 @@
 ---
 id: "FEAT.637"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,9 +14,7 @@ implementers: ["01a27bd1-c990-7730-b2b5-88691f389d0b"]
 landed: "a43e0cf3c474 2026-12-16"
 proven: "a0acd8349e22 2026-12-16 test_status_workers.py"
 proof_landing: "a43e0cf3c474 2026-12-16"
-stage: "live"
-branch: "feat/account-names"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.637"
+review: {"reviewer": "01a27c44-7c4f-7d33-bce9-6315c878f92b", "model": "GPT-6", "day": "2026-12-16", "scope": "220e25fc9d9e5e87309fcd5fe6d2a73aea357935830807773e7ff0877b032754", "topic": {}, "checks": {"ticket-1": ["pass", "valid_names validates the whole submitted set. Rename test swapped labels and retained permissions and routing."], "ticket-2": ["pass", "Worker UI resolves profile labels separately from stored job nicknames. Runner saves a launch label and stable provider key."], "fast_check": ["pass", "test_status_workers passed rename and duplicate rejection."], "deep_check": ["pass", "Local board readback shows Codex, Arch, Small Arch and AGY (Neon) for the four saved identities."], "test": ["pass", "Rename regression passed with old job data retained."], "regression": ["pass", "Reviewed a43e0cf3c4. Usage still groups by provider and old runs fall back to their provider when no nickname exists."]}}
 ---
 
 # FEAT.637 — Editable nicknames for Arch worker accounts
@@ -50,3 +48,12 @@ Implemented: Worker account nicknames
 Validation: See branch gate
 Next action: Independent review and rollout
 Blockers / unverified: No live worker start
+
+## Independent review 2026-12-16 · a43e0cf3c474 2026-12-16 · GPT-6 · 01a27c44-7c4f-7d33-bce9-6315c878f92b
+
+- ticket-1 pass · valid_names validates the whole submitted set. Rename test swapped labels and retained permissions and routing.
+- ticket-2 pass · Worker UI resolves profile labels separately from stored job nicknames. Runner saves a launch label and stable provider key.
+- fast_check pass · test_status_workers passed rename and duplicate rejection.
+- deep_check pass · Local board readback shows Codex, Arch, Small Arch and AGY (Neon) for the four saved identities.
+- test pass · Rename regression passed with old job data retained.
+- regression pass · Reviewed a43e0cf3c4. Usage still groups by provider and old runs fall back to their provider when no nickname exists.

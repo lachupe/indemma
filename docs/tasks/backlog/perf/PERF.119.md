@@ -1,7 +1,7 @@
 ---
 id: "PERF.119"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,9 +14,7 @@ implementers: ["01a278cf-0406-7893-a091-95a8ed296dcf"]
 landed: "a7abb73418d0 2026-12-15"
 proven: "7db0f96559b4 2026-12-15 prop_footprint_smoke,test_gate_results.py,test_quick_gate_gate.py,test_worker_gate.py"
 proof_landing: "a7abb73418d0 2026-12-15"
-stage: "live"
-branch: "perf/one-minute-gate"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare PERF.119"
+review: {"reviewer": "01a27c44-7c4f-7d33-bce9-6315c878f92b", "model": "GPT-6", "day": "2026-12-16", "scope": "37292f2a35a0192fefff6e1e3df5259f1e2b445411292157a4829a372b6c66cc", "topic": {}, "checks": {"ticket-1": ["pass", "one-minute-gate-20261215 measured cart 33 s including 1 s wait and 90 paths 52 s with 12 s summed waits. Under contention 217 s. PERF.120 retains the slot delays."], "ticket-2": ["pass", "Cart selects three Python modules and prop_footprint_smoke. Reverted yaw measured width 1.65 above 1.20. Corrected smoke passed again in gate1191215a."], "ticket-3": ["pass", "quick_gate.sh keeps lint and compilation. test_worker_gate rejects failing lint even with a passing extra and denies landing on worker proof."], "ticket-4": ["pass", "test_quick_gate_gate passed named selection. test_worker_gate passed split phase checks including world dependencies."], "fast_check": ["pass", "Worker selector tests passed for direct imports, structural edits and mixed diffs."], "deep_check": ["pass", "one-minute-gate-20261215 regressions.log reports 19 modules green. Rechecked test_landing and test_quick_gate_gate in scratch."], "test": ["pass", "gate1191215a passed 665 Python modules and the footprint smoke took 5 s. The full gate took 404 s."], "regression": ["pass", "Reviewed a7abb73418 against ADR 0378. Numeric-only policy strips only numeric transforms. Unknown structure expands reach and other changed inputs keep coverage in test_worker_gate."]}}
 ---
 
 # PERF.119 — Keep the worker quick gate near one minute and route broader tests to landing and verification
@@ -67,3 +65,14 @@ The footprint smoke places the models using MapProps. The reverted yaw failed wi
 The corrected model passed. These replays preceded overlapping lint with the tests. The one-minute target
 depends on available slots and load. Run the normal gate on the committed branch for handover.
 Evidence is in <storage>/perf/one-minute-gate-20261215. The coordinator handles the merged gate and review.
+
+## Independent review 2026-12-16 · a7abb73418d0 2026-12-15 · GPT-6 · 01a27c44-7c4f-7d33-bce9-6315c878f92b
+
+- ticket-1 pass · one-minute-gate-20261215 measured cart 33 s including 1 s wait and 90 paths 52 s with 12 s summed waits. Under contention 217 s. PERF.120 retains the slot delays.
+- ticket-2 pass · Cart selects three Python modules and prop_footprint_smoke. Reverted yaw measured width 1.65 above 1.20. Corrected smoke passed again in gate1191215a.
+- ticket-3 pass · quick_gate.sh keeps lint and compilation. test_worker_gate rejects failing lint even with a passing extra and denies landing on worker proof.
+- ticket-4 pass · test_quick_gate_gate passed named selection. test_worker_gate passed split phase checks including world dependencies.
+- fast_check pass · Worker selector tests passed for direct imports, structural edits and mixed diffs.
+- deep_check pass · one-minute-gate-20261215 regressions.log reports 19 modules green. Rechecked test_landing and test_quick_gate_gate in scratch.
+- test pass · gate1191215a passed 665 Python modules and the footprint smoke took 5 s. The full gate took 404 s.
+- regression pass · Reviewed a7abb73418 against ADR 0378. Numeric-only policy strips only numeric transforms. Unknown structure expands reach and other changed inputs keep coverage in test_worker_gate.

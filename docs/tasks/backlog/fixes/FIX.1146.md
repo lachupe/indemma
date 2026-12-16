@@ -1,15 +1,12 @@
 ---
 id: "FIX.1146"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0fc5d52c029f 2026-12-15"
-stage: "shots"
-branch: "fix/ux-review-dec14"
-stage_note: "landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1146 — Keep in-game windows off the visible action and status rows
@@ -33,3 +30,9 @@ Offline captures at 1280×800 and 1600×960 include all Settings sections.
 The old floor ran through the action chips. Reserve the visible controls and the target row so
 windows stay still as combat changes. Limit the default room width to the log column, preserve
 manual resizing and scroll the editor between its tabs and footer.
+
+## Closure on 2026-12-16
+
+0fc5d52c02 reserved the visible HUD rows and made the settings editor scroll within its available space. The offline review covered 1280×800 through 1920×1080.
+
+The user approved the UI branch on December 15 and the architecture review cleared it (board 481eba5c76f5). The branch landed through 07dc78d882. This legacy closure uses the recorded checks and branch approval under ADR 0370. No new screenshot verdict or individual acceptance is implied. File a recurrence if the symptom returns.

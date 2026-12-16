@@ -1,15 +1,12 @@
 ---
 id: "FIX.1145"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0fc5d52c029f 2026-12-15"
-stage: "shots"
-branch: "fix/ux-review-dec14"
-stage_note: "landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1145 — Keep reader content and communication replies tied to the visible selection and session
@@ -42,3 +39,9 @@ The user approved the UI on 2026-12-15. The architecture review found that incom
 assigned the tab directly and carried over another section’s expanded row count. The reader now uses
 select_section for both an incoming document and a click. A reply within the current section keeps
 its expanded index. A change of section starts with a fresh index.
+
+## Closure on 2026-12-16
+
+0fc5d52c02 bound drafts to the speaker and session. The architecture follow-up 602734b1e0 routed incoming documents through select_section too. The offline probe and 144 dialog checks passed.
+
+The user approved the UI branch on December 15 and the architecture review cleared it (board 481eba5c76f5). The branch landed through 07dc78d882. This legacy closure uses the recorded checks and branch approval under ADR 0370. No new screenshot verdict or individual acceptance is implied. File a recurrence if the symptom returns.

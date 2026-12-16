@@ -1,7 +1,7 @@
 ---
 id: "FEAT.636"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,9 +14,7 @@ implementers: ["01a27bd1-c990-7730-b2b5-88691f389d0b"]
 landed: "fac779cee465 2026-12-16"
 proven: "f9273e419899 2026-12-16 test_status_providers.py,test_status_workers.py"
 proof_landing: "fac779cee465 2026-12-16"
-stage: "live"
-branch: "feat/worker-allowances"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.636"
+review: {"reviewer": "01a27c44-7c4f-7d33-bce9-6315c878f92b", "model": "GPT-6", "day": "2026-12-16", "scope": "12e205c483d123622df48d910cd19b7e58acc1d8158760590d58b60ed8e54aa3", "topic": {}, "checks": {"ticket-1": ["pass", "Live Workers shows capacity and reserve controls. status_worker_ui renders starts, topics and parallel limits by provider with unknown windows handled."], "ticket-2": ["pass", "worker_status counts starts and distinct topics by provider over the window. Fallback, same-topic admission and expiry tests passed."], "ticket-3": ["pass", "Live Workers requires Queue worker on a ticket. choose uses configured Arch providers only."], "fast_check": ["pass", "test_status_workers passed account controls, stale posts and reservation cases."], "deep_check": ["pass", "test_status_providers passed. Live worker settings read back 1 parallel and 20 percent reserve with per-account limits."], "test": ["pass", "Worker tests verified provider fallback and skipping a blocked queue head."], "regression": ["pass", "Reviewed fac779cee4. Limits apply at admission. Existing jobs retain their identifiers and default settings load without allowances."]}}
 ---
 
 # FEAT.636 — Editable account allowances for worker dispatch
@@ -51,3 +49,13 @@ Implemented: Worker limits and controls
 Validation: See branch gate
 Next action: Independent review and rollout
 Blockers / unverified: Live starts intentionally excluded
+
+## Independent review 2026-12-16 · fac779cee465 2026-12-16 · GPT-6 · 01a27c44-7c4f-7d33-bce9-6315c878f92b
+
+- ticket-1 pass · Live Workers shows capacity and reserve controls. status_worker_ui renders starts, topics and parallel limits by provider with unknown windows handled.
+- ticket-2 pass · worker_status counts starts and distinct topics by provider over the window. Fallback, same-topic admission and expiry tests passed.
+- ticket-3 pass · Live Workers requires Queue worker on a ticket. choose uses configured Arch providers only.
+- fast_check pass · test_status_workers passed account controls, stale posts and reservation cases.
+- deep_check pass · test_status_providers passed. Live worker settings read back 1 parallel and 20 percent reserve with per-account limits.
+- test pass · Worker tests verified provider fallback and skipping a blocked queue head.
+- regression pass · Reviewed fac779cee4. Limits apply at admission. Existing jobs retain their identifiers and default settings load without allowances.
