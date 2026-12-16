@@ -23,7 +23,7 @@ import task_index  # noqa: E402
 import verify_tickets  # noqa: E402
 from test_accept import write_record  # noqa: E402
 
-accept._MAP_NAMES = {}
+accept.map_names = dict
 def git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout.strip()
 

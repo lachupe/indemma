@@ -118,21 +118,22 @@ def ticket_room(text: str) -> tuple[str, str]:
     return sample_room(text)
 
 
-_MAP_NAMES: dict[str, str] | None = None
+_MAP_NAMES: tuple = (None, {})
 
 
 def map_names() -> dict[str, str]:
-    """{room id: name} of the shipped map, read once; {} where the map cannot be read (then nothing is checked)."""
+    """{room id: name} of the shipped map, read again only when its files change; {} where the map cannot be read (then
+    nothing is checked)."""
     global _MAP_NAMES
-    if _MAP_NAMES is None:
-        _MAP_NAMES = {}
-        try:
-            from bake.shared import mapxml
-            from bake.shared.paths import map_path
-            _MAP_NAMES = {r.id: r.name for r in mapxml.rooms_of(map_path())}
-        except (OSError, ImportError, ValueError):
-            _MAP_NAMES = {}
-    return _MAP_NAMES
+    try:
+        from bake.shared import map_seed
+        from bake.shared.paths import map_path
+        seed = map_seed.read_cached(map_path())
+    except (OSError, ImportError, ValueError):
+        return {}
+    if _MAP_NAMES[0] is not seed:
+        _MAP_NAMES = (seed, {str(room.id): room.first("name", "") for room in seed.rooms})
+    return _MAP_NAMES[1]
 
 
 def is_room(room: str, name: str, names: dict[str, str] | None = None) -> bool:

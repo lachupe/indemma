@@ -11,6 +11,7 @@ import hashlib
 import html
 import http.server
 import ipaddress
+import itertools
 import json
 import re
 import secrets
@@ -1314,51 +1315,63 @@ class Source:
         self.token = secrets.token_urlsafe(24) if act or say or prioritize else ""
         self.extra: list[dict] = []
         self.lock = threading.Lock()
+        self.building = threading.Lock()
+        self.rendering = threading.Lock()
+        self.versions = itertools.count()
+        self.version = next(self.versions)
         self.board: tuple[datetime.datetime, dict] | None = None
         self.lived: tuple[datetime.datetime, dict] | None = None
         self.made: dict[bool, tuple[datetime.datetime, str]] = {}
 
     def current(self, now: datetime.datetime, force: bool = False) -> dict:
-        if force or not self.board or (now - self.board[0]).total_seconds() >= self.fresh:
-            self.board = (now, self.collect())
-            self.made.clear()
-            self.lived = None
-        if not self.lived or (now - self.lived[0]).total_seconds() >= self.quick:
-            data = self.live(self.board[1]) if self.live else self.board[1]
-            if self.run_folder:
-                active = data.get("service", {}).get("coordinator", {})
-                data = {**data, "runs": status_runs.index(self.run_folder, data["events"], active)}
-                if self.run_folder.parent == status_workers.folder().parent:
-                    try:
-                        data["workers"] = status_workers.read()
-                        capacity = data["workers"].get("capacity")
-                        if capacity:
-                            data["machines"] = [{**m, "capacity": capacity} if m["machine"] == status_store.machine()
-                                                else m for m in data["machines"]]
-                    except (ValueError, OSError):
-                        data["notes"] = [*data.get("notes", []), "Worker ledger unavailable. Check the service."]
-            self.lived = (now, data)
-        return self.lived[1]
+        with self.building:
+            if force or not self.board or (now - self.board[0]).total_seconds() >= self.fresh:
+                self.board = (now, self.collect())
+                self.forget()
+                self.lived = None
+            if not self.lived or (now - self.lived[0]).total_seconds() >= self.quick:
+                data = self.live(self.board[1]) if self.live else self.board[1]
+                if self.run_folder:
+                    active = data.get("service", {}).get("coordinator", {})
+                    data = {**data, "runs": status_runs.index(self.run_folder, data["events"], active)}
+                    if self.run_folder.parent == status_workers.folder().parent:
+                        try:
+                            data["workers"] = status_workers.read()
+                            capacity = data["workers"].get("capacity")
+                            if capacity:
+                                data["machines"] = [{**m, "capacity": capacity} if m["machine"] == status_store.machine()
+                                                    else m for m in data["machines"]]
+                        except (ValueError, OSError):
+                            data["notes"] = [*data.get("notes", []), "Worker ledger unavailable. Check the service."]
+                self.lived = (now, data)
+            return self.lived[1]
 
     def run_report(self, ident: str) -> bytes | None:
         if not self.run_folder or not status_runs.RUN.fullmatch(ident):
             return None
-        with self.lock:
-            data = self.current(status_store.now())
+        data = self.current(status_store.now())
         row = data["runs"].get(ident)
         return status_runs.report(self.run_folder, ident, row, data["events"]) if row else None
 
     def text(self, force: bool = False, paused: bool = False) -> str:
-        with self.lock:
-            now = status_store.now()
-            board = self.current(now, force)
-            cached = self.made.get(paused)
-            if not cached or (now - cached[0]).total_seconds() >= self.quick:
+        now = status_store.now()
+        board = self.current(now, force)
+        with self.rendering:
+            with self.lock:
+                cached, version, made, extra = self.made.get(paused), self.version, self.made, list(self.extra)
+            if cached and (now - cached[0]).total_seconds() < self.quick:
+                return cached[1]
+            if extra:
                 known = {same_event(event) for event in board.get("events", [])}
-                self.extra = [event for event in self.extra if same_event(event) not in known]
-                board = {**board, "events": [*board.get("events", []), *self.extra]}
-                self.made[paused] = (now, page(board, now, self.rows, collected=self.board[0], paused=paused, token=self.token))
-            return self.made[paused][1]
+                extra = [event for event in extra if same_event(event) not in known]
+                with self.lock:
+                    self.extra = [event for event in self.extra if same_event(event) not in known]
+            board = {**board, "events": [*board.get("events", []), *extra]}
+            text = page(board, now, self.rows, collected=self.board[0], paused=paused, token=self.token)
+            with self.lock:
+                if version == self.version:
+                    made[paused] = (now, text)
+            return text
 
     def write(self, kind: str, fields, **named) -> dict | None:
         event = self.writer(kind, fields, **named)
@@ -1368,59 +1381,49 @@ class Source:
         return event
 
     def forget(self) -> None:
-        with self.lock:
-            self.made.clear()
+        self.made, self.version = {}, next(self.versions)
+
+    def collected(self) -> dict:
+        if not self.board:
+            self.current(status_store.now())
+        return self.board[1]
 
     def events(self) -> list[dict]:
-        if not self.board:
-            self.text()
+        events = self.collected().get("events", [])
         with self.lock:
-            return [*(self.board[1] if self.board else {}).get("events", []), *self.extra]
+            return [*events, *self.extra]
 
     def workers(self, data: dict) -> tuple[int, str]:
-        with self.lock:
-            self.lived = None
-            board = self.current(status_store.now())
+        self.lived = None
+        board = self.current(status_store.now())
         if "workers" not in board:
             return 403, "Use the local worker service"
         try:
             result = status_workers.control(data, board)
         except (OSError, ValueError):
             return 503, "Worker ledger unavailable"
-        with self.lock:
-            self.lived = None
+        self.lived = None
         return result
 
     def work(self, data: dict) -> tuple[int, str]:
-        with self.lock:
-            board = self.current(status_store.now())
-        return status_work.apply(board, data, self.write)
+        return status_work.apply(self.current(status_store.now()), data, self.write)
 
     def alert(self, data: dict) -> tuple[int, str]:
-        with self.lock:
-            self.lived = None
-            board = self.current(status_store.now())
-        return status_board.respond_to_alert(board, data, self.write)
+        self.lived = None
+        return status_board.respond_to_alert(self.current(status_store.now()), data, self.write)
 
     def unread(self) -> frozenset:
         return readable(self.events(), status_store.now())
 
     def records(self) -> list[dict]:
-        if not self.board:
-            self.text()
-        with self.lock:
-            return (self.board[1] if self.board else {}).get("records", [])
+        return self.collected().get("records", [])
 
     def sessions(self) -> list[dict]:
-        with self.lock:
-            now = status_store.now()
-            return status_board.sessions_of(self.current(now), now)
+        now = status_store.now()
+        return status_board.sessions_of(self.current(now), now)
 
     def accepted(self) -> dict:
-        if not self.board:
-            self.text()
-        with self.lock:
-            return (self.board[1] if self.board else {}).get("accept", {})
+        return self.collected().get("accept", {})
 
 
 def handler(source: Source) -> type:
