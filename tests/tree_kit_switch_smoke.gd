@@ -61,16 +61,24 @@ func judge(kit: String, when: String) -> void:
 	var judged: int = 0
 	for batch: Node in (app.window.views[ROOM] as Node).find_children("Terrain_*", "MultiMeshInstance3D", true, false):
 		var kind: String = str(batch.name).trim_prefix("Terrain_")
-		if not light_of.has(kind) or not bool(NatureKit.imported_pieces().get(kind, {}).get("tree", false)):
+		var entry: Dictionary = NatureKit.imported_pieces().get(kind, {})
+		if not light_of.has(kind) or not bool(entry.get("tree", false)):
 			continue
 		var drawn: int = triangles((batch as MultiMeshInstance3D).multimesh.mesh)
-		var full: int = model_triangles(str(ModelSet.entry_in(kind, false).get("path", "")))
-		var light: int = model_triangles(str(ModelSet.entry_in(kind, true).get("path", "")))
+		var full: int = model_triangles(path_in(kind, false))
+		var light: int = model_triangles(path_in(kind, true))
+		check(full > 0 and light > 0 and full != light, "%s: %s has a full and a light model to tell apart (%d, %d)" % [when, kind, full, light])
 		var got: String = "light" if absi(drawn - light) < absi(drawn - full) else "full"
 		check(got == kit, "%s: %s in %s is drawn with %d triangles, the %s model (full %d, light %d)" % [when, kind, ROOM, drawn, got, full, light])
 		judged += 1
 	check(judged > 0, "%s: %s draws kit trees to judge (%d)" % [when, ROOM, judged])
 	print("  %s: %d kit tree batches judged %s" % [when, judged, kit])
+
+func path_in(kind: String, kit_light: bool) -> String:
+	var entry: Dictionary = ModelSet.entry_in(kind, kit_light)
+	if entry.is_empty():
+		entry = NatureKit.imported_pieces().get(kind, {})
+	return str(entry.get("path", ""))
 
 func triangles(mesh: Mesh) -> int:
 	var total: int = 0
