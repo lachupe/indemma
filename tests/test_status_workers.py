@@ -241,7 +241,7 @@ class Workers(unittest.TestCase):
         self.capacity["codex"]["windows"]["5h"]["used"] = 67
         self.assertIsNone(choose())
         del self.capacity["codex"]["windows"]["5h"]
-        self.assertIsNone(choose())
+        self.assertEqual(choose(), "codex")
         data["jobs"].clear()
         self.assertEqual(choose(), "codex")
         self.capacity["codex"]["windows"].clear()

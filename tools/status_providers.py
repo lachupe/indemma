@@ -161,9 +161,7 @@ def available(name, provider, reserve, now, running=0):
     windows = provider.get("windows", {})
     if not provider.get("installed"):
         return "CLI not installed"
-    if "weekly" not in windows or name in ("claude", "prclaude") and "5h" not in windows:
-        if windows.get("weekly", {}).get("used") == 100 and windows["weekly"]["reset"] > now:
-            return "Weekly limit reached"
+    if "weekly" not in windows:
         return "Usage unknown"
     if any(not (-60 <= now - w["at"] <= status_capacity.STALE and now < w["reset"]
                 and 0 <= w["used"] <= 100) for w in windows.values()):
@@ -171,7 +169,7 @@ def available(name, provider, reserve, now, running=0):
     margin = 100 - max(w["used"] for w in windows.values()) - reserve
     if margin <= 0:
         return "At or below reserve"
-    if running and ("5h" not in windows or margin < 20):
+    if running and margin < 20:
         return "One active run allowed"
     return ""
 

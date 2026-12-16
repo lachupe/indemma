@@ -477,8 +477,9 @@ Blank reserve uses the global percentage. Changes affect future worker starts on
 provider quota and observed external workers count toward the global parallel limit. Laptop work Claude stays manual.
 
 The service refreshes usage every ten minutes. Run `tools/status.py capacity` for a fresh local check.
-Claude and prclaude use separate accounts and require weekly and five-hour readings. Weekly-only readings
-allow one worker. Unknown or stale readings block new starts. The default reserve is 20%. Failed workers
+Claude and prclaude use separate accounts. Every account needs a weekly reading; the five-hour reading counts
+when the account has one, and accounts without a five-hour window (Claude Ultra, Codex) start on the weekly reading
+alone. Unknown or stale readings block new starts. The default reserve is 20%. Failed workers
 cool down for 15 minutes.
 
 **Branch activity** in Landings groups unmerged local and origin tips by their latest commit or board event.
