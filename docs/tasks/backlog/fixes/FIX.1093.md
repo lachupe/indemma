@@ -1,15 +1,13 @@
 ---
 id: "FIX.1093"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-landed: "8ea165195dbc 2026-12-12"
-asked_user: "2026-12-16 8ea165195dbc c3b76e05f89bd073 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
-branch: "fix/release-map-shape-2"
+stage: "fixing"
+branch: "fix/1093-water-under-floor"
 ---
 
 # FIX.1093 — A cave mouth the bake calls water_rock for water before a land room's side floats at the room's floor with no foot (space:a-deep-valley, 8466 north)
@@ -50,19 +48,25 @@ shore strip (the water and SHORE_DRY points of bank round it) for its highest po
 side line, at the path's floor (80.02 against 79.94), so the water never read as under the floor. The made-up valley had a low bank all
 the way, so its test passed.
 
-Fixed in fix/1093-water-under-floor: water_under_floor() bounds the water's surface by the lowest dry land touching it over the seat's
-regions (water stands no higher than its lowest bank, else it would spread); under the floor by more than OPEN_LOW, the side is a dip and
-mouth_word() draws the land knob with its foot of rock. The water mask reaches lay_once() as its own `wet` argument (a `parts` entry
-would be read as an obstacle). Only dry rooms already unlaid "water before the side" can change (8466 N, 928 W on the 12-11 count);
-928 W's shore meets its floor and stays the rock at the water. tests/test_mouth_land.py: a valley with a steep bank at the floor is a
-dip; water at the floor stays the rock at the water.
+Fixed in fix/1093-water-under-floor: water_under_floor() compares the stored level of the water's reach (water.json on water.bin's
+runs, walked_surface.water_levels(); NaN where the bake wrote no water) over the seat's regions with the door's floor: the highest such
+level under the floor by more than OPEN_LOW makes the side a dip, and mouth_word() draws the land knob with its foot of rock. A first
+version guessed the level from the lowest dry bank touching the water; the branch review (<storage>/branch-review-1216/fix-1093.md)
+showed a dry hollow beside the run, or a sea-mask edge, would make a false dip, so the bake's own level is read instead. The levels
+reach lay_once() as `level` through lay_all(); the piece digest includes them. Only dry rooms already unlaid "water before the side"
+can change. tests/test_mouth_land.py: a valley's water under the floor (low and steep banks) is a dip; water at the floor stays the
+rock at the water; a dry hollow beside water at the floor makes no dip.
+
+Checked on the real land without a bake (2026-12-16, the kept bake of 17:42, step 7's output, lay_all on the two mouths only):
+8466:north now reads "the threshold lies below the floor" (dip; reach level 74.0, floor 79.95, 8 water points in its regions);
+928:west stays "water before the side" (no stored reach in its regions).
 
 ## Handoff / resume
 
 Updated: 2026-12-16 CET
 Commit: branch fix/1093-water-under-floor
-Implemented: mouth_land.shore_under_floor() and the dip reason; unit test.
-Validation: Python tests (test_mouth_land, test_wayin_drawn, test_entrance_report, test_mouth_relief) pass. NEEDS BAKE:
-placement_contract_smoke stays red until mouth_seats.json is rebaked (8466:north then reads `knob`).
-Next action: the package's bake; then mouth_seats.json 8466:north reads `knob`, and placement_contract_smoke by name.
-Blockers / unverified: the rebaked word for 8466:north and 928:west not seen (928 expected to stay water_rock: its shore at the floor).
+Implemented: mouth_land.water_under_floor() on the reaches' stored levels, walked_surface.water_levels(), the dip reason; unit tests.
+Validation: the mouth Python tests (157) pass; the two real mouths checked on the kept 12-16 step-7 world (above). NEEDS BAKE:
+placement_contract_smoke stays red until mouth_seats.json is rebaked (8466:north then reads the dip and is drawn `knob`).
+Next action: the package's bake; then mouth_seats.json 8466:north reads the dip, and placement_contract_smoke by name.
+Blockers / unverified: the drawn knob at 8466 north not seen yet.
