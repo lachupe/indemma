@@ -34,3 +34,7 @@ The Coordinator, 2026-12-03: "yes. File the ticket and build it small ... It's f
 ## Current work 2026-12-15
 
 The capture console change merged in `6a8066e238`. Check both a centred opening and the no-way result against the two acceptance cases.
+
+## Question for the user
+
+Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")

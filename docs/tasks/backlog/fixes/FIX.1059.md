@@ -1,15 +1,12 @@
 ---
 id: "FIX.1059"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "cc0092f9cd0d 2026-12-12"
-stage: "shots"
-branch: "fix/1059-codex"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1059 — One owner of 'this cell touches the true sea': the sea mask's three cell reductions beside land.cell's sea
@@ -68,3 +65,6 @@ into the first cell.
 - Passed seven synthetic sea tests, 28 fact-owner tests, seven bake-folder tests, and 58 frame-land tests. The facts
   registry and task-index checks passed.
 - Pending verification includes the user's Godot smokes and gate, and the trial bake comparison.
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.
