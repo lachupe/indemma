@@ -6,6 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/1118-crystals-1216"
+assignment: {"session": "01ab0d71-576f-5153-9bbd-647eddb114b5", "machine": "archalpha", "started": "2026-12-16T08:42:00Z"}
 ---
 
 # FIX.1118 — A cave crystal formation stands on open ground at Rocky Hills (113543); flat untextured stone blocks to its west
