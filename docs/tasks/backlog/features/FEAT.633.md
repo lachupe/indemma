@@ -130,3 +130,10 @@ The block lab (stages 0-3) touches no map and can start.
   `no_part_for_aperture`, `door_outside_folk`; intentional failing fixtures `fail-corner`, `fail-overlap`, `fail-span`.
 - Unmet in stage 2 (next builder starts here): the narrow return and T-junction, two rooms with open passage, closed partition and a real
   hinged door, door states from both sides, a secret way, a wall with a height change.
+
+### Slice 1b — pictures (2026-12-16, mume-b3)
+
+- Stage 0 extra batch: 8 of 8 in `<storage>/topics/feat-633/baseline/shots/` (Old East Road, Hill Road west and corner, Cobble Street with the stable, Bree-hill roofs, Pony overhead, Tharbad control).
+- Lab views, debug and clean, four cameras each: `<storage>/topics/feat-633/lab/cottage-h0*/` and `lab/wall16-gate*/`. The cottage closes under its roof, and the gate's aperture is clear through the wall.
+- Fault seen, open for the next slice: the cottage's chimney draws a second slanted box lying along the roof slope beside its upright stack. Only the upright stack belongs there.
+- Decided by mume-b3: the roof planes stay thin pitched slabs, and the gables stay prisms. The lab stays in `tools/house_lab/` until stage 6, where it reads `side.stretch_owner` and `roof.numbers` from their owners rather than deciding them.
