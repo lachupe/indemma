@@ -2189,7 +2189,7 @@
     "bake/surface/ridge_lips.py": "90f1ca8ebf55df64d3529757ea5b2cf069e440db8d8f8fd3ccba02016b608a82",
     "bake/surface/road_surfaces.py": "e1613cdb747f765d86a773ecb40bd01ab2beeb16e60c376a7761facc1e4c5c43",
     "bake/surface/surface_bake.py": "7592fc0b6b870d168a7d62262d306420ab49065f7c976ebf4cab9088b7167d8c",
-    "bake/surface/surface_blades.py": "ab148a2b934261b55cb81139a3d673e10bff6b2f9fedc521863be36bbdf7003e",
+    "bake/surface/surface_blades.py": "c78bbcc8d89d03c9028224e5558d29a3dbbab21e3c1c1edbeccd13ceae94c68d",
     "bake/surface/surface_borders.py": "67a9a2232a8b1a7f327fafb6174a1b631b93784d5689cd6647180fe140ef9a32",
     "bake/surface/surface_corridors.py": "f92cf5820434d5072ead0fb9eee733a809bb29dda79120cddf3ed159bd4fc00f",
     "bake/surface/surface_cuts.py": "88d99f26e072c3f4017bbccf2e88b5ac4be6a7e6b2eca4601e9f8230ea581f4e",
@@ -2290,7 +2290,6 @@
     "assets/town/meshy-mannish/Stonewatch_Tower.glb": "c303b28016da2b2631f8b5c4c52ef3cc12fb656b75edbb477de59e307236b65a",
     "bake/shared/found_facts.json": "ff28f4f87d074334b0ef25d7a27c06b120276f44dba3125b841db82a48652b12",
     "bake/shared/mountain_kernels.cpp": "f32a32bdd94706115c18d949ed54954b0fe35723c0740d4ade1b407c0811dc89",
-    "bake/shared/story_sweeps.c": "83332c62c4ced35672681ec1e94e77276249f863d36afd9f661e38a126655d52",
     "bake/shared/surface_kernels.cpp": "2f409f8467faa6c7d87703b1dd8e06eafd4e3a433a35e45f172351add9ecb464",
     "data/cave_shell_pilot.json": "086d7efc8eb59463f639a6474e6a1211fd0f575d9129567b981419222fd7b3ea",
     "data/cave_shell_waves.json": "92ae85fcb51d3d95885ab04a03887ee33edb485ac8005e012c0a9bf95510316d",
@@ -2300,6 +2299,19 @@
     "data/folk_sizes.json": "1196541fd804d9dd6291cf3b64951de27cf5401b0bb67b637b6a46295602d8cc",
     "data/items/room_objects.json": "0b368d26e715cc8e15ad9a607deb027c3ccc90adc9e7d970d583295d477b6ec5",
     "data/model_doors.json": "551e5eda1450de4e59de6abe6dcfced67d7bde774db513b3f35dc432b1c96906",
+    "data/overlays/drafts/misty-block-outdoor-grown.json": "dab9ff1a3ea9d0c11544a1859f4aa1c71b844133e510da805ec494ea46c8df48",
+    "data/overlays/drafts/misty-block-outdoor-today-hand.json": "fa8e0f771e312b0975606fa5a966895f6119a675693982c5c42065d0cd246f07",
+    "data/overlays/drafts/place-readings-2.json": "18dc1303f73785974d3c4c7fea45ea6bc6f7f8ad10dd34ce2e0d8df418864e36",
+    "data/overlays/drafts/place-readings.json": "b0b412fe6f610d8586228b1ba51cbc3749b34cf6aef4488c544fccdd01455acb",
+    "data/overlays/drafts/place-readings/alley-13448803.json": "c2629bef0cde2d50dec84c2804617451d62b940e95f36b975981458bf3d3f8eb",
+    "data/overlays/drafts/place-readings/burned-forest-4862538.json": "cd382e376773e5d6763706b9c755e0c246b622d2eeafe828165807765a28dabc",
+    "data/overlays/drafts/place-readings/lost-in-a-blizzard-778446.json": "ad90a1b57365f30f7f645f55c4a9d4a9cf968d7862556bac45f09c054174c287",
+    "data/overlays/drafts/place-readings/mine-entrance-6255226.json": "11166c83b4b37a48b74717f014ce6fe9013d1bc6dc0dd5e53d72326deb5b3624",
+    "data/overlays/drafts/place-readings/natural-cavern-2486918.json": "84f2212a70b89baaaf1c58a5e7c4bede55428dc85ef4a73090a9aee8d2524541",
+    "data/overlays/drafts/place-readings/path-on-the-slope-of-the-misty-mountains-471018.json": "4db1b2ded7789f825693321649b7690b56dbe6d174bffb254f56c4dafc65729f",
+    "data/overlays/drafts/place-readings/sloping-corridor-11747211.json": "d4f1d15d971d2f4e8b31f7364272af8885555acf4348c99f7130de2b2383a4df",
+    "data/overlays/drafts/place-readings/the-grey-tiled-tunnel-1003782.json": "dca966b90212a100b4ec064976c6a5909eba537577938988a44baeb295e0c779",
+    "data/overlays/drafts/place-readings/unqalome-chasm-7103648.json": "78fde10a3cf703a2a9c30ec92bae3573846187206b99cfddfd4ce2a1fd1ea450",
     "data/overlays/gems_hand.json": "e47ff8f3df3561b4f2db5ad2b5c93c583f965102a3721d2a4edd9833050581c0",
     "data/overlays/heights_hand.json": "94db99fb512a761400b70ac8cbfb50a0e005624f1a42911cd6ec73b18438163d",
     "data/overlays/instances_hand.json": "61204eb1c632cfc3cf3895f17541df326e563d9706f9ee033dcb10a5fee9c7da",
@@ -13853,7 +13865,7 @@
     "bake/surface/ridge_lips.py": "90f1ca8ebf55df64d3529757ea5b2cf069e440db8d8f8fd3ccba02016b608a82",
     "bake/surface/road_surfaces.py": "e1613cdb747f765d86a773ecb40bd01ab2beeb16e60c376a7761facc1e4c5c43",
     "bake/surface/surface_bake.py": "7592fc0b6b870d168a7d62262d306420ab49065f7c976ebf4cab9088b7167d8c",
-    "bake/surface/surface_blades.py": "ab148a2b934261b55cb81139a3d673e10bff6b2f9fedc521863be36bbdf7003e",
+    "bake/surface/surface_blades.py": "c78bbcc8d89d03c9028224e5558d29a3dbbab21e3c1c1edbeccd13ceae94c68d",
     "bake/surface/surface_borders.py": "67a9a2232a8b1a7f327fafb6174a1b631b93784d5689cd6647180fe140ef9a32",
     "bake/surface/surface_corridors.py": "f92cf5820434d5072ead0fb9eee733a809bb29dda79120cddf3ed159bd4fc00f",
     "bake/surface/surface_cuts.py": "88d99f26e072c3f4017bbccf2e88b5ac4be6a7e6b2eca4601e9f8230ea581f4e",
@@ -13964,6 +13976,19 @@
     "data/folk_sizes.json": "1196541fd804d9dd6291cf3b64951de27cf5401b0bb67b637b6a46295602d8cc",
     "data/items/room_objects.json": "0b368d26e715cc8e15ad9a607deb027c3ccc90adc9e7d970d583295d477b6ec5",
     "data/model_doors.json": "551e5eda1450de4e59de6abe6dcfced67d7bde774db513b3f35dc432b1c96906",
+    "data/overlays/drafts/misty-block-outdoor-grown.json": "dab9ff1a3ea9d0c11544a1859f4aa1c71b844133e510da805ec494ea46c8df48",
+    "data/overlays/drafts/misty-block-outdoor-today-hand.json": "fa8e0f771e312b0975606fa5a966895f6119a675693982c5c42065d0cd246f07",
+    "data/overlays/drafts/place-readings-2.json": "18dc1303f73785974d3c4c7fea45ea6bc6f7f8ad10dd34ce2e0d8df418864e36",
+    "data/overlays/drafts/place-readings.json": "b0b412fe6f610d8586228b1ba51cbc3749b34cf6aef4488c544fccdd01455acb",
+    "data/overlays/drafts/place-readings/alley-13448803.json": "c2629bef0cde2d50dec84c2804617451d62b940e95f36b975981458bf3d3f8eb",
+    "data/overlays/drafts/place-readings/burned-forest-4862538.json": "cd382e376773e5d6763706b9c755e0c246b622d2eeafe828165807765a28dabc",
+    "data/overlays/drafts/place-readings/lost-in-a-blizzard-778446.json": "ad90a1b57365f30f7f645f55c4a9d4a9cf968d7862556bac45f09c054174c287",
+    "data/overlays/drafts/place-readings/mine-entrance-6255226.json": "11166c83b4b37a48b74717f014ce6fe9013d1bc6dc0dd5e53d72326deb5b3624",
+    "data/overlays/drafts/place-readings/natural-cavern-2486918.json": "84f2212a70b89baaaf1c58a5e7c4bede55428dc85ef4a73090a9aee8d2524541",
+    "data/overlays/drafts/place-readings/path-on-the-slope-of-the-misty-mountains-471018.json": "4db1b2ded7789f825693321649b7690b56dbe6d174bffb254f56c4dafc65729f",
+    "data/overlays/drafts/place-readings/sloping-corridor-11747211.json": "d4f1d15d971d2f4e8b31f7364272af8885555acf4348c99f7130de2b2383a4df",
+    "data/overlays/drafts/place-readings/the-grey-tiled-tunnel-1003782.json": "dca966b90212a100b4ec064976c6a5909eba537577938988a44baeb295e0c779",
+    "data/overlays/drafts/place-readings/unqalome-chasm-7103648.json": "78fde10a3cf703a2a9c30ec92bae3573846187206b99cfddfd4ce2a1fd1ea450",
     "data/overlays/gems_hand.json": "e47ff8f3df3561b4f2db5ad2b5c93c583f965102a3721d2a4edd9833050581c0",
     "data/overlays/heights_hand.json": "94db99fb512a761400b70ac8cbfb50a0e005624f1a42911cd6ec73b18438163d",
     "data/overlays/instances_hand.json": "61204eb1c632cfc3cf3895f17541df326e563d9706f9ee033dcb10a5fee9c7da",
@@ -24453,9 +24478,6 @@
     "bake/shared/grid.py": "69608d1f7ed0f2b8d9bcdbb382820999486a3e23cb6db9b9c139aa9c9a17eed9",
     "bake/shared/hand_layer_files.py": "0d51aa38c255848722a40c57e1f624ddc9843817277e5d28b46562327c67a5d7",
     "bake/shared/lexicon.py": "4f48a380a4ff0f7ad467522cd8ee94acb5661419dd13ee9b429450ead62eafd5",
-    "bake/shared/mountain_kernels.cpp": "f32a32bdd94706115c18d949ed54954b0fe35723c0740d4ade1b407c0811dc89",
-    "bake/shared/native.py": "bb6a72c8e17ea47574bed3ef3f65b83a8c9c97fddddba2a10f4d2fba10d1e87d",
-    "bake/shared/native_cache.py": "7d5a0b05adfc5bdb862f14ccd8aea3ee6ad2e48ee02a66a3a1d5ce60fcab6877",
     "bake/shared/noise.py": "19e267c86b022bc03c7cdced9469563b7c023774d8c59ee07c1bedf426904945",
     "bake/shared/piece_runner.py": "8cca634d0a0b04860b92e2c0761ac6dbd423817dfae5d66bb5871ff99d1db28e",
     "bake/shared/rect_index.py": "d478fc13f29a5a94256f0853cab15db5313e5212af411fb92a5036ed5d664e76",
@@ -24490,7 +24512,6 @@
     "python interpreter": "3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810] 2.5.5"
    },
    "data": {
-    "bake/shared/mountain_kernels.cpp": "f32a32bdd94706115c18d949ed54954b0fe35723c0740d4ade1b407c0811dc89",
     "data/folk_sizes.json": "1196541fd804d9dd6291cf3b64951de27cf5401b0bb67b637b6a46295602d8cc",
     "data/overlays/land_hand.json": "3db1a866c43afd5fc7be0d5b1b58e415c08ee1e39edc23a8bef5105a84259cc5",
     "data/props/imported_pieces.json": "a9abb9e35b506addf98909e5f2cdc3bc44e7f91b797bc57e51f3c42d1cc6135c",
@@ -27943,7 +27964,7 @@
   "data/world/terrain_facts_hand.json": "bad202687d62716f7933bbd61eeab91d82265948d7e4313752eeed454fdebf64",
   "data/world_overlay.json": "falls:9767137e9f1ab29c0c3f5860ccaa418298d9fbee09e29daef177063bc7f4b948"
  },
- "key": "25a724d9673b9df0cf039ceca983b1db084b104bc6474903ae9ae54ea54cc229",
+ "key": "e841e4dcb8c352661754338408a0c915e48815acf65a96cde9f333a8b7086dd0",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -27959,7 +27980,7 @@
   },
   "corridors.bin": {
    "bytes": 2454806,
-   "sha256": "5d8084bd04a7bd57055157e5ed1082393f6af73a460c80aec1ecef3aeb8a9756"
+   "sha256": "34000b33e7e66f29635f15c307f0d9a94f263d42e8ff5e27d925968fd18b3db8"
   },
   "cover.bin": {
    "bytes": 196832,
@@ -27986,8 +28007,8 @@
    "sha256": "8eaea2afdbd69c01f1447dc10ad7a57530546e70f300905617f2303b96c5f283"
   },
   "far_levels.0.bin": {
-   "bytes": 37648515,
-   "sha256": "a555065b2b423c562ef099c88c52125baf2b9699bebca83a86cc9d4a2d69a731"
+   "bytes": 37648518,
+   "sha256": "1c2fd3a583636ed66b0da54f01c0ce23c9936ebd511d66d4e4cedad451a51c85"
   },
   "far_levels.1.bin": {
    "bytes": 24,
@@ -28007,7 +28028,7 @@
   },
   "found_land.json": {
    "bytes": 182005,
-   "sha256": "946305a1f0a8ebffe6731373b80d2d0b417f8c62f1f0c4c53deedac2406195a2"
+   "sha256": "03416695d2280d4715c636d06fa7a2717211940a2f15a3aa75f8a156c426bc8c"
   },
   "frame_land.bin": {
    "bytes": 136785,
@@ -28038,12 +28059,12 @@
    "sha256": "7e10dd051cdb43f39857234a22c27610bc26f1c5d94d53018f4b22eb453f42b9"
   },
   "height.bin": {
-   "bytes": 3713129,
-   "sha256": "7e9f2f6a438cbde29ce00a163af3a0e53b258c65d47d0f5983e745d79d232167"
+   "bytes": 3713131,
+   "sha256": "59da21f37b8a42c4642cb6da7805991d3185f56ecbfa8aa64aacc347d97c1cb5"
   },
   "height_fine.bin": {
-   "bytes": 52356210,
-   "sha256": "4fcd977add92280d718664c3519c8569c8675ac27566b61f04662f1cf902d51d"
+   "bytes": 52356202,
+   "sha256": "cc264d4a0eb4334d9941991b3d500bef7e56ec6de0d65e5a2a3830b9d32df70e"
   },
   "heights.json": {
    "bytes": 4319735,
@@ -28066,8 +28087,8 @@
    "sha256": "55f534d4a9509b218961a1cfd739deb45a43efee7800d32f00a507a0460ef444"
   },
   "layout.var": {
-   "bytes": 15721397,
-   "sha256": "abad4c8660f220780ab142604ae554c429736cc9ca53d67d0ac3f4f00b9d32ef"
+   "bytes": 15721402,
+   "sha256": "a5c3be2afbec905e58fc0cca131b9c8ef62b686422d529dcf66583a898b374ce"
   },
   "ledges.json": {
    "bytes": 49545,
@@ -28098,8 +28119,8 @@
    "sha256": "b062d0c05699ea8e86606cd59335bd29f69d9334635399000f2cd7a7275bd72f"
   },
   "overlay.var": {
-   "bytes": 9536117,
-   "sha256": "10e5f60f56ec0ee7a6f78ac66f60109fa75a8ada7d6f85ac6eeae906db1c3c20"
+   "bytes": 9536116,
+   "sha256": "80388ce3e068c1b731d925f18e57f6f475a2691f6eab9e24ec65b18429c32688"
   },
   "paint.bin": {
    "bytes": 2739597,
@@ -28123,7 +28144,7 @@
   },
   "planes_faces.json": {
    "bytes": 791345,
-   "sha256": "a3ee758be0d8d6d02a4423b8412499608f3531dac8b118c76c8e260e3c93f91e"
+   "sha256": "318f5d6e01f9b4efe3951d54cbe9a64185d45fe70b45a7fa34fa725de006e1d2"
   },
   "play_zones.json": {
    "bytes": 1107725,
@@ -28139,7 +28160,7 @@
   },
   "rock.bin": {
    "bytes": 978446,
-   "sha256": "dcb809c8d5742e23ea4bc316f1af0657af5f6c04fd1fe435b65f284ab71bef10"
+   "sha256": "52a02a751322d049d031d8ffd56fd3f130be393ec64d5ff8b858a9c87d3669eb"
   },
   "room_floors.json": {
    "bytes": 39257,
@@ -28158,8 +28179,8 @@
    "sha256": "ab82cb40e39c847667c31a27085fa80eab33191763843069fe1ba6d2eb817d58"
   },
   "room_tiles.bin": {
-   "bytes": 28815148,
-   "sha256": "8efe4c6b073f8a9f1d9a0346bca4c9a98b0235bfc3539d0e922644a68c8f5a38"
+   "bytes": 28815141,
+   "sha256": "397bba519b0b56752426b44b42da30909e6dd734a51ff3cb51b83f9423ee7c98"
   },
   "rooms.json.gz": {
    "bytes": 13016302,
@@ -28191,15 +28212,15 @@
   },
   "side_kinds.json": {
    "bytes": 2986106,
-   "sha256": "25927862afe87ca3a120a80ad6c9ae562cfdc64c49a1e8d4eaad6f50fa5318f9"
+   "sha256": "604ee69a06f6de0b0248f114fd1de97983a655d4c3e0d1479949b849d3633e85"
   },
   "side_land.json": {
    "bytes": 4360,
    "sha256": "8f221e1854c91d63cb0d5f89f4842a4d9bbd24e8083fcf5654eee48940839500"
   },
   "side_pieces.bin": {
-   "bytes": 11181651,
-   "sha256": "d9359eb8bf258276129c0d4625dc0eccca964d720b37a95eb64cf67288fa00bf"
+   "bytes": 11181657,
+   "sha256": "d2115ed995ffa7f8f98203f8f041628209293e3a1ec28acb6fee66bb975cc130"
   },
   "side_probes.json": {
    "bytes": 451349,
@@ -28219,7 +28240,7 @@
   },
   "steps.json": {
    "bytes": 81984,
-   "sha256": "6d5171a47f712258af2ffe3825e19cbc3cd71ac8f669ece90d9b1b444eaa3265"
+   "sha256": "f1ea584ffbaed817e3abc275b7a435056d7a3f57ee62a31e0f7ce337c102cefe"
   },
   "surface.json": {
    "bytes": 9073543,
@@ -28263,11 +28284,11 @@
   },
   "world.json": {
    "bytes": 3000711,
-   "sha256": "90049166f9d03819b37699c9b595e7072f8508fe85f3713d7303ebec1a8ac5c7"
+   "sha256": "0a62617bd3d8f171686b2f31c8913e3536a47362b1cb36313b57700c3c941f51"
   },
   "world.var": {
-   "bytes": 239237,
-   "sha256": "c1c14f84da80924798a17c69993e5d28618937a4d92c2242acb853fb18ab72b2"
+   "bytes": 239239,
+   "sha256": "bf336acfb6339459d855198b7ffb31bf38aa96724bac18797e3d425e28cd2ad3"
   }
  },
  "schema": 1,
