@@ -460,45 +460,47 @@ def mound_lift(u, v, top, crag, key, half, clear=None):
 
 KNOLL_RIM = 1.0
 KNOLL_MIDDLE = 0.5
-KNOLL_CROWN = 0.6
 KNOLL_STEEP = 1.4
 KNOLL_FACE = 0.5
 KNOLL_WARP = 0.2
+KNOLL_RISE = 1.2
+KNOLL_BUMPS = 0.12
+KNOLL_BUMP_SIZE = 5.0
 
 
-def knoll_skirt(full):
-    """Units over which a knoll's crest `full` units over the floor falls to the floor at KNOLL_STEEP (a cosine's steepest is pi/2 its mean):
-    the least run a natural grade needs (knoll_lift())."""
-    return math.pi / 2.0 * float(full) / KNOLL_STEEP
+def knoll_reach(full, radius):
+    """Units from a hill's middle to its foot: its dome (knoll_lift()) KNOLL_RISE times `full` high still stands `full` high `radius` out."""
+    return float(radius) / math.sqrt(1.0 - math.sqrt(1.0 / KNOLL_RISE))
 
 
 def knoll_lift(u, v, top, crag, key, half):
-    """The small natural hill a hillside way is set into on flat land (FEAT.305, option 2; MAPEDIT.574, the user on 12836 S: "There got to
-    be a hill, at least small one"; on 118877 E: "still too massive"), over points `u` (units before the pocket's front, behind it negative)
-    and `v` (across): (height over the floor, weight 1). Its crest is round about a middle KNOLL_MIDDLE behind the pocket's front, just wide
-    enough to hold the pocket's walls (POCKET_DEPTH and one row behind, the frame's `half` and KNOLL_RIM either side, the flank rows at
-    least) at `top` (the walls' height: the frame's own top under the land)
-    and `crag` more, its middle KNOLL_CROWN higher; outside it the land falls along the ray from its middle by a cosine over knoll_skirt()
-    (each direction lengthened by its own KNOLL_WARP noise: no circle, no straight side), before the face over KNOLL_FACE of that (the
-    opening's own face), and on below the floor at KNOLL_STEEP (the land round it built up, never cut; a hollow beside is not filled
-    wide). No stamp under it, no terrace face over
-    it: the whole hill. Pure."""
+    """The natural hill a cave's way is set into on flat land where the cell beyond is free (ADR 0401; FIX.1173; MAPEDIT.574, the user on
+    12836 S: "There got to be a hill, at least small one"), over points `u` (units before the pocket's front, behind it negative) and `v`
+    (across): (height over the floor, weight 1). A dome, KNOLL_RISE times the walls' height `top` at its middle KNOLL_MIDDLE behind the
+    pocket's front, falling as (1 - r^2)^2: a round crown, a concave foot and no level top or straight flank anywhere (the FEAT.305 knoll
+    read as a trapezoid block: a level crest at the walls' height and a cosine skirt); wide enough (knoll_reach()) that the walls stand
+    their full height round the pocket (the frame's `half` and KNOLL_RIM either side, POCKET_DEPTH and a row behind). Its foot wanders by
+    KNOLL_WARP noise by direction, broad KNOLL_BUMPS swell and sink its flanks and `crag` breaks its crown; before the face (u > 0) it
+    falls KNOLL_FACE as far. Past its foot the land is left as it is (negative). Pure."""
     sa, sb = seed_of(key)
     wa = max(float(half) + KNOLL_RIM, POCKET_HALF + ALONG_STEP)
     back = POCKET_DEPTH + ALONG_STEP
     radius = math.hypot(wa, max(KNOLL_MIDDLE, back - KNOLL_MIDDLE)) + EDGE
-    du = u + KNOLL_MIDDLE
-    ray = np.hypot(du, v)
-    r = ray / radius
-    outside = np.maximum(ray - radius, 0.0)
     full = float(top) + 2.0 * TOLERANCE
+    peak = KNOLL_RISE * full
+    du = u + KNOLL_MIDDLE
     angle = np.arctan2(v, du)
     warp = 1.0 + KNOLL_WARP * value_noise(np.cos(angle) * 1.7 + sa, np.sin(angle) * 1.7 + sb)
-    run = knoll_skirt(full) * warp * np.where(u > 0.0, KNOLL_FACE, 1.0)
-    t = np.clip(outside / run, 0.0, 1.0)
-    crest = full + KNOLL_CROWN * np.clip(1.0 - r ** 2, 0.0, 1.0) + crag * value_noise(u / 3.0 + sb + 5.0, v / 3.0 + sa)
-    height = np.where(r <= 1.0, crest, full * 0.5 * (1.0 + np.cos(np.pi * t)))
-    height = np.where(t >= 1.0, -KNOLL_STEEP * np.maximum(outside - run, 0.0), height)
+    reach = knoll_reach(full, radius) * warp
+    ray = np.hypot(np.where(u > 0.0, du / KNOLL_FACE, du), v)
+    r = np.clip(ray / reach, 0.0, 1.0)
+    dome = (1.0 - r * r) ** 2
+    bumps = KNOLL_BUMPS * (value_noise(u / KNOLL_BUMP_SIZE + sb + 2.3, v / KNOLL_BUMP_SIZE + sa + 7.1) - 0.5) * 2.0
+    near = ray <= radius
+    height = peak * dome * (1.0 + np.where(near, np.maximum(bumps, 0.0), bumps) * (1.0 - dome))
+    height = height + crag * value_noise(u / 3.0 + sb + 5.0, v / 3.0 + sa) * dome
+    height = np.where(near, np.maximum(height, full), height)
+    height = np.where(ray >= reach, -KNOLL_STEEP * (ray - reach), height)
     return height, np.ones(np.shape(height))
 
 
@@ -1141,7 +1143,7 @@ def digest_of(m, plate, win, box, before, keep, stands, walks, band, parts, roof
     from bake.shared.piece_digest import digest
     return digest(m, plate, win, box, before, keep, [(mask, float(med), bool(own)) for mask, med, own in stands], walks, bool(band),
                   {k: parts[k] for k in sorted(parts)}, roof, part_, others, bool(banked), shut, float(floor), wet, row,
-                  _frames_bytes(), bool(mouth_relief.HILLS_ON_FLAT))
+                  _frames_bytes())
 
 
 @code_ran.memo(1)
@@ -1254,13 +1256,10 @@ class _Laying:
                 return out
         m_before = dict(m)
         first = not banked and mouth_relief.hill_first(m, plate, before, win, box)
-        hill = first and mouth_relief.HILLS_ON_FLAT
-        if first and not hill:
+        if first and band:
             new, bits, footprint, row = None, None, None, mouth_relief.unlaid_row(row)
-        elif hill:
-            new, bits, row, footprint = lay(dict(m, value="hump", hill=True), plate, fine[j0:j1, i0:i1], win, box, keep, stands, walks, False, parts,
-                                            roof[j0:j1, i0:i1], part_, others)
-            row["hill"] = True
+        elif first:
+            new, bits, row, footprint = self.hill(m, plate, win, box, keep, stands, walks, parts, part_, others)
         elif banked:
             new, bits, row, footprint = lay_bank(m, plate, fine[j0:j1, i0:i1], win, box, keep, stands, w_, roof[j0:j1, i0:i1], part_)
             if m.get("up") and "skipped" not in row and (new is None or "seat" not in row):
@@ -1273,16 +1272,19 @@ class _Laying:
         rise = mouth_relief.rise_of(new, before, door_floor(plate)) if new is not None else 0.0
         flat = not first and new is not None and "unlaid" not in row and m["value"] in RAISING and not shut and \
             mouth_relief.alone_at(m, plate, before, win, box, rise)
-        if not first and mouth_relief.HILLS_ON_FLAT and m["value"] in RAISING and not shut and mouth_relief.hillside(m) \
-                and (flat or (band and row.get("unlaid") == UNLAID["tear"])):
-            new, bits, row, footprint = lay(dict(m, value="hump", hill=True), plate, fine[j0:j1, i0:i1], win, box, keep, stands, walks, False, parts,
-                                            roof[j0:j1, i0:i1], part_, others)
-            row["hill"] = True
+        if flat and not band:
+            new, bits, row, footprint = self.hill(m, plate, win, box, keep, stands, walks, parts, part_, others)
         elif flat:
             new, row = None, mouth_relief.unlaid_row(row)
         touched = None if np.array_equal(fine[j0:j1, i0:i1], before, equal_nan=True) else fine[j0:j1, i0:i1].copy()
         out["payload"] = (new, bits, row, footprint, others, touched, {k: v for k, v in m.items() if k not in m_before or v is not m_before[k]})
         return out
+
+    def hill(self, m, plate, win, box, keep, stands, walks, parts, part_, others):
+        j0, j1, i0, i1 = win
+        new, bits, row, footprint = lay(dict(m, value="hump", hill=True), plate, self.fine[j0:j1, i0:i1], win, box, keep, stands, walks,
+                                        False, parts, self.roof[j0:j1, i0:i1], part_, others)
+        return new, bits, dict(row, hill=True), footprint
 
     def commit(self, m, out):
         row = out["row"]
