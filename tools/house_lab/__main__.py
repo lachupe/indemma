@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from tools.house_lab import checks, plan, town, town_dump
+from tools.house_lab import checks, plan, scale, town, town_dump
 
 
 def _variants(items: list[str]) -> dict[str, str]:
@@ -47,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "dump":
         doc = plan.build(table[args.fixture], args.heading, _variants(args.variant), not args.no_detail, args.door_state)
+        doc["door_foot"] = list(scale.door_foot(doc))
         text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
         if args.out:
             with open(args.out, "w", encoding="utf-8") as handle:

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from tools.house_lab import plan, town
+from tools.house_lab import plan, scale, town
 
 SCHEMA = "house-lab-town-1"
 KEEP = ("key", "shape", "size", "apex", "role", "material", "group", "origin", "yaw", "pitch", "roll")
@@ -8,16 +8,6 @@ KEEP = ("key", "shape", "size", "apex", "role", "material", "group", "origin", "
 
 def _place(p: dict) -> dict:
     return {k: p[k] for k in KEEP if k in p}
-
-
-def _door_foot(doc: dict) -> list[float]:
-    for d in doc["doors"]:
-        if d.get("exterior"):
-            return list(d["foot"])
-    for m in doc["markers"]:
-        if m["key"] == "pivot":
-            return list(m["at"])
-    return [0.0, 0.0, 0.0]
 
 
 def _house(t: town.Town, h: town.House) -> dict:
@@ -31,7 +21,7 @@ def _house(t: town.Town, h: town.House) -> dict:
         "party": list(h.party), "hidden": list(h.hidden), "rows": list(h.rows),
         "outer": h.street not in street_keys, "real": h.fixture is not None, "fixture": fixture.key,
         "origin": [float(h.at[0] + fixture.pivot[0]), 0.0, float(h.at[1] + fixture.pivot[1])],
-        "door_foot": _door_foot(doc),
+        "door_foot": list(scale.door_foot(doc)),
         "placements": [_place(p) for p in doc["placements"]],
         "markers": [{"key": m["key"], "kind": m["kind"], "at": m["at"], **({"yaw": m["yaw"]} if "yaw" in m else {})}
                     for m in doc["markers"]],

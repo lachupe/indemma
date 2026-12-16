@@ -54,16 +54,7 @@ static func load_dump(path: String) -> Dictionary:
 
 
 static func door_foot(doc: Dictionary) -> Vector3:
-	if doc.has("door_foot"):
-		return vec(doc["door_foot"])
-	for entry: Variant in doc["doors"] as Array:
-		var d: Dictionary = entry as Dictionary
-		if bool(d.get("exterior", false)):
-			return vec(d["foot"])
-	for entry: Variant in doc["markers"] as Array:
-		if str((entry as Dictionary)["key"]) == "pivot":
-			return vec((entry as Dictionary)["at"])
-	return Vector3.ZERO
+	return vec(doc["door_foot"])
 
 
 static func colour_of(role: String, kind: String, clean: bool) -> Color:
