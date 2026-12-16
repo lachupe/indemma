@@ -54,6 +54,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import task_index  # noqa: E402
+from bake.shared import code_ran  # noqa: E402
 
 TEMPLATE = ROOT / "tools/accept/page.html"
 VERDICTS = ("done", "broken", "skip")
@@ -118,22 +119,21 @@ def ticket_room(text: str) -> tuple[str, str]:
     return sample_room(text)
 
 
-_MAP_NAMES: tuple = (None, {})
+@code_ran.memo(1, key=lambda seed: id(seed))
+def seed_names(seed) -> dict[str, str]:
+    return {str(room.id): room.first("name", "") for room in seed.rooms}
 
 
 def map_names() -> dict[str, str]:
     """{room id: name} of the shipped map, read again only when its files change; {} where the map cannot be read (then
     nothing is checked)."""
-    global _MAP_NAMES
     try:
         from bake.shared import map_seed
         from bake.shared.paths import map_path
         seed = map_seed.read_cached(map_path())
     except (OSError, ImportError, ValueError):
         return {}
-    if _MAP_NAMES[0] is not seed:
-        _MAP_NAMES = (seed, {str(room.id): room.first("name", "") for room in seed.rooms})
-    return _MAP_NAMES[1]
+    return seed_names(seed)
 
 
 def is_room(room: str, name: str, names: dict[str, str] | None = None) -> bool:

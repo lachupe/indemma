@@ -11,7 +11,6 @@ import hashlib
 import html
 import http.server
 import ipaddress
-import itertools
 import json
 import re
 import secrets
@@ -1317,13 +1316,19 @@ class Source:
         self.lock = threading.Lock()
         self.building = threading.Lock()
         self.rendering = threading.Lock()
-        self.versions = itertools.count()
-        self.version = next(self.versions)
+        self.version = 0
         self.board: tuple[datetime.datetime, dict] | None = None
         self.lived: tuple[datetime.datetime, dict] | None = None
         self.made: dict[bool, tuple[datetime.datetime, str]] = {}
 
     def current(self, now: datetime.datetime, force: bool = False) -> dict:
+        return self.versioned(now, force)[0]
+
+    def refresh(self) -> None:
+        with self.building:
+            self.lived = None
+
+    def versioned(self, now: datetime.datetime, force: bool = False) -> tuple[dict, int]:
         with self.building:
             if force or not self.board or (now - self.board[0]).total_seconds() >= self.fresh:
                 self.board = (now, self.collect())
@@ -1344,7 +1349,8 @@ class Source:
                         except (ValueError, OSError):
                             data["notes"] = [*data.get("notes", []), "Worker ledger unavailable. Check the service."]
                 self.lived = (now, data)
-            return self.lived[1]
+            with self.lock:
+                return self.lived[1], self.version
 
     def run_report(self, ident: str) -> bytes | None:
         if not self.run_folder or not status_runs.RUN.fullmatch(ident):
@@ -1355,10 +1361,10 @@ class Source:
 
     def text(self, force: bool = False, paused: bool = False) -> str:
         now = status_store.now()
-        board = self.current(now, force)
+        board, version = self.versioned(now, force)
         with self.rendering:
             with self.lock:
-                cached, version, made, extra = self.made.get(paused), self.version, self.made, list(self.extra)
+                cached, made, extra = self.made.get(paused), self.made, list(self.extra)
             if cached and (now - cached[0]).total_seconds() < self.quick:
                 return cached[1]
             if extra:
@@ -1381,7 +1387,9 @@ class Source:
         return event
 
     def forget(self) -> None:
-        self.made, self.version = {}, next(self.versions)
+        with self.lock:
+            self.made = {}
+            self.version += 1
 
     def collected(self) -> dict:
         if not self.board:
@@ -1394,7 +1402,7 @@ class Source:
             return [*events, *self.extra]
 
     def workers(self, data: dict) -> tuple[int, str]:
-        self.lived = None
+        self.refresh()
         board = self.current(status_store.now())
         if "workers" not in board:
             return 403, "Use the local worker service"
@@ -1402,14 +1410,14 @@ class Source:
             result = status_workers.control(data, board)
         except (OSError, ValueError):
             return 503, "Worker ledger unavailable"
-        self.lived = None
+        self.refresh()
         return result
 
     def work(self, data: dict) -> tuple[int, str]:
         return status_work.apply(self.current(status_store.now()), data, self.write)
 
     def alert(self, data: dict) -> tuple[int, str]:
-        self.lived = None
+        self.refresh()
         return status_board.respond_to_alert(self.current(status_store.now()), data, self.write)
 
     def unread(self) -> frozenset:

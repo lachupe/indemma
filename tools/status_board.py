@@ -20,6 +20,7 @@ import status_reconcile
 import status_runtime
 import task_index  # noqa: E402
 import verify_tickets  # noqa: E402
+from bake.shared import code_ran  # noqa: E402
 
 KINDS = {"mapedit": "map edits", "fix": "fixes", "feature": "features", "perf": "perf"}
 COLUMNS = ["open", *task_index.STAGES, "closed"]
@@ -519,22 +520,15 @@ def topic_aliases(listed: list[dict]) -> dict[str, str]:
     return {name[:-6]: name for name in names if name.endswith(" track") and name[:-6] not in names}
 
 
-_SESSIONS: tuple = ((), [])
-
-
 def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
-    global _SESSIONS
-    inputs = (board["events"], board["records"], board["machines"])
-    key = (*(len(part) for part in inputs), board.get("goals", ""), now)
-    held, found = _SESSIONS
-    if held and all(a is b for a, b in zip(held[0], inputs)) and held[1] == key:
-        return found
-    found = board_sessions(board, now)
-    _SESSIONS = ((inputs, key), found)
-    return found
+    return board_sessions(board["events"], board["records"], board["machines"], board.get("goals", ""), now)
 
 
-def board_sessions(board: dict, now: datetime.datetime) -> list[dict]:
+@code_ran.memo(4, key=lambda events, records, machines, goals, now: (
+    id(events), len(events), id(records), len(records), id(machines), len(machines), goals, now))
+def board_sessions(events: list[dict], records: list[dict], machines: list[dict], goals: str,
+                   now: datetime.datetime) -> list[dict]:
+    board = {"events": events, "records": records, "machines": machines, "goals": goals}
     hello, last, noted = topics_of(board["events"]), {}, {}
     by_branch = slices(board["events"])
     for event in board["events"]:
