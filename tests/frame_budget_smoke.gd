@@ -1,6 +1,23 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const Clutter = preload("res://src/runtime/world/cover_clutter.gd")
+const StreamTurns = preload("res://src/runtime/core/stream_turns.gd")
+
+class ColdLand extends Node:
+	var surface := preload("res://src/shared/map/world_surface.gd").new()
+
+class Exhausted extends FrameBudget:
+	var waiting: Array[StringName] = []
+
+	func yield_scenery() -> bool:
+		return true
+
+	func take(owner: StringName, priority: int = -1) -> int:
+		if priority >= 0:
+			waiting.append(owner)
+		return 0
+
 var failed: bool = false
 var folder: String = "user://frame-budget-smoke-%d" % OS.get_process_id()
 
@@ -11,6 +28,8 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	await check_slice()
 	check_turns()
+	check_overrun_turn()
+	check_ground_cover_turns()
 	check_adaptive_play()
 	check_quiet_budget()
 	await check_text_turn()
@@ -36,7 +55,7 @@ func fresh() -> FrameBudget:
 	return budget
 
 func check_turns() -> void:
-	var turns := preload("res://src/runtime/core/stream_turns.gd").new()
+	var turns := StreamTurns.new()
 	var queues: Array[StringName] = [&"kit.swap", &"distant", &"fill", &"land.ring0", &"fill.warm"]
 	var priorities: Array[int] = [1, 3, 0, 1, 4]
 	var grants: Dictionary[StringName, int] = {}
@@ -72,6 +91,51 @@ func check_turns() -> void:
 	var report: Dictionary = turns.take_stats()
 	check(report.wait_frames > 0 and report.stream_over_us == 1100, "report wait and peak overrun independently")
 	check(turns.take_stats().wait_frames == 0 and turns.take_stats().stream_over_us == 0, "reset scheduling peaks after sampling")
+
+func check_overrun_turn() -> void:
+	var turns := StreamTurns.new()
+	turns.advance(0)
+	turns.offer(&"near", 1, 0)
+	turns.advance(1)
+	check(turns.offer(&"batch", 1, 8000) == 7000, "ordinary turns share the allowance")
+	check(turns.offer(&"near", 1, 0) == 0, "an earlier overrun can exhaust the allowance")
+	turns.advance(2)
+	check(turns.offer(&"batch", 1, 8000) == 0 and turns.offer(&"ahead", -1, 8000) == 0, "a missed turn goes before another batch or speculative work")
+	check(turns.offer(&"body", MapWindow.PRIORITY_BODY_ROOM, 8000) == 7000, "body work keeps its normal priority")
+	check(turns.offer(&"near", 1, 2200) == 2200 and turns.offer(&"ahead", -1, 1800) == 1800, "the owner sees only real headroom and releases unused time")
+	turns.advance(3)
+	check(turns.offer(&"batch", 1, 0) == 0, "zero headroom admits no work")
+	turns.advance(4)
+	check(turns.offer(&"early", 1, 8000) == 0 and turns.offer(&"batch", 1, 0) == 0, "an elapsed deadline still wins on a protected turn")
+	turns.advance(5)
+	check(turns.offer(&"early", 1, 8000) == 8000, "a repeatedly blocked turn yields its place to another denied queue")
+	check(turns.take_stats().wait_frames == 3, "rotating a blocked turn preserves the full wait measurement")
+
+func check_ground_cover_turns() -> void:
+	var window := MapWindow.new()
+	window.catalogue = MapCatalogue.new()
+	var land := ColdLand.new()
+	window.add_child(land)
+	window.surround.terrain = land
+	var denied := Exhausted.new()
+	window.take_budget(denied)
+	for layer: Node in window.get_children():
+		if layer is Clutter:
+			(layer as Clutter).process_frame_work()
+	check(denied.waiting.is_empty(), "unloaded terrain reserves no ground cover work")
+	land.surface.loaded = true
+	land.surface.cover_cells.append(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))
+	for layer: Node in window.get_children():
+		if layer is Clutter:
+			(layer as Clutter).process_frame_work()
+	check(denied.waiting.size() == 2 and denied.waiting[0] != denied.waiting[1], "grass and cover can each reserve a first turn even when gameplay used the whole allowance")
+	denied.waiting.clear()
+	window.details_shown = false
+	for layer: Node in window.get_children():
+		if layer is Clutter:
+			(layer as Clutter).process_frame_work()
+	check(denied.waiting.is_empty(), "hidden ground cover holds no turn")
+	window.free()
 
 func check_slice() -> void:
 	var budget: FrameBudget = fresh()

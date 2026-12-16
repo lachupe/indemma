@@ -194,6 +194,11 @@ static func detail_changed(before: PackedByteArray, before_corner: Vector2i, aft
 	var held_after: bool = after.size() == side * side
 	if not held_before and not held_after:
 		return Rect2i()
+	if held_before and held_after and before_corner == after_corner:
+		var start: int = start_row * side
+		var stop: int = mini(start_row + rows, side) * side if rows >= 0 else before.size()
+		if before.slice(start, stop) == after.slice(start, stop):
+			return Rect2i()
 	if held_before and held_after and (absi(before_corner.x - after_corner.x) >= side or absi(before_corner.y - after_corner.y) >= side):
 		var lost: Rect2i = detail_changed(before, before_corner, PackedByteArray(), before_corner, side, start_row, rows)
 		var gained: Rect2i = detail_changed(PackedByteArray(), after_corner, after, after_corner, side, start_row, rows)

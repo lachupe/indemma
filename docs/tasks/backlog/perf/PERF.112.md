@@ -12,8 +12,8 @@ fast_check: "frame_budget_smoke and room_ladder_smoke with pressure and deadline
 deep_check: "Match pack and settings on the Bree arrival, recording text latency and missing detail"
 implementers: ["01a27600-f831-7392-80c3-94078c569be0"]
 stage: "gate"
-branch: "perf/112-quiet-budget"
-assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-15T23:47:26Z"}
+branch: "perf/112-side-turn"
+assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-16T00:51:47Z"}
 ---
 
 # PERF.112 — Share frame time fairly between loaded models, rooms and nearby terrain
@@ -168,3 +168,48 @@ on the older build. Both runs predate the final static slots in PERF.36.
 Check capped and uncapped states, exhaustion and priority changes in frame_budget_smoke.
 Exercise ordered completion and cancellation in room_ladder_smoke. Compare the same
 walk on the same pack after landing. Record time to visible detail and text delays.
+
+## Nearby walls and props, 2026-12-16
+
+The user asks why detail can be late while frames keep moving and why it still costs CPU
+and GPU time. Distinguish this case from a long draw stall. In the older warm laptop
+walk the first arrival sample had 68 rooms pending and no model reads queued or flying.
+These are whole-window counters. They cannot time an individual inn wall.
+
+On the current headless Bree route, nearby sides got no time on 22 of 70 selected walking
+frames. Room and model work could outlast a reservation. The side queue also enumerated
+the whole active frame before asking for a single missing tile, even with less than a
+millisecond to spend. Under ADR 0369, protect a missed turn from competing batches and
+query the baked tile index within reach. Preserve the body priority, player deadlines,
+visibility and storeys. Compare the same offline route and check exact tile parity.
+
+The user clarified that trees, grass and land can also arrive tens of seconds late even
+underfoot. Time the current room separately. On the unchanged client, the starting outdoor
+room's cover chunk attached after 17.350 s and grass after 18.717 s. Neither registered
+demand and both used the same settle label. Apply the same turn policy from the first
+request through worker collection, chunk delivery and model renewal. Keep indoor and
+idle layers out of the rotation.
+
+## Headless comparison, 2026-12-16
+
+The 30 FPS offline link probe used the laptop preset, no sends and a 23-step Bree walk.
+The initial wait was in unknown pacing, then clear while walking. In one unchanged run
+the starting room's first side tile took 24.161 s with a 33.3 ms median frame during
+selected turns. Of 523 selected turns before attachment, 291 exhausted the shared cap
+and another 222 lost their elapsed headroom. The symptom varied with host load.
+
+The broader paired run in `storage/perf/turns-1216` compared allbase and allnew before
+the final mask micro-optimization. First current-room side tile took 2.684 / 1.537 s,
+cover 17.350 / 1.870 s and grass 18.717 / 2.470 s. All starting cover chunks attached
+by 18.517 / 8.903 s and grass by 19.884 / 10.004 s. During movement through outdoor
+frames the current grass chunk was missing on 54/76 and 30/77 samples respectively.
+The largest gap between sampled land detail keys at the start was 7.033 / 3.367 s.
+The optional ring tile path was inactive. Current-room side tile misses while walking
+were 7/240 and 10/242 frames. Whole-route improvement is still unproven.
+
+The near lookup median fell from 608 to 28 us at 112 m across 250 locations.
+Checking the same 192-square mask in eight-row blocks fell from 175 to 22 us unchanged
+and 196 to 48 us with one changed texel. Keep timing advisory. The headless renderer
+reported dummy resource errors in both versions. These are scene and queue timings.
+Check actual visibility, tree and prop replacements, ground and text latency on a
+rendered laptop run. No reduction in GPU cost is claimed.

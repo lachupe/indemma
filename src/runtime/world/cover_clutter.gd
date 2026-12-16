@@ -6,7 +6,8 @@ const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const EAR_LENGTH: float = 0.16
 const EAR_WIDTH: float = 1.8
 const CHUNKS: Dictionary = {"cover": 2, "grass": 1}
-const SETTLE: StringName = &"cover.settle"
+const COVER: StringName = &"cover.settle"
+const GRASS: StringName = &"grass.settle"
 const POSES: StringName = &"cover_poses"
 const PLANS_AT_ONCE: int = 3
 const KEEP_MARGIN: float = 24.0
@@ -102,50 +103,59 @@ func process_frame_work() -> void:
 	if window == null or window.catalogue == null:
 		return
 	visible = shown and window.details_shown and window.active_frame == MapLayout.WORLD
-	if window.budget.yield_scenery():
+	var terrain: Object = window.surround.terrain
+	var surface: Object = terrain.get("surface") if visible and terrain != null else null
+	if surface != null and (not bool(surface.get("loaded")) or (surface.get("cover_cells") as Array).is_empty()):
+		surface = null
+	var focus: Vector2 = focus_point(window) if surface != null else Vector2.INF
+	var changed: bool = surface != null and (not is_same(surface, _surface) or window.origin != _origin or tier() != _tier)
+	var moving: bool = surface != null and focus.distance_to(_focus) > FOCUS_STEP
+	var needed: bool = surface != null and (changed or moving or building())
+	var owner: StringName = GRASS if layer == "grass" else COVER
+	var started: int = Time.get_ticks_usec()
+	var left: int = window.budget.take(owner, MapWindow.PRIORITY_FILL if needed else -1)
+	if left <= 0:
 		return
 	_jobs.poll(1 if window.budget.pacing.online else PLANS_AT_ONCE)
-	if not visible or not refresh(window):
-		return
-	var focus: Vector2 = focus_point(window)
-	if focus.distance_to(_focus) > FOCUS_STEP:
-		_focus = focus
-		seek(window)
-	ask(window)
-	var started: int = Time.get_ticks_usec()
-	var until: int = started + window.budget.take(SETTLE)
+	if visible and refresh(window, surface, changed):
+		if changed or moving:
+			_focus = focus
+			seek(window)
+		if not _wanted.is_empty() or not _stale.is_empty():
+			settle(window, started + left)
+		_frames += 1
+		if _frames % COUNT_FRAMES == 0:
+			count_shown(window)
+	window.budget.spent(owner, Time.get_ticks_usec() - started)
+
+func settle(window: MapWindow, until: int) -> void:
+	if not _wanted.is_empty():
+		ask(window, until)
 	for chunk: Vector2i in _wanted.duplicate():
 		if Time.get_ticks_usec() >= until:
 			break
 		if _plans.has(chunk) and build_chunk(window, chunk, until):
 			_wanted.erase(chunk)
 	renew_stale(until)
-	window.budget.spent(SETTLE, Time.get_ticks_usec() - started)
-	_frames += 1
-	if _frames % COUNT_FRAMES == 0:
-		count_shown(window)
 
-func refresh(window: MapWindow) -> bool:
-	var terrain: Object = window.surround.terrain
-	var surface: Object = terrain.get("surface") if terrain != null else null
-	if surface == null or not bool(surface.get("loaded")) or (surface.get("cover_cells") as Array).is_empty():
+func refresh(window: MapWindow, surface: Object, changed: bool) -> bool:
+	if surface == null:
 		if _surface != null:
 			clear_all()
 			_forget_source()
 		_surface = null
 		return false
-	var t: String = tier()
-	if not is_same(surface, _surface) or window.origin != _origin or t != _tier:
+	if changed:
 		clear_all()
 		if not is_same(surface, _surface):
 			_forget_source()
 		_surface = surface
 		_origin = window.origin
-		_tier = t
+		_tier = tier()
 		_focus = Vector2(INF, INF)
 	if _source == null and not _source_asked:
 		_source_asked = true
-		var country: Image = terrain.get("country") as Image
+		var country: Image = window.surround.terrain.get("country") as Image
 		_jobs.run(SOURCE, _jobs.stamp(SOURCE), CoverPlan.source_of.bind(surface.get("cover_cells"), str(surface.get("bake_dir")),
 			(surface.get("surface_info") as Dictionary).get("ground_field"), int(surface.get("west")), int(surface.get("north")),
 			surface.get("classes"), country, int(surface.get("width"))),
@@ -177,7 +187,7 @@ func focus_point(window: MapWindow) -> Vector2:
 	var here := Vector3.ZERO
 	if window.catalogue.rooms.has(window.current):
 		here = window.center(window.current)
-	return Vector2(here.x + _origin.x * Grid.SIZE, here.z - _origin.y * Grid.SIZE)
+	return Vector2(here.x + window.origin.x * Grid.SIZE, here.z - window.origin.y * Grid.SIZE)
 
 func seek(_window: MapWindow) -> void:
 	var size: int = chunk_size()
@@ -218,7 +228,7 @@ func family_of(key: String) -> String:
 		return "grass"
 	return "clump" if key.begins_with("clump|") else "model"
 
-func ask(window: MapWindow) -> void:
+func ask(window: MapWindow, until: int) -> void:
 	var running: int = 0
 	for chunk: Vector2i in _asked:
 		running += 0 if _plans.has(chunk) else 1
@@ -226,7 +236,7 @@ func ask(window: MapWindow) -> void:
 	var dial: Dictionary = dial_of(window)
 	var plan: Callable = CoverPlan.plan_grass_chunk if layer == "grass" else CoverPlan.plan_chunk
 	for chunk: Vector2i in _wanted:
-		if running >= PLANS_AT_ONCE:
+		if running >= PLANS_AT_ONCE or Time.get_ticks_usec() >= until:
 			return
 		if _asked.has(chunk):
 			continue
