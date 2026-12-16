@@ -1,0 +1,465 @@
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from fractions import Fraction
+
+from tools.house_lab import parts as P
+from tools.house_lab.wall_fit import Aperture, Diagnostic, End, aperture
+
+EPS = Fraction(1, 1000)
+DIRECTIONS = {0: "south", 90: "east", 180: "north", 270: "west"}
+STEP = {0: (1, 0), 90: (0, -1), 180: (-1, 0), 270: (0, 1)}
+
+
+@dataclass(frozen=True)
+class Room:
+    key: str
+    x0: Fraction
+    z0: Fraction
+    x1: Fraction
+    z1: Fraction
+    storey: int = 0
+    decorative: bool = False
+
+    def contains(self, x: Fraction, z: Fraction) -> bool:
+        return self.x0 < x < self.x1 and self.z0 < z < self.z1
+
+
+@dataclass(frozen=True)
+class Shared:
+    a: str
+    b: str
+    kind: str
+    at: Fraction | None = None
+    span: Fraction = P.q(4)
+    swing_into: str = ""
+    hinge: str = "low"
+    source: str = ""
+
+
+@dataclass(frozen=True)
+class Opening:
+    room: str
+    side: str
+    at: Fraction
+    kind: str
+    span: Fraction
+    source: str
+    hinge: str = "low"
+
+
+@dataclass(frozen=True)
+class Door:
+    source: str
+    swing: int
+    hinge: str
+    hidden: bool
+
+
+@dataclass(frozen=True)
+class Line:
+    name: str
+    start: tuple[Fraction, Fraction]
+    end: tuple[Fraction, Fraction]
+    storey: int
+    kind: str
+    rooms: tuple[str, ...]
+    shell: str
+    apertures: tuple[Aperture, ...]
+    doors: tuple[Door, ...]
+    ends: tuple[End, End]
+    keep: tuple[tuple[Fraction, Fraction, str], ...]
+    loop: int = -1
+
+    @property
+    def yaw(self) -> int:
+        dx, dz = self.end[0] - self.start[0], self.end[1] - self.start[1]
+        return round(math.degrees(math.atan2(-float(dz), float(dx)))) % 360
+
+    @property
+    def length(self) -> Fraction:
+        return abs(self.end[0] - self.start[0]) + abs(self.end[1] - self.start[1])
+
+    def along(self, x: Fraction, z: Fraction) -> Fraction:
+        return abs(x - self.start[0]) + abs(z - self.start[1])
+
+    def has(self, x: Fraction, z: Fraction) -> bool:
+        lo_x, hi_x = sorted((self.start[0], self.end[0]))
+        lo_z, hi_z = sorted((self.start[1], self.end[1]))
+        return lo_x <= x <= hi_x and lo_z <= z <= hi_z
+
+
+def _q(v) -> Fraction:
+    return P.q(v)
+
+
+def room(key: str, x0, z0, x1, z1, storey: int = 0, decorative: bool = False) -> Room:
+    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative)
+
+
+def _edges(r: Room) -> list[tuple[tuple[Fraction, Fraction], tuple[Fraction, Fraction], str]]:
+    return [((r.x0, r.z1), (r.x1, r.z1), "south"), ((r.x1, r.z1), (r.x1, r.z0), "east"),
+            ((r.x1, r.z0), (r.x0, r.z0), "north"), ((r.x0, r.z0), (r.x0, r.z1), "west")]
+
+
+def _yaw(a, b) -> int:
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    return round(math.degrees(math.atan2(-float(dz), float(dx)))) % 360
+
+
+def _normal(yaw: int) -> tuple[int, int]:
+    return {0: (0, 1), 90: (1, 0), 180: (0, -1), 270: (-1, 0)}[yaw]
+
+
+def _at(rooms: list[Room], x: Fraction, z: Fraction) -> Room | None:
+    for r in rooms:
+        if r.contains(x, z):
+            return r
+    return None
+
+
+def overlaps(rooms: list[Room]) -> list[Diagnostic]:
+    out = []
+    for i, a in enumerate(rooms):
+        for b in rooms[i + 1:]:
+            if a.storey == b.storey and a.x0 < b.x1 and b.x0 < a.x1 and a.z0 < b.z1 and b.z0 < a.z1:
+                out.append(Diagnostic("rooms_overlap", f"{a.key}|{b.key}", max(a.x0, b.x0), min(a.x1, b.x1), "room",
+                                      f"{a.key} and {b.key} overlap on storey {a.storey}"))
+    return out
+
+
+def _pieces(rooms: list[Room]):
+    exterior: list[tuple] = []
+    shared: dict[tuple, list] = {}
+    for r in rooms:
+        for a, b, side in _edges(r):
+            yaw = _yaw(a, b)
+            ux, uz = STEP[yaw]
+            nx, nz = _normal(yaw)
+            cuts = {a, b}
+            for o in rooms:
+                for p in ((o.x0, o.z0), (o.x1, o.z0), (o.x1, o.z1), (o.x0, o.z1)):
+                    if ux and p[1] == a[1] and min(a[0], b[0]) < p[0] < max(a[0], b[0]):
+                        cuts.add(p)
+                    if uz and p[0] == a[0] and min(a[1], b[1]) < p[1] < max(a[1], b[1]):
+                        cuts.add(p)
+            ordered = sorted(cuts, key=lambda p: (p[0] - a[0]) * ux + (p[1] - a[1]) * uz)
+            for p, q in zip(ordered, ordered[1:]):
+                mx, mz = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+                other = _at([o for o in rooms if o is not r], mx + nx * EPS, mz + nz * EPS)
+                if other is None:
+                    exterior.append((p, q, r.key, side))
+                else:
+                    pair = tuple(sorted((r.key, other.key)))
+                    line = (mx, None) if ux == 0 else (None, mz)
+                    key = (pair, ux == 0, p[0] if ux == 0 else p[1])
+                    shared.setdefault(key, []).append((p, q, r.key))
+    return exterior, shared
+
+
+def _loops(exterior: list[tuple]) -> list[list[tuple]]:
+    by_start = {}
+    for e in exterior:
+        by_start.setdefault(e[0], []).append(e)
+    seen: set = set()
+    loops = []
+    for e in sorted(exterior, key=lambda e: (e[0][1], e[0][0], e[1][1], e[1][0])):
+        if e in seen:
+            continue
+        loop = []
+        cur = e
+        while cur not in seen:
+            seen.add(cur)
+            loop.append(cur)
+            nexts = by_start.get(cur[1], [])
+            if len(nexts) != 1:
+                nexts = sorted(nexts, key=lambda n: (_yaw(n[0], n[1]) - _yaw(cur[0], cur[1]) - 90) % 360)
+            cur = nexts[0]
+        loops.append(loop)
+    return loops
+
+
+def _merge(loop: list[tuple]) -> list[tuple]:
+    yaws = [_yaw(e[0], e[1]) for e in loop]
+    n = len(loop)
+    first = next(i for i in range(n) if yaws[i] != yaws[i - 1])
+    order = loop[first:] + loop[:first]
+    runs: list[list] = []
+    for e in order:
+        if runs and _yaw(runs[-1][0], runs[-1][1]) == _yaw(e[0], e[1]):
+            runs[-1][1] = e[1]
+            runs[-1][2].append(e)
+        else:
+            runs.append([e[0], e[1], [e]])
+    return runs
+
+
+def _wall_kind(spec: Shared | None) -> str:
+    return spec.kind if spec else "partition"
+
+
+def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening]) -> tuple[list[Line], list[Diagnostic]]:
+    wrong = overlaps(rooms)
+    if wrong:
+        return [], wrong
+    by_key = {r.key: r for r in rooms}
+    lines: list[Line] = []
+    storeys = sorted({r.storey for r in rooms})
+    specs = {tuple(sorted((s.a, s.b))): s for s in shared_specs}
+    for storey in storeys:
+        level = [r for r in rooms if r.storey == storey]
+        above = [r for r in rooms if r.storey == storey + 1]
+        exterior, shared = _pieces(level)
+        prefix = "" if storey == 0 else f"s{storey}/"
+        raw_runs = []
+        for li, loop in enumerate(_loops(exterior)):
+            merged = _merge(loop)
+            for i, (a, b, edges) in enumerate(merged):
+                prev = merged[i - 1]
+                turn = (_yaw(a, b) - _yaw(prev[0], prev[1])) % 360
+                raw_runs.append((li, a, b, edges, "outside" if turn == 90 else "inside", i))
+        names = _names([(r[1], r[2]) for r in raw_runs], prefix)
+        corner_at = {}
+        for (li, a, b, edges, corner, i), name in zip(raw_runs, names):
+            corner_at[a] = corner
+        for (li, a, b, edges, corner, i), name in zip(raw_runs, names):
+            end_corner = corner_at[b]
+            rooms_on = tuple(sorted({e[2] for e in edges}))
+            shell = "dressing" if all(by_key[k].decorative for k in rooms_on) else "full"
+            lines.append(Line(name, a, b, storey, "exterior", rooms_on, shell, (), (),
+                              (_corner_end(corner), _corner_end(end_corner, at_end=True)), (), li))
+        for (pair, vertical, coord), pieces in sorted(shared.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2])):
+            if any(by_key[k].decorative for k in pair):
+                continue
+            spec = specs.get(pair)
+            for a, b in _collinear(pieces, vertical):
+                owner = _owner(pair, a, b, vertical, by_key, above)
+                if vertical:
+                    start, end = ((coord, a), (coord, b))
+                else:
+                    start, end = ((a, coord), (b, coord))
+                yaw = _yaw(start, end)
+                nx, nz = _normal(yaw)
+                mx, mz = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
+                left = _at(level, mx - nx * EPS, mz - nz * EPS)
+                if left is None or left.key != owner:
+                    start, end = end, start
+                other = pair[1] if pair[0] == owner else pair[0]
+                lines.append(Line(f"{prefix}{owner}|{other}", start, end, storey, _wall_kind(spec), (owner, other), "full",
+                                  (), (), (End("free", P.q(0)), End("free", P.q(0))), ()))
+    lines, more = _attach(lines, rooms, shared_specs, openings)
+    wrong.extend(more)
+    lines = _shared_ends(lines)
+    lines = _tees(lines)
+    return sorted(lines, key=lambda line: (line.storey, line.kind != "exterior", line.name)), wrong
+
+
+def _corner_end(kind: str, at_end: bool = False) -> End:
+    if kind == "outside":
+        return End("outside", P.CORNER)
+    return End("inside", P.q(0))
+
+
+def _names(pairs, prefix: str) -> list[str]:
+    counts: dict[str, int] = {}
+    for a, b in pairs:
+        d = DIRECTIONS[_yaw(a, b)]
+        counts[d] = counts.get(d, 0) + 1
+    order: dict[str, list] = {}
+    for idx, (a, b) in enumerate(pairs):
+        order.setdefault(DIRECTIONS[_yaw(a, b)], []).append((a[1], a[0], idx))
+    names = [""] * len(pairs)
+    for d, rows in order.items():
+        for n, (_, _, idx) in enumerate(sorted(rows)):
+            names[idx] = f"{prefix}{d}" if counts[d] == 1 else f"{prefix}{d}-{n + 1}"
+    return names
+
+
+def _collinear(pieces: list, vertical: bool) -> list[tuple[Fraction, Fraction]]:
+    spans = sorted({tuple(sorted((p[1], q[1]) if vertical else (p[0], q[0]))) for p, q, _ in pieces})
+    out: list[list] = []
+    for a, b in spans:
+        if out and out[-1][1] == a:
+            out[-1][1] = b
+        else:
+            out.append([a, b])
+    return [(a, b) for a, b in out]
+
+
+def _owner(pair, a, b, vertical: bool, by_key: dict, above: list[Room]) -> str:
+    one, two = by_key[pair[0]], by_key[pair[1]]
+    mid = (a + b) / 2
+
+    def tall(r: Room) -> bool:
+        if vertical:
+            x = r.x0 + EPS if r.x0 >= (one.x1 if r is two else two.x1) - EPS else r.x1 - EPS
+            return _at(above, x, mid) is not None
+        z = r.z0 + EPS if r.z0 >= (one.z1 if r is two else two.z1) - EPS else r.z1 - EPS
+        return _at(above, mid, z) is not None
+
+    tall_one, tall_two = tall(one), tall(two)
+    if tall_one != tall_two:
+        return one.key if tall_one else two.key
+    if vertical:
+        return one.key if one.x0 >= two.x1 - EPS else two.key
+    return one.key if one.z1 <= two.z0 + EPS else two.key
+
+
+def _attach(lines: list[Line], rooms: list[Room], shared_specs: list[Shared], openings: list[Opening]):
+    wrong = []
+    by_key = {r.key: r for r in rooms}
+    out = []
+    pending: dict[str, list[tuple[Aperture, Door | None]]] = {line.name: [] for line in lines}
+    for o in openings:
+        r = by_key[o.room]
+        side = {"south": ((o.at, r.z1), True), "north": ((o.at, r.z0), True), "east": ((r.x1, o.at), False),
+                "west": ((r.x0, o.at), False)}[o.side]
+        (x, z), _ = side
+        host = [line for line in lines if line.kind == "exterior" and line.storey == r.storey and o.room in line.rooms
+                and DIRECTIONS[line.yaw] == o.side and line.has(x, z)]
+        if not host:
+            wrong.append(Diagnostic("opening_not_on_exterior", f"{o.room}/{o.side}", o.at, o.at, o.kind,
+                                    f"{o.source} is not on an exterior wall of {o.room}"))
+            continue
+        line = host[0]
+        door = Door(o.source, -1, o.hinge, False) if o.kind == "door" else None
+        pending[line.name].append((aperture(o.kind, line.along(x, z), o.span, o.source), door))
+    for s in shared_specs:
+        if s.kind not in ("door", "secret"):
+            continue
+        pair = tuple(sorted((s.a, s.b)))
+        host = [line for line in lines if line.kind == s.kind and tuple(sorted(line.rooms)) == pair]
+        if not host:
+            wrong.append(Diagnostic("way_without_side", f"{s.a}|{s.b}", P.q(0), P.q(0), s.kind,
+                                    f"{s.source} joins rooms that share no side"))
+            continue
+        line = host[0]
+        vertical = line.start[0] == line.end[0]
+        x, z = (line.start[0], s.at) if vertical else (s.at, line.start[1])
+        if not line.has(x, z):
+            wrong.append(Diagnostic("aperture_outside_run", line.name, s.at, s.at, s.kind,
+                                    f"{s.source} is not on the side {line.name}"))
+            continue
+        swing = -1 if (s.swing_into or line.rooms[0]) == line.rooms[0] else 1
+        pending[line.name].append((aperture(s.kind, line.along(x, z), s.span, s.source),
+                                   Door(s.source, swing, s.hinge, s.kind == "secret")))
+    for line in lines:
+        rows = sorted(pending[line.name], key=lambda r: r[0].start)
+        out.append(Line(line.name, line.start, line.end, line.storey, line.kind, line.rooms, line.shell,
+                        tuple(a for a, _ in rows), tuple(d for _, d in rows if d is not None), line.ends, line.keep,
+                        line.loop))
+    return out, wrong
+
+
+def band(line: Line, t0: Fraction | None = None, t1: Fraction | None = None, depth: Fraction = P.WALL_DEPTH):
+    t0 = P.q(0) if t0 is None else t0
+    t1 = line.length if t1 is None else t1
+    ux, uz = STEP[line.yaw]
+    nx, nz = _normal(line.yaw)
+    pts = []
+    for t in (t0, t1):
+        for zz in (-depth, P.q(0)):
+            pts.append((line.start[0] + ux * t + nx * zz, line.start[1] + uz * t + nz * zz))
+    xs, zs = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(zs), max(xs), max(zs)
+
+
+def post(line: Line):
+    if line.ends[0].kind == "outside":
+        return band(line, P.q(0), P.CORNER, P.CORNER)
+    if line.ends[0].kind == "inside" and line.kind == "exterior":
+        return band(line, -P.CORNER, P.q(0), P.CORNER)
+    return None
+
+
+def _area(a, b) -> bool:
+    return min(a[2], b[2]) - max(a[0], b[0]) > EPS and min(a[3], b[3]) - max(a[1], b[1]) > EPS
+
+
+def _shared_ends(lines: list[Line]) -> list[Line]:
+    out = []
+    for line in lines:
+        if line.kind == "exterior":
+            out.append(line)
+            continue
+        same = [o for o in lines if o.storey == line.storey and o is not line]
+        obstacles = []
+        for o in same:
+            if o.kind == "exterior":
+                obstacles.append(band(o))
+                p = post(o)
+                if p is not None:
+                    obstacles.append(p)
+            elif o.kind != "open" and _through(o, line, same):
+                obstacles.append(band(o))
+        ends = []
+        for at_end in (False, True):
+            ends.append(_trim(line, obstacles, at_end))
+        out.append(Line(line.name, line.start, line.end, line.storey, line.kind, line.rooms, line.shell, line.apertures,
+                        line.doors, (ends[0], ends[1]), line.keep, line.loop))
+    return out
+
+
+def _through(o: Line, line: Line, same: list[Line]) -> bool:
+    if (o.yaw - line.yaw) % 180 == 0:
+        return False
+    nodes = [line.start, line.end]
+    for node in nodes:
+        if not o.has(*node):
+            continue
+        if node not in (o.start, o.end):
+            return True
+        partner = [p for p in same if p is not o and p.kind != "open" and (p.yaw - o.yaw) % 180 == 0
+                   and node in (p.start, p.end) and (p.start[0] == o.start[0] or p.start[1] == o.start[1])]
+        if partner:
+            return True
+        crossing = [p for p in same if p is not o and p.kind not in ("open", "exterior") and (p.yaw - o.yaw) % 180
+                    and node in (p.start, p.end)]
+        if min([p.name for p in crossing] + [o.name]) == o.name and line.name != o.name:
+            return True
+    return False
+
+
+def _trim(line: Line, obstacles: list, at_end: bool) -> End:
+    length = line.length
+    probe = P.q(2) if length > 4 else length / 2
+    strip = band(line, length - probe, length) if at_end else band(line, P.q(0), probe)
+    margin = P.q(0)
+    for ob in obstacles:
+        if not _area(strip, ob):
+            continue
+        ux, uz = STEP[line.yaw]
+        corners = [(ob[0], ob[1]), (ob[2], ob[3])]
+        if at_end:
+            reach = min((c[0] - line.start[0]) * ux + (c[1] - line.start[1]) * uz for c in corners)
+            margin = max(margin, length - reach)
+        else:
+            reach = max((c[0] - line.start[0]) * ux + (c[1] - line.start[1]) * uz for c in corners)
+            margin = max(margin, reach)
+    return End("tee" if margin > 0 else "free", margin)
+
+
+def _tees(lines: list[Line]) -> list[Line]:
+    out = []
+    for line in lines:
+        if line.kind != "exterior":
+            out.append(line)
+            continue
+        keep = []
+        for o in lines:
+            if o.kind == "exterior" or o.storey != line.storey:
+                continue
+            for node, end in ((o.start, o.ends[0]), (o.end, o.ends[1])):
+                if end.kind != "tee" or not line.has(*node):
+                    continue
+                b = band(o)
+                ux, uz = STEP[line.yaw]
+                lo = (b[0] - line.start[0]) * ux + (b[1] - line.start[1]) * uz
+                hi = (b[2] - line.start[0]) * ux + (b[3] - line.start[1]) * uz
+                lo, hi = sorted((lo, hi))
+                if hi > 0 and lo < line.length:
+                    keep.append((max(lo, P.q(0)), min(hi, line.length), o.name))
+        out.append(Line(line.name, line.start, line.end, line.storey, line.kind, line.rooms, line.shell, line.apertures,
+                        line.doors, line.ends, tuple(sorted(keep)), line.loop))
+    return out

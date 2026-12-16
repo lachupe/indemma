@@ -1,0 +1,458 @@
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field, replace
+from fractions import Fraction
+
+from tools.house_lab import checks, plan
+from tools.house_lab import parts as P
+from tools.house_lab.footprint import Opening, Shared, room
+
+LANE_WIDTH = P.q(8)
+ALLEY_WIDTH = P.q(4)
+WIDE_WIDTH = P.q(16)
+CROSS_WIDTH = P.q(8)
+SQUARE_SIDE = P.q(48)
+STREET_EDGE_ALLOWANCE = P.q("1.0")
+HEADINGS = (0, 90, 180, 270)
+GAP = P.q(2)
+OPEN_ROLES = ("clear", "reserve", "anchor")
+ROOF_ROLES = ("roof_plane", "gable", "ridge")
+
+
+@dataclass(frozen=True)
+class Street:
+    key: str
+    kind: str
+    x0: Fraction
+    z0: Fraction
+    x1: Fraction
+    z1: Fraction
+    slope: Fraction = P.q(0)
+
+    def rect(self) -> tuple[float, float, float, float]:
+        return float(self.x0), float(self.z0), float(self.x1), float(self.z1)
+
+
+@dataclass(frozen=True)
+class House:
+    key: str
+    about: str
+    street: str
+    at: tuple[Fraction, Fraction]
+    role: str
+    base: str
+    size_class: str
+    fixture: plan.Fixture | None
+    design: str = ""
+    party: tuple[str, ...] = ()
+    allow: Fraction = STREET_EDGE_ALLOWANCE
+    scale: Fraction = P.q(1)
+    rows: tuple[str, ...] = ()
+    stairs: tuple[tuple[str, str], ...] = ()
+    hidden: tuple[str, ...] = ()
+    footprint: tuple[Fraction, Fraction] = (P.q(0), P.q(0))
+    thin: tuple[tuple[str, Fraction], ...] = ()
+
+    def extent(self) -> tuple[float, float, float, float]:
+        w, d = self.footprint
+        return float(self.at[0]), float(self.at[1]), float(self.at[0] + w), float(self.at[1] + d)
+
+    def storeys(self) -> list[int]:
+        return sorted({r.storey for r in self.fixture.rooms}) if self.fixture else []
+
+    def real_storeys(self) -> list[int]:
+        return sorted({r.storey for r in self.fixture.rooms if not r.decorative}) if self.fixture else []
+
+
+@dataclass(frozen=True)
+class Ring:
+    key: str
+    kind: str
+    rect: tuple[Fraction, Fraction, Fraction, Fraction]
+    gates: tuple[tuple[Fraction, Fraction], ...]
+    thick: Fraction
+    rows: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Prop:
+    key: str
+    kind: str
+    x: Fraction
+    z: Fraction
+    radius: Fraction
+
+
+@dataclass(frozen=True)
+class Town:
+    streets: tuple[Street, ...]
+    houses: tuple[House, ...]
+    rings: tuple[Ring, ...]
+    props: tuple[Prop, ...]
+    camp: tuple[Fraction, Fraction, Fraction, Fraction]
+    checklist: dict[str, tuple[str, ...]] = field(default_factory=dict)
+
+
+def _w(room_key: str, side: str, at, kind: str = "window", span=4, source: str = "", hinge: str = "low") -> Opening:
+    return Opening(room_key, side, P.q(at), kind, P.q(span), source or f"{kind}:{room_key}-{side}-{at}", hinge)
+
+
+def _fixture(key: str, about: str, rooms, shared, openings, size, roof="x", **extra) -> plan.Fixture:
+    w, d = size
+    return plan.Fixture(key, about, rooms=tuple(rooms), shared=tuple(shared), openings=tuple(openings),
+                        size=(P.q(w), P.q(d)), roof=roof, pivot=(P.q(w) / 2, P.q(d)), tags=("town",), **extra)
+
+
+def _design(prefix: str, scale: str) -> plan.Fixture:
+    if scale == "full":
+        rooms = (room("front", 0, 32, 16, 48), room("mid", 0, 16, 16, 32), room("back", 0, 0, 16, 16),
+                 room("top", 0, 32, 16, 48, 1, decorative=True))
+        shared = (Shared("mid", "front", "door", P.q(8), source="way:front-mid"),
+                  Shared("back", "mid", "door", P.q(8), source="way:mid-back"))
+        openings = (_w("front", "south", 8, "door", source="way:street"), _w("front", "east", 8, source="window:east"),
+                    _w("top", "south", 8, source="window:upper"))
+        return _fixture(f"{prefix}", "the guild design: 3 rooms deep, one decorative upper storey", rooms, shared, openings, (16, 48),
+                        roof="z")
+    rooms = (room("front", 0, 16, 8, 32), room("back", 0, 0, 8, 16))
+    shared = (Shared("back", "front", "door", P.q(4), source="way:front-back"),)
+    openings = (_w("front", "south", 4, "door", source="way:street"),)
+    return _fixture(f"{prefix}", "the guild design at half width, 2 rooms", rooms, shared, openings, (8, 32), roof="z")
+
+
+def _h1() -> plan.Fixture:
+    return _fixture("h1", "small stone house, door offset at 11, one front window", (room("h1", 0, 0, 16, 16),), (),
+                    (_w("h1", "south", 11, "door", source="way:lane"), _w("h1", "south", 4, source="window:front")), (16, 16),
+                    roof="z")
+
+
+def _h2() -> plan.Fixture:
+    rooms = (room("h2", 0, 0, 16, 16), room("h2-up", 0, 0, 16, 16, 1), room("h2-jet", 0, 0, 16, 16, 2, decorative=True))
+    openings = (_w("h2", "south", 8, "door", source="way:lane"), _w("h2", "north", 8, source="window:ground"),
+                _w("h2-up", "south", 4, source="window:upper-1"), _w("h2-up", "south", 12, source="window:upper-2"),
+                _w("h2-jet", "south", 8, source="window:jetty"))
+    return _fixture("h2", "tall stone house: a real upper storey and a decorative jettied one", rooms, (), openings, (16, 16),
+                    roof="z")
+
+
+def _h3() -> plan.Fixture:
+    rooms = (room("h3-front", 0, 16, 8, 32), room("h3-back", 0, 0, 8, 16))
+    shared = (Shared("h3-back", "h3-front", "door", P.q(4), source="way:h3-front-back"),)
+    openings = (_w("h3-front", "south", 4, "door", source="way:lane"),)
+    return _fixture("h3", "squeezed miniature at 0.5: two rooms, timber on a plinth", rooms, shared, openings, (8, 32), roof="z")
+
+
+def _h4() -> plan.Fixture:
+    rooms = (room("h4", 0, 0, 8, 16),)
+    openings = (_w("h4", "south", 4, "door", source="way:lane"), _w("h4", "east", 12, "door", source="way:alley (secret)"))
+    return _fixture("h4", "squeezed world house 0.5 x 1 cell with a secret way to the alley", rooms,
+                    (), openings, (8, 16), roof="z")
+
+
+def _h5() -> plan.Fixture:
+    rooms = (room("h5-front", 0, 16, 16, 32), room("h5-back", 0, 0, 16, 16), room("h5-up", 0, 0, 16, 32, 1, decorative=True))
+    shared = (Shared("h5-back", "h5-front", "door", P.q(8), source="way:h5-front-back"),)
+    openings = (_w("h5-front", "south", 8, "door", source="way:lane"), _w("h5-back", "west", 8, "door", source="way:alley"),
+                _w("h5-front", "east", 8, source="window:front"), _w("h5-back", "east", 24, source="window:back"))
+    return _fixture("h5", "two doors: front to the lane, back to the alley; a decorative upper storey", rooms, shared, openings,
+                    (16, 32), roof="z")
+
+
+def _h6() -> plan.Fixture:
+    rooms = (room("h6-w", 0, 0, 16, 16), room("h6-e", 16, 0, 32, 16), room("h6-cellar", 16, 0, 32, 16, -1),
+             room("h6-w-up", 0, 0, 16, 16, 1), room("h6-e-up", 16, 0, 32, 16, 1),
+             room("h6-top", 0, 0, 32, 16, 2, decorative=True))
+    shared = (Shared("h6-w", "h6-e", "door", P.q(8), source="way:h6-w-e"),
+              Shared("h6-w-up", "h6-e-up", "door", P.q(8), source="way:h6-w-up-e-up"))
+    openings = (_w("h6-w", "south", 8, "door", source="way:wide"), _w("h6-e", "south", 24, source="window:ground-e"),
+                _w("h6-w-up", "south", 4, source="window:upper-w"), _w("h6-e-up", "south", 28, source="window:upper-e"),
+                _w("h6-e-up", "east", 8, source="window:upper-side"), _w("h6-top", "south", 16, source="window:attic"))
+    return _fixture("h6", "big stone house, 2x1 cells, a real upper storey, a real cellar and a decorative top", rooms, shared,
+                    openings, (32, 16), roof="x", chimney=(P.q(24), P.q(6)))
+
+
+def _h8() -> plan.Fixture:
+    return _fixture("h8", "stable: one tall room, a 4.4 span gate", (room("h8", 0, 0, 16, 16),), (),
+                    (_w("h8", "south", 8, "door", span="4.4", source="way:stable gate"),), (16, 16), roof="x")
+
+
+def _h9() -> plan.Fixture:
+    rooms = (room("h9", 0, 0, 16, 16), room("h9-up", 0, 0, 16, 16, 1, decorative=True))
+    openings = (_w("h9", "east", 4, "door", source="way:cross street corner"), _w("h9", "south", 8, source="window:lane"),
+                _w("h9", "east", 12, source="window:cross"))
+    return _fixture("h9", "corner house of the lane and the cross street: door on the corner face, two fronts", rooms, (),
+                    openings, (16, 16), roof="x")
+
+
+def _short() -> plan.Fixture:
+    return _fixture("short", "6.6 wide timber room: a door on the short wall", (room("short", 0, 0, "6.6", 16),), (),
+                    (_w("short", "south", "3.3", "door", source="way:wide"),), ("6.6", 16), roof="z")
+
+
+def _h13() -> plan.Fixture:
+    return _fixture("h13", "stone house dug into the rise: level threshold", (room("h13", 0, 0, 16, 16),), (),
+                    (_w("h13", "south", 8, "door", source="way:slope"),), (16, 16), roof="x", slope=P.q("0.12"))
+
+
+def _h14() -> plan.Fixture:
+    rooms = (room("h14-low", 0, 0, 16, 16), room("h14-high", 16, 0, 32, 16), room("h14-up", 0, 0, 32, 16, 1, decorative=True))
+    shared = (Shared("h14-low", "h14-high", "door", P.q(8), source="way:h14-low-high"),)
+    openings = (_w("h14-low", "south", 8, "door", source="way:slope"), _w("h14-up", "south", 8, source="window:upper-1"),
+                _w("h14-up", "south", 24, source="window:upper-2"))
+    return _fixture("h14", "stone house stepped in whole courses up the slope, low door", rooms, shared, openings, (32, 16),
+                    roof="x", slope=P.q("0.12"))
+
+
+def _khuzur() -> plan.Fixture:
+    rooms = (room("k-west", 0, 0, 16, 16), room("k-east", 16, 0, 32, 16))
+    shared = (Shared("k-west", "k-east", "open", source="the walls torn down: one hall"),)
+    openings = (_w("k-west", "north", 8, "door", source="way:camp (hidden door north)"),)
+    return _fixture("khuzur", "the Huge Wooden Building copy: two INDOORS rooms, hidden door north to the camp", rooms, shared,
+                    openings, (32, 16), roof="x")
+
+
+def _pony() -> plan.Fixture:
+    return replace(plan.fixtures()["pony"], key="pony-town", tags=("town",))
+
+
+def _entrance_design() -> plan.Fixture:
+    return replace(_design("h11", "full"), key="h11", about="instance entrance: the guild design, offset door and a second entrance",
+                   openings=_design("h11", "full").openings + (_w("front", "west", 8, "door", source="way:second entrance"),))
+
+
+def _house(key, fixture, street, role, base, size_class, at=(0, 0), **extra) -> House:
+    footprint = (fixture.size[0], fixture.size[1]) if fixture else (P.q(16), P.q(48))
+    return House(key=key, about=fixture.about if fixture else extra.pop("about", key), street=street,
+                 at=(P.q(at[0]), P.q(at[1])), role=role, base=base, size_class=size_class, fixture=fixture,
+                 footprint=footprint, **extra)
+
+
+def _lay(houses: list[House], street: Street, start, gaps: dict[str, Fraction]) -> list[House]:
+    out, x = [], P.q(start)
+    for h in houses:
+        x += gaps.get(h.key, P.q(0))
+        out.append(replace(h, at=(x, street.z0 - h.footprint[1])))
+        x += h.footprint[0]
+    return out
+
+
+def build_town() -> Town:
+    q = P.q
+    lane = Street("lane", "lane", q(0), q(0), q(150), q(0) + LANE_WIDTH)
+    cross = Street("cross", "cross", q(150), q(-80), q(150) + CROSS_WIDTH, q(8))
+    wide = Street("wide", "wide", q(0), q(-80), q(150), q(-80) + WIDE_WIDTH)
+    square = Street("square", "square", q(158), q(-96), q(158) + SQUARE_SIDE, q(-96) + SQUARE_SIDE)
+    slope = Street("slope", "slope", q(214), q(-96), q(340), q(-96) + LANE_WIDTH, slope=q("0.12"))
+    lane_row = _lay([
+        _house("h1", _h1(), "lane", "playable", "stone", "small", rows=("A4", "D3", "E5", "F1", "D1")),
+        _house("h2", _h2(), "lane", "playable", "stone", "tall", stairs=(("h2", "h2-up"),),
+               rows=("C4", "D1", "D2", "F5", "Q2", "G6")),
+        _house("h3", _h3(), "lane", "miniature", "timber", "small", scale=q("0.5"), rows=("A2", "C3", "Q1", "Q5", "Q6", "Q7", "S3")),
+        _house("h4", _h4(), "lane", "playable", "timber", "small", hidden=("way:alley (secret)",), scale=q("0.5"), thin=(("h4-closet", q("0.19")),),
+               rows=("Q1", "Q4", "Q10", "D2", "E3")),
+        _house("h5", _h5(), "lane", "playable", "timber", "small", rows=("B4", "C2", "E3")),
+        _house("h9", _h9(), "lane", "playable", "stone", "small", rows=("E2", "F2")),
+    ], lane, 0, {"h2": GAP, "h3": GAP, "h4": GAP, "h5": GAP + ALLEY_WIDTH, "h9": GAP})
+
+    edge = {h.key: h for h in lane_row}
+    alley_x = edge["h4"].at[0] + edge["h4"].footprint[0] + GAP
+    alley = Street("alley", "alley", alley_x, q(-32), alley_x + ALLEY_WIDTH, q(0))
+    streets = (lane, alley, cross, wide, square, slope)
+
+    wide_row = _lay([
+        _house("h6", _h6(), "wide", "playable", "stone", "big", stairs=(("h6-w", "h6-w-up"), ("h6-e", "h6-e-up"),
+                                                                           ("h6-e", "h6-cellar")),
+               rows=("D1", "D2", "Q2", "FIX.1192", "E4", "F4")),
+        _house("short", _short(), "wide", "playable", "timber", "small", rows=("E1",)),
+        _house("h7", _pony(), "wide", "playable", "timber", "big", allow=q(5), rows=("C5", "F2", "F3", "A4")),
+        _house("h8", _h8(), "wide", "playable", "timber", "big", rows=("C4", "E1")),
+    ], wide, 4, {"short": GAP, "h7": GAP, "h8": GAP})
+
+    square_row = _lay([
+        _house("h10", _design("h10", "full"), "square", "placeholder", "stone", "small", design="guild", rows=("A3", "A5")),
+        _house("h11", _entrance_design(), "square", "instance_entrance", "stone", "small", design="guild", rows=("A1", "A5", "C5")),
+        _house("h12", _design("h12", "half"), "square", "miniature", "stone", "small", design="guild", scale=q("0.5"),
+               rows=("A2", "A5")),
+    ], square, 162, {"h11": GAP, "h12": GAP})
+    square_row = [replace(h, fixture=None) if h.role == "placeholder" else h for h in square_row]
+
+    slope_row = _lay([
+        _house("h13", _h13(), "slope", "playable", "stone", "small", rows=("E5", "Q6")),
+        _house("h14", _h14(), "slope", "playable", "stone", "big", rows=("E5", "D2")),
+    ], slope, 220, {"h14": GAP})
+
+    outer = [
+        replace(_house("khuzur", _khuzur(), "camp", "walkable_outer_house", "timber", "big", rows=("C1", "B1", "B2", "B3"),
+                       hidden=("way:camp (hidden door north)",)), at=(q(-200), q(-60))),
+        replace(_house("far-entrance", replace(_design("far-entrance", "full"), key="far-entrance"), "road", "instance_entrance",
+                       "timber", "small", design="guild", rows=("B1", "B2", "B3", "B4", "B5", "S1", "S6")), at=(q(-250), q(-110))),
+        replace(_house("far-lot", None, "road", "placeholder", "timber", "small", design="guild", rows=("B1", "A3"),
+                       about="placeholder lot on open land"), at=(q(-290), q(-110))),
+    ]
+    houses = tuple(lane_row + wide_row + square_row + slope_row + outer)
+
+    town_rect = (q(-8), q(-160), q(344), q(24))
+    rings = (
+        Ring("town-ring", "town_wall", town_rect, ((q(-8), q(12)),), q(2), rows=("C7", "P6", "P4")),
+        Ring("village", "palisade", (q(-320), q(20), q(-260), q(80)), ((q(-290), q(20)), (q(-260), q(50))), q("0.6"),
+             rows=("D5", "P1", "P2", "P3", "P4")),
+        Ring("castle", "castle_wall", (q(-360), q(-60), q(-320), q(0)), ((q(-320), q(-30)),), q(4), rows=("I2", "I3", "D5")),
+    )
+    props = (Prop("lamp", "lamp", q(182), q(-72), q("0.5")), Prop("well", "well", q(196), q(-72), q(2)),
+             Prop("sign", "sign", q(170), q(-72), q("0.5")))
+    camp = (q(-210), q(-120), q(-160), q(-76))
+    return Town(streets, houses, rings, props, camp, _checklist(houses, rings))
+
+
+EXTRA_ROWS = {
+    "h1": ("F1", "E1", "G6"), "h2": ("G6", "F5"), "h4": ("F5",), "h5": ("C2", "F1", "B5", "B6", "B7", "E3"),
+    "h6": ("C2", "F1", "G6"), "h7": ("C3", "C4", "B5", "B6", "B7", "E2", "F4"), "h8": ("C4",), "h14": ("G6",),
+    "far-entrance": ("G1", "B5", "B6", "B7"), "khuzur": ("G1",), "h11": ("D8", "C5"), "h12": ("C3", "C6", "Q7", "P5"),
+    "h13": ("D2",), "h3": ("D4",), "h9": ("D6",),
+}
+EXTRA_RING_ROWS = {"castle": ("I1",), "village": ("P5",)}
+
+
+def _checklist(houses, rings) -> dict[str, tuple[str, ...]]:
+    out: dict[str, list[str]] = {}
+    for h in houses:
+        for row in h.rows + EXTRA_ROWS.get(h.key, ()):
+            out.setdefault(row, []).append(h.key)
+    for r in rings:
+        for row in r.rows + EXTRA_RING_ROWS.get(r.key, ()):
+            out.setdefault(row, []).append(r.key)
+    return {k: tuple(v) for k, v in sorted(out.items())}
+
+
+def fixtures() -> dict[str, plan.Fixture]:
+    return {h.fixture.key: h.fixture for h in build_town().houses if h.fixture is not None}
+
+
+def extents(placement: dict) -> tuple[float, float, float, float, float, float]:
+    sx, sy, sz = placement["size"]
+    yaw = math.radians(placement["yaw"])
+    pitch = math.radians(placement["pitch"])
+    cp, sp = abs(math.cos(pitch)), abs(math.sin(pitch))
+    rz, ry = sz * cp + sy * sp, sz * sp + sy * cp
+    hx = abs(math.cos(yaw)) * sx / 2 + abs(math.sin(yaw)) * rz / 2
+    hz = abs(math.sin(yaw)) * sx / 2 + abs(math.cos(yaw)) * rz / 2
+    hy = ry / 2
+    o = placement["origin"]
+    return o[0] - hx, o[1] - hy, o[2] - hz, o[0] + hx, o[1] + hy, o[2] + hz
+
+
+def placed(house: House) -> list[dict]:
+    if house.fixture is None:
+        return []
+    doc = plan.build(house.fixture, 0)
+    dx = float(house.at[0] + house.fixture.pivot[0])
+    dz = float(house.at[1] + house.fixture.pivot[1])
+    out = []
+    for p in doc["placements"]:
+        e = extents(p)
+        out.append({"key": p["key"], "role": p["role"], "part": p["part"],
+                    "box": (e[0] + dx, e[1], e[2] + dz, e[3] + dx, e[4], e[5] + dz)})
+    return out
+
+
+def _flat(box) -> tuple[float, float, float, float]:
+    return box[0], box[2], box[3], box[5]
+
+
+def _overlap_2d(a, b) -> tuple[float, float]:
+    return min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+
+
+def _overlap_3d(a, b) -> float:
+    d = [min(a[i + 3], b[i + 3]) - max(a[i], b[i]) for i in range(3)]
+    return 0.0 if min(d) <= 1e-6 else d[0] * d[1] * d[2]
+
+
+def is_roof(p: dict) -> bool:
+    return p["part"] in ROOF_ROLES or p["role"] == "roof"
+
+
+def house_faults(house: House) -> dict[str, list[str]]:
+    return checks.run_all(house.fixture) if house.fixture else {}
+
+
+def street_faults(town: Town, cache: dict[str, list[dict]]) -> list[str]:
+    out = []
+    for h in town.houses:
+        for s in town.streets:
+            if s.key != h.street:
+                continue
+            sx0, sz0, sx1, sz1 = s.rect()
+            for p in cache[h.key]:
+                if p["role"] in OPEN_ROLES or p["box"][4] < 0.25:
+                    continue
+                ox, oz = _overlap_2d(_flat(p["box"]), (sx0, sz0, sx1, sz1))
+                if ox <= 1e-6 or oz <= 1e-6:
+                    continue
+                depth = min(ox, oz) if s.kind == "square" else (oz if sx1 - sx0 > sz1 - sz0 else ox)
+                if depth > float(h.allow) + 1e-6:
+                    out.append(f"{h.key} {p['key']} reaches {depth:.2f} into {s.key} (allowed {float(h.allow):g})")
+        for prop in town.props:
+            for p in cache[h.key]:
+                bx = _flat(p["box"])
+                r = float(prop.radius)
+                if min(bx[2], float(prop.x) + r) - max(bx[0], float(prop.x) - r) > 1e-6 and \
+                        min(bx[3], float(prop.z) + r) - max(bx[1], float(prop.z) - r) > 1e-6:
+                    out.append(f"{h.key} {p['key']} stands on {prop.key}")
+    return out
+
+
+def neighbour_faults(town: Town, cache: dict[str, list[dict]]) -> list[str]:
+    out = []
+    by_key = {h.key: h for h in town.houses}
+    for i, a in enumerate(town.houses):
+        for b in town.houses[i + 1:]:
+            if not cache[a.key] or not cache[b.key]:
+                continue
+            declared = b.key in a.party or a.key in b.party
+            roofs_a = [p for p in cache[a.key] if is_roof(p)]
+            roofs_b = [p for p in cache[b.key] if is_roof(p)]
+            for pa in roofs_a:
+                for pb in cache[b.key]:
+                    if _overlap_3d(pa["box"], pb["box"]):
+                        out.append(f"roof of {a.key} ({pa['key']}) touches {b.key} ({pb['key']})")
+                        break
+            for pa in roofs_b:
+                for pb in [p for p in cache[a.key] if not is_roof(p)]:
+                    if _overlap_3d(pa["box"], pb["box"]):
+                        out.append(f"roof of {b.key} ({pa['key']}) touches {a.key} ({pb['key']})")
+                        break
+            walls_a = [p for p in cache[a.key] if not is_roof(p) and p["role"] in checks.SOLID_ROLES]
+            walls_b = [p for p in cache[b.key] if not is_roof(p) and p["role"] in checks.SOLID_ROLES]
+            for pa in walls_a:
+                hit = next((pb for pb in walls_b if _overlap_3d(pa["box"], pb["box"])), None)
+                if hit:
+                    out.append(f"walls of {a.key} ({pa['key']}) and {b.key} ({hit['key']}) share volume")
+                    break
+            gap = _gap(by_key[a.key], by_key[b.key])
+            if gap <= 1e-6 and not declared:
+                out.append(f"{a.key} and {b.key} touch and the spec declares no party wall")
+            if declared and gap > 1e-6:
+                out.append(f"{a.key} and {b.key} declare a party wall but stand {gap:g} apart")
+    return out
+
+
+def _gap(a: House, b: House) -> float:
+    ax0, az0, ax1, az1 = a.extent()
+    bx0, bz0, bx1, bz1 = b.extent()
+    dx = max(bx0 - ax1, ax0 - bx1, 0.0)
+    dz = max(bz0 - az1, az0 - bz1, 0.0)
+    if dx == 0.0 and dz == 0.0:
+        return 0.0 if (min(ax1, bx1) - max(ax0, bx0) >= 0 and min(az1, bz1) - max(az0, bz0) >= 0) else 1.0
+    return math.hypot(dx, dz)
+
+
+def town_faults(town: Town | None = None) -> dict[str, list[str]]:
+    town = town or build_town()
+    cache = {h.key: placed(h) for h in town.houses}
+    found = {"streets": street_faults(town, cache), "neighbours": neighbour_faults(town, cache)}
+    for h in town.houses:
+        faults = house_faults(h)
+        for name, rows in faults.items():
+            found.setdefault(f"house {h.key}", []).extend(f"{name}: {r}" for r in rows)
+    return {k: v for k, v in found.items() if v}
