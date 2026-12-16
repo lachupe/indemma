@@ -235,7 +235,7 @@ func apply_land_light() -> void:
 		environment.ambient_light_sky_contribution = share * (1.0 - clampf(_under, 0.0, 1.0))
 	else:
 		environment.ambient_light_sky_contribution = 0.0
-	environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG if land_natural else Environment.REFLECTION_SOURCE_DISABLED
 
 var _ambient_scale: float = 1.0
 var land_natural: bool = false

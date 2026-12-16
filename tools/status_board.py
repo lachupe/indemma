@@ -20,6 +20,7 @@ import status_reconcile
 import status_runtime
 import task_index  # noqa: E402
 import verify_tickets  # noqa: E402
+from bake.shared import code_ran  # noqa: E402
 
 KINDS = {"mapedit": "map edits", "fix": "fixes", "feature": "features", "perf": "perf"}
 COLUMNS = ["open", *task_index.STAGES, "closed"]
@@ -82,31 +83,48 @@ def planning(text: str, row: dict) -> dict:
     return result
 
 
+_PARSED: tuple = (None, {})
+
+
+def record_row(text: str, names: dict[str, str]) -> dict | None:
+    if not text.startswith("---\n"):
+        return None
+    row = task_index.front_of(text)
+    row.update(planning(text, row))
+    row["title"] = task_index.read_title(text)
+    asked = accept.questions_of(text) if row["status"] not in task_index.FINAL else {}
+    row["questions"] = len(asked.get("items") or [])
+    row["asked"] = [" ".join(item) if isinstance(item, list) else str(item) for item in asked.get("items") or []]
+    row["goal"], row["mentions"] = goal_of(text, row["id"])
+    row["rooms"], row["pictures"] = verify_tickets.rooms_of(text, names), pictures_of(text)
+    return row
+
+
 def records_at(root, ref: str = "origin/main") -> list[dict]:
-    names = [n for n in status_store.git(root, "ls-tree", "-r", "--name-only", ref, RECORDS).stdout.splitlines()
-             if n.endswith(".md") and n.count("/") == RECORDS.count("/") + 2]
-    done = subprocess.run(["git", "-C", str(root), "cat-file", "--batch"], input="".join(f"{ref}:{n}\n" for n in names).encode(),
+    global _PARSED
+    listed = []
+    for line in status_store.git(root, "ls-tree", "-r", ref, RECORDS).stdout.splitlines():
+        info, _, name = line.partition("\t")
+        if name.endswith(".md") and name.count("/") == RECORDS.count("/") + 2:
+            listed.append((info.split()[2], name))
+    names = accept.map_names()
+    known = _PARSED[1] if _PARSED[0] is names else {}
+    missing = list(dict.fromkeys(blob for blob, _ in listed if blob not in known))
+    done = subprocess.run(["git", "-C", str(root), "cat-file", "--batch"], input="".join(f"{blob}\n" for blob in missing).encode(),
                           capture_output=True)
-    data, at, rows = done.stdout, 0, []
-    for name in names:
+    data, at, parsed = done.stdout, 0, {}
+    for blob in missing:
         end = data.index(b"\n", at)
-        blob, _, length = data[at:end].split()
-        size = int(length)
-        text = data[end + 1:end + 1 + size].decode()
+        size = int(data[at:end].split()[2])
+        parsed[blob] = record_row(data[end + 1:end + 1 + size].decode(), names)
         at = end + 2 + size
-        if not text.startswith("---\n"):
-            continue
-        row = task_index.front_of(text)
-        row.update(planning(text, row))
-        row["path"] = name
-        row["record_blob"] = blob.decode()
-        row["title"] = task_index.read_title(text)
-        asked = accept.questions_of(text) if row["status"] not in task_index.FINAL else {}
-        row["questions"] = len(asked.get("items") or [])
-        row["asked"] = [" ".join(item) if isinstance(item, list) else str(item) for item in asked.get("items") or []]
-        row["goal"], row["mentions"] = goal_of(text, row["id"])
-        row["rooms"], row["pictures"] = verify_tickets.rooms_of(text), pictures_of(text)
-        rows.append(row)
+    rows = []
+    for blob, name in listed:
+        row = parsed[blob] if blob in parsed else known[blob]
+        parsed[blob] = row
+        if row is not None:
+            rows.append({**row, "path": name, "record_blob": blob})
+    _PARSED = (names, parsed)
     return rows
 
 
@@ -469,13 +487,19 @@ def ranked(row: dict) -> tuple:
     return (row.get("priority") or "P9", COLUMNS.index(row["column"]) if row.get("column") in COLUMNS else len(COLUMNS), row["id"])
 
 
-def backlog_of(name: str, records: list[dict], named: list[dict]) -> tuple[list[dict], str]:
-    own, rows, links = plain(name), {}, []
+def owners_of(records: list[dict]) -> dict[str, list[dict]]:
+    found: dict[str, list[dict]] = {}
+    for row in records:
+        if row["status"] not in task_index.FINAL and (owner := plain(row.get("owner", ""))):
+            found.setdefault(owner, []).append({**row, "column": column(row)})
+    return found
+
+
+def backlog_of(name: str, owners: dict[str, list[dict]], named: list[dict]) -> tuple[list[dict], str]:
+    own, links = plain(name), []
     if not own:
         return [], ""
-    for row in records:
-        if row["status"] not in task_index.FINAL and plain(row.get("owner", "")) == own:
-            rows[row["id"]] = {**row, "column": column(row)}
+    rows = {row["id"]: row for row in owners.get(own, [])}
     if rows:
         links.append("ticket owner")
     for one in named:
@@ -497,6 +521,14 @@ def topic_aliases(listed: list[dict]) -> dict[str, str]:
 
 
 def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
+    return board_sessions(board["events"], board["records"], board["machines"], board.get("goals", ""), now)
+
+
+@code_ran.memo(4, key=lambda events, records, machines, goals, now: (
+    id(events), len(events), id(records), len(records), id(machines), len(machines), goals, now))
+def board_sessions(events: list[dict], records: list[dict], machines: list[dict], goals: str,
+                   now: datetime.datetime) -> list[dict]:
+    board = {"events": events, "records": records, "machines": machines, "goals": goals}
     hello, last, noted = topics_of(board["events"]), {}, {}
     by_branch = slices(board["events"])
     for event in board["events"]:
@@ -509,6 +541,7 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
     every = tracks(board.get("goals", ""), board["records"])
     aliases = topic_aliases(every)
+    owners = owners_of(board["records"])
     signs = last_signs(board["events"])
     found = []
     machines = {one["machine"]: one for one in board["machines"]}
@@ -526,7 +559,7 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
             topics = one.get("topics") or said.get("topics") or []
             named = [t for t in every if t["name"].casefold() in {aliases.get(v.casefold(), v.casefold()) for v in topics}
                      or (plain(name) and plain(name) in names_in(t["who"]))]
-            backlog, link = backlog_of(name, board["records"], named)
+            backlog, link = backlog_of(name, owners, named)
             event = last.get(one.get("id", ""))
             branch = (event or {}).get("branch", "")
             ticket = (event or {}).get("ticket") or next(iter(tickets_of(by_branch, [branch])), "")

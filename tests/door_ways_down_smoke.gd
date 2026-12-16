@@ -59,6 +59,14 @@ func opening_shown(view: MapRoomView) -> void:
 		"%s's way down (%s), under the land, is marked for the land's hole" % [view.id, kind])
 	check(not painted, "%s's way down (%s) is not painted on the land" % [view.id, kind])
 
+func shown_meshes(node: Node) -> int:
+	if node == null:
+		return 0
+	var count: int = 0
+	for piece: Node in node.find_children("*", "MeshInstance3D", true, false):
+		count += int((piece as MeshInstance3D).mesh != null and (piece as MeshInstance3D).is_visible_in_tree())
+	return count
+
 func lid_node(view: MapRoomView, named: String) -> MeshInstance3D:
 	var hatch: Node = view.get_node_or_null("Hatch_down")
 	return null if hatch == null else hatch.find_child(named, false, false) as MeshInstance3D
@@ -160,15 +168,13 @@ func run() -> void:
 	check_eq(DiscoveryPolicy.of(catalogue).way_unknown(catalogue, "12926", "down"), MapPresentation.secret_door(darkness),
 		"with discovery on, a secret way not found yet is unknown to the game")
 	if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, "12926", "down") and (described == null or not described.described("12926", "down")):
-		check(lid_node(field, RoomExits.COVER_NODE) != null and lid_node(field, "DoorLeaf") == null,
-			"12926's hidden way down shows its cover and no leaf until found")
-		covers_opening(field, RoomExits.COVER_NODE)
+		check(shown_meshes(field.get_node_or_null("Hatch_down")) == 0,
+			"12926's hidden way down shows nothing at its spot until found (ADR 0327: no cover, patch or slab)")
 		check(field.stair_frames.has("down") and not field.stair_frames["down"].is_visible_in_tree(),
-			"12926's hidden way down shows nothing but its cover until found (no piece, throat, ring or arrow)")
+			"and no piece, throat, ring or arrow")
 		DiscoveryPolicy.of(catalogue).learn("12926", "down")
 		await process_frame
-		check(lid_node(field, RoomExits.COVER_NODE) == null and lid_node(field, "DoorLeaf") != null,
-			"found, its cover goes at once and its lid lies there")
+		check(lid_node(field, "DoorLeaf") != null, "found, its lid lies there at once")
 		check(field.stair_frames.has("down") and field.stair_frames["down"].is_visible_in_tree() and field.stair_frames["down"].get_child_count() > 0,
 			"found, the way shows whole: its piece and its arrow")
 	DiscoveryPolicy.of(catalogue).enabled = fog

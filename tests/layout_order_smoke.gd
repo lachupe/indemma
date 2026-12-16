@@ -79,17 +79,7 @@ static func raised_land() -> WorldSurfaceScript:
 	surface.owned.resize(surface.width * surface.height)
 	surface.owned.fill(1)
 	surface.owned_cells = surface.width * surface.height
-	var bits := PackedByteArray()
-	bits.resize(surface.width * surface.height)
-	bits.fill(LandCellFacts.LAND)
-	var cells := LandCellFacts.new()
-	cells.west = surface.west
-	cells.north = surface.north
-	cells.width = surface.width
-	cells.height = surface.height
-	cells.bits = bits
-	surface.land_cells = cells
-	surface.side_banks = BakedFixture.rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {}})
+	BakedFixture.whole_land(surface)
 	surface.loaded = true
 	surface.space_heights = {"hut": {"level": RAISED}}
 	return surface
