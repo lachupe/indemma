@@ -32,6 +32,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared.keys import room_key
 from bake.shared.paths import ROOT  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 RULES = os.path.join(ROOT, 'data', 'props', 'rules.json')
@@ -242,7 +243,7 @@ def amount_line(line):
         key, i = i, key
     if not re.match(r'^[pf]\d+$', i):
         return None
-    return ('mume:' + key if key.isdigit() else key, i), parts[2]
+    return (room_key(None, key) if key.isdigit() else key, i), parts[2]
 
 
 def parse_amounts(run):

@@ -6,10 +6,10 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-landed: "8ea165195dbc 2026-12-12"
 asked_user: "2026-12-16 8ea165195dbc c3b76e05f89bd073 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
-branch: "fix/release-map-shape-2"
+landed: "d4307cc19c4f 2026-12-16"
+stage: "shots"
+stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1093 — A cave mouth the bake calls water_rock for water before a land room's side floats at the room's floor with no foot (space:a-deep-valley, 8466 north)
@@ -43,12 +43,42 @@ placement_contract_smoke by name (about 8 min).
   the side"; mouth_choice.mouth_word() then draws the land knob, which ModelFooting.knob_on_land() stands at the floor with a foot of
   rock down to the lowest land. tests/test_mouth_land.py holds it on a made-up valley.
 
+## The user, 2026-12-16: still floating
+
+Request 3a9d2a8173d8ec12105d3e2426206bd7 (install 86c4c606, Perilous Path 8466), verbatim:
+
+> The cave mount is levitating off the northern side of the room
+
+Picture: <keep>/finds/request-pictures/3a9d2a8173d8ec12105d3e2426206bd7.webp (the rock mouth stands over the water on the north side
+of the room, with no foot under it). The landing of 2026-12-12 did not hold it; back to open.
+## Why the 2026-12-11 fix did not hold (2026-12-16)
+
+The release world of 2026-12-16 still reads 8466:north unlaid "water before the side", drawn `water_rock`. shore_under_floor() asked the
+shore strip (the water and SHORE_DRY points of bank round it) for its highest point, and at 8466 the strip reaches the steep bank at the
+side line, at the path's floor (80.02 against 79.94), so the water never read as under the floor. The made-up valley had a low bank all
+the way, so its test passed.
+
+Fixed in fix/1093-water-under-floor: water_under_floor() compares the stored level of the water's reach (water.json on water.bin's
+runs, walked_surface.water_levels(); NaN where the bake wrote no water) over the seat's regions with the door's floor: the highest such
+level under the floor by more than OPEN_LOW makes the side a dip, and mouth_word() draws the land knob with its foot of rock. A first
+version guessed the level from the lowest dry bank touching the water; the branch review (<storage>/branch-review-1216/fix-1093.md)
+showed a dry hollow beside the run, or a sea-mask edge, would make a false dip, so the bake's own level is read instead. The levels
+reach lay_once() as `level` through lay_all(); the piece digest includes them. Only dry rooms already unlaid "water before the side"
+can change. tests/test_mouth_land.py: a valley's water under the floor (low and steep banks) is a dip; water at the floor stays the
+rock at the water; a dry hollow beside water at the floor makes no dip.
+
+Checked on the real land without a bake (2026-12-16, the kept bake of 17:42, step 7's output, lay_all on the two mouths only):
+8466:north now reads "the threshold lies below the floor" (dip; reach level 74.0, floor 79.95, 8 water points in its regions);
+928:west stays "water before the side" (no stored reach in its regions). Probe and its output: <storage>/branch-review-1216/fix-1093-probe/.
+The join passes its own reach levels (`level`, from the same water labels as `wet`) into mouth_land.apply(); water_levels() reads them
+from disk only for a standalone run (re-review R1).
+
 ## Handoff / resume
 
-Updated: 2026-12-11 Europe/Riga
-Commit: branch fix/release-map-shape-2
-Implemented: mouth_land.shore_under_floor() and the dip reason; unit test.
-Validation: Python tests (test_mouth_land, test_wayin_drawn, test_entrance_report, test_mouth_relief) pass. NEEDS BAKE:
-placement_contract_smoke stays red until mouth_seats.json is rebaked (8466:north then reads `knob`).
-Next action: the package's bake; then placement_contract_smoke by name.
-Blockers / unverified: the rebaked word for 8466:north and 928:west not seen (928 expected to stay water_rock: its shore at the floor).
+Updated: 2026-12-16 CET
+Commit: branch fix/1093-water-under-floor
+Implemented: mouth_land.water_under_floor() on the reaches' stored levels, walked_surface.water_levels(), the dip reason; unit tests.
+Validation: the mouth Python tests (157) pass; the two real mouths checked on the kept 12-16 step-7 world (above). NEEDS BAKE:
+placement_contract_smoke stays red until mouth_seats.json is rebaked (8466:north then reads the dip and is drawn `knob`).
+Next action: the package's bake; then mouth_seats.json 8466:north reads the dip, and placement_contract_smoke by name.
+Blockers / unverified: the drawn knob at 8466 north not seen yet.

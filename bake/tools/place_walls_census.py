@@ -57,6 +57,7 @@ import os
 import struct
 import sys
 
+from bake.inputs import rect_points
 from bake.shared import found_layer
 from bake.side_pieces import side_miniature as smi
 
@@ -145,11 +146,6 @@ def own_stretch(line, rect, side, others):
     if L - at > 0.01:
         out.append((at, L))
     return out
-
-
-def cell_of(rect):
-    """The whole cell a rect's middle lies in, as a rect."""
-    return (math.floor(rect[0] + rect[2] / 2.0 + 0.5) - 0.5, math.floor(rect[1] + rect[3] / 2.0 + 0.5) - 0.5, 1.0, 1.0)
 
 
 def widest_gap(line, stretches, pieces, scale=1.0, close_h=CLOSE_H):
@@ -243,7 +239,8 @@ def census(table, head, spans, places, of):
                         line = side_line(rect, side)
                         scale = scales.get(rid, 1.0)
                         if scale < 1.0 and not any(along(line, p[0], p[1])[2] <= OFF_LINE for p in pieces):
-                            line = side_line(cell_of(rect), side)      # a small room's side the bake lays on its cell's line (a coarse body's, a canopy's)
+                            cx, cy = rect_points.drawn_at({"rect": rect})
+                            line = side_line(rect_points.rect_of({"x": cx, "y": cy}), side)
                         across = rects.get(other) if other else None
                         rest = [rects[o] for o in (x.get("b") if x.get("a") == rid else x.get("a") for x in es if x is not e) if o in rects]
                         gap = widest_gap(line, own_stretch(line, across, side, rest), pieces, scale)

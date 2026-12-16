@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1385"
 kind: "mapedit"
-status: "needs-verification"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,7 @@ request_id: "6bfbb87dfd2930b9f14de4a974db292c"
 requested_at: "2026-12-08T21:17:33Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 20285453847b26c1 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
+superseded_by: "MAPEDIT.1455"
 ---
 
 # MAPEDIT.1385 — huge slab is back. to the north. It is also back in double - there are two of them. And none of them
@@ -139,3 +139,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1385.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-16 by MAPEDIT.1455
+
+A fresh request on the same room (MAPEDIT.1455, 2026-12-16) carries its ask; the page shows the new one only (FIX.791 step 6).
