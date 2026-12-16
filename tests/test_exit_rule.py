@@ -217,15 +217,21 @@ class MapDoors(unittest.TestCase):
 
     def test_the_baked_edges_draw_no_one_face_door(self):
         """The drawn check (docs/contracts/facts.json `door.faces`): no edge of data/world/edges.json.gz between two faces that lead to each
-        other is a door where the map flags DOOR on one face only. Skipped as NEEDS BAKE while 6919:west|116313:east is still drawn a door."""
+        other is a door where the map flags DOOR on one face only, but a `door_kept` face (the Thorny Brush: its door stands, the way back has none). Skipped as NEEDS BAKE while 6919:west|116313:east is still drawn a door."""
         path = os.path.join(ROOT, "data", "world", "edges.json.gz")
         if not os.path.exists(path):
             self.skipTest("no baked world")
         with gzip.open(path) as handle:
             edges = json.load(handle).get("edges") or []
-        doors = {rid: {d: "DOOR" in way[1] or (rid, d) in self.kept for d, way in ways.items()} for rid, ways in self.raw.items()}
-        found = [e["key"] for e in edges if e.get("door") and e.get("exit_a") and e.get("exit_b")
-                 and doors.get(e["a"], {}).get(e["dir_a"]) != doors.get(e["b"], {}).get(e["dir_b"])]
+        doors = {rid: {d: "DOOR" in way[1] for d, way in ways.items()} for rid, ways in self.raw.items()}
+
+        def one_face(e):
+            a, b = doors.get(e["a"], {}).get(e["dir_a"]), doors.get(e["b"], {}).get(e["dir_b"])
+            if a == b:
+                return False
+            return (e["a"], e["dir_a"]) not in self.kept if a else (e["b"], e["dir_b"]) not in self.kept
+
+        found = [e["key"] for e in edges if e.get("door") and e.get("exit_a") and e.get("exit_b") and one_face(e)]
         if any(e["key"] == "6919:west|116313:east" and e.get("door") for e in edges):
             self.skipTest("the world was baked before FIX.928: 6919 west is still drawn a door (NEEDS BAKE)")
         self.assertEqual(found[:12], [], "an edge drawn as a door from one face's DOOR")
