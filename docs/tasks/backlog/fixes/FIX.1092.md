@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "8b82c1d93467 2026-12-12"
-stage: "shots"
+asked_user: "2026-12-16 8b82c1d93467 4a2bd275f19df0ff the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 branch: "fix/release-map-shape-2"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1092 — The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the land downhill (10972)

@@ -1,15 +1,12 @@
 ---
 id: "FIX.1108"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "6fd5a91f2586 2026-12-12"
-stage: "shots"
-branch: "fix/release-ci-1108"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1108 — Release CI: native_store.py imports bake.shared.gzip_io but the store-libraries job checks out only tools/release (ModuleNotFoundError since c40ec2979d)
@@ -44,3 +41,6 @@ Blockers / unverified: GitHub Actions release run remains unverified.
 ## Found 2026-12-12 (release worker, run 48921410803)
 
 CI job "store the libraries by key" fails since c40ec2979d: tools/release/native_store.py imports bake.shared.gzip_io, but the job sparse-checks out only tools/release (release.yml:471), so ModuleNotFoundError bake. The next v* tag run fails the same way. Root fix: one owner of the gzip writer that tools/release can reach (or the sparse paths include what native_store imports), plus a test that native_store imports from a tools/release-only checkout. v0.2.0 stored CI's native-macos-b1a610d1ef7ba04f by hand (sum checked).
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.

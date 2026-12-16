@@ -459,6 +459,7 @@ Withdrawing that request before dispatch holds the assignment. The service never
 It rechecks main, topic membership, ownership, stages, dependencies and decisions before launch.
 
 **Workers** shows holds, quota readings, elapsed minutes, reported estimates, model, branch and report.
+The parallel limit runs from 0 to 10, globally and per account (ADR 0397).
 Move a queued assignment first or remove it. Apply a parallel limit of zero to pause new starts while
 running work finishes. CLI equivalents include `tools/status.py workers status` and `tools/status.py workers limit 0`.
 Use the Arch service for all changes. The queue and usage ledger stay private to that host.

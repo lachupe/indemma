@@ -2,7 +2,7 @@
 id: "FIX.1172"
 kind: "fix"
 status: "open"
-priority: "P1"
+priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -28,6 +28,12 @@ The user clarified on December 15, “However the whole bree needs this look.”
 - A genuinely cramped miniature still hides its interior when closed and reveals it when entered.
 
 ## Decisions and evidence
+
+**The user, 2026-12-16 (chat with mume-e3):** "We have a whole track to rework Bree and bree houses. Assign the ticket
+to the track. You can do the first ticket though indeed - remove the model, remove the miniature, place rooms in the
+actual bree. They all fit." So: no inn model as a shell, no miniature space; the five rooms are laid as ordinary Bree
+town rooms in the town's own frame (the first of the two ways a worker named on 2026-12-16). The miniature check in
+Acceptance moves to a genuine miniature elsewhere; FIX.1174 is no longer a step before this one. Group: Houses (Bree).
 
 The picture confirms the second wall line. Trace its exact draw owner before changing visibility. Check the S-7 house classification in found.json, the hand layout in prancing_pony.json and the footprint in hand_20261209_place_instances.json. Removing the footprint alone leaves a room shifted away from the sign. Regenerate through the owning pipeline. Preserve side.stretch_owner in bake/side_pieces/side_stretches.py plan (ADR 0234).
 

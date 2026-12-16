@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.143"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.143"
@@ -86,3 +86,7 @@ Look 2026-11-22 (o143): south and east are cliff faces with boulders on a mounta
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: closed; a closed side that reads open-looking is the FIX.568 class (one rule for all closed sides, not a hand edit per room).

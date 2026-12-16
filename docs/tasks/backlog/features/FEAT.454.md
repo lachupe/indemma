@@ -1,11 +1,11 @@
 ---
 id: "FEAT.454"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
+owner: "unassigned"
 ---
 
 # FEAT.454 — Sound: music, ambience, fight and spell sounds on one engine (layers, distance, priority)
@@ -266,3 +266,6 @@ The Sound session took the topic (the user, 2026-12-06). The user's order record
 Next: Fable reviews the refinement against the code, then FEAT.528.
 
 ### Slice 2026-12-06: second Fable review folded into FEAT.528-532; Q1-Q4 decided, Q5 to the user. Next: FEAT.528.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Aren't this two long done?" Every step is on main: FEAT.528 (engine, e3cb6bf273), FEAT.529-532 and FEAT.552 done; the sound popover over the minimap (ADR 0276) landed in d43240ca45 (2026-12-13); the 12-15 sound fixes (FIX.1166 and others) landed. Music credits are in NOTICE.md and data/asset-provenance.json.

@@ -1,15 +1,12 @@
 ---
 id: "FIX.1090"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "622ea7723c0f 2026-12-12"
-stage: "shots"
-branch: "fix/release-map-shape"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1090 — place_people_drawn_smoke recomputed a face's kit with the GDScript mirror KitFace, which lacks wear.py's one-wear vote (5594)
@@ -42,3 +39,6 @@ Implemented: tests/place_people_drawn_smoke.gd reads each baked face's culture a
 Validation: PASS by name on the release bake (cc14678c51's world).
 Next action: none
 Blockers / unverified: KitFace.gd's room_kit() without wear.of's vote (a mirror drift; edges_parity not run).
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.

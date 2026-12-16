@@ -255,3 +255,7 @@ worktree `/home/db/mume/indemma-feat24`, cut from origin/main 262c79de8 plus ori
   quiet look after a take), corpses/containers in the dialog (rows exist; not wired), recursive containers, models.
 - Next: the user's visual check; then the MMapper naming follow-up above; then the corpse/container dialog (reuse
   `LootDialog` with `LootRows.from_items()`), then per-item models (the long-term goal above).
+
+## Question for the user
+
+Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")

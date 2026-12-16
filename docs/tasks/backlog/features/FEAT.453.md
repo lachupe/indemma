@@ -2,7 +2,7 @@
 id: "FEAT.453"
 kind: "feature"
 status: "open"
-priority: "P1"
+priority: "P0"
 area: "caves"
 renamed_from: []
 owner: "unassigned"

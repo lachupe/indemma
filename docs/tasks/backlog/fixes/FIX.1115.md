@@ -1,14 +1,12 @@
 ---
 id: "FIX.1115"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "9beee78e40d1 2026-12-12"
-stage: "shots"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1115 — World smokes leak the session (SessionController and its peers) at exit when a test ends soon after play
@@ -58,3 +56,6 @@ Intermittent: a direct run of first_person_smoke shows none; a 4 s wait before e
 the explorer by hand finds SessionController still alive 8 s later (refs 3), with FriendRules.changed/marked and
 ActionModel.reported connected to it; the probe's own test script may be one holder. Limit not raised.
 
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.
