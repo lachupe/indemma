@@ -825,7 +825,7 @@
    "guards": [
     "bake/verification/checks.py"
    ],
-   "drawn_check": "bake/verification/checks.py deck_end_faults(): every recorded pair read back against the floors the bake wrote last (count_bands deck_ends); tests/test_statement_intent.py DeckEnds (the rule on made-up rooms)",
+   "drawn_check": "bake/verification/checks.py deck_end_faults(): every recorded pair read back against the floors the bake wrote last with the rule's own measure settle.deck_end_gap() (count_bands deck_ends); tests/test_statement_intent.py DeckEnds (the rule on made-up rooms)",
    "ticket": "FIX.798 step 5",
    "state": "open"
   },
