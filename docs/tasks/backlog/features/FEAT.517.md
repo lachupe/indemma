@@ -95,3 +95,4 @@ gives way). bake/needles.py moved to bake/shared/needles.py. tests/test_land_mas
 which make 1 pit and 6 needles on the old code; contract with tests/land_mask_ratchet.json for the later stages). ADR 0261 carries the
 user's 2026-12-05 "Fill under a room is the correct thing to take". The shipped land on 16 Dec held 1064 needles and 288 pits (reach 1,
 rise 1 unit). Needs the next land bake; the planes, hand, door and side stages' raw writes stay in the ratchet.
+Follow-ups filed: FIX.1180 (piece keys must include the producing code: the landing bake of this slice must not read old surface and water pieces), FEAT.643 (the ratchet's raw writes onto land_mask.write(), ratchet deleted).
