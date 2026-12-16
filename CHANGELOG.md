@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-17 — A house's roof now sits on its walls, with no gap or board band, also over a house with a way up.
+
 ## 2026-12-16 — Every model is loaded before you enter the world, so walls and models no longer appear late.
 
 ## 2026-12-16 — Walls and models now load with the room on a cold start; every placed model is preloaded at start and kept.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-13 — A keymap overlay (Game > Keymap…, the ? key) draws the keyboard, number pad and mouse with what each key does, and a legend below.
 
 ## 2026-12-13 — The startup test plays an offline character again, so it checks the start and in-game windows instead of failing on an empty list
-
-## 2026-12-13 — internal
