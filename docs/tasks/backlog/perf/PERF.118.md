@@ -1,7 +1,7 @@
 ---
 id: "PERF.118"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -39,3 +39,6 @@ The loader checks count repeated misses. Return timing, on-foot Bree and live pl
 ## Current work 2026-12-15
 
 Model read-ahead merged in `36ab3d552e`. Check live demand, repeated reads and model latency on the Bree walk and return with Performance.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

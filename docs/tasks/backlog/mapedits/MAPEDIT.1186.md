@@ -120,3 +120,7 @@ So: the hills round the temple's cell (325,-74) to its north (Withered Forest 57
 ### Remaining task
 
 After the mapedit/east-temple-1210 bake, look from Withered Forest 5703 and On the Ridge of Hills 5718 and cap what still stands over the temple level (the 5703 south face's rise of 10, LH.67); confirm by picture.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+No question needed (2026-12-11): the user already answered today (Answer 2026-12-11 above): lower the hills north, north-east and east of the temple model, which are the hills it stands on; the temple sits in a valley now. Stays open with that direction.

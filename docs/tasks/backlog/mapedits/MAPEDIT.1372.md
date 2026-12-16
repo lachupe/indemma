@@ -130,3 +130,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - The ticket text is just "screenshot". The intake picture shows the stone facade with a central doorway, side shelters and a few brown flat patches that may sit on the snow (a guess).
 - Reply: please say in words what looks wrong in this picture. If the player files again with words it becomes a new ticket.
 - Nothing established from the repo; closed as answered with no action.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: closed as stale. Nothing matching found on main (walls, surfaces and layout were rewritten since the request); a fresh report with a picture opens a fresh ticket.

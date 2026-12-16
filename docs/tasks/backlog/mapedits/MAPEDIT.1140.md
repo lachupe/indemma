@@ -102,3 +102,7 @@ The question: Answered with MAPEDIT.1139 (one relayout): should the chasm bottom
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > I think chasm now sits where it belongs, close the ticket
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: one relayout ticket. This record is the one open relayout job for the Mirkwood mountain block (Black Brook 111408, Twisted Mountain Forest 111407, Bottom of a Chasm 112027 to a full cell), folded in from MAPEDIT.1139 and MAPEDIT.1340; the clash with the chasm rooms and Mirkwood is solved in the relayout, under FIX.791.

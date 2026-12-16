@@ -67,3 +67,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 17 checks of ceilings_smoke are red on the first bake after the edges port (a read rise not drawn under a cap; rounds 34285
 and 37246: ceilings over openings onto nothing, 37349 with no ceiling). They are filed as FIX.1019, not here.
+
+## Question for the user
+
+Landed and never pictured: is it right when you look at room 37246 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)

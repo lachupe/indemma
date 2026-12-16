@@ -1,5 +1,5 @@
 # 0388 — Per-account worker allowances on Arch
-Status: accepted
+Status: accepted, suspended by 0399
 Date: 2026-12-16   Decided by: the user (target), Codex (window and accounting)
 Tags: process, sessions, tooling   Tickets: FEAT.636
 

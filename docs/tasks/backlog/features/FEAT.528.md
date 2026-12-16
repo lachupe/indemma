@@ -1,11 +1,11 @@
 ---
 id: "FEAT.528"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
+owner: "unassigned"
 ---
 
 # FEAT.528 — Sound engine: buses, listener at the body, Settings > Sound, and the sound strip over the minimap (mute, music, ambience, volume)
@@ -103,3 +103,6 @@ Slice 1 (Cities, 2026-12-06, feat/sound-engine-528): the engine and the controls
 ### Next slice (ADR 0276, the user 2026-12-06): the strip becomes mute plus a speaker glyph whose drop-down panel has
 master's slider and a tick and a slider per channel (music, ambience, effects, notify) and a "Sound settings..." link;
 the music and ambience glyphs move into the panel. Built after FEAT.531/535 land (their effects/notify switches).
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Aren't this two long done?" Slice 1 landed in e3cb6bf273 (2026-12-06); the next slice, mute plus one panel with a slider per channel (ADR 0276), landed as the Sound popover in d43240ca45 (2026-12-13).

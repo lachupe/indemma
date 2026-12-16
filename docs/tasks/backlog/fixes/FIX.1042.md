@@ -1,15 +1,12 @@
 ---
 id: "FIX.1042"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "a1c6f4414b4b 2026-12-12"
-stage: "shots"
-branch: "fix/1042-codex"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1042 — way_placement_smoke red on main: a stale stacked-pair check and default ways in the south half
@@ -88,3 +85,6 @@ Round two is committed (318e30c4a8) and merged with main. On the test machine th
 world: the north-slot assertion is empty, and 29 plate-fitted south downs (111350 and 6056 among them) print as the
 warning, each with no clear north opening on its plate. No bake: the change is the smoke's measure and an extracted
 `WayRules.opening_search_radius()` with the same arithmetic.
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.
