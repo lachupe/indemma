@@ -643,10 +643,13 @@ def blocked(out, along, seat, over, parts, water=False, least=INSET_HEIGHT):
     return names, (None if names else step)
 
 
-def shore_under_floor(out, along, seat, over, shore):
+def water_under_floor(out, along, seat, over, wet):
+    """Whether the water before a dry room's side lies under its floor by more than OPEN_LOW: its surface stands no higher than the
+    lowest dry land touching it (else it would spread), so the lowest such point over the seat's regions bounds it. A steep bank at the
+    floor beside water that fills a valley below does not hold it up (8466 N, FIX.1093). Pure."""
     thr, inside, back, flank = regions(out, along, seat)
-    hit = shore & (thr | inside | back | flank)
-    return bool(hit.any()) and float(over[hit].max()) < -OPEN_LOW
+    bank = (dist_points(wet, 2) == 1) & (thr | inside | back | flank)
+    return bool(bank.any()) and float(over[bank].min()) < -OPEN_LOW
 
 
 def rock_foot(out, along, over, foot, top):
@@ -828,7 +831,7 @@ def lay(m, *args, **kw):
 
 
 def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=None, roof=None, canyon=None, foreign=None, framed=None,
-             fitted=None, snug=False, bare=False):
+             fitted=None, snug=False, bare=False, wet=None):
     """One mouth `m` ({key, room, side, value}) on its window of the land `h` (float32, window `win` of the fine grid): (new land, cut bits
     (as word_cliffs: east bit 0, south bit 1, the crossing in bits 2-4 / 5-7: the rock's faces and every value's pocket), a report row,
     the terrace's footprint and face (a mask; None for none)). Raises the stamp behind the side, then cuts and fills the terrace before its
@@ -992,8 +995,8 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
             first = tried
     chosen = chosen or (near[1] if near else None)
     if chosen is None and first is None:
-        dip = dip or (not water and "water" in (at_middle or []) and bool(seats) and parts.get("water") is not None
-                      and shore_under_floor(out, along, seats[0], hd - base, parts["water"]))
+        dip = dip or (not water and "water" in (at_middle or []) and bool(seats) and wet is not None
+                      and water_under_floor(out, along, seats[0], hd - base, wet))
         row["unlaid"] = UNLAID[m["shut"]] if m.get("shut") else UNLAID["tear"] if tore else UNLAID["dip"] if dip else \
             UNLAID["moves"] if moved else next(UNLAID[k] for k in UNLAID if k in at_middle)
         if tore:
@@ -1259,7 +1262,7 @@ class _Laying:
             new, bits, footprint, row = None, None, None, mouth_relief.unlaid_row(row)
         elif hill:
             new, bits, row, footprint = lay(dict(m, value="hump", hill=True), plate, fine[j0:j1, i0:i1], win, box, keep, stands, walks, False, parts,
-                                            roof[j0:j1, i0:i1], part_, others)
+                                            roof[j0:j1, i0:i1], part_, others, wet=w_)
             row["hill"] = True
         elif banked:
             new, bits, row, footprint = lay_bank(m, plate, fine[j0:j1, i0:i1], win, box, keep, stands, w_, roof[j0:j1, i0:i1], part_)
@@ -1269,14 +1272,14 @@ class _Laying:
                     row.pop(k, None)
         else:
             new, bits, row, footprint = lay(m, plate, fine[j0:j1, i0:i1], win, box, keep, stands, walks, band, parts, roof[j0:j1, i0:i1],
-                                            part_, others)
+                                            part_, others, wet=w_)
         rise = mouth_relief.rise_of(new, before, door_floor(plate)) if new is not None else 0.0
         flat = not first and new is not None and "unlaid" not in row and m["value"] in RAISING and not shut and \
             mouth_relief.alone_at(m, plate, before, win, box, rise)
         if not first and mouth_relief.HILLS_ON_FLAT and m["value"] in RAISING and not shut and mouth_relief.hillside(m) \
                 and (flat or (band and row.get("unlaid") == UNLAID["tear"])):
             new, bits, row, footprint = lay(dict(m, value="hump", hill=True), plate, fine[j0:j1, i0:i1], win, box, keep, stands, walks, False, parts,
-                                            roof[j0:j1, i0:i1], part_, others)
+                                            roof[j0:j1, i0:i1], part_, others, wet=w_)
             row["hill"] = True
         elif flat:
             new, row = None, mouth_relief.unlaid_row(row)

@@ -43,12 +43,26 @@ placement_contract_smoke by name (about 8 min).
   the side"; mouth_choice.mouth_word() then draws the land knob, which ModelFooting.knob_on_land() stands at the floor with a foot of
   rock down to the lowest land. tests/test_mouth_land.py holds it on a made-up valley.
 
+## Why the 2026-12-11 fix did not hold (2026-12-16)
+
+The release world of 2026-12-16 still reads 8466:north unlaid "water before the side", drawn `water_rock`. shore_under_floor() asked the
+shore strip (the water and SHORE_DRY points of bank round it) for its highest point, and at 8466 the strip reaches the steep bank at the
+side line, at the path's floor (80.02 against 79.94), so the water never read as under the floor. The made-up valley had a low bank all
+the way, so its test passed.
+
+Fixed in fix/1093-water-under-floor: water_under_floor() bounds the water's surface by the lowest dry land touching it over the seat's
+regions (water stands no higher than its lowest bank, else it would spread); under the floor by more than OPEN_LOW, the side is a dip and
+mouth_word() draws the land knob with its foot of rock. The water mask reaches lay_once() as its own `wet` argument (a `parts` entry
+would be read as an obstacle). Only dry rooms already unlaid "water before the side" can change (8466 N, 928 W on the 12-11 count);
+928 W's shore meets its floor and stays the rock at the water. tests/test_mouth_land.py: a valley with a steep bank at the floor is a
+dip; water at the floor stays the rock at the water.
+
 ## Handoff / resume
 
-Updated: 2026-12-11 Europe/Riga
-Commit: branch fix/release-map-shape-2
+Updated: 2026-12-16 CET
+Commit: branch fix/1093-water-under-floor
 Implemented: mouth_land.shore_under_floor() and the dip reason; unit test.
 Validation: Python tests (test_mouth_land, test_wayin_drawn, test_entrance_report, test_mouth_relief) pass. NEEDS BAKE:
 placement_contract_smoke stays red until mouth_seats.json is rebaked (8466:north then reads `knob`).
-Next action: the package's bake; then placement_contract_smoke by name.
+Next action: the package's bake; then mouth_seats.json 8466:north reads `knob`, and placement_contract_smoke by name.
 Blockers / unverified: the rebaked word for 8466:north and 928:west not seen (928 expected to stay water_rock: its shore at the floor).

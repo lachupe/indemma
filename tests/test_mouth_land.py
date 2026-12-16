@@ -1072,6 +1072,25 @@ class WaterMouths(unittest.TestCase):
         self.assertEqual(laid, 0)
         self.assertEqual(rows[0].get("unlaid"), ml.UNLAID["dip"], "a valley's water 9 under the path is no bank at its floor (8466 N)")
 
+    def test_a_dry_rooms_water_far_under_its_floor_beside_a_steep_bank_is_a_dip(self):
+        ex, ny = grid()
+        out = (ny - 5.5) * ml.CELL
+        wet = out < 3.0
+        fine = np.where(wet, 5.0, np.where(out < 4.6, 5.3, 17.0)).astype(np.float32)
+        m = {"key": "100:north|7:south", "room": "100", "side": "n", "value": "outcrop", "ground": "land"}
+        rows, laid = ml.lay_all([m], {"100": PLATE}, fine, BOX, wet, [], [])
+        self.assertEqual(laid, 0)
+        self.assertEqual(rows[0].get("unlaid"), ml.UNLAID["dip"], "a valley's water under the path, its steep bank at the floor (8466 N)")
+
+    def test_a_dry_rooms_water_at_its_floor_stays_the_rock_at_the_water(self):
+        ex, ny = grid()
+        out = (ny - 5.5) * ml.CELL
+        wet = out < 3.0
+        fine = np.where(wet, 14.8, 15.0).astype(np.float32)
+        m = {"key": "100:north|7:south", "room": "100", "side": "n", "value": "outcrop", "ground": "land"}
+        rows, _laid = ml.lay_all([m], {"100": PLATE}, fine, BOX, wet, [], [])
+        self.assertNotEqual(rows[0].get("unlaid"), ml.UNLAID["dip"], "water at the floor is the rock at the water's bank")
+
     def test_the_falls_sides_are_read_from_the_overlays_by_server_id(self):
         import json
         import tempfile
