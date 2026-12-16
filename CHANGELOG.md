@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — Default to no local token cap for workers and keep finite budgets available.
+
+## 2026-12-16 — Rename Arch account profiles on Workers and preserve assignment names at launch.
+
 ## 2026-12-16 — Configure parallel workers, session starts, distinct topics and reserve by account on Workers.
 
 ## 2026-12-16 — Landings groups unmerged local and remote tips by activity and lists worktrees with tracked edits.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-12 — Rooms a hand placed inside an instance keep the hand's size and spot; neighbours no longer grow into them
 
 ## 2026-12-12 — Split plain water shaders to eliminate full-screen copies on Plain water and Compatibility, and trimmed redundant water, rock/roof detail, mountain noise, and road texture ALU.
-
-## 2026-12-12 — Batched console transcript renders and scrollback trims, unblocked file reads from unrelated background I/O writes, moved command history serialization off the Enter send path, and removed the dead per-frame status string loop.
-
-## 2026-12-12 — Fixed Compatibility double-darkening in cover clutter, cave formations and stone roads by routing all shaders through colour_space.gdshaderinc.
