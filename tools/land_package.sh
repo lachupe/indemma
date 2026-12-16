@@ -338,8 +338,10 @@ phase_specs() {
 map="$(python3 tools/store_paths.py map)"
 found() { tools/godot_slot.sh ./run.sh --headless --no-header --script tools/found.gd -- "$@"; }
 phase_found() {
-  local triggers=()
-  mapfile -t triggers < <(python3 -m bake.layout_py.found_fresh --authoring-paths) || fail "found authoring paths"
+  local raw_triggers triggers=()
+  raw_triggers="$(python3 -m bake.layout_py.found_fresh --authoring-paths)" || fail "found authoring paths"
+  [[ -n "$raw_triggers" ]] || fail "found authoring paths: empty list"
+  mapfile -t triggers <<< "$raw_triggers"
   if ! git diff --name-only "$found_base"...HEAD -- "${triggers[@]}" | grep -q .; then
     step "found left alone: no map edits and no change to its exports or its rules in the package"
     return 0
