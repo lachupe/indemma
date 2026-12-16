@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 4, package 0, baking 0, shots 146, live 14, user 0 (165 in flight).
+Counts: fixing 1, gate 4, package 0, baking 0, shots 146, live 15, user 0 (166 in flight).
 
 ## fixing (1) — a worker is on it
 
@@ -174,7 +174,7 @@ none
 - [FIX.949](../../docs/tasks/backlog/fixes/FIX.949.md) No closing piece in a door's opening: empty the door-opening ratchet (needs-verification, P3) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.990](../../docs/tasks/backlog/fixes/FIX.990.md) Piece store: drop kinds no step owns (needs-verification, P3) — fix/990-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
-## live (14) — awaiting a scenario, measurement, live check, review or user decision
+## live (15) — awaiting a scenario, measurement, live check, review or user decision
 
 - [FEAT.631](../../docs/tasks/backlog/features/FEAT.631.md) Coordinator checks disk space, cleans idle disposable files and repor… (needs-verification, P1) — feat/coordinator-disk-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.631
 - [FIX.1158](../../docs/tasks/backlog/fixes/FIX.1158.md) Sound: keep the caster and target distinct for incoming spell directi… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
@@ -186,6 +186,7 @@ none
 - [FEAT.636](../../docs/tasks/backlog/features/FEAT.636.md) Editable account allowances for worker dispatch (needs-verification, P2) — feat/worker-allowances — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.636
 - [FEAT.637](../../docs/tasks/backlog/features/FEAT.637.md) Editable nicknames for Arch worker accounts (needs-verification, P2) — feat/account-names — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.637
 - [FEAT.638](../../docs/tasks/backlog/features/FEAT.638.md) Make managed worker token caps opt-in (needs-verification, P2) — feat/optional-worker-budget — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.638
+- [FEAT.639](../../docs/tasks/backlog/features/FEAT.639.md) Group topics by live activity and show actionable priorities (needs-verification, P2) — feat/topic-activity — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.639
 - [FIX.1161](../../docs/tasks/backlog/fixes/FIX.1161.md) Sound: Trigger spell touches from confirmed outcomes and reset the mix (needs-verification, P2) — fix/sound-touch-dec15 — Sound lead to check tell clarity during black breath and baseline after reconnect in play. Darkness and hold need upstream confirmed outcomes.
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 - [FIX.1171](../../docs/tasks/backlog/fixes/FIX.1171.md) Prevent import cache cleanup from interrupting active landing bakes (needs-verification, P2) — fix/cache-bake-guard-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FIX.1171

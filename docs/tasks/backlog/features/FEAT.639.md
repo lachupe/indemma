@@ -1,7 +1,7 @@
 ---
 id: "FEAT.639"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "tests/test_status_topic.py"
 deep_check: "tests/test_status_page.py and served page readback"
 implementers: ["01a27bd1-c990-7730-b2b5-88691f389d0b"]
-stage: "gate"
+landed: "c10a59eabecf 2026-12-16"
+proven: "7bfae9b1b079 2026-12-16 test_status_page.py,test_status_topic.py"
+proof_landing: "c10a59eabecf 2026-12-16"
+stage: "live"
 branch: "feat/topic-activity"
-assignment: {"session": "01a27bd1-c990-7730-b2b5-88691f389d0b", "machine": "archalpha", "started": "2026-12-16T00:32:23Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.639"
 ---
 
 # FEAT.639 — Group topics by live activity and show actionable priorities
