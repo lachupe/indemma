@@ -24,6 +24,7 @@ def main(argv: list[str] | None = None) -> int:
     dump.add_argument("--heading", type=int, default=0)
     dump.add_argument("--variant", action="append", default=[])
     dump.add_argument("--no-detail", action="store_true")
+    dump.add_argument("--door-state", default="closed", choices=sorted(plan.DOOR_STATES))
     dump.add_argument("--out", default="")
     check = sub.add_parser("check")
     check.add_argument("--fixture", default="all")
@@ -34,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{key:18} {','.join(f.tags):7} {f.about}")
         return 0
     if args.cmd == "dump":
-        doc = plan.build(table[args.fixture], args.heading, _variants(args.variant), not args.no_detail)
+        doc = plan.build(table[args.fixture], args.heading, _variants(args.variant), not args.no_detail, args.door_state)
         text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
         if args.out:
             with open(args.out, "w", encoding="utf-8") as handle:
