@@ -57,3 +57,7 @@ Blockers / unverified: none
 ## Branch review 2026-12-16
 
 Branch origin/fix/ui-fit-918 (reviewed 2026-12-16): port only the finds_share.gd change (commit 5c9a865ac on that branch, +25/-116, and check_held in request_picture_smoke) onto main: src/runtime/features/finds_share.gd:170-171 still files held requests with "no picture of a view long gone". The branch's layout half (FIX.918 windows fit, FIX.920 DialogStack) is obsolete: landed on main another way (19e26ff0c8, ADR 0319 `ui.window_fits`). Also ask whether the settings-tabs-on-top idea (ADR 0263, FEAT.432) was dropped on purpose; if wanted it is a new ticket on the new window rule.
+
+Slice 1 (2026-12-16, branch fix/919-held-picture-1216): FindsShare.queue_request() takes the view for a held request
+(new_entry), and set_joined() routes each held entry through route(), the path every request takes; request_picture_smoke
+check_held covers ask, Attach and never. Ported from the obsolete fix/ui-fit-918 (5c9a865ac); its window-layout half is not.
