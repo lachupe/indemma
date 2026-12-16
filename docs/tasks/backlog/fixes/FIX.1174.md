@@ -94,4 +94,8 @@ LocalSpaceRoot.apply_shell in src/runtime/world/local_space_root.gd already togg
 
 Extend space_shell_smoke to observe the rendered wall geometry through the full transition. Its current room visibility assertions alone cannot rule out a separately drawn wall. Compare street, inside and return captures at the same camera angle, then repeat on a retained miniature.
 
-Capture rooms: 117078 117079 117610
+Capture rooms: 120219 117641 117943 117950 117078 117079 117610
+
+## Review (mume-b3, 2026-12-16)
+
+Read the whole diff of fix/1174-miniature-walls at fd62c86c60. One owner decides which rooms a miniature's shell model covers: `shell_of()` in bake/edges/houses.py, carried through the edge table as `shells`. The side stage reads it as building rooms, so each kit wall of such a room is `inside_only` for the whole shell. The game's existing inside-only rule draws them, so the game code is unchanged. The queued summary compares the shell too, so a changed shell re-runs the sums. There are no comments and no machine paths, and the facts row has its drawn_check. The Pony landed at town scale (FIX.1172), so it is no longer a shelled miniature: the proof uses the Bree gate tower (120219 street, 117641 inside) and the decaying tower (117943 / 117950), with the Pony rooms kept in the pictures for the street view. Proof comes after the package bake: space_shell_smoke is red on today's bake, as the bug predicts, and should turn green. VERDICT LAND.
