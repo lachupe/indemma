@@ -203,10 +203,11 @@ a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`)
   map out from the stored answers and from the rules and holds them equal (not after `--dry-run`; it left the landing gate
   on 2026-12-06 and is otherwise nightly, and required by the picker when rule code changes). Exit 0 fresh, 1 refused or
   stored != computed (review by hand), 2 usage, 75 no slot. Before the refresh the script keeps found.json, the hand's spaces
-  layer and the last run's files (`found_review keep`), and on any failure puts them all back as they were (`found_review
-  put-back`) once found.json or the spaces layer was written, so a failed refresh leaves nothing half done; a refresh refused before
+  layer and the last run's files (`found_review keep`, which gives a token), and on any failure or an interrupt puts them all
+  back as they were (`found_review put-back` with that token, never another refresh's copies) once found.json or the spaces layer was written, so a failed refresh leaves nothing half done; a refresh refused before
   it wrote keeps its run's diff for review by hand. An accept or reject writes
-  found.json last, so one killed halfway leaves a run record that no longer matches and the next decision asks for a new run.
+  the run record first and found.json last, so one killed halfway leaves a record that no longer matches and the next decision
+  asks for a new run.
   It refuses during a merge: never hand-merge found.json, take
   either side and refresh.
 - **Order with the bake.** found refresh → world bake → step 8 (found land). found.json holds nothing that depends on the baked land

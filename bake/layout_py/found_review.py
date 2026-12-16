@@ -4,13 +4,14 @@ a person reads, and accepting or turning down entries into found.json.
     python3 -m bake.layout_py.found_review review [--type=T] [--rule=S-8] [--flag=F] [--json]
     python3 -m bake.layout_py.found_review accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
     python3 -m bake.layout_py.found_review reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
-    python3 -m bake.layout_py.found_review keep | put-back | drop
+    python3 -m bake.layout_py.found_review keep | put-back --token=T | drop --token=T
     (each with [--found=FILE] [--spaces=FILE] [--dir=DIR])
 
 `run` and `bake-input` (tools/found.gd) write the diff and found.json's header and `bake` section; every decision, the refresh's, the
 landing's and a person's, is written here. Exit 0 done, 1 refused, 2 a usage error. accept and reject write the hand's spaces layer (a
-rejected new space), the diff's `done` marks, the run record's md5 and found.json last (commit_bundle()). keep, put-back and drop are
-the refresh's transaction (tools/found_refresh.sh): the found state as it was before, put back on any failure."""
+rejected new space), the diff's `done` marks, the run record's md5 first and found.json last (commit_bundle()). keep, put-back and drop
+are the refresh's transaction (tools/found_refresh.sh): the found state as it was before, put back on any failure; keep prints a token
+that put-back and drop must be given, so neither acts on copies another refresh kept."""
 from __future__ import annotations
 
 import argparse
@@ -21,6 +22,7 @@ import json
 import os
 import shutil
 import sys
+import uuid
 
 from bake.inputs import overlay_layer
 from bake.layout_py import found_fresh, layout_found, overlay_check, overlay_load, overlay_schema, space_ids
@@ -417,9 +419,9 @@ def _scratch(work_dir, index, path, suffix):
 
 
 def commit_bundle(files, work_dir):
-    """Write `files` ([(path, text)], found.json last) with every scratch file in `work_dir`. An exception or an interrupt puts
-    back what was replaced; a kill before found.json is replaced leaves a run record whose md5 is not found.json's, which
-    stale_reason() answers with "run again"."""
+    """Write `files` ([(path, text)], the run record first, found.json last) with every scratch file in `work_dir`. An exception or an
+    interrupt puts back what was replaced; a kill after the record's replace and before found.json's leaves a record whose md5 is
+    not found.json's, which stale_reason() answers with "run again"."""
     os.makedirs(work_dir, exist_ok=True)
     staged = []
     replaced = []
@@ -452,6 +454,7 @@ def commit_bundle(files, work_dir):
 
 STATE_FILES = ("found.next.json", "found.diff.json", "found.run.json")
 KEPT_DIR = "kept"
+TOKEN_FILE = "token"
 
 
 def _state_paths(found_path, spaces_path, work_dir):
@@ -463,20 +466,34 @@ def keep(found_path, spaces_path, work_dir):
     folder = os.path.join(work_dir, KEPT_DIR)
     shutil.rmtree(folder, ignore_errors=True)
     os.makedirs(folder)
-    held = []
     for index, path in enumerate(_state_paths(found_path, spaces_path, work_dir)):
         if os.path.isfile(path):
             shutil.copyfile(path, os.path.join(folder, "%d.%s" % (index, os.path.basename(path))))
-            held.append(path)
-    return "found keep: %d files kept in %s\n" % (len(held), folder)
+    token = uuid.uuid4().hex
+    with open(os.path.join(folder, TOKEN_FILE), "w", encoding="utf-8") as handle:
+        handle.write(token)
+    return token + "\n"
 
 
-def put_back(found_path, spaces_path, work_dir):
-    """The found state as keep() held it, the kept copies dropped; the line names what changed. Where neither found.json nor the
-    spaces layer was written since, the last run's files stay as they are, for review by hand."""
+def _kept_for(work_dir, token, verb):
     folder = os.path.join(work_dir, KEPT_DIR)
     if not os.path.isdir(folder):
-        raise Refused("found put-back: nothing kept in %s" % folder)
+        raise Refused("found %s: nothing kept in %s" % (verb, folder))
+    try:
+        with open(os.path.join(folder, TOKEN_FILE), encoding="utf-8") as handle:
+            held = handle.read().strip()
+    except FileNotFoundError:
+        held = ""
+    if not token or token != held:
+        raise Refused("found %s: the copies in %s were kept by another refresh (token %s, given %s); nothing done"
+                      % (verb, folder, held or "none", token or "none"))
+    return folder
+
+
+def put_back(found_path, spaces_path, work_dir, token):
+    """The found state as keep() held it, the kept copies dropped; the line names what changed. Where neither found.json nor the
+    spaces layer was written since, the last run's files stay as they are, for review by hand."""
+    folder = _kept_for(work_dir, token, "put-back")
     pairs = [(path, os.path.join(folder, "%d.%s" % (index, os.path.basename(path))))
              for index, path in enumerate(_state_paths(found_path, spaces_path, work_dir))]
 
@@ -501,8 +518,8 @@ def put_back(found_path, spaces_path, work_dir):
     return "found put-back: %s put back as kept\n" % ", ".join(changed)
 
 
-def drop(work_dir):
-    shutil.rmtree(os.path.join(work_dir, KEPT_DIR), ignore_errors=True)
+def drop(work_dir, token):
+    shutil.rmtree(_kept_for(work_dir, token, "drop"))
     return ""
 
 
@@ -609,10 +626,10 @@ def decide(verb, numbers, options, found_path, spaces_path, work_dir, on=None):
         record = parse_json(handle.read())
     record["md5"] = hashlib.md5(found_text.encode("utf-8")).hexdigest()
     record_out = stringify(record, "\t", True) + "\n"
-    bundle = []
+    bundle = [(record_path, record_out)]
     if spaces_text:
         bundle.append((spaces_path, spaces_text))
-    bundle.extend([(diff_path, diff_out), (record_path, record_out), (found_path, found_text)])
+    bundle.extend([(diff_path, diff_out), (found_path, found_text)])
     commit_bundle(bundle, work_dir)
     return "found %s: %d entries (%s) into %s%s; %d open entries left\n" % (verb, len(picked), counts_text(picked), found_path,
                                                                            " and " + spaces_path if spaces_text else "", left)
@@ -633,6 +650,7 @@ def main(argv=None):
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--unflagged", action="store_true")
     parser.add_argument("--allow-empty", action="store_true")
+    parser.add_argument("--token", default="")
     args = parser.parse_args(argv)
     options = {name: getattr(args, name) for name in ("type", "rule", "flag", "why") if getattr(args, name) is not None}
     options.update({name: True for name in ("json", "all", "unflagged", "allow_empty") if getattr(args, name)})
@@ -644,9 +662,9 @@ def main(argv=None):
         elif args.verb == "keep":
             out = keep(args.found, args.spaces, args.dir)
         elif args.verb == "put-back":
-            out = put_back(args.found, args.spaces, args.dir)
+            out = put_back(args.found, args.spaces, args.dir, args.token)
         elif args.verb == "drop":
-            out = drop(args.dir)
+            out = drop(args.dir, args.token)
         else:
             if not all(word.lstrip("-").isdigit() for word in args.numbers):
                 raise ValueError("found %s takes entry numbers, --all or --unflagged: %s" % (args.verb, " ".join(args.numbers)))

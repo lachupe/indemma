@@ -70,8 +70,15 @@ for sha in "${bases[@]}"; do
   done < <(git status --porcelain -- "${watched[@]}")
   since="${since:+$since,}$dir"
 done
+token=""
+put_back() {
+  [[ -n "$token" ]] && python3 -m bake.layout_py.found_review put-back --token="$token"
+  token=""
+}
+trap 'put_back; exit 130' INT
+trap 'put_back; exit 143' TERM
 if [[ ${#dry[@]} -eq 0 ]]; then
-  python3 -m bake.layout_py.found_review keep || { echo "found_refresh.sh: cannot keep the found state" >&2; exit 2; }
+  token="$(python3 -m bake.layout_py.found_review keep)" && [[ -n "$token" ]] || { echo "found_refresh.sh: cannot keep the found state" >&2; exit 2; }
 fi
 echo "found_refresh.sh: started $(date +%H:%M:%S); the layers as of ${bases[0]:0:10} ($(cat "$work/${bases[0]:0:10}/base.txt"))"
 ./run.sh --headless --no-header --script tools/found.gd -- --map="$map" --since="$since" "${dry[@]}" refresh
@@ -82,12 +89,10 @@ if [[ $code -eq 0 && ${#dry[@]} -eq 0 ]]; then
   code=$?
   echo "found_refresh.sh: stored == computed (tests/found_equivalence_smoke.gd), exit $code"
 fi
-if [[ ${#dry[@]} -eq 0 ]]; then
-  if [[ $code -eq 0 ]]; then
-    python3 -m bake.layout_py.found_review drop
-  else
-    python3 -m bake.layout_py.found_review put-back
-  fi
+if [[ $code -eq 0 && -n "$token" ]]; then
+  python3 -m bake.layout_py.found_review drop --token="$token"
+  token=""
 fi
+put_back
 [[ $code -eq 0 ]] && ! git diff --quiet -- "$found" && echo "found_refresh.sh: $found changed; commit it by name with the change it follows (git add $found)"
 exit $code

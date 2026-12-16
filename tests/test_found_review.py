@@ -219,6 +219,40 @@ class Decide(unittest.TestCase):
                     self.assertEqual(self.read(path), before[path], path)
                 self.assertEqual(self.scratch_left(), [])
 
+    def test_a_kill_at_any_replace_is_announced_or_changes_nothing(self):
+        diff_path = os.path.join(self.work, "found.diff.json")
+        record_path = os.path.join(self.work, "found.run.json")
+        watched = (self.spaces, self.found, diff_path, record_path)
+        real_replace = os.replace
+
+        class Killed(BaseException):
+            pass
+
+        for verb, numbers, options, writes in (("accept", [], {"all": True}, 3), ("reject", [1, 2, 3], {"why": "kill test"}, 4)):
+            for at in range(1, writes + 1):
+                with self.subTest(verb=verb, at=at):
+                    before = {path: self.read(path) for path in watched}
+                    replaces = [0]
+
+                    def killed(src, dst):
+                        if dst in watched:
+                            replaces[0] += 1
+                            if replaces[0] == at:
+                                raise Killed()
+                        return real_replace(src, dst)
+
+                    with mock.patch.object(found_review.os, "replace", side_effect=killed), \
+                            mock.patch.object(found_review.shutil, "copyfile"), mock.patch.object(found_review, "_unlink_quiet"):
+                        with self.assertRaises(Killed):
+                            self.decide(verb, numbers, **options)
+                    now = {path: self.read(path) for path in watched}
+                    if now != before:
+                        self.assertIn("run again", found_fresh.stale_reason(self.found, self.work))
+                        with self.assertRaises(found_review.Refused):
+                            self.decide(verb, numbers, **options)
+                    for path, text in before.items():
+                        write(path, text)
+
     def test_a_kill_mid_write_never_brings_older_files_back_over_a_newer_run(self):
         diff_path = os.path.join(self.work, "found.diff.json")
         record_path = os.path.join(self.work, "found.run.json")
@@ -258,24 +292,27 @@ class Decide(unittest.TestCase):
         record_path = os.path.join(self.work, "found.run.json")
         watched = (self.found, self.spaces, diff_path, record_path, next_path)
         before = {path: self.read(path) for path in watched}
-        found_review.keep(self.found, self.spaces, self.work)
+        token = found_review.keep(self.found, self.spaces, self.work).strip()
         self.decide("accept", [], all=True)
         write(next_path, "{}\n")
-        said = found_review.put_back(self.found, self.spaces, self.work)
+        with self.assertRaises(found_review.Refused):
+            found_review.put_back(self.found, self.spaces, self.work, "a stale token")
+        self.assertNotEqual(self.read(self.found), before[self.found])
+        said = found_review.put_back(self.found, self.spaces, self.work, token)
         for path in watched:
             self.assertEqual(self.read(path), before[path], path)
         self.assertIn(self.found, said)
         self.assertNotIn(self.spaces, said)
         self.assertFalse(os.path.exists(os.path.join(self.work, found_review.KEPT_DIR)))
         with self.assertRaises(found_review.Refused):
-            found_review.put_back(self.found, self.spaces, self.work)
+            found_review.put_back(self.found, self.spaces, self.work, token)
 
     def test_put_back_after_a_refused_refresh_keeps_the_run_for_review(self):
         diff_path = os.path.join(self.work, "found.diff.json")
-        found_review.keep(self.found, self.spaces, self.work)
+        token = found_review.keep(self.found, self.spaces, self.work).strip()
         run_diff = self.read(diff_path).replace("\n]", ",\n\t{}\n]", 1)
         write(diff_path, run_diff)
-        said = found_review.put_back(self.found, self.spaces, self.work)
+        said = found_review.put_back(self.found, self.spaces, self.work, token)
         self.assertEqual(self.read(diff_path), run_diff)
         self.assertIn("stay for review", said)
 
