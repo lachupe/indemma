@@ -7,13 +7,27 @@ const RUNNING: String = "running"
 const STALLED: String = "stalled"
 const CRASHED: String = "crashed"
 const STATES: PackedStringArray = [RUNNING, STALLED, CRASHED]
+const ENDED: PackedStringArray = [STALLED, CRASHED]
+const EARLIER: String = "earlier"
 
 
 static func begin(log_path: String, path: String = PATH) -> void:
 	var now: String = Time.get_datetime_string_from_system(true)
-	_write(path, {"schema": SCHEMA, "pid": OS.get_process_id(), "exe": OS.get_executable_path().get_file(),
+	var marker: Dictionary = {"schema": SCHEMA, "pid": OS.get_process_id(), "exe": OS.get_executable_path().get_file(),
 		"started": now, "time": now, "state": RUNNING, "why": "",
-		"log": ProjectSettings.globalize_path(log_path) if not log_path.is_empty() else ""})
+		"log": ProjectSettings.globalize_path(log_path) if not log_path.is_empty() else ""}
+	var unread: Dictionary = unread_of(read(path))
+	if not unread.is_empty():
+		marker[EARLIER] = unread
+	_write(path, marker)
+
+
+static func unread_of(marker: Dictionary) -> Dictionary:
+	if str(marker.get("state", "")) in ENDED and TypedRead.int_val(marker.get("pid", 0)) != OS.get_process_id():
+		var ended: Dictionary = marker.duplicate(true)
+		ended.erase(EARLIER)
+		return ended
+	return TypedRead.dict_of(marker.get(EARLIER, {}))
 
 
 static func mark(state: String, why: String, path: String = PATH) -> void:
@@ -72,8 +86,13 @@ static func _remove_own(path: String) -> void:
 	if not FileAccess.file_exists(path):
 		return
 	var marker: Dictionary = TypedRead.dict_of(JsonFile.read_quiet(path))
-	if TypedRead.int_val(marker.get("pid", 0)) == OS.get_process_id():
+	if TypedRead.int_val(marker.get("pid", 0)) != OS.get_process_id():
+		return
+	var earlier: Dictionary = TypedRead.dict_of(marker.get(EARLIER, {}))
+	if earlier.is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	else:
+		IoQueue.write_replace(path, JsonFile.text(earlier, JsonFile.Style.TAB))
 
 
 static func _write(path: String, marker: Dictionary) -> void:

@@ -55,3 +55,6 @@ leaves StartLadder's stage open, so the ladder takes its rung as for any death t
 Tests: watchdog_smoke (blocked main thread ended at the deadline with the report; a hold outlasts it; a crash marks
 "crashed"; a clean end leaves none), launcher_unclean_smoke, launcher_run_smoke, architecture_smoke, frame_budget_smoke.
 Unverified: a windowed run; Windows (no /proc: the report says so).
+Review 2026-12-16 (LAND-WITH-NOTES, storage review-perf2-472.md): Watchdog.stop() no longer waits out the watcher's
+100 ms period (it sleeps in 2 ms slices and checks its stop flag); a game started without the launcher keeps an unread
+stalled or crashed marker as `earlier` and writes it back at its clean quit, so the launcher still shows it.

@@ -9,6 +9,7 @@ const STAMP: String = "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3} "
 var failed: bool = false
 
 func run() -> void:
+	stops_at_once()
 	var blocked: Dictionary = child("block")
 	check(blocked["code"] != 0, "a blocked main thread is ended, not quit (exit %d)" % blocked["code"])
 	check(blocked["seconds"] >= DEADLINE_S and blocked["seconds"] < DEADLINE_S + SLACK_S,
@@ -48,6 +49,26 @@ func run() -> void:
 		"a clean end leaves no marker")
 	print("watchdog_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
+
+func stops_at_once() -> void:
+	var marker_path: String = test_path("watchdog-stop.json")
+	OS.set_environment(Watchdog.ENV, "1")
+	var dog: Watchdog = Watchdog.install(root, null, marker_path)
+	OS.unset_environment(Watchdog.ENV)
+	check(dog != null, "the watchdog arms when asked")
+	if dog == null:
+		return
+	var longest_ms: float = 0.0
+	for attempt: int in range(5):
+		OS.delay_msec(37)
+		var began: int = Time.get_ticks_usec()
+		dog.stop()
+		longest_ms = maxf(longest_ms, (Time.get_ticks_usec() - began) / 1000.0)
+		dog.start()
+	check(longest_ms < 20.0, "stop() returns at once, not after the watcher's period (longest %.1f ms of 5)" % longest_ms)
+	dog.finish()
+	check(not FileAccess.file_exists(marker_path), "finish() removes the marker")
+	dog.free()
 
 static func silence(text: String) -> float:
 	var found: RegExMatch = RegEx.create_from_string("no frame for ([0-9.]+) s").search(text)

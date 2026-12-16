@@ -49,9 +49,42 @@ func run() -> void:
 	check(lost.notice_text.text.contains("ended without closing"), "a run that only began says it ended without closing")
 	check(not lost.notice_folder_button.visible and not lost.notice_copy_button.visible, "no log, no log buttons")
 	lost.queue_free()
+	await keeps_an_unread_marker(marker_path, log_path, install)
 	await settle()
 	print("launcher_unclean_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
+
+func keeps_an_unread_marker(marker_path: String, log_path: String, install: String) -> void:
+	write_marker(marker_path, GONE_PID, UncleanExit.CRASHED, "signal 11", log_path)
+	UncleanExit.begin("", marker_path)
+	var begun: Dictionary = UncleanExit.read(marker_path)
+	check_eq(TypedRead.int_val(begun.get("pid", 0)), OS.get_process_id(), "a direct start writes its own marker")
+	var earlier: Dictionary = TypedRead.dict_of(begun.get(UncleanExit.EARLIER, {}))
+	check_eq(str(earlier.get("state", "")), UncleanExit.CRASHED, "a direct start keeps the unread crash as the earlier run")
+	UncleanExit.begin("", marker_path)
+	check_eq(str(TypedRead.dict_of(UncleanExit.read(marker_path).get(UncleanExit.EARLIER, {})).get("state", "")),
+		UncleanExit.CRASHED, "a second direct start keeps it still")
+	UncleanExit.clear(marker_path)
+	var left: Dictionary = UncleanExit.read(marker_path)
+	check_eq(TypedRead.int_val(left.get("pid", 0)), GONE_PID, "a clean quit leaves the unread crash for the launcher")
+	check(not left.has(UncleanExit.EARLIER), "the crash written back carries no earlier of its own")
+	var shown: LauncherWindow = window(install, marker_path)
+	check(shown.notice.visible and shown.notice_text.text.contains("crashed: signal 11"), "the launcher shows the kept crash: %s" % shown.notice_text.text)
+	shown.queue_free()
+
+	write_marker(marker_path, GONE_PID, UncleanExit.STALLED, "no frame for 30.0 s", log_path)
+	UncleanExit.begin("", marker_path)
+	var own: Dictionary = UncleanExit.read(marker_path)
+	own["pid"] = GONE_PID - 1
+	var file := FileAccess.open(marker_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(own))
+	file.close()
+	var both: LauncherWindow = window(install, marker_path)
+	check(both.notice_text.text.contains("An earlier run did not close cleanly either: it froze and was stopped"),
+		"a run that died over a kept stall shows both: %s" % both.notice_text.text)
+	both.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(marker_path))
+	await settle()
 
 func write_marker(path: String, pid: int, state: String, why: String, log_path: String) -> void:
 	var marker: Dictionary = {"schema": UncleanExit.SCHEMA, "pid": pid, "exe": "indemma.x86_64", "started": "2026-12-03T00:40:00",

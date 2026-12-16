@@ -10,6 +10,7 @@ const FLUSH_MOST_MS: int = 3000
 const ENV: String = "INDEMMA_WATCHDOG"
 const DEADLINE_ENV: String = "INDEMMA_WATCHDOG_S"
 const PERIOD_MS: int = 100
+const SLICE_MS: int = 2
 const SUSPEND_GAP_MS: int = 5000
 const STATES: Dictionary[String, String] = {"R": "running", "S": "asleep", "D": "waiting on the disk or a driver",
 	"T": "stopped", "t": "stopped by a tracer", "Z": "a zombie"}
@@ -114,7 +115,15 @@ func _ready() -> void:
 			_task_dir = "/proc/self/task/%d" % tid
 	get_tree().process_frame.connect(_beat)
 	_beat()
+	start()
+
+
+func start() -> void:
+	if _thread != null:
+		return
+	_lock.lock()
 	_running = true
+	_lock.unlock()
 	_thread = Workers.thread(_watch)
 
 
@@ -150,12 +159,10 @@ func _watch() -> void:
 	var seen_frame: int = -1
 	var ran_at_beat: int = -1
 	while true:
-		WorkerPause.usec(PERIOD_MS * 1000)
+		if not _rest():
+			return
 		var now: int = Time.get_ticks_msec()
 		_lock.lock()
-		if not _running:
-			_lock.unlock()
-			return
 		if now - last > PERIOD_MS + SUSPEND_GAP_MS:
 			_beat_ms = now
 		last = now
@@ -183,6 +190,22 @@ func _watch() -> void:
 			OS.kill(OS.get_process_id())
 		stalled(silent_ms, frame, budget, holds, ran_at_beat)
 		return
+
+
+func _rest() -> bool:
+	var until: int = Time.get_ticks_msec() + PERIOD_MS
+	while Time.get_ticks_msec() < until:
+		if not running():
+			return false
+		WorkerPause.usec(SLICE_MS * 1000)
+	return running()
+
+
+func running() -> bool:
+	_lock.lock()
+	var going: bool = _running
+	_lock.unlock()
+	return going
 
 
 func stalled(silent_ms: int, frame: int, budget: FrameBudget, holds: PackedStringArray, ran_at_beat: int) -> void:

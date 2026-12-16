@@ -139,6 +139,11 @@ func show_unclean() -> void:
 	notice_text.text = "The game did not close cleanly last time%s: it %s.\n%s" % [
 		" (%s UTC)" % at if not at.is_empty() else "", UncleanExit.words(run.unclean),
 		"Its log: %s" % log_path if not log_path.is_empty() else "Its log is no longer there."]
+	var earlier: Dictionary = TypedRead.dict_of(run.unclean.get(UncleanExit.EARLIER, {}))
+	if not earlier.is_empty():
+		var earlier_log: String = str(earlier.get("log", ""))
+		notice_text.text += "\nAn earlier run did not close cleanly either: it %s.%s" % [UncleanExit.words(earlier),
+			" Its log: %s" % earlier_log if not earlier_log.is_empty() and FileAccess.file_exists(earlier_log) else ""]
 	notice_folder_button.visible = not log_path.is_empty()
 	notice_copy_button.visible = not log_path.is_empty()
 
