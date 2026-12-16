@@ -85,3 +85,18 @@ Implemented: nothing
 Validation: none
 Next action: slice 1: the meter and the warn line (c, b first half), then the first PERF.14 slice; ask the user about (e).
 Blockers / unverified: the web facts marked "to be checked"; the user's word on (e).
+
+### 2026-12-07: confirmed budget and readback defects
+
+[Rendering proof](../../../perf/rendering-proof-2026-12-07.md): FIX.992 reproduces a normal streaming operation spending
+20.103 ms inside a named scope while leaving 5.977 ms of its initial 6 ms cap. `charge_split()` subtracts attributed scope
+time, but those scopes do not consume the cap. A fix must make complete-interval charging independent of attribution;
+this is distinct from slicing an indivisible room or filler chunk. The body's `close_spent()` is a working separate path.
+
+FIX.991 reproduces a cached foliage-material request waiting for pending GPU work through a surface-bounds lookup that
+bypasses readback accounting. Both findings have controlled probes on main 151fe3ff5b; neither is implemented by the study.
+The existing `over` flag excludes forced work and cannot stand in for the held-time target.
+
+## Branch notes 2026-12-16 (branch cleanup)
+
+Notes from branch perf/tours-2026-12-07 copied 2026-12-16; branch deleted. Its 40 tour rows (sets k-n, 2026-12-07, roads route of 3 legs, warm, Forward+ off screen) are appended to docs/perf/tour-results.md (the columns fit) and its five summary rows to docs/perf/progress.md. Summary (total over roads 3, two repeats each): k, main 28bf5e34e4 on arch full: walk 15.9-16.4 fps, stay 22.6-22.8, held past 100 ms 54-64; same code 151fe3ff5 on arch full 16.4-16.5 / 22.4-23.4, held past 100 ms 50-58, Mirkwood GPU 15.3-16.8 ms; l, arch laptop preset: 17.7-18.0 / 29.0-29.1, held past 100 ms 17-24, Mirkwood GPU 16.4-16.9 ms; m, laptop (edit machine) laptop preset: 5.8-7.0 / 14.0-15.5, Mirkwood GPU 37.7-41.8 ms; n, laptop full preset: 2.4-3.2 / 3.9-4.7, Bree and Mirkwood GPU 136-139 ms a frame, the GPU is the limit.

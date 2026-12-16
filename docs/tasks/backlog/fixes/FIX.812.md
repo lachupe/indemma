@@ -42,3 +42,7 @@ Blockers / unverified: none
 ## Note 2026-12-11 (Track C triage)
 
 FIX.718 (superseded here) asks the same, and adds: check whether other MMapper tests read getConfig() too, not only TestClient.
+
+## Branch notes 2026-12-16 (branch cleanup)
+
+Notes from branch chore/record-718 copied 2026-12-16; branch deleted. FIX.718 (superseded by this ticket) was worked in MMapper on branch `fix/test-config-718` (lachupe/MMapper, still on the remote; its tip was 2984d7a, spelled out here without an `MMapper:` line on purpose: land.sh would push that branch to the MMapper target when this record lands; put the full line in when the MMapper change is meant to land): tests/CMakeLists.txt gives every registered test `XDG_CONFIG_HOME=<build>/tests/test-config`, emptied by the setup fixture `TestConfigReset` (FIXTURES_REQUIRED on every test, so a test added later gets it too). Other tests that read getConfig(): TestGroup, TestMainWindow and those that save the configuration (they wrote the user's file); all covered by the one rule. Validation then (arch, RelWithDebInfo, QT_QPA_PLATFORM=offscreen): ctest 24/24 with and without XDG_CONFIG_HOME in the caller's environment; the user's ~/.config/MUME/MMapper2.conf unchanged (sha256 before and after). Linux only by design: QSettings on Windows and macOS use the registry and plist, not XDG. Next action: land the MMapper branch (fast-forward lachupe/indemma), then the user's MMapper/libs rebuild.

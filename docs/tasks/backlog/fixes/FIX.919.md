@@ -53,3 +53,7 @@ Implemented: nothing
 Validation: none
 Next action: take the view in queue_request() for held requests and route them through the picture path on joining
 Blockers / unverified: none
+
+## Branch review 2026-12-16
+
+Branch origin/fix/ui-fit-918 (reviewed 2026-12-16): port only the finds_share.gd change (commit 5c9a865ac on that branch, +25/-116, and check_held in request_picture_smoke) onto main: src/runtime/features/finds_share.gd:170-171 still files held requests with "no picture of a view long gone". The branch's layout half (FIX.918 windows fit, FIX.920 DialogStack) is obsolete: landed on main another way (19e26ff0c8, ADR 0319 `ui.window_fits`). Also ask whether the settings-tabs-on-top idea (ADR 0263, FEAT.432) was dropped on purpose; if wanted it is a new ticket on the new window rule.

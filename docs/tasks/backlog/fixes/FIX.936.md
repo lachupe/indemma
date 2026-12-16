@@ -42,3 +42,7 @@ Implemented: nothing
 Validation: none
 Next action: list every stamp (grep the *_fresh tests and the writers of `inputs`, `digest`, `bundle_hash`), then decide (a) or (b) per stamp with the store's slice plan
 Blockers / unverified: none
+
+## Branch review 2026-12-16
+
+Branch origin/fix/936-no-input-stamps (reviewed 2026-12-16): WIP slice, 'held, not for landing': drops the `inputs` stamp headers from the readings_light, readings_materials and props writers and data and removes the stamp-only freshness tests (69 Python tests passed); rebase and regenerate the three data files with the writers rather than merge them (props.json.gz is binary, overlay_layer.py was reorganised by PERF.91); left: option (b) for the place readings' bundle_hash (560 fields) and lowering the ratchet; medium.

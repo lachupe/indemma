@@ -63,3 +63,7 @@ Implemented: nothing yet (filed only)
 Validation: none
 Next action: put the channel cut after the area solves and the canyons (or hold the channel in both), lowering the lower end.
 Blockers / unverified: whether the later stages (story, fine field, water stage) keep or undo the same rises is not measured.
+
+## Branch review 2026-12-16
+
+Branch origin/fix/river-cut-last (reviewed 2026-12-16): half is on main (cut_channel last: bake/land/area_solve.py:808, bake/land/room_heights.py:617). Not on main: the story guarantee kind "flow" (bake/land/story.py:814 lists only hand_face_line; tests/test_floor_guarantees.py:24 KINDS lacks it) and the test "no step after the cut leaves a river rising". Left: port about 10 lines in story.py + 2 tests onto bake/land/ (3 conflicts in the old paths), then update this handoff (it is a stale "filed only"); needs a bake only with the next batch. Worth landing.

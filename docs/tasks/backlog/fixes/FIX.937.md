@@ -61,3 +61,7 @@ Blockers / unverified: none
   `python3 tools/task_index.py check` passed.
 - Changes are in `fix/937-f4-f7`. The worktree Git index is read-only, so the changes are uncommitted. A real bake,
   landing and the full gate remain unverified.
+
+## Branch review 2026-12-16
+
+Branch origin/fix/937-f6-port-dec15 (reviewed 2026-12-16): active work (stage fixing, session roomkeys-f6-dec15, started 2026-12-15T20:27Z; 22 Python modules passed, no gate, Godot or bake): F6 room keys, bake/shared/keys.py owns Python room-key construction and lineage-aware binding, sea, land open water, play-zone and survey tables reject bare keys (37 keys rebound), guard tests/test_room_key_makers.py; original tip kept on backup/fix-937-f6-1faebb5819; left: the 443 height statements with the height editor and storey readers, tree trial room lists and per-wood mood keys, the GDScript key-maker audit, the full gate; changes bake inputs so it needs a bake batch.

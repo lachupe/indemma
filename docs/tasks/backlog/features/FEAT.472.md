@@ -37,3 +37,7 @@ Implemented: none
 Validation: none
 Next action: after FIX.826
 Blockers / unverified: none
+
+## Branch review 2026-12-16
+
+Branch origin/feat/watchdog-472-473 (reviewed 2026-12-16): one commit builds the Watchdog (hang detect), the timestamped GameLog, the unclean-exit marker, the launcher notice and smokes for FEAT.472 and FEAT.473; main has none of it (no watchdog.gd, game_log.gd, unclean_exit.gd). Left: rebase by hand (about half a day; 9 conflicts in frame_budget.gd, startup_watch.gd, map_explorer.gd, launcher_run/window, atomic_file, facts, export_presets, reworked on main), then land; fold FEAT.565's ladder marker into it; FEAT.504 (crash report send) depends on FEAT.473.

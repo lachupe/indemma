@@ -52,3 +52,7 @@ Blockers / unverified: lands after FIX.833 (fix/exit-record-833).
 FIX.799 E4 / FIX.793 S4b (Cities worker, 2026-12-03, fix/holds-proof-799): 1618 W / 1619 E (hand line mapedit1119-havens-rocky-crag, fate
 "unlaid: nothing of its family fits") is held `hand_unlaid` (side_checks.HOLD_PROOFS, its proof the hand line's own "not" fate,
 side_hand.refused(); HOLD_TICKETS names this ticket) until FIX.843 seats its family; the frames' T0 "no piece" there is gone.
+
+## Branch review 2026-12-16
+
+Branch origin/fix/hand-frame-843 (reviewed 2026-12-16): two commits (about 50 lines + test): side_portals.one_face() keeps `exit_across`; side_compose.hand_shut() is the one reader of a way's hand-closed faces; the frame face becomes the wall's marker (Havens 1618W/1619E and 12379 north). Not on main: bake/side_pieces/side_compose.py hand_walled() has no hand_shut/hand_marked, one_face() (side_portals.py) sets no exit_across; main still holds the case as `hand_unlaid` with HOLD_TICKETS = FIX.843 (hold_proofs.py:12). Left: cherry-pick the two commits (d02e44e620 and the handoff 84bd0b8a1f), hand-resolve the moved paths (bake/side_pieces/), run test_side_hand, drop the hand_unlaid hold for 1618/1619; small. Worth landing.

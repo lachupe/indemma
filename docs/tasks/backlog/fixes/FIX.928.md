@@ -1,7 +1,7 @@
 ---
 id: "FIX.928"
 kind: "fix"
-status: "done"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -58,3 +58,9 @@ Judged maybe-covered by the Track C triage: later work (landed commits named in 
 ## Closed 2026-12-11
 
 Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 4948e21686 FIX.926/924 one-face record; 49bc72a80d seed edits; rule itself unverified
+
+## Reopened 2026-12-16 (branch cleanup)
+
+Status set back from done to open. The user's rule (2026-12-05): a door on one face of a two-way side is no door. The closure of 2026-12-11 was a bulk close of maybe-covered bugs, "not re-verified by picture". Evidence that main does not apply the rule: bake/edges/doors.py door_entry() (lines 127-144) still takes a door where either face flags DOOR (its else branch walks `step.layout.beside(rid, side)` and accepts a door flagged on the other room's back face, `said_by=[other, back]`) and returns `flags_both` and `shown_face`; src/shared/map/exit_rule.gd has no side_door / door_face.
+
+Branch origin/fix/door-faces-928 (reviewed 2026-12-16): ExitRule.door_face() / side_door() plus a Python mirror, finish_doors() in MapCatalogue.load_xml and the facts row door.faces, with tests; its code targets the old readers (exit_rule.gd, map_catalogue.gd, bake/exit_rule.py, now bake/shared/exit_rule.py) and does not port as is. Left: verify room 6919 west on a current picture; if it still draws a door, redo the rule in bake/edges/doors.py door_entry() (both faces on a two-way side, one-way from its own face) with the branch's tests and rule text as the spec; small (one function, one contract test).

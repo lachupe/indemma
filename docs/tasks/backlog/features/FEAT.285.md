@@ -223,3 +223,52 @@ Next action: on feat/bm-props2-285, import the round 4 models, push the props an
   blocks before editing, show the user the per-place list, fix the points above, take pictures, gate and hand over.
 Blockers / unverified: the causes of the black blocks and the tracery seams; whether suppress, flag sets and new looks show without a
   bake (pinned hand lines do); FEAT.430 was asked of the coordinator, no owner confirmed.
+
+## Branch notes 2026-12-16 (branch cleanup)
+
+Notes from branch feat/torch-lights copied 2026-12-16; branch deleted. Its code (WIP FireLights pool, src/runtime/render/fire_lights.gd, 6 flickering lights) is superseded by FEAT.610 (carried_light.gd, map_lighting.gd warm pools for torches, campfires and lanterns). What follows is the ticket text and the user's words the branch held, as of 2026-12-01; paths and states are of that day. The nine requested model rows below are not in docs/model-requests.md on main (the branch had them; two others, bm-loom and the bm-mountain landmarks, are on main already).
+
+```
+Waits on model: module:bm-knotwork-frieze, module:bm-pillar-knot-band, module:bm-relief-panel (the user 2026-12-01, agreed: "A dwarven
+  set of the knotwork frieze, the pillar bands and recessed relief panels. This changes the most for the least work: every hall gets it
+  at once"), prop:bm-reflecting-pool, prop:bm-gem-tapestry, prop:bm-dwarven-shopfront, prop:bm-dwarven-lamp-post.
+State 2026-12-01 (parked for the rename hold, feat/torch-lights): FireLights pool built (src/runtime/render/fire_lights.gd: 6 flickering
+  lights at the fires nearest the character, shadows on the 2 nearest on Forward+), wall lantern and gem chandelier burn candles; not yet
+  captured, perf-measured or gated. Review notes: <storage>/bm-halls/review-1201/FINDINGS.md. Next: capture review-1201 (main) and
+  torch-1201 (this branch) one after the other, pair them with the concepts for the user; find why the stone jewel trees draw black;
+  perf before/after; gate and hand over. Then the picture batch for the requested rows above, and the room-by-room prop groups.
+The user on the gallery, 2026-12-01: "I liked this rough hewn ceiling on your second screenshot. Ours is boring compared to it.
+  Everywhere where you added aome detail, it looks better. The stone trees look bad though, do they? We probably need a kind of
+  \"fake lowpoly\" tree, as the dwarves would do it. Also, where are the \"side\" columns? And the same ceiling holding bars or how are
+  they called? This old archways look silly and out of position."
+  -> great halls: rough-hewn rock between carved stone ribs (the S4 concept), the ribs landing on wall pilasters ("side columns")
+  at a steady spacing, generated in code (room_ceiling HEWN ribs + a pilaster piece), no Meshy; stone tree redone faceted
+  (prop:bm-faceted-stone-tree); the 15 word archways get a dwarven arch (prop:bm-dwarven-archway), placed on their openings.
+The user, 2026-12-01: "Mist of the rendered images had higher ceiling btw" -> the great halls get height: a `ceiling_rise` hand
+  value per hall (the knob the statue halls use, 12 rooms at 20) where no room stands over it; under a storey the vault is held
+  down (room_ceiling STOREY_GAP), so those halls need a map look (storeys) first, room by room.
+State 2026-12-01 evening (feat/torch-lights, before a compaction): gallery sent (<storage>/bm-halls/review-1201/gallery, findings in
+  FINDINGS.md there); a Fable review of prop placing and allocation runs read-only, its report lands in
+  <storage>/advice-2026-12-01-props/REVIEW.md. Next, in order: (1) great-hall ceilings in room_ceiling.gd: rough-hewn panels
+  between the existing vault ribs (build_vault/add_springing_ribs ~1698-1860), pilasters under each rib down the walls, and a
+  ceiling_rise per hall where no room stands over it (list the capped halls for the user); (2) hide the mossy `archway` in the 15
+  BM rooms until prop:bm-dwarven-archway exists; (3) stone tree texture seams (dilate islands) or wait for the faceted tree;
+  (4) brighter FireLights + pillar torches; (5) one picture round, perf before/after, gate, PLEASE LAND. Then the picture batch
+  for the requested rows.
+The user, 2026-12-01: "I dont like that the mountains in BM fully disappear, when you enter them. :(" Asked (cut-open model /
+  see-through ghost / hole toward the camera), the user: "I'd say remove the \"lid\" and make walls semi transparent" -> while
+  the character is inside a mountain (WindowRoofs.update_shells), the mountain is not hidden: its part above the character's
+  storey ceiling is cut away and the rest drawn semi-transparent.
+```
+
+Model request rows (verbatim from the branch's docs/model-requests.md, status requested):
+
+| `module:bm-knotwork-frieze` | a dwarven knotwork frieze band under the vault, tiling along every wall of the Blue Mountains halls (the user 2026-12-01, agreed: "A dwarven set of the knotwork frieze, the pillar bands and recessed relief panels. This changes the most for the least work: every hall gets it at once"; concepts S1-S5, L1-L7) | FEAT.285 review 2026-12-01; Blue Mountains session | P2 | requested | none yet | module 2k / 4k |
+| `module:bm-pillar-knot-band` | a carved knotwork band ringing the square dwarven pillar (bm-square-pillar) at base and capital, every Blue Mountains hall pillar (same ask) | FEAT.285 review 2026-12-01; Blue Mountains session | P2 | requested | none yet | module 1k / 2k |
+| `module:bm-relief-panel` | recessed relief panels between pillars, 3 variants (dwarf smith at an anvil, dwarf lords, mountains and knotwork border), every Blue Mountains hall wall (same ask) | FEAT.285 review 2026-12-01; Blue Mountains session | P2 | requested | none yet | module 3k / 4k |
+| `prop:bm-reflecting-pool` | the great reflecting pool among the three mountains, Gabil Felak 62 (concept L1; the user 2026-12-01: "We miss the great pool near the mountains"; not in the words): a carved stone rim, low, the water a surface | FEAT.285 review 2026-12-01; Blue Mountains session | P2 | requested | none yet | prop 3k / 4k |
+| `prop:bm-gem-tapestry` | tapestries of semi-precious stones showing dwarven lords with ruby eyes, Felak Uzbadul 27 ("The walls are covered in tapestries of semi-precious stones, forming rock paintings of Dwarven lords and heros, their eyes shining rubies") | FEAT.285 review 2026-12-01; Blue Mountains session | P2 | requested | none yet | prop 2k / 4k |
+| `prop:bm-dwarven-shopfront` | a dwarven shopfront with awning and hanging sign, Trader's Way 39-42, 75, 81 ("To the sides are shops selling all sorts of goods"; concept L2) | FEAT.285 review 2026-12-01; Blue Mountains session | P2 | requested | none yet | prop 4k / 6k |
+| `prop:bm-dwarven-lamp-post` | a dwarven iron lamp post on a carved stone base, Gabil Felak 62 round the pool, Felak Khazad 104031 along the avenue (concepts L1, S5) | FEAT.285 review 2026-12-01; Blue Mountains session | P3 | requested | none yet | prop 2k / 4k |
+| `prop:bm-faceted-stone-tree` | a stone tree as dwarves would carve it, "fake lowpoly": a faceted trunk and a crown of flat cut planes, grey stone, jewel fruit as cut gems hanging from it, ~7 m; Felak Khazad 104031 avenue ("lined with trees of stone ... fruit carved from fine opals, sapphires, diamonds"; the user 2026-12-01: "We probably need a kind of \"fake lowpoly\" tree, as the dwarves would do it") | FEAT.285 review 2026-12-01; Blue Mountains session | P2 | requested | none yet | prop 2k / 4k |
+| `prop:bm-dwarven-archway` | a dwarven doorway arch of dressed grey stone with a knotwork band and square jambs, for the 15 archways the Blue Mountains rooms' words name (today the mossy pointed arch, the user 2026-12-01: "This old archways look silly and out of position") | FEAT.285 review 2026-12-01; Blue Mountains session | P2 | requested | none yet | prop 2k / 4k |

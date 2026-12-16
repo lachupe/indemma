@@ -74,3 +74,13 @@ Blockers / unverified: no live look; the user may want the foot closed as shippe
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: a6d5dde49 (2026-11-29) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Branch notes 2026-12-16 (branch cleanup)
+
+Notes from branch chore/record-718 copied 2026-12-16; branch deleted. The branch marked this ticket landed (aed458f61, 2026-12-01; keys_dialog.gd and keys_foot.gd came with the fresh-history import; FEAT.386 done; recorded 2026-12-02 by the Release build session). Main's `status` stays as it is until the board or acceptance moves it; src/runtime/hud/keys_dialog.gd and keys_foot.gd exist on main. Its "Try this" block, to be checked on a current build before it is shown to the user:
+
+- Settings > Keys and aliases: one table per tab (Bindings, Aliases, Variables, Actions, Gags, Buttons), each row with where it comes from (shipped, preset, Core, Character).
+- Bindings: grouped by Play, While typing, In a window, Everywhere; Press... captures a key; Unbind and Reset to shipped per row.
+- The old "Mouse and more" tab is a fold under the Bindings table, and says what the ghost is (Alt with W A S D Q E or the keypad).
+- The foot: Reset all keys to shipped, and the rules files' Open the folder, Import, Export, Reload.
+- Settings tabs fill the window's height; an unticked box shows as an outline, not a dark square.

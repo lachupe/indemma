@@ -288,3 +288,23 @@ boundaries, edits, picking and visual parity, and a matched laptop tour. Keep li
 decisions for state and edits. Evaluate further static families against the tour.
 Route the results for independent review against the original acceptance criteria
 before proposing closure.
+
+## Branch notes 2026-12-16 (branch cleanup)
+
+Notes from branch perf/36-shell-bake copied 2026-12-16; branch deleted. Slice 6c measurements of 2026-12-11 (the side record that its plan names then landed on main as 678e0d09ab "Index side records in the bake", PERF.117; the numbers are the value):
+
+#### Slice 6c (2026-12-11): the room shell and sides into the bake — measured, nothing to bake as geometry (branch perf/36-shell-bake)
+- Tour own time (perf_tour gpu, laptop preset): room.shell about 1.0 s and room.sides about 0.8 s a tour (s6a, s6b runs);
+  side_draw 2.2-2.7 s draws side_pieces.bin, which is already baked data.
+- Headless, every 10th drawn room (2,997): the four side pieces 1.66 ms a room, raise_walls 0.47, dress 0.18. Of the sides,
+  build_side is 0.46 (arches, place fronts, scramble, sea cliffs, choice, rock faces 0.04), exit markers 0.38 (live), the
+  rest decisions (cave masonry 0.21, kits, closures, buildings beside, side plans). raise_walls is ceiling outlines looked up
+  for the room, its building and the rooms across (0.42) to raise 157 of 11,800 sides.
+- The shells hold 4 empty holders and 0.23 code meshes a room: the walls are the bake's side pieces (drawer bake or open for
+  11,980 of 11,988 sides). So no G batches: a producer would carry nothing and add a second path beside the wall-group nodes
+  that the window's side owners, wall art, chamber fades and raise_walls read. No code moved.
+- What the bake can hold for this family is a side record (per side the decided boundary facts, raise target and doorway
+  choice, per room the ceiling outline) under the room's input stamp, shared with the props producer (6b reads the same
+  facts). Its inputs reach RoomCeiling, RoomDoors, KnownExits' closures, RoomMaterials' kits, BuildingIndex and Discovery's
+  buildings drawn; gain up to about 1.3 ms a room if the gather stays cheap. Plan and the cheaper root causes on the way
+  (MapLayout.beside 0.33 ms a room, outlines recomputed per neighbour): storage perf/tiles-1210/SESSION6C.md.

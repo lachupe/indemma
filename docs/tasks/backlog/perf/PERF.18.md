@@ -77,3 +77,7 @@ every player body's kinds are held. The tour's "no pipeline after the start" is 
 ## Current work 2026-12-15
 
 The held set changed in `d46b1dad68` and `8d093aa866`. Compare the older `perf/18-warm-gaps` work against those changes before taking it up. The warm-cache tour must still account for every compile in play.
+
+## Branch review 2026-12-16
+
+Branch origin/perf/18-warm-gaps (reviewed 2026-12-16): the biggest item: 29 WIP commits / 104 files: held set generated from the catalogues (tools/warm_kinds.sh, data/render/warm_kinds.json, ADR 0271), warm-up paced by CompileWait markers and made off the main thread (ShaderMaker), spatial shaders moved to files with a ratchet on Shader.new(), ResourceMemo, tour/RISE measuring tools, first timing windows. Not on main; docs/plan/hardening-old-gpus-draft.md S10 (the user 2026-12-08) and its line 616 rely on this ticket's tour. Left: resume it as the base of hardening S10, only with an owner: re-merge main in one sitting (31 conflicts; the shader move and facts rows are the bulk), regenerate warm_kinds.json, then one proof tour. If nobody takes S10 soon, copy ADR 0271 and the ticket's timing tables to main and park the branch.

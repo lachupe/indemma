@@ -59,3 +59,37 @@ Implemented: nothing yet
 Validation: none
 Next action: start when the track takes it
 Blockers / unverified: none
+
+## Branch notes 2026-12-16 (branch cleanup)
+
+Notes from branch feat/bake-603-tiles copied 2026-12-16; branch deleted. A worker stopped at a design call for step 8t (ticket text only; no code, no reference taken). Facts are as of 2026-12-12 and need a re-check against main (the game's producers may have moved). The next action stays as above; this call needs the owner's or the user's pick of A, B or C first.
+
+```
+Commit: branch feat/bake-603-tiles (ticket text only)
+Implemented: nothing; the worker stopped at the brief's stop condition before deleting anything
+Validation: none (no reference taken, no step run)
+Next action: the owner or the user picks one of the options below; the port starts after that call
+Blockers / unverified: a design call. The game runs both producers live, so a Python 8t would be a second
+implementation of every ground and placement rule:
+- `MapTerrain.build` calls `RoomFloor.of()` for EVERY room build, also when the stored tile is fresh: the game takes
+  `ground.facts`, `metas`, `ground_across`, `shaped`, `laid`, `dressed`, `deferring` from it. Only the sink (mesh
+  arrays) comes from `RoomTiles.sink_of()`; `ground.produce()` runs when that returns null (file code stamp
+  changed, room absent, overlay digest differs, or the player's knowledge answers a recorded ask differently).
+- `TerrainDressing.dressing_job` calls `DressingSite.of()` for every dressed room (`play_area`, `mood`, `species`
+  are read even when rows come from the store); `DialRanks` calls `DressingSite.dialled()`;
+  `DressingPlan.warm()` builds a site.
+- The knowledge input is per player (`DiscoveryPolicy`: secret exits, unvisited arms) and the overlay is live
+  (finds, map edits), so no bake can cover every variant: the game must be able to produce any room itself.
+  The game is Godot and cannot run Python.
+Options: (A) keep GDScript as the one implementation and leave 8t on Godot shards, replacing only the stamp;
+(B) move the producers into the C++ core once, loaded by the game as GDExtension and by the bake through ctypes
+(bake/shared/native.py already does this for kernels), one implementation for both; (C) Python in the bake and
+the game drops live production (draws only stored rooms; a player's different knowledge or a live overlay edit
+would no longer change the ground or trees until the next bake), which contradicts PERF.36 ("A world without the
+store draws as it does today") and needs the user's word.
+Size, for pricing: the stamp's reach is 193 GDScript files, 43k lines (most reached by class name only); the
+producer code proper (RoomFloor, GroundProducer, RoadLines, GroundHeight, ReliefMaths, WorldSurface, DressingSite,
+NatureKit, TerrainPlacing, PiecePlacer, SideDressing, ActiveArea, DressingPlan, DressingRows, CanopyStand,
+ForestStand, KeptClear, FeatureDressing) is about 7k lines, with Godot float32 vector maths and its hash/RNG to
+match bit for bit.
+```

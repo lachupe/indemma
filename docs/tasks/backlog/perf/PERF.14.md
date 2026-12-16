@@ -112,3 +112,15 @@ tools/room_fingerprint.gd --out on main and --against on the branch (no room dif
 ### 2026-12-08: S1 + S2 handed over; S3-S6 handed back (arch worker winds down)
 
 S1 and S2 go to landing on perf/14c-dressing-worker. S3-S6 are unowned from now (the user: the arch worker takes no new tickets).
+
+### 2026-12-07: confirmed causes and measurement limits
+
+[Rendering proof](../../../perf/rendering-proof-2026-12-07.md): FIX.991 records a repeated synchronous GPU readback in
+`Palette.crowned()` / `surface_box()`, before the material cache and outside readback accounting. FIX.992 records named
+construction work escaping the ordinary streaming budget. Controlled probes of main 151fe3ff5b reproduce both defects.
+No runtime fix is included in that study.
+
+The tour's owner seconds above assign the whole slow frame to its largest owner; they are not exclusive scope totals.
+`late_steps` is a failure to become quiet before the next step, not input-event latency. Use actual scopes and held tails
+alongside the route results; a timed-out settling interval does not establish a steady view. The whole-tour gain from
+removing the newly identified readback is still unmeasured.

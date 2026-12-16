@@ -148,3 +148,7 @@ The question: "Where each card appears": places set in the window, or dragging c
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > had no chance to test yet
+
+## Branch review 2026-12-16
+
+Branch origin/feat/group-view-492 (reviewed 2026-12-16): GroupView owner (arrange(), settings stored in the profile) and its 118-line smoke are built (4 commits, new files plus ticket text, rebases clean); left: GroupFrames drawn from GroupView and the old Kind tiers deleted, the map marks filter, the Group window, a registry row and an ADR; main has no group_view.gd.

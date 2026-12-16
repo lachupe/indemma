@@ -79,3 +79,7 @@ bake/dirty.py; bake_edges.gd --only/--view; EdgeWays.sides_of(), closed_reach(),
 real map): incremental == cold == whole emit, byte for byte; 8 rooms decided each; producer 30 s (whole 293-436 s), the step's Python
 15-18 s. Open: the producer reads the last release's land from data/world (open() trace), which D3 of ADR 0257 says it does not;
 per change it is caught only through the rooms' views (layout, ledge, border way).
+
+## Branch review 2026-12-16
+
+Branch origin/feat/pc-masks (reviewed 2026-12-16): 'needles': bake/land_mask.py write() cleans the mask and settles needles and pits; the surface passes (borders, rivers, blades, water beds, valleys, tile corridor clip) write through it; test_land_mask.py and a ratchet; it also amends ADR 0261 (the user: "Fill under a room is the correct thing to take"; branch feat/pc-tiles holds that paragraph alone and is its ancestor). Not on main: all touched files moved into bake/surface, bake/water, bake/land, bake/inputs. Left: port about 150 lines of new module plus 8 small call-site edits, first check on a recent land bake whether the needles still show, prove with one land bake in the next batch; at least copy the ADR 0261 paragraph. Note this ticket on main became the piece-store ticket, so the needles work has no text here.

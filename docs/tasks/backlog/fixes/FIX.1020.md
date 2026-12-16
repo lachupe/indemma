@@ -76,3 +76,9 @@ Implemented: nothing in code; the cause is found (Decisions and evidence, 2026-1
 Validation: buildings_smoke on main 64a36eda8e (red, the same four checks); probe <storage>/hunt/fix1020/
 Next action: after the bake split, change bake/edges door_look.found_of to judge the side's built face (see the evidence); census; un-park buildings_smoke
 Blockers / unverified: the bake split freeze (bake code)
+
+## Branch notes 2026-12-16 (branch cleanup)
+
+Notes from branch fix/falls-rockdoor-size copied 2026-12-16; branch deleted. Its claim (2026-12-11): the red was a fault of the game, not a stale check: 18534 south is 18525 north's secret field gate (doorway 2.75 x 1.4, found_leaf "rock"), drawn found while discovery is off as WayInlayLook's rock door face, which took the West-gate's opening (4.4 x 5.9) and rim whatever the doorway, so the slab rose 8.7 over a 1.4 high gate. FIX.1095 sizes a rock door's face from its own doorway (land/rock1095g, 365c40a5e7, landed). On the same bake (data/world as of 0c0203985d) buildings_smoke was red on main (InlaySlab 4.05, InlayRecess 1.65, LeafPiece/LeafPieceB into the lid of 18534) and green on the branch (7077 checks, none removed); the branch un-parked it (tests/buildings_smoke.gd `# tier: map own`, tests/tiers.txt `buildings_smoke map own`).
+
+This conflicts with the 2026-12-12 diagnosis above (bake/edges/door_look.py found_of judges the wrong face). Not run in this cleanup. FIX.1095 having landed, running buildings_smoke by name on current main decides: green means un-park it (the two lines above) and close this ticket; red means the 12-12 cause stands. tests/tiers.txt:377 still lists it parked.

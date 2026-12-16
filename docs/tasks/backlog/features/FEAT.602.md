@@ -83,3 +83,7 @@ Measured on the test machine (store copy of stepfolders, 678 tiles): 8g 4 s; 8f 
 13 s with the driver probe; the store's recorded driver faked: plan 678 of 678 (ctx driver).
 Open: the review's SHOULD 5 (key the mip bytes the shader samples, not the base texels: over-draw only, never a missed change) and
 SHOULD 6 (a shader-read reference independent of `reaches()` for the fake draw) are not done.
+
+## Branch review 2026-12-16
+
+Branch origin/fix/bake-8f-driver (reviewed 2026-12-16): (8f far tiles) the GPU driver key = vendor + adapter + driver name/release + API (OS.get_video_adapter_driver_info), an unknown driver is an error; step_folders gets a `Code.machine` machine fact that makes a step stale when it changes; tests for far_levels, step_folders and recipe. Main's far_tiles.gd:26 still keys adapter name + API only and has no machine_fact in bake/. Left: re-apply by hand on the current step_folders (far_tiles.gd 8 lines, a machine-fact check in the stale test, far_levels 4 lines, 3 tests; conflicts in bake/step_folders.py and tests/test_bake_recipe.py), the review's optional SHOULD 5/6; the keys change, so the 8f far tiles rebake once: batch it with a bake.

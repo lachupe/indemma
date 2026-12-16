@@ -37,7 +37,7 @@ cost the ThinkPad so much in Mirkwood.
 
 One row per session; repeated runs are grouped. All numbers are the tour's `total` row. **Walk, stay and worst show the
 range of the kept runs**; a run is dropped only where PERF.1 or PERF.35 records why. The file holds 11 sessions, 37 runs
-and 190 rows, all listed here; the twelfth session (perf35-laptop) is on a branch and marked.
+and 190 rows, all listed here; the twelfth session (perf35-laptop) is on a branch and marked. The 2026-12-05 sessions (PERF.50) are in tour-results.md and not here; 2026-12-07's are sets k-n.
 
 **Compare only rows with the same Set letter.** A different letter means a different route, renderer, display, preset,
 machine or cache state, so the difference between them is not a gain or a loss. Sets c/g and d/f are deliberate renderer
@@ -59,6 +59,11 @@ to Brolg, Crack to Mirkwood, a step every 250 ms) can never be compared.
 | j | 2026-11-21 | c9aee8436 | roads07-laptop-1..4 | ThinkPad | laptop | Mobile, window, scale 0.7 | roads 3 | warm | 4 (3) | 11.2-11.6 | 31.1-34.5 | 512-579 | **Road baseline, ThinkPad.** Run 1 dropped. Scale set locally. |
 | i | 2026-11-21 | 9d6cb4ccf | perf35-arch-1..2 | arch | full | Forward+, window | roads 3 | warm | 2 (1) | 24.0 | 114.9 | 611 | After PERF.35. Run 1 dropped, one run kept. |
 | j | 2026-11-21 | 9d6cb4ccf | perf35-laptop-1..2 | ThinkPad | laptop | Mobile, window, scale 0.7 | roads 3 | warm | 2 (1) | 10.7 | 25.3 | 610 | After PERF.35. **Not in tour-results.md** (branch perf/perf35-tours). Run 1 dropped; kept run had 921 MB swap. |
+| k | 2026-12-07 | 28bf5e34e4 | main-28bf5e34e4-a..b | test machine | full | Forward+, off screen (cage) | roads 3 | warm | 2 (2) | 15.9-16.4 | 22.6-22.8 | 401-406 | Main the night before; held past 100 ms 54-64. |
+| k | 2026-12-07 | 151fe3ff5 | arch-full-151fe3ff5-a..b | test machine | full | Forward+, off screen (cage) | roads 3 | warm | 2 (2) | 16.4-16.5 | 22.4-23.4 | 403-433 | Same code as m and n. Mirkwood GPU 15.3-16.8 ms. Held past 100 ms 50-58. |
+| l | 2026-12-07 | 151fe3ff5 | arch-laptop-151fe3ff5-a..b | test machine | laptop | Forward+, off screen (cage) | roads 3 | warm | 2 (2) | 17.7-18.0 | 29.0-29.1 | 295-465 | Mirkwood GPU 16.4-16.9 ms. Held past 100 ms 17-24. |
+| m | 2026-12-07 | 151fe3ff5 | laptop-laptop-151fe3ff5-a..b | edit machine | laptop | Forward+, off screen (cage) | roads 3 | warm | 2 (2) | 5.8-7.0 | 14.0-15.5 | 1339-3275 | First edit-machine row on the roads route off screen. Mirkwood GPU 37.7-41.8 ms (test machine 16.4-16.9). Main-thread `dress.lay` 66 s against 0.5 s on the test machine. Held past 100 ms 291-315. |
+| n | 2026-12-07 | 151fe3ff5 | laptop-full-151fe3ff5-a..b | edit machine | full | Forward+, off screen (cage) | roads 3 | warm | 2 (2) | 2.4-3.2 | 3.9-4.7 | 2166-5116 | Bree and Mirkwood GPU 136-139 ms a frame: the GPU is the limit. |
 
 Notes on the sources:
 

@@ -92,3 +92,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 The user's words (tools/accept.py, 2026-12-15-1938.json):
 
 > The rock entrance is still too high and covers the entrance
+
+## Branch notes 2026-12-16 (branch cleanup)
+
+See FIX.1020: the branch fix/falls-rockdoor-size (deleted) carried its proof that this fix turned buildings_smoke green on the 2026-12-11 bake.

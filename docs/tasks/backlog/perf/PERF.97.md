@@ -46,3 +46,7 @@ Implemented: nothing
 Validation: none
 Next action: after perf/36-tiles-store lands, the Caves session moves cave_shell.bin onto the RTL1 tables
 Blockers / unverified: perf/36-tiles-store not landed
+
+## Branch notes 2026-12-16 (branch cleanup)
+
+Notes from branch docs/bake-goal-adr copied 2026-12-16; branch deleted. Its two doc lines are applied in docs/plan/bake-track.md: this ticket is named in the cave-shell row ("ticket being filed" is gone), and the recorded land.sh fault: land.sh gates before it checks that a resume of the kept bake is acceptable, so a refused resume wastes a gate (check the resume first).

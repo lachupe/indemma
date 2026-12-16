@@ -36,3 +36,7 @@ Implemented: none
 Validation: none
 Next action: after FEAT.472
 Blockers / unverified: none
+
+## Branch review 2026-12-16
+
+Branch origin/feat/watchdog-472-473 (reviewed 2026-12-16): same single commit as FEAT.472 (GameLog and the unclean-exit marker are this ticket's part); see FEAT.472 for what is left: rebase by hand and land, then fold FEAT.565's ladder marker in; FEAT.504 depends on it.

@@ -84,11 +84,43 @@ underwater/shallows/rapids 267 by design; ~1,200 outdoor ones (forest 352, field
 instances or local spaces, not checked. Later: cave floors in the same scheme with a cave kit and baked cave systems;
 city keeps its kits; indoors and water stay special (the user).
 
+## Clarification and code check, 2026-12-08
+
+The user clarified: "To have possible combinations of textures precalculated and shader would just load a room
+shader-type-number and land this texture, plus do the corner magic as today" and "Bake would be offline procedure,
+preparation before runtime". This restates the shared-combination option above; it is not a request merely to repack
+the existing 28 source textures, and an existing texture array is not a reason to reject it.
+
+[Code and feasibility check](../../../perf/rendering-proof-2026-12-07.md), section 10: cover_read ranks and decodes
+neighbouring mixtures per pixel; gs_ground samples several layers and scales; the current LandBake still compiles and
+evaluates the large producer in play. A small runtime shader indexing offline composite material data can remove both
+material evaluation and compiled graph complexity. GPU-ms and compile-time savings are not yet measured.
+
+A fresh read-only census of the current baked cover data finds 19,067 records: 122 dominant-base/state keys, or 138
+including variant; 4,652 exact-base/state/variant keys; 9,919 with accents, patch and desolation; 17,007 with region.
+These are input-key counts, not a finished texture census. Shared recipes, independent route/spatial masks and a small
+edge/corner consumer are a viable direction to evaluate; preserve height-based seams, fine detail, sharp barriers,
+weather and steep-face appearance. The shader-type number should index texture data, not create a shader per recipe.
+Include normal/height channels and mipmaps in residency estimates. A 256-square room-wide texture alone may lose
+close-up detail. The earlier count is historical and its memory estimates need the chosen imported formats.
+
+No implementation or new design approval is claimed. PERF.15's assigned owner and the required advisory review stand.
+The user's intended offline preparation and the evidence were sent through the shared performance channel.
+
+The follow-up [rendering map](../../../perf/land-shader-map-2026-12-08.md) diagrams the eight world rings, runtime cache,
+separate floor renderer and proposed offline consumer. It distinguishes includes, compile-time variants and actual
+overlay passes. The user reports a >16-texture shader failure on a Radeon Pro 5300M Intel Mac; the exact backend/error
+was subsequently found in newer main's FIX.996: Vulkan timed out after compiling, while Compatibility crashed in its
+driver translator. The separate Compatibility binding-budget problem still needs runtime verification. Count bound
+images, sampler states and array layers separately, include engine bindings, and validate
+the replacement on that Mac. A local road overlay is a candidate; a full terrain redraw for each material layer needs
+its own bandwidth/draw-cost comparison.
+
 ## Handoff / resume
 
-Updated: 2026-11-21
+Updated: 2026-12-08
 Commit: ticket only
 Implemented: nothing yet
-Validation: none
-Next action: refine, then measure with the tour
-Blockers / unverified: the tour (PERF.1)
+Validation: code paths checked; current input-key census recorded in the linked study; no replacement shader timed
+Next action: PERF.15's owner evaluates the offline recipe consumer with the advisory review, then paired views and tour
+Blockers / unverified: resulting look, exact recipe set, imported memory, cold compile time and runtime GPU saving

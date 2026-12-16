@@ -75,7 +75,7 @@ itself needs no extra bake.
 | Far tiles | Bake reshaping | FEAT.602 | — | Replace Godot drawing and compare decoded tiles |
 | Ground and tree production, tile packaging and loading | Bake reshaping with the perf session | FEAT.603, PERF.36 | perf/36-tiles-store | FEAT.603 covers the single producer. PERF.36 owns tile integration, including future props from FEAT.606. |
 | Room build speed: baked prop placement, ground and side layouts read, not worked out per room | Performance track (the laptop, after the split) | PERF.89 in PERF.36, PERF.108; run-time side PERF.102-107, PERF.109 ([room build track](room-build-track.md)) | — | after the split |
-| Cave shell file onto the RTL1 tables | Caves owner | (ticket being filed) | — | open |
+| Cave shell file onto the RTL1 tables | Caves owner | PERF.97 | — | open |
 | Landing, packages, the store push | Coordinator | PERF.80 | — | Resume at the failed step |
 | Landing tool faults | Bake reshaping | FIX.1074 (landed); 3 more below | — | open |
 | Piece kinds declared per step, story cache, sea cells | Bug Fixes | FIX.990, FIX.982, FIX.1059 | fix/990-codex, fix/982-codex, fix/1059-codex | pkg29 |
@@ -201,7 +201,7 @@ touches). Rules for a bake package: hand over "PLEASE LAND branch @ SHA" after q
 say NEEDS BAKE and which steps; one package, one bake; a map change carries its readings refresh and facts rows; new modules are listed
 in `bake/folders.json`. On failure the coordinator resumes the package. Earlier tool faults (Bake
 reshaping): sync_checkout fails on a map-changing branch before its bake; land.sh under package_locks.sh deadlocks without
-GODOT_SLOT_PACKAGE; land.sh --name refuses "/" and queued --after-package waiters are not ordered.
+GODOT_SLOT_PACKAGE; land.sh --name refuses "/" and queued --after-package waiters are not ordered; land.sh gates before it checks that a resume of the kept bake is acceptable, so a refused resume wastes a gate (check the resume first).
 
 ## 9. Open tickets of the track
 
