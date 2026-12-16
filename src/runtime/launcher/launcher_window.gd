@@ -66,6 +66,12 @@ var graphics_dialog: AcceptDialog = null
 var graphics_why: Label = null
 var graphics_pickers: Dictionary[String, OptionButton] = {}
 var graphics_shown: bool = false
+var notice: VBoxContainer = null
+var notice_text: Label = null
+var notice_folder_button: Button = null
+var notice_copy_button: Button = null
+var open_folder: Callable = func(folder: String) -> void: OS.shell_open(folder)
+var copy_text: Callable = func(text: String) -> void: DisplayServer.clipboard_set(text)
 
 
 func _ready() -> void:
@@ -75,7 +81,9 @@ func _ready() -> void:
 	if run.graphics == null:
 		run.graphics = LauncherGraphics.load_state(run.root.path_join(LauncherRun.SETTINGS))
 	run.changed.connect(show_step)
+	run.notice_unclean()
 	_build()
+	show_unclean()
 	if not DisplayServer.get_name() == "headless":
 		var window: Window = get_window()
 		window.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
@@ -120,6 +128,32 @@ func wipe_from_command_line(args: PackedStringArray) -> bool:
 func _process(_delta: float) -> void:
 	if run != null and run.step in [LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING]:
 		show_step()
+
+
+func show_unclean() -> void:
+	notice.visible = not run.unclean.is_empty()
+	if not notice.visible:
+		return
+	var log_path: String = run.unclean_log()
+	var at: String = str(run.unclean.get("time", "")).replace("T", " ")
+	notice_text.text = "The game did not close cleanly last time%s: it %s.\n%s" % [
+		" (%s UTC)" % at if not at.is_empty() else "", UncleanExit.words(run.unclean),
+		"Its log: %s" % log_path if not log_path.is_empty() else "Its log is no longer there."]
+	var earlier: Dictionary = TypedRead.dict_of(run.unclean.get(UncleanExit.EARLIER, {}))
+	if not earlier.is_empty():
+		var earlier_log: String = str(earlier.get("log", ""))
+		notice_text.text += "\nAn earlier run did not close cleanly either: it %s.%s" % [UncleanExit.words(earlier),
+			" Its log: %s" % earlier_log if not earlier_log.is_empty() and FileAccess.file_exists(earlier_log) else ""]
+	notice_folder_button.visible = not log_path.is_empty()
+	notice_copy_button.visible = not log_path.is_empty()
+
+
+func open_log_folder() -> void:
+	open_folder.call(run.unclean_log().get_base_dir())
+
+
+func copy_log_path() -> void:
+	copy_text.call(run.unclean_log())
 
 
 func show_step() -> void:
@@ -354,6 +388,26 @@ func _build() -> void:
 	check_again_button.text = "Check again"
 	check_again_button.pressed.connect(func() -> void: run.check())
 	status_row.add_child(check_again_button)
+
+	notice = VBoxContainer.new()
+	notice.visible = false
+	notice.add_theme_constant_override("separation", 6)
+	left_col.add_child(notice)
+	notice_text = Label.new()
+	notice_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice_text.custom_minimum_size = Vector2(LEFT_WIDTH - 40.0, 0)
+	notice_text.add_theme_font_size_override("font_size", 12)
+	notice_text.add_theme_color_override("font_color", DOT_WARN)
+	notice.add_child(notice_text)
+	var notice_row := HBoxContainer.new()
+	notice_row.add_theme_constant_override("separation", 6)
+	notice.add_child(notice_row)
+	notice_folder_button = _button(notice_row, "Open log folder", open_log_folder, false, 28)
+	notice_copy_button = _button(notice_row, "Copy path", copy_log_path, false, 28)
+	var dismiss: Button = _button(notice_row, "Dismiss", func() -> void: notice.visible = false, false, 28)
+	for button: Button in [notice_folder_button, notice_copy_button, dismiss]:
+		button.custom_minimum_size.x = 0
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var cta_col := VBoxContainer.new()
 	cta_col.add_theme_constant_override("separation", 8)

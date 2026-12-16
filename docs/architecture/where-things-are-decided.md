@@ -414,4 +414,5 @@ with no row has no owner: add the row in the same branch as the code that decide
 | single bounded coordinator invocation and durable run outcome (`status.coordinator_run`) | status board | `tools/status_dispatch.py:tick` | none | settled (FEAT.620) |
 | managed assignments, reservations and worker outcomes (`status.worker_run`) | status board | `tools/status_workers.py:locked` | none | settled (FEAT.620) |
 | which installed model represents a kit piece at the selected graphics detail (`model.replacement`) | prop rules | `data/props/rules.json:model_set` | none | open (FIX.1117) |
+| after the game froze (no frame for 30 s: its watchdog stopped it), crashed or was killed, the launcher's next start says so once, with what ran and the game's log (open its folder, copy its path) (FEAT.472, FEAT.473) (`game.unclean_exit`) | game runtime | `src/runtime/core/unclean_exit.gd:UncleanExit` | none | settled (FEAT.472) |
 <!-- end of the facts table -->

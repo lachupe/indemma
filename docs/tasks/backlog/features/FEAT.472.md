@@ -41,3 +41,20 @@ Blockers / unverified: none
 ## Branch review 2026-12-16
 
 Branch origin/feat/watchdog-472-473 (reviewed 2026-12-16): one commit builds the Watchdog (hang detect), the timestamped GameLog, the unclean-exit marker, the launcher notice and smokes for FEAT.472 and FEAT.473; main has none of it (no watchdog.gd, game_log.gd, unclean_exit.gd). Left: rebase by hand (about half a day; 9 conflicts in frame_budget.gd, startup_watch.gd, map_explorer.gd, launcher_run/window, atomic_file, facts, export_presets, reworked on main), then land; fold FEAT.565's ladder marker into it; FEAT.504 (crash report send) depends on FEAT.473.
+
+## Slice 2026-12-16 (feat/472-watchdog-1216)
+
+Re-done on main from the old branch's spec. Watchdog (src/runtime/core/watchdog.gd): a thread; no frame for 30 s ->
+FrameBudget.stall_words() and the main thread's /proc state written to the game's log, the marker set "stalled", the
+process ended. Busy holds: the map load (300 s, StartupWatch) and the quit (120 s). Off headless, under the debugger
+and with INDEMMA_WATCHDOG=0. GameLog: user://logs/indemma-<start>-<pid>.log, every line led by its local time to the
+ms, written through IoQueue (no main-thread file write), flushed at once after the engine's crash line; the last 5 kept;
+added to the engine's loggers by MapExplorer. UncleanExit owns user://unclean-exit.json (facts row game.unclean_exit).
+The watchdog thread waits through WorkerPause; no blocking-call allowance was raised. A stop inside a start stage
+leaves StartLadder's stage open, so the ladder takes its rung as for any death there; no ladder stage was added.
+Tests: watchdog_smoke (blocked main thread ended at the deadline with the report; a hold outlasts it; a crash marks
+"crashed"; a clean end leaves none), launcher_unclean_smoke, launcher_run_smoke, architecture_smoke, frame_budget_smoke.
+Unverified: a windowed run; Windows (no /proc: the report says so).
+Review 2026-12-16 (LAND-WITH-NOTES, storage review-perf2-472.md): Watchdog.stop() no longer waits out the watcher's
+100 ms period (it sleeps in 2 ms slices and checks its stop flag); a game started without the launcher keeps an unread
+stalled or crashed marker as `earlier` and writes it back at its clean quit, so the launcher still shows it.
