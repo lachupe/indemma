@@ -23,6 +23,8 @@ Window interaction defects are tracked separately in [FIX.149](../fixes/FIX.149.
   Desired title line: `A Dusty Trail | [light] [terrain] #123 [copy] [details]`.
   Keep light/terrain semantics and room identity intact; long names shorten
   before they cover the icons or room number.
+- Revised 2026-12-16 by ADR 0394: the default width is the log column (FIX.1146); 80 characters is the
+  width at which rows stop wrapping, and the user drags the card to any width.
 - Default room-card width should fit 80 monospace characters of description and
   room content, plus the actual padding and scrollbar. Do not word-wrap this
   room text by default. Respect deliberate resizing/saved size, and provide
@@ -190,7 +192,7 @@ Implemented (runtime, this round):
   button's tooltip. The user confirmed the order on 2026-10-14 after a first exchange whose
   wording ("move details icon to the left") contradicted its own mockup; the mockup stood:
   `#123 [copy] [D]`.
-- Room width: the card's default width is 80 monospace characters of prose plus the card's
+- Room width (revised by ADR 0394: the default is capped at the log column): the card's default width is 80 monospace characters of prose plus the card's
   margins, the lists' edge padding and their scroll mark, measured with the actual font
   (`InfoBar.prose_card_width()`, `Hud.room_card_width()`). Nothing wraps at that width: a
   long list row is cut with an ellipsis and the description's words are cut at the line

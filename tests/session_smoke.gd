@@ -164,11 +164,15 @@ func console_checks() -> void:
 	await process_frame
 	check(not selected.is_empty() and console.transcript.get_selected_text() == selected, "new output preserves transcript selection for copying")
 	console.focus_input()
-	console.edit_command("copy")
+	var copy := InputEventKey.new()
+	copy.keycode = KEY_C
+	copy.ctrl_pressed = true
+	copy.pressed = true
+	check(bound_edit(InputBindings.LINE, copy, console), "Ctrl+C on the command line is bound to #edit copy")
 	if ConsolePanel.has_clipboard():
-		check(DisplayServer.clipboard_get() == selected, "#edit copy copies the transcript's selection while the command line has focus")
+		check(DisplayServer.clipboard_get() == selected, "Ctrl+C copies transcript while command input has focus")
 	else:
-		print("session smoke: this display server has no clipboard, so what #edit copy put there is not read back")
+		print("session smoke: this display server has no clipboard, so what Ctrl+C put there is not read back")
 
 	check(console._pending.is_empty(), "a notice finishes the line in progress")
 	check(console.all_lines().size() == 5, "the prompt and the notice are both kept")
@@ -270,19 +274,24 @@ func selection_checks(console: ConsolePanel) -> void:
 	check(console.transcript.get_parsed_text().begins_with(console.all_lines()[0]),
 		"and begins with the oldest line kept: %s" % console.transcript.get_parsed_text().left(40))
 
+	# Ctrl+V with the command line out of edit mode brings it back and pastes there.
 	console.input.release_focus()
 	await process_frame
 	check(not console.is_typing(), "the command line has been left")
-	console.edit_command("paste")
-	check(console.is_typing(), "#edit paste brings the command line back into edit mode")
+	var paste := InputEventKey.new()
+	paste.keycode = KEY_V
+	paste.ctrl_pressed = true
+	paste.pressed = true
+	check(bound_edit(InputBindings.PLAY, paste, console), "Ctrl+V in play is bound to #edit paste")
+	check(console.is_typing(), "Ctrl+V anywhere brings the command line back into edit mode")
 	if ConsolePanel.has_clipboard():
 		DisplayServer.clipboard_set("say pasted")
 		console.input.clear()
 		console.input.release_focus()
-		console.edit_command("paste")
+		bound_edit(InputBindings.PLAY, paste, console)
 		check(console.input.text == "say pasted", "and pastes the clipboard there: '%s'" % console.input.text)
 	else:
-		print("session smoke: this display server has no clipboard, so what #edit paste pastes is not checked")
+		print("session smoke: this display server has no clipboard, so what Ctrl+V pastes is not checked")
 
 ## The command line's history, gone through as Up (recall(-1)) and Down (recall(1)) do: each tab's
 ## own, a line brought back selected whole, the line being typed given back past the newest, no
@@ -370,3 +379,10 @@ func history_checks() -> void:
 	reread.queue_free()
 	console.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+func bound_edit(context: String, key: InputEventKey, console: ConsolePanel) -> bool:
+	var command: String = InputBindings.as_shipped().command_for(context, key)
+	if not command.begins_with("#edit "):
+		return false
+	console.edit_command(command.trim_prefix("#edit ").strip_edges())
+	return true

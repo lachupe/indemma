@@ -212,11 +212,8 @@ func fields() -> void:
 	check(group.leader_id() == M_GANDALF, "the one followed leads: %d" % group.leader_id())
 	check(state.follows("*Gandalf*") and not state.follows("Sam") and state.protects("sam") and not state.protects("Gandalf"),
 		"follows() and protects() by the bare name")
-	# The HUD shows the group across the top since HUD v1 slice 2 (2f5f7bd40, landed by 46609469c): a card a member,
-	# whose words stand on one line (GroupFrames.place_tags(): one under the other only on a column's full frame,
-	# which tests/follower_frames_smoke.gd keeps checking).
-	check(frames.kind_of(M_GANDALF) == GroupFrames.Kind.CARD and frames.tag_of(M_GANDALF) == "leads · following",
-		"the leader's card says leads and following: %s (kind %d)" % [frames.tag_of(M_GANDALF).c_escape(), frames.kind_of(M_GANDALF)])
+	check(frames.tier_of(M_GANDALF) == GroupView.CORE and frames.tag_of(M_GANDALF) == "leads · following",
+		"the leader's card says leads and following: %s (%s)" % [frames.tag_of(M_GANDALF).c_escape(), frames.tier_of(M_GANDALF)])
 	check(frames.tag_of(M_SAM) == "protected", "the protected one's says protected: %s" % frames.tag_of(M_SAM))
 	var tag: Label = frames.tags[M_GANDALF]
 	var frame: Control = frames.item_of(M_GANDALF)
@@ -289,7 +286,7 @@ func clicks() -> void:
 		if frames.menu.get_item_id(index) >= GroupFrames.MENU_BOND:
 			labels.append(frames.menu.get_item_text(index))
 	check(labels == ["Follow Sam", "Protect Sam"] and not frames.menu.is_item_disabled(frames.menu.get_item_index(GroupFrames.MENU_BOND)),
-		"with Follow Sam and Protect Sam under the three choices: %s" % [labels])
+		"with Follow Sam and Protect Sam under the shown-as choices: %s" % [labels])
 	check(sent.is_empty(), "opening it sends nothing")
 	frames.menu.id_pressed.emit(GroupFrames.MENU_BOND)
 	check(sent == ["follow sam"], "a click on Follow Sam sends exactly `follow sam`: %s" % [sent])

@@ -98,6 +98,7 @@ var verbs := ClientVerbs.new()
 var mapedit_requests := MapeditRequest.new()
 var log_menu := LogMenu.new()
 var log_settings := LogSettingsDialog.new()
+var group_window := GroupWindow.new()
 var fate_dialog := LineFateDialog.new()
 var _door_state: DoorStateScript
 var offline_doors: OfflineDoors
@@ -157,6 +158,8 @@ func setup_link() -> void:
 	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: feed_minimap())
 	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: feed_minimap())
 	group.group_reset.connect(feed_minimap)
+	hud.group.view.changed.connect(feed_minimap)
+	hud.group.view.changed.connect(on_group_changed)
 	occupants.party = func() -> Dictionary: return hud.group.party_figures()
 	group.member_updated.connect(on_member_updated)
 	group.following.changed.connect(on_group_changed)
@@ -385,6 +388,7 @@ func setup_gags() -> void:
 	hud.mount(log_menu, Hud.Mount.ROOT)
 	console.log_menu.connect(log_menu.open_at)
 	setup_log_settings()
+	setup_group_window()
 
 func _on_console_link(kind: String, payload: String) -> void:
 	match kind:
@@ -436,6 +440,17 @@ func setup_log_settings() -> void:
 		if log_settings.visible:
 			log_settings.place())
 	console.settings_requested.connect(log_settings.toggle)
+
+func setup_group_window() -> void:
+	group_window.bind(hud.group.view)
+	group_window.region = hud.dialog_region
+	group_window.frames_shown = func() -> bool: return hud.group_shown
+	group_window.set_frames_shown = hud.set_group_shown
+	hud.mount(group_window, Hud.Mount.OVERLAY, group_window.close)
+	hud.laid_out.connect(func() -> void:
+		if group_window.visible:
+			group_window.place())
+	hud.group.manage_requested.connect(group_window.open)
 
 func setup_actions(gate: SessionGate) -> void:
 	actions.load_rules()
@@ -653,7 +668,7 @@ const MEMBER_FIGURE_FIELDS: PackedStringArray = ["mapid", "label", "name", "type
 const MEMBER_MAP_FIELDS: PackedStringArray = ["mapid", "label", "name", "type"]
 
 func feed_minimap() -> void:
-	hud.minimap.show_group(group.map_marks(), group.following.own_room())
+	hud.minimap.show_group(hud.group.view.map_marks(), group.following.own_room())
 
 func on_member_updated(id: int, member: Dictionary, changed: PackedStringArray) -> void:
 	if "mapid" in changed:

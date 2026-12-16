@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — The Group window: choose who of your group is shown as a card, as small bars or not at all, how many, the card size and where they stand; new members can wait until you enable them, and hidden members leave the minimap too.
+
+## 2026-12-16 — A map request typed before joining the data program now asks the picture question and carries the view as it was.
+
 ## 2026-12-16 — The status board starts workers on accounts that only have a weekly limit.
 
 ## 2026-12-16 — Prepare wall instances in the bake and reuse repeated pieces of shelves, benches and chessboards.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-12 — The status page fetches pictures from the test machine again, and its acceptance list matches what waits on you
 
 ## 2026-12-12 — The status page has tabs (tickets and machines first; acceptance, communication, landings, tracks and topics) and you can read and send board messages from it
-
-## 2026-12-12 — The status page takes the user's acceptance: pictures to enlarge, Accept and Not yet, questions with You decide, Submit and let's talk; tools/status.py open starts it.
-
-## 2026-12-12 — The 0.2.1 update has its own What's new text in the launcher

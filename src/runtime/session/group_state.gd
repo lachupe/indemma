@@ -45,6 +45,7 @@ var members: Dictionary[int, Dictionary] = {}
 ## -1.0 before any. MUME has no request for one (docs/current/session-and-protocol.md, "One source: the group in hard sync"): they come when MUME sends them,
 ## and MMapper replays its own to a client that attaches late.
 var snapshots: int = 0
+var forming: bool = false
 var snapshot_at: float = -1.0
 ## The followers as one list for the HUD (TODO 12.0): the group's creatures here, merged with what MMapper's
 ## followers package of MMapper.Char tells of them and of those not in the group, once it sends one. It is handed
@@ -93,7 +94,9 @@ func apply_set(list: Array) -> void:
 	snapshots += 1
 	snapshot_at = following.now()
 	var before: Dictionary[int, Dictionary] = members
+	forming = first
 	var report: Dictionary = reconcile(wanted)
+	forming = false
 	if first or not (report["left"] as Array).is_empty() or not (report["joined"] as Array).is_empty():
 		var names: PackedStringArray = []
 		for id: int in members:
