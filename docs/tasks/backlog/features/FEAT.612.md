@@ -38,6 +38,13 @@ Fact and owner: `rooms.town_kit` (`src/runtime/rooms/town_kit.gd`).
 
 - 2026-12-13: Filed as slice 4 of `docs/plan/visuals-track.md`.
 
+## TownFacades removed (2026-12-16, branch fix/793-no-facade-layer-1216, ADR 0402)
+
+The user on MAPEDIT.1453 (5584): "Wtf is with this bree addition to the walls everywhere now? This does not work!" TownFacades laid a
+second course (plinth, plaster, timber, gable, slate, chimney) on 420 sides of 269 rooms map-wide by runtime word tests, never by the
+side's owner (cause study <storage>/ticket-analysis-1216/double-walls-causes.md). Deleted with its upper and gable windows in RoomWindows
+and its facts row; RoomWindows keeps its ground-floor windows. The Bree upper storey comes back as FEAT.633's finish of the owning wall.
+
 ## Handoff / resume
 
 Updated: 2026-12-13

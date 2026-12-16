@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-15
+checked: 2026-12-16
 ---
 # Current project decisions
 
@@ -30,6 +30,13 @@ shares available scenery time by proximity and waiting age. Commands and text re
 [ADR 0387](../adr/0387-give-quiet-play-spare-frame-time-for-nearby-scenery.md)
 allows a quiet stationary view with substantial work waiting to target a 40 ms frame.
 See the [Performance track](../plan/room-build-track.md#runtime-streaming) for order and evidence.
+
+## Loading and memory caches (2026-12-16)
+
+[ADR 0404](../adr/0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md): the game requires a
+models cache and a constructed-rooms cache of 4-8 GB each, sized from free memory at start (about 14 GB with the game).
+A "Loading models" start step loads every placed model and never releases it; Play opens with no stand-in in the start
+room. Revises in part ADRs 0244 and 0316. Plan: [loading track](../plan/loading-track.md).
 
 ## Durable coordinator and status (2026-12-15)
 
@@ -198,6 +205,10 @@ ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/0008-readi
   picking must agree with the ground actually drawn; the layout solver's floor and
   the rendered/eased surface are different stages. Water/bridge and miniature-land
   behavior must be preserved through bake and overlay changes.
+
+- A facade (half-timbered upper storey, plinth, gable) is a finish of the one piece that owns its stretch of side, never a runtime layer
+  of its own on a side line; TownFacades is deleted and the Bree upper storey returns as the town house kit's finish (FEAT.633)
+  ([0402](../adr/0402-a-facade-is-a-finish-of-the-wall-that-owns-its-stretch-never-a-separat.md)).
 
 - Use one wall dressing per complex. In general, an area flagged `complex` wears its
   people's wall kit in every walled room, or the natural rock where a room's own words or type say so; "rough" walls or a neighbour's

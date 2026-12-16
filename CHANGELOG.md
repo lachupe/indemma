@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — The Loading topic is planned: models and rooms caches of 4-8 GB, preload every placed model at start
+
+## 2026-12-16 — Removed the half-timbered facade layer that was drawn onto town walls across the map (a second wall over the real one).
+
 ## 2026-12-16 — The bake binds hand-set sea, open-water and play-zone rooms by their stable room keys, so they hold on every map of the same lineage.
 
 ## 2026-12-16 — The cave mouth north of Perilous Path stands on its path with a foot of rock instead of floating over the valley.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-13 — New worktrees no longer stop on the retired gag native library
 
 ## 2026-12-13 — The status page's session output finds new sessions at once and keeps working while the board tab is closed
-
-## 2026-12-13 — A fresh worktree no longer stops on a leftover libgag_index.so after the gag library was retired.
-
-## 2026-12-13 — A call for rescue from your group shows a Rescue button on the quick bar, beside one for the member most hurt
