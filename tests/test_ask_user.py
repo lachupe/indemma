@@ -21,7 +21,7 @@ import accept  # noqa: E402
 import task_index  # noqa: E402
 from test_accept import write_record  # noqa: E402
 
-accept._MAP_NAMES = {}
+accept.map_names = dict
 WHY = "the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
 
 

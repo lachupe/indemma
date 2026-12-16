@@ -1,5 +1,5 @@
 # 0244 — The room cache's budget is what is left of the game's share, not a share of its own
-Status: accepted
+Status: accepted, revised in part by 0404 (item 1's room cache size)
 Date: 2026-12-04   Decided by: the user (decision D5 of FIX.821's plan, asked in the Release build session)
 Tags: memory, perf, streaming   Tickets: PERF.2, FIX.821
 

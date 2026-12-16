@@ -1,5 +1,5 @@
 # 0316 — The Graphics presets carry the room cache's ceiling; the Laptop preset's is lower
-Status: accepted
+Status: accepted, revised in part by 0404 (the ceilings under 4 GB (Minimum, Laptop))
 Date: 2026-12-10   Decided by: the user via the coordinator
 Tags: memory, perf, streaming   Tickets: PERF.2, PERF.81, PERF.84
 
