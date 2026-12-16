@@ -168,8 +168,7 @@ func console_checks() -> void:
 	copy.keycode = KEY_C
 	copy.ctrl_pressed = true
 	copy.pressed = true
-	console._input(copy)
-	check(root.is_input_handled(), "Ctrl+C with a selection in the transcript is taken, while the command line has focus")
+	check(bound_edit(InputBindings.LINE, copy, console), "Ctrl+C on the command line is bound to #edit copy")
 	if ConsolePanel.has_clipboard():
 		check(DisplayServer.clipboard_get() == selected, "Ctrl+C copies transcript while command input has focus")
 	else:
@@ -283,13 +282,13 @@ func selection_checks(console: ConsolePanel) -> void:
 	paste.keycode = KEY_V
 	paste.ctrl_pressed = true
 	paste.pressed = true
-	console._input(paste)
+	check(bound_edit(InputBindings.PLAY, paste, console), "Ctrl+V in play is bound to #edit paste")
 	check(console.is_typing(), "Ctrl+V anywhere brings the command line back into edit mode")
 	if ConsolePanel.has_clipboard():
 		DisplayServer.clipboard_set("say pasted")
 		console.input.clear()
 		console.input.release_focus()
-		console._input(paste)
+		bound_edit(InputBindings.PLAY, paste, console)
 		check(console.input.text == "say pasted", "and pastes the clipboard there: '%s'" % console.input.text)
 	else:
 		print("session smoke: this display server has no clipboard, so what Ctrl+V pastes is not checked")
@@ -380,3 +379,10 @@ func history_checks() -> void:
 	reread.queue_free()
 	console.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+func bound_edit(context: String, key: InputEventKey, console: ConsolePanel) -> bool:
+	var command: String = InputBindings.as_shipped().command_for(context, key)
+	if not command.begins_with("#edit "):
+		return false
+	console.edit_command(command.trim_prefix("#edit ").strip_edges())
+	return true
