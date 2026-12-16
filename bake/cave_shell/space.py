@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 
+from bake.shared import keys
+
 UNSEEN = "unseen"
 CEILING_LAYER = "data/overlays/readings_ceilings.json"
 ENVELOPE_LAYER = "data/overlays/places_envelopes.json"
@@ -52,7 +54,7 @@ def fill(place, names, pilot, ceilings=None, envelopes=None):
     held = {}
     for room in place.rooms.values():
         server = names.get(room.id, {}).get("server", "")
-        key = "mume:" + server if server else ""
+        key = keys.room_key(room.id, server)
         said = ceilings.get(key, {})
         if said.get("ceiling_unseen"):
             room.unseen = True

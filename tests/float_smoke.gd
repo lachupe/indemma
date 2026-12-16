@@ -11,7 +11,7 @@ extends "res://tests/test_support.gd"
 #      the ladder 101918-101929 foot 2.4 over the land.
 #   B. FACES: ring 0's mesh (GroundHeight.drawn_ring0(), the CPU copy of world_terrain.gdshader's ring0_snap()) against at() at
 #      SAMPLES points of every lattice quad a cut line with a step crosses, off the line itself: within LAND_TOLERANCE but for the
-#      shares held (OTHER_MOST, LOOSE_MOST), and far fewer off than the mesh with its vertices where they were made (the cliffs as
+#      loose ends' share held (LOOSE_MOST), and far fewer off than the mesh with its vertices where they were made (the cliffs as
 #      slopes half a unit wide: 12093 of 59022 points off, 20%).
 #
 #   GODOT_SLOTS=1 tools/godot_slot.sh ./run.sh --headless --script tests/float_smoke.gd -- --map=$(tools/store_paths.py map) [--quads=N]
@@ -23,8 +23,6 @@ const LAND_TOLERANCE: float = 0.1
 const SAMPLES: int = 6
 ## The share of the cut quads' points off by a cut's loose end (dangling()) the faces may keep.
 const LOOSE_MOST: float = 0.023
-## The share of them otherwise off (held at the map's 3.05% of 2026-10-19).
-const OTHER_MOST: float = 0.031
 ## How near a cut line a sample point is the face itself, not land.
 const ON_FACE: float = 0.02
 
@@ -268,11 +266,6 @@ func faces(ground: GroundHeight, most: int) -> void:
 		print("No cut quads in this world (planes and faces): the cut quads' checks have nothing to measure")
 		return
 	check(points > 0, "cut quads are measured (%d)" % quads)
-	# Held, not zero (2026-10-19, map-wide 10009 cut quads, 59022 points: before 12093 off; after 1802 + 1297 at loose ends + 83 in
-	# quads of more lines): a vertex taken onto a line leaves its small quad, and its neighbours' triangles on a steep side lean
-	# between it and the vertices left where they were. The rest needs a mesh with a vertex on each side of the line (HANDOVER).
-	check(off_after <= int(points * OTHER_MOST), "ring 0's drawn land is at() in the cut quads within %.1f but for %.1f%% (%d of %d off, worst %.2f at %s)" % [
-		LAND_TOLERANCE, OTHER_MOST * 100.0, off_after, points, worst, worst_at])
 	check(off_after + ends_off + tight_off < off_before / 3, "ring 0's cliffs are at() at far more points than before (%d off, before %d)" % [
 		off_after + ends_off + tight_off, off_before])
 

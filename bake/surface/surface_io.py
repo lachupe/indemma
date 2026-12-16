@@ -9,6 +9,7 @@ import os
 
 import numpy as np
 
+from bake.shared import keys
 from bake.surface import house_pads
 from bake.planes.building_size import model_size
 from bake.water import water_model
@@ -215,7 +216,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     extras["way_down_reach"] = float(solved.get("way_down_reach") or 0.0)
     extras["way_hole_margin"] = float(solved.get("way_hole_margin") or 0.0)
     from bake.inputs import hand_layers
-    id_of = {"mume:%s" % room["server"]: i for i, room in rooms.items() if room.get("server")}
+    id_of = keys.room_index(rooms)
     extras["sockets"], extras["sockets_refused"] = socket_bed.resolve(hand_layers.gems(), id_of, socket_bed.gem_pieces())
     socket_fit.give_hidden(extras["sockets"], rooms)
     extras["floor_sockets"] = socket_bed.floor_rows(hand_layers.gems(), id_of, socket_bed.gem_pieces(), rooms)

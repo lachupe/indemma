@@ -24,6 +24,7 @@ static var player_tree: PackedStringArray = [
 	"Settings › Interface & HUD › HUD panels",
 	"Settings › Interface & HUD › Quick actions",
 	"Settings › Interface & HUD › Group frames",
+	"Settings › Interface & HUD › Group…",
 	"Settings › Interface & HUD › Room description",
 	"Settings › Interface & HUD › Large map",
 	"Settings › Interface & HUD › Large transcript",
