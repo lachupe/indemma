@@ -1895,7 +1895,7 @@ func _provided(ids: Array[String]) -> void:
 		return
 	var asked: Array[String] = []
 	for id: String in ids:
-		if not _materials.has(id) and (id.begins_with("res://") or id.begins_with(CODE)):
+		if not _materials.has(id) and id.begins_with("res://"):
 			asked.append(id)
 	if asked.is_empty():
 		return
