@@ -342,7 +342,7 @@ def plan(world, edges):
     frame_of = ring.get("frame") or {}
     outside = {}
     for place in {town[r] for r in world["rooms"] if r in kinds}:
-        outside[place] = Outside([rect_of(world["rooms"][r]) for r in world["rooms"] if town.get(r) == place])
+        outside[place] = Outside([pw.drawn_rect(world["rooms"][r]) for r in world["rooms"] if town.get(r) == place])
     out = {}
     for e in edges:
         da = e.get("dir_a")
@@ -386,13 +386,6 @@ def front_of(e, room):
         return None
     width, depth = bf.size_of(front)
     return float((front.get("hand") or {}).get("along", 0.0)), width, depth
-
-
-def rect_of(room):
-    """(west, south, east, north) of a world's room on the lattice coarse_bodies.corners_of() reads."""
-    (x0, y1), (x1, _) = pw.corners_of(room, "north")
-    (_, y0), _ = pw.corners_of(room, "south")
-    return (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
 
 
 class Outside:
@@ -653,8 +646,8 @@ def shared_ways(world, row, edges):
     here = rooms.get(row["room"])
     if here is None:
         return []
-    rect = rect_of(here)
-    if not any(r != row["room"] and all(abs(u - v) < 1e-3 for u, v in zip(rect_of(rooms[r]), rect)) for r in rooms_near_rect(rooms, rect)):
+    rect = pw.drawn_rect(here)
+    if not any(r != row["room"] and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[r]), rect)) for r in rooms_near_rect(rooms, rect)):
         return []
     out = []
     for e in list(world.get("storey_edges") or ()) + list(edges):
@@ -662,7 +655,7 @@ def shared_ways(world, row, edges):
             continue
         for room, side in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b") or pw.OPPOSITE.get(e.get("dir_a"), ""))):
             if room and room != row["room"] and side == row["side"] and room in rooms \
-                    and all(abs(u - v) < 1e-3 for u, v in zip(rect_of(rooms[room]), rect)):
+                    and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[room]), rect)):
                 out.append(e["key"])
                 break
     return out
@@ -672,7 +665,7 @@ def shared_ways(world, row, edges):
 def _west_index(rooms):
     index = {}
     for rid, r in rooms.items():
-        index.setdefault(int(math.floor(rect_of(r)[0])), []).append(rid)
+        index.setdefault(int(math.floor(pw.drawn_rect(r)[0])), []).append(rid)
     return index
 
 

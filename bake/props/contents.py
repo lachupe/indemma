@@ -5,7 +5,6 @@ import re
 import sys
 
 from bake.inputs import room_reading as rr
-from bake.inputs import sky as room_sky
 from bake.props import registry as pr
 from bake.shared import code_ran
 
@@ -52,14 +51,9 @@ def drawn_lines(contents, eligible, also):
             yield line
 
 
-def seen_roofed(ctx):
-    return bool(ctx['seen'].get('roofed'))
-
-
 def fill(self, ctx, read, kind_of, item_name):
     if not read or not self.contents['lines'] or ctx['room'].get('area') in EXCLUDED_AREAS:
         return
-    roofed = room_sky.covered(room_sky.of_room(ctx['room'])) or seen_roofed(ctx)
     r, seen = ctx['r'], ctx['seen']
     have = {kind_of(it['prop']) for it in r.items}
     also = self.contents.get('also_props', {})
@@ -84,8 +78,9 @@ def fill(self, ctx, read, kind_of, item_name):
         kind, look = drawn[0], ''
         if kind in ('corpse', 'bones'):
             kind, look = sys.modules[type(self).__module__].corpse_look(kind, {'kind': noun, 'what': line}, ctx['key'])
-        if kind in have or kind in seen.get('suppress', ()) or kind in sys.modules[type(self).__module__].FRONTAGE_KINDS + ('bridge',) or \
-                (kind in sys.modules[type(self).__module__].UNDER_A_ROOF_NOT and roofed):
+        if kind in have or kind in seen.get('suppress', ()) or kind in sys.modules[type(self).__module__].FRONTAGE_KINDS + ('bridge',):
+            continue
+        if not self.placement_allowed(ctx, kind):
             continue
         have.add(kind)
         self.contents_filled[kind] += 1

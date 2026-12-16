@@ -5,9 +5,6 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-stage: "fixing"
-branch: "bake/queue-followup-1215"
-stage_note: "Bake reshaping is testing the reach of isolated one-room edits on different frames with PERF.79."
 owner: "Bake reshaping"
 ---
 

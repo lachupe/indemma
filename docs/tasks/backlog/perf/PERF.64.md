@@ -1,15 +1,12 @@
 ---
 id: "PERF.64"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "9ce779ddb831 2026-12-10"
-stage: "shots"
-branch: "perf/64-input-output-delay"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.64 — Input to send and game output to screen: measured, and never more than one frame of 30 fps added
@@ -140,3 +137,6 @@ Next action (the lead):
 Blockers / unverified: the two cuts are proved by reading and by tests/link_transports_smoke.gd (the bytes are written in
 the call); the gain in ms is not measured. Nagle's effect needs a real round trip to MUME to see. That
 `WebSocketPeer.send_text` sends in the call is the engine's behaviour as read, not measured.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

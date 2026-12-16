@@ -7025,9 +7025,9 @@ loadflag ATTENTION
 mobflag AGGRESSIVE_MOB
 exit north
   doorname shrubbery
+  to 112398
   doorflag HIDDEN
   exitflag DOOR
-  exitflag UNMAPPED
 exit south
   to 112394
   exitflag RANDOM

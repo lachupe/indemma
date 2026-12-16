@@ -10145,6 +10145,9 @@ terrain CAVERN
 coord 395 -52 0
 exit north
   to 7582
+exit east
+  to 7580
+  exitflag DOOR
 exit down
   exitflag NO_EXIT
   exitflag FALL

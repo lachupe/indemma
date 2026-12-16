@@ -214,86 +214,6 @@ static func review_lines(entries: Array[Dictionary]) -> PackedStringArray:
 		lines.append("%4d  %s %s%s  %s%s" % [change["n"], change["id"], what, flags, change["evidence"], hand])
 	return lines
 
-static func pick(entries: Array[Dictionary], numbers: Array[int], unflagged: bool = false) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for change: Dictionary in entries:
-		if int(change["n"]) in numbers or (unflagged and (change["flags"] as Array).is_empty()):
-			result.append(change)
-	return result
-
-static func accept(found: Dictionary, entries: Array[Dictionary]) -> void:
-	var spaces: Dictionary = found.get_or_add("spaces", {})
-	var rooms: Dictionary = found.get_or_add("rooms", {})
-	for change: Dictionary in entries:
-		var id: String = change["id"]
-		var value: Variant = change["value"]
-		var kind: String = str(change["type"])
-		var fact_spec: Dictionary = FoundLayer.facts_spec()
-		if fact_spec.has(kind):
-			var facts: Dictionary = found.get_or_add("facts", {})
-			if fact_spec[kind] == "keyed":
-				var bucket: Dictionary = facts.get_or_add(kind, {})
-				if value == null:
-					bucket.erase(id)
-				else:
-					bucket[id] = value.duplicate(true) if (value is Array or value is Dictionary) else value
-			else:
-				var bucket: Array = facts.get_or_add(kind, [])
-				if value == null or (value is bool and not value):
-					while id in bucket:
-						bucket.erase(id)
-				elif not id in bucket:
-					bucket.append(id)
-					bucket.sort()
-		else:
-			match kind:
-				"added":
-					spaces[id] = (value as Dictionary).duplicate(true)
-				"gone":
-					spaces.erase(id)
-					var retired: Array = found.get_or_add("retired", [])
-					if not id in retired:
-						retired.append(id)
-						retired.sort()
-				"moved":
-					var room: Dictionary = rooms.get_or_add(id, {})
-					room["position"] = (value as Dictionary).duplicate(true)
-				"unmoved":
-					if rooms.get(id) is Dictionary:
-						(rooms[id] as Dictionary).erase("position")
-						if (rooms[id] as Dictionary).is_empty():
-							rooms.erase(id)
-				"found":
-					if value != null:
-						var facts_of: Dictionary = rooms.get_or_add(id, {})
-						facts_of["found"] = (value as Dictionary).duplicate(true)
-					elif rooms.get(id) is Dictionary:
-						(rooms[id] as Dictionary).erase("found")
-						if (rooms[id] as Dictionary).is_empty():
-							rooms.erase(id)
-				SAID:
-					if not spaces.get(id) is Dictionary:
-						continue
-					var space: Dictionary = spaces[id]
-					for field: Variant in said_of(space):
-						space.erase(field)
-					for field: Variant in (value as Dictionary):
-						space[field] = value[field].duplicate(true) if (value[field] is Array or value[field] is Dictionary) else value[field]
-				_:
-					if not spaces.get(id) is Dictionary:
-						continue
-					var field: String = SPACE_TYPES[kind]
-					if value == null:
-						(spaces[id] as Dictionary).erase(field)
-					else:
-						spaces[id][field] = value.duplicate(true) if (value is Array or value is Dictionary) else value
-		var held: Dictionary = found.get("held", {})
-		if held.get(id) is Dictionary:
-			(held[id] as Dictionary).erase(change["type"])
-			if (held[id] as Dictionary).is_empty():
-				held.erase(id)
-
-
 static func ensure_facts(found: Dictionary, next: Dictionary) -> bool:
 	var next_facts: Dictionary = next.get("facts", {})
 	if next_facts.is_empty():
@@ -308,16 +228,6 @@ static func ensure_facts(found: Dictionary, next: Dictionary) -> bool:
 		facts[name] = {} if fact_spec[name] == "keyed" else []
 		added = true
 	return added
-
-static func reject(found: Dictionary, spaces_layer: Dictionary, entries: Array[Dictionary], why: String, on: String) -> void:
-	for change: Dictionary in entries:
-		var id: String = change["id"]
-		if change["type"] == "added":
-			var spaces: Dictionary = spaces_layer.get_or_add("spaces", {})
-			spaces[id] = {"state": SpaceIds.REJECTED, "origin": "hand", "evidence": why}
-			continue
-		var held: Dictionary = (found.get_or_add("held", {}) as Dictionary).get_or_add(id, {})
-		held[change["type"]] = {"proposed": str(change["hash"]), "why": why, "on": on}
 
 static func diff_text(entries: Array[Dictionary]) -> String:
 	var lines: PackedStringArray = []

@@ -62,6 +62,7 @@ func run() -> void:
 	check(catalogue.field("4", "sundeath", "") == "SUNDEATH", "and keeps its sun flag")
 	check(SkyRule.on(catalogue, overlay).look_sky("5") == SkyRule.ROOFED, "A NO_SUNDEATH room is never drawn open by a look_sky")
 
+	GraphicsSettings.set_live_atmosphere("classic")
 	var lighting := MapLighting.new()
 	root.add_child(lighting)
 	await process_frame

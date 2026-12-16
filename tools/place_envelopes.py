@@ -38,6 +38,7 @@ import re
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+from bake.shared import keys
 from bake.inputs import overlay_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
@@ -137,7 +138,7 @@ def fold(text):
 
 
 def load_map(path, wanted=None):
-    """{map id: {"key": overlay key or "", "text": the room's words folded, "cell": (x, y, z), "exits": {direction:
+    """{map id: {"key": overlay key, "text": the room's words folded, "cell": (x, y, z), "exits": {direction:
     (to, door)}}} for the rooms wanted (all when None)."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from bake.shared import mapxml
@@ -150,7 +151,7 @@ def load_map(path, wanted=None):
         for way in r.exits:
             to = next((t for t in way.to if t.isdigit()), None)
             exits[way.dir] = (int(to) if to else None, 'DOOR' in way.flags or 'DOOR' in way.doorflags)
-        rooms[id] = {'key': 'mume:%s' % r.server if r.server else '', 'text': fold(r.desc) if r.desc else '',
+        rooms[id] = {'key': keys.room_key(id, r.server), 'text': fold(r.desc) if r.desc else '',
                      'cell': (r.x, r.y, r.z), 'exits': exits}
     return rooms
 

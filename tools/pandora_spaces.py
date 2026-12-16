@@ -50,6 +50,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 import pandora_place as pp  # noqa: E402
+from bake.shared.keys import room_key
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared import found_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
@@ -533,7 +534,7 @@ def synthetic():
     mm = {0: room('Trail', 0, 0, {'e': [1]}, terrain='MOUNTAINS'),
           1: room('Cave Mouth', 1, 0, {'w': [0], 'e': [2]}), 2: room('Shaft Head', 2, 0, {'w': [1], 'd': [3]}),
           3: room('Shaft Foot', 6, 0, {'u': [2], 'e': [4]}), 4: room('Deep Hall', 7, 0, {'w': [3]})}
-    keys = {i: 'mume:%d' % i for i in mm}
+    keys = {i: room_key(i, str(i)) for i in mm}
     at = {1: (2, 0, 0), 2: (4, 0, 0), 3: (4, 0, -2), 4: (6, 0, -2)}
     pairs = {keys[i]: {'pd': 100 + i, 'conf': 'high', 'method': 'seed', 'pd_at': list(at[i])} for i in at}
     dump = {'spaces': {'cave:mume:0': {'front': '0 north', 'rooms': ['1', '2', '3', '4'], 'rule': 'cave'}}}

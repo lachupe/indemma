@@ -16,6 +16,7 @@ sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 from test_layout_land_input import made_land  # noqa: E402
 
 from bake.layout_py import world_surface as ws  # noqa: E402
+from bake.shared import game_rows  # noqa: E402
 from bake.tools import room_facts_fixture  # noqa: E402
 
 
@@ -25,6 +26,12 @@ class FixtureSurfaceCuts(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         ws.pack_cached.cache_clear()
 
+    def side_banks(self):
+        path = os.path.join(self.tmp.name, "side_banks.var")
+        with open(path, "wb") as handle:
+            handle.write(game_rows.file_of(ws.SIDE_BANKS, {"schema": 1, ws.BANKS_TABLE: {}}))
+        return path
+
     def test_in_memory_surface_preserves_cuts_under_mume_cuts_off(self):
         fine = np.full((8, 8), 3.0, dtype="<f2")
         cuts = np.zeros((8, 8), dtype=np.uint8)
@@ -33,6 +40,9 @@ class FixtureSurfaceCuts(unittest.TestCase):
             "west": 0, "east": 0, "south": 0, "north": 0, "width": 1, "height": 1, "texels": 2,
             "fine": {"width": 8, "height": 8, "data": base64.b64encode(zlib.compress(fine.tobytes())).decode("ascii")},
             "cuts": {"width": 8, "height": 8, "data": base64.b64encode(zlib.compress(cuts.tobytes())).decode("ascii")},
+            "land_cells": {"west": 0, "north": 0, "width": 1, "height": 1,
+                           "bits": base64.b64encode(zlib.compress(bytes([ws.LandCellFacts.LAND]))).decode("ascii")},
+            "side_banks_path": self.side_banks(),
         }
         with mock.patch.dict(os.environ, {"MUME_CUTS": "off"}):
             surface = room_facts_fixture._surface_of_doc(spec)

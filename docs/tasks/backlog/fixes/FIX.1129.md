@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4912b33eea58 2026-12-13"
-stage: "shots"
-stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 4912b33eea58 c34d2df77d1acec8 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # FIX.1129 — Looting does not work (ground loot / click / dialog)

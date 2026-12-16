@@ -382,6 +382,7 @@ func failed_read_retried_once() -> void:
 	check_eq(int(reader.asked.get(resolved, 0)), 2, "a failed file is not asked again")
 
 func props_ready_independently() -> void:
+	ModelMeshes.forget("")
 	var reader := HeldReader.new()
 	var was: KitLoad.Reader = KitLoad.reader
 	KitLoad.reader = reader

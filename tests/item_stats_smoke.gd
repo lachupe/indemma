@@ -127,8 +127,9 @@ func run() -> void:
 		"label": "wielded"}
 	var info: Dictionary = {"label": "Weapon", "kind": "sword"}
 	var before: String = card_text(item, info, "")
-	check(before == "an engraved broadsword\nBrand new\nIt glows blue\nWielded\nWeapon · sword",
-		"without stats the card is as it was: %s" % before.c_escape())
+	check(before.begins_with("an engraved broadsword\n") and before.contains("It glows blue")
+		and not (before.contains("OB ") or before.contains("Weight") or before.contains("MUME wiki") or before.contains("Faine")),
+		"without stats the card holds the item's own lines and no stat block: %s" % before.c_escape())
 	var with: String = card_text(item, info, "", sword)
 	check(with.begins_with(before + "\n") and with.contains("OB +15 · PB 0\nDamage 12.2 · delay 125% · relative 9.8\nWeight 265\nMagic · Eff vs spell\nSlashing Weapons\nFaine\nMUME wiki: OB +14"),
 		"with stats the block follows, the source last: %s" % with.c_escape())

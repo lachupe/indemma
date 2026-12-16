@@ -223,3 +223,10 @@ a hand layer entry's cell box [x0, y0, x1, y1] from `at`/`radius` or `points`/`w
 point's place in cells, pt_of()'s inverse (point_cell(), seven bake importers and water_bake's S.cell_of); tools/river_ends.py
 cell_of(grid, target, near) is the warp's inverse search, km to cells (cell_at_km()). Still `known` in room.rect_python: bake/city_ring.py
 and bake/side_frames.py rect_of(), tools/place_walls_census.py cell_of() (another session's files tonight).
+
+### Step 8 rest (2026-12-16, fix/stab-798-800-1216)
+
+The two `known` entries of room.rect_python are gone. bake/side_pieces/city_ring.py rect_of() was plan_world.drawn_rect() under another
+name (the lattice box west, south, east, north from the room's `rect` or its cell): deleted, its five calls read pw.drawn_rect().
+bake/tools/place_walls_census.py cell_of(rect) was the unit cell of rect_points.drawn_at(): deleted, the one call reads drawn_at() and
+rect_points.rect_of() (same answer on 20,000 random rects). Both forbid rules now list no known file. Step 8 is done.

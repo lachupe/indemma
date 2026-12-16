@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "41b49dd74448d8530cd674a5a80dbf17"
 requested_at: "2026-12-08T21:18:26Z"
 landed: "62ba87491e16 2026-12-09"
-stage: "shots"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 62ba87491e16 a67e68a73ac9d40d the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1386 — THis room below got to have walls.

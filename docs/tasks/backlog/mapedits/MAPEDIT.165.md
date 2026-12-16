@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.165"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.165"
@@ -87,3 +87,7 @@ Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): spec exi
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: closed as stale. Nothing matching found on main (walls, surfaces and layout were rewritten since the request); a fresh report with a picture opens a fresh ticket.

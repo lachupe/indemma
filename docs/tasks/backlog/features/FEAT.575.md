@@ -7,9 +7,9 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "7a89f295ddd8 2026-12-10"
-stage: "shots"
+asked_user: "2026-12-16 7a89f295ddd8 98dc0a5789a26072 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 branch: "feat/config-tree-575"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.575 — Config on disk: system, templates, core and characters as one folder tree, in the release and in the player's folder

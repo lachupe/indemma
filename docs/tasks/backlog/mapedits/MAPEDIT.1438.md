@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "4045e5125adc3b7097d9ca5fc4f8dcbc"
 requested_at: "2026-12-11T12:21:57Z"
 landed: "24d2ebd8d58d 2026-12-12"
-stage: "shots"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 24d2ebd8d58d dab879bf9e6c0d67 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1438 — and PLEASE remove the archway standing at the side. It is either an archweay in the WALL to the sout

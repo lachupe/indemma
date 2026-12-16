@@ -15,10 +15,11 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-sys.path[:0] = [ROOT, HERE]
+sys.path[:0] = [os.path.dirname(HERE), HERE]
 
 import gem_spec  # noqa: E402
+from bake.shared.paths import ROOT
+from bake.shared import keys
 from bake.props import released as props_released  # noqa: E402
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
@@ -290,9 +291,9 @@ def drop_outside_copies(spec):
         room, direction = line["front"].removeprefix("map:").split()
         word = OUTSIDE_PROP.get(kind_of(rooms.get(room, {}).get("name", "")))
         server = rooms.get(room, {}).get("server")
-        if not word or not server:
+        if not word or room not in rooms:
             continue
-        key, name = "mume:" + server, "%s@%s" % (word, direction)
+        key, name = keys.room_key(room, server), "%s@%s" % (word, direction)
         count = sum(1 for p in (props.get(key) or {}).get("baked_props", ()) if p.get("prop") == name)
         entry = layer["rooms"].setdefault(key, {})
         for n in range(count):

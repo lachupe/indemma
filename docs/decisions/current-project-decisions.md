@@ -19,6 +19,10 @@ in [contracts](../contracts/README.md). Preserve task IDs when recording a chang
 [ADR 0381](../adr/0381-left-drag-pans-the-main-view-and-room-controls-move-under-the-minimap.md) sets left drag to pan and adds Reset view.
 Room artwork sits under the minimap. The gear holds the room mode setting.
 
+## Prop order
+
+[ADR 0395](../adr/0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md) ("Lamps first", 2026-12-16): prop kinds with a `spacing`, the street lamps, choose their slot before a room's other loose props, in the window and in the bake's prop plan alike.
+
 ## Streaming during play
 
 [ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)
@@ -36,6 +40,7 @@ board; acknowledgements mean read, explicit action requests require completion. 
 priorities, dependencies and calendar history. Planned and spent hours come from explicit ticket records.
 The service follows up on stalled work and requests separate worker and reviewer evidence during active work.
 The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
+[ADR 0399](../adr/0399-board-workers-off-the-user-provides-sessions.md), 2026-12-16: managed workers are off for now (limit 0); the user provides the sessions and the coordinator keeps running from the service.
 [ADR 0388](../adr/0388-per-account-worker-allowances-on-arch.md) adds per-account limits for managed worker starts, topics, parallel work and quota reserves.
 [ADR 0389](../adr/0389-optional-token-limits-for-managed-workers.md) makes local token limits opt-in. Provider reserves and timeouts still apply.
 [ADR 0390](../adr/0390-topic-cards-separate-current-work-from-report-history.md) groups topics by current activity and keeps historical blockers in report history.
@@ -43,6 +48,7 @@ The Arch service launches fresh workers for queued tickets within disk, parallel
 [ADR 0392](../adr/0392-waiting-only-lists-finished-landing-handovers.md) reserves Waiting for explicit landing handovers until pickup.
 Workers return a report and preserved checkout to the coordinator for review.
 A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
+[ADR 0398](../adr/0398-board-deploys-never-wait-for-a-bake.md): board deploys never wait for a bake. Jobs leave their starter's cgroup, the service and the coordinator use separate checkouts, the board moves to its own repository (FEAT.645), the user's Issues list shows only what the coordinator raises (FEAT.646), and a ticket branch lands only with a `Fixes:` or `Root:` trailer (FIX.1189).
 
 [ADR 0379](../adr/0379-reconcile-active-assignments-separately-from-topic-ownership.md) separates topic responsibility from active work.
 The service warns inactive assignees after 24 hours and releases safe assignments after 72 hours.
@@ -87,6 +93,11 @@ map, editor, miniature entrance or first-person view reads well on screen.
 Evidence: [archived plan and geometry backlog](../history/todo-before-2026-10-12.md#1-geometry-and-editing-tools),
 [visual acceptance checks](../current/testing-and-tools.md#visual-checks),
 [geometry commands](../current/editor-and-map-edits.md#the-commands).
+
+## Hand-chosen bridge models
+
+[ADR 0332](../adr/0332-a-hand-chosen-bridge-model-is-never-swapped-out-by-a-fix-or-a-verifier.md): a bridge row's `model`
+is never swapped out by a fix, a verifier or a rule; a disagreeing picture becomes a question to the user.
 
 ## Map truth, coordinates and editing
 
