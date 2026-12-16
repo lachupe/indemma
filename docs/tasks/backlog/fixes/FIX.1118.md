@@ -1,14 +1,15 @@
 ---
 id: "FIX.1118"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "57d8f55b0ab0 2026-12-16"
+stage: "shots"
 branch: "fix/1118-crystals-1216"
-assignment: {"session": "01ab0d71-576f-5153-9bbd-647eddb114b5", "machine": "archalpha", "started": "2026-12-16T08:42:00Z"}
+stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1118 — A cave crystal formation stands on open ground at Rocky Hills (113543); flat untextured stone blocks to its west

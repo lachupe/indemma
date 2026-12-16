@@ -1,14 +1,15 @@
 ---
 id: "FIX.928"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "30a70acc89cb 2026-12-16"
+stage: "shots"
 branch: "fix/928-door-faces-1216"
-assignment: {"session": "01ab0d71-576f-5153-9bbd-647eddb114b5", "machine": "archalpha", "started": "2026-12-16T08:33:35Z"}
+stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.928 — A door needs both faces (or a one-way's one face): a door flagged on one face of a two-way passage is no door (6919 west; 56 sides)
