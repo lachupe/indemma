@@ -65,6 +65,7 @@ func word_width(hud: Hud) -> void:
 		"longer rendered text widens the fade without changing the Room Info column")
 
 func run() -> void:
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.size = Vector2i(1280, 800)
 	var hud := Hud.new()
 	root.add_child(hud)
