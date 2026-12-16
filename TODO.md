@@ -75,6 +75,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 - [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
 
-Showing 66 of 209. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 210. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3448 records; blocked=2; done=2060; needs-review=3; needs-verification=159; open=966; parked=21; superseded=237.
+Accounting: 3450 records; blocked=2; done=2060; needs-review=3; needs-verification=159; open=968; parked=21; superseded=237.
