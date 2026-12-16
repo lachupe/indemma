@@ -250,5 +250,5 @@ func run() -> void:
 	if failed:
 		end_test(1)
 		return
-	print("PASS: the group's frames: core cards and small bars as GroupView arranges them, dimmed out of the room, chosen by right-click and kept per profile, chips, hide button, both stands, the player's frame unchanged")
+	print("PASS: the group's frames: as GroupView arranges them, chosen by right-click and kept per profile, the player's frame unchanged")
 	end_test(0)
