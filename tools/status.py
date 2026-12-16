@@ -221,9 +221,77 @@ def package_phase(folder):
     log = tail("land.log")
     phase = next((label for line in reversed(log) for marker, label in labels.items()
                   if line.startswith(marker)), "Landing checks")
+    if phase == "World bake requested":
+        step = next((match for line in reversed(log) if (match := BAKE_STEP.match(line))), None)
+        if step:
+            phase = f"Baking · step {step[1]} {step[2]}"
     if phase.startswith(("Godot", "Landing", "Python")) and any(line.startswith("land.sh: no bake needed") for line in log):
         phase += " · no world bake needed"
     return phase
+
+
+BAKE_STEP = re.compile(r"^\[(\w+)\] ([^(]+?)\s*(?:\(|$)")
+JOB_SHA = re.compile(r"--sha=([0-9a-f]{7,40})")
+USUAL = {"package-": "package", "land-": "landing"}
+
+
+def last_said(path: Path) -> str:
+    try:
+        with path.open("rb") as source:
+            source.seek(max(0, os.fstat(source.fileno()).st_size - 4096))
+            lines = source.read().decode(errors="replace").splitlines()
+    except OSError:
+        return ""
+    return next((line.strip()[:200] for line in reversed(lines) if line.strip()), "")
+
+
+def package_kind(home: Path) -> str:
+    try:
+        baked = "land.sh: a bake is needed" in (home / "land.log").read_text(errors="replace")
+    except OSError:
+        return "package without a bake"
+    return "package with a bake" if baked else "package without a bake"
+
+
+def package_began(home: Path) -> float:
+    return min((one.stat().st_mtime for one in home.iterdir()), default=home.stat().st_mtime)
+
+
+def usual_minutes(folder: Path) -> dict[str, int]:
+    found: dict[str, list[float]] = {}
+    for done in sorted(folder.glob("land-*.status"), key=lambda f: f.stat().st_mtime)[-50:]:
+        try:
+            said = done.read_text().split()
+            start = int(done.with_suffix(".job").read_text().split()[2])
+        except (OSError, ValueError, IndexError):
+            continue
+        if len(said) >= 3 and said[0] == "DONE" and said[1] == "0":
+            found.setdefault("landing", []).append((int(said[2]) - start) / 60)
+    packages = folder.parent / "packages"
+    landed = [home for home in packages.glob("*/land.log") if "land.sh: landed" in home.read_text(errors="replace")[-20000:]]
+    for log in sorted(landed, key=lambda f: f.stat().st_mtime)[-30:]:
+        found.setdefault(package_kind(log.parent), []).append((log.stat().st_mtime - package_began(log.parent)) / 60)
+    return {kind: int(sorted(values[-10:])[len(values[-10:]) // 2]) for kind, values in found.items() if values}
+
+
+FIXES_SEEN: dict[tuple[str, str], list[str]] = {}
+
+
+def fixes_of(revisions: list[str]) -> list[str]:
+    def sha(revision: str) -> str:
+        said = store.git(ROOT, "rev-parse", "--verify", "-q", f"{revision}^{{commit}}", timeout=5)
+        return said.stdout.strip() if said.returncode == 0 else ""
+    main = sha("origin/main") if revisions else ""
+    ids: list[str] = []
+    for tip in filter(None, map(sha, revisions if main else [])):
+        if (main, tip) not in FIXES_SEEN:
+            said = store.git(ROOT, "log", "--format=%(trailers:key=Fixes,valueonly,separator=%x20)", f"{main}..{tip}",
+                             timeout=5)
+            if said.returncode != 0:
+                continue
+            FIXES_SEEN[(main, tip)] = re.findall(r"\b(?:FIX|FEAT|MAPEDIT|PERF)\.\d+\b", said.stdout)
+        ids += FIXES_SEEN[(main, tip)]
+    return list(dict.fromkeys(ids))
 
 
 def jobs_here() -> list[dict]:
@@ -274,7 +342,29 @@ def jobs_here() -> list[dict]:
                 pass
         if re.fullmatch(r"package-[A-Za-z0-9][A-Za-z0-9_.-]*", record.stem) and "land_package" in job["what"]:
             job["phase"] = package_phase(folder.parent / "packages" / record.stem[8:])
+            try:
+                job["branches"] = (folder.parent / "packages" / record.stem[8:] / "merged").read_text().split()
+            except OSError:
+                pass
+            job["fixes"] = fixes_of([f"origin/{branch}" for branch in job.get("branches", [])])
+        if len(words) > 3 and (said := last_said(Path(words[3]))):
+            job["said"] = said.replace(str(Path.home()), "~")
+        if sha := JOB_SHA.search(job["what"]):
+            job["sha"] = sha[1]
+            job["fixes"] = fixes_of([sha[1]])
         running.append(job)
+    usual = usual_minutes(folder)
+    for job in running:
+        if job.get("phase"):
+            home = folder.parent / "packages" / job["name"][8:]
+            if home.is_dir():
+                job["minutes"] = int((store.now().timestamp() - package_began(home)) // 60)
+            kind = package_kind(home)
+        else:
+            kind = "landing" if job["name"].startswith("land-") else ""
+        if kind in usual:
+            job["usual_minutes"] = usual[kind]
+            job["usual_kind"] = kind
     return sorted(running, key=lambda j: j["minutes"])
 
 

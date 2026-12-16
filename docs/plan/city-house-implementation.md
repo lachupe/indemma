@@ -12,10 +12,12 @@ Implementation brief for [FEAT.633, the city house kit](../tasks/backlog/feature
 |---|---|---|
 | 0–3 | [Construction lab](#delivery-sequence) | Baseline recorded, joints and roofs proven on isolated geometry |
 | 4–5 | Test street | Four houses stand together, the user has seen the block shapes and the [scale matrix](#scale-test-matrix) passes |
-| 6 | Bree block pilot | Layout and visibility fixes proven, three real frontages inspected |
+| 6 | Bree block pilot | Layout and visibility fixes proven, three real frontages inspected. Entry condition (the user, 2026-12-16): scaling, combining multiroom places and squeezed rooms are solved first, see below |
 | 7–8 | Place study and asset trials | Local evidence reviewed, each replacement batch passes in the original fixtures |
 | 9–10 | Finished pilot and town | Approved pilot, complete inventory and repeatable route checks |
 | 11–12 | Regional and future extensions | Separate scoped trials retain earlier checks |
+
+**Stage 6 entry condition, the user, 2026-12-16:** "If the whole thing is not yet solved / changed. I wrote enough additional requirements for the house kit. We have to solve them before we get to actual application: * scaling * combining (multiroom places, like khuzur, also scaling) * miniatures or rather squeezed in rooms - roof height, walls height, double walls issues. palisades etc. We had a bunch of issues and errors with this city or wall kit. We need to make this solid." The three requirements are scaling, combining multiroom places and squeezed rooms. Combining and squeezed rooms get their own slices after an inventory of the known bug tickets.
 
 ## Scope and authority
 
@@ -107,6 +109,8 @@ Trial a long main range with a second parallel ridge above the two rear rooms. G
 ## Scaling, detail and visibility
 
 **Near means the fitted size for that role.** Zooming in near the building should restore that exact transform. A faraway building can still be distance-reduced when the camera is zoomed in. The player's size, collision, picking of real ways and walk graph must never be driven by decorative detail.
+
+**Decided by the user, 2026-12-16:** "Bree and instances don't shrink really. I only talk about the outer world, where we have distance and huge zoom and actual scale problems." The scale-down applies to a kit house standing in the outer world, as an entrance or placeholder on DistanceDial's structure path. Houses in Bree's town frame and inside instances keep their size. There the camera alone reduces them and far detail is simplified.
 
 ### Current behaviour to preserve
 

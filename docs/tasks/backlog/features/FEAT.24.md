@@ -1,7 +1,7 @@
 ---
 id: "FEAT.24"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "inventory/room items/looting"
 legacy_id: "FEAT.24"
@@ -259,3 +259,7 @@ worktree `/home/db/mume/indemma-feat24`, cut from origin/main 262c79de8 plus ori
 ## Question for the user
 
 Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
+
+## Closed 2026-12-17 (oldest-ticket audit)
+
+Verdict recorded: the ticket's own question ("Landed and never pictured: is it right when you try it?") was answered by the user on 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Evidence it is landed: `src/runtime/hud/loot_dialog.gd`, `src/runtime/hud/ground_loot.gd`, `tests/loot_dialog_smoke.gd` on origin/main; later rounds 4912b33eea (things on a throne or in a rack are that container's listing, FIX.1129), de598bd2ce (FIX.819 one ground-target rule), 1184d90a94 (compact loot dialog). Parts not built (per-item models, recursive nested containers) go to the acceptance tab as the user said, not kept here.
