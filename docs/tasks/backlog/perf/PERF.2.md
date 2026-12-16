@@ -94,10 +94,13 @@ Re-done from origin/perf/2-memory on today's tree. One owner: `bake/shared/pool_
 `runner`: it decides no output, a pool gives the same bytes for any count). Every pool asks it: piece_runner's imap, as_done,
 start/compute and in_order (also when the caller passes a count), the planes tiles, the cave shell. Deleted: the cave shell's own
 MemAvailable rule and the planes tiles' plain BAKE_JOBS read; piece_runner's STEP_MB moved to pool_size as the floors.
-The coordinator's rule after an independent review (2026-12-16, safety first): the new rule never starts more workers than the old ones;
-a measurement may only lower the count. So: processes wanted (BAKE_PIECE_WORKERS, else BAKE_JOBS), capped by (MemAvailable less
-max(GODOT_SLOT_GB, PLAYER_RESERVE_GB + 3 GB) less the growth running Godots were promised in godot_slot.sh's ledger, tools/lib/slot_charge.py
-owed(live()), the sum admit uses) over the step's charge: its floor (the old STEP_MB value, else 1700 MB) or its measured peak with 15 %
+The coordinator's rule after an independent review (2026-12-16): never more workers than the old rules, and at normal memory (25 GB free,
+an empty ledger) exactly as many; fix the cause, not a blanket reserve. So godot_slot.sh's ledger is the one record of memory promises
+for both sides: a sized pool writes its promise there (pool.PID.N: workers times charge, tools/lib/slot_charge.py promise(), removed when
+it ends), godot_slot's admit counts the pools' owed growth (their promise less their workers' private memory) beside the Godots', and
+workers_for() counts both. Rule: processes wanted (BAKE_PIECE_WORKERS, else BAKE_JOBS), capped by (MemAvailable less the pool's old reserve,
+3 GB, the cave shell GODOT_SLOT_GB, less the ledger's owed growth) over the step's charge: its old charge (STEP_MB, the cave shell 1 GB,
+else 1000 MB; the planes tiles, uncapped before, 1700 MB, the largest old step charge, as an estimate) or its measured peak with 15 %
 where larger. A worker's peak is its high-water mark of its own pages (private now + VmHWM - VmRSS). Peaks are read and kept only in the
 record a release bake names (bake/release.sh: BAKE_POOL_PEAKS=<git common dir>/bake-pools/worker-peaks.json); tests, trials and single
 steps size by the floors. tools/worktree_setup.sh deletes the old record bake-pools/peaks.json (test names and tiny peaks in it).

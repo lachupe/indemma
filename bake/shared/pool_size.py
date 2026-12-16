@@ -2,14 +2,16 @@
 start, in_order), the planes tiles and the cave shell.
 
 workers_for(step): the processes wanted (BAKE_PIECE_WORKERS in the environment, else BAKE_JOBS of machine.conf, all cores by default),
-capped by memory: MemAvailable less the reserve, over the step's worker charge. The reserve is the larger of GODOT_SLOT_GB (room for a
-Godot started beside the pool) and PLAYER_RESERVE_GB with RESERVE_MB for the system, plus the growth the running Godots were promised
-(godot_slot.sh's ledger, <git common dir>/godot-slots or GODOT_SLOT_DIR: each live charge less what its command holds now,
-tools/lib/slot_charge.py owed()). The charge is the step's floor (FLOOR_MB, else DEFAULT_MB) or, where larger, the most a worker of the step
-was measured to take, with MARGIN: a measurement only ever lowers the count. Measurements are read and kept only where BAKE_POOL_PEAKS names
-the record (a release bake, bake/release.sh); a test, a trial or a single step sizes by the floors alone. A worker's peak is its high-water
-mark of its own pages (worker_peak_mb()). The rule moves the count only: a pool's values are the same bytes for any count (FEAT.107), so
-it decides none of the bake's output (bake/folders.json `runner`).
+capped by memory: MemAvailable less the pool's reserve (RESERVE_MB; the cave shell keeps GODOT_SLOT_GB) and less the growth promised in
+godot_slot.sh's ledger (<git common dir>/godot-slots or GODOT_SLOT_DIR, tools/lib/slot_charge.py owed(live())): each running Godot's
+charge and each other live pool's promise less what it holds now, over the step's worker charge. The charge is the step's floor (FLOOR_MB:
+the charge it had before this rule, else DEFAULT_MB) or, where larger, the most a worker of the step was measured to take, with MARGIN.
+Measurements are read and kept only where BAKE_POOL_PEAKS names the record (a release bake, bake/release.sh); a test, a trial or a single
+step sizes by the floors. A worker's peak is the high-water mark of its own pages (worker_peak_mb()).
+
+A pool, once sized, promises its growth in the ledger (promised(): its workers times their charge) until it ends, so godot_slot.sh's admit
+counts it and no Godot is admitted into memory a pool was promised, and a pool sized beside it counts it too. The rule moves the count only:
+a pool's values are the same bytes for any count (FEAT.107), so it decides none of the bake's output (bake/folders.json `runner`).
 """
 from __future__ import annotations
 
@@ -30,8 +32,10 @@ FLOOR_MB = {
     "pmap": 1000,
     "rooms": 200,
     "edges": 1700,
+    "cave_shell": 1024,
+    "planes_tiles": 1700,
 }
-DEFAULT_MB = 1700
+DEFAULT_MB = 1000
 MARGIN = 1.15
 RESERVE_MB = 3000
 GODOT_SLOT_GB = 8
@@ -71,16 +75,12 @@ def jobs():
     return max(1, int(value)) if value.isdigit() else (os.cpu_count() or 1)
 
 
-def _gb(key, default):
+def godot_slot_mb():
+    """GODOT_SLOT_GB of machine.conf in MB: the room the cave shell keeps for a Godot started beside it."""
     try:
-        return float(paths.machine(key, "") or default)
+        return int(float(paths.machine("GODOT_SLOT_GB", "") or GODOT_SLOT_GB) * 1024)
     except ValueError:
-        return float(default)
-
-
-def reserve_mb():
-    """What a pool leaves free beside the Godots' owed growth, MB: GODOT_SLOT_GB, or PLAYER_RESERVE_GB and RESERVE_MB where larger."""
-    return max(int(_gb("GODOT_SLOT_GB", GODOT_SLOT_GB) * 1024), int(_gb("PLAYER_RESERVE_GB", 0) * 1024) + RESERVE_MB)
+        return GODOT_SLOT_GB * 1024
 
 
 def slot_dir():
@@ -92,8 +92,8 @@ def slot_dir():
     return os.path.join(common, SLOTS) if common else ""
 
 
-def godots_owed_mb():
-    """What the running Godots may still grow, MB (their slot charges less what they hold now)."""
+def owed_mb():
+    """What the running Godots and the other live pools may still grow, MB (their charges and promises less what they hold now)."""
     folder = slot_dir()
     if not folder or not os.path.isdir(folder):
         return 0
@@ -143,16 +143,44 @@ def note_peak(step, peak_mb):
         os.replace(temporary, record)
 
 
-def workers_for(step, count=None, want=None):
-    """The processes of `step`'s pool with `count` keys: `want` (else jobs()), capped by the memory rule and by the keys (at least 1).
-    BAKE_PIECE_WORKERS in the environment is taken as it is (the proofs: N=1, 4, 12)."""
+def workers_for(step, count=None, want=None, reserve=RESERVE_MB):
+    """The processes of `step`'s pool with `count` keys: `want` (else jobs()), capped by the memory rule with `reserve` MB kept free and by
+    the keys (at least 1). BAKE_PIECE_WORKERS in the environment is taken as it is (the proofs: N=1, 4, 12)."""
     if os.environ.get(ENV, "").isdigit():
         n = int(os.environ[ENV])
         return max(1, min(n, count if count is not None else n))
     n = want if want else jobs()
     free = mem_available_mb()
     if free is not None:
-        n = min(n, max(1, (free - reserve_mb() - godots_owed_mb()) // worker_mb(step)))
+        n = min(n, max(1, (free - reserve - owed_mb()) // worker_mb(step)))
     if count is not None:
         n = min(n, count)
     return max(1, n)
+
+
+_PROMISES = [0]
+
+
+class promised:
+    """`with promised(step, n):` (or end()): the pool's promise of n workers at the step's charge in the ledger while it runs."""
+
+    def __init__(self, step, n):
+        self.folder, self.name = slot_dir(), ""
+        if n > 1 and self.folder:
+            from tools.lib import slot_charge
+            _PROMISES[0] += 1
+            self.name = "pool.%d.%d" % (os.getpid(), _PROMISES[0])
+            slot_charge.promise(self.folder, self.name, os.getpid(), n * worker_mb(step) / 1024.0)
+
+    def end(self):
+        if self.name:
+            from tools.lib import slot_charge
+            slot_charge.withdraw(self.folder, self.name)
+            self.name = ""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.end()
+        return False

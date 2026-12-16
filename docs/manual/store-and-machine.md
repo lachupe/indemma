@@ -184,8 +184,10 @@ its last five passed runs (the script a Godot ran, else the command's first word
 run is not kept, it took less than the command needs). A command never measured is charged `GODOT_SLOT_GB`. A start waits
 while the charges of the running commands plus its own exceed the budget, and while its charge does not fit in what is really left:
 MemAvailable now (it holds every other program's use: bakes, Python, other sessions) less `PLAYER_RESERVE_GB` less the growth the
-running commands still owe (each one's charge less the resident set of the largest process of its command now). Into empty slots
-one always starts. The rule is `slot_charge.py admit` (2026-12-06: the budget alone let 10.7 + 8.6 GB of tests run beside 8 GB of
+running commands still owe (each one's charge less the resident set of the largest process of its command now) and less the growth
+the bake's live pools still owe. Into empty slots one always starts unless a pool's promise leaves no room. The ledger is the one record
+of memory promises for both sides (PERF.2): a bake pool, once sized, writes `godot-slots/pool.PID.N` (its workers times their charge)
+until it ends, and sizes itself by the same owed growth of Godots and other pools (`bake/shared/pool_size.py`). The rule is `slot_charge.py admit` (2026-12-06: the budget alone let 10.7 + 8.6 GB of tests run beside 8 GB of
 other programs, 3 GB left). Each holder
 writes its charge to `godot-slots/charge.N`; a slot held by an older copy of the script, or whose writer is gone, counts
 `GODOT_SLOT_GB`. `python3 tools/lib/slot_charge.py seed <git common dir>/godot-slots/peaks.json <git common dir>/godot-slots/runs.log`

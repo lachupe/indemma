@@ -639,8 +639,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         order = CommitOrder(lambda: pf._live_json(pc.keep, "water.json"), keyed)
         ended = False
         try:
-            clock = tiles_side_by_side(tiles, jobs, solve, commit, pf.READ_CELLS)
             from bake.shared import pool_size
+            with pool_size.promised(TILES_STEP, jobs):
+                clock = tiles_side_by_side(tiles, jobs, solve, commit, pf.READ_CELLS)
             pool_size.note_peak(TILES_STEP, clock["peak_mb"])
             ended = True
         finally:

@@ -177,11 +177,11 @@ class Runner(unittest.TestCase):
     def test_workers_for_budget(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.ENV: "", pool_size.RECORD_ENV: os.path.join(folder, "peaks.json"),
                                                                              "GODOT_SLOT_DIR": folder}), \
-                mock.patch.object(pool_size, "jobs", return_value=12), mock.patch.object(pool_size, "reserve_mb", return_value=3000), \
+                mock.patch.object(pool_size, "jobs", return_value=12), \
                 mock.patch.object(pool_size, "mem_available_mb", return_value=3000 + 2 * pool_size.DEFAULT_MB):
             self.assertEqual(pool_size.workers_for("x"), 2)
             pool_size.note_peak("people", 200)
-            self.assertEqual(pool_size.workers_for("people"), 12)
+            self.assertEqual(pool_size.workers_for("people"), 2 * pool_size.DEFAULT_MB // 230)
             self.assertEqual(pool_size.workers_for("people", 3), 3)
             self.assertEqual(pool_size.workers_for("people", want=4), 4)
             pool_size.note_peak("people", pool_size.DEFAULT_MB * 2)
@@ -202,7 +202,7 @@ class Runner(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.dict(os.environ, {pool_size.ENV: "", pool_size.RECORD_ENV: os.path.join(folder, "peaks.json"),
                                              "GODOT_SLOT_DIR": os.path.join(folder, "slots")}), \
-                mock.patch.object(pool_size, "jobs", return_value=12), mock.patch.object(pool_size, "reserve_mb", return_value=3000), \
+                mock.patch.object(pool_size, "jobs", return_value=12), \
                 mock.patch.object(pool_size, "mem_available_mb", return_value=3000 + 8 * pool_size.DEFAULT_MB):
             os.makedirs(os.path.join(folder, "slots"))
             alone = pool_size.workers_for("x")
@@ -212,7 +212,25 @@ class Runner(unittest.TestCase):
             beside = pool_size.workers_for("x")
         self.assertEqual(alone, 8)
         self.assertLess(beside, alone)
-        self.assertEqual(beside, 4)
+        self.assertEqual(beside, 1)
+
+    def test_a_live_pool_s_promise_keeps_a_godot_out(self):
+        sys.path.insert(0, ROOT)
+        from tools.lib import slot_charge
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"GODOT_SLOT_DIR": folder, pool_size.RECORD_ENV: ""}):
+            meminfo = os.path.join(folder, "meminfo")
+            with open(meminfo, "w", encoding="ascii") as handle:
+                handle.write("MemTotal: 33554432 kB\nMemAvailable: %d kB\n" % (8 * 1024 * 1024))
+            ask = ["slot_charge.py", "admit", folder, "4", "100", "0", "8", meminfo]
+            self.assertEqual(slot_charge.main(ask), 0, "4 GB fit in 8 GB free with no promise")
+            with pool_size.promised("pmap", 6):
+                self.assertEqual(len(slot_charge.pools(folder)), 1)
+                self.assertEqual(slot_charge.main(ask), 1, "the pool's 6 x 1000 MB promise leaves no room for 4 GB")
+                with mock.patch.object(pool_size, "jobs", return_value=12), \
+                        mock.patch.object(pool_size, "mem_available_mb", return_value=pool_size.RESERVE_MB + 12 * pool_size.DEFAULT_MB):
+                    self.assertLess(pool_size.workers_for("pmap"), 12, "a pool sized beside another counts its promise")
+            self.assertEqual(slot_charge.pools(folder), [])
+            self.assertEqual(slot_charge.main(ask), 0)
 
     def test_a_worker_s_peak_counts_what_it_freed(self):
         before = pool_size.worker_peak_mb()

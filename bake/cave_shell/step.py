@@ -114,9 +114,9 @@ POOL_STEP = "cave_shell"
 
 def workers(jobs=None):
     """The pool's processes: `jobs`, else BAKE_WORKERS of machine.conf (ctx.machine_workers()), as the bake's one memory rule allows
-    (pool_size.workers_for())."""
+    (pool_size.workers_for(), keeping GODOT_SLOT_GB free for a Godot beside it)."""
     from bake.shared import ctx, pool_size
-    return pool_size.workers_for(POOL_STEP, want=jobs if jobs else ctx.machine_workers())
+    return pool_size.workers_for(POOL_STEP, want=jobs if jobs else ctx.machine_workers(), reserve=pool_size.godot_slot_mb())
 
 
 def placed(place_bytes, spots):
@@ -384,7 +384,7 @@ class Bake:
         from bake.shared import piece_runner, pool_size
         running = {}
         peak = 0
-        with piece_runner.pool(jobs) as pool:
+        with pool_size.promised(POOL_STEP, jobs), piece_runner.pool(jobs) as pool:
             while self.waiting:
                 while self.ready and len(running) < jobs:
                     _rank, _n, key, task = heapq.heappop(self.ready)

@@ -18,8 +18,13 @@ ADMIT is the memory rule of a start beside running holders. Each holder of slot 
 charge without a live owner is removed. A locked slot without a live charge counts DEFAULT_GB with nothing grown yet.
 The charges together with OWN_GB stay within BUDGET_GB, and OWN_GB fits in what is really left: MemAvailable now (which
 holds every other program's use) less RESERVE_GB for the player, less the growth the holders still owe (each one's charge less
-the resident set of the largest process of its command now: owed()). The bake's pools leave the same growth free
-(bake/shared/pool_size.py reads owed(live(DIR))).
+the resident set of the largest process of its command now) and less the growth the bake's live pools still owe: owed().
+
+The ledger is the one record of memory promises for both sides. A bake pool, once sized, writes DIR/pool.PID.N (`pid starttime GB`: its
+workers times their charge) through promise() and removes it when it ends (withdraw()); what it holds is its workers' private memory
+now. bake/shared/pool_size.py sizes a pool by MemAvailable less owed(live(DIR)): the Godots' and the other pools' growth still owed.
+Every charge and promise is written through a temporary file and a rename; one that cannot be read is left alone while younger than
+YOUNG_S (it may be being written), else removed, as is one whose owner is gone.
 """
 from __future__ import annotations
 
@@ -83,15 +88,15 @@ def from_runs(lines: list[str]) -> dict[str, list[int]]:
 
 
 def admit(holders: list[tuple[float, float]], own_gb: float, budget_gb: float, reserve_gb: float,
-          available_gb: float) -> str:
+          available_gb: float, promised: list[tuple[float, float]] = ()) -> str:
     charged = sum(charge for charge, _ in holders)
     if charged + own_gb > budget_gb:
         return f"{charged:.1f} GB charged to {len(holders)} running, no room for {own_gb} GB in the {budget_gb:g} GB budget"
-    owed_gb = owed(holders)
+    owed_gb = owed(holders) + owed(promised)
     left = available_gb - reserve_gb - owed_gb
     if own_gb > left:
         return (f"{available_gb:.1f} GB available less {reserve_gb:g} kept for the player and {owed_gb:.1f} still owed to "
-                f"{len(holders)} running leaves {max(left, 0.0):.1f} GB, under this {own_gb} GB")
+                f"{len(holders)} running and {len(promised)} bake pools leaves {max(left, 0.0):.1f} GB, under this {own_gb} GB")
     return ""
 
 
@@ -154,6 +159,56 @@ def young(path: Path) -> bool:
         return True
 
 
+def private_gb_below(root: int) -> float:
+    """The private memory of `root`'s descendants (a pool's workers), GB."""
+    children: dict[int, list[int]] = {}
+    for entry in os.listdir("/proc"):
+        if not entry.isdigit():
+            continue
+        try:
+            with open(f"/proc/{entry}/stat", encoding="ascii", errors="replace") as handle:
+                children.setdefault(int(handle.read().rsplit(") ", 1)[1].split()[1]), []).append(int(entry))
+        except (OSError, IndexError):
+            continue
+    total, todo = 0, list(children.get(root, []))
+    while todo:
+        pid = todo.pop()
+        try:
+            with open(f"/proc/{pid}/smaps_rollup", encoding="ascii", errors="replace") as handle:
+                total += sum(int(line.split()[1]) for line in handle if line.startswith(("Private_Clean:", "Private_Dirty:")))
+        except (OSError, IndexError, ValueError):
+            pass
+        todo.extend(children.get(pid, []))
+    return total / 1024 ** 2
+
+
+def pools(folder: str) -> list[tuple[float, float]]:
+    """(promise, held) of every live bake pool's promise in `folder`."""
+    out = []
+    for path in Path(folder).glob("pool.*"):
+        promised = read_charge(path)
+        if promised is not None:
+            pid, amount = promised
+            out.append((amount, private_gb_below(pid)))
+    return out
+
+
+def _write(folder: str, name: str, text: str) -> None:
+    temporary = Path(folder, f".{name}.{os.getpid()}")
+    temporary.write_text(text, encoding="ascii")
+    os.replace(temporary, Path(folder, name))
+
+
+def promise(folder: str, name: str, pid: int, gb: float) -> None:
+    """Writes the pool `name`'s promise of `gb` (pid's workers will grow into it)."""
+    os.makedirs(folder, exist_ok=True)
+    _write(folder, name, f"{pid} {start_time(pid)} {gb:.3f}\n")
+
+
+def withdraw(folder: str, name: str) -> None:
+    Path(folder, name).unlink(missing_ok=True)
+
+
 def holders(folder: str, slots: list[str], default_gb: float) -> list[tuple[float, float]]:
     charges = {path.name: read_charge(path) for path in Path(folder).glob("charge.*")}
     live = []
@@ -168,8 +223,8 @@ def holders(folder: str, slots: list[str], default_gb: float) -> list[tuple[floa
 
 
 def live(folder: str) -> list[tuple[float, float]]:
-    """(charge, grown) of every running holder with a live charge in `folder`."""
-    return holders(folder, [path.name.split(".", 1)[1] for path in Path(folder).glob("charge.*")], 0.0)
+    """(charge, grown) of every running Godot with a live charge in `folder` and of every live pool's promise."""
+    return holders(folder, [path.name.split(".", 1)[1] for path in Path(folder).glob("charge.*")], 0.0) + pools(folder)
 
 
 def available_gb(meminfo: str) -> float:
@@ -185,7 +240,7 @@ def main(argv: list[str]) -> int:
         folder, own, budget, reserve, default, meminfo = argv[2], *map(float, argv[3:7]), argv[7]
         slots = argv[8:]
         running = holders(folder, slots, default)
-        why = admit(running, own, budget, reserve, available_gb(meminfo))
+        why = admit(running, own, budget, reserve, available_gb(meminfo), pools(folder))
         print(why)
         return 1 if why else 0
     if len(argv) == 3 and argv[1] == "sweep":

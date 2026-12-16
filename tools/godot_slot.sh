@@ -410,8 +410,8 @@ stop_hangs() {
 held=() why="" hot_from=-1 hot_said=0
 release() { local i fd; for i in "${!held[@]}"; do fd="${held[$i]}"; exec {fd}>&-; done; held=(); }
 admit_charges() {
-  local charges=("$dir"/charge.*)
-  if [[ -z "$budget_gb" ]] || (( exclusive || ! $# )); then
+  local charges=("$dir"/charge.*) promises=("$dir"/pool.*)
+  if [[ -z "$budget_gb" ]] || (( exclusive )) || { (( ! $# )) && [[ ! -e "${promises[0]}" ]]; }; then
     [[ -e "${charges[0]}" ]] || return 0
     python3 -I "$(dirname "$0")/lib/slot_charge.py" sweep "$dir"
     return
