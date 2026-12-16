@@ -96,6 +96,12 @@ class Vertex:
     kind: str
     rooms: tuple[str, ...]
     box: tuple[Fraction, Fraction, Fraction, Fraction] | None
+    legs: tuple[tuple[str, tuple[Fraction, Fraction, Fraction, Fraction]], ...] = ()
+
+    def blocks(self, yaw: int) -> list[tuple[Fraction, Fraction, Fraction, Fraction]]:
+        along = "x" if yaw % 180 == 0 else "z"
+        found = [self.box] if self.box is not None else []
+        return found + [leg for axis, leg in self.legs if axis != along]
 
     @property
     def key(self) -> str:
@@ -276,7 +282,7 @@ def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening
                                   (), (), (End("free", P.q(0)), End("free", P.q(0)))))
     lines, more = _attach(lines, rooms, shared_specs, openings)
     wrong.extend(more)
-    lines = _ends(lines, tables)
+    lines = trim_ends(lines, tables)
     return sorted(lines, key=lambda line: (line.storey, line.kind != "exterior", line.name)), wrong
 
 
@@ -332,19 +338,40 @@ def vertices_of(rooms: list[Room]) -> dict[tuple[int, tuple[Fraction, Fraction]]
                 continue
             has_post = P.POSTS[kind] is not None
             box = _post_box(kind, at, quads, walls) if has_post else None
-            out[(storey, at)] = Vertex(at, storey, kind, quads, box)
+            legs = _legs(at, quads) if kind == "inside" else ()
+            out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs)
     return out
+
+
+def _legs(at, quads: tuple) -> tuple:
+    x, z = at
+    ex, ez = QUADRANTS[quads.index("")]
+    w = P.WALL_DEPTH
+    along_x = (min(x, x + ex * w), min(z, z - ez * w), max(x, x + ex * w), max(z, z - ez * w))
+    along_z = (min(x, x - ex * w), min(z, z + ez * w), max(x, x - ex * w), max(z, z + ez * w))
+    return (("x", along_x), ("z", along_z))
+
+
+def _end_quads(line: Line, at_end: bool, kind: str) -> tuple:
+    if kind not in ("outside", "inside"):
+        return ()
+    ux, uz = STEP[line.yaw]
+    nx, nz = _normal(line.yaw)
+    s = -1 if at_end else 1
+    side = QUADRANTS.index((s * ux - nx, s * uz - nz))
+    if kind == "outside":
+        return tuple(line.name if i == side else "" for i in range(4))
+    empty = QUADRANTS.index((-s * ux + nx, -s * uz + nz))
+    return tuple("" if i == empty else line.name for i in range(4))
 
 
 def run_vertices(lines: list[Line]) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
     out = {}
     for line in lines:
         for at_end, node, end in ((False, line.start, line.ends[0]), (True, line.end, line.ends[1])):
-            box = None
-            if end.kind == "outside":
-                span = (line.length - P.CORNER, line.length) if at_end else (P.q(0), P.CORNER)
-                box = band(line, span[0], span[1], P.CORNER)
-            out[(line.storey, node)] = Vertex(node, line.storey, end.kind, (), box)
+            quads = _end_quads(line, at_end, end.kind)
+            box = _post_box(end.kind, node, quads, {}) if P.POSTS.get(end.kind) is not None else None
+            out[(line.storey, node)] = Vertex(node, line.storey, end.kind, quads, box)
     return out
 
 
@@ -456,24 +483,22 @@ def _area(a, b) -> bool:
     return min(a[2], b[2]) - max(a[0], b[0]) > EPS and min(a[3], b[3]) - max(a[1], b[1]) > EPS
 
 
-def _holds(o: Line, line: Line, node) -> bool:
-    if o.kind == "open" or node not in (o.start, o.end) or (o.yaw - line.yaw) % 180 == 0:
-        return False
-    return o.kind == "exterior" or o.name < line.name
+def tables_of(table: dict) -> dict[int, dict]:
+    out: dict[int, dict] = {}
+    for (storey, at), v in table.items():
+        out.setdefault(storey, {})[at] = v
+    return out
 
 
-def _ends(lines: list[Line], tables: dict[int, dict]) -> list[Line]:
+def trim_ends(lines: list[Line], tables: dict[int, dict]) -> list[Line]:
     out = []
     for line in lines:
         table = tables[line.storey]
-        same = [o for o in lines if o.storey == line.storey and o is not line]
         ends = []
         for at_end, node in ((False, line.start), (True, line.end)):
             vertex = table.get(node)
-            obstacles = [vertex.box] if vertex is not None and vertex.box is not None else []
-            if line.kind != "exterior":
-                obstacles += [band(o) for o in same if _holds(o, line, node)]
-            ends.append(End(vertex.kind if vertex is not None else "free", _trim(line, obstacles, at_end)))
+            blocks = vertex.blocks(line.yaw) if vertex is not None else []
+            ends.append(End(vertex.kind if vertex is not None else "free", _trim(line, blocks, at_end)))
         out.append(Line(line.name, line.start, line.end, line.storey, line.kind, line.rooms, line.shell, line.apertures,
                         line.doors, (ends[0], ends[1]), line.loop))
     return out

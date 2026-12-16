@@ -101,8 +101,6 @@ FAMILY_PARTS: dict[str, dict[str, Part]] = {DEFAULT_FAMILY: {p.key: p for p in (
     Part("post_inside", "frame", CORNER),
     Part("post_tee", "frame", CORNER),
     Part("post_cross", "frame", CORNER),
-    Part("post_free", "frame", CORNER),
-    Part("post_along", "frame", CORNER),
 )}}
 PARTS = FAMILY_PARTS[DEFAULT_FAMILY]
 
@@ -120,7 +118,7 @@ HIDDEN_PARTS = ("secret_panel",)
 MATERIALS: dict[str, str] = {
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
-    "post_tee": "timber", "post_cross": "timber", "post_free": "timber", "post_along": "timber",
+    "post_tee": "timber", "post_cross": "timber",
     "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",
     "footing": "stone", "step": "stone", "threshold": "stone", "roof_plane": "shingle", "gable": "plaster",
     "ridge": "ridge", "flashing": "lead", "chimney": "stone", "chimney_cap": "stone", "porch": "boards", "post": "timber",

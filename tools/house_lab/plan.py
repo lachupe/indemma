@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from tools.house_lab import parts as P
-from tools.house_lab.footprint import Door, Line, Opening, Room, Shared, Vertex, derive, room, run_vertices, vertices_of
+from tools.house_lab.footprint import Door, Line, Opening, Room, Shared, Vertex, derive, room, run_vertices, tables_of, trim_ends, vertices_of
 from tools.house_lab.roof import RoofBuilder
 from tools.house_lab.wall_fit import Aperture, Diagnostic, Fit, Segment, aperture, fit_run
 
@@ -300,7 +300,8 @@ def _vertex_row(b: Builder, v: Vertex) -> dict:
     base = v.storey * float(P.LEVEL)
     return {"key": v.key, "kind": v.kind, "storey": v.storey, "at": b.world(float(v.at[0]), base, float(v.at[1])),
             "rooms": [k for k in v.rooms if k], "part": v.part,
-            "box": [float(c) for c in v.box] if v.box is not None else None}
+            "box": [float(c) for c in v.box] if v.box is not None else None,
+            "legs": [{"axis": axis, "box": [float(c) for c in leg]} for axis, leg in v.legs]}
 
 
 def _floors(b: Builder, rooms: list[Room]) -> None:
@@ -419,6 +420,16 @@ def _detail(b: Builder, lines: dict) -> None:
               (x, 3.0, z), (1.4, 0.7, 0.1), run.yaw + 90.0)
 
 
+def lone_or_rooms(fixture: Fixture):
+    rooms = list(fixture.rooms)
+    if rooms:
+        lines, wrong = derive(rooms, list(fixture.shared), list(fixture.openings))
+        return lines, wrong, vertices_of(rooms)
+    declared = [_as_line(r) for r in fixture.runs]
+    table = run_vertices(declared)
+    return trim_ends(declared, tables_of(table)), [], table
+
+
 def _as_line(r: Run) -> Line:
     from tools.house_lab.wall_fit import end_of
     return Line(r.name, r.start, r.end, 0, "exterior", (), "full", r.apertures, (), (end_of(r.ends[0]), end_of(r.ends[1])), -1)
@@ -465,11 +476,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         corners = [float(fixture.slope) * float(x) for r in rooms if r.storey == 0 for x in (r.x0, r.x1)]
         floor = max(corners) + float(P.PLINTH)
     b = Builder(fixture, heading, dict(variants or {}), detail, floor)
-    if rooms:
-        lines, wrong = derive(rooms, list(fixture.shared), list(fixture.openings))
-    else:
-        lines, wrong = [_as_line(r) for r in fixture.runs], []
-    table = vertices_of(rooms) if rooms else run_vertices(lines)
+    lines, wrong, table = lone_or_rooms(fixture)
     fits = _fits(lines)
     diagnostics = [d.row() for d in wrong] + [d.row() for line in lines for d in fits[line.name].diagnostics]
     by_name = {line.name: line for line in lines}
@@ -483,6 +490,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         run_rows.append({"key": line.name, "kind": line.kind, "storey": line.storey, "shell": line.shell,
                          "length": float(line.length), "yaw": (line.yaw + b.heading) % 360, "loop": line.loop,
                          "base": base, "top": base + float(P.STOREY), "rooms": list(line.rooms),
+                         "local": {"start": [sx, sz], "yaw": line.yaw},
                          "start": b.world(sx, base, sz), "end": b.world(ex, base, ez),
                          "ends": [e.kind for e in line.ends], "margins": [float(e.margin) for e in line.ends],
                          "vertices": [table[(line.storey, line.start)].key if (line.storey, line.start) in table else "",

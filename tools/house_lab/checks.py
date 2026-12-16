@@ -4,7 +4,7 @@ import math
 
 from tools.house_lab import parts as P
 from tools.house_lab import plan as plan_mod
-from tools.house_lab.wall_fit import coverage_faults, fit_run
+from tools.house_lab.wall_fit import coverage_faults
 
 JOINT_TOLERANCE = 0.001
 SOLID_ROLES = ("exterior", "interior", "frame", "solid", "furnishing")
@@ -111,7 +111,7 @@ def vertex_faults(doc: dict) -> list[str]:
                 out.append(f"{p['key']} is not on the post of {key}")
     legs: dict[str, set] = {}
     for r in doc["runs"]:
-        for k, end, kind, margin in zip(r["vertices"], (r["start"], r["end"]), r["ends"], r["margins"]):
+        for i, (k, end, kind, margin) in enumerate(zip(r["vertices"], (r["start"], r["end"]), r["ends"], r["margins"])):
             v = by_key.get(k)
             if v is None:
                 out.append(f"{r['key']} ends on no vertex")
@@ -122,6 +122,7 @@ def vertex_faults(doc: dict) -> list[str]:
                 out.append(f"{r['key']} end is marked {kind} but {k} is {v['kind']}")
             if v["part"] is None and margin > 0:
                 out.append(f"{r['key']} stops short of {k}, which has no post")
+            out.extend(_stop_faults(r, k, v, at_end=bool(i), margin=margin))
             if r["kind"] == "exterior":
                 legs.setdefault(k, set()).add(margin)
     for k, margins in legs.items():
@@ -130,18 +131,44 @@ def vertex_faults(doc: dict) -> list[str]:
     return out
 
 
+UNIT = {0: (1, 0), 90: (0, -1), 180: (-1, 0), 270: (0, 1)}
+NORMAL = {0: (0, 1), 90: (1, 0), 180: (0, -1), 270: (-1, 0)}
+
+
+def _band(r: dict, t0: float, t1: float) -> list[float]:
+    sx, sz = r["local"]["start"]
+    yaw = r["local"]["yaw"]
+    ux, uz = UNIT[yaw]
+    nx, nz = NORMAL[yaw]
+    depth = P.WALL_DEPTH
+    pts = [(sx + ux * t - nx * d, sz + uz * t - nz * d) for t in (t0, t1) for d in (0.0, float(depth))]
+    return [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
+
+
+def _stop_faults(r: dict, key: str, v: dict, at_end: bool, margin: float) -> list[str]:
+    along = "x" if r["local"]["yaw"] % 180 == 0 else "z"
+    blocks = ([v["box"]] if v["box"] is not None else []) + [g["box"] for g in v["legs"] if g["axis"] != along]
+    length = r["length"]
+    lo, hi = (margin, length) if not at_end else (0.0, length - margin)
+    out = []
+    solid = _band(r, lo, hi)
+    for b in blocks:
+        if min(solid[2], b[2]) - max(solid[0], b[0]) > 1e-6 and min(solid[3], b[3]) - max(solid[1], b[1]) > 1e-6:
+            out.append(f"{r['key']} runs into the post of {key}")
+    if margin > 1e-6:
+        reach = _band(r, lo - 0.01, hi) if not at_end else _band(r, lo, hi + 0.01)
+        if not any(min(reach[2], b[2]) - max(reach[0], b[0]) > 1e-6 and min(reach[3], b[3]) - max(reach[1], b[1]) > 1e-6
+                   for b in blocks):
+            out.append(f"{r['key']} stops short of the post of {key}")
+    return out
+
+
 def coverage(fixture) -> list[str]:
     out = []
-    for r in fixture.runs:
-        result = fit_run(r.name, r.length, list(r.apertures), r.ends)
+    lines, _, _ = plan_mod.lone_or_rooms(fixture)
+    for result in plan_mod._fits(lines).values():
         if result.ok:
             out.extend(coverage_faults(result))
-    if fixture.rooms:
-        from tools.house_lab.footprint import derive
-        lines, _ = derive(list(fixture.rooms), list(fixture.shared), list(fixture.openings))
-        for result in plan_mod._fits(lines).values():
-            if result.ok:
-                out.extend(coverage_faults(result))
     return out
 
 

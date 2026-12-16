@@ -265,6 +265,47 @@ class VertexPosts(unittest.TestCase):
         doc["placements"].remove(gone)
         self.assertTrue(any("not one" in f for f in checks.vertex_faults(doc)))
 
+    def test_a_run_end_on_no_vertex_is_refused(self):
+        doc = plan.build(FIXTURES["cottage"])
+        doc["runs"][0]["vertices"][0] = "vertex/missing"
+        self.assertTrue(any("ends on no vertex" in f for f in checks.vertex_faults(doc)))
+
+    def test_a_run_end_away_from_its_vertex_is_refused(self):
+        doc = plan.build(FIXTURES["cottage"])
+        doc["runs"][0]["start"][0] += 1.0
+        self.assertTrue(any("ends away from" in f for f in checks.vertex_faults(doc)))
+
+    def test_a_run_end_of_the_wrong_kind_is_refused(self):
+        doc = plan.build(FIXTURES["cottage"])
+        doc["runs"][0]["ends"][0] = "tee"
+        self.assertTrue(any("is marked tee" in f for f in checks.vertex_faults(doc)))
+
+    def test_two_vertices_at_one_point_are_refused(self):
+        doc = plan.build(FIXTURES["cottage"])
+        doc["vertices"].append(dict(doc["vertices"][0], key="vertex/twin"))
+        self.assertTrue(any("2 vertices at" in f for f in checks.vertex_faults(doc)))
+
+    def test_a_shared_run_that_stops_short_or_runs_in_is_refused(self):
+        doc = plan.build(FIXTURES["courtyard"])
+        row = next(r for r in doc["runs"] if r["kind"] != "exterior" and "inside" in r["ends"])
+        side = row["ends"].index("inside")
+        row["margins"][side] += 0.5
+        self.assertTrue(checks.vertex_faults(doc))
+        doc = plan.build(FIXTURES["courtyard"])
+        row = next(r for r in doc["runs"] if r["kind"] != "exterior" and "inside" in r["ends"])
+        row["margins"][row["ends"].index("inside")] = 0.0
+        self.assertTrue(any("runs into the post" in f for f in checks.vertex_faults(doc)))
+
+    def test_a_lone_run_end_takes_its_post_by_the_same_rule(self):
+        for kind in ("outside", "inside"):
+            run = plan.Run("south", (P.q(0), P.q(0)), (P.CELL, P.q(0)), (), (kind, kind))
+            f = plan.Fixture("lone", "lone", runs=(run,), size=(P.CELL, P.q(0)), pivot=(P.CELL / 2, P.q(0)))
+            doc = plan.build(f)
+            posts = [p for p in doc["placements"] if p["part"] in P.POST_PARTS]
+            self.assertEqual(len(posts), 2, kind)
+            self.assertEqual(checks.vertex_faults(doc), [], kind)
+            self.assertEqual({v["kind"] for v in doc["vertices"]}, {kind})
+
     def test_an_aperture_into_a_tee_post_is_named(self):
         doc = plan.build(FIXTURES["fail-tee"])
         self.assertEqual(doc["diagnostics"][0]["code"], "aperture_in_tee")

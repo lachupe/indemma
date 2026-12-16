@@ -80,8 +80,7 @@ def end_of(value) -> End:
         return value
     if isinstance(value, bool):
         return End("outside", CORNER) if value else End("free", q(0))
-    kind, margin = value
-    return End(kind, q(margin))
+    return End(value, q(0) if value == "free" else CORNER)
 
 
 def _reserve(run: str, length: Fraction, ends: tuple[End, End], apertures: list[Aperture]):
