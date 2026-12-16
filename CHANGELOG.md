@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — Speed up preparing nearby walls and props and spread cold wall model loading over multiple frames.
+
 ## 2026-12-16 — Give nearby walls, grass and ground cover a fair turn while loading scenery.
 
 ## 2026-12-16 — Waiting shows finished handovers until testing starts. Machine jobs have their own queue.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-12 — No more square grid in the grass of open fields.
 
 ## 2026-12-12 — Only the shipped default keys exist: the keys-classic and keys-f3-target layouts are no longer shipped
-
-## 2026-12-12 — In third person the camera follows the mouse by default, also for installs that had saved the old default
