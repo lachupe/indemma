@@ -14,7 +14,7 @@ Counts: fixing 1, gate 4, package 0, baking 0, shots 134, live 11, user 0 (150 i
 
 - [PERF.98](../../docs/tasks/backlog/perf/PERF.98.md) House, entrance and landmark models load and draw first: they are see… (needs-verification, P1) — perf/98-miniature-shells — no note
 - [PERF.112](../../docs/tasks/backlog/perf/PERF.112.md) Share frame time fairly between loaded models, rooms and nearby terra… (needs-verification, P1) — perf/112-side-turn — no note
-- [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (needs-verification, P1) — perf/117-side-facts — no note
+- [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (needs-verification, P1) — perf/36-assembly — no note
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (open, P2) — fix/sound-mix-dec15 — no note
 
 ## package (0) — gated, waiting for the next landing package
