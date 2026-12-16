@@ -33,7 +33,7 @@ def header_rows(raw):
     size = struct.unpack_from("<I", raw, 4)[0]
     header = json.loads(raw[8:8 + size])
     body = raw[8 + size:]
-    drawn = {struct.unpack_from("<I", body, at * RECORD + 17)[0] for at in range(len(body) // RECORD)}
+    drawn = {struct.unpack_from("<I", body, at * RECORD + 17)[0] for at in range(header.get("count", len(body) // RECORD))}
     rows = {key for i, key in enumerate(header["edges"]) if i in drawn}
     for name in ("land", "city", "interface", "held"):
         rows |= set(header.get(name) or ())

@@ -43,6 +43,8 @@ var together: Dictionary[String, PackedStringArray] = {}
 var tiles: Dictionary[Vector2i, Vector2i] = {}
 var frame_tiles: Dictionary[Vector4i, Vector2i] = {}
 var edge_ends: Dictionary[int, PackedInt32Array] = {}
+var kit_data := PackedByteArray()
+var kit_ranges: Dictionary[int, Vector2i] = {}
 var bank_offsets: Dictionary[int, PackedInt32Array] = {}
 var _room_tiles: Dictionary[String, Dictionary] = {}
 var frames: PackedStringArray = [""]
@@ -320,7 +322,10 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	roles = PackedStringArray(header.get("roles", []))
 	edges = PackedStringArray(header.get("edges", []))
 	count = int(header.get("count", 0))
-	data = raw.slice(8 + head_size)
+	var end: int = 8 + head_size + count * RECORD
+	data = raw.slice(8 + head_size, end)
+	kit_ranges.clear()
+	kit_data = raw.slice(end)
 	if data.size() != count * RECORD:
 		reason = "records are %d bytes, the header says %d pieces" % [data.size(), count]
 		return false
@@ -422,6 +427,22 @@ func _read_index(index: Dictionary, rows: Array) -> bool:
 		room_b[i] = rooms[1]
 	return _read_tiles(rows, tile_edges, index)
 
+func read_batches(rows: Array) -> bool:
+	if kit_data.is_empty():
+		return true
+	var base: int = 8 + rows.size() * 4
+	if kit_data.size() < base or kit_data.decode_u32(0) != 0x3142544b or kit_data.decode_u32(4) != rows.size():
+		return false
+	var start: int = base
+	for i: int in rows.size():
+		var end: int = base + kit_data.decode_u32(8 + i * 4)
+		if end < start or end > kit_data.size() or (end - start) % 4 != 0:
+			return false
+		if end > start:
+			kit_ranges[int(rows[i][2])] = Vector2i(start, end)
+		start = end
+	return start == kit_data.size()
+
 func _read_tiles(rows: Array, tile_edges: Array, index: Dictionary) -> bool:
 	edge_ends.clear()
 	bank_offsets.clear()
@@ -445,6 +466,9 @@ func _read_tiles(rows: Array, tile_edges: Array, index: Dictionary) -> bool:
 			frame_rows.append(i)
 		else:
 			world_rows.append(i)
+	if not read_batches(rows):
+		reason = "invalid kit batch offsets"
+		return false
 	for i: int in world_rows + frame_rows:
 		var row: Array = rows[i]
 		var key := Vector4i(int(row[4]) if row.size() > 5 else 0, int(row[5]) if row.size() > 5 else 0, int(row[0]), int(row[1]))

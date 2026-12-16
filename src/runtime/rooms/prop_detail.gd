@@ -20,7 +20,7 @@ static func apply_measured(holder: Node3D, extent: AABB, meshes: Array[Node], si
 		var piece := meshes[i] as MeshInstance3D
 		if piece.mesh == null or in_fire(piece, holder):
 			continue
-		var size: float = sizes[i] if not sizes.is_empty() else piece_size(piece, holder)
+		var size: float = sizes[i] if not sizes.is_empty() and not piece.has_meta(RoomObjectView.COMPONENT_SIZE) else piece_size(piece, holder)
 		if whole or size <= PIECE:
 			DrawReach.small(piece, prop_size if whole else size)
 			found += 1
@@ -40,7 +40,8 @@ static func small_piece(piece: MeshInstance3D, holder: Node3D) -> bool:
 	return piece_size(piece, holder) <= PIECE
 
 static func piece_size(piece: MeshInstance3D, holder: Node3D) -> float:
-	var size: Vector3 = (NatureMeshes.relative_transform(piece, holder) * piece.get_aabb()).size
+	var bounds: AABB = AABB(Vector3.ZERO, piece.get_meta(RoomObjectView.COMPONENT_SIZE)) if piece.has_meta(RoomObjectView.COMPONENT_SIZE) else piece.get_aabb()
+	var size: Vector3 = (NatureMeshes.relative_transform(piece, holder) * bounds).size
 	return maxf(size.x, maxf(size.y, size.z))
 
 static func in_fire(piece: Node, holder: Node3D) -> bool:

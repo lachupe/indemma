@@ -54,7 +54,31 @@ func check_measured_detail() -> void:
 	holder.free()
 	other.free()
 
+func check_static_decor() -> void:
+	for kind: String in ["bench", "shelf", "chessboard"]:
+		var first := RoomObjectView.new()
+		var second := RoomObjectView.new()
+		first.build(kind)
+		second.build(kind)
+		var merged: int = 0
+		var shared: bool = true
+		for child: Node in first.get_children():
+			if child.has_meta(RoomObjectView.COMPONENT_SIZE):
+				var piece := child as MeshInstance3D
+				var peer := second.get_child(child.get_index()) as MeshInstance3D
+				var size: Vector3 = child.get_meta(RoomObjectView.COMPONENT_SIZE)
+				shared = shared and piece.mesh == peer.mesh and piece.mesh is ArrayMesh
+				shared = shared and is_equal_approx(PropDetail.piece_size(piece, first), size[size.max_axis_index()])
+				merged += 1
+		check(merged > 0 and shared, "repeat " + kind + " shares solid batches with the original component reach")
+		first.hide()
+		first.position.x = 2.0
+		check(second.visible and second.position == Vector3.ZERO and MapProps.extent_of(second) == MapProps.extent_of(first), "separate props retain their own visibility, placement and picking bounds")
+		first.free()
+		second.free()
+
 func run() -> void:
+	check_static_decor()
 	check_measured_detail()
 	check(TownKit.STREET_PROPS.is_empty() and TownKit.INDOOR_PROPS.is_empty(), "No town pieces are scattered at random in street or indoor rooms (FIX.23)")
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)

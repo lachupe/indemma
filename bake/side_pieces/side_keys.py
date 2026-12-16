@@ -468,7 +468,7 @@ class Memo:
             d.close()
         return out
 
-    def by_view(self, step, views, compute, common=None, part=1, *, view=None, queued=None):
+    def by_view(self, step, views, compute, common=None, part=1, *, view=None, queued=None, models_in_view=False):
         """{key: value} for every key of `views` ({key: the canon() of what the call for `key` reads}): computed again where its view changed
         (step `step`_view's kind `step`_view:in, read by step `step`, whose kind `step`:out holds the pickled values), every key where
         `common` (the bytes of what every call reads) changed. `compute(keys)` -> {key: value} for `part` keys at a time, in the pool,
@@ -496,7 +496,8 @@ class Memo:
         d = Dirty(step, [vkind, ckind], store=self.store)
         try:
             moved, moved_common = d.keys(vkind), d.keys(ckind)
-            dirty = (set(views) if moved is ALL or moved_common or self.models_changed() else set(moved)) - self._held(d, okind)
+            held = d.resumed(okind) if models_in_view else self._held(d, okind)
+            dirty = (set(views) if moved is ALL or moved_common or (not models_in_view and self.models_changed()) else set(moved)) - held
             kept = d.all_bytes(okind)
             todo = [k for k in sorted(views) if k in dirty or k not in kept]
             fresh = {}

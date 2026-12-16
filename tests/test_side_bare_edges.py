@@ -22,7 +22,7 @@ def bare_edges(raw):
     size = struct.unpack_from("<I", raw, 4)[0]
     header = json.loads(raw[8:8 + size])
     body = raw[8 + size:]
-    held = {struct.unpack_from("<I", body, at * RECORD + 17)[0] for at in range(len(body) // RECORD)}
+    held = {struct.unpack_from("<I", body, at * RECORD + 17)[0] for at in range(header.get("count", len(body) // RECORD))}
     kept = set(header.get("land") or ()) | set(header.get("city") or ()) | set(header.get("interface") or ()) | set(header.get("held") or ())
     return [key for i, key in enumerate(header["edges"]) if i not in held and key not in kept]
 

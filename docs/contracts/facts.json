@@ -651,6 +651,26 @@
    "state": "settled"
   },
   {
+   "id": "side_pieces.kit_batches",
+   "sees": "the static kit transforms grouped within a tile by edge, mesh and tint, before discovery and shell exclusions",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/kit_batches.py:assemble",
+   "record": "data/world/side_pieces.bin#KTB1",
+   "readers": [
+    "src/runtime/rooms/side_pieces.gd",
+    "src/runtime/world/side_kit_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_keys.py",
+    "tests/side_draw_smoke.gd"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd compares baked and live kit groups and their fade spans",
+   "ticket": "PERF.105",
+   "state": "settled"
+  },
+  {
    "id": "side_pieces.drawn_edges",
    "sees": "which edges of the bake's side pieces the game draws (SidePieces.closed): every edge the edge table calls no closed course, void, opening or drawn way left out, and a closed side off the land or an opening no single frame frames; judged on the main thread on the layout as it stands (its version), never on the loader's thread: there the file is only read ahead (SidePieces.read_ahead(), PERF.54, FIX.947)",
    "stage": "game runtime",

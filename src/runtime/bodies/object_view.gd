@@ -1,34 +1,18 @@
 class_name RoomObjectView
 extends Node3D
 
-# Procedural appearance has no access to provenance, actions, or secret knowledge.
-#
-# Also the shapes for props that no asset pack supplies -- a well, a hearth, a bed, a
-# lamp-post -- built from the same boxes and cylinders, so that a room the map furnishes
-# from its own text is furnished whether or not a pack has a piece for the thing. Each is
-# modelled with its front at local +Z, which is how MapProps turns it away from a wall.
+const COMPONENT_SIZE: StringName = &"prop_component_size"
+
 var shape_kind: String
 var appearance: String
 var wood: StandardMaterial3D
 var iron: StandardMaterial3D
 var stone: StandardMaterial3D
-## Where a bridge's parapet or rail is left open along an edge of its deck, each Vector3(from, to, edge) along
-## the prop's X, the edge -1 or +1 across its Z: where a way down stands beside the deck and its landing is reached
-## from it (PropSlots.deck_openings(), RoomWays.deck_mode()). Set before build().
 var openings: Array[Vector3] = []
-## A bridge that turns a corner in its room (FEAT.124, MAPEDIT.146: ways out on two sides that meet, Bridge over a Pool of
-## Darkness 118677): 0 for a straight deck; +1 or -1 for an L, which comes in at the prop's -X edge and turns at the
-## middle to leave by its +Z (+1) or -Z (-1) edge (ObjectBridges.build_turn(), PropSlots.span_slot()). Set before build().
 var turn: int = 0
-## Which of a kind's own variants this one is, the same for the same slot (MapProps.place()): a signpost's arms
-## (SignKit.fingerpost()). Set before build().
 var variety: int = 0
-## The shared procedural shapes (MaterialLibrary.shapes(), TODO P.1 L1): every box, cylinder, sphere, capsule and torus
-## of a piece is asked for here by its parameters, so equal pieces hold one mesh. A mesh from it is never changed.
 var shapes: ShapeLibrary = MaterialLibrary.shapes()
 
-## The shared material of this look (MaterialLibrary.standard()): the whole look is asked for here, since a
-## material another piece holds is never changed afterwards. `flags` are MaterialLibrary.CULL_OFF, UNSHADED, ALPHA.
 func material(color: Color, roughness: float = 0.85, flags: int = 0, metallic: float = 0.0,
 		emission: Color = Color.BLACK, emission_energy: float = 1.0) -> StandardMaterial3D:
 	return MaterialLibrary.standard(color, roughness, flags, metallic, emission, emission_energy)
@@ -43,6 +27,19 @@ func mesh(shape: Mesh, point: Vector3, surface: Material) -> MeshInstance3D:
 
 func box(point: Vector3, size: Vector3, surface: Material) -> MeshInstance3D:
 	return mesh(shapes.box(size), point, surface)
+
+func box_batch(key: String, size: Vector3, points: PackedVector3Array, surface: Material) -> void:
+	var shape: Mesh = shapes.built("object_boxes|" + key, joined_boxes.bind(size, points))
+	var drawn: MeshInstance3D = mesh(shape, Vector3.ZERO, surface)
+	drawn.set_meta(COMPONENT_SIZE, size)
+
+func joined_boxes(size: Vector3, points: PackedVector3Array) -> Mesh:
+	var shape: BoxMesh = shapes.box(size)
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for point: Vector3 in points:
+		GpuReadback.append(tool, shape, 0, Transform3D(Basis.IDENTITY, point))
+	return GpuReadback.made(tool)
 
 func cylinder(point: Vector3, radius: float, height: float, surface: Material, top: float = -1.0) -> MeshInstance3D:
 	return mesh(shapes.cylinder(radius, radius if top < 0 else top, height, 16), point, surface)
@@ -77,7 +74,6 @@ func build(kind: String, variant: String = "") -> void:
 			mesh(GpuReadback.made(blades), Vector3.ZERO, foliage)
 		"fountain":
 			cylinder(Vector3(0, 0.15, 0), 1.0, 0.3, stone)
-			# A raised rim and inset water disk make a basin without imported art.
 			mesh(shapes.torus(0.78, 1.0), Vector3(0, 0.48, 0), stone)
 			cylinder(Vector3(0, 0.34, 0), 0.88, 0.04, material(Color(0.22, 0.48, 0.52)))
 			cylinder(Vector3(0, 0.8, 0), 0.2, 1.1, stone, 0.13)
@@ -94,12 +90,13 @@ func build(kind: String, variant: String = "") -> void:
 			box(Vector3(0, 0.58, 0.405), Vector3(0.15, 0.15, 0.04), iron)
 		"bench":
 			box(Vector3(0, 0.85, 0), Vector3(2.5, 0.16, 1), wood)
+			var legs := PackedVector3Array()
 			for x: float in [-1.0, 1.0]:
 				for z: float in [-0.32, 0.32]:
-					box(Vector3(x, 0.4, z), Vector3(0.13, 0.8, 0.13), wood)
+					legs.append(Vector3(x, 0.4, z))
+			box_batch("bench_legs", Vector3(0.13, 0.8, 0.13), legs, wood)
 		"rug":
 			box(Vector3(0, 0.025, 0), Vector3(3.3, 0.025, 2.0), material(Color(0.3, 0.23, 0.21)))
-			# its field the clearance (ObjectBridges.WALK_CLEAR, FloorClear's) over the border's top (0.0375), never in its plane (FIX.571)
 			box(Vector3(0, 0.0375 + (ObjectBridges.WALK_CLEAR + ObjectBridges.CLEAR_MARGIN) * 0.5, 0), Vector3(3.05, ObjectBridges.WALK_CLEAR + ObjectBridges.CLEAR_MARGIN, 1.75),
 				material(Color(0.38, 0.3, 0.25)))
 		"lever":
@@ -109,7 +106,6 @@ func build(kind: String, variant: String = "") -> void:
 			sphere(Vector3(0, 0.18, 0.26), 0.065, iron)
 		"sign":
 			box(Vector3.ZERO, Vector3(0.9, 0.32, 0.06), wood)
-			# No invented door name or interaction badge.
 		"fingerpost":
 			SignKit.fingerpost(self, variety)
 		"trade_sign":
@@ -244,9 +240,6 @@ func build(kind: String, variant: String = "") -> void:
 				ObjectBridges.build_growth_arch(self)
 			else:
 				ObjectBridges.build_archway(self)
-		# From the map-variety plan, package 1 (docs/current/props-and-figures.md, "Where a prop stands"): what the prose names that
-		# nothing drew, the trades of the shops, and the dressing of guilds, barracks, temples and
-		# libraries.
 		"rubble":
 			ObjectVariety.build_rubble(self)
 		"cattails":
@@ -301,7 +294,6 @@ func build(kind: String, variant: String = "") -> void:
 			ObjectVariety.build_pews(self)
 		"bunk":
 			ObjectVariety.build_bunk(self)
-		# TODO 3.10's small kinds (docs/current/props-and-figures.md, "Where a prop stands").
 		"mine_cart":
 			ObjectVariety.build_mine_cart(self, variant)
 		"cauldron":
@@ -349,7 +341,6 @@ func crown(point: Vector3, radius: float, surface: Material, stretch: Vector3 = 
 	view.scale = stretch
 
 func build_landmark_tree() -> void:
-	# Taller than the actors, with a high crown that leaves the ground readable.
 	var dark: StandardMaterial3D = material(Color(0.18, 0.26, 0.13))
 	var light: StandardMaterial3D = material(Color(0.28, 0.34, 0.16))
 	branch(Vector3.ZERO, Vector3(0.15, 7.1, 0), 0.32)
@@ -360,7 +351,6 @@ func build_landmark_tree() -> void:
 	crown(Vector3(0, 9.1, -0.35), 1.45, dark)
 
 func build_grove(variant: String) -> void:
-	# A compact landscape symbol: several trees, not several gameplay entities.
 	var points: Array[Vector3] = [Vector3(-1.6, 0, -0.8), Vector3(-0.2, 0, -1.65), Vector3(1.65, 0, -0.55), Vector3(-1.2, 0, 1.15), Vector3(0.6, 0, 1.4)]
 	for i: int in range(points.size()):
 		var point: Vector3 = points[i]
@@ -374,22 +364,17 @@ func build_grove(variant: String) -> void:
 			crown(point + Vector3.UP * height * 0.7, 0.85, foliage, Vector3(1, 1.25, 1))
 			crown(point + Vector3(0.2, height * 0.93, 0.1), 0.65, foliage)
 
-## A flame (FireView) where the emissive cone that stood for one used to stand, `point` its middle,
-## sized from the cone: a hearth's fire, a torch's or a candle's, by `kind`. The flame reaches a little
-## higher and wider than the cone did, as a flame does.
 func flame(point: Vector3, radius: float, height: float, kind: String = "torch") -> FireView:
 	var fire: FireView = FireView.make(kind, radius * 2.8, height * 1.7)
 	fire.position = point - Vector3.UP * height * 0.5
 	add_child(fire)
 	return fire
 
-## The glowing bed of a fire, under its flame: a low mound of embers, emissive and unshaded.
 func embers(point: Vector3, radius: float) -> void:
 	var glow: StandardMaterial3D = material(Color(0.55, 0.16, 0.04), 0.85, MaterialLibrary.UNSHADED, 0.0, Color(0.8, 0.22, 0.04), 1.2)
 	var bed: MeshInstance3D = sphere(point, radius, glow)
 	bed.scale = Vector3(1.0, 0.28, 1.0)
 
-## A stone ring with a winch over it.
 func build_well() -> void:
 	cylinder(Vector3(0, 0.42, 0), 0.8, 0.84, stone)
 	cylinder(Vector3(0, 0.72, 0), 0.62, 0.3, material(Color(0.12, 0.22, 0.26)))
@@ -401,7 +386,6 @@ func build_well() -> void:
 	box(Vector3(0, 1.12, 0), Vector3(0.24, 0.24, 0.24), wood)
 	box(Vector3(0, 1.98, 0), Vector3(1.9, 0.08, 0.7), wood)
 
-## A figure on a plinth, all in stone.
 func build_statue() -> void:
 	box(Vector3(0, 0.3, 0), Vector3(0.95, 0.6, 0.95), stone)
 	box(Vector3(0, 0.66, 0), Vector3(0.75, 0.12, 0.75), stone)
@@ -411,7 +395,6 @@ func build_statue() -> void:
 		var arm: MeshInstance3D = cylinder(Vector3(x, 1.55, 0.05), 0.06, 0.7, stone)
 		arm.rotation.z = -x * 0.9
 
-## A fireplace: a stone surround against the wall behind it, with a fire in the opening.
 func build_hearth() -> void:
 	var soot: StandardMaterial3D = material(Color(0.42, 0.42, 0.4))
 	box(Vector3(0, 0.8, -0.32), Vector3(1.7, 1.6, 0.3), soot)
@@ -421,23 +404,18 @@ func build_hearth() -> void:
 	box(Vector3(0, 0.02, 0.05), Vector3(1.5, 0.04, 0.9), soot)
 	build_hearth_fire()
 
-## The fire of a hearth alone: a log, its bed of embers and the flame, as they lie in the built hearth's opening. Stood
-## by itself in the firebox of a hearth that is a model (the `hearth` kind, data/props/rules.json: the piece's `scale`,
-## `dy` and `dz` fit it to the firebox), so the fire and what lights the room stay what they are with the built one.
 func build_hearth_fire() -> void:
 	var log_view: MeshInstance3D = box(Vector3(0, 0.12, -0.05), Vector3(0.7, 0.16, 0.16), wood)
 	log_view.rotation.y = 0.25
 	embers(Vector3(0, 0.08, -0.05), 0.3)
 	flame(Vector3(0, 0.42, -0.05), 0.2, 0.62, "hearth")
 
-## A wall torch in an iron bracket, at head height.
 func build_torch() -> void:
 	box(Vector3(0, 1.55, -0.05), Vector3(0.12, 0.2, 0.1), iron)
 	var handle: MeshInstance3D = cylinder(Vector3(0, 1.7, 0.08), 0.03, 0.45, wood)
 	handle.rotation.x = 0.35
 	flame(Vector3(0, 2.02, 0.16), 0.09, 0.28)
 
-## A lamp-post: an iron post with a lit lantern.
 func build_lamp() -> void:
 	cylinder(Vector3(0, 0.06, 0), 0.18, 0.12, iron)
 	cylinder(Vector3(0, 1.3, 0), 0.05, 2.5, iron)
@@ -446,7 +424,6 @@ func build_lamp() -> void:
 	box(Vector3(0, 2.65, 0), Vector3(0.2, 0.26, 0.2), glow)
 	box(Vector3(0, 2.86, 0), Vector3(0.32, 0.08, 0.32), iron)
 
-## A bed with its head to the wall behind it.
 func build_bed() -> void:
 	box(Vector3(0, 0.22, 0), Vector3(1.05, 0.34, 2.0), wood)
 	box(Vector3(0, 0.46, 0.05), Vector3(0.95, 0.14, 1.85), material(Color(0.78, 0.74, 0.62)))
@@ -455,25 +432,32 @@ func build_bed() -> void:
 	box(Vector3(0, 0.7, -1.0), Vector3(1.05, 0.85, 0.08), wood)
 	box(Vector3(0, 0.5, 1.0), Vector3(1.05, 0.5, 0.08), wood)
 
-## A bookshelf with its back to the wall behind it.
 func build_shelf() -> void:
-	for x: float in [-0.78, 0.78]:
-		box(Vector3(x, 0.98, 0), Vector3(0.07, 1.96, 0.32), wood)
+	box_batch("shelf_sides", Vector3(0.07, 1.96, 0.32), PackedVector3Array([Vector3(-0.78, 0.98, 0), Vector3(0.78, 0.98, 0)]), wood)
 	box(Vector3(0, 0.98, -0.15), Vector3(1.6, 1.96, 0.03), wood)
 	var tints: Array[Color] = [Color(0.5, 0.2, 0.15), Color(0.2, 0.3, 0.5), Color(0.55, 0.5, 0.3), Color(0.25, 0.4, 0.28)]
+	var shelves := PackedVector3Array()
+	var books: Dictionary[int, PackedVector3Array] = {}
 	for level: int in range(4):
 		var height: float = 0.38 + level * 0.46
-		box(Vector3(0, height, 0), Vector3(1.55, 0.05, 0.32), wood)
+		shelves.append(Vector3(0, height, 0))
 		var x: float = -0.62
 		var i: int = level
 		while x < 0.62:
-			var width: float = 0.09 + (i % 3) * 0.03
-			var tall: float = 0.28 + ((i * 7) % 4) * 0.03
-			box(Vector3(x + width / 2, height + tall / 2 + 0.03, 0.0), Vector3(width, tall, 0.22), material(tints[i % tints.size()]))
-			x += width + 0.015
+			var style: int = i % 12
+			var book: Vector3 = book_size(style)
+			if not books.has(style):
+				books[style] = PackedVector3Array()
+			books[style].append(Vector3(x + book.x / 2, height + book.y / 2 + 0.03, 0.0))
+			x += book.x + 0.015
 			i += 1
+	box_batch("shelf_boards", Vector3(1.55, 0.05, 0.32), shelves, wood)
+	for style: int in books:
+		box_batch("shelf_books_" + str(style), book_size(style), books[style], material(tints[style % tints.size()]))
 
-## An altar: a stone block under a cloth, with candles.
+static func book_size(style: int) -> Vector3:
+	return Vector3(0.09 + (style % 3) * 0.03, 0.28 + ((style * 7) % 4) * 0.03, 0.22)
+
 func build_altar() -> void:
 	box(Vector3(0, 0.45, 0), Vector3(1.4, 0.9, 0.7), stone)
 	box(Vector3(0, 0.95, 0), Vector3(1.6, 0.1, 0.9), stone)
@@ -482,7 +466,6 @@ func build_altar() -> void:
 		cylinder(Vector3(x, 1.18, 0), 0.035, 0.32, material(Color(0.9, 0.88, 0.78)))
 		flame(Vector3(x, 1.4, 0), 0.03, 0.1, "candle")
 
-## A heap of hay.
 func build_hay() -> void:
 	var straw: StandardMaterial3D = material(Color(0.74, 0.63, 0.3))
 	var pile: MeshInstance3D = sphere(Vector3(0, 0.22, 0), 0.5, straw)
@@ -492,7 +475,6 @@ func build_hay() -> void:
 	var tuft: MeshInstance3D = sphere(Vector3(-0.3, 0.14, -0.25), 0.26, straw)
 	tuft.scale = Vector3(1.0, 0.5, 1.0)
 
-## A watering trough.
 func build_trough() -> void:
 	box(Vector3(0, 0.36, 0), Vector3(1.6, 0.42, 0.52), wood)
 	box(Vector3(0, 0.53, 0), Vector3(1.48, 0.02, 0.4), material(Color(0.22, 0.42, 0.48)))
@@ -500,7 +482,6 @@ func build_trough() -> void:
 		for z: float in [-0.18, 0.18]:
 			box(Vector3(x, 0.09, z), Vector3(0.1, 0.18, 0.1), wood)
 
-## A clump of flowers, in the colour the text gave them.
 func build_flowers(colour: String) -> void:
 	var tints: Dictionary = {
 		"yellow": Color(0.95, 0.85, 0.2), "golden": Color(0.9, 0.7, 0.15), "gold": Color(0.9, 0.7, 0.15),
@@ -519,7 +500,6 @@ func build_flowers(colour: String) -> void:
 		var tint: Color = tints.get(colour, mixed[i % mixed.size()])
 		sphere(point + Vector3.UP * (height + 0.03), 0.06, material(tint))
 
-## A few mushrooms. Big and dark when the text called them huge, black or giant.
 func build_mushrooms(kind: String) -> void:
 	var big: bool = kind in ["huge", "giant", "black"]
 	var cap: Color = Color(0.62, 0.45, 0.3)
@@ -539,7 +519,6 @@ func build_mushrooms(kind: String) -> void:
 		var head: MeshInstance3D = sphere(point + Vector3.UP * size * 1.25, size * 0.8, top)
 		head.scale = Vector3(1.0, 0.55, 1.0)
 
-## A headstone with a rounded top.
 func build_gravestone() -> void:
 	box(Vector3(0, 0.4, 0), Vector3(0.5, 0.8, 0.12), stone)
 	var top: MeshInstance3D = cylinder(Vector3(0, 0.8, 0), 0.25, 0.12, stone)
@@ -547,9 +526,6 @@ func build_gravestone() -> void:
 	var mound: MeshInstance3D = sphere(Vector3(0, 0.02, 0.55), 0.42, material(Color(0.36, 0.3, 0.22)))
 	mound.scale = Vector3(0.7, 0.25, 1.0)
 
-## Old bones on the ground.
-## With the words' skulls, skeletons or carcasses (`skull`): a skull or two among them, eyes to the
-## room, and a ribcage.
 func build_bones(variant: String = "") -> void:
 	var bone: StandardMaterial3D = material(Color(0.86, 0.83, 0.74))
 	for i: int in range(5):
@@ -561,7 +537,6 @@ func build_bones(variant: String = "") -> void:
 		return
 	skull(Vector3(0.15, 0.0, 0.2), 0.0, bone)
 	skull(Vector3(-0.42, 0.0, -0.25), 0.9, bone)
-	# A ribcage lying on its side: a spine and the ribs curving off it.
 	var spine: MeshInstance3D = cylinder(Vector3(0.35, 0.05, -0.35), 0.03, 0.62, bone)
 	spine.rotation = Vector3(PI / 2, 0.5, 0.0)
 	for i: int in range(4):
@@ -569,8 +544,6 @@ func build_bones(variant: String = "") -> void:
 		ring.rotation = Vector3(0.0, 0.5, PI / 2)
 		ring.scale = Vector3(1.0, 1.0, 0.55)
 
-## A skull on the ground: the cranium, a jaw, and the dark hollows of its eyes and nose, its face
-## turned by `turn` from the prop's front.
 func skull(point: Vector3, turn: float, bone: StandardMaterial3D) -> void:
 	var hollow: StandardMaterial3D = material(Color(0.12, 0.1, 0.08))
 	var holder := Node3D.new()
@@ -600,7 +573,6 @@ func skull(point: Vector3, turn: float, bone: StandardMaterial3D) -> void:
 	nose.position = Vector3(0, 0.1, 0.155)
 	holder.add_child(nose)
 
-## A small boat drawn up on the shore.
 func build_boat() -> void:
 	box(Vector3(0, 0.2, 0), Vector3(0.85, 0.36, 2.1), wood)
 	var prow: MeshInstance3D = box(Vector3(0, 0.22, 1.25), Vector3(0.6, 0.36, 0.6), wood)
@@ -611,7 +583,6 @@ func build_boat() -> void:
 	for x: float in [-0.44, 0.44]:
 		box(Vector3(x, 0.4, 0), Vector3(0.06, 0.08, 2.1), wood)
 
-## A two-wheeled cart.
 func build_cart() -> void:
 	box(Vector3(0, 0.6, 0), Vector3(1.0, 0.12, 1.8), wood)
 	for z: float in [-0.88, 0.88]:
@@ -623,7 +594,6 @@ func build_cart() -> void:
 	for x: float in [-0.3, 0.3]:
 		box(Vector3(x, 0.5, 1.5), Vector3(0.07, 0.07, 1.4), wood)
 
-## A mailbox on a post.
 func build_mailbox() -> void:
 	box(Vector3(0, 0.55, 0), Vector3(0.1, 1.1, 0.1), wood)
 	box(Vector3(0, 1.25, 0), Vector3(0.3, 0.3, 0.46), iron)
@@ -631,7 +601,6 @@ func build_mailbox() -> void:
 	lid.rotation.x = PI / 2
 	box(Vector3(0.18, 1.5, -0.1), Vector3(0.03, 0.22, 0.12), material(Color(0.75, 0.2, 0.15)))
 
-## A weathered monolith standing alone: irregular, lichen-toned, taller than it is wide.
 func build_standing_stone() -> void:
 	var lichen: StandardMaterial3D = material(Color(0.46, 0.48, 0.42))
 	var base: MeshInstance3D = box(Vector3(0.03, 0.55, 0), Vector3(0.42, 1.1, 0.3), lichen)
@@ -639,14 +608,12 @@ func build_standing_stone() -> void:
 	var crown_block: MeshInstance3D = box(Vector3(-0.02, 1.2, 0.02), Vector3(0.3, 0.32, 0.22), lichen)
 	crown_block.rotation.y = -0.08
 
-## A wood-runged ladder propped flat against the wall behind it.
 func build_ladder() -> void:
 	for x: float in [-0.24, 0.24]:
 		box(Vector3(x, 1.05, 0), Vector3(0.06, 2.1, 0.05), wood)
 	for i: int in range(6):
 		box(Vector3(0, 0.18 + i * 0.36, 0), Vector3(0.42, 0.05, 0.05), wood)
 
-## A web strung corner to corner: more suggestion than substance, so it is translucent.
 func build_cobweb() -> void:
 	var silk: StandardMaterial3D = material(Color(0.85, 0.85, 0.82, 0.4), 0.85, MaterialLibrary.ALPHA)
 	var sheet: MeshInstance3D = box(Vector3(0, 0.3, 0), Vector3(0.5, 0.5, 0.01), silk)
@@ -655,18 +622,15 @@ func build_cobweb() -> void:
 		var strand: MeshInstance3D = box(Vector3(0, 0.3, 0.01), Vector3(0.55, 0.015, 0.01), silk)
 		strand.rotation.z = angle
 
-## A framed picture hung flush against the wall behind it.
 func build_wall_painting() -> void:
 	box(Vector3(0, 1.5, -0.02), Vector3(0.62, 0.48, 0.03), wood)
 	box(Vector3(0, 1.5, 0.0), Vector3(0.5, 0.36, 0.015), material(Color(0.4, 0.32, 0.22)))
 
-## A raised stone coffin, lid included.
 func build_sarcophagus() -> void:
 	box(Vector3(0, 0.32, 0), Vector3(1.5, 0.55, 0.75), stone)
 	box(Vector3(0, 0.62, 0), Vector3(1.6, 0.14, 0.85), stone)
 	box(Vector3(0, 0.7, 0), Vector3(1.3, 0.03, 0.6), material(Color(0.42, 0.4, 0.36)))
 
-## A few strands of ivy trailing down the wall behind it.
 func build_vine() -> void:
 	var leaf: StandardMaterial3D = material(Color(0.22, 0.34, 0.16))
 	for i: int in range(4):
@@ -675,10 +639,7 @@ func build_vine() -> void:
 		var strand: MeshInstance3D = cylinder(Vector3(x, 1.6 - length / 2, 0.02), 0.015, length, leaf)
 		strand.rotation.x = 0.06 * (i - 1.5)
 
-## The spout of a fountain whose basin is a pack piece: a column and its falling water.
 func build_fountain_jet() -> void:
-	# A fountain whose middle is a statue (the `fountain` kind's look "ulmo", data/props/rules.json): no post, the
-	# water falls from round the statue's foot into the basin.
 	if appearance == "ulmo":
 		for i: int in range(6):
 			var turn: float = i * PI / 3.0 + PI / 6.0
@@ -690,14 +651,11 @@ func build_fountain_jet() -> void:
 		var angle: float = i * PI / 2
 		cylinder(Vector3(cos(angle) * 0.27, 0.84, sin(angle) * 0.27), 0.025, 0.93, material(Color(0.36, 0.65, 0.68)))
 
-## A mill's tower, for the pack's sails to turn on: a tapering stone drum under a wooden cap,
-## with a door on its front.
 func build_windmill_tower() -> void:
 	cylinder(Vector3(0, 1.8, 0), 1.1, 3.6, stone, 0.85)
 	cylinder(Vector3(0, 3.9, 0), 1.0, 0.7, wood, 0.15)
 	box(Vector3(0, 0.55, 1.0), Vector3(0.6, 1.1, 0.12), wood)
 
-## A small timber mill-house beside a water-wheel: a box under a pitched roof.
 func build_mill_shed() -> void:
 	box(Vector3(0, 0.75, 0), Vector3(1.6, 1.5, 1.5), material(Color(0.42, 0.33, 0.22)))
 	for x: float in [-0.42, 0.42]:
@@ -705,8 +663,6 @@ func build_mill_shed() -> void:
 		slope.rotation.z = -x * 1.15
 	box(Vector3(0, 0.45, 0.76), Vector3(0.5, 0.9, 0.05), wood)
 
-## A straw skep: rings of straw narrowing to a dome, with the bees' door at the foot. Huge,
-## giant or pyramidal when the text said so.
 func build_beehive(variant: String) -> void:
 	var straw: StandardMaterial3D = material(Color(0.72, 0.6, 0.3))
 	var s: float = 2.2 if variant in ["huge", "giant", "pyramidal"] else 1.0
@@ -714,7 +670,6 @@ func build_beehive(variant: String) -> void:
 		crown(Vector3(0, (0.14 + i * 0.2) * s, 0), (0.42 - i * 0.06) * s, straw, Vector3(1.0, 0.62, 1.0))
 	box(Vector3(0, 0.16 * s, 0.36 * s), Vector3(0.12 * s, 0.09 * s, 0.06 * s), material(Color(0.15, 0.1, 0.06)))
 
-## Two sets of irons bolted to the wall behind: a plate, a short hanging chain, a ring.
 func build_shackles() -> void:
 	for x: float in [-0.32, 0.32]:
 		box(Vector3(x, 1.65, -0.03), Vector3(0.14, 0.14, 0.05), iron)
@@ -724,9 +679,6 @@ func build_shackles() -> void:
 		var cuff: MeshInstance3D = mesh(shapes.torus(0.05, 0.09), Vector3(x, 0.82, 0.03), iron)
 		cuff.rotation.x = PI / 2
 
-## Cones of dripstone rising from a cave floor. A room has no ceiling to hang stalactites
-## from, so the text's stalactites stand here as stalagmites too. Crystal when the text said
-## quartz or glittering, and lit from within when it said glowing.
 func build_stalagmites(variant: String) -> void:
 	var crystal: bool = variant in ["crystal", "quartz", "glittering", "glowing"]
 	var rock: StandardMaterial3D = material(Color(0.62, 0.72, 0.8) if crystal else Color(0.62, 0.6, 0.56), 0.85, 0, 0.0,
@@ -737,7 +689,6 @@ func build_stalagmites(variant: String) -> void:
 	for i: int in range(points.size()):
 		cylinder(points[i] + Vector3.UP * heights[i] / 2, radii[i], heights[i], rock, 0.03 if crystal else 0.0)
 
-## A tall case clock against the wall behind it, face and pendulum to the room.
 func build_clock() -> void:
 	box(Vector3(0, 1.05, 0), Vector3(0.5, 2.1, 0.32), wood)
 	box(Vector3(0, 2.18, 0), Vector3(0.58, 0.08, 0.38), wood)
@@ -749,26 +700,23 @@ func build_clock() -> void:
 	var bob: MeshInstance3D = cylinder(Vector3(0, 0.66, 0.175), 0.05, 0.015, material(Color(0.78, 0.66, 0.3)))
 	bob.rotation.x = PI / 2
 
-## A chessboard set out on a small table, ivory one side and ebony the other. Its dark squares stand the clearance (ObjectBridges.WALK_CLEAR, FloorClear's) over
-## the board's top (0.78), never in its plane, where the two fought (FIX.571).
 func build_chessboard() -> void:
 	box(Vector3(0, 0.36, 0), Vector3(0.14, 0.72, 0.14), wood)
 	box(Vector3(0, 0.75, 0), Vector3(0.92, 0.06, 0.92), material(Color(0.85, 0.8, 0.7)))
 	var dark: StandardMaterial3D = material(Color(0.2, 0.18, 0.17))
 	var square: float = ObjectBridges.WALK_CLEAR + ObjectBridges.CLEAR_MARGIN
+	var squares := PackedVector3Array()
 	for row: int in range(8):
 		for col: int in range(8):
 			if (row + col) % 2 == 1:
-				box(Vector3(-0.35 + col * 0.1, 0.78 + square * 0.5, -0.35 + row * 0.1), Vector3(0.1, square, 0.1), dark)
+				squares.append(Vector3(-0.35 + col * 0.1, 0.78 + square * 0.5, -0.35 + row * 0.1))
+	box_batch("chess_squares", Vector3(0.1, square, 0.1), squares, dark)
 	var ivory: StandardMaterial3D = material(Color(0.92, 0.9, 0.82))
 	var ebony: StandardMaterial3D = material(Color(0.12, 0.11, 0.1))
 	for i: int in range(6):
 		cylinder(Vector3(-0.3 + i * 0.12, 0.83, -0.35), 0.028, 0.09, ivory)
 		cylinder(Vector3(-0.3 + i * 0.12, 0.83, 0.35), 0.028, 0.09, ebony)
 
-## A body hanged from a beam against the wall behind it: rope, a limp form, and no more. Without `body` the rope alone
-## (`hanged_rope`), over the Meshy hanged corpse that is the body since 2026-10-15 (data/props/rules.json `hanged`,
-## MAPEDIT.18): its foot at the corpse's noose.
 func build_hanged(rope: bool = true, body: bool = true) -> void:
 	if rope:
 		cylinder(Vector3(0, 2.6, 0), 0.02, 0.9, material(Color(0.55, 0.48, 0.32)))
@@ -779,9 +727,6 @@ func build_hanged(rope: bool = true, body: bool = true) -> void:
 	for x: float in [-0.08, 0.08]:
 		cylinder(Vector3(x, 0.85, 0), 0.06, 0.5, material(Color(0.3, 0.27, 0.23)))
 
-## A body hanged where no wall stands (the kind's `standing`, TODO MAPEDIT.18): on a gibbet of its own, a post in a
-## heap of stones with an arm and a brace, the body under the arm's end. A Hangman's Gallows (10965) and the dark
-## forests' hanged had no wall to hang from.
 func build_gibbet() -> void:
 	var timber: StandardMaterial3D = material(Color(0.33, 0.25, 0.17))
 	box(Vector3(-0.95, 1.6, 0.0), Vector3(0.18, 3.2, 0.18), timber)
@@ -792,7 +737,6 @@ func build_gibbet() -> void:
 		sphere(stone, 0.2, material(Color(0.42, 0.41, 0.38)))
 	build_hanged()
 
-## A scarecrow: a sack on a cross, straw for a head, a hat.
 func build_scarecrow() -> void:
 	cylinder(Vector3(0, 0.9, 0), 0.05, 1.8, wood)
 	box(Vector3(0, 1.45, 0), Vector3(1.2, 0.06, 0.06), wood)
@@ -800,10 +744,8 @@ func build_scarecrow() -> void:
 	sphere(Vector3(0, 1.75, 0), 0.17, material(Color(0.72, 0.6, 0.3)))
 	cylinder(Vector3(0, 1.98, 0), 0.24, 0.2, material(Color(0.28, 0.22, 0.16)), 0.0)
 
-## Whether this waterfront is the Elves' (MapRoomView.build_quay_edges(): the room's builders), set before building it.
 var elven_waterfront: bool = false
 
-## Draws itself again for the switch (ProfilesController.switch_spiders()): the web or the cocoons, or what stands in for them.
 func apply_spider_comfort() -> void:
 	for child: Node in get_children():
 		remove_child(child)

@@ -1159,6 +1159,7 @@
     "bake.side_pieces.frame_rect",
     "bake.side_pieces.gap_rule",
     "bake.side_pieces.hold_proofs",
+    "bake.side_pieces.kit_batches",
     "bake.side_pieces.leaf_frame",
     "bake.side_pieces.piece_footing",
     "bake.side_pieces.ruined_kits",
@@ -1319,6 +1320,16 @@
      ],
      "data": [
       "data/props/way_shapes.json"
+     ]
+    },
+    "side_batches": {
+     "python": [
+      "bake.side_pieces.kit_batches"
+     ]
+    },
+    "side_batches_view": {
+     "python": [
+      "bake.side_pieces.kit_batches"
      ]
     },
     "side_index": {

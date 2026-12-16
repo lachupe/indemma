@@ -1126,7 +1126,7 @@ def tile_rows(order, tx, ty, frame, storey):
 
 def encode(result, framed=(), memo=None):
     from bake.side_pieces import side_pieces as sp
-    from bake.side_pieces import gap_rule
+    from bake.side_pieces import gap_rule, kit_batches
     parts = [("", 0, result)] + [(f["frame"], int(f["storey"]), f["result"]) for f in framed]
     names = [""] + sorted({p[0] for p in parts[1:] if p[0] and any(p[2]["pieces"].values())})
     numbers = {name: i for i, name in enumerate(names)}
@@ -1176,8 +1176,12 @@ def encode(result, framed=(), memo=None):
     edges = keys + interface + land + list(held)
     entrances = {k: v for _, _, r in parts for k, v in (r.get("entrances") or {}).items() if k in drawn}
     index = side_index(edges, sp.ROLES, tiles, rec, entrances, held, hold_proofs.ROOM_DRAWN, names, memo)
+    kit_names = sk.names(ps)
+    kits = sk.table(kit_names)
+    sizes = [kit_batches.kit_size(kits["meshes"][name]) for name in kit_names]
+    buffers = kit_batches.encode(tiles, rec, names, len(sp.MESHES), sizes, sp.TILE, memo)
     head = json.dumps({"schema": sp.SCHEMA, "what": "side pieces by frame, storey and tile (bake/side_pieces/side_pieces.py, bake/side_pieces/side_frames.py)", "tile": sp.TILE,
-                       "plan_shift": sp.PLAN_SHIFT, "meshes": sp.MESHES + sk.names(ps), "kits": sk.table(sk.names(ps)), "roles": sp.ROLES, "frames": names,
+                       "plan_shift": sp.PLAN_SHIFT, "meshes": sp.MESHES + kit_names, "kits": kits, "roles": sp.ROLES, "frames": names,
                        "edges": edges, "side_index": index, "interface": interface, "land": land, "held": held, "room_drawn": list(hold_proofs.ROOM_DRAWN), "listing": result.get("listing") or {},
                        "ring": dict(sorted((k, v) for _, _, r in parts for k, v in city_ring.header((r.get("ring") or {})).items())),
                        "tower_ways": sorted({k for _, _, r in parts for k in ((r.get("ring") or {}).get("tower_ways") or ())}),
@@ -1195,7 +1199,7 @@ def encode(result, framed=(), memo=None):
                        "record": "mesh u8, role u8 (the index in roles, | 0x80 where the piece closes its side), x u16, y u16 (of TILE units from the tile's south-west), z i16/100 (off the storey's level in a frame), "
                                  "yaw u16/65535 turns, w u16 (footprint diameter *100), h u16 (*100), rgb u8x3, edge u32 (index into edges); little endian, 21 bytes; "
                                  "a tile row [tx, ty, first, count, frame (index into frames, 0 the world), storey]"}, separators=(",", ":")).encode("utf-8")
-    raw = b"SIDP" + struct.pack("<I", len(head)) + head + rec.tobytes()
+    raw = b"SIDP" + struct.pack("<I", len(head)) + head + rec.tobytes() + buffers
     try:
         from compression import zstd
         return b"Z" + zstd.compress(raw, 12)

@@ -75,7 +75,8 @@ def kit_sides(folder):
     import numpy as np
     from bake.side_pieces.side_pieces import RECORD
     size = struct.unpack_from("<I", raw, 4)[0]
-    header, body = json.loads(raw[8:8 + size]), np.frombuffer(raw[8 + size:], dtype=RECORD)
+    header = json.loads(raw[8:8 + size])
+    body = np.frombuffer(raw, RECORD, header["count"], 8 + size)
     if header.get("open_world_kits") != "model_inside":
         return None         # baked before the rule (bake/side_pieces/side_frames.py encode()): the next bake is held to it
     world = np.zeros(len(body), bool)

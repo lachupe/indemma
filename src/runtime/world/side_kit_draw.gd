@@ -185,7 +185,11 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 		made = Palette.with_relief(Palette.shade(source, tint * step * tone, saturation))
 	return made
 
-static func prepare(pieces: SidePieces, tile: Vector2i, records: PackedInt32Array) -> Dictionary:
+static func prepare(pieces: SidePieces, tile: Vector2i, records: PackedInt32Array, span: Vector2i = Vector2i.ZERO) -> Dictionary:
+	if not records.is_empty() and span.y > 0 and pieces.kit_ranges.has(span.x):
+		var baked: Dictionary = unpack(pieces, records, span, pieces.kit_ranges[span.x])
+		if not baked.is_empty():
+			return baked
 	var by_edge: Dictionary = {}
 	var lines: Dictionary = {}
 	var models: Dictionary[String, bool] = {}
@@ -209,11 +213,63 @@ static func prepare(pieces: SidePieces, tile: Vector2i, records: PackedInt32Arra
 		if not (by_edge[edge] as Dictionary).has(group):
 			by_edge[edge][group] = [mesh_name, look, colour.b8, []]
 		(by_edge[edge][group][3] as Array).append(Transform3D(basis, local))
-		if one["role"] in ["kit_wall", "kit_plain"]:
-			var line: Array = lines.get(edge, [Vector3.ZERO, 0, basis.z.normalized(), basis.x.normalized(), INF, -INF])
-			var run: float = local.dot(line[3] as Vector3)
-			var half: float = float(one["w"]) * 0.5
-			lines[edge] = [(line[0] as Vector3) + local, int(line[1]) + 1, line[2], line[3], minf(float(line[4]), run - half), maxf(float(line[5]), run + half)]
+		add_line(lines, edge, str(one["role"]), Transform3D(basis, local), float(one["w"]))
+	return {"groups": by_edge, "lines": lines, "models": models.keys()}
+
+static func add_line(lines: Dictionary, edge: String, role: String, pose: Transform3D, width: float) -> void:
+	if role not in ["kit_wall", "kit_plain"]:
+		return
+	var line: Array = lines.get(edge, [Vector3.ZERO, 0, pose.basis.z.normalized(), pose.basis.x.normalized(), INF, -INF])
+	var run: float = pose.origin.dot(line[3] as Vector3)
+	lines[edge] = [(line[0] as Vector3) + pose.origin, int(line[1]) + 1, line[2], line[3], minf(float(line[4]), run - width * 0.5), maxf(float(line[5]), run + width * 0.5)]
+
+static func unpack(pieces: SidePieces, records: PackedInt32Array, span: Vector2i, bounds: Vector2i) -> Dictionary:
+	var selected := PackedByteArray()
+	selected.resize(span.y)
+	for at: int in records:
+		selected[at - span.x] = 1
+	var by_edge: Dictionary = {}
+	var lines: Dictionary = {}
+	var models: Dictionary[String, bool] = {}
+	var data: PackedByteArray = pieces.kit_data
+	var cursor: int = bounds.x
+	var used: int = 0
+	while cursor < bounds.y:
+		var count: int = data.decode_u32(cursor)
+		var indices: int = cursor + 4
+		var start: int = indices + count * 4
+		cursor = start + count * 48
+		if count < 1 or cursor > bounds.y:
+			return {}
+		var first: int = data.decode_u32(indices)
+		if first >= span.y:
+			return {}
+		if selected[first] == 0:
+			continue
+		var offset: int = (span.x + first) * SidePieces.RECORD
+		var name: String = pieces.meshes[pieces.data[offset]]
+		var edge: String = pieces.edges[pieces.data.decode_u32(offset + 17)]
+		var look_index: int = (pieces.data[offset + 14] << 8) | pieces.data[offset + 15]
+		var tone: int = pieces.data[offset + 16]
+		var look: Array = pieces.kit_looks[look_index] if look_index < pieces.kit_looks.size() else []
+		var buffer: PackedFloat32Array = data.slice(start, cursor).to_float32_array()
+		var poses: Array = []
+		for i: int in count:
+			var local: int = data.decode_u32(indices + 4 * i)
+			if local >= span.y or selected[local] == 0:
+				return {}
+			selected[local] = 0
+			var at: int = (span.x + local) * SidePieces.RECORD
+			var pose: Transform3D = BatchPoses.from_rows(buffer, i * 12)
+			poses.append(pose)
+			add_line(lines, edge, pieces.roles[pieces.data[at + 1] & SidePieces.ROLE_MASK], pose, pieces.data.decode_u16(at + 10) / 100.0)
+		used += count
+		models[name] = true
+		if not by_edge.has(edge):
+			by_edge[edge] = {}
+		by_edge[edge]["%s|%d|%d" % [name, look_index, tone]] = [name, look, tone, poses, buffer]
+	if used != records.size():
+		return {}
 	return {"groups": by_edge, "lines": lines, "models": models.keys()}
 
 func prime(pieces: SidePieces, prepared: Dictionary, until: int) -> bool:
@@ -256,8 +312,11 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 			multi.transform_format = MultiMesh.TRANSFORM_3D
 			multi.mesh = shape
 			multi.instance_count = list.size()
-			for k: int in range(list.size()):
-				multi.set_instance_transform(k, list[k])
+			if row.size() > 4:
+				multi.buffer = row[4]
+			else:
+				for k: int in range(list.size()):
+					multi.set_instance_transform(k, list[k])
 			var layer := MultiMeshInstance3D.new()
 			layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
 			layer.multimesh = multi

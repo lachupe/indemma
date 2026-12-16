@@ -7,6 +7,7 @@ per-key scans answered (the keys on one line, never another's).
     python3 -m unittest tests.test_side_keys
 """
 import os
+import struct
 import sys
 import tempfile
 import types
@@ -17,7 +18,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.coarse_plan import coarse_bodies as cb  # noqa: E402
-from bake.side_pieces import side_keys, side_kits as sk, side_stretches as st
+from bake.side_pieces import kit_batches, side_keys, side_kits as sk, side_stretches as st
 from bake.side_pieces import side_pieces as sp  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
@@ -147,6 +148,53 @@ class MemoComputesWhatChanged(unittest.TestCase):
         self.assertEqual(run("east"), (["east"], []))
         self.assertEqual(run("east", b"changed"), (sorted(rows), sorted(rows)))
         self.assertEqual(run(None, b"changed"), (sorted(rows), []))
+
+    def test_binary_kit_batches_rebuild_only_changed_tiles(self):
+        rows = np.zeros(5, sp.RECORD)
+        rows["mesh"] = [1, 1, 1, 2, 0]
+        rows["rgb"][1] = [1, 2, 3]
+        rows["edge"] = [1, 1, 1, 2, 3]
+        rows["x"] = [0, 100, 65535, 32767, 0]
+        rows["w"] = 400
+        rows["h"] = 300
+        rows["z"] = -250
+        sizes = [(2., 3., 0.), (4., 3., .5)]
+        tiles = [[0, 0, 0, 3, 0, 0], [1, 0, 3, 1, 0, 0], [2, 0, 4, 1, 0, 0]]
+
+        def run(changed):
+            memo = side_keys.Memo(self.store)
+            args = tiles, rows, [""], 1, sizes, sp.TILE
+            result = kit_batches.encode(*args, memo)
+            self.assertEqual(result, kit_batches.encode(*args))
+            self.assertEqual(int(memo.report["by_view"]["side_batches"].split()[0]), changed)
+            return result
+
+        cold = run(2)
+        self.assertEqual(struct.unpack_from("<4s4I", cold), (b"KTB1", 3, 164, 220, 220))
+        self.assertEqual(struct.unpack_from("<3I", cold, 20), (2, 0, 2))
+        self.assertEqual(struct.unpack_from("<12f", cold, 32 + 48), (2, 0, 0, sp.TILE, 0, 1, 0, -2.5, 0, 0, 2, 0))
+        self.assertEqual(run(0), cold)
+        rows["edge"] += 1
+        rows["rgb"][:, 0] += 1
+        self.assertEqual(run(0), cold)
+        rows["rgb"][1] = rows["rgb"][0]
+        self.assertNotEqual(run(1), cold)
+        rows["rgb"][1] = [2, 2, 3]
+        self.assertEqual(run(1), cold)
+        rows["yaw"][0] = 16384
+        moved = run(1)
+        self.assertNotEqual(moved, cold)
+        self.assertEqual(moved[184:], cold[184:])
+        sizes[1] = (5., 3., .5)
+        resized = run(1)
+        self.assertNotEqual(moved, resized)
+        self.assertEqual(resized[:184], moved[:184])
+        rows["mesh"][3] = 0
+        self.assertEqual(len(run(0)), 184)
+        rows["mesh"] = 0
+        self.assertEqual(run(0), b"")
+        rows["mesh"][3] = 2
+        run(1)
 
     def test_reuse_and_recompute(self):
         fine = np.zeros((160, 320), np.float32)

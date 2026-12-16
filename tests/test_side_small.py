@@ -515,7 +515,7 @@ class Shipped(unittest.TestCase):
             raw = zlib.decompress(raw[1:])
         size = struct.unpack_from("<I", raw, 4)[0]
         header, body = json.loads(raw[8:8 + size]), raw[8 + size:]
-        drawn = {header["edges"][struct.unpack_from("<I", body, at * RECORD + 17)[0]] for at in range(len(body) // RECORD)}
+        drawn = {header["edges"][struct.unpack_from("<I", body, at * RECORD + 17)[0]] for at in range(header.get("count", len(body) // RECORD))}
         drawn -= set(header.get("inside_only") or ())      # a building model's kit walls, seen from inside only (MAPEDIT.971; a bin baked before has none)
         drawn -= set(header.get("model_unreached") or ())      # sides the drawn model does not reach, laid from their words (decision 9, batch D4b; a bin baked before has none)
         walled = sorted(k for k in drawn if (rooms := [h.split(":")[0] for h in k.split("|") if h]) and all(r in over for r in rooms))

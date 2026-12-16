@@ -55,7 +55,8 @@ def laid(table, facts):
 def decoded(data):
     raw = __import__("compression.zstd").zstd.decompress(data[1:]) if data[:1] == b"Z" else zlib.decompress(data[1:])
     n = struct.unpack("<I", raw[4:8])[0]
-    return json.loads(raw[8:8 + n]), np.frombuffer(raw[8 + n:], sp.RECORD)
+    head = json.loads(raw[8:8 + n])
+    return head, np.frombuffer(raw, sp.RECORD, head["count"], 8 + n)
 
 
 def land_result():

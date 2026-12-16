@@ -140,7 +140,8 @@ def stage_kinds(stage):
 LAND_KINDS = BAKE_KINDS + stage_kinds("land") + tuple("planes.land." + part for part in PLANES_KINDS) + tuple(
     "%s.land.%s.%s" % (step, story, part) for story in STORY_PASSES_NAMED for step, parts in (("land", ("area", "code")), ("solve_regions", ("code", "window")))
     for part in parts)
-SIDE_KINDS = ("side_index.code", "side_index:out", "side_index_view.code", "side_index_view:common", "side_index_view:in",
+SIDE_KINDS = ("side_batches.code", "side_batches:out", "side_batches_view.code", "side_batches_view:common", "side_batches_view:in",
+              "side_index.code", "side_index:out", "side_index_view.code", "side_index_view:common", "side_index_view:in",
               "frame_land.code", "frame_land:out", "frame_land_view.code", "frame_land_view:common", "frame_land_view:in", "frame_storeys.code",
               "frame_storeys:out", "frame_storeys_view.code", "frame_storeys_view:common", "frame_storeys_view:in", "side_census.code",
               "side_census:out", "side_census_view.code", "side_census_view:common", "side_census_view:in", "side_first.code", "side_first:cand",

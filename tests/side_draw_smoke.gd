@@ -474,6 +474,32 @@ func check_banked_ranges() -> void:
 	check(draw.shown_records(key) == PackedInt32Array([4, 5]) and draw.bank_records(other) == [banks[1]], "live exclusions remove a whole run and its bank")
 	draw.free()
 
+func check_kit_batches(raw: PackedByteArray, made: SidePieces) -> void:
+	var all := PackedInt32Array([0, 1, 2])
+	var live: Dictionary = SideKitDraw.prepare(made, Vector2i.ZERO, all)
+	var extension := PackedInt32Array([0x3142544b, 1, 3 * 56]).to_byte_array()
+	var at: int = 0
+	var rows: Dictionary = live["groups"]["1:east|2:west"]
+	for group: String in rows:
+		var pose: Transform3D = rows[group][3][0]
+		extension.append_array(PackedInt32Array([1, at]).to_byte_array())
+		extension.append_array(PackedFloat32Array([pose.basis.x.x, pose.basis.y.x, pose.basis.z.x, pose.origin.x,
+			pose.basis.x.y, pose.basis.y.y, pose.basis.z.y, pose.origin.y, pose.basis.x.z, pose.basis.y.z, pose.basis.z.z, pose.origin.z]).to_byte_array())
+		at += 1
+	var broken := SidePieces.new()
+	check(not broken.from_raw(raw + extension.slice(0, -4)), "a truncated binary tile column fails the reader")
+	check(made.from_raw(raw + extension), "a binary tile column reads beside the existing records")
+	var span := Vector2i(0, 3)
+	var baked: Dictionary = SideKitDraw.prepare(made, Vector2i.ZERO, all, span)
+	check(baked["lines"] == live["lines"] and baked["models"] == live["models"], "packed groups keep live wall fade lines and model order")
+	for group: String in rows:
+		var row: Array = baked["groups"]["1:east|2:west"][group]
+		check(row.size() == 5 and row.slice(0, 4) == rows[group], "packed groups keep their edge, colour and placement")
+	var visible := PackedInt32Array([1, 2])
+	var part: Dictionary = SideKitDraw.prepare(made, Vector2i.ZERO, visible, span)
+	var filtered: Dictionary = SideKitDraw.prepare(made, Vector2i.ZERO, visible)
+	check(part["models"] == filtered["models"] and part["lines"] == filtered["lines"], "hidden modules stay out of batches and fade planes")
+
 func check_kits() -> void:
 	check_banked_ranges()
 	var kits := {"meshes": {
@@ -507,6 +533,7 @@ func check_kits() -> void:
 		raw.append_array(record)
 	var made := SidePieces.new()
 	check(made.from_raw(raw), "a kit file reads: " + made.reason)
+	check_kit_batches(raw, made)
 	var waiting := StreamingDraw.new()
 	waiting.take_pieces(made)
 	waiting.async = true
