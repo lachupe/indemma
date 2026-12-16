@@ -87,21 +87,52 @@ def admission(data, capacity, now, free_gb, external=0):
     return selected, "Capacity available"
 
 
-def eligible(ticket, records, events):
+def readiness(ticket, records, events):
     row = records.get(ticket)
-    if not row or row.get("status") != "open" or row.get("stage") or row.get("branch"):
-        return "Ticket missing, closed, held or already in progress"
-    if row.get("owner") not in ("unassigned", None, ""):
-        return "Ticket already has an owner"
-    if row.get("blocked_on") or row.get("hold") or row.get("assignment"):
-        return "Ticket has a hold or active assignment"
+    if not row:
+        return "unknown", "Ticket missing"
+    if row.get("status") in ("blocked", "parked", "needs-decision"):
+        return "held", row.get("blocked_on") or row["status"]
+    if row.get("status") != "open" or row.get("stage") or row.get("branch") or row.get("assignment"):
+        return "assigned", "Check existing work or verification"
+    missing = [i for i in row.get("depends", []) if records.get(i, {}).get("status") != "done"]
+    if missing:
+        return "held", "Waiting for " + ", ".join(missing)
+    if row.get("blocked_on") or row.get("hold"):
+        return "held", "Explicit ticket hold"
     if row.get("asked_user") or row.get("questions") or row.get("dependency_notes") or row.get("covered_by"):
-        return "Check decisions and dependencies first"
-    if any(records.get(i, {}).get("status") != "done" for i in row.get("depends", [])):
-        return "An explicit dependency is unfinished"
+        return "held", "Check decisions and dependencies first"
+    if row.get("owner") not in ("unassigned", None, ""):
+        return "assigned", "Ticket already has an owner"
+    if status_reconcile.handoff_hold(ticket, events):
+        return "held", "Handover hold"
     if status_reconcile.held(row, events):
-        return "Board reports an active stage or hold"
-    return ""
+        return "assigned", "Board reports an active stage or hold"
+    return "ready", ""
+
+
+def eligible(ticket, records, events):
+    return readiness(ticket, records, events)[1]
+
+
+def ticket_checks(board, jobs):
+    records = {row["id"]: row for row in board["records"]}
+    listed = status_board.tracks(board.get("goals", ""), board["records"])
+    ids = {t["id"] for r in listed for t in r["tickets"] if t["column"] != "closed"}
+    events = {ticket: [] for ticket in ids}
+    for event in board["events"]:
+        for ticket in {event.get("ticket"), event.get("about")}.intersection(ids):
+            events[ticket].append(event)
+    checks = {ticket: readiness(ticket, records, events[ticket]) for ticket in ids}
+    for job in jobs:
+        ticket = job["ticket"]
+        if ticket not in checks:
+            continue
+        if job["state"] in (*ACTIVE, "review"):
+            checks[ticket] = "assigned", "Worker " + job["state"]
+        elif job["state"] == "queued" and checks[ticket][0] == "ready":
+            checks[ticket] = "queued", "Already queued"
+    return checks
 
 
 def control(action, board=None):
@@ -216,7 +247,7 @@ def tick(root, capacity=None):
                 data["revision"] += 1
         provider, reason = admission(data, capacity, now, free, len(external))
         data["reason"] = reason if ready else "Waiting for a synced board and enabled coordinator"
-        if not provider or not board:
+        if not board:
             return
         records = {t["id"]: t for t in board["records"]}
         tracks = status_board.tracks(board["goals"], board["records"])
@@ -233,14 +264,15 @@ def tick(root, capacity=None):
             job["hold"] = eligible(job["ticket"], records, board["events"])
             if not any(t["name"] == job["topic"] and job["ticket"] in {i["id"] for i in t["tickets"]} for t in tracks):
                 job["hold"] = "Topic membership changed"
-            if job["hold"]:
+            if job["hold"] or not provider:
                 continue
-            provider = status_providers.choose(data, "workers", capacity, now,
+            selected = status_providers.choose(data, "workers", capacity, now,
                                                [j for j in data["jobs"] if j["state"] in ACTIVE], job["topic"])
-            if not provider:
+            if not selected:
                 job["hold"] = "Topic limit reached on available accounts"
                 data["reason"] = job["hold"]
                 continue
+            provider = selected
             data["reason"] = "Capacity available"
             job.update(state="starting", provider=provider, nickname=status_providers.account_name(data, provider),
                        model=status_providers.model(provider, capacity[provider]), started=now,
@@ -274,6 +306,17 @@ def command(action, named, args):
     if action == "status":
         print(json.dumps(data, indent=2))
         return 0
+    if action == "ready" and named.get("topic"):
+        board = board_at(status_store.ROOT)
+        checks = ticket_checks(board, data["jobs"])
+        row = next((r for r in status_board.tracks(board["goals"], board["records"]) if r["name"] == named["topic"]), None)
+        if not row:
+            raise ValueError("Unknown topic")
+        for t in sorted(row["tickets"], key=lambda t: t.get("priority") or "Z"):
+            if t["id"] in checks:
+                state, reason = checks[t["id"]]
+                print(t.get("priority") or "—", t["id"], state, reason or status_board.ticket_title(t))
+        return 0
     if action == "queue" and len(args) == 1:
         code, message = control(dict(action="queue", ticket=args[0], topic=named.get("topic"), request=named.get("request"), revision=data["revision"]),
                                 board_at(status_store.ROOT))
@@ -281,6 +324,6 @@ def command(action, named, args):
         settings = {**data["settings"], "limit": int(args[0])}
         code, message = control(dict(action="settings", settings=settings, revision=data["revision"]))
     else:
-        raise ValueError("workers status | queue ID --topic=NAME | limit 0|1|2")
+        raise ValueError("workers status | ready --topic=NAME | queue ID --topic=NAME | limit 0|1|2")
     print(message)
     return int(code != 200)

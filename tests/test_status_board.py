@@ -234,7 +234,7 @@ class Records(unittest.TestCase):
 
 class Queue(unittest.TestCase):
     def test_the_kind_of_a_job_comes_from_its_command(self):
-        for command, kind in (("tools/land_package.sh s1", "bake"), ("tools/land.sh fix/a", "landing"), ("tools/quick_gate.sh", "tests"),
+        for command, kind in (("tools/land_package.sh s1", "landing"), ("tools/land.sh fix/a", "landing"), ("tools/quick_gate.sh", "tests"),
                               ("python3 -m unittest tests.x", "tests"), ("tools/verify_tickets.py capture", "screenshots"),
                               ("tools/release.sh", "bake"), ("du -sh", "other")):
             self.assertEqual(status_board.kind_of(command), kind, command)
@@ -287,7 +287,26 @@ class Queue(unittest.TestCase):
         self.assertEqual((first["session"], first["track"], first["tickets"]), ("unknown", "unknown", []))
         self.assertEqual((second["session"], second["kind"], second["tickets"], second["track"], second["about"]),
                          ("Caves", "tests", ["FIX.1"], "Stabilize", "a title"))
-        self.assertEqual([(i["kind"], i["track"]) for i in found["waiting"]], [("bake", "bake track")])
+        self.assertEqual([(i["kind"], i["track"]) for i in found["waiting"]], [("landing", "bake track")])
+
+    def test_package_launcher_uses_command_identity_and_confirmed_gate_phase(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path / "steps.log").write_text("== 01:38 land.sh --gate --bake (merged: feat/topic)")
+            (path / "land.log").write_text("land.sh: no bake needed: fresh\nquick_gate: tests: 2 of 2 passed\n")
+            phase = status.package_phase(path)
+            self.assertIn("no world bake needed", phase)
+            self.assertIn("Godot checks finished", phase)
+            (path / "steps.log").write_text("== 02:05 preflight: tools/preflight.sh")
+            self.assertEqual(status.package_phase(path), "Preflight checks")
+        jobs = [dict(name="coord-x", minutes=1, what="tools/land_package.sh --resume p feat/topic"),
+                dict(name="package-p", minutes=1, what="land_package p", phase=phase),
+                dict(name="coord-y", minutes=1, what="tools/land_package.sh other feat/other")]
+        running = status_board.queue(self.board([], jobs), NOW)["in progress"]
+        self.assertEqual([j["kind"] for j in running], ["landing", "landing"])
+        self.assertIn(phase, running[0]["what"])
+        self.assertIn("feat/topic", running[0]["what"])
+        self.assertIn("other", running[1]["what"])
 
     def test_only_the_last_landings_are_shown_newest_first(self):
         events = [event("landed", 10 - n, branch=f"fix/FIX.{n}", landed=f"{n:010x}") for n in range(8)]

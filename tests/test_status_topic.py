@@ -136,6 +136,31 @@ class TopicDetail(unittest.TestCase):
                                          of="m", state="done", text="Done"))
         self.assertIn("Inactive · 1", status_page.page(self.board, self.now))
 
+    def test_dependency_readiness_is_separate_from_request_and_capacity(self):
+        self.ticket.pop("stage")
+        self.ticket["depends"] = ["FIX.2"]
+        self.board["records"][1].update(status="blocked")
+        self.board["events"] = [dict(kind="message", id="p", topic="Doors", at=status_store.stamp(self.now),
+                                     to="coordinator", actor="user", request=True, work_action="topic", text="Prioritize"),
+                                dict(kind="message_state", of="p", at=status_store.stamp(self.now),
+                                     state="blocked", text="Quota low")]
+        def topics():
+            return status_page.page(self.board, self.now, token="live").split('id="topics-reports"')[1].split('</section>')[0]
+        text = topics()
+        self.assertIn("Track blocked · 2", text)
+        self.assertIn("Waiting for FIX.2", text)
+        self.assertIn("Pickup delayed", text)
+        self.board["records"].append(dict(id="FIX.3", title="Independent", status="open", kind="fix", priority="P0"))
+        self.board["goals"] = self.board["goals"].replace("FIX.1, FIX.2", "FIX.1, FIX.2, FIX.3")
+        text = topics()
+        self.assertNotIn("Track blocked", text)
+        self.assertIn("Ready for pickup · 1", text)
+        self.assertIn("P0 FIX.3", text)
+        self.board["records"][1]["status"] = "done"
+        text = topics()
+        self.assertIn("Ready for pickup · 2", text)
+        self.assertNotIn("Tickets on hold", text)
+
     def test_empty_topic(self):
         self.board["goals"] = self.board["goals"].replace("FIX.1, FIX.2", "")
         self.assertIn('No tickets linked', status_topic.details(self.board, self.now, False))
@@ -177,7 +202,7 @@ class WorkRequests(unittest.TestCase):
         self.events.append(dict(at=status_store.stamp(), kind="message_state", of=first["id"], state="blocked", text="<wait>"))
         work = status_work.requests(self.events)
         html = status_work.overview({"work": work}, True, status_overview.key)
-        self.assertIn("Blocked", html)
+        self.assertIn("Pickup delayed", html)
         self.assertIn("&lt;wait&gt;", html)
         self.assertNotIn("<wait>", html)
         self.assertEqual(self.submit(action="topic", ticket="", withdraw=True, revision=status_work.revision(first)), 409)

@@ -33,7 +33,7 @@
                                       publish the current topic report
     tools/status.py resolve ID --state=done|blocked|working|superseded [TEXT]
                                       update an actionable request; acknowledgement only means read
-    tools/status.py workers status | limit 0|1|2 | queue ID --topic=NAME
+    tools/status.py workers status | ready --topic=NAME | limit 0|1|2 | queue ID --topic=NAME
     tools/status.py service install|status|start|restart|stop [--root=CHECKOUT]
                                       persistent board service, independent of agent chats
     tools/status.py coordinator enable|pause|retry|status [--adapter=codex|command]
@@ -194,6 +194,36 @@ def started(pid: str) -> str:
         return ""
 
 
+def package_phase(folder):
+    def tail(file):
+        try:
+            with (folder / file).open("rb") as source:
+                source.seek(max(0, os.fstat(source.fileno()).st_size - 32768))
+                return source.read().decode(errors="replace").splitlines()
+        except OSError:
+            return []
+    steps = tail("steps.log")
+    step = next((line for line in reversed(steps) if line.startswith("== ")), "")
+    if "preflight:" in step:
+        return "Preflight checks"
+    if "land.sh --gate" not in step:
+        return "Package preparation" if step else ""
+    labels = {"land.sh: a bake is needed": "World bake requested",
+              "land.sh: no bake needed": "No world bake needed",
+              "quick_gate: landing selection": "Landing checks",
+              "quick_gate: tests:": "Godot checks finished · gate continues",
+              "quick_gate: python:": "Python checks reported",
+              "quick_gate: PASSED": "Gate passed",
+              "quick_gate: FAILED": "Gate failed",
+              "land.sh: landed ": "Landed"}
+    log = tail("land.log")
+    phase = next((label for line in reversed(log) for marker, label in labels.items()
+                  if line.startswith(marker)), "Landing checks")
+    if phase.startswith(("Godot", "Landing", "Python")) and any(line.startswith("land.sh: no bake needed") for line in log):
+        phase += " · no world bake needed"
+    return phase
+
+
 def jobs_here() -> list[dict]:
     folder = Path(os.environ["JOBS_DIR"]) if os.environ.get("JOBS_DIR") else store.storage() / "jobs"
     running = []
@@ -240,6 +270,8 @@ def jobs_here() -> list[dict]:
                         job["branch"] = branch
             except OSError:
                 pass
+        if re.fullmatch(r"package-[A-Za-z0-9][A-Za-z0-9_.-]*", record.stem) and "land_package" in job["what"]:
+            job["phase"] = package_phase(folder.parent / "packages" / record.stem[8:])
         running.append(job)
     return sorted(running, key=lambda j: j["minutes"])
 
@@ -744,7 +776,7 @@ def page(named: dict) -> int:
             target = store.store_root() / "machines" / f"{store.machine()}.json"
             mine = json.loads(target.read_text()) if target.is_file() else {}
             if mine:
-                mine.update(slots=slots_here(), slots_at=store.stamp())
+                mine.update(slots=slots_here(), slots_at=store.stamp(), jobs=jobs_here())
             machines = [mine, *(m for m in board["machines"] if m["machine"] != mine.get("machine"))] if mine else board["machines"]
             return {**board, "machines": machines, "events": store.read_events(), "service": status_service.health()}
         mine = snapshot_now()

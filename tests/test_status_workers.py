@@ -55,6 +55,20 @@ class Workers(unittest.TestCase):
         for bad in (-1, False, 9999):
             self.assertFalse(workers.valid(dict(workers.DEFAULT, budget=bad)))
 
+    def test_running_worker_identity_is_visible_before_settings(self):
+        data = workers.read()
+        ui = status_page.status_worker_ui
+        self.assertIn("No workers running", ui.panel(dict(workers=data), True))
+        data["jobs"].append(dict(id="abc", state="running", topic="Doors", ticket="FIX.1",
+                                 nickname="Small Arch", provider="prclaude", model="sonnet", started=self.now))
+        page = ui.panel(dict(workers=data), True)
+        top = page.split("Parallel workers")[0]
+        self.assertIn("Small Arch · running", top)
+        self.assertIn('href="#assignment-abc"', top)
+        self.assertIn('id="assignment-abc"', page)
+        self.assertIn("worker-abc", top)
+        self.assertNotIn("No workers running", top)
+
     def test_idle_approval_and_budget(self):
         data = workers.read()
         data["settings"]["budget"] = 200000
@@ -139,6 +153,44 @@ class Workers(unittest.TestCase):
         for window in self.capacity["codex"]["windows"].values():
             window.update(at=self.now, reset=self.now+3600)
         self.assertEqual(choose("Walls"), "codex")
+
+    def test_parent_can_pick_only_explicitly_linked_children(self):
+        self.board["goals"] = ("| # | Goal | Tickets |\n|---|---|---|\n| 2 | Finish | the list below |\n"
+                               "## Groups (goal 2)\n| Group | Tickets |\n|---|---|\n| Doors | FIX.1 |\n| Walls | FIX.1 |\n"
+                               "### Later\n| Topic | Tickets |\n|---|---|\n| Extras | FIX.2 |\n")
+        listed = workers.status_board.tracks(self.board["goals"], self.board["records"])
+        self.assertEqual([t["id"] for t in listed[0]["tickets"]], ["FIX.1"])
+        self.board["events"].append(dict(kind="message", actor="user", to="coordinator", id="p", request=True,
+                                         topic="Finish", work_action="topic", at=status_store.stamp()))
+        action = dict(self.queue, topic="Finish", request="p")
+        self.assertEqual(workers.control(dict(action, ticket="FIX.2"), self.board)[0], 409)
+        self.assertEqual(workers.control(action, self.board)[0], 200)
+
+    def test_holds_checked_while_capacity_is_missing(self):
+        self.assertEqual(workers.control(self.queue, self.board)[0], 200)
+        self.board["records"][0]["depends"] = ["FIX.9"]
+        with patch.object(workers.status_service, "health", return_value=dict(automatic_wake=True, state="online")), \
+                patch.object(workers, "board_at", return_value=self.board), patch.object(workers, "launch") as launch:
+            workers.tick(self.root, {})
+            data = workers.read()
+            self.assertEqual(data["jobs"][0]["hold"], "Waiting for FIX.9")
+            self.assertEqual(workers.ticket_checks(self.board, data["jobs"])["FIX.2"][0], "ready")
+            self.board["records"][0]["depends"] = []
+            workers.tick(self.root, {})
+            self.assertEqual(workers.read()["jobs"][0]["hold"], "")
+            launch.assert_not_called()
+
+    def test_held_queue_head_does_not_prevent_independent_pickup(self):
+        self.assertEqual(workers.control(self.queue, self.board)[0], 200)
+        self.assertEqual(workers.control(dict(self.queue, ticket="FIX.2", revision=1), self.board)[0], 200)
+        self.board["records"][0]["depends"] = ["FIX.2"]
+        with patch.object(workers.status_service, "health", return_value=dict(automatic_wake=True, state="online")), \
+                patch.object(workers, "board_at", return_value=self.board), \
+                patch.object(workers.shutil, "disk_usage", return_value=type("Disk", (), {"free": 50e9})), \
+                patch.object(workers, "launch") as start:
+            workers.tick(self.root, self.capacity)
+            self.assertEqual(start.call_args.args[1]["ticket"], "FIX.2")
+            self.assertEqual(workers.read()["jobs"][0]["hold"], "Waiting for FIX.2")
 
     def test_topic_limit_skips_blocked_head(self):
         self.board["goals"] = self.board["goals"].replace("FIX.1, FIX.2", "FIX.1") + "| Walls | FIX.2 | Team |\n"

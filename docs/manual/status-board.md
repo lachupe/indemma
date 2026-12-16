@@ -77,6 +77,12 @@ pending coordinator requests and worker reviews. **Inactive** means no current w
 appears in the first matching group and retains other signals on its card. Open priorities count unfinished
 tickets by P0–P3. Expand **Report history** to read the last report and any earlier blockers it describes.
 
+**Ready for pickup** shows independent, unassigned tickets in priority order. Use
+`tools/status.py workers ready --topic="Stabilize"` for all ticket checks. Unfinished explicit dependencies
+hold only the dependent ticket. **Track blocked** requires every remaining ticket to be held without current
+work. **Pickup delayed** applies to a single coordinator request. Check **Workers** for capacity.
+A goal pointing to “the list below” includes tickets from the matching numbered goal section up to the next heading.
+
 Select a card on **Topics** or **Overview** to use the whole board area for that topic. The address
 can be bookmarked. **All topics** returns to the list. Select a count to jump to a group. The latest
 report and current sessions sit above the tickets named in the goals list. Within each group, higher
@@ -139,8 +145,8 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
   queued packages (`landing-queue.txt`, with the `queue` event that put them there) and actionable coordinator requests
   (`PLEASE LAND branch @ SHA`) for current unmerged tips still outside the queue or package, longest first, with how long they wait. *Landed* shows the last five distinct commits,
   newest first. A package's `LANDED` event supplies its branches and excludes dropped branches. Entries show the
-  session, tickets and track when recorded, and the kind from the command (`bake`: land_package, release and preview
-  or props bakes; `landing`: land.sh or a hand-over; `tests`: quick_gate, run_all, unittest; `screenshots`: capture,
+  session, tickets and track when recorded, and the kind from the command (`bake`: release and preview
+  or props bakes; `landing`: land_package, land.sh or a hand-over; `tests`: quick_gate, run_all, unittest; `screenshots`: capture,
   verify_tickets; else `other`), its tickets (ids in the command or branch, `fix1037-...` read as FIX.1037, and the
   tickets the branch's events named), the first ticket's title from its record, and its track: the goal or topic row of
   docs/plan/goals.md that lists the ticket, else `bake track` when docs/plan/bake-track.md names it, else `none`.
@@ -480,8 +486,10 @@ cool down for 15 minutes.
 Matching tips appear once. Quiet means at least 24 hours without activity and grants no permission to delete or land.
 Expand Worktrees with tracked edits for live machine snapshots. Check for untracked files separately before cleanup.
 
-**Landings** reads local Godot locks on live refresh and shows the five most recent completed slot runs.
+**Landings** reads local jobs and Godot locks on live refresh and shows the five most recent completed slot runs.
 The scheduler reserves all configured slots for exclusive imports. Python bake steps can run with all Godot slots open.
+A package reports its last confirmed step from the package logs. Passing the Godot checks can leave
+Python checks running. The package command allows a bake when needed and does not prove one ran.
 A successful handover check alone never creates a landing request. Use `say --request --to=coordinator` with
 `PLEASE LAND branch @ SHA`. Blocked, superseded and completed requests leave Waiting. Acknowledgement keeps them there.
 An open slot can still have a queue because of memory limits or package priority. Waits are time already

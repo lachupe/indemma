@@ -39,6 +39,7 @@ The Arch service launches fresh workers for queued tickets within disk, parallel
 [ADR 0388](../adr/0388-per-account-worker-allowances-on-arch.md) adds per-account limits for managed worker starts, topics, parallel work and quota reserves.
 [ADR 0389](../adr/0389-optional-token-limits-for-managed-workers.md) makes local token limits opt-in. Provider reserves and timeouts still apply.
 [ADR 0390](../adr/0390-topic-cards-separate-current-work-from-report-history.md) groups topics by current activity and keeps historical blockers in report history.
+[ADR 0391](../adr/0391-track-readiness-follows-independent-ticket-dependencies.md) keeps ticket dependencies and pickup capacity separate for track readiness.
 Workers return a report and preserved checkout to the coordinator for review.
 A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
 

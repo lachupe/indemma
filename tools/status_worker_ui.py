@@ -25,6 +25,8 @@ def ticket_control(board, topic, ticket, live):
     pending = next((j for j in jobs if j["state"] in (*status_workers.ACTIVE, "queued", "review")), None)
     if pending:
         return f'<a href="#workers">Worker · {e(pending["state"])}</a>'
+    if board.get("ticket_checks", {}).get(ticket["id"], ("ready",))[0] != "ready":
+        return ""
     if live and ticket.get("status") == "open" and not ticket.get("stage") and ticket.get("owner") in (None, "", "unassigned"):
         return button(data, "queue", "Queue worker", ticket["id"], topic)
     return ""
@@ -140,7 +142,10 @@ def topic_jobs(data, now):
         if state in status_workers.ACTIVE:
             group, text = "working", job.get("nickname", job["provider"]) + " · " + state
         elif state == "queued":
-            group, text = "queued", "Queued · " + (job.get("hold") or controller_reason(data, now))
+            reason = controller_reason(data, now)
+            if job.get("hold"):
+                reason = job["hold"] + (" · " + reason if reason != "Capacity available" and reason != job["hold"] else "")
+            group, text = "queued", "Queued · " + reason
         elif state == "review":
             group, text = "waiting", "Worker report awaiting review"
         else:
@@ -159,13 +164,25 @@ def panel(board, live):
         return '<section id="worker-limits"><h2>Workers</h2>Controls are available on the local Arch service.</section>'
     settings = data["settings"]
     now = time.time()
-    active = sum(j["state"] in status_workers.ACTIVE for j in data["jobs"])
+    active = [j for j in data["jobs"] if j["state"] in status_workers.ACTIVE]
+    queued = [j for j in data["jobs"] if j["state"] == "queued"]
+    external = status_workers.external_workers(board.get("machines", []), status_store.now())
     reason = controller_reason(data, now)
     used = status_workers.consumed(data["jobs"], now)
     budget = f'{settings["budget"]:,}' if settings["budget"] else "No limit"
-    out = [f'<section id="worker-limits"><h2>Workers</h2><p><b>{active} managed · {data.get("external", 0)} other workers · '
+    out = [f'<section id="worker-limits"><h2>Workers</h2><p><b>{len(active)} managed · {len(external)} other workers · '
            f'{settings["limit"]} limit</b> · {e(reason)}</p><p>{used:,} / {budget} tokens spent or reserved over five hours'
            f' · {data.get("free_gb", "—")} GB free</p>']
+    if not active and not external:
+        out.append('<p><b>No workers running</b></p>')
+    for job in active:
+        out.append(f'<p><b>{e(job.get("nickname", job["provider"]))} · {e(job["state"])}</b> · '
+                   f'<a href="#assignment-{e(job["id"])}">{e(job["ticket"])} · {e(job["topic"])}</a>'
+                   f' · {e(job["model"])} · worker-{e(job["id"])}</p>')
+    for session in external.values():
+        out.append(f'<p><b>External worker · {e(status_board.session_name(session))}</b> · '
+                   f'{e(session["id"][:8])} · {e(session.get("doing") or ", ".join(session.get("topics", [])))}</p>')
+    out.append(f'<p><a href="#worker-jobs">{len(queued)} queued</a> · <a href="#sessions">All sessions, including coordinator and advisors</a></p>')
     if live:
         out.append('<div class="worker-settings">')
         for name, label, options in (("limit", "Parallel workers", [0, 1, 2]), ("reserve", "Provider reserve (%)", [10, 20, 30, 40, 50]),
@@ -183,12 +200,12 @@ def panel(board, live):
     out.append(allowances(data, live, now))
     out.append('<section id="worker-jobs"><h2>Assignments</h2>')
     history = sorted([j for j in data["jobs"] if j.get("state") in ("cancelled", "reviewed")], key=lambda j:j["finished"], reverse=True)
-    jobs = [j for j in data["jobs"] if j["state"] in (*status_workers.ACTIVE, "queued", "review")] + history[:10]
+    jobs = active + queued + [j for j in data["jobs"] if j["state"] == "review"] + history[:10]
     if not jobs:
         out.append('<p class="dim">No assignments yet.</p>')
     for job in jobs:
         state = job["state"]
-        out.append(f'<article class="card"><b>{e(job["ticket"])} · {e(job["topic"])}</b> · {e(state)}'
+        out.append(f'<article class="card" id="assignment-{e(job["id"])}"><b>{e(job["ticket"])} · {e(job["topic"])}</b> · {e(state)}'
                    f'<div class="dim">{usage(job, now)}</div>')
         if job.get("branch"):
             out.append(f'<code>{e(job["branch"])}</code>')
