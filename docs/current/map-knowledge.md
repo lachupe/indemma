@@ -25,7 +25,7 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `tools/relief_read.py`, `tools/relief_show.py`, `tools/relief_reading_sides.py` | The relief reading, its pictures, and the readings' side cues for it |
 | `tools/room_scout.py`, `src/runtime/session/zone_scout.gd` | Zone scouting: what a player's walk records for the reading |
 | `tools/found.gd`, `tools/found_gd/steps/found_tool.gd`, `tools/found_refresh.sh` | The found tool and its refresh |
-| `tools/found_gd/layout/found_layer.gd` | `FoundLayer`: found.json's format, matcher, diff, accept and reject |
+| `tools/found_gd/layout/found_layer.gd`, `bake/layout_py/found_review.py`, `bake/layout_py/found_fresh.py` | `FoundLayer` (format, matcher, diff); `found_review.py` (review, accept, reject); `found_fresh.py` (freshness and status) |
 | `tools/found_gd/layout/rule_settings.gd` | `RuleSettings`: the rules' thresholds and word lists from `data/world/rule_settings.json` |
 | `src/shared/map/word_lists.gd`, `data/vocab/room_words.json` | `WordLists`: the drawing's word lists (not a space rule's), compiled once at class load; `src/shared/map/room_words.gd`: a room's one text |
 | `tools/found_gd/layout/space_rules.gd`, `src/map/space_rules_*.gd`, `tools/found_gd/rooms/sky_rule.gd`, `src/shared/map/map_layout.gd`, `tools/found_gd/ground/map_elevation.gd` | The dynamic rules (S, K, L, E) |

@@ -69,6 +69,12 @@ for sha in "${bases[@]}"; do
   done < <(git status --porcelain -- "${watched[@]}")
   since="${since:+$since,}$dir"
 done
+if [[ ${#dry[@]} -eq 0 ]]; then
+  mkdir -p "$work/backup"
+  for kept in "$found" ".found/found.diff.json" ".found/found.run.json"; do
+    [[ -f "$kept" ]] && cp -p "$kept" "$work/backup/$(basename "$kept")"
+  done
+fi
 echo "found_refresh.sh: started $(date +%H:%M:%S); the layers as of ${bases[0]:0:10} ($(cat "$work/${bases[0]:0:10}/base.txt"))"
 ./run.sh --headless --no-header --script tools/found.gd -- --map="$map" --since="$since" "${dry[@]}" refresh
 code=$?
@@ -77,6 +83,16 @@ if [[ $code -eq 0 && ${#dry[@]} -eq 0 ]]; then
   ./run.sh --headless --no-header --script tests/found_equivalence_smoke.gd -- --map="$map"
   code=$?
   echo "found_refresh.sh: stored == computed (tests/found_equivalence_smoke.gd), exit $code"
+  if [[ $code -ne 0 ]]; then
+    for kept in "$found" ".found/found.diff.json" ".found/found.run.json"; do
+      if [[ -f "$work/backup/$(basename "$kept")" ]]; then
+        cp -p "$work/backup/$(basename "$kept")" "$kept"
+      else
+        rm -f "$kept"
+      fi
+    done
+    echo "found_refresh.sh: equivalence check failed; restored $found and .found state" >&2
+  fi
 fi
 [[ $code -eq 0 ]] && ! git diff --quiet -- "$found" && echo "found_refresh.sh: $found changed; commit it by name with the change it follows (git add $found)"
 exit $code

@@ -29,11 +29,32 @@ func tool_decide(words: Array) -> Array:
 	var picked: PackedStringArray = parsed["words"]
 	return [tool.decide(picked[0], picked.slice(1), parsed["options"]), tool]
 
+func tool_loaded(extra: Array = []) -> FoundTool:
+	var tool := FoundTool.new()
+	tool.echo = false
+	var arguments: PackedStringArray = base.duplicate()
+	for word: Variant in extra:
+		arguments.append(str(word))
+	arguments.append("run")
+	var parsed: Dictionary = tool.configure(arguments)
+	tool.load_map(str((parsed["options"] as Dictionary).get("--map", "")))
+	return tool
+
+func tool_status(extra: Array = []) -> Array:
+	var tool := FoundTool.new()
+	tool.echo = false
+	var arguments: PackedStringArray = base.duplicate()
+	for word: Variant in extra:
+		arguments.append(str(word))
+	arguments.append("status")
+	var parsed: Dictionary = tool.configure(arguments)
+	return [tool.status(str((parsed["options"] as Dictionary).get("--map", ""))), tool]
+
 func refresh_made_with(found_path: String, names: Array[String], layers: String, since: String, placements: String = "") -> Dictionary:
 	var errors: Array[String] = []
 	var found: Dictionary = FoundLayer.read(found_path, errors)
 	var made: Dictionary = (found["found"] as Dictionary)["layers"]
-	made[FoundLayer.PLACEMENTS] = placements if not placements.is_empty() else (tool_run(["status"])[1] as FoundTool).base_placements(since, names)
+	made[FoundLayer.PLACEMENTS] = placements if not placements.is_empty() else tool_loaded().base_placements(since, names)
 	made[FoundLayer.PLACEMENT_LAYERS] = names
 	check(FoundLayer.write(found_path, found) == OK, "found.json is stamped with %s" % [names])
 	return tool_run(["refresh", "--since=" + since, "--dry-run", layers])[0]
@@ -204,7 +225,9 @@ func run() -> void:
 	check(OverlayIO.same(stored_sky, next_sky), "the sky accepted is the rule's: %s, %s" % [stored_sky, next_sky])
 
 	answer = tool_run(["status"])[0]
-	check(answer["code"] == FoundTool.DONE and str(answer["out"]).contains("fresh"), "status says fresh: %s %s" % [answer["out"], answer["err"]])
+	check(answer["code"] == FoundTool.USAGE and str(answer["err"]).contains("found status moved"), "status CLI points to Python: %s %s" % [answer["out"], answer["err"]])
+	answer = tool_status()[0]
+	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("bake"), "status refuses before bake-input: %s %s" % [answer["out"], answer["err"]])
 	check(tool_run(["run", "--steps=1-7"])[0]["code"] == FoundTool.REFUSED, "a step past 6 is refused")
 	var out_path: String = dir + "/rooms.json"
 	answer = tool_run(["bake-input", "--out=" + out_path])[0]
@@ -220,6 +243,8 @@ func run() -> void:
 		str(FoundLayer.read(found_path, errors).get("bake", {})).left(200)])
 	answer = tool_run(["bake-input"])[0]
 	check(answer["code"] == FoundTool.DONE, "bake-input writes the section: %s %s" % [answer["out"], answer["err"]])
+	answer = tool_status()[0]
+	check(answer["code"] == FoundTool.DONE and str(answer["out"]).contains("fresh"), "status says fresh after bake-input: %s %s" % [answer["out"], answer["err"]])
 	found = FoundLayer.read(found_path, errors)
 	var section: Dictionary = found["bake"]
 	var made_with: String = str(found["found"]["layers"]["layout_inputs"])
@@ -312,7 +337,7 @@ func refresh_leg(map_path: String) -> void:
 	check(tool_decide(["accept", "--all"])[0]["code"] == FoundTool.DONE and tool_run(["bake-input"])[0]["code"] == FoundTool.DONE,
 		"a found.json of the refresh's own is made")
 	AtomicFile.write_text(since + "/refresh_spaces.json", empty_layer)
-	var reader: FoundTool = tool_run(["status"])[1]
+	var reader: FoundTool = tool_loaded()
 	var both: Dictionary = {}
 	for id: Variant in reader.catalogue.rooms:
 		var stable: String = OverlayKeys.stable_key(reader.catalogue, str(id))
@@ -365,7 +390,7 @@ func refresh_leg(map_path: String) -> void:
 		"and names the hand's entry that explains what it took: %s" % [answer["out"]])
 	found = FoundLayer.read(found_path, errors)
 	check(str((found["bake"] as Dictionary).get("layers", "")) == str(found["found"]["layers"]["layout_inputs"])
-		and str(found["found"]["layers"]["placements"]) == FoundLayer.placement_inputs((tool_run(["status"])[1] as FoundTool).overlay.data),
+		and str(found["found"]["layers"]["placements"]) == FoundLayer.placement_inputs(tool_loaded().overlay.data),
 		"the header is the layers' and the bake's section is stamped with it")
 	check(FoundLayer.placements_made(found)["layers"] == ["refresh_spaces.json"], "the header names the layers its placements hash covered: %s" % [FoundLayer.placements_made(found)["layers"]])
 	bytes = FileAccess.get_file_as_string(found_path)
@@ -389,8 +414,8 @@ func refresh_leg(map_path: String) -> void:
 	var extra_text: String = OverlayIO.layout(extra)
 	check(AtomicFile.write_text(extra_path, extra_text) == OK and AtomicFile.write_text(since + "/refresh_extra.json", extra_text) == OK,
 		"an older list of the layers has a second layer in it")
-	var older: FoundTool = tool_run(["status", "--layers=%s,%s" % [layer_path, extra_path]])[1]
-	var now_list: FoundTool = tool_run(["status"])[1]
+	var older: FoundTool = tool_loaded(["--layers=%s,%s" % [layer_path, extra_path]])
+	var now_list: FoundTool = tool_loaded()
 	var older_said: String = FoundLayer.placement_inputs(older.overlay.data)
 	var older_names: Array[String] = []
 	for path: String in older.layer_paths:
@@ -411,7 +436,7 @@ func refresh_leg(map_path: String) -> void:
 	answer = refresh_made_with(found_path, swapped, wider, since)
 	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("(the list) order (wide)"),
 		"the same layers in another order are one wide change: %s" % [answer["out"]])
-	var with_extra: String = (tool_run(["status"])[1] as FoundTool).base_placements(since, listed_two)
+	var with_extra: String = tool_loaded().base_placements(since, listed_two)
 	DirAccess.remove_absolute(since + "/refresh_extra.json")
 	answer = refresh_made_with(found_path, listed_two, narrower, since, with_extra)
 	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("are not those") and str(answer["out"]).contains("lacks: refresh_extra.json"),

@@ -7,6 +7,7 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 from bake.layout_py import found_fresh, found_review
 from bake.shared import found_layer
@@ -183,6 +184,62 @@ class Decide(unittest.TestCase):
         self.assertEqual(after, before)
         done = found_review.read_found(self.found)
         self.assertEqual(done["facts"]["maze"], ["mm:3", "mm:5"])
+
+    def test_commit_failure_rolls_back_all_four_files(self):
+        diff_path = os.path.join(self.work, "found.diff.json")
+        record_path = os.path.join(self.work, "found.run.json")
+        tx_path = os.path.join(self.work, found_review.TX_FILE)
+        watched = (self.spaces, self.found, diff_path, record_path)
+        before = {path: self.read(path) for path in watched}
+        real_replace = os.replace
+        commits = [0]
+
+        def flaky_replace(src, dst):
+            if dst in watched and src.endswith(".part"):
+                commits[0] += 1
+                if commits[0] == 3:
+                    raise OSError("simulated mid-commit failure")
+            return real_replace(src, dst)
+
+        with mock.patch.object(found_review.os, "replace", side_effect=flaky_replace):
+            with self.assertRaises(OSError):
+                self.decide("reject", [1, 2, 3], why="rollback test")
+        for path in watched:
+            self.assertEqual(self.read(path), before[path], path)
+            self.assertFalse(os.path.exists(path + ".part"), path + ".part")
+            self.assertFalse(os.path.exists(path + ".bak"), path + ".bak")
+        self.assertFalse(os.path.exists(tx_path))
+
+    def test_recover_tx_restores_interrupted_commit_on_next_review(self):
+        diff_path = os.path.join(self.work, "found.diff.json")
+        record_path = os.path.join(self.work, "found.run.json")
+        tx_path = os.path.join(self.work, found_review.TX_FILE)
+        new_path = os.path.join(self.work, "new_target.json")
+        before_found = self.read(self.found)
+        before_diff = self.read(diff_path)
+        shutil.copyfile(self.found, self.found + ".bak")
+        shutil.copyfile(diff_path, diff_path + ".bak")
+        with open(self.found, "w", encoding="utf-8") as handle:
+            handle.write("{corrupt")
+        with open(diff_path, "w", encoding="utf-8") as handle:
+            handle.write("[]\n")
+        with open(new_path, "w", encoding="utf-8") as handle:
+            handle.write("{}\n")
+        manifest = [
+            {"path": self.found, "bak": self.found + ".bak", "existed": True},
+            {"path": diff_path, "bak": diff_path + ".bak", "existed": True},
+            {"path": record_path, "bak": "", "existed": True},
+            {"path": new_path, "bak": "", "existed": False},
+        ]
+        found_review.write_text(tx_path, json.dumps(manifest))
+        out = found_review.review(self.found, self.work, {})
+        self.assertIn("open entries", out)
+        self.assertEqual(self.read(self.found), before_found)
+        self.assertEqual(self.read(diff_path), before_diff)
+        self.assertFalse(os.path.exists(new_path))
+        self.assertFalse(os.path.exists(tx_path))
+        self.assertFalse(os.path.exists(self.found + ".bak"))
+        self.assertFalse(os.path.exists(diff_path + ".bak"))
 
 
 if __name__ == "__main__":

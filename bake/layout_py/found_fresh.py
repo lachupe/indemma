@@ -43,11 +43,11 @@ class StaleAuthoring(RuntimeError):
     pass
 
 
-def current_stamps(map_path, project=PROJECT):
+def current_stamps(map_path, project=PROJECT, layer_paths=None):
     """{"rules", "rule_inputs", "layout_inputs"}: the code's rules hash and the shipped layers' fingerprints now, as found.gd stamps them."""
     catalogue = map_catalogue.Catalogue(project)
     catalogue.load_map(map_path)
-    data = overlay_load.load_files(catalogue, project).props["data"]
+    data = overlay_load.load_files(catalogue, project, layers=layer_paths).props["data"]
     return {"rules": rule_settings.stamp(rule_settings.load_file(project), project),
             "rule_inputs": space_rules_load.fingerprint_of(data),
             "layout_inputs": room_positions.inputs_fingerprint(data)}
@@ -143,7 +143,7 @@ def stale_reason(found_path, work_dir):
     if not isinstance(record, dict):
         return "the record of the last run does not read: run again"
     against = project_path(str(record.get("found", "")))
-    if os.path.abspath(against) != os.path.abspath(found_path):
+    if os.path.realpath(against) != os.path.realpath(found_path):
         return "the last run was made against %s, not %s: run again" % (record.get("found", ""), found_path)
     if str(record.get("md5", "")) != file_md5(found_path):
         return "%s changed since the last run: run again" % found_path
@@ -175,7 +175,7 @@ def diff_line(found_path, work_dir):
     return diff_status(found_path, work_dir)[0]
 
 
-def status(map_path, found_path=FOUND_PATH, work_dir=WORK_DIR, allow_open=True):
+def status(map_path, found_path=FOUND_PATH, work_dir=WORK_DIR, allow_open=True, layer_paths=None):
     """(exit code, lines): found.json's header and counts, fresh for `map_path` or why not (check_found()), the last run's diff.
     0 fresh; 1 missing, stale, or (with allow_open=False) open/unreadable diff entries."""
     lines = []
@@ -191,7 +191,8 @@ def status(map_path, found_path=FOUND_PATH, work_dir=WORK_DIR, allow_open=True):
         found_path, top.get("made", "?"), top.get("tool", "?"), top.get("steps", "?"), len(found.get("spaces") or {}),
         len((found.get("facts") or {}).get("sky") or {}), len(found.get("retired") or []), len(found.get("held") or {})))
     try:
-        check_found(found_path, current_stamps(map_path))
+        stamps = current_stamps(map_path) if layer_paths is None else current_stamps(map_path, layer_paths=layer_paths)
+        check_found(found_path, stamps)
         lines.append("against %s: fresh" % map_path)
     except StaleAuthoring as error:
         lines.append("against %s: stale: %s" % (map_path, error))
@@ -208,6 +209,7 @@ def main(argv=None):
     parser.add_argument("--map", default=None)
     parser.add_argument("--found", default=FOUND_PATH)
     parser.add_argument("--sides", default=SIDES_PATH)
+    parser.add_argument("--layers", default=None)
     parser.add_argument("--status", action="store_true", help="the found tool's status: found.json's header, fresh or why not, the last run's diff")
     parser.add_argument("--no-open", action="store_true", help="with --status, exit 1 when the last run's diff holds open or unreadable entries")
     parser.add_argument("--authoring-paths", action="store_true", help="print the paths whose change triggers an authoring refresh, one a line")
@@ -217,7 +219,8 @@ def main(argv=None):
         print("\n".join(authoring_paths()))
         return 0
     if args.status:
-        code, lines = status(args.map or paths.map_path(), args.found, args.dir, allow_open=not args.no_open)
+        layer_paths = [p for p in args.layers.split(",") if p] if args.layers else None
+        code, lines = status(args.map or paths.map_path(), args.found, args.dir, allow_open=not args.no_open, layer_paths=layer_paths)
         print("\n".join(lines))
         return code
     try:
