@@ -215,6 +215,22 @@ class Commands(unittest.TestCase):
         self.assertIn("open questions: 0", printed)
         self.assertLess(printed.index("Ship today?"), printed.index("Publish after the build"))
 
+    def test_a_session_closes_a_question_the_user_decided_elsewhere(self):
+        asked = self.run_as("s-tools", "ask", "--to=user", "--options=Keep|Drop", "Keep the brush doors?")
+        ident = asked.stdout.split()[2]
+        self.assertNotEqual(self.run_as("s-other", "answer", ident, "Keep").returncode, 0)
+        relayed = self.run_as("s-other", "decided", ident, "The user in chat: 'Keep them as they are'")
+        self.assertEqual(relayed.returncode, 0, relayed.stderr)
+        messages = status_messages.Messages(status_store.read_events(self.store))
+        self.assertEqual(messages.open_questions(), [])
+        answer = messages.by_id[ident]["answer"]
+        self.assertTrue(answer["relayed"])
+        self.assertEqual(answer["to"], "s-tools")
+        self.assertNotIn("Keep the brush doors?", self.run_as("", "inbox").stdout)
+        self.assertNotEqual(self.run_as("s-other", "decided", ident, "again").returncode, 0)
+        said = self.run_as("s-tools", "ask", "--to=Sounds", "A peer question?")
+        self.assertNotEqual(self.run_as("s-other", "decided", said.stdout.split()[2], "no").returncode, 0)
+
     def test_the_user_cannot_receive_or_answer_their_own_question(self):
         said = self.run_as("", "say", "--to=all", "My broadcast")
         asked = self.run_as("", "ask", "--to=all", "My question?")
