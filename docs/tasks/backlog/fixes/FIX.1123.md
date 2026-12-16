@@ -34,6 +34,10 @@ The prop registry and rr‑7 distinguish hanging formations from floor stalagmit
 |---|---|
 | 17155 `mm:17155` Half-flooded Cavern | rr‑7 `p0` describes stalactites overhead. **Sky request for the found-layer owner**. `SHALLOW` currently gives open sky, but the description gives a ceiling inside a dark grotto. Record underground sky. |
 | 99390 `mume:14255637` A Dark and Muddy Culvert | rr‑7 `p0` describes stalactites hanging from roof-stones. **Sky request for the found-layer owner**. `SHALLOW` currently gives open sky for a stone-vaulted passage under the East Road. Record covered sky. |
+| 116024 `mume:9616090` A Damp Cave | **Sky request for the found-layer owner** (review of fix/1118-crystals-1216). `CAVERN` with a recorded open sky; a damp cave reads covered. Record underground sky. Its GUILD banner set is the same either way. |
+| 119741 `mume:5567340` A Huge Mailbox | **Sky request for the found-layer owner** (same review). `INDOORS` with a recorded open sky; reads covered. Record roofed sky. |
+| 1635 `mume:16159699` Warriors' Guild | **Sky request for the found-layer owner** (same review). `CITY` with a recorded open sky; the reviewer reads the guild as covered, so the flag set's outdoor `target` replaces `training_dummy`. Check the words and record roofed sky if covered. |
+| 21985 `mume:1324557` A Small Forge | **Sky request for the found-layer owner** (same review). `CITY` with a recorded open sky; reads covered, so the weapon shop takes the outdoor set. Record roofed sky. |
 | 260 `mume:578063` The Nan Duin | rr‑7 `f8` gets `place=far` for the holes in the cliff south of the river. |
 | 516 `mume:5204677` Worn Trail | rr‑7 `f6` gets `place=far` for mining in the surrounding foothills. |
 | 519 `mume:13918510` Worn Trail | rr‑7 `f6` gets `place=far` for signs of mining in the hills to the north. |
@@ -218,4 +222,8 @@ Done on main's bake/props/ (see FIX.1118's slice): `Baker.placement_allowed`, on
 flag sets by the roof answer, the bank tally after the cap and the seen-beyond drop, the four tree word rules without
 `indoor: false`, facts rows prop.sky and prop.water. Left open here: hanging vs floor formations (registry and the stalagmites
 word rules), the rr-7 corrections (`place=far` mineworks, reader.corrections), the `landmark` designation for the ford, and the
-two sky requests (17155, 99390) for the found-layer owner.
+six sky requests for the found-layer owner (17155, 99390, 116024, 119741, 1635, 21985; table above).
+
+Count on today's map (corrects the "about ten" of the first hand-over report): 23 rooms with a game flag set change their roof answer
+(terrain list to recorded sky or hand roof, all covered to open); 15 of them switch from the indoor to the outdoor furniture set, the
+other 8 have one set for both (herbs, trough and hay, banner, mailbox).
