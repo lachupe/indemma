@@ -37,12 +37,13 @@ def word(kind, side='', rule='r', evidence='x', appearance=''):
 
 
 def bake(props=(), features=(), exits=None, words=(), doors=(), open_=('east',), desc=DESC, read=True, reg=None,
-         hand=None, terrain='FIELD', variant=-1, room=None, rr7_items=None, contents=None):
+         hand=None, terrain='FIELD', variant=-1, room=None, rr7_items=None, contents=None, sets=None, rules=None):
     mm = {1: dict({'name': 'Room', 'desc': desc, 'contents': '', 'terrain': terrain}, **(room or {}))}
     reading = {'props': list(props), 'features': list(features), 'exits': exits or {}}
     dump = {1: {'words': list(words), 'tally': {}, 'variant': variant, 'today': [], 'doors': list(doors), 'open': list(open_)}}
-    rooms, report, baked = pb.plan(mm, {1: 'mume:1'}, {'mume:1': reading} if read else {}, dump, reg or REG, RULES, hand,
-                                   sets=SETS, rr7={'mume:1': rr7_items} if rr7_items else None, contents=contents)
+    rooms, report, baked = pb.plan(mm, {1: 'mume:1'}, {'mume:1': reading} if read else {}, dump, reg or REG, rules or RULES, hand,
+                                   sets=SETS if sets is None else sets,
+                                   rr7={'mume:1': rr7_items} if rr7_items else None, contents=contents)
     return rooms['mume:1'], report, baked[1]
 
 
@@ -142,6 +143,20 @@ class FlagSets(unittest.TestCase):
         entry, _, _ = bake(room={'mob': ['SHOP']}, terrain='FIELD', desc='A market.')
         self.assertEqual(names(entry), ['stall', 'crate'])
 
+    def test_shop_flag_uses_the_rooms_sky_for_its_furniture(self):
+        for terrain, sky, expected in (('CITY', 'open', 'stall'), ('INDOORS', 'open', 'stall'),
+                                       ('FIELD', 'roofed', 'counter'), ('ROAD', 'underground', 'counter')):
+            with self.subTest(terrain=terrain, sky=sky):
+                entry, _, _ = bake(room={'mob': ['SHOP'], 'sky': sky}, terrain=terrain, desc='A market.')
+                self.assertEqual(names(entry)[0], expected)
+
+    def test_a_hand_layers_roof_takes_the_indoor_set(self):
+        sets = {'mob:SHOP': {'indoor': ['counter'], 'outdoor': ['stall']}}
+        entry, _, _ = bake(room={'mob': ['SHOP'], 'sky': 'open'}, desc='A market.', sets=sets)
+        self.assertEqual(names(entry), ['stall'])
+        entry, _, _ = bake(room={'mob': ['SHOP'], 'sky': 'open'}, desc='A market.', sets=sets, hand={'mume:1': {'roofed': True}})
+        self.assertEqual(names(entry), ['counter'])
+
     def test_the_choice_is_stable_per_room(self):
         spec = {'indoor': [['a', 'b', 'c', 'd']]}
         self.assertEqual(pfs.set_kinds(spec, True, 'mume:1', 'mob:X'), pfs.set_kinds(spec, True, 'mume:1', 'mob:X'))
@@ -175,7 +190,7 @@ class FlagSets(unittest.TestCase):
         self.assertEqual(names(entry), [])
 
     def test_a_guild_banner_keeps_its_look(self):
-        entry, _, _ = bake(room={'mob': ['GUILD', 'MAGE_GUILD']}, terrain='CITY', desc='A guild.')
+        entry, _, _ = bake(room={'mob': ['GUILD', 'MAGE_GUILD'], 'sky': 'roofed'}, terrain='CITY', desc='A guild.')
         self.assertEqual(names(entry), ['guild_banner:mage', 'shelf', 'lectern'])
 
     def test_a_room_no_reading_covers_gets_no_props(self):
@@ -779,6 +794,114 @@ class ContentsSource(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class UnderItsSky(unittest.TestCase):
+    """FIX.1118 (the user at 113543 Rocky Hills: "crystals??"): small crystal clusters need a roof or rock over them, and trees and
+    boats afloat an open sky, by the room's one roof answer (its recorded sky or a hand layer's roof)."""
+    DESC = 'Small colourless crystals glitter inside the broken rocks.'
+    SMALL = {'kind': 'crystals', 'material': 'crystal', 'make': 'natural', 'size': 'small', 'state': 'whole', 'n': 0,
+             'place': 'unknown', 'fixed': 'fixed', 'verdict': 'right', 'note': ''}
+
+    def crystals(self, **room):
+        terrain = room.pop('terrain', 'HILLS')
+        return bake(props=[prop('crystals', 'Small colourless crystals')], desc=self.DESC, terrain=terrain, room=room,
+                    rr7_items={'p0': self.SMALL})
+
+    def test_small_crystals_under_an_open_sky_are_left_out(self):
+        entry, report, _ = self.crystals()
+        self.assertEqual(names(entry), [])
+        self.assertEqual(report['outcomes, reading props'], {'decided:placement': 1})
+        self.assertEqual(report[pb.SKY_REPORT], {'crystals': 1})
+
+    def test_small_crystals_under_rock_or_a_roof_stand_whatever_the_terrain(self):
+        for terrain in ('CAVERN', 'UNDERWATER', 'SHALLOW', 'ROAD', 'CITY'):
+            for sky in ('underground', 'roofed'):
+                entry, _, _ = self.crystals(terrain=terrain, sky=sky)
+                self.assertEqual([pb.kind_of(n) for n in names(entry)], ['crystals'], (terrain, sky))
+
+    def test_small_crystals_under_a_hand_layers_roof_stand(self):
+        entry, _, _ = bake(props=[prop('crystals', 'Small colourless crystals')], desc=self.DESC, terrain='HILLS',
+                           rr7_items={'p0': self.SMALL}, hand={'mume:1': {'roofed': True}})
+        self.assertEqual([pb.kind_of(n) for n in names(entry)], ['crystals'])
+
+    def test_a_refused_crystal_cluster_does_not_shadow_a_large_one(self):
+        desc = self.DESC + ' Large crystals frame a fissure.'
+        props = [prop('crystals', self.DESC), prop('crystals', 'Large crystals frame a fissure')]
+        for order, readings in ((props, {'p0': self.SMALL, 'p1': dict(self.SMALL, size='large')}),
+                                (props[::-1], {'p0': dict(self.SMALL, size='large'), 'p1': self.SMALL})):
+            entry, report, _ = bake(props=order, desc=desc, rr7_items=readings)
+            crystal, = entry['baked_props']
+            self.assertEqual(crystal['size'], 'large')
+            self.assertNotIn('also', crystal)
+            self.assertEqual(report['outcomes, reading props'], {'decided:placement': 1, 'drawn:props': 1})
+
+    def test_crystals_of_no_stated_size_stand_under_an_open_sky(self):
+        entry, _, _ = bake(props=[prop('crystals', 'a garden made of crystal')], desc='A garden made of crystal shines here.',
+                           terrain='CITY')
+        self.assertEqual([pb.kind_of(n) for n in names(entry)], ['crystals'])
+
+    def test_a_hand_roof_keeps_a_tree_out(self):
+        desc = 'A great oak tree grows here.'
+        entry, report, _ = bake(props=[prop('tree', desc)], desc=desc, hand={'mume:1': {'roofed': True}})
+        self.assertEqual(names(entry), [])
+        self.assertEqual(report[pb.SKY_REPORT], {'tree': 1})
+
+
+class PlacementAtEveryPath(unittest.TestCase):
+    """Every path that places an item (reading prop, feature row, exit kind, flag set, word rule, contents line) asks the one gate,
+    Baker.placement_allowed, before the item can merge with or suppress another."""
+
+    def test_each_path_applies_sky_and_water_placement(self):
+        cases = (
+            ('tree', 'An oak tree grows here.', {'sky': 'open'}, {'sky': 'roofed'}, pb.SKY_REPORT),
+            ('boat_afloat', 'A small boat is here.', {'terrain': 'WATER'}, {'terrain': 'WATER', 'sky': 'roofed'},
+             pb.SKY_REPORT),
+            ('boat_afloat', 'A small boat is here.', {'terrain': 'WATER'}, {'terrain': 'UNDERWATER', 'sky': 'open'},
+             pb.WATER_GUARD[0]),
+            ('tree', 'An oak tree grows here.', {'terrain': 'WATER'}, {'terrain': 'UNDERWATER'}, pb.WATER_GUARD[0]),
+        )
+        for kind, desc, allowed, refused, report_key in cases:
+            reading = RowsReread.said(kind)
+            reg = dict(ON, **{'exit:test': {'decision': 'alias', 'to': kind}})
+            paths = {
+                'reading prop': ({'props': [prop(kind, desc)], 'rr7_items': {'p0': reading}}, 'reading props'),
+                'feature row': ({'features': [['built', 'structures', kind, 'stated', desc]],
+                                 'rr7_items': {'f0': reading}}, 'feature rows'),
+                'exit kind': ({'exits': {'east': {'kind': ['test', 'stated', desc]}}, 'reg': reg}, 'exit kinds'),
+                'flag': ({'sets': {'mob:TEST': {'kinds': [kind]}}}, ''),
+                'words': ({'words': [word(kind)], 'reg': ON}, ''),
+                'contents': ({'contents': {'lines': {desc: ['fixture', kind, kind]}, 'kinds': {}}}, ''),
+            }
+            for path, (options, category) in paths.items():
+                with self.subTest(kind=kind, path=path, report=report_key):
+                    entry, _, _ = bake(desc=desc, room={'contents': desc, 'mob': ['TEST'], **allowed}, **options)
+                    self.assertEqual([pb.kind_of(n) for n in names(entry)], [kind])
+                    entry, report, _ = bake(desc=desc, room={'contents': desc, 'mob': ['TEST'], **refused}, **options)
+                    self.assertEqual(names(entry), [])
+                    self.assertEqual(report[report_key], {kind: 1})
+                    if category:
+                        self.assertEqual(report['outcomes, ' + category], {'decided:placement': 1})
+                    self.assertEqual(report['flag sets: rooms given items, by flag'], {})
+                    self.assertEqual(report['flag sets: items added, by flag and kind'], {})
+                    self.assertEqual(report['contents source: items added by fill_contents, by kind'], {})
+                    self.assertEqual(report['words: items kept in read rooms (words_fill), by kind'], {})
+
+    def test_a_refused_flag_item_does_not_suppress_a_later_set(self):
+        sets = {'mob:TEST': {'kinds': ['tree']},
+                'mob:OTHER': {'kinds': ['stall'], 'unless': ['tree']}}
+        entry, _, _ = bake(sets=sets, room={'mob': ['TEST', 'OTHER'], 'sky': 'roofed'})
+        self.assertEqual(names(entry), ['stall'])
+
+    def test_only_items_that_survive_placement_and_the_cap_count_on_the_bank(self):
+        tree = 'An oak tree grows here.'
+        for terrain in ('WATER', 'RAPIDS'):
+            for roofed, limit, expected in ((False, 1, {'tree': 1}), (True, 1, {}), (False, 0, {})):
+                with self.subTest(terrain=terrain, roofed=roofed, limit=limit):
+                    rules = dict(RULES, limits=dict(RULES['limits'], max_props=limit))
+                    hand = {'mume:1': {'roofed': roofed}}
+                    _, report, _ = bake(props=[prop('tree', tree)], desc=tree, terrain=terrain, hand=hand, rules=rules)
+                    self.assertEqual(report[pb.WATER_GUARD[1]], expected)
 
 
 class RowsReread(unittest.TestCase):

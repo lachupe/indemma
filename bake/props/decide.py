@@ -46,7 +46,7 @@ from bake.props.drawn import drawn_building
 from bake.props import contents as pc
 from bake.props.where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm, where_of  # noqa: F401
 from bake.props.looks import corpse_look, y13_look  # noqa: F401
-from bake.props.water import BANKED_TERRAIN, UNDER_WATER_TERRAIN, WATER_GUARD
+from bake.props.water import BANKED_TERRAIN, ON_WATER, UNDER_WATER_TERRAIN, WATER_GUARD
 from bake.side_pieces import town_houses
 from bake.shared import count_bands
 from bake.room_rules import model_pool
@@ -217,7 +217,6 @@ STONE_WORDS = re.compile(r'\b(?:stones?|stone-built|stonework|rock)\b')
 LEAN_WORDS = re.compile(r'\b(?:lean-?tos?|of (?:branches|sticks|boughs|hides|skins))\b')
 SEVERAL = re.compile(r'\b(?:huts|hovels|shacks|sheds|cabins|cottages|shanties|houses|dwellings|buildings|structures|barns|stables|'
                      r'bunkers|lean-?tos)\b')
-ON_WATER = {'UNDERWATER', 'WATER', 'RAPIDS'}
 SIDE_EXIT = vocab.letters(4)
 LANDMARK_PLACES = ('middle', 'quadrant')
 EXIT_WORD = vocab.names()
@@ -445,7 +444,9 @@ def kind_of(name):
     return str(name).split('@')[0].split(':')[0]
 
 
-UNDER_A_ROOF_NOT = {'tree'}
+UNDER_A_ROOF_NOT = {'tree', 'boat_afloat'}
+SKY_REFUSED = 'placement', 'not under its sky'
+SKY_REPORT = 'left out under a sky they do not stand under, by kind'
 
 
 RACK_WORDS = {'bow_rack': re.compile(r'\b(?:bows?|quivers?|arrows?)\b'),
@@ -575,6 +576,7 @@ class Baker:
 
     def reset_counts(self):
         self.contents_filled = collections.Counter()
+        self.sky_dropped = collections.Counter()
         self.reread = collections.defaultdict(collections.Counter)
         self.flag_items = collections.Counter()
         self.flag_rooms = collections.Counter()
@@ -621,9 +623,10 @@ class Baker:
         reading = self.readings.get(key)
         room = self.mm[i]
         seen = self.hand.get(key, {})
+        roofed = room_sky.covered(room_sky.of_room(room)) or bool(seen.get('roofed'))
         contents_lines = list(pc.eligible_lines(room.get('contents') or '', self.contents['lines'], self.contents.get('also_props', ())))
         ctx = {'key': key, 'i': i, 'room': room, 'reading': reading or {}, 'seen': seen, 'answer': answer,
-               'doors': set(answer.get('doors', ())), 'open': set(answer.get('open', ())), 'r': r,
+               'doors': set(answer.get('doors', ())), 'open': set(answer.get('open', ())), 'r': r, 'roofed': roofed,
                'words': norm(' '.join([room.get('desc', ''), *contents_lines])), 'contents_lines': contents_lines,
                'word_sides': {w['kind']: w['side'] for w in answer.get('words', ()) if w.get('side')},
                'doorway_tally': any(k.startswith('doorway:') and not k.endswith('on its side') for k in answer.get('tally', {}))}
@@ -647,6 +650,9 @@ class Baker:
         self.fill_words(ctx, reading is not None)
         pc.fill(self, ctx, reading is not None, kind_of, item_name)
         self.cap(r, self.regions.get(i, ''))
+        self.flag_rooms.update({it['rule'] for it in r.items if it['origin'] == 'flag'})
+        if room.get('terrain') in BANKED_TERRAIN:
+            self.water_guard[WATER_GUARD[1]].update(kind_of(it['prop']) for it in r.items if kind_of(it['prop']) in self.on_land)
         for category, regkey, name in r.records:
             self.outcomes[category][name] += 1
             self.by_kind[regkey][name] += 1
@@ -715,10 +721,6 @@ class Baker:
         if unwritten:
             decide('placement')
             return
-        if kind in self.on_land and room.get('terrain') in UNDER_WATER_TERRAIN:
-            self.water_guard[WATER_GUARD[0]][kind] += 1
-            decide('placement')
-            return
         if category == 'prop' and not said and \
                 not named(kind, words[max(0, near_at - NEAR):near_at + len(norm(quote)) + NEAR], self.aliases):
             self.skipped_guard[kind] += 1
@@ -732,11 +734,11 @@ class Baker:
                 self.huts['skipped'].append({'key': ctx['key'], 'name': room.get('name', ''), 'kind': kind, 'quote': quote,
                                              'reason': hut['skip']})
                 return
-        if kind in UNDER_A_ROOF_NOT and (room_sky.covered(room_sky.of_room(room)) or seen.get('roofed')):
-            decide('placement')
-            return
         if seen.get('add') or seen.get('props') or kind in seen.get('suppress', ()):
             decide('hand')
+            return
+        fields = item_fields(p)
+        if not self.placement_allowed(ctx, kind, fields.get('size'), record=at):
             return
         doorway = builder == 'opening'
         if doorway:
@@ -786,7 +788,7 @@ class Baker:
             raise BakeError('%s: a %s with no side (a way-only kind hangs in its gateway: gateway())' % (ctx['key'], kind))
         item = {'prop': item_name(kind, look, suffix), 'origin': 'reading', 'builder': builder,
                 'source': category, 'evidence': evidence, '_at': at}
-        item.update(item_fields(p))
+        item.update(fields)
         counted(item, p)
         if hut and hut.get('one'):
             item.pop('amount', None)
@@ -794,8 +796,6 @@ class Baker:
                 item['n'] = 1
         if said or p.get('_fields'):
             item['evidence'] += ' [rr-7%s]' % (': ' + kind if moved else '')
-        if kind in self.on_land and room.get('terrain') in BANKED_TERRAIN:
-            self.water_guard[WATER_GUARD[1]][kind] += 1
         self.where_how[how] += 1
         r.items.append(item)
         r.records[at][2] = outcome('drawn:' + builder)
@@ -842,12 +842,14 @@ class Baker:
                         break
         for i, it, t in drops:
             r = baked[i]
-            r.items.remove(it)
-            category, regkey, name = r.records[it['_at']]
-            r.records[it['_at']][2] = outcome('decided:placement')
-            for counter in (self.outcomes[category], self.by_kind[regkey]):
-                counter[name] -= 1
-                counter['decided:placement'] += 1
+            if '_at' in it:
+                category, regkey, name = r.records[it['_at']]
+                for counter in (self.outcomes[category], self.by_kind[regkey]):
+                    counter[name] -= 1
+                    counter['decided:placement'] += 1
+            self.drop(r, it, ('placement', 'seen through a way'))
+            if self.mm[i].get('terrain') in BANKED_TERRAIN and kind_of(it['prop']) in self.on_land:
+                self.water_guard[WATER_GUARD[1]][kind_of(it['prop'])] -= 1
             self.items_by[(it['origin'], it['source'], it['builder'])] -= 1
             self.beyond.append({'key': self.keys[i], 'name': self.mm[i].get('name', ''), 'prop': it['prop'], 'there': self.keys[t]})
             rooms[self.keys[i]]['baked_props'] = [{k: v for k, v in x.items() if not k.startswith('_')} for x in r.items]
@@ -878,6 +880,8 @@ class Baker:
                 self.words['dropped'][(kind, 'words_fill is false for the kind in a read room')] += 1
                 r.dropped.append((kind, 'words_fill false'))
                 continue
+            if not self.placement_allowed(ctx, kind):
+                continue
             if self.rekinded(ctx, w):
                 self.words['rekinded'][kind] += 1
                 r.dropped.append((kind, 're-kinded by the reading'))
@@ -894,17 +898,20 @@ class Baker:
         have = {kind_of(it['prop']) for it in r.items}
         owned = 'a room with no reading gets no props (Q3)' if not read else \
             'a hand layer owns the room' if seen.get('add') or seen.get('props') else ''
-        adds, skipped = pfs.room_sets(self.sets, room, ctx['key'], have, seen.get('suppress', ()), owned,
-                                      bool(seen.get('roofed')))
-        self.flag_skipped.update(skipped)
-        for flag, kind, look in adds:
+
+        def place(flag, kind, look):
             row = self.row_of(kind)
             if row['decision'] != 'draw' or kind not in self.kinds:
                 raise BakeError('flag set %s names %r, which is not a drawn kind' % (flag, kind))
+            if not self.placement_allowed(ctx, kind):
+                return False
             self.flag_items[(flag, kind)] += 1
             r.items.append({'prop': item_name(kind, look, ''), 'origin': 'flag', 'builder': row['builder'],
                             'source': 'flag', 'rule': flag, 'evidence': pfs.evidence(flag)})
-        self.flag_rooms.update({flag for flag, _, _ in adds})
+            return True
+
+        self.flag_skipped.update(pfs.room_sets(self.sets, room, ctx['key'], have, place,
+                                               seen.get('suppress', ()), owned, ctx['roofed']))
 
     def rekinded(self, ctx, w):
         """The reading names the words' evidence as another kind (a reader's boulder at the words' "stone")."""
@@ -924,17 +931,40 @@ class Baker:
         away = [it for it in r.items if region not in self.kinds.get(kind_of(it['prop']), {}).get('regions', [region])]
         counted_items = [it for it in r.items if it['builder'] != 'opening' and it not in away]
         for it in away + counted_items[self.max_props:]:
-            r.items.remove(it)
-            why = ('placement', 'not in its regions') if it in away else ('over_limit', 'over max_props')
-            if '_at' in it:
-                r.records[it['_at']][2] = outcome('decided:' + why[0])
-            else:
-                self.words['dropped'][(kind_of(it['prop']), why[1])] += 1
-                r.dropped.append((kind_of(it['prop']), why[1]))
-                if it['origin'] == 'flag':
-                    self.flag_items[(it['rule'], kind_of(it['prop']))] -= 1
-                else:
-                    self.words['filled'][kind_of(it['prop'])] -= 1
+            self.drop(r, it, ('placement', 'not in its regions') if it in away else ('over_limit', 'over max_props'))
+
+    def placement_allowed(self, ctx, kind, size=None, record=None):
+        roofed = ctx['roofed']
+        if (roofed and kind in UNDER_A_ROOF_NOT) or (not roofed and kind == 'crystals' and size == 'small'):
+            self.sky_dropped[kind] += 1
+            why = SKY_REFUSED
+        elif ctx['room'].get('terrain') in UNDER_WATER_TERRAIN and (kind in self.on_land or kind == 'boat_afloat'):
+            self.water_guard[WATER_GUARD[0]][kind] += 1
+            why = 'placement', WATER_GUARD[0]
+        else:
+            return True
+        self.record_drop(ctx['r'], kind, why, record)
+        return False
+
+    def record_drop(self, r, kind, why, record):
+        if record is not None:
+            r.records[record][2] = outcome('decided:' + why[0])
+        else:
+            self.words['dropped'][(kind, why[1])] += 1
+            r.dropped.append((kind, why[1]))
+
+    def drop(self, r, it, why):
+        r.items.remove(it)
+        kind = kind_of(it['prop'])
+        self.record_drop(r, kind, why, it.get('_at'))
+        if '_at' in it:
+            return
+        if it['origin'] == 'flag':
+            self.flag_items[(it['rule'], kind)] -= 1
+        else:
+            self.words['filled'][kind] -= 1
+            if it.get('rule') == 'contents':
+                self.contents_filled[kind] -= 1
 
 
 def plan(mm, keys, readings, answers, reg, rules, hand=None, regions=None, sets=None, rr7=None, contents=None, people=None):
@@ -979,11 +1009,12 @@ def _report(self, n_rooms):
         'items by origin / source / builder': {'%s / %s / %s' % k: v for k, v in table(self.items_by).items()},
         'items': sum(self.items_by.values()),
         'contents source: items added by fill_contents, by kind': table(+self.contents_filled),
+        SKY_REPORT: table(self.sky_dropped),
         'reading kinds with no registry row (drawn nothing)': table(self.unregistered),
         'by registry key': {k: table(v) for k, v in sorted(self.by_kind.items(), key=lambda kv: -sum(kv[1].values()))},
         'unverified (Y.4b guard) by kind': table(self.skipped_guard),
         **{'reread: ' + k: table(self.reread[k]) for k in REREAD_TALLIES},
-        **{k: table(self.water_guard[k]) for k in WATER_GUARD},
+        **{k: table(+self.water_guard[k]) for k in WATER_GUARD},
         'words: items kept in read rooms (words_fill), by kind': table(+self.words['filled']),
         'flag sets: items added, by flag and kind': {'%s %s' % k: v for k, v in table(+self.flag_items).items()},
         'flag sets: rooms given items, by flag': table(self.flag_rooms),
