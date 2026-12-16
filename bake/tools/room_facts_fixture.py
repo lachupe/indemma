@@ -447,12 +447,13 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
                                 overlay_bake, overlay_load, world_surface as ws)
     from bake.layout_rooms import layout_emit, seat_vertical, solve
     from bake.room_rules.room_facts import catalogue as cat_mod
-    from bake.shared import keys as keys_mod, map_seed
+    from bake.shared import exit_rule, keys as keys_mod, map_seed
     from bake.shared.common import PROJECT
     from bake.ways import ground_placed, placed_ways
     project = project or PROJECT
     seed = map_seed.read(map_path)
-    rooms = Catalogue({str(r.id): cat_mod.room_of(r) for r in sorted(seed.rooms, key=lambda r: r.id)})
+    doors = exit_rule.seed_doors(seed.rooms)
+    rooms = Catalogue({str(r.id): cat_mod.room_of(r, doors) for r in sorted(seed.rooms, key=lambda r: r.id)})
     selected_land = _select_land(rooms, land_dir, explicit_land)
     on_land = selected_land is not None
     people = {}
