@@ -16,7 +16,8 @@ const LIVELY_WORDS: PackedStringArray = [
 const WINDOW_WIDTH: float = 1.24
 const WINDOW_HEIGHT: float = 1.42
 const FRAME_DEPTH: float = 0.44
-const WALL_CENTER_OUT: float = 0.30
+const SHUTTER_GAP: float = 0.08
+const TRIM_REACH: float = 0.16
 const WINDOW_BASE_Y: float = 2.05
 const OFFSETS_TWO: Array[float] = [-3.6, 3.6]
 const REACH: float = 110.0
@@ -56,33 +57,70 @@ static func open_outside(catalogue: MapCatalogue, id: String, side: int) -> bool
 			return true
 	return false
 
-static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
+static func reach_along() -> float:
+	return WINDOW_WIDTH * 0.9 + SHUTTER_GAP
+
+static func reach_up() -> float:
+	return WINDOW_HEIGHT * 0.5 + TRIM_REACH
+
+static func wall_holds(facts: Dictionary, along: float, middle_y: float) -> bool:
+	if not TypedRead.flag(facts, "drawn") or not TypedRead.flag(facts, "walled") or TypedRead.flag(facts, "outside_model"):
+		return false
+	if TypedRead.num(facts, "foot", INF) > middle_y - reach_up() or TypedRead.num(facts, "top", 0.0) < middle_y + reach_up():
+		return false
+	var from: float = along - reach_along()
+	var to: float = along + reach_along()
+	var spans: Array = TypedRead.arr(facts, "stretches").duplicate()
+	spans.sort_custom(func(a: Variant, b: Variant) -> bool: return TypedRead.num(TypedRead.dict_of(a), "from") < TypedRead.num(TypedRead.dict_of(b), "from"))
+	var reached: float = from
+	for span: Dictionary in spans:
+		if TypedRead.text(span, "kind") != "wall" or TypedRead.num(span, "from") > reached + 0.01:
+			continue
+		reached = maxf(reached, TypedRead.num(span, "to"))
+		if reached >= to:
+			return true
+	return false
+
+static func outer_face(facts: Dictionary) -> float:
+	var half: float = Grid.SIZE * 0.5
+	var inner: float = half
+	for span: Dictionary in TypedRead.arr(facts, "stretches"):
+		inner = minf(inner, TypedRead.num(span, "face", half))
+	return 2.0 * half - inner
+
+static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
 	if room == null or room.miniature or catalogue == null or catalogue.layout == null:
-		return
+		return found
 	if not MapLayout.unit_room(catalogue.layout, room.id) or not inhabited(catalogue, room.id):
-		return
-	var placements: Array[Dictionary] = []
-	var trim_xforms: Array[Transform3D] = []
+		return found
 	var chance: float = lit_chance(catalogue, room.id)
 	var half: float = Grid.SIZE * 0.5
 	for side: int in range(4):
 		if not open_outside(catalogue, room.id, side):
 			continue
+		var facts: Dictionary = RoomBuild.side(room, side)
 		var normal: Vector3 = room.normals[side]
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
-		var yaw: float = atan2(normal.x, normal.z)
-		var basis := Basis(Vector3.UP, yaw)
+		var out: float = outer_face(facts) - FRAME_DEPTH * 0.5
 		for idx: int in range(OFFSETS_TWO.size()):
 			var along: float = OFFSETS_TWO[idx]
-			var spot_in: Vector3 = normal * (half - 0.8) + tangent * along
-			var ground_y: float = DrawnGround.in_room(room, spot_in)
-			var at: Vector3 = normal * (half + WALL_CENTER_OUT) + tangent * along + Vector3.UP * (ground_y + WINDOW_BASE_Y)
+			var middle_y: float = DrawnGround.in_room(room, normal * (half - 0.8) + tangent * along) + WINDOW_BASE_Y
+			if not wall_holds(facts, along, middle_y):
+				continue
 			var rng := RandomNumberGenerator.new()
 			rng.seed = ("%s|win|%d|%d" % [room.id, side, idx]).hash()
 			var lit: float = 1.0 if rng.randf() <= chance else 0.0
 			var warm: float = rng.randf()
-			placements.append({"at": at, "yaw": yaw, "normal": normal, "lit": lit, "warm": warm, "sx": 1.0, "sy": 1.0})
-			_add_window_trim(trim_xforms, basis, at, normal, tangent, 1.0, 1.0, true)
+			found.append({"side": side, "along": along, "at": normal * out + tangent * along + Vector3.UP * middle_y,
+				"yaw": atan2(normal.x, normal.z), "normal": normal, "tangent": tangent, "lit": lit, "warm": warm, "sx": 1.0, "sy": 1.0})
+	return found
+
+static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
+	var placements: Array[Dictionary] = slots(room, catalogue)
+	var trim_xforms: Array[Transform3D] = []
+	for p: Dictionary in placements:
+		_add_window_trim(trim_xforms, Basis(Vector3.UP, TypedRead.num(p, "yaw")), p["at"], p["normal"], p["tangent"], 1.0, 1.0, true)
 	if placements.is_empty():
 		return
 	var frame_mesh: BoxMesh = ShapeLibrary.make_box(Vector3(WINDOW_WIDTH + 0.14, WINDOW_HEIGHT + 0.14, FRAME_DEPTH))
@@ -136,7 +174,7 @@ static func _add_window_trim(out: Array[Transform3D], basis: Basis, at: Vector3,
 	if not shutters:
 		return
 	var sw: float = w * 0.40
-	var sx_off: float = w * 0.5 + sw * 0.5 + 0.08
+	var sx_off: float = w * 0.5 + sw * 0.5 + SHUTTER_GAP
 	for side_sign: float in [-1.0, 1.0]:
 		var yaw_open: float = side_sign * 0.14
 		var sh_basis: Basis = basis * Basis(Vector3.UP, yaw_open) * Basis.from_scale(Vector3(sw, h + 0.04, 0.08))

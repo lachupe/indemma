@@ -11607,21 +11607,38 @@
   },
   {
    "id": "render.room_windows",
-   "sees": "which inhabited roofed rooms place exterior mullioned windows that glow warm amber at dusk and night and stay dark reflective glass by day",
+   "sees": "which inhabited roofed rooms place exterior mullioned windows, and where: only in a side's drawn bake wall that owns its stretch, covers the whole window and is not a model's inside (FIX.1203); they glow warm amber at dusk and night and stay dark reflective glass by day",
    "stage": "runtime: rooms",
-   "owner": "src/runtime/rooms/room_windows.gd:build",
-   "record": "RoomWindowFrames and RoomWindowPanes MultiMeshInstance3D driven by global shader uniform night_glow",
+   "owner": "src/runtime/rooms/room_windows.gd:slots",
+   "record": "RoomWindowFrames, RoomWindowPanes and RoomWindowShutters MultiMeshInstance3D driven by global shader uniform night_glow; placed from RoomBuild.side() (the side's wall layout in side_pieces.bin: stretches, foot, top, outside_model)",
    "readers": [
     "src/runtime/rooms/map_room_view.gd",
-    "src/runtime/rooms/portal_icon.gd"
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/model_windows.gd"
    ],
    "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/lighting_smoke.gd"
+   "forbid": [
+    {
+     "pattern": "WALL_CENTER_OUT",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1203 (windows on the room's grid side line, asking no wall)"
+    },
+    {
+     "pattern": "RoomWindows\\.open_outside\\(",
+     "allow": [
+      "tests/room_windows_smoke.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1203 (a window decided by an open neighbour alone, without RoomWindows.wall_holds())"
+    }
    ],
-   "drawn_check": "tests/lighting_smoke.gd (warm_lights_checks verifies RoomWindows.inhabited on roofed, underground and open rooms)",
-   "ticket": "FEAT.610",
+   "guards": [
+    "tests/lighting_smoke.gd",
+    "tests/room_windows_smoke.gd"
+   ],
+   "drawn_check": "tests/room_windows_smoke.gd (every RoomWindows slot of the inhabited rooms with a side onto the open, 707 A Hunting Cabin among them, lies inside its side's drawn bake wall: on its wall stretches, between its foot and top, in its thickness; never on a model's inside wall)",
+   "ticket": "FIX.1203",
    "state": "settled"
   },
   {
