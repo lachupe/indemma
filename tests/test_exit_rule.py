@@ -164,8 +164,27 @@ class MapDoors(unittest.TestCase):
         self.map = paths.map_path()
         if not os.path.exists(self.map):
             self.skipTest("no map (tools/store.sh pull)")
+        self.kept = {(str(r.id), e.dir) for r in map_seed.read_cached(self.map).rooms for e in r.exits if e.all("door_kept")}
         self.raw = {str(r.id): {e.dir: ([t.strip() for t in e.to], [f.strip() for f in e.flags]) for e in r.exits}
                     for r in map_seed.read_cached(self.map).rooms}
+
+    def test_the_corrected_sides_of_the_map(self):
+        """The seed edits of FIX.928 (the user 2026-12-16): 6919 west has no door and is no secret; 5210 east is a door on both faces;
+        4602 north, a true one-way door, keeps its hidden door; the brush's door_kept faces stay doors."""
+        from bake.room_rules.room_facts.catalogue import Catalogue
+        seen = Catalogue.read(self.map)
+        if "6919" not in seen.rooms:
+            self.skipTest("6919 is not in this map")
+        west = seen.rooms["6919"]["exits"]["west"]
+        self.assertNotIn("DOOR", west["flags"])
+        self.assertNotIn("map_door", west)
+        self.assertEqual(seen.rooms["116313"]["exits"]["east"]["flags"].count("DOOR"), 0)
+        self.assertIn("DOOR", seen.rooms["5210"]["exits"]["east"]["flags"])
+        self.assertIn("DOOR", seen.rooms["5211"]["exits"]["west"]["flags"])
+        north = seen.rooms["4602"]["exits"]["north"]
+        self.assertIn("DOOR", north["flags"])
+        self.assertIn("HIDDEN", north["door_flags"])
+        self.assertIn("DOOR", seen.rooms["5334"]["exits"]["south"]["flags"])
 
     def test_no_reader_of_the_map_holds_a_one_face_door_on_a_two_way_side(self):
         found = []
@@ -175,20 +194,17 @@ class MapDoors(unittest.TestCase):
                     continue
                 for target in exit_rule.targets(flags, to, self.raw):
                     way = self.raw[target].get(exit_rule.BACK[direction])
-                    if way and exit_rule.is_exit(way[1]) and rid in way[0] and "DOOR" not in way[1]:
+                    if way and exit_rule.is_exit(way[1]) and rid in way[0] and "DOOR" not in way[1] and (rid, direction) not in self.kept:
                         found.append("%s:%s|%s" % (rid, direction, target))
         self.assertEqual(found[:12], [], "a door read on one face of a two-way side")
 
     def test_a_face_that_is_no_door_keeps_the_words_of_its_door(self):
-        """5334 south (the Thorny Brush, DOOR on this face only) draws no door but keeps "brush" and its HIDDEN hint for the word helpers
-        (MapDoorWord, offline doors, hearing): ExitRule.map_door() is true, the DOOR flag is gone."""
+        """The fixture's 5 west (a hidden door on one face of a two-way side) draws no door and is no secret, but keeps its name for typing:
+        map_door marks it, the name stays (FIX.928)."""
         from bake.room_rules.room_facts.catalogue import Catalogue
-        seen = Catalogue.read(self.map)
-        if "5334" not in seen.rooms:
-            self.skipTest("5334 is not in this map")
-        entry = seen.rooms["5334"]["exits"]["south"]
-        self.assertNotIn("DOOR", entry["flags"])
-        self.assertEqual((entry["door_name"], entry.get("map_door"), "HIDDEN" in entry["door_flags"]), ("brush", True, True))
+        west = Catalogue.read(fixture()[1]).rooms["5"]["exits"]["west"]
+        self.assertNotIn("DOOR", west["flags"])
+        self.assertEqual((west["door_name"], west.get("map_door")), ("rock", True))
 
     def test_the_reported_cave_has_no_door_west(self):
         """MAPEDIT.1362, Sinister-looking Cave 6919: "West for sure has no door. None at all. The western room confirms it." """
@@ -206,11 +222,11 @@ class MapDoors(unittest.TestCase):
             self.skipTest("no baked world")
         with gzip.open(path) as handle:
             edges = json.load(handle).get("edges") or []
-        doors = {rid: {d: "DOOR" in way[1] for d, way in ways.items()} for rid, ways in self.raw.items()}
+        doors = {rid: {d: "DOOR" in way[1] or (rid, d) in self.kept for d, way in ways.items()} for rid, ways in self.raw.items()}
         found = [e["key"] for e in edges if e.get("door") and e.get("exit_a") and e.get("exit_b")
                  and doors.get(e["a"], {}).get(e["dir_a"]) != doors.get(e["b"], {}).get(e["dir_b"])]
-        if "6919:west|116313:east" in found:
-            self.skipTest("the world was baked before FIX.928: %d one-face doors drawn (NEEDS BAKE)" % len(found))
+        if any(e["key"] == "6919:west|116313:east" and e.get("door") for e in edges):
+            self.skipTest("the world was baked before FIX.928: 6919 west is still drawn a door (NEEDS BAKE)")
         self.assertEqual(found[:12], [], "an edge drawn as a door from one face's DOOR")
 
 

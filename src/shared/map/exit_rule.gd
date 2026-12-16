@@ -58,6 +58,8 @@ static func door_face(rooms: Dictionary, id: String, direction: String) -> bool:
 	var own: Dictionary = ((rooms.get(id, {}) as Dictionary).get("exits", {}) as Dictionary).get(direction, {})
 	if not exit_of(own) or not (own.get("flags", []) as Array).has(DOOR):
 		return false
+	if (own.get("fields", {}) as Dictionary).has("door_kept"):
+		return true
 	var back: String = str(BACK.get(direction, ""))
 	if back.is_empty():
 		return true
@@ -79,9 +81,6 @@ static func finish_doors(rooms: Dictionary) -> int:
 		(entry["flags"] as Array).erase(DOOR)
 		entry[MAP_DOOR] = true
 	return none.size()
-
-static func no_door_secret(entry: Dictionary) -> bool:
-	return not (entry.get("flags", []) as Array).has(DOOR) and bool(entry.get(MAP_DOOR, false)) and (entry.get("door_flags", []) as Array).has("HIDDEN")
 
 static func map_door(entry: Dictionary) -> bool:
 	return (entry.get("flags", []) as Array).has(DOOR) or bool(entry.get(MAP_DOOR, false))

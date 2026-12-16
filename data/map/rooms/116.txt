@@ -547,6 +547,9 @@ terrain CAVERN
 coord 497 -138 0
 exit north
   to 116038
+exit down
+  to 116036
+  exitflag DOOR
 description
 |A tiny, cramped chamber sits here where two muddy tunnels meet. The noise of
 |running water can be heard roaring from the northern tunnel, making hearing
@@ -4326,7 +4329,10 @@ exit north
   doorflag HIDDEN
   exitflag DOOR
 exit up
+  doorname tombstone
   to 15961
+  doorflag HIDDEN
+  exitflag DOOR
 description
 |This small grave chamber is square and dug out in the rocky ground. To make the
 |walls stronger, the builders put stone blocks as pillars and clad the ceiling

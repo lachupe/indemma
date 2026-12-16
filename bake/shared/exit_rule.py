@@ -104,11 +104,14 @@ def side_door(near_flags, near_leads, far_flags, far_leads) -> bool:
 
 def door_face(exits_of, rid, direction) -> bool:
     """Whether room `rid`'s exit `direction` is a door: its own face flags DOOR and every way back flags DOOR too. `exits_of` {room id:
-    [(direction, [to], [raw flags], ...)]}."""
+    [(direction, [to], [raw flags], kept)]}; `kept` (the seed's `door_kept` line, FIX.927: the Thorny Brush lets you in, not out) keeps a door the
+    way back does not flag."""
     rows = [row for row in exits_of.get(rid) or () if row[0] == direction]
     if not rows or not is_exit(rows[0][2]) or DOOR not in (rows[0][2] or ()):
         return False
     own = rows[0]
+    if len(own) > 3 and own[3]:
+        return True
     back = BACK.get(direction)
     if back is None:
         return True
@@ -125,7 +128,7 @@ def door_faces(exits_of) -> set:
 
 def seed_doors(rooms) -> set:
     """{(room id, direction)} of every door of the seed's rooms (map_seed Rooms): door_faces() over their exits."""
-    return door_faces({str(r.id): [(e.dir, [t.strip() for t in e.to], [f.strip() for f in e.flags]) for e in r.exits] for r in rooms})
+    return door_faces({str(r.id): [(e.dir, [t.strip() for t in e.to], [f.strip() for f in e.flags], bool(e.all("door_kept"))) for e in r.exits] for r in rooms})
 
 
 def without_door(doors, rid, direction, flags):
