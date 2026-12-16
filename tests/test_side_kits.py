@@ -198,24 +198,24 @@ class Lone(unittest.TestCase):
 
 
 class Laid(unittest.TestCase):
-    def test_a_kit_side_is_four_back_to_back_segments_and_no_land_course(self):
+    def test_a_kit_side_is_four_modules_each_lined_on_its_other_face_and_no_land_course(self):
         composed, result = laid(*cave_map(), ground_of(lambda X, Y: np.full(X.shape, 10.0)))
         key = "f:east|c:west"
         self.assertEqual(composed["sides"][key]["blocker"], sk.KIT)
         walls = [p for p in result["pieces"][key] if p.role == "kit_wall"]
-        self.assertEqual(len(walls), 8)
+        self.assertEqual(len(walls), 4)
         self.assertTrue(all(p.mesh.startswith("kit:cavekit/") for p in result["pieces"][key]))
         by_place = {}
-        for p in walls:
+        for p in walls + [p for p in result["pieces"][key] if p.role == sk.LINING]:
             by_place.setdefault((round(p.x, 3), round(p.y, 3)), []).append(p)
         self.assertEqual(len(by_place), 4)
-        for pair in by_place.values():                 # one carved towards each room, back to back on the line
-            self.assertEqual(len(pair), 2)
+        for pair in by_place.values():
+            self.assertEqual(sorted(p.role for p in pair), sorted((sk.KIT, sk.LINING)))
             turn = (pair[0].yaw - pair[1].yaw) % (2 * math.pi)
             self.assertAlmostEqual(abs(turn - math.pi), 0.0, delta=0.06)
             self.assertTrue(all(abs(p.v) < 1e-9 for p in pair))
-        self.assertGreaterEqual(sum(2 * p.ar for p in walls) / 2.0, CELL)        # the segments cover the side
-        for rule in ("T0", "T1", "T3", "T9"):
+        self.assertGreaterEqual(sum(2 * p.ar for p in walls), CELL)
+        for rule in ("T0", "T1", "T3", "T9", "T10"):
             self.assertEqual(result["failures"][rule], [], rule)
 
     def test_a_face_with_no_facts_across_a_kit_wall_gets_the_wall_alone(self):
@@ -227,7 +227,8 @@ class Laid(unittest.TestCase):
         composed, result = laid(rooms, edges, flat)
         self.assertEqual(composed["sides"]["f:east|c:west"].get("reason"), "kit_client")
         walls = [p for p in result["pieces"]["f:east|c:west"] if p.role == "kit_wall"]
-        self.assertEqual(len(walls), 8)                     # back to back: the cave's face and the plain outer one
+        self.assertEqual(len(walls), 4)
+        self.assertEqual(len([p for p in result["pieces"]["f:east|c:west"] if p.role == sk.LINING]), 4)
         self.assertTrue(all(p.role in sk.ROLES for p in result["pieces"]["f:east|c:west"]))
         self.assertEqual(result["lone"], {"f:east|c:west": "f:east|c:west"})
         for rule in ("T0", "T1", "T3", "T9"):
@@ -317,7 +318,7 @@ class RockBehind(unittest.TestCase):
         return sp.run(world, edges, doc, ground_of(lambda X, Y: np.full(X.shape, 10.0)))
 
     def faces_laid(self, result, key):
-        yaws = {round(p.yaw % (2 * math.pi), 2) for p in result["pieces"][key] if p.role == "kit_wall"}
+        yaws = {round(p.yaw % (2 * math.pi), 2) for p in result["pieces"][key] if p.role in (sk.KIT, sk.LINING)}
         return len(yaws)
 
     def test_under_the_rock_a_lone_wall_is_one_face(self):
@@ -372,19 +373,20 @@ class Buildings(unittest.TestCase):
         self.assertEqual(composed["sides"][key]["blocker"], sk.KIT)
         ps = result["pieces"][key]
         self.assertTrue(ps and all(p.role in sk.ROLES for p in ps))             # a building face lays no land course
-        walls = [p for p in ps if p.role == "kit_wall"]
+        walls = [p for p in ps if p.role in (sk.KIT, sk.LINING)]
         by_place = {}
         for p in walls:
             by_place.setdefault((round(p.x, 3), round(p.y, 3)), []).append(p)
         self.assertEqual(len(by_place), 4)
         for pair in by_place.values():
-            self.assertEqual(len(pair), 2)
+            self.assertEqual(sorted(p.role for p in pair), sorted((sk.KIT, sk.LINING)))
             self.assertAlmostEqual(abs((pair[0].yaw - pair[1].yaw) % (2 * math.pi) - math.pi), 0.0, delta=1e-6)
-        face = math.atan2(1.0, 0.0)          # face a looks into the field (the house is east: n points out of a, east)
+        face = math.atan2(1.0, 0.0)
         house = [p for p in walls if abs((p.yaw - face) % (2 * math.pi) - math.pi) < 1e-6]
-        self.assertTrue(house and all(p.mesh.startswith("kit:wallkits/dwarven/") for p in house))     # the house's face is its kit's
+        self.assertTrue(house and all(p.mesh.startswith("kit:wallkits/dwarven/") and p.role == sk.KIT for p in house))
         field = [p for p in walls if p not in house]
-        self.assertTrue(all(p.mesh.startswith("kit:dungeonkit/") for p in field))                    # the field's is the worked stone's own
+        self.assertTrue(all(p.mesh.startswith("kit:dungeonkit/") and p.mesh.endswith(":" + sk.LINED) and p.role == sk.LINING for p in field))
+        self.assertEqual(sk.table(sk.names(field))["meshes"][field[0].mesh]["depth"], round(sk.LINING_DEPTH / sk.depth_of(field[0].mesh[4:].split(":")[0]), 4))
         for rule in ("T0", "T1", "T3", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)
 
@@ -402,6 +404,7 @@ class Buildings(unittest.TestCase):
         self.assertTrue(by_place)
         for stood in by_place.values():
             self.assertEqual([p.mesh for p in stood], ["kit:" + wall_kits.kit_file(run)], "one whole wall, no panel beside it, no mirrored copy")
+        self.assertFalse([p for p in result["pieces"]["f:east|h:west"] if p.role == sk.LINING], "a whole wall is finished on both faces")
         depth = sk.table(sk.names(walls))["meshes"]["kit:" + wall_kits.kit_file(run)]["depth"]
         self.assertEqual(depth, 1.0, "a whole wall stands at its full depth")
 
@@ -411,7 +414,7 @@ class Buildings(unittest.TestCase):
             for key, rec in composed["sides"].items():
                 if rec.get("blocker") != sk.KIT:
                     continue
-                walls = [p for p in result["pieces"][key] if p.role == "kit_wall"]
+                walls = [p for p in result["pieces"][key] if p.role in (sk.KIT, sk.LINING)]
                 g = result["geos"][key]
                 for side in (0, 1):
                     one = [p for p in walls if abs(math.cos(p.yaw - math.atan2(g.nx, -g.ny) - side * math.pi) - 1.0) < 1e-6]
@@ -557,7 +560,7 @@ class InAWay(unittest.TestCase):
             index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
             ps = sk.lay(sp, self.g, self.rec, self.ground, index, left := [], over)
             walls = [p for p in ps if p.role == "kit_wall"]
-            self.assertEqual(len(walls), 8, u)                                 # the whole wall, as with no way near
+            self.assertEqual(len(walls), 4, u)
             self.assertLess(covered(walls, self.g.L), 0.5, u)                  # no gap
             self.assertEqual(left, [], u)                                      # nothing for FIX.496's census to exempt
             self.assertEqual(over, {"over": {self.KEY: ["other"]}} if self.hits(ps, w).size else {}, u)
@@ -611,8 +614,8 @@ class InAWay(unittest.TestCase):
         index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
         ps = sk.lay(sp, self.g, self.rec, self.ground, index, left := [], over := {}, lambda way: sm.same_place(house, edge, way))
         walls = [p for p in ps if p.role == "kit_wall"]
-        self.assertEqual(len(walls), 8)
-        self.assertLess(covered(walls, self.g.L), 0.5)                         # no opening
+        self.assertEqual(len(walls), 4)
+        self.assertLess(covered(walls, self.g.L), 0.5)
         self.assertEqual(left, [])
         self.assertNotIn("twin", over)
 
@@ -666,7 +669,7 @@ class InAWay(unittest.TestCase):
         self.assertTrue(left and all(lo <= self.g.L / 2.0 - 1.8 <= hi for lo, hi in left))
 
     def test_no_way_near_lays_the_whole_wall(self):
-        self.assertEqual(len([p for p in self.lay() if p.role == "kit_wall"]), 8)
+        self.assertEqual(len([p for p in self.lay() if p.role == "kit_wall"]), 4)
 
 
 if __name__ == "__main__":
@@ -711,8 +714,8 @@ class Ways(unittest.TestCase):
         self.assertAlmostEqual(doors[0].u, g.L / 2.0)
         self.assertEqual(rec["entrance"]["along"], 0.0)                         # the leaf hangs where the arch stands
         self.assertEqual(result["entrances"][self.KEY][3], doors[0].mesh)
-        walls = [p for p in ps if p.role == "kit_wall"]
-        for side in (0, 1):                                                     # each face runs from its corners to the arch's jambs
+        walls = [p for p in ps if p.role in (sk.KIT, sk.LINING)]
+        for side in (0, 1):
             one = [p for p in walls if abs(math.cos(p.yaw - math.atan2(g.nx, -g.ny) - side * math.pi) - 1.0) < 1e-6]
             self.assertLess(covered(one + doors, g.L), 0.9)
             self.assertFalse([p for p in one if abs(p.u - g.L / 2.0) < p.ar - 1e-6])     # no wall across the way

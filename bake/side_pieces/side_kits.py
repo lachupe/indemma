@@ -2,10 +2,12 @@
 
 A closed side whose faces the room's own builders wall with a kit (tools/found_gd/edges/kit_face.gd, written by the edge bake as `kit_a` and `kit_b` on
 data/world/edges.json.gz, the wall kits' files as its `kit_table`) gets the kit's modules from the bake, laid as MapRoomView.build_cave_boundary()
-lays them and RoomMaterials.dress_walls() dresses them: four wall segments a side, back to back on the side's line (one carved towards each room),
-now and then the broken wall in place of one, mirrored end to end half the time, a spur of rock against a natural wall's joins (soften_seams()),
-each in one of the shades; each face built of the wall kit of the room it looks into, or of its walls' own look (timber, rough stone, earth, cloth:
-WallPieces), in that room's palette and tint; and one post at each corner of a side whose kit has one (build_end_posts()). SideDraw draws them
+lays them and RoomMaterials.dress_walls() dresses them: four wall segments a side, ONE module a slot (FIX.793 C2: one wall a stretch, two
+finishes), the owner face's (owner_of()) standing in its own half of the line, and on the other face, where a room or the land looks at it,
+that face's LINING: its own piece as a veneer LINING_DEPTH deep flush on the line (role kit_lining, mesh "kit:<file>:lining"), never a second
+module; now and then the broken wall in place of one, mirrored end to end half the time, a spur of rock against a natural wall's joins
+(soften_seams()), each in one of the shades; each face finished in the wall kit of the room it looks into, or of its walls' own look (timber,
+rough stone, earth, cloth: WallPieces), in that room's palette and tint; and one post at each corner of a side whose kit has one (build_end_posts()). SideDraw draws them
 (src/runtime/world/side_draw.gd and side_kit_draw.gd) and the room's builders stand down there (SidePieces.kit_drawn()): one drawer a side.
 
   which edges   decide(): every face of the edge stands on the world's land and has kit facts, and one of them is a cave's or a building's
@@ -57,9 +59,13 @@ from bake.room_rules import wall_kits
 from bake.shared import code_ran, glb
 
 KIT = "kit_wall"
+LINING = "kit_lining"
+LINED = "lining"
+LINING_DEPTH = 0.06
+LOOK_WALL_DEPTH = 0.7
 WAY_KINDS = ("opening", "drawn", "open")
 PLAIN = "kit_plain"
-ROLES = ("kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", PLAIN)
+ROLES = ("kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", PLAIN, LINING)
 BOX = "box"
 WAY_ROLES = {"gate": "kit_door", "gate_open": "kit_door", "gate_rock": "kit_mouth"}
 ROOT = "res://assets/%s.glb"
@@ -146,6 +152,19 @@ def _first_mesh_box(doc):
 
 def mesh_name(file, mirror=False):
     return "kit:%s%s" % (file, ":m" if mirror else "")
+
+
+def lining_name(file):
+    """The mesh of `file` laid as a lining (LINING_DEPTH deep whatever the model's depth: table())."""
+    return "kit:%s:%s" % (file, LINED)
+
+
+def depth_of(file):
+    """The depth across the side of module `file` at scale 1: its model's box, LOOK_WALL_DEPTH for a look's built piece."""
+    if file.startswith(LOOK):
+        return LOOK_WALL_DEPTH
+    lo, hi = box(file)
+    return max(hi[2] - lo[2], 0.01)
 
 
 def look_of(row):
@@ -587,6 +606,7 @@ def ways_hit(P, g, ps, ground, index, apart=None):
         return []
     x1, y1 = g.xy(g.L, 0.0)
     xs, ys = [p.x for p in ps] + [g.px, x1], [p.y for p in ps] + [g.py, y1]
+    ps = [p for p in ps if p.role != LINING]
     blocking = [p for p in ps if p.role not in way_clear.NONBLOCK_ROLES]
     out = []
     for w in P.corridors_near(index, min(xs), min(ys), max(xs), max(ys)):
@@ -615,8 +635,8 @@ def solid_under_rock(row, file, under_rock):
 
 def whole_file(file):
     """FIX.793 S1: whether `file` (under assets/, no extension) is a wall kit's WHOLE wall (the kit table's `whole` pieces, KitFace.table() from
-    WallKitRule.whole_file(): a model carved all round, the desolation models' ruined runs), laid once a slot at its full depth, never a face's
-    panel laid back to back with the other face's (An Old Barn 15929 west stood two ruin runs at each slot, each mirrored at random)."""
+    WallKitRule.whole_file(): a model carved all round, the desolation models' ruined runs): finished on both faces, it owns its slot at its
+    full depth and takes no lining (owner_of(), modules())."""
     return any(file == wall_kits.kit_file((row.get("files") or {}).get(piece, "")) for row in TABLE.values() for piece in row.get("whole") or ())
 
 
@@ -662,6 +682,15 @@ def own_module(family, module, face, key, side):
     raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
 
 
+def owner_of(chosen, rec):
+    """The face (a modules() choice (k, face, rng, module, file)) whose module stands in a slot: a whole file's, else the face the way's piece is
+    built for (chosen_face()), else the one there is."""
+    whole = [c for c in chosen if whole_file(c[4])]
+    if whole:
+        return whole[0]
+    return next((c for c in chosen if c[1] == chosen_face(rec)), chosen[0])
+
+
 def modules(P, g, rec, ground, gaps=(), split=frozenset()):
     """The modules of kit edge `rec` (lay()); `gaps` [(centre, half width)]: other rooms' ways the wall leaves clear (gapped_slots()); `split` the
     middles of the whole walls laid as two half walls instead (split_near()). A way's doorway with gaps beside it: its gap at the middle is one of
@@ -691,19 +720,26 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
             rng = random.Random(sc.seed_of(g.key, face, i))
             module = DETAIL if slot == WALL and not (hewn and fam == "natural") and rng.random() < DETAIL_SHARE else slot
             chosen.append((k, face, rng, module, file_of(fam, module, faces[face], g.key, face, i)))
-        whole = [c for c in chosen if whole_file(c[4])]
-        for k, face, rng, module, file in (whole[:1] or chosen):
-            width, height = bounds(file)[:2]
-            fit = along / (SEGMENT if slot == WALL else GAP_STEP)
-            stretch = rng.uniform(1.03, 1.07) if natural else 1.02
-            mirror = rng.random() < 0.5 and not whole_file(file)
-            rise = rng.uniform(1.0, 1.08) if natural and module == WALL else 1.0
-            lean = rng.uniform(-0.025, 0.025) if natural else 0.0
-            shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
-            for foot, tall, lifted in tiers(lows, height * rise, built, two_rooms):
-                tall = max(tall, MODULES["%s/%s" % (wall_kits.packs()[fam], WALL)][1] * rise + TIER_SINK) if lifted else tall
-                out.append(piece(P, g, mesh_name(file, mirror), "kit_wall", u, lifted_in(lows) if lifted else 0.0, width * stretch * fit, tall,
-                                 face_yaw + k * math.pi + lean, looks[k], shade, foot, lifted))
+        if not chosen:
+            continue
+        own = owner_of(chosen, rec)
+        k, face, rng, module, file = own
+        lining = [] if whole_file(file) else [c for c in chosen if c is not own]
+        width, height = bounds(file)[:2]
+        fit = along / (SEGMENT if slot == WALL else GAP_STEP)
+        stretch = rng.uniform(1.03, 1.07) if natural else 1.02
+        mirror = rng.random() < 0.5 and not whole_file(file)
+        rise = rng.uniform(1.0, 1.08) if natural and module == WALL else 1.0
+        lean = rng.uniform(-0.025, 0.025) if natural else 0.0
+        shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
+        for foot, tall, lifted in tiers(lows, height * rise, built, two_rooms):
+            tall = max(tall, MODULES["%s/%s" % (wall_kits.packs()[fam], WALL)][1] * rise + TIER_SINK) if lifted else tall
+            v = lifted_in(lows) if lifted else 0.0
+            out.append(piece(P, g, mesh_name(file, mirror), KIT, u, v, width * stretch * fit, tall, face_yaw + k * math.pi + lean, looks[k], shade,
+                             foot, lifted))
+            for lk, _, lrng, _, lfile in lining:
+                out.append(piece(P, g, lining_name(lfile), LINING, u, v, width * stretch * fit, tall, face_yaw + lk * math.pi + lean, looks[lk],
+                                 lrng.randrange(SHADES) if natural else 1 + lrng.randrange(3), foot, lifted))
     if door_mesh(rec, g.key):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw))
     if natural and not tiered and not way and not gaps:
@@ -915,6 +951,15 @@ def table(kit_meshes):
     meshes = {}
     for name in kit_meshes:
         file, _, mirror = name[4:].partition(":")
+        if mirror == LINED:
+            width, height = bounds(file)[:2]
+            meshes[name] = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": width, "height": height,
+                            "depth": round(LINING_DEPTH / depth_of(file), 4), "mirror": False}
+            if file.startswith(LOOK):
+                meshes[name]["look"], meshes[name]["piece"] = file.split("/")[1:3]
+            if own_of(file):
+                meshes[name]["own"] = own_of(file)
+            continue
         if mirror == BOX:
             from bake.side_pieces import side_frames as sf
             meshes[name] = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": 1.0, "height": 1.0, "depth": sf.PLANK_WALL[0], "mirror": False,
