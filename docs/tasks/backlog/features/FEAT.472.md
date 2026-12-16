@@ -1,11 +1,14 @@
 ---
 id: "FEAT.472"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "2d3d2557f329 2026-12-16"
+stage: "shots"
+stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FEAT.472 — A watchdog thread (no frame for 30 s: log what ran, mark an unclean exit, exit) and timestamps on log lines
