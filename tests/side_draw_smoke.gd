@@ -244,6 +244,7 @@ func check_incremental_discovery() -> void:
 	raw.resize(8)
 	raw.encode_u32(4, text.size())
 	raw.append_array(text)
+	var poses: Array[Transform3D] = []
 	for k: int in range(3):
 		var record := PackedByteArray()
 		record.resize(SidePieces.RECORD)
@@ -383,6 +384,7 @@ func check_lips() -> void:
 	raw.resize(8)
 	raw.encode_u32(4, text.size())
 	raw.append_array(text)
+	var poses: Array[Transform3D] = []
 	for k: int in range(3):
 		var record := PackedByteArray()
 		record.resize(SidePieces.RECORD)
@@ -474,31 +476,60 @@ func check_banked_ranges() -> void:
 	check(draw.shown_records(key) == PackedInt32Array([4, 5]) and draw.bank_records(other) == [banks[1]], "live exclusions remove a whole run and its bank")
 	draw.free()
 
-func check_kit_batches(raw: PackedByteArray, made: SidePieces) -> void:
-	var all := PackedInt32Array([0, 1, 2])
-	var live: Dictionary = SideKitDraw.prepare(made, Vector2i.ZERO, all)
-	var extension := PackedInt32Array([0x3142544b, 1, 3 * 56]).to_byte_array()
-	var at: int = 0
-	var rows: Dictionary = live["groups"]["1:east|2:west"]
-	for group: String in rows:
-		var pose: Transform3D = rows[group][3][0]
-		extension.append_array(PackedInt32Array([1, at]).to_byte_array())
-		extension.append_array(PackedFloat32Array([pose.basis.x.x, pose.basis.y.x, pose.basis.z.x, pose.origin.x,
-			pose.basis.x.y, pose.basis.y.y, pose.basis.z.y, pose.origin.y, pose.basis.x.z, pose.basis.y.z, pose.basis.z.z, pose.origin.z]).to_byte_array())
-		at += 1
+func kit_pose(record: PackedByteArray, facts: Dictionary) -> Transform3D:
+	var along: float = record.decode_u16(10) / 100.0 / float(facts["width"])
+	var depth: float = float(facts["depth"])
+	var basis := Basis(Vector3.UP, record.decode_u16(8) / 65535.0 * TAU) * Basis.from_scale(Vector3(along,
+		record.decode_u16(12) / 100.0 / float(facts["height"]), depth if depth > 0.0 else along))
+	return Transform3D(basis, Vector3(record.decode_u16(2) / 65535.0 * SidePieces.TILE, record.decode_s16(6) / 100.0,
+		-record.decode_u16(4) / 65535.0 * SidePieces.TILE))
+
+func kit_column(poses: Array[Transform3D], groups: Array) -> PackedByteArray:
+	var block := PackedByteArray()
+	for group: Array in groups:
+		block.append_array(PackedInt32Array([group.size()] + group).to_byte_array())
+		for at: int in group:
+			var pose: Transform3D = poses[at]
+			block.append_array(PackedFloat32Array([pose.basis.x.x, pose.basis.y.x, pose.basis.z.x, pose.origin.x,
+				pose.basis.x.y, pose.basis.y.y, pose.basis.z.y, pose.origin.y, pose.basis.x.z, pose.basis.y.z, pose.basis.z.z, pose.origin.z]).to_byte_array())
+	return PackedInt32Array([0x3142544b, 1, block.size()]).to_byte_array() + block
+
+func drawn_poses(prepared: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for edge: String in prepared["groups"]:
+		for group: String in prepared["groups"][edge]:
+			var row: Array = prepared["groups"][edge][group]
+			var rows: PackedFloat32Array = row[4]
+			check(rows.size() == (row[3] as Array).size() * 12, "a batch's buffer holds one pose per drawn piece")
+			out[row[0]] = row[3]
+	return out
+
+func same_poses(got: Array, want: Array) -> bool:
+	if got.size() != want.size():
+		return false
+	for k: int in got.size():
+		if not (got[k] as Transform3D).is_equal_approx(want[k]):
+			return false
+	return true
+
+func check_kit_batches(raw: PackedByteArray, poses: Array[Transform3D], meshes: Array) -> void:
+	var column: PackedByteArray = kit_column(poses, [[0], [1], [2]])
 	var broken := SidePieces.new()
-	check(not broken.from_raw(raw + extension.slice(0, -4)), "a truncated binary tile column fails the reader")
-	check(made.from_raw(raw + extension), "a binary tile column reads beside the existing records")
+	check(not broken.from_raw(raw + column.slice(0, -4)), "a truncated kit batch column fails the reader")
+	var made := SidePieces.new()
+	check(made.from_raw(raw + column), "a kit batch column reads after the records: " + made.reason)
 	var span := Vector2i(0, 3)
-	var baked: Dictionary = SideKitDraw.prepare(made, Vector2i.ZERO, all, span)
-	check(baked["lines"] == live["lines"] and baked["models"] == live["models"], "packed groups keep live wall fade lines and model order")
-	for group: String in rows:
-		var row: Array = baked["groups"]["1:east|2:west"][group]
-		check(row.size() == 5 and row.slice(0, 4) == rows[group], "packed groups keep their edge, colour and placement")
-	var visible := PackedInt32Array([1, 2])
-	var part: Dictionary = SideKitDraw.prepare(made, Vector2i.ZERO, visible, span)
-	var filtered: Dictionary = SideKitDraw.prepare(made, Vector2i.ZERO, visible)
-	check(part["models"] == filtered["models"] and part["lines"] == filtered["lines"], "hidden modules stay out of batches and fade planes")
+	var all: Dictionary = drawn_poses(SideKitDraw.prepare(made, PackedInt32Array([0, 1, 2]), span))
+	check(all.size() == 3 and same_poses(all[meshes[0]], [poses[0]]) and same_poses(all[meshes[1]], [poses[1]]) and same_poses(all[meshes[2]], [poses[2]]),
+		"turned and scaled kit pieces draw with the baked Basis(UP, yaw) poses")
+	var part: Dictionary = drawn_poses(SideKitDraw.prepare(made, PackedInt32Array([1, 2]), span))
+	check(part.size() == 2 and not part.has(meshes[0]), "a hidden piece's batch stays out")
+	var shared := SidePieces.new()
+	shared.from_raw(raw + kit_column(poses, [[0, 1], [2]]))
+	var one: Dictionary = drawn_poses(SideKitDraw.prepare(shared, PackedInt32Array([1, 2]), span))
+	check(one.size() == 2 and same_poses(one[meshes[1]], [poses[1]]), "a partly hidden batch draws only its shown pieces' poses")
+	var lines: Dictionary = SideKitDraw.prepare(made, PackedInt32Array([1, 2]), span)["lines"]
+	check(lines.has("1:east|2:west") and int(lines["1:east|2:west"][1]) == 1, "fade planes count only the shown wall pieces")
 
 func check_kits() -> void:
 	check_banked_ranges()
@@ -517,6 +548,7 @@ func check_kits() -> void:
 	raw.resize(8)
 	raw.encode_u32(4, text.size())
 	raw.append_array(text)
+	var poses: Array[Transform3D] = []
 	for k: int in range(3):
 		var record := PackedByteArray()
 		record.resize(SidePieces.RECORD)
@@ -531,9 +563,10 @@ func check_kits() -> void:
 		record[16] = k
 		record.encode_u32(17, 0)
 		raw.append_array(record)
+		poses.append(kit_pose(record, kits["meshes"][header["meshes"][k + 1]]))
+	check_kit_batches(raw, poses, (header["meshes"] as Array).slice(1))
 	var made := SidePieces.new()
-	check(made.from_raw(raw), "a kit file reads: " + made.reason)
-	check_kit_batches(raw, made)
+	check(made.from_raw(raw + kit_column(poses, [[0], [1], [2]])), "a kit file reads: " + made.reason)
 	var waiting := StreamingDraw.new()
 	waiting.take_pieces(made)
 	waiting.async = true

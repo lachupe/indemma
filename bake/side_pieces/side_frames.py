@@ -1198,7 +1198,9 @@ def encode(result, framed=(), memo=None):
                        "count": n,
                        "record": "mesh u8, role u8 (the index in roles, | 0x80 where the piece closes its side), x u16, y u16 (of TILE units from the tile's south-west), z i16/100 (off the storey's level in a frame), "
                                  "yaw u16/65535 turns, w u16 (footprint diameter *100), h u16 (*100), rgb u8x3, edge u32 (index into edges); little endian, 21 bytes; "
-                                 "a tile row [tx, ty, first, count, frame (index into frames, 0 the world), storey]"}, separators=(",", ":")).encode("utf-8")
+                                 "a tile row [tx, ty, first, count, frame (index into frames, 0 the world), storey]; "
+                                 "after the records, when any kit piece is drawn: 'KTB1', u32 tile count, u32 cumulative block end per tile, and per tile its "
+                                 "batches (u32 n, n u32 record indices within the tile, n x 12 f32 MultiMesh 3D rows): the only poses the game draws kit pieces with"}, separators=(",", ":")).encode("utf-8")
     raw = b"SIDP" + struct.pack("<I", len(head)) + head + rec.tobytes() + buffers
     try:
         from compression import zstd

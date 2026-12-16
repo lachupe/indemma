@@ -691,7 +691,7 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 		for key: String in poses:
 			made[key] = layer_of(key, poses[key] as Array, colours[key] as Array, customs[key] as Array, facts.get(key.trim_suffix(CLOSING), {}) as Dictionary)
 	return {"missing": PackedStringArray(missing.keys()), "layers": made,
-		"kits": SideKitDraw.prepare(table, Vector2i(tile.z, tile.w), job["kits"], span_in(table, tile)) if missing.is_empty() else {},
+		"kits": SideKitDraw.prepare(table, job["kits"], span_in(table, tile)) if missing.is_empty() else {},
 		"bank": bank_of(table, tile, job["banks"] as Array, ground) if missing.is_empty() else [[], 0]}
 
 static func layer_of(key: String, list: Array, colours: Array, customs: Array, fact: Dictionary) -> Dictionary:

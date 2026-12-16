@@ -35,7 +35,8 @@ Fact and owner: none (performance only; where props stand keeps its owner, MapPr
 - Share immutable decorative components while keeping per-prop picking, visibility,
   reach and live replacement. A hidden or moved item cannot change its neighbour.
 - Regenerate changed assembly inputs through the existing side index store. Verify
-  that unrelated local frames keep their pieces and old packs remain readable.
+  that unrelated local frames keep their pieces. Kit poses have one writer, the bake: a tile with
+  kit pieces and no baked batch is refused with a rebake message (review 2026-12-16, F1).
 
 ## Validation
 
@@ -80,3 +81,19 @@ The three procedural props retained bounds, with 15, 2 and 15 mesh children
 respectively, down from 47, 5 and 46. Some first builds cost more. See
 `<storage>/perf/batch-1216/RESULTS.md`. Rendered Halls and Bree, broader room
 batching and fresh review remain open. No conclusion on the cold driver stall.
+
+### Slice 2, review fixes, 2026-12-16
+
+Independent review (Opus, `<storage>/reviews/perf105-review.md`): LAND, two should-fix.
+F1, the kit pose decided in the bake and again in the game, drifting walls when a tile
+switched path: the game's pose maths is deleted. SideKitDraw.unpack() copies the shown
+rows of each baked batch, so discovery and shell selections use the bake's poses; a tile
+with kit pieces and no batch, or a piece with no baked pose, pushes a rebake error and
+draws none. The landing gate runs after the package's bake, so it sees the new column.
+F2, no test tied the bake's pose to Godot's: tests/test_kit_batches.py checks turned
+pieces with and without model depth against Basis(UP, yaw) times the scale (a mirrored
+yaw fails it); side_draw_smoke writes the column from Godot's Basis and checks every
+drawn pose, a partly hidden batch and the fade line count. Open nits for a follow-up:
+the shared prop mesh cache keyed by a label (object_view.gd), and props_smoke's size
+check true by construction.
+

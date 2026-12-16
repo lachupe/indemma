@@ -652,7 +652,7 @@
   },
   {
    "id": "side_pieces.kit_batches",
-   "sees": "the static kit transforms grouped within a tile by edge, mesh and tint, before discovery and shell exclusions",
+   "sees": "every kit piece's drawn transform (Basis(UP, yaw) times its scale, at its tile-local place), grouped within a tile by edge, mesh and tint, before discovery and shell exclusions; the game draws kit pieces with these poses only and computes none",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/kit_batches.py:assemble",
    "record": "data/world/side_pieces.bin#KTB1",
@@ -663,10 +663,11 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/test_kit_batches.py",
     "tests/test_side_keys.py",
     "tests/side_draw_smoke.gd"
    ],
-   "drawn_check": "tests/side_draw_smoke.gd compares baked and live kit groups and their fade spans",
+   "drawn_check": "tests/test_kit_batches.py checks baked poses against Godot's Basis(UP, yaw) for turned pieces with and without model depth; tests/side_draw_smoke.gd draws turned pieces with exactly their baked poses, also for a partly hidden batch",
    "ticket": "PERF.105",
    "state": "settled"
   },

@@ -3,7 +3,8 @@
 The file (written by bake/side_pieces/side_frames.py encode()): 'Z' + zstd (or 'D' + deflate) of 'SIDP', a u32 header length, the header
 JSON, then `count` records of RECORD, 21 bytes each, sorted by frame, storey and tile. x and y are u16 within a tile of the
 header's `tile` units, z int16 / 100, yaw u16 / 65536 turns, w the footprint's diameter and h the height u16 / 100, rgb, and
-the edge's index into the header's `edges`. The game reads it in SidePieces (src/runtime/rooms/side_pieces.gd).
+the edge's index into the header's `edges`. When kit pieces are drawn the records are followed by the KTB1 kit batches
+(bake/side_pieces/kit_batches.py encode()): every kit piece's MultiMesh pose, the only one the game uses. The game reads it in SidePieces (src/runtime/rooms/side_pieces.gd).
 
 Every Python reader calls read() or read_header(); no tool parses the bytes itself (tests/test_fact_owners.py)."""
 from __future__ import annotations
