@@ -19,6 +19,17 @@ ROLES = ("workers", "coordinator")
 INTERVAL = 600
 
 
+def valid_names(names):
+    return isinstance(names, dict) and set(names) == set(LABELS) and all(
+        isinstance(value, str) and value == value.strip() and 1 <= len(value) <= 32 and value.isprintable()
+        and (value.casefold() == key or value.casefold() not in LABELS)
+        for key, value in names.items()) and len({v.casefold() for v in names.values()}) == len(names)
+
+
+def account_name(data, key):
+    return data.get("nicknames", LABELS).get(key, key)
+
+
 def preferences(data):
     return data.get("routing", {"workers": ["codex", "claude"] if data["settings"]["claude"] else ["codex"],
                                 "coordinator": ["codex"]})

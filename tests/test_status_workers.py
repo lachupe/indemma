@@ -61,6 +61,28 @@ class Workers(unittest.TestCase):
         data["settings"]["limit"] = 0
         self.assertIsNone(choose())
 
+    def test_rename_accounts_without_moving_permissions(self):
+        names = dict(codex="Codex", claude="Arch", prclaude="Small Arch", antigravity="AGY (Neon)")
+        def save(revision, **changes):
+            return workers.control(dict(action="nicknames", revision=revision, nicknames=dict(names, **changes)))[0]
+        for bad in ("", " Codex", "codex", "small arch", "X" * 33, False):
+            self.assertEqual(save(0, claude=bad), 400)
+        self.assertEqual(save(0), 200)
+        self.assertEqual(save(0), 409)
+        self.assertEqual(save(1, claude="Small Arch", prclaude="Arch"), 200)
+        data = workers.read()
+        self.assertNotIn("routing", data)
+        self.assertNotIn("allowances", data)
+        self.assertEqual(data["settings"], workers.DEFAULT)
+        data["jobs"].append(dict(id="test", ticket="FIX.1", state="reviewed", topic="Doors",
+                                 provider="claude", nickname="Arch", model="sonnet", started=self.now, finished=self.now))
+        panel = status_page.status_worker_ui.panel(dict(workers=data), True)
+        self.assertIn("Small Arch</b> (claude)", panel)
+        self.assertIn("Arch (claude) · sonnet", panel)
+        self.assertIn('data-nickname="prclaude" value="Arch"', panel)
+        self.assertEqual(save(2, claude='Arch <"test">'), 200)
+        self.assertIn("Arch &lt;&quot;test&quot;&gt;", status_page.status_worker_ui.providers(workers.read(), True, self.now, {}))
+
     def test_account_controls_and_revision(self):
         providers = workers.status_providers
         limits = {name: dict(providers.WORKER_LIMITS) for name in providers.LABELS}

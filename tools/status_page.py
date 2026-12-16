@@ -866,7 +866,7 @@ def resources(board, now):
         for job in managed + waiting:
             wait = job["state"] == "queued"
             age = duration(now_s - job["queued" if wait else "started"])
-            detail = job.get("hold") or data.get("reason", "") if wait else job["provider"]
+            detail = job.get("hold") or data.get("reason", "") if wait else job.get("nickname", job["provider"])
             out.append(f'<p>{e(job["topic"])} · {e(job["ticket"])} · {"Waiting" if wait else "Running"} {age} · {e(detail)}</p>')
     return "".join(out) + "</section>"
 
