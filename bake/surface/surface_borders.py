@@ -10,7 +10,7 @@ import time
 import numpy as np
 
 from bake.shared import exit_rule
-from bake.shared import ctx, surface_pieces, words
+from bake.shared import ctx, land_mask, surface_pieces, words
 from bake.shared.common import log
 from bake.shared.ctx import point_cell, pmap, pt_of
 from bake.shared.noise import smoothstep, value_noise
@@ -403,7 +403,7 @@ def edge_records(C, rows):
 EDGE_FIELDS = ["code", "height", "material", "reach_in", "reach_across", "flags", "room", "across", "owner"]
 
 
-def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None):
+def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None, keep=None):
     """Adds the borders' relief to h (in place). Returns the report: per room the code of each side (BORDER_CODES), totals by kind.
     `pieces` (surface_pieces.Pieces): each room's four sides are a piece (kind BORDER, key the room) of border_digest(): a room whose inputs
     hash the same is read back, not computed (FEAT.517 B1)."""
@@ -448,7 +448,7 @@ def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None):
         code = codes[o]["nesw".index(opposite[letter])] if o in codes else "-"
         codes[i]["nesw".index(letter)] = code
         totals["shared"] += 1
-    h += delta
+    land_mask.write(h, h + delta, delta != 0, keep=keep)
     moved = np.abs(delta) > 0.05
     report = {"codes": {i: "".join(v) for i, v in sorted(codes.items(), key=lambda kv: int(kv[0]))}, "sides": dict(totals),
               "edges": edge_records(C, rows),

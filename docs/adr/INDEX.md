@@ -46,7 +46,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0140 — One builder: sessions only code and hand over; the coordinator merges and bakes, in batches](0140-one-builder-batched-bakes.md) · accepted · process, bake, landing
 - [0141 — mume3d-knowledge stays private and whole; sharing is a separate extract repository](0141-knowledge-repo-stays-private-and-whole.md) · accepted · process, docs, repositories
 - [0143 — The laptop thinks, the desktop calculates; the desktop coordinator carries the queue when the laptop is off](0143-laptop-thinks-desktop-calculates.md) · accepted, revised in part by 0200 · process, tooling
-- [0160 — Fresh agents and models by job: own session for short context-bound jobs, Sonnet workers for briefed work, Opus or Fable for an outside view](0160-fresh-agents-and-models-by-job.md) · accepted, revised in part by 0371 · process, agents, skills
+- [0160 — Fresh agents and models by job: own session for short context-bound jobs, Sonnet workers for briefed work, Opus or Fable for an outside view](0160-fresh-agents-and-models-by-job.md) · accepted, revised in part by 0371, 0397 · process, agents, skills
 - [0161 — The request list is the one wish list and every model skill moves its row; the "built, not used" list is generated](0161-request-list-in-the-model-skills-usage-list-generated.md) · accepted · process, models, skills
 - [0173 — GDScript is strictly typed: untyped and unsafe warnings are errors, rolled out folder by folder](0173-strict-gdscript-typing-unsafe-warnings-are-errors.md) · accepted · architecture, tooling, tests
 - [0241 — The preflight probes the bake's input guards and side rules before the bake](0241-the-preflight-probes-the-bake-s-input-guards-and-side-rules-before-the.md) · accepted · landing, bake, process
@@ -66,15 +66,18 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0366 — Use the status board for all project messages](0366-use-the-status-board-for-all-project-messages.md) · accepted · process, sessions, tooling
 - [0367 — Keep project guides factual and archive fully superseded decisions](0367-keep-project-guides-factual-and-archive-fully-superseded-decisions.md) · accepted · process, documentation
 - [0368 — Durable status and short-lived coordinator runs](0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md) · accepted, revised in part by 0389 · process, sessions, tooling
-- [0388 — Per-account worker allowances on Arch](0388-per-account-worker-allowances-on-arch.md) · accepted · process, sessions, tooling
+- [0388 — Per-account worker allowances on Arch](0388-per-account-worker-allowances-on-arch.md) · accepted, suspended by 0399 · process, sessions, tooling
 - [0389 — Optional token limits for managed workers](0389-optional-token-limits-for-managed-workers.md) · accepted · process, sessions, tooling
 - [0390 — Topic cards separate current work from report history](0390-topic-cards-separate-current-work-from-report-history.md) · accepted · process, sessions, tooling
 - [0391 — Track readiness follows independent ticket dependencies](0391-track-readiness-follows-independent-ticket-dependencies.md) · accepted · process, sessions, tooling
 - [0392 — Waiting only lists finished landing handovers](0392-waiting-only-lists-finished-landing-handovers.md) · accepted · process, sessions, tooling
+- [0397 — Board workers run up to ten at once](0397-board-workers-run-up-to-ten-at-once.md) · accepted, suspended by 0399 · process, sessions, tooling
 - [0370 — Route new bugs and map edits by the evidence needed](0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md) · accepted · tickets, verify, acceptance
 - [0371 — Refine and independently review every new ticket against topic and regression criteria](0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md) · accepted · process, tickets, tests, agents
 - [0378 — A one-minute worker gate with broader checks at landing and in the verifier](0378-a-one-minute-worker-gate-with-broader-checks-at-landing-and-in-the-ver.md) · accepted · process, tests, landing
 - [0379 — Reconcile active assignments separately from topic ownership](0379-reconcile-active-assignments-separately-from-topic-ownership.md) · accepted · process, tickets, sessions
+- [0399 — Board workers off; the user provides the sessions](0399-board-workers-off-the-user-provides-sessions.md) · accepted · process, sessions, tooling
+- [0400 — Ticket records live on their own branch, apart from main](0400-ticket-records-live-on-their-own-branch-apart-from-main.md) · accepted · process, tickets, tooling
 
 ## Bake, data and map truth
 
@@ -143,6 +146,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0260 — A height leaves its solve on a 1/1024 grid, and an edit stops spreading where its change falls under that threshold](0260-a-height-leaves-its-solve-on-a-1-1024-grid-and-an-edit-stops-spreading.md) · accepted · bake, heights, solver, store, architecture
 - [0261 — Land tiles are 8 cells with 4 of overlap, blended by smooth wandering weights; the land leaves them as blocks on the 1/1024 grid](0261-land-tiles-are-8-cells-with-4-of-overlap-blended-by-smooth-wandering-w.md) · accepted · bake, land, surface, store
 - [0265 — The map is our own text seed in git; MMapper's export is an import into it](0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md) · accepted · map, mmapper, bake, architecture, store
+- [0396 — A door needs both faces of a two-way side; the map is corrected where older maps show it](0396-a-door-needs-both-faces-of-a-two-way-side-and-the-map-is-corrected-whe.md) · accepted · doors, map, bake
 - [0266 — The game loads a baked layout; it lays nothing out](0266-the-game-loads-a-baked-layout-it-lays-nothing-out.md) · accepted · bake, architecture, layout
 - [0262 — World pack files the game reads are Godot binary twins](0262-world-pack-files-the-game-reads-are-godot-binary-twins.md) · accepted, revised in part by 0310 · bake, release, store, perf, architecture
 - [0269 — Releases bake the Forward+ shaders on Vulkan; Windows is pinned to Vulkan](0269-releases-bake-forward-shaders-on-vulkan-windows-pinned-to-vulkan.md) · accepted · release, render, perf, start-up
@@ -284,6 +288,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0337 — Frozen room contents seed static props from fixtures](0337-frozen-room-contents-seed-static-props-from-fixtures.md) · accepted · props, bake
 - [0024 — Raw model sources, rejects and big files live in keep/, never in the store](0024-raw-sources-in-keep.md) · accepted · models, store, assets
 - [0151 — A model named by hand for a room is drawn as told; the land is shaped to fit it](0151-a-hand-model-row-is-authoritative.md) · accepted · models, placement, land, bake
+- [0332 — A hand-chosen bridge model is never swapped out by a fix or a verifier](0332-a-hand-chosen-bridge-model-is-never-swapped-out-by-a-fix-or-a-verifier.md) · accepted · models, bridges, verify, hand
 - [0152 — An installed model that stands in no room is reported, not a landing block; no per-model credits](0152-an-unplaced-installed-model-is-reported-not-blocking.md) · accepted · models, assets, landing, process
 - [0153 — The raw Meshy sources get a backup, not a second copy on the laptop](0153-raw-meshy-sources-are-backed-up-not-copied-to-the-laptop.md) · accepted · models, assets, store, meshy
 - [0026 — Model and API spending needs the user's yes; first rounds are schematic](0026-model-spend-needs-users-yes.md) · accepted · models, meshy, spending
@@ -406,9 +411,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274, 0341
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362
+- **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362, 0396
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
-- **bridges**: 0228, 0249
+- **bridges**: 0228, 0249, 0332
 - **bugs**: 0019
 - **caches**: 0289, 0291
 - **camera**: 0068, 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381
@@ -430,7 +435,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **distribution**: 0199
 - **docs**: 0057, 0094, 0096, 0141
 - **documentation**: 0367
-- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327, 0380
+- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327, 0380, 0396
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
 - **edges**: 0257, 0295, 0303
@@ -447,7 +452,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ground**: 0067
 - **growth**: 0211
 - **guide**: 0301
-- **hand**: 0210, 0232
+- **hand**: 0210, 0232, 0332
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260, 0377
 - **hills**: 0053, 0061
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259, 0382, 0384, 0386
@@ -465,14 +470,14 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **link**: 0313
 - **log**: 0125, 0156, 0213, 0277, 0302, 0304
 - **lore**: 0124
-- **map**: 0265
+- **map**: 0265, 0396
 - **map-edits**: 0006, 0010, 0045, 0064, 0138, 0187, 0281
 - **memory**: 0244, 0316
 - **menus**: 0165
 - **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153, 0326
 - **miniatures**: 0023, 0044, 0097, 0110, 0127, 0147, 0180, 0187, 0234
 - **mmapper**: 0034, 0120, 0121, 0122, 0123, 0169, 0170, 0172, 0176, 0188, 0255, 0265
-- **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216, 0231, 0232, 0254, 0259, 0326, 0330
+- **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216, 0231, 0232, 0254, 0259, 0326, 0330, 0332
 - **mountains**: 0054, 0102
 - **naming**: 0192
 - **native**: 0178, 0182, 0188, 0189, 0278, 0361
@@ -486,7 +491,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250, 0296
-- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371, 0374, 0378, 0379, 0386, 0388, 0389, 0390, 0391, 0392
+- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371, 0374, 0378, 0379, 0386, 0388, 0389, 0390, 0391, 0392, 0397, 0399, 0400
 - **profile**: 0307, 0309, 0319, 0333, 0338
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331, 0337
@@ -505,7 +510,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145, 0297, 0327
 - **security**: 0207
-- **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0368, 0379, 0388, 0389, 0390, 0391, 0392
+- **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0368, 0379, 0388, 0389, 0390, 0391, 0392, 0397, 0399
 - **settings**: 0301, 0342, 0344, 0372, 0393
 - **shaders**: 0293, 0312, 0350
 - **sheet**: 0246
@@ -524,15 +529,15 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290, 0371, 0378
 - **theme**: 0301, 0341, 0342
-- **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371, 0379
-- **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323, 0366, 0368, 0388, 0389, 0390, 0391, 0392
+- **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371, 0379, 0400
+- **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323, 0366, 0368, 0388, 0389, 0390, 0391, 0392, 0397, 0399, 0400
 - **tools**: 0220
 - **trees**: 0315
 - **tripo**: 0112
 - **ui**: 0011, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0236, 0238, 0246, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333, 0338, 0341, 0342, 0344, 0347, 0359, 0381, 0393
 - **variety**: 0331
 - **verifier**: 0025
-- **verify**: 0216, 0220, 0222, 0294, 0370
+- **verify**: 0216, 0220, 0222, 0294, 0332, 0370
 - **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234, 0382
 - **water**: 0033, 0050, 0099, 0108, 0171, 0249
 - **ways**: 0185, 0228, 0247, 0287, 0327, 0330

@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "28f1c68841bbe01cc83ced89227e9715"
 requested_at: "2026-12-11T12:21:06Z"
 landed: "f9544b372113 2026-12-12"
-stage: "shots"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 f9544b372113 cc8e1531fe4e114c the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1436 — floot tiles?

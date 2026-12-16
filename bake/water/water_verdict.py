@@ -36,7 +36,7 @@ if __package__ in (None, ""):
 from bake.shared import exit_rule  # noqa: E402
 from bake.water import water_model
 from bake.side_plan import side_record
-from bake.shared import land_codecs, solver, vocab  # noqa: E402
+from bake.shared import land_codecs, land_mask, solver, vocab  # noqa: E402
 from bake.shared.common import UnionFind, f16_down, is_deck  # noqa: E402
 from bake.shared.grid import FINE, STEP_MAX, UNIT, east_cells, north_cells  # noqa: E402
 from bake.land.water_rules import BRIDGE_GAP, WATER_GAP
@@ -856,7 +856,7 @@ def sheet_beds(h, final, doc, origin=(0, 0), pieces=None):
         gap = land - want
         short = wet[own] & ~model.shallow[lab[own]] & (gap > np.maximum(step_of(want), step_of(land))) & (gap <= BED_HAIR)
         cut = (ramp & (land > want)) | short
-        land[cut] = f16_down(want[cut])
+        land_mask.write(land, f16_down(want), cut, keep=~wet[own] | cut, ceiling=np.where(wet[own], np.maximum(land, want), np.nan))
         return land, int(cut.sum())
     from bake.shared import piece_runner
     laid = piece_runner.compute("sheet_beds", todo, bed)

@@ -7,9 +7,9 @@ area: "presentation/towns"
 renamed_from: []
 owner: "unassigned"
 landed: "0c6dbdc05709 2026-12-14"
-stage: "shots"
+asked_user: "2026-12-16 0c6dbdc05709 07739294fc08fae1 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 branch: "feat/visuals-612-4c-props"
-stage_note: "landed 2026-12-14; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.612 — Visuals 4: Bree architectural silhouettes, hero props, curbs and wall-base grounding

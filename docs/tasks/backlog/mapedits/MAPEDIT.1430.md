@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "a62a9393a32d28a8f3e77780903f8f2b"
 requested_at: "2026-12-11T12:17:31Z"
 landed: "f5a82fefba79 2026-12-12"
-stage: "shots"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 f5a82fefba79 7c871adde1b7f093 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1430 — I thought we rendered a metal stair

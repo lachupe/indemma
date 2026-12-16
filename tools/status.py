@@ -33,7 +33,7 @@
                                       publish the current topic report
     tools/status.py resolve ID --state=done|blocked|working|superseded [TEXT]
                                       update an actionable request; acknowledgement only means read
-    tools/status.py workers status | ready --topic=NAME | limit 0|1|2 | queue ID --topic=NAME
+    tools/status.py workers status | ready --topic=NAME | limit 0..10 | queue ID --topic=NAME
     tools/status.py service install|status|start|restart|stop [--root=CHECKOUT]
                                       persistent board service, independent of agent chats
     tools/status.py coordinator enable|pause|retry|status [--adapter=codex|command]
@@ -45,6 +45,8 @@
     tools/status.py ask --to=WHO [--options='A|B|C'] [--topic=TOPIC] [--about=ID] TEXT
                                       ask a question; the first option is recommended
     tools/status.py answer ID TEXT     answer a question addressed to you
+    tools/status.py decided ID TEXT    close a question to the user with the user's own words given elsewhere
+                                      (a chat or another session); TEXT quotes them and says where
     tools/status.py reply ID TEXT      reply in the conversation
     tools/status.py comms [--no-fetch] [--topic=TOPIC] [--session=WHO]
                                       open questions, status reports and conversations
@@ -883,7 +885,7 @@ def main(argv: list[str]) -> int:
         return 0
     if command in ("say", "ask"):
         return say(named, rest, question=command == "ask")
-    if command in ("answer", "reply"):
+    if command in ("answer", "reply", "decided"):
         return respond(command, rest)
     if command == "comms":
         return comms(named)

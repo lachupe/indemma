@@ -1,0 +1,51 @@
+---
+id: "FIX.1191"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+verification: {"visual": "From the room below, no tree or branch of the platform above blocks the view"}
+topic_plan: "self"
+fast_check: "Read which tree crowns of 1379's platform stand over 1378's view from 1378"
+deep_check: "Check another aloft room's ground neighbours from below"
+---
+
+# FIX.1191 — A platform room's trees hang over the room below it (Among Long Grass 1378 under the tree room)
+## Goal and scope
+
+Request: the user, 2026-12-16, their install 86c4c606, request 8374f7f73ebadac0319322d008e30b8e, room Among Long Grass (1378), verbatim:
+
+> May be duplicate, hide the trees or branches of the platform above!
+
+Request picture: <keep>/finds/request-pictures/8374f7f73ebadac0319322d008e30b8e.webp (from 1378 by the river, a dense block of dark
+tree crowns stands over the water beside the house, the platform's trees hanging over the rooms below).
+Outcome: the trees of a platform room above do not stand in the way of the room below.
+Depends on: FIX.1120 and FIX.1121 (an aloft tree room's one floor and rounder crown, landed 2026-12-12, waiting for their check):
+not a duplicate of either, which hold the tree room itself; this is the view from the ground room under it.
+Constraints: none named yet.
+
+Fact and owner: to find.
+
+## Acceptance
+
+- From Among Long Grass (1378) and its ground neighbours, no tree or branch of the platform above blocks the view of the room.
+- The tree room itself (1379) keeps its crown as FIX.1121 left it.
+
+## Validation
+
+Fast: read which tree crowns of 1379 stand inside 1378's view from 1378. Deep: one other aloft room's ground neighbours.
+
+## Decisions and evidence
+
+None yet.
+
+## Handoff / resume
+
+Updated: 2026-12-16 CET
+Commit: none
+Implemented: nothing; filed at intake.
+Validation: none
+Next action: find the cause (read the code path first, then one headless probe).
+Blockers / unverified: none

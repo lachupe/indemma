@@ -7,8 +7,8 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "e3372ef0ff70 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 e3372ef0ff70 642420b89f1d2e40 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 ---
 
 # FEAT.585 — Guide: every slide rewritten from the user's review of 2026-12-09, new pictures

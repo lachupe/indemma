@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "e03133b3958351c8ec5d4d4d5da15961"
 requested_at: "2026-11-28T00:35:17Z"
 landed: "35eb9591c21d 2026-12-15"
-stage: "shots"
-stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-16 35eb9591c21d a7d0a68008e4d274 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1267 — this is not a chrone, this is a chair!

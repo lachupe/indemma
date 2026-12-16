@@ -36,6 +36,7 @@ board; acknowledgements mean read, explicit action requests require completion. 
 priorities, dependencies and calendar history. Planned and spent hours come from explicit ticket records.
 The service follows up on stalled work and requests separate worker and reviewer evidence during active work.
 The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
+[ADR 0399](../adr/0399-board-workers-off-the-user-provides-sessions.md), 2026-12-16: managed workers are off for now (limit 0); the user provides the sessions and the coordinator keeps running from the service.
 [ADR 0388](../adr/0388-per-account-worker-allowances-on-arch.md) adds per-account limits for managed worker starts, topics, parallel work and quota reserves.
 [ADR 0389](../adr/0389-optional-token-limits-for-managed-workers.md) makes local token limits opt-in. Provider reserves and timeouts still apply.
 [ADR 0390](../adr/0390-topic-cards-separate-current-work-from-report-history.md) groups topics by current activity and keeps historical blockers in report history.
@@ -87,6 +88,11 @@ map, editor, miniature entrance or first-person view reads well on screen.
 Evidence: [archived plan and geometry backlog](../history/todo-before-2026-10-12.md#1-geometry-and-editing-tools),
 [visual acceptance checks](../current/testing-and-tools.md#visual-checks),
 [geometry commands](../current/editor-and-map-edits.md#the-commands).
+
+## Hand-chosen bridge models
+
+[ADR 0332](../adr/0332-a-hand-chosen-bridge-model-is-never-swapped-out-by-a-fix-or-a-verifier.md): a bridge row's `model`
+is never swapped out by a fix, a verifier or a rule; a disagreeing picture becomes a question to the user.
 
 ## Map truth, coordinates and editing
 

@@ -6,6 +6,9 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/517-mask-needles-1216"
+assignment: {"session": "01ab0d71-576f-5153-9bbd-647eddb114b5", "machine": "archalpha", "started": "2026-12-16T08:37:01Z"}
 ---
 
 # FEAT.517 — Piece store ownership, parity and the change log per kind
@@ -83,3 +86,13 @@ per change it is caught only through the rooms' views (layout, ledge, border way
 ## Branch review 2026-12-16
 
 Branch origin/feat/pc-masks (reviewed 2026-12-16): 'needles': bake/land_mask.py write() cleans the mask and settles needles and pits; the surface passes (borders, rivers, blades, water beds, valleys, tile corridor clip) write through it; test_land_mask.py and a ratchet; it also amends ADR 0261 (the user: "Fill under a room is the correct thing to take"; branch feat/pc-tiles holds that paragraph alone and is its ancestor). Not on main: all touched files moved into bake/surface, bake/water, bake/land, bake/inputs. Left: port about 150 lines of new module plus 8 small call-site edits, first check on a recent land bake whether the needles still show, prove with one land bake in the next batch; at least copy the ADR 0261 paragraph. Note this ticket on main became the piece-store ticket, so the needles work has no text here.
+
+Slice needles (feat/517-mask-needles-1216, re-done from feat/pc-masks on main's folders): the user, "would be great to find what
+leads to the needles. This points to some mistake or issue with calculation". Every surface and water pass that wrote new heights
+through a hard-edged mask now writes through bake/shared/land_mask.py write() (fact `land.masked_write`): the mask closed and opened by
+one point, only finite heights put, then no point the write made a needle or a pit stays one (held points stay, the change beside them
+gives way). bake/needles.py moved to bake/shared/needles.py. tests/test_land_mask.py (rules, the notch and the drain on made-up land,
+which make 1 pit and 6 needles on the old code; contract with tests/land_mask_ratchet.json for the later stages). ADR 0261 carries the
+user's 2026-12-05 "Fill under a room is the correct thing to take". The shipped land on 16 Dec held 1064 needles and 288 pits (reach 1,
+rise 1 unit). Needs the next land bake; the planes, hand, door and side stages' raw writes stay in the ratchet.
+Follow-ups filed: FIX.1180 (piece keys must include the producing code: the landing bake of this slice must not read old surface and water pieces), FEAT.643 (the ratchet's raw writes onto land_mask.write(), ratchet deleted).

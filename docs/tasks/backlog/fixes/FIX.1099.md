@@ -1,14 +1,12 @@
 ---
 id: "FIX.1099"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f8a22a00e044 2026-12-12"
-stage: "shots"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1099 — Land cuts over the shader's 16: 32 cuts on a play walk, nearest dropped 3 km away (FIX.879 back)
@@ -70,3 +68,6 @@ Blockers / unverified: the look on a play walk past many plates waits for the pa
     at cuts_for_shader (world_terrain.gd:542) <- push_cuts <- set_cuts <- show_owned <- update_mask_now <- update_mask <- prepare_mask <- process_frame_work
 
 FIX.879 (done) covered this limit; the count now passes it again.
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.
