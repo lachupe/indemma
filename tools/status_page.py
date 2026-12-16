@@ -185,6 +185,8 @@ time, .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .send { position: sticky; top: 7.5rem; display: grid; gap: .5rem; padding: .7rem; background: var(--wash);
   border: 1px solid var(--line); border-radius: 8px; }
 .send label { display: grid; gap: .15rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.queue-table ul.tickets {margin:.25rem 0;padding-left:1.1rem}
+.queue-table td:first-child {white-space:nowrap;vertical-align:top}
 .slot-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.5rem;margin:.5rem 0}
 .slot-list div {border:1px solid var(--line);border-radius:6px;padding:.5rem;overflow-wrap:anywhere}
 .slot-list .occupied {background:var(--action-bg);color:var(--action)}
@@ -484,6 +486,10 @@ def e(text) -> str:
     return html.escape(str(text))
 
 
+def linked(text) -> str:
+    return status_board.TICKET.sub(lambda m: f'<a href="/ticket/{m[0]}" target="_blank" rel="noopener">{m[0]}</a>', e(text))
+
+
 def key(kind: str, *parts) -> str:
     return f"{kind}-" + hashlib.sha1("\x1f".join(map(str, parts)).encode()).hexdigest()[:12]
 
@@ -632,7 +638,7 @@ def machines(board: dict, now: datetime.datetime) -> str:
 
 
 def backlog_item(ticket: dict, live: bool = False) -> str:
-    return (f'<div class="busy-line"><span class="chip"><i style="background:{fill(ticket["column"])}"></i>{e(ticket["id"])}</span> '
+    return (f'<div class="busy-line"><span class="chip"><i style="background:{fill(ticket["column"])}"></i>{linked(ticket["id"])}</span> '
             f'{status_priority.control(ticket, live)} {e(status_board.ticket_title(ticket))} '
             f'<span class="dim">· {e(ticket["column"])}</span> {status_accept.goto(ticket.get("rooms", []))}'
             f'{status_accept.thumbs(ticket["id"], ticket.get("pictures", []), small=True)}</div>')
@@ -689,7 +695,7 @@ def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
                    f'<span class="state state-{e(one.get("status", "unknown"))}">{e(state)}</span>'
                    f'<span class="dim session-meta">{e(one["place"])} · last activity {elapsed(seen, now)}</span> '
                    f'{output_link(one, live)}'
-                   f'<div class="session-report"><b>Topic</b> {e(one["topic"])}</div><div class="session-report"><b>Now</b> {e(one["current"])}</div>{details}'
+                   f'<div class="session-report"><b>Topic</b> {e(one["topic"])}</div><div class="session-report"><b>Now</b> {linked(one["current"])}</div>{details}'
                    f'<div class="dim">{backlog} tickets · wake: {e(one.get("wake", "manual"))}</div></summary>'
                    f'<div class="info"><b>whole backlog</b>{whole}{"<br>".join(extra)}<br>Session {e(one["id"])}</div></details>{quick_message(one, live)}</div>')
     if not active:
@@ -720,7 +726,7 @@ def ticket_lane(ticket: dict, board: dict, now: datetime.datetime, flights: dict
     info += [f'names {e(", ".join(ticket["mentions"]))}'] if ticket.get("mentions") else []
     info += [f'slices: {e(", ".join(slices))}'] if slices else []
     return (f'<details id="{key("lane", track, ticket["id"])}"><summary class="lane"><span><span class="chip"><i style="background:{fill(ticket["column"])}"></i>'
-            f'{e(ticket["id"])}</span> {e(name)} {status_priority.control(ticket, live)} {status_accept.goto(ticket.get("rooms", []))}</span>'
+            f'{linked(ticket["id"])}</span> {e(name)} {status_priority.control(ticket, live)} {status_accept.goto(ticket.get("rooms", []))}</span>'
             f'<span class="time" title="created {when}; {e(ticket["column"])}"><i style="left:{left:.1f}%;right:0;background:{fill(ticket["column"])}"></i></span>'
             f'</summary><div class="info">{" · ".join(info)}<br>{e(ticket.get("goal", ""))}'
             f'{status_accept.thumbs(ticket["id"], ticket.get("pictures", []), small=True)}</div></details>')
@@ -873,7 +879,7 @@ def resources(board, now):
             wait = job["state"] == "queued"
             age = duration(now_s - job["queued" if wait else "started"])
             detail = job.get("hold") or data.get("reason", "") if wait else job.get("nickname", job["provider"])
-            out.append(f'<p>{e(job["topic"])} · {e(job["ticket"])} · {"Waiting" if wait else "Running"} {age} · {e(detail)}</p>')
+            out.append(f'<p>{e(job["topic"])} · {linked(job["ticket"])} · {"Waiting" if wait else "Running"} {age} · {e(detail)}</p>')
     return "".join(out) + "</section>"
 
 
@@ -900,9 +906,91 @@ def branch_activity(board, now):
                 at = datetime.datetime.fromtimestamp(row["seen"], datetime.timezone.utc)
                 detail = " · ".join([*row["sources"], *row["tickets"], status_board.relative(at, now)])
             out.append(f'<div class="busy-line"><b>{e(title)}</b> <code>{e(row.get("sha", "")[:10])}</code> '
-                       f'<span class="dim">{e(detail)}</span></div>')
+                       f'<span class="dim">{linked(detail)}</span></div>')
         out.append('</details>')
     return "".join(out) + "</section>"
+
+
+def who_link(board: dict, one: dict) -> str:
+    ident, name = one.get("session_id", ""), one.get("session", "")
+    if not ident and name in ("", "unknown"):
+        return '<span class="dim">no session recorded</span>'
+    run = status_runs.run_id({"session": ident})
+    if run and run in board.get("runs", {}) and status_runs.RUN.fullmatch(run):
+        return f'<a href="/run/{e(run)}" target="_blank" rel="noopener">{e(name or run)}</a> <span class="dim">(coordinator run log)</span>'
+    if status_transcript.UUID.fullmatch(ident):
+        return f'<a href="/session/{e(ident)}" target="_blank" rel="noopener">{e(name or ident[:8])}</a> <span class="dim">(transcript)</span>'
+    return f'<a href="#{e(key("session", ident or name))}">{e(name or ident)}</a>'
+
+
+def ticket_line(one: dict) -> str:
+    bits = [f'<a href="/ticket/{e(one["id"])}" target="_blank" rel="noopener"><b>{e(one["id"])}</b></a>']
+    if one.get("priority"):
+        bits.append(f'<span class="tag">{e(one["priority"])}</span>')
+    if one.get("track"):
+        bits.append(f'<span class="dim">{e(one["track"])}</span>')
+    if one.get("title"):
+        bits.append(e(one["title"]))
+    return '<li>' + " · ".join(bits) + '</li>'
+
+
+def timing(one: dict, part: str) -> str:
+    took = duration(one["hours"] * 3600)
+    if part == "landed":
+        return f"{status_board.span(one['hours'])} ago"
+    if part in ("waiting", "job queue"):
+        return ("Waiting " if part == "waiting" else "Queued ") + took
+    waiting = one.get("activity") == "Waiting"
+    said = ("Waiting " if waiting else "Running ") + took
+    usual = one.get("usual_minutes")
+    if usual and not waiting:
+        left = usual - one["hours"] * 60
+        hint = f"about {status_board.span(left / 60)} left" if left > 1 else "longer than usual"
+        said += f'<br><span class="dim">a {e(one.get("usual_kind", "job"))} usually takes {status_board.span(usual / 60)} · {hint}</span>'
+    if one.get("wait_seconds"):
+        said += f'<br><span class="dim">waited {duration(one["wait_seconds"])} for a slot</span>'
+    return said
+
+
+def work_row(board: dict, one: dict, part: str) -> str:
+    verb = one.get("activity") or one["kind"].capitalize()
+    head = f'<b>{e(verb)}</b>' + (f' {e(one["detail"])}' if one.get("detail") else "")
+    facts = one.get("ticket_facts", [])
+    if facts:
+        tickets = '<ul class="tickets">' + "".join(ticket_line(t) for t in facts) + '</ul>'
+    else:
+        about = (one.get("changes") or [""])[0] or ", ".join(one.get("branches", [])) or one.get("what", "")
+        tickets = f'<div>{e(status_board.brief(about, 120))} <span class="dim">· no ticket named</span></div>'
+    rows = [("Branch", ", ".join(one.get("branches", []))), ("Commit", one.get("sha", "")),
+            ("Job", one.get("job", "")), ("Command", one.get("command", "")), ("Last log line", one.get("said", "")),
+            ("Machine", one.get("machine", ""))]
+    shown = "".join(f'<div><span class="dim">{e(label)}:</span> <code>{e(value)}</code></div>' for label, value in rows if value)
+    details = f'<details><summary class="dim">Branch, commit and job</summary>{shown}</details>' if shown else ""
+    return (f'<tr class="{e(one["kind"])}"><td class="dim">{timing(one, part)}</td><td>{head}{tickets}'
+            f'<div class="dim">by {who_link(board, one)}</div>{details}</td></tr>')
+
+
+def ticket_page(board: dict, ident: str, read=None) -> bytes | None:
+    row = next((r for r in board.get("records", []) if r["id"] == ident), None)
+    if not row:
+        return None
+    text = read(row) if read else ""
+    events = [one for one in board.get("events", []) if ident in (one.get("ticket"), one.get("about"))
+              or ident in str(one.get("text", ""))][-30:]
+    facts = [("Priority", row.get("priority", "")), ("Status", row.get("status", "")), ("Stage", row.get("stage", "")),
+             ("Owner", row.get("owner", "")), ("Branch", str(row.get("branch", ""))), ("Landed", str(row.get("landed", ""))),
+             ("Record", row.get("path", ""))]
+    head = "".join(f'<div><span class="dim">{e(label)}:</span> {e(value)}</div>' for label, value in facts if value)
+    history = "".join(f'<li><span class="dim">{e(one.get("at", ""))} · {e(one.get("kind", ""))} · '
+                      f'{e(one.get("name") or one.get("session", ""))}</span> {e(str(one.get("text") or one.get("stage") or ""))[:400]}</li>'
+                      for one in reversed(events))
+    body = (f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{e(ident)}</title>'
+            f'<style>body{{font:15px/1.45 system-ui,sans-serif;max-width:60rem;margin:1.5rem auto;padding:0 1rem}}'
+            f'.dim{{color:#666}}pre{{white-space:pre-wrap;background:#f6f6f6;padding:1rem;border-radius:6px}}</style>'
+            f'<h1>{e(row.get("title", ident))}</h1>{head}'
+            f'<h2>Board history</h2><ul>{history or "<li class=dim>None</li>"}</ul>'
+            f'<h2>Record</h2><pre>{e(text)}</pre></html>')
+    return body.encode()
 
 
 def glass(board: dict, now: datetime.datetime) -> str:
@@ -917,27 +1005,7 @@ def glass(board: dict, now: datetime.datetime) -> str:
         if entries:
             out.append(f'<div class="table-wrap"><table class="queue-table" aria-label="{e(part)}"><tbody>')
         for one in entries:
-            context = [one["kind"]]
-            if one["session"] != "unknown":
-                context.append(one["session"])
-            if one["tickets"]:
-                context.append(" ".join(one["tickets"]))
-            if one["track"] not in ("unknown", "none"):
-                context.append(one["track"])
-            if one["about"]:
-                context.append(one["about"])
-            link = run_link(board, status_runs.run_id({"session": one.get("session_id", "")}))
-            when = status_board.span(one["hours"])
-            if part == "landed":
-                when += " ago"
-            elif part in ("waiting", "job queue"):
-                when = ("Waiting " if part == "waiting" else "Queued ") + duration(one["hours"] * 3600)
-            else:
-                when = "Running " + duration(one["hours"] * 3600)
-                if one.get("wait_seconds"):
-                    when += " · waited " + duration(one["wait_seconds"])
-            out.append(f'<tr class="{e(one["kind"])}"><td class="dim">{e(when)}</td><td><b>{e(one["what"])}</b>{link}'
-                       f'<div class="dim">{e(" · ".join(context))}</div></td></tr>')
+            out.append(work_row(board, one, part))
         out.append('</tbody></table></div>' if entries else '<p class="dim">None</p>')
         out.append("</div>")
     out.append("</section>")
@@ -950,9 +1018,9 @@ LABELS = {"question": "Question", "reply": "Reply", "answer": "Answer", "note": 
 
 def words(text: str, ident: str = "") -> str:
     if len(text) <= LONG_TEXT:
-        return f'<p class="entry-text">{e(text)}</p>'
+        return f'<p class="entry-text">{linked(text)}</p>'
     cut = text[:LONG_TEXT].rsplit(" ", 1)[0]
-    return f'<details class="long" id="{key("long", ident)}"><summary class="entry-text">{e(cut)} …</summary><p class="entry-text">{e(text)}</p></details>'
+    return f'<details class="long" id="{key("long", ident)}"><summary class="entry-text">{linked(cut)} …</summary><p class="entry-text">{linked(text)}</p></details>'
 
 
 def sender(entry: dict, tags: dict[str, str]) -> str:
@@ -1091,7 +1159,7 @@ def ticket_waits(found: dict, scope: str, live: bool = False) -> str:
         out.append(f'<details id="{key(scope, kind)}"{" open" if kind == "questions" else ""}><summary>{e(labels[kind])} '
                    f'<span class="dim">· {len(rows)}</span></summary>')
         for row in sorted(rows, key=lambda r: (r.get("priority", "P9"), r["id"])):
-            out.append(f'<div class="info"><span class="chip">{e(row["id"])}</span> {status_priority.control(row, live)} '
+            out.append(f'<div class="info"><span class="chip">{linked(row["id"])}</span> {status_priority.control(row, live)} '
                        f'{e(status_board.ticket_title(row))} · {e(row.get("owner", "unassigned"))} {status_accept.goto(row.get("rooms", []))}'
                        f'{status_accept.thumbs(row["id"], row.get("pictures", []), small=True)}'
                        + "".join(f"<br>{e(q)}" for q in row.get("asked", [])) + "</div>")
@@ -1340,6 +1408,17 @@ class Source:
             self.lived = (now, data)
         return self.lived[1]
 
+    def ticket_report(self, ident: str) -> bytes | None:
+        if not status_board.TICKET.fullmatch(ident):
+            return None
+        with self.lock:
+            data = self.current(status_store.now())
+
+        def read(row: dict) -> str:
+            said = status_store.git(status_store.ROOT, "cat-file", "-p", row["record_blob"], timeout=10) if row.get("record_blob") else None
+            return said.stdout if said and said.returncode == 0 else ""
+        return ticket_page(data, ident, read)
+
     def run_report(self, ident: str) -> bytes | None:
         if not self.run_folder or not status_runs.RUN.fullmatch(ident):
             return None
@@ -1466,6 +1545,16 @@ def handler(source: Source) -> type:
                     self.send_error(404)
                     return
                 self.reply(200, found[0], found[1])
+                return
+            if path.startswith("/ticket/"):
+                if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
+                    self.send_error(403)
+                    return
+                body = source.ticket_report(path[8:])
+                if body is None:
+                    self.send_error(404)
+                else:
+                    self.reply(200, body)
                 return
             if path.startswith("/run/"):
                 if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):

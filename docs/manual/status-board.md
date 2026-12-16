@@ -27,6 +27,12 @@ an unmanaged background server. `page --out=FILE` remains a static export. The d
 `GET /health` reports board process identity, latest synchronization and coordinator assignment/run state separately.
 Use `journalctl --user -u indemma-status.service` for errors. Failed synchronization leaves stored data readable.
 
+Each row under Landings and queue leads with what the job does now (baking with its bake step, testing, building,
+taking screenshots, waiting for a named package or queue), then its tickets with priority, track and short title,
+who runs it, how long it has run and how long such a job usually takes (past landings, packages with and without a
+bake). Branch, commit, job and command sit under the row's details. A ticket id anywhere on the page opens
+`/ticket/ID`: the record, its stage, branch, landing and board history.
+
 The coordinator role is durable; the agent invocation is bounded. After handing off the human coordinator's work,
 `tools/status.py coordinator enable --adapter=codex` explicitly assigns the service. It polls every 30 seconds,
 launches one CLI run for unread coordinator messages, and revisits active landing jobs or queued work after five

@@ -510,7 +510,7 @@ class Drawn(unittest.TestCase):
         self.assertEqual([(t["level"], t["name"], t["who"]) for t in found], [("goal", "Stabilize", "Cities"), ("topic", "Caves", "Caves")])
         self.assertEqual([(t["id"], t["column"]) for t in found[0]["tickets"]], [("FIX.1", "closed"), ("FIX.2", "gate"), ("FIX.9", "unknown")])
         text = status_page.page({**board(), "records": records, "goals": goals}, NOW)
-        for expected in ("Stabilize", "1 of 3 closed", "FIX.2</span> two", "stage <b>gate</b>", "FEAT.3</span> three"):
+        for expected in ("Stabilize", "1 of 3 closed", "FIX.2</a></span> two", "stage <b>gate</b>", "FEAT.3</a></span> three"):
             self.assertIn(expected, text)
 
     def test_landings_fold_by_package_with_the_tickets_the_landing_named(self):
@@ -596,10 +596,47 @@ class Drawn(unittest.TestCase):
                          (["gate-a: quick_gate"], ["handed over fix/a @ aaaaaaaaaa"]))
         self.assertEqual([i["what"] for i in found["job queue"]], ["queued package q fix/c"])
         text = status_page.page(full, NOW)
-        for expected in ("tests · Caves", "queued package q fix/c", "landing · Caves", "memory low", "Sessions: 1 open, 1 working", "1 of 2 slots, 3 waiting for one",
+        for expected in ("<b>Testing</b>", ">Caves</a>", "queued package q fix/c", "<b>Waiting</b> for the coordinator to take it", "memory low", "Sessions: 1 open, 1 working", "1 of 2 slots, 3 waiting for one",
                          "<b>screenshots</b> mume3d-caves", "<b>job</b> gate-a",
                          "3 wait for a slot, the longest 11 min, and 1 of 2 are unoccupied", "<b>holds a slot</b> 12 min, 12.0 GB", "last event: handover fix/a"):
             self.assertIn(expected, text)
+
+
+class WorkLines(unittest.TestCase):
+    def test_a_job_says_what_it_does_not_its_command(self):
+        cases = [({"phase": "Baking · step 7 world bake"}, ("Baking", "step 7 world bake")),
+                 ({"said": "land.sh: package bake9 runs (pid 1): packages first; waiting OUTSIDE the landing queue for its end"},
+                  ("Waiting", "for package bake9 to finish")),
+                 ({"said": "land.sh: waiting in the landing queue (no worktree made yet) behind: Coordinator x land/bake9 (land.sh pid 2)"},
+                  ("Waiting", "in the landing queue behind land/bake9")),
+                 ({"what": "tools/quick_gate.sh"}, ("Testing", "")),
+                 ({"what": "run.sh --headless --import"}, ("Building", "")),
+                 ({"what": "tools/verify_tickets.py capture"}, ("Taking screenshots", ""))]
+        for job, expected in cases:
+            self.assertEqual(status_board.activity(job), expected, job)
+
+    def test_a_running_landing_names_its_tickets_priority_and_short_title(self):
+        sha = "c" * 40
+        records = [{"id": "FIX.9", "priority": "P1", "status": "open", "title": "FIX.9 — " + "a door that needs both of its faces drawn"}]
+        machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z", "sessions": [],
+                     "jobs": [{"name": "land-x", "minutes": 5, "what": f"tools/land.sh --sha={sha}", "sha": sha, "fixes": ["FIX.9"],
+                               "session": "s9", "usual_minutes": 8, "usual_kind": "landing"}]}]
+        full = {**board(), "records": records, "machines": machines, "branches": [{"name": "fix/9-door", "sha": sha, "committed": 0}]}
+        one = status_board.queue(full, NOW)["in progress"][0]
+        self.assertEqual(one["branches"], ["fix/9-door"])
+        self.assertEqual([(t["id"], t["priority"]) for t in one["ticket_facts"]], [("FIX.9", "P1")])
+        self.assertLessEqual(len(one["ticket_facts"][0]["title"]), status_board.TITLE_SHOWN)
+        row = status_page.work_row(full, one, "in progress")
+        for expected in ('href="/ticket/FIX.9"', "P1", "fix/9-door", sha, "a landing usually takes 8 min"):
+            self.assertIn(expected, row)
+
+    def test_the_ticket_page_shows_the_record_and_its_board_history(self):
+        records = [{"id": "FIX.9", "priority": "P1", "status": "open", "title": "FIX.9 — doors", "path": "docs/x.md"}]
+        events = [{"at": "2026-12-09T10:00:00Z", "kind": "stage", "ticket": "FIX.9", "stage": "gate", "name": "Caves"}]
+        page = status_page.ticket_page({"records": records, "events": events}, "FIX.9", lambda row: "# FIX.9 <body>").decode()
+        for expected in ("FIX.9 — doors", "P1", "gate", "Caves", "# FIX.9 &lt;body&gt;"):
+            self.assertIn(expected, page)
+        self.assertIsNone(status_page.ticket_page({"records": records, "events": []}, "FIX.10"))
 
 
 class Connection:
