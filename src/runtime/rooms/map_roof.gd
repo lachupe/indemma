@@ -492,11 +492,14 @@ func seat_on(height: float, lowest: float) -> void:
 		if piece != fascia:
 			piece.position.y += amount
 	if fascia != null:
-		fascia_bottom = lowest - FASCIA_MIN
-		fascia.position.y = fascia_bottom
-		fascia.scale.y = base + fascia_extra - fascia_bottom
-		fascia.visible = base + fascia_extra - lowest >= FASCIA_MIN
+		set_fascia(lowest)
 	refresh_extent()
+
+func set_fascia(lowest: float) -> void:
+	fascia_bottom = lowest - FASCIA_MIN
+	fascia.position.y = fascia_bottom
+	fascia.scale.y = base + fascia_extra - fascia_bottom
+	fascia.visible = base + fascia_extra - lowest >= FASCIA_MIN
 
 func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		eaves: Dictionary[Vector3i, Array], anchor: Vector3i, ridge_x: bool, look: Dictionary, kit_name: String) -> bool:
@@ -751,10 +754,8 @@ func build_fascia(cells: Array, present: Dictionary[Vector3i, bool],
 		0.95, MaterialLibrary.CULL_OFF)
 	add_mesh(board, material, "Fascia")
 	fascia = pieces.back()
-	fascia_bottom = walls - FASCIA_MIN
-	fascia.position.y = fascia_bottom
 	fascia_extra = ELVEN_KICK * 0.9 if covering == "elven" and kit.is_empty() else 0.0
-	fascia.scale.y = base + fascia_extra - fascia_bottom
+	set_fascia(walls)
 
 static func cell_footprint(reach: Array) -> Rect2:
 	var half: float = Grid.SIZE / 2.0
