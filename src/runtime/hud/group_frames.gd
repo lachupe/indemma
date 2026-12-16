@@ -412,9 +412,6 @@ func on_joined(id: int, member: Dictionary) -> void:
 static func now() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
-func across() -> bool:
-	return view.across()
-
 func avatar_state_of(id: int) -> String:
 	return avatar.member(id) if avatar != null else ""
 
@@ -786,7 +783,7 @@ func core_count(players: int, cards: int) -> int:
 func card_fit() -> int:
 	var card: Vector2 = card_size()
 	var room: float = maxf(players_room - CHIP_HEIGHT - GAP, 0.0)
-	if across():
+	if view.across():
 		return maxi(int(floorf((column_width + CARD_GAP) / (card.x + CARD_GAP))), 0) if room >= card.y else 0
 	return maxi(int(floorf((room + GAP) / (card.y + GAP))), 0) if column_width >= card.x else 0
 
@@ -794,7 +791,7 @@ func small_grid(cores: int) -> Dictionary:
 	var card: Vector2 = card_size()
 	var small: Vector2 = small_size()
 	var room: float = maxf(players_room - CHIP_HEIGHT - GAP, 0.0)
-	if not across():
+	if not view.across():
 		var top: float = cores * (card.y + GAP)
 		var rows: int = maxi(int(floorf((room - top + GAP) / (small.y + GAP))), 0) if column_width >= small.x else 0
 		return {"origin": Vector2(0.0, top), "columns": 1 if rows > 0 else 0, "rows": rows, "step": Vector2(0.0, small.y + GAP)}
@@ -855,7 +852,7 @@ func refresh() -> void:
 		var at: Vector2
 		if tier == GroupView.CORE:
 			item.call("layout_for", by)
-			at = Vector2(cores * (card.x + CARD_GAP), 0.0) if across() else Vector2(0.0, cores * (card.y + GAP))
+			at = Vector2(cores * (card.x + CARD_GAP), 0.0) if view.across() else Vector2(0.0, cores * (card.y + GAP))
 			cores += 1
 		else:
 			item.call("layout_for", by)

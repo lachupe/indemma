@@ -85,7 +85,7 @@ func run() -> void:
 		"the column is on the HUD's layer, right after the player's frame")
 
 	column.watch(group)
-	check(column.across() and column.shown.is_empty() and column.size.y == 0.0, "the group across the top; no group, nothing in it")
+	check(column.view.across() and column.shown.is_empty() and column.size.y == 0.0, "the group across the top; no group, nothing in it")
 
 	group.receive("Group.Set", members(2, {1: {"hp": null, "maxhp": null, "hp-string": "wounded", "race": "dwarf"}}))
 	check(column.shown == [10, 11] and all_of(tiers_of(column), GroupView.CORE), "two members, two core cards: %s" % str(tiers_of(column)))

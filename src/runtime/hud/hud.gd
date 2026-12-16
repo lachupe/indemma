@@ -891,7 +891,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	var group_left: float = awareness_right + REGION_GAP
 	var group_width: float = maxf(map_corner.position.x - REGION_GAP - group_left, 0.0)
 	var group_top: float = top_status.get_rect().end.y + EDGE_PAD
-	var band_bottom: float = minf(maxf(map_corner.end.y, frame.get_rect().end.y), bars_top - margin) if group.across() else bars_top - margin
+	var band_bottom: float = minf(maxf(map_corner.end.y, frame.get_rect().end.y), bars_top - margin) if group.view.across() else bars_top - margin
 	group.place(Vector2(group_left, group_top), group_width, band_bottom)
 	group.visible = frame.visible and group_shown
 
@@ -1029,7 +1029,7 @@ func window_left() -> float:
 	if console != null and log_layer.visible and console.is_visible_in_tree() and not transcript_mode():
 		left = maxf(left, console.get_rect().end.x)
 	var members: Rect2 = group_rect()
-	if members.has_area() and not group.across():
+	if members.has_area() and not group.view.across():
 		left = maxf(left, members.end.x)
 	return left
 
@@ -1060,7 +1060,7 @@ func dialog_region(wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) ->
 func window_top(over_roster: bool = false) -> float:
 	var top: float = maxf(MARGIN, menu_back.get_rect().end.y + GAP_BELOW_MENU)
 	var members: Rect2 = group_rect()
-	if members.has_area() and group.across() and not over_roster:
+	if members.has_area() and group.view.across() and not over_roster:
 		top = maxf(top, members.end.y + MARGIN)
 	return top
 
