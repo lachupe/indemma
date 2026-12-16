@@ -239,5 +239,5 @@ def alternate_command(provider, selected_model, coordinator=False):
     base = ["claude", "-p", "--model", selected_model]
     if coordinator:
         return base + ["--permission-mode", "auto", "--output-format", "text"]
-    return base + ["--permission-mode", "acceptEdits", "--output-format", "stream-json", "--verbose",
-                   "--tools", "Read,Glob,Grep,Edit,Write", "--max-turns", "20"]
+    return base + ["--permission-mode", "auto", "--output-format", "stream-json", "--verbose",
+                   "--tools", "Bash,Read,Glob,Grep,Edit,Write"]

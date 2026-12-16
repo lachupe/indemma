@@ -186,7 +186,7 @@ def tick(root: Path, events: list[dict], machines: list[dict], now: float | None
                if key not in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "INDEMMA_SESSION_ID", "INDEMMA_SESSION_NAME")}
         env = status_providers.environment(config["adapter"], env)
         env.update(INDEMMA_SESSION_ID="coordinator-" + run, INDEMMA_SESSION_NAME="Coordinator " + run,
-                   INDEMMA_HARNESS=config["adapter"], INDEMMA_COORDINATOR_RUN=run)
+                   INDEMMA_HARNESS=config["adapter"], INDEMMA_COORDINATOR_RUN=run, INDEMMA_WAKE="adapter")
         try:
             with open(log, "w") as output:
                 child = subprocess.Popen(command(config, root, result), stdin=subprocess.PIPE, text=True,

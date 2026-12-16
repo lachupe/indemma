@@ -53,6 +53,10 @@ def stop_reason(found: list[dict], waiting: bool) -> str:
     return "\n".join(parts)
 
 
+def controller_wakes() -> bool:
+    return os.environ.get("INDEMMA_WAKE") == "adapter"
+
+
 def waiters_dir(store: Path) -> Path:
     return store / ".git" / "waiters"
 

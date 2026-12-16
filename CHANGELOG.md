@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — Claude workers started by the status board can run commands and are no longer stopped by the waiter reminder.
+
 ## 2026-12-16 — The Group window: choose who of your group is shown as a card, as small bars or not at all, how many, the card size and where they stand; new members can wait until you enable them, and hidden members leave the minimap too.
 
 ## 2026-12-16 — A map request typed before joining the data program now asks the picture question and carries the view as it was.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-12 — The status page shows a one-click #goto chip and the pictures for each ticket, tags sessions and senders laptop or arch, and hides sessions silent for over 36 hours
 
 ## 2026-12-12 — The status page fetches pictures from the test machine again, and its acceptance list matches what waits on you
-
-## 2026-12-12 — The status page has tabs (tickets and machines first; acceptance, communication, landings, tracks and topics) and you can read and send board messages from it
