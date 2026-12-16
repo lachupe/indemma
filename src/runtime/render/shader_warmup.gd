@@ -213,6 +213,7 @@ var record_path: String = RECORD
 var stamp_path: String = STAMP
 ## This start was proven warm by its stamp (warm_by()): every kind went to the tail, nothing held the load.
 var warm_start: bool = false
+var let_in_pressed: bool = false
 ## How the shader cache's files are counted, and where the pipeline cache is looked for (the tests give their own).
 var cache_files: Callable = ShaderWarmup.shader_cache_files
 var pipeline_cache_folder: String = PIPELINE_CACHE
@@ -1222,7 +1223,7 @@ func view_opening(viewport: Viewport) -> void:
 	_view_opened = true
 	if stage != Stage.AWAIT_VIEW:
 		return
-	if cold and viewport != null and hold != Hold.NONE and pass_mode == Pass.BACKGROUND:
+	if cold and not let_in_pressed and viewport != null and hold != Hold.NONE and pass_mode == Pass.BACKGROUND:
 		_hidden = viewport
 		if hold == Hold.HIDDEN:
 			_stepping = false
@@ -1526,7 +1527,7 @@ func _advance(frame_ms: float) -> void:
 		Stage.AWAIT_VIEW:
 			pass
 		Stage.HOLD:
-			if _view_built or now - _hold_started_ms > VIEW_CAP_MS:
+			if _view_built or let_in_pressed or now - _hold_started_ms > VIEW_CAP_MS:
 				capped = capped or not _view_built
 				_mark(Stage.OPEN, 2, true)
 		Stage.OPEN:
@@ -1736,12 +1737,27 @@ func _end_tail() -> void:
 func done() -> bool:
 	return stage == Stage.OFF
 
-## Whether the pass keeps online Play shut (ADR 0242 item 9, the one owner): while it compiles, that is a start not proven warm
-## by its stamp, until the pass is done. A warm start's pass only re-checks the caches: Play opens with the world, the pass
-## going on under the start's small line (the user, 2026-12-04 23:4x: "we allow users to click on play during warm up. compiling
-## is another story").
 func holds_play() -> bool:
-	return not done() and not warm_start
+	return not done() and not warm_start and not let_in_pressed
+
+func offers_let_in() -> bool:
+	return not let_in_pressed and (holding_load() or holding_view() or holds_play())
+
+func let_in() -> void:
+	if not offers_let_in():
+		return
+	let_in_pressed = true
+	if not set_done:
+		var rest: Array[Dictionary] = []
+		rest.append_array(_queue)
+		rest.append_array(_later)
+		_later = rest
+		_queue.clear()
+		_kick.clear()
+		print("Shader warm-up: LET ME IN; %d kinds go to the tail after the view." % _later.size())
+		_end_set()
+	else:
+		print("Shader warm-up: LET ME IN; the first view and online Play are let go.")
 
 # --- The stamp (FEAT.422, FIX.821, ADR 0242) ------------------------------------------------------------------------
 
