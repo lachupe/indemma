@@ -35,6 +35,7 @@ priorities, dependencies and calendar history. Planned and spent hours come from
 The service follows up on stalled work and requests separate worker and reviewer evidence during active work.
 The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
 [ADR 0388](../adr/0388-per-account-worker-allowances-on-arch.md) adds per-account limits for managed worker starts, topics, parallel work and quota reserves.
+[ADR 0389](../adr/0389-optional-token-limits-for-managed-workers.md) makes local token limits opt-in. Provider reserves and timeouts still apply.
 Workers return a report and preserved checkout to the coordinator for review.
 A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
 
