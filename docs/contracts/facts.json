@@ -11626,26 +11626,6 @@
    "state": "settled"
   },
   {
-   "id": "rooms.town_facades",
-   "sees": "how inhabited Mannish roofed rooms facing open streets attach runtime stone plinths, raised curbs, half-timbered upper bays and upper-storey windows",
-   "stage": "runtime: rooms",
-   "owner": "src/runtime/rooms/town_facades.gd:build",
-   "record": "TownFacadeStone, TownFacadePlaster and TownFacadeTimber MultiMeshInstance3D batches",
-   "readers": [
-    "src/runtime/rooms/map_room_view.gd",
-    "src/runtime/rooms/room_windows.gd"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/architecture_smoke.gd",
-    "tests/lighting_smoke.gd"
-   ],
-   "drawn_check": "tests/lighting_smoke.gd (warm_lights_checks verifies inhabited room eligibility and window glow; visually verified on Forward+ Bree captures)",
-   "ticket": "FEAT.612",
-   "state": "settled"
-  },
-  {
    "id": "land.surface_pieces",
    "sees": "the land surface rasters and binary variant tables stored as piece kinds land_surface.land (stage 1, 17 files) and land_surface.world (stage 2 preview, with ledges.var when present), decoded through godot_variant.whole_numbers so store and folder reads produce identical number types",
    "stage": "5 land",

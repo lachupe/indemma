@@ -195,6 +195,10 @@ ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/0008-readi
   the rendered/eased surface are different stages. Water/bridge and miniature-land
   behavior must be preserved through bake and overlay changes.
 
+- A facade (half-timbered upper storey, plinth, gable) is a finish of the one piece that owns its stretch of side, never a runtime layer
+  of its own on a side line; TownFacades is deleted and the Bree upper storey returns as the town house kit's finish (FEAT.633)
+  ([0402](../adr/0402-a-facade-is-a-finish-of-the-wall-that-owns-its-stretch-never-a-separat.md)).
+
 - Use one wall dressing per complex. In general, an area flagged `complex` wears its
   people's wall kit in every walled room, or the natural rock where a room's own words or type say so; "rough" walls or a neighbour's
   look never switch a room (`ComplexRule`, FIX.537; `tools/dressing_census.gd` lists the rooms that differ and why). A natural cave inside a complex is stated natural by hand: in the Blue Mountains halls
