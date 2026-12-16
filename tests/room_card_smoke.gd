@@ -596,7 +596,7 @@ func in_the_game() -> void:
 		thing(2, "The corpse of a big orc is lying here.", null, 1, "corpse"), thing(3, "A long sword has been left here.", "a long sword"),
 		thing(4, "A large stone chest is here.", null, 1, "chest", {"open": true, "empty": true}, "2.chest"),
 		thing(5, "A pile of copper coins glitters here.", "a pile of coins"), thing(6, "A leather water skin lies here.", "a water skin", 2)]
-	for width: int in [1280, 1422]:
+	for width: int in [1280, 1422, 1920]:
 		root.size = Vector2i(width, 800)
 		await settle(6)
 		link.feed([[Protocol.ROOM_CHARS_SET, []]])
@@ -609,18 +609,22 @@ func in_the_game() -> void:
 		await settle(6)
 		check(is_equal_approx(hud.screen.x, float(width)) and people.rows.size() == 12 and things.rows.size() == 7,
 			"at %d logical: a row for each of twelve people and each of seven kinds of thing" % width)
-		# FEAT.27: at the card's default width -- 80 monospace characters of prose -- nothing wraps: one line per
-		# row, the rows one under the other, and a sentence longer than the line is cut at its end (RoomList's
-		# unwrapped rows).
+		var fits: bool = info.size.x + 0.5 >= info.prose_card_width()
 		var one_each: bool = true
 		var below: float = 0.0
 		for index: int in range(12):
 			one_each = one_each and is_equal_approx(people.row_rect(index).size.y, people.line_height()) \
 				and is_equal_approx(people.row_rect(index).position.y + people.scroll, below)
 			below += people.row_rect(index).size.y
-		check(one_each, "each figure one row, one line high, the rows one under the other (people %.1f wide)" % people.size.x)
-		check(not people.laid(0).has("lines") and not things.laid(0).has("lines"),
-			"and nothing wraps at the default width: no row has lines of its own")
+		if fits:
+			check(one_each, "a default card that holds 80 characters: each figure one row, one line high, the rows one under the other (people %.1f wide)" % people.size.x)
+			check(not people.laid(0).has("lines") and not things.laid(0).has("lines"),
+				"and nothing wraps there: no row has lines of its own")
+		else:
+			check(people.wrap and things.wrap and wrapped_whole(people, 0),
+				"a default card narrower than 80 characters (the log column, FIX.1146) wraps its rows whole: %.1f wide of %.1f" % [info.size.x, info.prose_card_width()])
+		if width == 1920:
+			check(fits, "a 1920-wide screen's default card holds 80 characters: %.1f of %.1f" % [info.size.x, info.prose_card_width()])
 		var log_top: float = app.console.get_global_rect().position.y if app.console.visible else hud.screen.y
 		if width == 1280:
 			# Autoresize on (HUD v1 §4): the card grows downward to hold them all, short of the log.
@@ -651,8 +655,6 @@ func in_the_game() -> void:
 	await settle(6)
 
 	# -- The prose's fallback: a narrow card wraps again --
-	# FEAT.27: the card fits 80 monospace characters by default; where the user drags it narrower than that, the
-	# words wrap again rather than run out of sight (the viewport fallback).
 	hud.room_width_share = 0.2
 	hud.layout()
 	await settle(8)
@@ -662,10 +664,9 @@ func in_the_game() -> void:
 	hud.room_width_share = 0.0
 	hud.layout()
 	await settle(8)
-	# The rows go back to one line each; the description always wraps (FIX.625: it shows in full at any width).
-	check(not people.wrap and is_equal_approx(people.row_rect(0).size.y, people.line_height())
-		and info.description.autowrap_mode != TextServer.AUTOWRAP_OFF,
-		"and back at the default width the rows are one line each, the description still wrapped")
+	var default_fits: bool = info.size.x + 0.5 >= info.prose_card_width()
+	check(people.wrap != default_fits and info.description.autowrap_mode != TextServer.AUTOWRAP_OFF,
+		"and back at the default width the rows wrap only if it holds fewer than 80 characters, the description still wrapped (FIX.625)")
 
 	# -- The body elsewhere, and the dark --
 	link.feed([[Protocol.ROOM_CHARS_SET, [{"id": 61, "name": "a big orc", "type": "npc", "position": "resting"}]]])
