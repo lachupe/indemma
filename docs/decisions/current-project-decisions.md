@@ -34,9 +34,11 @@ See the [Performance track](../plan/room-build-track.md#runtime-streaming) for o
 ## Loading and memory caches (2026-12-16)
 
 [ADR 0404](../adr/0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md): the game requires a
-models cache and a constructed-rooms cache of 4-8 GB each, sized from free memory at start (about 14 GB with the game).
-A "Loading models" start step loads every placed model and never releases it; Play opens with no stand-in in the start
-room. Revises in part ADRs 0244 and 0316. Plan: [loading track](../plan/loading-track.md).
+constructed-rooms cache of 4-8 GB, sized from free memory at start (about 14 GB with the game). Amended the same day
+by the user ("Skip the 4Gb, just make sure we always preload all models"): the models cache has no size limit; a
+"Loading models" start step loads every model the world can use and never releases it, and Play opens only once they
+are all in (shaders may finish after). A read after the step is counted and warned of. Revises in part ADRs 0244 and
+0316. Plan: [loading track](../plan/loading-track.md).
 
 ## Durable coordinator and status (2026-12-15)
 
@@ -48,6 +50,7 @@ priorities, dependencies and calendar history. Planned and spent hours come from
 The service follows up on stalled work and requests separate worker and reviewer evidence during active work.
 The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
 [ADR 0399](../adr/0399-board-workers-off-the-user-provides-sessions.md), 2026-12-16: managed workers are off for now (limit 0); the user provides the sessions and the coordinator keeps running from the service.
+[ADR 0405](../adr/0405-board-started-claude-workers-run-with-a-shell-the-run-time-is-their-li.md), 2026-12-16: a board-started Claude worker runs in auto mode with Bash; the 30-minute run time is its limit, no turn cap.
 [ADR 0388](../adr/0388-per-account-worker-allowances-on-arch.md) adds per-account limits for managed worker starts, topics, parallel work and quota reserves.
 [ADR 0389](../adr/0389-optional-token-limits-for-managed-workers.md) makes local token limits opt-in. Provider reserves and timeouts still apply.
 [ADR 0390](../adr/0390-topic-cards-separate-current-work-from-report-history.md) groups topics by current activity and keeps historical blockers in report history.

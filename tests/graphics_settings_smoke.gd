@@ -135,8 +135,8 @@ func check_presets() -> void:
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
 		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic",
-		"cascades": 2, "cache_max": 3072},
-		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, classic atmosphere, 2 cascades, a 3 GB room cache")
+		"cascades": 2, "cache_max": 4096},
+		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, classic atmosphere, 2 cascades, a 4 GB room cache (ADR 0404's floor)")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
 		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced",
 		"cascades": 2, "cache_max": 0},

@@ -1,6 +1,8 @@
 # tier: map
 # world: readonly
 extends "res://tests/test_support.gd"
+
+const WayFixture = preload("res://tests/way_fixture.gd")
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 const MapSource = preload("res://tests/map_source.gd")
@@ -502,7 +504,7 @@ func secret_cave_ways_hide_until_found(map: MapCatalogue) -> void:
 			drawn.draw_state(false, true)
 			var gone: bool = drawn.find_child(WayObject.COVER_NODE, true, false) == null
 			drawn.draw_state(true, true)
-			var empty: bool = drawn.shown == WayObject.NOTHING
+			var empty: bool = WayFixture.swung_open(drawn)
 			if not (covered and gone and empty):
 				bad.append("%s %s: covered until found %s, gone once found %s, nothing open %s" % [key, f, covered, gone, empty])
 			drawn.free()
