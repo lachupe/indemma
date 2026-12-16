@@ -232,6 +232,25 @@ class Runner(unittest.TestCase):
             self.assertEqual(slot_charge.pools(folder), [])
             self.assertEqual(slot_charge.main(ask), 0)
 
+    def test_a_pool_in_the_test_suite_leaves_the_real_ledger_untouched(self):
+        import glob
+        import subprocess
+        env = {k: v for k, v in os.environ.items() if k != "GODOT_SLOT_DIR"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            ledger = pool_size.slot_dir()
+            self.assertTrue(pool_size.in_test_run())
+            mine = lambda pid: glob.glob(os.path.join(ledger, "pool.%d.*" % pid))
+            seen = piece_runner.map_ordered(lambda k: mine(os.getppid()), list(range(20)), 4, "ledger_case")
+            self.assertEqual([found for found in seen if found], [])
+            later = piece_runner.start("ledger_case", range(20), lambda k: mine(os.getppid()), workers=4)
+            self.assertEqual(mine(os.getpid()), [])
+            self.assertEqual([found for found in later.take().values() if found], [])
+            child = subprocess.run([sys.executable, "-c", "import glob, os, sys\nsys.path.insert(0, %r)\n"
+                                    "from bake.shared import pool_size\nwith pool_size.promised('ledger_case', 4):\n"
+                                    "    print(len(glob.glob(os.path.join(pool_size.slot_dir(), 'pool.%%d.*' %% os.getpid()))))\n" % ROOT],
+                                   capture_output=True, text=True, check=True, env=env)
+            self.assertEqual(child.stdout.strip(), "0", "a process a test starts writes no promise either")
+
     def test_a_worker_s_peak_counts_what_it_freed(self):
         before = pool_size.worker_peak_mb()
         block = bytearray(256 * 1024 * 1024)

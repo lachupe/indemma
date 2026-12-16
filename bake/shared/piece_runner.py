@@ -15,6 +15,7 @@ import multiprocessing as mp
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, as_completed, wait
 import os
 import time
+import weakref
 
 import numpy as np
 
@@ -177,6 +178,13 @@ def parts(step, calls, fn):
     return list(zip(split, map_ordered(fn, split, n, step, min_items=2)))
 
 
+def _closed(pool, promise):
+    try:
+        pool.shutdown(wait=True, cancel_futures=True)
+    finally:
+        promise.end()
+
+
 class Pending:
     """start()'s run: the values of fn over the keys as of the moment start() was called, taken with take()."""
 
@@ -190,9 +198,16 @@ class Pending:
         self.workers = workers = min(workers, workers_for(step, len(self.keys), want=workers))
         chunks = chunks_of(self.keys, workers)
         size = max(1, min(workers, len(chunks)))
-        self.promise = promised(step, size)
-        self.pool = _executor(size, (fn, chunks))
-        self.futures = [self.pool.submit(_run_chunk, index) for index in range(len(chunks))]
+        promise = promised(step, size)
+        try:
+            self.pool = _executor(size, (fn, chunks))
+            self.futures = [self.pool.submit(_run_chunk, index) for index in range(len(chunks))]
+        except BaseException:
+            if self.pool is not None:
+                self.pool.shutdown(wait=True, cancel_futures=True)
+            promise.end()
+            raise
+        self.closed = weakref.finalize(self, _closed, self.pool, promise)
 
     def take(self):
         """{key: fn(key)} in the keys' order."""
@@ -201,8 +216,7 @@ class Pending:
             try:
                 parts = [future.result() for future in self.futures]
             finally:
-                self.pool.shutdown(wait=True, cancel_futures=True)
-                self.promise.end()
+                self.closed()
             self.values = [v for part, _ in parts for v in part]
             peak = max((mb for _, mb in parts), default=0)
             note_peak(self.step, peak)

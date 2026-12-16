@@ -10,7 +10,8 @@ Measurements are read and kept only where BAKE_POOL_PEAKS names the record (a re
 step sizes by the floors. A worker's peak is the high-water mark of its own pages (worker_peak_mb()).
 
 A pool, once sized, promises its growth in the ledger (promised(): its workers times their charge) until it ends, so godot_slot.sh's admit
-counts it and no Godot is admitted into memory a pool was promised, and a pool sized beside it counts it too. The rule moves the count only:
+counts it and no Godot is admitted into memory a pool was promised, and a pool sized beside it counts it too. A test run promises only into a
+ledger GODOT_SLOT_DIR names (in_test_run(): this process or one it descends from runs a test runner), so no test writes the real one. The rule moves the count only:
 a pool's values are the same bytes for any count (FEAT.107), so it decides none of the bake's output (bake/folders.json `runner`).
 """
 from __future__ import annotations
@@ -159,6 +160,26 @@ def workers_for(step, count=None, want=None, reserve=RESERVE_MB):
 
 
 _PROMISES = [0]
+TEST_RUNNERS = ("unittest", "pytest")
+_TEST_RUN = {}
+
+
+def in_test_run():
+    """Whether this process or one of its ancestors runs a test runner (python -m unittest, pytest): asked once a process."""
+    pid = os.getpid()
+    if pid not in _TEST_RUN:
+        found, at = False, pid
+        while at > 1 and not found:
+            try:
+                with open("/proc/%d/cmdline" % at, "rb") as handle:
+                    words = handle.read().split(b"\0")
+                with open("/proc/%d/stat" % at, "rb") as handle:
+                    at = int(handle.read().rsplit(b") ", 1)[1].split()[1])
+            except (OSError, IndexError, ValueError):
+                break
+            found = any(os.path.basename(word.decode(errors="replace")).split(".")[0] in TEST_RUNNERS for word in words)
+        _TEST_RUN[pid] = found
+    return _TEST_RUN[pid]
 
 
 class promised:
@@ -166,7 +187,7 @@ class promised:
 
     def __init__(self, step, n):
         self.folder, self.name = slot_dir(), ""
-        if n > 1 and self.folder:
+        if n > 1 and self.folder and (os.environ.get("GODOT_SLOT_DIR") or not in_test_run()):
             from tools.lib import slot_charge
             _PROMISES[0] += 1
             self.name = "pool.%d.%d" % (os.getpid(), _PROMISES[0])

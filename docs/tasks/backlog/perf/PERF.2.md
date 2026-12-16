@@ -101,7 +101,8 @@ it ends), godot_slot's admit counts the pools' owed growth (their promise less t
 workers_for() counts both. Rule: processes wanted (BAKE_PIECE_WORKERS, else BAKE_JOBS), capped by (MemAvailable less the pool's old reserve,
 3 GB, the cave shell GODOT_SLOT_GB, less the ledger's owed growth) over the step's charge: its old charge (STEP_MB, the cave shell 1 GB,
 else 1000 MB; the planes tiles, uncapped before, 1700 MB, the largest old step charge, as an estimate) or its measured peak with 15 %
-where larger. A worker's peak is its high-water mark of its own pages (private now + VmHWM - VmRSS). Peaks are read and kept only in the
+where larger. A test run (a process under python -m unittest or pytest, or one it started) promises only into a ledger
+GODOT_SLOT_DIR names, never the real one. A worker's peak is its high-water mark of its own pages (private now + VmHWM - VmRSS). Peaks are read and kept only in the
 record a release bake names (bake/release.sh: BAKE_POOL_PEAKS=<git common dir>/bake-pools/worker-peaks.json); tests, trials and single
 steps size by the floors. tools/worktree_setup.sh deletes the old record bake-pools/peaks.json (test names and tiny peaks in it).
 godot_slot.sh writes a charge through a temp file and rename; slot_charge never sweeps an unreadable charge younger than a minute.
