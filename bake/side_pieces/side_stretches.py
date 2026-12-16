@@ -212,7 +212,9 @@ def slot_doubles(by_key, pieces, together=lambda a, b: True):
     """T10's slot assert (FIX.793 C2: one module a slot, the other face a lining): {key: [(x, y)]}: the places where two structural modules (role
     kit_wall) stand at one slot of a line, of one key or of two keys drawn together (`together`, owners()'s rule; a key with no edge in `by_key`
     pairs with itself only). One slot: parallel, their places within SLOT_ACROSS across the line, overlapping along it by more than SLOT_SHARE of
-    the shorter, and their height ranges overlapping by more than SLOT_STACK (a lifted tier sinks into the one below by less)."""
+    the shorter, and their height ranges overlapping by more than SLOT_STACK (a lifted tier sinks into the one below by less). Two courses on two
+    floors are no slot laid twice: a module lifted onto the higher floor and one standing on the line's ground (side_kits.tiers(), B5's rule: a
+    course of each room's own on its floor) pass, however close a small room's scale draws them."""
     import math
     walls = [(key, p) for key in sorted(pieces) for p in pieces[key] or () if p.role == "kit_wall"]
     grid = {}
@@ -225,6 +227,8 @@ def slot_doubles(by_key, pieces, together=lambda a, b: True):
         for j in sorted(j for dx in (-1, 0, 1) for dy in (-1, 0, 1) for j in grid.get((cx + dx, cy + dy), ()) if j > i):
             other, q = walls[j]
             if other != key and not (key in by_key and other in by_key and together(by_key[key], by_key[other])):
+                continue
+            if (p.lift > 0.0) != (q.lift > 0.0):
                 continue
             if abs(math.sin(q.yaw - p.yaw)) > SLOT_PARALLEL:
                 continue

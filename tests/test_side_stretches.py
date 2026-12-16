@@ -350,8 +350,8 @@ class ThinRooms(unittest.TestCase):
 
 class Module:
     """A structural module (role kit_wall) as side_kits lays it: place, yaw, half length along, foot and height."""
-    def __init__(self, x, y, yaw=0.0, ar=2.0, z=0.0, h=4.15, role="kit_wall"):
-        self.x, self.y, self.yaw, self.ar, self.z, self.h, self.role = x, y, yaw, ar, z, h, role
+    def __init__(self, x, y, yaw=0.0, ar=2.0, z=0.0, h=4.15, role="kit_wall", lift=0.0):
+        self.x, self.y, self.yaw, self.ar, self.z, self.h, self.role, self.lift = x, y, yaw, ar, z, h, role, lift
 
 
 class OneModuleASlot(unittest.TestCase):
@@ -377,8 +377,14 @@ class OneModuleASlot(unittest.TestCase):
         self.assertEqual(self.doubles(pieces), {})
 
     def test_a_lifted_tier_over_the_lower_course_passes(self):
-        pieces = {self.E["key"]: [Module(0.0, 0.0, h=4.0), Module(0.0, 1.0, z=3.65, h=4.5)]}
+        pieces = {self.E["key"]: [Module(0.0, 0.0, h=4.0), Module(0.0, 1.0, z=3.65, h=4.5, lift=0.01)]}
         self.assertEqual(self.doubles(pieces), {})
+
+    def test_a_small_rooms_two_floors_courses_pass_and_two_on_one_floor_fail(self):
+        lower, upper = Module(0.0, 0.0, ar=0.9, z=8.9, h=2.0), Module(0.0, 0.44, ar=0.9, z=9.1, h=2.6, lift=0.0044)
+        self.assertEqual(self.doubles({self.E["key"]: [lower, upper]}), {})
+        both = Module(0.0, 0.44, ar=0.9, z=9.1, h=2.6, lift=0.0044)
+        self.assertIn(self.E["key"], self.doubles({self.E["key"]: [upper, both]}))
 
     def test_perpendicular_modules_at_a_corner_pass(self):
         import math

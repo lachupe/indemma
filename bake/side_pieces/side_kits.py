@@ -462,7 +462,7 @@ def tiers(lows, height, built, shared=True):
     return out
 
 
-def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None):
+def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None, yielded=()):
     """The pieces of kit edge `rec` on side frame `g` (P: bake/side_pieces/side_pieces.py, for its Piece): Piece objects with z set. Where the whole wall would
     stand in an exit's way (`index`: side_pieces' corridors by cell, T3), the way left clear (S4 B5): another room's way that crosses the side's line
     (two rooms on one cell line, a room drawn beside a tower's stair) gets a gap in the wall there, half walls either side as a kit doorway's but no
@@ -481,11 +481,13 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     fault, never a hole in the wall: the wall stands whole and `over`, a dict, gets under "over" {the side's key: those ways' keys}
     (side_pieces' `over_ways`: T3 does not count the wall's pieces in those ways; the header lists them for the layout), and under "twin"
     the sides with no exit opened for a twin's way (the header's `twin_ways`). `apart`, a predicate of a way: a way on another storey
-    (side_small.storey_apart(): their height ranges do not meet) is no way across the side at all: no gap, no `over` listing."""
+    (side_small.storey_apart(): their height ranges do not meet) is no way across the side at all: no gap, no `over` listing. `yielded`
+    [(lo, hi)]: the stretches of the line another key owns (side_stretches.plan()): the modules tile up to each, as round a gap, so none stands
+    half over the owner's course (FIX.793 C2: a module kept by its centre outside the span reached 1.4 into 120171's wall in Bree)."""
     if rec.get("row"):
         from bake.side_pieces import side_houses
         return side_houses.lay(P, g, rec, ground, index)
-    plan = layout(P, g, rec, ground, index, shared, apart)
+    plan = layout(P, g, rec, ground, index, shared, apart, yielded)
     if plan is None:
         return []
     out, gaps, ignored = plan
@@ -508,7 +510,7 @@ def stands(P, g, rec, ground, index=None, shared=None, apart=None):
     return plan is not None and bool(plan[0])
 
 
-def layout(P, g, rec, ground, index=None, shared=None, apart=None):
+def layout(P, g, rec, ground, index=None, shared=None, apart=None, yielded=()):
     """(modules, gaps {way key: (at, half)}, ignored way keys) of kit edge `rec` on side frame `g` (lay()'s rule, below), or None where the wall
     cannot stand clear of the ways (lay() []). Pure: no list or dict of the caller is written."""
     ignored = set()
@@ -516,7 +518,8 @@ def layout(P, g, rec, ground, index=None, shared=None, apart=None):
     def hits_of(ps):
         return [w for w in ways_hit(P, g, ps, ground, index, apart) if w["key"] not in ignored]
 
-    out = modules(P, g, rec, ground)
+    ceded = [((lo + hi) / 2.0, (hi - lo) / 2.0) for lo, hi in yielded]
+    out = modules(P, g, rec, ground, ceded)
     hit = ways_hit(P, g, out, ground, index, apart) if index is not None and out else []
     if hit and not rec.get("doorway"):
         ignored = {w["key"] for w in hit if not w.get("bridge") and crossing(g, w) is not None and abs(w["ax"] * g.nx + w["ay"] * g.ny) >= WAY_ACROSS
@@ -524,7 +527,7 @@ def layout(P, g, rec, ground, index=None, shared=None, apart=None):
         hit = [w for w in hit if w["key"] not in ignored]
     if hit and not rec.get("doorway") and all(not w.get("bridge") and crossing(g, w) is None for w in hit):
         split = split_near(g, hit)
-        halved = modules(P, g, rec, ground, split=split) if split else []
+        halved = modules(P, g, rec, ground, ceded, split=split) if split else []
         if halved and not hits_of(halved):
             return halved, {}, ignored
     gaps: dict = {}
@@ -539,7 +542,7 @@ def layout(P, g, rec, ground, index=None, shared=None, apart=None):
             gaps[w["key"]] = (crossing(g, w), gaps.get(w["key"], (0.0, WAY_GAP / 2.0 - GAP_STEP))[1] + GAP_STEP)
         if sum(min(g.L, c + h) - max(0.0, c - h) for c, h in gaps.values()) > g.L * GAP_MOST:
             return None
-        out = modules(P, g, rec, ground, list(gaps.values()))
+        out = modules(P, g, rec, ground, list(gaps.values()) + ceded)
         hit = hits_of(out)
     if hit:
         return None

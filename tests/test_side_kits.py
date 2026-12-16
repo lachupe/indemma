@@ -669,6 +669,17 @@ class InAWay(unittest.TestCase):
         self.assertEqual(len(self.hits(ps, w)), 0)
         self.assertTrue(left and all(lo <= self.g.L / 2.0 - 1.8 <= hi for lo, hi in left))
 
+    def test_a_wall_tiles_up_to_a_stretch_another_key_owns(self):
+        for span in ((0.0, 5.3), (self.g.L - 6.7, self.g.L), (4.6, 9.4)):
+            ps = sk.lay(sp, self.g, self.rec, self.ground, {}, yielded=[span])
+            walls = [p for p in ps if p.role == "kit_wall"]
+            self.assertTrue(walls, span)
+            self.assertFalse([p for p in walls if p.u + p.ar > span[0] + 0.15 and p.u - p.ar < span[1] - 0.15], span)
+            rest = [(0.0, span[0]), (span[1], self.g.L)]
+            for lo, hi in rest:
+                if hi - lo > 0.5:
+                    self.assertGreater(sum(min(hi, p.u + p.ar) - max(lo, p.u - p.ar) for p in walls if lo < p.u < hi), (hi - lo) * 0.95, span)
+
     def test_no_way_near_lays_the_whole_wall(self):
         self.assertEqual(len([p for p in self.lay() if p.role == "kit_wall"]), 4)
 
