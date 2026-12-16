@@ -151,6 +151,9 @@ leave the minimap (`GroupView.map_marks()`) and the world's group marks (`party_
 (`src/runtime/hud/group_window.gd`, View › Group…, the card's and the player's frame's right-click Group…, the chips);
 registry row `group.shown_as`, ADR 0393. Follower lines lost their Pinned/Auto/Hidden menu (outside the window by the
 design). Not built: dragging rows to reorder places, free drag of cards (places decided 2026-12-08).
+Review fixes 2026-12-16 (review HOLD, branch-review-1216/review-492.md): no hide button for the login group list
+(GroupState.forming), a copied profile takes `group_view`, the first save erases `group_frames`, `#window group`,
+"Left column" is "Down the side", hidden members leave the minimap and the world's marks (follower_frames_smoke).
 
 ## Who is in the group data (the user's question, answered 2026-12-10)
 

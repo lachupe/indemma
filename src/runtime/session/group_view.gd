@@ -4,6 +4,7 @@ extends Node
 signal changed
 
 const FIELD: String = "group_view"
+const OLD_FIELD: String = "group_frames"
 const CORE: StringName = &"core"
 const SMALL: StringName = &"small"
 const HIDDEN: StringName = &"hidden"
@@ -311,6 +312,7 @@ func reset() -> void:
 
 
 func write() -> void:
+	profile.erase(OLD_FIELD)
 	if store != null:
 		store.set_field(profile, FIELD, kept.duplicate(true))
 	else:

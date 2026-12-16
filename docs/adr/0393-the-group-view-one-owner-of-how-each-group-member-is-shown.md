@@ -34,18 +34,18 @@ showed everyone.
   enables them at a click. Leaving the room or dying changes no tier.
 - Core is a card with a small avatar, the name and thin hp, mana and moves bars; small is the name and three thin
   lines hp, mana, moves. Card size Small, Normal or Large scales the cards from their design sizes (no transform).
-  Stands: Across the top (shipped, the band right of the player's frame and the room card) or Left column (the same
+  Stands: Across the top (shipped, the band right of the player's frame and the room card) or Down the side (the same
   place, the cards one under the other).
-- A card of a member who joined since the group formed carries a hide button for 8 seconds; the card's right-click
+- A card of a member who joined after the first group list of the session (GroupState.forming) carries a hide button for 8 seconds; the card's right-click
   menu offers Group… and Auto / Core / Small / Hidden.
 - Hidden or waiting means the same everywhere: no card, no minimap mark, no group mark on the figure in the world.
   Heard calls, Save's pick and every rule that reads `GroupState` still count them as members.
-- The Group window (View › Group…, the card's and the player's frame's right-click "Group…", the "+N" chip) is the one
+- The Group window (View › Group…, `#window group` (bindable, no shipped key), the card's and the player's frame's right-click "Group…", the "+N" chip) is the one
   place for all of it: the Group frames switch first, then core places, most shown, card size, stands, new members and
   Reset, then every member under CORE, SMALL, NO PLACE, WAITING and HIDDEN with Auto / Core / Small / Hidden, and the
   stored names not in the group with Forget. Every change shows at once; no Apply.
 - Kept per profile, by the member's name, in `profile.json` field `group_view`. The old `group_frames` field is not
-  migrated (the user, 2026-12-05: rip out, do not migrate). Followers (`type` npc) keep their own block outside the
+  migrated (the user, 2026-12-05: rip out, do not migrate); the first save erases it. Followers (`type` npc) keep their own block outside the
   capacity and the window.
 - The window needs no column for "who supports the group manager": every member of the group is in MUME's data.
 

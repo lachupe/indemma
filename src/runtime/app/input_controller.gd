@@ -283,6 +283,7 @@ func window(args: String) -> String:
 		"keys": commands.open_dialog()
 		"keymap": commands.main_menu.open_keymap()
 		"settings": commands.main_menu.open_settings("")
+		"group": commands.main_menu.session_controller.group_window.toggle()
 		"grid":
 			ports.map.window().toggle_grid()
 			ports.ui.remember_settings()
@@ -299,7 +300,7 @@ func window(args: String) -> String:
 				var script: Script = feature.get_script()
 				if script != null and script.resource_path.get_file() == "text_dialogs.gd" and feature.has_method(method_name):
 					feature.call(method_name)
-		_: return "map, inventory, sheet, skills, news, reader, comms, intel, keys, keymap, settings, grid or line"
+		_: return "map, inventory, sheet, skills, news, reader, comms, intel, keys, keymap, settings, group, grid or line"
 	return ""
 
 ## #dev editor|mobs|collector: a developer's window, only while the Developer menu is on.

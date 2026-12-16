@@ -4,7 +4,7 @@ extends PanelContainer
 const TITLE: String = "Group"
 const WIDTH: float = 460.0
 const SCALE_WORDS: Dictionary = {"small": "Small", "normal": "Normal", "large": "Large"}
-const STAND_WORDS: Dictionary = {"top": "Across the top", "left": "Left column"}
+const STAND_WORDS: Dictionary = {"top": "Across the top", "left": "Down the side"}
 const NEW_WORDS: Dictionary = {"show": "Appear by themselves", "ask": "Wait until I enable them"}
 const SECTIONS: Array[StringName] = [&"core", &"small", &"none", &"waiting", &"hidden"]
 const SECTION_WORDS: Dictionary = {&"core": "Core", &"small": "Small", &"none": "No place", &"waiting": "Waiting", &"hidden": "Hidden"}

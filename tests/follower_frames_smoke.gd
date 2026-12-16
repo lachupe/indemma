@@ -135,6 +135,15 @@ func run() -> void:
 		"the creatures are not among the members' frames: %s" % [column.shown])
 	check(column.follower_shown == [30, 31, 32] and column.followers_block.visible and column.followers_block.title == "Followers",
 		"they stand in a block called Followers, in the group's order: %s" % [column.follower_shown])
+	check(column.party_figures()["players"].has(22) and column.view.map_marks().any(func(mark: Dictionary) -> bool: return int(mark["id"]) == 3),
+		"Sam's figure is marked as the group's and Sam is on the minimap")
+	column.view.choose("Sam", GroupView.HIDDEN)
+	check(not column.party_figures()["players"].has(22) and column.party_figures()["players"].has(21)
+		and not column.view.map_marks().any(func(mark: Dictionary) -> bool: return int(mark["id"]) == 3) and column.item_of(3) == null,
+		"hidden, Sam has no card, no minimap mark and no group mark on his figure")
+	column.view.choose("Sam", GroupView.AUTO)
+	check(column.party_figures()["players"].has(22) and column.view.map_marks().any(func(mark: Dictionary) -> bool: return int(mark["id"]) == 3),
+		"shown again, both marks come back")
 	var sam: Control = column.item_of(3)
 	check(column.followers_block.position.y >= sam.get_rect().end.y + GroupFrames.GAP
 		and near(column.size.y, column.followers_block.get_rect().end.y, 0.5),

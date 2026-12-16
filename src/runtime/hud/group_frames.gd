@@ -404,8 +404,7 @@ func watch(group: GroupState, router: PackageRouter = null) -> void:
 	refresh()
 
 func on_joined(id: int, member: Dictionary) -> void:
-	var first_snapshot: bool = state.snapshots == 1 and is_equal_approx(state.snapshot_at, state.following.now())
-	if not first_snapshot and not GroupState.is_npc(member) and not GroupState.is_you(member) and not view.stored(str(member.get("name", ""))):
+	if not state.forming and not GroupState.is_npc(member) and not GroupState.is_you(member) and not view.stored(str(member.get("name", ""))):
 		joined_at[id] = now()
 	refresh()
 

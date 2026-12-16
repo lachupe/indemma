@@ -146,6 +146,7 @@ func run() -> void:
 	var profile: Dictionary = store.create({"name": "Testa"})
 	var slug: String = str(profile.get("slug", ""))
 	check(not slug.is_empty(), "a profile to keep the choices in: %s" % store.error)
+	profile["group_frames"] = {"Sam": "pinned"}
 	column.open_profile(store, profile)
 	group.receive("Group.Set", members(3))
 	var sam: Control = column.item_of(11)
@@ -212,8 +213,17 @@ func run() -> void:
 	chip.gui_input.emit(left_click)
 	check(column.shown == [10], "a click on the chip enables that member")
 	column.view.reset()
+	group.clear()
+	var login: Array = members(8)
+	for index: int in range(3):
+		login.append({"id": 60 + index, "name": ["Elrond", "Arwen", "Eomer"][index], "type": "ally"})
+	group.receive("Group.Set", login)
+	var crossed: Array[int] = []
+	for id: int in group.members:
+		if column.hide_button_of(id) != null:
+			crossed.append(id)
+	check(column.view.players().size() == 11 and crossed.is_empty(), "a group of 11 at login: no hide button on any card: %s" % [crossed])
 	group.receive("Group.Set", members(2))
-	column.joined_at.clear()
 	group.receive("Group.Add", {"id": 50, "name": "Glorfindel", "type": "ally", "hp": 50, "maxhp": 50})
 	var hide: Button = column.hide_button_of(50)
 	check(hide != null and column.item_of(50) != null, "a new member's card carries a hide button for a while")
@@ -226,7 +236,7 @@ func run() -> void:
 	var top_one: Control = column.item_of(10)
 	var next_one: Control = column.item_of(11)
 	check(near(top_one.position.x, next_one.position.x, 0.5) and next_one.position.y > top_one.get_rect().end.y - 0.5,
-		"Left column: the cards stand one under the other")
+		"Down the side: the cards stand one under the other")
 	column.view.set_value("size", "large")
 	check(column.item_of(10).size.x > GroupFrames.CARD_WIDTH, "Large cards are wider: %s" % column.item_of(10).size)
 	column.view.reset()
