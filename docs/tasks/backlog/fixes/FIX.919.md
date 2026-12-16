@@ -61,3 +61,4 @@ Branch origin/fix/ui-fit-918 (reviewed 2026-12-16): port only the finds_share.gd
 Slice 1 (2026-12-16, branch fix/919-held-picture-1216): FindsShare.queue_request() takes the view for a held request
 (new_entry), and set_joined() routes each held entry through route(), the path every request takes; request_picture_smoke
 check_held covers ask, Attach and never. Ported from the obsolete fix/ui-fit-918 (5c9a865ac); its window-layout half is not.
+Slice 1 validation: request_picture_smoke (check_held) and finds_share_smoke pass; the quick_gate's only red, menu_smoke, is red on main too.
