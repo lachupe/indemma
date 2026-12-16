@@ -405,6 +405,9 @@ class Sending(unittest.TestCase):
                 "session": "s-caves", "name": "Caves", "text": "Which door?"}
 
     def setUp(self):
+        clock = mock.patch.object(status_store, "now", return_value=NOW)
+        clock.start()
+        self.addCleanup(clock.stop)
         self.store = Store([self.QUESTION])
         self.synced = []
         send = partial(status_page.send, sync=lambda: self.synced.append(True))
