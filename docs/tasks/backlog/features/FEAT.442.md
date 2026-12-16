@@ -125,3 +125,7 @@ ProfilesController.restore_view_prefs).
 ## Current work 2026-12-15
 
 The completed wizard merged in `a7938237c2`. Check the first walk, returning slide show and menu entry in the test release with the user.
+
+## Question for the user
+
+Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")

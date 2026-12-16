@@ -1,5 +1,5 @@
 # 0397 — Board workers run up to ten at once
-Status: accepted
+Status: accepted, suspended by 0399
 Date: 2026-12-16   Decided by: the user
 Tags: process, sessions, tooling   Tickets: FEAT.620
 

@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "9ea818bbe17c 2026-12-15"
-stage: "shots"
+asked_user: "2026-12-16 9ea818bbe17c 7a808098f9866727 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 branch: "fix/chooser-types"
-stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.797 — One model record per place: what a hand or the words say is drawn; nothing dropped or swapped silently (root cause 2026-12-02)

@@ -9,9 +9,9 @@ owner: "unassigned"
 request_id: "df06b349af989a8b1a1183994c19e3d8"
 requested_at: "2026-12-08T22:08:43Z"
 landed: "e2f9a623a9fd 2026-12-09"
-stage: "shots"
+asked_user: "2026-12-16 e2f9a623a9fd 0a1f4a3baa9c96b9 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 branch: "fix/sea-on-rivers"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1415 — i guess we need ambient for the normal river, right now a sea ambient is used

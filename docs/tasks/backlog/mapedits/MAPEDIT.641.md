@@ -130,3 +130,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch fix/walls-2 gone (2026-12-01); back
 ## Needs verification 2026-12-11 (mapedit close pass)
 
 Room 117289 Bend in a Narrow Track: a hand side line for the north (data/overlays/sides_hand.json, 117289 north) is on main after the verifier's two failures of 2026-11-22 (bare flat-faced earth block north). East is also named: check that it reads closed. Take pictures of 117289 looking north and east.
+
+## Question for the user
+
+Landed and never pictured: is it right when you look at room 117289 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)

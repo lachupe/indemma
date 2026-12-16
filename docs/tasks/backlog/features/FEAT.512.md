@@ -57,3 +57,7 @@ Blockers / unverified: MUME's answer to `change wimpy 999` not seen live; the bu
 ## Current work 2026-12-15
 
 The HP bar and button merged in `2d9800d027`. The live response to `change wimpy 999` and the visual check of the button remain outstanding.
+
+## Question for the user
+
+Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")

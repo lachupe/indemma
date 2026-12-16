@@ -1,14 +1,12 @@
 ---
 id: "FIX.1107"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fc5dee4fbdce 2026-12-12"
-stage: "shots"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1107 — town_sides red on main ca67ec5aba (release map tier)
@@ -48,3 +46,6 @@ Blockers / unverified: none
     ERROR: FAIL: The map has roofed rooms beside rooms drawn smaller (28 sides)
 
 Log: <storage>/tmp/indemma-gate-2266057/main-map/town_sides_smoke.log. pkg29's landing gate did not run this test.
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.

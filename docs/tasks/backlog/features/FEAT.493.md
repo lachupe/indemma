@@ -7,9 +7,9 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "ec7ef48fe371 2026-12-09"
-stage: "shots"
+asked_user: "2026-12-16 ec7ef48fe371 404df28abc85479a the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 branch: "feat/theme-493-s4"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.493 — Theme: one Look owner; three Tolkien palettes and three frame levels, each user's choice

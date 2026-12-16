@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "220be6f667035bdf23cb7e466a209afd"
 requested_at: "2026-11-01T11:55:28Z"
 landed: "9785608c9fbf 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 9785608c9fbf e7792728eac17493 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.452 — east is still looking absolutelly impossible to traverse and yet there is an exit in both directions

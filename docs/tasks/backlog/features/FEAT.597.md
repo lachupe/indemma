@@ -60,3 +60,7 @@ The original worker reported char_copy_reset_smoke and log_settings_smoke passin
 Verify the current Client Settings dialog, disabled actions without a character, and the backup and
 reload behaviour for copy, reset and wipe with disposable settings. Check the reset include question
 above against the current design before closure.
+
+## Question for the user
+
+Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")

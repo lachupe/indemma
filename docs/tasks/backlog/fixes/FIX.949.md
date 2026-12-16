@@ -1,14 +1,12 @@
 ---
 id: "FIX.949"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "geometry/sides"
 renamed_from: []
 owner: "unassigned"
 landed: "0593da5675dc 2026-12-11"
-stage: "shots"
-stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.949 — No closing piece in a door's opening: empty the door-opening ratchet
@@ -52,3 +50,6 @@ Validation: tests/test_door_fit.py Opening (two rule tests red on the old code);
 Next action: the Coordinator rebakes from step 7 (side pieces, planes stage); crossed should read 0, then lower door_opening_ratchet.json.
 Blockers / unverified: T3 at height 0 on the full map is unproven until the bake (every low piece found in leaf corridors on pkg28's world
 is laid through clear_ways()).
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.
