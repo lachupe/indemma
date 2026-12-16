@@ -690,7 +690,7 @@ def beat(named: dict) -> int:
     if session:
         status_runtime.report({key: value for key, value in named.items() if key in status_runtime.FIELDS}, root=ROOT, write=store.append)
     found = unread_here(target)
-    waiting = status_wake.waiting(target, session) if session else None
+    waiting = True if status_wake.controller_wakes() else status_wake.waiting(target, session) if session else None
     if said.get("hook_event_name") == "Stop":
         reason = "" if said.get("stop_hook_active") else status_wake.stop_reason(found, bool(waiting))
         if reason:

@@ -379,6 +379,9 @@ The hooks enforce it:
   `beat` blocks it, with the reason, when a message to this session is unread or no waiter runs. It never blocks a
   stop Claude Code is already continuing because of a Stop hook (`stop_hook_active`), so a session gets one reminder,
   not a loop. Broadcasts never block.
+- **Runs the board starts** (workers and coordinator runs) carry `INDEMMA_WAKE=adapter`: the controller wakes
+  them, so the hooks never ask them for a waiter. Claude workers get Bash with the file tools and run in auto
+  permission mode; their limit is the 30-minute run time.
 
 `say` and `ask` refuse a receiver no session holds now and list the ones that exist: each session's current name (the
 machine snapshot's, else its latest event's), its latest `hello` role and its session id, for sessions seen in the last
