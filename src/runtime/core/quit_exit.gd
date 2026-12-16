@@ -8,7 +8,7 @@ extends RefCounted
 # every write a node would have made as it was freed (save_all()) and ends the process (OS.kill on its own pid).
 #
 # What writes when it is freed owns a SavedStore (JsonStore, MobDatabase, LiveCapture, ModeBadges, ProfileKnowledge,
-# ProfileXpFloors, ProfileGroupFrames), which registers its owner's save_at_exit(): each writes only what is not yet
+# ProfileXpFloors, GroupView), which registers its owner's save_at_exit(): each writes only what is not yet
 # written, so the second call writes nothing. A new node that writes at NOTIFICATION_PREDELETE must have one too
 # (io_queue_smoke checks the sources).
 #

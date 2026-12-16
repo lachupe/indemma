@@ -304,7 +304,7 @@ Reuse session models; keep layout controls from becoming a second parser or comm
 | `src/runtime/app/main_menu.gd`, `src/runtime/hud/menu_registry.gd` | Developer gate and separate navigation/window specification |
 | `src/runtime/hud/info_bar.gd`, `room_list.gd` | Room prose, measured wrapping/selection, exits and left-anchored controls |
 | `src/runtime/hud/unit_frame.gd`, `group_frames.gd` | Resource hierarchy, stable effect slots, ordinary/large roster layouts |
-| `src/runtime/profile/profile_group_frames.gd` | Preserve group preferences/order when changing presentation |
+| `src/runtime/session/group_view.gd` | Who of the group is shown and how (FEAT.492), the one owner the frames read |
 | `src/runtime/bodies/nameplate.gd`, `src/runtime/hud/target_bar.gd` | World opponent marker and explicit target fallback |
 | `src/runtime/session/char_vitals.gd`, `combat_feed.gd`, `char_affects.gd` | Existing observed state; preserve attribution and freshness |
 | `src/runtime/hud/effects_strip.gd`, `effect_bubbles.gd` | Single effect state presented as persistent slots and transient changes |
