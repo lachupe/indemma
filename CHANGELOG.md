@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — See limits and quota together on Workers. Edit shared settings and per-account exceptions in one save.
+
+## 2026-12-16 — See eligible work alongside ticket holds, identify running workers and follow one progress row per landing package.
+
 ## 2026-12-16 — See current work, queued tickets, priorities and decisions on Topics. Keep prior blockers inside report history.
 
 ## 2026-12-16 — Default to no local token cap for workers and keep finite budgets available.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-12 — The character setup page names its choices plainly: aliases and bindings imported from built-in templates, the default keys, Discovery options in words
 
 ## 2026-12-12 — Character creation: the body is chosen with the portrait; the portrait arrows change the body, and only bodies of the chosen race are offered
-
-## 2026-12-12 — Clicking a figure while looking around or fighting no longer opens its examine card and frees the pointer
-
-## 2026-12-12 — Rooms a hand placed inside an instance keep the hand's size and spot; neighbours no longer grow into them
