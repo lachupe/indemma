@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — Every model is loaded before you enter the world, so walls and models no longer appear late.
+
+## 2026-12-16 — Walls and models now load with the room on a cold start; every placed model is preloaded at start and kept.
+
 ## 2026-12-16 — The cave shell's kept tasks now read back in any worktree with the same files, instead of rebuilding them in every new package or preview folder.
 
 ## 2026-12-16 — An opened door now swings open on its hinge instead of disappearing.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-13 — The startup test plays an offline character again, so it checks the start and in-game windows instead of failing on an empty list
 
 ## 2026-12-13 — internal
-
-## 2026-12-13 — internal
-
-## 2026-12-13 — The login's "Use the terminal" now opens the command line with a way back to the form; "Remember me" is removed for now; nothing before the game reacts to right clicks; the start screen shows only Sound, Settings and Quit at the top.
