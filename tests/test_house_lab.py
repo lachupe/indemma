@@ -177,3 +177,311 @@ class WallFit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+FIXTURES = plan.fixtures()
+STAGE2 = ("rooms-open", "rooms-partition", "rooms-door", "rooms-secret", "return-narrow", "height-change")
+STAGE3 = ("cottage", "hall3", "block2x2", "block2x2-broad", "pony", "courtyard", "leanto", "slope", "upper-real",
+          "upper-deco", "height-change")
+
+
+class StandIns(unittest.TestCase):
+    def test_roof_numbers_are_a_named_stand_in_for_their_owner(self):
+        from pathlib import Path
+        facts = json.loads((Path(__file__).resolve().parents[1] / "docs" / "contracts" / "facts.json").read_text())
+        rows = facts["facts"] if isinstance(facts, dict) and "facts" in facts else facts
+        text = json.dumps(rows)
+        doc = plan.build(FIXTURES["cottage"])
+        stand_in = doc["inputs"]["stand_ins"]["roof"]
+        self.assertEqual(stand_in["owner"], "roof.numbers")
+        self.assertIn('"roof.numbers"', text)
+        self.assertEqual(stand_in["eave"], float(P.ROOF_STAND_IN.eave))
+
+
+class SharedSides(unittest.TestCase):
+    def test_stage2_fixtures_pass_every_check_at_four_headings(self):
+        for key in STAGE2:
+            self.assertEqual(checks.run_all(FIXTURES[key]), {}, key)
+
+    def test_partition_tees_into_the_through_wall(self):
+        doc = plan.build(FIXTURES["rooms-partition"])
+        part = next(r for r in doc["runs"] if r["kind"] == "partition")
+        self.assertEqual(part["ends"], ["tee", "tee"])
+        self.assertEqual(part["margins"], [1.0, 1.0])
+        fronts = [r for r in doc["runs"] if r["kind"] == "exterior" and r["keep"]]
+        self.assertEqual(len(fronts), 2)
+        self.assertEqual(len([p for p in doc["placements"] if p["part"] == "corner_post"]), 4)
+
+    def test_open_passage_has_no_wall_and_a_clear_volume(self):
+        doc = plan.build(FIXTURES["rooms-open"])
+        line = next(r for r in doc["runs"] if r["kind"] == "open")
+        pieces = [p for p in doc["placements"] if p["source"].get("run") == line["key"]]
+        self.assertEqual({p["role"] for p in pieces}, {"frame", "clear", "anchor"})
+        self.assertEqual([s["part"] for s in line["segments"]], ["open_passage"])
+
+    def test_door_states_from_both_sides(self):
+        for key in ("rooms-door", "pony", "height-change", "cottage"):
+            for state in plan.DOOR_STATES:
+                for h in HEADINGS:
+                    doc = plan.build(FIXTURES[key], h, door_state=state)
+                    self.assertEqual(doc["diagnostics"], [], f"{key} {state} {h}")
+                    self.assertEqual(checks.door_faults(doc), [], f"{key} {state} {h}")
+                    self.assertEqual(checks.solid_overlaps(doc), [], f"{key} {state} {h}")
+                    self.assertEqual(checks.clear_faults(doc), [], f"{key} {state} {h}")
+        doc = plan.build(FIXTURES["rooms-door"])
+        door = next(d for d in doc["doors"] if not d["exterior"])
+        reserves = {p["key"].rsplit("/", 1)[1] for p in doc["placements"] if p["key"].startswith(door["key"] + "/")
+                    and p["role"] == "reserve"}
+        self.assertEqual(reserves, {"swing", "approach-swing", "approach-other"})
+        closed = door["states"]["closed"]["corners"]
+        again = plan.build(FIXTURES["rooms-door"], 0, door_state="return")
+        self.assertEqual(next(d for d in again["doors"] if not d["exterior"])["states"]["closed"]["corners"], closed)
+
+    def test_swing_side_follows_the_way(self):
+        for into, sign in (("b", -1), ("a", 1)):
+            f = FIXTURES["rooms-door"]
+            spec = plan.Shared("a", "b", "door", P.q(8), swing_into=into, source="way:a-b")
+            doc = plan.build(plan.Fixture(**{**f.__dict__, "shared": (spec,)}))
+            self.assertEqual(next(d for d in doc["doors"] if not d["exterior"])["swing"], sign)
+            self.assertEqual(checks.door_faults(doc), [])
+
+    def test_a_secret_way_stays_hidden_until_opened(self):
+        secret = plan.build(FIXTURES["rooms-secret"])
+        line = next(r for r in secret["runs"] if r["kind"] == "secret")["key"]
+        plain = plan.build(FIXTURES["rooms-partition"])
+        self.assertEqual(checks.face_samples(secret, line), checks.face_samples(plain, line))
+        roles = {p["role"] for p in secret["placements"] if p["source"].get("run") == line or p["key"].startswith(line)}
+        self.assertNotIn("clear", roles)
+        self.assertNotIn("frame", roles)
+        self.assertNotIn("reserve", roles)
+        clean = {p["material"] for p in secret["placements"] if p["key"].startswith(line + "/") and p["role"] != "anchor"}
+        self.assertEqual(clean, {"plaster"})
+        opened = plan.build(FIXTURES["rooms-secret"], 0, door_state="open")
+        self.assertTrue([p for p in opened["placements"] if p["key"].startswith(line + "/") and p["role"] == "clear"])
+        self.assertEqual(checks.clear_faults(opened), [])
+
+    def test_narrow_returns_close(self):
+        doc = plan.build(FIXTURES["return-narrow"])
+        short = [r for r in doc["runs"] if r["kind"] == "exterior" and r["length"] <= 4]
+        self.assertEqual(len(short), 4)
+        self.assertEqual({tuple(sorted(r["ends"])) for r in short}, {("inside", "outside")})
+        for h in HEADINGS:
+            self.assertEqual(checks.run_all(FIXTURES["return-narrow"], (h,)), {})
+
+    def test_no_scaled_leaf_or_cut_off_frame_on_a_narrow_remainder(self):
+        seen = set()
+        for tenths in range(54, 101):
+            length = Fraction(tenths, 10)
+            centre = Fraction(13, 10) + 2
+            while centre + 2 <= length - Fraction(13, 10) + Fraction(1, 100):
+                f = plan.Fixture("narrow", "narrow", runs=(plan.Run("south", (P.q(0), P.q(0)), (length, P.q(0)),
+                                 (aperture("door", centre, 4, "way:south"),), (True, True)),), size=(length, P.q(0)),
+                                 pivot=(length / 2, P.q(0)))
+                doc = plan.build(f)
+                self.assertEqual(doc["diagnostics"], [], f"{length} {centre}")
+                rows = {p["key"].rsplit("/", 1)[1]: p for p in doc["placements"] if p["part"] == "door"}
+                self.assertAlmostEqual(rows["jamb-left"]["size"][0], 1.0, msg=f"{length} {centre}")
+                self.assertAlmostEqual(rows["jamb-right"]["size"][0], 1.0, msg=f"{length} {centre}")
+                self.assertAlmostEqual(rows["clear"]["size"][0], 2.0)
+                for s in fit_run("s", length, [aperture("door", centre, 4, "w")], (True, True)).segments:
+                    if s.part == "plain_end":
+                        self.assertLessEqual(s.width, 2)
+                seen.add(length)
+                centre += Fraction(1, 10)
+            if length < Fraction(66, 10):
+                result = fit_run("s", length, [aperture("door", length / 2, 4, "w")], (True, True))
+                self.assertEqual([d.code for d in result.diagnostics], ["aperture_in_corner_post"], str(length))
+        self.assertIn(Fraction(66, 10), seen)
+
+    def test_wall_top_steps_at_the_height_change(self):
+        doc = plan.build(FIXTURES["height-change"])
+        tops = {(r["key"], r["storey"]): r["top"] for r in doc["runs"] if r["kind"] == "exterior"}
+        self.assertIn(("s1/south", 1), tops)
+        self.assertEqual(tops[("south", 0)], float(P.STOREY))
+        self.assertAlmostEqual(tops[("s1/south", 1)], float(P.LEVEL + P.STOREY))
+        party = next(r for r in doc["runs"] if r["kind"] == "door")
+        self.assertEqual(party["rooms"][0], "tall")
+        upper_east = next(r for r in doc["runs"] if r["key"] == "s1/east")
+        lower = next(p for p in doc["placements"] if p["key"].startswith(party["key"] + "/") and p["role"] == "interior")
+        upper = next(p for p in doc["placements"] if p["key"].startswith("s1/east/") and p["role"] == "exterior")
+        self.assertAlmostEqual(lower["origin"][0] + lower["size"][2] / 2, upper["origin"][0] + upper["size"][2] / 2 + 0.7,
+                               delta=0.71)
+
+    def test_failures_are_named(self):
+        codes = {"fail-swing": "swing_blocked", "fail-tee": "aperture_on_tee", "fail-valley": "valley_without_outlet"}
+        for key, code in codes.items():
+            doc = plan.build(FIXTURES[key])
+            self.assertEqual(doc["diagnostics"][0]["code"], code, key)
+            self.assertEqual(doc["placements"], [])
+
+
+class RoofsAndFloors(unittest.TestCase):
+    def test_stage3_fixtures_pass_every_check(self):
+        for key in STAGE3:
+            for h in HEADINGS:
+                doc = plan.build(FIXTURES[key], h)
+                self.assertEqual(doc["diagnostics"], [], f"{key} {h}")
+                for name in ("roof_cover_faults", "seam_faults", "valley_faults", "seat_faults", "clash_faults",
+                             "absent_storey_faults", "group_faults", "footing_faults"):
+                    self.assertEqual(getattr(checks, name)(doc), [], f"{key} {h} {name}")
+            self.assertEqual(checks.run_all(FIXTURES[key]), {}, key)
+
+    def test_one_ridge_runs_the_length_of_the_hall(self):
+        doc = plan.build(FIXTURES["hall3"])
+        self.assertEqual(len(doc["roof"]["ranges"]), 1)
+        self.assertEqual(len(doc["roof"]["fields"]), 2)
+        self.assertEqual(len(doc["roof"]["gables"]), 2)
+        self.assertEqual(len([p for p in doc["placements"] if p["part"] == "corner_post"]), 4)
+
+    def test_valleys_drain_outside(self):
+        for key, count in (("block2x2", 1), ("pony", 1), ("courtyard", 4)):
+            doc = plan.build(FIXTURES[key])
+            valleys = doc["roof"]["valleys"]
+            self.assertEqual(len(valleys), count, key)
+            for v in valleys:
+                self.assertTrue(any(o["open"] for o in v["outlets"]), v["key"])
+
+    def test_broad_roof_rises_higher_than_the_valley_pair(self):
+        pair = max(f["ridge_y"] for f in plan.build(FIXTURES["block2x2"])["roof"]["fields"])
+        broad = max(f["ridge_y"] for f in plan.build(FIXTURES["block2x2-broad"])["roof"]["fields"])
+        self.assertAlmostEqual(broad - pair, float(P.RISE))
+
+    def test_pony_leaves_its_empty_cell_and_courtyard_open(self):
+        for key in ("pony", "courtyard"):
+            doc = plan.build(FIXTURES[key])
+            self.assertTrue(doc["holes"])
+            self.assertEqual(checks.roof_cover_faults(doc), [])
+
+    def test_a_drawn_field_off_its_wall_is_seen(self):
+        doc = plan.build(FIXTURES["cottage"])
+        field = doc["roof"]["fields"][0]["key"]
+        for p in doc["placements"]:
+            if p["key"] == field:
+                p["local"]["origin"][1] += 0.5
+        self.assertTrue(checks.seat_faults(doc))
+
+    def test_lean_to_stays_under_the_core_eave_with_headroom(self):
+        doc = plan.build(FIXTURES["leanto"])
+        lean = next(r for r in doc["roof"]["ranges"] if r["kind"] == "lean")
+        field = next(f for f in doc["roof"]["fields"] if f["range"] == lean["key"])
+        self.assertGreaterEqual(math.degrees(math.atan(field["tan"])), P.LEAN_MIN_PITCH)
+        self.assertGreaterEqual(field["ridge_y"] - abs(lean["v"][1] - field["ridge"]) * field["tan"], float(P.STOREY) - 1e-6)
+        self.assertEqual(checks.clash_faults(doc), [])
+
+    def test_real_and_decorative_upper_floors_differ(self):
+        real = plan.build(FIXTURES["upper-real"])
+        deco = plan.build(FIXTURES["upper-deco"])
+        self.assertTrue([p for p in real["placements"] if p["storey"] == 1 and p["role"] == "interior"])
+        self.assertTrue([p for p in real["placements"] if p["storey"] == 1 and p["part"] == "floor"])
+        self.assertTrue([p for p in real["placements"] if p["storey"] == 1 and p["role"] == "furnishing"])
+        self.assertFalse([p for p in deco["placements"] if p["storey"] == 1 and p["role"] in ("interior", "furnishing")])
+        self.assertFalse([p for p in deco["placements"] if p["part"] == "floor" and p["storey"] == 1])
+        self.assertTrue([p for p in deco["placements"] if p["part"] == "ceiling" and p["group"] == "lid"])
+        self.assertFalse([p for p in deco["placements"] if p["role"] == "clear" and p["storey"] == 1])
+
+    def test_no_gap_between_storeys_on_the_face(self):
+        for key in ("upper-real", "upper-deco", "height-change"):
+            doc = plan.build(FIXTURES[key])
+            for run in ("south",):
+                ys = sorted({round(y, 3) for t, y, d in checks.face_samples(doc, run) if d == -0.15})
+                self.assertEqual(ys[0], 0.125)
+
+    def test_lid_and_children_leave_and_return_together(self):
+        for key in ("cottage", "pony", "upper-deco", "upper-real"):
+            doc = plan.build(FIXTURES[key])
+            self.assertEqual(checks.group_faults(doc), [])
+            outside = checks.visible(doc, None)
+            inside = checks.visible(doc, 0)
+            for _ in range(10):
+                self.assertEqual(checks.visible(doc, 0), inside)
+                self.assertEqual(checks.visible(doc, None), outside)
+            hidden = outside - inside
+            keys = {p["key"]: p for p in doc["placements"]}
+            for k in hidden:
+                for p in doc["placements"]:
+                    if p["parent"] == k:
+                        self.assertIn(p["key"], hidden)
+            self.assertTrue(all(keys[k]["group"] == "lid" or keys[k]["storey"] > 0 for k in hidden))
+            self.assertTrue([k for k in hidden if keys[k]["part"] == "chimney"] or not FIXTURES[key].chimney)
+        doc = plan.build(FIXTURES["cottage"])
+        for p in doc["placements"]:
+            if p["part"] == "chimney_cap":
+                p["group"] = ""
+        self.assertTrue(checks.group_faults(doc))
+
+    def test_stepped_footing_reaches_the_ground(self):
+        doc = plan.build(FIXTURES["slope"])
+        footing = [p for p in doc["placements"] if p["part"] == "footing"]
+        self.assertTrue(footing)
+        self.assertEqual(len({round(p["size"][1], 3) for p in footing}) > 1, True)
+        self.assertEqual(checks.footing_faults(doc), [])
+        self.assertTrue([p for p in doc["placements"] if p["part"] == "step"])
+        threshold = next(p for p in doc["placements"] if p["part"] == "threshold")
+        self.assertAlmostEqual(threshold["origin"][1] - threshold["size"][1] / 2, doc["inputs"]["floor"])
+
+
+class Chimney(unittest.TestCase):
+    def test_one_upright_chimney_stands_in_its_own_material(self):
+        for h in HEADINGS:
+            doc = plan.build(FIXTURES["cottage"], h)
+            stacks = [p for p in doc["placements"] if p["part"] == "chimney"]
+            self.assertEqual(len(stacks), 1)
+            stack = stacks[0]
+            self.assertEqual((stack["pitch"], stack["roll"]), (0.0, 0.0))
+            parent = next(p for p in doc["placements"] if p["key"] == stack["parent"])
+            self.assertEqual(parent["part"], "roof_plane")
+            self.assertNotEqual(stack["material"], parent["material"])
+            pitched = [p for p in doc["placements"] if p["pitch"] and p["part"] not in ("roof_plane", "lean_to")]
+            self.assertEqual(pitched, [])
+
+
+class Scaling(unittest.TestCase):
+    def test_house_scales_as_one_unit_about_its_door_foot(self):
+        from tools.house_lab import scale
+        d = scale.dial()
+        smallest = scale.structure_at(d, 1.0)
+        self.assertLess(smallest, 1.0)
+        factors = [scale.structure_at(d, i / 10) for i in range(11)]
+        cycle = factors + factors[::-1]
+        for key in ("cottage", "pony"):
+            for h in HEADINGS:
+                doc = plan.build(FIXTURES[key], h)
+                foot = scale.door_foot(doc)
+                pivot = next(m["at"] for m in doc["markers"] if m["key"] == "pivot")
+                near = scale.stood(37.0, [100.0, 3.0, -50.0])
+                foot_world = scale.apply(near, foot)
+                joints = [(r["end"], nxt["start"]) for r in doc["runs"] if r["loop"] >= 0
+                          for nxt in doc["runs"] if nxt["loop"] >= 0 and nxt["storey"] == r["storey"]
+                          and math.dist(r["end"], nxt["start"]) < 1e-6]
+                self.assertTrue(joints)
+                for _ in range(10):
+                    for factor in cycle:
+                        m = scale.sized(near, foot, factor)
+                        got = scale.apply(m, foot)
+                        self.assertLess(math.dist(got, foot_world), 1e-3)
+                        for a, b in joints:
+                            self.assertLess(math.dist(scale.apply(m, a), scale.apply(m, b)), 1e-3)
+                        span = math.dist(scale.apply(m, pivot), foot_world)
+                        self.assertAlmostEqual(span, math.dist(scale.apply(near, pivot), foot_world) * factor, delta=1e-3)
+                self.assertEqual(scale.sized(near, foot, cycle[-1]), near)
+
+    def test_off_centre_door_foot_is_the_threshold_not_the_box_centre(self):
+        from tools.house_lab import scale
+        doc = plan.build(FIXTURES["pony"])
+        foot = scale.door_foot(doc)
+        lo, hi = scale.near_box(doc)
+        self.assertGreater(abs(foot[0] - (lo[0] + hi[0]) / 2), 4.0)
+
+    def test_factor_curve_is_the_games(self):
+        from tools.house_lab import scale
+        d = scale.dial()
+        self.assertEqual(scale.structure_at(d, 0.0), 1.0)
+        self.assertAlmostEqual(scale.structure_at(d, 1.0), d.structure_far)
+        self.assertEqual(scale.zoom_of(d, 500.0, True), 0.0)
+        previous = 1.0
+        for i in range(1, 21):
+            f = scale.structure_at(d, i / 20)
+            self.assertLessEqual(f, previous)
+            previous = f
+        off = scale.Dial(False, d.distance, d.zoom, d.structure_far)
+        self.assertEqual(scale.structure_at(off, 1.0), 1.0)
