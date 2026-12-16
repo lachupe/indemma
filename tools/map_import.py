@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake.shared import exit_rule, map_seed  # noqa: E402
+from bake.shared import exit_rule, keys, map_seed  # noqa: E402
 from bake.shared.map_seed import Exit, Room, Seed, SeedError  # noqa: E402
 
 KNOWN_ROOM_ATTRS = ("id", "server_id", "name", "fingerprint")
@@ -112,7 +112,7 @@ def mmapper_seeds(path=None):
     found = re.findall(r"ServerRoomId\{(\d+)\}", block.group(1))
     if not found:
         raise SeedError("%s: the seeds list names no room" % path)
-    return [map_seed.SERVER_PREFIX + n for n in found]
+    return [keys.room_key(None, n) for n in found]
 
 
 def missing_seeds(seed, seeds):

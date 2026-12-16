@@ -44,7 +44,7 @@ import os
 
 import numpy as np
 
-from bake.planes.walked_surface import surface_of, water_surface
+from bake.planes.walked_surface import surface_of, water_levels, water_surface
 from bake.shared.land_samples import load_fine
 from bake.planes import abrupt_face, building_fronts, mouth_frames, mouth_relief
 from bake.water import mouth_water
@@ -643,10 +643,13 @@ def blocked(out, along, seat, over, parts, water=False, least=INSET_HEIGHT):
     return names, (None if names else step)
 
 
-def shore_under_floor(out, along, seat, over, shore):
+def water_under_floor(out, along, seat, level, floor):
+    """Whether the water before a dry room's side lies under its floor by more than OPEN_LOW: `level` is the stored level of the water's
+    reach at each point (NaN where the bake wrote no water, water_levels()), and the highest over the seat's regions is the water a door
+    there meets. A steep bank at the floor beside water that fills a valley below does not hold it up (8466 N, FIX.1093). Pure."""
     thr, inside, back, flank = regions(out, along, seat)
-    hit = shore & (thr | inside | back | flank)
-    return bool(hit.any()) and float(over[hit].max()) < -OPEN_LOW
+    met = (thr | inside | back | flank) & np.isfinite(level)
+    return bool(met.any()) and float(level[met].max()) < float(floor) - OPEN_LOW
 
 
 def rock_foot(out, along, over, foot, top):
@@ -828,7 +831,7 @@ def lay(m, *args, **kw):
 
 
 def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=None, roof=None, canyon=None, foreign=None, framed=None,
-             fitted=None, snug=False, bare=False):
+             fitted=None, snug=False, bare=False, level=None):
     """One mouth `m` ({key, room, side, value}) on its window of the land `h` (float32, window `win` of the fine grid): (new land, cut bits
     (as word_cliffs: east bit 0, south bit 1, the crossing in bits 2-4 / 5-7: the rock's faces and every value's pocket), a report row,
     the terrace's footprint and face (a mask; None for none)). Raises the stamp behind the side, then cuts and fills the terrace before its
@@ -992,8 +995,8 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
             first = tried
     chosen = chosen or (near[1] if near else None)
     if chosen is None and first is None:
-        dip = dip or (not water and "water" in (at_middle or []) and bool(seats) and parts.get("water") is not None
-                      and shore_under_floor(out, along, seats[0], hd - base, parts["water"]))
+        dip = dip or (not water and "water" in (at_middle or []) and bool(seats) and level is not None
+                      and water_under_floor(out, along, seats[0], level, door_floor(plate)))
         row["unlaid"] = UNLAID[m["shut"]] if m.get("shut") else UNLAID["tear"] if tore else UNLAID["dip"] if dip else \
             UNLAID["moves"] if moved else next(UNLAID[k] for k in UNLAID if k in at_middle)
         if tore:
@@ -1105,7 +1108,8 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
     return new.astype(np.float32), bits, row, ((psi > -FACE_DEPTH) | area) & ~held
 
 
-def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=None, roof=None, ways=None, mouth_doors=None, canyon=None, pieces=None):
+def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=None, roof=None, ways=None, mouth_doors=None, canyon=None, pieces=None,
+            level=None):
     """Every mouth on the land `fine` (the whole fine grid, in place), and its cuts and rock paint when given: (rows, laid). A terrace once
     laid is kept from the mouths after it (two rooms a cell apart, each with a mouth into it: the second's rock never fills the first's
     notch). `wet`: the water mask; `cores`: [(room, (c0, c1, d0, d1))] the stand areas; `corridors`: corridors.bin's rows. A mouth whose cell
@@ -1113,8 +1117,9 @@ def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=No
     the terrace, its face and a band lip, which the side bake holds under `mouth`) and `moved_others`: the points of another room's stand
     area or of a walk the mouth moved (E12's ratchet: 0). `roof`: deck_roof() of the whole grid (None: worked out from `plates`). `ways`:
     bool over the grid, the other portals' doors' thresholds (held at their floors before the mouths, bake/edges/door_sites.py): kept as walks.
-    `canyon`: int8 over the grid, the canyons' held parts (FEAT.227; canyon_rim()); a row's `canyon`: those beside its footprint ({part: runs})."""
-    return _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces)
+    `canyon`: int8 over the grid, the canyons' held parts (FEAT.227; canyon_rim()); a row's `canyon`: those beside its footprint ({part: runs}).
+    `level`: float over the grid, the water's reach level where the bake wrote water, NaN elsewhere (walked_surface.water_levels())."""
+    return _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level)
 
 
 def corridor_boxes(corridors):
@@ -1135,12 +1140,12 @@ def near_rows(corridors, boxes, win, box):
     return [r for r, b in zip(corridors, boxes) if b is not None and not (b[1] < x_lo or b[0] > x_hi or b[3] < y_lo or b[2] > y_hi)]
 
 
-def digest_of(m, plate, win, box, before, keep, stands, walks, band, parts, roof, part_, others, banked, shut, floor, wet, row):
+def digest_of(m, plate, win, box, before, keep, stands, walks, band, parts, roof, part_, others, banked, shut, floor, wet, level, row):
     """The digest of all one mouth's laying reads (FEAT.517 R2 A, _lay_all()'s pieces): its record and plate, its window's land and masks,
     the stand areas about it, the frames' table (mouth_frames.table(), read by the frame's fit) and the switches of the laying."""
     from bake.shared.piece_digest import digest
     return digest(m, plate, win, box, before, keep, [(mask, float(med), bool(own)) for mask, med, own in stands], walks, bool(band),
-                  {k: parts[k] for k in sorted(parts)}, roof, part_, others, bool(banked), shut, float(floor), wet, row,
+                  {k: parts[k] for k in sorted(parts)}, roof, part_, others, bool(banked), shut, float(floor), wet, level, row,
                   _frames_bytes(), bool(mouth_relief.HILLS_ON_FLAT))
 
 
@@ -1157,8 +1162,9 @@ class _Laying:
     the land and `held` (the rings of the terraces laid). compute() reads the grids only in region()'s boxes: a mouth's window and the stand
     areas that meet it (their medians); commit() writes them only in its window."""
 
-    def __init__(self, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces):
+    def __init__(self, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level=None):
         self.plates, self.fine, self.box, self.wet, self.cores, self.corridors = plates, fine, box, wet, cores, corridors
+        self.level = level
         self.cuts, self.rock, self.ways, self.mouth_doors, self.canyon, self.pieces = cuts, rock, ways, mouth_doors, canyon, pieces
         self.roof = deck_roof(plates, box, fine.shape) if roof is None else roof
         self.held = np.zeros(fine.shape, bool)
@@ -1209,6 +1215,7 @@ class _Laying:
         fine, box, roof, pieces = self.fine, self.box, self.roof, self.pieces
         j0, j1, i0, i1 = win
         w_ = self.wet[j0:j1, i0:i1]
+        l_ = None if self.level is None else self.level[j0:j1, i0:i1]
         water = plate.get("water") is not None
         shore = 0 if banked else SHORE_ROCK if water else SHORE_DRY
         strip = dist_points(w_, shore + 1) <= shore
@@ -1246,7 +1253,7 @@ class _Laying:
         key = "%s:%s" % (m["room"], m["side"])
         if pieces is not None:
             dig = digest_of(m, plate, win, box, before, keep, stands, walks, band, parts, roof[j0:j1, i0:i1], part_, others,
-                            banked, shut, floor, w_, row)
+                            banked, shut, floor, w_, l_, row)
             source, data = pieces.find(key, dig)
             out.update(key=key, dig=dig, source=source)
             if source is not None:
@@ -1259,7 +1266,7 @@ class _Laying:
             new, bits, footprint, row = None, None, None, mouth_relief.unlaid_row(row)
         elif hill:
             new, bits, row, footprint = lay(dict(m, value="hump", hill=True), plate, fine[j0:j1, i0:i1], win, box, keep, stands, walks, False, parts,
-                                            roof[j0:j1, i0:i1], part_, others)
+                                            roof[j0:j1, i0:i1], part_, others, level=l_)
             row["hill"] = True
         elif banked:
             new, bits, row, footprint = lay_bank(m, plate, fine[j0:j1, i0:i1], win, box, keep, stands, w_, roof[j0:j1, i0:i1], part_)
@@ -1269,14 +1276,14 @@ class _Laying:
                     row.pop(k, None)
         else:
             new, bits, row, footprint = lay(m, plate, fine[j0:j1, i0:i1], win, box, keep, stands, walks, band, parts, roof[j0:j1, i0:i1],
-                                            part_, others)
+                                            part_, others, level=l_)
         rise = mouth_relief.rise_of(new, before, door_floor(plate)) if new is not None else 0.0
         flat = not first and new is not None and "unlaid" not in row and m["value"] in RAISING and not shut and \
             mouth_relief.alone_at(m, plate, before, win, box, rise)
         if not first and mouth_relief.HILLS_ON_FLAT and m["value"] in RAISING and not shut and mouth_relief.hillside(m) \
                 and (flat or (band and row.get("unlaid") == UNLAID["tear"])):
             new, bits, row, footprint = lay(dict(m, value="hump", hill=True), plate, fine[j0:j1, i0:i1], win, box, keep, stands, walks, False, parts,
-                                            roof[j0:j1, i0:i1], part_, others)
+                                            roof[j0:j1, i0:i1], part_, others, level=l_)
             row["hill"] = True
         elif flat:
             new, row = None, mouth_relief.unlaid_row(row)
@@ -1329,9 +1336,9 @@ class _Laying:
         self.laid += 1
 
 
-def _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces=None):
+def _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces=None, level=None):
     from bake.shared import piece_runner
-    pass_ = _Laying(plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces)
+    pass_ = _Laying(plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces, level)
     if pieces is not None:
         pieces.preload()
     piece_runner.in_order("mouth_land", mouths, pass_.region, pass_.compute, pass_.commit, {"fine": fine, "held": pass_.held})
@@ -1401,7 +1408,7 @@ def edges_of(world):
     return gem_fronts.fitted(edges, world.load("surface.json") if world.exists("surface.json") else None)
 
 
-def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces=None, people=None):
+def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces=None, people=None, level=None):
     """Every raising and bank mouth on the world folder's land, in place (a WorldFolder or its path). Returns the counts. The join
     (tools/planes_join.py) passes its land `fine` (float32, changed in place, not written: the join writes it) and its water `wet` (bool):
     the mouths are laid there once the rooms of water stand at their reaches' levels and the closed sides' banks and the beds are made (the
@@ -1411,7 +1418,8 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     (7642 N's door beside 7645 N's mouth, the bake re-check). `canyon`: the join's abrupt_face.Guard (FEAT.227): the mouth owns the land
     behind its room (Fable E7/E12): the canyon's points in a laid footprint are let go, the rest are its own cliff (lay_all()). `pieces`:
     bake/join_pieces.Patches, each mouth's laying an object (_lay_all(), FEAT.517 R2 A). `people`: {MMapper id: people} of the people step's
-    file (bake/inputs/folk.py ids_of()), the building fronts' cultures."""
+    file (bake/inputs/folk.py ids_of()), the building fronts' cultures. `level`: the join's water reach levels over the grid (NaN where
+    dry), from the same water as `wet`; a standalone run reads them from water.json and water.bin (water_levels())."""
     from bake.planes import planes_faces as pf
     from bake.shared.world_io import as_folder, read_raster
     world = as_folder(world)
@@ -1460,7 +1468,8 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     else:
         mouth_doors = None
     rows, laid = lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, ways=ways, mouth_doors=mouth_doors,
-                         canyon=None if canyon is None else np.where(canyon.mask, canyon.part, 0).astype(np.int8), pieces=pieces)
+                         canyon=None if canyon is None else np.where(canyon.mask, canyon.part, 0).astype(np.int8), pieces=pieces,
+                         level=water_levels(world, fine.shape) if level is None else level)
     seated = write_seats(world, rows, looks, sites)
     if canyon is not None:
         canyon.release(laid_mask(world, fine.shape))

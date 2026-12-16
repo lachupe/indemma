@@ -2,12 +2,11 @@ from __future__ import annotations
 
 import os
 
+from bake.shared import keys
 from bake.shared import exit_rule
 from bake.shared import code_ran
 
 BLOCK = 1000
-SERVER_PREFIX = "mume:"
-LINEAGE_PREFIX = "mm:"
 ROOM_ATTRS = ("id", "name", "fingerprint")
 MMAPPER_EXIT_TAGS = ("to", "exitflag", "doorflag", "doorname")
 SEED_EXIT_TAGS = ("door_kept",)
@@ -22,8 +21,7 @@ class SeedError(ValueError):
 
 
 def room_key(map_id, server_id):
-    from bake.shared import keys
-    return keys.overlay_keys({int(map_id): {"server": server_id}})[int(map_id)]
+    return keys.room_key(map_id, server_id)
 
 
 def block_of(map_id):
@@ -51,7 +49,7 @@ class Room:
 
     @property
     def server(self):
-        return self.key[len(SERVER_PREFIX):] if self.key.startswith(SERVER_PREFIX) else ""
+        return keys.server_id_of(self.key)
 
     @property
     def exits(self):
@@ -232,7 +230,7 @@ def _check_room(room, where):
     ids = room.all("id")
     if len(ids) != 1 or not ids[0].isdigit() or str(int(ids[0])) != ids[0]:
         raise SeedError("%s: room %s: one `id <MMapper id>` line" % (where, room.key))
-    if room.key.startswith(SERVER_PREFIX):
+    if room.server:
         sid = room.server
         if not sid.isdigit() or str(int(sid)) != sid:
             raise SeedError("%s: room %s: a server id is a number" % (where, room.key))

@@ -29,6 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
 import vocab_directions as ways  # noqa: E402
+from bake.shared.keys import room_key
 from bake.shared import exit_rule  # noqa: E402
 from capture_review import user_folder  # noqa: E402
 SCOUT_DIR = os.path.join(user_folder(), 'scout')
@@ -176,8 +177,8 @@ def cmd_progress(a):
     mm = load_map(a.map)
     ids = zone_rooms(mm, a.zone)
     rec = read_scout(scout_path(a))
-    by_server = {('mume:' + mm[i]['server']): i for i in ids if mm[i]['server']}
-    seen = [k for k in rec if k in by_server]
+    keys = {i: room_key(i, mm[i].get('server')) for i in ids}
+    seen = set(rec).intersection(keys.values())
     listed = looked = uncertain = 0
     for k in rec:
         for d, e in (rec[k].get('exits') or {}).items():
@@ -187,13 +188,13 @@ def cmd_progress(a):
                     uncertain += bool(e.get('look_uncertain'))
                     looked += not e.get('look_uncertain')
     print('%s: %d rooms in the export (%d with MUME\'s id), %d recorded; %d of %d listed exits looked at, %d only '
-          'uncertainly. Record: %s' % (a.zone, len(ids), len(by_server), len(seen), looked, listed, uncertain,
+          'uncertainly. Record: %s' % (a.zone, len(ids), sum(bool(mm[i].get('server')) for i in ids), len(seen), looked, listed, uncertain,
                                       scout_path(a)))
-    outside = sorted(k for k in rec if k not in by_server)
+    outside = sorted(set(rec) - seen)
     if outside:
         print('recorded but not in the export\'s zone (new rooms, or another area in the export): %d: %s' % (
             len(outside), ', '.join('%s %s' % (k, rec[k].get('name', '')) for k in outside[:a.show])))
-    unseen = [i for i in ids if ('mume:' + mm[i]['server']) not in rec]
+    unseen = [i for i, key in keys.items() if key not in rec]
     print('not visited: %d%s' % (len(unseen), ': ' + '; '.join('%s (%s)' % (mm[i]['name'], mm[i]['server'] or 'no id')
                                                             for i in unseen[:a.show]) if unseen else ''))
     left = [(k, exits_left(rec[k])) for k in sorted(rec) if exits_left(rec[k])]
@@ -253,7 +254,7 @@ def cmd_prepare(a):
         records = []
         for i in part:
             out = rr.record(mm, keys, i)
-            scouted = rec.get('mume:' + mm[i]['server']) if mm[i]['server'] else None
+            scouted = rec.get(keys[i])
             if scouted:
                 merge_scout(out, scouted, mm[i]['desc'])
                 merged += 1

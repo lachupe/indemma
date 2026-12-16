@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/843-hand-frame-1216"
+assignment: {"session": "01ab0d71-576f-5153-9bbd-647eddb114b5", "machine": "archalpha", "started": "2026-12-16T15:58:25Z"}
 ---
 
 # FIX.843 — A hand side line on a land room's face that a way from a local frame crosses is not applied (12379 N)
@@ -56,3 +59,15 @@ side_hand.refused(); HOLD_TICKETS names this ticket) until FIX.843 seats its fam
 ## Branch review 2026-12-16
 
 Branch origin/fix/hand-frame-843 (reviewed 2026-12-16): two commits (about 50 lines + test): side_portals.one_face() keeps `exit_across`; side_compose.hand_shut() is the one reader of a way's hand-closed faces; the frame face becomes the wall's marker (Havens 1618W/1619E and 12379 north). Not on main: bake/side_pieces/side_compose.py hand_walled() has no hand_shut/hand_marked, one_face() (side_portals.py) sets no exit_across; main still holds the case as `hand_unlaid` with HOLD_TICKETS = FIX.843 (hold_proofs.py:12). Left: cherry-pick the two commits (d02e44e620 and the handoff 84bd0b8a1f), hand-resolve the moved paths (bake/side_pieces/), run test_side_hand, drop the hand_unlaid hold for 1618/1619; small. Worth landing.
+
+## Slice 2026-12-16 (branch fix/843-hand-frame-1216, from origin/fix/hand-frame-843)
+
+12379 north, ported onto bake/side_pieces/: the cause was side_portals.one_face(): a way between a local frame and the land is
+laid as two faces, and the land's face (12379:north|) lost the exit across it, so call D (side_compose.hand_walled()) saw no
+way crossing. one_face() keeps `exit_across`; side_compose.hand_shut() is the one reader of a way's hand-closed faces with no
+exit (its own and, for a one-face way, the face across); hand_walled() lays the land's face as the hand's wall;
+hand_marked() makes the frame's face (119686:south|) the wall's marker (side_pieces: held over_wall, count
+ways_over_hand_walls). Test: tests/test_side_hand.py OverWall (the frame's way into a land room's hand face).
+Kept: the `hand_unlaid` hold (bake/side_pieces/hold_proofs.py, HOLD_TICKETS) for 1618 W / 1619 E. This fix does not seat
+their family (the old branch's trial still read 1619 E "not": no rock kind fits its band), so the hold still proves a real
+case; it goes when that case is solved. Next: the batch bake's side report reads 12379 north taken; 1618 W / 1619 E's family.
