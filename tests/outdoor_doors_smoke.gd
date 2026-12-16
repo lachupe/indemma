@@ -211,7 +211,7 @@ func check_state(map: MapCatalogue, way: WayObject, id: String) -> void:
 	var face: Dictionary = way.row["faces"][way.face]
 	var key: String = doors.key_of(map, str(face["room"]))
 	doors.open(key, str(face["dir"]), true)
-	check(way.shown == WayObject.NOTHING and WayFixture.pieces(way).is_empty(), "Open, the window of %s holds nothing" % id)
+	check(WayFixture.swung_open(way), "Open, the leaf of %s stands swung open" % id)
 	doors.open(key, str(face["dir"]), false)
 	check(way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty(), "and shut again, its leaf is back in %s" % id)
 

@@ -54,8 +54,11 @@ func run() -> void:
 					way.draw_state(open, found)
 					var have: Vector2i = parts(way)
 					var said: String = "%s %s open=%s found=%s" % [key, f, open, found]
-					if open or not "closed" in (row["states"] as Array):
+					if not "closed" in (row["states"] as Array):
 						check(have == Vector2i.ZERO, "%s: nothing in the window (%s)" % [said, have])
+					elif open:
+						check(WayFixture.swung_open(way) and (way.shown == WayObject.LEAF) == WayObject.seats(row).has(f),
+							"%s: the seated face's leaf stands swung open, its collider off; elsewhere nothing (%s)" % [said, way.shown])
 					elif bool(face["secret"]) and not found:
 						check(way.shown == WayObject.COVER and have.x > 0 and have.y > 0, "%s: the cover, solid (%s)" % [said, have])
 						var box: AABB = bounds(way)
@@ -95,8 +98,8 @@ func run() -> void:
 	check(hinge.shown == WayObject.LEAF, "found and shut: the hinge face draws the leaf")
 	check(secret.find_child(WayObject.COVER_NODE, true, false) == null, "no cover left once found")
 	doors.open("S4", "south", true)
-	check(secret.shown == WayObject.NOTHING and parts(secret) == Vector2i.ZERO and hinge.shown == WayObject.NOTHING
-			and parts(hinge) == Vector2i.ZERO, "opened from the other room: nothing in the window")
+	check(secret.shown == WayObject.NOTHING and parts(secret) == Vector2i.ZERO and hinge.shown == WayObject.LEAF
+			and WayFixture.swung_open(hinge), "opened from the other room: the hinge face's leaf swings open, the secret face holds nothing")
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
 	doors.open("S4", "south", false)
 	check(secret.shown == WayObject.COVER, "knowledge read again without the find, shut: the cover again")
@@ -163,7 +166,7 @@ func check_free_frame(rows: Dictionary, holder: Node3D) -> void:
 				check(box.size.x > float(size[0]) and box.end.y >= float(size[1]) and box.position.y <= 0.01,
 					"%s: the free frame stands on the floor, wider than its leaf and over it (%s for %s)" % [key, box.size, size])
 				way.draw_state(true, true)
-				check(way.get_node_or_null(WayObject.FRAME_NODE) != null and way.shown == WayObject.NOTHING, "%s: opened, the leaf is gone and its frame stands" % key)
+				check(way.get_node_or_null(WayObject.FRAME_NODE) != null and way.shown == WayObject.LEAF and WayFixture.swung_open(way), "%s: opened, the leaf swings open in its frame" % key)
 			check((frame != null) == WayObject.seats(row).has(f), "%s %s: the frame is drawn where the leaf is, once a window" % [key, f])
 			way.free()
 		check(drawn >= 1, "%s: a leaf no course flanks stands in its own frame" % key)
@@ -216,7 +219,7 @@ func check_creation_orders(row: Dictionary) -> void:
 				holder.add_child(way)
 		check(way.shown == WayObject.LEAF, "%s: shut, the leaf (%s)" % [order, way.shown])
 		doors.call(&"read_room_info", {"id": "S4", "exits": {"s": {"flags": ["door"]}}})
-		check(way.shown == WayObject.NOTHING, "%s: MUME says open, the window empties (%s)" % [order, way.shown])
+		check(way.shown == WayObject.LEAF and WayFixture.swung_open(way), "%s: MUME says open, the leaf swings open (%s)" % [order, way.shown])
 		doors.call(&"read_room_info", {"id": "S4", "exits": {"s": {"flags": ["door", "closed"]}}})
 		check(way.shown == WayObject.LEAF, "%s: shut again, the leaf is back (%s)" % [order, way.shown])
 		holder.free()

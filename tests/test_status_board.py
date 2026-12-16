@@ -208,6 +208,13 @@ class Sessions(unittest.TestCase):
         self.assertIn("  backlog: unknown", status_board.session_lines(one))
 
 
+    def test_an_appended_event_reaches_the_sessions_of_the_same_board(self):
+        board = self.board([{"id": "s1", "name": "Caves"}], [record("FIX.5")])
+        self.assertEqual(status_board.sessions_of(board, NOW)[0]["current"], "unknown")
+        board["events"].append(event("stage", 1, session="s1", ticket="FIX.5", stage="gate"))
+        self.assertEqual(status_board.sessions_of(board, NOW)[0]["current"], "FIX.5 — a title")
+
+
 class Records(unittest.TestCase):
     def test_records_are_read_from_the_named_commit_not_from_the_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -231,6 +238,31 @@ class Records(unittest.TestCase):
         self.assertEqual([(r["id"], r["stage"], r["questions"], r["title"]) for r in rows],
                          [("FIX.7", "gate", 2, "FIX.7 — a door"), ("FIX.8", "gate", 0, "FIX.8 — a wall")])
 
+    def test_an_edited_or_deleted_record_is_read_again_from_the_next_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                subprocess.run(["git", "-C", tmp, "-c", "user.email=test@example.invalid", "-c", "user.name=test", *args],
+                               check=True, capture_output=True)
+
+            def commit(message):
+                git("add", "-A")
+                git("commit", "-qm", message)
+                git("update-ref", "refs/remotes/origin/main", "HEAD")
+                return [(r["id"], r["stage"], r["title"]) for r in status_board.records_at(root)]
+
+            git("init", "-q", "-b", "main")
+            folder = root / "docs/tasks/backlog/fixes"
+            folder.mkdir(parents=True)
+            front = '---\nid: "FIX.7"\nkind: "fix"\nstatus: "open"\npriority: "P1"\nstage: "gate"\n---\n\n'
+            (folder / "FIX.7.md").write_text(front + "# FIX.7 — a door\n")
+            (folder / "FIX.8.md").write_text(front.replace("FIX.7", "FIX.8") + "# FIX.8 — a wall\n")
+            self.assertEqual(commit("one"), [("FIX.7", "gate", "FIX.7 — a door"), ("FIX.8", "gate", "FIX.8 — a wall")])
+            (folder / "FIX.7.md").write_text(front.replace("gate", "user") + "# FIX.7 — an oak door\n")
+            self.assertEqual(commit("two"), [("FIX.7", "user", "FIX.7 — an oak door"), ("FIX.8", "gate", "FIX.8 — a wall")])
+            (folder / "FIX.8.md").unlink()
+            self.assertEqual(commit("three"), [("FIX.7", "user", "FIX.7 — an oak door")])
 
 class Queue(unittest.TestCase):
     def test_the_kind_of_a_job_comes_from_its_command(self):
