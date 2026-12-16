@@ -736,10 +736,12 @@ def deck_end_faults(heights, step=STEP_MAX, tolerance=STATEMENT_SHORT):
 
 
 def verify_deck_ends(heights, expect):
-    """deck_end_faults() as a count (data/count_bands.json `deck_ends`)."""
+    """deck_end_faults() as a count (data/count_bands.json `deck_ends`): a pair off the step and a pair whose floors the bake no longer
+    writes both count; a heights.json without the record fails (`deck_ends_record`)."""
+    expect("deck_ends" in heights, "heights.json records the deck ends settle.deck_ends() held", "deck_ends_record")
     faults, held, unread = deck_end_faults(heights)
     faults.sort(key=lambda row: -abs(row[2]))
-    expect.count("deck_ends", len(faults), "deck ends: every bridge's end within %.1f of its bank's floor: %d held, %d off %s, %d unread" % (
+    expect.count("deck_ends", len(faults) + unread, "deck ends: every bridge's end within %.1f of its bank's floor: %d held, %d off %s, %d unread" % (
         STEP_MAX, held, len(faults), faults[:6], unread))
 
 

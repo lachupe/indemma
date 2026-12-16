@@ -403,3 +403,7 @@ Slope -2.80, 7014-6986 Bruinen River Bluff -2.51 (bank minus deck).
 
 Next: find the pass that moves each bank back (keep_statements, water_floors, flows_let_down, rim_decks or the planes stage's bridge
 floors) and make it keep the deck end. Then lower the band to 0 and make `deck_ends` a rule check.
+Review (fresh agent, 2026-12-16, VERDICT LAND; <storage>/branch-review-1216/stab-798-800.md): a heights.json without the record now
+fails (`deck_ends_record`, a rule check) and a pair whose floors the bake no longer writes counts with the ones off the step, so the
+read-back cannot pass without reading. Left for the next step: the band counts, not names, the 9 pairs; the bank is read at `floor`
+as statement_faults() and guarantee_faults() read it.
