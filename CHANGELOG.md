@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — The minimap probe starts by a room's server key; main's room-key test is green again.
+
 ## 2026-12-16 — ADR 0405 records that board-started Claude workers run with a shell.
 
 ## 2026-12-16 — The Loading topic is planned: models and rooms caches of 4-8 GB, preload every placed model at start
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-13 — The character select handles accounts of a hundred characters with search, side, race and class filters, sorting and pins, and a first login shows MUME's facts read only beside every Indemma choice.
 
 ## 2026-12-13 — A change to the UI theme no longer makes the baked room tiles read as stale, so rooms are no longer produced at run time after UI work.
-
-## 2026-12-13 — New worktrees no longer stop on the retired gag native library
