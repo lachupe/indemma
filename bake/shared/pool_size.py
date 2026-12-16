@@ -160,12 +160,13 @@ def workers_for(step, count=None, want=None, reserve=RESERVE_MB):
 
 
 _PROMISES = [0]
-TEST_RUNNERS = ("unittest", "pytest")
+TEST_RUNNERS = ("unittest", "pytest", "python_test_timeout")
 _TEST_RUN = {}
 
 
 def in_test_run():
-    """Whether this process or one of its ancestors runs a test runner (python -m unittest, pytest): asked once a process."""
+    """Whether this process or one of its ancestors runs a test runner (python -m unittest, pytest, tools/python_test_timeout.py): asked
+    once a process."""
     pid = os.getpid()
     if pid not in _TEST_RUN:
         found, at = False, pid
@@ -177,7 +178,7 @@ def in_test_run():
                     at = int(handle.read().rsplit(b") ", 1)[1].split()[1])
             except (OSError, IndexError, ValueError):
                 break
-            found = any(os.path.basename(word.decode(errors="replace")).split(".")[0] in TEST_RUNNERS for word in words)
+            found = any(part in TEST_RUNNERS for word in words for part in os.path.basename(word.decode(errors="replace")).split("."))
         _TEST_RUN[pid] = found
     return _TEST_RUN[pid]
 

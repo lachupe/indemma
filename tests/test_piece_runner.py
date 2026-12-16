@@ -251,6 +251,28 @@ class Runner(unittest.TestCase):
                                    capture_output=True, text=True, check=True, env=env)
             self.assertEqual(child.stdout.strip(), "0", "a process a test starts writes no promise either")
 
+    def test_a_pool_under_python_test_timeout_leaves_the_real_ledger_untouched(self):
+        import subprocess
+        import time
+        env = {k: v for k, v in os.environ.items() if k != "GODOT_SLOT_DIR"}
+        env["PYTHONPATH"] = ROOT
+        with tempfile.TemporaryDirectory() as folder:
+            out = os.path.join(folder, "seen")
+            os.makedirs(os.path.join(folder, "tests"))
+            with open(os.path.join(folder, "tests", "test_ledger_probe.py"), "w", encoding="utf-8") as handle:
+                handle.write("import glob, os, unittest\nfrom bake.shared import pool_size\n"
+                             "class Probe(unittest.TestCase):\n    def test(self):\n"
+                             "        with pool_size.promised('ledger_case', 4):\n"
+                             "            seen = glob.glob(os.path.join(pool_size.slot_dir(), 'pool.%%d.*' %% os.getpid()))\n"
+                             "        with open(%r, 'w') as f:\n            f.write('%%s %%d' %% (pool_size.in_test_run(), len(seen)))\n" % out)
+            subprocess.run(["setsid", "-f", sys.executable, "-m", "tools.python_test_timeout", "test_ledger_probe.py", "60"],
+                           cwd=folder, env=env, check=True)
+            deadline = time.time() + 60
+            while not os.path.exists(out) and time.time() < deadline:
+                time.sleep(0.2)
+            with open(out, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), "True 0", "a module run by tools/python_test_timeout.py, detached from this run, promises nothing")
+
     def test_a_worker_s_peak_counts_what_it_freed(self):
         before = pool_size.worker_peak_mb()
         block = bytearray(256 * 1024 * 1024)
