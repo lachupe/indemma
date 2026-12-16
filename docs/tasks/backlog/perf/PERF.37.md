@@ -1,7 +1,7 @@
 ---
 id: "PERF.37"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -77,3 +77,6 @@ Blockers / unverified: the gain; map tests on the branch (feat/split's store rec
 ## Current work 2026-12-15
 
 The combined ring work merged in `fb33ab0f99`. Compare play and distant views with matching world data and measure the gain with PERF.38.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

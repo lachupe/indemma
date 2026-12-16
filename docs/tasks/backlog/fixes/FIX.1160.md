@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "aedfa8c5b353 2026-12-15"
-stage: "shots"
+asked_user: "2026-12-16 aedfa8c5b353 869ef8ed7d503971 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 branch: "fix/sound-reactions-dec15"
-stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1160 — Sound: Route reaction sounds once per incoming message

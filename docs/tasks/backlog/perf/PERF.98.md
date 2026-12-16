@@ -1,15 +1,12 @@
 ---
 id: "PERF.98"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "81799b769d8e 2026-12-11"
-stage: "gate"
-branch: "perf/98-miniature-shells"
-assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-15T22:04:45Z"}
 ---
 
 # PERF.98 — House, entrance and landmark models load and draw first: they are seen from afar
@@ -75,3 +72,6 @@ probe on the current world (storage/perf/ppi-1215/ppi-d.log) confirmed the cold 
 requested before placement and used without a placeholder on first construction. The probe explicitly
 waited for delivery. It does not time the laptop delay. The separate side tiles contained 17 kit edges
 touching the five rooms, only two marked interior-only. Shared that fixture with the layout owner.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

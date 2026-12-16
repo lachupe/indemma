@@ -108,3 +108,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Needs verification 2026-12-11 (mapedit close pass)
 
 Room 877 and 876, south side: a hand growth line (data/overlays/sides_hand.json, mapedit210-dwarven-home-south) is on main; the walls worker's look of 2026-11-22 read it as thicket and trees along the bank, closed. Take a picture of 877 and 876 looking south.
+
+## Question for the user
+
+Landed and never pictured: is it right when you look at room 877 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)
