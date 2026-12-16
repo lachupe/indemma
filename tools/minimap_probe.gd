@@ -132,6 +132,9 @@ func boot_app(map_path: String, room: String) -> void:
 	var started: int = Time.get_ticks_usec()
 	app.startup_watch.begin_load(map_path, OverlaySchema.GAME_OVERLAY)
 	await HeadlessWorld.settled(self, app, 0)
+	if not HeadlessWorld.require_land(app, "minimap_probe"):
+		quit(1)
+		return
 	var waiting: String = await HeadlessWorld.await_drawn_view(self, app, 600.0)
 	if not waiting.is_empty():
 		out("view", waiting)
