@@ -27,6 +27,12 @@ an unmanaged background server. `page --out=FILE` remains a static export. The d
 `GET /health` reports board process identity, latest synchronization and coordinator assignment/run state separately.
 Use `journalctl --user -u indemma-status.service` for errors. Failed synchronization leaves stored data readable.
 
+The service and the coordinator use separate checkouts (ADR 0398). `coordinator enable --root=CHECKOUT` names the
+coordinator's work root; without it a run works in the service checkout. To deploy a board change, update the service
+checkout and run `tools/status.py service restart`; no bake or landing has to end first. Jobs started with
+`tools/job.sh` run in their own systemd user scope where the user manager lingers, so a restart never stops them. Jobs
+started before that change stay in the service's group until they end.
+
 The coordinator role is durable; the agent invocation is bounded. After handing off the human coordinator's work,
 `tools/status.py coordinator enable --adapter=codex` explicitly assigns the service. It polls every 30 seconds,
 launches one CLI run for unread coordinator messages, and revisits active landing jobs or queued work after five
@@ -40,7 +46,7 @@ and wait for the reported current run to finish. Do not run a second coordinator
 service owns this assignment; discovered tabs and `hello --role=coordinator` cannot grant it.
 
 For another harness, `coordinator enable --adapter=command --command='["executable","argument"]'` stores a local
-argument array. The executable receives the bounded assignment on stdin, runs in the service checkout with neutral
+argument array. The executable receives the bounded assignment on stdin, runs in the coordinator root with neutral
 `INDEMMA_SESSION_ID`, `INDEMMA_SESSION_NAME`, `INDEMMA_HARNESS` and `INDEMMA_COORDINATOR_RUN`, and returns an exit
 status. No shell is involved. Run logs and state live privately under the state checkout's Git metadata, not in message
 history. Successful runs publish a short note, failed runs send a visible user alert. Legacy messages remain readable.

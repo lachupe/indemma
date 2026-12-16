@@ -49,6 +49,24 @@ class Dispatch(unittest.TestCase):
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 self.assertEqual(status_dispatch.tick(self.root, [self.event], [])["state"], "running")
 
+    def test_the_coordinator_works_in_its_own_root_not_the_service_checkout(self):
+        work = self.folder / "coordinator-checkout"
+        (work / "tools").mkdir(parents=True)
+        (work / "tools/status.py").write_text("")
+        script = self.folder / "adapter.py"
+        script.write_text('import os, sys\nfrom pathlib import Path\nsys.stdin.read()\nPath(os.environ["CAPTURE"]).write_text(os.getcwd())\n')
+        with mock.patch.object(status_dispatch.shutil, "which", return_value="codex"):
+            status_dispatch.configure("enable", {"adapter": "command", "command": json.dumps([sys.executable, str(script)]), "root": str(work)})
+        capture = self.folder / "cwd"
+        with mock.patch.dict(os.environ, {"CAPTURE": str(capture)}), mock.patch.object(status_store, "append"), \
+                mock.patch("builtins.print"):
+            status_dispatch.tick(self.root, [self.event], [], now=100)
+        self.assertEqual(capture.read_text(), str(work))
+
+    def test_a_coordinator_root_must_be_a_checkout(self):
+        with self.assertRaises(ValueError):
+            status_dispatch.configure("enable", {"adapter": "command", "command": json.dumps(["x"]), "root": str(self.folder)})
+
     def test_failed_or_interrupted_run_stops_until_explicit_retry_or_new_work(self):
         self.enable([sys.executable, "-c", "raise SystemExit(4)"])
         with mock.patch.object(status_store, "append") as report:
