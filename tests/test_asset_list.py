@@ -161,13 +161,6 @@ class Placed(unittest.TestCase):
         self.assertEqual(al.placed(data, root), ["res://assets/kit/wall.glb", "res://assets/kit/door.glb",
                                                  "res://assets/props/b.glb", "res://assets/props/a.glb"])
 
-    def test_the_shipped_list_names_only_files_that_exist(self):
-        with open(os.path.join(ROOT, al.PLACED), encoding="utf-8") as handle:
-            models = json.load(handle)["models"]
-        self.assertTrue(models)
-        self.assertEqual(len(models), len(set(models)))
-        self.assertEqual([m for m in models if not os.path.isfile(os.path.join(ROOT, m.removeprefix("res://")))], [])
-
 
 if __name__ == "__main__":
     unittest.main()

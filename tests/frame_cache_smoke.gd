@@ -464,15 +464,15 @@ func check_budget_by_machine() -> void:
 		"the swap left over after a squeeze does not hold the plan low once the RAM is free again")
 	for free_gb: int in [0, 4, 12, 16, 20, 24, 32, 40, 64, 128]:
 		var sized: Dictionary = MemoryBudget.caches(32 * gb, free_gb * gb)
-		check(int(sized["models"]) >= MemoryBudget.CACHE_LEAST_BYTES and int(sized["models"]) <= MemoryBudget.CACHE_MOST_BYTES
-			and int(sized["rooms"]) >= MemoryBudget.CACHE_LEAST_BYTES and int(sized["rooms"]) <= MemoryBudget.CACHE_MOST_BYTES,
-			"ADR 0404: each cache between 4 and 8 GB with %d GB free: %s" % [free_gb, sized])
-		check(free_gb < 16 or int(sized["models"]) + int(sized["rooms"]) <= free_gb * gb / 2,
-			"ADR 0404: together at most half of what is free (%d GB): %s" % [free_gb, sized])
+		check(int(sized["rooms"]) >= MemoryBudget.CACHE_LEAST_BYTES and int(sized["rooms"]) <= MemoryBudget.CACHE_MOST_BYTES,
+			"ADR 0404: the rooms cache between 4 and 8 GB with %d GB free: %s" % [free_gb, sized])
+		check(free_gb < 16 or int(sized["rooms"]) <= free_gb * gb / 4,
+			"ADR 0404: the rooms cache at most a quarter of what is free (%d GB): %s" % [free_gb, sized])
+		check(not sized.has("models"), "ADR 0404 as amended: the models cache has no size")
 	check(bool(MemoryBudget.caches(8 * gb, 6 * gb)["under"]) and not bool(MemoryBudget.caches(16 * gb, 12 * gb)["under"]),
 		"ADR 0404: a machine under 14 GB of RAM is under the requirement")
 	var said: String = MemoryBudget.words(MemoryBudget.read())
-	check(said.contains("models cache") and said.contains("rooms cache"), "the start line names both caches: " + said)
+	check(said.contains("rooms cache") and said.contains("every model kept"), "the start line names the rooms cache and that every model is kept: " + said)
 	check(MemoryBudget.entries_for(0) == 12 and MemoryBudget.entries_for(700) == 12 and MemoryBudget.entries_for(2048) == 35
 		and MemoryBudget.entries_for(16384) == 48, "the entries follow the rooms: 12, 12, 35, 48")
 	check(MemoryBudget.meminfo_available("MemTotal:       31977132 kB\nMemFree:         7757524 kB\nMemAvailable:   15189840 kB\n")

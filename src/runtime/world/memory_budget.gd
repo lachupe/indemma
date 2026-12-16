@@ -93,7 +93,7 @@ static func plan(physical: int, available: int, amount: Variant = "", ceiling: i
 static func caches(physical: int, free: int) -> Dictionary:
 	@warning_ignore("integer_division")
 	var each: int = clampi(free / 4, CACHE_LEAST_BYTES, CACHE_MOST_BYTES) if free > 0 else CACHE_LEAST_BYTES
-	return {"models": each, "rooms": each, "under": physical > 0 and physical < REQUIRED_BYTES}
+	return {"rooms": each, "under": physical > 0 and physical < REQUIRED_BYTES}
 
 static func low_water(physical: int) -> int:
 	return maxi(LOW_WATER_BYTES, int(maxi(physical, 0) * LOW_WATER_SHARE))
@@ -152,12 +152,14 @@ static func read(held_rooms: int = 0, environment: Dictionary = {}) -> Dictionar
 	var own: int = ((rss + maxi(swapped, 0)) << 20) if rss >= 0 else -1
 	var held: int = maxi(held_rooms, 0) * ROOM_BYTES
 	var sizes: Dictionary = caches(physical, int(available["bytes"]) + maxi(own, held))
-	var ceiling: int = ceiling_bytes(from_env, ceiling_set()) if not from_env.strip_edges().is_empty() \
-		else mini(maxi(ceiling_bytes("", ceiling_set()), CACHE_LEAST_BYTES), int(sizes["rooms"]))
+	var set_ceiling: int = ceiling_bytes("", ceiling_set())
+	var by_env: bool = not from_env.strip_edges().is_empty()
+	var ceiling: int = ceiling_bytes(from_env, ceiling_set()) if by_env \
+		else mini(maxi(set_ceiling, CACHE_LEAST_BYTES), int(sizes["rooms"]))
 	var facts: Dictionary = plan(physical, int(available["bytes"]), amount_set(), ceiling, held,
 		(swapped << 20) if swapped >= 0 else -1)
-	facts.merge({"own": own, "models_cache": int(sizes["models"]), "rooms_cache": int(sizes["rooms"]),
-		"under": bool(sizes["under"]), "physical": physical, "available": int(available["bytes"]), "source": str(available["source"]),
+	facts.merge({"own": own, "rooms_cache": int(sizes["rooms"]),
+		"under": bool(sizes["under"]), "raised_from": set_ceiling if not by_env and set_ceiling < CACHE_LEAST_BYTES else -1, "physical": physical, "available": int(available["bytes"]), "source": str(available["source"]),
 		"adapter": adapter, "shared": shares_memory(adapter), "entries": entries_for(int(facts["rooms"])),
 		"video_used": int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED))})
 	return facts
@@ -200,10 +202,16 @@ static func words(facts: Dictionary) -> String:
 		low_words, caches_words(facts)]
 
 static func caches_words(facts: Dictionary) -> String:
-	if not facts.has("models_cache"):
+	if not facts.has("rooms_cache"):
 		return ""
-	var said: String = "; models cache %s GB, rooms cache %s GB" % [gigabytes(int(facts["models_cache"])),
-		gigabytes(int(facts["rooms_cache"]))]
+	var applied: int = int(facts.get("bytes", 0))
+	var sized: int = int(facts["rooms_cache"])
+	var said: String = "; rooms cache %s GB; every model kept, no limit" % gigabytes(applied)
+	if applied < sized:
+		said += " (sized %s GB, lowered by %s)" % [gigabytes(sized), str(facts.get("limit", BY_NOTHING))]
+	var raised: int = TypedRead.int_of(facts, "raised_from", -1)
+	if raised >= 0:
+		said += "; cache_max_mb %d MB raised to the %s GB floor (ADR 0404)" % [raised >> 20, gigabytes(CACHE_LEAST_BYTES)]
 	if bool(facts.get("under", false)):
 		said += "; under the memory requirement of %s GB RAM" % gigabytes(REQUIRED_BYTES)
 	return said

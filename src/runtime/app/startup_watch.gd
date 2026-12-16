@@ -50,7 +50,7 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
-	models_ahead.begin(monitor, MemoryBudget.read())
+	models_ahead.begin(monitor)
 	Watchdog.busy(&"load", "loading a map and warming the shaders", Watchdog.LOAD_MOST_S)
 	_load_held = true
 	var opts := BakedMapLoad.Options.new()

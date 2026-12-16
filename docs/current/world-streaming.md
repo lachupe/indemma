@@ -181,25 +181,40 @@ each subsystem `stash(state)` their own when the frame is put away and `restore(
 ## The memory budget
 
 `MemoryBudget.read()` sets the room budget at `configure()`, and `follow_budget()` reads it again every
-`REFRESH_SECONDS` = 5 s. The game has two caches, each 4-8 GB (ADR 0404): `MemoryBudget.caches()` sizes the models cache
-and the constructed-rooms cache from the memory free at start (MemAvailable plus what the game itself holds, so the size
-stays put as the game grows): together at most half of it, split evenly, each clamped to 4-8 GB. A machine with less than
-14 GB of RAM is under the requirement and says so on the start line; it runs with the floors. The room budget is the
+`REFRESH_SECONDS` = 5 s. `MemoryBudget.caches()` sizes the constructed-rooms cache from the memory free at start
+(MemAvailable plus what the game itself holds, so the size stays put as the game grows): a quarter of it, clamped to
+4-8 GB (ADR 0404; the models cache, below, has no size). A machine with less than 14 GB of RAM is under the requirement
+and says so on the start line; it runs with the floor. The room budget is the
 least of three amounts:
 
 - **the rooms cache**, as above. `INDEMMA_ROOM_BUDGET_GB` (`run.sh --room-budget-gb=N`) replaces it by hand. The Graphics
   presets' `cache_max` row (`indemma/memory/cache_max_mb`, `--cache-max=MB`) may lower it, never under 4 GB (ADR 0404
-  revises ADR 0316's Minimum 2048 MB and Laptop 3072 MB);
+  revises ADR 0316: Minimum and Laptop carry 4096 MB); a value set lower is raised and the start line says so;
 - **the share**, half the physical RAM: `indemma/memory/cache_ram_mb` (megabytes or `"50%"`, also in
   `user://renderer.cfg`) or `--cache-ram=`. What the game holds beside its rooms no longer comes off it (ADR 0404 revises
   ADR 0244 item 1);
 - **half of what is available**, read from `/proc/meminfo` MemAvailable on Linux, counting what the kept rooms hold.
 
-The models cache holds every placed model of the release (`data/render/placed_models.json`, written by
-`tools/asset_list.py placed`), read at start in the "Loading models" step (`ModelPreload`) and kept by KitLoad for the
-session (`KitLoad.keep()`; the 60 s release passes them over). The step ends once every listed file is in, the rooms
-around the body are built and no stand-in waits; Play waits for it. The models are read on KitLoad's own reader thread,
-never on the engine's worker pool, whose low-priority lanes the shader compiles fill on a cold start (FIX.1196).
+The start line names the rooms cache the plan applies; where a limit below lowers it, it adds the size and the limit.
+
+The models cache holds every model the world can use, with no size limit (ADR 0404 as amended): `ModelPreload.listed()`
+takes the placed models of the release first (`data/render/placed_models.json`, written by `tools/asset_list.py placed`
+after each release bake, in `tools/land.sh`), then every model with a stand-in row (`data/render/model_stand_ins.json`),
+then the bodies the zones and races name (`data/mobs/zone_models.json`, `data/races.json`) and the room pictures
+(`data/places/room_art.json`). The "Loading models" step
+keeps them all (`KitLoad.keep()`, behind every read a room asks for; the 60 s release passes them over; RigPool finds
+a kept body in the resource cache). The step ends once every one is in, the rooms around the body are built and no
+stand-in waits; Play waits for it, shaders may not (ADR 0242). Its line reports the RAM and video memory the game holds
+then. A read after the step (`KitLoad.read_after_ready()`, from KitLoad and RigPool) is counted as `after_ready` and
+warned of once a file: the list missed it.
+
+The models are read on KitLoad's own reader thread (`KitLoad.Reader`), never on the engine's worker pool, whose
+low-priority lanes the shader compiles fill on a cold start (FIX.1196). A file whose resources connect `changed` while
+they load (an animation library: doors, chests, bodies) finishes only after the main loop's next turn, so the main thread
+never waits on the reader: `settle(false)` (a window replaced) drops the reads under way, `close()` stops the reader and
+joins it only once it is idle, and the quit lets frames run until it is (`MapExplorer`). Such a file arrives one frame
+late. The game's own pool work (JobQueue, the tile rings) runs at high priority, at most `Workers.queued_most()` jobs at
+once (half the pool, at least two threads left to the engine); a job over the bound waits for the next `poll()`.
 
 One more bound keeps the plan above the mark it reacts to: the bytes planned never exceed what the kept rooms hold plus
 what is available above the low-water mark (`BY_LOW_WATER`, "low water"), so a full cache does not push the machine

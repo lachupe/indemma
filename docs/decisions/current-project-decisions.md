@@ -34,9 +34,11 @@ See the [Performance track](../plan/room-build-track.md#runtime-streaming) for o
 ## Loading and memory caches (2026-12-16)
 
 [ADR 0404](../adr/0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md): the game requires a
-models cache and a constructed-rooms cache of 4-8 GB each, sized from free memory at start (about 14 GB with the game).
-A "Loading models" start step loads every placed model and never releases it; Play opens with no stand-in in the start
-room. Revises in part ADRs 0244 and 0316. Plan: [loading track](../plan/loading-track.md).
+constructed-rooms cache of 4-8 GB, sized from free memory at start (about 14 GB with the game). Amended the same day
+by the user ("Skip the 4Gb, just make sure we always preload all models"): the models cache has no size limit; a
+"Loading models" start step loads every model the world can use and never releases it, and Play opens only once they
+are all in (shaders may finish after). A read after the step is counted and warned of. Revises in part ADRs 0244 and
+0316. Plan: [loading track](../plan/loading-track.md).
 
 ## Durable coordinator and status (2026-12-15)
 

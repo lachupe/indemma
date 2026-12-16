@@ -58,7 +58,28 @@ class KeptReader:
 	func take(resolved: String) -> Resource:
 		return ResourceLoader.load(resolved)
 
+class CountingReader:
+	extends KitLoad.Reader
+
+	var asked: Array[String] = []
+
+	func ask(resolved: String) -> bool:
+		asked.append(resolved)
+		return true
+
+	func ask_after(resolved: String) -> bool:
+		asked.append(resolved)
+		return true
+
+	func status(_resolved: String) -> ResourceLoader.ThreadLoadStatus:
+		return ResourceLoader.THREAD_LOAD_LOADED
+
+	func take(resolved: String) -> Resource:
+		return ResourceLoader.load(resolved)
+
 const MISSING: String = "res://assets/no-such-kit/none.glb"
+const ANIMATED: String = CaveKit.LEAF_FILE
+const FRAMES_MOST_S: float = 60.0
 const POLLS_MOST: int = 10000
 
 var failed: bool = false
@@ -96,6 +117,8 @@ func rooms_registered_after_their_files(reader: HeldReader) -> void:
 	window.free()
 
 func run() -> void:
+	await models_listed_and_loaded()
+	await animated_read_never_waited()
 	check(not KitLoad.threaded(), "no reads on the loader's threads under the headless display (INDEMMA_KIT_WARM unset)")
 	check(KitLoad.mode == KitLoad.Mode.OFFLINE, "headless tools and tests read at once")
 	check(KitLoad.scene(MISSING) == null, "a missing file gives null")
@@ -128,9 +151,11 @@ func run() -> void:
 	KitLoad.settle(false)
 	kept_models_never_released()
 	KitLoad.settle(false)
+	reads_after_ready_counted()
+	KitLoad.close()
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
-	reads_beside_a_busy_pool()
+	await reads_beside_a_busy_pool()
 	end_test(1 if failed else 0)
 
 func nature_pieces() -> Array[String]:
@@ -463,17 +488,113 @@ func reads_beside_a_busy_pool() -> void:
 	var reader := KitLoad.Reader.new()
 	var resolved: String = ModelTextures.resolve(path)
 	check(reader.ask(resolved), "the reader takes the file")
-	var polls: int = 0
-	while reader.status(resolved) == ResourceLoader.THREAD_LOAD_IN_PROGRESS and polls < POLLS_MOST:
-		OS.delay_msec(1)
-		polls += 1
+	await await_frames_until(func() -> bool: return reader.status(resolved) != ResourceLoader.THREAD_LOAD_IN_PROGRESS, FRAMES_MOST_S)
 	var arrived: bool = reader.status(resolved) == ResourceLoader.THREAD_LOAD_LOADED and reader.take(resolved) is PackedScene
 	for blocker: int in blockers:
 		gate.post()
 	for blocker: int in blockers:
 		WorkerThreadPool.wait_for_task_completion(blocker)
-	reader.stop()
+	await await_frames_until(reader.idle, FRAMES_MOST_S)
+	check(reader.stop(), "the reader, idle, is joined")
 	check(arrived, "a model read finishes while every low-priority lane of the worker pool is busy (FIX.1196): %s" % path)
+
+func animated_read_never_waited() -> void:
+	if not ResourceLoader.exists(ANIMATED) or ResourceLoader.has_cached(ModelTextures.resolve(ANIMATED)):
+		skip("no animated model left to read (%s)" % ANIMATED)
+		return
+	var was: KitLoad.Reader = KitLoad.reader
+	var reader := KitLoad.Reader.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	check(KitLoad.ask(ANIMATED), "the animated model is asked for")
+	var polls: int = 0
+	while reader.status(ModelTextures.resolve(ANIMATED)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS and polls < POLLS_MOST / 10:
+		OS.delay_msec(1)
+		polls += 1
+	print("  %s: %s after %d ms with no main-loop turn" % [ANIMATED, "still read" if reader.status(ModelTextures.resolve(ANIMATED)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS else "read", polls])
+	KitLoad.settle(false)
+	check_eq(KitLoad.counts()["in_flight"], 0.0, "a window replaced drops a read under way without waiting for it (FIX.1196 review: a file whose read needs a main-loop turn)")
+	var joined_at_once: bool = KitLoad.close()
+	check(joined_at_once or KitLoad.reading(), "the reader's stop returns at once, joined or left to end")
+	check(await await_frames_until(func() -> bool: return not KitLoad.reading(), FRAMES_MOST_S),
+		"the reader ends once the main loop turns")
+	check(reader.join(), "the idle reader is joined")
+	check_eq(reader.status(ModelTextures.resolve(ANIMATED)), ResourceLoader.THREAD_LOAD_INVALID_RESOURCE,
+		"an abandoned read leaves no result behind")
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
+
+func models_listed_and_loaded() -> void:
+	var listed: PackedStringArray = ModelPreload.listed()
+	var placed: PackedStringArray = ModelPreload.listed_placed()
+	check(not listed.is_empty(), "the Loading step has models to load")
+	check(placed.is_empty() or listed.slice(0, 1) == placed.slice(0, 1), "the placed models come first")
+	var record: Dictionary = TypedRead.dict_of(TypedRead.dict_of(JsonFile.read(KitLoad.RECORD)).get("models", {}))
+	var missed: Array = record.keys().filter(func(path: Variant) -> bool: return ResourceLoader.exists(str(path)) and not str(path) in listed)
+	check(missed.is_empty(), "every model with a stand-in row is loaded before play (%d missed, first %s)" % [missed.size(), missed.slice(0, 3)])
+	var bodies: Array[String] = []
+	ModelPreload.gather(JsonFile.read(ModelPreload.BODIES), bodies)
+	var unlisted: Array = bodies.filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
+	check(unlisted.is_empty(), "every body the zones name is loaded before play (%d missed, first %s)" % [unlisted.size(), unlisted.slice(0, 3)])
+	if not ResourceLoader.exists(ANIMATED) or ResourceLoader.has_cached(ModelTextures.resolve(ANIMATED)):
+		skip("no animated model left to read (%s)" % ANIMATED)
+		return
+	var other: String = ""
+	for path: Variant in record:
+		if ResourceLoader.exists(str(path)) and str(path) != ANIMATED and not ResourceLoader.has_cached(ModelTextures.resolve(str(path))):
+			other = str(path)
+			break
+	var was: KitLoad.Reader = KitLoad.reader
+	KitLoad.reader = KitLoad.Reader.new()
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var monitor := StartupMonitor.new()
+	monitor.log_path = "user://startup-kit-load-%d.jsonl" % OS.get_process_id()
+	monitor.start_run("")
+	var ahead := ModelPreload.new()
+	var models := PackedStringArray([ANIMATED] + ([other] if not other.is_empty() else []))
+	ahead.begin(monitor, models)
+	var ended: bool = await await_frames_until(func() -> bool:
+		KitLoad.poll()
+		ahead.follow(monitor, true)
+		return monitor.state_of(ModelPreload.STEP) == "done", FRAMES_MOST_S)
+	check(ended, "the Loading step ends with an animated model in its list (%s): its read needs the main loop's turns, which the step gives" % ANIMATED)
+	check_eq(KitLoad.kept_in(), Vector2i(models.size(), models.size()), "every listed model is in and kept")
+	check(KitLoad.is_ready(), "the models are ready once the step ends")
+	KitLoad.close()
+	check(await await_frames_until(func() -> bool: return not KitLoad.reading(), FRAMES_MOST_S), "the reader ends")
+	DirAccess.remove_absolute(monitor.log_path)
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
+
+func reads_after_ready_counted() -> void:
+	var paths: Array[String] = []
+	var read: Variant = JsonFile.read(KitLoad.RECORD)
+	for path: Variant in ((read as Dictionary).get("models", {}) if read is Dictionary else {}):
+		if ResourceLoader.exists(str(path)) and not ResourceLoader.has_cached(ModelTextures.resolve(str(path))):
+			paths.append(str(path))
+		if paths.size() == 3:
+			break
+	if paths.size() < 3:
+		skip("fewer than three models not in memory")
+		return
+	KitLoad.close()
+	var reader := CountingReader.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	KitLoad.keep(paths[0])
+	var before: float = KitLoad.counts()["after_ready"]
+	KitLoad.ask(paths[1])
+	check_eq(KitLoad.counts()["after_ready"], before, "a read before the Loading step ends is not counted")
+	KitLoad.poll()
+	KitLoad.models_ready()
+	KitLoad.ask(paths[0])
+	check_eq(KitLoad.counts()["after_ready"], before, "a kept model asked after the step is no read")
+	KitLoad.ask(paths[2])
+	check_eq(KitLoad.counts()["after_ready"], before + 1.0, "a read after the step is counted (a model the list misses)")
+	KitLoad.ask(paths[2])
+	check_eq(KitLoad.counts()["after_ready"], before + 1.0, "a read under way is counted once")
+	KitLoad.close()
+	check(not KitLoad.is_ready(), "the exit ends the ready state")
 
 func props_ready_independently() -> void:
 	ModelMeshes.forget("")

@@ -1,5 +1,5 @@
 # 0404 — The game requires a models cache and a constructed-rooms cache of 4 to 8 GB each, sized from free memory at start
-Status: accepted
+Status: accepted, amended 2026-12-16 (the models cache has no size limit; every model is preloaded)
 Date: 2026-12-16   Decided by: the user (proposal by the Loading session, accepted the same day)
 Tags: memory, perf, streaming, start-up   Tickets: FIX.1196, PERF.127, PERF.128, PERF.129, PERF.130, FEAT.651, PERF.131, PERF.2
 
@@ -39,14 +39,35 @@ on demand and released them after `HOLD_MSEC`.
 3. The **minimum requirement** is the two floors plus the game's own memory: about 14 GB of RAM (4 + 4 + ~5.5 GB). A
    machine with less RAM runs with the floors and its start line says it is under the requirement; it is not refused.
 4. The models cache loads **every placed model** of the release (the release's asset list) in a "Loading models · N / M"
-   step at start, beside the shader warm-up, and never releases them (PERF.127); the step stops keeping more once what
-   it loaded reaches the models cache's size. Models outside that list (named pieces, live edits) keep KitLoad's 60 s
+   step at start, beside the shader warm-up, and never releases them (PERF.127); the step stops keeping and reading more
+   once what the kept models hold (their meshes and textures, counted from the files themselves) reaches the models
+   cache's size. Models outside that list (named pieces, live edits) keep KitLoad's 60 s
    release. A model that was swapped out or evicted costs a file read, never a
    rebuild: its derived meshes come ready from the bake (PERF.128).
 5. A constructed room evicted from RAM or swapped out reloads from a disk level of the rooms cache in the user folder,
    not rebuilt (PERF.129).
 6. Play opens only when the start room has no stand-in (PERF.127). The shader warm-up's own gate (ADR 0242) is
    unchanged.
+
+## Amendment, 2026-12-16 (the user, on the review of the first build)
+> "Why does 1 matter or care about the zone or me leaving? I said, I want everything to be loaded before we actually
+> let player in. May be as expection we will let players in before without shaders, but models should be loaded, i
+> think. So, this is a job we do before playing starts."
+
+> "2 I didnt get the point. If there are some threading issues due to godot - do this in C++?"
+
+> "3 Didn't get this one either. Skip the 4Gb, just make sure we always preload all models"
+
+So, replacing the parts of items 1, 2 and 4 above that size the models cache:
+- The **models cache has no size limit**: every model the world can use is always preloaded, in the Loading step,
+  and kept for the session. That is the placed models of the release first, then every model with a stand-in row
+  (`data/render/model_stand_ins.json`) and the bodies the zones and races name. The start line reports the memory the
+  game holds once they are in; nothing stops at a size.
+- Play opens only when every listed model is in. Shaders may still finish after entry (ADR 0242's gate stays); models
+  may not. A model read after the step ended is a bug: KitLoad counts it (`after_ready`) and warns once a file.
+- The constructed-rooms cache keeps its 4-8 GB size from item 2; the requirement of item 3 stands as filed.
+- C++ is not needed: the stall was the engine's shared worker pool (FIX.1196), and the model reader already has its own
+  thread; the game's own pool jobs are bounded so the engine keeps threads of its own.
 
 ## Why
 The user's words above: everything ready before Play, and kept ready even when the machine swaps. The study shows the

@@ -2,31 +2,72 @@ class_name ModelPreload
 extends RefCounted
 
 const LIST: String = "res://data/render/placed_models.json"
+const BODIES: String = "res://data/mobs/zone_models.json"
+const RACES: String = "res://data/races.json"
+const ROOM_ART: String = "res://data/places/room_art.json"
 const STEP: String = "models"
+const ASSETS: String = "res://assets/"
+const EXTENSIONS: PackedStringArray = ["glb", "gltf", "fbx", "obj", "tscn", "scn"]
+const PICTURES: PackedStringArray = ["webp", "png", "jpg"]
 
 var models: PackedStringArray = []
-var cache_bytes: int = 0
-var full: bool = false
-var _base_bytes: int = 0
+var _rss_before_mb: int = -1
+var _video_before: int = 0
 
-static func listed(path: String = LIST) -> PackedStringArray:
-	return TypedRead.strings(TypedRead.dict_of(JsonFile.read(path)), "models")
+static func listed_placed() -> PackedStringArray:
+	return TypedRead.strings(TypedRead.dict_of(JsonFile.read(LIST)), "models")
 
-static func memory_bytes() -> int:
-	return OS.get_static_memory_usage() + RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
+static func listed() -> PackedStringArray:
+	var order: Array[String] = []
+	var seen: Dictionary[String, bool] = {}
+	for path: String in listed_placed():
+		_add(path, order, seen)
+	var record: Dictionary = TypedRead.dict_of(TypedRead.dict_of(JsonFile.read(KitLoad.RECORD)).get("models", {}))
+	var kit_files: Array = record.keys()
+	kit_files.sort()
+	for path: Variant in kit_files:
+		_add(str(path), order, seen)
+	for source: Array in [[BODIES, EXTENSIONS], [RACES, EXTENSIONS], [ROOM_ART, PICTURES]]:
+		var named: Array[String] = []
+		gather(JsonFile.read(str(source[0])), named, source[1])
+		named.sort()
+		for path: String in named:
+			_add(path, order, seen)
+	var found := PackedStringArray()
+	for path: String in order:
+		if ResourceLoader.exists(path):
+			found.append(path)
+	return found
 
-func begin(monitor: StartupMonitor, budget: Dictionary) -> void:
-	models = listed()
-	cache_bytes = TypedRead.int_of(budget, "models_cache", 0)
-	full = false
+static func _add(path: String, order: Array[String], seen: Dictionary[String, bool]) -> void:
+	if not seen.has(path):
+		seen[path] = true
+		order.append(path)
+
+static func gather(value: Variant, into: Array[String], extensions: PackedStringArray = EXTENSIONS) -> void:
+	if value is Dictionary:
+		for key: Variant in value:
+			gather(key, into, extensions)
+			gather((value as Dictionary)[key], into, extensions)
+	elif value is Array:
+		for each: Variant in value:
+			gather(each, into, extensions)
+	elif value is String:
+		var text: String = value
+		if text.begins_with(ASSETS) and text.get_extension().to_lower() in extensions and not text in into:
+			into.append(text)
+
+func begin(monitor: StartupMonitor, given: PackedStringArray = PackedStringArray()) -> void:
+	models = given if not given.is_empty() else listed()
 	if models.is_empty():
-		monitor.skip(STEP, "no list of placed models")
+		monitor.skip(STEP, "no models listed")
 		return
 	if not KitLoad.playing():
 		monitor.skip(STEP, "models are read as the rooms ask for them")
 		return
 	monitor.begin(STEP)
-	_base_bytes = memory_bytes()
+	_rss_before_mb = TypedRead.int_of(ProcessMemory.read(), "rss_mb", -1)
+	_video_before = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
 	for model: String in models:
 		KitLoad.keep(model)
 
@@ -35,11 +76,12 @@ func follow(monitor: StartupMonitor, rooms_ready: bool) -> void:
 		return
 	var progress: Vector2i = KitLoad.kept_in()
 	monitor.count(STEP, progress.x, progress.y)
-	var grown: int = memory_bytes() - _base_bytes
-	if not full and cache_bytes > 0 and grown > cache_bytes:
-		full = true
-		KitLoad.let_go()
 	if progress.x < progress.y or not rooms_ready or KitLoad.pending() > 0 or ModelMeshes.waiting() > 0:
 		return
-	monitor.end(STEP, {"done": progress.x, "total": progress.y, "note": "%d models kept, %d MB of a %d MB models cache%s" % [
-		progress.x, grown >> 20, cache_bytes >> 20, "; the cache filled up first" if full else ""]})
+	KitLoad.models_ready()
+	var rss_mb: int = TypedRead.int_of(ProcessMemory.read(), "rss_mb", -1)
+	var video: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
+	monitor.end(STEP, {"done": progress.x, "total": progress.y, "rss_mb": rss_mb, "video_mb": video >> 20,
+		"note": "%d models kept; the game holds %s GB of RAM (%s GB more than before the step) and %s GB of video memory" % [
+			progress.x, String.num(rss_mb / 1024.0, 1), String.num(maxi(rss_mb - _rss_before_mb, 0) / 1024.0, 1),
+			String.num(video / 1073741824.0, 1)]})

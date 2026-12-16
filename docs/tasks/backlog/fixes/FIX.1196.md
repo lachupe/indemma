@@ -65,13 +65,42 @@ added only if the fix moves who decides when a read is delivered.
   longest no-arrival window 12.5 -> 0.2 s, worst model wait 19.4 -> 1.6 s; warm first geometry 12.1 -> 13.1 s,
   gap 0.2 -> 0.2 s, worst wait 1.3 -> 0.73 s. Runs: `<storage>/loading-1216/runs/walls-{before,after}-{cold,warm}`.
 
+- Review HOLD (Fable, 2026-12-16, `<storage>/reviews/loading-preload-1216-review.md`), fixed on the branch:
+  - A read on the reader thread of a file whose resources connect `changed` while loading (an animation library:
+    `dungeonkit/gate-door.glb`, `graveyard/crypt-door.glb`, `survival/chest.glb`) ends only after the main message
+    queue's next flush (`resource_loader.cpp` `_load_complete_inner`). The main thread now never waits on the reader:
+    `settle(true)` reads once and delivers what is in, `settle(false)` drops every read under way that is not kept
+    (the Reader throws its result away), `close()` stops the reader and joins it only when idle, and the quit runs
+    frames until it is. Remaining cost: such a file is delivered one main frame late. Smoke
+    `animated_read_never_waited` (gate-door.glb: still read after 1000 ms with no main-loop turn; settle and close
+    return; the reader ends once frames run). `reads_beside_a_busy_pool` waits by frames.
+  - Game pool work at high priority is bounded: a queue's jobs (JobQueue, TileRing) run at most
+    `Workers.queued_most()` at once (half the pool, at least two threads left to the engine), a start over the bound
+    answers -1 and JobQueue offers it again at its next poll. Smoke `check_queued_jobs_leave_lanes` (workers_smoke).
+  - `Reader.status()` asks a table, no scan of the queues.
+  - RigPool's reads: its bodies are in the Loading step's list, so it finds them in the resource cache; its own read
+    is left only for a body the list misses, and is counted as a read after the step (FIX.1198 holds moving it).
+  - C++ is not needed (the user asked, 2026-12-16): the stall is the engine's shared worker pool, not GDScript; the
+    reader has its own thread and the game's pool jobs are bounded so the engine keeps threads of its own.
+
 ## Handoff / resume
 
 Updated: 2026-12-16 (CET)
-Commit: fix/loading-preload-1216 (with PERF.127)
-Implemented: own-thread KitLoad reader, game pool work high priority; smoke `reads_beside_a_busy_pool` in
-tests/kit_load_smoke.gd (fills the low lanes with blockers, the reader still delivers)
-Validation: kit_load_smoke, kit_warmer_smoke, workers_smoke, architecture_smoke, scripts_compile_smoke; walls probe
-cold and warm before/after (above)
-Next action: land
-Blockers / unverified: RigPool (figures) still reads with `load_threaded_request`, the same low lane; a follow-up
+Commit: fix/loading-preload-1216
+Implemented: own-thread KitLoad reader that the main thread never waits on; game pool work high priority and bounded (Workers.queued_most)
+Validation: kit_load_smoke (reads_beside_a_busy_pool, animated_read_never_waited, models_listed_and_loaded), workers_smoke (check_queued_jobs_leave_lanes), job_queue_smoke, kit_warmer_smoke, architecture_smoke; walls probe A/B above
+Measured 2026-12-16, walls probe on the test machine (Laptop preset, machine shared with other sessions), main at
+03db3353e7 against this branch, same tour and inputs, two runs each:
+- start (loading_ms) cold: main 41.6 / 35.5 s, branch 42.4 / 49.1 s; warm: main 34.0 / 19.4 s, branch 20.7 / 19.3 s;
+- first wall after first geometry, cold: main 16.4 / 9.3 s, branch 0.6 / 1.1 s; worst model wait cold 16.6 / 9.7 s ->
+  1.3 / 2.5 s;
+- stand-ins over the tour: main 147-200, branch 0; KitLoad releases: main 151-260, branch 0; reads after the Loading
+  step: 0 (1,717 files kept);
+- memory at the tour's end: RAM about 3.6 GB both, video 1.15 GB -> 2.81 GB; the step's line: "1717 models kept; the
+  game holds 5.7 GB of RAM (4.0 GB more than before the step) and 2.6 GB of video memory";
+- frame times, warm halls leg (median / p99 ms): main 9.3 / 44.5 and 10.4 / 46.2, branch 12.8 / 55.1 and 5.3 / 26.6;
+  warm Bree: main 43.5 / 161.1 and 10.9 / 74.8, branch 8.5 / 86.8 and 4.2 / 43.1. The spread between two runs of the
+  same side is larger than between the sides (gpu_ms itself moved 1.1-4.5 ms): no regression shown. Table:
+  `<storage>/loading-1216/ab-final.txt`.
+Next action: Fable re-review, then land
+Blockers / unverified: RigPool's own read for a body the list misses (FIX.1198)

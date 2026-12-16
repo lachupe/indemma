@@ -67,13 +67,42 @@ rooms'; new: a fact row for the models cache's membership (owner KitLoad).
   loading_ms cold 44.9 -> 41.4 s, warm 19.7 -> 20.9 s (within the 2 s allowance); Bree side stand-ins at the end
   4.1 s -> 0 cold, 1.2 s -> 0 warm.
 
+- Review HOLD (Fable, 2026-12-16) and the user's answer the same day (ADR 0404 amendment): "I want everything to be
+  loaded before we actually let player in. [...] models should be loaded [...] this is a job we do before playing
+  starts." and "Skip the 4Gb, just make sure we always preload all models". Built on the branch:
+  - No models cache size: the size check, its measuring and `let_go()` are removed. `ModelPreload.listed()` takes the
+    placed models first, then every model with a stand-in row (`model_stand_ins.json`, 1,479 rows) and the bodies the
+    zones and races name; the Loading step keeps them all and ends only when every one is in (Play waits; shaders may
+    finish after). The step's line reports the RAM and video memory the game holds then.
+  - A read after the step (KitLoad or RigPool's own read) is counted (`after_ready`) and warned of once a file;
+    smoke `reads_after_ready_counted`; the walls tour's count is in the Handoff.
+  - An animated model (gate-door.glb) loads through the Loading step: smoke `models_listed_and_loaded` (the step gives
+    the main loop's turns its read needs; it ends with every listed model in).
+  - KitWarmer's read-ahead counts only the reads a room asked for, and `want(of_room)` hurries a kept file.
+  - The start line names the rooms cache the plan applies (and the size and limit when lower) and says when a hand-set
+    `cache_max_mb` was raised to the 4 GB floor; Minimum and Laptop carry 4096 MB.
+  - `tools/land.sh` writes the placed list (the order) after every release bake and pushes it; the shipped-list
+    snapshot test is removed.
+  - Kept models in swap are not measured (all runs swap 0); PERF.128 and PERF.2 hold it.
+
 ## Handoff / resume
 
 Updated: 2026-12-16 (CET)
-Commit: fix/loading-preload-1216 (with FIX.1196)
-Implemented: the models step, the kept set in KitLoad, the two cache sizes in MemoryBudget, the placed list
-Validation: kit_load_smoke (`kept_models_never_released`), frame_cache_smoke (ADR 0404 caches), startup_monitor_smoke,
-tests/test_asset_list.py (Placed); walls probe cold and warm before/after
-Next action: land; then check the relocation stand-ins on the landed build
-Blockers / unverified: room stand-ins after a relocation (Bree room stand-ins peaked at 3 cold, 6 warm during the walk;
-the side stand-ins were 0); the "Loading models" line seen only by the step's state, no picture
+Commit: fix/loading-preload-1216
+Implemented: the Loading models step keeps every model the world can use (no size limit), Play waits for it, reads after it counted
+Validation: kit_load_smoke (kept_models_never_released, models_listed_and_loaded, reads_after_ready_counted), frame_cache_smoke, startup_monitor_smoke, graphics_settings_smoke, launcher_graphics_smoke, tests/test_asset_list.py; walls probe A/B above
+Measured 2026-12-16, walls probe on the test machine (Laptop preset, machine shared with other sessions), main at
+03db3353e7 against this branch, same tour and inputs, two runs each:
+- start (loading_ms) cold: main 41.6 / 35.5 s, branch 42.4 / 49.1 s; warm: main 34.0 / 19.4 s, branch 20.7 / 19.3 s;
+- first wall after first geometry, cold: main 16.4 / 9.3 s, branch 0.6 / 1.1 s; worst model wait cold 16.6 / 9.7 s ->
+  1.3 / 2.5 s;
+- stand-ins over the tour: main 147-200, branch 0; KitLoad releases: main 151-260, branch 0; reads after the Loading
+  step: 0 (1,717 files kept);
+- memory at the tour's end: RAM about 3.6 GB both, video 1.15 GB -> 2.81 GB; the step's line: "1717 models kept; the
+  game holds 5.7 GB of RAM (4.0 GB more than before the step) and 2.6 GB of video memory";
+- frame times, warm halls leg (median / p99 ms): main 9.3 / 44.5 and 10.4 / 46.2, branch 12.8 / 55.1 and 5.3 / 26.6;
+  warm Bree: main 43.5 / 161.1 and 10.9 / 74.8, branch 8.5 / 86.8 and 4.2 / 43.1. The spread between two runs of the
+  same side is larger than between the sides (gpu_ms itself moved 1.1-4.5 ms): no regression shown. Table:
+  `<storage>/loading-1216/ab-final.txt`.
+Next action: Fable re-review, then land
+Blockers / unverified: kept models under swap not measured (PERF.128, PERF.2); the laptop's numbers (PERF.131)
