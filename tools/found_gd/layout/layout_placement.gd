@@ -797,10 +797,10 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 		record["display"] = SpaceSchema.said_display(entry)
 		record["display_by"] = "hand"
 	else:
-		record["display"] = "miniature" if scale >= RuleSettings.of(layout).miniature_floor and by in ["fit", "hand"] else "portal"
+		record["display"] = auto_display(scale, RuleSettings.of(layout).miniature_floor, false, 1) if by in ["fit", "hand"] else "portal"
 		record["display_by"] = "fit"
-		if by == "inside" and scale >= RuleSettings.of(layout).inside_floor and (record["members"] as Array).size() <= RuleSettings.of(layout).inside_rooms \
-				and not RectIndex.delving(record):
+		if by == "inside" and auto_display(scale, RuleSettings.of(layout).inside_floor, false, 1) == "miniature" \
+				and (record["members"] as Array).size() <= RuleSettings.of(layout).inside_rooms and not RectIndex.delving(record):
 			record["display"] = "miniature"
 			record["display_by"] = "a small building"
 		if record["display"] == "miniature" and stacked(layout, record):
@@ -830,6 +830,14 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 			var deep_units: float = deep_cells * Grid.SIZE
 			size = Vector2(across_units, deep_units) if normal.x == 0 else Vector2(deep_units, across_units)
 			record["footprint_by"] = "fit, cut to a model's"
+		if record["display"] == "miniature" and str(record["display_by"]) in ["fit", "a small building"]:
+			var squeeze_floor: float = RuleSettings.of(layout).inside_floor if str(record["display_by"]) == "a small building" else RuleSettings.of(layout).miniature_floor
+			record["display"] = auto_display(scale, squeeze_floor, false, laid_storeys(record))
+			if record["display"] == "portal":
+				record["display_by"] = OVER_STOREYS
+	if record["display"] == "miniature" and str(record["display_by"]) != "hand" and by != "hand" and scale < FULL_FIT \
+			and not entry.has("scale") and place_in_own_cells(layout, record, front):
+		return
 	var stated_turn: bool = fit.has("facing")
 	if record["display"] == "miniature" and posmod(roundi(rotation / 90.0), 4) != 0 and not stated_turn and not entry.has("scale"):
 		var flat: float = minf(minf(size.x / Grid.SIZE / span.x, size.y / Grid.SIZE / span.y), 1.0)
@@ -931,6 +939,19 @@ static func stored_fit(layout: MapLayout, record: Dictionary, across: int, wides
 	return [left, right, deep, free]
 
 const STACKED: String = "stacked storeys"
+const OVER_STOREYS: String = "over storeys"
+const FULL_FIT: float = 1.0 - 0.0001
+
+static func auto_display(scale: float, squeeze_floor: float, vertical: bool, storeys: int) -> String:
+	if scale >= FULL_FIT:
+		return "miniature"
+	if vertical or storeys > 1:
+		return "portal"
+	return "miniature" if scale >= squeeze_floor else "portal"
+
+static func laid_storeys(record: Dictionary) -> int:
+	var box: Dictionary = record["box"]
+	return (box["high"] as Vector3i).z - (box["low"] as Vector3i).z + 1
 
 static func stacked(layout: MapLayout, record: Dictionary) -> bool:
 	var box: Dictionary = record["box"]

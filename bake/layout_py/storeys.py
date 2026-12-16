@@ -269,7 +269,7 @@ def place_vertical(layout, record, ways=None):
         record["display"] = space_schema.said_display(entry)
         record["display_by"] = "hand"
     else:
-        record["display"] = "miniature" if best >= settings.miniature_floor else "portal"
+        record["display"] = placement.auto_display(best, settings.miniature_floor, True, placement.laid_storeys(record))
         record["display_by"] = "fit over its front room" if way == "up" else "fit under its front room"
         if record["display"] == "miniature" and placement.stacked(layout, record):
             record["display"] = "portal"

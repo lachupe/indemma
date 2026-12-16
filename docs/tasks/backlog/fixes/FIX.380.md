@@ -60,9 +60,27 @@ of these (<storage>/ticket-analysis-1216/bree-poc.md section 2).
 
 ## Handoff / resume
 
-Updated: 2026-11-07
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: count the auto→miniature spaces
-Blockers / unverified: the 198/1120 counts are the coordinator's, not re-measured
+Updated: 2026-12-16
+Branch: fix/380-miniature-rule-1216
+Implemented: one rule for the auto display, `LayoutPlacement.auto_display()` (bake/layout_py/layout_placement.py, its GD twin
+tools/found_gd/layout/layout_placement.gd), called by `Storeys.place_vertical` and `LayoutPlacement.place` (the old inline
+`"miniature" if ... >= miniature_floor` and the small building's `>= inside_floor` are gone and forbidden in facts.json row
+`space.auto_display`). Full fit is drawn in place at full size; below full fit a space entered up or down, or laid over more
+than one storey, is an instance; a miniature only for a level space of one storey that must squeeze; a squeezed miniature
+whose rooms stand free on their own cells beside the front room goes onto them at full size (`place_in_own_cells`); hand
+displays, scales and footprints win. ADRs 0023 and 0044 followed; none reversed.
+Counts (the bake's layout over the map seed, 1424 spaces; before -> after): auto miniatures up/down squeezed 12 -> 1 (a hand
+scale), level over storeys squeezed 20 -> 0, level one storey squeezed 90 -> 90, full fit 376 -> 376 (276 up/down, 100
+level); all miniatures 550 -> 519, portals 685 -> 716. 31 spaces change display, all miniature -> portal: 11 up/down,
+20 level (13 small buildings, among them 102652 An Elegant Kitchen and 101581 Entering a Damp Chamber).
+Audit: 91 level miniatures have their rooms free at full size at their own cells: 84 already full size in place, 6 hand
+(kept, candidates for a hand change), 1 refused (blackened-walls: outside its parent miniature). List with a verdict per
+space, the change table and the found refresh: <storage>/ticket-analysis-1216/miniature-380.md.
+Found refresh: 25 of the 31 are top-level in found.json bake.spaces (display and front portal display to portal), 6 nested;
+57 rooms in bake.realised to drop; fronts keep their spot; coordinator's arrow census before/after still owed.
+Validation: tests/test_auto_display.py (rows, a laid-map check), tests/auto_display_smoke.gd (GD parity), quick_gate.
+Next action: coordinator: found refresh + arrow census in the next baking batch; the user or Fable: open questions below.
+Blockers / unverified: (1) ADR 0044 says underground places are instances; 185 down caves and 29 down houses at full fit
+stay full-size miniatures under their front room by the full-fit rule; (2) full-fit spaces are still `miniature` records at
+scale 1 ("Why is it marked as a miniature btw? all 3 rooms are full size"): making them world rooms is a data-contract
+change of its own.

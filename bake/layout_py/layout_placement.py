@@ -142,8 +142,10 @@ def stands_in_world(layout, record, holder):
     return not cave(record)
 
 LEGEND_HOUSE = 1.0
+FULL_FIT = 1.0 - 0.0001
 FOREST_GROUND = ("FOREST", "BRUSH")
 STACKED = "stacked storeys"
+OVER_STOREYS = "over storeys"
 
 
 def _find(values, value):
@@ -759,6 +761,19 @@ def stored_fit(layout, record, across, widest, deepest):
     return [left, right, deep, free]
 
 
+def auto_display(scale, floor, vertical, storeys):
+    if scale >= FULL_FIT:
+        return "miniature"
+    if vertical or storeys > 1:
+        return "portal"
+    return "miniature" if scale >= floor else "portal"
+
+
+def laid_storeys(record):
+    box = record["box"]
+    return int(box["high"][2]) - int(box["low"][2]) + 1
+
+
 def stacked(layout, record):
     box = record["box"]
     span = gm.add3i(gm.sub3i(box["high"], box["low"]), gm.ONE3I)
@@ -982,10 +997,10 @@ def place(layout, record):
         record["display"] = space_schema.said_display(entry)
         record["display_by"] = "hand"
     else:
-        record["display"] = "miniature" if scale >= settings.miniature_floor and by in ("fit", "hand") else "portal"
+        record["display"] = auto_display(scale, settings.miniature_floor, False, 1) if by in ("fit", "hand") else "portal"
         record["display_by"] = "fit"
-        if by == "inside" and scale >= settings.inside_floor and len(record["members"]) <= settings.inside_rooms \
-                and not rect_index.delving(record):
+        if by == "inside" and auto_display(scale, settings.inside_floor, False, 1) == "miniature" \
+                and len(record["members"]) <= settings.inside_rooms and not rect_index.delving(record):
             record["display"] = "miniature"
             record["display_by"] = "a small building"
         if record["display"] == "miniature" and stacked(layout, record):
@@ -1015,6 +1030,14 @@ def place(layout, record):
             deep_units = deep_cells * grid.CELL_UNITS
             size = gm.v2(across_units, deep_units) if normal[0] == 0 else gm.v2(deep_units, across_units)
             record["footprint_by"] = "fit, cut to a model's"
+        if record["display"] == "miniature" and str(record["display_by"]) in ("fit", "a small building"):
+            record["display"] = auto_display(scale, settings.inside_floor if str(record["display_by"]) == "a small building"
+                                             else settings.miniature_floor, False, laid_storeys(record))
+            if record["display"] == "portal":
+                record["display_by"] = OVER_STOREYS
+    if record["display"] == "miniature" and str(record["display_by"]) != "hand" and by != "hand" and scale < FULL_FIT \
+            and "scale" not in entry and place_in_own_cells(layout, record, front):
+        return
     stated_turn = "facing" in fit
     if record["display"] == "miniature" and gm.posmod(gm.roundi(rotation / 90.0), 4) != 0 and not stated_turn and "scale" not in entry:
         flat = min(min(size[0] / grid.CELL_UNITS / span[0], size[1] / grid.CELL_UNITS / span[1]), 1.0)

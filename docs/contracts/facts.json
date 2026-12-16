@@ -2536,6 +2536,44 @@
    "state": "settled"
   },
   {
+   "id": "space.auto_display",
+   "sees": "how a space no hand states a display for is shown (ADRs 0023, 0044): its rooms fitting at full size are drawn in place at full size (at their own cells where the squeezed fit leaves them free); a space entered up or down, or laid over more than one storey, below full fit is an instance, never a miniature; a miniature only where a level space of one storey must squeeze (at least the floor); hand displays win",
+   "stage": "shared layout",
+   "owner": "bake/layout_py/layout_placement.py:auto_display",
+   "record": "",
+   "readers": [
+    "bake/layout_py/storeys.py:place_vertical",
+    "bake/layout_py/layout_placement.py:place"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/found_gd/layout/layout_placement.gd:auto_display",
+     "of": "bake/layout_py/layout_placement.py:auto_display",
+     "parity": "tests/auto_display_smoke.gd"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "\\[\\s*\"display\"\\s*\\]\\s*=\\s*\"miniature\"\\s+if\\b",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.380 (a display chosen inline from a floor: Storeys.place_vertical and LayoutPlacement.place)"
+    },
+    {
+     "pattern": ">=\\s*[\\w.()]*inside_floor",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.380 (the small building's own floor test)"
+    }
+   ],
+   "guards": [
+    "tests/test_auto_display.py"
+   ],
+   "drawn_check": "tests/test_auto_display.py LaidDisplays: the layout the bake lays over the map seed has no auto space entered up or down, or over storeys, squeezed below full fit into a miniature",
+   "ticket": "FIX.380",
+   "state": "settled"
+  },
+  {
    "id": "tree.canopy",
    "sees": "which room draws a tree's leaves",
    "stage": "2 found layer",
