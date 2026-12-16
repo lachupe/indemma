@@ -38,6 +38,7 @@ func release() -> void:
 var warmup := ShaderWarmup.new()
 
 var _distant_note: String = ""
+var _load_held: bool = false
 
 func begin_load(path: String, visual_path: String = "") -> void:
 	if ports.map.loading(): return
@@ -48,6 +49,8 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
+	Watchdog.busy(&"load", "loading a map and warming the shaders", Watchdog.LOAD_MOST_S)
+	_load_held = true
 	var opts := BakedMapLoad.Options.new()
 	opts.surface = known_surface
 	opts.progress = monitor
@@ -271,6 +274,9 @@ func watch_startup() -> void:
 			startup.settle_if_done()
 	if not startup.is_active():
 		warmup.restore_chunk()
+		if _load_held:
+			_load_held = false
+			Watchdog.done(&"load")
 		warmup.start_settled(ports.map.terrain == null or ports.map.terrain.land_bake == null or (ports.map.terrain.land_bake as LandBakeScript).idle())
 	startup.poll()
 

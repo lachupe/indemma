@@ -28,7 +28,7 @@ extends "res://tests/test_support.gd"
 #     is in the next run's set, after the view (held_and_later(): a first start holds the shipped kinds only); a kind
 #     known is not, nor a shader made in code; a recorded kind that cannot be made is forgotten;
 #   - in the game on adra.xml with the shipped layers: a walk into Bree and one into Moria's gate meet at most
-#     UNKNOWN_MOST kinds the shipped list lacks (they are printed: record the list again when they grow, as below);
+#     UNKNOWN_MOST kinds the shipped list lacks (they are printed: run tools/warm_kinds.sh --walk when they grow);
 #   - where the renderer draws and counts (off screen under xvfb on Mobile or Forward+, with --warm-up=on): the load
 #     waits for the pass, and the walks after it ask the renderer for no pipeline at a draw and for at most
 #     ASKED_MOST in all (headless nothing is compiled and this part is skipped: four checks, named in a line
@@ -39,10 +39,7 @@ extends "res://tests/test_support.gd"
 #   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --rendering-method mobile --script tests/shader_warmup_smoke.gd -- --map=$(tools/store_paths.py map) --warm-up=on
 #
-# The shipped list is recorded headless, over the towns, the caves and a crowd, into a fresh user:// and copied:
-#   XDG_DATA_HOME=/tmp/warm-record ./run.sh --headless --script tools/long_frames_probe.gd -- --map=... --live \
-#       --crowd=8 --warm-record --places=bree,fornost,havens,moria,rivendell,weathertop
-#   cp "/tmp/warm-record/godot/app_userdata/Indemma/warm_kinds.json" data/render/warm_kinds.json
+# The shipped list is written by tools/warm_kinds.sh (ADR 0271).
 #
 # Map tier.
 
@@ -763,7 +760,7 @@ func in_the_game(map_path: String) -> void:
 	for kind: Dictionary in warmup.recorded:
 		print("  a kind the shipped list lacks: %s" % ShaderWarmup.kind_id(kind).left(160))
 	if warmup.recorded.size() > UNKNOWN_MOST:
-		print("WARNING: the start and the walks into Bree and Moria's gate meet %d kinds the shipped list lacks, more than %d (%d of them in the walks): record the list again" % [
+		print("WARNING: the start and the walks into Bree and Moria's gate meet %d kinds the shipped list lacks, more than %d (%d of them in the walks): run tools/warm_kinds.sh --walk" % [
 			warmup.recorded.size(), UNKNOWN_MOST, unknown.size()])
 	if drawn:
 		var asked: int = CompileWait.pipelines_asked() - asked_before

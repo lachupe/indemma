@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -979,9 +980,15 @@ class SeedMapPlaced(unittest.TestCase):
             root = self.root(folder, None)
             self.assertEqual([e for e in store_check.placed(root, {'files': {}}) if e.get('why')], [])
 
-    def test_a_world_of_another_map_is_named(self):
+    def test_a_world_baked_before_a_seed_edit_places_no_map_from_the_store(self):
         with tempfile.TemporaryDirectory() as folder:
             root = self.root(folder, 'f' * 64)
+            self.assertEqual([e for e in store_check.placed(root, {'files': {}}) if e.get('why')], [])
+
+    def test_without_a_seed_a_world_of_a_map_the_store_lacks_is_named(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.root(folder, 'f' * 64)
+            shutil.rmtree(os.path.join(root, 'data', 'map'))
             why = [e['why'] for e in store_check.placed(root, {'files': {}}) if e.get('why')]
             self.assertEqual(len(why), 1)
             self.assertIn('neither data/map', why[0])

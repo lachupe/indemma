@@ -1,11 +1,14 @@
 ---
 id: "FEAT.473"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "2d3d2557f329 2026-12-16"
+stage: "shots"
+stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FEAT.473 — The launcher notices an unclean exit at the next start and offers the log
@@ -40,3 +43,11 @@ Blockers / unverified: none
 ## Branch review 2026-12-16
 
 Branch origin/feat/watchdog-472-473 (reviewed 2026-12-16): same single commit as FEAT.472 (GameLog and the unclean-exit marker are this ticket's part); see FEAT.472 for what is left: rebase by hand and land, then fold FEAT.565's ladder marker in; FEAT.504 depends on it.
+
+## Slice 2026-12-16 (feat/472-watchdog-1216)
+
+The launcher takes the marker of a game that is gone (UncleanExit.take(), once) and shows a notice in its left column
+under the status: "The game did not close cleanly last time (TIME UTC): it froze and was stopped: ... / crashed: ... /
+ended without closing (stopped by the system, out of memory, or a power cut)." and "Its log: PATH", with Open log folder,
+Copy path and Dismiss. Not built: attaching the log to a #createticket (a request carries a view picture only and the
+launcher has no map); the player attaches the copied path's file by hand. Test: launcher_unclean_smoke.

@@ -347,12 +347,13 @@ def seed_digest(root=ROOT):
 
 def placed(root=ROOT, record=None):
     """The files pull copies out of the store, as entries {where: 'placed', path (in the store), file (the copy),
-    sha256, bytes}; an entry with `why` and no path where world.json names a map the record lacks."""
+    sha256, bytes}; an entry with `why` and no path where a checkout without a map seed has a world of a map the record
+    lacks. With a seed the map is the repository's own: a world baked from another state of it is bake.needs' stale world."""
     record = record if record is not None else (load_record(root) or {})
     files, made, out = record.get('files', {}), world_made(root), []
     def add(path, file):
         out.append({'where': 'placed', 'store': 'placed', 'path': path, 'file': file, **files[path]})
-    m = 'data/map' if made['map_sha256'] and seed_digest(root) == made['map_sha256'] else None
+    m = 'data/map' if seed_digest(root) else None
     m = m or (by_sha(files, 'maps/', made['map_sha256']) if made['map_sha256'] else None)
     if not m and not made['map_sha256'] and made['map_sha1']:
         # A bake from before 2026-10-18 names its map by sha1 only (world.json is a land file: found.json's stamp
