@@ -89,6 +89,11 @@ Evidence: [archived plan and geometry backlog](../history/todo-before-2026-10-12
 [visual acceptance checks](../current/testing-and-tools.md#visual-checks),
 [geometry commands](../current/editor-and-map-edits.md#the-commands).
 
+## Hand-chosen bridge models
+
+[ADR 0332](../adr/0332-a-hand-chosen-bridge-model-is-never-swapped-out-by-a-fix-or-a-verifier.md): a bridge row's `model`
+is never swapped out by a fix, a verifier or a rule; a disagreeing picture becomes a question to the user.
+
 ## Map truth, coordinates and editing
 
 ADRs: [0265](../adr/0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md), [0010](../adr/0010-edits-are-overlay-entries.md), [0203](../adr/0203-outdoor-up-down-rooms-that-are-truly-stacked-may-sit-on-a-storey.md), [0017](../adr/0017-one-baked-height-field.md), [0018](../adr/0018-no-storeys-for-outdoor-heights.md).
