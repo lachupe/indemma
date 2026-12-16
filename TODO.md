@@ -19,9 +19,9 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.1089](docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the… (open, P0)
 - [FIX.1091](docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_model() read two different way f… (needs-verification, P0)
 - [FIX.1092](docs/tasks/backlog/fixes/FIX.1092.md) The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the la… (needs-verification, P0)
-- [FIX.1093](docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's side floats at the room's flo… (open, P0)
+- [FIX.1093](docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's side floats at the room's flo… (needs-verification, P0)
 - [FIX.1094](docs/tasks/backlog/fixes/FIX.1094.md) borders_smoke checks 0 room views: a built view no longer holds room_build, so border_place reads {} (open, P0)
-- [FIX.1172](docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge (open, P0)
+- [FIX.1172](docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge (needs-verification, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 - [PERF.51](docs/tasks/backlog/perf/PERF.51.md) The overlay is merged once, not in every Godot (open, P0)
 - [FEAT.74](docs/tasks/backlog/features/FEAT.74.md) Up/down between neighbours: a real step in the land (a higher upper room, a cut face between them) (open, P1)
@@ -75,6 +75,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 - [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
 
-Showing 66 of 205. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 209. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3437 records; blocked=2; done=2060; needs-review=3; needs-verification=156; open=958; parked=21; superseded=237.
+Accounting: 3447 records; blocked=2; done=2060; needs-review=3; needs-verification=159; open=965; parked=21; superseded=237.

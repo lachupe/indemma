@@ -138,3 +138,11 @@ Blockers / unverified: which neighbour the screenshot shows (no placement probe 
 Proposed TODO / changelog text: FIX.184 street lamps of neighbouring rooms no longer stand side by side across a shared border.
 
 Closed 2026-10-25 by the user ("Close FIX.159, 144 and 132; close fix 231 and 184").
+
+### 2026-12-16 — lamps first
+
+A market room's stalls, counter, crates and barrels (FEAT.612) took every slot far enough from the neighbours' lamps,
+so its lamp fell back to 7.25 from the next room's (lamp_spacing_smoke). The user: "Lamps first". Recorded as
+[ADR 0395](../../../adr/0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md): kinds with a
+`spacing` choose their slot before a room's other loose props, one rule (PropPlan.spaced_first) in MapProps.build and
+the bake's prop plan. Lands with a bake.

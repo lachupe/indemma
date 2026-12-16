@@ -62,6 +62,25 @@ Blockers / unverified: none
 - Changes are in `fix/937-f4-f7`. The worktree Git index is read-only, so the changes are uncommitted. A real bake,
   landing and the full gate remain unverified.
 
+### Slice F6a (2026-12-16, fix/937-f6-1216)
+
+- Taken over from session roomkeys-f6-dec15 (origin/fix/937-f6-port-dec15 @ a8411c18c3, no answer on the board within the
+  hour; coordinator, board 11d223376541). Re-applied on main d7a6d04de5 as a bake-input branch for the next package.
+- Python: `bake/shared/keys.py` is the one maker and binder of room keys (`room_key`, `server_id_of`, `room_index`,
+  `resolver`, `map_resolver`, `is_room_key`); the copies of `SERVER_PREFIX`/`LINEAGE_PREFIX` and the hand-built `mume:`
+  keys in bake/ and tools/ call it. `tests/test_room_key_makers.py` forbids a key built anywhere else in bake/ and tools/;
+  it and `tests/test_hand_room_key_readers.py` are guards of the room.key fact.
+- Data: sea_sides_hand (32), land_hand open_water_sides (3), play_zones_hand (1) and survey_curated (1) rebound from bare
+  MMapper ids to portable keys; each of the 37 resolves on the current seed to the room the bare id named. The hand layer
+  reader refuses a bare key in these tables.
+- Left for slice F6b: the 443 heights_hand statements (bare ids) with the height editor (`tools/edit/ops_heights.gd`), the
+  Python and GDScript storey readers and the bake's statement readers (land, planes, side facts, receipts); tree_trial.json
+  room lists and per-wood mood keys (`src/shared/rooms/nature_kit.gd`); the GDScript key-maker audit (about 45
+  `"mume:" +`/`SERVER_PREFIX +` sites, among them zone_scout.gd, exit_database.gd, zone_models.gd, room_mobs.gd,
+  overlay_io.gd, room_key.gd), then a Python forbid for the GDScript side; the 7-row
+  `readings/land-canyons-2026-11-11/CALIBRATION.jsonl` in indemma-knowledge names MMapper ids as `mume:<n>` and now reads
+  "not in the map" in `tools/readings_land.py check --calibration` until it is rekeyed to `mm:<n>`.
+
 ## Branch review 2026-12-16
 
 Branch origin/fix/937-f6-port-dec15 (reviewed 2026-12-16): active work (stage fixing, session roomkeys-f6-dec15, started 2026-12-15T20:27Z; 22 Python modules passed, no gate, Godot or bake): F6 room keys, bake/shared/keys.py owns Python room-key construction and lineage-aware binding, sea, land open water, play-zone and survey tables reject bare keys (37 keys rebound), guard tests/test_room_key_makers.py; original tip kept on backup/fix-937-f6-1faebb5819; left: the 443 height statements with the height editor and storey readers, tree trial room lists and per-wood mood keys, the GDScript key-maker audit, the full gate; changes bake inputs so it needs a bake batch.

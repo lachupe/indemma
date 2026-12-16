@@ -192,18 +192,14 @@ SIDE_WORD = {'n': r'north(?!\s*-?\s*(?:east|west))', 's': r'south(?!\s*-?\s*(?:e
 # drop, the land vanishing or ending abruptly). Not a cliff seen from its foot ("waterfalls dance down the cliff walls").
 CLIFF_NAME = re.compile(r'\bcliffs?\b', re.I)
 CLIFF_TOP = re.compile(r'\b(?:below|beneath|base|drop\w*|vanish\w*|ends? abruptly|above)\b', re.I)
-# Under a roof or rock (the room's sky, bake/inputs/sky.py) the water's edge is the cave's or the building's to draw: no sea edge from any source.
-# The sea's hand list (the user, 2026-10-04): every room whose sides open on the sea, and how. data/overlays/
-# sea_sides_hand.json, {"rooms": {"<map room id>": {"treatment": "open_sea"|"sea_cliff", "sides": [...] (default every
-# side without a way), "through_way": bool, "evidence": "..."}}}. open_sea: open water, no rock, hedge or band;
-# sea_cliff: a face of rock down to the sea with a rocky edge along its top (SeaCliffs). Extend it there.
 TREATMENT_CLIFF = 'treatment: sea_cliff'
 
 
 def load_sea_hand(path=None):
-    """The sea's hand list by map room id (bake.inputs.hand_layers "sea_sides", data/overlays/sea_sides_hand.json), {} without the file."""
+    """The sea's hand list by portable room key (bake.inputs.hand_layers "sea_sides", data/overlays/sea_sides_hand.json), {} without the file."""
     from bake.inputs import hand_layers
-    return {str(k): v for k, v in (hand_layers.read(path or "sea_sides").get('rooms') or {}).items()}
+    layer = path or "sea_sides"
+    return hand_layers.room_rows(layer, hand_layers.read(layer).get("rooms") or {})
 
 
 # FIX.302 (the user, 2026-10-26, at 15679 Narrow Field beside 15667's "A low, jagged wall running from the eastern cliff":
@@ -406,8 +402,10 @@ def sea_edges(mm, keys, readings, waterfronts, hand, at_index, ways, census):
     # Only the hand list (load_sea_hand(), data/overlays/sea_sides_hand.json) and the waterfronts' water sides: the user,
     # 2026-10-04, "Shoreline rule is a mistake and only exceptions should be treated differently". A side with no exit
     # keeps its usual wall or side kind otherwise.
-    for rid, entry in sorted(load_sea_hand().items()):
-        i = rid if rid in mm else (int(rid) if rid.isdigit() and int(rid) in mm else None)
+    from bake.shared.keys import resolver
+    resolve = resolver(mm)
+    for room_key, entry in sorted(load_sea_hand().items()):
+        i = resolve(room_key)
         if i is None or i not in keys:
             census['sea hand list: room not on the map'] += 1
             continue

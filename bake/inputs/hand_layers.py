@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import os
 
+from bake.shared import keys
 from bake.inputs import bed_cells_fault, ditch_spec, curtain_spec
 from bake.shared.hand_layer_files import LAYERS, path_of
 from bake.shared import code_ran
@@ -62,6 +63,16 @@ def _id_lists(path):
 
 def _refuse(path, message):
     raise HandLayerError("hand layer %s: %s" % (path, message))      # uncaught, Python prints it and the bake exits 1
+
+
+def room_rows(path, rows, metadata=()):
+    """Validate keys of a room table before its caller binds them to a map."""
+    if not isinstance(rows, dict):
+        _refuse(path, "room rows must be an object")
+    for key in rows:
+        if key not in metadata and not keys.is_room_key(key):
+            _refuse(path, "expected a portable room key, got %r" % key)
+    return rows
 
 
 def _no_repeated_keys(path):
@@ -349,6 +360,12 @@ def _read_at(real, size, mtime, path):
     if not isinstance(data, dict):
         _refuse(path, "not a JSON object")
     _check_ids(path, data, _id_lists(path))
+    if os.path.basename(path) in (LAYERS["sea_sides"][0], LAYERS["survey_curated"][0]):
+        room_rows(path, data.get("rooms", {}))
+    if "open_water_sides" in data:
+        room_rows(path, data["open_water_sides"], metadata=("_comment",))
+    for row in data.get("play_zones") or ():
+        room_rows(path, row.get("rooms", {}))
     return data
 
 

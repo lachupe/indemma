@@ -1,7 +1,7 @@
 ---
 id: "FIX.1172"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -10,6 +10,11 @@ verification: {"visual": "One frontage, five continuous floors and clear neighbo
 topic_plan: "docs/plan/prancing-pony-art.md"
 fast_check: "Compare five room rectangles and side owners with the street opening"
 deep_check: "Walk in and out, check roof cutaway and a cramped miniature"
+implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+landed: "4a73611598d4 2026-12-16"
+stage: "live"
+branch: "fix/1172-pony-in-bree"
+stage_note: "Coordinator \u00b7 scenario \u00b7 Walk the five rooms and return at town scale"
 ---
 
 # FIX.1172 — Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge

@@ -6,7 +6,10 @@ from bake.room_rules.room_facts.catalogue import OPPOSITE
 
 GROWN = ("FOREST", "BRUSH")
 STRONG_SLIDE = ("slid", "slip", "slick", "scree", "slither", "loose", "shale", "tumbl", "chute")
-WORD_KINDS = ("water", "chute", "slide", "drop", "magic", "guard", "growth")
+WORD_KINDS = {"water": "one_way_kind.WATER", "chute": "one_way_kind.CHUTE", "slide": "one_way_kind.SLIDE", "drop": "one_way_kind.DROP",
+              "magic": "one_way_kind.MAGIC", "guard": "one_way_kind.GUARD", "growth": "one_way_kind.GROWTH"}
+DIRECTION_WORDS = {"north": "one_way_kind.DIR_NORTH", "south": "one_way_kind.DIR_SOUTH", "east": "one_way_kind.DIR_EAST",
+                   "west": "one_way_kind.DIR_WEST", "up": "one_way_kind.DIR_UP", "down": "one_way_kind.DIR_DOWN"}
 CUE_LENGTH = 240
 
 
@@ -17,14 +20,14 @@ def sentences(text):
 
 
 def direction_sentences(text, direction):
-    named = words.rx("one_way_kind.DIR_" + direction.upper())
+    named = words.rx(DIRECTION_WORDS[direction])
     return [sentence for sentence in sentences(text) if named.search(words.normalize(sentence))]
 
 
 def words_of(said):
     found = {}
-    for kind in WORD_KINDS:
-        pattern = words.rx("one_way_kind." + kind.upper())
+    for kind, key in WORD_KINDS.items():
+        pattern = words.rx(key)
         hits = {hit.group(0).lower() for sentence in said for hit in pattern.finditer(words.normalize(sentence))}
         if hits:
             found[kind] = sorted(hits)

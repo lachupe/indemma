@@ -49,6 +49,17 @@ func wait_walk(view: EntityView) -> void:
 static func facing_of(view: Node3D) -> Vector3:
 	return Vector3(sin(view.rotation.y), 0.0, cos(view.rotation.y))
 
+func free_click(press: InputEventMouseButton, spot: Vector2) -> void:
+	var free_press: InputEventMouseButton = press.duplicate()
+	free_press.position = root.get_final_transform() * spot
+	free_press.global_position = free_press.position
+	Input.parse_input_event(free_press)
+	await settle(1)
+	var free_release: InputEventMouseButton = free_press.duplicate()
+	free_release.pressed = false
+	Input.parse_input_event(free_release)
+	await settle(2)
+
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
@@ -330,15 +341,7 @@ func run() -> void:
 	check(not app.camera_controller.look.looking, "Escape frees the pointer")
 	var centre: Vector2 = root.get_visible_rect().size * 0.5
 	for spot: Array in [[aside, -1, "where nobody stands"], [centre, 41, "on the scholar"]]:
-		var free_press: InputEventMouseButton = press.duplicate()
-		free_press.position = root.get_final_transform() * (spot[0] as Vector2)
-		free_press.global_position = free_press.position
-		Input.parse_input_event(free_press)
-		await settle(1)
-		var free_release: InputEventMouseButton = free_press.duplicate()
-		free_release.pressed = false
-		Input.parse_input_event(free_release)
-		await settle(2)
+		await free_click(press, spot[0])
 		check(app.combat.targets.shown_id() == int(spot[1]) and not app.camera_controller.look.looking and app.first_person,
 			"with the pointer free a left click %s picks what is under the pointer and leaves the pointer free: %d" % [
 				spot[2], app.combat.targets.shown_id()])
@@ -365,7 +368,9 @@ func run() -> void:
 	Input.parse_input_event(hold_up)
 	await settle(2)
 	check(not app.camera_controller.look.looking, "and letting go keeps it free")
+	check(not app.thing_card.up() and not app.thing_card.examine_popup.up(), "a press outside the card puts it away with its examine card")
 	app.room_context.hide()
+	await free_click(press, centre)
 	check(app.thing_card.examine_popup.up(), "a click on a figure with the pointer free opens its examine card")
 	await key(KEY_ESCAPE)
 	check(not app.thing_card.examine_popup.up() and not app.camera_controller.look.looking, "Escape closes the examine card first and leaves the pointer free")

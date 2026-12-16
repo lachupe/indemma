@@ -87,3 +87,10 @@ The startup budget merged in `d46b1dad68` and the layout slice in `08b2228942`. 
 ## Branch review 2026-12-16
 
 Branch origin/perf/2-memory (reviewed 2026-12-16): every bake pool sized by one rule: (MemAvailable - PLAYER_RESERVE_GB) / the step's measured worker peak (kept in <git common dir>/bake-pools/peaks.json), in piece_runner.workers_for(); tools/machine.sh, planes_faces_stage and cave_shell/step callers; tests/test_piece_runner.py; ticket text (4 small commits). Main has only the cave shell's local version (bake/cave_shell/step.py:114-120) and bake/shared/piece_runner.py only logs worker peak. Left: rebase by hand onto bake/shared/piece_runner.py (5 conflicts: cave_shell/step.py, PERF.2.md, machine.sh, planes_faces_stage.py, piece_runner.py), check against the bake conversion first (steps now run as recipe pieces); worth landing for the memory kills of 12-03 and 12-05; about half a day.
+
+## Loading topic 2026-12-16 (ADR 0404)
+
+The user decided on 2026-12-16 that the game requires a models cache and a constructed-rooms cache of 4-8 GB each,
+sized from free memory at start (ADR 0404, plan `docs/plan/loading-track.md`). That revises in part ADR 0244 (the room
+cache's size) and ADR 0316 (the preset ceilings under 4 GB). This ticket's no-swap proof on the edit machine stays; the
+sizing itself is built in PERF.127 (models cache and both sizes) and PERF.129 (the rooms cache's disk level).
