@@ -161,6 +161,10 @@ def _surface_of_doc(spec):
         surface.owned = zlib.decompress(base64.b64decode(spec["owned"]))
         surface.owned_source = str(spec.get("owned_source", "data"))
         surface.owned_cells = int(spec.get("owned_cells", 0))
+    cells = spec["land_cells"]
+    surface.land_cells = ws.LandCellFacts(int(cells["west"]), int(cells["north"]), int(cells["width"]), int(cells["height"]),
+                                          zlib.decompress(base64.b64decode(cells["bits"])))
+    surface.side_banks = ws.WorldRows.open(spec["side_banks_path"], required_tables=(ws.BANKS_TABLE,))
     surface.room_heights = dict(spec.get("room_heights") or {})
     surface.space_heights = dict(spec.get("space_heights") or {})
     surface.room_fixed = dict(spec.get("room_fixed") or {})
