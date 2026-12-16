@@ -26,13 +26,17 @@ Outcome:
    when it first meets them and precompiles only meshes made afterwards (normal-roughness buffer for
    SSAO/SSR/SSIL/SDFGI/VoxelGI, SDFGI, motion vectors for TAA/FSR2, separate specular, MSAA level, 16/32-bit shadows,
    omni shadow mode, reflection probes, lightmaps), so the warm-up's own view shows the features of its scope first.
-   - A weak machine (the start pick's tier `fragile` or `careful`, a minimal start): the minimal scope, the features of
-     its settings only, kept that way on later starts; a feature switched on later compiles on Apply (outcome 3).
-   - A strong machine (tier `strong`, a desktop like the test machine): the full pack, every feature any Graphics row
-     can switch on, so a later change compiles nothing.
+   Three scopes, from the preset the start pick (`StartPick`) chose for the machine at its first start, kept on later
+   starts:
+   - `minimum` start: the minimal scope, the features of the minimum preset only.
+   - `laptop` start: the laptop scope, the features of the laptop and balanced presets (decided by Opus 2026-12-16:
+     a laptop owner may step up one preset; the full pack's ultra features stay out).
+   - `balanced` or `full` start (a desktop like the test machine): the full pack, every feature any Graphics row can
+     switch on, so a later change compiles nothing.
+   A feature outside the scope switched on later compiles on Apply (outcome 3).
    The user, 2026-12-16 (verbatim): "No, i do not mean only the setting he starts with. May be the first time we
    should check. If its minimal setting startup - do just minimal, and keep it this way. If its something like arch
-   our around that - compile the full pack."
+   our around that - compile the full pack." Then: "May be we need minimal, laptop and the rest".
 3. On Apply in Game > Graphics, a row that changes pipelines runs the warm-up again for what it adds, behind an
    "Applying… compiling shaders N/M" note in the dialog. Rows too costly for that (MSAA level; one level is all the
    engine tracks) say "applies after restart".
@@ -47,15 +51,15 @@ Depends on: PERF.18 (held set, landed slice 2026-12-16)
 Constraints: ADR 0242 (stamp, warm start holds nothing), ADR 0243 (held set and tail), ADR 0271 (held set generated);
 no main-thread pause allowance (the user 12-09).
 
-Fact and owner: the warm-up's scope (minimal or full) is decided once from `StartPick`'s tier and stored with the
+Fact and owner: the warm-up's scope (minimal, laptop or full) is decided once from the preset `StartPick` chose and stored with the
 graphics settings; the features of a scope come from `GraphicsSettings`, no second copy. new: render.warm_features
 
 ## Acceptance
 
 - A table in this ticket: each Graphics row, pipelines compiled when switched on in play, before and after.
-- A weak-tier cold start: no more pipelines than today's warm-up for the same preset (no ultra features compiled), and
-  the scope stays minimal on later starts.
-- A strong-tier cold start: every feature in the full pack compiled; switching any Graphics row in play compiles nothing.
+- A `minimum` or `laptop` cold start: only its scope's features compiled (no ultra features), and the scope kept on
+  later starts.
+- A `balanced` or `full` cold start: the full pack compiled; switching any Graphics row in play compiles nothing.
 - Switching SSAO, SSR, SSIL or SDFGI on in play: no Surface or Draw compile after Apply closes; the dialog shows its
   compiling note meanwhile.
 - MSAA and shadow precision rows marked "applies after restart" if the probe shows they compile everything.
