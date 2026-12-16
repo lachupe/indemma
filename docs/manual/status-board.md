@@ -465,13 +465,14 @@ Use the Arch service for all changes. The queue and usage ledger stay private to
 Every 30 seconds the service checks synchronization, coordinator availability, free disk (20 GB minimum)
 and capacity. Default one worker, maximum two including observed external workers. On **Workers**, rank
 Codex, Claude, prclaude and Antigravity independently for workers and coordinator. Choose Off to exclude
-a profile. Save priorities to route future starts to the first eligible profile. This leaves active jobs,
+a profile. Change the order and save to route future starts to the first eligible profile. This leaves active jobs,
 the designated coordinator and custom coordinator commands alone. An exhausted list waits for capacity.
 
-Under **Provider priorities**, select **Edit account nicknames**. Swap names in one save. Profile IDs,
+Expand **Worker limits and nickname** on a card to rename the account or override limits. Profile IDs,
 permissions and quota history stay fixed. New worker sessions use the name at launch. Address messages by session ID.
 
-On **Workers**, use **Save account limits** separately from priorities. Parallel counts active managed workers.
+Use **Save changes** once for shared limits and all account cards. Edits to names or limits leave routing intact.
+Parallel counts active managed workers. The shared cap still applies across all accounts.
 Starts and distinct topics count over the last five hours, including failed starts. At the topic cap, existing
 topics can continue. Zero parallel, starts or topics pauses the profile. Blank starts or topics add no cap.
 Blank reserve uses the global percentage. Changes affect future worker starts only. Manual sessions share

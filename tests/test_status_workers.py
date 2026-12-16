@@ -113,6 +113,26 @@ class Workers(unittest.TestCase):
         self.assertEqual(save(2, claude='Arch <"test">'), 200)
         self.assertIn("Arch &lt;&quot;test&quot;&gt;", status_page.status_worker_ui.providers(workers.read(), True, self.now, {}))
 
+    def test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits(self):
+        providers = workers.status_providers
+        limits = {name: dict(providers.WORKER_LIMITS, starts=4) for name in providers.LABELS}
+        action = dict(action="configure", settings=dict(limit=2, budget=0, reserve=30), revision=0,
+                      allowances=limits, nicknames=dict(providers.LABELS, claude="Arch"),
+                      routing=providers.preferences(workers.read()))
+        before = workers.read()
+        self.assertEqual(workers.control(dict(action, routing={}))[0], 400)
+        self.assertEqual(workers.read(), before)
+        self.assertEqual(workers.control(action)[0], 200)
+        saved = workers.read()
+        self.assertNotIn("routing", saved)
+        self.assertEqual(saved["allowances"], limits)
+        self.assertEqual(saved["nicknames"]["claude"], "Arch")
+        self.assertEqual(saved["settings"]["reserve"], 30)
+        self.assertEqual(workers.control(action)[0], 409)
+        action["routing"]["workers"] = ["claude"]
+        self.assertEqual(workers.control(dict(action, revision=1))[0], 200)
+        self.assertEqual(workers.read()["routing"]["workers"], ["claude"])
+
     def test_account_controls_and_revision(self):
         providers = workers.status_providers
         limits = {name: dict(providers.WORKER_LIMITS) for name in providers.LABELS}
@@ -130,7 +150,9 @@ class Workers(unittest.TestCase):
         self.assertIsNone(workers.admission(data, self.capacity, self.now, 40)[0])
         panel = status_page.status_worker_ui.panel(dict(workers=data), True)
         self.assertIn('data-account="codex" aria-label="Codex Starts / 5h" value="4"', panel)
-        self.assertIn("Save account limits", panel)
+        self.assertEqual(panel.count("Save changes"), 1)
+        self.assertEqual(panel.count('class="provider"'), 4)
+        self.assertNotIn("Save priorities", panel)
         self.assertIn("Queue worker", panel)
 
     def test_account_fallback_topics_and_expiry(self):
@@ -321,4 +343,4 @@ print(json.dumps(dict(type='turn.completed',usage=dict(input_tokens=20,cached_in
         html = status_page.page({**self.board, "workers": workers.read()}, status_store.now(), token="test")
         self.assertIn("Ready &lt;test&gt;", html)
         self.assertIn("estimate 12 min", html)
-        self.assertIn('data-worker="settings"', html)
+        self.assertIn('data-worker="configure"', html)

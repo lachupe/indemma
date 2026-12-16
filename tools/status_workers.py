@@ -140,26 +140,27 @@ def control(action, board=None):
     with locked() as data:
         if type(action.get("revision")) is not int or action.get("revision") != data["revision"]:
             return 409, "Settings or queue changed. Refresh first."
-        if cmd == "nicknames":
-            if not status_providers.valid_names(action.get("nicknames")):
-                return 400, "Use distinct names of 1–32 characters. Other CLI names are reserved."
-            data["nicknames"] = action["nicknames"]
-        elif cmd == "allowances":
-            if not status_providers.valid_allowances(action.get("allowances")):
-                return 400, "Invalid account limits"
-            data["allowances"] = action["allowances"]
-        elif cmd == "routing":
-            if not status_providers.valid(action.get("routing")):
-                return 400, "Choose unique providers and at least one coordinator"
-            data["routing"] = action["routing"]
-            data["settings"]["claude"] = "claude" in data["routing"]["workers"]
-        elif cmd == "settings":
-            limits = action.get("settings")
-            if not isinstance(limits, dict):
+        if cmd in ("configure", "settings", "nicknames", "allowances", "routing"):
+            keys = ("settings", "nicknames", "allowances", "routing") if cmd == "configure" else (cmd,)
+            changes = {key: action.get(key) for key in keys}
+            settings = changes.get("settings", data["settings"])
+            if not isinstance(settings, dict):
                 return 400, "Invalid limits"
-            settings = {**limits, "claude": data["settings"]["claude"]}
+            settings = {**settings, "claude": data["settings"]["claude"]}
             if not valid(settings):
                 return 400, "Invalid limits"
+            if "nicknames" in changes and not status_providers.valid_names(changes["nicknames"]):
+                return 400, "Use distinct names of 1–32 characters. Other CLI names are reserved."
+            if "allowances" in changes and not status_providers.valid_allowances(changes["allowances"]):
+                return 400, "Invalid account limits"
+            if "routing" in changes:
+                if not status_providers.valid(changes["routing"]):
+                    return 400, "Choose unique providers and at least one coordinator"
+                if cmd == "configure" and changes["routing"] == status_providers.preferences(data):
+                    del changes["routing"]
+                else:
+                    settings["claude"] = "claude" in changes["routing"]["workers"]
+            data.update(changes)
             data["settings"] = settings
         elif cmd == "queue":
             ticket, topic = action.get("ticket"), action.get("topic")
