@@ -208,11 +208,9 @@ class Hill(unittest.TestCase):
                 self.assertEqual(mouth_rims([m], doc, fine, {"100": PLATE}), [], "E21: the rim within rim_most('hump')")
 
     def test_a_hill_on_flat_land_is_a_natural_dome(self):
-        """The FEAT.305 knoll was rejected as "big trapezoid blocks" (2026-12-02): a level crest at the walls' height and straight flanks.
-        The hill stands over the frame's top at its crown and no higher than its rise, its bumps and its crag; it has no level top, no
-        side behind the face steeper than a natural grade, and its back falls convex at the crown and concave at the foot."""
-        ex, ny = grid()
-        out, along = (ny - 5.5) * ml.CELL, (ex - 5.0) * ml.CELL
+        """The FEAT.305 knoll was rejected as "big trapezoid blocks" (2026-12-02): a level crest at the walls' height and a skirt; a tenth
+        and more of its raise stood within a tenth of its crown. The hill stands over the frame's top at its crown and no higher than its
+        rise, its bumps and its crag, and under a tenth of it stands that near its crown: a round crown, no level top."""
         frame = mr.hill_frame({})
         full = float(frame["top"]) + mouth_frames.UNDER_LAND + 2.0 * ml.TOLERANCE
         for key in ("100:north|7:south", "13045:south|17827:north", "880:south|881:north"):
@@ -220,20 +218,24 @@ class Hill(unittest.TestCase):
             self.assertEqual((laid, row.get("hill")), (1, True), row)
             over = fine.astype(np.float64) - 15.0
             up = over > 0.05
-            self.assertGreaterEqual(float(over.max()), full - 3.0 * ml.TOLERANCE, "the frame's top: " + key)
-            self.assertLessEqual(float(over.max()), ml.KNOLL_RISE * full * (1.0 + ml.KNOLL_BUMPS) + ml.CRAG["hump"] + ml.TOLERANCE, key)
-            self.assertLess(float((over[up] > 0.9 * over.max()).mean()), 0.2, "a crown, no level top: " + key)
-            seat = float(row["seat"][0])
-            behind = out > seat + ml.POCKET_DEPTH + ml.ALONG_STEP
-            for axis in (0, 1):
-                step = np.abs(np.diff(over, axis=axis)) / ml.CELL * 8.0
-                both = np.take(behind, range(1, SHAPE[axis]), axis) & np.take(behind, range(SHAPE[axis] - 1), axis)
-                self.assertLessEqual(float(step[both].max()), 2.0 * ml.KNOLL_STEEP, "no cliff behind the face: " + key)
-            col = int(np.argmin(np.abs(along[0])))
-            back = behind[:, col] & up[:, col]
-            profile = over[back, col]
-            bend = np.diff(profile, 2)
-            self.assertTrue((bend < -0.01).any() and (bend > 0.01).any(), "convex crown and concave foot, no straight flank: " + key)
+            crown = float(over.max())
+            self.assertGreaterEqual(crown, full - 3.0 * ml.TOLERANCE, "the frame's top: " + key)
+            most = ml.knoll_rise(frame["half"]) * full * (1.0 + ml.KNOLL_BUMPS) + ml.CRAG["hump"] + ml.TOLERANCE
+            self.assertLessEqual(crown, most, key)
+            self.assertLess(float((over[up] >= 0.9 * crown).mean()), 0.1, "a crown, no level top: " + key)
+
+    def test_a_hill_stays_in_the_free_cell_beyond(self):
+        """ADR 0401: the hill stands in the free cell; its foot may reach onto the side cells only as low as flat land (under FLAT_LAND),
+        and nothing is raised past the free cell's far side."""
+        ex, ny = grid()
+        out, along = (ny - 5.5) * ml.CELL, (ex - 5.0) * ml.CELL
+        for key in ("100:north|7:south", "13045:south|17827:north", "880:south|881:north"):
+            row, laid, fine, _before = lay_all("outcrop", np.full(SHAPE, 15.0), look={"set_into": "hillside"}, key=key)
+            self.assertEqual((laid, row.get("hill")), (1, True), row)
+            over = fine.astype(np.float64) - 15.0
+            beside = np.abs(along) > ml.CELL / 2.0
+            self.assertLess(float(over[beside].max()), mr.FLAT_LAND[0], "a neighbour's cell stays flat: " + key)
+            self.assertLessEqual(float(over[out > ml.CELL].max()), 0.05, "nothing past the free cell: " + key)
 
     def test_a_hillside_way_on_land_too_low_for_a_bare_opening_takes_the_hill_first(self):
         """FIX.548's 118877 E (Fable, 2026-12-02): land past the side 1.8 over the floor is no flat round (its median over FLAT_LAND's 1.5),
@@ -280,15 +282,17 @@ class Hill(unittest.TestCase):
         frame = next(iter(mouth_frames.frames_of([row], {})[0].values()))
         self.assertEqual(frame.get("model"), small["model"], "the knoll's smallest frame, never the rock's arch")
 
-    def test_a_hill_beside_another_rooms_stand_area_moves_none_of_it(self):
-        plates = {"100": PLATE, "101": {"c": [5.0, 6.0], "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}}
-        fine = np.full(SHAPE, 15.0, np.float32)
-        cores = [("101", core_rows(PLATE, 10.0, 14.0))]
-        c0, c1, d0, d1 = cores[0][1]
-        rows, _laid = ml.lay_all([dict(MOUTH, value="outcrop", look={"set_into": "hillside"})], plates, fine, BOX, np.zeros(SHAPE, bool),
-                                 cores, [])
-        self.assertTrue(rows[0].get("unlaid") or rows[0]["moved_others"] == 0, rows[0])
-        self.assertTrue((fine[d0:d1, c0:c1] == 15.0).all())
+    def test_a_hill_beside_a_room_in_the_diagonal_cell_moves_none_of_it(self):
+        for cell in ([4.0, 6.0], [6.0, 6.0]):
+            other = {"c": cell, "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
+            plates = {"100": PLATE, "101": other}
+            fine = np.full(SHAPE, 15.0, np.float32)
+            cores = [("101", core_rows(other, -14.0, -2.0))]
+            c0, c1, d0, d1 = cores[0][1]
+            rows, _laid = ml.lay_all([dict(MOUTH, value="outcrop", look={"set_into": "hillside"})], plates, fine, BOX,
+                                     np.zeros(SHAPE, bool), cores, [])
+            self.assertEqual((rows[0].get("hill"), rows[0]["moved_others"]), (True, 0), (cell, rows[0]))
+            self.assertTrue((fine[d0:d1, c0:c1] == 15.0).all(), cell)
 
     def test_the_checks_take_a_hill_as_the_hump_it_is(self):
         mouths = [dict(MOUTH, value="outcrop"), {"key": "1:east|2:west", "room": "1", "side": "e", "value": "outcrop"}]

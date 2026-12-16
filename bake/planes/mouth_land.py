@@ -463,44 +463,51 @@ KNOLL_MIDDLE = 0.5
 KNOLL_STEEP = 1.4
 KNOLL_FACE = 0.5
 KNOLL_WARP = 0.2
-KNOLL_RISE = 1.2
+KNOLL_SPILL = 3.0
+KNOLL_LONG = 1.25
 KNOLL_BUMPS = 0.12
 KNOLL_BUMP_SIZE = 5.0
 
 
-def knoll_reach(full, radius):
-    """Units from a hill's middle to its foot: its dome (knoll_lift()) KNOLL_RISE times `full` high still stands `full` high `radius` out."""
-    return float(radius) / math.sqrt(1.0 - math.sqrt(1.0 / KNOLL_RISE))
+def knoll_across():
+    """Units from a hill's middle to its foot across the side, KNOLL_WARP's widest included: the free cell beyond's half and KNOLL_SPILL
+    (ADR 0401: the hill stands in the free cell, never on a neighbour's)."""
+    return (CELL / 2.0 + KNOLL_SPILL) / (1.0 + KNOLL_WARP)
+
+
+def knoll_rise(half):
+    """The hill's crown over the walls' height: the dome (1 - q^2)^2 still stands the walls' full height at the frame's `half` and
+    KNOLL_RIM across (or the pocket's half and a row), with its foot at knoll_across()."""
+    wa = max(float(half) + KNOLL_RIM, POCKET_HALF + ALONG_STEP)
+    return 1.0 / (1.0 - (wa / knoll_across()) ** 2) ** 2
 
 
 def knoll_lift(u, v, top, crag, key, half):
     """The natural hill a cave's way is set into on flat land where the cell beyond is free (ADR 0401; FIX.1173; MAPEDIT.574, the user on
     12836 S: "There got to be a hill, at least small one"), over points `u` (units before the pocket's front, behind it negative) and `v`
-    (across): (height over the floor, weight 1). A dome, KNOLL_RISE times the walls' height `top` at its middle KNOLL_MIDDLE behind the
-    pocket's front, falling as (1 - r^2)^2: a round crown, a concave foot and no level top or straight flank anywhere (the FEAT.305 knoll
-    read as a trapezoid block: a level crest at the walls' height and a cosine skirt); wide enough (knoll_reach()) that the walls stand
-    their full height round the pocket (the frame's `half` and KNOLL_RIM either side, POCKET_DEPTH and a row behind). Its foot wanders by
-    KNOLL_WARP noise by direction, broad KNOLL_BUMPS swell and sink its flanks and `crag` breaks its crown; before the face (u > 0) it
-    falls KNOLL_FACE as far. Past its foot the land is left as it is (negative). Pure."""
+    (across): (height over the floor, weight 1). An oval dome falling as (1 - q^2)^2 from its middle KNOLL_MIDDLE behind the pocket's
+    front: a round crown, a concave foot and no level top or straight flank anywhere (the FEAT.305 knoll read as a trapezoid block: a
+    level crest at the walls' height and a cosine skirt). Its foot lies knoll_across() to either side and KNOLL_LONG as far behind, so
+    the hill stays in the free cell; its crown knoll_rise() times the walls' height `top`, so the walls stand their full height round the
+    pocket. Its foot wanders by KNOLL_WARP noise by direction, broad KNOLL_BUMPS swell and sink its flanks and `crag` breaks its crown;
+    before the face (u > 0) it falls KNOLL_FACE as far. Past its foot the land is left as it is (negative). Pure."""
     sa, sb = seed_of(key)
-    wa = max(float(half) + KNOLL_RIM, POCKET_HALF + ALONG_STEP)
-    back = POCKET_DEPTH + ALONG_STEP
-    radius = math.hypot(wa, max(KNOLL_MIDDLE, back - KNOLL_MIDDLE)) + EDGE
     full = float(top) + 2.0 * TOLERANCE
-    peak = KNOLL_RISE * full
+    peak = knoll_rise(half) * full
+    across = knoll_across()
     du = u + KNOLL_MIDDLE
     angle = np.arctan2(v, du)
     warp = 1.0 + KNOLL_WARP * value_noise(np.cos(angle) * 1.7 + sa, np.sin(angle) * 1.7 + sb)
-    reach = knoll_reach(full, radius) * warp
-    ray = np.hypot(np.where(u > 0.0, du / KNOLL_FACE, du), v)
-    r = np.clip(ray / reach, 0.0, 1.0)
+    long = np.where(u > 0.0, KNOLL_FACE, KNOLL_LONG)
+    q = np.hypot(du / long, v) / (across * warp)
+    r = np.clip(q, 0.0, 1.0)
     dome = (1.0 - r * r) ** 2
     bumps = KNOLL_BUMPS * (value_noise(u / KNOLL_BUMP_SIZE + sb + 2.3, v / KNOLL_BUMP_SIZE + sa + 7.1) - 0.5) * 2.0
-    near = ray <= radius
+    near = peak * dome >= full
     height = peak * dome * (1.0 + np.where(near, np.maximum(bumps, 0.0), bumps) * (1.0 - dome))
     height = height + crag * value_noise(u / 3.0 + sb + 5.0, v / 3.0 + sa) * dome
     height = np.where(near, np.maximum(height, full), height)
-    height = np.where(ray >= reach, -KNOLL_STEEP * (ray - reach), height)
+    height = np.where(q >= 1.0, -KNOLL_STEEP * (q - 1.0) * across, height)
     return height, np.ones(np.shape(height))
 
 

@@ -55,9 +55,14 @@ Capture rooms: 2972
 - bake/planes/mouth_land.py compute(): a raising way judged alone on flat land, or a hillside way on land too low for a bare opening
   (mouth_relief.hill_first()), is laid into the hill where the cell beyond is free (taken_beyond() False) and stays `unlaid` ALONE (the
   small rock) where another room holds it. The HILLS_ON_FLAT switch is gone; the hill path is the rule.
-- knoll_lift() is a dome now: (1 - r^2)^2, its crown 1.2 times the walls' height, broad bumps and a crag, its foot wandering; no
-  level top, no straight flank (the FEAT.305 knoll's "big trapezoid blocks").
-- src/runtime/rooms/cave_mouth.gd: KNOB_MOST and KNOB_ROCK 1.75 times.
+- knoll_lift() is an oval dome now: (1 - q^2)^2, its foot half the free cell and KNOLL_SPILL either side (knoll_across()), KNOLL_LONG
+  as far behind, its crown just high enough (knoll_rise()) that the walls stand full height round the pocket; broad bumps, a crag and a
+  wandering foot; no level top, no straight flank (the FEAT.305 knoll's "big trapezoid blocks"). About 18 units wide and 7.8 high on
+  the tests' land; a neighbour's cell rises under 0.9 (150 seeds).
+- src/runtime/rooms/cave_mouth.gd: KNOB_MOST and KNOB_ROCK 1.75 times. BankMouth's rock at the water reads KNOB_MOST too and grows
+  alike: the same icon.
+- Review (fresh Claude reviewer, 2026-12-16, after Codex's quota ran out): LAND; its three SHOULDs fixed here (the hill fitted to the
+  free cell; the stand-area test moved to a room in the diagonal cell; the dome test now fails on the old knoll).
 - The user's look for the hill's way in (old hill, sinking approach, dark oval, door leaf): FEAT.650.
 
 ## Request picture
