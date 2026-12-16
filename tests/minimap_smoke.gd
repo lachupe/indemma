@@ -167,7 +167,7 @@ func budget_checks(map: MapCatalogue) -> void:
 	var worst: int = 0
 	var frames: int = 0
 	while frames < 200 and (spent.tiles().is_empty() or spent.get("_filling")):
-		spent.place_tiles()
+		spent.make_tiles()
 		worst = maxi(worst, int(spent.get("_looks")))
 		frames += 1
 	check(worst <= 1, "a frame with no budget left works out one room of a tile and no more: %d" % worst)
@@ -330,6 +330,7 @@ func drag_by(minimap: Minimap, by: Vector2) -> void:
 ## (FEAT.59: its View and Map sections).
 func pointer_checks(minimap: Minimap) -> void:
 	minimap.centre_on("1", "1")
+	fill(minimap)
 	var step: float = minimap.cell_size()
 	var ground: Node2D = minimap.layer("Ground")
 	var lines: Node2D = minimap.layer("Lines")
@@ -360,9 +361,19 @@ func pointer_checks(minimap: Minimap) -> void:
 	# The level's rooms stand from x 0 to 11 and y -2 to 1, and room 1 at (1, 0): no further north.
 	drag_by(minimap, Vector2(0.0, 5.0 * step))
 	check(is_equal_approx(minimap.pan.y, 1.0), "no further than the level's rooms reach: %s" % minimap.pan)
-	drag_by(minimap, Vector2(-6.0 * step, 0.0))
-	check(is_equal_approx(minimap.pan.x, 8.0) and minimap.tiles().has(Vector3i(2, 0, 0)) and not before.has(Vector3i(2, 0, 0)),
-		"the tiles that come into sight are drawn: %s" % str(minimap.tiles().keys()))
+	var looked: int = (minimap.get("_cells") as Dictionary).size()
+	var made: int = minimap.tiles().size()
+	for i: int in range(6):
+		drag_by(minimap, Vector2(-1.0 * step, 0.0))
+	check(is_equal_approx(minimap.pan.x, 8.0) and minimap.tiles().size() == made and (minimap.get("_cells") as Dictionary).size() == looked,
+		"six pans in one frame only move the map: no tile made and no room looked up (%d tiles, %d rooms)" % [minimap.tiles().size(), looked])
+	var reach: Dictionary = (minimap.get("_extent") as Dictionary).duplicate()
+	minimap.reveal(["7"] as Array[String])
+	check(not reach.is_empty() and minimap.get("_extent") == reach,
+		"a room revealed widens the reach the pans keep to, not a scan of the whole map again: %s" % str(minimap.get("_extent")))
+	minimap.make_tiles()
+	check(minimap.tiles().has(Vector3i(2, 0, 0)) and not before.has(Vector3i(2, 0, 0)),
+		"the frame makes the tiles that came into sight, once: %s" % str(minimap.tiles().keys()))
 	var in_sight: int = 0
 	for place: Vector3i in minimap.tiles():
 		if minimap.tiles()[place][0].visible:
@@ -499,6 +510,7 @@ func zoom_checks(minimap: Minimap) -> void:
 	minimap.corner_zoom = 1.0
 	minimap.large_zoom = 1.0
 	minimap.recentre()
+	fill(minimap)
 	minimap.settle_zoom()
 	check(is_equal_approx(minimap.cell_size(), step) and minimap.tiles()[Vector3i(0, 0, 0)][0].scale.is_equal_approx(Vector2.ONE),
 		"and back at its own size")

@@ -19,7 +19,7 @@ import task_index  # noqa: E402
 import verify_tickets  # noqa: E402
 import accept  # noqa: E402
 
-accept._MAP_NAMES = {}   # no map read in the tests: a room number is not checked against it
+accept.map_names = dict
 from test_accept import write_record  # noqa: E402
 
 REQUEST = {"context": {"current_room": "11", "viewed_room": "117141"},
