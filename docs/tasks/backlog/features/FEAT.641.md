@@ -1,7 +1,7 @@
 ---
 id: "FEAT.641"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "tests/test_status_workers.py"
 deep_check: "tests/test_status_providers.py and live readback"
 implementers: ["01a27bd1-c990-7730-b2b5-88691f389d0b"]
-stage: "gate"
+landed: "727b266111cc 2026-12-16"
+proven: "4c7dd8d3fc2c 2026-12-16 test_status_providers.py,test_status_workers.py"
+proof_landing: "727b266111cc 2026-12-16"
+stage: "live"
 branch: "feat/topic-readiness"
-assignment: {"session": "01a27bd1-c990-7730-b2b5-88691f389d0b", "machine": "archalpha", "started": "2026-12-16T00:43:46Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.641"
 ---
 
 # FEAT.641 — One Workers settings form with a single card per account
