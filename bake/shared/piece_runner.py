@@ -19,7 +19,7 @@ import time
 import numpy as np
 
 from bake.shared import code_ran
-from bake.shared.pool_size import note_peak, private_mb, workers_for
+from bake.shared.pool_size import note_peak, worker_peak_mb, workers_for
 from bake.shared.dirty import as_worker
 
 MIN_KEYS = 8
@@ -41,7 +41,7 @@ def _run_chunk(index):
     fn, chunks = _JOB
     out = [fn(k) for k in chunks[index]]
     code_ran.settle()
-    return out, private_mb()
+    return out, worker_peak_mb()
 
 
 def _executor(workers, job):
@@ -283,7 +283,7 @@ def _in_order_task(batch):
                 for name, ((j0, j1, i0, i1), _data) in patch.items():
                     grids[name][j0:j1, i0:i1] = _poison(grids[name])
     code_ran.settle()
-    return values, private_mb()
+    return values, worker_peak_mb()
 
 
 CHECK_ENV = "BAKE_PIECE_CHECK"

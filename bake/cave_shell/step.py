@@ -266,9 +266,9 @@ def _call(task):
 
 
 def _pooled_call(task):
-    """_call() in a pool's worker, with the worker's private memory (pool_size.private_mb()) after it."""
+    """_call() in a pool's worker, with the worker's peak of its own memory (pool_size.worker_peak_mb()) after it."""
     from bake.shared import pool_size
-    return _call(task), pool_size.private_mb()
+    return _call(task), pool_size.worker_peak_mb()
 
 
 KEPT_TASKS = (frame_prep, plan_part, tiles_task, openings_task, rooms_part, grown_task, secret_task)

@@ -30,9 +30,11 @@ import os
 import re
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 KEPT = 5
+YOUNG_S = 60
 MARGIN = 1.15
 RUN = re.compile(r"^\S+ .*\bcode=0 peak=(?P<peak>\d+)\b.* cmd=(?P<cmd>.*)$")
 
@@ -135,12 +137,21 @@ def read_charge(path: Path) -> tuple[int, float] | None:
     except OSError:
         return None
     except ValueError:
-        pass
+        if young(path):
+            return None
     else:
         if start_time(pid) == started:
             return pid, amount
     path.unlink(missing_ok=True)
     return None
+
+
+def young(path: Path) -> bool:
+    """Whether `path` was written less than YOUNG_S ago (a charge being written is left alone)."""
+    try:
+        return time.time() - path.stat().st_mtime < YOUNG_S
+    except OSError:
+        return True
 
 
 def holders(folder: str, slots: list[str], default_gb: float) -> list[tuple[float, float]]:

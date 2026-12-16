@@ -58,6 +58,7 @@ done
 (( run == 0 )) || [[ -f "$map/map.txt" ]] || { echo "release.sh: no map at $map (map.conf, --map)" >&2; exit 5; }
 trial=0
 if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; then trial=1 push=0; fi
+(( trial )) || export BAKE_POOL_PEAKS="$(git rev-parse --path-format=absolute --git-common-dir)/bake-pools/worker-peaks.json"
 (( verify || trial )) || { echo "release.sh: --no-verify is for a trial (--out=DIR); a release always verifies" >&2; exit 5; }
 [[ -z "$manual" ]] || [[ -n "$resume" && -n "$from" ]] || { echo "release.sh: --manual goes with --resume=DIR --from=TAG" >&2; exit 5; }
 [[ -z "$from" || -n "$resume" ]] || { echo "release.sh: --from=TAG goes with --resume=DIR" >&2; exit 5; }

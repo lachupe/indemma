@@ -30,9 +30,9 @@ MACHINERY = {
         "_start_time", "arda_pulled", "downloads", "has_arda", "has_store_repo", "main", "scratch_dir", "sibling_checkout", "sweep_dead_scratch",
         "user_config", "write_json")},
     "bake/shared/pool_size.py": {name: "the pool's memory rule: free memory, a worker's own and the measured peaks; no output follows them"
-                                 for name in ("mem_available_mb", "private_mb", "_peaks", "note_peak", "godots_owed_mb")},
+                                 for name in ("mem_available_mb", "worker_peak_mb", "_peaks", "note_peak", "godots_owed_mb")},
     "tools/lib/slot_charge.py": {name: "godot_slot.sh's ledger: its charges, records and the running holders' memory" for name in (
-        "load", "update", "start_time", "largest_rss_gb", "holders", "live", "available_gb", "main")},
+        "load", "update", "start_time", "largest_rss_gb", "holders", "live", "young", "available_gb", "main")},
     "bake/shared/reads.py": {name: "the recorder itself: its frames are nobody's, the frame beyond decides" for name in (
         "Recording._take_spool", "Recording.add", "Recording.adopt", "Recording.reads", "_append", "_imports_from",
         "digest", "file_sha", "fingerprint")},
@@ -119,7 +119,7 @@ class WhoseRead(unittest.TestCase):
 
         @code_ran.memo()
         def measure():
-            return pool_size.mem_available_mb(), pool_size.private_mb()
+            return pool_size.mem_available_mb(), pool_size.worker_peak_mb()
 
         with code_ran.step("resources") as run:
             _value, files, _code = call_cache.recorded(measure)

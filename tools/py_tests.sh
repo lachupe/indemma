@@ -8,7 +8,6 @@ unset INDEMMA_MACHINE INDEMMA_SESSIONS_DIR CODEX_THREAD_ID CODEX_SESSION_ID CLAU
 (( $# >= 1 )) || { echo "usage: tools/py_tests.sh OUT MODULE..." >&2; exit 5; }
 out="$1"; shift
 mkdir -p "$out" || exit 5
-export BAKE_POOL_PEAKS="$(cd "$out" && pwd)/pool-peaks.json"
 rm -f "$out/times.txt" "$out/failed.txt" "$out/killed.txt" "$out/reused.txt" "$out"/test_*.py.log "$out/python.log"
 modules=()
 for argument in "$@"; do

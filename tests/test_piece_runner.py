@@ -188,6 +188,11 @@ class Runner(unittest.TestCase):
             self.assertEqual(pool_size.workers_for("people"), 1)
             pool_size.note_peak("people", 100)
             self.assertEqual(pool_size.workers_for("people"), 1, "a smaller run never lowers the charge")
+            pool_size.note_peak("pmap", 10)
+            self.assertEqual(pool_size.worker_mb("pmap"), pool_size.FLOOR_MB["pmap"], "a measurement never charges less than the floor")
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.RECORD_ENV: ""}):
+            pool_size.note_peak("unnamed_record_case", 5000)
+            self.assertEqual(pool_size.worker_mb("unnamed_record_case"), pool_size.DEFAULT_MB, "no record named: floors alone, nothing kept")
         with mock.patch.dict(os.environ, {pool_size.ENV: "12"}):
             self.assertEqual(pool_size.workers_for("x"), 12)
 
@@ -208,6 +213,26 @@ class Runner(unittest.TestCase):
         self.assertEqual(alone, 8)
         self.assertLess(beside, alone)
         self.assertEqual(beside, 4)
+
+    def test_a_worker_s_peak_counts_what_it_freed(self):
+        before = pool_size.worker_peak_mb()
+        block = bytearray(256 * 1024 * 1024)
+        block[::4096] = b"x" * len(block[::4096])
+        del block
+        self.assertGreaterEqual(pool_size.worker_peak_mb(), before + 200)
+
+    def test_a_charge_being_written_is_not_swept(self):
+        sys.path.insert(0, ROOT)
+        from pathlib import Path
+        from tools.lib import slot_charge
+        with tempfile.TemporaryDirectory() as folder:
+            half = Path(folder, "charge.0")
+            half.write_text("123", encoding="ascii")
+            self.assertEqual(slot_charge.live(folder), [(0.0, 0.0)])
+            self.assertTrue(half.exists())
+            os.utime(half, (0, 0))
+            slot_charge.live(folder)
+            self.assertFalse(half.exists())
 
     def test_every_pool_is_held_to_the_memory_rule(self):
         with mock.patch.object(piece_runner, "workers_for", return_value=1) as rule:

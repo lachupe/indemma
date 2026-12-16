@@ -130,7 +130,7 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
         if outcome[0] == "solved":
             outcome = outcome[:3] + (None,) + outcome[4:]
         from bake.shared import pool_size
-        outcome += (time.time() - began, pool_size.private_mb())
+        outcome += (time.time() - began, pool_size.worker_peak_mb())
         try:
             conn.send(outcome)
         except Exception as e:                      # a result that cannot be sent: the parent stops the stage

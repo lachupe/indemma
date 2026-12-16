@@ -2,13 +2,14 @@
 start, in_order), the planes tiles and the cave shell.
 
 workers_for(step): the processes wanted (BAKE_PIECE_WORKERS in the environment, else BAKE_JOBS of machine.conf, all cores by default),
-capped by memory: MemAvailable less the reserve (PLAYER_RESERVE_GB of machine.conf with RESERVE_MB for the system beside it) and less the
-growth the running Godots were promised (godot_slot.sh's ledger, <git common dir>/godot-slots or GODOT_SLOT_DIR: each live charge less what
-its command holds now, tools/lib/slot_charge.py owed()), over the step's worker charge. The charge is the most a worker of the step was ever measured to take (its private memory, the pages it wrote: the state
-inherited by the fork is shared), with MARGIN, kept per step in <git common dir>/bake-pools/peaks.json (BAKE_POOL_PEAKS in the environment
-names another record: tools/py_tests.sh gives a test run its own, so a test's small pools never charge a bake); DEFAULT_MB for a step never
-measured on this machine. The pool's parent notes each run's peak (note_peak()). The rule moves the count only: a pool's values are the same bytes for
-any count (FEAT.107), so it decides none of the bake's output (bake/folders.json `runner`).
+capped by memory: MemAvailable less the reserve, over the step's worker charge. The reserve is the larger of GODOT_SLOT_GB (room for a
+Godot started beside the pool) and PLAYER_RESERVE_GB with RESERVE_MB for the system, plus the growth the running Godots were promised
+(godot_slot.sh's ledger, <git common dir>/godot-slots or GODOT_SLOT_DIR: each live charge less what its command holds now,
+tools/lib/slot_charge.py owed()). The charge is the step's floor (FLOOR_MB, else DEFAULT_MB) or, where larger, the most a worker of the step
+was measured to take, with MARGIN: a measurement only ever lowers the count. Measurements are read and kept only where BAKE_POOL_PEAKS names
+the record (a release bake, bake/release.sh); a test, a trial or a single step sizes by the floors alone. A worker's peak is its high-water
+mark of its own pages (worker_peak_mb()). The rule moves the count only: a pool's values are the same bytes for any count (FEAT.107), so
+it decides none of the bake's output (bake/folders.json `runner`).
 """
 from __future__ import annotations
 
@@ -20,15 +21,23 @@ import tempfile
 
 from bake.shared import paths
 
+FLOOR_MB = {
+    "side_first": 400,
+    "side_laid": 400,
+    "frame_land": 300,
+    "frame_storeys": 600,
+    "people": 200,
+    "pmap": 1000,
+    "rooms": 200,
+    "edges": 1700,
+}
 DEFAULT_MB = 1700
 MARGIN = 1.15
 RESERVE_MB = 3000
+GODOT_SLOT_GB = 8
 ENV = "BAKE_PIECE_WORKERS"
 RECORD_ENV = "BAKE_POOL_PEAKS"
-RECORD = os.path.join("bake-pools", "peaks.json")
 SLOTS = "godot-slots"
-
-_RECORD = []
 
 
 def mem_available_mb():
@@ -42,14 +51,17 @@ def mem_available_mb():
     return None
 
 
-def private_mb():
-    """This process's private memory, MB: what a forked worker wrote."""
+def worker_peak_mb():
+    """The most this process held of its own pages, MB: its private memory now and what it held at its resident high-water mark beyond
+    what it holds now (VmHWM less VmRSS: pages it freed since)."""
     try:
         with open("/proc/self/smaps_rollup") as f:
-            kb = sum(int(line.split()[1]) for line in f if line.startswith(("Private_Clean:", "Private_Dirty:")))
-        return kb // 1024
-    except OSError:
+            private = sum(int(line.split()[1]) for line in f if line.startswith(("Private_Clean:", "Private_Dirty:")))
+        with open("/proc/self/status") as f:
+            status = {line.split(":")[0]: int(line.split()[1]) for line in f if line.startswith(("VmHWM:", "VmRSS:"))}
+    except (OSError, ValueError, IndexError):
         return 0
+    return (private + max(0, status.get("VmHWM", 0) - status.get("VmRSS", 0))) // 1024
 
 
 def jobs():
@@ -59,13 +71,16 @@ def jobs():
     return max(1, int(value)) if value.isdigit() else (os.cpu_count() or 1)
 
 
-def reserve_mb():
-    """What a pool leaves free, MB: PLAYER_RESERVE_GB of machine.conf (as godot_slot.sh leaves it for the player) and RESERVE_MB."""
+def _gb(key, default):
     try:
-        player = float(paths.machine("PLAYER_RESERVE_GB", "") or 0)
+        return float(paths.machine(key, "") or default)
     except ValueError:
-        player = 0.0
-    return RESERVE_MB + int(player * 1024)
+        return float(default)
+
+
+def reserve_mb():
+    """What a pool leaves free beside the Godots' owed growth, MB: GODOT_SLOT_GB, or PLAYER_RESERVE_GB and RESERVE_MB where larger."""
+    return max(int(_gb("GODOT_SLOT_GB", GODOT_SLOT_GB) * 1024), int(_gb("PLAYER_RESERVE_GB", 0) * 1024) + RESERVE_MB)
 
 
 def slot_dir():
@@ -87,14 +102,8 @@ def godots_owed_mb():
 
 
 def record_path():
-    """BAKE_POOL_PEAKS, else <git common dir>/bake-pools/peaks.json, '' outside git (the common dir asked once a process)."""
-    named = os.environ.get(RECORD_ENV, "")
-    if named:
-        return named
-    if not _RECORD:
-        common = paths.common_dir()
-        _RECORD.append(os.path.join(common, RECORD) if common else "")
-    return _RECORD[0]
+    """The record of measured worker peaks: BAKE_POOL_PEAKS, '' when none is named."""
+    return os.environ.get(RECORD_ENV, "")
 
 
 def _peaks(record):
@@ -107,15 +116,16 @@ def _peaks(record):
 
 
 def worker_mb(step):
-    """What one worker of `step` is charged, MB: the most it was ever measured to take, with MARGIN; DEFAULT_MB where never measured. The most
-    ever, not the last run's: a test's pool of the same step on a small map must not lower a real bake's charge."""
+    """What one worker of `step` is charged, MB: its floor, or the most it was measured to take with MARGIN where that is more."""
+    floor = FLOOR_MB.get(step, DEFAULT_MB)
     record = record_path()
     peak = _peaks(record).get(step) if record else None
-    return int(math.ceil(peak * MARGIN)) if peak else DEFAULT_MB
+    return max(floor, int(math.ceil(peak * MARGIN))) if peak else floor
 
 
 def note_peak(step, peak_mb):
-    """Keeps a pool's measured worker peak for `step` where it is the largest yet (the pool's parent, after the pool)."""
+    """Keeps a pool's measured worker peak for `step` where it is the largest yet (the pool's parent, after the pool), in the named record
+    only."""
     record = record_path()
     if not record or peak_mb <= 0:
         return

@@ -473,7 +473,7 @@ attempt() {
     micros
     echo "$now" > "$dir/last-start"
     if (( ! exclusive )); then
-      for i in "${!held[@]}"; do echo "$$ $(born $$) $charge_gb" > "$dir/charge.$i"; done
+      for i in "${!held[@]}"; do echo "$$ $(born $$) $charge_gb" > "$dir/.charge.$i.$$" && mv -f "$dir/.charge.$i.$$" "$dir/charge.$i"; done
     fi
   elif (( ! exclusive || ! inside )); then
     release
