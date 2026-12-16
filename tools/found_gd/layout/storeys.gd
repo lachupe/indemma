@@ -342,7 +342,9 @@ static func place_vertical(layout: MapLayout, record: Dictionary, ways: Dictiona
 		record["display"] = SpaceSchema.said_display(entry)
 		record["display_by"] = "hand"
 	else:
-		record["display"] = LayoutPlacement.auto_display(best, RuleSettings.of(layout).miniature_floor, true, LayoutPlacement.laid_storeys(record))
+		var shown: String = LayoutPlacement.auto_display(best, RuleSettings.of(layout).miniature_floor, true, LayoutPlacement.laid_storeys(record),
+				LayoutPlacement.in_instance(layout, record))
+		record["display"] = "portal" if shown == "portal" or (shown == LayoutPlacement.OVER_STOREYS and not entry.has("scale")) else "miniature"
 		record["display_by"] = "fit over its front room" if way == "up" else "fit under its front room"
 		if record["display"] == "miniature" and LayoutPlacement.stacked(layout, record):
 			record["display"] = "portal"

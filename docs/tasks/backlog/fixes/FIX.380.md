@@ -46,6 +46,16 @@ New contract test; `tools/quick_gate.sh --auto` (layout smokes); on the Arch que
 Coordinator brief 2026-11-07 (from the user's surprise at down exits into miniatures). Memories: small places
 drawn in place; arrows are defects. No code yet.
 
+The user, 2026-12-16, answering this ticket's open questions (ADR 0406):
+> I cannot tell if general rule will make it better or worse. What I see is that miniatures do not work well if they are too small (fornost, possibly hobbiton), if they have exits down (overlaps, issues, defects). But sometimes they DO workd rather well. I do not like writing a general rule right now and changing 200+ places I possibly haven't thought about. But I tend to say - yes, make at least exits down an instance.
+
+> This will not affect existing exits down in instance, will it?
+
+> Once instance shall stay one instance, it is easier to navigate this way. There we have to solve storey rendering instead.
+
+Decided: a squeezed space with ways up or down, or over storeys, is an instance; a space inside an instance stays in it;
+full-size miniatures stay until decided place by place; no automatic move to own cells (ADR 0406).
+
 ## Re-scoped 2026-12-16: audit every miniature that fits at full size (P1)
 
 The user, 2026-12-16: "The miniatures and city kit all together seems to provide a lot of issues." Reports (verbatim): "Why is it marked
@@ -60,27 +70,26 @@ of these (<storage>/ticket-analysis-1216/bree-poc.md section 2).
 
 ## Handoff / resume
 
-Updated: 2026-12-16
+Updated: 2026-12-16 (round 2, after the user's answers and the review)
 Branch: fix/380-miniature-rule-1216
-Implemented: one rule for the auto display, `LayoutPlacement.auto_display()` (bake/layout_py/layout_placement.py, its GD twin
-tools/found_gd/layout/layout_placement.gd), called by `Storeys.place_vertical` and `LayoutPlacement.place` (the old inline
-`"miniature" if ... >= miniature_floor` and the small building's `>= inside_floor` are gone and forbidden in facts.json row
-`space.auto_display`). Full fit is drawn in place at full size; below full fit a space entered up or down, or laid over more
-than one storey, is an instance; a miniature only for a level space of one storey that must squeeze; a squeezed miniature
-whose rooms stand free on their own cells beside the front room goes onto them at full size (`place_in_own_cells`); hand
-displays, scales and footprints win. ADRs 0023 and 0044 followed; none reversed.
-Counts (the bake's layout over the map seed, 1424 spaces; before -> after): auto miniatures up/down squeezed 12 -> 1 (a hand
-scale), level over storeys squeezed 20 -> 0, level one storey squeezed 90 -> 90, full fit 376 -> 376 (276 up/down, 100
-level); all miniatures 550 -> 519, portals 685 -> 716. 31 spaces change display, all miniature -> portal: 11 up/down,
-20 level (13 small buildings, among them 102652 An Elegant Kitchen and 101581 Entering a Damp Chamber).
-Audit: 91 level miniatures have their rooms free at full size at their own cells: 84 already full size in place, 6 hand
-(kept, candidates for a hand change), 1 refused (blackened-walls: outside its parent miniature). List with a verdict per
-space, the change table and the found refresh: <storage>/ticket-analysis-1216/miniature-380.md.
-Found refresh: 25 of the 31 are top-level in found.json bake.spaces (display and front portal display to portal), 6 nested;
-57 rooms in bake.realised to drop; fronts keep their spot; coordinator's arrow census before/after still owed.
-Validation: tests/test_auto_display.py (rows, a laid-map check), tests/auto_display_smoke.gd (GD parity), quick_gate.
-Next action: coordinator: found refresh + arrow census in the next baking batch; the user or Fable: open questions below.
-Blockers / unverified: (1) ADR 0044 says underground places are instances; 185 down caves and 29 down houses at full fit
-stay full-size miniatures under their front room by the full-fit rule; (2) full-fit spaces are still `miniature` records at
-scale 1 ("Why is it marked as a miniature btw? all 3 rooms are full size"): making them world rooms is a data-contract
-change of its own.
+Implemented: `LayoutPlacement.auto_display(scale, floor, vertical, storeys, inside_instance)` (bake/layout_py/layout_placement.py,
+GD twin tools/found_gd/layout/layout_placement.gd), called once by `Storeys.place_vertical` and once by `LayoutPlacement.place`.
+Full fit is unchanged; a space squeezed below full fit that is entered up or down, or laid over more than one storey, is an
+instance unless it stands inside an instance or a hand states its footprint or scale; a miniature otherwise as before. The old
+inline `"miniature" if ... >= miniature_floor` and `>= inside_floor` are gone and forbidden (facts.json `space.auto_display`).
+The automatic own-cells step of round 1 is removed. ADR 0406 (revises 0044 in part).
+Counts (bake layout over the map seed, 1424 spaces; before -> after): auto miniatures up/down squeezed 12 -> 1 (a hand scale),
+level over storeys squeezed 20 -> 1 (space:entrance-hall, inside the instance bree), level one storey squeezed 90 -> 90, full fit
+376 -> 376; all miniatures 550 -> 520, portals 685 -> 715. 30 spaces change display, all miniature -> portal: 11 up/down,
+19 level (13 small buildings, among them 102652 An Elegant Kitchen and 101581 Entering a Damp Chamber); none inside an instance.
+Audit: 91 level miniatures have their rooms free at full size at their own cells: 84 full size in place, 6 hand, 1 auto
+(blackened-walls) kept; list with a verdict per space, the change table and the found refresh:
+<storage>/ticket-analysis-1216/miniature-380.md.
+Found refresh: 25 of the 30 are top-level in found.json bake.spaces (display and front portal display to portal), 5 nested in
+miniatures or hidden spaces; 57 rooms in bake.realised to drop; fronts keep their spot; arrows and ways-in census is the
+coordinator's after the bake.
+Validation: tests/test_auto_display.py (rows, instance never split, laid-map checks incl. hand footprint/scale not overruled),
+tests/auto_display_smoke.gd (GD parity), quick_gate.
+Next action: coordinator: land in a baking batch, found refresh, arrow census.
+Blockers / unverified: full-size miniatures (185 down caves, 29 down houses, 100 level) wait for the user place by place;
+too-small miniatures (Fornost, Hobbiton) and storey rendering inside instances are open.

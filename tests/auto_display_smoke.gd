@@ -11,7 +11,7 @@ func run() -> void:
 	var rows: Array = (JsonFile.read(FIXTURE) as Dictionary).get("rows", [])
 	check(not rows.is_empty(), "The fixture has rows")
 	for row: Dictionary in rows:
-		check_eq(LayoutPlacement.auto_display(float(row["scale"]), float(row["floor"]), bool(row["vertical"]), int(row["storeys"])),
+		check_eq(LayoutPlacement.auto_display(float(row["scale"]), float(row["floor"]), bool(row["vertical"]), int(row["storeys"]), bool(row["in_instance"])),
 				str(row["display"]), str(row["case"]))
 	var record: Dictionary = {"box": {"low": Vector3i(3, -4, -2), "high": Vector3i(5, -4, 0)}}
 	check_eq(LayoutPlacement.laid_storeys(record), 3, "The storeys of a laid box")

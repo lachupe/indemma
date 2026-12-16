@@ -274,18 +274,17 @@ part is `MapLayout.apply_spaces(section, rules, positions)`:
 **The fit and the display** (`LayoutPlacement.place()`): the fit grows a rectangle of free cells out from the anchor's
 side (a cell the space's own rooms left counts as free; a room or a footprint of the parent does not) and keeps the one
 giving the largest scale, capped at 1. Then, unless a hand states `display`, one rule decides
-(`LayoutPlacement.auto_display()`, FIX.380, ADRs 0023 and 0044; a space entered up or down is fitted over or under its
+(`LayoutPlacement.auto_display()`, FIX.380, ADRs 0023, 0044 and 0406; a space entered up or down is fitted over or under its
 anchor by `Storeys.place_vertical()` and takes the same rule):
 
 - a space whose rooms fit at full size (scale 1) is drawn in place at full size;
-- below full fit, a space entered up or down, or laid over more than one storey, is a **portal**, never a miniature;
+- below full fit, a space entered up or down, or laid over more than one storey, is a **portal**, never a miniature,
+  unless it stands inside a portal: one instance stays one instance (ADR 0406), and a hand's footprint or scale keeps it;
 - below full fit, a level space of one storey at a scale of at least `miniature_floor` (0.25) is a **miniature**, stretched
   up to `max_stretch` (2) along its longer side to fill its footprint, unless a hand gave the scale; otherwise a
   **portal**;
 - with no free cell beyond the side, a building of one storey and at most `inside_rooms` (6) rooms at `inside_floor`
   (0.2) or more is a miniature standing inside the anchor room against that side;
-- a miniature the rule squeezed whose rooms stand free on their own MMapper cells beside the anchor is drawn there at
-  full size instead (`place_in_own_cells()`, footprint `own cells`), as a hand's `own` asks;
 - a tower stays a tower model; a delving (mostly under rock) is drawn as its mouth; a place found behind doors is an
   instance;
 - but a delving or a place behind a door whose rooms fit at full size in at most `model_cells` by `model_cells` (2)
