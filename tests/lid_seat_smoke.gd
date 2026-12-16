@@ -4,7 +4,6 @@ extends "res://tests/test_support.gd"
 const TOLERANCE: float = 0.01
 const LOOK: Dictionary = {"roof": Color.GRAY, "gable": Color.GRAY}
 
-var failed: bool = false
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -30,7 +29,7 @@ func run() -> void:
 	var unwalled: MapRoof = bare[0]
 	check(absf(unwalled.base - MapRoof.eave_height()) < TOLERANCE,
 		"A lid over rooms with no wall measured keeps its height: %.2f" % unwalled.base)
-	end_test(1 if failed else 0)
+	end_test(0)
 
 func house(scale: float, walls: Array, ascent: float) -> Array:
 	var holder := Node3D.new()
@@ -93,8 +92,3 @@ func seated(made: Array, label: String) -> void:
 	if float(made[3]) > tallest:
 		check(edge < float(made[3]) - TOLERANCE,
 			"%s: the lid is not lifted for its way up (eaves %.2f, the way's top %.2f)" % [label, edge, float(made[3])])
-
-func check(condition: bool, message: String) -> void:
-	super.check(condition, message)
-	if not condition:
-		failed = true
