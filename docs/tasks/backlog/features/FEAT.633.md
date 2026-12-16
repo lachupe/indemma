@@ -164,3 +164,13 @@ The block lab (stages 0-3) touches no map and can start.
 - Findings: the roof builder overhangs 0.5 to 0.8 past its walls, so neighbours stand 2 apart and no pair is a party wall yet (needs the roof seat, L7).
   The 0.19 closet of H4 is spec data only (`House.thin`): the lab refuses a room thinner than a wall (Q4). The placeholder lots carry no fixture.
 - Tests: `tests/test_lab_town.py` (14).
+
+### Slice 7 — the lab town scene, no bake (2026-12-17, branch feat/633-lab-scene)
+
+- The user: "We have to do a full lab then. I want to see it work in all conditions first." The scene draws the planner's town straight from `python3 -m tools.house_lab dump --town [--out FILE]` (`tools/house_lab/town_dump.py`: every house's solids, markers, sockets, door foot and frame, streets, lots, rings, props, camp; lots without a fixture carry their guild design). No bake, no map.
+- One reader and drawer for the dump: `tools/lib/house_lab_draw.gd` (colours, `fill`, `build_ground`, `house_nodes`, `draw_role`, `silhouette`, `scaled`). The headless view and the scene both use it; there is no second parser.
+- Open the scene: `./run.sh --path . tools/house_lab/town_lab.tscn` on a machine with a screen (or open `tools/house_lab/town_lab.tscn` in the editor and run it). It makes its own dump through python (`user://house_lab_town.json`); `-- --town-dump=FILE` uses a given one. Keys are on screen: LMB orbit, RMB/MMB pan, wheel zoom, Tab next house, F frame house, T frame town, R roofs off, X section, C clean/debug, Z far/near scale, 1/2/3 role of the chosen house (instance entrance, miniature, placeholder); the list on the left jumps to a house.
+- Scale mode (Z): only outer-world houses (street off the town streets: khuzur, far-entrance, far-lot) shrink, as one transform about the door foot, factor 0.35; near restores the stored transform exactly. Town houses in the lab's streets never shrink. Role switch keeps the silhouette box (the solid roles' box); placeholder draws exactly that box.
+- View: `tools/house_lab_view.gd -- --town=auto|FILE --views=town-top,town-street,town-corner,h7-street,h11-overhead [--role=h10:instance_entrance] [--factor=0.35] [--roof=off] [--section] [--clean]` (any VIEWS name after `town-` or a house key). Needs `tools/headless_gpu_run.sh`; not run here (captures paused).
+- Tests: `tests/house_lab_town_smoke.gd` (every house a node, ten near-far-near cycles exact, role box), `tests/test_lab_town_dump.py` (5).
+- Departures: houses are drawn flat; the planner gives the slope street and the slope fixtures a ground tilt only in the single-house view, so the slope street is a flat plate here. The town scene has no screen proof yet.
