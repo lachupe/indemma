@@ -245,6 +245,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0044 — Every underground place is an Instance; prefer Instances over Miniatures; one-way exits keep their look](0044-underground-places-are-instances.md) · accepted · instances, miniatures, exits
 - [0046 — Instance entrances are first-class: research each one and let the bake embed it in the world](0046-instances-are-first-class.md) · accepted · instances, entrances, bake
 - [0059 — Hidden culverts and burrows may be crawl-size](0059-crawl-size-culverts.md) · accepted · entrances, instances
+- [0401 — A cave mouth with free land beyond gets a proper entrance; on flat land the small rock grows](0401-a-cave-mouth-with-free-land-beyond-gets-a-proper-entrance-on-flat-land.md) · accepted · caves, entrances, land
+- [0402 — A facade is a finish of the wall that owns its stretch, never a separate layer](0402-a-facade-is-a-finish-of-the-wall-that-owns-its-stretch-never-a-separat.md) · accepted · walls, houses, town, kits
 - [0079 — Building doors are modelled shut and cut into real leaves; leaves swing outward](0079-building-doors-shut-leaves-outward.md) · accepted · doors, models, houses
 - [0081 — A death-trap fall is a drop into a cavern; no death trap gets a red plate, city texture or road](0081-deathtrap-hard-override.md) · accepted · deathtraps, rooms, land
 - [0082 — A gate in a mountainside is an entrance with a prominent leaf, not a generated rock block](0082-mountain-gates-are-entrances.md) · accepted · entrances, special-places, models, doors
@@ -281,7 +283,6 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0249 — A cave way under a bridge is a dark opening in the abutment](0249-a-cave-way-under-a-bridge-is-a-dark-opening-in-the-abutment.md) · accepted · caves, entrances, water, bridges
 - [0287 — A default front stair stands the footing margin inside its room's block](0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) · accepted · bake, ways
 - [0303 — A room's look says its door before a fallback kit does](0303-a-room-s-look-says-its-door-before-a-fallback-kit-does.md) · accepted · doors, bake, edges
-- [0401 — A cave mouth with free land beyond gets a proper entrance; on flat land the small rock grows](0401-a-cave-mouth-with-free-land-beyond-gets-a-proper-entrance-on-flat-land.md) · accepted · caves, entrances, land
 
 ## Models, houses and kits
 
@@ -460,13 +461,13 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hand**: 0210, 0232, 0332
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260, 0377
 - **hills**: 0053, 0061
-- **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259, 0382, 0384, 0386
+- **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259, 0382, 0384, 0386, 0402
 - **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0246, 0276, 0301, 0341, 0342, 0344, 0347, 0381, 0393, 0394
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0347, 0359, 0363, 0364
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171, 0334
 - **keys**: 0255
-- **kits**: 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229, 0384, 0386
+- **kits**: 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229, 0384, 0386, 0402
 - **lamps**: 0395
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0281, 0286, 0288, 0322, 0401
 - **land-cover**: 0065, 0067, 0068, 0072, 0076, 0211, 0315, 0339
@@ -540,12 +541,13 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371, 0379, 0400
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323, 0366, 0368, 0388, 0389, 0390, 0391, 0392, 0397, 0398, 0399, 0400
 - **tools**: 0220
+- **town**: 0402
 - **trees**: 0315
 - **tripo**: 0112
 - **ui**: 0011, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0236, 0238, 0246, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333, 0338, 0341, 0342, 0344, 0347, 0359, 0381, 0393
 - **variety**: 0331
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294, 0332, 0370
-- **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234, 0382
+- **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234, 0382, 0402
 - **water**: 0033, 0050, 0099, 0108, 0171, 0249
 - **ways**: 0185, 0228, 0247, 0287, 0327, 0330
