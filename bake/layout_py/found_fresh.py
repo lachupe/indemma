@@ -36,7 +36,7 @@ def authoring_paths():
     found = set(AUTHORING_DIRS) | set(AUTHORING_FILES)
     found.update(manifest.gd_files("tools/found.gd"))
     found.update(manifest.gd_data("tools/found.gd"))
-    found.update(os.path.relpath(path, PROJECT).replace(os.sep, "/") for path in manifest.code_files(*AUTHORING_MODULES))
+    found.update(manifest.module_trigger_paths(*AUTHORING_MODULES))
     return sorted(found)
 
 

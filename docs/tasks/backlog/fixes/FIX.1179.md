@@ -52,6 +52,8 @@ Boundary: this ticket makes Python the one writer of found decisions. found.json
 
 Slice 3 (2026-12-16, Fable re-review of aa74e5e12a: LAND-WITH-NOTES): the run record is written first, so a kill at any replace is answered with "run again" or changed nothing (the test kills at each replace of an accept and a reject); keep gives a token that put-back and drop require, and found_refresh.sh puts back on INT/TERM. R2-3 (the landing's found phase has no put-back after a red) is not this ticket.
 
+Slice 4 (2026-12-16, landing gate red): test_code_one_rule forbids code_files() outside bake/needs.py and bake/shared/manifest.py; the found triggers' import closure is now manifest.module_trigger_paths(), beside NEEDS BAKE's code_trigger_paths().
+
 ## Branch notes 2026-12-16 (branch cleanup)
 
 Branches fix/found-transactional-write and fix/found-trigger-followups (and fix/found-single-owner, contained in the first) are worth landing; none is deleted by this record.
