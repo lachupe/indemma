@@ -18,6 +18,7 @@ const VIEWS: Dictionary[String, Array] = {
 }
 
 var stage: Node3D
+var house: Node3D
 var clean: bool = false
 var roof_off: bool = false
 var section: bool = false
@@ -57,7 +58,7 @@ func run() -> void:
 		root.add_child(stage)
 		var bounds: AABB = build(doc)
 		light()
-		stage.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * factor), foot - foot * factor)
+		house.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * factor), foot - foot * factor)
 		var file: String = "%s/%s-h%d-%s-%s.png" % [out, str(doc["fixture"]), int(doc["heading"]), mode, name]
 		if name == "through":
 			await through(doc, file)
@@ -107,6 +108,8 @@ func through(doc: Dictionary, file: String) -> void:
 func build(doc: Dictionary) -> AABB:
 	var bounds := AABB()
 	var first: bool = true
+	house = Node3D.new()
+	stage.add_child(house)
 	for entry: Variant in doc["placements"] as Array:
 		var p: Dictionary = entry as Dictionary
 		var role: String = str(p["role"])
@@ -122,13 +125,13 @@ func build(doc: Dictionary) -> AABB:
 		node.rotation = Vector3(deg_to_rad(float(p["pitch"])), deg_to_rad(float(p["yaw"])), deg_to_rad(float(p.get("roll", 0.0))))
 		node.position = vec(p["origin"])
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if role in SEE_THROUGH else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		stage.add_child(node)
+		house.add_child(node)
 		var box: AABB = node.global_transform * node.get_aabb()
 		bounds = box if first else bounds.merge(box)
 		first = false
 	if section:
 		var cut: float = bounds.get_center().z
-		for child: Node in stage.get_children():
+		for child: Node in house.get_children():
 			var mesh := child as MeshInstance3D
 			if mesh != null and mesh.position.z > cut:
 				mesh.queue_free()
@@ -197,7 +200,7 @@ func dot(at: Vector3, radius: float, colour: Color) -> void:
 	node.mesh = ball
 	node.material_override = MaterialLibrary.standard(colour)
 	node.position = at
-	stage.add_child(node)
+	house.add_child(node)
 
 
 func bar(at: Vector3, reach: Vector3, colour: Color) -> void:
@@ -206,7 +209,7 @@ func bar(at: Vector3, reach: Vector3, colour: Color) -> void:
 	box.size = Vector3(0.12, 0.12, reach.length())
 	node.mesh = box
 	node.material_override = MaterialLibrary.standard(colour)
-	stage.add_child(node)
+	house.add_child(node)
 	node.look_at_from_position(at + reach * 0.5, at + reach, Vector3.UP if absf(reach.normalized().y) < 0.9 else Vector3.RIGHT)
 
 
