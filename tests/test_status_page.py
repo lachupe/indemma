@@ -631,7 +631,7 @@ class WorkLines(unittest.TestCase):
             self.assertIn(expected, row)
 
     def test_the_ticket_route_answers_through_the_live_source(self):
-        records = [{"id": "FIX.9", "priority": "P1", "status": "open", "title": "FIX.9 — doors", "path": "docs/x.md"}]
+        records = [{"id": "FIX.9", "priority": "P1", "status": "open", "title": "FIX.9 — doors", "path": "docs/tasks/backlog/fixes/FIX.9.md"}]
         source = status_page.Source(collect=lambda: {**board(), "records": records})
         answered = []
         thread = threading.Thread(target=lambda: answered.append(source.ticket_report("FIX.9")), daemon=True)
@@ -640,7 +640,7 @@ class WorkLines(unittest.TestCase):
         self.assertTrue(answered and b"FIX.9" in answered[0])
 
     def test_the_ticket_page_shows_the_record_and_its_board_history(self):
-        records = [{"id": "FIX.9", "priority": "P1", "status": "open", "title": "FIX.9 — doors", "path": "docs/x.md"}]
+        records = [{"id": "FIX.9", "priority": "P1", "status": "open", "title": "FIX.9 — doors", "path": "docs/tasks/backlog/fixes/FIX.9.md"}]
         events = [{"at": "2026-12-09T10:00:00Z", "kind": "stage", "ticket": "FIX.9", "stage": "gate", "name": "Caves"}]
         page = status_page.ticket_page({"records": records, "events": events}, "FIX.9", lambda row: "# FIX.9 <body>").decode()
         for expected in ("FIX.9 — doors", "P1", "gate", "Caves", "# FIX.9 &lt;body&gt;"):
