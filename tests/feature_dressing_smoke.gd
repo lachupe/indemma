@@ -64,7 +64,7 @@ func run() -> void:
 	check_that(feature_batches(off).is_empty(), "Off, 112045 draws no feature dressing")
 	off.free()
 	OS.unset_environment(FeatureDressing.ENV)
-	check_that(TerrainDressing.features_wanted(), "On as shipped: drawn where nothing was chosen")
+	check_that(bool(GraphicsSettings.room_build()["features"]), "On as shipped: drawn where nothing was chosen")
 	for line: String in notes:
 		print(line)
 	print("Feature dressing smoke: " + ("FAILED" if failed else "ok"))

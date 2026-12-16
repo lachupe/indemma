@@ -16,6 +16,9 @@ func deferrable(_plans: RoomPlans) -> bool:
 	return true
 
 func compute(_frozen: bool) -> void:
+	GraphicsWords.with_kit(site.light, made_here)
+
+func made_here() -> void:
 	var made: Dictionary = RoomTiles.dressing_of(catalogue, site.id, site.kit_word(), overlay, DiscoveryPolicy.of(catalogue))
 	stored = not made.is_empty()
 	if not stored:

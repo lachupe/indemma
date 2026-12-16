@@ -33,24 +33,27 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 			var sink: RoomSink = ground.produce()
 			families[GROUND]["emit"] = var_to_bytes(sink.to_emit())
 	if DressingStore.dressed(catalogue, id, ground.dressed):
-		var kit_was: Variant = ProjectSettings.get_setting(GraphicsWords.KIT_SETTING)
 		for kit: String in DressingStore.TREE_KITS:
-			ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, kit)
-			var site: DressingSite = DressingSite.of(catalogue, overlay, id, knowledge, ground.facts, ground.sides_known, kit == "light")
 			var family: String = TREES + kit
-			var site_stamp: String = RoomTileKeys.with_own(site.stamp(), own)
-			families[family] = {"stamp": site_stamp}
-			if str(stored.get(id + "|" + family, "")) != site_stamp:
-				var dumped: Dictionary = DressingStore.dump(site, site.place())
-				families[family]["emit"] = var_to_bytes({"record": var_to_bytes({"models": dumped["models"], "marks": dumped["marks"]}),
-					"rows": dumped["rows"]})
-		ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, kit_was)
+			families[family] = GraphicsWords.with_kit(kit == "light", dressing_family.bind(catalogue, overlay, id, knowledge, ground, own,
+				str(stored.get(id + "|" + family, "")), kit == "light"))
 	if families.is_empty():
 		return {}
 	var layout: MapLayout = catalogue.layout
 	var cell: Vector3i = layout.cell_of(id)
 	return {"id": id, "frame": String(layout.frame_of(id)), "storey": layout.storey_of(id), "cell": [cell.x, cell.y],
 		"asks": knowledge.take(), "overlay": own, "families": families}
+
+static func dressing_family(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, ground: RoomFloor,
+		own: PackedByteArray, stored_stamp: String, kit_light: bool) -> Dictionary:
+	var site: DressingSite = DressingSite.of(catalogue, overlay, id, knowledge, ground.facts, ground.sides_known, kit_light)
+	var site_stamp: String = RoomTileKeys.with_own(site.stamp(), own)
+	var family: Dictionary = {"stamp": site_stamp}
+	if stored_stamp != site_stamp:
+		var dumped: Dictionary = DressingStore.dump(site, site.place())
+		family["emit"] = var_to_bytes({"record": var_to_bytes({"models": dumped["models"], "marks": dumped["marks"]}),
+			"rows": dumped["rows"]})
+	return family
 
 static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor = null) -> Dictionary:
 	if overlay == null:

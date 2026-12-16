@@ -2,10 +2,13 @@ class_name ModelSet
 extends RefCounted
 
 static func entry(piece: String) -> Dictionary:
+	return entry_in(piece, GraphicsWords.light())
+
+static func entry_in(piece: String, kit_light: bool) -> Dictionary:
 	var models: Dictionary = PropNames.RULES.data["model_set"]
 	var replaced: Dictionary = models["replaced"]
 	var name: String = replaced.get(piece, piece)
-	if GraphicsWords.light():
+	if kit_light:
 		var light_of: Dictionary = models["light_of"]
 		if light_of.has(name) and NatureKit.imported_pieces().has(light_of[name]):
 			name = light_of[name]

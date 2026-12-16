@@ -483,6 +483,18 @@ func rings_of(rooms: Array[String]) -> Dictionary[String, float]:
 		rings[room] = 0.0 if room == current else maxf(apart.x, apart.y)
 	return rings
 
+var _build_seen: Dictionary = {}
+
+func follow_build() -> void:
+	var build: Dictionary = GraphicsSettings.room_build()
+	if build == _build_seen:
+		return
+	var first: bool = _build_seen.is_empty()
+	_build_seen = build
+	NatureMeshes.follow_kit(str(build["trees"]))
+	if not first and catalogue != null:
+		reload_visuals(true)
+
 func follow_reach() -> void:
 	if _radius_set > 0 or catalogue == null or current.is_empty() or radius == _radius_seen:
 		return
@@ -531,6 +543,7 @@ func stream(delta: float) -> void:
 	budget.begin_frame(frame_mode(stepped), not stepped and reach_preload.standing_still(Time.get_ticks_msec()), nearby_count)
 	if budget.play_turn.is_valid():
 		KitLoad.poll()
+	follow_build()
 	if budget.yield_scenery():
 		if horizon.building:
 			budget.take(DISTANT, PRIORITY_DISTANT)
@@ -906,7 +919,7 @@ func stamp() -> Dictionary:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	return {"catalogue": catalogue.get_instance_id(), "overlay": overlay.get_instance_id() if overlay != null else 0,
 		"version": catalogue.layout.version, "origin": origin, "revision": policy.map_revision, "enabled": policy.enabled,
-		"grid": grid_mode}
+		"grid": grid_mode, "build": GraphicsSettings.room_build()}
 
 func put_away(same_frame: bool = false) -> void:
 	if views.is_empty() and roofing.roofs.is_empty() and local_spaces.space_roots.is_empty() and masses.is_empty() and resting_pool.resting.is_empty():
@@ -1129,7 +1142,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 		cache.drop_all()
 		return false
 	if was.get("overlay") != now["overlay"] or was.get("version") != now["version"] or was.get("enabled") != now["enabled"] \
-			or int(was.get("revision", -1)) < policy.configured_at:
+			or was.get("build") != now["build"] or int(was.get("revision", -1)) < policy.configured_at:
 		cache.discard(entry)
 		return false
 	if not shares_room(entry, wanted):

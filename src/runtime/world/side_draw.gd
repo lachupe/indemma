@@ -202,12 +202,12 @@ static func span_in(table: SidePieces, key: Vector4i) -> Vector2i:
 	return table.frame_tiles.get(key, Vector2i.ZERO)
 
 func follow_trees() -> void:
-	var trees: String = GraphicsSettings.live_tree_kit() + "|" + OS.get_environment(NatureKit.TREE_TRIAL_ENV)
+	var kit: String = str(GraphicsSettings.room_build()["trees"])
+	var trees: String = kit + "|" + OS.get_environment(NatureKit.TREE_TRIAL_ENV)
 	trees += "|" + OS.get_environment(MODEL_TRIAL_ENV)
 	if trees == _trees_seen:
 		return
-	if _trees_seen != "-" and trees.get_slice("|", 0) != _trees_seen.get_slice("|", 0):
-		NatureMeshes.forget_made()
+	NatureMeshes.follow_kit(kit)
 	_trees_seen = trees
 	_looks = NatureKit.trial_looks().duplicate(true)
 	_looks.make_read_only()

@@ -10,6 +10,11 @@ verification: {"scenario": "After switching Trees light to full mid-game the roo
 topic_plan: "self"
 fast_check: "Headless smoke: build a fixture room with Trees light, switch to full, step the window: the room's dressing names the full models and MapWindow.stamp() differs; a cached frame of the other kit is discarded"
 deep_check: "Off-screen capture of 6321 on the Full preset after a light start, request camera, beside the request picture"
+implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
+stage: "fixing"
+branch: "fix/1201-tree-kit-1216"
+stage_note: "implementing all four parts"
+assignment: {"session": "f0ffa217-da62-406a-9669-09db27bf1a09", "machine": "archalpha", "started": "2026-12-16T22:18:42Z"}
 ---
 
 # FIX.1201 — Full trees chosen mid-game: the rooms already drawn (and cached) keep the light low-poly trees
@@ -45,13 +50,17 @@ tree_kit` finds no row today.
 
 ## Validation
 
-Fast: a headless scenario smoke on a small fixture: build a room with Trees = light, change the setting, step the window;
-the room's dressing pieces are the full models and MapWindow.stamp() differs between the kits (a cached frame of the other
-kit is discarded by show_frame()). Contract check: GraphicsWords.light() / the tree_kit setting read only by its owner.
+Named checks: tests/tree_kit_switch_smoke.gd (map tier: on the shipped map, room 6321 started light draws the light
+models; Trees set to full in the room, the full models; set to light while away in 117610 and back, the light models
+again; a batch judged by its triangles against both models), tests/renderer_choice_smoke.gd (the start note names the
+settings in force), tests/feature_dressing_smoke.gd (land features read through GraphicsSettings.room_build()),
+tests/test_fact_owners.py (the `room.build_kit` row's forbids: no other reader or writer of the Trees setting, the
+model lookup's kit or the land features choice).
 Capture rooms: 6321
 
-Deep: an off-screen capture of 6321 on the Full preset after a light start (the request's camera: heading 321.6, looking
-down 14.6, fov 40) beside the request picture.
+Deep: an off-screen capture of 6321 at the request's camera (pose 5350.09:11.79:632.85, heading 321.6, looking down
+14.6) with Trees light, then full mid-run, then light again (capture console `#graphics tree_kit ...`), beside the request
+picture.
 
 ## Decisions and evidence
 
