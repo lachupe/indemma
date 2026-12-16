@@ -6,7 +6,7 @@ const KINDS: Array[int] = [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_
 	RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE,
 	RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION]
 const FEATURES: PackedStringArray = ["none", "ssao", "ssr", "ssil", "sdfgi", "glow", "volumetric_fog", "msaa2", "msaa4",
-	"taa", "fxaa", "fsr2", "debanding", "shadow_atlas_16", "shadows_off"]
+	"taa", "fxaa", "debanding", "shadow_atlas_16", "shadows_off"]
 
 var label: String = "run"
 var environment: Environment
@@ -71,8 +71,6 @@ func toggle(feature: String, on: bool) -> void:
 			view.use_taa = on
 		"fxaa":
 			view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if on else Viewport.SCREEN_SPACE_AA_DISABLED
-		"fsr2":
-			view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if on else Viewport.SCALING_3D_MODE_BILINEAR
 		"debanding":
 			view.use_debanding = on
 		"shadow_atlas_16":
@@ -80,6 +78,30 @@ func toggle(feature: String, on: bool) -> void:
 		"shadows_off":
 			sun.shadow_enabled = not on
 			omni.shadow_enabled = not on
+
+
+func seen_by_view(feature: String, blind: bool = false) -> void:
+	var view := SubViewport.new()
+	view.size = Vector2i(128, 128)
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(view)
+	var eye := Camera3D.new()
+	var own := environment.duplicate() as Environment
+	match feature:
+		"ssao":
+			own.ssao_enabled = true
+		"ssr":
+			own.ssr_enabled = true
+		"ssil":
+			own.ssil_enabled = true
+		"sdfgi":
+			own.sdfgi_enabled = true
+	eye.environment = own
+	if blind:
+		eye.cull_mask = 0
+	view.add_child(eye)
+	eye.look_at_from_position(Vector3(0.0, 14.0, 24.0), Vector3.ZERO, Vector3.UP)
+	eye.current = true
 
 
 func pieces(world: Node3D, materials: Array[Material], offset: float) -> void:
@@ -97,14 +119,15 @@ func pieces(world: Node3D, materials: Array[Material], offset: float) -> void:
 func run() -> void:
 	label = HeadlessWorld.argument("label", "run")
 	var feature: String = HeadlessWorld.argument("feature", "none")
-	var at_start: bool = HeadlessWorld.argument("at", "play") == "start"
+	var at: String = HeadlessWorld.argument("at", "play")
+	var at_start: bool = at == "start"
 	create_timer(float(HeadlessWorld.argument("limit", "600"))).timeout.connect(func() -> void: quit(2))
 	if not FEATURES.has(feature):
 		print("CHECK %s unknown feature %s; known: %s" % [label, feature, ", ".join(FEATURES)])
 		quit(1)
 		return
 	print("ENV %s method=%s adapter=%s feature=%s at=%s" % [label, RenderingServer.get_current_rendering_method(),
-		RenderingServer.get_video_adapter_name().replace(" ", "_"), feature, "start" if at_start else "play"])
+		RenderingServer.get_video_adapter_name().replace(" ", "_"), feature, at])
 	var world := Node3D.new()
 	root.add_child(world)
 	var holder := WorldEnvironment.new()
@@ -126,10 +149,29 @@ func run() -> void:
 	camera.current = true
 	if at_start:
 		toggle(feature, true)
+	if at == "view":
+		seen_by_view(feature)
 	await settle("empty", 30, 600)
 	var materials: Array[Material] = WarmMaterials.all()
 	pieces(world, materials, 0.0)
 	await settle("pieces", 60, 20000)
+	if at == "late_view" or at == "late_blind":
+		seen_by_view(feature, at == "late_blind")
+		await settle("late_view", 60, 20000)
+	if at == "feature_warm":
+		var warm := FeatureWarm.new()
+		root.add_child(warm)
+		var groups: PackedStringArray = FeatureWarm.groups_of({feature: true})
+		var began: int = Time.get_ticks_msec()
+		warm.begin(groups, environment)
+		var worst: float = 0.0
+		var stamp: int = Time.get_ticks_usec()
+		while warm.running():
+			await process_frame
+			var now: int = Time.get_ticks_usec()
+			worst = maxf(worst, (now - stamp) / 1000.0)
+			stamp = now
+		print("PHASE %s feature_warm ms=%d worst_ms=%.1f" % [label, Time.get_ticks_msec() - began, worst])
 	if not at_start:
 		toggle(feature, true)
 		await settle("feature_on", 60, 20000)
@@ -143,6 +185,5 @@ func run() -> void:
 	pieces(world, fresh, 20.0)
 	await settle("new_pieces", 60, 20000)
 	var total: PackedInt32Array = counts()
-	print("CHECK %s feature=%s at=%s total canvas=%d mesh=%d surface=%d draw=%d specialization=%d" % [label, feature,
-		"start" if at_start else "play", total[0], total[1], total[2], total[3], total[4]])
+	print("CHECK %s feature=%s at=%s total canvas=%d mesh=%d surface=%d draw=%d specialization=%d" % [label, feature, at, total[0], total[1], total[2], total[3], total[4]])
 	quit(0)

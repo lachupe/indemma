@@ -12035,6 +12035,28 @@
    "drawn_check": "tests/test_world_bake.py (Rivers: no step after the cut leaves a river rising)",
    "ticket": "FIX.943",
    "state": "open"
+  },
+  {
+   "id": "render.warm_features",
+   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/feature_warm.gd:FeatureWarm",
+   "record": "user graphics settings: warm_scope",
+   "readers": [
+    "src/runtime/render/graphics_settings.gd",
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/app/startup_watch.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tools/feature_probe.gd --at=feature_warm (a GPU run: a feature compiled by FeatureWarm, then switched on in the main view, compiles nothing more)",
+   "ticket": "PERF.132 (a lighting feature switched on in play compiled 30-90 pipelines in one frame, 8-24 s on the test machine)",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

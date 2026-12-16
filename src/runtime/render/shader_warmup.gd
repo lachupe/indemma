@@ -214,6 +214,7 @@ var stamp_path: String = STAMP
 ## This start was proven warm by its stamp (warm_by()): every kind went to the tail, nothing held the load.
 var warm_start: bool = false
 var let_in_pressed: bool = false
+var feature_groups: PackedStringArray = []
 ## How the shader cache's files are counted, and where the pipeline cache is looked for (the tests give their own).
 var cache_files: Callable = ShaderWarmup.shader_cache_files
 var pipeline_cache_folder: String = PIPELINE_CACHE
@@ -1171,6 +1172,9 @@ func _make_view() -> void:
 	camera.far = 60.0
 	_view.add_child(camera)
 	camera.look_at_from_position(STAGE_AT + Vector3(0.0, 6.0, 10.0), STAGE_AT + Vector3(0.0, 0.0, -3.0), Vector3.UP)
+	if not feature_groups.is_empty():
+		var world: World3D = _view.find_world_3d()
+		camera.environment = FeatureWarm.with_groups(world.environment if world != null else null, feature_groups)
 	camera.current = true
 	_stage_root = Node3D.new()
 	_stage_root.name = "WarmStage"
@@ -1659,6 +1663,7 @@ func _close() -> void:
 	if not _later.is_empty():
 		_begin_tail()
 		return
+	FeatureWarm.see(feature_groups)
 	stage = Stage.OFF
 	if not capped and not tail_capped and not stamp_stale and not sentinel_key.is_empty():
 		_begin_seal()

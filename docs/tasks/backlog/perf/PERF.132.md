@@ -6,7 +6,14 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A cold start shows Let me in on the loading panel; pressed, the world opens; switching SSAO on in play shows the compiling note and no long frame; SDFGI says after a restart"}
+topic_plan: "self"
+fast_check: "tests/graphics_settings_smoke.gd tests/lighting_smoke.gd tests/shader_warmup_smoke.gd"
+deep_check: "tools/feature_probe.gd --at=feature_warm on the GPU"
+implementers: ["2eb98d2d-f630-56c4-9051-db246642b678"]
+stage: "gate"
+branch: "perf/132-let-me-in"
+assignment: {"session": "2eb98d2d-f630-56c4-9051-db246642b678", "machine": "archalpha", "started": "2026-12-16T20:48:18Z"}
 ---
 
 # PERF.132 — Shaders compiled for every graphics feature the player has on, and again on Apply; a LET ME IN button while they compile
@@ -107,11 +114,29 @@ TAA 181 (37.4 s). So the scopes, by the game's rows (Lighting: ssao, ssr, ssil, 
 The rows that swap shaders (water, clouds, atmosphere, land) are kinds, not features: their scope is the same split
 over `warm_kinds.json`'s setting-tagged kinds (PERF.18's water tags).
 
+### Design from the probes (Opus, 2026-12-16)
+
+- A side view whose camera has a feature in its own environment registers that feature: a main view switching it on
+  afterwards compiles nothing (SSAO 2.6 ms, SDFGI 34 ms against 8.1 s and 24.2 s). So the warm-up's own view carries
+  the scope's features (`ShaderWarmup.feature_groups`, from `StartupWatch.warm_groups()`: the scope's groups and the
+  ones the current lighting has on, Forward+ only).
+- In play (outcome 3), `FeatureWarm` makes a blind side view (cull mask 0) with the new feature: the engine queues the
+  existing surfaces' pipelines on the worker threads without a long frame, and `CompileWait` waits for them; the main
+  view keeps the feature off meanwhile (`MapLighting.refresh_lighting()`: everything else applies at once), then it
+  switches on. GPU run: SSAO 36 s in the background, worst frame 27.5 ms, then on in 9 ms. The wait is longer than the
+  compile (CompileWait's settle): tuning left.
+- SDFGI cannot be done so: its own compute pipelines compile at its first frame (13.5 s in FeatureWarm's view). So
+  SDFGI switched on in play says "takes effect after a restart" and the next start's warm-up compiles it under the
+  loading panel (`FeatureWarm.AT_START_ONLY`).
+- Scope: `GraphicsSettings.warm_scope()` stores `warm_scope` at the first start from that start's preset (minimum,
+  laptop; balanced and full give full; custom by its lighting rows) and keeps it.
+- The game has no MSAA, TAA or FSR2 row, so no "applies after restart" row is needed for them now.
+
 ## Handoff / resume
 
 Updated: 2026-12-16 CET
 Commit: perf/132-let-me-in
-Implemented: outcome 1 (probe and table); outcome 4 (LET ME IN) on perf/132-let-me-in, smoke green (92 checks)
-Validation: tests/shader_warmup_smoke.gd
-Next action: outcome 2 (scopes from StartPick's preset), then outcome 3 (Apply)
+Implemented: outcomes 1-4 on perf/132-let-me-in (probe, scopes, FeatureWarm on Apply, SDFGI after restart, LET ME IN)
+Validation: shader_warmup_smoke 92, graphics_settings_smoke 626, lighting_smoke 362 checks green; GPU probe runs in <storage>/tmp/feature-probe-1216/
+Next action: quick gate, hand over; then a picture of the loading panel's button and a cold-start time per preset (acceptance)
 Blockers / unverified: none

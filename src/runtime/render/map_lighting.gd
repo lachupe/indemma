@@ -4,6 +4,7 @@ extends Node3D
 signal lightning(strength: float)
 signal bolt_called(point: Vector3, strength: float)
 signal settings_changed
+signal said(text: String)
 
 const SKIES: Dictionary = {
 	BakedRooms.OPEN: {
@@ -75,6 +76,8 @@ const SHADOW_NEAREST: float = 60.0
 const SHADOW_FARTHEST: float = 180.0
 
 var environment := Environment.new()
+var feature_warm: FeatureWarm = null
+var _told_later: Dictionary[String, bool] = {}
 var sun := DirectionalLight3D.new()
 var rock_sun := DirectionalLight3D.new()
 var open_sun_light := DirectionalLight3D.new()
@@ -143,7 +146,7 @@ func _ready() -> void:
 	world.name = "WorldEnvironment"
 	dome.attach(environment)
 	world.environment = environment
-	refresh_lighting()
+	_apply_lighting(GraphicsSettings.live_lighting())
 	add_child(world)
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-58, -28, 0)
@@ -203,6 +206,33 @@ static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
 
 func refresh_lighting() -> void:
 	var lighting: Dictionary = GraphicsSettings.live_lighting()
+	var missing: PackedStringArray = FeatureWarm.unseen(FeatureWarm.groups_of(lighting))
+	if missing.is_empty() or not is_inside_tree():
+		_apply_lighting(lighting)
+		return
+	_apply_lighting(FeatureWarm.without(lighting, missing))
+	var later: PackedStringArray = []
+	for group: String in missing:
+		if not group in FeatureWarm.live(missing) and not _told_later.has(group):
+			later.append(group)
+			_told_later[group] = true
+	if not later.is_empty():
+		var named: String = FeatureWarm.words(later)
+		said.emit("%s%s takes effect after a restart: its shaders compile while the game loads." % [named.left(1).to_upper(), named.substr(1)])
+	missing = FeatureWarm.live(missing)
+	if missing.is_empty():
+		return
+	if feature_warm == null:
+		feature_warm = FeatureWarm.new()
+		feature_warm.name = "FeatureWarm"
+		feature_warm.through.connect(func(_groups: PackedStringArray) -> void: refresh_lighting())
+		add_child(feature_warm)
+	if not feature_warm.running():
+		feature_warm.begin(missing, environment)
+		said.emit("Compiling shaders for %s; it switches on when they are ready." % FeatureWarm.words(missing))
+
+func _apply_lighting(lighting: Dictionary) -> void:
+	FeatureWarm.see(FeatureWarm.groups_of(lighting))
 	_ambient_scale = GraphicsSettings.apply_lighting(environment, lighting)
 	atmosphere_enhanced = lighting["atmosphere"] == "enhanced"
 	land_natural = lighting["land_light"] == "natural"
