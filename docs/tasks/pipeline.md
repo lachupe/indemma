@@ -4,16 +4,18 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 2, package 0, baking 0, shots 8, live 12, user 110 (132 in flight).
+Counts: fixing 0, gate 4, package 0, baking 0, shots 8, live 12, user 110 (134 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
-## gate (2) — branch waiting for or in the quick gate
+## gate (4) — branch waiting for or in the quick gate
 
+- [FIX.1172](../../docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exteri… (open, P0) — fix/1172-pony-in-bree — no note
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
 - [FIX.936](../../docs/tasks/backlog/fixes/FIX.936.md) No input stamps on stored results: place readings' bundle_hash, the r… (open, P1) — fix/936-input-stamps-1216 — no note
+- [MAPEDIT.1450](../../docs/tasks/backlog/mapedits/MAPEDIT.1450.md) Bree, restore the Game Room and the inn entrance to full size (open, P1) — fix/1172-pony-in-bree — no note
 
 ## package (0) — gated, waiting for the next landing package
 
