@@ -154,6 +154,7 @@ func small_rooms_on_land() -> void:
 	})
 	BakedFixture.land(layout, func(x: int, y: int) -> float: return 3.0 + 0.3 * x + 0.17 * y + (0.2 if (x + y) % 2 == 0 else 0.0))
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 	check(layout.has_land() and not is_equal_approx(layout.ground.room_floor("20"), layout.ground.room_floor("21")),
 		"The row's first two rooms stand in different cells at different heights: %.3f, %.3f" % [layout.ground.room_floor("20"), layout.ground.room_floor("21")])
 	var views: Dictionary = {}
@@ -207,6 +208,7 @@ func river_corner() -> void:
 	LayoutSpaces.apply_spaces(layout, {}, null, {})
 	BakedFixture.land(layout, func(x: int, y: int) -> float: return 3.0 + 0.2 * x + 0.1 * y)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 	var views: Dictionary = {}
 	for id: String in ["41", "45"]:
 		var view := MapRoomView.new()
