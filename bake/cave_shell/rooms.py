@@ -715,7 +715,8 @@ def floor_rows(names):
     """The gems' floor rows over the whole map (socket_bed.floor_rows()): the same for every frame, made once a run."""
     from bake.inputs import hand_layers
     from bake.sockets import socket_bed
-    id_of = {"mume:%s" % row["server"]: k for k, row in names.items() if row.get("server")}
+    from bake.shared import keys
+    id_of = keys.room_index(names)
     return socket_bed.floor_rows(hand_layers.gems(), id_of, socket_bed.gem_pieces(), names)
 
 
@@ -766,7 +767,8 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
     table, names = run["table"], run["names"]
     rows = table["frames"][frame]["rooms"]
     keys = list(rows)
-    servers = ["mume:" + names.get(k, {}).get("server", "") if names.get(k, {}).get("server", "") else "" for k in keys]
+    from bake.shared.keys import room_key
+    servers = [room_key(k, names.get(k, {}).get("server")) for k in keys]
     out = {"frame": frame, "rows": rows, "mine": _edges_of(table, rows), "pilot": run["pilot"],
            "doors": Strict("doors", table.get("doors") or {}, ["%s:%s" % (k, d) for k in keys for d in STEP]),
            "names": Strict("names", names, keys), "art": Strict("wall art", run["art"], keys),

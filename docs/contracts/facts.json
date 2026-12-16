@@ -233,6 +233,8 @@
     "tests/overlay_keys_smoke.gd",
     "tests/test_room_key_stable.py",
     "tests/test_hand_room_keys.py",
+    "tests/test_hand_room_key_readers.py",
+    "tests/test_room_key_makers.py",
     "tests/test_room_keys.py"
    ],
    "drawn_check": "tests/hand_edits_hold_smoke.gd keys_resolve() (on the shipped map with every shipped layer laid out: the map is of the layers' lineage; every key of every layer file, read from the file, names a room through MapCatalogue.room_of_key(), every mm: key a room MUME gave no id; then every hand position, on 95615, 95624, 60845, 120221 as on every room, holds)",

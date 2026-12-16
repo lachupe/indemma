@@ -491,7 +491,7 @@ def fine_field_stage(ctx):
         coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, lambda: edges_table_of(ctx), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out, edges_digest_of(args))
         land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
     clock.lap("land_extras, coarse_bodies")
-    open_sides, sea_rooms = hand_open_sides()
+    open_sides, sea_rooms = hand_open_sides(args.map)
     sea_level = float(heights["height_curve"][0][1])
     solved = {"hand": not args.story_shifts_only, "mode": "off" if args.story_shifts_only else args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": tile_keep.resume_of(args), "floors_only": floors_only, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
               "edges": None if floors_only else edges_houses_of(ctx), "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
@@ -737,7 +737,7 @@ def planes_stage(ctx):
     edges_data = edges_table_of(ctx)
     site_step.write(args.map, edges_data, args.out, log)
     if not args.tail_steps:
-        play_zones.write(args.out, log)
+        play_zones.write(args.out, log, map_path=args.map)
     room_floors.write(args.map, shell_rooms.floor_rooms(edges_data, args.map), args.out, log)
     planes_clock = stage_clocks.Parts()
     if args.planes_faces != "off" and planes_dump:
