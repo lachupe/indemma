@@ -1,7 +1,7 @@
 ---
 id: "PERF.24"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "perf"
 renamed_from: []
@@ -115,3 +115,6 @@ Blockers / unverified: one unexplained 19 ms reading of the viewport's CPU at on
 ## Current work 2026-12-15
 
 The dynamic scale switch merged in `9adeb4c487`. Compare the on and off tours, including the first scale change, a steady camera and the laptop run.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

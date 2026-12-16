@@ -363,7 +363,8 @@ func room_key(id: String) -> String:
 func room_dressed(id: String) -> void:
 	if id != ports.body_view.body_room or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(id):
 		return
-	if walker.floor_rect(id) != ports.session.occupants.room_rect:
+	var occupants: RoomOccupants = ports.session.occupants
+	if walker.floor_rect(id) != occupants.room_rect or occupants.ground_view != ports.map.window().view_of(id):
 		place_people(id)
 
 ## Stands the room's crowd where the room's layout says: ahead of the player, facing them, or in

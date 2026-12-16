@@ -45,3 +45,7 @@ Validation: hud_palette_smoke: fixed width, the shipped face Book and Bold, Bold
 Next action: the user looks at the room card and the Log (the face was already DejaVu on the test machine; the Log's
 bold lines are new)
 Blockers / unverified: the edit machine not compared by capture.
+
+## Question for the user
+
+Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")

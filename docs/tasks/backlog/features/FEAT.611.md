@@ -7,9 +7,9 @@ area: "presentation/materials"
 renamed_from: []
 owner: "unassigned"
 landed: "5909c3f711c1 2026-12-13"
-stage: "shots"
+asked_user: "2026-12-16 5909c3f711c1 b3fc50d07d6e9265 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 branch: "feat/visuals-356"
-stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.611 — Visuals 3: PBR roughness and specular variation in palette.gdshader

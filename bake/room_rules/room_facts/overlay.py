@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 import os
 
+from bake.shared import keys
 from bake.shared import found_layer, paths
 from bake.shared.common import PROJECT
 from bake.shared.overlay_defaults import DEFAULTS, FOUND, GROUPS, HAND, PROPS_AFTER
@@ -14,7 +15,6 @@ from bake.inputs.spaces import found_read
 HOUSE_MODEL_BY_HAND = "house_model_by_hand"
 SCHEMA_FIELDS = ("schema", "schema_version")
 KEYED_FIELDS = ("boundaries", "door_leaves", "door_looks", "door_sizes", "one_sided_doors", "side_kinds", "place", "fingerprints", "portals")
-SERVER_PREFIX = "mume:"
 SCHEMA = 4
 
 
@@ -111,7 +111,7 @@ def _map_space_id(space, bind):
 
 
 def _stored_key(key):
-    return ":" in key and not key.startswith(SERVER_PREFIX)
+    return ":" in key and not keys.server_id_of(key)
 
 
 def bind_rooms(candidate, catalogue, own=False):
@@ -124,9 +124,9 @@ def bind_rooms(candidate, catalogue, own=False):
     bound, ranks = {}, {}
     for key, value in (candidate.get("rooms") or {}).items():
         entry = copy.deepcopy(value)
-        if key.startswith(SERVER_PREFIX):
-            server = key[len(SERVER_PREFIX):]
-            rid = catalogue.server_ids.get(server, "")
+        server = keys.server_id_of(key)
+        if server:
+            rid = catalogue.room_of_key(key)
             target, gained, rank = (rid, server, 2) if rid else (key, "", 2)
         elif _stored_key(key):
             target = bound_key(key)

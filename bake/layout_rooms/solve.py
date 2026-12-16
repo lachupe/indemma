@@ -93,7 +93,7 @@ def rule_catalogue(catalogue):
     return Catalogue({
         rid: {"room_id": rid, "server_id": room["server_id"], "name": room["name"], "fields": room["fields"],
               "exits": room["exits"], "coord": tuple(room["map_position_enu"]),
-              "key": keys.SERVER_PREFIX + room["server_id"] if room["server_id"] else keys.unserved_key(rid)}
+              "key": keys.room_key(rid, room["server_id"])}
         for rid, room in sorted(catalogue.rooms.items(), key=lambda item: int(item[0]))
     })
 

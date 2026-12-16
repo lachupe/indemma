@@ -42,6 +42,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from bake.shared import keys
 from bake.shared.common import PROJECT as ROOT  # noqa: E402
 from bake.shared import found_layer  # noqa: E402
 from bake.sockets import gem_nodes, socket_bed, socket_fit
@@ -66,7 +67,7 @@ def world_ready(world=WORLD):
 
 def load_rooms(world=WORLD, map_path=None):
     """(rooms, id_of): the rooms of the last baked world as surface_bake.make_rooms() holds them (the approximations: the module's docstring), and
-    {overlay key "mume:SERVER": bake room id}. Slow (the map is parsed): a caller keeps the result."""
+    {overlay key: bake room id}. Slow (the map is parsed): a caller keeps the result."""
     mp = map_rooms(map_path)
     plates = _json(os.path.join(world, "surface.json"))["plates"]
     heights = _json(os.path.join(world, "heights.json"))
@@ -83,7 +84,7 @@ def load_rooms(world=WORLD, map_path=None):
         rooms[i] = {"id": i, "name": m["name"], "terrain": m["terrain"] or "FIELD", "cls": p["class"], "rect": tuple(rect),
                     "f": float((floors.get(i) or {}).get("floor", p["f"])), "cx": rect[0] + rect[2] / 2.0, "cy": rect[1] + rect[3] / 2.0,
                     "exits": m["exits"], "realised": False}
-    id_of = {"mume:%s" % m["server"]: i for i, m in mp.items() if m.get("server")}
+    id_of = keys.room_index(mp)
     return rooms, id_of
 
 

@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "bc597e927a7e3d8077e9577cd124fd5f"
 requested_at: "2026-11-16T21:09:51Z"
 landed: "141aade6be2e 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 141aade6be2e 142f70e730f375f6 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.877 — probably double. The room is completelly covered by trees, which do not fade away.

@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "8888b909358bf9c16411cf8b0aacc180"
 requested_at: "2026-12-11T12:20:47Z"
 landed: "2e79e0e140bb 2026-12-12"
-stage: "shots"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 2e79e0e140bb 6c3d4f4efab095b0 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1435 — hmm, i think i didn't get all the models. No windows

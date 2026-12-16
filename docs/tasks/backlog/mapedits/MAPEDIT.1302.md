@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "8fb2894e390db60fa406ec51b717a747"
 requested_at: "2026-11-28T11:45:06Z"
 landed: "9ea818bbe17c 2026-12-15"
-stage: "shots"
-stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-16 9ea818bbe17c 4e0c5b2beaa53d8d the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1302 — the fireplace to the north is BROKEN. we need a proper model and no fire in it.

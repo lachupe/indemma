@@ -1,7 +1,7 @@
 ---
 id: "PERF.38"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -95,3 +95,6 @@ play zoom only (the far rings are small there).
 ## Current work 2026-12-15
 
 The combined ring work merged in `fb33ab0f99`. Check the views at 500 and 1500 and measure Forward+ GPU cost at play zoom with PERF.37.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

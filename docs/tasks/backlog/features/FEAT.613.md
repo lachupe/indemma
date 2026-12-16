@@ -7,9 +7,9 @@ area: "presentation/world"
 renamed_from: []
 owner: "unassigned"
 landed: "5909c3f711c1 2026-12-13"
-stage: "shots"
+asked_user: "2026-12-16 5909c3f711c1 65b88b0e487d5565 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 branch: "feat/visuals-356"
-stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.613 — Visuals 5: Town ground macro-variation, organic road/plaza borders and puddle pooling

@@ -28,8 +28,12 @@ STUBS = {
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
     "bake/layout_py/__init__.py": "",
     "bake/layout_py/found_fresh.py": (
-        'import sys\n'
+        'import os, sys\n'
         'if "--authoring-paths" in sys.argv:\n'
+        '    if os.path.exists(os.environ.get("STUB_PATHS_RED", "")):\n'
+        '        sys.exit(1)\n'
+        '    if os.path.exists(os.environ.get("STUB_PATHS_EMPTY", "")):\n'
+        '        sys.exit(0)\n'
         '    print("\\n".join(("data/overlays", "tools/place_by_hand", "tools/found_gd", "data/world/rule_settings.json")))\n'
         'else:\n'
         '    print("against the map: fresh")\n'
@@ -78,6 +82,7 @@ class LandPackage(unittest.TestCase):
                         JOBS_DIR=str(self.tmp / "jobs"), LAND_WORKTREE=str(self.wt), STUB_STORAGE=str(self.storage),
                         STUB_MAP=str(self.tmp / "map.xml"), CALLS=str(self.calls), STUB_PREFLIGHT_RED=str(self.tmp / "preflight-red"),
                         STUB_LAND_RED=str(self.tmp / "land-red"), STUB_ACCEPT_RED=str(self.tmp / "accept-red"),
+                        STUB_PATHS_RED=str(self.tmp / "paths-red"), STUB_PATHS_EMPTY=str(self.tmp / "paths-empty"),
                         GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
                         GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
 
@@ -183,6 +188,20 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertEqual((self.storage / "packages/pkg-bad-accept/failed-phase").read_text().strip(), "found")
         self.assertNotIn("preflight", calls)
+
+    def test_a_failed_or_empty_authoring_paths_fails_the_landing(self):
+        self.branch("feat/bad-paths", **{"notes.md": "n\n"})
+        for flag, pkg in (("paths-red", "pkg-paths-red"), ("paths-empty", "pkg-paths-empty")):
+            with self.subTest(flag=flag):
+                marker = self.tmp / flag
+                marker.touch()
+                try:
+                    done, calls = self.run_package(pkg, "--alone", "feat/bad-paths")
+                finally:
+                    marker.unlink()
+                self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+                self.assertEqual((self.storage / f"packages/{pkg}/failed-phase").read_text().strip(), "found")
+                self.assertNotIn("preflight", calls)
 
 
 if __name__ == "__main__":

@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "27496b4ca2a9318206e32b9f102715a6"
 requested_at: "2026-11-16T21:18:07Z"
 landed: "c808784a56b8 2026-12-15"
-stage: "shots"
-stage_note: "landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-16 c808784a56b8 d6ac8fac0b1ee260 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.891 — actually a hollow trunk icon

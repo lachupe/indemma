@@ -343,7 +343,7 @@ func panel() -> String:
 ## when shut (the hinge face draws the leaf; the other face's window stays empty behind it, so this reads the way's drawn faces together).
 func shown_empty(view: MapRoomView, direction: String) -> bool:
 	for way: WayObject in WayObject.of_view(view):
-		if way.direction() == direction and way.shown == WayObject.LEAF:
+		if way.direction() == direction and way.shown == WayObject.LEAF and not WayFixture.swung_open(way):
 			return false
 	return true
 

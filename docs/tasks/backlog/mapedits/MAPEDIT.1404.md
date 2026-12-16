@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "46479367484e28d8edc0bc74b44713c9"
 requested_at: "2026-12-08T21:48:19Z"
 landed: "62ba87491e16 2026-12-09"
-stage: "shots"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 62ba87491e16 aaa28b3adb7bfb75 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1404 — the cave still has some tearing. may be we should not try to connect so thin sides? may be cave shou

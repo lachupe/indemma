@@ -378,7 +378,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
                     extra={"wet": mouth_wet, "canyon_part": np.where(faces.mask, faces.part, 0).astype(np.int8)})
     house_solve.leave(world)        # FEAT.271: the houses' rooms have held the land to here; their pads are cut on it next, with no room in them
     mouths_report = mouth_land.apply(world, lambda m: print("planes and faces: " + m, flush=True), fine=fine,
-                                     wet=mouth_wet, doors=list(door_list), canyon=faces, pieces=pieces("mouths"), people=people)
+                                     wet=mouth_wet, level=np.where(final > 0, level_of[final], np.nan), doors=list(door_list), canyon=faces,
+                                     pieces=pieces("mouths"), people=people)
     guard = mouth_land.Held(world, fine)
     lap("mouth_land")
     meta = world.load("world.json")             # (mouth_land wrote the cuts' and the rock's specs)

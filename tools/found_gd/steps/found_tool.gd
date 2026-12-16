@@ -20,20 +20,19 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
     [--layers=A,B] [--dir=PATH] [--people=FILE] [--json] COMMAND
   (--people: who built each room, the people step's record, read by PlacePeople; default data/world/people.json)
   run [--steps=1-4|1-5] [--scores]       (needs --map)
-  review | accept | reject                (python3 -m bake.layout_py.found_review)
-  status                                  (with --map: fresh or stale, and why)
   bake-input [--out=FILE]                 (needs --map; the `bake` section of found.json, or the bake's input file)
   refresh --since=DIR [--commits=FILE] [--dry-run]   (needs --map; tools/found_refresh.sh is its door)
 See the found layer section of docs/current/map-knowledge.md."""
-const FLAGS_TAKEN: Array[String] = ["--map=", "--found=", "--spaces=", "--layers=", "--dir=", "--steps=", "--type=",
-	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--people="]
-const SWITCHES: Array[String] = ["--json", "--all", "--unflagged", "--scores", "--dry-run"]
+const FLAGS_TAKEN: Array[String] = ["--map=", "--found=", "--spaces=", "--layers=", "--dir=", "--steps=", "--out=", "--since=",
+	"--commits=", "--people="]
+const SWITCHES: Array[String] = ["--scores", "--dry-run"]
 
 ## The found file the tool reads and writes. Its keys are bound as a load reads it (FIX.941): OverlayIO.key_source(found_path),
 ## the shipped found.json SHIPPED, a test's own found file OWN; every binding of the tool's keys asks it.
 var found_path: String = FoundLayer.PATH
 var spaces_path: String = MapOverlay.SPACES
 var layer_paths: Array[String] = []
+var custom_layers: bool = false
 var work_dir: String = WORK_DIR
 ## Whether run() says on the command line when it starts and ends, and what it found, as it goes (off in a test).
 var echo: bool = true
@@ -72,7 +71,6 @@ func record_path() -> String:
 
 # --- The command line -----------------------------------------------------------------------------------------------
 
-## Runs the command line `arguments` (the words after --): {"code", "out", "err"}.
 func main(arguments: PackedStringArray) -> Dictionary:
 	var parsed: Dictionary = configure(arguments)
 	if parsed.has("error"):
@@ -89,10 +87,6 @@ func main(arguments: PackedStringArray) -> Dictionary:
 			if not steps in ALL_STEPS:
 				return refusal("found run runs steps %s." % " or ".join(ALL_STEPS))
 			return run(str(options.get("--map", "")), steps)
-		"review", "accept", "reject":
-			return failure("found %s moved: run python3 -m bake.layout_py.found_review %s" % [verb, verb])
-		"status":
-			return status(str(options.get("--map", "")))
 		"bake-input":
 			return bake_input(str(options.get("--map", "")), str(options.get("--out", "")))
 		"refresh":
@@ -126,6 +120,7 @@ func configure(arguments: PackedStringArray) -> Dictionary:
 	if options.has("--dir"):
 		work_dir = str(options["--dir"])
 	if options.has("--layers"):
+		custom_layers = true
 		layer_paths.clear()
 		for path: String in str(options["--layers"]).split(",", false):
 			layer_paths.append(path)
@@ -305,7 +300,7 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 		return refusal("Could not write " + next_path())
 	if AtomicFile.write_text(diff_path(), FoundReview.diff_text(entries)) != OK:
 		return refusal("Could not write " + diff_path())
-	var record: Dictionary = {"found": found_path, "md5": file_md5(found_path), "made": next["found"]["made"],
+	var record: Dictionary = {"found": ProjectSettings.globalize_path(found_path), "md5": file_md5(found_path), "made": next["found"]["made"],
 		"map": map_path, "entries": entries.size(), "check": problems.size()}
 	if AtomicFile.write_text(record_path(), JSON.stringify(record, "\t", true) + "\n") != OK:
 		return refusal("Could not write " + record_path())
@@ -834,9 +829,6 @@ static func sorted_strings(values: Variant) -> Array:
 	result.sort()
 	return result
 
-# --- review, accept, reject -------------------------------------------------------------------------------------------
-
-## The last run's diff, its numbers as written; [] with the reason in `errors` where there is none.
 func read_entries(errors: Array[String]) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if not FileAccess.file_exists(diff_path()):
@@ -846,129 +838,30 @@ func read_entries(errors: Array[String]) -> Array[Dictionary]:
 		result.append(JsonFile.whole_numbers(change) as Dictionary)
 	return result
 
-## The entries not yet accepted or rejected that every filter given keeps.
-static func open_entries(entries: Array[Dictionary], options: Dictionary) -> Array[Dictionary]:
+static func open_entries(entries: Array[Dictionary]) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for change: Dictionary in entries:
-		if change.has("done"):
-			continue
-		if options.has("--type") and str(change["type"]) != str(options["--type"]):
-			continue
-		if options.has("--rule") and str(change.get("rule_id", "")) != str(options["--rule"]):
-			continue
-		if options.has("--flag") and not str(options["--flag"]) in (change.get("flags", []) as Array):
-			continue
-		result.append(change)
+		if not change.has("done"):
+			result.append(change)
 	return result
 
-## Why the last run's diff no longer applies to the found file on disk, or "".
-func stale_reason() -> String:
-	if not FileAccess.file_exists(record_path()):
-		return "no record of the last run at %s: run again" % record_path()
-	var record: Variant = JSON.parse_string(FileAccess.get_file_as_string(record_path()))
-	if not record is Dictionary:
-		return "the record of the last run does not read: run again"
-	if str(record.get("found", "")) != found_path:
-		return "the last run was made against %s, not %s: run again" % [record.get("found", ""), found_path]
-	if str(record.get("md5", "")) != file_md5(found_path):
-		return "%s changed since the last run: run again" % found_path
-	return ""
+const PYTHON_RUN: String = "import runpy, sys; sys.path.insert(0, sys.argv[1]); sys.argv = [sys.argv[2]] + sys.argv[3:]; runpy.run_module(sys.argv[0], run_name='__main__')"
 
-## accept or reject the entries the words and the options name.
-func decide(verb: String, words: PackedStringArray, options: Dictionary) -> Dictionary:
-	var numbers: Array[int] = []
-	for word: String in words:
-		if not word.is_valid_int():
-			return failure("found %s takes entry numbers, --all or --unflagged: %s" % [verb, word])
-		numbers.append(int(word))
-	var filtered: bool = options.has("--type") or options.has("--rule") or options.has("--flag")
-	if numbers.is_empty() and not options.has("--all") and not options.has("--unflagged") and not filtered:
-		return failure("found %s needs entry numbers, --all, --unflagged or a --type, --rule or --flag." % verb)
-	var stale: String = stale_reason()
-	if not stale.is_empty():
-		return refusal("found %s refused: %s." % [verb, stale])
-	var errors: Array[String] = []
-	var entries: Array[Dictionary] = read_entries(errors)
-	if not errors.is_empty():
-		return refusal("\n".join(errors))
-	var open: Array[Dictionary] = open_entries(entries, options)
-	var picked: Array[Dictionary] = []
-	if numbers.is_empty() and not options.has("--unflagged"):
-		picked = open
-	else:
-		picked = FoundReview.pick(open, numbers, options.has("--unflagged"))
-	for n: int in numbers:
-		if not picked.any(func(change: Dictionary) -> bool: return int(change["n"]) == n):
-			return refusal("found %s: entry %d is not an open entry%s." % [verb, n, " of that filter" if filtered else ""])
-	if picked.is_empty():
-		return refusal("found %s: no open entry is named." % verb)
-	var found: Dictionary = FoundLayer.read(found_path, errors)
-	if not errors.is_empty():
-		return refusal("\n".join(errors))
-	var next: Dictionary = FoundLayer.read(next_path(), errors)
-	if not errors.is_empty() or next.is_empty():
-		return refusal("The last run's file does not read: %s" % next_path())
-	if found.is_empty():
-		found = FoundLayer.empty({"tool": TOOL})
-	var done: Dictionary = {}
-	for change: Dictionary in picked:
-		done[int(change["n"])] = true
-	var left: int = 0
-	for change: Dictionary in entries:
-		if not change.has("done") and not done.has(int(change["n"])):
-			left += 1
-	var spaces_text: String = ""
-	if verb == "accept":
-		FoundReview.accept(found, picked)
-		if (found.get("bake", {}) as Dictionary).has("layers") and picked.any(func(change: Dictionary) -> bool: return change["type"] != "sky"):
-			found["bake"]["layers"] = ""
-	else:
-		var why: String = str(options.get("--why", "turned down in review"))
-		var on: String = Time.get_date_string_from_system()
-		var layer: Dictionary = {}
-		var adds: bool = picked.any(func(change: Dictionary) -> bool: return change["type"] == "added")
-		var written: String = ""
-		if adds:
-			written = FileAccess.get_file_as_string(spaces_path) if FileAccess.file_exists(spaces_path) else ""
-			var parsed: Variant = JSON.parse_string(written) if not written.is_empty() else null
-			if not parsed is Dictionary:
-				return refusal("The spaces layer a rejection is written to does not read: " + spaces_path)
-			layer = parsed
-		var said_before: Dictionary = (layer.get("spaces", {}) as Dictionary).duplicate(true) if layer.get("spaces") is Dictionary else {}
-		FoundReview.reject(found, layer, picked, why, on)
-		if adds:
-			var turned_down: Dictionary = {}
-			for change: Dictionary in picked:
-				if change["type"] == "added":
-					var entry: Dictionary = (said_before.get(change["id"], {}) as Dictionary).duplicate(true) if said_before.get(change["id"]) is Dictionary else {}
-					entry.merge(layer["spaces"][change["id"]], true)
-					turned_down[change["id"]] = entry
-			spaces_text = OverlayIO.patch_text(written, "spaces", turned_down)
-			var reread: Variant = JSON.parse_string(spaces_text)
-			if not reread is Dictionary or not turned_down.keys().all(func(id: Variant) -> bool:
-					return OverlayIO.same(((reread as Dictionary).get("spaces", {}) as Dictionary).get(id), turned_down[id])):
-				return refusal("found reject could not write the rejections into %s as it is laid out" % spaces_path)
-	if left == 0:
-		FoundReview.ensure_facts(found, next)
-		found["found"] = (next["found"] as Dictionary).duplicate(true)
-	recount(found)
-	var invalid: String = FoundLayer.validate(JsonFile.whole_numbers(found))
-	if not invalid.is_empty():
-		return refusal("found %s would write a file that does not check: %s" % [verb, invalid])
-	if not spaces_text.is_empty() and AtomicFile.write_text(spaces_path, spaces_text) != OK:
-		return refusal("Could not write " + spaces_path)
-	if FoundLayer.write(found_path, found) != OK:
-		return refusal("Could not write " + found_path)
-	for change: Dictionary in entries:
-		if done.has(int(change["n"])):
-			change["done"] = "accepted" if verb == "accept" else "rejected"
-	if AtomicFile.write_text(diff_path(), FoundReview.diff_text(entries)) != OK:
-		return refusal("Could not write " + diff_path())
-	var record: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(record_path()))
-	record["md5"] = file_md5(found_path)
-	AtomicFile.write_text(record_path(), JSON.stringify(record, "\t", true) + "\n")
-	return {"code": DONE, "out": "found %s: %d entries (%s) into %s%s; %d open entries left\n" % [verb, picked.size(),
-		counts_text(type_counts(picked)), found_path, " and " + spaces_path if not spaces_text.is_empty() else "", left], "err": ""}
+func _run_python(module: String, args: PackedStringArray, keep_out: bool = false) -> Dictionary:
+	var command: PackedStringArray = ["-c", PYTHON_RUN, ProjectSettings.globalize_path("res://"), module]
+	command.append_array(args)
+	var out: Array = []
+	var code: int = OS.execute("python3", command, out, true)
+	var text: String = "\n".join(out) if not out.is_empty() else ""
+	if keep_out:
+		return {"code": code, "out": text, "err": ""}
+	return {"code": code, "out": text if code == DONE else "", "err": "" if code == DONE else text}
+
+func accept_all() -> Dictionary:
+	return _run_python("bake.layout_py.found_review", ["accept", "--all",
+		"--found=" + ProjectSettings.globalize_path(found_path),
+		"--spaces=" + ProjectSettings.globalize_path(spaces_path),
+		"--dir=" + ProjectSettings.globalize_path(work_dir)])
 
 # --- bake-input (landing 7) ---------------------------------------------------------------------------------------------
 
@@ -1108,46 +1001,17 @@ static func recount(found: Dictionary) -> void:
 # --- status -----------------------------------------------------------------------------------------------------------
 
 func status(map_path: String) -> Dictionary:
-	var errors: Array[String] = []
-	var found: Dictionary = JsonFile.whole_numbers(FoundLayer.read(found_path, errors))
-	if not errors.is_empty():
-		return refusal("\n".join(errors))
-	var lines: PackedStringArray = []
-	var code: int = DONE
-	if found.is_empty():
-		lines.append("%s: none; a load computes every space as today" % found_path)
-		code = REFUSED
-	else:
-		var top: Dictionary = found["found"]
-		lines.append("%s: made %s by tool %s, steps %s; %d spaces, %d skies, %d retired, %d held" % [
-			found_path, top.get("made", "?"), top.get("tool", "?"), top.get("steps", "?"), (found.get("spaces", {}) as Dictionary).size(),
-			((found.get("facts", {}) as Dictionary).get("sky", {}) as Dictionary).size(), (found.get("retired", []) as Array).size(),
-			(found.get("held", {}) as Dictionary).size()])
-		if not map_path.is_empty():
-			var error: String = load_map(map_path)
-			if not error.is_empty():
-				return failure(error)
-			var state: Dictionary = FoundLayer.check(found, RulesHash.stamp(RuleSettings.of_map(catalogue)))
-			var inputs: String = SpaceRulesLoad.fingerprint(overlay)
-			var made_with: String = str((top.get("layers", {}) as Dictionary).get("rule_inputs", "")) if top.get("layers") is Dictionary else ""
-			lines.append("against %s: %s%s" % [map_path, state["state"], "" if str(state["why"]).is_empty() else " (%s)" % state["why"]])
-			lines.append("the shipped layers' statements the rules read: %s" % ("as made" if inputs == made_with else
-				"changed since (%s, made with %s): run again" % [inputs, made_with]))
-			var placed_inputs: String = RoomPositions.inputs_fingerprint(overlay.data)
-			var placed_with: String = str((top.get("layers", {}) as Dictionary).get("layout_inputs", "")) if top.get("layers") is Dictionary else ""
-			lines.append("the shipped layers' positions, sizes and spaces the rule's moves read: %s" % ("as made" if placed_inputs == placed_with
-				else "changed since (%s, made with %s): run again" % [placed_inputs, placed_with if not placed_with.is_empty() else "none"]))
-			if state["state"] != "fresh" or inputs != made_with or placed_inputs != placed_with:
-				code = REFUSED
-	if FileAccess.file_exists(diff_path()):
-		var entries: Array[Dictionary] = read_entries(errors)
-		var open: Array[Dictionary] = open_entries(entries, {})
-		var stale: String = stale_reason()
-		lines.append("the last run's diff: %d entries, %d open (%s)%s" % [entries.size(), open.size(), counts_text(type_counts(open)),
-			"" if stale.is_empty() else "; " + stale])
-	else:
-		lines.append("no run's diff at %s" % diff_path())
-	return {"code": code, "out": "\n".join(lines) + "\n", "err": ""}
+	var args: PackedStringArray = ["--status",
+		"--found=" + ProjectSettings.globalize_path(found_path),
+		"--dir=" + ProjectSettings.globalize_path(work_dir)]
+	if not map_path.is_empty():
+		args.append("--map=" + ProjectSettings.globalize_path(map_path))
+	if custom_layers:
+		var resolved: PackedStringArray = []
+		for path: String in layer_paths:
+			resolved.append(path if path.begins_with("res://") else ProjectSettings.globalize_path(path))
+		args.append("--layers=" + ",".join(resolved))
+	return _run_python("bake.layout_py.found_fresh", args, true)
 
 # --- Small helpers ----------------------------------------------------------------------------------------------------
 
@@ -1173,27 +1037,6 @@ static func counts_text(counts: Dictionary) -> String:
 
 # --- refresh (docs/current/map-knowledge.md, "The found layer") --------------------------------------------------------------------
 
-## `refresh --since=DIR [--commits=FILE] [--dry-run]`: found.json brought up to date after the layers changed, in one
-## go that takes nothing it cannot explain (tools/found_refresh.sh is its door: it writes the layers as they were when
-## found.json was last committed into DIR, and the commits that touched them since into FILE).
-##
-##      --since may name several folders, the newest first: the first whose layers are those found.json was made from
-##      (its header's `layers.placements`) is the base; each may hold `base.txt` (what it is) and `commits.tsv`.
-##   1. `run`. A failed check, a map that does not load: refused, as `run` refuses.
-##   2. Every entry of the diff, grouped by space, with what explains it: a change to a shipped layer since DIR
-##      (layer_changes(): an entry of a layer's `rooms` or `spaces` added, taken out or said otherwise), found by
-##      explain(): the entry's own space or room, a frame the hand names, a space over or under it, or a space or a room
-##      and, for a placement or a rule's move only, a space beside it in the same frame. A sky needs a stated sky,
-##      environment, building or region on the room or on a room of its space.
-##   3. All explained, and the rules as found.json was made with: `accept --all`. Otherwise nothing is written; the
-##      entries no change explains are listed and the answer is REFUSED: review them with `review` and decide by hand.
-##      A change to the rules' code or settings since found.json was made explains nothing here, since no entry can
-##      then be told from the rules' own change: every entry is for a reader.
-##   4. `bake-input`, and what of the bake's input it changed (the bake itself is never run here).
-##   5. `status`: fresh, or REFUSED.
-##
-## With nothing proposed, step 1 has brought the header up to date by itself where the layers changed, and 4 and 5
-## follow. `--dry-run` stops after 2 and writes nothing (not the header either).
 func refresh(map_path: String, since: String, commits_path: String, dry: bool) -> Dictionary:
 	var candidates: PackedStringArray = since.split(",", false)
 	for candidate: String in candidates:
@@ -1215,7 +1058,7 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 	out.append(str(ran.get("out", "")).strip_edges(false, true))
 	if int(ran["code"]) != DONE:
 		return {"code": int(ran["code"]), "out": "\n".join(out) + "\nfound refresh: refused, the run failed; nothing accepted\n", "err": str(ran.get("err", ""))}
-	var entries: Array[Dictionary] = open_entries(read_entries(errors), {})
+	var entries: Array[Dictionary] = open_entries(read_entries(errors))
 	if not errors.is_empty():
 		return refusal("\n".join(errors), "\n".join(out) + "\n")
 	var next: Dictionary = FoundLayer.read(next_path(), errors)
@@ -1236,13 +1079,12 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 		commits_path = since.path_join("commits.tsv")
 	var base_label: String = FileAccess.get_file_as_string(since.path_join("base.txt")).strip_edges() if FileAccess.file_exists(since.path_join("base.txt")) else since
 	if base_said != made_with and not entries.is_empty():
-		restore(kept_text)
 		var absent: PackedStringArray = []
 		for name: String in made_layers:
 			if not FileAccess.file_exists(since.path_join(name)):
 				absent.append(name)
 		return refusal("found refresh refused: the layers in %s are not those found.json was made from" % since,
-			"\n".join(out) + "\nfound refresh: REFUSED, the layers in %s (statements %s) are not those found.json was made from (%s): no change can be told since.%s found.json is as it was; review and accept by hand.\n" % [
+			"\n".join(out) + "\nfound refresh: REFUSED, the layers in %s (statements %s) are not those found.json was made from (%s): no change can be told since.%s Nothing is accepted; review and accept by hand.\n" % [
 				since, base_said, made_with if not made_with.is_empty() else "none kept",
 				"" if absent.is_empty() else " The layers it names that the folder lacks: %s." % ", ".join(absent)])
 	var changes: Array[Dictionary] = layer_changes(since, made_layers)
@@ -1250,7 +1092,6 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 	var made: String = str((before.get("found", {}) as Dictionary).get("made", "never"))
 	out.append("found refresh: %d open entries (%s); %d changes to the shipped layers since %s (found.json made %s): %s" % [
 		entries.size(), counts_text(type_counts(entries)), changes.size(), base_label, made, changes_summary(changes)])
-	# The commits behind the layers' changes; those to the code and the settings only where an entry wants a reader.
 	var changed_layers: Dictionary = {}
 	for change: Dictionary in changes:
 		changed_layers[change["layer"]] = true
@@ -1273,7 +1114,7 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 	if not unexplained.is_empty() or (rules_changed and not entries.is_empty()):
 		var why: String = "%d of %d entries are explained by no change to a shipped layer" % [unexplained.size(), entries.size()] if not unexplained.is_empty() \
 			else "the rules changed, so no entry can be told from the rules' own change"
-		out.append("found refresh: REFUSED, %s; found.json is as it was. Review (`python3 -m bake.layout_py.found_review review`), then `accept` or `reject` there by hand, `bake-input` and `status`:" % why)
+		out.append("found refresh: REFUSED, %s; nothing is accepted. Review (`python3 -m bake.layout_py.found_review review`), then `accept` or `reject` there by hand, `bake-input` and `status`:" % why)
 		for change: Dictionary in (unexplained if not unexplained.is_empty() else entries).slice(0, CHECK_LINES):
 			out.append("  %4d  %s %s" % [change["n"], change["type"], change["id"]])
 		var others: PackedStringArray = commit_lines(commits, func(name: String) -> bool: return not changed_layers.has(name) and not name.ends_with(".json") or name.ends_with("rule_settings.json"))
@@ -1282,41 +1123,26 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 			out.append_array(others)
 		return refusal("found refresh refused: " + why, "\n".join(out) + "\n")
 	if not entries.is_empty():
-		var accepted: Dictionary = decide("accept", PackedStringArray(), {"--all": true})
+		var accepted: Dictionary = accept_all()
 		out.append(str(accepted.get("out", "")).strip_edges(false, true))
 		if int(accepted["code"]) != DONE:
-			restore(kept_text)
-			return {"code": int(accepted["code"]), "out": "\n".join(out) + "\nfound refresh: the accept failed; found.json is as it was\n", "err": str(accepted.get("err", ""))}
+			return {"code": int(accepted["code"]), "out": "\n".join(out) + "\nfound refresh: the accept failed\n", "err": str(accepted.get("err", ""))}
 	var bake_was: Dictionary = (before.get("bake", {}) as Dictionary).duplicate(true)
 	var baked: Dictionary = bake_input(map_path, "")
 	out.append(str(baked.get("out", "")).strip_edges(false, true))
 	if int(baked["code"]) != DONE:
-		restore(kept_text)
-		return {"code": int(baked["code"]), "out": "\n".join(out) + "\nfound refresh: bake-input failed; found.json is as it was\n", "err": str(baked.get("err", ""))}
+		return {"code": int(baked["code"]), "out": "\n".join(out) + "\nfound refresh: bake-input failed\n", "err": str(baked.get("err", ""))}
 	var after: Dictionary = FoundLayer.read(found_path, errors)
 	out.append("found refresh: the bake's input (`bake`; no bake is run here): %s" % bake_changes(bake_was, after.get("bake", {})))
 	var state: Dictionary = status(map_path)
 	out.append(str(state.get("out", "")).strip_edges(false, true))
 	var fresh: bool = int(state["code"]) == DONE
 	if not fresh:
-		restore(kept_text)
-		out.append("found refresh: NOT FRESH after the refresh (see above); found.json is as it was")
+		out.append("found refresh: NOT FRESH after the refresh (see above)")
 	else:
 		out.append("found refresh: done, found.json is fresh; %s" % ("it is byte for byte as it was" if FileAccess.get_file_as_string(found_path) == kept_text
 			else "it changed: commit it with the layers' change"))
 	return {"code": DONE if fresh else REFUSED, "out": "\n".join(out) + "\n", "err": "" if fresh else "found refresh: not fresh"}
-
-## found.json as it was before a refresh that failed after it wrote: the file's bytes back, and the last run's record
-## no longer naming a file it was not made against.
-func restore(text: String) -> void:
-	if text.is_empty() or FileAccess.get_file_as_string(found_path) == text:
-		return
-	AtomicFile.write_text(found_path, text)
-	if FileAccess.file_exists(record_path()):
-		var record: Variant = JSON.parse_string(FileAccess.get_file_as_string(record_path()))
-		if record is Dictionary:
-			record["md5"] = file_md5(found_path)
-			AtomicFile.write_text(record_path(), JSON.stringify(record, "\t", true) + "\n")
 
 func base_placements(since: String, made_layers: Array[String] = []) -> String:
 	var names: Array[String] = made_layers.duplicate()

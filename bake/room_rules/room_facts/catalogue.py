@@ -14,7 +14,7 @@ STREET = "street"
 SEED_EXIT_TAGS = ("door_kept",)
 
 
-def room_of(room):
+def room_of(room, doors):
     fields = {}
     for tag, value in room.fields():
         fields.setdefault(tag, []).append(value)
@@ -24,9 +24,13 @@ def room_of(room):
         for tag, value in e.items:
             if tag in SEED_EXIT_TAGS:
                 kept.setdefault(tag, []).append(str(value))
+        raw = [f.strip() for f in e.flags]
+        flags = exit_rule.without_door(doors, room.id, e.dir, raw)
         exits[e.dir] = {"outgoing": [t.strip() for t in e.to], "door_name": e.door_name or "",
-                        "flags": exit_rule.finish_flags([f.strip() for f in e.flags]), "door_flags": [f.strip() for f in e.door_flags],
+                        "flags": exit_rule.finish_flags(flags), "door_flags": [f.strip() for f in e.door_flags],
                         "fields": kept, "attributes": dict({"dir": e.dir}, **({} if e.door_name is None else {"doorname": e.door_name}))}
+        if flags is not raw:
+            exits[e.dir][exit_rule.MAP_DOOR] = True
     return {"room_id": str(room.id), "server_id": room.server, "name": room.first("name", "") or "", "fields": fields, "exits": exits,
             "coord": room.coord(), "key": room.key}
 
@@ -34,7 +38,7 @@ def room_of(room):
 class Catalogue:
     def __init__(self, rooms):
         self.rooms = Tracked(rooms)
-        self.server_ids = {r["server_id"]: i for i, r in rooms.items() if r["server_id"]}
+        self._room_servers = {i: {"server": r["server_id"]} for i, r in rooms.items()}
         cells = {}
         for i, r in rooms.items():
             cells.setdefault(r["coord"], []).append(i)
@@ -42,13 +46,14 @@ class Catalogue:
         self.keys = {i: r["key"] for i, r in rooms.items()}
         self.ids = {r["key"]: i for i, r in rooms.items()}
         self._streets = None
-        self._lineage = None
+        self._resolvers = {}
         self.discovery = None
 
     @classmethod
     def read(cls, folder):
         seed = map_seed.read_cached(folder)
-        return cls({str(r.id): room_of(r) for r in sorted(seed.rooms, key=lambda r: r.id)})
+        doors = exit_rule.seed_doors(seed.rooms)
+        return cls({str(r.id): room_of(r, doors) for r in sorted(seed.rooms, key=lambda r: r.id)})
 
     def field(self, rid, key, fallback=""):
         return str(self.rooms[rid]["fields"].get(key, [fallback])[0])
@@ -75,21 +80,12 @@ class Catalogue:
     def drawn(self, rid):
         return rid in self.rooms and not self.deathtrap(rid)
 
-    def lineage_state(self):
-        if self._lineage is None:
-            mm = {int(i): {"server": r["server_id"]} for i, r in self.rooms.items()}
-            self._lineage = keys_mod.lineage(mm)[0]
-        return self._lineage
-
     def room_of_key(self, key, own=False):
-        if key.startswith(keys_mod.SERVER_PREFIX):
-            return self.server_ids.get(key[len(keys_mod.SERVER_PREFIX):], "")
-        if key.startswith(keys_mod.LINEAGE_PREFIX):
-            if not own and self.lineage_state() != "same":
-                return ""
-            number = key[len(keys_mod.LINEAGE_PREFIX):]
-            return number if number in self.rooms else ""
-        return key if key in self.rooms else ""
+        if key in self._room_servers:
+            return key
+        if own not in self._resolvers:
+            self._resolvers[own] = keys_mod.resolver(self._room_servers, own=own)
+        return self._resolvers[own](key) or ""
 
     def streets(self):
         if self._streets is None:

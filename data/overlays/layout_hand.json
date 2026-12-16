@@ -1330,9 +1330,7 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.58 L17 (SPEC.md decisions 2, the user, 2026-10-17); the size its position's evidence gives (tools/place_by_hand.py, layout-batch)", "origin": "hand"}
 		},
 		"mume:11103264": {
-			"elevation": 0.0,
-			"local": {"at": [243.1, -109.0, 0.0], "evidence": "FIX.117 (a): the Prancing Pony's door room (117079), in the inn's own frame from the east column to the middle, a cell wide, so that it stands under the porch and round door of the inn's model (Prancing_Pony_Inn.glb, its door 1.1 east of the model's middle) and the body walks north from the Sign of the Prancing Pony Inn (117078) into the porch; the model stays where it was, clear of the Towering Stable (117613). Undo: drop this line (tools/place_by_hand/prancing_pony.json) from data/overlays/spaces.json (TODO FIX.117 (a), the user, 2026-10-15: \"I would like to keep the model and re-lay the rooms if needed and makes sense\"; the night run's places2 worker) (tools/place_by_hand.py, prancing-pony)", "origin": "hand", "space": "space:the-prancing-pony", "was": [244.0, -109.0, 0.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "FIX.117 (a); the size its position's evidence gives (tools/place_by_hand.py, prancing-pony)", "in": "local", "origin": "hand"}
+			"elevation": 0.0
 		},
 		"mume:11107817": {
 			"ceiling_rise": 1.0,
@@ -4402,9 +4400,7 @@
 		},
 		"mume:15949170": {
 			"elevation": 0.0,
-			"local": {"at": [241.8, -109, 0.0], "evidence": "FIX.117 (a): the Game Room (117612), still west of the Lounge through its door, in the west end of the inn; its contents at the inn's size (`scale` 1.0 in the inn's frame, times its two thirds), not shrunk with its narrower width, so the body keeps one size through the inn. Undo: drop this line (tools/place_by_hand/prancing_pony.json) from data/overlays/spaces.json (TODO FIX.117 (a), the user, 2026-10-15: \"I would like to keep the model and re-lay the rooms if needed and makes sense\"; the night run's places2 worker) (tools/place_by_hand.py, prancing-pony)", "origin": "hand", "space": "space:the-prancing-pony", "was": [242.0, -109.0, 0.0]},
-			"scale": 1.0,
-			"size": {"cells": [0.6, 1.0], "evidence": "FIX.117 (a); the size its position's evidence gives (tools/place_by_hand.py, prancing-pony)", "in": "local", "origin": "hand"}
+			"scale": 1.0
 		},
 		"mume:15949856": {
 			"position": {"at": [516.0, -149.0, 0.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): under the Natural Bridge (115356); replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "was": [516.0, -141.0, 0.0]}
@@ -5338,9 +5334,7 @@
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60838: \"A platform has been etched into the rough granite\": rough granite, the platform cut in it"
 		},
 		"mume:2496138": {
-			"elevation": 0.0,
-			"local": {"at": [243.55, -108, 0.0], "evidence": "FIX.117 (a): the Lodging Foyer (117080), still north of the door room, over it and the inn's east end in the back row, so that the inn keeps its width and the model its place. Undo: drop this line (tools/place_by_hand/prancing_pony.json) from data/overlays/spaces.json (TODO FIX.117 (a), the user, 2026-10-15: \"I would like to keep the model and re-lay the rooms if needed and makes sense\"; the night run's places2 worker) (tools/place_by_hand.py, prancing-pony)", "origin": "hand", "space": "space:the-prancing-pony", "was": [244.0, -108.0, 0.0]},
-			"size": {"cells": [1.9, 1.0], "evidence": "FIX.117 (a); the size its position's evidence gives (tools/place_by_hand.py, prancing-pony)", "in": "local", "origin": "hand"}
+			"elevation": 0.0
 		},
 		"mume:2499087": {
 			"local": {"at": [391.0, -32.0, -2.0], "evidence": "20660 Small Rapids in the River Bruinen 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [395.0, -32.0, -2.0]}
@@ -5709,9 +5703,7 @@
 			"note": "from ways reading R010 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:3180016": {
-			"elevation": 0.0,
-			"local": {"at": [242.05, -108, 0.0], "evidence": "FIX.117 (a): The Common Room (117611), still north of the Lounge, over the Lounge and the Game Room in the inn's back row. Undo: drop this line (tools/place_by_hand/prancing_pony.json) from data/overlays/spaces.json (TODO FIX.117 (a), the user, 2026-10-15: \"I would like to keep the model and re-lay the rooms if needed and makes sense\"; the night run's places2 worker) (tools/place_by_hand.py, prancing-pony)", "origin": "hand", "space": "space:the-prancing-pony", "was": [243.0, -108.0, 0.0]},
-			"size": {"cells": [1.1, 1.0], "evidence": "FIX.117 (a); the size its position's evidence gives (tools/place_by_hand.py, prancing-pony)", "in": "local", "origin": "hand"}
+			"elevation": 0.0
 		},
 		"mume:3180603": {
 			"position": {"at": [185.0, -68.0, 0.0], "evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719: \"this and 3 western rooms may be placed into the world outside, they fit.\"): the trail room whose east way leads into the tunnel 2725, MMapper drew it ten cells east of 2724 (194,-67); it stands in line east of 2724 on row -68, the last trail cell before the Tunnel in the Hills instance, whose way in is now this room's east side. Undo: drop this line (the user, 2026-11-16 (mapedit request 886 at A Hidden Trail 17719; batch mapedit-1116)) (tools/place_by_hand.py, hand-20261116-hidden-trail)", "origin": "hand", "was": [194.0, -67.0, 0.0]},
@@ -6493,9 +6485,7 @@
 		},
 		"mume:4423844": {
 			"elevation": 0.0,
-			"local": {"at": [242.35, -109, 0.0], "evidence": "FIX.117 (a): The Prancing Pony Lounge (117610), still west of the door room, narrowed to half a cell between it and the Game Room, the door room having taken the middle; its contents at the inn's size (`scale` 1.0 in the inn's frame, times its two thirds), not shrunk with its narrower width, so the body keeps one size through the inn. Undo: drop this line (tools/place_by_hand/prancing_pony.json) from data/overlays/spaces.json (TODO FIX.117 (a), the user, 2026-10-15: \"I would like to keep the model and re-lay the rooms if needed and makes sense\"; the night run's places2 worker) (tools/place_by_hand.py, prancing-pony)", "origin": "hand", "space": "space:the-prancing-pony", "was": [243.0, -109.0, 0.0]},
-			"scale": 1.0,
-			"size": {"cells": [0.5, 1.0], "evidence": "FIX.117 (a); the size its position's evidence gives (tools/place_by_hand.py, prancing-pony)", "in": "local", "origin": "hand"}
+			"scale": 1.0
 		},
 		"mume:4423862": {
 			"local": {"at": [188.0, -140.0, -3.0], "evidence": "MAPEDIT.339 (the user, 2026-11-07, \"this is still part of the same instance\"): a room of the one instance (the Pillar Room, the Noble Rooms, the Sacrificial Hall, the Wightlord's Chamber, the Treasure Chambers and the Underground Beach stand on the deepest storey, beyond the Catacombs' pillar halls, in their world order). Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [189.0, -140.0, -3.0]}
@@ -18582,16 +18572,10 @@
 			"rooms": ["mm:17720", "mm:18069", "mm:18070"]
 		},
 		"space:the-prancing-pony": {
-			"evidence": "the Prancing Pony's five rooms, the inn's door under its sign; its model stands over its rooms, its front on the Old East Road, and comes off while the body is inside (the user, 2026-10-08: \"Can we get something nice to the prancing pony inn? ... place the render, but hide it when people enter it, as a miniature?\"); its footprint stated by hand 2026-12-09 (the front's line: the 2 by 2 cells its rooms were re-laid for, FIX.117 (a)). Undo of the footprint: drop the portal line (spec hand-20261209-place-instances) (the user, 2026-12-08 (MAPEDIT.1353, MAPEDIT.1377, MAPEDIT.1397, MAPEDIT.1414), applied by the bug hunt's place lane 2026-12-09) (tools/place_by_hand.py, hand-20261209-place-instances)",
+			"evidence": "FIX.1172 and MAPEDIT.1450: the Prancing Pony Inn is no house space any more, so no inn model and no miniature; its five rooms (117079 door room, 117610 Lounge, 117612 Game Room, 117611 Common Room, 117080 Lodging Foyer) stand in Bree's own frame at full town cells where the map puts them, the cells west of them free since A Hillside Burrow 117692 became an instance (MAPEDIT.1397). Undo: drop this line (tools/place_by_hand/prancing_pony.json) (the user, 2026-12-16 (FIX.1172): \"remove the model, remove the miniature, place rooms in the actual bree. They all fit.\"; MAPEDIT.1450 (2026-12-15): \"1 west is actually free. This room may be placed there in normal size. The room 2e is also free, so the entrance may be placed normal.\") (tools/place_by_hand.py, prancing-pony)",
 			"family": "house",
-			"frame": {"base": [244, -109, 0]},
-			"front": "mume:15496063 north",
-			"model": "res://assets/town/meshy-mannish/Prancing_Pony_Inn.glb",
-			"name": "The Prancing Pony",
 			"origin": "hand",
-			"parent": "space:bree",
-			"portals": {"mume:15496063 north": {"at": [243.5, -108.5], "evidence": "FIX.117 (a) (the user, 2026-10-15: \"I would like to keep the model and re-lay the rooms if needed and makes sense\"): the inn's footprint as its five rooms were re-laid for it, 2 by 2 cells north of the Sign of the Prancing Pony Inn 117078 with the model's door over the door room 117079. It was the rule's fit only while A Hillside Burrow 117692 held cell 242,-108 of Bree; with the burrow an instance (MAPEDIT.1397, the user, 2026-12-08) the fit grew to 3 by 2 cells and the door room met its front room on a tenth of a cell, so its east wall could not stand beside the way in. Stated 2026-12-09 so the rooms' lines keep the footprint they were written for. Undo: drop this line (spec hand-20261209-place-instances)", "size": [2.0, 2.0]}},
-			"rooms": ["mume:11103264", "mume:2496138", "mume:4423844", "mume:3180016", "mume:15949170"]
+			"state": "rejected"
 		},
 		"space:the-river-bottom": {
 			"display": "instance",

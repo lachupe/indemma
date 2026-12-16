@@ -1,0 +1,71 @@
+---
+id: "FIX.1192"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+---
+
+# FIX.1192 — A way up or down is never a plain slab, block or plank: a hole with its opening, a ladder, a stair or a hatch lying on the room's ground, one arrow per way
+## Goal and scope
+
+Request: The user, 2026-12-16: "Another important tickets were the exits: exits down and doors". Reports since 2026-12-08 (verbatim):
+"huge slab is back. to the north" (MAPEDIT.1385, 3029), "sqaure slab instead or \"rootdoor\"" (MAPEDIT.1391, 6859),
+"this concrete squarew block as exit down is strange here. ladder would be better" (MAPEDIT.1409), "wtf is this quare block again?"
+(MAPEDIT.1410, 106590), "what is this block to the west before curtain?" (MAPEDIT.1429), "The lids do not quite float, but the solution
+seems to be a strange square plank" (FIX.1087 verdict 12-16), foliage covering the exit down (FIX.1092 verdict 12-16), "why is there
+double arrow?" (MAPEDIT.1401), crossing arrows (MAPEDIT.1392), "The exits down in miniatures often do that" (MAPEDIT.1456, 102652).
+Outcome: Every way up or down is drawn as the thing its room's words name (hole with a dark opening, hatch, ladder, rope, stair), standing on
+the room's ground; never a plain slab, block or plank over the opening; one arrow per way. FIX.795 (done 2026-12-10) did not hold: the
+slab keeps coming back on seven rooms in nine days.
+Depends on: FEAT.272 (ways drawn from words); FIX.795 (done, did not hold); FIX.380 (miniature down exits, MAPEDIT.1456).
+Constraints: ADR 0212 (one fact, one writer); tests guard the rule over any map.
+
+Fact and owner: to look up (tools/facts.py who) when work starts; a new row if none.
+
+## Acceptance
+
+- No way up or down is drawn as a solid slab, block or plank over its opening; a release-world census of way pieces by kind fails on any "slab".
+- A hatch or cover lies on the land under its whole footprint, not at its edge.
+- One arrow per way: no doubled or crossing arrows.
+- The user's rooms (3029, 6859, 106590, 102652 and the rest in the covers table) show the named way.
+
+## Validation
+
+The census named in the acceptance as a rule test; pictures of the covered rooms after the bake.
+
+## Decisions and evidence
+
+Filed 2026-12-16 by the Stabilization session from a ticket analysis (<storage>/ticket-analysis-1216/clusters.md, its class table names every covered ticket with the user's words). Duplicate check: task_index.py find on about 20 phrasings, hits only the covered tickets.
+
+## Refinement 2026-12-16 (fix/1192-way-not-slab-1216)
+
+Room by room in <storage>/ticket-analysis-1216/way-1192.md. Four of the seven "slab/block" rooms (3029 north, 6859 east
+"rootdoor", 106590 east "stickywebs", 5617 west "curtain") are HIDDEN SIDE doors, not ways up or down: WayObject's cover of an
+unfound secret is a kit wall piece chosen from the kit edge's wear (bake/edges/way_sides.py cover_of()), stretched over the
+window, not the face's own wall (a drystone course, a cave shell's rock): it reads as a slab, one per secret face. FIX.794's drawer
+(its branch fix/794-open-leaf-1216 edits the same leaf fallback): a new ticket. 110713 (pier): the bake freed the said ladder to
+stairs through the deck ("no support"), its throat a dark box under the pier (ADR 0228 asks a ladder beside the deck): a bake
+ticket. 102652: the miniature itself, FIX.380. Double arrow (104838): the WayMouth floor arrow, deleted 2026-12-09; the exit
+lines' arrowhead on a vertical stub remains, a design call of that feature.
+
+Way up/down slab drawer found and removed here: RoomExits.cover_until_found(), a plain box over an unfound secret way down, which
+ADR 0327 (the user, 2026-12-08: "I'd go for not showing anything") had ordered removed.
+
+## Handoff / resume
+
+Updated: 2026-12-16 CET
+Commit: fix/1192-way-not-slab-1216 (see the branch head)
+Implemented: ADR 0327: an unfound secret way down shows nothing (RoomExits.cover_until_found() and its slab deleted;
+RoomExits.hang_when_found() hangs the lid once found); facts way.lid forbids the old path; tests/way_markers_smoke.gd (fast: one
+arrow per way up or down, Discovery on and off; nothing at an unfound secret way down's spot; found, its lid at once, lying on the
+ground under its whole footprint); door_ways_down_smoke follows the ADR. Game only: no bake needed.
+Validation: quick_gate PASSED in 68 s (3 of 3 tests, python 6 modules); by name: way_markers_smoke ok (28 checks; red on main: the WayCover slab), door_ways_down_smoke ok (30 checks, map tier). Probe of the user rooms on today's bake: <storage>/ticket-analysis-1216/way-1192.md.
+Next action: new tickets for (1) a secret side's cover cut from its face's own wall, no plain block (FIX.794's drawer, bake
+cover_of() + WayObject.cover_node()/leaf_node()), (2) a pier's way down a ladder beside the deck, not stairs through it (bake,
+WayRules.lean(), ADR 0228). Acceptance items 1 (census over the release world), 2 (hatches on uneven land: FIX.1092) and 4 (the
+user's rooms) are not all covered here.
+Blockers / unverified: pictures of the user's rooms (none taken: workers do not capture).

@@ -7,9 +7,9 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "159a7eb9311a 2026-12-10"
-stage: "shots"
+asked_user: "2026-12-16 159a7eb9311a e8466f65cb472b11 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 branch: "feat/fx-520"
-stage_note: "The 159a7eb9311a trailer recorded earlier client work. Check spell casting and impact visuals against the request."
 ---
 
 # FEAT.520 — The fx seam and the first spell looks (client only)

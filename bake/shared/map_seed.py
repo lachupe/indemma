@@ -2,12 +2,11 @@ from __future__ import annotations
 
 import os
 
+from bake.shared import keys
 from bake.shared import exit_rule
 from bake.shared import code_ran
 
 BLOCK = 1000
-SERVER_PREFIX = "mume:"
-LINEAGE_PREFIX = "mm:"
 ROOM_ATTRS = ("id", "name", "fingerprint")
 MMAPPER_EXIT_TAGS = ("to", "exitflag", "doorflag", "doorname")
 SEED_EXIT_TAGS = ("door_kept",)
@@ -22,8 +21,7 @@ class SeedError(ValueError):
 
 
 def room_key(map_id, server_id):
-    from bake.shared import keys
-    return keys.overlay_keys({int(map_id): {"server": server_id}})[int(map_id)]
+    return keys.room_key(map_id, server_id)
 
 
 def block_of(map_id):
@@ -51,7 +49,7 @@ class Room:
 
     @property
     def server(self):
-        return self.key[len(SERVER_PREFIX):] if self.key.startswith(SERVER_PREFIX) else ""
+        return keys.server_id_of(self.key)
 
     @property
     def exits(self):
@@ -232,7 +230,7 @@ def _check_room(room, where):
     ids = room.all("id")
     if len(ids) != 1 or not ids[0].isdigit() or str(int(ids[0])) != ids[0]:
         raise SeedError("%s: room %s: one `id <MMapper id>` line" % (where, room.key))
-    if room.key.startswith(SERVER_PREFIX):
+    if room.server:
         sid = room.server
         if not sid.isdigit() or str(int(sid)) != sid:
             raise SeedError("%s: room %s: a server id is a number" % (where, room.key))
@@ -453,7 +451,18 @@ def marker(items, place=_scaled):
     return out
 
 
+def neutral_exit(e, rid, doors):
+    raw = [f.strip() for f in e.flags]
+    flags = exit_rule.without_door(doors, rid, e.dir, raw)
+    made = {"dir": e.dir, "to": [t.strip() for t in e.to], "flags": exit_rule.finish_flags(flags),
+            "door_flags": [f.strip() for f in e.door_flags], "door_name": e.door_name or "", "fields": e.fields()}
+    if flags is not raw:
+        made[exit_rule.MAP_DOOR] = True
+    return made
+
+
 def neutral(seed):
+    doors = exit_rule.seed_doors(seed.rooms)
     rooms = []
     for r in sorted(seed.rooms, key=lambda r: r.id):
         fields = {}
@@ -462,9 +471,7 @@ def neutral(seed):
         x, y, z = r.coord()
         rooms.append({"id": str(r.id), "key": r.key, "server": r.server, "name": r.first("name", ""), "x": x, "y": y, "z": z,
                       "fields": fields,
-                      "exits": [{"dir": e.dir, "to": [t.strip() for t in e.to], "flags": exit_rule.finish_flags([f.strip() for f in e.flags]),
-                                 "door_flags": [f.strip() for f in e.door_flags], "door_name": e.door_name or "",
-                                 "fields": e.fields()} for e in r.exits]})
+                      "exits": [neutral_exit(e, r.id, doors) for e in r.exits]})
     markers = [marker(m) for m in seed.markers]
     return {"rooms": rooms, "markers": [m for m in markers if "at" in m]}
 
