@@ -58,7 +58,7 @@ def locked():
 def valid(settings):
     return isinstance(settings, dict) and set(settings) == set(DEFAULT) and all(
         type(settings[key]) is type(value) for key, value in DEFAULT.items()) and (
-        0 <= settings["limit"] <= 2 and 10 <= settings["reserve"] <= 80 and
+        0 <= settings["limit"] <= status_providers.MAX_PARALLEL and 10 <= settings["reserve"] <= 80 and
         (settings["budget"] == 0 or 10000 <= settings["budget"] <= 2000000))
 
 
@@ -325,6 +325,6 @@ def command(action, named, args):
         settings = {**data["settings"], "limit": int(args[0])}
         code, message = control(dict(action="settings", settings=settings, revision=data["revision"]))
     else:
-        raise ValueError("workers status | ready --topic=NAME | queue ID --topic=NAME | limit 0|1|2")
+        raise ValueError("workers status | ready --topic=NAME | queue ID --topic=NAME | limit 0..10")
     print(message)
     return int(code != 200)

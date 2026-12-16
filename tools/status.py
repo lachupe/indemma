@@ -33,7 +33,7 @@
                                       publish the current topic report
     tools/status.py resolve ID --state=done|blocked|working|superseded [TEXT]
                                       update an actionable request; acknowledgement only means read
-    tools/status.py workers status | ready --topic=NAME | limit 0|1|2 | queue ID --topic=NAME
+    tools/status.py workers status | ready --topic=NAME | limit 0..10 | queue ID --topic=NAME
     tools/status.py service install|status|start|restart|stop [--root=CHECKOUT]
                                       persistent board service, independent of agent chats
     tools/status.py coordinator enable|pause|retry|status [--adapter=codex|command]
