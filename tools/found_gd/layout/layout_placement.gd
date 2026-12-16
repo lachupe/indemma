@@ -798,7 +798,7 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 		record["display_by"] = "hand"
 	else:
 		var squeeze_floor: float = RuleSettings.of(layout).inside_floor if by == "inside" else RuleSettings.of(layout).miniature_floor
-		var shown: String = auto_display(scale, squeeze_floor, false, laid_storeys(record), in_instance(layout, record))
+		var shown: String = auto_display(scale, squeeze_floor, false, laid_storeys(record), in_instance(layout, record), by == "hand" or entry.has("scale"))
 		record["display"] = "portal" if shown == "portal" or by not in ["fit", "hand"] else "miniature"
 		record["display_by"] = "fit"
 		if by == "inside" and shown != "portal" and (record["members"] as Array).size() <= RuleSettings.of(layout).inside_rooms \
@@ -832,8 +832,7 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 			var deep_units: float = deep_cells * Grid.SIZE
 			size = Vector2(across_units, deep_units) if normal.x == 0 else Vector2(deep_units, across_units)
 			record["footprint_by"] = "fit, cut to a model's"
-		if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ["fit", "a small building"] \
-				and by != "hand" and not entry.has("scale"):
+		if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ["fit", "a small building"]:
 			record["display"] = "portal"
 			record["display_by"] = OVER_STOREYS
 	var stated_turn: bool = fit.has("facing")
@@ -940,18 +939,31 @@ const STACKED: String = "stacked storeys"
 const OVER_STOREYS: String = "over storeys"
 const FULL_FIT: float = 1.0 - 0.0001
 
-static func auto_display(scale: float, squeeze_floor: float, vertical: bool, storeys: int, inside_instance: bool) -> String:
+static func auto_display(scale: float, squeeze_floor: float, vertical: bool, storeys: int, inside_instance: bool, hand_size: bool) -> String:
 	if scale >= FULL_FIT:
 		return "miniature"
 	if scale < squeeze_floor:
 		return "portal"
-	if (vertical or storeys > 1) and not inside_instance:
+	if (vertical or storeys > 1) and not inside_instance and not hand_size:
 		return OVER_STOREYS
 	return "miniature"
 
+static func under_instance(ancestor_displays: Array) -> bool:
+	for display: Variant in ancestor_displays:
+		if SpaceSchema.DISPLAYS.get(str(display), str(display)) == "instance":
+			return true
+	return false
+
 static func in_instance(layout: MapLayout, record: Dictionary) -> bool:
+	var displays: Array = []
+	var seen: Dictionary = {}
 	var parent: StringName = record["parent"]
-	return parent != MapLayout.WORLD and str((layout.frames.spaces.get(parent, {}) as Dictionary).get("display", "")) == "portal"
+	while parent != MapLayout.WORLD and layout.frames.spaces.has(parent) and not seen.has(parent):
+		seen[parent] = true
+		var space: Dictionary = layout.frames.spaces[parent]
+		displays.append(str(space.get("display", "")))
+		parent = StringName(str(space.get("parent", MapLayout.WORLD)))
+	return under_instance(displays)
 
 static func laid_storeys(record: Dictionary) -> int:
 	var box: Dictionary = record["box"]

@@ -23,24 +23,36 @@ def rows():
 class AutoDisplay(unittest.TestCase):
     def test_rows(self):
         for row in rows():
-            self.assertEqual(layout_placement.auto_display(row["scale"], row["floor"], row["vertical"], row["storeys"], row["in_instance"]),
-                             row["display"], row["case"])
+            self.assertEqual(layout_placement.auto_display(row["scale"], row["floor"], row["vertical"], row["storeys"], row["in_instance"],
+                                                           row["hand_size"]), row["display"], row["case"])
+
+    def test_ancestors(self):
+        with open(FIXTURE, encoding="utf-8") as handle:
+            ancestors = json.load(handle)["ancestors"]
+        for row in ancestors:
+            self.assertEqual(layout_placement.under_instance(row["displays"]), row["inside"], row["case"])
+
+    def test_a_hand_size_never_turns_to_over_storeys(self):
+        for storeys, vertical in ((1, True), (2, False), (4, True)):
+            for step in range(0, 101):
+                self.assertNotEqual(layout_placement.auto_display(step / 100.0, 0.25, vertical, storeys, False, True),
+                                    layout_placement.OVER_STOREYS)
 
     def test_no_vertical_or_storeyed_space_below_full_fit_is_a_miniature(self):
         for storeys, vertical in ((1, True), (2, False), (4, True)):
             for step in range(0, 100):
                 scale = step / 100.0
-                self.assertNotEqual(layout_placement.auto_display(scale, 0.0, vertical, storeys, False), "miniature", (scale, vertical, storeys))
+                self.assertNotEqual(layout_placement.auto_display(scale, 0.0, vertical, storeys, False, False), "miniature", (scale, vertical, storeys))
 
     def test_an_instance_is_never_split(self):
         for storeys, vertical in ((1, True), (2, False)):
             for step in range(25, 100):
-                self.assertEqual(layout_placement.auto_display(step / 100.0, 0.25, vertical, storeys, True), "miniature")
+                self.assertEqual(layout_placement.auto_display(step / 100.0, 0.25, vertical, storeys, True, False), "miniature")
 
     def test_full_fit_is_drawn_whole_whatever_the_floor(self):
         for vertical in (True, False):
             for storeys in (1, 2, 5):
-                self.assertEqual(layout_placement.auto_display(1.0, 2.0, vertical, storeys, False), "miniature")
+                self.assertEqual(layout_placement.auto_display(1.0, 2.0, vertical, storeys, False, False), "miniature")
 
     def test_storeys_come_from_the_laid_box(self):
         record = {"box": {"low": Vector3i(3, -4, -2), "high": Vector3i(5, -4, 0)}}

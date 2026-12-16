@@ -90,6 +90,9 @@ miniatures or hidden spaces; 57 rooms in bake.realised to drop; fronts keep thei
 coordinator's after the bake.
 Validation: tests/test_auto_display.py (rows, instance never split, laid-map checks incl. hand footprint/scale not overruled),
 tests/auto_display_smoke.gd (GD parity), quick_gate.
+Round 3 (re-review): the instance test walks every ancestor (a portal or a legend's home at any depth, `under_instance()`), and
+"the hand sets the size" is an input of `auto_display()` (place: a hand footprint or scale; place_vertical: a hand scale only,
+its hand footprint being the stairwell spot); parity rows for both. Re-count: the same 30 spaces, none under an instance.
 Next action: coordinator: land in a baking batch, found refresh, arrow census.
 Blockers / unverified: full-size miniatures (185 down caves, 29 down houses, 100 level) wait for the user place by place;
 too-small miniatures (Fornost, Hobbiton) and storey rendering inside instances are open.

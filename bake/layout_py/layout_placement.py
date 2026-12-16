@@ -761,19 +761,30 @@ def stored_fit(layout, record, across, widest, deepest):
     return [left, right, deep, free]
 
 
-def auto_display(scale, floor, vertical, storeys, inside_instance):
+def auto_display(scale, floor, vertical, storeys, inside_instance, hand_size):
     if scale >= FULL_FIT:
         return "miniature"
     if scale < floor:
         return "portal"
-    if (vertical or storeys > 1) and not inside_instance:
+    if (vertical or storeys > 1) and not inside_instance and not hand_size:
         return OVER_STOREYS
     return "miniature"
 
 
+def under_instance(ancestor_displays):
+    return any(space_schema.DISPLAYS.get(display, display) == "instance" for display in ancestor_displays)
+
+
 def in_instance(layout, record):
+    spaces = layout.frames.spaces
+    displays = []
+    seen = set()
     parent = record["parent"]
-    return parent != ml.WORLD and str(layout.frames.spaces.get(parent, {}).get("display", "")) == "portal"
+    while parent != ml.WORLD and parent in spaces and parent not in seen:
+        seen.add(parent)
+        displays.append(str(spaces[parent].get("display", "")))
+        parent = spaces[parent].get("parent", ml.WORLD)
+    return under_instance(displays)
 
 
 def laid_storeys(record):
@@ -1005,7 +1016,7 @@ def place(layout, record):
         record["display_by"] = "hand"
     else:
         floor = settings.inside_floor if by == "inside" else settings.miniature_floor
-        shown = auto_display(scale, floor, False, laid_storeys(record), in_instance(layout, record))
+        shown = auto_display(scale, floor, False, laid_storeys(record), in_instance(layout, record), by == "hand" or "scale" in entry)
         record["display"] = "portal" if shown == "portal" or by not in ("fit", "hand") else "miniature"
         record["display_by"] = "fit"
         if by == "inside" and shown != "portal" and len(record["members"]) <= settings.inside_rooms and not rect_index.delving(record):
@@ -1038,8 +1049,7 @@ def place(layout, record):
             deep_units = deep_cells * grid.CELL_UNITS
             size = gm.v2(across_units, deep_units) if normal[0] == 0 else gm.v2(deep_units, across_units)
             record["footprint_by"] = "fit, cut to a model's"
-        if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ("fit", "a small building") \
-                and by != "hand" and "scale" not in entry:
+        if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ("fit", "a small building"):
             record["display"] = "portal"
             record["display_by"] = OVER_STOREYS
     stated_turn = "facing" in fit
