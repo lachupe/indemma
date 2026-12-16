@@ -88,3 +88,45 @@ TownFacades/RoomWindows placement deleted (FIX.793); the way record owns door an
 the floor leaving room and the roof never lifted (FIX.1192, FIX.1194), Freebooters' Society 117683 in the pilot; a Bree miniature beside a
 kit house in the pilot (FIX.380, FIX.1174); a rule for a decorative upper storey over a real room above; ledges out of scope.
 The block lab (stages 0-3) touches no map and can start.
+
+## Handoff
+
+### Slice 1 — stage 0 baseline (2026-12-16, branch feat/633-block-lab)
+
+- Manifest: [city-house-baseline.md](../../../plan/city-house-baseline.md): revision, renderer, light, camera convention, targets with role,
+  footprint, scale path, known conflicts and pictures; ways among the five rooms; inventory; one reference pass with links and rights notes.
+- Pictures: `<storage>/topics/feat-633/baseline/` (`pony-1172/`: the 13 views from today's main reused; `shots/`: one extra batch, see Slice 1b).
+- Fact, not a gap: after FIX.1172 the Pony is no miniature, so the "outside, inside, outside before conversion" sweep has no subject.
+  FIX.1174 stays with its own branch and retained miniature; not reproduced here.
+- Unmet: the two Historic England pages refused automated reading (HTTP 403); the reference rows are general practice marked unverified.
+
+### Slice 2 — stage 1 block library (2026-12-16)
+
+- Code: `tools/house_lab/` (parts, wall_fit, plan, checks, CLI). Isolated: reads `data/folk_sizes.json` (storey 4.15, rise 4.2) and
+  `bake/shared/grid.py` (cell 16, step 4.6); owns no fact the map draws, so no facts.json row (`side.stretch_owner` and `roof.numbers` keep
+  their owners; the lab must become a reader of them, not a second owner, when stage 6 wires it to real rooms).
+- One command recreates a layout: `python3 -m tools.house_lab dump --fixture=cottage --heading=0` (also `list`, `check`,
+  `--variant=RUN/START-END=VARIANT`, `--no-detail`). The dump lists every piece with key, part, variant, shape, role
+  (exterior, interior, frame, solid, cutaway, detail, clear, reserve, anchor), layer, source (rule, run, interval, free interval) and its local
+  and turned transform, plus sockets (chimney, sign) and markers (joints, corner axes, pivot, footprint, ridge and eave lines).
+- Placed: corner posts (each run owns the corner at its start), door and window intervals, floor, wall top at the storey, gable roof with
+  ridge, gables, eaves and verge, chimney on its socket, porch (deck, posts, lean-to) on the door's true centre, threshold, clear approach,
+  shutter swing, porch envelope, street lamp position (reserves), and one removable detail (sign on its socket).
+- Passed (tests/test_house_lab.py, 19 tests): same input, same dump; aperture order does not change it; unique keys and a source for every
+  piece; the square closes at 0, 90, 180 and 270 (joint error under 0.001, one corner post per corner, no overlapping solids); every piece
+  turns about the pivot; a replacement variant (`beam`) keeps its anchor and leaves every neighbour unchanged; the detail comes off alone.
+- Dumps: `<storage>/topics/feat-633/dumps/` (cottage at four headings, the beam swap, the stage 2 walls, `check.txt`).
+- Not done in stage 1: valleys (no footprint needs one yet), stairs, dormer (stage 3).
+
+### Slice 3 — stage 2, one adjustable wall (2026-12-16)
+
+- `tools/house_lab/wall_fit.py`: apertures reserved first, then 4 and 2 bays from the corner, the residual to one adjustable `plain_end`
+  next to the aperture; never a stretched window or door. Exact interval coverage in fractions.
+- Numeric tests: centred 4 surround gives 4 | 2 | door 4 | 2 | 4; the 4.4 reserved span gives 4 | 1.8 | gate 4.4 | 1.8 | 4 (5.8 each side);
+  the displaced entrance at 11 gives 4 | 4 | 1 | door | 1 | 2; two windows give 4 | 4 | 4 | 4; every door centre from 3.3 to 12.7 in steps
+  of 0.1 between corner posts covers 16 exactly once with fixed pieces at their length.
+- Clear aperture: each opening's clear volume runs through the full wall depth (both faces) and no solid stands in it, at four headings.
+- Named diagnostics, no geometry on failure: `aperture_in_corner_post`, `aperture_outside_run`, `apertures_overlap`,
+  `no_part_for_aperture`, `door_outside_folk`; intentional failing fixtures `fail-corner`, `fail-overlap`, `fail-span`.
+- Unmet in stage 2 (next builder starts here): the narrow return and T-junction, two rooms with open passage, closed partition and a real
+  hinged door, door states from both sides, a secret way, a wall with a height change.
