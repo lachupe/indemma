@@ -28341,7 +28341,7 @@
     "bake/side_pieces/side_compose.py": "5dbdaedb8d0305dfa9b339a13acf8210fbd304d56e9bc1fe33e5b10abcd4d5eb",
     "bake/side_pieces/side_fallen.py": "ab4db8fc0091cf7d2e5b7b21579df44fd8283e0a9d1618c27fd7a997fcfaf372",
     "bake/side_pieces/side_frame.py": "ef7182dc0d80cd4821bf2d34e7afd1c37916730c8fa1a40ace86a8bc01c0bdbb",
-    "bake/side_pieces/side_frames.py": "85cc1294a06acaec7a798dc70b7790e7ee091dca223ed271ad01bf28eb2a0d46",
+    "bake/side_pieces/side_frames.py": "78821ab079a2adffebf402a17c40bc66153b28ea26b6a2a4e56425be3a5e0e6e",
     "bake/side_pieces/side_houses.py": "4a87c75f36a96c8c31e88cd765b637102bd9e7784d17c7c43164865221109c20",
     "bake/side_pieces/side_keys.py": "ca3c9827675ba93bfbba99e27043d023728419f986ab7e4f8e913fc748c59483",
     "bake/side_pieces/side_kits.py": "c0804d4257ca0b2c9cb621b08508c77c7e2712592048135f7c47e9ab69d991c8",
@@ -31643,7 +31643,7 @@
   "data/world/terrain_facts_hand.json": "bad202687d62716f7933bbd61eeab91d82265948d7e4313752eeed454fdebf64",
   "data/world_overlay.json": "falls:9767137e9f1ab29c0c3f5860ccaa418298d9fbee09e29daef177063bc7f4b948"
  },
- "key": "f44c44905248ab3b48ac87f6d12b2aeb570b23e6795373b66c842c04e08c7268",
+ "key": "274d554bc5f83fe35112e033c9b06760aeb0e30a80b33fb4c9e0805fd2cd317e",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -31735,7 +31735,7 @@
   },
   "hand_receipts.json": {
    "bytes": 122283,
-   "sha256": "aab1a42c70fd04401f9e31a5b021d1a816300ba28dcc0745f3e77e857357361d"
+   "sha256": "7e10dd051cdb43f39857234a22c27610bc26f1c5d94d53018f4b22eb453f42b9"
   },
   "height.bin": {
    "bytes": 3713147,
@@ -31898,8 +31898,8 @@
    "sha256": "8f221e1854c91d63cb0d5f89f4842a4d9bbd24e8083fcf5654eee48940839500"
   },
   "side_pieces.bin": {
-   "bytes": 9897204,
-   "sha256": "dd45dbe5287a1e4c5b6199a0371712d9c5683bd1cf344737dd1084e930d3e976"
+   "bytes": 9958621,
+   "sha256": "98f7ddb6a65798a4e84ffc7c2832e3b6402b288e13f8d9bde1589366513fc009"
   },
   "side_probes.json": {
    "bytes": 451350,
