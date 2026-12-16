@@ -200,7 +200,8 @@ func check_leaves() -> void:
 		"A dwarven doorway hangs one leaf, the kit's own, drawn by its look and not as a plain board: %d" % shared.size())
 	check(WayFixture.pieces(way).size() == shared.size() and not WayFixture.pieces(way).is_empty(), "and nothing else stands in the window")
 	doors.open(doors.key_of(map, "1"), "east", true)
-	check(way.shown == WayObject.NOTHING and WayFixture.pieces(way).is_empty(), "open, the window holds nothing")
+	check(way.shown == WayObject.LEAF and leaves_of(way).size() == 1 and WayFixture.swung_open(way),
+		"open, the same leaf stands swung open on its hinge, its collider off (ADR 0079)")
 	doors.open(doors.key_of(map, "1"), "east", false)
 	check(way.shown == WayObject.LEAF and leaves_of(way).size() == 1, "and shut again, the leaf")
 	check(WayFixture.looked(way), "drawn by its look (a hung kit leaf), not the plain board")

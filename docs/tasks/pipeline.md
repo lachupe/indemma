@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 4, package 0, baking 0, shots 10, live 13, user 110 (137 in flight).
+Counts: fixing 0, gate 4, package 0, baking 0, shots 10, live 14, user 110 (138 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -38,9 +38,10 @@ none
 - [FEAT.634](../../docs/tasks/backlog/features/FEAT.634.md) Scale town paving to people and buildings (needs-verification, P2) — feat/paving-scale-dec15 — Verifier · visual · Street flags look smaller against the same person and buildings, with distinct joints and relief. · capture --queue
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (needs-verification, P2) — records/landed-trailers-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 
-## live (13) — awaiting a scenario, measurement, live check, review or user decision
+## live (14) — awaiting a scenario, measurement, live check, review or user decision
 
 - [FIX.1172](../../docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exteri… (needs-verification, P0) — fix/1172-pony-in-bree — Coordinator · scenario · Walk the five rooms and return at town scale
+- [FIX.1003](../../docs/tasks/backlog/fixes/FIX.1003.md) The bake's task cache is keyed by the checkout folder: every new work… (needs-verification, P1) — fix/1003-task-store-1216 — Coordinator · scenario · The branch's own tests and proof named in this record pass on current main
 - [PERF.112](../../docs/tasks/backlog/perf/PERF.112.md) Share frame time fairly between loaded models, rooms and nearby terra… (needs-verification, P1) — records/landed-trailers-1216 — Coordinator · scenario · Quiet catch-up yields immediately to input and combat and restores the regular ceiling as nearby work drains
 - [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (needs-verification, P1) — records/landed-trailers-1216 — Coordinator · scenario · Cold tiles resolve variants on the first worker pass and keep the same transforms on return
 - [FEAT.625](../../docs/tasks/backlog/features/FEAT.625.md) Lighting and shadows — reconcile atmosphere, terrain, bounce light an… (needs-verification, P2) — feat/advanced-lighting — Coordinator · scenario · Switch presets and independent effects in Graphics, reopen and check active values, costs and dependencies.

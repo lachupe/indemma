@@ -82,6 +82,9 @@ var _behind: Dictionary[Vector3i, Array] = {}
 var _tile_base: float = 0.0
 var _settle: float = 0.0
 var _filling: bool = false
+var _wanted: Dictionary[Vector3i, bool] = {}
+var _wanted_behind: Dictionary[Vector3i, bool] = {}
+var _here := Vector2.ZERO
 var _looks: int = 0
 var tile_budget_usec: int = NEW_TILES_USEC
 var _placing: bool = false
@@ -364,7 +367,7 @@ func _process(delta: float) -> void:
 
 func process_frame_work(delta: float) -> void:
 	if _filling:
-		place_tiles()
+		make_tiles()
 	if _settle > 0.0:
 		_settle -= delta
 		return
@@ -424,13 +427,15 @@ func invalidate() -> void:
 func reveal(ids: Array[String]) -> void:
 	if source == null:
 		return
-	_extent.clear()
 	_written_for.clear()
 	_marked_for.clear()
 	for id: String in ids:
 		if not source.has(id):
 			continue
 		var cell: Vector3i = source.cell(id)
+		if not _extent.is_empty() and shows(id):
+			var here := Rect2i(cell.x, cell.y, 1, 1)
+			_extent[cell.z] = _extent[cell.z].merge(here) if _extent.has(cell.z) else here
 		var near: Array[Vector3i] = [cell]
 		for offset: Vector3i in BakedRooms.OFFSETS:
 			near.append(cell + offset)
@@ -691,6 +696,9 @@ func place_tiles() -> void:
 	_lines.visible = shown
 	_behind_ground.visible = shown and level != MAIN_LEVEL
 	_behind_lines.visible = _behind_ground.visible
+	_filling = false
+	_wanted.clear()
+	_wanted_behind.clear()
 	if not shown:
 		return
 	var step: float = cell_size()
@@ -707,16 +715,28 @@ func place_tiles() -> void:
 	var half: Vector2 = size * 0.5 / step + Vector2.ONE
 	var low := Vector2i(floori((middle.x - half.x) / TILE), floori((middle.y - half.y) / TILE))
 	var high := Vector2i(floori((middle.x + half.x) / TILE), floori((middle.y + half.y) / TILE))
-	var wanted: Dictionary[Vector3i, bool] = {}
-	var wanted_behind: Dictionary[Vector3i, bool] = {}
 	for ty: int in range(low.y, high.y + 1):
 		for tx: int in range(low.x, high.x + 1):
-			wanted[Vector3i(tx, ty, level)] = true
+			_wanted[Vector3i(tx, ty, level)] = true
 			if level != MAIN_LEVEL:
-				wanted_behind[Vector3i(tx, ty, MAIN_LEVEL)] = true
-	var here := Vector2(middle.x / TILE, middle.y / TILE)
-	var missing: Array[Vector3i] = missing_tiles(_tiles, wanted, here)
-	var missing_behind: Array[Vector3i] = missing_tiles(_behind, wanted_behind, here)
+				_wanted_behind[Vector3i(tx, ty, MAIN_LEVEL)] = true
+	_here = Vector2(middle.x / TILE, middle.y / TILE)
+	var stretched: bool = lay_out_tiles(_tiles, _wanted, step)
+	stretched = lay_out_tiles(_behind, _wanted_behind, step) or stretched
+	let_go_tiles(_tiles, _wanted, _wanted.size() * TILES_KEPT, _here, level)
+	let_go_tiles(_behind, _wanted_behind, _wanted.size() * TILES_KEPT, _here, MAIN_LEVEL)
+	_filling = _wanted.keys().any(func(place: Vector3i) -> bool: return not _tiles.has(place)) \
+		or _wanted_behind.keys().any(func(place: Vector3i) -> bool: return not _behind.has(place))
+	if _filling or stretched:
+		set_process(true)
+
+func make_tiles() -> void:
+	var step: float = cell_size()
+	if not in_sight() or step <= 0.0:
+		_filling = false
+		return
+	var missing: Array[Vector3i] = missing_tiles(_tiles, _wanted, _here)
+	var missing_behind: Array[Vector3i] = missing_tiles(_behind, _wanted_behind, _here)
 	var started: int = Time.get_ticks_usec()
 	var made: int = 0
 	_looks = 0
@@ -730,14 +750,6 @@ func place_tiles() -> void:
 		make_tile(place, step, behind)
 		made += 1
 	_filling = made < missing.size() + missing_behind.size()
-	if _filling:
-		set_process(true)
-	var stretched: bool = lay_out_tiles(_tiles, wanted, step)
-	stretched = lay_out_tiles(_behind, wanted_behind, step) or stretched
-	if stretched:
-		set_process(true)
-	let_go_tiles(_tiles, wanted, wanted.size() * TILES_KEPT, here, level)
-	let_go_tiles(_behind, wanted_behind, wanted.size() * TILES_KEPT, here, MAIN_LEVEL)
 
 func look_tile(place: Vector3i, started: int) -> bool:
 	for y: int in range(place.y * TILE, (place.y + 1) * TILE):

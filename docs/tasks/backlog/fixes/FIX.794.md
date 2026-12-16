@@ -327,3 +327,19 @@ The user, install 86c4c606, room Kizdin Crafts:
 | 956ec68d27fd66efa188b347dcf20bd6 | "After double clicking on the highlighted door, it disappeared" | <keep>/finds/request-pictures/956ec68d27fd66efa188b347dcf20bd6.webp (the same doorway after opening: the frame stands empty, no leaf swung open) |
 
 Both are this ticket's class: one object for door, leaf and frame, the leaf hung in its frame and swung by its state.
+
+### 2026-12-16: an opened leaf swings, never vanishes (branch fix/794-open-leaf-1216)
+
+Cause of request 956ec68d: WayObject.filling() returned NOTHING for an open way, so draw_state() took the leaf away. The looks
+(WayLooks, WayLid.hang_kit_leaf/hang_own_leaf) already hang every leaf as a Door to swing, but nothing swung them: WayLid.door_leaves()
+never finds a WayObject's leaf, and WayObject removed it first. Now filling() keeps LEAF when open (a secret's cover only while shut);
+WayObject.swing() turns its hung leaves with WayLid.swing_leaves() (the one swing, taken out of set_door_open()), at once on a fresh
+build and over Door.SWING_SECONDS on a change, and switches the leaf's collider off while open. The leaf pieces WayObject builds itself
+(a leaf's file, gate, bars, board) are hung as Doors on their pivot edge too; a leaf with no hung piece is hidden while open. They swing
+into the hinge face's room as every Door does (WayLid's convention; ADR 0079 "outward" for building doors is the house model's own leaves).
+Tests: door_leaf_kits_smoke, door_state_smoke and doors_smoke read the swung leaf (WayFixture.swung_open()) where they read an empty window.
+doors_smoke's two panel checks (check_wording, the [url] wrap) are red on main as well, not from this branch.
+
+Request f9346ea3 (the leaf stands in front of the doorway) is not done: the kit looks hang the leaf at the room face of the opening's
+depth (hang_kit_leaf: hinge at -opening.depth/2 from the window's `at`), and Kizdin 1 N's row has window depth 0.6 but opening depth 1.4;
+which of the two the gate frame stands on is still to measure.
