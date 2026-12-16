@@ -49,7 +49,7 @@ class LookRule(unittest.TestCase):
         spec.loader.exec_module(meshy)
         with mock.patch.object(meshy.urllib.request, "urlopen", no_network), mock.patch.object(meshy, "key", lambda: "msy_x"):
             with self.assertRaises(SystemExit):
-                meshy.call("POST", "/v1/text-to-image", {"prompt": OLD})
+                meshy.call("POST", "/text-to-image", {"prompt": OLD})
 
 
 if __name__ == "__main__":
