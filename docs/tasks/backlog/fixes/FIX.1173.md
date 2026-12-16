@@ -21,10 +21,24 @@ User request f49c411ede1a272a6d98cf7705202a89, install 86c4c606, 2026-12-15, Sto
 
 The picture shows a small opening north of the road. Check available ground with wayin.drawn in bake/planes/mouth_choice.py drawn_table.
 
+## Decision (the user, 2026-12-16; ADR 0401)
+
+Asked which entrance cave mouths on flat land should get (the small rock comes from FIX.548's flat-land rule, not from little
+space; 2972's cave is three rooms: Under an Archway 2976, The Serpents' Hole 123212, The Shaft 2977), the user answered: "In case
+there is a whole room free for the cave and its entrance (I mean exit leads into a whole room which is an instance etc), I would
+prefer a proper hill, mountain, cliff etc. With big or small, but proper entrance instance. On the flatland options might be
+limited, then place the known icon. But possibly make it bigger, like 1.5-2 times bigger, so that it is obvious, this is the cave,
+this is the entrance."
+
+Scope from it: the rule is the cell beyond the side being free in the world (the cave in its own frame), not the number of the
+cave's rooms. Today 2972:north is `drawn: knob`, `unlaid: raised alone on flat land` (data/world/mouth_seats.json).
+
 ## Acceptance
 
-- A single-room cave with one entrance uses a full mouth when its approach and footprint fit. Verify from the road and at the threshold.
-- Keep a compact opening where only the parent border fits. Leave adjacent paths clear and preserve multi-room entrances.
+- A cave mouth whose cell beyond is free in the world (the cave in its own frame) is set into raised land, a hill, rock face or
+  cliff, even where the land round it is flat. Verify 2972 north from the road and at the threshold.
+- Where the cell beyond is taken and the land is flat, the small closed rock stays, drawn 1.5 to 2 times its former size.
+- No boxy mound alone on a plain (FIX.548); adjacent paths stay clear.
 
 ## Validation
 
