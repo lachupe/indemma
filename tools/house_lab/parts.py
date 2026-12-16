@@ -146,10 +146,6 @@ KITS: dict[str, Kit] = {
                    {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
                     "free": None}, "rock_backing", "ashlar_end"),
 }
-FILL_BAYS = KITS[DEFAULT_FAMILY].fill
-APERTURE_PARTS = KITS[DEFAULT_FAMILY].apertures
-HIDDEN_PARTS = KITS[DEFAULT_FAMILY].hidden
-POSTS = KITS[DEFAULT_FAMILY].posts
 POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}))
 CEILING_PARTS = ("vault_rib", "vault_block", "slab_ceiling")
 

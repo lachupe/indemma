@@ -2,6 +2,7 @@ extends Node3D
 
 
 const Draw = preload("res://tools/lib/house_lab_draw.gd")
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const FAR_FACTOR: float = 0.35
 const LEGEND: String = "LMB orbit   RMB/MMB pan   wheel zoom   Tab/Shift+Tab next/previous house   F frame house   T frame town\n" \
 	+ "R roofs on/off   X section   C clean/debug   Z far/near scale (outer houses only)   1 entrance  2 miniature  3 placeholder\n" \
@@ -32,7 +33,7 @@ var world: Node3D
 
 
 func _ready() -> void:
-	var path: String = Draw.ensure_dump(dump_path if not dump_path.is_empty() else _argument("town-dump"))
+	var path: String = Draw.ensure_dump(dump_path if not dump_path.is_empty() else HeadlessWorld.argument("town-dump"))
 	dump = Draw.load_dump(path)
 	if dump.is_empty():
 		return
@@ -56,13 +57,6 @@ func _ready() -> void:
 	camera.current = true
 	_interface()
 	frame_town()
-
-
-static func _argument(name: String) -> String:
-	for entry: String in OS.get_cmdline_user_args():
-		if entry.begins_with("--%s=" % name):
-			return entry.trim_prefix("--%s=" % name)
-	return ""
 
 
 func _options() -> Dictionary:
