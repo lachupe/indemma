@@ -7,9 +7,9 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "b45ed59bf19e 2026-12-10"
-stage: "shots"
+asked_user: "2026-12-16 b45ed59bf19e 763b104973992128 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 branch: "feat/templates-577"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.577 — Shipped templates: Mr. Azazello's, the class variations and a troll's

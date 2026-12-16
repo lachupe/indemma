@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): not specced: 'its parents' is ambiguous; moving 111727 beside the Sleeping Barrack breaks its way down to 111728 directly below. Not staged.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight (one stack, one hand move).

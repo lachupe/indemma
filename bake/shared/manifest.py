@@ -774,6 +774,12 @@ def code_trigger_paths():
     return paths
 
 
+def module_trigger_paths(*entries):
+    """Every path under the project, relative, that the modules `entries` import (code_files()): a change of one is a change a tool's
+    freshness answer outside the bake reads (the found tool's authoring triggers)."""
+    return {os.path.relpath(f, PROJECT).replace(os.sep, "/") for f in code_files(*entries)}
+
+
 @code_ran.for_caller
 def stamp_code(manifest_path):
     """What the quick world's stamp (height_quick_world.sh) holds of the code: the Python steps' code keys, and for each Godot step not its

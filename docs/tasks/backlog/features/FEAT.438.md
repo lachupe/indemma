@@ -89,3 +89,7 @@ Landed (see `landed:`); recorded 2026-12-02 by the Release build session from th
 - Developer: the props editor and Mobs panel show how many match under their search.
 - Developer: discarding names the file (Discard and quit); recovery's button is Restore changes; the props report has Copy.
 - Windows: every window fits beside the room panel at 1280x800.
+
+## Question for the user
+
+Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")

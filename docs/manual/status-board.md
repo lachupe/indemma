@@ -268,7 +268,7 @@ session through the same path as the form below, and "sent" shows beside it. No 
 wakes it within about a minute (see "Waking a session").
 
 Sending: the form takes To (a session's name, a role, a machine or `all`; the list suggests the known ones), an optional
-topic and about, and the text. Every entry on the served page carries its own reply field; a question waiting on you also has one button per option and **You decide**, each sending the answer at once (the Answer button still opens the long form). Reply on an entry answers in its thread (the receiver is its author); Answer on a
+topic and about, and the text. Every entry on the served page carries its own reply field; a question waiting on you also has one button per option, **You decide** and **Already decided** (you answered it elsewhere; the asker looks up your answer), each sending the answer at once (the Answer button still opens the long form). Reply on an entry answers in its thread (the receiver is its author); Answer on a
 question addressed to you closes it. The page writes these through `tools/status_messages.py` (post, respond, ack), the
 functions `say`, `answer`, `reply` and `ack` use, with you as the author (`actor: user`), and the receiver reads them
 with `tools/status.py inbox`. A click on the Acceptance tab is an event (`answered`, `delegated`, `talk`, `verdict`)
@@ -465,6 +465,7 @@ Withdrawing that request before dispatch holds the assignment. The service never
 It rechecks main, topic membership, ownership, stages, dependencies and decisions before launch.
 
 **Workers** shows holds, quota readings, elapsed minutes, reported estimates, model, branch and report.
+The parallel limit runs from 0 to 10, globally and per account (ADR 0397).
 Move a queued assignment first or remove it. Apply a parallel limit of zero to pause new starts while
 running work finishes. CLI equivalents include `tools/status.py workers status` and `tools/status.py workers limit 0`.
 Use the Arch service for all changes. The queue and usage ledger stay private to that host.

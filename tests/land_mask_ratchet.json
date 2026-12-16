@@ -1,0 +1,28 @@
+{
+ "what": "Raw masked writes of the land per bake module, by path under bake/ (tests/test_land_mask.py Contract): each moves to bake/shared/land_mask.py write(); the ceiling only falls, to 0 (FEAT.517 needles). The surface's and the water's passes are moved; these are the planes-and-faces, hand, door, side and model stages, the windows' whole-core copies of land already written through write(), and a few dict writes the pattern also catches.",
+ "raw_writes": {
+  "edges/door_sites.py": 1,
+  "inputs/regions.py": 2,
+  "land/hand.py": 1,
+  "land/pits.py": 1,
+  "land_fixture.py": 1,
+  "layout_rooms/layout_emit.py": 1,
+  "planes/abrupt_face.py": 1,
+  "planes/building_fronts.py": 1,
+  "planes/massifs.py": 2,
+  "planes/mouth_grid.py": 1,
+  "planes/mouth_held.py": 1,
+  "planes/mouth_land.py": 2,
+  "planes/planes_faces.py": 2,
+  "planes/planes_join.py": 1,
+  "planes/word_cliffs.py": 2,
+  "side_pieces/side_land.py": 2,
+  "straight_faces.py": 1,
+  "surface/land_heights.py": 1,
+  "water/fall_cliff.py": 1,
+  "water/outlines.py": 1,
+  "water/wade.py": 1,
+  "water/water_bake.py": 2,
+  "water/water_verdict.py": 1
+ }
+}

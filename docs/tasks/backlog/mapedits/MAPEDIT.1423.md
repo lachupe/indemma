@@ -120,3 +120,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1423.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: one ticket for all the bridge asks. This record is it: a three-way bridge (257, west way meets the deck; from MAPEDIT.246), ladders down hung at a bridge's side as a rule for every bridge with a down exit (667; from MAPEDIT.1296), a floor for bridge 13669 under 13671 (from MAPEDIT.579). Add to it: review all the bridge models ('We need better ones'): list the installed bridge models, judge them, and file model requests (indemma-request-model) for the missing shapes.

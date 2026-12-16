@@ -7,8 +7,8 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "2d3d2557f329 2026-12-16"
-stage: "shots"
-stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-16 2d3d2557f329 276d86fbe034bcce the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 ---
 
 # FEAT.473 — The launcher notices an unclean exit at the next start and offers the log

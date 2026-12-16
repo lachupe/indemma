@@ -100,7 +100,7 @@ def providers(data, live, now, run):
         out.append(f'</div><details id="profile-{name}"><summary>Worker limits and nickname · {summary}</summary>'
                    '<p class="dim">The shared parallel limit still applies. Zero starts pauses this account. '
                    'Leave starts or topics blank for no extra cap. Blank reserve uses the shared default.</p><div class="account-fields">')
-        for key, label, maximum in (("parallel", "Max at once", 2), ("starts", "Starts / 5h", 999),
+        for key, label, maximum in (("parallel", "Max at once", status_providers.MAX_PARALLEL), ("starts", "Starts / 5h", 999),
                                     ("topics", "Topics / 5h", 999), ("reserve", "Reserve override %", 100)):
             number = "" if row[key] is None else row[key]
             placeholder = "Default" if key == "reserve" else "No cap"
@@ -164,7 +164,7 @@ def panel(board, live):
                '<section id="worker-config" class="worker-settings">')
     if live:
         out.append('<h2>Shared limits</h2><div class="shared-controls">')
-        for name, label, options in (("limit", "Parallel workers across all accounts", [0, 1, 2]), ("reserve", "Default reserve (%)", [10, 20, 30, 40, 50]),
+        for name, label, options in (("limit", "Parallel workers across all accounts", list(range(status_providers.MAX_PARALLEL + 1))), ("reserve", "Default reserve (%)", [10, 20, 30, 40, 50]),
                                      ("budget", "Five-hour token budget", [0, 50000, 100000, 200000, 400000, 800000])):
             out.append(f'<label>{label}<select name="{name}">')
             for option in sorted(set(options + [settings[name]])):

@@ -88,3 +88,7 @@ Already fixed on main by earlier landings: 5427's south is a ruin wall from end 
 ## Needs verification 2026-12-11 (mapedit close pass)
 
 Room 5427 Gate to the Valley, south side: the walls worker's look of 2026-11-22 on main found a ruin wall from end to end. Take a picture of 5427 looking south.
+
+## Question for the user
+
+Landed and never pictured: is it right when you look at room 5427 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)

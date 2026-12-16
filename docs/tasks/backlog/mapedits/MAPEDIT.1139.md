@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1139"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -90,3 +90,7 @@ The question: To place 111407 normally (one cell) beside 111406 at (599,-74), th
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > Well, move it 2 rooms north then. right now the gap is too big
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: folded into MAPEDIT.1140 (one relayout ticket, FIX.791).

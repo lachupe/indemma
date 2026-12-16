@@ -33,7 +33,7 @@ def append_field(fields, key, value):
     fields.setdefault(key, []).append(value)
 
 
-def room_of(room):
+def room_of(room, doors):
     """A seed room as MapSeed.parse_rooms() makes it: room_id, server_id, name, attributes, fields, exits, map_position_enu."""
     made = {"room_id": "", "server_id": "", "name": "", "attributes": {}, "fields": {}, "exits": {}}
     attributes = made["attributes"]
@@ -52,13 +52,13 @@ def room_of(room):
         elif tag == "coord":
             made["map_position_enu"] = [int(axis) for axis in value.split(" ")]
         elif tag == "exit":
-            made["exits"][value.dir] = exit_of(value)
+            made["exits"][value.dir] = exit_of(value, room.id, doors)
         else:
             append_field(made["fields"], tag, value)
     return made
 
 
-def exit_of(seed_exit):
+def exit_of(seed_exit, rid, doors):
     exit_attributes = {"dir": seed_exit.dir}
     entry = {"outgoing": [], "door_name": "", "flags": [], "door_flags": [], "fields": {}, "attributes": exit_attributes}
     for tag, value in seed_exit.items:
@@ -73,7 +73,10 @@ def exit_of(seed_exit):
             exit_attributes["doorname"] = value
         elif tag in SEED_EXIT_TAGS:
             append_field(entry["fields"], tag, value)
-    entry["flags"] = exit_rule.finish_flags(entry["flags"])
+    flags = exit_rule.without_door(doors, rid, seed_exit.dir, entry["flags"])
+    if flags is not entry["flags"]:
+        entry[exit_rule.MAP_DOOR] = True
+    entry["flags"] = exit_rule.finish_flags(flags)
     return entry
 
 
@@ -152,11 +155,12 @@ class Catalogue:
                     self.markers.append(marker)
         folder = os.path.join(path, ROOMS_FOLDER)
         names = sorted(name for name in os.listdir(folder) if name.endswith(".txt")) if os.path.isdir(folder) else []
-        for name in names:
-            data = _read(os.path.join(folder, name))
+        parsed = [(name, map_seed.parse_rooms(_read(os.path.join(folder, name)).decode("utf-8"), ROOMS_FOLDER + "/" + name)) for name in names]
+        doors = exit_rule.seed_doors(seed_room for _, found in parsed for seed_room in found)
+        for name, found in parsed:
             block = name[:-len(".txt")]
-            for seed_room in map_seed.parse_rooms(data.decode("utf-8"), ROOMS_FOLDER + "/" + name):
-                room = room_of(seed_room)
+            for seed_room in found:
+                room = room_of(seed_room, doors)
                 rid = room["room_id"]
                 if not keys.is_valid_int(block) or int(rid) // map_seed.BLOCK != int(block) or rid in self.rooms:
                     raise MapError("Missing, invalid or duplicate local room ID: %s (%s)" % (rid, name))

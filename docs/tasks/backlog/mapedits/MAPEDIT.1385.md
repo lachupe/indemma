@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "6bfbb87dfd2930b9f14de4a974db292c"
 requested_at: "2026-12-08T21:17:33Z"
 landed: "62ba87491e16 2026-12-09"
-stage: "shots"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 62ba87491e16 20285453847b26c1 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1385 — huge slab is back. to the north. It is also back in double - there are two of them. And none of them

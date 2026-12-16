@@ -1,7 +1,7 @@
 ---
 id: "FEAT.393"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -145,3 +145,6 @@ Implemented: nothing (plan)
 Validation: none yet
 Next action: step A on a fresh branch from main
 Blockers / unverified: woodmen R5 refusal reason may be stale (stays_wall() for hidden ways landed 11-22); confirm with gem_fit at step C
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.

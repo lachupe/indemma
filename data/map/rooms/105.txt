@@ -11976,13 +11976,7 @@ coord 476 -144 0
 exit east
   to 105439
 exit west
-  doorname wall
   to 105894
-  doorflag HIDDEN
-  doorflag NO_BLOCK
-  doorflag NO_BREAK
-  doorflag NO_PICK
-  exitflag DOOR
 description
 |This tunnel cuts through the wet soil below the plains. The entire area stinks
 |of the mud above, and everything is dripping wet. The walls and floor are wet

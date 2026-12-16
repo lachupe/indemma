@@ -1,14 +1,12 @@
 ---
 id: "PERF.63"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "0aa777e74a0a 2026-12-09"
-stage: "shots"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.63 — Link quality ping stutters the game every 5 s (250-390 ms frames from session.link_quality)
@@ -61,3 +59,6 @@ Implemented: nothing
 Validation: none
 Next action: measure which call holds the frame, then fix at the source.
 Blockers / unverified: the fork cause is a hypothesis from the growth with memory.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

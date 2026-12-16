@@ -7430,8 +7430,8 @@ exit south
 exit east
   to 3136
 exit west
+  to 3129
   exitflag DOOR
-  exitflag UNMAPPED
 description
 |You are walking in the old forest, completely lost. You have no idea where you
 |have walked now, and hope you can find your way out of here as quickly as
@@ -11465,7 +11465,6 @@ exit south
   to 3199
 exit west
   to 17475
-  exitflag DOOR
 description
 |You are standing in a deep forest. The trees don't seem to be so menacing, but
 |you still have the sensation they are watching all your movements. The path

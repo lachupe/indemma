@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "b5bd06eed75777e93f663f65e9f18507"
 requested_at: "2026-12-11T12:19:35Z"
 landed: "f5a82fefba79 2026-12-12"
-stage: "shots"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 f5a82fefba79 fba96166d4c22604 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1433 — there is a winding stair up and also this pathway saying winding stair

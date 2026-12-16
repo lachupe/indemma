@@ -39,4 +39,4 @@ static func passes(map: MapCatalogue, id: String, way: String, target: String, d
 		or (paired and doors.is_open(DoorStateScript.key_of(map, target), back)))
 
 static func door_at(map: MapCatalogue, id: String, way: String) -> bool:
-	return "DOOR" in TypedRead.arr(TypedRead.dict(map.exits_of(id), way), "flags")
+	return ExitRule.map_door(TypedRead.dict(map.exits_of(id), way))

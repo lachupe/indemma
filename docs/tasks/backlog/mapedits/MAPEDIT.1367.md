@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Exterior reference, 2026-12-15
 
 See the [Rivendell brief](../../../plan/rivendell-art.md) for the user's separate valley reference, the room descriptions and the changed height differences around the original house shelf. Check the bridge contacts and the view into the bowl west of the falls before changing river levels. This is design evidence only. The original request and its visual acceptance remain open.
+
+## Decision 2026-12-11 (mapedit-decide-1211)
+
+The user, 2026-12-11: raise the river a bit. Direction: the Bruinen sits higher in Rivendell's gorge so the city and its bridge read from outside; start with a hand height line near 7491 and judge it on a picture.

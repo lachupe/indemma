@@ -114,3 +114,7 @@ The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > I do not understand. get returns Ok. or some failure messages. 
 > Not sure what you mean.
+
+## Question for the user
+
+Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
