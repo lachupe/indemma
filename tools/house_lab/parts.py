@@ -20,10 +20,29 @@ WALL_DEPTH = q(1)
 SKIN = q("0.3")
 CORNER = q("1.3")
 FLOOR_DEPTH = q("0.3")
-ROOF_THICK = q("0.3")
-EAVE = q("0.8")
-VERGE = q("0.5")
+JOIST_ZONE = LEVEL - STOREY
 RIDGE_SIZE = q("0.5")
+LEAF = q("0.1")
+COURSE = q("0.5")
+RISER = q("0.25")
+TREAD = q("0.35")
+PLINTH = q("0.3")
+HEADER = q("0.4")
+LEAN_MIN_PITCH = 10.0
+
+
+@dataclass(frozen=True)
+class RoofStandIn:
+    eave: Fraction
+    verge: Fraction
+    thick: Fraction
+    owner: str
+
+    def row(self) -> dict:
+        return {"owner": self.owner, "eave": float(self.eave), "verge": float(self.verge), "thick": float(self.thick)}
+
+
+ROOF_STAND_IN = RoofStandIn(eave=q("0.8"), verge=q("0.5"), thick=q("0.3"), owner="roof.numbers")
 
 
 @dataclass(frozen=True)
@@ -61,11 +80,27 @@ PARTS: dict[str, Part] = {p.key: p for p in (
          variants=("block", "deep")),
     Part("door", "aperture", q(4), opening=Opening(q("2.0"), q(0), q("3.0")), projection=(q("0.2"), q(0))),
     Part("gate", "aperture", q("4.4"), opening=Opening(q("2.75"), q(0), q("3.4")), projection=(q("0.2"), q(0))),
+    Part("secret_panel", "aperture", q(4), opening=Opening(q("2.0"), q(0), q("3.0"))),
+    Part("open_passage", "passage", None, least=q(0), most=q(10000)),
     Part("corner_post", "frame", CORNER),
 )}
 
 FILL_BAYS = ("wall", "wall_half")
-APERTURE_PARTS = {"window": ("window",), "door": ("door", "gate")}
+APERTURE_PARTS = {"window": ("window",), "door": ("door", "gate"), "secret": ("secret_panel",)}
+HIDDEN_PARTS = ("secret_panel",)
+
+MATERIALS: dict[str, str] = {
+    "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
+    "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "corner_post": "timber",
+    "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",
+    "footing": "stone", "step": "stone", "threshold": "stone", "roof_plane": "shingle", "gable": "plaster",
+    "ridge": "ridge", "flashing": "lead", "chimney": "stone", "chimney_cap": "stone", "porch": "boards", "post": "timber",
+    "lean_to": "shingle", "sign_board": "paint", "lamp": "iron", "furnishing": "oak", "ground": "earth",
+}
+
+
+def material(part: str) -> str:
+    return MATERIALS.get(part, "plaster")
 
 
 def surround_for(kind: str, span: Fraction) -> Part | None:

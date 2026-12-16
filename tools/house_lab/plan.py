@@ -5,10 +5,13 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from tools.house_lab import parts as P
-from tools.house_lab.wall_fit import Aperture, Fit, aperture, fit
+from tools.house_lab.footprint import Door, End, Line, Opening, Room, Shared, derive, room
+from tools.house_lab.roof import RoofBuilder
+from tools.house_lab.wall_fit import Aperture, Diagnostic, Fit, Segment, aperture, fit
 
-SCHEMA = 1
+SCHEMA = 2
 ROUND = 4
+DOOR_STATES = {"closed": 0.0, "opening": 45.0, "open": 90.0, "return": 45.0}
 
 
 @dataclass(frozen=True)
@@ -17,12 +20,11 @@ class Run:
     start: tuple[Fraction, Fraction]
     end: tuple[Fraction, Fraction]
     apertures: tuple[Aperture, ...] = ()
-    ends: tuple[bool, bool] = (True, True)
+    ends: tuple = (True, True)
 
     @property
     def length(self) -> Fraction:
-        dx, dz = self.end[0] - self.start[0], self.end[1] - self.start[1]
-        return abs(dx) + abs(dz)
+        return abs(self.end[0] - self.start[0]) + abs(self.end[1] - self.start[1])
 
     @property
     def yaw(self) -> float:
@@ -34,64 +36,21 @@ class Run:
 class Fixture:
     key: str
     about: str
-    runs: tuple[Run, ...]
+    runs: tuple[Run, ...] = ()
+    rooms: tuple[Room, ...] = ()
+    shared: tuple[Shared, ...] = ()
+    openings: tuple[Opening, ...] = ()
     size: tuple[Fraction, Fraction] = (P.q(0), P.q(0))
     roof: str = ""
+    roof_span: Fraction = P.CELL
     porch: str = ""
-    chimney: tuple[str, Fraction] | None = None
+    chimney: tuple[Fraction, Fraction] | None = None
     detail: tuple[str, Fraction] | None = None
     lamp: tuple[str, Fraction] | None = None
     pivot: tuple[Fraction, Fraction] = (P.q(0), P.q(0))
+    slope: Fraction = P.q(0)
+    holes: tuple[tuple[Fraction, Fraction, Fraction, Fraction], ...] = ()
     tags: tuple[str, ...] = field(default=())
-
-
-def rectangle(width: Fraction, depth: Fraction, openings: dict[str, list[Aperture]]) -> tuple[Run, ...]:
-    corners = {"south": ((P.q(0), depth), (width, depth)), "east": ((width, depth), (width, P.q(0))),
-               "north": ((width, P.q(0)), (P.q(0), P.q(0))), "west": ((P.q(0), P.q(0)), (P.q(0), depth))}
-    return tuple(Run(name, a, b, tuple(openings.get(name, ()))) for name, (a, b) in corners.items())
-
-
-def _cottage() -> Fixture:
-    w = d = P.CELL
-    door = aperture("door", w / 2, 4, "way:south (fixture door)")
-    openings = {
-        "south": [door],
-        "east": [aperture("window", d / 2, 4, "window:east")],
-        "west": [aperture("window", d / 2, 4, "window:west")],
-        "north": [aperture("window", P.q(4), 4, "window:north-1"), aperture("window", P.q(12), 4, "window:north-2")],
-    }
-    return Fixture("cottage", "1x1 cottage: door south, ridge east-west, porch, chimney, sign", rectangle(w, d, openings),
-                   size=(w, d), roof="x", porch="south", chimney=("north", P.q(11)), detail=("south", P.q("11.4")),
-                   lamp=("south", P.q(13)), pivot=(w / 2, d), tags=("stage1",))
-
-
-def _wall(key: str, about: str, openings: list[Aperture], ends=(False, False), length=None) -> Fixture:
-    length = P.CELL if length is None else P.q(length)
-    run = Run("south", (P.q(0), P.q(0)), (length, P.q(0)), tuple(openings), ends)
-    return Fixture(key, about, (run,), size=(length, P.q(0)), pivot=(length / 2, P.q(0)), tags=("stage2",))
-
-
-def fixtures() -> dict[str, Fixture]:
-    rows = [
-        _cottage(),
-        _wall("wall16-solid", "16-unit solid wall", []),
-        _wall("wall16-centred", "16-unit wall, centred 4-unit door surround", [aperture("door", 8, 4, "way:south")]),
-        _wall("wall16-gate", "16-unit wall, centred 4.4 reserved span (gate)", [aperture("door", 8, "4.4", "way:south")]),
-        _wall("wall16-offset", "16-unit wall, displaced entrance at 11", [aperture("door", 11, 4, "way:south")]),
-        _wall("wall16-windows", "16-unit wall, two windows",
-              [aperture("window", 6, 4, "window:1"), aperture("window", 10, 4, "window:2")]),
-        _wall("wall16-surround", "16-unit wall: window, plain, door, plain, window",
-              [aperture("window", 2, 4, "window:1"), aperture("door", 8, 4, "way:south"), aperture("window", 14, 4, "window:2")]),
-        _wall("wall16-cornered", "16-unit wall between corner posts, displaced entrance",
-              [aperture("door", 11, 4, "way:south")], ends=(True, True)),
-        _wall("fail-corner", "intentional failure: a door into the corner post",
-              [aperture("door", "2.5", 4, "way:south")], ends=(True, True)),
-        _wall("fail-overlap", "intentional failure: two apertures on one interval",
-              [aperture("door", 7, 4, "way:south"), aperture("window", 9, 4, "window:1")]),
-        _wall("fail-span", "intentional failure: a 3-unit reserved span no surround joins",
-              [aperture("door", 8, 3, "way:south")]),
-    ]
-    return {f.key: f for f in rows}
 
 
 def _rot(heading: float, x: float, z: float) -> tuple[float, float]:
@@ -100,12 +59,17 @@ def _rot(heading: float, x: float, z: float) -> tuple[float, float]:
     return c * x + s * z, -s * x + c * z
 
 
+def _xyz(point: tuple[float, float], y: float) -> tuple[float, float, float]:
+    return point[0], y, point[1]
+
+
 class Builder:
-    def __init__(self, fixture: Fixture, heading: int, variants: dict[str, str], detail: bool):
+    def __init__(self, fixture: Fixture, heading: int, variants: dict[str, str], detail: bool, lift: float = 0.0):
         self.fixture = fixture
         self.heading = heading % 360
         self.variants = variants
         self.detail = detail
+        self.lift = lift
         self.placements: list[dict] = []
         self.sockets: list[dict] = []
         self.markers: list[dict] = []
@@ -113,165 +77,289 @@ class Builder:
     def world(self, x: float, y: float, z: float) -> list[float]:
         px, pz = float(self.fixture.pivot[0]), float(self.fixture.pivot[1])
         wx, wz = _rot(self.heading, x - px, z - pz)
-        return [round(wx, ROUND), round(y, ROUND), round(wz, ROUND)]
+        return [round(wx, ROUND), round(y + self.lift, ROUND), round(wz, ROUND)]
 
     def add(self, key: str, part: str, shape: str, role: str, layer: str, source: dict, centre, size, yaw: float = 0.0,
-            pitch: float = 0.0, variant: str = "block") -> None:
-        self.placements.append({
+            pitch: float = 0.0, variant: str = "block", storey: int = 0, group: str = "", parent: str = "",
+            roll: float = 0.0, apex: float | None = None) -> None:
+        row = {
             "key": key, "part": part, "variant": variant, "shape": shape, "role": role, "layer": layer, "source": source,
-            "local": {"origin": [round(float(v), ROUND) for v in centre], "yaw": round(yaw % 360, ROUND), "pitch": round(pitch, ROUND)},
+            "material": P.material(part), "storey": storey, "group": group, "parent": parent,
+            "local": {"origin": [round(float(v), ROUND) for v in centre], "yaw": round(yaw % 360, ROUND),
+                      "pitch": round(pitch, ROUND)},
             "origin": self.world(*[float(v) for v in centre]), "yaw": round((yaw + self.heading) % 360, ROUND),
-            "pitch": round(pitch, ROUND), "size": [round(float(v), ROUND) for v in size],
-        })
+            "pitch": round(pitch, ROUND), "roll": round(roll, ROUND), "size": [round(float(v), ROUND) for v in size],
+        }
+        if apex is not None:
+            row["apex"] = apex
+        self.placements.append(row)
 
-    def run_point(self, run: Run, t: float, z: float) -> tuple[float, float]:
+    def run_point(self, run, t: float, z: float) -> tuple[float, float]:
         sx, sz = float(run.start[0]), float(run.start[1])
         a = math.radians(run.yaw)
         ux, uz = round(math.cos(a), 12), round(-math.sin(a), 12)
         nx, nz = round(math.sin(a), 12), round(math.cos(a), 12)
         return sx + ux * t + nx * z, sz + uz * t + nz * z
 
-    def box_on_run(self, run: Run, key: str, part: str, role: str, layer: str, source: dict, t0: float, t1: float,
-                   z0: float, z1: float, y0: float, y1: float, variant: str = "block") -> None:
+    def box_on_run(self, run, key: str, part: str, role: str, layer: str, source: dict, t0: float, t1: float,
+                   z0: float, z1: float, y0: float, y1: float, variant: str = "block", storey: int = 0, yaw: float = 0.0,
+                   group: str = "") -> None:
         if t1 - t0 <= 1e-9 or z1 - z0 <= 1e-9 or y1 - y0 <= 1e-9:
             return
         cx, cz = self.run_point(run, (t0 + t1) / 2, (z0 + z1) / 2)
-        self.add(key, part, "box", role, layer, source, (cx, (y0 + y1) / 2, cz), (t1 - t0, y1 - y0, z1 - z0), run.yaw,
-                 variant=variant)
+        self.add(key, part, "box", role, layer, source, (cx, (y0 + y1) / 2, cz), (t1 - t0, y1 - y0, z1 - z0), run.yaw + yaw,
+                 variant=variant, storey=storey, group=group)
 
 
-def _segment_solids(b: Builder, run: Run, result: Fit, index: int) -> None:
+def _faces(line: Line) -> tuple[str, str, str]:
+    if line.kind in ("partition", "door", "secret"):
+        return "interior", "interior", "wall"
+    if line.shell == "dressing":
+        return "exterior", "solid", "backing"
+    return "exterior", "interior", "wall"
+
+
+def _door_rows(b: Builder, line: Line, seg: Segment, door: Door, base: float, state: str) -> dict:
+    part = P.PARTS[seg.part]
+    o = part.opening
+    depth, proj = float(P.WALL_DEPTH), (float(part.projection[0]) if line.kind == "exterior" else 0.0)
+    mid = float(seg.start + seg.end) / 2
+    c0, c1 = mid - float(o.clear) / 2, mid + float(o.clear) / 2
+    clear, head = float(o.clear), float(o.head)
+    s = door.swing
+    if door.hidden:
+        leaf = depth
+        zf = 0.0 if s < 0 else -depth
+    else:
+        leaf = float(P.LEAF)
+        zf = -depth if s < 0 else proj
+    h = 1 if door.hinge == "low" else -1
+    ht = c0 if h > 0 else c1
+
+    def pose(alpha: float) -> list[list[float]]:
+        a = math.radians(alpha)
+        e = (h * math.cos(a), s * math.sin(a))
+        n = (-h * math.sin(a), s * math.cos(a))
+        pts = [(ht, zf), (ht + clear * e[0], zf + clear * e[1]),
+               (ht + clear * e[0] + leaf * n[0], zf + clear * e[1] + leaf * n[1]), (ht + leaf * n[0], zf + leaf * n[1])]
+        return [[round(p[0], 6), round(p[1], 6)] for p in pts]
+
+    states = {name: {"angle": angle, "corners": pose(angle)} for name, angle in DOOR_STATES.items()}
+    envelope = [min(ht - h * leaf, ht + h * clear), max(ht - h * leaf, ht + h * clear),
+                min(zf, zf + s * (clear + leaf)), max(zf, zf + s * (clear + leaf))]
+    near = [zf + s * (clear + 0.2), zf + s * (clear + 3.2)]
+    far_face = proj if s < 0 else -depth
+    far = [far_face - s * (0.8 if line.kind == "exterior" else 0.2), far_face - s * (3.8 if line.kind == "exterior" else 3.2)]
+    key = f"{line.name}/{float(seg.start):g}-{float(seg.end):g}"
+    return {"key": key, "run": line.name, "source": door.source, "hidden": door.hidden, "swing": s, "hinge": door.hinge,
+            "clear": [c0, c1], "head": head, "base": base, "face": zf, "states": states, "envelope": envelope,
+            "approach_swing": [c0, c1, min(near), max(near)], "approach_other": [c0, c1, min(far), max(far)],
+            "state": state}
+
+
+def _leaf(b: Builder, line: Line, row: dict, storey: int) -> None:
+    corners = row["states"][row["state"]]["corners"]
+    (t0, z0), (t1, z1) = corners[0], corners[1]
+    (t3, z3) = corners[3]
+    angle = math.degrees(math.atan2(-(z1 - z0), t1 - t0))
+    ct = (t0 + t1 + t3 + corners[2][0]) / 4
+    cz = (z0 + z1 + z3 + corners[2][1]) / 4
+    x, z = b.run_point(line, ct, cz)
+    base, head = row["base"], row["head"]
+    source = {"rule": "leaf hinged on the way's door", "door": row["key"], "state": row["state"]}
+    length = math.dist(corners[0], corners[1])
+    thick = math.dist(corners[0], corners[3])
+    if row["hidden"]:
+        b.add(f"{row['key']}/leaf", "secret_leaf", "box", "leaf", "walls", source, (x, base + head / 2, z),
+              (length, head, thick), line.yaw + angle, storey=storey)
+        return
+    b.add(f"{row['key']}/leaf", "door_leaf", "box", "leaf", "walls", source, (x, base + head / 2, z),
+          (length, head, thick), line.yaw + angle, storey=storey)
+
+
+def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door_rows: list, state: str) -> None:
     seg = result.segments[index]
     part = P.PARTS[seg.part]
-    low = float(P.CORNER) if run.ends[0] else 0.0
-    high = float(run.length - P.CORNER) if run.ends[1] else float(run.length)
+    storey = getattr(line, "storey", 0)
+    base = storey * float(P.LEVEL)
+    ends = line.ends
+    low = float(ends[0].margin)
+    high = float(line.length - ends[1].margin)
     t0, t1 = max(float(seg.start), low), min(float(seg.end), high)
-    base = f"{run.name}/{float(seg.start):g}-{float(seg.end):g}"
-    variant = b.variants.get(base, part.variants[0])
+    key = f"{line.name}/{float(seg.start):g}-{float(seg.end):g}"
+    variant = b.variants.get(key, part.variants[0])
     if variant not in part.variants:
-        raise ValueError(f"{base}: {seg.part} has no variant {variant} (has {', '.join(part.variants)})")
-    source = {"run": run.name, "interval": [float(seg.start), float(seg.end)], "part": seg.part, "from": seg.source,
+        raise ValueError(f"{key}: {seg.part} has no variant {variant} (has {', '.join(part.variants)})")
+    source = {"run": line.name, "interval": [float(seg.start), float(seg.end)], "part": seg.part, "from": seg.source,
               "rule": "reserved aperture" if part.opening else ("fill bay" if part.length else "residual infill")}
     depth, skin, top = float(P.WALL_DEPTH), float(P.SKIN), float(P.STOREY)
-    b.markers.append({"key": f"{base}/joint", "kind": "joint", "at": b.world(*_xyz(b.run_point(run, float(seg.start), 0.0), 0.0))})
-    b.add(f"{base}/anchor", seg.part, "anchor", "anchor", "walls", source,
-          _xyz(b.run_point(run, float(seg.start + seg.end) / 2, 0.0), 0.0), (float(seg.width), 0.0, 0.0), run.yaw,
-          variant=variant)
+    outer, inner, inner_part = _faces(line)
+    b.markers.append({"key": f"{key}/joint", "kind": "joint", "at": b.world(*_xyz(b.run_point(line, float(seg.start), 0.0), base))})
+    b.add(f"{key}/anchor", seg.part, "anchor", "anchor", "walls", source,
+          _xyz(b.run_point(line, float(seg.start + seg.end) / 2, 0.0), base), (float(seg.width), 0.0, 0.0), line.yaw,
+          variant=variant, storey=storey)
+
+    def box(name, part_key, role, a, c, z0, z1, y0, y1, layer="walls", src=None, var=variant):
+        b.box_on_run(line, f"{key}/{name}", part_key, role, layer, src or source, a, c, z0, z1, base + y0, base + y1, var,
+                     storey)
+
     if part.opening is None:
-        b.box_on_run(run, f"{base}/exterior", seg.part, "exterior", "walls", source, t0, t1, -skin, 0.0, 0.0, top, variant)
-        b.box_on_run(run, f"{base}/interior", seg.part, "interior", "walls", source, t0, t1, -depth, -skin, 0.0, top, variant)
+        box("exterior", seg.part, outer, t0, t1, -skin, 0.0, 0.0, top)
+        box("interior", inner_part if inner_part != "wall" else seg.part, inner, t0, t1, -depth, -skin, 0.0, top)
         if variant == "beam":
-            b.box_on_run(run, f"{base}/beam", seg.part, "exterior", "walls", source, t0, t1, 0.0, 0.2, top * 0.5 - 0.15,
-                         top * 0.5 + 0.15, variant)
+            box("beam", seg.part, "exterior", t0, t1, 0.0, 0.2, top * 0.5 - 0.15, top * 0.5 + 0.15)
         return
     o = part.opening
     mid = float(seg.start + seg.end) / 2
     c0, c1 = mid - float(o.clear) / 2, mid + float(o.clear) / 2
     sill, head = float(o.sill), float(o.head)
-    proj = float(part.projection[0]) if variant != "deep" else float(part.projection[0]) * 2
-    b.box_on_run(run, f"{base}/jamb-left", seg.part, "frame", "walls", source, t0, c0, -depth, proj, 0.0, top, variant)
-    b.box_on_run(run, f"{base}/jamb-right", seg.part, "frame", "walls", source, c1, t1, -depth, proj, 0.0, top, variant)
-    b.box_on_run(run, f"{base}/lintel", seg.part, "frame", "walls", source, c0, c1, -depth, proj, head, top, variant)
-    b.box_on_run(run, f"{base}/sill", seg.part, "frame", "walls", source, c0, c1, -depth, proj, 0.0, sill, variant)
-    b.box_on_run(run, f"{base}/clear", seg.part, "clear", "walls", source, c0, c1, -depth, 0.0, sill, head, variant)
-    if part.family == "aperture" and sill == 0.0:
-        b.box_on_run(run, f"{base}/threshold", seg.part, "solid", "floor", source, c0 - 0.2, c1 + 0.2, proj, proj + 0.8,
-                     0.0, 0.15, variant)
-        b.box_on_run(run, f"{base}/approach", seg.part, "reserve", "reserve", dict(source, rule="clear approach"),
-                     c0, c1, proj + 0.8, proj + 3.8, 0.15, head)
-    else:
-        b.box_on_run(run, f"{base}/shutter-swing-left", seg.part, "reserve", "reserve", dict(source, rule="shutter swing"),
-                     c0 - float(o.clear) / 2, c0, proj, proj + float(o.clear) / 2, sill, head)
-        b.box_on_run(run, f"{base}/shutter-swing-right", seg.part, "reserve", "reserve", dict(source, rule="shutter swing"),
-                     c1, c1 + float(o.clear) / 2, proj, proj + float(o.clear) / 2, sill, head)
-
-
-def _xyz(point: tuple[float, float], y: float) -> tuple[float, float, float]:
-    return point[0], y, point[1]
-
-
-def _corner(b: Builder, run: Run) -> None:
-    if not run.ends[0]:
+    proj = float(part.projection[0]) * (2 if variant == "deep" else 1) if line.kind == "exterior" else 0.0
+    door = doors.get(seg.source)
+    if seg.part in P.HIDDEN_PARTS:
+        for name, role, z0, z1 in (("exterior", outer, -skin, 0.0), ("interior", inner, -depth, -skin)):
+            box(f"{name}-left", "secret_panel", role, t0, c0, z0, z1, 0.0, top)
+            box(f"{name}-right", "secret_panel", role, c1, t1, z0, z1, 0.0, top)
+            box(f"{name}-head", "secret_panel", role, c0, c1, z0, z1, head, top)
+        row = _door_rows(b, line, seg, door, base, state)
+        door_rows.append(row)
+        if row["state"] == "closed":
+            _leaf(b, line, row, storey)
+        else:
+            _leaf(b, line, row, storey)
+            box("clear", seg.part, "clear", c0, c1, -depth, 0.0, 0.0, head)
+        b.markers.append({"key": f"{key}/secret", "kind": "secret", "at": b.world(*_xyz(b.run_point(line, mid, 0.0), base))})
         return
-    c, top = float(P.CORNER), float(P.STOREY)
-    source = {"run": run.name, "interval": [0.0, c], "part": "corner_post", "from": f"{run.name}/start",
-              "rule": "a run owns the corner at its start"}
-    b.box_on_run(run, f"{run.name}/corner", "corner_post", "solid", "walls", source, 0.0, c, -c, 0.0, 0.0, top)
-    b.markers.append({"key": f"{run.name}/corner-axes", "kind": "axes", "at": b.world(*_xyz(b.run_point(run, 0.0, 0.0), 0.0)),
-                      "yaw": (run.yaw + b.heading) % 360})
-
-
-def _roof(b: Builder) -> None:
-    f = b.fixture
-    if not f.roof:
+    blind = line.shell == "dressing" if isinstance(line, Line) else False
+    front = -skin if blind else -depth
+    box("jamb-left", seg.part, "frame", t0, c0, front, proj, 0.0, top)
+    box("jamb-right", seg.part, "frame", c1, t1, front, proj, 0.0, top)
+    box("lintel", seg.part, "frame", c0, c1, front, proj, head, top)
+    box("sill", seg.part, "frame", c0, c1, front, proj, 0.0, sill)
+    if blind:
+        box("glass", "blind_glass", "frame", c0, c1, -skin, -skin + 0.1, sill, head)
+        box("backing", "backing", "solid", t0, t1, -depth, -skin, 0.0, top)
         return
-    w, d = (float(f.size[0]), float(f.size[1])) if f.roof == "x" else (float(f.size[1]), float(f.size[0]))
-    half, top = d / 2, float(P.STOREY)
-    rise = float(P.RISE) * half / (float(P.CELL) / 2)
-    slope = math.atan2(rise, half)
-    eave, verge, thick = float(P.EAVE), float(P.VERGE), float(P.ROOF_THICK)
-    run_len = (half + eave) / math.cos(slope)
-
-    def place(key, part, shape, role, layer, source, centre, size, yaw=0.0, pitch=0.0):
-        x, y, z = centre
-        if f.roof == "z":
-            x, z = z, w - x
-            yaw += 90.0
-        b.add(key, part, shape, role, layer, source, (x, y, z), size, yaw, pitch)
-
-    for side, sign in (("south", 1.0), ("north", -1.0)):
-        ez = half + sign * (half + eave)
-        ey = top - eave * math.tan(slope)
-        rz, ry = half, top + rise
-        cz = (ez + rz) / 2 + sign * math.sin(slope) * thick / 2
-        cy = (ey + ry) / 2 + math.cos(slope) * thick / 2
-        source = {"rule": "roof plane over the footprint", "side": side, "span": d, "rise": round(rise, ROUND),
-                  "pitch_deg": round(math.degrees(slope), ROUND)}
-        place(f"roof/plane-{side}", "roof_plane", "box", "cutaway", "roof", source, (w / 2, cy, cz),
-              (w + 2 * verge, thick, run_len), 0.0 if sign > 0 else 180.0, math.degrees(slope))
-        b.markers.append({"key": f"roof/eave-{side}", "kind": "line",
-                          "at": b.world(*_line_point(f, w / 2, ey, ez)), "length": w + 2 * verge})
-    for end, x in (("west", float(P.WALL_DEPTH) / 2), ("east", w - float(P.WALL_DEPTH) / 2)):
-        place(f"roof/gable-{end}", "gable", "prism", "cutaway", "roof", {"rule": "gable closes the end triangle", "end": end},
-              (x, top + rise / 2, half), (d, rise, float(P.WALL_DEPTH)), 90.0)
-    place("roof/ridge", "ridge", "box", "cutaway", "roof", {"rule": "ridge caps the peak", "axis": f.roof},
-          (w / 2, top + rise + float(P.RIDGE_SIZE) / 2, half), (w + 2 * verge, float(P.RIDGE_SIZE), float(P.RIDGE_SIZE)))
-    b.markers.append({"key": "roof/ridge-line", "kind": "line", "at": b.world(*_line_point(f, w / 2, top + rise, half)),
-                      "length": w + 2 * verge})
-    if f.chimney:
-        side, along = f.chimney
-        cz = half - d / 4 if side == "north" else half + d / 4
-        x = float(along)
-        roof_y = top + rise * (1 - abs(cz - half) / half)
-        b.sockets.append({"key": "roof/chimney", "purpose": "chimney", "at": b.world(*_line_point(f, x, roof_y, cz)),
-                          "source": {"rule": "chimney socket on the roof plane", "side": side, "along": x}})
-        place("roof/chimney", "chimney", "box", "cutaway", "roof", {"rule": "chimney stands on its socket", "socket": "roof/chimney"},
-              (x, (top + top + rise + 1.2) / 2, cz), (1.2, rise + 1.2, 1.2))
+    box("clear", seg.part, "clear", c0, c1, -depth, 0.0, sill, head)
+    if sill == 0.0:
+        if door is not None:
+            row = _door_rows(b, line, seg, door, base, state)
+            door_rows.append(row)
+            _leaf(b, line, row, storey)
+            envelope = row["envelope"]
+            box("swing", seg.part, "reserve", envelope[0], envelope[1], envelope[2], envelope[3], 0.0, head, "reserve",
+                dict(source, rule="door swing"))
+            for name in ("approach_swing", "approach_other"):
+                a, c, z0, z1 = row[name]
+                if line.kind == "exterior" and name == "approach_other":
+                    continue
+                box(name.replace("_", "-"), seg.part, "reserve", a, c, z0, z1, 0.3, head, "reserve",
+                    dict(source, rule="clear approach"))
+        if line.kind == "exterior":
+            box("threshold", "threshold", "solid", c0 - 0.2, c1 + 0.2, proj, proj + 0.8, 0.0, 0.15, "floor")
+            box("approach", seg.part, "reserve", c0, c1, proj + 0.8, proj + 3.8, 0.3, head, "reserve",
+                dict(source, rule="clear approach"))
+    elif line.kind == "exterior":
+        box("shutter-swing-left", seg.part, "reserve", c0 - float(o.clear) / 2, c0, proj, proj + float(o.clear) / 2,
+            sill, head, "reserve", dict(source, rule="shutter swing"))
+        box("shutter-swing-right", seg.part, "reserve", c1, c1 + float(o.clear) / 2, proj, proj + float(o.clear) / 2,
+            sill, head, "reserve", dict(source, rule="shutter swing"))
 
 
-def _line_point(f: Fixture, x: float, y: float, z: float) -> tuple[float, float, float]:
-    if f.roof == "z":
-        return z, y, float(f.size[1]) - x
-    return x, y, z
+def _open(b: Builder, line: Line, result: Fit) -> None:
+    base = line.storey * float(P.LEVEL)
+    t0, t1 = float(line.ends[0].margin), float(line.length - line.ends[1].margin)
+    top, header, depth = float(P.STOREY), float(P.HEADER), float(P.WALL_DEPTH)
+    source = {"run": line.name, "interval": [0.0, float(line.length)], "part": "open_passage", "rule": "open passage"}
+    b.add(f"{line.name}/0-{float(line.length):g}/anchor", "open_passage", "anchor", "anchor", "walls", source,
+          _xyz(b.run_point(line, float(line.length) / 2, 0.0), base), (float(line.length), 0.0, 0.0), line.yaw,
+          storey=line.storey)
+    b.box_on_run(line, f"{line.name}/header", "open_passage", "frame", "walls", source, t0, t1, -depth, 0.0,
+                 base + top - header, base + top, storey=line.storey)
+    b.box_on_run(line, f"{line.name}/clear", "open_passage", "clear", "walls", source, t0, t1, -depth, 0.0, base,
+                 base + top - header, storey=line.storey)
 
 
-def _floor(b: Builder) -> None:
-    f = b.fixture
-    w, d = float(f.size[0]), float(f.size[1])
-    if d <= 0:
-        b.add("floor/strip", "floor", "box", "solid", "floor", {"rule": "ground strip under a lone wall"},
-              (w / 2, -float(P.FLOOR_DEPTH) / 2, -1.0), (w, float(P.FLOOR_DEPTH), 6.0))
+def _corner(b: Builder, line) -> None:
+    kind = line.ends[0].kind
+    if kind not in ("outside", "inside"):
         return
-    b.add("floor/storey-0", "floor", "box", "solid", "floor", {"rule": "finished floor over the footprint", "storey": 0},
-          (w / 2, -float(P.FLOOR_DEPTH) / 2, d / 2), (w, float(P.FLOOR_DEPTH), d))
-    b.markers.append({"key": "footprint", "kind": "outline", "at": [b.world(x, 0.0, z) for x, z in ((0, 0), (w, 0), (w, d), (0, d))]})
+    c = float(P.CORNER)
+    storey = getattr(line, "storey", 0)
+    base, top = storey * float(P.LEVEL), float(P.STOREY)
+    t0, t1 = (0.0, c) if kind == "outside" else (-c, 0.0)
+    source = {"run": line.name, "interval": [t0, t1], "part": "corner_post", "from": f"{line.name}/start",
+              "rule": f"a run owns the {kind} corner at its start"}
+    b.box_on_run(line, f"{line.name}/corner", "corner_post", "solid", "walls", source, t0, t1, -c, 0.0, base, base + top,
+                 storey=storey)
+    b.markers.append({"key": f"{line.name}/corner-axes", "kind": "axes",
+                      "at": b.world(*_xyz(b.run_point(line, 0.0, 0.0), base)), "yaw": (line.yaw + b.heading) % 360})
 
 
-def _porch(b: Builder, runs: dict[str, Run], fits: dict[str, Fit]) -> None:
+def _floors(b: Builder, rooms: list[Room]) -> None:
+    jz = float(P.JOIST_ZONE)
+    for r in rooms:
+        w, d = float(r.x1 - r.x0), float(r.z1 - r.z0)
+        cx, cz = float(r.x0) + w / 2, float(r.z0) + d / 2
+        base = r.storey * float(P.LEVEL)
+        if r.storey == 0:
+            b.add(f"floor/{r.key}", "floor", "box", "solid", "floor", {"rule": "finished floor over the room", "room": r.key},
+                  (cx, -float(P.FLOOR_DEPTH) / 2, cz), (w, float(P.FLOOR_DEPTH), d))
+        elif r.decorative:
+            b.add(f"ceiling/{r.key}", "ceiling", "box", "solid", "floor",
+                  {"rule": "ceiling closes the room below a decorative storey", "room": r.key},
+                  (cx, base - jz / 2, cz), (w, jz, d), storey=r.storey - 1, group="lid")
+        else:
+            b.add(f"floor/{r.key}", "floor", "box", "solid", "floor", {"rule": "real upper floor", "room": r.key},
+                  (cx, base - jz / 2, cz), (w, jz, d), storey=r.storey)
+        if not r.decorative:
+            b.add(f"furnishing/{r.key}", "furnishing", "box", "furnishing", "props", {"rule": "one table per room", "room": r.key},
+                  (cx, base + 0.4, cz), (2.0, 0.8, 1.2), storey=r.storey)
+        b.markers.append({"key": f"footprint/{r.key}", "kind": "outline",
+                          "at": [b.world(float(x), base, float(z)) for x, z in ((r.x0, r.z0), (r.x1, r.z0), (r.x1, r.z1), (r.x0, r.z1))]})
+
+
+def _footing(b: Builder, lines: list[Line], fits: dict, floor: float) -> None:
+    slope = float(b.fixture.slope)
+    course = float(P.COURSE)
+    for line in lines:
+        if line.kind != "exterior" or line.storey != 0:
+            continue
+        last = float(line.length - line.ends[1].margin)
+        joints = sorted({0.0, last} | {float(s.start) for s in fits[line.name].segments if float(s.start) < last})
+        for a, c in zip(joints, joints[1:]):
+            pts = [b.run_point(line, t, z) for t in (a, c) for z in (-1.0, 0.0)]
+            ground = min(slope * p[0] for p in pts)
+            need = floor - float(P.FLOOR_DEPTH) - ground
+            if need <= 1e-9:
+                continue
+            bottom = floor - float(P.FLOOR_DEPTH) - course * math.ceil(need / course - 1e-9)
+            b.box_on_run(line, f"{line.name}/footing-{a:g}", "footing", "solid", "floor",
+                         {"rule": "stepped footing to the ground", "run": line.name, "ground": round(ground, 4)},
+                         a, c, -1.0, 0.0, bottom - floor, -float(P.FLOOR_DEPTH))
+
+
+def _steps(b: Builder, door_line: Line, row: dict, floor: float, proj: float) -> None:
+    slope = float(b.fixture.slope)
+    c0, c1 = row["clear"]
+    x, _ = b.run_point(door_line, (c0 + c1) / 2, proj + 1.0)
+    drop = floor - slope * x
+    if drop <= 0.3:
+        return
+    n = math.ceil(drop / float(P.RISER) - 1e-9)
+    rise = drop / n
+    tread = float(P.TREAD)
+    for i in range(1, n + 1):
+        z0 = proj + 0.8 + (i - 1) * tread
+        b.box_on_run(door_line, f"{row['key']}/step-{i}", "step", "solid", "floor",
+                     {"rule": "steps from the level threshold to the ground", "door": row["key"]},
+                     c0 - 0.2, c1 + 0.2, z0, z0 + tread, -drop - 0.3, -i * rise)
+
+
+def _porch(b: Builder, lines: dict, fits: dict) -> None:
     f = b.fixture
     if not f.porch:
         return
-    run = runs[f.porch]
+    run = lines[f.porch]
     doors = [s for s in fits[run.name].segments if P.PARTS[s.part].family == "aperture" and P.PARTS[s.part].opening.sill == 0]
     door = doors[0]
     mid = float(door.start + door.end) / 2
@@ -290,15 +378,15 @@ def _porch(b: Builder, runs: dict[str, Run], fits: dict[str, Fit]) -> None:
           (cx, top - 0.9, cz), (width + 0.4, 0.2, depth / math.cos(lean) + 0.4), run.yaw, math.degrees(lean))
 
 
-def _detail(b: Builder, runs: dict[str, Run]) -> None:
+def _detail(b: Builder, lines: dict) -> None:
     f = b.fixture
     if f.lamp:
-        run = runs[f.lamp[0]]
+        run = lines[f.lamp[0]]
         x, z = b.run_point(run, float(f.lamp[1]), 6.0)
         b.add("street/lamp", "lamp", "box", "reserve", "reserve", {"rule": "street lamp position kept clear", "run": run.name},
               (x, 2.0, z), (0.6, 4.0, 0.6), run.yaw)
     if f.detail and b.detail:
-        run = runs[f.detail[0]]
+        run = lines[f.detail[0]]
         t = float(f.detail[1])
         b.sockets.append({"key": "detail/sign", "purpose": "sign bracket", "at": b.world(*_xyz(b.run_point(run, t, 0.0), 3.4)),
                           "source": {"run": run.name, "along": t}})
@@ -307,37 +395,275 @@ def _detail(b: Builder, runs: dict[str, Run]) -> None:
               (x, 3.0, z), (1.4, 0.7, 0.1), run.yaw + 90.0)
 
 
-def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = None, detail: bool = True) -> dict:
-    b = Builder(fixture, heading, dict(variants or {}), detail)
-    runs = {r.name: r for r in fixture.runs}
-    fits = {r.name: fit(r.name, r.length, list(r.apertures), r.ends) for r in fixture.runs}
-    diagnostics = [d.row() for r in fixture.runs for d in fits[r.name].diagnostics]
+def _as_line(r: Run) -> Line:
+    from tools.house_lab.wall_fit import end_of
+    return Line(r.name, r.start, r.end, 0, "exterior", (), "full", r.apertures, (), (end_of(r.ends[0]), end_of(r.ends[1])),
+                (), -1)
+
+
+def _fits(lines: list[Line]) -> dict[str, Fit]:
+    out = {}
+    for line in lines:
+        if line.kind == "open":
+            seg = Segment(P.q(0), line.length, "open_passage", f"{line.name}/open")
+            out[line.name] = Fit(line.name, line.length, (seg,), ())
+        else:
+            out[line.name] = fit(line.name, line.length, list(line.apertures), line.ends, line.keep)
+    return out
+
+
+def plan_faults(doc: dict) -> list[dict]:
+    from tools.house_lab import checks
+    wrong = []
+    solids = [(p["key"], checks.aabb(p)) for p in doc["placements"] if p["role"] in checks.SOLID_ROLES]
+    for p in doc["placements"]:
+        rule = p["source"].get("rule")
+        if p["role"] != "reserve" or rule not in ("door swing", "clear approach"):
+            continue
+        box = checks.aabb(p)
+        if box is None:
+            continue
+        for key, s in solids:
+            if s is not None and checks.overlap(box, s) > 1e-6:
+                code = "swing_blocked" if rule == "door swing" else "approach_blocked"
+                wrong.append({"code": code, "run": p["source"].get("run", ""), "interval": p["source"].get("interval", []),
+                              "piece": p["key"], "reason": f"{key} stands in {p['key']}"})
+                break
+    return wrong
+
+
+def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = None, detail: bool = True,
+          door_state: str = "closed") -> dict:
+    rooms = list(fixture.rooms)
+    floor = 0.0
+    if rooms and fixture.slope:
+        corners = [float(fixture.slope) * float(x) for r in rooms if r.storey == 0 for x in (r.x0, r.x1)]
+        floor = max(corners) + float(P.PLINTH)
+    b = Builder(fixture, heading, dict(variants or {}), detail, floor)
+    if rooms:
+        lines, wrong = derive(rooms, list(fixture.shared), list(fixture.openings))
+    else:
+        lines, wrong = [_as_line(r) for r in fixture.runs], []
+    fits = _fits(lines)
+    diagnostics = [d.row() for d in wrong] + [d.row() for line in lines for d in fits[line.name].diagnostics]
+    by_name = {line.name: line for line in lines}
+    door_rows: list[dict] = []
     run_rows = []
-    for r in fixture.runs:
-        result = fits[r.name]
-        sx, sz = float(r.start[0]), float(r.start[1])
-        ex, ez = float(r.end[0]), float(r.end[1])
-        run_rows.append({"key": r.name, "length": float(r.length), "yaw": (r.yaw + b.heading) % 360,
-                         "start": b.world(sx, 0.0, sz), "end": b.world(ex, 0.0, ez), "ends": list(r.ends),
+    for line in lines:
+        result = fits[line.name]
+        sx, sz = float(line.start[0]), float(line.start[1])
+        ex, ez = float(line.end[0]), float(line.end[1])
+        base = line.storey * float(P.LEVEL)
+        run_rows.append({"key": line.name, "kind": line.kind, "storey": line.storey, "shell": line.shell,
+                         "length": float(line.length), "yaw": (line.yaw + b.heading) % 360, "loop": line.loop,
+                         "base": base, "top": base + float(P.STOREY), "rooms": list(line.rooms),
+                         "start": b.world(sx, base, sz), "end": b.world(ex, base, ez),
+                         "ends": [e.kind for e in line.ends], "margins": [float(e.margin) for e in line.ends],
+                         "keep": [[float(a), float(c), n] for a, c, n in line.keep],
                          "segments": [{"start": float(s.start), "end": float(s.end), "part": s.part, "from": s.source}
                                       for s in result.segments]})
-        if result.ok:
-            _corner(b, r)
-            for i in range(len(result.segments)):
-                _segment_solids(b, r, result, i)
+    roof = None
     if not diagnostics:
-        _floor(b)
-        _roof(b)
-        _porch(b, runs, fits)
-        _detail(b, runs)
+        for line in lines:
+            result = fits[line.name]
+            if line.kind == "exterior":
+                _corner(b, line)
+            if line.kind == "open":
+                _open(b, line, result)
+                continue
+            doors = {d.source: d for d in line.doors}
+            for i in range(len(result.segments)):
+                _segment_solids(b, line, result, i, doors, door_rows, door_state)
+        if rooms:
+            _floors(b, rooms)
+            if fixture.slope:
+                _footing(b, lines, fits, floor)
+                for row in door_rows:
+                    line = by_name[row["run"]]
+                    if line.kind == "exterior":
+                        _steps(b, line, row, floor, 0.2)
+        else:
+            _floor_strip(b)
+        if fixture.roof and rooms:
+            roof = RoofBuilder(b, [r for r in rooms], fixture.roof, fixture.roof_span, fixture.chimney)
+            roof.build()
+            diagnostics.extend(d.row() for d in roof.wrong)
+        _porch(b, by_name, fits)
+        _detail(b, by_name)
     b.markers.append({"key": "pivot", "kind": "pivot", "at": b.world(float(fixture.pivot[0]), 0.0, float(fixture.pivot[1]))})
-    return {
+    doc = {
         "schema": SCHEMA, "fixture": fixture.key, "about": fixture.about, "heading": b.heading,
-        "variants": dict(sorted(b.variants.items())), "detail": detail,
+        "variants": dict(sorted(b.variants.items())), "detail": detail, "door_state": door_state,
         "inputs": {"cell": float(P.CELL), "level": float(P.LEVEL), "storey": float(P.STOREY), "rise": float(P.RISE),
-                   "wall_depth": float(P.WALL_DEPTH), "corner": float(P.CORNER), "folk": P.FOLK["folk"]},
-        "runs": run_rows, "diagnostics": diagnostics,
+                   "wall_depth": float(P.WALL_DEPTH), "corner": float(P.CORNER), "folk": P.FOLK["folk"],
+                   "floor": floor, "slope": float(fixture.slope), "stand_ins": {"roof": P.ROOF_STAND_IN.row()}},
+        "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,
+                   "decorative": r.decorative} for r in rooms],
+        "holes": [[float(v) for v in h] for h in fixture.holes],
+        "runs": run_rows, "doors": door_rows, "roof": roof.rows() if roof else None,
+        "pivot_local": [float(fixture.pivot[0]), 0.0, float(fixture.pivot[1])],
+        "diagnostics": diagnostics,
         "placements": sorted(b.placements, key=lambda p: p["key"]),
         "sockets": sorted(b.sockets, key=lambda s: s["key"]),
         "markers": sorted(b.markers, key=lambda m: m["key"]),
     }
+    if not diagnostics:
+        more = plan_faults(doc)
+        if more:
+            doc["diagnostics"] = more
+            doc["placements"], doc["sockets"] = [], []
+    if doc["diagnostics"]:
+        doc["placements"], doc["sockets"] = [], []
+    return doc
+
+
+def _floor_strip(b: Builder) -> None:
+    f = b.fixture
+    w = float(f.size[0])
+    b.add("floor/strip", "floor", "box", "solid", "floor", {"rule": "ground strip under a lone wall"},
+          (w / 2, -float(P.FLOOR_DEPTH) / 2, -1.0), (w, float(P.FLOOR_DEPTH), 6.0))
+
+
+def _q(v) -> Fraction:
+    return P.q(v)
+
+
+def _wall(key: str, about: str, openings: list[Aperture], ends=(False, False), length=None) -> Fixture:
+    length = P.CELL if length is None else P.q(length)
+    run = Run("south", (P.q(0), P.q(0)), (length, P.q(0)), tuple(openings), ends)
+    return Fixture(key, about, runs=(run,), size=(length, P.q(0)), pivot=(length / 2, P.q(0)), tags=("stage2",))
+
+
+def _w(room_key: str, side: str, at, kind: str = "window", span=4, source: str = "", hinge: str = "low") -> Opening:
+    return Opening(room_key, side, _q(at), kind, _q(span), source or f"{kind}:{room_key}-{side}-{at}", hinge)
+
+
+def _cottage() -> Fixture:
+    c = P.CELL
+    return Fixture("cottage", "1x1 cottage: door south, ridge east-west, porch, chimney, sign",
+                   rooms=(room("cottage", 0, 0, c, c),),
+                   openings=(_w("cottage", "south", 8, "door", source="way:south (fixture door)"),
+                             _w("cottage", "east", 8, source="window:east"), _w("cottage", "west", 8, source="window:west"),
+                             _w("cottage", "north", 12, source="window:north-1"),
+                             _w("cottage", "north", 4, source="window:north-2")),
+                   size=(c, c), roof="x", porch="south", chimney=(_q(11), _q(4)), detail=("south", _q("11.4")),
+                   lamp=("south", _q(13)), pivot=(c / 2, c), tags=("stage1", "stage3"))
+
+
+def _pair(key: str, about: str, kind: str, extra: dict | None = None, b_width=16, at=None, swing="b") -> Fixture:
+    rooms = (room("a", 0, 0, 16, 16), room("b", 16, 0, 16 + b_width, 16))
+    spec = Shared("a", "b", kind, _q(at) if at is not None else None, swing_into=swing, source=f"way:a-b ({kind})")
+    openings = (_w("a", "south", 8, "door", source="way:a south"), _w("b", "south", 16 + b_width / 2 if b_width >= 8 else 18,
+                                                                         "window", source="window:b south"))
+    if b_width < 8:
+        openings = openings[:1]
+    base = dict(rooms=rooms, shared=(spec,), openings=openings, size=(_q(16 + b_width), _q(16)), pivot=(_q(8), _q(16)),
+                tags=("stage2",))
+    base.update(extra or {})
+    return Fixture(key, about, **base)
+
+
+def fixtures() -> dict[str, Fixture]:
+    c = P.CELL
+    rows = [
+        _cottage(),
+        _wall("wall16-solid", "16-unit solid wall", []),
+        _wall("wall16-centred", "16-unit wall, centred 4-unit door surround", [aperture("door", 8, 4, "way:south")]),
+        _wall("wall16-gate", "16-unit wall, centred 4.4 reserved span (gate)", [aperture("door", 8, "4.4", "way:south")]),
+        _wall("wall16-offset", "16-unit wall, displaced entrance at 11", [aperture("door", 11, 4, "way:south")]),
+        _wall("wall16-windows", "16-unit wall, two windows",
+              [aperture("window", 6, 4, "window:1"), aperture("window", 10, 4, "window:2")]),
+        _wall("wall16-surround", "16-unit wall: window, plain, door, plain, window",
+              [aperture("window", 2, 4, "window:1"), aperture("door", 8, 4, "way:south"), aperture("window", 14, 4, "window:2")]),
+        _wall("wall16-cornered", "16-unit wall between corner posts, displaced entrance",
+              [aperture("door", 11, 4, "way:south")], ends=(True, True)),
+        _wall("fail-corner", "intentional failure: a door into the corner post",
+              [aperture("door", "2.5", 4, "way:south")], ends=(True, True)),
+        _wall("fail-overlap", "intentional failure: two apertures on one interval",
+              [aperture("door", 7, 4, "way:south"), aperture("window", 9, 4, "window:1")]),
+        _wall("fail-span", "intentional failure: a 3-unit reserved span no surround joins",
+              [aperture("door", 8, 3, "way:south")]),
+        _pair("rooms-open", "two rooms, open passage on the shared side", "open"),
+        _pair("rooms-partition", "two rooms, closed partition (T-junctions at both fronts)", "partition"),
+        _pair("rooms-door", "two rooms, hinged doorway in the partition, swinging into b", "door", at=8),
+        _pair("rooms-secret", "two rooms, a secret way in the partition", "secret", at=8),
+        Fixture("return-narrow", "narrow 4-unit returns of a bay projection on a room",
+                rooms=(room("hall", 0, 0, 16, 16), room("bay", 16, 4, 20, 12)), shared=(Shared("bay", "hall", "open"),),
+                openings=(_w("hall", "south", 8, "door", source="way:hall south"), _w("bay", "east", 8, source="window:bay")),
+                size=(_q(20), _q(16)), pivot=(_q(8), _q(16)), tags=("stage2",)),
+        Fixture("height-change", "a two-storey room beside a one-storey room: the wall top steps",
+                rooms=(room("tall", 0, 0, 16, 16), room("tall-up", 0, 0, 16, 16, 1), room("low", 16, 0, 32, 16)),
+                shared=(Shared("low", "tall", "door", _q(8), swing_into="low", source="way:tall-low"),),
+                openings=(_w("tall", "south", 8, "door", source="way:tall south"), _w("tall-up", "south", 8),
+                          _w("low", "south", 24)),
+                size=(_q(32), _q(16)), roof="x", pivot=(_q(8), _q(16)), tags=("stage2", "stage3")),
+        _pair("fail-swing", "intentional failure: a door swinging into a 2-unit closet", "door",
+              {"openings": (_w("a", "south", 8, "door", source="way:a south"),)}, b_width=2, at=8),
+        _pair("fail-tee", "intentional failure: a window across the partition's T-junction", "partition",
+              {"openings": (_w("a", "south", 16, source="window:on the tee"),)}),
+        Fixture("hall3", "3x1 hall, three rooms in a row, one ridge", rooms=tuple(room(f"h{i}", 16 * i, 0, 16 * i + 16, 16)
+                for i in range(3)), shared=(Shared("h0", "h1", "door", _q(8), source="way:h0-h1"),
+                                            Shared("h1", "h2", "open")),
+                openings=(_w("h1", "south", 24, "door", source="way:hall"), _w("h0", "south", 8), _w("h2", "south", 40)),
+                size=(_q(48), c), roof="x", pivot=(_q(24), c), tags=("stage3",)),
+        Fixture("block2x2", "2x2 building as two ranges joined by a drained valley",
+                rooms=(room("front", 0, 16, 32, 32), room("back", 0, 0, 32, 16)),
+                shared=(Shared("back", "front", "door", _q(16), source="way:front-back"),),
+                openings=(_w("front", "south", 16, "door", source="way:front"),),
+                size=(_q(32), _q(32)), roof="x", pivot=(_q(16), _q(32)), tags=("stage3",)),
+        Fixture("block2x2-broad", "2x2 building under one broad roof (the excess ridge height to compare)",
+                rooms=(room("front", 0, 16, 32, 32), room("back", 0, 0, 32, 16)),
+                shared=(Shared("back", "front", "door", _q(16), source="way:front-back"),),
+                openings=(_w("front", "south", 16, "door", source="way:front"),),
+                size=(_q(32), _q(32)), roof="x", roof_span=_q(32), pivot=(_q(16), _q(32)), tags=("stage3",)),
+        _pony(),
+        Fixture("courtyard", "four ranges round an open courtyard",
+                rooms=(room("n", 0, 0, 48, 16), room("s", 0, 32, 48, 48), room("w", 0, 16, 16, 32),
+                       room("e", 32, 16, 48, 32)),
+                shared=(Shared("n", "w", "open"), Shared("n", "e", "door", _q(40), source="way:n-e"),
+                        Shared("s", "w", "door", _q(8), source="way:s-w"), Shared("e", "s", "open")),
+                openings=(_w("s", "south", 24, "door", source="way:gate"), _w("s", "north", 24, "door", source="way:court")),
+                size=(_q(48), _q(48)), roof="x", pivot=(_q(24), _q(48)), holes=((c, c, 2 * c, 2 * c),), tags=("stage3",)),
+        Fixture("leanto", "a two-storey core with a one-storey lean-to on its south side",
+                rooms=(room("core", 0, 0, 16, 16), room("core-up", 0, 0, 16, 16, 1), room("lean", 0, 16, 16, 32)),
+                shared=(Shared("core", "lean", "door", _q(8), swing_into="lean", source="way:core-lean"),),
+                openings=(_w("lean", "south", 8, "door", source="way:lean"),),
+                size=(c, _q(32)), roof="x", pivot=(_q(8), _q(32)), tags=("stage3",)),
+        Fixture("slope", "cottage on a slope: stepped footing, level threshold, steps",
+                rooms=(room("cottage", 0, 0, c, c),), openings=(_w("cottage", "south", 8, "door", source="way:south"),),
+                size=(c, c), roof="x", pivot=(c / 2, c), slope=_q("0.12"), tags=("stage3",)),
+        Fixture("upper-real", "a playable upper floor over two rooms",
+                rooms=(room("a", 0, 0, 16, 16), room("b", 16, 0, 32, 16), room("a-up", 0, 0, 16, 16, 1),
+                       room("b-up", 16, 0, 32, 16, 1)),
+                shared=(Shared("a", "b", "door", _q(8), source="way:a-b"),
+                        Shared("a-up", "b-up", "door", _q(8), source="way:a-up-b-up")),
+                openings=(_w("a", "south", 8, "door", source="way:a"), _w("a-up", "south", 8), _w("b-up", "south", 24)),
+                size=(_q(32), c), roof="x", pivot=(_q(8), c), tags=("stage3",)),
+        Fixture("upper-deco", "a decorative upper storey (look only) over two one-storey rooms",
+                rooms=(room("a", 0, 0, 16, 16), room("b", 16, 0, 32, 16), room("up", 0, 0, 32, 16, 1, decorative=True)),
+                shared=(Shared("a", "b", "door", _q(8), source="way:a-b"),),
+                openings=(_w("a", "south", 8, "door", source="way:a"), _w("up", "south", 8), _w("up", "south", 24)),
+                size=(_q(32), c), roof="x", pivot=(_q(8), c), tags=("stage3",)),
+        Fixture("fail-valley", "intentional failure: a valley closed by two taller ranges",
+                rooms=(room("w", 0, 0, 16, 32), room("w-up", 0, 0, 16, 32, 1), room("n", 16, 0, 48, 16),
+                       room("s", 16, 16, 48, 32), room("e", 48, 0, 64, 32), room("e-up", 48, 0, 64, 32, 1)),
+                size=(_q(64), _q(32)), roof="x", pivot=(_q(32), _q(32)), tags=("stage3",)),
+    ]
+    return {f.key: f for f in rows}
+
+
+def _pony() -> Fixture:
+    c = P.CELL
+    rooms = (room("game", 0, 16, 16, 32), room("lounge", 16, 16, 32, 32), room("front", 32, 16, 48, 32),
+             room("common", 16, 0, 32, 16), room("lodging", 32, 0, 48, 16))
+    shared = (Shared("game", "lounge", "door", _q(24), swing_into="game", source="way:lounge-game (west door)"),
+              Shared("front", "lounge", "door", _q(24), swing_into="lounge", source="way:front-lounge"),
+              Shared("common", "lounge", "open", source="way:lounge-common (north passage)"),
+              Shared("front", "lodging", "open", source="way:front-lodging (rounded opening)"),
+              Shared("common", "lodging", "partition", source="no exit between the rear rooms"))
+    openings = (_w("front", "south", 40, "door", source="way:square-front (door under the sign)"),
+                _w("front", "east", 24, source="window:east to the stables"), _w("game", "north", 8, source="window:high north"),
+                _w("lounge", "south", 24), _w("game", "south", 8), _w("common", "north", 24), _w("lodging", "north", 40))
+    return Fixture("pony", "the five-cell Pony: 48 front, 32 rear wing, empty northwest cell, valley between ridges",
+                   rooms=rooms, shared=shared, openings=openings, size=(_q(48), _q(32)), roof="x", porch="south",
+                   chimney=(_q(24), _q(20)), pivot=(_q(40), _q(32)), holes=((0, 0, c, c),), tags=("stage3",))

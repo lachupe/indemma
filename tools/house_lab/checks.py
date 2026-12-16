@@ -6,7 +6,7 @@ from tools.house_lab import plan as plan_mod
 from tools.house_lab.wall_fit import coverage_faults, fit
 
 JOINT_TOLERANCE = 0.001
-SOLID_ROLES = ("exterior", "interior", "frame", "solid")
+SOLID_ROLES = ("exterior", "interior", "frame", "solid", "furnishing")
 
 
 def aabb(p: dict) -> tuple[list[float], list[float]] | None:
@@ -58,20 +58,21 @@ def clear_faults(doc: dict) -> list[str]:
 
 
 def loop_faults(doc: dict) -> list[str]:
-    runs = doc["runs"]
+    runs = [r for r in doc["runs"] if r.get("kind", "exterior") == "exterior" and r.get("loop", -1) >= 0]
     out = []
-    if len(runs) < 2 or not all(all(r["ends"]) for r in runs):
-        return out
-    for a, b in zip(runs, runs[1:] + runs[:1]):
-        gap = math.dist(a["end"], b["start"])
-        if gap > JOINT_TOLERANCE:
-            out.append(f"{a['key']} ends {gap:.4f} from {b['key']}'s start")
+    for a in runs:
+        nxt = [b for b in runs if b["storey"] == a["storey"] and math.dist(a["end"], b["start"]) <= JOINT_TOLERANCE]
+        if len(nxt) != 1:
+            out.append(f"{a['key']} has {len(nxt)} runs starting at its end")
+            continue
+        b = nxt[0]
         turn = (b["yaw"] - a["yaw"]) % 360
-        if abs(turn - 90) > 1e-6:
-            out.append(f"{a['key']} -> {b['key']} turns {turn} degrees, not one corner")
-    corners = [p for p in doc["placements"] if p["part"] == "corner_post" and p["role"] == "solid"]
-    if len(corners) != len(runs):
-        out.append(f"{len(corners)} corner posts for {len(runs)} corners")
+        want = {"outside": 90, "inside": 270}.get(b["ends"][0])
+        if want is None or abs(turn - want) > 1e-6:
+            out.append(f"{a['key']} -> {b['key']} turns {turn} degrees at a corner marked {b['ends'][0]}")
+    posts = [p for p in doc["placements"] if p["part"] == "corner_post" and p["role"] == "solid"]
+    if runs and len(posts) != len(runs):
+        out.append(f"{len(posts)} corner posts for {len(runs)} corners")
     return out
 
 
@@ -81,6 +82,12 @@ def coverage(fixture) -> list[str]:
         result = fit(r.name, r.length, list(r.apertures), r.ends)
         if result.ok:
             out.extend(coverage_faults(result))
+    if fixture.rooms:
+        from tools.house_lab.footprint import derive
+        lines, _ = derive(list(fixture.rooms), list(fixture.shared), list(fixture.openings))
+        for result in plan_mod._fits(lines).values():
+            if result.ok:
+                out.extend(coverage_faults(result))
     return out
 
 

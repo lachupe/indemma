@@ -64,21 +64,48 @@ def aperture(kind: str, centre, span, source: str) -> Aperture:
     return Aperture(kind, q(centre), q(span), source)
 
 
-def _reserve(run: str, length: Fraction, ends: tuple[bool, bool], apertures: list[Aperture]):
+@dataclass(frozen=True)
+class End:
+    kind: str
+    margin: Fraction
+
+    @property
+    def code(self) -> str:
+        return {"outside": "aperture_in_corner_post", "inside": "aperture_in_corner_post",
+                "tee": "aperture_in_tee"}.get(self.kind, "aperture_in_end")
+
+
+def end_of(value) -> End:
+    if isinstance(value, End):
+        return value
+    if isinstance(value, bool):
+        return End("outside", CORNER) if value else End("free", q(0))
+    kind, margin = value
+    return End(kind, q(margin))
+
+
+def _reserve(run: str, length: Fraction, ends: tuple[End, End], apertures: list[Aperture],
+             keep: tuple[tuple[Fraction, Fraction, str], ...]):
     placed: list[Segment] = []
     wrong: list[Diagnostic] = []
-    low = CORNER if ends[0] else q(0)
-    high = length - CORNER if ends[1] else length
+    low = ends[0].margin
+    high = length - ends[1].margin
     previous: Aperture | None = None
     for a in apertures:
         part = surround_for(a.kind, a.span)
+        blocked = [k for k in keep if a.start < k[1] and k[0] < a.end]
         if a.start < 0 or a.end > length:
             wrong.append(Diagnostic("aperture_outside_run", run, a.start, a.end, a.kind,
                                     f"{a.source} reaches past the run [0, {float(length):g}]"))
         elif a.start < low or a.end > high:
-            wrong.append(Diagnostic("aperture_in_corner_post", run, a.start, a.end, a.kind,
-                                    f"{a.source} overlaps a corner post of {float(CORNER):g}; "
+            end = ends[0] if a.start < low else ends[1]
+            wrong.append(Diagnostic(end.code, run, a.start, a.end, a.kind,
+                                    f"{a.source} overlaps the {end.kind} end of {float(end.margin):g}; "
                                     f"clear span is [{float(low):g}, {float(high):g}]"))
+        elif blocked:
+            k = blocked[0]
+            wrong.append(Diagnostic("aperture_on_tee", run, a.start, a.end, a.kind,
+                                    f"{a.source} crosses {k[2]} meeting the wall at [{float(k[0]):g}, {float(k[1]):g}]"))
         elif previous is not None and a.start < previous.end:
             wrong.append(Diagnostic("apertures_overlap", run, a.start, previous.end, a.kind,
                                     f"{a.source} overlaps {previous.source}"))
@@ -114,10 +141,12 @@ def _pack(start: Fraction, end: Fraction, from_end: bool, source: str) -> list[S
     return out
 
 
-def fit(run: str, length, apertures: list[Aperture], ends: tuple[bool, bool] = (True, True)) -> Fit:
+def fit(run: str, length, apertures: list[Aperture], ends=(True, True), keep=()) -> Fit:
     length = q(length)
+    if length <= 0:
+        return Fit(run, length, (), (Diagnostic("run_without_length", run, q(0), length, "run", "the run has no length"),))
     ordered = sorted(apertures, key=lambda a: (a.start, a.end, a.kind, a.source))
-    reserved, wrong = _reserve(run, length, ends, ordered)
+    reserved, wrong = _reserve(run, length, (end_of(ends[0]), end_of(ends[1])), ordered, tuple(keep))
     if wrong:
         return Fit(run, length, (), tuple(wrong))
     segments: list[Segment] = []
