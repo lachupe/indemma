@@ -1,14 +1,12 @@
 ---
 id: "PERF.83"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "d19949ec7761 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.83 — The baked room and edge tables cost 3.7 GB in the game: rows read on demand
@@ -199,3 +197,6 @@ read-only at their top level only (a deep seal on every decode costs the hot pat
 files until the new pack is pushed (tests/run_all.sh restores the pack's files), so a gate needs the new pack or a trial folder
 (`MUME_WORLD_FINE`). An `EdgeWay` is no longer one object for the session (the cache holds 4096): nothing was found comparing two
 by identity, not proven.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fc5dee4fbdce 2026-12-12"
-stage: "shots"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 fc5dee4fbdce 240e5755ca45b4a9 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # FIX.1104 — First person: Escape no longer frees the pointer (red from pkg29)

@@ -7,8 +7,8 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "c6131a18cddf 2026-12-13"
-stage: "shots"
-stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 c6131a18cddf c14320f036272428 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 ---
 
 # FEAT.456 — One line engine: recognise MUME's messages, the player's rules (#action, #gag, #highlight, #print, route), and every destination (Log, Transcript, combat, notifications, affects, sound)

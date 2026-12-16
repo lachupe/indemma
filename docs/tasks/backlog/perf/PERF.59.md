@@ -1,14 +1,12 @@
 ---
 id: "PERF.59"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "5f8b7e664fb4 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.59 — Read-only map tests share one loaded world (a world product held for the process)
@@ -68,3 +66,6 @@ stages of the acceptance are the bake pipeline's, run only by the tests that cal
 change to bake/layout or src/shared/map makes every bake stage stale, and this is a rule of the tests. A relayout of the held
 world is found at the end of the test that did it, not as an error at its line. The layout and the catalogue fill tables of
 their own as they are read (67 `of(catalogue)` holders), so they cannot be read-only all through.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.

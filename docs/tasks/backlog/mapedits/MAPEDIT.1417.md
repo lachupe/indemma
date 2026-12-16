@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "392021a8a3ce7d20c32653d18aa05700"
 requested_at: "2026-12-09T23:24:05Z"
 landed: "9785608c9fbf 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 9785608c9fbf e508b853d214ce57 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1417 — exit out of the cave is full solid, there should be opening out

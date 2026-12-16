@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "2ce6f891df41 2026-12-15"
-stage: "live"
+asked_user: "2026-12-16 2ce6f891df41 08e5e8e4c1f278a2 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 branch: "fix/sound-pool-dec15"
-stage_note: "Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open."
 ---
 
 # FIX.1158 — Sound: keep the caster and target distinct for incoming spell direction and impact

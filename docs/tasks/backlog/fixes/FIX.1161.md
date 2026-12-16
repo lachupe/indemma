@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "e86149bcaa37 2026-12-15"
-stage: "live"
+asked_user: "2026-12-16 e86149bcaa37 3c4bf7c3bdfc8dfc the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 branch: "fix/sound-touch-dec15"
-stage_note: "Sound lead to check tell clarity during black breath and baseline after reconnect in play. Darkness and hold need upstream confirmed outcomes."
 ---
 
 # FIX.1161 — Sound: Trigger spell touches from confirmed outcomes and reset the mix

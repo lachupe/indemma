@@ -7,8 +7,8 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "159a7eb9311a 2026-12-10"
-stage: "shots"
-stage_note: "The 159a7eb9311a trailer recorded earlier client work. Verify event delivery and the resulting in-game effects end to end."
+asked_user: "2026-12-16 159a7eb9311a 5b71c0d3841d01f2 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 ---
 
 # FEAT.522 — The MMapper batch for effect events (MMapper and client decoding)

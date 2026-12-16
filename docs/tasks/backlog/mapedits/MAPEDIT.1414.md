@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "cbe71f7d566e806301bc0e909f65c8e5"
 requested_at: "2026-12-08T22:06:36Z"
 landed: "62ba87491e16 2026-12-09"
-stage: "shots"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 62ba87491e16 1436beb04386e50a the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.1414 — please, remove this entrance icon. It is ugly

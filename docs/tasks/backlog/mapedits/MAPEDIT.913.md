@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "cb73a151bc166e6f53503e1693b61c6b"
 requested_at: "2026-11-17T14:02:43Z"
 landed: "eaf99d000b17 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-16 eaf99d000b17 2992bc3e7461a8cf the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.913 — the ground here is flickering a lot. Seems like 2 ground plus piers drawn below the pier and on the 
