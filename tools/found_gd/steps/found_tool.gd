@@ -836,9 +836,8 @@ static func sorted_strings(values: Variant) -> Array:
 	result.sort()
 	return result
 
-# --- review, accept, reject -------------------------------------------------------------------------------------------
+# --- the last run's diff, accept through Python -----------------------------------------------------------------------
 
-## The last run's diff, its numbers as written; [] with the reason in `errors` where there is none.
 func read_entries(errors: Array[String]) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if not FileAccess.file_exists(diff_path()):
@@ -848,19 +847,11 @@ func read_entries(errors: Array[String]) -> Array[Dictionary]:
 		result.append(JsonFile.whole_numbers(change) as Dictionary)
 	return result
 
-## The entries not yet accepted or rejected that every filter given keeps.
-static func open_entries(entries: Array[Dictionary], options: Dictionary) -> Array[Dictionary]:
+static func open_entries(entries: Array[Dictionary]) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for change: Dictionary in entries:
-		if change.has("done"):
-			continue
-		if options.has("--type") and str(change["type"]) != str(options["--type"]):
-			continue
-		if options.has("--rule") and str(change.get("rule_id", "")) != str(options["--rule"]):
-			continue
-		if options.has("--flag") and not str(options["--flag"]) in (change.get("flags", []) as Array):
-			continue
-		result.append(change)
+		if not change.has("done"):
+			result.append(change)
 	return result
 
 const PYTHON_RUN: String = "import runpy, sys; sys.path.insert(0, sys.argv[1]); sys.argv = [sys.argv[2]] + sys.argv[3:]; runpy.run_module(sys.argv[0], run_name='__main__')"
@@ -1107,7 +1098,7 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 		return {"code": int(ran["code"]), "out": "\n".join(out) + "\nfound refresh: refused, the run failed; nothing accepted\n", "err": str(ran.get("err", ""))}
 	var kept_diff: String = FileAccess.get_file_as_string(diff_path()) if FileAccess.file_exists(diff_path()) else ""
 	var kept_record: String = FileAccess.get_file_as_string(record_path()) if FileAccess.file_exists(record_path()) else ""
-	var entries: Array[Dictionary] = open_entries(read_entries(errors), {})
+	var entries: Array[Dictionary] = open_entries(read_entries(errors))
 	if not errors.is_empty():
 		return refusal("\n".join(errors), "\n".join(out) + "\n")
 	var next: Dictionary = FoundLayer.read(next_path(), errors)
@@ -1142,7 +1133,6 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 	var made: String = str((before.get("found", {}) as Dictionary).get("made", "never"))
 	out.append("found refresh: %d open entries (%s); %d changes to the shipped layers since %s (found.json made %s): %s" % [
 		entries.size(), counts_text(type_counts(entries)), changes.size(), base_label, made, changes_summary(changes)])
-	# The commits behind the layers' changes; those to the code and the settings only where an entry wants a reader.
 	var changed_layers: Dictionary = {}
 	for change: Dictionary in changes:
 		changed_layers[change["layer"]] = true
@@ -1203,14 +1193,11 @@ func restore(text: String, diff_kept: String = "", record_kept: String = "") -> 
 		AtomicFile.write_text(found_path, text)
 	if not diff_kept.is_empty() and FileAccess.get_file_as_string(diff_path()) != diff_kept:
 		AtomicFile.write_text(diff_path(), diff_kept)
-	if not record_kept.is_empty():
-		if FileAccess.get_file_as_string(record_path()) != record_kept:
-			AtomicFile.write_text(record_path(), record_kept)
-	elif FileAccess.file_exists(record_path()):
-		var record: Variant = JSON.parse_string(FileAccess.get_file_as_string(record_path()))
-		if record is Dictionary:
-			record["md5"] = file_md5(found_path)
-			AtomicFile.write_text(record_path(), JSON.stringify(record, "\t", true) + "\n")
+	var record_text: String = record_kept if not record_kept.is_empty() else (FileAccess.get_file_as_string(record_path()) if FileAccess.file_exists(record_path()) else "")
+	var record: Variant = JSON.parse_string(record_text) if not record_text.is_empty() else null
+	if record is Dictionary:
+		record["md5"] = file_md5(found_path)
+		AtomicFile.write_text(record_path(), JSON.stringify(record, "\t", true) + "\n")
 
 func base_placements(since: String, made_layers: Array[String] = []) -> String:
 	var names: Array[String] = made_layers.duplicate()

@@ -18,7 +18,7 @@
 # `status`. Exit 2: usage. Exit 75: no Godot slot came, run it again. --dry-run writes nothing.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-source tools/machine.sh   # SCRATCH, as release.sh
+source tools/machine.sh
 map="" dry=() base=""
 for argument in "$@"; do
   case "$argument" in
@@ -70,9 +70,10 @@ for sha in "${bases[@]}"; do
   done < <(git status --porcelain -- "${watched[@]}")
   since="${since:+$since,}$dir"
 done
+state=("$found" .found/found.next.json .found/found.diff.json .found/found.run.json)
 if [[ ${#dry[@]} -eq 0 ]]; then
   mkdir -p "$work/backup"
-  for kept in "$found" ".found/found.diff.json" ".found/found.run.json"; do
+  for kept in "${state[@]}"; do
     [[ -f "$kept" ]] && cp -p "$kept" "$work/backup/$(basename "$kept")"
   done
 fi
@@ -85,7 +86,7 @@ if [[ $code -eq 0 && ${#dry[@]} -eq 0 ]]; then
   code=$?
   echo "found_refresh.sh: stored == computed (tests/found_equivalence_smoke.gd), exit $code"
   if [[ $code -ne 0 ]]; then
-    for kept in "$found" ".found/found.diff.json" ".found/found.run.json"; do
+    for kept in "${state[@]}"; do
       if [[ -f "$work/backup/$(basename "$kept")" ]]; then
         cp -p "$work/backup/$(basename "$kept")" "$kept"
       else

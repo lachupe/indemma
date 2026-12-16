@@ -8,7 +8,8 @@ a person reads, and accepting or turning down entries into found.json.
 
 `run` still writes the diff (tools/found.gd); refresh, landing, and hand review all accept/reject through this module. Exit 0 done, 1 refused,
 2 a usage error. Only accept and reject write: found.json, the diff's `done` marks, the run record's md5, and for a rejected new space
-the hand's spaces layer (data/overlays/layout_hand.json)."""
+the hand's spaces layer (data/overlays/layout_hand.json), as one bundle journalled in found.tx.json; every command first rolls back a
+bundle a failure left half written."""
 from __future__ import annotations
 
 import argparse
@@ -454,6 +455,7 @@ def commit_bundle(files, work_dir):
     manifest = []
     try:
         for path, text in files:
+            path = os.path.abspath(path)
             existed = os.path.isfile(path)
             bak = path + ".bak" if existed else ""
             if existed:

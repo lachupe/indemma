@@ -41,6 +41,11 @@ Validation: none run in this cleanup
 Next action: rebase fix/found-transactional-write on main and land it, then fix/found-trigger-followups
 Blockers / unverified: main's found refresh changed on 2026-12-14 (80691dd5f7..801fb2c94a); re-run the merge check
 
+Slice 1 (2026-12-16, branch fix/1179-found-owner-1216): the user, after hearing what main still lacks: "Ok, sounds solid. Let fable review, before merging, please." and "If it gets rewritten, it gets rewritten. Get it in shape and order now. Start the worker".
+Merged fix/found-transactional-write, then fix/found-trigger-followups, on main e18d6b3431 (no conflicts); on top: the refresh's restore always re-stamps the run record's md5 for the restored found.json, found_refresh.sh keeps found.next.json in the state it puts back, the journal holds absolute paths, the found tool's unused review filters are gone, found_review.py, found_layer.py and layout_found.py stay authoring triggers (the refresh now accepts through them).
+Validation: test_found_review, test_found_fresh, test_land_package (29 passed); found_review_smoke, found_tool_smoke passed; gate in the hand-over.
+Next: a Fable review before merging (the user's word), then PLEASE LAND; no bake.
+
 ## Branch notes 2026-12-16 (branch cleanup)
 
 Branches fix/found-transactional-write and fix/found-trigger-followups (and fix/found-single-owner, contained in the first) are worth landing; none is deleted by this record.

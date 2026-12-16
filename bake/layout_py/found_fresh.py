@@ -27,7 +27,8 @@ FOUND_PATH = found_layer.PATH
 WORK_DIR = os.path.join(PROJECT, ".found")
 SIDES_PATH = os.path.join(PROJECT, "data", "overlays", "readings_sides.json")
 AUTHORING_DIRS = ("data/overlays", "tools/place_by_hand", "tools/found_gd")
-AUTHORING_FILES = ("tools/found.gd", "bake/shared/found_facts.json")
+AUTHORING_FILES = ("tools/found.gd", "bake/shared/found_facts.json", "bake/shared/found_layer.py", "bake/layout_py/found_review.py",
+                   "bake/layout_py/layout_found.py")
 
 
 def authoring_paths():
@@ -190,8 +191,7 @@ def status(map_path, found_path=FOUND_PATH, work_dir=WORK_DIR, allow_open=True, 
         found_path, top.get("made", "?"), top.get("tool", "?"), top.get("steps", "?"), len(found.get("spaces") or {}),
         len((found.get("facts") or {}).get("sky") or {}), len(found.get("retired") or []), len(found.get("held") or {})))
     try:
-        stamps = current_stamps(map_path) if layer_paths is None else current_stamps(map_path, layer_paths=layer_paths)
-        check_found(found_path, stamps)
+        check_found(found_path, current_stamps(map_path, layer_paths=layer_paths))
         lines.append("against %s: fresh" % map_path)
     except StaleAuthoring as error:
         lines.append("against %s: stale: %s" % (map_path, error))
