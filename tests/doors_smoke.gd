@@ -299,7 +299,7 @@ func check_wording() -> String:
 	check(MapPresentation.door_label({"flags": ["EXIT", "DOOR"], "door_name": ""}).is_empty(), "and no label without one")
 	var entries: Array[Dictionary] = [{"direction": "north", "door": true, "door_name": "slab", "flags": PackedStringArray(["hidden"])}]
 	var line: String = InfoBar.exit_line(entries)
-	check(line == "[url=exit:north][lb]north[rb][/url]" and InfoBar.door_line(entries) == "n: slab" and InfoBar.flag_line(entries).contains("hidden:n"),
+	check(line == "[url=exit:north][lb]north[rb][/url]" and InfoBar.door_line(entries) == "[url=door:north]n: slab[/url]" and InfoBar.flag_line(entries).contains("hidden:n"),
 		"The panel writes a shut secret door as [north], names it \"n: slab\" and flags it hidden:n: '%s'" % line)
 	entries[0]["open"] = true
 	line = InfoBar.exit_line(entries)
