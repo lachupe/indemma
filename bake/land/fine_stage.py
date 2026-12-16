@@ -85,6 +85,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
             river = settling.river_under(room_id)
             if river and room_id in settling.bridge_set:
                 extra["fixed"][room_id].update({"river": river, "held": deck_held(settling, surf, room_id, river)})
+        extra["deck_ends"] = {"pairs": [list(pair) for pair in result["deck_end_pairs"]], "unmet": result["deck_ends_unmet"]}
         left = set(extra["fixed"])
         for spec in specs:
             if spec["id"] in surf and spec["id"] not in left:
