@@ -753,3 +753,4 @@ rock_door_size_smoke fast
 prop_footprint_smoke fast
 launcher_unclean_smoke fast
 watchdog_smoke fast own
+way_markers_smoke fast
