@@ -141,6 +141,16 @@ class FoundStatusTests(unittest.TestCase):
             code, _ = found_fresh.status("m", self.found, self.work, allow_open=False)
             self.assertEqual(code, 1)
 
+    def test_authoring_paths_covers_every_bake_module_the_decision_writer_and_freshness_load(self):
+        import subprocess
+        probe = ("import sys, os; import bake.layout_py.found_review, bake.layout_py.found_fresh; "
+                 "print('\\n'.join(os.path.relpath(m.__file__, sys.argv[1]).replace(os.sep, '/') for m in list(sys.modules.values()) "
+                 "if getattr(m, '__file__', None) and os.path.abspath(m.__file__).startswith(os.path.join(sys.argv[1], 'bake') + os.sep)))")
+        loaded = subprocess.run([sys.executable, "-c", probe, ROOT], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+        triggers = set(found_fresh.authoring_paths())
+        self.assertTrue(loaded)
+        self.assertEqual(sorted(set(loaded) - triggers), [])
+
     def test_authoring_paths_covers_every_repo_file_current_stamps_opens(self):
         import builtins
         from bake.shared import map_seed

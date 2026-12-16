@@ -4,12 +4,13 @@ a person reads, and accepting or turning down entries into found.json.
     python3 -m bake.layout_py.found_review review [--type=T] [--rule=S-8] [--flag=F] [--json]
     python3 -m bake.layout_py.found_review accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
     python3 -m bake.layout_py.found_review reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
+    python3 -m bake.layout_py.found_review keep | put-back | drop
     (each with [--found=FILE] [--spaces=FILE] [--dir=DIR])
 
-`run` still writes the diff (tools/found.gd); refresh, landing, and hand review all accept/reject through this module. Exit 0 done, 1 refused,
-2 a usage error. Only accept and reject write: found.json, the diff's `done` marks, the run record's md5, and for a rejected new space
-the hand's spaces layer (data/overlays/layout_hand.json), as one bundle journalled in found.tx.json; every command first rolls back a
-bundle a failure left half written."""
+`run` and `bake-input` (tools/found.gd) write the diff and found.json's header and `bake` section; every decision, the refresh's, the
+landing's and a person's, is written here. Exit 0 done, 1 refused, 2 a usage error. accept and reject write the hand's spaces layer (a
+rejected new space), the diff's `done` marks, the run record's md5 and found.json last (commit_bundle()). keep, put-back and drop are
+the refresh's transaction (tools/found_refresh.sh): the found state as it was before, put back on any failure."""
 from __future__ import annotations
 
 import argparse
@@ -29,7 +30,6 @@ from bake.shared.common import PROJECT
 
 DONE, REFUSED, USAGE = 0, 1, 2
 TOOL = 1
-TX_FILE = "found.tx.json"
 SPACES_PATH = os.path.join(PROJECT, "data", "overlays", "layout_hand.json")
 SPACE_TYPES = {"rooms": "rooms", "front": "front", "name": "name", "kind": "kind", "parent": "parent"}
 SAID = "said"
@@ -113,7 +113,7 @@ def said_of(space):
 
 
 def accept(found, entries):
-    """FoundReview.accept(): each entry's `value` into `found`, a rejection held for that id and type dropped."""
+    """Each entry's `value` into `found`, a rejection held for that id and type dropped."""
     spaces = found.setdefault("spaces", {})
     rooms = found.setdefault("rooms", {})
     for change in entries:
@@ -194,7 +194,7 @@ def ensure_facts(found, nexts):
 
 
 def reject(found, spaces_layer, entries, why, on):
-    """FoundReview.reject(): an added space turned down in the hand's spaces layer, any other entry held in `found` by id and type."""
+    """An added space turned down in the hand's spaces layer, any other entry held in `found` by id and type."""
     for change in entries:
         id = change["id"]
         if change["type"] == "added":
@@ -405,82 +405,105 @@ def patch_text(text, section, entries):
     return "\n".join(result)
 
 
-def _write_part(path, text):
-    part = path + ".part"
-    with open(part, "w", encoding="utf-8", newline="") as handle:
-        handle.write(text)
-    return part
-
-
-def write_text(path, text):
-    os.replace(_write_part(path, text), path)
-
-
 def _unlink_quiet(path):
-    if path:
-        try:
-            os.remove(path)
-        except FileNotFoundError:
-            pass
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        pass
 
 
-def _rollback_tx(entries, tx_path):
-    for item in entries:
-        path = item["path"]
-        bak = item.get("bak", "")
-        if item.get("existed"):
-            if bak and os.path.exists(bak):
-                os.replace(bak, path)
-        else:
-            _unlink_quiet(path)
-        _unlink_quiet(path + ".part")
-        _unlink_quiet(bak)
-    _unlink_quiet(tx_path)
-
-
-def recover_tx(work_dir):
-    tx_path = os.path.join(work_dir, TX_FILE)
-    if not os.path.isfile(tx_path):
-        return False
-    with open(tx_path, encoding="utf-8") as handle:
-        entries = json.loads(handle.read())
-    _rollback_tx(entries, tx_path)
-    return True
+def _scratch(work_dir, index, path, suffix):
+    return os.path.join(work_dir, "write.%d.%s.%s" % (index, os.path.basename(path), suffix))
 
 
 def commit_bundle(files, work_dir):
+    """Write `files` ([(path, text)], found.json last) with every scratch file in `work_dir`. An exception or an interrupt puts
+    back what was replaced; a kill before found.json is replaced leaves a run record whose md5 is not found.json's, which
+    stale_reason() answers with "run again"."""
     os.makedirs(work_dir, exist_ok=True)
-    tx_path = os.path.join(work_dir, TX_FILE)
     staged = []
-    manifest = []
+    replaced = []
     try:
-        for path, text in files:
-            path = os.path.abspath(path)
+        for index, (path, text) in enumerate(files):
+            part = _scratch(work_dir, index, path, "part")
+            kept = _scratch(work_dir, index, path, "kept")
+            with open(part, "w", encoding="utf-8", newline="") as handle:
+                handle.write(text)
             existed = os.path.isfile(path)
-            bak = path + ".bak" if existed else ""
             if existed:
-                shutil.copyfile(path, bak)
-            part = _write_part(path, text)
-            staged.append((part, path))
-            manifest.append({"path": path, "bak": bak, "existed": existed})
-        write_text(tx_path, json.dumps(manifest))
-    except Exception:
-        for part, _ in staged:
-            _unlink_quiet(part)
-        for item in manifest:
-            _unlink_quiet(item["bak"])
-        _unlink_quiet(tx_path + ".part")
-        _unlink_quiet(tx_path)
-        raise
-    try:
-        for part, path in staged:
+                shutil.copyfile(path, kept)
+            staged.append((path, part, kept if existed else ""))
+        for path, part, kept in staged:
             os.replace(part, path)
-    except Exception:
-        _rollback_tx(manifest, tx_path)
+            replaced.append((path, kept))
+    except BaseException:
+        for path, kept in reversed(replaced):
+            if kept:
+                shutil.copyfile(kept, path)
+            else:
+                _unlink_quiet(path)
         raise
-    _unlink_quiet(tx_path)
-    for item in manifest:
-        _unlink_quiet(item["bak"])
+    finally:
+        for path, part, kept in staged:
+            _unlink_quiet(part)
+            if kept:
+                _unlink_quiet(kept)
+
+
+STATE_FILES = ("found.next.json", "found.diff.json", "found.run.json")
+KEPT_DIR = "kept"
+
+
+def _state_paths(found_path, spaces_path, work_dir):
+    return [found_path, spaces_path] + [os.path.join(work_dir, name) for name in STATE_FILES]
+
+
+def keep(found_path, spaces_path, work_dir):
+    """The found state before a refresh, in `work_dir`/kept: found.json, the hand's spaces layer and the last run's files."""
+    folder = os.path.join(work_dir, KEPT_DIR)
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder)
+    held = []
+    for index, path in enumerate(_state_paths(found_path, spaces_path, work_dir)):
+        if os.path.isfile(path):
+            shutil.copyfile(path, os.path.join(folder, "%d.%s" % (index, os.path.basename(path))))
+            held.append(path)
+    return "found keep: %d files kept in %s\n" % (len(held), folder)
+
+
+def put_back(found_path, spaces_path, work_dir):
+    """The found state as keep() held it, the kept copies dropped; the line names what changed. Where neither found.json nor the
+    spaces layer was written since, the last run's files stay as they are, for review by hand."""
+    folder = os.path.join(work_dir, KEPT_DIR)
+    if not os.path.isdir(folder):
+        raise Refused("found put-back: nothing kept in %s" % folder)
+    pairs = [(path, os.path.join(folder, "%d.%s" % (index, os.path.basename(path))))
+             for index, path in enumerate(_state_paths(found_path, spaces_path, work_dir))]
+
+    def same(path, kept):
+        if os.path.isfile(kept) != os.path.isfile(path):
+            return False
+        return not os.path.isfile(kept) or found_fresh.file_md5(path) == found_fresh.file_md5(kept)
+
+    changed = []
+    if not all(same(path, kept) for path, kept in pairs[:2]):
+        for path, kept in pairs:
+            if same(path, kept):
+                continue
+            if os.path.isfile(kept):
+                os.replace(kept, path)
+            else:
+                os.remove(path)
+            changed.append(path)
+    shutil.rmtree(folder)
+    if not changed:
+        return "found put-back: found.json and the spaces layer were not written; the last run's files stay for review\n"
+    return "found put-back: %s put back as kept\n" % ", ".join(changed)
+
+
+def drop(work_dir):
+    shutil.rmtree(os.path.join(work_dir, KEPT_DIR), ignore_errors=True)
+    return ""
 
 
 def diff_text(entries):
@@ -490,7 +513,6 @@ def diff_text(entries):
 
 
 def review(found_path, work_dir, options):
-    recover_tx(work_dir)
     entries = read_diff(os.path.join(work_dir, "found.diff.json"))
     opened = open_entries(entries, options)
     if options.get("json"):
@@ -503,8 +525,7 @@ def review(found_path, work_dir, options):
 
 
 def decide(verb, numbers, options, found_path, spaces_path, work_dir, on=None):
-    """found_tool.gd decide(): `verb` ("accept" or "reject") of the open entries named; the line said."""
-    recover_tx(work_dir)
+    """`verb` ("accept" or "reject") of the open entries named; the line said."""
     filtered = any(name in options for name in ("type", "rule", "flag"))
     if not numbers and not options.get("all") and not options.get("unflagged") and not filtered:
         raise ValueError("found %s needs entry numbers, --all, --unflagged or a --type, --rule or --flag." % verb)
@@ -591,7 +612,7 @@ def decide(verb, numbers, options, found_path, spaces_path, work_dir, on=None):
     bundle = []
     if spaces_text:
         bundle.append((spaces_path, spaces_text))
-    bundle.extend([(found_path, found_text), (diff_path, diff_out), (record_path, record_out)])
+    bundle.extend([(diff_path, diff_out), (record_path, record_out), (found_path, found_text)])
     commit_bundle(bundle, work_dir)
     return "found %s: %d entries (%s) into %s%s; %d open entries left\n" % (verb, len(picked), counts_text(picked), found_path,
                                                                            " and " + spaces_path if spaces_text else "", left)
@@ -599,7 +620,7 @@ def decide(verb, numbers, options, found_path, spaces_path, work_dir, on=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="The found tool's review: review, accept or reject the last found run's entries.")
-    parser.add_argument("verb", choices=("review", "accept", "reject"))
+    parser.add_argument("verb", choices=("review", "accept", "reject", "keep", "put-back", "drop"))
     parser.add_argument("numbers", nargs="*")
     parser.add_argument("--found", default=found_fresh.FOUND_PATH)
     parser.add_argument("--spaces", default=SPACES_PATH)
@@ -616,10 +637,16 @@ def main(argv=None):
     options = {name: getattr(args, name) for name in ("type", "rule", "flag", "why") if getattr(args, name) is not None}
     options.update({name: True for name in ("json", "all", "unflagged", "allow_empty") if getattr(args, name)})
     try:
+        if args.verb in ("review", "keep", "put-back", "drop") and args.numbers:
+            raise ValueError("found %s takes no words: %s" % (args.verb, " ".join(args.numbers)))
         if args.verb == "review":
-            if args.numbers:
-                raise ValueError("found review takes no words: %s" % " ".join(args.numbers))
             out = review(args.found, args.dir, options)
+        elif args.verb == "keep":
+            out = keep(args.found, args.spaces, args.dir)
+        elif args.verb == "put-back":
+            out = put_back(args.found, args.spaces, args.dir)
+        elif args.verb == "drop":
+            out = drop(args.dir)
         else:
             if not all(word.lstrip("-").isdigit() for word in args.numbers):
                 raise ValueError("found %s takes entry numbers, --all or --unflagged: %s" % (args.verb, " ".join(args.numbers)))

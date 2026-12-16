@@ -26,8 +26,8 @@ func run() -> void:
 	check(ran["code"] == FoundTool.DONE, "found run: %s %s" % [ran["out"], ran["err"]])
 	var decider := FoundTool.new()
 	decider.echo = false
-	var parsed: Dictionary = decider.configure(arguments + PackedStringArray(["accept", "--all"]))
-	var accepted: Dictionary = decider.decide("accept", (parsed["words"] as PackedStringArray).slice(1), parsed["options"])
+	decider.configure(arguments + PackedStringArray(["run"]))
+	var accepted: Dictionary = decider.accept_all()
 	check(accepted["code"] == FoundTool.DONE, "found accept --all: %s %s" % [accepted["out"], accepted["err"]])
 	var errors: Array[String] = []
 	var written: Dictionary = FoundLayer.read(found_path, errors)

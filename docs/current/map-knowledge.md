@@ -184,8 +184,8 @@ The found tool runs the space rules and the facts once, offline, and keeps what 
 a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`).
 
 - `./run.sh --headless --no-header --script tools/found.gd -- --map=MAP <command>`. Commands: `run [--steps=1-5]`
-  (keys, facts, sky, space rules, the rules' moves), `status`, `bake-input [--out=FILE]`,
-  `refresh --since=DIR`. Review, accept and reject: `python3 -m bake.layout_py.found_review`; status by hand:
+  (keys, facts, sky, space rules, the rules' moves), `bake-input [--out=FILE]`, `refresh --since=DIR`. Review, accept and
+  reject: `python3 -m bake.layout_py.found_review`, the one writer of decisions (the refresh's and the landing's too); status:
   `python3 -m bake.layout_py.found_fresh --status`.
 - found.json sections: `found` (header: tool, rules stamp, layers' hashes, steps, census; no map hash, ADR 0255: the answers apply to
   any map their stable keys bind in, and which answers an edit changes is the found refresh's question, never the load's),
@@ -202,7 +202,12 @@ a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`)
   are explained, `bake-input`, `status`. Then the writer checks its own write: `tests/found_equivalence_smoke.gd` lays the
   map out from the stored answers and from the rules and holds them equal (not after `--dry-run`; it left the landing gate
   on 2026-12-06 and is otherwise nightly, and required by the picker when rule code changes). Exit 0 fresh, 1 refused or
-  stored != computed (review by hand), 2 usage, 75 no slot. It refuses during a merge: never hand-merge found.json, take
+  stored != computed (review by hand), 2 usage, 75 no slot. Before the refresh the script keeps found.json, the hand's spaces
+  layer and the last run's files (`found_review keep`), and on any failure puts them all back as they were (`found_review
+  put-back`) once found.json or the spaces layer was written, so a failed refresh leaves nothing half done; a refresh refused before
+  it wrote keeps its run's diff for review by hand. An accept or reject writes
+  found.json last, so one killed halfway leaves a run record that no longer matches and the next decision asks for a new run.
+  It refuses during a merge: never hand-merge found.json, take
   either side and refresh.
 - **Order with the bake.** found refresh → world bake → step 8 (found land). found.json holds nothing that depends on the baked land
   (no `placed`, no `layers.land`), so a bake never makes it stale. The land-dependent answers, each space's fit beside its

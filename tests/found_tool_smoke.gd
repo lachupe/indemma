@@ -20,14 +20,16 @@ func tool_run(words: Array) -> Array:
 	return [answer, tool]
 
 func tool_decide(words: Array) -> Array:
-	var tool := FoundTool.new()
-	tool.echo = false
-	var arguments: PackedStringArray = base.duplicate()
+	var command: PackedStringArray = ["-c", FoundTool.PYTHON_RUN, ProjectSettings.globalize_path("res://"), "bake.layout_py.found_review"]
 	for word: Variant in words:
-		arguments.append(str(word))
-	var parsed: Dictionary = tool.configure(arguments)
-	var picked: PackedStringArray = parsed["words"]
-	return [tool.decide(picked[0], picked.slice(1), parsed["options"]), tool]
+		command.append(str(word))
+	for option: String in base:
+		for flag: String in ["--found=", "--spaces=", "--dir="]:
+			if option.begins_with(flag):
+				command.append(flag + ProjectSettings.globalize_path(option.trim_prefix(flag)))
+	var out: Array = []
+	var code: int = OS.execute("python3", command, out, true)
+	return [{"code": code, "out": "\n".join(out), "err": "" if code == FoundTool.DONE else "\n".join(out)}]
 
 func tool_loaded(extra: Array = []) -> FoundTool:
 	var tool := FoundTool.new()
@@ -132,7 +134,7 @@ func run() -> void:
 			func(key: Variant) -> bool: return OverlaySchema.valid_room_key(key)), "%s keeps its rule, its rule id and its rooms by key: %s" % [id, space])
 	check(not (next.get("facts", {}) as Dictionary).is_empty() and (next["facts"] as Dictionary).has("masonry"), "the facts are in the next file")
 	check(tool_decide(["accept"])[0]["code"] == FoundTool.USAGE, "accept with nothing named is a usage error")
-	check(tool_run(["accept", "--all"])[0]["code"] == FoundTool.USAGE, "the command line's accept is Python's")
+	check(tool_run(["accept", "--all"])[0]["code"] == FoundTool.USAGE, "accept is no command of the Godot tool")
 
 	answer = tool_decide(["accept", "--all"])[0]
 	check(answer["code"] == FoundTool.DONE, "accept --all is done: %s %s" % [answer["out"], answer["err"]])
@@ -224,8 +226,7 @@ func run() -> void:
 	var next_sky: Variant = ((((FoundLayer.read(work + "/found.next.json", errors)).get("facts", {}) as Dictionary).get("sky", {})) as Dictionary).get(keyed)
 	check(OverlayIO.same(stored_sky, next_sky), "the sky accepted is the rule's: %s, %s" % [stored_sky, next_sky])
 
-	answer = tool_run(["status"])[0]
-	check(answer["code"] == FoundTool.USAGE and str(answer["err"]).contains("found status moved"), "status CLI points to Python: %s %s" % [answer["out"], answer["err"]])
+	check(tool_run(["status"])[0]["code"] == FoundTool.USAGE, "status is no command of the Godot tool")
 	answer = tool_status()[0]
 	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("bake"), "status refuses before bake-input: %s %s" % [answer["out"], answer["err"]])
 	check(tool_run(["run", "--steps=1-7"])[0]["code"] == FoundTool.REFUSED, "a step past 6 is refused")

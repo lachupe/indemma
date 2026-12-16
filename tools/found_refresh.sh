@@ -14,7 +14,7 @@
 # land, so a bake never makes it stale and there is no second refresh. The placement answers (the fits), which read
 # the land, are found_land.json in the bake's folder, written once after the bake by step 8 (bake/layout_py/found_tool.py).
 # Exit 0: found.json is fresh (changed or byte for byte as it was; commit it by name). Exit 1: refused or failed, the
-# unexplained entries listed and found.json as it was: `python3 -m bake.layout_py.found_review review`, then accept or reject there by hand, `bake-input`,
+# unexplained entries listed and found.json as it was (found_review keep / put-back): `python3 -m bake.layout_py.found_review review`, then accept or reject there by hand, `bake-input`,
 # `status`. Exit 2: usage. Exit 75: no Godot slot came, run it again. --dry-run writes nothing.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -70,12 +70,8 @@ for sha in "${bases[@]}"; do
   done < <(git status --porcelain -- "${watched[@]}")
   since="${since:+$since,}$dir"
 done
-state=("$found" .found/found.next.json .found/found.diff.json .found/found.run.json)
 if [[ ${#dry[@]} -eq 0 ]]; then
-  mkdir -p "$work/backup"
-  for kept in "${state[@]}"; do
-    [[ -f "$kept" ]] && cp -p "$kept" "$work/backup/$(basename "$kept")"
-  done
+  python3 -m bake.layout_py.found_review keep || { echo "found_refresh.sh: cannot keep the found state" >&2; exit 2; }
 fi
 echo "found_refresh.sh: started $(date +%H:%M:%S); the layers as of ${bases[0]:0:10} ($(cat "$work/${bases[0]:0:10}/base.txt"))"
 ./run.sh --headless --no-header --script tools/found.gd -- --map="$map" --since="$since" "${dry[@]}" refresh
@@ -85,15 +81,12 @@ if [[ $code -eq 0 && ${#dry[@]} -eq 0 ]]; then
   ./run.sh --headless --no-header --script tests/found_equivalence_smoke.gd -- --map="$map"
   code=$?
   echo "found_refresh.sh: stored == computed (tests/found_equivalence_smoke.gd), exit $code"
-  if [[ $code -ne 0 ]]; then
-    for kept in "${state[@]}"; do
-      if [[ -f "$work/backup/$(basename "$kept")" ]]; then
-        cp -p "$work/backup/$(basename "$kept")" "$kept"
-      else
-        rm -f "$kept"
-      fi
-    done
-    echo "found_refresh.sh: equivalence check failed; restored $found and .found state" >&2
+fi
+if [[ ${#dry[@]} -eq 0 ]]; then
+  if [[ $code -eq 0 ]]; then
+    python3 -m bake.layout_py.found_review drop
+  else
+    python3 -m bake.layout_py.found_review put-back
   fi
 fi
 [[ $code -eq 0 ]] && ! git diff --quiet -- "$found" && echo "found_refresh.sh: $found changed; commit it by name with the change it follows (git add $found)"

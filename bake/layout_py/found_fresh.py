@@ -27,8 +27,8 @@ FOUND_PATH = found_layer.PATH
 WORK_DIR = os.path.join(PROJECT, ".found")
 SIDES_PATH = os.path.join(PROJECT, "data", "overlays", "readings_sides.json")
 AUTHORING_DIRS = ("data/overlays", "tools/place_by_hand", "tools/found_gd")
-AUTHORING_FILES = ("tools/found.gd", "bake/shared/found_facts.json", "bake/shared/found_layer.py", "bake/layout_py/found_review.py",
-                   "bake/layout_py/layout_found.py")
+AUTHORING_FILES = ("tools/found.gd", "bake/shared/found_facts.json")
+AUTHORING_MODULES = ("bake.layout_py.found_review", "bake.layout_py.found_fresh")
 
 
 def authoring_paths():
@@ -36,6 +36,7 @@ def authoring_paths():
     found = set(AUTHORING_DIRS) | set(AUTHORING_FILES)
     found.update(manifest.gd_files("tools/found.gd"))
     found.update(manifest.gd_data("tools/found.gd"))
+    found.update(os.path.relpath(path, PROJECT).replace(os.sep, "/") for path in manifest.code_files(*AUTHORING_MODULES))
     return sorted(found)
 
 

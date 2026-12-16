@@ -16,6 +16,12 @@ FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "foun
 ON = "2026-12-14"
 
 
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+
+
 class Decide(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="found-review-")
@@ -28,7 +34,7 @@ class Decide(unittest.TestCase):
         self.record()
 
     def record(self):
-        found_review.write_text(os.path.join(self.work, "found.run.json"),
+        write(os.path.join(self.work, "found.run.json"),
                                 '{\n\t"found": "%s",\n\t"md5": "%s"\n}\n' % (self.found, found_fresh.file_md5(self.found)))
 
     def decide(self, verb, numbers, **options):
@@ -104,7 +110,7 @@ class Decide(unittest.TestCase):
 
     def test_a_file_that_would_not_check_is_refused(self):
         diff = os.path.join(self.work, "found.diff.json")
-        found_review.write_text(diff, self.read(diff).replace('"value": "house"', '"value": 7'))
+        write(diff, self.read(diff).replace('"value": "house"', '"value": 7'))
         with self.assertRaises(found_review.Refused):
             self.decide("accept", [14])
 
@@ -134,7 +140,7 @@ class Decide(unittest.TestCase):
             "maze": ["mm:3", "mm:5"],
             "sky": {"mm:101339": "underground"},
         }
-        found_review.write_text(os.path.join(self.work, "found.next.json"), found_review.layout_found.layout_text(next_doc))
+        write(os.path.join(self.work, "found.next.json"), found_review.layout_found.layout_text(next_doc))
         entries = [
             {"after": next_doc["facts"]["masonry"]["mm:10"], "before": None, "evidence": "", "flags": [], "hand": [],
              "hash": "aaaaaaaaaaaaaaaa", "id": "mm:10", "n": 1, "rule_id": "", "type": "masonry",
@@ -148,7 +154,7 @@ class Decide(unittest.TestCase):
             {"after": True, "before": None, "evidence": "", "flags": [], "hand": [],
              "hash": "eeeeeeeeeeeeeeee", "id": "mm:30", "n": 5, "rule_id": "", "type": "chamber", "value": True},
         ]
-        found_review.write_text(os.path.join(self.work, "found.diff.json"), found_review.diff_text(entries))
+        write(os.path.join(self.work, "found.diff.json"), found_review.diff_text(entries))
         self.decide("accept", [1, 2, 3])
         mid = found_review.read_found(self.found)
         self.assertEqual(mid["found"]["made"], "2026-12-12T10:30:06")
@@ -168,16 +174,16 @@ class Decide(unittest.TestCase):
     def test_maze_only_accept_leaves_found_layer_sum_unchanged(self):
         stored = found_review.read_found(self.found)
         stored["facts"].pop("sky", None)
-        found_review.write_text(self.found, found_review.layout_found.layout_text(stored))
+        write(self.found, found_review.layout_found.layout_text(stored))
         self.record()
         next_doc = found_review.read_found(os.path.join(self.work, "found.next.json"))
         next_doc["facts"]["sky"] = {}
-        found_review.write_text(os.path.join(self.work, "found.next.json"), found_review.layout_found.layout_text(next_doc))
+        write(os.path.join(self.work, "found.next.json"), found_review.layout_found.layout_text(next_doc))
         entries = [
             {"after": True, "before": None, "evidence": "", "flags": [], "hand": [],
              "hash": "1717171717171717", "id": "mm:3", "n": 1, "rule_id": "", "type": "maze", "value": True},
         ]
-        found_review.write_text(os.path.join(self.work, "found.diff.json"), found_review.diff_text(entries))
+        write(os.path.join(self.work, "found.diff.json"), found_review.diff_text(entries))
         before = found_layer.sum_of(self.found)
         self.decide("accept", [], all=True)
         after = found_layer.sum_of(self.found)
@@ -185,61 +191,93 @@ class Decide(unittest.TestCase):
         done = found_review.read_found(self.found)
         self.assertEqual(done["facts"]["maze"], ["mm:3", "mm:5"])
 
-    def test_commit_failure_rolls_back_all_four_files(self):
+    def scratch_left(self):
+        beside = [name for name in os.listdir(self.dir) if name.endswith((".part", ".bak", ".kept"))]
+        return beside + [name for name in os.listdir(self.work) if name.startswith("write.")]
+
+    def test_a_failure_or_an_interrupt_mid_write_puts_every_file_back_and_leaves_no_scratch(self):
         diff_path = os.path.join(self.work, "found.diff.json")
         record_path = os.path.join(self.work, "found.run.json")
-        tx_path = os.path.join(self.work, found_review.TX_FILE)
         watched = (self.spaces, self.found, diff_path, record_path)
         before = {path: self.read(path) for path in watched}
         real_replace = os.replace
-        commits = [0]
+        for failure in (OSError("a full disk"), KeyboardInterrupt()):
+            with self.subTest(failure=type(failure).__name__):
+                replaces = [0]
 
-        def flaky_replace(src, dst):
-            if dst in watched and src.endswith(".part"):
-                commits[0] += 1
-                if commits[0] == 3:
-                    raise OSError("simulated mid-commit failure")
-            return real_replace(src, dst)
+                def flaky_replace(src, dst):
+                    if dst in watched:
+                        replaces[0] += 1
+                        if replaces[0] == 3:
+                            raise failure
+                    return real_replace(src, dst)
 
-        with mock.patch.object(found_review.os, "replace", side_effect=flaky_replace):
-            with self.assertRaises(OSError):
-                self.decide("reject", [1, 2, 3], why="rollback test")
-        for path in watched:
-            self.assertEqual(self.read(path), before[path], path)
-            self.assertFalse(os.path.exists(path + ".part"), path + ".part")
-            self.assertFalse(os.path.exists(path + ".bak"), path + ".bak")
-        self.assertFalse(os.path.exists(tx_path))
+                with mock.patch.object(found_review.os, "replace", side_effect=flaky_replace):
+                    with self.assertRaises(type(failure)):
+                        self.decide("reject", [1, 2, 3], why="rollback test")
+                for path in watched:
+                    self.assertEqual(self.read(path), before[path], path)
+                self.assertEqual(self.scratch_left(), [])
 
-    def test_recover_tx_restores_interrupted_commit_on_next_review(self):
+    def test_a_kill_mid_write_never_brings_older_files_back_over_a_newer_run(self):
         diff_path = os.path.join(self.work, "found.diff.json")
         record_path = os.path.join(self.work, "found.run.json")
-        tx_path = os.path.join(self.work, found_review.TX_FILE)
-        new_path = os.path.join(self.work, "new_target.json")
-        before_found = self.read(self.found)
-        before_diff = self.read(diff_path)
-        shutil.copyfile(self.found, self.found + ".bak")
-        shutil.copyfile(diff_path, diff_path + ".bak")
-        with open(self.found, "w", encoding="utf-8") as handle:
-            handle.write("{corrupt")
-        with open(diff_path, "w", encoding="utf-8") as handle:
-            handle.write("[]\n")
-        with open(new_path, "w", encoding="utf-8") as handle:
-            handle.write("{}\n")
-        manifest = [
-            {"path": self.found, "bak": self.found + ".bak", "existed": True},
-            {"path": diff_path, "bak": diff_path + ".bak", "existed": True},
-            {"path": record_path, "bak": "", "existed": True},
-            {"path": new_path, "bak": "", "existed": False},
-        ]
-        found_review.write_text(tx_path, json.dumps(manifest))
-        out = found_review.review(self.found, self.work, {})
-        self.assertIn("open entries", out)
-        self.assertEqual(self.read(self.found), before_found)
-        self.assertEqual(self.read(diff_path), before_diff)
-        self.assertFalse(os.path.exists(new_path))
-        self.assertFalse(os.path.exists(tx_path))
-        self.assertFalse(os.path.exists(self.found + ".bak"))
-        self.assertFalse(os.path.exists(diff_path + ".bak"))
+        found_before = self.read(self.found)
+        run_diff = self.read(diff_path)
+        real_replace = os.replace
+
+        class Killed(BaseException):
+            pass
+
+        def killed_before_found(src, dst):
+            if dst == self.found:
+                raise Killed()
+            return real_replace(src, dst)
+
+        with mock.patch.object(found_review.os, "replace", side_effect=killed_before_found), \
+                mock.patch.object(found_review.shutil, "copyfile"), mock.patch.object(found_review, "_unlink_quiet"):
+            with self.assertRaises(Killed):
+                self.decide("accept", [], all=True)
+        self.assertEqual(self.read(self.found), found_before)
+        self.assertIn("run again", found_fresh.stale_reason(self.found, self.work))
+        with self.assertRaises(found_review.Refused):
+            self.decide("accept", [], all=True)
+        self.assertNotEqual(self.read(diff_path), run_diff)
+        write(diff_path, run_diff)
+        self.record()
+        new_record = self.read(record_path)
+        found_review.review(self.found, self.work, {})
+        self.assertEqual(self.read(self.found), found_before)
+        self.assertEqual(self.read(diff_path), run_diff)
+        self.assertEqual(self.read(record_path), new_record)
+        self.assertEqual(found_fresh.stale_reason(self.found, self.work), "")
+
+    def test_put_back_restores_what_keep_held_and_says_what_it_changed(self):
+        diff_path = os.path.join(self.work, "found.diff.json")
+        next_path = os.path.join(self.work, "found.next.json")
+        record_path = os.path.join(self.work, "found.run.json")
+        watched = (self.found, self.spaces, diff_path, record_path, next_path)
+        before = {path: self.read(path) for path in watched}
+        found_review.keep(self.found, self.spaces, self.work)
+        self.decide("accept", [], all=True)
+        write(next_path, "{}\n")
+        said = found_review.put_back(self.found, self.spaces, self.work)
+        for path in watched:
+            self.assertEqual(self.read(path), before[path], path)
+        self.assertIn(self.found, said)
+        self.assertNotIn(self.spaces, said)
+        self.assertFalse(os.path.exists(os.path.join(self.work, found_review.KEPT_DIR)))
+        with self.assertRaises(found_review.Refused):
+            found_review.put_back(self.found, self.spaces, self.work)
+
+    def test_put_back_after_a_refused_refresh_keeps_the_run_for_review(self):
+        diff_path = os.path.join(self.work, "found.diff.json")
+        found_review.keep(self.found, self.spaces, self.work)
+        run_diff = self.read(diff_path).replace("\n]", ",\n\t{}\n]", 1)
+        write(diff_path, run_diff)
+        said = found_review.put_back(self.found, self.spaces, self.work)
+        self.assertEqual(self.read(diff_path), run_diff)
+        self.assertIn("stay for review", said)
 
 
 if __name__ == "__main__":
