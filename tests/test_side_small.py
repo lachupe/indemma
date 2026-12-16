@@ -8,6 +8,7 @@ from unittest import mock
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
+from bake.edges import edge_pieces
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import gap_rule
@@ -488,6 +489,29 @@ class UnderModel(unittest.TestCase):
                        ({"a": "tower", "b": "peak"}, {"blocker": "fence", "by": "words"})):
             self.assertTrue(sm.under_model(dict(e, key="k"), rec, over, inside, "k"))
         self.assertEqual(inside, {})
+
+
+class ShellRooms(unittest.TestCase):
+    """FIX.1174 (the user, 2026-12-15: "the WALLS around the pony inn are the walls of the INNER ROOMS"; "the walls should not be drawn until
+    you enter the miniature"): every room of a miniature drawn under its own model (the edge table's `shells`) is a building model's room, so its
+    kit walls are laid and listed with every room of the miniature, seen only from inside it."""
+
+    TABLE = {"schema": edge_pieces.SCHEMA, "edges": [], "houses": [{"rooms": ["hut"], "model": "h.glb"}],
+             "shells": {"space:inn": {"model": "res://inn.glb", "rooms": ["door", "hall", "loft"]}}}
+
+    def test_every_room_of_a_shelled_miniature_is_under_its_model(self):
+        self.assertEqual(sm.table_over(self.TABLE), {"door": "building", "hall": "building", "loft": "building"})
+
+    def test_its_kit_walls_are_laid_and_shown_from_all_its_rooms_alone(self):
+        over, inside = sm.table_over(self.TABLE), {}
+        for key, e, rec in (("door:north|hall:south", {"a": "door", "b": "hall"}, {"blocker": sk.KIT}),
+                            ("street:north|door:south", {"a": "street", "b": "door"}, {"blocker": sk.KIT, "entrance": {}}),
+                            ("hall:east|", {"a": "hall"}, {"blocker": sk.KIT})):
+            self.assertFalse(sm.under_model(dict(e, key=key), rec, over, inside, key), key)
+        whole = sm.whole_buildings(inside, sm.table_buildings(self.TABLE))
+        self.assertEqual(set(whole), {"door:north|hall:south", "street:north|door:south", "hall:east|"})
+        self.assertTrue(all(rooms == ["door", "hall", "loft"] for rooms in whole.values()), whole)
+        self.assertTrue(sm.under_model({"a": "hall", "b": "yard"}, {"blocker": "drystone_wall", "by": "place"}, over))
 
 
 class Shipped(unittest.TestCase):

@@ -6,6 +6,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import houses, kit_face  # noqa: E402
+from bake.planes.building_size import MODEL_BUILT  # noqa: E402
 from bake.room_rules.model_pool import godot_hash  # noqa: E402
 from bake.room_rules.side_records import door_models  # noqa: E402
 from tests.test_edges_doors import piece, way, world  # noqa: E402
@@ -289,3 +290,29 @@ class TakenOffModels(Made):
         with mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}):
             self.assertTrue(all(kit_face.stated(step, "1", side).get("built") for side in range(4)))
             self.assertEqual([kit_face.stated(bare, "1", side) for side in range(4)], [{}, {}, {}, {}])
+
+
+SHELL = "res://made-up/inn.glb"
+
+
+def miniature(step, front, rooms, model=SHELL, display="miniature", side="east", space="space:inn"):
+    for rid in rooms:
+        piece(step, rid).update(space=space, own_space={"space": space, "display": display, "front": front, "members": list(rooms)})
+    piece(step, front)["portals"] = [{"by": "front", "dir": side, "space": space, "model": model, "look": "window"}]
+
+
+class ShellOfAMiniature(unittest.TestCase):
+    def test_every_room_of_a_miniature_with_a_model_is_under_its_shell(self):
+        step = town(4)
+        miniature(step, "1", ["2", "3"])
+        found = {rid: houses.shell_of(step, rid) for rid in ("1", "2", "3", "4")}
+        self.assertEqual(found["2"], {"space": "space:inn", "model": SHELL})
+        self.assertEqual(found["3"], found["2"])
+        self.assertEqual((found["1"], found["4"]), ({}, {}))
+        self.assertEqual(houses.shells(found), {"space:inn": {"model": SHELL, "rooms": ["2", "3"]}})
+
+    def test_a_miniature_without_a_model_of_its_own_has_no_shell(self):
+        for model, display, side in (("", "miniature", "east"), (MODEL_BUILT, "miniature", "east"), (SHELL, "portal", "east"), (SHELL, "miniature", "up")):
+            step = town(3)
+            miniature(step, "1", ["2"], model=model, display=display, side=side)
+            self.assertEqual(houses.shell_of(step, "2"), {}, (model, display, side))

@@ -197,7 +197,7 @@ def room_unit(held, rid):
         moved = frames.moved(step, rid)
         if moved is not None:
             out[("world_moved", own)] = moved
-        out[(ROOM, own)] = {"unplaced": exits.unplaced_of(step, rid), "house": houses.part(step, rid)}
+        out[(ROOM, own)] = {"unplaced": exits.unplaced_of(step, rid), "house": houses.part(step, rid), "shell": houses.shell_of(step, rid)}
     finally:
         found = reads.end()
     out[(READS, own)] = read_of(step, found)
@@ -333,6 +333,7 @@ def sums(step, held, pieces, kit_table):
            (edge_pieces.TABLE, "unplaced"): exits.unplaced_joined({rid: found["unplaced"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "houses"): stood,
            (edge_pieces.TABLE, "models_inside"): houses.models_inside(parts, standing),
+           (edge_pieces.TABLE, "shells"): houses.shells({rid: found["shell"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "meta"): {"schema": edge_pieces.SCHEMA, "rooms": len(c.rooms), "sides_schema": way_sides.SCHEMA}}
     for room, model in standing.items():
         out[("model", c.keys[room])] = model

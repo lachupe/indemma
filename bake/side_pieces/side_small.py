@@ -64,6 +64,7 @@ def model_rooms(world, edges):
                 out[room] = "portal"
     built = {str(r) for r in world.get("building_models") or ()}
     out.update({r: "building" for r in built})
+    out.update({str(r): "building" for shell in (world.get("shells") or {}).values() for r in shell["rooms"]})
     for e in edges:
         if {e.get("a"), e.get("b")} <= built and "down" in (e.get("dir_a"), e.get("dir_b")):
             out[e["a"] if e.get("dir_a") == "down" else e["b"]] = "storey"
@@ -153,8 +154,8 @@ def table_over(table):
     hold, since a storey's or a frame's edges alone miss a portal laid in another one (the Dunland huts round Central Hearth 13232 in their frame)."""
     if table.get("schema") != edge_pieces.SCHEMA:
         raise OldEdgeTable("the side stage reads an edge table of schema %d, not %r: remake it (bake/edges/transform_edges.py)" % (edge_pieces.SCHEMA, table.get("schema")))
-    return model_rooms({"scales": scales_of(table), "building_models": table.get("models") or {}, "models_inside": table.get("models_inside") or ()},
-                       table.get("edges") or ())
+    return model_rooms({"scales": scales_of(table), "building_models": table.get("models") or {}, "models_inside": table.get("models_inside") or (),
+                        "shells": table.get("shells") or {}}, table.get("edges") or ())
 
 
 def legend_house_face(e):
@@ -264,7 +265,7 @@ def drawn_together(houses, edges):
 
 
 def table_buildings(table):
-    return drawn_together(table.get("houses"), table.get("edges"))
+    return drawn_together(list(table.get("houses") or ()) + list((table.get("shells") or {}).values()), table.get("edges"))
 
 
 def union_rooms(inside, building_of):

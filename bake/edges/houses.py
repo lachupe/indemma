@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+from bake.planes.building_size import MODEL_BUILT
+from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.side_records import door_models
+
+MINIATURE = "miniature"
+FRONT = "front"
 
 
 def by_id(rid):
@@ -28,6 +33,27 @@ def part(step, rid):
     if not key and not record:
         return {}
     return {"key": key, "record": record, "inside": [room for room in record.get("rooms", ()) if step.layout.keeps_inside(room)]}
+
+
+def shell_of(step, rid):
+    own = step.layout.of(rid).get("own_space") or {}
+    space, front = str(own.get("space", "")), str(own.get("front", ""))
+    if str(own.get("display", "")) != MINIATURE or not space or front not in step.catalogue.rooms:
+        return {}
+    for found in step.layout.portals(front):
+        model = str(found.get("model", ""))
+        if str(found.get("space", "")) == space and str(found.get("by", "")) == FRONT and str(found.get("dir", "")) in SIDES and model and model != MODEL_BUILT:
+            return {"space": space, "model": model}
+    return {}
+
+
+def shells(shell_by_room):
+    out = {}
+    for rid in sorted(shell_by_room, key=by_id):
+        found = shell_by_room[rid]
+        if found:
+            out.setdefault(found["space"], {"model": found["model"], "rooms": []})["rooms"].append(rid)
+    return out
 
 
 def parts(step):
