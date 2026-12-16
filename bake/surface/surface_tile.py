@@ -10,7 +10,7 @@ import time
 
 import numpy as np
 
-from bake.shared import code_ran, ctx
+from bake.shared import code_ran, ctx, land_mask
 from bake.shared.noise import smoothstep
 from bake.surface.surface_blades import unblade
 from bake.shared.surface_recipe import BLADE_DROP
@@ -186,7 +186,7 @@ def tile_job(job):
     else:
         h = unblade(h, hard | cor | (ssw > 0) | araise)
     h = np.where(hard, pvalue, h)
-    h[cor] = np.clip(h[cor], ctarget[cor] - 0.05, ctarget[cor] + 0.05)
+    land_mask.write(h, np.where(cor, np.clip(h, ctarget - 0.05, ctarget + 0.05), h), cor, keep=cor)
     stats["seconds"] = round(time.time() - t_start, 2)
     h = h.astype(np.float32)
     if cache_file:

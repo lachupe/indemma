@@ -1,0 +1,249 @@
+"""The land is written through a point mask one way (bake/shared/land_mask.py, FEAT.517 needles; the user: "would be great to find what leads to
+the needles. This points to some mistake or issue with calculation"): a pass that writes new heights over some points of the land leaves
+no point standing more than NEEDLE over (or under) all eight round it that was not so before (bake/shared/needles.py owns the word).
+
+- the rule: clean() closes and opens a mask by one point; write() on made-up steep land with a mask of one-point islands, holes and a
+  jagged edge makes no needle and no pit (the raw write it replaces makes both), keeps the held points and the bounds;
+- each pass on made-up land: the ledges' notch, the drain's let down, the crags and a whole made-up build stage by stage;
+- the contract: no bake module writes the land through a raw mask (h[...] = ..., fine[...] = ..., block[mask] = ...) but through
+  land_mask.write(); tests/land_mask_ratchet.json holds the modules not yet moved to a ceiling that only falls (to 0).
+
+    python3 -m unittest tests.test_land_mask
+"""
+import json
+import os
+import re
+import sys
+import unittest
+
+import numpy as np
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+sys.path.insert(0, ROOT)
+from bake.shared import land_mask as lm  # noqa: E402
+from bake.shared.needles import spikes  # noqa: E402
+
+RATCHET = os.path.join(ROOT, "tests", "land_mask_ratchet.json")
+RAW = re.compile(r"\b(h|hb|fine|land\.fine|land)\[(?![\"\'])[^\]]*\]\s*(=|\+=|-=)(?!=)|\b(h|fine)\s*(\+=|-=)|np\.copyto\((h|fine)\b|\bblock\[[a-z_]+\]\s*=(?!=)")
+READ_BACK = re.compile(r"frombuffer|decode_block")
+OWNER = os.path.join("shared", "land_mask.py")
+
+
+def new_spikes(before, after):
+    n0, p0 = spikes(before)
+    n1, p1 = spikes(after)
+    return int((n1 & ~n0).sum()), int((p1 & ~p0).sum())
+
+
+def steep_land(rows=60, cols=60, slope=0.9, seed=5):
+    """A steep, rippled slope with no needle or pit of its own."""
+    J, I = np.mgrid[0:rows, 0:cols].astype(np.float64)
+    land = 50.0 + slope * 2.0 * J + 2.0 * np.sin(I / 5.0) + 1.5 * np.cos((I + J) / 7.0)
+    assert spikes(land)[0].sum() == 0 and spikes(land)[1].sum() == 0
+    return land.astype(np.float32)
+
+
+def ragged_mask(shape, seed=7):
+    """A blob with one-point islands, one-point holes and a jagged edge."""
+    rng = np.random.default_rng(seed)
+    J, I = np.mgrid[0:shape[0], 0:shape[1]]
+    r = np.hypot(J - shape[0] / 2, I - shape[1] / 2)
+    m = r + 3.0 * rng.random(shape) < shape[0] / 3
+    m |= rng.random(shape) < 0.03
+    m &= rng.random(shape) > 0.03
+    return m
+
+
+class Clean(unittest.TestCase):
+    def test_a_hole_joins_a_lone_point_leaves(self):
+        m = np.zeros((7, 7), bool)
+        m[1:6, 1:4] = True
+        m[3, 2] = False
+        m[3, 5] = True
+        got = lm.clean(m)
+        self.assertTrue(got[3, 2])
+        self.assertFalse(got[3, 5])
+        self.assertTrue((got[1:6, 1:4]).all())
+
+    def test_a_held_point_neither_joins_nor_leaves(self):
+        m = np.zeros((7, 7), bool)
+        m[1:6, 1:4] = True
+        m[3, 2] = False
+        m[3, 5] = True
+        keep = np.zeros((7, 7), bool)
+        keep[3, 2] = keep[3, 5] = True
+        got = lm.clean(m, keep)
+        self.assertFalse(got[3, 2])
+        self.assertTrue(got[3, 5])
+
+
+class Write(unittest.TestCase):
+    def test_a_ragged_mask_on_steep_land_leaves_no_needle_or_pit(self):
+        for seed in range(6):
+            for step in (-8.0, -2.5, 3.0):
+                land = steep_land(seed=seed)
+                mask = ragged_mask(land.shape, seed)
+                new = land + step + np.where(np.random.default_rng(seed).random(land.shape) < 0.5, 0.0, 0.7 * step)
+                raw = land.copy()
+                raw[mask] = new[mask]
+                if seed == 0 and step == -8.0:
+                    self.assertGreater(sum(new_spikes(land, raw)), 0, "the raw write makes needles (the test bites)")
+                h = land.copy()
+                lm.write(h, new, mask)
+                self.assertEqual(new_spikes(land, h), (0, 0), "seed %d step %.1f" % (seed, step))
+
+    def test_held_points_stay_and_the_change_gives_way(self):
+        land = steep_land()
+        mask = ragged_mask(land.shape, 3)
+        keep = np.zeros(land.shape, bool)
+        keep[20:24, 20:24] = True
+        mask &= ~keep
+        mask[18:26, 18:26] |= ~keep[18:26, 18:26]
+        new = land - 9.0
+        h = land.copy()
+        stats = lm.write(h, new, mask, keep=keep)
+        self.assertTrue((h[keep] == land[keep]).all(), "held points never move")
+        self.assertEqual(stats["held"], new_spikes(land, h)[0] + new_spikes(land, h)[1])
+        self.assertEqual(new_spikes(land, h), (0, 0))
+
+    def test_a_point_without_a_new_height_keeps_its_own(self):
+        land = steep_land()
+        mask = np.zeros(land.shape, bool)
+        mask[10:20, 10:20] = True
+        mask[15, 15] = False
+        new = np.where(mask, land - 0.3, np.nan)
+        h = land.copy()
+        lm.write(h, new, mask)
+        self.assertTrue(np.isfinite(h).all())
+        self.assertEqual(h[15, 15], land[15, 15])
+
+    def test_bounds_hold(self):
+        land = steep_land()
+        mask = lm.clean(ragged_mask(land.shape, 4))
+        new = land - 6.0
+        floor = np.full(land.shape, np.nan, np.float32)
+        floor[~mask] = land[~mask] - 0.25
+        h = land.copy()
+        lm.write(h, new, mask, floor=floor)
+        self.assertTrue((h[~mask] >= land[~mask] - 0.25 - 1e-5).all())
+
+    def test_a_window_reads_round_it_and_writes_only_in_it(self):
+        land = steep_land()
+        h = land.copy()
+        win = (10, 40, 12, 44)
+        new = land[10:40, 12:44] - 7.0
+        mask = ragged_mask(new.shape, 2)
+        lm.write(h, new, mask, win=win)
+        out = np.ones(land.shape, bool)
+        out[10:40, 12:44] = False
+        self.assertTrue((h[out] == land[out]).all())
+        self.assertEqual(new_spikes(land, h), (0, 0))
+
+
+class Passes(unittest.TestCase):
+    """Each pass on made-up land under the 1-unit rule."""
+
+    def test_the_ledges_notch(self):
+        from bake.surface import surface_blades as sbl
+        box = {"west": 0, "east": 9, "south": 0, "north": 9}
+        land = steep_land(80, 80, slope=1.1)
+
+        class C:
+            pass
+        C.box = box
+
+        xs = [sbl.east_units(box, np.array([i]))[0] for i in (25, 35, 45, 55)]
+        zs = -sbl.north_units(box, np.array([40]))[0]
+        course = [[xs[0], 128.0, zs + 8.0]] + [[x, 136.0, zs] for x in xs[1:3]] + [[xs[3], 146.0, zs - 8.0]]
+        cut = 0
+        for seed in range(12):
+            held = (np.random.default_rng(seed).random(land.shape) < 0.15).astype(np.uint8)
+            label = (np.random.default_rng(seed + 50).random(land.shape) < 0.05).astype(np.int32)
+            h = land.copy()
+            cut += sbl.notch_ledges(C, h, [{"course": course}], held, label, lambda m: None)
+            self.assertEqual(new_spikes(land, h), (0, 0), "seed %d" % seed)
+        self.assertGreater(cut, 0, "the notch cut")
+
+    def test_the_drains_let_down(self):
+        from bake.surface import surface_rivers as sr
+        land = steep_land(40, 40, slope=0.2)
+        land[16:24, 16:24] += 6.0
+        protected = np.zeros((8, 8), bool)
+        protected[::2, ::3] = True
+        protected[3:5, :] = True
+
+        class C:
+            rooms = {"down": {"f": land[16:24, 16:24].min() - 1.0}, "up": {"f": 0.0}}
+        cells = {"up": ((0, 0), 8, 8), "down": ((1, 1), 16, 16)}
+        free = lm.clean(~protected, keep=protected)
+        h = land.copy()
+        sr._drain_network(C, h, [("up", "down")], lambda r: cells[r], lambda r: free)
+        self.assertLess(float(h[16:24, 16:24].mean()), float(land[16:24, 16:24].mean()) - 1.0, "the cell let down")
+        self.assertEqual(new_spikes(land, h), (0, 0))
+
+
+class MadeUpBuild(unittest.TestCase):
+    """A whole made-up map's surface (a river with FLOW exits, a lake, steep fields round them): no pass makes a needle or a pit."""
+
+    def test_no_pass_makes_a_needle(self):
+        from bake.surface import surface_bake as sb
+
+        def room(i, x, y, terrain, f, exits=(), name="room"):
+            return {"id": i, "x": x, "y": y, "terrain": terrain, "f": f, "exits": list(exits), "sides": "FFFF", "name": name}
+        box = {"west": 0, "east": 15, "south": 0, "north": 9}
+        rooms = [room("1", 4, 5, "WATER", 30.0, [("east", ["2"], ["FLOW"])]),
+                 room("2", 5, 5, "WATER", 30.0, [("east", ["3"], ["FLOW"]), ("west", ["1"], [])]),
+                 room("3", 6, 5, "WATER", 27.5, [("west", ["2"], [])]),
+                 room("4", 4, 6, "MOUNTAINS", 38.0), room("5", 5, 6, "HILLS", 35.0), room("6", 6, 6, "FIELD", 31.0),
+                 room("7", 4, 4, "FIELD", 33.0), room("8", 5, 4, "FIELD", 31.0), room("9", 6, 4, "HILLS", 36.0),
+                 room("10", 9, 5, "WATER", 20.0), room("11", 10, 5, "WATER", 20.0), room("12", 9, 4, "FIELD", 26.0)]
+        made = []
+        prev = {}
+
+        def trace(say, stage, h):
+            h = np.array(h, np.float32)
+            if prev:
+                made.append((stage,) + new_spikes(prev["h"], h))
+            prev["h"] = h
+        real = sb.trace
+        sb.trace = trace
+        try:
+            inputs = sb.synthetic(box, rooms, land=32.0)
+            for key, k in (("coarse", 4), ("fine_old", 1)):
+                J, I = np.mgrid[0:inputs[key].shape[0], 0:inputs[key].shape[1]] * k
+                inputs[key] = (inputs[key] + 4.0 * np.sin(I / 9.0) * np.cos(J / 7.0) + 0.6 * (J - 40)).astype(inputs[key].dtype)
+            sb.build(inputs, "release", 2, lambda m: None)
+        finally:
+            sb.trace = real
+        self.assertTrue(made)
+        self.assertEqual([m for m in made if m[1] or m[2]], [], "(stage, new needles, new pits)")
+
+
+class Contract(unittest.TestCase):
+    """No bake module writes the land through a raw mask: land_mask.write() is the one way. The modules not yet moved are held to a
+    ceiling that only falls (ratchet to 0)."""
+
+    def test_no_raw_masked_write_of_the_land(self):
+        found = {}
+        bake = os.path.join(ROOT, "bake")
+        for folder, dirs, files in os.walk(bake):
+            dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+            for file in sorted(files):
+                name = os.path.relpath(os.path.join(folder, file), bake).replace(os.sep, "/")
+                if not file.endswith(".py") or name == OWNER.replace(os.sep, "/"):
+                    continue
+                with open(os.path.join(folder, file), encoding="utf-8") as handle:
+                    for line in handle:
+                        code = line.split("#")[0]
+                        if RAW.search(code) and not READ_BACK.search(code):
+                            found[name] = found.get(name, 0) + 1
+        with open(RATCHET, encoding="utf-8") as handle:
+            ceiling = json.load(handle)["raw_writes"]
+        over = {k: (v, ceiling.get(k, 0)) for k, v in found.items() if v > ceiling.get(k, 0)}
+        self.assertEqual(over, {}, "write the land through bake/shared/land_mask.py write() (module: (raw writes, ceiling))")
+        fell = {k: (found.get(k, 0), v) for k, v in ceiling.items() if found.get(k, 0) < v}
+        self.assertEqual(fell, {}, "fewer raw writes than the ceiling: lower tests/land_mask_ratchet.json (module: (now, ceiling))")
+
+
+if __name__ == "__main__":
+    unittest.main()

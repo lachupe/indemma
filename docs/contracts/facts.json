@@ -7764,6 +7764,35 @@
    "state": "open"
   },
   {
+   "id": "land.masked_write",
+   "sees": "the land a surface or water pass changes over some of its points (the water's reaches, beds and fall beds, the drain, the borders' relief, the ledges' notches, the rivers' cuts, the gentle banks, the valley cuts, the blades and their water fins, the crags, the tiles' corridor clip): no point left more than a unit over or under all eight round it (a needle, a pit, bake/shared/needles.py) that was not so before",
+   "stage": "3 bake Python",
+   "owner": "bake/shared/land_mask.py:write",
+   "record": "the land grid (height_fine.bin) as each pass leaves it",
+   "readers": [
+    "bake/surface/surface_borders.py:border_relief",
+    "bake/surface/surface_rivers.py:drain_flows",
+    "bake/surface/surface_rivers.py:gentle_bank",
+    "bake/water/water_bake.py:water_reaches",
+    "bake/water/water_verdict.py:sheet_beds",
+    "bake/water/fall_beds.py:plunge_pools",
+    "bake/water/fall_beds.py:lip_beds",
+    "bake/surface/surface_blades.py:notch_ledges",
+    "bake/surface/surface_blades.py:crag_all",
+    "bake/surface/surface_blades.py:unblade_all",
+    "bake/land/valleys.py:cut",
+    "bake/surface/surface_tile.py:tile_job"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_mask.py"
+   ],
+   "drawn_check": "tests/test_land_mask.py (a ragged mask on steep made-up land written through write() leaves no new needle or pit, the held points and bounds hold, a point with no new height keeps its own; the notch and the drain on made-up land under the 1-unit rule; Contract: no raw masked write of the land outside the ratchet tests/land_mask_ratchet.json)",
+   "ticket": "FEAT.517 (needles: the masked writes)",
+   "state": "open"
+  },
+  {
    "id": "world.gzip",
    "sees": "the same world JSON text gives the same gzip bytes from a given writer. The header has zero modification time and no filename. Python writers use the shared gzip writer. Godot's gzip compression already uses zlib's zero-time, nameless header.",
    "stage": "world files",
