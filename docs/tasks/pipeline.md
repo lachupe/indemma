@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 2, package 0, baking 0, shots 8, live 12, user 113 (135 in flight).
+Counts: fixing 0, gate 2, package 0, baking 0, shots 8, live 12, user 110 (132 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -49,7 +49,7 @@ none
 - [FIX.1184](../../docs/tasks/backlog/fixes/FIX.1184.md) Pre-bake sync rejects a package whose map seed edit awaits its bake (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1184 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 
-## user (113) — waiting for the user's own check
+## user (110) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -77,15 +77,12 @@ none
 - [FIX.1159](../../docs/tasks/backlog/fixes/FIX.1159.md) Sound: Protect tells and alerts from inaudible or lower priority effe… (needs-verification, P1) — fix/sound-pool-dec15 — no note
 - [FIX.1160](../../docs/tasks/backlog/fixes/FIX.1160.md) Sound: Route reaction sounds once per incoming message (needs-verification, P1) — fix/sound-reactions-dec15 — no note
 - [MAPEDIT.1353](../../docs/tasks/backlog/mapedits/MAPEDIT.1353.md) make this room an instance, i guess (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1373](../../docs/tasks/backlog/mapedits/MAPEDIT.1373.md) there should be no walls to the south i think. Also there is some str… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1374](../../docs/tasks/backlog/mapedits/MAPEDIT.1374.md) make the icon smaller a a bit more to the east (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1376](../../docs/tasks/backlog/mapedits/MAPEDIT.1376.md) the char lands in a bad spot after coming from down. Also the ladder… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1377](../../docs/tasks/backlog/mapedits/MAPEDIT.1377.md) i think this will be a duplicate. This room is also south. Move likel… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1381](../../docs/tasks/backlog/mapedits/MAPEDIT.1381.md) broken ladder, souther room has exit up. it draws a ladder going all… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1383](../../docs/tasks/backlog/mapedits/MAPEDIT.1383.md) and what is this set of walls? Thick, double. whitish (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1385](../../docs/tasks/backlog/mapedits/MAPEDIT.1385.md) huge slab is back. to the north. It is also back in double - there ar… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1386](../../docs/tasks/backlog/mapedits/MAPEDIT.1386.md) THis room below got to have walls (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1388](../../docs/tasks/backlog/mapedits/MAPEDIT.1388.md) broken ground to the north. I guess it is a miniature with an icon? S… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1389](../../docs/tasks/backlog/mapedits/MAPEDIT.1389.md) same story, broken exit out. Also does not move on open exit (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1390](../../docs/tasks/backlog/mapedits/MAPEDIT.1390.md) again, broken ground under the huts. This time in an instance (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1391](../../docs/tasks/backlog/mapedits/MAPEDIT.1391.md) Again, double room. sqaure slab instead or "rootdoor". dopes not open… (needs-verification, P1) — no branch — no note
