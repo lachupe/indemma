@@ -3,7 +3,7 @@ start, in_order), the planes tiles and the cave shell.
 
 workers_for(step): the processes wanted (BAKE_PIECE_WORKERS in the environment, else BAKE_JOBS of machine.conf, all cores by default),
 capped by memory: MemAvailable less the pool's reserve (RESERVE_MB; the cave shell keeps GODOT_SLOT_GB) and less the growth promised in
-godot_slot.sh's ledger (<git common dir>/godot-slots or GODOT_SLOT_DIR, tools/lib/slot_charge.py owed(live())): each running Godot's
+godot_slot.sh's ledger (<git common dir>/godot-slots or GODOT_SLOT_DIR, bake/shared/slot_charge.py owed(live())): each running Godot's
 charge and each other live pool's promise less what it holds now, over the step's worker charge. The charge is the step's floor (FLOOR_MB:
 the charge it had before this rule, else DEFAULT_MB) or, where larger, the most a worker of the step was measured to take, with MARGIN.
 Measurements are read and kept only where BAKE_POOL_PEAKS names the record (a release bake, bake/release.sh); a test, a trial or a single
@@ -98,7 +98,7 @@ def owed_mb():
     folder = slot_dir()
     if not folder or not os.path.isdir(folder):
         return 0
-    from tools.lib import slot_charge
+    from bake.shared import slot_charge
     return int(slot_charge.owed(slot_charge.live(folder)) * 1024)
 
 
@@ -189,14 +189,14 @@ class promised:
     def __init__(self, step, n):
         self.folder, self.name = slot_dir(), ""
         if n > 1 and self.folder and (os.environ.get("GODOT_SLOT_DIR") or not in_test_run()):
-            from tools.lib import slot_charge
+            from bake.shared import slot_charge
             _PROMISES[0] += 1
             self.name = "pool.%d.%d" % (os.getpid(), _PROMISES[0])
             slot_charge.promise(self.folder, self.name, os.getpid(), n * worker_mb(step) / 1024.0)
 
     def end(self):
         if self.name:
-            from tools.lib import slot_charge
+            from bake.shared import slot_charge
             slot_charge.withdraw(self.folder, self.name)
             self.name = ""
 

@@ -198,7 +198,7 @@ class Runner(unittest.TestCase):
 
     def test_a_running_godot_s_promised_growth_is_left_free(self):
         sys.path.insert(0, ROOT)
-        from tools.lib import slot_charge
+        from bake.shared import slot_charge
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.dict(os.environ, {pool_size.ENV: "", pool_size.RECORD_ENV: os.path.join(folder, "peaks.json"),
                                              "GODOT_SLOT_DIR": os.path.join(folder, "slots")}), \
@@ -216,7 +216,7 @@ class Runner(unittest.TestCase):
 
     def test_a_live_pool_s_promise_keeps_a_godot_out(self):
         sys.path.insert(0, ROOT)
-        from tools.lib import slot_charge
+        from bake.shared import slot_charge
         with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"GODOT_SLOT_DIR": folder, pool_size.RECORD_ENV: ""}):
             meminfo = os.path.join(folder, "meminfo")
             with open(meminfo, "w", encoding="ascii") as handle:
@@ -283,7 +283,7 @@ class Runner(unittest.TestCase):
     def test_a_charge_being_written_is_not_swept(self):
         sys.path.insert(0, ROOT)
         from pathlib import Path
-        from tools.lib import slot_charge
+        from bake.shared import slot_charge
         with tempfile.TemporaryDirectory() as folder:
             half = Path(folder, "charge.0")
             half.write_text("123", encoding="ascii")

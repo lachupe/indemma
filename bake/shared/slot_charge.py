@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """What tools/godot_slot.sh charges a command against the machine's memory budget: its own measured peak.
 
-    python3 -I tools/lib/slot_charge.py charge RECORD KEY DEFAULT_GB    prints the GB to charge KEY
-    python3 -I tools/lib/slot_charge.py note RECORD KEY PEAK_MB         keeps a passed run's peak
-    python3 -I tools/lib/slot_charge.py seed RECORD RUNS_LOG            fills RECORD from godot-slots/runs.log's passed runs
-    python3 -I tools/lib/slot_charge.py admit DIR OWN_GB BUDGET_GB RESERVE_GB DEFAULT_GB MEMINFO SLOT...
+    python3 -I bake/shared/slot_charge.py charge RECORD KEY DEFAULT_GB    prints the GB to charge KEY
+    python3 -I bake/shared/slot_charge.py note RECORD KEY PEAK_MB         keeps a passed run's peak
+    python3 -I bake/shared/slot_charge.py seed RECORD RUNS_LOG            fills RECORD from godot-slots/runs.log's passed runs
+    python3 -I bake/shared/slot_charge.py admit DIR OWN_GB BUDGET_GB RESERVE_GB DEFAULT_GB MEMINFO SLOT...
                                                                          exit 0 when a command of OWN_GB may start beside the
                                                                          holders of SLOT...; else 1 and the reason on stdout
 

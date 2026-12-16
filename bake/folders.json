@@ -44,6 +44,7 @@
     "bake.shared.piece_digest",
     "bake.shared.piece_runner",
     "bake.shared.pool_size",
+    "bake.shared.slot_charge",
     "bake.shared.reads",
     "bake.shared.rect_index",
     "bake.shared.sea_cells",
@@ -259,8 +260,8 @@
    "bake.shared.reads",
    "bake.shared.step_record",
    "bake.shared.step_rows",
-   "bake.shared.store",
-   "tools.lib.slot_charge"
+   "bake.shared.slot_charge",
+   "bake.shared.store"
   ]
  },
  "steps": {

@@ -31,7 +31,7 @@ MACHINERY = {
         "user_config", "write_json")},
     "bake/shared/pool_size.py": {name: "the pool's memory rule: free memory, a worker's own and the measured peaks; no output follows them"
                                  for name in ("mem_available_mb", "worker_peak_mb", "_peaks", "note_peak", "owed_mb", "in_test_run")},
-    "tools/lib/slot_charge.py": {name: "godot_slot.sh's ledger: its charges, records and the running holders' memory" for name in (
+    "bake/shared/slot_charge.py": {name: "godot_slot.sh's ledger: its charges, records and the running holders' memory" for name in (
         "load", "update", "start_time", "largest_rss_gb", "private_gb_below", "pools", "holders", "live", "young", "available_gb", "main")},
     "bake/shared/reads.py": {name: "the recorder itself: its frames are nobody's, the frame beyond decides" for name in (
         "Recording._take_spool", "Recording.add", "Recording.adopt", "Recording.reads", "_append", "_imports_from",

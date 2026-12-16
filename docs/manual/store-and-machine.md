@@ -180,7 +180,7 @@ tools/godot_slot.sh --exclusive ./run.sh --headless --import        # waits for 
 `GODOT_SLOTS` caps how many commands run at once; memory is a separate budget of min(`GODOT_SLOTS`, MemTotal / `GODOT_SLOT_GB`)
 x `GODOT_SLOT_GB` GB (24 GB on a 30 GB machine with 8). Each command is charged its own measured peak: the largest `peak=` of
 its last five passed runs (the script a Godot ran, else the command's first words, as runs.log's `cmd=`), plus 15 %, kept in
-`<git common dir>/godot-slots/peaks.json` by `tools/lib/slot_charge.py` (godot_slot.sh notes each passed run; a failed or cut
+`<git common dir>/godot-slots/peaks.json` by `bake/shared/slot_charge.py` (godot_slot.sh notes each passed run; a failed or cut
 run is not kept, it took less than the command needs). A command never measured is charged `GODOT_SLOT_GB`. A start waits
 while the charges of the running commands plus its own exceed the budget, and while its charge does not fit in what is really left:
 MemAvailable now (it holds every other program's use: bakes, Python, other sessions) less `PLAYER_RESERVE_GB` less the growth the
@@ -190,7 +190,7 @@ of memory promises for both sides (PERF.2): a bake pool, once sized, writes `god
 until it ends, and sizes itself by the same owed growth of Godots and other pools (`bake/shared/pool_size.py`). The rule is `slot_charge.py admit` (2026-12-06: the budget alone let 10.7 + 8.6 GB of tests run beside 8 GB of
 other programs, 3 GB left). Each holder
 writes its charge to `godot-slots/charge.N`; a slot held by an older copy of the script, or whose writer is gone, counts
-`GODOT_SLOT_GB`. `python3 tools/lib/slot_charge.py seed <git common dir>/godot-slots/peaks.json <git common dir>/godot-slots/runs.log`
+`GODOT_SLOT_GB`. `python3 bake/shared/slot_charge.py seed <git common dir>/godot-slots/peaks.json <git common dir>/godot-slots/runs.log`
 fills the record from the log's history once; `tools/slot_peaks.py` prints the peaks per command.
 Why (2026-12-06, Fable's package-time study): every map test was charged 8 GB, so seven tests that peak at 8.9-11.2 GB ran three
 at once past the machine's memory, while twenty under 5 GB queued behind an 8 GB charge.
