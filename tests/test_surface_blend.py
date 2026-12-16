@@ -87,8 +87,8 @@ class LandBlocks(unittest.TestCase):
 
 
 def spikes(H):
-    """(needles, pits) counts by the one rule (bake/needles.py)."""
-    from bake.needles import spikes as rule
+    """(needles, pits) counts by the one rule (bake/shared/needles.py)."""
+    from bake.shared.needles import spikes as rule
     n, p = rule(H)
     return int(n.sum()), int(p.sum())
 

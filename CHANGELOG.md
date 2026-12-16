@@ -6,6 +6,22 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — A door flagged on only one face of a two-way passage is no longer drawn as a door, and 14 sides of the map were corrected.
+
+## 2026-12-16 — A door flagged on only one face of a two-way passage is no longer drawn as a door, and 14 sides of the map were corrected.
+
+## 2026-12-16 — A door flagged on only one face of a two-way passage is no longer drawn as a door, and 14 sides of the map were corrected.
+
+## 2026-12-16 — A door flagged on only one face of a two-way passage is no longer drawn as a door.
+
+## 2026-12-16 — The light and materials layers no longer carry input sums, so a pure room-key rename no longer makes them look stale.
+
+## 2026-12-16 — The land no longer keeps one-point needles and pits where the water, the rivers, the borders and the ledges reshape it.
+
+## 2026-12-16 — Rock flecks on open hills no longer stand as a cave crystal cluster (Rocky Hills, Rocky Plains).
+
+## 2026-12-16 — Questions the user already decided elsewhere can be closed on the board, by the user ("Already decided") or by the session that heard the answer.
+
 ## 2026-12-16 — The status board's parallel worker limit can be set up to 10.
 
 ## 2026-12-16 — Packages with a map edit no longer stop in their sync step before their bake.
@@ -281,19 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-13 — The client ships a manual and a prompt that lets an AI convert a Powwow, TinTin++, Mudlet, JMC or zMUD setup into your rules files.
 
 ## 2026-12-13 — Aliases, keys and actions can be written over several lines in { } blocks, and saving from the editor keeps your comments.
-
-## 2026-12-13 — Interface ships Spectral, Fira Sans, and JetBrains Mono, lifts Westmarch/Imladris/Gondor with distinct surface tiers, adds subtle character-aware Free Peoples and Dark Side engraved window ornaments (toggleable in Settings > Interface > Window ornaments), backs the top-right menu strip, fixes the Settings rail highlight, and expands the Settings workspace.
-
-## 2026-12-13 — Double-click a room to walk there by the shortest way you know, stopping on a fight, a refusal, a movement key or Escape
-
-## 2026-12-13 — Double-click a room to walk there step by step by the shortest way your character knows; a fight, a refusal, a step by hand or Escape stops the walk.
-
-## 2026-12-13 — A change to a native C++ library no longer counts as bake code, so UI and engine-library work never needs a world bake.
-
-## 2026-12-12 — The facts table lists the ticket priority and the page's priority requests
-
-## 2026-12-12 — The status page keeps what you opened across refreshes, lets you set P0-P3 on any ticket row, and sends a quick message from each session card
-
-## 2026-12-12 — The status page shows each session's live output in its own tab, with a message box and an Open in Claude link
-
-## 2026-12-12 — Sessions hand ticket changes over at once and list a track's tickets in its goals row, so the status board shows them

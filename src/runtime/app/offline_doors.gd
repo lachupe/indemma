@@ -84,7 +84,7 @@ func door_at(id: String, direction: String) -> Dictionary:
 	if map == null or not map.rooms.has(id):
 		return {}
 	var entry: Dictionary = map.exits_of(id).get(direction, {})
-	if not "DOOR" in entry.get("flags", []) or map.known_targets(id, direction).is_empty():
+	if not ExitRule.map_door(entry) or map.known_targets(id, direction).is_empty():
 		return {}
 	var name: String = KnownExits.door_name(map, id, direction).to_lower()
 	return {"name": name, "locked": "NEEDS_KEY" in entry.get("door_flags", [])}
@@ -194,7 +194,7 @@ func set_open(id: String, direction: String, value: bool) -> void:
 	remember(server_of(id), direction, value)
 	for target: String in map.known_targets(id, direction):
 		var back: Dictionary = map.exits_of(target).get(OPPOSITE[direction], {})
-		if "DOOR" in back.get("flags", []) and id in back.get("outgoing", []):
+		if ExitRule.map_door(back) and id in back.get("outgoing", []):
 			remember(server_of(target), OPPOSITE[direction], value)
 	var door: Dictionary = door_at(id, direction)
 	var flags: Array = ["door"] if value else ["door", "closed"]

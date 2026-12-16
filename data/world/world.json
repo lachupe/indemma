@@ -5,12 +5,12 @@
 	"map": {
 		"file": "map",
 		"rooms": 30057,
-		"sha1": "ffd4228b5c4b4f871e9d10468054eefb379cfbf0",
-		"sha256": "0653e4c847cf3720733e1f9ba0b3742dae210ce9aa97efbe48f09a2727d8ec40",
-		"bytes": 20152095
+		"sha1": "6a7035139bf5dfdd390602d41efac55252d74f09",
+		"sha256": "a18af65b1c3118b7b787d27e4e2457e9be69e5e8836b2d1061e8b2a0a9c12dd9",
+		"bytes": 20151872
 	},
 	"found": {
-		"data": "read:cebfe8d24d356a610be33e4c3e4de58fb12f1f9bbd6fcce8c0ae6cd155805728"
+		"data": "read:f29422d02958167c57fa3d17baab8ae379e2b85ddaa609f8cd47d8b6e0aea3c7"
 	},
 	"spaces_from": "found",
 	"sources": {
@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.672,
 		"max": 314.5,
-		"sha256": "fab10ddcf4f7710ab9ecb8126a61a5d37aae31f50d6006140a2a497d0783915f",
-		"bytes": 52356248
+		"sha256": "cc264d4a0eb4334d9941991b3d500bef7e56ec6de0d65e5a2a3830b9d32df70e",
+		"bytes": 52356202
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -4237,6 +4237,17 @@
 				"cells": []
 			},
 			{
+				"space": "space:inside-a-dark-and-damp-cave",
+				"room": "20712",
+				"side": "east",
+				"icon": "cave",
+				"x": 366.5,
+				"y": -220,
+				"cx": 366,
+				"cy": -220,
+				"cells": []
+			},
+			{
 				"space": "space:inside-a-dim-hobbit-hole",
 				"room": "114594",
 				"side": "north",
@@ -6956,6 +6967,17 @@
 				]
 			},
 			{
+				"space": "space:tunnel-under-the-hedge-3129",
+				"room": "17317",
+				"side": "west",
+				"icon": "",
+				"x": 191.5,
+				"y": -80,
+				"cx": 192,
+				"cy": -80,
+				"cells": []
+			},
+			{
 				"space": "space:tunnel-under-the-wall",
 				"room": "7325",
 				"side": "south",
@@ -7463,9 +7485,9 @@
 			}
 		],
 		"held": {
-			"doors": 514,
-			"held": 442,
-			"points_moved": 6723,
+			"doors": 516,
+			"held": 443,
+			"points_moved": 6733,
 			"most": 45.34
 		}
 	},
@@ -7573,13 +7595,13 @@
 		"cuts_made": {
 			"side": 2121,
 			"portal": 33,
-			"join": 474,
+			"join": 475,
 			"lip": 154
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
 			"runs_count": 35408,
-			"points": 144855,
+			"points": 144858,
 			"falls": 129,
 			"codec": "deflate",
 			"readers": [
@@ -8643,12 +8665,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -8660,11 +8682,11 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 134,
-							"order: a room that is not on the land": 9776,
+							"order: a room that is not on the land": 9778,
 							"order: a way up or down (the client raises it)": 8,
 							"order: water over a dry room it joins": 2,
 							"rise: a held room (the river channel)": 142,
-							"rise: a room that is not on the land": 12825,
+							"rise: a room that is not on the land": 12827,
 							"rise: a way up or down (the client raises it)": 8,
 							"rise: water over a dry room it joins": 2
 						}
@@ -9158,12 +9180,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -9175,11 +9197,11 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 262,
-							"order: a room that is not on the land": 8570,
+							"order: a room that is not on the land": 8572,
 							"order: a way up or down (the client raises it)": 16,
 							"order: water over a dry room it joins": 3,
 							"rise: a held room (the river channel)": 272,
-							"rise: a room that is not on the land": 10942,
+							"rise: a room that is not on the land": 10944,
 							"rise: a way up or down (the client raises it)": 16,
 							"rise: water over a dry room it joins": 3
 						}
@@ -9702,12 +9724,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -9719,11 +9741,11 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 278,
-							"order: a room that is not on the land": 8326,
+							"order: a room that is not on the land": 8328,
 							"order: a way up or down (the client raises it)": 17,
 							"order: water over a dry room it joins": 3,
 							"rise: a held room (the river channel)": 289,
-							"rise: a room that is not on the land": 10578,
+							"rise: a room that is not on the land": 10580,
 							"rise: a way up or down (the client raises it)": 17,
 							"rise: water over a dry room it joins": 3
 						}
@@ -9922,12 +9944,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -9939,11 +9961,11 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 16,
-							"order: a room that is not on the land": 10489,
+							"order: a room that is not on the land": 10491,
 							"order: a way up or down (the client raises it)": 1,
 							"order: water over a dry room it joins": 1,
 							"rise: a held room (the river channel)": 17,
-							"rise: a room that is not on the land": 13883,
+							"rise: a room that is not on the land": 13885,
 							"rise: a way up or down (the client raises it)": 1,
 							"rise: water over a dry room it joins": 1
 						}
@@ -10197,12 +10219,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -10215,11 +10237,11 @@
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
 							"order: a held room (the river channel)": 91,
-							"order: a room that is not on the land": 9906,
+							"order: a room that is not on the land": 9908,
 							"order: a way up or down (the client raises it)": 19,
 							"order: water over a dry room it joins": 2,
 							"rise: a held room (the river channel)": 96,
-							"rise: a room that is not on the land": 13196,
+							"rise: a room that is not on the land": 13198,
 							"rise: a way up or down (the client raises it)": 19,
 							"rise: water over a dry room it joins": 2,
 							"sign rule: outranked": 1
@@ -11266,12 +11288,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -11284,11 +11306,11 @@
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
 							"order: a held room (the river channel)": 540,
-							"order: a room that is not on the land": 5541,
+							"order: a room that is not on the land": 5543,
 							"order: a way up or down (the client raises it)": 73,
 							"order: water over a dry room it joins": 13,
 							"rise: a held room (the river channel)": 562,
-							"rise: a room that is not on the land": 7232,
+							"rise: a room that is not on the land": 7234,
 							"rise: a way up or down (the client raises it)": 73,
 							"rise: water over a dry room it joins": 13,
 							"sign rule: outranked": 1
@@ -12605,12 +12627,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -12622,11 +12644,11 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 499,
-							"order: a room that is not on the land": 5912,
+							"order: a room that is not on the land": 5914,
 							"order: a way up or down (the client raises it)": 75,
 							"order: water over a dry room it joins": 11,
 							"rise: a held room (the river channel)": 517,
-							"rise: a room that is not on the land": 7727,
+							"rise: a room that is not on the land": 7729,
 							"rise: a way up or down (the client raises it)": 75,
 							"rise: water over a dry room it joins": 11
 						}
@@ -13485,12 +13507,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -13503,11 +13525,11 @@
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
 							"order: a held room (the river channel)": 488,
-							"order: a room that is not on the land": 5741,
+							"order: a room that is not on the land": 5743,
 							"order: a way up or down (the client raises it)": 88,
 							"order: water over a dry room it joins": 13,
 							"rise: a held room (the river channel)": 514,
-							"rise: a room that is not on the land": 7782,
+							"rise: a room that is not on the land": 7784,
 							"rise: a way up or down (the client raises it)": 88,
 							"rise: water over a dry room it joins": 13,
 							"sign rule: outranked": 1
@@ -14670,12 +14692,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -14687,12 +14709,12 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 499,
-							"order: a room that is not on the land": 5773,
+							"order: a room that is not on the land": 5775,
 							"order: a way up or down (the client raises it)": 104,
 							"order: no exit on the land between the rooms": 1,
 							"order: water over a dry room it joins": 12,
 							"rise: a held room (the river channel)": 521,
-							"rise: a room that is not on the land": 7779,
+							"rise: a room that is not on the land": 7781,
 							"rise: a way up or down (the client raises it)": 104,
 							"rise: no exit on the land between the rooms": 1,
 							"rise: water over a dry room it joins": 12
@@ -14913,12 +14935,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -14930,11 +14952,11 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 148,
-							"order: a room that is not on the land": 9195,
+							"order: a room that is not on the land": 9197,
 							"order: a way up or down (the client raises it)": 30,
 							"order: water over a dry room it joins": 3,
 							"rise: a held room (the river channel)": 162,
-							"rise: a room that is not on the land": 12225,
+							"rise: a room that is not on the land": 12227,
 							"rise: a way up or down (the client raises it)": 30,
 							"rise: water over a dry room it joins": 3
 						}
@@ -15202,12 +15224,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -15219,12 +15241,12 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 210,
-							"order: a room that is not on the land": 8729,
+							"order: a room that is not on the land": 8731,
 							"order: a way up or down (the client raises it)": 46,
 							"order: no exit on the land between the rooms": 1,
 							"order: water over a dry room it joins": 3,
 							"rise: a held room (the river channel)": 224,
-							"rise: a room that is not on the land": 11581,
+							"rise: a room that is not on the land": 11583,
 							"rise: a way up or down (the client raises it)": 46,
 							"rise: no exit on the land between the rooms": 1,
 							"rise: water over a dry room it joins": 3
@@ -20923,7 +20945,7 @@
 								"Curve in the Anduin",
 								"Brushy Riverside"
 							],
-							"by": 0.763,
+							"by": 0.764,
 							"cells": [
 								[
 									465,
@@ -21054,12 +21076,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -21071,11 +21093,11 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 134,
-							"order: a room that is not on the land": 9776,
+							"order: a room that is not on the land": 9778,
 							"order: a way up or down (the client raises it)": 8,
 							"order: water over a dry room it joins": 2,
 							"rise: a held room (the river channel)": 142,
-							"rise: a room that is not on the land": 12825,
+							"rise: a room that is not on the land": 12827,
 							"rise: a way up or down (the client raises it)": 8,
 							"rise: water over a dry room it joins": 2
 						}
@@ -21167,12 +21189,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -21184,11 +21206,11 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 262,
-							"order: a room that is not on the land": 8570,
+							"order: a room that is not on the land": 8572,
 							"order: a way up or down (the client raises it)": 16,
 							"order: water over a dry room it joins": 3,
 							"rise: a held room (the river channel)": 272,
-							"rise: a room that is not on the land": 10942,
+							"rise: a room that is not on the land": 10944,
 							"rise: a way up or down (the client raises it)": 16,
 							"rise: water over a dry room it joins": 3
 						}
@@ -21280,12 +21302,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -21297,11 +21319,11 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 278,
-							"order: a room that is not on the land": 8326,
+							"order: a room that is not on the land": 8328,
 							"order: a way up or down (the client raises it)": 17,
 							"order: water over a dry room it joins": 3,
 							"rise: a held room (the river channel)": 289,
-							"rise: a room that is not on the land": 10578,
+							"rise: a room that is not on the land": 10580,
 							"rise: a way up or down (the client raises it)": 17,
 							"rise: water over a dry room it joins": 3
 						}
@@ -21393,12 +21415,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -21410,11 +21432,11 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 16,
-							"order: a room that is not on the land": 10489,
+							"order: a room that is not on the land": 10491,
 							"order: a way up or down (the client raises it)": 1,
 							"order: water over a dry room it joins": 1,
 							"rise: a held room (the river channel)": 17,
-							"rise: a room that is not on the land": 13883,
+							"rise: a room that is not on the land": 13885,
 							"rise: a way up or down (the client raises it)": 1,
 							"rise: water over a dry room it joins": 1
 						}
@@ -21506,12 +21528,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -21524,11 +21546,11 @@
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
 							"order: a held room (the river channel)": 91,
-							"order: a room that is not on the land": 9906,
+							"order: a room that is not on the land": 9908,
 							"order: a way up or down (the client raises it)": 19,
 							"order: water over a dry room it joins": 2,
 							"rise: a held room (the river channel)": 96,
-							"rise: a room that is not on the land": 13196,
+							"rise: a room that is not on the land": 13198,
 							"rise: a way up or down (the client raises it)": 19,
 							"rise: water over a dry room it joins": 2,
 							"sign rule: outranked": 1
@@ -21615,12 +21637,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -21633,11 +21655,11 @@
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
 							"order: a held room (the river channel)": 540,
-							"order: a room that is not on the land": 5541,
+							"order: a room that is not on the land": 5543,
 							"order: a way up or down (the client raises it)": 73,
 							"order: water over a dry room it joins": 13,
 							"rise: a held room (the river channel)": 562,
-							"rise: a room that is not on the land": 7232,
+							"rise: a room that is not on the land": 7234,
 							"rise: a way up or down (the client raises it)": 73,
 							"rise: water over a dry room it joins": 13,
 							"sign rule: outranked": 1
@@ -21730,12 +21752,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -21747,11 +21769,11 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 499,
-							"order: a room that is not on the land": 5912,
+							"order: a room that is not on the land": 5914,
 							"order: a way up or down (the client raises it)": 75,
 							"order: water over a dry room it joins": 11,
 							"rise: a held room (the river channel)": 517,
-							"rise: a room that is not on the land": 7727,
+							"rise: a room that is not on the land": 7729,
 							"rise: a way up or down (the client raises it)": 75,
 							"rise: water over a dry room it joins": 11
 						}
@@ -21843,12 +21865,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -21861,11 +21883,11 @@
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
 							"order: a held room (the river channel)": 488,
-							"order: a room that is not on the land": 5741,
+							"order: a room that is not on the land": 5743,
 							"order: a way up or down (the client raises it)": 88,
 							"order: water over a dry room it joins": 13,
 							"rise: a held room (the river channel)": 514,
-							"rise: a room that is not on the land": 7782,
+							"rise: a room that is not on the land": 7784,
 							"rise: a way up or down (the client raises it)": 88,
 							"rise: water over a dry room it joins": 13,
 							"sign rule: outranked": 1
@@ -21958,12 +21980,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -21975,12 +21997,12 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 499,
-							"order: a room that is not on the land": 5773,
+							"order: a room that is not on the land": 5775,
 							"order: a way up or down (the client raises it)": 104,
 							"order: no exit on the land between the rooms": 1,
 							"order: water over a dry room it joins": 12,
 							"rise: a held room (the river channel)": 521,
-							"rise: a room that is not on the land": 7779,
+							"rise: a room that is not on the land": 7781,
 							"rise: a way up or down (the client raises it)": 104,
 							"rise: no exit on the land between the rooms": 1,
 							"rise: water over a dry room it joins": 12
@@ -22073,12 +22095,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -22090,11 +22112,11 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 148,
-							"order: a room that is not on the land": 9195,
+							"order: a room that is not on the land": 9197,
 							"order: a way up or down (the client raises it)": 30,
 							"order: water over a dry room it joins": 3,
 							"rise: a held room (the river channel)": 162,
-							"rise: a room that is not on the land": 12225,
+							"rise: a room that is not on the land": 12227,
 							"rise: a way up or down (the client raises it)": 30,
 							"rise: water over a dry room it joins": 3
 						}
@@ -22186,12 +22208,12 @@
 					},
 					"file": {
 						"file": "store:fact",
-						"facts": 25322,
+						"facts": 25326,
 						"skipped": {
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36552
+							"held (context, the long-range tier)": 36548
 						}
 					},
 					"facts": {
@@ -22203,12 +22225,12 @@
 						},
 						"dropped": {
 							"order: a held room (the river channel)": 210,
-							"order: a room that is not on the land": 8729,
+							"order: a room that is not on the land": 8731,
 							"order: a way up or down (the client raises it)": 46,
 							"order: no exit on the land between the rooms": 1,
 							"order: water over a dry room it joins": 3,
 							"rise: a held room (the river channel)": 224,
-							"rise: a room that is not on the land": 11581,
+							"rise: a room that is not on the land": 11583,
 							"rise: a way up or down (the client raises it)": 46,
 							"rise: no exit on the land between the rooms": 1,
 							"rise: water over a dry room it joins": 3

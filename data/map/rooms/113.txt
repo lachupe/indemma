@@ -6081,8 +6081,8 @@ exit west
   to 113335
   exitflag DOOR
 exit up
+  to 113316
   exitflag DOOR
-  exitflag UNMAPPED
 exit down
   exitflag DOOR
   exitflag UNMAPPED

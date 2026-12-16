@@ -7557,9 +7557,7 @@ exit east
 exit west
   to 110527
 exit down
-  doorname clear rubble
   to 112624
-  exitflag DOOR
   exitflag NO_MATCH
 description
 |The upper part of a broad mesa has been heavily eroded, so that it now forms a

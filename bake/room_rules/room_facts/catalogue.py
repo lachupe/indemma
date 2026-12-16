@@ -14,7 +14,7 @@ STREET = "street"
 SEED_EXIT_TAGS = ("door_kept",)
 
 
-def room_of(room):
+def room_of(room, doors):
     fields = {}
     for tag, value in room.fields():
         fields.setdefault(tag, []).append(value)
@@ -24,9 +24,13 @@ def room_of(room):
         for tag, value in e.items:
             if tag in SEED_EXIT_TAGS:
                 kept.setdefault(tag, []).append(str(value))
+        raw = [f.strip() for f in e.flags]
+        flags = exit_rule.without_door(doors, room.id, e.dir, raw)
         exits[e.dir] = {"outgoing": [t.strip() for t in e.to], "door_name": e.door_name or "",
-                        "flags": exit_rule.finish_flags([f.strip() for f in e.flags]), "door_flags": [f.strip() for f in e.door_flags],
+                        "flags": exit_rule.finish_flags(flags), "door_flags": [f.strip() for f in e.door_flags],
                         "fields": kept, "attributes": dict({"dir": e.dir}, **({} if e.door_name is None else {"doorname": e.door_name}))}
+        if flags is not raw:
+            exits[e.dir][exit_rule.MAP_DOOR] = True
     return {"room_id": str(room.id), "server_id": room.server, "name": room.first("name", "") or "", "fields": fields, "exits": exits,
             "coord": room.coord(), "key": room.key}
 
@@ -48,7 +52,8 @@ class Catalogue:
     @classmethod
     def read(cls, folder):
         seed = map_seed.read_cached(folder)
-        return cls({str(r.id): room_of(r) for r in sorted(seed.rooms, key=lambda r: r.id)})
+        doors = exit_rule.seed_doors(seed.rooms)
+        return cls({str(r.id): room_of(r, doors) for r in sorted(seed.rooms, key=lambda r: r.id)})
 
     def field(self, rid, key, fallback=""):
         return str(self.rooms[rid]["fields"].get(key, [fallback])[0])
