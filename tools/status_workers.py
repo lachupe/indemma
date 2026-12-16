@@ -83,7 +83,7 @@ def admission(data, capacity, now, free_gb, external=0):
         return None, "No worker providers selected"
     selected = status_providers.choose(data, "workers", capacity, now, active)
     if not selected:
-        return None, "Check account limits, usage and reserves below"
+        return None, "Check account limits, usage and reserves on Workers"
     return selected, "Capacity available"
 
 

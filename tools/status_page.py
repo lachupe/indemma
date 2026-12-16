@@ -68,7 +68,13 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .topic-card:has(.open-topic:hover), .topic-card:focus-within { border-color:var(--action); background:var(--wash); }
 .open-topic { text-decoration:none; }
 .open-topic::after { content:""; position:absolute; inset:0; }
-.topic-card details { position:relative; }
+.topic-card details, .topic-signal a { position:relative; }
+.topic-jumps {display:flex;flex-wrap:wrap;gap:.55rem 1rem;margin:1rem 0}
+.topic-jumps>* {padding:.4rem .65rem;background:var(--wash);border-radius:.5rem}
+.topic-signal {margin:.45rem 0;overflow-wrap:anywhere}
+.topic-grid + .topic-grid {margin-top:.75rem}
+.state-decision {background:var(--urgent-bg);color:var(--urgent)}
+.state-queued,.state-waiting {color:var(--action);background:var(--action-bg)}
 .topic-focus { overflow-wrap:anywhere; }
 .topic-focus h2 { font-size:clamp(1.45rem,3vw,2.1rem); margin:.5rem 0; outline:none; }
 .topic-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:.45rem; }
@@ -325,7 +331,7 @@ const spotOf = (el) => { const home = el && el.closest && el.closest("[id]");
 const fieldAt = (spot) => { const home = spot && document.getElementById(spot[0]); return home ? home.querySelectorAll(FIELDS)[spot[1]] : null; };
 const parts = (root) => new Map([...root.querySelectorAll("main section[id], [data-part]")].map((el) => [el.id, el]));
 const checked = (field) => ["checkbox", "radio"].includes(field.type);
-const edited = (field) => checked(field) ? field.checked : Boolean(field.value);
+const edited = (field) => !field.closest(".worker-settings") && (checked(field) ? field.checked : Boolean(field.value));
 const served = new Map([...parts(document)].map(([id, el]) => [id, el.outerHTML]));
 const swap = (fresh) => {
   const meta = 'meta[name="page-token"]';
@@ -1181,6 +1187,14 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     left = status_accept.pending(accepted, board["events"]) if accepted is not None else None
     waiting = (len(left["tickets"]) + len(left["questions"])) if left is not None else \
         len({row["id"] for rows in status_board.waits_on_user(board["records"]).values() for row in rows})
+    if left is not None:
+        decisions = {t["id"] for t in left["tickets"]}
+        decisions.update(t["id"] for q in left["questions"] for t in q["items"] if t["id"] not in left["marks"])
+    else:
+        decisions = {t["id"] for rows in status_board.waits_on_user(board["records"]).values() for t in rows}
+    board.update(decision_ids=decisions, user_questions=for_user,
+                 aliases=status_board.topic_aliases(status_board.tracks(board.get("goals", ""), board["records"])),
+                 topic_jobs=status_worker_ui.topic_jobs(board.get("workers") or {}, now.timestamp()))
     counts = {"acceptance": waiting, "communication": len(unread)}
     tags = status_board.tags_of(board["machines"])
     out = ["<!DOCTYPE html>", '<html lang="en"><head><meta charset="utf-8">',

@@ -5,7 +5,6 @@ from collections import defaultdict
 import status_board
 import status_overview
 import status_priority
-import status_store
 import status_work
 import status_worker_ui
 from status_overview import e
@@ -125,16 +124,11 @@ def details(board, now, live):
             text = f'{label}<strong>{value}</strong>'
             out.append(f'<a href="#{anchor}">{text}</a>' if groups[group_name] else f'<div>{text}</div>')
         out.append("</div>")
-        report = row.get("latest_report")
-        for session in row["sessions"]:
-            out.append(f'<p><b>{e(status_board.session_name(session))}</b> · {e(session["status"])} · {e(session.get("doing") or session.get("next") or session.get("current") or "No update")}</p>')
-        if not row["sessions"]:
-            out.append(f'<p class="dim">No current session · {e(row.get("who") or "No owner listed")}</p>')
-        if report:
-            out.append(f'<h3>Latest report · {e(status_board.relative(status_store.moment(report["at"]), now))}</h3>')
-            out.append(status_overview.report_fields(status_overview.report_parts(report), False))
-        elif row.get("next"):
-            out.append(f'<p>Next · {e(row["next"])}</p>')
+        activity, signals = status_overview.topic_activity(board, row)
+        out.append(f'<h3>{status_overview.GROUPS[activity]}</h3>{signals}')
+        out.append(status_overview.report_history(row, now, "focus"))
+        if row.get("next"):
+            out.append(f'<p>Planned next · {e(row["next"])}</p>')
         if not items:
             out.append('<p>No tickets linked to this topic in the goals list.</p></section>')
             continue

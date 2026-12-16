@@ -133,6 +133,26 @@ def allowances(data, live, now):
     return "".join(out) + "</div></section>"
 
 
+def topic_jobs(data, now):
+    found = {}
+    for job in data.get("jobs", []):
+        state = job["state"]
+        if state in status_workers.ACTIVE:
+            group, text = "working", job.get("nickname", job["provider"]) + " · " + state
+        elif state == "queued":
+            group, text = "queued", "Queued · " + (job.get("hold") or controller_reason(data, now))
+        elif state == "review":
+            group, text = "waiting", "Worker report awaiting review"
+        else:
+            continue
+        found.setdefault(job["topic"], []).append((group, job["ticket"] + " · " + text))
+    return found
+
+
+def controller_reason(data, now):
+    return data.get("reason", "Starting") if now - data.get("checked", 0) < 120 else "Controller has no recent check"
+
+
 def panel(board, live):
     data = board.get("workers")
     if not data:
@@ -140,7 +160,7 @@ def panel(board, live):
     settings = data["settings"]
     now = time.time()
     active = sum(j["state"] in status_workers.ACTIVE for j in data["jobs"])
-    reason = data.get("reason", "Starting") if now - data.get("checked", 0) < 120 else "Controller has no recent check"
+    reason = controller_reason(data, now)
     used = status_workers.consumed(data["jobs"], now)
     budget = f'{settings["budget"]:,}' if settings["budget"] else "No limit"
     out = [f'<section id="worker-limits"><h2>Workers</h2><p><b>{active} managed · {data.get("external", 0)} other workers · '
