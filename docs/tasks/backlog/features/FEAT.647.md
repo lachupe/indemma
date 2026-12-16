@@ -1,12 +1,15 @@
 ---
 id: "FEAT.647"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "8bb0aaf7d347 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FEAT.647 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FEAT.647 — Board job lines say what runs, for which ticket, by whom and how long
