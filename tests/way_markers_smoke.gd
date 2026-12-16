@@ -94,7 +94,8 @@ func run() -> void:
 		check(view != null, "%s is built" % id)
 		if view != null:
 			one_arrow_each(view, "Discovery on")
-	lid_lies(app.window.views[SHUT[0]], "a shut trapdoor")
+		if view != null and id == SHUT[0]:
+			lid_lies(view, "a shut trapdoor")
 
 	var secret: MapRoomView = await go(SECRET[0])
 	check(DiscoveryPolicy.of(map).way_unknown(map, SECRET[0], "down"), "with Discovery on, the secret way down is not found yet")
