@@ -316,6 +316,20 @@ def settle_bridges(st, surface):
     return shifts
 
 
+def deck_banks(st, surface):
+    """The (deck, bank) pairs deck_ends() holds, in its order: each end of a deck (a room of `st.bridges` or `st.decks` on `surface`, not
+    a vessel afloat) and the room it leads to on `surface` that is no water, no bridge and no deck. Recorded as heights.json `deck_ends`
+    for the verify's read-back of the final floors."""
+    for deck in sorted(set(st.bridges) | set(st.decks)):
+        if deck not in surface or deck in st.afloat:
+            continue
+        for direction in HORIZONTAL:
+            for bank in st.targets(deck, direction):
+                if bank == deck or bank not in surface or bank in st.bridge_set or bank in st.decks or st.water(bank):
+                    continue
+                yield deck, bank
+
+
 def deck_ends(st, surface, step=STEP_MAX):
     """FIX.798 step 5: a bridge deck's ends join the solve, one rule for every bridge (no per-bridge statement). Each end of a deck (a room of
     `st.bridges` or `st.decks`, not a vessel afloat) stands within `step` (bake.json heights.step_max, the walkable step) of the room it leads
@@ -324,21 +338,15 @@ def deck_ends(st, surface, step=STEP_MAX):
     move (built or dug: its group stands flat; a deathtrap) is listed, as is a bank two decks ask of in ways that cannot both hold; water,
     another bridge and a room off the land (a space's) are not a deck's bank here. `surface` changed in place.
     Returns (moved {bank: [was, now]}, unmet [{deck, bank, gap, why}])."""
-    asks = collections.defaultdict(list)            # bank -> [(deck, its floor)]
+    asks = collections.defaultdict(list)
     unmet = []
-    for deck in sorted(set(st.bridges) | set(st.decks)):
-        if deck not in surface or deck in st.afloat:
+    for deck, bank in deck_banks(st, surface):
+        gap = surface[bank] - surface[deck]
+        if st.deathtrap(bank) or st.built_or_dug(bank):
+            if abs(gap) > step + 1e-6:
+                unmet.append({"deck": deck, "bank": bank, "gap": round(gap, 3), "why": "deathtrap" if st.deathtrap(bank) else "built"})
             continue
-        for direction in HORIZONTAL:
-            for bank in st.targets(deck, direction):
-                if bank == deck or bank not in surface or bank in st.bridge_set or bank in st.decks or st.water(bank):
-                    continue
-                gap = surface[bank] - surface[deck]
-                if st.deathtrap(bank) or st.built_or_dug(bank):
-                    if abs(gap) > step + 1e-6:
-                        unmet.append({"deck": deck, "bank": bank, "gap": round(gap, 3), "why": "deathtrap" if st.deathtrap(bank) else "built"})
-                    continue
-                asks[bank].append((deck, surface[deck]))
+        asks[bank].append((deck, surface[deck]))
     moved = {}
     for bank in sorted(asks):
         low = max(f for _, f in asks[bank]) - step
@@ -356,7 +364,7 @@ def deck_ends(st, surface, step=STEP_MAX):
 
 def settle_surface(st, start=None):
     """settle_surface(): {"surface": {room: height}, "dips", "banks", "deck_water", "arches", "shifts",
-    "sea_floors", "touched": the rooms a rule changed, "deck_ends", "deck_ends_unmet": deck_ends()'s}. `start` gives some rooms another land than the cell's (the
+    "sea_floors", "touched": the rooms a rule changed, "deck_ends", "deck_ends_unmet": deck_ends()'s, "deck_end_pairs": deck_banks()'s}. `start` gives some rooms another land than the cell's (the
     bake's own floors); every other room stands on the land of its cell."""
     start = start or {}
     surface = {}
@@ -479,6 +487,7 @@ def settle_surface(st, start=None):
     shifts = settle_bridges(st, surface)
     # every deck's ends within a step of the rooms they lead to (deck_ends(), after the decks and bridges stand)
     ends, ends_unmet = deck_ends(st, surface)
+    end_pairs = sorted(set(deck_banks(st, surface)))
     arches = {}
     for river in levels:
         bridge = st.under[river][0]
@@ -490,7 +499,7 @@ def settle_surface(st, start=None):
     touched = {room for room in surface if abs(surface[room] - base[room]) > 1e-9}
     return {"surface": surface, "dips": dips, "banks": banks, "deck_water": dict(st.deck_water), "arches": arches,
             "shifts": shifts, "sea_floors": sea_floors, "touched": touched,
-            "deck_ends": ends, "deck_ends_unmet": ends_unmet}
+            "deck_ends": ends, "deck_ends_unmet": ends_unmet, "deck_end_pairs": end_pairs}
 
 
 def land_means(coarse, box, texels, width):

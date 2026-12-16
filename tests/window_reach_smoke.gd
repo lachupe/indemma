@@ -73,7 +73,7 @@ func run() -> void:
 	window.configure(map, overlay, middle)
 	check(window.radius == DrawReach.window_cells(full) and window.limit >= (window.radius * 2 + 1) * (window.radius * 2 + 1),
 		"the window's reach is the preset's row: %d cells, %d rooms at most" % [window.radius, window.limit])
-	check(window.views.has(middle), "the body's own room is built with the step, before any other")
+	check(not window.pending.is_empty() and window.pending[0] == middle, "the body's own room leads the queue, before any other (ADRs 0313, 0317)")
 	check(not window.pending.is_empty() and in_order(window) and beside_lead(window),
 		"the fill is nearest first from the body: %d rooms waiting" % window.pending.size())
 	var wide: int = window.desired.size()

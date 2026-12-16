@@ -30,7 +30,7 @@ class Draft(unittest.TestCase):
     def test_draft_fills_keys_and_sides(self):
         row = gem_draft.draft(rooms(), ["1"])
         self.assertEqual(row["turn"], "auto")
-        self.assertEqual(row["rooms"], {"mume:1": "atop"})
+        self.assertEqual(row["rooms"], {"mm:1": "atop"})
         table = {e["key"]: e for e in row["exits"]}
         # one key per crossing way, the outside room's own exit into the gem; the side is the one the way arrives at
         self.assertEqual(sorted(table), ["2 south", "3 east", "4 down"])

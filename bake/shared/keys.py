@@ -108,7 +108,17 @@ def overlay_keys(mm):
     """MMapper id -> the room's key (MapCatalogue.stable_key(), the one maker; FIX.915). `mume:<server id>`: the user's rule
     (2026-12-05), the game's own id is the key; a room without one (958 of the map) by its MMapper id, unserved_key(). Never
     the map file's hash, never the room's content."""
-    return {i: SERVER_PREFIX + room['server'] if room.get('server') else unserved_key(i) for i, room in mm.items()}
+    return {i: room_key(i, room.get('server')) for i, room in mm.items()}
+
+
+def room_key(map_id, server_id):
+    if server_id:
+        return SERVER_PREFIX + str(server_id)
+    return unserved_key(map_id) if map_id is not None else ""
+
+
+def server_id_of(key):
+    return key.removeprefix(SERVER_PREFIX) if key.startswith(SERVER_PREFIX) else ""
 
 
 def unserved_key(i):
@@ -132,10 +142,11 @@ def lineage(mm, record=None):
     anchors = record.get('anchors') or {}
     if not anchors:
         return 'unchecked', 'no lineage record'
-    present = [(int(i), s) for i, s in anchors.items() if int(i) in mm]
+    ids = {str(i): room for i, room in mm.items()}
+    present = [(ids[str(i)], s) for i, s in anchors.items() if str(i) in ids]
     if len(present) < LINEAGE_MIN_ANCHORS:
         return 'unchecked', '%d of %d anchors in the map' % (len(present), len(anchors))
-    same = sum(1 for i, s in present if str(mm[i].get('server') or '') == str(s))
+    same = sum(1 for room, s in present if str(room.get('server') or '') == str(s))
     if same < LINEAGE_SHARE * len(present):
         return 'other', ('only %d of %d anchors carry their server id: the map is not of lineage %s, so its `mm:` keys '
                          'name nothing' % (same, len(present), record.get('lineage', '?')))
@@ -152,22 +163,33 @@ def require_map_lineage(map_path, record_path=None):
 
 
 def resolver(mm, record=None, own=False):
-    """A function: stored key -> the MMapper id (int) it names in `mm`, or None (MapCatalogue.room_of_key()); the indexes made
+    """A function: stored key -> the MMapper id it names in `mm`, or None (MapCatalogue.room_of_key()); the indexes made
     once, for many keys. `mume:<server id>` the room with that id; `mm:<n>` room n (also a room that gained a server id
     since) where the key's source binds it (FIX.941, RoomKey.Source): the shipped data's keys (`own` False, the default)
     only on a map of their lineage (lineage() "same"), a file of `mm` itself (`own` True) on `mm` whatever its lineage.
     Any other form names no room (FIX.915: the old keys by a room's content or by the map file's hash are gone)."""
-    served = {room['server']: i for i, room in mm.items() if room.get('server')}
-    binds = own or lineage(mm, record)[0] == 'same'
+    return room_index(mm, record, own).get
 
-    def resolve(key):
-        if key.startswith(LINEAGE_PREFIX):
-            number = key[len(LINEAGE_PREFIX):]
-            return int(number) if number.isdigit() and binds and int(number) in mm else None
-        if key.startswith(SERVER_PREFIX):
-            return served.get(key[len(SERVER_PREFIX):])
-        return None
-    return resolve
+
+def room_index(mm, record=None, own=False):
+    """Portable keys that bind here, including lineage aliases of rooms that gained a server ID."""
+    index = {room_key(i, room['server']): i for i, room in mm.items() if room.get('server')}
+    if own or lineage(mm, record)[0] == 'same':
+        index.update((unserved_key(i), i) for i in mm)
+    return index
+
+
+def map_resolver(map_path=None, own=False):
+    from bake.shared import mapxml
+    rooms = mapxml.rooms_of(map_path or paths.map_path())
+    return resolver({room.id: {"server": room.server} for room in rooms}, own=own)
+
+
+def is_room_key(key):
+    return isinstance(key, str) and any(
+        key.startswith(prefix) and key[len(prefix):].isascii() and key[len(prefix):].isdecimal()
+        for prefix in (SERVER_PREFIX, LINEAGE_PREFIX)
+    )
 
 
 def room_of_key(mm, key, record=None, own=False):

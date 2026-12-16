@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 
+from bake.shared.keys import SERVER_PREFIX
 from bake.layout_py.godot_values import GodotObject, native, load_json, var_to_str, godot_str
 from bake.layout_py.map_layout import catalogue, put
 from bake.room_rules.room_facts import words
@@ -22,7 +23,6 @@ RULES_CODE = "938505882edb4003780760cb45daa224"
 POCKET_ROOMS = 6
 WATER_ROOMS = 80
 GRID_OFFSETS = "[(-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0)]"
-SERVER_PREFIX = "mume:"
 LEGEND_DOOR = "legend_home"
 RULE_WORDS = ("space_rules_map.DEATH_FIRE", "space_rules_map.DEATH_WATER", "space_rules_map.DEATH_FALL", "found_family.PERCH_WORDS",
               "found_family.CAVE_WORDS", "found_family.DEN_WORDS", "found_family.PATCH_WORDS", "found_family.BUILDING_WORDS",
