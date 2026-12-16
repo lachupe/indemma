@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from tools.house_lab import checks, plan
+from tools.house_lab import checks, plan, town
 
 
 def _variants(items: list[str]) -> dict[str, str]:
@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     check = sub.add_parser("check")
     check.add_argument("--fixture", default="all")
     args = parser.parse_args(argv)
-    table = plan.fixtures()
+    table = {**plan.fixtures(), **town.fixtures()}
     if args.cmd == "list":
         for key, f in table.items():
             print(f"{key:18} {','.join(f.tags):7} {f.about}")

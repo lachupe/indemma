@@ -152,3 +152,15 @@ The block lab (stages 0-3) touches no map and can start.
 - Next combining fixture: Khuzur's Huge Wooden Building at the Redhorn Pass orc camp, rooms 15120 (door north to 15104 Camp on the Hills) and 15121 ("all the walls have been torn down to create one huge hall"), in the outer world with the surrounding outdoor rooms (15127 "The East Wall of the Strange Building") describing its outside. The user: "Yes this is the 2 rooms house where khuzur the olog-hai lives" and "Everything around the two rooms (with the door) states this is a building." It is one building with one roof and the door on the camp side, and it scales as one unit. The bug classes the lab must reproduce before stage 6 are in `<storage>/topics/feat-633/kit-bug-inventory.md`.
 - Pictures: `<storage>/topics/feat-633/lab2/<fixture>/` (debug and clean views: top, low, underside and section, each with the roof on and off), plus the scale row `lab2/scale/` at factors 1, 0.6 and 0.35. In that row only the house node scales; camera and ground stay put. Captures are paused: `headless_gpu_run.sh`'s cage starts an Xwayland that met the user's display (board, 2026-12-16), so no new pictures until that is fixed.
 - State at hand-over: merged `feat/633-block-lab` (the wall fit is `fit_run`; the `house.front` guard reserves `def fit`). `python3 -m tools.house_lab check` passes every fixture, and the intentional failures fail by name. 45 lab tests pass. No further scope on this branch; the full lab of all conditions is the next job.
+
+### Slice 5 — L1 lab town spec (2026-12-17, branch feat/633-lab-town-spec)
+
+- `tools/house_lab/town.py`: one Python spec of the lab town (six streets: lane, alley, cross, wide street, square, slope; 17 houses and lots with
+  storeys, base kind, windows, entrances, roofs, role; town ring, village palisade, castle wall; lamp, well, sign). Every house's fixture is built from it
+  (`town.fixtures()`, merged into `python3 -m tools.house_lab list|check|dump`). The Pony is the existing `pony` layout, reused. No map seed, no bake
+  (the user, 2026-12-17: "I am mostly interested in the mechanics of how we can put such houses togheter, not how we can bake them").
+- Town checks (`town.town_faults`): houses never touch or share volume unless the spec declares a party wall; no roof touches a neighbour; nothing solid
+  stands in a street beyond the house's allowance (eave, step, porch); nothing on a prop; every house passes `checks.run_all` at four headings.
+- Findings: the roof builder overhangs 0.5 to 0.8 past its walls, so neighbours stand 2 apart and no pair is a party wall yet (needs the roof seat, L7).
+  The 0.19 closet of H4 is spec data only (`House.thin`): the lab refuses a room thinner than a wall (Q4). The placeholder lots carry no fixture.
+- Tests: `tests/test_lab_town.py` (14).
