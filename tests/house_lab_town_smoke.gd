@@ -10,6 +10,32 @@ const EPSILON: float = 0.001
 
 func _initialize() -> void: call_deferred("run")
 
+func _lined(node: Node3D) -> int:
+	var count: int = 0
+	var lining: Color = Draw.colour_of("interior", "", false)
+	for child: Node in node.get_children():
+		var mesh := child as MeshInstance3D
+		if mesh != null and not mesh.has_meta(Draw.EXTRA) and (mesh.material_override as StandardMaterial3D).albedo_color == lining:
+			count += 1
+	return count
+
+
+func _interiors(lab: Node3D, key: String) -> void:
+	var node: Node3D = lab.get("houses")[key]
+	var whole: AABB = Draw.body_box(node)
+	var lined: int = _lined(node)
+	check(lined > 0, "%s draws its inside lining" % key)
+	lab.call("set_roof_off", true)
+	check(Draw.body_box(node).size.y < whole.size.y, "%s: the cutaway lifts the roof or ceiling off" % key)
+	check(_lined(node) == lined, "%s: the cutaway keeps every inside wall" % key)
+	lab.call("set_roof_off", false)
+	lab.call("set_section", true)
+	var cut: int = _lined(node)
+	check(cut > 0 and cut < lined, "%s: the section opens the inside, %d of %d lining boxes stay" % [key, cut, lined])
+	lab.call("set_section", false)
+	check(_lined(node) == lined, "%s: the section closes again" % key)
+
+
 func run() -> void:
 	var path: String = Draw.ensure_dump()
 	var dump: Dictionary = Draw.load_dump(path)
@@ -61,4 +87,6 @@ func run() -> void:
 	lab.call("set_roof_off", false)
 	lab.call("select_house", chosen)
 	check(lab.get("selected") == chosen, "the list jumps to a house")
+	for inside: String in ["h15", "dwarf-hall"]:
+		_interiors(lab, inside)
 	end_test()

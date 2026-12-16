@@ -227,6 +227,122 @@ def wall_faults(doc: dict) -> list[str]:
     return out
 
 
+CLEARANCE = float(P.FOLK["door_tall"][1])
+ROOF_PARTS = ("roof_plane", "gable", "ridge", "flashing", "lean_to", "chimney", "chimney_cap")
+
+
+def _local_box(p: dict):
+    return aabb(dict(p, origin=p["local"]["origin"], yaw=p["local"]["yaw"]))
+
+
+def rock_faults(doc: dict) -> list[str]:
+    out = []
+    if doc["roof"] is not None:
+        out.append("a roof stands over rock")
+    for p in doc["placements"]:
+        if p["part"] in ROOF_PARTS or p["layer"] == "roof":
+            out.append(f"{p['key']}: a roof part over rock")
+        if p["role"] == "exterior":
+            out.append(f"{p['key']}: an exterior finish on a rock-backed wall")
+    for r in doc["runs"]:
+        if r["kind"] == "exterior" and r["shell"] != "rock":
+            out.append(f"{r['key']}: an outer wall that is not rock-backed")
+    outer = {r["key"] for r in doc["runs"] if r["kind"] == "exterior"}
+    for p in doc["placements"]:
+        if p["key"].endswith("/exterior") and p["key"].rsplit("/", 2)[0] in outer and p["role"] != "solid":
+            out.append(f"{p['key']}: the rock face is {p['role']}, not backing")
+    halls: dict[str, str] = {r["key"]: r["hall"] for r in doc["rooms"]}
+    for v in doc["vertices"]:
+        if v["part"] == "column":
+            in_hall = {halls.get(k, "") for k in v["rooms"]}
+            if len(in_hall) != 1 or "" in in_hall:
+                out.append(f"{v['key']}: a column that is not free in one hall")
+    return out
+
+
+def _walkable(doc: dict, room: dict, step: float = 1.0):
+    solids = [_local_box(p) for p in doc["placements"] if p["role"] in ("exterior", "interior", "frame", "solid")
+              and p["layer"] not in ("ceiling", "floor") and p["part"] != "floor"]
+    solids = [b for b in solids if b is not None and b[0][1] < 3.0 and b[1][1] > 0.2]
+    x0, z0, x1, z1 = room["rect"]
+    i = 0
+    while x0 + (i + 0.5) * step < x1:
+        j = 0
+        while z0 + (j + 0.5) * step < z1:
+            x, z = x0 + (i + 0.5) * step, z0 + (j + 0.5) * step
+            if not any(b[0][0] < x < b[1][0] and b[0][2] < z < b[1][2] for b in solids):
+                yield x, z
+            j += 1
+        i += 1
+
+
+def ceiling_faults(doc: dict) -> list[str]:
+    out = []
+    ceilings = [(p["key"], _local_box(p)) for p in doc["placements"] if p["part"] in P.CEILING_PARTS]
+    floors = [(p["key"], _local_box(p)) for p in doc["placements"] if p["part"] == "floor" and p["storey"] == 0]
+    for room in doc["rooms"]:
+        if room["decorative"] or room["storey"] != 0:
+            continue
+        for x, z in _walkable(doc, room):
+            over = [(k, b) for k, b in ceilings if b is not None and b[0][0] <= x <= b[1][0] and b[0][2] <= z <= b[1][2]]
+            under = [k for k, b in floors if b is not None and b[0][0] <= x <= b[1][0] and b[0][2] <= z <= b[1][2]]
+            if len(over) != 1:
+                out.append(f"({x:g}, {z:g}) in {room['key']} has {len(over)} ceilings")
+            elif over[0][1][0][1] < CLEARANCE:
+                out.append(f"({x:g}, {z:g}) in {room['key']}: {over[0][1][0][1]:g} of clearance under {over[0][0]}")
+            if len(under) != 1:
+                out.append(f"({x:g}, {z:g}) in {room['key']} has {len(under)} floors")
+    return out
+
+
+def _way_centres(doc: dict) -> list[tuple[tuple[float, float], set]]:
+    runs = {r["key"]: r for r in doc["runs"]}
+    out = []
+    for d in doc["doors"]:
+        r = runs[d["run"]]
+        sx, sz = r["local"]["start"]
+        ux, uz = UNIT[r["local"]["yaw"]]
+        t = (d["clear"][0] + d["clear"][1]) / 2
+        out.append(((sx + ux * t, sz + uz * t), set(r["rooms"])))
+    return out
+
+
+def _halls(doc: dict) -> dict[str, str]:
+    parent = {r["key"]: r["key"] for r in doc["rooms"]}
+
+    def root(k):
+        while parent[k] != k:
+            k = parent[k]
+        return k
+
+    for r in doc["runs"]:
+        if r["kind"] == "open":
+            a, b = (root(k) for k in r["rooms"])
+            parent[a] = b
+    return {k: root(k) for k in parent}
+
+
+def column_path_faults(doc: dict, width: float = 2.0) -> list[str]:
+    out = []
+    ways = _way_centres(doc)
+    group = _halls(doc)
+    columns = [(p["key"], _local_box(p)) for p in doc["placements"] if p["part"] in P.POST_PARTS and p["part"] == "column"]
+    for i, (a, rooms_a) in enumerate(ways):
+        for b, rooms_b in ways[i + 1:]:
+            if not ({group[k] for k in rooms_a} & {group[k] for k in rooms_b}):
+                continue
+            steps = max(int(math.dist(a, b) / 0.25), 1)
+            for key, box in columns:
+                for n in range(steps + 1):
+                    x, z = a[0] + (b[0] - a[0]) * n / steps, a[1] + (b[1] - a[1]) * n / steps
+                    dx = max(box[0][0] - x, 0.0, x - box[1][0])
+                    dz = max(box[0][2] - z, 0.0, z - box[1][2])
+                    if math.hypot(dx, dz) < width / 2:
+                        out.append(f"{key} stands on the way from ({a[0]:g}, {a[1]:g}) to ({b[0]:g}, {b[1]:g})")
+                        break
+    return out
+
+
 def coverage(fixture) -> list[str]:
     out = []
     lines, _, _ = plan_mod.lone_or_rooms(fixture)
@@ -243,8 +359,11 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
         if doc["diagnostics"]:
             faults[f"heading {h} diagnostics"] = [f"{d['code']}: {d['reason']}" for d in doc["diagnostics"]]
             continue
-        for name, found in (("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
-                            ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc))):
+        found_all = [("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
+                     ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc))]
+        if doc["inputs"]["setting"] == "rock":
+            found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc))]
+        for name, found in found_all:
             if found:
                 faults[f"heading {h} {name}"] = found
     cover = coverage(fixture)
