@@ -62,6 +62,8 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.603](docs/tasks/backlog/features/FEAT.603.md) One ground and tree producer for room tiles (8t) (open, P1)
 - [FEAT.633](docs/tasks/backlog/features/FEAT.633.md) Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree (open, P1)
 - [FEAT.644](docs/tasks/backlog/features/FEAT.644.md) Workers page shows the running workers: ticket, live progress, session to open and its transcript (open, P1)
+- [FEAT.645](docs/tasks/backlog/features/FEAT.645.md) Status board in its own repository, deployed in minutes (open, P1)
+- [FEAT.646](docs/tasks/backlog/features/FEAT.646.md) Issues reach the user only when the coordinator raises them (open, P1)
 - [FIX.96](docs/tasks/backlog/fixes/FIX.96.md) A dark vertical line down the cliff and a long spike out of the slope on the Grey Mountains climb (open, P1)
 - [FIX.121](docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1)
 - [FIX.371](docs/tasks/backlog/fixes/FIX.371.md) Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: need… (open, P1)
@@ -72,9 +74,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 - [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
 - [FIX.798](docs/tasks/backlog/fixes/FIX.798.md) Land and growth follow the room's words: every read land word is an ask the bake meets or lists (ro… (open, P1)
-- [FIX.821](docs/tasks/backlog/fixes/FIX.821.md) The game takes 13.9 GB at the character select (no rooms cached), swapping a 30 GB machine (open, P1)
-- [FIX.903](docs/tasks/backlog/fixes/FIX.903.md) Tree ways drawn as miniatures: a trunk with its door (the user: "Trunk with its door") (open, P1)
 
-Showing 66 of 192. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 195. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3425 records; blocked=2; done=2060; needs-review=3; needs-verification=159; open=946; parked=21; superseded=234.
+Accounting: 3428 records; blocked=2; done=2060; needs-review=3; needs-verification=159; open=949; parked=21; superseded=234.
