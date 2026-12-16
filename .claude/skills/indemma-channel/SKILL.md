@@ -30,7 +30,9 @@ Runs: this session ([agent workflow, "Fresh agents and models"](../../../docs/ag
 
 ## Continuation and design checks
 
-After a decision, report pickup or a blocker. Continue independent work while waiting for answers.
+When the user decides a board question in a chat or another session, close it at once with
+`tools/status.py decided ID "The user, DATE, in WHERE: 'exact words'"`; a relayed answer that leaves the question open
+keeps asking the user. After a decision, report pickup or a blocker. Continue independent work while waiting for answers.
 At a Design checkpoint compare the original ticket, current decisions and actual change. The worker
 and advisor respond separately with `tools/status.py resolve ID --state=done "Evidence and next step"`
 if aligned, or `--state=blocked` with the discrepancy. Hold disputed work and report the correction

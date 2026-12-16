@@ -9,6 +9,9 @@ var failed: bool = false
 func near(a: Color, b: Color) -> bool:
 	return a.is_equal_approx(b)
 
+func edge(box: StyleBoxFlat) -> int:
+	return box.border_width_top + box.border_width_bottom + box.border_width_left + box.border_width_right
+
 func hue_apart(a: Color, b: Color) -> float:
 	var d: float = absf(a.h - b.h)
 	return minf(d, 1.0 - d)
@@ -86,7 +89,7 @@ func run() -> void:
 		check(unthemed.is_empty(), "the base controls are themed at SMALL_SIZE: %s missing" % [unthemed])
 		var chosen := theme.get_stylebox(&"tab_selected", &"TabBar") as StyleBoxFlat
 		var other := theme.get_stylebox(&"tab_unselected", &"TabBar") as StyleBoxFlat
-		check(chosen != null and other != null and chosen.border_width_top > other.border_width_top
+		check(chosen != null and other != null and edge(chosen) > edge(other)
 			and not chosen.bg_color.is_equal_approx(other.bg_color)
 			and not theme.get_color(&"font_selected_color", &"TabBar").is_equal_approx(theme.get_color(&"font_unselected_color", &"TabBar")),
 			"a chosen tab differs from the rest in ground, edge and words")

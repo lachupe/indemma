@@ -1,15 +1,12 @@
 ---
 id: "FEAT.573"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "210c3cb055c6 2026-12-10"
-stage: "shots"
-branch: "feat/573-launcher-hardware-table"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.573 — The launcher picks the first start's preset from a rough hardware table (GPU generation, RAM), Forward+ and a middle preset otherwise
@@ -111,3 +108,6 @@ NOT run (the test machine was busy; the coordinator's):
 - `tools/quick_gate.sh` (the one gate), then `tools/handover_check.sh`
 - the whole fast tier: `tests/run_all.sh --tier=fast`
 - any start of the launcher or the game on a screen: the panel's line is checked by its rule test only, not seen
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.

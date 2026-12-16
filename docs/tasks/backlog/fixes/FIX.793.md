@@ -198,6 +198,28 @@ The last three rows were found by title in the open backlog and not traced; the 
 - The door half of REQ-67 (what the leaf of the "pillars" secret is and how it opens) belongs to exits and doors (B).
 - The storey half of MAPEDIT.1247 (a cellar standing at storey 0 under its house) belongs to up/down ways and storeys (D).
 
+## Reports of 2026-12-16 and the next step
+
+The user, 2026-12-16: "The double walls and bree houses upper parts seem to be the biggest issue." New reports: MAPEDIT.1453 (Old
+Courtyard 5584): "Wtf is with this bree addition to the walls everywhere now? This does not work!" (a Bree half-timbered upper house
+drawn over a ruin's wall); MAPEDIT.1383 broken again 12-16 ("Still the same"); 8 reports since 12-08 on 4 rooms (<storage>/
+ticket-analysis-1216/clusters.md class A). A named second wall layer still in the game: TownFacades draws its own course at the side's
+normal * (half + 0.30) whatever the side's owner (town_facades.gd; <storage>/ticket-analysis-1216/bree-poc.md section 3), and the bake's
+T10 check counts only the bake's pieces, so the user sees doubles the check passes.
+Next: a cause pass on the user's eight rooms (which drawer lays each of the two courses), then one owner per stretch for the game's
+layers too (TownFacades, RoomWindows, house model shells), with a test that forbids a second course.
+
+## TownFacades removed (2026-12-16, branch fix/793-no-facade-layer-1216, ADR 0402)
+
+The user on MAPEDIT.1453 (5584): "Wtf is with this bree addition to the walls everywhere now? This does not work!" TownFacades laid a
+second course (plinth, plaster, timber, gable, slate, chimney) on 420 sides of 269 rooms map-wide by runtime word tests, never by the
+side's owner (cause study <storage>/ticket-analysis-1216/double-walls-causes.md). Deleted with its upper and gable windows in RoomWindows
+and its facts row; RoomWindows keeps its ground-floor windows. The Bree upper storey comes back as FEAT.633's finish of the owning wall.
+The cause study's other causes stay here: C2 every side between two rooms laid twice, one piece per room (198 lines mix kits or
+looks; 3919, 6859, 118156|118157, 110566); C3 a house walled twice, model shell and kit walls (ecac7dcfcd's shared-wall grouping; the
+Pony, FIX.1172); C4 probable cave shell plus kit wall (6859). Next slice: plan() gives a stretch one owner with an outer and inner
+finish, side_kits.modules() stops laying the other face's piece, side_pieces.verify() becomes one slot one piece over the world.
+
 ## Handoff / resume
 
 Updated: 2026-12-02 (coordinator)

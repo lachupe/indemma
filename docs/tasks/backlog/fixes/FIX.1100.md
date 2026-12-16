@@ -1,14 +1,12 @@
 ---
 id: "FIX.1100"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "8ff250082123 2026-12-12"
-stage: "shots"
-stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1100 — Hand-placed rooms moved off their hand spots in pkg29's layout (11636 by 0.06, 37921 by 0.25)
@@ -55,3 +53,6 @@ Blockers / unverified: one_building_map_smoke and hand_edits_hold_smoke need the
     ERROR: FAIL: Dark Hallway (5622): the hand put it at [330.0, -68.0, 0.0] in space:the-last-bridge-fortress, the layout has (330.0, -68.0625) storey 0
 
 Log: <storage>/tmp/indemma-gate-2266057/main-map/hand_edits_hold_smoke.log. pkg29's landing gate did not run this test.
+
+### Closed 2026-12-16
+Closed on the user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab." Nothing to see in the game (test, tool or absorbed); see storage/branch-review-1216/topics-audit.md.

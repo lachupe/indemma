@@ -105,7 +105,7 @@ def edit_room(map_path, out, room_id, tag, fn):
 
 def room_id_of(map_path, server_id):
     from bake.shared import map_seed
-    room = map_seed.read_cached(map_path).by_key().get(map_seed.SERVER_PREFIX + server_id)
+    room = map_seed.read_cached(map_path).by_key().get(room_keys.room_key(None, server_id))
     return room.id if room else None
 
 

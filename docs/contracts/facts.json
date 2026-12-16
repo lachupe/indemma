@@ -233,6 +233,8 @@
     "tests/overlay_keys_smoke.gd",
     "tests/test_room_key_stable.py",
     "tests/test_hand_room_keys.py",
+    "tests/test_hand_room_key_readers.py",
+    "tests/test_room_key_makers.py",
     "tests/test_room_keys.py"
    ],
    "drawn_check": "tests/hand_edits_hold_smoke.gd keys_resolve() (on the shipped map with every shipped layer laid out: the map is of the layers' lineage; every key of every layer file, read from the file, names a room through MapCatalogue.room_of_key(), every mm: key a room MUME gave no id; then every hand position, on 95615, 95624, 60845, 120221 as on every room, holds)",
@@ -320,7 +322,6 @@
     "bake/surface/land_trench.py",
     "bake/surface/land_world.py",
     "bake/props/decide.py",
-    "bake/props/contents.py",
     "tools/readings_cloud/find_candidates.py",
     "tools/readings_instances_group.py",
     "tools/readings_light.py",
@@ -358,7 +359,6 @@
       "tools/found_gd/layout/space_entries.gd",
       "tools/mm2_xml.py",
       "tools/place_culture.py",
-      "bake/props/flag_sets.py",
       "tools/room_notes.py",
       "bake/tools/separator_audit.py",
       "src/shared/map/height/ground_kinds.gd",
@@ -815,14 +815,17 @@
    "sees": "where a bridge's or deck's end meets the room it leads to: within a walkable step (bake.json heights.step_max) of that room's floor, the bank brought to the step, for every bridge (no per-bridge statement)",
    "stage": "3 bake Python",
    "owner": "bake/land/settle.py:deck_ends",
-   "record": "settle_surface()'s `deck_ends` (bank: [was, now]) and `deck_ends_unmet` (a built bank, a deathtrap, a bank between two decks too far apart); the banks' floors go on as the specs' floors in bake/land/fine_stage.py",
+   "record": "heights.json `deck_ends`: `pairs` [[deck, bank]] (settle.deck_banks(), the pairs the rule holds) and `unmet` (a built bank, a deathtrap, a bank between two decks too far apart); the banks' floors go on as the specs' floors in bake/land/fine_stage.py",
    "readers": [
-    "bake/land/fine_stage.py"
+    "bake/land/fine_stage.py",
+    "bake/verification/checks.py"
    ],
    "mirrors": [],
    "forbid": [],
-   "guards": [],
-   "drawn_check": "tests/test_statement_intent.py DeckEnds (a rule test on made-up rooms; a read-back of the baked banks against their decks is still to write)",
+   "guards": [
+    "bake/verification/checks.py"
+   ],
+   "drawn_check": "bake/verification/checks.py deck_end_faults(): every recorded pair read back against the floors the bake wrote last (count_bands deck_ends); tests/test_statement_intent.py DeckEnds (the rule on made-up rooms)",
    "ticket": "FIX.798 step 5",
    "state": "open"
   },
@@ -957,6 +960,35 @@
    "state": "settled"
   },
   {
+   "id": "door.faces",
+   "sees": "whether a face of the map is a door: a two-way side (each face's exit leads to the other room) only where both faces flag DOOR, a one-way's (no exit back, or to no room of the map) from its own face; a seed `door_kept` face (the Thorny Brush) stays a door; a one-face door is no secret either (unless door_kept); a DOOR on one face of a two-way side is a map inconsistency and no door (FIX.928; the user 2026-12-05: \"This does not exits, unless a oneway, really. That place i reported - there is no door, for sure\"; 6919 west: 56 sides at first, 14 of them corrected from the older maps, 17 left to the rule). Asked once where the seed is read, which takes the DOOR flag off such a face (its name and door flags stay, `map_door` marks it for the words MUME takes the door by: MapDoorWord, offline doors, hearing): bake/shared/exit_rule.py seed_doors() through mapxml, the room catalogues and map_seed.neutral(); MapCatalogue.load_map() through ExitRule.finish_doors(). Every later reader of a DOOR flag reads the rule",
+   "stage": "shared rule",
+   "owner": "src/shared/map/exit_rule.gd:door_face",
+   "record": "",
+   "readers": [
+    "bake/shared/mapxml.py",
+    "bake/room_rules/room_facts/catalogue.py",
+    "bake/layout_py/map_catalogue.py",
+    "bake/shared/map_seed.py",
+    "src/shared/map/map_catalogue.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/shared/exit_rule.py",
+     "of": "src/shared/map/exit_rule.gd",
+     "parity": "tests/test_exit_rule.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/exit_rule_smoke.gd",
+    "tests/test_exit_rule.py"
+   ],
+   "drawn_check": "tests/test_exit_rule.py MapDoors.test_the_baked_edges_draw_no_one_face_door() (on the shipped data/world/edges.json.gz and map: no edge between two faces that lead to each other is a door where the map flags DOOR on one face only; skipped NEEDS BAKE while 6919:west|116313:east is still drawn a door)",
+   "ticket": "FIX.928",
+   "state": "settled"
+  },
+  {
    "id": "exit.record",
    "sees": "every exit of the map is exactly one way record naming its far room: a mirrored pair one record, a bent exit (its far room's face across is not its mirror), a loop and an exit with several rooms their own one-face record (far, bent, loop, also), a VOID only for an exit to no room of the map (unmapped)",
    "stage": "4 edges",
@@ -1025,6 +1057,17 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.793 S4b (A): a gate tower's footprint is a span laid round (city_ring.tower_spans()), the gate side's enclosure a candidate rule, the stack's rest checked inside candidates()"
+    },
+    {
+     "pattern": "TownFacades|town_facades|FACADE_",
+     "paths": [
+      "src/**/*.gd",
+      "bake/*.py",
+      "bake/*/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 C1, ADR 0402: a runtime facade layer laid its own course on the side line of 269 rooms beside the stretch owner's; a facade is a finish of the owning wall, never a separate layer"
     }
    ],
    "guards": [
@@ -3244,9 +3287,7 @@
       "bake/inputs/rect_points.py",
       "bake/layout_py/map_layout.py"
      ],
-     "known": [
-      "bake/side_pieces/city_ring.py"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     },
     {
@@ -3259,9 +3300,7 @@
      "allow": [
       "bake/layout_py/map_layout.py"
      ],
-     "known": [
-      "bake/tools/place_walls_census.py"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     }
    ],
@@ -4680,6 +4719,54 @@
    "drawn_check": "tests/test_props_seen_beyond_layer.py (the shipped layer MapProps draws item by item: no landmark placed on a side whose way leads to a room standing its own)",
    "ticket": "FIX.465",
    "state": "open"
+  },
+  {
+   "id": "prop.sky",
+   "sees": "automatic trees and floating boats need an open sky, and small crystal clusters a roof or rock over them, by the room's one roof answer (its recorded sky or a hand layer's roof)",
+   "stage": "props bake",
+   "owner": "bake/props/decide.py:placement_allowed",
+   "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props",
+   "readers": [
+    "src/shared/map/overlay_schema.gd",
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(?:seen_roofed|hand_roofed)\\b",
+     "paths": [
+      "bake/props/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1118"
+    }
+   ],
+   "guards": [
+    "tests/test_props_bake.py"
+   ],
+   "drawn_check": "tests/test_props_sky_layer.py (the shipped layer MapProps draws item by item: no tree or boat afloat under cover, no small crystals under an open sky)",
+   "ticket": "FIX.1118",
+   "state": "settled"
+  },
+  {
+   "id": "prop.water",
+   "sees": "automatic land growth and floating boats stay out of underwater terrain; land growth in open water stands on its bank",
+   "stage": "props bake",
+   "owner": "bake/props/decide.py:placement_allowed",
+   "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props",
+   "readers": [
+    "src/shared/map/overlay_schema.gd",
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_props_bake.py"
+   ],
+   "drawn_check": "tests/test_props_sky_layer.py (the shipped layer MapProps draws item by item: nothing grown on land and no boat afloat under water)",
+   "ticket": "FIX.1123",
+   "state": "settled"
   },
   {
    "id": "figure.mount",
@@ -7820,6 +7907,35 @@
    ],
    "drawn_check": "tests/test_surface_blend.py (the land blocks read back give the blended land on the grid; a change under half a step moves no block, one step the one block holding it; the weights make 1 at every point and no half-weight line is straight)",
    "ticket": "FEAT.517 (ADR 0261: tiles 8 + 4, smooth wandering blend, land blocks)",
+   "state": "open"
+  },
+  {
+   "id": "land.masked_write",
+   "sees": "the land a surface or water pass changes over some of its points (the water's reaches, beds and fall beds, the drain, the borders' relief, the ledges' notches, the rivers' cuts, the gentle banks, the valley cuts, the blades and their water fins, the crags, the tiles' corridor clip): no point left more than a unit over or under all eight round it (a needle, a pit, bake/shared/needles.py) that was not so before",
+   "stage": "3 bake Python",
+   "owner": "bake/shared/land_mask.py:write",
+   "record": "the land grid (height_fine.bin) as each pass leaves it",
+   "readers": [
+    "bake/surface/surface_borders.py:border_relief",
+    "bake/surface/surface_rivers.py:drain_flows",
+    "bake/surface/surface_rivers.py:gentle_bank",
+    "bake/water/water_bake.py:water_reaches",
+    "bake/water/water_verdict.py:sheet_beds",
+    "bake/water/fall_beds.py:plunge_pools",
+    "bake/water/fall_beds.py:lip_beds",
+    "bake/surface/surface_blades.py:notch_ledges",
+    "bake/surface/surface_blades.py:crag_all",
+    "bake/surface/surface_blades.py:unblade_all",
+    "bake/land/valleys.py:cut",
+    "bake/surface/surface_tile.py:seat"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_mask.py"
+   ],
+   "drawn_check": "tests/test_land_mask.py (a ragged mask on steep made-up land written through write() leaves no new needle or pit, the held points and bounds hold, a point with no new height keeps its own; the notch and the drain on made-up land under the 1-unit rule; Contract: no raw masked write of the land outside the ratchet tests/land_mask_ratchet.json)",
+   "ticket": "FEAT.517 (needles: the masked writes)",
    "state": "open"
   },
   {
@@ -11522,26 +11638,6 @@
    "state": "settled"
   },
   {
-   "id": "rooms.town_facades",
-   "sees": "how inhabited Mannish roofed rooms facing open streets attach runtime stone plinths, raised curbs, half-timbered upper bays and upper-storey windows",
-   "stage": "runtime: rooms",
-   "owner": "src/runtime/rooms/town_facades.gd:build",
-   "record": "TownFacadeStone, TownFacadePlaster and TownFacadeTimber MultiMeshInstance3D batches",
-   "readers": [
-    "src/runtime/rooms/map_room_view.gd",
-    "src/runtime/rooms/room_windows.gd"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/architecture_smoke.gd",
-    "tests/lighting_smoke.gd"
-   ],
-   "drawn_check": "tests/lighting_smoke.gd (warm_lights_checks verifies inhabited room eligibility and window glow; visually verified on Forward+ Bree captures)",
-   "ticket": "FEAT.612",
-   "state": "settled"
-  },
-  {
    "id": "land.surface_pieces",
    "sees": "the land surface rasters and binary variant tables stored as piece kinds land_surface.land (stage 1, 17 files) and land_surface.world (stage 2 preview, with ledges.var when present), decoded through godot_variant.whole_numbers so store and folder reads produce identical number types",
    "stage": "5 land",
@@ -11869,7 +11965,10 @@
    "forbid": [
     {
      "pattern": "const\\s+(REPLACED|LIGHT_OF)\\b",
-     "paths": ["src/shared/rooms/*.gd", "src/runtime/rooms/*.gd"],
+     "paths": [
+      "src/shared/rooms/*.gd",
+      "src/runtime/rooms/*.gd"
+     ],
      "allow": [],
      "known": [],
      "removed_by": "FIX.1117 moved the kit replacement and light tables into the prop rules"
@@ -11914,6 +12013,28 @@
    "drawn_check": "tests/launcher_unclean_smoke.gd (the launcher window's notice words, the log's path and its buttons)",
    "ticket": "FEAT.472",
    "state": "settled"
+  },
+  {
+   "id": "river.falls_downstream",
+   "sees": "a river never runs uphill: the lower room of every FLOW exit stands at or under its upper room in the heights the solve leaves; where it would not, the lower room is cut down (never the upper raised); the story keeps each pair as a `flow` guarantee, which the floors' read-back lists where a later step makes it rise",
+   "stage": "3 bake Python",
+   "owner": "bake/land/water_rules.py:cut_channel",
+   "record": "the solve's room heights (room_heights(), report `rivers` cut_down_last, rising_in_the_solve); heights.json story.guarantees `flow`",
+   "readers": [
+    "bake/land/room_heights.py",
+    "bake/land/area_solve.py",
+    "bake/land/story.py",
+    "bake/verification/checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_world_bake.py",
+    "tests/test_floor_guarantees.py"
+   ],
+   "drawn_check": "tests/test_world_bake.py (Rivers: no step after the cut leaves a river rising)",
+   "ticket": "FIX.943",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

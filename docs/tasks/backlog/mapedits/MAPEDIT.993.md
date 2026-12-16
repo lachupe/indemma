@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "41a81a747e470bb4a60474f252a26c73"
 requested_at: "2026-11-18T22:05:44Z"
 landed: "c808784a56b8 2026-12-15"
-stage: "shots"
-stage_note: "landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+asked_user: "2026-12-16 c808784a56b8 6775a6d08a459dd2 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+stage: "user"
 ---
 
 # MAPEDIT.993 — i think we need special models for this towers. there are a few around this place

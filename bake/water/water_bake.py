@@ -45,7 +45,7 @@ import numpy as np
 
 from bake.water.shape_over import SHAPE_OVER, SHAPE_OVER_LEAST
 from bake.water import marsh
-from bake.shared import land_codecs
+from bake.shared import land_codecs, land_mask
 from bake.shared import ctx
 from bake.shared.surface_resume import value_bytes
 from bake.mountain.field import value_noise as mountain_noise
@@ -1267,7 +1267,12 @@ def water_reaches(C, h, say=print, pieces=None):
             DEBUG.setdefault("sd", np.full((rows, columns), np.inf, np.float32))[y0 + a0:y0 + a1, x0 + b0:x0 + b1] = sdw[a0:a1, b0:b1]
             DEBUG.setdefault("walk", np.full((rows, columns), np.nan, np.float32))[y0 + a0:y0 + a1, x0 + b0:x0 + b1] = walk[a0:a1, b0:b1]
             DEBUG.setdefault("levw", np.full((rows, columns), np.nan, np.float32))[y0 + a0:y0 + a1, x0 + b0:x0 + b1] = levw[a0:a1, b0:b1]
-        return land[a0:a1, b0:b1].copy(), lab[a0:a1, b0:b1].copy(), open_apron[a0:a1, b0:b1].copy()
+        core = (slice(a0, a1), slice(b0, b1))
+        laid = h[y0:y1, x0:x1].astype(np.float32)
+        ceiling = np.where(wet, np.maximum(land, f16_down(lev - SHORE_LEAST)), np.nan)[core]
+        floor = np.where(~wet & np.isfinite(need), np.minimum(land, f16_up(need + SHORE_LEAST)), np.nan)[core]
+        land_mask.write(laid, land[core], win=(a0, a1, b0, b1), keep=(prot | cor | on_walk)[core], floor=floor, ceiling=ceiling)
+        return laid[core].copy(), lab[a0:a1, b0:b1].copy(), open_apron[a0:a1, b0:b1].copy()
 
     for (ty, tx), win in wins.items():
         digest = inputs_of.digest(ty, tx, win, h, protected_digest(C, win, rooms, docks, memo)) if kept is not None else None

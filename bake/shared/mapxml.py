@@ -51,13 +51,16 @@ class MapRooms:
 
 
 def _views(seed):
+    from bake.shared import exit_rule
+    doors = exit_rule.seed_doors(seed.rooms)
     rooms = []
     for r in seed.rooms:
         text = {}
         for tag, value in r.fields():
             text.setdefault(tag, value)
         x, y, z = r.coord()
-        exits = tuple(MapExit(e.dir, tuple(e.to), tuple(e.flags), tuple(e.door_flags), e.door_name) for e in r.exits)
+        exits = tuple(MapExit(e.dir, tuple(e.to), tuple(exit_rule.without_door(doors, r.id, e.dir, list(e.flags))), tuple(e.door_flags),
+                              e.door_name) for e in r.exits)
         rooms.append(MapRoom(
             str(r.id), r.first("name", ""), r.server, text.get("terrain", ""), x, y, z, text.get("area", ""),
             text.get("description", ""), text.get("contents", ""), text.get("note", ""), text.get("light", ""),
@@ -77,14 +80,14 @@ def rooms_of(path):
 
 
 def hidden_ways(rooms):
-    from bake.shared import vocab
+    from bake.shared import exit_rule, vocab
     back = vocab.opposite(6)
     rooms = list(rooms)
     by_id = {r.id: r for r in rooms}
     out = set()
     for r in rooms:
         for e in r.exits:
-            if "HIDDEN" not in e.flags and "HIDDEN" not in e.doorflags:
+            if "HIDDEN" not in e.flags and not ("HIDDEN" in e.doorflags and exit_rule.DOOR in e.flags):
                 continue
             out.add((r.id, e.dir))
             for t in e.to:

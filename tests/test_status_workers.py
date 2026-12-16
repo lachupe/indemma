@@ -137,7 +137,7 @@ class Workers(unittest.TestCase):
         providers = workers.status_providers
         limits = {name: dict(providers.WORKER_LIMITS) for name in providers.LABELS}
         action = dict(action="allowances", revision=0, allowances=limits)
-        for key, bad in (("parallel", 3), ("parallel", None), ("starts", -1), ("topics", False), ("reserve", 101)):
+        for key, bad in (("parallel", 11), ("parallel", None), ("starts", -1), ("topics", False), ("reserve", 101)):
             limits["codex"][key] = bad
             self.assertEqual(workers.control(action)[0], 400)
             limits["codex"][key] = providers.WORKER_LIMITS[key]
@@ -247,11 +247,17 @@ class Workers(unittest.TestCase):
         self.capacity["codex"]["windows"].clear()
         self.assertIsNone(choose())
 
+    def test_the_user_can_allow_up_to_ten_workers_at_once(self):
+        for limit, code in ((10, 200), (11, 400)):
+            settings = {**workers.read()["settings"], "limit": limit}
+            self.assertEqual(workers.control(dict(revision=workers.read()["revision"], action="settings", settings=settings))[0], code)
+        self.assertEqual(workers.read()["settings"]["limit"], 10)
+
     def test_controls_reject_duplicates_stale_posts_and_unsafe_limits(self):
         submit = lambda **data: workers.control({**self.queue, **data}, self.board)[0]
         self.assertEqual(submit(ticket="bad"), 400)
         self.assertEqual(submit(topic="unknown"), 409)
-        self.assertEqual(submit(action="settings", settings={**workers.DEFAULT, "limit": 6}), 400)
+        self.assertEqual(submit(action="settings", settings={**workers.DEFAULT, "limit": 11}), 400)
         self.assertEqual(submit(), 200)
         self.assertEqual(submit(), 409)
         self.assertEqual(submit(revision=1), 409)

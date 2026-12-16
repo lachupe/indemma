@@ -2586,6 +2586,7 @@ exit west
   to 61040
 exit down
   to 60847
+  exitflag DOOR
 description
 |This space is narrow and cramped with a ragged ceiling some six inches above you
 |forming a small air pocket above the underground stream. While the air is rather

@@ -253,6 +253,13 @@ way is drawn as the wall (its cover) until the character has discovered it; from
 gone and the way shows (a door where MUME has one, its leaf swung by open or shut). "Discovered" is the player's knowledge
 (`found`), keyed the same way as the way's state (section "One key for a way's state").
 
+## Next slice (2026-12-16): the leaf in its doorway, one state from both rooms
+
+From the ticket analysis (<storage>/ticket-analysis-1216/clusters.md class B, 16 reports since 12-08): (a) a leaf's hinge, width and
+height come from the opening and its plane lies in the opening's depth (request f9346ea3, MAPEDIT.1244, FIX.1020, FIX.1095); (b) the
+door seen from both rooms is one state and does not appear or vanish with the viewer's room (MAPEDIT.1412, 1413); (c) a census measures
+leaf-in-opening on every leaf way and reports offsets over 0.1. The swing (b of the analysis) is on fix/794-open-leaf-1216.
+
 ## Handoff / resume
 
 Updated: 2026-12-02 (coordinator)
@@ -309,3 +316,14 @@ beside a faded wall decides whether it should fade instead.
 ## Current work 2026-12-15
 
 The way object merged in `518e82dced` and the fade change followed in `ef87158505`. Check the remaining model door leaf beside a faded wall and the linked room cases.
+
+## Requests of 2026-12-16 held here (verbatim)
+
+The user, install 86c4c606, room Kizdin Crafts:
+
+| Request | Words | Picture |
+| --- | --- | --- |
+| f9346ea307b4804831ae38a85f7b99c1 | "the doors are not in the doorway, but standing a bit outside of it" | <keep>/finds/request-pictures/f9346ea307b4804831ae38a85f7b99c1.webp (a pale arched leaf stands on the floor in front of a dark carved doorway, not in it) |
+| 956ec68d27fd66efa188b347dcf20bd6 | "After double clicking on the highlighted door, it disappeared" | <keep>/finds/request-pictures/956ec68d27fd66efa188b347dcf20bd6.webp (the same doorway after opening: the frame stands empty, no leaf swung open) |
+
+Both are this ticket's class: one object for door, leaf and frame, the leaf hung in its frame and swung by its state.

@@ -60,3 +60,7 @@ Closed/marked by the wide round 2026-12-03: landed dd5718f8d (2026-11-24 hand-of
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): main commit dd5718f8d: FIX.639 hand-off: done, validation, what is open
+
+## Question for the user
+
+Landed and never pictured: is it right when you look at room 60221 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)

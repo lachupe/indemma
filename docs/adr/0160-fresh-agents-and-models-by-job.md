@@ -1,5 +1,5 @@
 # 0160 — Fresh agents and models by job: own session for short context-bound jobs, Sonnet workers for briefed work, Opus or Fable for an outside view
-Status: accepted, revised in part by 0371
+Status: accepted, revised in part by 0371, 0397
 Date: 2026-11-28   Decided by: the user
 Tags: process, agents, skills   Tickets: FEAT.392
 

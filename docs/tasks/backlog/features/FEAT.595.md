@@ -7,9 +7,9 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "cb260b1f9361 2026-12-11"
-stage: "shots"
+asked_user: "2026-12-16 cb260b1f9361 782824379b065a30 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 branch: "feat/offline-wizard"
-stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.595 — Offline characters and the new-character wizard: Play offline makes and lists offline-only characters (may be nameless), with a config step (import or templates)

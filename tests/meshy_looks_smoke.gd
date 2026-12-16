@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 #     stand the dwarven pickaxe, the timbering, the ore and the rack unchanged; anywhere else the plain pick;
 #   - the hearth is the stone hearth model with the built fire (RoomObjectView.build_hearth_fire()) inside its
 #     firebox: one fire of the hearth's kind, over the firebox's floor and under its arch, between its cheeks, behind
-#     its front; and no light of its own (the room's lamp lights the room);
+#     its front; and the one hearth light PropLights gives it (FEAT.610);
 #   - the lamp is one of two posts, the rustic one or the lantern post, at one height; the elven lamp stays the elven
 #     one;
 #   - the archway's pointed frame, where it stands, is as tall as the kind says and not stretched.
@@ -53,13 +53,13 @@ func run() -> void:
 			if kind == "mineworks":
 				check(NatureMeshes.mesh("timbering") in meshes, "and its timbering stays (%s)" % appearance)
 			else:
-				check(not holder.find_children("*", "RoomObjectView", true, false).is_empty(), "and its built rack stays (%s)" % appearance)
+				var rack: String = str((PropNames.kinds()[kind]["pieces"] as Array)[0]["piece"])
+				check(NatureMeshes.mesh(rack) in meshes, "and its rack %s stays (%s)" % [rack, appearance])
 			holder.get_parent().free()
 		check(int(counts[""]) == int(counts["dwarven"]), "%s draws as many pieces in either look: %s" % [kind, str(counts)])
 	check(PropLooks.culture_appearance(PropNames.kinds()["mineworks"], "", "dwarven") == "dwarven"
 		and PropLooks.culture_appearance(PropNames.kinds()["mineworks"], "", "") == "", "a dwarven room's mine works are in the dwarven look")
 
-	# The hearth: the model, and the built fire in its firebox.
 	var hearth: Node3D = stood("hearth", "")
 	var body: MeshInstance3D = null
 	for node: Node in hearth.get_children():
@@ -68,7 +68,7 @@ func run() -> void:
 	check(body != null, "The hearth is the stone hearth model")
 	var fires: Array[Node] = hearth.find_children("Fire", "FireView", true, false)
 	check(fires.size() == 1 and (fires[0] as FireView).kind == "hearth", "with one hearth fire: %d" % fires.size())
-	check(hearth.find_children("*", "Light3D", true, false).is_empty(), "that gives no light of its own")
+	check(hearth.find_children("*", "Light3D", true, false).size() == 1, "that gives one light, PropLights' hearth light")
 	if body != null and fires.size() == 1:
 		var box: AABB = body.transform * body.mesh.get_aabb()
 		check(absf(box.size.y - 1.6) < 0.02 and box.size.x > 1.8 and box.size.x < 2.0, "the model 1.6 tall and about 1.9 wide: %s" % str(box.size))
@@ -76,8 +76,6 @@ func run() -> void:
 		var fire: Node3D = fires[0]
 		var at: Vector3 = NatureMeshes.relative_transform(fire, hearth).origin
 		var size: float = body.scale.y
-		# The firebox as measured in the model (tools' ray casts, 2026-10-07): floor 0.165, arch 0.67, cheeks at
-		# +-0.32, back -0.30, front +0.18, in the model's own units about its middle.
 		check(at.y > 0.165 * size - 0.02 and at.y < 0.67 * size, "the fire over the firebox's floor and under its arch: y %.2f in %.2f..%.2f" % [at.y, 0.165 * size, 0.67 * size])
 		check(absf(at.x) < 0.1 and at.z - body.position.z > -0.30 * size and at.z - body.position.z < 0.18 * size,
 			"between its cheeks, behind its front and before its back: %s" % str(at))
@@ -101,7 +99,6 @@ func run() -> void:
 	check(built.find_children("Fire", "FireView", true, false).size() == 1 and built.get_child_count() > 5, "The built hearth (a furniture door's) keeps its surround and its fire")
 	built.free()
 
-	# The lamp: two posts by the place, one height; the elven one alone.
 	var lamps: Dictionary = {}
 	var posts: Array[String] = ["rustic_lamp_post", "single_lantern_post", "lamp_post_elven"]
 	for i: int in range(40):
@@ -117,7 +114,6 @@ func run() -> void:
 	check(pieces_of(elven, posts) == PackedStringArray(["lamp_post_elven"]), "an elven lamp stays the elven lamp: %s" % str(pieces_of(elven, posts)))
 	elven.get_parent().free()
 
-	# The archway's pointed frame: as tall as the kind, as wide as its own shape makes it.
 	var frame: MeshInstance3D = MapProps.kit_piece({"piece": "mossy_arch_frame_c", "height": 3.4}, null)
 	check(frame != null, "The mossy arch frame is installed")
 	if frame != null:
@@ -694,7 +690,8 @@ func check_downloads_1011() -> void:
 		shelf.get_parent().free()
 	check(timber > 0 and timber < 80, "some shelves of 80 are the timber shelf: %d" % timber)
 	var plain: Node3D = stood("rug", "")
-	check(pieces_of(plain, ["single_carpet_ornate"]).is_empty() and not plain.find_children("*", "RoomObjectView", true, false).is_empty(), "a plain rug is the built rug")
+	var woven: String = str((PropNames.kinds()["rug"]["pieces"] as Array)[0]["piece"])
+	check(pieces_of(plain, ["single_carpet_ornate"]).is_empty() and pieces_of(plain, [woven]).size() == 1, "a plain rug is the kind's plain rug, %s" % woven)
 	plain.get_parent().free()
 	var rich: Node3D = stood("rug", "rich")
 	var carpet: AABB = box_of(rich)

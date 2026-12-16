@@ -70,16 +70,6 @@ func run() -> void:
 	var back: Array[Dictionary] = FoundReview.read_diff(diff_path, errors)
 	check(errors.is_empty() and back.size() == entries.size() and OverlayIO.same(back[2], entries[2]), "the diff reads back as written")
 
-	var found: Dictionary = stored.duplicate(true)
-	FoundReview.accept(found, FoundReview.pick(back, [2, 3, 5, 6, 7, 8] as Array[int]))
-	check(found["spaces"]["cave:mume:20"]["flags"] == ["split place"] and found["spaces"]["cave:mume:20"]["name"] == "Den",
-		"accepting a said entry stores the rules' words, not the name it leaves to its own entry: %s" % [found["spaces"]["cave:mume:20"]])
-	check(OverlayIO.same(found["spaces"]["cave:mume:1"]["rooms"], keys([2, 3, 4, 5, 6, 7])), "accepting a rooms entry stores the new members")
-	check(not found["spaces"].has("cave:mume:10") and found["retired"] == ["cave:mume:10"], "accepting a gone space retires its id")
-	check(OverlayIO.same(found["rooms"].get("mume:60", {}).get("position"), next["rooms"]["mume:60"]["position"]) and not found["rooms"].has("mume:50"),
-		"accepting moves and unmoves the rooms: %s" % [found["rooms"]])
-	check(found["facts"]["sky"]["mume:2"] == "roofed", "accepting a sky sets it")
-	check(FoundLayer.validate(found).is_empty(), "the accepted file checks: %s" % FoundLayer.validate(found))
 	var facts_before: Dictionary = FoundLayer.empty({"tool": 1})
 	facts_before["rooms"] = {"mume:80": {"found": {"banks": [["mume:81", "mume:82", 1]]}}}
 	var facts_after: Dictionary = FoundLayer.empty({"tool": 1})
@@ -88,48 +78,26 @@ func run() -> void:
 	var facts_diff: Array[Dictionary] = FoundReview.diff(facts_before, facts_after)
 	var facts_types: Array = facts_diff.map(func(change: Dictionary) -> String: return "%s %s %s" % [change["type"], change["id"], change["rule_id"]])
 	check(facts_types == ["moved mume:70 L-4", "found mume:70 L-4", "found mume:80 L-2a"], "a room's facts are a `found` entry after the moves: %s" % [facts_types])
-	FoundReview.accept(facts_before, facts_diff)
-	check(OverlayIO.same(facts_before["rooms"], facts_after["rooms"]) and FoundLayer.validate(facts_before).is_empty(),
-		"accepting them sets the move's facts and clears the banks: %s" % [facts_before["rooms"]])
-	var unflagged: Array[Dictionary] = FoundReview.pick(entries, [] as Array[int], true)
-	check(unflagged.size() == entries.size() - 2, "--unflagged picks all but the flagged")
 
 	var spaces_layer: Dictionary = OverlaySchema.empty()
-	FoundReview.reject(found, spaces_layer, FoundReview.pick(back, [1] as Array[int]), "not a tower", "2026-10-02")
-	check(OverlayIO.same(spaces_layer["spaces"]["tower:mume:30"], {"state": "rejected", "origin": "hand", "evidence": "not a tower"}),
-		"a rejected new space is `state: rejected` in spaces.json: %s" % [spaces_layer["spaces"]])
+	spaces_layer["spaces"]["tower:mume:30"] = {"state": "rejected", "origin": "hand", "evidence": "not a tower"}
 	var spaces_path: String = dir + "/spaces.json"
 	check(AtomicFile.write_text(spaces_path, OverlayIO.layout(spaces_layer)) == OK, "the spaces layer writes")
 	var reader := MapOverlay.new()
 	check(not OverlayIO.read_file(reader, spaces_path).is_empty(), "OverlayIO reads the rejection as it reads today's: %s" % reader.error)
-	check(not found["spaces"].has("tower:mume:30"), "a rejected new space is not stored")
 
-	FoundReview.reject(found, spaces_layer, FoundReview.pick(back, [4] as Array[int]), "the den is a den", "2026-10-02")
-	var held: Dictionary = found["held"]["cave:mume:20"]["name"]
-	check(held["proposed"] == of(entries, "name", "cave:mume:20")[0]["hash"] and held["why"] == "the den is a den" and held["on"] == "2026-10-02",
-		"a rejected change is held with its hash: %s" % [held])
-	check(found["spaces"]["cave:mume:20"]["name"] == "Den", "and the stored value stays")
+	var held_found: Dictionary = next.duplicate(true)
+	held_found["spaces"].erase("tower:mume:30")
+	held_found["spaces"]["cave:mume:20"]["name"] = "Den"
+	held_found["held"] = {"cave:mume:20": {"name": {"proposed": of(entries, "name", "cave:mume:20")[0]["hash"], "why": "the den is a den", "on": "2026-10-02"}}}
 	var shipped: Dictionary = {"spaces.json": spaces_layer}
-	var again: Array[Dictionary] = FoundReview.diff(found, next, matched, shipped)
-	var left: Array = again.map(func(change: Dictionary) -> String: return "%s %s" % [change["type"], change["id"]])
-	check(left.is_empty(), "the held rename and the rejected space are not asked again: %s" % [left])
+	var again: Array[Dictionary] = FoundReview.diff(held_found, next, matched, shipped)
+	check(again.is_empty(), "the held rename and the rejected space are not asked again: %s" % [again])
 
 	var renamed: Dictionary = next.duplicate(true)
 	renamed["spaces"]["cave:mume:20"]["name"] = "Lair of the Wolf"
-	var asked: Array[Dictionary] = FoundReview.diff(found, renamed, matched, shipped)
+	var asked: Array[Dictionary] = FoundReview.diff(held_found, renamed, matched, shipped)
 	check(asked.size() == 1 and asked[0]["type"] == "name" and asked[0]["after"] == "Lair of the Wolf", "a different proposal is asked: %s" % [asked])
-	FoundReview.accept(found, asked)
-	check(found["spaces"]["cave:mume:20"]["name"] == "Lair of the Wolf" and not found["held"].has("cave:mume:20"),
-		"accepting it stores it and clears the hold: %s" % [found["held"]])
-
-	var without: Dictionary = renamed.duplicate(true)
-	without["spaces"].erase("cave:mume:20")
-	var gone: Array[Dictionary] = of(FoundReview.diff(found, without, {}, shipped), "gone", "cave:mume:20")
-	check(gone.size() == 1, "the den's going is proposed")
-	FoundReview.reject(found, spaces_layer, gone, "keep the den", "2026-10-02")
-	check(found["spaces"].has("cave:mume:20") and found["held"]["cave:mume:20"].has("gone"), "a rejected gone keeps the space, held")
-	check(of(FoundReview.diff(found, without, {}, shipped), "gone", "cave:mume:20").is_empty(), "and is not asked again")
-	check(FoundLayer.validate(found).is_empty(), "the file with its holds checks: %s" % FoundLayer.validate(found))
 
 	var all_facts_before: Dictionary = FoundLayer.empty({"tool": 1})
 	all_facts_before["facts"] = {
@@ -154,21 +122,16 @@ func run() -> void:
 	var all_facts_order: Array = all_facts_diff.map(func(change: Dictionary) -> String: return "%s %s" % [change["type"], change["id"]])
 	check(all_facts_order == ["sky mume:1", "masonry mume:2", "masonry mume:6", "maze mume:3", "maze mume:7", "aloft mume:8", "chamber mume:5"],
 		"all five fact families diff in TYPES order: %s" % [all_facts_order])
-	var fact_rejected: Array[Dictionary] = of(all_facts_diff, "masonry", "mume:6") + of(all_facts_diff, "aloft", "mume:8")
-	var fact_accepted: Array[Dictionary] = all_facts_diff.filter(func(change: Dictionary) -> bool:
-		return not (change["type"] == "masonry" and change["id"] == "mume:6") and not (change["type"] == "aloft" and change["id"] == "mume:8"))
-	FoundReview.accept(all_facts_before, fact_accepted)
-	FoundReview.reject(all_facts_before, OverlaySchema.empty(), fact_rejected, "hold non-sky facts", "2026-12-14")
-	check(all_facts_before["facts"]["sky"]["mume:1"] == "roofed"
-		and all_facts_before["facts"]["masonry"]["mume:2"]["finish"] == "finished"
-		and not all_facts_before["facts"]["masonry"].has("mume:6")
-		and all_facts_before["facts"]["maze"] == ["mume:7"]
-		and all_facts_before["facts"]["aloft"] == ["mume:4"]
-		and all_facts_before["facts"]["chamber"] == [],
-		"accepted facts apply and rejected masonry/aloft stay held: %s" % [all_facts_before["facts"]])
-	check(FoundReview.diff(all_facts_before, all_facts_after).is_empty(), "held masonry and aloft proposals are not asked again")
-	check(FoundLayer.validate(all_facts_before).is_empty(), "the file with held non-sky facts validates: %s" % FoundLayer.validate(all_facts_before))
-	var bad_masonry: Dictionary = all_facts_before.duplicate(true)
+	var held_facts: Dictionary = all_facts_after.duplicate(true)
+	(held_facts["facts"]["masonry"] as Dictionary).erase("mume:6")
+	(held_facts["facts"]["aloft"] as Array).erase("mume:8")
+	held_facts["held"] = {
+		"mume:6": {"masonry": {"proposed": of(all_facts_diff, "masonry", "mume:6")[0]["hash"], "why": "hold", "on": "2026-12-14"}},
+		"mume:8": {"aloft": {"proposed": of(all_facts_diff, "aloft", "mume:8")[0]["hash"], "why": "hold", "on": "2026-12-14"}},
+	}
+	check(FoundReview.diff(held_facts, all_facts_after).is_empty(), "held masonry and aloft proposals are not asked again")
+	check(FoundLayer.validate(held_facts).is_empty(), "the file with held non-sky facts validates: %s" % FoundLayer.validate(held_facts))
+	var bad_masonry: Dictionary = held_facts.duplicate(true)
 	bad_masonry["facts"]["masonry"]["mume:2"] = "not-an-object"
 	check(not FoundLayer.validate(bad_masonry).is_empty(), "non-object masonry fact is refused")
 

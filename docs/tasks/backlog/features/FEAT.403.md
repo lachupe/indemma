@@ -58,3 +58,7 @@ Implemented: guide matches the panel (no pointer selector, wheel 15 degrees, Shi
 Validation: tests/editor_kind_search_smoke.gd green; off-screen pictures before/after in storage/feat403/ (tools/hud_capture.gd --props-editor); quick_gate at the pushed head. No bake.
 Next action: verify the pictures, then land
 Blockers / unverified: none; tooltips are not pictured (a hover cannot be made off-screen), their text is printed by the capture
+
+## Question for the user
+
+Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")

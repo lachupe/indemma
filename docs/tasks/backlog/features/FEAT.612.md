@@ -7,9 +7,9 @@ area: "presentation/towns"
 renamed_from: []
 owner: "unassigned"
 landed: "0c6dbdc05709 2026-12-14"
-stage: "shots"
+asked_user: "2026-12-16 0c6dbdc05709 07739294fc08fae1 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
+stage: "user"
 branch: "feat/visuals-612-4c-props"
-stage_note: "landed 2026-12-14; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.612 — Visuals 4: Bree architectural silhouettes, hero props, curbs and wall-base grounding
@@ -37,6 +37,13 @@ Fact and owner: `rooms.town_kit` (`src/runtime/rooms/town_kit.gd`).
 ## Decisions and evidence
 
 - 2026-12-13: Filed as slice 4 of `docs/plan/visuals-track.md`.
+
+## TownFacades removed (2026-12-16, branch fix/793-no-facade-layer-1216, ADR 0402)
+
+The user on MAPEDIT.1453 (5584): "Wtf is with this bree addition to the walls everywhere now? This does not work!" TownFacades laid a
+second course (plinth, plaster, timber, gable, slate, chimney) on 420 sides of 269 rooms map-wide by runtime word tests, never by the
+side's owner (cause study <storage>/ticket-analysis-1216/double-walls-causes.md). Deleted with its upper and gable windows in RoomWindows
+and its facts row; RoomWindows keeps its ground-floor windows. The Bree upper storey comes back as FEAT.633's finish of the owning wall.
 
 ## Handoff / resume
 

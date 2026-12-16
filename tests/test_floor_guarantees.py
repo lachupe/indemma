@@ -21,7 +21,7 @@ os.environ.setdefault("PYTHONHASHSEED", "0")
 from bake.tools import verify  # noqa: E402
 
 HEIGHTS = os.path.join(ROOT, "data", "world", "heights.json")
-KINDS = {"fall", "hill_face", "canyon_wall", "sea_cliff", "hand_drop", "hand_face_line", "kept_step"}
+KINDS = {"fall", "hill_face", "canyon_wall", "sea_cliff", "hand_drop", "hand_face_line", "kept_step", "flow"}
 
 
 class ReadBack(unittest.TestCase):
@@ -34,13 +34,14 @@ class ReadBack(unittest.TestCase):
                                         ["kept_step", "1", "3", 1.0],           # 1.0 apart: held
                                         ["kept_step", "3", "4", 4.6],           # 6.0 apart: broken
                                         ["hill_face", "2", "5", 3.0],           # a fixed floor is a floor
+                                        ["flow", "4", "3", 0.0],                # a river rising 6.0 downstream: broken
                                         ["fall", "1", "99", 1.0]]}}             # a room the bake wrote no floor for: not read
         with tempfile.TemporaryDirectory() as folder:
             with open(os.path.join(folder, "heights.json"), "w") as handle:
                 json.dump(doc, handle)
             got = verify.guarantee_faults(folder)
         self.assertEqual({k: (held, len(broken)) for k, (held, broken) in got.items()},
-                         {"fall": (0, 1), "hand_face_line": (1, 0), "hill_face": (1, 0), "kept_step": (1, 1)})
+                         {"fall": (0, 1), "flow": (0, 1), "hand_face_line": (1, 0), "hill_face": (1, 0), "kept_step": (1, 1)})
         self.assertIn("3-4", got["fall"][1][0])
 
     def test_a_bake_without_guarantees_reads_nothing(self):

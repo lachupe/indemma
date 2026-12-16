@@ -99,3 +99,7 @@ Live checks (user): in a Bree or Fornost shop Offer a thing and tell the keeper'
 from the menu and a stack on Sell; whether the deal and the inventory update.
 Proposed TODO / changelog text: FEAT.32 Offer and Sell for carried things in shops, from the inventory and the shop
 window.
+
+## Question for the user
+
+Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")

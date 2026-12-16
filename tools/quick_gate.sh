@@ -131,7 +131,6 @@ hang_lines() {
   return 0
 }
 waits_for_bake() {
-  [[ "$1" == tests.test_props_layer_fresh ]] && return 0
   reads_world "$1" || return 1
   [[ -n "$needs_bake" ]]
 }
@@ -395,7 +394,7 @@ if (( status == 1 && godot_code != 0 && godot_code != 75 )); then
   grep -h -A 1 -E 'SCRIPT ERROR|does not compile' "$out/tests/scripts_compile_smoke.log" 2>/dev/null | head -n 20 | sed 's/^/quick_gate:   /'
 fi
 if (( status == 0 && ${#bake_reds[@]} )); then
-  echo "quick_gate: NEEDS BAKE: ${#bake_reds[@]} check(s) of the baked world are red and wait for the package's bake (${bake_reds[*]}); ${needs_bake:-the props layer is stale}"
+  echo "quick_gate: NEEDS BAKE: ${#bake_reds[@]} check(s) of the baked world are red and wait for the package's bake (${bake_reds[*]}); ${needs_bake}"
 fi
 echo "quick_gate: ${verdict[1]}; logs in $out" | tee "$out/gate.line"
 python3 tools/gate_json.py gate "$out" --status="$status" --wall="$wall" --kind="$plan_kind" --tests-line="$tests_line" \

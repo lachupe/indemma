@@ -1,15 +1,12 @@
 ---
 id: "PERF.116"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "879ab39480f5 2026-12-15"
-stage: "shots"
-branch: "perf/play-delays"
-stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # PERF.116 — Show recent command and output delays alongside frame and streaming activity in play
@@ -40,3 +37,6 @@ diagnostic. No live session or performance tour requested for this change.
 Updated 2026-12-15 CET. The headless delay smoke passed 26 checks including interval rollover,
 privacy, unknown threats and backlog. Real GPU presentation, HUD fit and live traffic remain
 unverified. Read docs/current/performance.md for the trace fields and limits.
+
+### Closed 2026-12-16
+The user, 2026-12-16: "Close all perf tickets, no images really possible." Landed and waiting for verification; closed on that word.
