@@ -139,11 +139,9 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
 - **tickets**: map edits, fixes, features and perf tickets by pipeline stage; *Open* counts only records with status `open` and no stage, *Set aside* (terminal `aside`) the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
   `package` means gated, `user` awaits acceptance, and `closed` includes proven and superseded records.
 - **machines**: each machine's last snapshot (its place, memory, disk, the running package, the queue, the recorded jobs).
-- **landings and queue**: three parts, in this order (the user, 2026-12-10: "first waiting then in progress and then
-  landed"). *In progress*: each recorded job running now (a package is its `package-NAME`
-  job), longest first, with how long it runs. *Waiting*: jobs waiting in the machine's job queue (`job.sh --when-free`),
-  queued packages (`landing-queue.txt`, with the `queue` event that put them there) and actionable coordinator requests
-  (`PLEASE LAND branch @ SHA`) for current unmerged tips still outside the queue or package, longest first, with how long they wait. *Landed* shows the last five distinct commits,
+- **Landings and queue** shows *Waiting* for finished handovers until package pickup, longest first.
+  *In progress* shows running jobs and their elapsed times. *Job queue* lists queued packages and
+  machine jobs waiting for capacity separately. *Landed* shows the last five distinct commits,
   newest first. A package's `LANDED` event supplies its branches and excludes dropped branches. Entries show the
   session, tickets and track when recorded, and the kind from the command (`bake`: release and preview
   or props bakes; `landing`: land_package, land.sh or a hand-over; `tests`: quick_gate, run_all, unittest; `screenshots`: capture,
@@ -492,7 +490,7 @@ The scheduler reserves all configured slots for exclusive imports. Python bake s
 A package reports its last confirmed step from the package logs. Passing the Godot checks can leave
 Python checks running. The package command allows a bake when needed and does not prove one ran.
 A successful handover check alone never creates a landing request. Use `say --request --to=coordinator` with
-`PLEASE LAND branch @ SHA`. Blocked, superseded and completed requests leave Waiting. Acknowledgement keeps them there.
+`PLEASE LAND branch @ SHA` or `LAND PLEASE branch @ SHA` for the current pushed revision. Blocked, superseded and completed requests leave Waiting. Acknowledgement keeps them there.
 An open slot can still have a queue because of memory limits or package priority. Waits are time already
 spent in line. Expand Background services for idle queue watchers and status listeners. A package and its
 launcher appear as one job.

@@ -882,6 +882,10 @@ def branch_activity(board, now):
     out = ['<section id="branch-activity"><h2>Branch activity</h2>',
            '<p class="dim">Unmerged tips on origin and the board host. Activity comes from commits and board events. '
            'Quiet branches can be on hold. Only explicit landing requests enter Waiting.</p>']
+    for machine in board["machines"]:
+        if status_board.live_machine(machine, now) and machine.get("worktrees_at"):
+            age = status_board.relative(status_store.moment(machine["worktrees_at"]), now)
+            out.append(f'<p class="dim">{e(machine["machine"])} · tracked edits checked {e(age)}</p>')
     hours = status_board.SILENT_HOURS
     for group, label in (("recent", f"Active in the last {hours} hours"), ("quiet", f"Quiet for {hours}+ hours"),
                          ("edits", "Worktrees with tracked edits")):
@@ -904,7 +908,11 @@ def branch_activity(board, now):
 def glass(board: dict, now: datetime.datetime) -> str:
     found = status_board.queue(board, now)
     out = ['<section id="landing"><div class="section-head"><h2>Landings and queue</h2></div>']
+    out.append('<p class="dim">Waiting lists finished handovers for testing and landing. Once a package starts, '
+               'follow it in progress. Compute waits appear in the job queue.</p>')
     for part, entries in found.items():
+        if part == "job queue" and not entries:
+            continue
         out.append(f'<div class="queue-group"><h3>{e(part)} <span class="dim">· {len(entries)}</span></h3>')
         if entries:
             out.append(f'<div class="table-wrap"><table class="queue-table" aria-label="{e(part)}"><tbody>')
@@ -922,8 +930,8 @@ def glass(board: dict, now: datetime.datetime) -> str:
             when = status_board.span(one["hours"])
             if part == "landed":
                 when += " ago"
-            elif part == "waiting":
-                when = "Waiting " + duration(one["hours"] * 3600)
+            elif part in ("waiting", "job queue"):
+                when = ("Waiting " if part == "waiting" else "Queued ") + duration(one["hours"] * 3600)
             else:
                 when = "Running " + duration(one["hours"] * 3600)
                 if one.get("wait_seconds"):

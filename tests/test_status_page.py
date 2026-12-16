@@ -590,7 +590,8 @@ class Drawn(unittest.TestCase):
         full = {**board(), "events": events, "branches": branches, "machines": machines}
         found = status_board.queue(full, NOW)
         self.assertEqual(([i["what"] for i in found["in progress"]], [i["what"] for i in found["waiting"]]),
-                         (["gate-a: quick_gate"], ["handed over fix/a @ aaaaaaaaaa", "queued package q fix/c"]))
+                         (["gate-a: quick_gate"], ["handed over fix/a @ aaaaaaaaaa"]))
+        self.assertEqual([i["what"] for i in found["job queue"]], ["queued package q fix/c"])
         text = status_page.page(full, NOW)
         for expected in ("tests · Caves", "queued package q fix/c", "landing · Caves", "memory low", "Sessions: 1 open, 1 working", "1 of 2 slots, 3 waiting for one",
                          "<b>screenshots</b> mume3d-caves", "<b>job</b> gate-a",

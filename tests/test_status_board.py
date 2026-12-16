@@ -263,6 +263,19 @@ class Queue(unittest.TestCase):
         active = waiting(request, event("ack", 2, of=["r"]), event("message_state", 1, of="r", state="working"))
         self.assertEqual([(i["what"], i["hours"], i["tickets"]) for i in active], [("handed over docs/a @ aaaaaaaaaa", 3, ["FIX.1"])])
 
+    def test_queued_package_preserves_handover_until_pickup(self):
+        request = event("message", 3, id="r", request=True, to="coordinator",
+                        text="LAND PLEASE: docs/a @ aaaaaaaaaa and PLEASE LAND docs/b @ aaaaaaaaaa")
+        queued = event("queue", 2, package="p", branches=["docs/a"])
+        data = dict(self.board([request, queued], []), branches=[branch(name, 10) for name in ("docs/a", "docs/b", "other")])
+        data["machines"][0]["queue"] = ["p docs/a"]
+        found = status_board.queue(data, NOW)
+        self.assertEqual(len(found["job queue"]), 1)
+        self.assertEqual([r["what"] for r in found["waiting"]],
+                         ["handed over docs/a @ aaaaaaaaaa", "handed over docs/b @ aaaaaaaaaa"])
+        data["events"].append(event("package", 1, package="p", branches=["docs/a"], step="STARTED"))
+        self.assertEqual(len(status_board.queue(data, NOW)["waiting"]), 1)
+
     def test_finished_slot_runs_remain_visible_between_samples(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
@@ -281,13 +294,14 @@ class Queue(unittest.TestCase):
                 {"name": "b", "minutes": 50, "what": "tools/run_all.sh"},
                 {"name": "c", "minutes": 9, "what": "tools/land_package.sh p", "branch": "fix/FIX.2-y", "waiting": True}]
         found = status_board.queue(self.board([], jobs), NOW)
-        self.assertEqual(list(found), ["waiting", "in progress", "landed"])
+        self.assertEqual(list(found), ["waiting", "in progress", "landed", "job queue"])
         self.assertEqual([i["what"].split(":")[0] for i in found["in progress"]], ["b", "a"])
         first, second = found["in progress"]
         self.assertEqual((first["session"], first["track"], first["tickets"]), ("unknown", "unknown", []))
         self.assertEqual((second["session"], second["kind"], second["tickets"], second["track"], second["about"]),
                          ("Caves", "tests", ["FIX.1"], "Stabilize", "a title"))
-        self.assertEqual([(i["kind"], i["track"]) for i in found["waiting"]], [("landing", "bake track")])
+        self.assertEqual(found["waiting"], [])
+        self.assertEqual([(i["kind"], i["track"]) for i in found["job queue"]], [("landing", "bake track")])
 
     def test_package_launcher_uses_command_identity_and_confirmed_gate_phase(self):
         with tempfile.TemporaryDirectory() as tmp:

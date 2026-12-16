@@ -423,7 +423,7 @@ def silent_branches(branches: list[dict], found: dict[str, dict], now: datetime.
     return sorted(silent, key=lambda b: b["hours"]), forgotten
 
 
-LAND_REQUEST = re.compile(r"\bPLEASE\s+LAND\s+([^\s@]+)\s*@\s*([0-9a-f]{7,40})\b", re.I)
+LAND_REQUEST = re.compile(r"\b(?:PLEASE\s+LAND|LAND\s+PLEASE)\b[ :,-]+([^\s@]+)\s*@\s*([0-9a-f]{7,40})\b", re.I)
 
 
 def landing_requests(board: dict, found: dict):
@@ -432,16 +432,16 @@ def landing_requests(board: dict, found: dict):
     tips = {branch["name"]: branch for branch in board["branches"]}
     requests = {}
     for entry in status_messages.Messages(board["events"]).entries:
-        if not entry.get("request") or status_messages.recipient(entry) not in routes:
+        if not entry.get("request") or status_messages.recipient(entry).casefold() not in routes:
             continue
-        match = LAND_REQUEST.search(entry.get("text", ""))
-        if match and (branch := tips.get(match[1])) and branch["sha"].startswith(match[2].lower()):
-            requests[match[1]] = entry
+        for match in LAND_REQUEST.finditer(entry.get("text", "")):
+            if (branch := tips.get(match[1])) and branch["sha"].startswith(match[2].lower()):
+                requests[match[1]] = entry
     for name, request in requests.items():
         if request.get("resolution", {}).get("state", "pending") not in ("pending", "working"):
             continue
         history = found.get(name, {})
-        if any(history.get(kind, {}).get("at", "") >= request["at"] for kind in ("queue", "package", "landed")):
+        if any(history.get(kind, {}).get("at", "") >= request["at"] for kind in ("package", "landed")):
             continue
         yield tips[name], request
 
@@ -449,6 +449,8 @@ def landing_requests(board: dict, found: dict):
 def ready_not_taken(board: dict, found: dict, now: datetime.datetime, hours: float = READY_HOURS) -> list[dict]:
     waiting = []
     for branch, ready in landing_requests(board, found):
+        if found.get(branch["name"], {}).get("queue", {}).get("at", "") >= ready["at"]:
+            continue
         age = age_hours(now, status_store.moment(ready["at"]).timestamp())
         if age > hours:
             waiting.append({**branch, "hours": age, "by": status_messages.sender_of(ready)})
@@ -770,7 +772,7 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
                 "track": next((tracked[t] for t in tickets if t in tracked), "unknown" if not tickets else "none"),
                 "about": next((titles[t] for t in tickets if titles.get(t)), "")}
 
-    running, waiting = [], []
+    running, waiting, jobs = [], [], []
     for machine in board["machines"]:
         if not live_machine(machine, now):
             continue
@@ -791,11 +793,11 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
                     one["hours"] = job.get("run_seconds", 0) / 3600 + late
                 else:
                     one["hours"] = job["wait_seconds"] / 3600 + late
-            (waiting if job.get("waiting") else running).append(one)
+            (jobs if job.get("waiting") else running).append(one)
         for line in machine.get("queue", []):
             said = queued.get(line.split()[0])
             branches = (said.get("branches") or []) if said else line.split()[1:]
-            waiting.append(item("landing", who(said, names), tickets_of(found, branches),
+            jobs.append(item("landing", who(said, names), tickets_of(found, branches),
                                 age_hours(now, status_store.moment(said["at"]).timestamp()) if said else late, f"queued package {line}",
                                 machine["machine"]))
     for branch, ready in landing_requests(board, found):
@@ -811,7 +813,7 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
                            event.get("machine", "")))
         landed[-1]["session_id"] = event.get("session", "")
     return {"waiting": sorted(waiting, key=lambda i: -i["hours"]), "in progress": sorted(running, key=lambda i: -i["hours"]),
-            "landed": landed}
+            "landed": landed, "job queue": sorted(jobs, key=lambda i: -i["hours"])}
 
 
 def queue_line(one: dict) -> str:
