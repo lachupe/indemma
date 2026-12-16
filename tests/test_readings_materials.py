@@ -237,6 +237,23 @@ class Plan(unittest.TestCase):
         self.assertNotIn('floor', rooms.get('k:3', {}).get('materials', {}))
         self.assertNotIn('floor', rooms.get('k:4', {}).get('materials', {}))
 
+    def test_a_timber_building_without_a_stated_floor_lays_planks(self):
+        timber = [('built', 'walls_inside', 'timber', 'stated', 'oak panels')]
+        stone = [('built', 'walls_inside', 'brick', 'stated', 'brick walls')]
+        flags = [('built', 'floor_material', 'flagstones', 'stated', 'a floor of flagstones')]
+        mm = {1: room([2]), 2: room([1, 3]), 3: room([2]), 4: room([5], area='stone'), 5: room([4, 6], area='stone'),
+              6: room([5], area='stone'), 7: room([], area='own')}
+        rooms, _ = self.run_plan(mm, {
+            1: reading(timber, ground=('x', 'guess')), 2: reading(ground=('x', 'guess')),
+            3: reading(timber, ground=('x', 'guess')), 7: reading(timber + flags, ground=('x', 'guess')),
+            4: reading(stone, ground=('x', 'guess')), 5: reading(ground=('x', 'guess')), 6: reading(ground=('x', 'guess'))})
+        self.assertEqual(rooms['k:1']['materials']['floor'], 'planks')
+        self.assertEqual(rooms['k:2']['materials']['floor'], 'planks')
+        self.assertEqual(rooms['k:3']['materials']['floor'], 'planks')
+        self.assertEqual(rooms['k:7']['materials']['floor'], 'flagstones')
+        for key in ('k:4', 'k:5', 'k:6'):
+            self.assertNotIn('floor', rooms[key]['materials'])
+
     def test_building_fill_without_an_area(self):
         """FIX.653: a room with no area (found since the areas were drawn: A Cozy Bedroom behind a hidden door) is of its
         neighbours' area and takes its building's walls; it never carries walls between two named areas."""

@@ -171,8 +171,10 @@
   },
   "mm:102650": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as A Stuffed Food Storage, 1 step away, oak shelves on all four walls: \"Oak shelves line all four walls\"",
+    "evidence": "reading (Y.21): walls timber (building) as A Stuffed Food Storage, 1 step away, oak shelves on all four walls: \"Oak shelves line all four walls\"; floor planks (implied) a timber building (walls timber (building) as A Stuffed Food Storage, 1 step away, oak shelves on all four walls: \"Oak shelves line all four walls\")",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -192,8 +194,10 @@
   },
   "mm:102652": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) oak shelves on all four walls: \"Oak shelves line all four walls\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) oak shelves on all four walls: \"Oak shelves line all four walls\"; floor planks (implied) a timber building (walls timber (stated) oak shelves on all four walls: \"Oak shelves line all four walls\"); roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -444,8 +448,10 @@
   },
   "mm:102809": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Guard House, 1 step away, rotten timber between stone walls: \"The wooden walls of this\"; defiled (stated) \"graffiti painted in blood on\"",
+    "evidence": "reading (Y.21): walls timber (building) as Guard House, 1 step away, rotten timber between stone walls: \"The wooden walls of this\"; floor planks (implied) a timber building (walls timber (building) as Guard House, 1 step away, rotten timber between stone walls: \"The wooden walls of this\"); defiled (stated) \"graffiti painted in blood on\"",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "state": "stated",
      "walls": "building"
     },
@@ -647,9 +653,11 @@
   "mm:103176": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls timber (building) as Private Hallway, 1 step away, fragrant wood panelling: \"fragrant woods that panel\"; built by elven (stated) \"art objects of elvish\"",
+    "evidence": "reading (Y.21): walls timber (building) as Private Hallway, 1 step away, fragrant wood panelling: \"fragrant woods that panel\"; floor planks (implied) a timber building (walls timber (building) as Private Hallway, 1 step away, fragrant wood panelling: \"fragrant woods that panel\"); built by elven (stated) \"art objects of elvish\"",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -688,9 +696,11 @@
   "mm:103424": {
    "materials": {
     "culture": "silvan",
-    "evidence": "reading (Y.21): walls timber (stated) oak wood: \"Perfectly carved branches of wood make\"; built by silvan (implied) \"a camp house of\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) oak wood: \"Perfectly carved branches of wood make\"; floor planks (implied) a timber building (walls timber (stated) oak wood: \"Perfectly carved branches of wood make\"); built by silvan (implied) \"a camp house of\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -733,8 +743,10 @@
   },
   "mm:104157": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) soft polished oak, no windows: \"soft, polished oak\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) soft polished oak, no windows: \"soft, polished oak\"; floor planks (implied) a timber building (walls timber (stated) soft polished oak, no windows: \"soft, polished oak\"); roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -1965,8 +1977,10 @@
   },
   "mm:116467": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) lightly stained timber: \"Lightly stained timber forms\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) lightly stained timber: \"Lightly stained timber forms\"; floor planks (implied) a timber building (walls timber (stated) lightly stained timber: \"Lightly stained timber forms\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -1985,8 +1999,10 @@
   },
   "mm:116489": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) \"polished brown oak\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) \"polished brown oak\"; floor planks (implied) a timber building (walls timber (stated) \"polished brown oak\"); roof stone (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -2117,8 +2133,10 @@
   },
   "mm:117319": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"heavy wooden beams\"; neglected (stated) \"not to have been well-maintained\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"heavy wooden beams\"; floor planks (implied) a timber building (walls timber (stated) timber: \"heavy wooden beams\"); neglected (stated) \"not to have been well-maintained\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "state": "stated",
      "walls": "stated"
@@ -2332,8 +2350,10 @@
   },
   "mm:119421": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) pine and cedar: \"cottage made of pine and cedar\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) pine and cedar: \"cottage made of pine and cedar\"; floor planks (implied) a timber building (walls timber (stated) pine and cedar: \"cottage made of pine and cedar\"); roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -2486,8 +2506,10 @@
   },
   "mm:119479": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"The wooden walls have been\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"The wooden walls have been\"; floor planks (implied) a timber building (walls timber (stated) timber: \"The wooden walls have been\"); roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -4174,8 +4196,10 @@
   },
   "mm:120180": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) weathered timber: \"weathered timber walls\"; worn (stated) \"weathered timber walls\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) weathered timber: \"weathered timber walls\"; floor planks (implied) a timber building (walls timber (stated) weathered timber: \"weathered timber walls\"); worn (stated) \"weathered timber walls\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "state": "stated",
      "walls": "stated"
@@ -6205,8 +6229,10 @@
   },
   "mm:3131": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) light brown wood panelling that seems to glow: \"walls are paneled with a very\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) light brown wood panelling that seems to glow: \"walls are paneled with a very\"; floor planks (implied) a timber building (walls timber (stated) light brown wood panelling that seems to glow: \"walls are paneled with a very\"); roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -7055,8 +7081,10 @@
   },
   "mm:6169": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as At a Caravanserai, 3 steps away, \"lining the walls are oaken panels limned\"",
+    "evidence": "reading (Y.21): walls timber (building) as At a Caravanserai, 3 steps away, \"lining the walls are oaken panels limned\"; floor planks (implied) a timber building (walls timber (building) as At a Caravanserai, 3 steps away, \"lining the walls are oaken panels limned\")",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -7889,8 +7917,10 @@
   },
   "mm:98948": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as A Simple Livingroom, 3 steps away, timber: \"colour of the wood that was\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (building) as A Simple Livingroom, 3 steps away, timber: \"colour of the wood that was\"; floor planks (implied) a timber building (walls timber (building) as A Simple Livingroom, 3 steps away, timber: \"colour of the wood that was\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "building"
     },
@@ -8113,8 +8143,10 @@
   },
   "mume:10020939": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"this wooden structure is nothing but\"; worn (implied) \"Tools, most of them related\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"this wooden structure is nothing but\"; floor planks (implied) a timber building (walls timber (stated) timber: \"this wooden structure is nothing but\"); worn (implied) \"Tools, most of them related\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "implied",
      "walls": "stated"
@@ -9515,9 +9547,11 @@
   "mume:10166670": {
    "materials": {
     "culture": "orcish",
-    "evidence": "reading (Y.21): walls timber (building) as Sleeping Quarters, 1 step away, dark timber: \"made of dark wood,\"; built by orcish (implied) \"badly torn, and have some\"; neglected (stated) \"badly torn, and have some\"; roof timber (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls timber (building) as Sleeping Quarters, 1 step away, dark timber: \"made of dark wood,\"; floor planks (implied) a timber building (walls timber (building) as Sleeping Quarters, 1 step away, dark timber: \"made of dark wood,\"); built by orcish (implied) \"badly torn, and have some\"; neglected (stated) \"badly torn, and have some\"; roof timber (building, the rooms of its building)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "building",
      "state": "stated",
      "walls": "building"
@@ -9881,8 +9915,10 @@
   },
   "mume:10213067": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"made of wooden\\nbeams\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"made of wooden\\nbeams\"; floor planks (implied) a timber building (walls timber (stated) timber: \"made of wooden\\nbeams\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -10317,8 +10353,10 @@
   },
   "mume:10262810": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Dome-shaped Passage, 3 steps away, parallel planks of teak and fir: \"made from teak and fir\"",
+    "evidence": "reading (Y.21): walls timber (building) as Dome-shaped Passage, 3 steps away, parallel planks of teak and fir: \"made from teak and fir\"; floor planks (implied) a timber building (walls timber (building) as Dome-shaped Passage, 3 steps away, parallel planks of teak and fir: \"made from teak and fir\")",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -13042,9 +13080,11 @@
   "mume:10590972": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (building) as Old Cellar, 2 steps away, loose planks: \"the loose planks on the\"; built by mannish (implied) \"the inner sanctum of the\"",
+    "evidence": "reading (Y.21): walls timber (building) as Old Cellar, 2 steps away, loose planks: \"the loose planks on the\"; floor planks (implied) a timber building (walls timber (building) as Old Cellar, 2 steps away, loose planks: \"the loose planks on the\"); built by mannish (implied) \"the inner sanctum of the\"",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -14108,9 +14148,11 @@
   "mume:10730787": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls timber (stated) oak: \"walls crafted of oak\"; built by elven (implied) \"Giant arched windows\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) oak: \"walls crafted of oak\"; floor planks (implied) a timber building (walls timber (stated) oak: \"walls crafted of oak\"); built by elven (implied) \"Giant arched windows\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -17457,9 +17499,11 @@
   "mume:11118874": {
    "materials": {
     "culture": "dunlending",
-    "evidence": "reading (Y.21): walls timber (stated) rough logs and hide: \"roughly cut wooden logs\"; built by dunlending (stated) \"The Dunlendings, being by nature\"; neglected (stated) \"Judging by the filthy stalls\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) rough logs and hide: \"roughly cut wooden logs\"; floor planks (implied) a timber building (walls timber (stated) rough logs and hide: \"roughly cut wooden logs\"); built by dunlending (stated) \"The Dunlendings, being by nature\"; neglected (stated) \"Judging by the filthy stalls\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -18006,9 +18050,11 @@
   "mume:11188162": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"made of wood and decorated\"; built by mannish (lore) \"src:LotR I.11\"; worn (implied) \"long-forgotten creatures\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"made of wood and decorated\"; floor planks (implied) a timber building (walls timber (stated) timber: \"made of wood and decorated\"); built by mannish (lore) \"src:LotR I.11\"; worn (implied) \"long-forgotten creatures\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "lore",
+     "floor": "implied",
      "roof": "implied",
      "state": "implied",
      "walls": "stated"
@@ -18020,8 +18066,10 @@
   },
   "mume:11188952": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"Supported by stout trunks\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"Supported by stout trunks\"; floor planks (implied) a timber building (walls timber (stated) timber: \"Supported by stout trunks\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -18899,9 +18947,11 @@
   "mume:1129053": {
    "materials": {
     "culture": "orcish",
-    "evidence": "reading (Y.21): walls timber (stated) dark timber: \"made of dark wood,\"; built by orcish (implied) \"filthied somehow\"; neglected (stated) \"deeply discoloured in various places.\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) dark timber: \"made of dark wood,\"; floor planks (implied) a timber building (walls timber (stated) dark timber: \"made of dark wood,\"); built by orcish (implied) \"filthied somehow\"; neglected (stated) \"deeply discoloured in various places.\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -19248,9 +19298,11 @@
   "mume:1133092": {
    "materials": {
     "culture": "silvan",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"Built of the finest wood\"; built by silvan (stated) \"the Galadhrim have built this small pavilion\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"Built of the finest wood\"; floor planks (implied) a timber building (walls timber (stated) timber: \"Built of the finest wood\"); built by silvan (stated) \"the Galadhrim have built this small pavilion\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -21263,8 +21315,10 @@
   },
   "mume:11550240": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) logs with mud between the timbers: \"Mud between the timbers\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) logs with mud between the timbers: \"Mud between the timbers\"; floor planks (implied) a timber building (walls timber (stated) logs with mud between the timbers: \"Mud between the timbers\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -21274,8 +21328,10 @@
   },
   "mume:11551010": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"the wooden walls and lack\"; worn (implied) \"a bit dirty, guardhouse\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"the wooden walls and lack\"; floor planks (implied) a timber building (walls timber (stated) timber: \"the wooden walls and lack\"); worn (implied) \"a bit dirty, guardhouse\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "implied",
      "walls": "stated"
@@ -21912,8 +21968,10 @@
   },
   "mume:11617171": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Private Cubicle, 1 step away, \"plain wooden panels\"; roof timber (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls timber (building) as Private Cubicle, 1 step away, \"plain wooden panels\"; floor planks (implied) a timber building (walls timber (building) as Private Cubicle, 1 step away, \"plain wooden panels\"); roof timber (building, the rooms of its building)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "building",
      "walls": "building"
     },
@@ -22909,9 +22967,11 @@
   "mume:11738182": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"Recently felled logs line\"; built by mannish (implied) \"solitary hermit is sitting here\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"Recently felled logs line\"; floor planks (implied) a timber building (walls timber (stated) timber: \"Recently felled logs line\"); built by mannish (implied) \"solitary hermit is sitting here\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -24123,8 +24183,10 @@
   },
   "mume:11894622": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"thick wooden walls\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"thick wooden walls\"; floor planks (implied) a timber building (walls timber (stated) timber: \"thick wooden walls\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -25759,8 +25821,10 @@
   },
   "mume:12093608": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as The Laughing Elf, 1 step away, tree wood: \"cut out of trees, parts\"",
+    "evidence": "reading (Y.21): walls timber (building) as The Laughing Elf, 1 step away, tree wood: \"cut out of trees, parts\"; floor planks (implied) a timber building (walls timber (building) as The Laughing Elf, 1 step away, tree wood: \"cut out of trees, parts\")",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -26112,8 +26176,10 @@
   },
   "mume:12129372": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"made of a hard wood\"; abandoned (stated) \"abandoned for a long time\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"made of a hard wood\"; floor planks (implied) a timber building (walls timber (stated) timber: \"made of a hard wood\"); abandoned (stated) \"abandoned for a long time\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -31351,8 +31417,10 @@
   },
   "mume:12790158": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Private Hallway, 2 steps away, fragrant wood panelling: \"fragrant woods that panel\"",
+    "evidence": "reading (Y.21): walls timber (building) as Private Hallway, 2 steps away, fragrant wood panelling: \"fragrant woods that panel\"; floor planks (implied) a timber building (walls timber (building) as Private Hallway, 2 steps away, fragrant wood panelling: \"fragrant woods that panel\")",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -31913,8 +31981,10 @@
   },
   "mume:12852454": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"wooden walls\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"wooden walls\"; floor planks (implied) a timber building (walls timber (stated) timber: \"wooden walls\"); roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -33927,9 +33997,11 @@
   "mume:13083742": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"colour of the wood that was\"; built by elven (stated) \"the Last Homely Home\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"colour of the wood that was\"; floor planks (implied) a timber building (walls timber (stated) timber: \"colour of the wood that was\"); built by elven (stated) \"the Last Homely Home\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -34565,9 +34637,11 @@
   "mume:1317111": {
    "materials": {
     "culture": "hobbit",
-    "evidence": "reading (Y.21): walls timber (stated) pink, framed by green timber: \"covered with a dimmed pink colour\"; built by hobbit (stated) \"this cosy hobbit home\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) pink, framed by green timber: \"covered with a dimmed pink colour\"; floor planks (implied) a timber building (walls timber (stated) pink, framed by green timber: \"covered with a dimmed pink colour\"); built by hobbit (stated) \"this cosy hobbit home\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -35206,8 +35280,10 @@
   },
   "mume:1324923": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) light-coloured wood furniture: \"made of light-coloured wood\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) light-coloured wood furniture: \"made of light-coloured wood\"; floor planks (implied) a timber building (walls timber (stated) light-coloured wood furniture: \"made of light-coloured wood\"); roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -39208,9 +39284,11 @@
   "mume:13771928": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls timber (building) as Living Room, 1 step away, timber: \"made of wooden\\nbeams\"; built by elven (stated) \"other elven dwellings\"; roof timber (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls timber (building) as Living Room, 1 step away, timber: \"made of wooden\\nbeams\"; floor planks (implied) a timber building (walls timber (building) as Living Room, 1 step away, timber: \"made of wooden\\nbeams\"); built by elven (stated) \"other elven dwellings\"; roof timber (building, the rooms of its building)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "building",
      "walls": "building"
     },
@@ -39238,8 +39316,10 @@
   },
   "mume:13775881": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) rough timber logs: \"logs of rough timber.\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) rough timber logs: \"logs of rough timber.\"; floor planks (implied) a timber building (walls timber (stated) rough timber logs: \"logs of rough timber.\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -39799,9 +39879,11 @@
   "mume:13843827": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls timber (stated) pine: \"secured on pine walls\"; built by elven (lore) \"src:LotR II.1\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) pine: \"secured on pine walls\"; floor planks (implied) a timber building (walls timber (stated) pine: \"secured on pine walls\"); built by elven (lore) \"src:LotR II.1\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "lore",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -40041,9 +40123,11 @@
   "mume:13876315": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"walls are made from huge logs\"; built by mannish (implied) \"A Beorning child stands\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"walls are made from huge logs\"; floor planks (implied) a timber building (walls timber (stated) timber: \"walls are made from huge logs\"); built by mannish (implied) \"A Beorning child stands\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -40253,8 +40337,10 @@
   },
   "mume:13899006": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) log walls with ripped cloth: \"tapestries covering the logs\"; ruined (stated) \"not surprised to see it\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) log walls with ripped cloth: \"tapestries covering the logs\"; floor planks (implied) a timber building (walls timber (stated) log walls with ripped cloth: \"tapestries covering the logs\"); ruined (stated) \"not surprised to see it\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -40392,8 +40478,10 @@
   },
   "mume:1391170": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (implied) timber: \"attached to the wooden rafters\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (implied) timber: \"attached to the wooden rafters\"; floor planks (implied) a timber building (walls timber (implied) timber: \"attached to the wooden rafters\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "implied"
     },
@@ -40636,8 +40724,10 @@
   },
   "mume:13939595": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) \"plain wooden panels\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) \"plain wooden panels\"; floor planks (implied) a timber building (walls timber (stated) \"plain wooden panels\"); roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -41900,8 +41990,10 @@
   },
   "mume:14112993": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"The tower has a wooden roof\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"The tower has a wooden roof\"; floor planks (implied) a timber building (walls timber (stated) timber: \"The tower has a wooden roof\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -42047,9 +42139,11 @@
   "mume:14134314": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (building) as Unkempt Barn, 2 steps away, planks hanging from old nails: \"Several planks hang loosely from old\"; built by mannish (implied) \"this diminutive shed housed\"; neglected (implied) \"Deep nicks and scratches mar\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (building) as Unkempt Barn, 2 steps away, planks hanging from old nails: \"Several planks hang loosely from old\"; floor planks (implied) a timber building (walls timber (building) as Unkempt Barn, 2 steps away, planks hanging from old nails: \"Several planks hang loosely from old\"); built by mannish (implied) \"this diminutive shed housed\"; neglected (implied) \"Deep nicks and scratches mar\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "state": "implied",
      "walls": "building"
@@ -42677,9 +42771,11 @@
   "mume:14224467": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"thick wooden beams\"; built by mannish (stated) \"erected by stacking thick\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"thick wooden beams\"; floor planks (implied) a timber building (walls timber (stated) timber: \"thick wooden beams\"); built by mannish (stated) \"erected by stacking thick\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -47035,8 +47131,10 @@
   },
   "mume:14721531": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"rotted walls of wood\"; ruined (stated) \"holes in the roof and rotted\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"rotted walls of wood\"; floor planks (implied) a timber building (walls timber (stated) timber: \"rotted walls of wood\"); ruined (stated) \"holes in the roof and rotted\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -47670,9 +47768,11 @@
   "mume:14789111": {
    "materials": {
     "culture": "hobbit",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"against the wooden wall, a small\"; built by hobbit (stated) \"genuine hobbit architecture\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"against the wooden wall, a small\"; floor planks (implied) a timber building (walls timber (stated) timber: \"against the wooden wall, a small\"); built by hobbit (stated) \"genuine hobbit architecture\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -48767,9 +48867,11 @@
   "mume:14917937": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"planks in the walls\"; built by mannish (implied) \"planks in the walls\"; neglected (stated) \"lack of upkeep\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"planks in the walls\"; floor planks (implied) a timber building (walls timber (stated) timber: \"planks in the walls\"); built by mannish (implied) \"planks in the walls\"; neglected (stated) \"lack of upkeep\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "desc",
      "state": "stated",
      "walls": "stated"
@@ -48857,8 +48959,10 @@
   },
   "mume:14923419": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) wood pulp and mud: \"dried, papery wood pulp and mud\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) wood pulp and mud: \"dried, papery wood pulp and mud\"; floor planks (implied) a timber building (walls timber (stated) wood pulp and mud: \"dried, papery wood pulp and mud\"); roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -49403,8 +49507,10 @@
   },
   "mume:14991184": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"patched wooden walls\"; neglected (stated) \"mounds of decaying feces fill\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"patched wooden walls\"; floor planks (implied) a timber building (walls timber (stated) timber: \"patched wooden walls\"); neglected (stated) \"mounds of decaying feces fill\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -52935,9 +53041,11 @@
   "mume:15409798": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls timber (building) as A Small House, 1 step away, pine: \"secured on pine walls\"; built by elven (lore) \"src:LotR II.1\"; roof timber (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls timber (building) as A Small House, 1 step away, pine: \"secured on pine walls\"; floor planks (implied) a timber building (walls timber (building) as A Small House, 1 step away, pine: \"secured on pine walls\"); built by elven (lore) \"src:LotR II.1\"; roof timber (building, the rooms of its building)",
+    "floor": "planks",
     "how": {
      "culture": "lore",
+     "floor": "implied",
      "roof": "building",
      "walls": "building"
     },
@@ -53472,9 +53580,11 @@
   "mume:15467805": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"The log walls are\"; built by mannish (stated) \"The log walls are\"; neglected (stated) \"time has taken its toll\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"The log walls are\"; floor planks (implied) a timber building (walls timber (stated) timber: \"The log walls are\"); built by mannish (stated) \"The log walls are\"; neglected (stated) \"time has taken its toll\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "desc",
      "state": "stated",
      "walls": "stated"
@@ -55141,9 +55251,11 @@
   "mume:15658521": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls timber (stated) parallel planks of teak and fir: \"made from teak and fir\"; built by elven (implied) \"incarnations of Eru\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) parallel planks of teak and fir: \"made from teak and fir\"; floor planks (implied) a timber building (walls timber (stated) parallel planks of teak and fir: \"made from teak and fir\"); built by elven (implied) \"incarnations of Eru\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -55153,8 +55265,10 @@
   },
   "mume:15661896": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) wood: \"between the wooden\"; ruined (stated) \"stove is completely ruined\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) wood: \"between the wooden\"; floor planks (implied) a timber building (walls timber (stated) wood: \"between the wooden\"); ruined (stated) \"stove is completely ruined\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -55215,9 +55329,11 @@
   "mume:15667012": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"rotting and decaying\"; built by mannish (implied) \"What was once a house\"; ruined (stated) \"a pile of rotting and decaying\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"rotting and decaying\"; floor planks (implied) a timber building (walls timber (stated) timber: \"rotting and decaying\"); built by mannish (implied) \"What was once a house\"; ruined (stated) \"a pile of rotting and decaying\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -55409,9 +55525,11 @@
   "mume:15687766": {
    "materials": {
     "culture": "hobbit",
-    "evidence": "reading (Y.21): walls timber (stated) oak planks with dirt between: \"oak planks with dirt pressed between\"; built by hobbit (implied) \"Round windows on each side\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) oak planks with dirt between: \"oak planks with dirt pressed between\"; floor planks (implied) a timber building (walls timber (stated) oak planks with dirt between: \"oak planks with dirt pressed between\"); built by hobbit (implied) \"Round windows on each side\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -56827,8 +56945,10 @@
   },
   "mume:1585473": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"large wooden building\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"large wooden building\"; floor planks (implied) a timber building (walls timber (stated) timber: \"large wooden building\"); roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -57674,9 +57794,11 @@
   "mume:1594453": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"made of logs from the\"; built by mannish (stated) \"made of logs from the\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"made of logs from the\"; floor planks (implied) a timber building (walls timber (stated) timber: \"made of logs from the\"); built by mannish (stated) \"made of logs from the\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -59170,8 +59292,10 @@
   },
   "mume:16124015": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) logs: \"made out of logs with a thatched\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) logs: \"made out of logs with a thatched\"; floor planks (implied) a timber building (walls timber (stated) logs: \"made out of logs with a thatched\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -59543,8 +59667,10 @@
   },
   "mume:16177595": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"low wooden walls\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"low wooden walls\"; floor planks (implied) a timber building (walls timber (stated) timber: \"low wooden walls\"); roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -61701,8 +61827,10 @@
   },
   "mume:16443507": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) pine timber: \"Made out of thick pines\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) pine timber: \"Made out of thick pines\"; floor planks (implied) a timber building (walls timber (stated) pine timber: \"Made out of thick pines\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -62593,9 +62721,11 @@
   "mume:16557053": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (building) as Old Cellar, 1 step away, loose planks: \"the loose planks on the\"; built by mannish (implied) \"secret hideout of the local\"; neglected (stated) \"a lot of garbage thrown\"; roof timber (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls timber (building) as Old Cellar, 1 step away, loose planks: \"the loose planks on the\"; floor planks (implied) a timber building (walls timber (building) as Old Cellar, 1 step away, loose planks: \"the loose planks on the\"); built by mannish (implied) \"secret hideout of the local\"; neglected (stated) \"a lot of garbage thrown\"; roof timber (building, the rooms of its building)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "building",
      "state": "stated",
      "walls": "building"
@@ -62907,8 +63037,10 @@
   },
   "mume:16594391": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) wood and stone: \"through the stone ceiling, leading\"; worn (implied) \"bad appearance\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) wood and stone: \"through the stone ceiling, leading\"; floor planks (implied) a timber building (walls timber (stated) wood and stone: \"through the stone ceiling, leading\"); worn (implied) \"bad appearance\"; roof stone (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "state": "implied",
      "walls": "stated"
@@ -64603,8 +64735,10 @@
   },
   "mume:1699739": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Dome-shaped Passage, 1 step away, parallel planks of teak and fir: \"made from teak and fir\"",
+    "evidence": "reading (Y.21): walls timber (building) as Dome-shaped Passage, 1 step away, parallel planks of teak and fir: \"made from teak and fir\"; floor planks (implied) a timber building (walls timber (building) as Dome-shaped Passage, 1 step away, parallel planks of teak and fir: \"made from teak and fir\")",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -65405,9 +65539,11 @@
   "mume:1830571": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) logs, straw and earth: \"built of logs, straw and earth\"; built by mannish (implied) \"built of logs, straw and earth\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) logs, straw and earth: \"built of logs, straw and earth\"; floor planks (implied) a timber building (walls timber (stated) logs, straw and earth: \"built of logs, straw and earth\"); built by mannish (implied) \"built of logs, straw and earth\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -66117,8 +66253,10 @@
   },
   "mume:1934278": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"carved into the wooden walls\"; worn (stated) \"Run-Down Barracks\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"carved into the wooden walls\"; floor planks (implied) a timber building (walls timber (stated) timber: \"carved into the wooden walls\"); worn (stated) \"Run-Down Barracks\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -67088,9 +67226,11 @@
   "mume:2077514": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"small wooden shelter\"; built by mannish (implied) \"The small wooden shelter\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"small wooden shelter\"; floor planks (implied) a timber building (walls timber (stated) timber: \"small wooden shelter\"); built by mannish (implied) \"The small wooden shelter\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -67568,9 +67708,11 @@
   "mume:2117307": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls timber (stated) tree wood: \"cut out of trees, parts\"; built by elven (implied) \"the natural wooden colour\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) tree wood: \"cut out of trees, parts\"; floor planks (implied) a timber building (walls timber (stated) tree wood: \"cut out of trees, parts\"); built by elven (implied) \"the natural wooden colour\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -70604,9 +70746,11 @@
   "mume:2502048": {
    "materials": {
     "culture": "orcish",
-    "evidence": "reading (Y.21): walls timber (stated) logs and clay: \"made of logs and clay\"; built by orcish (implied) \"this pigsty is the\"; neglected (stated) \"unclean, filthy, and stinking room\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) logs and clay: \"made of logs and clay\"; floor planks (implied) a timber building (walls timber (stated) logs and clay: \"made of logs and clay\"); built by orcish (implied) \"this pigsty is the\"; neglected (stated) \"unclean, filthy, and stinking room\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -71655,9 +71799,11 @@
   "mume:2654619": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (desc) \"and a wooden wall\"; built by mannish (stated) \"wooden roof covered in stone shingles\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (desc) \"and a wooden wall\"; floor planks (implied) a timber building (walls timber (desc) \"and a wooden wall\"); built by mannish (stated) \"wooden roof covered in stone shingles\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "desc",
      "walls": "desc"
     },
@@ -72636,8 +72782,10 @@
   },
   "mume:2782772": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"small wooden farmhouse consists\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"small wooden farmhouse consists\"; floor planks (implied) a timber building (walls timber (stated) timber: \"small wooden farmhouse consists\"); roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -73122,9 +73270,11 @@
   "mume:2851768": {
    "materials": {
     "culture": "silvan",
-    "evidence": "reading (Y.21): walls timber (implied) timber: \"carvings in the wood\"; built by silvan (lore) \"src:LotR II.7\"; roof stone (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (implied) timber: \"carvings in the wood\"; floor planks (implied) a timber building (walls timber (implied) timber: \"carvings in the wood\"); built by silvan (lore) \"src:LotR II.7\"; roof stone (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "lore",
+     "floor": "implied",
      "roof": "implied",
      "walls": "implied"
     },
@@ -73159,9 +73309,11 @@
   "mume:2855883": {
    "materials": {
     "culture": "hobbit",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"planks used to build this\"; built by hobbit (implied) \"hobbits' farmyard\"; neglected (stated) \"A few broken crates create\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"planks used to build this\"; floor planks (implied) a timber building (walls timber (stated) timber: \"planks used to build this\"); built by hobbit (implied) \"hobbits' farmyard\"; neglected (stated) \"A few broken crates create\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "desc",
      "state": "stated",
      "walls": "stated"
@@ -73207,8 +73359,10 @@
   },
   "mume:2860152": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Main Hall, 1 step away, timber: \"walls are made from huge logs\"",
+    "evidence": "reading (Y.21): walls timber (building) as Main Hall, 1 step away, timber: \"walls are made from huge logs\"; floor planks (implied) a timber building (walls timber (building) as Main Hall, 1 step away, timber: \"walls are made from huge logs\")",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -74899,8 +75053,10 @@
   },
   "mume:3059387": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"made of huge logs\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"made of huge logs\"; floor planks (implied) a timber building (walls timber (stated) timber: \"made of huge logs\"); roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -75487,8 +75643,10 @@
   },
   "mume:3131682": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (implied) timber: \"Wooden Hut\"; neglected (stated) \"inside is messy\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (implied) timber: \"Wooden Hut\"; floor planks (implied) a timber building (walls timber (implied) timber: \"Wooden Hut\"); neglected (stated) \"inside is messy\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "implied"
@@ -80388,9 +80546,11 @@
   "mume:3756334": {
    "materials": {
     "culture": "silvan",
-    "evidence": "reading (Y.21): walls timber (stated) natural wood: \"natural wood architecture of this\"; built by silvan (implied) \"peaceful aura of an elven\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) natural wood: \"natural wood architecture of this\"; floor planks (implied) a timber building (walls timber (stated) natural wood: \"natural wood architecture of this\"); built by silvan (implied) \"peaceful aura of an elven\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -80862,8 +81022,10 @@
   },
   "mume:3821180": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) planks with jars: \"Wooden planks, filled with\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) planks with jars: \"Wooden planks, filled with\"; floor planks (implied) a timber building (walls timber (stated) planks with jars: \"Wooden planks, filled with\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -81661,9 +81823,11 @@
   "mume:3920576": {
    "materials": {
     "culture": "numenorean",
-    "evidence": "reading (Y.21): walls timber (building) as Refurnished Dunadan Mansion, 1 step away, timber: \"wooden planks can withstand another decade.\"; built by numenorean (implied) \"where the inhabitants of this mansion\"; worn (stated) \"the beds are\"; roof timber (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls timber (building) as Refurnished Dunadan Mansion, 1 step away, timber: \"wooden planks can withstand another decade.\"; floor planks (implied) a timber building (walls timber (building) as Refurnished Dunadan Mansion, 1 step away, timber: \"wooden planks can withstand another decade.\"); built by numenorean (implied) \"where the inhabitants of this mansion\"; worn (stated) \"the beds are\"; roof timber (building, the rooms of its building)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "building",
      "state": "stated",
      "walls": "building"
@@ -85009,9 +85173,11 @@
   "mume:4325513": {
    "materials": {
     "culture": "numenorean",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"wooden planks can withstand another decade.\"; built by numenorean (implied) \"Dunadan\"; neglected (stated) \"might have evaded attention for centuries.\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"wooden planks can withstand another decade.\"; floor planks (implied) a timber building (walls timber (stated) timber: \"wooden planks can withstand another decade.\"); built by numenorean (implied) \"Dunadan\"; neglected (stated) \"might have evaded attention for centuries.\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "desc",
      "state": "stated",
      "walls": "stated"
@@ -85912,9 +86078,11 @@
   "mume:4435695": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) loose planks: \"the loose planks on the\"; built by mannish (implied) \"when the inn was operative\"; abandoned (implied) \"when the inn was operative\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) loose planks: \"the loose planks on the\"; floor planks (implied) a timber building (walls timber (stated) loose planks: \"the loose planks on the\"); built by mannish (implied) \"when the inn was operative\"; abandoned (implied) \"when the inn was operative\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "desc",
      "state": "implied",
      "walls": "stated"
@@ -86573,9 +86741,11 @@
   "mume:4523615": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (building) as Old Cellar, 1 step away, loose planks: \"the loose planks on the\"; built by mannish (implied) \"this inn was populated\"; ruined (stated) \"half of the roof is missing\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (building) as Old Cellar, 1 step away, loose planks: \"the loose planks on the\"; floor planks (implied) a timber building (walls timber (building) as Old Cellar, 1 step away, loose planks: \"the loose planks on the\"); built by mannish (implied) \"this inn was populated\"; ruined (stated) \"half of the roof is missing\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "building"
@@ -87597,8 +87767,10 @@
   },
   "mume:4637877": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) dark oak with bright pine strip: \"built of dark oak\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) dark oak with bright pine strip: \"built of dark oak\"; floor planks (implied) a timber building (walls timber (stated) dark oak with bright pine strip: \"built of dark oak\"); roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -87691,8 +87863,10 @@
   },
   "mume:4645439": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) planks, spaced for airflow: \"made of broad planks\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) planks, spaced for airflow: \"made of broad planks\"; floor planks (implied) a timber building (walls timber (stated) planks, spaced for airflow: \"made of broad planks\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -87981,9 +88155,11 @@
   "mume:4672135": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"old oak beams\"; built by mannish (implied) \"old oak beams\"; abandoned (stated) \"decaying wooden structure\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"old oak beams\"; floor planks (implied) a timber building (walls timber (stated) timber: \"old oak beams\"); built by mannish (implied) \"old oak beams\"; abandoned (stated) \"decaying wooden structure\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "desc",
      "state": "stated",
      "walls": "stated"
@@ -88630,8 +88806,10 @@
   },
   "mume:4746446": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (implied) timber: \"Small Wooden Shack\"; neglected (implied) \"evidence of a time when\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (implied) timber: \"Small Wooden Shack\"; floor planks (implied) a timber building (walls timber (implied) timber: \"Small Wooden Shack\"); neglected (implied) \"evidence of a time when\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "implied",
      "walls": "implied"
@@ -88904,8 +89082,10 @@
   },
   "mume:4787375": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Entrance to a Guardhouse, 1 step away, timber: \"the wooden walls and lack\"; neglected (stated) \"the filth and garbage laying\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (building) as Entrance to a Guardhouse, 1 step away, timber: \"the wooden walls and lack\"; floor planks (implied) a timber building (walls timber (building) as Entrance to a Guardhouse, 1 step away, timber: \"the wooden walls and lack\"); neglected (stated) \"the filth and garbage laying\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "state": "stated",
      "walls": "building"
@@ -90155,9 +90335,11 @@
   "mume:4934551": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"sturdy wooden house\"; built by mannish (implied) \"built for and by a master\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"sturdy wooden house\"; floor planks (implied) a timber building (walls timber (stated) timber: \"sturdy wooden house\"); built by mannish (implied) \"built for and by a master\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -90640,8 +90822,10 @@
   },
   "mume:4980680": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) fragrant wood panelling: \"fragrant woods that panel\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) fragrant wood panelling: \"fragrant woods that panel\"; floor planks (implied) a timber building (walls timber (stated) fragrant wood panelling: \"fragrant woods that panel\"); roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -90843,8 +91027,10 @@
   },
   "mume:5006643": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) cedar timber: \"cut lengths of cedar\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) cedar timber: \"cut lengths of cedar\"; floor planks (implied) a timber building (walls timber (stated) cedar timber: \"cut lengths of cedar\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -91108,9 +91294,11 @@
   "mume:5046285": {
    "materials": {
     "culture": "orcish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"The wooden walls are\"; built by orcish (implied) \"This crude structure is\"; neglected (implied) \"not well-built\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"The wooden walls are\"; floor planks (implied) a timber building (walls timber (stated) timber: \"The wooden walls are\"); built by orcish (implied) \"This crude structure is\"; neglected (implied) \"not well-built\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "state": "implied",
      "walls": "stated"
@@ -91296,9 +91484,11 @@
   "mume:5070791": {
    "materials": {
     "culture": "hobbit",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"stalls separated by wooden walls\"; built by hobbit (implied) \"The stables of\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"stalls separated by wooden walls\"; floor planks (implied) a timber building (walls timber (stated) timber: \"stalls separated by wooden walls\"); built by hobbit (implied) \"The stables of\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -91348,9 +91538,11 @@
   "mume:5079313": {
    "materials": {
     "culture": "hobbit",
-    "evidence": "reading (Y.21): walls timber (stated) rich wood paneling: \"rich wood paneling that creates\"; built by hobbit (stated) \"Like the rest of the home\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) rich wood paneling: \"rich wood paneling that creates\"; floor planks (implied) a timber building (walls timber (stated) rich wood paneling: \"rich wood paneling that creates\"); built by hobbit (stated) \"Like the rest of the home\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -92010,8 +92202,10 @@
   },
   "mume:5159842": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Butchery, 1 step away, timber: \"large wooden building\"; neglected (implied) \"leftover food, pieces of bones\"; roof timber (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls timber (building) as Butchery, 1 step away, timber: \"large wooden building\"; floor planks (implied) a timber building (walls timber (building) as Butchery, 1 step away, timber: \"large wooden building\"); neglected (implied) \"leftover food, pieces of bones\"; roof timber (building, the rooms of its building)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "building",
      "state": "implied",
      "walls": "building"
@@ -92228,8 +92422,10 @@
   },
   "mume:51863": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (implied) oak timber: \"Oak Cabin\"; abandoned (implied) \"dusty old canvas map\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (implied) oak timber: \"Oak Cabin\"; floor planks (implied) a timber building (walls timber (implied) oak timber: \"Oak Cabin\"); abandoned (implied) \"dusty old canvas map\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "implied",
      "walls": "implied"
@@ -93200,8 +93396,10 @@
   },
   "mume:5291505": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Well-kept Barn, 1 step away, planks, spaced for airflow: \"made of broad planks\"; roof timber (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls timber (building) as Well-kept Barn, 1 step away, planks, spaced for airflow: \"made of broad planks\"; floor planks (implied) a timber building (walls timber (building) as Well-kept Barn, 1 step away, planks, spaced for airflow: \"made of broad planks\"); roof timber (building, the rooms of its building)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "building",
      "walls": "building"
     },
@@ -93592,8 +93790,10 @@
   },
   "mume:5341593": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"sturdy wooden planks\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"sturdy wooden planks\"; floor planks (implied) a timber building (walls timber (stated) timber: \"sturdy wooden planks\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -94465,8 +94665,10 @@
   },
   "mume:5438541": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (implied) timber: \"The Huge Wooden Building\"; neglected (stated) \"appears very\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (implied) timber: \"The Huge Wooden Building\"; floor planks (implied) a timber building (walls timber (implied) timber: \"The Huge Wooden Building\"); neglected (stated) \"appears very\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "implied"
@@ -94945,8 +95147,10 @@
   },
   "mume:5508354": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"wooden walls of this tavern\"; abandoned (stated) \"beginning to rot away leaving\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"wooden walls of this tavern\"; floor planks (implied) a timber building (walls timber (stated) timber: \"wooden walls of this tavern\"); abandoned (stated) \"beginning to rot away leaving\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -95801,8 +96005,10 @@
   },
   "mume:5621048": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) rough logs and planks: \"built from rough wooden logs and planks\"; worn (implied) \"An old, hollowed trunk used as a\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) rough logs and planks: \"built from rough wooden logs and planks\"; floor planks (implied) a timber building (walls timber (stated) rough logs and planks: \"built from rough wooden logs and planks\"); worn (implied) \"An old, hollowed trunk used as a\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "state": "implied",
      "walls": "stated"
@@ -97329,9 +97535,11 @@
   "mume:5809382": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls timber (building) as A Small House, 1 step away, pine: \"secured on pine walls\"; built by elven (lore) \"src:LotR II.1\"; roof timber (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls timber (building) as A Small House, 1 step away, pine: \"secured on pine walls\"; floor planks (implied) a timber building (walls timber (building) as A Small House, 1 step away, pine: \"secured on pine walls\"); built by elven (lore) \"src:LotR II.1\"; roof timber (building, the rooms of its building)",
+    "floor": "planks",
     "how": {
      "culture": "lore",
+     "floor": "implied",
      "roof": "building",
      "walls": "building"
     },
@@ -97375,9 +97583,11 @@
   "mume:5815823": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) a wooden closet on the wall: \"a wooden structure on\"; built by mannish (stated) \"The rickety old cabin is filled\"; neglected (stated) \"very shabby\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) a wooden closet on the wall: \"a wooden structure on\"; floor planks (implied) a timber building (walls timber (stated) a wooden closet on the wall: \"a wooden structure on\"); built by mannish (stated) \"The rickety old cabin is filled\"; neglected (stated) \"very shabby\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -98209,9 +98419,11 @@
   "mume:5900991": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (building) as Decaying Waystation near the Gates of Fornost, 1 step away, timber: \"old oak beams\"; built by mannish (implied) \"oak beams\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (building) as Decaying Waystation near the Gates of Fornost, 1 step away, timber: \"old oak beams\"; floor planks (implied) a timber building (walls timber (building) as Decaying Waystation near the Gates of Fornost, 1 step away, timber: \"old oak beams\"); built by mannish (implied) \"oak beams\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "desc",
      "walls": "building"
     },
@@ -102333,9 +102545,11 @@
   "mume:6434888": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) boulder walls, log upper walls: \"walls are made of large boulders\"; built by mannish (implied) \"made of huge logs\"; ruined (stated) \"badly damaged over time\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) boulder walls, log upper walls: \"walls are made of large boulders\"; floor planks (implied) a timber building (walls timber (stated) boulder walls, log upper walls: \"walls are made of large boulders\"); built by mannish (implied) \"made of huge logs\"; ruined (stated) \"badly damaged over time\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "desc",
      "state": "stated",
      "walls": "stated"
@@ -103601,8 +103815,10 @@
   },
   "mume:6586153": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber logs: \"built from wooden logs\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) timber logs: \"built from wooden logs\"; floor planks (implied) a timber building (walls timber (stated) timber logs: \"built from wooden logs\"); roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -105820,9 +106036,11 @@
   "mume:683199": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"smelling of rotting wood\"; built by mannish (implied) \"wooden table\"; abandoned (implied) \"broken and useless\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"smelling of rotting wood\"; floor planks (implied) a timber building (walls timber (stated) timber: \"smelling of rotting wood\"); built by mannish (implied) \"wooden table\"; abandoned (implied) \"broken and useless\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "state": "implied",
      "walls": "stated"
@@ -106505,9 +106723,11 @@
   "mume:693246": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"Wooden Temple\"; built by mannish (implied) \"temple for the inhabitants\"; neglected (stated) \"sorry state of repairs\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"Wooden Temple\"; floor planks (implied) a timber building (walls timber (stated) timber: \"Wooden Temple\"); built by mannish (implied) \"temple for the inhabitants\"; neglected (stated) \"sorry state of repairs\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -106881,8 +107101,10 @@
   },
   "mume:6986691": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Private Hallway, 1 step away, fragrant wood panelling: \"fragrant woods that panel\"",
+    "evidence": "reading (Y.21): walls timber (building) as Private Hallway, 1 step away, fragrant wood panelling: \"fragrant woods that panel\"; floor planks (implied) a timber building (walls timber (building) as Private Hallway, 1 step away, fragrant wood panelling: \"fragrant woods that panel\")",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -107039,8 +107261,10 @@
   },
   "mume:7019991": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Basketmaker's Bedroom, 1 step away, timber: \"thick wooden beams\"; roof timber (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls timber (building) as Basketmaker's Bedroom, 1 step away, timber: \"thick wooden beams\"; floor planks (implied) a timber building (walls timber (building) as Basketmaker's Bedroom, 1 step away, timber: \"thick wooden beams\"); roof timber (building, the rooms of its building)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "building",
      "walls": "building"
     },
@@ -107262,8 +107486,10 @@
   },
   "mume:7051622": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as The Waiting Room, 1 step away, polished oak panelling: \"polished oak panelling travels the length\"; roof stone (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls timber (building) as The Waiting Room, 1 step away, polished oak panelling: \"polished oak panelling travels the length\"; floor planks (implied) a timber building (walls timber (building) as The Waiting Room, 1 step away, polished oak panelling: \"polished oak panelling travels the length\"); roof stone (building, the rooms of its building)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "building",
      "walls": "building"
     },
@@ -108925,8 +109151,10 @@
   },
   "mume:726649": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as The Waiting Room, 2 steps away, polished oak panelling: \"polished oak panelling travels the length\"; worn (stated) \"acrid black-sooted room\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (building) as The Waiting Room, 2 steps away, polished oak panelling: \"polished oak panelling travels the length\"; floor planks (implied) a timber building (walls timber (building) as The Waiting Room, 2 steps away, polished oak panelling: \"polished oak panelling travels the length\"); worn (stated) \"acrid black-sooted room\"; roof stone (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "state": "stated",
      "walls": "building"
@@ -110650,9 +110878,11 @@
   "mume:7450887": {
    "materials": {
     "culture": "hobbit",
-    "evidence": "reading (Y.21): walls timber (building) as The Entrance, 1 step away, oak planks with dirt between: \"oak planks with dirt pressed between\"; built by hobbit (implied) \"richly decorated\"; roof timber (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls timber (building) as The Entrance, 1 step away, oak planks with dirt between: \"oak planks with dirt pressed between\"; floor planks (implied) a timber building (walls timber (building) as The Entrance, 1 step away, oak planks with dirt between: \"oak planks with dirt pressed between\"); built by hobbit (implied) \"richly decorated\"; roof timber (building, the rooms of its building)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "building",
      "walls": "building"
     },
@@ -111926,8 +112156,10 @@
   },
   "mume:7621998": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Under the Barrel, 1 step away, red wood: \"made out of a red coloured wood\"",
+    "evidence": "reading (Y.21): walls timber (building) as Under the Barrel, 1 step away, red wood: \"made out of a red coloured wood\"; floor planks (implied) a timber building (walls timber (building) as Under the Barrel, 1 step away, red wood: \"made out of a red coloured wood\")",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -111954,9 +112186,11 @@
   "mume:7628983": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls timber (building) as The Feasting Hall, 1 step away, log walls with ripped cloth: \"tapestries covering the logs\"; built by elven (implied) \"central meeting point for the Noldor Elves\"; abandoned (stated) \"Stepping inside the abandoned building\"",
+    "evidence": "reading (Y.21): walls timber (building) as The Feasting Hall, 1 step away, log walls with ripped cloth: \"tapestries covering the logs\"; floor planks (implied) a timber building (walls timber (building) as The Feasting Hall, 1 step away, log walls with ripped cloth: \"tapestries covering the logs\"); built by elven (implied) \"central meeting point for the Noldor Elves\"; abandoned (stated) \"Stepping inside the abandoned building\"",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "state": "stated",
      "walls": "building"
     },
@@ -112670,8 +112904,10 @@
   },
   "mume:7722841": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) white timber, brown planks: \"white timber covered with dark brown\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) white timber, brown planks: \"white timber covered with dark brown\"; floor planks (implied) a timber building (walls timber (stated) white timber, brown planks: \"white timber covered with dark brown\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -113530,8 +113766,10 @@
   },
   "mume:782342": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Dome-shaped Passage, 2 steps away, parallel planks of teak and fir: \"made from teak and fir\"",
+    "evidence": "reading (Y.21): walls timber (building) as Dome-shaped Passage, 2 steps away, parallel planks of teak and fir: \"made from teak and fir\"; floor planks (implied) a timber building (walls timber (building) as Dome-shaped Passage, 2 steps away, parallel planks of teak and fir: \"made from teak and fir\")",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -117065,8 +117303,10 @@
   },
   "mume:8268949": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"wooden walls and solid roof\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"wooden walls and solid roof\"; floor planks (implied) a timber building (walls timber (stated) timber: \"wooden walls and solid roof\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -117171,8 +117411,10 @@
   },
   "mume:8277607": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) red wood: \"made out of a red coloured wood\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) red wood: \"made out of a red coloured wood\"; floor planks (implied) a timber building (walls timber (stated) red wood: \"made out of a red coloured wood\"); roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -118074,8 +118316,10 @@
   },
   "mume:8400374": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"makeshift wooden building has been set\"; neglected (implied) \"little organization to the layout\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"makeshift wooden building has been set\"; floor planks (implied) a timber building (walls timber (stated) timber: \"makeshift wooden building has been set\"); neglected (implied) \"little organization to the layout\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "state": "implied",
      "walls": "stated"
@@ -119623,9 +119867,11 @@
   "mume:8585124": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls timber (building) as Private Hallway, 1 step away, fragrant wood panelling: \"fragrant woods that panel\"; built by elven (lore) \"src:LotR II.1\"",
+    "evidence": "reading (Y.21): walls timber (building) as Private Hallway, 1 step away, fragrant wood panelling: \"fragrant woods that panel\"; floor planks (implied) a timber building (walls timber (building) as Private Hallway, 1 step away, fragrant wood panelling: \"fragrant woods that panel\"); built by elven (lore) \"src:LotR II.1\"",
+    "floor": "planks",
     "how": {
      "culture": "lore",
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -122067,9 +122313,11 @@
   "mume:8925077": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber and logs: \"made entirely out of wood\"; built by mannish (implied) \"village of Combe. The building\"; worn (stated) \"windows appear to be a little\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) timber and logs: \"made entirely out of wood\"; floor planks (implied) a timber building (walls timber (stated) timber and logs: \"made entirely out of wood\"); built by mannish (implied) \"village of Combe. The building\"; worn (stated) \"windows appear to be a little\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "state": "stated",
      "walls": "stated"
@@ -122335,8 +122583,10 @@
   },
   "mume:8952662": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) oak walls: \"walls are made of oak\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) oak walls: \"walls are made of oak\"; floor planks (implied) a timber building (walls timber (stated) oak walls: \"walls are made of oak\"); roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -122702,8 +122952,10 @@
   },
   "mume:8996269": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as The Huge Wooden Building, 1 step away, timber: \"The Huge Wooden Building\"; defiled (implied) \"rotten corpse\"; roof timber (stated, its reading)",
+    "evidence": "reading (Y.21): walls timber (building) as The Huge Wooden Building, 1 step away, timber: \"The Huge Wooden Building\"; floor planks (implied) a timber building (walls timber (building) as The Huge Wooden Building, 1 step away, timber: \"The Huge Wooden Building\"); defiled (implied) \"rotten corpse\"; roof timber (stated, its reading)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "stated",
      "state": "implied",
      "walls": "building"
@@ -122716,9 +122968,11 @@
   "mume:8996737": {
    "materials": {
     "culture": "dunlending",
-    "evidence": "reading (Y.21): walls timber (stated) timber walls, thatched roof, woven door: \"thatched roof high above\"; built by dunlending (implied) \"woven sleeping mats\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber walls, thatched roof, woven door: \"thatched roof high above\"; floor planks (implied) a timber building (walls timber (stated) timber walls, thatched roof, woven door: \"thatched roof high above\"); built by dunlending (implied) \"woven sleeping mats\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "desc",
      "walls": "stated"
     },
@@ -123032,9 +123286,11 @@
   "mume:9051789": {
    "materials": {
     "culture": "hobbit",
-    "evidence": "reading (Y.21): walls timber (stated) scrap timber: \"leftover planks and timber\"; built by hobbit (stated) \"Halfway formed as a hobbit\"; neglected (stated) \"empty bottles lie discarded\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) scrap timber: \"leftover planks and timber\"; floor planks (implied) a timber building (walls timber (stated) scrap timber: \"leftover planks and timber\"); built by hobbit (stated) \"Halfway formed as a hobbit\"; neglected (stated) \"empty bottles lie discarded\"; roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "desc",
      "state": "stated",
      "walls": "stated"
@@ -124937,8 +125193,10 @@
   },
   "mume:9277516": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as A Short Hall, 1 step away, oak walls: \"walls are made of oak\"",
+    "evidence": "reading (Y.21): walls timber (building) as A Short Hall, 1 step away, oak walls: \"walls are made of oak\"; floor planks (implied) a timber building (walls timber (building) as A Short Hall, 1 step away, oak walls: \"walls are made of oak\")",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "walls": "building"
     },
     "walls": "timber"
@@ -125122,10 +125380,12 @@
   "mume:9306173": {
    "materials": {
     "culture": "dwarven",
-    "evidence": "reading (Y.21): walls timber (building) as The Copper Road, 2 steps away, timber: \"a large quantity\"; built by dwarven (stated) \"dug with less care than\"; neglected (stated) \"A narrow, seldom used corridor\"; roof stone (region, its area: 66 rooms say stone, 7 wood)",
+    "evidence": "reading (Y.21): walls timber (building) as The Copper Road, 2 steps away, timber: \"a large quantity\"; floor planks (implied) a timber building (walls timber (building) as The Copper Road, 2 steps away, timber: \"a large quantity\"); built by dwarven (stated) \"dug with less care than\"; neglected (stated) \"A narrow, seldom used corridor\"; roof stone (region, its area: 66 rooms say stone, 7 wood)",
+    "floor": "planks",
     "floor_look": "grand",
     "how": {
      "culture": "stated",
+     "floor": "implied",
      "roof": "region",
      "state": "stated",
      "walls": "building"
@@ -125138,9 +125398,11 @@
   "mume:930646": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) red timber: \"small red wooden home\"; built by mannish (implied) \"housed a hunter or another\"; abandoned (implied) \"once provided lodging\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) red timber: \"small red wooden home\"; floor planks (implied) a timber building (walls timber (stated) red timber: \"small red wooden home\"); built by mannish (implied) \"housed a hunter or another\"; abandoned (implied) \"once provided lodging\"; roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
+     "floor": "implied",
      "roof": "implied",
      "state": "implied",
      "walls": "stated"
@@ -125255,8 +125517,10 @@
   },
   "mume:9323562": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber: \"small wooden building\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) timber: \"small wooden building\"; floor planks (implied) a timber building (walls timber (stated) timber: \"small wooden building\"); roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -128666,8 +128930,10 @@
   },
   "mume:9771429": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) dark oaken wood, pale white ceiling: \"walls made of dark oaken wood\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls timber (stated) dark oaken wood, pale white ceiling: \"walls made of dark oaken wood\"; floor planks (implied) a timber building (walls timber (stated) dark oaken wood, pale white ceiling: \"walls made of dark oaken wood\"); roof timber (implied, its walls)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "stated"
     },
@@ -128975,8 +129241,10 @@
   },
   "mume:9817993": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as A Short Hall, 1 step away, oak walls: \"walls are made of oak\"; roof stone (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (building) as A Short Hall, 1 step away, oak walls: \"walls are made of oak\"; floor planks (implied) a timber building (walls timber (building) as A Short Hall, 1 step away, oak walls: \"walls are made of oak\"); roof stone (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
      "walls": "building"
     },
@@ -129130,8 +129398,10 @@
   },
   "mume:9843537": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Refurnished Dunadan Mansion, 1 step away, timber: \"wooden planks can withstand another decade.\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (building) as Refurnished Dunadan Mansion, 1 step away, timber: \"wooden planks can withstand another decade.\"; floor planks (implied) a timber building (walls timber (building) as Refurnished Dunadan Mansion, 1 step away, timber: \"wooden planks can withstand another decade.\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
      "walls": "building"
     },

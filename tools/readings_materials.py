@@ -679,6 +679,12 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
         if hit:
             filled_floors[i] = says(hit, floors)
     floors.update(filled_floors)
+    for i, r in current.items():
+        if i in floors or i not in walls or walls[i][0] != 'timber' or walls[i][1] == 'region' or rule_made(i):
+            continue
+        if mm[i]['terrain'] not in BUILDING_FLOOR_TERRAINS or not walled_room(i, r):
+            continue
+        floors[i] = ('planks', 'implied', 'a timber building (walls %s (%s) %s)' % (walls[i][0], walls[i][1], walls[i][2]))
     road_floors(mm, current, floors, count)
     for i, r in current.items():
         culture, state = culture_of(r), state_of(r)
