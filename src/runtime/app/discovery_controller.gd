@@ -459,7 +459,7 @@ func learn_discovery_secret(id: String, direction: String, evidence: String, cro
 		changed.append(id)
 	var targets: Array[String] = ExitRule.of_room(ports.map.catalogue().rooms, id, direction)
 	var room_exits: Dictionary = ports.map.catalogue().rooms[id]["exits"]
-	var door: bool = "DOOR" in TypedRead.arr(TypedRead.dict(room_exits, direction), "flags")
+	var door: bool = ExitRule.map_door(TypedRead.dict(room_exits, direction))
 	if (door or evidence == "traversed") and targets.size() == 1 and (crossed_to.is_empty() or targets[0] == crossed_to):
 		var target: String = targets[0]
 		var back: String = BakedRooms.opposite(direction)

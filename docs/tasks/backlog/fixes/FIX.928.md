@@ -6,6 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/928-door-faces-1216"
+assignment: {"session": "01ab0d71-576f-5153-9bbd-647eddb114b5", "machine": "archalpha", "started": "2026-12-16T08:33:35Z"}
 ---
 
 # FIX.928 — A door needs both faces (or a one-way's one face): a door flagged on one face of a two-way passage is no door (6919 west; 56 sides)
@@ -64,3 +67,7 @@ Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: 
 Status set back from done to open. The user's rule (2026-12-05): a door on one face of a two-way side is no door. The closure of 2026-12-11 was a bulk close of maybe-covered bugs, "not re-verified by picture". Evidence that main does not apply the rule: bake/edges/doors.py door_entry() (lines 127-144) still takes a door where either face flags DOOR (its else branch walks `step.layout.beside(rid, side)` and accepts a door flagged on the other room's back face, `said_by=[other, back]`) and returns `flags_both` and `shown_face`; src/shared/map/exit_rule.gd has no side_door / door_face.
 
 Branch origin/fix/door-faces-928 (reviewed 2026-12-16): ExitRule.door_face() / side_door() plus a Python mirror, finish_doors() in MapCatalogue.load_xml and the facts row door.faces, with tests; its code targets the old readers (exit_rule.gd, map_catalogue.gd, bake/exit_rule.py, now bake/shared/exit_rule.py) and does not port as is. Left: verify room 6919 west on a current picture; if it still draws a door, redo the rule in bake/edges/doors.py door_entry() (both faces on a two-way side, one-way from its own face) with the branch's tests and rule text as the spec; small (one function, one contract test).
+
+### Slice 2 (2026-12-16, fix/928-door-faces-1216)
+
+Re-done at the source on main's readers, one owner: `exit_rule.door_face()`/`seed_doors()` (bake/shared/exit_rule.py, mirror of ExitRule.door_face()/finish_doors()) answer once, where the seed is read: bake/shared/mapxml.py, room_facts/catalogue.py, layout_py/map_catalogue.py and map_seed.neutral() take the DOOR flag off a face that is none (name and door flags stay; `map_door` marks it, ExitRule.map_door() is what the word/command/hearing readers ask); MapCatalogue.load_map() does the same through ExitRule.finish_doors(). Every later reader of a DOOR flag sees the cleaned flags; no per-reader fix. Facts row door.faces; fixture rooms 5 and 6; tests/test_exit_rule.py (parity rows, read-map contract, MapDoors on the shipped map, a drawn check that skips NEEDS BAKE). Bake: needed. No picture check (6919 west).

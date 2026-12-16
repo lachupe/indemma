@@ -181,6 +181,8 @@ func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	return secret_of(map, id, direction) and not secret_known(map, id, direction)
 
 static func secret_of(map: MapCatalogue, id: String, direction: String) -> bool:
+	if ExitRule.no_door_secret(TypedRead.dict(TypedRead.dict(TypedRead.dict_of(map.rooms.get(id)), "exits"), direction)):
+		return true
 	var row: Dictionary = WayRecords.side_row(map, id, direction)
 	if row.is_empty():
 		return BakedEdges.secret_exit(map, id, direction)
