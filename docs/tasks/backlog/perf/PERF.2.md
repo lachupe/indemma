@@ -96,7 +96,9 @@ capped by (MemAvailable less PLAYER_RESERVE_GB and 3 GB) over the step's worker 
 take (private memory) with a 15 % margin, kept in `<git common dir>/bake-pools/peaks.json`; 1700 MB for a step never measured. Every pool
 asks it and notes its peak: piece_runner's imap, as_done, start/compute and in_order (also when the caller passes a count), the planes
 tiles, the cave shell. Deleted: piece_runner's STEP_MB table, the cave shell's own MemAvailable rule (WORKER_GB, GODOT_SLOT_GB reserve) and
-the planes tiles' plain BAKE_JOBS read. tools/py_tests.sh gives a test run its own record (BAKE_POOL_PEAKS), so small test pools never set a
-bake's charge. The cave shell's reserve falls from GODOT_SLOT_GB to PLAYER_RESERVE_GB + 3 GB like every other pool.
+the planes tiles' plain BAKE_JOBS read. The rule also leaves free what the running Godots were promised and have not grown into yet
+(godot_slot.sh's ledger, tools/lib/slot_charge.py owed(live()), the same sum godot_slot's admit uses): the coordinator's call of
+2026-12-16, since dropping the cave shell's 10 GB Godot reserve alone would let a pool eat a Godot's room (the arch wedges of 11-07, 12-01). tools/py_tests.sh gives a test run its own record (BAKE_POOL_PEAKS), so small test pools never set a
+bake's charge. The cave shell's fixed GODOT_SLOT_GB reserve is replaced by PLAYER_RESERVE_GB + 3 GB + the Godots' owed growth, like every other pool.
 Bake output: unchanged by design (worker counts only).
 Next action: the next package bake fills peaks.json; read its "worker peak" lines against the charges.

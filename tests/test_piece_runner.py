@@ -175,7 +175,8 @@ class Runner(unittest.TestCase):
         self.assertEqual(took, [])
 
     def test_workers_for_budget(self):
-        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.ENV: "", pool_size.RECORD_ENV: os.path.join(folder, "peaks.json")}), \
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.ENV: "", pool_size.RECORD_ENV: os.path.join(folder, "peaks.json"),
+                                                                             "GODOT_SLOT_DIR": folder}), \
                 mock.patch.object(pool_size, "jobs", return_value=12), mock.patch.object(pool_size, "reserve_mb", return_value=3000), \
                 mock.patch.object(pool_size, "mem_available_mb", return_value=3000 + 2 * pool_size.DEFAULT_MB):
             self.assertEqual(pool_size.workers_for("x"), 2)
@@ -189,6 +190,24 @@ class Runner(unittest.TestCase):
             self.assertEqual(pool_size.workers_for("people"), 1, "a smaller run never lowers the charge")
         with mock.patch.dict(os.environ, {pool_size.ENV: "12"}):
             self.assertEqual(pool_size.workers_for("x"), 12)
+
+    def test_a_running_godot_s_promised_growth_is_left_free(self):
+        sys.path.insert(0, ROOT)
+        from tools.lib import slot_charge
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.dict(os.environ, {pool_size.ENV: "", pool_size.RECORD_ENV: os.path.join(folder, "peaks.json"),
+                                             "GODOT_SLOT_DIR": os.path.join(folder, "slots")}), \
+                mock.patch.object(pool_size, "jobs", return_value=12), mock.patch.object(pool_size, "reserve_mb", return_value=3000), \
+                mock.patch.object(pool_size, "mem_available_mb", return_value=3000 + 8 * pool_size.DEFAULT_MB):
+            os.makedirs(os.path.join(folder, "slots"))
+            alone = pool_size.workers_for("x")
+            pid = os.getpid()
+            with open(os.path.join(folder, "slots", "charge.0"), "w", encoding="ascii") as handle:
+                handle.write("%d %s %.3f" % (pid, slot_charge.start_time(pid), slot_charge.largest_rss_gb(pid) + 6))
+            beside = pool_size.workers_for("x")
+        self.assertEqual(alone, 8)
+        self.assertLess(beside, alone)
+        self.assertEqual(beside, 4)
 
     def test_every_pool_is_held_to_the_memory_rule(self):
         with mock.patch.object(piece_runner, "workers_for", return_value=1) as rule:

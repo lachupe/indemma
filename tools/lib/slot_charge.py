@@ -18,7 +18,8 @@ ADMIT is the memory rule of a start beside running holders. Each holder of slot 
 charge without a live owner is removed. A locked slot without a live charge counts DEFAULT_GB with nothing grown yet.
 The charges together with OWN_GB stay within BUDGET_GB, and OWN_GB fits in what is really left: MemAvailable now (which
 holds every other program's use) less RESERVE_GB for the player, less the growth the holders still owe (each one's charge less
-the resident set of the largest process of its command now).
+the resident set of the largest process of its command now: owed()). The bake's pools leave the same growth free
+(bake/shared/pool_size.py reads owed(live(DIR))).
 """
 from __future__ import annotations
 
@@ -84,12 +85,17 @@ def admit(holders: list[tuple[float, float]], own_gb: float, budget_gb: float, r
     charged = sum(charge for charge, _ in holders)
     if charged + own_gb > budget_gb:
         return f"{charged:.1f} GB charged to {len(holders)} running, no room for {own_gb} GB in the {budget_gb:g} GB budget"
-    owed = sum(max(0.0, charge - grown) for charge, grown in holders)
-    left = available_gb - reserve_gb - owed
+    owed_gb = owed(holders)
+    left = available_gb - reserve_gb - owed_gb
     if own_gb > left:
-        return (f"{available_gb:.1f} GB available less {reserve_gb:g} kept for the player and {owed:.1f} still owed to "
+        return (f"{available_gb:.1f} GB available less {reserve_gb:g} kept for the player and {owed_gb:.1f} still owed to "
                 f"{len(holders)} running leaves {max(left, 0.0):.1f} GB, under this {own_gb} GB")
     return ""
+
+
+def owed(holders: list[tuple[float, float]]) -> float:
+    """The GB the holders may still grow: each one's charge less what it holds now."""
+    return sum(max(0.0, charge - grown) for charge, grown in holders)
 
 
 def start_time(pid: int) -> str:
@@ -148,6 +154,11 @@ def holders(folder: str, slots: list[str], default_gb: float) -> list[tuple[floa
             pid, amount = charge
             live.append((amount, largest_rss_gb(pid)))
     return live
+
+
+def live(folder: str) -> list[tuple[float, float]]:
+    """(charge, grown) of every running holder with a live charge in `folder`."""
+    return holders(folder, [path.name.split(".", 1)[1] for path in Path(folder).glob("charge.*")], 0.0)
 
 
 def available_gb(meminfo: str) -> float:

@@ -18,7 +18,8 @@ Task: 7k (bake/cave_shell/step.py) redoes only the shells and zones whose own in
 - In the release, the 1 comes from workers(), which allows (MemAvailable - GODOT_SLOT_GB 8) / WORKER_GB 1. It drops to 1 under ~10 GB free.
   The same bake's piece runner had already been capped at 7 workers by its own memory budget.
 - PERF.2 (2026-12-16) folded the two budgets into one: every bake pool, the cave shell's included, asks bake/shared/pool_size.py
-  workers_for() (MemAvailable less PLAYER_RESERVE_GB and 3 GB, over the step's measured worker peak).
+  workers_for() (MemAvailable less PLAYER_RESERVE_GB, 3 GB and the running Godots' owed growth from the slot ledger, over the
+  step's measured worker peak).
 
 ## Why a one-room edit costs a whole frame
 

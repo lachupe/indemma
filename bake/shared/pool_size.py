@@ -2,8 +2,9 @@
 start, in_order), the planes tiles and the cave shell.
 
 workers_for(step): the processes wanted (BAKE_PIECE_WORKERS in the environment, else BAKE_JOBS of machine.conf, all cores by default),
-capped by memory: MemAvailable less the reserve (PLAYER_RESERVE_GB of machine.conf with RESERVE_MB for the system beside it), over the step's
-worker charge. The charge is the most a worker of the step was ever measured to take (its private memory, the pages it wrote: the state
+capped by memory: MemAvailable less the reserve (PLAYER_RESERVE_GB of machine.conf with RESERVE_MB for the system beside it) and less the
+growth the running Godots were promised (godot_slot.sh's ledger, <git common dir>/godot-slots or GODOT_SLOT_DIR: each live charge less what
+its command holds now, tools/lib/slot_charge.py owed()), over the step's worker charge. The charge is the most a worker of the step was ever measured to take (its private memory, the pages it wrote: the state
 inherited by the fork is shared), with MARGIN, kept per step in <git common dir>/bake-pools/peaks.json (BAKE_POOL_PEAKS in the environment
 names another record: tools/py_tests.sh gives a test run its own, so a test's small pools never charge a bake); DEFAULT_MB for a step never
 measured on this machine. The pool's parent notes each run's peak (note_peak()). The rule moves the count only: a pool's values are the same bytes for
@@ -25,6 +26,7 @@ RESERVE_MB = 3000
 ENV = "BAKE_PIECE_WORKERS"
 RECORD_ENV = "BAKE_POOL_PEAKS"
 RECORD = os.path.join("bake-pools", "peaks.json")
+SLOTS = "godot-slots"
 
 _RECORD = []
 
@@ -64,6 +66,24 @@ def reserve_mb():
     except ValueError:
         player = 0.0
     return RESERVE_MB + int(player * 1024)
+
+
+def slot_dir():
+    """godot_slot.sh's ledger folder: GODOT_SLOT_DIR, else <git common dir>/godot-slots; '' outside git."""
+    named = os.environ.get("GODOT_SLOT_DIR", "")
+    if named:
+        return named
+    common = paths.common_dir()
+    return os.path.join(common, SLOTS) if common else ""
+
+
+def godots_owed_mb():
+    """What the running Godots may still grow, MB (their slot charges less what they hold now)."""
+    folder = slot_dir()
+    if not folder or not os.path.isdir(folder):
+        return 0
+    from tools.lib import slot_charge
+    return int(slot_charge.owed(slot_charge.live(folder)) * 1024)
 
 
 def record_path():
@@ -122,7 +142,7 @@ def workers_for(step, count=None, want=None):
     n = want if want else jobs()
     free = mem_available_mb()
     if free is not None:
-        n = min(n, max(1, (free - reserve_mb()) // worker_mb(step)))
+        n = min(n, max(1, (free - reserve_mb() - godots_owed_mb()) // worker_mb(step)))
     if count is not None:
         n = min(n, count)
     return max(1, n)

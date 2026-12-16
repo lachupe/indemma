@@ -259,7 +259,8 @@
    "bake.shared.reads",
    "bake.shared.step_record",
    "bake.shared.step_rows",
-   "bake.shared.store"
+   "bake.shared.store",
+   "tools.lib.slot_charge"
   ]
  },
  "steps": {

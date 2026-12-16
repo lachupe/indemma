@@ -87,7 +87,7 @@ Python tools call `store_paths.machine(KEY)`. An environment variable of the sam
 | `PLAYER_NICE` | niceness, with the idle I/O class, of work started while the user's game runs | 15 |
 | `SCRATCH` | temporary files (`TMPDIR` is set to it); never `/tmp`, a RAM tmpfs that fills | `<storage>/tmp` beside the checkout |
 | `BAKE_WORKERS` | surface-bake processes (`bake/baseline.sh` keeps its own fixed 8) | all cores |
-| `BAKE_JOBS` | the bake's one-core passes side by side: the planes stage's tiles (FEAT.107; the same bytes for any count) | all cores (a laptop that runs hot: fewer); every bake pool takes at most what memory allows beside it (`bake/shared/pool_size.py`: MemAvailable less `PLAYER_RESERVE_GB` and 3 GB, over the step's measured worker peak in `<git common dir>/bake-pools/peaks.json`, PERF.2) |
+| `BAKE_JOBS` | the bake's one-core passes side by side: the planes stage's tiles (FEAT.107; the same bytes for any count) | all cores (a laptop that runs hot: fewer); every bake pool takes at most what memory allows beside it (`bake/shared/pool_size.py`: MemAvailable less `PLAYER_RESERVE_GB`, 3 GB and the growth running Godots were promised in the slot ledger, over the step's measured worker peak in `<git common dir>/bake-pools/peaks.json`, PERF.2) |
 | `DEV_MODE` | 1: a game started by `run.sh` starts in developer mode (the Developer menu and the map editor's commands, FEAT.77); never passed to a `--script` run, never read by an exported release | 0 |
 
 The desktop: `GODOT_SLOTS=12`, `NICE=0`, `STAGGER=0`, `SCRATCH=<storage>/tmp`. The thermal and power-profile guards of
