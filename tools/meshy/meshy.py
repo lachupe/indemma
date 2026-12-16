@@ -5,14 +5,14 @@ The how-to is docs/current/assets-and-models.md, "Meshy"; read it before spendin
 
     tools/meshy/meshy.py balance
     tools/meshy/meshy.py image   JOB --prompt "..." [--pose t-pose] [--model nano-banana]        3 credits
-    tools/meshy/meshy.py image3d JOB (--image FILE | --from-image) [--polys 3000] [--pose a-pose] [--texture-model meshy-n1]  ~30
+    tools/meshy/meshy.py image3d JOB (--image FILE | --from-image) [--polys 3000] [--pose a-pose] [--texture-model meshy-n1]
+                                 15 with meshy-t2.5 or meshy-6-lite, 30 with meshy-7.1/latest/meshy-6
     tools/meshy/meshy.py image   JOB --multi --prompt "..."   several views of one object, then:
-    tools/meshy/meshy.py multi3d JOB [--polys 3000]           3D from the job's image.png and view*.png (1-4)
-    tools/meshy/meshy.py text3d  JOB --body request.json   (tools/meshy/prompt.py makes one)       ~20
-    tools/meshy/meshy.py refine  JOB [--texture-prompt "..."]                                      ~10
+    tools/meshy/meshy.py multi3d JOB [--polys 3000]           3D from the job's image.png and view*.png (1-4)  30
+    tools/meshy/meshy.py text3d  JOB --body request.json   (tools/meshy/prompt.py makes one; mesh and paint in one task)  15-30
     tools/meshy/meshy.py retexture JOB (--image-id ID | --from-image) [--model meshy-n1]  the job's mesh, new paint  10
     tools/meshy/meshy.py remesh  JOB --model FILE.glb (--decimate 4 | --polys 6000)   a download, before rig   5
-    tools/meshy/meshy.py rig     JOB [--height 1.83]                     humanoid bipeds only      ~5
+    tools/meshy/meshy.py rig     JOB [--height 1.83] [--quadruped]       bipeds, or four-legged beasts  5
     tools/meshy/meshy.py outline FILE.glb                                free: the shape, by height
 
 Every paid step takes --dry: it prints the request it would send (the path and the body, pictures and models by file
@@ -28,6 +28,10 @@ Every picture the image step makes is also filed in the picture library (tools/i
 --image-id, or unsorted/JOB; image3d and multi3d take a library picture by --image-id and note on its record what was
 made from it (a picture given by file is matched by its bytes, and filed under unsorted/ if new).
 
+Meshy's API v2 (2026-12-02; v1 stops 2027-03-15): every task is created by POST on its endpoint and read back from
+/tasks/ID; its results sit under "output". send() is the one place that does it (img.py's pictures too), and call()
+refuses a field v2 no longer takes (GONE) before anything is sent.
+
 The key is MESHY_API_KEY, else ~/.config/indemma/meshy.env (`export MESHY_API_KEY=...`), else the meshy MCP server's entry in
 ~/.claude.json; it is never printed.
 """
@@ -42,7 +46,18 @@ import time
 import urllib.error
 import urllib.request
 
-BASE = "https://api.meshy.ai/openapi"
+BASE = "https://api.meshy.ai/openapi/v2"
+FINAL = ("SUCCEEDED", "FAILED", "CANCELED")
+# v1 fields that v2 answers with 400 parameter_unknown (docs.meshy.ai/en/api/migrate-to-v2/reference, 2026-12-03),
+# with what replaces them; an old body file or a v1 habit stops here, before a request leaves the machine.
+GONE = {"mode": "one call: should_texture and texture_model (tools/meshy/prompt.py makes the body)",
+        "preview_task_id": "one text3d call", "model_type": "ai_model alone (meshy-t2.5 is smart topology)",
+        "remove_background": "background ('opaque' keeps it; transparent is the default)",
+        "image_style_url": "texture_image_url", "text_style_prompt": "texture_prompt",
+        "hd_texture": "texture_resolution '4k'", "ultra_mode": "geometry_resolution '2k'",
+        "is_a_t_pose": "pose_mode 't-pose'", "enable_original_uv": "uv_mode", "art_style": "nothing",
+        "negative_prompt": "nothing", "symmetry_mode": "nothing", "surface_mode": "nothing",
+        "alpha_thumbnail": "nothing", "texture_richness": "nothing", "name": "nothing"}
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))  # the project, for the package bake
 import asset_jobs  # noqa: E402
@@ -90,8 +105,17 @@ def key():
     sys.exit("meshy.py: no MESHY_API_KEY in the environment, in ~/.config/indemma/meshy.env or in ~/.claude.json's meshy MCP entry")
 
 
+def check_v2(body, where):
+    """Stops on a field Meshy's API v2 refuses (GONE), saying what replaces it."""
+    stale = sorted(set(body or {}) & set(GONE))
+    if stale:
+        sys.exit("%s: Meshy API v2 refuses %s; use %s" % (where, ", ".join(stale), "; ".join(
+            "%s -> %s" % (name, GONE[name]) for name in stale)))
+
+
 def call(method, path, body=None):
     look_rule.check_body(body, "meshy.py " + path)
+    check_v2(body, "meshy.py " + path)
     request = urllib.request.Request(BASE + path, method=method,
                                      data=json.dumps(body).encode() if body is not None else None,
                                      headers={"Authorization": "Bearer " + key(), "Content-Type": "application/json"})
@@ -100,6 +124,44 @@ def call(method, path, body=None):
             return json.loads(reply.read())
     except urllib.error.HTTPError as error:
         sys.exit("meshy.py: HTTP %d on %s: %s" % (error.code, path, error.read().decode()[:400]))
+
+
+def send(path, body, who="meshy.py", every=10):
+    """Creates one task (POST path) and waits for it on /tasks/ID; returns the finished task object (any FINAL status)."""
+    task_id = call("POST", path, body)["id"]
+    print("%s: task %s sent" % (who, task_id), file=sys.stderr)
+    while True:
+        task = call("GET", "/tasks/" + task_id)
+        if task.get("status") in FINAL:
+            return task
+        print("  %s %s%%" % (task.get("status"), task.get("progress") or 0), file=sys.stderr)
+        time.sleep(every)
+
+
+def output(task, field):
+    """One result of a finished task (v2 keeps them under "output"; a missing one is null)."""
+    return (task.get("output") or {}).get(field)
+
+
+def glb_url(task):
+    return (output(task, "model_urls") or {})["glb"]
+
+
+def glb_uri(file):
+    return "data:model/gltf-binary;base64," + base64.b64encode(open(file, "rb").read()).decode()
+
+
+TEXTURE_MODELS = ("meshy-n1", "meshy-7", "meshy-6-lite")
+
+
+def texture_model(chosen, ai_model, prompt="", pbr=False, multi=False):
+    """The paint model v2 wants on every textured task. Unchosen: what v1 used for that ai_model (meshy-7, or
+    meshy-6-lite for meshy-6-lite's image-to-3D), the migration guide's own map. meshy-n1 paints from the picture only."""
+    chosen = chosen or ("meshy-6-lite" if ai_model == "meshy-6-lite" and not multi else "meshy-7")
+    if chosen == "meshy-n1" and (prompt or pbr):
+        sys.exit("meshy.py: meshy-n1 paints from the picture alone: no --texture-prompt, no --pbr "
+                 "(give --texture-model meshy-7 for those)")
+    return chosen
 
 
 def job_dir(job):
@@ -121,19 +183,12 @@ def run(job, step, path, body, shown=None):
     """Sends one task, waits for it, logs it; returns the finished task. Under --dry: prints the request, exits 0."""
     if DRY:
         look_rule.check_body(body, "meshy.py " + path)
+        check_v2(body, "meshy.py " + path)
         print(json.dumps({"dry": True, "job": job, "step": step, "POST": BASE + path,
                           "body": shown if shown is not None else body}, indent=1, ensure_ascii=False))
         sys.exit(0)
-    created = call("POST", path, body)
-    task_id = created.get("result", created)
-    print("%s %s: task %s sent" % (job, step, task_id), file=sys.stderr)
-    while True:
-        task = call("GET", "%s/%s" % (path, task_id))
-        if task.get("status") in ("SUCCEEDED", "FAILED", "CANCELED", "EXPIRED"):
-            break
-        print("  %s %s%%" % (task.get("status"), task.get("progress", 0)), file=sys.stderr)
-        time.sleep(15)
-    log(job, {"step": step, "id": task_id, "status": task.get("status"), "at": time.strftime("%Y-%m-%d %H:%M"),
+    task = send(path, body, "%s %s" % (job, step), every=15)
+    log(job, {"step": step, "id": task["id"], "status": task.get("status"), "at": time.strftime("%Y-%m-%d %H:%M"),
               "sent": shown if shown is not None else body, "credits": task.get("consumed_credits"),
               "error": task.get("task_error")})
     if task.get("status") != "SUCCEEDED":
@@ -206,22 +261,23 @@ def parser():
     image3d.add_argument("--polys", type=int, default=3000)
     image3d.add_argument("--pose", default="", choices=["", "t-pose", "a-pose"])
     image3d.add_argument("--texture-prompt", default="")
-    image3d.add_argument("--pbr", action="store_true", help="also a normal, roughness and metal map: relief without more triangles")
-    image3d.add_argument("--texture-model", default="", choices=["", "meshy-n1"],
-                         help="the paint model, sent as texture_model (meshy-n1: the game's textures); empty = Meshy's default")
+    image3d.add_argument("--pbr", action="store_true", help="also a normal, roughness and metal map: relief without more triangles (not with meshy-n1)")
+    image3d.add_argument("--texture-model", default="", choices=("",) + TEXTURE_MODELS,
+                         help="the paint model (meshy-n1: the game's textures, from the picture alone); empty = what v1 "
+                              "used for this --model (meshy-7, or meshy-6-lite)")
     # the house standard (2026-11-28: 179 image3d tasks in the store's job records, every Fornost part, sent meshy-t2.5, smart
     # topology); "latest" (7.1) was the default and a session following the steps switched models without knowing it
     image3d.add_argument("--model", default="meshy-t2.5",
                          help="meshy-t2.5 (the house standard), meshy-t2, meshy-6-lite, meshy-6, meshy-7.1, latest (7.1)")
     text3d = sub.add_parser("text3d", parents=[dry])
     text3d.add_argument("job")
-    text3d.add_argument("--body", required=True, help="a request body, as tools/meshy/prompt.py prints one")
-    refine = sub.add_parser("refine", parents=[dry])
-    refine.add_argument("job")
-    refine.add_argument("--texture-prompt", default="")
+    text3d.add_argument("--body", required=True, help="a request body, as tools/meshy/prompt.py prints one (model.text3d_body)")
     rig = sub.add_parser("rig", parents=[dry])
     rig.add_argument("job")
     rig.add_argument("--height", type=float, default=1.8)
+    rig.add_argument("--quadruped", action="store_true", help="a four-legged beast (Meshy's quadruped rig; same price)")
+    # v2's default skeleton is mixamo; meshyrig is what v1 made (v2's has 28 bones in metres, v1's 24 in centimetres).
+    rig.add_argument("--skeleton", default="meshyrig", help="skeleton_template for a biped: meshyrig, mixamo, ue5_mannequin, ...")
     rig.add_argument("--model", help="rig this local .glb (sent as a data URI) instead of the job's own model")
     remesh = sub.add_parser("remesh", parents=[dry])
     remesh.add_argument("job")
@@ -235,12 +291,13 @@ def parser():
     retexture.add_argument("--from-image", action="store_true", help="the job's own image step")
     retexture.add_argument("--texture-prompt", default="", help="words instead of a picture (not with meshy-n1)")
     retexture.add_argument("--mesh", help="send this GLB instead of the job's image3d task (a task Meshy no longer finds, e.g. made on another machine)")
-    retexture.add_argument("--model", default="meshy-n1",
-                           help="meshy-n1 (a clean 2K base colour from the picture alone), meshy-7, meshy-6, meshy-6-lite")
+    retexture.add_argument("--model", default="meshy-n1", choices=TEXTURE_MODELS,
+                           help="sent as texture_model: meshy-n1 (a clean 2K base colour from the picture alone), meshy-7, meshy-6-lite")
     multi3d = sub.add_parser("multi3d", parents=[dry])
     multi3d.add_argument("job")
     multi3d.add_argument("--polys", type=int, default=3000)
-    multi3d.add_argument("--model", default="latest")
+    multi3d.add_argument("--model", default="latest", help="latest (7.1), meshy-7.1, meshy-6, meshy-6-lite (no T2 here)")
+    multi3d.add_argument("--texture-model", default="", choices=("",) + TEXTURE_MODELS)
     shape = sub.add_parser("outline")
     shape.add_argument("file")
     return top
@@ -252,20 +309,20 @@ def main():
     DRY = bool(getattr(args, "dry", False))
 
     if args.command == "balance":
-        print(json.dumps(call("GET", "/v1/balance")))
+        print(json.dumps(call("GET", "/balance")))
     elif args.command == "outline":
         outline(args.file)
     elif args.command == "image":
-        body = {"ai_model": args.model, "prompt": args.prompt, "aspect_ratio": args.aspect, "remove_background": True}
+        body = {"ai_model": args.model, "prompt": args.prompt, "aspect_ratio": args.aspect}   # v2: transparent by default
         if args.pose:
             body["pose_mode"] = args.pose
         if args.multi:
             body["generate_multi_view"] = True
             body.pop("aspect_ratio", None)
-        task = run(args.job, "image", "/v1/text-to-image", body)
+        task = run(args.job, "image", "/text-to-image", body)
         settings = {k: v for k, v in body.items() if k in ("aspect_ratio", "pose_mode", "generate_multi_view")}
         first = None
-        for n, url in enumerate(task["image_urls"]):
+        for n, url in enumerate(output(task, "image_urls") or []):
             out = os.path.join(job_dir(args.job), "image.png" if n == 0 else "view%d.png" % n)
             download(url, out)
             filed = library().add((args.image_id or "unsorted/" + args.job) if n == 0 else first + "-view%d" % n, out,
@@ -282,22 +339,18 @@ def main():
         if not file or not os.path.exists(file):
             sys.exit("meshy.py: image3d wants --image FILE, --image-id ID or --from-image after an image step")
         body = {"image_url": data_uri(file), "ai_model": args.model, "topology": "triangle",
-                "target_polycount": args.polys, "should_remesh": True, "should_texture": True, "enable_pbr": args.pbr,
-                "target_formats": ["glb"]}
+                "target_polycount": args.polys, "should_texture": True, "enable_pbr": args.pbr, "target_formats": ["glb"],
+                "texture_model": texture_model(args.texture_model, args.model, args.texture_prompt, args.pbr)}
+        if not args.model.startswith("meshy-t2"):
+            body["should_remesh"] = True   # T2 and T2.5 (the game models) make their own smart topology, no remesh
         if args.pose:
             body["pose_mode"] = args.pose
         if args.texture_prompt:
             body["texture_prompt"] = args.texture_prompt
-        if args.texture_model:
-            body["texture_model"] = args.texture_model
-        if args.model.startswith("meshy-t2"):
-            # T2 and T2.5 (Meshy's game models) want their smart topology, not a remesh.
-            body["model_type"] = "smart-topology"
-            body.pop("should_remesh", None)
         shown = dict(body, image_url=os.path.abspath(file))
-        task = run(args.job, "image3d", "/v1/image-to-3d", body, shown)
+        task = run(args.job, "image3d", "/image-to-3d", body, shown)
         out = os.path.join(job_dir(args.job), "model.glb")
-        download(task["model_urls"]["glb"], out)
+        download(glb_url(task), out)
         library().used(file, {"tool": "meshy", "job": args.job, "step": "image3d", "model": args.model,
                               "task": task.get("id"), "credits": task.get("consumed_credits")}, args.image_id)
         outline(out)
@@ -308,11 +361,11 @@ def main():
         files = [f for f in files if os.path.exists(f)][:4]
         body = {"image_urls": [data_uri(f) for f in files], "ai_model": args.model, "topology": "triangle",
                 "target_polycount": args.polys, "should_remesh": True, "should_texture": True, "enable_pbr": False,
-                "target_formats": ["glb"]}
+                "target_formats": ["glb"], "texture_model": texture_model(args.texture_model, args.model, multi=True)}
         shown = dict(body, image_urls=files)
-        task = run(args.job, "multi3d", "/v1/multi-image-to-3d", body, shown)
+        task = run(args.job, "multi3d", "/multi-image-to-3d", body, shown)
         out = os.path.join(folder, "model.glb")
-        download(task["model_urls"]["glb"], out)
+        download(glb_url(task), out)
         for f in files:
             library().used(f, {"tool": "meshy", "job": args.job, "step": "multi3d", "model": args.model,
                                "task": task.get("id"), "credits": task.get("consumed_credits") if f == files[0] else 0})
@@ -320,72 +373,71 @@ def main():
     elif args.command == "text3d":
         body = json.load(open(args.body))
         body.pop("_indemma", None)
-        task = run(args.job, "text3d", "/v2/text-to-3d", body)
-        download(task["model_urls"]["glb"], os.path.join(job_dir(args.job), "preview.glb"))
-    elif args.command == "refine":
-        body = {"mode": "refine", "preview_task_id": last_task(args.job, "text3d")["id"], "enable_pbr": False,
-                "texture_resolution": "2k", "target_formats": ["glb"]}
-        if args.texture_prompt:
-            body["texture_prompt"] = args.texture_prompt
-        task = run(args.job, "refine", "/v2/text-to-3d", body)
+        # One call makes the mesh and paints it (v2; the preview and refine steps stop 2027-03-15).
+        task = run(args.job, "text3d", "/text-to-3d", body)
         out = os.path.join(job_dir(args.job), "model.glb")
-        download(task["model_urls"]["glb"], out)
+        download(glb_url(task), out)
         outline(out)
     elif args.command == "retexture":
         # The same mesh, painted again: Meshy N1 (2026-11) takes a picture only, gives one 2K base colour map, no PBR.
-        body = {"ai_model": args.model, "enable_pbr": False, "texture_resolution": "2k", "target_formats": ["glb"]}
+        body = {"texture_model": args.model, "enable_pbr": False, "texture_resolution": "2k", "target_formats": ["glb"]}
         if args.mesh:
-            body["model_url"] = "data:model/gltf-binary;base64," + base64.b64encode(open(args.mesh, "rb").read()).decode()
+            body["model_url"] = glb_uri(args.mesh)
         else:
             body["input_task_id"] = last_task(args.job, "image3d")["id"]
         file = os.path.join(job_dir(args.job), "image.png") if args.from_image else None
         if args.image_id:
             file = library().picture(args.image_id)
         if file:
-            body["image_style_url"] = data_uri(file)
+            body["texture_image_url"] = data_uri(file)
         elif args.texture_prompt and args.model != "meshy-n1":
-            body["text_style_prompt"] = args.texture_prompt
+            body["texture_prompt"] = args.texture_prompt
         else:
             sys.exit("meshy.py: retexture wants --image-id or --from-image (or --texture-prompt, not with meshy-n1)")
-        shown = dict(body, image_style_url=os.path.abspath(file)) if file else dict(body)
+        shown = dict(body, texture_image_url=os.path.abspath(file)) if file else dict(body)
         if args.mesh:
             shown["model_url"] = os.path.abspath(args.mesh)
-        task = run(args.job, "retexture", "/v1/retexture", body, shown)
+        task = run(args.job, "retexture", "/retexture", body, shown)
         out = os.path.join(job_dir(args.job), "retexture-%s.glb" % args.model)
-        download(task["model_urls"]["glb"], out)
+        download(glb_url(task), out)
         if file:
             library().used(file, {"tool": "meshy", "job": args.job, "step": "retexture", "model": args.model,
                                   "task": task.get("id"), "credits": task.get("consumed_credits")}, args.image_id)
         outline(out)
     elif args.command == "remesh":
-        body = {"model_url": "data:application/octet-stream;base64," + base64.b64encode(open(args.model, "rb").read()).decode(),
-                "target_formats": ["glb"], "topology": "triangle"}
+        body = {"model_url": glb_uri(args.model), "target_formats": ["glb"], "topology": "triangle"}
         if args.decimate:
             body["decimation_mode"] = args.decimate
         else:
             body["target_polycount"] = args.polys
-        task = run(args.job, "remesh", "/v1/remesh", body, dict(body, model_url=os.path.abspath(args.model)))
+        task = run(args.job, "remesh", "/remesh", body, dict(body, model_url=os.path.abspath(args.model)))
         out = os.path.join(job_dir(args.job), "model.glb")
-        download(task["model_urls"]["glb"], out)
+        download(glb_url(task), out)
         outline(out)
-    elif args.command == "rig" and args.model:
-        body = {"model_url": "data:model/gltf-binary;base64," + base64.b64encode(open(args.model, "rb").read()).decode(),
-                "height_meters": args.height}
-        task = run(args.job, "rig", "/v1/rigging", body, {"model_url": os.path.abspath(args.model), "height_meters": args.height})
-        download(task.get("result", {})["rigged_character_glb_url"], os.path.join(job_dir(args.job), "rigged.glb"))
     elif args.command == "rig":
-        made = None
-        for step in ("remesh", "image3d", "refine"):
-            try:
-                made = last_task(args.job, step)
-                break
-            except SystemExit:
-                continue
-        if made is None:
-            sys.exit("meshy.py: job %s has no model to rig" % args.job)
-        task = run(args.job, "rig", "/v1/rigging", {"input_task_id": made["id"], "height_meters": args.height})
-        result = task.get("result", {})
-        download(result["rigged_character_glb_url"], os.path.join(job_dir(args.job), "rigged.glb"))
+        body = {"height_meters": args.height}
+        if args.quadruped:
+            body["animation_type"] = "quadruped"   # skeleton_template is for bipeds only (400 with a quadruped)
+        else:
+            body["skeleton_template"] = args.skeleton
+        if args.model:
+            body["model_url"] = glb_uri(args.model)
+            shown = dict(body, model_url=os.path.abspath(args.model))
+        else:
+            body["input_task_id"] = rig_source(args.job)["id"]
+            shown = body
+        task = run(args.job, "rig", "/rigging", body, shown)
+        download(output(task, "rigged_character_glb_url"), os.path.join(job_dir(args.job), "rigged.glb"))
+
+
+def rig_source(job):
+    """The job's newest model to rig: a remesh, else image3d, else its painted text3d (refine, before API v2)."""
+    for step in ("remesh", "image3d", "refine", "text3d"):
+        try:
+            return last_task(job, step)
+        except SystemExit:
+            continue
+    sys.exit("meshy.py: job %s has no model to rig" % job)
 
 
 if __name__ == "__main__":
