@@ -100,6 +100,14 @@ func running() -> bool:
 	return _view != null
 
 
+func groups() -> PackedStringArray:
+	return _groups if running() else PackedStringArray()
+
+
+func elapsed_ms() -> int:
+	return Time.get_ticks_msec() - _started_ms if running() else 0
+
+
 func begin(groups: PackedStringArray, base: Environment) -> void:
 	if running():
 		return

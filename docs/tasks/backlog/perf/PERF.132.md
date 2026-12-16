@@ -51,6 +51,9 @@ Outcome:
    go to the tail (as on a stamped warm start, ADR 0242) and the player may see stutters until it finishes.
    Decided by Opus 2026-12-16: yes, as the user proposed; it is the same path a warm start already takes.
 
+Boundary (review 2026-12-16, finding 3): outcome 2 and 3 cover the engine's lighting features only (SSAO, SSR,
+SSIL, SDFGI); the rows that swap shaders (water, clouds, atmosphere, land detail) are PERF.133. Acceptance's "any
+Graphics row" reads: any lighting row.
 Excluded: the kinds the warm-up misses (PERF.18 owns those: the generated held set, ADR 0271), the shader baker
 (on in every export preset; PERF.39 measures it).
 
@@ -66,7 +69,8 @@ graphics settings; the features of a scope come from `GraphicsSettings`, no seco
 - A table in this ticket: each Graphics row, pipelines compiled when switched on in play, before and after.
 - A `minimum` or `laptop` cold start: only its scope's features compiled (no ultra features), and the scope kept on
   later starts.
-- A `balanced` or `full` cold start: the full pack compiled; switching any Graphics row in play compiles nothing.
+- A `balanced` or `full` cold start: the full pack compiled; switching any lighting row in play compiles nothing
+  (SDFGI: at the next start). The shader-swapping rows: PERF.133.
 - Switching SSAO, SSR, SSIL or SDFGI on in play: no Surface or Draw compile after Apply closes; the dialog shows its
   compiling note meanwhile.
 - MSAA and shadow precision rows marked "applies after restart" if the probe shows they compile everything.
@@ -131,6 +135,19 @@ over `warm_kinds.json`'s setting-tagged kinds (PERF.18's water tags).
 - Scope: `GraphicsSettings.warm_scope()` stores `warm_scope` at the first start from that start's preset (minimum,
   laptop; balanced and full give full; custom by its lighting rows) and keeps it.
 - The game has no MSAA, TAA or FSR2 row, so no "applies after restart" row is needed for them now.
+
+### Review findings fixed (2026-12-16)
+
+The independent review (records branch review/perf-132-1216, HOLD) and what changed:
+1. LET ME IN in the first view's hold now opens it at once: HOLD and its marker go straight to OPEN, Hold.HIDDEN's
+   steps end at the next frame; test: a held cold view opens within a few frames.
+2. The Graphics dialog's lighting rows say "Compiling shaders · N s; switches on when ready" (a 1 s timer) or
+   "Switches on after a restart" for SDFGI, besides the flash (`MapLighting.feature_notes()`). N is seconds: the
+   engine does not report how many pipelines are done.
+3. Boundary written above; PERF.133 filed.
+4. `let_in()` finishes the set's CompileWait.
+5. Pieces on the stage carry their kind; `let_in()` puts them in the tail too; test: no kind dropped.
+6. lighting_smoke's check now requires the FeatureWarm path on Forward+ and the dialog's note.
 
 ## Handoff / resume
 

@@ -420,6 +420,7 @@ func build_places(menu: EdgeMenu) -> void:
 		graphics.cascades_chosen.connect(ports.ui.lighting.set_sun_cascades)
 		graphics.lighting_chosen.connect(ports.ui.lighting.refresh_lighting)
 		ports.ui.lighting.said.connect(ports.ui.flash)
+		graphics.feature_notes = ports.ui.lighting.feature_notes
 	graphics.embed(settings.close)
 	settings.add_page(SettingsWindow.GRAPHICS, graphics)
 	input_page = InputSettingsPage.new()

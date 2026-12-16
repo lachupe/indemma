@@ -502,10 +502,13 @@ func modes(list: String) -> void:
 	var hurried: ShaderWarmup = made(list)
 	hurried.begin(true)
 	check(hurried.holding_load() and hurried.holds_play() and hurried.offers_let_in(), "a pass holding the load offers LET ME IN")
-	await process_frame
-	await process_frame
+	for frame: int in range(6):
+		await process_frame
+	var left_before: int = int(hurried.progress()["left"])
 	hurried.let_in()
 	check(not hurried.holds_play() and not hurried.offers_let_in(), "LET ME IN: online Play is open and the button goes")
+	check(int(hurried.progress()["left"]) >= left_before, "no kind is dropped: %d left before, %d after" % [left_before,
+		int(hurried.progress()["left"])])
 	var let_go: int = await through(hurried)
 	check(let_go < 10, "and the load is let go at once (%d frames)" % let_go)
 	hurried.cold = true
@@ -515,9 +518,24 @@ func modes(list: String) -> void:
 	while hurried.progress()["active"] and tail_frames < 4000:
 		await process_frame
 		tail_frames += 1
-	check(hurried.tail_done and hurried.tail_kinds > 0 and not hurried.progress()["active"],
-		"the kinds the set had left are compiled in the tail after the view (%d)" % hurried.tail_kinds)
+	check(hurried.tail_done and hurried.tail_kinds >= left_before and not hurried.progress()["active"],
+		"every kind the set had left is compiled in the tail after the view (%d of %d)" % [hurried.tail_kinds, left_before])
 	hurried.queue_free()
+	await process_frame
+	var held: ShaderWarmup = made(list)
+	held.begin(true)
+	await through(held)
+	held.cold = true
+	held.view_opening(root)
+	check(held.holding_view() and root.disable_3d and held.offers_let_in(), "a cold pass's held first view offers LET ME IN")
+	held.let_in()
+	var opened: int = 0
+	while (held.holding_view() or root.disable_3d) and opened < 30:
+		await process_frame
+		opened += 1
+	check(not held.holding_view() and not root.disable_3d, "LET ME IN opens the held first view within a few frames (%d)" % opened)
+	root.disable_3d = false
+	held.queue_free()
 	await process_frame
 	# The blind hold with the pass's view freed early: gone in the frame the view is shown.
 	var early: ShaderWarmup = made(list)
