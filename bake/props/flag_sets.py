@@ -4,14 +4,12 @@ load flags add, from the registry's `flag_sets` (data/props/registry.json, loade
 
 The user, 2026-10-31: "Yes use flags for shops, herbs and similar to add furniture and some other objects, if needed."
 The bake adds each kind as `origin: flag` with the flag as its `rule`. The reading wins: a kind the room already has is
-not added again, and a set whose `unless` kind is there is skipped whole. A room under a roof, or a city's, takes the
-set's `indoor` list, any other its `outdoor` list (`kinds` serves both); a slot that is a list of alternatives takes one
+not added again, and a set whose `unless` kind is there is skipped whole. A covered room (its sky or a hand layer's roof) takes the
+set's `indoor` list and an open room its `outdoor` list (`kinds` serves both); a slot that is a list of alternatives takes one
 by a hash of the room's key and the flag, so the choice is stable per room.
 """
 import collections
 import hashlib
-
-ROOFED = {'INDOORS', 'TUNNEL', 'CAVERN', 'CITY'}
 
 
 def set_kinds(spec, roofed, key, flag):
@@ -25,14 +23,13 @@ def set_kinds(spec, roofed, key, flag):
     return out
 
 
-def room_sets(sets, room, key, have, suppress=(), owned='', hand_roofed=False):
-    """([(flag, kind, look)] to add, Counter((flag, why)) not added) for one room. sets: the registry's flag_sets;
-    room: the MMapper room (mob, load, terrain); have: the kinds the room already has (the reading's); owned: a reason
-    the whole room takes no set (no reading, a hand layer's room). Flags go in the registry's order, not the map's, so a
-    class guild's banner comes before the plain GUILD set's unless."""
+def room_sets(sets, room, key, have, place, suppress, owned, roofed):
+    """Counter((flag, why)) of the set kinds not added to one room; `place(flag, kind, look)` places each other kind and says whether it
+    stood. sets: the registry's flag_sets; room: the MMapper room (mob, load); have: the kinds the room already has (the reading's);
+    owned: a reason the whole room takes no set (no reading, a hand layer's room); roofed: the room's one roof answer. Flags go in the
+    registry's order, not the map's, so a class guild's banner comes before the plain GUILD set's unless."""
     present = {'mob:' + f for f in room.get('mob', ())} | {'load:' + f for f in room.get('load', ())}
-    roofed = room.get('terrain') in ROOFED or hand_roofed
-    have, adds, skipped = set(have), [], collections.Counter()
+    have, skipped = set(have), collections.Counter()
     for flag, spec in sets.items():
         if flag.startswith('_') or flag not in present:
             continue
@@ -49,10 +46,9 @@ def room_sets(sets, room, key, have, suppress=(), owned='', hand_roofed=False):
                 skipped[(flag, 'the room already has the kind')] += 1
             elif kind in suppress:
                 skipped[(flag, 'a hand layer suppresses the kind')] += 1
-            else:
+            elif place(flag, kind, look):
                 have.add(kind)
-                adds.append((flag, kind, look))
-    return adds, skipped
+    return skipped
 
 
 def evidence(flag):

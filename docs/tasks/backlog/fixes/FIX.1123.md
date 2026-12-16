@@ -211,3 +211,11 @@ The registry suite also passed all 7 tests, and `tools/props_reread.py check` re
 
 Branch origin/fix/codex-1123 (reviewed 2026-12-16): keep as the design source for FIX.1118 and FIX.1123. It holds Baker.placement_allowed (owns prop.sky / prop.water, one roof answer for trees and crystals), hanging vs floor formations in the registry and rr7, landmark designation, new tests (test_props_sky_layer, test_props_bake) and a regenerated props layer; it contains fix/crystals-1118 (the first half) and the stage_note "HOLD rework passed Python checks". It cannot merge: it is based on tools/props_bake.py and data/overlays/props.json.gz, which FEAT.606 (1f0702db21) moved into bake/props/ pieces. Left (medium, needs a bake batch): port Baker.under_its_sky / placement_allowed and the two tests into bake/props/decide.py and the pieces, drop the props.json.gz and rules.json merges, regenerate. The FIX.1123 source-correction table (sky requests for rooms 17155 and 99390) goes to the found-layer owner. The v0.2.2 tag does not contain it; branch land/v022 is only a scratch merge of it.
 (The record of FIX.1123 came from that branch; main did not have it.)
+
+## Slice 2026-12-16 (fix/1118-crystals-1216): the sky and water part
+
+Done on main's bake/props/ (see FIX.1118's slice): `Baker.placement_allowed`, one roof answer, every placement path through it,
+flag sets by the roof answer, the bank tally after the cap and the seen-beyond drop, the four tree word rules without
+`indoor: false`, facts rows prop.sky and prop.water. Left open here: hanging vs floor formations (registry and the stalagmites
+word rules), the rr-7 corrections (`place=far` mineworks, reader.corrections), the `landmark` designation for the ford, and the
+two sky requests (17155, 99390) for the found-layer owner.

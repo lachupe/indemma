@@ -320,7 +320,6 @@
     "bake/surface/land_trench.py",
     "bake/surface/land_world.py",
     "bake/props/decide.py",
-    "bake/props/contents.py",
     "tools/readings_cloud/find_candidates.py",
     "tools/readings_instances_group.py",
     "tools/readings_light.py",
@@ -358,7 +357,6 @@
       "tools/found_gd/layout/space_entries.gd",
       "tools/mm2_xml.py",
       "tools/place_culture.py",
-      "bake/props/flag_sets.py",
       "tools/room_notes.py",
       "bake/tools/separator_audit.py",
       "src/shared/map/height/ground_kinds.gd",
@@ -4680,6 +4678,54 @@
    "drawn_check": "tests/test_props_seen_beyond_layer.py (the shipped layer MapProps draws item by item: no landmark placed on a side whose way leads to a room standing its own)",
    "ticket": "FIX.465",
    "state": "open"
+  },
+  {
+   "id": "prop.sky",
+   "sees": "automatic trees and floating boats need an open sky, and small crystal clusters a roof or rock over them, by the room's one roof answer (its recorded sky or a hand layer's roof)",
+   "stage": "props bake",
+   "owner": "bake/props/decide.py:placement_allowed",
+   "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props",
+   "readers": [
+    "src/shared/map/overlay_schema.gd",
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(?:seen_roofed|hand_roofed)\\b",
+     "paths": [
+      "bake/props/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1118"
+    }
+   ],
+   "guards": [
+    "tests/test_props_bake.py"
+   ],
+   "drawn_check": "tests/test_props_sky_layer.py (the shipped layer MapProps draws item by item: no tree or boat afloat under cover, no small crystals under an open sky)",
+   "ticket": "FIX.1118",
+   "state": "settled"
+  },
+  {
+   "id": "prop.water",
+   "sees": "automatic land growth and floating boats stay out of underwater terrain; land growth in open water stands on its bank",
+   "stage": "props bake",
+   "owner": "bake/props/decide.py:placement_allowed",
+   "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props",
+   "readers": [
+    "src/shared/map/overlay_schema.gd",
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_props_bake.py"
+   ],
+   "drawn_check": "tests/test_props_sky_layer.py (the shipped layer MapProps draws item by item: nothing grown on land and no boat afloat under water)",
+   "ticket": "FIX.1123",
+   "state": "settled"
   },
   {
    "id": "figure.mount",
