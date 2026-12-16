@@ -47,7 +47,7 @@ rules only. Procedures are skills, commands are the manual, and task state lives
    that FORBIDS an old way across the tree stays). Reason: we edit geometry a lot, and four of five reds one day were
    stale snapshots; on 2026-11-07 a landing failed on a test that land.sh still held an old sentence.
 3. **One track at a time, priced first.** Finish and hand over the assigned track before starting another. State workers, model and rough time
-   before starting; at most two workers and one adviser at once; which job runs where and on which model:
+   before starting; at most two workers and one adviser at once (board workers: the user's Workers limit, ADR 0397); which job runs where and on which model:
    [fresh agents and models](docs/agent-workflow.md#fresh-agents-and-models) (ADR 0160). New findings become tickets; fix
    at once only what breaks main. Reason: every task exploded in tokens, time and workers.
 4. **Keep a job one problem long.** A worker whose job outgrows its brief commits WIP plus a short state note and a fresh
