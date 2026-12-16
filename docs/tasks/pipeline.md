@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 2, package 0, baking 0, shots 8, live 11, user 114 (135 in flight).
+Counts: fixing 0, gate 2, package 0, baking 0, shots 8, live 11, user 113 (134 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -48,12 +48,11 @@ none
 - [FIX.1184](../../docs/tasks/backlog/fixes/FIX.1184.md) Pre-bake sync rejects a package whose map seed edit awaits its bake (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1184 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 
-## user (114) — waiting for the user's own check
+## user (113) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1092](../../docs/tasks/backlog/fixes/FIX.1092.md) The hatch lid over a catacomb way down lies flat at its middle's land… (needs-verification, P0) — fix/release-map-shape-2 — no note
-- [FIX.1093](../../docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's… (needs-verification, P0) — fix/release-map-shape-2 — no note
 - [FEAT.473](../../docs/tasks/backlog/features/FEAT.473.md) The launcher notices an unclean exit at the next start and offers the… (needs-verification, P1) — no branch — no note
 - [FEAT.492](../../docs/tasks/backlog/features/FEAT.492.md) Group manager window: core avatars, small bars, hidden, capacity, sca… (needs-verification, P1) — no branch — no note
 - [FEAT.565](../../docs/tasks/backlog/features/FEAT.565.md) One start ladder: every risky stage of a start recorded before it run… (needs-verification, P1) — feat/565-start-ladder — no note
