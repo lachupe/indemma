@@ -58,6 +58,7 @@ func window(install: String) -> LauncherWindow:
 	var shown: LauncherWindow = scene.instantiate()
 	shown.auto_start = false
 	shown.run = LauncherRun.new(install, PLATFORM, false)
+	shown.run.marker_path = test_path("launcher-run-unclean.json")
 	shown.run.graphics = LauncherGraphics.load_state("", StartPick.machine("", "", 0, "Linux"), test_path("launcher-run-renderer.cfg"),
 		test_path("launcher-run-start-record.json"))
 	shown.run.installer.keys = [key]
