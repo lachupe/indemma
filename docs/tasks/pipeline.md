@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 2, package 0, baking 0, shots 8, live 11, user 113 (134 in flight).
+Counts: fixing 0, gate 2, package 0, baking 0, shots 8, live 12, user 113 (135 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -34,7 +34,7 @@ none
 - [FEAT.634](../../docs/tasks/backlog/features/FEAT.634.md) Scale town paving to people and buildings (needs-verification, P2) — feat/paving-scale-dec15 — Verifier · visual · Street flags look smaller against the same person and buildings, with distinct joints and relief. · capture --queue
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (needs-verification, P2) — records/landed-trailers-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 
-## live (11) — awaiting a scenario, measurement, live check, review or user decision
+## live (12) — awaiting a scenario, measurement, live check, review or user decision
 
 - [PERF.112](../../docs/tasks/backlog/perf/PERF.112.md) Share frame time fairly between loaded models, rooms and nearby terra… (needs-verification, P1) — records/landed-trailers-1216 — Coordinator · scenario · Quiet catch-up yields immediately to input and combat and restores the regular ceiling as nearby work drains
 - [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (needs-verification, P1) — records/landed-trailers-1216 — Coordinator · scenario · Cold tiles resolve variants on the first worker pass and keep the same transforms on return
@@ -45,6 +45,7 @@ none
 - [FEAT.641](../../docs/tasks/backlog/features/FEAT.641.md) One Workers settings form with a single card per account (needs-verification, P2) — feat/topic-readiness — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.641
 - [FIX.1177](../../docs/tasks/backlog/fixes/FIX.1177.md) Count each landing package once and show the actual gate phase (needs-verification, P2) — feat/topic-readiness — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FIX.1177
 - [FIX.1178](../../docs/tasks/backlog/fixes/FIX.1178.md) Only explicit finished handovers belong in Waiting (needs-verification, P2) — fix/landing-wait-list — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FIX.1178
+- [FIX.1179](../../docs/tasks/backlog/fixes/FIX.1179.md) Found tool: one Python owner for decision writing and freshness, writ… (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1179 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FIX.1184](../../docs/tasks/backlog/fixes/FIX.1184.md) Pre-bake sync rejects a package whose map seed edit awaits its bake (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1184 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 

@@ -1,12 +1,15 @@
 ---
 id: "FIX.1179"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "8db7e1c3b700 2026-12-16"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1179 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FIX.1179 — Found tool: one Python owner for decision writing and freshness, written as one rollback-safe bundle (branches fix/found-transactional-write, fix/found-trigger-followups)
