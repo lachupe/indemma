@@ -22,6 +22,8 @@ class Room:
     storey: int = 0
     decorative: bool = False
     hall: str = ""
+    levels: int = 1
+    columns: str = ""
 
     def contains(self, x: Fraction, z: Fraction) -> bool:
         return self.x0 < x < self.x1 and self.z0 < z < self.z1
@@ -119,8 +121,9 @@ def _q(v) -> Fraction:
     return P.q(v)
 
 
-def room(key: str, x0, z0, x1, z1, storey: int = 0, decorative: bool = False, hall: str = "") -> Room:
-    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative, hall)
+def room(key: str, x0, z0, x1, z1, storey: int = 0, decorative: bool = False, hall: str = "", levels: int = 1,
+         columns: str = "") -> Room:
+    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative, hall, levels, columns)
 
 
 def _edges(r: Room) -> list[tuple[tuple[Fraction, Fraction], tuple[Fraction, Fraction], str]]:
@@ -336,6 +339,9 @@ def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY) -> dict[tuple
             if kind is None:
                 continue
             part = P.KITS[family].posts[kind]
+            chosen = {r.columns for r in found if r is not None}
+            if part == P.COLUMNS["square"] and len(chosen) == 1 and "" not in chosen:
+                part = P.COLUMNS[chosen.pop()]
             box = _post_box(kind, at, quads, walls) if part is not None else None
             legs = _legs(at, quads) if kind == "inside" else ()
             out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs, part if box is not None else None)

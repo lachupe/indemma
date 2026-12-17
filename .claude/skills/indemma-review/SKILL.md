@@ -1,5 +1,6 @@
 ---
 name: indemma-review
+disable-model-invocation: true
 description: >-
   Independently review a batch of new Indemma tickets before closure. Check each topic and ticket criterion,
   inspect the change for regressions and record separate verdicts. Use after the required evidence is available.

@@ -27,7 +27,7 @@ from bake.shared.grid import FINE, STEP_MAX
 from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
-from bake.land.settle import deck_end_gap
+from bake.land.settle import DECK_UNDERSIDE, deck_end_gap, passage_floor
 from bake.land.story import ground_at
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
@@ -115,6 +115,9 @@ class _World:
 
     def heights(self):
         return self._json("heights.json")
+
+    def water(self):
+        return self._json("water.json") if os.path.exists(os.path.join(self.folder, "water.json")) else {}
 
     def fine_path(self):
         return os.path.join(self.folder, self.world()["height_fine"]["file"])
@@ -483,6 +486,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("statements", statements)
     run("guarantees", lambda: verify_guarantees(folder, expect))
     run("deck_ends", lambda: verify_deck_ends(w.heights(), expect))
+    run("deck_passage", lambda: verify_deck_passage(w.heights(), w.water(), expect))
     run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
     run("house_faults", lambda: verify_house_faults(folder, expect))
     run("house_pads", lambda: verify_house_pads(folder, expect))
@@ -734,6 +738,37 @@ def deck_end_faults(heights, step=STEP_MAX, tolerance=STATEMENT_SHORT):
         else:
             held += 1
     return faults, held, unread
+
+
+def deck_passage_faults(heights, water, slack=1e-3):
+    """bridge.passage's read-back (FIX.462): every deck over water in the floors the bake wrote last (heights.json `fixed`: a bridge with
+    `river`, held or not, its arch added; a deck that is its river's own cell, `over` the rooms of water it leads to) read against the
+    water.json levels of its water (a room's reach's level, else its floor): the crown's top stands at passage_floor() of the highest at
+    least. A vessel afloat (water.json `vessels`) rides its water. Returns [(deck, underside's clearance over the water)] of the decks short."""
+    levels = {r["id"]: float(r["level"]) for r in water.get("reaches") or ()}
+    reach_of = water.get("rooms") or {}
+    rooms = heights.get("rooms") or {}
+    vessels = {str(v) for v in water.get("vessels") or ()}
+    faults = []
+    for deck, entry in sorted((heights.get("fixed") or {}).items(), key=lambda kv: int(kv[0])):
+        if deck in vessels or "floor" not in entry:
+            continue
+        under = [entry["river"]] if entry.get("river") else list(entry.get("over") or ())
+        surfaces = [levels.get(reach_of.get(str(r)), (rooms.get(str(r)) or {}).get("floor")) for r in under]
+        surfaces = [float(v) for v in surfaces if v is not None]
+        if not surfaces:
+            continue
+        top = float(entry["floor"]) + float(entry.get("arch") or 0.0)
+        if top < passage_floor(max(surfaces)) - slack:
+            faults.append((deck, round(top - DECK_UNDERSIDE - max(surfaces), 3)))
+    return faults
+
+
+def verify_deck_passage(heights, water, expect):
+    """deck_passage_faults() as a rule check: each deck short of its passage is a defect."""
+    faults = deck_passage_faults(heights, water)
+    expect(not faults, "deck passage: every deck over water clears it under its crown (passage_floor()): %d short %s" % (len(faults), faults[:8]),
+           "deck_passage", len(faults))
 
 
 def verify_deck_ends(heights, expect):
