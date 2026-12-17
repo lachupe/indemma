@@ -3,9 +3,11 @@ extends RefCounted
 
 const IDLE: int = 0
 const NAMING: int = 1
-const POSING: int = 2
-const READY: int = 3
-const MISSING: int = 4
+const LEARNING: int = 2
+const POSING: int = 3
+const READY: int = 4
+const MISSING: int = 5
+const LEARN_USEC: int = 6000
 
 var chunks: SideChunks = null
 var pieces: SidePieces = null
@@ -22,9 +24,10 @@ var _facts: Dictionary = {}
 var _dial: Dictionary = {}
 var _looks: Dictionary = {}
 var _task: int = -1
+var _to_learn: PackedStringArray = PackedStringArray()
 
 func filling() -> bool:
-	return stage == NAMING or stage == POSING
+	return stage == NAMING or stage == LEARNING or stage == POSING
 
 func ready() -> bool:
 	return stage == READY
@@ -62,6 +65,9 @@ func start(file: String, table: SidePieces, near: Vector2, frame: int, files: Di
 	_task = WorkerThreadPool.add_group_task(_name_one, _keys.size(), -1, true, "SideFill.name")
 
 func step(draw: SideDraw, block: bool = false) -> bool:
+	if stage == LEARNING:
+		learn_some(draw, -1 if block else Time.get_ticks_usec() + LEARN_USEC)
+		return false
 	if not filling() or not (block or WorkerThreadPool.is_group_task_completed(_task)):
 		return false
 	WorkerThreadPool.wait_for_group_task_completion(_task)
@@ -71,10 +77,8 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 		for decoded: Dictionary in _decoded:
 			for fact: String in decoded.get("needs", PackedStringArray()) as PackedStringArray:
 				wanted[fact] = true
-		draw.learn(PackedStringArray(wanted.keys()))
-		_facts = draw.shared_facts()
-		stage = POSING
-		_task = WorkerThreadPool.add_group_task(_pose_one, _keys.size(), -1, true, "SideFill.pose")
+		_to_learn = PackedStringArray(wanted.keys())
+		stage = LEARNING
 		return false
 	for at: int in _keys.size():
 		posed[_games[at]] = _made[at]
@@ -83,6 +87,16 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 	stage = READY
 	took_ms = Time.get_ticks_msec() - started_ms
 	return true
+
+func learn_some(draw: SideDraw, until: int) -> void:
+	while not _to_learn.is_empty():
+		draw.learn(PackedStringArray([_to_learn[_to_learn.size() - 1]]))
+		_to_learn.resize(_to_learn.size() - 1)
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			return
+	_facts = draw.shared_facts()
+	stage = POSING
+	_task = WorkerThreadPool.add_group_task(_pose_one, _keys.size(), -1, true, "SideFill.pose")
 
 func fill_now(draw: SideDraw) -> void:
 	while filling():
@@ -93,6 +107,7 @@ func reset() -> void:
 		WorkerThreadPool.wait_for_group_task_completion(_task)
 	_task = -1
 	stage = IDLE
+	_to_learn.clear()
 	posed.clear()
 	_keys.clear()
 	_games.clear()

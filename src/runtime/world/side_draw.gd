@@ -156,9 +156,6 @@ func _process(_delta: float) -> void:
 					_kits.build_looks(pieces, started + looks_left)
 					FrameBudget.end(&"side_draw.looks")
 					window.budget.spent(&"side_draw.looks", Time.get_ticks_usec() - started)
-					_kits.build_looks(pieces, started + looks_left)
-					FrameBudget.end(&"side_draw.looks")
-					window.budget.spent(&"side_draw.looks", Time.get_ticks_usec() - started)
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
 			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null

@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 
 const WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const SideFillFixture = preload("res://tests/side_fill_fixture.gd")
 
 const BANK_ROOM: String = "12641"
 const CAVE_ROOM: String = "9215"
@@ -24,15 +25,10 @@ var buildings := BuildingIndex.new()
 var ways: BakedEdges
 var sides: SidePieces
 var tiles_by_edge: Dictionary[String, Array] = {}
+var course: SideDraw = null
 var notes: Array[String] = []
 
 func _initialize() -> void: call_deferred("run")
-
-class CourseDraw extends SideDraw:
-	var edge: int = -1
-
-	func shows(candidate: int) -> bool:
-		return edge == candidate and super.shows(candidate)
 
 func run() -> void:
 	var path: String = real_map_path()
@@ -56,10 +52,16 @@ func run() -> void:
 	if sides == null or not sides.loaded:
 		end_test(1)
 		return
-	index_courses()
+	course = SideFillFixture.filled(catalogue, sides)
+	check(course != null, "The side fill poses the baked side chunks")
+	if course != null:
+		course.follow_origin(Vector3i.ZERO)
+		index_courses()
 	check_same_twice()
-	check_bank()
-	check_hedge()
+	if course != null:
+		check_bank()
+		check_hedge()
+		course.free()
 	check_road(loaded)
 	check_rocks()
 	check_roofs()
@@ -112,38 +114,26 @@ func index_courses() -> void:
 			var key: String = sides.key_of(ways, id, side)
 			if sides.draws(key):
 				wanted[sides.edge_index[key]] = key
-	for tile: Vector2i in sides.tiles:
-		index_tile(SideDraw.key_of(tile), sides.tiles[tile], wanted)
-	for tile: Vector4i in sides.frame_tiles:
-		index_tile(tile, sides.frame_tiles[tile], wanted)
+	for tile: Vector4i in course.fill().posed:
+		for edge: int in PackedInt32Array(course.posed_of(tile)["edges"]):
+			if wanted.has(edge):
+				var tiles: Array = tiles_by_edge.get_or_add(wanted[edge], [])
+				if not tiles.has(tile):
+					tiles.append(tile)
 
-func index_tile(tile: Vector4i, span: Vector2i, wanted: Dictionary[int, String]) -> void:
-	for at: int in range(span.x, span.x + span.y):
-		var edge: int = sides.data.decode_u32(at * SidePieces.RECORD + 17)
-		if wanted.has(edge):
-			var tiles: Array = tiles_by_edge.get_or_add(wanted[edge], [])
-			if not tiles.has(tile):
-				tiles.append(tile)
-
-func pose_course(draw: CourseDraw, key: String, from: String) -> Dictionary:
-	draw.edge = sides.edge_index.get(key, -1)
+func pose_course(draw: SideDraw, key: String, from: String) -> Dictionary:
+	var edge: int = sides.edge_index.get(key, -1)
 	draw.follow_body(from)
 	var poses: Dictionary = {}
+	if edge < 0 or not draw.shows(edge):
+		return poses
 	for tile: Vector4i in tiles_by_edge.get(key, []):
-		var posed: Dictionary = draw.posed_here(tile)
-		check((posed["missing"] as PackedStringArray).is_empty(), "Course %s resolves every draw input" % key)
-		if not (posed["layers"] as Dictionary).is_empty():
-			poses[tile] = posed["layers"]
+		var layers: Dictionary = SideFillFixture.edge_rows(draw.posed_of(tile), edge)
+		if not layers.is_empty():
+			poses[tile] = layers
 	return poses
 
-func course_draw() -> CourseDraw:
-	var draw := CourseDraw.new()
-	draw.catalogue = catalogue
-	draw.pieces = sides
-	draw.follow_origin(Vector3i.ZERO)
-	return draw
-
-func course_pieces(draw: CourseDraw, posed: Dictionary) -> Array[Dictionary]:
+func course_pieces(draw: SideDraw, posed: Dictionary) -> Array[Dictionary]:
 	var pieces: Array[Dictionary] = []
 	for tile: Vector4i in posed:
 		var layers: Dictionary = posed[tile]
@@ -172,9 +162,10 @@ func check_same_twice() -> void:
 	first.free()
 	second.free()
 
-func check_course_rebuild(id: String, side: int, draw: CourseDraw, pieces: Dictionary) -> void:
+func check_course_rebuild(id: String, side: int, draw: SideDraw, pieces: Dictionary) -> void:
 	var key: String = sides.key_of(ways, id, side)
-	var second: CourseDraw = course_draw()
+	var second: SideDraw = SideFillFixture.filled(catalogue, sides)
+	second.follow_origin(Vector3i.ZERO)
 	var rebuilt: Dictionary = pose_course(second, key, id)
 	var first_view: MapRoomView = build(id)
 	var second_view: MapRoomView = build(id)
@@ -205,7 +196,7 @@ func check_room_stands_down(id: String, side: int, style: String) -> void:
 
 func check_bank() -> void:
 	check_room_stands_down(BANK_ROOM, SOUTH, "rock")
-	var draw: CourseDraw = course_draw()
+	var draw: SideDraw = course
 	var key: String = sides.key_of(ways, BANK_ROOM, SOUTH)
 	var posed: Dictionary = pose_course(draw, key, BANK_ROOM)
 	check_course_rebuild(BANK_ROOM, SOUTH, draw, posed)
@@ -237,7 +228,6 @@ func check_bank() -> void:
 	check(rubble > 0, "Broken stone lies around the bank")
 	check(reach <= maxf(BandGrowth.STEEP_REACH, RoomBands.BAND_LINE_MOST) + 0.05, "The bank stays near its edge (%.2f)" % reach)
 	check_rock_grain(stone)
-	draw.free()
 
 func keep_tone(found: Dictionary[int, bool], mesh: Mesh) -> void:
 	for surface: int in range(mesh.get_surface_count()):
@@ -264,7 +254,7 @@ func check_rock_grain(stone: Mesh) -> void:
 
 func check_hedge() -> void:
 	check_room_stands_down(HEDGE_ROOM, HEDGE_SIDE, "hedge")
-	var draw: CourseDraw = course_draw()
+	var draw: SideDraw = course
 	var key: String = sides.key_of(ways, HEDGE_ROOM, HEDGE_SIDE)
 	var posed: Dictionary = pose_course(draw, key, HEDGE_ROOM)
 	check_course_rebuild(HEDGE_ROOM, HEDGE_SIDE, draw, posed)
@@ -281,7 +271,6 @@ func check_hedge() -> void:
 			checked[hedge] = true
 			var layers: Dictionary = posed if hedge == key else pose_course(draw, hedge, id)
 			check_dense_hedges(layers, hedge)
-	draw.free()
 
 func check_dense_hedges(tiles: Dictionary, key: String) -> void:
 	var dense: String = "thicket" + SideDraw.VARIANT + str(SideDraw.CLOSED_MODEL["thicket"]) + SideDraw.CLOSING

@@ -42,10 +42,6 @@ var inside_only: Dictionary = {}
 var together: Dictionary[String, PackedStringArray] = {}
 var tiles: Dictionary[Vector2i, Vector2i] = {}
 var frame_tiles: Dictionary[Vector4i, Vector2i] = {}
-var edge_ends: Dictionary[int, PackedInt32Array] = {}
-var kit_data := PackedByteArray()
-var kit_ranges: Dictionary[int, Vector2i] = {}
-var bank_offsets: Dictionary[int, PackedInt32Array] = {}
 var _room_tiles: Dictionary[String, Dictionary] = {}
 var frames: PackedStringArray = [""]
 var count: int = 0
@@ -217,9 +213,6 @@ func use_shells(file: TileStore) -> void:
 func shells() -> TileStore:
 	return _shells if _shells != null else TileStore.new()
 
-func shell_wall(at: int) -> bool:
-	return shell_wall_of(data.decode_u32(at * RECORD + 17), data[at * RECORD + 1] & ROLE_MASK)
-
 func shell_wall_of(edge: int, role: int) -> bool:
 	if role < 0 or (_role_flags[role] & KIT) == 0 or _shells == null or _shells.owned.is_empty():
 		return false
@@ -335,8 +328,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	count = int(header.get("count", 0))
 	var end: int = 8 + head_size + count * RECORD
 	data = raw.slice(8 + head_size, end)
-	kit_ranges.clear()
-	kit_data = raw.slice(end)
 	if data.size() != count * RECORD:
 		reason = "records are %d bytes, the header says %d pieces" % [data.size(), count]
 		return false
@@ -436,57 +427,19 @@ func _read_index(index: Dictionary, rows: Array) -> bool:
 		var rooms: PackedStringArray = rooms_of(edges[i])
 		room_a[i] = rooms[0]
 		room_b[i] = rooms[1]
-	return _read_tiles(rows, tile_edges, index)
+	return _read_tiles(rows, tile_edges)
 
-func read_batches(rows: Array) -> bool:
-	if kit_data.is_empty():
-		return true
-	var base: int = 8 + rows.size() * 4
-	if kit_data.size() < base or kit_data.decode_u32(0) != 0x3142544b or kit_data.decode_u32(4) != rows.size():
-		return false
-	var start: int = base
-	for i: int in rows.size():
-		var end: int = base + kit_data.decode_u32(8 + i * 4)
-		if end < start or end > kit_data.size() or (end - start) % 4 != 0:
-			return false
-		if end > start:
-			kit_ranges[int(rows[i][2])] = Vector2i(start, end)
-		start = end
-	return start == kit_data.size()
-
-func _read_tiles(rows: Array, tile_edges: Array, index: Dictionary) -> bool:
-	edge_ends.clear()
-	bank_offsets.clear()
-	var indexed: bool = index.has("tile_ends") or index.has("tile_banks")
-	if indexed:
-		for field: String in ["tile_ends", "tile_banks"]:
-			if not index.get(field) is Array or index[field].size() != rows.size():
-				reason = "invalid tile index " + field
-				return false
+func _read_tiles(rows: Array, tile_edges: Array) -> bool:
 	tiles.clear()
 	frame_tiles.clear()
 	_room_tiles.clear()
-	var world_rows := PackedInt32Array()
-	var frame_rows := PackedInt32Array()
 	for i: int in range(rows.size()):
 		if not rows[i] is Array or rows[i].size() < 4 or not tile_edges[i] is Array:
 			reason = "invalid side tile"
 			return false
-		var tile: Array = rows[i]
-		if tile.size() > 5 and (int(tile[4]) != 0 or int(tile[5]) != 0):
-			frame_rows.append(i)
-		else:
-			world_rows.append(i)
-	if not read_batches(rows):
-		reason = "invalid kit batch offsets"
-		return false
-	for i: int in world_rows + frame_rows:
 		var row: Array = rows[i]
 		var key := Vector4i(int(row[4]) if row.size() > 5 else 0, int(row[5]) if row.size() > 5 else 0, int(row[0]), int(row[1]))
 		var span := Vector2i(int(row[2]), int(row[3]))
-		if indexed and not read_runs(span, tile_edges[i], index["tile_ends"][i], index["tile_banks"][i]):
-			reason = "invalid side record ranges"
-			return false
 		if key.x != 0 or key.y != 0:
 			frame_tiles[key] = span
 		else:
@@ -498,29 +451,6 @@ func _read_tiles(rows: Array, tile_edges: Array, index: Dictionary) -> bool:
 				return false
 			_add_room_tile(room_a[edge], key)
 			_add_room_tile(room_b[edge], key)
-	return true
-
-func read_runs(span: Vector2i, members: Array, ends: Variant, banks: Variant) -> bool:
-	if not ends is Array or not banks is Array or ends.size() != members.size():
-		return false
-	if span.x < 0 or span.y <= 0 or span.x + span.y > count:
-		return false
-	var stops := PackedInt32Array(ends)
-	var offsets := PackedInt32Array(banks)
-	var previous: int = 0
-	for i: int in stops.size():
-		if stops[i] <= previous or stops[i] > span.y or data.decode_u32((span.x + previous) * RECORD + 17) != int(members[i]):
-			return false
-		previous = stops[i]
-	if previous != span.y:
-		return false
-	previous = -1
-	for offset: int in offsets:
-		if offset <= previous or offset >= span.y:
-			return false
-		previous = offset
-	edge_ends[span.x] = stops
-	bank_offsets[span.x] = offsets
 	return true
 
 func tiles_of_room(room: String) -> Dictionary:

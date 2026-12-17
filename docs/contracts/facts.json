@@ -677,13 +677,18 @@
    "stage": "3 bake Python",
    "owner": "bake/side_chunks/rows.py:make",
    "record": "data/world/side_chunks.bin",
-   "readers": [],
+   "readers": [
+    "src/runtime/world/side_chunks.gd",
+    "src/runtime/world/side_fill.gd",
+    "src/runtime/world/side_draw.gd"
+   ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_side_chunks.py"
+    "tests/test_side_chunks.py",
+    "tests/side_chunks_read_smoke.gd"
    ],
-   "drawn_check": "tests/test_side_chunks.py (stamps, replay, single-tile reads); the rows equal SideDraw's posing inputs bit for bit at rooms 117089 and 6321 (FEAT.655 step A proof); FEAT.655 step B adds the game's draw check",
+   "drawn_check": "tests/side_fill_smoke.gd (every tile of a known frame is posed once from the file, each part holds one row and one edge per instance, the ring draws the densest tile, an unlit edge's instances are zeroed and lit again); tests/side_draw_smoke.gd check_filled (the drawn tile: a MultiMesh a mesh a part, poses finite in their tile, closing pieces unhidden, discovery masks only the discovered room's edges)",
    "ticket": "FEAT.655",
    "state": "open"
   },
