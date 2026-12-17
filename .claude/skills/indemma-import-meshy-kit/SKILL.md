@@ -1,5 +1,6 @@
 ---
 name: indemma-import-meshy-kit
+disable-model-invocation: true
 description: >-
   Import a Meshy "kit" (many props generated as one GLB, e.g. a CC0 community kit of fences, crates, wells, signposts,
   rocks) into Indemma as separate props and give them to prop kinds. Use when the user drops such a GLB (usually in

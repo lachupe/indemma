@@ -1,5 +1,6 @@
 ---
 name: indemma-roadmap
+disable-model-invocation: true
 description: >-
   Read and maintain the Indemma global roadmap (now, next, later): say where a topic or idea belongs, propose moves with the
   reason, record the user's changes. Use for "roadmap", "what comes after X", "where does this idea go", "global plan",
