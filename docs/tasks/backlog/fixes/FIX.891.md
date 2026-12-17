@@ -25,3 +25,11 @@ Fact and owner: where a remote gate runs: tools/remote_gate.sh (machine.conf key
 ## Handoff / resume
 
 Updated: 2026-12-04 CET
+
+## Fix 2026-12-17 (old bugs batch 19)
+
+Still real on 2026-12-17: the test machine had neither the test checkout nor any folder of that name. remote_gate.sh now makes
+a missing test checkout itself, as a detached worktree of the test machine's main checkout (REMOTE_GATE_MAIN, default the
+main checkout's folder name under ~/mume) under a lock in its git common dir, readies it with tools/worktree_setup.sh, then
+gates as before. tests/test_remote_gate.py: the made checkout (a worktree of the main one, setup once, then the usual
+sequence) and the refusal when neither checkout exists. Manual: docs/manual/tests-and-gates.md (remote_gate.sh). No bake.

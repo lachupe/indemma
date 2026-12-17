@@ -192,7 +192,9 @@ tools/remote_gate.sh --record-main                 # keep main's map-tier result
 `quick_gate`, then prints the gate line, the reds and which are red on main too. Exit as quick_gate; 1 also for a refused
 checkout. **Traps**: `origin/BRANCH` must contain `origin/main` (merge main on the branch and push; never merge in the
 test checkout); one gate at a time (a flock waits up to `REMOTE_GATE_WAIT` seconds); settings `REMOTE_GATE_SSH`,
-`REMOTE_GATE_DIR`.
+`REMOTE_GATE_DIR`, `REMOTE_GATE_MAIN`. Where the test checkout is missing, the first gate makes it: a detached worktree
+of the test machine's main checkout (`REMOTE_GATE_MAIN`, default the main checkout's folder under `~/mume`), readied by
+`tools/worktree_setup.sh`, so no folder is made by hand (FIX.891).
 
 ## verifier.sh
 
