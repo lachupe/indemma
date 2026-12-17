@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-17 — Releases now ship precompiled shaders for the Mobile renderer too, so weaker machines start faster.
+
+## 2026-12-17 — Board messages go to one session; broadcasts need --alert.
+
 ## 2026-12-17 — House lab: high and wide dwarven halls with round, fluted and stone-tree columns
 
 ## 2026-12-17 — Elven towers in Valinor and the elven lands draw the new elven tower model
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-14 — FIX.1136's text names the X lock file without a machine path.
 
 ## 2026-12-14 — Two release-build faults found while building v0.2.2 are tracked (FIX.1135, FIX.1136).
-
-## 2026-12-14 — The 0.2.2 update has its own What's new text in the launcher.
-
-## 2026-12-14 — Replaced five more procedural props (bow rack, workshop tool rack, barracks wooden bunk, mine ore cart, fish-drying rack) with textured Meshy models.
