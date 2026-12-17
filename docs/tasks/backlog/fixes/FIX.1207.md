@@ -45,3 +45,9 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decision (2026-12-17)
+
+The user, asked whether a ladder named in the words should always be drawn as a ladder: "Always a ladder (Recommended)". The option asked: against a deck side, wall or cliff when there is one, otherwise standing free; the fallback reversed; the 34 change and the climbs follow the same rule. Recorded as ADR 0408 (supersedes ADR 0228's free-standing fallback).
+
+Next action: port every support ADR 0228 names to bake/ways/way_lean.py, delete stand_free()'s stairs/slope turn for climbed kinds, stand the way free as its own kind (`branch: "free"`), a rule test; needs a bake.

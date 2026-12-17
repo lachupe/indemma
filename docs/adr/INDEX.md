@@ -74,13 +74,13 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0370 — Route new bugs and map edits by the evidence needed](0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md) · accepted · tickets, verify, acceptance
 - [0371 — Refine and independently review every new ticket against topic and regression criteria](0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md) · accepted · process, tickets, tests, agents
 - [0378 — A one-minute worker gate with broader checks at landing and in the verifier](0378-a-one-minute-worker-gate-with-broader-checks-at-landing-and-in-the-ver.md) · accepted, revised in part by 0409 · process, tests, landing
-- [0409 — Before PLEASE LAND a branch runs the landing selection once](0409-before-please-land-a-branch-runs-the-landing-selection-once.md) · accepted · process, tests, landing
 - [0379 — Reconcile active assignments separately from topic ownership](0379-reconcile-active-assignments-separately-from-topic-ownership.md) · accepted · process, tickets, sessions
 - [0397 — Board workers run up to ten at once](0397-board-workers-run-up-to-ten-at-once.md) · accepted, suspended by 0399 · process, sessions, tooling
 - [0398 — Board deploys never wait for a bake](0398-board-deploys-never-wait-for-a-bake.md) · accepted · process, tooling, landing
 - [0399 — Board workers off; the user provides the sessions](0399-board-workers-off-the-user-provides-sessions.md) · accepted · process, sessions, tooling
 - [0400 — Ticket records live on their own branch, apart from main](0400-ticket-records-live-on-their-own-branch-apart-from-main.md) · accepted · process, tickets, tooling
 - [0405 — Board-started Claude workers run with a shell; the run time is their limit](0405-board-started-claude-workers-run-with-a-shell-the-run-time-is-their-li.md) · accepted · process, sessions, tooling
+- [0409 — Before PLEASE LAND a branch runs the landing selection once](0409-before-please-land-a-branch-runs-the-landing-selection-once.md) · accepted · process, tests, landing
 
 ## Bake, data and map truth
 
@@ -139,6 +139,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0243 — A first start waits for the shipped kinds and its first view; kinds from earlier play compile after the view](0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) · accepted, revised in part by 0271 · start-up, render, perf
 - [0244 — The room cache's budget is what is left of the game's share, not a share of its own](0244-the-room-cache-s-budget-is-what-is-left-of-the-game-s-share-not-a-shar.md) · accepted, revised in part by 0404 · memory, perf, streaming
 - [0316 — The Graphics presets carry the room cache's ceiling; the Laptop preset's is lower](0316-the-graphics-presets-carry-the-room-cache-s-ceiling-the-laptop-preset.md) · accepted, revised in part by 0404 ·
+- [0404 — The game requires a models cache and a constructed-rooms cache of 4 to 8 GB each, sized from free memory at start](0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md) · accepted · memory, perf, streaming, start-up memory, perf, streaming
 - [0251 — Smoothness is judged by how long a frame holds the main thread, under about 15 ms; the C++ client engine waits](0251-smoothness-is-judged-by-how-long-a-frame-holds-the-main-thread-under-a.md) · accepted · perf, input
 - [0255 — A room is keyed by its server id, else its MMapper id; never by the map file's hash or the room's words](0255-a-room-is-keyed-by-its-server-id-else-its-mmapper-id-never-by-the-map-hash.md) · accepted · overlays, keys, mmapper, architecture
 - [0256 — Bake results live in a local piece store; inputs stay text in git](0256-bake-results-live-in-a-local-piece-store-inputs-stay-text-in-git.md) · accepted · bake, architecture, store, release
@@ -181,7 +182,6 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0362 — Bake steps consume changed keys and restart independently](0362-bake-steps-consume-changed-keys-and-restart-independently.md) · accepted · bake, perf, architecture
 - [0363 — Judge streaming by play responsiveness and visible detail together](0363-judge-streaming-by-play-responsiveness-and-visible-detail-together.md) · accepted · perf, input, streaming
 - [0364 — Give commands and text first use of each frame and pace scenery for combat](0364-give-commands-and-text-first-use-of-each-frame-and-pace-scenery-for-co.md) · accepted · perf, input, streaming, combat
-- [0404 — The game requires a models cache and a constructed-rooms cache of 4 to 8 GB each, sized from free memory at start](0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md) · accepted · memory, perf, streaming, start-up memory, perf, streaming
 
 ## Land, layout and sides
 
@@ -234,6 +234,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Places: entrances, instances, caves and doors
 
+- [0403 — One structural module a slot, the other room's side a lining of the same wall](0403-one-structural-module-a-slot-the-other-room-s-side-a-lining-of-the-sam.md) · accepted · bake, sides, walls, kits
 - [0334 — One building in an instance shares one roof, and its rooms meet](0334-one-building-in-an-instance-shares-one-roof-and-its-rooms-meet.md) · accepted · rooms, roofs, instances, layout
 - [0185 — A way up in a cave opens the rock ceiling over its footprint](0185-a-way-up-in-a-cave-opens-the-rock-ceiling-over-its-footprint.md) · accepted · caves, bake, ways
 - [0171 — Rivendell is shaped from the lore: the trial valley model retired, a deep gorge with falls, parts first, the instance kept](0171-rivendell-valley-from-the-lore-parts-first-instance-kept.md) · accepted · cities, icons, water, land, instances, special-places
@@ -245,9 +246,10 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0042 — The bake decides how a door looks; the game decides only its state](0042-bake-decides-door-look.md) · accepted · doors, bake, architecture
 - [0043 — A cave mouth is a cliff, hill or under-rock opening facing its exit; the stone-ring funnel is an exception](0043-cave-mouth-faces-its-exit.md) · accepted · caves, entrances, land
 - [0044 — Every underground place is an Instance; prefer Instances over Miniatures; one-way exits keep their look](0044-underground-places-are-instances.md) · accepted, revised in part by 0406 · instances, miniatures, exits
-- [0406 — A squeezed space with ways up or down, or over storeys, is an instance; an instance is never split](0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md) · accepted · instances, miniatures, layout
 - [0046 — Instance entrances are first-class: research each one and let the bake embed it in the world](0046-instances-are-first-class.md) · accepted · instances, entrances, bake
 - [0059 — Hidden culverts and burrows may be crawl-size](0059-crawl-size-culverts.md) · accepted · entrances, instances
+- [0401 — A cave mouth with free land beyond gets a proper entrance; on flat land the small rock grows](0401-a-cave-mouth-with-free-land-beyond-gets-a-proper-entrance-on-flat-land.md) · accepted · caves, entrances, land
+- [0402 — A facade is a finish of the wall that owns its stretch, never a separate layer](0402-a-facade-is-a-finish-of-the-wall-that-owns-its-stretch-never-a-separat.md) · accepted · walls, houses, town, kits
 - [0079 — Building doors are modelled shut and cut into real leaves; leaves swing outward](0079-building-doors-shut-leaves-outward.md) · accepted · doors, models, houses
 - [0081 — A death-trap fall is a drop into a cavern; no death trap gets a red plate, city texture or road](0081-deathtrap-hard-override.md) · accepted · deathtraps, rooms, land
 - [0082 — A gate in a mountainside is an entrance with a prominent leaf, not a generated rock block](0082-mountain-gates-are-entrances.md) · accepted · entrances, special-places, models, doors
@@ -264,9 +266,6 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0129 — Special places get models by combined prominence; HIDDEN outside doors stay hidden in the model](0129-special-places-ranked-by-combined-prominence.md) · accepted · special-places, models, doors
 - [0131 — Read both rooms' words and the door name before drawing a way in](0131-read-both-rooms-and-the-door-before-a-way-in.md) · accepted · entrances, instances, readings, doors
 - [0132 — The cave-mouth seat limits stay hard; the seat choice inside them is graded; water mouths are always drawn](0132-mouth-seat-limits-hard-choice-graded.md) · accepted · entrances, caves, bake, tests
-- [0401 — A cave mouth with free land beyond gets a proper entrance; on flat land the small rock grows](0401-a-cave-mouth-with-free-land-beyond-gets-a-proper-entrance-on-flat-land.md) · accepted · caves, entrances, land
-- [0402 — A facade is a finish of the wall that owns its stretch, never a separate layer](0402-a-facade-is-a-finish-of-the-wall-that-owns-its-stretch-never-a-separat.md) · accepted · walls, houses, town, kits
-- [0403 — One structural module a slot, the other room's side a lining of the same wall](0403-one-structural-module-a-slot-the-other-room-s-side-a-lining-of-the-sam.md) · accepted · bake, sides, walls, kits
 - [0136 — A room named as a cave is cave rock, whatever built kit it wears](0136-cave-named-rooms-are-rock.md) · accepted · caves, walls, bake
 - [0150 — Moria's built rooms keep the dwarven kit; only natural caves are rock](0150-moria-built-rooms-keep-the-dwarven-kit.md) · accepted · caves, culture, dwarves, kits, bake
 - [0138 — A room added inside an instance or legend home joins that home](0138-new-rooms-join-their-home.md) · accepted · instances, spaces, map-edits, layout
@@ -281,12 +280,14 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0155 — Fornost's Old Castle stands on its own hill west of the town, not inside it](0155-old-castle-of-fornost-on-its-own-hill-not-in-the-town.md) · accepted · special-places, models, instances, walls, entrances, land
 - [0158 — An icon between two rooms stays out of their middle thirds](0158-an-icon-between-two-rooms-keeps-out-of-their-middles.md) · accepted · entrances, instances, icons
 - [0154 — City icons are done in order: Fornost, Tharbad, Bree, Rivendell](0154-city-icons-order-fornost-tharbad-bree-rivendell.md) · accepted · cities, instances, entrances, process
-- [0228 — A climbed way stands against something; a bridge's way down is a ladder beside the deck](0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md) · accepted; amended 2026-12-04 (tree decks) · ways, bridges, layout, bake
+- [0228 — A climbed way stands against something; a bridge's way down is a ladder beside the deck](0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md) · accepted; amended 2026-12-04 (tree decks); fallback superseded by 0408 · ways, bridges, layout, bake
 - [0246 — The character sheet shows the stats as MUME prints them; the rest in one fold-out](0246-the-character-sheet-shows-the-stats-as-mume-prints-them-the-rest-in-on.md) · accepted · ui, hud, sheet
 - [0247 — A way down in the land is seen through a real hole cut in the land; no painted opening](0247-a-way-down-in-the-land-is-seen-through-a-real-hole-cut-in-the-land-no.md) · accepted · ways, land, caves
 - [0249 — A cave way under a bridge is a dark opening in the abutment](0249-a-cave-way-under-a-bridge-is-a-dark-opening-in-the-abutment.md) · accepted · caves, entrances, water, bridges
 - [0287 — A default front stair stands the footing margin inside its room's block](0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) · accepted · bake, ways
 - [0303 — A room's look says its door before a fallback kit does](0303-a-room-s-look-says-its-door-before-a-fallback-kit-does.md) · accepted · doors, bake, edges
+- [0406 — A squeezed space with ways up or down, or over storeys, is an instance; an instance is never split](0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md) · accepted · instances, miniatures, layout
+- [0408 — A ladder named in the words is always drawn as a ladder](0408-a-ladder-named-in-the-words-is-always-drawn-as-a-ladder.md) · accepted · ways, ladders, layout, bake
 
 ## Models, houses and kits
 
@@ -421,7 +422,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274, 0341
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362, 0395, 0396, 0403
+- **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362, 0395, 0396, 0403, 0408
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249, 0332
 - **bugs**: 0019
@@ -472,12 +473,13 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171, 0334, 0406
 - **keys**: 0255
 - **kits**: 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229, 0384, 0386, 0402, 0403
+- **ladders**: 0408
 - **lamps**: 0395
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0281, 0286, 0288, 0322, 0401
 - **land-cover**: 0065, 0067, 0068, 0072, 0076, 0211, 0315, 0339
 - **landing**: 0027, 0051, 0057, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306, 0323, 0378, 0398, 0409
 - **launcher**: 0209, 0221, 0278, 0296, 0298
-- **layout**: 0002, 0008, 0014, 0018, 0020, 0023, 0045, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0281, 0300, 0334, 0394, 0406
+- **layout**: 0002, 0008, 0014, 0018, 0020, 0023, 0045, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0281, 0300, 0334, 0394, 0406, 0408
 - **link**: 0313
 - **log**: 0125, 0156, 0213, 0277, 0302, 0304
 - **lore**: 0124
@@ -554,4 +556,4 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **verify**: 0216, 0220, 0222, 0294, 0332, 0370
 - **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234, 0382, 0402, 0403
 - **water**: 0033, 0050, 0099, 0108, 0171, 0249
-- **ways**: 0185, 0228, 0247, 0287, 0327, 0330
+- **ways**: 0185, 0228, 0247, 0287, 0327, 0330, 0408
