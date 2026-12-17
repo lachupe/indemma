@@ -177,7 +177,6 @@ func judge(key: String, row: Dictionary) -> Dictionary:
 	result["why"] = "; ".join(why)
 	return result
 
-## The window of `face` seen from its room `room` as the game draws it: {drawn, walk, open (clear rays / rays), stoppers, leaves, moved}.
 func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	if not app.catalogue.rooms.has(room) or not app.navigator.request_room(room, true):
 		return {"drawn": false}
@@ -185,36 +184,31 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	var view: MapRoomView = app.window.view_of(room)
 	if view == null or not is_instance_valid(view):
 		return {"drawn": false}
-	# The window stood on its room's ground as WayObject stands it (stand_on()): the game's one ground reading.
 	var stand := WayObject.new()
 	stand.transform = WayObject.window_transform(face)
 	stand.stand_on(Placement.view_ground(view))
 	var at: Transform3D = view.global_transform * stand.transform
 	stand.free()
-	var out: Vector3 = at.basis.z.normalized()
-	var across: Vector3 = at.basis.x.normalized()
 	var window: Dictionary = face.get("window", {}) if face.get("window") is Dictionary else {}
 	var opening: Dictionary = row.get("opening", {}) if row.get("opening") is Dictionary else {}
-	var wide: float = float(opening.get("width", window.get("width", DEFAULT_WIDTH)))
-	var deep: float = float(window.get("depth", 0.6))
+	var body: float = PlayScale.figure(app.window, room)
 	var meshes: Array[GeometryInstance3D] = drawn_meshes()
 	var clear: int = 0
 	var rays: int = 0
 	var walk: bool = true
 	var stoppers: Array[String] = []
-	for h: float in HEIGHTS:
-		for share: float in ACROSS:
-			var off: float = clampf(share * wide * 0.5, -ACROSS_MOST, ACROSS_MOST)
-			var middle: Vector3 = at.origin + across * off + Vector3.UP * h
-			var hit: String = first_hit(meshes, middle - out * REACH, middle + out * (deep + REACH), h)
-			rays += 1
-			if hit.is_empty():
-				clear += 1
-				continue
-			if not hit in stoppers:
-				stoppers.append(hit)
-			if is_zero_approx(share) and h in WALK_HEIGHTS:
-				walk = false
+	var passage: Array[Dictionary] = passage_rays(at, float(opening.get("width", window.get("width", DEFAULT_WIDTH))),
+		float(window.get("depth", 0.6)), body)
+	for ray: Dictionary in passage:
+		var hit: String = first_hit(meshes, ray["from"], ray["to"], float(ray["height"]))
+		rays += 1
+		if hit.is_empty():
+			clear += 1
+			continue
+		if not hit in stoppers:
+			stoppers.append(hit)
+		if bool(ray["walk"]):
+			walk = false
 	var leaves: Array[MeshInstance3D] = WayLid.door_leaves(view, str(face.get("dir", "")))
 	var moved: int = 0
 	for leaf: MeshInstance3D in leaves:
@@ -224,7 +218,21 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 			moved += 1
 		WayLid.set_door_open(view, str(face.get("dir", "")), false, false)
 	return {"drawn": true, "walk": walk, "open": "%d/%d" % [clear, rays], "stoppers": stoppers, "leaves": leaves.size(), "moved": moved,
-		"at": [snappedf(at.origin.x, 0.01), snappedf(at.origin.y, 0.01), snappedf(at.origin.z, 0.01)], "width": wide, "depth": deep}
+		"at": [snappedf(at.origin.x, 0.01), snappedf(at.origin.y, 0.01), snappedf(at.origin.z, 0.01)], "body": snappedf(body, 0.001)}
+
+static func passage_rays(at: Transform3D, width: float, depth: float, body: float) -> Array[Dictionary]:
+	var out: Vector3 = at.basis.z.normalized()
+	var across: Vector3 = at.basis.x.normalized()
+	var wide: float = width * at.basis.x.length()
+	var deep: float = depth * at.basis.z.length()
+	var found: Array[Dictionary] = []
+	for h: float in HEIGHTS:
+		for share: float in ACROSS:
+			var off: float = clampf(share * wide * 0.5, -ACROSS_MOST * body, ACROSS_MOST * body)
+			var middle: Vector3 = at.origin + across * off + Vector3.UP * h * body
+			found.append({"from": middle - out * REACH * body, "to": middle + out * (deep + REACH * body), "height": h,
+				"walk": is_zero_approx(share) and h in WALK_HEIGHTS})
+	return found
 
 ## Every mesh the game draws now (visible in the tree), meshes and multimeshes.
 func drawn_meshes() -> Array[GeometryInstance3D]:

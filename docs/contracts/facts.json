@@ -3692,6 +3692,27 @@
    "state": "settled"
   },
   {
+   "id": "figure.room_scale",
+   "sees": "the size figures standing in a room are drawn at: the room's drawn scale (1, less in a miniature) times its play scale; the body at the door, the crowd, the camera, and the passage tools/model_door_check.gd measures through a model-drawn way (its heights, reach and width at that size, FIX.935: 18 seat ways in miniatures were measured with full-size rays and found walled)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/play_scale.gd:figure",
+   "record": "",
+   "readers": [
+    "src/runtime/app/navigator.gd",
+    "src/runtime/app/walker.gd",
+    "src/runtime/rooms/zone_dressing.gd",
+    "tools/model_door_check.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/model_door_passage_smoke.gd"
+   ],
+   "drawn_check": "tools/model_door_check.gd --seat-only (each model-drawn way's passage in its room as drawn, at that room's figure size)",
+   "ticket": "FIX.935",
+   "state": "open"
+  },
+  {
    "id": "figure.model",
    "sees": "which model a mob or notable is drawn with: the model made for it where data/mobs/made_for.json binds it (before any hand model, notable model, name match, archetype pool or zone model; the generic body with one warning when the file does not load), else the hand's, the notable's or the catalogue's choice (FEAT.507)",
    "stage": "game runtime",
