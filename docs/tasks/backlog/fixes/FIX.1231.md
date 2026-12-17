@@ -36,9 +36,9 @@ A runtime rule test over the wall-art places: no repeated texture along one run,
 
 ## Handoff / resume
 
-Updated: 2026-12-17
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: wait for FEAT.633 slice 15's mural rule, then apply it here.
-Blockers / unverified: the slice's rule.
+Updated: 2026-12-18
+Commit: b42b595e89 (branch feat/lab-mural-pictures-1217)
+Implemented: prop_wall_art.gd art_places reads data/props/mural_layout.json (margin, least picture, widest bay, band shares) and splits every long enough run into equal bays; lay_art lays one picture a place at its texture's aspect with uv1 scale one, no repeat; a reading's picture and `also` pieces are taken in turn; framed paintings with a picture hang that picture; cave decals project one picture at its aspect. Panel top 3.05.
+Validation: murals_smoke (map, 834 checks; check_one_picture asserts no tiled UV and the aspect kept), props_smoke (map, 69210 checks), house_lab_town_smoke (1069 checks), tests/test_lab_town.py; quick_gate on the branch.
+Next action: review; store push of the new pictures before landing.
+Blockers / unverified: no in-game capture (a package was running); upper-band pictures are small (0.67 to 0.85 of the wall); the game panel has no frame; brightness is a look decision.
