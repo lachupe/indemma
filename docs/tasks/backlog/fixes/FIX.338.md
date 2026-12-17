@@ -35,3 +35,5 @@ Implemented: nothing
 Validation: none
 Next action: measure the bridge's ends against the land at its banks on the 2026-11-01b pack.
 Blockers / unverified: none
+
+Audit 2026-12-17: still open: nothing implemented, Commit: none; no later ticket or commit names the bridge at 104369 (FIX.337 covered the trees only).
