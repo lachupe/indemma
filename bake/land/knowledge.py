@@ -325,11 +325,26 @@ def relief_problem(data, path, name, rooms, also=()):
 
 
 def read_here(read, room, field):
-    """True when the reading's room `read` holds this map's `room` in `field`: `at` one of its cells, `name` and `terrain` its own."""
+    """True when the reading's room `read` holds this map's `room` in `field`: on MMapper's own cell (map_cell()), with
+    its own `name` and `terrain`. The one rule step 1r, preflight and the bake hold a reading to."""
     if field != "at":
         return read.get(field) == room.get(field)
-    at = tuple(read.get("at") or ())
-    return at in {(room["x"], room["y"]), tuple(room.get("mmapper") or (room["x"], room["y"]))[:2]}
+    return map_cell(read) is not None and map_cell(read) == map_cell(room)
+
+
+def map_cell(room):
+    """MMapper's own (x, y) of a map room (its `mmapper` cell where the client stands it elsewhere) or of a reading's
+    room (the `mmapper` map_cell_of() writes beside the `at` it was read at, else that `at`); None for neither."""
+    if room.get("mmapper"):
+        return tuple(room["mmapper"])[:2]
+    if "x" in room:
+        return room["x"], room["y"]
+    return tuple(room["at"])[:2] if room.get("at") else None
+
+
+def map_cell_of(room):
+    """The `mmapper` a reading writes beside a room's `at` when it reads the room where the client stands it."""
+    return {"mmapper": list(room["mmapper"][:2])} if room.get("mmapper") else {}
 
 
 def load_relief(name, id_of, rooms, also=(), data=None):

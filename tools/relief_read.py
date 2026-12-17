@@ -2374,7 +2374,7 @@ def build_output(result, rooms, mask, key_of, heightmap, today, params, area, in
                ("river" if n in zone["rivers"] else "spine") if n in result["trunk"] else
                "walk" if n in result["cut"] else "inferred" if result["by"][n] == "inferred" else "target")
         entry = {
-            "name": room["name"], "at": [x, y], "terrain": room["terrain"],
+            "name": room["name"], "at": [x, y], **knowledge.map_cell_of(room), "terrain": room["terrain"],
             "text": {"p": reading["p"], "class": reading["class"], "conf": reading["conf"], "by": reading["by"],
                      "evidence": reading["evidence"]},
             "zone": {"flank": zone["flank"][n], "along": round(zone["along"][n], 3),
@@ -2571,7 +2571,7 @@ def build_output(result, rooms, mask, key_of, heightmap, today, params, area, in
         "excluded_at": [{"at": [rooms[i]["x"], rooms[i]["y"]], "why": reason} for i, reason in sorted(result["excluded"].items())
                         if rooms[i]["z"] == 0 and reason != "space"],
         "exits": exits, "cues": cues, "anchors": anchors, "outside": outside, "climbs": climbs,
-        "ring": [{"room": key_of.get(j, str(j)), "name": rooms[j]["name"], "at": [rooms[j]["x"], rooms[j]["y"]],
+        "ring": [{"room": key_of.get(j, str(j)), "name": rooms[j]["name"], "at": [rooms[j]["x"], rooms[j]["y"]], **knowledge.map_cell_of(rooms[j]),
                   "height": round(row["height"], 2), "today": round(row["today"], 2), "move": round(row["move"], 2),
                   "depth": row["depth"]} for j, row in sorted((ring or {}).items(), key=lambda kv: key_of.get(kv[0], str(kv[0])))],
         "readings": stored, "report": report}
@@ -2660,6 +2660,17 @@ def climb_layer(data, rooms, by_key, special=None):
             len(placed), len(data.get("climbs", [])), "; ".join("%d %s" % (len(rows), why) for why, rows in sorted(left.items(), key=lambda kv: -len(kv[1]))))],
         rooms={key: lines[key] for key in sorted(lines)}, spaces={key: spaces[key] for key in sorted(spaces)})
     return layer, report
+
+
+def stand_as_the_client(rooms, answer):
+    """Moves each room of `rooms` to where the client's spaces `answer` stand it (as the bake does), keeping MMapper's
+    own cell as `mmapper`: the reading reads the land at the client's cell and writes MMapper's beside it
+    (knowledge.map_cell_of()), the cell step 1r, preflight and the bake check it by."""
+    for room_id, cell in answer.get("positions", {}).items():
+        if int(room_id) in rooms:
+            room = rooms[int(room_id)]
+            room["mmapper"] = (room["x"], room["y"], room["z"])
+            room["x"], room["y"], room["z"] = (int(math.floor(float(v) + 0.5)) for v in cell)
 
 
 def special_spaces(answer, key_of):
@@ -2970,10 +2981,7 @@ def main(argv=None):
         with open(args.spaces) as handle:
             answer = json.load(handle)
         in_space = {int(r) for space in answer.get("spaces", {}).values() for r in space.get("rooms", [])}
-        for room_id, cell in answer.get("positions", {}).items():
-            if int(room_id) in rooms:        # where the client stands the room (as the bake does)
-                room = rooms[int(room_id)]
-                room["x"], room["y"], room["z"] = (int(math.floor(float(v) + 0.5)) for v in cell)
+        stand_as_the_client(rooms, answer)
         inputs["spaces"] = {"sha1": sha1_file(args.spaces)}
     else:
         body = main_body(rooms)

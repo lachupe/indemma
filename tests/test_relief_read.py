@@ -952,6 +952,45 @@ class Restamp(unittest.TestCase):
             with open(path, encoding="utf-8") as handle:
                 self.assertEqual(handle.read(), before)
 
+    def test_a_reading_read_where_the_client_stands_its_rooms_passes_1r_preflight_and_the_bake_alike(self):
+        import copy
+        import json
+        import tempfile
+        from bake.inputs import spaces
+        from bake.land import knowledge
+        mmapper = {1: {"x": 1, "y": 0, "z": 0, "name": "mm:1", "terrain": "HILLS"},
+                   3: {"x": 3, "y": 0, "z": 0, "name": "mm:3", "terrain": "HILLS"}}
+        id_of = {"mm:1": 1, "mm:3": 3}
+        answer = {"positions": {"1": [5.2, 7.0, 0.0], "3": [3.0, -2.0, 0.0]}}
+        read = copy.deepcopy(mmapper)
+        rr.stand_as_the_client(read, answer)
+        data = {"area": "a", "with": [], "inputs": {"map": {"file": "m"}}, "climbs": [], "cues": [],
+                "rooms": {"mm:1": dict(at=[read[1]["x"], read[1]["y"]], **knowledge.map_cell_of(read[1]), name="mm:1", terrain="HILLS", height=1.0)},
+                "ring": [dict(room="mm:3", height=2.0, at=[read[3]["x"], read[3]["y"]], **knowledge.map_cell_of(read[3]), name="mm:3")]}
+        self.assertEqual((data["rooms"]["mm:1"]["at"], data["rooms"]["mm:1"]["mmapper"]), ([5, 7], [1, 0]))
+        baked = copy.deepcopy(mmapper)
+        spaces.apply_positions(baked, {1: (5, 7, 0), 3: (3, -2, 0)})
+        by_key = {key: mmapper[i] for key, i in id_of.items()}
+        for moved in (None, (1, 1)):
+            reading = copy.deepcopy(data)
+            if moved:
+                reading["rooms"]["mm:1"]["mmapper"] = list(moved)
+            with tempfile.TemporaryDirectory() as folder:
+                path = os.path.join(folder, "relief.json")
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump(reading, handle)
+                put = rr.put_reading(path, {}, by_key, MASKS, os.path.join(folder, "pieces.sqlite"))
+            preflight = knowledge.relief_problem(reading, "r", "a", by_key)
+            if not moved:
+                self.assertEqual((put, preflight), (None, ""))
+                self.assertEqual(knowledge.load_relief("a", id_of, baked, data=reading)["heights"], {1: 1.0})
+                continue
+            self.assertIn("where this map has them not", put)
+            self.assertIn("where this map has them not", preflight)
+            with self.assertRaises(SystemExit) as refused:
+                knowledge.load_relief("a", id_of, baked, data=reading)
+            self.assertIn("where this map has them not", str(refused.exception.code))
+
     def test_a_reading_naming_a_room_this_map_has_not_or_read_with_other_areas_is_not_put(self):
         import tempfile
         with tempfile.TemporaryDirectory() as folder:

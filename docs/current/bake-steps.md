@@ -239,7 +239,9 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 - **Why**: the Misty block's height prior is the relief reading. It is checked by its rooms, not by a map hash (FIX.937 F3):
   `relief_problem()` refuses it when a room it read (its area's rooms and its ring) is not on this map, or stands on another
   cell, or has another name or terrain than the one it read. A room moved outside the reading does not stale it. The store
-  keeps no map digest of it.
+  keeps no map digest of it. The cell is MMapper's own on both sides (`knowledge.map_cell()`): a reading made with
+  `--spaces` reads its moved rooms at the client's cell (`at`) and writes MMapper's beside it (`mmapper`), and the bake's
+  moved rooms keep theirs as `mmapper`, so step 1r, preflight and the bake hold it to one rule.
 - **Writes**: `relief` pieces, read by 5 and 7.
 - **Trap**: the reading itself is made outside the bake, by hand runs of `tools/relief_read.py` (3,184 lines). The release
   only checks and stores it.

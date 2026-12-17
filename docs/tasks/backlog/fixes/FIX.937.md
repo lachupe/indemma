@@ -109,8 +109,11 @@ Branch origin/fix/937-f6-port-dec15 (reviewed 2026-12-16): active work (stage fi
   old `sha1` until the next tools/relief_read.py run: the tool rewrites it only by reading again, and nothing reads it).
   transform_facts.unstamped() is gone. Rule tests: a moved, renamed or re-terrained room refuses the reading (test_world_bake,
   test_relief_read, test_preflight); the store drops the map digest (test_relief_read).
-  Unverified: a reading made with relief_read --spaces stands moved rooms on the client's cells, which step 1r and preflight
-  do not know (they check MMapper's cells), so such a reading would be refused there; the committed reading has no --spaces.
+  Re-review: a reading made with relief_read --spaces wrote the client's cells as `at`, which the bake took and step 1r and
+  preflight refused. Now relief_read.stand_as_the_client() keeps MMapper's cell and the reading writes it beside `at` as
+  `mmapper` (knowledge.map_cell_of()); knowledge.read_here() compares MMapper's cell only (map_cell()), for 1r, preflight and
+  the bake alike. Tests: test_relief_read (a --spaces reading passes all three; a moved one is refused by all three),
+  test_preflight (on the real map). The committed reading has no --spaces rooms, so it is unchanged.
 - Left for F3 too: the map compares by `file_digest`, which MAP_HASH_IN_CODE does not match. Widening it
   (`file_digest\s*\([^)]*map`) would add 6 files over the ceiling of 18, so the pattern is left for F3:
   bake/land/relief.py:63 (the map against the ingest receipt), bake/inputs/ingest.py:151 (the receipt itself),
