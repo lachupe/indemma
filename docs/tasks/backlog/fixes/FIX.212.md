@@ -193,3 +193,17 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Walls on their ring landed 2026-10-15 (26992dbb5, 04b1b9a8d); verified 2026-11-22 and 2026-11-27 failed: wall tops still grey cobble boxes, no green earth wall, no bank, no fosse visible. Owner: cities (Caras Galadhon). Table: docs/tasks/triage-stale-1130.md.
+
+## Handoff 2026-12-17 (branch fix/212-earth-crest-1217)
+
+Cause of the "grey cobble box, low stone kerb" (verifier 2026-11-22, 2026-11-27): since the side stage took over kit sides
+(FIX.441), an earth wall top's closed sides were laid by side_kits.parapet() as ONE plain course of the family's stone, 1.2
+high (KitFace CREST_LOW); the turf crest the record built (low_walls/earth-wall-crest, LowWallRun's earth_wall) is the
+client's, which stands down on every side the bake draws. Fixed at the owner: the edge bake marks an earth wall top's face
+`crest` earth (bake/edges/kit_face.py EARTH_CREST); side_kits.record() carries it and parapet() lays the crest model as a run
+corner to corner (side_kits.CRESTS, run() shared with the battlements' merlon run), in its own colours. Facts row
+side.wall_top_crest; tests/test_battlements.py EarthCrest. Needs the edge and side stages' bake.
+Not done here, unverified: whether the bank and the fosse (layout_hand.json `earthworks` on Caras Galadhon's space, read by
+SurroundMesh.earthworks_of() into InstanceSurround's field) show after the bake; the walk's floor stays the CITY room's
+paving (the acceptance asks for the crest and the earth mass, not a grass floor). Next: after the bake, look at 22024,
+22041 and 21954 (crest, earth slab, bank and fosse); if the fosse is still missing, trace earthworks_of() on that frame.
