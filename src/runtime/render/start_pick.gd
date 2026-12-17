@@ -10,7 +10,7 @@ const KINDS: Dictionary[int, String] = {RenderingDevice.DEVICE_TYPE_INTEGRATED_G
 	RenderingDevice.DEVICE_TYPE_CPU: "cpu"}
 const CONDITIONS: Array[String] = ["adapter", "os", "kind", "ram_below_mb", "ram_from_mb"]
 const NAME_LISTS: Array[String] = ["adapter", "adapter_not"]
-const NONE: Dictionary = {"renderer": "", "preset": "", "row": "", "why": ""}
+const NONE: Dictionary = {"renderer": "", "preset": "", "row": "", "why": "", "warm_up": ""}
 
 
 static func table(path: String = TABLE) -> Dictionary:
@@ -52,6 +52,8 @@ static func names(row: Dictionary, key: String) -> PackedStringArray:
 
 static func valid(row: Dictionary) -> bool:
 	if not names_settings(row) or not str(row.get("tier", "")) in TIERS:
+		return false
+	if row.has("warm_up") and not str(row["warm_up"]) in GraphicsSettings.WARM_CHOICES:
 		return false
 	for key: String in NAME_LISTS:
 		if row.has(key) and (not row[key] is Array or (row[key] as Array).is_empty()
@@ -96,7 +98,8 @@ static func pick(seen: Dictionary, rules: Dictionary) -> Dictionary:
 
 
 static func picked(row: Dictionary) -> Dictionary:
-	return {"renderer": str(row["renderer"]), "preset": str(row["preset"]), "row": str(row["id"]), "why": str(row.get("why", ""))}
+	return {"renderer": str(row["renderer"]), "preset": str(row["preset"]), "row": str(row["id"]), "why": str(row.get("why", "")),
+		"warm_up": str(row.get("warm_up", ""))}
 
 
 static func words(found: Dictionary) -> String:
@@ -140,5 +143,8 @@ static func settle(choice: String, seen: Dictionary, path: String = RendererChoi
 		return choice
 	if not GraphicsSettings.store_preset(str(found["preset"]), path) or not RendererChoice.write(method, path) \
 			or not GraphicsSettings.store(KEY, str(found["row"]), path):
+		return choice
+	var warm: String = str(found.get("warm_up", ""))
+	if not warm.is_empty() and not GraphicsSettings.write_warm_up(warm, path):
 		return choice
 	return method

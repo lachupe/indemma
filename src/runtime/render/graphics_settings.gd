@@ -107,7 +107,7 @@ const PROJECT_SIZE := Vector2i(1280, 800)
 
 const PRESETS: Dictionary[String, Dictionary] = {
 	"minimum": {"scale": 0.5, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "off", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic", "cascades": 2, "warm_up": "off",
+		"land": "off", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic", "cascades": 2,
 		"model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
 		"barrier": "light", "cache_max": 4096},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",

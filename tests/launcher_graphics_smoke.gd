@@ -5,7 +5,7 @@ const RADEON_VULKAN: String = "AMD Radeon Pro 5300M"
 const RADEON_OPENGL: String = "AMD Radeon Pro 5300M OpenGL Engine"
 const OTHER: String = "NVIDIA GeForce RTX 3060"
 const RULES: Dictionary = {"rules": [{"id": "radeon-test", "tier": "fragile", "adapter": ["radeon pro 5300m"], "os": "macOS",
-	"preset": "minimum", "renderer": "mobile", "why": "a test card"}],
+	"preset": "minimum", "warm_up": "off", "renderer": "mobile", "why": "a test card"}],
 	"otherwise": {"id": "unknown-test", "preset": "balanced", "renderer": "forward_plus", "why": "not in the test table"}}
 
 var cfg: String = test_path("launcher-graphics.cfg")
@@ -196,7 +196,7 @@ func check_a_preset_keeps_its_other_rows() -> void:
 			var rows: Dictionary = LauncherGraphics.default_selection(name)
 			check(is_equal_approx(rows["scale"], float(GraphicsSettings.PRESETS[name]["scale"])) and rows["land"] == GraphicsSettings.PRESETS[name]["land"],
 				"%s is offered with the game's own rows" % name)
-	check(preset["warm_up"] == "off", "Minimum switches the warm-up off")
+	check(not preset.has("warm_up"), "Minimum leaves the warm-up to the machine; a fragile row writes it off")
 
 
 func check_the_weak_presets_lower_the_room_cache() -> void:
