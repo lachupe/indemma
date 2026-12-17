@@ -75,6 +75,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.798](docs/tasks/backlog/fixes/FIX.798.md) Land and growth follow the room's words: every read land word is an ask the bake meets or lists (ro… (open, P1)
 - [FIX.821](docs/tasks/backlog/fixes/FIX.821.md) The game takes 13.9 GB at the character select (no rooms cached), swapping a 30 GB machine (open, P1)
 
-Showing 66 of 207. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 209. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3486 records; blocked=2; done=2087; needs-review=3; needs-verification=182; open=952; parked=19; superseded=241.
+Accounting: 3488 records; blocked=2; done=2087; needs-review=3; needs-verification=182; open=954; parked=19; superseded=241.
