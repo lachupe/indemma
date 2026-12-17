@@ -20,6 +20,12 @@ func run() -> void:
 	check(census.needs_dropped.is_empty(), "every need names a shader: %s" % ", ".join(census.needs_dropped))
 	check(not census.owners.is_empty(), "the owners that draw outside the figures and catalogues are asked (%s)" % Census.ASK)
 	check(census.unread.is_empty(), "every owner's %s entry is a piece, or a material on what was found: %s" % [Census.ASK, ", ".join(census.unread)])
+	var table: Dictionary = census.needs()
+	var stale: PackedStringArray = []
+	for id: String in census._owned:
+		if table.get(id) != census._owned_needs.get(id):
+			stale.append(id)
+	check(stale.is_empty(), "an owner's shader carries the needs its owner gives and no other: %s" % ", ".join(stale))
 	var unheld: PackedStringArray = census.shader_files_unheld()
 	var most: int = int((JsonFile.read(RATCHET) as Dictionary).get("shader_files_on_no_format", 0))
 	if unheld.size() > most:

@@ -154,8 +154,6 @@ func finish_load(result: Dictionary) -> void:
 	if first.is_empty(): first = live
 	if first.is_empty(): first = discovery.latest_discovered()
 	if first.is_empty(): first = "1" if ports.map.catalogue().rooms.has("1") else ports.map.catalogue().rooms.keys()[0]
-	warmup.start_place(ShaderWarmup.UNDERGROUND if BakedRooms.look_sky(ports.map.catalogue(), first) == BakedRooms.UNDERGROUND
-		else ShaderWarmup.OUTDOORS)
 	var ground_held: Object = result.get("ground")
 	var ground_input: GroundInput = ground_held as GroundInput
 	ports.map.window().horizon.take_ground(ground_input)

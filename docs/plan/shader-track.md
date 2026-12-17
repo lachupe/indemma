@@ -46,6 +46,7 @@ named in its Next. Loading models and rooms is a separate track ([loading](loadi
 | [0269](../adr/0269-releases-bake-forward-shaders-on-vulkan-windows-pinned-to-vulkan.md) | releases bake Forward+ shaders on Vulkan; Windows pinned to Vulkan |
 | [0271](../adr/0271-the-held-set-is-generated-from-the-game-s-catalogues-a-kind-drawn-but.md) | the held set is generated from the catalogues; item 3 (stop the per-machine record) done by PERF.126 |
 | [0410](../adr/0410-the-minimum-preset-warms-the-minimal-shader-set.md) | the Minimum preset warms the minimal set (warm-up never off by preset) |
+| [0419](../adr/0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md) | every drawn kind compiles before entry, Minimum too; LET ME IN lets the player in early (revises 0243 in part) |
 | 0413 (with PERF.135) | releases bake the Mobile renderer's shaders too |
 
 Facts and owners: `start.held_kinds` (src/runtime/render/shader_warmup.gd:pick), `render.warm_features`
@@ -57,7 +58,9 @@ Facts and owners: `start.held_kinds` (src/runtime/render/shader_warmup.gd:pick),
 - **Kinds**: a kind is a material on a vertex format. `data/render/warm_kinds.json` (written by `tools/warm_kinds.sh`)
   ships 122 kinds (69 materials, 19 formats); a start warms about 176 and creates 530-780 pipelines.
 - **Scopes** (PERF.132): minimum / laptop / full, per machine and preset; FeatureWarm compiles the engine features in
-  use (normal-roughness, SDFGI and the rest) in the background, again after Apply; LET ME IN lets the player in early.
+  use (normal-roughness, SDFGI and the rest) in the background, again after Apply; every drawn kind whose feature is on
+  compiles before entry (ADR 0419: a cold Minimum start 235 kinds, 2 left out); LET ME IN lets the player in early and
+  the rest compile in the background.
 - **CompileWait** is the one owner of "compiled"; FrameBudget scope `render.feature_warm` paces FeatureWarm.
 - **Baking** (ADR 0269, 0413): release exports run the shader baker for Forward+ and Mobile on Vulkan; 610 scene
   shaders each. The baker sees only materials saved as resources; the ones code builds at run time (LandBake,
@@ -78,7 +81,7 @@ Facts and owners: `start.held_kinds` (src/runtime/render/shader_warmup.gd:pick),
 | # | Ticket | What | State 2026-12-17 |
 |---|---|---|---|
 | 1 | PERF.18 (P1) | shader compiles in play: close the warm-up's gaps; acceptance: the warm-cache tour compiles no pipeline after the start | slice 2026-12-16 landed (every shader a file, generated held set); the rest is PERF.126 plus the proof tour |
-| 2 | PERF.126 | hold the 17 unheld shader files on the formats their owners draw (owners declare needs), expire walk kinds, stop the per-machine record (ADR 0271 item 3); the ShaderMaker / CompileWait / ResourceMemo re-derive is a follow-up (ticket Handoff) | parts 1 and 2 on branches, in review |
+| 2 | PERF.126 | hold the 17 unheld shader files on the formats their owners draw (owners declare needs), expire walk kinds, stop the per-machine record (ADR 0271 item 3); the ShaderMaker / CompileWait / ResourceMemo re-derive is a follow-up (ticket Handoff) | parts 1 and 2 on branches, in review; part 2 compiles every drawn kind before entry, no tail split (ADR 0419) |
 | 3 | PERF.133 | the Graphics rows that swap shaders (water, clouds, atmosphere, land) warm by the machine's scope and compile before they show on Apply | open, refine; needs PERF.126's setting-tagged kinds |
 | 4 | FIX.1183 | shader_warmup_smoke clock_through flake (gate red, intermittent) | open |
 | 5 | FEAT.422 | first start: progress instead of a black screen; measure the second start | open; the second-start idea below fits here |

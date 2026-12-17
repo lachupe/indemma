@@ -6331,10 +6331,10 @@
   },
   {
    "id": "start.held_kinds",
-   "sees": "which shader kinds a start compiles and when: a kind whose Graphics feature is off never; the load's hold only what the first view needs (no kind bound to a place, no heavy kind on an adapter with no clean start on record), light before heavy, heavy ones alone; the tail the rest, the start room's place first (the twins, the project's other shaders' sources last)",
+   "sees": "which shader kinds a start compiles and when: a kind whose Graphics feature is off never; every other drawn kind before entry, on every scope and preset (Minimum included), the twins too, light before heavy, heavy ones alone and last; LET ME IN lets the player in early and the rest compile in the background; a start proven warm compiles them after the view (ADR 0419)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:pick",
-   "record": "data/render/warm_kinds.json#needs (place, heavy, setting by material); no per-machine record: a kind drawn but not held is one log line and the unheld_kinds tally of the long-frame log (ADR 0271 item 3)",
+   "record": "data/render/warm_kinds.json#needs (heavy, setting by material); no per-machine record: a kind drawn but not held is one log line and the unheld_kinds tally of the long-frame log (ADR 0271 item 3)",
    "readers": [
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/app/startup_watch.gd"
@@ -9660,7 +9660,7 @@
   },
   {
    "id": "start.stage_record",
-   "sees": "the safer settings a start comes up on after a start that died, and the one sentence that says why, naming the stage: every risky stage of a start (the renderer coming up, the shader warm-up's pass, the land's shader variants compiling, the land bake's first fill, the load up to the first world frame, the first minute) is written to one record (the start record in the game's user folder) before it runs and taken out when it is through, a clean start ends the row; a start that finds a stage still open takes the next rung of that stage's ladder that changes the settings the dead start ran on (the renderer: back to the one a restart came from, else the next renderer; the warm-up: without its heavy kinds, then off; the land: Land detail off; every stage then Minimum on the same renderer, Mobile, Compatibility, the last), so no two starts die in one stage on the same settings; a death on another adapter changes nothing; rows are written only after a death and a row the player sets afterwards is kept; [indemma] safe_start = \"off\" in the renderer file turns it off",
+   "sees": "the safer settings a start comes up on after a start that died, and the one sentence that says why, naming the stage: every risky stage of a start (the renderer coming up, the shader warm-up's pass, the land's shader variants compiling, the land bake's first fill, the load up to the first world frame, the first minute) is written to one record (the start record in the game's user folder) before it runs and taken out when it is through, a clean start ends the row; a start that finds a stage still open takes the next rung of that stage's ladder that changes the settings the dead start ran on (the renderer: back to the one a restart came from, else the next renderer; the warm-up: off; the land: Land detail off; every stage then Minimum on the same renderer, Mobile, Compatibility, the last), so no two starts die in one stage on the same settings; a death on another adapter changes nothing; rows are written only after a death and a row the player sets afterwards is kept; [indemma] safe_start = \"off\" in the renderer file turns it off",
    "stage": "game runtime",
    "owner": "src/runtime/render/start_ladder.gd:decide",
    "record": "",

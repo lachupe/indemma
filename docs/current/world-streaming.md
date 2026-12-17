@@ -355,14 +355,15 @@ once; shaders ask `OUTPUT_IS_SRGB`, sky shaders the global uniform `linear_outpu
   census under `src/`: `{"piece": Node}` is built and read like a catalogue piece; `{"material": M, "on": [...]}`
   holds `M` on every format of the sources (`ShaderWarmup.ON_FIGURES`, `ON_KITS`, `ON_WALKED`) or shader files named
   in `on`, so an over names the narrowest source it is drawn on (the cutout names `palette.gdshader`). An entry may
-  carry `"needs"` (place, heavy, setting); the census writes it as the material's needs row, so a place-tied or heavy
-  kind goes to the tail and a Minimum start holds only what its first view draws (ADR 0410). An entry that holds
+  carry `"needs"` (heavy, setting); the census writes it as the material's needs row and regenerates the owners' rows
+  whole, so a need an owner withdraws leaves the table. A heavy kind compiles last and alone; a kind whose setting is
+  off is left out (ADR 0419). An entry that holds
   nothing, or needs that differ between owners, fails `tests/warm_kinds_smoke.gd` (PERF.126). Nothing per machine is read or written:
   a kind drawn but not held is one log line ("drawn but not held") and the `unheld_kinds` tally of the long-frame log
   (PERF.126). Every spatial shader is a file, so every kind can be named. The pass waits for
   the worker threads to go idle, then shows the batch.
-- Only the shipped kinds hold the load (`held_and_later()`, ADR 0243); the twins compile in the tail after the first
-  view.
+- Every drawn kind whose feature is on holds the load, the twins included, on every scope and preset, Minimum too
+  (`pick()`, ADR 0419). LET ME IN lets the player in early; the rest compile in the background after the view.
 - A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
   device, view settings, shader cache files, pipeline cache present). A start whose stamp matches (`warm_by()`) holds
   nothing: every kind goes to the tail and the world is built at once (ADR 0242). A tail that grows the shader cache
@@ -372,13 +373,11 @@ once; shaders ask `OUTPUT_IS_SRGB`, sky shaders the global uniform `linear_outpu
   `default_on()`, which is on for Mobile and Forward+ on every adapter.
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
   adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`,
-  `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`, `--warm-twins`.
-- The twins (`twins()`: see-through and faded copies that play swaps onto standing pieces, and kept materials on
-  guessed formats) do not hold the load: they are compiled after the first view opens, by a tail with its own view
-  (`--warm-twins=after`, the default since 2026-10-29; `held` puts them back in the held set). No first view draws
-  them; on a start with no record they are 54 of 122 kinds (FEAT.154).
+  `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`.
+- The twins (see-through and faded copies that play swaps onto standing pieces, and kept materials on guessed
+  formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
-  died in it comes up without the heavy kinds in the hold, and after a second death with the warm-up off.
+  died in it comes up with the warm-up off.
 - Caps: the load is held at most `SET_CAP_MS` = 300 s and the first view `VIEW_CAP_MS` = 120 s. A pass is cold with no
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 
@@ -472,7 +471,7 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 | `INDEMMA_ROOM_BUDGET_GB`, `--room-budget-gb`, `--cache-ram=`, `--cache-max=` | the memory budget |
 | `INDEMMA_PROP_DETAIL=off` | every prop piece casts a shadow |
 | `--render-scale=S`, `--dynamic-scale=on\|off` | the render scale and Dynamic resolution, for one run |
-| `--warm-up=on\|off`, `--warm-hold=`, `--warm-pass=`, `--warm-twins=`, `--pipeline-cache-chunk=` | the shader warm-up |
+| `--warm-up=on\|off`, `--warm-hold=`, `--warm-pass=`, `--pipeline-cache-chunk=` | the shader warm-up |
 
 ## History
 

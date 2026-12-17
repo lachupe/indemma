@@ -36,16 +36,6 @@ extends Node3D
 #   5. on a cold start the first view is opened with the root's 3D off (view_opening()), so that the window's own
 #      rooms, whatever they are, are compiled the same way before they are drawn; switched on once they are built
 #      and the marker has run (view_built());
-#   6. then the twins (twins(): the see-through and faded ones play swaps onto a piece already standing, and the
-#      kept materials put on guessed formats), the same way over again with a view and a stage of their own, the
-#      game playable meanwhile (the tail, `--warm-twins=after`, the default since 2026-10-29). No first view draws
-#      them, and they were 54 of the 122 kinds of a start with no record and about 40 % of its pipelines (Mobile,
-#      measured: storage/tmp/warmup, FEAT.154 L1), which a cold start held the load for. A twin swapped on before
-#      the tail has reached it is compiled when first drawn, as without the pass. `--warm-twins=held` puts them
-#      back in the set that holds the load; the plain pass always has them there.
-# Nothing is persisted here but the list of kinds: the engine keeps its shader cache (user://shader_cache) and
-# pipeline cache (user://vulkan), and the driver its own, and a pass gone through leaves its stamp (STAMP): a start
-# whose stamp matches (warm_by()) holds nothing and runs every kind in the tail after the view (ADR 0242).
 #
 # Where it runs (wanted(), default_on()): on Mobile and on Forward+ by default (Forward+ since 2026-10-02, the
 # user's yes), on every adapter; on an Intel one with the hidden hold, and the pipeline cache's chunk is
@@ -156,8 +146,6 @@ const SPRITE_PROPERTIES: PackedStringArray = ["billboard", "shaded", "double_sid
 const PALETTE: String = "res://src/runtime/world/shaders/palette.gdshader"
 const PALETTE_FADE: String = "res://src/runtime/world/shaders/palette_fade.gdshader"
 const SHADER_FOLDER: String = "res://src/runtime/world/shaders"
-const OUTDOORS: String = "outdoors"
-const UNDERGROUND: String = "underground"
 const SENTINEL_FRAMES: int = 120
 ## The pipeline cache's chunk on an Intel adapter while a start lasts (default_chunk()): what the round of 2026-10-07
 ## ran with. ANV's pipelines are about 0.4 MB each and the cache 135 to 168 MB there.
@@ -202,7 +190,6 @@ var _traced: String = ""
 var walk_path: String = WALK
 ## Where the stamp is read and written ("" neither: the tests that do not ask for it).
 var stamp_path: String = STAMP
-## This start was proven warm by its stamp (warm_by()): every kind went to the tail, nothing held the load.
 var warm_start: bool = false
 var let_in_pressed: bool = false
 var feature_groups: PackedStringArray = []
@@ -215,18 +202,13 @@ var seal: PipelineCacheSeal = PipelineCacheSeal.new()
 var _chunk_before_seal: Variant = null
 ## A stamp exists for this device, matching or not (cold_by()).
 var _stamped: bool = false
-## The tail was stopped by its time cap; the stamp is then not written.
-var tail_capped: bool = false
 ## A warm start's tail compiled a shader from its source: the stamp lied, and was deleted.
 var stamp_stale: bool = false
 var shipped_path: String = SHIPPED
 var needs: Dictionary = {}
 var settings: Variant = null
-var place: String = ""
-var proven: bool = false
 var shader_paths: Callable = WarmMaterials.shader_paths
 var dropped: int = 0
-var deferred: int = 0
 var _heavy_made: Dictionary[String, bool] = {}
 ## The modes (the header), as the command line gives them (_init()) over the adapter's defaults (adopt_device()); a
 ## test sets them by hand.
@@ -234,9 +216,6 @@ var hold: Hold = Hold.BLIND
 var pass_mode: Pass = Pass.BACKGROUND
 ## `--warm-free-view=early`.
 var free_early: bool = false
-## `--warm-twins=after|held`: the twins compiled after the first view is open (the tail, header step 6), or in the set
-## that holds the load.
-var twins_after: bool = true
 ## `--pipeline-cache-chunk`: megabytes, -1 for the project's own.
 var chunk_mb: float = -1.0
 ## `--warm-up=on|off`, "" where the command line says nothing.
@@ -271,7 +250,6 @@ var set_ms: int = 0
 var held_ms: int = 0
 ## Whether the set is through (or capped), whether it was cold, whether a cap ended it.
 var set_done: bool = false
-## The tail (header step 6): the twins waiting for it, whether it runs, and what it did (kinds, ms, pipelines).
 var _later: Array[Dictionary] = []
 var tail: bool = false
 var tail_kinds: int = 0
@@ -410,8 +388,7 @@ static func flag_value(arguments: PackedStringArray, name: String) -> String:
 
 static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.BLIND, chunk_by_default: float = -1.0) -> Dictionary:
 	var said: PackedStringArray = []
-	var modes: Dictionary = {"hold": hold_by_default, "pass": Pass.BACKGROUND, "free_early": false, "chunk_mb": chunk_by_default,
-		"twins_after": true}
+	var modes: Dictionary = {"hold": hold_by_default, "pass": Pass.BACKGROUND, "free_early": false, "chunk_mb": chunk_by_default}
 	var given: String = flag_value(arguments, "warm-hold")
 	var hold_given: bool = HOLD_NAMES.has(given)
 	if hold_given:
@@ -428,11 +405,6 @@ static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.
 		modes["free_early"] = given == "early"
 	elif not given.is_empty():
 		said.append("--warm-free-view=%s is neither early nor late: late, the default, is used" % given)
-	given = flag_value(arguments, "warm-twins")
-	if given in ["after", "held"]:
-		modes["twins_after"] = given == "after"
-	elif not given.is_empty():
-		said.append("--warm-twins=%s is neither after nor held: after, the default, is used" % given)
 	given = flag_value(arguments, "pipeline-cache-chunk")
 	if given.is_valid_float() and given.to_float() > 0.0 and given.to_float() <= 4096.0:
 		modes["chunk_mb"] = given.to_float()
@@ -453,8 +425,6 @@ func flags() -> String:
 		words.append("free-view=early")
 	if chunk_mb > 0.0:
 		words.append("chunk=%s" % number(chunk_mb))
-	if not twins_after:
-		words.append("twins=held")
 	return " ".join(words)
 
 ## A number as the flags give it: at most three decimals, none where it is whole.
@@ -463,7 +433,7 @@ static func number(value: float) -> String:
 
 ## Whether every mode is this adapter's default: the log then says nothing of them.
 func modes_default() -> bool:
-	return hold == hold_default and pass_mode == Pass.BACKGROUND and not free_early and twins_after \
+	return hold == hold_default and pass_mode == Pass.BACKGROUND and not free_early \
 		and ((chunk_mb <= 0.0 and chunk_default <= 0.0) or is_equal_approx(chunk_mb, chunk_default))
 
 func graphics_extra() -> Dictionary:
@@ -489,7 +459,7 @@ func _enter_pass() -> void:
 		return
 	_pass_entered = true
 	StartLadder.enter(StartLadder.WARM_PASS, {"warm": StartLadder.WARM_FORCED if forced == "on"
-		else StartLadder.WARM_FULL if proven else StartLadder.WARM_HELD_LIGHT, "device": sentinel_key, "flags": flags()}, ladder_path)
+		else StartLadder.WARM_ON, "device": sentinel_key, "flags": flags()}, ladder_path)
 
 func _watch_start() -> void:
 	if _start_watched:
@@ -566,7 +536,6 @@ func adopt(method: String, vendor: String, adapter: String, arguments: PackedStr
 	hold = modes["hold"]
 	pass_mode = modes["pass"]
 	chunk_mb = modes["chunk_mb"]
-	twins_after = modes["twins_after"]
 	if hold_default != Hold.BLIND or chunk_default > 0.0:
 		print("Shader warm-up: on this adapter (%s, %s) the default is hold=%s%s; in force: %s." % [vendor, adapter,
 			HOLD_NAMES.find_key(hold_default), " chunk=%s" % number(chunk_default) if chunk_default > 0.0 else "", flags()])
@@ -591,7 +560,6 @@ func _init() -> void:
 	pass_mode = modes["pass"]
 	free_early = modes["free_early"]
 	chunk_mb = modes["chunk_mb"]
-	twins_after = modes["twins_after"]
 	for line: String in modes["said"]:
 		print("Shader warm-up: %s." % line)
 
@@ -647,16 +615,14 @@ func read_kinds() -> void:
 		if _take(kind):
 			shipped_count += 1
 
-func take_twins() -> Array:
-	var made: Array[Dictionary] = []
+func drawn_kinds() -> Array[Dictionary]:
 	for kind: Dictionary in twins():
-		if _take(kind):
-			made.append(kind)
+		_take(kind)
 	var drawable: Array[Dictionary] = []
 	for kind: Dictionary in kinds:
 		if int(kind["f"]) != ANY_FORMAT or str(kind["m"]).begins_with(NODE):
 			drawable.append(kind)
-	return [drawable, made]
+	return drawable
 
 ## Takes a kind into the set if it is new: whether it was.
 func _take(kind: Dictionary) -> bool:
@@ -955,19 +921,13 @@ func begin(force: bool = false) -> void:
 	needs = read_needs(shipped_path)
 	if settings == null:
 		settings = live_settings(needs)
-	proven = StartLadder.proven(sentinel_key, ladder_path)
 	_enter_pass()
-	var taken: Array = take_twins()
-	var drawable: Array[Dictionary] = taken[0]
-	var made: Array[Dictionary] = taken[1]
-	var parts: Array = pick(drawable, made, twins_after and pass_mode == Pass.BACKGROUND, needs, settings, place,
-		proven)
+	var parts: Array = pick(drawn_kinds(), needs, settings)
 	_queue = parts[0]
-	_later = parts[1]
-	deferred = int(parts[2])
-	dropped = int(parts[3])
-	total = _queue.size() + _later.size()
+	dropped = int(parts[1])
+	total = _queue.size()
 	_kick = materials_of(_queue, needs)
+	_kick.append_array(unlisted(_kick))
 	if pass_mode == Pass.PLAIN:
 		_kick.clear()
 	_wait = CompileWait.new()
@@ -1004,45 +964,13 @@ func _begin_warm() -> void:
 	else:
 		stage = Stage.AWAIT_VIEW
 
-static func held_and_later(drawable: Array[Dictionary], twins_made: Array[Dictionary], after: bool) -> Array:
-	var held: Array[Dictionary] = []
-	var later: Array[Dictionary] = []
-	if not after:
-		held.assign(drawable)
-		return [held, later]
-	var twin_ids: Dictionary[String, bool] = {}
-	for kind: Dictionary in twins_made:
-		twin_ids[kind_id(kind)] = true
-	later.assign(twins_made)
-	for kind: Dictionary in drawable:
-		if not twin_ids.has(kind_id(kind)):
-			held.append(kind)
-	return [held, later]
-
-static func pick(drawable: Array[Dictionary], twins_made: Array[Dictionary], after: bool,
-		table: Dictionary, settings_in: Variant, start_place: String, adapter_proven: bool) -> Array:
+static func pick(drawable: Array[Dictionary], table: Dictionary, settings_in: Variant) -> Array:
 	var given: Dictionary = settings_in if settings_in is Dictionary else {}
 	var wanted: Array[Dictionary] = []
 	for kind: Dictionary in drawable:
 		if feature_on(need_of(kind, table), given):
 			wanted.append(kind)
-	var wanted_twins: Array[Dictionary] = []
-	for kind: Dictionary in twins_made:
-		if feature_on(need_of(kind, table), given):
-			wanted_twins.append(kind)
-	var parts: Array = held_and_later(wanted, wanted_twins, after)
-	var held: Array[Dictionary] = []
-	var later: Array[Dictionary] = []
-	for kind: Dictionary in parts[0]:
-		var need: Dictionary = need_of(kind, table)
-		var bound: String = str(need.get("place", ""))
-		if (is_heavy(need) and not adapter_proven) or not bound.is_empty():
-			later.append(kind)
-		else:
-			held.append(kind)
-	var moved: int = later.size()
-	later.append_array(parts[1])
-	return [by_cost(held, table), tail_order(later, table, start_place), moved, drawable.size() - wanted.size()]
+	return [by_cost(wanted, table), drawable.size() - wanted.size()]
 
 static func need_of(kind: Dictionary, table: Dictionary) -> Dictionary:
 	var found: Variant = table.get(str(kind["m"]), {})
@@ -1072,19 +1000,6 @@ static func by_cost(queue: Array[Dictionary], table: Dictionary) -> Array[Dictio
 	light.append_array(heavy)
 	return light
 
-static func tail_order(queue: Array[Dictionary], table: Dictionary, start_place: String) -> Array[Dictionary]:
-	var here: Array[Dictionary] = []
-	var elsewhere: Array[Dictionary] = []
-	for kind: Dictionary in queue:
-		var bound: String = str(need_of(kind, table).get("place", ""))
-		if bound.is_empty() or bound == start_place:
-			here.append(kind)
-		else:
-			elsewhere.append(kind)
-	var ordered: Array[Dictionary] = by_cost(here, table)
-	ordered.append_array(by_cost(elsewhere, table))
-	return ordered
-
 static func read_needs(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
@@ -1100,12 +1015,6 @@ static func live_settings(table: Dictionary) -> Dictionary:
 		if setting is Dictionary and not str((setting as Dictionary).get("key", "")).is_empty():
 			found[str(setting["key"])] = GraphicsSettings.live(str(setting["key"]), "")
 	return found
-
-func start_place(where: String) -> void:
-	if place == where:
-		return
-	place = where
-	print("Shader warm-up: the start room is %s; its place's kinds go first in the tail." % where)
 
 static func materials_of(queue: Array[Dictionary], table: Dictionary = {}) -> Array[String]:
 	var made: Array[String] = []
@@ -1280,7 +1189,7 @@ func _after_release(frame_ms: float) -> void:
 		_released_frames = -1
 		if _pass_entered:
 			_pass_entered = false
-			StartLadder.warm_through(sentinel_key, cold, ladder_path)
+			StartLadder.leave(StartLadder.WARM_PASS, ladder_path)
 
 ## A line that must be in the log before what follows it hangs the GPU and takes the program along: print() where the
 ## project flushes every line (application/run/flush_stdout_on_print: debug builds do), else the error stream, which
@@ -1360,13 +1269,6 @@ func _advance(frame_ms: float) -> void:
 		_kick.clear()
 		_queue.clear()
 		_end_set()
-		return
-	if tail and stage != Stage.CLOSE and now - _tail_started_ms > SET_CAP_MS:
-		# What is left of the twins compiles when first seen.
-		_kick.clear()
-		_queue.clear()
-		tail_capped = true
-		_end_tail()
 		return
 	match stage:
 		Stage.PUMP:
@@ -1629,7 +1531,7 @@ func _close() -> void:
 	if features_compiled.is_valid():
 		features_compiled.call(feature_groups)
 	stage = Stage.OFF
-	if not capped and not tail_capped and not stamp_stale and not sentinel_key.is_empty():
+	if not capped and not stamp_stale and not sentinel_key.is_empty():
 		_begin_seal()
 	print(summary())
 
@@ -1657,10 +1559,9 @@ func _tick_seal() -> void:
 	write_stamp(stamp_path, sentinel_key, stamp_now())
 	print("Shader warm-up: the pipeline cache is saved with the pass's pipelines (%.1f MB); stamp written." % (seal.bytes / 1048576.0))
 
-## The tail (header step 6): the twins, with a view and a stage made again, after the first view is open.
 func _begin_tail() -> void:
 	tail = true
-	_queue = tail_order(_later, needs, place)
+	_queue = by_cost(_later, needs)
 	_later = []
 	tail_kinds = _queue.size()
 	_kick = materials_of(_queue, needs)
@@ -1812,9 +1713,8 @@ func summary() -> String:
 		skipped, unheld, pipelines, set_ms / 1000.0, each, verdict_words(), worst_frame_ms]
 	if not worst_frame_in.is_empty():
 		said += " (%s)" % worst_frame_in
-	if deferred > 0 or dropped > 0:
-		said += "; %d kinds left to the tail by place or cost (%s adapter, start %s), %d left out with their feature off" % [
-			deferred, "proven" if proven else "unproven", place if not place.is_empty() else "unknown", dropped]
+	if dropped > 0:
+		said += "; %d kinds left out with their feature off" % dropped
 	if capped:
 		said += "; stopped by its time cap, the rest compiles when first seen"
 	if held_ms > 0:
@@ -1824,7 +1724,7 @@ func summary() -> String:
 	if warm_start:
 		said += "; proven warm by its stamp, nothing held"
 	if tail_done:
-		said += "; after it, %d kinds in play (twins and those left to it): %d pipelines in %.1f s" % [tail_kinds,
+		said += "; after LET ME IN or a warm start, %d kinds in play: %d pipelines in %.1f s" % [tail_kinds,
 			tail_pipelines, tail_ms / 1000.0]
 	for part: String in ["set", "tail"]:
 		if int(pace[part]["batches"]) > 0:

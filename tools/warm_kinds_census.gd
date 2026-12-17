@@ -22,6 +22,7 @@ var walks: int = 0
 var owners: PackedStringArray = []
 var _overs: Array[Dictionary] = []
 var _owned_needs: Dictionary = {}
+var _owned: Dictionary = {}
 var unread: PackedStringArray = []
 
 
@@ -174,6 +175,7 @@ func drawn_by_owners() -> void:
 
 
 func own_need(script: Script, id: String, entry: Dictionary) -> void:
+	_owned[id] = true
 	if not entry.has("needs"):
 		return
 	if not entry["needs"] is Dictionary:
@@ -266,7 +268,10 @@ func take(kind: Dictionary, source: String) -> void:
 
 func needs() -> Dictionary:
 	var kept: Dictionary = {}
-	var table: Dictionary = ShaderWarmup.read_needs(ShaderWarmup.SHIPPED).merged(_owned_needs, true)
+	var table: Dictionary = ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)
+	for id: String in _owned:
+		table.erase(id)
+	table.merge(_owned_needs, true)
 	var names: Array = table.keys()
 	names.sort()
 	for path: Variant in names:

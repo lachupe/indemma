@@ -2,18 +2,15 @@
 extends "res://tests/test_support.gd"
 
 var failed: bool = false
-const PLACES: Array[String] = ["", ShaderWarmup.OUTDOORS, ShaderWarmup.UNDERGROUND]
-const OUTDOOR_SHADERS: Array[String] = ["terrain_land", "horizon", "horizon_relief", "horizon_wedge", "horizon_relief_wedge", "sea_surround"]
 
 
 func run() -> void:
 	var shipped: Dictionary = shipped_set()
 	check_off_feature()
 	check_needs_named(shipped["needs"])
-	check_underground(shipped)
-	check_heavy_unproven(shipped)
-	check_everything_compiled(shipped)
-	check_tail_order()
+	check_heavy_last()
+	for settings: Dictionary in [{}, minimum()]:
+		check_every_drawn_kind(shipped, settings)
 	report(shipped)
 	print("warm_pick_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
@@ -30,33 +27,30 @@ func ids(kinds: Array) -> Array[String]:
 	return found
 
 
+func minimum() -> Dictionary:
+	var settings: Dictionary = {}
+	for row: String in ["land_detail", "water", "sky_clouds", "land_light"]:
+		settings[row] = GraphicsSettings.PRESETS.get("minimum", {}).get(row, "")
+	return settings
+
+
 func shipped_set() -> Dictionary:
 	var warmup := ShaderWarmup.new()
 	warmup.read_kinds()
-	var taken: Array = warmup.take_twins()
+	var drawable: Array[Dictionary] = warmup.drawn_kinds()
 	warmup.free()
-	return {"drawable": taken[0], "twins": taken[1], "needs": ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)}
-
-
-func pick(shipped: Dictionary, settings: Dictionary, place: String, proven: bool, table: Variant = null) -> Array:
-	return ShaderWarmup.pick(shipped["drawable"], shipped["twins"], true,
-		shipped["needs"] if table == null else table, settings, place, proven)
+	return {"drawable": drawable, "needs": ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)}
 
 
 func check_off_feature() -> void:
 	var water: Dictionary = kind("res://test/water.gdshader")
 	var palette: Dictionary = kind("res://test/palette.gdshader")
 	var drawable: Array[Dictionary] = [palette, water]
-	var none: Array[Dictionary] = []
 	var table: Dictionary = {"res://test/water.gdshader": {"setting": {"key": "water", "off": ["plain"]}}}
-	for place: String in PLACES:
-		for proven: bool in [false, true]:
-			var off: Array = ShaderWarmup.pick(drawable, none, true, table, {"water": "plain"}, place, proven)
-			var picked: Array[String] = ids(off[0] + off[1])
-			check(not ShaderWarmup.kind_id(water) in picked and ShaderWarmup.kind_id(palette) in picked and int(off[3]) == 1,
-				"a kind whose feature is off is picked neither for the hold nor the tail (place '%s', proven %s)" % [place, proven])
-			var on: Array = ShaderWarmup.pick(drawable, none, true, table, {"water": "low"}, place, proven)
-			check(ShaderWarmup.kind_id(water) in ids(on[0] + on[1]), "and with the feature on it is picked (place '%s')" % place)
+	var off: Array = ShaderWarmup.pick(drawable, table, {"water": "plain"})
+	check(ids(off[0]) == ids([palette]) and int(off[1]) == 1, "a kind whose feature is off is left out of the load")
+	var on: Array = ShaderWarmup.pick(drawable, table, {"water": "low"})
+	check(ids(on[0]).size() == 2 and int(on[1]) == 0, "and with the feature on it is compiled before entry")
 
 
 func check_needs_named(table: Dictionary) -> void:
@@ -65,85 +59,37 @@ func check_needs_named(table: Dictionary) -> void:
 		check(material.begins_with(ShaderWarmup.SHADER_FOLDER) and ResourceLoader.exists(material),
 			"every need names a shader of the project's (%s)" % material)
 		var need: Dictionary = table[material]
-		var bound: String = str(need.get("place", ""))
-		check(bound in PLACES, "a need's place is outdoors or underground (%s: '%s')" % [material, bound])
+		for word: String in need:
+			check(word in ["heavy", "setting"], "a need is heavy or a setting (%s: %s)" % [material, word])
 		if need.get("setting") is Dictionary:
 			check(str(need["setting"].get("key", "")) in keys, "a need's setting is a Graphics row (%s)" % material)
-	for shader: String in OUTDOOR_SHADERS:
-		var path: String = "%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader]
-		check(str((table.get(path, {}) as Dictionary).get("place", "")) == ShaderWarmup.OUTDOORS,
-			"the land, the sea and the horizon are drawn outdoors only (%s)" % shader)
 
 
-func check_underground(shipped: Dictionary) -> void:
-	for proven: bool in [false, true]:
-		var held: Array = pick(shipped, {}, ShaderWarmup.UNDERGROUND, proven)[0]
-		var wrong: Array[String] = []
-		for each: Dictionary in held:
-			if str(ShaderWarmup.need_of(each, shipped["needs"]).get("place", "")) == ShaderWarmup.OUTDOORS:
-				wrong.append(str(each["m"]).get_file())
-		check(wrong.is_empty(), "an underground start holds no land, sea or horizon kind (proven %s: %s)" % [proven, wrong])
-
-
-func check_heavy_unproven(shipped: Dictionary) -> void:
-	for place: String in PLACES:
-		var held: Array = pick(shipped, {}, place, false)[0]
-		var heavy: Array[String] = []
-		for each: Dictionary in held:
-			if ShaderWarmup.is_heavy(ShaderWarmup.need_of(each, shipped["needs"])):
-				heavy.append(str(each["m"]).get_file())
-		check(heavy.is_empty(), "no heavy kind is held on an adapter with no clean start (place '%s': %s)" % [place, heavy])
+func check_heavy_last() -> void:
 	var table: Dictionary = {"res://test/floor.gdshader": {"heavy": true}}
 	var drawable: Array[Dictionary] = [kind("res://test/floor.gdshader"), kind("res://test/palette.gdshader")]
-	var none: Array[Dictionary] = []
-	var proven: Array = ShaderWarmup.pick(drawable, none, true, table, {}, "", true)
-	check(ids(proven[0]) == ids([drawable[1], drawable[0]]),
-		"on a proven adapter a heavy kind may be held, after the light ones")
+	var picked: Array = ShaderWarmup.pick(drawable, table, {})
+	check(ids(picked[0]) == ids([drawable[1], drawable[0]]), "a heavy kind is compiled before entry, after the light ones")
 
 
-func check_everything_compiled(shipped: Dictionary) -> void:
-	for place: String in PLACES:
-		for proven: bool in [false, true]:
-			var parts: Array = pick(shipped, {}, place, proven)
-			var picked: Array[String] = ids(parts[0] + parts[1])
-			var seen: Dictionary[String, int] = {}
-			for id: String in picked:
-				seen[id] = seen.get(id, 0) + 1
-			var missing: Array[String] = []
-			for each: Dictionary in shipped["drawable"]:
-				if ShaderWarmup.feature_on(ShaderWarmup.need_of(each, shipped["needs"]), {}) and seen.get(ShaderWarmup.kind_id(each), 0) != 1:
-					missing.append(ShaderWarmup.kind_id(each).left(60))
-			check(missing.is_empty() and picked.size() == seen.size(),
-				"every shipped kind with its feature on is compiled once, in the hold or the tail (place '%s', proven %s; missing %s)" % [
-				place, proven, missing])
-
-
-func check_tail_order() -> void:
-	var table: Dictionary = {"res://test/sea.gdshader": {"place": ShaderWarmup.OUTDOORS},
-		"res://test/cave.gdshader": {"place": ShaderWarmup.UNDERGROUND}, "res://test/floor.gdshader": {"heavy": true}}
-	var sea: Dictionary = kind("res://test/sea.gdshader")
-	var cave: Dictionary = kind("res://test/cave.gdshader")
-	var ground: Dictionary = kind("res://test/floor.gdshader")
-	var twin: Dictionary = kind("res://test/twin.gdshader")
-	var queue: Array[Dictionary] = [sea, ground, cave, twin]
-	check(ids(ShaderWarmup.tail_order(queue, table, ShaderWarmup.UNDERGROUND)) == ids([cave, twin, ground, sea]),
-		"the tail goes the start's place first, light before heavy, the other place last")
-	check(ids(ShaderWarmup.tail_order(queue, table, ShaderWarmup.OUTDOORS)) == ids([sea, twin, ground, cave]),
-		"and outdoors the sea comes first and the cave last")
+func check_every_drawn_kind(shipped: Dictionary, settings: Dictionary) -> void:
+	var parts: Array = ShaderWarmup.pick(shipped["drawable"], shipped["needs"], settings)
+	var picked: Array[String] = ids(parts[0])
+	var seen: Dictionary[String, int] = {}
+	for id: String in picked:
+		seen[id] = seen.get(id, 0) + 1
+	var missing: Array[String] = []
+	for each: Dictionary in shipped["drawable"]:
+		if ShaderWarmup.feature_on(ShaderWarmup.need_of(each, shipped["needs"]), settings) and seen.get(ShaderWarmup.kind_id(each), 0) != 1:
+			missing.append(ShaderWarmup.kind_id(each).left(60))
+	check(missing.is_empty() and picked.size() == seen.size()
+		and picked.size() + int(parts[1]) == (shipped["drawable"] as Array).size(),
+		"every drawn kind with its feature on is compiled once before entry (settings %s; missing %s)" % [settings, missing])
 
 
 func report(shipped: Dictionary) -> void:
-	var before: Array = ShaderWarmup.held_and_later(shipped["drawable"], shipped["twins"], true)
-	var settings: Dictionary = {}
-	for row: String in ["land_detail", "water", "sky_clouds", "land_light"]:
-		settings[row] = GraphicsSettings.PRESETS.get("minimum", {}).get(row, "")
-	var parts: Array = pick(shipped, settings, "", false)
-	var held: Array = parts[0]
-	var heavy: int = 0
-	for each: Dictionary in before[0]:
-		heavy += int(ShaderWarmup.is_heavy(ShaderWarmup.need_of(each, shipped["needs"])))
-	var all: int = (shipped["drawable"] as Array).size() + (shipped["twins"] as Array).size()
-	print(("warm_pick_smoke: a cold start on Minimum, unproven adapter: the load's hold compiles %d kinds (%d materials), "
-		+ "the tail %d, a setting leaves out %d, of %d; before %d kinds (%d materials, %d heavy)") % [
-		held.size(), ShaderWarmup.materials_of(held).size(), (parts[1] as Array).size(), all - held.size() - (parts[1] as Array).size(), all,
-		(before[0] as Array).size(), ShaderWarmup.materials_of(before[0]).size(), heavy])
+	var parts: Array = ShaderWarmup.pick(shipped["drawable"], shipped["needs"], minimum())
+	var held: Array[Dictionary] = parts[0]
+	print("warm_pick_smoke: a cold start on Minimum compiles all at load %d (%d materials) / left out %d / total %d" % [
+		held.size(), ShaderWarmup.materials_of(held, shipped["needs"]).size(), int(parts[1]),
+		(shipped["drawable"] as Array).size()])

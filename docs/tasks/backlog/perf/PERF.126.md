@@ -108,17 +108,28 @@ Filed 2026-12-16 from the review of perf/18-warm-gaps-1216 (LAND-WITH-NOTES, not
 - F7: the unheld ratchet still warns (as decided). F9 for the coordinator: exit_lines_smoke fails with --map=data/map
   on an unbaked fixture ("no edge table ... run the bake"); environment, same on main.
 
+2026-12-17, the user via the coordinator: "I'd say compile them. LET ME IN should for sure allow already logging in
+before they finish" (ADR 0419, revises 0243 in part):
+- `pick()` returns every drawn kind whose feature is on, twins included, before entry on every scope and preset; the
+  held-vs-tail split, `held_and_later`, `start_place`, the place need, `--warm-twins` and the tail's time cap are gone.
+  The tail runs only after LET ME IN or on a start proven warm. `heavy` stays: it paces the compile (last, alone).
+- The start ladder's light rung (`WARM_LIGHT`) and the device proof are removed; warm words are on / off / forced.
+- The census regenerates the owners' rows whole; warm_kinds_smoke checks each owner's row equals its needs.
+- Minimum counts (warm_pick_smoke): all at load 235 (93 materials) / left out 2 / total 237. The earlier 307 / 72
+  counted the 70 twins twice; the earlier split was 129 held + 106 tail.
+
 ## Handoff / resume
 
 Updated: 2026-12-17
 Commit: perf/126-unheld-1217 (see the branch head; carries perf/126-held-set-1217)
-Implemented: parts 1 (0 unheld files, owner API), 2 (walk expiry, N=3) and 3 (no per-machine record, unheld tally)
+Implemented: parts 1 (0 unheld files, owner API), 2 (walk expiry, N=3), 3 (no per-machine record, unheld tally)
+and ADR 0419 (every drawn kind before entry, no tail split, LET ME IN continues in the background)
 Validation: warm_kinds_smoke, warm_pick_smoke, shader_warmup_smoke, main_thread_writes_smoke, lava, maze_mist,
 place_envelope and ceilings smokes pass; quick_gate on the branch head
 Next action: the coordinator's warm-cache Bree tour (unheld count). Follow-up to file: ShaderMaker, CompileWait
 pacing, ResourceMemo and the tour's RISE lines (start-time pacing, not the held set).
 Track: Shaders, docs/plan/shader-track.md (2026-12-17)
-Blockers / unverified: Minimum holds 129 at load against main's 96, the tail 106 against 80 (every drawn kind warms,
-the user's word); the tail stops at its time cap as before, what is left compiles when first drawn; hover_rim and spirit are held on every format of their sources,
-a superset; the ceiling_art piece is a quad, the timber ceiling's own surface format is
-not checked to match; no walk run with expiry; with the warm-up off a drawn twin may count as unheld
+Blockers / unverified: a cold start's load now waits for the 106 kinds that were in the tail (LET ME IN lets the
+player in meanwhile; not timed on hardware); hover_rim and spirit are held on every format of their sources, a
+superset; the ceiling_art piece is a quad, the timber ceiling's own surface format is not checked to match; no walk run
+with expiry; with the warm-up off a drawn twin may count as unheld

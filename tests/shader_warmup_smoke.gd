@@ -11,9 +11,8 @@ extends "res://tests/test_support.gd"
 #   - the see-through twin's id is MaterialLibrary.see_through()'s own combination;
 #   - a piece's kinds are read off it: its mesh's format with the material it is drawn in;
 #   - the pass spreads over frames: no more than STEP_MOST kinds in one, no frame's own script over SCRIPT_MS, every
-#     kind shown, and it ends; a load is held while it runs and no longer, the twins left out of what holds it and
-#     shown by the tail after the view opens (`--warm-twins=held`: in it); a view opened after a pass that was not
-#     cold is not hidden, one after a cold pass is, until its rooms are built, and then shown;
+#     kind shown, and it ends; a load is held while it runs and no longer, the twins in what holds it; a view opened
+#     after a pass that was not cold is not hidden, one after a cold pass is, until its rooms are built, and then shown;
 #   - the stamp (ADR 0242): a start whose stamp matches (same Godot, build, device, view settings, no fewer shader cache
 #     files, the pipeline cache there) holds neither the load nor the view, every kind in the tail; one field changed
 #     or no stamp holds the load; a warm start whose tail grew the shader cache deletes its stamp;
@@ -25,8 +24,7 @@ extends "res://tests/test_support.gd"
 #     makes no view of its own, shows a kind every second frame in the main view and holds nothing; the pipeline
 #     cache's chunk is put back;
 #   - a kind met that the shipped list lacks is counted once and written nowhere; a kind known is not, nor a shader
-#     made in code; under --warm-record every kind met goes to the walk's file; a first start holds the shipped kinds
-#     and leaves the twins to the tail (held_and_later());
+#     made in code; under --warm-record every kind met goes to the walk's file;
 #   - in the game on adra.xml with the shipped layers: a walk into Bree and one into Moria's gate meet at most
 #     UNKNOWN_MOST kinds the shipped list lacks (they are printed: run tools/warm_kinds.sh --walk when they grow);
 #   - where the renderer draws and counts (off screen under xvfb on Mobile or Forward+, with --warm-up=on): the load
@@ -383,10 +381,8 @@ func pass_spreads() -> void:
 		most_in_frame = maxi(most_in_frame, warmup.shown - seen)
 		seen = warmup.shown
 	check(warmup.set_done and frames < 2000, "the set that holds the load ends (%d frames)" % frames)
-	# The twins (formats.size() see-through plain ones and the 3 palette fades) are left for after the view (the tail).
-	var twins: int = formats.size() + 3
-	check(warmup.shown == wanted - 1 - twins and warmup.skipped == 1 and int(warmup.progress()["left"]) == twins,
-		"the load is let go with the twins left for after the view: %d shown, %d left, the one that cannot be made counted (%d)" % [
+	check(warmup.shown == wanted - 1 and warmup.skipped == 1 and int(warmup.progress()["left"]) == 0,
+		"the load is let go with every kind shown, the twins too: %d shown, %d left, the one that cannot be made counted (%d)" % [
 		warmup.shown, int(warmup.progress()["left"]), warmup.skipped])
 	check(most_in_frame <= ShaderWarmup.STEP_MOST and frames >= 6,
 		"spread over frames: at most %d kinds in one (%d)" % [ShaderWarmup.STEP_MOST, most_in_frame])
@@ -400,19 +396,13 @@ func pass_spreads() -> void:
 	check(not warmup.holding_view() and not root.disable_3d, "a view opened after a pass that was not cold is not hidden")
 	frames = 0
 	var tail_seen: bool = false
-	var tail_held: bool = false
 	while warmup.progress()["active"] and frames < 2000:
 		await process_frame
 		frames += 1
 		tail_seen = tail_seen or warmup.tail
-		tail_held = tail_held or warmup.holding_load() or warmup.holding_view()
-	check(not tail_held, "the tail holds neither the load nor the view")
-	check(tail_seen and warmup.tail_done and warmup.tail_kinds == twins and warmup.shown == wanted - 1 and warmup.skipped == 1,
-		"after the view the tail shows the twins (%d of %d), so every kind that can be made was shown (%d)" % [
-		warmup.tail_kinds, twins, warmup.shown])
+	check(not tail_seen and not warmup.tail_done and warmup.tail_kinds == 0, "a cold start has nothing left for after the view")
 	check(not warmup.progress()["active"] and warmup.stage == ShaderWarmup.Stage.OFF and warmup.get_node_or_null("WarmView") == null
-		and warmup.get_node_or_null("WarmStage") == null and warmup.summary().contains("kinds in play")
-		and warmup.summary().contains("the set paced:") and warmup.summary().contains("the tail paced:")
+		and warmup.get_node_or_null("WarmStage") == null and warmup.summary().contains("the set paced:")
 		and int(warmup.pace["set"]["batches"]) > 0,
 		"and the pass is over, its view gone: %s" % warmup.summary())
 	# Cold or warm (ShaderWarmup.cold_by()): no stamp for this device is cold; with one, the shader cache's growth
@@ -422,22 +412,6 @@ func pass_spreads() -> void:
 		"a set is cold with no stamp or where the shader cache grew, warm otherwise")
 	await warm_stamp(list, folder, wanted)
 	await clock_through()
-	# `--warm-twins=held`: the twins are in the set that holds the load, as before 2026-10-29.
-	var held_modes: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-twins=held"]))
-	check(not bool(held_modes["twins_after"]) and bool(ShaderWarmup.modes_by(PackedStringArray())["twins_after"]),
-		"--warm-twins=held keeps the twins in the held set; after is the default")
-	var held := ShaderWarmup.new()
-	held.shipped_path = list
-	held.twins_after = false
-	held.materials_provider = WarmMaterials.of
-	root.add_child(held)
-	held.begin(true)
-	frames = 0
-	while held.holding_load() and frames < 2000:
-		await process_frame
-		frames += 1
-	check(held.shown == wanted - 1 and int(held.progress()["left"]) == 0, "and with it every kind is shown before the load goes on (%d)" % held.shown)
-	held.queue_free()
 	warmup.queue_free()
 	# A cold pass: the view opens with the root's 3D off, and is shown once its rooms are built.
 	var cold := ShaderWarmup.new()
@@ -624,12 +598,11 @@ func modes(list: String) -> void:
 		"the lines name the step, how far the camera sees and what was drawn: %s" % hidden.step_lines[0])
 	check(not hidden.holding_view() and other.cull_mask == 0xFFFFF & ~8 and other.far == 600.0 and not root.disable_3d,
 		"and the camera has its cull mask and its far plane back exactly (%d, %s)" % [other.cull_mask, other.far])
-	# Then the tail (the twins, after the view) and the end.
 	var after: int = 0
 	while hidden.stage != ShaderWarmup.Stage.OFF and after < 2000:
 		await process_frame
 		after += 1
-	check(hidden.stage == ShaderWarmup.Stage.OFF and hidden.tail_done and hidden.summary().contains("let in over 8 steps") and hidden.summary().contains("hold=hidden"),
+	check(hidden.stage == ShaderWarmup.Stage.OFF and hidden.summary().contains("let in over 8 steps") and hidden.summary().contains("hold=hidden"),
 		"the pass is over: %s" % hidden.summary())
 	hidden.queue_free()
 	await process_frame
@@ -719,15 +692,6 @@ func record() -> void:
 	walk.save_walk()
 	IoQueue.flush_shared()
 	check(walk.unheld == 0 and ShaderWarmup.read_file(walk.walk_path).size() == 2, "a --warm-record run writes every kind met to the walk's file")
-	var shipped_kind: Dictionary = {"m": "res://a.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}
-	var twin: Dictionary = {"m": "res://a.gdshader#twin", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}
-	var drawable: Array[Dictionary] = [shipped_kind, twin]
-	var twins_made: Array[Dictionary] = [twin]
-	var parts: Array = ShaderWarmup.held_and_later(drawable, twins_made, true)
-	check(str(parts[0]) == str([shipped_kind]) and str(parts[1]) == str([twin]),
-		"a first start holds the shipped kinds; the twins after the view: %s" % str(parts))
-	var all_held: Array = ShaderWarmup.held_and_later(drawable, twins_made, false)
-	check(str(all_held[0]) == str(drawable) and (all_held[1] as Array).is_empty(), "without the tail every kind holds")
 	warmup.free()
 	walk.free()
 	for name: String in DirAccess.get_files_at(folder):

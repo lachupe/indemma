@@ -62,7 +62,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for at: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]:
 		molten(surface, at, 1.0)
-	return [{"piece": sheet_of(surface), "needs": {"place": ShaderWarmup.UNDERGROUND}}]
+	return [{"piece": sheet_of(surface)}]
 
 static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
 	if catalogue == null or view.miniature or not catalogue.rooms.has(view.id) or RoomGroundFrame.ground_node(view).has_node(SHEET):

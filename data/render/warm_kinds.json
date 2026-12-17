@@ -2,24 +2,13 @@
 	"version": 3,
 	"walks": 0,
 	"needs": {
-		"res://src/runtime/world/shaders/cave_formation.gdshader": {"place":"underground"},
-		"res://src/runtime/world/shaders/cave_shell_top.gdshader": {"place":"underground"},
-		"res://src/runtime/world/shaders/horizon.gdshader": {"place":"outdoors"},
-		"res://src/runtime/world/shaders/horizon_relief.gdshader": {"place":"outdoors"},
-		"res://src/runtime/world/shaders/horizon_relief_wedge.gdshader": {"place":"outdoors"},
-		"res://src/runtime/world/shaders/horizon_wedge.gdshader": {"place":"outdoors"},
-		"res://src/runtime/world/shaders/ice_coat.gdshader": {"place":"underground"},
-		"res://src/runtime/world/shaders/lava.gdshader": {"place":"underground"},
-		"res://src/runtime/world/shaders/maze_mist.gdshader": {"place":"outdoors"},
-		"res://src/runtime/world/shaders/mist_edge_thin.gdshader": {"place":"underground"},
-		"res://src/runtime/world/shaders/sea_surround.gdshader": {"place":"outdoors"},
 		"res://src/runtime/world/shaders/terrain.gdshader": {"heavy":true},
-		"res://src/runtime/world/shaders/terrain_land.gdshader": {"heavy":true,"place":"outdoors"},
+		"res://src/runtime/world/shaders/terrain_land.gdshader": {"heavy":true},
 		"res://src/runtime/world/shaders/water_reach.gdshader": {"setting":{"key":"water","off":["low","high"]}},
 		"res://src/runtime/world/shaders/water_reach_ssr.gdshader": {"setting":{"key":"water","off":["plain"]}},
 		"res://src/runtime/world/shaders/water_surface.gdshader": {"setting":{"key":"water","off":["low","high"]}},
 		"res://src/runtime/world/shaders/water_surface_ssr.gdshader": {"setting":{"key":"water","off":["plain"]}},
-		"res://src/runtime/world/shaders/world_terrain_sampled.gdshader": {"heavy":true,"place":"outdoors"}
+		"res://src/runtime/world/shaders/world_terrain_sampled.gdshader": {"heavy":true}
 	},
 	"kinds": [
 		{"m":"node:Label3D|1|0|1|1|0|0|0|3","f":0,"p":3,"i":false,"s":"figure"},
