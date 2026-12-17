@@ -4,21 +4,22 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 7, package 0, baking 0, shots 11, live 28, user 110 (156 in flight).
+Counts: fixing 0, gate 8, package 0, baking 0, shots 11, live 28, user 110 (157 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
-## gate (7) — branch waiting for or in the quick gate
+## gate (8) — branch waiting for or in the quick gate
 
 - [FEAT.453](../../docs/tasks/backlog/features/FEAT.453.md) Cave and tunnel surfaces from the game's words: mixed surfaces in one… (open, P0) — feat/453-granite-marble-basalt — no note
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
 - [FIX.936](../../docs/tasks/backlog/fixes/FIX.936.md) No input stamps on stored results: place readings' bundle_hash, the r… (open, P1) — fix/936-input-stamps-1216 — no note
 - [FIX.943](../../docs/tasks/backlog/fixes/FIX.943.md) Nine river FLOW pairs rise downstream in the solve's final heights: t… (open, P1) — fix/943-river-flow-1216 — no note
 - [PERF.127](../../docs/tasks/backlog/perf/PERF.127.md) A Loading models step at start fills a never-released models cache wi… (open, P1) — fix/loading-next-1217 — no note
+- [FIX.484](../../docs/tasks/backlog/fixes/FIX.484.md) Instance culture mannish picks a town house for mud huts (12864) and… (open, P2) — fix/484-hut-culture-1217@e51bb5e6fe — people fix gated (Refs, needs a bake); the model rule remainder stays open after it lands
 - [FIX.843](../../docs/tasks/backlog/fixes/FIX.843.md) A hand side line on a land room's face that a way from a local frame… (open, P2) — fix/843-hand-frame-1216 — no note
-- [FIX.473](../../docs/tasks/backlog/fixes/FIX.473.md) MMapper carries hunger and thirst in the effects list beside MMapper.… (open, P3) — indemma-libs:fix/473-needs-not-affects-1217@bf5124d — libs branch waits for its merge into indemma-libs main; then the client need filter goes
+- [FIX.473](../../docs/tasks/backlog/fixes/FIX.473.md) MMapper carries hunger and thirst in the effects list beside MMapper.… (open, P3) — indemma-libs:fix/473-needs-not-affects-1217@5464e68 — libs branch waits for its merge into indemma-libs main; then the client need filter goes
 
 ## package (0) — gated, waiting for the next landing package
 

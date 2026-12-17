@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "indemma-libs:fix/473-needs-not-affects-1217@bf5124d"
+branch: "indemma-libs:fix/473-needs-not-affects-1217@5464e68"
 stage_note: "libs branch waits for its merge into indemma-libs main; then the client need filter goes"
 assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T10:15:57Z"}
 ---
@@ -61,3 +61,11 @@ next follows libs main (it pins 4975322 today), the game when its sibling indemm
 Next action: the integrator merges the libs branch into indemma-libs main. Then, in Indemma, the EffectNotices need filter
 (src/runtime/hud/effect_notices.gd, the CharNeeds.KEYS check from FIX.468) goes with tests/hud_lower_right_smoke.gd's need
 case, and this ticket closes.
+
+## Review follow-up (2026-12-17)
+
+indemma-libs fix/473-needs-not-affects-1217 @ 5464e68 (on bf5124d): CharNeedsTracker now ends thirst on "You are not thirsty
+anymore." and "You feel less thirsty." as well as "You do not feel thirsty..." (the effects list's three thirst ends, CombatLines);
+hunger's one old end ("You do not feel hungry anymore.") came with bf5124d. The wrong CombatLines hunger/thirst comment and the
+comments the branch added are deleted; the hunger/thirst AFFECT_LINE rows stay (they still tag the lines COMBAT_AFFECT; their
+names are filtered by charAffectName()). charNeedsTest covers both lines; ctest 32/32; clang-format clean.

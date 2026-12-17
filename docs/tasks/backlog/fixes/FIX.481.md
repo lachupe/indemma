@@ -1,7 +1,7 @@
 ---
 id: "FIX.481"
 kind: "fix"
-status: "done"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -45,16 +45,27 @@ Validation: tests/waterfront_smoke.gd new rule (every decked room stands at its 
 Not done (part 2, 99150 Receding Pier and its neighbour): the reading already says {"kind": "column", "n": 5, "what": "five rectangular stone pier pillars", "where": "in the water"}. Drawn 3 round stubs because PropAmounts.arranged_count() ignores a stated `n` (column is `arranged`, place quadrant, max 4), "rectangular" does not pick the square pillar pieces (mossy_pillar_square_*), and no layout sets pillars in a line (S) over the water. Class: a prop's stated count and shape words are dropped for arranged kinds. The arched elven bridge over water for the flat grey strip beside it (99151) is a look/mapedit. Suggest a new ticket for part 2.
 Next action: land in a batch (bake); then part 2 as its own ticket.
 
-## Closed (2026-12-17)
+## Scope narrowed (2026-12-17)
 
-Old-bugs batch 7. Verdict: fixed at the cause for the class; the per-room looks stay with their map edits.
-- Decks above their water (part 1, the class): on main since the 2026-12-01 history start. bake/shared/land_codecs.py
-  `DECK_OVER_WATER = DECK_THICKNESS + 0.15` (one constant for bake and game, src/shared/map/land_codecs.gd), the bake's decks in
-  water.json `decks` (bake/water/water_bake.py, dock_water.pier_decks() for piers that are rooms of water), the waterfront deck
-  prop hung at its deck level (src/runtime/rooms/map_props.gd deck_level()). The fact has one owner since FIX.807 (done,
-  facts.json row room.deck; tests/test_deck_owner.py) and a rule test (tests/waterfront_smoke.gd check_water_decks()).
-- Pillar count from the words (part 2's count): MapProps.arrange() takes the reading's stated `n` (`told_count`) for an
-  arranged kind before PropAmounts.arranged_count(); the handoff's "arranged_count() ignores a stated n" no longer holds.
-- 99150 Receding Pier's rectangular pillars on an S line and the arched elven bridge over 99151, and 709's own deck: room
-  looks, owned by the open map edits MAPEDIT.542 (99150 neighbourhood) and MAPEDIT.570 (709); FEAT.277 S6 ranks the
-  Missing-line nouns (pier pillars) for the next prop rules.
+Old-bugs batch 7 and its review. The deck part is done; the ticket stays open for the pillar rule's remainder only.
+
+Done (the class of decks under water), with evidence:
+- On main since the 2026-12-01 history start: bake/shared/land_codecs.py `DECK_OVER_WATER = DECK_THICKNESS + 0.15` (one constant for
+  bake and game, src/shared/map/land_codecs.gd), the bake's decks in water.json `decks` (bake/water/water_bake.py,
+  dock_water.pier_decks() for piers that are rooms of water), the waterfront deck prop hung at its deck level
+  (src/runtime/rooms/map_props.gd deck_level()). One owner since FIX.807 (done, facts.json row room.deck; tests/test_deck_owner.py),
+  rule test tests/waterfront_smoke.gd check_water_decks().
+- 709 On a Dock, measured in data/world/water.json of the bake on 2026-12-17: deck 21.31 over the docks' water level 20.81, 0.5 above
+  (the review). MAPEDIT.570 (709's own look) stays with its map edit.
+- The pillar count from the words: MapProps.arrange() takes the reading's stated `n` (`told_count`, map_props.gd) for an arranged
+  kind before PropAmounts.arranged_count(); confirmed on main by the review.
+
+Open (this ticket's remainder, a rule; no other ticket owns it: MAPEDIT.542's worker of 2026-12-01 handed it back here, "drawing
+ruined piers' pillars from the words is FIX.481's rule, not a hand edit"):
+- the shape word: "rectangular" (99150 Receding Pier, "five rectangular stone pier pillars") does not pick the square pillar pieces
+  (mossy_pillar_square_*); the shape words of a stated prop are dropped for arranged kinds;
+- the layout: no rule sets a pier's pillars in a line (99150's S-shaped landing) out over the water.
+The arched elven bridge over the strip 99151 is a look for MAPEDIT.542, not this rule.
+
+Next action: a prop rule that reads a stated prop's shape word into its piece and lays a pier's pillars along its line over the
+water (rule test with synthetic readings), then 99150 as its check.

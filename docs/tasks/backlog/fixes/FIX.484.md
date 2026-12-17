@@ -1,11 +1,14 @@
 ---
 id: "FIX.484"
 kind: "fix"
-status: "done"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/484-hut-culture-1217@e51bb5e6fe"
+stage_note: "people fix gated (Refs, needs a bake); the model rule remainder stays open after it lands"
 ---
 
 # FIX.484 — Instance culture mannish picks a town house for mud huts (12864) and the Dunlending encampment package (12856, 12855, 12836)
@@ -45,19 +48,29 @@ Blockers / unverified: none; evidence is from the user's walk and not yet re-che
 
 Done by hand in tools/place_by_hand/hand_20261113_dunland_camp.json: A Decaying Hut 13226 (the hut of branches packed with dried mud beside 12864's camp) read culture "mannish", which drew the half-timbered town house; its materials now say culture dunlending, so Settlements.dunland_hut() draws the Dunlending hut (a one-room hand fix, no rule change). The camp's street 12855 and coop 12857 got the same culture (MAPEDIT.573). Still open: (1) the rule class (a Dunland hut whose reading names `mannish` or nobody is drawn as a town house; the census "instances whose reading says hut/mud/branch/primitive but drawn with a town-house model" is not run); (2) the west "unusual building of rough stone walls covered with dew" (space:inside-a-small-stone-dwelling, one room mume:5417134, front mume:8914264 south, drawn with a grey slab door) was not touched; (3) the encampment instance's own outside look from 12864 (space:a-small-encampment, icon hut): no Dunlending camp model exists, the question is whether Dunland_Round_House.glb / Tent_Dunland_Hide.glb should stand there. Status left open for these.
 
-## Closed (2026-12-17)
+## Reopened, diagnosis (2026-12-17)
 
-Old-bugs batch 7. Verdict: solved another way; the class census now finds none.
-- No "culture mannish picks a town house" path remains: a building way-in's model comes from one chooser
-  (tools/found_gd/edges/door_look.gd building_model(), bake/layout_py/map_buildings.py chosen(): a hand's house_model, the
-  in-place line, else door_models.hut_model(), the Dunland hut by culture and words); a hut with no model is drawn by
-  PortalIcon build_hut()/build_cabin(), never a town-house model.
-- Census run 2026-12-17 (found.json and layout_hand.json spaces whose rooms' words say a hut of mud, branches or wattle, or
-  "primitive", against data/world/mouth_seats.json entrance pieces and the house census): 22 spaces, 0 mud or branch huts drawn
-  with a town-house model. The two "primitive" hits are Dunland log farmhouses (13982 "a primitive farmhouse made of logs" ->
-  houses_farmhouse; 116167 Farm Yard -> houses_timbered_house), not huts.
-- 13226 A Decaying Hut: culture dunlending by hand (tools/place_by_hand/hand_20261113_dunland_camp.json); its way in from
-  12874 has no town-house row.
-- West stone dwelling 12853: the user's MAPEDIT.944 (2026-11-19): "drawn as a small hut, not the house mark"
-  (layout_hand.json space:inside-a-small-stone-dwelling, icon hut); no slab.
-- The camp's huts: space:dunlending-hut (13228, 13229) stands Dunland_Round_House. MAPEDIT.572, 573 and 574 are done.
+Old-bugs batch 7 closed this ticket on a census of town-house models; the review found the acceptance ("12864 east: mud/branch
+huts") not shown: 13226 A Decaying Hut ("walls made of large branches packed with dried mud") is drawn as houses_ruined_cabin, a
+ruined log cabin, and its seats row (data/world/mouth_seats.json buildings 12874:west) has culture "". The hand's culture
+dunlending (tools/place_by_hand/hand_20261113_dunland_camp.json) reaches the people (data/world/people.json: 13226 dunland) but not
+the drawing. Two causes:
+
+1. The seats row's empty culture (fixed, branch fix/484-hut-culture-1217 @ e51bb5e6fe, quick_gate PASSED, architecture_smoke ok, handover_check ok, needs a bake): the land stage asked a front's people through a table
+   keyed by the fronts_of() edge keys, while the look ways' extra fronts (bake/planes/entrance_fronts.py extra_fronts(), keyed
+   "room:dir") carried no `into`; their people were the outside room's (12874: none) and their near size the default folk's. Now
+   an extra front carries the room it leads into and every reader asks building_fronts.people_of_front() of the front; 81 of 258
+   look ways change people on today's edges. Rule test in tests/test_entrance_fronts.py. Needs the land stage at the next bake.
+2. The model (open, a rule decision): the way-in's look is chosen by bake/edges/portal_look.py entrance_model() (facts.json
+   wayin.look; copies in bake/room_rules/side_records/door_models.py and tools/found_gd/edges/door_look.gd). It reads the
+   region, never the place's people, and the ruin words come first: "A Decaying Hut" (icon hut) matches
+   entrance_models.HOUSE_RUIN_WORDS ("decaying") and gets `ruined_house` (houses_ruined_cabin, houses_ruined_stone_cottage,
+   houses_house_ruined) before house_look() could give `dunland_house` (next_dunland_round_house). door_models.hut_model() (the
+   Dunland hut by culture) serves only buildings drawn in place, never a Portal's way in.
+
+Next action: decide the order in entrance_model(): a house of a people with its own house look (the place's people from
+people.json, facts.json place.people, instead of the region) takes that look even when ruined or decaying, and the ruined look stays
+for peoples without one; fold the three entrance_model() copies into one while there (facts.json wayin.look owner). Visible change
+(Dunland ruined huts become Dunland round houses): ask the user or Fable. Then check 12864 east on the whole room.
+The rest of the 2026-11-13 scope holds: west stone dwelling 12853 is the user's MAPEDIT.944 (icon hut, no slab); the camp's huts
+space:dunlending-hut (13228, 13229) stand Dunland_Round_House; MAPEDIT.572, 573 and 574 are done.

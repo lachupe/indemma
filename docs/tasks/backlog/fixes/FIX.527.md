@@ -89,7 +89,7 @@ Verdict c (failed verification, still open): Only 860b5e4b0 (filed 2026-11-15); 
 Old-bugs batch 7. Verdict: solved another way, by the house-front rule decided after the 2026-11-27 failed check.
 - ADR 0163 (the user, 2026-11-28: "Outside, may overlap neighbour", "One house, both doors"): every building front stands
   outside its doorway with its front on the side line, one model per house (bake/planes/building_fronts.py lay(), lay_all());
-  bake/house_faults.py counts `core`, `no_model` and `double` at the land stage and the release verify.
+  bake/planes/house_faults.py counts `core`, `no_model` and `double` at the land stage and the release verify.
 - The way station now (data/world/mouth_seats.json, edges.json.gz): 113719:north|113722:south is one `house` front
   (space:way-station-of-tower-hills, model mapedits_b_stables_wooden_hamlet, the hand's 12.8 x 11.06 footprint, slid 1.5 along
   the north line); the west way to the stable 113720 draws no second building; no tower piece. The player arrives at the side
