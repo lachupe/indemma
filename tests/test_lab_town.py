@@ -1,6 +1,8 @@
 # tier: fast
+import itertools
 import json
 import math
+import random
 import unittest
 import unittest.mock
 from collections import Counter
@@ -2059,6 +2061,47 @@ class NarrowPlots(unittest.TestCase):
                     kind = "real" if h.key == split.real else "fake"
                     self.assertTrue(max(low, town.least_width(kind, family)) <= w <= high, (span, seed, widths))
 
+    def test_every_frontage_shows_stacked_narrow_fronts_and_no_twins(self):
+        family = P.NARROW_FAMILY
+        parts, off_centre = set(), 0
+        for units in range(48, 129):
+            span = units * vary.STEP
+            if not town.plot_layouts(span, family):
+                continue
+            for seed in range(3):
+                houses, split = town.split_frontage("t", self.street(), "north", span, family, seed)
+                for h in houses:
+                    self.assertEqual(town._front_faults(split, h), [], (span, seed))
+                    for o in h.fixture.openings:
+                        if o.side == "north":
+                            parts.add((o.kind, o.span))
+                            off_centre += o.kind == "door" and o.at != h.footprint[0] / 2
+                faces = [town.front_face(h.fixture, "north") for h in houses]
+                self.assertEqual(len(set(faces)), len(faces), (span, seed))
+        kit = P.KITS[family].apertures
+        self.assertEqual({span for kind, span in parts if kind == "window"}, {P.PARTS[k].length for k in kit["window"]})
+        self.assertTrue(off_centre)
+
+    def test_a_storey_with_four_front_openings_is_refused(self):
+        h = self.fake()
+        r = h.fixture.rooms[0]
+        extra = tuple(town._w(r.key, self.split.exit, x, span=P.q("0.6"), source=f"window:crowd{x}") for x in (1, 2, 3, 4))
+        found = self.faults(self.with_fixture(h, openings=h.fixture.openings + extra))
+        self.assertTrue(any(h.key in f and "a narrow front holds 1 to 3" in f for f in found), found)
+
+    def test_a_window_out_of_its_column_is_refused(self):
+        h = next(self.by_key[k] for k in self.split.plots if len(self.by_key[k].fixture.rooms) > 1)
+        top = max(h.fixture.rooms, key=lambda r: r.storey)
+        moved = next(o for o in h.fixture.openings if o.room == top.key and o.side == self.split.exit)
+        openings = tuple(replace(o, at=o.at + vary.STEP / 2) if o is moved else o for o in h.fixture.openings)
+        found = self.faults(self.with_fixture(h, openings=openings))
+        self.assertTrue(any(moved.source in f and "stands in no column" in f for f in found), found)
+
+    def test_two_plots_sharing_a_face_are_refused(self):
+        a, b = (self.by_key[k] for k in self.split.plots[:2])
+        found = self.faults({b.key: replace(b, fixture=replace(a.fixture, key=b.fixture.key))}, self.docs)
+        self.assertTrue(any(a.key in f and b.key in f and "share a face" in f for f in found), found)
+
     def test_a_frontage_no_split_within_the_range_fills_is_refused(self):
         family = P.NARROW_FAMILY
         low, _ = P.MEASURES[family].plot
@@ -2082,8 +2125,10 @@ class NarrowPlots(unittest.TestCase):
 
     def test_the_real_plot_at_its_least_width_holds_its_table(self):
         width = math.ceil(town.least_width("real", P.NARROW_FAMILY) / vary.STEP) * vary.STEP
-        doc = plan.build(town._plot("least", width, 1, True, "north", town.PLOT_LOOKS[0], P.NARROW_FAMILY), 0)
-        self.assertTrue(any(p["part"] == "furnishing" for p in doc["placements"]))
+        family = P.NARROW_FAMILY
+        for windows in itertools.islice(town.window_sets(width, 1, True, family, random.Random(0)), 12):
+            doc = plan.build(town._plot("least", width, 1, True, "north", town.PLOT_LOOKS[0], family, windows), 0)
+            self.assertTrue(any(p["part"] == "furnishing" for p in doc["placements"]), windows)
 
 
 class TimberFronts(unittest.TestCase):

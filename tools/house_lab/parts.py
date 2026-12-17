@@ -153,6 +153,8 @@ TIMBER_PARTS = (
 )
 NARROW_PARTS = tuple(p for p in TIMBER_PARTS if p.family in ("bay", "infill", "passage")) + (
     Part("window_narrow", "aperture", q("1.2"), opening=Opening(q("0.8"), q("1.2"), q("3.0")), projection=(q("0.1"), q(0))),
+    Part("window_narrow_wide", "aperture", q("1.8"), opening=Opening(q("1.4"), q("1.2"), q("3.0")), projection=(q("0.1"), q(0))),
+    Part("window_narrow_slit", "aperture", q("0.6"), opening=Opening(q("0.4"), q("1.6"), q("2.8")), projection=(q("0.1"), q(0))),
     Part("door_narrow", "aperture", q("1.4"), opening=Opening(q("1.2"), q(0), q("3.0")), projection=(q("0.1"), q(0))),
     Part("post_slim_outside", "frame", NARROW_HOUSE.corner),
     Part("post_slim_inside", "frame", NARROW_HOUSE.corner),
@@ -232,7 +234,8 @@ KITS: dict[str, Kit] = {
     "castle": Kit(("ashlar", "ashlar_half"), {"window": ("arrow_slit",), "door": ("portal", "gate_arch")}, (),
                   {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
                    "free": None}, "rock_backing", "ashlar_end", "flagstones", "stone_step"),
-    NARROW_FAMILY: Kit(("wall", "wall_half"), {"window": ("window_narrow",), "door": ("door_narrow",)}, (),
+    NARROW_FAMILY: Kit(("wall", "wall_half"), {"window": ("window_narrow", "window_narrow_wide", "window_narrow_slit"),
+                                                          "door": ("door_narrow",)}, (),
                        {"outside": "post_slim_outside", "inside": "post_slim_inside", "tee": "post_slim_tee",
                         "cross": "post_slim_cross", "along": None, "free": None}, "backing", "plain_end", "floor", "stair_tread"),
 }
@@ -258,7 +261,7 @@ MATERIALS: dict[str, str] = {
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",
-    "window_narrow": "timber", "door_narrow": "timber", "post_slim_outside": "timber", "post_slim_inside": "timber",
+    "window_narrow": "timber", "window_narrow_wide": "timber", "window_narrow_slit": "timber", "door_narrow": "timber", "post_slim_outside": "timber", "post_slim_inside": "timber",
     "post_slim_tee": "timber", "post_slim_cross": "timber",
     "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",
     "footing": "stone", "step": "stone", "threshold": "stone", "roof_plane": "shingle", "gable": "plaster",

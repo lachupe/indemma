@@ -11,6 +11,7 @@ from tools.house_lab.climb import Climb
 from tools.house_lab import parts as P
 from tools.house_lab.footprint import Opening, Shared, room
 from tools.house_lab.vary import STEP, Variation, vary
+from tools.house_lab.wall_fit import aperture, fit_run
 
 LANE_WIDTH = P.q(8)
 ALLEY_WIDTH = P.q(4)
@@ -572,21 +573,97 @@ def plot_widths(key: str, span, kinds: tuple[str, ...], family: str, seed: int =
     return tuple(out)
 
 
-def _plot(key: str, width: Fraction, storeys: int, real: bool, exit: str, look: tuple[str, str], family: str) -> plan.Fixture:
+@dataclass(frozen=True)
+class WindowSet:
+    columns: tuple[tuple[Fraction, str], ...]
+    door: int | None
+    storeys: tuple[tuple[int, ...], ...]
+
+
+def _front_fits(width: Fraction, columns, door: int | None, family: str) -> bool:
+    door_part = P.PARTS[P.KITS[family].apertures["door"][0]]
+    found = [aperture("door" if i == door else "window", at, door_part.length if i == door else P.PARTS[part].length,
+                      f"column{i}") for i, (at, part) in enumerate(columns)]
+    return fit_run("front", width, found, family=family).ok
+
+
+@functools.cache
+def column_sets(width: Fraction, family: str) -> tuple[tuple[tuple[Fraction, str], ...], ...]:
+    corner, gap = P.MEASURES[family].corner, P.MEASURES[family].surround_gap
+    parts = P.KITS[family].apertures["window"]
+    out = []
+
+    def grow(columns, low):
+        if columns:
+            out.append(tuple(columns))
+        if len(columns) == 3:
+            return
+        for part in parts:
+            half = P.PARTS[part].length / 2
+            at = math.ceil((low + half) / STEP) * STEP
+            while at + half <= width - corner:
+                grow(columns + [(at, part)], at + half + gap)
+                at += STEP
+
+    grow([], corner)
+    return tuple(c for c in out if _front_fits(width, c, None, family))
+
+
+def window_sets(width: Fraction, storeys: int, real: bool, family: str, rng: random.Random):
+    layouts = [(c, d) for c in column_sets(width, family) for d in (range(len(c)) if real else (None,))
+               if d is None or _front_fits(width, c, d, family)]
+    counts = sorted({len(c) for c, _ in layouts})
+    while True:
+        count = rng.choice(counts)
+        columns, door = rng.choice([x for x in layouts if len(x[0]) == count])
+        used = []
+        for i in range(len(columns)):
+            least = min(2, storeys)
+            pool = [n for n in range(storeys) if not (i == door and n == 0)]
+            chosen = set(rng.sample(pool, rng.randint(least - (i == door), len(pool)))) if pool else set()
+            used.append(chosen | ({0} if i == door else set()))
+        rows = []
+        for n in range(storeys):
+            row = tuple(i for i in range(len(columns)) if n in used[i])
+            if not row:
+                i = rng.randrange(len(columns))
+                row = (i,)
+                used[i].add(n)
+            rows.append(row)
+        yield WindowSet(columns, door, tuple(rows))
+
+
+def front_face(fixture: plan.Fixture, exit: str) -> tuple:
+    rows = tuple(tuple((o.kind, o.span) for o in sorted(front_openings(fixture, exit, r), key=lambda o: o.at))
+                 for r in sorted(fixture.rooms, key=lambda r: r.storey))
+    return len(fixture.rooms), fixture.roof_form, fixture.look.covering, rows
+
+
+def front_openings(fixture: plan.Fixture, exit: str, r) -> list[Opening]:
+    return [o for o in fixture.openings if o.room == r.key and o.side == exit and on_side(fixture, o)]
+
+
+def _plot(key: str, width: Fraction, storeys: int, real: bool, exit: str, look: tuple[str, str], family: str,
+          windows: WindowSet) -> plan.Fixture:
     depth = P.CELL
-    middle = width / 2
     rooms = tuple(room(key if i == 0 else f"{key}-up{i}", 0, 0, width, depth, i, decorative=not (real and i == 0))
                   for i in range(storeys))
     window = P.PARTS[P.KITS[family].apertures["window"][0]].length
     door = P.PARTS[P.KITS[family].apertures["door"][0]].length
-    openings = tuple(_w(r.key, exit, middle, source=f"window:{r.key}", span=window) for r in rooms if r.decorative)
+    openings = []
+    for r, row in zip(rooms, windows.storeys):
+        for i in row:
+            at, part = windows.columns[i]
+            if real and r.storey == 0 and i == windows.door:
+                openings.append(_w(key, exit, at, "door", span=door, source=f"way:{exit}"))
+            else:
+                openings.append(_w(r.key, exit, at, source=f"window:{r.key}-{i}", span=P.PARTS[part].length))
     if real:
-        openings += (_w(key, exit, middle, "door", span=door, source=f"way:{exit}"),
-                     _w(key, OPPOSITE[exit], middle, span=window, source=f"window:{key}-back"))
+        openings.append(_w(key, OPPOSITE[exit], width / 2, span=window, source=f"window:{key}-back"))
     form, covering = look
     about = (f"narrow house on a {float(width):g} plot, the room's own, its door to the {exit}" if real else
              f"narrow decorative house on a {float(width):g} plot, sealed, never entered")
-    return _fixture(key, about, rooms, (), openings, (width, depth), roof="z", roof_form=form,
+    return _fixture(key, about, rooms, (), tuple(openings), (width, depth), roof="z", roof_form=form,
                     look=plan.Look(covering=covering), family=family)
 
 
@@ -598,13 +675,26 @@ def split_frontage(key: str, street: Street, exit: str, span=P.CELL, family: str
     kinds = random.Random(f"{key}:layout:{seed}").choice(layouts)
     widths = plot_widths(key, span, kinds, family, seed)
     rng = random.Random(f"{key}:looks:{seed}")
-    houses, prior = [], None
+    houses, prior, faces = [], None, set()
     for i, (kind, width) in enumerate(zip(kinds, widths)):
-        choice = rng.choice([(n, look, base) for n in PLOT_STOREYS for look in PLOT_LOOKS for base in PLOT_BASES
-                             if prior is None or (n != prior[0] and look != prior[1] and base != prior[2])])
-        prior = choice
-        storeys, look, base = choice
-        fixture = _plot(f"{key}-{i}", width, storeys, kind == "real", exit, look, family)
+        plot = f"{key}-{i}"
+        choices = [(n, look, base) for n in PLOT_STOREYS for look in PLOT_LOOKS for base in PLOT_BASES
+                   if prior is None or (n != prior[0] and look != prior[1] and base != prior[2])]
+        rng.shuffle(choices)
+        fixture = None
+        for storeys, look, base in choices:
+            sets = window_sets(width, storeys, kind == "real", family, rng)
+            for _ in range(8):
+                candidate = _plot(plot, width, storeys, kind == "real", exit, look, family, next(sets))
+                if front_face(candidate, exit) not in faces:
+                    fixture = candidate
+                    break
+            if fixture is not None:
+                break
+        if fixture is None:
+            raise ValueError(f"{key}: plot {plot} finds no face its row does not already show")
+        prior = (storeys, look, base)
+        faces.add(front_face(fixture, exit))
         houses.append(_house(fixture.key, fixture, street.key, "playable", base, "small", variation=Variation(seed, IRREGULAR)))
     real = houses[kinds.index("real")].key
     return houses, Split(key, street.key, exit, family, P.q(0), P.q(span), tuple(h.key for h in houses), real)
@@ -1091,6 +1181,17 @@ def frontage_faults(town: Town) -> list[str]:
     return out
 
 
+def _front_faults(s: Split, h: House) -> list[str]:
+    rows = [(r, front_openings(h.fixture, s.exit, r)) for r in sorted(h.fixture.rooms, key=lambda r: r.storey)]
+    faults = [f"storey {r.storey} of {h.key} shows {len(row)} openings to the {s.exit}, a narrow front holds 1 to 3"
+              for r, row in rows if not 1 <= len(row) <= 3]
+    if len(rows) > 1:
+        faults += [f"{o.source} of {h.key} stands in no column: no other storey opens at {float(o.at):g}"
+                   for r, row in rows for o in row
+                   if not any(p.at == o.at for q, other in rows if q is not r for p in other)]
+    return [f"{s.key}: {f}" for f in faults]
+
+
 def split_faults(town: Town, docs: dict[str, dict | None] | None = None) -> list[str]:
     out = []
     by_key = {h.key: h for h in town.houses}
@@ -1131,6 +1232,13 @@ def split_faults(town: Town, docs: dict[str, dict | None] | None = None) -> list
                        f"{s.family} plot range")
         out.extend(f"{s.key}: plots {a.key} and {b.key} are both {float(a.footprint[0]):g} wide"
                    for a, b in zip(plots, plots[1:]) if a.footprint[0] == b.footprint[0])
+        out.extend(f for h in plots for f in _front_faults(s, h))
+        seen: dict[tuple, str] = {}
+        for h in plots:
+            face = front_face(h.fixture, s.exit)
+            if face in seen:
+                out.append(f"{s.key}: plots {seen[face]} and {h.key} share a face: storeys, roof and front windows alike")
+            seen.setdefault(face, h.key)
         x = s.x0
         for h in plots:
             if h.at[0] != x or h.at[1] != plots[0].at[1]:
