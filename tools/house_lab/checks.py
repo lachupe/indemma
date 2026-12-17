@@ -287,7 +287,8 @@ def _walkable(doc: dict, room: dict, step: float = 1.0):
 
 def column_faults(doc: dict) -> list[str]:
     out = []
-    ceilings = [b for b in (_local_box(p) for p in doc["placements"] if p["part"] in P.CEILING_PARTS) if b is not None]
+    ceilings = [b for b in (_local_box(p) for p in doc["placements"] if p["part"] in P.CEILING_PARTS + P.FLOOR_PARTS)
+                if b is not None]
     floor_tops = {p["storey"]: _local_box(p)[1][1] for p in doc["placements"] if p["part"] in P.FLOOR_PARTS}
     for p in doc["placements"]:
         if p["part"] not in P.COLUMNS.values() or p["key"] != f"post/{p['source'].get('vertex')}":
@@ -301,6 +302,68 @@ def column_faults(doc: dict) -> list[str]:
             out.append(f"{p['key']} stops {min(above) - b[1][1]:.2f} under the ceiling it should hold")
         if p["storey"] in floor_tops and abs(b[0][1] - floor_tops[p["storey"]]) > GRID:
             out.append(f"{p['key']} does not stand on its floor")
+    return out
+
+
+def battlement_faults(doc: dict) -> list[str]:
+    out = []
+    level, storey, slab = doc["inputs"]["level"], doc["inputs"]["storey"], float(P.JOIST_ZONE)
+    breast, high = float(P.BREAST), float(P.MERLON_HIGH)
+    rooms = {r["key"]: r for r in doc["rooms"]}
+
+    def walk_y(r: dict) -> float:
+        return (r["storey"] + r["levels"] - 1) * level + storey + slab
+
+    def tallest(keys) -> dict:
+        return max((rooms[k] for k in keys if k), key=lambda r: r["levels"])
+
+    boxes = {p["key"]: _local_box(p) for p in doc["placements"]}
+    walks = [b for k, b in boxes.items() if k.startswith("walk/") and b is not None]
+    risers = [b for p in doc["placements"] if p["layer"] == "walls" and p["role"] in SOLID_ROLES
+              for b in [boxes[p["key"]]] if b is not None]
+    for r in rooms.values():
+        if not r["top"] or r["decorative"]:
+            continue
+        y = walk_y(r)
+        cover = [(b[0][0], b[0][2], b[1][0], b[1][2]) for b in walks if abs(b[1][1] - y) < GRID]
+        cover += [(b[0][0], b[0][2], b[1][0], b[1][2]) for b in risers if b[0][1] < y - slab / 2 < b[1][1]]
+        for x0, z0, x1, z1 in climb_mod.rect_minus(tuple(r["rect"]), cover):
+            if x1 - x0 > GRID and z1 - z0 > GRID:
+                out.append(f"{r['key']} has no walk at {y:g} over ({x0:g}, {z0:g})-({x1:g}, {z1:g})")
+    for run in doc["runs"]:
+        keys = [k for k in run["rooms"] if k]
+        if not keys:
+            continue
+        tall = tallest(keys)
+        if not tall["top"] or not (run["kind"] == "exterior" or any(rooms[k]["levels"] < tall["levels"] for k in keys)):
+            continue
+        parapet = boxes.get(f"battlement/{run['key']}/parapet")
+        if parapet is None:
+            out.append(f"{run['key']}: a top edge without a parapet")
+            continue
+        if abs(parapet[0][1] - run["top"]) > GRID:
+            out.append(f"{run['key']}: the parapet starts at {parapet[0][1]:g}, not on its wall at {run['top']:g}")
+        if abs(parapet[1][1] - (walk_y(tall) + breast)) > GRID:
+            out.append(f"{run['key']}: the parapet is not breast high over the walk")
+        merlons = [b for k, b in boxes.items() if k.startswith(f"battlement/{run['key']}/merlon-")]
+        if not merlons:
+            out.append(f"{run['key']}: a parapet without merlons")
+        for b in merlons:
+            inside = all(parapet[0][i] - GRID <= b[0][i] and b[1][i] <= parapet[1][i] + GRID for i in (0, 2))
+            if not inside or abs(b[0][1] - parapet[1][1]) > GRID:
+                out.append(f"{run['key']}: a merlon off its parapet")
+    for v in doc["vertices"]:
+        if not v["outer"] or not v["rooms"] or v["box"] is None or not tallest(v["rooms"])["top"]:
+            continue
+        cap = boxes.get(f"battlement/{v['key']}")
+        if cap is None:
+            out.append(f"{v['key']}: an outer corner without its merlon")
+        elif abs(cap[1][1] - (walk_y(tallest(v["rooms"])) + breast + high)) > GRID:
+            out.append(f"{v['key']}: the corner merlon does not reach the merlons' height")
+    sockets = {s["key"] for s in doc["sockets"]}
+    for d in doc["doors"]:
+        if d["part"] == "gate_arch" and f"gate/{d['key']}/portcullis" not in sockets:
+            out.append(f"{d['key']}: a gate without its portcullis socket")
     return out
 
 
@@ -521,10 +584,11 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
         found_all = [("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
                      ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc)), ("climb", climb_faults(doc)),
                      ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc)), ("stone", stone_faults(doc)),
-                     ("base", base_closed_faults(doc))]
+                     ("base", base_closed_faults(doc)), ("column", column_faults(doc))]
+        if fixture.roof == plan_mod.BATTLEMENTS:
+            found_all.append(("battlement", battlement_faults(doc)))
         if doc["inputs"]["setting"] == "rock":
-            found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc)),
-                          ("column", column_faults(doc))]
+            found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc))]
         for name, found in found_all:
             if found:
                 faults[f"heading {h} {name}"] = found

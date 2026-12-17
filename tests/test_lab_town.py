@@ -4,7 +4,7 @@ import math
 import unittest
 from dataclasses import replace
 
-from tools.house_lab import checks, plan, town
+from tools.house_lab import checks, plan, town, vary
 from tools.house_lab import climb as C
 from tools.house_lab import parts as P
 from tools.house_lab.wall_fit import aperture, fit_run
@@ -448,20 +448,20 @@ class StoneBases(unittest.TestCase):
 
 
 class Roofs(unittest.TestCase):
-    def test_every_main_roof_field_has_the_kits_pitch_and_its_eave_reaches_the_kits_overhang(self):
+    def test_every_main_roof_field_has_the_houses_pitch_and_its_eave_reaches_the_houses_overhang(self):
         house = town.fixtures()["h6"]
         doc = plan.build(house, 0)
         eaves = [p for p in doc["placements"] if p["part"] == "roof_plane" and p["source"]["edge"] == "eave"]
         self.assertTrue(eaves)
         for p in eaves:
-            self.assertAlmostEqual(p["source"]["pitch_deg"], P.ROOF_PITCH, places=3)
+            self.assertAlmostEqual(p["source"]["pitch_deg"], house.look.pitch, places=3)
         ridge = doc["roof"]["fields"][0]["ridge"]
         half = float(house.size[1]) / 2
         reach = []
         for p in eaves:
             o, size, pitch = p["local"]["origin"], p["size"], math.radians(p["pitch"])
             reach.append(abs(o[2] - ridge) + size[2] / 2 * math.cos(pitch) + size[1] / 2 * math.sin(pitch))
-        self.assertAlmostEqual(max(reach) - half, float(P.ROOF_STAND_IN.eave), places=3)
+        self.assertAlmostEqual(max(reach) - half, float(house.look.eave), places=3)
 
 
 class CellarJoint(unittest.TestCase):
@@ -562,6 +562,7 @@ class DwarvenHalls(unittest.TestCase):
             "room_beside_a_tall_room": replace(f, rooms=f.rooms + (plan.room("t-low", 32, 0, 48, 16),
                                                                     plan.room("t-up", 32, 0, 48, 16, storey=1))),
         }
+        cases["room_over_part_of_a_hall"] = replace(f, rooms=f.rooms + (plan.room("t-up", 0, 0, 16, 16, storey=2),))
         for code, fixture in cases.items():
             self.assertIn(code, {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}, code)
 
@@ -588,6 +589,120 @@ class DwarvenHalls(unittest.TestCase):
                 ordered = [spans[x] for x in sorted(spans)]
                 for (_, a1), (b0, _) in zip(ordered, ordered[1:]):
                     self.assertGreaterEqual(b0 - a1, 2 * float(P.CORNER) + float(P.WALL_DEPTH), (key, z))
+
+class Castle(unittest.TestCase):
+    KEYS = ("keep", "curtain")
+
+    def test_every_castle_passes_its_checks_with_walks_parapets_merlons_and_slits(self):
+        fixtures = town.fixtures()
+        for key in self.KEYS:
+            self.assertEqual(checks.run_all(fixtures[key]), {}, key)
+            parts = {p["part"] for p in plan.build(fixtures[key], 0)["placements"]}
+            self.assertTrue({"roof_walk", "parapet", "merlon", "arrow_slit", "ashlar"} <= parts, key)
+
+    def test_a_tower_over_a_lower_block_keeps_its_parapet_on_the_shared_wall_and_equal_rooms_get_none(self):
+        doc = plan.build(town.fixtures()["keep"], 0)
+        rooms = {r["key"]: r for r in doc["rooms"]}
+        parapets = {p["source"]["run"] for p in doc["placements"] if p["part"] == "parapet"}
+        for run in doc["runs"]:
+            levels = {rooms[k]["levels"] for k in run["rooms"] if k}
+            if run["kind"] != "exterior" and run["storey"] == 0:
+                self.assertEqual(run["key"] in parapets, len(levels) > 1, run["key"])
+
+    def test_a_missing_parapet_walk_or_portcullis_and_a_floating_merlon_are_refused(self):
+        doc = plan.build(town.fixtures()["keep"], 0)
+        merlon = next(p for p in doc["placements"] if p["key"] == "battlement/north-2/merlon-0")
+        merlon["local"]["origin"][1] += 0.5
+        doc["placements"] = [p for p in doc["placements"] if p["key"] != "battlement/north-1/parapet"
+                             and not p["key"].startswith("walk/keep-te")]
+        doc["sockets"] = [s for s in doc["sockets"] if not s["key"].endswith("/portcullis")]
+        found = " ".join(checks.battlement_faults(doc))
+        for words in ("north-1: a top edge without a parapet", "keep-te has no walk", "north-2: a merlon off its parapet",
+                      "a gate without its portcullis socket"):
+            self.assertIn(words, found)
+
+    def test_a_parapet_off_its_wall_or_a_missing_corner_merlon_is_refused_on_every_top_edge(self):
+        for key, run in (("keep", "keep-00|keep-tw"), ("curtain", "curtain-wall|curtain-tw")):
+            doc = plan.build(town.fixtures()[key], 90)
+            parapet = next(p for p in doc["placements"] if p["key"] == f"battlement/{run}/parapet")
+            parapet["size"][1] -= 0.45
+            parapet["local"]["origin"][1] += 0.225
+            corner = next(p for p in doc["placements"] if p["key"].startswith("battlement/vertex/"))
+            doc["placements"].remove(corner)
+            found = " ".join(checks.battlement_faults(doc))
+            self.assertIn(f"{run}: the parapet starts at", found)
+            self.assertIn(f"{corner['key'].removeprefix('battlement/')}: an outer corner without its merlon", found)
+
+    def test_every_walk_piece_is_needed_and_none_is_a_sliver(self):
+        for key in self.KEYS:
+            doc = plan.build(town.fixtures()[key], 90)
+            walks = [p for p in doc["placements"] if p["part"] == "roof_walk"]
+            self.assertTrue(walks)
+            for p in walks:
+                self.assertGreater(min(p["size"]), checks.GRID, p["key"])
+                cut = dict(doc, placements=[q for q in doc["placements"] if q["key"] != p["key"]])
+                self.assertTrue(checks.battlement_faults(cut), p["key"])
+
+    def test_towers_that_cannot_stand_are_refused(self):
+        f = town.fixtures()["keep"]
+        cases = {"tower_not_a_top_room": replace(f, towers=("under-00",)),
+                 "round_tower_off_a_corner": replace(f, round_towers=((P.q(32), P.q(16)),)),
+                 "towers_without_battlements": replace(f, roof="x", rooms=tuple(replace(r, levels=1) for r in f.rooms))}
+        for code, fixture in cases.items():
+            self.assertIn(code, {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}, code)
+
+    def test_the_models_stand_on_named_sockets(self):
+        doc = plan.build(town.fixtures()["keep"], 0)
+        purposes = {s["purpose"] for s in doc["sockets"]}
+        self.assertTrue({"tower cap (model)", "round corner tower (model)", "portcullis (model)",
+                         "machicolation over the gate (model)"} <= purposes)
+        caps = {s["key"] for s in doc["sockets"] if s["purpose"] == "tower cap (model)"}
+        self.assertEqual(caps, {f"tower/{k}/cap" for k in town.fixtures()["keep"].towers})
+
+    def test_the_undercroft_columns_hold_the_floor_above(self):
+        doc = plan.build(town.fixtures()["keep"], 0)
+        under = [p for p in doc["placements"] if p["storey"] == -1 and p["part"] in P.COLUMNS.values()
+                 and p["key"] == f"post/{p['source']['vertex']}"]
+        self.assertTrue(under)
+        self.assertEqual(checks.column_faults(doc), [])
+
+
+class Irregular(unittest.TestCase):
+    def setUp(self):
+        self.houses = [h for h in town.build_town().houses if h.fixture is not None]
+
+    def test_every_house_passes_its_checks_at_every_amount_and_seed(self):
+        for h in self.houses:
+            base = town.plain(h.key)
+            for seed, amount in ((1, 0.5), (2, 1.0), (3, 1.0)):
+                f = vary.vary(base, vary.Variation(seed=seed, amount=amount))
+                self.assertEqual(checks.run_all(f, headings=(0, 90)), {}, (h.key, seed, amount))
+
+    def test_no_amount_keeps_the_kits_look_and_seeds_differ(self):
+        base = town.plain("h6")
+        self.assertEqual(vary.vary(base, vary.Variation()), replace(base, look=plan.Look(tint=0.0)))
+        looks = {vary.vary(base, vary.Variation(seed=s, amount=1.0)).look for s in range(4)}
+        self.assertGreater(len(looks), 1)
+        self.assertEqual(vary.vary(base, vary.Variation(seed=5, amount=1.0)), vary.vary(base, vary.Variation(seed=5, amount=1.0)))
+
+    def test_a_look_and_shifts_asked_for_are_given_exactly(self):
+        base = town.plain("h6")
+        window = next(o for o in base.openings if o.kind == "window")
+        asked = vary.Variation(pitch=45.0, eave=P.q("1.0"), tint=0.1, shifts=((window.source, P.q("0.5")),))
+        f = vary.vary(base, asked)
+        self.assertEqual(f.look, plan.Look(45.0, P.q("1.0"), 0.1))
+        moved = next(o for o in f.openings if o.source == window.source)
+        self.assertEqual(moved.at, window.at + P.q("0.5"))
+        self.assertEqual(checks.run_all(f, headings=(0,)), {})
+
+    def test_a_shift_that_cannot_build_is_refused(self):
+        base = town.plain("h6")
+        window = next(o for o in base.openings if o.kind == "window")
+        for asked in (vary.Variation(shifts=((window.source, P.q(40)),)), vary.Variation(shifts=(("no-such-window", P.q(1)),)),
+                      vary.Variation(chimney=P.q(1))):
+            with self.assertRaises(ValueError):
+                vary.vary(base if asked.chimney is None else replace(base, chimney=None), asked)
+
 
 
 if __name__ == "__main__":
