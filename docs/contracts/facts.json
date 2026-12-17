@@ -12540,6 +12540,44 @@
    "drawn_check": "tests/house_lab_town_smoke.gd _murals() checks every mural panel the house lab dumps is drawn in its picture's colour on the house, colonnaded hall and rock room fixtures; tools/house_lab/checks.py mural_faults() checks the laid murals against the bays recomputed from what is placed",
    "ticket": "FEAT.633 slice 15; FIX.1231 (the game's wall art reads the same numbers)",
    "state": "open"
+  },
+  {
+   "id": "lab.hall_stair",
+   "sees": "how a house lab hall on two floors climbs between them: a grand stair down the middle or a stair along the side wall, on solid stone or on arches, its flights, landings, piers and railings sized from the kit's riser, tread, flight and landing, and a railed terrace edge wherever the floors part without a stair",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/plan.py:stair_plan",
+   "record": "",
+   "readers": [
+    "tools/house_lab/checks.py",
+    "tools/house_lab/town.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_house_lab.py",
+    "tests/test_lab_town.py"
+   ],
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps, the moria nave and wall stair hall among them; tools/house_lab/checks.py stair_faults() checks the laid stairs, terraces and rails against the kit numbers",
+   "ticket": "FEAT.633 slice 16",
+   "state": "open"
+  },
+  {
+   "id": "lab.hall_vault",
+   "sees": "the ceiling over a house lab hall: a barrel vault, a corbelled vault stepping in over the nave between the colonnade rows to one crown, or a cross vault rising from ribs on every row to the middle of each bay; one kind a hall, every column standing on its own floor up to it",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/plan.py:_ceilings",
+   "record": "",
+   "readers": [
+    "tools/house_lab/checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_town.py"
+   ],
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py ceiling_faults() and column_faults() check the vault pieces and the columns under them",
+   "ticket": "FEAT.633 slice 16",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

@@ -389,3 +389,21 @@ State for the next worker (parts 2-4 not started):
 - Part 3, the hall forms: a split-level hall with a terrace (each column on its own floor, up to one ceiling); a hypostyle grid; column rings; a corbelled stepped vault; a cross vault per bay.
 - Part 4, the fixtures: a Moria nave, a hypostyle hall and a wall stair. The part-storey house on uneven ground is done (h14). `far_faults` and murals still pass.
 - The thresholds still need confirming against the dwarven-hall readings.
+
+#### Slice 16 result, parts 2-4 (2026-12-17, branch feat/lab-stairs-1217; tools only)
+- Part 2, the dwarven stairs (commit da215de5b7). A deep open seam in a hall takes a `plan.Stair(upper, lower, form, width, base, toward)`. `axial` is a grand stair down the nave; `wall` runs against the side wall. Both stand on `solid` stone or on `arch`es, with a landing every FLIGHT risers, piers on long drops and stone balustrades. Every other run of a deep seam is a terrace edge with a rail at breast height. The plan names `stair_off_a_terrace` and `stair_too_long`. `checks.stair_faults` checks the kit riser, tread and landing depth, flight length, the chain from sole to foot, the foot on the lower floor, headroom, blockers and rails. Each check has a mutation test (tests/test_house_lab.py DwarvenStairs).
+- Part 3, the hall forms:
+  - A room has `vault` (`barrel`, `corbel` or `cross`; one kind a hall). The plan names `unknown_vault_kind` and `hall_of_mixed_vaults`.
+  - `corbel`: flat aisle stones, then corbel courses stepping in from both colonnade rows to one crown.
+  - `cross`: ribs on every row and bay line, and a web rising from them to the middle of each bay.
+  - `Colonnade.rows` (two or more, spread evenly between the insets) gives the hypostyle. The plan names `colonnade_of_one_row`.
+  - The column kind `ringed` is a base, BANDS bands on the shaft and RINGS rings widening to a capital.
+  - A split-level hall: each column stands on its own floor and reaches the one ceiling.
+  - Root fix: a post-less hall vertex (a colonnaded hall) now lets a seam between two floors trim the seams that cross it (`footprint._through_legs`). Before, a terrace rail stood in the clear of the crossing opening.
+- Part 4, the town fixtures (tests/test_lab_town.py HallShapes):
+  - `moria-nave`: 5x3 cells on two floors, square piers in two rows, a corbel vault and a grand stair down the nave.
+  - `hypostyle-hall`: 4x4 cells, four rows of ringed columns and cross vaults.
+  - `wall-stair-hall`: 3x2 cells on two floors, ringed columns, a cross vault and a wall stair on arches.
+  - `far_faults` holds for all three, and murals find bays in each.
+- Facts rows `lab.hall_stair` (plan.py:stair_plan) and `lab.hall_vault` (plan.py:_ceilings).
+- Not yet seen by eye: the shapes are checked by rules only, and no capture has been taken. The STEPS_DROP and LANDING numbers still need confirming against the dwarven-hall readings.

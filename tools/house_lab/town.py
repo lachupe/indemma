@@ -307,6 +307,44 @@ def _colonnade_hall() -> plan.Fixture:
                     colonnades=(plan.Colonnade("ch-hall", P.q("12.8"), P.q(10)),), art="dwarven")
 
 
+def _split_hall(key: str, about: str, cols: int, rows: int, high: int, columns: str, vault: str, stair: plan.Stair,
+                colonnade: plan.Colonnade | None = None, size: tuple[int, int] | None = None) -> plan.Fixture:
+    cells = [(c, r) for r in range(rows) for c in range(cols)]
+    name = f"{key}-hall"
+    rooms = tuple(room(f"{key}-{c}{r}", 16 * c, 16 * r, 16 * c + 16, 16 * r + 16, hall=name, columns=columns,
+                       drop=0 if c < high else 4, vault=vault) for c, r in cells)
+    shared = tuple(Shared(f"{key}-{a}{b}", f"{key}-{c}{d}", "open", source="one hall on two floors")
+                   for a, b in cells for c, d in cells if (c, d) in ((a + 1, b), (a, b + 1)))
+    openings = (_w(f"{key}-0{rows // 2}", "west", 16 * (rows // 2) + 8, "door", source="way:the hall's portal"),)
+    return _fixture(key, about, rooms, shared, openings, size or (16 * cols, 16 * rows), roof="", family="dwarven",
+                    setting="rock", stairs=(stair,), colonnades=(colonnade,) if colonnade else ())
+
+
+def _moria_nave() -> plan.Fixture:
+    return _split_hall("moria-nave", "a dwarven nave on two floors: two rows of square piers carry a stepped corbel vault "
+                       "over the whole length, the upper terrace railed along its edge, a grand stair down the middle of "
+                       "the nave", 5, 3, 2, "square", "corbel", plan.Stair("moria-nave-11", "moria-nave-21"),
+                       plan.Colonnade("moria-nave-hall", P.q("12.8"), P.q(12)))
+
+
+def _hypostyle_hall() -> plan.Fixture:
+    rooms = tuple(room(f"hy-{c}{r}", 16 * c, 16 * r, 16 * c + 16, 16 * r + 16, hall="hy-hall", columns="ringed",
+                       vault="cross") for r in range(4) for c in range(4))
+    cells = [(c, r) for r in range(4) for c in range(4)]
+    shared = tuple(Shared(f"hy-{a}{b}", f"hy-{c}{d}", "open", source="one hypostyle hall")
+                   for a, b in cells for c, d in cells if (c, d) in ((a + 1, b), (a, b + 1)))
+    openings = (_w("hy-13", "south", 20, "door", source="way:the hall's portal"),)
+    return _fixture("hypostyle-hall", "a dwarven hypostyle hall: four rows of ringed columns across the whole hall, a cross "
+                    "vault over every bay between them", rooms, shared, openings, (64, 64), roof="", family="dwarven",
+                    setting="rock", colonnades=(plan.Colonnade("hy-hall", P.q("12.8"), P.q(8), rows=4),))
+
+
+def _wall_stair_hall() -> plan.Fixture:
+    return _split_hall("wall-stair-hall", "a dwarven hall on two floors: ringed columns hold one cross-vaulted ceiling, a "
+                       "railed terrace, a stair on arches along the side wall down to the lower floor", 3, 2, 1, "ringed",
+                       "cross", plan.Stair("wall-stair-hall-00", "wall-stair-hall-10", form="wall", base="arch"))
+
+
 def _mural_house() -> plan.Fixture:
     rooms = (room("mh-west", 0, 0, 16, 16), room("mh-east", 16, 0, 32, 16))
     shared = (Shared("mh-west", "mh-east", "door", P.q(8), swing_into="mh-east", source="way:mh-west-east"),)
@@ -511,6 +549,12 @@ def build_town() -> Town:
                 at=(q(-150), q(140))),
         replace(_house("colonnade-hall", _colonnade_hall(), "rock", "underground_hall", "none", "big", rows=("G1", "G7")),
                 at=(q(-60), q(140))),
+        replace(_house("moria-nave", _moria_nave(), "rock", "underground_hall", "none", "big", rows=("G1",)),
+                at=(q(-150), q(220))),
+        replace(_house("hypostyle-hall", _hypostyle_hall(), "rock", "underground_hall", "none", "big", rows=("G1",)),
+                at=(q(-240), q(220))),
+        replace(_house("wall-stair-hall", _wall_stair_hall(), "rock", "underground_hall", "none", "big", rows=("G1",)),
+                at=(q(-150), q(400))),
         replace(_house("mural-house", _mural_house(), "camp", "walkable_outer_house", "none", "big", rows=("G7",)),
                 at=(q(-60), q(90))),
         replace(_house("mural-cave", _mural_cave(), "rock", "underground_hall", "none", "small", rows=("G7",)),

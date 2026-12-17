@@ -950,6 +950,110 @@ class DwarvenHalls(unittest.TestCase):
                 for (_, a1), (b0, _) in zip(ordered, ordered[1:]):
                     self.assertGreaterEqual(b0 - a1, 2 * float(P.CORNER) + float(P.WALL_DEPTH), (key, z))
 
+
+class HallShapes(unittest.TestCase):
+    KINDS = {"moria-nave": ("column", "corbel_course", "balustrade"),
+             "hypostyle-hall": ("column_ringed", "column_ring", "column_band", "vault_web", "vault_rib"),
+             "wall-stair-hall": ("column_ringed", "vault_web", "balustrade")}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.fixtures = town.fixtures()
+        cls.docs = {key: plan.build(cls.fixtures[key], 0) for key in cls.KINDS}
+
+    def _boxes(self, doc, part):
+        return [(p, checks._local_box(p)) for p in doc["placements"] if p["part"] == part]
+
+    def test_every_hall_shape_passes_its_checks_and_draws_its_parts(self):
+        for key, parts in self.KINDS.items():
+            self.assertEqual(checks.run_all(self.fixtures[key]), {}, key)
+            drawn = {p["part"] for p in self.docs[key]["placements"]}
+            self.assertTrue(set(parts) <= drawn, (key, set(parts) - drawn))
+
+    def test_each_column_of_a_split_level_hall_stands_on_its_own_floor_and_reaches_one_ceiling(self):
+        doc = self.docs["moria-nave"]
+        columns = [b for p, b in self._boxes(doc, "column") if p["key"].startswith("post/")]
+        self.assertEqual({round(b[0][1], 3) for b in columns}, {0.0, -4.0})
+        self.assertEqual(len({round(b[1][1], 3) for b in columns}), 1)
+        self.assertEqual(checks.column_faults(doc), [])
+        low = next(p for p in doc["placements"] if p["part"] == "column" and p["key"].startswith("post/")
+                   and checks._local_box(p)[0][1] < -1)
+        low["size"][1] -= 1.0
+        low["local"]["origin"][1] += 0.5
+        self.assertEqual(checks.column_faults(doc), [f"{low['key']} does not stand on the floor under it"])
+
+    def test_a_corbel_vault_steps_in_from_both_rows_to_one_crown(self):
+        doc = self.docs["moria-nave"]
+        rows = doc["colonnades"][0]["rows"]
+        bays = {}
+        for p, b in self._boxes(doc, "corbel_course"):
+            bays.setdefault(p["key"].rsplit("/", 1)[0], []).append(b)
+        self.assertTrue(bays)
+        for bay, courses in bays.items():
+            courses.sort(key=lambda b: b[0][2])
+            tops = [round(b[1][1], 3) for b in courses]
+            self.assertAlmostEqual(courses[0][0][2], min(rows), 3)
+            self.assertAlmostEqual(courses[-1][1][2], max(rows), 3)
+            self.assertEqual(tops, tops[::-1], bay)
+            crown = len(tops) // 2
+            self.assertTrue(all(a < b for a, b in zip(tops[:crown], tops[1:crown + 1])), bay)
+
+    def test_a_cross_vault_rises_from_its_ribs_to_the_middle_of_every_bay(self):
+        doc = self.docs["hypostyle-hall"]
+        cells = {}
+        for p, b in self._boxes(doc, "vault_web"):
+            cell, at = p["key"].rsplit("/", 1)
+            cells.setdefault(cell, {})[at] = b[1][1]
+        self.assertTrue(cells)
+        for cell, webs in cells.items():
+            corners = [webs[k] for k in ("00", "02", "20", "22")]
+            self.assertEqual(max(webs.values()), webs["11"], cell)
+            self.assertTrue(all(webs["11"] > c for c in corners), cell)
+        ribs = {round((b[0][2] + b[1][2]) / 2, 3) for _, b in self._boxes(doc, "vault_rib") if b[1][0] - b[0][0] > b[1][2] - b[0][2]}
+        self.assertTrue(set(round(v, 3) for v in doc["colonnades"][0]["rows"]) <= ribs)
+
+    def test_a_hypostyle_stands_a_column_at_every_station_of_every_row(self):
+        doc = self.docs["hypostyle-hall"]
+        row = doc["colonnades"][0]
+        self.assertEqual(len(row["rows"]), 4)
+        columns = [p for p in doc["placements"] if p["part"] == "column_ringed" and p["key"].startswith("post/colonnade/")]
+        self.assertEqual(len(columns), len(row["stations"]) * len(row["rows"]))
+
+    def test_a_ringed_column_has_its_base_bands_and_a_capital_widening_to_the_top(self):
+        doc = self.docs["wall-stair-hall"]
+        posts = [(p, b) for p, b in self._boxes(doc, "column_ringed") if p["key"] == f"post/{p['source'].get('vertex')}"]
+        self.assertTrue(posts)
+        parts = {}
+        for p in doc["placements"]:
+            parts.setdefault(p["key"].split("/band-")[0].split("/ring-")[0].removesuffix("/base"), []).append(p)
+        for post, box in posts:
+            pieces = parts[post["key"]]
+            bands = [checks._local_box(p) for p in pieces if p["part"] == "column_band"]
+            rings = sorted((checks._local_box(p) for p in pieces if p["part"] == "column_ring"), key=lambda b: b[0][1])
+            base = [checks._local_box(p) for p in pieces if p["part"] == "column_base"]
+            self.assertEqual((len(bands), len(rings), len(base)), (plan.BANDS, plan.RINGS, 1), post["key"])
+            widths = [b[1][0] - b[0][0] for b in rings]
+            self.assertEqual(widths, sorted(widths), post["key"])
+            self.assertAlmostEqual(rings[-1][1][1], box[1][1], 3)
+            self.assertAlmostEqual(base[0][0][1], box[0][1], 3)
+            self.assertTrue(all(box[0][1] < b[0][1] and b[1][1] < rings[0][0][1] for b in bands), post["key"])
+
+    def test_wrong_vaults_and_rows_are_refused(self):
+        f = self.fixtures["hypostyle-hall"]
+        one = replace(f, colonnades=(replace(f.colonnades[0], rows=1),))
+        tight = replace(f, colonnades=(replace(f.colonnades[0], rows=12),))
+        cases = {
+            "unknown_vault_kind": replace(f, rooms=tuple(replace(r, vault="dome") for r in f.rooms)),
+            "hall_of_mixed_vaults": replace(f, rooms=(replace(f.rooms[0], vault="corbel"),) + f.rooms[1:]),
+            "colonnade_of_one_row": one,
+            "colonnade_inset_out_of_hall": tight,
+        }
+        lone = plan.room("hy-lone", 64, 0, 80, 16, vault="cross")
+        for code, fixture in cases.items():
+            self.assertIn(code, {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}, code)
+        self.assertIn("unknown_vault_kind", {d["code"] for d in plan.build(replace(f, rooms=f.rooms + (lone,)), 0)["diagnostics"]})
+
+
 class Castle(unittest.TestCase):
     KEYS = ("keep", "curtain")
 

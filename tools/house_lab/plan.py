@@ -47,6 +47,7 @@ class Colonnade:
     hall: str
     spacing: Fraction
     inset: Fraction
+    rows: int = 2
 
 
 @dataclass(frozen=True)
@@ -611,7 +612,8 @@ def _posts(b: Builder, table: dict) -> None:
 
 
 TRUNK, ROOT, CROWN = 1.2, 2.6, 2.0
-COLUMN_SHAPES = {P.COLUMNS["round"], P.COLUMNS["fluted"], P.COLUMNS["tree"]}
+COLUMN_SHAPES = {P.COLUMNS["round"], P.COLUMNS["fluted"], P.COLUMNS["tree"], P.COLUMNS["ringed"]}
+BANDS, RINGS, RING = 2, 3, 0.2
 
 
 def _column(b: Builder, key: str, part: str, storey: int, source: dict, box: tuple[float, float, float, float], base: float,
@@ -633,9 +635,18 @@ def _column(b: Builder, key: str, part: str, storey: int, source: dict, box: tup
         return
     shaft = width * 0.75
     b.add(key, part, "cylinder", "solid", "walls", source, (cx, base + top / 2, cz), (shaft, top, shaft), storey=storey)
-    for name, y in (("base", base + 0.2), ("capital", base + top - 0.2)):
+    ringed = part == P.COLUMNS["ringed"]
+    for name, y in (("base", base + 0.2), ("capital", base + top - 0.2))[:1 if ringed else 2]:
         b.add(f"{key}/{name}", f"column_{name}", "box", "detail", "walls", detail, (cx, y, cz), (width, 0.4, width),
               storey=storey)
+    if ringed:
+        for k in range(1, BANDS + 1):
+            b.add(f"{key}/band-{k}", "column_band", "cylinder", "detail", "walls", detail,
+                  (cx, base + top * k / (BANDS + 1), cz), (shaft + RING, RING, shaft + RING), storey=storey)
+        for k in range(RINGS):
+            ring = shaft + (width - shaft) * (k + 1) / RINGS
+            b.add(f"{key}/ring-{k}", "column_ring", "cylinder", "detail", "walls", detail,
+                  (cx, base + top - (RINGS - k - 0.5) * RING, cz), (ring, RING, ring), storey=storey)
     if part == P.COLUMNS["fluted"]:
         for i in range(8):
             a = math.radians(i * 45.0)
@@ -772,6 +783,9 @@ def hall_wrong(rooms: list[Room], shared: list[Shared]) -> list[Diagnostic]:
                                   f"{r.key} is {r.levels} storeys tall; a room is 1 to {MAX_LEVELS}"))
         if r.columns and r.columns not in P.COLUMNS:
             out.append(Diagnostic("unknown_column_kind", r.key, r.x0, r.x1, "hall", f"{r.key} asks for column kind {r.columns}"))
+        if r.vault and (r.vault not in P.VAULTS or not r.hall):
+            out.append(Diagnostic("unknown_vault_kind", r.key, r.x0, r.x1, "hall",
+                                  f"{r.key} asks for vault {r.vault}; a hall takes one of {', '.join(P.VAULTS)}"))
     for r in rooms:
         for o in rooms:
             beside = (o.x0 <= r.x1 and r.x0 <= o.x1 and o.z0 <= r.z1 and r.z0 <= o.z1
@@ -795,6 +809,8 @@ def hall_wrong(rooms: list[Room], shared: list[Shared]) -> list[Diagnostic]:
             out.append(Diagnostic("hall_of_mixed_heights", key, x0, x1, "hall", f"the rooms of hall {key} differ in height"))
         if len({m.columns for m in members}) > 1:
             out.append(Diagnostic("hall_of_mixed_columns", key, x0, x1, "hall", f"the rooms of hall {key} ask for different columns"))
+        if len({m.vault for m in members}) > 1:
+            out.append(Diagnostic("hall_of_mixed_vaults", key, x0, x1, "hall", f"the rooms of hall {key} ask for different vaults"))
         if sum((r.x1 - r.x0) * (r.z1 - r.z0) for r in members) != (x1 - x0) * (z1 - z0):
             out.append(Diagnostic("hall_not_a_rectangle", key, x0, x1, "hall", f"the rooms of hall {key} do not fill a rectangle"))
     return out
@@ -969,12 +985,55 @@ def _ceilings(b: Builder, rooms: list[Room], risers: list, colonnades: dict | No
             spans.append((lo, hi))
             _lid(b, f"ceiling/{key}/rib-{line:g}", "vault_rib", dict(source, rule=rule), rect(lo, v0, hi, v1), base,
                  base + thick + step, storey, risers)
-        quarter = (v1 - v0) / 4
+        vault = members[0].vault or "barrel"
+        cross = sorted({float(v) for r in members for v in ((r.z0, r.z1) if axis == "x" else (r.x0, r.x1))})
+        cross = [v0] + row["rows"] + [v1] if row else cross
         for i, ((_, lo), (hi, _)) in enumerate(zip(spans, spans[1:])):
-            for name, a, c, y0 in (("north", v0, v0 + quarter, base), ("crown", v0 + quarter, v1 - quarter, base + step),
-                                   ("south", v1 - quarter, v1, base)):
-                _lid(b, f"ceiling/{key}/bay-{i}/{name}", "vault_block", dict(source, rule="vault block between ribs"),
-                     rect(lo, a, hi, c), y0, y0 + thick, storey, risers)
+            for name, part, (a, c), y0, rule in _vault_bay(vault, v0, v1, row["rows"] if row else [], cross, rib, step):
+                _lid(b, f"ceiling/{key}/bay-{i}/{name}", part, dict(source, rule=rule), rect(lo, a, hi, c), base + y0,
+                     base + y0 + thick + (step if part == "vault_rib" else 0.0), storey, risers)
+            for name, part, (a, c), (e, f), y0 in _web(vault, lo, hi, cross, rib, step):
+                _lid(b, f"ceiling/{key}/bay-{i}/{name}", part, dict(source, rule="cross vault web over one bay"),
+                     rect(a, e, c, f), base + y0, base + y0 + thick, storey, risers)
+
+
+CORBEL_COURSES, CORBEL_RISE = 4, 0.6
+
+
+def _vault_bay(vault: str, v0: float, v1: float, rows: list[float], cross: list[float], rib: float,
+               step: float) -> list[tuple[str, str, tuple[float, float], float, str]]:
+    if vault == "barrel":
+        quarter = (v1 - v0) / 4
+        return [(name, "vault_block", (a, c), y0, "vault block between ribs")
+                for name, a, c, y0 in (("north", v0, v0 + quarter, 0.0), ("crown", v0 + quarter, v1 - quarter, step),
+                                       ("south", v1 - quarter, v1, 0.0))]
+    if vault == "corbel":
+        n0, n1 = (rows[0], rows[-1]) if rows else (v0, v1)
+        out = [(name, "vault_block", (a, c), 0.0, "flat stone over the aisle beside the corbelled nave")
+               for name, a, c in (("aisle-near", v0, n0), ("aisle-far", n1, v1)) if c - a > 1e-6]
+        width = (n1 - n0) / (2 * CORBEL_COURSES + 1)
+        return out + [(f"course-{k}", "corbel_course", (n0 + k * width, n0 + (k + 1) * width),
+                       min(k, 2 * CORBEL_COURSES - k) * CORBEL_RISE, "corbel course stepping in over the nave")
+                      for k in range(2 * CORBEL_COURSES + 1)]
+    return [(f"rib-{v:g}", "vault_rib", (v - rib / 2, v + rib / 2), 0.0, "stone rib along the row between bays")
+            for v in cross[1:-1]]
+
+
+def _web(vault: str, lo: float, hi: float, cross: list[float], rib: float,
+         step: float) -> list[tuple[str, str, tuple[float, float], tuple[float, float], float]]:
+    if vault != "cross":
+        return []
+    out = []
+    for j, (a, c) in enumerate(zip(cross, cross[1:])):
+        e = a + (rib / 2 if j else 0.0)
+        f = c - (rib / 2 if j < len(cross) - 2 else 0.0)
+        us = [lo + (hi - lo) * k / 3 for k in range(4)]
+        vs = [e + (f - e) * k / 3 for k in range(4)]
+        for m in range(3):
+            for n in range(3):
+                rise = (m == 1) + (n == 1)
+                out.append((f"web-{j}/{m}{n}", "vault_web", (us[m], us[m + 1]), (vs[n], vs[n + 1]), rise * step))
+    return out
 
 
 PILASTER_DEPTH = 0.5
@@ -1006,9 +1065,14 @@ def colonnade_frames(fixture: Fixture, rooms: list[Room]) -> tuple[list[dict], l
             wrong.append(Diagnostic("colonnade_too_dense", c.hall, c.spacing, c.spacing, "hall",
                                     f"columns {spacing:g} apart leave no vault between their ribs; at least {LEAST_COLONNADE_SPACING:g}"))
             continue
-        if inset < float(P.WALL_DEPTH) + width or v1 - v0 - 2 * inset < width * 2:
+        if c.rows < 2:
+            wrong.append(Diagnostic("colonnade_of_one_row", c.hall, c.inset, c.inset, "hall",
+                                    f"a colonnade stands in two rows or more, not {c.rows}"))
+            continue
+        if inset < float(P.WALL_DEPTH) + width or (v1 - v0 - 2 * inset) / (c.rows - 1) < width * 2:
             wrong.append(Diagnostic("colonnade_inset_out_of_hall", c.hall, c.inset, c.inset, "hall",
-                                    f"rows {inset:g} in from the side walls leave no aisle or no nave in a hall {v1 - v0:g} wide"))
+                                    f"{c.rows} rows {inset:g} in from the side walls leave no aisle or no nave in a hall "
+                                    f"{v1 - v0:g} wide"))
             continue
         n = int((hall_rect(members)[2 if axis == "x" else 3] - hall_rect(members)[0 if axis == "x" else 1]) // c.spacing)
         edge = (u1 - u0 - n * spacing) / 2
@@ -1018,8 +1082,8 @@ def colonnade_frames(fixture: Fixture, rooms: list[Room]) -> tuple[list[dict], l
                                     f"a hall {u1 - u0:g} long holds no column {spacing:g} apart"))
             continue
         frames.append({"hall": c.hall, "storey": storey, "axis": axis, "rect": [x0, z0, x1, z1], "part": shape,
-                       "rows": [v0 + inset, v1 - inset], "stations": stations, "spacing": spacing, "inset": inset,
-                       "members": [m.key for m in members]})
+                       "rows": [v0 + inset + (v1 - v0 - 2 * inset) * k / (c.rows - 1) for k in range(c.rows)],
+                       "stations": stations, "spacing": spacing, "inset": inset, "members": [m.key for m in members]})
     return frames, wrong
 
 
@@ -1081,9 +1145,10 @@ def _colonnades(b: Builder, frames: list[dict], lines: list[Line]) -> list[dict]
             return (cx - width / 2, cz - width / 2, cx + width / 2, cz + width / 2)
 
         stations, dropped, keys = [], [], []
+        sides = ["near"] + [f"row-{k}" for k in range(1, len(f["rows"]) - 1)] + ["far"]
         for i, u in enumerate(f["stations"]):
-            pieces = [("column", "near", column_box(u, f["rows"][0])), ("column", "far", column_box(u, f["rows"][1])),
-                      ("pilaster", "near", wall_box(u, v0, 0.0, 1.0, True)), ("pilaster", "far", wall_box(u, v1, 0.0, -1.0, True))]
+            pieces = [("column", side, column_box(u, v)) for side, v in zip(sides, f["rows"])]
+            pieces += [("pilaster", "near", wall_box(u, v0, 0.0, 1.0, True)), ("pilaster", "far", wall_box(u, v1, 0.0, -1.0, True))]
             missing = [f"{kind} {side}" for kind, side, box in pieces if box is None]
             hits = sorted({k for _, _, box in pieces if box is not None for k in blocked(box)})
             if missing or hits:
@@ -1094,7 +1159,7 @@ def _colonnades(b: Builder, frames: list[dict], lines: list[Line]) -> list[dict]
                 key = f"{'post/colonnade' if kind == 'column' else 'pilaster'}/{f['hall']}/{i}-{side}"
                 keys.append(key)
                 _colonnade_piece(b, key, kind, f, box, ceiling, u, side)
-        for side, v in zip(("near", "far"), f["rows"]):
+        for side, v in zip(sides, f["rows"]):
             for end, u, sign in (("start", u0, 1.0), ("end", u1, -1.0)):
                 box = wall_box(u, v, sign, 0.0, False)
                 hits = blocked(box) if box is not None else ["no wall face"]
@@ -1532,7 +1597,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                    "floor": floor, "stone_to": float(fixture.stone_to), "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": dict(P.ROOF_STAND_IN.row(), eave=float(roofing.eave), thick=float(roofing.covering.thick))}},
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,
                    "decorative": r.decorative, "hall": r.hall, "levels": r.levels, "top": r.key in tops,
-                   "columns": r.columns, "drop": float(r.drop), "floor": b.floor(r.key)} for r in rooms],
+                   "columns": r.columns, "vault": r.vault, "drop": float(r.drop), "floor": b.floor(r.key)} for r in rooms],
         "holes": [[float(v) for v in h] for h in fixture.holes],
         "colonnades": colonnade_rows, "stairs": b.stairs, "terraces": b.terraces, "murals": [], "art": fixture.art,
         "runs": run_rows, "vertices": [_vertex_row(b, v) for _, v in sorted(table.items())], "doors": door_rows, "climbs": climb_rows, "roof": roof.rows() if roof else None,

@@ -25,6 +25,7 @@ class Room:
     levels: int = 1
     columns: str = ""
     drop: Fraction = Fraction(0)
+    vault: str = ""
 
     def contains(self, x: Fraction, z: Fraction) -> bool:
         return self.x0 < x < self.x1 and self.z0 < z < self.z1
@@ -124,8 +125,8 @@ def _q(v) -> Fraction:
 
 
 def room(key: str, x0, z0, x1, z1, storey: int = 0, decorative: bool = False, hall: str = "", levels: int = 1,
-         columns: str = "", drop=0) -> Room:
-    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative, hall, levels, columns, _q(drop))
+         columns: str = "", drop=0, vault: str = "") -> Room:
+    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative, hall, levels, columns, _q(drop), vault)
 
 
 def _edges(r: Room) -> list[tuple[tuple[Fraction, Fraction], tuple[Fraction, Fraction], str]]:
@@ -349,9 +350,23 @@ def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY,
             if through:
                 part = None
             box = _post_box(kind, at, quads, walls) if part is not None else None
-            legs = _legs(at, quads) if kind == "inside" else _face(at, walls) if through and kind == "tee" else ()
+            legs = _legs(at, quads) if kind == "inside" else _through_legs(at, walls, found) if through else ()
             out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs, part if box is not None else None, through)
     return out
+
+
+HALF_EDGE_QUADS = {"n": (0, 1), "e": (1, 3), "s": (2, 3), "w": (0, 2)}
+
+
+def _through_legs(at, walls: dict[str, bool], found: list) -> tuple:
+    x, z = at
+    w = P.WALL_DEPTH
+    face = _face(at, walls) if not all(walls.values()) else ()
+    split = {name for name, (i, j) in HALF_EDGE_QUADS.items()
+             if walls[name] and found[i] is not None and found[j] is not None and found[i].drop != found[j].drop}
+    edges = tuple((axis, (x - w, z - w, x + w, z + w)) for axis, names in (("z", "ns"), ("x", "ew"))
+                  if split & set(names))
+    return face + edges
 
 
 def _face(at, walls: dict[str, bool]) -> tuple:
