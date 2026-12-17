@@ -1,5 +1,6 @@
 # tier: fast
 import json
+import math
 import unittest
 from dataclasses import replace
 
@@ -49,9 +50,10 @@ class LabTown(unittest.TestCase):
 
     def test_the_matrix_is_covered(self):
         houses = self.town.houses
-        self.assertTrue(any(h.base == "stone" and h.size_class == "small" for h in houses))
-        self.assertTrue(any(h.base == "stone" and h.size_class == "big" for h in houses))
-        self.assertTrue(any(h.base == "timber" for h in houses))
+        self.assertEqual({h.base for h in houses if h.fixture}, set(town.STONE_BASES))
+        self.assertTrue(any(h.base == "storey" and h.size_class == "small" for h in houses))
+        self.assertTrue(any(h.base == "third" and h.size_class == "big" for h in houses))
+        self.assertTrue(any(h.fixture and h.fixture.raised and -1 in h.storeys() for h in houses))
         self.assertTrue(any(-1 in h.storeys() for h in houses))
         self.assertTrue(any(len(h.real_storeys()) >= 2 for h in houses))
         self.assertTrue(any(len(h.storeys()) > len(h.real_storeys()) for h in houses))
@@ -389,3 +391,76 @@ class Climbs(unittest.TestCase):
         area = sum((x1 - x0) * (z1 - z0) for x0, z0, x1, z1 in pieces)
         self.assertAlmostEqual(area, 100.0 - 10.0 - 2.0)
         self.assertFalse([p for p in pieces if p[0] < 3.0 < p[2] and p[1] < 5.0 < p[3]])
+
+
+class StoneBases(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.houses = {h.key: h for h in town.build_town().houses}
+
+    def _doc(self, key):
+        return plan.build(self.houses[key].fixture, 0)
+
+    def test_a_house_names_its_stone_kind_and_draws_that_height(self):
+        for h in self.houses.values():
+            if h.fixture:
+                self.assertEqual(h.fixture.stone_to, town.STONE_BASES[h.base], h.key)
+
+    def test_stone_stops_at_the_stone_line_on_every_outer_face_and_post(self):
+        for key in ("h1", "h9", "h15", "h6"):
+            doc = self._doc(key)
+            line = doc["inputs"]["stone_to"]
+            stone = [p for p in doc["placements"] if p["part"] in ("base_course", "quoin")]
+            self.assertTrue(stone, key)
+            self.assertTrue(all(checks._local_box(p)[1][1] <= line + checks.GRID for p in stone), key)
+            self.assertEqual(checks.stone_faults(doc), [], key)
+
+    def test_a_house_without_a_stone_base_has_none(self):
+        self.assertFalse([p for p in self._doc("h4")["placements"] if p["part"] in ("base_course", "quoin")])
+
+    def test_plaster_below_the_stone_line_is_refused(self):
+        doc = _copy(self._doc("h9"))
+        face = next(p for p in doc["placements"] if p["part"] == "base_course")
+        face["part"] = "wall"
+        self.assertTrue(any("below the stone line" in f for f in checks.stone_faults(doc)))
+
+    def test_a_cellar_is_stone_whatever_the_base(self):
+        doc = self._doc("h6")
+        cellar = [p for p in doc["placements"] if p["storey"] == -1 and p["layer"] == "walls" and p["role"] in ("exterior", "frame")]
+        self.assertTrue(cellar)
+        self.assertTrue(all(P.material(p["part"]) == "stone" for p in cellar))
+
+    def test_a_raised_house_climbs_to_its_door_and_shows_its_cellar_wall(self):
+        doc = self._doc("h16")
+        self.assertGreater(doc["inputs"]["floor"], 1.0)
+        self.assertTrue([p for p in doc["placements"] if p["part"] == "step"])
+        self.assertTrue([p for p in doc["placements"] if p["part"] == "footing"])
+        self.assertEqual(checks.run_all(self.houses["h16"].fixture), {})
+
+    def test_a_table_never_stands_on_a_stair_or_over_a_well(self):
+        for key in ("h16", "h6", "h15", "h2"):
+            doc = self._doc(key)
+            treads = [checks._local_box(p) for p in doc["placements"] if p["layer"] == "climb"]
+            wells = [w for c in doc["climbs"] for w in c["wells"]]
+            for t in [p for p in doc["placements"] if p["part"] == "furnishing"]:
+                b = checks._local_box(t)
+                self.assertFalse([w for w in wells if b[0][0] < w[2] and w[0] < b[1][0] and b[0][2] < w[3] and w[1] < b[1][2]
+                                  and any(c["high"] == t["source"]["room"] for c in doc["climbs"])], t["key"])
+                self.assertFalse([x for x in treads if checks.overlap(b, x) > 0], t["key"])
+
+
+class Roofs(unittest.TestCase):
+    def test_every_main_roof_field_has_the_kits_pitch_and_its_eave_reaches_the_kits_overhang(self):
+        house = town.fixtures()["h6"]
+        doc = plan.build(house, 0)
+        eaves = [p for p in doc["placements"] if p["part"] == "roof_plane" and p["source"]["edge"] == "eave"]
+        self.assertTrue(eaves)
+        for p in eaves:
+            self.assertAlmostEqual(p["source"]["pitch_deg"], P.ROOF_PITCH, places=3)
+        ridge = doc["roof"]["fields"][0]["ridge"]
+        half = float(house.size[1]) / 2
+        reach = []
+        for p in eaves:
+            o, size, pitch = p["local"]["origin"], p["size"], math.radians(p["pitch"])
+            reach.append(abs(o[2] - ridge) + size[2] / 2 * math.cos(pitch) + size[1] / 2 * math.sin(pitch))
+        self.assertAlmostEqual(max(reach) - half, float(P.ROOF_STAND_IN.eave), places=3)

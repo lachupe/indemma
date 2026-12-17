@@ -89,7 +89,11 @@ def vertex_faults(doc: dict) -> list[str]:
         if len(keys) > 1:
             out.append(f"{len(keys)} vertices at {where}: {', '.join(keys)}")
     posts: dict[str, list[dict]] = {}
+    quoins: dict[str, list[dict]] = {}
     for p in doc["placements"]:
+        if p["part"] == "quoin":
+            quoins.setdefault(p["source"].get("vertex"), []).append(p)
+            continue
         if p["part"] not in P.POST_PARTS:
             continue
         key = p["source"].get("vertex")
@@ -99,10 +103,13 @@ def vertex_faults(doc: dict) -> list[str]:
         posts.setdefault(key, []).append(p)
     for key, v in by_key.items():
         found = posts.get(key, [])
-        if v["part"] is None and found:
-            out.append(f"{key} ({v['kind']}) takes no post but has {len(found)}")
-        if v["part"] is not None and len(found) != 1:
-            out.append(f"{key} ({v['kind']}) has {len(found)} posts, not one")
+        stone = quoins.get(key, [])
+        if v["part"] is None and (found or stone):
+            out.append(f"{key} ({v['kind']}) takes no post but has {len(found) + len(stone)}")
+        if v["part"] is not None and (len(found) > 1 or len(stone) > 1 or not (found or stone)):
+            out.append(f"{key} ({v['kind']}) has {len(found)} posts and {len(stone)} quoins, not one of each at most")
+        if found and stone and abs(min(_local_box(p)[0][1] for p in found) - max(_local_box(q)[1][1] for q in stone)) > JOINT_TOLERANCE:
+            out.append(f"{key}: its quoin and its post do not meet at the stone line")
         for p in found:
             if p["part"] != v["part"] or p["source"].get("kind") != v["kind"]:
                 out.append(f"{p['key']} is {p['part']} at a {v['kind']} vertex")
@@ -358,11 +365,11 @@ def climb_faults(doc: dict) -> list[str]:
     out = []
     rooms = {r["key"]: r for r in doc["rooms"]}
     boxes = {p["key"]: (p, _local_box(p)) for p in doc["placements"]}
-    half = doc["inputs"]["wall_depth"] / 2
+    wall = doc["inputs"]["wall_depth"]
     for c in doc["climbs"]:
         low, high = rooms[c["low"]], rooms[c["high"]]
         x0, z0, x1, z1 = low["rect"]
-        inner = (x0 + half, z0 + half, x1 - half, z1 - half)
+        inner = (x0 + wall, z0 + wall, x1 - wall, z1 - wall)
         own = [(k, b) for k, (p, b) in boxes.items() if p["group"] == c["key"] and p["layer"] == "climb" and b is not None]
         for k, b in own:
             if _outside(b, inner):
@@ -394,6 +401,28 @@ def climb_faults(doc: dict) -> list[str]:
 
 def _outside(b, rect) -> bool:
     return b[0][0] < rect[0] - 1e-6 or b[0][2] < rect[1] - 1e-6 or b[1][0] > rect[2] + 1e-6 or b[1][2] > rect[3] + 1e-6
+
+
+def stone_faults(doc: dict) -> list[str]:
+    line = doc["inputs"]["stone_to"]
+    exterior = {r["key"] for r in doc["runs"] if r["kind"] == "exterior"}
+    out = []
+    for p in doc["placements"]:
+        faced = p["layer"] == "walls" and p["role"] in ("exterior", "frame") and p["source"].get("run") in exterior
+        post = "vertex" in p["source"] and p["part"] != "anchor"
+        if not (faced or post):
+            continue
+        b = _local_box(p)
+        if b is None:
+            continue
+        stone = P.material(p["part"]) == "stone"
+        if b[0][1] < line - GRID and b[1][1] > line + GRID:
+            out.append(f"{p['key']} crosses the stone line at {line:g}")
+        elif b[1][1] <= line + GRID and not stone:
+            out.append(f"{p['key']} is {P.material(p['part'])} below the stone line at {line:g}")
+        elif b[0][1] >= line - GRID and p["part"] in ("base_course", "quoin"):
+            out.append(f"{p['key']} is base stone above the stone line at {line:g}")
+    return out
 
 
 def reach_faults(doc: dict) -> list[str]:
@@ -463,7 +492,7 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
             continue
         found_all = [("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
                      ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc)), ("climb", climb_faults(doc)),
-                     ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc))]
+                     ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc)), ("stone", stone_faults(doc))]
         if doc["inputs"]["setting"] == "rock":
             found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc))]
         for name, found in found_all:

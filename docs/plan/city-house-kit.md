@@ -84,7 +84,7 @@ Generate broad roof surfaces to the measured span, then fit authored parts along
 | Pony, 3 front and 2 rear | One 48 × 16 main range. Attach a 32 × 16 rear wing behind the east two cells. | Roof over the empty northwest cell, blocked stable, separate cutaways |
 | Courtyard | Run roofs around the occupied perimeter, leave the central opening clear | Filled courtyard or exposed inner eaves |
 
-For the Pony test a second ridge over the rear wing first. At a nominal rise of 4.2 over an 8-unit half-span the pitch would drop 8.4 across a 16-unit lean-to. Check headroom before adopting it. A shallower rear pitch with a high attachment or an independently ridged rear range joined by a valley can preserve clearance. Prefer the latter if the rear needs full upper-storey height. Check the entrance centre at 40 units from the west end for three regular front cells with the door centred in the eastern cell. The actual way wins.
+For the Pony test a second ridge over the rear wing first. The kit's main roof pitch is 50 degrees (the user, 2026-12-17: the 27.7 degrees of a 4.2 rise over an 8-unit half-span looked too modern); at that pitch a 16-unit lean-to would drop 19 units, so it cannot share the main pitch. Check headroom before adopting it. A shallower rear pitch with a high attachment or an independently ridged rear range joined by a valley can preserve clearance. Prefer the latter if the rear needs full upper-storey height. Check the entrance centre at 40 units from the west end for three regular front cells with the door centred in the eastern cell. The actual way wins.
 
 ## Integration and proof
 
