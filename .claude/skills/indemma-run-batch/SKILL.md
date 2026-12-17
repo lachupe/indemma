@@ -1,5 +1,6 @@
 ---
 name: indemma-run-batch
+disable-model-invocation: true
 description: >-
   Run a Indemma landing batch as the coordinator, the one builder (the solo warrior loop): collect a coherent batch of
   handed-over branches, try the bake as one package, fix a red on the branch and resume the same package, land, and get

@@ -22,6 +22,8 @@ class Room:
     storey: int = 0
     decorative: bool = False
     hall: str = ""
+    levels: int = 1
+    columns: str = ""
 
     def contains(self, x: Fraction, z: Fraction) -> bool:
         return self.x0 < x < self.x1 and self.z0 < z < self.z1
@@ -99,6 +101,7 @@ class Vertex:
     box: tuple[Fraction, Fraction, Fraction, Fraction] | None
     legs: tuple[tuple[str, tuple[Fraction, Fraction, Fraction, Fraction]], ...] = ()
     part: str | None = None
+    through: bool = False
 
     def blocks(self, yaw: int) -> list[tuple[Fraction, Fraction, Fraction, Fraction]]:
         along = "x" if yaw % 180 == 0 else "z"
@@ -119,8 +122,9 @@ def _q(v) -> Fraction:
     return P.q(v)
 
 
-def room(key: str, x0, z0, x1, z1, storey: int = 0, decorative: bool = False, hall: str = "") -> Room:
-    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative, hall)
+def room(key: str, x0, z0, x1, z1, storey: int = 0, decorative: bool = False, hall: str = "", levels: int = 1,
+         columns: str = "") -> Room:
+    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative, hall, levels, columns)
 
 
 def _edges(r: Room) -> list[tuple[tuple[Fraction, Fraction], tuple[Fraction, Fraction], str]]:
@@ -227,7 +231,7 @@ def _merge(loop: list[tuple], table: dict) -> list[tuple]:
 
 def _cuts(table: dict, at) -> bool:
     vertex = table.get(at)
-    return vertex is not None and vertex.kind != "along"
+    return vertex is not None and vertex.kind != "along" and not vertex.through
 
 
 def _wall_kind(spec: Shared | None) -> str:
@@ -235,7 +239,7 @@ def _wall_kind(spec: Shared | None) -> str:
 
 
 def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening], family: str = P.DEFAULT_FAMILY,
-           rock: bool = False) -> tuple[list[Line], list[Diagnostic]]:
+           rock: bool = False, colonnaded: frozenset[str] = frozenset()) -> tuple[list[Line], list[Diagnostic]]:
     wrong = overlaps(rooms)
     if wrong:
         return [], wrong
@@ -243,7 +247,7 @@ def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening
     lines: list[Line] = []
     storeys = sorted({r.storey for r in rooms})
     specs = {tuple(sorted((s.a, s.b))): s for s in shared_specs}
-    vertices = vertices_of(rooms, family)
+    vertices = vertices_of(rooms, family, colonnaded)
     tables = {storey: {at: v for (s, at), v in vertices.items() if s == storey} for storey in storeys}
     for storey in storeys:
         level = [r for r in rooms if r.storey == storey]
@@ -322,7 +326,8 @@ def _post_box(kind: str, at, quads: tuple, walls: dict[str, bool]):
     return None
 
 
-def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
+def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY,
+                colonnaded: frozenset[str] = frozenset()) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
     out = {}
     for storey in sorted({r.storey for r in rooms}):
         level = [r for r in rooms if r.storey == storey]
@@ -336,10 +341,26 @@ def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY) -> dict[tuple
             if kind is None:
                 continue
             part = P.KITS[family].posts[kind]
+            chosen = {r.columns for r in found if r is not None}
+            if part == P.COLUMNS["square"] and len(chosen) == 1 and "" not in chosen:
+                part = P.COLUMNS[chosen.pop()]
+            through = kind in ("cross", "tee") and all(r is None or r.hall in colonnaded for r in found)
+            if through:
+                part = None
             box = _post_box(kind, at, quads, walls) if part is not None else None
-            legs = _legs(at, quads) if kind == "inside" else ()
-            out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs, part if box is not None else None)
+            legs = _legs(at, quads) if kind == "inside" else _face(at, walls) if through and kind == "tee" else ()
+            out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs, part if box is not None else None, through)
     return out
+
+
+def _face(at, walls: dict[str, bool]) -> tuple:
+    x, z = at
+    missing = next(name for name, wall in walls.items() if not wall)
+    dx, dz = HALF_EDGES[missing]
+    w = P.WALL_DEPTH
+    if dz:
+        return (("x", (x - w, min(z, z - dz * w), x + w, max(z, z - dz * w))),)
+    return (("z", (min(x, x - dx * w), z - w, max(x, x - dx * w), z + w)),)
 
 
 def _legs(at, quads: tuple) -> tuple:
