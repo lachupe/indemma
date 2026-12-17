@@ -19,6 +19,8 @@ class FakeDoors extends WayFixture.FakeDoors:
 	func key_of(catalogue: MapCatalogue, id: String) -> String:
 		return str(catalogue.rooms[id].get("server_id", ""))
 
+var sides := SideDraw.new()
+
 func _initialize() -> void: call_deferred("run")
 
 func parts(node: Node) -> Vector2i:
@@ -60,17 +62,24 @@ func run() -> void:
 						check(WayFixture.swung_open(way) and (way.shown == WayObject.LEAF) == WayObject.seats(row).has(f),
 							"%s: the seated face's leaf stands swung open, its collider off; elsewhere nothing (%s)" % [said, way.shown])
 					elif bool(face["secret"]) and not found:
-						check(way.shown == WayObject.COVER and have.x > 0 and have.y > 0, "%s: the cover, solid (%s)" % [said, have])
-						var box: AABB = bounds(way)
-						check(box.position.x <= -size.x * 0.5 + 0.01 and box.end.x >= size.x * 0.5 - 0.01 and box.position.y <= 0.01
-								and box.end.y >= size.y - 0.01, "%s: the cover fills the window (%s)" % [said, box])
-						check(box.position.z >= -0.01, "%s: the cover stands in the wall, not in the room (%s)" % [said, box])
+						check(way.shown == WayObject.COVER, "%s: the cover (%s)" % [said, way.shown])
+						if str(face["cover"]["of"]) == "leaf" or not WallKits.available(str(face["cover"].get("family", ""))):
+							check(have == Vector2i.ZERO, "%s: a cover whose look is not there (no room view, no pack) draws nothing (%s)" % [said, have])
+						else:
+							check(have.x > 0 and have.y > 0, "%s: the kit's own wall, solid (%s)" % [said, have])
+							var box: AABB = bounds(way)
+							check(box.position.x <= -size.x * 0.5 + 0.01 and box.end.x >= size.x * 0.5 - 0.01 and box.position.y <= 0.01
+									and box.end.y >= size.y - 0.01, "%s: the cover fills the window (%s)" % [said, box])
+							check(in_own_half(box, float(face["cover"]["reach"][0])), "%s: the cover lies in its own face's half of the doorway piece, in neither room (%s)" % [said, box])
+							check(within_window(box, size), "%s: the kit cover lies within the doorway's opening, over no jamb or lintel (%s)" % [said, box])
 					elif str(row["leaf"]["kind"]) == "none":
 						check(have == Vector2i.ZERO, "%s: no leaf, nothing" % said)
 					elif not WayObject.seats(row).has(f):
 						check(have == Vector2i.ZERO, "%s: only a seat face draws the leaf, this one nothing" % said)
+					elif have.x == 0:
+						check(way.shown == WayObject.LEAF and have == Vector2i.ZERO, "%s: a leaf whose look needs the room view draws nothing without it, no board (%s)" % [said, have])
 					else:
-						check(way.shown == WayObject.LEAF and have.x > 0, "%s: the leaf (%s)" % [said, have])
+						check(way.shown == WayObject.LEAF, "%s: the leaf (%s)" % [said, have])
 						check((have.y > 0) != (str(row["leaf"]["kind"]) in WayObject.SOFT_LEAVES), "%s: a solid leaf has a collider, a hanging none" % said)
 						if not str(row["leaf"]["kind"]) in WayObject.SOFT_LEAVES:
 							var leaf_box: AABB = bounds(way)
@@ -132,8 +141,14 @@ func run() -> void:
 	check_free_frame(rows, holder)
 	holder.free()
 	check_unstamped(rows)
+	check_covers()
+	check_kit_fronts()
+	check_both_secret()
+	check_course_halves()
+	check_no_board(rows)
 	check_looks()
 	check_creation_orders(rows["3:north|4:south"])
+	sides.free()
 	end_test(0)
 
 ## MAPEDIT.1389/1406 ("does not move on open exit"): a way follows MUME's word on its door whatever was made first, the room's ways or
@@ -251,6 +266,10 @@ func check_unstamped(rows: Dictionary) -> void:
 	for f: String in ["a", "b"]:
 		open_land["faces"][f]["wall"] = "none"
 		open_land["faces"][f]["window"]["depth"] = 0.0
+	var own: WallKits.Leaf = WallKits.leaf_of("dwarven", "")
+	if own == null:
+		return
+	open_land["leaf"]["file"] = own.path.trim_prefix("res://assets/").trim_suffix(".glb")
 	var way: WayObject = WayObject.make(open_land, "a")
 	root.add_child(way)
 	way.draw_state(false, true)
@@ -291,3 +310,191 @@ func check_looks() -> void:
 		check(way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty(), "a %s row shows a leaf: %s" % [word, way.shown])
 		check(WayFixture.looked(way), "a %s row draws its look's pieces, not a plain board: %s" % [word,
 				WayFixture.pieces(way).map(func(piece: MeshInstance3D) -> String: return str(piece.name))])
+
+func within_window(box: AABB, window: Vector3) -> bool:
+	const TOLERANCE: float = 0.02
+	return box.position.x >= -window.x * 0.5 - TOLERANCE and box.end.x <= window.x * 0.5 + TOLERANCE and box.position.y >= -TOLERANCE \
+			and box.end.y <= window.y + TOLERANCE
+
+func doorway_half(cover: Dictionary) -> float:
+	var gate: Mesh = CaveKit.mesh("gate", str(cover.get("family", "")), str(cover.get("kit", "")))
+	return gate.get_aabb().size.z * 0.5 if gate != null else 0.0
+
+func in_own_half(box: AABB, half: float) -> bool:
+	const TOLERANCE: float = 0.02
+	return half > 0.0 and box.position.z >= -half - TOLERANCE and box.end.z <= TOLERANCE
+
+func front_coverage(mesh: Mesh, window: Vector2) -> float:
+	var fronts: Array[PackedVector2Array] = []
+	for surface: int in range(mesh.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
+		for t: int in range(0, order.size() - 2, 3):
+			if normals[order[t]].z + normals[order[t + 1]].z + normals[order[t + 2]].z < 0.0:
+				fronts.append(PackedVector2Array([Vector2(points[order[t]].x, points[order[t]].y), Vector2(points[order[t + 1]].x, points[order[t + 1]].y),
+						Vector2(points[order[t + 2]].x, points[order[t + 2]].y)]))
+	var steps: int = 24
+	var hit: int = 0
+	for i: int in steps:
+		for j: int in steps:
+			var at := Vector2((i + 0.5) / steps * window.x - window.x * 0.5, (j + 0.5) / steps * window.y)
+			for tri: PackedVector2Array in fronts:
+				if Geometry2D.point_is_inside_triangle(at, tri[0], tri[1], tri[2]):
+					hit += 1
+					break
+	return float(hit) / float(steps * steps)
+
+func check_kit_fronts() -> void:
+	var window := Vector2(2.7, 3.4)
+	var open: Dictionary = WayFixture.row_between("41", 1, "42", {"kind": "none"}, true, window.x, window.y, 0.6)
+	var curtained: Dictionary = WayFixture.row_between("43", 1, "44", {"kind": "curtain", "material": "cloth", "hinge": "b"}, true, window.x, window.y, 0.6)
+	var leaf_face: float = -(0.6 + WayObject.thickness_of(curtained, "b")) * 0.5
+	var said: PackedStringArray = []
+	for pair: Array in [["worked", "elven"], ["worked", "dwarven"], ["worked", "mannish"], ["worked", "orcish"], ["worked", "orcish_hewn"], ["natural", ""]]:
+		var name: String = "%s %s" % pair
+		var wall: Mesh = CaveKit.mesh("wall", str(pair[0]), str(pair[1]))
+		var half: float = doorway_half({"family": pair[0], "kit": pair[1]})
+		check(WallKits.available(str(pair[0])) and wall != null and half > 0.0, "the %s kit's wall and doorway piece are there to cut a cover from" % name)
+		if wall == null or half <= 0.0:
+			continue
+		for row: Dictionary in [open, curtained]:
+			var span: Vector2 = WayObject.cover_span(row, "a", half)
+			var cut: ArrayMesh = WayObject.cut_to_window(wall, window, span)
+			var box: AABB = cut.get_aabb() if cut != null else AABB()
+			var share: float = front_coverage(cut, window) if cut != null else 0.0
+			var behind: bool = row == curtained
+			said.append("%s%s z %.2f..%.2f %.0f%%" % [name, " behind a curtain" if behind else "", box.position.z, box.end.z, share * 100.0])
+			check(in_own_half(box, half), "a %s kit cover lies in its face's half of the doorway piece (%.2f deep), in neither room: %s" % [name, half, box])
+			check(not behind or box.end.z <= leaf_face + 0.001, "a %s kit cover stops before the other face's curtain at %.2f: %s" % [name, leaf_face, box])
+			check(share >= 0.95, "a %s kit cover shows the wall's front to the face's own room over the whole opening: %.1f%%" % [name, share * 100.0])
+	print("kit cover depths and fronts: ", ", ".join(said))
+
+func check_both_secret() -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	for leaf: String in ["none", "slab"]:
+		var row: Dictionary = WayFixture.row_between("51", 1, "52", {"kind": leaf, "material": "stone"}, true, 1.4, 2.4, 0.6, true)
+		var boxes: Array[AABB] = []
+		for f: String in ["a", "b"]:
+			var way: WayObject = WayObject.make(row, f)
+			holder.add_child(way)
+			way.draw_state(false, false)
+			check(way.shown == WayObject.COVER and not WayFixture.pieces(way, WayObject.COVER_NODE).is_empty(), "both faces secret (%s), face %s: its cover" % [leaf, f])
+			boxes.append(bounds(way))
+		var half: float = float(row["faces"]["a"]["cover"]["reach"][0])
+		check(in_own_half(boxes[0], half) and in_own_half(boxes[1], half), "both faces secret (%s): each cover stays in its own half, in neither room: %s" % [leaf, boxes])
+		check(boxes[0].end.z <= -boxes[1].end.z + 0.001, "both faces secret (%s): the two covers meet back to back on the side line, never overlapping: a %s, b %s"
+				% [leaf, boxes[0], boxes[1]])
+	holder.free()
+
+func course_half(cover: Dictionary) -> float:
+	var laid: Dictionary = sides.course_piece(str(cover["mesh"]), float(cover["piece"]))
+	return 0.0 if laid.is_empty() else float(laid["depth"]) * 0.5
+
+func course_holder() -> Node3D:
+	var view := MapRoomView.new()
+	view.course_piece = sides.course_piece
+	root.add_child(view)
+	var holder := Node3D.new()
+	holder.name = WayObject.HOLDER
+	view.add_child(holder)
+	return holder
+
+func check_course_halves() -> void:
+	var holder: Node3D = course_holder()
+	var said: PackedStringArray = []
+	for cover: Dictionary in [{"of": "course", "kind": "drystone_wall", "mesh": "block", "piece": 0.6, "colour": "9a9486"},
+			{"of": "course", "kind": "hedgerow", "mesh": "thicket", "piece": 1.8, "colour": "3f6232"}]:
+		var half: float = course_half(cover)
+		check(half > 0.0, "the %s course's own piece is there to continue it" % cover["kind"])
+		for both: bool in [false, true]:
+			var row: Dictionary = covered_row(cover, [1.74, 1.79])
+			if both:
+				row["faces"]["b"]["cover"] = cover
+				row["faces"]["b"]["covered"] = true
+				row["faces"]["b"]["secret"] = true
+				row["faces"]["b"]["wall"] = row["faces"]["a"]["wall"]
+				row["faces"]["b"]["flanks"] = [1.74, 1.79]
+			var boxes: Array[AABB] = []
+			for f: String in (["a", "b"] if both else ["a"]):
+				var way: WayObject = WayObject.make(row, f)
+				holder.add_child(way)
+				way.draw_state(false, false)
+				boxes.append(bounds(way))
+				check(way.shown == WayObject.COVER and in_own_half(boxes[-1], half),
+						"a %s cover of face %s (both %s) lies in its own half of the course (%.2f deep), in neither room: %s" % [cover["kind"], f, both, half, boxes[-1]])
+			said.append("%s%s z %.2f..%.2f" % [cover["kind"], " both" if both else "", boxes[0].position.z, boxes[0].end.z])
+			if both:
+				check(boxes[0].end.z <= -boxes[1].end.z + 0.02 and absf(boxes[0].position.z + half) < 0.05 and absf(boxes[1].position.z + half) < 0.05,
+						"both faces of a %s covered: the two halves meet on the side line and make the course's full depth: %s" % [cover["kind"], boxes])
+	print("course cover depths: ", ", ".join(said))
+	holder.get_parent().free()
+
+func plain_boxes(node: Node) -> Array[String]:
+	var out: Array[String] = []
+	for found: Node in node.find_children("*", "MeshInstance3D", true, false):
+		if (found as MeshInstance3D).mesh is BoxMesh:
+			out.append(str(found.name))
+	return out
+
+func covered_row(cover: Dictionary, flanks: Array = []) -> Dictionary:
+	var row: Dictionary = WayFixture.row_between("21", 1, "22", {"kind": "field_gate", "material": "timber", "size": [2.95, 1.4]}, true, 2.95, 1.4, 0.6)
+	row["faces"]["a"]["cover"] = cover
+	row["faces"]["a"]["covered"] = true
+	row["faces"]["a"]["wall"] = "course:" + str(cover.get("kind", "")) if str(cover["of"]) == "course" else "kit"
+	if not flanks.is_empty():
+		row["faces"]["a"]["flanks"] = flanks
+	return row
+
+func check_covers() -> void:
+	var holder: Node3D = course_holder()
+	var drystone: Dictionary = covered_row({"of": "course", "kind": "drystone_wall", "mesh": "block", "piece": 0.6, "colour": "9a9486"}, [1.74, 1.79])
+	var way: WayObject = WayObject.make(drystone, "a")
+	holder.add_child(way)
+	way.draw_state(false, false)
+	var pieces: Array[MeshInstance3D] = WayFixture.pieces(way, WayObject.COVER_NODE)
+	var box: AABB = bounds(way)
+	check(way.shown == WayObject.COVER and pieces.size() >= 5 and pieces.all(func(p: MeshInstance3D) -> bool: return str(p.name).begins_with("CoverPiece")),
+			"a dry-stone course is continued by its own blocks across the window: %d pieces" % pieces.size())
+	check(absf(box.size.x - 2.95) < 0.05 and absf(box.end.y - 1.79) < 0.02 and box.position.y > -0.01 and in_own_half(box, course_half(drystone["faces"]["a"]["cover"])),
+			"the course's blocks span the window, as tall as the course beside it, in its own face's half of the course: %s" % box)
+	way.draw_state(false, true)
+	check(way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null, "found: the door its words name, no cover")
+	var shell: WayObject = WayObject.make(covered_row({"of": "shell"}), "a")
+	holder.add_child(shell)
+	shell.draw_state(false, false)
+	check(shell.shown == WayObject.COVER and parts(shell) == Vector2i.ZERO, "in a cave shell the shell's own rock closes the way: nothing drawn over it")
+	for wide: Array in [[2.95, 1.4], [5.5, 4.6]]:
+		var row: Dictionary = covered_row({"of": "kit", "family": "worked", "kit": "", "reach": [0.7, 0.7]})
+		for f: String in ["a", "b"]:
+			row["faces"][f]["window"]["width"] = wide[0]
+			row["faces"][f]["window"]["height"] = wide[1]
+		var kit: WayObject = WayObject.make(row, "a")
+		holder.add_child(kit)
+		kit.draw_state(false, false)
+		var walls: Array[MeshInstance3D] = WayFixture.pieces(kit, WayObject.COVER_NODE)
+		check(plain_boxes(kit).is_empty() and (walls.is_empty() != WallKits.available("worked")),
+				"a kit cover is cut from the kit's own wall where its pack is there, else nothing; never a plain block (%d pieces)" % walls.size())
+		if not walls.is_empty():
+			var window: Vector3 = kit.window_size()
+			var cut: AABB = bounds(kit)
+			check(within_window(cut, window) and cut.size.x >= window.x - 0.02 and cut.size.y >= window.y - 0.02,
+					"a kit cover fills exactly the doorway's opening %s, never wider or taller, never the whole piece: %s" % [window, cut])
+	holder.get_parent().free()
+
+func check_no_board(rows: Dictionary) -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	for key: String in rows:
+		var row: Dictionary = rows[key]
+		if str(row["drawer"]) != WayObject.DRAWER:
+			continue
+		for f: String in (row["faces"] as Dictionary):
+			var way: WayObject = WayObject.make(row, f)
+			holder.add_child(way)
+			for found: bool in [false, true]:
+				way.draw_state(false, found)
+				check(plain_boxes(way).is_empty(), "%s %s found=%s: no plain block in the window (%s)" % [key, f, found, plain_boxes(way)])
+	holder.free()

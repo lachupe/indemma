@@ -15,7 +15,6 @@ CELL = q(CELL_UNITS)
 LEVEL = q(LEVEL_HEIGHT)
 FOLK = folk.size_of("mannish")
 STOREY = q(FOLK["storey"])
-RISE = q(FOLK["rise"])
 JOIST_ZONE = LEVEL - STOREY
 
 
@@ -44,12 +43,13 @@ class Measures:
     plinth: Fraction
     header: Fraction
     lean_min_pitch: float
+    roof_pitch: float
     roof: RoofStandIn
 
 
 TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
-                        lean_min_pitch=10.0, roof=RoofStandIn(eave=q("0.8"), verge=q("0.5"), thick=q("0.3"),
+                        lean_min_pitch=10.0, roof_pitch=50.0, roof=RoofStandIn(eave=q("0.8"), verge=q("0.5"), thick=q("0.3"),
                                                               owner="roof.numbers"))
 DEFAULT_FAMILY = "timber_house"
 MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE}
@@ -57,6 +57,7 @@ M = MEASURES[DEFAULT_FAMILY]
 WALL_DEPTH, SKIN, CORNER, FLOOR_DEPTH = M.wall_depth, M.skin, M.corner, M.floor_depth
 RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = M.ridge, M.leaf, M.course, M.riser, M.tread, M.plinth, M.header
 LEAN_MIN_PITCH = M.lean_min_pitch
+ROOF_PITCH = M.roof_pitch
 ROOF_STAND_IN = M.roof
 
 
@@ -115,6 +116,9 @@ DWARVEN_PARTS = (
     Part("pier_inner", "frame", CORNER),
     Part("pier_wall", "frame", CORNER),
     Part("column", "frame", CORNER),
+    Part("column_round", "frame", CORNER),
+    Part("column_fluted", "frame", CORNER),
+    Part("column_tree", "frame", CORNER),
     Part("rock_backing", "infill", None, least=q(0), most=q(10000)),
     Part("vault_rib", "frame", None, least=q(0), most=q(10000)),
     Part("vault_block", "frame", None, least=q(0), most=q(10000)),
@@ -137,24 +141,30 @@ class Kit:
     backing: str
     end: str
     floor: str
+    tread: str
 
 
 KITS: dict[str, Kit] = {
     DEFAULT_FAMILY: Kit(("wall", "wall_half"), {"window": ("window",), "door": ("door", "gate"), "secret": ("secret_panel",)},
                         ("secret_panel",), {"outside": "post_outside", "inside": "post_inside", "tee": "post_tee",
-                                            "cross": "post_cross", "along": None, "free": None}, "backing", "plain_end", "floor"),
+                                            "cross": "post_cross", "along": None, "free": None}, "backing", "plain_end", "floor", "stair_tread"),
     "dwarven": Kit(("ashlar", "ashlar_half"), {"door": ("portal",)}, (),
                    {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
-                    "free": None}, "rock_backing", "ashlar_end", "flagstones"),
+                    "free": None}, "rock_backing", "ashlar_end", "flagstones", "stone_step"),
 }
-POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}))
+COLUMNS: dict[str, str] = {"square": "column", "round": "column_round", "fluted": "column_fluted", "tree": "column_tree"}
+POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}
+                          | set(COLUMNS.values())))
 CEILING_PARTS = ("vault_rib", "vault_block", "slab_ceiling")
 FLOOR_PARTS = tuple(sorted({kit.floor for kit in KITS.values()}))
 
 MATERIALS: dict[str, str] = {
     "ashlar": "stone", "ashlar_half": "stone", "ashlar_end": "stone", "portal": "stone", "lintel_heavy": "stone",
-    "pier_corner": "stone", "pier_inner": "stone", "pier_wall": "stone", "column": "stone", "rock_backing": "rock",
-    "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "flagstones": "stone",
+    "pier_corner": "stone", "pier_inner": "stone", "pier_wall": "stone", "column": "stone", "column_round": "stone",
+    "column_fluted": "stone", "column_tree": "stone", "column_base": "stone", "column_capital": "stone", "flute": "stone",
+    "root": "stone", "branch": "stone", "rock_backing": "rock",
+    "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "flagstones": "stone", "stone_step": "stone",
+    "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "hatch": "plank",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",

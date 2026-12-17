@@ -8,7 +8,7 @@ from tools.house_lab import parts as P
 from tools.house_lab.footprint import EPS, Room
 from tools.house_lab.wall_fit import Diagnostic
 
-NOMINAL = float(P.RISE) / (float(P.CELL) / 2)
+NOMINAL = math.tan(math.radians(P.ROOF_PITCH))
 
 
 @dataclass
@@ -199,7 +199,7 @@ class RoofBuilder:
         for side in sides:
             edge = float(r.v1 if side > 0 else r.v0)
             for a, c, kind in self.pieces(r, side):
-                end = edge + side * (self.eave if kind == "eave" else 0.0)
+                end = edge + side * (self.eave - math.sin(theta) * self.thick if kind == "eave" else 0.0)
                 key = f"roof/{r.key}/{'s' if side > 0 else 'n'}-{a:g}-{c:g}"
                 vm = (vr + end) / 2
                 ym = hr - abs(vm - vr) * tan

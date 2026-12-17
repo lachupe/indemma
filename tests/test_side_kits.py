@@ -90,6 +90,12 @@ def cave_map(kit_b=None, cave_floor=10.0):
     return rooms, edges
 
 
+def laying(**kits):
+    """wall_kits' table with `kits` added: the kits that lay a test's doorway pieces."""
+    held = wall_kits.table()
+    return mock.patch.object(wall_kits, "table", return_value=dict(held, kits=dict(held["kits"], **kits)))
+
+
 def laid(rooms, edges, ground):
     world = pw.make_world(rooms)
     world["plates"] = {}
@@ -731,24 +737,6 @@ class InAWay(unittest.TestCase):
         self.assertEqual(len([p for p in self.lay() if p.role == "kit_wall"]), 4)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-OPENING = {"width": 2.7, "height": 3.4, "shape": "arch"}       # a doorway's opening as KitFace.doorway() writes it (WayOpening, FIX.922)
-
-
-def way_map(kind="opening", door=True, piece="gate", file="dungeonkit/gate", secret=False, kit="dwarven", leaf="kit"):
-    """house_map() with a way through the field's side of the house (KitFace.annotate()'s `doorway`, S3.3 C): a door, an open way or a secret."""
-    rooms, edges = house_map(kit)
-    way = dict(edges[0], kind=kind, way_kind="door" if door else "open",
-               doorway={"piece": piece, "file": file, "family": "worked", **({"opening": dict(OPENING)} if file else {})},
-               discovery={"secret": secret}, exit_a=True, exit_b=True)
-    if door:
-        way["door"] = {"family": "", "flags": [], "secret": secret, "size": 1.0, "leaf": leaf}
-    return rooms, [way] + edges[1:]
-
-
 class Ways(unittest.TestCase):
     """A way through a kit wall on the land (S3.3 C): the kit's walls run to its gap and the doorway's piece stands in it, the room's leaf hangs
     there (the entrance's mesh); a secret's wall runs whole; a doorway that swaps its own meshes stays the room's."""
@@ -944,3 +932,154 @@ class DrawnLookGate(unittest.TestCase):
     def test_a_built_look_gate_keeps_its_name(self):
         rec = {"doorway": {"file": "look/earth/gate", "drawn": "", "piece": "gate"}}
         self.assertEqual(sk.door_mesh(rec, "1:north|2:south"), "kit:look/earth/gate")
+
+
+class DoorwayDepth(unittest.TestCase):
+    """FIX.94: a doorway's piece lies within the span of the wall of the kit that lays it (FACE_DEPTH of the wall's depth each side of the line): one that fits stands as
+    modelled; else its box's middle is moved onto the line and squeezed to the wall's whole depth only where it is still deeper, whatever side of
+    the line the model stands on (the troll gate, the dwarven ruined gate: never crushed by their larger reach). A look's gate keeps 1.0."""
+
+    WALL_BOX = ([-2.0, 0.0, -1.0], [2.0, 4.15, 0.0])
+    GATES = {"deep": (-0.7, 0.7), "thin": (-0.3, 0.3), "aside": (-0.4, 0.1), "offset": (-0.9, 0.0), "one_sided": (-2.76, 0.0),
+             "spilt": (-0.7, 1.99)}
+
+    def made_box(self, f):
+        if f == "wallkits/fix94/wall":
+            return self.WALL_BOX
+        lo, hi = self.GATES[f.split("/")[1][len("fix94"):]]
+        return [-2.2, 0.0, lo], [2.2, 4.4, hi]
+
+    def made(self, kind):
+        file = "wallkits/fix94%s/gate" % kind
+        kit = {"base": "worked", "files": {"wall": "fix94/wall", "gate": "fix94%s/gate" % kind}}
+        with mock.patch.object(sk, "box", side_effect=self.made_box), mock.patch.object(sk, "bounds", return_value=(4.4, 4.4, 0.0, 0.0)), \
+                laying(**{"fix94" + kind: kit}):
+            return self.laid(file, *self.GATES[kind])
+
+    @staticmethod
+    def laid(file, lo, hi):
+        scale = sk.table(["kit:" + file])["meshes"]["kit:" + file]["depth"]
+        shift = sk.doorway_fit(file)[1]
+        return scale, shift, (lo * scale + shift, hi * scale + shift)
+
+    def half(self):
+        return sk.FACE_DEPTH * (self.WALL_BOX[1][2] - self.WALL_BOX[0][2])
+
+    def assert_within(self, span, half, msg=""):
+        self.assertGreaterEqual(span[0], -half - 1e-3, msg)
+        self.assertLessEqual(span[1], half + 1e-3, msg)
+
+    def test_a_gate_deeper_than_its_wall_is_squeezed_to_the_walls_depth(self):
+        scale, shift, span = self.made("deep")
+        self.assert_within(span, self.half())
+        self.assertAlmostEqual(span[1] - span[0], 2.0 * self.half(), places=3)
+        self.assertEqual(shift, 0.0)
+
+    def test_a_gate_within_its_wall_is_unchanged(self):
+        for kind in ("thin", "aside"):
+            self.assertEqual(self.made(kind)[:2], (1.0, 0.0), kind)
+
+    def test_an_off_centre_gate_as_deep_as_its_wall_is_moved_onto_the_line_not_squeezed(self):
+        scale, shift, span = self.made("offset")
+        self.assertEqual(scale, 1.0)
+        self.assertAlmostEqual(span[0], -span[1], places=3)
+        self.assert_within(span, self.half())
+
+    def test_an_off_centre_deep_gate_fills_the_walls_whole_depth_on_the_line(self):
+        for kind in ("one_sided", "spilt"):
+            lo, hi = self.GATES[kind]
+            scale, shift, span = self.made(kind)
+            self.assert_within(span, self.half(), kind)
+            self.assertAlmostEqual(span[0], -self.half(), places=3, msg=kind)
+            self.assertAlmostEqual(span[1], self.half(), places=3, msg=kind)
+            self.assertGreater(scale, self.half() / max(-lo, hi), kind)
+
+    def test_a_look_gate_keeps_its_depth(self):
+        self.assertEqual(sk.table(["kit:look/earth/gate"])["meshes"]["kit:look/earth/gate"]["depth"], 1.0)
+        self.assertEqual(sk.doorway_fit("look/earth/gate"), (1.0, 0.0))
+
+    def test_every_kit_doorway_piece_stands_within_its_wall(self):
+        for file, wall in sorted(sk.doorway_walls().items()):
+            if not os.path.exists(os.path.join(HERE, "assets", file + ".glb")):
+                continue
+            lo, hi = (c[2] for c in sk.box(file))
+            half = sk.FACE_DEPTH * sk.depth_of(wall)
+            scale, shift, span = self.laid(file, lo, hi)
+            self.assert_within(span, half, file)
+            if -lo <= half and hi <= half:
+                self.assertEqual((scale, shift), (1.0, 0.0), file)
+            else:
+                self.assertAlmostEqual(span[0], -span[1], places=3, msg=file)
+
+    def test_the_laid_piece_stands_on_the_line_on_either_face(self):
+        sk.use({"edges": [], "kit_table": KIT_TABLE})
+        self.addCleanup(sk.use, {"edges": []})
+        file = "wallkits/troll/gate"
+        held = laying(troll={"base": "worked", "files": {"wall": "troll/wall", "gate": "troll/gate"}})
+        held.start()
+        self.addCleanup(held.stop)
+        lo, hi = (c[2] for c in sk.box(file))
+        scale, _, _ = self.laid(file, lo, hi)
+        for chosen in ("a", "b"):
+            with mock.patch.object(sk, "chosen_face", return_value=chosen):
+                _, result = laid(*way_map(file=file), ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+            key = "f:east|h:west"
+            g = result["geos"][key]
+            door = [p for p in result["pieces"][key] if p.role == "kit_door"][0]
+            k = 0 if math.cos(door.yaw - math.atan2(g.nx, -g.ny)) > 0 else 1
+            self.assertEqual(k, "ab".index(chosen))
+            span = sorted(door.v + (1 if k == 0 else -1) * z * scale for z in (lo, hi))
+            self.assertAlmostEqual(span[0], -span[1], places=2, msg=chosen)
+
+
+class DoorwayWallIsItsLayers(unittest.TestCase):
+    """FIX.94: the wall a doorway piece stands in is the wall of the kit, pack or look that lays it (side_kits.doorway_walls()), never one guessed
+    from the piece's folder or file name: a ruined kit's doorway, a model in a folder with no wall, takes its kit's wall, and the header's depth,
+    the laid piece's shift and its reach read that one fit."""
+
+    WALL, DOOR = "props/fix94ruin/Ruin_Wall_Run", "props/fix94ruindoor/Ruin_Doorway"
+    BOXES = {WALL: ([-2.0, 0.0, -0.5], [2.0, 4.0, 0.5]), DOOR: ([-2.2, 0.0, -0.3], [2.2, 4.4, 1.1])}
+    KIT = {"base": "worked", "files": {"wall": "../" + WALL, "gate": "../" + DOOR}}
+
+    def setUp(self):
+        for held in (laying(fix94ruined=self.KIT), mock.patch.object(sk, "box", side_effect=self.box),
+                     mock.patch.object(sk, "bounds", return_value=(4.4, 4.4, 0.0, 0.0))):
+            held.start()
+            self.addCleanup(held.stop)
+
+    def box(self, file):
+        if file not in self.BOXES:
+            raise FileNotFoundError(file)
+        return self.BOXES[file]
+
+    def test_a_ruined_kits_doorway_stands_in_its_kits_wall(self):
+        self.assertEqual(sk.doorway_walls()[self.DOOR], self.WALL)
+        scale, shift = sk.doorway_fit(self.DOOR)
+        lo, hi = (z * scale + shift for z in (self.BOXES[self.DOOR][0][2], self.BOXES[self.DOOR][1][2]))
+        self.assertAlmostEqual(lo, -0.5, places=3)
+        self.assertAlmostEqual(hi, 0.5, places=3)
+
+    def test_the_header_the_laid_piece_and_its_reach_read_one_fit(self):
+        name = sk.mesh_name(self.DOOR)
+        scale, shift = sk.doorway_fit(self.DOOR)
+        self.assertEqual(sk.table([name])["meshes"][name]["depth"], scale)
+        rec = {"doorway": {"file": self.DOOR}, "faces": {"a": {"cause": "building"}, "b": {}}}
+        self.assertEqual(sk.reach_of(rec, "1:north|2:south", "a"), [0.5, 0.5])
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+OPENING = {"width": 2.7, "height": 3.4, "shape": "arch"}       # a doorway's opening as KitFace.doorway() writes it (WayOpening, FIX.922)
+
+
+def way_map(kind="opening", door=True, piece="gate", file="dungeonkit/gate", secret=False, kit="dwarven", leaf="kit"):
+    """house_map() with a way through the field's side of the house (KitFace.annotate()'s `doorway`, S3.3 C): a door, an open way or a secret."""
+    rooms, edges = house_map(kit)
+    way = dict(edges[0], kind=kind, way_kind="door" if door else "open",
+               doorway={"piece": piece, "file": file, "family": "worked", **({"opening": dict(OPENING)} if file else {})},
+               discovery={"secret": secret}, exit_a=True, exit_b=True)
+    if door:
+        way["door"] = {"family": "", "flags": [], "secret": secret, "size": 1.0, "leaf": leaf}
+    return rooms, [way] + edges[1:]

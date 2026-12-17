@@ -89,6 +89,59 @@ the floor leaving room and the roof never lifted (FIX.1192, FIX.1194), Freeboote
 kit house in the pilot (FIX.380, FIX.1174); a rule for a decorative upper storey over a real room above; ledges out of scope.
 The block lab (stages 0-3) touches no map and can start.
 
+## User direction, 2026-12-17 (lab review)
+
+The user, on the first lab pictures:
+
+> Have you testet scaling, miniatures, squeezed in houses, storey working for walking, up/down connections (trapdoors stairs, ladders etc)
+> I also do not see the stone basement of different height - like 1/3 storey, full storey stone walls.
+>
+> Roofs look a bit too modern, shall the angle be more medieval?
+>
+> Dwarven halls - ceilings, high halls, big wide halls
+> Halls with different types of columns, holding the ceiling.
+> Colimns looking like stone trees, in moria.
+
+Lab slices that answer it, in order (mume-b3): (1) ups and downs: straight and turning stairs, ladders, trapdoors and cellar
+stairs with their floor openings, and a walking check that every room is reached through doors and stairs with headroom;
+(2) stone bases of none, plinth, a third of a storey and a full storey under timber or plaster, and half-sunk stone cellars;
+(3) the kit's own roof pitch at 50 degrees (was 27.7, from the game's storey rise), checked against upper-storey headroom;
+(4) dwarven halls one to three storeys high, a 4x3-cell wide hall, column kinds (square pier, round, fluted, stone tree with
+root flare and branching capital that carries the vault ribs), each checked for clear ways between columns. (5) a castle family, added by the user the same day:
+
+> Also castle kit? Basements, towers, higher walls of the buildings
+> Partially as models, i guess?
+
+thick ashlar walls with battlements as the wall's top part, taller storeys, round or square towers as the corner part and along
+a curtain wall, vaulted undercrofts reusing the dwarven vault parts, a keep with storeys of one and a half or two levels.
+Generated: wall bays, crenels, courses, vault bays, stairs. Models on named sockets: gatehouse portal and portcullis, tower
+caps, machicolation brackets, ornate doors, arrow-slit frames. Then one picture page of all of it, with the miniatures and
+squeezed houses.
+
+## User direction, 2026-12-17 (after the lab set: a looksmaxing study)
+
+> Ok, after done with this set, do a full looksmaxing study of bree, using the skill, likely. But please use API budget.
+>
+> I.e. the prompts and study of the bree itself should be done using API.
+>
+> I can generate images in usual chatgpt for you, give me promots to paste, i will paste the images back.
+>
+> Otherwise to the study of bree, fornost, tharbad and the city near beorns home, south of it. Small one.
+>
+> Study the roads, houses, small details. Store the results, we will nit be able to get back to it very soon.
+> Grt a few images of important houses.
+>
+> And then the main goal for you - study the actual required design of the houses.
+> Archutecture, materials, looks, height, stairs - everything.
+
+## User direction, 2026-12-17 (irregular houses)
+
+> Also, consider adding each house some irregularities, make them look a bit different. Esp. on request.
+
+Lab slice 6 (mume-b3): seeded per-house variation inside the rules (bay widths, window and door offsets, ridge sag and
+gable lean, eave overhang, chimney place, timber tint, jetty overhang), settable per house on request as named variants
+or a fixed seed; every check must pass at every setting.
+
 ## Handoff
 
 ### Slice 1 — stage 0 baseline (2026-12-16, branch feat/633-block-lab)
@@ -205,3 +258,19 @@ The block lab (stages 0-3) touches no map and can start.
 - Fixture `dwarf-hall` (town house, street `rock`, role `underground_hall`, off the town streets so it is an outer lot): a 3 x 2 cell hall (six cells joined by open sides), two free columns at the cross vertices, piers at the tee vertices on both long walls, a deep portal at the south, a lesser chamber through a stone doorway with a hinged leaf. Checks (`run_all` for rock fixtures): `rock_faults` (no roof, no exterior finish, every outer run rock-backed, columns free in one hall), `ceiling_faults` (exactly one ceiling and one floor over every walkable sample, clearance at least the tallest door, 3.3), `column_path_faults` (no column within a door width of the straight way between two doors of one hall).
 - Lab scene: `house_lab_draw.gd` colours for the rock material and the new lot role. The cutaway (roofs off) lifts the vault, the section opens the inside walls; `tests/house_lab_town_smoke.gd` checks both for `h15` and `dwarf-hall`.
 - Departures: the dwarven family's `Measures` are the timber table's (same wall depth, corner and storey); only part names, apertures, posts and the rock rules differ. The vault is blocks (ribs and a stepped crown), not a curved shell. The column-path check uses straight lines between doors, not a route search. The dwarven hall has no windows, no secret way and no stairs.
+
+### Slice 9 — ups and downs, stone bases, roof pitch (2026-12-17, branch feat/lab-ups-downs)
+
+- Climbs (`tools/house_lab/climb.py`): straight stair, quarter-turn stair with landing, ladder, trapdoor with an open hatch. Each cuts its well in the floor above; the floor over any room is joisted. `checks.climb_faults` (inside the room clear of its walls, well cut, arrival on the floor and free, even risers, headroom), `reach_faults` (every room reached through doors and climbs), `floor_cover_faults`.
+- Stone bases: `town.STONE_BASES` none, plinth, a third of a storey, a full storey; outer faces and outer posts split at the stone line into `base_course` and `quoin`. `stone_faults`, `base_closed_faults`. A raised house (`h16`) climbs to its door and shows its cellar wall.
+- Roofs at the kit's pitch of 50 degrees (`parts.ROOF_PITCH`); the eave is measured to the slab's outer edge.
+
+### Slice 10 — dwarven halls (2026-12-17, branch feat/lab-dwarven-halls)
+
+- `Room.levels` makes a room one to three storeys tall; walls, open passages, posts and the ceiling rise to `Builder.clear_top`. A room inside a tall room's height is refused (`room_inside_a_tall_room`); a tall room under a roof is refused (`tall_room_under_a_roof`), since the roof builder does not raise.
+- `Room.columns` picks the column kind for a hall's free columns: `square` (the pier), `round` (shaft, base, capital), `fluted` (shaft with eight flutes), `tree` (a stone trunk with a flared root and four branches reaching into the vault). Drawn as boxes, cylinders and frustums (`house_lab_draw.gd`).
+- A ceiling stops at the face of any wall or post that rises through it: a lower chamber beside a tall hall is cut around the hall's wall (`plan._lid`).
+- Town fixtures: `dwarf-hall` (square, one storey), `dwarf-high` (3x2, two storeys, round), `dwarf-fluted` (4x2, one storey, fluted), `dwarf-great` (4x3, three storeys, stone trees, a one-storey chamber beside it).
+- `checks.column_faults` (every column's main piece stands on its floor and reaches the ceiling it holds) was matching no column at all; it now keys on the vertex's own post. Tests `DwarvenHalls`: every kind at one to three storeys, a short column refused, the chamber ceiling, a room inside a tall hall refused, the way between neighbouring columns.
+- Review (HOLD, e1ec310448) fixed: `rock_faults` and `column_path_faults` now see every column kind, not only the square one (the great hall's stone tree stood on the way from the portal to the chamber; the chamber moved to the portal's row). Lids are cut around any wall or post whose height passes through them, whatever its storey; a room with a room above gets no rock ceiling. New refusals in `plan.hall_wrong`: `hall_of_mixed_heights`, `hall_of_mixed_columns`, `room_levels_out_of_range` (1 to 3), `unknown_column_kind`, `open_side_between_heights`, `room_beside_a_tall_room` (a room beside a tall room's upper height would give their wall two owners).
+- Departures: the vault stays ribs and stepped blocks; tree branches are straight pitched boxes, not curved. A room beside a tall room's upper storeys is refused, not built: the storey tables do not yet know a tall room fills the storeys above its base.
