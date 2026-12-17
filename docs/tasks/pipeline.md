@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 98 (159 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 97 (158 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -88,7 +88,7 @@ none
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
-## user (98) — waiting for the user's own check
+## user (97) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -128,7 +128,6 @@ none
 - [MAPEDIT.1404](../../docs/tasks/backlog/mapedits/MAPEDIT.1404.md) the cave still has some tearing. may be we should not try to connect… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1405](../../docs/tasks/backlog/mapedits/MAPEDIT.1405.md) exit west, and then another exit west in western room both do not cov… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1406](../../docs/tasks/backlog/mapedits/MAPEDIT.1406.md) huge door west. would be ok, but it doesnt even open (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1427](../../docs/tasks/backlog/mapedits/MAPEDIT.1427.md) why is this an extra room? It should be in the same space as rooms no… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1428](../../docs/tasks/backlog/mapedits/MAPEDIT.1428.md) this image on the ceiling is twisted (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1429](../../docs/tasks/backlog/mapedits/MAPEDIT.1429.md) what is this block to the west before curtain? (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1430](../../docs/tasks/backlog/mapedits/MAPEDIT.1430.md) I thought we rendered a metal stair (needs-verification, P1) — no branch — no note

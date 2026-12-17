@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1427"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,6 @@ request_id: "db85897bcb9f71d979396a66250d2467"
 requested_at: "2026-12-11T12:15:29Z"
 landed: "24d2ebd8d58d 2026-12-12"
 asked_user: "2026-12-16 24d2ebd8d58d d8b8cc0b5dc9d278 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1427 — why is this an extra room? It should be in the same space as rooms north
