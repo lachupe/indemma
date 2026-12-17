@@ -143,6 +143,7 @@ func report(shipped: Dictionary) -> void:
 	for each: Dictionary in before[0]:
 		heavy += int(ShaderWarmup.is_heavy(ShaderWarmup.need_of(each, shipped["needs"])))
 	var all: int = (shipped["drawable"] as Array).size() + (shipped["twins"] as Array).size()
-	print("warm_pick_smoke: a cold start on Minimum, unproven adapter: the load's hold compiles %d kinds (%d materials), the tail %d, a setting leaves out %d, of %d; before %d kinds (%d materials, %d heavy)" % [
+	print(("warm_pick_smoke: a cold start on Minimum, unproven adapter: the load's hold compiles %d kinds (%d materials), "
+		+ "the tail %d, a setting leaves out %d, of %d; before %d kinds (%d materials, %d heavy)") % [
 		held.size(), ShaderWarmup.materials_of(held).size(), (parts[1] as Array).size(), all - held.size() - (parts[1] as Array).size(), all,
 		(before[0] as Array).size(), ShaderWarmup.materials_of(before[0]).size(), heavy])
