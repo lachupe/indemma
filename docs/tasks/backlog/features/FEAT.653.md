@@ -1,12 +1,15 @@
 ---
 id: "FEAT.653"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Orga (mume-bf, bd5b4bb8)"
+owner: "unassigned"
 verification: {}
+landed: "b58de988e0b8 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FEAT.653 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FEAT.653 — Board messages reach one session: unique addressing, owner-only ack, broadcasts shown once
