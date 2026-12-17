@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-17 — Caras Galadhon's wall walks carry their green turf crest instead of a grey stone kerb.
+
+## 2026-12-17 — Ladders and climbs the room text names are drawn as ladders and climbs, standing free where nothing holds them.
+
+## 2026-12-17 — Cave ways on open flat land now sit in a rounded natural hill instead of a small rock; the small rock, where it stays, is bigger.
+
+## 2026-12-17 — A bake step with forked workers no longer fails when it reads a code record a worker is still writing.
+
+## 2026-12-17 — Inside walls of a miniature under a building model (the Bree gate tower, the decaying tower) no longer show from the street; they appear when you walk in.
+
+## 2026-12-17 — The walls inside the Prancing Pony and the Bree gate tower no longer stand round the building from the street; they show once you walk in.
+
 ## 2026-12-17 — The kit-folder ratchet no longer counts the generated list of placed models.
 
 ## 2026-12-17 — Rooms of an inn or house that say nothing of their floor now share the floor their building states, so the Prancing Pony's rooms no longer differ.
@@ -285,15 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-14 — Town fountains now draw the weathered carved grey stone Meshy model instead of the untextured procedural fountain, and outdoor town streets and squares gain wall-base barrels, crates, benches and carts everywhere.
 
 ## 2026-12-13 — The Prancing Pony Inn and inhabited Meshy town buildings now glow warmly through their windows and dormers at dusk and night, and Mannish town buildings gain raised stone curbs, stone plinths and half-timbered overhanging upper storeys.
-
-## 2026-12-13 — Buildings, roofs and props now show PBR roughness, specular and rain-wet sheen; town streets gain stone macro-variation, mortar moss, wall-base grime, feathered borders and reflective puddles; and Settings > Camera / #view oblique adds an Oblique 3/4 town camera framing preset.
-
-## 2026-12-13 — Towns, Blue Mountains halls, caves and camps now cast warm amber street, lantern, torch, campfire and porch pools at dusk and underground on Enhanced Forward+, inhabited buildings glow with mullioned windows at night, and carried light sources emit HDR glow and tint the player light pool.
-
-## 2026-12-13 — Graphics > Atmosphere (Enhanced) adds filmic AgX tone mapping, subtle HDR bloom, contact shadows, wet reflections, sky-tinted natural ambient and outdoor aerial depth haze on Balanced/Full presets while keeping Minimum/Laptop and Compatibility on Classic.
-
-## 2026-12-13 — Board messages now wake a waiting session: `tools/status.py wait`, a Stop hook that will not end a turn with a message unread, and refused unknown receivers.
-
-## 2026-12-13 — Things lying on a throne, in a rack or on any other fixture are listed under it and taken from it, and the loot dialog says why a take was not sent.
-
-## 2026-12-13 — A deleted or changed native library descriptor no longer makes the baked room tiles read as stale, so rooms are not produced at run time after native library work.

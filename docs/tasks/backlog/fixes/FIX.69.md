@@ -1,7 +1,7 @@
 ---
 id: "FIX.69"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.69"
@@ -198,3 +198,17 @@ Pictures:
 - <storage>/ticket-shots/2026-11-15-0955/FIX.69/110681-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/waterfront-usual-sides gone (2026-12-01); back to the open pool.
+
+## Closed (2026-12-17)
+
+Already done on main; nothing left to fix in this record.
+- The sea's level (the one open item, "Needs the next bake"): FIX.271 (done) puts every reach holding a room of the sea, and
+  the water joined to it under that level, at the one sea level (bake/land/sea_rules.py sea_reaches(), called from
+  bake/water/water_bake.py), raises the shore's land BANK_UNDER over it (sea_shore_floors()), and the bake's verify reports
+  `sea_rooms_not_at_sea` (bake/verification/checks.py), so a room of the gulf off the sea's level fails the bake.
+- The seam between a room's water and the world's sea: FIX.112 (done).
+- The sea edges: only the hand list data/overlays/sea_sides_hand.json (the user's 2026-10-04 rule), on main.
+- The 2026-11-15 verifier's red ("255 and 256 still have a continuous row of big boulders along the west shore") is the
+  look the user asked for: "255 SHOULD have a wall to the west. there are rocks" and "Yes, cliff face to the water"
+  (2026-10-04); 255 N/W, 256 W and 110681 W are `sea_cliff` in the hand list on purpose. If plain open sides are wanted
+  there instead, that is a new map edit dropping them from sea_sides_hand.json.

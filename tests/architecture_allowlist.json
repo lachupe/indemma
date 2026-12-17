@@ -700,7 +700,7 @@
 			"res://tools/found_gd/rooms/place_floor.gd": "LAND_NAMES' words compiled once at class load, as the RegEx list build() reads for each catalogue (ARCH.25): a table made from a const dictionary, not a word list of its own.",
 			"res://src/runtime/rooms/prop_arrangement.gd": "The number words' patterns, compiled once at class load (ARCH.25): one `\\\\b<number word>\\\\b ... $` pattern for each key of NUMBERS, which is data of this file, not a word list.",
 			"res://src/runtime/hud/ui_theme.gd": "The theme files as read (FEAT.493: tokens.json, metrics.json, the palettes of data/ui/themes and user://themes): read once a process on the first ask, from the main thread, then only read; reload() reads them again. HudPalette, HudStyle's static builders, the minimap and the menu ask for palettes with no context to carry them.",
-			"res://src/runtime/render/model_meshes.gd": "PERF.3 S1: the one memo of meshes made of model files, main thread only: a mesh made of a stand-in kept until its file comes, the pairs old to new for the rooms' swap."
+			"res://src/runtime/render/model_meshes.gd": "PERF.3 S1: the one memo of meshes made of model files, main thread only: a mesh made of a stand-in kept until its file comes, the pairs old to new for the rooms' swap, and the tree kit each made prefix was made under (follow())."
 		},
 		"app_untyped": {
 			"res://tools/frame_cost_probe.gd": "Its app is a Node, as perf_probe.gd's (the probe loads the scene itself). "

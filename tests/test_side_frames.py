@@ -465,18 +465,18 @@ class KitWalls(unittest.TestCase):
     def tearDown(self):
         sk.use({"edges": []})
 
-    def test_kit_walls_stand_back_to_back_in_their_frame(self):
+    def test_kit_walls_stand_one_a_slot_lined_on_the_other_face_in_their_frame(self):
         table, facts = house_frame()
         framed = laid(table, facts)
         self.assertEqual(sf.failures(framed), [])
         key = "h0r1:east|h0r2:west"
-        walls = [p for p in kit_pieces(framed)[key] if p.role == "kit_wall"]
+        walls = [p for p in kit_pieces(framed)[key] if p.role in (sk.KIT, sk.LINING)]
         by_place = {}
         for p in walls:
             by_place.setdefault((round(p.x, 3), round(p.y, 3)), []).append(p)
         self.assertEqual(len(by_place), 4)
         for pair in by_place.values():
-            self.assertEqual(len(pair), 2)
+            self.assertEqual(sorted(p.role for p in pair), sorted((sk.KIT, sk.LINING)))
             self.assertAlmostEqual(abs((pair[0].yaw - pair[1].yaw) % (2 * math.pi) - math.pi), 0.0, delta=1e-6)
             self.assertAlmostEqual(pair[0].x, (201 + 0.5) * CELL, delta=0.01)      # on the frame's own side line, between cells 201 and 202
         self.assertTrue(all(p.mesh.startswith("kit:wallkits/dwarven/") for p in walls))

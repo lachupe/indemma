@@ -1,12 +1,15 @@
 ---
 id: "FIX.1200"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "06e12cd548e0 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1200 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FIX.1200 — A pier's way down is the ladder its words name beside the deck, never a stair well hanging under it into the water
@@ -22,7 +25,7 @@ Fact and owner: the way's kind (ways drawn from words): look up with tools/facts
 
 ## Acceptance
 
-- A rule test: a vertical way whose words name a ladder is never drawn as a stair or well; a way down from a deck over water stands beside the deck.
+- A rule test: a way down from a deck over water (a bridge or a waterfront deck) is a ladder beside the deck, never a stair or well through it. (Narrowed 2026-12-17 after review: whether any ladder named in the words may still become stairs, a slope, a hole or a trapdoor under ADR 0228's free-standing fallback is the user's question in FIX.1207.)
 - 110713 shows a ladder beside the pier.
 
 ## Validation
@@ -35,9 +38,20 @@ Filed 2026-12-16 by the Stabilization session from FIX.1192's refinement. Duplic
 
 ## Handoff / resume
 
-Updated: 2026-12-16 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: find where the bake turns the named ladder into stairs ("no support") and let a deck's edge support the ladder
-Blockers / unverified: none
+Updated: 2026-12-17 CET
+Commit: see branch fix/1200-pier-ladder-1217
+Implemented: a deck is a bridge or a waterfront deck over its water, told by one rule (bake/ways/deck_ends.py deck_of(); the
+bridge-only way_columns.deck_pair() deleted, forbidden in facts way.vertical). A deck pair is never a column (placed_ways: over only
+without a deck); ground_reach.applies() and ground_plan.plan() take the deck from the caller, so a pier's way down goes the deck's way:
+deck_ends.deck_ladder() hangs a bridge's ladder over its side near the bank, a waterfront deck's (end_ladder()) past the end it runs
+out to (run_out(): the water side facing its land end, or the water side nearest a hand's bare point), foot on the water or ground.
+Record: ground way, branch "deck ladder", support kind "deck", beside_deck. ADR 0228 note added. Kept world: 1 way changes visibly (110713 down,
+stairs -> ladder beside the deck); 13452 down and 13448 up (Wooden Landing over the Glanduin, already ground ways side by side) change record bytes only (beside_deck false, beneath true in their place); <storage>/ticket-analysis-1216/ladder-1200.md.
+Validation: tests/test_ground_ways.py PierWays (synthetic pier: deck_of, applies, ladder past the pier's end on the water, the placed
+end a deck ladder, never stairs/slope/hole/trapdoor); way tests and tests/test_fact_owners.py green; quick_gate on the branch.
+Next action: the coordinator's bake; a picture of 110713 (a ladder beside the pier, no well under it).
+Blockers / unverified: no bake (workers do not bake). Open (question for the user): the general rule "a ladder-named way is never
+stairs" contradicts ADR 0228's stand_free ("with none in the room the way takes a kind that stands free: stairs where worked, a slope
+else"). In the kept world 34 words-named ladders are freed that way (22 stairs, 7 slope, 2 hole, 3 trapdoor) plus 87 climbs; left
+as ADR 0228 says until the user decides. The found tool's GDScript twin (tools/found_gd/ways/way_rules.gd) still carries the old
+bridge-only deck_pair().

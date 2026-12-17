@@ -2,10 +2,12 @@
 
 A closed side whose faces the room's own builders wall with a kit (tools/found_gd/edges/kit_face.gd, written by the edge bake as `kit_a` and `kit_b` on
 data/world/edges.json.gz, the wall kits' files as its `kit_table`) gets the kit's modules from the bake, laid as MapRoomView.build_cave_boundary()
-lays them and RoomMaterials.dress_walls() dresses them: four wall segments a side, back to back on the side's line (one carved towards each room),
-now and then the broken wall in place of one, mirrored end to end half the time, a spur of rock against a natural wall's joins (soften_seams()),
-each in one of the shades; each face built of the wall kit of the room it looks into, or of its walls' own look (timber, rough stone, earth, cloth:
-WallPieces), in that room's palette and tint; and one post at each corner of a side whose kit has one (build_end_posts()). SideDraw draws them
+lays them and RoomMaterials.dress_walls() dresses them: four wall segments a side, ONE module a slot (FIX.793 C2: one wall a stretch, two
+finishes, ADR 0403), the owner face's (owner_of()) standing in its own half of the line, and on the other face, where a room or the land looks at
+it, that face's LINING: its own piece as a veneer LINING_DEPTH deep flush on the line (role kit_lining, mesh "kit:<file>:lining", built flat by
+the game: lining_name()), never a second module; now and then the broken wall in place of one, mirrored end to end half the time, a spur of rock against a natural wall's joins
+(soften_seams()), each in one of the shades; each face finished in the wall kit of the room it looks into, or of its walls' own look (timber,
+rough stone, earth, cloth: WallPieces), in that room's palette and tint; and one post at each corner of a side whose kit has one (build_end_posts()). SideDraw draws them
 (src/runtime/world/side_draw.gd and side_kit_draw.gd) and the room's builders stand down there (SidePieces.kit_drawn()): one drawer a side.
 
   which edges   decide(): every face of the edge stands on the world's land and has kit facts, and one of them is a cave's or a building's
@@ -57,9 +59,15 @@ from bake.room_rules import wall_kits
 from bake.shared import code_ran, glb
 
 KIT = "kit_wall"
+LINING = "kit_lining"
+LINED = "lining"
+LINING_DEPTH = 0.15
+FLAT = "flat"
+LOOK_WALL_DEPTH = 0.7
 WAY_KINDS = ("opening", "drawn", "open")
 PLAIN = "kit_plain"
-ROLES = ("kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", PLAIN)
+ROLES = ("kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", PLAIN, LINING)
+TILED = (KIT, LINING, PLAIN)
 BOX = "box"
 WAY_ROLES = {"gate": "kit_door", "gate_open": "kit_door", "gate_rock": "kit_mouth"}
 ROOT = "res://assets/%s.glb"
@@ -98,7 +106,8 @@ TABLE: dict = {}
 _BOXES: dict = {}
 READ = None
 PROPS: dict = {}
-PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in bl.PIECES.values()})
+CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0)}
+PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in list(bl.PIECES.values()) + list(CRESTS.values())})
 
 
 def use(doc):
@@ -146,6 +155,21 @@ def _first_mesh_box(doc):
 
 def mesh_name(file, mirror=False):
     return "kit:%s%s" % (file, ":m" if mirror else "")
+
+
+def lining_name(file):
+    """The mesh of `file` laid as a lining, LINING_DEPTH deep whatever the model's depth: its header row's `flat` (table()) is the share of the
+    model's depth the game builds the mesh at (SideKitDraw.flattened(): its normals turned with it), drawn at depth 1.0, so the instance's pose
+    squashes nothing (a MultiMesh turns normals by the pose itself, not its inverse transpose)."""
+    return "kit:%s:%s" % (file, LINED)
+
+
+def depth_of(file):
+    """The depth across the side of module `file` at scale 1: its model's box, LOOK_WALL_DEPTH for a look's built piece."""
+    if file.startswith(LOOK):
+        return LOOK_WALL_DEPTH
+    lo, hi = box(file)
+    return max(hi[2] - lo[2], 0.01)
 
 
 def look_of(row):
@@ -321,6 +345,8 @@ def record(world, e):
             faces[k]["inner"] = True
         if f.get("battlement"):
             faces[k]["battlement"] = f["battlement"]
+        if f.get("crest") in CRESTS:
+            faces[k]["crest"] = f["crest"]
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
     for k, o in (("b", "a"), ("a", "b")):
         if k not in faces and o in faces:
@@ -394,7 +420,8 @@ def seat(pieces, ground):
     """FIX.792, the one seat of every kit piece (a wall's module, a post, a doorway, a parapet, a seam; a full room's side or a small room's, shrunk
     into the world): its base never over the support (bake/side_pieces/support.py) under its own length, read along its yaw at the footing ring's points as
     the hanging rule reads it; a piece over it is drawn down to it and as much taller (a built floor's land wanders in from its rect, a step
-    slopes under a lifted wall). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
+    slopes under a lifted wall). A lower course then ends at its slot's lifted course as tiers() ends it, TIER_SINK into the lifted one's foot
+    wherever seating drew that foot down (ADR 0403: one module a slot; under_lifted()). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
     from bake.side_pieces import piece_footing
     ps = [p for key in sorted(pieces) for p in pieces[key] if p.role.startswith("kit_")]
     if not ps:
@@ -407,7 +434,29 @@ def seat(pieces, ground):
         if p.z > low:
             p.h, p.z = p.h + p.z - float(low), round(float(low), 3)
             drawn += 1
+    for key in sorted(pieces):
+        gone = under_lifted(pieces[key])
+        if gone:
+            pieces[key] = [p for p in pieces[key] if id(p) not in gone]
     return drawn
+
+
+def under_lifted(ps):
+    """One key's pieces `ps` (seat()): each unlifted module (TILED roles) ends TIER_SINK over the lowest foot of the lifted modules at its slot (one
+    u), as tiers() lays it on the line's own floors. Returns the ids of those left no taller than TIER_SINK: the lifted course alone walls the
+    slot."""
+    feet = {}
+    for p in ps:
+        if p.role in TILED and p.lift > 0.0:
+            feet[round(p.u, 3)] = min(feet.get(round(p.u, 3), p.z), p.z)
+    gone = set()
+    for p in ps:
+        top = feet.get(round(p.u, 3)) if p.role in TILED and p.lift <= 0.0 else None
+        if top is not None and p.z + p.h > top + TIER_SINK:
+            p.h = top + TIER_SINK - p.z
+            if p.h <= TIER_SINK:
+                gone.add(id(p))
+    return gone
 
 
 def lifted_in(lows):
@@ -422,7 +471,8 @@ def tiers(lows, height, built, shared=True):
     wall stretched from the lowest ground, at most STRETCH_MOST (it reaches both floors), else a course of each room's own on its floor. Floors that
     agree (FLOOR_AGREE): one wall stretched over the drop from the lowest ground, or past STRETCH_MOST one on each built floor (the lower drawn down
     to the drop where both stand), on the higher floor where neither is built. `shared`: a wall of two rooms across the line (not a way's, nor a
-    room's alone beside land), where that rule reads both floors."""
+    room's alone beside land), where that rule reads both floors. A lower course under a lifted one ends at the higher floor (FIX.793 C2: it
+    rose a full height beside the lifted course, two slabs in one slot)."""
     lo, hi, low = lows[2], max(lows[:2]), min(lows[:2])
     rise = hi - lo
     if shared and hi - low >= sstand.FACE_STEP:
@@ -430,7 +480,7 @@ def tiers(lows, height, built, shared=True):
     if (rise + height) / height <= STRETCH_MOST:
         return [(lo, height + rise, False)]
     if shared and hi - low > sstand.FLOOR_AGREE:
-        return [(lo, height + low - lo, False), (hi - TIER_SINK, height + TIER_SINK, True)]
+        return [(lo, hi - lo, False), (hi - TIER_SINK, height + TIER_SINK, True)]
     high = 0 if lows[0] >= lows[1] else 1
     out = []
     if built[1 - high]:
@@ -440,7 +490,7 @@ def tiers(lows, height, built, shared=True):
     return out
 
 
-def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None):
+def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None, yielded=()):
     """The pieces of kit edge `rec` on side frame `g` (P: bake/side_pieces/side_pieces.py, for its Piece): Piece objects with z set. Where the whole wall would
     stand in an exit's way (`index`: side_pieces' corridors by cell, T3), the way left clear (S4 B5): another room's way that crosses the side's line
     (two rooms on one cell line, a room drawn beside a tower's stair) gets a gap in the wall there, half walls either side as a kit doorway's but no
@@ -459,11 +509,13 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     fault, never a hole in the wall: the wall stands whole and `over`, a dict, gets under "over" {the side's key: those ways' keys}
     (side_pieces' `over_ways`: T3 does not count the wall's pieces in those ways; the header lists them for the layout), and under "twin"
     the sides with no exit opened for a twin's way (the header's `twin_ways`). `apart`, a predicate of a way: a way on another storey
-    (side_small.storey_apart(): their height ranges do not meet) is no way across the side at all: no gap, no `over` listing."""
+    (side_small.storey_apart(): their height ranges do not meet) is no way across the side at all: no gap, no `over` listing. `yielded`
+    [(lo, hi)]: the stretches of the line another key owns (side_stretches.plan()): the modules tile up to each, as round a gap, so none stands
+    half over the owner's course (FIX.793 C2: a module kept by its centre outside the span reached 1.4 into 120171's wall in Bree)."""
     if rec.get("row"):
         from bake.side_pieces import side_houses
         return side_houses.lay(P, g, rec, ground, index)
-    plan = layout(P, g, rec, ground, index, shared, apart)
+    plan = layout(P, g, rec, ground, index, shared, apart, yielded)
     if plan is None:
         return []
     out, gaps, ignored = plan
@@ -476,6 +528,12 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     return out
 
 
+def tiled_roles(rec):
+    """The roles of the pieces lay() tiles round its `yielded` spans for kit edge `rec` (modules(): a wall's modules, their linings, a parapet's
+    courses): they stand as laid, any other piece yields by side_pieces.off_given()'s rule. A house row's (side_houses.lay()) tiles none."""
+    return () if rec.get("row") else TILED
+
+
 def stands(P, g, rec, ground, index=None, shared=None, apart=None):
     """Whether kit edge `rec` lays any module on side frame `g` (lay()'s answer before it lays: layout()): False where every module would stand in
     an exit's way (a way along the side, a bridge's: `kit_in_way`). The one predicate lay() and side_stretches' owners (side_pieces.owners_before():
@@ -486,7 +544,7 @@ def stands(P, g, rec, ground, index=None, shared=None, apart=None):
     return plan is not None and bool(plan[0])
 
 
-def layout(P, g, rec, ground, index=None, shared=None, apart=None):
+def layout(P, g, rec, ground, index=None, shared=None, apart=None, yielded=()):
     """(modules, gaps {way key: (at, half)}, ignored way keys) of kit edge `rec` on side frame `g` (lay()'s rule, below), or None where the wall
     cannot stand clear of the ways (lay() []). Pure: no list or dict of the caller is written."""
     ignored = set()
@@ -494,15 +552,16 @@ def layout(P, g, rec, ground, index=None, shared=None, apart=None):
     def hits_of(ps):
         return [w for w in ways_hit(P, g, ps, ground, index, apart) if w["key"] not in ignored]
 
-    out = modules(P, g, rec, ground)
+    ceded = [((lo + hi) / 2.0, (hi - lo) / 2.0) for lo, hi in yielded]
+    out = modules(P, g, rec, ground, ceded=ceded)
     hit = ways_hit(P, g, out, ground, index, apart) if index is not None and out else []
     if hit and not rec.get("doorway"):
         ignored = {w["key"] for w in hit if not w.get("bridge") and crossing(g, w) is not None and abs(w["ax"] * g.nx + w["ay"] * g.ny) >= WAY_ACROSS
                    and not (shared is not None and shared(w))}
         hit = [w for w in hit if w["key"] not in ignored]
     if hit and not rec.get("doorway") and all(not w.get("bridge") and crossing(g, w) is None for w in hit):
-        split = split_near(g, hit)
-        halved = modules(P, g, rec, ground, split=split) if split else []
+        split = split_near(g, hit, ceded)
+        halved = modules(P, g, rec, ground, split=split, ceded=ceded) if split else []
         if halved and not hits_of(halved):
             return halved, {}, ignored
     gaps: dict = {}
@@ -517,21 +576,22 @@ def layout(P, g, rec, ground, index=None, shared=None, apart=None):
             gaps[w["key"]] = (crossing(g, w), gaps.get(w["key"], (0.0, WAY_GAP / 2.0 - GAP_STEP))[1] + GAP_STEP)
         if sum(min(g.L, c + h) - max(0.0, c - h) for c, h in gaps.values()) > g.L * GAP_MOST:
             return None
-        out = modules(P, g, rec, ground, list(gaps.values()))
+        out = modules(P, g, rec, ground, list(gaps.values()), ceded=ceded)
         hit = hits_of(out)
     if hit:
         return None
     return out, gaps, ignored
 
 
-def split_near(g, ways):
-    """The wall slots (their middles along side `g`, modules()' whole walls) within reach of ways `ways` that run beside the side without crossing
-    it (lay()): each corridor's middle projected on the side, its half length and half a wall's length either way."""
+def split_near(g, ways, ceded=()):
+    """The wall slots (their middles along side `g`, modules()' whole walls, tiled round the spans `ceded` other keys own) within reach of ways
+    `ways` that run beside the side without crossing it (lay()): each corridor's middle projected on the side, its half length and half a wall's
+    length either way."""
     x1, y1 = g.xy(g.L, 0.0)
     tx, ty = (x1 - g.px) / g.L, (y1 - g.py) / g.L
     reach = [((w["cx"] - g.px) * tx + (w["cy"] - g.py) * ty, abs(w["ax"] * tx + w["ay"] * ty) * w["hl"] + abs(w["ax"] * g.nx + w["ay"] * g.ny) * w["hw"])
              for w in ways]
-    return frozenset(round(m, 3) for m, mod, w in gapped_slots(g.L) if mod == WALL and any(abs(m - u) <= r + w / 2.0 for u, r in reach))
+    return frozenset(round(m, 3) for m, mod, w in gapped_slots(g.L, ceded) if mod == WALL and any(abs(m - u) <= r + w / 2.0 for u, r in reach))
 
 
 def crossing(g, w):
@@ -587,6 +647,7 @@ def ways_hit(P, g, ps, ground, index, apart=None):
         return []
     x1, y1 = g.xy(g.L, 0.0)
     xs, ys = [p.x for p in ps] + [g.px, x1], [p.y for p in ps] + [g.py, y1]
+    ps = [p for p in ps if p.role != LINING]
     blocking = [p for p in ps if p.role not in way_clear.NONBLOCK_ROLES]
     out = []
     for w in P.corridors_near(index, min(xs), min(ys), max(xs), max(ys)):
@@ -615,8 +676,8 @@ def solid_under_rock(row, file, under_rock):
 
 def whole_file(file):
     """FIX.793 S1: whether `file` (under assets/, no extension) is a wall kit's WHOLE wall (the kit table's `whole` pieces, KitFace.table() from
-    WallKitRule.whole_file(): a model carved all round, the desolation models' ruined runs), laid once a slot at its full depth, never a face's
-    panel laid back to back with the other face's (An Old Barn 15929 west stood two ruin runs at each slot, each mirrored at random)."""
+    WallKitRule.whole_file(): a model carved all round, the desolation models' ruined runs): finished on both faces, it owns its slot at its
+    full depth and takes no lining (owner_of(), modules())."""
     return any(file == wall_kits.kit_file((row.get("files") or {}).get(piece, "")) for row in TABLE.values() for piece in row.get("whole") or ())
 
 
@@ -662,10 +723,20 @@ def own_module(family, module, face, key, side):
     raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
 
 
-def modules(P, g, rec, ground, gaps=(), split=frozenset()):
+def owner_of(chosen, rec):
+    """The face (a modules() choice (k, face, rng, module, file)) whose module stands in a slot: a whole file's, else the face the way's piece is
+    built for (chosen_face()), else the one there is."""
+    whole = [c for c in chosen if whole_file(c[4])]
+    if whole:
+        return whole[0]
+    return next((c for c in chosen if c[1] == chosen_face(rec)), chosen[0])
+
+
+def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     """The modules of kit edge `rec` (lay()); `gaps` [(centre, half width)]: other rooms' ways the wall leaves clear (gapped_slots()); `split` the
-    middles of the whole walls laid as two half walls instead (split_near()). A way's doorway with gaps beside it: its gap at the middle is one of
-    them, the wall tiled round all (lay())."""
+    middles of the whole walls laid as two half walls instead (split_near()); `ceded` [(centre, half width)]: the spans of the side other keys own
+    (side_stretches.plan()), the wall tiled up to them, split or not. A way's doorway with gaps beside it: its gap at the middle is one of them, the
+    wall tiled round all (lay())."""
     fam, hewn = rec["family"], bool(rec.get("hewn"))
     natural = fam == "natural" and not hewn
     faces = rec["faces"]
@@ -677,8 +748,8 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
     way = rec.get("doorway")
     low = float(rec.get("low") or 0.0)
     if low and not way:
-        return parapet(P, g, fam, faces, looks[0], face_yaw, low, ground, gaps)
-    slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way else []) + list(gaps))
+        return parapet(P, g, fam, faces, looks[0], face_yaw, low, ground, list(gaps) + list(ceded))
+    slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way else []) + list(gaps) + list(ceded))
     if split and not way and not gaps:
         slots = [x for u, mod, w in slots for x in ([(u - w / 4.0, HALF, w / 2.0), (u + w / 4.0, HALF, w / 2.0)] if round(u, 3) in split else [(u, mod, w)])]
     for i, (u, slot, along) in enumerate(slots):
@@ -691,33 +762,46 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
             rng = random.Random(sc.seed_of(g.key, face, i))
             module = DETAIL if slot == WALL and not (hewn and fam == "natural") and rng.random() < DETAIL_SHARE else slot
             chosen.append((k, face, rng, module, file_of(fam, module, faces[face], g.key, face, i)))
-        whole = [c for c in chosen if whole_file(c[4])]
-        for k, face, rng, module, file in (whole[:1] or chosen):
-            width, height = bounds(file)[:2]
-            fit = along / (SEGMENT if slot == WALL else GAP_STEP)
-            stretch = rng.uniform(1.03, 1.07) if natural else 1.02
-            mirror = rng.random() < 0.5 and not whole_file(file)
-            rise = rng.uniform(1.0, 1.08) if natural and module == WALL else 1.0
-            lean = rng.uniform(-0.025, 0.025) if natural else 0.0
-            shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
-            for foot, tall, lifted in tiers(lows, height * rise, built, two_rooms):
-                tall = max(tall, MODULES["%s/%s" % (wall_kits.packs()[fam], WALL)][1] * rise + TIER_SINK) if lifted else tall
-                out.append(piece(P, g, mesh_name(file, mirror), "kit_wall", u, lifted_in(lows) if lifted else 0.0, width * stretch * fit, tall,
-                                 face_yaw + k * math.pi + lean, looks[k], shade, foot, lifted))
+        if not chosen:
+            continue
+        own = owner_of(chosen, rec)
+        k, face, rng, module, file = own
+        lining = [] if whole_file(file) else [c for c in chosen if c is not own]
+        width, height = bounds(file)[:2]
+        fit = along / (SEGMENT if slot == WALL else GAP_STEP)
+        stretch = rng.uniform(1.03, 1.07) if natural else 1.02
+        mirror = rng.random() < 0.5 and not whole_file(file)
+        rise = rng.uniform(1.0, 1.08) if natural and module == WALL else 1.0
+        lean = rng.uniform(-0.025, 0.025) if natural else 0.0
+        shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
+        for foot, tall, lifted in tiers(lows, height * rise, built, two_rooms):
+            tall = max(tall, MODULES["%s/%s" % (wall_kits.packs()[fam], WALL)][1] * rise + TIER_SINK) if lifted else tall
+            v = lifted_in(lows) if lifted else 0.0
+            out.append(piece(P, g, mesh_name(file, mirror), KIT, u, v, width * stretch * fit, tall, face_yaw + k * math.pi + lean, looks[k], shade,
+                             foot, lifted))
+            for lk, _, lrng, _, lfile in lining:
+                out.append(piece(P, g, lining_name(lfile), LINING, u, v, width * stretch * fit, tall, face_yaw + lk * math.pi + lean, looks[lk],
+                                 lrng.randrange(SHADES) if natural else 1 + lrng.randrange(3), foot, lifted))
     if door_mesh(rec, g.key):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw))
-    if natural and not tiered and not way and not gaps:
+    if natural and not tiered and not way and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if not faces[k].get("rock_behind")])
     return out
 
 
 def parapet(P, g, fam, faces, look, yaw, low, ground, gaps=()):
-    """FIX.441: a wall top's parapet / an earth crest (`low` over the floor, KitFace.PARAPET_LOW / CREST_LOW): ONE plain course of the family's wall stone
+    """FIX.441: a wall top's parapet (`low` over the floor, KitFace.PARAPET_LOW): ONE plain course of the family's wall stone
     ("kit:<file>:box", role kit_plain, as side_frames.plank_pieces() lays), standing on the higher floor, never a room-high module; the spans
     other rooms' ways cross (`gaps` [(centre, half width)]) left clear. A battlement room's outer side (face a's `battlement` run, FEAT.322,
-    bake/side_pieces/battlements.py) is its merlon run instead: run()."""
+    bake/side_pieces/battlements.py) is its merlon run instead, an earth wall top's (a face's `crest`, KitFace.EARTH_CREST, FIX.212) its turf
+    crest: run()."""
     if faces["a"].get("battlement") == bl.RUN:
-        return run(P, g, faces["a"], look, yaw, ground, gaps)
+        file, high, _ = bl.piece_of(faces["a"].get("kit"), False)
+        return run(P, g, file, min(high, bl.MOST), look, yaw, ground, gaps, "battlement")
+    crest = next((f["crest"] for f in faces.values() if f.get("crest")), "")
+    if crest:
+        file, high, _ = CRESTS[crest]
+        return run(P, g, file, high, look, yaw, ground, gaps, "crest")
     mesh = mesh_name(file_of(fam, WALL, faces["a"], g.key, "a", 0)) + ":box"
     out = []
     for lo, hi in spans_of(g, gaps):
@@ -738,11 +822,10 @@ def spans_of(g, gaps):
     return spans
 
 
-def run(P, g, face, look, yaw, ground, gaps=()):
-    """FEAT.322: a battlement room's outer side, the merlon run of its look (bake/side_pieces/battlements.py piece_of(): an installed model, drawn in its own
-    colours at its own size, PROPS) laid corner to corner in modules of about the model's length, each stretch the ways leave filled whole,
-    standing on the walk's floor (the higher floor over a drop), never over battlements.MOST."""
-    file, high, _ = bl.piece_of(face.get("kit"), False)
+def run(P, g, file, high, look, yaw, ground, gaps, seed):
+    """FEAT.322: a battlement room's outer side, the merlon run of its look (bake/side_pieces/battlements.py piece_of()), or an earth wall top's turf
+    crest (CRESTS, FIX.212): an installed model, drawn in its own colours, `high` tall (PROPS), laid corner to corner in modules of about the
+    model's length, each stretch the ways leave filled whole, standing on the walk's floor (the higher floor over a drop)."""
     file = wall_kits.kit_file(file)
     length = bounds(file)[0]
     out = []
@@ -752,8 +835,8 @@ def run(P, g, face, look, yaw, ground, gaps=()):
         for i in range(n):
             u = lo + step * (i + 0.5)
             lows = ground_sides(g, ground, u, step / 2.0)
-            mirror = random.Random(sc.seed_of(g.key, "battlement", i)).random() < 0.5
-            out.append(piece(P, g, mesh_name(file), KIT, u, 0.0, step, min(high, bl.MOST), yaw + (math.pi if mirror else 0.0), look, 1,
+            mirror = random.Random(sc.seed_of(g.key, seed, i)).random() < 0.5
+            out.append(piece(P, g, mesh_name(file), KIT, u, 0.0, step, high, yaw + (math.pi if mirror else 0.0), look, 1,
                              max(lows[:2]) - PARAPET_SINK, True))
     return out
 
@@ -915,6 +998,15 @@ def table(kit_meshes):
     meshes = {}
     for name in kit_meshes:
         file, _, mirror = name[4:].partition(":")
+        if mirror == LINED:
+            width, height = bounds(file)[:2]
+            meshes[name] = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": width, "height": height, "depth": 1.0, "mirror": False,
+                            FLAT: round(LINING_DEPTH / depth_of(file), 4)}
+            if file.startswith(LOOK):
+                meshes[name]["look"], meshes[name]["piece"] = file.split("/")[1:3]
+            if own_of(file):
+                meshes[name]["own"] = own_of(file)
+            continue
         if mirror == BOX:
             from bake.side_pieces import side_frames as sf
             meshes[name] = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": 1.0, "height": 1.0, "depth": sf.PLANK_WALL[0], "mirror": False,

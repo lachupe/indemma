@@ -1,5 +1,5 @@
 # 0228 — A climbed way stands against something; a bridge's way down is a ladder beside the deck
-Status: accepted
+Status: accepted (its free-standing fallback superseded by 0408)
 Date: 2026-12-03   Decided by: the user (the bridge rule 2026-11-30, FEAT.272 S4; the support rule 2026-12-02, FIX.795)
 Tags: ways, bridges, layout, bake
 
@@ -58,3 +58,14 @@ extends to tree decks (106703 Creaking Boughs drew a rock scree slope from the w
 
 So a way down from a room up a tree is a ladder or a rope beside its deck, never a walked slope or flight from the words of the room below
 (FIX.879).
+
+## Applied to waterfront decks, 2026-12-17 (FIX.1200)
+The user, about the pier 110713, whose way down the bake had freed to stairs through its deck:
+
+> this concrete squarew block as exit down is strange here. ladder would be better
+
+A waterfront's deck over its water (a pier, a dock: the way's kind from `deck_over_water`) is a deck under this ADR's bridge rule.
+Its way down is a ladder hung beside the deck, never a column through it. Unlike a bridge, a pier has no bank at its ends, so the
+ladder hangs past the end it runs out to: the water side facing its land end, or the water side nearest a hand's bare point. Its
+foot rests on the water's surface, or on the ground where that stands higher. The deck's width does not move it. One deck rule
+tells both kinds of deck (bake/ways/deck_ends.py deck_of()). Decided by the FIX.1200 worker under this ADR.

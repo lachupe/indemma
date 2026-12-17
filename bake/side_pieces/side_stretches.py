@@ -27,7 +27,7 @@ from bake.shared.grid import CELL_UNITS as CELL
 
 EPS = 1e-6
 WAY_ROLES = frozenset(("frame", "lintel", "ford", "mouth", "kit_door", "kit_mouth"))
-KIT_ROLES = frozenset(("kit_wall", "kit_seam", "kit_post"))
+KIT_ROLES = frozenset(("kit_wall", "kit_seam", "kit_post", "kit_lining"))
 SHARE_SLACK = 0.05
 HELD = "stretch"
 LEAST = 1.0 / CELL
@@ -199,6 +199,45 @@ def owners(rooms, by_key, pieces, together=lambda a, b: True, joined=None):
                 else:
                     kept.append(k)
     return {k: merged(v) for k, v in ceded.items()}
+
+
+SLOT_ACROSS = 0.5
+SLOT_SHARE = 1.0 / 3.0
+SLOT_STACK = 0.4
+SLOT_PARALLEL = 0.1
+SLOT_CELL = 4.0
+
+
+def slot_doubles(by_key, pieces, together=lambda a, b: True):
+    """T10's slot assert (FIX.793 C2: one module a slot, the other face a lining): {key: [(x, y)]}: the places where two structural modules (role
+    kit_wall) stand at one slot of a line, of one key or of two keys drawn together (`together`, owners()'s rule; a key with no edge in `by_key`
+    pairs with itself only). One slot: parallel, their places within SLOT_ACROSS across the line, overlapping along it by more than SLOT_SHARE of
+    the shorter, and their height ranges overlapping by more than SLOT_STACK (a lifted tier sinks into the one below by less)."""
+    import math
+    walls = [(key, p) for key in sorted(pieces) for p in pieces[key] or () if p.role == "kit_wall"]
+    grid = {}
+    for i, (_, p) in enumerate(walls):
+        grid.setdefault((math.floor(p.x / SLOT_CELL), math.floor(p.y / SLOT_CELL)), []).append(i)
+    out = {}
+    for i, (key, p) in enumerate(walls):
+        cx, cy = math.floor(p.x / SLOT_CELL), math.floor(p.y / SLOT_CELL)
+        ax, ay = math.cos(p.yaw), math.sin(p.yaw)
+        for j in sorted(j for dx in (-1, 0, 1) for dy in (-1, 0, 1) for j in grid.get((cx + dx, cy + dy), ()) if j > i):
+            other, q = walls[j]
+            if other != key and not (key in by_key and other in by_key and together(by_key[key], by_key[other])):
+                continue
+            if abs(math.sin(q.yaw - p.yaw)) > SLOT_PARALLEL:
+                continue
+            dx, dy = q.x - p.x, q.y - p.y
+            if abs(-dx * ay + dy * ax) > SLOT_ACROSS:
+                continue
+            if p.ar + q.ar - abs(dx * ax + dy * ay) <= 2.0 * min(p.ar, q.ar) * SLOT_SHARE:
+                continue
+            if min(p.z + p.h, q.z + q.h) - max(p.z, q.z) <= SLOT_STACK:
+                continue
+            for k in {key, other}:
+                out.setdefault(k, []).append((round(p.x, 2), round(p.y, 2)))
+    return out
 
 
 def islands(axis, ps, lo, hi, furniture=False):
