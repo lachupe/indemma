@@ -227,7 +227,7 @@ class DwarvenHall(unittest.TestCase):
         self.assertTrue([p for p in doc["placements"] if p["part"] == "open_passage" and p["role"] == "frame"])
 
     def test_the_family_names_its_own_parts(self):
-        own = set(P.FAMILY_PARTS["dwarven"]) | {"floor", "door_leaf", "threshold", "furnishing"}
+        own = set(P.FAMILY_PARTS["dwarven"]) | {P.KITS["dwarven"].floor, "door_leaf", "threshold", "furnishing"}
         self.assertEqual({p["part"] for p in self.doc["placements"]} - own, set())
         self.assertEqual(self.doc["inputs"]["family"], "dwarven")
         shallow = fit_run("s", 16, [], family="dwarven")
@@ -275,8 +275,13 @@ class DwarvenHall(unittest.TestCase):
         self.assertTrue(any("not free in one hall" in f for f in checks.rock_faults(doc)))
 
     def test_one_hall_has_one_floor_and_one_ceiling(self):
-        floors = [p for p in self.doc["placements"] if p["part"] == "floor"]
+        floors = [p for p in self.doc["placements"] if p["part"] in P.FLOOR_PARTS]
         self.assertEqual(sorted(p["key"] for p in floors), ["floor/dh-chamber", "floor/great-hall"])
+
+    def test_a_hall_lays_stone_floors_and_a_timber_house_boards(self):
+        hall = {P.material(p["part"]) for p in self.doc["placements"] if p["key"].startswith("floor/")}
+        house = {P.material(p["part"]) for p in plan.build(town.fixtures()["h15"], 0)["placements"] if p["key"].startswith("floor/")}
+        self.assertEqual((hall, house), ({"stone"}, {"boards"}))
         self.assertEqual(checks.ceiling_faults(self.doc), [])
         self.assertTrue({"vault_rib", "vault_block", "slab_ceiling"} <= {p["part"] for p in self.doc["placements"]})
 
