@@ -1,4 +1,5 @@
-"""The land stage's reads of Arda: the blend of the rooms' heights into the heightmap (blend, clear_footprint_classes) and the hand's coast (wander, carve_coast).
+"""The land stage's reads of Arda: the blend of the rooms' heights into the heightmap (blend, clear_footprint_classes), the coast standing
+back from the dry rooms (stand_back) and the hand's coast (wander, carve_coast).
 
 Moved verbatim out of bake/land/arda.py (BAKE.21), which holds the read kernels (what the Arda cache is keyed by) alone: tuning the
 coast carve no longer invalidates the warp."""
@@ -6,8 +7,14 @@ from __future__ import annotations
 
 import math
 
+from PIL import Image
+
+from bake.inputs.rect_points import rect_of
+from bake.land.sea import sea_mask
 from bake.shared.common import WATERY
-from bake.shared.grid import cell_texels, east_cells, north_cells
+from bake.shared.grid import cell_texels, east_cells, north_cells, rect_texels
+
+STAND_BACK = {"radius": 0.45, "wander": 0.25, "soft": 0.3}
 
 
 def blend(prior, rooms_height, width, height, rings, keep=0.7, near=0, near_keep=1.0):
@@ -178,3 +185,71 @@ def carve_coast(entries, rooms, box, texels, masks, ground, surface, laid, prote
                        "to": [round(sx, 2), round(sy, 2)], "way_cells": round(length, 2), "carved_texels": carved,
                        "evidence": entry.get("evidence", "")})
     return report
+
+
+def keeps_water(room_id, room, floors):
+    """Whether a room of the world keeps the water under it: a room of water, a deck over the water (`deck_front`, the client's
+    MapPresentation.waterfront_deck(): pier, jetty, dock, landing, vessel or wharf) or one of the settle's floors (`floors`: its bridges and
+    decks, settle_rows.solve_part())."""
+    return room["terrain"] in WATERY or bool(room.get("deck_front")) or room_id in floors
+
+
+def stand_back(rooms, left_out, floors, box, texels, masks, surface, laid, options=None):
+    """The coast stands back from every dry room of the world (FIX.673, ADR 0414): no texel of the sea is left inside the rectangle of a
+    room on storey 0 that keeps no water (keeps_water()), and round a room the sea stood in the land reaches out into the sea by `radius`
+    cells, its outline wandering by `wander` cells (wander()) and soft over `soft`, so that a strip of rooms Arda's sea covered becomes a
+    shore, never a row of squares; a room whose rectangle the sea left alone keeps its shore as it is. The sea is the classes' water joined to the box's edge (bake/land/sea.py sea_mask()); a lake or a river is not touched. The
+    rectangles of the rooms that keep their water are never filled, a place's own (`left_out`) too: the water stays under a deck, a bridge
+    and a room of water, and a shore meets them on their sides (a cave mouth set into a place's room of water keeps the water before
+    its side: bake1217z, 104383:south|104402:north). A room left out never stands the coast back itself. The land not laid by a room rises toward the room's own level by the same weight. Returns
+    {"rooms", "texels", "raised"}: the rooms the sea stood in, the texels of the sea taken back and the texels raised."""
+    options = dict(STAND_BACK, **(options or {}))
+    radius, wobble, soft = options["radius"], options["wander"], options["soft"]
+    width, rows = masks[2].size
+    sea = sea_mask(Image.merge("RGBA", masks).tobytes(), width, rows)
+    water = masks[2].load()
+    held, dry = set(), []
+    for room_id, room in rooms.items():
+        if room["z"] != 0:
+            continue
+        if keeps_water(room_id, room, floors):
+            held.update(rect_texels(rect_of(room), box, texels))
+        elif room_id not in left_out:
+            dry.append(room)
+    reach = radius + wobble + soft
+    weight, level = {}, {}
+    touched = 0
+    for room in dry:
+        west, south, w, h = rect_of(room)[:4]
+        own = set(rect_texels((west, south, w, h), box, texels))
+        near = rect_texels((west - reach, south - reach, w + 2 * reach, h + 2 * reach), box, texels)
+        wet = [(i, j) for i, j in near if sea[j * width + i]]
+        if not any(texel in own for texel in wet):
+            continue
+        touched += 1
+        inside = [j * width + i for i, j in own if 0 <= i < width and 0 <= j < rows]
+        floor = sum(surface[index] for index in inside) / len(inside) if inside else 0.0
+        for i, j in wet:
+            if (i, j) in own:
+                share = 1.0
+            elif (i, j) in held:
+                continue
+            else:
+                mx, my = east_cells(box, i, texels), north_cells(box, j, texels)
+                dx = max(west - mx, 0.0, mx - (west + w))
+                dy = max(south - my, 0.0, my - (south + h))
+                share = max(0.0, min(1.0, (radius + wobble * wander(mx, my) - math.hypot(dx, dy)) / soft + 0.5))
+            if share > weight.get((i, j), 0.0):
+                weight[(i, j)], level[(i, j)] = share, floor
+    cleared = raised = 0
+    for (i, j), share in weight.items():
+        if share <= 0.0:
+            continue
+        old = water[i, j]
+        water[i, j] = int(round(old * (1.0 - share)))
+        cleared += 1 if water[i, j] != old else 0
+        index = j * width + i
+        if index not in laid and surface[index] < level[(i, j)]:
+            surface[index] = surface[index] + (level[(i, j)] - surface[index]) * share
+            raised += 1
+    return {"rooms": touched, "texels": cleared, "raised": raised}
