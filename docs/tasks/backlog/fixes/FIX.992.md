@@ -1,7 +1,7 @@
 ---
 id: "FIX.992"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -50,12 +50,19 @@ the faulty composition with the normal streaming charge is the missing case.
 
 ## Handoff / resume
 
-Updated: 2026-12-07 Europe/Berlin
-Commit: evidence only, main studied at 151fe3ff5b
-Implemented: nothing; confirmed defect recorded
-Validation: headless production-API probe passed; raw evidence under `<storage>/perf/render-proof-1207/`
-Next action: correct complete-interval budget accounting without double-counting attribution
-Blockers / unverified: corrected tour results and the remaining indivisible-work cost are not measured
+Updated: 2026-12-17
+Commit: 9d39246a4ff6af46cc73b55a8e4da73fa040c363, d74f55ee1fd8777f112fe0c4e6978cc867d44465 (both on main)
+Implemented: the complete streaming interval charges its cap once, whatever named scopes it holds
+Validation: tests/frame_budget_smoke.gd check_stretch (fast tier)
+Next action: the verifier proves it by test (tools/verify_tickets.py prove, tests/frame_budget_smoke.gd); no picture needed
+Blockers / unverified: the 15 ms goal itself (indivisible rooms and chunks) is outside this ticket
+
+## Old bugs check 2026-12-17
+
+Checked against origin/main: 9d39246a4f and d74f55ee1f changed the budget accounting this ticket names, and
+tests/frame_budget_smoke.gd check_stretch holds each acceptance line through the production streaming charge (a
+named scope and none spend the same cap; nested scopes charge the interval once with exclusive attribution and forced
+work kept; later ordinary work sees no time once the cap is spent). Fixed by code and test; no picture needed. The record has a verification route, so it waits for the verifier's test proof.
 
 ## Branch notes 2026-12-16 (branch cleanup)
 

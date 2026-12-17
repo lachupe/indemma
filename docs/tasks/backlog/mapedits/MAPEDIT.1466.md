@@ -1,0 +1,132 @@
+---
+id: "MAPEDIT.1466"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "0ccc4c3e9ce3179c18badec7b2e08609"
+requested_at: "2026-12-17T21:45:26Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+follows: "MAPEDIT.1302"
+---
+
+# MAPEDIT.1466 — This doesn't really work. This likely has to be an actual full ruined cottage, built using new kit
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "9188",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "9188"
+  },
+  "created_at": "2026-12-17T21:45:26Z",
+  "description": "This doesn't really work. This likely has to be an actual full ruined cottage, built using new kit",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 266526,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 346.6,
+      "looking_down_degrees": 28.7,
+      "position": [
+        7220.21,
+        21.75,
+        343.5
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "0ccc4c3e9ce3179c18badec7b2e08609",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          477,
+          -55
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          477,
+          -55,
+          2.17900824546814
+        ]
+      },
+      "key": "mume:13285196",
+      "map_id": "9188",
+      "mmapper_cell": [
+        477,
+        -55,
+        0
+      ],
+      "name": "Ruined Cottage"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-17T21:45:34.723Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks north, slightly west (heading 346.6°), tilted down about 29° from a height of roughly 22 units. The viewed room is 9188 "Ruined Cottage", and the player's figure stands on its near (south-west) edge.
+
+**What is drawn:**
+- **Ground:** Pale olive-green grass with dense tufts covers the whole area. Under the ruin the ground is a lighter sandy-beige flat patch.
+- **Ruin:** Four upright posts or pillars mark the corners of a rectangular footprint. The left-near and right-near posts are solid grey. The far (north) posts are faint, translucent brown. Semi-transparent brown wall segments run along the north and north-west, and a larger faded brown outline curves further north and east.
+- **Floor:** Flat grey slabs lie inside the footprint, near the middle-left.
+- **Figure:** A brown hooded figure stands at the near-left corner, with a cyan selection ring at its feet.
+- **Props:** A large tan-and-grey boulder and a stacked stone block sit to the far left. A low stone wall fragment and dark dead shrubs lie bottom-left. A mossy rock pile with olive shrubs lies bottom-right.
+- **Labels:** None visible.
+
+**What looks wrong against the request:** The request says this "doesn't really work" and should be "an actual full ruined cottage, built using new kit." The room currently reads as a bare set of posts with faded, partial walls, not a cottage. There is no roof, no closed walls on the south and east sides, and no doorway. The walls that exist are ghosted and do not form an enclosed building.
+
+**Also seen:**
+- The translucent north walls look like floating or placeholder geometry, and they overlap the posts.
+- The grey floor slabs seem to sit loose rather than belonging to a structure.
+- The area around the ruin is open grass with no boundary.
+
+**Likely target:** Room 9188 "Ruined Cottage" (map id 9188). I am fairly confident (high), because it is both the current and viewed room and the request names a ruined cottage.
+
+_Read at intake on 2026-12-17 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1466.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1409"
 kind: "mapedit"
-status: "needs-verification"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,7 @@ request_id: "5d13d43e5e7eedd89ae0728e8566c0d3"
 requested_at: "2026-12-08T21:58:09Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 8c7bcbb3e6462d72 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
+superseded_by: "MAPEDIT.1460"
 ---
 
 # MAPEDIT.1409 — this concrete squarew block as exit down is strange here. ladder would be better
@@ -134,3 +134,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1409.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-17 by MAPEDIT.1460
+
+A fresh request on the same room (MAPEDIT.1460, 2026-12-17) carries its ask; the page shows the new one only (FIX.791 step 6).
