@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 106 (167 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 98 (159 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -88,7 +88,7 @@ none
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
-## user (106) — waiting for the user's own check
+## user (98) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -119,7 +119,6 @@ none
 - [MAPEDIT.1383](../../docs/tasks/backlog/mapedits/MAPEDIT.1383.md) and what is this set of walls? Thick, double. whitish (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1386](../../docs/tasks/backlog/mapedits/MAPEDIT.1386.md) THis room below got to have walls (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1389](../../docs/tasks/backlog/mapedits/MAPEDIT.1389.md) same story, broken exit out. Also does not move on open exit (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1390](../../docs/tasks/backlog/mapedits/MAPEDIT.1390.md) again, broken ground under the huts. This time in an instance (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1391](../../docs/tasks/backlog/mapedits/MAPEDIT.1391.md) Again, double room. sqaure slab instead or "rootdoor". dopes not open… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1393](../../docs/tasks/backlog/mapedits/MAPEDIT.1393.md) The kits are mixed here as well. one wall is white, the other gray (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1394](../../docs/tasks/backlog/mapedits/MAPEDIT.1394.md) i am swimming in concrete or rather road! But i am on a river! (needs-verification, P1) — no branch — no note
@@ -129,13 +128,6 @@ none
 - [MAPEDIT.1404](../../docs/tasks/backlog/mapedits/MAPEDIT.1404.md) the cave still has some tearing. may be we should not try to connect… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1405](../../docs/tasks/backlog/mapedits/MAPEDIT.1405.md) exit west, and then another exit west in western room both do not cov… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1406](../../docs/tasks/backlog/mapedits/MAPEDIT.1406.md) huge door west. would be ok, but it doesnt even open (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1409](../../docs/tasks/backlog/mapedits/MAPEDIT.1409.md) this concrete squarew block as exit down is strange here. ladder woul… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1410](../../docs/tasks/backlog/mapedits/MAPEDIT.1410.md) wtf is this quare block again? The door is stickywebs (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1412](../../docs/tasks/backlog/mapedits/MAPEDIT.1412.md) when i stand in this room the door W N is drawn, see the screenshot a… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1413](../../docs/tasks/backlog/mapedits/MAPEDIT.1413.md) but when i move west, the door disappears (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1414](../../docs/tasks/backlog/mapedits/MAPEDIT.1414.md) please, remove this entrance icon. It is ugly (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1415](../../docs/tasks/backlog/mapedits/MAPEDIT.1415.md) i guess we need ambient for the normal river, right now a sea ambient… (needs-verification, P1) — fix/sea-on-rivers — no note
-- [MAPEDIT.1417](../../docs/tasks/backlog/mapedits/MAPEDIT.1417.md) exit out of the cave is full solid, there should be opening out (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1427](../../docs/tasks/backlog/mapedits/MAPEDIT.1427.md) why is this an extra room? It should be in the same space as rooms no… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1428](../../docs/tasks/backlog/mapedits/MAPEDIT.1428.md) this image on the ceiling is twisted (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1429](../../docs/tasks/backlog/mapedits/MAPEDIT.1429.md) what is this block to the west before curtain? (needs-verification, P1) — no branch — no note
