@@ -73,8 +73,8 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 - [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
 - [FIX.798](docs/tasks/backlog/fixes/FIX.798.md) Land and growth follow the room's words: every read land word is an ask the bake meets or lists (ro… (open, P1)
-- [FIX.821](docs/tasks/backlog/fixes/FIX.821.md) The game takes 13.9 GB at the character select (no rooms cached), swapping a 30 GB machine (open, P1)
+- [FIX.903](docs/tasks/backlog/fixes/FIX.903.md) Tree ways drawn as miniatures: a trunk with its door (the user: "Trunk with its door") (open, P1)
 
-Showing 66 of 207. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 208. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3482 records; blocked=2; done=2083; needs-review=3; needs-verification=175; open=959; parked=19; superseded=241.
+Accounting: 3491 records; blocked=2; done=2097; needs-review=3; needs-verification=188; open=938; parked=19; superseded=244.
