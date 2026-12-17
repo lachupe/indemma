@@ -62,3 +62,10 @@ Capture rooms: 1122 1365
   coast stands back from a dry room", carve_coast's wandering outline in reverse, decks and bridges keeping their water, with a ratchet
   to 0 on dry plates holding sea; one bake, and the Lhun coast's look changes (pictures of 1122, 1365, 248, 231 and an overview).
   Waits for the coordinator's yes to that visible change.
+
+## User decision 2026-12-17
+
+Asked: the Lhun coast north of the Grey Havens, where Arda's sea covers a strip of 90 dry rooms (53 whole), 1122 showing water
+through its floor. Options: a land-stage rule "the coast stands back from a dry room" (wandering shore, decks and bridges keep their
+water, ratchet to 0, one bake, the whole Lhun coast strip changes), a shader-only change at 1122's gate model, or leave it open.
+The user chose "Coast stands back (Recommended)". Implement the land-stage rule; the shader-only option is rejected.
