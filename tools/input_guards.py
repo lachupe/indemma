@@ -11,11 +11,14 @@ package before its bake.
 
 GUARDS is the one list; each entry calls the stage's own guard (never a copy of its rule). It lives in tools/, the preflight's, so it is no
 code of any stage: adding a guard here stales no bake. tests/test_input_guards.py holds the class: every module under bake/ that raises
-a refusal class (a SystemExit subclass defined under bake/) has a guard here, so a new stage guard joins the preflight or the test fails.
+a refusal class (a SystemExit subclass defined under bake/) has a guard here, so a new stage guard joins the preflight or the test fails;
+a plain `sys.exit(message)` or `raise SystemExit(message)` outside a `main()` is called by a guard here or stands in the test's
+NOT_INPUT_GUARDS with its reason (FIX.875), a list that only shrinks.
 """
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -64,9 +67,15 @@ def _play_zones(map_path, root):
     play_zones.hand_records(hand_layers.read(path).get("play_zones") or [])
 
 
-# (name, the stage that first reads it, the module whose guard it calls, the call)
+def _readings(map_path, root):
+    from bake.land import readings
+    with open(os.path.join(root, "data", "world", "bake.json"), encoding="utf-8") as handle:
+        readings.readings_settings(json.load(handle)["heights"])
+
+
 GUARDS = (
     ("found bake section", "read", "bake.inputs.spaces", _spaces),
+    ("bake.json heights.readings", "solve", "bake.land.readings", _readings),
     ("found facts.masonry", "read", "bake.cave_shell.masonry", _masonry),
     ("found facts.chamber", "read", "bake.cave_shell.masonry", _chambers),
     ("hand layers", "read", "bake.inputs.hand_layers", _hand_layers),
