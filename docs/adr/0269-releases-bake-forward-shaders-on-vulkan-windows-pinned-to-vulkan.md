@@ -1,5 +1,5 @@
 # 0269 — Releases bake the Forward+ shaders on Vulkan; Windows is pinned to Vulkan
-Status: accepted
+Status: accepted, revised in part by 0413
 Date: 2026-12-06   Decided by: the user via the coordinator (Release train session)
 Tags: release, render, perf, start-up   Tickets: PERF.39, FEAT.425, FEAT.426
 
@@ -45,7 +45,7 @@ machine (PERF.39, 2026-12-06 section).
 ## Consequences
 - A release export needs a Vulkan device on the build host (the test machine's GPU; llvmpipe would also do).
 - The code pack grows by the baked set (about 154 MB, 80 MB compressed at 2026-12-06).
-- Only Forward+ is baked; a player on Mobile or Compatibility compiles as before.
+- Only Forward+ is baked; a player on Mobile or Compatibility compiles as before. (Revised by 0413: Mobile is baked too.)
 - LandBake's variants are made in code from world_terrain.gdshader and are not baked until they are saved resources
   (owned by the bake reshaping session; PERF.39 names what is needed).
 - Supersedes nothing; refines FEAT.425's per-platform pack note: per-platform only where the bytes differ.
