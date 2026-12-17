@@ -88,7 +88,11 @@ static func load_result(catalogue: MapCatalogue, overlay: MapOverlay, map_path: 
 		"surface": surface, "ground": ground, "land_pictures": land_pictures, "landmarks": LandmarkRegistry.read()}
 
 static func played_files() -> PackedStringArray:
-	return SoundCatalogue.shipped().every_file(ZoneBook.load_from())
+	var out := PackedStringArray()
+	for path: String in SoundCatalogue.shipped().every_file(ZoneBook.load_from()):
+		if path.begins_with("res://"):
+			out.append(path)
+	return out
 
 static func warm_groups(method: String) -> PackedStringArray:
 	if method != "forward_plus":

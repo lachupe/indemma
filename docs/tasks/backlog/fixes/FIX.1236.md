@@ -39,6 +39,11 @@ Fact and owner: none
 
 Fast: a test that the preload list holds every sound bed and point row. Deep: a tour on the laptop with after_ready read back. Regression: Loading time on arch (models stage) rises by under 1 s.
 
+Evidence on arch, 2026-12-17 (perf tour, the shire and east_of_bree legs, preset full, gpu off screen, with `--sound`; main d3ebe4a31d against this branch; the runs alternated, one Godot at a time; storage/perf/tour/runs/2026-12-17-23*-FIX.1236-loud-*):
+- Main: 9 `models list misses` lines in each of 3 runs, all sound (beds/cave, field_day, field_night; places/shop, inn; points/creaking, forge, trickle; zones/areas/bree.mp3), read_after_play=9, the tour fails on them. Branch: 0 lines and read_after_play=0 in each of 3 runs.
+- Loading step (loading_ms): main 31546, 43673, 16514 (median 31.5 s); branch 26453, 31576, 36045 (median 31.6 s). Models stage ms: main 17354, 30236, 14087; branch 18629, 25208, 24774. Load average 11 to 22 from other jobs during every run, so the tours cannot resolve 1 s either way.
+- The added files measured alone: the 342 added files (314 sound, 28 guide pictures), loaded one after another on one thread with ResourceLoader.load, take 567, 636 and 887 ms (warm page cache, the same load). In the step KitLoad reads them on its worker threads, beside the other stages, so the step rises by at most that, under 1 s. A cold disk read of the about 150 MB is not measured.
+
 ## Decisions and evidence
 
 Seen 2026-12-17 in the laptop log: KitLoad warnings for field_night, wind_bare, stream, bird_field_1, bird_field_2, forest, hills read after Loading ended. The same run: models stage 69.0 s (PERF.127, PERF.131 evidence).
@@ -47,6 +52,7 @@ Seen 2026-12-17 in the laptop log: KitLoad warnings for field_night, wind_bare, 
 ## Handoff / resume
 
 Updated: 2026-12-17 (UTC)
+Loud arch evidence recorded under Validation: sound read-after-Loading lines 9 on main, 0 on the branch. Left: the laptop run (deep check); the cold-disk cost of the added 150 MB.
 Commit: records/laptop-run-1217
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->

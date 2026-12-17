@@ -666,8 +666,10 @@ func models_listed_and_loaded() -> void:
 			for key: Variant in zones.zones:
 				sounds.append(zones.music_path(str(key)))
 	check(not sounds.is_empty(), "the shipped sound rows name files")
-	var unheard: Array = sounds.filter(func(path: String) -> bool: return not path.is_empty() and ResourceLoader.exists(path) and not path in listed)
-	check(unheard.is_empty(), "every sound file a shipped sound row can play, beds, points and the zones' music among them, is loaded before play (%d missed, first %s)" % [unheard.size(), unheard.slice(0, 3)])
+	var unheard: Array = sounds.filter(func(path: String) -> bool:
+		return not path.is_empty() and ResourceLoader.exists(path) and not path in listed)
+	check(unheard.is_empty(), "every sound file a shipped sound row can play, beds, points and the zones' music among them,"
+		+ " is loaded before play (%d missed, first %s)" % [unheard.size(), unheard.slice(0, 3)])
 	var pages: Array[String] = []
 	ModelPreload.gather(JsonFile.read(ModelPreload.GUIDE), pages, ModelPreload.PICTURES)
 	var unseen: Array = pages.filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
