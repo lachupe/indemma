@@ -87,5 +87,9 @@ Validation (scratch copy of the piece store and of the release's world files, no
 1.3 s), `side_chunks.bin` 26.2 MB; one-room edits: room 117089 (8 pieces) 1 tile in 1.2 s, room 5479 (112 pieces, banks) 2 tiles;
 unchanged replay 0 tiles, 0.6 s, file not rewritten. Rows against SideDraw (Godot dump of its own functions): 45 tiles, 7,857 rows,
 124 bank meshes (16,350 vertices), 2,005 kit groups and 320 kit lines all bit-equal. Proof tools in `<storage>/world-chunks-1217/compare/`.
-Next action: worker B (game reader, RAM fill, ring, masks, smokes, pictures), then the one --landing gate.
-Blockers / unverified: none for A.
+Step B (WIP, session 1): `src/runtime/world/side_chunks.gd` reads `side_chunks.bin` (index and tile blobs); on the scratch file every
+tile decodes whole and the totals equal the bake's own decoder (6,475 tiles, 565,001 rows, 1,277 banks, 114,115 kit groups, 25,726 lines;
+270 ms single thread). `tests/side_chunks_read_smoke.gd` guards it. Design and the call-site list: `<storage>/world-chunks-1217/stepb-notes.md`.
+Next action: fresh worker B continues: Loading fill (decode, learn facts, pose off the main thread), RS ring, per-tile masks, delete
+SideDraw's posing and tile jobs, warm-up kinds, smokes onto chunk data, facts draw check, pictures and timings, then the one --landing gate.
+Blockers / unverified: none; nothing of B is drawn yet. NEEDS BAKE (8c/8ce).
