@@ -2,6 +2,7 @@
 import json
 import math
 import unittest
+from collections import Counter
 from dataclasses import replace
 
 from tools.house_lab import checks, plan, town, vary
@@ -589,21 +590,123 @@ class Colonnades(unittest.TestCase):
         for length in between:
             self.assertAlmostEqual(length, self.row["spacing"] - width, 3)
 
-    def test_a_station_in_a_door_swing_is_dropped_and_recorded(self):
-        door = town._w("ch-22", "south", 38, "door", source="way:a side door")
-        doc = plan.build(replace(self.fixture, openings=self.fixture.openings + (door,)), 0)
-        self.assertEqual(doc["diagnostics"], [])
+    def _stopped_short(self, doc):
+        return [f for f in checks.vertex_faults(doc) if "stops short of" in f]
+
+    def test_only_a_through_tee_lets_a_run_stop_short_with_no_post(self):
+        through = [v for v in self.doc["vertices"] if v["through"]]
+        self.assertTrue(through)
+        self.assertEqual(checks.vertex_faults(self.doc), [])
+        stopped = {k for r in self.doc["runs"] for k, m in zip(r["vertices"], r["margins"]) if m > 0}
+        lent = [v for v in through if v["key"] in stopped]
+        self.assertTrue(lent)
+        unmarked = dict(self.doc, vertices=[dict(v, through=False) for v in self.doc["vertices"]])
+        self.assertEqual({f.split("stops short of ")[1].rsplit(", which", 1)[0] for f in self._stopped_short(unmarked)},
+                         {v["key"] for v in lent})
+
+    def test_a_postless_vertex_outside_a_colonnade_still_needs_its_post(self):
+        doc = plan.build(town.fixtures()["mural-house"], 0)
+        stopped = {k for r in doc["runs"] for k, m in zip(r["vertices"], r["margins"]) if m > 0}
+        bare = next(v for v in doc["vertices"] if v["part"] is not None and v["key"] in stopped)
+        stripped = dict(doc, vertices=[dict(v, part=None) if v is bare else v for v in doc["vertices"]],
+                        placements=[p for p in doc["placements"] if p["source"].get("vertex") != bare["key"]])
+        self.assertTrue(any(bare["key"] in f for f in self._stopped_short(stripped)))
+        marked = dict(stripped, vertices=[dict(v, through=True) if v["key"] == bare["key"] else v for v in stripped["vertices"]])
+        self.assertTrue(any("marked through" in f for f in checks.vertex_faults(marked)))
+
+    def test_a_through_tee_in_a_hall_with_no_colonnade_is_refused(self):
+        tee = next(v for v in self.doc["vertices"] if v["through"] and v["kind"] == "tee")
+        bare = dict(self.doc, colonnades=[])
+        self.assertTrue(any(f.startswith(f"{tee['key']} (tee) is marked through") for f in checks.vertex_faults(bare)))
+        self.assertFalse(any("marked through" in f for f in checks.vertex_faults(self.doc)))
+
+    def test_a_through_vertex_that_holds_a_post_is_refused(self):
+        tee = next(v for v in self.doc["vertices"] if v["through"] and v["kind"] == "tee")
+        posted = dict(self.doc, vertices=[dict(v, part="pier") if v is tee else v for v in self.doc["vertices"]])
+        self.assertTrue(any(f.startswith(f"{tee['key']} (tee) is marked through") for f in checks.vertex_faults(posted)))
+
+    def test_the_way_is_the_named_width_wide(self):
+        half = checks.WAY_WIDTH / 2
+        self.assertEqual(checks.WAY_WIDTH, 2.0)
+        for gap, on in ((half - 0.05, True), (half + 0.05, False)):
+            box = ([3.0, 0.0, gap], [3.4, 3.0, gap + 0.4])
+            self.assertEqual(checks.on_way(box, ((0.0, 0.0), (8.0, 0.0))), on, gap)
+        (ax, az), (bx, bz) = checks.ways(self.doc)[0]
+        length = math.hypot(bx - ax, bz - az)
+        nx, nz = (bz - az) / length, -(bx - ax) / length
+        for gap, on in ((half - 0.05, True), (half + 0.05, False)):
+            doc = _copy(self.doc)
+            column = next(p for p in doc["placements"] if p["key"] == "post/colonnade/ch-hall/0-near")
+            box = checks._local_box(column)
+            h = (box[1][0] - box[0][0]) / 2
+            s = gap + h * (abs(nx) + abs(nz))
+            column["local"]["origin"][0], column["local"]["origin"][2] = (ax + bx) / 2 + nx * s, (az + bz) / 2 + nz * s
+            found = any(f.startswith("post/colonnade/ch-hall/0-near stands on the way") for f in checks.column_path_faults(doc))
+            self.assertEqual(found, on, gap)
+
+    def _with_door(self, door):
+        return replace(self.fixture, openings=self.fixture.openings + (door,))
+
+    def _assert_drops_really_meet(self, doc, kind):
         row = doc["colonnades"][0]
-        self.assertTrue(row["dropped"])
-        self.assertTrue(all(d["kind"] == "station" and d["at"] not in row["stations"] and d["reason"] for d in row["dropped"]))
-        self.assertEqual(len(row["stations"]) + len(row["dropped"]), len(self.row["stations"]))
-        self.assertEqual(self._faults(doc), [])
+        kept = checks.standing([p for p in doc["placements"] if p["key"] not in row["keys"]])
+        ways = checks.ways(doc)
+        drops = [d for d in row["dropped"] if d["kind"] == kind]
+        self.assertTrue(drops)
+        for d in drops:
+            self.assertTrue(d["met"], d)
+            found = set()
+            for piece in d["pieces"]:
+                self.assertIsNotNone(piece["box"], d)
+                found.update(checks.meets(piece["box"], kept, ways))
+            self.assertLessEqual(set(d["met"]), found, d)
+        return drops
+
+    def test_a_station_on_a_door_swing_or_a_way_is_dropped_recorded_and_passes_every_check(self):
+        fixture = self._with_door(town._w("ch-22", "south", 38, "door", source="way:a side door"))
+        self.assertEqual(checks.run_all(fixture), {})
+        doc = plan.build(fixture, 0)
+        row = doc["colonnades"][0]
+        drops = self._assert_drops_really_meet(doc, "station")
+        self.assertTrue(all(d["at"] not in row["stations"] for d in drops))
+        self.assertEqual(len(row["stations"]) + len(drops), len(self.row["stations"]))
+        met = {m for d in drops for m in d["met"]}
+        self.assertTrue(any(m.startswith("the way from") for m in met))
+        self.assertTrue(any(m.endswith("/swing") for m in met))
+        ways = checks.ways(doc)
         door_volumes = [checks._local_box(p) for p in doc["placements"] if p["role"] in ("clear", "swing", "approach")]
         for p in doc["placements"]:
             if p["key"].startswith("post/colonnade/") or p["part"] == "pilaster":
                 box = checks._local_box(p)
-                self.assertFalse(any(checks.overlap(box, b) > 1e-6 for b in door_volumes if b is not None and box is not None), p["key"])
+                if box is None:
+                    continue
+                self.assertFalse(any(checks.overlap(box, b) > 1e-6 for b in door_volumes if b is not None), p["key"])
+                self.assertFalse(any(checks.on_way(box, w) for w in ways), p["key"])
 
+    def test_a_row_end_on_a_door_swing_is_dropped_and_names_what_it_meets(self):
+        fixture = self._with_door(town._w("ch-00", "west", 26, "door", source="way:a row-end door"))
+        self.assertEqual(checks.run_all(fixture), {})
+        doc = plan.build(fixture, 0)
+        drops = self._assert_drops_really_meet(doc, "end")
+        self.assertTrue(all(any(m.endswith("/swing") for m in d["met"]) for d in drops))
+        row = doc["colonnades"][0]
+        hidden = dict(row, dropped=[d for d in row["dropped"] if d["kind"] != "end"])
+        faults = self._faults(dict(doc, colonnades=[hidden]))
+        self.assertTrue(any("no pilaster ends the row" in f for f in faults), faults)
+
+    def test_a_drop_that_names_what_it_never_met_is_refused(self):
+        doc = plan.build(self._with_door(town._w("ch-22", "south", 38, "door", source="way:a side door")), 0)
+        row = doc["colonnades"][0]
+        lying = [dict(d, met=["nothing at all"]) for d in row["dropped"]]
+        self.assertTrue(any("names nothing at all" in f for f in self._faults(dict(doc, colonnades=[dict(row, dropped=lying)]))))
+        moved = [dict(d, pieces=[dict(p, point=[p["point"][0] + 6, p["point"][1] + 6]) for p in d["pieces"]]) for d in row["dropped"]]
+        self.assertTrue(any("stands elsewhere" in f for f in self._faults(dict(doc, colonnades=[dict(row, dropped=moved)]))))
+        clean = dict(self.doc, colonnades=[dict(self.row, dropped=[{"kind": "station", "at": 12.8, "met": ["x"], "pieces": [
+            {"piece": "column near", "point": [12.8, 26.0], "box": [[12.4, 0.1, 25.6], [13.2, 3.0, 26.4]]}]}])])
+        self.assertTrue(any("but meets nothing" in f for f in self._faults(clean)))
+        walled = dict(self.doc, colonnades=[dict(self.row, dropped=[{"kind": "station", "at": 12.8, "met": [checks.NO_WALL], "pieces": [
+            {"piece": "pilaster near", "point": [12.8, 16.0], "box": None}]}])])
+        self.assertTrue(any("finds no wall where one stands" in f for f in self._faults(walled)))
 
 def _numbers():
     from tools.house_lab import murals as M
@@ -755,17 +858,135 @@ class Murals(unittest.TestCase):
         self._pieces(doc, b)[1]["source"]["picture"] = a["picture"]
         self.assertTrue(any("side by side" in f for f in checks.mural_faults(doc)))
 
-    def test_a_set_too_small_for_its_walls_is_a_diagnostic_never_a_picture_beside_itself(self):
+    def test_a_set_too_small_for_its_walls_leaves_the_extra_bays_plain_and_never_refuses_the_build(self):
         one = [name for name in self.M.layout()["frames"] if len(self.M.picture_set(name)["pictures"]) == 1]
         self.assertTrue(one)
-        refused = 0
+        left = 0
         for key, f in self.fixtures.items():
-            doc = plan.build(replace(f, art=one[0]), 0)
-            if "mural_set_too_small" in {d["code"] for d in doc["diagnostics"]}:
-                refused += 1
-                continue
-            self.assertEqual([f for f in checks.mural_faults(doc) if "side by side" in f], [], key)
-        self.assertEqual(refused, len(self.fixtures))
+            f = replace(f, art=one[0])
+            self.assertEqual(checks.run_all(f, (0, 90)), {}, key)
+            doc = plan.build(f, 0)
+            self.assertEqual(doc["diagnostics"], [], key)
+            self.assertTrue(doc["murals"], key)
+            hung = {m["bay"]: m["picture"] for m in doc["murals"]}
+            for row in doc["plain_bays"]:
+                self.assertNotIn(row["bay"], hung)
+                self.assertTrue(row["beside"] and all(b in hung for b in row["beside"]), row)
+                self.assertTrue(row["reason"])
+            left += len(doc["plain_bays"])
+            if doc["plain_bays"]:
+                forgotten = dict(doc, plain_bays=doc["plain_bays"][1:])
+                self.assertTrue(any("holds no picture" in f for f in checks.mural_faults(forgotten)), key)
+        self.assertTrue(left)
+
+    def test_where_fits_tie_the_set_is_spread_evenly_over_the_bays(self):
+        for key, f in self.fixtures.items():
+            for heading in (0, 90):
+                doc = plan.build(f, heading)
+                ids = [p["id"] for p in self.M.picture_set(f.art)["pictures"]]
+                bays = {b["key"]: b for b in self.M.bays(doc)}
+                centres = {m["bay"] for m in doc["murals"] if m["centrepiece"]}
+                for b in bays.values():
+                    fits = {self.M.misfit(b, p["aspect"], b["key"] in centres) for p in self.M.picture_set(f.art)["pictures"]}
+                    self.assertEqual(len(fits), 1, (key, b["key"]))
+                used = Counter(m["picture"] for m in doc["murals"])
+                bound = math.ceil(len(doc["murals"]) / len(ids))
+                self.assertEqual(set(used), set(ids), (key, heading))
+                self.assertLessEqual(max(used.values()), bound, (key, heading, used))
+                self.assertGreaterEqual(min(used.values()), len(doc["murals"]) // len(ids), (key, heading, used))
+
+    def test_a_picture_hung_more_often_than_a_free_one_that_fits_as_well_is_refused(self):
+        doc = _copy(self.docs["colonnade-hall"])
+        used = Counter(m["picture"] for m in doc["murals"])
+        most = max(used, key=lambda p: (used[p], p))
+        bays = {b["key"]: b for b in self.M.bays(doc)}
+        near = self.M.neighbours(doc, list(bays.values()))
+        laid = {m["bay"]: m["picture"] for m in doc["murals"]}
+        m = next(m for m in doc["murals"] if used[m["picture"]] < used[most]
+                 and most not in {laid.get(k) for k in near[m["bay"]]})
+        least = m["picture"]
+        m["picture"] = most
+        self._pieces(doc, m)[1]["source"]["picture"] = most
+        faults = checks.mural_faults(doc)
+        self.assertTrue(any(f"{most} hangs {used[most] + 1} times where" in f and least in f and "fits as well" in f
+                            for f in faults), faults)
+        self.assertFalse(any("side by side" in f for f in faults), faults)
+
+    def test_a_bay_recorded_plain_must_be_empty_and_hold_no_picture_it_could_take(self):
+        doc = _copy(self.docs["mural-house"])
+        m = doc["murals"][0]
+        doc["plain_bays"] = [{"bay": m["bay"], "reason": "said plain"}]
+        self.assertTrue(any("recorded plain" in f for f in checks.mural_faults(doc)))
+        doc["murals"] = [r for r in doc["murals"] if r is not m]
+        doc["placements"] = [p for p in doc["placements"] if not p["key"].startswith(m["key"] + "/")]
+        self.assertTrue(any("left plain though" in f for f in checks.mural_faults(doc)))
+
+    def test_no_picture_is_smaller_than_its_bay_allows(self):
+        for key, doc in self.docs.items():
+            centres = {m["bay"] for m in doc["murals"] if m["centrepiece"]}
+            bays = {b["key"]: b for b in self.M.bays(doc)}
+            for m in doc["murals"]:
+                room_w, room_h, y0, y1 = self.M._room(bays[m["bay"]], m["bay"] in centres)
+                w, h = m["t"][1] - m["t"][0], m["y"][1] - m["y"][0]
+                self.assertTrue(abs(w - room_w) < 1e-3 or abs(h - room_h) < 1e-3, m["key"])
+                self.assertAlmostEqual((m["y"][0] + m["y"][1]) / 2, (y0 + y1) / 2, 3)
+                self.assertAlmostEqual((m["t"][0] + m["t"][1]) / 2, sum(bays[m["bay"]]["t"]) / 2, 3)
+
+    def test_each_bay_takes_the_picture_whose_proportion_best_fits_it(self):
+        from unittest import mock
+        for key, f in self.fixtures.items():
+            ids = [p["id"] for p in self.M.picture_set(f.art)["pictures"]]
+            self.assertGreater(len(ids), 2, key)
+            shapes = {ids[0]: 2.4, ids[1]: 1.6}
+            with mock.patch.object(self.M, "aspect_of", lambda i: shapes.get(i, 1.0)):
+                doc = plan.build(f, 0)
+                self.assertEqual(checks.mural_faults(doc), [], key)
+                bays = {b["key"]: b for b in self.M.bays(doc)}
+                near = self.M.neighbours(doc, list(bays.values()))
+                laid = {r["bay"]: r["picture"] for r in doc["murals"]}
+                self.assertIn(ids[0], laid.values(), key)
+                for m in doc["murals"]:
+                    room_w, room_h, _, _ = self.M._room(bays[m["bay"]], m["centrepiece"])
+                    if room_w / room_h > 2.4 and m["picture"] != ids[0]:
+                        self.assertIn(ids[0], {laid.get(k) for k in near[m["bay"]]}, m["key"])
+                m = doc["murals"][0]
+                room_w, room_h, _, _ = self.M._room(bays[m["bay"]], m["centrepiece"])
+                real = self.M.picture_set
+
+                def with_better(name):
+                    found = real(name)
+                    return dict(found, pictures=found["pictures"] + [{"id": "a-better-fit", "aspect": room_w / room_h}])
+                with mock.patch.object(self.M, "picture_set", with_better):
+                    faults = checks.mural_faults(doc)
+                self.assertTrue(any(f.startswith(m["key"] + ":") and "a-better-fit fits the bay's proportion better" in f
+                                    for f in faults), (key, faults))
+
+    def test_a_bay_no_picture_can_fill_readably_stays_plain_and_a_too_small_picture_is_refused(self):
+        from unittest import mock
+        with mock.patch.object(self.M, "aspect_of", lambda i: 6.0):
+            for key, f in self.fixtures.items():
+                doc = plan.build(f, 0)
+                self.assertEqual(checks.mural_faults(doc), [], key)
+                bays = {b["key"] for b in self.M.bays(doc)}
+                hung = {m["bay"] for m in doc["murals"]}
+                self.assertEqual({r["bay"] for r in doc["plain_bays"]} & hung, set())
+                if key == "colonnade-hall":
+                    self.assertTrue(hung, key)
+                    self.assertTrue(bays - hung - {r["bay"] for r in doc["plain_bays"]}, key)
+                for m in doc["murals"]:
+                    self.assertGreaterEqual(min(m["t"][1] - m["t"][0], m["y"][1] - m["y"][0]), self.n["least_picture"] - 1e-3)
+
+    def test_the_centrepiece_takes_the_farthest_facing_bay_on_both_sides(self):
+        doc = self.docs["mural-house"]
+        rows = self.M.bays(doc)
+        centre = next(m for m in doc["murals"] if m["centrepiece"])
+        bay = next(b for b in rows if b["key"] == centre["bay"])
+        nearer = dict(bay, key="a-nearer-bay", face=bay["face"] + bay["side"] * 2.0)
+        self.assertEqual(self.M.facing(doc, rows + [nearer], bay["space"]), bay["key"])
+        self.assertEqual(self.M.facing(doc, [nearer] + rows, bay["space"]), bay["key"])
+        wall_bays, _ = checks._wall_bays(doc, self.n)
+        wall_bays["a-nearer-bay"] = dict(wall_bays[bay["key"]], face=wall_bays[bay["key"]]["face"] + bay["side"] * 2.0)
+        self.assertEqual(checks._wall_centres(doc, wall_bays)[bay["space"]], bay["key"])
 
     def test_a_second_picture_in_a_bay_or_an_empty_bay_is_refused(self):
         doc = _copy(self.docs["mural-house"])
@@ -1011,6 +1232,27 @@ class HallShapes(unittest.TestCase):
             self.assertTrue(all(webs["11"] > c for c in corners), cell)
         ribs = {round((b[0][2] + b[1][2]) / 2, 3) for _, b in self._boxes(doc, "vault_rib") if b[1][0] - b[0][0] > b[1][2] - b[0][2]}
         self.assertTrue(set(round(v, 3) for v in doc["colonnades"][0]["rows"]) <= ribs)
+
+    def test_a_hypostyle_drop_tries_every_row_and_names_only_what_its_pieces_meet(self):
+        base = self.fixtures["hypostyle-hall"]
+        fixture = replace(base, openings=base.openings + (town._w("hy-01", "west", 24, "door", source="way:a west door"),))
+        self.assertEqual(checks.run_all(fixture), {})
+        doc = plan.build(fixture, 0)
+        row = doc["colonnades"][0]
+        kept = checks.standing([p for p in doc["placements"] if p["key"] not in row["keys"]])
+        ways = checks.ways(doc)
+        stations = [d for d in row["dropped"] if d["kind"] == "station"]
+        ends = [d for d in row["dropped"] if d["kind"] == "end"]
+        self.assertTrue(stations and ends)
+        for d in stations:
+            columns = [p["piece"] for p in d["pieces"] if p["piece"].startswith("column")]
+            self.assertEqual(len(columns), len(row["rows"]), d)
+        self.assertTrue(any("row-" in p["piece"] for d in ends for p in d["pieces"]))
+        for d in row["dropped"]:
+            found = {m for p in d["pieces"] for m in checks.meets(p["box"], kept, ways)}
+            self.assertTrue(d["met"] and set(d["met"]) <= found, d)
+        lying = dict(row, dropped=[dict(d, met=["nothing at all"]) for d in row["dropped"]])
+        self.assertTrue(any("names nothing at all" in f for f in checks.colonnade_faults(dict(doc, colonnades=[lying]))))
 
     def test_a_hypostyle_stands_a_column_at_every_station_of_every_row(self):
         doc = self.docs["hypostyle-hall"]
