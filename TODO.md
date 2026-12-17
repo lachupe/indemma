@@ -75,9 +75,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.570](docs/tasks/backlog/fixes/FIX.570.md) Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white bould… (open, P1)
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 
-Showing 66 of 212. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 214. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3464 records; blocked=2; done=2065; needs-review=3; needs-verification=164; open=972; parked=19; superseded=239.
-Showing 66 of 215. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
-
-Accounting: 3469 records; blocked=2; done=2068; needs-review=3; needs-verification=166; open=970; parked=19; superseded=241.
+Accounting: 3469 records; blocked=2; done=2069; needs-review=3; needs-verification=166; open=969; parked=19; superseded=241.
