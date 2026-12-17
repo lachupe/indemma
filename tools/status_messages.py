@@ -45,28 +45,30 @@ def answers_to(who: dict) -> set[str]:
 def holders(events: list[dict], machines: list[dict], now: datetime.datetime, hours: float = HELD_HOURS) -> dict[str, set[str]]:
     first = now - datetime.timedelta(hours=hours)
     latest: dict[str, dict] = {}
-    roles: dict[str, str] = {}
-    held: dict[str, set[str]] = {EVERYONE: set(), USER: set()}
+    groups = {EVERYONE, USER}
     for event in events:
-        held.setdefault(event.get("machine", "").casefold(), set())
+        groups.add(event.get("machine", "").casefold())
         session = event.get("session", "")
         if not session or status_store.moment(event["at"]) < first:
             continue
         latest[session] = event
         if event["kind"] == "hello" and event.get("role"):
-            roles[session] = event["role"]
+            groups.add(event["role"].casefold())
     for machine in machines:
-        held.setdefault(machine.get("machine", "").casefold(), set())
+        groups.add(machine.get("machine", "").casefold())
+        if machine.get("at") and status_store.moment(machine["at"]) < first:
+            continue
         for one in machine.get("sessions", []):
             if one.get("id"):
                 latest[one["id"]] = {**latest.get(one["id"], {}), **({"name": one["name"]} if one.get("name") else {})}
+    held: dict[str, set[str]] = {}
     for session, event in latest.items():
-        held.setdefault(session.casefold(), set())
-        held.setdefault(session[:8].casefold(), set())
-        held.setdefault(roles.get(session, "").casefold(), set())
-        held.setdefault(event.get("name", "").casefold(), set()).add(session)
-    for role in roles.values():
-        held[role.casefold()] = set()
+        for name in (session, session[:8]):
+            held.setdefault(name.casefold(), set())
+        name = event.get("name", "").casefold()
+        if name and name not in groups:
+            held.setdefault(name, set()).add(session)
+    held.update({group: set() for group in groups})
     held.pop("", None)
     return held
 
@@ -127,12 +129,16 @@ def to_session(message: dict) -> bool:
     return bool(message.get("session_to"))
 
 
-def read_by(message: dict, who: dict) -> bool:
-    if recipient(message) == EVERYONE:
-        return any(a.get("session", "") == who.get("session", "") and a["machine"] == who["machine"] for a in message["acks"])
+def acked(message: dict) -> bool:
     if to_session(message):
         return any(a.get("session", "") == message["to"] for a in message["acks"])
     return bool(message["acks"])
+
+
+def read_by(message: dict, who: dict) -> bool:
+    if recipient(message) == EVERYONE:
+        return any(a.get("session", "") == who.get("session", "") and a["machine"] == who["machine"] for a in message["acks"])
+    return acked(message)
 
 
 class Messages:
@@ -196,8 +202,9 @@ class Messages:
                 raise ValueError(f"{parent_id} is not a question to the user")
             if "answer" in parent:
                 raise ValueError(f"question {parent_id} is already answered")
-            return {"type": "answer", "parent": parent_id, "to": parent.get("session") or parent.get("actor") or parent["machine"],
-                    "relayed": True}
+            if parent.get("session"):
+                return {"type": "answer", "parent": parent_id, "to": parent["session"], "session_to": True, "relayed": True}
+            return {"type": "answer", "parent": parent_id, "to": parent.get("actor") or parent["machine"], "relayed": True}
         if kind == "answer":
             if parent.get("type") != "question":
                 raise ValueError(f"{parent_id} is not a question")
@@ -306,7 +313,7 @@ def unread(events: list[dict], who: dict, now: datetime.datetime, days: float = 
 def unanswered(events: list[dict], now: datetime.datetime, minutes: float = UNANSWERED_MINUTES) -> list[dict]:
     late = now - datetime.timedelta(minutes=minutes)
     return [e for e in Messages(events).entries if e["kind"] == "message" and recipient(e) not in ("", EVERYONE)
-            and ("answer" not in e if e.get("type") == "question" else not e["acks"])
+            and ("answer" not in e if e.get("type") == "question" else not acked(e))
             and status_store.moment(e["at"]) <= late]
 
 
@@ -318,6 +325,7 @@ def line(message: dict) -> str:
         return f"{message['id']} {when} {ANSWERS[message['kind']]} {message.get('ticket', '')}{verdict}: {message.get('text', '')}"
     kind = message.get("type")
     label = "Question · " if kind == "question" else f"{kind.capitalize()} to {message['parent']} · " if kind else ""
+    label = ("ALERT · " if message.get("alert") else "") + label
     address = f" -> {message.get('address', message['to'])}" if message.get("to") else ""
     return (f"{message.get('id', '—')} {when} {label}{sender_of(message)}{address}{about}: "
             f"{message.get('text', '')}")

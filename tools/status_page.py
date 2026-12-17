@@ -1317,7 +1317,8 @@ def readable(events: list[dict], now: datetime.datetime) -> frozenset:
     return frozenset(m["id"] for m in status_messages.unread_for_user(events, now) if m.get("id") and m.get("type") != "question")
 
 
-def send(data: dict, write=status_store.append, unread: frozenset = frozenset(), sync=status_store.sync) -> tuple[int, str]:
+def send(data: dict, write=status_store.append, unread: frozenset = frozenset(), sync=status_store.sync,
+         board: dict | None = None) -> tuple[int, str]:
     if data.get("action") == "resolve":
         if not isinstance(data.get("id"), str) or not IDENT.fullmatch(data["id"]):
             return 400, "invalid request ID"
@@ -1351,12 +1352,14 @@ def send(data: dict, write=status_store.append, unread: frozenset = frozenset(),
             return 400, "name a receiver: a session, a role, a machine or all"
         if data.get("request") is not None and (not isinstance(data["request"], (str, bool)) or data["request"] not in ("", "on", True, False)):
             return 400, "invalid request flag"
+        known = board or {}
         try:
-            send_to, label = status_messages.route(to)
+            send_to = status_messages.address(to, known.get("events", []), known.get("machines", []), status_store.now())
         except LookupError:
-            send_to, label = to, ""
+            send_to = to
         except ValueError as error:
             return 400, str(error)
+        label = to if send_to != to else ""
         written = status_messages.post(send_to, text, topic, about, as_user=True, write=write,
                                        request=data.get("request") in ("on", True), named=label)
     return (200, f"sent {written['id']}") if written else (500, "the message could not be written")
@@ -1633,7 +1636,7 @@ def handler(source: Source) -> type:
             elif self.path == "/priority":
                 code, said = source.prioritize(data, source.records(), source.events(), source.write)
             else:
-                code, said = source.say(data, source.write, source.unread())
+                code, said = source.say(data, source.write, source.unread(), board=source.collected())
             if code == 200:
                 source.forget()
             self.reply(code, said.encode(), "text/plain; charset=utf-8")

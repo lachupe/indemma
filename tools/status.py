@@ -571,6 +571,9 @@ def say(named: dict, rest: list[str], question: bool = False) -> int:
         if any(not choice for choice in choices):
             print("status: use --options='A|B|C' with nonempty options", file=sys.stderr)
             return 2
+    if named.get("alert") and to.casefold() != status_messages.EVERYONE:
+        print("status: --alert goes with --to=all only", file=sys.stderr)
+        return 2
     if to.casefold() == status_messages.EVERYONE and not named.get("alert") and store.session()["session"]:
         print("status: no broadcasts (ADR 0411). Status and landing news: `tools/status.py note --topic=TOPIC TEXT`; "
               "news for a ticket or branch: --to its owner session; main red or a gate freeze only: --to=all --alert", file=sys.stderr)
@@ -793,9 +796,10 @@ def beat(named: dict) -> int:
         if reason:
             print(json.dumps({"decision": "block", "reason": reason}))
     else:
-        for text in status_wake.turn_lines(found, store.now(), waiting):
+        now = store.now()
+        for text in status_wake.turn_lines(found, now, waiting):
             print(text)
-        shown = [one["id"] for one in found if one not in status_wake.directed(found) and one.get("type") != "question"]
+        shown = [one["id"] for one in status_wake.recent_broadcasts(found, now) if one.get("type") != "question"]
         if session and shown:
             status_messages.ack(shown, root=ROOT)
     mine = target / "machines" / f"{store.machine()}.json"

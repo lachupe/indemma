@@ -117,12 +117,25 @@ class Address(unittest.TestCase):
         for to in ("coordinator", "one", "all"):
             self.assertEqual(status_messages.address(to, events, machines, NOW), to)
 
+    def test_a_session_named_like_a_machine_or_everyone_does_not_capture_it(self):
+        machines = self.machines(("s-a", "one"), ("s-b", "All"))
+        self.assertEqual(status_messages.address("one", [], machines, NOW), "one")
+        self.assertEqual(status_messages.address("all", [], machines, NOW), "all")
+
+    def test_a_stale_machine_snapshot_holds_no_name(self):
+        stale = [{"machine": "two", "at": ago(60 * 48), "sessions": [{"id": "s-old", "name": "Tools"}]}]
+        self.assertEqual(status_messages.address("Tools", [], self.machines(("s-tools", "Tools")) + stale, NOW), "s-tools")
+
     def test_an_unknown_name_is_not_found(self):
         with self.assertRaises(LookupError):
             status_messages.address("nobody", [], self.machines(), NOW)
 
 
 class Unanswered(unittest.TestCase):
+    def test_a_pinned_message_acked_by_another_session_stays_unanswered(self):
+        events = [message("p", "s-tools", 45, session_to=True), ack(["p"], "s-other")]
+        self.assertEqual([m["id"] for m in status_messages.unanswered(events, NOW)], ["p"])
+
     def test_only_an_addressed_message_without_any_ack_and_past_the_wait_is_unanswered(self):
         events = [message("old", "Sounds", 45), message("new", "Sounds", 5), message("read", "Sounds", 45),
                   message("wide", "all", 45), ack(["read"], "s-other")]
@@ -219,6 +232,9 @@ class Commands(unittest.TestCase):
         self.assertEqual(self.run_as("s-tools", "say", "--to=all", "--alert", "main is red").returncode, 0)
         self.assertIn("main is red", self.run_as("s-other", "beat").stdout)
         self.assertNotIn("main is red", self.run_as("s-other", "beat").stdout)
+
+    def test_alert_goes_with_all_only(self):
+        self.assertEqual(self.run_as("s-tools", "say", "--to=Sounds", "--alert", "x").returncode, 2)
 
     def test_a_message_to_a_name_is_pinned_and_another_ack_leaves_it_unread(self):
         said = self.run_as("s-tools", "say", "--to=Sounds", "for you")
