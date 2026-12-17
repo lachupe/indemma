@@ -1,12 +1,15 @@
 ---
 id: "FEAT.654"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Orga (bd5b4bb8)"
+owner: "unassigned"
 verification: {}
+landed: "52609e699e5a 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FEAT.654 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FEAT.654 — Worker profiles and context packs: typed workers start small

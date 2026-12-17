@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 6, package 0, baking 0, shots 14, live 31, user 110 (161 in flight).
+Counts: fixing 0, gate 6, package 0, baking 0, shots 14, live 32, user 110 (162 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -44,12 +44,13 @@ none
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (needs-verification, P2) — records/landed-trailers-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.361](../../docs/tasks/backlog/fixes/FIX.361.md) No test keeps the mapper's social lines in step with data/socials/soc… (needs-verification, P3) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 
-## live (31) — awaiting a scenario, measurement, live check, review or user decision
+## live (32) — awaiting a scenario, measurement, live check, review or user decision
 
 - [FIX.1172](../../docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exteri… (needs-verification, P0) — fix/1172-pony-in-bree — Coordinator · scenario · Walk the five rooms and return at town scale
 - [FIX.1203](../../docs/tasks/backlog/fixes/FIX.1203.md) A window is a finish of the wall it sits in: RoomWindows places windo… (needs-verification, P0) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1203 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FEAT.647](../../docs/tasks/backlog/features/FEAT.647.md) Board job lines say what runs, for which ticket, by whom and how long (needs-verification, P1) — no branch — Coordinator · identify builder with ticket_review.py attribute FEAT.647 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FEAT.653](../../docs/tasks/backlog/features/FEAT.653.md) Board messages reach one session: unique addressing, owner-only ack,… (needs-verification, P1) — no branch — Coordinator · identify builder with ticket_review.py attribute FEAT.653 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
+- [FEAT.654](../../docs/tasks/backlog/features/FEAT.654.md) Worker profiles and context packs: typed workers start small (needs-verification, P1) — no branch — Coordinator · identify builder with ticket_review.py attribute FEAT.654 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FIX.1003](../../docs/tasks/backlog/fixes/FIX.1003.md) The bake's task cache is keyed by the checkout folder: every new work… (needs-verification, P1) — fix/1003-task-store-1216 — Coordinator · scenario · The branch's own tests and proof named in this record pass on current main
 - [FIX.1174](../../docs/tasks/backlog/fixes/FIX.1174.md) Hide miniature interior walls outside, reveal on entry and hide again… (needs-verification, P1) — fix/1174-miniature-walls — Coordinator · scenario · Interior walls appear on entry and remain available between rooms
 - [FIX.1194](../../docs/tasks/backlog/fixes/FIX.1194.md) A lid sits on its walls at every scale and role (full size, squeezed,… (needs-verification, P1) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1194 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
