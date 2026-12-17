@@ -11,6 +11,7 @@ import math
 import os
 import sys
 import unittest
+import tempfile
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
@@ -150,19 +151,30 @@ class Rivers(unittest.TestCase):
         self.assertGreater(report["rivers"]["cut_down_last"]["rooms"], 0)
 
     def test_the_flow_guarantee_covers_the_channel_only(self):
-        from bake.land import water_rules
+        from bake.land import story, water_rules
         rooms, prior_of, river = river_map(lambda x: 30 - 1.5 * x)
         bank, deck, marsh = "312", river[6], "212"
         rooms[river[-1]]["exits"] = [(d, t, f + ["FLOW"] if d == "north" else f) for d, t, f in rooms[river[-1]]["exits"]]
         rooms[deck].update(terrain="SHALLOW", name="Hastily Built Bridge over a River")
-        height, _, _, solve = self.solve(rooms, prior_of)
-        self.assertIn((river[-1], bank), solve["flows"])
+        height, neighbours, report, solve = self.solve(rooms, prior_of)
+        self.assertNotIn((river[-1], bank), solve["flows"])
+        self.assertNotIn((river[-1], bank), world_bake.channel_flows(rooms, list(rooms), self.settings()))
+        self.assertEqual(report["rivers"]["flow_exits"], 12)
+        self.assertEqual(len(solve["flows"]), 11)
         channel = water_rules.channel_pairs(solve["flows"], rooms, {deck})
-        self.assertNotIn((river[-1], bank), channel)
         self.assertEqual({i for pair in channel for i in pair} & {deck, bank}, set())
         self.assertEqual(len(channel), 9)
         for up, down in channel:
             self.assertLessEqual(height[down], height[up] + 1e-9, "the channel rises from %s to %s" % (up, down))
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "heights_hand.json")
+            with open(path, "w") as handle:
+                json.dump({"statements": []}, handle)
+            tale = story.story_begin(rooms, set(rooms), set(), path)
+        tale["settle_floors"] = {deck}
+        story.story_enforce(tale, rooms, height, neighbours, dict(solve, flows=solve["flows"] + [(river[-1], bank)]), {}, set(rooms), set())
+        rows = {(u, l) for kind, u, l, _ in tale["guarantees"] if kind == "flow"}
+        self.assertEqual(rows, set(channel))
         rooms[marsh].update(terrain="SHALLOW", name="Marsh")
         self.assertFalse(water_rules.water_room(rooms[marsh]))
         self.assertEqual(water_rules.channel_pairs([(river[0], marsh)], rooms), [])
