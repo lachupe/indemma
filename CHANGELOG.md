@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-17 — Model finishing defaults to smooth shading and 1024 px textures
+
 ## 2026-12-17 — House lab: every house a little different, or exactly as asked
 
 ## 2026-12-17 — House lab: castle keep and curtain wall with battlements, towers and a columned undercroft
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — Fixed incoming documents inheriting another reader tab’s expanded list.
 
 ## 2026-12-15 — Fixed missing window commands, late replies changing the wrong view, stale palette colours, dialog ordering, combat notices and compact profile layouts.
-
-## 2026-12-15 — Fixed startup controls and overlapping dialogs, reader navigation and search, and replies changing recipient while typing.
