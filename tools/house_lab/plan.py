@@ -93,6 +93,15 @@ class Fixture:
     art: str = ""
     stairs: tuple[Stair, ...] = ()
     abut: tuple[str, ...] = ()
+    moved: tuple[tuple[str, str, str, str, str], ...] = ()
+
+
+def stranded_wrong(fixture: Fixture) -> list[Diagnostic]:
+    real = {r.key for r in fixture.rooms if not r.decorative}
+    lit = {o.room for o in fixture.openings if o.kind == "window"}
+    return [Diagnostic("window_without_front", room, P.q(0), P.q(0), "window",
+                       f"{source} on {start} falls on a touching stretch and {room} has no free front left for its last window")
+            for source, room, start, end, _ in fixture.moved if not end and room in real and room not in lit]
 
 
 def _rot(heading: float, x: float, z: float) -> tuple[float, float]:
@@ -1544,7 +1553,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                                     f"({float(P.LEVEL):g}); give the house a storey below"))
     fits = _fits(lines, fixture.family)
     roofing, roof_wrong = roof_look(fixture)
-    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs) + battlement_wrong(fixture, rooms, table) + roof_wrong
+    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs) + battlement_wrong(fixture, rooms, table) + roof_wrong + stranded_wrong(fixture)
     if fixture.roof and fixture.roof != BATTLEMENTS:
         wrong += [Diagnostic("tall_room_under_a_roof", r.key, r.x0, r.x1, "hall", f"{r.key} is {r.levels} storeys tall under a "
                              "roof the roof builder does not raise") for r in rooms if r.levels > 1]
@@ -1621,6 +1630,8 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         "colonnades": colonnade_rows, "stairs": b.stairs, "terraces": b.terraces, "murals": [], "plain_bays": [], "art": fixture.art,
         "runs": run_rows, "vertices": [_vertex_row(b, v) for _, v in sorted(table.items())], "doors": door_rows, "climbs": climb_rows, "roof": roof.rows() if roof else None,
         "pivot_local": [float(fixture.pivot[0]), 0.0, float(fixture.pivot[1])],
+        "moved": [{"source": source, "room": room, "from": start, "to": end, "rule": rule}
+                  for source, room, start, end, rule in fixture.moved],
         "diagnostics": diagnostics,
         "placements": sorted(b.placements, key=lambda p: p["key"]),
         "sockets": sorted(b.sockets, key=lambda s: s["key"]),

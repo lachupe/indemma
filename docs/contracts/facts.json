@@ -12671,12 +12671,13 @@
   },
   {
    "id": "lab.house_adjacency",
-   "sees": "which house lab houses in the town stand wall to wall: touching is read from the laid plots, each touching house keeps its own walls and materials, its roof ends flush on the shared plot line with its wall closed up to the roof edge, and nothing of one house stands over the other's plot",
+   "sees": "which house lab houses in the town stand wall to wall: touching is read from the laid plots, each touching house keeps its own walls and materials, its roof ends flush on the shared plot line with its wall closed up to the roof edge, and nothing of one house stands over the other's plot; a window on a touching stretch moves to a free front of its room and the move is recorded in the doc, a real room with no free front left for its last window is refused, and a door on a touching stretch is refused",
    "stage": "shared rule",
    "owner": "tools/house_lab/town.py:_abut",
    "record": "",
    "readers": [
     "tools/house_lab/roof.py",
+    "tools/house_lab/plan.py",
     "tools/house_lab/far.py",
     "tools/house_lab/town_dump.py"
    ],
@@ -12685,7 +12686,7 @@
    "guards": [
     "tests/test_lab_town.py"
    ],
-   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/town.py frontage_faults() and neighbour_faults() refuse a gap in a wall-to-wall row, shared volume and any piece over the neighbour's plot; flush_faults() refuses an abutting side whose wall face does not stand on the plot line from the floor to the flush roof edge; opening_faults() refuses any opening on an abutting side",
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/town.py frontage_faults() and neighbour_faults() refuse a gap in a wall-to-wall row, shared volume and any piece over the neighbour's plot; flush_faults() refuses an abutting side whose wall face does not stand on the plot line from the floor to the flush roof edge; opening_faults() refuses any opening on a touching stretch, and plan.py stranded_wrong() refuses a real room left without its last window",
    "ticket": "FEAT.633 slice 18",
    "state": "open"
   }

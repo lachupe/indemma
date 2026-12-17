@@ -230,22 +230,97 @@ class LabTown(unittest.TestCase):
             checked.append(h.key)
         self.assertTrue(checked)
 
-    def test_an_opening_on_an_abutting_side_is_refused(self):
-        for h in self.town.houses:
-            if h.fixture is None or not h.fixture.abut:
-                continue
-            side = h.fixture.abut[0]
-            r = next(r for r in h.fixture.rooms if town.on_side(h.fixture, town._w(r.key, side, 0)))
-            door = town._w(r.key, side, 2, kind="door")
-            bad = replace(self.town, houses=tuple(replace(x, fixture=replace(x.fixture, openings=x.fixture.openings + (door,)))
-                                                  if x is h else x for x in self.town.houses))
-            self.assertTrue(any(f.startswith(f"{h.key} door") for f in town.opening_faults(bad)), h.key)
+    def _with(self, h: town.House, opening) -> town.Town:
+        fixture = replace(h.fixture, openings=h.fixture.openings + (opening,))
+        return replace(self.town, houses=tuple(replace(x, fixture=fixture) if x is h else x for x in self.town.houses))
 
-    def test_no_window_is_left_on_an_abutting_side_of_any_house(self):
+    def _room_at(self, h: town.House, side: str, at: float):
+        f = h.fixture
+        local = at - float(h.at[1] if side in ("east", "west") else h.at[0])
+        return local, next((r for r in f.rooms if r.storey == 0 and town.on_side(f, town._w(r.key, side, 0))
+                            and float(r.z0 if side in ("east", "west") else r.x0) + 1 <= local
+                            <= float(r.z1 if side in ("east", "west") else r.x1) - 1), None)
+
+    def test_an_opening_on_a_touching_stretch_is_refused(self):
+        checked = []
         for h in self.town.houses:
+            if h.fixture is None:
+                continue
+            for side, a, b in town.stretches(h, self.town.houses):
+                local, r = next((p for k in (2, 1, 3) if (p := self._room_at(h, side, a + (b - a) * k / 4))[1] is not None),
+                                (0, None))
+                if r is None:
+                    continue
+                door = town._w(r.key, side, P.q(local), kind="door", span=1)
+                self.assertTrue(any(f.startswith(f"{h.key} door") for f in town.opening_faults(self._with(h, door))), h.key)
+                checked.append(h.key)
+        self.assertEqual(set(checked), {h.key for h in self.town.houses
+                                        if h.fixture is not None and town.stretches(h, self.town.houses)})
+
+    def test_an_opening_on_the_free_part_of_a_partly_touching_side_is_allowed(self):
+        checked = []
+        for h in self.town.houses:
+            if h.fixture is None:
+                continue
+            x0, z0, x1, z1 = h.extent()
+            touched = town.stretches(h, self.town.houses)
+            for side in {s for s, _, _ in touched}:
+                lo, hi = (z0, z1) if side in ("east", "west") else (x0, x1)
+                spans = sorted((a, b) for s, a, b in touched if s == side)
+                free = [(c, d) for c, d in zip([lo] + [b for _, b in spans], [a for a, _ in spans] + [hi]) if d - c >= 4]
+                for c, d in free:
+                    local, r = self._room_at(h, side, (c + d) / 2)
+                    if r is None:
+                        continue
+                    window = town._w(r.key, side, P.q(local), span=1)
+                    self.assertFalse(town.walled(h, h.fixture, window, touched), (h.key, side, local))
+                    self.assertEqual(town.opening_faults(self._with(h, window)), [], h.key)
+                    checked.append(h.key)
+        self.assertTrue(checked)
+
+    def test_no_window_is_left_on_a_touching_stretch_of_any_house(self):
+        for h in self.town.houses:
+            touched = town.stretches(h, self.town.houses)
             for f in (h.plain, h.fixture):
                 if f is not None:
-                    self.assertFalse([o for o in f.openings if o.side in f.abut and town.on_side(f, o)], h.key)
+                    self.assertFalse([o for o in f.openings if town.walled(h, f, o, touched)], h.key)
+
+    def test_every_moved_window_is_recorded_where_it_went(self):
+        moved = [(h, m) for h in self.town.houses if h.plain is not None for m in h.plain.moved]
+        self.assertTrue(moved)
+        for h, (source, room, start, end, rule) in moved:
+            self.assertTrue(rule, source)
+            found = [o for o in h.plain.openings if o.source == source]
+            if end:
+                self.assertEqual([f"{o.side} {o.at}" for o in found], [end], (h.key, source))
+            else:
+                self.assertEqual(found, [], (h.key, source))
+            if h.fixture is not None:
+                rows = town.built(h)["moved"]
+                self.assertIn({"source": source, "room": room, "from": start, "to": end, "rule": rule}, rows, h.key)
+
+    def test_no_real_room_loses_its_last_window(self):
+        for h in self.town.houses:
+            if h.plain is None:
+                continue
+            real = {r.key for r in h.plain.rooms if not r.decorative}
+            for _, room, _, _, _ in h.plain.moved:
+                if room in real:
+                    self.assertTrue(any(o.room == room and o.kind == "window" for o in h.plain.openings), (h.key, room))
+                    if h.fixture is not None:
+                        self.assertTrue(any(o.room == room and o.kind == "window" for o in h.fixture.openings), (h.key, room))
+
+    def test_a_room_whose_every_free_front_is_taken_is_refused_not_built_windowless(self):
+        h = self.by_key["h16"]
+        w, d = (float(v) for v in h.footprint)
+        lone = replace(h, at=(P.q(1000), P.q(1000)), plain=town._h16(), fixture=town._h16())
+        around = [replace(lone, key=f"n{i}", at=(lone.at[0] + P.q(dx), lone.at[1] + P.q(dz)))
+                  for i, (dx, dz) in enumerate(((w, 0), (-w, 0), (0, d), (0, -d)))]
+        out = town._abut([lone] + around)[0]
+        self.assertTrue(any(m[0] == "window:side" and not m[3] for m in out.plain.moved), out.plain.moved)
+        codes = [d["code"] for d in town.built(out)["diagnostics"]]
+        self.assertIn("window_without_front", codes)
+        self.assertTrue(any("window_without_front" in r for rows in town.house_faults(out).values() for r in rows))
 
     def test_a_piece_reaching_any_distance_over_another_plot_is_refused(self):
         cache = {h.key: town.placed(h) for h in self.town.houses}

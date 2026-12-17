@@ -516,6 +516,68 @@ def on_side(fixture: plan.Fixture, opening: Opening) -> bool:
     return {"east": r.x1 == w, "west": r.x0 == 0, "north": r.z0 == 0, "south": r.z1 == d}[opening.side]
 
 
+def stretches(house: House, houses) -> list[tuple[str, float, float]]:
+    x0, z0, x1, z1 = house.extent()
+    out = []
+    for o in houses:
+        if o is house:
+            continue
+        ox0, oz0, ox1, oz1 = o.extent()
+        for side in touching(house, o):
+            lo, hi = (max(z0, oz0), min(z1, oz1)) if side in ("east", "west") else (max(x0, ox0), min(x1, ox1))
+            out.append((side, lo, hi))
+    return out
+
+
+def walled(house: House, fixture: plan.Fixture, opening: Opening, touched: list[tuple[str, float, float]]) -> bool:
+    if not on_side(fixture, opening):
+        return False
+    base = float(house.at[1] if opening.side in ("east", "west") else house.at[0])
+    lo, hi = base + float(opening.at - opening.span / 2), base + float(opening.at + opening.span / 2)
+    return any(side == opening.side and min(hi, b) - max(lo, a) > TOUCH for side, a, b in touched)
+
+
+OPPOSITE = {"east": "west", "west": "east", "north": "south", "south": "north"}
+
+
+def _fronts(r, o: Opening) -> list[str]:
+    across = ("north", "south") if o.side in ("east", "west") else ("west", "east")
+    far = {"north": o.at - r.z0, "south": r.z1 - o.at, "west": o.at - r.x0, "east": r.x1 - o.at}
+    return [OPPOSITE[o.side]] + sorted(across, key=lambda s: far[s])
+
+
+def _line(r, side: str) -> Fraction:
+    return {"south": r.z1, "north": r.z0, "east": r.x1, "west": r.x0}[side]
+
+
+def _spots(fixture: plan.Fixture, r, o: Opening, side: str) -> list[Fraction]:
+    lo, hi = (r.z0, r.z1) if side in ("east", "west") else (r.x0, r.x1)
+    stacked = [p.at for p in fixture.openings
+               if p.room != r.key and p.side == side and _line(next(x for x in fixture.rooms if x.key == p.room), side) == _line(r, side)]
+    first = [o.at] if side == OPPOSITE[o.side] else []
+    out = []
+    for at in first + sorted(stacked) + [lo + (hi - lo) * k / 4 for k in (2, 1, 3)]:
+        if at not in out and lo <= at - o.span / 2 and at + o.span / 2 <= hi:
+            out.append(at)
+    return out
+
+
+def _move(house: House, fixture: plan.Fixture, o: Opening, touched) -> tuple[plan.Fixture, tuple[str, str, str, str, str]]:
+    r = next(r for r in fixture.rooms if r.key == o.room)
+    start = f"{o.side} {o.at}"
+    rest = tuple(p for p in fixture.openings if p is not o)
+    for side in _fronts(r, o):
+        for at in _spots(fixture, r, o, side):
+            moved = replace(o, side=side, at=at)
+            if not on_side(fixture, moved) or walled(house, fixture, moved, touched):
+                continue
+            trial = replace(fixture, openings=rest + (moved,))
+            if not plan.build(trial, 0)["diagnostics"]:
+                rule = "the opposite front" if side == OPPOSITE[o.side] else "the nearest free front"
+                return trial, (o.source, o.room, start, f"{side} {at}", f"off a touching stretch to {rule} of the room")
+    return replace(fixture, openings=rest), (o.source, o.room, start, "", "off a touching stretch; no free front of the room takes it")
+
+
 def _abut(houses: list[House]) -> list[House]:
     out = []
     for h in houses:
@@ -523,9 +585,17 @@ def _abut(houses: list[House]) -> list[House]:
         if h.plain is None or sides == h.plain.abut:
             out.append(h)
             continue
-        openings = tuple(o for o in h.plain.openings if o.kind != "window" or o.side not in sides or not on_side(h.plain, o))
-        plain = replace(h.plain, abut=sides, openings=openings)
-        out.append(replace(h, plain=plain, fixture=vary(plain, h.variation) if h.fixture is not None else None))
+        touched = stretches(h, houses)
+        plain = replace(h.plain, abut=sides)
+        moves = []
+        for o in h.plain.openings:
+            if o.kind == "window" and walled(h, plain, o, touched):
+                plain, move = _move(h, plain, o, touched)
+                moves.append(move)
+        plain = replace(plain, moved=tuple(moves))
+        stranded = plan.stranded_wrong(plain)
+        fixture = None if h.fixture is None else plain if stranded else vary(plain, h.variation)
+        out.append(replace(h, plain=plain, fixture=fixture))
     return out
 
 
@@ -787,19 +857,6 @@ def _near(a: tuple[float, float, float, float], b: tuple[float, float, float, fl
     return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
 
 
-def stretches(house: House, houses) -> list[tuple[str, float, float]]:
-    x0, z0, x1, z1 = house.extent()
-    out = []
-    for o in houses:
-        if o is house:
-            continue
-        ox0, oz0, ox1, oz1 = o.extent()
-        for side in touching(house, o):
-            lo, hi = (max(z0, oz0), min(z1, oz1)) if side in ("east", "west") else (max(x0, ox0), min(x1, ox1))
-            out.append((side, lo, hi))
-    return out
-
-
 def _covered(spans: list[tuple[float, float]], lo: float, top: float) -> tuple[float, float] | None:
     reach = lo
     for a, b in sorted(spans):
@@ -849,12 +906,13 @@ def flush_faults(house: House, doc: dict, pieces: list[dict], sides: list[tuple[
 def opening_faults(town: Town) -> list[str]:
     out = []
     for h in town.houses:
+        touched = stretches(h, town.houses)
         for f in (h.plain, h.fixture):
             if f is None:
                 continue
             for o in f.openings:
-                if o.side in f.abut and on_side(f, o):
-                    out.append(f"{h.key} {o.kind} in {o.room} opens on the {o.side} side, which stands wall to wall")
+                if walled(h, f, o, touched):
+                    out.append(f"{h.key} {o.kind} in {o.room} opens on the {o.side} side where it stands wall to wall")
     return out
 
 
