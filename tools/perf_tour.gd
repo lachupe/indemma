@@ -95,7 +95,7 @@ func apply_preset(name: String) -> bool:
 	if not GraphicsSettings.write_cascades(TOUR_CASCADES):
 		push_error("perf_tour: shadow cascades not written")
 		return false
-	RenderScale.choose(get_root(), float(GraphicsSettings.PRESETS[name]["scale"]))
+	RenderScale.choose(get_root(), float(HeadlessWorld.argument("scale", str(GraphicsSettings.PRESETS[name]["scale"]))))
 	print("PRESET %s %s cascades=%d" % [name, JSON.stringify(GraphicsSettings.PRESETS[name]), GraphicsSettings.live_cascades()])
 	return true
 
