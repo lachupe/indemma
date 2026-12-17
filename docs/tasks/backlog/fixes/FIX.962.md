@@ -64,3 +64,9 @@ Cause found by the laptop (2026-12-06, in the code of that day): the cave shell 
 The vacant cell south (x 241.5..242.5, y -109.5..-108.5 of space:bree) is the Game Room's own MMapper cell (117612, `coord 242 -109 0`), left when the hand line FIX.117 (a) moved it into the inn's frame; ADR 0187's "no trace" rule made it open ground, hence the pit between hedges (town-edge hedges on 117089 north and 117663 east, 117692's rock face, the inn model). ADR 0281 is the user's new rule for exactly this case. Not settled then: which material gives the flat 0.2..0.3 part its dark blue (frame land ground or the inn space's ShellGround); no GPU capture was run.
 
 Test cases to port (from tests/masonry_rule_smoke.gd on the branch): `drawn("", "INDOORS", "Cosy Hobbit Hole", "open")` is built (117697); `drawn("", "INDOORS", "A Hillside Burrow", ..., "Halfway formed as a hobbit hole, with planks and timber.")` is built (117692); `drawn("", "INDOORS", "A Rabbit Burrow")` stays natural (rock). Town cases (tests/moved_room_no_trace_smoke.gd): an INDOORS building room a hand moved within a town (or in the world) leaves its MMapper cell a hole, a town house; a moved street still leaves open ground. Branch validation then: masonry_rule_smoke 57 checks, moved_room_no_trace_smoke 14, python test_world_caves_spec, test_open_land_cave_kits, test_masonry_drawn ok; no gate was run. Unmeasured: how many new town houses ADR 0281 adds across the map until a bake.
+
+## The user's answer 2026-12-17
+
+Asked in the Stabilize session: 103074 "Inside a Dim Hobbit Hole" is still drawn as rough-cut cave rock; (a) the Shire
+holes' look, recommended, or (b) keep the rough rock. The user chose "Shire hole look (Recommended)". Remaining work: draw
+103074 by the rule that builds the Shire's hobbit holes (the smial HOME_WORDS route), not by a per-room exception.
