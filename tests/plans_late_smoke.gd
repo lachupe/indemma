@@ -111,10 +111,8 @@ func free_pool() -> void:
 	app.navigator.request_room(GROVE, false)
 	await await_frames_until(func() -> bool: return window.drawn_whole(), 120.0)
 
-## The queues' share of the pool held busy, as a new place's tile rings and plans hold it in play.
 func starved_pool() -> void:
 	print("A relocation into the grove, the queues' share of the pool held busy")
-	# Away first, far enough that nothing of the grove stays drawn or at rest: the Shire's East Road.
 	app.navigator.request_room("1917", true)
 	await await_frames_until(func() -> bool: return window.drawn_whole(), 120.0)
 	window.resting_pool.flush_resting()
@@ -134,7 +132,6 @@ func starved_pool() -> void:
 	var whole: bool = await await_frames_until(func() -> bool: return window.drawn_whole(), STARVED_SECONDS)
 	var late: int = window.resting_pool.late_count - late_before
 	var still: int = window.plans.pending()
-	# The storey over the grove, the pool still held: built ahead, and drawn by the step up.
 	var ahead: bool = await await_frames_until(enclave_ahead, STARVED_SECONDS)
 	app.navigator.request_room(ENCLAVE, false)
 	var up_in_step: bool = window.views.has(ENCLAVE)
