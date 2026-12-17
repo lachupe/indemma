@@ -228,7 +228,7 @@ static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Ar
 	return node
 
 ## The rock's own shader (rock_mass.gdshader): the palette's colours with the land's mountain rock as grain and relief.
-const SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
+const SHADER: Shader = Palette.ROCK_SHADER
 ## The land's own rock pictures (WorldTerrain.MOUNTAIN_MAPS' ms_rock_map and ms_normal_map, the store's mountain pack,
 ## assets/mountain/README.md), by the shader parameter they go to; kept in _made under MAPS_KEY once read, empty where
 ## the pack is not installed, when the rock is the palette's flat colour as before (WorldTerrain warns of the pack).

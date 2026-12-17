@@ -775,6 +775,9 @@ func shaded_material(mesh: Mesh, shade: int, tone: Color = Color.WHITE, country:
 	var room_saturation: float = 1.0 if own else (Palette.SATURATION if country else kit_saturation)
 	var key := Vector4i(room_tint.to_rgba32(), roundi(room_saturation * 1000.0), step, hash(tone) & 0x7fffffff)
 	if not known.has(key):
+		if not WallKits.stone_of(CaveKit.kit_of(mesh)).is_empty():
+			known[key] = in_stone(mesh, 0, room_tint * SHADES[step] * tone, room_saturation)
+			return known[key]
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
 		for surface: int in range(mesh.get_surface_count()):
 			var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
@@ -792,7 +795,10 @@ func kit_material(mesh: Mesh) -> ShaderMaterial:
 	return kit_surface_material(mesh, 0)
 
 func kit_surface_material(mesh: Mesh, surface: int) -> ShaderMaterial:
-	if WallKits.own_colour(CaveKit.kit_of(mesh)):
+	var own: bool = WallKits.own_colour(CaveKit.kit_of(mesh))
+	if not WallKits.stone_of(CaveKit.kit_of(mesh)).is_empty():
+		return in_stone(mesh, surface, WallKits.tint_of(CaveKit.kit_of(mesh)) if own else kit_tint, 1.0 if own else kit_saturation)
+	if own:
 		return Palette.with_relief(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKits.tint_of(CaveKit.kit_of(mesh)), 1.0))
 	return Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, kit_tint, kit_saturation)
 
@@ -804,7 +810,21 @@ func wall_rock(family: String) -> Color:
 	return Palette.drawn(Palette.mean_colour(wall), WallKits.tint_of(CaveKit.kit_of(wall)) if own else kit_tint, 1.0 if own else kit_saturation)
 
 func wall_rock_material(mesh: Mesh, surface: int, family: String) -> ShaderMaterial:
+	var stone: String = WallKits.stone_of(CaveKit.kit_of(CaveKit.mesh("wall", family, wall_kit)))
+	if not stone.is_empty():
+		return stone_material(wall_rock(family), stone)
 	return Palette.as_colour(mesh, surface, wall_rock(family))
+
+static var _stoned: Dictionary[String, ShaderMaterial] = {}
+
+static func in_stone(mesh: Mesh, surface: int, tint: Color, saturation: float) -> ShaderMaterial:
+	return stone_material(Palette.drawn(Palette.mean_colour(mesh, surface), tint, saturation), WallKits.stone_of(CaveKit.kit_of(mesh)))
+
+static func stone_material(base: Color, stone: String) -> ShaderMaterial:
+	var key: String = "%s|%s" % [base.to_html(), stone]
+	if not _stoned.has(key):
+		_stoned[key] = RockMass.rock_material(base, stone)
+	return _stoned[key]
 
 func in_rock() -> bool:
 	return terrain in ["TUNNEL", "CAVERN"] or sky == BakedRooms.UNDERGROUND
