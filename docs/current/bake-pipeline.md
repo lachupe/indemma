@@ -440,7 +440,7 @@ one, `manifest.json` and `verified.json` last (`verified.json` of the old world 
 check it out and build baked world out of it"): step 1m puts the area masks into the store (`area_mask` pieces, from
 MMapper's graph and `pandora_areas.json` alone, FEAT.607; no step reads the Pandora map), and the knowledge layer's map-bound files are steps
 1t (the terrain facts, Python on the store's pieces, after 3l whose `layout_elevation` pieces it reads) and 1r (the relief reading, a
-committed reading, stamped with this map), each declaring its sources (`Code.sources`: the map, files under the project; their bytes are part
+committed reading, checked by the rooms it names), each declaring its sources (`Code.sources`: the map, files under the project; their bytes are part
 of `done.json`, so a map edit runs them again); 1t, 1r, 5 and 7 read the masks from the store, steps 5 and 7 the facts (`terrain_fact` pieces) and the relief from the store. 1t refuses a store
 whose 3l did not stamp the producer schema in its `layout_room` meta piece. The facts are pieces of the store, no file, and are not committed. A successful run moves its scratch folder under `<scratch>/bake-kept`. A failed one is kept for its resume
 (below), and never places or pushes. Every step's log is kept in `<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success
