@@ -137,15 +137,16 @@ class Kit:
     backing: str
     end: str
     floor: str
+    tread: str
 
 
 KITS: dict[str, Kit] = {
     DEFAULT_FAMILY: Kit(("wall", "wall_half"), {"window": ("window",), "door": ("door", "gate"), "secret": ("secret_panel",)},
                         ("secret_panel",), {"outside": "post_outside", "inside": "post_inside", "tee": "post_tee",
-                                            "cross": "post_cross", "along": None, "free": None}, "backing", "plain_end", "floor"),
+                                            "cross": "post_cross", "along": None, "free": None}, "backing", "plain_end", "floor", "stair_tread"),
     "dwarven": Kit(("ashlar", "ashlar_half"), {"door": ("portal",)}, (),
                    {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
-                    "free": None}, "rock_backing", "ashlar_end", "flagstones"),
+                    "free": None}, "rock_backing", "ashlar_end", "flagstones", "stone_step"),
 }
 POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}))
 CEILING_PARTS = ("vault_rib", "vault_block", "slab_ceiling")
@@ -154,7 +155,8 @@ FLOOR_PARTS = tuple(sorted({kit.floor for kit in KITS.values()}))
 MATERIALS: dict[str, str] = {
     "ashlar": "stone", "ashlar_half": "stone", "ashlar_end": "stone", "portal": "stone", "lintel_heavy": "stone",
     "pier_corner": "stone", "pier_inner": "stone", "pier_wall": "stone", "column": "stone", "rock_backing": "rock",
-    "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "flagstones": "stone",
+    "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "flagstones": "stone", "stone_step": "stone",
+    "stair_tread": "oak", "ladder_rung": "timber", "ladder_rail": "timber", "hatch": "plank",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",

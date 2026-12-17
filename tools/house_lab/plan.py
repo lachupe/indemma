@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+from tools.house_lab import climb as C
 from tools.house_lab import parts as P
 from tools.house_lab.footprint import Door, Line, Opening, Room, Shared, Vertex, derive, room, run_vertices, tables_of, trim_ends, vertices_of
 from tools.house_lab.roof import RoofBuilder
@@ -53,6 +54,7 @@ class Fixture:
     tags: tuple[str, ...] = field(default=())
     family: str = P.DEFAULT_FAMILY
     setting: str = ""
+    climbs: tuple[C.Climb, ...] = ()
 
 
 def _rot(heading: float, x: float, z: float) -> tuple[float, float]:
@@ -337,20 +339,25 @@ def hall_wrong(rooms: list[Room]) -> list[Diagnostic]:
     return out
 
 
-def _floors(b: Builder, rooms: list[Room]) -> None:
-    jz = float(P.JOIST_ZONE)
+def floor_slab(storey: int) -> tuple[float, float]:
+    if storey == 0:
+        return -float(P.FLOOR_DEPTH), 0.0
+    base = storey * float(P.LEVEL)
+    return base - float(P.JOIST_ZONE), base
+
+
+def _floors(b: Builder, rooms: list[Room], wells: dict[int, list[tuple[float, float, float, float]]]) -> None:
     for key, storey, members in hall_blocks(rooms):
-        x0, z0, x1, z1 = (float(v) for v in hall_rect(members))
-        w, d = x1 - x0, z1 - z0
-        cx, cz = x0 + w / 2, z0 + d / 2
-        base = storey * float(P.LEVEL)
+        rect = tuple(float(v) for v in hall_rect(members))
+        y0, y1 = floor_slab(storey)
         rule = "finished floor over the hall" if len(members) > 1 else "finished floor over the room"
-        if storey == 0:
-            b.add(f"floor/{key}", b.kit.floor, "box", "solid", "floor", {"rule": rule, "room": key},
-                  (cx, -float(P.FLOOR_DEPTH) / 2, cz), (w, float(P.FLOOR_DEPTH), d))
-        else:
-            b.add(f"floor/{key}", b.kit.floor, "box", "solid", "floor", {"rule": "real upper floor", "room": key},
-                  (cx, base - jz / 2, cz), (w, jz, d), storey=storey)
+        if storey != 0:
+            rule = "real upper floor"
+        pieces = C.rect_minus(rect, wells.get(storey, []))
+        for i, (x0, z0, x1, z1) in enumerate(pieces):
+            name = f"floor/{key}" if len(pieces) == 1 else f"floor/{key}/{i}"
+            b.add(name, b.kit.floor, "box", "solid", "floor", {"rule": rule, "room": key},
+                  ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), storey=storey)
     for key, storey, members in hall_blocks(rooms):
         if len(members) > 1:
             continue
@@ -362,11 +369,40 @@ def _floors(b: Builder, rooms: list[Room]) -> None:
         cx, cz = float(r.x0) + w / 2, float(r.z0) + d / 2
         base = r.storey * float(P.LEVEL)
         if r.decorative:
+            y0, y1 = floor_slab(r.storey)
             b.add(f"ceiling/{r.key}", "ceiling", "box", "solid", "floor",
                   {"rule": "ceiling closes the room below a decorative storey", "room": r.key},
-                  (cx, base - jz / 2, cz), (w, jz, d), storey=r.storey - 1, group="lid")
+                  (cx, (y0 + y1) / 2, cz), (w, y1 - y0, d), storey=r.storey - 1, group="lid")
         b.markers.append({"key": f"footprint/{r.key}", "kind": "outline",
                           "at": [b.world(float(x), base, float(z)) for x, z in ((r.x0, r.z0), (r.x1, r.z0), (r.x1, r.z1), (r.x0, r.z1))]})
+
+
+def _climbs(b: Builder, rooms: list[Room]) -> tuple[list[dict], dict[int, list[tuple[float, float, float, float]]]]:
+    by_key = {r.key: r for r in rooms}
+    rows, wells = [], {}
+    for c in b.fixture.climbs:
+        low, high = by_key[c.low], by_key[c.high]
+        base = low.storey * float(P.LEVEL)
+        height = (high.storey - low.storey) * float(P.LEVEL)
+        found = C.shape(c, base, height, floor_slab(high.storey)[0])
+        key = f"climb/{c.low}-{c.high}"
+        part = {"tread": b.kit.tread, "rung": "ladder_rung", "rail": "ladder_rail"}
+        for piece in found.pieces:
+            x0, z0, x1, z1 = C.plan_rect(c, piece.along, piece.across)
+            b.add(f"{key}/{piece.key}", part[piece.part], "box", "solid", "climb", {"rule": f"{c.kind} from {c.low} to {c.high}"},
+                  ((x0 + x1) / 2, (piece.y[0] + piece.y[1]) / 2, (z0 + z1) / 2), (x1 - x0, piece.y[1] - piece.y[0], z1 - z0),
+                  storey=low.storey, group=key)
+        if c.kind == "trapdoor":
+            x0, z0, x1, z1 = found.wells[0]
+            top = base + height
+            b.add(f"{key}/hatch", "hatch", "box", "furnishing", "climb", {"rule": "the hatch stands open beside its well"},
+                  ((x0 + x1) / 2, top + 0.7, z0 - 0.06), (x1 - x0, 1.4, 0.1), storey=high.storey, group=key)
+        wells.setdefault(high.storey, []).extend(found.wells)
+        rows.append({"key": key, "kind": c.kind, "low": c.low, "high": c.high, "base": base, "top": base + height,
+                     "rise": round(found.rise, ROUND), "wells": [[round(v, ROUND) for v in w] for w in found.wells],
+                     "arrive": [round(v, ROUND) for v in C.to_plan(c, *found.arrive)],
+                     "pieces": [f"{key}/{p.key}" for p in found.pieces if p.part == "tread"]})
+    return rows, wells
 
 
 def _ceilings(b: Builder, rooms: list[Room]) -> None:
@@ -570,6 +606,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                          "segments": [{"start": float(s.start), "end": float(s.end), "part": s.part, "from": s.source}
                                       for s in result.segments]})
     roof = None
+    climb_rows: list[dict] = []
     if not diagnostics:
         for line in lines:
             result = fits[line.name]
@@ -581,7 +618,8 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                 _segment_solids(b, line, result, i, doors, door_rows, door_state)
         _posts(b, table)
         if rooms:
-            _floors(b, rooms)
+            climb_rows, wells = _climbs(b, rooms)
+            _floors(b, rooms, wells)
             if fixture.setting == "rock":
                 _ceilings(b, rooms)
             if fixture.slope:
@@ -608,7 +646,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,
                    "decorative": r.decorative, "hall": r.hall} for r in rooms],
         "holes": [[float(v) for v in h] for h in fixture.holes],
-        "runs": run_rows, "vertices": [_vertex_row(b, v) for _, v in sorted(table.items())], "doors": door_rows, "roof": roof.rows() if roof else None,
+        "runs": run_rows, "vertices": [_vertex_row(b, v) for _, v in sorted(table.items())], "doors": door_rows, "climbs": climb_rows, "roof": roof.rows() if roof else None,
         "pivot_local": [float(fixture.pivot[0]), 0.0, float(fixture.pivot[1])],
         "diagnostics": diagnostics,
         "placements": sorted(b.placements, key=lambda p: p["key"]),

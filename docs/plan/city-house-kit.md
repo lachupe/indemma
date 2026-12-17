@@ -41,6 +41,7 @@ Each row names construction pieces. Some are combinations of the same meshes. Ma
 | Windows | Recessed opening with finished inner reveal, sill, small casement, pane insert, hinged shutter | Paired casement, high game-room window, shop display |
 | Floors and ceiling | Tiling floor surface, edge board, ceiling underside, exposed joist | Beamed hall, raised landing and rounded opening |
 | Upper floor | Plain and windowed bays reusing the frame, floor-edge cover | Overhanging corner, gallery |
+| Ups and downs | Straight stair, quarter-turn stair with landing, ladder, trapdoor with hatch; each cuts its well in the floor above (lab: `tools/house_lab/climb.py`) | Spiral stair, stair cheeks and rail, attic hatch |
 | Main roof | Adjustable pitched field, eaves with underside, verge, ridge with end cap, gable infill, wall flashing | Hip, valley and crossing ridge junction |
 | Roof features | Dormer with cheeks and little roof, chimney with flashing and cap, lean-to connection | Thatched edge and ridge, smoke vent, roof hatch |
 | Landmark pieces | Porch with posts and steps, sign bracket and painted board, lamp | Awning, hoist, hay door, guild signs |

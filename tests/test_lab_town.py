@@ -4,6 +4,7 @@ import unittest
 from dataclasses import replace
 
 from tools.house_lab import checks, plan, town
+from tools.house_lab import climb as C
 from tools.house_lab import parts as P
 from tools.house_lab.wall_fit import aperture, fit_run
 
@@ -319,3 +320,72 @@ class DwarvenHall(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Climbs(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.fixtures = town.fixtures()
+        cls.docs = {k: plan.build(cls.fixtures[k], 0) for k in ("h2", "h6", "h15")}
+
+    def test_every_kind_of_climb_stands_in_the_town_and_passes(self):
+        kinds = {c["kind"] for d in self.docs.values() for c in d["climbs"]}
+        self.assertEqual(kinds, set(C.KINDS))
+        for key in self.docs:
+            self.assertEqual(checks.run_all(self.fixtures[key]), {}, key)
+
+    def test_an_upper_room_without_a_climb_is_not_reached(self):
+        bare = replace(self.fixtures["h2"], climbs=())
+        self.assertEqual(checks.reach_faults(plan.build(bare, 0)), ["h2-up is not reached through doors and climbs"])
+
+    def test_a_room_behind_partitions_only_is_not_reached(self):
+        doc = _copy(self.docs["h15"])
+        for r in doc["runs"]:
+            if r["kind"] == "door" and "h15-n" in r["rooms"] and "h15-s" in r["rooms"]:
+                r["kind"] = "partition"
+        self.assertIn("h15-n is not reached through doors and climbs", checks.reach_faults(doc))
+
+    def test_an_uncut_floor_over_a_well_is_refused(self):
+        doc = _copy(self.docs["h2"])
+        well = doc["climbs"][0]["wells"][0]
+        floor = next(p for p in doc["placements"] if p["part"] in P.FLOOR_PARTS and p["storey"] == 1)
+        lid = _copy(floor)
+        lid["key"] = "floor/lid"
+        lid["local"]["origin"] = [(well[0] + well[2]) / 2, floor["local"]["origin"][1], (well[1] + well[3]) / 2]
+        lid["size"] = [well[2] - well[0], floor["size"][1], well[3] - well[1]]
+        doc["placements"].append(lid)
+        self.assertTrue(any("is not cut over its well" in f for f in checks.climb_faults(doc)))
+
+    def test_a_low_beam_over_a_tread_is_refused(self):
+        doc = _copy(self.docs["h2"])
+        tread = next(p for p in doc["placements"] if p["key"] == doc["climbs"][0]["pieces"][4])
+        beam = _copy(tread)
+        beam.update(key="beam", part="post_tee", layer="frame", role="frame", group="")
+        beam["local"]["origin"] = [tread["local"]["origin"][0], tread["local"]["origin"][1] + 2.0, tread["local"]["origin"][2]]
+        self.assertTrue(any("headroom" in f for f in checks.climb_faults(dict(doc, placements=doc["placements"] + [beam]))))
+
+    def test_uneven_risers_are_refused(self):
+        doc = _copy(self.docs["h2"])
+        tread = next(p for p in doc["placements"] if p["key"] == doc["climbs"][0]["pieces"][3])
+        tread["local"]["origin"][1] += 0.05
+        self.assertTrue(any("risers" in f for f in checks.climb_faults(doc)))
+
+    def test_a_climb_through_a_wall_is_refused(self):
+        astray = replace(self.fixtures["h2"], climbs=(C.Climb("stair", "h2", "h2-up", (P.q(2), P.q(12)), 90),))
+        self.assertTrue(any("outside h2" in f for f in checks.climb_faults(plan.build(astray, 0))))
+
+    def test_a_missing_floor_piece_leaves_a_hole_to_walk_into(self):
+        doc = _copy(self.docs["h6"])
+        doc["placements"] = [p for p in doc["placements"] if p["key"] != "floor/h6-e/0"]
+        self.assertTrue(any(f.startswith("h6-e:") for f in checks.floor_cover_faults(doc)))
+
+    def test_a_trapdoor_leads_down_to_the_cellar_and_its_hatch_stands_open(self):
+        down = next(c for c in self.docs["h6"]["climbs"] if c["kind"] == "trapdoor")
+        self.assertEqual((down["low"], down["high"]), ("h6-cellar", "h6-e"))
+        self.assertTrue([p for p in self.docs["h6"]["placements"] if p["part"] == "hatch"])
+
+    def test_a_floor_minus_its_wells_keeps_every_other_bit(self):
+        pieces = C.rect_minus((0.0, 0.0, 10.0, 10.0), [(2.0, 3.0, 4.0, 8.0), (6.0, 0.0, 7.0, 2.0)])
+        area = sum((x1 - x0) * (z1 - z0) for x0, z0, x1, z1 in pieces)
+        self.assertAlmostEqual(area, 100.0 - 10.0 - 2.0)
+        self.assertFalse([p for p in pieces if p[0] < 3.0 < p[2] and p[1] < 5.0 < p[3]])

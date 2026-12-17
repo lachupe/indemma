@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import math
 
+from tools.house_lab import climb as climb_mod
 from tools.house_lab import parts as P
 from tools.house_lab import plan as plan_mod
 from tools.house_lab.wall_fit import coverage_faults
 
 JOINT_TOLERANCE = 0.001
+GRID = 10 ** -plan_mod.ROUND
 SOLID_ROLES = ("exterior", "interior", "frame", "solid", "furnishing")
 
 
@@ -24,7 +26,7 @@ def overlap(a, b) -> float:
     v = 1.0
     for i in range(3):
         d = min(a[1][i], b[1][i]) - max(a[0][i], b[0][i])
-        if d <= 1e-6:
+        if d <= GRID:
             return 0.0
         v *= d
     return v
@@ -343,6 +345,106 @@ def column_path_faults(doc: dict, width: float = 2.0) -> list[str]:
     return out
 
 
+def _in_rect(rect, x: float, z: float) -> bool:
+    return rect[0] - 1e-6 <= x <= rect[2] + 1e-6 and rect[1] - 1e-6 <= z <= rect[3] + 1e-6
+
+
+def _floor_tops(doc: dict, storey: int) -> list[tuple[list[float], list[float]]]:
+    return [b for b in (_local_box(p) for p in doc["placements"] if p["part"] in P.FLOOR_PARTS and p["storey"] == storey)
+            if b is not None]
+
+
+def climb_faults(doc: dict) -> list[str]:
+    out = []
+    rooms = {r["key"]: r for r in doc["rooms"]}
+    boxes = {p["key"]: (p, _local_box(p)) for p in doc["placements"]}
+    half = doc["inputs"]["wall_depth"] / 2
+    for c in doc["climbs"]:
+        low, high = rooms[c["low"]], rooms[c["high"]]
+        x0, z0, x1, z1 = low["rect"]
+        inner = (x0 + half, z0 + half, x1 - half, z1 - half)
+        own = [(k, b) for k, (p, b) in boxes.items() if p["group"] == c["key"] and p["layer"] == "climb" and b is not None]
+        for k, b in own:
+            if _outside(b, inner):
+                out.append(f"{k} stands outside {c['low']} or in its walls")
+        floors = _floor_tops(doc, high["storey"])
+        for w in c["wells"]:
+            for b in floors:
+                if min(w[2], b[1][0]) - max(w[0], b[0][0]) > 1e-6 and min(w[3], b[1][2]) - max(w[1], b[0][2]) > 1e-6:
+                    out.append(f"{c['key']}: the floor of storey {high['storey']} is not cut over its well")
+                    break
+        ax, az = c["arrive"]
+        if not _in_rect(high["rect"], ax, az) or not any(b[0][0] <= ax <= b[1][0] and b[0][2] <= az <= b[1][2] for b in floors):
+            out.append(f"{c['key']}: it does not arrive on the floor of {c['high']}")
+        if c["kind"] in ("stair", "turning"):
+            tops = sorted(boxes[k][1][1][1] for k in c["pieces"])
+            steps = [b - a for a, b in zip([c["base"]] + tops, tops + [c["top"]])]
+            if max(steps) - min(steps) > 1e-3 or max(steps) > float(P.RISER) + 1e-6:
+                out.append(f"{c['key']}: uneven or too high risers {min(steps):.3f} to {max(steps):.3f}")
+            for k in c["pieces"]:
+                tread = boxes[k][1]
+                above = [b[0][1] for key, (p, b) in boxes.items() if b is not None and p["role"] in SOLID_ROLES
+                         and p["layer"] != "climb" and b[0][1] > tread[1][1] - 1e-6
+                         and min(tread[1][0], b[1][0]) - max(tread[0][0], b[0][0]) > 1e-6
+                         and min(tread[1][2], b[1][2]) - max(tread[0][2], b[0][2]) > 1e-6]
+                if above and min(above) - tread[1][1] < climb_mod.HEADROOM - 1e-6:
+                    out.append(f"{k}: {min(above) - tread[1][1]:.2f} headroom, under {climb_mod.HEADROOM:g}")
+    return out
+
+
+def _outside(b, rect) -> bool:
+    return b[0][0] < rect[0] - 1e-6 or b[0][2] < rect[1] - 1e-6 or b[1][0] > rect[2] + 1e-6 or b[1][2] > rect[3] + 1e-6
+
+
+def reach_faults(doc: dict) -> list[str]:
+    real = {r["key"] for r in doc["rooms"] if not r["decorative"]}
+    if not real:
+        return []
+    runs = {r["key"]: r for r in doc["runs"]}
+    links: dict[str, set[str]] = {k: set() for k in real}
+    for r in doc["runs"]:
+        if r["kind"] in ("door", "open", "secret") and len(r["rooms"]) == 2:
+            a, b = r["rooms"]
+            links[a].add(b)
+            links[b].add(a)
+    for c in doc["climbs"]:
+        links[c["low"]].add(c["high"])
+        links[c["high"]].add(c["low"])
+    start = {room for d in doc["doors"] if d["exterior"] for room in runs[d["run"]]["rooms"]}
+    seen, todo = set(start), list(start)
+    while todo:
+        for nxt in links.get(todo.pop(), ()):
+            if nxt not in seen:
+                seen.add(nxt)
+                todo.append(nxt)
+    if not start:
+        return ["no room has a door to the outside"]
+    return [f"{k} is not reached through doors and climbs" for k in sorted(real - seen)]
+
+
+def floor_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
+    out = []
+    half = doc["inputs"]["wall_depth"] / 2
+    for r in doc["rooms"]:
+        if r["decorative"]:
+            continue
+        floors = _floor_tops(doc, r["storey"])
+        storeys = {room["key"]: room["storey"] for room in doc["rooms"]}
+        wells = [w for c in doc["climbs"] if storeys[c["high"]] == r["storey"] for w in c["wells"]]
+        x0, z0, x1, z1 = r["rect"]
+        x = x0 + half + step / 2
+        while x < x1 - half:
+            z = z0 + half + step / 2
+            while z < z1 - half:
+                held = any(b[0][0] - 1e-6 <= x <= b[1][0] + 1e-6 and b[0][2] - 1e-6 <= z <= b[1][2] + 1e-6 for b in floors)
+                if not held and not any(_in_rect(w, x, z) for w in wells):
+                    out.append(f"{r['key']}: no floor under ({x:g}, {z:g})")
+                    break
+                z += step
+            x += step
+    return out
+
+
 def coverage(fixture) -> list[str]:
     out = []
     lines, _, _ = plan_mod.lone_or_rooms(fixture)
@@ -360,7 +462,8 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
             faults[f"heading {h} diagnostics"] = [f"{d['code']}: {d['reason']}" for d in doc["diagnostics"]]
             continue
         found_all = [("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
-                     ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc))]
+                     ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc)), ("climb", climb_faults(doc)),
+                     ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc))]
         if doc["inputs"]["setting"] == "rock":
             found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc))]
         for name, found in found_all:
