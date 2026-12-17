@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/FIX.745-finish-defaults-1217"
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T12:07:52Z"}
 ---
 
 # FIX.745 — tools/blender/meshy_finish.py defaults to flat shading and 256 px textures; the house rule is smooth at 1024 px (tools/meshy/family.json)
@@ -34,9 +37,13 @@ A unit test of the argument defaults; the plain quick gate.
 
 ## Handoff / resume
 
-Updated: 2026-11-30 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: change the two defaults and the docstring
-Blockers / unverified: none
+Updated: 2026-12-17 CET
+Commit: branch fix/FIX.745-finish-defaults-1217
+Implemented: meshy_finish.py defaults to `--texture 1024` and smooth normals (`--smooth` is now on by default; flat faces
+only with `--no-smooth`); its docstring names the house finish, not the Standout 7 look. The family.json classes that
+passed no flags (small props, weapons, items) now get the house finish too, as the user's 2026-10-22 rule says ("never the
+old flat, 256 px Standout 7 look"); callers that pass `--smooth --texture N` parse as before. Skill indemma-fix-models and
+docs/current/assets-and-models.md updated. Existing models are not refinished.
+Validation: tests/test_meshy_finish_defaults.py (bare run smooth at 1024; flat and smaller only by flag); quick gate.
+Next action: land; no bake (a tool's defaults only; nothing the game or bake reads changes).
+Blockers / unverified: no Blender run of the changed tool (the parser is the change; the finish code paths are unchanged).
