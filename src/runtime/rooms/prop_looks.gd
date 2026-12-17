@@ -212,12 +212,14 @@ static func culture_appearance(spec: Dictionary, said: String, culture: String) 
 static func facet_appearance(spec: Dictionary, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String) -> String:
 	var text: String = ""
 	var state: String = ""
+	var area: String = ""
 	if catalogue != null and catalogue.rooms.has(room.id):
 		text = catalogue.field(room.id, "description", "") + " " + catalogue.field(room.id, "contents", "")
+		area = catalogue.field(room.id, "area", "")
 		if overlay != null:
 			var materials: Variant = overlay.resolve(catalogue, room.id).get("materials")
 			state = str((materials as Dictionary).get("state", "")) if materials is Dictionary else ""
-	return faceted(spec["facets"], spec.get("appearances", {}), key, text, room.culture, state)
+	return faceted(spec["facets"], spec.get("appearances", {}), key, text, room.culture, state, area)
 
 ## Which of a kind's `appearances` its `facets` choose (data/props/rules.json; the user, 2026-10-08, of statues: "For
 ## the ones that name nothing in particular - use the culture of the original creators of the area ... for the
@@ -225,12 +227,13 @@ static func facet_appearance(spec: Dictionary, room: MapRoomView, catalogue: Map
 ##   rooms           {room key: look}: a hand's word for one room, which wins (a thing known in the lore keeps the
 ##                   built shape, "built", until it has a model of its own)
 ##   near            only the sentences of the room's words that match this are read for who and state
-##   who             [[look, pattern] ...], the first whose pattern those sentences match; else `cultures`[the
+##   who             [[look, pattern] ...], the first whose pattern those sentences match; else `areas`[the room's
+##                   area] (a town whose people the culture does not tell apart: Bree, Tharbad); else `cultures`[the
 ##                   place's culture]; else `who_weak` the same way (words any people's statue may bear); else `default`
 ##   state           [[state, pattern] ...] the same way; else one of `state_by_place`[the place's state] by a hash
 ##                   of the room's key ("" is whole): a ruined hall's statues are some whole, some broken, some fallen
 ## A look the kind has no appearance for falls back to its who alone, then to "" (the kind's own pieces).
-static func faceted(facets: Dictionary, appearances: Dictionary, key: String, text: String, culture: String, place_state: String) -> String:
+static func faceted(facets: Dictionary, appearances: Dictionary, key: String, text: String, culture: String, place_state: String, area: String = "") -> String:
 	var hand: String = str((facets.get("rooms", {}) as Dictionary).get(key, ""))
 	if not hand.is_empty():
 		return hand if appearances.has(hand) else ""
@@ -246,9 +249,9 @@ static func faceted(facets: Dictionary, appearances: Dictionary, key: String, te
 			who = str(row[0])
 			break
 	if who.is_empty():
+		who = str((facets.get("areas", {}) as Dictionary).get(area, ""))
+	if who.is_empty():
 		who = str((facets.get("cultures", {}) as Dictionary).get(culture, ""))
-	# Words that fit any people (a king, a warrior) say who only where the place's makers do not: the "former kings of
-	# Moria" are dwarves.
 	if who.is_empty():
 		for row: Variant in facets.get("who_weak", []):
 			if not said.is_empty() and WordLists.compiled(str(row[1])).search(said) != null:

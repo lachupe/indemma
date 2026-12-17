@@ -12599,12 +12599,14 @@
    "owner": "data/props/mural_layout.json",
    "record": "",
    "readers": [
-    "tools/house_lab/murals.py"
+    "tools/house_lab/murals.py",
+    "src/runtime/rooms/prop_wall_art.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_lab_town.py"
+    "tests/test_lab_town.py",
+    "tests/murals_smoke.gd"
    ],
    "drawn_check": "tests/house_lab_town_smoke.gd _murals() checks every mural panel the house lab dumps is drawn in its picture's colour on the house, colonnaded hall and rock room fixtures; tools/house_lab/checks.py mural_faults() checks the laid murals against the bays recomputed from what is placed",
    "ticket": "FEAT.633 slice 15; FIX.1231 (the game's wall art reads the same numbers)",

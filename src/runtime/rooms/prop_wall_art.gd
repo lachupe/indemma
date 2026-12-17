@@ -277,42 +277,18 @@ const FRESCO_HIDES: float = 0.4
 const FRESCO_AGAINST: float = 1.2
 const FRESCO_LOOK_FROM: float = 1.5
 
-## Lays the picture of a mural's flat panel on the wall as a fresco (fresco_slot()): FRESCO_SIZE (or the slot's narrower
-## width) wide, the middle band of the square picture, its foot at FRESCO_FOOT and its top under the ceiling, on the
-## holder's own plane, lit by the room and not dyed by its palette (the panel was a dark 2.6 m square tile: the palette's
-## tint and saturation took it down with the walls). A relief model and the small plaque keep their own shapes.
+## Lays the picture of a mural's flat panel on the wall as a fresco (fresco_slot()): once, at its own shape (lay_art()), in a place
+## FRESCO_SIZE (or the slot's narrower width) wide, its foot at FRESCO_FOOT and its top under the ceiling. A relief model and the small plaque
+## keep their own shapes.
 static func lay_fresco(holder: Node3D, width: float) -> void:
+	var flat: bool = false
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
-		var panel := child as MeshInstance3D
-		var quad := panel.mesh as QuadMesh
-		if quad == null or quad.size.x < FRESCO_PANEL_LEAST:
-			continue
-		var source := quad.material as StandardMaterial3D
-		if source == null:
-			source = panel.mesh.surface_get_material(0) as StandardMaterial3D
-		if source == null or source.albedo_texture == null:
-			continue
+		var quad := (child as MeshInstance3D).mesh as QuadMesh
+		flat = flat or (quad != null and quad.size.x >= FRESCO_PANEL_LEAST)
+	if flat:
 		var height: float = minf(FRESCO_SIZE.y, width * FRESCO_SIZE.y / FRESCO_SIZE.x * 1.25)
 		var top: float = PropSlots.hang_top(FRESCO_FOOT + height)
-		var foot: float = maxf(0.3, top - height)
-		var fresco := ShapeLibrary.make_quad(Vector2(width, top - foot), Vector3(0.0, (foot + top) / 2.0, 0.0))
-		# The picture's own material (its scene's, which the palette had covered), cropped: one a fresco.
-		var material := source.duplicate() as StandardMaterial3D
-		material.albedo_color = Color.WHITE
-		material.roughness = 1.0
-		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		# The middle band of the square picture, as wide as the fresco and as tall as its share of it.
-		var share: float = clampf((top - foot) / width, 0.1, 1.0)
-		material.uv1_scale = Vector3(1.0, share, 1.0)
-		material.uv1_offset = Vector3(0.0, (1.0 - share) / 2.0, 0.0)
-		fresco.material = material
-		panel.mesh = fresco
-		panel.position = Vector3.ZERO
-		panel.scale = Vector3.ONE
-		for surface: int in range(panel.get_surface_override_material_count()):
-			panel.set_surface_override_material(surface, null)
-		panel.set_meta("fresco", true)
-	holder.set_meta("extent", MapProps.extent_of(holder))
+		lay_art(holder, {"centre": 0.0, "width": width, "foot": maxf(0.3, top - height), "top": top, "face": 0.0, "band": false, "drawn": 1.0})
 	CaveWallArt.onto_rock(holder)
 
 ## Wall art as the room's words have it (TODO FEAT.17's review, the user, 2026-10-17, of 13353 An Ornate Archway, whose
@@ -326,15 +302,8 @@ static func lay_fresco(holder: Node3D, width: float) -> void:
 ## The art cut or painted on a wall itself, which a cave shell lays on its rock (CaveWallArt); a framed painting and a plaque hang as objects.
 const ON_ROCK: Array[String] = ["relief", "runes", "fresco", "scrawls", "carved_band", "mosaic", "painting", "wall_painting", "frieze"]
 const WALL_ART_KINDS: Array[String] = [MURAL, "wall_painting", "wall_relief"]
-## How far in from a run's ends the art stops, and over the floor and under the wall's top where it reaches either.
-const ART_MARGIN: float = 0.25
-## A stretch of plain wall shorter than this takes no art of a whole wall (the bit beside a door's frame).
-const ART_LEAST_RUN: float = 1.5
-## How far under the wall's top and over the floor art reaching either stops, as a share of the wall.
-const ART_EDGE: float = 0.06
-## A frieze's share of the picture (its middle band) and of the wall's height.
-const ART_BAND_SHARE: float = 0.4
-const ART_BAND_OF_WALL: float = 0.22
+## The lab's layout of wall art (tools/house_lab/murals.py): its margins, least picture, widest bay and the band's shares of the wall, in metres.
+const LAYOUT: JSON = preload("res://data/props/mural_layout.json")
 ## How deep in front of art the ground is kept for it (what the words stand in the room stands elsewhere), and how far
 ## out from its wall a seeded accent is taken away from it.
 const ART_KEEP: float = 0.35
@@ -447,25 +416,26 @@ static func close_windows(room: MapRoomView, side: int) -> void:
 		WallPieceFacts.set_kind(piece, "wall")
 		piece.set_meta("window_closed", "FEAT.17: the words cover this wall with art")
 
-## The places of a piece of wall art (read_wall_art()) on a side: each run its cover takes, {centre, width, foot, top,
-## face, band, across}. Every size is the wall's own, in the room's own units: `whole_wall` and `band` every run of it,
-## `between_columns` the same at eye level, `large` the longest run's three quarters, `panel` a third of the wall,
-## `small` a metre as drawn; `height` floor_to_ceiling from the floor to under the wall's top, `upper` a frieze under
-## its top, `eye_level` from a sixth of the wall up to two thirds of it. Heights are shares of the wall, not metres: a
-## room the map draws small stands its walls lower (5280 A Burial Crypt in the game: 1.8 m walls at 0.44 of a cell,
-## where 0.7 to 2.5 m art stood over their top). `across` is how wide it is drawn (the room's own scale along the side).
+## The places of a piece of wall art (read_wall_art()) on a side, by the lab's rule (data/props/mural_layout.json, tools/house_lab/murals.py):
+## {centre, width, foot, top, face, band, drawn}. `whole_wall`, `band` and `between_columns` take every run long enough for the least picture, each
+## cut into equal bays no wider than the widest bay; `large` the longest run as one bay, `panel` a third of the wall of it, `small` the least picture.
+## `height` sets the band: `eye_level` from foot_share to head_share of the wall, `floor_to_ceiling` up to centre_head_share, `upper` from head_share
+## to centre_head_share. Heights are shares of the wall, not metres: a room the map draws small stands its walls lower. `drawn` is the room's own
+## scale along the side: the lab's metres along it are drawn / that many of the room's own units.
 static func art_places(room: MapRoomView, side: int, art: Dictionary, ceiling: float = 0.0) -> Array[Dictionary]:
 	var runs: Array[Dictionary] = art_runs(room, side)
 	var result: Array[Dictionary] = []
 	if runs.is_empty():
 		return result
+	var numbers: Dictionary = (LAYOUT.data as Dictionary)["numbers"]
 	var normal: Vector3 = room.normals[side]
 	var drawn: float = absf(normal.z) * room.scale.x + absf(normal.x) * room.scale.z
 	drawn = drawn if drawn > 0.01 else 1.0
+	var margin: float = float(numbers["margin"]) / drawn
+	var least: float = float(numbers["least_picture"]) / drawn + 2.0 * margin
+	var widest: float = float(numbers["most_bay"]) / drawn
 	var cover: String = str(art.get("cover", "panel"))
 	var height: String = str(art.get("height", "eye_level"))
-	if cover == "band":
-		height = "upper"
 	var wall_from: float = INF
 	var wall_to: float = -INF
 	var longest: Dictionary = runs[0]
@@ -474,40 +444,37 @@ static func art_places(room: MapRoomView, side: int, art: Dictionary, ceiling: f
 		wall_to = maxf(wall_to, float(run["to"]))
 		if float(run["to"]) - float(run["from"]) > float(longest["to"]) - float(longest["from"]):
 			longest = run
-	var chosen: Array[Dictionary] = []
+	var bays: Array[Dictionary] = []
 	if cover in ["whole_wall", "band", "between_columns"]:
 		for run: Dictionary in runs:
-			if float(run["to"]) - float(run["from"]) >= ART_LEAST_RUN:
-				chosen.append({"run": run, "width": float(run["to"]) - float(run["from"]) - 2.0 * ART_MARGIN})
+			var length: float = float(run["to"]) - float(run["from"])
+			if length < least:
+				continue
+			var count: int = maxi(1, ceili(length / widest - 0.001))
+			for index: int in range(count):
+				bays.append({"run": run, "from": float(run["from"]) + length * index / count, "to": float(run["from"]) + length * (index + 1) / count})
 	else:
-		var room_for: float = float(longest["to"]) - float(longest["from"]) - 2.0 * ART_MARGIN
-		var wanted: float = maxf(2.0, (wall_to - wall_from) / 3.0)
-		if cover == "large":
-			wanted = room_for * 0.75
+		var length: float = float(longest["to"]) - float(longest["from"])
+		var wanted: float = length
+		if cover == "panel":
+			wanted = maxf(least, (wall_to - wall_from) / 3.0)
 		elif cover == "small":
-			wanted = 1.0 / drawn
-		if room_for >= minf(wanted, 1.0):
-			chosen.append({"run": longest, "width": minf(wanted, room_for)})
-	for entry: Dictionary in chosen:
-		var run: Dictionary = entry["run"]
-		var width: float = entry["width"]
-		# The wall's own top; where its pieces say nothing, the ceiling where it meets the wall.
+			wanted = least
+		if length >= least:
+			var middle: float = (float(longest["from"]) + float(longest["to"])) / 2.0
+			wanted = minf(wanted, length)
+			bays.append({"run": longest, "from": middle - wanted / 2.0, "to": middle + wanted / 2.0})
+	var head: float = float(numbers["head_share"])
+	var foot_share: float = float(numbers["foot_share"])
+	var shares: Vector2 = {"floor_to_ceiling": Vector2(foot_share, float(numbers["centre_head_share"])),
+		"upper": Vector2(head, float(numbers["centre_head_share"]))}.get(height, Vector2(foot_share, head))
+	for bay: Dictionary in bays:
+		var run: Dictionary = bay["run"]
 		var wall: float = float(run["top"]) if float(run["top"]) > 0.3 else ceiling
 		if wall <= 0.3:
 			continue
-		var margin: float = wall * ART_EDGE
-		var foot: float = margin
-		var top: float = wall - margin
-		if height == "upper":
-			foot = top - wall * ART_BAND_OF_WALL
-		elif height == "eye_level" or cover == "between_columns":
-			foot = wall / 6.0
-			top = wall * 2.0 / 3.0
-			if cover == "small":
-				foot = wall * 0.31
-				top = foot + wall * 0.22
-		result.append({"centre": (float(run["from"]) + float(run["to"])) / 2.0, "width": width, "foot": foot, "top": top,
-			"face": float(run["face"]), "band": height == "upper", "across": width * drawn})
+		result.append({"centre": (float(bay["from"]) + float(bay["to"])) / 2.0, "width": float(bay["to"]) - float(bay["from"]) - 2.0 * margin,
+			"foot": wall * shares.x, "top": wall * shares.y, "face": float(run["face"]), "band": height == "upper", "drawn": drawn})
 	return result
 
 ## The sides a piece of art goes on: the ones its words name, every walled side for `all`, and for `any` the one the
@@ -542,9 +509,10 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 		if not item.has("art"):
 			continue
 		var art: Dictionary = item["art"]
-		var piece: String = art_piece(spec, art, room)
+		var pieces: Array[String] = art_pieces(spec, art, room)
 		var placed: bool = false
-		for side: int in ([] if piece.is_empty() else art_sides(room, sides, taken, art)):
+		var turn: int = 0
+		for side: int in ([] if pieces.is_empty() else art_sides(room, sides, taken, art)):
 			if str(art.get("cover", "")) in ["whole_wall", "band", "between_columns"]:
 				close_windows(room, side)
 			var normal: Vector3 = room.normals[side]
@@ -554,30 +522,30 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 					continue
 				var slot: Dictionary = {"position": normal * (float(at["face"]) - FRESCO_OFF_WALL) + tangent * float(at["centre"]),
 					"yaw": PropSlots.facing(-normal), "side": side}
-				var holder: Node3D = MapProps.place(group, {"place": "wall", "pieces": [{"piece": piece, "height": 3.05}]}, "", slot, room)
-				var flat: bool = lay_art(holder, at)
+				var holder: Node3D = MapProps.place(group, {"place": "wall", "pieces": [{"piece": pieces[turn % pieces.size()], "height": 3.05}]}, "", slot, room)
+				turn += 1
+				var fitted: Dictionary = lay_art(holder, at)
+				var flat: bool = not fitted.is_empty()
+				var laid: Dictionary = fitted if flat else at
 				placed = true
 				holder.name = MURAL
 				for meta: Array in [["name", MURAL], ["kind", MURAL], ["appearance", ""], ["index", index], ["item", item["id"]],
 						["origin", item["origin"]], ["evidence", str(item.get("evidence", ""))], ["authored", false], ["pinned", false],
 						["footprint", 0.0], ["carries", []], ["scenery", false], ["movable", false], ["art", art]]:
 					holder.set_meta(meta[0], meta[1])
-				if str(art.get("medium", "")) in ON_ROCK:   # in a cave shell: on the rock itself (a hung painting or a plaque stays an object)
+				if str(art.get("medium", "")) in ON_ROCK:
 					CaveWallArt.onto_rock(holder) if flat else CaveWallArt.carve(holder, str(art.get("picture", "")))
 				records.append({"name": MURAL, "kind": MURAL, "position": slot["position"], "yaw": slot["yaw"], "place": "wall",
 					"index": index, "item": item["id"], "origin": item["origin"], "pinned": false})
-				var from: float = float(at["centre"]) - float(at["width"]) / 2.0
-				var to: float = float(at["centre"]) + float(at["width"]) / 2.0
-				if flat and not bool(at["band"]):
-					# The corners stay free for what stands against the wall beside (13353's bench by the east doors).
+				var from: float = float(laid["centre"]) - float(laid["width"]) / 2.0
+				var to: float = float(laid["centre"]) + float(laid["width"]) / 2.0
+				if flat and not bool(laid["band"]):
 					var step: float = from + ART_CORNER
 					while step <= to - ART_CORNER + 0.01:
-						var point: Vector3 = normal * (float(at["face"]) - ART_KEEP) + tangent * step
+						var point: Vector3 = normal * (float(laid["face"]) - ART_KEEP) + tangent * step
 						taken.append(Vector3(point.x, point.z, ART_KEEP))
 						step += ART_KEEP * 1.5
-				covered.append({"normal": normal, "tangent": tangent, "face": float(at["face"]), "from": from, "to": to})
-		# Art with no wall to carry it is left out, and said so, as every other wall thing is (86 The Marble Staircase, an
-		# open road whose "walls are covered with Dwarven runes and with carvings": tests/props_smoke.gd).
+				covered.append({"normal": normal, "tangent": tangent, "face": float(laid["face"]), "from": from, "to": to})
 		if not placed:
 			unplaced.append("%s:%s" % [MURAL, str(art.get("picture", art.get("medium", "")))])
 			(room.get_meta(PropFates.META, {}) as Dictionary)[str(item["id"])] = "wall art with no wall to carry it"
@@ -607,27 +575,39 @@ static func art_wall_height(room: MapRoomView, catalogue: MapCatalogue, overlay:
 		return 0.0
 	return RoomCeiling.height_over(room, catalogue, overlay, normal * (Grid.SIZE / 2.0 - 1.0))
 
-## The model a piece of art stands as: its picture's panel (`mural_<picture>`), a relief model by its own name, else the
-## look the kind's facets give the culture the reading names.
-static func art_piece(spec: Dictionary, art: Dictionary, room: MapRoomView) -> String:
-	var picture: String = str(art.get("picture", ""))
-	for name: String in ["mural_" + picture, picture, picture.replace("-", "_") + "_relief", picture.replace("-", "_")]:
-		if not picture.is_empty() and NatureKit.has(name):
-			return name
+## The models a piece of art stands as, one a place in turn: its picture's panel (`mural_<picture>`) or a relief model by its own name, then
+## those of the pictures it names `also`; where it names none there is, the look the kind's facets give the culture the reading names.
+static func art_pieces(spec: Dictionary, art: Dictionary, room: MapRoomView) -> Array[String]:
+	var result: Array[String] = []
+	for picture: Variant in [art.get("picture", "")] + Array(art.get("also", [])):
+		var named: String = str(picture)
+		for name: String in ["mural_" + named, named, named.replace("-", "_") + "_relief", named.replace("-", "_")]:
+			if not named.is_empty() and NatureKit.has(name):
+				result.append(name)
+				break
+	if not result.is_empty():
+		return result
 	var looks: Dictionary = spec.get("appearances", {})
-	var look: Dictionary = looks.get(str(art.get("culture", "")), looks.get(room.things_culture, {}))
+	var by_culture: String = str(((spec.get("facets", {}) as Dictionary).get("cultures", {}) as Dictionary).get(room.things_culture, ""))
+	var look: Dictionary = looks.get(str(art.get("culture", "")), looks.get(by_culture, {}))
+	var piece: String = ""
 	if look.is_empty():
-		return str(((spec.get("pieces", [{}]) as Array)[0] as Dictionary).get("piece", ""))
-	var any: Array = look.get("any", [])
-	return str(PropLooks.any_piece(any, room.id, room.banned_styles, str(art.get("culture", room.things_culture)))) if not any.is_empty() else str(look.get("piece", ""))
+		piece = str(((spec.get("pieces", [{}]) as Array)[0] as Dictionary).get("piece", ""))
+	else:
+		var any: Array = look.get("any", [])
+		piece = str(PropLooks.any_piece(any, room.id, room.banned_styles, str(art.get("culture", room.things_culture)))) if not any.is_empty() else str(look.get("piece", ""))
+	if not piece.is_empty():
+		result.append(piece)
+	return result
 
-## Lays a picture panel over its place (art_places()): `width` wide from `foot` to `top` over the floor, the picture
-## repeated along it at its own shape (a frieze its middle band), never stretched to a sliver; false for a relief model,
-## which keeps its own shape. The picture's own colours, lit by the room, as lay_fresco().
-static func lay_art(holder: Node3D, at: Dictionary) -> bool:
-	var laid: bool = false
-	var width: float = float(at["width"])
+## Lays a picture panel in its place (art_places()): the picture once, at its own shape, as large as fits from `foot` to `top` and `width` along
+## (the room's own units, `drawn` to a metre along the wall), centred in it; never repeated, never stretched. Returns the place it then takes, {} for
+## a relief model, which keeps its own shape. The picture's own colours, lit by the room, as lay_fresco().
+static func lay_art(holder: Node3D, at: Dictionary) -> Dictionary:
+	var fitted: Dictionary = {}
+	var drawn: float = float(at.get("drawn", 1.0))
 	var tall: float = maxf(0.3, float(at["top"]) - float(at["foot"]))
+	var middle: float = (float(at["foot"]) + float(at["top"])) / 2.0
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var panel := child as MeshInstance3D
 		var quad := panel.mesh as QuadMesh
@@ -638,21 +618,18 @@ static func lay_art(holder: Node3D, at: Dictionary) -> bool:
 			source = panel.mesh.surface_get_material(0) as StandardMaterial3D
 		if source == null or source.albedo_texture == null:
 			continue
-		var share: float = ART_BAND_SHARE if bool(at["band"]) else 1.0
-		# One picture as tall as the art (its middle band for a frieze), as wide as it then is; as many along as fit.
-		var across: float = float(at.get("across", width)) / (tall / share)
+		var image: Vector2 = source.albedo_texture.get_size()
+		var aspect: float = image.x / maxf(image.y, 1.0)
+		var width: float = minf(float(at["width"]), tall * aspect / drawn)
+		var high: float = width * drawn / aspect
 		var material := source.duplicate() as StandardMaterial3D
 		material.albedo_color = Color.WHITE
 		material.roughness = 1.0
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		material.texture_repeat = true
-		if across >= 1.0:
-			material.uv1_scale = Vector3(maxf(1.0, roundf(across)), share, 1.0)
-			material.uv1_offset = Vector3(0.0, (1.0 - share) / 2.0, 0.0)
-		else:
-			material.uv1_scale = Vector3(across, share, 1.0)
-			material.uv1_offset = Vector3((1.0 - across) / 2.0, (1.0 - share) / 2.0, 0.0)
-		var art := ShapeLibrary.make_quad(Vector2(width, tall), Vector3(0.0, (float(at["foot"]) + float(at["top"])) / 2.0, 0.0))
+		material.texture_repeat = false
+		material.uv1_scale = Vector3.ONE
+		material.uv1_offset = Vector3.ZERO
+		var art := ShapeLibrary.make_quad(Vector2(width, high), Vector3(0.0, middle, 0.0))
 		art.material = material
 		panel.mesh = art
 		panel.position = Vector3.ZERO
@@ -660,9 +637,12 @@ static func lay_art(holder: Node3D, at: Dictionary) -> bool:
 		for surface: int in range(panel.get_surface_override_material_count()):
 			panel.set_surface_override_material(surface, null)
 		panel.set_meta("fresco", true)
-		laid = true
+		fitted = at.duplicate()
+		fitted["width"] = width
+		fitted["foot"] = middle - high / 2.0
+		fitted["top"] = middle + high / 2.0
 	holder.set_meta("extent", MapProps.extent_of(holder))
-	return laid
+	return fitted
 
 ## Whether a seeded accent at `point` stands against art (place_wall_art()'s `covered`): within ART_CLEARS of its wall,
 ## along it. Art the words name outranks scenery drawn at random.

@@ -21,11 +21,11 @@ static func onto_rock(holder: Node3D) -> void:
 		var picture: StandardMaterial3D = (quad.material if quad != null else null) as StandardMaterial3D
 		if quad == null or picture == null or picture.albedo_texture == null:
 			continue
-		if project(holder, panel.transform * quad.center_offset, quad.size, picture.albedo_texture, maxi(1, roundi(picture.uv1_scale.x))):
+		if project(holder, panel.transform * quad.center_offset, quad.size, picture.albedo_texture):
 			panel.visible = false
 
 ## A carved or modelled piece of wall art (a relief, PropWallArt.place_wall_art()) in a shell room: its picture of assets/murals (`picture`) projected
-## onto the rock over the piece's own width and height, and the piece hidden; it would stand as a plate half in the rock.
+## onto the rock once, at its own shape, as large as fits the piece's own width and height, and the piece hidden; it would stand as a plate half in the rock.
 static func carve(holder: Node3D, picture: String) -> void:
 	var path: String = "res://assets/murals/%s.jpg" % picture
 	if picture.is_empty() or not ResourceLoader.exists(path):
@@ -41,8 +41,10 @@ static func carve(holder: Node3D, picture: String) -> void:
 		meshes.append(piece)
 	if meshes.is_empty():
 		return
-	var size := Vector2(maxf(box.size.x, box.size.z), box.size.y)
-	if project(holder, box.get_center(), size, load(path) as Texture2D, maxi(1, roundi(size.x / maxf(size.y, 0.5)))):
+	var texture := load(path) as Texture2D
+	var aspect: float = texture.get_width() / maxf(texture.get_height(), 1.0)
+	var width: float = minf(maxf(box.size.x, box.size.z), box.size.y * aspect)
+	if project(holder, box.get_center(), Vector2(width, width / aspect), texture):
 		for piece: MeshInstance3D in meshes:
 			piece.visible = false
 
@@ -51,9 +53,9 @@ static func on_rock(texture: Texture2D) -> Texture2D:
 	var path: String = texture.resource_path.get_basename() + "_rock.png"
 	return load(path) as Texture2D if texture.resource_path.begins_with("res://assets/murals/") and ResourceLoader.exists(path) else texture
 
-## Projects `texture`, `pieces` side by side, `size` wide and tall round `middle` (in `holder`'s frame), onto the rock behind it. False where the room has
+## Projects `texture` once, `size` wide and tall round `middle` (in `holder`'s frame), onto the rock behind it. False where the room has
 ## no shell or no wall is found behind it.
-static func project(holder: Node3D, middle_local: Vector3, size: Vector2, texture: Texture2D, pieces: int) -> bool:
+static func project(holder: Node3D, middle_local: Vector3, size: Vector2, texture: Texture2D) -> bool:
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility" or texture == null:
 		return false
 	var room: Node3D = holder
@@ -64,7 +66,7 @@ static func project(holder: Node3D, middle_local: Vector3, size: Vector2, textur
 	if room == null:
 		return false
 	var field: CaveRoomField = CaveRoomField.of(room)
-	var normal: Vector3 = -(to_room.basis.z * Vector3(1.0, 0.0, 1.0)).normalized()   # the art faces the room: the wall lies behind it
+	var normal: Vector3 = -(to_room.basis.z * Vector3(1.0, 0.0, 1.0)).normalized()
 	if normal == Vector3.ZERO:
 		return false
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
@@ -73,17 +75,15 @@ static func project(holder: Node3D, middle_local: Vector3, size: Vector2, textur
 	if seat == Vector3.INF:
 		return false
 	texture = on_rock(texture)
-	var along: float = size.x / pieces
-	for index: int in range(pieces):
-		var decal := Decal.new()
-		decal.name = "ArtOnRock"
-		decal.texture_albedo = texture
-		decal.modulate = TONE
-		decal.albedo_mix = MIX
-		decal.normal_fade = NORMAL_FADE
-		decal.size = Vector3(along, REACH * 2.0, size.y)
-		var at: Vector3 = Vector3(seat.x, middle.y, seat.z) + tangent * (along * (index + 0.5) - size.x * 0.5) - normal * (REACH * 0.5)
-		var side: Vector3 = -normal
-		decal.transform = to_room.affine_inverse() * Transform3D(Basis(tangent, side, tangent.cross(side)), at)
-		holder.add_child(decal)
+	var decal := Decal.new()
+	decal.name = "ArtOnRock"
+	decal.texture_albedo = texture
+	decal.modulate = TONE
+	decal.albedo_mix = MIX
+	decal.normal_fade = NORMAL_FADE
+	decal.size = Vector3(size.x, REACH * 2.0, size.y)
+	var at: Vector3 = Vector3(seat.x, middle.y, seat.z) - normal * (REACH * 0.5)
+	var side: Vector3 = -normal
+	decal.transform = to_room.affine_inverse() * Transform3D(Basis(tangent, side, tangent.cross(side)), at)
+	holder.add_child(decal)
 	return true

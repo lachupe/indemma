@@ -50,6 +50,9 @@ func run() -> void:
 		"Defaced carving in a dwarven place is the defaced relief")
 	check(PropLooks.faceted(facets, looks, "k", "Carvings cover the walls.", "silvan", "") == "elven_wood", "A silvan place's carving is the wood's")
 	check(PropLooks.faceted(facets, looks, "mume:598433", "On the walls are frescoes.", "elven", "") == "osse_temple", "Osse's Temple by hand")
+	check(PropLooks.faceted(facets, looks, "k", "Pictures hang on the walls.", "mannish", "", "Bree") == "bree", "A Bree room's art is Bree's own set")
+	check(PropLooks.faceted(facets, looks, "k", "Pictures hang on the walls.", "mannish", "") == "mannish", "Elsewhere a mannish room's art is the Men's")
+	check_one_picture()
 	var ceilings: Dictionary = (RoomCeiling.MURALS.data as Dictionary)["ceilings"]
 	for key: String in ceilings:
 		check(ResourceLoader.exists(str(ceilings[key]["picture"])), "Ceiling picture of %s is there" % key)
@@ -87,7 +90,7 @@ func run() -> void:
 		var culture: String = PlacePeople.kit_culture(catalogue, id)
 		var state: String = str((materials as Dictionary).get("state", "")) if materials is Dictionary else ""
 		var text: String = catalogue.field(id, "description", "") + " " + catalogue.field(id, "contents", "")
-		var look: String = said if not said.is_empty() else PropLooks.faceted(facets, looks, key, text, culture, state)
+		var look: String = said if not said.is_empty() else PropLooks.faceted(facets, looks, key, text, culture, state, catalogue.field(id, "area", ""))
 		if look.is_empty():
 			look = "(the kind's own: Men)"
 		if not by_look.has(look):
@@ -165,6 +168,29 @@ func run() -> void:
 		file.close()
 	end_test(1 if failed else 0)
 
+func check_one_picture() -> void:
+	var texture := ImageTexture.create_from_image(Image.create(300, 100, false, Image.FORMAT_RGB8))
+	for place: Array in [[10.0, 1.0, 6.0, 2.0], [2.0, 1.0, 2.0, 2.0 / 3.0], [10.0, 2.0, 3.0, 2.0]]:
+		var holder := Node3D.new()
+		var panel := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(4.5, 1.5)
+		quad.material = StandardMaterial3D.new()
+		(quad.material as StandardMaterial3D).albedo_texture = texture
+		panel.mesh = quad
+		holder.add_child(panel)
+		var at: Dictionary = {"centre": 0.0, "width": place[0], "foot": 0.5, "top": 2.5, "face": 0.0, "band": false, "drawn": place[1]}
+		var fitted: Dictionary = PropWallArt.lay_art(holder, at)
+		var laid := panel.mesh as QuadMesh
+		var material := laid.material as StandardMaterial3D
+		check(material.uv1_scale == Vector3.ONE and material.uv1_offset == Vector3.ZERO and not material.texture_repeat,
+			"Wall art is one picture, never repeated or cropped (uv %s, repeat %s)" % [material.uv1_scale, material.texture_repeat])
+		check(is_equal_approx(laid.size.x, place[2]) and is_equal_approx(laid.size.y, place[3]) and is_equal_approx(laid.size.x * place[1] / laid.size.y, 3.0),
+			"Wall art keeps its picture's shape, as large as its place takes: %s in %s wide, %s drawn" % [laid.size, place[0], place[1]])
+		check(is_equal_approx(float(fitted["width"]), laid.size.x) and float(fitted["foot"]) >= 0.5 and float(fitted["top"]) <= 2.5,
+			"The place wall art takes is the picture's own: %s" % fitted)
+		holder.free()
+
 func laid_once(catalogue: MapCatalogue, overlay: MapOverlay, id: String, once: bool) -> void:
 	var view := MapRoomView.new()
 	root.add_child(view)
@@ -221,7 +247,7 @@ func check_readings(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictiona
 		var top: float = 0.0
 		for stretch: Dictionary in PropWallArt.wall_stretches(view, MapPresentation.SIDES.find(side)):
 			top = maxf(top, float(stretch["top"]))
-		check(size.x > 12.0 and top > 0.0 and size.y > top - 0.5, "13353's mural covers its %s wall (%.1f m wide, %.1f m up of %.1f)" % [side, size.x, size.y, top])
+		check(size.x > 0.0 and top > 0.0 and size.y <= top + 0.05, "13353's mural hangs on its %s wall under its top (%.1f m wide, %.1f m up of %.1f)" % [side, size.x, size.y, top])
 	check(sides.size() == 2, "13353 draws murals on the north and south walls only: %s" % [sides.keys()])
 	check(bench == "east", "13353's bench stands against the eastern wall (%s)" % bench)
 	view.free()

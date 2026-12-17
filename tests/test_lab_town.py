@@ -738,7 +738,7 @@ def _png(width, height):
     return b"\x89PNG\r\n\x1a\n" + (13).to_bytes(4, "big") + b"IHDR" + width.to_bytes(4, "big") + height.to_bytes(4, "big") + bytes(9)
 
 
-def _one_shape(M):
+def _one_shape(M, most=3):
     whole = M.picture_set
 
     def square(name):
@@ -746,8 +746,8 @@ def _one_shape(M):
         if found is None:
             return None
         shapes = Counter(round(p["aspect"], 3) for p in found["pictures"])
-        common = max(shapes, key=lambda a: (shapes[a], a))
-        return dict(found, pictures=[p for p in found["pictures"] if round(p["aspect"], 3) == common])
+        widest = max(a for a in shapes if shapes[a] >= min(most, max(shapes.values())))
+        return dict(found, pictures=[p for p in found["pictures"] if round(p["aspect"], 3) == widest][:most])
     return mock.patch.object(M, "picture_set", square)
 
 
@@ -873,24 +873,24 @@ class Murals(unittest.TestCase):
         self.assertTrue(any("side by side" in f for f in checks.mural_faults(doc)))
 
     def test_a_set_too_small_for_its_walls_leaves_the_extra_bays_plain_and_never_refuses_the_build(self):
-        one = [name for name in self.M.layout()["frames"] if len(self.M.picture_set(name)["pictures"]) == 1]
-        self.assertTrue(one)
+        art = next(name for name in self.M.layout()["frames"] if self.M.picture_set(name))
         left = 0
-        for key, f in self.fixtures.items():
-            f = replace(f, art=one[0])
-            self.assertEqual(checks.run_all(f, (0, 90)), {}, key)
-            doc = plan.build(f, 0)
-            self.assertEqual(doc["diagnostics"], [], key)
-            self.assertTrue(doc["murals"], key)
-            hung = {m["bay"]: m["picture"] for m in doc["murals"]}
-            for row in doc["plain_bays"]:
-                self.assertNotIn(row["bay"], hung)
-                self.assertTrue(row["beside"] and all(b in hung for b in row["beside"]), row)
-                self.assertTrue(row["reason"])
-            left += len(doc["plain_bays"])
-            if doc["plain_bays"]:
-                forgotten = dict(doc, plain_bays=doc["plain_bays"][1:])
-                self.assertTrue(any("holds no picture" in f for f in checks.mural_faults(forgotten)), key)
+        with _one_shape(self.M, most=1):
+            for key, f in self.fixtures.items():
+                f = replace(f, art=art)
+                self.assertEqual(checks.run_all(f, (0, 90)), {}, key)
+                doc = plan.build(f, 0)
+                self.assertEqual(doc["diagnostics"], [], key)
+                self.assertTrue(doc["murals"], key)
+                hung = {m["bay"]: m["picture"] for m in doc["murals"]}
+                for row in doc["plain_bays"]:
+                    self.assertNotIn(row["bay"], hung)
+                    self.assertTrue(row["beside"] and all(b in hung for b in row["beside"]), row)
+                    self.assertTrue(row["reason"])
+                left += len(doc["plain_bays"])
+                if doc["plain_bays"]:
+                    forgotten = dict(doc, plain_bays=doc["plain_bays"][1:])
+                    self.assertTrue(any("holds no picture" in f for f in checks.mural_faults(forgotten)), key)
         self.assertTrue(left)
 
     def test_where_fits_tie_the_set_is_spread_evenly_over_the_bays(self):
