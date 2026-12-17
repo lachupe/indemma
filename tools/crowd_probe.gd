@@ -47,8 +47,6 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	if not HeadlessWorld.game_compiles(self, "crowd_probe"):
-		return
 	OS.low_processor_usage_mode_sleep_usec = 0
 	Engine.max_fps = 0
 	var figures: String = ""

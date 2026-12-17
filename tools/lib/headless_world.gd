@@ -185,43 +185,34 @@ static func guard_errors(tree: SceneTree) -> void:
 	tree.set_meta(FLOOD_META, flood)
 	OS.add_logger(flood)
 
-const GAME_SCRIPTS: String = "res://src"
+const ScriptCompiles = preload("res://tools/lib/script_compiles.gd")
 const WORLD_SCENE: String = "res://scenes/world.tscn"
 
-static func scripts_not_compiling(folder: String) -> PackedStringArray:
-	var broken: PackedStringArray = []
-	for name: String in DirAccess.get_directories_at(folder):
-		if not name.begins_with("."):
-			broken.append_array(scripts_not_compiling(folder.path_join(name)))
-	for name: String in DirAccess.get_files_at(folder):
-		if name.get_extension() != "gd":
-			continue
-		var path: String = folder.path_join(name)
-		var script: Script = load(path) as Script
-		var abstract: bool = script != null and script.has_method(&"is_abstract") and bool(script.call(&"is_abstract"))
-		if script == null or not (script.can_instantiate() or abstract):
-			broken.append(path)
-	return broken
-
-static func game_compiles(tree: SceneTree, tool: String) -> bool:
+static func open_scene(tree: SceneTree, tool: String, path: String) -> Node:
 	guard_errors(tree)
-	var broken: PackedStringArray = scripts_not_compiling(GAME_SCRIPTS)
-	if broken.is_empty():
-		return true
-	push_error("%s: the game's scripts do not compile (%d broken, first %s): the world scene would run without them, so the run stops" % [
-		tool, broken.size(), broken[0]])
+	var packed: PackedScene = load(path) as PackedScene
+	var broken: PackedStringArray = ScriptCompiles.loaded_and_broken()
+	if packed != null and broken.is_empty():
+		return packed.instantiate()
+	if packed == null:
+		push_error("%s: the scene %s does not load, so the run stops" % [tool, path])
+	else:
+		push_error("%s: the scripts %s loads do not compile (%d broken, first %s): the scene would run without them, so the run stops" % [
+			tool, path, broken.size(), broken[0]])
 	tree.quit(1)
-	return false
+	return null
 
 static func open_world(tree: SceneTree, tool: String) -> MapExplorer:
-	if not game_compiles(tree, tool):
-		return null
-	return (load(WORLD_SCENE) as PackedScene).instantiate() as MapExplorer
+	return open_scene(tree, tool, WORLD_SCENE) as MapExplorer
+
+static func stopped(tree: SceneTree) -> void:
+	while true:
+		await tree.process_frame
 
 static func boot(tree: SceneTree, map_path: String, overlay: String = OVERLAY, link: MumeLink = null) -> Node3D:
-	var app: MapExplorer = open_world(tree, "headless_world")
+	var app: MapExplorer = open_world(tree, (tree.get_script() as Script).resource_path.get_file().get_basename())
 	if app == null:
-		return null
+		await stopped(tree)
 	app.auto_load = false
 	app.persist_settings = false
 	var stand_in: MumeLink = link if link != null else OfflineLink.new()

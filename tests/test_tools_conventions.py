@@ -43,9 +43,11 @@ class ToolsConventionsTest(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_the_world_scene_opens_through_headless_world(self):
+        owner = TOOLS / "lib" / "headless_world.gd"
         found = [str(p.relative_to(ROOT)) for p in everywhere("*.gd")
-                 if p.name != "headless_world.gd"
-                 and re.search(r"load\(\"res://scenes/world\.tscn\"\)", p.read_text(encoding="utf-8"))]
+                 if p != owner
+                 and any(re.search(r"scenes/world\.tscn", line) for line in p.read_text(encoding="utf-8").splitlines()
+                         if not line.lstrip().startswith("#"))]
         self.assertEqual(found, [])
 
     def test_python_tools_take_the_repo_root_from_store_paths(self):

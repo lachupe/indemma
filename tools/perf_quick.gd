@@ -18,14 +18,14 @@ func _initialize() -> void:
 	_scene = HeadlessWorld.argument("scene", "")
 	_seconds = float(HeadlessWorld.argument("seconds", "20"))
 	_warmup = float(HeadlessWorld.argument("warmup", "3"))
-	if not HeadlessWorld.game_compiles(self, "perf_quick"):
-		return
-	var packed: PackedScene = load(_scene) as PackedScene if not _scene.is_empty() else null
-	if packed == null:
-		push_error("perf_quick: no scene to run (--scene=res://...tscn): %s" % _scene)
+	if _scene.is_empty():
+		push_error("perf_quick: no scene to run (--scene=res://...tscn)")
 		quit(2)
 		return
-	root.add_child(packed.instantiate())
+	var scene: Node = HeadlessWorld.open_scene(self, "perf_quick", _scene)
+	if scene == null:
+		return
+	root.add_child(scene)
 	_started_usec = Time.get_ticks_usec()
 	print("PERFQ start scene=%s seconds=%.0f warmup=%.0f renderer=%s" % [_scene, _seconds, _warmup,
 		RenderingServer.get_current_rendering_method()])
