@@ -554,6 +554,85 @@ class Colonnades(unittest.TestCase):
         none = replace(self.fixture, colonnades=(plan.Colonnade("no-hall", P.q("12.8"), P.q(10)),))
         self.assertIn("colonnade_of_no_hall", {d["code"] for d in plan.build(none, 0)["diagnostics"]})
 
+    def test_a_colonnade_without_columns_or_out_of_its_hall_or_without_stations_is_refused(self):
+        def codes(f):
+            return {d["code"] for d in plan.build(f, 0)["diagnostics"]}
+        self.assertIn("colonnade_without_columns", codes(replace(self.fixture, setting="")))
+        for inset in (P.q("0.5"), P.q(30)):
+            moved = replace(self.fixture, colonnades=(plan.Colonnade("ch-hall", P.q("12.8"), inset),))
+            self.assertIn("colonnade_inset_out_of_hall", codes(moved), inset)
+        sparse = replace(self.fixture, colonnades=(plan.Colonnade("ch-hall", P.q(70), P.q(10)),))
+        self.assertIn("colonnade_too_short", codes(sparse))
+
+    def test_no_wall_vertex_inside_the_colonnaded_hall_holds_a_pier(self):
+        halls = {r["key"]: r["hall"] for r in self.doc["rooms"]}
+        inside = [v for v in self.doc["vertices"] if len(v["rooms"]) > 1 and all(halls.get(k) == "ch-hall" for k in v["rooms"])]
+        self.assertTrue({"tee", "cross"} <= {v["kind"] for v in inside})
+        self.assertEqual([v["key"] for v in inside if v["part"]], [])
+
+    def test_the_long_wall_bays_between_pilasters_are_even(self):
+        from tools.house_lab import murals as M
+        runs = {r["key"]: r for r in self.doc["runs"]}
+        pilasters = [checks._local_box(p) for p in self.doc["placements"] if p["part"] == "pilaster"]
+
+        def held(run, t, side, face):
+            x, z = M._point(run, t, face + side * 0.1)
+            return any(b[0][0] < x < b[1][0] and b[0][2] < z < b[1][2] for b in pilasters)
+
+        between = []
+        for bay in M.bays(self.doc):
+            run = runs[bay["run"]]
+            if held(run, bay["t"][0] - 0.05, bay["side"], bay["face"]) and held(run, bay["t"][1] + 0.05, bay["side"], bay["face"]):
+                between.append(bay["t"][1] - bay["t"][0])
+        width = max(b[1][0] - b[0][0] for b in pilasters)
+        self.assertGreaterEqual(len(between), len(self.row["stations"]) - 1)
+        for length in between:
+            self.assertAlmostEqual(length, self.row["spacing"] - width, 3)
+
+    def test_a_station_in_a_door_swing_is_dropped_and_recorded(self):
+        door = town._w("ch-22", "south", 38, "door", source="way:a side door")
+        doc = plan.build(replace(self.fixture, openings=self.fixture.openings + (door,)), 0)
+        self.assertEqual(doc["diagnostics"], [])
+        row = doc["colonnades"][0]
+        self.assertTrue(row["dropped"])
+        self.assertTrue(all(d["kind"] == "station" and d["at"] not in row["stations"] and d["reason"] for d in row["dropped"]))
+        self.assertEqual(len(row["stations"]) + len(row["dropped"]), len(self.row["stations"]))
+        self.assertEqual(self._faults(doc), [])
+        door_volumes = [checks._local_box(p) for p in doc["placements"] if p["role"] in ("clear", "swing", "approach")]
+        for p in doc["placements"]:
+            if p["key"].startswith("post/colonnade/") or p["part"] == "pilaster":
+                box = checks._local_box(p)
+                self.assertFalse(any(checks.overlap(box, b) > 1e-6 for b in door_volumes if b is not None and box is not None), p["key"])
+
+
+def _numbers():
+    from tools.house_lab import murals as M
+    return json.loads(M.LAYOUT_PATH.read_text())["numbers"]
+
+
+def _run_span(M, run, box):
+    corners = [(x, z) for x in (box[0][0], box[1][0]) for z in (box[0][2], box[1][2])]
+    sx, sz = run["local"]["start"]
+    nx, nz = M.NORMAL[run["local"]["yaw"]]
+    ts = sorted(M._t_of(run, x, z) for x, z in corners)
+    ns = sorted((x - sx) * nx + (z - sz) * nz for x, z in corners)
+    return (ts[0], ts[-1]), (ns[0], ns[-1])
+
+
+def _on_face(n, bay):
+    lo, hi = sorted((bay["face"], bay["face"] + bay["side"] * 0.1))
+    return n[0] < hi - 1e-6 and n[1] > lo + 1e-6
+
+
+def _jpeg(width, height):
+    app0 = b"\xff\xe0" + (16).to_bytes(2, "big") + b"JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+    sof = b"\xff\xc0" + (17).to_bytes(2, "big") + b"\x08" + height.to_bytes(2, "big") + width.to_bytes(2, "big") + b"\x03" + bytes(9)
+    return b"\xff\xd8" + app0 + sof + b"\xff\xd9"
+
+
+def _png(width, height):
+    return b"\x89PNG\r\n\x1a\n" + (13).to_bytes(4, "big") + b"IHDR" + width.to_bytes(4, "big") + height.to_bytes(4, "big") + bytes(9)
+
 
 class Murals(unittest.TestCase):
     @classmethod
@@ -562,6 +641,18 @@ class Murals(unittest.TestCase):
         cls.M = murals
         cls.fixtures = {k: town.fixtures()[k] for k in ("mural-house", "colonnade-hall", "mural-cave")}
         cls.docs = {k: plan.build(f, 0) for k, f in cls.fixtures.items()}
+        cls.n = _numbers()
+
+    def _pieces(self, doc, m):
+        by_key = {p["key"]: p for p in doc["placements"]}
+        return by_key[m["key"] + "/frame"], by_key[m["key"] + "/panel"]
+
+    def _shift(self, doc, m, d):
+        run = next(r for r in doc["runs"] if r["key"] == m["run"])
+        ux, uz = self.M.UNIT[run["local"]["yaw"]]
+        for p in self._pieces(doc, m):
+            p["local"]["origin"][0] += ux * d
+            p["local"]["origin"][2] += uz * d
 
     def test_every_mural_fixture_passes_every_check_at_four_headings(self):
         for key, f in self.fixtures.items():
@@ -574,17 +665,72 @@ class Murals(unittest.TestCase):
             self.assertEqual(sorted(m["bay"] for m in doc["murals"]), sorted(b["key"] for b in bays), key)
             self.assertEqual(checks.mural_faults(doc), [], key)
 
-    def test_bays_split_a_house_wall_at_its_posts_and_a_hall_wall_at_its_pilasters(self):
+    def test_no_bay_is_longer_than_the_most_and_a_long_wall_splits_into_even_bays(self):
+        split = 0
+        for key, doc in self.docs.items():
+            walls = {}
+            for bay in self.M.bays(doc):
+                self.assertLessEqual(bay["t"][1] - bay["t"][0], self.n["most_bay"] + 1e-6, bay["key"])
+                walls.setdefault((bay["run"], bay["space"], bay["side"]), []).append(bay["t"])
+            for spans in walls.values():
+                for a, b in zip(spans, spans[1:]):
+                    if abs(a[1] - b[0]) < 1e-6:
+                        split += 1
+                        self.assertAlmostEqual(a[1] - a[0], b[1] - b[0], 3)
+        self.assertTrue(split)
+
+    def test_a_bay_too_small_for_a_readable_picture_stays_plain_wall(self):
+        least = self.n["least_picture"] + 2 * (self.n["margin"] + self.n["frame_border"])
+        f = self.fixtures["mural-house"]
+        f = replace(f, openings=f.openings + (town._w("mh-west", "north", 5, source="window:a back light"),))
+        doc = plan.build(f, 0)
+        self.assertEqual(checks.run_all(f), {})
+        run = next(r for r in doc["runs"] if r["key"] == "north-1")
+        window = max(self.M._openings(run))
+        bays = self.M.bays(doc)
+        wall = next(b for b in bays if b["run"] == run["key"])
+        posts = [_run_span(self.M, run, checks._local_box(p)) for p in doc["placements"] if p["part"] in P.POST_PARTS]
+        stub = (window[1], min(t[0] for t, n in posts if _on_face(n, wall) and t[0] >= window[1] - 1e-6))
+        self.assertGreater(stub[1] - stub[0], 0)
+        self.assertLess(stub[1] - stub[0], least)
+        for bay in bays:
+            self.assertGreaterEqual(bay["t"][1] - bay["t"][0], least - 1e-6, bay["key"])
+            if bay["run"] == run["key"]:
+                self.assertTrue(bay["t"][1] <= stub[0] + 1e-6 or bay["t"][0] >= stub[1] - 1e-6, bay["key"])
+        for key, d in self.docs.items():
+            for m in d["murals"]:
+                self.assertGreaterEqual(min(m["t"][1] - m["t"][0], m["y"][1] - m["y"][0]), self.n["least_picture"] - 1e-3, m["key"])
+
+    def test_a_picture_smaller_than_readable_is_refused(self):
+        doc = _copy(self.docs["mural-house"])
+        m = doc["murals"][0]
+        frame, panel = self._pieces(doc, m)
+        scale = (self.n["least_picture"] - 0.2) / min(panel["size"][0], panel["size"][1])
+        for p in (frame, panel):
+            p["size"] = [p["size"][0] * scale, p["size"][1] * scale, p["size"][2]]
+        self.assertTrue(any("smaller than a readable" in f for f in checks.mural_faults(doc)))
+
+    def test_a_house_wall_splits_at_its_posts_and_a_hall_wall_at_its_pilasters(self):
         house = self.docs["mural-house"]
-        posts = [p for p in house["placements"] if p["part"] in P.POST_PARTS]
+        runs = {r["key"]: r for r in house["runs"]}
+        posts = [checks._local_box(p) for p in house["placements"] if p["part"] in P.POST_PARTS]
         self.assertTrue(posts)
+        ended = 0
+        for bay in self.M.bays(house):
+            for t, n in (_run_span(self.M, runs[bay["run"]], b) for b in posts):
+                if not _on_face(n, bay):
+                    continue
+                self.assertTrue(t[1] <= bay["t"][0] + 1e-6 or t[0] >= bay["t"][1] - 1e-6, bay["key"])
+                ended += any(abs(e - x) < 1e-3 for e in bay["t"] for x in t)
+        self.assertTrue(ended)
         hall = self.docs["colonnade-hall"]
         pilasters = [checks._local_box(p) for p in hall["placements"] if p["part"] == "pilaster"]
         for m in hall["murals"]:
-            box = checks._local_box(next(p for p in hall["placements"] if p["key"] == m["key"] + "/frame"))
+            box = checks._local_box(self._pieces(hall, m)[0])
             self.assertFalse(any(checks.overlap(box, b) > 0 for b in pilasters), m["key"])
 
-    def test_the_centrepiece_is_the_largest_picture_in_its_space_and_faces_the_entrance(self):
+    def test_the_centrepiece_is_the_tallest_picture_in_its_space_and_faces_the_entrance(self):
+        centres = 0
         for key, doc in self.docs.items():
             bays = self.M.bays(doc)
             for space in {b["space"] for b in bays}:
@@ -593,16 +739,33 @@ class Murals(unittest.TestCase):
                 centre = [m for m in rows if m["centrepiece"]]
                 self.assertEqual([m["bay"] for m in centre], [want] if want else [], (key, space))
                 if centre:
-                    area = lambda m: (m["t"][1] - m["t"][0]) * (m["y"][1] - m["y"][0])
-                    self.assertEqual(max(rows, key=area)["key"], centre[0]["key"], (key, space))
+                    centres += 1
+                    height = lambda m: m["y"][1] - m["y"][0]
+                    for m in rows:
+                        if m is not centre[0]:
+                            self.assertGreater(height(centre[0]), height(m) + 1e-3, (key, m["key"]))
+        self.assertTrue(centres)
 
     def test_a_repeated_picture_beside_itself_is_refused(self):
-        doc = _copy(self.docs["mural-cave"])
-        near = self.M.neighbours(doc, self.M.bays(doc))
-        a = next(m for m in doc["murals"] if near[m["bay"]])
-        b = next(m for m in doc["murals"] if m["bay"] in near[a["bay"]])
-        b["picture"], b["aspect"] = a["picture"], a["aspect"]
+        doc = _copy(self.docs["mural-house"])
+        frames = {m["key"]: checks._local_box(self._pieces(doc, m)[0]) for m in doc["murals"]}
+        a, b = next((a, b) for a in doc["murals"] for b in doc["murals"] if a["key"] < b["key"] and a["space"] == b["space"]
+                    and checks._plan_gap(frames[a["key"]], frames[b["key"]]) <= self.n["neighbour_reach"])
+        b["picture"] = a["picture"]
+        self._pieces(doc, b)[1]["source"]["picture"] = a["picture"]
         self.assertTrue(any("side by side" in f for f in checks.mural_faults(doc)))
+
+    def test_a_set_too_small_for_its_walls_is_a_diagnostic_never_a_picture_beside_itself(self):
+        one = [name for name in self.M.layout()["frames"] if len(self.M.picture_set(name)["pictures"]) == 1]
+        self.assertTrue(one)
+        refused = 0
+        for key, f in self.fixtures.items():
+            doc = plan.build(replace(f, art=one[0]), 0)
+            if "mural_set_too_small" in {d["code"] for d in doc["diagnostics"]}:
+                refused += 1
+                continue
+            self.assertEqual([f for f in checks.mural_faults(doc) if "side by side" in f], [], key)
+        self.assertEqual(refused, len(self.fixtures))
 
     def test_a_second_picture_in_a_bay_or_an_empty_bay_is_refused(self):
         doc = _copy(self.docs["mural-house"])
@@ -614,27 +777,22 @@ class Murals(unittest.TestCase):
 
     def test_a_tiled_or_stretched_or_shrunk_picture_is_refused(self):
         doc = _copy(self.docs["mural-cave"])
-        m = doc["murals"][0]
-        m["t"][1] += 0.5
+        panel = self._pieces(doc, doc["murals"][0])[1]
+        panel["size"] = [panel["size"][0] * 1.5, panel["size"][1], panel["size"][2]]
         self.assertTrue(any("proportion" in f for f in checks.mural_faults(doc)))
         doc = _copy(self.docs["mural-cave"])
-        m = doc["murals"][0]
-        mid, w, h = sum(m["t"]) / 2, m["t"][1] - m["t"][0], m["y"][1] - m["y"][0]
-        m["t"] = [mid - w / 4, mid + w / 4]
-        m["y"] = [m["y"][0], m["y"][0] + h / 2]
+        panel = self._pieces(doc, doc["murals"][0])[1]
+        panel["size"] = [panel["size"][0] * 0.9, panel["size"][1] * 0.9, panel["size"][2]]
         self.assertTrue(any("where its bay fits" in f for f in checks.mural_faults(doc)))
 
     def test_a_picture_over_a_door_or_a_column_is_refused(self):
         doc = _copy(self.docs["mural-house"])
         door = next(d for d in doc["doors"] if d["run"] in {m["run"] for m in doc["murals"]})
         m = next(m for m in doc["murals"] if m["run"] == door["run"])
-        mid = sum(door["clear"]) / 2
-        half = (m["t"][1] - m["t"][0]) / 2
-        m["t"] = [mid - half, mid + half]
-        self.assertTrue(any("over the opening" in f for f in checks.mural_faults(doc)))
+        self._shift(doc, m, sum(door["clear"]) / 2 - sum(m["t"]) / 2)
+        self.assertTrue(any("hangs over an opening of " + door["run"] in f for f in checks.mural_faults(doc)))
         doc = _copy(self.docs["colonnade-hall"])
-        m = doc["murals"][0]
-        frame = next(p for p in doc["placements"] if p["key"] == m["key"] + "/frame")
+        frame = self._pieces(doc, doc["murals"][0])[0]
         pilaster = next(p for p in doc["placements"] if p["part"] == "pilaster")
         frame["local"]["origin"] = list(pilaster["local"]["origin"])
         frame["local"]["yaw"] = pilaster["local"]["yaw"]
@@ -656,14 +814,30 @@ class Murals(unittest.TestCase):
         doc = plan.build(replace(self.fixtures["mural-cave"], art="no-such-set"), 0)
         self.assertIn("art_set_unknown", {d["code"] for d in doc["diagnostics"]})
 
+    def test_a_picture_size_is_read_from_a_png_or_jpeg_header(self):
+        self.assertEqual(self.M.image_size(_png(640, 480)), (640, 480))
+        self.assertEqual(self.M.image_size(_jpeg(300, 1200)), (300, 1200))
+        self.assertIsNone(self.M.image_size(b"GIF89a" + bytes(20)))
+
+    def test_the_sets_come_from_the_mural_appearances_and_their_aspects_from_the_files(self):
+        looks = self.M.appearances()
+        frames = self.M.layout()["frames"]
+        self.assertNotIn("sets", self.M.layout())
+        for name in frames:
+            chosen = self.M.picture_set(name)
+            self.assertIsNotNone(chosen, name)
+            pieces = looks[name].get("any") or [looks[name]["piece"]]
+            self.assertEqual([p["id"] for p in chosen["pictures"]], list(dict.fromkeys(p.removeprefix("mural_") for p in pieces)))
+            for p in chosen["pictures"]:
+                w, h = self.M.image_size(self.M.picture_file(p["id"]).read_bytes())
+                self.assertAlmostEqual(p["aspect"], w / h, 6, p["id"])
+
     def test_the_numbers_live_in_one_data_file(self):
-        self.assertTrue(self.M.LAYOUT_PATH.is_file())
-        for name in ("margin", "foot_share", "head_share", "centre_head_share", "least_bay", "most_bay", "neighbour_reach"):
-            self.assertIn(name, self.M.numbers())
-        for name, chosen in self.M.layout()["sets"].items():
-            ids = [p["id"] for p in chosen["pictures"]]
-            self.assertEqual(len(ids), len(set(ids)), name)
-            self.assertTrue(all(p["aspect"] > 0 for p in chosen["pictures"]), name)
+        for name in ("margin", "foot_share", "head_share", "centre_head_share", "least_picture", "most_bay", "neighbour_reach",
+                     "frame_border", "frame_depth", "panel_depth"):
+            self.assertIn(name, self.n)
+        self.assertGreater(self.n["centre_head_share"], self.n["head_share"])
+        self.assertGreater(self.n["neighbour_reach"], 0)
 
 
 class ReviewCases(unittest.TestCase):

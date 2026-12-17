@@ -7,12 +7,15 @@ import math
 from functools import lru_cache
 from pathlib import Path
 
+from tools.house_lab import checks
 from tools.house_lab import parts as P
 
-LAYOUT_PATH = Path(__file__).resolve().parents[2] / "data" / "props" / "mural_layout.json"
+ROOT = Path(__file__).resolve().parents[2]
+LAYOUT_PATH = ROOT / "data" / "props" / "mural_layout.json"
+RULES_PATH = ROOT / "data" / "props" / "rules.json"
+PICTURES = ROOT / "assets" / "murals"
 UNIT = {0: (1, 0), 90: (0, -1), 180: (-1, 0), 270: (0, 1)}
 NORMAL = {0: (0, 1), 90: (1, 0), 180: (0, -1), 270: (-1, 0)}
-BLOCKING = ("exterior", "interior", "frame", "solid", "furnishing", "clear", "reserve")
 PROBE = 0.1
 TOL = 1e-6
 
@@ -26,24 +29,58 @@ def numbers() -> dict:
     return layout()["numbers"]
 
 
+@lru_cache(maxsize=1)
+def appearances() -> dict:
+    return json.loads(RULES_PATH.read_text())["kinds"]["mural"]["appearances"]
+
+
+def image_size(data: bytes) -> tuple[int, int] | None:
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if data[:2] != b"\xff\xd8":
+        return None
+    i = 2
+    while i + 9 < len(data):
+        if data[i] != 0xFF:
+            return None
+        marker = data[i + 1]
+        if marker == 0xFF:
+            i += 1
+            continue
+        if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+            i += 2
+            continue
+        length = int.from_bytes(data[i + 2:i + 4], "big")
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+        i += 2 + length
+    return None
+
+
+def picture_file(picture: str) -> Path:
+    return PICTURES / f"{picture}.jpg"
+
+
+@lru_cache(maxsize=None)
+def aspect_of(picture: str) -> float | None:
+    path = picture_file(picture)
+    size = image_size(path.read_bytes()) if path.is_file() else None
+    return size[0] / size[1] if size and size[1] else None
+
+
 def picture_set(name: str) -> dict | None:
-    return layout()["sets"].get(name)
+    look, frame = appearances().get(name), layout()["frames"].get(name)
+    if look is None or frame is None:
+        return None
+    pieces = look.get("any") or [look["piece"]]
+    ids = list(dict.fromkeys(p.removeprefix("mural_") for p in pieces))
+    return {"frame": frame, "pictures": [{"id": i, "aspect": aspect_of(i)} for i in ids]}
 
 
 def colour_of(picture: str) -> str:
     h = int(hashlib.sha1(picture.encode()).hexdigest()[:8], 16)
     r, g, b = colorsys.hsv_to_rgb((h % 360) / 360.0, 0.55, 0.8)
     return "".join(f"{round(c * 255):02x}" for c in (r, g, b))
-
-
-def local_box(p: dict):
-    if p["shape"] not in ("box", "cylinder", "frustum") or abs(p["local"]["pitch"]) > 1e-9 or p["local"]["yaw"] % 90 > 1e-9:
-        return None
-    sx, sy, sz = p["size"]
-    if round(p["local"]["yaw"] / 90) % 2:
-        sx, sz = sz, sx
-    o = p["local"]["origin"]
-    return [o[0] - sx / 2, o[1] - sy / 2, o[2] - sz / 2], [o[0] + sx / 2, o[1] + sy / 2, o[2] + sz / 2]
 
 
 def _point(run: dict, t: float, z: float) -> tuple[float, float]:
@@ -64,7 +101,8 @@ def _inside(rect, x: float, z: float) -> bool:
 
 
 def _side(run: dict, rect) -> int:
-    mid = run["length"] / 2
+    ends = sorted(_t_of(run, x, z) for x, z in ((rect[0], rect[1]), (rect[2], rect[3])))
+    mid = (max(0.0, ends[0]) + min(run["length"], ends[1])) / 2
     for sign in (1, -1):
         x, z = _point(run, mid, sign * (P.WALL_DEPTH + 0.5) if sign < 0 else 0.5)
         if _inside(rect, x, z):
@@ -72,7 +110,7 @@ def _side(run: dict, rect) -> int:
     return 0
 
 
-def face_of(run: dict, side: int, depth: float) -> float:
+def face_of(side: int, depth: float) -> float:
     return 0.0 if side > 0 else -depth
 
 
@@ -98,23 +136,43 @@ def _openings(run: dict) -> list[tuple[float, float]]:
     return out
 
 
+def least_bay() -> float:
+    n = numbers()
+    return n["least_picture"] + 2 * (n["margin"] + n["frame_border"])
+
+
 def _band(height: float, base: float, head_share: float) -> tuple[float, float]:
     n = numbers()
     return base + height * n["foot_share"], base + height * head_share
+
+
+def _union(pieces: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    out: list[tuple[float, float]] = []
+    for a, b in sorted(pieces):
+        if out and a <= out[-1][1] + TOL:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+def space_of(room: dict) -> str:
+    return f"{room['hall'] or room['key']}@{room['storey']}"
 
 
 def bays(doc: dict) -> list[dict]:
     n = numbers()
     depth = doc["inputs"]["wall_depth"]
     rooms = {r["key"]: r for r in doc["rooms"]}
-    blockers = [(p["key"], b) for p in doc["placements"]
-                if p["role"] in BLOCKING and p["layer"] not in ("floor", "ceiling", "roof") for b in [local_box(p)] if b is not None]
+    seams = checks.seam_clears(doc)
+    blockers = [(k, b) for k, b in checks.standing(doc["placements"]) if k not in seams]
     out = []
     for run in doc["runs"]:
         if run["kind"] == "open":
             continue
         height = run["top"] - run["base"]
         y0, y1 = _band(height, run["base"], max(n["head_share"], n["centre_head_share"]))
+        walls: dict[tuple[str, int], dict] = {}
         for key in run["rooms"]:
             room = rooms.get(key)
             if not key or room is None or room["decorative"] or room["storey"] != run["storey"]:
@@ -122,9 +180,13 @@ def bays(doc: dict) -> list[dict]:
             side = _side(run, room["rect"])
             if side == 0:
                 continue
-            face = face_of(run, side, depth)
             ends = sorted(_t_of(run, x, z) for x, z in ((room["rect"][0], room["rect"][1]), (room["rect"][2], room["rect"][3])))
-            pieces = [(max(0.0, ends[0]), min(run["length"], ends[1]))]
+            wall = walls.setdefault((space_of(room), side), {"name": room["hall"] or key, "rooms": [], "pieces": []})
+            wall["rooms"].append(key)
+            wall["pieces"].append((max(0.0, ends[0]), min(run["length"], ends[1])))
+        for (space, side), wall in sorted(walls.items()):
+            face = face_of(side, depth)
+            pieces = _union(wall["pieces"])
             for cut in _openings(run):
                 pieces = _minus(pieces, cut)
             z0, z1 = sorted((face, face + side * PROBE))
@@ -140,13 +202,13 @@ def bays(doc: dict) -> list[dict]:
                 pieces = _minus(pieces, (ts[0], ts[-1]))
             i = 0
             for a, b in pieces:
-                if b - a < n["least_bay"] - TOL:
+                if b - a < least_bay() - TOL:
                     continue
                 count = max(1, math.ceil((b - a) / n["most_bay"] - TOL))
                 for k in range(count):
                     t0, t1 = a + (b - a) * k / count, a + (b - a) * (k + 1) / count
-                    out.append({"key": f"{run['key']}/{key}/{i}", "run": run["key"], "room": key,
-                                "space": f"{room['hall'] or key}@{room['storey']}", "side": side, "face": face,
+                    out.append({"key": f"{run['key']}/{wall['name']}/{i}", "run": run["key"], "rooms": sorted(wall["rooms"]),
+                                "space": space, "side": side, "face": face,
                                 "t": [round(t0, 4), round(t1, 4)], "base": run["base"], "height": height,
                                 "storey": run["storey"], "yaw": run["local"]["yaw"]})
                     i += 1
@@ -182,7 +244,7 @@ def neighbours(doc: dict, rows: list[dict]) -> dict[str, set[str]]:
 def entrance(doc: dict, space: str, bay_rows: list[dict]) -> dict | None:
     runs = {r["key"]: r for r in doc["runs"]}
     rooms = {r["key"]: r for r in doc["rooms"]}
-    members = {b["room"] for b in bay_rows if b["space"] == space}
+    members = {r["key"] for r in doc["rooms"] if space_of(r) == space}
     best = None
     for d in doc["doors"]:
         run = runs[d["run"]]
@@ -239,6 +301,10 @@ def lay(doc: dict) -> tuple[list[dict], list[dict], list[dict]]:
     if chosen is None:
         return [], [], [{"code": "art_set_unknown", "run": "", "interval": [], "piece": doc["art"],
                          "reason": f"no picture set {doc['art']} in {LAYOUT_PATH.name}"}]
+    unread = [p["id"] for p in chosen["pictures"] if p["aspect"] is None]
+    if unread:
+        return [], [], [{"code": "art_picture_unread", "run": "", "interval": [], "piece": doc["art"],
+                         "reason": f"no picture file with a size for {', '.join(unread)} in {PICTURES.name}"}]
     pictures = chosen["pictures"]
     rows = bays(doc)
     near = neighbours(doc, rows)
@@ -250,9 +316,13 @@ def lay(doc: dict) -> tuple[list[dict], list[dict], list[dict]]:
     runs = {r["key"]: r for r in doc["runs"]}
     for bay in order:
         centre = bay["key"] in centres
+        sizes = {p["id"]: size_in(bay, p["aspect"], centre) for p in pictures}
+        readable = [p for p in pictures if min(sizes[p["id"]][:2]) >= n["least_picture"] - TOL]
+        if not readable:
+            continue
         taken = {given[k]["id"] for k in near[bay["key"]] if k in given}
-        free = [(uses.get(p["id"], 0), -size_in(bay, p["aspect"], centre)[0] * size_in(bay, p["aspect"], centre)[1], i, p)
-                for i, p in enumerate(pictures) if p["id"] not in taken]
+        free = [(uses.get(p["id"], 0), -sizes[p["id"]][0] * sizes[p["id"]][1], i, p)
+                for i, p in enumerate(readable) if p["id"] not in taken]
         if not free:
             wrong.append({"code": "mural_set_too_small", "run": bay["run"], "interval": bay["t"], "piece": bay["key"],
                           "reason": f"every picture of {doc['art']} hangs beside {bay['key']} already"})
@@ -260,12 +330,12 @@ def lay(doc: dict) -> tuple[list[dict], list[dict], list[dict]]:
         pic = min(free, key=lambda f: f[:3])[3]
         given[bay["key"]] = pic
         uses[pic["id"]] = uses.get(pic["id"], 0) + 1
-        w, h, t, y = size_in(bay, pic["aspect"], centre)
+        w, h, t, y = sizes[pic["id"]]
         run = runs[bay["run"]]
         side, face = bay["side"], bay["face"]
         fd, pd, border = n["frame_depth"], n["panel_depth"], n["frame_border"]
         key = f"mural/{bay['key']}"
-        source = {"bay": bay["key"], "run": bay["run"], "room": bay["room"], "picture": pic["id"], "set": doc["art"],
+        source = {"bay": bay["key"], "run": bay["run"], "rooms": bay["rooms"], "picture": pic["id"], "set": doc["art"],
                   "centrepiece": centre, "rule": "one picture a bay, sized from the bay and the picture"}
         for name, part, z_near, z_far, sw, sh, material in (
                 ("frame", "mural_frame", 0.0, fd, w + 2 * border, h + 2 * border, chosen["frame"]),
@@ -275,7 +345,7 @@ def lay(doc: dict) -> tuple[list[dict], list[dict], list[dict]]:
             pieces.append({"key": f"{key}/{name}", "part": part, "centre": (cx, y, cz), "size": (sw, sh, abs(zb - za)),
                            "yaw": float(run["local"]["yaw"]), "storey": bay["storey"], "material": material,
                            "colour": colour_of(pic["id"]) if name == "panel" else "", "source": source})
-        out.append({"key": key, "bay": bay["key"], "space": bay["space"], "room": bay["room"], "run": bay["run"],
+        out.append({"key": key, "bay": bay["key"], "space": bay["space"], "rooms": bay["rooms"], "run": bay["run"],
                     "side": side, "t": [round(t - w / 2, 4), round(t + w / 2, 4)], "y": [round(y - h / 2, 4), round(y + h / 2, 4)],
                     "picture": pic["id"], "aspect": pic["aspect"], "centrepiece": centre})
     return pieces, sorted(out, key=lambda r: r["key"]), wrong

@@ -101,6 +101,7 @@ class Vertex:
     box: tuple[Fraction, Fraction, Fraction, Fraction] | None
     legs: tuple[tuple[str, tuple[Fraction, Fraction, Fraction, Fraction]], ...] = ()
     part: str | None = None
+    through: bool = False
 
     def blocks(self, yaw: int) -> list[tuple[Fraction, Fraction, Fraction, Fraction]]:
         along = "x" if yaw % 180 == 0 else "z"
@@ -230,7 +231,7 @@ def _merge(loop: list[tuple], table: dict) -> list[tuple]:
 
 def _cuts(table: dict, at) -> bool:
     vertex = table.get(at)
-    return vertex is not None and vertex.kind != "along"
+    return vertex is not None and vertex.kind != "along" and not vertex.through
 
 
 def _wall_kind(spec: Shared | None) -> str:
@@ -343,12 +344,23 @@ def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY,
             chosen = {r.columns for r in found if r is not None}
             if part == P.COLUMNS["square"] and len(chosen) == 1 and "" not in chosen:
                 part = P.COLUMNS[chosen.pop()]
-            if kind == "cross" and all(r is not None and r.hall in colonnaded for r in found):
+            through = kind in ("cross", "tee") and all(r is None or r.hall in colonnaded for r in found)
+            if through:
                 part = None
             box = _post_box(kind, at, quads, walls) if part is not None else None
-            legs = _legs(at, quads) if kind == "inside" else ()
-            out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs, part if box is not None else None)
+            legs = _legs(at, quads) if kind == "inside" else _face(at, walls) if through and kind == "tee" else ()
+            out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs, part if box is not None else None, through)
     return out
+
+
+def _face(at, walls: dict[str, bool]) -> tuple:
+    x, z = at
+    missing = next(name for name, wall in walls.items() if not wall)
+    dx, dz = HALF_EDGES[missing]
+    w = P.WALL_DEPTH
+    if dz:
+        return (("x", (x - w, min(z, z - dz * w), x + w, max(z, z - dz * w))),)
+    return (("z", (min(x, x - dx * w), z - w, max(x, x - dx * w), z + w)),)
 
 
 def _legs(at, quads: tuple) -> tuple:

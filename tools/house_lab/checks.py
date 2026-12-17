@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import math
 
 from tools.house_lab import climb as climb_mod
@@ -11,6 +12,7 @@ from tools.house_lab.wall_fit import coverage_faults
 JOINT_TOLERANCE = 0.001
 GRID = plan_mod.GRID
 SOLID_ROLES = ("exterior", "interior", "frame", "solid", "furnishing")
+KEPT_ROLES = SOLID_ROLES + ("clear", "reserve")
 
 
 def aabb(p: dict) -> tuple[list[float], list[float]] | None:
@@ -130,8 +132,6 @@ def vertex_faults(doc: dict) -> list[str]:
                 out.append(f"{r['key']} ends away from {k}")
             if v["kind"] != kind:
                 out.append(f"{r['key']} end is marked {kind} but {k} is {v['kind']}")
-            if v["part"] is None and margin > 0:
-                out.append(f"{r['key']} stops short of {k}, which has no post")
             out.extend(_stop_faults(r, k, v, at_end=bool(i), margin=margin))
             if r["kind"] == "exterior":
                 legs.setdefault(k, set()).add(margin)
@@ -243,6 +243,17 @@ ROOF_PARTS = ("roof_plane", "gable", "ridge", "flashing", "lean_to", "chimney", 
 
 def _local_box(p: dict):
     return aabb(dict(p, origin=p["local"]["origin"], yaw=p["local"]["yaw"]))
+
+
+def standing(placements: list[dict]) -> list[tuple[str, tuple]]:
+    return [(p["key"], b) for p in placements if p["role"] in KEPT_ROLES and p["layer"] not in ("floor", "ceiling", "roof")
+            for b in [_local_box(p)] if b is not None]
+
+
+def seam_clears(doc: dict) -> set[str]:
+    halls = {r["key"]: r["hall"] for r in doc["rooms"]}
+    return {f"{r['key']}/clear" for r in doc["runs"] if r["kind"] == "open" and len(r["rooms"]) == 2
+            and len({halls.get(k) for k in r["rooms"]}) == 1 and halls.get(r["rooms"][0])}
 
 
 def rock_faults(doc: dict) -> list[str]:
@@ -446,7 +457,7 @@ def _hall_rect(doc: dict, hall: str) -> tuple[float, float, float, float]:
 def colonnade_faults(doc: dict) -> list[str]:
     out = []
     width = float(P.CORNER) * 2
-    kept = [(p["key"], _local_box(p)) for p in doc["placements"] if p["role"] in SOLID_ROLES + ("clear", "reserve")]
+    kept = [(p["key"], _local_box(p)) for p in doc["placements"] if p["role"] in KEPT_ROLES]
     for c in doc["colonnades"]:
         hall, axis = c["hall"], c["axis"]
         x0, z0, x1, z1 = _hall_rect(doc, hall)
@@ -470,8 +481,10 @@ def colonnade_faults(doc: dict) -> list[str]:
         def on_wall(u: float, v: float) -> bool:
             return any(abs(a - u) <= GRID and abs(b - v) <= float(P.WALL_DEPTH) + 1.0 for _, (a, b) in pilasters)
 
-        if any(abs(a - b - c["spacing"]) > GRID for a, b in zip(c["stations"][1:], c["stations"])) and not c["dropped"]:
+        every = sorted(c["stations"] + [d["at"] for d in c["dropped"] if d["kind"] == "station"])
+        if any(abs(a - b - c["spacing"]) > GRID for a, b in zip(every[1:], every)):
             out.append(f"{hall}: the stations are not {c['spacing']:g} apart")
+        ends_dropped = {(round(d["at"], 3), round(d["wall"], 3)) for d in c["dropped"] if d["kind"] == "end"}
         for u in c["stations"]:
             for v in c["rows"]:
                 if not near(columns, u, v):
@@ -481,6 +494,8 @@ def colonnade_faults(doc: dict) -> list[str]:
                     out.append(f"{hall}: no pilaster at {u:g} on the wall at {wall:g} opposite the columns")
         for v in c["rows"]:
             for wall in (u0, u1):
+                if (round(v, 3), round(wall, 3)) in ends_dropped:
+                    continue
                 if not any(abs(b - v) <= GRID and abs(a - wall) <= float(P.WALL_DEPTH) + 1.0 for _, (a, b) in pilasters):
                     out.append(f"{hall}: no pilaster ends the row at {v:g} on the wall at {wall:g}")
         for p, (u, v) in columns:
@@ -498,69 +513,228 @@ def colonnade_faults(doc: dict) -> list[str]:
     return out
 
 
+BACKING_ROLES = ("exterior", "interior", "solid")
+
+
+def _cut(pieces: list[tuple[float, float]], a: float, b: float) -> list[tuple[float, float]]:
+    out = []
+    for lo, hi in pieces:
+        out.extend(p for p in ((lo, min(hi, a)), (max(lo, b), hi)) if p[1] - p[0] > 1e-6)
+    return out
+
+
+def _span(run: dict, box, along: bool) -> tuple[float, float]:
+    sx, sz = run["local"]["start"]
+    yaw = run["local"]["yaw"]
+    dx, dz = (math.cos(math.radians(yaw)), -math.sin(math.radians(yaw))) if along else (math.sin(math.radians(yaw)), math.cos(math.radians(yaw)))
+    values = [(x - sx) * dx + (z - sz) * dz for x in (box[0][0], box[1][0]) for z in (box[0][2], box[1][2])]
+    return min(values), max(values)
+
+
+def _backed(run: dict, boxes: list, depth: float, y0: float, y1: float) -> list[tuple[float, float]]:
+    behind = []
+    for b in boxes:
+        n0, n1 = _span(run, b, False)
+        if n1 <= -depth + GRID or n0 >= -GRID:
+            continue
+        behind.append((_span(run, b, True), (b[0][1], b[1][1])))
+    marks = sorted({0.0, run["length"]} | {t for (t0, t1), _ in behind for t in (t0, t1) if 0.0 < t < run["length"]})
+    out = []
+    for a, b in zip(marks, marks[1:]):
+        heights = sorted(h for (t0, t1), h in behind if t0 <= a + 1e-6 and t1 >= b - 1e-6)
+        reach = y0
+        for h0, h1 in heights:
+            if h0 <= reach + 1e-6:
+                reach = max(reach, h1)
+        if reach >= y1 - 1e-6:
+            if out and abs(out[-1][1] - a) < 1e-6:
+                out[-1] = (out[-1][0], b)
+            else:
+                out.append((a, b))
+    return out
+
+
+def _wall_bays(doc: dict, n: dict) -> tuple[dict, dict]:
+    depth = doc["inputs"]["wall_depth"]
+    rooms = {r["key"]: r for r in doc["rooms"]}
+    boxes = [b for b in (_local_box(p) for p in doc["placements"] if p["role"] in BACKING_ROLES) if b is not None]
+    front = [b for k, b in standing(doc["placements"]) if k not in seam_clears(doc)]
+    least = n["least_picture"] + 2 * (n["margin"] + n["frame_border"])
+    out, backing = {}, {}
+    for run in doc["runs"]:
+        height = run["top"] - run["base"]
+        y0 = run["base"] + height * n["foot_share"]
+        y1 = run["base"] + height * max(n["head_share"], n["centre_head_share"])
+        backing[run["key"]] = _backed(run, boxes, depth, y0, y1)
+        sx, sz = run["local"]["start"]
+        nx, nz = round(math.sin(math.radians(run["local"]["yaw"]))), round(math.cos(math.radians(run["local"]["yaw"])))
+        walls: dict[tuple[str, int], list] = {}
+        for key in run["rooms"]:
+            room = rooms.get(key)
+            if room is None or room["decorative"] or room["storey"] != run["storey"]:
+                continue
+            x0, z0, x1, z1 = room["rect"]
+            side = 1 if ((x0 + x1) / 2 - sx) * nx + ((z0 + z1) / 2 - sz) * nz > 0 else -1
+            ends = _span(run, ([x0, 0, z0], [x1, 0, z1]), True)
+            walls.setdefault((room["hall"] or key, room["storey"], side), []).append((max(0.0, ends[0]), min(run["length"], ends[1])))
+        for (name, storey, side), spans in sorted(walls.items()):
+            face = 0.0 if side > 0 else -depth
+            pieces = []
+            for a, b in sorted(spans):
+                if pieces and a <= pieces[-1][1] + 1e-6:
+                    pieces[-1] = (pieces[-1][0], max(pieces[-1][1], b))
+                else:
+                    pieces.append((a, b))
+            gaps = [(a, b) for (_, a), (b, _) in zip([(None, 0.0)] + backing[run["key"]], backing[run["key"]] + [(run["length"], None)])]
+            for a, b in gaps:
+                pieces = _cut(pieces, a, b)
+            slab = sorted((face, face + side * 0.1))
+            for b in front:
+                if b[1][1] <= y0 + 1e-6 or b[0][1] >= y1 - 1e-6:
+                    continue
+                n0, n1 = _span(run, b, False)
+                if n1 <= slab[0] + 1e-6 or n0 >= slab[1] - 1e-6:
+                    continue
+                pieces = _cut(pieces, *_span(run, b, True))
+            i = 0
+            for a, b in pieces:
+                if b - a < least - 1e-6:
+                    continue
+                count = max(1, math.ceil((b - a) / n["most_bay"] - 1e-6))
+                for k in range(count):
+                    out[f"{run['key']}/{name}/{i}"] = {"run": run, "space": f"{name}@{storey}",
+                                                       "side": side, "face": face, "normal": (nx * side, nz * side),
+                                                       "t": (a + (b - a) * k / count, a + (b - a) * (k + 1) / count)}
+                    i += 1
+    return out, backing
+
+
+def _wall_centres(doc: dict, bays: dict) -> dict[str, str]:
+    rooms = {r["key"]: r for r in doc["rooms"]}
+    runs = {r["key"]: r for r in doc["runs"]}
+    out = {}
+    for space in sorted({b["space"] for b in bays.values()}):
+        members = {r["key"] for r in doc["rooms"] if f"{r['hall'] or r['key']}@{r['storey']}" == space}
+        doors = []
+        for d in doc["doors"]:
+            run = runs[d["run"]]
+            inside = [k for k in run["rooms"] if k in members]
+            if not inside:
+                continue
+            x0, z0, x1, z1 = rooms[inside[0]]["rect"]
+            sx, sz = run["local"]["start"]
+            yaw = math.radians(run["local"]["yaw"])
+            ux, uz, nx, nz = round(math.cos(yaw)), -round(math.sin(yaw)), round(math.sin(yaw)), round(math.cos(yaw))
+            sign = 1 if ((x0 + x1) / 2 - sx) * nx + ((z0 + z1) / 2 - sz) * nz > 0 else -1
+            mid = (d["clear"][0] + d["clear"][1]) / 2
+            doors.append(((run["kind"] != "exterior", -(d["clear"][1] - d["clear"][0]), d["key"]),
+                          (sx + ux * mid, sz + uz * mid), (nx * sign, nz * sign)))
+        if not doors:
+            continue
+        _, (ex, ez), (ix, iz) = min(doors)
+        found = []
+        for key, b in bays.items():
+            if b["space"] != space or b["normal"] != (-ix, -iz):
+                continue
+            run = b["run"]
+            sx, sz = run["local"]["start"]
+            yaw = math.radians(run["local"]["yaw"])
+            mid = (b["t"][0] + b["t"][1]) / 2
+            mx, mz = sx + math.cos(yaw) * mid + math.sin(yaw) * b["face"], sz - math.sin(yaw) * mid + math.cos(yaw) * b["face"]
+            found.append((-round((mx - ex) * ix + (mz - ez) * iz, 3), round(abs((mx - ex) * iz - (mz - ez) * ix), 3), key))
+        if found:
+            out[space] = min(found)[2]
+    return out
+
+
+def _fit(b: dict, n: dict, aspect: float, centre: bool) -> tuple[float, float, float]:
+    run = b["run"]
+    height = run["top"] - run["base"]
+    y0 = run["base"] + height * n["foot_share"]
+    y1 = run["base"] + height * (n["centre_head_share"] if centre else n["head_share"])
+    w = min(b["t"][1] - b["t"][0] - 2 * (n["margin"] + n["frame_border"]), (y1 - y0 - 2 * n["frame_border"]) * aspect)
+    return w, w / aspect, (y0 + y1) / 2
+
+
+def _plan_gap(a, b) -> float:
+    dx = max(a[0][0] - b[1][0], b[0][0] - a[1][0], 0.0)
+    dz = max(a[0][2] - b[1][2], b[0][2] - a[1][2], 0.0)
+    return math.hypot(dx, dz)
+
+
 def mural_faults(doc: dict) -> list[str]:
     from tools.house_lab import murals as M
-    out = []
-    n = M.numbers()
+    n = json.loads(M.LAYOUT_PATH.read_text())["numbers"]
     chosen = M.picture_set(doc["art"])
     if chosen is None:
         return [f"no picture set {doc['art']}"]
     aspects = {p["id"]: p["aspect"] for p in chosen["pictures"]}
-    bays = {b["key"]: b for b in M.bays(doc)}
-    runs = {r["key"]: r for r in doc["runs"]}
+    if None in aspects.values():
+        return [f"a picture of {doc['art']} has no readable file"]
+    bays, backing = _wall_bays(doc, n)
+    centres = _wall_centres(doc, bays)
+    centre_bays = set(centres.values())
+    readable = {k: any(min(_fit(b, n, a, k in centre_bays)[:2]) >= n["least_picture"] - 1e-6 for a in aspects.values())
+                for k, b in bays.items()}
     pieces = {p["key"]: p for p in doc["placements"]}
-    kept = [(p["key"], _local_box(p)) for p in doc["placements"] if p["role"] in M.BLOCKING]
-    per_bay: dict[str, list[dict]] = {}
+    seams = seam_clears(doc)
+    kept = [(p["key"], _local_box(p)) for p in doc["placements"] if p["role"] in KEPT_ROLES and p["key"] not in seams]
+    out, hung, frames = [], {}, {}
     for m in doc["murals"]:
-        per_bay.setdefault(m["bay"], []).append(m)
-    for key in sorted(set(bays) - set(per_bay)):
+        hung.setdefault(m["bay"], []).append(m)
+    for key in sorted(k for k in bays if readable[k] and k not in hung):
         out.append(f"bay {key} holds no picture")
-    for key, rows in sorted(per_bay.items()):
+    for key, rows in sorted(hung.items()):
         if len(rows) > 1:
             out.append(f"bay {key} holds {len(rows)} pictures")
+        elif key in bays and not readable[key]:
+            out.append(f"bay {key} is too small for a readable picture but holds {rows[0]['key']}")
     for m in doc["murals"]:
-        bay = bays.get(m["bay"])
-        if bay is None:
+        b = bays.get(m["bay"])
+        panel, frame = pieces.get(f"{m['key']}/panel"), pieces.get(f"{m['key']}/frame")
+        if b is None:
             out.append(f"{m['key']} hangs in no bay")
             continue
-        if aspects.get(m["picture"]) is None:
-            out.append(f"{m['key']}: {m['picture']} is not in the set {doc['art']}")
-            continue
-        w, h = m["t"][1] - m["t"][0], m["y"][1] - m["y"][0]
-        if abs(w / h - aspects[m["picture"]]) > 0.01:
-            out.append(f"{m['key']}: {w:.2f} by {h:.2f} is not {m['picture']}'s proportion {aspects[m['picture']]:g}")
-        fw, fh, ft, fy = M.size_in(bay, aspects[m["picture"]], m["centrepiece"])
-        if abs(fw - w) > 0.01 or abs(fh - h) > 0.01:
-            out.append(f"{m['key']}: {w:.2f} wide where its bay fits {fw:.2f}")
-        edge = n["margin"] + n["frame_border"] - 0.01
-        if m["t"][0] < bay["t"][0] + edge or m["t"][1] > bay["t"][1] - edge:
-            out.append(f"{m['key']} reaches past its bay {bay['t']}")
-        run = runs[m["run"]]
-        for a, b in M._openings(run):
-            if m["t"][0] - n["frame_border"] < b and m["t"][1] + n["frame_border"] > a:
-                out.append(f"{m['key']} hangs over the opening at {a:g}..{b:g} of {m['run']}")
-        frame = pieces.get(f"{m['key']}/frame")
-        if frame is None or f"{m['key']}/panel" not in pieces:
+        if panel is None or frame is None:
             out.append(f"{m['key']} has no frame and panel placed")
             continue
-        box = _local_box(frame)
+        picture = panel["source"].get("picture")
+        if m["picture"] != picture or picture not in aspects:
+            out.append(f"{m['key']}: {m['picture']} is not in the set {doc['art']} or not the picture shown")
+            continue
+        box, fbox = _local_box(panel), _local_box(frame)
+        frames[m["key"]] = (m, fbox)
+        run = b["run"]
+        t0, t1 = _span(run, box, True)
+        n0, n1 = _span(run, fbox, False)
+        w, h = t1 - t0, box[1][1] - box[0][1]
+        aspect = aspects[picture]
+        if abs(w / h - aspect) > 0.01:
+            out.append(f"{m['key']}: {w:.2f} by {h:.2f} is not {picture}'s proportion {aspect:.3f}")
+        if min(w, h) < n["least_picture"] - 0.01:
+            out.append(f"{m['key']}: {w:.2f} by {h:.2f} is smaller than a readable {n['least_picture']:g}")
+        fw, fh, fy = _fit(b, n, aspect, m["bay"] in centre_bays)
+        if abs(fw - w) > 0.02 or abs(fh - h) > 0.02 or abs(fy - (box[0][1] + box[1][1]) / 2) > 0.02:
+            out.append(f"{m['key']}: {w:.2f} by {h:.2f} where its bay fits {fw:.2f} by {fh:.2f}")
+        if m["centrepiece"] != (m["bay"] in centre_bays):
+            out.append(f"{m['key']}: the centrepiece hangs in {m['bay'] if m['centrepiece'] else 'another bay'}, "
+                       f"not in {centres.get(b['space'], 'no bay')} facing the entrance")
+        edge = n["margin"] + n["frame_border"] - 0.01
+        if t0 < b["t"][0] + edge or t1 > b["t"][1] - edge:
+            out.append(f"{m['key']} reaches past its bay {b['t'][0]:.2f}..{b['t'][1]:.2f}")
+        if abs((n0 if b["side"] > 0 else n1) - b["face"]) > 0.01:
+            out.append(f"{m['key']} stands off the wall face")
+        if not any(a - 1e-6 <= t0 - n["frame_border"] and t1 + n["frame_border"] <= c + 1e-6 for a, c in backing[run["key"]]):
+            out.append(f"{m['key']} hangs over an opening of {run['key']}")
         for key, other in kept:
-            if other is not None and overlap(box, other) > 1e-6:
+            if other is not None and overlap(fbox, other) > 1e-6:
                 out.append(f"{m['key']} hangs over {key}")
-    near = M.neighbours(doc, list(bays.values()))
-    hung = {m["bay"]: m for m in doc["murals"]}
-    for key, m in sorted(hung.items()):
-        for other in sorted(near.get(key, ())):
-            if other > key and other in hung and hung[other]["picture"] == m["picture"]:
-                out.append(f"{m['picture']} hangs twice side by side, in {key} and {other}")
-    bay_rows = list(bays.values())
-    for space in sorted({b["space"] for b in bay_rows}):
-        centres = [m["bay"] for m in doc["murals"] if m["space"] == space and m["centrepiece"]]
-        want = M.facing(doc, bay_rows, space)
-        if want is None and centres:
-            out.append(f"{space} has a centrepiece but no entrance to face")
-        elif want is not None and centres != [want]:
-            out.append(f"{space}: the centrepiece hangs in {', '.join(centres) or 'no bay'}, not in {want} facing the entrance")
+    listed = sorted(frames.items())
+    for i, (key, (m, box)) in enumerate(listed):
+        for other, (o, obox) in listed[i + 1:]:
+            if bays[m["bay"]]["space"] == bays[o["bay"]]["space"] and m["picture"] == o["picture"] \
+                    and _plan_gap(box, obox) <= n["neighbour_reach"] + 1e-6:
+                out.append(f"{m['picture']} hangs twice side by side, in {m['bay']} and {o['bay']}")
     return out
 
 

@@ -636,7 +636,7 @@ def colonnade_frames(fixture: Fixture, rooms: list[Room]) -> tuple[list[dict], l
     width = float(P.CORNER) * 2
     frames, wrong = [], []
     for c in fixture.colonnades:
-        if c.hall not in blocks or len(blocks[c.hall][1]) < 1:
+        if c.hall not in blocks:
             wrong.append(Diagnostic("colonnade_of_no_hall", c.hall, P.q(0), P.q(0), "hall", f"no hall {c.hall} to hold a colonnade"))
             continue
         storey, members = blocks[c.hall]
@@ -694,8 +694,7 @@ def _face_at(lines: list[Line], storey: int, axis_point: tuple[float, float], in
 def _colonnades(b: Builder, frames: list[dict], lines: list[Line]) -> list[dict]:
     from tools.house_lab import checks
     width = float(P.CORNER) * 2
-    taken = [(p["key"], checks._local_box(p)) for p in b.placements if p["role"] in SOLID_OR_KEPT and p["layer"] == "walls"]
-    taken = [(k, box) for k, box in taken if box is not None]
+    taken = checks.standing(b.placements)
     rows = []
     for f in frames:
         axis, storey = f["axis"], f["storey"]
@@ -737,31 +736,26 @@ def _colonnades(b: Builder, frames: list[dict], lines: list[Line]) -> list[dict]
             missing = [f"{kind} {side}" for kind, side, box in pieces if box is None]
             hits = sorted({k for _, _, box in pieces if box is not None for k in blocked(box)})
             if missing or hits:
-                dropped.append({"at": u, "reason": f"no wall face for {', '.join(missing)}" if missing else f"meets {', '.join(hits)}"})
+                dropped.append({"kind": "station", "at": u, "reason": f"no wall face for {', '.join(missing)}" if missing else f"meets {', '.join(hits)}"})
                 continue
             stations.append(u)
             for kind, side, box in pieces:
                 key = f"{'post/colonnade' if kind == 'column' else 'pilaster'}/{f['hall']}/{i}-{side}"
                 keys.append(key)
                 _colonnade_piece(b, key, kind, f, box, base, top, u, side)
-        ends = []
         for side, v in zip(("near", "far"), f["rows"]):
             for end, u, sign in (("start", u0, 1.0), ("end", u1, -1.0)):
                 box = wall_box(u, v, sign, 0.0, False)
                 hits = blocked(box) if box is not None else ["no wall face"]
                 if hits:
-                    dropped.append({"at": v, "reason": f"the {end} wall pilaster of the {side} row meets {', '.join(hits)}"})
+                    dropped.append({"kind": "end", "at": v, "wall": u, "reason": f"the {end} wall pilaster of the {side} row meets {', '.join(hits)}"})
                     continue
                 key = f"pilaster/{f['hall']}/{end}-{side}"
                 keys.append(key)
-                ends.append(v)
                 _colonnade_piece(b, key, "pilaster", f, box, base, top, v, side)
         rows.append({"hall": f["hall"], "storey": storey, "axis": axis, "rows": f["rows"], "stations": stations,
                      "spacing": f["spacing"], "inset": f["inset"], "part": f["part"], "dropped": dropped, "keys": sorted(keys)})
     return rows
-
-
-SOLID_OR_KEPT = ("exterior", "interior", "frame", "solid", "furnishing", "clear", "reserve")
 
 
 def _colonnade_piece(b: Builder, key: str, kind: str, f: dict, box: tuple, base: float, top: float, at: float, side: str) -> None:

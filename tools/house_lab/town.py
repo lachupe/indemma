@@ -318,8 +318,8 @@ def _mural_house() -> plan.Fixture:
 def _mural_cave() -> plan.Fixture:
     rooms = (room("mc-cave", 0, 0, 32, 16),)
     openings = (_w("mc-cave", "south", 8, "door", source="way:the cave mouth"),)
-    return _fixture("mural-cave", "a rock room: painted bays a set width apart between the mouth and the corners", rooms, (),
-                    openings, (32, 16), roof="", family="dwarven", setting="rock", art="dunlending")
+    return _fixture("mural-cave", "a dwarven rock room: painted bays a set width apart between the mouth and the corners", rooms, (),
+                    openings, (32, 16), roof="", family="dwarven", setting="rock", art="dwarven")
 
 
 def _cells(key: str, x0: int, cols: int, rows: int, storey: int, levels: int, columns: str) -> tuple[tuple, tuple]:
