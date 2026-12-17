@@ -363,7 +363,7 @@ log_settings_smoke fast
 native_bands_smoke fast
 occupant_bodies_smoke fast
 occupant_spots_smoke fast
-offline_avatar_smoke map
+offline_avatar_smoke fast
 quiet_looks_smoke fast
 skills_window_smoke fast
 slot_bindings_smoke fast
@@ -759,3 +759,5 @@ house_lab_town_smoke fast
 room_windows_smoke map timeout=900
 side_kit_lining_smoke fast
 auto_display_smoke fast
+side_door_frame_smoke fast
+found_run_apart_smoke fast

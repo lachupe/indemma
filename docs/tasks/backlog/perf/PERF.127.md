@@ -12,7 +12,7 @@ fast_check: "Smokes on KitLoad's pin (never released) and MemoryBudget's two cac
 deep_check: "The walls probe cold and warm, stand-in counts after the start and after a relocation"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
 stage: "gate"
-branch: "fix/loading-preload-1216"
+branch: "fix/loading-next-1217"
 assignment: {"session": "f0ffa217-da62-406a-9669-09db27bf1a09", "machine": "archalpha", "started": "2026-12-16T19:32:05Z"}
 ---
 
@@ -96,28 +96,35 @@ rooms'; new: a fact row for the models cache's membership (owner KitLoad).
 
 ## Handoff / resume
 
-Updated: 2026-12-16 (CET)
-Commit: fix/loading-preload-1216
-Implemented: the Loading models step keeps every model the world can use (no size limit), Play waits for it, reads after it counted
-Validation: kit_load_smoke (kept_models_never_released, models_listed_and_loaded, reads_after_ready_counted), frame_cache_smoke, startup_monitor_smoke, graphics_settings_smoke, launcher_graphics_smoke, tests/test_asset_list.py; walls probe A/B above
-Measured 2026-12-16, walls probe on the test machine (Laptop preset, machine shared with other sessions), main at
-03db3353e7 against this branch, same tour and inputs, two runs each:
-- start (loading_ms) cold: main 41.6 / 35.5 s, branch 42.4 / 49.1 s; warm: main 34.0 / 19.4 s, branch 20.7 / 19.3 s;
-- first wall after first geometry, cold: main 16.4 / 9.3 s, branch 0.6 / 1.1 s; worst model wait cold 16.6 / 9.7 s ->
-  1.3 / 2.5 s;
-- stand-ins over the tour: main 147-200, branch 0; KitLoad releases: main 151-260, branch 0; reads after the Loading
-  step: 0 (1,717 files kept);
-- memory at the tour's end: RAM about 3.6 GB both, video 1.15 GB -> 2.81 GB; the step's line: "1717 models kept; the
-  game holds 5.7 GB of RAM (4.0 GB more than before the step) and 2.6 GB of video memory";
-- frame times, warm halls leg (median / p99 ms): main 9.3 / 44.5 and 10.4 / 46.2, branch 12.8 / 55.1 and 5.3 / 26.6;
-  warm Bree: main 43.5 / 161.1 and 10.9 / 74.8, branch 8.5 / 86.8 and 4.2 / 43.1. The spread between two runs of the
-  same side is larger than between the sides (gpu_ms itself moved 1.1-4.5 ms): no regression shown. Table:
-  `<storage>/loading-1216/ab-final.txt`.
-Follow-ups from the re-review, not needed now:
-- N3: a closed Reader stays closed for the process; a second explorer in one process would get stand-ins and an
-  instant models step. `close()` should leave a fresh Reader, or `ModelPreload.begin` reopen it.
-- N4: a quit not passing the window-close branch leaves the reader unjoined (engine warning at exit, exit 0).
-- N5: cold start not shown to be not worse (inside the spread); a start with the OS file cache empty and the laptop
-  (PERF.131) unmeasured; memory on a 16 GB machine or a 4 GB card unmeasured.
-Next action: land
-Blockers / unverified: kept models under swap not measured (PERF.128, PERF.2); the laptop's numbers (PERF.131)
+Updated: 2026-12-17 (CET)
+Commit: fix/loading-next-1217
+Implemented: the Loading models step keeps every model the world can use (no size limit), Play waits for it; landed with
+FIX.1196 (ae9d1772a49a). Follow-up on fix/loading-next-1217: the list is every shipped model file under assets/ but
+the texture variants (placed order first), and any model file read after Play opened, by KitLoad or anyone else, is
+counted (KitLoad.watch_reads over every model file), warned of, written to the startup log (`models_late` rows, the
+settled row's `models_late`, the "Start-up ..." line) and fails a tour (perf_tour exits 1; perf_tour.py add refuses
+the run). Re-review N3 (a closed reader is reopened by the next session's KitLoad.open()) and N4 (the menu's and the
+start screen's Exit went past the window-close branch with get_tree().quit(); they now send the close request, the
+one quit path that waits for the reader) fixed.
+Validation: kit_load_smoke (late_reads_watched, reader_reopened_for_a_session, rig_pool_reads_through_kit_load added),
+architecture_smoke, figure_pool_smoke, startup_monitor_smoke, occupant_bodies_smoke, exit_teardown_smoke,
+zone_models_smoke, tests/test_perf_tour.py; walls tour with a made-for and a notable mob (below).
+Measured 2026-12-17 on main e5fa0d472e, walls probe (halls then Bree), the test machine with bake packages running
+(load average 11-13, so start times are noisy), every creature body and animation library in the list:
+- Laptop cold: 1,863 models kept; step from 22.4 s for 69.8 s (ends 92.1 s; loading_ms 86.2 s); "the game holds
+  6.3 GB of RAM (4.5 GB more than before the step) and 2.8 GB of video memory".
+- Laptop warm: 1,863 kept; step from 10.3 s for 15.9 s (ends 26.3 s; loading_ms 24.0 s); 5.8 GB RAM (+4.1 GB),
+  2.8 GB video; settled 75.7 s at 7.1 GB RAM, 3.0 GB video.
+- Full cold: 1,863 kept; step from 10.0 s for 39.9 s (ends 49.9 s; loading_ms 43.4 s); 6.5 GB RAM (+4.6 GB),
+  2.9 GB video.
+- Full warm: 1,863 kept; step from 15.2 s for 26.5 s (ends 41.7 s; loading_ms 31.3 s); 5.9 GB RAM (+4.2 GB),
+  3.2 GB video; settled 118.9 s at 6.8 GB RAM, 3.3 GB video.
+- Every run: reads after the step 0, stand-ins 0; KitLoad releases 0 but Laptop cold 207 (files not kept, read
+  before the step ended). Swap 0 throughout.
+- The branch, Laptop warm with "a young ranger" (made_for: Ranger_Meshy) and "Gandalf the Grey" (notable:
+  Man_Wizard_Male_Meshy) put in the room after each leg: both bodied from the pool, after_ready 0, settled row
+  models_late 0, "MODELS_LATE ... read_after_play=0"; the step kept the same 1,863 files (21.9 s).
+Logs: `<storage>/loading-1216/runs/walls-next-*`, table `<storage>/loading-1216/next_table.py`.
+Next action: land fix/loading-next-1217
+Blockers / unverified: kept models under swap not measured (PERF.128, PERF.2); the laptop's own numbers (PERF.131);
+a start with the OS file cache empty not measured
