@@ -69,3 +69,21 @@ Old-bugs batch 8, narrowed after review: 1647 and 1732 are done (below); 1838 st
   (Mindon, Elostirion)". Elostirion took the small elven tower; the Mindon still draws the generic white_tower look.
   Next action: the Mindon's way-in (1838 E into space:inside-the-mindon) draws the new elven tower, by the way-in look's
   rule (bake/edges/portal_look.py), not a hand line; needs a bake.
+
+## Slice 1 (2026-12-17, old bugs batch 9)
+
+- Cause: the look the edge bake gives the Mindon's way in (1838 E, Valinor, a WHITE_TOWER_REGIONS region) is `white_tower`, and that
+  look's pool (data/props/imported_pieces.json `entrance.looks`, read by DoorLook.pieces_of() and model_pool.pieces_of()) held only
+  the grey Stone_Watchtower. The culture pick of bake/planes/building_fronts.py (TOWER_LOOK elven -> tower_elven) only runs for fronts
+  laid on the world's land, and the game draws a front in a space's own frame by the way's `entrance_piece`, so 1838 E drew the grey tower.
+- Fix: the user's words of 2026-10-10 (A.18: "new tower to replace most of our white towers") applied to the look's pool: the small
+  elven tower (ks2_tower_small_elven) is the `white_tower` look's piece; the grey Stone_Watchtower keeps the plain `tower` look.
+  No hand line, no special case.
+- Ways of the `white_tower` look on main's edges: 1838 E (the Mindon, gets the elven tower), 1191 N (Elostirion: already the elven
+  tower by its laid row's culture pick), 112849 N (a hand model), 87 E (the Dwarven Guard Tower: drawn by its gem, GemStand), 1645 S
+  and 113169 N (window looks, Grey Havens and the Tower Hills).
+- Needs a bake: the edge bake re-picks `entrance_piece` (bake/edges/portal_look.py). Until then tests/test_entrance_fronts.py
+  RealWorld test_every_look_way_has_its_piece_or_no_piece_of_its_look is red on the stale edges (87:east still names the grey tower).
+- Picture after the bake: Mindon Eldalieva 1838 from the east, its way in east.
+
+Next action: land with a bake, then a picture of 1838 east (the whole room).
