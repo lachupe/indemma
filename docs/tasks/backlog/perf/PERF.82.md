@@ -51,3 +51,5 @@ Implemented: nothing
 Validation: none
 Next action: see Goal and scope
 Blockers / unverified: no landing-tool change while packages run (the coordinator, 2026-12-09)
+
+2026-12-17 audit: still open; tools/sync_checkout.sh imports only when the diff holds an asset or class change ("import not needed" otherwise) and land.sh picks tests by changed files (tools/pick_tests.py), but the timed text-only landing beside a held slot was not checked here and no PERF.82 commit exists.

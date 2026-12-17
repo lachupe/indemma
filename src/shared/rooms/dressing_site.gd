@@ -187,6 +187,7 @@ func kit_word() -> String:
 func place() -> Dictionary:
 	side = SideDressing.Wood.new()
 	side.edge = side_edge
+	side.light = light
 	counted = []
 	fixed = []
 	drawn = []
@@ -195,7 +196,7 @@ func place() -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (key + ":terrain-v1").hash()
 	var groups: Dictionary[String, Array] = {}
-	TerrainPlacing.accent_draws(patch, rng, area, roads)
+	TerrainPlacing.accent_draws(patch, rng, area, roads, light)
 	var positions: Array[Vector3] = []
 	for i: int in range(64):
 		var point: Vector3 = TerrainPlacing.lean_point(border_open, rng, 6.7)
@@ -233,9 +234,9 @@ func place() -> Dictionary:
 		CanopyStand.dress(groups, self, rng, canopy_tier)
 	SideDressing.dress(groups, self)
 	if bare_rock:
-		TerrainPlacing.drop_rocks(groups)
+		TerrainPlacing.drop_rocks(groups, light)
 	var feature_groups: Dictionary[String, Array] = {}
-	if FeatureDressing.dress(feature_groups, self) <= 0 or rock_top and TerrainPlacing.drop_rocks(feature_groups) <= 0:
+	if FeatureDressing.dress(feature_groups, self) <= 0 or rock_top and TerrainPlacing.drop_rocks(feature_groups, light) <= 0:
 		feature_groups = {}
 	var own: DressingPlan = DressingPlan.of(self, groups, OWN_COLOURS, false)
 	var feature_plan: DressingPlan = DressingPlan.of(self, feature_groups, FEATURE_COLOURS, true) if not feature_groups.is_empty() else null
