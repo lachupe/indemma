@@ -65,6 +65,30 @@ heights through each room's drawn frame (ceilings_smoke world_over()); what is l
 
 ## Handoff / resume
 
+Updated: 2026-12-17 (Europe)
+Commit: fix/426-ceiling-seams-1217 (slice 1)
+Implemented: survey on main 1a36bd05f7 (ceilings_smoke on the store's map): the Great Hall 9242 has no seam any more; Central
+Gathering Hall 34285 20 gaps on the map's cells and 117 as laid, Hall of Lore 37246 10 and 66. Two causes removed in RoomCeiling:
+- running on (a hall's rooms, a vault, timber) now asks that the two rooms are drawn alike along the side: one rule,
+  drawn_alike() (same scale, same rect size, aligned, floors within SEAM_LEAST); otherwise each closes its own end; `lower` compares
+  the two tops in the world (each room's floor added), so the higher is carried down to the lower's edge where it stands over its floor;
+- a hall's rooms take the hall's one axis (ADR 0190: one hall, one ceiling): outline_of() turned a room's vault across the hall where
+  its open sides ran the other way, so two rooms of one hall met with two profiles (34430|34431 11.50 against 8.44, 37252|37257
+  75.17 against 83.65).
+After: 34285 10 on the cells and 42 as laid; 37246 0 and 0 (storage ticket-analysis-1216/ceilings-426-r2.log).
+Left (why the assertions are not restored yet): open sides across a floor step of a storey or more (34063|34269, 34341|34378,
+34353|34359, 34354|34355, 34355|34356, 34356|34357, 34377|38128, 34379|34380): the lower room's ceiling stands under the higher
+room's floor, and carrying the higher ceiling down would close the way between them; the step needs its own closure (the rock
+over the stair down), a design call. 34388|34389 (an unseen hall, 9.35 against 8.33) not looked at.
+Validation: ceilings_smoke on the map (survey above; every other check green), the plain quick gate.
+Next action: decide what closes an open side across a storey step (the rock over the way, or the lower ceiling raised to the higher
+floor), then restore the two gap assertions; pictures of 34430/34431 and the Hall of Lore before/after (a hall's vault now runs one way).
+Blockers / unverified: the hall axis change is visible (some hall rooms' vaults turn); not seen in pictures.
+
+Capture rooms: 34430, 34431, 37252, 37257, 34276, 34277
+
+(Older handoff below, history.)
+
 Updated: 2026-11-09 (Europe)
 Commit: fix/67-verifier-reds (the survey corrected, the assertion printed with this id)
 Implemented: diagnosis; the survey made to measure the world on the game's layout

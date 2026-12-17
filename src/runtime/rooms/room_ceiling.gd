@@ -6,6 +6,7 @@ const HEWN: String = "hewn"
 const CUT: String = "cut"
 const VAULT: String = "vault"
 const TIMBER: String = "timber"
+const SEAM_LEAST: float = 0.06
 
 const WALL: String = "wall"
 const OPEN: String = "open"
@@ -112,11 +113,13 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			if beyond.is_empty():
 				continue
 			var theirs: Dictionary = outline_of(catalogue, overlay, beyond)
+			var their_top: float = float(theirs["tops"][(side + 2) % 4]) * MapLayout.room_scale(catalogue.layout, beyond) \
+				+ floor_of(catalogue, beyond) - floor_of(catalogue, view.id)
 			if not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and str(theirs["kind"]) != TIMBER \
-					and (str(theirs["kind"]) in [ROCK, CUT]) == (kind in [ROCK, CUT]):
+					and (str(theirs["kind"]) in [ROCK, CUT]) == (kind in [ROCK, CUT]) and drawn_alike(catalogue, view.id, beyond, side):
 				room_through[side] = true
-			elif float(theirs["tops"][(side + 2) % 4]) * MapLayout.room_scale(catalogue.layout, beyond) < float(outline["tops"][side]) * scale - 0.06:
-				lower[side] = float(theirs["tops"][(side + 2) % 4]) * MapLayout.room_scale(catalogue.layout, beyond) / scale
+			elif their_top < float(outline["tops"][side]) * scale - SEAM_LEAST:
+				lower[side] = their_top / scale
 	if (vaulted or beams >= 0) and mapped:
 		for side: int in range(4):
 			if room_through[side] or room_sides[side] != OPEN or side % 2 != (int(outline["axis"]) if vaulted else beams):
@@ -130,13 +133,10 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			if vaulted:
 				room_through[side] = str(theirs["kind"]) in [HEWN, VAULT] and int(theirs["axis"]) == int(outline["axis"]) \
 					and is_equal_approx(float(theirs["rise"]), rise) and is_equal_approx(float(theirs["edge"]), edge) \
-					and str(theirs.get("hall_id", "")) == hall_id
+					and str(theirs.get("hall_id", "")) == hall_id and drawn_alike(catalogue, view.id, beyond, side)
 			else:
 				room_through[side] = str(theirs["kind"]) == TIMBER and int(theirs.get("beams", -1)) == beams \
-					and is_equal_approx(float(theirs["edge"]), edge) and is_equal_approx(scale_of_view(view, catalogue),
-						MapLayout.room_scale(catalogue.layout, beyond)) \
-					and catalogue.layout.rect_of(view.id).size.is_equal_approx(catalogue.layout.rect_of(beyond).size) \
-					and aligned(catalogue.layout.rect_of(view.id), catalogue.layout.rect_of(beyond), side)
+					and is_equal_approx(float(theirs["edge"]), edge) and drawn_alike(catalogue, view.id, beyond, side)
 	var family: String = "natural" if kind == ROCK or kind == CUT else "worked"
 	var room_hole := Rect2()
 	var up: Dictionary = view.anchors.get("exit:up", {})
@@ -194,6 +194,16 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"hall": turn_rect(outline["hall"], -turn), "hall_id": hall_id,
 		"painted": vaulted and mapped and not ceiling_picture(view, catalogue, bool(outline.get("unseen", false))).is_empty(),
 	}
+
+static func drawn_alike(catalogue: MapCatalogue, id: String, beyond: String, side: int) -> bool:
+	var layout: MapLayout = catalogue.layout
+	return is_equal_approx(MapLayout.room_scale(layout, id), MapLayout.room_scale(layout, beyond)) \
+		and layout.rect_of(id).size.is_equal_approx(layout.rect_of(beyond).size) \
+		and aligned(layout.rect_of(id), layout.rect_of(beyond), side) \
+		and absf(floor_of(catalogue, id) - floor_of(catalogue, beyond)) <= SEAM_LEAST
+
+static func floor_of(catalogue: MapCatalogue, id: String) -> float:
+	return catalogue.layout.ground.stand_height(id) if catalogue.layout.ground != null else 0.0
 
 static func aligned(rect: Rect2, other: Rect2, side: int) -> bool:
 	var along: Vector2 = RectIndex.overlap_along(rect, other, side)
@@ -365,12 +375,7 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		var to := Vector2((box.end.x - middle.x) / own.size.x, -(box.position.y - middle.y) / own.size.y) * Grid.SIZE
 		outline["hall"] = Rect2(from, to - from)
 		outline["hall_id"] = str(hall["id"])
-		var along_x: int = int(sides[0] == OPEN) + int(sides[2] == OPEN)
-		var along_z: int = int(sides[1] == OPEN) + int(sides[3] == OPEN)
-		var mine: int = int(hall["axis"])
-		if (along_z if mine == 0 else along_x) > (along_x if mine == 0 else along_z):
-			mine = 1 - mine
-		outline["axis"] = mine
+		outline["axis"] = int(hall["axis"])
 	var tops: Array[float] = []
 	for side: int in range(4):
 		var top: float = float(outline["edge"])
