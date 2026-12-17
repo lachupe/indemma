@@ -38,3 +38,22 @@ Next action: diagnose
 Blockers / unverified: none
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
+
+## State 2026-12-17 (old-bugs pass, batch 4): still open, diagnosed, skipped (needs a design call)
+
+Reproduced in today's bake (data/world/ledges.json of 2026-12-17): the course 110245 -> 110346 has two lanes, foot 5.13, top 9.56;
+lane 2 runs back over lane 1 in plan (at the same `across` the two lanes stand 0.04-0.12 apart along the face, 2.2 apart in height).
+Map-wide 35 of the 48 shipped courses have lanes stacked like that (plan distance under 1 unit per unit of height between lanes).
+Cause: `bake/ways/ledge_course.py` `zigzag()` / `tread()` (GD twin tools/found_gd/ground/ground_ledges.gd) put each tread where the
+land reaches its height along the up line; on a steep face every height is found at the same spot, so the lanes stack. The notch
+(`bake/surface/surface_blades.py` `notch_ledges`, flat NOTCH_FLAT 2.0 into the face, then NOTCH_WALL 4.0 a unit) of the lower lane
+then cuts away the ground of the upper one, and the client seats the course on the land (`seated()`): lane 2 comes back along lane 1
+at lane 1's height and the course ends in a jump to the top: the user's "zag goes exactly same way back up ... then a drop without
+ledge". `seated_whole()` accepts it because it checks only the stretches' steepness, not that the heights rise. Synthetic repro on a
+sheer cut (2-unit land grid, plan + notch + seat): old planner: whole and seated_whole true, seated lane 2 falling from 2.2 to 1.1.
+Tried: keeping lanes apart along the face by NOTCH_FLAT + lane_rise / NOTCH_WALL (lane 2 then 2.7 units in): on the bake's 2-unit
+land grid the notch cannot hold two terraces that close (seated heights 4.9 -> 3.8 on a lane planned 3.2 -> 6.0), so the course
+is no longer whole and seat_queue would draw a ladder. Reverted; not committed.
+Choices for the coordinator/user (a visible change at about 35 places): (1) a ledge on a steep face built as its own mesh or with
+lanes far enough apart for the land grid (a planner and notch design), or (2) `seated_whole()` also requires the seated heights
+never to fall, so these 35 become ladders until (1). Either needs a bake.
