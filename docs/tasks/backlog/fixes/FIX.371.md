@@ -46,3 +46,17 @@ Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
+
+## State 2026-12-17 (old-bugs worker): still open, LARGE
+
+Checked on main 98c7caa8ee's shipped world:
+- heights.json: 8551 Below a Ledge floor 103.26 (faces nR1eR3sR3wR3), 8563 Dark Valley floor 75.56 (nC3eR1sR1wR1): 27.7 units in
+  one diagonal step (unstacked_ups.json: touching, 1.03 cells, bearing S); steps.json pairs the two with a cut on 8551 north.
+- ways.json.gz ends: both ends are `way: ladder`, `branch: ground`, held to a land face (`support.kind: face`): one tall ladder up
+  the face; the way's profile drops about 19 units in one sample.
+- The words: 8551 "There seems to be a small path leading up towards it" (the cliff); 8563 names no climb. So ADR 0408 (a ladder or
+  climb named in the words stays that kind) does not bind this way: its words name a path, which the wanted ramp honours.
+Not done anywhere on main: no rule turns a long way between two floors (over about 8 units) into a ramp or switchback over three
+or more cells with the land eased to it, and relief_land's fins are not kept off such a way's cells. That is a new stage across
+the way bake (bake/ways), the land (relief/landform) and the faces, a rule for all long ways (FEAT.272's class), not one pair:
+a design for FEAT.272 first (how many cells, which side the ramp takes, what the land gives up), then one branch and one bake.
