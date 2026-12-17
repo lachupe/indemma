@@ -92,6 +92,7 @@ static func prepared(result: Dictionary, book: ZoneBook) -> Dictionary:
 	var catalogue: MapCatalogue = result["catalogue"]
 	var registry: LandmarkRegistry = result["landmarks"]
 	result["places"] = place_candidates(catalogue, registry)
+	result["prepared_for"] = layout_mark(catalogue)
 	if catalogue.layout == null:
 		result["zone_rows"] = null
 		return result
@@ -103,6 +104,13 @@ static func prepared(result: Dictionary, book: ZoneBook) -> Dictionary:
 	var level: PackedStringArray = table.ids if fits else ZoneController.world_rooms(catalogue)
 	result["zone_rows"] = ZoneController.lay(catalogue, level, book)
 	return result
+
+static func layout_mark(catalogue: MapCatalogue) -> Array:
+	return [catalogue.layout.get_instance_id(), catalogue.layout.version] if catalogue.layout != null else []
+
+static func prepared_fits(result: Dictionary) -> bool:
+	var catalogue: MapCatalogue = result["catalogue"]
+	return result.has("prepared_for") and result["prepared_for"] == layout_mark(catalogue)
 
 static func place_candidates(catalogue: MapCatalogue, registry: LandmarkRegistry) -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
@@ -138,8 +146,6 @@ func finish_load(result: Dictionary) -> void:
 		warmup.view_opening(null)
 		return
 	startup.begin("view")
-	if not result.has("places"):
-		prepared(result, zones.book)
 	warmup.view_opening(ports.ui.viewport())
 	FrameBudget.begin(&"view.adopt")
 	ports.ui.results.clear()
@@ -212,6 +218,8 @@ func finish_load(result: Dictionary) -> void:
 	session_controller.update_body_look()
 	FrameBudget.end(&"view.body")
 	FrameBudget.begin(&"view.minimap")
+	if not prepared_fits(result):
+		prepared(result, zones.book)
 	var candidates: Array[Dictionary] = result["places"]
 	ports.map.take_places(candidates)
 	ports.ui.hud.minimap.show_map(ports.map.catalogue(), ports.map.overlay(), candidates)

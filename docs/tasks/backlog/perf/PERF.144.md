@@ -66,6 +66,13 @@ Notes and numbers: `<storage>/loading-1216/minimap.md` (runs in `<storage>/loadi
 - Fix (worker, 2026-12-17): the load worker prepares the candidates and the Zone rows (StartupWatch.prepared());
   finish_load hands the same candidates to the far map and the minimap; ZoneController.prepare() starts the Zone map's
   build in Loading; the Discovery filter (laid()) runs on the worker with a copy of the visited rooms.
+- PERF.54 (slice 2, a worker's call) had put the candidates back on the committed map because "the place labels'
+  candidates read the claims seating moves" and "layout.version alone moves at every commit"; the facts row
+  land.pictures forbade PlaceLabels.candidates( in startup_watch.gd. Checked 2026-12-17: the loader's candidates equal
+  the committed map's (313 of 313, JSON equal) and the layout's version does not move at the commit now (the prepared
+  Zone rows fit). The rule is replaced by a guard: the result carries the layout it was prepared for and finish_load
+  prepares again on the committed map when the commit moved it (StartupWatch.prepared_fits()). Row text updated;
+  the forbid entry removed. For the coordinator to confirm.
 
 ## Handoff / resume
 
