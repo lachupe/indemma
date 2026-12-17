@@ -367,3 +367,25 @@ User, verbatim: "Okay. Bays are colonadden like on the first 3 screens right? Ca
 - hypostyle-hall: grid of huge round columns with ringed capitals and banded shafts, cross (domical) vaults between columns, ribs.
 - wall-stairs-ruin: stairs built against a wall, climbing on a solid stone base and on an arch, turning at landings; ruined wall edge.
 Slice 16 scope adds: stair forms axial grand stair (nave width, landings) and wall stair (against a wall, solid base or arch underneath, turning landing); ceilings corbelled stepped vault and cross vault per column bay; column profile rings (base, bands, ringed capital); hypostyle (colonnade rows across the whole hall).
+
+#### Slice 16 result, part 1 (2026-12-17, commit 186cb4fa0a; WIP, parts 2-4 open)
+Done: split levels in the house lab (tools only).
+- A room has a `drop` below its storey's level, a whole number of risers. `plan.terrace(rooms, slope)` steps a storey's rooms down the ground: each room's floor is the highest ground under the house, snapped down to risers. The kit absorbs the tilt and the terrain keeps it.
+- On a seam between two drops the lower room owns the wall (`footprint._owner`). The wall runs from the lower floor to the ceiling, and the run rows carry `base` and `top`.
+- The opening sole sits at the higher floor. Whole-riser steps fill the low side (part `step`), each under a `stair clear` reserve of HEADROOM.
+- Floors sit at each room's floor and are cut by the walls of their own storey only. Footings reach under posts that go lower, and every footing is a whole number of courses high.
+- Named thresholds (parts.py):
+  - `THRESHOLD_DROP = 0`: a seam at one floor is a plain threshold, because a drop below a riser cannot be walked.
+  - `STEPS_DROP` = half a storey snapped down to risers (2.0): the most an opening can climb in steps within the wall's depth and the low room's reach without blocking the room. A deeper seam needs a stair or a terrace edge (`drop_without_a_stair`).
+- Faults named by `plan.drop_wrong`:
+  - `drop_off_the_risers`: a negative drop, a drop of a storey or more, or one not a multiple of a riser;
+  - `drop_over_a_room`: a dropped room stands over a room of the storey below;
+  - `drop_without_a_stair`.
+- Checks in `checks.level_faults` (run_all "level"): the wall base is the lowest floor of its rooms; steps are whole risers; the stair clear is at least HEADROOM; a built room is not sunk under its ground. Also changed: `column_faults` (a column stands on the floor under it), `floor_cover_faults`, `footing_faults` (whole courses) and `base_closed_faults` (probes up to the run base).
+- Each check has a mutation test in tests/test_house_lab.py SplitLevels. The fixture h14 is a two-level stone house up the slope (h14-low drops 1.75).
+
+State for the next worker (parts 2-4 not started):
+- Part 2, the dwarven stairs: an axial grand stair (nave-wide, landings, piers, balustrades) and a wall stair (solid or arched base, turning at a landing), in the hall's stone and column kind. Seams deeper than STEPS_DROP are where the stairs go. Their place is `drop_without_a_stair`: turn that fault into "builds a stair or a terrace edge". The materials `terrace_edge`, `balustrade` and `baluster` are already in parts.py.
+- Part 3, the hall forms: a split-level hall with a terrace (each column on its own floor, up to one ceiling); a hypostyle grid; column rings; a corbelled stepped vault; a cross vault per bay.
+- Part 4, the fixtures: a Moria nave, a hypostyle hall and a wall stair. The part-storey house on uneven ground is done (h14). `far_faults` and murals still pass.
+- The thresholds still need confirming against the dwarven-hall readings.
