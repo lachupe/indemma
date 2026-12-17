@@ -34,7 +34,8 @@ context (a cave or a building) pick among the stone kinds. A guess is dropped un
 quoted majority of its area agrees. MMapper's terrain is a hard fact (never re-derived from the words): a room of
 INDOORS, CAVERN or TUNNEL has walls; a cave's (CAVERN, TUNNEL) walls are never timber, wattle, hide or living wood;
 a cave floor of rock and an outdoor floor of natural ground (grass, dirt, rock) are the terrain's own and not
-written -- but a town's street (terrain CITY under the sky), whose terrain is paving, keeps earth, sand and gravel, and broken paving where its words say so (FIX.116: MaterialRule.street_floor() reads it). An indoor room with no walls of its own takes the nearest stated walls of its building (rooms joined
+written -- but a room of water (WATER, SHALLOW, RAPIDS) keeps a bed of sand or gravel its words name (the water.bed fact: else
+the terrain's own silt), and a town's street (terrain CITY under the sky), whose terrain is paving, keeps earth, sand and gravel, and broken paving where its words say so (FIX.116: MaterialRule.street_floor() reads it). An indoor room with no walls of its own takes the nearest stated walls of its building (rooms joined
 through exits, all with walls, in one area, within three steps). Culture and state are written only for a room with
 something built (walls or a floor of a built kind, or a `built` row); guesses are dropped.
 
@@ -56,6 +57,7 @@ from bake.inputs import room_reading as rr  # noqa: E402
 from bake.inputs import sky as room_sky  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_materials.json')
 DWARVEN_FLOOR_WORDS = os.path.join(rr.ROOT, 'data', 'vocab', 'dwarven_floor_words.json')
@@ -139,6 +141,8 @@ FLOOR_WORDS = [
 ]
 NATURAL_GROUND = {'earth', 'rock', 'sand', 'gravel'}
 STREET_GROUND = {'earth', 'sand', 'gravel'}
+WATER_TERRAINS = set(vocab.terrain('water'))
+BED_GROUND = {'sand', 'gravel'}
 # Broken paving, in a sentence of the street's own words: its stones damaged, or under mud. Read only where the street's
 # floor is stone (flagstones, cobbles), or where stones are said to lie under mud (A Small Square, 21424: "a few stones
 # poke out of the mud ... once, this road was paved with cobblestone").
@@ -491,6 +495,9 @@ def floor_of(room, reading, count):
         if cave and kind == 'rock' and room['terrain'] != 'INDOORS':
             count['floor: rock in a cave (the terrain\'s own)'] += 1
             return None
+        if not walled and room['terrain'] in WATER_TERRAINS and kind in BED_GROUND:
+            count['floor: the bed under a water room (%s)' % kind] += 1
+            return kind, basis, evidence
         if not walled and kind not in BUILT_FLOORS:
             count['floor: natural ground outdoors (the terrain\'s own)'] += 1
             return None
@@ -594,8 +601,8 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
             # (what only the rule says, and a cave's rock floor, which was its own before FIX.482, are no votes)
             if i in caves and (str(found[2]).startswith(CAVE_EVIDENCE) or field == 'floor' and found[0] == 'rock'):
                 continue
-            # A street's earth, sand or broken paving (street_floor()) is no vote on what its area builds floors of.
-            if found[1] != 'guess' and not (field == 'floor' and found[0] in STREET_KINDS and street(mm[i], current[i])):
+            if found[1] != 'guess' and not (field == 'floor' and found[0] in STREET_KINDS and street(mm[i], current[i])) \
+                    and not (field == 'floor' and found[0] in BED_GROUND and mm[i]['terrain'] in WATER_TERRAINS):
                 votes[(field, mm[i].get('area', ''))][found[0]] += 1
 
     def majority(field, area):

@@ -40,6 +40,16 @@ class Decide(unittest.TestCase):
         self.assertEqual(laid("gravel", "FIELD"), ("", ""))
         self.assertEqual(laid("gravel", "INDOORS", tables={"FLOOR_KINDS": {}}), ("", "no_texture"))
 
+    def test_a_water_room_keeps_a_bed_of_gravel_or_sand_only(self):
+        for terrain in ("WATER", "SHALLOW", "RAPIDS"):
+            self.assertEqual(laid("gravel", terrain), ("gravel", "bed"), terrain)
+            self.assertEqual(laid("sand", terrain), ("sand", "bed"), terrain)
+            for floor in ("cobbles", "planks", "flagstones"):
+                self.assertEqual(laid(floor, terrain), ("", "water"), (floor, terrain))
+            for floor in ("earth", "rock"):
+                self.assertEqual(laid(floor, terrain), ("", ""), (floor, terrain))
+            self.assertEqual(laid("gravel", terrain, tables={"FLOOR_KINDS": {}}), ("", "water"), terrain)
+
     def test_every_floor_the_words_name_has_a_texture_or_is_carpet(self):
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         import readings_materials as rm

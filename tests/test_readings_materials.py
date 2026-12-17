@@ -161,6 +161,31 @@ class Plan(unittest.TestCase):
         self.assertEqual(rooms['k:3']['materials']['floor'], 'gravel')
         self.assertNotIn('k:4', rooms)
 
+    def test_a_water_room_keeps_a_bed_its_words_name(self):
+        water = dict(indoors=False, sky='open', landform='river')
+        mm = {1: room(terrain='WATER'), 2: room(terrain='SHALLOW'), 3: room(terrain='RAPIDS'), 4: room(terrain='WATER'),
+              5: room(terrain='SHALLOW'), 6: room(terrain='FIELD'), 7: room(terrain='WATER')}
+        rooms, _ = self.run_plan(mm, {
+            1: reading(ground=('gravel', 'stated', 'Gravel glistens from the clear water'), **water),
+            2: reading(ground=('stones', 'stated', 'a bed of pebbles'), **water),
+            3: reading(ground=('rock', 'stated', 'over shingle and stones'), **water),
+            4: reading(ground=('sand', 'stated', 'a sandy bottom'), **water),
+            5: reading(ground=('mud', 'stated', 'a muddy bottom'), **water),
+            6: reading(ground=('gravel', 'stated', 'x'), indoors=False, sky='open', landform='plain'),
+            7: reading(ground=('rock', 'stated', 'the rocky bottom'), **water)})
+        floor = {k: v['materials'].get('floor') for k, v in rooms.items()}
+        self.assertEqual([floor.get('k:%d' % i) for i in range(1, 8)], ['gravel', 'gravel', 'gravel', 'sand', None, None, None])
+
+    def test_a_water_bed_is_no_vote_on_its_area(self):
+        water = dict(indoors=False, sky='open', landform='river')
+        mm = {i: room(terrain='SHALLOW') for i in range(1, 6)}
+        mm[6] = room()
+        readings = {i: reading(ground=('gravel', 'stated', 'a gravel bed'), **water) for i in range(1, 6)}
+        readings[6] = reading(ground=('gravel', 'guess'))
+        rooms, _ = self.run_plan(mm, readings)
+        self.assertEqual([rooms['k:%d' % i]['materials']['floor'] for i in range(1, 6)], ['gravel'] * 5)
+        self.assertNotIn('floor', rooms.get('k:6', {}).get('materials', {}))
+
     def test_broken_paving_by_the_words(self):
         street = dict(indoors=False, sky='open', landform='town')
         mm = {1: room(terrain='CITY', desc='The paved street is quite broken and covered with mud and rubbish.'),

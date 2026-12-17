@@ -14,7 +14,9 @@ listed under `no_texture` and keeps today's paint, never invented.
 decide() answers one room, the first that holds:
   shell     the room is drawn by the cave shell (bake/cave_shell/rooms.py floor_rooms()): the shell draws its own floor, rock in a vertex colour
             with no texture and no material; the room is left to it and listed
-  water     the terrain is water (WATER, SHALLOW, RAPIDS): the water is drawn, not a floor under it (UNDERWATER keeps its bottom)
+  bed       the terrain is water (WATER, SHALLOW, RAPIDS) and the words name its bed sand or gravel (the water.bed fact,
+            tools/readings_materials.py floor_of()): the bed is laid under the water, which the game keeps (RoomMaterials.dress_floor())
+  water     any other floor of a room of water: the water is drawn, not a floor under it (UNDERWATER keeps its bottom)
   hand      a CITY street whose hand entry (data/overlays/regions.json rooms) says its own `streets`: the hand outranks the words; the
             game's street rule (MaterialRule.street_floor()) lays it
   no_texture the stated floor has no texture in the game's table
@@ -42,6 +44,7 @@ BUILT = ("flagstones", "cobbles", "tiles", "marble", "planks", "rushes", "broken
 STREET_ONLY = ("earth", "sand", "gravel")
 CITY_KINDS = STREET_ONLY + ("rock",)
 WATER = ("WATER", "SHALLOW", "RAPIDS")
+BEDS = ("sand", "gravel")
 EVERY_KIND = ("INDOORS", "UNDERWATER")    # the terrains that laid any kind of the table before this rule
 PAVING = "flagstones"                     # kind 0 of the shader: the paving every plate already lays
 
@@ -63,7 +66,7 @@ def stated_floor(said: dict | None, terrain: str = "", every: bool = False) -> s
     sand on a street: the materials census' scope); with `every` also what INDOORS and UNDERWATER rooms laid before (earth, sand, rock) and
     carpet, which no texture draws (decide() lists it). "" else."""
     floor = str((said or {}).get("floor") or "")
-    if floor in BUILT or floor in CITY_KINDS and terrain == "CITY":
+    if floor in BUILT or floor in CITY_KINDS and terrain == "CITY" or floor in BEDS and terrain in WATER:
         return floor
     if every and floor and (terrain in EVERY_KIND or floor == "carpet"):
         return floor
@@ -78,7 +81,7 @@ def decide(floor: str, terrain: str, shell: bool, tables: dict, hand_streets: bo
     if shell:
         return "", "shell"
     if terrain in WATER:
-        return "", "water"
+        return (floor, "bed") if floor in BEDS and has_texture(floor, tables) else ("", "water")
     if terrain == "CITY" and hand_streets:
         return "", "hand"
     if not has_texture(floor, tables):
