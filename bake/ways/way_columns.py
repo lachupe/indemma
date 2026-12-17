@@ -1,28 +1,19 @@
 """Which ends of a way stand in one column (WayRules.stacked, between, column_under, support_under, under) and which side of a room
-a far room lies on (toward_side, front_side, deck_pair), over the land layout (bake/layout/land_layout.py LandLayout)."""
+a far room lies on (toward_side, front_side), over the land layout (bake/layout/land_layout.py LandLayout)."""
 from __future__ import annotations
 
 import math
 
 from bake.layout import land_layout
 from bake.shared import grid
+from bake.ways import deck_ends
 from bake.shared.way_shape import F, snapped
 
 OFFSETS = land_layout.OFFSETS
 
 
-def deck_pair(laid, rid, far):
-    if not far:
-        return ""
-    if laid.under_bridge(far) == rid:
-        return rid
-    if laid.under_bridge(rid) == far:
-        return far
-    return ""
-
-
 def stacked(laid, rid, far, direction):
-    if laid is None or not far or far == rid or laid.frame_of(far) != laid.frame_of(rid) or deck_pair(laid, rid, far):
+    if laid is None or not far or far == rid or laid.frame_of(far) != laid.frame_of(rid) or deck_ends.bridged(laid, rid, far):
         return False
     rise = 1 if direction == "up" else -1
     mine, theirs = laid.cell_of(rid), laid.cell_of(far)
