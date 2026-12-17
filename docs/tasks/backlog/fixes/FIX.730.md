@@ -77,3 +77,15 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## State 2026-12-17 (old-bugs batch 12): the fix is on main; the laptop's run on a release is wanted
+
+- On main: src/runtime/features/finds_share.gd offer_when_quiet() makes the Data collection offer only once
+  `ctx.map.starting()` is false (src/runtime/app/map_explorer.gd: `loading or not startup.is_settled()`), so the process
+  that restarts into Mobile never asks and the one question comes after the restarted start has settled.
+  tests/finds_share_smoke.gd checks it (no offer while starting, the offer once settled). FEAT.442 moves the question into
+  the first-start wizard and keeps this rule ("the start never waits on it").
+- Open: the acceptance is a run on the laptop's screen, and none is recorded since 2026-11-30.
+- Wanted: the laptop (Hyprland on Wayland, Intel), a current release build, `./play.sh -- --room=110` from fresh user data,
+  twice: Forward+ start, the switch to Mobile and the restart, room 110 drawn, one question at most and only after the
+  world is drawn.
