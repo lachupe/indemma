@@ -1,7 +1,7 @@
 ---
 id: "FEAT.32"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.32"
@@ -103,3 +103,7 @@ window.
 ## Question for the user
 
 Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
+
+## Closed 2026-12-17 (oldest-ticket audit)
+
+Verdict recorded: the user, 2026-12-16, on the question "is it right when you try it?": "Yes, do as you said, close and put stuff on acceptance tab." Landed: Offer and Sell for carried things in shops (`TradeWindows.offer()`, `TradeWindows.sell_carried()`, `Inventory.sell_item()`), `tests/inventory_actions_smoke.gd` on origin/main. The MMapper `value` reply reading (Shop.Deal) stays a follow-up for the acceptance tab, not this record.

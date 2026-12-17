@@ -10,6 +10,7 @@ Proposal for [FEAT.633](../tasks/backlog/features/FEAT.633.md), 2026-12-15. [ADR
 - [Epic’s architectural modeling guidelines](https://dev.epicgames.com/documentation/fortnite/architectural-modeling-guidelines-in-unreal-editor-for-fortnite?lang=en-US) specify consistent grid placement, pivots and allowances for trim. Use Indemma’s measurements below.
 - [SideFX’s building generator](https://www.sidefx.com/docs/houdini/nodes/sop/labs--building_generator_utility-2.0.html) distinguishes fixed features, repeated infill and corner modules. Treat the baked doorway as fixed.
 - [The Medieval Market breakdown](https://80.lv/articles/medieval-market-a-detailed-guide-on-stylized-environment-art-in-unreal-engine) shows how compatible windows, doors, roofs and tiling materials support different silhouettes. Prove one roof family before expanding the set.
+- [How other games and tools build towns from modules](city-house-kit-research.md) (2026-12-17): corner posts chosen and owned at the room corner from its four rooms, a pattern per storey run with weighted variants and hand overrides, roofs per rectangle of the building's rooms with valleys between, the jetty as its own beam piece, one merged far model per building, and other styles as a swapped table of part names.
 
 ## Measurements and joints
 

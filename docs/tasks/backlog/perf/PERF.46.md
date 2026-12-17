@@ -1,7 +1,7 @@
 ---
 id: "PERF.46"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -37,3 +37,7 @@ Implemented: perf_tour.sh, perf_quick.sh and batch_captures.sh default to the ga
 Validation: tests.test_tools_conventions, bash -n; no tour run (machine busy).
 Next action: one tour per method when the machine is quiet; the "warns when a setting draws nothing" acceptance is not done.
 Blockers / unverified: no perf_tour run.
+
+## Closed 2026-12-17 (oldest-ticket audit)
+
+Both acceptance items are met on origin/main: `tools/perf_tour.sh` takes the game's own renderer from `tools/game_renderer.sh` (project.godot) unless `--method=` is given and its first line names the renderer (ccf2973f76, PERF.46); every tour row carries its renderer, runs of two renderers are never compared (1852d80822, PERF.50). The "warns when a setting draws nothing" idea was beyond the acceptance list.

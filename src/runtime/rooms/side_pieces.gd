@@ -270,6 +270,15 @@ func wall_top(wall: Array, floor: float) -> float:
 				top = maxf(top, base + int(level[2]) / 100.0 - floor)
 	return top
 
+func wall_foot(wall: Array, floor: float) -> float:
+	var foot: float = INF
+	if not wall.is_empty():
+		for level: Array in wall[1]:
+			var base: float = int(level[0]) * Grid.LEVEL_HEIGHT + int(level[1]) / 100.0
+			if base <= floor + STANDS_FROM:
+				foot = minf(foot, base - floor)
+	return foot
+
 func kit_way(ways: BakedEdges, id: String, side: int) -> String:
 	var key: String = key_of(ways, id, side)
 	if key.is_empty() or not draws(key) or kit_edges[edge_index[key]] == 0:

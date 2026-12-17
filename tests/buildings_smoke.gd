@@ -198,12 +198,12 @@ func run() -> void:
 		var board: AABB = roof.fascia.transform * roof.fascia.mesh.get_aabb()
 		check(board.position.y < MapRoof.wall_height() and absf(board.end.y - roof.base) < 0.01,
 			"The board closes the gap from the walls to the eaves: %s" % board)
-		roof.lift(0.3)
+		roof.seat_on(roof.base + 0.3, MapRoof.wall_height())
 		board = roof.fascia.transform * roof.fascia.mesh.get_aabb()
 		lid_box = slopes.transform * slopes.mesh.get_aabb()
 		check(absf(lid_box.position.y - roof.base) < 0.01 and board.position.y < MapRoof.wall_height()
-			and absf(board.end.y - roof.base) < 0.01, "and still does once the lid is lifted: %s" % board)
-		roof.lift(-0.3)
+			and absf(board.end.y - roof.base) < 0.01, "and still does once the lid is seated higher: %s" % board)
+		roof.seat_on(roof.base - 0.3, MapRoof.wall_height())
 	check(roof.extent.size.x > Grid.SIZE, "The lid covers both cells")
 	var lid_at: AABB = roof.global_transform * roof.extent
 	var over: Vector3 = lid_at.get_center()

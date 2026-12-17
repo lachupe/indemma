@@ -1,0 +1,94 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const TOLERANCE: float = 0.01
+const LOOK: Dictionary = {"roof": Color.GRAY, "gable": Color.GRAY}
+
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var full: Array = house(1.0, [4.15, 4.15, 4.15, 4.15], 4.6)
+	seated(full, "A full-size house with a way up")
+	var squeezed: Array = house(0.707, [2.93, 2.93, 2.93, 2.93], 4.6)
+	seated(squeezed, "A squeezed house with a way up a full storey")
+	var low: Array = house(1.0, [3.5, 3.5, 3.5, 3.5], 0.0)
+	seated(low, "A house with walls lower than every kit's")
+	var mixed: Array = house(1.0, [4.15, 4.4, 4.15, 0.0], 0.0)
+	seated(mixed, "A house with one side taller and one side open")
+	var roof: MapRoof = mixed[0]
+	check(roof.fascia != null and roof.fascia.visible, "The board under the eaves closes the gap over the lower walls")
+	if roof.fascia != null:
+		var board: AABB = roof.fascia.global_transform * roof.fascia.mesh.get_aabb()
+		check(board.position.y <= 4.15 + TOLERANCE and absf(board.end.y - lowest_edge(roof)) < TOLERANCE,
+			"from the lowest wall's top to the eaves: %s" % board)
+	var flat: MapRoof = full[0]
+	check(flat.fascia == null or not flat.fascia.visible, "and none stands where every wall reaches the eaves")
+	var bare: Array = house(1.0, [0.0, 0.0, 0.0, 0.0], 4.6)
+	var unwalled: MapRoof = bare[0]
+	check(absf(unwalled.base - MapRoof.eave_height()) < TOLERANCE,
+		"A lid over rooms with no wall measured keeps its height: %.2f" % unwalled.base)
+	end_test(0)
+
+func house(scale: float, walls: Array, ascent: float) -> Array:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var view := MapRoomView.new()
+	view.name = "Room"
+	holder.add_child(view)
+	view.wall_shells.clear()
+	view.bake_sides.clear()
+	for side: int in range(4):
+		var shell := Node3D.new()
+		view.add_child(shell)
+		view.wall_shells.append(shell)
+		view.bake_sides.append({"top": float(walls[side])})
+	if ascent > 0.0:
+		var ground := Node3D.new()
+		ground.name = "Ground"
+		view.add_child(ground)
+		var well := Node3D.new()
+		well.name = "Ascent"
+		ground.add_child(well)
+		var stair := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.5, ascent, 0.6)
+		stair.mesh = box
+		stair.position = Vector3(4.45, ascent * 0.5, 0.0)
+		well.add_child(stair)
+	var roof := MapRoof.new()
+	roof.anchor_id = "lid-seat-smoke"
+	roof.covering = "slate"
+	roof.rooms.assign(["a"])
+	roof.cells.assign([Vector3i.ZERO])
+	roof.scale = Vector3(1.0, scale, 1.0)
+	holder.add_child(roof)
+	roof.base = MapRoof.eave_height()
+	var present: Dictionary[Vector3i, bool] = {Vector3i.ZERO: true}
+	var eaves: Dictionary[Vector3i, Array] = {Vector3i.ZERO: [true, true, true, true]}
+	roof.build_plain_roof([Vector3i.ZERO], present, eaves, Vector3i.ZERO, true, LOOK)
+	roof.build_fascia([Vector3i.ZERO], present, eaves, Vector3i.ZERO, LOOK)
+	roof.refresh_extent()
+	roof.fit({"a": view}, null)
+	return [roof, view, walls, ascent]
+
+func lowest_edge(roof: MapRoof) -> float:
+	var lowest: float = INF
+	for piece: MeshInstance3D in roof.pieces:
+		if piece == roof.fascia or piece.mesh == null:
+			continue
+		lowest = minf(lowest, (piece.global_transform * piece.mesh.get_aabb()).position.y)
+	return lowest
+
+func seated(made: Array, label: String) -> void:
+	var roof: MapRoof = made[0]
+	var tallest: float = 0.0
+	for top: Variant in made[2]:
+		tallest = maxf(tallest, float(top))
+	var edge: float = lowest_edge(roof)
+	check(absf(edge - tallest) < TOLERANCE,
+		"%s: the roof's lowest edge touches the walls' top (%.2f at %.2f)" % [label, edge, tallest])
+	if float(made[3]) > tallest:
+		check(edge < float(made[3]) - TOLERANCE,
+			"%s: the lid is not lifted for its way up (eaves %.2f, the way's top %.2f)" % [label, edge, float(made[3])])
