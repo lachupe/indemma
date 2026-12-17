@@ -909,6 +909,18 @@ def own_of(file):
     return None
 
 
+def doorway_depth(file):
+    """The scale across the side of doorway piece `file` (FIX.94): at its own depth where it fits, else squeezed so that it reaches no further from
+    the side's line than a face of its kit's wall (its folder's `wall`, else the cave kits' template wall, at FACE_DEPTH): a gate 1.4 deep in a
+    wall 1.0 deep stood 0.2 proud of both faces, its end caps crossing the half walls beside it."""
+    folder = file.rsplit("/", 1)[0]
+    wall = folder + ("/wall" if os.path.exists(os.path.join(HERE, "assets", folder, "wall.glb")) else "/" + WALL)
+    lo, hi = box(file)
+    wall_lo, wall_hi = box(wall)
+    reach = max(-lo[2], hi[2], 0.01)
+    return round(min(1.0, FACE_DEPTH * (wall_hi[2] - wall_lo[2]) / reach), 4)
+
+
 def table(kit_meshes):
     """The header's `kits`: per kit mesh name its file, the module's width and height (what w and h are measured against), its depth across the
     side, whether it is the mirrored copy, a wall kit's own colours (`own`), a look's piece (`look`, `piece`: no file); and the looks."""
@@ -928,7 +940,7 @@ def table(kit_meshes):
             continue
         width, height = bounds(file)[:2]
         across = 0.0 if file.endswith("/" + SPUR) or file.endswith("/corner") or "/corner-" in file else FACE_DEPTH
-        across = 1.0 if file.rsplit("/", 1)[1].startswith("gate") else across
+        across = doorway_depth(file) if file.rsplit("/", 1)[1].startswith("gate") and not file.startswith(LOOK) else across
         across = 1.0 if whole_file(file) else across
         facts = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": width, "height": height, "depth": across, "mirror": mirror == "m"}
         if file.startswith(LOOK):

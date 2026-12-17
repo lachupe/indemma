@@ -882,3 +882,39 @@ class DrawnLookGate(unittest.TestCase):
     def test_a_built_look_gate_keeps_its_name(self):
         rec = {"doorway": {"file": "look/earth/gate", "drawn": "", "piece": "gate"}}
         self.assertEqual(sk.door_mesh(rec, "1:north|2:south"), "kit:look/earth/gate")
+
+
+class DoorwayDepth(unittest.TestCase):
+    """FIX.94: a doorway's piece reaches no further from the side's line than a face of its kit's wall; one that fits keeps its own depth."""
+
+    BOXES = {"fix94kit/gate": ([-2.2, 0.0, -0.7], [2.2, 4.4, 0.7]), "fix94kit/template-wall": ([-2.0, 0.0, -1.0], [2.0, 4.15, 0.0]),
+             "fix94thin/gate": ([-2.2, 0.0, -0.3], [2.2, 4.4, 0.3]), "fix94thin/template-wall": ([-2.0, 0.0, -1.0], [2.0, 4.15, 0.0])}
+
+    def scale(self, file):
+        with mock.patch.object(sk, "box", side_effect=lambda f: self.BOXES[f]), mock.patch.object(sk, "bounds", return_value=(4.4, 4.4, 0.0, 0.0)):
+            return sk.table(["kit:" + file])["meshes"]["kit:" + file]["depth"]
+
+    def wall_face(self, folder):
+        lo, hi = self.BOXES[folder + "/template-wall"]
+        return sk.FACE_DEPTH * (hi[2] - lo[2])
+
+    def test_a_gate_deeper_than_its_wall_stands_no_prouder_than_the_wall(self):
+        lo, hi = self.BOXES["fix94kit/gate"]
+        self.assertLessEqual(max(-lo[2], hi[2]) * self.scale("fix94kit/gate"), self.wall_face("fix94kit") + 1e-3)
+
+    def test_a_gate_within_its_wall_keeps_its_own_depth(self):
+        self.assertEqual(self.scale("fix94thin/gate"), 1.0)
+
+    def test_every_kit_doorway_piece_stands_within_its_wall(self):
+        import glob
+        files = sorted(os.path.relpath(f, os.path.join(HERE, "assets"))[:-4] for pattern in ("*/gate*.glb", "wallkits/*/gate*.glb")
+                       for f in glob.glob(os.path.join(HERE, "assets", pattern)))
+        self.assertTrue(files)
+        for file in files:
+            folder = file.rsplit("/", 1)[0]
+            wall = folder + ("/wall" if os.path.exists(os.path.join(HERE, "assets", folder, "wall.glb")) else "/" + sk.WALL)
+            lo, hi = sk.box(file)
+            wall_lo, wall_hi = sk.box(wall)
+            depth = sk.table(["kit:" + file])["meshes"]["kit:" + file]["depth"]
+            self.assertLessEqual(max(-lo[2], hi[2]) * depth, sk.FACE_DEPTH * (wall_hi[2] - wall_lo[2]) + 1e-3, file)
+

@@ -76,3 +76,15 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: room 1607, a close view of the east gate's two jambs where they meet the half walls
 
 Pictures:
+
+## Handoff 2026-12-17 (branch fix/94-elven-gate-jamb-1217)
+
+Cause: the side stage (bake/side_pieces/side_kits.py table()) laid every kit doorway piece whose file starts with "gate" at
+its own depth (scale 1.0 across), while the kit's walls are laid at FACE_DEPTH a face back to back. The elven gate and
+gate-open models are 1.4 deep (z -0.7..0.7) in a wall 1.0 deep (0.5 a face), so the gate stood 0.2 proud of both faces and
+its end caps crossed the half walls beside it: the verifier's "stands proud of the wall on the room side ... a stepped
+sliver at the jamb". The same held for the dwarven, mannish, numenorean, timber and the cave kits' rock mouth.
+Fix: one rule at the owner, side_kits.doorway_depth(): a doorway piece keeps its own depth where it fits, else it is
+squeezed to reach no further from the side's line than a face of its kit's wall (its folder's wall, else the cave kits'
+template wall). Facts row side.doorway_depth; tests/test_side_kits.py DoorwayDepth (synthetic boxes, and every shipped
+kit's doorway model). Needs the side stage's bake; then a close look at 1607's east gate jambs.
