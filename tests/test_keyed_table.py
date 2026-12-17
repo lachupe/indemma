@@ -15,9 +15,10 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import bake_inputs, needs  # noqa: E402
+from bake import bake_inputs, needs, step_folders  # noqa: E402
 from bake.room_rules import model_pool  # noqa: E402
 from bake.room_tiles import produce  # noqa: E402
+from bake.sockets import socket_bed  # noqa: E402
 from bake.shared import code_ran, keyed_table, manifest, reads  # noqa: E402
 
 PIECES = {
@@ -95,6 +96,20 @@ class ReadParts(Folder):
         self.assertTrue(self.holds(keys))
         self.changed(lambda d: d.__setitem__("well", {"path": "res://w.glb"}))
         self.assertFalse(self.holds(keys))
+
+    def test_the_world_bake_is_keyed_by_the_gem_blocks_it_read_never_the_whole_file(self):
+        named = []
+        with mock.patch.object(bake_inputs, "input_sums", lambda arguments=None, project=None, *, names=None: named.append(names) or {}):
+            step_folders._sources("5", [], self.folder)
+        self.assertIn("data/world/bake.json", named[0])
+        self.assertFalse(set(named[0]) & set(bake_inputs.VIEWED))
+        gems = self.recorded(lambda table: socket_bed.gem_pieces(self.path))
+        self.changed(lambda d: d["tower_a"].__setitem__("width", 4.5))
+        self.assertTrue(self.holds(gems))
+        self.changed(lambda d: d["hut"].__setitem__("width", 1.0))
+        self.assertTrue(self.holds(gems))
+        self.changed(lambda d: d["hut"]["gem"].__setitem__("size", [3, 2]))
+        self.assertFalse(self.holds(gems))
 
     def test_a_plain_dict_reads_alike(self):
         table = keyed_table.load(self.path)
