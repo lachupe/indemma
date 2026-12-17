@@ -1,7 +1,7 @@
 ---
 id: "FIX.694"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -46,3 +46,15 @@ Implemented: nothing
 Validation: none
 Next action: run the census on the current shipped world; if 0, close as not reproducible after planes
 Blockers / unverified: whether the planes stage moves 2219 into agreement
+
+## Closed 2026-12-17 (old-bugs batch 11): not reproducible on the shipped world
+
+The record's own next action ("run the census on the current shipped world; if 0, close as not reproducible after planes"), run on
+the shipped world of 2026-12-17 (paint.bin sha 002a600d3f4a, as world.json names it):
+- 0 of 20531 plates in the paint have their centre `c` outside their rect (`middle` +- `part` / 2).
+- 2219 (cell 134,-89, field, part 16 x 16, centre [134, -88.875]): paint.bin's floor share is 255 over the whole cell, 128 on its north
+  row and east column (the plate's edge north); no blob ending at the centre row and column.
+- The verify's check "paint.bin: the plates' centres painted as their floors" (bake/verification/checks.py, paint_plates) run by hand on
+  the same files: 0 of 20845 plates low. The centre-points rule is c568b5de8d (centre_points(), MAPEDIT.1307) on main.
+- "The painted floor covers the rect" is not the rule for a plate drawn as a blob (its `rim` radii): such a plate paints its own
+  outline round `c` (224, 101633), which is its floor, not a fault.

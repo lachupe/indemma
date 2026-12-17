@@ -48,17 +48,12 @@ def rect_agreement(rooms, in_spaces, realised, layout, restoried=frozenset()):
 
 
 BRIDGE_CLEARANCE = 5.0
-BRIDGE_CLEARANCE_MIN = 1.5            # a deck stands at its banks' level; over the water it clears this much at least (round 3)
+BRIDGE_CLEARANCE_MIN = 1.5
 RIVER_DIP = 1.5
 DIP_REACH = 3
 BANK_SHARE = 0.5
 AFLOAT_DECK = 0.6
 ARCH_LEAST = 0.25
-# The arch's shape (FEAT.164, the user at 110559 Narrow Stone Bridge, 2026-11-12: "Bridge arch is like twice higher than it should be"; its
-# words: "describes a low arc"). BridgeArch's hump runs the deck's whole length, DECK_SPAN (ObjectBridges.DECK_LENGTH of a room's cell,
-# Grid.SIZE); a low stone arch rises an eighth of its span at most (ARCH_SPAN_SHARE). It gives way only to the passage under it: the
-# crown's underside (DECK_UNDERSIDE under the deck's top: a plank deck's beams, deeper than a stone slab) clears the water's surface by
-# BRIDGE_CLEARANCE_MIN at least, so that a swimmer or a boat passes under it.
 DECK_SPAN = 16.0
 ARCH_SPAN_SHARE = 0.125
 DECK_UNDERSIDE = 0.7
@@ -207,13 +202,21 @@ def deck_held(st, surface, bridge, river):
     return beside_any
 
 
+def passage_floor(level):
+    """bridge.passage, the one rule of a deck's clearance over its water (FEAT.164 B1, FIX.462): the least floor of a deck over water whose
+    surface stands at `level` (its reach's level as the water stage finds it, never a guess before the water is levelled): the deck's
+    underside, DECK_UNDERSIDE under its top, clears the water by BRIDGE_CLEARANCE_MIN, so that a swimmer or a boat passes under it.
+    A deck its banks rise to stands level at it (deck_floor.deck_floor()); a held deck reaches it with its arch (arch_rise())."""
+    return float(level) + BRIDGE_CLEARANCE_MIN + DECK_UNDERSIDE
+
+
 def arch_rise(clear):
-    """The one arch rule (arch_verdicts(), settle_surface()'s count): how far the middle of a held deck that stands `clear` over its
-    river's surface rises. Short of BRIDGE_CLEARANCE by ARCH_LEAST or less: level. Else the rest of BRIDGE_CLEARANCE, at most
-    ARCH_SPAN_SHARE of DECK_SPAN (a low arc), and at least what keeps the crown's underside BRIDGE_CLEARANCE_MIN over the water."""
+    """The one arch rule (arch_verdicts()): how far the middle of a held deck that stands `clear` over its river's surface rises. Short of
+    BRIDGE_CLEARANCE by ARCH_LEAST or less: level. Else the rest of BRIDGE_CLEARANCE, at most ARCH_SPAN_SHARE of DECK_SPAN (a low arc,
+    FEAT.164: "describes a low arc"), and at least what brings the crown to passage_floor()."""
     if clear >= BRIDGE_CLEARANCE - ARCH_LEAST:
         return 0.0
-    rise = max(min(BRIDGE_CLEARANCE - clear, ARCH_SPAN_SHARE * DECK_SPAN), BRIDGE_CLEARANCE_MIN + DECK_UNDERSIDE - clear)
+    rise = max(min(BRIDGE_CLEARANCE - clear, ARCH_SPAN_SHARE * DECK_SPAN), passage_floor(0.0) - clear)
     return round(rise, 4) if rise >= ARCH_LEAST else 0.0
 
 
@@ -221,8 +224,8 @@ def arch_verdicts(heights, water):
     """BAKE.5's arch verdict on the final land, written into heights.json `fixed` in place (planes_faces_stage.run_in(), just
     before the world folder's flush): for every bridge over a river (`river`, `held`, deck_held() at the settle), `arch`, how much
     its deck's middle rises over its banks' level: arch_rise() of the deck's clearance over the river's surface where the deck is
-    held, else 0. The surface is its reach's level (water.json), else the river room's floor (heights.json rooms), never its
-    bed. The client draws the arch from this alone (BridgeArch).
+    held, else 0 (deck_floor.deck_floor() stood it at passage_floor() at least). The surface is its reach's level (water.json), else
+    the river room's floor (heights.json rooms), never its bed. The client draws the arch from this alone (BridgeArch).
     Returns {bridge: arch} of the arched ones."""
     levels = {r["id"]: r["level"] for r in (water or {}).get("reaches") or []}
     reach_of = (water or {}).get("rooms") or {}
@@ -370,7 +373,7 @@ def deck_ends(st, surface, step=STEP_MAX):
 
 
 def settle_surface(st, start=None):
-    """settle_surface(): {"surface": {room: height}, "dips", "banks", "deck_water", "arches", "shifts",
+    """settle_surface(): {"surface": {room: height}, "dips", "banks", "deck_water", "shifts",
     "sea_floors", "touched": the rooms a rule changed, "deck_ends", "deck_ends_unmet": deck_ends()'s, "deck_end_pairs": deck_banks()'s}. `start` gives some rooms another land than the cell's (the
     bake's own floors); every other room stands on the land of its cell."""
     start = start or {}
@@ -458,14 +461,13 @@ def settle_surface(st, start=None):
         lift = surface[river] + BRIDGE_CLEARANCE - surface[bridge]
         held = deck_bank(st, surface, bridge, river)
         if not math.isnan(held):
-            surface[bridge] = min(max(held, levels[river]), max(surface[bridge], surface[bridge] + lift))
+            surface[bridge] = min(held, max(surface[bridge], surface[bridge] + lift))
             continue
-        # The deck stands at its banks' level (the higher bank's floor), not 5 over the river (round 3: "floating above its coast"); the
-        # clearance over the water is a minimum, and a deck that would be lower lifts, with a ramp in the banks' bands (fine_stage()).
         floors = [surface[bank] for direction in HORIZONTAL for bank in st.targets(bridge, direction)
                   if bank in surface and bank != river and not st.water(bank) and not st.built_or_dug(bank) and bank not in st.under
                   and bank not in st.bridge_set]
-        surface[bridge] = max(max(floors) if floors else surface[bridge], levels[river] + BRIDGE_CLEARANCE_MIN)
+        if floors:
+            surface[bridge] = max(floors)
     # A vessel afloat on the river of its cell.
     for river in st.under_order:
         vessel = st.under[river][0]
@@ -487,24 +489,14 @@ def settle_surface(st, start=None):
         if not best:
             continue
         st.deck_water[deck] = water_level
-        # At the higher bank's floor of its pair, over the water by BRIDGE_CLEARANCE_MIN at least (round 3).
-        surface[deck] = max(water_level + BRIDGE_CLEARANCE_MIN, max(surface[best[0]], surface[best[1]]))
+        surface[deck] = max(surface[best[0]], surface[best[1]])
         st.decks[deck].remove(best)
         st.decks[deck].insert(0, best)
     shifts = settle_bridges(st, surface)
-    # every deck's ends within a step of the rooms they lead to (deck_ends(), after the decks and bridges stand)
     ends, ends_unmet = deck_ends(st, surface)
     end_pairs = sorted(set(deck_banks(st, surface)))
-    arches = {}
-    for river in levels:
-        bridge = st.under[river][0]
-        if bridge not in surface or math.isnan(deck_bank(st, surface, bridge, river)):
-            continue
-        rise = arch_rise(surface[bridge] - levels[river])      # over the water's surface, not the bed RIVER_DIP under it
-        if rise > 0.0:
-            arches[bridge] = rise
     touched = {room for room in surface if abs(surface[room] - base[room]) > 1e-9}
-    return {"surface": surface, "dips": dips, "banks": banks, "deck_water": dict(st.deck_water), "arches": arches,
+    return {"surface": surface, "dips": dips, "banks": banks, "deck_water": dict(st.deck_water),
             "shifts": shifts, "sea_floors": sea_floors, "touched": touched,
             "deck_ends": ends, "deck_ends_unmet": ends_unmet, "deck_end_pairs": end_pairs}
 
