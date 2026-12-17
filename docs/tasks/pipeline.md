@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 83 (144 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 74 (135 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -88,7 +88,7 @@ none
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
-## user (83) — waiting for the user's own check
+## user (74) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -130,19 +130,10 @@ none
 - [MAPEDIT.1406](../../docs/tasks/backlog/mapedits/MAPEDIT.1406.md) huge door west. would be ok, but it doesnt even open (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1441](../../docs/tasks/backlog/mapedits/MAPEDIT.1441.md) holding torch in a very wrong way (needs-verification, P1) — no branch — no note
 - [FEAT.434](../../docs/tasks/backlog/features/FEAT.434.md) Inventory and character sheet laid out by task (dialogs review page 4) (needs-verification, P2) — no branch — no note
-- [FEAT.483](../../docs/tasks/backlog/features/FEAT.483.md) Rescue from a heard call: a 'Rescue X' pill when a group member or al… (needs-verification, P2) — feat/483-rescue-call-ux — no note
-- [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (needs-verification, P2) — feat/theme-493-s4 — no note
-- [FEAT.520](../../docs/tasks/backlog/features/FEAT.520.md) The fx seam and the first spell looks (client only) (needs-verification, P2) — feat/fx-520 — no note
 - [FEAT.521](../../docs/tasks/backlog/features/FEAT.521.md) The rest of the spell effects that already arrive (client only) (needs-verification, P2) — feat/fx-521 — no note
-- [FEAT.522](../../docs/tasks/backlog/features/FEAT.522.md) The MMapper batch for effect events (MMapper and client decoding) (needs-verification, P2) — no branch — no note
-- [FEAT.575](../../docs/tasks/backlog/features/FEAT.575.md) Config on disk: system, templates, core and characters as one folder… (needs-verification, P2) — feat/config-tree-575 — no note
 - [FEAT.577](../../docs/tasks/backlog/features/FEAT.577.md) Shipped templates: Mr. Azazello's, the class variations and a troll's (needs-verification, P2) — feat/templates-577 — no note
-- [FEAT.579](../../docs/tasks/backlog/features/FEAT.579.md) Player manual for the client language and the prompt that lets an AI… (needs-verification, P2) — no branch — no note
 - [FEAT.581](../../docs/tasks/backlog/features/FEAT.581.md) Spell sound touches on the buses: Elbereth cry, black breath ducking,… (needs-verification, P2) — no branch — no note
-- [FEAT.585](../../docs/tasks/backlog/features/FEAT.585.md) Guide: every slide rewritten from the user's review of 2026-12-09, ne… (needs-verification, P2) — no branch — no note
-- [FEAT.592](../../docs/tasks/backlog/features/FEAT.592.md) Fight panel: simplify it (needs-verification, P2) — no branch — no note
 - [FEAT.593](../../docs/tasks/backlog/features/FEAT.593.md) Lines like 'X gives you Y' appear in the inventory window (needs-verification, P2) — no branch — no note
-- [FEAT.596](../../docs/tasks/backlog/features/FEAT.596.md) High View: double-click a room to walk there by a discovery-safe path (needs-verification, P2) — feat/ux-track3b-highview-walk — no note
 - [FEAT.609](../../docs/tasks/backlog/features/FEAT.609.md) Visuals 1: Lighting and post-processing pass (AgX, subtle bloom, SSAO… (needs-verification, P2) — feat/visuals-poc — no note
 - [FEAT.610](../../docs/tasks/backlog/features/FEAT.610.md) Visuals 2: Warm town street lighting, torches, campfires, carried lig… (needs-verification, P2) — feat/visuals-610-warm-lights — no note
 - [FEAT.611](../../docs/tasks/backlog/features/FEAT.611.md) Visuals 3: PBR roughness and specular variation in palette.gdshader (needs-verification, P2) — feat/visuals-356 — no note
