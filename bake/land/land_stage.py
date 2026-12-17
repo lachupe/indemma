@@ -12,7 +12,7 @@ from bake.inputs.rect_points import rect_of
 from bake.land import arda_rivers, course_joins, horns, land_lay, land_pieces, settle_rows, valleys
 from bake.land.area_solve import area_land, changed_by_area, collar_texels, drop_land, raise_land, texel_runs
 from bake.land.hand import carve_rivers, course_texels, level_hand_rivers, stamp_hand_summits
-from bake.land.land_blend import carve_coast, clear_footprint_classes
+from bake.land.land_blend import carve_coast, clear_footprint_classes, stand_back
 from bake.land.relief_land import raise_summits, relief_land_kept
 from bake.land.room_heights import RIVER_TOLERANCE
 from bake.land.room_land import room_land
@@ -120,6 +120,12 @@ def land_stage(ctx):
                 if 0 <= i + di < masks[2].size[0] and 0 <= j + dj < masks[2].size[1]:
                     river[i + di, j + dj] = max(river[i + di, j + dj], land_codecs.WATER_RIVER)
     height_report["footprint_classes_cleared"] = clear_footprint_classes(masks, spaces, rooms, box, per_room)
+    if per_room != texels:
+        sys.exit("the coast needs the ground and the heights at the same texels a cell")
+    height_report["coast_stands_back"] = stand_back(
+        rooms, left_out, settle_rows.solve_part(getattr(ctx, "settle", None)).get("floors") or set(), box, per_room, masks, surface,
+        rooms_height)
+    log("  the coast stands back from %(rooms)d dry rooms (%(texels)d texels of the sea taken back, %(raised)d raised)" % height_report["coast_stands_back"])
     height_report["course_joins"] = course_joins.join_ends(hand_courses, far_blue, horns.rooms_of(rooms), box, per_room)
     river_mask = masks[2].load()
     for i, j in [(i, j) for c in hand_courses for i, j, _ in course_texels(c, box, per_room) if 0 <= i < masks[2].size[0] and 0 <= j < masks[2].size[1]]:
@@ -137,8 +143,6 @@ def land_stage(ctx):
     height_report["hand_horns"] = horns.lay_flat(surface, rows, width, box, texels, hand_horns, height, room_cells, horns.places_of(rooms, left_out))
     coast_spec = recipe.get("coast") or {}
     if coast_spec.get("carve"):
-        if per_room != texels:
-            sys.exit("the coast's carving needs the ground and the heights at the same texels a cell")
         protected = set()
         for room_id, room in rooms.items():
             if room["z"] == 0 and room_id not in left_out and room["terrain"] not in WATERY:
