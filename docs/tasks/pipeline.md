@@ -7,6 +7,7 @@ See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) 
 Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 101 (162 in flight).
 Counts: fixing 0, gate 6, package 2, baking 0, shots 13, live 30, user 110 (161 in flight).
 Counts: fixing 0, gate 5, package 0, baking 0, shots 13, live 31, user 110 (159 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 108 (169 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -92,6 +93,7 @@ none
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
 ## user (101) — waiting for the user's own check
+## user (108) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -107,7 +109,6 @@ none
 - [FIX.1116](../../docs/tasks/backlog/fixes/FIX.1116.md) Footsteps not heard on the Road to the Grey Havens (1871) with the fo… (needs-verification, P1) — no branch — no note
 - [FIX.1117](../../docs/tasks/backlog/fixes/FIX.1117.md) A plant drawn as a few flat green triangles beside the body at A Worn… (needs-verification, P1) — fix1117-reed-main — no note
 - [FIX.1119](../../docs/tasks/backlog/fixes/FIX.1119.md) Grass cover drawn in square blocks over the fields at Far Downs (2043… (needs-verification, P1) — no branch — no note
-- [FIX.1120](../../docs/tasks/backlog/fixes/FIX.1120.md) A tree's canopy stretched flat and floating over Sandy Ground (1158):… (needs-verification, P1) — no branch — no note
 - [FIX.1121](../../docs/tasks/backlog/fixes/FIX.1121.md) Up in a Tree (1379) has two ground levels: the deck and a dark see-th… (needs-verification, P1) — no branch — no note
 - [FIX.1129](../../docs/tasks/backlog/fixes/FIX.1129.md) Looting does not work (ground loot / click / dialog) (needs-verification, P1) — no branch — no note
 - [FIX.1130](../../docs/tasks/backlog/fixes/FIX.1130.md) Client Settings UI: overlapping lines, stray footer help wall, offlin… (needs-verification, P1) — no branch — no note
@@ -121,7 +122,6 @@ none
 - [MAPEDIT.1381](../../docs/tasks/backlog/mapedits/MAPEDIT.1381.md) broken ladder, souther room has exit up. it draws a ladder going all… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1383](../../docs/tasks/backlog/mapedits/MAPEDIT.1383.md) and what is this set of walls? Thick, double. whitish (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1386](../../docs/tasks/backlog/mapedits/MAPEDIT.1386.md) THis room below got to have walls (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1389](../../docs/tasks/backlog/mapedits/MAPEDIT.1389.md) same story, broken exit out. Also does not move on open exit (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1390](../../docs/tasks/backlog/mapedits/MAPEDIT.1390.md) again, broken ground under the huts. This time in an instance (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1391](../../docs/tasks/backlog/mapedits/MAPEDIT.1391.md) Again, double room. sqaure slab instead or "rootdoor". dopes not open… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1393](../../docs/tasks/backlog/mapedits/MAPEDIT.1393.md) The kits are mixed here as well. one wall is white, the other gray (needs-verification, P1) — no branch — no note

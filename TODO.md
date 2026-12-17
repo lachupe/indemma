@@ -84,3 +84,6 @@ Accounting: 3482 records; blocked=2; done=2083; needs-review=3; needs-verificati
 Showing 66 of 206. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
 Accounting: 3484 records; blocked=2; done=2083; needs-review=3; needs-verification=179; open=957; parked=19; superseded=241.
+Showing 66 of 210. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+
+Accounting: 3491 records; blocked=2; done=2097; needs-review=3; needs-verification=186; open=940; parked=19; superseded=244.
