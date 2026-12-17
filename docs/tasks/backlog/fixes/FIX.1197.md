@@ -1,12 +1,15 @@
 ---
 id: "FIX.1197"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/rooms"
 renamed_from: []
 owner: "unassigned"
 verification: {"visual": "The Prancing Pony's five inn rooms show one plank floor in the cutaway", "scenario": "A silent room of a building takes the floor its building states; a room whose own words name a floor keeps it"}
+landed: "f4d2e4e3c240 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1197 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 visual verification needs a reported room or a Capture rooms: line"
 ---
 
 # FIX.1197 — A building's rooms take the floor its words state when their own words name none

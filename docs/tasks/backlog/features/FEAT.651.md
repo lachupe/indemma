@@ -1,7 +1,7 @@
 ---
 id: "FEAT.651"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -10,6 +10,9 @@ verification: {"judgement": "The user chooses to shrink or retire Fornost_Tile.g
 topic_plan: "docs/plan/loading-track.md"
 fast_check: "tools/asset_list.py and the release set check before and after"
 deep_check: "None: no room places the file"
+landed: "a02c4899dff3 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FEAT.651 --session=ID \u00b7 Coordinator \u00b7 scenario \u00b7 The release set's video total falls by the file's size or the file is a normal size"
 ---
 
 # FEAT.651 — Fornost_Tile.glb takes 235 MB of video memory and is placed nowhere: retired, with the Rivendell valley model
