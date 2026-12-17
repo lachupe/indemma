@@ -41,6 +41,8 @@ Each row names construction pieces. Some are combinations of the same meshes. Ma
 | Windows | Recessed opening with finished inner reveal, sill, small casement, pane insert, hinged shutter | Paired casement, high game-room window, shop display |
 | Floors and ceiling | Tiling floor surface, edge board, ceiling underside, exposed joist | Beamed hall, raised landing and rounded opening |
 | Upper floor | Plain and windowed bays reusing the frame, floor-edge cover | Overhanging corner, gallery |
+| Ups and downs | Straight stair, quarter-turn stair with landing, ladder, trapdoor with hatch; each cuts its well in the floor above (lab: `tools/house_lab/climb.py`) | Spiral stair, stair cheeks and rail, attic hatch |
+| Dwarven halls | Rooms one to three storeys high, halls of joined cells, square, round, fluted and stone-tree columns, ribbed vault, a ceiling cut round a taller wall (lab: `tools/house_lab/plan.py`) | Curved vault, carved capitals, galleries in a tall hall |
 | Main roof | Adjustable pitched field, eaves with underside, verge, ridge with end cap, gable infill, wall flashing | Hip, valley and crossing ridge junction |
 | Roof features | Dormer with cheeks and little roof, chimney with flashing and cap, lean-to connection | Thatched edge and ridge, smoke vent, roof hatch |
 | Landmark pieces | Porch with posts and steps, sign bracket and painted board, lamp | Awning, hoist, hay door, guild signs |
@@ -83,7 +85,7 @@ Generate broad roof surfaces to the measured span, then fit authored parts along
 | Pony, 3 front and 2 rear | One 48 × 16 main range. Attach a 32 × 16 rear wing behind the east two cells. | Roof over the empty northwest cell, blocked stable, separate cutaways |
 | Courtyard | Run roofs around the occupied perimeter, leave the central opening clear | Filled courtyard or exposed inner eaves |
 
-For the Pony test a second ridge over the rear wing first. At a nominal rise of 4.2 over an 8-unit half-span the pitch would drop 8.4 across a 16-unit lean-to. Check headroom before adopting it. A shallower rear pitch with a high attachment or an independently ridged rear range joined by a valley can preserve clearance. Prefer the latter if the rear needs full upper-storey height. Check the entrance centre at 40 units from the west end for three regular front cells with the door centred in the eastern cell. The actual way wins.
+For the Pony test a second ridge over the rear wing first. The kit's main roof pitch is 50 degrees (the user, 2026-12-17: the 27.7 degrees of a 4.2 rise over an 8-unit half-span looked too modern); at that pitch a 16-unit lean-to would drop 19 units, so it cannot share the main pitch. Check headroom before adopting it. A shallower rear pitch with a high attachment or an independently ridged rear range joined by a valley can preserve clearance. Prefer the latter if the rear needs full upper-storey height. Check the entrance centre at 40 units from the west end for three regular front cells with the door centred in the eastern cell. The actual way wins.
 
 ## Integration and proof
 

@@ -1121,10 +1121,15 @@ static func foreign_frames(app: Node3D, layout: MapLayout, active: StringName, w
 				var what: String = whats[0] if frame == MapLayout.WORLD else whats[1]
 				shown[what] = (shown.get(what, []) as Array) + [(node as MapRoomView).id]
 		elif node is LocalSpaceRoot:
-			var own: StringName = (node as LocalSpaceRoot).space
-			if own != &"" and own != active and not SpaceRead.within(layout, own, active) and not SpaceRead.within(layout, active, own):
-				shown[whats[2]] = (shown.get(whats[2], []) as Array) + [str(own)]
+			var stands: StringName = root_frame(layout, node as LocalSpaceRoot)
+			if stands != &"" and stands != active and not SpaceRead.within(layout, stands, active) and not SpaceRead.within(layout, active, stands):
+				shown[whats[2]] = (shown.get(whats[2], []) as Array) + [str(node.name)]
 	return shown
+
+static func root_frame(layout: MapLayout, root: LocalSpaceRoot) -> StringName:
+	if root.has_meta("side_door"):
+		return layout.frame_of(str(root.get_meta("side_door")))
+	return root.space
 
 
 static func scaled_cliff_rooms(app: Node3D, audit: Audit) -> void:

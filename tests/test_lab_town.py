@@ -1,9 +1,11 @@
 # tier: fast
 import json
+import math
 import unittest
 from dataclasses import replace
 
 from tools.house_lab import checks, plan, town
+from tools.house_lab import climb as C
 from tools.house_lab import parts as P
 from tools.house_lab.wall_fit import aperture, fit_run
 
@@ -48,9 +50,10 @@ class LabTown(unittest.TestCase):
 
     def test_the_matrix_is_covered(self):
         houses = self.town.houses
-        self.assertTrue(any(h.base == "stone" and h.size_class == "small" for h in houses))
-        self.assertTrue(any(h.base == "stone" and h.size_class == "big" for h in houses))
-        self.assertTrue(any(h.base == "timber" for h in houses))
+        self.assertEqual({h.base for h in houses if h.fixture}, set(town.STONE_BASES))
+        self.assertTrue(any(h.base == "storey" and h.size_class == "small" for h in houses))
+        self.assertTrue(any(h.base == "third" and h.size_class == "big" for h in houses))
+        self.assertTrue(any(h.fixture and h.fixture.raised and -1 in h.storeys() for h in houses))
         self.assertTrue(any(-1 in h.storeys() for h in houses))
         self.assertTrue(any(len(h.real_storeys()) >= 2 for h in houses))
         self.assertTrue(any(len(h.storeys()) > len(h.real_storeys()) for h in houses))
@@ -315,6 +318,276 @@ class DwarvenHall(unittest.TestCase):
     def test_the_lab_draws_the_hall_as_an_outer_underground_lot(self):
         hall = next(h for h in town.build_town().houses if h.key == "dwarf-hall")
         self.assertEqual((hall.role, hall.street), ("underground_hall", "rock"))
+
+
+
+
+class Climbs(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.fixtures = town.fixtures()
+        cls.docs = {k: plan.build(cls.fixtures[k], 0) for k in ("h2", "h6", "h15")}
+
+    def test_every_kind_of_climb_stands_in_the_town_and_passes(self):
+        kinds = {c["kind"] for d in self.docs.values() for c in d["climbs"]}
+        self.assertEqual(kinds, set(C.KINDS))
+        for key in self.docs:
+            self.assertEqual(checks.run_all(self.fixtures[key]), {}, key)
+
+    def test_an_upper_room_without_a_climb_is_not_reached(self):
+        bare = replace(self.fixtures["h2"], climbs=())
+        self.assertEqual(checks.reach_faults(plan.build(bare, 0)), ["h2-up is not reached through doors and climbs"])
+
+    def test_a_room_behind_partitions_only_is_not_reached(self):
+        doc = _copy(self.docs["h15"])
+        for r in doc["runs"]:
+            if r["kind"] == "door" and "h15-n" in r["rooms"] and "h15-s" in r["rooms"]:
+                r["kind"] = "partition"
+        self.assertIn("h15-n is not reached through doors and climbs", checks.reach_faults(doc))
+
+    def test_an_uncut_floor_over_a_well_is_refused(self):
+        doc = _copy(self.docs["h2"])
+        well = doc["climbs"][0]["wells"][0]
+        floor = next(p for p in doc["placements"] if p["part"] in P.FLOOR_PARTS and p["storey"] == 1)
+        lid = _copy(floor)
+        lid["key"] = "floor/lid"
+        lid["local"]["origin"] = [(well[0] + well[2]) / 2, floor["local"]["origin"][1], (well[1] + well[3]) / 2]
+        lid["size"] = [well[2] - well[0], floor["size"][1], well[3] - well[1]]
+        doc["placements"].append(lid)
+        self.assertTrue(any("is not cut over its well" in f for f in checks.climb_faults(doc)))
+
+    def test_a_low_beam_over_a_tread_is_refused(self):
+        doc = _copy(self.docs["h2"])
+        tread = next(p for p in doc["placements"] if p["key"] == doc["climbs"][0]["pieces"][4])
+        beam = _copy(tread)
+        beam.update(key="beam", part="post_tee", layer="frame", role="frame", group="")
+        beam["local"]["origin"] = [tread["local"]["origin"][0], tread["local"]["origin"][1] + 2.0, tread["local"]["origin"][2]]
+        self.assertTrue(any("headroom" in f for f in checks.climb_faults(dict(doc, placements=doc["placements"] + [beam]))))
+
+    def test_uneven_risers_are_refused(self):
+        doc = _copy(self.docs["h2"])
+        tread = next(p for p in doc["placements"] if p["key"] == doc["climbs"][0]["pieces"][3])
+        tread["local"]["origin"][1] += 0.05
+        self.assertTrue(any("risers" in f for f in checks.climb_faults(doc)))
+
+    def test_a_climb_through_a_wall_is_refused(self):
+        astray = replace(self.fixtures["h2"], climbs=(C.Climb("stair", "h2", "h2-up", (P.q(2), P.q(12)), 90),))
+        self.assertTrue(any("outside h2" in f for f in checks.climb_faults(plan.build(astray, 0))))
+
+    def test_a_missing_floor_piece_leaves_a_hole_to_walk_into(self):
+        doc = _copy(self.docs["h6"])
+        doc["placements"] = [p for p in doc["placements"] if p["key"] != "floor/h6-e/0"]
+        self.assertTrue(any(f.startswith("h6-e:") for f in checks.floor_cover_faults(doc)))
+
+    def test_a_trapdoor_leads_down_to_the_cellar_and_its_hatch_stands_open(self):
+        down = next(c for c in self.docs["h6"]["climbs"] if c["kind"] == "trapdoor")
+        self.assertEqual((down["low"], down["high"]), ("h6-cellar", "h6-e"))
+        self.assertTrue([p for p in self.docs["h6"]["placements"] if p["part"] == "hatch"])
+
+    def test_a_floor_minus_its_wells_keeps_every_other_bit(self):
+        pieces = C.rect_minus((0.0, 0.0, 10.0, 10.0), [(2.0, 3.0, 4.0, 8.0), (6.0, 0.0, 7.0, 2.0)])
+        area = sum((x1 - x0) * (z1 - z0) for x0, z0, x1, z1 in pieces)
+        self.assertAlmostEqual(area, 100.0 - 10.0 - 2.0)
+        self.assertFalse([p for p in pieces if p[0] < 3.0 < p[2] and p[1] < 5.0 < p[3]])
+
+
+class StoneBases(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.houses = {h.key: h for h in town.build_town().houses}
+
+    def _doc(self, key):
+        return plan.build(self.houses[key].fixture, 0)
+
+    def test_a_house_names_its_stone_kind_and_draws_that_height(self):
+        for h in self.houses.values():
+            if h.fixture:
+                self.assertEqual(h.fixture.stone_to, town.STONE_BASES[h.base], h.key)
+
+    def test_stone_stops_at_the_stone_line_on_every_outer_face_and_post(self):
+        for key in ("h1", "h9", "h15", "h6"):
+            doc = self._doc(key)
+            line = doc["inputs"]["stone_to"]
+            stone = [p for p in doc["placements"] if p["part"] in ("base_course", "quoin")]
+            self.assertTrue(stone, key)
+            self.assertTrue(all(checks._local_box(p)[1][1] <= line + checks.GRID for p in stone), key)
+            self.assertEqual(checks.stone_faults(doc), [], key)
+
+    def test_a_house_without_a_stone_base_has_none(self):
+        self.assertFalse([p for p in self._doc("h4")["placements"] if p["part"] in ("base_course", "quoin")])
+
+    def test_plaster_below_the_stone_line_is_refused(self):
+        doc = _copy(self._doc("h9"))
+        face = next(p for p in doc["placements"] if p["part"] == "base_course")
+        face["part"] = "wall"
+        self.assertTrue(any("below the stone line" in f for f in checks.stone_faults(doc)))
+
+    def test_a_cellar_is_stone_whatever_the_base(self):
+        doc = self._doc("h6")
+        cellar = [p for p in doc["placements"] if p["storey"] == -1 and p["layer"] == "walls" and p["role"] in ("exterior", "frame")]
+        self.assertTrue(cellar)
+        self.assertTrue(all(P.material(p["part"]) == "stone" for p in cellar))
+
+    def test_a_raised_house_climbs_to_its_door_and_shows_its_cellar_wall(self):
+        doc = self._doc("h16")
+        self.assertGreater(doc["inputs"]["floor"], 1.0)
+        self.assertTrue([p for p in doc["placements"] if p["part"] == "step"])
+        self.assertTrue([p for p in doc["placements"] if p["part"] == "footing"])
+        self.assertEqual(checks.run_all(self.houses["h16"].fixture), {})
+
+    def test_a_table_never_stands_on_a_stair_or_over_a_well(self):
+        for key in ("h16", "h6", "h15", "h2"):
+            doc = self._doc(key)
+            treads = [checks._local_box(p) for p in doc["placements"] if p["layer"] == "climb"]
+            wells = [w for c in doc["climbs"] for w in c["wells"]]
+            for t in [p for p in doc["placements"] if p["part"] == "furnishing"]:
+                b = checks._local_box(t)
+                self.assertFalse([w for w in wells if b[0][0] < w[2] and w[0] < b[1][0] and b[0][2] < w[3] and w[1] < b[1][2]
+                                  and any(c["high"] == t["source"]["room"] for c in doc["climbs"])], t["key"])
+                self.assertFalse([x for x in treads if checks.overlap(b, x) > 0], t["key"])
+
+
+class Roofs(unittest.TestCase):
+    def test_every_main_roof_field_has_the_kits_pitch_and_its_eave_reaches_the_kits_overhang(self):
+        house = town.fixtures()["h6"]
+        doc = plan.build(house, 0)
+        eaves = [p for p in doc["placements"] if p["part"] == "roof_plane" and p["source"]["edge"] == "eave"]
+        self.assertTrue(eaves)
+        for p in eaves:
+            self.assertAlmostEqual(p["source"]["pitch_deg"], P.ROOF_PITCH, places=3)
+        ridge = doc["roof"]["fields"][0]["ridge"]
+        half = float(house.size[1]) / 2
+        reach = []
+        for p in eaves:
+            o, size, pitch = p["local"]["origin"], p["size"], math.radians(p["pitch"])
+            reach.append(abs(o[2] - ridge) + size[2] / 2 * math.cos(pitch) + size[1] / 2 * math.sin(pitch))
+        self.assertAlmostEqual(max(reach) - half, float(P.ROOF_STAND_IN.eave), places=3)
+
+
+class CellarJoint(unittest.TestCase):
+    def test_a_cellar_wall_meets_the_floor_over_it_with_no_slit(self):
+        houses = {h.key: h for h in town.build_town().houses}
+        for key in ("h6", "h16"):
+            doc = plan.build(houses[key].fixture, 0)
+            tops = {round(checks._local_box(p)[1][1], 4) for p in doc["placements"]
+                    if p["storey"] == -1 and p["layer"] == "walls" and checks._local_box(p) is not None}
+            cellars = [r["rect"] for r in doc["rooms"] if r["storey"] == -1]
+            over = [checks._local_box(p) for p in doc["placements"] if p["part"] in P.FLOOR_PARTS and p["storey"] == 0
+                    and any(c[0] - 1e-6 <= checks._local_box(p)[0][0] and checks._local_box(p)[1][0] <= c[2] + 1e-6
+                            and c[1] - 1e-6 <= checks._local_box(p)[0][2] and checks._local_box(p)[1][2] <= c[3] + 1e-6
+                            for c in cellars)]
+            self.assertTrue(over, key)
+            self.assertEqual({round(b[0][1], 4) for b in over}, {max(tops)}, key)
+
+
+class ReviewCases(unittest.TestCase):
+    def test_a_raised_house_stays_closed_down_to_the_ground_whatever_its_cellar_edge(self):
+        base = town.fixtures()["h16"]
+        for x in ("5", "6", "7", "8"):
+            rooms = tuple(replace(r, x0=P.q(x)) if r.storey == -1 else r for r in base.rooms)
+            f = replace(base, rooms=rooms, climbs=(C.Climb("turning", "h16-cellar", "h16", (P.q(x) + 2, P.q("1.3")), 90),))
+            doc = plan.build(f, 0)
+            self.assertEqual(checks.base_closed_faults(doc), [], x)
+            self.assertEqual(checks.solid_overlaps(doc), [], x)
+
+    def test_a_trapdoor_leaves_its_way_off_the_top_free_at_every_heading(self):
+        base = town.fixtures()["h6"]
+        spots = {0: (24, 12), 90: (30, 10), 180: (26, 12), 270: (30, 13)}
+        for heading, (x, z) in spots.items():
+            climbs = tuple(c if c.kind != "trapdoor" else replace(c, at=(P.q(x), P.q(z)), heading=heading) for c in base.climbs)
+            doc = plan.build(replace(base, climbs=climbs), 0)
+            self.assertEqual(checks.climb_faults(doc), [], heading)
+
+    def test_only_outer_posts_take_a_stone_foot(self):
+        doc = plan.build({h.key: h for h in town.build_town().houses}["h15"].fixture, 0)
+        quoins = [p for p in doc["placements"] if p["part"] == "quoin"]
+        self.assertTrue(quoins)
+        self.assertTrue(all(p["source"]["outer"] for p in quoins))
+        self.assertTrue([p for p in doc["placements"] if p["part"] == "post_cross"])
+
+
+class DwarvenHalls(unittest.TestCase):
+    KINDS = {"dwarf-hall": "square", "dwarf-high": "round", "dwarf-fluted": "fluted", "dwarf-great": "tree"}
+
+    def test_every_hall_in_the_town_passes_its_checks_and_draws_its_column_kind(self):
+        fixtures = town.fixtures()
+        for key, kind in self.KINDS.items():
+            self.assertEqual(checks.run_all(fixtures[key]), {}, key)
+            parts = {p["part"] for p in plan.build(fixtures[key], 0)["placements"]}
+            self.assertIn(P.COLUMNS[kind], parts, key)
+
+    def test_columns_hold_the_ceiling_at_every_height_and_kind(self):
+        for kind in P.COLUMNS:
+            for levels in (1, 2, 3):
+                f = town._hall("t", "test hall", 3, 2, levels, kind, levels > 1)
+                doc = plan.build(f, 90)
+                self.assertEqual(doc["diagnostics"], [], (kind, levels))
+                self.assertEqual(checks.column_faults(doc), [], (kind, levels))
+                self.assertEqual(checks.solid_overlaps(doc), [], (kind, levels))
+                self.assertEqual(checks.ceiling_faults(doc), [], (kind, levels))
+                tops = {round(checks._local_box(p)[1][1], 3) for p in doc["placements"]
+                        if p["part"] == P.COLUMNS[kind] and p["key"] == f"post/{p['source']['vertex']}"}
+                self.assertEqual(tops, {round((levels - 1) * float(P.LEVEL) + float(P.STOREY), 3)}, (kind, levels))
+
+    def test_a_lower_chamber_ceiling_stops_at_the_tall_halls_wall(self):
+        doc = plan.build(town.fixtures()["dwarf-great"], 0)
+        lids = [checks._local_box(p) for p in doc["placements"] if p["key"].startswith("ceiling/dwarf-great-chamber")]
+        self.assertTrue(lids)
+        self.assertTrue(all(b[1][1] <= float(P.LEVEL) + checks.GRID for b in lids))
+        self.assertEqual(checks.ceiling_faults(doc), [])
+
+    def test_a_room_standing_inside_a_tall_halls_height_is_refused(self):
+        f = town._hall("t", "test hall", 2, 1, 2, "round", False)
+        inside = plan.room("t-loft", 4, 4, 12, 12, storey=1)
+        doc = plan.build(replace(f, rooms=f.rooms + (inside,)), 0)
+        self.assertIn("room_inside_a_tall_room", {d["code"] for d in doc["diagnostics"]})
+
+    def test_a_column_of_any_kind_on_the_way_between_two_doors_is_refused(self):
+        for kind in P.COLUMNS:
+            f = town._hall("t", "test hall", 4, 3, 1, kind, True)
+            rooms = tuple(plan.room("t-chamber", 64, 0, 80, 16) if r.key == "t-chamber" else r for r in f.rooms)
+            shared = tuple(replace(w, b="t-30", at=P.q(8)) if w.a == "t-chamber" else w for w in f.shared)
+            found = checks.run_all(replace(f, rooms=rooms, shared=shared), headings=(0,))
+            self.assertTrue(any("stands on the way" in m for m in found.get("heading 0 way", [])), kind)
+
+    def test_a_hall_of_mixed_heights_columns_or_open_sides_is_refused(self):
+        f = town._hall("t", "test hall", 2, 1, 2, "round", False)
+        cases = {
+            "hall_of_mixed_heights": replace(f, rooms=(replace(f.rooms[0], levels=1),) + f.rooms[1:]),
+            "hall_of_mixed_columns": replace(f, rooms=(replace(f.rooms[0], columns="tree"),) + f.rooms[1:]),
+            "room_levels_out_of_range": replace(f, rooms=tuple(replace(r, levels=4) for r in f.rooms)),
+            "unknown_column_kind": replace(f, rooms=tuple(replace(r, columns="twisted") for r in f.rooms)),
+            "open_side_between_heights": replace(f, rooms=f.rooms + (plan.room("t-low", 32, 0, 48, 16),),
+                                                 shared=f.shared + (plan.Shared("t-low", "t-10", "open"),)),
+            "room_beside_a_tall_room": replace(f, rooms=f.rooms + (plan.room("t-low", 32, 0, 48, 16),
+                                                                    plan.room("t-up", 32, 0, 48, 16, storey=1))),
+        }
+        for code, fixture in cases.items():
+            self.assertIn(code, {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}, code)
+
+    def test_a_column_short_of_its_ceiling_is_refused(self):
+        doc = plan.build(town.fixtures()["dwarf-high"], 0)
+        main = next(p for p in doc["placements"] if p["part"] == P.COLUMNS["round"] and p["key"] == f"post/{p['source']['vertex']}")
+        main["size"][1] -= 1.0
+        main["local"]["origin"][1] -= 0.5
+        self.assertEqual(checks.column_faults(doc), [f"{main['key']} stops 1.00 under the ceiling it should hold"])
+
+    def test_the_way_between_neighbouring_columns_stays_wide(self):
+        for key in self.KINDS:
+            doc = plan.build(town.fixtures()[key], 0)
+            rows = {}
+            for p in doc["placements"]:
+                b = checks._local_box(p)
+                if b is None or p["source"].get("part") not in P.COLUMNS.values():
+                    continue
+                x, z = (float(v) for v in p["source"]["vertex"].removeprefix("vertex/").split(","))
+                lo, hi = rows.setdefault(z, {}).get(x, (b[0][0], b[1][0]))
+                rows[z][x] = (min(lo, b[0][0]), max(hi, b[1][0]))
+            self.assertTrue(rows, key)
+            for z, spans in rows.items():
+                ordered = [spans[x] for x in sorted(spans)]
+                for (_, a1), (b0, _) in zip(ordered, ordered[1:]):
+                    self.assertGreaterEqual(b0 - a1, 2 * float(P.CORNER) + float(P.WALL_DEPTH), (key, z))
 
 
 if __name__ == "__main__":

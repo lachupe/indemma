@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+from tools.house_lab import climb as C
 from tools.house_lab import parts as P
 from tools.house_lab.footprint import Door, Line, Opening, Room, Shared, Vertex, derive, room, run_vertices, tables_of, trim_ends, vertices_of
 from tools.house_lab.roof import RoofBuilder
@@ -11,6 +12,7 @@ from tools.house_lab.wall_fit import Aperture, Diagnostic, Fit, Segment, apertur
 
 SCHEMA = 2
 ROUND = 4
+GRID = 10 ** -ROUND
 DOOR_STATES = {"closed": 0.0, "opening": 45.0, "open": 90.0, "return": 45.0}
 
 
@@ -53,6 +55,9 @@ class Fixture:
     tags: tuple[str, ...] = field(default=())
     family: str = P.DEFAULT_FAMILY
     setting: str = ""
+    climbs: tuple[C.Climb, ...] = ()
+    stone_to: Fraction = P.q(0)
+    raised: Fraction = P.q(0)
 
 
 def _rot(heading: float, x: float, z: float) -> tuple[float, float]:
@@ -73,6 +78,7 @@ class Builder:
         self.variants = variants
         self.detail = detail
         self.lift = lift
+        self.levels = {r.key: r.levels for r in fixture.rooms}
         self.placements: list[dict] = []
         self.sockets: list[dict] = []
         self.markers: list[dict] = []
@@ -96,6 +102,18 @@ class Builder:
         if apex is not None:
             row["apex"] = apex
         self.placements.append(row)
+
+    def clear_top(self, rooms) -> float:
+        levels = max([self.levels.get(k, 1) for k in rooms if k] or [1])
+        return (levels - 1) * float(P.LEVEL) + float(P.STOREY)
+
+    def stone_bands(self, y0: float, y1: float) -> list[tuple[float, float, bool]]:
+        line = float(self.fixture.stone_to)
+        if y1 <= line + 1e-9:
+            return [(y0, y1, True)]
+        if y0 >= line - 1e-9:
+            return [(y0, y1, False)]
+        return [(y0, line, True), (line, y1, False)]
 
     def run_point(self, run, t: float, z: float) -> tuple[float, float]:
         sx, sz = float(run.start[0]), float(run.start[1])
@@ -198,7 +216,7 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
         raise ValueError(f"{key}: {seg.part} has no variant {variant} (has {', '.join(part.variants)})")
     source = {"run": line.name, "interval": [float(seg.start), float(seg.end)], "part": seg.part, "from": seg.source,
               "rule": "reserved aperture" if part.opening else ("fill bay" if part.length else "residual infill")}
-    depth, skin, top = float(P.WALL_DEPTH), float(P.SKIN), float(P.STOREY)
+    depth, skin, top = float(P.WALL_DEPTH), float(P.SKIN), b.clear_top(line.rooms)
     outer, outer_part, inner, inner_part = _faces(line, b.kit)
     b.markers.append({"key": f"{key}/joint", "kind": "joint", "at": b.world(*_xyz(b.run_point(line, float(seg.start), 0.0), base))})
     b.add(f"{key}/anchor", seg.part, "anchor", "anchor", "walls", source,
@@ -206,8 +224,13 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
           variant=variant, storey=storey)
 
     def box(name, part_key, role, a, c, z0, z1, y0, y1, layer="walls", src=None, var=variant):
-        b.box_on_run(line, f"{key}/{name}", part_key, role, layer, src or source, a, c, z0, z1, base + y0, base + y1, var,
-                     storey)
+        if line.kind != "exterior" or role not in ("exterior", "frame") or P.material(part_key) == "stone":
+            b.box_on_run(line, f"{key}/{name}", part_key, role, layer, src or source, a, c, z0, z1, base + y0, base + y1, var,
+                         storey)
+            return
+        for lo, hi, stone in b.stone_bands(base + y0, base + y1):
+            b.box_on_run(line, f"{key}/{name}" + ("/stone" if stone and hi < base + y1 else ""),
+                         "base_course" if stone else part_key, role, layer, src or source, a, c, z0, z1, lo, hi, var, storey)
 
     if part.opening is None:
         box("exterior", outer_part or seg.part, outer, t0, t1, -skin, 0.0, 0.0, top)
@@ -274,7 +297,7 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
 def _open(b: Builder, line: Line, result: Fit, seam: bool) -> None:
     base = line.storey * float(P.LEVEL)
     t0, t1 = float(line.ends[0].margin), float(line.length - line.ends[1].margin)
-    top, header, depth = float(P.STOREY), float(P.HEADER), float(P.WALL_DEPTH)
+    top, header, depth = b.clear_top(line.rooms), float(P.HEADER), float(P.WALL_DEPTH)
     source = {"run": line.name, "interval": [0.0, float(line.length)], "part": "open_passage", "rule": "open passage"}
     b.add(f"{line.name}/0-{float(line.length):g}/anchor", "open_passage", "anchor", "anchor", "walls", source,
           _xyz(b.run_point(line, float(line.length) / 2, 0.0), base), (float(line.length), 0.0, 0.0), line.yaw,
@@ -288,18 +311,59 @@ def _open(b: Builder, line: Line, result: Fit, seam: bool) -> None:
 
 
 def _posts(b: Builder, table: dict) -> None:
-    top = float(P.STOREY)
     for v in sorted(table.values(), key=lambda v: (v.storey, v.at)):
         if v.box is None:
             continue
+        top = b.clear_top(v.rooms)
         x0, z0, x1, z1 = (float(c) for c in v.box)
         base = v.storey * float(P.LEVEL)
         source = {"vertex": v.key, "kind": v.kind, "part": v.part, "rooms": [k for k in v.rooms if k],
                   "rule": f"the {v.kind} vertex owns one post"}
-        b.add(f"post/{v.key}", v.part, "box", "solid", "walls", source, ((x0 + x1) / 2, base + top / 2, (z0 + z1) / 2),
-              (x1 - x0, top, z1 - z0), storey=v.storey)
+        if v.part in COLUMN_SHAPES:
+            _column(b, v, source, (x0, z0, x1, z1), v.storey * float(P.LEVEL), top)
+            continue
+        outer = "" in v.rooms
+        source["outer"] = outer
+        plain = P.material(v.part) == "stone" or not outer
+        for lo, hi, stone in ([(base, base + top, False)] if plain else b.stone_bands(base, base + top)):
+            b.add(f"post/{v.key}" + ("/stone" if stone and hi < base + top else ""), "quoin" if stone else v.part, "box", "solid",
+                  "walls", source, ((x0 + x1) / 2, (lo + hi) / 2, (z0 + z1) / 2), (x1 - x0, hi - lo, z1 - z0), storey=v.storey)
         b.markers.append({"key": f"{v.key}/axes", "kind": "axes", "at": b.world(float(v.at[0]), base, float(v.at[1])),
                           "yaw": b.heading % 360})
+
+
+TRUNK, ROOT, CROWN = 1.2, 2.6, 2.0
+COLUMN_SHAPES = {P.COLUMNS["round"], P.COLUMNS["fluted"], P.COLUMNS["tree"]}
+
+
+def _column(b: Builder, v: Vertex, source: dict, box: tuple[float, float, float, float], base: float, top: float) -> None:
+    cx, cz = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    width = box[2] - box[0]
+    key, part = f"post/{v.key}", v.part
+    detail = dict(source, rule=f"detail of the {part} at {v.key}")
+    if part == P.COLUMNS["tree"]:
+        b.add(key, part, "cylinder", "solid", "walls", source, (cx, base + top / 2, cz), (TRUNK, top, TRUNK), storey=v.storey)
+        b.add(f"{key}/root", "root", "frustum", "detail", "walls", detail, (cx, base + 0.6, cz), (ROOT, 1.2, ROOT),
+              storey=v.storey, apex=TRUNK / ROOT)
+        reach = CROWN / math.sin(math.radians(45))
+        for yaw in (0.0, 90.0, 180.0, 270.0):
+            a = math.radians(yaw)
+            out = reach / 2 * math.cos(math.radians(45))
+            b.add(f"{key}/branch-{yaw:g}", "branch", "box", "detail", "walls", detail,
+                  (cx + math.sin(a) * out, base + top - CROWN + reach / 2 * math.sin(math.radians(45)), cz + math.cos(a) * out),
+                  (0.5, 0.5, reach), yaw, -45.0, storey=v.storey)
+        return
+    shaft = width * 0.75
+    b.add(key, part, "cylinder", "solid", "walls", source, (cx, base + top / 2, cz), (shaft, top, shaft), storey=v.storey)
+    for name, y in (("base", base + 0.2), ("capital", base + top - 0.2)):
+        b.add(f"{key}/{name}", f"column_{name}", "box", "detail", "walls", detail, (cx, y, cz), (width, 0.4, width),
+              storey=v.storey)
+    if part == P.COLUMNS["fluted"]:
+        for i in range(8):
+            a = math.radians(i * 45.0)
+            b.add(f"{key}/flute-{i}", "flute", "box", "detail", "walls", detail,
+                  (cx + math.sin(a) * shaft / 2, base + top / 2, cz + math.cos(a) * shaft / 2), (0.2, top - 0.8, 0.2),
+                  i * 45.0, storey=v.storey)
 
 
 def _vertex_row(b: Builder, v: Vertex) -> dict:
@@ -328,94 +392,232 @@ def hall_rect(members: list[Room]) -> tuple[Fraction, Fraction, Fraction, Fracti
     return (min(r.x0 for r in members), min(r.z0 for r in members), max(r.x1 for r in members), max(r.z1 for r in members))
 
 
-def hall_wrong(rooms: list[Room]) -> list[Diagnostic]:
+MAX_LEVELS = 3
+
+
+def hall_wrong(rooms: list[Room], shared: list[Shared]) -> list[Diagnostic]:
     out = []
+    for r in rooms:
+        for o in rooms:
+            if o is not r and r.storey < o.storey < r.storey + r.levels and o.x0 < r.x1 and r.x0 < o.x1 and o.z0 < r.z1 and r.z0 < o.z1:
+                out.append(Diagnostic("room_inside_a_tall_room", o.key, o.x0, o.x1, "hall",
+                                      f"{o.key} stands inside the height of {r.key}, {r.levels} storeys tall"))
+    for r in rooms:
+        if not 1 <= r.levels <= MAX_LEVELS:
+            out.append(Diagnostic("room_levels_out_of_range", r.key, r.x0, r.x1, "hall",
+                                  f"{r.key} is {r.levels} storeys tall; a room is 1 to {MAX_LEVELS}"))
+        if r.columns and r.columns not in P.COLUMNS:
+            out.append(Diagnostic("unknown_column_kind", r.key, r.x0, r.x1, "hall", f"{r.key} asks for column kind {r.columns}"))
+    for r in rooms:
+        for o in rooms:
+            beside = (o.x0 <= r.x1 and r.x0 <= o.x1 and o.z0 <= r.z1 and r.z0 <= o.z1
+                      and not (o.x0 < r.x1 and r.x0 < o.x1 and o.z0 < r.z1 and r.z0 < o.z1))
+            if o is not r and beside and r.storey < o.storey < r.storey + r.levels:
+                out.append(Diagnostic("room_beside_a_tall_room", o.key, o.x0, o.x1, "hall",
+                                      f"{o.key} stands beside the height of {r.key}; their wall would have two owners"))
+    levels = {r.key: r for r in rooms}
+    for w in shared:
+        a, c = levels.get(w.a), levels.get(w.b)
+        if w.kind == "open" and a is not None and c is not None and a.levels != c.levels:
+            out.append(Diagnostic("open_side_between_heights", f"{w.a}|{w.b}", a.x0, a.x1, "hall",
+                                  f"{w.a} and {w.b} differ in height; an open side between them would open to the taller"))
     for key, storey, members in hall_blocks(rooms):
         x0, z0, x1, z1 = hall_rect(members)
+        if len({m.levels for m in members}) > 1:
+            out.append(Diagnostic("hall_of_mixed_heights", key, x0, x1, "hall", f"the rooms of hall {key} differ in height"))
+        if len({m.columns for m in members}) > 1:
+            out.append(Diagnostic("hall_of_mixed_columns", key, x0, x1, "hall", f"the rooms of hall {key} ask for different columns"))
         if sum((r.x1 - r.x0) * (r.z1 - r.z0) for r in members) != (x1 - x0) * (z1 - z0):
             out.append(Diagnostic("hall_not_a_rectangle", key, x0, x1, "hall", f"the rooms of hall {key} do not fill a rectangle"))
     return out
 
 
-def _floors(b: Builder, rooms: list[Room]) -> None:
-    jz = float(P.JOIST_ZONE)
+def floor_slab(storey: int, over_room: bool) -> tuple[float, float]:
+    base = storey * float(P.LEVEL)
+    if storey == 0 and not over_room:
+        return base - float(P.FLOOR_DEPTH), base
+    return base - float(P.JOIST_ZONE), base
+
+
+def _over(rect: tuple[float, float, float, float], below: list[tuple[float, float, float, float]]
+          ) -> list[tuple[tuple[float, float, float, float], bool]]:
+    inside = [(max(rect[0], b[0]), max(rect[1], b[1]), min(rect[2], b[2]), min(rect[3], b[3])) for b in below]
+    inside = [r for r in inside if r[2] - r[0] > 1e-6 and r[3] - r[1] > 1e-6]
+    return [(r, False) for r in C.rect_minus(rect, inside)] + [(r, True) for r in inside]
+
+
+TABLE = (2.0, 0.8, 1.2)
+
+
+def _centre(members: list[Room]) -> tuple[float, float]:
+    x0, z0, x1, z1 = (float(v) for v in hall_rect(members))
+    return (x0 + x1) / 2, (z0 + z1) / 2
+
+
+def _free_spot(rect: tuple[float, float, float, float], taken: list[tuple[float, float, float, float]],
+               margin: float = 0.5) -> tuple[float, float] | None:
+    x0, z0, x1, z1 = rect
+    hx, hz = TABLE[0] / 2 + margin, TABLE[2] / 2 + margin
+    inner = (x0 + float(P.CORNER) + hx, z0 + float(P.CORNER) + hz, x1 - float(P.CORNER) - hx, z1 - float(P.CORNER) - hz)
+    if inner[0] > inner[2] or inner[1] > inner[3]:
+        return None
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    xs = [inner[0] + 0.5 * i for i in range(int((inner[2] - inner[0]) / 0.5) + 1)]
+    zs = [inner[1] + 0.5 * i for i in range(int((inner[3] - inner[1]) / 0.5) + 1)]
+    spots = sorted(((x, z) for x in xs + [cx] for z in zs + [cz] if inner[0] <= x <= inner[2] and inner[1] <= z <= inner[3]),
+                   key=lambda p: (round(math.hypot(p[0] - cx, p[1] - cz), 6), p))
+    for x, z in spots:
+        if not any(x - hx < t[2] and t[0] < x + hx and z - hz < t[3] and t[1] < z + hz for t in taken):
+            return x, z
+    return None
+
+
+def _floors(b: Builder, rooms: list[Room], wells: dict[int, list[tuple[float, float, float, float]]],
+            taken: dict[int, list[tuple[float, float, float, float]]]) -> None:
     for key, storey, members in hall_blocks(rooms):
-        x0, z0, x1, z1 = (float(v) for v in hall_rect(members))
-        w, d = x1 - x0, z1 - z0
-        cx, cz = x0 + w / 2, z0 + d / 2
-        base = storey * float(P.LEVEL)
+        rect = tuple(float(v) for v in hall_rect(members))
+        below = [tuple(float(v) for v in (r.x0, r.z0, r.x1, r.z1)) for r in rooms if r.storey == storey - 1]
         rule = "finished floor over the hall" if len(members) > 1 else "finished floor over the room"
-        if storey == 0:
-            b.add(f"floor/{key}", b.kit.floor, "box", "solid", "floor", {"rule": rule, "room": key},
-                  (cx, -float(P.FLOOR_DEPTH) / 2, cz), (w, float(P.FLOOR_DEPTH), d))
-        else:
-            b.add(f"floor/{key}", b.kit.floor, "box", "solid", "floor", {"rule": "real upper floor", "room": key},
-                  (cx, base - jz / 2, cz), (w, jz, d), storey=storey)
+        if storey != 0:
+            rule = "real upper floor"
+        pieces = [(r, over) for part in C.rect_minus(rect, wells.get(storey, [])) for r, over in _over(part, below)]
+        for i, ((x0, z0, x1, z1), over) in enumerate(pieces):
+            y0, y1 = floor_slab(storey, over)
+            name = f"floor/{key}" if len(pieces) == 1 else f"floor/{key}/{i}"
+            b.add(name, b.kit.floor, "box", "solid", "floor", {"rule": rule, "room": key},
+                  ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), storey=storey)
     for key, storey, members in hall_blocks(rooms):
         if len(members) > 1:
             continue
-        x0, z0, x1, z1 = (float(v) for v in hall_rect(members))
-        b.add(f"furnishing/{key}", "furnishing", "box", "furnishing", "props", {"rule": "one table per room", "room": key},
-              ((x0 + x1) / 2, storey * float(P.LEVEL) + 0.4, (z0 + z1) / 2), (2.0, 0.8, 1.2), storey=storey)
+        spot = _free_spot(tuple(float(v) for v in hall_rect(members)), taken.get(storey, []) + wells.get(storey, []))
+        if spot is None:
+            b.markers.append({"key": f"furnishing/{key}", "kind": "no_free_floor", "at": b.world(*_xyz(_centre(members), 0.0))})
+            continue
+        b.add(f"furnishing/{key}", "furnishing", "box", "furnishing", "props",
+              {"rule": "one table per room, on free floor nearest the middle", "room": key},
+              (spot[0], storey * float(P.LEVEL) + TABLE[1] / 2, spot[1]), TABLE, storey=storey)
     for r in rooms:
         w, d = float(r.x1 - r.x0), float(r.z1 - r.z0)
         cx, cz = float(r.x0) + w / 2, float(r.z0) + d / 2
         base = r.storey * float(P.LEVEL)
         if r.decorative:
+            y0, y1 = floor_slab(r.storey, True)
             b.add(f"ceiling/{r.key}", "ceiling", "box", "solid", "floor",
                   {"rule": "ceiling closes the room below a decorative storey", "room": r.key},
-                  (cx, base - jz / 2, cz), (w, jz, d), storey=r.storey - 1, group="lid")
+                  (cx, (y0 + y1) / 2, cz), (w, y1 - y0, d), storey=r.storey - 1, group="lid")
         b.markers.append({"key": f"footprint/{r.key}", "kind": "outline",
                           "at": [b.world(float(x), base, float(z)) for x, z in ((r.x0, r.z0), (r.x1, r.z0), (r.x1, r.z1), (r.x0, r.z1))]})
 
 
-def _ceilings(b: Builder, rooms: list[Room]) -> None:
-    top = float(P.STOREY)
+def _climbs(b: Builder, rooms: list[Room]) -> tuple[list[dict], dict[int, list], dict[int, list]]:
+    by_key = {r.key: r for r in rooms}
+    rows, wells, taken = [], {}, {}
+    for c in b.fixture.climbs:
+        low, high = by_key[c.low], by_key[c.high]
+        base = low.storey * float(P.LEVEL)
+        height = (high.storey - low.storey) * float(P.LEVEL)
+        found = C.shape(c, base, height, floor_slab(high.storey, True)[0])
+        key = f"climb/{c.low}-{c.high}"
+        part = {"tread": b.kit.tread, "rung": "ladder_rung", "rail": "ladder_rail"}
+        for piece in found.pieces:
+            x0, z0, x1, z1 = C.plan_rect(c, piece.along, piece.across)
+            taken.setdefault(low.storey, []).append((x0, z0, x1, z1))
+            b.add(f"{key}/{piece.key}", part[piece.part], "box", "solid", "climb", {"rule": f"{c.kind} from {c.low} to {c.high}"},
+                  ((x0 + x1) / 2, (piece.y[0] + piece.y[1]) / 2, (z0 + z1) / 2), (x1 - x0, piece.y[1] - piece.y[0], z1 - z0),
+                  storey=low.storey, group=key)
+        if found.hatch is not None:
+            x0, z0, x1, z1 = C.plan_rect(c, *found.hatch)
+            top = base + height
+            b.add(f"{key}/hatch", "hatch", "box", "furnishing", "climb", {"rule": "the hatch stands open behind its well"},
+                  ((x0 + x1) / 2, top + 0.7, (z0 + z1) / 2), (x1 - x0, 1.4, z1 - z0), storey=high.storey, group=key)
+        wells.setdefault(high.storey, []).extend(found.wells)
+        rows.append({"key": key, "kind": c.kind, "low": c.low, "high": c.high, "base": base, "top": base + height,
+                     "rise": round(found.rise, ROUND), "wells": [[round(v, ROUND) for v in w] for w in found.wells],
+                     "arrive": [round(v, ROUND) for v in C.to_plan(c, *found.arrive)],
+                     "pieces": [f"{key}/{p.key}" for p in found.pieces if p.part == "tread"]})
+    return rows, wells, taken
+
+
+def _risers(b: Builder) -> list[tuple[float, float, tuple[float, float, float, float]]]:
+    from tools.house_lab import checks
+    out = []
+    for p in b.placements:
+        if p["layer"] != "walls" or p["role"] not in checks.SOLID_ROLES:
+            continue
+        box = checks.aabb(dict(p, origin=p["local"]["origin"], yaw=p["local"]["yaw"]))
+        if box is not None:
+            out.append((box[0][1], box[1][1], (box[0][0], box[0][2], box[1][0], box[1][2])))
+    return out
+
+
+def _lid(b: Builder, key: str, part: str, source: dict, rect, y0: float, y1: float, storey: int, risers: list) -> None:
+    holes = [r for low, top, r in risers if low < y1 - GRID and top > y0 + GRID]
+    pieces = C.rect_minus(rect, holes)
+    for i, (x0, z0, x1, z1) in enumerate(pieces):
+        b.add(key if len(pieces) == 1 else f"{key}/{i}", part, "box", "solid", "ceiling", source,
+              ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), storey=storey, group="lid")
+
+
+def _over_it(r: Room, rooms: list[Room]) -> list[Room]:
+    return [o for o in rooms if o.storey == r.storey + r.levels and o.x0 < r.x1 and r.x0 < o.x1 and o.z0 < r.z1 and r.z0 < o.z1]
+
+
+def _ceilings(b: Builder, rooms: list[Room], risers: list) -> None:
     rib, step, thick = float(P.CORNER) * 2, 0.8, 0.8
     slab = float(P.JOIST_ZONE)
     for key, storey, members in hall_blocks(rooms):
+        if any(_over_it(m, rooms) for m in members):
+            continue
         x0, z0, x1, z1 = (float(v) for v in hall_rect(members))
-        base = storey * float(P.LEVEL) + top
+        base = storey * float(P.LEVEL) + b.clear_top([r.key for r in members])
         source = {"rule": "one ceiling over the hall", "room": key}
         if len(members) == 1:
-            b.add(f"ceiling/{key}", "slab_ceiling", "box", "solid", "ceiling", dict(source, rule="flat ceiling over the chamber"),
-                  ((x0 + x1) / 2, base + slab / 2, (z0 + z1) / 2), (x1 - x0, slab, z1 - z0), storey=storey, group="lid")
+            _lid(b, f"ceiling/{key}", "slab_ceiling", dict(source, rule="flat ceiling over the chamber"), (x0, z0, x1, z1),
+                 base, base + slab, storey, risers)
             continue
         lines = sorted({float(v) for r in members for v in (r.x0, r.x1)})
         spans = []
         for line in lines:
             lo, hi = max(line - rib / 2, x0), min(line + rib / 2, x1)
             spans.append((lo, hi))
-            b.add(f"ceiling/{key}/rib-{line:g}", "vault_rib", "box", "solid", "ceiling", dict(source, rule="stone rib on the bay line"),
-                  ((lo + hi) / 2, base + (thick + step) / 2, (z0 + z1) / 2), (hi - lo, thick + step, z1 - z0), storey=storey,
-                  group="lid")
+            _lid(b, f"ceiling/{key}/rib-{line:g}", "vault_rib", dict(source, rule="stone rib on the bay line"),
+                 (lo, z0, hi, z1), base, base + thick + step, storey, risers)
         quarter = (z1 - z0) / 4
         for i, ((_, lo), (hi, _)) in enumerate(zip(spans, spans[1:])):
             for name, a, c, y0 in (("north", z0, z0 + quarter, base), ("crown", z0 + quarter, z1 - quarter, base + step),
                                    ("south", z1 - quarter, z1, base)):
-                b.add(f"ceiling/{key}/bay-{i}/{name}", "vault_block", "box", "solid", "ceiling",
-                      dict(source, rule="vault block between ribs"), ((lo + hi) / 2, y0 + thick / 2, (a + c) / 2),
-                      (hi - lo, thick, c - a), storey=storey, group="lid")
+                _lid(b, f"ceiling/{key}/bay-{i}/{name}", "vault_block", dict(source, rule="vault block between ribs"),
+                     (lo, a, hi, c), y0, y0 + thick, storey, risers)
+
+
+def _band(b: Builder, line: Line, a: float, c: float) -> tuple[float, float, float, float]:
+    pts = [b.run_point(line, t, z) for t in (a, c) for z in (-float(P.WALL_DEPTH), 0.0)]
+    return (round(min(p[0] for p in pts), 6), round(min(p[1] for p in pts), 6),
+            round(max(p[0] for p in pts), 6), round(max(p[1] for p in pts), 6))
 
 
 def _footing(b: Builder, lines: list[Line], fits: dict, floor: float) -> None:
     slope = float(b.fixture.slope)
     course = float(P.COURSE)
+    top = -float(P.FLOOR_DEPTH)
+    covered = [_band(b, l, 0.0, float(l.length)) for l in lines if l.kind == "exterior" and l.storey < 0]
     for line in lines:
         if line.kind != "exterior" or line.storey != 0:
             continue
-        last = float(line.length - line.ends[1].margin)
-        joints = sorted({0.0, last} | {float(s.start) for s in fits[line.name].segments if float(s.start) < last})
+        length = float(line.length)
+        joints = sorted({0.0, length} | {float(s.start) for s in fits[line.name].segments if 0.0 < float(s.start) < length})
         for a, c in zip(joints, joints[1:]):
-            pts = [b.run_point(line, t, z) for t in (a, c) for z in (-1.0, 0.0)]
-            ground = min(slope * p[0] for p in pts)
-            need = floor - float(P.FLOOR_DEPTH) - ground
-            if need <= 1e-9:
-                continue
-            bottom = floor - float(P.FLOOR_DEPTH) - course * math.ceil(need / course - 1e-9)
-            b.box_on_run(line, f"{line.name}/footing-{a:g}", "footing", "solid", "floor",
-                         {"rule": "stepped footing to the ground", "run": line.name, "ground": round(ground, 4)},
-                         a, c, -1.0, 0.0, bottom - floor, -float(P.FLOOR_DEPTH))
+            band = _band(b, line, a, c)
+            for i, (x0, z0, x1, z1) in enumerate(C.rect_minus(band, covered)):
+                ground = min(slope * x0, slope * x1)
+                need = floor + top - ground
+                if need <= 1e-9:
+                    continue
+                bottom = floor + top - course * math.ceil(need / course - 1e-9)
+                b.add(f"{line.name}/footing-{a:g}" + (f"/{i}" if i else ""), "footing", "box", "solid", "floor",
+                      {"rule": "stepped footing to the ground", "run": line.name, "ground": round(ground, 4)},
+                      ((x0 + x1) / 2, (bottom - floor + top) / 2, (z0 + z1) / 2), (x1 - x0, top - bottom + floor, z1 - z0))
+            covered.append(band)
 
 
 def _steps(b: Builder, door_line: Line, row: dict, floor: float, proj: float) -> None:
@@ -542,14 +744,17 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
     if fixture.family not in P.MEASURES or fixture.family not in P.FAMILY_PARTS:
         raise ValueError(f"{fixture.key}: no kit family {fixture.family} (has {', '.join(sorted(P.MEASURES))})")
     rooms = list(fixture.rooms)
-    floor = 0.0
+    floor = float(fixture.raised)
     if rooms and fixture.slope:
         corners = [float(fixture.slope) * float(x) for r in rooms if r.storey == 0 for x in (r.x0, r.x1)]
         floor = max(corners) + float(P.PLINTH)
     b = Builder(fixture, heading, dict(variants or {}), detail, floor)
     lines, wrong, table = lone_or_rooms(fixture)
     fits = _fits(lines, fixture.family)
-    wrong = wrong + hall_wrong(rooms)
+    wrong = wrong + hall_wrong(rooms, list(fixture.shared))
+    if fixture.roof:
+        wrong += [Diagnostic("tall_room_under_a_roof", r.key, r.x0, r.x1, "hall", f"{r.key} is {r.levels} storeys tall under a "
+                             "roof the roof builder does not raise") for r in rooms if r.levels > 1]
     diagnostics = [d.row() for d in wrong] + [d.row() for line in lines for d in fits[line.name].diagnostics]
     by_name = {line.name: line for line in lines}
     door_rows: list[dict] = []
@@ -561,7 +766,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         base = line.storey * float(P.LEVEL)
         run_rows.append({"key": line.name, "kind": line.kind, "storey": line.storey, "shell": line.shell,
                          "length": float(line.length), "yaw": (line.yaw + b.heading) % 360, "loop": line.loop,
-                         "base": base, "top": base + float(P.STOREY), "rooms": list(line.rooms),
+                         "base": base, "top": base + b.clear_top(line.rooms), "rooms": list(line.rooms),
                          "local": {"start": [sx, sz], "yaw": line.yaw},
                          "start": b.world(sx, base, sz), "end": b.world(ex, base, ez),
                          "ends": [e.kind for e in line.ends], "margins": [float(e.margin) for e in line.ends],
@@ -570,6 +775,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                          "segments": [{"start": float(s.start), "end": float(s.end), "part": s.part, "from": s.source}
                                       for s in result.segments]})
     roof = None
+    climb_rows: list[dict] = []
     if not diagnostics:
         for line in lines:
             result = fits[line.name]
@@ -581,10 +787,11 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                 _segment_solids(b, line, result, i, doors, door_rows, door_state)
         _posts(b, table)
         if rooms:
-            _floors(b, rooms)
+            climb_rows, wells, taken = _climbs(b, rooms)
+            _floors(b, rooms, wells, taken)
             if fixture.setting == "rock":
-                _ceilings(b, rooms)
-            if fixture.slope:
+                _ceilings(b, rooms, _risers(b))
+            if floor > 0:
                 _footing(b, lines, fits, floor)
                 for row in door_rows:
                     line = by_name[row["run"]]
@@ -602,13 +809,14 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
     doc = {
         "schema": SCHEMA, "fixture": fixture.key, "about": fixture.about, "heading": b.heading,
         "variants": dict(sorted(b.variants.items())), "detail": detail, "door_state": door_state,
-        "inputs": {"cell": float(P.CELL), "level": float(P.LEVEL), "storey": float(P.STOREY), "rise": float(P.RISE),
+        "inputs": {"cell": float(P.CELL), "level": float(P.LEVEL), "storey": float(P.STOREY), "roof_pitch": P.ROOF_PITCH,
                    "wall_depth": float(P.WALL_DEPTH), "corner": float(P.CORNER), "folk": P.FOLK["folk"],
-                   "floor": floor, "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": P.ROOF_STAND_IN.row()}},
+                   "floor": floor, "stone_to": float(fixture.stone_to), "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": P.ROOF_STAND_IN.row()}},
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,
-                   "decorative": r.decorative, "hall": r.hall} for r in rooms],
+                   "decorative": r.decorative, "hall": r.hall, "levels": r.levels,
+                   "columns": r.columns} for r in rooms],
         "holes": [[float(v) for v in h] for h in fixture.holes],
-        "runs": run_rows, "vertices": [_vertex_row(b, v) for _, v in sorted(table.items())], "doors": door_rows, "roof": roof.rows() if roof else None,
+        "runs": run_rows, "vertices": [_vertex_row(b, v) for _, v in sorted(table.items())], "doors": door_rows, "climbs": climb_rows, "roof": roof.rows() if roof else None,
         "pivot_local": [float(fixture.pivot[0]), 0.0, float(fixture.pivot[1])],
         "diagnostics": diagnostics,
         "placements": sorted(b.placements, key=lambda p: p["key"]),
@@ -692,7 +900,9 @@ def fixtures() -> dict[str, Fixture]:
         _wall("fail-span", "intentional failure: a 3-unit reserved span no surround joins",
               [aperture("door", 8, 3, "way:south")]),
         _pair("rooms-open", "two rooms, open passage on the shared side", "open"),
-        _pair("rooms-partition", "two rooms, closed partition (T-junctions at both fronts)", "partition"),
+        _pair("rooms-partition", "two rooms, closed partition (T-junctions at both fronts), each with its own street door",
+              "partition", {"openings": (_w("a", "south", 8, "door", source="way:a south"),
+                                         _w("b", "south", 24, "door", source="way:b south"))}),
         _pair("rooms-door", "two rooms, hinged doorway in the partition, swinging into b", "door", at=8),
         _pair("rooms-secret", "two rooms, a secret way in the partition", "secret", at=8),
         Fixture("return-narrow", "narrow 4-unit returns of a bay projection on a room",
@@ -704,7 +914,8 @@ def fixtures() -> dict[str, Fixture]:
                 shared=(Shared("low", "tall", "door", _q(8), swing_into="low", source="way:tall-low"),),
                 openings=(_w("tall", "south", 8, "door", source="way:tall south"), _w("tall-up", "south", 8),
                           _w("low", "south", 24)),
-                size=(_q(32), _q(16)), roof="x", pivot=(_q(8), _q(16)), tags=("stage2", "stage3")),
+                size=(_q(32), _q(16)), roof="x", pivot=(_q(8), _q(16)), tags=("stage2", "stage3"),
+                climbs=(C.Climb("stair", "tall", "tall-up", (_q(2), _q(4)), 90),)),
         _pair("fail-swing", "intentional failure: a door swinging into a 2-unit closet", "door",
               {"openings": (_w("a", "south", 8, "door", source="way:a south"),)}, b_width=2, at=8),
         _pair("fail-tee", "intentional failure: a window into the partition's T post", "partition",
@@ -736,7 +947,8 @@ def fixtures() -> dict[str, Fixture]:
                 rooms=(room("core", 0, 0, 16, 16), room("core-up", 0, 0, 16, 16, 1), room("lean", 0, 16, 16, 32)),
                 shared=(Shared("core", "lean", "door", _q(8), swing_into="lean", source="way:core-lean"),),
                 openings=(_w("lean", "south", 8, "door", source="way:lean"),),
-                size=(c, _q(32)), roof="x", pivot=(_q(8), _q(32)), tags=("stage3",)),
+                size=(c, _q(32)), roof="x", pivot=(_q(8), _q(32)), tags=("stage3",),
+                climbs=(C.Climb("stair", "core", "core-up", (_q(2), _q(4)), 90),)),
         Fixture("slope", "cottage on a slope: stepped footing, level threshold, steps",
                 rooms=(room("cottage", 0, 0, c, c),), openings=(_w("cottage", "south", 8, "door", source="way:south"),),
                 size=(c, c), roof="x", pivot=(c / 2, c), slope=_q("0.12"), tags=("stage3",)),
@@ -746,7 +958,8 @@ def fixtures() -> dict[str, Fixture]:
                 shared=(Shared("a", "b", "door", _q(8), source="way:a-b"),
                         Shared("a-up", "b-up", "door", _q(8), source="way:a-up-b-up")),
                 openings=(_w("a", "south", 8, "door", source="way:a"), _w("a-up", "south", 8), _w("b-up", "south", 24)),
-                size=(_q(32), c), roof="x", pivot=(_q(8), c), tags=("stage3",)),
+                size=(_q(32), c), roof="x", pivot=(_q(8), c), tags=("stage3",),
+                climbs=(C.Climb("stair", "a", "a-up", (_q(2), _q(4)), 90),)),
         Fixture("upper-deco", "a decorative upper storey (look only) over two one-storey rooms",
                 rooms=(room("a", 0, 0, 16, 16), room("b", 16, 0, 32, 16), room("up", 0, 0, 32, 16, 1, decorative=True)),
                 shared=(Shared("a", "b", "door", _q(8), source="way:a-b"),),
