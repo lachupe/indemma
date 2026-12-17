@@ -70,7 +70,7 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 		clear()
 		return
 	var context: Dictionary = {"point": pos}
-	var kind: String = commands.thing_at(pos, false, context)
+	var kind: String = commands.object_at(pos, false, context)
 	if kind not in ["mob", "player", "door", "item"]:
 		clear()
 		return
