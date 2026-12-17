@@ -577,6 +577,7 @@ stones_lean_smoke fast
 instance_hand_floors_smoke map
 typed_read_smoke fast
 elven_lids_map_smoke map
+lid_seat_smoke fast
 lid_height_map_smoke map
 mumecore_godot_smoke fast own
 link_transports_smoke fast own
@@ -753,3 +754,5 @@ prop_footprint_smoke fast
 launcher_unclean_smoke fast
 watchdog_smoke fast own
 way_markers_smoke fast
+house_lab_town_smoke fast
+room_windows_smoke map timeout=900

@@ -12,10 +12,12 @@ Implementation brief for [FEAT.633, the city house kit](../tasks/backlog/feature
 |---|---|---|
 | 0–3 | [Construction lab](#delivery-sequence) | Baseline recorded, joints and roofs proven on isolated geometry |
 | 4–5 | Test street | Four houses stand together, the user has seen the block shapes and the [scale matrix](#scale-test-matrix) passes |
-| 6 | Bree block pilot | Layout and visibility fixes proven, three real frontages inspected |
+| 6 | Bree block pilot | Layout and visibility fixes proven, three real frontages inspected. Entry condition (the user, 2026-12-16): scaling, combining multiroom places and squeezed rooms are solved first, see below |
 | 7–8 | Place study and asset trials | Local evidence reviewed, each replacement batch passes in the original fixtures |
 | 9–10 | Finished pilot and town | Approved pilot, complete inventory and repeatable route checks |
 | 11–12 | Regional and future extensions | Separate scoped trials retain earlier checks |
+
+**Stage 6 entry condition, the user, 2026-12-16:** "If the whole thing is not yet solved / changed. I wrote enough additional requirements for the house kit. We have to solve them before we get to actual application: * scaling * combining (multiroom places, like khuzur, also scaling) * miniatures or rather squeezed in rooms - roof height, walls height, double walls issues. palisades etc. We had a bunch of issues and errors with this city or wall kit. We need to make this solid." The three requirements are scaling, combining multiroom places and squeezed rooms. Combining and squeezed rooms get their own slices after an inventory of the known bug tickets.
 
 ## Scope and authority
 
@@ -49,7 +51,7 @@ Use the same measurements, joint positions and assembly decisions for blocks and
 | [KitFace](../../bake/edges/kit_face.py), [side stretches](../../bake/side_pieces/side_stretches.py) and [SidePieces](../../src/runtime/rooms/side_pieces.gd) | Use existing ownership of each wall and stretch, course holds, gaps, wall top, storey and tile visibility. Do not select a second owner by looking at the camera or room order. |
 | [Folk sizes](../../data/folk_sizes.json), [door openings](../../bake/edges/way_opening.py), [measured leaves](../../data/doorway_openings.json) | Reuse the actual opening, leaf shape, direction, state key and clearance. New surrounds must pass the measurement pipeline. Decorative shutters do not change discovery. |
 | [Front placement](../../bake/planes/building_fronts.py), [near fit](../../bake/planes/building_size.py), [BuildingFront](../../src/runtime/world/building_front.gd) | Plot, facade line, ground seat, door limits and frame transform stay authoritative. Avoid an independent recenter or automatic lift. |
-| [RoomWindows](../../src/runtime/rooms/room_windows.gd), [MapRoomView](../../src/runtime/rooms/map_room_view.gd) | TownFacades, a separate facade layer, was deleted on 2026-12-16 (FIX.793, ADR 0402): a facade is a finish of the owning wall. RoomWindows still plans by room; for each migrated family, replace that placement decision. Reuse lighting and glass behaviour at planned openings. |
+| [RoomWindows](../../src/runtime/rooms/room_windows.gd), [MapRoomView](../../src/runtime/rooms/map_room_view.gd) | TownFacades, a separate facade layer, was deleted on 2026-12-16 (FIX.793, ADR 0402): a facade is a finish of the owning wall. RoomWindows places a window only on a side's drawn bake wall that covers it (RoomBuild.side(): stretches, foot, top; never a model's inside wall; FIX.1203); for each migrated family, replace that placement decision with the owning face's window slots. Reuse lighting and glass behaviour at planned openings. |
 | [MapRoof](../../src/runtime/rooms/map_roof.gd), [LocalSpaceRoot](../../src/runtime/world/local_space_root.gd) | Keep the building-level lid, current-room visibility and shell state. MapRoof is the one owner of chimney placement. |
 | [Room look](../../bake/room_rules/room_facts/look.py), [wall kits](../../data/props/wall_kits.json), [model pool](../../bake/room_rules/model_pool.py) | Read culture, condition, chosen models and stable variation. Extend the existing lookup where required. Preserve explicit hand choices. |
 | [Prop seats](../../src/runtime/rooms/prop_slots.gd), [static prop plan](../../bake/room_tiles/room_emit.gd) | Offer available wall stretches and exclusions to the current prop system. Keep gameplay objects, lights and street clutter from being placed twice. |
@@ -107,6 +109,8 @@ Trial a long main range with a second parallel ridge above the two rear rooms. G
 ## Scaling, detail and visibility
 
 **Near means the fitted size for that role.** Zooming in near the building should restore that exact transform. A faraway building can still be distance-reduced when the camera is zoomed in. The player's size, collision, picking of real ways and walk graph must never be driven by decorative detail.
+
+**Decided by the user, 2026-12-16:** "Bree and instances don't shrink really. I only talk about the outer world, where we have distance and huge zoom and actual scale problems." The scale-down applies to a kit house standing in the outer world, as an entrance or placeholder on DistanceDial's structure path. Houses in Bree's town frame and inside instances keep their size. There the camera alone reduces them and far detail is simplified.
 
 ### Current behaviour to preserve
 

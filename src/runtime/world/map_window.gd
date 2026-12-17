@@ -965,7 +965,6 @@ const FREE_MOST: int = 24
 const FREE_USEC: int = 1500
 const FREE_FAST_USEC: int = 4000
 var _free_owed: float = 0.0
-var rooms_held_most: int = 0
 var freed_most: int = 0
 
 func follow_budget() -> void:
@@ -976,8 +975,7 @@ func follow_budget() -> void:
 func follow_budget_now() -> void:
 	_budget_wait = MemoryBudget.REFRESH_SECONDS
 	var held_now: int = cache.rooms_held + cache.reserved_rooms
-	rooms_held_most = maxi(rooms_held_most, held_now)
-	var facts: Dictionary = MemoryBudget.read(held_now, {}, rooms_held_most)
+	var facts: Dictionary = MemoryBudget.read(held_now)
 	var done: Dictionary = MemoryBudget.apply(cache, facts)
 	_free_fast = bool(done["low"])
 	reach_preload.note_memory(facts, done)

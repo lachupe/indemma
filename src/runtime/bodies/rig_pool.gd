@@ -483,6 +483,7 @@ func _advance(making: String, state: String) -> void:
 				_making["scene"] = load(making) as PackedScene if ResourceLoader.exists(making) else null
 				_making["state"] = "build"
 			elif ResourceLoader.load_threaded_request(making) == OK:
+				KitLoad.read_after_ready(making)
 				_making["state"] = "loading"
 			else:
 				_give_up()
