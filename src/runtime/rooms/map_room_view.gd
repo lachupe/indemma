@@ -812,19 +812,11 @@ func wall_rock(family: String) -> Color:
 func wall_rock_material(mesh: Mesh, surface: int, family: String) -> ShaderMaterial:
 	var stone: String = WallKits.stone_of(CaveKit.kit_of(CaveKit.mesh("wall", family, wall_kit)))
 	if not stone.is_empty():
-		return stone_material(wall_rock(family), stone)
+		return RockMass.shared_material(wall_rock(family), stone)
 	return Palette.as_colour(mesh, surface, wall_rock(family))
 
-static var _stoned: Dictionary[String, ShaderMaterial] = {}
-
 static func in_stone(mesh: Mesh, surface: int, tint: Color, saturation: float) -> ShaderMaterial:
-	return stone_material(Palette.drawn(Palette.mean_colour(mesh, surface), tint, saturation), WallKits.stone_of(CaveKit.kit_of(mesh)))
-
-static func stone_material(base: Color, stone: String) -> ShaderMaterial:
-	var key: String = "%s|%s" % [base.to_html(), stone]
-	if not _stoned.has(key):
-		_stoned[key] = RockMass.rock_material(base, stone)
-	return _stoned[key]
+	return RockMass.shared_material(Palette.drawn(Palette.mean_colour(mesh, surface), tint, saturation), WallKits.stone_of(CaveKit.kit_of(mesh)))
 
 func in_rock() -> bool:
 	return terrain in ["TUNNEL", "CAVERN"] or sky == BakedRooms.UNDERGROUND

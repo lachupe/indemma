@@ -279,10 +279,10 @@ static func maps_of(stone: String) -> Dictionary:
 	return _made[key]
 
 ## rock_material() of `base`, made once and shared (BarrierRocks' one material: one batch key, one see-through twin).
-static func shared_material(base: Color) -> ShaderMaterial:
-	var key: String = "#shared " + base.to_html()
+static func shared_material(base: Color, stone: String = "") -> ShaderMaterial:
+	var key: String = "#shared " + base.to_html() + (" " + stone if not stone.is_empty() else "")
 	if not _made.has(key):
-		_made[key] = {"material": rock_material(base)}
+		_made[key] = {"material": rock_material(base, stone)}
 	return _made[key]["material"]
 
 ## The rocks made so far, by what they were made from: a cave's rock is the same in every build, and
