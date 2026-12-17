@@ -317,7 +317,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0104 — One complex keeps one wall dressing; a room switches only on strong evidence](0104-one-wall-dressing-per-complex.md) · accepted · kits, walls, culture, blue-mountains
 - [0111 — An existing model that only fits after rescaling counts as new; a retexture fit needs a yes](0111-a-model-needing-rescale-counts-as-new.md) · accepted · models, meshy, spending
 - [0112 — Tripo makes beasts, super mobs and every animal that must move; ordinary bipeds stay off it](0112-tripo-for-beasts-super-mobs-and-moving-animals.md) · accepted · models, tripo, spending, figures
-- [0126 — Hobbit looks need the Shire region, never a word like "hole"; elven places get no mannish huts](0126-hobbit-looks-need-the-shire.md) · accepted · houses, culture
+- [0422 — Hobbit-built rooms outside the Shire by their own name](0422-hobbit-built-rooms-outside-the-shire-by-their-own-name.md) · accepted · houses, culture
+- [0126 — Hobbit looks need the Shire region, never a word like "hole"; elven places get no mannish huts](0126-hobbit-looks-need-the-shire.md) · accepted, revised in part by 0422 · houses, culture
 - [0128 — No small cottage pieces in cities; more houses means models sized for our rooms](0128-no-small-cottages-in-cities.md) · accepted · cities, houses, models
 - [0133 — Model variety is stable per place: chosen by fit, room words and a hash of the room, never at random](0133-model-variety-stable-per-place.md) · accepted · models, props, placement
 - [0134 — An open-world building is a model on a level socket, never kit walls on the land](0134-open-world-houses-are-models-on-sockets.md) · accepted · houses, walls, models
@@ -440,7 +441,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **client**: 0223, 0272, 0302, 0304, 0305, 0309, 0333, 0338, 0359
 - **combat**: 0264, 0268, 0275, 0364
 - **communication**: 0030
-- **culture**: 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231
+- **culture**: 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231, 0422
 - **data**: 0047, 0055, 0060, 0120, 0175
 - **deathtraps**: 0081, 0142
 - **dial**: 0068, 0069, 0315, 0339
@@ -471,7 +472,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hand**: 0210, 0232, 0332
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260, 0377
 - **hills**: 0053, 0061
-- **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259, 0382, 0384, 0386, 0402
+- **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259, 0382, 0384, 0386, 0402, 0422
 - **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0246, 0276, 0301, 0341, 0342, 0344, 0347, 0381, 0393, 0394
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0347, 0359, 0363, 0364
