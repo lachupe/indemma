@@ -30,8 +30,9 @@ Exclusions: cover and grass clutter, the map filler, ring-0 land, water reaches 
 round the focus (outside rooms; Fable's design section 5); models' far levels (PERF.138, PERF.128); shared materials
 (PERF.143) and the zone map (PERF.142) stay their own tickets.
 Folds in: PERF.139 (prop prefabs) as slice 4, PERF.140 (ladder scopes) as slice 3's first measurement, PERF.141
-(relocation holds for the arrival ring) as slice 5. PERF.137 (side tiles before the view shows) is done by FEAT.655's ring
-and fill. Those records live on `records/runtime-built-1217`; mark them when that branch lands.
+(relocation holds for the arrival ring) as slice 5; those three records are marked superseded by this ticket. PERF.137
+(side tiles before the view shows) is FEAT.655's ring and fill. PERF.148's ViewHold and facts row `view.arrival_hold`
+(perf/room-build-1217), if landed first, is the relocation hold slice 5 reuses.
 Depends on: FEAT.655 (side tiles as chunks: the ring, the fill pattern, ADR 0415).
 Constraints: ADR 0428 (this ticket's design, extends ADR 0415 to rooms); ADR 0328 (Python transformers, pieces in the
 store, binary exporters at the end; the 8t Godot shards stay a migrating step); ADR 0239 (an edit builds only what it
@@ -91,14 +92,28 @@ Fact and owner: new: `room_chunks.ready` (the RAM level of room tiles and the me
   5. The ring: static families handed to the renderer per chunk (RenderingServer, as FEAT.655's SideDraw), room views
      shrink to the live layer, the relocation hold waits for the ring (PERF.141); ladder rungs, reach preload and frame
      cache paths for moved families deleted.
+- 2026-12-18 (the worker), slice 1 measured (proof tools, pictures and the full table: `<storage>/room-chunks-1217/notes.md`
+  and `<storage>/room-chunks-1217/proof/`): the forest leg's `room.ground` 751 -> 320 ms main thread, worst frame 42.5 ->
+  4.4 ms; Bree 151 -> 140 ms (Bree's floors are flat; what stays is `RoomFloor.of`, the room's ground facts, slice 3).
+  Pictures main against branch within the noise (spawn 0.21-0.23 %, Bree 0.20-0.27 %, forest 0.07 % of pixels over 8/255;
+  noise 1.2-1.7 %). The fill: 3,098 tiles, 11,317 floors, 8.4-9.3 s at Loading beside the rooms step; settled 59.5 s
+  against 56.2 s warm (the shader step dominates). Static memory +250 MB. A first version kept the placements decoded
+  (329,142 group dictionaries, 688 MB); they are kept as bytes and decoded per room on the dressing job's worker.
 - Shader kinds: PERF.126 part 2 (`static func warm_drawn()`) has not landed on this branch's base; the kinds of each slice
   are recorded here as they are added. Slice 1 adds none (floors keep their materials).
 
 ## Handoff / resume
 
-Updated: 2026-12-17 Europe (session 1)
+Updated: 2026-12-18 Europe (session 1)
 Commit: see branch feat/room-chunks-1217
-Implemented: inventory, ticket, ADR 0428.
-Validation: none yet.
-Next action: slice 1.
-Blockers / unverified: none.
+Implemented: inventory (`<storage>/room-chunks-1217/notes.md`), ticket, ADR 0428; slice 1: `RoomFill`
+(`src/runtime/rooms/room_fill.gd`) reads every room tile on workers at Loading nearest the login room first and keeps it
+(records; placements as bytes), makes every baked floor once in 6 ms slices and keeps it; `RoomTiles` reads only through
+it (the 16-tile LRU and the main-thread unpack are gone); `RoomAttach.ground` takes the ready floor; Loading step
+"Filling the rooms' tiles"; facts row `room_chunks.ready`; `room_tiles_smoke` guards it.
+Validation: room_tiles_smoke, startup_monitor_smoke; proof above (no bake: the release's room_tiles.bin).
+Next action: slice 2, dressing as ready MultiMesh buffers per room and tree kit at Loading (the dressing job reads them).
+Blockers / unverified: not done of the ticket's acceptance: slices 2-5 (dressing, shells and their bake rows, props, the
+ring and live-layer-only room views); rooms whose asks differ from the player's knowledge are still produced on the main
+thread (`RoomFloor.produce`), which the acceptance forbids: slice 3 moves knowledge to per-piece masks or worker
+re-production. No Laptop-preset numbers yet.

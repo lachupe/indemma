@@ -75,12 +75,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 - [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
 
-Showing 66 of 211. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
-
-Accounting: 3493 records; blocked=2; done=2093; needs-review=3; needs-verification=187; open=948; parked=19; superseded=241.
-- [FIX.798](docs/tasks/backlog/fixes/FIX.798.md) Land and growth follow the room's words: every read land word is an ask the bake meets or lists (ro… (open, P1)
-- [FIX.903](docs/tasks/backlog/fixes/FIX.903.md) Tree ways drawn as miniatures: a trunk with its door (the user: "Trunk with its door") (open, P1)
-
 Showing 66 of 212. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3499 records; blocked=2; done=2101; needs-review=3; needs-verification=184; open=946; parked=19; superseded=244.
+Accounting: 3501 records; blocked=2; done=2101; needs-review=3; needs-verification=184; open=945; parked=19; superseded=247.

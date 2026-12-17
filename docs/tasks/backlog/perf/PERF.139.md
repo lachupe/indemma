@@ -1,7 +1,7 @@
 ---
 id: "PERF.139"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -37,6 +37,8 @@ Fact and owner: how a prop kind is drawn: `MapProps.place`/`dress`, `RoomObjectV
 - Deep: the study's probe cold and warm; census by node name before and after; pictures of Bree and forest rooms with props.
 
 ## Decisions and evidence
+
+- 2026-12-17 (the Performance session, FEAT.664): folded into FEAT.664 as slice 4 (props as prefabs and instance rows), the same work under ADR 0428 (rooms as baked chunks); continue there.
 
 - Study inventory row 4 and 17, recommended order step 2; size 2-3 days. Option (a) bake it later or (b) prefab cache now.
 - Priority P1: serves goal 5 and the user's "preload and fully draw" question for procedural models; props are the fourth main-thread family (2.5 s a tour).
