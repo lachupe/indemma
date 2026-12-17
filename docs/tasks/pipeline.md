@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 74 (135 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 60 (121 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -88,7 +88,7 @@ none
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
-## user (74) — waiting for the user's own check
+## user (60) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -134,17 +134,7 @@ none
 - [FEAT.577](../../docs/tasks/backlog/features/FEAT.577.md) Shipped templates: Mr. Azazello's, the class variations and a troll's (needs-verification, P2) — feat/templates-577 — no note
 - [FEAT.581](../../docs/tasks/backlog/features/FEAT.581.md) Spell sound touches on the buses: Elbereth cry, black breath ducking,… (needs-verification, P2) — no branch — no note
 - [FEAT.593](../../docs/tasks/backlog/features/FEAT.593.md) Lines like 'X gives you Y' appear in the inventory window (needs-verification, P2) — no branch — no note
-- [FEAT.609](../../docs/tasks/backlog/features/FEAT.609.md) Visuals 1: Lighting and post-processing pass (AgX, subtle bloom, SSAO… (needs-verification, P2) — feat/visuals-poc — no note
-- [FEAT.610](../../docs/tasks/backlog/features/FEAT.610.md) Visuals 2: Warm town street lighting, torches, campfires, carried lig… (needs-verification, P2) — feat/visuals-610-warm-lights — no note
-- [FEAT.611](../../docs/tasks/backlog/features/FEAT.611.md) Visuals 3: PBR roughness and specular variation in palette.gdshader (needs-verification, P2) — feat/visuals-356 — no note
-- [FEAT.612](../../docs/tasks/backlog/features/FEAT.612.md) Visuals 4: Bree architectural silhouettes, hero props, curbs and wall… (needs-verification, P2) — feat/visuals-612-4c-props — no note
-- [FEAT.613](../../docs/tasks/backlog/features/FEAT.613.md) Visuals 5: Town ground macro-variation, organic road/plaza borders an… (needs-verification, P2) — feat/visuals-356 — no note
-- [FEAT.614](../../docs/tasks/backlog/features/FEAT.614.md) Visuals 6: Oblique 3/4 town camera framing and diagonal default yaw (needs-verification, P2) — feat/visuals-356 — no note
-- [FEAT.619](../../docs/tasks/backlog/features/FEAT.619.md) Ship neutral starter aliases and bindings, keep personal files import… (needs-verification, P2) — feat/player-defaults — no note
-- [FIX.245](../../docs/tasks/backlog/fixes/FIX.245.md) Props seeded from the map's frozen contents: loose objects left by pl… (needs-verification, P2) — no branch — no note
 - [FIX.919](../../docs/tasks/backlog/fixes/FIX.919.md) A map request held for the data collection question is sent without t… (needs-verification, P2) — no branch — no note
-- [FIX.1113](../../docs/tasks/backlog/fixes/FIX.1113.md) Character setup page: name the profile import, keys layout and discov… (needs-verification, P2) — no branch — no note
-- [FIX.1114](../../docs/tasks/backlog/fixes/FIX.1114.md) Third person: the camera follows the mouse by default (needs-verification, P2) — no branch — no note
 - [FIX.1161](../../docs/tasks/backlog/fixes/FIX.1161.md) Sound: Trigger spell touches from confirmed outcomes and reset the mix (needs-verification, P2) — fix/sound-touch-dec15 — no note
 - [FIX.1162](../../docs/tasks/backlog/fixes/FIX.1162.md) Sound: Finish failed sound loads and bound command playback (needs-verification, P2) — fix/sound-assets-dec15 — no note
 - [FIX.1163](../../docs/tasks/backlog/fixes/FIX.1163.md) Sound: Keep authored bearings and use consistent room audibility (needs-verification, P2) — fix/sound-space-dec15 — no note
@@ -157,10 +147,6 @@ none
 - [MAPEDIT.913](../../docs/tasks/backlog/mapedits/MAPEDIT.913.md) the ground here is flickering a lot. Seems like 2 ground plus piers d… (needs-verification, P2) — no branch — no note
 - [MAPEDIT.935](../../docs/tasks/backlog/mapedits/MAPEDIT.935.md) the rocks at the border of the river all along look like sides that b… (needs-verification, P2) — no branch — no note
 - [MAPEDIT.993](../../docs/tasks/backlog/mapedits/MAPEDIT.993.md) i think we need special models for this towers. there are a few aroun… (needs-verification, P2) — no branch — no note
-- [MAPEDIT.1046](../../docs/tasks/backlog/mapedits/MAPEDIT.1046.md) only the icon is not clear, may be this tunnel like cave? with two en… (needs-verification, P2) — no branch — no note
-- [MAPEDIT.1071](../../docs/tasks/backlog/mapedits/MAPEDIT.1071.md) east needs one proper icon, ocish camp icon likely (needs-verification, P2) — no branch — no note
-- [MAPEDIT.1181](../../docs/tasks/backlog/mapedits/MAPEDIT.1181.md) the stone is too small to cover the whole hole leading down (needs-verification, P2) — no branch — no note
-- [MAPEDIT.1245](../../docs/tasks/backlog/mapedits/MAPEDIT.1245.md) this and room 1e flicker, but BELOW the pier. the pier is ok (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1267](../../docs/tasks/backlog/mapedits/MAPEDIT.1267.md) this is not a chrone, this is a chair! (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1301](../../docs/tasks/backlog/mapedits/MAPEDIT.1301.md) we need a stone house model, smaller one, placed closer to the room b… (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1302](../../docs/tasks/backlog/mapedits/MAPEDIT.1302.md) the fireplace to the north is BROKEN. we need a proper model and no f… (needs-verification, P2) — no branch — no note
