@@ -500,10 +500,13 @@ func reach_now() -> float:
 var _near_since: int = -1
 var _last_near_ms: int = -1
 var _mesh_waits: int = 0
+var _upload_worst: int = 0
+var _upload_bytes_worst: int = 0
 
 func stream_stats() -> Dictionary:
 	return {"side_wait_ms": Time.get_ticks_msec() - _near_since if _near_since >= 0 else -1,
-		"side_last_ms": _last_near_ms, "side_jobs": _wanted.size(), "side_mesh_waits": _mesh_waits, "side_fill_ms": _fill.took_ms}
+		"side_last_ms": _last_near_ms, "side_jobs": _wanted.size(), "side_mesh_waits": _mesh_waits, "side_fill_ms": _fill.took_ms,
+		"side_upload_worst_us": _upload_worst, "side_upload_bytes_worst": _upload_bytes_worst}
 
 func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 	if _frame < 0 or not _fill.ready():
@@ -532,7 +535,11 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 	while not _wanted.is_empty() and bytes < BYTES_A_FRAME and Time.get_ticks_usec() - started < left:
 		var tile: Vector4i = _wanted.pop_front()
 		if not built.has(tile):
-			bytes += upload(tile)
+			var began: int = Time.get_ticks_usec()
+			var size: int = upload(tile)
+			bytes += size
+			_upload_worst = maxi(_upload_worst, Time.get_ticks_usec() - began)
+			_upload_bytes_worst = maxi(_upload_bytes_worst, size)
 	FrameBudget.end(&"side_draw.upload")
 	budget.spent(&"side_draw.near", Time.get_ticks_usec() - started)
 	if _wanted.is_empty():
