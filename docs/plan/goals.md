@@ -31,7 +31,7 @@ for visual work, test proofs and user decisions.
 
 Each joins the root-cause ticket that removes its cause; a group closes when its tickets and its own map edits do.
 Keep all associated tickets when grouping topics.
-Ten groups (three added 2026-12-17: webs, low-poly models, code-built models); each keeps the old topics' words and tickets in bold under its name. Old GPUs and Old kits moved to the release
+Eleven groups (four added 2026-12-17: webs, low-poly models, code-built models, bodies and mobs); each keeps the old topics' words and tickets in bold under its name. Old GPUs and Old kits moved to the release
 track (goal 3) below; Players' finds waits as a later row.
 
 | Group | What is still open (the former topics in bold) | Tickets | Who |
@@ -46,6 +46,7 @@ track (goal 3) below; Players' finds waits as a later row.
 | Webs and spiders | **Webs, cocoons and spidery places** (the user, 2026-12-17: "cocoons and webs and spidery places need improvement"): cobweb models (MAPEDIT.1219: "we need better, much better models of the cobwebs"), cocoons, webbed tunnels and tree-nests as silk, webs that block an exit | FEAT.658 (topic), MAPEDIT.1219, FEAT.193, FEAT.453 (7b, B2 webs) | unassigned |
 | Low-poly models | **No low-poly models** (the user, 2026-12-17: "get rid of all lowpoly models"): the old kits, trees, bushes and bodies replaced, then deleted; moved here from the release track | FEAT.659 (topic), FEAT.399 (Kenney and Quaternius, steps B-E; building pieces wait for FEAT.633), FEAT.113, FEAT.321, FIX.1201, FIX.1112, FEAT.110, FEAT.507 | unassigned |
 | Code-built models | **No code-built stand-ins** (the user, 2026-12-17: "get rid of all (almost?) procedurally generated models. Wheby i recall being surprised that some of them looked great."): every model made in code pictured, the user keeps the good ones, the rest replaced | FEAT.660 (topic), FEAT.143, FEAT.151 | unassigned |
+| Bodies and mobs | **Replace broken bodies now** (the user, 2026-12-17: "One more ticket, for the very next time - replace broken player models" and "replace bad mobs and smobs models. Add new models where needed"; 25k Tripo credits): player bodies with stretched short arms, no finger bones or too few polygons; bad and missing mob and smob models; 4K masters, tiers 1K/2K/4K | FEAT.661 (player bodies, first), FEAT.662 (mobs and smobs), FEAT.110 | unassigned |
 
 ### Release track parts of the former topics (goal 3)
 
