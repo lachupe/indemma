@@ -6,7 +6,7 @@ extends "res://tests/test_support.gd"
 #     draws the borders by and the pointer is told its Zone by; rooms added later; the shader's wander to the bit;
 #   - hover and pick (ZoneController): only while the tint shows (area amount > 0);
 #   - the Zone card (ZoneCard): the painting with its credit, the description; the text alone without a painting;
-#   - Discovery: the rooms not entered lay no Zone (ZoneController.rows()), so an unfound Zone has no cell;
+#   - Discovery: the rooms not entered lay no Zone (ZoneController.laid()), so an unfound Zone has no cell;
 #   - the Zones found (ProfileKnowledge.record_zone(), ZoneController.room_entered(), count_found()): the notice once per
 #     Zone and only in Discovery mode, the Zones of rooms found before counted silently;
 #   - data/zones/zones.json: all 43 of the map's areas, each 120-200 words in three paragraphs, no spoiler words;
@@ -172,15 +172,13 @@ func discovery() -> void:
 	var map: MapCatalogue = little_map()
 	var book := ZoneBook.load_from()
 	var ids := PackedStringArray(["1", "2", "3", "4"])
-	var laid: Array = ZoneController.rows(map, ids, book)
-	var numbers: PackedByteArray = laid[1]
+	var rows: ZoneController.Rows = ZoneController.lay(map, ids, book)
+	var visited: Dictionary[String, bool] = {"1": true}
+	var numbers: PackedByteArray = ZoneController.laid(rows, visited, false)[1]
 	check(numbers[0] == book.number_of("shire") and numbers[2] == book.number_of("bree"), "with the mode off every room lays its Zone")
-	DiscoveryPolicy.of(map).enabled = true
-	DiscoveryPolicy.of(map).visited.clear()
-	DiscoveryPolicy.of(map).visited["1"] = true
-	numbers = ZoneController.rows(map, ids, book)[1]
+	numbers = ZoneController.laid(rows, visited, true)[1]
 	check(numbers[0] != 0 and numbers[1] == 0 and numbers[2] == 0 and numbers[3] == 0, "in Discovery mode only the rooms entered")
-	var made: ZoneMap = ZoneController.build(Rect2i(-5, 5, 30, 10), ZoneController.rows(map, ids, book))
+	var made: ZoneMap = ZoneController.build(Rect2i(-5, 5, 30, 10), ZoneController.laid(rows, visited, true))
 	check(made.counts().has(book.number_of("shire")) and not made.counts().has(book.number_of("bree")),
 		"an unfound Zone has no cell: no border, hover, name or card")
 
