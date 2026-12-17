@@ -58,6 +58,14 @@ Decisions go to the user before any code.
 - FEAT.201: the palisade ring on a miniature's footprint (the 12998 village), P2.
 - FEAT.202: the Dunlending hut look for INDOORS rooms (round hut, not box shell and hip roof), P2.
 
+## Order against the house kit (2026-12-17)
+
+The user, 2026-12-17: "Possibly, align with the house kit topic? May be some of the tickets only make sense afterwards?"
+Split by that: the terrain part goes on now, the settlement part waits. Now: Bree hill (the hill rising from the
+South Gate's side to the north-east) and the Rivendell valley, land and heights only, coordinated with FIX.798's
+owner. After the house kit (FEAT.633: Bree pilot stage 6, buildings stage 8, walls and rings stage 10): the icons'
+walls, gates, houses and rings, which the kit will own.
+
 ## Handoff / resume
 - 2026-11-05: written by the desktop coordinator at the user's request; assigned to the ThinkPad after its rivers work
   (FEAT.197) lands and FIX.372, or as it sees fit with the user.
