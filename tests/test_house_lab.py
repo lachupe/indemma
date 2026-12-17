@@ -335,7 +335,10 @@ class StandIns(unittest.TestCase):
         stand_in = doc["inputs"]["stand_ins"]["roof"]
         self.assertEqual(stand_in["owner"], "roof.numbers")
         self.assertIn('"roof.numbers"', text)
-        self.assertEqual(stand_in["eave"], float(P.ROOF_STAND_IN.eave))
+        roofing, _ = plan.roof_look(FIXTURES["cottage"])
+        self.assertEqual(stand_in["eave"], float(roofing.eave))
+        self.assertEqual(stand_in["thick"], float(roofing.covering.thick))
+        self.assertEqual(stand_in["verge"], float(P.ROOF_STAND_IN.verge))
 
 
 class SharedSides(unittest.TestCase):
@@ -484,7 +487,7 @@ class RoofsAndFloors(unittest.TestCase):
     def test_broad_roof_rises_higher_than_the_valley_pair(self):
         pair = max(f["ridge_y"] for f in plan.build(FIXTURES["block2x2"])["roof"]["fields"])
         broad = max(f["ridge_y"] for f in plan.build(FIXTURES["block2x2-broad"])["roof"]["fields"])
-        self.assertAlmostEqual(broad - pair, roof.NOMINAL * float(P.CELL) / 2)
+        self.assertAlmostEqual(broad - pair, math.tan(math.radians(plan.roof_look(FIXTURES["block2x2"])[0].pitch)) * float(P.CELL) / 2)
 
     def test_pony_leaves_its_empty_cell_and_courtyard_open(self):
         for key in ("pony", "courtyard"):

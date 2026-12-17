@@ -1,11 +1,13 @@
 ---
 id: "FIX.650"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "74d5415af23f 2026-12-17"
+proven: "92509267f451 2026-12-17 big_places_smoke"
 ---
 
 # FIX.650 — The tower's way down into Moria and Moria's way up out to it not paired both ways at 38942 (big_places_smoke)
@@ -28,11 +30,24 @@ Red in the s1125s gate (new map nazgum-faine 2026-11-25; storage/tmp/indemma-gat
 
 ## Handoff / resume
 
-Updated: 2026-11-25 (Europe)
-Commit: fix/map1125-gate (the check made report-only)
+Updated: 2026-12-17 (Europe)
+Commit: fix/650-tower-way-pair-1217
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing yet; the check reports KNOWN FIX.650
-Validation: none
-Next action: find the cause and fix it
+Implemented: the smoke's pairing check is hard again, on the current rule (the KNOWN line gone)
+Validation: big_places_smoke ok on the branch (world pack of main c52e8a20d8)
+Next action: land
+
 Blockers / unverified: none
+
+## Cause 2026-12-17 (old-bugs batch 10)
+
+Not a layout bug: the smoke's expectation went stale.
+- 38942 IS Beneath the Tower (data/map/rooms/038.txt: `room mume:12779453`, `id 38942`, up to 38004, down to 38941), so the way down
+  {space:moria, member 38942} was right all along; the ticket's "38942 is not Beneath the Tower" was a misreading.
+- The way up read {} because Durin's Tower 38004 has had no instance since FIX.627 (the user, 2026-11-24: the tower drawn inside its own
+  model on the summit): the hand place puts 38004 in the world ("Undo: drop this line and put back the instance space:durin-s-tower").
+  SpaceDoors records the ways up and down INTO a place from a room outside it (bake/layout_py/space_doors.py place_side_doors()), so a
+  way up out of Moria into the world is no place's door. The smoke still expected the tower's old instance.
+- Fix: the check is hard again and asks for the door the tower's frame calls for: none when the tower stands in the world, the tower's
+  place and room when it has one; the way down into Moria at Beneath the Tower and the exits both ways as before.
