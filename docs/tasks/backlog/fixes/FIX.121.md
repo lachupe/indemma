@@ -151,8 +151,10 @@ Superseded by the user's later decisions and the planes stage; nothing of this r
 - The ask itself was reversed by the user afterwards. FEAT.71 (done), the user 2026-10-20: "What I sort of still wish for
   are actual straight walls, prejkestollen like cliffs and grey mountains ... this mountain could easily be such a cut
   cliff and walls" (data/overlays/massifs.json, plateaus parted by cut faces). ADR 0054, the user 2026-11-12: "crevices and
-  abrupt drops without smoothing, we really need this"; one abrupt-face owner (bake/planes/abrupt_face.py, FEAT.226) draws
-  a closed side between different land as an abrupt face that reads as impassable, at 78-84 degrees, its band and profile
-  off the cell line. A sheer, flat-topped face at the Grey Mountains climb is now the wanted look, not the fault.
+  abrupt drops without smoothing, we really need this"; bake/planes/abrupt_face.py draws a closed side between different
+  land as an abrupt face, its band and profile off the cell line (ADR 0003 still stands: nothing natural on a cell line).
+  The user's sheer cut cliffs are a hand list (massifs.json); the Grey Mountains climb is not on it. Closed because the
+  trial switch is gone, FIX.268 keeps natural faces off the grid lines, and abrupt drops are now wanted; not because the
+  table look is wanted. If the climb still reads as "a very strange abrupt block", that is a new ticket with a picture.
 - The verifier's 2026-12-01 red captured 1017 (a code line number, not a room) and not 15279 or 8444. A ruled edge or a
   box outline seen at 15279, 8444 or Redhorn 15258/15263 after a bake is a new ticket against the planes stage's faces.
