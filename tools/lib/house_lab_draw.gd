@@ -15,7 +15,7 @@ const STREET_COLOURS: Dictionary[String, String] = {
 }
 const LOT_COLOURS: Dictionary[String, String] = {
 	"playable": "5f8a4f", "miniature": "7a8f3f", "instance_entrance": "3f8a8f", "placeholder": "8a5f8f",
-	"walkable_outer_house": "8a7f3f", "underground_hall": "5a5a64",
+	"walkable_outer_house": "8a7f3f", "underground_hall": "6a5a44",
 }
 const RING_HEIGHTS: Dictionary[String, float] = {"town_wall": 6.0, "palisade": 3.0, "castle_wall": 12.0}
 const RING_COLOUR: String = "6a6560"
@@ -223,7 +223,7 @@ static func build_ground(world: Node3D, dump: Dictionary) -> void:
 	for l: Variant in dump["lots"] as Array:
 		var d: Dictionary = l as Dictionary
 		var r: Array = d["rect"] as Array
-		slab(plate, "Lot_" + str(d["key"]), float(r[0]), float(r[1]), float(r[2]), float(r[3]), 0.05, 0.1, Color(LOT_COLOURS.get(str(d["role"]), "5f8a4f")))
+		slab(plate, "Lot_" + str(d["key"]), float(r[0]), float(r[1]), float(r[2]), float(r[3]), -0.02, 0.1, Color(LOT_COLOURS.get(str(d["role"]), "5f8a4f")))
 	var c: Array = dump["camp"] as Array
 	slab(plate, "Camp", float(c[0]), float(c[1]), float(c[2]), float(c[3]), 0.04, 0.1, Color("7a5f3f"))
 	for ring: Variant in dump["rings"] as Array:
