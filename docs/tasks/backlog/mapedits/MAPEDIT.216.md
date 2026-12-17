@@ -111,3 +111,5 @@ Outcome / batch / undo / visual acceptance: pending.
 Part 1 (pits) routed to the water track (BAKE.5). Part 2 (boulders on the road) is FEAT.169.
 
 Triage 2026-11-07 (map-edit coordinator): covered by FIX.246/FEAT.169; stays open until that fix lands.
+
+Audit 2026-12-17: still open because its routed fix FIX.246 is superseded (by FEAT.272) and part 2 (boulders on the road) is FEAT.169, still open.

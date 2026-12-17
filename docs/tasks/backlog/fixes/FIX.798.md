@@ -407,3 +407,12 @@ Review (fresh agent, 2026-12-16, VERDICT LAND; <storage>/branch-review-1216/stab
 fails (`deck_ends_record`, a rule check) and a pair whose floors the bake no longer writes counts with the ones off the step, so the
 read-back cannot pass without reading. Left for the next step: the band counts, not names, the 9 pairs; the bank is read at `floor`
 as statement_faults() and guarantee_faults() read it.
+
+### Slice: the read-back measures with the rule (2026-12-16, fix/798-deck-readback-1216)
+
+The Codex worker's rescued branch (worker/632f80481b21: settle.deck_end_gaps() over level exits, a logged listing in bake/tools/verify.py)
+is superseded by the read-back above and not taken over: it derived the pairs a second way and only logged. What was still copied: the
+read-back compared the gap with the step itself. bake/land/settle.py deck_end_gap() is now bridge.deck_end's one measure; deck_ends() (the
+listed built, deathtrap and decks-apart banks) and checks.deck_end_faults() (with the record's rounding slack) both call it. No change in
+what the bake writes. Still open: the 9 banks a later pass moves (Next above), then the band to 0.
+

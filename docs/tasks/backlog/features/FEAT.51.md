@@ -40,3 +40,5 @@ Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
 Proposed TODO / changelog text: <outcome, reason and remaining check>
+
+Audit 2026-12-17: still open: the record is an unfilled template (no goal or acceptance written); the join pass was never built (no tool in tools/), and FEAT.141 (exits study, open) reads the same edges. Needs refinement or merge into FEAT.141.

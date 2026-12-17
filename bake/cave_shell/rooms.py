@@ -178,6 +178,7 @@ class Room:
     big: bool = False              # its words call it big (big_of()): a hall in a hold for big folk
     folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), folk_size()): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
+    rock: str = ""
     tree: tuple = ("", "")         # (walls, floor) of a tree's hollow: wood inside a trunk, web walls on bark boughs (tone.trees_of_frame(), step 7)
     overlays: dict = field(default_factory=dict)   # {overlay: 0..1} its words lay over its rock (tone.overlays_of_text(), FEAT.453)
     tint: tuple = (1.0, 1.0, 1.0)  # its surface's colour over the frame's rock, in linear light (tone.tint_of(); set by step.py)
@@ -204,11 +205,14 @@ class Room:
     @property
     def form(self):
         """The shape of its hollow (field.FINISHES): its finish, a tree's round tube where its walls are wood or web (FEAT.453 step 7), a
-        burrow where earth or mud walls are dug rough or left natural (FEAT.453 B)."""
+        burrow where earth or mud walls are dug rough or left natural (FEAT.453 B), basalt's columns where its rock is basalt left natural
+        or dug rough (FEAT.453 step 3)."""
         if self.tree[0] and self.owner != "finished":
             return "tree"
         if self.owner in ("natural", "rough") and self.ground[0]:
             return "burrow"
+        if self.owner in ("natural", "rough") and self.rock == "basalt" and not self.ground[0]:
+            return "columnar"
         return self.owner
 
     @property
@@ -803,6 +807,7 @@ def load_from(inputs) -> Place:
         room.big = big_of(names[k].get("name", ""), names[k].get("desc", "")) if k in names else False
         room.folk = folk_of(names[k].get("name", ""), names[k].get("area", "")) if k in names else ""
         room.ground = tone.ground_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
+        room.rock = tone.rock_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.art_sides = art.get(k, ())
     trees = tone.trees_of_frame({k: (names[k].get("name", ""), names[k].get("desc", "")) for k, r in rooms.items() if r.shell and k in names})
     for k, tree in trees.items():

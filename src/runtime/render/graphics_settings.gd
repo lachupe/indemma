@@ -24,6 +24,7 @@ const LAND_MESH_KEY: String = "land_mesh"
 const LAND_MESH_CHOICES: Array[String] = ["4", "adaptive", "2", "1"]
 const LAND_MESH_DEFAULT: String = "adaptive"
 const LAND_FEATURES_DEFAULT: bool = true
+const LAND_FEATURES_ENV: String = "INDEMMA_FEATURE_DRESSING"
 const WATER_KEY: String = "water"
 const WATER_CHOICES: Array[String] = ["plain", "low", "high"]
 const WATER_DEFAULT: String = "low"
@@ -89,7 +90,7 @@ const TREE_SHADOW_CHOICES: Array[String] = ["off", "near", "all"]
 const WARM_DEFAULT: String = "auto"
 const SHADOWS_DEFAULT: bool = true
 const PROPS_DEFAULT: String = GraphicsWords.DETAIL_DEFAULT
-const TREES_DEFAULT: String = "full"
+const TREES_DEFAULT: String = GraphicsWords.KIT_DEFAULT
 const TREE_SHADOWS_DEFAULT: String = "all"
 
 const WINDOW_SECTION: String = "display"
@@ -207,8 +208,10 @@ static func write_prop_detail(word: String, path: String = CFG) -> bool:
 static func tree_kit_in(path: String = CFG) -> String:
 	return tree_word(stored(TREES_KEY, "", path))
 
-static func live_tree_kit() -> String:
-	return tree_word(live(TREES_KEY, ""))
+static func room_build() -> Dictionary:
+	var asked: String = OS.get_environment(LAND_FEATURES_ENV)
+	var features: bool = asked == "1" if asked == "1" or asked == "0" else live_land_features()
+	return {"trees": GraphicsWords.live_kit(), "features": features}
 
 static func write_tree_kit(word: String, path: String = CFG) -> bool:
 	return word in TREE_CHOICES and store(TREES_KEY, word, path)
@@ -220,7 +223,7 @@ static func tree_shadows_in(path: String = CFG) -> String:
 	return tree_shadows_word(stored(TREE_SHADOWS_KEY, "", path), stored(TREES_KEY, "", path), shadows_in(path))
 
 static func live_tree_shadows() -> String:
-	return tree_shadows_word(live(TREE_SHADOWS_KEY, ""), live(TREES_KEY, ""), live_shadows())
+	return tree_shadows_word(live(TREE_SHADOWS_KEY, ""), GraphicsWords.live_kit(), live_shadows())
 
 static func write_tree_shadows(word: String, path: String = CFG) -> bool:
 	return word in TREE_SHADOW_CHOICES and store(TREE_SHADOWS_KEY, word, path)
@@ -431,6 +434,12 @@ static func set_live_atmosphere(word: String) -> bool:
 	if not word in ATMOSPHERE_CHOICES:
 		return false
 	ProjectSettings.set_setting("%s/%s" % [SECTION, ATMOSPHERE_KEY], word)
+	return true
+
+static func set_live_tree_kit(word: String) -> bool:
+	if not word in TREE_CHOICES:
+		return false
+	ProjectSettings.set_setting("%s/%s" % [SECTION, TREES_KEY], word)
 	return true
 
 static func effective_land_light() -> String:

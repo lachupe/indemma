@@ -1,5 +1,5 @@
 # 0378 — A one-minute worker gate with broader checks at landing and in the verifier
-Status: accepted
+Status: accepted, revised in part by 0409
 Date: 2026-12-15   Decided by: the user (scope), Codex (selection)
 Tags: process, tests, landing   Tickets: PERF.119
 

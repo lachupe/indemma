@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-17 — The kit-folder ratchet no longer counts the generated list of placed models.
+
+## 2026-12-17 — Rooms of an inn or house that say nothing of their floor now share the floor their building states, so the Prancing Pony's rooms no longer differ.
+
+## 2026-12-17 — Caves whose words name granite, marble or basalt draw in that stone; basalt caves stand in hexagonal columns.
+
+## 2026-12-17 — The status board's landing rows say what each job does, for which ticket, by whom and how long; ticket ids open a ticket page.
+
+## 2026-12-17 — A house's roof now sits on its walls, with no gap or board band, also over a house with a way up.
+
 ## 2026-12-16 — Every model is loaded before you enter the world, so walls and models no longer appear late.
 
 ## 2026-12-16 — Walls and models now load with the room on a cold start; every placed model is preloaded at start and kept.
@@ -287,13 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-13 — Things lying on a throne, in a rack or on any other fixture are listed under it and taken from it, and the loot dialog says why a take was not sent.
 
 ## 2026-12-13 — A deleted or changed native library descriptor no longer makes the baked room tiles read as stale, so rooms are not produced at run time after native library work.
-
-## 2026-12-13 — The graphical Keymap overlay (Game › Keymap… or #window keymap) displays every bound keyboard, numpad and mouse input live with search, click-to-highlight and direct link to Client Settings.
-
-## 2026-12-13 — Tickets: file FIX.1129, FIX.1130, and FIX.1131 from player intake.
-
-## 2026-12-13 — A keymap overlay (Game > Keymap…, the ? key) draws the keyboard, number pad and mouse with what each key does, and a legend below.
-
-## 2026-12-13 — The startup test plays an offline character again, so it checks the start and in-game windows instead of failing on an empty list
-
-## 2026-12-13 — internal
