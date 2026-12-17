@@ -11,7 +11,7 @@ owner: "unassigned"
 # FIX.877 — Bake probe from gates: measure release.sh --probe once, note its Godot memory outside the gate's slot count in the manual
 ## Goal and scope
 
-Small follow-ups of the bake probe from gates (Fable's review of fix/prebake-probes-r4, F7): the probe run from quick_gate's first red of the baked world takes Godot memory outside the gate's own slot count (bounded once R5's gate tokens exist); the manual says the probe takes "about a minute" with no measured line in the logs. (The probe log naming and its removal on a pass landed with fix/prebake-probes-r4.)
+Small follow-ups of the bake probe from gates (Fable's review of fix/prebake-probes-r4, F7): the probe run from quick_gate's first red of the baked world takes Godot memory outside the gate's own slot count (the gate's own token, FIX.899, bounds how many gates run at once, not the probe's Godot); the manual says the probe takes "about a minute" with no measured line in the logs. (The probe log naming and its removal on a pass landed with fix/prebake-probes-r4.)
 Owned paths: docs/manual/tests-and-gates.md, docs/manual/landing.md.
 
 Fact and owner: none.
@@ -19,7 +19,7 @@ Fact and owner: none.
 ## Acceptance
 
 - One measured `release.sh --probe` time on the test machine, written in the manual with its date.
-- The manual notes that a gate's probe takes a Godot outside the gate's slots, until gate tokens (R5) bound it.
+- The manual notes that a gate's probe takes a Godot outside the gate's slots; gate tokens (FIX.899) bound the gates at once, not the probe.
 
 ## Validation
 

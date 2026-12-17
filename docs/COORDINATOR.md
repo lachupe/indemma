@@ -54,7 +54,7 @@ only for the specific local evidence needed.
   with its own proof (for the bake: one cold and one warm release bake).
 - **A wide round lands as two builds, the no-bake one first** (R6): the tickets that need no bake in one gated package
   without a bake, then the bake tickets in one package after the pre-bake probes. Client fixes never wait behind a bake.
-- Send wide lanes' gates out only when no package is in its gate phases; stagger them by hand until gate tokens exist (R5).
+- Send wide lanes' gates out only when no package is in its gate phases; gate tokens (FIX.899, `GATE_TOKENS`) hold the rest to one at a time while a package runs.
 - On a red, at any phase (the release verify too): fix forward and `tools/land_package.sh --resume NAME` the SAME package
   (skill indemma-run-batch step 6; the release replays from the piece store what did not move). Drop a branch (a new package without it,
   `landing_queue.py add` for the rest) only when it cannot be fixed within the hour; tell its worker. The user,

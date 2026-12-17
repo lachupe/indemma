@@ -46,3 +46,17 @@ Implemented: nothing
 Validation: none
 Next action: one Opus worker builds the FIFO in tools/quick_gate.sh with its machine.conf key and test.
 Blockers / unverified: none.
+
+## Fix 2026-12-17 (old bugs batch 19)
+
+Still real on 2026-12-17: quick_gate.sh had no limit on gates at once. Built: tools/lib/gate_tokens.sh, sourced by
+quick_gate.sh. A gate files a token `<git common dir>/gate-tokens/<time><pid>` (pid and start time) and runs its Python and
+Godot tests only while fewer than the limit of live tokens are older than its own: GATE_TOKENS (machine.conf key, default 3;
+tools/machine.sh --show, docs/setup.md), 1 while `godot_slot.sh --package-status` says a package runs. It holds the token to its
+end (the compile check too, so the queue place is kept), gives it back on exit; a killed gate's token (dead pid, or a pid
+whose start time differs) no longer counts and is removed. Gates of landing tools (GATE_PHASE, GATE_MAIN_REF) and a package's
+jobs (GODOT_SLOT_PACKAGE) take none. No token within GATE_TOKEN_WAIT (7200 s): exit 75. --record-main takes one too.
+Tests: tests/test_gate_tokens.py (limit, machine key, FIFO, a waiter served when a gate ends, stale and reused-pid tokens,
+one while a package runs) and tests/test_quick_gate_gate.py (a gate waits with no engine run; a package member takes none;
+the stale token removed). Text updated: docs/COORDINATOR.md (no hand stagger), FIX.877's two lines, the manual.
+Left for the coordinator: the live round of 4 gates on the test machine (ticket Validation), after landing alone (R3). No bake.
