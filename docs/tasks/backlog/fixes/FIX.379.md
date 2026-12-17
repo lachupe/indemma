@@ -46,3 +46,10 @@ level holds both rooms' floors, and the height story lets that win over the up/d
 7457, 11251, 12353 (MAPEDIT.772), 16426, 16454, 16473, 21473, 21858). Source: bake/story.py story_finish() why_of() and
 the water-held floors it reports; the fix belongs in the water/story solve (a fall between water rooms joined up/down
 keeps its step). Needs an Opus rule worker and a bake.
+
+## State 2026-12-17 (old-bugs pass, batch 4): still open, skipped (rule across the water and height solve)
+
+Today's bake (heights.json, landing worktree, 2026-12-17) still lists 11251 -> 11252 down, need 3.6, got 0, why `water`; 12 `water`
+rows map-wide (4332, 4950, 6786, 7457, 11251, 12353, 16426, 16454, 16473, 18522, 21473, 21858). The 2026-12-01 finding holds: the
+water level holds both floors and wins over the up/down step in the height story (bake/story.py why_of). Needs one rule worker on
+the water/story solve and a bake; not a small fix.
