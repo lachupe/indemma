@@ -40,8 +40,11 @@ only for the specific local evidence needed.
 - Gated branches are collected into ONE package with one bake. Queue with `tools/landing_queue.py add NAME BRANCH...`: it
   puts the branches into the line that already waits. A starting package takes every waiting line with it. `--alone` only
   for a branch you want to be able to drop by itself.
-- A package of one or two baked branches is fine when nothing else is gated; never hold a green batch to collect more,
-  never start a second bake for a branch that could have ridden the first.
+- **Bake windows (ADR 0421, the user, 2026-12-17):** a bake starts only at the 13:00 or 22:00 cut-off (the test machine's
+  time), as ONE package of every gated bake branch handed over before it. Between windows land only branches that need
+  no bake. A branch that misses a cut-off waits for the next window; no branch gets a bake of its own. Tell each worker
+  which window takes its branch. The window's bake is run nearly by hand: a red is fixed at once and the same package
+  continues from that step; nothing is thrown away or baked again from the start (the user, 2026-12-17).
 - Text only (docs, ticket records; ADR 0057): `tools/land.sh --no-tests` now, outside a package. Client-only and other
   tool branches ride with the batch. While a package is live nothing else takes the landing queue except text: never
   queue a gated single landing then (the 12-04 starvation; Fable review exits3 R2). land.sh refuses any other landing

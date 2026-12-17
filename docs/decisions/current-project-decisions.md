@@ -40,6 +40,12 @@ by the user ("Skip the 4Gb, just make sure we always preload all models"): the m
 are all in (shaders may finish after). A read after the step is counted and warned of. Revises in part ADRs 0244 and
 0316. Plan: [loading track](../plan/loading-track.md).
 
+## Bake windows (2026-12-17)
+
+Bakes run in two daily windows, cut-offs 13:00 and 22:00 (ADR 0421): one package per window holds every gated bake branch
+handed over before the cut-off. Between windows only branches that need no bake land; a late branch waits for the next
+window. A red is fixed at once and the same package continues; nothing is thrown away or baked again.
+
 ## Durable coordinator and status (2026-12-15)
 
 [ADR 0368](../adr/0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md): the persistent board service
