@@ -464,3 +464,19 @@ class Roofs(unittest.TestCase):
             o, size, pitch = p["local"]["origin"], p["size"], math.radians(p["pitch"])
             reach.append(abs(o[2] - ridge) + size[2] / 2 * math.cos(pitch) + size[1] / 2 * math.sin(pitch))
         self.assertAlmostEqual(max(reach) - half, float(P.ROOF_STAND_IN.eave), places=3)
+
+
+class CellarJoint(unittest.TestCase):
+    def test_a_cellar_wall_meets_the_floor_over_it_with_no_slit(self):
+        houses = {h.key: h for h in town.build_town().houses}
+        for key in ("h6", "h16"):
+            doc = plan.build(houses[key].fixture, 0)
+            tops = {round(checks._local_box(p)[1][1], 4) for p in doc["placements"]
+                    if p["storey"] == -1 and p["layer"] == "walls" and checks._local_box(p) is not None}
+            cellars = [r["rect"] for r in doc["rooms"] if r["storey"] == -1]
+            over = [checks._local_box(p) for p in doc["placements"] if p["part"] in P.FLOOR_PARTS and p["storey"] == 0
+                    and any(c[0] - 1e-6 <= checks._local_box(p)[0][0] and checks._local_box(p)[1][0] <= c[2] + 1e-6
+                            and c[1] - 1e-6 <= checks._local_box(p)[0][2] and checks._local_box(p)[1][2] <= c[3] + 1e-6
+                            for c in cellars)]
+            self.assertTrue(over, key)
+            self.assertEqual({round(b[0][1], 4) for b in over}, {max(tops)}, key)

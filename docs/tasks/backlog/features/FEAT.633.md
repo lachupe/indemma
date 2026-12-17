@@ -134,6 +134,14 @@ squeezed houses.
 > And then the main goal for you - study the actual required design of the houses.
 > Archutecture, materials, looks, height, stairs - everything.
 
+## User direction, 2026-12-17 (irregular houses)
+
+> Also, consider adding each house some irregularities, make them look a bit different. Esp. on request.
+
+Lab slice 6 (mume-b3): seeded per-house variation inside the rules (bay widths, window and door offsets, ridge sag and
+gable lean, eave overhang, chimney place, timber tint, jetty overhang), settable per house on request as named variants
+or a fixed seed; every check must pass at every setting.
+
 ## Handoff
 
 ### Slice 1 — stage 0 baseline (2026-12-16, branch feat/633-block-lab)

@@ -356,11 +356,18 @@ def hall_wrong(rooms: list[Room]) -> list[Diagnostic]:
     return out
 
 
-def floor_slab(storey: int) -> tuple[float, float]:
-    if storey == 0:
-        return -float(P.FLOOR_DEPTH), 0.0
+def floor_slab(storey: int, over_room: bool) -> tuple[float, float]:
     base = storey * float(P.LEVEL)
+    if storey == 0 and not over_room:
+        return base - float(P.FLOOR_DEPTH), base
     return base - float(P.JOIST_ZONE), base
+
+
+def _over(rect: tuple[float, float, float, float], below: list[tuple[float, float, float, float]]
+          ) -> list[tuple[tuple[float, float, float, float], bool]]:
+    inside = [(max(rect[0], b[0]), max(rect[1], b[1]), min(rect[2], b[2]), min(rect[3], b[3])) for b in below]
+    inside = [r for r in inside if r[2] - r[0] > 1e-6 and r[3] - r[1] > 1e-6]
+    return [(r, False) for r in C.rect_minus(rect, inside)] + [(r, True) for r in inside]
 
 
 TABLE = (2.0, 0.8, 1.2)
@@ -388,12 +395,13 @@ def _floors(b: Builder, rooms: list[Room], wells: dict[int, list[tuple[float, fl
             taken: dict[int, list[tuple[float, float, float, float]]]) -> None:
     for key, storey, members in hall_blocks(rooms):
         rect = tuple(float(v) for v in hall_rect(members))
-        y0, y1 = floor_slab(storey)
+        below = [tuple(float(v) for v in (r.x0, r.z0, r.x1, r.z1)) for r in rooms if r.storey == storey - 1]
         rule = "finished floor over the hall" if len(members) > 1 else "finished floor over the room"
         if storey != 0:
             rule = "real upper floor"
-        pieces = C.rect_minus(rect, wells.get(storey, []))
-        for i, (x0, z0, x1, z1) in enumerate(pieces):
+        pieces = [(r, over) for part in C.rect_minus(rect, wells.get(storey, [])) for r, over in _over(part, below)]
+        for i, ((x0, z0, x1, z1), over) in enumerate(pieces):
+            y0, y1 = floor_slab(storey, over)
             name = f"floor/{key}" if len(pieces) == 1 else f"floor/{key}/{i}"
             b.add(name, b.kit.floor, "box", "solid", "floor", {"rule": rule, "room": key},
                   ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), storey=storey)
@@ -411,7 +419,7 @@ def _floors(b: Builder, rooms: list[Room], wells: dict[int, list[tuple[float, fl
         cx, cz = float(r.x0) + w / 2, float(r.z0) + d / 2
         base = r.storey * float(P.LEVEL)
         if r.decorative:
-            y0, y1 = floor_slab(r.storey)
+            y0, y1 = floor_slab(r.storey, True)
             b.add(f"ceiling/{r.key}", "ceiling", "box", "solid", "floor",
                   {"rule": "ceiling closes the room below a decorative storey", "room": r.key},
                   (cx, (y0 + y1) / 2, cz), (w, y1 - y0, d), storey=r.storey - 1, group="lid")
@@ -426,7 +434,7 @@ def _climbs(b: Builder, rooms: list[Room]) -> tuple[list[dict], dict[int, list],
         low, high = by_key[c.low], by_key[c.high]
         base = low.storey * float(P.LEVEL)
         height = (high.storey - low.storey) * float(P.LEVEL)
-        found = C.shape(c, base, height, floor_slab(high.storey)[0])
+        found = C.shape(c, base, height, floor_slab(high.storey, True)[0])
         key = f"climb/{c.low}-{c.high}"
         part = {"tread": b.kit.tread, "rung": "ladder_rung", "rail": "ladder_rail"}
         for piece in found.pieces:
