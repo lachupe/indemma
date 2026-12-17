@@ -289,6 +289,7 @@
     "bake/inputs/folk.py": "10b300474e1072eb704797a3f8250c2242ff6b0d68de89ada1b67f351736bfb6",
     "bake/inputs/hand_layers.py": "6d01e807679fdc40e583be0139a99b4890ae47c50440a4492d7b6ef05443888e",
     "bake/inputs/input_view.py": "812a4d8520027541e15914b966174c88a01d63717ba0ee75329b9f5e0bbea773",
+    "bake/inputs/layout_members.py": "d36d50e048682c095b6e8bc73fcdb255a6a268a1fae8fc34fa71718c08061dfb",
     "bake/inputs/spaces.py": "4b6a32e8c5f1d5ab27e50aef7aeabbe645e2acb6ffef9b4ea651e4b7a740960b",
     "bake/inputs/tree_flag.py": "83daa1f67926ef81d0f3b92ab2c634531e142deb6bc5a2c275eb8292e2574dbe",
     "bake/layout_py/overlay_check.py": "ac533a89a99ad0b8e435643b6ed931afc4678aaf37b7e15fb9e871694d8c8a4a",
@@ -309,6 +310,7 @@
     "bake/room_rules/room_facts/reads.py": "a689626b836364adba920fa0a0fb2434ba53b9eb9aef0cde7a54f903fbe0dfc7",
     "bake/room_rules/room_facts/secrets_hidden.py": "b3363bb757cfc3556666d7a3252e774da61bc7f2a2d9f8491af78d13819687e7",
     "bake/room_rules/room_facts/sky.py": "094545b323c9ad01644d6de547555ddffaf1befe7ded4ccbddd1eaea38022550",
+    "bake/room_rules/room_facts/stored_layout.py": "90be96df4c7fe286b6b8a7671bde111f305dfcbc4e52422205e600c883561c44",
     "bake/room_rules/room_facts/trees.py": "23fabaccc52b57f74211deb6d0568ca82cea0adabf752c5188fa44cc3dd856a6",
     "bake/room_rules/room_facts/water.py": "caabb7202ab8b5008c186f1c08dea9f1b009d3494dff1ed8b78064c2f4e0506a",
     "bake/room_rules/room_facts/wear.py": "f87f71d24df400b1164372a7aa2456948c446a8ecaa2ddbe1812ff278b6c543f",
@@ -458,313 +460,8 @@
     ],
     [
      "s",
-     "assets/dungeonkit/gate.glb",
-     "file 53804"
-    ],
-    [
-     "s",
      "assets/dungeonkit/template-wall.glb",
      "file 43216"
-    ],
-    [
-     "s",
-     "assets/props/meshy-entrances/Cave_Door_Lantern_Gate.glb",
-     "file 899864"
-    ],
-    [
-     "s",
-     "assets/props/meshy-entrances/Gatehouse_Door.glb",
-     "file 920404"
-    ],
-    [
-     "s",
-     "assets/props/meshy-entrances/Stone_Archway.glb",
-     "file 982472"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Barn.glb",
-     "file 890972"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Boat_House.glb",
-     "file 916712"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Cosy_Hut.glb",
-     "file 2078500"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Dunland_Round.glb",
-     "file 388800"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Elven_Cottage.glb",
-     "file 6498936"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Elven_House.glb",
-     "file 6406328"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Farmhouse.glb",
-     "file 424632"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Great.glb",
-     "file 1025960"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Hole.glb",
-     "file 1109496"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
-     "file 2955136"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
-     "file 695064"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Overgrown.glb",
-     "file 964392"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
-     "file 1124052"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
-     "file 856200"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Two_Wing.glb",
-     "file 2895256"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/House_Ruined.glb",
-     "file 469604"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Large_Barn.glb",
-     "file 966232"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Large_Tent.glb",
-     "file 874592"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Old_Mill.glb",
-     "file 1008824"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Ruined_Cabin.glb",
-     "file 904212"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
-     "file 760400"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Small_Cabin.glb",
-     "file 717804"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Small_Shed.glb",
-     "file 1935676"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Timbered_House.glb",
-     "file 1286168"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Treehouse.glb",
-     "file 1014632"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Tudor_Cottage.glb",
-     "file 996212"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Village_Timber.glb",
-     "file 314240"
-    ],
-    [
-     "s",
-     "assets/props/meshy-icons/Hythe_Boathouse_Elven.glb",
-     "file 915380"
-    ],
-    [
-     "s",
-     "assets/props/meshy-instances/Trunk_Bee_Hollow.glb",
-     "file 409924"
-    ],
-    [
-     "s",
-     "assets/props/meshy-ks2/Tower_Small_Elven.glb",
-     "file 2857724"
-    ],
-    [
-     "s",
-     "assets/props/meshy-ks2/Tower_Small_Mannish.glb",
-     "file 2766968"
-    ],
-    [
-     "s",
-     "assets/props/meshy-lcplants/Fallen_Trunk_C.glb",
-     "file 233268"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
-     "file 425284"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedit-models/Shelter_Leaning_Logs_Woodsman.glb",
-     "file 421540"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits-b/Stables_Wooden_Hamlet.glb",
-     "file 438300"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
-     "file 292868"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits/Dark_Chapel.glb",
-     "file 353960"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits/Temple_Ancient_Stone.glb",
-     "file 345024"
-    ],
-    [
-     "s",
-     "assets/props/meshy-moria-gate/Durins_Tower.glb",
-     "file 409968"
-    ],
-    [
-     "s",
-     "assets/props/meshy-next/Dunland_Chiefs_Hall.glb",
-     "file 406676"
-    ],
-    [
-     "s",
-     "assets/props/meshy-next/Dunland_Round_House.glb",
-     "file 333676"
-    ],
-    [
-     "s",
-     "assets/props/meshy-orcish/Skull_Arch.glb",
-     "file 309464"
-    ],
-    [
-     "s",
-     "assets/props/meshy-p1/Dunland_Bronze_Gate.glb",
-     "file 245084"
-    ],
-    [
-     "s",
-     "assets/props/meshy-singles-b/Single_Gate_Ruined_Carved.glb",
-     "file 646284"
-    ],
-    [
-     "s",
-     "assets/props/meshy-singles-b/Single_Ruin_Stairs_Arched.glb",
-     "file 653272"
-    ],
-    [
-     "s",
-     "assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
-     "file 470372"
-    ],
-    [
-     "s",
-     "assets/props/meshy-singles-e/Single_Arch_Stone_Mossy.glb",
-     "file 579204"
-    ],
-    [
-     "s",
-     "assets/props/meshy-stairs/Stair_Passageway_Ruin.glb",
-     "file 477176"
-    ],
-    [
-     "s",
-     "assets/town/meshy-elven/Rivendell_House.glb",
-     "file 459424"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Cozy_Cottage.glb",
-     "file 1143916"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Gabled_Timber_House.glb",
-     "file 1085032"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Medieval_Cottage.glb",
-     "file 787948"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Overgrown_Watchtower.glb",
-     "file 1291116"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Stone_Watchtower.glb",
-     "file 1083868"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Stonewatch_Tower.glb",
-     "file 634804"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Timber_Gatehouse.glb",
-     "file 911880"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Timbered_House.glb",
-     "file 1226896"
     ],
     [
      "s",
@@ -1588,6 +1285,7 @@
   "3r": {
    "code": {
     "bake/inputs/input_view.py": "812a4d8520027541e15914b966174c88a01d63717ba0ee75329b9f5e0bbea773",
+    "bake/inputs/layout_members.py": "d36d50e048682c095b6e8bc73fcdb255a6a268a1fae8fc34fa71718c08061dfb",
     "bake/inputs/room_reading.py": "2241962c00bb1d8ea4431b9fe833c630e5d392cdf262734cfbc28c2f64ba7a28",
     "bake/inputs/spaces.py": "4b6a32e8c5f1d5ab27e50aef7aeabbe645e2acb6ffef9b4ea651e4b7a740960b",
     "bake/inputs/tree_flag.py": "83daa1f67926ef81d0f3b92ab2c634531e142deb6bc5a2c275eb8292e2574dbe",
@@ -1606,6 +1304,7 @@
     "bake/room_rules/room_facts/presentation.py": "85a0e445cf2805c9cf661e5d5336a323b4d569077aa89aa08f200b739d4a4fa8",
     "bake/room_rules/room_facts/reads.py": "a689626b836364adba920fa0a0fb2434ba53b9eb9aef0cde7a54f903fbe0dfc7",
     "bake/room_rules/room_facts/sky.py": "094545b323c9ad01644d6de547555ddffaf1befe7ded4ccbddd1eaea38022550",
+    "bake/room_rules/room_facts/stored_layout.py": "90be96df4c7fe286b6b8a7671bde111f305dfcbc4e52422205e600c883561c44",
     "bake/room_rules/room_facts/trees.py": "23fabaccc52b57f74211deb6d0568ca82cea0adabf752c5188fa44cc3dd856a6",
     "bake/room_rules/room_facts/water.py": "caabb7202ab8b5008c186f1c08dea9f1b009d3494dff1ed8b78064c2f4e0506a",
     "bake/room_rules/room_facts/wear.py": "f87f71d24df400b1164372a7aa2456948c446a8ecaa2ddbe1812ff278b6c543f",
@@ -1713,206 +1412,6 @@
      "f",
      "data/world/rule_settings.json",
      "0bb81cbde0c032d099c3cdfd1542e1bdcd857a55e4055d24855c3feb59fa8920"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Barn.glb",
-     "file 890972"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Cosy_Hut.glb",
-     "file 2078500"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Dunland_Round.glb",
-     "file 388800"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Elven_Cottage.glb",
-     "file 6498936"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Elven_House.glb",
-     "file 6406328"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Farmhouse.glb",
-     "file 424632"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Great.glb",
-     "file 1025960"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Hole.glb",
-     "file 1109496"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
-     "file 2955136"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
-     "file 695064"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Overgrown.glb",
-     "file 964392"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
-     "file 1124052"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
-     "file 856200"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Hobbit_Two_Wing.glb",
-     "file 2895256"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/House_Ruined.glb",
-     "file 469604"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Large_Barn.glb",
-     "file 966232"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Large_Tent.glb",
-     "file 874592"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Old_Mill.glb",
-     "file 1008824"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Ruined_Cabin.glb",
-     "file 904212"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
-     "file 760400"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Small_Cabin.glb",
-     "file 717804"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Small_Shed.glb",
-     "file 1935676"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Timbered_House.glb",
-     "file 1286168"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Treehouse.glb",
-     "file 1014632"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Tudor_Cottage.glb",
-     "file 996212"
-    ],
-    [
-     "s",
-     "assets/props/meshy-houses/Village_Timber.glb",
-     "file 314240"
-    ],
-    [
-     "s",
-     "assets/props/meshy-instances/Trunk_Bee_Hollow.glb",
-     "file 409924"
-    ],
-    [
-     "s",
-     "assets/props/meshy-ks2/Tower_Small_Mannish.glb",
-     "file 2766968"
-    ],
-    [
-     "s",
-     "assets/props/meshy-lcplants/Fallen_Trunk_C.glb",
-     "file 233268"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
-     "file 425284"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedit-models/Shelter_Leaning_Logs_Woodsman.glb",
-     "file 421540"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits-b/Stables_Wooden_Hamlet.glb",
-     "file 438300"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
-     "file 292868"
-    ],
-    [
-     "s",
-     "assets/props/meshy-mapedits/Dark_Chapel.glb",
-     "file 353960"
-    ],
-    [
-     "s",
-     "assets/props/meshy-moria-gate/Durins_Tower.glb",
-     "file 409968"
-    ],
-    [
-     "s",
-     "assets/props/meshy-next/Dunland_Chiefs_Hall.glb",
-     "file 406676"
-    ],
-    [
-     "s",
-     "assets/props/meshy-next/Dunland_Round_House.glb",
-     "file 333676"
-    ],
-    [
-     "s",
-     "assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
-     "file 470372"
-    ],
-    [
-     "s",
-     "assets/town/meshy-elven/Rivendell_House.glb",
-     "file 459424"
-    ],
-    [
-     "s",
-     "assets/town/meshy-mannish/Stonewatch_Tower.glb",
-     "file 634804"
     ]
    ],
    "static": {}
@@ -24634,7 +24133,7 @@
     "bake/side_pieces/frame_land.py": "9741e4d422b671c0e9e7ecadd2902a5b9b32557d67c36a886b7909b26b8f23e7",
     "bake/side_pieces/frame_rect.py": "ccf441ceda146a6f1aabc3554c1407306fb818be0a0990e14a637db1b95712a0",
     "bake/side_pieces/gap_rule.py": "887fcf4c248e702b15ca094589ceadcd5ab6571693b838bb4e12357ecea31df5",
-    "bake/side_pieces/hold_proofs.py": "3139d5c458ed48d6ce3df5d1428f560c4d113226bda3874c0930e4bc9b1ef520",
+    "bake/side_pieces/hold_proofs.py": "2274e7d5087779289d0bae6f77efe6b7866ed155675b17df32c8bdf8186b2cf2",
     "bake/side_pieces/kit_batches.py": "d0f7def62b0228138590ee721f939c1d26f76ec3b57e72e188db90f99bfc094a",
     "bake/side_pieces/leaf_frame.py": "68992b97f1732182e163e7e7684c7f907890b35ed63ec443b96245234a182d8e",
     "bake/side_pieces/piece_footing.py": "7fd5d29b88df09994a86aef6d0ecf5487938a94087bc562f3602229eba799d9d",
@@ -27923,7 +27422,7 @@
   "data/overlays/place_culture.json": "5b63f5dc3f6bb8d4f627009bdec084ccbd28cad6dc6b68a08324d54b9e460844",
   "data/overlays/places_envelopes.json": "c403a2c9581383fda9f8fde8f7abb40db878a192b2f757f42fcb75ba374b05a5",
   "data/overlays/play_zones_hand.json": "552d403444704ce5a0f0a65cda4e4595bb759018b91bb332ab1ae87bf750e630",
-  "data/overlays/readings.json": "9eec99c9b98a2d0758d037241aa5abd7694ca631a393ed92b34d9c960732a053",
+  "data/overlays/readings.json": "9820d236166bf41dba37a19dd1de99af28a4aaa6cf0106701ed5d3a0222fc996",
   "data/overlays/readings_ceilings.json": "cdc55d43552a697041768ec068ad0dcf7a7f400af85b992bd25a6dae7d2e4eae",
   "data/overlays/readings_climbs.json": "3a000020525a52a3f55e93df023f20c3adc4248eb1d95361b246205ecf38b3b9",
   "data/overlays/readings_ground.json": "ab83c4f01dfe39b7312d5a18b1354ba8dd4131905e968c3682f6124482a8ab2c",
@@ -27974,7 +27473,7 @@
   "data/world/terrain_facts_hand.json": "bad202687d62716f7933bbd61eeab91d82265948d7e4313752eeed454fdebf64",
   "data/world_overlay.json": "falls:9767137e9f1ab29c0c3f5860ccaa418298d9fbee09e29daef177063bc7f4b948"
  },
- "key": "3afdd9d5c23a2a5c2a35cfe5007e29d8bde9385b1e48e9a72deb9aa6be2c4a17",
+ "key": "0d752ba711981d631955a0a9795884b9ec91954ce588aa269b7e795a9a58cd57",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -28038,7 +27537,7 @@
   },
   "found_land.json": {
    "bytes": 181685,
-   "sha256": "e677454419af5351d02907c7ebfd1da05d36105889167975a12d8cac7e5a1fe5"
+   "sha256": "aaf28af8eb6444fe24feec475d4a7af09a4d8fa1dedb4f1ce3a1a390edab9ef2"
   },
   "frame_land.bin": {
    "bytes": 139031,
@@ -28097,8 +27596,8 @@
    "sha256": "55f534d4a9509b218961a1cfd739deb45a43efee7800d32f00a507a0460ef444"
   },
   "layout.var": {
-   "bytes": 15713989,
-   "sha256": "e020187122be50762a65a761670503d31061609e70cae48c38fe9ad8b0d9c446"
+   "bytes": 15714126,
+   "sha256": "059e6ac7dbf54d8605ae55d27442e20a11137d08bb1482a5939f6854929fc351"
   },
   "ledges.json": {
    "bytes": 48709,
@@ -28129,8 +27628,8 @@
    "sha256": "ab9a7ccfd3a44d6ebfe358187a80a35427eb647954f868fcae92c80914969bca"
   },
   "overlay.var": {
-   "bytes": 9583466,
-   "sha256": "2ab2d09973785238b7ad413fb4c88913cb1c570c015f82cc3a85dda48b181ecc"
+   "bytes": 9582947,
+   "sha256": "45895626b41295e8be25a95f46ef062a045aac003c8d017f5a56d747b5973bdb"
   },
   "paint.bin": {
    "bytes": 2737339,
@@ -28189,16 +27688,16 @@
    "sha256": "6c97a2b8ad91a6379f09ae0ba9cee0cf82db2ce4362afed7ada9fcf8e942e0a9"
   },
   "room_tiles.bin": {
-   "bytes": 28842680,
-   "sha256": "b392311097d8287db68f4f0df049e1aef688a483cf8d4eb5ce11f5b9662fed49"
+   "bytes": 28842703,
+   "sha256": "44c73806aaa1c9981079df1aa78681b0dd53b09b136c2d8e6c2f448b339e71c0"
   },
   "rooms.json.gz": {
-   "bytes": 13029758,
-   "sha256": "63c1f73d623de1f4fa52df7b3dee432c3b37d3b541d6f29a670240afb8eb4e31"
+   "bytes": 13029835,
+   "sha256": "005cd08910c97dc477f7cadc2a9524f053e2d31b5ef69ac3fa4e4d9a4f877ff2"
   },
   "rooms.var": {
-   "bytes": 40311452,
-   "sha256": "8ffb9471c5afe8b1512e9be79e201e1a84594350ae1e4ed3f205296dbfe00b0e"
+   "bytes": 40311524,
+   "sha256": "23728115ac1b5586565445dec05421bba9ffecf6ea33eae60ff331b6cf7b9fbc"
   },
   "sea_mask.bin": {
    "bytes": 10413,
