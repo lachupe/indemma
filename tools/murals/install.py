@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Installs the FEAT.17 wall art (the murals of 2026-10-17) into the game: each picture of the picture library a
-768 px JPEG under assets/murals/, each wall picture a flat panel scene beside it (a QuadMesh with the picture, its
+JPEG under assets/murals/ in its shape's proportions (wall, plaque and dome 768 px square; tall 2:3, frieze 3:1, centre 4:3, cut
+to that from the middle of the picture), each wall picture a flat panel scene beside it (a QuadMesh with the picture, its
 front at +Z) entered in data/props/imported_pieces.json as `mural_<name>`, so the `mural` kind (data/props/rules.json)
 draws it as any pack piece is drawn, through the room's palette; the dome pictures are textures only (the ceilings of
 data/props/murals.json); the Meshy relief and statue models are copied under assets/murals/models/, their textures scaled to 1024 px.
@@ -28,8 +29,6 @@ PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")
 SIZE = 768
 KIT = "feat17-murals"
 
-# name: (library id, shape, what). Shapes: wall (a 2.6 m square panel from 0.45 to 3.05 over the floor), plaque
-# (0.6 m, from 1.5 to 2.1), dome (a texture for a ceiling, no piece).
 ART = {
     "noldor-frieze": ("elven/murals/noldor-frieze", "wall", "an elven fresco of robed Noldor among silver-leaved trees (E2)"),
     "sea-fresco": ("elven/murals/sea-fresco-b", "wall", "an elven fresco of swan-ships on a dusk sea (E1)"),
@@ -83,8 +82,14 @@ ART = {
     "east-temple-louver-dome": ("evil/murals/east-temple-dome-louver", "dome", "the main hall's smoke-dark dome with its louver (119746)"),
     "east-temple-entrance-dome": ("evil/murals/east-temple-dome-entrance", "dome", "the Entrance Hall's great dome (5704)"),
 }
-SHAPES = {"wall": {"size": (2.6, 2.6), "centre": 1.75}, "plaque": {"size": (0.6, 0.6), "centre": 1.8}}
-# Meshy models (storage/meshy/<job>/model.glb): name, job, what.
+SHAPES = {
+    "wall": {"size": (2.6, 2.6), "centre": 1.75, "pixels": (SIZE, SIZE)},
+    "plaque": {"size": (0.6, 0.6), "centre": 1.8, "pixels": (SIZE, SIZE)},
+    "dome": {"pixels": (SIZE, SIZE)},
+    "tall": {"size": (1.8, 2.7), "centre": 1.75, "pixels": (640, 960)},
+    "frieze": {"size": (4.5, 1.5), "centre": 2.3, "pixels": (1152, 384)},
+    "centre": {"size": (3.2, 2.4), "centre": 1.75, "pixels": (1024, 768)},
+}
 MODELS = {
     "aule_fathers_relief": ("feat17-aule-fathers-relief", "a relief panel of Aule shaping the Seven Fathers (37527, R2; Meshy latest, 30 credits)"),
     "mellyrn_relief": ("feat17-mellyrn-relief", "a relief panel of gold-leaved mellyrn (13371, R4; Meshy latest, 30 credits)"),
@@ -96,6 +101,18 @@ MODELS = {
 def source_of(ident):
     crop = os.path.join(CROPS, ident.replace("/", "__") + ".png")
     return crop if os.path.exists(crop) else os.path.join(IMAGES, ident + ".png")
+
+
+def fitted(image, pixels):
+    want = pixels[0] / pixels[1]
+    w, h = image.size
+    if w / h > want:
+        cut = round(h * want)
+        image = image.crop(((w - cut) // 2, 0, (w - cut) // 2 + cut, h))
+    elif w / h < want:
+        cut = round(w / want)
+        image = image.crop((0, (h - cut) // 2, w, (h - cut) // 2 + cut))
+    return image.resize(pixels, Image.LANCZOS)
 
 
 def scene(name, width, height, centre):
@@ -176,7 +193,7 @@ def main():
     pieces_doc = json.load(open(PIECES))
     pieces = pieces_doc["pieces"]
     for name, (ident, shape, what) in ART.items():
-        image = Image.open(source_of(ident)).convert("RGB").resize((SIZE, SIZE), Image.LANCZOS)
+        image = fitted(Image.open(source_of(ident)).convert("RGB"), SHAPES[shape]["pixels"])
         image.save(os.path.join(OUT, name + ".jpg"), quality=88)
         if shape == "dome":
             continue
