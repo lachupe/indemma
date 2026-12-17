@@ -34,6 +34,7 @@ named in its Next. Loading models and rooms is a separate track ([loading](loadi
 - 2026-12-17, Mobile baking: "Bake the Mobile renderer too ... Put it for sure" (PERF.135, ADR 0413).
 - 2026-12-17, the Mac: "Why no mac? Can we do it on github?", then after the first run: "Ok, park it. May be I will
   get someone else with a better mac to run this for me. Not now." (PERF.136, parked).
+- 2026-12-17, after the land variants waited 35 s behind the tail LET ME IN let run: "Disable the LET ME IN button, just hide it." (ADR 0429)
 - 2026-12-17, this track: "Start with that track. Document the track, please. I might want to hand it over to other
   agent later." (PERF.18 with PERF.133 first.)
 
@@ -47,6 +48,7 @@ named in its Next. Loading models and rooms is a separate track ([loading](loadi
 | [0271](../adr/0271-the-held-set-is-generated-from-the-game-s-catalogues-a-kind-drawn-but.md) | the held set is generated from the catalogues; item 3 (stop the per-machine record) done by PERF.126 |
 | [0410](../adr/0410-the-minimum-preset-warms-the-minimal-shader-set.md) | the Minimum preset warms the minimal set (warm-up never off by preset) |
 | [0419](../adr/0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md) | every drawn kind compiles before entry, Minimum too; LET ME IN lets the player in early (revises 0243 in part) |
+| [0429](../adr/0429-the-let-me-in-button-is-hidden-every-start-waits-for-its-warm-up.md) | the LET ME IN button is hidden; every start waits for its warm-up (the user: "Disable the LET ME IN button, just hide it.") |
 | [0420](../adr/0420-a-graphics-row-s-choice-is-a-feature-the-chosen-one-compiles-at-start.md) | a Graphics row's choice is a feature: the chosen one compiles at start, another on Apply behind the old look (revises 0419 in part) |
 | 0413 (with PERF.135) | releases bake the Mobile renderer's shaders too |
 

@@ -1,5 +1,5 @@
 # 0419 — Every drawn shader kind compiles before the player enters; LET ME IN lets them in early
-Status: accepted, revised in part by [0420](0420-a-graphics-row-s-choice-is-a-feature-the-chosen-one-compiles-at-start.md); revises [0243](0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) in part
+Status: accepted, revised in part by [0420](0420-a-graphics-row-s-choice-is-a-feature-the-chosen-one-compiles-at-start.md), [0429](0429-the-let-me-in-button-is-hidden-every-start-waits-for-its-warm-up.md); revises [0243](0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) in part
 Date: 2026-12-17   Decided by: the user via the coordinator
 Tags: perf, shaders, start-up   Tickets: PERF.126, PERF.132, PERF.18
 
