@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 6, package 0, baking 0, shots 13, live 30, user 110 (159 in flight).
+Counts: fixing 0, gate 6, package 2, baking 0, shots 13, live 30, user 110 (161 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -19,9 +19,10 @@ none
 - [PERF.127](../../docs/tasks/backlog/perf/PERF.127.md) A Loading models step at start fills a never-released models cache wi… (open, P1) — fix/loading-next-1217 — no note
 - [FIX.843](../../docs/tasks/backlog/fixes/FIX.843.md) A hand side line on a land room's face that a way from a local frame… (open, P2) — fix/843-hand-frame-1216 — no note
 
-## package (0) — gated, waiting for the next landing package
+## package (2) — gated, waiting for the next landing package
 
-none
+- [FIX.891](../../docs/tasks/backlog/fixes/FIX.891.md) tools/remote_gate.sh cannot run on the test machine: its test checkou… (open, P2) — fix/FIX.891-remote-gate-checkout-1217@2962eaa83f — gated 2026-12-17 (batch 19); no bake
+- [FIX.899](../../docs/tasks/backlog/fixes/FIX.899.md) Gate tokens: a FIFO in quick_gate.sh, at most 3 worktrees gating at o… (open, P2) — fix/FIX.899-gate-tokens-1217@f95d00e103 — gated 2026-12-17 (batch 19); lands alone (R3); then a live round of 4 gates
 
 ## baking (0) — in a running package
 
