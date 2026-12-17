@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-16
+checked: 2026-12-17
 ---
 # Current project decisions
 
@@ -22,6 +22,10 @@ Room artwork sits under the minimap. The gear holds the room mode setting.
 ## Prop order
 
 [ADR 0395](../adr/0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md) ("Lamps first", 2026-12-16): prop kinds with a `spacing`, the street lamps, choose their slot before a room's other loose props, in the window and in the bake's prop plan alike.
+
+## Front stairs at a face
+
+[ADR 0424](../adr/0424-a-front-stair-at-a-face-the-room-s-flat-ground-reaches-its-foot.md) ("Flat runs to stair", the user 2026-12-17, FIX.977): a front stair at a face of the land or a frame front keeps its spot, and its room's flat ground reaches out to the stair plus the footing margin, past the room's block but never onto another room's core. It revises [ADR 0287](../adr/0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) in part.
 
 ## Streaming during play
 

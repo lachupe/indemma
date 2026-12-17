@@ -289,10 +289,11 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0246 — The character sheet shows the stats as MUME prints them; the rest in one fold-out](0246-the-character-sheet-shows-the-stats-as-mume-prints-them-the-rest-in-on.md) · accepted · ui, hud, sheet
 - [0247 — A way down in the land is seen through a real hole cut in the land; no painted opening](0247-a-way-down-in-the-land-is-seen-through-a-real-hole-cut-in-the-land-no.md) · accepted · ways, land, caves
 - [0249 — A cave way under a bridge is a dark opening in the abutment](0249-a-cave-way-under-a-bridge-is-a-dark-opening-in-the-abutment.md) · accepted · caves, entrances, water, bridges
-- [0287 — A default front stair stands the footing margin inside its room's block](0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) · accepted · bake, ways
+- [0287 — A default front stair stands the footing margin inside its room's block](0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) · accepted, revised in part by 0424 · bake, ways
 - [0303 — A room's look says its door before a fallback kit does](0303-a-room-s-look-says-its-door-before-a-fallback-kit-does.md) · accepted · doors, bake, edges
 - [0406 — A squeezed space with ways up or down, or over storeys, is an instance; an instance is never split](0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md) · accepted · instances, miniatures, layout
 - [0408 — A ladder named in the words is always drawn as a ladder](0408-a-ladder-named-in-the-words-is-always-drawn-as-a-ladder.md) · accepted · ways, ladders, layout, bake
+- [0424 — A front stair at a face: the room's flat ground reaches its foot](0424-a-front-stair-at-a-face-the-room-s-flat-ground-reaches-its-foot.md) · accepted · bake, ways
 
 ## Models, houses and kits
 
@@ -427,7 +428,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274, 0341
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362, 0395, 0396, 0403, 0408, 0414
+- **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362, 0395, 0396, 0403, 0408, 0414, 0424
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249, 0332
 - **bugs**: 0019
@@ -562,4 +563,4 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **verify**: 0216, 0220, 0222, 0294, 0332, 0370
 - **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234, 0382, 0402, 0403
 - **water**: 0033, 0050, 0099, 0108, 0171, 0249, 0414
-- **ways**: 0185, 0228, 0247, 0287, 0327, 0330, 0408
+- **ways**: 0185, 0228, 0247, 0287, 0327, 0330, 0408, 0424

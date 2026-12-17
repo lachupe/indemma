@@ -25,7 +25,9 @@ Fact and owner: way.front_stair (FrontStairs); the core: bake/planes/planes_regi
 
 ## Acceptance
 
-- The census lists no room "at a face": a front stair against a face stands on its plate, the plate reaching the face.
+- A front stair against a face stands on its plate, the plate reaching the stair (ADR 0424). The proof is `front_stairs_unheld` in
+  the package's bake, not the census's labels (its "at a face" reason is gone).
+- Boundary: 14417 (city, a frame front) stays unheld, its stair within the footing margin of 14416's core; it is FIX.1232.
 - No stair at a face moves.
 
 ## Validation
@@ -100,6 +102,8 @@ Which look do you want? Chosen: "Flat runs to stair (Recommended)": "The room's 
 cliff side; that cliff gets a little narrower and steeper there. One rule, smallest change."
 
 ## Fix (2026-12-17, fix/977-face-rooms-1217)
+
+Recorded as ADR 0424 (revises ADR 0287 in part). 14417 split off as FIX.1232.
 
 core_holding_stairs() takes the room's stairs at a face (way_records.front_stair_boxes(at_face=True), at_a_face() moved there from
 front_stairs.py; the planes stage's pc.front_stairs_at_face) and starts from core_reaching(): the core's sides that such a stair stands
