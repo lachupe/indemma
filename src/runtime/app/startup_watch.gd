@@ -50,7 +50,7 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
-	models_ahead.begin(monitor)
+	models_ahead.begin(monitor, PackedStringArray(), played_files())
 	Watchdog.busy(&"load", "loading a map and warming the shaders", Watchdog.LOAD_MOST_S)
 	_load_held = true
 	var opts := BakedMapLoad.Options.new()
@@ -86,6 +86,9 @@ static func load_result(catalogue: MapCatalogue, overlay: MapOverlay, map_path: 
 		surface: WorldSurfaceScript = null, ground: RefCounted = null, land_pictures: Dictionary = {}) -> Dictionary:
 	return {"catalogue": catalogue, "overlay": overlay, "map_path": map_path, "overlay_path": overlay_path,
 		"surface": surface, "ground": ground, "land_pictures": land_pictures, "landmarks": LandmarkRegistry.read()}
+
+static func played_files() -> PackedStringArray:
+	return SoundCatalogue.shipped().every_file(ZoneBook.load_from())
 
 static func warm_groups(method: String) -> PackedStringArray:
 	if method != "forward_plus":

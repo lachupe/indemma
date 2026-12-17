@@ -637,7 +637,7 @@ func animated_read_never_waited() -> void:
 	KitLoad.reader = was
 
 func models_listed_and_loaded() -> void:
-	var listed: PackedStringArray = ModelPreload.listed()
+	var listed: PackedStringArray = ModelPreload.listed(PackedStringArray(), StartupWatch.played_files())
 	var placed: PackedStringArray = ModelPreload.listed_placed()
 	check(not listed.is_empty(), "the Loading step has models to load")
 	check(placed.is_empty() or listed.slice(0, 1) == placed.slice(0, 1), "the placed models come first")
