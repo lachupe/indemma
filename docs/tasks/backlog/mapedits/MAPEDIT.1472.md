@@ -114,6 +114,11 @@ Also seen: the small arrow glyphs look like exit markers on the ground; the lowe
 
 _Read at intake on 2026-12-17 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
 
+## Split 2026-12-17
+
+The bug half ("1 its a bug with the disappearing storeys") is held by FIX.1247 (storeys: the one below tears the upper room,
+the one above hides the figure); this ticket keeps the squeeze of the house above (point 2).
+
 ## Acceptance
 
 - <Refine the request into observable outcomes before work.>
