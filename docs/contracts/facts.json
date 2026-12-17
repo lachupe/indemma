@@ -2195,6 +2195,25 @@
    "state": "settled"
   },
   {
+   "id": "land.coast_stands_back",
+   "sees": "where the sea may stand beside the rooms of the world: never inside the rectangle of a room on storey 0 that keeps no water (keeps_water(): a room of water, a deck over the water, a settle floor: bridges and decks keep theirs); round a room the sea stood in the land reaches out into the sea with a wandering, soft outline (STAND_BACK), never into the rectangle of a room that keeps its water; lakes and rivers are not the sea's and are left",
+   "stage": "5 land",
+   "owner": "bake/land/land_blend.py:stand_back",
+   "record": "classes.bin's water (blue) as the land stage leaves it, read by bake/land/sea.py into sea_mask.bin; the land stage's report `coast_stands_back`",
+   "readers": [
+    "bake/land/land_stage.py",
+    "bake/verification/checks.py:dry_plate_sea_faults"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_coast_stands_back.py"
+   ],
+   "drawn_check": "bake/verification/checks.py verify_dry_plates_sea (the release verify: no plate of a room of no water class, bridge or deck holds a texel of sea_mask.bin; count 0, data/count_bands.json dry_plates_sea) and tests/test_coast_stands_back.py (a made-up coast: the check finds the dry plates in the sea before the rule and none after)",
+   "ticket": "FIX.673",
+   "state": "settled"
+  },
+  {
    "id": "land.side_bank",
    "sees": "whether a side of a room opens on a river's bank and which (cut or bar): the room's own row of the land's borders.banks, else the back row of the first room beside that side",
    "stage": "5 land",
