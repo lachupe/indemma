@@ -330,7 +330,10 @@
    },
    "rows": {
     "people": {
-     "code": "people"
+     "code": "people",
+     "data": [
+      "data/vocab/room_words.json"
+     ]
     }
    }
   },

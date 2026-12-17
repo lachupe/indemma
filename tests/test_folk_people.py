@@ -51,6 +51,11 @@ class Chain(unittest.TestCase):
         self.assertEqual(folk.decide([], "shire")[0], "hobbit", "a Shire room no word names is the hobbits'")
         self.assertEqual(folk.decide([("site", "natural")], "shire")[0], "", "a natural place in the Shire has no builders")
 
+    def test_a_hobbit_home_outside_the_shire_stays_the_hobbits(self):
+        self.assertEqual(folk.decide([("site", "hobbit")], "bree", home=True)[0], "hobbit")
+        self.assertEqual(folk.decide([("site", "mannish")], "bree", home=True)[0], "mannish")
+        self.assertEqual(folk.decide([], "angmar", home=True)[0], "")
+
     def test_distinct_people_keep_their_word_and_size_as_their_row(self):
         for word, sized in (("silvan", "elven"), ("rohan", "mannish"), ("beorning", "mannish")):
             self.assertEqual(folk.people_word(word), word)
@@ -65,6 +70,16 @@ class Owner(unittest.TestCase):
         docs = {"data/overlays/readings_instances.json": {"rows": {"space:inn": reading("inn", "dwarven", ["mume:1", "mume:2"])}},
                 "data/overlays/readings_materials.json": {"rooms": {"mume:1": {"materials": {"culture": "elven"}}}}}
         self.assertEqual(people(mm, docs)["ids"], {"1": "elven", "2": "dwarven", "3": "mannish"})
+
+    def test_a_room_or_site_named_a_hobbit_hole_is_the_hobbits_outside_the_shire(self):
+        mm = {1: dict(room("Bree", "1"), name="Inside a Dim Hobbit Hole"), 2: dict(room("Bree", "2"), name="A Simple Bedroom"),
+              3: dict(room("Bree", "3"), name="A Rabbit Burrow"), 4: dict(room("Bree", "4"), name="A Dark Hole"),
+              5: dict(room("Bree", "5"), name="Josie's Smial")}
+        home = dict(reading("house", "hobbit", ["mume:1", "mume:2"]), name="Inside a Dim Hobbit Hole")
+        burrow = dict(reading("house", "hobbit", ["mume:3", "mume:4"]), name="A Rabbit Burrow")
+        docs = {"data/overlays/readings_instances.json": {"rows": {"space:home": home, "space:burrow": burrow}},
+                "data/overlays/readings_materials.json": {"rooms": {"mume:5": {"materials": {"culture": "hobbit"}}}}}
+        self.assertEqual(people(mm, docs)["ids"], {"1": "hobbit", "2": "hobbit", "3": "mannish", "4": "mannish", "5": "hobbit"})
 
     def test_a_camp_or_a_lair_never_names_its_rooms_builders(self):
         mm = {1: room("Bree", "1")}

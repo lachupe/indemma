@@ -6848,7 +6848,7 @@
      ],
      "allow": [],
      "known": [
-      "bake/room_rules/room_facts/presentation.py"
+      "bake/shared/words.py"
      ],
      "removed_by": "FIX.872 (bake/planes/entrance_fronts.py homes(), the Python veto that knew only named homes, deleted)"
     }

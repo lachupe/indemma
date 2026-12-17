@@ -115,9 +115,10 @@ def people_word(word, doc=None):
     return "" if str(word or "").strip().lower() == NATURAL else folk_of(word, doc)
 
 
-def decide(said, region="", doc=None):
+def decide(said, region="", doc=None, home=False):
     """(people, source) of a room from `said`: [(source, word)] in the chain's order (hand first). The first word that names a row wins;
-    NATURAL ends the chain at "". A hobbit outside the Shire (`region` not SHIRE) is Men's unless the hand said it (ADR 0126). Pure."""
+    NATURAL ends the chain at "". A hobbit outside the Shire (`region` not SHIRE) is Men's unless the hand said it or the place is named
+    a hobbit's home (`home`: its name or its site's says "hobbit hole" or "smial", bake/shared/words.py home_named; ADR 0126). Pure."""
     for source, word in said:
         raw = str(word or "").strip().lower()
         if not raw:
@@ -127,7 +128,7 @@ def decide(said, region="", doc=None):
         people = people_word(raw, doc)
         if not people:
             continue
-        if people == "hobbit" and region not in SHIRE and source not in HAND:
+        if people == "hobbit" and region not in SHIRE and source not in HAND and not home:
             return "mannish", source
         # the Shire's dwellings are its own, whoever the words say built them (the user, 2026-11-01: never a Man's cottage in the Shire's
         # fields); only the hand says otherwise
@@ -261,11 +262,17 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
         space_rooms = _space_rooms(docs, keys)
     hand_sites, read_sites, _lines = _site_words(get(INPUTS[3]).get("spaces"), get("data/overlays/readings_instances.json").get("rows"),
                                                  space_rooms)
-    site_hand, site_read = {}, {}
-    for into, rows in ((site_hand, hand_sites), (site_read, read_sites)):
-        for rooms, word, _space in rows:
+    from bake.shared.words import home_named
+    site_hand, site_read, site_home = {}, {}, {}
+    named_rows = (get(INPUTS[3]).get("spaces") or {}, get("data/overlays/readings_instances.json").get("rows") or {})
+    for into, rows, named in ((site_hand, hand_sites, named_rows[0]), (site_read, read_sites, named_rows[1])):
+        for rooms, word, space in rows:
+            row = named.get(space)
+            name = (row.get("name") if isinstance(row, dict) else "") or space.replace("-", " ")
             for key in rooms:
-                into.setdefault(key, word)
+                if key not in into:
+                    into[key] = word
+                    site_home[key] = site_home.get(key) or home_named(name)
     hand_rooms = rooms_of(INPUTS[0])
     area_region = regions_mod.region_of_areas(regions_doc)
     areas, regs = regions_doc.get("areas") or {}, regions_doc.get("regions") or {}
@@ -282,7 +289,7 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
                 ("spread", _culture(rooms_of("data/overlays/place_culture.json").get(key))),
                 ("area", _culture(areas.get(area))),
                 ("region", _culture(regs.get(region)))]
-        people, source = decide(said, region)
+        people, source = decide(said, region, home=home_named(room.get("name")) or site_home.get(key, False))
         if people:
             out[key] = people
             ids[str(i)] = people
