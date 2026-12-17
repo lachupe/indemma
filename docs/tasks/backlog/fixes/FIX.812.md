@@ -1,15 +1,15 @@
 ---
 id: "FIX.812"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "ed7966f6c531 2026-12-17"
+stage: "shots"
 branch: "fix/812-test-config-1217"
-stage_note: "MMapper half on lachupe fix/812-test-config-1217; land with --mmapper"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T12:39:15Z"}
+stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.812 — MMapper test TestClient::defaultCharacterEncodingIsUtf8 reads the real user config (~/.config/MUME); a test must not
