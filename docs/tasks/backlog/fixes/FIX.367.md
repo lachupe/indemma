@@ -34,20 +34,35 @@ d7d29c84e to 3b541f4f5, tools/terrain_faults_probe.gd (foreign_frames()).
 
 ## Handoff / resume
 
-Updated: 2026-12-17
-Commit: branch fix/367-side-door-frame-1217
-Implemented: the cause of both items is one misreading of a side door. found.json puts 111710 Blackened Outpost and 111718
-Ledge above a Plateau in the same space, space:blackened-outpost. SideDoor_space_emyn-nu-fuin_111718_2 is that frame's own
-entrance into Emyn-nu-Fuin (LocalSpaceRoot.configure_portal(): `space` names the space the door leads into, and the meta
-`side_door` names the outer room it stands in). src/runtime/world/local_spaces.gd builds a side door only for a room whose
-frame is the window's active frame, so the door is drawn in its own frame and in no other. This is the user's "let it show"
-and not a leak. Class g counted any visible LocalSpaceRoot whose `space` was not the active frame, so it reported this
-entrance as another frame's piece (red at d7d29c84e). The foreign_frames() refactor at 3b541f4f5 only waits up to 10 s for
-transient roots. A root still visible after that still counted, so the green there came from the samples taken, not from
-the probe failing to catch. tools/terrain_faults_probe.gd now judges a root by the frame it stands in (root_frame(): a side
-door by its outer room's frame, a space root by its space). An entrance in the player's frame is no fault. A side door whose
-outer room is in another frame, or another frame's space root, is a fault and is named by its node.
+Updated: 2026-12-17 CET
+Commit: branch fix/367-side-door-frame-1217 (Refs only; the ticket stays open)
+Implemented (the audit rule only, item 2): found.json puts 111710 Blackened Outpost and 111718 Ledge above a Plateau in the
+same space, space:blackened-outpost. SideDoor_space_emyn-nu-fuin_111718_2 is that frame's own entrance into Emyn-nu-Fuin
+(LocalSpaceRoot.configure_portal(): `space` names the space the door leads into, and the meta `side_door` names the outer
+room it stands in). src/runtime/world/local_spaces.gd builds a side door only for a room whose frame is the window's
+active frame, so the door is drawn in its own frame and in no other. Class g counted any visible LocalSpaceRoot whose
+`space` was not the active frame, so it reported this entrance as another frame's piece (red at d7d29c84e). The
+foreign_frames() refactor at 3b541f4f5 only waits up to 10 s for transient roots; a root still visible after that still
+counted, so the green there came from the samples taken, not from the probe failing to catch (not shown by a run).
+tools/terrain_faults_probe.gd now judges a root by the frame it stands in (root_frame(): a side door by its outer room's
+frame, a space root by its space). An entrance in the player's frame is no fault. A side door whose outer room is in
+another frame, or another frame's space root, is a fault and is named by its node.
+Not decided (item 1): the user did not approve the door. At the 2026-11-04 landing they said "let it show, we will fix it
+later": a deferral of a fix, not a decision that the door is right. What the door is is now known; whether it should show
+is the user's question below.
 Validation: tests/side_door_frame_smoke.gd (fast, synthetic) checks three cases. A door in the player's frame leading
 elsewhere is no fault. A door standing in another frame is a fault. Another frame's own space root is a fault.
-Next action: none. Seeing 111710 in game shows the door as its frame's entrance, which is verification.
-Blockers / unverified: the map-tier ground_audit_smoke class g was not rerun here while a landing package held the slots.
+Next action: take an off-screen picture at 111710 looking at the door (SideDoor_space_emyn-nu-fuin_111718_2), then put the
+question below to the user with it.
+Blockers / unverified: no picture yet; acceptance 2 is shown synthetically only.
+
+## Question for the user
+
+At Blackened Outpost (111710) a door shows in view. It is not a neighbour's piece leaking: found.json puts 111710 and
+111718 Ledge above a Plateau in one place (space:blackened-outpost), and the door is that place's own way out into
+Emyn-nu-Fuin, standing at 111718. It is drawn only while you are inside the outpost's frame, never from anywhere else.
+On 2026-11-04 you said "let it show, we will fix it later". Should this door show?
+- Recommended: yes, keep it, since it is the outpost's real way into Emyn-nu-Fuin; if it looks wrong, the fix is its
+  look or place (a ticket of its own), not hiding it.
+- Or: no, hide it while you stand in 111710 (say why: wrong place, wrong model, or no door there in the words).
+Picture: pending (111710 looking at the door).
