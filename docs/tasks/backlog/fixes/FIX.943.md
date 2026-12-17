@@ -81,3 +81,25 @@ are taken there), adds the story's `flow` guarantee (`bake/land/story.py`: every
 tests/test_world_bake.py Rivers (no step after the cut leaves a river rising), tests/test_floor_guarantees.py (`flow`).
 Next after the bake: read heights.json's `flow` guarantees in the verify report; any broken pair names the later writer
 (the fine land or the planes, per the 12-07 note), a new slice of this ticket.
+
+## State 2026-12-17 (old bugs batch 21)
+
+Landed in 372874b0bd (2026-12-16) and in every release bake since (last a385a9b88b). The nine pairs of the ticket hold in
+today's data/world/heights.json (7194 > 7349 20.58/16.95, 5375 > 5002 0.83/0.47, 8386 > 18051 8.64/8.06, the other six
+level). The read-back (bake/verification/checks.py guarantee_faults) on the same heights: `flow` 993 held, 10 broken by a
+later pass:
+- seven a river room's FLOW exit onto a dry bank that stands over its water: 105834 > 110927 (-0.94), 105839 > 105759
+  (-2.00), 105848 > 105766 (-1.23), 105885 > 105291 (-1.19) (the Anduin reach, its water at 3.545), 21458 > 22428 (-1.42,
+  Raging Bend > River Bank, FOREST), 284 > 765 (-0.34, The Nan Duin > Beneath the Wooden Bridge, FIELD), 105762 > 105763
+  (-0.33, The Water Eye Pond > Rocky Riverbank);
+- 11856 > 116451 (-0.12, Glanduin Delta > Marsh, SHALLOW);
+- 7609 > 7619 (-1.73): 7619 is a bridge deck (heights.json `fixed`, kind deck), so the read-back compares the river with
+  the deck, not with its water;
+- 7431 > 7457 (-0.11, Rapid Water > Below a Waterfall, MOUNTAINS): a small real rise, no fall listed.
+
+Question for the user (slice 3): MUME's FLOW exit from a river room onto a dry bank (the current setting you ashore).
+1. (recommended) The river rule covers the channel: water to water or shallows. A FLOW exit onto a dry bank or a bridge's
+   deck takes no `flow` guarantee, and the bank stays at or above its water (the water stage's rule).
+2. Lower every such bank under the river room it comes from (the bank floods or turns into a step down).
+3. Keep the rule as it is and let the read-back list these pairs.
+Left either way: 7431 > 7457 (0.11), a later pass's rise to name.
