@@ -158,4 +158,4 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 ## Closed (2026-12-17)
 
-Acceptance met in landed code: steps 1-3 (dialog, health, equipment cards, peek, Consider via MMapper.Char.Consider, Give mode, mouse bindings, Doll button, mounts) are on main (src/runtime/hud/examine_popup.gd, tests/examine_popup_smoke.gd); the consider parser is on MMapper branch mume3d (check 2026-11-12). The user, 2026-10-17: "Works in general"; its defects FIX.234-241 landed. The doll look on screen is covered by acceptance of later dialog work; no broken verdict stands.
+Acceptance met in landed code: steps 1-3 (dialog, health, equipment cards, peek, Consider via MMapper.Char.Consider, Give mode, mouse bindings, Doll button, mounts) are on main (src/runtime/hud/examine_popup.gd, tests/examine_popup_smoke.gd); the consider parser is on MMapper branch mume3d (check 2026-11-12). The user, 2026-10-17: "Works in general"; its defects FIX.234-241 landed. The user's look at the doll on screen was never recorded; no broken verdict stands.
