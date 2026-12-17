@@ -34,9 +34,15 @@ Census notes: <storage>/tmp/951/worker-b.md.
 
 ## Handoff / resume
 
-Updated: 2026-12-06 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: find the owner of the pieces' floor
-Blockers / unverified: none
+Updated: 2026-12-17 CET
+Commit: branch fix/957-storey-off-land-1217 (Refs: FIX.957)
+Implemented: the world's part. spaces.off_land() is the one answer to "is this room off the land?" (fact room.off_land): a story
+storey, or a drawn floor half a storey or more off its floor (a land room aside). The 27 storey-0 rooms of heights.json drawn a storey
+over or under their land (6169, 14411, 17767-17770 among them) are no longer laid by the land pass on height_fine;
+side_frames.world_storeys() lays their kit on their own floor (spaces.off_storeys()). The side plan reads the same rule from the
+found lifts (dry run: plan and final name the same 120 rooms). The storey-only side_frames.off_storey() is gone.
+Validation: rule tests in tests/test_side_frames.py; dry run over heights.json; quick_gate. No bake.
+Next action: coordinator bake, side_closers_census (own_off_line on 6169, 14411, 17767-17769), views 6169:eyes:0, 17768:eyes:0,
+14411:eyes:0. Then the frame rooms: 9175 and 14410 are not world rooms (no heights.json row), nor 18761 S and 18548 E; their
+own_off_line has another cause, not touched here.
+Blockers / unverified: the bake and the census; the frame rooms above.

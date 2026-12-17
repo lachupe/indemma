@@ -3473,6 +3473,37 @@
    "state": "settled"
   },
   {
+   "id": "room.off_land",
+   "sees": "whether a world room is drawn a storey or more over or under the land of its cell (its drawn floor, the stand or the found lift, against its floor; a story storey; a land room keeps its own floor): the land's side passes lay none of its sides, side_frames.world_storeys() lays its kit on its own floor",
+   "stage": "3-5 bake",
+   "owner": "bake/inputs/spaces.py:off_land",
+   "record": "heights.json rooms `storey`, `stand`, `realised_storey`, `land`; found.json bake.levels `lift` before the planes stage",
+   "readers": [
+    "bake/world_bake.py",
+    "bake/side_pieces/side_compose.py",
+    "bake/side_pieces/side_portals.py",
+    "bake/side_pieces/side_frames.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "int(row.get(\"storey\") or 0) != 0",
+     "allow": [
+      "bake/inputs/spaces.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.957 (side_frames.off_storey(), the storey-only copy)"
+    }
+   ],
+   "guards": [
+    "tests/test_side_frames.py",
+    "tests/test_side_portals.py"
+   ],
+   "drawn_check": "tools/side_closers_census.py (a storey-0 room's kit read at its own floor, `stacked`) and eyes pictures of 6169, 17768 and 14411 after a bake: their kit on their own floors, none on the land",
+   "ticket": "FIX.411, FIX.957 (27 storey-0 rooms drawn a storey off their land were laid on it)",
+   "state": "open"
+  },
+  {
    "id": "room.rect_python",
    "sees": "a room's rectangle and cell, as the bake's Python reads them (rect_of(), and drawn_cell(): its middle, where the room is drawn)",
    "stage": "3 bake Python",

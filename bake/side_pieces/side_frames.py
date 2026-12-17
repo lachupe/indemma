@@ -37,6 +37,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
+from bake.inputs.spaces import off_storeys
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import grid
@@ -597,18 +598,12 @@ def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None)
     return out
 
 
-def off_storey(rows):
-    """{room: storey} of heights.json's `rows` the story keeps off storey 0 (bake/inputs/spaces.py off_land()): the world's rooms the land's pass lays
-    nothing of (FIX.411), laid by world_storeys()."""
-    return {str(rid): int(row["storey"]) for rid, row in rows.items() if int(row.get("storey") or 0) != 0}
-
-
 def world_storeys(world, storeys, edges, taken=frozenset()):
     """The kit walls of the world's rooms off storey 0 (FEAT.67 S4 B2: a cellar, a cave under the land, an attic or an upper floor): laid as a frame's
     storey is (lay_storey(): side_kits' walls back to back, corner posts, a way through with its doorway and entrance row), each storey and deck on its
     rooms' own floors, their pieces in the world's frame at that storey (frame "", a tile row [tx, ty, first, count, 0, storey]; z off the storey's
     level, as a frame's). `world`: the land pass's world (each room where the game draws it, cb.drawn_at(), at its drawn floor; a room drawn smaller
-    than its cell at its `scale`, FEAT.210 step 2); `storeys` {room: storey} (off_storey()); `taken`: keys another drawer has (the land
+    than its cell at its `scale`, FEAT.210 step 2); `storeys` {room: storey} (spaces.off_storeys()); `taken`: keys another drawer has (the land
     pass's pieces and lists, a city's interface). Rooms up a tree are the land pass's canopy. Courses are not laid here (no room of the
     world's has a frame's course letter): a course side off storey 0 keeps its reason."""
     from bake.side_pieces import side_pieces as sp
@@ -760,7 +755,7 @@ def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, l
     `land` (the folder of the bake's world water, the folder frame_land.bin goes into): the frames' own land first (lay())."""
     city = set(result["interface"])
     taken = city | {k for k, ps in result["pieces"].items() if ps} | set(result.get("land") or ()) | set(result.get("held") or ())
-    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell) + world_storeys(world, off_storey(heights_rows), edges, taken)
+    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell) + world_storeys(world, off_storeys(heights_rows), edges, taken)
 
 
 def table_rooms(world, table, map_path, overlays_dir):

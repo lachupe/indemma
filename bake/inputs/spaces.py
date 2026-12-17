@@ -354,17 +354,34 @@ def drawn_floors(rows, levels=None, fixed=None):
     return out
 
 
-def off_land(rows):
-    """The rooms of heights.json's `rows` the story keeps off storey 0 (bake/land/story.py story_document(): a `storey`), drawn a storey over or under
-    the land of their cell, which is not their floor (story_floors()): the land's side passes lay none of their sides on the land but a tree
-    room's canopy at its own platform (side_compose.land_world(); FIX.411: 99388 Thorny Cavern's cave walls stood on the Old East Road's land)."""
-    return {str(rid) for rid, row in rows.items() if int(row.get("storey") or 0) != 0}
+def off_land(rows, levels=None):
+    """The rooms of heights.json's `rows` drawn a storey or more over or under the land of their cell (FIX.957): a room the story keeps off
+    storey 0 (bake/land/story.py story_document(): a `storey`), or a room whose drawn floor (drawn_floors(), `levels` its) stands half a storey
+    or more off its floor, a land room (`land`, FEAT.118) on its own floor aside. The land's side passes lay none of their sides on the land
+    but a tree room's canopy at its own platform (side_compose.land_world()); side_frames.world_storeys() lays them on their own floors
+    (off_storeys())."""
+    from bake.inputs.miniature_levels import STOREY
+    drawn = drawn_floors(rows, levels)
+    return {str(rid) for rid, row in rows.items()
+            if int(row.get("storey") or 0) != 0 or (not row.get("land") and abs(float(drawn[rid]) - float(row["floor"])) >= STOREY / 2)}
 
 
-def story_rows(fine_rooms, story, finished, realised_rows=None):
+def off_storeys(rows, levels=None):
+    """{room: storey} of off_land()'s rooms: the story's `storey`, else the realised storey the game draws it on (0 for a room of storey 0
+    drawn off its land)."""
+    return {rid: int(rows[rid].get("storey") or rows[rid].get("realised_storey") or 0) for rid in off_land(rows, levels)}
+
+
+def land_kept(source):
+    """The land rooms (FEAT.118: spaces.json `land_rooms`) of storey 0, which keep their own floor (heights.json's `land`)."""
+    realised = source.get("realised") or {}
+    return {i: e for i, e in (source.get("land_rooms") or {}).items() if int(realised.get(i, (0, 0, 0, 0, 1))[4]) == 0}
+
+
+def story_rows(fine_rooms, story, finished, realised_rows=None, land=()):
     """heights.json's rows as bake/land/story.py story_document() will write them, for a pass that runs before the file (the side plan, FIX.411): the stamped
-    rooms' and each room off storey 0 with its `floor` and `storey`."""
-    rows = dict(fine_rooms)
+    rooms' (those of `land` marked `land`, land_kept()) and each room off storey 0 with its `floor` and `storey`."""
+    rows = {k: dict(v, land=True) if k in land else v for k, v in fine_rooms.items()}
     for i, entry in (story["storeys"].items() if finished else ()):
         rows[i] = {"floor": round(finished["floors"][i], 3), "storey": entry["storey"]}
     rows.update(realised_rows or {})
