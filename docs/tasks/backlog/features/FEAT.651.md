@@ -1,7 +1,7 @@
 ---
 id: "FEAT.651"
 kind: "feature"
-status: "done"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -45,6 +45,8 @@ The question: - Fornost_Tile.glb is a big model placed in no room. Shrink it to 
 The user's words (status board answer a07837f96a1f, 2026-12-17 23:07):
 
 > its gone, close
+
+The judgement is answered: retired (landed in a02c4899df). The record stays needs-verification until the builder is attributed and a fresh reviewer checks the criteria (verification routes, ADR 0370); then it closes.
 
 ## Decisions and evidence
 
