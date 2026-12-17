@@ -40,3 +40,5 @@ Implemented: nothing (filed from the audit)
 Validation: none
 Next action: build as one ticket in its own session
 Blockers / unverified: the audit read code only; estimates are not measures
+
+2026-12-17 audit: still open; RoomPlans.compute_job still takes plan_lane on the main thread (src/runtime/rooms/room_plans.gd:188) and no PERF.14/PERF.36 text holds the measured wait number.
