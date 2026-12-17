@@ -138,6 +138,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0242 — A start proven warm by its stamp does not hold the world for the shader warm-up](0242-a-start-proven-warm-by-its-stamp-does-not-hold-the-world-for-the-shade.md) · accepted · start-up, render, perf
 - [0243 — A first start waits for the shipped kinds and its first view; kinds from earlier play compile after the view](0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) · accepted, revised in part by 0271 · start-up, render, perf
 - [0244 — The room cache's budget is what is left of the game's share, not a share of its own](0244-the-room-cache-s-budget-is-what-is-left-of-the-game-s-share-not-a-shar.md) · accepted, revised in part by 0404 · memory, perf, streaming
+- [0413 — Releases bake the Mobile renderer's shaders too](0413-releases-bake-the-mobile-renderer-s-shaders-too.md) · accepted · release, render, perf, start-up
 - [0410 — The Minimum preset warms the minimal shader set](0410-the-minimum-preset-warms-the-minimal-shader-set.md) · accepted · perf, shaders, start-up, graphics
 - [0316 — The Graphics presets carry the room cache's ceiling; the Laptop preset's is lower](0316-the-graphics-presets-carry-the-room-cache-s-ceiling-the-laptop-preset.md) · accepted, revised in part by 0404 ·
 - [0404 — The game requires a models cache and a constructed-rooms cache of 4 to 8 GB each, sized from free memory at start](0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md) · accepted · memory, perf, streaming, start-up memory, perf, streaming
@@ -154,7 +155,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0265 — The map is our own text seed in git; MMapper's export is an import into it](0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md) · accepted · map, mmapper, bake, architecture, store
 - [0266 — The game loads a baked layout; it lays nothing out](0266-the-game-loads-a-baked-layout-it-lays-nothing-out.md) · accepted · bake, architecture, layout
 - [0262 — World pack files the game reads are Godot binary twins](0262-world-pack-files-the-game-reads-are-godot-binary-twins.md) · accepted, revised in part by 0310 · bake, release, store, perf, architecture
-- [0269 — Releases bake the Forward+ shaders on Vulkan; Windows is pinned to Vulkan](0269-releases-bake-forward-shaders-on-vulkan-windows-pinned-to-vulkan.md) · accepted · release, render, perf, start-up
+- [0269 — Releases bake the Forward+ shaders on Vulkan; Windows is pinned to Vulkan](0269-releases-bake-forward-shaders-on-vulkan-windows-pinned-to-vulkan.md) · accepted, revised in part by 0413 · release, render, perf, start-up
 - [0278 — The macOS release runs the shared packs on an unbundled universal engine; the CI Mac signs the launcher app ad hoc](0278-the-macos-release-runs-the-shared-packs-on-an-unbundled-universal-engi.md) · accepted · release, launcher, native, tooling
 - [0281 — A building's vacated town cell is a house; a street's is open ground](0281-a-building-s-vacated-town-cell-is-a-house-a-street-s-is-open-ground.md) · accepted · layout, land, map-edits
 - [0282 — A quick-fix release may skip the map tier](0282-a-quick-fix-release-may-skip-the-map-tier.md) · accepted · release, tooling
@@ -501,7 +502,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301, 0342
 - **pandora**: 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0271, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369, 0372, 0387, 0404, 0410
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0271, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369, 0372, 0387, 0404, 0410, 0413
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -514,8 +515,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
 - **references**: 0075, 0124
-- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293, 0296, 0298, 0310, 0312
-- **render**: 0242, 0243, 0269, 0271, 0292, 0298
+- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293, 0296, 0298, 0310, 0312, 0413
+- **render**: 0242, 0243, 0269, 0271, 0292, 0298, 0413
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377
 - **repositories**: 0096, 0141, 0188
 - **revised in part by 0404 ·**: 0316
@@ -538,7 +539,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **spaces**: 0002, 0110, 0138, 0144, 0147, 0286, 0288
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
-- **start-up**: 0209, 0242, 0243, 0269, 0271, 0292, 0298, 0307, 0309, 0319, 0333, 0410
+- **start-up**: 0209, 0242, 0243, 0269, 0271, 0292, 0298, 0307, 0309, 0319, 0333, 0410, 0413
 - **start-up memory**: 0404
 - **store**: 0024, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0350
 - **streaming**: 0244, 0313, 0317, 0325, 0329, 0363, 0364, 0369, 0387, 0404
