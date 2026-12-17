@@ -8,7 +8,7 @@ from functools import lru_cache
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 
-PITCH_SWING, EAVE_SWING, TINT_SWING, SHIFT_SWING, CHIMNEY_SWING = 5.0, 0.3, 0.15, 1.5, 2.0
+TINT_SWING, SHIFT_SWING, CHIMNEY_SWING = 0.15, 1.5, 2.0
 STEP = Fraction(1, 4)
 SHIFTED = ("window", "door")
 
@@ -35,10 +35,13 @@ def _builds(fixture: plan.Fixture) -> bool:
 @lru_cache(maxsize=None)
 def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
     rng = random.Random(f"{fixture.key}:{v.seed}")
-    pitch = v.pitch if v.pitch is not None else P.ROOF_PITCH + float(_swing(rng, PITCH_SWING, v.amount))
-    eave = v.eave if v.eave is not None else P.ROOF_STAND_IN.eave + _swing(rng, EAVE_SWING, v.amount, Fraction(1, 20))
+    roofing, _ = plan.roof_look(fixture)
+    low, high = roofing.range or (roofing.pitch, roofing.pitch)
+    pitch = v.pitch if v.pitch is not None else (low + high) / 2 + float(_swing(rng, (high - low) / 2, v.amount))
+    e0, e1 = roofing.covering.eave
+    eave = v.eave if v.eave is not None else (e0 + e1) / 2 + _swing(rng, float(e1 - e0) / 2, v.amount, Fraction(1, 20))
     tint = v.tint if v.tint is not None else round(rng.uniform(-1.0, 1.0) * TINT_SWING * v.amount, 3)
-    out = replace(fixture, look=plan.Look(pitch, eave, tint))
+    out = replace(fixture, look=plan.Look(pitch, eave, tint, fixture.look.covering))
     if not _builds(out):
         raise ValueError(f"{fixture.key}: the look {out.look} does not build")
     asked = dict(v.shifts)

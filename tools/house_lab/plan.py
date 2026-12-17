@@ -36,9 +36,10 @@ class Run:
 
 @dataclass(frozen=True)
 class Look:
-    pitch: float = P.ROOF_PITCH
-    eave: Fraction = P.ROOF_STAND_IN.eave
+    pitch: float | None = None
+    eave: Fraction | None = None
     tint: float = 0.0
+    covering: str = P.DEFAULT_COVERING
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,8 @@ class Fixture:
     openings: tuple[Opening, ...] = ()
     size: tuple[Fraction, Fraction] = (P.q(0), P.q(0))
     roof: str = ""
+    roof_form: str = "gable"
+    roof_high: str = ""
     roof_span: Fraction = P.CELL
     porch: str = ""
     chimney: tuple[Fraction, Fraction] | None = None
@@ -100,10 +103,10 @@ class Builder:
 
     def add(self, key: str, part: str, shape: str, role: str, layer: str, source: dict, centre, size, yaw: float = 0.0,
             pitch: float = 0.0, variant: str = "block", storey: int = 0, group: str = "", parent: str = "",
-            roll: float = 0.0, apex: float | None = None) -> None:
+            roll: float = 0.0, apex: float | None = None, material: str | None = None) -> None:
         row = {
             "key": key, "part": part, "variant": variant, "shape": shape, "role": role, "layer": layer, "source": source,
-            "material": P.material(part), "storey": storey, "group": group, "parent": parent,
+            "material": material or P.material(part), "storey": storey, "group": group, "parent": parent,
             "local": {"origin": [round(float(v), ROUND) for v in centre], "yaw": round(yaw % 360, ROUND),
                       "pitch": round(pitch, ROUND)},
             "origin": self.world(*[float(v) for v in centre]), "yaw": round((yaw + self.heading) % 360, ROUND),
@@ -847,6 +850,50 @@ def plan_faults(doc: dict) -> list[dict]:
     return wrong
 
 
+HIGH_SIDES = {"x": {"north": -1, "south": 1}, "z": {"west": -1, "east": 1}}
+
+
+@dataclass(frozen=True)
+class RoofLook:
+    form: str
+    covering: P.Covering
+    pitch: float
+    eave: Fraction
+    high: int
+    range: tuple[float, float] | None
+
+
+def roof_look(fixture: Fixture) -> tuple[RoofLook, list[Diagnostic]]:
+    look, form = fixture.look, fixture.roof_form
+    if form not in P.ROOF_FORMS or look.covering not in P.COVERINGS:
+        raise ValueError(f"{fixture.key}: no roof form {form} or covering {look.covering} "
+                         f"(forms {', '.join(P.ROOF_FORMS)}; coverings {', '.join(P.COVERINGS)})")
+    covering = P.COVERINGS[look.covering]
+    span = P.pitch_range(form, look.covering)
+    pitch = look.pitch if look.pitch is not None else (sum(span) / 2 if span else 0.0)
+    eave = look.eave if look.eave is not None else (covering.eave[0] + covering.eave[1]) / 2
+    high = HIGH_SIDES.get(fixture.roof, {}).get(fixture.roof_high, 0)
+    wrong = []
+    if not fixture.roof or fixture.roof == BATTLEMENTS:
+        return RoofLook(form, covering, pitch, eave, high, span), wrong
+    if span is None:
+        wrong.append(Diagnostic("covering_cannot_lie_at_this_form", "roof", P.q(0), P.q(0), "roof",
+                                f"{look.covering} lies at {covering.pitch[0]:g} to {covering.pitch[1]:g} degrees, "
+                                f"a {form} roof at {P.ROOF_FORMS[form][0]:g} to {P.ROOF_FORMS[form][1]:g}"))
+    elif not span[0] - 1e-9 <= pitch <= span[1] + 1e-9:
+        wrong.append(Diagnostic("pitch_outside_covering", "roof", P.q(0), P.q(0), "roof",
+                                f"a {form} roof of {look.covering} lies at {span[0]:g} to {span[1]:g} degrees, not {pitch:g}"))
+    if not covering.eave[0] <= eave <= covering.eave[1]:
+        wrong.append(Diagnostic("eave_outside_covering", "roof", P.q(0), P.q(0), "roof",
+                                f"{look.covering} eaves reach {float(covering.eave[0]):g} to {float(covering.eave[1]):g}, "
+                                f"not {float(eave):g}"))
+    if (form == "mono") != bool(fixture.roof_high) or (fixture.roof_high and not high):
+        wrong.append(Diagnostic("mono_without_its_high_side", "roof", P.q(0), P.q(0), "roof",
+                                f"a {form} roof along {fixture.roof} names the high side {fixture.roof_high or 'nowhere'}; "
+                                f"a one-sided roof names one of {', '.join(HIGH_SIDES.get(fixture.roof, {}))}"))
+    return RoofLook(form, covering, pitch, eave, high or -1, span), wrong
+
+
 def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = None, detail: bool = True,
           door_state: str = "closed") -> dict:
     if fixture.family not in P.MEASURES or fixture.family not in P.FAMILY_PARTS:
@@ -858,8 +905,15 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         floor = max(corners) + float(P.PLINTH)
     b = Builder(fixture, heading, dict(variants or {}), detail, floor)
     lines, wrong, table = lone_or_rooms(fixture)
+    if rooms and fixture.slope:
+        drop = floor - float(P.FLOOR_DEPTH) - min(corners)
+        if drop > float(P.LEVEL) + 1e-9:
+            wrong.append(Diagnostic("footing_deeper_than_a_storey", "footing", P.q(0), P.q(0), "floor",
+                                    f"the downhill footing would show {drop:.2f} of stone, more than a storey "
+                                    f"({float(P.LEVEL):g}); give the house a storey below"))
     fits = _fits(lines, fixture.family)
-    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + battlement_wrong(fixture, rooms, table)
+    roofing, roof_wrong = roof_look(fixture)
+    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + battlement_wrong(fixture, rooms, table) + roof_wrong
     if fixture.roof and fixture.roof != BATTLEMENTS:
         wrong += [Diagnostic("tall_room_under_a_roof", r.key, r.x0, r.x1, "hall", f"{r.key} is {r.levels} storeys tall under a "
                              "roof the roof builder does not raise") for r in rooms if r.levels > 1]
@@ -910,7 +964,8 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         else:
             _floor_strip(b)
         if fixture.roof and fixture.roof != BATTLEMENTS and rooms:
-            roof = RoofBuilder(b, [r for r in rooms], fixture.roof, fixture.roof_span, fixture.chimney)
+            roof = RoofBuilder(b, [r for r in rooms], fixture.roof, fixture.roof_span, fixture.chimney, roofing.form,
+                               roofing.high, roofing.pitch, roofing.eave, roofing.covering)
             roof.build()
             diagnostics.extend(d.row() for d in roof.wrong)
         _porch(b, by_name, fits)
@@ -920,9 +975,10 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
     doc = {
         "schema": SCHEMA, "fixture": fixture.key, "about": fixture.about, "heading": b.heading,
         "variants": dict(sorted(b.variants.items())), "detail": detail, "door_state": door_state,
-        "inputs": {"cell": float(P.CELL), "level": float(P.LEVEL), "storey": float(P.STOREY), "roof_pitch": fixture.look.pitch, "tint": fixture.look.tint,
+        "inputs": {"cell": float(P.CELL), "level": float(P.LEVEL), "storey": float(P.STOREY), "roof_pitch": roofing.pitch, "roof_range": list(roofing.range) if roofing.range else None,
+                   "roof_form": roofing.form, "roof_covering": roofing.covering.key, "tint": fixture.look.tint,
                    "wall_depth": float(P.WALL_DEPTH), "corner": float(P.CORNER), "folk": P.FOLK["folk"],
-                   "floor": floor, "stone_to": float(fixture.stone_to), "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": dict(P.ROOF_STAND_IN.row(), eave=float(fixture.look.eave))}},
+                   "floor": floor, "stone_to": float(fixture.stone_to), "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": dict(P.ROOF_STAND_IN.row(), eave=float(roofing.eave), thick=float(roofing.covering.thick))}},
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,
                    "decorative": r.decorative, "hall": r.hall, "levels": r.levels, "top": r.key in tops,
                    "columns": r.columns} for r in rooms],

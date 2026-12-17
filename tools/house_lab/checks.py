@@ -587,6 +587,9 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
                      ("base", base_closed_faults(doc)), ("column", column_faults(doc))]
         if fixture.roof == plan_mod.BATTLEMENTS:
             found_all.append(("battlement", battlement_faults(doc)))
+        if doc["roof"] is not None:
+            found_all.append(("roof", roof_faults(doc)))
+        found_all.append(("footing", footing_faults(doc)))
         if doc["inputs"]["setting"] == "rock":
             found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc))]
         for name, found in found_all:
@@ -707,6 +710,62 @@ def roof_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
                 z += step
             x += step
     return out
+
+
+def roof_form_faults(doc: dict) -> list[str]:
+    roof, out = doc["roof"], []
+    span = doc["inputs"]["roof_range"]
+    covering = P.COVERINGS[roof["covering"]]
+    ranges = {r["key"]: r for r in roof["ranges"]}
+    for f in roof["fields"]:
+        rng = ranges[f["range"]]
+        deg = math.degrees(math.atan(f["tan"]))
+        if (rng["kind"] == "gable" or rng["free"]) and not span[0] - 1e-6 <= deg <= span[1] + 1e-6:
+            out.append(f"{f['key']} lies at {deg:.2f} degrees, a {roof['form']} roof of {covering.key} at {span[0]:g} to {span[1]:g}")
+        if roof["form"] == "low" and not f["walkable"]:
+            out.append(f"{f['key']} at {deg:.2f} degrees is too steep to walk on")
+    for p in doc["placements"]:
+        if p["part"] == "roof_plane" and p["material"] != covering.material:
+            out.append(f"{p['key']} is {p['material']}, the roof is {covering.material}")
+    if roof["form"] == "flat":
+        rects = [r["rect"] for r in doc["rooms"]]
+        for f in roof["fields"]:
+            x0, x1, z0, z1 = f["plan"]
+            for x, z in ((x0, z0), (x0, z1), (x1, z0), (x1, z1)):
+                if not any(r[0] - 1e-6 <= x <= r[2] + 1e-6 and r[1] - 1e-6 <= z <= r[3] + 1e-6 for r in rects):
+                    out.append(f"{f['key']} reaches past the walls at ({x:.2f}, {z:.2f}): a flat roof has no eave")
+        parapets = {(p["range"], p["edge"]): p for p in roof["parapets"]}
+        drawn = {p["key"]: p for p in doc["placements"] if p["part"] == "roof_parapet"}
+        for r in roof["ranges"]:
+            edges = [f"v{i}" for i in (0, 1) if r["open"][i]] + [f"u{i}" for i in (0, 1) if r["ends"][i] in ("free", "lower")]
+            for edge in edges:
+                row = parapets.get((r["key"], edge))
+                if row is None or row["key"] not in drawn:
+                    out.append(f"{r['key']}: no parapet on its open edge {edge}")
+                    continue
+                if abs(row["base"] - r["top"]) > 1e-6:
+                    out.append(f"{row['key']} stands at {row['base']:g}, off the wall top {r['top']:g}")
+                if abs(row["top"] - row["surface"] - float(P.ROOF_PARAPET)) > 1e-6:
+                    out.append(f"{row['key']} rises {row['top'] - row['surface']:.3f} over the roof, not {float(P.ROOF_PARAPET):g}")
+                if abs(drawn[row["key"]]["size"][1] - (row["top"] - row["base"])) > 1e-3:
+                    out.append(f"{row['key']} is drawn {drawn[row['key']]['size'][1]:.3f} tall, not {row['top'] - row['base']:.3f}")
+    if roof["form"] == "mono":
+        walls = {w["range"]: w for w in roof["walls"]}
+        for r in roof["ranges"]:
+            if not r["free"]:
+                continue
+            w = walls.get(r["key"])
+            ridge = max(f["ridge_y"] for f in roof["fields"] if f["range"] == r["key"])
+            if w is None:
+                out.append(f"{r['key']}: a one-sided roof with no high wall")
+            elif abs(w["base"] - r["top"]) > 1e-6 or abs(w["top"] - ridge) > 1e-6:
+                out.append(f"{w['key']} runs {w['base']:g} to {w['top']:g}, not the wall top {r['top']:g} to the roof {ridge:g}")
+    return out
+
+
+def roof_faults(doc: dict) -> list[str]:
+    return (roof_cover_faults(doc) + seam_faults(doc) + valley_faults(doc) + seat_faults(doc) + clash_faults(doc)
+            + roof_form_faults(doc))
 
 
 def seam_faults(doc: dict) -> list[str]:

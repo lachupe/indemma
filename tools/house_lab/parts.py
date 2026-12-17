@@ -43,21 +43,47 @@ class Measures:
     plinth: Fraction
     header: Fraction
     lean_min_pitch: float
-    roof_pitch: float
     roof: RoofStandIn
 
 
 TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
-                        lean_min_pitch=10.0, roof_pitch=50.0, roof=RoofStandIn(eave=q("0.8"), verge=q("0.5"), thick=q("0.3"),
+                        lean_min_pitch=10.0, roof=RoofStandIn(eave=q("0.8"), verge=q("0.5"), thick=q("0.3"),
                                                               owner="roof.numbers"))
 DEFAULT_FAMILY = "timber_house"
+
+
+@dataclass(frozen=True)
+class Covering:
+    key: str
+    pitch: tuple[float, float]
+    thick: Fraction
+    eave: tuple[Fraction, Fraction]
+    material: str
+
+
+COVERINGS: dict[str, Covering] = {
+    "thatch": Covering("thatch", (50.0, 60.0), q("0.45"), (q("0.6"), q("0.9")), "thatch"),
+    "shingle": Covering("shingle", (30.0, 60.0), q("0.3"), (q("0.5"), q("1.1")), "shingle"),
+    "slate": Covering("slate", (15.0, 60.0), q("0.3"), (q("0.3"), q("0.8")), "slate"),
+    "slab": Covering("slab", (0.0, 3.0), q("0.3"), (q(0), q(0)), "stone"),
+}
+ROOF_FORMS: dict[str, tuple[float, float]] = {"gable": (45.0, 55.0), "low": (15.0, 25.0), "mono": (35.0, 45.0),
+                                              "flat": (0.0, 3.0)}
+DEFAULT_COVERING = "shingle"
+WALK_PITCH = 25.0
+ROOF_PARAPET = STOREY / 4
+
+
+def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
+    a, c = ROOF_FORMS[form]
+    lo, hi = max(a, COVERINGS[covering].pitch[0]), min(c, COVERINGS[covering].pitch[1])
+    return (lo, hi) if lo <= hi else None
 MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE}
 M = MEASURES[DEFAULT_FAMILY]
 WALL_DEPTH, SKIN, CORNER, FLOOR_DEPTH = M.wall_depth, M.skin, M.corner, M.floor_depth
 RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = M.ridge, M.leaf, M.course, M.riser, M.tread, M.plinth, M.header
 LEAN_MIN_PITCH = M.lean_min_pitch
-ROOF_PITCH = M.roof_pitch
 ROOF_STAND_IN = M.roof
 
 
@@ -186,7 +212,7 @@ MATERIALS: dict[str, str] = {
     "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",
     "footing": "stone", "step": "stone", "threshold": "stone", "roof_plane": "shingle", "gable": "plaster",
     "ridge": "ridge", "flashing": "lead", "chimney": "stone", "chimney_cap": "stone", "porch": "boards", "post": "timber",
-    "lean_to": "shingle", "sign_board": "paint", "lamp": "iron", "furnishing": "oak", "ground": "earth",
+    "lean_to": "shingle", "roof_parapet": "stone", "mono_wall": "plaster", "sign_board": "paint", "lamp": "iron", "furnishing": "oak", "ground": "earth",
 }
 
 

@@ -15,6 +15,7 @@ ALLEY_WIDTH = P.q(4)
 WIDE_WIDTH = P.q(16)
 CROSS_WIDTH = P.q(8)
 SQUARE_SIDE = P.q(48)
+NARROW_WIDTH = P.LEVEL / 2
 STREET_EDGE_ALLOWANCE = P.q("1.0")
 HEADINGS = (0, 90, 180, 270)
 GAP = P.q(2)
@@ -330,6 +331,39 @@ def _curtain() -> plan.Fixture:
                     roof=plan.BATTLEMENTS, family="castle", towers=("curtain-tw", "curtain-te"))
 
 
+def _row_house(key: str, about: str, width: int, storeys: int, door: str, **extra) -> plan.Fixture:
+    depth = 16
+    rooms = (room(key, 0, 0, width, depth),) + tuple(room(f"{key}-up{i}", 0, 0, width, depth, i, decorative=True)
+                                                     for i in range(1, storeys))
+    openings = (_w(key, door, width / 2, "door", source="way:narrow"),) + tuple(
+        _w(f"{key}-up{i}", door, width / 2, source=f"window:upper{i}") for i in range(1, storeys))
+    return _fixture(key, about, rooms, (), openings, (width, depth), **extra)
+
+
+def _fornost() -> plan.Fixture:
+    return _row_house("fornost", "Fornost: high but very narrow stone house of three storeys, flat roof behind a parapet",
+                      8, 3, "south", roof_form="flat", look=plan.Look(covering="slab"))
+
+
+def _harry() -> plan.Fixture:
+    return _row_house("harry", "Harry's Manor: the roof slopes only northwards, a tall front to the road", 16, 2, "south",
+                      roof_form="mono", roof_high="south")
+
+
+def _tharbad() -> plan.Fixture:
+    return _row_house("tharbad", "Tharbad: dark stone house under a low slate roof a thief can walk", 16, 2, "south",
+                      roof_form="low", look=plan.Look(covering="slate"))
+
+
+def _mages() -> plan.Fixture:
+    return _row_house("mages", "Bree: a foundation of solid stone five feet high, a timber frame and thatch above", 16, 2,
+                      "north", look=plan.Look(covering="thatch"))
+
+
+def _cottage() -> plan.Fixture:
+    return _row_house("thatched", "Bree: a thatched cottage on a plinth", 16, 1, "north", look=plan.Look(covering="thatch"))
+
+
 def _pony() -> plan.Fixture:
     return replace(plan.fixtures()["pony"], key="pony-town", tags=("town",))
 
@@ -339,7 +373,8 @@ def _entrance_design() -> plan.Fixture:
                    openings=_design("h11", "full").openings + (_w("front", "west", 40, "door", source="way:second entrance"),))
 
 
-STONE_BASES = {"none": P.q(0), "plinth": P.PLINTH, "third": P.LEVEL / 3, "storey": P.LEVEL}
+STONE_BASES = {"none": P.q(0), "plinth": P.PLINTH, "third": P.LEVEL / 3, "half": P.LEVEL / 2, "storey": P.LEVEL,
+               "all": 4 * P.LEVEL}
 
 
 IRREGULAR = 0.5
@@ -371,6 +406,7 @@ def build_town() -> Town:
     wide = Street("wide", "wide", q(0), q(-80), q(150), q(-80) + WIDE_WIDTH)
     square = Street("square", "square", q(158), q(-96), q(158) + SQUARE_SIDE, q(-96) + SQUARE_SIDE)
     slope = Street("slope", "slope", q(214), q(-96), q(340), q(-96) + LANE_WIDTH, slope=q("0.12"))
+    narrow = Street("narrow", "narrow", q(214), q(-20), q(340), q(-20) + NARROW_WIDTH)
     lane_row = _lay([
         _house("h1", _h1(), "lane", "playable", "storey", "small", rows=("A4", "D3", "E5", "F1", "D1")),
         _house("h2", _h2(), "lane", "playable", "storey", "tall",
@@ -387,7 +423,7 @@ def build_town() -> Town:
     edge = {h.key: h for h in lane_row}
     alley_x = edge["h4"].at[0] + edge["h4"].footprint[0] + GAP
     alley = Street("alley", "alley", alley_x, q(-32), alley_x + ALLEY_WIDTH, q(0))
-    streets = (lane, alley, cross, wide, square, slope)
+    streets = (lane, alley, cross, wide, square, slope, narrow)
 
     wide_row = _lay([
         _house("h6", _h6(), "wide", "playable", "third", "big",
@@ -410,6 +446,16 @@ def build_town() -> Town:
         _house("h14", _h14(), "slope", "playable", "storey", "big", rows=("E5", "D2")),
     ], slope, 220, {"h14": GAP})
 
+    narrow_north = _lay([
+        _house("fornost", _fornost(), "narrow", "playable", "all", "small"),
+        _house("harry", _harry(), "narrow", "playable", "half", "small"),
+        _house("tharbad", _tharbad(), "narrow", "playable", "all", "small"),
+    ], narrow, 220, {"harry": GAP, "tharbad": GAP})
+    narrow_south = [replace(h, at=(h.at[0], narrow.z1)) for h in _lay([
+        _house("mages", _mages(), "narrow", "playable", "half", "small"),
+        _house("thatched", _cottage(), "narrow", "playable", "plinth", "small"),
+    ], narrow, 220, {"thatched": GAP})]
+
     outer = [
         replace(_house("khuzur", _khuzur(), "camp", "walkable_outer_house", "none", "big", rows=("C1", "B1", "B2", "B3"),
                        hidden=("way:camp (hidden door north)",)), at=(q(-200), q(-60))),
@@ -428,7 +474,7 @@ def build_town() -> Town:
         replace(_house("keep", _keep(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-240), q(320))),
         replace(_house("curtain", _curtain(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-120), q(320))),
     ]
-    houses = tuple(lane_row + wide_row + square_row + slope_row + outer)
+    houses = tuple(lane_row + wide_row + square_row + slope_row + narrow_north + narrow_south + outer)
 
     town_rect = (q(-8), q(-160), q(344), q(24))
     rings = (

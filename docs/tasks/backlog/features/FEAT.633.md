@@ -142,6 +142,16 @@ Lab slice 6 (mume-b3): seeded per-house variation inside the rules (bay widths, 
 gable lean, eave overhang, chimney place, timber tint, jetty overhang), settable per house on request as named variants
 or a fixed seed; every check must pass at every setting.
 
+## User direction, 2026-12-17 (facts into the lab)
+
+> Add newly found facts to the mechanics - test the required roofs, basements.
+> The narrow street testing does not work? OR we do need the small bake for it?
+>
+> Shall we move the POC to the actual game to fully test the mechanics?
+
+Answer given: the lab's narrow-street checks work without a bake; Bree's real street widths need the game, which is the
+Bree block pilot (stage 6), after its listed gaps. Recommended: yes, the Pony block plus a narrow lane, one branch, one bake.
+
 ## Handoff
 
 ### Slice 1 — stage 0 baseline (2026-12-16, branch feat/633-block-lab)
@@ -295,3 +305,14 @@ or a fixed seed; every check must pass at every setting.
 - Town: every house carries a `variation` (default seed 0, amount `town.IRREGULAR` = 0.5) and keeps its `plain` fixture; `town.plain(key)` gives it back. The dump and `house_lab_draw.gd` draw each house's tint on plaster, timber, boards, plank, oak and shingle.
 - Tests `Irregular`: every town house passes its checks at three seeds and amounts up to 1 at two headings; amount 0 keeps the kit's look; seeds differ and repeat; asked values are given exactly; an impossible shift is refused. The roof test now checks each house's own pitch and eave.
 - Departures: no ridge sag, gable lean or jetty yet (each needs roof or upper-storey geometry of its own); bay widths vary only through the moved openings.
+
+### Slice 13 — roof forms, coverings and stone feet from the towns study (2026-12-17, branch feat/lab-facts-1217)
+
+- The user: "Add newly found facts to the mechanics - test the required roofs, basements."
+- Roofs: a fixture names `roof_form` (gable, low, mono, flat) and, for mono, `roof_high` (the compass side of the high wall); `plan.Look` names its `covering` (thatch, shingle, slate, slab). `parts.COVERINGS` and `parts.ROOF_FORMS` hold each one's pitch range, thickness and eave range from the study; `plan.roof_look` resolves the house's pitch and eave (the middle of the allowed range unless asked) and refuses a covering that cannot lie at the form, a pitch or eave outside it, and a mono roof without a high side (or a high side on any other roof). Thatch draws 0.45 thick and in its own colour. A one-sided roof stands its high wall from the wall top to the roof; a flat roof has no eave or verge and a parapet a quarter storey over its highest point on every open edge; low roofs mark their fields walkable. The default covering stays shingle at 50 degrees and the game's 0.8 eave, so the earlier houses keep their look; `vary` swings pitch and eave only inside the covering's range.
+- Checks: `checks.roof_faults` (cover, seams, valleys, seats, clashes and the new `roof_form_faults`) and `footing_faults` now run for every house in `run_all`. A slope that would bare more than a storey of footing is refused (`footing_deeper_than_a_storey`).
+- Stone bases gain half a storey (the five-foot foot of 117694) and all stone.
+- Town: a narrow street five feet wide (half a storey, Mason Road 117629) with a Fornost house (three storeys, flat, all stone), Harry's Manor (one-sided, high wall to the street, half-storey foot), a Tharbad house (low slate, all stone) on the north side, and two thatched Bree houses (half-storey foot, plinth) facing them.
+- Tests `RoofFormsAndFoundations` (12).
+- Departures: lean-tos under a taller wall keep their own pitch rule and are not held to the covering's range (a thatched house's lean-to would need another covering); no hobbit holes, log walls or spiral stairs yet (the study's other gaps).
+
