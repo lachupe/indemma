@@ -757,3 +757,4 @@ way_markers_smoke fast
 tree_kit_switch_smoke map
 house_lab_town_smoke fast
 room_windows_smoke map timeout=900
+side_kit_lining_smoke fast
