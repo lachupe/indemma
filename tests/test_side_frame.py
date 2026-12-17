@@ -285,26 +285,36 @@ class StandsOnlyWhereItsSideCloses(unittest.TestCase):
     frame and its entrance row names none (side_frame.frame_stands(), unframed(): the one rule side_pieces and side_small ask)."""
 
     class P:
-        def __init__(self, role):
-            self.role = role
+        def __init__(self, role, u=0.0):
+            self.role, self.u = role, u
 
     def rec(self, etype="gate", free=False, frame="posts"):
         return {"entrance": {"type": etype, "frame": frame, "opening": [2.0, 1.4], "leaf": "field_gate"},
                 "enclosure": {"family": "hedge", "run": {"to_corner": not free}}}
 
     def test_no_course_beside_the_way_no_frame(self):
-        self.assertFalse(fr.frame_stands(self.rec(), []))
-        self.assertFalse(fr.frame_stands(self.rec(), laid("wall", "gate")))          # its own posts are no course
+        self.assertFalse(fr.frame_stands(self.rec(), [], 0.0))
+        self.assertFalse(fr.frame_stands(self.rec(), laid("wall", "gate"), 0.0))
         self.assertTrue(laid("wall", "gate"))
 
     def test_a_course_piece_the_land_or_a_ford_keeps_it(self):
-        self.assertTrue(fr.frame_stands(self.rec(), [self.P("core")]))
-        self.assertTrue(fr.frame_stands(self.rec(), [], land_closed=True))
-        self.assertTrue(fr.frame_stands(self.rec("ford", frame="none"), []))
+        self.assertTrue(fr.frame_stands(self.rec(), [self.P("core")], 0.0))
+        self.assertTrue(fr.frame_stands(self.rec(), [], 0.0, land_closed=True))
+        self.assertTrue(fr.frame_stands(self.rec("ford", frame="none"), [], 0.0))
 
     def test_a_free_arch_with_no_course_never_stands(self):
-        self.assertFalse(fr.frame_stands(self.rec("archway", free=True, frame="arch_open"), []))
-        self.assertFalse(fr.frame_stands(self.rec("archway", free=True, frame="arch"), laid("wall", "archway")))
+        self.assertFalse(fr.frame_stands(self.rec("archway", free=True, frame="arch_open"), [], 0.0))
+        self.assertFalse(fr.frame_stands(self.rec("archway", free=True, frame="arch"), laid("wall", "archway"), 0.0))
+
+    def test_an_arch_stands_only_with_course_on_both_sides_of_its_gap(self):
+        for etype, frame in (("archway", "arch"), ("archway", "arch_open"), ("gateway", "arch"), ("doorway", "posts_lintel")):
+            rec = self.rec(etype, frame=frame)
+            with self.subTest(etype=etype, frame=frame):
+                self.assertFalse(fr.frame_stands(rec, [self.P("core", -3.0)], 0.0))
+                self.assertFalse(fr.frame_stands(rec, [self.P("core", 2.0), self.P("enclosure", 5.0)], 0.0))
+                self.assertFalse(fr.frame_stands(rec, [self.P("core", -3.0), self.P("frame", 1.2)], 0.0))
+                self.assertTrue(fr.frame_stands(rec, [self.P("core", -3.0), self.P("enclosure", 3.0)], 0.0))
+        self.assertTrue(fr.frame_stands(self.rec(), [self.P("core", -3.0)], 0.0))
 
     def test_unframed_names_no_frame_and_leaves_the_record(self):
         rec = self.rec("archway", frame="arch")

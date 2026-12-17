@@ -1160,7 +1160,7 @@ def candidates(c, key, given=()):
         if left >= gap_rule.GAP_MOST and (not land_closed or land_part):
             failures["T8" if "entrance" in rec else "T0"].append((key, round(left, 2)))
         framing = "entrance" in rec and rec.get("blocker") != cn.CANOPY and (side_miniature.course_gate(by_key[key]) or not sb.under_model(key, counts, world.get("models") or frozenset()))
-        if framing and not fr.frame_stands(rec, ps, land_closed):
+        if framing and not fr.frame_stands(rec, ps, entrance_gap(g, rec)[0], land_closed):
             out["unframed"] = True; counts["frames_unstood"] += 1
         elif framing:
             fp, tags = fr.frame_pieces(sys.modules[__name__], g, rng, fr.as_laid(rec, by_key[key].get("door"), main_kind), main_kind)

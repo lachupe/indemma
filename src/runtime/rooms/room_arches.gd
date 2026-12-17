@@ -1,10 +1,13 @@
 class_name RoomArches
 extends RefCounted
-## An arch where the room's words name one (FEAT.144 T10; the user, 2026-11-08: "Archway whenever named, wall ADDED if freestanding").
+## An arch where the room's words name one, only ever set in a wall (FEAT.144 T10; ADR 0427, the user, 2026-12-17: "Never put a single
+## archway anywhere. Never"; 2026-12-18: "thats archway with a wall, not without it").
 ## A way with no door whose words put an arch on its side (the bake's `arch` on the edge, the bake's door look) has an arch standing in the opening, in the place's own stone: the elven kit's `gate_open` where
 ## the room is elven, a ruined arch where the words say ruin, else the dressed-stone doorway of the existing kits (the side's wall
-## kit where it has a doorway, the dungeon kit's `gate`, as a door's). No new model. The walls either side of a free-standing arch
-## are the bake's (FEAT.67 R2-walls); a side whose kit already stands an archway in the way (the edge's doorway, KitFace.doorway(): build_cave_boundary()'s piece, the bake's kit_way) is left to it.
+## kit where it has a doorway, the dungeon kit's `gate`, as a door's). No new model. It stands only in a wall: the bare gap of a kit
+## wall the bake draws (kit_way "-"), or the room's own wall where the bake draws no side; where the bake draws the side with no kit, its
+## frame (side_frame.frame_stands(), course on both sides of the gap) decides, and a side with no wall ("none") stands none. A side whose
+## kit already stands an archway in the way (the edge's doorway, KitFace.doorway(): build_cave_boundary()'s piece, the bake's kit_way) is left to it.
 
 ## The ruined doorway a named ruin shows (a file, not a variant: a named ruin always shows broken): the desolation models' Mannish doorway, its
 ## opening empty and broken wall steps either side (FEAT.318), in place of the dwarven kit's cracked hall door, which stood in farmsteads.
@@ -44,15 +47,16 @@ const BARS_RAISED: float = 0.55
 
 ## Stands the arch in side `side`'s opening, or nothing. `plane` the side's middle, `lift` the side's rise.
 static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, side: int, plane: Vector3, lift: float, opening: bool, door: bool) -> Node3D:
-	if catalogue == null or standing(surface, plane) or not owns(catalogue, view.id, side) or (view.room_build != null and view.room_build.in_shell(view.id)):   # a cave shell carves its own
+	if catalogue == null or standing(surface, plane) or not owns(catalogue, view.id, side) or (view.room_build != null and view.room_build.in_shell(view.id)):
 		return null
-	# A kit wall the bake draws with a doorway piece in the way (kit_door, kit_mouth, gate_open: DoorArch.hold()) has its arch; "-"
-	# is the bake's bare gap in such a wall, where the arch stands.
 	var drawn: String = view.room_build.kit_way(view.id, side) if view.room_build != null else ""
 	if not drawn.is_empty() and drawn != "-":
 		return null
-	# ... nor where the bake framed an entrance piece on the side.
 	if view.room_build != null and not is_nan(view.room_build.entrance_of(view.id, side).x):
+		return null
+	if drawn.is_empty() and view.room_build != null and view.room_build.drawn_by_bake(view.id, side):
+		return null
+	if side >= view.boundary_styles.size() or view.boundary_styles[side] == "none":
 		return null
 	var edge: EdgeWay = view.room_build.edge_at(view.id, side) if view.room_build != null else null
 	var picked: Dictionary = choice(edge.arch if edge != null else {}, opening, door)

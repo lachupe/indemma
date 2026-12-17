@@ -37,6 +37,9 @@ tests/test_never_a_lone_arch.py (the rule over every arch kind, the hand layers,
 
 ## Decisions and evidence
 
+- The user, 2026-12-18 (relayed by the coordinator, verbatim): "Yeah, but thats archway with a wall, not without it. And we had like 20 tickets about this problem, it is still not solved. So I hope new house kit will aid in this regard". An archway always comes with its wall, never alone; where the words name one (5621 "end of the hall") it is an arch set in the wall of that side, a wall piece carrying the arch.
+- The house kit: FEAT.633 (Bree house kit, lab tools/house_lab, open) and FEAT.652 (castle, tower and elven kits on its mechanics, after FEAT.633) are not in the game yet. Until then the arch-in-wall piece is the existing kits' doorway wall: kit:wallkits/<kit>/gate (mannish, dwarven, numenorean, orcish, rough, timber), dungeonkit/gate, cavekit/gate, elven/gate-open. Dependency recorded: the 5621 arch in its wall waits on FEAT.633 or a placer for those gate pieces (Handoff).
+
 - Filed 2026-12-17 by the intake of the user's evening requests (<storage>/ticket-analysis-1216/intake-1217b.md). Duplicate check: task_index titles of the 247 open fixes and a body search of the rooms; the related tickets are under Depends on.
 
 ## Covers
@@ -44,6 +47,30 @@ tests/test_never_a_lone_arch.py (the rule over every arch kind, the hand layers,
 | Request | Room | Words (verbatim) | Picture | What the picture shows |
 |---|---|---|---|---|
 | 0093f4e6a524eeb6219f54fd97c0b2bd (2026-12-17 21:07, the user's install) | 5621 Dark Hallway | "I am astonished how lively this stupid archways are. Just put a rule, hard rule. Never put a single archway anywhere. Never" | <keep>/finds/request-pictures/0093f4e6a524eeb6219f54fd97c0b2bd.webp | a lone archway frame standing free in the vaulted hall, attached to no wall |
+
+### Earlier arch tickets (the user's "like 20 tickets"; `rg -il 'archway|arch' docs/tasks/backlog`, by title)
+
+| Ticket | Room | Status |
+|---|---|---|
+| FIX.68 | an archway leading somewhere stood loose in the room | done |
+| FIX.133 | farm house off the Old Farm Track, a stone arch | done |
+| FIX.530 | towns: an archway with no wall | done |
+| FIX.635 | 16026, dark arch over water | done |
+| FIX.896 | 117667 Bree north, a lone stone arch | open |
+| FIX.1195 | a doorway's arch centred on one wall | open |
+| FEAT.97 | every archway reviewed | open |
+| MAPEDIT.180 | 39 | done |
+| MAPEDIT.709 | 34062 | done |
+| MAPEDIT.712 | 3777 | open |
+| MAPEDIT.728 | 5048 | open |
+| MAPEDIT.800 | 66 | done |
+| MAPEDIT.801 | 68 | done |
+| MAPEDIT.806 | 17240 | open |
+| MAPEDIT.1047 | 105930 | done |
+| MAPEDIT.1120 | 97368 | done |
+| MAPEDIT.1182 | 5622 | done |
+| MAPEDIT.1242 | 3857 | open |
+| MAPEDIT.1438 | 5621 | needs-verification |
 
 ## Cause and what changed (branch fix/1241-no-single-arch-1217)
 
@@ -58,18 +85,24 @@ tests/test_never_a_lone_arch.py (the rule over every arch kind, the hand layers,
 - Hand layer: 3 loose showcase arches (removed).
 - Way frames (edges with an entrance frame, side_pieces.bin): arch 149, arch_open 17, kit_doorway 89, posts 3, none 299; 48 arches drawn by the client (RoomArches, not side-drawn). Every side-drawn arch edge has some non-frame piece on it today.
 
+## Round 2 (2026-12-18, the review R1-R5 and the user's words)
+
+- R3: side_frame.frame_stands(rec, ps, uc, land_closed) stands an arch or doorway frame (frame arch, arch_open, posts_lintel; type archway, gateway) only with course on both sides of the gap's middle `uc` (side_pieces.entrance_gap()); callers side_pieces.py and side_small.py pass it.
+- R2: RoomArches.stand stands the client's edge arch only in a wall: a kit wall's bare gap (kit_way "-") or the room's own wall where the bake draws no side; a side the bake draws with no kit is the bake frame's decision, a side with no wall ("none") stands none. tests/arches_smoke.gd: the arch rooms are walled (INDOORS), a meadow arch stands none.
+- R4: arch_ring is no kind any more: rules.json kind and reading row arch-ring-desc removed, registry row an alias to archway (kept to a side, decided:no_wall otherwise), the 5 stored readings (4 rooms) rewritten to archway, KIND_FIX maps it. The free arches of gems_hand.json removed: 5622's mannish arch, its arch fragment, the Rivendell vale's elven arch part. Tharbad's p1_gate_arch parts stay: they stand on its curtain line.
+- R1: tests/test_never_a_lone_arch.py: no gem stands an arch model outside its curtain line; no kind draws a ring of arches.
+- R5: stale texts fixed (side_frame.frame_of, room_arches.gd header, docs/current/room-kinds.md).
+
 ## Kept, and why
 
-- `arch_ring` (MAPEDIT.90, 4 rooms: the words name a ring of seven arches): a ring standing on the ground, no doorway.
-- Amon Sul's arch fragment: a ruin piece, not a doorway.
 - Kit doorway pieces (kit_door, kit_mouth): stand with their kit's wall modules or not at all (side_kits.layout()).
-- Side arches in a course or with R2's flank, `arch_open` in a hedge, fence or wood course: the wall stands either side.
+- Tharbad's two p1_gate_arch parts: in the curtain wall's line.
 
 ## Handoff / resume
 
-Updated: 2026-12-17 CET
-Commit: fix/1241-no-single-arch-1217 (see the branch tip)
-Implemented: the rule at its two sources (props bake, way frame), old paths deleted, the contract test, the fact row.
-Validation: tests/test_never_a_lone_arch.py, tests/test_props_bake.py, tests/test_side_frame.py and the side and edge tests pass; quick_gate plain.
-Next action: the bake (NEEDS BAKE); then lower LONE_MOST to 0 and take the picture of 5621.
-Blockers / unverified: no bake, no after-picture; the drawn side-pieces census is not in the test (it checks some piece on the edge, not a wall on both sides); the 48 client-drawn edge arches (RoomArches) are not checked for walls on both sides.
+Updated: 2026-12-18 CET
+Commit: fix/1241-no-single-arch-1217 (see the branch tip), WIP
+Implemented: round 1 (props bake no_wall, way frame, contract test, fact row) and round 2 above.
+Validation: tests/test_never_a_lone_arch.py, test_side_frame, test_leaf_seat, test_props_bake, test_props_registry, test_gems, the side tests; tests/arches_smoke.gd and door_look_smoke.gd headless.
+Next action: (1) the drawn census over side_pieces.bin (an arch frame piece with wall course on both sides, ratchet), needing each room side's middle in world coordinates; (2) one bake-side decider for the client edge arch (the bake writes whether it stands, RoomArches reads it); (3) 5621 "end of the hall": an arch set in the wall of that side (a kit gate piece in the wall, or FEAT.633's arch-in-wall piece), today decided:no_wall; (4) 5622's archway set in its south wall (MAPEDIT.1182); (5) the bake (NEEDS BAKE), then LONE_MOST to 0 and the pictures of 5621 and 5622.
+Blockers / unverified: no bake, no pictures; how many way frames the both-sides rule drops is unknown until the bake; the client arch's own wall (no bake side) is taken as standing whenever the side's style is not "none".

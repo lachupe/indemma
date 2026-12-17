@@ -50,7 +50,7 @@ PLACE = ('north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west'
 FIXED = ('fixed', 'loose')
 VERDICT = ('right', 'mismap')
 # What a model writes that the vocabulary does not have, mapped before the check (the trial: Sonnet wrote `doorway`).
-KIND_FIX = {'doorway': 'archway', 'opening': 'archway', 'portal': 'archway'}
+KIND_FIX = {'doorway': 'archway', 'opening': 'archway', 'portal': 'archway', 'arch_ring': 'archway'}
 ID_OK = ('p', 'f', 'x:')
 
 

@@ -172,7 +172,7 @@ class Owner(unittest.TestCase):
         self.assertIsNone(answers[KEY]["hinge"])
         self.assertEqual((unseated, unlaid), ([], []))
         rec = {"entrance": {"type": "gap"}, "enclosure": {"kind": "fence", "run": {"to_corner": True}}}
-        self.assertFalse(fr.frame_stands(rec, []))
+        self.assertFalse(fr.frame_stands(rec, [], 0.0))
 
     def test_the_answers_fit_the_row_shape(self):
         res = passes(pieces={KEY: ["core"]}, sides={KEY: {"enclosure": {"kind": "fence"}}})

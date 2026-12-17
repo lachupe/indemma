@@ -5029,7 +5029,7 @@
   },
   {
    "id": "prop.arch",
-   "sees": "an arch prop (an archway, a portcullis, a grown or root arch) stands only as a side's opening, inside the wall of a side with a way out; one with no side, or on a side with no way out, is never placed (ADR 0427, the user 2026-12-17: \"Never put a single archway anywhere. Never\")",
+   "sees": "an arch prop (an archway, a portcullis, a grown or root arch) stands only as a side's opening, inside the wall of a side with a way out; one with no side, or on a side with no way out, is never placed, and no ring of arches nor hand gem arch stands free (ADR 0427, the user 2026-12-17: \"Never put a single archway anywhere. Never\"; 2026-12-18: \"thats archway with a wall, not without it\"); the way's frame and the client's edge arch only with wall on both sides (side.frame, room_arches.gd)",
    "stage": "props bake",
    "owner": "bake/props/decide.py:one",
    "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props, an arch kind always `kind@side`",

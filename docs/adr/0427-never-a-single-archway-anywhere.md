@@ -27,5 +27,18 @@ Revises [0038](0038-archway-whenever-named.md) in part: its added wall still hol
 the expectation of a wall that is not drawn. Caves are unchanged ([0083](0083-cave-hints-become-shape.md): the shell carves
 the arch, no arch objects). Work: FIX.1241; FIX.896 is one case of it.
 
+## Addition 2026-12-18
+The user, 2026-12-18 (relayed verbatim):
+> Yeah, but thats archway with a wall, not without it. And we had like 20 tickets about this problem, it is still not solved. So I hope new house kit will aid in this regard
+
+- An archway comes with its wall, never without it: where the words name one, it is an arch set in the wall of that side
+  (a wall piece carrying the arch), never a frame on its own.
+- Both sides: a way's arch or doorway frame stands only with wall course on both sides of its gap
+  (side_frame.frame_stands()); the client's arch only in a kit wall's gap or the room's own wall (room_arches.gd).
+- No exceptions: the ring of arches (arch_ring) and the free arch models of the hand gems are removed; an arch model in a
+  gem stands only on its curtain line.
+- The arch-in-wall piece: the house kit (FEAT.633, then FEAT.652) when it reaches the game; until then the existing kits'
+  doorway walls (wallkits/<kit>/gate, dungeonkit/gate, cavekit/gate, elven/gate-open).
+
 ## Sources
 FIX.1241; FIX.896; the user's request 0093f4e6a524eeb6219f54fd97c0b2bd (2026-12-17).

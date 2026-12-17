@@ -836,7 +836,7 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
     if left >= gap_rule.GAP_MOST:
         failures["T8" if "entrance" in rec else "T0"].append((g.key, round(left * s, 2)))
     framing = "entrance" in rec and not sb.under_model(g.key, counts, models)
-    if framing and not fr.frame_stands(rv, ps):
+    if framing and not fr.frame_stands(rv, ps, P.entrance_gap(gv, rv)[0]):
         counts["frames_unstood"] += 1
     elif framing:
         fp, tags = fr.frame_pieces(P, gv, rng, fr.as_laid(rv, e.get("door"), main), main)
