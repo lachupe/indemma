@@ -167,6 +167,8 @@ FAMILY_PARTS: dict[str, dict[str, Part]] = {
 MEASURES["dwarven"] = TIMBER_HOUSE
 MEASURES["castle"] = TIMBER_HOUSE
 BREAST, MERLON, CRENEL, MERLON_HIGH = q(1), q("1.2"), q("0.8"), q("0.9")
+THRESHOLD_DROP = q(0)
+STEPS_DROP = STOREY / 2 // RISER * RISER
 PARTS: dict[str, Part] = {key: part for family in FAMILY_PARTS.values() for key, part in family.items()}
 
 
@@ -213,7 +215,7 @@ MATERIALS: dict[str, str] = {
     "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",
     "footing": "stone", "step": "stone", "threshold": "stone", "roof_plane": "shingle", "gable": "plaster",
     "ridge": "ridge", "flashing": "lead", "chimney": "stone", "chimney_cap": "stone", "porch": "boards", "post": "timber",
-    "pilaster": "stone", "mural_panel": "paint", "mural_frame": "stone",
+    "pilaster": "stone", "terrace_edge": "stone", "balustrade": "stone", "baluster": "stone", "mural_panel": "paint", "mural_frame": "stone",
     "lean_to": "shingle", "roof_parapet": "stone", "mono_wall": "plaster", "sign_board": "paint", "lamp": "iron", "furnishing": "oak", "ground": "earth",
 }
 

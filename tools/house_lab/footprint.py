@@ -24,6 +24,7 @@ class Room:
     hall: str = ""
     levels: int = 1
     columns: str = ""
+    drop: Fraction = Fraction(0)
 
     def contains(self, x: Fraction, z: Fraction) -> bool:
         return self.x0 < x < self.x1 and self.z0 < z < self.z1
@@ -123,8 +124,8 @@ def _q(v) -> Fraction:
 
 
 def room(key: str, x0, z0, x1, z1, storey: int = 0, decorative: bool = False, hall: str = "", levels: int = 1,
-         columns: str = "") -> Room:
-    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative, hall, levels, columns)
+         columns: str = "", drop=0) -> Room:
+    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative, hall, levels, columns, _q(drop))
 
 
 def _edges(r: Room) -> list[tuple[tuple[Fraction, Fraction], tuple[Fraction, Fraction], str]]:
