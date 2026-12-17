@@ -1,5 +1,6 @@
 ---
 name: indemma-prioritize
+disable-model-invocation: true
 description: >-
   Set the priority and goal of Indemma tickets (features, bugs, fix-mes, map edits) by one set of rules, and keep P0/P1
   meaningful. Use for "prioritize", "what is important", "triage the backlog", "too many P1", a new ticket without a

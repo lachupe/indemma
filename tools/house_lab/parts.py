@@ -116,6 +116,9 @@ DWARVEN_PARTS = (
     Part("pier_inner", "frame", CORNER),
     Part("pier_wall", "frame", CORNER),
     Part("column", "frame", CORNER),
+    Part("column_round", "frame", CORNER),
+    Part("column_fluted", "frame", CORNER),
+    Part("column_tree", "frame", CORNER),
     Part("rock_backing", "infill", None, least=q(0), most=q(10000)),
     Part("vault_rib", "frame", None, least=q(0), most=q(10000)),
     Part("vault_block", "frame", None, least=q(0), most=q(10000)),
@@ -149,13 +152,17 @@ KITS: dict[str, Kit] = {
                    {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
                     "free": None}, "rock_backing", "ashlar_end", "flagstones", "stone_step"),
 }
-POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}))
+COLUMNS: dict[str, str] = {"square": "column", "round": "column_round", "fluted": "column_fluted", "tree": "column_tree"}
+POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}
+                          | set(COLUMNS.values())))
 CEILING_PARTS = ("vault_rib", "vault_block", "slab_ceiling")
 FLOOR_PARTS = tuple(sorted({kit.floor for kit in KITS.values()}))
 
 MATERIALS: dict[str, str] = {
     "ashlar": "stone", "ashlar_half": "stone", "ashlar_end": "stone", "portal": "stone", "lintel_heavy": "stone",
-    "pier_corner": "stone", "pier_inner": "stone", "pier_wall": "stone", "column": "stone", "rock_backing": "rock",
+    "pier_corner": "stone", "pier_inner": "stone", "pier_wall": "stone", "column": "stone", "column_round": "stone",
+    "column_fluted": "stone", "column_tree": "stone", "column_base": "stone", "column_capital": "stone", "flute": "stone",
+    "root": "stone", "branch": "stone", "rock_backing": "rock",
     "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "flagstones": "stone", "stone_step": "stone",
     "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "hatch": "plank",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
