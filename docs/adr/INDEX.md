@@ -81,6 +81,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0400 — Ticket records live on their own branch, apart from main](0400-ticket-records-live-on-their-own-branch-apart-from-main.md) · accepted · process, tickets, tooling
 - [0405 — Board-started Claude workers run with a shell; the run time is their limit](0405-board-started-claude-workers-run-with-a-shell-the-run-time-is-their-li.md) · accepted · process, sessions, tooling
 - [0409 — Before PLEASE LAND a branch runs the landing selection once](0409-before-please-land-a-branch-runs-the-landing-selection-once.md) · accepted · process, tests, landing
+- [0411 — Board messages go to one session; no broadcasts](0411-board-messages-go-to-one-session-no-broadcasts.md) · accepted · process, sessions, tooling
+- [0412 — Skills and context load on demand; typed workers start small](0412-skills-and-context-load-on-demand-typed-workers-start-small.md) · accepted · process, sessions, tooling
 
 ## Bake, data and map truth
 
@@ -154,7 +156,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0265 — The map is our own text seed in git; MMapper's export is an import into it](0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md) · accepted · map, mmapper, bake, architecture, store
 - [0266 — The game loads a baked layout; it lays nothing out](0266-the-game-loads-a-baked-layout-it-lays-nothing-out.md) · accepted · bake, architecture, layout
 - [0262 — World pack files the game reads are Godot binary twins](0262-world-pack-files-the-game-reads-are-godot-binary-twins.md) · accepted, revised in part by 0310 · bake, release, store, perf, architecture
-- [0269 — Releases bake the Forward+ shaders on Vulkan; Windows is pinned to Vulkan](0269-releases-bake-forward-shaders-on-vulkan-windows-pinned-to-vulkan.md) · accepted · release, render, perf, start-up
+- [0269 — Releases bake the Forward+ shaders on Vulkan; Windows is pinned to Vulkan](0269-releases-bake-forward-shaders-on-vulkan-windows-pinned-to-vulkan.md) · accepted, revised in part by 0413 · release, render, perf, start-up
 - [0278 — The macOS release runs the shared packs on an unbundled universal engine; the CI Mac signs the launcher app ad hoc](0278-the-macos-release-runs-the-shared-packs-on-an-unbundled-universal-engi.md) · accepted · release, launcher, native, tooling
 - [0281 — A building's vacated town cell is a house; a street's is open ground](0281-a-building-s-vacated-town-cell-is-a-house-a-street-s-is-open-ground.md) · accepted · layout, land, map-edits
 - [0282 — A quick-fix release may skip the map tier](0282-a-quick-fix-release-may-skip-the-map-tier.md) · accepted · release, tooling
@@ -183,6 +185,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0362 — Bake steps consume changed keys and restart independently](0362-bake-steps-consume-changed-keys-and-restart-independently.md) · accepted · bake, perf, architecture
 - [0363 — Judge streaming by play responsiveness and visible detail together](0363-judge-streaming-by-play-responsiveness-and-visible-detail-together.md) · accepted · perf, input, streaming
 - [0364 — Give commands and text first use of each frame and pace scenery for combat](0364-give-commands-and-text-first-use-of-each-frame-and-pace-scenery-for-co.md) · accepted · perf, input, streaming, combat
+- [0413 — Releases bake the Mobile renderer's shaders too](0413-releases-bake-the-mobile-renderer-s-shaders-too.md) · accepted · release, render, perf, start-up
 
 ## Land, layout and sides
 
@@ -501,12 +504,12 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301, 0342
 - **pandora**: 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0271, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369, 0372, 0387, 0404, 0410
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0271, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369, 0372, 0387, 0404, 0410, 0413
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250, 0296
-- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371, 0374, 0378, 0379, 0386, 0388, 0389, 0390, 0391, 0392, 0397, 0398, 0399, 0400, 0405, 0409
+- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371, 0374, 0378, 0379, 0386, 0388, 0389, 0390, 0391, 0392, 0397, 0398, 0399, 0400, 0405, 0409, 0411, 0412
 - **profile**: 0307, 0309, 0319, 0333, 0338
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395
@@ -514,8 +517,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
 - **references**: 0075, 0124
-- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293, 0296, 0298, 0310, 0312
-- **render**: 0242, 0243, 0269, 0271, 0292, 0298
+- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293, 0296, 0298, 0310, 0312, 0413
+- **render**: 0242, 0243, 0269, 0271, 0292, 0298, 0413
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377
 - **repositories**: 0096, 0141, 0188
 - **revised in part by 0404 ·**: 0316
@@ -526,7 +529,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145, 0297, 0327
 - **security**: 0207
-- **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0368, 0379, 0388, 0389, 0390, 0391, 0392, 0397, 0399, 0405
+- **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0368, 0379, 0388, 0389, 0390, 0391, 0392, 0397, 0399, 0405, 0411, 0412
 - **settings**: 0301, 0342, 0344, 0372, 0393
 - **shaders**: 0293, 0312, 0350, 0410
 - **sheet**: 0246
@@ -538,7 +541,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **spaces**: 0002, 0110, 0138, 0144, 0147, 0286, 0288
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
-- **start-up**: 0209, 0242, 0243, 0269, 0271, 0292, 0298, 0307, 0309, 0319, 0333, 0410
+- **start-up**: 0209, 0242, 0243, 0269, 0271, 0292, 0298, 0307, 0309, 0319, 0333, 0410, 0413
 - **start-up memory**: 0404
 - **store**: 0024, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0350
 - **streaming**: 0244, 0313, 0317, 0325, 0329, 0363, 0364, 0369, 0387, 0404
@@ -547,7 +550,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290, 0371, 0378, 0409
 - **theme**: 0301, 0341, 0342
 - **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371, 0379, 0400
-- **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323, 0366, 0368, 0388, 0389, 0390, 0391, 0392, 0397, 0398, 0399, 0400, 0405
+- **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323, 0366, 0368, 0388, 0389, 0390, 0391, 0392, 0397, 0398, 0399, 0400, 0405, 0411, 0412
 - **tools**: 0220
 - **town**: 0402
 - **trees**: 0315
