@@ -66,7 +66,7 @@ func check_window() -> void:
 			break
 		await process_frame
 	check(not window.view_hold.holding() and camera_shows(own) and window.filled(), "the view shows once the window is built")
-	check(window._pace_shown == 0 and window.hold_cut.is_empty(), "no frame of the build showed the view (%d)" % window._pace_shown)
+	check(window.frames_shown() == 0 and window.hold_cut.is_empty(), "no frame of the build showed the view (%d)" % window.frames_shown())
 	window.refresh(room_id(0, 3, 4))
 	check(not window.view_hold.holding(), "a step does not hold")
 	window.refresh(room_id(1, 3, 3))
@@ -82,9 +82,7 @@ func check_window() -> void:
 	window.budget.pacing.update(Time.get_ticks_usec(), false, false, false, false, window.budget.delays)
 	window.refresh(room_id(3, 3, 3))
 	check(window.view_hold.holding(), "a relocation out of the fight holds")
-	window._held_at -= MapWindow.HOLD_MOST_MSEC
-	await process_frame
-	await process_frame
+	window.follow_hold(Time.get_ticks_msec() + MapWindow.HOLD_MOST_MSEC)
 	check(not window.view_hold.holding() and window.hold_cut == "the time limit", "a hold past HOLD_MOST_MSEC ends (%s)" % window.hold_cut)
 	window.refresh(room_id(4, 3, 3))
 	check(window.view_hold.holding(), "and the next relocation holds")

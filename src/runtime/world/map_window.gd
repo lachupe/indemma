@@ -541,7 +541,7 @@ func ladder_priority() -> int:
 	return PRIORITY_FILL
 
 func stream(delta: float) -> void:
-	follow_hold()
+	follow_hold(Time.get_ticks_msec())
 	var stepped: bool = stepped_now()
 	budget.target_held_usec = DrawReach.stream_target_usec()
 	var nearby_count: int = pending.size() + local_spaces.spaces_waiting.size()
@@ -1288,9 +1288,12 @@ func note_building(arrival: bool) -> void:
 		", the view held until they are built..." if view_hold.holding() else ", over the next frames..."])
 	building_place.emit(_building, _building_rooms)
 
-func follow_hold() -> void:
+func frames_shown() -> int:
+	return _pace_shown
+
+func follow_hold(now_msec: int) -> void:
 	if view_hold.holding():
-		var why: String = hold_release(budget.pacing.online, budget.pacing.reason, Time.get_ticks_msec() - _held_at)
+		var why: String = hold_release(budget.pacing.online, budget.pacing.reason, now_msec - _held_at)
 		if not why.is_empty():
 			release_hold(why)
 
