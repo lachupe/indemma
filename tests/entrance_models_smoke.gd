@@ -132,7 +132,7 @@ func piece_checks() -> void:
 	check(evil == (["orc_skull_arch"] as Array[String]), "the evil gate: %s" % [evil])
 	check(DoorLook.pieces_of("castle").is_empty(), "no castle look: %s" % [DoorLook.pieces_of("castle")])
 	check(tower == (["entrance_stone_watchtower", "entrance_stonewatch_tower"] as Array[String]), "the towers: %s" % [tower])
-	check(DoorLook.pieces_of("white_tower") == (["entrance_stone_watchtower"] as Array[String]), "the white tower: %s" % [DoorLook.pieces_of("white_tower")])
+	check(DoorLook.pieces_of("white_tower") == (["ks2_tower_small_elven"] as Array[String]), "the white tower is the small elven tower (FIX.562): %s" % [DoorLook.pieces_of("white_tower")])
 	check(DoorLook.pieces_of("ruined_tower") == (["entrance_overgrown_watchtower"] as Array[String]), "the ruined tower: %s" % [DoorLook.pieces_of("ruined_tower")])
 	check(DoorLook.pieces_of("guardpost") == (["entrance_gatehouse_door", "entrance_timber_gatehouse"] as Array[String]), "the guardposts: %s" % [DoorLook.pieces_of("guardpost")])
 	var cottages: Array[String] = ["entrance_cozy_cottage", "entrance_gabled_timber_house", "entrance_medieval_cottage", "entrance_timbered_house"]
