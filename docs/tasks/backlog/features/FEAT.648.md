@@ -88,6 +88,16 @@ paths (records landed on main meanwhile), run the seed again with that main, `gi
 After the landing every checkout gets its copy on first use; old checkouts keep their real docs/tasks folder until it is
 gone from git, then `ensure` moves leftovers aside as `<name>.pre-records`.
 
+Status board (second pass): status_board.records_at/created_at, the goals and bake track, status_workers.board_at,
+status_reconcile (records and its fingerprint) and agent_efficiency's history read the records branch, not origin/main;
+status_reports checks report tickets against the records branch. A stage write now publishes the record itself, so the
+board no longer projects a checkout's unpublished stage: a cleared stage is gone at once (no branch guard until a
+commit), and a stale checkout cannot exist for writes (each write syncs first). The one rule that relied on unpublished
+copies, "a previous worker cannot gate or release a hand-over", is now a refusal in `task_index.py stage`
+(handed_on: an earlier assignee's gate or none while another session holds the ticket). project_audit lists the
+records copy (tracked_files), resolves links lexically (docs/decisions/../agents is main's docs/agents), and skips paths
+under the links in its gitignore check.
+
 ## Handoff / resume
 
 Updated: 2026-12-18 CET
