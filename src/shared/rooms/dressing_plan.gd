@@ -25,8 +25,8 @@ static func of(facts: DressingSite, groups: Dictionary[String, Array], colour_se
 	if dialled:
 		extras = plan.place_extras(groups, facts, ranked)
 	var own: Dictionary[String, Array] = groups.duplicate()
-	facts.keep_outs.apply(own)
-	facts.keep_outs.apply(extras)
+	facts.keep_outs.apply(own, facts.light)
+	facts.keep_outs.apply(extras, facts.light)
 	var tone_rng := RandomNumberGenerator.new()
 	tone_rng.seed = (facts.key + ":rock-tone").hash()
 	var tones: Array[Color] = TerrainPlacing.rock_tone(facts.terrain, tone_rng)
@@ -44,9 +44,9 @@ static func of(facts: DressingSite, groups: Dictionary[String, Array], colour_se
 		var raw: Array = (own.get(kind, []) as Array) + (extras.get(kind, []) as Array)
 		var placements: Array = raw
 		if not facts.relief.is_empty() or facts.land:
-			placements = settle(raw, facts.relief, kind, facts.edge, facts.relief_scale, facts.heights if facts.land else Callable())
+			placements = settle(raw, facts.relief, kind, facts.edge, facts.relief_scale, facts.heights if facts.land else Callable(), facts.light)
 		plan.settled[kind] = placements.slice(0, base)
-		var rock: bool = NatureKit.is_rock(kind)
+		var rock: bool = NatureKit.is_rock(kind, facts.light)
 		var out := DressingRows.new(kind)
 		out.own = base
 		for i: int in range(placements.size()):
@@ -57,7 +57,7 @@ static func of(facts: DressingSite, groups: Dictionary[String, Array], colour_se
 			if i < base:
 				var own_class: int = DistanceDial.OFF
 				if dialled:
-					own_class = PiecePlacer.own_class(dial, kind, raw[i], facts.fixed, facts.counted)
+					own_class = PiecePlacer.own_class(dial, kind, raw[i], facts.fixed, facts.counted, facts.light)
 				out.append(pose, tint, own_class, 0, 0.0)
 			else:
 				var rank: Vector2i = ranked[(extras[kind] as Array)[i - base]]
@@ -80,7 +80,7 @@ func place_extras(groups: Dictionary[String, Array], facts: DressingSite, ranked
 	var taken: Dictionary[int, PiecePlacer.Crowd] = {}
 	for kind: String in groups:
 		for pose: Transform3D in groups[kind]:
-			var kind_class: int = PiecePlacer.class_of(dial, kind, pose, false, facts.counted)
+			var kind_class: int = PiecePlacer.class_of(dial, kind, pose, false, facts.counted, facts.light)
 			if not PiecePlacer.multiplies(dial, kind_class):
 				continue
 			if not own_of.has(kind_class):
@@ -88,7 +88,7 @@ func place_extras(groups: Dictionary[String, Array], facts: DressingSite, ranked
 				taken[kind_class] = PiecePlacer.Crowd.new()
 			if not facts.side.spilled(kind):
 				own_of[kind_class].append([kind, pose])
-			taken[kind_class].add(pose.origin, PiecePlacer.footprint(kind, pose.basis.get_scale().x))
+			taken[kind_class].add(pose.origin, PiecePlacer.footprint(kind, pose.basis.get_scale().x, facts.light))
 	var rng := RandomNumberGenerator.new()
 	var jitter: Vector2 = PiecePlacer.size_jitter(dial)
 	var area: ActiveArea = facts.area
@@ -109,7 +109,7 @@ func place_extras(groups: Dictionary[String, Array], facts: DressingSite, ranked
 			var kind: String = model[0]
 			var size: Vector3 = (model[1] as Transform3D).basis.get_scale() * rng.randf_range(jitter.x, jitter.y)
 			var yaw: float = rng.randf_range(0.0, TAU)
-			return [kind, point, PiecePlacer.footprint(kind, size.x), size, yaw, slot]
+			return [kind, point, PiecePlacer.footprint(kind, size.x, facts.light), size, yaw, slot]
 		var take: Callable = func(d: Array, _start: float, foot: float) -> int:
 			var kind: String = d[0]
 			var point: Vector3 = d[1]
@@ -118,7 +118,7 @@ func place_extras(groups: Dictionary[String, Array], facts: DressingSite, ranked
 			if not facts.side.keeps(kind, point):
 				return PiecePlacer.DROP
 			var size: Vector3 = d[3]
-			if not TerrainPlacing.stands(area, facts.roads, facts.side, kind, point, size, foot):
+			if not TerrainPlacing.stands(area, facts.roads, facts.side, kind, point, size, foot, facts.light):
 				return PiecePlacer.AGAIN
 			var pose := Transform3D(Basis(Vector3.UP, float(d[4])).scaled(size), point)
 			if not placed.has(kind):
@@ -130,14 +130,14 @@ func place_extras(groups: Dictionary[String, Array], facts: DressingSite, ranked
 	return placed
 
 static func settle(placements: Array, relief: PackedFloat32Array, kind: String,
-		edge: PackedFloat32Array = PackedFloat32Array(), ground_scale: float = 1.0, heights: Callable = Callable()) -> Array:
-	var stone: bool = NatureKit.is_rock(kind)
+		edge: PackedFloat32Array = PackedFloat32Array(), ground_scale: float = 1.0, heights: Callable = Callable(), light: bool = GraphicsWords.light()) -> Array:
+	var stone: bool = NatureKit.is_rock(kind, light)
 	var known: bool = NatureKit.has(kind)
 	var per: int = 0
 	var points := PackedVector3Array()
 	for pose: Transform3D in placements:
 		var at := Vector3(pose.origin.x, 0.0, pose.origin.z)
-		var reach: float = maxf(NatureKit.radius_of(kind) * pose.basis.get_scale().x, 0.2) if known else 0.5
+		var reach: float = maxf(NatureKit.radius_of(kind, light) * pose.basis.get_scale().x, 0.2) if known else 0.5
 		var foot: Array[Vector3] = footprint(at, reach)
 		per = foot.size() + 1
 		points.append(at)
@@ -156,7 +156,7 @@ static func settle(placements: Array, relief: PackedFloat32Array, kind: String,
 		var lowest: float = ground
 		for k: int in range(1, per):
 			lowest = minf(lowest, ground_at[i * per + k])
-		var sink: float = (ground - lowest) + (NatureKit.height_of(kind) * pose.basis.get_scale().y * 0.25 if stone else 0.0)
+		var sink: float = (ground - lowest) + (NatureKit.height_of(kind, light) * pose.basis.get_scale().y * 0.25 if stone else 0.0)
 		out.append(LandPoints.lay_pose(pose, ground, pose.origin.y - sink))
 	return out
 
