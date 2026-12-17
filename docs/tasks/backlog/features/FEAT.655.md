@@ -96,6 +96,20 @@ tiles in 3.4 s. `SideDraw` keeps only the ring (uploads charged by bytes, about 
 tile edge masks (zeroed rows, bank visibility, kit rebuild only for changed edges; a secret find touches no posed data) and the
 model helpers; its posing, tile jobs and rebuild-on-find are gone. Nodes (MultiMeshInstance3D per part, MeshInstance3D per bank), not
 RenderingServer instances: DrawReach and FarField work on nodes. `tests/side_fill_smoke.gd` guards fill, parts and remask.
-Next action: port the tests that called the deleted API (list in `<storage>/world-chunks-1217/stepb-notes.md`), `warm_drawn()` after
-PERF.126 part 2 lands, facts draw check, pictures and timings, then the one --landing gate.
-Blockers / unverified: in-game drawing, pictures, memory and frame timings unmeasured; old smokes fail to compile until ported. NEEDS BAKE (8c/8ce).
+Step B (session 3): the smokes that called the deleted API pose from `side_chunks.bin` through `tests/side_fill_fixture.gd`
+(side_draw, side_one_drawer, side_dial, variance, earth_bank); side_draw_smoke's wording check is gone. Model facts were learnt in
+one frame (641 ms of a 766 ms Loading frame); SideFill now learns them in 6 ms slices (37 facts, the dearest about 40 ms); the
+making stays on the main thread (ModelMeshes.keep, NatureMeshes, TerrainDressing, Palette and KitLoad are main-thread caches).
+Dead code deleted: SideKitDraw.prepare/unpack/add_line/prime, SidePieces' record index (edge_ends, bank_offsets, kit batch column).
+Facts row `side_chunks.rows` names its readers and draw checks (side_fill_smoke, side_draw_smoke check_filled).
+PROOF_PLACEHOLDER
+Open item, shader warm-up: PERF.126 part 2 (`perf/126-unheld-1217`, ADR 0419) has not landed; once it does, the chunk owner
+(SideDraw) adds `static func warm_drawn()` with these kinds, needs start and place (tools/warm_kinds.sh picks them up):
+banks: MeshInstance3D, ArrayMesh VERTEX|NORMAL|COLOR|INDEX, `SideDraw.material()` (MaterialLibrary.standard white,
+VERTEX_COLOURS|MATTE); stand-in layers: MultiMeshInstance3D TRANSFORM_3D with colours, `SideDraw.material()`; dialled stand-ins:
+the same with custom data, `SideDial.material()`; canopy pieces (crown, limb): MultiMesh with colours, `canopy_material()`
+(Palette.foliage, crowned for crown); model layers: MultiMesh without colours, the model's own palette materials
+(`in_palette()`, `leaves()` closing and not, `tree_mesh()`), with custom data when dialled; kit modules: SideKitDraw MultiMesh
+TRANSFORM_3D, `material_of()` palette ShaderMaterial. Each MultiMesh kind is its own kind beside the plain mesh one.
+Blockers / unverified: NEEDS BAKE (8c/8ce): until the release holds `side_chunks.bin` nothing is side-drawn and the side smokes
+fail their "the bake folder holds side_chunks.bin" check.

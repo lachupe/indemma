@@ -219,6 +219,16 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 		made = Palette.with_relief(Palette.shade(source, tint * step * tone, saturation))
 	return made
 
+func prime(pieces: SidePieces, models: PackedStringArray, until: int) -> bool:
+	for mesh_name: String in models:
+		var facts: Dictionary = pieces.kit_meshes.get(mesh_name, {})
+		if (_built if facts.has("look") else _meshes).has(mesh_name):
+			continue
+		if Time.get_ticks_usec() >= until:
+			return false
+		mesh_of(mesh_name, facts)
+	return Time.get_ticks_usec() < until
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 	var by_edge: Dictionary = prepared["groups"]
 	var lines: Dictionary = prepared["lines"]

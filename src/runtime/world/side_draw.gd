@@ -499,7 +499,10 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 	var bytes: int = 0
 	FrameBudget.begin(&"side_draw.upload")
 	while not _wanted.is_empty() and bytes < BYTES_A_FRAME and Time.get_ticks_usec() - started < left:
-		var tile: Vector4i = _wanted.pop_front()
+		var tile: Vector4i = _wanted[0]
+		if not built.has(tile) and not _kits.prime(pieces, kit_models(posed_of(tile)), started + left):
+			break
+		_wanted.pop_front()
 		if not built.has(tile):
 			bytes += upload(tile)
 	FrameBudget.end(&"side_draw.upload")
@@ -531,6 +534,12 @@ func waiting() -> Array[Vector4i]:
 					missing.append(tile)
 	missing.sort_custom(func(a: Vector4i, b: Vector4i) -> bool: return centre_of(a).distance_squared_to(_here) < centre_of(b).distance_squared_to(_here))
 	return missing
+
+static func kit_models(posed: Dictionary) -> PackedStringArray:
+	var models: Dictionary[String, bool] = {}
+	for kit: Array in posed["kits"] as Array:
+		models[str(kit[3])] = true
+	return PackedStringArray(models.keys())
 
 func posed_of(tile: Vector4i) -> Dictionary:
 	return _fill.posed.get(tile, EMPTY_POSED)
