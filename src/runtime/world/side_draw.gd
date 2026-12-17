@@ -43,6 +43,8 @@ const CLOSING: String = ":closes"
 const KEEP_MARGIN: float = 64.0
 const FACT_TREE: String = "tree:"
 const BYTES_A_FRAME: int = 1 << 20
+const UPLOAD_USEC: int = 1500
+const SPENT_KEPT: int = 4096
 const NO_FILE: Dictionary = {"models": [], "modelled": false, "closed": false}
 const EMPTY_POSED: Dictionary = {"layers": {}, "banks": [], "kits": [], "lines": {}, "edges": []}
 const ROWS_SHOWN: int = 1
@@ -390,11 +392,6 @@ func remask(tiles: Array) -> void:
 		mask_kits(node, mask)
 		tiles_version += 1
 
-func build_kits(node: Node3D, posed: Dictionary) -> void:
-	var made: Vector2i = _kits.build(pieces, node, kit_prepared(posed))
-	instances += made.x
-	layers += made.y
-
 func mask_kits(node: Node3D, mask: PackedByteArray) -> void:
 	for holder: Node in node.get_children():
 		if not holder.has_meta(SideKitDraw.EDGE_META):
@@ -492,7 +489,7 @@ func tile_position(tile: Vector4i) -> Vector3:
 	return Vector3(tile.z * SidePieces.TILE - _origin.x * Grid.SIZE, (tile.y - _origin.z) * Grid.LEVEL_HEIGHT, -(tile.w * SidePieces.TILE - _origin.y * Grid.SIZE))
 
 func building() -> bool:
-	return _fill.filling() or (visible and (not _wanted.is_empty() or (_ring_dirty and _fill.ready())))
+	return _fill.filling() or (visible and (not _wanted.is_empty() or not _steps.is_empty() or (_ring_dirty and _fill.ready())))
 
 func reach_now() -> float:
 	return DrawReach.far_reach(detail, DrawReach.in_eyes())
@@ -502,11 +499,21 @@ var _last_near_ms: int = -1
 var _mesh_waits: int = 0
 var _upload_worst: int = 0
 var _upload_bytes_worst: int = 0
+var _upload_spent := PackedInt32Array()
+var _steps: Array[Callable] = []
+var _steps_tile := Vector4i(-1, 0, 0, 0)
 
 func stream_stats() -> Dictionary:
 	return {"side_wait_ms": Time.get_ticks_msec() - _near_since if _near_since >= 0 else -1,
 		"side_last_ms": _last_near_ms, "side_jobs": _wanted.size(), "side_mesh_waits": _mesh_waits, "side_fill_ms": _fill.took_ms,
-		"side_upload_worst_us": _upload_worst, "side_upload_bytes_worst": _upload_bytes_worst}
+		"side_upload_worst_us": _upload_worst, "side_upload_bytes_worst": _upload_bytes_worst, "side_upload_p90_us": upload_p90()}
+
+func upload_p90() -> int:
+	if _upload_spent.is_empty():
+		return 0
+	var sorted: PackedInt32Array = _upload_spent.duplicate()
+	sorted.sort()
+	return sorted[mini(sorted.size() - 1, int(sorted.size() * 0.9))]
 
 func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 	if _frame < 0 or not _fill.ready():
@@ -522,7 +529,7 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 				release(tile)
 		_wanted = waiting()
 		FrameBudget.end(&"side_draw.free")
-	if _wanted.is_empty():
+	if _wanted.is_empty() and _steps.is_empty():
 		return
 	if _near_since < 0:
 		_near_since = Time.get_ticks_msec()
@@ -532,23 +539,35 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 	var started: int = Time.get_ticks_usec()
 	var bytes: int = 0
 	FrameBudget.begin(&"side_draw.upload")
-	while not _wanted.is_empty() and bytes < BYTES_A_FRAME and Time.get_ticks_usec() - started < left:
-		var tile: Vector4i = _wanted.pop_front()
-		if not built.has(tile):
-			var began: int = Time.get_ticks_usec()
-			var size: int = upload(tile)
-			bytes += size
-			_upload_worst = maxi(_upload_worst, Time.get_ticks_usec() - began)
-			_upload_bytes_worst = maxi(_upload_bytes_worst, size)
+	var cap: int = mini(left, UPLOAD_USEC)
+	while bytes < BYTES_A_FRAME and Time.get_ticks_usec() - started < cap:
+		if _steps.is_empty():
+			if _wanted.is_empty():
+				break
+			var tile: Vector4i = _wanted.pop_front()
+			if not built.has(tile):
+				_steps = upload_steps(tile)
+				_steps.reverse()
+				_steps_tile = tile
+			continue
+		bytes += int(_steps.pop_back().call())
 	FrameBudget.end(&"side_draw.upload")
-	budget.spent(&"side_draw.near", Time.get_ticks_usec() - started)
-	if _wanted.is_empty():
+	var spent: int = Time.get_ticks_usec() - started
+	_upload_worst = maxi(_upload_worst, spent)
+	_upload_bytes_worst = maxi(_upload_bytes_worst, bytes)
+	if _upload_spent.size() >= SPENT_KEPT:
+		_upload_spent.remove_at(0)
+	_upload_spent.append(spent)
+	budget.spent(&"side_draw.near", spent)
+	if _wanted.is_empty() and _steps.is_empty():
 		_last_near_ms = Time.get_ticks_msec() - _near_since
 		_near_since = -1
 
 func draw_near(centre: Vector2) -> void:
 	_ring_dirty = true
 	follow_ring(centre, FrameBudget.new())
+	while not _steps.is_empty():
+		_steps.pop_back().call()
 	for tile: Vector4i in _wanted:
 		if not built.has(tile):
 			upload(tile)
@@ -609,83 +628,103 @@ func release(tile: Vector4i) -> void:
 				SideKitDraw.count_faded(holder, false, attached.wall_fade.kit_faded_rooms)
 	built.erase(tile)
 	masks.erase(tile)
+	if tile == _steps_tile:
+		_steps.clear()
 	tiles_version += 1
 	remove_child(node)
 	node.queue_free()
 
 func upload(tile: Vector4i) -> int:
-	var posed: Dictionary = _fill.posed.get(tile, EMPTY_POSED)
-	var mask: PackedByteArray = mask_of(tile, posed)
 	var bytes: int = 0
+	for step: Callable in upload_steps(tile):
+		bytes += int(step.call())
+	return bytes
+
+func upload_steps(tile: Vector4i) -> Array[Callable]:
+	var posed: Dictionary = _fill.posed.get(tile, EMPTY_POSED)
 	var node := Node3D.new()
 	node.name = "Tile_%d_%d_%d_%d" % [tile.x, tile.y, tile.z, tile.w]
 	node.position = tile_position(tile)
-	node.visible = tile.x == _frame and tile.y in _storeys
+	node.visible = false
 	node.set_meta(&"side_posed", posed)
-	var made: Dictionary = posed["layers"]
-	for key: String in made:
-		var layer_facts: Dictionary = made[key]
-		var own: bool = bool(layer_facts["own"])
-		var dialled: bool = bool(layer_facts["dialled"])
-		var stride: int = 12 + (0 if own else 4) + (4 if dialled else 0)
-		var mesh: Mesh = layer_facts["mesh"]
-		var layer_material: Material = layer_facts["material"]
-		var parts: Dictionary = layer_facts["parts"]
-		for part: Vector2i in parts:
-			var row: Array = parts[part]
-			var piece_multi := MultiMesh.new()
-			piece_multi.transform_format = MultiMesh.TRANSFORM_3D
-			piece_multi.use_colors = not own
-			piece_multi.use_custom_data = dialled
-			piece_multi.mesh = mesh
-			piece_multi.instance_count = int(row[1])
-			piece_multi.buffer = masked(row[0], row[4], mask, stride)
-			bytes += (row[0] as PackedFloat32Array).size() * 4
-			var layer := MultiMeshInstance3D.new()
-			layer.name = "Side_" + key.replace(":", "_").replace(VARIANT, "_v")
-			layer.multimesh = piece_multi
-			layer.set_meta(META_ROW, row)
-			layer.set_meta(META_STRIDE, stride)
-			var plan: Rect2 = row[3]
-			DrawReach.far(layer, float(row[2]), plan)
-			if layer_material != null:
-				layer.material_override = layer_material
-			DrawReach.none(layer)
-			layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-			if ranged(key) and mesh != null and piece_multi.instance_count > 0:
-				var scale: Vector3 = BatchPoses.from_rows(row[0] as PackedFloat32Array, 0).basis.get_scale()
-				DrawReach.decor(layer, mesh.get_aabb().get_longest_axis_size() * maxf(scale.x, maxf(scale.y, scale.z)))
-			layer.set_meta("decorative", true)
-			part_node(node, part).add_child(layer)
-			layers += 1
-		instances += int(layer_facts["count"])
-	var banked: int = 0
-	for bank: Array in posed["banks"] as Array:
-		var shape: ArrayMesh = bank[1]
-		if shape == null:
-			continue
-		var piece := MeshInstance3D.new()
-		piece.name = "Side_bank"
-		piece.mesh = shape
-		piece.material_override = material()
-		DrawReach.none(piece)
-		piece.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		piece.set_meta("decorative", true)
-		piece.set_meta(META_BANK_EDGE, int(bank[0]))
-		piece.visible = mask[int(bank[0])] & BANKS_SHOWN != 0
-		node.add_child(piece)
-		banked += int(bank[2])
-		bytes += int(bank[3])
-	node.set_meta(&"bank_pieces", banked)
-	instances += banked
-	build_kits(node, posed)
-	mask_kits(node, mask)
 	add_child(node)
 	built[tile] = node
-	masks[tile] = mask
+	masks[tile] = mask_of(tile, posed)
+	var steps: Array[Callable] = []
+	var made: Dictionary = posed["layers"]
+	for key: String in made:
+		for part: Vector2i in made[key]["parts"]:
+			steps.append(_add_layer.bind(tile, node, key, made[key], part))
+	for bank: Array in posed["banks"] as Array:
+		if bank[1] != null:
+			steps.append(_add_bank.bind(tile, node, bank))
+	var prepared: Dictionary = kit_prepared(posed)
+	for edge: String in prepared["groups"]:
+		steps.append(_add_kits.bind(node, {"groups": {edge: prepared["groups"][edge]}, "locals": prepared["locals"], "lines": prepared["lines"]}))
+	steps.append(_finish_upload.bind(tile, node))
+	return steps
+
+func _add_layer(tile: Vector4i, node: Node3D, key: String, layer_facts: Dictionary, part: Vector2i) -> int:
+	var own: bool = bool(layer_facts["own"])
+	var dialled: bool = bool(layer_facts["dialled"])
+	var stride: int = 12 + (0 if own else 4) + (4 if dialled else 0)
+	var mesh: Mesh = layer_facts["mesh"]
+	var layer_material: Material = layer_facts["material"]
+	var row: Array = layer_facts["parts"][part]
+	var piece_multi := MultiMesh.new()
+	piece_multi.transform_format = MultiMesh.TRANSFORM_3D
+	piece_multi.use_colors = not own
+	piece_multi.use_custom_data = dialled
+	piece_multi.mesh = mesh
+	piece_multi.instance_count = int(row[1])
+	piece_multi.buffer = masked(row[0], row[4], masks[tile], stride)
+	var layer := MultiMeshInstance3D.new()
+	layer.name = "Side_" + key.replace(":", "_").replace(VARIANT, "_v")
+	layer.multimesh = piece_multi
+	layer.set_meta(META_ROW, row)
+	layer.set_meta(META_STRIDE, stride)
+	var plan: Rect2 = row[3]
+	DrawReach.far(layer, float(row[2]), plan)
+	if layer_material != null:
+		layer.material_override = layer_material
+	DrawReach.none(layer)
+	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	if ranged(key) and mesh != null and piece_multi.instance_count > 0:
+		var scale: Vector3 = BatchPoses.from_rows(row[0] as PackedFloat32Array, 0).basis.get_scale()
+		DrawReach.decor(layer, mesh.get_aabb().get_longest_axis_size() * maxf(scale.x, maxf(scale.y, scale.z)))
+	layer.set_meta("decorative", true)
+	part_node(node, part).add_child(layer)
+	layers += 1
+	instances += int(row[1])
+	return (row[0] as PackedFloat32Array).size() * 4
+
+func _add_bank(tile: Vector4i, node: Node3D, bank: Array) -> int:
+	var piece := MeshInstance3D.new()
+	piece.name = "Side_bank"
+	piece.mesh = bank[1]
+	piece.material_override = material()
+	DrawReach.none(piece)
+	piece.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	piece.set_meta("decorative", true)
+	piece.set_meta(META_BANK_EDGE, int(bank[0]))
+	piece.visible = masks[tile][int(bank[0])] & BANKS_SHOWN != 0
+	node.add_child(piece)
+	node.set_meta(&"bank_pieces", int(node.get_meta(&"bank_pieces", 0)) + int(bank[2]))
+	instances += int(bank[2])
+	return int(bank[3])
+
+func _add_kits(node: Node3D, prepared: Dictionary) -> int:
+	var made: Vector2i = _kits.build(pieces, node, prepared)
+	instances += made.x
+	layers += made.y
+	return 0
+
+func _finish_upload(tile: Vector4i, node: Node3D) -> int:
+	mask_kits(node, masks[tile])
+	node.visible = tile.x == _frame and tile.y in _storeys
 	KitLoad.when_in(ModelMeshes.under(node), _renew_tile.bind(tile, node.get_instance_id()))
 	tiles_version += 1
-	return bytes
+	return 0
 
 func shared_facts() -> Dictionary:
 	if not _facts.is_read_only():
