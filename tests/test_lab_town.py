@@ -506,6 +506,66 @@ class ReviewCases(unittest.TestCase):
         self.assertTrue([p for p in doc["placements"] if p["part"] == "post_cross"])
 
 
+class DwarvenHalls(unittest.TestCase):
+    KINDS = {"dwarf-hall": "square", "dwarf-high": "round", "dwarf-fluted": "fluted", "dwarf-great": "tree"}
+
+    def test_every_hall_in_the_town_passes_its_checks_and_draws_its_column_kind(self):
+        fixtures = town.fixtures()
+        for key, kind in self.KINDS.items():
+            self.assertEqual(checks.run_all(fixtures[key]), {}, key)
+            parts = {p["part"] for p in plan.build(fixtures[key], 0)["placements"]}
+            self.assertIn(P.COLUMNS[kind], parts, key)
+
+    def test_columns_hold_the_ceiling_at_every_height_and_kind(self):
+        for kind in P.COLUMNS:
+            for levels in (1, 2, 3):
+                f = town._hall("t", "test hall", 3, 2, levels, kind, levels > 1)
+                doc = plan.build(f, 90)
+                self.assertEqual(doc["diagnostics"], [], (kind, levels))
+                self.assertEqual(checks.column_faults(doc), [], (kind, levels))
+                self.assertEqual(checks.solid_overlaps(doc), [], (kind, levels))
+                self.assertEqual(checks.ceiling_faults(doc), [], (kind, levels))
+                tops = {round(checks._local_box(p)[1][1], 3) for p in doc["placements"]
+                        if p["part"] == P.COLUMNS[kind] and p["key"] == f"post/{p['source']['vertex']}"}
+                self.assertEqual(tops, {round((levels - 1) * float(P.LEVEL) + float(P.STOREY), 3)}, (kind, levels))
+
+    def test_a_lower_chamber_ceiling_stops_at_the_tall_halls_wall(self):
+        doc = plan.build(town.fixtures()["dwarf-great"], 0)
+        lids = [checks._local_box(p) for p in doc["placements"] if p["key"].startswith("ceiling/dwarf-great-chamber")]
+        self.assertTrue(lids)
+        self.assertTrue(all(b[1][1] <= float(P.LEVEL) + checks.GRID for b in lids))
+        self.assertEqual(checks.ceiling_faults(doc), [])
+
+    def test_a_room_standing_inside_a_tall_halls_height_is_refused(self):
+        f = town._hall("t", "test hall", 2, 1, 2, "round", False)
+        inside = plan.room("t-loft", 4, 4, 12, 12, storey=1)
+        doc = plan.build(replace(f, rooms=f.rooms + (inside,)), 0)
+        self.assertIn("room_inside_a_tall_room", {d["code"] for d in doc["diagnostics"]})
+
+    def test_a_column_short_of_its_ceiling_is_refused(self):
+        doc = plan.build(town.fixtures()["dwarf-high"], 0)
+        main = next(p for p in doc["placements"] if p["part"] == P.COLUMNS["round"] and p["key"] == f"post/{p['source']['vertex']}")
+        main["size"][1] -= 1.0
+        main["local"]["origin"][1] -= 0.5
+        self.assertEqual(checks.column_faults(doc), [f"{main['key']} stops 1.00 under the ceiling it should hold"])
+
+    def test_the_way_between_neighbouring_columns_stays_wide(self):
+        for key in self.KINDS:
+            doc = plan.build(town.fixtures()[key], 0)
+            rows = {}
+            for p in doc["placements"]:
+                b = checks._local_box(p)
+                if b is None or p["source"].get("part") not in P.COLUMNS.values():
+                    continue
+                x, z = (float(v) for v in p["source"]["vertex"].removeprefix("vertex/").split(","))
+                lo, hi = rows.setdefault(z, {}).get(x, (b[0][0], b[1][0]))
+                rows[z][x] = (min(lo, b[0][0]), max(hi, b[1][0]))
+            self.assertTrue(rows, key)
+            for z, spans in rows.items():
+                ordered = [spans[x] for x in sorted(spans)]
+                for (_, a1), (b0, _) in zip(ordered, ordered[1:]):
+                    self.assertGreaterEqual(b0 - a1, 2 * float(P.CORNER) + float(P.WALL_DEPTH), (key, z))
+
 
 if __name__ == "__main__":
     unittest.main()

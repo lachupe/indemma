@@ -8,12 +8,12 @@ from tools.house_lab import plan as plan_mod
 from tools.house_lab.wall_fit import coverage_faults
 
 JOINT_TOLERANCE = 0.001
-GRID = 10 ** -plan_mod.ROUND
+GRID = plan_mod.GRID
 SOLID_ROLES = ("exterior", "interior", "frame", "solid", "furnishing")
 
 
 def aabb(p: dict) -> tuple[list[float], list[float]] | None:
-    if p["shape"] != "box" or abs(p["pitch"]) > 1e-9 or p["yaw"] % 90 > 1e-9:
+    if p["shape"] not in ("box", "cylinder", "frustum") or abs(p["pitch"]) > 1e-9 or p["yaw"] % 90 > 1e-9:
         return None
     sx, sy, sz = p["size"]
     if round(p["yaw"] / 90) % 2:
@@ -285,6 +285,25 @@ def _walkable(doc: dict, room: dict, step: float = 1.0):
         i += 1
 
 
+def column_faults(doc: dict) -> list[str]:
+    out = []
+    ceilings = [b for b in (_local_box(p) for p in doc["placements"] if p["part"] in P.CEILING_PARTS) if b is not None]
+    floor_tops = {p["storey"]: _local_box(p)[1][1] for p in doc["placements"] if p["part"] in P.FLOOR_PARTS}
+    for p in doc["placements"]:
+        if p["part"] not in P.COLUMNS.values() or p["key"] != f"post/{p['source'].get('vertex')}":
+            continue
+        b = _local_box(p)
+        cx, cz = (b[0][0] + b[1][0]) / 2, (b[0][2] + b[1][2]) / 2
+        above = [c[0][1] for c in ceilings if c[0][0] <= cx <= c[1][0] and c[0][2] <= cz <= c[1][2] and c[0][1] >= b[1][1] - GRID]
+        if not above:
+            out.append(f"{p['key']} holds no ceiling")
+        elif abs(min(above) - b[1][1]) > GRID:
+            out.append(f"{p['key']} stops {min(above) - b[1][1]:.2f} under the ceiling it should hold")
+        if p["storey"] in floor_tops and abs(b[0][1] - floor_tops[p["storey"]]) > GRID:
+            out.append(f"{p['key']} does not stand on its floor")
+    return out
+
+
 def ceiling_faults(doc: dict) -> list[str]:
     out = []
     ceilings = [(p["key"], _local_box(p)) for p in doc["placements"] if p["part"] in P.CEILING_PARTS]
@@ -503,7 +522,8 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
                      ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc)), ("stone", stone_faults(doc)),
                      ("base", base_closed_faults(doc))]
         if doc["inputs"]["setting"] == "rock":
-            found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc))]
+            found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc)),
+                          ("column", column_faults(doc))]
         for name, found in found_all:
             if found:
                 faults[f"heading {h} {name}"] = found
@@ -773,6 +793,6 @@ def footing_faults(doc: dict) -> list[str]:
         if ground_min is not None and lo[1] > ground_min + 1e-6:
             out.append(f"{p['key']}: bottom {lo[1]:.3f} floats over ground {ground_min:.3f}")
         steps = (floor - 0.3 - lo[1]) / course
-        if abs(steps - round(steps)) > 1e-6:
+        if abs(steps - round(steps)) > GRID / course:
             out.append(f"{p['key']}: bottom {lo[1]:.3f} is not a whole course below the floor")
     return out

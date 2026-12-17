@@ -258,6 +258,36 @@ def _dwarf_hall() -> plan.Fixture:
                     roof="", family="dwarven", setting="rock")
 
 
+def _hall(key: str, about: str, cols: int, rows: int, levels: int, columns: str, chamber: bool) -> plan.Fixture:
+    cells = [(c, r) for r in range(rows) for c in range(cols)]
+    name = f"{key}-hall"
+    rooms = tuple(room(f"{key}-{c}{r}", 16 * c, 16 * r, 16 * c + 16, 16 * r + 16, hall=name, levels=levels, columns=columns)
+                  for c, r in cells)
+    shared = tuple(Shared(f"{key}-{a}{b}", f"{key}-{c}{d}", "open", source="one hall")
+                   for a, b in cells for c, d in cells if (c, d) in ((a + 1, b), (a, b + 1)))
+    openings = (_w(f"{key}-{cols // 2}{rows - 1}", "south", 16 * (cols // 2) + 8, "door", source="way:the hall's portal"),)
+    if chamber:
+        rooms += (room(f"{key}-chamber", 16 * cols, 0, 16 * cols + 16, 16),)
+        shared += (Shared(f"{key}-chamber", f"{key}-{cols - 1}0", "door", P.q(8), swing_into=f"{key}-chamber",
+                          source="way:hall-chamber (stone doorway)"),)
+    return _fixture(key, about, rooms, shared, openings, (16 * cols + (16 if chamber else 0), 16 * rows), roof="",
+                    family="dwarven", setting="rock")
+
+
+def _dwarf_great() -> plan.Fixture:
+    return _hall("dwarf-great", "a great dwarven hall: 4x3 cells, three storeys high, stone-tree columns branching into the "
+                 "vault, a lesser chamber one storey high beside it", 4, 3, 3, "tree", True)
+
+
+def _dwarf_high() -> plan.Fixture:
+    return _hall("dwarf-high", "a high dwarven hall: 3x2 cells, two storeys high, round columns with base and capital",
+                 3, 2, 2, "round", False)
+
+
+def _dwarf_fluted() -> plan.Fixture:
+    return _hall("dwarf-fluted", "a long dwarven hall: 4x2 cells, one storey, fluted columns", 4, 2, 1, "fluted", False)
+
+
 def _pony() -> plan.Fixture:
     return replace(plan.fixtures()["pony"], key="pony-town", tags=("town",))
 
@@ -343,6 +373,12 @@ def build_town() -> Town:
                        about="placeholder lot on open land"), at=(q(-290), q(-110))),
         replace(_house("dwarf-hall", _dwarf_hall(), "rock", "underground_hall", "none", "big",
                        rows=("D1", "D2", "E1", "F5", "G1")), at=(q(-240), q(90))),
+        replace(_house("dwarf-great", _dwarf_great(), "rock", "underground_hall", "none", "big", rows=("G1",)),
+                at=(q(-240), q(140))),
+        replace(_house("dwarf-high", _dwarf_high(), "rock", "underground_hall", "none", "big", rows=("G1",)),
+                at=(q(-150), q(90))),
+        replace(_house("dwarf-fluted", _dwarf_fluted(), "rock", "underground_hall", "none", "big", rows=("G1",)),
+                at=(q(-150), q(140))),
     ]
     houses = tuple(lane_row + wide_row + square_row + slope_row + outer)
 
