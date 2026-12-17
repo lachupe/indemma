@@ -4,7 +4,7 @@ import math
 import unittest
 from fractions import Fraction
 
-from tools.house_lab import checks, footprint, plan
+from tools.house_lab import checks, footprint, plan, roof
 from tools.house_lab import parts as P
 from tools.house_lab.wall_fit import aperture, coverage_faults, fit_run
 
@@ -180,26 +180,30 @@ def _rooms(*rows) -> plan.Fixture:
     return plan.Fixture("probe", "probe", rooms=rooms, size=(P.q(48), P.q(48)), pivot=(P.q(16), P.q(16)))
 
 
+def _post_faults(f) -> dict:
+    return {k: v for k, v in checks.run_all(f).items() if not k.endswith(" reach")}
+
+
 class VertexPosts(unittest.TestCase):
     def test_an_l_has_outside_corners_one_inside_corner_and_one_tee(self):
         f = _rooms(("a", 0, 0, 32, 16), ("b", 0, 16, 16, 32))
         kinds = sorted(v.kind for v in footprint.vertices_of(list(f.rooms)).values())
         self.assertEqual(kinds, ["inside", "outside", "outside", "outside", "outside", "outside", "tee"])
-        self.assertEqual(checks.run_all(f), {})
+        self.assertEqual(_post_faults(f), {})
 
     def test_an_interior_tee_where_a_room_meets_two_others(self):
         f = _rooms(("a", 0, 0, 16, 16), ("b", 16, 0, 32, 16), ("c", 8, 16, 24, 32))
         table = footprint.vertices_of(list(f.rooms))
         self.assertEqual(table[(0, (P.q(16), P.q(16)))].kind, "tee")
         self.assertEqual(table[(0, (P.q(16), P.q(16)))].part, "post_tee")
-        self.assertEqual(checks.run_all(f), {})
+        self.assertEqual(_post_faults(f), {})
 
     def test_a_cross_where_four_cells_meet(self):
         f = _rooms(("a", 0, 0, 16, 16), ("b", 16, 0, 32, 16), ("c", 0, 16, 16, 32), ("d", 16, 16, 32, 32))
         table = footprint.vertices_of(list(f.rooms))
         self.assertEqual(table[(0, (P.q(16), P.q(16)))].kind, "cross")
         self.assertEqual(sorted(v.kind for v in table.values()).count("cross"), 1)
-        self.assertEqual(checks.run_all(f), {})
+        self.assertEqual(_post_faults(f), {})
 
     def test_a_courtyard_has_four_inside_corners(self):
         kinds = [v.kind for v in footprint.vertices_of(list(FIXTURES["courtyard"].rooms)).values()]
@@ -480,7 +484,7 @@ class RoofsAndFloors(unittest.TestCase):
     def test_broad_roof_rises_higher_than_the_valley_pair(self):
         pair = max(f["ridge_y"] for f in plan.build(FIXTURES["block2x2"])["roof"]["fields"])
         broad = max(f["ridge_y"] for f in plan.build(FIXTURES["block2x2-broad"])["roof"]["fields"])
-        self.assertAlmostEqual(broad - pair, float(P.RISE))
+        self.assertAlmostEqual(broad - pair, roof.NOMINAL * float(P.CELL) / 2)
 
     def test_pony_leaves_its_empty_cell_and_courtyard_open(self):
         for key in ("pony", "courtyard"):

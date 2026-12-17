@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import math
 
+from tools.house_lab import climb as climb_mod
 from tools.house_lab import parts as P
 from tools.house_lab import plan as plan_mod
 from tools.house_lab.wall_fit import coverage_faults
 
 JOINT_TOLERANCE = 0.001
+GRID = 10 ** -plan_mod.ROUND
 SOLID_ROLES = ("exterior", "interior", "frame", "solid", "furnishing")
 
 
@@ -24,7 +26,7 @@ def overlap(a, b) -> float:
     v = 1.0
     for i in range(3):
         d = min(a[1][i], b[1][i]) - max(a[0][i], b[0][i])
-        if d <= 1e-6:
+        if d <= GRID:
             return 0.0
         v *= d
     return v
@@ -87,7 +89,11 @@ def vertex_faults(doc: dict) -> list[str]:
         if len(keys) > 1:
             out.append(f"{len(keys)} vertices at {where}: {', '.join(keys)}")
     posts: dict[str, list[dict]] = {}
+    quoins: dict[str, list[dict]] = {}
     for p in doc["placements"]:
+        if p["part"] == "quoin":
+            quoins.setdefault(p["source"].get("vertex"), []).append(p)
+            continue
         if p["part"] not in P.POST_PARTS:
             continue
         key = p["source"].get("vertex")
@@ -97,10 +103,13 @@ def vertex_faults(doc: dict) -> list[str]:
         posts.setdefault(key, []).append(p)
     for key, v in by_key.items():
         found = posts.get(key, [])
-        if v["part"] is None and found:
-            out.append(f"{key} ({v['kind']}) takes no post but has {len(found)}")
-        if v["part"] is not None and len(found) != 1:
-            out.append(f"{key} ({v['kind']}) has {len(found)} posts, not one")
+        stone = quoins.get(key, [])
+        if v["part"] is None and (found or stone):
+            out.append(f"{key} ({v['kind']}) takes no post but has {len(found) + len(stone)}")
+        if v["part"] is not None and (len(found) > 1 or len(stone) > 1 or not (found or stone)):
+            out.append(f"{key} ({v['kind']}) has {len(found)} posts and {len(stone)} quoins, not one of each at most")
+        if found and stone and abs(min(_local_box(p)[0][1] for p in found) - max(_local_box(q)[1][1] for q in stone)) > JOINT_TOLERANCE:
+            out.append(f"{key}: its quoin and its post do not meet at the stone line")
         for p in found:
             if p["part"] != v["part"] or p["source"].get("kind") != v["kind"]:
                 out.append(f"{p['key']} is {p['part']} at a {v['kind']} vertex")
@@ -343,6 +352,136 @@ def column_path_faults(doc: dict, width: float = 2.0) -> list[str]:
     return out
 
 
+def _in_rect(rect, x: float, z: float) -> bool:
+    return rect[0] - 1e-6 <= x <= rect[2] + 1e-6 and rect[1] - 1e-6 <= z <= rect[3] + 1e-6
+
+
+def _floor_tops(doc: dict, storey: int) -> list[tuple[list[float], list[float]]]:
+    return [b for b in (_local_box(p) for p in doc["placements"] if p["part"] in P.FLOOR_PARTS and p["storey"] == storey)
+            if b is not None]
+
+
+def climb_faults(doc: dict) -> list[str]:
+    out = []
+    rooms = {r["key"]: r for r in doc["rooms"]}
+    boxes = {p["key"]: (p, _local_box(p)) for p in doc["placements"]}
+    wall = doc["inputs"]["wall_depth"]
+    for c in doc["climbs"]:
+        low, high = rooms[c["low"]], rooms[c["high"]]
+        x0, z0, x1, z1 = low["rect"]
+        inner = (x0 + wall, z0 + wall, x1 - wall, z1 - wall)
+        own = [(k, b) for k, (p, b) in boxes.items() if p["group"] == c["key"] and p["layer"] == "climb" and b is not None]
+        for k, b in own:
+            if _outside(b, inner):
+                out.append(f"{k} stands outside {c['low']} or in its walls")
+        floors = _floor_tops(doc, high["storey"])
+        for w in c["wells"]:
+            for b in floors:
+                if min(w[2], b[1][0]) - max(w[0], b[0][0]) > 1e-6 and min(w[3], b[1][2]) - max(w[1], b[0][2]) > 1e-6:
+                    out.append(f"{c['key']}: the floor of storey {high['storey']} is not cut over its well")
+                    break
+        ax, az = c["arrive"]
+        for key, (p, b) in boxes.items():
+            if b is not None and p["role"] in SOLID_ROLES and p["layer"] != "floor" and b[0][1] < c["top"] + climb_mod.HEADROOM \
+                    and b[1][1] > c["top"] + 1e-6 and b[0][0] - 0.4 < ax < b[1][0] + 0.4 and b[0][2] - 0.4 < az < b[1][2] + 0.4:
+                out.append(f"{c['key']}: {key} blocks the way off the top")
+        if not _in_rect(high["rect"], ax, az) or not any(b[0][0] <= ax <= b[1][0] and b[0][2] <= az <= b[1][2] for b in floors):
+            out.append(f"{c['key']}: it does not arrive on the floor of {c['high']}")
+        if c["kind"] in ("stair", "turning"):
+            tops = sorted(boxes[k][1][1][1] for k in c["pieces"])
+            steps = [b - a for a, b in zip([c["base"]] + tops, tops + [c["top"]])]
+            if max(steps) - min(steps) > 1e-3 or max(steps) > float(P.RISER) + 1e-6:
+                out.append(f"{c['key']}: uneven or too high risers {min(steps):.3f} to {max(steps):.3f}")
+            for k in c["pieces"]:
+                tread = boxes[k][1]
+                above = [b[0][1] for key, (p, b) in boxes.items() if b is not None and p["role"] in SOLID_ROLES
+                         and p["layer"] != "climb" and b[0][1] > tread[1][1] - 1e-6
+                         and min(tread[1][0], b[1][0]) - max(tread[0][0], b[0][0]) > 1e-6
+                         and min(tread[1][2], b[1][2]) - max(tread[0][2], b[0][2]) > 1e-6]
+                if above and min(above) - tread[1][1] < climb_mod.HEADROOM - 1e-6:
+                    out.append(f"{k}: {min(above) - tread[1][1]:.2f} headroom, under {climb_mod.HEADROOM:g}")
+    return out
+
+
+def _outside(b, rect) -> bool:
+    return b[0][0] < rect[0] - 1e-6 or b[0][2] < rect[1] - 1e-6 or b[1][0] > rect[2] + 1e-6 or b[1][2] > rect[3] + 1e-6
+
+
+def stone_faults(doc: dict) -> list[str]:
+    line = doc["inputs"]["stone_to"]
+    exterior = {r["key"] for r in doc["runs"] if r["kind"] == "exterior"}
+    out = []
+    for p in doc["placements"]:
+        faced = p["layer"] == "walls" and p["role"] in ("exterior", "frame") and p["source"].get("run") in exterior
+        post = p["source"].get("outer", False) and p["part"] != "anchor"
+        if not (faced or post):
+            continue
+        b = _local_box(p)
+        if b is None:
+            continue
+        stone = P.material(p["part"]) == "stone"
+        if b[0][1] < line - GRID and b[1][1] > line + GRID:
+            out.append(f"{p['key']} crosses the stone line at {line:g}")
+        elif b[1][1] <= line + GRID and not stone:
+            out.append(f"{p['key']} is {P.material(p['part'])} below the stone line at {line:g}")
+        elif b[0][1] >= line - GRID and p["part"] in ("base_course", "quoin"):
+            out.append(f"{p['key']} is base stone above the stone line at {line:g}")
+    return out
+
+
+def reach_faults(doc: dict) -> list[str]:
+    real = {r["key"] for r in doc["rooms"] if not r["decorative"]}
+    if not real:
+        return []
+    runs = {r["key"]: r for r in doc["runs"]}
+    links: dict[str, set[str]] = {k: set() for k in real}
+    for r in doc["runs"]:
+        if r["kind"] in ("door", "open", "secret") and len(r["rooms"]) == 2:
+            a, b = r["rooms"]
+            links[a].add(b)
+            links[b].add(a)
+    out = []
+    for c in doc["climbs"]:
+        if c["low"] not in real or c["high"] not in real:
+            out.append(f"{c['key']} leads to a decorative room")
+            continue
+        links[c["low"]].add(c["high"])
+        links[c["high"]].add(c["low"])
+    start = {room for d in doc["doors"] if d["exterior"] for room in runs[d["run"]]["rooms"]}
+    seen, todo = set(start), list(start)
+    while todo:
+        for nxt in links.get(todo.pop(), ()):
+            if nxt not in seen:
+                seen.add(nxt)
+                todo.append(nxt)
+    if not start:
+        return out + ["no room has a door to the outside"]
+    return out + [f"{k} is not reached through doors and climbs" for k in sorted(real - seen)]
+
+
+def floor_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
+    out = []
+    half = doc["inputs"]["wall_depth"] / 2
+    for r in doc["rooms"]:
+        if r["decorative"]:
+            continue
+        floors = _floor_tops(doc, r["storey"])
+        storeys = {room["key"]: room["storey"] for room in doc["rooms"]}
+        wells = [w for c in doc["climbs"] if storeys[c["high"]] == r["storey"] for w in c["wells"]]
+        x0, z0, x1, z1 = r["rect"]
+        x = x0 + half + step / 2
+        while x < x1 - half:
+            z = z0 + half + step / 2
+            while z < z1 - half:
+                held = any(b[0][0] - 1e-6 <= x <= b[1][0] + 1e-6 and b[0][2] - 1e-6 <= z <= b[1][2] + 1e-6 for b in floors)
+                if not held and not any(_in_rect(w, x, z) for w in wells):
+                    out.append(f"{r['key']}: no floor under ({x:g}, {z:g})")
+                    break
+                z += step
+            x += step
+    return out
+
+
 def coverage(fixture) -> list[str]:
     out = []
     lines, _, _ = plan_mod.lone_or_rooms(fixture)
@@ -360,7 +499,9 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
             faults[f"heading {h} diagnostics"] = [f"{d['code']}: {d['reason']}" for d in doc["diagnostics"]]
             continue
         found_all = [("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
-                     ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc))]
+                     ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc)), ("climb", climb_faults(doc)),
+                     ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc)), ("stone", stone_faults(doc)),
+                     ("base", base_closed_faults(doc))]
         if doc["inputs"]["setting"] == "rock":
             found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc))]
         for name, found in found_all:
@@ -589,6 +730,34 @@ def visible(doc: dict, viewer: int | None) -> set[str]:
     if viewer is None:
         return {p["key"] for p in doc["placements"]}
     return {p["key"] for p in doc["placements"] if p["group"] != "lid" and p["storey"] <= viewer}
+
+
+def base_closed_faults(doc: dict, step: float = 0.25) -> list[str]:
+    floor, slope = doc["inputs"]["floor"], doc["inputs"]["slope"]
+    if floor <= 0:
+        return []
+    px, pz = doc["pivot_local"][0], doc["pivot_local"][2]
+    solids = [b for b in (_local_box(p) for p in doc["placements"] if p["role"] in SOLID_ROLES) if b is not None]
+    out = []
+    for run in doc["runs"]:
+        if run["kind"] != "exterior" or run["storey"] != 0:
+            continue
+        sx, sz = run["local"]["start"]
+        a = math.radians(run["local"]["yaw"])
+        ux, uz, nx, nz = math.cos(a), -math.sin(a), math.sin(a), math.cos(a)
+        t = step / 2
+        while t < run["length"]:
+            x, z = sx + ux * t - nx * 0.5, sz + uz * t - nz * 0.5
+            ground = slope * x - floor
+            y = ground + step / 2
+            while y < 0.0:
+                if not any(b[0][0] - 1e-6 <= x <= b[1][0] + 1e-6 and b[0][1] - 1e-6 <= y <= b[1][1] + 1e-6
+                           and b[0][2] - 1e-6 <= z <= b[1][2] + 1e-6 for b in solids):
+                    out.append(f"{run['key']}: open under the wall at {t:g}, height {y + floor:.2f} above the ground line")
+                    break
+                y += step
+            t += step
+    return out
 
 
 def footing_faults(doc: dict) -> list[str]:
