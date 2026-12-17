@@ -33,10 +33,54 @@ func run() -> void:
 	var layout: MapLayout = app.catalogue.layout
 	tower_id = space_holding(layout, TOWER_ROOM)
 	await tower_checks(layout)
+	await walls_follow(tower_id, GATE, TOWER_ROOM)
 	await decaying_tower_checks(layout)
+	await walls_follow(space_holding(layout, "mume:1064925"), "117943", "117950")
 	if not failed:
 		print("PASS: a space's model stands over its rooms and comes off while the body is inside")
 	end_test(1 if failed else 0)
+
+func inner_walls(space: StringName) -> Vector2i:
+	var under: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space)
+	var found := Vector2i.ZERO
+	if under == null:
+		return found
+	for tile: Vector4i in app.window.sides.built:
+		for holder: Node in app.window.sides.built[tile].get_children():
+			var rooms: PackedStringArray = holder.get_meta("rooms", PackedStringArray())
+			if not Array(rooms).any(func(room: String) -> bool: return room in under.wanted):
+				continue
+			found.x += 1
+			var drawn: bool = (holder as Node3D).is_visible_in_tree() and holder.get_children().any(func(layer: Node) -> bool:
+				var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh if layer is MultiMeshInstance3D else null
+				return (layer as Node3D).visible and multi != null and multi.instance_count > 0 and multi.visible_instance_count != 0)
+			found.y += 1 if drawn else 0
+	return found
+
+func walls_after(room: String, space: StringName) -> Vector2i:
+	app.navigator.request_room(room, true)
+	await settle_scene()
+	await settle(30)
+	return inner_walls(space)
+
+func walls_follow(space: StringName, outside: String, inside: String) -> void:
+	var street: Vector2i = await walls_after(outside, space)
+	var under: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space)
+	check(under != null and under.shell != null and inside in under.wanted, "%s is a miniature under its model, %s one of its rooms" % [space, inside])
+	if under == null or under.shell == null:
+		return
+	var another: String = ""
+	for room: String in under.wanted:
+		if room != inside and app.catalogue.layout.storey_of(room) == app.catalogue.layout.storey_of(inside):
+			another = room
+	check(street.x > 0 and street.y == 0, "From %s none of %s's own walls is drawn: %d laid, %d drawn" % [outside, space, street.x, street.y])
+	var walked: Vector2i = await walls_after(inside, space)
+	check(walked.y > 0, "Walked into %s its walls are drawn: %d of %d" % [inside, walked.y, walked.x])
+	if not another.is_empty():
+		var next: Vector2i = await walls_after(another, space)
+		check(next.y > 0, "In %s, another of its rooms, they stay drawn: %d of %d" % [another, next.y, next.x])
+	var back: Vector2i = await walls_after(outside, space)
+	check(back.x > 0 and back.y == 0, "Back in %s they are hidden again: %d laid, %d drawn" % [outside, back.x, back.y])
 
 func tower_checks(layout: MapLayout) -> void:
 	var record: Dictionary = layout.space(tower_id)

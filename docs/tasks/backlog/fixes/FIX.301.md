@@ -1,7 +1,7 @@
 ---
 id: "FIX.301"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.301"
@@ -102,3 +102,17 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: 8175 A Steep Slope west side: no rock line where the land falls a storey (9.8 at 0.66), and 7649 east still keeps its barrier.
 
 Pictures:
+
+## Closed (2026-12-17)
+
+Already done on main. The rule (RoomBorders.rim_rule(), rim_steps(), across_free(); tests/rim_rule_smoke.gd's `tall`, `reach` and
+`obvious` cases) is on main unchanged. Measured on main's shipped world with tools/rim_rocks_census.gd (--rooms=8175,7649, the
+rooms built as the game builds them):
+- 8175 west: no border piece at all (0 barrier pieces, no Barrier<side> node, no face dressing), so no rock, lip, cairns or wall
+  line; the side is not "lined" (0 of 1 drop-high sides). What stands in the rim band is the room's own terrain dressing, five
+  pieces (rocks_large 1, head_stone_b 2, boulder 2), scattered, not a run. The 2026-11-22 verifier's "white blocky rocks along
+  the drop" and "floor cluttered with boulders" are that dressing; the 12-01 verifier was unsure from the height. If the dressing
+  itself is too much there, that is a terrain-dressing ticket, not this rule.
+- 7649 east: closed by the land's face now (steps 4.8, 2.1, 4.7, 5.6, 5.2 across it: the land there was lowered by later bakes
+  to a storey), with two terrain pieces. Whether 7649 east should read as a walkable slope again is MAPEDIT.111's (open).
+A first-person picture of 8175 looking west would confirm the look; it is verification, not a fix left here.

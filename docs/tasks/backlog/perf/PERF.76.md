@@ -83,3 +83,5 @@ made once, the window pickle leaves them out; PieceKeep keys the filled land per
 each seen failing by a mutation): no two tiles of one colour near, and k the least; the order is the places' alone; pieced = cold after a
 one-room edit; the same land for jobs 1, 2, 4; a ripple stays within the later colours near it; a window holds the whole map's parts it
 was given and its pickle none. A visible change (the land between rooms): the proof is the coordinator's cold bake and the user's look.
+
+2026-12-17 audit: still open; slices 1-2 landed (9ef132e31e, ADR 0322) but no cold/warm bake comparison or stage-2 piece count is recorded in this ticket; bake-track.md lists it open.

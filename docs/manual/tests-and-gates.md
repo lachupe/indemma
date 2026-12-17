@@ -22,7 +22,7 @@ Policy: [AGENTS.md, Verify](../../AGENTS.md#verify). Machine limits (slots, jobs
 ## quick_gate.sh (the worker's one gate)
 
 Aim for one minute of feedback on the worker branch (ADR 0378). The gate waits for all selected checks.
-A clean pass qualifies for handover. Use the broader gate on the merge for landing.
+A clean pass is feedback while working. Before PLEASE LAND run `tools/quick_gate.sh --landing` once on the tip (ADR 0409); the landing gate repeats it on the merge.
 
 | Where | Python | Godot |
 |---|---|---|

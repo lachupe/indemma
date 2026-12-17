@@ -2,13 +2,14 @@
 the coordinator: 13045 S's boxy mound alone on a plain), beside bake/planes/mouth_land.py, which asks it in lay() before it raises anything.
 
 One definition (tools/entrance_report.py --census reads it too): the land past the side round the mouth (FLAT_REACH units out and along)
-stands under FLAT_LAND over the door's floor (its median and its 75th percentile). There a raising mouth raises no mound: it is `unlaid`
-("raised alone on flat land") and the game draws the small closed rock at its side (CaveMouth.look_of() KNOB, build_knob()); a raise is
-kept only where it extends relief already there (a slope, a bank or a hill at or behind the side: relief_behind(), the band the mouth
-faces, which the round's median missed where a cliff face or a hill stood narrow in it: 7972 N, 8743 W, FIX.548's re-check). The one
-exception (MAPEDIT.574, the user on 12836 S: "The cave 1s states this is a Hillside cave. There got to be a hill, at least small one
-in the northern room."): a way the reading sets into a hillside or a knoll, or whose own words say hill (hillside()), is laid into a small
-rounded natural hill (a hump, its own E21 range rim_most("hump")) even on flat land. Pure."""
+stands under FLAT_LAND over the door's floor (its median and its 75th percentile). There a raising mouth whose cell beyond is free
+(mouth_land.taken_beyond() False) is laid into a rounded natural hill (a hump, mouth_land.knoll_lift(), its own E21 range rim_most("hump");
+ADR 0401, the user 2026-12-16: "I would prefer a proper hill, mountain, cliff etc."); where that cell holds another room it raises no
+mound: it is `unlaid` ("raised alone on flat land") and the game draws the small closed rock at its side (CaveMouth.look_of() KNOB,
+build_knob()). A raise is kept as laid only where it extends relief already there (a slope, a bank or a hill at or behind the side: relief_behind(), the band the mouth
+faces, which the round's median missed where a cliff face or a hill stood narrow in it: 7972 N, 8743 W, FIX.548's re-check). A way the reading
+sets into a hillside or a knoll, or whose own words say hill (hillside()), on land too low for a bare opening goes to the same choice
+before any opening is tried (hill_first(); MAPEDIT.574, the user on 12836 S: "There got to be a hill, at least small one"). Pure."""
 from __future__ import annotations
 
 import numpy as np
@@ -26,7 +27,6 @@ FACE_COLUMNS = 2
 ALONE = "raised alone on flat land"
 ALONE_RAISE = 2.5
 RAISED_STEP = 0.05
-HILLS_ON_FLAT = False
 HILL_SET = ("hillside", "knoll")
 HILL_WORDS = lexicon.pattern("hill", "knoll", "slope")
 
@@ -120,7 +120,7 @@ def hill_first(m, plate, land, win, box):
     """Whether lay_all() decides the mouth `m` before any bare opening or stamp is tried (FIX.548, 118877 E; Fable, 2026-12-02): a raising
     way the reading sets into a hill (hillside()) on land too low for a bare opening (low_at()); never shut, a hand's site, a water room's
     or a crawl opening (no bare opening is tried for those: lay_all() asks alone_on_flat() after the lay). Such a way is laid into the
-    knoll with HILLS_ON_FLAT, else it is `unlaid` ALONE, the small closed rock: never a bare liner standing proud on low land."""
+    hill where the cell beyond is free, else it is `unlaid` ALONE, the small closed rock: never a bare liner standing proud on low land."""
     from bake.planes import mouth_land as ml
     if m.get("shut") or m.get("hand") or m.get("crawl") or plate.get("water") is not None:
         return False

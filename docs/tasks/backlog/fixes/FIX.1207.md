@@ -1,47 +1,61 @@
 ---
 id: "FIX.1207"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "e3afa2241380 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1207 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FIX.1207 — A way whose words name a ladder (or a climb) is drawn as stairs, a slope, a hole or a trapdoor when nothing stands beside it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user's report on the exits ("Another important tickets were the exits: exits down and doors"); FIX.1200 found 34 ways whose
+words name a ladder (and 87 climbs) drawn as stairs, slopes, holes or trapdoors. Decision below (ADR 0408).
+Outcome: a climbed way (ladder, rope ladder, rope, climb) keeps its kind; against a support when one is found, else standing free at its
+spot (`branch: "free"`, support `none`). Excluded: the bridge rule's flight on the bank (ADR 0228, kept by 0408), the plate's small kind
+(FIX.795 step 5), the found tool's GDScript copy (FIX.1208).
+Depends on: FIX.1200 (deck_of(), the pier's deck ladder).
+Constraints: ADR 0408 (supersedes ADR 0228's free-standing fallback); ADR 0228's support order and deck rules stand.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: way.vertical, owner bake/ways/placed_ways.py:records (which runs bake/ways/way_lean.py lean()).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No way whose words name a ladder, rope or climb is drawn as stairs, a slope, a hole or a trapdoor for want of a support; with no support
+  it stands free as its climbed kind, its record `branch: "free"`.
+- Every support ADR 0228 names is found as before (model, frame front, face, tree, hang, hand; a deck's side through the deck ladder).
+- Hand choices and words naming another kind still decide.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Rules, synthetic: tests/test_way_placement.py StandFree (each support found; a free climb keeps kind and spot; a way down over a free
+  column stays a ladder).
+- Records after the bake: tests/test_way_supports.py ClimbedWaysLean (a world reader: red on today's kept world, 112 old turns, green after
+  the bake).
+- Forbid in facts way.vertical: `free["way"] =` (the old turn), GDScript copy known (FIX.1208).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Census and findings: <storage>/ticket-analysis-1216/ladders-1207.md. 123 ends (112 drawn, 11 arrows) in 119 rooms change kind back
+  to their climb; none newly finds a support (the Python lean() already held every ADR 0228 support); all stand free.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-17 (UTC)
+Commit: see branch fix/1207-ladders-free-1217
+Implemented: way_lean.stand_free() keeps the kind and spot (branch "free"); the column branch's turn deleted; tests; facts row + forbid.
+Validation: tests/test_way_placement.py, tests/test_fact_owners.py, way tests green; tests/test_way_supports.py waits for the bake.
+Next action: land with a bake (NEEDS BAKE); then a picture of a free ladder (e.g. any `branch: "free"` record).
+Blockers / unverified: open: 238/964 (a words-named climb to a bridge drawn as a flight on the bank under ADR 0228's bridge rule).
+
+## Decision (2026-12-17)
+
+The user, asked whether a ladder named in the words should always be drawn as a ladder: "Always a ladder (Recommended)". The option asked: against a deck side, wall or cliff when there is one, otherwise standing free; the fallback reversed; the 34 change and the climbs follow the same rule. Recorded as ADR 0408 (supersedes ADR 0228's free-standing fallback).
+
+Next action: port every support ADR 0228 names to bake/ways/way_lean.py, delete stand_free()'s stairs/slope turn for climbed kinds, stand the way free as its own kind (`branch: "free"`), a rule test; needs a bake.
