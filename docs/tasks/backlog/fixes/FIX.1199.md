@@ -39,16 +39,16 @@ Updated: 2026-12-17 CET
 Commit: fix/1199-door-cover-1217 (this branch)
 Implemented: the cover's look is decided once, by the side stage from the face's stretch owner (facts row face.cover, owner
 bake/side_pieces/side_pieces.py cover_of(), called by face_walls()): a course's own pieces (SPEC mesh, piece width, colour; as tall as the
-course's flanks), the owner's kit wall at its own size, the cave shell's rock (nothing drawn: the shell holds a hidden way closed itself),
+course's flanks), the owner's kit wall cut to the doorway piece's opening (WayObject.cut_to_window(): the kit's own wall at its own scale, tiled and clipped to the window, so it covers no jamb or lintel of the doorway piece the side stage still lays, FIX.512/FIX.793 S3), the cave shell's rock (nothing drawn: the shell holds a hidden way closed itself),
 else the leaf drawn as a secret's. The edge step's way_sides.cover_of() (from the kit wear record) is deleted; faces carry `covered` only.
 way_records.set_walls() writes faces.*.cover with the wall and refuses a cover that is not the face's wall or a covered face without one.
 WayObject.cover_node() draws by that record; both plain-block fallbacks (cover_node(), leaf_node()'s last else, block()) are deleted:
 a look that is not there draws nothing (ADR 0297 "never a plain board", ADR 0327 "not showing anything"). SideDraw's mesh maker is the
 static piece_mesh(), shared by the cover. Forbids in facts.json face.cover.
 The four rooms (kept release world): 3029 north / 1930 south: course drystone_wall (5 blocks, 1.79 tall); 6859 east / 6852 west and
-106590 east / 106521 west: cave shell rooms, the shell's rock; 5617 west: the mannish kit wall. Details: <storage>/ticket-analysis-1216/cover-1199.md.
+106590 east / 106521 west: cave shell rooms, the shell's rock; 5617 west: the mannish kit wall cut to the window. Details: <storage>/ticket-analysis-1216/cover-1199.md.
 Validation: tests/test_face_cover.py (synthetic drystone, hedge, shell, kit, leaf faces; set_walls refusals), tests/way_object_smoke.gd
 check_covers()/check_no_board(); test_edges_sides, test_way_sides_carried, test_leaf_seat updated.
 Next action: the landing package's bake (edges, side stage, ways); then pictures of the four rooms with Discovery on, and found.
-Blockers / unverified: needs a bake. Until then the shipped rows' old `of: "wall"` covers draw nothing (no slab, no block). A kit cover
-overlaps the kit's door piece at the same segment: if pictures show z-fighting, the side stage should lay the plain piece instead.
+Blockers / unverified: needs a bake. Until then the shipped rows' old `of: "wall"` covers draw nothing (no slab, no block). Whether the
+side stage should lay the plain wall until found (reversing FIX.512/FIX.793 S3) is the coordinator's separate ticket, on pictures.

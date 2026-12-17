@@ -69,6 +69,7 @@ func run() -> void:
 							check(box.position.x <= -size.x * 0.5 + 0.01 and box.end.x >= size.x * 0.5 - 0.01 and box.position.y <= 0.01
 									and box.end.y >= size.y - 0.01, "%s: the cover fills the window (%s)" % [said, box])
 							check(box.position.z >= -0.01, "%s: the cover stands in the wall, not in the room (%s)" % [said, box])
+							check(within_window(box, size), "%s: the kit cover lies within the doorway's opening, over no jamb or lintel (%s)" % [said, box])
 					elif str(row["leaf"]["kind"]) == "none":
 						check(have == Vector2i.ZERO, "%s: no leaf, nothing" % said)
 					elif not WayObject.seats(row).has(f):
@@ -304,6 +305,11 @@ func check_looks() -> void:
 		check(WayFixture.looked(way), "a %s row draws its look's pieces, not a plain board: %s" % [word,
 				WayFixture.pieces(way).map(func(piece: MeshInstance3D) -> String: return str(piece.name))])
 
+func within_window(box: AABB, window: Vector3) -> bool:
+	const TOLERANCE: float = 0.02
+	return box.position.x >= -window.x * 0.5 - TOLERANCE and box.end.x <= window.x * 0.5 + TOLERANCE and box.position.y >= -TOLERANCE \
+			and box.end.y <= window.y + TOLERANCE and box.position.z >= -TOLERANCE and box.end.z <= maxf(window.z, 0.01) + TOLERANCE
+
 func plain_boxes(node: Node) -> Array[String]:
 	var out: Array[String] = []
 	for found: Node in node.find_children("*", "MeshInstance3D", true, false):
@@ -339,12 +345,22 @@ func check_covers() -> void:
 	holder.add_child(shell)
 	shell.draw_state(false, false)
 	check(shell.shown == WayObject.COVER and parts(shell) == Vector2i.ZERO, "in a cave shell the shell's own rock closes the way: nothing drawn over it")
-	var kit: WayObject = WayObject.make(covered_row({"of": "kit", "family": "worked", "kit": ""}), "a")
-	holder.add_child(kit)
-	kit.draw_state(false, false)
-	var walls: Array[MeshInstance3D] = WayFixture.pieces(kit, WayObject.COVER_NODE)
-	check(plain_boxes(kit).is_empty() and (walls.is_empty() != WallKits.available("worked")),
-			"a kit cover is the kit's own wall piece where its pack is there, else nothing; never a plain block (%d pieces)" % walls.size())
+	for wide: Array in [[2.95, 1.4], [5.5, 4.6]]:
+		var row: Dictionary = covered_row({"of": "kit", "family": "worked", "kit": ""})
+		for f: String in ["a", "b"]:
+			row["faces"][f]["window"]["width"] = wide[0]
+			row["faces"][f]["window"]["height"] = wide[1]
+		var kit: WayObject = WayObject.make(row, "a")
+		holder.add_child(kit)
+		kit.draw_state(false, false)
+		var walls: Array[MeshInstance3D] = WayFixture.pieces(kit, WayObject.COVER_NODE)
+		check(plain_boxes(kit).is_empty() and (walls.is_empty() != WallKits.available("worked")),
+				"a kit cover is cut from the kit's own wall where its pack is there, else nothing; never a plain block (%d pieces)" % walls.size())
+		if not walls.is_empty():
+			var window: Vector3 = kit.window_size()
+			var cut: AABB = bounds(kit)
+			check(within_window(cut, window) and cut.size.x >= window.x - 0.02 and cut.size.y >= window.y - 0.02,
+					"a kit cover fills exactly the doorway's opening %s, never wider or taller, never the whole piece: %s" % [window, cut])
 	holder.free()
 
 func check_no_board(rows: Dictionary) -> void:

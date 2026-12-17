@@ -573,19 +573,80 @@ func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView
 		mesh = CaveKit.mesh("wall", family)
 	if mesh == null:
 		return
-	var box: AABB = mesh.get_aabb()
+	var cut: ArrayMesh = cut_to_window(mesh, size)
+	if cut == null:
+		return
 	var piece := MeshInstance3D.new()
 	piece.name = "CoverPiece"
-	piece.mesh = mesh
+	piece.mesh = cut
 	if view != null:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = (str(row.get("key", "")) + ":face-cover").hash()
 		piece.material_override = view.shaded_material(mesh, 1 + rng.randi() % 3)
-	var wide: float = maxf(1.0, size.x / maxf(box.size.x, 0.01))
-	piece.transform = Transform3D(Basis.from_scale(Vector3(wide, 1.0, 1.0)), Vector3(0.0, 0.0, box.size.z * 0.5)) \
-			* Transform3D(Basis(), -box.get_center() + Vector3(0.0, box.size.y * 0.5, 0.0))
 	node.add_child(piece)
-	node.add_child(collider(Vector3(maxf(size.x, box.size.x), box.size.y, box.size.z), Vector3(0.0, box.size.y * 0.5, box.size.z * 0.5)))
+	node.add_child(collider(size, Vector3(0.0, size.y * 0.5, size.z * 0.5)))
+
+const WINDOW_PLANES: Array[Vector3i] = [Vector3i(0, -1, 0), Vector3i(0, 1, 0), Vector3i(1, -1, 0), Vector3i(1, 1, 0), Vector3i(2, -1, 0), Vector3i(2, 1, 0)]
+
+static func cut_to_window(wall: Mesh, window: Vector3) -> ArrayMesh:
+	var box: AABB = wall.get_aabb()
+	if box.size.x <= 0.01 or box.size.y <= 0.01:
+		return null
+	var across: int = ceili(window.x / box.size.x)
+	var up: int = ceili(window.y / box.size.y)
+	var limits: Array[float] = [-window.x * 0.5, window.x * 0.5, 0.0, window.y, 0.0, maxf(window.z, 0.01)]
+	var result := ArrayMesh.new()
+	for surface: int in range(wall.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(wall, surface)
+		if arrays.is_empty() or arrays[Mesh.ARRAY_VERTEX] == null:
+			continue
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var laid: int = 0
+		for i: int in across:
+			for j: int in up:
+				var shift := Vector3(-across * box.size.x * 0.5 + (i + 0.5) * box.size.x - box.get_center().x, j * box.size.y - box.position.y,
+						limits[5] - box.end.z)
+				for t: int in range(0, order.size() - 2, 3):
+					var polygon: Array = []
+					for k: int in 3:
+						var at: int = order[t + k]
+						polygon.append([points[at] + shift, normals[at] if at < normals.size() else Vector3.BACK, uvs[at] if at < uvs.size() else Vector2.ZERO])
+					for plane: Vector3i in WINDOW_PLANES:
+						polygon = clipped(polygon, plane.x, plane.y, limits[plane.x * 2 + (1 if plane.y > 0 else 0)])
+						if polygon.size() < 3:
+							break
+					for k: int in range(1, polygon.size() - 1):
+						for corner: Array in [polygon[0], polygon[k], polygon[k + 1]]:
+							tool.set_normal(corner[1])
+							tool.set_uv(corner[2])
+							tool.add_vertex(corner[0])
+							laid += 1
+		if laid == 0:
+			continue
+		if not uvs.is_empty():
+			tool.generate_tangents()
+		GpuReadback.made(tool, result)
+		result.surface_set_material(result.get_surface_count() - 1, wall.surface_get_material(surface))
+	return result if result.get_surface_count() > 0 else null
+
+static func clipped(polygon: Array, axis: int, side: int, limit: float) -> Array:
+	var out: Array = []
+	for i: int in polygon.size():
+		var here: Array = polygon[i]
+		var next: Array = polygon[(i + 1) % polygon.size()]
+		var a: float = side * ((here[0] as Vector3)[axis] - limit)
+		var b: float = side * ((next[0] as Vector3)[axis] - limit)
+		if a <= 0.0:
+			out.append(here)
+		if (a < 0.0 and b > 0.0) or (a > 0.0 and b < 0.0):
+			var t: float = a / (a - b)
+			out.append([(here[0] as Vector3).lerp(next[0], t), (here[1] as Vector3).lerp(next[1], t).normalized(), (here[2] as Vector2).lerp(next[2], t)])
+	return out
 
 func course_cover(node: Node3D, cover: Dictionary, size: Vector3) -> void:
 	var mesh_name: String = str(cover.get("mesh", ""))
