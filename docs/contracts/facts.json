@@ -2459,7 +2459,13 @@
     "src/runtime/rooms/way_lid.gd",
     "src/runtime/rooms/way_object.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "tools/found_gd/edges/door_look.gd:found_of",
+     "of": "bake/edges/door_look.py:found_of",
+     "parity": "tools/edges_parity.py"
+    }
+   ],
    "guards": [
     "tests/test_edges_door_look.py"
    ],
