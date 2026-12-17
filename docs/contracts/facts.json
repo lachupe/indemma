@@ -830,6 +830,26 @@
    "state": "open"
   },
   {
+   "id": "bridge.arch",
+   "sees": "how far a bridge's deck over a river rises in its middle: every deck's crown underside clears the water's surface (its reach's level) by BRIDGE_CLEARANCE_MIN, held or not; a held deck rises further toward BRIDGE_CLEARANCE, a low arc of its span at most; one its banks rise to stands at their level otherwise",
+   "stage": "3 bake Python",
+   "owner": "bake/land/settle.py:arch_verdicts",
+   "record": "heights.json `fixed[bridge].arch` (with `river`, `held`), worked out on the final land in planes_faces_stage.run_in() by settle.arch_rise()",
+   "readers": [
+    "bake/planes/planes_faces_stage.py",
+    "bake/layout_py/ground_choice.py",
+    "src/shared/map/height/ground_height.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_arch_verdicts.py"
+   ],
+   "drawn_check": "tests/test_arch_verdicts.py test_the_shipped_arches_leave_the_passage_open (the shipped heights.json and water.json read back: under every arched deck the crown's underside clears the reach's level) and test_every_deck_over_water_leaves_the_passage_open (the rule on made-up decks, held and not)",
+   "ticket": "FIX.462",
+   "state": "settled"
+  },
+  {
    "id": "side.what_stands",
    "sees": "what stands on each side of a room (ADR 0041)",
    "stage": "3 bake Python",

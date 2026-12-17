@@ -207,22 +207,27 @@ def deck_held(st, surface, bridge, river):
     return beside_any
 
 
-def arch_rise(clear):
-    """The one arch rule (arch_verdicts(), settle_surface()'s count): how far the middle of a held deck that stands `clear` over its
-    river's surface rises. Short of BRIDGE_CLEARANCE by ARCH_LEAST or less: level. Else the rest of BRIDGE_CLEARANCE, at most
-    ARCH_SPAN_SHARE of DECK_SPAN (a low arc), and at least what keeps the crown's underside BRIDGE_CLEARANCE_MIN over the water."""
-    if clear >= BRIDGE_CLEARANCE - ARCH_LEAST:
+def arch_rise(clear, held=True):
+    """The one arch rule (arch_verdicts(), settle_surface()'s count): how far the middle of a deck that stands `clear` over its
+    river's surface rises. Every deck rises at least what keeps the crown's underside BRIDGE_CLEARANCE_MIN over the water: the
+    passage under it. A `held` deck (its bank cannot rise to it) rises further toward BRIDGE_CLEARANCE, at most ARCH_SPAN_SHARE of
+    DECK_SPAN (a low arc); one its banks rise to stands at their level and takes the passage alone. A rise under ARCH_LEAST: level."""
+    passage = BRIDGE_CLEARANCE_MIN + DECK_UNDERSIDE - clear
+    if not held:
+        rise = passage
+    elif clear >= BRIDGE_CLEARANCE - ARCH_LEAST:
         return 0.0
-    rise = max(min(BRIDGE_CLEARANCE - clear, ARCH_SPAN_SHARE * DECK_SPAN), BRIDGE_CLEARANCE_MIN + DECK_UNDERSIDE - clear)
+    else:
+        rise = max(min(BRIDGE_CLEARANCE - clear, ARCH_SPAN_SHARE * DECK_SPAN), passage)
     return round(rise, 4) if rise >= ARCH_LEAST else 0.0
 
 
 def arch_verdicts(heights, water):
     """BAKE.5's arch verdict on the final land, written into heights.json `fixed` in place (planes_faces_stage.run_in(), just
     before the world folder's flush): for every bridge over a river (`river`, `held`, deck_held() at the settle), `arch`, how much
-    its deck's middle rises over its banks' level: arch_rise() of the deck's clearance over the river's surface where the deck is
-    held, else 0. The surface is its reach's level (water.json), else the river room's floor (heights.json rooms), never its
-    bed. The client draws the arch from this alone (BridgeArch).
+    its deck's middle rises over its banks' level: arch_rise() of the deck's clearance over the river's surface, held or not. The
+    surface is its reach's level (water.json), else the river room's floor (heights.json rooms), never its bed. The client draws
+    the arch from this alone (BridgeArch).
     Returns {bridge: arch} of the arched ones."""
     levels = {r["id"]: r["level"] for r in (water or {}).get("reaches") or []}
     reach_of = (water or {}).get("rooms") or {}
@@ -234,7 +239,7 @@ def arch_verdicts(heights, water):
         floor = levels.get(reach_of.get(river))
         if floor is None:
             floor = ((heights.get("rooms") or {}).get(river) or {}).get("floor")
-        arch = arch_rise(float(entry["floor"]) - float(floor)) if entry.get("held") and floor is not None else 0.0
+        arch = arch_rise(float(entry["floor"]) - float(floor), bool(entry.get("held"))) if floor is not None else 0.0
         entry["arch"] = arch
         if arch > 0.0:
             arched[bridge] = arch

@@ -52,18 +52,21 @@ class Verdicts(unittest.TestCase):
         heights = {"fixed": {"2": {"floor": 2.0, "kind": "bridge", "river": "3", "held": True},
                              "5": {"floor": 9.0, "kind": "bridge", "river": "6", "held": True},
                              "7": {"floor": 0.5, "kind": "bridge", "river": "8", "held": False},
+                             "10": {"floor": 3.0, "kind": "bridge", "river": "11", "held": False},
                              "9": {"floor": 1.0, "kind": "deck"}},
-                   "rooms": {"3": {"floor": -3.0}, "6": {"floor": 0.0}, "8": {"floor": 0.0}}}
+                   "rooms": {"3": {"floor": -3.0}, "6": {"floor": 0.0}, "8": {"floor": 0.0}, "11": {"floor": 0.0}}}
         water = {"reaches": [{"id": 4, "level": -1.0}], "rooms": {"3": 4}}
         arched = arch_verdicts(heights, water)
         # 2 clears its river's surface (the reach's level -1, not the bed's -3) by 3: it rises toward BRIDGE_CLEARANCE
-        self.assertEqual(arched, {"2": arch_rise(3.0)})
+        self.assertEqual(arched, {"2": arch_rise(3.0), "7": arch_rise(0.5, False)})
         self.assertGreater(arched["2"], 0.0)
         self.assertEqual(heights["fixed"]["5"]["arch"], 0.0, "clear by more than BRIDGE_CLEARANCE - ARCH_LEAST: level")
-        self.assertEqual(heights["fixed"]["7"]["arch"], 0.0, "not held: its banks rise to it, level")
+        self.assertAlmostEqual(heights["fixed"]["7"]["arch"], BRIDGE_CLEARANCE_MIN + DECK_UNDERSIDE - 0.5, 4,
+                         "not held and lying on the water: it rises only to the passage under it")
+        self.assertEqual(heights["fixed"]["10"]["arch"], 0.0, "not held and clear of the water: its banks' level")
         self.assertNotIn("arch", heights["fixed"]["9"], "a deck in its river's own cell spans none")
         heights["fixed"]["2"]["floor"] = -1.0 + BRIDGE_CLEARANCE - ARCH_LEAST / 2
-        self.assertEqual(arch_verdicts(heights, water), {}, "short by less than ARCH_LEAST: level")
+        self.assertEqual(arch_verdicts(heights, water), {"7": arch_rise(0.5, False)}, "short by less than ARCH_LEAST: level")
 
     def test_a_low_arc_that_the_passage_fits_under(self):
         # The rule for any deck: never higher than a low arc of its span unless the passage needs it, never so low the crown's
@@ -77,6 +80,20 @@ class Verdicts(unittest.TestCase):
             self.assertGreaterEqual(clear + rise - DECK_UNDERSIDE, BRIDGE_CLEARANCE_MIN - 1e-6, "the passage under the crown")
             self.assertLessEqual(rise, max(ARCH_SPAN_SHARE * DECK_SPAN, BRIDGE_CLEARANCE_MIN + DECK_UNDERSIDE - clear) + 1e-6, "a low arc")
             self.assertLessEqual(clear + rise, max(BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN + DECK_UNDERSIDE) + 1e-6, "no higher than needed")
+
+    def test_every_deck_over_water_leaves_the_passage_open(self):
+        # Held or not, a deck over a river either clears the water's surface under its crown by BRIDGE_CLEARANCE_MIN or rises to it;
+        # one the banks rise to rises no further than that.
+        for held in (True, False):
+            for tenth in range(-30, 80):
+                clear = tenth / 10.0
+                heights = {"fixed": {"2": {"floor": clear, "kind": "bridge", "river": "3", "held": held}}, "rooms": {"3": {"floor": 0.0}}}
+                arch_verdicts(heights, {})
+                rise = heights["fixed"]["2"]["arch"]
+                with self.subTest(held=held, clear=clear):
+                    self.assertGreaterEqual(clear + rise - DECK_UNDERSIDE, BRIDGE_CLEARANCE_MIN - ARCH_LEAST)
+                    if not held:
+                        self.assertLessEqual(clear + rise - DECK_UNDERSIDE, max(BRIDGE_CLEARANCE_MIN, clear - DECK_UNDERSIDE) + 1e-6)
 
     def test_the_shipped_arches_leave_the_passage_open(self):
         # On the shipped world: under every arched deck over a river, the crown's underside clears the water's surface, and the river

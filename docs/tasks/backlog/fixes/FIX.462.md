@@ -33,6 +33,24 @@ Preview of the planes stage plus captures of the four rooms; tests/test_arch_ver
 
 ## Handoff / resume
 
+Updated: 2026-12-17 (Europe)
+Commit: fix/462-unheld-deck-clearance-1217
+Implemented: still present on main 1a36bd05f7: 238 0.19, 220 0.61, 902 0.66, 116112 0.86 over their reach's level (water.json), `held`
+false, `arch` 0; every other unheld deck over a river clears it by 3 or more. Their words want a passage (220: "put a boat on it, and
+sail"; 238 over the Lhun; 902 hostile waters below; 116112 a stream below), none a ford or a pontoon. Cause: the settle lifts an unheld
+deck to BRIDGE_CLEARANCE_MIN over its own guess of the river's level (the mean of the river's course ends before the dip), and the water
+bake sets the reach's level after it, on the final land; arch_verdicts(), the one stage that sees both, gave the passage only to held
+decks. Now settle.arch_rise(clear, held): every deck's crown underside clears the reach's level by BRIDGE_CLEARANCE_MIN (the passage);
+a held deck rises further toward BRIDGE_CLEARANCE as before; an unheld deck clear of the water stays at its banks' level. On today's
+floors the four rise 2.01, 1.59, 1.54, 1.34 (16-unit decks); no other bridge changes. Fact row bridge.arch added.
+Validation: tests/test_arch_verdicts.py (the rule on made-up decks, held and not; the shipped read-back).
+Next action: lands with a release bake (planes stage writes the arch); pictures of 220, 238, 902, 116112 from the bank and the water.
+Blockers / unverified: not seen in the game.
+
+Capture rooms: 220, 238, 902, 116112
+
+(Older handoff below, history.)
+
 Updated: 2026-11-12 (Europe)
 Commit: none
 Implemented: nothing
