@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 106 (167 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 101 (162 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -88,7 +88,7 @@ none
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
-## user (106) — waiting for the user's own check
+## user (101) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -129,21 +129,18 @@ none
 - [MAPEDIT.1404](../../docs/tasks/backlog/mapedits/MAPEDIT.1404.md) the cave still has some tearing. may be we should not try to connect… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1405](../../docs/tasks/backlog/mapedits/MAPEDIT.1405.md) exit west, and then another exit west in western room both do not cov… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1406](../../docs/tasks/backlog/mapedits/MAPEDIT.1406.md) huge door west. would be ok, but it doesnt even open (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1409](../../docs/tasks/backlog/mapedits/MAPEDIT.1409.md) this concrete squarew block as exit down is strange here. ladder woul… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1410](../../docs/tasks/backlog/mapedits/MAPEDIT.1410.md) wtf is this quare block again? The door is stickywebs (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1412](../../docs/tasks/backlog/mapedits/MAPEDIT.1412.md) when i stand in this room the door W N is drawn, see the screenshot a… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1413](../../docs/tasks/backlog/mapedits/MAPEDIT.1413.md) but when i move west, the door disappears (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1414](../../docs/tasks/backlog/mapedits/MAPEDIT.1414.md) please, remove this entrance icon. It is ugly (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1415](../../docs/tasks/backlog/mapedits/MAPEDIT.1415.md) i guess we need ambient for the normal river, right now a sea ambient… (needs-verification, P1) — fix/sea-on-rivers — no note
 - [MAPEDIT.1417](../../docs/tasks/backlog/mapedits/MAPEDIT.1417.md) exit out of the cave is full solid, there should be opening out (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1427](../../docs/tasks/backlog/mapedits/MAPEDIT.1427.md) why is this an extra room? It should be in the same space as rooms no… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1428](../../docs/tasks/backlog/mapedits/MAPEDIT.1428.md) this image on the ceiling is twisted (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1429](../../docs/tasks/backlog/mapedits/MAPEDIT.1429.md) what is this block to the west before curtain? (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1430](../../docs/tasks/backlog/mapedits/MAPEDIT.1430.md) I thought we rendered a metal stair (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1432](../../docs/tasks/backlog/mapedits/MAPEDIT.1432.md) What is it with the exit west? WHy is there no opening or something? (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1433](../../docs/tasks/backlog/mapedits/MAPEDIT.1433.md) there is a winding stair up and also this pathway saying winding stair (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1434](../../docs/tasks/backlog/mapedits/MAPEDIT.1434.md) there is the floot tile change? the plates? (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1435](../../docs/tasks/backlog/mapedits/MAPEDIT.1435.md) hmm, i think i didn't get all the models. No windows (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1436](../../docs/tasks/backlog/mapedits/MAPEDIT.1436.md) floot tiles? (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1437](../../docs/tasks/backlog/mapedits/MAPEDIT.1437.md) if we make this room smaller, there is no need to leave the gap to th… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1438](../../docs/tasks/backlog/mapedits/MAPEDIT.1438.md) and PLEASE remove the archway standing at the side. It is either an a… (needs-verification, P1) — no branch — no note
@@ -192,7 +189,5 @@ none
 - [MAPEDIT.1046](../../docs/tasks/backlog/mapedits/MAPEDIT.1046.md) only the icon is not clear, may be this tunnel like cave? with two en… (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1071](../../docs/tasks/backlog/mapedits/MAPEDIT.1071.md) east needs one proper icon, ocish camp icon likely (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1181](../../docs/tasks/backlog/mapedits/MAPEDIT.1181.md) the stone is too small to cover the whole hole leading down (needs-verification, P2) — no branch — no note
-- [MAPEDIT.1245](../../docs/tasks/backlog/mapedits/MAPEDIT.1245.md) this and room 1e flicker, but BELOW the pier. the pier is ok (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1267](../../docs/tasks/backlog/mapedits/MAPEDIT.1267.md) this is not a chrone, this is a chair! (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1301](../../docs/tasks/backlog/mapedits/MAPEDIT.1301.md) we need a stone house model, smaller one, placed closer to the room b… (needs-verification, P2) — no branch — no note
-- [MAPEDIT.1302](../../docs/tasks/backlog/mapedits/MAPEDIT.1302.md) the fireplace to the north is BROKEN. we need a proper model and no f… (needs-verification, P2) — no branch — no note

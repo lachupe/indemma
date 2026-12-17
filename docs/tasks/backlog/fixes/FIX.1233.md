@@ -45,6 +45,15 @@ A rule test in the ways bake tests: an end with `arrow: true` and no `ground` wa
 - Proposal, not decided: the opening's look follows the drawn end's kind (a hatch-less hole in a deck or platform, the
   irregular ring in natural ground), from WayMouth as for a drawn end.
 
+## Covers (added 2026-12-17)
+
+| Request | Room | Words (verbatim) | Picture | What the picture shows |
+|---|---|---|---|---|
+| 11a326afc443f2b094d41791ff5dc51a (2026-12-17 21:18, the user's install) | 104838 Deep inside the Ground | "There is no opening for the exit down" | <keep>/finds/request-pictures/11a326afc443f2b094d41791ff5dc51a.webp | a cave floor with the down arrow over it and no opening |
+| 15d0d61b64fb4cd75615dc24029e1cbb (2026-12-17 22:16, the user's install) | 60219 Chasm Trail | "No exit down cut. if its to the southern side, do it so" | <keep>/finds/request-pictures/15d0d61b64fb4cd75615dc24029e1cbb.webp | a cave floor with the down arrow and no hole cut |
+
+Both are cave rooms: check whether their ends are arrow-only (this ticket) or shell_cut ends whose opening the cave shell does not cut; the second would be the shell's half of the same rule. 60219: the user allows the opening at the southern side.
+
 ## Handoff / resume
 
 Updated: 2026-12-17
