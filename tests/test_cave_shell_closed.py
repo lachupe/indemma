@@ -35,6 +35,10 @@ def caves():
     wet = room(1, 10, 10)
     wet.terrain = "WATER"
     out.append(("water", place([wet, room(2, 11, 10)], [("1", "2")]), 0))
+    for x, y in ((10, 10), (23, 7), (41, 30)):
+        out.append(("columnar basalt at %s" % ((x, y),), place(
+            [room(1, x, y, rock="basalt"), room(2, x + 1, y, owner="rough", rock="basalt"), room(3, x + 1, y + 1), room(4, x, y + 1, rock="basalt")],
+            [("1", "2"), ("2", "3"), ("3", "4")]), 0))
     out.append(("troll hold", place([room(1, 41, 30, folk="troll"), room(2, 42, 30, folk="troll", chamber=False), room(3, 42, 31, folk="troll")],
                                     [("1", "2"), ("2", "3")]), 0))
     for owner in ("natural", "rough", "finished"):

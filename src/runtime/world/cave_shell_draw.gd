@@ -256,7 +256,7 @@ const CAVE_STONES: Dictionary[String, String] = {
 	"stone_maps": "res://assets/mountain/cave_stones_albedo_height.png",
 	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
 }
-const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web"]
+const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt"]
 
 static func stone_arrays(layers: Array) -> Dictionary:
 	if layers.size() > CAVE_STONE_LAYERS.size():
