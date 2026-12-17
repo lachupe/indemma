@@ -16,8 +16,11 @@ over the cliff (the tunnel under Trail End, 8657 N and 123123 N). The bake gives
        (closed_sides.face_ends(): the floor and the face's rise, or less its fall): the front room's where it is beside, else the faces'
        median where their far ends agree within LAND_STEP, else the face of the room nearest the front Portal's spot;
     5. no room beside: the land at the front Portal's spot.
-Every rule reads the side letters as the last steps leave them (final(): closed_sides and the exits rule first): the front room
-of the tunnel under Trail End read open by the letter before closed_sides took rule 1, and closed_sides then shut that side (a cliff).
+The level is decided once (FIX.976, option 1 of its order question, the Stabilize session's choice): every rule reads the side letters
+as they stand before closed_sides, the floors as the planes stage ends and the land before the stamp (decide()); stamp() lays the level
+into the land under the footprint; closed_sides and the exits rule then measure that land, and their letters are final. meets() and
+left_off() only read those letters; nothing moves a level after the stamp (ADR 0288's order, the level after the final letters, is
+replaced: the land the letters are measured on now holds the level, so the letters follow the level and never the reverse).
 A footprint none of these reach has no level and is listed: a bake defect the rule test counts. Each level's rule is in the bake's report
 (`by`), never in the game's file.
 
@@ -36,7 +39,7 @@ import statistics
 from bake.side_plan import closed_sides
 from bake.inputs import miniature_levels
 from bake.side_plan import side_record as sr
-from bake.shared.grid import STEP_MAX as LAND_STEP
+from bake.shared.grid import FINE, STEP_MAX as LAND_STEP
 
 TOWARD = {"n": (0, 1), "e": (1, 0), "s": (0, -1), "w": (-1, 0)}
 SHUT = (sr.CLIFF_LETTER, sr.CLIMB_LETTER)
@@ -142,21 +145,24 @@ def levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at):
     return out, by, unlevelled
 
 
-def left_off(spec, rooms, blocks, box, storeys, out, by):
-    """{space id: {room: (floor - level, its side letter toward the footprint)}} of the footprints levelled by rule 3 (the open rooms
-    disagree), each open room more than LAND_STEP off the level: whether the land's sides then close them is the report's to say."""
+def left_off(spec, rooms, blocks, box, storeys, out, by, lifts=None):
+    """{space id: {room: (floor - level, its side letter toward the footprint)}} of every footprint of `out` but a miniature's, each room that
+    would meet it (meets()) but stands more than LAND_STEP off its level with its side toward it open: a seam the land's own side rule left."""
+    lifts = lifts or {}
     at = cells_of(blocks, box, storeys)
     found = {}
-    for sid, how in sorted(by.items()):
-        if not how.startswith("open nearest"):
+    for sid in sorted(out):
+        footprint = (spec.get(sid) or {}).get("footprint")
+        if by.get(sid) == "miniature" or not footprint:
             continue
-        open_, _shut = beside(spec[sid]["footprint"], rooms, at)
+        open_, _shut = beside(footprint, rooms, at)
         level = out[sid]["level"]
         for rid, floor in sorted(open_.items()):
-            if abs(floor - level) > LAND_STEP:
-                letters = {rooms[rid]["sides"][sr.SIDE_ORDER.index(sr.OPPOSITE[side])] for x, y in spec[sid]["footprint"]
-                           for side, (dx, dy) in TOWARD.items() if rid in at.get((x + dx, y + dy), ())}
-                found.setdefault(sid, {})[rid] = (round(floor - level, 2), "".join(sorted(letters)))
+            if abs(floor - level) <= LAND_STEP or "level" in rooms[rid] or not miniature_levels.on_ground(lifts.get(rid)):
+                continue
+            letters = {rooms[rid]["sides"][sr.SIDE_ORDER.index(sr.OPPOSITE[side])] for x, y in footprint
+                       for side, (dx, dy) in TOWARD.items() if rid in at.get((x + dx, y + dy), ())}
+            found.setdefault(sid, {})[rid] = (round(floor - level, 2), "".join(sorted(letters)))
     return found
 
 
@@ -178,33 +184,88 @@ def meets(spec, rooms, blocks, box, storeys, out, by, lifts=None):
     return found
 
 
-def final(rooms, spec, miniatures, lifts, blocks, box, storeys, face_end, land_at, settle_sides):
-    """settle_sides(rooms) first, the last steps that write a side's letter (closed_sides, then the exits rule), then levels(), meets() and
-    left_off() on those final letters, in one go: no rule reads a letter a later step can change. Returns (heights.json `spaces` {id:
-    {"level", "meets"}}, what settle_sides returned, the report {"by", "unlevelled", "left_off"})."""
-    settled = settle_sides(rooms)
-    out, by, unlevelled = levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at)
-    for sid, ids in meets(spec, rooms, blocks, box, storeys, out, by, lifts).items():
-        out[sid]["meets"] = ids
-    return out, settled, {"by": by, "unlevelled": unlevelled, "left_off": left_off(spec, rooms, blocks, box, storeys, out, by)}
+def stamp(fine, box, spec, out, by, held):
+    """The level of every footprint of `out` but a miniature's laid into `fine` (in place) under its cells, but the points `held` (bool, the
+    rooms' blocks, the water, the mouths' land). Returns {space id: points laid}."""
+    rows, columns = fine.shape
+    laid = {}
+    for sid in sorted(out):
+        footprint = (spec.get(sid) or {}).get("footprint")
+        if by.get(sid) == "miniature" or not footprint:
+            continue
+        count = 0
+        for x, y in sorted(set(map(tuple, footprint))):
+            i0, j0 = (x - box["west"]) * FINE, (box["north"] - y) * FINE
+            i0, i1, j0, j1 = max(i0, 0), min(i0 + FINE, columns), max(j0, 0), min(j0 + FINE, rows)
+            if i0 >= i1 or j0 >= j1:
+                continue
+            free = ~held[j0:j1, i0:i1]
+            fine[j0:j1, i0:i1][free] = out[sid]["level"]
+            count += int(free.sum())
+        laid[sid] = count
+    return laid
 
 
-def stage(rooms, answer, miniatures, world, map_path, settle_sides):
-    """final() on the final land of the world folder `world` and heights.json `rooms`, with the map's storeys."""
-    import numpy as np
+def decide(spec, rooms, miniatures, fine, cuts, box, storeys, held):
+    """levels() on the letters and floors of heights.json `rooms` before closed_sides and on the land `fine` before the stamp, then stamp()
+    into `fine`: the one decision of each footprint's level. Returns ({space id: {"level"}}, by, unlevelled, laid)."""
     from bake.shared import land_samples
-    from bake.shared import mapxml
-    box = world.load("world.json")["box"]
-    fine = np.asarray(land_samples.load_fine(world))
-    cuts = land_samples.load_cuts(world)
     blocks = closed_sides.blocks_of(rooms, box)
-    storeys = {str(room.id): room.z for room in mapxml.rooms_of(map_path)}
+    before = fine.copy()
 
     def face_end(rid, side):
-        return closed_sides.face_ends(fine, cuts, box, blocks, {(rid, side)})[(rid, side)]
+        return closed_sides.face_ends(before, cuts, box, blocks, {(rid, side)})[(rid, side)]
 
     def land_at(east, north):
-        return land_samples.sample(fine, box, east, north)
+        return land_samples.sample(before, box, east, north)
 
-    return final(rooms, (answer or {}).get("spaces") or {}, miniatures, (answer or {}).get("rooms") or {}, blocks, box, storeys, face_end,
-                 land_at, settle_sides)
+    out, by, unlevelled = levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at)
+    return out, by, unlevelled, stamp(fine, box, spec, out, by, held)
+
+
+def final(rooms, spec, lifts, blocks, box, storeys, decided, settle_sides):
+    """settle_sides(rooms) first, the last steps that write a side's letter (closed_sides on the stamped land, then the exits rule), then
+    meets() and left_off() of the decided levels on those final letters; the levels stay as decided. Returns (heights.json `spaces` {id:
+    {"level", "meets"}}, what settle_sides returned, the report {"by", "unlevelled", "left_off", "laid"})."""
+    out, by, unlevelled, laid = decided
+    settled = settle_sides(rooms)
+    spaces = {sid: dict(row) for sid, row in out.items()}
+    for sid, ids in meets(spec, rooms, blocks, box, storeys, spaces, by, lifts).items():
+        spaces[sid]["meets"] = ids
+    return spaces, settled, {"by": by, "unlevelled": unlevelled, "laid": laid,
+                             "left_off": left_off(spec, rooms, blocks, box, storeys, spaces, by, lifts)}
+
+
+def storeys_of(map_path):
+    from bake.shared import mapxml
+    return {str(room.id): room.z for room in mapxml.rooms_of(map_path)}
+
+
+def lay(world, map_path, answer, miniatures):
+    """decide() on the world folder `world` as the planes stage leaves its land and floors (after the floor cuts, before the contract records
+    the files): the levels laid into height_fine.bin. Returns what final() takes as `decided`."""
+    import numpy as np
+    from bake.shared import land_samples
+    from bake.planes import mouth_held, walked_surface
+    meta = world.load("world.json")
+    box = meta["box"]
+    rooms = world.load("heights.json")["rooms"]
+    fine = np.array(land_samples.load_fine(world)).astype(np.float32)
+    held = walked_surface.water_surface(world, fine) > fine + 0.05
+    held |= mouth_held.laid_mask(world, fine.shape)
+    for row in rooms.values():
+        if row.get("core") and row.get("inset"):
+            i0, i1, j0, j1 = land_samples.block_of(row)
+            held[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = True
+    decided = decide((answer or {}).get("spaces") or {}, rooms, miniatures, fine, land_samples.load_cuts(world), box, storeys_of(map_path),
+                     held)
+    world.put_fine(fine, meta)
+    world.dump("world.json", meta, indent="\t", ensure_ascii=False)
+    return decided
+
+
+def stage(rooms, answer, decided, world, map_path, settle_sides):
+    """final() on heights.json `rooms` with the map's storeys, after lay() stamped the levels `decided`."""
+    box = world.load("world.json")["box"]
+    return final(rooms, (answer or {}).get("spaces") or {}, (answer or {}).get("rooms") or {}, closed_sides.blocks_of(rooms, box), box,
+                 storeys_of(map_path), decided, settle_sides)

@@ -726,6 +726,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     levelled = folder.load("heights.json")
     room_planes.write_levels(levelled["rooms"], solved["levels"])
     folder.dump("heights.json", levelled)
+    space_levels = room_planes.space_levels(inputs.get("levels"), solved["levels"])
+    footprints_laid = footprint_levels.lay(folder, map_path, inputs.get("levels") or {}, space_levels)
     report["contract"] = contract(pf, folder, keep, say, map_path)
     final = measure("contract")
     lap("contract")
@@ -782,7 +784,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         return closed_sides.stage(rooms, folder, map_path, landform_field.canyon_rooms(land)), side_record.apply_map(rooms, map_path)
 
     hdoc["spaces"], (report["closed_sides"], report["exit_sides"]), report["footprint_levels"] = footprint_levels.stage(
-        hdoc["rooms"], inputs.get("levels") or {}, room_planes.space_levels(inputs.get("levels"), solved["levels"]), folder, map_path, settle_sides)
+        hdoc["rooms"], inputs.get("levels") or {}, footprints_laid, folder, map_path, settle_sides)
     report["opened_sides"] = side_record.opened_since(was_closed, hdoc["rooms"])
     report["arches"] = arch_verdicts(hdoc, folder.load("water.json"))
     folder.dump("heights.json", hdoc)

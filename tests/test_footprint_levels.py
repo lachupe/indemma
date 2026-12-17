@@ -34,6 +34,7 @@ class World:
 
 
 FOOT = [(0, 1), (1, 1)]
+SOUTH = [(0, -1), (1, -1)]
 
 
 class FootprintLevels(unittest.TestCase):
@@ -120,31 +121,72 @@ class FootprintLevels(unittest.TestCase):
         self.assertEqual(self.meets(w, {"footprint": FOOT, "front": "1"}, lifts={"2": {"space": "x", "lift": 3.0}}), ["1"])
         self.assertEqual(self.meets(w, {"footprint": FOOT, "front": "1"}, lifts={"2": {"space": "x", "lift": 0.0}}), ["1", "2"])
 
-    def test_every_rule_reads_the_letters_the_last_side_step_leaves(self):
+    def decided(self, w, spec, fine=None, held=None, box=BOX):
+        out, by, unlevelled = fl.levels(spec, w.rooms, w.blocks, box, w.storeys, {}, lambda r, s: w.ends.get(r, 0.0), lambda e, n: 0.0)
+        laid = {} if fine is None else fl.stamp(fine, box, spec, out, by, held)
+        return out, by, unlevelled, laid
+
+    def test_each_level_is_decided_once_and_no_later_letter_moves_it(self):
         w = World().room("1", 0, 0, 10.0, end=7.0).room("2", 1, 0, 10.5)
         spec = {"s": {"by": "cells", "display": "portal", "front": "1", "front_at": None, "footprint": FOOT}}
+        decided = self.decided(w, spec)
 
         def shut_the_front(rooms):
             rooms["1"]["sides"] = "CFFF"
             return "closed"
 
-        out, settled, report = fl.final(w.rooms, spec, {}, {}, w.blocks, BOX, w.storeys, lambda r, s: w.ends.get(r, 0.0),
-                                        lambda e, n: 0.0, shut_the_front)
+        out, settled, report = fl.final(w.rooms, spec, {}, w.blocks, BOX, w.storeys, decided, shut_the_front)
         self.assertEqual(settled, "closed")
-        self.assertEqual(report["by"]["s"], "open agree")
-        self.assertEqual(out["s"], {"level": 10.5, "meets": ["2"]})
+        self.assertEqual((report["by"]["s"], out["s"]["level"]), (decided[1]["s"], decided[0]["s"]["level"]))
+        self.assertEqual(out["s"]["meets"], ["2"])
 
-    def test_a_front_room_the_last_side_step_shuts_all_round_takes_its_face(self):
-        w = World().room("1", 0, 0, 10.0, end=7.0)
+    def test_the_stamp_lays_the_level_under_the_footprint_and_leaves_the_held_land(self):
+        import numpy as np
+        box = BOX
+        w = World().room("1", 0, -2, 10.0).room("2", 1, -2, 20.0).room("9", 5, 5, 18.0)
+        spec = {"s": {"by": "cells", "display": "portal", "front": "9", "front_at": None, "footprint": SOUTH},
+                "m": {"by": "cells", "display": "portal", "front": "", "front_at": None, "footprint": [(2, -1)]}}
+        fine = np.zeros((24, 24), np.float32)
+        held = np.zeros(fine.shape, bool)
+        held[8:16, 0:2] = True
+        out, by, _u = fl.levels(spec, w.rooms, w.blocks, box, w.storeys, {"m": 3.0}, lambda r, s: 0.0, lambda e, n: 0.0)
+        laid = fl.stamp(fine, box, spec, out, by, held)
+        level = out["s"]["level"]
+        self.assertTrue((fine[8:16, 2:16] == level).all())
+        self.assertTrue((fine[held] == 0.0).all())
+        self.assertTrue((fine[8:16, 16:24] == 0.0).all() and (fine[:8] == 0.0).all() and (fine[16:] == 0.0).all())
+        self.assertEqual(laid, {"s": 8 * 14})
+
+    def test_letters_measured_on_the_stamped_land_leave_no_footprint_off_for_its_level(self):
+        import numpy as np
+        box = BOX
+        w = World().room("1", 0, -2, 10.0).room("2", 1, -2, 20.0).room("3", 2, -1, 14.0).room("9", 5, 5, 18.0)
+        spec = {"s": {"by": "cells", "display": "portal", "front": "9", "front_at": None, "footprint": SOUTH}}
+        fine = np.zeros((24, 24), np.float32)
+        decided = self.decided(w, spec, fine, np.zeros(fine.shape, bool), box)
+        self.assertTrue(fl.left_off(spec, w.rooms, w.blocks, box, w.storeys, decided[0], decided[1]))
+
+        def measure_the_stamped_land(rooms):
+            for rid, (x, y), side in (("1", (0, -1), 0), ("2", (1, -1), 0), ("3", (1, -1), 3)):
+                land = float(fine[(box["north"] - y) * 8 + 4, (x - box["west"]) * 8 + 4])
+                if abs(rooms[rid]["floor"] - land) > fl.LAND_STEP:
+                    letters = list(rooms[rid]["sides"])
+                    letters[side] = "C"
+                    rooms[rid]["sides"] = "".join(letters)
+
+        out, _settled, report = fl.final(w.rooms, spec, {}, w.blocks, box, w.storeys, decided, measure_the_stamped_land)
+        self.assertEqual(report["left_off"], {})
+        self.assertEqual(out["s"]["level"], decided[0]["s"]["level"])
+        self.assertEqual(out["s"]["meets"], ["2"])
+
+    def test_left_off_reads_every_rule_but_a_miniatures(self):
+        w = World().room("1", 0, 0, 10.0, end=0.0).room("2", 1, 0, 20.0)
         spec = {"s": {"by": "cells", "display": "portal", "front": "1", "front_at": None, "footprint": FOOT}}
-
-        def shut_the_front(rooms):
-            rooms["1"]["sides"] = "CFFF"
-
-        out, _settled, report = fl.final(w.rooms, spec, {}, {}, w.blocks, BOX, w.storeys, lambda r, s: w.ends.get(r, 0.0),
-                                         lambda e, n: 0.0, shut_the_front)
-        self.assertEqual(report["by"]["s"], "face of the front room")
-        self.assertEqual(out["s"], {"level": 17.0, "meets": []})
+        out, by, _u, _l = self.decided(w, spec)
+        self.assertEqual(by["s"], "front open")
+        self.assertEqual(fl.left_off(spec, w.rooms, w.blocks, BOX, w.storeys, out, by), {"s": {"2": (10.0, "F")}})
+        out, by, _u = fl.levels(spec, w.rooms, w.blocks, BOX, w.storeys, {"s": 0.0}, lambda r, s: 0.0, lambda e, n: 0.0)
+        self.assertEqual(fl.left_off(spec, w.rooms, w.blocks, BOX, w.storeys, out, by), {})
 
 
 if __name__ == "__main__":

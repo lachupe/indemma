@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/976-level-once-1217"
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T19:31:47Z"}
 ---
 
 # FIX.976 — Lay a world footprint's level into the land so the side measure sees it
@@ -49,9 +52,40 @@ the level is in the land.
 
 ## Handoff / resume
 
-Updated: 2026-12-07
-Commit: none
-Implemented: none
-Validation: none
-Next action: design the stamp step (where the fine stamp takes a footprint level)
-Blockers / unverified: lands after FIX.971
+Updated: 2026-12-17
+Commit: fix/976-level-once-1217 (option 1)
+Implemented: footprint_levels.decide() decides each level once after the floor cuts and before the contract, stamp() lays it into
+height_fine.bin under the footprint's cells (not the rooms' blocks, the water, the laid mouths); closed_sides and the exits rule then
+measure the stamped land; final() reads their letters for `meets` and `left_off` only (ADR 0423, revising 0288). The second acceptance
+line is on main.
+Validation: tests/test_footprint_levels.py (one decision per footprint; letters measured on the stamped land leave no footprint off;
+the stamp keeps the held land); no bake run
+Next action: bake, then check `footprint_levels.left_off` is empty on the whole map and look at the rooms it listed
+Blockers / unverified: the first acceptance line needs a bake; a footprint's edge toward land no room owns may show a step
+
+## Old bugs check 2026-12-17
+
+The second acceptance line is done: planes_faces_stage.py takes the levels from solve()'s result. The first is still
+real: the current bake's planes_faces.json `footprint_levels.left_off` holds 12 footprints (among them
+a-shabby-stone-well at 21260, 21261 and 21266, entrance-to-the-ruins, in-a-cramped-tunnel at 16353, 16361 and 16439,
+and house-7360 at 7371). No code was started: the recorded design question comes first.
+
+## Question: the order of the footprint level and the side letters
+
+Laid into the land, the level changes the land the letters are measured on, while footprint_levels decides the level
+from the final letters. Options:
+
+1. (recommended) Decide each footprint's level once, from the letters before the stamp; stamp it; then closed_sides
+   measures the stamped land and its letters are final. footprint_levels only reads them for `meets` and `left_off`,
+   and never moves the level again. One pass, no loop; a level differs from today's where the stamped land changes a
+   letter rule 3 used.
+2. Keep "the final letter wins": stamp, measure, decide again, until the levels stop changing. Exact, but it is a loop
+   whose end is not proved, and a bound on it would be a clamp.
+3. No stamp: closed_sides closes a room's side toward a footprint whenever the room stands more than a step off the
+   level. Smallest change, but the player sees a face where today there is a seam and the land itself stays unlaid.
+
+## Decision: option 1 (the Stabilize session, 2026-12-17)
+
+The Stabilize session chose option 1, a technical order and not a visible decision of the user: the level is decided once from the
+letters before the stamp, stamped, and the letters closed_sides measures on the stamped land are final; footprint_levels never moves a
+level after the stamp. One pass, no loop, no clamp. Recorded as ADR 0423 (revises 0288's order).

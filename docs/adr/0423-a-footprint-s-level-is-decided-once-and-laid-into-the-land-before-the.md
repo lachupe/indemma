@@ -1,0 +1,38 @@
+# 0423 — A footprint's level is decided once and laid into the land before the side letters
+Status: accepted
+Date: 2026-12-17   Decided by: the Stabilize session (a technical order; option 1 of FIX.976's order question, not a visible decision of the user)
+Tags: bake, land, spaces   Tickets: FIX.976, FIX.971   Revises: 0288 (the order of the level and the final side letters)
+
+## Evidence
+FIX.976's old bugs check, 2026-12-17: the bake's planes_faces.json `footprint_levels.left_off` held 12 footprints (an open room more
+than a step off the level, a seam with no face), because the land under a footprint was never laid at its level, so closed_sides
+measured the rooms' sides against land the footprint does not stand on.
+
+## Context
+ADR 0288 decided the level after the last side letters. Laying the level into the land makes that circular: the level changes the land
+the letters are measured on. FIX.976 recorded three orders: decide once then stamp (1), loop until the levels stop (2), or close sides
+toward a footprint by the level without a stamp (3).
+
+## Decision
+The planes stage decides each world footprint's level once (bake/planes/footprint_levels.py:decide(), every rule of 0286 and 0288)
+on the side letters, floors and land as they stand after the floor cuts and before the contract, and lays it into height_fine.bin under
+the footprint's cells (stamp()), but the rooms' blocks, the water and the laid cave mouths. closed_sides and the exits rule then measure
+the stamped land; their letters are final. footprint_levels reads those letters only for `meets` and `left_off` (final()) and never
+moves a level. One pass: no loop, no clamp.
+
+## Why
+One decision per footprint; the side rule of the land decides the face or the opening on the land the footprint stands on, so an open
+room more than a step off the level is a defect of the land's own rule, not of the order.
+
+## Consequences
+- 0288's order ("the level reads the final side letters") is replaced; its finding stands: no rule reads a letter after it was
+  decided for the level, since the letters a level reads are those before the stamp and the stamp is what the final letters measure.
+- `left_off` covers every rule's footprint but a miniature's.
+- The game's land under a footprint is the level; a bake is needed before the levels and letters change on the map.
+
+## Alternatives considered
+Option 2 (loop until fixed) has no proved end and a bound would be a clamp; option 3 (close by the level, no stamp) leaves the land
+unlaid and shows a face where the land is flat.
+
+## Sources
+FIX.976; FIX.971; ADR 0286, 0288; bake/planes/footprint_levels.py; bake/planes/planes_faces_stage.py.
