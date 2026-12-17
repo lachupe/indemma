@@ -24,6 +24,8 @@ Fact and owner: the board store's write path, `tools/status_store.py` (append, c
 - Two stores appending to the same day's event file and syncing in either order end with every event line of both, no marker line, no rebase in progress (a union merge for `events/**/*.jsonl` through `.gitattributes`, or the same result by rule).
 - A pull that still conflicts is aborted (`rebase --abort`) and the append reports the failure; the store is left on a branch with no rebase state.
 - `commit()` refuses to commit while a rebase or merge is in progress.
+- A reader that meets a line that is not an event names the file and the line number (not a bare JSONDecodeError);
+  it still fails, nothing is skipped (added at the Coordinator's request, 2026-12-17).
 - A test builds two throwaway stores with a shared bare origin and proves all three (no network, seconds).
 
 ## Validation
@@ -37,8 +39,17 @@ New Python test with temporary git repositories (tests/test_status_store_sync.py
 ## Handoff / resume
 
 Updated: 2026-12-17 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: union merge attribute + abort on conflict + commit refusal, with the two-store test
-Blockers / unverified: whether the board service's own checkout needs `git config merge.union` set (a builtin driver: `merge=union` needs no config)
+Commit: branch fix/1223-store-union-1217
+Implemented: `tools/status_store.py` has one `pull()` (sync and status_wake's pull_if_stale both use it): it writes
+`events/**/*.jsonl merge=union` into the checkout's own `.git/info/attributes` (builtin driver, no config, no commit;
+every existing checkout gets it at its next sync), aborts a stale rebase/merge left by a killed run, pulls with
+--rebase, and if anything is still in progress or unmerged it runs `rebase --abort` and sync returns False with the
+reason. `append()`, `put_machine()` and `commit()` raise `Unsettled` while a rebase/merge/cherry-pick is in progress or
+paths are unmerged, before any line is written. `read_events()` raises `BadEvent` ("<file>:<line>: not an event line").
+Validation: tests/test_status_store.py: two clones writing one machine's day file, synced in either order, both end with
+every line, no marker, no rebase state, on main; a snapshot conflict (machines/<m>.json) is undone and reported with
+HEAD unchanged; append/commit/put_machine refuse mid-rebase and sync then settles it; a marker line is named by file
+and line. Without union_merge the two order tests fail; without the refusal the mid-rebase test fails.
+Next action: land
+Blockers / unverified: a conflict on machines/<machine>.json (two checkouts using one machine name) is undone and
+reported on every sync, never merged: such a store needs its own machine name (INDEMMA_MACHINE).

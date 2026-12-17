@@ -92,7 +92,7 @@ def pull_if_stale(store: Path, seconds: float = PULL_SECONDS) -> None:
         if stamp.is_file() and time.time() - stamp.stat().st_mtime < seconds:
             return
         stamp.touch()
-        status_store.git(store, "pull", "-q", "--rebase", "origin", "main", timeout=60)
+        status_store.pull(store)
 
 
 def unread_now(store: Path) -> list[dict]:
