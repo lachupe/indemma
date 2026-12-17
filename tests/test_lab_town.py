@@ -621,6 +621,26 @@ class Castle(unittest.TestCase):
                       "a gate without its portcullis socket"):
             self.assertIn(words, found)
 
+    def test_a_parapet_off_its_wall_or_a_missing_corner_merlon_is_refused_on_every_top_edge(self):
+        for key, run in (("keep", "keep-00|keep-tw"), ("curtain", "curtain-wall|curtain-tw")):
+            doc = plan.build(town.fixtures()[key], 90)
+            parapet = next(p for p in doc["placements"] if p["key"] == f"battlement/{run}/parapet")
+            parapet["size"][1] -= 0.45
+            parapet["local"]["origin"][1] += 0.225
+            corner = next(p for p in doc["placements"] if p["key"].startswith("battlement/vertex/"))
+            doc["placements"].remove(corner)
+            found = " ".join(checks.battlement_faults(doc))
+            self.assertIn(f"{run}: the parapet starts at", found)
+            self.assertIn(f"{corner['key'].removeprefix('battlement/')}: an outer corner without its merlon", found)
+
+    def test_towers_that_cannot_stand_are_refused(self):
+        f = town.fixtures()["keep"]
+        cases = {"tower_not_a_top_room": replace(f, towers=("under-00",)),
+                 "round_tower_off_a_corner": replace(f, round_towers=((P.q(32), P.q(16)),)),
+                 "towers_without_battlements": replace(f, roof="x", rooms=tuple(replace(r, levels=1) for r in f.rooms))}
+        for code, fixture in cases.items():
+            self.assertIn(code, {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}, code)
+
     def test_the_models_stand_on_named_sockets(self):
         doc = plan.build(town.fixtures()["keep"], 0)
         purposes = {s["purpose"] for s in doc["sockets"]}

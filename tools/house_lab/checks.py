@@ -308,36 +308,65 @@ def column_faults(doc: dict) -> list[str]:
 def battlement_faults(doc: dict) -> list[str]:
     out = []
     level, storey, slab = doc["inputs"]["level"], doc["inputs"]["storey"], float(P.JOIST_ZONE)
-    rooms = [r for r in doc["rooms"] if not r["decorative"]]
+    breast, high = float(P.BREAST), float(P.MERLON_HIGH)
+    rooms = {r["key"]: r for r in doc["rooms"]}
 
-    def covers(r, o) -> bool:
-        return r["rect"][0] < o["rect"][2] and o["rect"][0] < r["rect"][2] and r["rect"][1] < o["rect"][3] and o["rect"][1] < r["rect"][3]
+    def walk_y(r: dict) -> float:
+        return (r["storey"] + r["levels"] - 1) * level + storey + slab
 
-    top = [r for r in rooms if not any(o["storey"] == r["storey"] + r["levels"] and covers(r, o) for o in rooms)]
-    walks = [(p["key"], _local_box(p)) for p in doc["placements"] if p["part"] == "roof_walk"]
-    inset = float(P.CORNER)
-    for r in top:
-        y = r["storey"] * level + (r["levels"] - 1) * level + storey + slab
-        x0, z0, x1, z1 = r["rect"]
-        for x in (x0 + inset, (x0 + x1) / 2, x1 - inset):
-            for z in (z0 + inset, (z0 + z1) / 2, z1 - inset):
-                over = [k for k, b in walks if b is not None and b[0][0] - GRID <= x <= b[1][0] + GRID
-                        and b[0][2] - GRID <= z <= b[1][2] + GRID and abs(b[1][1] - y) < GRID]
-                if not over:
-                    out.append(f"({x:g}, {z:g}) on {r['key']} has no walk at {y:g}")
-    keyed = {p["key"]: _local_box(p) for p in doc["placements"]}
-    top_keys = {r["key"] for r in top}
-    for run in doc["runs"]:
-        if run["kind"] != "exterior" or not any(k in top_keys for k in run["rooms"]):
+    def tallest(keys) -> dict:
+        return max((rooms[k] for k in keys if k), key=lambda r: r["levels"])
+
+    boxes = {p["key"]: _local_box(p) for p in doc["placements"]}
+    walks = [b for k, b in boxes.items() if k.startswith("walk/") and b is not None]
+    risers = [b for p in doc["placements"] if p["layer"] == "walls" and p["role"] in SOLID_ROLES
+              for b in [boxes[p["key"]]] if b is not None]
+    for r in rooms.values():
+        if not r["top"] or r["decorative"]:
             continue
-        parapet = keyed.get(f"battlement/{run['key']}/parapet")
+        y = walk_y(r)
+        x0, z0, x1, z1 = r["rect"]
+        x = x0 + 0.5
+        while x < x1:
+            z = z0 + 0.5
+            while z < z1:
+                on = any(b[0][0] - GRID <= x <= b[1][0] + GRID and b[0][2] - GRID <= z <= b[1][2] + GRID
+                         and abs(b[1][1] - y) < GRID for b in walks)
+                held = any(b[0][0] < x < b[1][0] and b[0][2] < z < b[1][2] and b[0][1] < y - slab / 2 < b[1][1] for b in risers)
+                if not on and not held:
+                    out.append(f"({x:g}, {z:g}) on {r['key']} has no walk at {y:g}")
+                z += 1.0
+            x += 1.0
+    for run in doc["runs"]:
+        keys = [k for k in run["rooms"] if k]
+        if not keys:
+            continue
+        tall = tallest(keys)
+        if not tall["top"] or not (run["kind"] == "exterior" or any(rooms[k]["levels"] < tall["levels"] for k in keys)):
+            continue
+        parapet = boxes.get(f"battlement/{run['key']}/parapet")
         if parapet is None:
             out.append(f"{run['key']}: a top edge without a parapet")
             continue
-        merlons = [b for k, b in keyed.items() if k.startswith(f"battlement/{run['key']}/merlon-")]
+        if abs(parapet[0][1] - run["top"]) > GRID:
+            out.append(f"{run['key']}: the parapet starts at {parapet[0][1]:g}, not on its wall at {run['top']:g}")
+        if abs(parapet[1][1] - (walk_y(tall) + breast)) > GRID:
+            out.append(f"{run['key']}: the parapet is not breast high over the walk")
+        merlons = [b for k, b in boxes.items() if k.startswith(f"battlement/{run['key']}/merlon-")]
         if not merlons:
             out.append(f"{run['key']}: a parapet without merlons")
-        out += [f"{run['key']}: a merlon off its parapet" for b in merlons if abs(b[0][1] - parapet[1][1]) > GRID]
+        for b in merlons:
+            inside = all(parapet[0][i] - GRID <= b[0][i] and b[1][i] <= parapet[1][i] + GRID for i in (0, 2))
+            if not inside or abs(b[0][1] - parapet[1][1]) > GRID:
+                out.append(f"{run['key']}: a merlon off its parapet")
+    for v in doc["vertices"]:
+        if not v["outer"] or not v["rooms"] or v["box"] is None or not tallest(v["rooms"])["top"]:
+            continue
+        cap = boxes.get(f"battlement/{v['key']}")
+        if cap is None:
+            out.append(f"{v['key']}: an outer corner without its merlon")
+        elif abs(cap[1][1] - (walk_y(tallest(v["rooms"])) + breast + high)) > GRID:
+            out.append(f"{v['key']}: the corner merlon does not reach the merlons' height")
     sockets = {s["key"] for s in doc["sockets"]}
     for d in doc["doors"]:
         if d["part"] == "gate_arch" and f"gate/{d['key']}/portcullis" not in sockets:

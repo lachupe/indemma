@@ -371,7 +371,7 @@ def _column(b: Builder, v: Vertex, source: dict, box: tuple[float, float, float,
 def _vertex_row(b: Builder, v: Vertex) -> dict:
     base = v.storey * float(P.LEVEL)
     return {"key": v.key, "kind": v.kind, "storey": v.storey, "at": b.world(float(v.at[0]), base, float(v.at[1])),
-            "rooms": [k for k in v.rooms if k], "part": v.part,
+            "rooms": [k for k in v.rooms if k], "outer": "" in v.rooms, "part": v.part,
             "box": [float(c) for c in v.box] if v.box is not None else None,
             "legs": [{"axis": axis, "box": [float(c) for c in leg]} for axis, leg in v.legs]}
 
@@ -599,9 +599,28 @@ def _ceilings(b: Builder, rooms: list[Room], risers: list) -> None:
 BATTLEMENTS = "battlements"
 
 
+def top_rooms(rooms: list[Room]) -> set[str]:
+    return {r.key for r in rooms if not _over_it(r, rooms)}
+
+
+def battlement_wrong(fixture: Fixture, rooms: list[Room], table: dict) -> list[Diagnostic]:
+    out = []
+    if fixture.roof != BATTLEMENTS and (fixture.towers or fixture.round_towers):
+        out.append(Diagnostic("towers_without_battlements", fixture.key, P.q(0), P.q(0), "roof",
+                              "towers and round towers stand only on a battlemented building"))
+    tops = top_rooms(rooms)
+    out += [Diagnostic("tower_not_a_top_room", key, P.q(0), P.q(0), "roof", f"tower {key} is not a top room of this building")
+            for key in fixture.towers if key not in tops]
+    corners = {v.at for v in table.values() if v.storey == 0 and v.kind == "outside" and "" in v.rooms}
+    out += [Diagnostic("round_tower_off_a_corner", f"{float(x):g},{float(z):g}", x, x, "roof",
+                       f"the round tower at {float(x):g},{float(z):g} stands on no outer corner")
+            for x, z in fixture.round_towers if (x, z) not in corners]
+    return out
+
+
 def _battlements(b: Builder, rooms: list[Room], lines: list[Line], table: dict, door_rows: list[dict]) -> None:
     by_key = {r.key: r for r in rooms}
-    top_rooms = {r.key for r in rooms if not _over_it(r, rooms)}
+    tops = top_rooms(rooms)
     slab, depth = float(P.JOIST_ZONE), float(P.WALL_DEPTH)
     breast, merlon, crenel, high = (float(v) for v in (P.BREAST, P.MERLON, P.CRENEL, P.MERLON_HIGH))
 
@@ -614,7 +633,7 @@ def _battlements(b: Builder, rooms: list[Room], lines: list[Line], table: dict, 
         if v.box is None or "" not in v.rooms or not keys:
             continue
         tall = max((by_key[k] for k in keys), key=lambda r: r.levels)
-        if tall.key not in top_rooms:
+        if tall.key not in tops:
             continue
         x0, z0, x1, z1 = (float(c) for c in v.box)
         y0, y1 = v.storey * float(P.LEVEL) + b.clear_top(keys), walk_top(keys) + breast + high
@@ -626,13 +645,13 @@ def _battlements(b: Builder, rooms: list[Room], lines: list[Line], table: dict, 
             continue
         tall = max((by_key[k] for k in keys), key=lambda r: r.levels)
         lower = [by_key[k] for k in keys if by_key[k].levels < tall.levels]
-        if tall.key not in top_rooms or not (line.kind == "exterior" or lower):
+        if tall.key not in tops or not (line.kind == "exterior" or lower):
             continue
         t0, t1 = float(line.ends[0].margin), float(line.length - line.ends[1].margin)
         y = walk_top(keys)
-        source = {"rule": "parapet on the top edge", "run": line.name, "room": tall.key}
+        source = {"rule": "parapet: the top edge's wall carried up", "run": line.name, "room": tall.key}
         b.box_on_run(line, f"battlement/{line.name}/parapet", "parapet", "solid", "walls", source, t0, t1, -depth, 0.0,
-                     y, y + breast, storey=line.storey)
+                     line.storey * float(P.LEVEL) + b.clear_top(line.rooms), y + breast, storey=line.storey)
         count = max(1, int((t1 - t0 + crenel) // (merlon + crenel)))
         gap = (t1 - t0 - count * merlon) / (count + 1)
         for i in range(count):
@@ -650,13 +669,13 @@ def _battlements(b: Builder, rooms: list[Room], lines: list[Line], table: dict, 
                           "at": b.world(x, row["base"] + row["head"], z), "size": [row["clear"][1] - row["clear"][0], row["head"]],
                           "yaw": (line.yaw + b.heading) % 360})
         keys = [k for k in line.rooms if k]
-        if any(k in top_rooms for k in keys):
+        if any(k in tops for k in keys):
             b.sockets.append({"key": f"gate/{row['key']}/machicolation", "purpose": "machicolation over the gate (model)",
                               "door": row["key"], "at": b.world(x, walk_top(keys) + breast, z),
                               "size": [row["clear"][1] - row["clear"][0] + 2 * merlon, depth], "yaw": (line.yaw + b.heading) % 360})
     risers = _risers(b)
     for key, storey, members in hall_blocks(rooms):
-        if any(m.key not in top_rooms for m in members):
+        if any(m.key not in tops for m in members):
             continue
         x0, z0, x1, z1 = (float(v) for v in hall_rect(members))
         base = storey * float(P.LEVEL) + b.clear_top([m.key for m in members])
@@ -831,7 +850,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
     b = Builder(fixture, heading, dict(variants or {}), detail, floor)
     lines, wrong, table = lone_or_rooms(fixture)
     fits = _fits(lines, fixture.family)
-    wrong = wrong + hall_wrong(rooms, list(fixture.shared))
+    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + battlement_wrong(fixture, rooms, table)
     if fixture.roof and fixture.roof != BATTLEMENTS:
         wrong += [Diagnostic("tall_room_under_a_roof", r.key, r.x0, r.x1, "hall", f"{r.key} is {r.levels} storeys tall under a "
                              "roof the roof builder does not raise") for r in rooms if r.levels > 1]
@@ -888,6 +907,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         _porch(b, by_name, fits)
         _detail(b, by_name)
     b.markers.append({"key": "pivot", "kind": "pivot", "at": b.world(float(fixture.pivot[0]), 0.0, float(fixture.pivot[1]))})
+    tops = top_rooms(rooms)
     doc = {
         "schema": SCHEMA, "fixture": fixture.key, "about": fixture.about, "heading": b.heading,
         "variants": dict(sorted(b.variants.items())), "detail": detail, "door_state": door_state,
@@ -895,7 +915,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                    "wall_depth": float(P.WALL_DEPTH), "corner": float(P.CORNER), "folk": P.FOLK["folk"],
                    "floor": floor, "stone_to": float(fixture.stone_to), "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": P.ROOF_STAND_IN.row()}},
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,
-                   "decorative": r.decorative, "hall": r.hall, "levels": r.levels,
+                   "decorative": r.decorative, "hall": r.hall, "levels": r.levels, "top": r.key in tops,
                    "columns": r.columns} for r in rooms],
         "holes": [[float(v) for v in h] for h in fixture.holes],
         "runs": run_rows, "vertices": [_vertex_row(b, v) for _, v in sorted(table.items())], "doors": door_rows, "climbs": climb_rows, "roof": roof.rows() if roof else None,
