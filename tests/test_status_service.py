@@ -41,6 +41,15 @@ class Service(unittest.TestCase):
             checked = subprocess.run(["systemd-analyze", "--user", "verify", str(unit)], capture_output=True, text=True)
             self.assertEqual(checked.returncode, 0, checked.stderr)
 
+    def test_refresh_settles_the_store_before_writing_the_snapshot(self):
+        order = []
+        with mock.patch.object(status_service.status_store, "sync", side_effect=lambda: order.append("sync") or (True, "")), \
+                mock.patch.object(status_service.status_store, "put_machine", side_effect=lambda *a, **k: order.append("put")), \
+                mock.patch.object(status_service.status_store, "git", return_value=mock.Mock(returncode=1)), \
+                mock.patch.object(status_service, "publish"):
+            status_service.refresh({}, lambda: {"machine": "test"})
+        self.assertEqual(order, ["sync", "put"])
+
     def test_sync_failure_preserves_a_readable_snapshot_and_reports_degraded(self):
         with mock.patch.object(status_service.status_store, "put_machine") as put, \
                 mock.patch.object(status_service.status_store, "sync", return_value=(False, "offline")), \
