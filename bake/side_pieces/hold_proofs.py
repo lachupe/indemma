@@ -9,7 +9,7 @@ HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twi
                "open": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
                "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY,
                "bridge": SPANS, "miniature": DRAWER, "hand_unlaid": HAND}
-HOLD_TICKETS = {"hand_unlaid": "FIX.843"}
+HOLD_TICKETS = {"hand_unlaid": "FIX.1228"}
 OPEN_HELD = "open"
 ROOM_DRAWN = ("sea_cliff",)
 

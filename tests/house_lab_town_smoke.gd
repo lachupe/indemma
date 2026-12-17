@@ -36,6 +36,64 @@ func _interiors(lab: Node3D, key: String) -> void:
 	check(_lined(node) == lined, "%s: the section closes again" % key)
 
 
+func _counts(lab: Node3D) -> Dictionary:
+	var out: Dictionary = {}
+	for key: String in lab.get("keys"):
+		out[key] = (lab.get("houses")[key] as Node3D).get_child_count()
+	return out
+
+
+func _details(lab: Node3D, houses: Array) -> void:
+	lab.call("set_detail", "near")
+	var near: Dictionary = _counts(lab)
+	lab.call("set_detail", "far")
+	var far: Dictionary = _counts(lab)
+	for entry: Variant in houses:
+		var h: Dictionary = entry as Dictionary
+		var key: String = str(h["key"])
+		var node: Node3D = lab.get("houses")[key]
+		if str(h["role"]) == "placeholder":
+			check(int(far[key]) == int(near[key]), "%s stays one silhouette block at distance" % key)
+		else:
+			check(int(far[key]) > 0 and int(far[key]) * 10 <= int(near[key]), "%s draws its far model, %d of %d pieces" % [key, far[key], near[key]])
+		var whole: AABB = Draw.silhouette(h)
+		var body: AABB = Draw.body_box(node)
+		check(whole.grow(1.0).encloses(body), "%s: the far model stays inside the house" % key)
+	lab.call("set_detail", "near")
+	check(_counts(lab) == near, "near detail draws every house in full again")
+	lab.call("set_detail", "auto")
+	lab.call("frame_town")
+	lab.set("distance", float(lab.get("far_from")) * 20.0)
+	lab.call("_place_camera")
+	check(_counts(lab) == far, "from far away every house shows its far model")
+	lab.call("select_house", "h11")
+	check(int(_counts(lab)["h11"]) == int(near["h11"]), "close up the house shows in full")
+
+
+func _murals(lab: Node3D, houses: Array) -> void:
+	lab.call("set_detail", "near")
+	var hung: int = 0
+	for entry: Variant in houses:
+		var h: Dictionary = entry as Dictionary
+		var wanted: Dictionary = {}
+		for piece: Variant in h["placements"] as Array:
+			var colour: String = str((piece as Dictionary).get("colour", ""))
+			if colour != "":
+				wanted[Color(colour)] = int(wanted.get(Color(colour), 0)) + 1
+		if wanted.is_empty():
+			continue
+		hung += 1
+		var drawn: Dictionary = {}
+		for child: Node in (lab.get("houses")[str(h["key"])] as Node3D).get_children():
+			var mesh := child as MeshInstance3D
+			if mesh != null and mesh.material_override is StandardMaterial3D:
+				var albedo: Color = (mesh.material_override as StandardMaterial3D).albedo_color
+				if wanted.has(albedo):
+					drawn[albedo] = int(drawn.get(albedo, 0)) + 1
+		check(drawn == wanted, "%s draws every mural panel in its picture's colour: %d of %d colours" % [str(h["key"]), drawn.size(), wanted.size()])
+	check(hung >= 3, "a house, a colonnaded hall and a rock room hang murals: %d" % hung)
+
+
 func run() -> void:
 	var path: String = Draw.ensure_dump()
 	var dump: Dictionary = Draw.load_dump(path)
@@ -44,6 +102,7 @@ func run() -> void:
 	lab.set("dump_path", path)
 	root.add_child(lab)
 	await process_frame
+	lab.call("set_detail", "near")
 	var houses: Array = dump["houses"] as Array
 	check(lab.get("houses").size() == houses.size(), "every dumped house became a node: %d of %d" % [lab.get("houses").size(), houses.size()])
 	for entry: Variant in houses:
@@ -89,4 +148,6 @@ func run() -> void:
 	check(lab.get("selected") == chosen, "the list jumps to a house")
 	for inside: String in ["h15", "dwarf-hall"]:
 		_interiors(lab, inside)
+	_murals(lab, houses)
+	_details(lab, houses)
 	end_test()
