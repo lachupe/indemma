@@ -58,5 +58,10 @@ Checked on main 98c7caa8ee's shipped world:
   climb named in the words stays that kind) does not bind this way: its words name a path, which the wanted ramp honours.
 Not done anywhere on main: no rule turns a long way between two floors (over about 8 units) into a ramp or switchback over three
 or more cells with the land eased to it, and relief_land's fins are not kept off such a way's cells. That is a new stage across
-the way bake (bake/ways), the land (relief/landform) and the faces, a rule for all long ways (FEAT.272's class), not one pair:
-a design for FEAT.272 first (how many cells, which side the ramp takes, what the land gives up), then one branch and one bake.
+the way bake (bake/ways), the land (relief/landform) and the faces, a rule for all long ways, not one pair.
+The rule already has an owner and a plan, so no new FEAT.272 design: FEAT.186 (open) is "a horizontal exit that climbs or
+drops several storeys ... draw it as a switchback or ladder trail" as a rule by steepness and words (trail, path, stairs,
+ladder, ledge), and docs/tasks/mountains/WAYS-VARIETY.md's "switchback path" row ("steps steeper than ~0.7 on a long
+run | procedural: reuse the ledge lane planner (`ledge_course`)") names how: extend bake/ways/ledge_course.py's
+ledge_course() for such a way. 8551-8563 is one case of FEAT.186's rule; this ticket stays open as its check (a picture
+of 8551 looking south shows a path down, not one tall ladder), and is fixed when FEAT.186 is built.
