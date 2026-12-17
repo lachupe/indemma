@@ -31,6 +31,8 @@ func bind(source: SoundSettings) -> void:
 	tick(SoundSettings.MUSIC_ON, "Music", "Each area's own music")
 	slider(SoundSettings.MUSIC, "Music volume")
 	slider(SoundSettings.MUSIC_FADE, "Music fade", "Seconds one area's music takes to turn into the next", 1.0)
+	choice(SoundSettings.MUSIC_SOURCE, "Music played", ["The game's", "Mine first", "None"],
+		"Mine first: a track in the sounds folder's music.zone folder named after an area plays there, music.default where the game has none")
 	section("Ambience")
 	tick(SoundSettings.AMBIENCE_ON, "Ambience", "The sound of the land and the room")
 	slider(SoundSettings.AMBIENCE, "Ambience volume")
@@ -43,6 +45,12 @@ func bind(source: SoundSettings) -> void:
 	tick(SoundSettings.UI_ON, "Interface sounds", "Clicks, windows opening and closing, pages and alerts")
 	choice(SoundSettings.TELL, "Tell sound", ["When idle", "Always", "Never"],
 		"A ping when a player tells you something; idle is a minute with no key or click, or the window in the background")
+	section("My sounds")
+	button("Open my sounds folder", "Sounds folder",
+		"A file there named after a sound id (#audio {list}) plays instead of the game's; ogg, mp3 or wav; #audio {reload} reads the folder again",
+		func() -> void: OS.shell_open(PlayerSounds.make_folder()))
+	choice(SoundSettings.OWN_BUS, "New sounds", ["Effects", "Notifications"],
+		"Which volume a file with a new name plays on; #audio {play} {name} plays it")
 	settings.changed.connect(func(_key: StringName) -> void: refresh())
 	refresh()
 
@@ -95,6 +103,15 @@ func choice(key: StringName, words: String, labels: PackedStringArray, note: Str
 	pick.item_selected.connect(func(at: int) -> void: settings.set_value(key, SoundSettings.choices_of(key)[at]))
 	add_child(SettingsWindow.row(words, pick, note))
 	choices[key] = pick
+
+func button(words: String, label: String, note: String, pressed: Callable) -> void:
+	var press := Button.new()
+	press.name = "OpenSounds"
+	press.text = words
+	press.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(press)
+	press.pressed.connect(pressed)
+	add_child(SettingsWindow.row(label, press, note))
 
 func refresh() -> void:
 	if settings == null:

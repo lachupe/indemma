@@ -6,6 +6,9 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Sound"
+stage: "gate"
+branch: "feat/player-sounds-1217"
+assignment: {"session": "c67ccd5f-3872-563f-9b98-3787ef7966cf", "machine": "archalpha", "started": "2026-12-17T20:55:23Z"}
 ---
 
 # FEAT.544 — Player sounds and music: a sounds folder that overrides catalogue sounds by name and adds the player's own
@@ -50,9 +53,15 @@ answer to the user; Fable may review before the build.
 
 ## Handoff / resume
 
-Updated: 2026-12-06 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: after FEAT.532
-Blockers / unverified: none
+Updated: 2026-12-17 CET
+Commit: branch feat/player-sounds-1217
+Implemented: all five parts. Override by name in `SoundCatalogue.resolve` (fact `sound.file`), `PlayerSounds` reads
+`user://sounds`; one shared catalogue on `SoundEngine.catalogue()`; ogg/mp3/wav read off the main thread in
+`SoundEngine.read_audio` (the MP3-only read in `LoopVoices` removed), an unreadable file warned once and the game's
+plays; `#audio {reload}`, `#audio {list}` marks "your file"; Settings › Sound & Alerts: "Music played" (the game's,
+mine first, none), "New sounds" bus (effects, notify) and "Open my sounds folder". The bus is a Settings row only, no
+sidecar file.
+Validation: tests/player_sounds_smoke.gd on a made folder; audio, music, point, bed, settings and mix smokes pass.
+Next action: the user's try with a file of their own (pt.forge.ogg at the forge).
+Blockers / unverified: the first play of an unreadable file is silent (the next one plays the game's); two zones that
+both fall to music.default restart it at the zone change; mp3 player files are untested (no mp3 in the checkout).

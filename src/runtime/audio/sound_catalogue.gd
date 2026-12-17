@@ -6,6 +6,7 @@ const FILES: String = "res://assets/sounds"
 const NIGHT: String = ".night"
 const ON: String = "on"
 const PART: String = "."
+const YOURS: String = "yours"
 
 class Recording:
 	enum Kind { ZONE, SILENT, MISSING, FILE }
@@ -13,10 +14,12 @@ class Recording:
 	var kind: Kind = Kind.SILENT
 	var id: String = ""
 	var path: String = ""
+	var own: bool = false
 
 var sounds: Dictionary = {}
 var folder: String = FILES
 var heard: Dictionary[String, String] = {}
+var own: PlayerSounds = PlayerSounds.new()
 
 func _init(made: Dictionary = {}, files_folder: String = FILES) -> void:
 	sounds = made
@@ -28,6 +31,20 @@ func _init(made: Dictionary = {}, files_folder: String = FILES) -> void:
 static func shipped() -> SoundCatalogue:
 	var data: Variant = JsonFile.fixed(PATH)
 	return SoundCatalogue.new(TypedRead.dict(TypedRead.dict_of(data), "sounds"))
+
+func take_own(found: PlayerSounds, bus: String) -> void:
+	for id: String in sounds.keys():
+		if yours(id):
+			sounds.erase(id)
+	own = found
+	for id: String in found.new_ids(self):
+		sounds[id] = {"status": YOURS, "files": [], "bus": bus, YOURS: true}
+
+func yours(id: String) -> bool:
+	return TypedRead.flag(entry(id), YOURS)
+
+func own_file(id: String) -> bool:
+	return own.has(id)
 
 func has(id: String) -> bool:
 	return sounds.has(id)
@@ -52,6 +69,13 @@ func resolve(id: String, available: Callable = Callable(), rng: RandomNumberGene
 			break
 		if at != id and not same_kind(id, at):
 			break
+		var mine: String = own.path_of(at)
+		if not mine.is_empty() and (not available.is_valid() or available.call(mine)):
+			result.kind = Recording.Kind.FILE
+			result.path = mine
+			result.id = at
+			result.own = true
+			return result
 		var takes: PackedStringArray = files(at)
 		var first: int = rng.randi_range(0, takes.size() - 1) if rng != null and takes.size() > 1 else 0
 		for offset: int in takes.size():
@@ -81,11 +105,15 @@ func same_kind(id: String, other: String) -> bool:
 	return looped(id) == looped(other) and emitter_of(id) == emitter_of(other)
 
 func path_of(id: String) -> String:
+	if own.has(id):
+		return own.path_of(id)
 	var held: PackedStringArray = files(id)
 	return folder.path_join(held[0]) if not held.is_empty() else ""
 
 func paths_of(id: String) -> PackedStringArray:
 	var out: PackedStringArray = []
+	if own.has(id):
+		out.append(own.path_of(id))
 	for held: String in files(id):
 		out.append(folder.path_join(held))
 	return out

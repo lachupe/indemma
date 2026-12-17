@@ -8549,6 +8549,53 @@
    "state": "settled"
   },
   {
+   "id": "sound.file",
+   "sees": "which file a sound id plays: the player's file in the sounds folder named after the id, then the game's takes, then the compatible fallback chain; a player's file whose id the catalogue lacks is a new id on the bus the player picked; placement, bus, reach and budgets stay the catalogue's; a player's file is read off the main thread by kind (ogg, mp3, wav), one that will not read is warned once and the game's file plays until the folder is read again",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/sound_catalogue.gd:resolve",
+   "record": "user://sounds (PlayerSounds), data/audio/sound_catalogue.json",
+   "readers": [
+    "src/runtime/audio/sound_engine.gd",
+    "src/runtime/audio/bed_player.gd",
+    "src/runtime/audio/point_sounds.gd",
+    "src/runtime/audio/shot_voices.gd",
+    "src/runtime/audio/command_voices.gd",
+    "src/runtime/app/audio_command.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "load_from_file\\(",
+     "paths": [
+      "src/runtime/audio/*.gd"
+     ],
+     "allow": [
+      "src/runtime/audio/sound_engine.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.544"
+    },
+    {
+     "pattern": "SoundCatalogue\\.shipped\\(",
+     "paths": [
+      "src/runtime/audio/*.gd"
+     ],
+     "allow": [
+      "src/runtime/audio/sound_engine.gd",
+      "src/runtime/audio/sound_catalogue.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.544"
+    }
+   ],
+   "guards": [
+    "tests/player_sounds_smoke.gd"
+   ],
+   "drawn_check": "tests/player_sounds_smoke.gd (on a made folder under the dummy driver: the player's file comes before the game's and the fallback, a new id plays on the chosen bus, an unreadable file is warned once and the game's file plays, reload reads the folder again)",
+   "ticket": "FEAT.544",
+   "state": "settled"
+  },
+  {
    "id": "sound.command",
    "sees": "what the player's #audio command does, typed, on a key or a button, or in an #action body: play a catalogue id once or looped (up to 4 one-shots and 4 loops from commands, including pending loads) on the catalogue's bus, 2d at the listener, an id with no file through its fallback; stop one id or all; list the ids with what each is, its status and whether it has a file; set a bus's volume (master, music, ambience, effects, notify; 0-100) and mute or unmute all, the music or the ambience through SoundSettings, so the strip and Settings > Sound show it at once; an unknown id, bus or subcommand answered with a message; nothing plays in an agent's or a test's silent run; the command's sounds stop when the link ends",
    "stage": "game runtime",

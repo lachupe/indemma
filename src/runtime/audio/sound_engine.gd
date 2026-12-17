@@ -42,9 +42,17 @@ class Request:
 		if callback.is_valid():
 			callback.call(stream)
 
+class FileRead:
+	var ticket: Request
+	var task: int = -1
+	var stream: AudioStream = null
+
 var failed_ids: Dictionary[String, bool] = {}
 var failed_paths: Dictionary[String, bool] = {}
 var settings: SoundSettings
+var sounds: SoundCatalogue = null
+var own_folder: String = ""
+var reads: Array[FileRead] = []
 var silent: bool = false
 var listener: AudioListener3D = null
 var music: MusicPlayer = null
@@ -70,13 +78,47 @@ func _init(made: SoundSettings = null, quiet: bool = false) -> void:
 	name = "SoundEngine"
 	settings = made if made != null else SoundSettings.new()
 	silent = quiet or quiet_asked() or not (settings.persist or loud_asked())
-	settings.changed.connect(func(_key: StringName) -> void: apply())
+	own_folder = PlayerSounds.FOLDER if settings.persist else ""
+	settings.changed.connect(settled)
+
+func settled(key: StringName) -> void:
+	if key == SoundSettings.MUSIC_SOURCE and music != null:
+		music.track.renew()
+		music.track.fade.want(music.wanted(music.room))
+	elif key == SoundSettings.OWN_BUS and sounds != null:
+		sounds.take_own(sounds.own, own_bus())
+	apply()
 
 static func quiet_asked() -> bool:
 	return OS.get_environment(QUIET_ENV) == "0" or QUIET_ARG in OS.get_cmdline_user_args()
 
 static func loud_asked() -> bool:
 	return LOUD_ARG in OS.get_cmdline_user_args()
+
+func catalogue() -> SoundCatalogue:
+	if sounds == null:
+		sounds = SoundCatalogue.shipped()
+		sounds.take_own(PlayerSounds.new(own_folder), own_bus())
+	return sounds
+
+func own_bus() -> String:
+	return SoundSettings.OWN_BUSES.get(settings.choice(SoundSettings.OWN_BUS), SoundSettings.OWN_BUSES[SoundSettings.OWN_EFFECTS])
+
+func reload() -> int:
+	for path: String in failed_paths.keys():
+		if not path.begins_with("res://"):
+			failed_paths.erase(path)
+	catalogue().take_own(PlayerSounds.new(own_folder), own_bus())
+	if shots != null:
+		shots.stop_all()
+		shots.asked.clear()
+	if music != null:
+		music.track.renew()
+	if beds != null:
+		beds.renew()
+	if points != null:
+		points.renew()
+	return sounds.own.files.size()
 
 func bind_contexts(contexts: Contexts) -> void:
 	_body = contexts.body
@@ -135,6 +177,11 @@ func request(id: String, path: String, callback: Callable = Callable()) -> Reque
 	return Request.new(path, callback, report_failure.bind(id))
 
 func report_failure(path: String, id: String) -> void:
+	if not path.is_empty() and not path.begins_with("res://"):
+		if not failed_paths.has(path):
+			failed_paths[path] = true
+			push_warning("Audio: unreadable %s (%s)" % [path.get_file(), id])
+		return
 	if path.begins_with("res://") and ResourceLoader.exists(path):
 		failed_paths[path] = true
 	if not failed_ids.has(id):
@@ -142,7 +189,9 @@ func report_failure(path: String, id: String) -> void:
 		push_warning("Audio: %s (%s)" % [id, path])
 
 func available(path: String) -> bool:
-	return not path.is_empty() and not failed_paths.has(path) and ResourceLoader.exists(path)
+	if path.is_empty() or failed_paths.has(path):
+		return false
+	return ResourceLoader.exists(path) if path.begins_with("res://") else FileAccess.file_exists(path)
 
 func recording(sounds: SoundCatalogue, id: String, rng: RandomNumberGenerator = null) -> SoundCatalogue.Recording:
 	var found := sounds.resolve(id, available, rng)
@@ -154,8 +203,45 @@ func read_audio(ticket: Request) -> void:
 	if not available(ticket.path):
 		ticket.finish(null)
 		return
+	if not ticket.path.begins_with("res://"):
+		var read := FileRead.new()
+		read.ticket = ticket
+		read.task = Workers.start(SoundEngine.read_file.bind(read))
+		reads.append(read)
+		return
 	KitLoad.ask(ticket.path)
 	KitLoad.late(ticket.path, ticket.finish)
+
+static func read_file(read: FileRead) -> void:
+	var path: String = read.ticket.path
+	match path.get_extension().to_lower():
+		"ogg":
+			read.stream = AudioStreamOggVorbis.load_from_file(path)
+		"mp3":
+			read.stream = AudioStreamMP3.load_from_file(path)
+		"wav":
+			read.stream = AudioStreamWAV.load_from_file(path)
+
+func take_reads() -> void:
+	if reads.is_empty():
+		return
+	var out: Array[FileRead] = []
+	for read: FileRead in reads:
+		if not Workers.is_done(read.task):
+			out.append(read)
+			continue
+		Workers.wait(read.task)
+		Workers.forget(read.task)
+		read.ticket.finish(read.stream)
+	reads = out
+
+static func looping(stream: AudioStream, on: bool) -> void:
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = on
+	elif stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = on
+	elif stream is AudioStreamWAV:
+		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD if on else AudioStreamWAV.LOOP_DISABLED
 
 func stream_voice(bus: StringName) -> AudioStreamPlayer:
 	var voice := AudioStreamPlayer.new()
@@ -268,6 +354,7 @@ func tick_touches() -> void:
 
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"audio.sound_engine")
+	take_reads()
 	place_listener()
 	tick_touches()
 	FrameBudget.end(&"audio.sound_engine")

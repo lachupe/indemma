@@ -761,3 +761,4 @@ side_kit_lining_smoke fast
 auto_display_smoke fast
 side_door_frame_smoke fast
 found_run_apart_smoke fast
+player_sounds_smoke fast

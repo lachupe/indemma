@@ -37,7 +37,7 @@ func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalo
 	name = "Beds"
 	engine = owner_engine
 	ports = contexts
-	sounds = catalogue if catalogue != null else SoundCatalogue.shipped()
+	sounds = catalogue if catalogue != null else owner_engine.catalogue()
 	choice = table if table != null else BedChoice.shipped(sounds)
 	places = place_table if place_table != null else PlaceBed.shipped(sounds)
 	stinging = BedStingers.new(sounds)
@@ -51,6 +51,10 @@ func layer(bus: StringName, label: String, gains: Callable = Callable()) -> Loop
 	var voices := LoopVoices.new(engine, bus, label, recording_path, gains if gains.is_valid() else sounds.gain_of)
 	add_child(voices)
 	return voices
+
+func renew() -> void:
+	for layer_voices: LoopVoices in [bed, night, weather, muffled, place]:
+		layer_voices.renew()
 
 func recording_path(id: String) -> String:
 	return sounds.resolve(id, engine.available).path
