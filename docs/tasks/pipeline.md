@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 106 (167 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 104 (165 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -88,7 +88,7 @@ none
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
-## user (106) — waiting for the user's own check
+## user (104) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -181,8 +181,6 @@ none
 - [FIX.1162](../../docs/tasks/backlog/fixes/FIX.1162.md) Sound: Finish failed sound loads and bound command playback (needs-verification, P2) — fix/sound-assets-dec15 — no note
 - [FIX.1163](../../docs/tasks/backlog/fixes/FIX.1163.md) Sound: Keep authored bearings and use consistent room audibility (needs-verification, P2) — fix/sound-space-dec15 — no note
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — no note
-- [MAPEDIT.392](../../docs/tasks/backlog/mapedits/MAPEDIT.392.md) east is small village, needs some proper handling (needs-verification, P2) — no branch — no note
-- [MAPEDIT.452](../../docs/tasks/backlog/mapedits/MAPEDIT.452.md) east is still looking absolutelly impossible to traverse and yet ther… (needs-verification, P2) — no branch — no note
 - [MAPEDIT.877](../../docs/tasks/backlog/mapedits/MAPEDIT.877.md) probably double. The room is completelly covered by trees, which do n… (needs-verification, P2) — no branch — no note
 - [MAPEDIT.890](../../docs/tasks/backlog/mapedits/MAPEDIT.890.md) north needs a huge tree icon (needs-verification, P2) — no branch — no note
 - [MAPEDIT.891](../../docs/tasks/backlog/mapedits/MAPEDIT.891.md) actually a hollow trunk icon (needs-verification, P2) — no branch — no note
