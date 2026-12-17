@@ -1936,6 +1936,135 @@ class RoofFormsAndFoundations(unittest.TestCase):
         self.assertTrue(any(beside.key in f and narrow.key in f for f in found.get("streets", [])), found)
 
 
+class NarrowPlots(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.town = town.build_town()
+        cls.split = cls.town.splits[0]
+        cls.by_key = {h.key: h for h in cls.town.houses}
+        cls.docs = {k: town.built(cls.by_key[k]) for k in cls.split.plots}
+
+    def faults(self, houses=None, docs=None, split=None):
+        houses = houses or {}
+        t = replace(self.town, houses=tuple(houses.get(h.key, h) for h in self.town.houses),
+                    splits=(split or self.split,))
+        return town.split_faults(t, {**self.docs, **(docs or {})} if not houses else docs)
+
+    def fake(self, index=0):
+        return self.by_key[[k for k in self.split.plots if k != self.split.real][index]]
+
+    def real(self):
+        return self.by_key[self.split.real]
+
+    def with_fixture(self, h, **changes):
+        return {h.key: replace(h, fixture=replace(h.fixture, **changes))}
+
+    def test_every_split_in_the_town_passes(self):
+        self.assertTrue(self.town.splits)
+        self.assertEqual(town.split_faults(self.town, self.docs), [])
+
+    def test_a_decorative_plot_made_real_is_refused(self):
+        h = self.fake()
+        rooms = (replace(h.fixture.rooms[0], decorative=False),) + h.fixture.rooms[1:]
+        found = self.faults(self.with_fixture(h, rooms=rooms))
+        self.assertTrue(any("2 real plots" in f for f in found), found)
+        self.assertTrue(any(h.key in f and "not sealed" in f for f in found), found)
+
+    def test_a_split_without_a_real_plot_is_refused(self):
+        h = self.real()
+        rooms = tuple(replace(r, decorative=True) for r in h.fixture.rooms)
+        found = self.faults(self.with_fixture(h, rooms=rooms))
+        self.assertTrue(any("0 real plots" in f for f in found), found)
+
+    def test_a_real_door_off_the_exit_side_is_refused(self):
+        h = self.real()
+        openings = tuple(replace(o, side=town.OPPOSITE[o.side]) if o.kind == "door" else o for o in h.fixture.openings)
+        found = self.faults(self.with_fixture(h, openings=openings))
+        self.assertTrue(any(f"no door to the {self.split.exit}" in f for f in found), found)
+
+    def test_a_decorative_plot_with_a_door_is_refused(self):
+        h = self.fake()
+        door = next(o for o in self.real().fixture.openings if o.kind == "door")
+        openings = h.fixture.openings + (replace(door, room=h.fixture.rooms[0].key),)
+        found = self.faults(self.with_fixture(h, openings=openings))
+        self.assertTrue(any(h.key in f and "not sealed" in f for f in found), found)
+
+    def test_a_furnished_decorative_plot_is_refused(self):
+        h = self.fake()
+        table = next(p for p in self.docs[self.split.real]["placements"] if p["part"] == "furnishing")
+        doc = dict(self.docs[h.key], placements=self.docs[h.key]["placements"] + [table])
+        found = self.faults(docs={h.key: doc})
+        self.assertTrue(any(h.key in f and "is furnished" in f for f in found), found)
+
+    def test_a_real_plot_without_its_table_is_refused(self):
+        doc = self.docs[self.split.real]
+        doc = dict(doc, placements=[p for p in doc["placements"] if p["part"] != "furnishing"])
+        found = self.faults(docs={self.split.real: doc})
+        self.assertTrue(any("holds no table" in f for f in found), found)
+
+    def test_a_window_on_a_touching_stretch_of_a_decorative_plot_is_refused(self):
+        h = self.fake(1)
+        r = h.fixture.rooms[0]
+        window = next(o for o in h.fixture.openings if o.kind == "window")
+        side = next(s for s in ("east", "west") if any(x == s for x, _, _ in town.stretches(h, self.town.houses)))
+        openings = h.fixture.openings + (replace(window, side=side, at=(r.z0 + r.z1) / 2, source="window:walled"),)
+        found = self.faults(self.with_fixture(h, openings=openings))
+        self.assertTrue(any("window:walled" in f and "touching stretch" in f for f in found), found)
+
+    def test_a_plot_under_the_least_width_is_refused(self):
+        h = self.fake()
+        thin = {h.key: replace(h, footprint=(P.least_plot(self.split.family) - vary.STEP, h.footprint[1]))}
+        found = self.faults(thin, self.docs)
+        self.assertTrue(any(h.key in f and "under the" in f for f in found), found)
+
+    def test_equal_neighbour_plots_are_refused(self):
+        plots = sorted((self.by_key[k] for k in self.split.plots), key=lambda h: h.at[0])
+        a, b = plots[0], plots[1]
+        same = {b.key: replace(b, footprint=a.footprint, at=(b.at[0], b.at[1]))}
+        found = self.faults(same, self.docs)
+        self.assertTrue(any(a.key in f and b.key in f and "both" in f for f in found), found)
+
+    def test_a_gap_in_the_frontage_is_refused(self):
+        h = self.by_key[self.split.plots[-1]]
+        moved = {h.key: replace(h, at=(h.at[0] + vary.STEP, h.at[1]))}
+        found = self.faults(moved, self.docs)
+        self.assertTrue(any(h.key in f and "starts at" in f for f in found), found)
+        self.assertTrue(any("the frontage ends at" in f for f in found), found)
+
+    def test_plot_widths_fill_the_cell_with_no_equal_neighbours_and_none_under_its_least(self):
+        family = P.NARROW_FAMILY
+        for layout in ("fake fake real fake", "real fake fake", "fake real fake", "fake fake fake real"):
+            kinds = layout.split()
+            for seed in range(25):
+                widths = town.plot_widths("t", P.CELL, kinds, family, seed)
+                self.assertEqual(sum(widths), P.CELL, (layout, seed))
+                self.assertTrue(all(a != b for a, b in zip(widths, widths[1:])), (layout, seed, widths))
+                self.assertTrue(all(town.least_width(k, family) <= w <= P.PLOT_MOST for k, w in zip(kinds, widths)),
+                                (layout, seed, widths))
+        with self.assertRaises(ValueError):
+            town.plot_widths("t", P.CELL, ["fake"] * 6, family)
+
+    def test_the_least_plot_holds_the_narrow_door_between_its_posts_and_no_less(self):
+        family = P.NARROW_FAMILY
+        door = P.PARTS[P.KITS[family].apertures["door"][0]]
+        self.assertTrue(P.folk_door_fits(door.opening))
+        least = P.least_plot(family)
+        self.assertTrue(fit_run("least", least, [aperture("door", least / 2, door.length, "way")], family=family).ok)
+        short = least - vary.STEP
+        self.assertFalse(fit_run("short", short, [aperture("door", short / 2, door.length, "way")], family=family).ok)
+
+    def test_the_real_plot_at_its_least_width_holds_its_table(self):
+        width = math.ceil(town.least_width("real", P.NARROW_FAMILY) / vary.STEP) * vary.STEP
+        doc = plan.build(town._plot("least", width, 1, True, "north", town.PLOT_LOOKS[0], P.NARROW_FAMILY), 0)
+        self.assertTrue(any(p["part"] == "furnishing" for p in doc["placements"]))
+
+    def test_a_layout_without_exactly_one_real_plot_is_refused(self):
+        street = next(s for s in self.town.streets if s.key == self.split.street)
+        for layout in ("fake fake fake", "real fake real", "fake shop real"):
+            with self.assertRaises(ValueError):
+                town.split_frontage("t", layout, street, "north")
+
+
 if __name__ == "__main__":
     unittest.main()
 

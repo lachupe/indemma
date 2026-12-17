@@ -842,6 +842,7 @@ def _over(rect: tuple[float, float, float, float], below: list[tuple[float, floa
 
 
 TABLE = (2.0, 0.8, 1.2)
+TABLE_MARGIN = 0.5
 
 
 def _centre(members: list[Room]) -> tuple[float, float]:
@@ -849,10 +850,20 @@ def _centre(members: list[Room]) -> tuple[float, float]:
     return (x0 + x1) / 2, (z0 + z1) / 2
 
 
-def _free_spot(rect: tuple[float, float, float, float], taken: list[tuple[float, float, float, float]], corner: float,
-               margin: float = 0.5) -> tuple[float, float] | None:
+def table_along(rect: tuple[float, float, float, float]) -> tuple[float, float, float]:
     x0, z0, x1, z1 = rect
-    hx, hz = TABLE[0] / 2 + margin, TABLE[2] / 2 + margin
+    return TABLE if x1 - x0 >= z1 - z0 else (TABLE[2], TABLE[1], TABLE[0])
+
+
+def furnished_width(family: str) -> Fraction:
+    return 2 * P.MEASURES[family].corner + P.q(TABLE[2]) + 2 * P.q(TABLE_MARGIN)
+
+
+def _free_spot(rect: tuple[float, float, float, float], taken: list[tuple[float, float, float, float]], corner: float,
+               margin: float = TABLE_MARGIN) -> tuple[float, float] | None:
+    x0, z0, x1, z1 = rect
+    size = table_along(rect)
+    hx, hz = size[0] / 2 + margin, size[2] / 2 + margin
     inner = (x0 + corner + hx, z0 + corner + hz, x1 - corner - hx, z1 - corner - hz)
     if inner[0] > inner[2] or inner[1] > inner[3]:
         return None
@@ -892,14 +903,14 @@ def _floors(b: Builder, rooms: list[Room], wells: dict[int, list[tuple[float, fl
     for key, storey, members in hall_blocks(rooms):
         if len(members) > 1:
             continue
-        spot = _free_spot(tuple(float(v) for v in hall_rect(members)), taken.get(storey, []) + wells.get(storey, []),
-                          float(b.m.corner))
+        rect = tuple(float(v) for v in hall_rect(members))
+        spot = _free_spot(rect, taken.get(storey, []) + wells.get(storey, []), float(b.m.corner))
         if spot is None:
             b.markers.append({"key": f"furnishing/{key}", "kind": "no_free_floor", "at": b.world(*_xyz(_centre(members), 0.0))})
             continue
         b.add(f"furnishing/{key}", "furnishing", "box", "furnishing", "props",
-              {"rule": "one table per room, on free floor nearest the middle", "room": key},
-              (spot[0], b.floor(members[0].key) + TABLE[1] / 2, spot[1]), TABLE, storey=storey)
+              {"rule": "one table per room along its long side, on free floor nearest the middle", "room": key},
+              (spot[0], b.floor(members[0].key) + TABLE[1] / 2, spot[1]), table_along(rect), storey=storey)
     for r in rooms:
         w, d = float(r.x1 - r.x0), float(r.z1 - r.z0)
         cx, cz = float(r.x0) + w / 2, float(r.z0) + d / 2

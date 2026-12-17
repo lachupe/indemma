@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import itertools
 import math
+import random
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
@@ -8,7 +10,7 @@ from tools.house_lab import checks, plan
 from tools.house_lab.climb import Climb
 from tools.house_lab import parts as P
 from tools.house_lab.footprint import Opening, Shared, room
-from tools.house_lab.vary import Variation, vary
+from tools.house_lab.vary import STEP, Variation, vary
 
 LANE_WIDTH = P.q(8)
 ALLEY_WIDTH = P.q(4)
@@ -84,6 +86,18 @@ class Frontage:
 
 
 @dataclass(frozen=True)
+class Split:
+    key: str
+    street: str
+    exit: str
+    family: str
+    x0: Fraction
+    span: Fraction
+    plots: tuple[str, ...]
+    real: str
+
+
+@dataclass(frozen=True)
 class Ring:
     key: str
     kind: str
@@ -111,6 +125,7 @@ class Town:
     camp: tuple[Fraction, Fraction, Fraction, Fraction]
     checklist: dict[str, tuple[str, ...]] = field(default_factory=dict)
     frontages: tuple[Frontage, ...] = ()
+    splits: tuple[Split, ...] = ()
 
 
 def _w(room_key: str, side: str, at, kind: str = "window", span=4, source: str = "", hinge: str = "low") -> Opening:
@@ -493,6 +508,67 @@ def _lay(key: str, members: list[House | Gap], street: Street, start, face: str 
     return out, Frontage(key, street.key, tuple(m if isinstance(m, Gap) else m.key for m in members))
 
 
+PLOT_LOOKS = (("gable", "thatch"), ("gable", "shingle"), ("low", "slate"), ("flat", "slab"), ("gable", "slate"))
+PLOT_BASES = ("plinth", "half", "none", "third")
+PLOT_STOREYS = (1, 2, 3)
+
+
+def least_width(kind: str, family: str) -> Fraction:
+    least = P.least_plot(family)
+    return max(least, plan.furnished_width(family)) if kind == "real" else least
+
+
+def plot_widths(key: str, span, kinds: list[str], family: str, seed: int = 0) -> tuple[Fraction, ...]:
+    span = P.q(span)
+    grids = [[math.ceil(least_width(k, family) / STEP) * STEP + i * STEP for i in range(int(P.PLOT_MOST / STEP) + 1)]
+             for k in kinds]
+    grids = [[w for w in g if w <= P.PLOT_MOST] for g in grids]
+    splits = [ws + (span - sum(ws),) for ws in itertools.product(*grids[:-1])]
+    splits = [ws for ws in splits if grids[-1][0] <= ws[-1] <= P.PLOT_MOST and all(a != b for a, b in zip(ws, ws[1:]))]
+    if not splits:
+        raise ValueError(f"{key}: plots {' '.join(kinds)} of up to {float(P.PLOT_MOST):g} cannot fill {float(span):g} "
+                         "with no two equal neighbours")
+    return random.Random(f"{key}:plots:{seed}").choice(splits)
+
+
+def _plot(key: str, width: Fraction, storeys: int, real: bool, exit: str, look: tuple[str, str], family: str) -> plan.Fixture:
+    depth = P.CELL
+    middle = width / 2
+    rooms = tuple(room(key if i == 0 else f"{key}-up{i}", 0, 0, width, depth, i, decorative=not (real and i == 0))
+                  for i in range(storeys))
+    window = P.PARTS[P.KITS[family].apertures["window"][0]].length
+    door = P.PARTS[P.KITS[family].apertures["door"][0]].length
+    openings = tuple(_w(r.key, exit, middle, source=f"window:{r.key}", span=window) for r in rooms if r.decorative)
+    if real:
+        openings += (_w(key, exit, middle, "door", span=door, source=f"way:{exit}"),
+                     _w(key, OPPOSITE[exit], middle, span=window, source=f"window:{key}-back"))
+    form, covering = look
+    about = (f"narrow house on a {float(width):g} plot, the room's own, its door to the {exit}" if real else
+             f"narrow decorative house on a {float(width):g} plot, sealed, never entered")
+    return _fixture(key, about, rooms, (), openings, (width, depth), roof="z", roof_form=form,
+                    look=plan.Look(covering=covering), family=family)
+
+
+def split_frontage(key: str, layout: str, street: Street, exit: str, family: str = P.NARROW_FAMILY,
+                   seed: int = 0) -> tuple[list[House], Split]:
+    kinds = layout.split()
+    if kinds.count("real") != 1 or set(kinds) - {"real", "fake"}:
+        raise ValueError(f"{key}: a split holds one real plot among fakes, not {layout!r}")
+    widths = plot_widths(key, P.CELL, kinds, family, seed)
+    rng = random.Random(f"{key}:looks:{seed}")
+    houses, prior = [], None
+    for i, (kind, width) in enumerate(zip(kinds, widths)):
+        choice = rng.choice([(n, look, base) for n in PLOT_STOREYS for look in PLOT_LOOKS for base in PLOT_BASES
+                             if prior is None or (n != prior[0] and look != prior[1] and base != prior[2])])
+        prior = choice
+        storeys, look, base = choice
+        fixture = _plot(f"{key}-{i}", width, storeys, kind == "real", exit, look,
+                        family)
+        houses.append(_house(fixture.key, fixture, street.key, "playable", base, "small", variation=Variation(seed, IRREGULAR)))
+    real = houses[kinds.index("real")].key
+    return houses, Split(key, street.key, exit, family, P.q(0), P.CELL, tuple(h.key for h in houses), real)
+
+
 def touching(a: House, b: House) -> list[str]:
     ax0, az0, ax1, az1 = a.extent()
     bx0, bz0, bx1, bz1 = b.extent()
@@ -660,10 +736,12 @@ def build_town() -> Town:
         _house("harry", _harry(), "narrow", "playable", "half", "small"),
         _house("tharbad", _tharbad(), "narrow", "playable", "all", "small"),
     ], narrow, 220)
+    plots, cell = split_frontage("cell", "fake fake real fake", narrow, exit="north")
     narrow_south, south_front = _lay("narrow-south", [
         _house("mages", _mages(), "narrow", "playable", "half", "small"),
         _house("thatched", _cottage(), "narrow", "playable", "plinth", "small"),
-    ], narrow, 220, face="south")
+    ] + plots, narrow, 220, face="south")
+    cell = replace(cell, x0=next(h.at[0] for h in narrow_south if h.key == cell.plots[0]))
     frontages = (lane_front, wide_front, square_front, slope_front, north_front, south_front)
     town_rows = _abut(lane_row + wide_row + square_row + slope_row + narrow_north + narrow_south)
     town_rows = [replace(h, fixture=None) if h.role == "placeholder" else h for h in town_rows]
@@ -710,7 +788,7 @@ def build_town() -> Town:
     props = (Prop("lamp", "lamp", q(182), q(-72), q("0.5")), Prop("well", "well", q(196), q(-72), q(2)),
              Prop("sign", "sign", q(170), q(-72), q("0.5")))
     camp = (q(-210), q(-120), q(-160), q(-76))
-    return Town(streets, houses, rings, props, camp, _checklist(houses, rings), frontages)
+    return Town(streets, houses, rings, props, camp, _checklist(houses, rings), frontages, (cell,))
 
 
 EXTRA_ROWS = {
@@ -972,6 +1050,52 @@ def frontage_faults(town: Town) -> list[str]:
     return out
 
 
+def split_faults(town: Town, docs: dict[str, dict | None] | None = None) -> list[str]:
+    out = []
+    by_key = {h.key: h for h in town.houses}
+    for s in town.splits:
+        plots = sorted((by_key[k] for k in s.plots), key=lambda h: h.at[0])
+        real = [h for h in plots if any(not r.decorative for r in h.fixture.rooms)]
+        if [h.key for h in real] != [s.real]:
+            out.append(f"{s.key}: holds {len(real)} real plots ({', '.join(h.key for h in real) or 'none'}), "
+                       f"needs exactly {s.real}")
+        exits = [o for h in real for o in h.fixture.openings
+                 if o.kind == "door" and o.side == s.exit and on_side(h.fixture, o)
+                 and not next(r for r in h.fixture.rooms if r.key == o.room).decorative]
+        if not exits:
+            out.append(f"{s.key}: the real plot holds no door to the {s.exit}, the room's exit")
+        for h in real:
+            doc = (docs or {}).get(h.key) or built(h)
+            if not any(p["part"] == "furnishing" for p in doc["placements"]):
+                out.append(f"{s.key}: the real plot {h.key} holds no table on free floor")
+        for h in plots:
+            if h.key == s.real:
+                continue
+            f = h.fixture
+            if any(not r.decorative for r in f.rooms) or f.climbs or any(o.kind != "window" for o in f.openings):
+                out.append(f"{s.key}: decorative plot {h.key} is not sealed: every room decorative, no door, no climb")
+            doc = (docs or {}).get(h.key) or built(h)
+            if any(p["part"] == "furnishing" for p in doc["placements"]):
+                out.append(f"{s.key}: decorative plot {h.key} is furnished")
+            touched = stretches(h, town.houses)
+            out.extend(f"{s.key}: decorative plot {h.key} has {o.source} on a touching stretch"
+                       for o in f.openings if walled(h, f, o, touched))
+        for h in plots:
+            least = least_width("real" if h.key == s.real else "fake", s.family)
+            if h.footprint[0] < least:
+                out.append(f"{s.key}: plot {h.key} is {float(h.footprint[0]):g} wide, under the {s.family} least of {float(least):g}")
+        out.extend(f"{s.key}: plots {a.key} and {b.key} are both {float(a.footprint[0]):g} wide"
+                   for a, b in zip(plots, plots[1:]) if a.footprint[0] == b.footprint[0])
+        x = s.x0
+        for h in plots:
+            if h.at[0] != x or h.at[1] != plots[0].at[1]:
+                out.append(f"{s.key}: plot {h.key} starts at {float(h.at[0]):g}, the frontage reaches {float(x):g}")
+            x = h.at[0] + h.footprint[0]
+        if x != s.x0 + s.span:
+            out.append(f"{s.key}: the plots reach {float(x):g}, the frontage ends at {float(s.x0 + s.span):g}")
+    return out
+
+
 def _gap_faults(gap: Gap, a: House, b: House, space: float, streets: dict[str, Street]) -> list[str]:
     out = []
     if gap.width <= 0 or abs(space - float(gap.width)) > 1e-6:
@@ -992,7 +1116,7 @@ def town_faults(town: Town | None = None) -> dict[str, list[str]]:
     flush = [f for h in town.houses if docs[h.key] is not None
              for f in flush_faults(h, docs[h.key], cache[h.key], stretches(h, town.houses))]
     found = {"streets": street_faults(town, cache), "neighbours": neighbour_faults(town, cache), "flush": flush,
-             "openings": opening_faults(town)}
+             "openings": opening_faults(town), "splits": split_faults(town, docs)}
     for h in town.houses:
         faults = house_faults(h)
         for name, rows in faults.items():
