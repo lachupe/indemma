@@ -12628,6 +12628,27 @@
    "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py ceiling_faults() and column_faults() check the vault pieces and the columns under them",
    "ticket": "FEAT.633 slice 16",
    "state": "open"
+  },
+  {
+   "id": "lab.joint_size",
+   "sees": "how big a house lab joint post or pier stands and how big a free column stands: each kit family's own measures; a dwarven or castle pier is as deep as its wall and stands flush with it, a timber post stands its set projection proud, a free column keeps its own size",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/parts.py:MEASURES",
+   "record": "",
+   "readers": [
+    "tools/house_lab/footprint.py",
+    "tools/house_lab/wall_fit.py",
+    "tools/house_lab/plan.py",
+    "tools/house_lab/checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_town.py"
+   ],
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py joint_faults() refuses a joint post wider than its walls plus its kit's projection",
+   "ticket": "FEAT.633 slice 17",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

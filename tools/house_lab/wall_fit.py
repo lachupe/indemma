@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
-from tools.house_lab.parts import CORNER, DEFAULT_FAMILY, KITS, PARTS, folk_door_fits, q, surround_for
+from tools.house_lab.parts import DEFAULT_FAMILY, KITS, MEASURES, PARTS, folk_door_fits, q, surround_for
 
 
 @dataclass(frozen=True)
@@ -75,12 +75,13 @@ class End:
                 "cross": "aperture_in_cross"}.get(self.kind, "aperture_in_end")
 
 
-def end_of(value) -> End:
+def end_of(value, family: str = DEFAULT_FAMILY) -> End:
     if isinstance(value, End):
         return value
+    corner = MEASURES[family].corner
     if isinstance(value, bool):
-        return End("outside", CORNER) if value else End("free", q(0))
-    return End(value, q(0) if value == "free" else CORNER)
+        return End("outside", corner) if value else End("free", q(0))
+    return End(value, q(0) if value == "free" else corner)
 
 
 def _reserve(run: str, length: Fraction, ends: tuple[End, End], apertures: list[Aperture], family: str):
@@ -140,7 +141,7 @@ def fit_run(run: str, length, apertures: list[Aperture], ends=(True, True), fami
     if length <= 0:
         return Fit(run, length, (), (Diagnostic("run_without_length", run, q(0), length, "run", "the run has no length"),))
     ordered = sorted(apertures, key=lambda a: (a.start, a.end, a.kind, a.source))
-    reserved, wrong = _reserve(run, length, (end_of(ends[0]), end_of(ends[1])), ordered, family)
+    reserved, wrong = _reserve(run, length, (end_of(ends[0], family), end_of(ends[1], family)), ordered, family)
     if wrong:
         return Fit(run, length, (), tuple(wrong))
     segments: list[Segment] = []

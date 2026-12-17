@@ -2,6 +2,7 @@
 import json
 import math
 import unittest
+import unittest.mock
 from collections import Counter
 from dataclasses import replace
 
@@ -221,6 +222,19 @@ class DwarvenHall(unittest.TestCase):
 
     def test_the_hall_passes_every_check_at_four_headings(self):
         self.assertEqual(checks.run_all(self.fixture), {})
+
+    def test_joint_piers_stand_flush_with_their_walls(self):
+        piers = [p for p in self.doc["placements"] if p["part"] in ("pier_corner", "pier_inner", "pier_wall")]
+        self.assertTrue(piers)
+        self.assertEqual(checks.joint_faults(self.doc), [])
+
+    def test_a_pier_wider_than_its_walls_is_refused(self):
+        wide = replace(P.MEASURES["dwarven"], corner=P.MEASURES["dwarven"].wall_depth + P.q("0.3"))
+        with unittest.mock.patch.dict(P.MEASURES, {"dwarven": wide}):
+            doc = plan.build(self.fixture, 0)
+        found = checks.joint_faults(doc)
+        self.assertTrue(found)
+        self.assertTrue(all(line.startswith("post/") for line in found), found)
 
     def test_a_seam_inside_one_hall_carries_no_passage_header(self):
         headers = [p for p in self.doc["placements"] if p["part"] == "open_passage" and p["role"] == "frame"]
@@ -1169,7 +1183,7 @@ class DwarvenHalls(unittest.TestCase):
             for z, spans in rows.items():
                 ordered = [spans[x] for x in sorted(spans)]
                 for (_, a1), (b0, _) in zip(ordered, ordered[1:]):
-                    self.assertGreaterEqual(b0 - a1, 2 * float(P.CORNER) + float(P.WALL_DEPTH), (key, z))
+                    self.assertGreaterEqual(b0 - a1, 2 * float(P.MEASURES["dwarven"].column) + float(P.WALL_DEPTH), (key, z))
 
 
 class HallShapes(unittest.TestCase):

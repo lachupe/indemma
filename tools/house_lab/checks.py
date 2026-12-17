@@ -162,6 +162,41 @@ def _band(r: dict, t0: float, t1: float) -> list[float]:
     return [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
 
 
+JOINT_KINDS = ("outside", "inside", "tee")
+
+
+def _grown(r: dict, proud: float, depth: float) -> list[float]:
+    x0, z0, x1, z1 = _band(r, -depth - proud, r["length"] + depth + proud)
+    nx, nz = NORMAL[r["local"]["yaw"]]
+    gx, gz = abs(nx) * proud, abs(nz) * proud
+    return [x0 - gx, z0 - gz, x1 + gx, z1 + gz]
+
+
+def joint_faults(doc: dict) -> list[str]:
+    proud, depth = doc["inputs"]["proud"], doc["inputs"]["wall_depth"]
+    by_key = {v["key"]: v for v in doc["vertices"]}
+    walls: dict[str, list[list[float]]] = {}
+    for r in doc["runs"]:
+        if r["kind"] != "open":
+            for k in r["vertices"]:
+                walls.setdefault(k, []).append(_grown(r, proud, depth))
+    out = []
+    for p in doc["placements"]:
+        if p["part"] not in P.POST_PARTS or "colonnade" in p["source"] or "stair" in p["source"]:
+            continue
+        v = by_key.get(p["source"].get("vertex"))
+        if v is None or v["kind"] not in JOINT_KINDS:
+            continue
+        (x0, _, z0), (x1, _, z1) = _local_box(p)
+        bands = walls.get(v["key"], [])
+        spots = [(x, z) for x in (x0, (x0 + x1) / 2, x1) for z in (z0, (z0 + z1) / 2, z1)]
+        wide = [s for s in spots if not any(_inside(s, (b[0], b[2], b[1], b[3]), JOINT_TOLERANCE) for b in bands)]
+        if wide:
+            out.append(f"{p['key']} ({v['kind']}) is {x1 - x0:g} by {z1 - z0:g}, wider than its walls and the kit's "
+                       f"{proud:g} projection")
+    return out
+
+
 def _stop_faults(r: dict, key: str, v: dict, at_end: bool, margin: float) -> list[str]:
     along = "x" if r["local"]["yaw"] % 180 == 0 else "z"
     blocks = ([v["box"]] if v["box"] is not None else []) + [g["box"] for g in v["legs"] if g["axis"] != along]
@@ -482,7 +517,7 @@ def _hall_rect(doc: dict, hall: str) -> tuple[float, float, float, float]:
 
 def colonnade_faults(doc: dict) -> list[str]:
     out = []
-    width = float(P.CORNER) * 2
+    width = doc["inputs"]["column"] * 2
     kept = [(p["key"], _local_box(p)) for p in doc["placements"] if p["role"] in KEPT_ROLES]
     way_list = ways(doc)
     for c in doc["colonnades"]:
@@ -1104,7 +1139,7 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
             faults[f"heading {h} diagnostics"] = [f"{d['code']}: {d['reason']}" for d in doc["diagnostics"]]
             continue
         found_all = [("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
-                     ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc)), ("climb", climb_faults(doc)),
+                     ("vertex", vertex_faults(doc)), ("joint", joint_faults(doc)), ("walls", wall_faults(doc)), ("climb", climb_faults(doc)),
                      ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc)), ("stone", stone_faults(doc)),
                      ("base", base_closed_faults(doc)), ("column", column_faults(doc)),
                      ("level", level_faults(doc))]

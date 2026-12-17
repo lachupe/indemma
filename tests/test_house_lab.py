@@ -351,7 +351,7 @@ class SharedSides(unittest.TestCase):
         doc = plan.build(FIXTURES["rooms-partition"])
         part = next(r for r in doc["runs"] if r["kind"] == "partition")
         self.assertEqual(part["ends"], ["tee", "tee"])
-        self.assertEqual(part["margins"], [float(P.CORNER)] * 2)
+        self.assertEqual(part["margins"], [float(P.MEASURES[doc["inputs"]["family"]].corner)] * 2)
         self.assertEqual(checks.vertex_faults(doc), [])
 
     def test_open_passage_has_no_wall_and_a_clear_volume(self):

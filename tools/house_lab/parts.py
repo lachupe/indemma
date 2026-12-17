@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from bake.inputs import folk
@@ -32,6 +32,8 @@ class Measures:
     wall_depth: Fraction
     skin: Fraction
     corner: Fraction
+    proud: Fraction
+    column: Fraction
     floor_depth: Fraction
     ridge: Fraction
     leaf: Fraction
@@ -44,10 +46,13 @@ class Measures:
     roof: RoofStandIn
 
 
-TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
+TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q("0.3"), column=q("1.3"),
+                        floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
                         lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
                                                               owner="roof.numbers"))
+DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0))
+CASTLE_WALL = replace(DWARVEN_HALL)
 DEFAULT_FAMILY = "timber_house"
 
 
@@ -80,12 +85,15 @@ def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
     a, c = ROOF_FORMS[form]
     lo, hi = max(a, COVERINGS[covering].pitch[0]), min(c, COVERINGS[covering].pitch[1])
     return (lo, hi) if lo <= hi else None
-MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE}
-M = MEASURES[DEFAULT_FAMILY]
-WALL_DEPTH, SKIN, CORNER, FLOOR_DEPTH = M.wall_depth, M.skin, M.corner, M.floor_depth
-RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = M.ridge, M.leaf, M.course, M.riser, M.tread, M.plinth, M.header
-LEAN_MIN_PITCH = M.lean_min_pitch
-ROOF_STAND_IN = M.roof
+
+
+MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE, "dwarven": DWARVEN_HALL, "castle": CASTLE_WALL}
+SHARED = TIMBER_HOUSE
+WALL_DEPTH, SKIN, FLOOR_DEPTH = SHARED.wall_depth, SHARED.skin, SHARED.floor_depth
+RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = (SHARED.ridge, SHARED.leaf, SHARED.course, SHARED.riser, SHARED.tread,
+                                                         SHARED.plinth, SHARED.header)
+LEAN_MIN_PITCH = SHARED.lean_min_pitch
+ROOF_STAND_IN = SHARED.roof
 
 
 @dataclass(frozen=True)
@@ -126,10 +134,10 @@ TIMBER_PARTS = (
     Part("gate", "aperture", q("4.4"), opening=Opening(q("2.75"), q(0), q("3.4")), projection=(q("0.2"), q(0))),
     Part("secret_panel", "aperture", q(4), opening=Opening(q("2.0"), q(0), q("3.0"))),
     Part("open_passage", "passage", None, least=q(0), most=q(10000)),
-    Part("post_outside", "frame", CORNER),
-    Part("post_inside", "frame", CORNER),
-    Part("post_tee", "frame", CORNER),
-    Part("post_cross", "frame", CORNER),
+    Part("post_outside", "frame", TIMBER_HOUSE.corner),
+    Part("post_inside", "frame", TIMBER_HOUSE.corner),
+    Part("post_tee", "frame", TIMBER_HOUSE.corner),
+    Part("post_cross", "frame", TIMBER_HOUSE.column),
 )
 DWARVEN_PARTS = (
     Part("ashlar", "bay", q(4)),
@@ -139,14 +147,14 @@ DWARVEN_PARTS = (
          lintel="lintel_heavy"),
     Part("lintel_heavy", "frame", q(4)),
     Part("open_passage", "passage", None, least=q(0), most=q(10000)),
-    Part("pier_corner", "frame", CORNER),
-    Part("pier_inner", "frame", CORNER),
-    Part("pier_wall", "frame", CORNER),
-    Part("column", "frame", CORNER),
-    Part("column_round", "frame", CORNER),
-    Part("column_fluted", "frame", CORNER),
-    Part("column_tree", "frame", CORNER),
-    Part("column_ringed", "frame", CORNER),
+    Part("pier_corner", "frame", DWARVEN_HALL.corner),
+    Part("pier_inner", "frame", DWARVEN_HALL.corner),
+    Part("pier_wall", "frame", DWARVEN_HALL.corner),
+    Part("column", "frame", DWARVEN_HALL.column),
+    Part("column_round", "frame", DWARVEN_HALL.column),
+    Part("column_fluted", "frame", DWARVEN_HALL.column),
+    Part("column_tree", "frame", DWARVEN_HALL.column),
+    Part("column_ringed", "frame", DWARVEN_HALL.column),
     Part("rock_backing", "infill", None, least=q(0), most=q(10000)),
     Part("vault_rib", "frame", None, least=q(0), most=q(10000)),
     Part("vault_block", "frame", None, least=q(0), most=q(10000)),
@@ -171,8 +179,6 @@ FAMILY_PARTS: dict[str, dict[str, Part]] = {
     "dwarven": {p.key: p for p in DWARVEN_PARTS},
     "castle": {p.key: p for p in CASTLE_PARTS},
 }
-MEASURES["dwarven"] = TIMBER_HOUSE
-MEASURES["castle"] = TIMBER_HOUSE
 BREAST, MERLON, CRENEL, MERLON_HIGH = q(1), q("1.2"), q("0.8"), q("0.9")
 THRESHOLD_DROP = q(0)
 STEPS_DROP = STOREY / 2 // RISER * RISER

@@ -108,6 +108,7 @@ class Builder:
     def __init__(self, fixture: Fixture, heading: int, variants: dict[str, str], detail: bool, lift: float = 0.0):
         self.fixture = fixture
         self.kit = P.KITS[fixture.family]
+        self.m = P.MEASURES[fixture.family]
         self.heading = heading % 360
         self.variants = variants
         self.detail = detail
@@ -838,11 +839,11 @@ def _centre(members: list[Room]) -> tuple[float, float]:
     return (x0 + x1) / 2, (z0 + z1) / 2
 
 
-def _free_spot(rect: tuple[float, float, float, float], taken: list[tuple[float, float, float, float]],
+def _free_spot(rect: tuple[float, float, float, float], taken: list[tuple[float, float, float, float]], corner: float,
                margin: float = 0.5) -> tuple[float, float] | None:
     x0, z0, x1, z1 = rect
     hx, hz = TABLE[0] / 2 + margin, TABLE[2] / 2 + margin
-    inner = (x0 + float(P.CORNER) + hx, z0 + float(P.CORNER) + hz, x1 - float(P.CORNER) - hx, z1 - float(P.CORNER) - hz)
+    inner = (x0 + corner + hx, z0 + corner + hz, x1 - corner - hx, z1 - corner - hz)
     if inner[0] > inner[2] or inner[1] > inner[3]:
         return None
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
@@ -881,7 +882,8 @@ def _floors(b: Builder, rooms: list[Room], wells: dict[int, list[tuple[float, fl
     for key, storey, members in hall_blocks(rooms):
         if len(members) > 1:
             continue
-        spot = _free_spot(tuple(float(v) for v in hall_rect(members)), taken.get(storey, []) + wells.get(storey, []))
+        spot = _free_spot(tuple(float(v) for v in hall_rect(members)), taken.get(storey, []) + wells.get(storey, []),
+                          float(b.m.corner))
         if spot is None:
             b.markers.append({"key": f"furnishing/{key}", "kind": "no_free_floor", "at": b.world(*_xyz(_centre(members), 0.0))})
             continue
@@ -956,7 +958,7 @@ def _over_it(r: Room, rooms: list[Room]) -> list[Room]:
 
 
 def _ceilings(b: Builder, rooms: list[Room], risers: list, colonnades: dict | None = None) -> None:
-    rib, step, thick = float(P.CORNER) * 2, 0.8, 0.8
+    rib, step, thick = float(b.m.column) * 2, 0.8, 0.8
     slab = float(P.JOIST_ZONE)
     for key, storey, members in hall_blocks(rooms):
         if any(_over_it(m, rooms) for m in members):
@@ -1037,12 +1039,16 @@ def _web(vault: str, lo: float, hi: float, cross: list[float], rib: float,
 
 
 PILASTER_DEPTH = 0.5
-LEAST_COLONNADE_SPACING = float(P.CORNER) * 4
+
+
+def least_colonnade_spacing(family: str) -> float:
+    return float(P.MEASURES[family].column) * 4
 
 
 def colonnade_frames(fixture: Fixture, rooms: list[Room]) -> tuple[list[dict], list[Diagnostic]]:
     blocks = {key: (storey, members) for key, storey, members in hall_blocks(rooms)}
-    width = float(P.CORNER) * 2
+    width = float(P.MEASURES[fixture.family].column) * 2
+    least = least_colonnade_spacing(fixture.family)
     frames, wrong = [], []
     for c in fixture.colonnades:
         if c.hall not in blocks:
@@ -1061,9 +1067,9 @@ def colonnade_frames(fixture: Fixture, rooms: list[Room]) -> tuple[list[dict], l
         axis = "x" if x1 - x0 >= z1 - z0 else "z"
         u0, v0, u1, v1 = (x0, z0, x1, z1) if axis == "x" else (z0, x0, z1, x1)
         spacing, inset = float(c.spacing), float(c.inset)
-        if spacing < LEAST_COLONNADE_SPACING:
+        if spacing < least:
             wrong.append(Diagnostic("colonnade_too_dense", c.hall, c.spacing, c.spacing, "hall",
-                                    f"columns {spacing:g} apart leave no vault between their ribs; at least {LEAST_COLONNADE_SPACING:g}"))
+                                    f"columns {spacing:g} apart leave no vault between their ribs; at least {least:g}"))
             continue
         if c.rows < 2:
             wrong.append(Diagnostic("colonnade_of_one_row", c.hall, c.inset, c.inset, "hall",
@@ -1107,7 +1113,7 @@ def _face_at(lines: list[Line], storey: int, axis_point: tuple[float, float], in
 
 def _colonnades(b: Builder, frames: list[dict], lines: list[Line], ways: list) -> list[dict]:
     from tools.house_lab import checks
-    width = float(P.CORNER) * 2
+    width = float(b.m.column) * 2
     taken = checks.standing(b.placements)
     rows = []
     for f in frames:
@@ -1421,14 +1427,15 @@ def lone_or_rooms(fixture: Fixture):
         lines, wrong = derive(rooms, list(fixture.shared), list(fixture.openings), fixture.family, fixture.setting == "rock",
                               colonnaded)
         return lines, wrong, vertices_of(rooms, fixture.family, colonnaded)
-    declared = [_as_line(r) for r in fixture.runs]
+    declared = [_as_line(r, fixture.family) for r in fixture.runs]
     table = run_vertices(declared, fixture.family)
     return trim_ends(declared, tables_of(table)), [], table
 
 
-def _as_line(r: Run) -> Line:
+def _as_line(r: Run, family: str) -> Line:
     from tools.house_lab.wall_fit import end_of
-    return Line(r.name, r.start, r.end, 0, "exterior", (), "full", r.apertures, (), (end_of(r.ends[0]), end_of(r.ends[1])), -1)
+    return Line(r.name, r.start, r.end, 0, "exterior", (), "full", r.apertures, (), (end_of(r.ends[0], family),
+                end_of(r.ends[1], family)), -1)
 
 
 def _fits(lines: list[Line], family: str) -> dict[str, Fit]:
@@ -1604,7 +1611,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         "variants": dict(sorted(b.variants.items())), "detail": detail, "door_state": door_state,
         "inputs": {"cell": float(P.CELL), "level": float(P.LEVEL), "storey": float(P.STOREY), "roof_pitch": roofing.pitch, "roof_range": list(roofing.range) if roofing.range else None,
                    "roof_form": roofing.form, "roof_covering": roofing.covering.key, "tint": fixture.look.tint,
-                   "wall_depth": float(P.WALL_DEPTH), "corner": float(P.CORNER), "folk": P.FOLK["folk"],
+                   "wall_depth": float(b.m.wall_depth), "corner": float(b.m.corner), "column": float(b.m.column), "proud": float(b.m.proud), "folk": P.FOLK["folk"],
                    "floor": floor, "stone_to": float(fixture.stone_to), "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": dict(P.ROOF_STAND_IN.row(), eave=float(roofing.eave), thick=float(roofing.covering.thick))}},
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,
                    "decorative": r.decorative, "hall": r.hall, "levels": r.levels, "top": r.key in tops,
