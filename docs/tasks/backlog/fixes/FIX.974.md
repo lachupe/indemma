@@ -111,3 +111,10 @@ Acceptance added: sloping_runs_smoke green on the current bake and back in the m
 Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md`.
 
 Capture rooms: 37221, 38115, 41092
+
+Review round (F1, F2): make()'s land kind SHELL now takes the shell's rock on the storey of the room each point's land comes from
+(frame_land.storey_rock(), the one rule of the shell plane and of SHELL), so a footing room's land is never taken by a cave a storey
+over or under. Dry run on today's world: 54 of 591 shell frames change land kinds (157,062 points leave SHELL). Tests added: a footing
+room over a cave a storey down keeps its land (test_frame_land); a kept room on another storey never keeps the rock, for
+surround_gives_way and closing_sides (test_cave_owner_census). Facts rows frame.land_rock and frame.shell_rock updated, owner
+frame_land.py:storey_rock. Still needs a bake and pictures.

@@ -106,6 +106,13 @@ class Void(unittest.TestCase):
         closed = C.planned(R.closing_sides(rooms, rows, []))
         self.assertEqual(C.sides_into_void(rooms, rooms["1"], "kkkk", {"north", "east", "south"}, None, lambda at: False, closed), {})
 
+    def test_a_kept_room_of_another_storey_never_keeps_the_rock(self):
+        rooms = {"1": room("1", 0.0, 0.0), "2": room("2", -1.0, -1.0, owner="natural", kit=""), "3": room("3", -1.0, 0.0, kit="dwarven", storey=1)}
+        rows = {k: [r.west, r.south, 1.0, 1.0, r.storey, 0.0, 1.0, "kkkk", "underground", "TUNNEL", "", ""] for k, r in rooms.items()}
+        self.assertTrue(R.surround_gives_way(rows, {"2"}, 0)((-5, 5)))
+        self.assertFalse(R.surround_gives_way(rows, {"2"}, 1)((-5, 5)))
+        self.assertIn(("1", "west"), [(k, side) for k, side, _, _ in R.closing_sides(rooms, rows, [])])
+
     def test_a_kept_surround_closes_a_side_with_no_room_across(self):
         rooms = {"1": room("1", 0.0, 0.0)}
         self.assertEqual(C.sides_into_void(rooms, rooms["1"], "kkkk", set(), None, lambda at: False), {})

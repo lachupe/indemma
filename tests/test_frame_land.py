@@ -184,12 +184,13 @@ class ShellFrame(unittest.TestCase):
         self.assertTrue(np.any(land.kind == fl.ROCK))
 
     def test_the_shells_rock_is_shell_not_rock(self):
-        """FIX.652 option C: the points nearer a shell room are SHELL (the shell's rock: the surround draws none there), the rest of the
-        rock stays ROCK, the field's own points stay land, and the frame says it is the shell's."""
+        """FIX.652 option C: the points whose land comes from the shell's storey and lie nearer a shell room are SHELL (the shell's rock:
+        the surround draws none there), the rest of the rock stays ROCK, the field's own points stay land, and the frame says it is the
+        shell's."""
         rows = {"1": row(0, 0, 0)}
         for x in range(1, 9):
             rows[str(x + 1)] = row(x, 0, 0, sky="underground", terrain="CAVERN")
-        rows["20"] = row(5, 4, 1, sky="roofed", terrain="INDOORS")
+        rows["20"] = row(5, 12, 1, sky="roofed", terrain="INDOORS")
         caves = {str(x + 1) for x in range(1, 9)}
         land = fl.make(rows, shelled=caves, mouths=[("9", "east")])
         self.assertTrue(land.shell)
@@ -301,6 +302,16 @@ class ShellPlaneStoreys(unittest.TestCase):
         self.assertEqual(set(shells["f"].planes), {0, 1})
         for storey in (0, 1):
             self.assertTrue(np.array_equal(shells["f"].planes[storey], self.plane.planes[storey]))
+
+    def test_a_footing_room_over_a_cave_a_storey_down_keeps_its_land(self):
+        """The land's kind SHELL by the storey the land comes from: a field under the sky on storey 0 over a shell cave on storey -1
+        keeps its land past it; the cave never takes it."""
+        rows = {"1": row(0, 0, 0, w=2.0), "2": row(3, 0, -1, floor=-LH, sky="underground", terrain="CAVERN"),
+                "3": row(4, 0, -1, floor=-LH, sky="underground", terrain="CAVERN")}
+        land = fl.make(rows, shelled={"2", "3"})
+        self.assertIsNotNone(land)
+        self.assertFalse(np.any(land.kind == fl.SHELL), "a cave a storey down took the field's land")
+        self.assertTrue(np.all(land.kind[mask(land, row(2, 0, 0))] == fl.OPEN), "the land between the field and the cave is not the field's")
 
     def test_an_older_file_is_refused(self):
         import json

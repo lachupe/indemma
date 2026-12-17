@@ -19,8 +19,9 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  decides once per point who owns the rock; FIX.974: a storey's rooms alone, never a kept room of another storey): every
                  frame of the shell's waves, land or none, gets a plane per storey it has rooms on, a bit a point, in the header's `shells`
                  (shell_plane(): the rooms' window, SHELL_REACH cells past it where kept rooms share the frame), the runtime surround's one
-                 answer (FrameLandFile.shell_plane(frame, storey)). In a land, the points nearer a shell room than any room of every
-                 storey, less a room's own and the strip past a mouth (the land's, FIX.640), are the kind SHELL: no land there either.
+                 answer (FrameLandFile.shell_plane(frame, storey)). In a land, a point is the kind SHELL (no land there either) where
+                 it is the shell's rock on the storey of the room its land comes from (storey_rock(), the same rule), less a room's own
+                 and the strip past a mouth (the land's, FIX.640): a footing room's land is never taken by a cave of another storey.
   ways out       a frame's ways out (frame_ways_out(), the fact frame.way_out): the outside cell past each level way into a room the frame
                  does not hold is open ground, never the shell's rock, written for every frame in the header's `ways_out`: the game's
                  surround lays the way's ground there (FrameLandFile.ways_out(), InstanceSurround.way_tiles()) and the cave shell opens
@@ -415,7 +416,6 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         m[mask(rid)] = True
         kind[m & ~held] = ROCK
     shell = [rid for rid in order if rid in (shelled or ())]
-    kind[shell_rock(rects, shell, order, px, py) & ~held & ~outside(rects, mouths, px, py)] = SHELL
     source = owner.copy()
     for body in described:
         if not body["opens"]:
@@ -453,6 +453,13 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         source = np.where(new, pick, source)
         ring = np.where(new, k, ring)
     source = np.where(footprint, owner, source)
+    if shell:
+        storey_of = np.array([int(rows[rid][4]) for rid in order], np.int64)
+        by_storey = np.where(source >= 0, storey_of[np.clip(source, 0, None)], np.iinfo(np.int64).min)
+        rock = np.zeros(shape, bool)
+        for storey, plane in storey_rock(rows, rects, shell, order, px, py).items():
+            rock |= plane & (by_storey == storey)
+        kind[rock & ~held & (kind != WATER) & ~outside(rects, mouths, px, py)] = SHELL
     seed = np.where(np.isnan(seed), base, seed)
     spreads_of = np.array([0 if wall_top(rid, rows, facts, low) else SPREAD for rid in order] or [SPREAD], np.int32)
     reach = np.where(source >= 0, spreads_of[np.clip(source, 0, None)], SPREAD)
@@ -590,11 +597,21 @@ def shell_plane(rows, shelled, ways=()):
     west, north, wide, deep = window_of(rects.values(), margin)
     px, py = point_axes(west, north, wide, deep)
     planes = {}
+    for storey, plane in storey_rock(rows, rects, shell, order, px, py).items():
+        here = [rid for rid in order if int(rows[rid][4]) == storey]
+        planes[storey] = plane & ~outside(rects, [w for w in ways if w[0] in here], px, py)
+    return ShellPlane(west, north, wide, deep, planes)
+
+
+def storey_rock(rows, rects, shell, order, px, py):
+    """{storey: the points the cave shell's rock owns on it} for each storey of `order`'s rooms: shell_rock() over that storey's rooms
+    alone, so a room of another storey never owns nor cuts it (FIX.974). The one source of the shell's rock for the surround's plane
+    (shell_plane()) and the land's kind SHELL (make(), by the storey of the room each point's land comes from)."""
+    out = {}
     for storey in sorted({int(rows[rid][4]) for rid in order}):
         here = [rid for rid in order if int(rows[rid][4]) == storey]
-        mine = [rid for rid in shell if rid in here]
-        planes[storey] = shell_rock(rects, mine, here, px, py) & ~outside(rects, [w for w in ways if w[0] in here], px, py)
-    return ShellPlane(west, north, wide, deep, planes)
+        out[storey] = shell_rock(rects, [rid for rid in shell if rid in here], here, px, py)
+    return out
 
 
 def outside(rects, ways, px, py):
