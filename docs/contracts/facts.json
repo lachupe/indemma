@@ -12438,7 +12438,7 @@
      "pattern": "solve\\[\"flagged\"\\]",
      "allow": [],
      "known": [],
-     "removed_by": "FIX.943 (a river-rising list walked every FLOW exit, banks included)"
+     "removed_by": "FIX.943 (a river-rising list walked every FLOW exit, banks included)", "sample": ["    for up, down in solve[\"flagged\"]:"]
     }
    ],
    "guards": [
