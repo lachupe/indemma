@@ -1,11 +1,14 @@
 ---
 id: "FIX.251"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.251"
 owner: "unassigned"
+landed: "32a7395d4a1d 2026-12-17"
+stage: "shots"
+stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.251 — offline_avatar_smoke aborts the shared runner's Godot at exit (exit 134)
