@@ -6,6 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/813-pit-platform-1217"
+stage_note: "NEEDS BAKE; pictures of 752 after it"
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T12:53:45Z"}
 ---
 
 # FIX.813 — Platform over the Fiery Pit (752) is not drawn as a platform over lava: no deck, no lava sheet under it, no glow
@@ -47,3 +51,23 @@ Implemented: filed
 Validation: none
 Next action: find the deck-over-lava decider and why 752 misses it
 Blockers / unverified: none
+
+## Fix 2026-12-17 (old bugs batch 16, branch fix/813-pit-platform-1217)
+
+Still open on main df13338e84: lava_smoke printed the info line, 752's baked `bridge` false. The decider: the room facts'
+`bridge` (bake/room_rules/room_facts/presentation.py is_bridge()) is true where a room shows a span prop; spans come
+from the curated span reading in data/overlays/readings.json (`add: bridge...`, catalogued in data/props/bridges.json),
+since the word rules fill no props (bake/props/decide.py, Q1 "reading only + features"). That reading chose rooms
+whose words say bridge, causeway, walkway or gangway; 752 ("a frail-looking platform suspended above a large and deep
+pit") says none, so it was never read; its general reading (rr-6) says `aloft_built` and "frail platform suspended over
+the pit". Census of the map, every room whose sentence holds a platform, deck, ledge, catwalk or scaffold and a
+suspended/above/over a pit, chasm, lava, magma, gorge or void: 5 rooms; 107120 and 108046 (Mirkwood platforms) and
+118677 are decks already, 109664 is a ledge along a cave wall (not a deck); 752 is the only deck the reading missed.
+- 752 gets its span reading (`bridge`, no axis: every way off it is a drop) and its catalogue row (plank, role platform,
+  condition frail; plank's count 33).
+- tests/lava_smoke.gd: the two named rooms and the info line are gone; the rule runs over every room of the map: a room
+  the words make a deck over lava (a span among its overlay props, over_lava, not a pool) is built as a bridge with the
+  lava sheet under its deck and its glow, else the smoke fails.
+NEEDS BAKE (the room facts and props are baked from readings.json): until the package bake 752 fails the smoke's new
+check (bridge false). Pictures wanted after the bake: 752 Platform over the Fiery Pit from above and from its up exit,
+the deck with the lava sheet several units below and the red glow.
