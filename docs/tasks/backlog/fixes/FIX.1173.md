@@ -1,7 +1,7 @@
 ---
 id: "FIX.1173"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Compare full and border-only mouth choices"
 deep_check: "Walk both directions and check adjacent road clearance"
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-stage: "gate"
+landed: "8cfaff737d44 2026-12-17"
+stage: "shots"
 branch: "fix/1173-cave-entrances"
-assignment: {"session": "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f", "machine": "archalpha", "started": "2026-12-16T18:00:54Z"}
+stage_note: "Verifier \u00b7 visual \u00b7 Full entrance where space allows and compact fallback where constrained \u00b7 capture --queue"
 ---
 
 # FIX.1173 — Give single-room, single-entry caves a full entrance when space permits

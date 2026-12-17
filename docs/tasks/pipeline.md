@@ -4,19 +4,18 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 7, package 0, baking 0, shots 10, live 25, user 110 (152 in flight).
+Counts: fixing 0, gate 6, package 0, baking 0, shots 11, live 25, user 110 (152 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
-## gate (7) — branch waiting for or in the quick gate
+## gate (6) — branch waiting for or in the quick gate
 
 - [FEAT.453](../../docs/tasks/backlog/features/FEAT.453.md) Cave and tunnel surfaces from the game's words: mixed surfaces in one… (open, P0) — feat/453-granite-marble-basalt — no note
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
 - [FIX.936](../../docs/tasks/backlog/fixes/FIX.936.md) No input stamps on stored results: place readings' bundle_hash, the r… (open, P1) — fix/936-input-stamps-1216 — no note
 - [FIX.943](../../docs/tasks/backlog/fixes/FIX.943.md) Nine river FLOW pairs rise downstream in the solve's final heights: t… (open, P1) — fix/943-river-flow-1216 — no note
-- [FIX.1173](../../docs/tasks/backlog/fixes/FIX.1173.md) Give single-room, single-entry caves a full entrance when space permi… (open, P1) — fix/1173-cave-entrances — no note
 - [PERF.127](../../docs/tasks/backlog/perf/PERF.127.md) A Loading models step at start fills a never-released models cache wi… (open, P1) — fix/loading-preload-1216 — no note
 - [FIX.843](../../docs/tasks/backlog/fixes/FIX.843.md) A hand side line on a land room's face that a way from a local frame… (open, P2) — fix/843-hand-frame-1216 — no note
 
@@ -28,11 +27,12 @@ none
 
 none
 
-## shots (10) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (11) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1093](../../docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's… (needs-verification, P0) — no branch — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.928](../../docs/tasks/backlog/fixes/FIX.928.md) A door needs both faces (or a one-way's one face): a door flagged on… (needs-verification, P1) — fix/928-door-faces-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1118](../../docs/tasks/backlog/fixes/FIX.1118.md) A cave crystal formation stands on open ground at Rocky Hills (113543… (needs-verification, P1) — fix/1118-crystals-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [FIX.1173](../../docs/tasks/backlog/fixes/FIX.1173.md) Give single-room, single-entry caves a full entrance when space permi… (needs-verification, P1) — fix/1173-cave-entrances — Verifier · visual · Full entrance where space allows and compact fallback where constrained · capture --queue
 - [MAPEDIT.1450](../../docs/tasks/backlog/mapedits/MAPEDIT.1450.md) Bree, restore the Game Room and the inn entrance to full size (needs-verification, P1) — fix/1172-pony-in-bree — Verifier · visual · Full-size west and entrance rooms with connected rear pair · capture --queue
 - [FEAT.628](../../docs/tasks/backlog/features/FEAT.628.md) Pan the main view with left drag and simplify room controls (needs-verification, P2) — ui/view-pan-dec15 — Verifier · visual · Artwork sits under the right edge of the minimap and room mode is accessible through the gear · capture --queue
 - [FEAT.629](../../docs/tasks/backlog/features/FEAT.629.md) Fine ground in local spaces — scanned materials on paths and paving,… (needs-verification, P2) — feat/ground-material-dec15 — Verifier · visual · Roads show finer texture without seams, double joints, wet glare or interference with special floors · capture --queue
