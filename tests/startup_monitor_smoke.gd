@@ -97,7 +97,7 @@ func check_synthetic() -> void:
 	check(monitor.settling(), "settling once the view is open and drawn")
 	monitor.note_frame(250.0)
 	monitor.note_frame(120.0)
-	for id: String in ["rooms", "models", "distant", "mask", "graphics"]:
+	for id: String in ["rooms", "tiles", "models", "distant", "mask", "graphics"]:
 		monitor.begin(id)
 		monitor.end(id)
 	check(not monitor.settle_if_done(), "not settled while a step is waiting")

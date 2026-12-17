@@ -36,30 +36,22 @@ static func ground_material(catalogue: MapCatalogue, key: String, params: Dictio
 	return MaterialLibrary.of_shader(KEYED_SHADERS[key], params)
 
 static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
-	for batch: Dictionary in sink.of_part(RoomSink.GROUND):
+	var ground_batches: Array[Dictionary] = sink.of_part(RoomSink.GROUND)
+	for k: int in ground_batches.size():
+		var batch: Dictionary = ground_batches[k]
 		var record: Dictionary = batch["record"]
 		var node := MeshInstance3D.new()
 		node.name = GROUND_NODE
 		node.transform = record.get("transform", Transform3D.IDENTITY)
-		node.mesh = ground_mesh(view, batch, plans)
+		node.mesh = sink.floors[k] if k < sink.floors.size() else ground_mesh(batch, plans)
+		if bool(record.get("relief", false)):
+			view.set_meta("floor_mesh", node.mesh)
 		node.material_override = ground_material(view.catalogue_of(), str(batch["key"]), record.get("params", {}))
 		DrawReach.none(node)
 		node.visible = not bool(record.get("hidden", false)) and not view.has_meta(CaveRoomField.META)
 		RoomGroundFrame.ground_node(view).add_child(node)
 
-static func ground_mesh(view: MapRoomView, batch: Dictionary, plans: RoomPlans) -> ArrayMesh:
-	var relief: bool = bool((batch["record"] as Dictionary).get("relief", false))
-	var mesh: ArrayMesh
+static func ground_mesh(batch: Dictionary, plans: RoomPlans) -> ArrayMesh:
 	if not RoomSink.whole(batch) and plans != null:
-		mesh = plans.defer_floor(batch[GroundProducer.INPUTS])
-	else:
-		GroundProducer.complete(batch)
-		mesh = ArrayMesh.new()
-		var arrays: Array = batch["arrays"]
-		if not (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
-			GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
-		if relief:
-			RoomRelief.keep_grid(mesh, batch["arrays"])
-	if relief:
-		view.set_meta("floor_mesh", mesh)
-	return mesh
+		return plans.defer_floor(batch[GroundProducer.INPUTS])
+	return RoomFill.make_floor(batch)

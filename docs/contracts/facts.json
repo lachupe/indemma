@@ -693,6 +693,27 @@
    "state": "open"
   },
   {
+   "id": "room_chunks.ready",
+   "sees": "the RAM level of the bake's room tiles: every tile of room_tiles.bin read once on worker threads at Loading (nearest the login room first) and kept for the session, the room records with the placements as bytes, and every baked room's floor mesh made once and kept; the rows' use still asks the player's knowledge (RoomTiles.usable_row)",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_fill.gd:RoomFill",
+   "record": "data/world/room_tiles.bin",
+   "readers": [
+    "src/runtime/rooms/room_tiles.gd",
+    "src/runtime/rooms/room_attach.gd",
+    "src/runtime/world/map_window.gd",
+    "src/runtime/app/startup_watch.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_tiles_smoke.gd"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd fill_keeps_every_tile (every tile held, every ground batch of a baked room has a ready floor made once and kept, a new store gets a new fill) and same_ground (the floor drawn from the fill stands, shows and spans like the produced one)",
+   "ticket": "FEAT.664",
+   "state": "open"
+  },
+  {
    "id": "side_pieces.drawn_edges",
    "sees": "which edges of the bake's side pieces the game draws (SidePieces.closed): every edge the edge table calls no closed course, void, opening or drawn way left out, and a closed side off the land or an opening no single frame frames; judged on the main thread on the layout as it stands (its version), never on the loader's thread: there the file is only read ahead (SidePieces.read_ahead(), PERF.54, FIX.947)",
    "stage": "game runtime",

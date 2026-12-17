@@ -455,9 +455,23 @@ var layout_pending: bool = false
 
 func _process(delta: float) -> void:
 	budget.open(WINDOW)
+	follow_fill()
 	stream(delta)
 	edges.sync()
 	budget.close()
+
+const FILL_ROOMS: StringName = &"fill.room_tiles"
+
+func follow_fill() -> void:
+	if catalogue == null or layout_pending:
+		return
+	var tiles: RoomFill = RoomFill.of(catalogue)
+	if tiles.ready():
+		return
+	FrameBudget.begin(FILL_ROOMS)
+	tiles.start(current)
+	tiles.step(Time.get_ticks_usec() + RoomFill.MAKE_USEC)
+	FrameBudget.end(FILL_ROOMS)
 
 func nearest_first() -> void:
 	var rings: Dictionary[String, float] = rings_of(pending)

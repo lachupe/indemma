@@ -11,6 +11,7 @@ var storey: int = 0
 var cell: Vector2i = Vector2i.ZERO
 var prop_plan: Dictionary = {}
 var batches: Array[Dictionary] = []
+var floors: Array[ArrayMesh] = []
 
 func _init(room: String = "") -> void:
 	id = room
