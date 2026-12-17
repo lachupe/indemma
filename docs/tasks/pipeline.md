@@ -132,6 +132,7 @@ none
 - [MAPEDIT.1404](../../docs/tasks/backlog/mapedits/MAPEDIT.1404.md) the cave still has some tearing. may be we should not try to connect… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1405](../../docs/tasks/backlog/mapedits/MAPEDIT.1405.md) exit west, and then another exit west in western room both do not cov… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1406](../../docs/tasks/backlog/mapedits/MAPEDIT.1406.md) huge door west. would be ok, but it doesnt even open (needs-verification, P1) — no branch — no note
+- [MAPEDIT.1409](../../docs/tasks/backlog/mapedits/MAPEDIT.1409.md) this concrete squarew block as exit down is strange here. ladder woul… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1410](../../docs/tasks/backlog/mapedits/MAPEDIT.1410.md) wtf is this quare block again? The door is stickywebs (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1412](../../docs/tasks/backlog/mapedits/MAPEDIT.1412.md) when i stand in this room the door W N is drawn, see the screenshot a… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1413](../../docs/tasks/backlog/mapedits/MAPEDIT.1413.md) but when i move west, the door disappears (needs-verification, P1) — no branch — no note
