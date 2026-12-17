@@ -313,8 +313,10 @@ def _posts(b: Builder, table: dict) -> None:
         base = v.storey * float(P.LEVEL)
         source = {"vertex": v.key, "kind": v.kind, "part": v.part, "rooms": [k for k in v.rooms if k],
                   "rule": f"the {v.kind} vertex owns one post"}
-        stone_kit = P.material(v.part) == "stone"
-        for lo, hi, stone in ([(base, base + top, False)] if stone_kit else b.stone_bands(base, base + top)):
+        outer = "" in v.rooms
+        source["outer"] = outer
+        plain = P.material(v.part) == "stone" or not outer
+        for lo, hi, stone in ([(base, base + top, False)] if plain else b.stone_bands(base, base + top)):
             b.add(f"post/{v.key}" + ("/stone" if stone and hi < base + top else ""), "quoin" if stone else v.part, "box", "solid",
                   "walls", source, ((x0 + x1) / 2, (lo + hi) / 2, (z0 + z1) / 2), (x1 - x0, hi - lo, z1 - z0), storey=v.storey)
         b.markers.append({"key": f"{v.key}/axes", "kind": "axes", "at": b.world(float(v.at[0]), base, float(v.at[1])),
@@ -373,6 +375,11 @@ def _over(rect: tuple[float, float, float, float], below: list[tuple[float, floa
 TABLE = (2.0, 0.8, 1.2)
 
 
+def _centre(members: list[Room]) -> tuple[float, float]:
+    x0, z0, x1, z1 = (float(v) for v in hall_rect(members))
+    return (x0 + x1) / 2, (z0 + z1) / 2
+
+
 def _free_spot(rect: tuple[float, float, float, float], taken: list[tuple[float, float, float, float]],
                margin: float = 0.5) -> tuple[float, float] | None:
     x0, z0, x1, z1 = rect
@@ -410,6 +417,7 @@ def _floors(b: Builder, rooms: list[Room], wells: dict[int, list[tuple[float, fl
             continue
         spot = _free_spot(tuple(float(v) for v in hall_rect(members)), taken.get(storey, []) + wells.get(storey, []))
         if spot is None:
+            b.markers.append({"key": f"furnishing/{key}", "kind": "no_free_floor", "at": b.world(*_xyz(_centre(members), 0.0))})
             continue
         b.add(f"furnishing/{key}", "furnishing", "box", "furnishing", "props",
               {"rule": "one table per room, on free floor nearest the middle", "room": key},
@@ -443,11 +451,11 @@ def _climbs(b: Builder, rooms: list[Room]) -> tuple[list[dict], dict[int, list],
             b.add(f"{key}/{piece.key}", part[piece.part], "box", "solid", "climb", {"rule": f"{c.kind} from {c.low} to {c.high}"},
                   ((x0 + x1) / 2, (piece.y[0] + piece.y[1]) / 2, (z0 + z1) / 2), (x1 - x0, piece.y[1] - piece.y[0], z1 - z0),
                   storey=low.storey, group=key)
-        if c.kind == "trapdoor":
-            x0, z0, x1, z1 = found.wells[0]
+        if found.hatch is not None:
+            x0, z0, x1, z1 = C.plan_rect(c, *found.hatch)
             top = base + height
-            b.add(f"{key}/hatch", "hatch", "box", "furnishing", "climb", {"rule": "the hatch stands open beside its well"},
-                  ((x0 + x1) / 2, top + 0.7, z0 - 0.06), (x1 - x0, 1.4, 0.1), storey=high.storey, group=key)
+            b.add(f"{key}/hatch", "hatch", "box", "furnishing", "climb", {"rule": "the hatch stands open behind its well"},
+                  ((x0 + x1) / 2, top + 0.7, (z0 + z1) / 2), (x1 - x0, 1.4, z1 - z0), storey=high.storey, group=key)
         wells.setdefault(high.storey, []).extend(found.wells)
         rows.append({"key": key, "kind": c.kind, "low": c.low, "high": c.high, "base": base, "top": base + height,
                      "rise": round(found.rise, ROUND), "wells": [[round(v, ROUND) for v in w] for w in found.wells],
@@ -485,35 +493,34 @@ def _ceilings(b: Builder, rooms: list[Room]) -> None:
                       (hi - lo, thick, c - a), storey=storey, group="lid")
 
 
+def _band(b: Builder, line: Line, a: float, c: float) -> tuple[float, float, float, float]:
+    pts = [b.run_point(line, t, z) for t in (a, c) for z in (-float(P.WALL_DEPTH), 0.0)]
+    return (round(min(p[0] for p in pts), 6), round(min(p[1] for p in pts), 6),
+            round(max(p[0] for p in pts), 6), round(max(p[1] for p in pts), 6))
+
+
 def _footing(b: Builder, lines: list[Line], fits: dict, floor: float) -> None:
     slope = float(b.fixture.slope)
     course = float(P.COURSE)
+    top = -float(P.FLOOR_DEPTH)
+    covered = [_band(b, l, 0.0, float(l.length)) for l in lines if l.kind == "exterior" and l.storey < 0]
     for line in lines:
         if line.kind != "exterior" or line.storey != 0:
             continue
-        cellar = [l for l in lines if l.kind == "exterior" and l.storey < 0]
-        last = float(line.length - line.ends[1].margin)
-        joints = sorted({0.0, last} | {float(s.start) for s in fits[line.name].segments if float(s.start) < last})
+        length = float(line.length)
+        joints = sorted({0.0, length} | {float(s.start) for s in fits[line.name].segments if 0.0 < float(s.start) < length})
         for a, c in zip(joints, joints[1:]):
-            mid = b.run_point(line, (a + c) / 2, 0.0)
-            if any(_on_line(l, mid) for l in cellar):
-                continue
-            pts = [b.run_point(line, t, z) for t in (a, c) for z in (-1.0, 0.0)]
-            ground = min(slope * p[0] for p in pts)
-            need = floor - float(P.FLOOR_DEPTH) - ground
-            if need <= 1e-9:
-                continue
-            bottom = floor - float(P.FLOOR_DEPTH) - course * math.ceil(need / course - 1e-9)
-            b.box_on_run(line, f"{line.name}/footing-{a:g}", "footing", "solid", "floor",
-                         {"rule": "stepped footing to the ground", "run": line.name, "ground": round(ground, 4)},
-                         a, c, -1.0, 0.0, bottom - floor, -float(P.FLOOR_DEPTH))
-
-
-def _on_line(line: Line, point: tuple[float, float]) -> bool:
-    (sx, sz), (ex, ez) = ((float(v) for v in line.start), (float(v) for v in line.end))
-    if abs(sx - ex) < 1e-9:
-        return abs(point[0] - sx) < 1e-6 and min(sz, ez) - 1e-6 <= point[1] <= max(sz, ez) + 1e-6
-    return abs(point[1] - sz) < 1e-6 and min(sx, ex) - 1e-6 <= point[0] <= max(sx, ex) + 1e-6
+            band = _band(b, line, a, c)
+            for i, (x0, z0, x1, z1) in enumerate(C.rect_minus(band, covered)):
+                ground = min(slope * x0, slope * x1)
+                need = floor + top - ground
+                if need <= 1e-9:
+                    continue
+                bottom = floor + top - course * math.ceil(need / course - 1e-9)
+                b.add(f"{line.name}/footing-{a:g}" + (f"/{i}" if i else ""), "footing", "box", "solid", "floor",
+                      {"rule": "stepped footing to the ground", "run": line.name, "ground": round(ground, 4)},
+                      ((x0 + x1) / 2, (bottom - floor + top) / 2, (z0 + z1) / 2), (x1 - x0, top - bottom + floor, z1 - z0))
+            covered.append(band)
 
 
 def _steps(b: Builder, door_line: Line, row: dict, floor: float, proj: float) -> None:

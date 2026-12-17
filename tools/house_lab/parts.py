@@ -15,7 +15,6 @@ CELL = q(CELL_UNITS)
 LEVEL = q(LEVEL_HEIGHT)
 FOLK = folk.size_of("mannish")
 STOREY = q(FOLK["storey"])
-RISE = q(FOLK["rise"])
 JOIST_ZONE = LEVEL - STOREY
 
 

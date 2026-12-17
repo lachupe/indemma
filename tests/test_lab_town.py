@@ -320,8 +320,6 @@ class DwarvenHall(unittest.TestCase):
         self.assertEqual((hall.role, hall.street), ("underground_hall", "rock"))
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class Climbs(unittest.TestCase):
@@ -480,3 +478,34 @@ class CellarJoint(unittest.TestCase):
                             for c in cellars)]
             self.assertTrue(over, key)
             self.assertEqual({round(b[0][1], 4) for b in over}, {max(tops)}, key)
+
+
+class ReviewCases(unittest.TestCase):
+    def test_a_raised_house_stays_closed_down_to_the_ground_whatever_its_cellar_edge(self):
+        base = town.fixtures()["h16"]
+        for x in ("5", "6", "7", "8"):
+            rooms = tuple(replace(r, x0=P.q(x)) if r.storey == -1 else r for r in base.rooms)
+            f = replace(base, rooms=rooms, climbs=(C.Climb("turning", "h16-cellar", "h16", (P.q(x) + 2, P.q("1.3")), 90),))
+            doc = plan.build(f, 0)
+            self.assertEqual(checks.base_closed_faults(doc), [], x)
+            self.assertEqual(checks.solid_overlaps(doc), [], x)
+
+    def test_a_trapdoor_leaves_its_way_off_the_top_free_at_every_heading(self):
+        base = town.fixtures()["h6"]
+        spots = {0: (24, 12), 90: (30, 10), 180: (26, 12), 270: (30, 13)}
+        for heading, (x, z) in spots.items():
+            climbs = tuple(c if c.kind != "trapdoor" else replace(c, at=(P.q(x), P.q(z)), heading=heading) for c in base.climbs)
+            doc = plan.build(replace(base, climbs=climbs), 0)
+            self.assertEqual(checks.climb_faults(doc), [], heading)
+
+    def test_only_outer_posts_take_a_stone_foot(self):
+        doc = plan.build({h.key: h for h in town.build_town().houses}["h15"].fixture, 0)
+        quoins = [p for p in doc["placements"] if p["part"] == "quoin"]
+        self.assertTrue(quoins)
+        self.assertTrue(all(p["source"]["outer"] for p in quoins))
+        self.assertTrue([p for p in doc["placements"] if p["part"] == "post_cross"])
+
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -13,6 +13,7 @@ LADDER_WIDTH = 0.8
 LADDER_WELL = (1.4, 1.4)
 RUNG = 0.3
 RAIL = 0.12
+HATCH = 0.1
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,7 @@ class Shape:
     wells: list[tuple[float, float, float, float]]
     rise: float
     arrive: tuple[float, float]
+    hatch: tuple[tuple[float, float], tuple[float, float]] | None = None
 
 
 def axes(heading: int) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -107,8 +109,10 @@ def shape(c: Climb, base: float, height: float, underside: float) -> Shape:
     if c.kind in ("ladder", "trapdoor"):
         pieces, rise, arrive = _ladder(c, base, height, underside)
         d = height * LADDER_SLANT
-        wells = [plan_rect(c, (d - LADDER_WELL[0], d), (-LADDER_WELL[1] / 2, LADDER_WELL[1] / 2))]
-        return Shape(pieces, wells, rise, arrive)
+        side = (-LADDER_WELL[1] / 2, LADDER_WELL[1] / 2)
+        wells = [plan_rect(c, (d - LADDER_WELL[0], d), side)]
+        hatch = ((d - LADDER_WELL[0] - HATCH, d - LADDER_WELL[0]), side) if c.kind == "trapdoor" else None
+        return Shape(pieces, wells, rise, arrive, hatch)
     pieces, rise, arrive = _steps(c, base, height)
     low = [p for p in pieces if underside - p.y[1] < HEADROOM]
     wells = []

@@ -381,6 +381,10 @@ def climb_faults(doc: dict) -> list[str]:
                     out.append(f"{c['key']}: the floor of storey {high['storey']} is not cut over its well")
                     break
         ax, az = c["arrive"]
+        for key, (p, b) in boxes.items():
+            if b is not None and p["role"] in SOLID_ROLES and p["layer"] != "floor" and b[0][1] < c["top"] + climb_mod.HEADROOM \
+                    and b[1][1] > c["top"] + 1e-6 and b[0][0] - 0.4 < ax < b[1][0] + 0.4 and b[0][2] - 0.4 < az < b[1][2] + 0.4:
+                out.append(f"{c['key']}: {key} blocks the way off the top")
         if not _in_rect(high["rect"], ax, az) or not any(b[0][0] <= ax <= b[1][0] and b[0][2] <= az <= b[1][2] for b in floors):
             out.append(f"{c['key']}: it does not arrive on the floor of {c['high']}")
         if c["kind"] in ("stair", "turning"):
@@ -409,7 +413,7 @@ def stone_faults(doc: dict) -> list[str]:
     out = []
     for p in doc["placements"]:
         faced = p["layer"] == "walls" and p["role"] in ("exterior", "frame") and p["source"].get("run") in exterior
-        post = "vertex" in p["source"] and p["part"] != "anchor"
+        post = p["source"].get("outer", False) and p["part"] != "anchor"
         if not (faced or post):
             continue
         b = _local_box(p)
@@ -436,7 +440,11 @@ def reach_faults(doc: dict) -> list[str]:
             a, b = r["rooms"]
             links[a].add(b)
             links[b].add(a)
+    out = []
     for c in doc["climbs"]:
+        if c["low"] not in real or c["high"] not in real:
+            out.append(f"{c['key']} leads to a decorative room")
+            continue
         links[c["low"]].add(c["high"])
         links[c["high"]].add(c["low"])
     start = {room for d in doc["doors"] if d["exterior"] for room in runs[d["run"]]["rooms"]}
@@ -447,8 +455,8 @@ def reach_faults(doc: dict) -> list[str]:
                 seen.add(nxt)
                 todo.append(nxt)
     if not start:
-        return ["no room has a door to the outside"]
-    return [f"{k} is not reached through doors and climbs" for k in sorted(real - seen)]
+        return out + ["no room has a door to the outside"]
+    return out + [f"{k} is not reached through doors and climbs" for k in sorted(real - seen)]
 
 
 def floor_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
@@ -492,7 +500,8 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
             continue
         found_all = [("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
                      ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc)), ("climb", climb_faults(doc)),
-                     ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc)), ("stone", stone_faults(doc))]
+                     ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc)), ("stone", stone_faults(doc)),
+                     ("base", base_closed_faults(doc))]
         if doc["inputs"]["setting"] == "rock":
             found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc))]
         for name, found in found_all:
@@ -721,6 +730,34 @@ def visible(doc: dict, viewer: int | None) -> set[str]:
     if viewer is None:
         return {p["key"] for p in doc["placements"]}
     return {p["key"] for p in doc["placements"] if p["group"] != "lid" and p["storey"] <= viewer}
+
+
+def base_closed_faults(doc: dict, step: float = 0.25) -> list[str]:
+    floor, slope = doc["inputs"]["floor"], doc["inputs"]["slope"]
+    if floor <= 0:
+        return []
+    px, pz = doc["pivot_local"][0], doc["pivot_local"][2]
+    solids = [b for b in (_local_box(p) for p in doc["placements"] if p["role"] in SOLID_ROLES) if b is not None]
+    out = []
+    for run in doc["runs"]:
+        if run["kind"] != "exterior" or run["storey"] != 0:
+            continue
+        sx, sz = run["local"]["start"]
+        a = math.radians(run["local"]["yaw"])
+        ux, uz, nx, nz = math.cos(a), -math.sin(a), math.sin(a), math.cos(a)
+        t = step / 2
+        while t < run["length"]:
+            x, z = sx + ux * t - nx * 0.5, sz + uz * t - nz * 0.5
+            ground = slope * x - floor
+            y = ground + step / 2
+            while y < 0.0:
+                if not any(b[0][0] - 1e-6 <= x <= b[1][0] + 1e-6 and b[0][1] - 1e-6 <= y <= b[1][1] + 1e-6
+                           and b[0][2] - 1e-6 <= z <= b[1][2] + 1e-6 for b in solids):
+                    out.append(f"{run['key']}: open under the wall at {t:g}, height {y + floor:.2f} above the ground line")
+                    break
+                y += step
+            t += step
+    return out
 
 
 def footing_faults(doc: dict) -> list[str]:
