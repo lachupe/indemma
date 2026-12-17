@@ -69,3 +69,6 @@ Asked: the Lhun coast north of the Grey Havens, where Arda's sea covers a strip 
 through its floor. Options: a land-stage rule "the coast stands back from a dry room" (wandering shore, decks and bridges keep their
 water, ratchet to 0, one bake, the whole Lhun coast strip changes), a shader-only change at 1122's gate model, or leave it open.
 The user chose "Coast stands back (Recommended)". Implement the land-stage rule; the shader-only option is rejected.
+The user added: "But keep in mind the rooms where you can wander. This exceptions at the golf of luhn, about 2 rooms of the actual coast".
+The rooms one can wander about two rooms out from the true coast of the Gulf of Lhun are exceptions: the coast does not stand back
+for them, and they keep the water MUME describes, decided from the rooms' own terrain or words, never from a list of ids.
