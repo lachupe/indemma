@@ -82,6 +82,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0405 — Board-started Claude workers run with a shell; the run time is their limit](0405-board-started-claude-workers-run-with-a-shell-the-run-time-is-their-li.md) · accepted · process, sessions, tooling
 - [0409 — Before PLEASE LAND a branch runs the landing selection once](0409-before-please-land-a-branch-runs-the-landing-selection-once.md) · accepted · process, tests, landing
 - [0411 — Board messages go to one session; no broadcasts](0411-board-messages-go-to-one-session-no-broadcasts.md) · accepted · process, sessions, tooling
+- [0417 — The game is alpha-ready when the backlog is at zero](0417-the-game-is-alpha-ready-when-the-backlog-is-at-zero.md) · accepted · goals, stabilize, verification, alpha
 
 ## Bake, data and map truth
 
@@ -420,6 +421,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **acceptance**: 0029, 0063, 0064, 0294, 0345, 0370
 - **accepted**: 0316
 - **agents**: 0160, 0206, 0253, 0371
+- **alpha**: 0417
 - **animation**: 0208
 - **architecture**: 0002, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0321, 0324, 0328, 0346, 0352, 0354, 0355, 0356, 0357, 0362
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385
@@ -463,6 +465,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **folk**: 0215
 - **fonts**: 0341
 - **gems**: 0318
+- **goals**: 0417
 - **graphics**: 0410
 - **ground**: 0067
 - **growth**: 0211
@@ -540,6 +543,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **spaces**: 0002, 0110, 0138, 0144, 0147, 0286, 0288
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
+- **stabilize**: 0417
 - **start-up**: 0209, 0242, 0243, 0269, 0271, 0292, 0298, 0307, 0309, 0319, 0333, 0410, 0413
 - **start-up memory**: 0404
 - **store**: 0024, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0350
@@ -556,6 +560,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **tripo**: 0112
 - **ui**: 0011, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0236, 0238, 0246, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333, 0338, 0341, 0342, 0344, 0347, 0359, 0381, 0393
 - **variety**: 0331
+- **verification**: 0417
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294, 0332, 0370
 - **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234, 0382, 0402, 0403
