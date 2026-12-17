@@ -1416,6 +1416,23 @@ class Irregular(unittest.TestCase):
         self.assertEqual(moved.at, window.at + P.q("0.5"))
         self.assertEqual(checks.run_all(f, headings=(0,)), {})
 
+    def test_openings_in_one_column_stay_in_one_column(self):
+        for h in self.houses:
+            base = town.plain(h.key)
+            for seed, amount in ((0, 1.0), (1, 0.5), (2, 1.0), (3, 1.0), (4, 1.0)):
+                f = vary.vary(base, vary.Variation(seed=seed, amount=amount))
+                lines = {o.source: vary.front_line(f, o) for o in f.openings}
+                for members in vary.columns(base):
+                    self.assertEqual(len({lines[o.source] for o in members}), 1, (h.key, seed, [o.source for o in members]))
+
+    def test_a_shift_asked_for_one_opening_moves_its_column(self):
+        base = town.plain("fornost")
+        column = max(vary.columns(base), key=len)
+        self.assertGreater(len(column), 1)
+        f = vary.vary(base, vary.Variation(shifts=((column[-1].source, P.q("-0.25")),)))
+        moved = {o.source: o.at for o in f.openings}
+        self.assertEqual({moved[o.source] - o.at for o in column}, {P.q("-0.25")})
+
     def test_a_shift_that_cannot_build_is_refused(self):
         base = town.plain("h6")
         window = next(o for o in base.openings if o.kind == "window")
