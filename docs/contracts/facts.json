@@ -672,6 +672,22 @@
    "state": "settled"
   },
   {
+   "id": "side_chunks.rows",
+   "sees": "what every side tile draws that needs no model, per 64-unit tile (frame, storey, x, y): each closed piece's place, turn, size, colour, edge, closing flag, variant pick, tree kind and seed, the land under it, the nearest opening, each edge's across direction, the bank arrays and kit pose groups per edge; before knowledge, the game's edge exclusions, cave shells and the distance dial",
+   "stage": "3 bake Python",
+   "owner": "bake/side_chunks/rows.py:make",
+   "record": "data/world/side_chunks.bin",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_chunks.py"
+   ],
+   "drawn_check": "tests/test_side_chunks.py (stamps, replay, single-tile reads); the rows equal SideDraw's posing inputs bit for bit at rooms 117089 and 6321 (FEAT.655 step A proof); FEAT.655 step B adds the game's draw check",
+   "ticket": "FEAT.655",
+   "state": "open"
+  },
+  {
    "id": "side_pieces.drawn_edges",
    "sees": "which edges of the bake's side pieces the game draws (SidePieces.closed): every edge the edge table calls no closed course, void, opening or drawn way left out, and a closed side off the land or an opening no single frame frames; judged on the main thread on the layout as it stands (its version), never on the loader's thread: there the file is only read ahead (SidePieces.read_ahead(), PERF.54, FIX.947)",
    "stage": "game runtime",

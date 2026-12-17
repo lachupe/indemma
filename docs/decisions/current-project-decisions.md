@@ -23,6 +23,10 @@ Room artwork sits under the minimap. The gear holds the room mode setting.
 
 [ADR 0395](../adr/0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md) ("Lamps first", 2026-12-16): prop kinds with a `spacing`, the street lamps, choose their slot before a room's other loose props, in the window and in the bake's prop plan alike.
 
+## Side tiles baked as chunks
+
+[ADR 0415](../adr/0415-side-tiles-become-baked-chunks-a-python-step-decides-model-free-rows-p.md) (FEAT.655): bake step 8c decides the side tiles' model-free rows per 64-unit tile, again only where a tile's stamp moved; 8ce writes `side_chunks.bin` with an index for single-tile reads. The game fills ready buffers with the models' facts and masks rows by knowledge.
+
 ## Streaming during play
 
 [ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)

@@ -1676,6 +1676,40 @@
      "code": "room_tiles_export"
     }
    }
+  },
+  "side_chunks": {
+   "modules": [
+    "bake.side_chunks",
+    "bake.side_chunks.banks",
+    "bake.side_chunks.export",
+    "bake.side_chunks.kinds",
+    "bake.side_chunks.produce",
+    "bake.side_chunks.rows",
+    "bake.side_chunks.table"
+   ],
+   "imports": {
+    "bake.side_pieces.side_pieces_file": "the side pieces' one file reader: the records, the tiles and the kit batches each tile's rows are made of"
+   },
+   "code": {
+    "side_chunks": {
+     "python": [
+      "bake.side_chunks.produce"
+     ]
+    },
+    "side_chunks_export": {
+     "python": [
+      "bake.side_chunks.export"
+     ]
+    }
+   },
+   "rows": {
+    "side_chunks": {
+     "code": "side_chunks"
+    },
+    "side_chunks_export": {
+     "code": "side_chunks_export"
+    }
+   }
   }
  },
  "above": [

@@ -47,6 +47,14 @@ def read(path: str) -> tuple[dict, np.ndarray]:
     return head, np.frombuffer(raw, RECORD, int(head.get("count", (len(raw) - start) // RECORD.itemsize)), start)
 
 
+def read_with_kits(path: str) -> tuple[dict, np.ndarray, bytes]:
+    raw = _raw(path)
+    head, start = _split(raw)
+    count = int(head.get("count", (len(raw) - start) // RECORD.itemsize))
+    end = start + count * RECORD.itemsize
+    return head, np.frombuffer(raw, RECORD, count, start), bytes(raw[end:])
+
+
 def placed(head: dict, rec: np.ndarray) -> dict[str, np.ndarray]:
     """Per piece: frame (an index into the header's `frames`, 0 the world), storey, and x, y in units of that frame."""
     tile = float(head["tile"])

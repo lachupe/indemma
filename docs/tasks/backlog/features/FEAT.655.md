@@ -27,7 +27,7 @@ Depends on: design `<storage>/advice-2026-12-17/build-whole-world.md` sections 6
 poc/world-chunks-1217 @ ea7370e837 (`<storage>/world-chunks-1217/notes.md`, verdict GO).
 Constraints: ADR 0328 (Python transformers, pieces in the store, binary exporters at the end), ADR 0239 (an edit builds only
 what it reaches), ADR 0140 (workers do not bake), ADR 0266, the architecture split (bake never references src/runtime);
-ADR 0415 (this ticket's design, proposed).
+ADR 0415 (this ticket's design, accepted 2026-12-17 as the Performance session's call).
 
 Fact and owner: new: side chunk rows (owner step 8c, bake/side_chunks/); the drawn side pieces stay SideDraw's.
 
@@ -69,12 +69,23 @@ Fact and owner: new: side chunk rows (owner step 8c, bake/side_chunks/); the dra
      numbers. Est. 1.5-2 days. Needs A's file (from the scratch proof) for its pictures.
 - Pictures equal need the Python port to match GDScript floats (banks' value noise, across fit); A proves it by comparing its
   rows with SideDraw's on the two windows before B starts.
+- 2026-12-17 (Performance session): ADR 0415 accepted (no Bake reshaping session exists; the coordinator gave the same view).
+- 2026-12-17 (worker A), details B must know: rows name edges, meshes and roles by name (renumbered tables wake no tile); a
+  linear piece's variant stays the game's (it hashes the game's edge number); banks are arrays per edge (a knowledge mask hides a
+  whole edge's bank; SideDraw merged a tile's edges into one field, so where two edges' caps overlap the ground and soil blend
+  may differ slightly; not measured); kit groups carry each row's role (shell walls are masked by role and edge); the distance dial is not read
+  (its value needs the posed height); every record of an edge the bake closed is included, the game's `SidePieces.of()`
+  exclusions, shell gaps, light and lifted storeys are masks.
 
 ## Handoff / resume
 
 Updated: 2026-12-17 Europe
 Commit: see branch feat/world-chunks-1217
-Implemented: ticket, ADR 0415 (proposed). No code yet.
-Validation: none yet.
-Next action: worker A (bake producer and exporter, scratch proof).
-Blockers / unverified: ADR 0415 awaits the Bake reshaping owner or the user.
+Implemented: step A. `bake/side_chunks/` (8c `produce.py`, 8ce `export.py`, `table.py` stamps, `rows.py` rows and tile blob,
+`banks.py` the BankMesh port); recipe, release.sh and folders rows; `tests/test_side_chunks.py`; facts row `side_chunks.rows`.
+Validation (scratch copy of the piece store and of the release's world files, no bake): whole map 6,475 tiles in 26 s (stamps
+1.3 s), `side_chunks.bin` 26.2 MB; one-room edits: room 117089 (8 pieces) 1 tile in 1.2 s, room 5479 (112 pieces, banks) 2 tiles;
+unchanged replay 0 tiles, 0.6 s, file not rewritten. Rows against SideDraw (Godot dump of its own functions): 45 tiles, 7,857 rows,
+124 bank meshes (16,350 vertices), 2,005 kit groups and 320 kit lines all bit-equal. Proof tools in `<storage>/world-chunks-1217/compare/`.
+Next action: worker B (game reader, RAM fill, ring, masks, smokes, pictures), then the one --landing gate.
+Blockers / unverified: none for A.

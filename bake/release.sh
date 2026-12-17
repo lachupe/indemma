@@ -219,6 +219,8 @@ step 8f "the far levels drawn and packed (one Godot run where a tile changed; ma
 step 8t "the rooms' ground and trees produced into the store where their input changed (Godot shards)" python3 -m bake.room_tiles.produce "$(in_of 8t)" "--map=$map"
 step 8tp "the room tiles packed where a room changed" python3 -m bake.room_tiles.packed
 step 8te "room_tiles.bin from the store" python3 -m bake.room_tiles.export "$(out_of 8te)"
+step 8c "the side tiles' model-free rows where a tile's stamp moved" python3 -m bake.side_chunks.produce "$(in_of 8c)"
+step 8ce "side_chunks.bin from the store" python3 -m bake.side_chunks.export "$(out_of 8ce)"
 step 9 "the release's manifest and the game's files of its JSON files" python3 -m bake.bake_inputs release "$(in_of 9)" "--out=$(out_of 9)"
 if (( verify )); then
   step 10 "verify, and its stamp" python3 -m bake.tools.verify "$(in_of 10)" --layout-exported --ledges "--out=$(out_of 10)"

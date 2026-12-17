@@ -412,7 +412,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0060 — One room database as the source of every room input](0060-one-room-database.md) · proposed · data, readings, architecture
 - [0375 — Bree reads through hill, hedge and road, the Pony through its five rooms](0375-bree-reads-through-hill-hedge-and-road-the-pony-through-its-five-rooms.md) · proposed · art, cities, rooms
 - [0376 — Try the atlas beyond the aerial view in the open world](0376-try-the-atlas-beyond-the-aerial-view-in-the-open-world.md) · proposed · art, camera, rendering
-- [0415 — Side tiles become baked chunks: a Python step decides model-free rows per tile, the game fills ready buffers](0415-side-tiles-become-baked-chunks-a-python-step-decides-model-free-rows-p.md) · proposed · bake, perf, walls
+- [0415 — Side tiles become baked chunks: a Python step decides model-free rows per tile, the game fills ready buffers](0415-side-tiles-become-baked-chunks-a-python-step-decides-model-free-rows-p.md) · accepted · bake, perf, walls
 
 ## By tag
 

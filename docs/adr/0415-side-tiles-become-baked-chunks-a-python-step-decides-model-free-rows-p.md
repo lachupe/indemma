@@ -1,6 +1,6 @@
 # 0415 — Side tiles become baked chunks: a Python step decides model-free rows per tile, the game fills ready buffers
-Status: proposed
-Date: 2026-12-17   Decided by: the FEAT.655 worker, in the absence of a Bake reshaping owner on the board (the coordinator's view of 2026-12-17: a separate step with its own stamps, checked against ADR 0140 and ADR 0328)
+Status: accepted
+Date: 2026-12-17   Decided by: the Performance session (FEAT.655); no Bake reshaping session exists on the board, and the coordinator's view of 2026-12-17 was the same (a separate step with its own stamps, checked against ADR 0140 and ADR 0328). Accepted 2026-12-17 as the Performance session's call.
 Tags: bake, perf, walls   Tickets: FEAT.655, PERF.36, FEAT.586
 
 ## Evidence
@@ -17,15 +17,22 @@ buffer exists without the models.
 
 ## Decision
 - A new Python step (tag `8c`, folder `bake/side_chunks/`) owns kinds `side_chunk.in` (a tile's stamp: the sha of everything it
-  read) and `side_chunk.rows` (the tile's rows). A tile is a 64-unit square of one frame and storey, the side tiles' key.
-- Per tile it decides everything that does not need a model: each record's place, turn, width, height, colour, edge, the
-  model variant key and closing flag, the tree kind per tree kit, the land height under it, the side's across direction and
-  the distance to the nearest opening; the bank arrays per edge; the kit pose groups per edge. Every closed record is
-  included; nothing depends on the player's knowledge.
-- A tile is computed again only when its stamp moved: its own and its eight neighbours' records, its kit rows, its edges'
-  verdicts, the land it samples and the dial table. No whole-map pass and no fan-out past the 3 x 3 neighbourhood.
+  read), `side_chunk.rows` (the tile's rows, zstd) and `side_chunk.file` (the input files' sums of the last finished run). A tile is a
+  64-unit square of one frame and storey, the side tiles' key.
+- Per tile it decides everything that does not need a model: each closed record's place, turn, width, height, colour, edge (by its
+  key), closing flag, the variant pick (a spot's hash; a linear piece's pick stays the game's, it hashes the game's edge number), the
+  tree's classic kind and trial seed, the land height under it (world storey 0), the distance to the nearest opening, each edge's
+  across direction; the bank arrays per edge (BankMesh.arrays_of() of that edge's pieces, so a knowledge mask hides a whole edge's
+  bank); the kit pose groups per edge with each row's role, and the kit lines. Every record of an edge the bake closed is included;
+  nothing depends on the player's knowledge, the game's exclusions (`SidePieces.of()`), cave shells or the distance dial (the dial's
+  value needs the posed height, so the game computes it).
+- A tile is computed again only when its stamp moved: its own records (meshes, roles and edges by name, so renumbered tables wake
+  nothing) and kit batch, its neighbours' openings and the neighbours' bank pieces that reach it (the same reach the banks read),
+  and, on the world's storey 0, the fine land and cuts under it with a margin. When no input file and no code changed the step reads
+  nothing more. No whole-map computation and no fan-out past the 3 x 3 neighbourhood; finished tiles are committed in batches, so a
+  stopped run resumes with the rest.
 - An exporter step (`8ce`) writes `side_chunks.bin`: a header, an index of (frame, storey, x, y) to offset and length, and one
-  compressed blob a tile; written only when the pieces' digest moved.
+  compressed blob a tile; written only when a tile's rows changed since its last write.
 - The game reads every tile into RAM on worker threads during Loading, nearest the login room first, and there turns rows
   into ready MultiMesh buffers with the models' facts (the only work left that needs a model). A ring round and ahead of
   the player is handed to the renderer, charged by bytes and time a frame, released behind with a margin.
@@ -38,7 +45,8 @@ tiles it reaches; the per-row work left in the game is arithmetic on rows alread
 
 ## Consequences
 Refines the side-tile step of the whole-world design (FEAT.655). Room tiles (8t ground, trees, props) keep their own
-producer. Status stays proposed until the Bake reshaping owner or the user confirms it.
+producer. Proof (2026-12-17, a scratch copy of the piece store): the Python rows equal SideDraw's bit for bit on the 117089 and
+6321 windows (rows, banks, kit groups and lines).
 
 ## Sources
 FEAT.655; `src/runtime/world/side_draw.gd`; `tests/architecture_smoke.gd` (`SPLIT_SIDES`); ADR 0328; ADR 0140.
