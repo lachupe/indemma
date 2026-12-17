@@ -1,7 +1,7 @@
 ---
 id: "FIX.258"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.258"
@@ -48,3 +48,7 @@ Validation: none
 Next action: rewrite the check by distance or time
 Blockers / unverified: none
 Proposed TODO / changelog text: body_scale_smoke no longer depends on the frame rate.
+
+## Closed (2026-12-17)
+
+Fixed by FIX.948 (commit bd424d3c4c, 2026-12-05): the Into-the-Pony door-crossing check no longer counts rendered frames. `tests/body_scale_smoke.gd` now samples the walk through `StepTrace.walk()` (tests/step_trace.gd), which drives the step's own tweens, and `sized_at_door` sets its slack from the distance between samples, so the result does not depend on frame rate. The wrong-scale branch still fails (`wrong` must be empty). The loaded-gate failure this record names ("0 frames", wide15bake) is the one FIX.948 fixed. Not re-run under load in this audit.

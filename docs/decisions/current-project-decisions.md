@@ -149,6 +149,8 @@ keeps its five playable rooms at Bree scale. Its model guides the appearance of 
 [city house kit](../adr/0384-city-house-kit.md). Combine complete roofed houses and reusable parts
 so a house can serve as an instance entrance, a miniature or a placeholder.
 
+A way whose words name a ladder, a rope or a climb is always drawn as that climbed kind: against its support ([0228](../adr/0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md)), else standing free, never turned into stairs, a slope, a hole or a trapdoor ([0408](../adr/0408-a-ladder-named-in-the-words-is-always-drawn-as-a-ladder.md), the user 2026-12-17, FIX.1207).
+
 ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layered-places-follow-exits.md), [0023](../adr/0023-prefer-instance-over-miniature.md), [0044](../adr/0044-underground-places-are-instances.md), [0406](../adr/0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md), [0046](../adr/0046-instances-are-first-class.md), [0043](../adr/0043-cave-mouth-faces-its-exit.md), [0083](../adr/0083-cave-hints-become-shape.md), [0086](../adr/0086-shire-houses-follow-shire-culture.md), [0081](../adr/0081-deathtrap-hard-override.md).
 
 - **Direction first.** Check an exit's declared direction before other hints. An up
@@ -215,6 +217,10 @@ ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/0008-readi
 - A facade (half-timbered upper storey, plinth, gable) is a finish of the one piece that owns its stretch of side, never a runtime layer
   of its own on a side line; TownFacades is deleted and the Bree upper storey returns as the town house kit's finish (FEAT.633)
   ([0402](../adr/0402-a-facade-is-a-finish-of-the-wall-that-owns-its-stretch-never-a-separat.md)).
+- One wall a stretch: each slot of a closed side stands one structural module, the owner's; the other room's side
+  is a lining of that same wall, never a second module, and the bake's T10 fails two modules at one slot (FIX.793,
+  the user 2026-12-16: "The double walls and bree houses upper parts seem to be the biggest issue.";
+  [0403](../adr/0403-one-structural-module-a-slot-the-other-room-s-side-a-lining-of-the-sam.md), with ADR 0402).
 
 - Use one wall dressing per complex. In general, an area flagged `complex` wears its
   people's wall kit in every walled room, or the natural rock where a room's own words or type say so; "rough" walls or a neighbour's

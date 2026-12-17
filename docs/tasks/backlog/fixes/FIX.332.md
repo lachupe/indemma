@@ -1,7 +1,7 @@
 ---
 id: "FIX.332"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "props/tests"
 renamed_from: []
@@ -47,3 +47,10 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: Run props_smoke on main; check shelf count in 1765 and bench count in 38115.
 
 Pictures:
+
+## Closed (2026-12-17)
+
+Covered by FIX.1029 (done), which lists this ticket: commit 2fb60fbda6 (2026-12-11, on main) put props_smoke back in the map tier,
+and 6b3ed9c501 moved it to read maps through the bake. tests/props_smoke.gd no longer asserts shelf and bench counts at 1765 and
+38115; the column and set checks (`SET_COUNTS`) bake made-up rooms with known inputs and assert the rule. The 2026-12-01 picture
+verification was UNSURE only because a test ticket has nothing to photograph, and predates that landing.

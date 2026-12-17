@@ -89,11 +89,19 @@ class PortalExports(unittest.TestCase):
         from bake.edges import per_room as units, queued
         step = SimpleNamespace(catalogue=SimpleNamespace(keys={"a": "x", "b": "y"}),
                                layout=SimpleNamespace(frame_of=lambda rid: "portal"))
-        row = dict(unplaced=[], house=dict(key="a", record={}, inside=[]))
+        row = dict(unplaced=[], house=dict(key="a", record={}, inside=[]), shell={})
         before = {(units.FRAME, "portal"): frame(1), (units.ROOM, "x"): row, (units.ROOM, "y"): row}
         after = {(units.ROOM, "y"): dict(row, house=dict(row["house"], key="b"))}
         self.assertTrue(queued.same_summary(step, before, after, ["b"]))
         after[units.ROOM, "y"]["house"]["record"] = {"model": "mill"}
+        self.assertFalse(queued.same_summary(step, before, after, ["b"]))
+
+    def test_a_room_taken_under_a_miniatures_model_is_no_same_summary(self):
+        from bake.edges import per_room as units, queued
+        step = SimpleNamespace(catalogue=SimpleNamespace(keys={"b": "y"}), layout=SimpleNamespace(frame_of=lambda rid: "portal"))
+        row = dict(unplaced=[], house=dict(key="b", record={}, inside=[]), shell={})
+        before = {(units.FRAME, "portal"): frame(1), (units.ROOM, "y"): row}
+        after = {(units.ROOM, "y"): dict(row, shell={"space": "space:inn", "model": "res://inn.glb"})}
         self.assertFalse(queued.same_summary(step, before, after, ["b"]))
 
     def test_shape_or_other_frame_member_requires_solver(self):
