@@ -44,12 +44,23 @@ new body; one picture sheet for the user's look.
   made from it, Low 1024, Medium 2048, High 4096, picked by Graphics > Character textures for player-race bodies; ordinary mobs 1024,
   a big or important mob 2048 at most. So yes, 4K, downscaled: 2K is what most players see, 4K only on the High setting.
 - FEAT.110 (2026-10-25): "Short arms: the models, not the rig": the retarget keeps arm length; the short arms come from the T-pose pictures.
+- The user's answers, 2026-12-17: which bodies first: "The 12 worst first"; the Tripo plan: "Pro or higher" (multi-view needs Pro);
+  the pose: "Shallow A-pose" (arms about 20 degrees below the shoulder line, hands open, fingers apart); the pictures: "Tripo's own
+  image tool" (Image Generation with Nano Banana Pro, then Multi-view Generation from one approved master front view; the user makes
+  and checks the master, the four views are checked together before Send to 3D). Antigravity's weekly picture quota was the reason
+  against generating the views ourselves.
+- Census (2026-12-17): 33 of 36 player bodies had their arms stretched after making; none lacks finger bones; the Tripo bodies are
+  10-14k triangles, the parked Meshy bodies (about 3k, no fingers) and 4 Quaternius bodies are the low-poly ones:
+  <storage>/topics/bodies-1217/player-bodies-census.md. Multiview research: <storage>/topics/multiview-models-1217/research.md.
+- Pilot pb04 (Man_Caster_Female_Tripo, the human woman mage, arm span 0.748, wanted factor 1.526): the steps for Tripo Studio,
+  the master prompt and the reference portrait are in <storage>/topics/bodies-1217/pilot/ (tripo-studio-steps-pb04.md).
 
 ## Handoff / resume
 
-Updated: 2026-12-17 CET
+Updated: 2026-12-18 CET
 Commit: none
-Implemented: nothing
+Implemented: the census and the pilot's steps (no body made yet)
 Validation: none
-Next action: the census of player bodies with the broken ones marked, and the cost of the Tripo batch
+Next action: when the user says "pb04 is in", install it with tools/images/tripo_install.py (skill indemma-tripo-bodies: 4K master to
+keep/, tiers 1K/2K/4K, no arm stretching), check the arm span (at least 0.92) and the finger bones, show one sheet; then the other 11
 Blockers / unverified: the credits per Tripo body (image to model with texture and rig) to measure on the first job
