@@ -42,17 +42,20 @@ class Measures:
     tread: Fraction
     plinth: Fraction
     header: Fraction
-    surround_gap: Fraction
     lean_min_pitch: float
     roof: RoofStandIn
+
+    @property
+    def surround_gap(self) -> Fraction:
+        return self.corner
 
 
 TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q("0.3"), column=q("1.3"),
                         floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
-                        surround_gap=q("1.3"), lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
+                        lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
                                                               owner="roof.numbers"))
-DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, surround_gap=TIMBER_HOUSE.wall_depth, proud=q(0))
+DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0))
 CASTLE_WALL = replace(DWARVEN_HALL)
 DEFAULT_FAMILY = "timber_house"
 
