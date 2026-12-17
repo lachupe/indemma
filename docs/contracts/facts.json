@@ -5062,7 +5062,7 @@
   },
   {
    "id": "hand.model",
-   "sees": "a model a person chose for a room, a way or a place (the hand layer's model lines; who chose each from a closed list: place_by_hand.who_chose())",
+   "sees": "a model a person chose for a room, a way or a place (the hand layer's model lines; who chose each from a closed list: place_by_hand.who_chose()); a rule's output (its model, a building's in-place flag) is refused there (write_layer(): unsaid_models(), rule_fields())",
    "stage": "1 hand",
    "owner": "tools/place_by_hand.py:write_layer",
    "record": "data/overlays/layout_hand.json#rooms.house_model, spaces.model",
@@ -5089,12 +5089,12 @@
     "tests/test_house_model_owner.py"
    ],
    "drawn_check": "tests/entrance_models_smoke.gd (drawn_checks(): the model drawn for every hand model line on the real map)",
-   "ticket": "FIX.797 step 3b, H1 (ADR 0232)",
+   "ticket": "FIX.797 step 3b, H1 (ADR 0232), FIX.850 (ADR 0416)",
    "state": "settled"
   },
   {
    "id": "building.census_model",
-   "sees": "the model the house census froze for a building no hand line names a model for (FEAT.271's rule choice, kept where the one chooser does not yet reach it): under a hand line, over the chooser",
+   "sees": "the model the house census froze for a building no hand line names a model for (FEAT.271's rule choice, kept where the one chooser does not yet reach it): under a hand line, over the chooser; the census file's one writer is write_census() (house_spaces.py writes its flags through it, building.census_in_place)",
    "stage": "1 hand",
    "owner": "tools/house_waves.py:write_census",
    "record": "data/overlays/house_census.json#rooms.house_model, spaces.model",
@@ -5123,7 +5123,7 @@
       "bake/shared/overlay_defaults.py"
      ],
      "known": [],
-     "removed_by": "FIX.797 H1: the census has one writer, house_waves.write_census(); others read it through the overlay stack or house_waves.read_census()"
+     "removed_by": "FIX.797 H1, FIX.850: the census has one writer, house_waves.write_census(); others read it through the overlay stack or house_waves.read_census()"
     }
    ],
    "guards": [
@@ -5131,8 +5131,47 @@
     "tests/test_house_model_owner.py"
    ],
    "drawn_check": "tests/entrance_models_smoke.gd (drawn_checks(): the model drawn for every census line on the real map)",
-   "ticket": "FIX.797 H1 (ADR 0232)",
+   "ticket": "FIX.797 H1 (ADR 0232), FIX.850 (ADR 0416)",
    "state": "open"
+  },
+  {
+   "id": "building.census_in_place",
+   "sees": "that a room belongs to a building drawn where it stands (its `house_in_place`: what it is read as and which building), the rule's flag the one chooser picks that building's model by; under a hand line, never in it",
+   "stage": "1 hand",
+   "owner": "tools/house_spaces.py:place_in_place",
+   "record": "data/overlays/house_census.json#rooms.house_in_place (written through tools/house_waves.py write_census())",
+   "readers": [
+    "bake/room_rules/side_records/door_models.py:building_model",
+    "bake/layout_py/map_buildings.py:chosen",
+    "tools/found_gd/rooms/map_buildings.gd:chosen",
+    "tools/found_gd/rooms/settlements.gd",
+    "src/shared/map/map_overlay.gd:house_models",
+    "bake/layout_py/overlay_load.py:house_models"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\[\"house_in_place\"\\]\\s*=",
+     "paths": [
+      "tools/*.py",
+      "bake/*.py",
+      "bake/*/*.py"
+     ],
+     "allow": [
+      "tools/house_spaces.py",
+      "tools/house_waves.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.850 (ADR 0416): a building's in-place flag is the rule's (house_spaces.place_in_place() into the census); place_by_hand.write_layer() refuses it on a hand line"
+    }
+   ],
+   "guards": [
+    "tests/test_house_model_owner.py",
+    "tests/test_fact_owners.py"
+   ],
+   "drawn_check": "tests/test_edges_houses.py (a room's house_in_place, merged from any layer, makes its building's look and model by its words)",
+   "ticket": "FIX.850 (ADR 0416)",
+   "state": "settled"
   },
   {
    "id": "building.pool_pick",

@@ -190,6 +190,15 @@ class HandModels(unittest.TestCase):
                          "a hand line names a model and not who chose it from the closed list (a MAPEDIT or FIX id, the user's words, `by`); "
                          "a rule's model goes in data/overlays/house_census.json (tools/house_waves.py write_census())")
 
+    def test_no_hand_line_holds_a_rules_field(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import place_by_hand
+        with open(os.path.join(ROOT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
+            layer = json.load(handle)
+        self.assertEqual(place_by_hand.rule_fields(layer), [],
+                         "a hand line holds a field only a rule writes (a building's house_in_place); it goes in data/overlays/house_census.json "
+                         "(tools/house_waves.py write_census(), ADR 0416)")
+
     def scan(self, names, writers):
         import re
         writes = re.compile(r"""\bopen\(.*["'](?:w|a|r\+|x)b?["']|FileAccess\.open\(.*WRITE|write_text\(""")
