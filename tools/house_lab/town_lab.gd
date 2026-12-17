@@ -2,12 +2,13 @@ extends Node3D
 
 
 const Draw = preload("res://tools/lib/house_lab_draw.gd")
+const Looks = preload("res://tools/lib/house_lab_looks.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const FAR_FACTOR: float = 0.35
 const DETAILS: Array[String] = ["auto", "near", "far"]
 const SWAP_MARGIN: float = 8.0
 const LEGEND: String = "LMB orbit   RMB/MMB pan   wheel zoom   Tab/Shift+Tab next/previous house   F frame house   T frame town\n" \
-	+ "R roofs on/off   X section   C clean/debug   Z far/near scale (outer houses only)   1 entrance  2 miniature  3 placeholder\n" \
+	+ "R roofs on/off   X section   C look debug/clean/a/b/c   Z far/near scale (outer houses only)   1 entrance  2 miniature  3 placeholder\n" \
 	+ "M detail auto/near/far (far model past the dial's far distance)   H hide legend"
 
 @export var dump_path: String = ""
@@ -26,7 +27,7 @@ var boxes: Dictionary = {}
 var drawn_far: Dictionary = {}
 var roof_off: bool = false
 var section: bool = false
-var clean: bool = false
+var look: String = "debug"
 var target: Vector3 = Vector3.ZERO
 var bearing: float = 200.0
 var pitch: float = 0.5
@@ -69,7 +70,7 @@ func _ready() -> void:
 
 
 func _options() -> Dictionary:
-	return {"clean": clean, "roof_off": roof_off, "section": section}
+	return {"look": look, "roof_off": roof_off, "section": section}
 
 
 func _house_options(key: String) -> Dictionary:
@@ -154,7 +155,7 @@ func _refresh_list() -> void:
 	if at >= 0:
 		list.select(at)
 	status.text = "house %s   roofs %s   section %s   %s   scale %s   detail %s" % [selected if not selected.is_empty() else "-",
-			"off" if roof_off else "on", "on" if section else "off", "clean" if clean else "debug", "far" if far_scale else "near", detail]
+			"off" if roof_off else "on", "on" if section else "off", look, "far" if far_scale else "near", detail]
 
 
 func _on_list(index: int) -> void:
@@ -213,8 +214,8 @@ func set_section(value: bool) -> void:
 	redraw()
 
 
-func set_clean(value: bool) -> void:
-	clean = value
+func set_look(value: String) -> void:
+	look = value
 	redraw()
 
 
@@ -273,7 +274,7 @@ func _key(event: InputEventKey) -> void:
 		KEY_X:
 			set_section(not section)
 		KEY_C:
-			set_clean(not clean)
+			set_look(Looks.next_look(look))
 		KEY_Z:
 			set_far(not far_scale)
 		KEY_M:

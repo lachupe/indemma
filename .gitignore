@@ -158,6 +158,10 @@ data/mapedit_requests/
 /assets/ground/ground_albedo_height.webp.import
 /assets/ground/ground_normals.webp
 /assets/ground/ground_normals.webp.import
+/assets/house_materials/house_albedo_height.webp
+/assets/house_materials/house_albedo_height.webp.import
+/assets/house_materials/house_normal_rough.webp
+/assets/house_materials/house_normal_rough.webp.import
 *.before-pull
 # STORE-PACKS end
 docs/current/code-map.md

@@ -162,6 +162,8 @@ PACKS = (
     # files; the README and pack_ground.py in git.
     ('ground', 'assets/ground', ('ground_albedo_height.webp', 'ground_albedo_height.webp.import', 'ground_normals.webp',
                                  'ground_normals.webp.import')),
+    ('house_materials', 'assets/house_materials', ('house_albedo_height.webp', 'house_albedo_height.webp.import',
+                                                   'house_normal_rough.webp', 'house_normal_rough.webp.import')),
 )
 PACK_NAMES = tuple(p[0] for p in PACKS)
 # Source folders the store no longer holds (2026-10-29: keep/): never sent by push, never recorded.

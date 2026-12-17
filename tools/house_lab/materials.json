@@ -1,0 +1,59 @@
+{
+  "schema": "house-materials-1",
+  "pack": {
+    "folder": "assets/house_materials",
+    "albedo": "house_albedo_height.webp",
+    "normals": "house_normal_rough.webp",
+    "columns": 2,
+    "size": 1024
+  },
+  "licence": {"name": "CC0 1.0 Universal", "url": "https://docs.ambientcg.com/license/"},
+  "layers": [
+    {"id": "Plaster007", "url": "https://ambientcg.com/view?id=Plaster007", "fetched": "2026-12-17"},
+    {"id": "Wood062", "url": "https://ambientcg.com/view?id=Wood062", "fetched": "2026-12-17"},
+    {"id": "Wood060", "url": "https://ambientcg.com/view?id=Wood060", "fetched": "2026-12-17"},
+    {"id": "Planks023A", "url": "https://ambientcg.com/view?id=Planks023A", "fetched": "2026-12-17"},
+    {"id": "Planks037A", "url": "https://ambientcg.com/view?id=Planks037A", "fetched": "2026-12-17"},
+    {"id": "WoodSiding011", "url": "https://ambientcg.com/view?id=WoodSiding011", "fetched": "2026-12-17"},
+    {"id": "RoofingTiles003", "url": "https://ambientcg.com/view?id=RoofingTiles003", "fetched": "2026-12-17"},
+    {"id": "Bricks008", "url": "https://ambientcg.com/view?id=Bricks008", "fetched": "2026-12-17"},
+    {"id": "Bricks084", "url": "https://ambientcg.com/view?id=Bricks084", "fetched": "2026-12-17"},
+    {"id": "Rock022", "url": "https://ambientcg.com/view?id=Rock022", "fetched": "2026-12-17"},
+    {"id": "Ground103", "url": "https://ambientcg.com/view?id=Ground103", "fetched": "2026-10-22"},
+    {"id": "ThatchedRoof001A", "url": "https://ambientcg.com/view?id=ThatchedRoof001A", "fetched": "2026-11-15"}
+  ],
+  "materials": {
+    "plaster": {"layer": "Plaster007", "metres": 2.4, "tint": "f2eadb", "rough": 0.95, "bump": 0.8},
+    "rubble": {"layer": "Bricks084", "metres": 2.0, "tint": "c4beb4", "rough": 0.95, "bump": 1.2},
+    "timber": {"layer": "Wood062", "metres": 1.2, "tint": "a08a78", "rough": 0.85, "bump": 1.0},
+    "plank": {"layer": "Planks023A", "metres": 1.6, "tint": "c8b49a", "rough": 0.85, "bump": 1.0},
+    "boards": {"layer": "Planks037A", "metres": 2.2, "tint": "e0d0bc", "rough": 0.8, "bump": 0.8},
+    "oak": {"layer": "Wood060", "metres": 1.0, "tint": "c0a48c", "rough": 0.7, "bump": 0.6},
+    "stone": {"layer": "Bricks008", "metres": 1.65, "tint": "cfcac0", "rough": 0.9, "bump": 1.0},
+    "shingle": {"layer": "WoodSiding011", "metres": 1.4, "tint": "b89c84", "rough": 0.9, "bump": 1.2},
+    "ridge": {"layer": "Wood062", "metres": 1.2, "tint": "8a7462", "rough": 0.9, "bump": 1.0},
+    "slate": {"layer": "RoofingTiles003", "metres": 1.5, "tint": "a8b0b8", "rough": 0.75, "bump": 1.0},
+    "thatch": {"layer": "ThatchedRoof001A", "metres": 1.8, "tint": "e8dcc0", "rough": 1.0, "bump": 1.2},
+    "rock": {"layer": "Rock022", "metres": 3.0, "tint": "b8b4ac", "rough": 0.95, "bump": 1.4},
+    "earth": {"layer": "Ground103", "metres": 3.0, "tint": "ffffff", "rough": 1.0, "bump": 0.8},
+    "glass": {"colour": "3a4a58", "rough": 0.08, "metal": 0.2},
+    "lead": {"colour": "707880", "rough": 0.45, "metal": 0.8},
+    "paint": {"colour": "c8a040", "rough": 0.7, "metal": 0.0},
+    "iron": {"colour": "303030", "rough": 0.55, "metal": 0.9}
+  },
+  "marks": {
+    "sill_streak": {"kind": "streak", "colour": "3a3228", "strength": 0.45},
+    "eave_streak": {"kind": "streak", "colour": "40382e", "strength": 0.25},
+    "foot_damp": {"kind": "band", "colour": "3c3a30", "strength": 0.5},
+    "chimney_soot": {"kind": "soot", "colour": "141210", "strength": 0.8},
+    "north_moss": {"kind": "moss", "colour": "4c5a2a", "strength": 0.65},
+    "footing_moss": {"kind": "moss", "colour": "4c5a2a", "strength": 0.55},
+    "corner_wear": {"kind": "wear", "colour": "d8c8a8", "strength": 0.35},
+    "jamb_wear": {"kind": "wear", "colour": "d8d0c0", "strength": 0.3},
+    "inside_corner": {"kind": "shade", "colour": "28241e", "strength": 0.4},
+    "eave_shade": {"kind": "eave", "colour": "28241e", "strength": 0.45},
+    "lintel_crack": {"kind": "crack", "colour": "2a2620", "strength": 0.8, "age": 0.35, "span": 2.0},
+    "damp_patch": {"kind": "patch", "colour": "fbf6ea", "strength": 0.7},
+    "seep_streak": {"kind": "streak", "colour": "2e3430", "strength": 0.4}
+  }
+}

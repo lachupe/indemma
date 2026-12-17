@@ -3,15 +3,17 @@ extends SceneTree
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const Draw = preload("res://tools/lib/house_lab_draw.gd")
+const Looks = preload("res://tools/lib/house_lab_looks.gd")
 const VIEWS: Dictionary[String, Array] = {
 	"street": [200.0, 0.32], "back": [20.0, 0.45], "overhead": [180.0, 1.5], "low": [160.0, 0.08], "top": [180.0, 1.55],
-	"corner": [225.0, 0.18], "underside": [200.0, -0.9], "section": [0.0, 0.12],
+	"corner": [225.0, 0.18], "underside": [200.0, -0.9], "section": [0.0, 0.12], "inside": [200.0, 0.0], "inside2": [20.0, 0.0],
 }
 
 var stage: Node3D
 var house: Node3D
-var clean: bool = false
+var look: String = "debug"
 var roof_off: bool = false
+var measuring: bool = false
 var section: bool = false
 var underside: bool = false
 var dump: Dictionary = {}
@@ -29,7 +31,7 @@ func run() -> void:
 		return
 	var path: String = HeadlessWorld.argument("plan")
 	var out: String = HeadlessWorld.argument("out", HeadlessWorld.scratch())
-	clean = HeadlessWorld.flag("clean")
+	look = HeadlessWorld.argument("look", "debug")
 	roof_off = HeadlessWorld.argument("roof", "on") == "off"
 	var names: PackedStringArray = HeadlessWorld.argument("views", "street,back,overhead,low").split(",")
 	var factor: float = float(HeadlessWorld.argument("factor", "1"))
@@ -43,7 +45,7 @@ func run() -> void:
 		push_error("house_lab_view: no plan at %s" % path)
 		quit(2)
 		return
-	var mode: String = ("clean" if clean else "debug") + ("-roofoff" if roof_off else "") + tag
+	var mode: String = look + ("-roofoff" if roof_off else "") + tag
 	DirAccess.make_dir_recursive_absolute(out)
 	var foot: Vector3 = Draw.door_foot(doc)
 	for name: String in names:
@@ -62,6 +64,7 @@ func run() -> void:
 			continue
 		var view: Array = VIEWS[name]
 		await shoot(bounds, float(view[0]), float(view[1]), file)
+	print("done house_lab_view")
 	quit(0)
 
 
@@ -71,14 +74,15 @@ func run_town(out: String, names: PackedStringArray, factor: float) -> void:
 	if dump.is_empty():
 		quit(2)
 		return
-	clean = HeadlessWorld.flag("clean")
+	look = HeadlessWorld.argument("look", "debug")
+	measuring = HeadlessWorld.flag("measure")
 	roof_off = HeadlessWorld.argument("roof", "on") == "off"
-	var options: Dictionary = {"clean": clean, "roof_off": roof_off, "section": HeadlessWorld.flag("section")}
+	var options: Dictionary = {"look": look, "roof_off": roof_off, "section": HeadlessWorld.flag("section")}
 	var forced: Dictionary = {}
 	for entry: String in HeadlessWorld.values("role"):
 		forced[entry.get_slice(":", 0)] = entry.get_slice(":", 1)
 	var tag: String = HeadlessWorld.argument("name", "")
-	var mode: String = ("clean" if clean else "debug") + ("-roofoff" if roof_off else "") + ("-far" if factor != 1.0 else "") + tag
+	var mode: String = look + ("-roofoff" if roof_off else "") + ("-far" if factor != 1.0 else "") + tag
 	DirAccess.make_dir_recursive_absolute(out)
 	stage = Node3D.new()
 	root.add_child(stage)
@@ -103,8 +107,62 @@ func run_town(out: String, names: PackedStringArray, factor: float) -> void:
 		var view: Array = VIEWS[name.right(name.length() - name.rfind("-") - 1)]
 		var bounds: AABB = whole if key == "town" else boxes[key]
 		var file: String = "%s/town-%s-%s.png" % [out, name, mode]
-		await shoot(bounds, float(view[0]), float(view[1]), file)
+		if name.ends_with("-inside") or name.ends_with("-inside2"):
+			await inside(boxes[key] as AABB, float(view[0]), file)
+		else:
+			await shoot(bounds, float(view[0]), float(view[1]), file)
+	print("done house_lab_view")
 	quit(0)
+
+
+func inside(bounds: AABB, bearing: float, file: String) -> void:
+	var lamp := OmniLight3D.new()
+	lamp.omni_range = bounds.size.length()
+	lamp.light_energy = 2.5
+	lamp.shadow_enabled = true
+	var centre: Vector3 = bounds.get_center()
+	var eye := Vector3(centre.x, bounds.position.y + 1.7, centre.z)
+	lamp.position = eye + Vector3.UP * 2.0
+	stage.add_child(lamp)
+	var camera := Camera3D.new()
+	camera.fov = 75.0
+	stage.add_child(camera)
+	var flat := Vector3(sin(deg_to_rad(bearing)), 0.0, cos(deg_to_rad(bearing)))
+	camera.position = eye - flat * minf(bounds.size.x, bounds.size.z) * 0.3
+	camera.look_at(eye + flat * 10.0 + Vector3.UP * 0.3, Vector3.UP)
+	camera.current = true
+	await settle()
+	root.get_texture().get_image().save_png(file)
+	print("wrote " + file)
+	if measuring:
+		measuring = false
+		await measure()
+	camera.queue_free()
+	lamp.queue_free()
+	await process_frame
+
+
+func settle() -> void:
+	for _frame: int in range(8):
+		await process_frame
+	await RenderingServer.frame_post_draw
+
+
+func measure() -> void:
+	var viewport: RID = root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport, true)
+	await settle()
+	var calls: int = 0
+	var cpu: float = 0.0
+	var gpu: float = 0.0
+	var frames: int = 60
+	for _frame: int in range(frames):
+		await RenderingServer.frame_post_draw
+		calls = maxi(calls, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(viewport)
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(viewport)
+	print("MEASURE look=%s draw_calls=%d cpu_ms=%.3f gpu_ms=%.3f method=%s" % [look, calls, cpu / frames, gpu / frames,
+			RenderingServer.get_current_rendering_method()])
 
 
 func through(doc: Dictionary, file: String) -> void:
@@ -136,7 +194,7 @@ func through(doc: Dictionary, file: String) -> void:
 func build(doc: Dictionary) -> AABB:
 	house = Node3D.new()
 	stage.add_child(house)
-	var bounds: AABB = Draw.fill(house, doc, {"clean": clean, "roof_off": roof_off, "underside": underside, "section": section})
+	var bounds: AABB = Draw.fill(house, doc, {"look": look, "roof_off": roof_off, "underside": underside, "section": section})
 	if underside:
 		return bounds
 	var ground := MeshInstance3D.new()
@@ -190,5 +248,8 @@ func shoot(bounds: AABB, bearing: float, pitch: float, file: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(file)
 	print("wrote " + file)
+	if measuring:
+		measuring = false
+		await measure()
 	camera.queue_free()
 	await process_frame

@@ -12649,6 +12649,26 @@
    "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py joint_faults() refuses a joint post wider than its walls plus its kit's projection",
    "ticket": "FEAT.633 slice 17",
    "state": "open"
+  },
+  {
+   "id": "lab.house_surface",
+   "sees": "how a house lab house's surfaces look in the textured looks: each kit material's layer, scale, tint, roughness and relief (tools/house_lab/materials.json), the house's own tint and age, and where weathering marks go and how big (streaks under sills and eaves, a damp band and moss at the foot, soot over a chimney, wear on corners and jambs, shade in inside corners and under eaves, a crack over an old lintel, a damp patch)",
+   "stage": "lab drawing",
+   "owner": "tools/lib/house_lab_looks.gd:marks",
+   "record": "tools/house_lab/materials.json",
+   "readers": [
+    "tools/lib/house_lab_draw.gd",
+    "tools/house_lab/materials.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_materials.py",
+    "tests/house_lab_looks_smoke.gd"
+   ],
+   "drawn_check": "tests/house_lab_looks_smoke.gd fills every lab town house in look c: every mesh has a material and every mark names its rule with a positive size",
+   "ticket": "FEAT.633 slice 19",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
