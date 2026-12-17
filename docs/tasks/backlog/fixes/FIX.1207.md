@@ -1,12 +1,15 @@
 ---
 id: "FIX.1207"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "e3afa2241380 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1207 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FIX.1207 — A way whose words name a ladder (or a climb) is drawn as stairs, a slope, a hole or a trapdoor when nothing stands beside it
