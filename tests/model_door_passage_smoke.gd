@@ -29,21 +29,21 @@ func widest(rays: Array[Dictionary], at: Vector3) -> float:
 func _full_size_stands_at_the_body() -> void:
 	var at := frame(1.0, Vector3(3, 2, 5))
 	var rays: Array[Dictionary] = Check.passage_rays(at, 1.2, 0.6, 1.0)
-	check_eq(rays.size(), Check.HEIGHTS.size() * Check.ACROSS.size(), "one ray per height and share")
-	check(is_equal_approx(tops(rays), 2.0 + Check.HEIGHTS.max()), "a full-size figure's passage reaches its head")
+	check_eq(rays.size(), Check.FIGURE_HEIGHTS.size() * Check.ACROSS.size(), "one ray per height and share")
+	check(is_equal_approx(tops(rays), 2.0 + Check.FIGURE_HEIGHTS.max()), "a full-size figure's passage reaches its head")
 	check(is_equal_approx(widest(rays, at.origin), 0.3), "the side rays stand a quarter of the window's width either side")
 	var walking: int = rays.filter(func(r: Dictionary) -> bool: return bool(r["walk"])).size()
-	check_eq(walking, Check.WALK_HEIGHTS.size(), "the middle column's walk heights decide walking")
+	check_eq(walking, Check.FIGURE_WALK_HEIGHTS.size(), "the middle column's walk heights decide walking")
 
 func _miniature_measures_at_its_figure() -> void:
 	var scale: float = 0.25
 	var at := frame(scale, Vector3(3, 2, 5))
 	var rays: Array[Dictionary] = Check.passage_rays(at, 1.2, 0.6, scale)
-	check(is_equal_approx(tops(rays), 2.0 + Check.HEIGHTS.max() * scale), "a miniature's passage stands at its figure's height")
+	check(is_equal_approx(tops(rays), 2.0 + Check.FIGURE_HEIGHTS.max() * scale), "a miniature's passage stands at its figure's height")
 	check(is_equal_approx(widest(rays, at.origin), 0.3 * scale), "a miniature window's width is drawn at its scale")
 	for ray: Dictionary in rays:
 		var span: float = ((ray["to"] as Vector3) - (ray["from"] as Vector3)).length()
-		check(is_equal_approx(span, (0.6 + 2.0 * Check.REACH) * scale), "the reach and depth are drawn at the miniature's scale")
+		check(is_equal_approx(span, (0.6 + 2.0 * Check.FIGURE_REACH) * scale), "the reach and depth are drawn at the miniature's scale")
 
 func _miniature_door_is_clear_at_its_figure() -> void:
 	var scale: float = 0.25

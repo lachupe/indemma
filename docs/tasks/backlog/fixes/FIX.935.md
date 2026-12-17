@@ -43,9 +43,26 @@ Godot: tools/model_door_check.gd --keys=<the five> on the baked world (one Godot
 
 ## Handoff / resume
 
-Updated: 2026-12-05
-Commit: wide10/doorfit-r2
-Implemented: nothing yet (the record).
-Validation: none.
-Next action: look at the five from both rooms (the check's JSON gives the window's place) and name the placement rule.
-Blockers / unverified: whether 2224's hit is a wall of 2223 standing on the line or a stray mesh.
+Updated: 2026-12-17
+Commit: fix/935-way-clear-1217 (2c55ce4d25 and after)
+Implemented: tools/model_door_check.gd measured every passage with full-size rays (0.4/1.1/1.8 m up, 1.5 m reach) and an unscaled
+window, so in a miniature space the house model, drawn at the miniature's scale with a door sized for its figures, walled the tall ray
+over its door; nothing stood across those ways. passage_rays() is now the one place the passage is made: its heights, reach and
+across-limit (FIGURE_HEIGHTS, FIGURE_WALK_HEIGHTS, FIGURE_REACH, FIGURE_ACROSS_MOST, in figure units) are scaled by
+PlayScale.figure() of the room, the window's width and depth by the view's drawn scale. Facts row figure.room_scale (owner
+PlayScale.figure); rule test tests/model_door_passage_smoke.gd on made-up frames.
+Validation: model_door_check.gd --seat-only on main's world (no bake; tool only): walled 18 -> 6 of 39; the count of ways WayObject
+draws in a model's wall unchanged (26). The full 330 was not run.
+Acceptance: partly met. "The five passage open" is not: 2224:south|2227:north is still walled from face a (face b is now clear); the
+other four of the five were not in this seat-only run. The rule test covers the passage measure at a figure's size, not yet a space's
+drawn rooms and shell standing clear of a way into it.
+Still walled (seat-only), each stopped by:
+- 113198:north|113201:south: from 113198, the space broken-hilltop;
+- 13787:west|13788:east: from 13788, the space a-space-in-dunland-3;
+- 14428:north|14432:south: from 14428, the space between-the-gates;
+- 1880:north|17700:south: from 1880, Roof_17700 (the neighbouring building's roof);
+- 2217:south|2219:north: from 2217, Roof_2219, and from 2219, Roof_2217 (each the other's roof);
+- 2224:south|2227:north: from 2224, the space a-ruined-cottage (its TurfModel under Roof_2227).
+Next action: a fresh worker probes each blocker (node path and AABB of the stopping mesh, as owner_of() prints with the path added) and
+finds what places it across the way, then fixes that placement rule at its source.
+Blockers / unverified: whether the six share one placement rule; the full 330.

@@ -7,9 +7,9 @@ extends SceneTree
 #
 # For every such way, from each face's room as the game draws it (the game booted, the room asked for, the window drawn round it):
 #   passage  rays across the side through the face's window (WayObject.window_transform(), on the room's ground), at three heights up to
-#            a door's and three places across it, from REACH inside the room to REACH past the window's depth; each ray is clear where it
+#            a door's and three places across it, from FIGURE_REACH inside the room to FIGURE_REACH past the window's depth; each ray is clear where it
 #            meets no drawn mesh but a door's leaf (and the land under a low ray). The way passes where the middle column is clear from
-#            both faces (WALK_HEIGHTS: the body's height), and lists what stops the rest (the model, a room's wall, the land).
+#            both faces (FIGURE_WALK_HEIGHTS: the body's height), and lists what stops the rest (the model, a room's wall, the land).
 #   state    the leaves the door state swings on that way (WayLid.door_leaves() of either face's room), each opened and shut again by
 #            WayLid.set_door_open() without a swing: readable where one moves.
 # Prints one line per way (PASS / FAIL with the reasons) and the totals; --out= writes them as JSON. Headless, one Godot; changes no file
@@ -30,14 +30,11 @@ static func walled_waits() -> Dictionary:
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(WAITS))
 	return (doc as Dictionary).get("FIX.935", {}) if doc is Dictionary else {}
 
-## Heights over the room's ground the rays cross the side at; the middle column's at WALK_HEIGHTS must be clear for the body to pass.
-const HEIGHTS: Array[float] = [0.4, 1.1, 1.8]
-const WALK_HEIGHTS: Array[float] = [1.1, 1.8]
-## Places across the window, as shares of its half width (at most ACROSS_MOST metres off the middle).
+const FIGURE_HEIGHTS: Array[float] = [0.4, 1.1, 1.8]
+const FIGURE_WALK_HEIGHTS: Array[float] = [1.1, 1.8]
 const ACROSS: Array[float] = [-0.5, 0.0, 0.5]
-const ACROSS_MOST: float = 0.6
-## How far each ray runs into the room before the window and past its depth beyond it.
-const REACH: float = 1.5
+const FIGURE_ACROSS_MOST: float = 0.6
+const FIGURE_REACH: float = 1.5
 ## Below this over the room's ground a hit on the land is the floor, not a wall.
 const LAND_LOW: float = 0.6
 ## A drawn way's window where the row gives none (a model's own door).
@@ -226,12 +223,12 @@ static func passage_rays(at: Transform3D, width: float, depth: float, body: floa
 	var wide: float = width * at.basis.x.length()
 	var deep: float = depth * at.basis.z.length()
 	var found: Array[Dictionary] = []
-	for h: float in HEIGHTS:
+	for h: float in FIGURE_HEIGHTS:
 		for share: float in ACROSS:
-			var off: float = clampf(share * wide * 0.5, -ACROSS_MOST * body, ACROSS_MOST * body)
+			var off: float = clampf(share * wide * 0.5, -FIGURE_ACROSS_MOST * body, FIGURE_ACROSS_MOST * body)
 			var middle: Vector3 = at.origin + across * off + Vector3.UP * h * body
-			found.append({"from": middle - out * REACH * body, "to": middle + out * (deep + REACH * body), "height": h,
-				"walk": is_zero_approx(share) and h in WALK_HEIGHTS})
+			found.append({"from": middle - out * FIGURE_REACH * body, "to": middle + out * (deep + FIGURE_REACH * body), "height": h,
+				"walk": is_zero_approx(share) and h in FIGURE_WALK_HEIGHTS})
 	return found
 
 ## Every mesh the game draws now (visible in the tree), meshes and multimeshes.
