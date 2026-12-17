@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-17 — Ladders and climbs the room text names are drawn as ladders and climbs, standing free where nothing holds them.
+
 ## 2026-12-17 — Cave ways on open flat land now sit in a rounded natural hill instead of a small rock; the small rock, where it stays, is bigger.
 
 ## 2026-12-17 — A bake step with forked workers no longer fails when it reads a code record a worker is still writing.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-13 — The Prancing Pony Inn and inhabited Meshy town buildings now glow warmly through their windows and dormers at dusk and night, and Mannish town buildings gain raised stone curbs, stone plinths and half-timbered overhanging upper storeys.
 
 ## 2026-12-13 — Buildings, roofs and props now show PBR roughness, specular and rain-wet sheen; town streets gain stone macro-variation, mortar moss, wall-base grime, feathered borders and reflective puddles; and Settings > Camera / #view oblique adds an Oblique 3/4 town camera framing preset.
-
-## 2026-12-13 — Towns, Blue Mountains halls, caves and camps now cast warm amber street, lantern, torch, campfire and porch pools at dusk and underground on Enhanced Forward+, inhabited buildings glow with mullioned windows at night, and carried light sources emit HDR glow and tint the player light pool.
