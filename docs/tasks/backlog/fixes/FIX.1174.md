@@ -60,7 +60,7 @@ from the street, inside and back on the street, for the Pony (117078 / 117079) a
   and only the FRONT room of a way-in model ("portal", from the front way's portal model); nothing told it which rooms a miniature's shell
   covers, so the other rooms' kit walls were laid as ordinary world walls, never `inside_only`. The front room's lone faces were already
   inside-only, listed with that one room alone.
-- Fix (bake): the edge step writes `shells` {space: {model, rooms}} into edges.json.gz (bake/edges/houses.py shell_of(): a room of a space
+- Fix (bake): the edge step writes `shells` {space: {model, rooms}} into edges.json.gz (bake/edges/houses.py miniature_shell(): a room of a space
   shown as a miniature whose front way, on a side, carries a model file of its own; one row a room in the ROOM piece, summed in per_room.sums()).
   side_small.table_over() takes those rooms as building rooms and table_buildings() makes each shell one group, so every kit wall and doorway
   of the miniature is laid and listed `inside_only` with all its rooms; the game's InsideOnly/SideKitDraw already show such a wall only while
