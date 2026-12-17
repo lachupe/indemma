@@ -9,35 +9,26 @@ from unittest import mock
 import numpy as np
 from compression import zstd
 
+from bake.shared import land_samples
 from bake.shared.store import Store
-from bake.side_chunks import banks, export, kinds, produce, rows
-from bake.side_pieces import side_pieces_file
+from bake.side_chunks import banks, export, kinds, produce, rows, table
+from bake.side_pieces import side_pieces_file, tile_pieces
 
 MESHES = ["rock", "mound", "tree", "fence"]
 ROLES = ["core", "frame", "kit_wall"]
 
 
-class FlatLand:
-    files = ()
-
-    def __init__(self, height=0.0):
-        self.height = height
-
-    def key(self):
-        return "flat %s" % self.height
-
-    def region(self, tile, size):
-        return struct.pack("<iid", tile.x, tile.y, self.height)
-
-    def at(self, xs, zs):
-        return np.full(np.shape(xs), self.height, np.float64)
+def flat_land(height=0.0):
+    box = {"west": -1, "east": 14, "south": -1, "north": 14}
+    side = 16 * 8
+    return tile_pieces.Land(box, np.full((side, side), height, np.float16), None)
 
 
 def piece(tile, mesh, role, x, y, edge, w=150, h=60):
     return {"tile": tile, "mesh": MESHES.index(mesh), "role": ROLES.index(role), "x": x, "y": y, "edge": edge, "w": w, "h": h}
 
 
-def write_pieces(path, edges, pieces):
+def encoded(edges, pieces):
     pieces = sorted(pieces, key=lambda p: (p["tile"], p["edge"]))
     rec = np.zeros(len(pieces), side_pieces_file.RECORD)
     tiles = []
@@ -52,8 +43,7 @@ def write_pieces(path, edges, pieces):
     head = {"schema": 1, "tile": 64.0, "meshes": MESHES, "roles": ROLES, "frames": ["", "space:test"], "edges": edges,
             "side_index": {"flags": [1] * len(edges)}, "tiles": tiles, "count": len(rec)}
     text = json.dumps(head).encode()
-    with open(path, "wb") as handle:
-        handle.write(b"Z" + zstd.compress(b"SIDP" + struct.pack("<I", len(text)) + text + rec.tobytes()))
+    return b"Z" + zstd.compress(b"SIDP" + struct.pack("<I", len(text)) + text + rec.tobytes())
 
 
 def base_pieces():
@@ -79,7 +69,7 @@ class SideChunks(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.world = self.tmp.name
         self.store = Store(os.path.join(self.world, "pieces.sqlite"))
-        self.land = FlatLand()
+        self.land = flat_land()
         self.said = []
 
     def tearDown(self):
@@ -87,19 +77,19 @@ class SideChunks(unittest.TestCase):
         self.tmp.cleanup()
 
     def write(self, pieces, edges=EDGES):
-        write_pieces(os.path.join(self.world, kinds.PIECES), edges, pieces)
+        tile_pieces.put(self.store, encoded(edges, pieces), self.land)
 
     def run_once(self):
-        return produce.run(self.world, self.store, say=self.said.append, land=self.land)
+        return produce.run(self.store, say=self.said.append)
 
     def test_an_unchanged_replay_computes_and_writes_nothing(self):
         self.write(base_pieces())
         first = self.run_once()
         self.assertEqual(first["computed"], first["tiles"])
         before = self.store.reader().seq_now()
+        self.write(base_pieces())
         self.assertEqual(self.run_once()["computed"], 0)
-        self.assertEqual(self.store.reader().seq_now(), before + 1)
-        self.assertEqual(self.store.reader().changed((kinds.IN, kinds.ROWS), before), [])
+        self.assertEqual(self.store.reader().changed((tile_pieces.KIND, kinds.IN, kinds.ROWS), before), [])
 
     def test_a_moved_piece_wakes_only_its_own_tile(self):
         self.write(base_pieces())
@@ -127,7 +117,8 @@ class SideChunks(unittest.TestCase):
     def test_the_land_wakes_only_the_world_storey_tiles(self):
         self.write(base_pieces())
         self.run_once()
-        self.land = FlatLand(1.0)
+        self.land = flat_land(1.0)
+        self.write(base_pieces())
         self.assertEqual(self.run_once()["computed"], 9)
 
     def test_a_stopped_run_resumes_with_the_tiles_it_did_not_finish(self):
@@ -182,6 +173,25 @@ class SideChunks(unittest.TestCase):
         fence = framed["rows"][[framed["names"][m] == "fence" for m in framed["rows"]["mesh"]]]
         self.assertTrue(int(fence[0]["flags"]) & rows.LINEAR_ROW)
         self.assertLess(float(framed["rows"][0]["nearest"]), 3.0)
+
+
+class LandWindow(unittest.TestCase):
+    def test_a_tile_piece_samples_its_land_as_the_whole_grid_does(self):
+        rng = np.random.default_rng(7)
+        box = {"west": -3, "east": 12, "south": -2, "north": 13}
+        side = 16 * 8
+        fine = rng.uniform(-4.0, 9.0, (side, side)).astype(np.float16)
+        cuts = (rng.random((side, side)) < 0.2).astype(np.uint8) * rng.integers(1, 255, (side, side), dtype=np.uint8)
+        land = tile_pieces.Land(box, fine, cuts)
+        head, body = land.part(1, 2, 64.0)
+        i0, i1, j0, j1 = head["window"]
+        shape = (j1 - j0, i1 - i0)
+        n = shape[0] * shape[1]
+        window = table.Window(head, np.frombuffer(body, np.float16, n).reshape(shape), np.frombuffer(body, np.uint8, n, n * 2).reshape(shape))
+        xs = rng.uniform(64.0 - 9.0, 128.0 + 9.0, 4000)
+        zs = -rng.uniform(128.0 - 9.0, 192.0 + 9.0, 4000)
+        whole = land_samples.sample_drawn_many(fine, cuts, box, xs / land_samples.CELL, -zs / land_samples.CELL)
+        self.assertTrue(np.array_equal(window.at(xs, zs), whole))
 
 
 class Banks(unittest.TestCase):

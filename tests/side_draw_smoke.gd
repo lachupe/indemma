@@ -352,6 +352,7 @@ func check_kits() -> void:
 	draw.follow_origin(Vector3i.ZERO)
 	var tile: Vector4i = SideDraw.key_of(Vector2i.ZERO)
 	draw.fill().posed[tile] = posed
+	draw.make_now(posed)
 	draw.upload(tile)
 	var holders: Array = (draw.built[tile] as Node3D).get_children()
 	check(draw.instances == 3 and draw.layers == 3 and holders.size() == 1 and holders[0].has_meta("plane_center"),
@@ -377,9 +378,18 @@ func check_kits() -> void:
 	SideKitDraw.fade(draw.built, camera, Vector3(8.0, 10.0, -2.0), false)
 	check(not bool(holders[0].get_meta("faded", false)) and layer0.material_override == Chamber.opaque_of(layer0), "and solid again with the switch off")
 	check_inside_only(draw, made, camera)
+	var before: Array = (draw.built[tile] as Node3D).get_children()
+	var kit_holder: Node = before[0]
 	made.closed[0] = 0
 	draw.remask([tile])
-	check((draw.built[tile] as Node3D).get_child_count() == 0 and draw.instances == 0, "a hidden edge's kit modules are taken down")
+	var hidden: bool = true
+	for layer: Node in kit_holder.get_children():
+		hidden = hidden and not (layer as Node3D).visible
+	check((draw.built[tile] as Node3D).get_children() == before and hidden and bool(kit_holder.get_meta(SideKitDraw.MASKED_META, false)),
+		"a hidden edge's kit modules are masked in place, not rebuilt")
+	made.closed[0] = 1
+	draw.remask([tile])
+	check((kit_holder.get_child(0) as Node3D).visible and not bool(kit_holder.get_meta(SideKitDraw.MASKED_META, false)), "and shown again when it shows")
 	draw.queue_free()
 	camera.queue_free()
 

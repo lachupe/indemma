@@ -44,6 +44,7 @@ from bake.props import kinds as props_kinds
 from bake.room_rules import settle_input
 from bake.room_tiles import kinds as room_tiles_kinds, produce as room_tiles_producer
 from bake.side_chunks import kinds as side_chunks_kinds
+from bake.side_pieces import tile_pieces
 from bake.rooms import transform_rooms
 from bake.shared import code_ran, found_layer, hand_layer_files, land_surface_pieces, snapshots, surface_resume, way_shape, world_io
 from bake.shared.common import PROJECT
@@ -147,7 +148,7 @@ SIDE_KINDS = ("side_batches.code", "side_batches:out", "side_batches_view.code",
               "frame_storeys:out", "frame_storeys_view.code", "frame_storeys_view:common", "frame_storeys_view:in", "side_census.code",
               "side_census:out", "side_census_view.code", "side_census_view:common", "side_census_view:in", "side_first.code", "side_first:cand",
               "side_laid.code", "side_laid:cand", "side_models.code", "side_models:size", "side_plan.code", "side_plan:given", "side_view.code",
-              "side_view:global", "side_view:key", "side_view:land", "side_view:world")
+              "side_view:global", "side_view:key", "side_view:land", "side_view:world", "side_tile.code", tile_pieces.KIND)
 FIELD_PARTS = ("code", "ctx", "room", "tile", "tile_in")
 WORLD_KINDS = stage_kinds("world") + tuple("planes.world." + part for part in PLANES_KINDS) + (
     constraint_pieces.inputs_kind("world"), hand_receipts.book_kind("world")) + tuple(world_io.piece_kind(name, "world") for name in world_io.PIECES)
@@ -289,8 +290,8 @@ RELEASE_STEPS = {
                 reads=tuple(("store", kind) for kind in (room_tiles_kinds.TILE, room_tiles_kinds.TILE_OF, room_tiles_kinds.FILE)),
                 writes=(room_tiles_kinds.OUT, ("store", room_tiles_kinds.EXPORT))),
     "8c": Code(rows=("side_chunks",), entry="bake.side_chunks.produce",
-               reads=world_files((side_chunks_kinds.PIECES, "height_fine.bin", "cuts.bin", "world.json")),
-               writes=tuple(("store", kind) for kind in (side_chunks_kinds.IN, side_chunks_kinds.ROWS, side_chunks_kinds.FILE))),
+               reads=(("store", tile_pieces.KIND),),
+               writes=tuple(("store", kind) for kind in (side_chunks_kinds.IN, side_chunks_kinds.ROWS, side_chunks_kinds.CODE))),
     "8ce": Code(rows=("side_chunks_export",), entry="bake.side_chunks.export",
                 reads=(("store", side_chunks_kinds.ROWS),),
                 writes=(side_chunks_kinds.OUT, ("store", side_chunks_kinds.EXPORT))),

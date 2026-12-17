@@ -5,8 +5,9 @@ const IDLE: int = 0
 const NAMING: int = 1
 const LEARNING: int = 2
 const POSING: int = 3
-const READY: int = 4
-const MISSING: int = 5
+const MAKING: int = 4
+const READY: int = 5
+const MISSING: int = 6
 const LEARN_USEC: int = 6000
 
 var chunks: SideChunks = null
@@ -25,9 +26,10 @@ var _dial: Dictionary = {}
 var _looks: Dictionary = {}
 var _task: int = -1
 var _to_learn: PackedStringArray = PackedStringArray()
+var _to_make: Array[Callable] = []
 
 func filling() -> bool:
-	return stage == NAMING or stage == LEARNING or stage == POSING
+	return stage == NAMING or stage == LEARNING or stage == POSING or stage == MAKING
 
 func ready() -> bool:
 	return stage == READY
@@ -68,6 +70,8 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 	if stage == LEARNING:
 		learn_some(draw, -1 if block else Time.get_ticks_usec() + LEARN_USEC)
 		return false
+	if stage == MAKING:
+		return make_some(-1 if block else Time.get_ticks_usec() + LEARN_USEC)
 	if not filling() or not (block or FanOut.finished(_task)):
 		return false
 	FanOut.wait(_task)
@@ -82,8 +86,18 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 		return false
 	for at: int in _keys.size():
 		posed[_games[at]] = _made[at]
+		_to_make.append_array(draw.makes_of(_made[at]))
+	_to_make.reverse()
 	_decoded.clear()
 	_made.clear()
+	stage = MAKING
+	return false
+
+func make_some(until: int) -> bool:
+	while not _to_make.is_empty():
+		_to_make.pop_back().call()
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			return false
 	stage = READY
 	took_ms = Time.get_ticks_msec() - started_ms
 	return true
@@ -108,6 +122,7 @@ func reset() -> void:
 	_task = -1
 	stage = IDLE
 	_to_learn.clear()
+	_to_make.clear()
 	posed.clear()
 	_keys.clear()
 	_games.clear()

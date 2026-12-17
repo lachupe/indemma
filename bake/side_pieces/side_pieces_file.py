@@ -20,7 +20,11 @@ RECORD = np.dtype([("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), (
 
 def _raw(path: str) -> bytes:
     with open(path, "rb") as handle:
-        raw = handle.read()
+        return unpack(handle.read())
+
+
+def unpack(raw: bytes) -> bytes:
+    """The file's bytes as encode() made them, its compression undone."""
     if raw[:1] == b"Z":
         from compression import zstd
         return zstd.decompress(raw[1:])
@@ -30,29 +34,21 @@ def _raw(path: str) -> bytes:
     return raw
 
 
-def _split(raw: bytes) -> tuple[dict, int]:
+def split(raw: bytes) -> tuple[dict, int]:
     size = struct.unpack_from("<I", raw, 4)[0]
     return json.loads(raw[8:8 + size]), 8 + size
 
 
 def read_header(path: str) -> dict:
     """The header alone."""
-    return _split(_raw(path))[0]
+    return split(_raw(path))[0]
 
 
 def read(path: str) -> tuple[dict, np.ndarray]:
     """(header, records): the records a read-only RECORD array of the header's `count`."""
     raw = _raw(path)
-    head, start = _split(raw)
+    head, start = split(raw)
     return head, np.frombuffer(raw, RECORD, int(head.get("count", (len(raw) - start) // RECORD.itemsize)), start)
-
-
-def read_with_kits(path: str) -> tuple[dict, np.ndarray, bytes]:
-    raw = _raw(path)
-    head, start = _split(raw)
-    count = int(head.get("count", (len(raw) - start) // RECORD.itemsize))
-    end = start + count * RECORD.itemsize
-    return head, np.frombuffer(raw, RECORD, count, start), bytes(raw[end:])
 
 
 def placed(head: dict, rec: np.ndarray) -> dict[str, np.ndarray]:

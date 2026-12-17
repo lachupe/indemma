@@ -129,9 +129,10 @@ def line_facts(table, tile):
     return courses, openings
 
 
-def make(table, tile, land):
+def make(table, tile):
     names, edges = Names(), Names()
-    world_land = land is not None and tile.frame == 0 and tile.storey == 0
+    land = tile.land
+    world_land = land is not None
     origin = (tile.x, tile.y)
     size = table.size
     courses, openings = line_facts(table, tile)

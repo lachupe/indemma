@@ -1,25 +1,20 @@
 from __future__ import annotations
 
 import hashlib
-import math
-import os
 import struct
 import zlib
 
 import numpy as np
 
 from bake.shared import land_samples
-from bake.shared.world_io import as_folder
 from bake.side_chunks import kinds
-from bake.side_pieces import side_pieces_file
+from bake.side_pieces import tile_pieces
 
 CLOSED = 1
-CLOSES_BIT = 0x80
 ROLE_MASK = 0x7F
 BANK = "mound"
 OPENING_ROLES = ("frame", "lintel", "ford", "mouth", "kit_door", "kit_mouth")
 COURSE_ROLES = ("core", "hero", "cover", "small", "filler", "enclosure", "join")
-LAND_MARGIN = 10.0
 BANK_REACH = 5.0
 NORMAL = np.dtype([("mesh", "<u4"), ("role", "<u4"), ("closes", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"),
                    ("w", "<u2"), ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u8")])
@@ -30,65 +25,89 @@ def _crc(names):
     return np.asarray([zlib.crc32(str(name).encode()) for name in names], np.uint32)
 
 
-class Tile:
-    __slots__ = ("frame", "storey", "x", "y", "first", "count", "ends", "banks", "kits", "row")
+class Window:
+    def __init__(self, head, fine, cuts):
+        self.box = head["box"]
+        self.shape = tuple(head["shape"])
+        self.origin = (head["window"][0], head["window"][2])
+        self.fine, self.cuts = fine, cuts
 
-    def key(self, frames):
-        return kinds.tile_key(frames[self.frame], self.storey, self.x, self.y)
+    def at(self, xs, zs):
+        return land_samples.sample_drawn_many(self.fine, self.cuts, self.box, np.asarray(xs, np.float64) / land_samples.CELL,
+                                              -np.asarray(zs, np.float64) / land_samples.CELL, self.shape, self.origin)
+
+
+class Tile:
+    __slots__ = ("key", "frame", "storey", "x", "y", "first", "count", "kits", "land", "digest")
 
     def records(self):
         return range(self.first, self.first + self.count)
 
 
 class Table:
-    def __init__(self, path):
-        head, rec, kit_data = side_pieces_file.read_with_kits(path)
-        self.head, self.rec = head, rec
-        self.size = float(head.get("tile", kinds.TILE))
-        self.meshes = list(head["meshes"])
-        self.roles = list(head["roles"])
-        self.edges = list(head["edges"])
-        self.edge_index = {key: k for k, key in enumerate(self.edges)}
-        self.frames = list(head.get("frames", [""]))
-        index = head["side_index"]
-        self.flags = np.asarray(index["flags"], np.uint8)
-        rows = head.get("tiles", [])
-        indexed = "tile_ends" in index or "tile_banks" in index
-        kit_ranges = _kit_ranges(kit_data, len(rows))
-        self.kit_data = kit_data
+    def __init__(self, pieces):
+        self.size = kinds.TILE
+        self.meshes, self.roles, self.edges, flags = [], [], [], []
+        mesh_index, role_index, self.edge_index = {}, {}, {}
+        frame_index = {"": 0}
+        recs, kit_parts, kit_at = [], [], 0
         self.tiles = {}
-        for i, row in enumerate(rows):
+        first = 0
+        for key in sorted(pieces):
+            head, rec, kits, fine, cuts = tile_pieces.decode(pieces[key])
+            self.size = float(head["tile"])
+            meshes = np.asarray([mesh_index.setdefault(name, len(mesh_index)) for name in head["meshes"]], np.int64)
+            roles = np.asarray([role_index.setdefault(name, len(role_index)) for name in head["roles"]], np.int64)
+            edges = []
+            for name, flag in head["edges"]:
+                if name not in self.edge_index:
+                    self.edge_index[name] = len(self.edge_index)
+                    flags.append(flag)
+                edges.append(self.edge_index[name])
+            out = np.zeros(len(rec), dtype=[("mesh", "<u4"), ("role", "u1")] + [(n, rec.dtype[n]) for n in ("x", "y", "z", "yaw", "w", "h", "rgb")]
+                           + [("edge", "<u4")])
+            if len(rec):
+                out["mesh"] = meshes[rec["mesh"]]
+                out["role"] = roles[rec["role"] & ROLE_MASK] | (rec["role"] & ~np.uint8(ROLE_MASK))
+                out["edge"] = np.asarray(edges, np.int64)[rec["edge"]]
+                for name in ("x", "y", "z", "yaw", "w", "h", "rgb"):
+                    out[name] = rec[name]
+            recs.append(out)
             tile = Tile()
-            tile.x, tile.y, tile.first, tile.count = int(row[0]), int(row[1]), int(row[2]), int(row[3])
-            tile.frame = int(row[4]) if len(row) > 5 else 0
-            tile.storey = int(row[5]) if len(row) > 5 else 0
-            tile.ends = [int(v) for v in index["tile_ends"][i]] if indexed else None
-            tile.banks = [int(v) for v in index["tile_banks"][i]] if indexed else None
-            tile.kits = kit_ranges[i] if kit_ranges else None
-            tile.row = i
-            self.tiles[(tile.frame, tile.storey, tile.x, tile.y)] = tile
-        self.mesh_of = np.asarray(self.meshes, object)[rec["mesh"]] if len(rec) else np.asarray([], object)
-        self.role_of = rec["role"] & ROLE_MASK
-        self.bank_mesh = self.meshes.index(BANK) if BANK in self.meshes else -1
+            tile.key = key
+            tile.frame = frame_index.setdefault(head["frame"], len(frame_index))
+            tile.storey, tile.x, tile.y = int(head["storey"]), int(head["x"]), int(head["y"])
+            tile.first, tile.count = first, len(rec)
+            tile.kits = (kit_at, kit_at + len(kits))
+            tile.land = Window(head["land"], fine, cuts) if head["land"] is not None else None
+            tile.digest = hashlib.sha256(pieces[key]).digest()
+            kit_parts.append(kits)
+            kit_at += len(kits)
+            first += len(rec)
+            self.tiles[(head["frame"], tile.storey, tile.x, tile.y)] = tile
+        self.meshes, self.roles, self.edges = list(mesh_index), list(role_index), list(self.edge_index)
+        self.flags = np.asarray(flags, np.uint8)
+        self.kit_data = b"".join(kit_parts)
+        self.rec = np.concatenate(recs) if recs else np.zeros(0, [("mesh", "<u4"), ("role", "u1"), ("edge", "<u4")])
+        self.mesh_of = np.asarray(self.meshes, object)[self.rec["mesh"]] if len(self.rec) else np.asarray([], object)
+        self.role_of = self.rec["role"] & ROLE_MASK
         self.opening = np.isin(np.arange(len(self.roles)), [k for k, r in enumerate(self.roles) if r in OPENING_ROLES])
         self.course = np.isin(np.arange(len(self.roles)), [k for k, r in enumerate(self.roles) if r in COURSE_ROLES])
+        self.by_key = {tile.key: tile for tile in self.tiles.values()}
+        self._names = {number: name for name, number in frame_index.items()}
         self._normal = None
 
     def neighbour(self, tile, dx, dy):
-        return self.tiles.get((tile.frame, tile.storey, tile.x + dx, tile.y + dy))
+        return self.tiles.get((self._names[tile.frame], tile.storey, tile.x + dx, tile.y + dy))
 
     def closed(self, edge):
         return bool(self.flags[edge] & CLOSED)
 
     def kit_block(self, tile):
-        if tile.kits is None:
-            return b""
         return self.kit_data[tile.kits[0]:tile.kits[1]]
 
     def bank_records(self, tile):
-        if tile.banks is not None:
-            return [tile.first + offset for offset in tile.banks]
-        return [at for at in tile.records() if int(self.rec["mesh"][at]) == self.bank_mesh]
+        return [at for at in tile.records() if self.mesh_of[at] == BANK]
 
     def reaching_banks(self, tile, other):
         at = np.asarray(self.bank_records(other), np.int64)
@@ -106,31 +125,28 @@ class Table:
         if self._normal is None:
             rec = self.rec
             out = np.zeros(len(rec), NORMAL)
-            out["mesh"] = _crc(self.meshes)[rec["mesh"]] if len(rec) else 0
-            out["role"] = _crc(self.roles)[self.role_of] if len(rec) else 0
-            out["closes"] = rec["role"] >> 7
-            for field in ("x", "y", "z", "yaw", "w", "h", "rgb"):
-                out[field] = rec[field]
-            digests = np.asarray([int.from_bytes(hashlib.blake2b(("%s|%d" % (key, int(flag))).encode(), digest_size=8).digest(), "little")
-                                  for key, flag in zip(self.edges, self.flags)], np.uint64)
-            out["edge"] = digests[rec["edge"]] if len(rec) else 0
+            if len(rec):
+                out["mesh"] = _crc(self.meshes)[rec["mesh"]]
+                out["role"] = _crc(self.roles)[self.role_of]
+                out["closes"] = rec["role"] >> 7
+                for field in ("x", "y", "z", "yaw", "w", "h", "rgb"):
+                    out[field] = rec[field]
+                digests = np.asarray([int.from_bytes(hashlib.blake2b(("%s|%d" % (key, int(flag))).encode(), digest_size=8).digest(), "little")
+                                      for key, flag in zip(self.edges, self.flags)], np.uint64)
+                out["edge"] = digests[rec["edge"]]
             self._normal = out
         return self._normal
 
-    def stamp(self, tile, land):
+    def stamp(self, tile):
         normal = self.normal()
-        sha = hashlib.sha256()
-        own = slice(tile.first, tile.first + tile.count)
-        sha.update(normal[own].tobytes())
-        sha.update(self.kit_block(tile))
+        sha = hashlib.sha256(tile.digest)
         for dy in (-1, 0, 1):
             for dx in (-1, 0, 1):
                 other = self.neighbour(tile, dx, dy)
                 if other is None or (dx == 0 and dy == 0):
                     continue
                 part = slice(other.first, other.first + other.count)
-                roles = self.role_of[part]
-                openings = np.flatnonzero(self.opening[roles]) + other.first
+                openings = np.flatnonzero(self.opening[self.role_of[part]]) + other.first
                 places = np.zeros(len(openings), PLACE)
                 places["role"] = normal["role"][openings]
                 places["x"], places["y"] = self.rec["x"][openings], self.rec["y"][openings]
@@ -138,72 +154,4 @@ class Table:
                 sha.update(struct.pack("<iiII", dx, dy, len(openings), len(banks)))
                 sha.update(places.tobytes())
                 sha.update(normal[banks].tobytes())
-        if tile.frame == 0 and tile.storey == 0 and land is not None:
-            sha.update(land.region(tile, self.size))
         return sha.hexdigest()
-
-
-def _kit_ranges(data, rows):
-    if not data:
-        return None
-    count = struct.unpack_from("<I", data, 4)[0]
-    if data[:4] != b"KTB1" or count != rows:
-        raise ValueError("side pieces: the kit batches do not match the tiles")
-    base = 8 + rows * 4
-    ends = np.frombuffer(data, "<u4", rows, 8)
-    out, start = [], base
-    for end in ends:
-        out.append((start, base + int(end)))
-        start = base + int(end)
-    return out
-
-
-class Land:
-    def __init__(self, world):
-        folder = as_folder(world)
-        self.box = folder.meta["box"]
-        rows = (self.box["north"] - self.box["south"] + 1) * land_samples.PER
-        columns = (self.box["east"] - self.box["west"] + 1) * land_samples.PER
-        self.fine = np.asarray(folder.fine).reshape(rows, columns)
-        self.cuts = land_samples.load_cuts(folder)
-        cuts = folder.meta.get("surface", {}).get("cuts")
-        self.files = [folder.meta["height_fine"]["file"]] + ([cuts["file"]] if cuts else [])
-
-    def key(self):
-        return "%s|%s|%s" % (sorted(self.box.items()), self.fine.shape, self.fine.dtype)
-
-    def region(self, tile, size):
-        west, top = self.box["west"], self.box["north"]
-        rows, columns = self.fine.shape
-        east0 = (tile.x * size - LAND_MARGIN) / land_samples.CELL
-        east1 = ((tile.x + 1) * size + LAND_MARGIN) / land_samples.CELL
-        north0 = (tile.y * size - LAND_MARGIN) / land_samples.CELL
-        north1 = ((tile.y + 1) * size + LAND_MARGIN) / land_samples.CELL
-        i0 = max(0, math.floor((east0 - (west - 0.5)) * land_samples.PER - 0.5))
-        i1 = min(columns, math.floor((east1 - (west - 0.5)) * land_samples.PER - 0.5) + 2)
-        j0 = max(0, math.floor(((top + 0.5) - north1) * land_samples.PER - 0.5))
-        j1 = min(rows, math.floor(((top + 0.5) - north0) * land_samples.PER - 0.5) + 2)
-        out = struct.pack("<iiii", i0, i1, j0, j1)
-        if i1 <= i0 or j1 <= j0:
-            return out
-        out += np.ascontiguousarray(self.fine[j0:j1, i0:i1]).tobytes()
-        if self.cuts is not None:
-            out += np.ascontiguousarray(self.cuts[j0:j1, i0:i1]).tobytes()
-        return out
-
-    def at(self, xs, zs):
-        return land_samples.sample_drawn_many(self.fine, self.cuts, self.box, np.asarray(xs, np.float64) / land_samples.CELL,
-                                              -np.asarray(zs, np.float64) / land_samples.CELL)
-
-
-def file_sha(path):
-    sha = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            sha.update(block)
-    return sha.hexdigest()
-
-
-def inputs_of(world, land):
-    names = [kinds.PIECES] + list(land.files)
-    return {name: file_sha(os.path.join(world, name)) for name in names if os.path.isfile(os.path.join(world, name))}

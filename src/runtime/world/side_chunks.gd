@@ -15,14 +15,12 @@ const CLOSES := 1
 const TREE_ROW := 2
 const LINEAR_ROW := 4
 
-var path: String = ""
 var reason: String = ""
 var frames: PackedStringArray = PackedStringArray()
 var where: Dictionary = {}
 var _packed: PackedByteArray = PackedByteArray()
 
 func read(file: String) -> bool:
-	path = file
 	_packed = FileAccess.get_file_as_bytes(file)
 	if _packed.size() < 12 or _packed.slice(0, 4).get_string_from_ascii() != MAGIC or _packed.decode_u32(4) != VERSION:
 		reason = "%s is no side chunks file" % file
@@ -48,9 +46,6 @@ func blob(key: Vector4i) -> PackedByteArray:
 	var size: int = FrameLandFile.zstd_size(frame)
 	return frame.decompress(size, FileAccess.COMPRESSION_ZSTD) if size > 0 else PackedByteArray()
 
-func tile(key: Vector4i) -> Dictionary:
-	return decode(blob(key))
-
 static func _strings(raw: PackedByteArray, cursor: Array) -> PackedStringArray:
 	var out := PackedStringArray()
 	var at: int = cursor[0]
@@ -74,10 +69,8 @@ static func decode(raw: PackedByteArray) -> Dictionary:
 	var edges: PackedStringArray = _strings(raw, cursor)
 	var at: int = cursor[0]
 	var across := PackedVector3Array()
-	var edge_flags := PackedByteArray()
 	for _k: int in edges.size():
 		across.append(Vector3(raw.decode_float(at), raw.decode_float(at + 4), raw.decode_float(at + 8)))
-		edge_flags.append(raw[at + 12])
 		at += EDGE_SIZE
 	var nrows: int = raw.decode_u32(at)
 	at += 4
@@ -129,7 +122,7 @@ static func decode(raw: PackedByteArray) -> Dictionary:
 			"x": Vector3(raw.decode_float(at + 30), raw.decode_float(at + 34), raw.decode_float(at + 38)),
 			"lo": raw.decode_double(at + 42), "hi": raw.decode_double(at + 50)})
 		at += KIT_LINE_SIZE
-	return {"names": names, "edges": edges, "across": across, "edge_flags": edge_flags, "rows": rows, "count": nrows,
+	return {"names": names, "edges": edges, "across": across, "rows": rows, "count": nrows,
 		"banks": banks, "kits": kits, "lines": lines, "size": at}
 
 static func row(rows: PackedByteArray, n: int) -> Dictionary:

@@ -56,13 +56,6 @@ const EARTH_TINT := Color8(0x6b, 0x5a, 0x45)
 const EARTH_NEAR: float = 0.18
 const SAND_FROM: float = 0.38
 
-## The mesh of the bank the pieces make, or null where they make none. `centres` holds each piece's place in the mesh's frame (x east, y the
-## piece's z, z south), `widths` and `heights` the bake's footprint diameter and height, `tints` the bake's colour. Only the lattice cells
-## whose lower corner lies in `window` (x, z of the mesh's frame) are drawn; `world` is the place of the mesh's origin in the bake's frame
-## (east, north), for the noise. `sides` holds each piece's edge id: a piece is linked only to pieces of its own side, and only along the run
-## (one neighbour each way), so two sides' banks, or parallel runs, never merge into one mass; empty means all one side. Where caps overlap the
-## higher wins (a maximum), so no bank is wider or taller than one piece's own bounds. `land` (x, z of the mesh's frame) -> the land's height
-## there in the mesh's frame, NAN where no land is known (then the pieces' estimate); every caller says it (the side chunks bake reads the land at storey 0).
 static func build(centres: PackedVector3Array, widths: PackedFloat32Array, heights: PackedFloat32Array, tints: PackedColorArray,
 		window: Rect2, world: Vector2, land: Callable, sides: PackedInt32Array = PackedInt32Array()) -> ArrayMesh:
 	return mesh_of(arrays_of(centres, widths, heights, tints, window, world, land, sides))
@@ -75,8 +68,6 @@ static func mesh_of(arrays: Array) -> ArrayMesh:
 	GpuReadback.add_shown(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return made
 
-## build()'s surface arrays (Mesh.ARRAY_MAX long), [] where the pieces make no bank: on any thread `land` may be called from
-## (PERF.14: a worker, its land a GroundHeight.frozen()).
 static func arrays_of(centres: PackedVector3Array, widths: PackedFloat32Array, heights: PackedFloat32Array, tints: PackedColorArray,
 		window: Rect2, world: Vector2, land: Callable, sides: PackedInt32Array = PackedInt32Array()) -> Array:
 	if centres.is_empty():

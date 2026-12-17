@@ -1195,6 +1195,7 @@
     "bake.side_pieces.side_wall_openings",
     "bake.side_pieces.side_water",
     "bake.side_pieces.support",
+    "bake.side_pieces.tile_pieces",
     "bake.side_pieces.town_houses",
     "bake.side_pieces.walk_step",
     "bake.side_pieces.way_clear",
@@ -1332,6 +1333,11 @@
     "side_batches_view": {
      "python": [
       "bake.side_pieces.kit_batches"
+     ]
+    },
+    "side_tile": {
+     "python": [
+      "bake.side_pieces.tile_pieces"
      ]
     },
     "side_index": {
@@ -1688,7 +1694,7 @@
     "bake.side_chunks.table"
    ],
    "imports": {
-    "bake.side_pieces.side_pieces_file": "the side pieces' one file reader: the records, the tiles and the kit batches each tile's rows are made of"
+    "bake.side_pieces.tile_pieces": "the side tile pieces 7s puts in the store, their one reader: the records, kit batches and land each tile's rows are made of"
    },
    "code": {
     "side_chunks": {

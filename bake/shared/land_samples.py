@@ -74,16 +74,17 @@ def sample_drawn(fine, cuts, box, east, north):
                      ((cx + cy) & 1) == 0, _pick)
 
 
-def sample_drawn_many(fine, cuts, box, east, north):
+def sample_drawn_many(fine, cuts, box, east, north, whole=None, origin=(0, 0)):
     """sample_drawn() at arrays of points in cells (the one owner of the drawn land, GroundHeight.land_at_point() bit for bit: the
-    fine index rounded to float32 as Godot's Vector2 holds it, 0 off the grid)."""
+    fine index rounded to float32 as Godot's Vector2 holds it, 0 off the grid). `fine` and `cuts` may be a window of the grid: `whole`
+    the grid's (rows, columns) and `origin` the window's first (column, row)."""
     shape, east, north = np.shape(east), np.ravel(east).astype(np.float64), np.ravel(north).astype(np.float64)
-    rows, columns = fine.shape
+    rows, columns = fine.shape if whole is None else whole
     west, top = box["west"], box["north"]
     fx = ((east - (west - 0.5)) * PER - 0.5).astype(np.float32).astype(np.float64)
     fy = (((top + 0.5) - north) * PER - 0.5).astype(np.float32).astype(np.float64)
     cx, cy = np.floor(fx), np.floor(fy)
-    heights = _drawn(fine, cuts, cx.astype(np.int64), cy.astype(np.int64), fx - cx, fy - cy)
+    heights = _drawn(fine, cuts, cx.astype(np.int64), cy.astype(np.int64), fx - cx, fy - cy, (rows, columns), origin)
     off = (east < west - 0.5) | (east > west + columns // PER - 0.5) | (north > top + 0.5) | (north < top - rows // PER + 1 - 0.5)
     return np.where(off, 0.0, heights).reshape(shape)
 
@@ -109,9 +110,10 @@ def lattice(fine, cuts, box, origin, step, count):
     return np.where(inside, heights, 0.0).astype(np.float32)
 
 
-def _drawn(fine, cuts, cx, cy, tx, ty):
-    rows, columns = fine.shape
-    x0, x1, y0, y1 = (np.clip(v, 0, n - 1) for v, n in ((cx, columns), (cx + 1, columns), (cy, rows), (cy + 1, rows)))
+def _drawn(fine, cuts, cx, cy, tx, ty, whole=None, origin=(0, 0)):
+    rows, columns = fine.shape if whole is None else whole
+    x0, x1, y0, y1 = (np.clip(v, 0, n - 1) - at for v, n, at in ((cx, columns, origin[0]), (cx + 1, columns, origin[0]), (cy, rows, origin[1]),
+                                                                (cy + 1, rows, origin[1])))
     h00, h10, h01, h11 = (fine[y, x].astype(np.float64) for y, x in ((y0, x0), (y0, x1), (y1, x0), (y1, x1)))
     tri = _triangle(h00, h10, h01, h11, tx, ty, ((cx + cy) & 1) == 0, np.where)
     if cuts is not None:

@@ -3,6 +3,8 @@ extends RefCounted
 
 const FADE_REACH: float = 48.0
 const EDGE_PREFIX: String = "Kit_"
+const EDGE_META: StringName = &"side_kit_edge"
+const MASKED_META: StringName = &"side_kit_masked"
 
 const BUILT_META: StringName = &"side_kit_built_meshes"
 var _built: Dictionary = {}
@@ -219,23 +221,16 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 		made = Palette.with_relief(Palette.shade(source, tint * step * tone, saturation))
 	return made
 
-func prime(pieces: SidePieces, models: PackedStringArray, until: int) -> bool:
-	for mesh_name: String in models:
-		var facts: Dictionary = pieces.kit_meshes.get(mesh_name, {})
-		if (_built if facts.has("look") else _meshes).has(mesh_name):
-			continue
-		if Time.get_ticks_usec() >= until:
-			return false
-		mesh_of(mesh_name, facts)
-	return Time.get_ticks_usec() < until
-
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 	var by_edge: Dictionary = prepared["groups"]
 	var lines: Dictionary = prepared["lines"]
+	var locals: Dictionary = prepared["locals"]
 	var made := Vector2i.ZERO
 	for edge: String in by_edge:
 		var holder := Node3D.new()
 		holder.name = EDGE_PREFIX + edge.replace(":", "_").replace("|", "__")
+		if locals.has(edge):
+			holder.set_meta(EDGE_META, int(locals[edge]))
 		holder.set_meta("rooms", PackedStringArray(Array(edge.split("|", false)).map(func(face: String) -> String: return face.get_slice(":", 0))))
 		if pieces.inside_only.has(edge):
 			holder.set_meta(InsideOnly.META, PackedStringArray(pieces.inside_only[edge] as Array))
@@ -254,16 +249,16 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 			var shape: Mesh = mesh_of(str(row[0]), facts)
 			if shape == null:
 				continue
-			var list: Array = row[3]
+			var count: int = row[3]
 			var multi := MultiMesh.new()
 			multi.transform_format = MultiMesh.TRANSFORM_3D
 			multi.mesh = shape
-			multi.instance_count = list.size()
+			multi.instance_count = count
 			multi.buffer = row[4]
 			var layer := MultiMeshInstance3D.new()
 			layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
 			layer.multimesh = multi
-			DrawReach.far(layer, FarLevels.bias_of(list), FarLevels.plan_of(list))
+			DrawReach.far(layer, float(row[5]), row[6])
 			var material: ShaderMaterial = material_of(shape, str(row[0]), row[1], int(row[2]), facts)
 			layer.material_override = material
 			layer.set_meta("opaque_material", material)
@@ -272,11 +267,17 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 			for name_part: String in FADE_OVER:
 				if str(row[0]).contains(name_part):
 					layer.set_meta("fades_over", true)
-					BatchPoses.keep(layer, list)
+					BatchPoses.keep(layer, poses_of(row[4]))
 			holder.add_child(layer)
-			made += Vector2i(list.size(), 1)
+			made += Vector2i(count, 1)
 		node.add_child(holder)
 	return made
+
+static func poses_of(rows: PackedFloat32Array) -> Array:
+	var out: Array = []
+	for at: int in range(0, rows.size(), 12):
+		out.append(BatchPoses.from_rows(rows, at))
+	return out
 
 static func inside_shows(holder: Node, room: String) -> bool:
 	return InsideOnly.shows(holder, room)
@@ -338,7 +339,7 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 			var at: Vector3 = holder.to_global(holder.get_meta("plane_center"))
 			var was: bool = bool(holder.get_meta("faded", false))
 			var faded: bool = false
-			if holder.visible and Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH:
+			if holder.visible and not bool(holder.get_meta(MASKED_META, false)) and Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH:
 				var span: Array = holder.get_meta("plane_span")
 				faded = Chamber.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
 					transparent, drawn_scale(holder, layout))

@@ -293,6 +293,7 @@ func check_draw() -> void:
 	draw.pieces = made
 	var tile: Vector4i = SideDraw.key_of(Vector2i.ZERO)
 	draw.fill().posed[tile] = posed
+	draw.make_now(posed)
 	draw.upload(tile)
 	var node: Node3D = draw.built[tile]
 	var banks: Array[Node] = node.find_children("Side_bank", "MeshInstance3D", true, false)

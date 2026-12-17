@@ -387,61 +387,92 @@ func remask(tiles: Array) -> void:
 		for bank: Node in node.get_children():
 			if bank.has_meta(META_BANK_EDGE):
 				(bank as Node3D).visible = mask[int(bank.get_meta(META_BANK_EDGE))] & BANKS_SHOWN != 0
-		for kit: Array in posed["kits"] as Array:
-			if rows_changed[int(kit[1])] == 1:
-				build_kits(node, posed, mask)
-				break
+		mask_kits(node, mask)
 		tiles_version += 1
 
-func build_kits(node: Node3D, posed: Dictionary, mask: PackedByteArray) -> void:
-	var made: Vector2i = node.get_meta(&"kit_made", Vector2i.ZERO)
-	instances -= made.x
-	layers -= made.y
-	for holder: Node in node.get_children():
-		if not holder.name.begins_with(SideKitDraw.EDGE_PREFIX):
-			continue
-		if bool(holder.get_meta("faded", false)) and attached != null and attached.wall_fade != null:
-			SideKitDraw.count_faded(holder, false, attached.wall_fade.kit_faded_rooms)
-		node.remove_child(holder)
-		holder.queue_free()
-	made = _kits.build(pieces, node, kit_prepared(posed, mask))
-	node.set_meta(&"kit_made", made)
+func build_kits(node: Node3D, posed: Dictionary) -> void:
+	var made: Vector2i = _kits.build(pieces, node, kit_prepared(posed))
 	instances += made.x
 	layers += made.y
 
-func kit_prepared(posed: Dictionary, mask: PackedByteArray) -> Dictionary:
-	var groups: Dictionary = {}
-	var models: Dictionary[String, bool] = {}
-	for kit: Array in posed["kits"] as Array:
-		if mask[int(kit[1])] & ROWS_SHOWN == 0:
+func mask_kits(node: Node3D, mask: PackedByteArray) -> void:
+	for holder: Node in node.get_children():
+		if not holder.has_meta(SideKitDraw.EDGE_META):
 			continue
+		var shown: bool = mask[int(holder.get_meta(SideKitDraw.EDGE_META))] & ROWS_SHOWN != 0
+		if shown != bool(holder.get_meta(SideKitDraw.MASKED_META, false)):
+			continue
+		holder.set_meta(SideKitDraw.MASKED_META, not shown)
+		for layer: Node in holder.get_children():
+			(layer as Node3D).visible = shown
+		_fade_key = []
+
+func kit_prepared(posed: Dictionary) -> Dictionary:
+	var groups: Dictionary = {}
+	var locals: Dictionary = {}
+	for kit: Array in posed["kits"] as Array:
 		var game: int = kit[2]
 		var rows: PackedFloat32Array = kit[6]
 		var roles: PackedInt32Array = kit[7]
-		var buffer := PackedFloat32Array()
-		var list: Array = []
+		var kept := PackedFloat32Array()
 		for i: int in roles.size():
-			if pieces.shell_wall_of(game, roles[i]):
-				continue
-			buffer.append_array(rows.slice(i * 12, i * 12 + 12))
-			list.append(BatchPoses.from_rows(rows, i * 12))
-		if list.is_empty():
+			if not pieces.shell_wall_of(game, roles[i]):
+				kept.append_array(rows.slice(i * 12, i * 12 + 12))
+		if kept.is_empty():
 			continue
+		var bias: float = kit[8]
+		var plan: Rect2 = kit[9]
+		if kept.size() != rows.size():
+			var list: Array = SideKitDraw.poses_of(kept)
+			bias = FarLevels.bias_of(list)
+			plan = FarLevels.plan_of(list)
 		var edge: String = kit[0]
-		var mesh_name: String = kit[3]
-		var look_index: int = kit[4]
-		var key: String = "%s|%d|%d" % [mesh_name, look_index, int(kit[5])]
 		if not groups.has(edge):
 			groups[edge] = {}
-		var group: Array = (groups[edge] as Dictionary).get(key, [])
-		if group.is_empty():
-			var look: Array = pieces.kit_looks[look_index] if look_index < pieces.kit_looks.size() else []
-			groups[edge][key] = [mesh_name, look, int(kit[5]), list, buffer]
-		else:
-			(group[3] as Array).append_array(list)
-			group[4] = (group[4] as PackedFloat32Array) + buffer
-		models[mesh_name] = true
-	return {"groups": groups, "lines": posed["lines"], "models": models.keys()}
+			locals[edge] = int(kit[1])
+		var look_index: int = kit[4]
+		var look: Array = pieces.kit_looks[look_index] if look_index < pieces.kit_looks.size() else []
+		groups[edge]["%s|%d|%d" % [kit[3], look_index, int(kit[5])]] = [kit[3], look, int(kit[5]), kept.size() / 12, kept, bias, plan]
+	return {"groups": groups, "locals": locals, "lines": posed["lines"]}
+
+func makes_of(posed: Dictionary) -> Array[Callable]:
+	var out: Array[Callable] = []
+	for key: String in posed["layers"]:
+		out.append(_make_layer.bind(key, posed["layers"][key]))
+	for bank: Array in posed["banks"] as Array:
+		out.append(_make_bank.bind(bank))
+	for kit: Array in posed["kits"] as Array:
+		out.append(_make_kit.bind(kit))
+	return out
+
+func make_now(posed: Dictionary) -> void:
+	for make: Callable in makes_of(posed):
+		make.call()
+
+func _make_layer(key: String, layer_facts: Dictionary) -> void:
+	var mesh: Mesh = mesh_of(shape_of(key))
+	layer_facts["mesh"] = mesh
+	layer_facts["material"] = layer_material(key, mesh, bool(layer_facts["own"]), bool(layer_facts["dialled"]))
+
+func _make_bank(bank: Array) -> void:
+	if bank[1] is Array:
+		bank[1] = BankMesh.mesh_of(bank[1] as Array)
+
+func _make_kit(kit: Array) -> void:
+	var mesh_name: String = kit[3]
+	var facts: Dictionary = pieces.kit_meshes.get(mesh_name, {})
+	var shape: Mesh = _kits.mesh_of(mesh_name, facts)
+	var look_index: int = kit[4]
+	if shape != null:
+		_kits.material_of(shape, mesh_name, pieces.kit_looks[look_index] if look_index < pieces.kit_looks.size() else [], int(kit[5]), facts)
+
+func layer_material(key: String, mesh: Mesh, own: bool, dialled: bool) -> Material:
+	if own:
+		return null
+	var mesh_name: String = base_of(key)
+	if mesh_name in CANOPY_PIECES:
+		return Palette.crowned(canopy_material(mesh), mesh, 0) if mesh_name == "crown" else canopy_material(mesh)
+	return SideDial.material() if dialled else material()
 
 func clear() -> void:
 	_near_since = -1
@@ -499,10 +530,7 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 	var bytes: int = 0
 	FrameBudget.begin(&"side_draw.upload")
 	while not _wanted.is_empty() and bytes < BYTES_A_FRAME and Time.get_ticks_usec() - started < left:
-		var tile: Vector4i = _wanted[0]
-		if not built.has(tile) and not _kits.prime(pieces, kit_models(posed_of(tile)), started + left):
-			break
-		_wanted.pop_front()
+		var tile: Vector4i = _wanted.pop_front()
 		if not built.has(tile):
 			bytes += upload(tile)
 	FrameBudget.end(&"side_draw.upload")
@@ -534,12 +562,6 @@ func waiting() -> Array[Vector4i]:
 					missing.append(tile)
 	missing.sort_custom(func(a: Vector4i, b: Vector4i) -> bool: return centre_of(a).distance_squared_to(_here) < centre_of(b).distance_squared_to(_here))
 	return missing
-
-static func kit_models(posed: Dictionary) -> PackedStringArray:
-	var models: Dictionary[String, bool] = {}
-	for kit: Array in posed["kits"] as Array:
-		models[str(kit[3])] = true
-	return PackedStringArray(models.keys())
 
 func posed_of(tile: Vector4i) -> Dictionary:
 	return _fill.posed.get(tile, EMPTY_POSED)
@@ -596,17 +618,11 @@ func upload(tile: Vector4i) -> int:
 	var made: Dictionary = posed["layers"]
 	for key: String in made:
 		var layer_facts: Dictionary = made[key]
-		var mesh_name: String = base_of(key)
 		var own: bool = bool(layer_facts["own"])
 		var dialled: bool = bool(layer_facts["dialled"])
 		var stride: int = 12 + (0 if own else 4) + (4 if dialled else 0)
-		var mesh: Mesh = mesh_of(shape_of(key))
-		var layer_material: Material = null
-		if not own:
-			if mesh_name in CANOPY_PIECES:
-				layer_material = Palette.crowned(canopy_material(mesh), mesh, 0) if mesh_name == "crown" else canopy_material(mesh)
-			else:
-				layer_material = SideDial.material() if dialled else material()
+		var mesh: Mesh = layer_facts["mesh"]
+		var layer_material: Material = layer_facts["material"]
 		var parts: Dictionary = layer_facts["parts"]
 		for part: Vector2i in parts:
 			var row: Array = parts[part]
@@ -638,7 +654,7 @@ func upload(tile: Vector4i) -> int:
 		instances += int(layer_facts["count"])
 	var banked: int = 0
 	for bank: Array in posed["banks"] as Array:
-		var shape: ArrayMesh = BankMesh.mesh_of(bank[1] as Array)
+		var shape: ArrayMesh = bank[1]
 		if shape == null:
 			continue
 		var piece := MeshInstance3D.new()
@@ -655,7 +671,8 @@ func upload(tile: Vector4i) -> int:
 		bytes += int(bank[3])
 	node.set_meta(&"bank_pieces", banked)
 	instances += banked
-	build_kits(node, posed, mask)
+	build_kits(node, posed)
+	mask_kits(node, mask)
 	add_child(node)
 	built[tile] = node
 	masks[tile] = mask
@@ -758,6 +775,7 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 		banks.append([int(bank["edge"]), arrays, int(bank["own"]), vertices.size() * 4 * 10 / 3 + indices.size() * 4])
 	var roles: Dictionary[int, int] = {}
 	var kits: Array = []
+	var kit_at: Dictionary[String, int] = {}
 	for kit: Dictionary in decoded["kits"] as Array:
 		var local_edge: int = kit["edge"]
 		var game_roles := PackedInt32Array()
@@ -765,8 +783,20 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 			if not roles.has(role):
 				roles[role] = table.roles.find(names[role])
 			game_roles.append(roles[role])
-		kits.append([edge_names[local_edge], local_edge, game_edges[local_edge], names[int(kit["mesh"])], int(kit["look"]), int(kit["tone"]),
+		var mesh_name: String = names[int(kit["mesh"])]
+		var group: String = "%d|%s|%d|%d" % [local_edge, mesh_name, int(kit["look"]), int(kit["tone"])]
+		if kit_at.has(group):
+			var held: Array = kits[kit_at[group]]
+			held[6] = (held[6] as PackedFloat32Array) + (kit["poses"] as PackedFloat32Array)
+			held[7] = (held[7] as PackedInt32Array) + game_roles
+			continue
+		kit_at[group] = kits.size()
+		kits.append([edge_names[local_edge], local_edge, game_edges[local_edge], mesh_name, int(kit["look"]), int(kit["tone"]),
 			kit["poses"], game_roles])
+	for kit: Array in kits:
+		var list: Array = SideKitDraw.poses_of(kit[6])
+		kit.append(FarLevels.bias_of(list))
+		kit.append(FarLevels.plan_of(list))
 	var lines: Dictionary = {}
 	for line: Dictionary in decoded["lines"] as Array:
 		lines[edge_names[int(line["edge"])]] = [line["sum"], int(line["count"]), line["z"], line["x"], float(line["lo"]), float(line["hi"])]

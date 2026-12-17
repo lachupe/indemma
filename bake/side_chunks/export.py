@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import struct
 import sys
 
 import numpy as np
 
-from bake.side_chunks import kinds, table
+from bake.side_chunks import kinds
 from bake.shared.store import Store, store_path
 
 STEP = "side_chunks_export"
@@ -15,6 +16,14 @@ MAGIC = b"SCHK"
 VERSION = 1
 INDEX = np.dtype([("frame", "<u4"), ("storey", "<i4"), ("x", "<i4"), ("y", "<i4"), ("offset", "<u8"), ("length", "<u4")])
 INPUTS = (kinds.ROWS,)
+
+
+def file_sha(path):
+    sha = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            sha.update(block)
+    return sha.hexdigest()
 
 
 def write(path, blobs):
@@ -72,11 +81,11 @@ def run(store, out_folder, say=print):
     out = os.path.join(out_folder, kinds.OUT)
     with store.tx() as tx:
         held = tx.get(kinds.EXPORT, kinds.OUT)
-        if not kinds.forced() and held and not tx.changed(INPUTS, held["seen"]) and os.path.isfile(out) and table.file_sha(out) == held["file"]:
+        if not kinds.forced() and held and not tx.changed(INPUTS, held["seen"]) and os.path.isfile(out) and file_sha(out) == held["file"]:
             say("side chunks: %s is the pieces' file already" % out)
             return False
         count = write(out, tx.all_bytes(kinds.ROWS))
-        tx.put(kinds.EXPORT, kinds.OUT, {"file": table.file_sha(out), "seen": tx.seq_now()}, STEP)
+        tx.put(kinds.EXPORT, kinds.OUT, {"file": file_sha(out), "seen": tx.seq_now()}, STEP)
     say("side chunks: %d tiles, %.1f MB -> %s" % (count, os.path.getsize(out) / 1e6, out))
     return True
 
