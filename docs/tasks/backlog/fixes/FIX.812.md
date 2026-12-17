@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "gate"
 branch: "fix/812-test-config-1217"
-stage_note: "MMapper half a7ca8abe on lachupe fix/812-test-config-1217; land with --mmapper"
+stage_note: "MMapper half on lachupe fix/812-test-config-1217; land with --mmapper"
 assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T12:39:15Z"}
 ---
 
@@ -53,8 +53,8 @@ Notes from branch chore/record-718 copied 2026-12-16; branch deleted. FIX.718 (s
 
 ## Fix 2026-12-17 (old bugs batch 16)
 
-Still open on MMapper `mume3d` (f464c02e): nothing in tests/CMakeLists.txt isolates the settings, and FIX.718's commit
-2984d7a7 sat unmerged on `fix/test-config-718` (based on the older `indemma` line). The test machine's
+Still open on MMapper `mume3d`: nothing in tests/CMakeLists.txt isolates the settings, and FIX.718's commit
+sat unmerged on `fix/test-config-718` (based on the older `indemma` line). The test machine's
 ~/.config/MUME/MMapper2.conf saves `Character%20encoding=0`; TestClient run on it fails
 defaultCharacterEncodingIsUtf8 ("Compared values are not the same").
 Carried onto `mume3d` unchanged as branch `fix/812-test-config-1217` (one commit, tests/CMakeLists.txt: every registered
