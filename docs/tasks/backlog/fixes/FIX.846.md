@@ -35,9 +35,15 @@ tests/carried_light_smoke.gd and tests/attachment_teardown_smoke.gd with no erro
 
 ## Handoff / resume
 
-Updated: 2026-12-03 (Cities)
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: disconnect the settle handler when its prop or the figure leaves the tree (tree_exiting), not only once settled.
+Updated: 2026-12-17 (old bugs batch 17)
+Commit: branch fix/846-hand-settle-lifetime-1217
+Implemented: the root cause was the handler itself: a lambda made in a static function belongs to no object, so nothing drops its
+connection when the prop or the figure goes, and the meta and connection-list disconnects were there to make up for it. The wait is now a
+node, BodyProps.HandSettle (src/runtime/bodies/hand_settle.gd), a child of the prop: it connects skeleton_updated as it enters the tree,
+drops it as it leaves, places the prop once the figure is drawn standing and frees itself. EntityView.set_carried_light()'s meta
+disconnect is deleted.
+Validation: tests/attachment_teardown_smoke.gd (a figure taken out of the tree before its hand prop settled holds no connection, and
+every skeleton_updated connection is a node's; red on the old code: "<anonymous lambda>"), tests/carried_light_smoke.gd and
+tests/weapons_smoke.gd green.
+Next action: land; no bake (runtime only).
 Blockers / unverified: none.
