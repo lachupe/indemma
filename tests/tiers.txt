@@ -756,3 +756,4 @@ watchdog_smoke fast own
 way_markers_smoke fast
 house_lab_town_smoke fast
 room_windows_smoke map timeout=900
+auto_display_smoke fast
