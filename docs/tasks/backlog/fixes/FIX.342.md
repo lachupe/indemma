@@ -37,6 +37,11 @@ _derive_fresh() sees with found.json loaded; the found run no longer derives wit
 asks (SpaceIds.KEEP_SHARE of both rooms), so a piece of a place turned down as one whole is not held apart and merges in both
 paths. The check that the two agree is tests/found_fresh_smoke.gd (map tier: every stored space equals the rules run afresh
 with the shipped layers and found.json, SpaceRulesLoad.same_space()) and tests/found_equivalence_smoke.gd (nightly: a stored
-load lays the map out exactly as a computed one). Both are comparisons of two paths, a rule, not a recorded state; FIX.762's
-found refresh brought them green. No synthetic fixture added: S-18 needs a place's pieces under one parent and area, which
-these two checks already exercise on the real map.
+load lays the map out exactly as a computed one). Those compare the two paths only over the cases the real map holds,
+and batch 2 worked the known cases round in data, so they would stay green if the found run went back to deriving
+without found.json. The rule test the acceptance asks for is tests/found_run_apart_smoke.gd (fast, synthetic): a hall of
+three rooms and a stable of two joined through a yard are found as one place and stored; a hand turns the stored place
+down by its id; a load then derives the hall and the stable apart (S-18 holds the hall apart: it shares half of the
+stored rooms), and the found run must derive the same spaces. With found_tool.gd's run() building SpaceRules before
+reading found.json (the old order, tried locally on 2026-12-17) the test fails: the found run gives one place of six
+rooms against the load's two.
