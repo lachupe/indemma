@@ -1,12 +1,15 @@
 ---
 id: "FIX.1223"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "93a0a91cb729 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1223 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FIX.1223 — Status board store: a conflicted pull --rebase in append() is left in progress and commit() commits the conflict markers into the event log
