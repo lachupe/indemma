@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/1025-plans-late-starve-1217"
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T20:23:26Z"}
 ---
 
 # FIX.1025 — The Treetop Enclave, a storey over the grove, is not built ahead among the grove's rooms
@@ -44,6 +47,22 @@ Run plans_late_smoke by name on the current bake (map tier); the quick gate of t
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
 
 - 2026-12-09 Diagnosis (after-bake worker): class C, a fault of the test's tier, not of the game or the bake. Alone the test is green on today's world (exit 0, 50 s; `<storage>/tmp/hunt/afterbake/`); it was red only inside a shared map Godot behind other tests, where the plans it waits for arrive after its own deadline. Done: its tier is `map own` (tests/tiers.txt and the test's `# tier:` header), so it gets its own Godot. Left: nothing; the timing check itself was not loosened.
+
+## Check 2026-12-17
+
+Verdict: still real, as a stale check; fixed on fix/1025-plans-late-starve-1217.
+
+- On main 74524a167a and the 12-17 bake the enclave check named in this record is green. The test is still red,
+  alone in its own Godot, on a different check: `they were finished on the main thread, the worker stalled: 0 rooms`.
+- Cause: ae9d1772a4 (FIX.1196, 2026-12-16) moved the game's JobQueue jobs, the rooms' plans among them, from the
+  pool's low-priority threads to high priority, run within the queues' share of the pool (Workers.queued_most()).
+  The test still starved only the low-priority threads, so the plans came from the worker, no room was finished
+  on the main thread, and the stall path was never exercised.
+- Fix: the test's blockers hold the queues' share (Workers.start(..., queued = true) up to Workers.queued_most()),
+  the stall the plans can still meet. No check removed or loosened. The game was not changed.
+- Fact row room.late_plan (owner RestingPool.wake_some, drawn_check plans_late_smoke starved_pool()).
+- plans_late_smoke stays in its tier (`map own` in tests/tiers.txt); it was never parked.
+- Which it was: a stale test (the pool's priorities moved under it), not a fault of the game.
 
 ## Handoff / resume
 

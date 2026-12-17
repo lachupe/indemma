@@ -4,8 +4,8 @@ extends "res://tests/test_support.gd"
 # FIX.62: standing in Dense Grove of Trees (110643, east of the Grey Havens) only the body's own cell was drawn, the
 # rooms round it bare land for 9 s and more (the user's screenshot, 2026-10-04 01:26). Headless, every room round it is
 # built, on today's code and on the code of that night, by a relocation and by the user's own walk (the profile's
-# visits); with the worker pool's low-priority threads held busy -- which the engine's pipeline compiles share with the
-# rooms' plans (RoomPlans, JobQueue) -- the body's cell alone was drawn and 109 rooms waited at rest for plans that did
+# visits); with the worker pool's low-priority threads held busy -- which the engine's pipeline compiles then shared with
+# the rooms' plans (RoomPlans, JobQueue) -- the body's cell alone was drawn and 109 rooms waited at rest for plans that did
 # not come. A room the window draws is now finished on the main thread once the plans' worker is stalled
 # (RestingPool.PLAN_STALL_MSEC, RoomPlans.stalled_msec()).
 # The map and the shipped overlay layers alone (MapSource), never data/world_overlay.json.
@@ -15,7 +15,8 @@ extends "res://tests/test_support.gd"
 #   - free: the pool as it is, the load's own work done, a relocation into the grove: its three ways' rooms on its
 #     storey and those beside them stand drawn, as they did before the fix, laid from the worker's plans, none finished
 #     for a stall;
-#   - starved: the pool's low-priority threads held busy, a relocation into the grove: the same rooms stand drawn within
+#   - starved: the queues' share of the pool held busy (Workers.queued_most(); the plans run high priority beside the
+#     pipeline compiles since FIX.1196, and wait only for that share), a relocation into the grove: the same rooms stand drawn within
 #     STARVED_SECONDS, finished on the main thread (late_count), and every room the window draws stands in the end;
 #     then, the pool still held, the storey over the grove (the Treetop Enclave) is built ahead and a step up draws it.
 #
@@ -33,8 +34,6 @@ const GROVE: String = "110643"
 const NEAR: Array[String] = ["110642", "110647", "110644", "110641", "110655", "110676", "110645", "110646"]
 ## The Treetop Enclave, the grove's way up: a storey over the grove since 082648103 (FIX.111).
 const ENCLAVE: String = "110653"
-## How many tasks hold the pool's low-priority threads: more than it has (30 % of the cores, 4 of 14 here).
-const BLOCKERS: int = 16
 ## The most a starved relocation may take to draw the rooms round the body: a room a frame once the worker is stalled,
 ## and a headless frame of rooms built is slow.
 const STARVED_SECONDS: float = 60.0
@@ -112,17 +111,20 @@ func free_pool() -> void:
 	app.navigator.request_room(GROVE, false)
 	await await_frames_until(func() -> bool: return window.drawn_whole(), 120.0)
 
-## The pool's low-priority threads held busy, as a new place's pipeline compiles hold them in play.
+## The queues' share of the pool held busy, as a new place's tile rings and plans hold it in play.
 func starved_pool() -> void:
-	print("A relocation into the grove, the pool's low-priority threads held busy")
+	print("A relocation into the grove, the queues' share of the pool held busy")
 	# Away first, far enough that nothing of the grove stays drawn or at rest: the Shire's East Road.
 	app.navigator.request_room("1917", true)
 	await await_frames_until(func() -> bool: return window.drawn_whole(), 120.0)
 	window.resting_pool.flush_resting()
 	var holder: Dictionary = {"stop": false}
 	var tasks: Array[int] = []
-	for index: int in range(BLOCKERS):
-		tasks.append(WorkerThreadPool.add_task(hold.bind(holder), false, "plans_late_smoke blocker"))
+	while tasks.size() < Workers.queued_most():
+		var task: int = Workers.start(hold.bind(holder), null, true, "plans_late_smoke blocker", true)
+		if task < 0:
+			break
+		tasks.append(task)
 	var late_before: int = window.resting_pool.late_count
 	var started: int = Time.get_ticks_msec()
 	app.navigator.request_room(GROVE, true)

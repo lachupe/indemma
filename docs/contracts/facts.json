@@ -12647,6 +12647,25 @@
    "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py ceiling_faults() and column_faults() check the vault pieces and the columns under them",
    "ticket": "FEAT.633 slice 16",
    "state": "open"
+  },
+  {
+   "id": "room.late_plan",
+   "sees": "a room the window draws stands even when its plan does not come: once the plans' worker has run a batch PLAN_STALL_MSEC without an answer, the window's waking rooms are finished on the main thread, one a frame (FIX.62); the plans run high priority within the queues' share of the pool (Workers.queued_most(), FIX.1196), so only that share held busy stalls them",
+   "stage": "runtime",
+   "owner": "src/runtime/world/resting_pool.gd:wake_some",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_plans.gd",
+    "src/shared/core/workers.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/plans_late_smoke.gd"
+   ],
+   "drawn_check": "tests/plans_late_smoke.gd starved_pool(): the queues' share held busy, the rooms round the grove stand drawn, finished on the main thread (late_count), and the enclave over it is built ahead",
+   "ticket": "FIX.1025",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
