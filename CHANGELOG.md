@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-17 — MMapper's tests no longer read or write the user's own MMapper settings
+
+## 2026-12-17 — House kit lab: colonnades with matching pilasters, and murals laid one per wall bay with a centrepiece facing the entrance.
+
+## 2026-12-17 — Model finishing defaults to smooth shading and 1024 px textures
+
+## 2026-12-17 — House lab: every house a little different, or exactly as asked
+
+## 2026-12-17 — House lab: castle keep and curtain wall with battlements, towers and a columned undercroft
+
+## 2026-12-17 — The Lhun coast north of the Grey Havens is a shore again: no sea shows through the rooms along it.
+
 ## 2026-12-17 — The Platform over the Fiery Pit is a frail deck over the glowing lava pit
 
 ## 2026-12-17 — Skills load on demand by group; typed workers with context packs.
@@ -285,15 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — Record tile decoding costs and a plan to avoid repeated mesh work.
 
 ## 2026-12-15 — Street lamps and other props can show their loaded models while nearby rooms are still being built.
-
-## 2026-12-15 — Fixed incoming documents inheriting another reader tab’s expanded list.
-
-## 2026-12-15 — Fixed missing window commands, late replies changing the wrong view, stale palette colours, dialog ordering, combat notices and compact profile layouts.
-
-## 2026-12-15 — Fixed startup controls and overlapping dialogs, reader navigation and search, and replies changing recipient while typing.
-
-## 2026-12-15 — Fixed a missing loading stand-in for horses used as room scenery.
-
-## 2026-12-14 — The top of the burial mound west of the burial grounds now sits one cell west of the chamber below it.
-
-## 2026-12-14 — Status board tracks now keep finished tickets in a Done / Archive folder and show refreshed track summaries.
