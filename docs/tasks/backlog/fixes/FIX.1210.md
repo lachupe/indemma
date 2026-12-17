@@ -1,12 +1,20 @@
 ---
 id: "FIX.1210"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_code_ran.py Spool green: a half-written spool line is not parsed and every line is joined once under forked writers"}
+topic_plan: "self"
+fast_check: "python3 -m pytest tests/test_code_ran.py -k Spool"
+deep_check: "coordinator resume of bake1217i reruns step 7s clean"
+implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
+landed: "2d07a3fd5890 2026-12-17"
+stage: "live"
+branch: "fix/1210-spool-race-1217"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1210 — The code-ran spool is read while forked workers still write it: a half-written line fails the step
@@ -27,7 +35,7 @@ Fact and owner: `tools/facts.py who bake/shared/code_ran.py` before coding.
 
 ## Validation
 
-Fast: the new code_ran spool test (python tier). Deep: the coordinator's package resume of bake1217i.
+Fast: tests/test_code_ran.py, class Spool (python tier). Deep: the coordinator's package resume of bake1217i.
 
 ## Decisions and evidence
 
@@ -36,8 +44,8 @@ Kept run `<storage>/tmp/bake-failed/20261217-051432-world`, step log `<storage>/
 ## Handoff / resume
 
 Updated: 2026-12-17 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: an owner takes it (bake shared code)
-Blockers / unverified: whether a single os.write of a long line can also land in two parts is not checked; the reader rule covers both.
+Commit: branch fix/1210-spool-race-1217 (the gated tip is in the hand-over line)
+Implemented: `Run` keeps `joined`, the byte offset of the spool it has parsed. `_join_spool` reads from that offset, takes bytes up to the last newline, advances by exactly that and parses each line once (split on b"\n"). The final join in `__exit__` raises ValueError on a leftover partial line (a worker died mid-write). `_spool` raises OSError on a short write. No try/except, lock or per-worker spools (Fable, storage advice-2026-12-17 landing-and-spool-race.md).
+Validation: tests/test_code_ran.py Spool: a whole line plus half a line then hand_up() (red before with the JSONDecodeError, green now; the first line is not merged twice); a partial tail at exit raises; a short write raises; 4 forked writers append 300 lines of 3 KB each while the owner loops hand_up(), every line joined exactly once. All four were red on the old code. Whole tests/test_code_ran.py green; test_bake_replay_keeps, test_bake_needs, test_cave_shell_store green. `python3 -m bake.needs`: no step woken (runner code in bake/folders.json).
+Next action: the coordinator lands it, then resumes bake1217i on its kept run (deep check: step 7s reruns clean).
+Blockers / unverified: the deep check (resume of bake1217i at step 7s) is the coordinator's; not run here (no bake on this machine).

@@ -14,6 +14,7 @@ from bake.room_rules.side_records import boundary, door_models
 
 PARAPET_LOW = 1.6
 CREST_LOW = 1.2
+EARTH_CREST = "earth"
 NATURAL_FAMILIES = ("den", "perch")
 MODEL_FAMILY = "worked"
 UNDER_MODEL = "under_model"
@@ -190,6 +191,7 @@ def room_face(step, rid, side, narrowed):
     if kind == "stone":
         if p.earth_wall_top(step, rid):
             face["low"] = CREST_LOW
+            face["crest"] = EARTH_CREST
         elif p.wall_top(step, rid) or (town_wall and not roofed_here and (open_place(step, rid) or any(open_place(step, o) for o in beside))):
             face["low"] = PARAPET_LOW
     return face

@@ -1,7 +1,7 @@
 ---
 id: "PERF.74"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -43,3 +43,7 @@ Implemented: nothing (filed from the audit)
 Validation: none
 Next action: build as one ticket in its own session
 Blockers / unverified: the audit read code only; estimates are not measures
+
+## Closed (2026-12-17)
+
+Done in commit 0c1c3228a2 (PERF.50: "path-scoped IoQueue settle"): `IoQueue.settle(path)` in src/runtime/core/io_queue.gd takes a path (`settle_path`) and no caller of the no-argument form is left in src/runtime or tools. Test: tests/io_queue_smoke.gd, "path-scoped read_text and settle do not wait on unrelated slow jobs", with a 350 ms job held on another file. The `thread_pause` count was not re-measured in this audit.

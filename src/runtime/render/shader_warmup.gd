@@ -213,6 +213,9 @@ var record_path: String = RECORD
 var stamp_path: String = STAMP
 ## This start was proven warm by its stamp (warm_by()): every kind went to the tail, nothing held the load.
 var warm_start: bool = false
+var let_in_pressed: bool = false
+var feature_groups: PackedStringArray = []
+var features_compiled: Callable
 ## How the shader cache's files are counted, and where the pipeline cache is looked for (the tests give their own).
 var cache_files: Callable = ShaderWarmup.shader_cache_files
 var pipeline_cache_folder: String = PIPELINE_CACHE
@@ -1170,6 +1173,9 @@ func _make_view() -> void:
 	camera.far = 60.0
 	_view.add_child(camera)
 	camera.look_at_from_position(STAGE_AT + Vector3(0.0, 6.0, 10.0), STAGE_AT + Vector3(0.0, 0.0, -3.0), Vector3.UP)
+	if not feature_groups.is_empty():
+		var world: World3D = _view.find_world_3d()
+		camera.environment = FeatureGroups.with_groups(world.environment if world != null else null, feature_groups)
 	camera.current = true
 	_stage_root = Node3D.new()
 	_stage_root.name = "WarmStage"
@@ -1222,7 +1228,7 @@ func view_opening(viewport: Viewport) -> void:
 	_view_opened = true
 	if stage != Stage.AWAIT_VIEW:
 		return
-	if cold and viewport != null and hold != Hold.NONE and pass_mode == Pass.BACKGROUND:
+	if cold and not let_in_pressed and viewport != null and hold != Hold.NONE and pass_mode == Pass.BACKGROUND:
 		_hidden = viewport
 		if hold == Hold.HIDDEN:
 			_stepping = false
@@ -1429,6 +1435,9 @@ func _advance(frame_ms: float) -> void:
 				_kicked = []
 				_mark(Stage.ATTACH, 1, true)
 		Stage.MARK:
+			if let_in_pressed and _after_mark == Stage.OPEN:
+				stage = Stage.OPEN
+				return
 			if _after_mark == Stage.REVEAL:
 				_bind_ms = maxf(_bind_ms, frame_ms)
 				if _marker_wait > 0:
@@ -1526,7 +1535,9 @@ func _advance(frame_ms: float) -> void:
 		Stage.AWAIT_VIEW:
 			pass
 		Stage.HOLD:
-			if _view_built or now - _hold_started_ms > VIEW_CAP_MS:
+			if let_in_pressed:
+				stage = Stage.OPEN
+			elif _view_built or now - _hold_started_ms > VIEW_CAP_MS:
 				capped = capped or not _view_built
 				_mark(Stage.OPEN, 2, true)
 		Stage.OPEN:
@@ -1553,9 +1564,9 @@ func _advance(frame_ms: float) -> void:
 			if _showed and frame_ms > SLOW_MS:
 				_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
 			_showed = false
-			if now < _pause_until_ms:
+			if now < _pause_until_ms and not let_in_pressed:
 				return
-			if _step_number > 0 and _step_far >= _far_own:
+			if _step_number > 0 and (_step_far >= _far_own or let_in_pressed):
 				_say_step("done", _far_own, frame_ms)
 				steps = _step_number
 				_let_go()
@@ -1658,6 +1669,8 @@ func _close() -> void:
 	if not _later.is_empty():
 		_begin_tail()
 		return
+	if features_compiled.is_valid():
+		features_compiled.call(feature_groups)
 	stage = Stage.OFF
 	if not capped and not tail_capped and not stamp_stale and not sentinel_key.is_empty():
 		_begin_seal()
@@ -1736,12 +1749,32 @@ func _end_tail() -> void:
 func done() -> bool:
 	return stage == Stage.OFF
 
-## Whether the pass keeps online Play shut (ADR 0242 item 9, the one owner): while it compiles, that is a start not proven warm
-## by its stamp, until the pass is done. A warm start's pass only re-checks the caches: Play opens with the world, the pass
-## going on under the start's small line (the user, 2026-12-04 23:4x: "we allow users to click on play during warm up. compiling
-## is another story").
 func holds_play() -> bool:
-	return not done() and not warm_start
+	return not done() and not warm_start and not let_in_pressed
+
+func offers_let_in() -> bool:
+	return not let_in_pressed and (holding_load() or holding_view() or holds_play())
+
+func let_in() -> void:
+	if not offers_let_in():
+		return
+	let_in_pressed = true
+	if _wait != null:
+		_wait.finish()
+	if not set_done:
+		var rest: Array[Dictionary] = []
+		for piece: Node3D in _batch + _showing:
+			if is_instance_valid(piece) and piece.has_meta(&"warm_kind"):
+				rest.append(piece.get_meta(&"warm_kind"))
+		rest.append_array(_queue)
+		rest.append_array(_later)
+		_later = rest
+		_queue.clear()
+		_kick.clear()
+		print("Shader warm-up: LET ME IN; %d kinds go to the tail after the view." % _later.size())
+		_end_set()
+	else:
+		print("Shader warm-up: LET ME IN; the first view and online Play are let go.")
 
 # --- The stamp (FEAT.422, FIX.821, ADR 0242) ------------------------------------------------------------------------
 
@@ -1951,6 +1984,7 @@ func _make_piece(kind: Dictionary) -> Node3D:
 		forget(kind)
 		return null
 	piece.visible = false
+	piece.set_meta(&"warm_kind", kind)
 	if piece.get_parent() == null:
 		_stage_root.add_child(piece)
 	piece.position = spot

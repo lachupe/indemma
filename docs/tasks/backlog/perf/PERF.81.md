@@ -1,7 +1,7 @@
 ---
 id: "PERF.81"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -67,3 +67,7 @@ PERF.84 slice 1): load.layout 2544 / 1983, the stage +366 MB rss, 1.9 s. horizon
 branch (FIX.22: "the land draws the rooms of level 0", land false): not this ticket's.
 Next action: the coordinator closes it with PERF.83 / FEAT.586's landings as the fix, or keeps it for the layout's per-key reader
 (PERF.84).
+
+## Closed (2026-12-17)
+
+Acceptance met in landed code, per the ticket's own Slice 1 measurement (not re-measured in this audit): the 5.9 GB / 39 s tagged-tree read was removed by PERF.83 (rows on demand, done) and FEAT.586 slice 1b/1c (the layout as a row file, `11414a461e`); on perf/81-layout-by-key (merged `08b2228942`, memory track `7f325ba7c4`) `load.layout` is +366 to +437 MB rss and 1.9 to 2.1 s, under the 1.5 GB / 5 s bar; test.end 4096 MB (was 9119). The same-layout check is covered by `tests/baked_layout_smoke.gd` (LayoutPipeline.fingerprint_lines before vs after a round trip), present on main. Remaining per-key work is PERF.84; heap retention is PERF.2.

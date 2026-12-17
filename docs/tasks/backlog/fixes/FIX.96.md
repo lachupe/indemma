@@ -1,11 +1,10 @@
 ---
 id: "FIX.96"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "bugfix"
 legacy_id: "FIX.96"
-owner: "Caves track session"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1450-1456"
@@ -58,3 +57,16 @@ Next: a capture of 7647 looking east (the user's to ask for), then make the two 
 ## Note 2026-11-17 (ticket housekeeping)
 
 Legacy import; needs one look at a picture of the place before closing; pictures are not allowed at present. Status unchanged.
+
+## Closed (2026-12-17)
+
+Superseded; the drawer the record's lead names no longer draws these sides.
+- The 2026-10-08 geometry was already gone on 2026-10-15 (7648's south side a 3-unit lip, no 14-unit faces). The one
+  lead left was the client's per-room ground side built in two pieces (RoomGroundFrame.ground_side() "Piece%d", filled by
+  RoomFaces.build_face()) whose crests disagreed at their seam.
+- Today RoomFaces.build_face() returns at once for a surfaced room (`if view.surfaced: return`, surfaced() a baked ground
+  record, GroundHeight.surfaced(), since "Rip out, cut 3" f74717729f): an outdoor room on the world's land, as the Grey
+  Mountains climb (7646-7649) is, draws no faces of its own. Its falls are the land's: the planes stage's natural faces on
+  one wandering line (FIX.268, bake/face_line.py; the bake's --verify fails a natural face between rooms on a cell's line).
+- What a tall fall on the climb still looks like (a table, a sheer face to the rapids) is FIX.121's, which lists the Grey
+  Mountains climb as one of its places. A new line seen there after a bake is a new ticket against the planes stage.

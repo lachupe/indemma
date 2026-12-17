@@ -106,7 +106,8 @@ TABLE: dict = {}
 _BOXES: dict = {}
 READ = None
 PROPS: dict = {}
-PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in bl.PIECES.values()})
+CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0)}
+PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in list(bl.PIECES.values()) + list(CRESTS.values())})
 
 
 def use(doc):
@@ -344,6 +345,8 @@ def record(world, e):
             faces[k]["inner"] = True
         if f.get("battlement"):
             faces[k]["battlement"] = f["battlement"]
+        if f.get("crest") in CRESTS:
+            faces[k]["crest"] = f["crest"]
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
     for k, o in (("b", "a"), ("a", "b")):
         if k not in faces and o in faces:
@@ -787,12 +790,18 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
 
 
 def parapet(P, g, fam, faces, look, yaw, low, ground, gaps=()):
-    """FIX.441: a wall top's parapet / an earth crest (`low` over the floor, KitFace.PARAPET_LOW / CREST_LOW): ONE plain course of the family's wall stone
+    """FIX.441: a wall top's parapet (`low` over the floor, KitFace.PARAPET_LOW): ONE plain course of the family's wall stone
     ("kit:<file>:box", role kit_plain, as side_frames.plank_pieces() lays), standing on the higher floor, never a room-high module; the spans
     other rooms' ways cross (`gaps` [(centre, half width)]) left clear. A battlement room's outer side (face a's `battlement` run, FEAT.322,
-    bake/side_pieces/battlements.py) is its merlon run instead: run()."""
+    bake/side_pieces/battlements.py) is its merlon run instead, an earth wall top's (a face's `crest`, KitFace.EARTH_CREST, FIX.212) its turf
+    crest: run()."""
     if faces["a"].get("battlement") == bl.RUN:
-        return run(P, g, faces["a"], look, yaw, ground, gaps)
+        file, high, _ = bl.piece_of(faces["a"].get("kit"), False)
+        return run(P, g, file, min(high, bl.MOST), look, yaw, ground, gaps, "battlement")
+    crest = next((f["crest"] for f in faces.values() if f.get("crest")), "")
+    if crest:
+        file, high, _ = CRESTS[crest]
+        return run(P, g, file, high, look, yaw, ground, gaps, "crest")
     mesh = mesh_name(file_of(fam, WALL, faces["a"], g.key, "a", 0)) + ":box"
     out = []
     for lo, hi in spans_of(g, gaps):
@@ -813,11 +822,10 @@ def spans_of(g, gaps):
     return spans
 
 
-def run(P, g, face, look, yaw, ground, gaps=()):
-    """FEAT.322: a battlement room's outer side, the merlon run of its look (bake/side_pieces/battlements.py piece_of(): an installed model, drawn in its own
-    colours at its own size, PROPS) laid corner to corner in modules of about the model's length, each stretch the ways leave filled whole,
-    standing on the walk's floor (the higher floor over a drop), never over battlements.MOST."""
-    file, high, _ = bl.piece_of(face.get("kit"), False)
+def run(P, g, file, high, look, yaw, ground, gaps, seed):
+    """FEAT.322: a battlement room's outer side, the merlon run of its look (bake/side_pieces/battlements.py piece_of()), or an earth wall top's turf
+    crest (CRESTS, FIX.212): an installed model, drawn in its own colours, `high` tall (PROPS), laid corner to corner in modules of about the
+    model's length, each stretch the ways leave filled whole, standing on the walk's floor (the higher floor over a drop)."""
     file = wall_kits.kit_file(file)
     length = bounds(file)[0]
     out = []
@@ -827,8 +835,8 @@ def run(P, g, face, look, yaw, ground, gaps=()):
         for i in range(n):
             u = lo + step * (i + 0.5)
             lows = ground_sides(g, ground, u, step / 2.0)
-            mirror = random.Random(sc.seed_of(g.key, "battlement", i)).random() < 0.5
-            out.append(piece(P, g, mesh_name(file), KIT, u, 0.0, step, min(high, bl.MOST), yaw + (math.pi if mirror else 0.0), look, 1,
+            mirror = random.Random(sc.seed_of(g.key, seed, i)).random() < 0.5
+            out.append(piece(P, g, mesh_name(file), KIT, u, 0.0, step, high, yaw + (math.pi if mirror else 0.0), look, 1,
                              max(lows[:2]) - PARAPET_SINK, True))
     return out
 

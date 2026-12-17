@@ -106,7 +106,7 @@ func build_menu() -> void:
 	entries.add(&"help.keys", "Game", "Client Settings…", func() -> void: open_settings(SettingsWindow.CLIENT), 20)
 	entries.add(&"help.keymap", "Game", "Keymap…", open_keymap, 21, "#window keymap")
 	entries.add_separator("Game", 80)
-	entries.add(&"game.quit", "Game", "Exit Indemma", func() -> void: editor.confirm_discard(func() -> void: ports.ui.viewport().get_tree().quit(), "quit"), 90)
+	entries.add(&"game.quit", "Game", "Exit Indemma", func() -> void: ports.ui.viewport().get_tree().root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST), 90)
 	build_collector_entries(entries)
 	entries.add_check(&"game.link", "HUD", "Play online", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
 	entries.add(&"game.characters", "HUD", "Characters…", func() -> void: ports.ui.account_screen().reopen(), 20)
@@ -419,6 +419,8 @@ func build_places(menu: EdgeMenu) -> void:
 		graphics.shadows_chosen.connect(ports.ui.lighting.set_sun_shadows)
 		graphics.cascades_chosen.connect(ports.ui.lighting.set_sun_cascades)
 		graphics.lighting_chosen.connect(ports.ui.lighting.refresh_lighting)
+		ports.ui.lighting.said.connect(ports.ui.flash)
+		graphics.feature_notes = ports.ui.lighting.feature_notes
 	graphics.embed(settings.close)
 	settings.add_page(SettingsWindow.GRAPHICS, graphics)
 	input_page = InputSettingsPage.new()

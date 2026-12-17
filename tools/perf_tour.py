@@ -63,6 +63,11 @@ def add(args: argparse.Namespace) -> int:
         print("perf_tour.py: no TOUR lines in %s" % args.run, file=sys.stderr)
         return 1
     label = next(line.split()[1] for line in lines if line.startswith("TOUR "))
+    late = sum(int(parse_line(line).get("read_after_play", "0")) for line in lines if line.startswith("MODELS_LATE "))
+    if late:
+        print("perf_tour.py: %s read %d model files after Play opened; the Loading step's list misses them (ADR 0404)"
+              % (args.run, late), file=sys.stderr)
+        return 1
     table = Path(args.table)
     table.parent.mkdir(parents=True, exist_ok=True)
     text = table.read_text() if table.exists() else ""
