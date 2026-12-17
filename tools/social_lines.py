@@ -14,8 +14,10 @@ import json
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared import paths as store_paths  # noqa: E402
+
+ROOT = store_paths.ROOT
 SOCIALS = os.path.join(ROOT, "data", "socials", "socials.json")
 TABLE_IN_LIBS = os.path.join("mumetext", "src", "mumetext", "SocialLines.inc")
 HEADER = (
