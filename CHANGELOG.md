@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-17 — The Minimum graphics preset now compiles its shaders at the start, so play no longer freezes while they compile.
+
 ## 2026-12-17 — Bodies of mobs are read only by the loading step, and any model read after Play is reported.
 
 ## 2026-12-17 — Caras Galadhon's wall walks carry their green turf crest instead of a grey stone kerb.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-14 — Added touchpad gestures and Alt+Left orbit, Minimap context menu with Walk/Details/Copy #id and clickable Compass, 3D Fresnel hover glow with right/double-click #way door actions, Classical/Modern Room Info toggle with hold KP 5 peek, log links/collapse/context menu, and 22 curated room artworks with preview and lightbox.
 
 ## 2026-12-14 — Replaced procedural shop props (woven rug, produce crates, butcher block, bread oven) and Kenney market stall with textured Meshy models and added timber hitching rails outside inns and stables.
-
-## 2026-12-14 — Town fountains now draw the weathered carved grey stone Meshy model instead of the untextured procedural fountain, and outdoor town streets and squares gain wall-base barrels, crates, benches and carts everywhere.
