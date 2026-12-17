@@ -42,5 +42,12 @@ with ProfileStore.create_as, which a script run never writes to the player's pro
 and, for `found`, every hidden exit recorded found; `unfound` leaves them all unfound. verify_capture.sh already took
 `@discovery`, and the planner already kept `#…` set-up lines and reset `discovery` with `#discovery off`
 (verify_tickets.RESETS). Checked by tests/test_verify_tickets.py
-(test_a_discovery_set_up_draws_the_tickets_views_and_is_turned_off_after) and tests/capture_console_smoke.gd (the
-three words and a refused one, the rooms and found exits recorded, Discovery mode off after).
+(test_a_discovery_set_up_draws_the_tickets_views_and_is_turned_off_after) and tests/capture_console_smoke.gd (after
+`#cam third`: `unfound` turns Discovery mode on with every room entered and no exit found, `found` finds exactly the
+map's secret exits, `off` turns the mode off, another word is refused; the view and every character setting are the same
+before and after, and no "Playing as" notice is written to the console).
+
+2026-12-17, after review: the capture profile takes the character settings in play (Settings.CHARACTER: view mode,
+camera, minimap, room info, spiders), so `#discovery` changes only the knowledge and the mode and a `#cam third`
+written before it by VERIFY_FLAGS=--third-person survives it and `#discovery off`. apply_profile's "Playing as" line
+only sets the status text, which no shot draws.

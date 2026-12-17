@@ -37,8 +37,6 @@ extends RefCounted
 #                                         offline link only (tools/capture_console.gd --offline-link; the game then acts as
 #                                         with a character in it: no theory mobs, the game's clock over #hour)
 #   #discovery on|off                     the profile's Discovery mode
-#   #discovery found|unfound              Discovery mode on for the capture's own profile, every room entered, every
-#                                         secret exit found or none (FIX.980)
 #   #doors open|shut                      every door of the rooms built drawn open (each #shot opens those built since)
 #   #hide, #dial, #fine, #water, #grid, #accent, #stats, #dump   diagnostics: tools/lib/capture_looks.gd
 #
@@ -707,11 +705,11 @@ func _discovery(args: PackedStringArray) -> String:
 	return ""
 
 func _secrets_known(found: bool) -> String:
-	var chosen: Dictionary = app.profiles.create_as({"mode": "explorer"}, "Capture", "capture-discovery")
+	var fields: Dictionary = {"mode": "explorer", "prefs": app.settings.saved(Settings.CHARACTER, {})}
+	var chosen: Dictionary = app.profiles.create_as(fields, "Capture", "capture-discovery")
 	if chosen.is_empty():
 		return "no capture profile: %s" % app.profiles.error
 	app.profiles_controller.apply_profile(chosen)
-	app.knowledge.data = ProfileKnowledge.empty()
 	for id: String in app.catalogue.rooms:
 		app.knowledge.record_visit(app.catalogue, id, "live")
 		if found:
