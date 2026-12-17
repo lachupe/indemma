@@ -8,6 +8,7 @@ from tools.house_lab import checks, plan
 from tools.house_lab.climb import Climb
 from tools.house_lab import parts as P
 from tools.house_lab.footprint import Opening, Shared, room
+from tools.house_lab.vary import Variation, vary
 
 LANE_WIDTH = P.q(8)
 ALLEY_WIDTH = P.q(4)
@@ -53,6 +54,8 @@ class House:
     hidden: tuple[str, ...] = ()
     footprint: tuple[Fraction, Fraction] = (P.q(0), P.q(0))
     thin: tuple[tuple[str, Fraction], ...] = ()
+    variation: Variation = Variation()
+    plain: plan.Fixture | None = None
 
     def extent(self) -> tuple[float, float, float, float]:
         w, d = self.footprint
@@ -339,11 +342,15 @@ def _entrance_design() -> plan.Fixture:
 STONE_BASES = {"none": P.q(0), "plinth": P.PLINTH, "third": P.LEVEL / 3, "storey": P.LEVEL}
 
 
+IRREGULAR = 0.5
+
+
 def _house(key, fixture, street, role, base, size_class, at=(0, 0), **extra) -> House:
     footprint = (fixture.size[0], fixture.size[1]) if fixture else (P.q(16), P.q(48))
-    if fixture is not None:
-        fixture = replace(fixture, stone_to=STONE_BASES[base])
-    return House(key=key, about=fixture.about if fixture else extra.pop("about", key), street=street,
+    variation = extra.pop("variation", Variation(amount=IRREGULAR))
+    plain = replace(fixture, stone_to=STONE_BASES[base]) if fixture is not None else None
+    fixture = vary(plain, variation) if plain is not None else None
+    return House(variation=variation, plain=plain, key=key, about=fixture.about if fixture else extra.pop("about", key), street=street,
                  at=(P.q(at[0]), P.q(at[1])), role=role, base=base, size_class=size_class, fixture=fixture,
                  footprint=footprint, **extra)
 
@@ -458,6 +465,10 @@ def _checklist(houses, rings) -> dict[str, tuple[str, ...]]:
 
 def fixtures() -> dict[str, plan.Fixture]:
     return {h.fixture.key: h.fixture for h in build_town().houses if h.fixture is not None}
+
+
+def plain(key: str) -> plan.Fixture:
+    return {h.key: h.plain for h in build_town().houses if h.plain is not None}[key]
 
 
 def extents(placement: dict) -> tuple[float, float, float, float, float, float]:

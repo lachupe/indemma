@@ -4,7 +4,7 @@ import math
 import unittest
 from dataclasses import replace
 
-from tools.house_lab import checks, plan, town
+from tools.house_lab import checks, plan, town, vary
 from tools.house_lab import climb as C
 from tools.house_lab import parts as P
 from tools.house_lab.wall_fit import aperture, fit_run
@@ -448,20 +448,20 @@ class StoneBases(unittest.TestCase):
 
 
 class Roofs(unittest.TestCase):
-    def test_every_main_roof_field_has_the_kits_pitch_and_its_eave_reaches_the_kits_overhang(self):
+    def test_every_main_roof_field_has_the_houses_pitch_and_its_eave_reaches_the_houses_overhang(self):
         house = town.fixtures()["h6"]
         doc = plan.build(house, 0)
         eaves = [p for p in doc["placements"] if p["part"] == "roof_plane" and p["source"]["edge"] == "eave"]
         self.assertTrue(eaves)
         for p in eaves:
-            self.assertAlmostEqual(p["source"]["pitch_deg"], P.ROOF_PITCH, places=3)
+            self.assertAlmostEqual(p["source"]["pitch_deg"], house.look.pitch, places=3)
         ridge = doc["roof"]["fields"][0]["ridge"]
         half = float(house.size[1]) / 2
         reach = []
         for p in eaves:
             o, size, pitch = p["local"]["origin"], p["size"], math.radians(p["pitch"])
             reach.append(abs(o[2] - ridge) + size[2] / 2 * math.cos(pitch) + size[1] / 2 * math.sin(pitch))
-        self.assertAlmostEqual(max(reach) - half, float(P.ROOF_STAND_IN.eave), places=3)
+        self.assertAlmostEqual(max(reach) - half, float(house.look.eave), places=3)
 
 
 class CellarJoint(unittest.TestCase):
@@ -655,6 +655,41 @@ class Castle(unittest.TestCase):
                  and p["key"] == f"post/{p['source']['vertex']}"]
         self.assertTrue(under)
         self.assertEqual(checks.column_faults(doc), [])
+
+
+class Irregular(unittest.TestCase):
+    def setUp(self):
+        self.houses = [h for h in town.build_town().houses if h.fixture is not None]
+
+    def test_every_house_passes_its_checks_at_every_amount_and_seed(self):
+        for h in self.houses:
+            base = town.plain(h.key)
+            for seed, amount in ((1, 0.5), (2, 1.0), (3, 1.0)):
+                f = vary.vary(base, vary.Variation(seed=seed, amount=amount))
+                self.assertEqual(checks.run_all(f, headings=(0, 90)), {}, (h.key, seed, amount))
+
+    def test_no_amount_keeps_the_kits_look_and_seeds_differ(self):
+        base = town.plain("h6")
+        self.assertEqual(vary.vary(base, vary.Variation()), replace(base, look=plan.Look(tint=0.0)))
+        looks = {vary.vary(base, vary.Variation(seed=s, amount=1.0)).look for s in range(4)}
+        self.assertGreater(len(looks), 1)
+        self.assertEqual(vary.vary(base, vary.Variation(seed=5, amount=1.0)), vary.vary(base, vary.Variation(seed=5, amount=1.0)))
+
+    def test_a_look_and_shifts_asked_for_are_given_exactly(self):
+        base = town.plain("h6")
+        window = next(o for o in base.openings if o.kind == "window")
+        asked = vary.Variation(pitch=45.0, eave=P.q("1.0"), tint=0.1, shifts=((window.source, P.q("0.5")),))
+        f = vary.vary(base, asked)
+        self.assertEqual(f.look, plan.Look(45.0, P.q("1.0"), 0.1))
+        moved = next(o for o in f.openings if o.source == window.source)
+        self.assertEqual(moved.at, window.at + P.q("0.5"))
+        self.assertEqual(checks.run_all(f, headings=(0,)), {})
+
+    def test_a_shift_that_cannot_build_is_refused(self):
+        base = town.plain("h6")
+        window = next(o for o in base.openings if o.kind == "window")
+        with self.assertRaises(ValueError):
+            vary.vary(base, vary.Variation(shifts=((window.source, P.q(40)),)))
 
 
 

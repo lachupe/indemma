@@ -35,6 +35,13 @@ class Run:
 
 
 @dataclass(frozen=True)
+class Look:
+    pitch: float = P.ROOF_PITCH
+    eave: Fraction = P.ROOF_STAND_IN.eave
+    tint: float = 0.0
+
+
+@dataclass(frozen=True)
 class Fixture:
     key: str
     about: str
@@ -60,6 +67,7 @@ class Fixture:
     raised: Fraction = P.q(0)
     towers: tuple[str, ...] = ()
     round_towers: tuple[tuple[Fraction, Fraction], ...] = ()
+    look: Look = Look()
 
 
 def _rot(heading: float, x: float, z: float) -> tuple[float, float]:
@@ -911,9 +919,9 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
     doc = {
         "schema": SCHEMA, "fixture": fixture.key, "about": fixture.about, "heading": b.heading,
         "variants": dict(sorted(b.variants.items())), "detail": detail, "door_state": door_state,
-        "inputs": {"cell": float(P.CELL), "level": float(P.LEVEL), "storey": float(P.STOREY), "roof_pitch": P.ROOF_PITCH,
+        "inputs": {"cell": float(P.CELL), "level": float(P.LEVEL), "storey": float(P.STOREY), "roof_pitch": fixture.look.pitch, "tint": fixture.look.tint,
                    "wall_depth": float(P.WALL_DEPTH), "corner": float(P.CORNER), "folk": P.FOLK["folk"],
-                   "floor": floor, "stone_to": float(fixture.stone_to), "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": P.ROOF_STAND_IN.row()}},
+                   "floor": floor, "stone_to": float(fixture.stone_to), "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": dict(P.ROOF_STAND_IN.row(), eave=float(fixture.look.eave))}},
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,
                    "decorative": r.decorative, "hall": r.hall, "levels": r.levels, "top": r.key in tops,
                    "columns": r.columns} for r in rooms],
