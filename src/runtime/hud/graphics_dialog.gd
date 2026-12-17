@@ -297,10 +297,7 @@ func refresh() -> void:
 	notes["fine"].text = NOTE_FINE if LandBakeScript.available() else NOTE_FINE_COMPATIBILITY
 	notes["land"].text = NOTE_LAND if LandBakeScript.available() else NOTE_LAND_COMPATIBILITY
 	fill("clouds", GraphicsSettings.SKY_CLOUDS_CHOICES, ["Flat", "Volumetric"], GraphicsSettings.sky_clouds_in(path))
-	notes["clouds"].text = NOTE_CLOUDS if RenderingServer.get_current_rendering_method() != "gl_compatibility" \
-		else NOTE_CLOUDS_COMPATIBILITY
 	fill("water", GraphicsSettings.WATER_CHOICES, ["Plain", "Low", "High"], GraphicsSettings.water_in(path))
-	notes["water"].text = NOTE_WATER_COMPATIBILITY if RenderPath.method() == "gl_compatibility" else NOTE_WATER
 	fill_lighting()
 	for key: String in notes:
 		notes[key].visible = not notes[key].text.is_empty()
@@ -315,6 +312,8 @@ func fill_lighting(method: String = RenderPath.method()) -> void:
 	fill("land_light", GraphicsSettings.LAND_LIGHT_CHOICES, ["Map", "Natural"], lighting["land_light"])
 	notes["atmosphere"].text = NOTE_ATMOSPHERE_COMPATIBILITY if compatible else NOTE_ATMOSPHERE
 	notes["land_light"].text = NOTE_LAND_LIGHT_COMPATIBILITY if compatible else NOTE_LAND_LIGHT
+	notes["clouds"].text = NOTE_CLOUDS_COMPATIBILITY if compatible else NOTE_CLOUDS
+	notes["water"].text = NOTE_WATER_COMPATIBILITY if compatible else NOTE_WATER
 	for key: String in ["atmosphere", "land_light"]:
 		pickers[key].disabled = compatible
 		setting_rows[key].set_enabled(not compatible)

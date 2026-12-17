@@ -789,7 +789,51 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	check(not lighting.atmosphere_enhanced and lighting.environment.tonemap_mode == Environment.TONE_MAPPER_LINEAR
 		and is_zero_approx(lighting.environment.fog_density),
 		"switching back to classic restores linear tone mapping and clear open fog")
+	await choice_hold_checks(lighting)
 	warm_lights_checks(lighting, catalogue)
+
+func choice_hold_checks(lighting: MapLighting) -> void:
+	var dialog := GraphicsDialog.new()
+	dialog.path = "user://lighting-smoke-graphics.cfg"
+	dialog.feature_notes = lighting.feature_notes
+	root.add_child(dialog)
+	dialog.fill_lighting()
+	var method: String = RenderPath.method()
+	lighting.feature_warm.seen.erase(FeatureGroups.ATMOSPHERE_ENHANCED)
+	GraphicsSettings.set_live_atmosphere("enhanced")
+	lighting.refresh_lighting()
+	var shown: Dictionary = FeatureGroups.live_words(false)
+	var switched: Dictionary = {}
+	for key: String in [GraphicsSettings.WATER_KEY, GraphicsSettings.SKY_CLOUDS_KEY]:
+		for word: String in FeatureGroups.CHOICES[key]:
+			var feature: String = FeatureGroups.feature_of(key, word, method)
+			if not switched.has(key) and feature != FeatureGroups.feature_of(key, str(shown[key]), method):
+				switched[key] = word
+				lighting.feature_warm.seen.erase(feature)
+				ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], word)
+	lighting.refresh_lighting()
+	dialog.show_feature_notes()
+	for key: String in switched:
+		var row: String = FeatureGroups.CHOICE_ROWS[key]
+		check(GraphicsSettings.live(key, "") == str(shown[key]),
+			"PERF.133: %s switched while another compile runs keeps its old look until compiled" % row)
+		check(dialog.notes[row].text.begins_with("Compiling"),
+			"PERF.133: the Graphics dialog's %s row says it is compiling, also when another compile already runs" % row)
+	var waited: int = 0
+	while (lighting.feature_warm.running() or not GraphicsSettings.held_words.is_empty()) and waited < 1200:
+		await process_frame
+		waited += 1
+	dialog.show_feature_notes()
+	for key: String in switched:
+		var row: String = FeatureGroups.CHOICE_ROWS[key]
+		check(GraphicsSettings.live(key, "") == str(switched[key]), "PERF.133: once compiled the chosen %s shows" % row)
+		check(not dialog.notes[row].text.begins_with("Compiling"),
+			"PERF.133: the Graphics dialog's %s row stops saying it is compiling once compiled" % row)
+	for key: String in switched:
+		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], null)
+	GraphicsSettings.set_live_atmosphere("classic")
+	lighting.refresh_lighting()
+	dialog.queue_free()
 
 func warm_lights_checks(lighting: MapLighting, catalogue: MapCatalogue) -> void:
 	for sample: Array in [

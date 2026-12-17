@@ -28,7 +28,7 @@ Outcome (ADR 0419 revised by ADR 0420): a Graphics row's choice (water plain or 
 classic or enhanced atmosphere) is a feature in one table (`FeatureGroups.CHOICES`). The kinds of a choice that is
 off are not compiled at start. Switching such a row in play compiles the new choice's kinds and environment in
 FeatureWarm before it shows; the old look stays meanwhile and the dialog row says it is compiling, on every scope.
-Land detail keeps LandBake's own warm, which already compiles its variants hidden before it switches.
+Land detail keeps LandBake's own warm, which compiles its variants on hidden pieces before the rings bind them.
 Depends on: PERF.132 (FeatureWarm), PERF.126 (owners' warm_drawn needs).
 Constraints: ADR 0242, 0271, 0419, 0420.
 
@@ -42,6 +42,19 @@ Fact and owner: render.warm_features (FeatureGroups) widened to the rows' choice
 - Switching water, clouds or atmosphere in play to a choice not compiled yet keeps the old look until FeatureWarm
   is through, with the dialog's "Compiling shaders" note on the row; then the chosen look shows.
 - One Apply path for every row; no per-row case in MapLighting.
+- A switch made while FeatureWarm already compiles another feature is held too and its row shows the note; when the
+  compile ends the dialog rows drop the note.
+
+Original acceptance lines (before this refinement) and what became of each; the session (mume-59 with this fixer)
+decided, not the user:
+- "A minimum-scope cold start compiles no kind of a choice outside its scope." Changed: no scope compiles an off
+  choice; the chosen one compiles on every scope (ADR 0420 item 5, derived from the user's "Well, if they are needed -
+  warm th3m up" and "I'd say compile them": a chosen row is needed).
+- "On a full-scope machine, switching water, clouds, atmosphere or land detail in play compiles nothing at a draw."
+  Kept for water, clouds and atmosphere, but through the hold rather than precompiled off choices: the old look shows
+  for the compile time instead of switching at once. Land detail kept on LandBake.warm_step (see Decisions).
+- "Elsewhere, such a switch keeps the old look until the new kinds are compiled, with the dialog's compiling note."
+  Kept, and widened to every scope.
 
 ## Validation
 
@@ -52,13 +65,15 @@ pass: tests/warm_pick_smoke.gd (off choice left out; water feature follows what 
 ## Decisions and evidence
 
 - PERF.132's probe: the lighting features are engine features; these rows are kinds (a different shader per choice).
-- Scopes do not matter for these rows: the scope decides only the screen-wide lighting groups at start. A row's
+- Decided by this session (mume-59), 2026-12-17, not by the user: scopes do not matter for these rows: the scope decides only the screen-wide lighting groups at start. A row's
   choice is the player's own setting, so the chosen one is compiled on any scope and the others on demand; compiling
   the off choices at start on a full scope would be the "compiled everything, even shaders that were disabled" the
   user named.
 - Found: the hand-written water needs left out the plain kinds for water low/high, which Compatibility draws.
-- Land detail stays on LandBake.warm_step: the bake pipeline needs its own render target and the step already keeps
-  the old land shown while it compiles. Folding it into FeatureWarm is a follow-up.
+- Land detail stays on LandBake.warm_step: nothing compiles at a draw there, since the LAND_SAMPLED and LAND_BAKE
+  variants compile on hidden pieces in LandBake's own render target before the rings bind them. The old land is not
+  kept: on a change release() draws the land unbaked until the new bake fills. The bake pipeline needs its own render
+  target, so bringing it onto FeatureWarm is not small; no follow-up is filed by this ticket.
 
 ## Handoff / resume
 
@@ -66,8 +81,10 @@ Updated: 2026-12-17 CET
 Commit: see branch perf/133-rows-apply-1217
 Implemented: choice features in FeatureGroups; `feature` needs from WaterShaders.warm_drawn; hold on Apply through
 GraphicsSettings.held_words; FeatureWarm compiles the feature's kinds; dialog water and clouds rows refresh lighting.
+Review fixes: held rows show the compiling note while another compile runs; fill_lighting resets the water and
+clouds notes so the note clears; lighting_smoke holds water and clouds too; the registry page regenerated.
 Validation: warm_pick_smoke, warm_kinds_smoke, graphics_settings_smoke, shader_warmup_smoke, lighting_smoke pass headless.
 Next action: review
 Track: Shaders, docs/plan/shader-track.md (2026-12-17)
 Blockers / unverified: no on-screen proof that the hidden pieces compile every pipeline (headless compiles nothing);
-the proof tour is a separate step. Land detail into FeatureWarm is open.
+the proof tour is a separate step (deep check on Forward+ and Mobile).

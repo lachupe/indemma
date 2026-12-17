@@ -249,10 +249,14 @@ func hold_choices() -> PackedStringArray:
 
 func feature_notes() -> Dictionary:
 	var said: Dictionary = {}
+	var compiling: PackedStringArray = []
 	if feature_warm.running():
 		for group: String in feature_warm.groups():
-			for row: String in FeatureGroups.rows_of(group):
-				said[row] = "Compiling shaders · %d s; switches on when ready" % (feature_warm.elapsed_ms() / 1000)
+			compiling.append_array(FeatureGroups.rows_of(group))
+	for key: String in GraphicsSettings.held_words:
+		compiling.append(FeatureGroups.CHOICE_ROWS[key])
+	for row: String in compiling:
+		said[row] = "Compiling shaders · %d s; switches on when ready" % (feature_warm.elapsed_ms() / 1000)
 	var lighting: Dictionary = GraphicsSettings.live_lighting()
 	for group: String in feature_warm.unseen(FeatureGroups.groups_of(lighting)):
 		if group in FeatureGroups.AT_START_ONLY:
