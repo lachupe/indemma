@@ -36,3 +36,12 @@ Implemented: nothing yet
 Validation: none
 Next action: diagnose
 Blockers / unverified: none
+
+## State 2026-12-17 (old-bugs pass, batch 4): open, skipped
+
+Not a small fix: the bug class (a side with no exit reads as open ground) is the closed-side look across land stages, owned by
+FEAT.226 (landform field: "every closed side gets a face or a slope that reads closed"; it names this ticket as one it closes) and
+FIX.1193 (an exit opens its side, a side with no exit shows a blocker, never a bare gap; depends on this ticket). Rules: ADR 0035
+(a closed side is natural land), 0052 (exits alone decide passage), 0053 (a closed side between different land is abrupt; inside one
+body of connected rooms the land stays smooth). The same-land case (the Greyflood field line, field against field with no exit)
+is not settled by 0053 rule 6 ("the side follows the words"). Next: FEAT.226's hills phase with a bake; no second system here.

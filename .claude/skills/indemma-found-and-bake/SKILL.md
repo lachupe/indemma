@@ -1,5 +1,6 @@
 ---
 name: indemma-found-and-bake
+disable-model-invocation: true
 description: >-
   The coordinator's found layer and release bake for Indemma (found_refresh.sh, found.gd, release.sh, compare.py,
   baseline.sh, pushing the world pack, bake/needs.py, NEEDS BAKE). Use only as the designated integrator or coordinator,

@@ -41,6 +41,10 @@ Each row names construction pieces. Some are combinations of the same meshes. Ma
 | Windows | Recessed opening with finished inner reveal, sill, small casement, pane insert, hinged shutter | Paired casement, high game-room window, shop display |
 | Floors and ceiling | Tiling floor surface, edge board, ceiling underside, exposed joist | Beamed hall, raised landing and rounded opening |
 | Upper floor | Plain and windowed bays reusing the frame, floor-edge cover | Overhanging corner, gallery |
+| Ups and downs | Straight stair, quarter-turn stair with landing, ladder, trapdoor with hatch; each cuts its well in the floor above (lab: `tools/house_lab/climb.py`) | Spiral stair, stair cheeks and rail, attic hatch |
+| Dwarven halls | Rooms one to three storeys high, halls of joined cells, square, round, fluted and stone-tree columns, ribbed vault, a ceiling cut round a taller wall (lab: `tools/house_lab/plan.py`) | Curved vault, carved capitals, galleries in a tall hall |
+| Castle | Ashlar walls, arrow slits, gate arch, roof walk with parapet and merlons on every top edge, towers taller than the block, columned undercroft (lab: `tools/house_lab/plan.py`) | Thick walls by family measures; round towers, caps, portcullis and machicolations as models on their sockets |
+| Irregular houses | Seeded per-house pitch, eave, tint, window, door and chimney places, each settable on request (lab: `tools/house_lab/vary.py`) | Ridge sag, gable lean, jetty |
 | Main roof | Adjustable pitched field, eaves with underside, verge, ridge with end cap, gable infill, wall flashing | Hip, valley and crossing ridge junction |
 | Roof features | Dormer with cheeks and little roof, chimney with flashing and cap, lean-to connection | Thatched edge and ridge, smoke vent, roof hatch |
 | Landmark pieces | Porch with posts and steps, sign bracket and painted board, lamp | Awning, hoist, hay door, guild signs |
@@ -51,7 +55,7 @@ The high game-room window belongs in the Pony pass before sign-off. The first fi
 
 Block out one reference bay and a complete narrow house first. Finish their artwork after the Bree block pilot and place study. Use precise geometry for joints and apertures. Give the window a real recess, the door a thick reveal and the roof a readable edge and underside. Use authored set pieces for the porch, dormer, decorated frames and chimney. Keep load-bearing edges and pivots exact when adapting a generated model. A single generated house mesh has no reliable separable joints.
 
-Use shared tiling plank, plaster, rubble stone, brick and shingle surfaces. A shared texture strip can carry beam edges, mouldings and iron straps. Keep grain direction and board width constant. Adjust repeated plain surfaces by material coordinates. Vary paint, repairs and shutter state per building with stable choices. Reserve silhouette changes for structure. At distance keep the roof, chimney, entrance and large braces. Batch static parts by material within a visibility group. Keep moving leaves and cutaway elements separately controllable.
+Use shared tiling plank, plaster, rubble stone, brick and shingle surfaces. A shared texture strip can carry beam edges, mouldings and iron straps. Keep grain direction and board width constant. Adjust repeated plain surfaces by material coordinates. Vary paint, repairs and shutter state per building with stable choices. Reserve silhouette changes for structure. At distance keep the roof, chimney, entrance and large braces: the lab's far model (`tools/house_lab/far.py`) is one block per roof range, one prism per roof side, the chimney and the outside doors; its outline, heights and roof surface are checked against the full house. Batch static parts by material within a visibility group. Keep moving leaves and cutaway elements separately controllable.
 
 ## Fitting an actual side
 
@@ -83,7 +87,18 @@ Generate broad roof surfaces to the measured span, then fit authored parts along
 | Pony, 3 front and 2 rear | One 48 × 16 main range. Attach a 32 × 16 rear wing behind the east two cells. | Roof over the empty northwest cell, blocked stable, separate cutaways |
 | Courtyard | Run roofs around the occupied perimeter, leave the central opening clear | Filled courtyard or exposed inner eaves |
 
-For the Pony test a second ridge over the rear wing first. At a nominal rise of 4.2 over an 8-unit half-span the pitch would drop 8.4 across a 16-unit lean-to. Check headroom before adopting it. A shallower rear pitch with a high attachment or an independently ridged rear range joined by a valley can preserve clearance. Prefer the latter if the rear needs full upper-storey height. Check the entrance centre at 40 units from the west end for three regular front cells with the door centred in the eastern cell. The actual way wins.
+Roof forms and coverings from the towns study (indemma-knowledge `readings/towns-houses-2026-12-17/house-design.md`, 2026-12-17). A house names a form and a covering; its pitch must lie where both allow, and irregular houses swing only inside that range.
+
+| Form | Pitch | Covering it takes | Where the words ask for it |
+|---|---|---|---|
+| Gable | 45–55° | thatch (50–55°, 0.45 thick, eave 0.6–0.9), shingle (45–50°, eave 0.5–0.8), slate | Bree: "their thatched roofs glistening with a hint of gold" [117708] |
+| Low, walkable | 15–25° | slate | Tharbad: "Balancing atop the high roofs" [11583] |
+| One-sided | 35–45° | shingle (at 45°), slate | Bree, Harry's Manor: "The roof slopes only northwards, making an impressively tall front" [117691]; the high wall carries it |
+| Flat | 0–3° | stone slab, no eave, a parapet of a quarter storey on every open edge | Fornost: "roofs either flat, or slanted ones made of dried grass" [3910] |
+
+Stone bases: none, plinth, a third of a storey, half a storey (the five-foot foot of [117694]), a storey, or all stone (Fornost and Tharbad). A slope that would bare more than a storey of footing is refused: the house then needs a storey below. The lab's narrow street is five feet (half a storey), Mason Road's "a narrow five feet" [117629]; eaves from both sides must stay inside its allowance.
+
+For the Pony test a second ridge over the rear wing first. The kit's main roof pitch is 50 degrees (the user, 2026-12-17: the 27.7 degrees of a 4.2 rise over an 8-unit half-span looked too modern); at that pitch a 16-unit lean-to would drop 19 units, so it cannot share the main pitch. Check headroom before adopting it. A shallower rear pitch with a high attachment or an independently ridged rear range joined by a valley can preserve clearance. Prefer the latter if the rear needs full upper-storey height. Check the entrance centre at 40 units from the west end for three regular front cells with the door centred in the eastern cell. The actual way wins.
 
 ## Integration and proof
 

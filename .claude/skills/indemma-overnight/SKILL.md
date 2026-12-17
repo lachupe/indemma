@@ -1,5 +1,6 @@
 ---
 name: indemma-overnight
+disable-model-invocation: true
 description: >-
   Run the Indemma project while the user sleeps or is away for hours, as the coordinator: narrow the parallel sessions,
   close what is nearly done, keep one bake running, shift work to the other machine, decide simple calls alone and

@@ -96,3 +96,10 @@ its hand footprint being the stairwell spot); parity rows for both. Re-count: th
 Next action: coordinator: land in a baking batch, found refresh, arrow census.
 Blockers / unverified: full-size miniatures (185 down caves, 29 down houses, 100 level) wait for the user place by place;
 too-small miniatures (Fornost, Hobbiton) and storey rendering inside instances are open.
+
+## State 2026-12-17 (old-bugs pass, batch 4): landed, left open
+
+The rule landed on main (merge 6e81028e0f of origin/fix/380-miniature-rule-1216 in land/bake1217h, commits 06187e7b81, f63d22710e,
+d580f45ea6; no Fixes trailer). What remains is named in the Blockers above and is the user's, place by place (full-size
+miniatures, too-small ones such as Fornost and Hobbiton, storey rendering inside instances), plus the coordinator's found refresh
+and arrow census after the bake. Not closed here.

@@ -37,3 +37,11 @@ mountain pass should be a big rockfall the trail is blocked by; (3) the pale low
 Updated: 2026-11-20 02:20 CET
 Commit: none
 Next action: a worker after FIX.569 (with or after FIX.568: the boulders share the cause)
+
+## State note (2026-12-17, old bugs batch 9)
+
+Still open; four visual parts, not judged without pictures of today's main. Since filing: FIX.568 (white boulder rings) and
+FIX.569 are done; redhorn_pass_smoke holds that the looserocks door is a door in a bank of rock with the bake's cover, hidden
+from 15257 (no cave mouth). The latest picture found, storage/wide-1203/lane6/laptop/wide-15257.png (2026-12-03), still shows
+pale grey boulders round the slope, many small dark stones, one green bush and no firs. Pictures wanted: 15257 overview,
+play-north (the looserocks heap), side-east (the cliff face over the trail).

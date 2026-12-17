@@ -1,5 +1,6 @@
 ---
 name: indemma-cleanup
+disable-model-invocation: true
 description: >-
   Free disk and remove what this session left behind in Indemma: landed worktrees and branches, their storage/tmp
   scratch, finished trial and gate run folders, the Godot import cache, stopped background jobs. Use for "clean up",

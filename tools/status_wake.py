@@ -21,11 +21,16 @@ def directed(found: list[dict]) -> list[dict]:
     return [m for m in found if status_messages.recipient(m) != status_messages.EVERYONE]
 
 
-def turn_lines(found: list[dict], now: datetime.datetime, waiting: bool | None) -> list[str]:
+def recent_broadcasts(found: list[dict], now: datetime.datetime) -> list[dict]:
     first = now - datetime.timedelta(hours=RECENT_HOURS)
     mine = directed(found)
+    return [m for m in found if m not in mine and status_store.moment(m["at"]) >= first]
+
+
+def turn_lines(found: list[dict], now: datetime.datetime, waiting: bool | None) -> list[str]:
+    mine = directed(found)
     broadcasts = [m for m in found if m not in mine]
-    recent = [m for m in broadcasts if status_store.moment(m["at"]) >= first]
+    recent = recent_broadcasts(found, now)
     lines = []
     if mine:
         lines.append(f"status: {len(mine)} message(s) to you; answer or reply, then `tools/status.py ack ID...`")
@@ -92,7 +97,7 @@ def pull_if_stale(store: Path, seconds: float = PULL_SECONDS) -> None:
         if stamp.is_file() and time.time() - stamp.stat().st_mtime < seconds:
             return
         stamp.touch()
-        status_store.git(store, "pull", "-q", "--rebase", "origin", "main", timeout=60)
+        status_store.pull(store)
 
 
 def unread_now(store: Path) -> list[dict]:
