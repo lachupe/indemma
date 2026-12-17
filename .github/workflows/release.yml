@@ -40,6 +40,10 @@ on:
         description: "also build a test macOS release on the Mac, serve it locally, install, update and start it (FEAT.426)"
         type: boolean
         default: false
+      macos_shaders:
+        description: "also bake the Forward+ and Mobile shaders on the Mac's Metal: the shaders-macos pack (PERF.136)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # the ci-native store draft
@@ -458,6 +462,57 @@ jobs:
             ${{ runner.temp }}/app-*.log*
           retention-days: 14
           if-no-files-found: ignore
+
+  macos-shaders:
+    name: macOS baked shaders (Metal)
+    if: github.event_name == 'workflow_dispatch' && inputs.macos_shaders
+    needs: [native-macos]
+    runs-on: macos-15
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-macos
+          path: ${{ runner.temp }}/native-macos
+      - name: Godot (the macOS editor)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot
+          key: godot-4.7.2-macos-universal
+      - name: Godot's macOS export template
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-templates
+          key: godot-4.7.2-templates-macos
+      - name: Godot, the native libraries, the app data
+        run: |
+          echo "SCRATCH=$RUNNER_TEMP/scratch" >> "$GITHUB_ENV"
+          export SCRATCH="$RUNNER_TEMP/scratch"
+          mkdir -p "$SCRATCH"
+          godot_bin="$(tools/release/macapp/godot.sh "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot-templates")"
+          echo "GODOT_BIN=$godot_bin" >> "$GITHUB_ENV"
+          mkdir -p native/bin
+          cp "$RUNNER_TEMP"/native-macos/out/*.dylib native/bin/
+          python3 tools/release/macapp/app_data.py fetch .
+          system_profiler SPDisplaysDataType | head -20
+      - name: import
+        run: |
+          "$GODOT_BIN" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || echo "import exit $?"
+      - name: bake on Metal
+        run: |
+          mkdir -p build
+          tools/release/macapp/bake_shaders.sh build/shaders-macos.pck
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shaders-macos
+          path: build/shaders-macos.pck
+          retention-days: 14
+          if-no-files-found: error
 
   store:
     name: store the libraries by key
