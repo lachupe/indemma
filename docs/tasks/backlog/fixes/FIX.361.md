@@ -33,9 +33,15 @@ MMapper: https://github.com/lachupe/MMapper.git Indemma 9233e3d9
 
 ## Handoff / resume
 
-Updated: 2026-11-03
-Commit: none
-Implemented: none
-Validation: none
-Next action: find the SocialLines.inc generator, give it a stamp of socials.json, and test the stamp in Indemma
-Blockers / unverified: where the generator lives (mapper tools/ or Indemma tools/) was not checked
+Updated: 2026-12-17
+Commit: branch fix/361-social-lines-parity-1217
+Implemented: the table moved to indemma-libs (mumetext/src/mumetext/SocialLines.inc, FEAT.423) with no generator anywhere.
+tools/social_lines.py is the generator (`write`) and the check (`check`), from data/socials/socials.json: one row per line,
+in the file's order, the header as the table has it. tests/test_social_lines.py: synthetic rule tests (a reworded or added
+social is a difference) and the parity of the libs checkout's table with socials.json (skipped with no checkout). The
+acceptance's stamp is replaced by comparing the rows themselves: a stamp proves only which file a copy came from, the
+rows prove they still agree. Facts row `social.lines` (owner data/socials/socials.json).
+Validation: on main's socials.json the libs table (419 rows) agrees; one line of socials.json changed without
+regenerating fails the parity test with the row named, and passes again when restored.
+Next action: none
+Blockers / unverified: none
