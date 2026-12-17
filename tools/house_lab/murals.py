@@ -284,26 +284,34 @@ def facing(doc: dict, bay_rows: list[dict], space: str) -> str | None:
     return min(found)[2] if found else None
 
 
-def size_in(bay: dict, aspect: float, centre: bool) -> tuple[float, float, float, float]:
+def _room(bay: dict, centre: bool) -> tuple[float, float, float, float]:
     n = numbers()
     y0, y1 = _band(bay["height"], bay["base"], n["centre_head_share"] if centre else n["head_share"])
     border = n["frame_border"]
-    room_w = bay["t"][1] - bay["t"][0] - 2 * n["margin"] - 2 * border
-    room_h = y1 - y0 - 2 * border
+    return bay["t"][1] - bay["t"][0] - 2 * n["margin"] - 2 * border, y1 - y0 - 2 * border, y0, y1
+
+
+def size_in(bay: dict, aspect: float, centre: bool) -> tuple[float, float, float, float]:
+    room_w, room_h, y0, y1 = _room(bay, centre)
     w = min(room_w, room_h * aspect)
     h = w / aspect
     return w, h, (bay["t"][0] + bay["t"][1]) / 2, (y0 + y1) / 2
 
 
-def lay(doc: dict) -> tuple[list[dict], list[dict], list[dict]]:
+def misfit(bay: dict, aspect: float, centre: bool) -> float:
+    room_w, room_h, _, _ = _room(bay, centre)
+    return round(abs(math.log(aspect * room_h / room_w)), 6)
+
+
+def lay(doc: dict) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
     n = numbers()
     chosen = picture_set(doc["art"])
     if chosen is None:
-        return [], [], [{"code": "art_set_unknown", "run": "", "interval": [], "piece": doc["art"],
+        return [], [], [], [{"code": "art_set_unknown", "run": "", "interval": [], "piece": doc["art"],
                          "reason": f"no picture set {doc['art']} in {LAYOUT_PATH.name}"}]
     unread = [p["id"] for p in chosen["pictures"] if p["aspect"] is None]
     if unread:
-        return [], [], [{"code": "art_picture_unread", "run": "", "interval": [], "piece": doc["art"],
+        return [], [], [], [{"code": "art_picture_unread", "run": "", "interval": [], "piece": doc["art"],
                          "reason": f"no picture file with a size for {', '.join(unread)} in {PICTURES.name}"}]
     pictures = chosen["pictures"]
     rows = bays(doc)
@@ -312,7 +320,7 @@ def lay(doc: dict) -> tuple[list[dict], list[dict], list[dict]]:
     order = sorted(rows, key=lambda b: (b["key"] not in centres, b["key"]))
     given: dict[str, dict] = {}
     uses: dict[str, int] = {}
-    wrong, pieces, out = [], [], []
+    plain, pieces, out = [], [], []
     runs = {r["key"]: r for r in doc["runs"]}
     for bay in order:
         centre = bay["key"] in centres
@@ -321,11 +329,12 @@ def lay(doc: dict) -> tuple[list[dict], list[dict], list[dict]]:
         if not readable:
             continue
         taken = {given[k]["id"] for k in near[bay["key"]] if k in given}
-        free = [(uses.get(p["id"], 0), -sizes[p["id"]][0] * sizes[p["id"]][1], i, p)
+        free = [(misfit(bay, p["aspect"], centre), uses.get(p["id"], 0), i, p)
                 for i, p in enumerate(readable) if p["id"] not in taken]
         if not free:
-            wrong.append({"code": "mural_set_too_small", "run": bay["run"], "interval": bay["t"], "piece": bay["key"],
-                          "reason": f"every picture of {doc['art']} hangs beside {bay['key']} already"})
+            plain.append({"bay": bay["key"], "space": bay["space"], "run": bay["run"], "t": bay["t"],
+                          "beside": sorted(k for k in near[bay["key"]] if k in given),
+                          "reason": f"every picture of {doc['art']} it can hold hangs beside it already"})
             continue
         pic = min(free, key=lambda f: f[:3])[3]
         given[bay["key"]] = pic
@@ -336,7 +345,7 @@ def lay(doc: dict) -> tuple[list[dict], list[dict], list[dict]]:
         fd, pd, border = n["frame_depth"], n["panel_depth"], n["frame_border"]
         key = f"mural/{bay['key']}"
         source = {"bay": bay["key"], "run": bay["run"], "rooms": bay["rooms"], "picture": pic["id"], "set": doc["art"],
-                  "centrepiece": centre, "rule": "one picture a bay, sized from the bay and the picture"}
+                  "centrepiece": centre, "rule": "one picture a bay, the one whose proportion best fits the bay, filling its band"}
         for name, part, z_near, z_far, sw, sh, material in (
                 ("frame", "mural_frame", 0.0, fd, w + 2 * border, h + 2 * border, chosen["frame"]),
                 ("panel", "mural_panel", fd, fd + pd, w, h, P.material("mural_panel"))):
@@ -348,4 +357,4 @@ def lay(doc: dict) -> tuple[list[dict], list[dict], list[dict]]:
         out.append({"key": key, "bay": bay["key"], "space": bay["space"], "rooms": bay["rooms"], "run": bay["run"],
                     "side": side, "t": [round(t - w / 2, 4), round(t + w / 2, 4)], "y": [round(y - h / 2, 4), round(y + h / 2, 4)],
                     "picture": pic["id"], "aspect": pic["aspect"], "centrepiece": centre})
-    return pieces, sorted(out, key=lambda r: r["key"]), wrong
+    return pieces, sorted(out, key=lambda r: r["key"]), sorted(plain, key=lambda r: r["bay"]), []
