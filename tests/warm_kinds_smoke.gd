@@ -13,7 +13,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	var census := Census.new()
-	var text: String = census.held_set(root, Census.shipped_of(Census.WALK))
+	var text: String = census.held_set(root, Census.shipped_of(Census.WALK), Census.walks_shipped())
 	if FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) != text:
 		print("warm_kinds_smoke: STALE: data/render/warm_kinds.json is behind the figures and catalogues (%s): run tools/warm_kinds.sh and commit it" % census.counts())
 	check(census.dropped.is_empty(), "every held kind can be made: %s" % ", ".join(census.dropped))
@@ -23,5 +23,26 @@ func run() -> void:
 	if unheld.size() > most:
 		print("warm_kinds_smoke: WARNING: %d spatial shader files held on no format, more than %d (%s): %s" % [unheld.size(), most, RATCHET,
 			", ".join(unheld)])
+	walks_expire()
 	print("warm_kinds_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)
+
+
+func walks_expire() -> void:
+	var shader: String = WarmMaterials.shader_paths()[0]
+	var stays: Dictionary = {"m": shader, "f": Mesh.ARRAY_FORMAT_VERTEX, "p": Mesh.PRIMITIVE_POINTS, "i": false}
+	var leaves: Dictionary = {"m": shader, "f": Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_TEX_UV2, "p": Mesh.PRIMITIVE_POINTS, "i": false}
+	var held: Array[Dictionary] = Census.walked_again([], [stays, leaves], 1)
+	for walk: int in range(2, 2 + Census.UNSEEN_MOST):
+		held = Census.walked_again(held, [stays], walk)
+		var by_id: Dictionary[String, Dictionary] = {}
+		for kind: Dictionary in held:
+			by_id[ShaderWarmup.kind_id(kind)] = kind
+		var unseen: int = walk - 1
+		check(Census.unseen_too_long(by_id[ShaderWarmup.kind_id(leaves)], walk) == (unseen >= Census.UNSEEN_MOST)
+			and not Census.unseen_too_long(by_id[ShaderWarmup.kind_id(stays)], walk) and int(by_id[ShaderWarmup.kind_id(stays)]["w"]) == walk,
+			"a walk kind unseen in %d walks %s, one seen stays" % [unseen, "leaves" if unseen >= Census.UNSEEN_MOST else "stays"])
+	var census := Census.new()
+	var text: String = census.held_set(root, held, 1 + Census.UNSEEN_MOST)
+	check(census.expired.has(ShaderWarmup.kind_id(leaves)) and not census.found.has(ShaderWarmup.kind_id(leaves))
+		and text.contains("\"walks\": %d," % (1 + Census.UNSEEN_MOST)), "the held set leaves it out and counts the walks")

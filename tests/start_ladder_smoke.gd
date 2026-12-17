@@ -283,7 +283,6 @@ func start(method: String = "forward_plus") -> void:
 func warmed(device: String) -> ShaderWarmup:
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = ""
-	warmup.record_path = ""
 	warmup.ladder_path = record
 	warmup.sentinel_key = device
 	warmup.device_facts = {"method": "forward_plus", "vendor": "AMD", "adapter": ADAPTER, "driver": "1.2 abc"}

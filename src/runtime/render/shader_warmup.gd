@@ -47,13 +47,6 @@ extends Node3D
 # pipeline cache (user://vulkan), and the driver its own, and a pass gone through leaves its stamp (STAMP): a start
 # whose stamp matches (warm_by()) holds nothing and runs every kind in the tail after the view (ADR 0242).
 #
-# The record (the list heals itself). Every GeometryInstance3D that enters the tree is looked at a few frames later
-# if the renderer was asked for a pipeline meanwhile (_examine()): a kind neither shipped nor recorded goes into
-# RECORD, at most RECORD_MOST of them, and is warmed at the next start. So do the feature combinations the library
-# keeps (MaterialLibrary.kept_materials()) that no piece's kind has: a material swapped onto a piece already
-# standing. `--warm-record` records every kind met, with or without a renderer, none taken as known: the walk
-# tools/warm_kinds.sh --walk takes into SHIPPED with the figures and the catalogues (ADR 0271).
-#
 # Where it runs (wanted(), default_on()): on Mobile and on Forward+ by default (Forward+ since 2026-10-02, the
 # user's yes), on every adapter; on an Intel one with the hidden hold, and the pipeline cache's chunk is
 # INTEL_CHUNK_MB there (default_hold(), default_chunk(); since 2026-10-07). Intel on by default since 2026-10-09 (the
@@ -87,12 +80,8 @@ extends Node3D
 #       pipeline made: rendering_device.cpp:8643), so on a driver whose pipelines are 0.4 MB each nearly every one
 #       saves 130 MB and more. The flag is the chunk from the load's beginning until the start has settled.
 
-## The kinds shipped with the game, and those this machine's play met beyond them.
 const SHIPPED: String = "res://data/render/warm_kinds.json"
-const RECORD: String = "user://warm_kinds.json"
-## The most kinds the record keeps (the newest), and the most a `--warm-record` run writes.
-const RECORD_MOST: int = 256
-const RECORD_ALL_MOST: int = 4096
+const WALK: String = "user://warm_walk.json"
 ## Where the stage stands: far under and far beside everything a window draws, so that no camera of the game sees it
 ## and the rooms are not in its sun's shadow passes.
 const STAGE_AT := Vector3(-90000.0, -3000.0, -90000.0)
@@ -203,12 +192,11 @@ const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the 
 	Stage.STEP: "waiting between two steps of the first view", Stage.CLOSE: "the first view shown"}
 
 var materials_provider: Callable = Callable()
-## Whether every kind met is recorded (`--warm-record`), and where the record goes.
 var record_all: bool = false
 ## `--warm-trace`: the pass says what each long frame followed.
 var trace: bool = false
 var _traced: String = ""
-var record_path: String = RECORD
+var walk_path: String = WALK
 ## Where the stamp is read and written ("" neither: the tests that do not ask for it).
 var stamp_path: String = STAMP
 ## This start was proven warm by its stamp (warm_by()): every kind went to the tail, nothing held the load.
@@ -259,10 +247,9 @@ var sentinel_key: String = ""
 var device_facts: Dictionary = {}
 
 var stage: Stage = Stage.OFF
-## The kinds of this run, as read (shipped and recorded) and with those made of them (twins()).
 var kinds: Array[Dictionary] = []
 var shipped_count: int = 0
-var recorded_count: int = 0
+var unheld: int = 0
 ## How the pass went, for the log's line and the tests: the kinds to show, kinds shown, kinds that could not be
 ## made, the frames it ran, the longest of them (ms), the most of one frame its own script took (usec), the pipelines asked for meanwhile.
 var total: int = 0
@@ -370,11 +357,8 @@ var _view_built: bool = false
 var _view_opened: bool = false
 var _hold_started_ms: int = 0
 var _wait_frames: int = 0
-## The record: every kind known (shipped, recorded, made of them, met), by kind_id(); the plain materials' ids
-## known on any format; those met this run beyond them; the nodes that entered the tree, not looked at yet (instance
-## id, frame); a material's id by its instance id, with a weak reference to it.
 var known: Dictionary[String, bool] = {}
-var recorded: Array[Dictionary] = []
+var met: Array[Dictionary] = []
 var _known_std: Dictionary[String, bool] = {}
 var _pending: Array[int] = []
 var _pending_frame: Array[int] = []
@@ -596,7 +580,6 @@ func _init() -> void:
 	name = "ShaderWarmup"
 	record_all = "--warm-record" in OS.get_cmdline_user_args()
 	if record_all:
-		# The record of such a run is the whole list, to be shipped: nothing is taken as known.
 		shipped_path = ""
 	trace = "--warm-trace" in OS.get_cmdline_user_args()
 	forced = forced_by(OS.get_cmdline_user_args())
@@ -617,7 +600,7 @@ func _ready() -> void:
 		read_kinds()
 
 func _exit_tree() -> void:
-	save_record()
+	save_walk()
 	if _hidden != null and is_instance_valid(_hidden):
 		_hidden.disable_3d = false
 	_let_go()
@@ -652,22 +635,14 @@ static func read_file(path: String) -> Array[Dictionary]:
 				"i": bool(kind.get("i", false))})
 	return found
 
-## Reads the shipped kinds and this machine's record, and makes the set of this run of them (`kinds`).
 func read_kinds() -> void:
 	kinds.clear()
 	known.clear()
 	_known_std.clear()
-	var shipped: Array[Dictionary] = read_file(shipped_path)
-	var mine: Array[Dictionary] = read_file(record_path)
 	shipped_count = 0
-	recorded_count = 0
-	for kind: Dictionary in shipped:
+	for kind: Dictionary in read_file(shipped_path):
 		if _take(kind):
 			shipped_count += 1
-	for kind: Dictionary in mine:
-		if _take(kind):
-			recorded_count += 1
-			recorded.append(kind)
 
 func take_twins() -> Array:
 	var made: Array[Dictionary] = []
@@ -875,17 +850,12 @@ func kinds_of(piece: GeometryInstance3D) -> Array[Dictionary]:
 				drawn = drawn.next_pass
 	return found
 
-# --- The record ---------------------------------------------------------------------------------------------------
-
 func _node_added(node: Node) -> void:
 	if _building or not node is GeometryInstance3D:
 		return
 	_pending.append(node.get_instance_id())
 	_pending_frame.append(_frame)
 
-## Looks at the pieces that entered the tree three frames ago or more, where the renderer was asked for a pipeline
-## since they did (or every one, `record_all`): their kinds not known yet are recorded. At most a millisecond or so
-## of it a frame; the rest waits.
 func _examine() -> void:
 	var asked: int = CompileWait.pipelines_asked()
 	if asked > _asked_seen:
@@ -910,7 +880,7 @@ func _examine() -> void:
 		_pending = _pending.slice(done)
 		_pending_frame = _pending_frame.slice(done)
 	if _dirty_since_ms >= 0 and Time.get_ticks_msec() - _dirty_since_ms > 5000:
-		save_record()
+		save_walk()
 
 ## The combinations the library keeps that no kind has: a material swapped onto a piece that already stood (a tinted
 ## copy, a twin). At most once a second, and only when the renderer was asked for something.
@@ -928,43 +898,34 @@ func _look_at_kept() -> void:
 		if not _known_std.has(id):
 			note({"m": id, "f": ANY_FORMAT, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false})
 
-## A kind met: recorded if it is not known. Whether it was new.
 func note(kind: Dictionary) -> bool:
 	var id: String = kind_id(kind)
 	if known.has(id):
 		return false
 	known[id] = true
-	if str(kind["m"]).begins_with(CODE) and not record_all:
-		# A shader made in code is known by a hash of its text, which the next start cannot make again (FEAT.154 S-b):
-		# 112 of the 199 kinds of one machine's record, every one "could not be made" (FIX.821 P3).
+	var material: String = str(kind["m"])
+	if material.begins_with(STD):
+		_known_std[material] = true
+	if record_all:
+		met.append(kind)
+		if _dirty_since_ms < 0:
+			_dirty_since_ms = Time.get_ticks_msec()
+		return true
+	if material.begins_with(CODE):
 		return false
-	if str(kind["m"]).begins_with(STD):
-		_known_std[str(kind["m"])] = true
-	recorded.append(kind)
-	var most: int = RECORD_ALL_MOST if record_all else RECORD_MOST
-	if recorded.size() > most:
-		recorded = recorded.slice(recorded.size() - most)
-	if _dirty_since_ms < 0:
-		_dirty_since_ms = Time.get_ticks_msec()
+	unheld += 1
+	print("Shader warm-up: drawn but not held: %s (%d this run)." % [id, unheld])
+	FrameBudget.tally(&"unheld_kinds", unheld)
 	return true
 
-## A kind of the record that cannot be made (a shader gone, a hash of code no longer there) leaves the record, so that
-## it does not take the place of a live one (RECORD_MOST).
-func forget(kind: Dictionary) -> void:
-	var id: String = kind_id(kind)
-	var before: int = recorded.size()
-	recorded = recorded.filter(func(mine: Dictionary) -> bool: return kind_id(mine) != id)
-	if recorded.size() != before and _dirty_since_ms < 0:
-		_dirty_since_ms = Time.get_ticks_msec()
-
-func save_record() -> void:
-	if _dirty_since_ms < 0 or record_path.is_empty():
+func save_walk() -> void:
+	if _dirty_since_ms < 0 or walk_path.is_empty():
 		return
 	_dirty_since_ms = -1
 	var lines: PackedStringArray = []
-	for kind: Dictionary in recorded:
+	for kind: Dictionary in met:
 		lines.append("\t\t" + JSON.stringify({"m": kind["m"], "f": int(kind["f"]), "p": int(kind["p"]), "i": bool(kind["i"])}))
-	IoQueue.replace(record_path, "{\n\t\"version\": 1,\n\t\"kinds\": [\n%s\n\t]\n}\n" % ",\n".join(lines))
+	IoQueue.replace(walk_path, "{\n\t\"version\": 1,\n\t\"kinds\": [\n%s\n\t]\n}\n" % ",\n".join(lines))
 
 # --- The pass -----------------------------------------------------------------------------------------------------
 
@@ -992,7 +953,7 @@ func begin(force: bool = false) -> void:
 	var taken: Array = take_twins()
 	var drawable: Array[Dictionary] = taken[0]
 	var made: Array[Dictionary] = taken[1]
-	var parts: Array = pick(drawable, recorded, made, twins_after and pass_mode == Pass.BACKGROUND, needs, settings, place,
+	var parts: Array = pick(drawable, made, twins_after and pass_mode == Pass.BACKGROUND, needs, settings, place,
 		proven)
 	_queue = parts[0]
 	_later = parts[1]
@@ -1036,33 +997,22 @@ func _begin_warm() -> void:
 	else:
 		stage = Stage.AWAIT_VIEW
 
-static func held_and_later(drawable: Array[Dictionary], record: Array[Dictionary], twins_made: Array[Dictionary], after: bool) -> Array:
+static func held_and_later(drawable: Array[Dictionary], twins_made: Array[Dictionary], after: bool) -> Array:
 	var held: Array[Dictionary] = []
 	var later: Array[Dictionary] = []
 	if not after:
 		held.assign(drawable)
 		return [held, later]
-	var mine: Dictionary[String, bool] = {}
-	for kind: Dictionary in record:
-		mine[kind_id(kind)] = true
 	var twin_ids: Dictionary[String, bool] = {}
 	for kind: Dictionary in twins_made:
 		twin_ids[kind_id(kind)] = true
 	later.assign(twins_made)
-	var recorded_later: Array[Dictionary] = []
 	for kind: Dictionary in drawable:
-		var id: String = kind_id(kind)
-		if twin_ids.has(id):
-			continue
-		if mine.has(id):
-			recorded_later.append(kind)
-		else:
+		if not twin_ids.has(kind_id(kind)):
 			held.append(kind)
-	recorded_later.reverse()
-	later.append_array(recorded_later)
 	return [held, later]
 
-static func pick(drawable: Array[Dictionary], record: Array[Dictionary], twins_made: Array[Dictionary], after: bool,
+static func pick(drawable: Array[Dictionary], twins_made: Array[Dictionary], after: bool,
 		table: Dictionary, settings_in: Variant, start_place: String, adapter_proven: bool) -> Array:
 	var given: Dictionary = settings_in if settings_in is Dictionary else {}
 	var wanted: Array[Dictionary] = []
@@ -1073,7 +1023,7 @@ static func pick(drawable: Array[Dictionary], record: Array[Dictionary], twins_m
 	for kind: Dictionary in twins_made:
 		if feature_on(need_of(kind, table), given):
 			wanted_twins.append(kind)
-	var parts: Array = held_and_later(wanted, record, wanted_twins, after)
+	var parts: Array = held_and_later(wanted, wanted_twins, after)
 	var held: Array[Dictionary] = []
 	var later: Array[Dictionary] = []
 	for kind: Dictionary in parts[0]:
@@ -1850,9 +1800,9 @@ static func remove_stamp(path: String, key: String) -> void:
 ## What the pass did, in a line for the log.
 func summary() -> String:
 	var each: float = float(set_ms) / pipelines if pipelines > 0 else 0.0
-	var said: String = "Shader warm-up (%s): %d of %d kinds shown (%d shipped, %d from this machine's play, %d made of them; %d could not be made), %d pipelines in %.1f s (%.0f ms each: %s), longest frame %.0f ms" % [
-		RenderPath.method(), shown, total, shipped_count, recorded_count, kinds.size() - shipped_count - recorded_count,
-		skipped, pipelines, set_ms / 1000.0, each, verdict_words(), worst_frame_ms]
+	var said: String = "Shader warm-up (%s): %d of %d kinds shown (%d shipped, %d made of them; %d could not be made; %d drawn but not held), %d pipelines in %.1f s (%.0f ms each: %s), longest frame %.0f ms" % [
+		RenderPath.method(), shown, total, shipped_count, kinds.size() - shipped_count,
+		skipped, unheld, pipelines, set_ms / 1000.0, each, verdict_words(), worst_frame_ms]
 	if not worst_frame_in.is_empty():
 		said += " (%s)" % worst_frame_in
 	if deferred > 0 or dropped > 0:
@@ -1867,7 +1817,7 @@ func summary() -> String:
 	if warm_start:
 		said += "; proven warm by its stamp, nothing held"
 	if tail_done:
-		said += "; after it, %d kinds in play (twins and the record): %d pipelines in %.1f s" % [tail_kinds,
+		said += "; after it, %d kinds in play (twins and those left to it): %d pipelines in %.1f s" % [tail_kinds,
 			tail_pipelines, tail_ms / 1000.0]
 	for part: String in ["set", "tail"]:
 		if int(pace[part]["batches"]) > 0:
@@ -1981,7 +1931,6 @@ func _make_piece(kind: Dictionary) -> Node3D:
 			piece = instance
 	if piece == null:
 		skipped += 1
-		forget(kind)
 		return null
 	piece.visible = false
 	piece.set_meta(&"warm_kind", kind)

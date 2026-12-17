@@ -6313,10 +6313,10 @@
   },
   {
    "id": "start.held_kinds",
-   "sees": "which shader kinds a start compiles and when: a kind whose Graphics feature is off never; the load's hold only what the first view needs (no kind bound to a place, no heavy kind on an adapter with no clean start on record), light before heavy, heavy ones alone; the tail the rest, the start room's place first (the twins, this machine's record newest first, the project's other shaders' sources last)",
+   "sees": "which shader kinds a start compiles and when: a kind whose Graphics feature is off never; the load's hold only what the first view needs (no kind bound to a place, no heavy kind on an adapter with no clean start on record), light before heavy, heavy ones alone; the tail the rest, the start room's place first (the twins, the project's other shaders' sources last)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:pick",
-   "record": "data/render/warm_kinds.json#needs (place, heavy, setting by material); user://warm_kinds.json (the record; unmakeable kinds forgotten)",
+   "record": "data/render/warm_kinds.json#needs (place, heavy, setting by material); no per-machine record: a kind drawn but not held is one log line and the unheld_kinds tally of the long-frame log (ADR 0271 item 3)",
    "readers": [
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/app/startup_watch.gd"

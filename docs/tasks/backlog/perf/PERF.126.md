@@ -6,7 +6,14 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "tools/warm_kinds.sh --check prints 0 spatial shader files on no format; a walk kind unseen in 3 walks is gone after the next walk; a start reads and writes no user://warm_kinds.json and logs a drawn-but-not-held kind once with its count", "measurement": "the warm-cache Bree tour compiles no pipeline in play and counts 0 drawn but not held (the track's proof step, coordinator)"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "warm_kinds_smoke, warm_pick_smoke, shader_warmup_smoke, main_thread_writes_smoke"
+deep_check: "the coordinator's warm-cache Bree tour against PERF.112's run"
+implementers: ["2eb98d2d-f630-56c4-9051-db246642b678"]
+stage: "gate"
+branch: "perf/126-held-set-1217"
+assignment: {"session": "2eb98d2d-f630-56c4-9051-db246642b678", "machine": "archalpha", "started": "2026-12-17T14:46:48Z"}
 ---
 
 # PERF.126 — Warm-up held set: hold the 17 unheld shader files, expire walk kinds, stop the per-machine record feeding
@@ -45,12 +52,32 @@ warm_kinds_smoke, warm_pick_smoke, shader_warmup_smoke; the coordinator's warm-c
 
 Filed 2026-12-16 from the review of perf/18-warm-gaps-1216 (LAND-WITH-NOTES, notes 2 and 3).
 
+2026-12-17, branch perf/126-held-set-1217:
+- ADR 0271 item 3 done: `ShaderWarmup` reads only the shipped list; the per-machine record (read_kinds' user file,
+  forget, save_record, RECORD_MOST, the record argument of pick/held_and_later) is gone. `--warm-record` writes only
+  `user://warm_walk.json` (save_walk, `met`). A kind drawn but not held prints one line with the run's count and sets
+  the `unheld_kinds` tally that FrameBudget writes into each long-frame line; long_frames_probe's new_kinds counts it.
+- N = 3: the walk is headless with a random crowd and effects, so one walk can miss a live kind; three misses in a row
+  is strong evidence it is gone and keeps the set bounded. Each walk kind carries "w" (the walk that last saw it), the
+  file carries "walks"; warm_kinds.gd with --walk counts one more walk, re-stamps what it saw and leaves out kinds with
+  walks - w >= 3 ("unseen in 3 walks, left out"). Unmakeable kinds still leave at once. warm_kinds.json regenerated in
+  the new form (version 3, walks 0); no walk run on this branch (workers do not run tours).
+- Shaders made in code (CODE kinds) are not counted as unheld: they cannot be held (FEAT.154).
+- Part 1 (the 17 shader files held on no format) is not reached on this branch: each needs its owner built in the
+  census or a walk that draws it. The ratchet stays 17. Follow-up: the owners list in Handoff.
+- Part 4 (ShaderMaker, CompileWait pacing, ResourceMemo, the tour's RISE lines) is a separate problem (start-time
+  pacing, not the held set): deferred to a follow-up ticket for the coordinator to file.
+
 ## Handoff / resume
 
-Updated: 2026-12-16
-Commit: ticket only
-Implemented: nothing yet
-Validation: none
-Next action: refine
+Updated: 2026-12-17
+Commit: perf/126-held-set-1217 (see the branch head)
+Implemented: parts 2 (walk expiry, N=3) and 3 (no per-machine record, unheld log line and tally)
+Validation: warm_kinds_smoke, warm_pick_smoke, shader_warmup_smoke, main_thread_writes_smoke, warmup_default_smoke,
+start_ladder_smoke, subviewport_jobs_smoke, tangents_smoke pass
+Next action: part 1, the 17 unheld files, owners: cast_ring, ceiling_art, exit lines, eyes, horizon wedges, hover_rim,
+ice_coat, lava, maze_mist, mist_edge_thin, palette_cutout, spirit, stand_in, terrain_cliff, world_terrain_sampled;
+then the ratchet falls to what is reached. Part 4 as its own ticket.
 Track: Shaders, docs/plan/shader-track.md (2026-12-17)
-Blockers / unverified: PERF.18's branch landed first
+Blockers / unverified: no walk run with expiry; twins are only taken when begin() runs, so with the warm-up off a
+drawn twin may count as unheld; the Bree tour's unheld count is the coordinator's proof step

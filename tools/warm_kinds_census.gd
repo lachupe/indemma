@@ -7,13 +7,16 @@ const FIGURE: String = "figure"
 const CATALOGUE: String = "catalogue"
 const WALK: String = "walk"
 const ORDER: PackedStringArray = [FIGURE, CATALOGUE, WALK]
-const VERSION: int = 2
+const VERSION: int = 3
+const UNSEEN_MOST: int = 3
 
 var root: Node
 var warm: ShaderWarmup
 var found: Dictionary[String, Dictionary] = {}
 var dropped: PackedStringArray = []
 var needs_dropped: PackedStringArray = []
+var expired: PackedStringArray = []
+var walks: int = 0
 
 
 static func shipped_of(source: String) -> Array[Dictionary]:
@@ -21,11 +24,34 @@ static func shipped_of(source: String) -> Array[Dictionary]:
 	var parsed: Variant = JsonFile.read(ShaderWarmup.SHIPPED)
 	if not parsed is Dictionary:
 		return kinds
+	var walk: int = int((parsed as Dictionary).get("walks", 0))
 	for entry: Variant in (parsed as Dictionary).get("kinds", []):
 		if entry is Dictionary and str((entry as Dictionary).get("s", WALK)) == source:
 			var kind: Dictionary = entry
 			kinds.append({"m": str(kind["m"]), "f": int(kind.get("f", 0)), "p": int(kind.get("p", Mesh.PRIMITIVE_TRIANGLES)),
-				"i": bool(kind.get("i", false))})
+				"i": bool(kind.get("i", false)), "w": int(kind.get("w", walk))})
+	return kinds
+
+
+static func walks_shipped() -> int:
+	var parsed: Variant = JsonFile.read(ShaderWarmup.SHIPPED)
+	return int((parsed as Dictionary).get("walks", 0)) if parsed is Dictionary else 0
+
+
+static func unseen_too_long(kind: Dictionary, walk: int) -> bool:
+	return walk - int(kind.get("w", walk)) >= UNSEEN_MOST
+
+
+static func walked_again(held: Array[Dictionary], seen: Array[Dictionary], walk: int) -> Array[Dictionary]:
+	var last: Dictionary[String, Dictionary] = {}
+	for kind: Dictionary in held:
+		last[ShaderWarmup.kind_id(kind)] = kind
+	for kind: Dictionary in seen:
+		var again: Dictionary = kind.duplicate()
+		again["w"] = walk
+		last[ShaderWarmup.kind_id(kind)] = again
+	var kinds: Array[Dictionary] = []
+	kinds.assign(last.values())
 	return kinds
 
 
@@ -40,13 +66,17 @@ static func unmakeable(kind: Dictionary) -> String:
 	return ""
 
 
-func held_set(under: Node, walked: Array[Dictionary]) -> String:
+func held_set(under: Node, walked: Array[Dictionary], walk: int) -> String:
 	root = under
+	walks = walk
 	warm = ShaderWarmup.new()
 	figures()
 	catalogues()
 	for kind: Dictionary in walked:
-		take(kind, WALK)
+		if unseen_too_long(kind, walk):
+			expired.append(ShaderWarmup.kind_id(kind))
+		else:
+			take(kind, WALK)
 	warm.free()
 	return document()
 
@@ -150,6 +180,8 @@ func take(kind: Dictionary, source: String) -> void:
 			dropped.append(line)
 		return
 	found[id] = {"m": str(kind["m"]), "f": int(kind["f"]), "p": int(kind["p"]), "i": bool(kind["i"]), "s": source}
+	if source == WALK:
+		found[id]["w"] = int(kind.get("w", walks))
 
 
 func needs() -> Dictionary:
@@ -179,8 +211,8 @@ func document() -> String:
 		ids.sort()
 		for id: String in ids:
 			lines.append("\t\t" + JSON.stringify(found[id], "", false))
-	return "{\n\t\"version\": %d,\n\t\"needs\": {\n%s\n\t},\n\t\"kinds\": [\n%s\n\t]\n}\n" % [VERSION, ",\n".join(need_lines),
-		",\n".join(lines)]
+	return "{\n\t\"version\": %d,\n\t\"walks\": %d,\n\t\"needs\": {\n%s\n\t},\n\t\"kinds\": [\n%s\n\t]\n}\n" % [VERSION, walks,
+		",\n".join(need_lines), ",\n".join(lines)]
 
 
 func counts() -> String:

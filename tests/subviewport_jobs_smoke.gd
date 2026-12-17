@@ -52,7 +52,6 @@ func warm_up_pass() -> void:
 	file.close()
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
-	warmup.record_path = folder + "/record.json"
 	warmup.stamp_path = folder + "/stamp.json"
 	warmup.ladder_path = folder + "/ladder.json"
 	warmup.materials_provider = WarmMaterials.of

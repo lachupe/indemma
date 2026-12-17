@@ -8,6 +8,20 @@ The track for shader compiling at start, in play and on Apply, and for the baked
 written so another session can take it over: start with `tools/status.py brief --topic="Shaders"`, then the ticket
 named in its Next. Loading models and rooms is a separate track ([loading](loading-track.md), ADR 0404).
 
+## Topic acceptance
+
+- A warm-cache start compiles no pipeline in play: the long-frame log counts 0 pipelines and 0 kinds drawn but not
+  held after the start (PERF.18).
+- The held set (`data/render/warm_kinds.json`) is generated from what the game can draw (ADR 0271): every spatial
+  shader file is held on the formats it is drawn on, and walk kinds no walk has seen for a while leave it.
+- Nothing from earlier play feeds the warm-up: no start reads or writes `user://warm_kinds.json`; a kind drawn but not
+  held is a log line and a count, never a per-machine patch.
+- The warm-up's scope follows the user's words: the Minimum preset warms the minimal set and keeps it; arch-class
+  machines compile the full pack (PERF.132, ADR 0410). A Graphics change that swaps shaders compiles them before they
+  show (PERF.133).
+- Unchanged: no main-thread pause from the warm-up; a start proven warm by its stamp does not hold the world (ADR 0242).
+- Forbidden: a recorded golden list of kinds copied by hand; a test that passes by raising a ratchet's ceiling.
+
 ## The user's words
 
 - 2026-12-16 (PERF.132): "We nee to find out which shaders are in use and pre-compile all of them. Considering

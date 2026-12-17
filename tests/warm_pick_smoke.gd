@@ -32,16 +32,14 @@ func ids(kinds: Array) -> Array[String]:
 
 func shipped_set() -> Dictionary:
 	var warmup := ShaderWarmup.new()
-	warmup.record_path = ""
 	warmup.read_kinds()
 	var taken: Array = warmup.take_twins()
 	warmup.free()
-	var none: Array[Dictionary] = []
-	return {"drawable": taken[0], "twins": taken[1], "record": none, "needs": ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)}
+	return {"drawable": taken[0], "twins": taken[1], "needs": ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)}
 
 
 func pick(shipped: Dictionary, settings: Dictionary, place: String, proven: bool, table: Variant = null) -> Array:
-	return ShaderWarmup.pick(shipped["drawable"], shipped["record"], shipped["twins"], true,
+	return ShaderWarmup.pick(shipped["drawable"], shipped["twins"], true,
 		shipped["needs"] if table == null else table, settings, place, proven)
 
 
@@ -53,11 +51,11 @@ func check_off_feature() -> void:
 	var table: Dictionary = {"res://test/water.gdshader": {"setting": {"key": "water", "off": ["plain"]}}}
 	for place: String in PLACES:
 		for proven: bool in [false, true]:
-			var off: Array = ShaderWarmup.pick(drawable, none, none, true, table, {"water": "plain"}, place, proven)
+			var off: Array = ShaderWarmup.pick(drawable, none, true, table, {"water": "plain"}, place, proven)
 			var picked: Array[String] = ids(off[0] + off[1])
 			check(not ShaderWarmup.kind_id(water) in picked and ShaderWarmup.kind_id(palette) in picked and int(off[3]) == 1,
 				"a kind whose feature is off is picked neither for the hold nor the tail (place '%s', proven %s)" % [place, proven])
-			var on: Array = ShaderWarmup.pick(drawable, none, none, true, table, {"water": "low"}, place, proven)
+			var on: Array = ShaderWarmup.pick(drawable, none, true, table, {"water": "low"}, place, proven)
 			check(ShaderWarmup.kind_id(water) in ids(on[0] + on[1]), "and with the feature on it is picked (place '%s')" % place)
 
 
@@ -98,7 +96,7 @@ func check_heavy_unproven(shipped: Dictionary) -> void:
 	var table: Dictionary = {"res://test/floor.gdshader": {"heavy": true}}
 	var drawable: Array[Dictionary] = [kind("res://test/floor.gdshader"), kind("res://test/palette.gdshader")]
 	var none: Array[Dictionary] = []
-	var proven: Array = ShaderWarmup.pick(drawable, none, none, true, table, {}, "", true)
+	var proven: Array = ShaderWarmup.pick(drawable, none, true, table, {}, "", true)
 	check(ids(proven[0]) == ids([drawable[1], drawable[0]]),
 		"on a proven adapter a heavy kind may be held, after the light ones")
 
@@ -135,8 +133,7 @@ func check_tail_order() -> void:
 
 
 func report(shipped: Dictionary) -> void:
-	var none: Array[Dictionary] = []
-	var before: Array = ShaderWarmup.held_and_later(shipped["drawable"], none, shipped["twins"], true)
+	var before: Array = ShaderWarmup.held_and_later(shipped["drawable"], shipped["twins"], true)
 	var settings: Dictionary = {}
 	for row: String in ["land_detail", "water", "sky_clouds", "land_light"]:
 		settings[row] = GraphicsSettings.PRESETS.get("minimum", {}).get(row, "")

@@ -31,10 +31,10 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `tools/found_gd/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd`, `ground_diff.gd`, `road_facts.gd`, `secret_ways.gd`, `ground_jobs.gd` | level 0's ground as data: the table, the base raster, the jobs and their take-up, the diff of a relayout |
 | `src/runtime/world/world_terrain.gd`, `ground_textures.gd`, `ground_discovery.gd` | the land node, its textures, and the incremental paths for discoveries and relayouts |
 | `src/shared/map/world_surface.gd`, `src/runtime/map/land_paint.gd` | the bake's outputs read on the loader thread (see "The bake's outputs at runtime") |
-| `src/runtime/render/shader_warmup.gd` | `ShaderWarmup`: the Forward+ and Mobile warm-up, its record of kinds and its stage of the start record |
+| `src/runtime/render/shader_warmup.gd` | `ShaderWarmup`: the Forward+ and Mobile warm-up, the count of kinds drawn but not held and its stage of the start record |
 | `src/runtime/render/shape_library.gd`, `src/runtime/rooms/prop_detail.gd` | shared prop meshes; which prop pieces cast shadows and how far they are drawn |
 | `src/runtime/render/renderer_choice.gd`, `src/runtime/render/render_path.gd` | the renderer chosen per adapter, the frame cap and render scale; which renderer runs and the sun's gain |
-| `data/render/warm_kinds.json` (`tools/warm_kinds.sh`), `user://warm_kinds.json` | the warm-up's held set, generated (ADR 0271), and the kinds this machine met |
+| `data/render/warm_kinds.json` (`tools/warm_kinds.sh`) | the warm-up's held set, generated (ADR 0271) |
 | `user://renderer.cfg` | the project-settings override: renderer, frame cap, scale, memory settings |
 | `tools/perf_probe.gd`, `crossing_probe.gd`, `reach_probe.gd`, `long_frames_probe.gd`, `batch_probe.gd`, `bake_probe.gd`, `pipeline_probe.gd`, `thread_bench.gd`, `export_bench.sh`, `export_runner.gd` | probes that print the numbers; none is a test |
 | `tools/room_fingerprint.gd`, `tools/batch_captures.sh`, `tools/capture_diff.py` | a room's whole build as text; batching on and off as captures, and their diff |
@@ -350,11 +350,12 @@ once; shaders ask `OUTPUT_IS_SRGB`, sky shaders the global uniform `linear_outpu
 
 - The pass shows each *kind* on a hidden stage. A kind is a material or shader on a surface format and primitive.
   The kinds are `data/render/warm_kinds.json`, written by `tools/warm_kinds.sh` from the figures, the catalogues and a
-  headless walk (ADR 0271), plus `user://warm_kinds.json`, the kinds this machine met (up to `RECORD_MOST` = 256; a
-  recorded kind that cannot be made is forgotten). Every spatial shader is a file, so every kind can be named. The pass waits for
+  headless walk (ADR 0271); a walk kind no walk has seen for 3 walks leaves. Nothing per machine is read or written:
+  a kind drawn but not held is one log line ("drawn but not held") and the `unheld_kinds` tally of the long-frame log
+  (PERF.126). Every spatial shader is a file, so every kind can be named. The pass waits for
   the worker threads to go idle, then shows the batch.
-- Only the shipped kinds hold the load (`held_and_later()`, ADR 0243); the twins, then the recorded kinds (newest
-  first), compile in the tail after the first view.
+- Only the shipped kinds hold the load (`held_and_later()`, ADR 0243); the twins compile in the tail after the first
+  view.
 - A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
   device, view settings, shader cache files, pipeline cache present). A start whose stamp matches (`warm_by()`) holds
   nothing: every kind goes to the tail and the world is built at once (ADR 0242). A tail that grows the shader cache

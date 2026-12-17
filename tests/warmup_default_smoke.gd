@@ -134,7 +134,6 @@ func stage() -> void:
 	StartLadder.watch({"adapter": facts["adapter"], "method": "mobile", "time": "t0"}, cfg, record)
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = ""
-	warmup.record_path = ""
 	warmup.ladder_path = record
 	warmup.sentinel_key = key
 	warmup.device_facts = facts
