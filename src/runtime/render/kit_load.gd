@@ -6,14 +6,158 @@ enum Mode { PLAY, OFFLINE }
 class Reader:
 	extends RefCounted
 
+	var _lock := Mutex.new()
+	var _urgent: Array[String] = []
+	var _later: Array[String] = []
+	var _known: Dictionary[String, bool] = {}
+	var _done: Dictionary[String, Resource] = {}
+	var _failed: Dictionary[String, bool] = {}
+	var _reading: String = ""
+	var _abandoned: bool = false
+	var _closed: bool = false
+	var _running: bool = false
+	var _thread: Thread
+
 	func ask(resolved: String) -> bool:
-		return ResourceLoader.load_threaded_request(resolved) == OK
+		_lock.lock()
+		var at: int = _later.find(resolved)
+		if at >= 0:
+			_later.remove_at(at)
+			_known.erase(resolved)
+		var taken: bool = _queue(resolved, _urgent)
+		_lock.unlock()
+		return taken and _run()
+
+	func ask_after(resolved: String) -> bool:
+		_lock.lock()
+		var taken: bool = not _closed
+		if not _known.has(resolved):
+			taken = _queue(resolved, _later)
+		_lock.unlock()
+		return taken and _run()
+
+	func hurry(resolved: String) -> void:
+		_lock.lock()
+		var at: int = _later.find(resolved)
+		if at >= 0:
+			_later.remove_at(at)
+			_urgent.append(resolved)
+		_lock.unlock()
 
 	func status(resolved: String) -> ResourceLoader.ThreadLoadStatus:
-		return ResourceLoader.load_threaded_get_status(resolved)
+		_lock.lock()
+		var answer: ResourceLoader.ThreadLoadStatus = ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+		if _done.has(resolved):
+			answer = ResourceLoader.THREAD_LOAD_LOADED
+		elif _failed.has(resolved):
+			answer = ResourceLoader.THREAD_LOAD_FAILED
+		elif _known.has(resolved):
+			answer = ResourceLoader.THREAD_LOAD_IN_PROGRESS
+		_lock.unlock()
+		return answer
 
 	func take(resolved: String) -> Resource:
-		return ResourceLoader.load_threaded_get(resolved)
+		_lock.lock()
+		var got: Resource = _done.get(resolved)
+		_done.erase(resolved)
+		_failed.erase(resolved)
+		_lock.unlock()
+		return got
+
+	func forget(keeping: Dictionary[String, bool] = {}) -> PackedStringArray:
+		_lock.lock()
+		var dropped := PackedStringArray()
+		for queue: Array[String] in [_urgent, _later]:
+			for resolved: String in queue.duplicate():
+				if not keeping.has(resolved):
+					queue.erase(resolved)
+					_known.erase(resolved)
+					dropped.append(resolved)
+		if not _reading.is_empty() and not keeping.has(_reading):
+			_abandoned = true
+			_known.erase(_reading)
+			dropped.append(_reading)
+		_lock.unlock()
+		return dropped
+
+	func stop() -> bool:
+		_lock.lock()
+		_closed = true
+		_lock.unlock()
+		forget()
+		_lock.lock()
+		_done.clear()
+		_failed.clear()
+		_lock.unlock()
+		return join()
+
+	func idle() -> bool:
+		_lock.lock()
+		var running: bool = _running
+		_lock.unlock()
+		return not running
+
+	func join() -> bool:
+		if not idle():
+			return false
+		if _thread != null:
+			_thread.wait_to_finish()
+			_thread = null
+		return true
+
+	func _queue(resolved: String, into: Array[String]) -> bool:
+		if _closed:
+			return false
+		_failed.erase(resolved)
+		if resolved == _reading:
+			_abandoned = false
+			_known[resolved] = true
+		elif not _done.has(resolved) and not _known.has(resolved):
+			into.append(resolved)
+			_known[resolved] = true
+		return true
+
+	func _run() -> bool:
+		_lock.lock()
+		var running: bool = _running
+		_running = true
+		_lock.unlock()
+		if running:
+			return true
+		if _thread != null:
+			_thread.wait_to_finish()
+		_thread = Workers.thread(_read_all)
+		if _thread.is_started():
+			return true
+		_thread = null
+		_lock.lock()
+		_running = false
+		_lock.unlock()
+		return false
+
+	func _read_all() -> void:
+		while true:
+			_lock.lock()
+			var from: Array[String] = _urgent if not _urgent.is_empty() else _later
+			if from.is_empty():
+				_running = false
+				_lock.unlock()
+				return
+			var resolved: String = from.pop_front()
+			_reading = resolved
+			_abandoned = false
+			_lock.unlock()
+			var got: Resource = ResourceLoader.load(resolved)
+			_lock.lock()
+			_reading = ""
+			if not _abandoned:
+				_known.erase(resolved)
+				if got != null:
+					_done[resolved] = got
+				else:
+					_failed[resolved] = true
+			_abandoned = false
+			_lock.unlock()
 
 const ENV: String = "INDEMMA_KIT_WARM"
 const RECORD: String = "res://data/render/model_stand_ins.json"
@@ -21,7 +165,6 @@ const STAND_IN: StringName = &"kit_stand_in"
 const SWAP: StringName = &"kit.swap"
 const HOLD_MSEC: int = 60000
 const SWEEP_MSEC: int = 500
-const SETTLE_USEC: int = 500
 
 const History := preload("res://src/runtime/render/model_history.gd")
 
@@ -33,6 +176,10 @@ class State:
 	var held: Dictionary[String, Resource] = {}
 	var wanted_msec: Dictionary[String, int] = {}
 	var failed: Dictionary[String, bool] = {}
+	var kept: Dictionary[String, bool] = {}
+	var urgent: Dictionary[String, bool] = {}
+	var ready: bool = false
+	var read_late: Dictionary[String, bool] = {}
 	var retried: Dictionary[String, bool] = {}
 	var rowless: Dictionary[String, bool] = {}
 	var late: Dictionary[String, Array] = {}
@@ -49,7 +196,7 @@ class State:
 	var hooked: bool = false
 	var misses: int = 0
 	var counts: Dictionary[String, float] = {"real": 0.0, "stand_ins": 0.0, "read": 0.0, "asked": 0.0,
-		"loaded": 0.0, "failed": 0.0, "retried": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0}
+		"loaded": 0.0, "failed": 0.0, "retried": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0, "after_ready": 0.0}
 
 static var _s: State = State.new()
 
@@ -73,7 +220,10 @@ static func ask(path: String) -> bool:
 		return false
 	var resolved: String = ModelTextures.resolve(path)
 	_s.wanted_msec[resolved] = Time.get_ticks_msec()
-	if _s.held.has(resolved) or _s.flight.has(resolved) or _s.failed.has(resolved) or _s.arrived.has(resolved):
+	if _s.flight.has(resolved):
+		_hurry(resolved)
+		return false
+	if _s.held.has(resolved) or _s.failed.has(resolved) or _s.arrived.has(resolved):
 		return false
 	if ResourceLoader.get_cached_ref(resolved) != null:
 		return false
@@ -82,9 +232,67 @@ static func ask(path: String) -> bool:
 		_s.counts["failed"] += 1
 		return false
 	_hook()
+	read_after_ready(resolved)
+	_s.flight[resolved] = Time.get_ticks_msec()
+	_s.urgent[resolved] = true
+	_s.counts["asked"] += 1
+	return true
+
+static func hurry(path: String) -> void:
+	if path.is_empty() or not playing():
+		return
+	var resolved: String = ModelTextures.resolve(path)
+	if _s.flight.has(resolved):
+		_hurry(resolved)
+
+static func _hurry(resolved: String) -> void:
+	if not _s.urgent.has(resolved):
+		_s.urgent[resolved] = true
+		reader.hurry(resolved)
+
+static func keep(path: String) -> bool:
+	if path.is_empty() or not playing():
+		return false
+	var resolved: String = ModelTextures.resolve(path)
+	_s.kept[resolved] = true
+	_s.wanted_msec[resolved] = Time.get_ticks_msec()
+	if _s.held.has(resolved) or _s.flight.has(resolved):
+		return true
+	var cached: Resource = ResourceLoader.get_cached_ref(resolved)
+	if cached != null:
+		_s.held[resolved] = cached
+		return true
+	if _s.failed.has(resolved):
+		return false
+	if not ResourceLoader.exists(resolved) or not reader.ask_after(resolved):
+		_s.failed[resolved] = true
+		_s.counts["failed"] += 1
+		return false
+	_hook()
 	_s.flight[resolved] = Time.get_ticks_msec()
 	_s.counts["asked"] += 1
 	return true
+
+static func kept_in() -> Vector2i:
+	var held: int = 0
+	for resolved: String in _s.kept:
+		if _s.held.has(resolved) or _s.failed.has(resolved):
+			held += 1
+	return Vector2i(held, _s.kept.size())
+
+static func models_ready() -> void:
+	_s.ready = true
+
+static func is_ready() -> bool:
+	return _s.ready
+
+static func read_after_ready(resolved: String) -> void:
+	if not _s.ready:
+		return
+	_s.counts["after_ready"] += 1
+	if not _s.read_late.has(resolved):
+		_s.read_late[resolved] = true
+		push_warning("KitLoad: %s is read after the Loading step ended: the models list misses it (ADR 0404)" % resolved)
 
 static func scene(path: String, label: StringName = &"kit.load") -> PackedScene:
 	if path.is_empty() or not ResourceLoader.exists(path):
@@ -240,29 +448,51 @@ static func _read_completed(now: int, until: int) -> void:
 				_arrive(resolved, null, now)
 	if now - _s.swept_msec >= SWEEP_MSEC and (until < 0 or Time.get_ticks_usec() < until):
 		_s.swept_msec = now
-		_sweep(now)
+		sweep(now)
 
 static func settle(deliver: bool = true) -> void:
-	while not _s.flight.is_empty():
-		_read_completed(Time.get_ticks_msec(), -1)
-		if not _s.flight.is_empty():
-			RenderingServer.force_sync()
-			OS.delay_usec(SETTLE_USEC)
 	if deliver:
+		_read_completed(Time.get_ticks_msec(), -1)
 		while not _s.arrived.is_empty():
 			_deliver(-1)
 		return
+	reader.forget(_s.kept)
+	for resolved: String in _s.flight.keys():
+		if not _s.kept.has(resolved):
+			_s.flight.erase(resolved)
+			_s.urgent.erase(resolved)
 	_s.arrived.clear()
 	_s.delivering = null
 	_s.next_read = 0
 	_s.next_call = 0
 	_s.late.clear()
 	_s.late_since.clear()
-	_s.held.clear()
+	for resolved: String in _s.held.keys():
+		if not _s.kept.has(resolved):
+			_s.held.erase(resolved)
 	_s.fitted.clear()
 
+static func close() -> bool:
+	var joined: bool = reader.stop()
+	_s.flight.clear()
+	_s.urgent.clear()
+	_s.kept.clear()
+	_s.ready = false
+	_s.held.clear()
+	_s.arrived.clear()
+	_s.late.clear()
+	_s.late_since.clear()
+	_s.next_call = 0
+	_s.delivering = null
+	return joined
+
+static func reading() -> bool:
+	return not reader.idle()
+
 static func release(path: String) -> void:
-	_s.held.erase(ModelTextures.resolve(path))
+	var resolved: String = ModelTextures.resolve(path)
+	if not _s.kept.has(resolved):
+		_s.held.erase(resolved)
 
 static func pending() -> int:
 	var count: int = 0
@@ -271,7 +501,7 @@ static func pending() -> int:
 	return count - _s.next_call
 
 static func in_flight() -> int:
-	return _s.flight.size()
+	return _s.urgent.size()
 
 static func play_stats() -> Dictionary:
 	var oldest: int = 0
@@ -286,6 +516,7 @@ static func counts() -> Dictionary[String, float]:
 	found["pending"] = pending()
 	found["in_flight"] = _s.flight.size()
 	found["held"] = _s.held.size()
+	found["kept"] = _s.kept.size()
 	return found
 
 static func open_scope() -> void:
@@ -439,11 +670,13 @@ static func _in_memory(resolved: String) -> Resource:
 
 static func _arrive(resolved: String, got: Resource, now: int) -> void:
 	_s.flight.erase(resolved)
+	_s.urgent.erase(resolved)
 	if got == null:
 		if not _s.retried.has(resolved):
 			_s.retried[resolved] = true
 			if reader.ask(resolved):
 				_s.flight[resolved] = now
+				_s.urgent[resolved] = true
 				_s.counts["retried"] += 1
 				return
 		_give_up(resolved)
@@ -485,9 +718,9 @@ static func _deliver(until: int) -> void:
 		_s.counts["late_ms"] += waited
 		_s.counts["late_worst_ms"] = maxf(_s.counts["late_worst_ms"], waited)
 
-static func _sweep(now: int) -> void:
+static func sweep(now: int) -> void:
 	for resolved: String in _s.held.keys():
-		if _s.late.has(resolved) or resolved in _s.arrived:
+		if _s.late.has(resolved) or resolved in _s.arrived or _s.kept.has(resolved):
 			continue
 		if now - int(_s.wanted_msec.get(resolved, 0)) > HOLD_MSEC:
 			_s.held.erase(resolved)

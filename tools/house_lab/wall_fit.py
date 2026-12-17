@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
-from tools.house_lab.parts import CORNER, FILL_BAYS, PARTS, folk_door_fits, q, surround_for
+from tools.house_lab.parts import CORNER, DEFAULT_FAMILY, KITS, PARTS, folk_door_fits, q, surround_for
 
 
 @dataclass(frozen=True)
@@ -64,20 +64,40 @@ def aperture(kind: str, centre, span, source: str) -> Aperture:
     return Aperture(kind, q(centre), q(span), source)
 
 
-def _reserve(run: str, length: Fraction, ends: tuple[bool, bool], apertures: list[Aperture]):
+@dataclass(frozen=True)
+class End:
+    kind: str
+    margin: Fraction
+
+    @property
+    def code(self) -> str:
+        return {"outside": "aperture_in_corner_post", "inside": "aperture_in_corner_post", "tee": "aperture_in_tee",
+                "cross": "aperture_in_cross"}.get(self.kind, "aperture_in_end")
+
+
+def end_of(value) -> End:
+    if isinstance(value, End):
+        return value
+    if isinstance(value, bool):
+        return End("outside", CORNER) if value else End("free", q(0))
+    return End(value, q(0) if value == "free" else CORNER)
+
+
+def _reserve(run: str, length: Fraction, ends: tuple[End, End], apertures: list[Aperture], family: str):
     placed: list[Segment] = []
     wrong: list[Diagnostic] = []
-    low = CORNER if ends[0] else q(0)
-    high = length - CORNER if ends[1] else length
+    low = ends[0].margin
+    high = length - ends[1].margin
     previous: Aperture | None = None
     for a in apertures:
-        part = surround_for(a.kind, a.span)
+        part = surround_for(a.kind, a.span, family)
         if a.start < 0 or a.end > length:
             wrong.append(Diagnostic("aperture_outside_run", run, a.start, a.end, a.kind,
                                     f"{a.source} reaches past the run [0, {float(length):g}]"))
         elif a.start < low or a.end > high:
-            wrong.append(Diagnostic("aperture_in_corner_post", run, a.start, a.end, a.kind,
-                                    f"{a.source} overlaps a corner post of {float(CORNER):g}; "
+            end = ends[0] if a.start < low else ends[1]
+            wrong.append(Diagnostic(end.code, run, a.start, a.end, a.kind,
+                                    f"{a.source} overlaps the {end.kind} end of {float(end.margin):g}; "
                                     f"clear span is [{float(low):g}, {float(high):g}]"))
         elif previous is not None and a.start < previous.end:
             wrong.append(Diagnostic("apertures_overlap", run, a.start, previous.end, a.kind,
@@ -85,7 +105,7 @@ def _reserve(run: str, length: Fraction, ends: tuple[bool, bool], apertures: lis
         elif part is None:
             wrong.append(Diagnostic("no_part_for_aperture", run, a.start, a.end, a.kind,
                                     f"no {a.kind} surround has a joining length of {float(a.span):g}"))
-        elif part.key == "door" and not folk_door_fits(part.opening):
+        elif a.kind == "door" and part.key == KITS[family].apertures["door"][0] and not folk_door_fits(part.opening):
             wrong.append(Diagnostic("door_outside_folk", run, a.start, a.end, part.key,
                                     "the door's clear opening is outside the folk's door sizes"))
         else:
@@ -94,17 +114,18 @@ def _reserve(run: str, length: Fraction, ends: tuple[bool, bool], apertures: lis
     return placed, wrong
 
 
-def _pack(start: Fraction, end: Fraction, from_end: bool, source: str) -> list[Segment]:
+def _pack(start: Fraction, end: Fraction, from_end: bool, source: str, family: str) -> list[Segment]:
     out: list[Segment] = []
     width = end - start
     order: list[tuple[str, Fraction]] = []
-    for key in FILL_BAYS:
+    bays = KITS[family].fill
+    for key in bays:
         bay = PARTS[key].length
         while width >= bay:
             order.append((key, bay))
             width -= bay
     if width > 0:
-        order.append(("plain_end", width))
+        order.append((KITS[family].end, width))
     if from_end:
         order.reverse()
     t = start
@@ -114,10 +135,12 @@ def _pack(start: Fraction, end: Fraction, from_end: bool, source: str) -> list[S
     return out
 
 
-def fit_run(run: str, length, apertures: list[Aperture], ends: tuple[bool, bool] = (True, True)) -> Fit:
+def fit_run(run: str, length, apertures: list[Aperture], ends=(True, True), family: str = DEFAULT_FAMILY) -> Fit:
     length = q(length)
+    if length <= 0:
+        return Fit(run, length, (), (Diagnostic("run_without_length", run, q(0), length, "run", "the run has no length"),))
     ordered = sorted(apertures, key=lambda a: (a.start, a.end, a.kind, a.source))
-    reserved, wrong = _reserve(run, length, ends, ordered)
+    reserved, wrong = _reserve(run, length, (end_of(ends[0]), end_of(ends[1])), ordered, family)
     if wrong:
         return Fit(run, length, (), tuple(wrong))
     segments: list[Segment] = []
@@ -134,7 +157,7 @@ def fit_run(run: str, length, apertures: list[Aperture], ends: tuple[bool, bool]
         from_end = last and not first
         if not first and not last:
             from_end = False
-        segments.extend(_pack(a, b, from_end, f"{run}/free{index}"))
+        segments.extend(_pack(a, b, from_end, f"{run}/free{index}", family))
     segments.extend(reserved)
     segments.sort(key=lambda s: s.start)
     return Fit(run, length, tuple(segments), ())

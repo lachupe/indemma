@@ -150,3 +150,5 @@ and what examining it says) and herblore info for herbs from the 2026-10-15 answ
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 7d965219f (2026-10-15) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+Audit 2026-12-17: still open: the figure part is covered by FEAT.58's Doll button, but FEAT.58 is open and examining an item is not built; `CharItems.show_others_equipment()` is still an empty stub.

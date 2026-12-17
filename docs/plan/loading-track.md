@@ -24,6 +24,9 @@ loading study (indemma-knowledge `studies/loading-1216/README.md`, ranked list `
    for constructed rooms cache. Does that make sense?"
 4. On the proposal (ADR 0404, this plan, the tickets below): "Sounds good, file tickets (see new methods), start first
    tickets".
+5. On the review of the first build: "I said, I want everything to be loaded before we actually let player in. May be
+   as expection we will let players in before without shaders, but models should be loaded, i think. So, this is a job
+   we do before playing starts." and "Skip the 4Gb, just make sure we always preload all models".
 
 ## What the study measured (test machine, one run each, machine loaded)
 
@@ -41,9 +44,12 @@ loading study (indemma-knowledge `studies/loading-1216/README.md`, ranked list `
 
 ## Topic acceptance
 
-- The models cache and the constructed-rooms cache are each sized at start between 4 and 8 GB from the free memory
-  (ADR 0404), by one owner (`MemoryBudget`); the start line names both sizes, and says when the machine is under the
-  ~14 GB requirement.
+- Every model the world can use is loaded in the Loading step before Play opens and kept for the session, with no size
+  limit (ADR 0404 as amended: "Skip the 4Gb, just make sure we always preload all models"); the step's line reports the
+  memory the game holds then. Shaders may finish after Play opens; models may not. A read after the step is counted
+  (KitLoad `after_ready`) and a normal tour has none.
+- The constructed-rooms cache is sized at start between 4 and 8 GB from the free memory (ADR 0404), by one owner
+  (`MemoryBudget`); the start line names it, and says when the machine is under the ~14 GB requirement.
 - After the Loading step and after any relocation, the start room and the arrival room show zero kit, wall or model
   stand-ins; Play opens only when the start room has none. The `released` count of KitLoad never names a model of the
   models cache.
@@ -71,6 +77,7 @@ loading study (indemma-knowledge `studies/loading-1216/README.md`, ranked list `
 | 5 | PERF.130 | `first wall` and `walls clear` on each leg of the perf tour |
 | 6 | FEAT.651 | Fornost_Tile.glb: shrink or retire (the user's choice) |
 | 7 | PERF.131 | The study's probes on the laptop, cold and warm |
+| 8 | FIX.1198 | Figures' rig reads off the pool's low lanes too (RigPool to KitLoad's reader) |
 
 1 and 2 are built together first (one branch). 5 gives the measurement 1 and 2 are judged by; until it lands the
 study's `walls.gd` measures. 3 removes the main-thread work and makes "a read, not a rebuild" true for models. 4 does
