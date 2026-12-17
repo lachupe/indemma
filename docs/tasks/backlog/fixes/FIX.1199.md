@@ -47,8 +47,16 @@ a look that is not there draws nothing (ADR 0297 "never a plain board", ADR 0327
 static piece_mesh(), shared by the cover. Forbids in facts.json face.cover.
 The four rooms (kept release world): 3029 north / 1930 south: course drystone_wall (5 blocks, 1.79 tall); 6859 east / 6852 west and
 106590 east / 106521 west: cave shell rooms, the shell's rock; 5617 west: the mannish kit wall cut to the window. Details: <storage>/ticket-analysis-1216/cover-1199.md.
+Depth (third review, T1): a kit cover lies in its own face's half of the doorway piece, z from -h to 0 in the window's frame (h the kit's
+doorway piece's half depth, CaveKit "gate": 0.70, orcish_hewn 1.05), its front on the piece's face toward its own room, its back on the
+side line or before the leaf another face hangs in that half (WayObject.cover_span()); a kit deeper than that span is pressed flatter in
+depth only (cut_to_window()), never stretched across. Both faces secret: the covers meet back to back on the side line; neither enters a
+room (at 5617 the cover now stands in 5617's half, behind 5616's curtain, z -0.70..-0.37). The first cut per (wall, window, span) is
+still made on the main thread (room builds hang ways on the main thread; no worker path fits in a few lines): follow-up ticket.
 Validation: tests/test_face_cover.py (synthetic drystone, hedge, shell, kit, leaf faces; set_walls refusals), tests/way_object_smoke.gd
-check_covers()/check_no_board(); test_edges_sides, test_way_sides_carried, test_leaf_seat updated.
+check_covers()/check_no_board()/check_kit_fronts() (depth within the own half, stop before a curtain, front coverage >= 95 %, fails
+where a pack is missing; elven, dwarven, mannish, orcish, orcish_hewn, cave)/check_both_secret(); test_edges_sides,
+test_way_sides_carried, test_leaf_seat updated.
 Next action: the landing package's bake (edges, side stage, ways); then pictures of the four rooms with Discovery on, and found.
 Blockers / unverified: needs a bake. Until then the shipped rows' old `of: "wall"` covers draw nothing (no slab, no block). Whether the
 side stage should lay the plain wall until found (reversing FIX.512/FIX.793 S3) is the coordinator's separate ticket, on pictures.

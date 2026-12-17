@@ -230,10 +230,11 @@ static func filling(row_in: Dictionary, f: String, open: bool, found: bool) -> S
 	var face_row: Dictionary = (row_in.get("faces", {}) as Dictionary).get(f, {})
 	if not open and bool(face_row.get("secret", false)) and not found and face_row.get("cover") is Dictionary:
 		return COVER
+	return LEAF if hangs_leaf(row_in, f) else NOTHING
+
+static func hangs_leaf(row_in: Dictionary, f: String) -> bool:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
-	if str(leaf.get("kind", "none")) in ["none", ""] or not WayRecords.shuts(row_in) or not seats(row_in).has(f):
-		return NOTHING
-	return LEAF
+	return not str(leaf.get("kind", "none")) in ["none", ""] and WayRecords.shuts(row_in) and seats(row_in).has(f)
 
 static func seats(row_in: Dictionary) -> Array[String]:
 	var out: Array[String] = []
@@ -263,7 +264,10 @@ static func seated_leaf(row_in: Dictionary, f: String = "") -> Dictionary:
 
 ## The leaf's own thickness: its model's (leaf.model.size, the seat's) where it names one, else a board's (LEAF_DEPTH).
 func leaf_thickness() -> float:
-	var model: Variant = seated_leaf(row, face).get("model")
+	return thickness_of(row, face)
+
+static func thickness_of(row_in: Dictionary, f: String) -> float:
+	var model: Variant = seated_leaf(row_in, f).get("model")
 	var size: Array = (model as Dictionary).get("size", []) if model is Dictionary and (model as Dictionary).get("size") is Array else []
 	return float(size[2]) if size.size() == 3 and float(size[2]) > 0.0 else LEAF_DEPTH
 
@@ -571,10 +575,13 @@ func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView
 	var mesh: Mesh = CaveKit.mesh("wall", family, str(cover.get("kit", "")))
 	if mesh != null and mesh.get_aabb().size.x < COVER_WHOLE * CaveKit.SEGMENT:
 		mesh = CaveKit.mesh("wall", family)
-	if mesh == null:
+	var gate: Mesh = CaveKit.mesh("gate", family, str(cover.get("kit", "")))
+	if mesh == null or gate == null:
 		return
-	var key: String = "cut:%s:%.3f:%.3f:%.3f" % [mesh.resource_path if not mesh.resource_path.is_empty() else str(mesh.get_instance_id()), size.x, size.y, size.z]
-	var cut: Mesh = ModelMeshes.keep(_made, key, cut_to_window.bind(mesh, size))
+	var span: Vector2 = cover_span(row, face, gate.get_aabb().size.z * 0.5)
+	var key: String = "cut:%s:%.3f:%.3f:%.3f:%.3f" % [mesh.resource_path if not mesh.resource_path.is_empty() else str(mesh.get_instance_id()), size.x, size.y,
+			span.x, span.y]
+	var cut: Mesh = ModelMeshes.keep(_made, key, cut_to_window.bind(mesh, Vector2(size.x, size.y), span))
 	if cut == null:
 		return
 	var piece := MeshInstance3D.new()
@@ -585,17 +592,32 @@ func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView
 		rng.seed = (str(row.get("key", "")) + ":face-cover").hash()
 		piece.material_override = view.shaded_material(mesh, 1 + rng.randi() % 3)
 	node.add_child(piece)
-	node.add_child(collider(size, Vector3(0.0, size.y * 0.5, size.z * 0.5)))
+	node.add_child(collider(Vector3(size.x, size.y, span.y - span.x), Vector3(0.0, size.y * 0.5, (span.x + span.y) * 0.5)))
 
-const WINDOW_PLANES: Array[Vector3i] = [Vector3i(0, -1, 0), Vector3i(0, 1, 0), Vector3i(1, -1, 0), Vector3i(1, 1, 0), Vector3i(2, -1, 0), Vector3i(2, 1, 0)]
+static func cover_span(row_in: Dictionary, f: String, half: float) -> Vector2:
+	var back: float = 0.0
+	for seat: String in seats(row_in):
+		if seat != f and hangs_leaf(row_in, seat):
+			var depth: float = float(((row_in["faces"][seat] as Dictionary).get("window", {}) as Dictionary).get("depth", 0.0))
+			back = minf(back, -(depth + thickness_of(row_in, seat)) * 0.5 - COVER_CLEAR)
+	return Vector2(minf(-half, back - COVER_THIN), back)
 
-static func cut_to_window(wall: Mesh, window: Vector3) -> ArrayMesh:
+const WINDOW_PLANES: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, -1), Vector2i(1, 1)]
+
+const COVER_CLEAR: float = 0.01
+
+const COVER_THIN: float = 0.04
+
+static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2) -> ArrayMesh:
 	var box: AABB = wall.get_aabb()
 	if box.size.x <= 0.01 or box.size.y <= 0.01:
 		return null
 	var across: int = ceili(window.x / box.size.x)
 	var up: int = ceili(window.y / box.size.y)
-	var limits: Array[float] = [-window.x * 0.5, window.x * 0.5, 0.0, window.y, 0.0, maxf(window.z, box.size.z)]
+	var limits: Array[float] = [-window.x * 0.5, window.x * 0.5, 0.0, window.y]
+	var press: float = minf(1.0, (span.y - span.x) / maxf(box.size.z, 0.001))
+	var lay := Basis.from_scale(Vector3(1.0, 1.0, press))
+	var turn := Basis.from_scale(Vector3(1.0, 1.0, 1.0 / press))
 	var result := ArrayMesh.new()
 	for surface: int in range(wall.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(wall, surface)
@@ -611,13 +633,14 @@ static func cut_to_window(wall: Mesh, window: Vector3) -> ArrayMesh:
 		for i: int in across:
 			for j: int in up:
 				var shift := Vector3(-across * box.size.x * 0.5 + (i + 0.5) * box.size.x - box.get_center().x, j * box.size.y - box.position.y,
-						-box.position.z)
+						span.x / press - box.position.z)
 				for t: int in range(0, order.size() - 2, 3):
 					var polygon: Array = []
 					for k: int in 3:
 						var at: int = order[t + k]
-						polygon.append([points[at] + shift, normals[at] if at < normals.size() else Vector3.BACK, uvs[at] if at < uvs.size() else Vector2.ZERO])
-					for plane: Vector3i in WINDOW_PLANES:
+						polygon.append([lay * (points[at] + shift), (turn * (normals[at] if at < normals.size() else Vector3.BACK)).normalized(),
+								uvs[at] if at < uvs.size() else Vector2.ZERO])
+					for plane: Vector2i in WINDOW_PLANES:
 						polygon = clipped(polygon, plane.x, plane.y, limits[plane.x * 2 + (1 if plane.y > 0 else 0)])
 						if polygon.size() < 3:
 							break

@@ -68,7 +68,7 @@ func run() -> void:
 							var box: AABB = bounds(way)
 							check(box.position.x <= -size.x * 0.5 + 0.01 and box.end.x >= size.x * 0.5 - 0.01 and box.position.y <= 0.01
 									and box.end.y >= size.y - 0.01, "%s: the cover fills the window (%s)" % [said, box])
-							check(box.position.z >= -0.01, "%s: the cover stands in the wall, not in the room (%s)" % [said, box])
+							check(in_own_half(box, doorway_half(face["cover"])), "%s: the cover lies in its own face's half of the doorway piece, in neither room (%s)" % [said, box])
 							check(within_window(box, size), "%s: the kit cover lies within the doorway's opening, over no jamb or lintel (%s)" % [said, box])
 					elif str(row["leaf"]["kind"]) == "none":
 						check(have == Vector2i.ZERO, "%s: no leaf, nothing" % said)
@@ -141,6 +141,7 @@ func run() -> void:
 	check_unstamped(rows)
 	check_covers()
 	check_kit_fronts()
+	check_both_secret()
 	check_no_board(rows)
 	check_looks()
 	check_creation_orders(rows["3:north|4:south"])
@@ -309,9 +310,17 @@ func check_looks() -> void:
 func within_window(box: AABB, window: Vector3) -> bool:
 	const TOLERANCE: float = 0.02
 	return box.position.x >= -window.x * 0.5 - TOLERANCE and box.end.x <= window.x * 0.5 + TOLERANCE and box.position.y >= -TOLERANCE \
-			and box.end.y <= window.y + TOLERANCE and box.position.z >= -TOLERANCE
+			and box.end.y <= window.y + TOLERANCE
 
-func front_coverage(mesh: Mesh, window: Vector3) -> float:
+func doorway_half(cover: Dictionary) -> float:
+	var gate: Mesh = CaveKit.mesh("gate", str(cover.get("family", "")), str(cover.get("kit", "")))
+	return gate.get_aabb().size.z * 0.5 if gate != null else 0.0
+
+func in_own_half(box: AABB, half: float) -> bool:
+	const TOLERANCE: float = 0.02
+	return half > 0.0 and box.position.z >= -half - TOLERANCE and box.end.z <= TOLERANCE
+
+func front_coverage(mesh: Mesh, window: Vector2) -> float:
 	var fronts: Array[PackedVector2Array] = []
 	for surface: int in range(mesh.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(mesh, surface)
@@ -334,16 +343,47 @@ func front_coverage(mesh: Mesh, window: Vector3) -> float:
 	return float(hit) / float(steps * steps)
 
 func check_kit_fronts() -> void:
-	var window := Vector3(2.7, 3.4, 0.6)
+	var window := Vector2(2.7, 3.4)
+	var open: Dictionary = WayFixture.row_between("41", 1, "42", {"kind": "none"}, true, window.x, window.y, 0.6)
+	var curtained: Dictionary = WayFixture.row_between("43", 1, "44", {"kind": "curtain", "material": "cloth", "hinge": "b"}, true, window.x, window.y, 0.6)
+	var leaf_face: float = -(0.6 + WayObject.thickness_of(curtained, "b")) * 0.5
 	var said: PackedStringArray = []
-	for kit: String in ["elven", "dwarven", "mannish", "orcish"]:
-		var wall: Mesh = CaveKit.mesh("wall", "worked", kit)
-		if wall == null or not WallKits.available("worked"):
+	for pair: Array in [["worked", "elven"], ["worked", "dwarven"], ["worked", "mannish"], ["worked", "orcish"], ["worked", "orcish_hewn"], ["natural", ""]]:
+		var name: String = "%s %s" % pair
+		var wall: Mesh = CaveKit.mesh("wall", str(pair[0]), str(pair[1]))
+		var half: float = doorway_half({"family": pair[0], "kit": pair[1]})
+		check(WallKits.available(str(pair[0])) and wall != null and half > 0.0, "the %s kit's wall and doorway piece are there to cut a cover from" % name)
+		if wall == null or half <= 0.0:
 			continue
-		var share: float = front_coverage(WayObject.cut_to_window(wall, window), window)
-		said.append("%s %.0f%%" % [kit, share * 100.0])
-		check(share >= 0.95, "a %s kit cover shows the wall's front to the face's own room over the whole opening: %.1f%%" % [kit, share * 100.0])
-	print("kit cover fronts: ", ", ".join(said))
+		for row: Dictionary in [open, curtained]:
+			var span: Vector2 = WayObject.cover_span(row, "a", half)
+			var cut: ArrayMesh = WayObject.cut_to_window(wall, window, span)
+			var box: AABB = cut.get_aabb() if cut != null else AABB()
+			var share: float = front_coverage(cut, window) if cut != null else 0.0
+			var behind: bool = row == curtained
+			said.append("%s%s z %.2f..%.2f %.0f%%" % [name, " behind a curtain" if behind else "", box.position.z, box.end.z, share * 100.0])
+			check(in_own_half(box, half), "a %s kit cover lies in its face's half of the doorway piece (%.2f deep), in neither room: %s" % [name, half, box])
+			check(not behind or box.end.z <= leaf_face + 0.001, "a %s kit cover stops before the other face's curtain at %.2f: %s" % [name, leaf_face, box])
+			check(share >= 0.95, "a %s kit cover shows the wall's front to the face's own room over the whole opening: %.1f%%" % [name, share * 100.0])
+	print("kit cover depths and fronts: ", ", ".join(said))
+
+func check_both_secret() -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	for leaf: String in ["none", "slab"]:
+		var row: Dictionary = WayFixture.row_between("51", 1, "52", {"kind": leaf, "material": "stone"}, true, 1.4, 2.4, 0.6, true)
+		var boxes: Array[AABB] = []
+		for f: String in ["a", "b"]:
+			var way: WayObject = WayObject.make(row, f)
+			holder.add_child(way)
+			way.draw_state(false, false)
+			check(way.shown == WayObject.COVER and not WayFixture.pieces(way, WayObject.COVER_NODE).is_empty(), "both faces secret (%s), face %s: its cover" % [leaf, f])
+			boxes.append(bounds(way))
+		var half: float = doorway_half(row["faces"]["a"]["cover"])
+		check(in_own_half(boxes[0], half) and in_own_half(boxes[1], half), "both faces secret (%s): each cover stays in its own half, in neither room: %s" % [leaf, boxes])
+		check(boxes[0].end.z <= -boxes[1].end.z + 0.001, "both faces secret (%s): the two covers meet back to back on the side line, never overlapping: a %s, b %s"
+				% [leaf, boxes[0], boxes[1]])
+	holder.free()
 
 func plain_boxes(node: Node) -> Array[String]:
 	var out: Array[String] = []
