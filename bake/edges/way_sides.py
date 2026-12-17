@@ -80,15 +80,6 @@ def secret_on(e, f):
     return bool(part(e, "discovery").get("secret_" + f, False))
 
 
-def cover_of(wear, door):
-    wall = {"of": "wall", "kit": str(wear.get("kit", "")), "look": str(wear.get("look", "")), "family": str(wear.get("family", "")),
-            "walls": str(wear.get("walls", ""))}
-    if wall["kit"] + wall["look"] + wall["walls"] + wall["family"]:
-        return wall
-    return {"of": "leaf", "leaf": str(door.get("leaf", "")), "look": str(door.get("look", "")), "family": str(door.get("family", "")),
-            "cover": str(door.get("cover", ""))}
-
-
 def hand_along(e, f):
     portal = part(e, "portal")
     front = part(portal, "hand_front")
@@ -109,7 +100,7 @@ def face_of(step, e, f, rid, door, size, scale):
     return {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False)),
             "far": far_of(e, f), "secret": secret,
             "window": {"at": [snapped(east), snapped(-south)], "width": kit_face.written(float(size[0]) * scale), "height": float(size[1])},
-            "cover": cover_of(part(e, "kit_" + f), door) if covered else None}
+            "covered": covered}
 
 
 def mume_door(step, faces):
@@ -268,7 +259,7 @@ def row(step, e):
         if rid and str(e.get("dir_" + f, "")) in SIDES:
             faces[f] = face_of(step, e, f, rid, door, size, scale)
     by["window"] = window_by(e, door, kind, opening)
-    by["cover"] = "KitFace.room_kit() of a secret face (edges.json.gz kit_a / kit_b), MapPresentation.secret_door() (discovery)"
+    by["cover"] = "MapPresentation.secret_door() (discovery) and the door's words (described); its look the side stage's (face.cover)"
     leaf = leaf_details(step, fitted(leaf_of(door, portal, size, scale, by, disagree), opening, door, e, by), door, e, by)
     frame = frame_of(e, portal, by, disagree)
     drawer, by_drawer = drawer_of(step, e, portal)
