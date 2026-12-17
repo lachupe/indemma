@@ -206,7 +206,7 @@ var _stamped: bool = false
 var stamp_stale: bool = false
 var shipped_path: String = SHIPPED
 var needs: Dictionary = {}
-var settings: Variant = null
+var features_on: PackedStringArray = []
 var shader_paths: Callable = WarmMaterials.shader_paths
 var dropped: int = 0
 var _heavy_made: Dictionary[String, bool] = {}
@@ -919,10 +919,9 @@ func begin(force: bool = false) -> void:
 	if known.is_empty():
 		read_kinds()
 	needs = read_needs(shipped_path)
-	if settings == null:
-		settings = live_settings(needs)
+	features_on = FeatureGroups.live_chosen()
 	_enter_pass()
-	var parts: Array = pick(drawn_kinds(), needs, settings)
+	var parts: Array = pick(drawn_kinds(), needs, features_on)
 	_queue = parts[0]
 	dropped = int(parts[1])
 	total = _queue.size()
@@ -964,8 +963,7 @@ func _begin_warm() -> void:
 	else:
 		stage = Stage.AWAIT_VIEW
 
-static func pick(drawable: Array[Dictionary], table: Dictionary, settings_in: Variant) -> Array:
-	var given: Dictionary = settings_in if settings_in is Dictionary else {}
+static func pick(drawable: Array[Dictionary], table: Dictionary, given: PackedStringArray) -> Array:
 	var wanted: Array[Dictionary] = []
 	for kind: Dictionary in drawable:
 		if feature_on(need_of(kind, table), given):
@@ -979,15 +977,18 @@ static func need_of(kind: Dictionary, table: Dictionary) -> Dictionary:
 static func is_heavy(need: Dictionary) -> bool:
 	return bool(need.get("heavy", false))
 
-static func feature_on(need: Dictionary, given: Dictionary) -> bool:
-	var setting: Variant = need.get("setting", {})
-	if not setting is Dictionary or str((setting as Dictionary).get("key", "")).is_empty():
-		return true
-	var word: String = str(given.get(str(setting["key"]), "")).to_lower()
-	for off: Variant in (setting as Dictionary).get("off", []):
-		if str(off).to_lower() == word:
-			return false
-	return true
+static func feature_on(need: Dictionary, given: PackedStringArray) -> bool:
+	var feature: String = str(need.get("feature", ""))
+	return feature.is_empty() or feature in given
+
+static func kinds_of_features(features: PackedStringArray, path: String = SHIPPED) -> Array[Dictionary]:
+	var table: Dictionary = read_needs(path)
+	var found: Array[Dictionary] = []
+	for kind: Dictionary in read_file(path):
+		var feature: String = str(need_of(kind, table).get("feature", ""))
+		if not feature.is_empty() and feature in features:
+			found.append(kind)
+	return found
 
 static func by_cost(queue: Array[Dictionary], table: Dictionary) -> Array[Dictionary]:
 	var light: Array[Dictionary] = []
@@ -1007,14 +1008,6 @@ static func read_needs(path: String) -> Dictionary:
 	if not parsed is Dictionary or not (parsed as Dictionary).get("needs") is Dictionary:
 		return {}
 	return (parsed as Dictionary)["needs"]
-
-static func live_settings(table: Dictionary) -> Dictionary:
-	var found: Dictionary = {}
-	for material: Variant in table:
-		var setting: Variant = (table[material] as Dictionary).get("setting", {}) if table[material] is Dictionary else {}
-		if setting is Dictionary and not str((setting as Dictionary).get("key", "")).is_empty():
-			found[str(setting["key"])] = GraphicsSettings.live(str(setting["key"]), "")
-	return found
 
 static func materials_of(queue: Array[Dictionary], table: Dictionary = {}) -> Array[String]:
 	var made: Array[String] = []
@@ -1579,11 +1572,10 @@ func unlisted(kicked: Array[String]) -> Array[String]:
 	var found: Array[String] = []
 	if not shader_paths.is_valid():
 		return found
-	var given: Dictionary = settings if settings is Dictionary else {}
 	for path: String in shader_paths.call():
 		var need: Dictionary = needs.get(path, {}) if needs.get(path) is Dictionary else {}
 		if not _materials.has(path) and not path in kicked and not _heavy_made.has(path) and not is_heavy(need) \
-				and feature_on(need, given):
+				and feature_on(need, features_on):
 			found.append(path)
 	return found
 

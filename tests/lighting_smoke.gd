@@ -723,7 +723,7 @@ func contact_profile(environment: Environment) -> Vector4:
 	return Vector4(environment.ssao_radius, environment.ssao_intensity, environment.ssao_power, environment.ssao_light_affect)
 
 func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	lighting.feature_warm.see(FeatureGroups.scope_groups("full"))
+	lighting.feature_warm.see(FeatureGroups.scope_groups("full") + FeatureGroups.choice_features())
 	GraphicsSettings.set_live_atmosphere("enhanced")
 	lighting.refresh_lighting()
 	lighting.enter(catalogue, overlay, "1", true)
@@ -772,8 +772,18 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	lighting.enter(catalogue, overlay, "4", true)
 	check(lighting.environment.fog_aerial_perspective == 0.0 and lighting.environment.fog_density > 0.0,
 		"underground keeps rock haze rules under enhanced atmosphere")
+	lighting.feature_warm.seen.erase(FeatureGroups.ATMOSPHERE_CLASSIC)
 	GraphicsSettings.set_live_atmosphere("classic")
 	lighting.refresh_lighting()
+	check(lighting.feature_warm.running() and lighting.atmosphere_enhanced and GraphicsSettings.live(GraphicsSettings.ATMOSPHERE_KEY, "") == "enhanced",
+		"PERF.133: a row's choice not compiled yet keeps the old look shown while FeatureWarm compiles it")
+	check(str(lighting.feature_notes().get("atmosphere", "")).begins_with("Compiling"),
+		"PERF.133: the Graphics dialog's row says it is compiling")
+	waited = 0
+	while lighting.feature_warm.running() and waited < 600:
+		await process_frame
+		waited += 1
+	check(not GraphicsSettings.held_words.has(GraphicsSettings.ATMOSPHERE_KEY), "PERF.133: once compiled the chosen look shows")
 	lighting.enter(catalogue, overlay, "1", true)
 	check(is_zero_approx(lighting.environment.ssao_light_affect), "classic clears enhanced contact shading")
 	check(not lighting.atmosphere_enhanced and lighting.environment.tonemap_mode == Environment.TONE_MAPPER_LINEAR

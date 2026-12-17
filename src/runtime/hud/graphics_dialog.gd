@@ -471,6 +471,8 @@ func picked(key: String, index: int) -> void:
 		"clouds":
 			GraphicsSettings.write_sky_clouds(str(value), path)
 			said.emit("Sky clouds: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
+			lighting_chosen.emit()
+			show_feature_notes()
 		"land_light":
 			GraphicsSettings.write_land_light(str(value), path)
 			said.emit("Terrain lighting: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
@@ -479,6 +481,8 @@ func picked(key: String, index: int) -> void:
 		"water":
 			GraphicsSettings.write_water(str(value), path)
 			said.emit("Water: %s" % pickers[key].get_item_text(index))
+			lighting_chosen.emit()
+			show_feature_notes()
 	refresh()
 
 func choose_preset(name: String) -> void:

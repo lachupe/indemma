@@ -149,7 +149,14 @@ static func forget_start_rows(path: String = CFG) -> void:
 	for row: String in LIGHTING_ROWS:
 		forget("light_" + row, path)
 
+static var held_words: Dictionary[String, String] = {}
+
+
 static func live(key: String, otherwise: Variant) -> Variant:
+	return held_words[key] if held_words.has(key) else chosen(key, otherwise)
+
+
+static func chosen(key: String, otherwise: Variant) -> Variant:
 	return ProjectSettings.get_setting("%s/%s" % [SECTION, key], otherwise)
 
 static func warm_up_in(path: String = CFG) -> String:
@@ -445,7 +452,7 @@ static func set_live_tree_kit(word: String) -> bool:
 static func effective_land_light() -> String:
 	return live_land_light()
 
-static func _apply_atmosphere(environment: Environment, enhanced: bool) -> void:
+static func apply_atmosphere(environment: Environment, enhanced: bool) -> void:
 	environment.glow_enabled = enhanced
 	environment.adjustment_enabled = enhanced
 	if not enhanced:
@@ -544,7 +551,7 @@ static func set_live_lighting(row: String, value: Variant) -> bool:
 
 static func apply_lighting(environment: Environment, values: Dictionary) -> float:
 	var enhanced: bool = values[ATMOSPHERE_KEY] == "enhanced"
-	_apply_atmosphere(environment, enhanced)
+	apply_atmosphere(environment, enhanced)
 	environment.ssr_enabled = values["ssr"]
 	environment.ssr_max_steps = ENHANCED_SSR_STEPS
 	environment.ssr_fade_in = ENHANCED_SSR_FADE_IN

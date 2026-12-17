@@ -294,6 +294,9 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
 - Every drawn shader kind whose feature is on compiles before the player enters, on every scope and preset;
   LET ME IN lets the player in early and the rest compile in the background
   ([ADR 0419](../adr/0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md)).
+- A Graphics row's choice (water, clouds, atmosphere) is a feature: the chosen one compiles at start on every scope,
+  another compiles on Apply while the old look stays shown
+  ([ADR 0420](../adr/0420-a-graphics-row-s-choice-is-a-feature-the-chosen-one-compiles-at-start.md)).
 
 Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-every-item-respects),
 [visual checks](../current/testing-and-tools.md#visual-checks),

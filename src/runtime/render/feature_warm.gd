@@ -58,7 +58,26 @@ func begin(groups: PackedStringArray, base: Environment) -> void:
 	eye.environment = FeatureGroups.with_groups(base, groups)
 	_view.add_child(eye)
 	eye.current = true
+	for kind: Dictionary in ShaderWarmup.kinds_of_features(groups):
+		var piece: MeshInstance3D = piece_of(kind)
+		if piece != null:
+			_view.add_child(piece)
 	set_process(true)
+
+
+static func piece_of(kind: Dictionary) -> MeshInstance3D:
+	var path: String = str(kind["m"])
+	var shader := load(path) as Shader if path.begins_with("res://") and ResourceLoader.exists(path) else null
+	var mesh: ArrayMesh = ShaderWarmup.make_mesh(int(kind["f"]), int(kind["p"]))
+	if shader == null or shader.get_mode() != Shader.MODE_SPATIAL or mesh == null:
+		return null
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	piece.material_override = material
+	piece.visible = false
+	return piece
 
 
 func _ready() -> void:
