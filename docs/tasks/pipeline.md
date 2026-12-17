@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 59 (120 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 58 (119 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -88,7 +88,7 @@ none
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
-## user (59) — waiting for the user's own check
+## user (58) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -148,4 +148,3 @@ none
 - [MAPEDIT.935](../../docs/tasks/backlog/mapedits/MAPEDIT.935.md) the rocks at the border of the river all along look like sides that b… (needs-verification, P2) — no branch — no note
 - [MAPEDIT.993](../../docs/tasks/backlog/mapedits/MAPEDIT.993.md) i think we need special models for this towers. there are a few aroun… (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1301](../../docs/tasks/backlog/mapedits/MAPEDIT.1301.md) we need a stone house model, smaller one, placed closer to the room b… (needs-verification, P2) — no branch — no note
-- [MAPEDIT.1302](../../docs/tasks/backlog/mapedits/MAPEDIT.1302.md) the fireplace to the north is BROKEN. we need a proper model and no f… (needs-verification, P2) — no branch — no note
