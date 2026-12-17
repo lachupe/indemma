@@ -1,19 +1,20 @@
 ---
 id: "FIX.1210"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "spool-1217 (fix/1210-spool-race-1217)"
+owner: "unassigned"
 verification: {"test": "tests/test_code_ran.py Spool green: a half-written spool line is not parsed and every line is joined once under forked writers"}
 topic_plan: "self"
 fast_check: "python3 -m pytest tests/test_code_ran.py -k Spool"
 deep_check: "coordinator resume of bake1217i reruns step 7s clean"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
-stage: "gate"
+landed: "2d07a3fd5890 2026-12-17"
+stage: "live"
 branch: "fix/1210-spool-race-1217"
-assignment: {"session": "f0ffa217-da62-406a-9669-09db27bf1a09", "machine": "archalpha", "started": "2026-12-17T04:52:59Z"}
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1210 — The code-ran spool is read while forked workers still write it: a half-written line fails the step

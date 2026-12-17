@@ -1,7 +1,7 @@
 ---
 id: "FIX.1174"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Inspect actual interior wall visibility outside, inside and back outside in space_shell_smoke"
 deep_check: "Check fading, reload and a second model-covered miniature with a visible street wall"
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-stage: "gate"
+landed: "48486dd6a13f 2026-12-17"
+stage: "live"
 branch: "fix/1174-miniature-walls"
-assignment: {"session": "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f", "machine": "archalpha", "started": "2026-12-16T19:22:00Z"}
+stage_note: "Coordinator \u00b7 scenario \u00b7 Interior walls appear on entry and remain available between rooms"
 ---
 
 # FIX.1174 — Hide miniature interior walls outside, reveal on entry and hide again on exit
