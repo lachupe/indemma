@@ -1,5 +1,6 @@
 ---
 name: indemma-fix-models
+disable-model-invocation: true
 description: >-
   The only edits allowed on a generated (Meshy or Tripo) model and how to make and check them: base plate, stray
   floaters, leftover parts, standing a house, recolour or repaint, off-screen review. Use before touching a GLB's

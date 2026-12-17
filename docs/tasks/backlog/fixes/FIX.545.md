@@ -162,3 +162,12 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 49bddaab8; fixed/closed by done ticket MAPEDIT.917; BUT stage_
 - the branch field was: fix/solo-batch-1@483b88626
+
+## State (2026-12-17, old-bugs batch 8)
+
+- Part 1 (the ring on the land sides only) is on main. The `ring` header of main's side_pieces.bin shows 1611:north and 1612:north
+  open as `shore`, 1714 and 1770 sides open as `waterfront`, and the east run 1607-1611 and 1622 standing (bake/side_pieces/city_ring.py
+  open_shore(), harbour()). The verifier's "white wall run and olive slab" at the shore is the street's own low elven
+  course and the corner's gap. Its owner is MAPEDIT.915 (open).
+- Part 2 (a white elven town-wall set) is still open. It has no row in docs/model-requests.md and no owner. It needs a model request and the user's
+  yes on the spend. Until then the Grey Havens ring is `stone` (Town_Wall_Stone_Module). The ticket stays open for part 2 only.
