@@ -60,6 +60,9 @@ var line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 ## The seconds since the start.
 var clock := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var details_button := Button.new()
+var let_in_button := Button.new()
+var let_in_offered: Callable
+var let_in: Callable
 ## The Details window (L3): the steps, and why the running one takes a while.
 var details := PanelContainer.new()
 ## The Details window's size while open: the largest its contents have asked for since it opened (place()).
@@ -107,10 +110,16 @@ func _init() -> void:
 	HudStyle.bare_button(details_button, "Details", HudStyle.SMALL_SIZE)
 	details_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	details_button.pressed.connect(toggle_details)
+	HudStyle.bare_button(let_in_button, "Let me in", HudStyle.SMALL_SIZE)
+	let_in_button.name = "LetMeIn"
+	let_in_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	let_in_button.tooltip_text = "Play now. Shaders keep compiling in the background, so the first sights may stutter."
+	let_in_button.visible = false
+	let_in_button.pressed.connect(press_let_in)
 	for part: Control in [title, line, clock]:
 		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		(part as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	for part: Control in [title, bar, line, clock, details_button]:
+	for part: Control in [title, bar, line, clock, let_in_button, details_button]:
 		row.add_child(part)
 	build_details()
 
@@ -218,6 +227,11 @@ func process_frame_work(delta: float) -> void:
 	if visible and ticked:
 		refresh()
 
+func press_let_in() -> void:
+	if let_in.is_valid():
+		let_in.call()
+	refresh()
+
 ## Opens or closes the Details window.
 func toggle_details() -> void:
 	details.visible = not details.visible
@@ -275,6 +289,7 @@ func refresh() -> void:
 		why.text = str(lead["why"])
 		why.visible = not why.text.is_empty()
 	line.tooltip_text = line.text
+	let_in_button.visible = not settled and let_in_offered.is_valid() and bool(let_in_offered.call())
 	for step: Dictionary in shot["stages"]:
 		var parts: Dictionary = rows.get(str(step["id"]), {})
 		if parts.is_empty():

@@ -74,3 +74,5 @@ pass equals the one-by-one pass on made-up land, also checked; the mouths and th
 only on the base's known reds (elven_roof_smoke, test_way_sides_carried). Before: release stage 1, 374 s at 1.3 cores. After: still
 to measure. The replay (the perf77 kit's replays.sh in the storage scratch: base-cold br-cold br-check base-warm br-warm) waits for a time with no package
 running; it gives the before/after and the byte check against the base.
+
+2026-12-17 audit: still open; slice 1 landed (pool passes, 70ab52c961 and others) but the after-timing and the halving of the stage wall time were never measured (ticket: "After: still to measure").

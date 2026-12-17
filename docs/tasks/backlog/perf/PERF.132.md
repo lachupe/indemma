@@ -1,12 +1,20 @@
 ---
 id: "PERF.132"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A cold start shows Let me in on the loading panel; pressed, the world opens; switching SSAO on in play shows the compiling note and no long frame; SDFGI says after a restart"}
+topic_plan: "self"
+fast_check: "tests/graphics_settings_smoke.gd tests/lighting_smoke.gd tests/shader_warmup_smoke.gd"
+deep_check: "tools/feature_probe.gd --at=feature_warm on the GPU"
+implementers: ["2eb98d2d-f630-56c4-9051-db246642b678"]
+landed: "1f651931b0e5 2026-12-17"
+stage: "live"
+branch: "perf/132-let-me-in"
+stage_note: "Coordinator \u00b7 scenario \u00b7 A cold start shows Let me in on the loading panel; pressed, the world opens; switching SSAO on in play shows the compiling note and no long frame; SDFGI says after a restart"
 ---
 
 # PERF.132 — Shaders compiled for every graphics feature the player has on, and again on Apply; a LET ME IN button while they compile
@@ -44,6 +52,9 @@ Outcome:
    go to the tail (as on a stamped warm start, ADR 0242) and the player may see stutters until it finishes.
    Decided by Opus 2026-12-16: yes, as the user proposed; it is the same path a warm start already takes.
 
+Boundary (review 2026-12-16, finding 3): outcome 2 and 3 cover the engine's lighting features only (SSAO, SSR,
+SSIL, SDFGI); the rows that swap shaders (water, clouds, atmosphere, land detail) are PERF.133. Acceptance's "any
+Graphics row" reads: any lighting row.
 Excluded: the kinds the warm-up misses (PERF.18 owns those: the generated held set, ADR 0271), the shader baker
 (on in every export preset; PERF.39 measures it).
 
@@ -59,7 +70,8 @@ graphics settings; the features of a scope come from `GraphicsSettings`, no seco
 - A table in this ticket: each Graphics row, pipelines compiled when switched on in play, before and after.
 - A `minimum` or `laptop` cold start: only its scope's features compiled (no ultra features), and the scope kept on
   later starts.
-- A `balanced` or `full` cold start: the full pack compiled; switching any Graphics row in play compiles nothing.
+- A `balanced` or `full` cold start: the full pack compiled; switching any lighting row in play compiles nothing
+  (SDFGI: at the next start). The shader-swapping rows: PERF.133.
 - Switching SSAO, SSR, SSIL or SDFGI on in play: no Surface or Draw compile after Apply closes; the dialog shows its
   compiling note meanwhile.
 - MSAA and shadow precision rows marked "applies after restart" if the probe shows they compile everything.
@@ -81,13 +93,70 @@ Specialization (background, harmless), Canvas (2D, no precompilation). The shade
 Other games: most hold a "Compiling shaders" screen; some (Horizon Zero Dawn) compile in the menu and let the player
 skip, with stutters after. Unreal skips the draw until the pipeline is ready; Godot waits instead.
 
+### Probe 2026-12-16: what each feature compiles (outcome 1)
+
+`tools/feature_probe.gd` (one Godot a feature, empty caches, the test machine: RTX 3060 Ti, Forward+; one box per warm
+material of `WarmMaterials.all()`, a sun and an omni light with shadows). Logs: `<storage>/tmp/feature-probe-1216/`.
+Switched on in play, after the scene's 131 base pipelines were through:
+
+| Feature | Surface | Draw | Longest frame | Note |
+|---|---|---|---|---|
+| SSAO | 30 | 0 | 8.1 s | the normal-roughness group: one of SSAO, SSR, SSIL compiles it for all three |
+| SSR | 30 | 0 | 8.6 s | same group |
+| SSIL | 30 | 0 | 9.9 s | same group |
+| SDFGI | 90 | 0 | 24.2 s | the group's 30 and 60 of its own |
+| TAA | 50 | 0 | 30.1 s | motion vectors; the game has no TAA row |
+| FSR2 | 50 | 0 | 29.8 s | motion vectors; the game has no FSR2 row |
+| MSAA 2x / 4x | 0 | 77 | 0.1 s | Draw compiles, also with MSAA on from the start: the viewport's MSAA is never precompiled (the engine follows the project setting); the game sets no MSAA |
+| glow, volumetric fog, FXAA, debanding, 16-bit shadow atlas, shadows off | 0 | 0 | under 0.1 s | free |
+
+Switching a feature off and on again compiles nothing; meshes made after it compile it with the rest (0 more).
+On from the start, the same scene's cold compile: none 131 pipelines (31.8 s), SSAO 161 (37.1 s), SDFGI 221 (54.7 s),
+TAA 181 (37.4 s). So the scopes, by the game's rows (Lighting: ssao, ssr, ssil, sdfgi):
+- minimum: the features its settings have on (none of the four);
+- laptop: the normal-roughness group (+30 pipelines here, about +20 %), no SDFGI;
+- full: the group and SDFGI (+90, about +70 %).
+The rows that swap shaders (water, clouds, atmosphere, land) are kinds, not features: their scope is the same split
+over `warm_kinds.json`'s setting-tagged kinds (PERF.18's water tags).
+
+### Design from the probes (Opus, 2026-12-16)
+
+- A side view whose camera has a feature in its own environment registers that feature: a main view switching it on
+  afterwards compiles nothing (SSAO 2.6 ms, SDFGI 34 ms against 8.1 s and 24.2 s). So the warm-up's own view carries
+  the scope's features (`ShaderWarmup.feature_groups`, from `StartupWatch.warm_groups()`: the scope's groups and the
+  ones the current lighting has on, Forward+ only).
+- In play (outcome 3), `FeatureWarm` makes a blind side view (cull mask 0) with the new feature: the engine queues the
+  existing surfaces' pipelines on the worker threads without a long frame, and `CompileWait` waits for them; the main
+  view keeps the feature off meanwhile (`MapLighting.refresh_lighting()`: everything else applies at once), then it
+  switches on. GPU run: SSAO 36 s in the background, worst frame 27.5 ms, then on in 9 ms. The wait is longer than the
+  compile (CompileWait's settle): tuning left.
+- SDFGI cannot be done so: its own compute pipelines compile at its first frame (13.5 s in FeatureWarm's view). So
+  SDFGI switched on in play says "takes effect after a restart" and the next start's warm-up compiles it under the
+  loading panel (`FeatureWarm.AT_START_ONLY`).
+- Scope: `GraphicsSettings.warm_scope()` stores `warm_scope` at the first start from that start's preset (minimum,
+  laptop; balanced and full give full; custom by its lighting rows) and keeps it.
+- The game has no MSAA, TAA or FSR2 row, so no "applies after restart" row is needed for them now.
+
+### Review findings fixed (2026-12-16)
+
+The independent review (records branch review/perf-132-1216, HOLD) and what changed:
+1. LET ME IN in the first view's hold now opens it at once: HOLD and its marker go straight to OPEN, Hold.HIDDEN's
+   steps end at the next frame; test: a held cold view opens within a few frames.
+2. The Graphics dialog's lighting rows say "Compiling shaders · N s; switches on when ready" (a 1 s timer) or
+   "Switches on after a restart" for SDFGI, besides the flash (`MapLighting.feature_notes()`). N is seconds: the
+   engine does not report how many pipelines are done.
+3. Boundary written above; PERF.133 filed.
+4. `let_in()` finishes the set's CompileWait.
+5. Pieces on the stage carry their kind; `let_in()` puts them in the tail too; test: no kind dropped.
+6. lighting_smoke's check now requires the FeatureWarm path on Forward+ and the dialog's note.
+
 ## Handoff / resume
 
 Updated: 2026-12-16 CET
-Commit: ticket only
-Implemented: nothing yet
-Validation: none
-Next action: the probe (outcome 1)
+Commit: perf/132-let-me-in
+Implemented: outcomes 1-4 on perf/132-let-me-in (probe, scopes, FeatureWarm on Apply, SDFGI after restart, LET ME IN)
+Validation: shader_warmup_smoke 92, graphics_settings_smoke 626, lighting_smoke 362 checks green; GPU probe runs in <storage>/tmp/feature-probe-1216/
+Next action: quick gate, hand over; then a picture of the loading panel's button and a cold-start time per preset (acceptance)
 Blockers / unverified: none
 
 ### Review 2026-12-16 (claude-opus, independent; branch @ 2e57a46dab): HOLD
