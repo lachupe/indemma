@@ -1637,6 +1637,9 @@ def _murals(b: Builder, doc: dict) -> None:
         b.add(piece["key"], piece["part"], "box", "art", "art", piece["source"], piece["centre"], piece["size"], piece["yaw"],
               storey=piece["storey"], material=piece["material"])
         b.placements[-1]["colour"] = piece["colour"]
+        if piece["picture"]:
+            b.placements[-1]["picture"] = piece["picture"]
+            b.placements[-1]["facing"] = piece["facing"]
     doc["murals"] = rows
     doc["plain_bays"] = plain
     doc["diagnostics"] = wrong

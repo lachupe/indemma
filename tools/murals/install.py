@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Installs the FEAT.17 wall art (the murals of 2026-10-17) into the game: each picture of the picture library a
-JPEG under assets/murals/ in its shape's proportions (wall, plaque and dome 768 px square; tall 2:3, frieze 3:1, centre 4:3, cut
+JPEG under assets/murals/ in its shape's proportions (wall, plaque and dome 768 px square; tall 2:3, frieze 3:1, centre 3:2, cut
 to that from the middle of the picture), each wall picture a flat panel scene beside it (a QuadMesh with the picture, its
 front at +Z) entered in data/props/imported_pieces.json as `mural_<name>`, so the `mural` kind (data/props/rules.json)
 draws it as any pack piece is drawn, through the room's palette; the dome pictures are textures only (the ceilings of
 data/props/murals.json); the Meshy relief and statue models are copied under assets/murals/models/, their textures scaled to 1024 px.
 
-    tools/murals/install.py            (from the repository's root; re-running rewrites the same files)
+    tools/murals/install.py [NAME ...]   (from the repository's root; re-running rewrites the same files; NAMEs only those)
 
 The pictures live outside git (IMAGES_STORE, storage/images beside the main checkout); a framed one is taken from
 CROPS, the copy with its white frame cut off (storage/feat17-murals-2026-10-17/textures/).
@@ -81,6 +81,9 @@ ART = {
     "east-temple-sun-dome": ("evil/murals/east-temple-dome-sun", "dome", "the Domed Chamber's low dome of a sun with rays and two ribbons (103161)"),
     "east-temple-louver-dome": ("evil/murals/east-temple-dome-louver", "dome", "the main hall's smoke-dark dome with its louver (119746)"),
     "east-temple-entrance-dome": ("evil/murals/east-temple-dome-entrance", "dome", "the Entrance Hall's great dome (5704)"),
+    "dw-tall-durin-portrait": ("dwarven/murals/dw-tall-durin-portrait", "tall", "an oil portrait of Durin the Deathless crowned with seven stars (102661)"),
+    "dw-frieze-defaced-fresco": ("dwarven/murals/dw-frieze-defaced-fresco", "frieze", "a faded dwarven fresco band of smiths, miners, a king and a feast, gouged by orcs"),
+    "dw-centre-golden-pictures": ("dwarven/murals/dw-centre-golden-pictures", "centre", "a gold-leaf painting of a dwarven king's life on dark stone"),
 }
 SHAPES = {
     "wall": {"size": (2.6, 2.6), "centre": 1.75, "pixels": (SIZE, SIZE)},
@@ -88,7 +91,7 @@ SHAPES = {
     "dome": {"pixels": (SIZE, SIZE)},
     "tall": {"size": (1.8, 2.7), "centre": 1.75, "pixels": (640, 960)},
     "frieze": {"size": (4.5, 1.5), "centre": 2.3, "pixels": (1152, 384)},
-    "centre": {"size": (3.2, 2.4), "centre": 1.75, "pixels": (1024, 768)},
+    "centre": {"size": (3.6, 2.4), "centre": 1.75, "pixels": (1152, 768)},
 }
 MODELS = {
     "aule_fathers_relief": ("feat17-aule-fathers-relief", "a relief panel of Aule shaping the Seven Fathers (37527, R2; Meshy latest, 30 credits)"),
@@ -188,11 +191,16 @@ def shrink_glb(source, target, size=1024):
         file.write(struct.pack("<II", len(out), 0x004E4942) + bytes(out))
 
 
-def main():
+def main(names):
+    unknown = sorted(set(names) - set(ART))
+    if unknown:
+        sys.exit("install.py: no ART row for %s" % ", ".join(unknown))
     os.makedirs(os.path.join(OUT, "models"), exist_ok=True)
     pieces_doc = json.load(open(PIECES))
     pieces = pieces_doc["pieces"]
     for name, (ident, shape, what) in ART.items():
+        if names and name not in names:
+            continue
         image = fitted(Image.open(source_of(ident)).convert("RGB"), SHAPES[shape]["pixels"])
         image.save(os.path.join(OUT, name + ".jpg"), quality=88)
         if shape == "dome":
@@ -205,6 +213,8 @@ def main():
                                    "height": round(centre + height / 2, 3), "kit": KIT, "what": what,
                                    "picture": ident}
     for name, (job, what) in MODELS.items():
+        if names:
+            break
         source = os.path.join(MESHY, job, "model.glb")
         target = os.path.join(OUT, "models", name + ".glb")
         shrink_glb(source, target)
@@ -219,4 +229,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

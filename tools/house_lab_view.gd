@@ -8,6 +8,12 @@ const VIEWS: Dictionary[String, Array] = {
 	"corner": [225.0, 0.18], "underside": [200.0, -0.9], "section": [0.0, 0.12],
 }
 
+const MURAL_FOV: float = 60.0
+const MURAL_ROOM: float = 1.4
+const MURAL_NEAREST: float = 3.0
+const MURAL_FOOT: float = 0.7
+const EYE: float = 1.7
+
 var stage: Node3D
 var house: Node3D
 var clean: bool = false
@@ -60,6 +66,9 @@ func run() -> void:
 		if name == "through":
 			await through(doc, file)
 			continue
+		if name == "murals":
+			await murals(doc, file)
+			continue
 		var view: Array = VIEWS[name]
 		await shoot(bounds, float(view[0]), float(view[1]), file)
 	quit(0)
@@ -105,6 +114,37 @@ func run_town(out: String, names: PackedStringArray, factor: float) -> void:
 		var file: String = "%s/town-%s-%s.png" % [out, name, mode]
 		await shoot(bounds, float(view[0]), float(view[1]), file)
 	quit(0)
+
+
+func murals(doc: Dictionary, file: String) -> void:
+	var seen: Dictionary = {}
+	for entry: Variant in doc["placements"] as Array:
+		var p: Dictionary = entry as Dictionary
+		var picture: String = str(p.get("picture", ""))
+		if picture == "" or seen.has(picture):
+			continue
+		seen[picture] = true
+		var at: Vector3 = house.transform * Draw.vec(p["origin"])
+		var size: Vector3 = Draw.vec(p["size"])
+		var yaw: float = deg_to_rad(float(p["yaw"]))
+		var front := Vector3(sin(yaw), 0.0, cos(yaw)) * signf(float(p.get("facing", 1.0)))
+		var camera := Camera3D.new()
+		camera.fov = MURAL_FOV
+		stage.add_child(camera)
+		var away: float = maxf(MURAL_NEAREST, maxf(size.x, size.y * 16.0 / 9.0) * MURAL_ROOM / (2.0 * tan(deg_to_rad(MURAL_FOV / 2.0))))
+		var floor_y: float = at.y - size.y / 2.0 - MURAL_FOOT
+		camera.position = at + front * away
+		camera.position.y = floor_y + EYE
+		camera.look_at(at, Vector3.UP)
+		camera.current = true
+		for _frame: int in range(8):
+			await process_frame
+		await RenderingServer.frame_post_draw
+		var name: String = file.replace(".png", "-%s.png" % picture)
+		root.get_texture().get_image().save_png(name)
+		print("wrote " + name)
+		camera.queue_free()
+		await process_frame
 
 
 func through(doc: Dictionary, file: String) -> void:

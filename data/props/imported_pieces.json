@@ -12473,6 +12473,33 @@
 			"kit": "visuals-batch2",
 			"item": 3,
 			"what": "a sturdy two-tier iron-bolted oak barracks bunk bed with front wooden ladder, straw mattresses, olive and russet wool blankets, and linen pillows"
+		},
+		"mural_dw-tall-durin-portrait": {
+			"path": "res://assets/murals/dw-tall-durin-portrait.tscn",
+			"width": 1.8,
+			"depth": 0.08,
+			"height": 3.1,
+			"kit": "feat17-murals",
+			"what": "an oil portrait of Durin the Deathless crowned with seven stars (102661)",
+			"picture": "dwarven/murals/dw-tall-durin-portrait"
+		},
+		"mural_dw-frieze-defaced-fresco": {
+			"path": "res://assets/murals/dw-frieze-defaced-fresco.tscn",
+			"width": 4.5,
+			"depth": 0.08,
+			"height": 3.05,
+			"kit": "feat17-murals",
+			"what": "a faded dwarven fresco band of smiths, miners, a king and a feast, gouged by orcs",
+			"picture": "dwarven/murals/dw-frieze-defaced-fresco"
+		},
+		"mural_dw-centre-golden-pictures": {
+			"path": "res://assets/murals/dw-centre-golden-pictures.tscn",
+			"width": 3.6,
+			"depth": 0.08,
+			"height": 2.95,
+			"kit": "feat17-murals",
+			"what": "a gold-leaf painting of a dwarven king's life on dark stone",
+			"picture": "dwarven/murals/dw-centre-golden-pictures"
 		}
 	}
 }

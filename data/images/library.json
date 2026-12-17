@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1068,
+ "count": 1071,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -4326,6 +4326,63 @@
    "credits": 9,
    "kept_at": [
     "/tmp/tmpac5o581j/0.png"
+   ]
+  },
+  {
+   "id": "dwarven/murals/dw-centre-golden-pictures",
+   "file": "dw-centre-golden-pictures.png",
+   "sha256": "c80b90a44eb56bd1417a63bf2b129f176d80d86af15176ad8f43bc18975b069d",
+   "made": "2026-12-17",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A dwarven wall painting in gold leaf and glittering gold paint on dark polished stone, sparkling where the light falls, of scenes of a dwarven king's life laid out in gold: a crowning, a feast in a pillared hall, a host marching out through great gates, set between ornamental gold bands of knotwork and gem shapes. Landscape picture, 1536x1024, composed as one large centrepiece with the main subject in the middle; keep everything important away from the left and right edges, which are trimmed to 4:3. Stylised, richly detailed, hand-painted game art with visible painterly brushwork; not photorealistic, not low-poly, not faceted, not 3D-rendered. Seen straight on, flat, evenly lit, no perspective of a room, no cast shadows. The artwork fills the whole picture edge to edge: no outer frame, no border, no wall or room around it, no hanging, no nails. No letters, no runes, no writing, no words, no signature, no watermark.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "mume3d-knowledge-murals1217/generations/image-batches/2026-12-17-murals-inbox/dw-centre-golden-pictures.png"
+   ]
+  },
+  {
+   "id": "dwarven/murals/dw-frieze-defaced-fresco",
+   "file": "dw-frieze-defaced-fresco.png",
+   "sha256": "a8d19ad37cdba20d1eb04b27f8277096fdbd87f81dc3c2e67628d5b54addb657",
+   "made": "2026-12-17",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "An old dwarven wall painting on stone plaster, faded and blurred with age, ochre, slate blue and dull gold, much of it scratched, gouged and smeared by orcs, of a long row of painted scenes of dwarven life: smiths, miners, a king on his throne, a feast. Landscape picture, 1536x1024, holding one long horizontal frieze band three times as wide as it is high: the whole scene lies inside the middle third of the picture's height and runs its full width; the top third and the bottom third are only plain continuation of the band's own background, with nothing in them. Stylised, richly detailed, hand-painted game art with visible painterly brushwork; not photorealistic, not low-poly, not faceted, not 3D-rendered. Seen straight on, flat, evenly lit, no perspective of a room, no cast shadows. The artwork fills the whole picture edge to edge: no outer frame, no border, no wall or room around it, no hanging, no nails. No letters, no runes, no writing, no words, no signature, no watermark.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "mume3d-knowledge-murals1217/generations/image-batches/2026-12-17-murals-inbox/dw-frieze-defaced-fresco.png"
+   ]
+  },
+  {
+   "id": "dwarven/murals/dw-tall-durin-portrait",
+   "file": "dw-tall-durin-portrait.png",
+   "sha256": "93357123cd78ef8220d2a1690ef31a5640b36270e753d5bbac045cf05e479597",
+   "made": "2026-12-17",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A dwarven oil painting on canvas in deep earthy colours, umber, iron grey, forge orange and gold, sturdy confident brushwork, of Durin the Deathless, eldest of the Fathers of the Dwarves: a venerable dwarf king with a long white forked beard, a crown set with seven stars, a great axe in his hands, a still mountain lake behind him. Portrait picture, 1024x1536 (two wide by three high), composed as one tall upright panel. Stylised, richly detailed, hand-painted game art with visible painterly brushwork; not photorealistic, not low-poly, not faceted, not 3D-rendered. Seen straight on, flat, evenly lit, no perspective of a room, no cast shadows. The artwork fills the whole picture edge to edge: no outer frame, no border, no wall or room around it, no hanging, no nails. No letters, no runes, no writing, no words, no signature, no watermark.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "mume3d-knowledge-murals1217/generations/image-batches/2026-12-17-murals-inbox/dw-tall-durin-portrait.png"
    ]
   },
   {

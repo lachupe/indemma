@@ -28,6 +28,9 @@ const ROLES: Array[String] = ["instance_entrance", "miniature", "placeholder"]
 const DUMP_ARGS: Array[String] = ["-m", "tools.house_lab", "dump", "--town", "--out"]
 const EXTRA: StringName = &"extra"
 const GROUND_COLOUR: String = "6f7a5c"
+const PICTURE_DIR: String = "res://assets/murals/%s.jpg"
+const PICTURE_NODE: StringName = &"Picture"
+const PICTURE_LIFT: float = 0.002
 
 
 static func vec(value: Variant) -> Vector3:
@@ -92,6 +95,45 @@ static func shape(kind: String, size: Vector3, apex: float) -> Mesh:
 	return box
 
 
+static var pictures: Dictionary[String, Texture2D] = {}
+
+
+static func picture_texture(name: String) -> Texture2D:
+	if pictures.has(name):
+		return pictures[name]
+	var path: String = PICTURE_DIR % name
+	var texture: Texture2D = null
+	if FileAccess.file_exists(path):
+		var image: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
+		if image != null and not image.is_empty():
+			image.generate_mipmaps()
+			texture = ImageTexture.create_from_image(image)
+	pictures[name] = texture
+	return texture
+
+
+static func hang_picture(panel: MeshInstance3D, p: Dictionary) -> void:
+	var name: String = str(p.get("picture", ""))
+	var texture: Texture2D = picture_texture(name) if name != "" else null
+	if texture == null:
+		return
+	var size: Vector3 = vec(p["size"])
+	var facing: float = signf(float(p.get("facing", 1.0)))
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size.x, size.y)
+	var face := MeshInstance3D.new()
+	face.name = PICTURE_NODE
+	face.mesh = quad
+	var paint := StandardMaterial3D.new()
+	paint.albedo_texture = texture
+	paint.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	face.material_override = paint
+	face.position = Vector3(0.0, 0.0, facing * (size.z / 2.0 + PICTURE_LIFT))
+	face.rotation = Vector3(0.0, 0.0 if facing > 0.0 else PI, 0.0)
+	face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	panel.add_child(face)
+
+
 static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 	var clean: bool = bool(options.get("clean", false))
 	var roof_off: bool = bool(options.get("roof_off", false))
@@ -116,6 +158,7 @@ static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 		node.material_override = MaterialLibrary.standard(Color(painted)) if painted != "" else material(role, str(p.get("material", "")), clean, tint)
 		node.rotation = Vector3(deg_to_rad(float(p["pitch"])), deg_to_rad(float(p["yaw"])), deg_to_rad(float(p.get("roll", 0.0))))
 		node.position = vec(p["origin"])
+		hang_picture(node, p)
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if role in SEE_THROUGH else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		if role in SEE_THROUGH:
 			node.set_meta(EXTRA, true)

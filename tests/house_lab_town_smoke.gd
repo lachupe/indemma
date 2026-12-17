@@ -91,6 +91,17 @@ func _murals(lab: Node3D, houses: Array) -> void:
 				if wanted.has(albedo):
 					drawn[albedo] = int(drawn.get(albedo, 0)) + 1
 		check(drawn == wanted, "%s draws every mural panel in its picture's colour: %d of %d colours" % [str(h["key"]), drawn.size(), wanted.size()])
+		var framed: int = 0
+		var pictured: int = 0
+		for piece: Variant in h["placements"] as Array:
+			var picture: String = str((piece as Dictionary).get("picture", ""))
+			if picture != "" and FileAccess.file_exists(Draw.PICTURE_DIR % picture):
+				framed += 1
+		for child: Node in (lab.get("houses")[str(h["key"])] as Node3D).get_children():
+			var face := child.get_node_or_null(NodePath(Draw.PICTURE_NODE)) as MeshInstance3D
+			if face != null and (face.material_override as StandardMaterial3D).albedo_texture != null:
+				pictured += 1
+		check(pictured == framed, "%s shows the picture on every panel whose picture file is present: %d of %d" % [str(h["key"]), pictured, framed])
 	check(hung >= 3, "a house, a colonnaded hall and a rock room hang murals: %d" % hung)
 
 

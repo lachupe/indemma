@@ -371,7 +371,8 @@ def lay(doc: dict) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
             cx, cz = _point(run, t, (za + zb) / 2)
             pieces.append({"key": f"{key}/{name}", "part": part, "centre": (cx, y, cz), "size": (sw, sh, abs(zb - za)),
                            "yaw": float(run["local"]["yaw"]), "storey": bay["storey"], "material": material,
-                           "colour": colour_of(pic["id"]) if name == "panel" else "", "source": source})
+                           "colour": colour_of(pic["id"]) if name == "panel" else "", "source": source,
+                           "picture": pic["id"] if name == "panel" else "", "facing": side})
         out.append({"key": key, "bay": bay["key"], "space": bay["space"], "rooms": bay["rooms"], "run": bay["run"],
                     "side": side, "t": [round(t - w / 2, 4), round(t + w / 2, 4)], "y": [round(y - h / 2, 4), round(y + h / 2, 4)],
                     "picture": pic["id"], "aspect": pic["aspect"], "centrepiece": centre})

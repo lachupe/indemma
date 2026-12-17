@@ -2,6 +2,7 @@
 import json
 import math
 import unittest
+from unittest import mock
 from collections import Counter
 from dataclasses import replace
 
@@ -737,6 +738,19 @@ def _png(width, height):
     return b"\x89PNG\r\n\x1a\n" + (13).to_bytes(4, "big") + b"IHDR" + width.to_bytes(4, "big") + height.to_bytes(4, "big") + bytes(9)
 
 
+def _one_shape(M):
+    whole = M.picture_set
+
+    def square(name):
+        found = whole(name)
+        if found is None:
+            return None
+        shapes = Counter(round(p["aspect"], 3) for p in found["pictures"])
+        common = max(shapes, key=lambda a: (shapes[a], a))
+        return dict(found, pictures=[p for p in found["pictures"] if round(p["aspect"], 3) == common])
+    return mock.patch.object(M, "picture_set", square)
+
+
 class Murals(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -880,6 +894,10 @@ class Murals(unittest.TestCase):
         self.assertTrue(left)
 
     def test_where_fits_tie_the_set_is_spread_evenly_over_the_bays(self):
+        with _one_shape(self.M):
+            self._spread_evenly()
+
+    def _spread_evenly(self):
         for key, f in self.fixtures.items():
             for heading in (0, 90):
                 doc = plan.build(f, heading)
@@ -896,7 +914,40 @@ class Murals(unittest.TestCase):
                 self.assertGreaterEqual(min(used.values()), len(doc["murals"]) // len(ids), (key, heading, used))
 
     def test_a_picture_hung_more_often_than_a_free_one_that_fits_as_well_is_refused(self):
-        doc = _copy(self.docs["colonnade-hall"])
+        with _one_shape(self.M):
+            self._overhung(plan.build(self.fixtures["colonnade-hall"], 0))
+
+    def test_a_set_of_mixed_shapes_hangs_each_bay_the_picture_that_fits_it_best(self):
+        for key, doc in self.docs.items():
+            shapes = {round(p["aspect"], 3) for p in self.M.picture_set(doc["art"])["pictures"]}
+            if len(shapes) < 2:
+                continue
+            bays = {b["key"]: b for b in self.M.bays(doc)}
+            near = self.M.neighbours(doc, list(bays.values()))
+            laid = {m["bay"]: m["picture"] for m in doc["murals"]}
+            aspects = {p["id"]: p["aspect"] for p in self.M.picture_set(doc["art"])["pictures"]}
+            for m in doc["murals"]:
+                b, c = bays[m["bay"]], m["centrepiece"]
+                beside = {laid.get(k) for k in near[m["bay"]]}
+                least = self.M.numbers()["least_picture"] - 1e-6
+                best = min(self.M.misfit(b, a, c) for p, a in aspects.items()
+                           if p not in beside and min(self.M.size_in(b, a, c)[:2]) >= least)
+                self.assertAlmostEqual(self.M.misfit(b, aspects[m["picture"]], c), best, 5, (key, m["key"]))
+            self.assertEqual(checks.mural_faults(doc), [], key)
+
+    def test_a_panel_names_its_picture_and_the_side_it_faces_for_the_drawer(self):
+        from tools.house_lab import town_dump
+        doc = self.docs["mural-house"]
+        panels = [p for p in doc["placements"] if p["key"].endswith("/panel")]
+        frames = [p for p in doc["placements"] if p["key"].endswith("/frame")]
+        self.assertTrue(panels)
+        sides = {m["key"]: (m["picture"], m["side"]) for m in doc["murals"]}
+        for p in panels:
+            self.assertEqual((p["picture"], p["facing"]), sides[p["key"].removesuffix("/panel")])
+            self.assertEqual({k: p[k] for k in ("picture", "facing")}, {k: town_dump._place(p)[k] for k in ("picture", "facing")})
+        self.assertFalse(any("picture" in p for p in frames))
+
+    def _overhung(self, doc):
         used = Counter(m["picture"] for m in doc["murals"])
         most = max(used, key=lambda p: (used[p], p))
         bays = {b["key"]: b for b in self.M.bays(doc)}
