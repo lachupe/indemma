@@ -24,7 +24,9 @@ func start() -> void:
 	var capture: String = HeadlessWorld.argument("capture")
 	if not capture.is_empty():
 		root.size = Vector2i(1280, 800)
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "demo_studio")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	# The game's Game > Demo studio… item is not offered inside the studio (src/runtime/features/demo_entry.gd).

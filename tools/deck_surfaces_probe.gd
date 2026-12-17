@@ -21,7 +21,9 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	var map_path: String = HeadlessWorld.require()
 	var rooms: PackedStringArray = HeadlessWorld.list("rooms", PackedStringArray())
-	app = load("res://scenes/world.tscn").instantiate() as MapExplorer
+	app = HeadlessWorld.open_world(self, "deck_surfaces_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

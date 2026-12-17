@@ -15,7 +15,9 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	app = load("res://scenes/world.tscn").instantiate() as MapExplorer
+	app = HeadlessWorld.open_world(self, "pass_ground_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

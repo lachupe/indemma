@@ -27,7 +27,9 @@ func why(catalogue: MapCatalogue, id: String) -> String:
 	return "retired"
 
 func run() -> void:
-	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
+	var app: MapExplorer = HeadlessWorld.open_world(self, "surface_owns_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

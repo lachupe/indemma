@@ -48,7 +48,9 @@ func run() -> void:
 	prefix = HeadlessWorld.argument("prefix", "")
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = Vector2i(1920, 1080)
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "quick_actions_capture")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	app.link.free()

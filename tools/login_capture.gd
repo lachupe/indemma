@@ -37,7 +37,9 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var size: PackedStringArray = HeadlessWorld.argument("size", "1920x1080").split("x")
 	root.size = Vector2i(int(size[0]), int(size[1])) if size.size() == 2 else Vector2i(1920, 1080)
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "login_capture")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	app.link.free()

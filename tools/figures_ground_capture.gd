@@ -24,7 +24,9 @@ func run() -> void:
 	var tag: String = HeadlessWorld.argument("tag", "now")
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = Vector2i(1280, 800)
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "figures_ground_capture")
+	if app == null:
+		return
 	app.auto_load = false
 	app.link.free()
 	app.link = OfflineLink.new()

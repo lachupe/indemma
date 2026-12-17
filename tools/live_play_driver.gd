@@ -1,5 +1,7 @@
 extends SceneTree
 
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+
 # A play-test driver for the user's own MUME character (docs: tickets that need play, 2026-11-02). It starts the real
 # scene like tests/session_live_smoke.gd, attached to a MMapper that has the frontend protocol on, and then does what
 # the files in INBOX say, one command a file, in name order, writing what it sees to OUT/events.log and pictures to
@@ -60,7 +62,9 @@ func note(line: String) -> void:
 
 func start() -> void:
 	OS.set_environment(SoundEngine.QUIET_ENV, "0")
-	app = (load("res://scenes/world.tscn") as PackedScene).instantiate()
+	app = HeadlessWorld.open_world(self, "live_play_driver")
+	if app == null:
+		return
 	root.add_child(app)
 	await process_frame
 	await until(func() -> bool: return app.catalogue != null, 120.0)

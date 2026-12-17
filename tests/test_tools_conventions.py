@@ -42,6 +42,12 @@ class ToolsConventionsTest(unittest.TestCase):
                  if re.search(r"(extends|preload\()\s*\"res://tests/", p.read_text(encoding="utf-8"))]
         self.assertEqual(found, [])
 
+    def test_the_world_scene_opens_through_headless_world(self):
+        found = [str(p.relative_to(ROOT)) for p in everywhere("*.gd")
+                 if p.name != "headless_world.gd"
+                 and re.search(r"load\(\"res://scenes/world\.tscn\"\)", p.read_text(encoding="utf-8"))]
+        self.assertEqual(found, [])
+
     def test_python_tools_take_the_repo_root_from_store_paths(self):
         # the bake code list's files (planes_faces*, room_planes, world_bake, surface_bake) are BAKE.11's, untouched here
         bake = ("planes_faces", "room_planes", "world_bake", "surface_bake")

@@ -20,7 +20,9 @@ func run() -> void:
 	rooms = HeadlessWorld.list("rooms", rooms)
 	RADIUS = float(HeadlessWorld.argument("radius", str(RADIUS)))
 	every = every or HeadlessWorld.flag("all")
-	app = load("res://scenes/world.tscn").instantiate() as MapExplorer
+	app = HeadlessWorld.open_world(self, "place_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

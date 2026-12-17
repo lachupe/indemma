@@ -43,7 +43,9 @@ func run() -> void:
 	for from_command_line: String in HeadlessWorld.values("room"):
 		rooms.append(from_command_line)
 	listing = listing or HeadlessWorld.flag("list")
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "floating_stones_census")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

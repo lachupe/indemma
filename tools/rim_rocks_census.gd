@@ -53,7 +53,9 @@ func run() -> void:
 	centres_most = int(HeadlessWorld.argument("centres", str(centres_most)))
 	only = HeadlessWorld.list("rooms", only)
 	verbose = not only.is_empty()
-	app = load("res://scenes/world.tscn").instantiate() as MapExplorer
+	app = HeadlessWorld.open_world(self, "rim_rocks_census")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

@@ -33,7 +33,9 @@ func run() -> void:
 	listing = listing or HeadlessWorld.flag("list")
 	if rooms.is_empty():
 		rooms.assign(PLACES)
-	app = load("res://scenes/world.tscn").instantiate() as MapExplorer
+	app = HeadlessWorld.open_world(self, "building_fit_census")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

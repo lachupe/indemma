@@ -50,7 +50,9 @@ func run() -> void:
 	out = HeadlessWorld.argument("out", out)
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = Vector2i(1280, 800)
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "horizon_capture")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

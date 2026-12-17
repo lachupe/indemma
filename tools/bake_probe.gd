@@ -39,7 +39,9 @@ func run() -> void:
 	create_timer(1800.0).timeout.connect(func() -> void:
 		out("OUT OF TIME")
 		quit(2))
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "bake_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

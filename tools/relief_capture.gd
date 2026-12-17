@@ -40,7 +40,9 @@ func run() -> void:
 		quit(1)
 		return
 	root.size = Vector2i(1280, 800)
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "relief_capture")
+	if app == null:
+		return
 	app.auto_load = false
 	app.link.free()
 	app.link = OfflineLink.new()

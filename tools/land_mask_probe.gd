@@ -16,7 +16,9 @@ func _initialize() -> void:
 func run() -> void:
 	var room: String = HeadlessWorld.argument("room", "8604")
 	var reach: int = int(HeadlessWorld.argument("reach", "6"))
-	var world: Node = load("res://scenes/world.tscn").instantiate()
+	var world: Node = HeadlessWorld.open_world(self, "land_mask_probe")
+	if world == null:
+		return
 	world.auto_load = false
 	world.persist_settings = false
 	root.add_child(world)

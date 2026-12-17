@@ -18,6 +18,8 @@ func _initialize() -> void:
 	_scene = HeadlessWorld.argument("scene", "")
 	_seconds = float(HeadlessWorld.argument("seconds", "20"))
 	_warmup = float(HeadlessWorld.argument("warmup", "3"))
+	if not HeadlessWorld.game_compiles(self, "perf_quick"):
+		return
 	var packed: PackedScene = load(_scene) as PackedScene if not _scene.is_empty() else null
 	if packed == null:
 		push_error("perf_quick: no scene to run (--scene=res://...tscn): %s" % _scene)

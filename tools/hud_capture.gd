@@ -71,7 +71,9 @@ func run() -> void:
 	if HeadlessWorld.flag("windows") or HeadlessWorld.flag("settings") or HeadlessWorld.flag("props-editor") or HeadlessWorld.flag("start"):
 		var asked: PackedStringArray = HeadlessWorld.argument("size", "1280x800").split("x")
 		root.size = Vector2i(int(asked[0]), int(asked[1]))
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "hud_capture")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	var fight: bool = HeadlessWorld.flag("fight")

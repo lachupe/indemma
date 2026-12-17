@@ -43,7 +43,9 @@ func run() -> void:
 	for word: String in HeadlessWorld.list("box"):
 		box.append(int(word))
 	out_path = HeadlessWorld.argument("out", out_path)
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "face_report")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

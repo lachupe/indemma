@@ -88,7 +88,9 @@ func run() -> void:
 		print("MEM821 out of time"); quit(2))
 	root.size = Vector2i(1920, 1080)
 	sample("bare")
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "startup_memory_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

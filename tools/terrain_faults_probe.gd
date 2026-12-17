@@ -12,7 +12,9 @@ func _initialize() -> void:
 
 func run() -> void:
 	var map_path: String = HeadlessWorld.require()
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "terrain_faults_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

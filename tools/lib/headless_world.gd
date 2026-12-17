@@ -185,9 +185,43 @@ static func guard_errors(tree: SceneTree) -> void:
 	tree.set_meta(FLOOD_META, flood)
 	OS.add_logger(flood)
 
-static func boot(tree: SceneTree, map_path: String, overlay: String = OVERLAY, link: MumeLink = null) -> Node3D:
+const GAME_SCRIPTS: String = "res://src"
+const WORLD_SCENE: String = "res://scenes/world.tscn"
+
+static func scripts_not_compiling(folder: String) -> PackedStringArray:
+	var broken: PackedStringArray = []
+	for name: String in DirAccess.get_directories_at(folder):
+		if not name.begins_with("."):
+			broken.append_array(scripts_not_compiling(folder.path_join(name)))
+	for name: String in DirAccess.get_files_at(folder):
+		if name.get_extension() != "gd":
+			continue
+		var path: String = folder.path_join(name)
+		var script: Script = load(path) as Script
+		var abstract: bool = script != null and script.has_method(&"is_abstract") and bool(script.call(&"is_abstract"))
+		if script == null or not (script.can_instantiate() or abstract):
+			broken.append(path)
+	return broken
+
+static func game_compiles(tree: SceneTree, tool: String) -> bool:
 	guard_errors(tree)
-	var app: MapExplorer = (ResourceLoader.load("res://scenes/world.tscn") as PackedScene).instantiate() as MapExplorer
+	var broken: PackedStringArray = scripts_not_compiling(GAME_SCRIPTS)
+	if broken.is_empty():
+		return true
+	push_error("%s: the game's scripts do not compile (%d broken, first %s): the world scene would run without them, so the run stops" % [
+		tool, broken.size(), broken[0]])
+	tree.quit(1)
+	return false
+
+static func open_world(tree: SceneTree, tool: String) -> MapExplorer:
+	if not game_compiles(tree, tool):
+		return null
+	return (load(WORLD_SCENE) as PackedScene).instantiate() as MapExplorer
+
+static func boot(tree: SceneTree, map_path: String, overlay: String = OVERLAY, link: MumeLink = null) -> Node3D:
+	var app: MapExplorer = open_world(tree, "headless_world")
+	if app == null:
+		return null
 	app.auto_load = false
 	app.persist_settings = false
 	var stand_in: MumeLink = link if link != null else OfflineLink.new()

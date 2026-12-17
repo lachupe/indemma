@@ -47,6 +47,8 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	if not HeadlessWorld.game_compiles(self, "crowd_probe"):
+		return
 	OS.low_processor_usage_mode_sleep_usec = 0
 	Engine.max_fps = 0
 	var figures: String = ""
@@ -283,7 +285,9 @@ func frames_median(count: int) -> String:
 
 func rendered() -> void:
 	root.size = Vector2i(1280, 800)
-	var app: Node3D = load("res://scenes/world.tscn").instantiate()
+	var app: Node3D = HeadlessWorld.open_world(self, "crowd_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	app.set_meta("demo_studio", true)
@@ -686,6 +690,8 @@ func figures_split() -> void:
 ## pinned, a material of each kind held): each step of a figure's making, timed (`-- --figures=event`, off screen).
 func figures_event() -> void:
 	var made: Array = await stage()
+	if made.is_empty():
+		return
 	var app: Node3D = made[0]
 	var occupants: RoomOccupants = app.occupants
 	for kind: String in ["an orc", "a grey wolf", "a soldier"]:
@@ -734,6 +740,8 @@ func figures_event() -> void:
 ## read, after a bare copy of it enters the tree, and after its figure is built, each new to the process.
 func figures_steps() -> void:
 	var made: Array = await stage()
+	if made.is_empty():
+		return
 	var app: Node3D = made[0]
 	var occupants: RoomOccupants = app.occupants
 	for kind: String in ["an orc", "a soldier", "a dwarf", "a grey wolf"]:
@@ -765,6 +773,8 @@ func figures_steps() -> void:
 ## kind already there, timed whole and with each listener to RoomChars.occupant_added taken off in turn.
 func figures_who() -> void:
 	var made: Array = await stage()
+	if made.is_empty():
+		return
 	var app: Node3D = made[0]
 	var studio: DemoStudio = made[1]
 	var list: Array = []
@@ -814,7 +824,9 @@ func updates(count: int) -> String:
 
 func stage() -> Array:
 	root.size = Vector2i(1280, 800)
-	var app: Node3D = load("res://scenes/world.tscn").instantiate()
+	var app: Node3D = HeadlessWorld.open_world(self, "crowd_probe")
+	if app == null:
+		return []
 	app.auto_load = false
 	app.persist_settings = false
 	app.set_meta("demo_studio", true)
@@ -849,6 +861,8 @@ func stage() -> Array:
 
 func figures_arrive() -> void:
 	var made: Array = await stage()
+	if made.is_empty():
+		return
 	var app: Node3D = made[0]
 	var studio: DemoStudio = made[1]
 	studio.send([ProtocolFrames.frame(Protocol.ROOM_CHARS_SET, [])], false)
@@ -920,6 +934,8 @@ func arrivals(studio: DemoStudio, tag: String, arriving: bool, first_id: int) ->
 func figures_zone() -> void:
 	_own_zone = true
 	var made: Array = await stage()
+	if made.is_empty():
+		return
 	var app: Node3D = made[0]
 	var studio: DemoStudio = made[1]
 	var occupants: RoomOccupants = app.occupants
@@ -1034,6 +1050,8 @@ static func memory_now() -> String:
 
 func figures_draws() -> void:
 	var made: Array = await stage()
+	if made.is_empty():
+		return
 	var app: Node3D = made[0]
 	var studio: DemoStudio = made[1]
 	studio.send([ProtocolFrames.frame(Protocol.ROOM_CHARS_SET, [])], false)

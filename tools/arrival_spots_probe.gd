@@ -21,7 +21,9 @@ func run() -> void:
 	if map_path.is_empty():
 		quit(2)
 		return
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "arrival_spots_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.link.free()
 	app.link = OfflineLink.new()

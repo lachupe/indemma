@@ -50,7 +50,9 @@ func run() -> void:
 		push_error("visible_edges_probe: --map= and --room= or --walk= are needed")
 		quit(2)
 		return
-	app = load("res://scenes/world.tscn").instantiate() as MapExplorer
+	app = HeadlessWorld.open_world(self, "visible_edges_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

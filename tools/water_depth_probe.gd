@@ -16,7 +16,9 @@ func run() -> void:
 	if map_path.is_empty():
 		quit(2)
 		return
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "water_depth_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

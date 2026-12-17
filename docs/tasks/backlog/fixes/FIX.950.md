@@ -44,9 +44,18 @@ quick gate.
 
 ## Handoff / resume
 
-Updated: 2026-12-06 Europe/Berlin
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: one start check, shared by the probes that open the world scene, that the scene's scripts compiled
-Blockers / unverified: none
+Updated: 2026-12-17 Europe/Berlin
+Commit: fix/950-probe-compiled-1217
+Implemented: one start check, `HeadlessWorld.game_compiles(tree, tool)` in tools/lib/headless_world.gd: it loads every
+script under res://src and, if any does not compile, prints one error naming the count and the first broken script and
+quits with 1. `HeadlessWorld.open_world(tree, tool)` runs it and only then instantiates scenes/world.tscn; all 52 tools
+that opened the world scene (and boot()) now open it there and return at once on null; perf_quick's scene runner and
+crowd_probe check before their first scene. tests/test_tools_conventions.py forbids loading scenes/world.tscn anywhere in
+tools/ or bake/ outside headless_world.gd.
+Validation: a deliberate parse error in src/runtime/app/startup_watch.gd (not committed): tools/reach_probe.gd ended in
+15 s, exit 1, 1.4 KB of log, the line "reach_probe: the game's scripts do not compile (1 broken, first
+res://src/runtime/app/startup_watch.gd)". Clean: reach_probe on data/map exit 0, no script error. scripts_compile_smoke
+(tools) passed; test_tools_conventions passed.
+Next action: none beyond landing; no bake needed (tools only).
+Blockers / unverified: the tests that open the world scene (tests/) are not probes and stay as they are: the gate runs
+scripts_compile_smoke before them.
