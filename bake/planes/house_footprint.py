@@ -1,17 +1,17 @@
 """The pad of a house model: the model's drawn footprint over the rooms it stands on (MapRoof.build_turf_model()'s fit) and the level land round it."""
 from __future__ import annotations
 
-from bake.planes.building_size import WALL_OUT, named_fit
+from bake.planes.building_size import named_fit
 from bake.shared.grid import CELL_UNITS as CELL
 
 MARGIN = 1.0
 
 
 def footprint(rects, size, sides=()):
-    w = min(r[0] for r in rects) * CELL - WALL_OUT
-    s = min(r[1] for r in rects) * CELL - WALL_OUT
-    e = max(r[2] for r in rects) * CELL + WALL_OUT
-    n = max(r[3] for r in rects) * CELL + WALL_OUT
+    w = min(r[0] for r in rects) * CELL
+    s = min(r[1] for r in rects) * CELL
+    e = max(r[2] for r in rects) * CELL
+    n = max(r[3] for r in rects) * CELL
     sx, sy, sz = size
     hx = hy = 0.0
     for side in (sides or ("north", "east")):

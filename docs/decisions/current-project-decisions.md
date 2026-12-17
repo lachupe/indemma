@@ -107,8 +107,8 @@ Evidence: [archived plan and geometry backlog](../history/todo-before-2026-10-12
 ## Named house models fit inside their box (2026-12-17)
 
 [ADR 0425](../adr/0425-a-named-house-model-is-scaled-evenly-to-fit-inside-its-drawn-box.md), decided by the user: a house model named
-by its building's roof is scaled evenly so its longer side fits its rooms' drawn box (the smaller of the two fits), staying in
-proportion and inside its room; no taller than one storey. One rule for every named house, in the game and the bake.
+by its building's roof is scaled evenly so its longer side fits its rooms' drawn box (the drawn rooms, not grown by the wall; the
+smaller of the two fits), staying in proportion and inside its room; no taller than one storey. One rule for every named house, in the game and the bake.
 
 ## Hand-chosen bridge models
 

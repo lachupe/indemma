@@ -96,10 +96,15 @@ no taller than HOUSE_TALLEST); build_turf_model() uses it, and the bake reads it
 test: a named house model stays inside its drawn box at one uniform scale (tests/named_house_lid_smoke.gd, tests/test_house_pads.py).
 Pool smials keep the cover fit. Review fix: the dead named-model clause in tests/lid_height_map_smoke.gd is dropped.
 NEEDS BAKE: the house pads and side boxes the bake draws follow the new fit.
-Validation: model_door_check.gd --seat-only (no bake): walled 3 of 39; 1880 N passes. Newly walled: 14428 N, face a stopped by
-Roof_14432's own Large_Tent (under the space between-the-gates): the box is the drawn room grown by Smial.WALL_OUT (0.9 m), so the
-smaller tent, centred in it, stands its front 0.9 m past 14428's window and its niche (cause 1) now lies in front of the window;
-its leaf (0.89 m wide) is 0.47 m west of the way's middle. Still walled: 2219 N (cause 3), 2224 S (cause 5).
-Next action: decide whether a named model's box is the drawn room or the room grown by WALL_OUT (14428 N), then causes 3-5.
+Review fix 2: the box is the drawn rooms, not grown by Smial.WALL_OUT (the user's "inside its room"; the way's window sits on the
+drawn edge); the seat centre is unchanged. Rule test: a Large_Tent over the smoke's 1 x 0.5 room, door at the back and at the right,
+keeps one scale and its turf_extent inside the drawn box (tests/named_house_lid_smoke.gd); it fails on the grown box and on the max fit.
+Not stamped by tools/found_gd: the scale depends on which model side meets which box side, and when the house record has no front the
+door's turn is guessed at draw time from the present cells (MapRoof.entrance(), FRONT_GUESSED); the bake's drawn_footprint does not
+know the turn either. So the game computes it and tests/test_named_fit_parity.py keeps the bake's mirror in step.
+Validation: model_door_check.gd --seat-only (no bake): walled 3 of 39; 1880 N passes. 14428 N: Roof_14432's Large_Tent (scale
+0.71) stands inside the drawn room, its leaf 0.73 m wide and 0.22 m behind the window; the side rays (x +-0.6) and the top ray hit
+the tent body around its narrow doorway (cause 1, the asset), the middle rays pass. Still walled: 2219 N (cause 3), 2224 S (cause 5).
+Next action: causes 1 and 3-5 (part d).
 Blockers / unverified: the full 330; pool smial models (no name) under a stretched lid; pictures of the tents and 1880 N from
 outside, of 2217/2219 from both sides.

@@ -267,13 +267,16 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 const TURF_MODEL_ASPECT: float = 1.5
 
 func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -> bool:
-	var area := Rect2()
+	var drawn := Rect2()
 	for spec: Dictionary in specs:
-		var rect: Rect2 = (spec["rect"] as Rect2).grow(Smial.WALL_OUT)
-		area = rect if area.size == Vector2.ZERO else area.merge(rect)
+		var rect: Rect2 = spec["rect"]
+		drawn = rect if drawn.size == Vector2.ZERO else drawn.merge(rect)
+	var area: Rect2 = drawn.grow(Smial.WALL_OUT)
 	var sideways: bool = absf(normal.x) > 0.5
 	var across: float = area.size.y if sideways else area.size.x
 	var deep: float = area.size.x if sideways else area.size.y
+	var drawn_across: float = drawn.size.y if sideways else drawn.size.x
+	var drawn_deep: float = drawn.size.x if sideways else drawn.size.y
 	var pool: Array[String] = SmialModel.names()
 	if not named_model.is_empty():
 		pool = [named_model]
@@ -305,7 +308,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			continue
 		if parts.is_empty():
 			continue
-		var scale: float = SmialModel.house_scale(maxf(wide, long), size.y) if named_model.is_empty() else SmialModel.named_fit(across, deep, size)
+		var scale: float = SmialModel.house_scale(maxf(wide, long), size.y) if named_model.is_empty() else SmialModel.named_fit(drawn_across, drawn_deep, size)
 		if named_model.is_empty() and scale < maxf(wide, long) * SmialModel.HOUSE_COVER:
 			continue
 		var turn := Basis(Vector3.UP, atan2(normal.x, normal.z))

@@ -21,7 +21,7 @@ import numpy as np
 from bake.edges import edge_pieces
 from bake.shared import common
 from bake.layout_py.overlay_check import MODEL_BUILT
-from bake.planes.building_size import WALL_OUT, model_size, named_fit
+from bake.planes.building_size import model_size, named_fit
 from bake.side_pieces import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn
 from bake.side_plan import side_stand as sstand
 
@@ -81,14 +81,14 @@ from bake.side_pieces import gap_rule
 from bake.shared import code_ran
 def drawn_footprint(rects, size):
     """(west, south, east, north) in room units of a building model of `size` (x, y, z) as MapRoof.build_turf_model() stands it over rooms whose
-    rectangles are `rects` (in cells): over their union grown by WALL_OUT, scaled alike every way to fit inside it but no taller than HOUSE_TALLEST
-    (named_fit()), in its middle. A hand's model smaller than its rooms stands in their middle (the Dunland round house over
+    rectangles are `rects` (in cells): in the middle of their union, scaled alike every way to fit inside it but no taller than HOUSE_TALLEST
+    (named_fit()). A hand's model smaller than its rooms stands in their middle (the Dunland round house over
     the Chieftain's Quarters 13233, the Storage Hut 13234 and the Private Corral 13235). Its turn is the door's, unknown here: the model's
     longer side lies along the area's longer side."""
-    w = min(r[0] for r in rects) * GRID - WALL_OUT
-    s = min(r[1] for r in rects) * GRID - WALL_OUT
-    e = max(r[2] for r in rects) * GRID + WALL_OUT
-    n = max(r[3] for r in rects) * GRID + WALL_OUT
+    w = min(r[0] for r in rects) * GRID
+    s = min(r[1] for r in rects) * GRID
+    e = max(r[2] for r in rects) * GRID
+    n = max(r[3] for r in rects) * GRID
     sx, sy, sz = size
     long_x = (e - w) >= (n - s)
     mx, mz = (max(sx, sz), min(sx, sz)) if long_x else (min(sx, sz), max(sx, sz))

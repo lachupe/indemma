@@ -56,9 +56,9 @@ class Footprint(unittest.TestCase):
                             ([(0.0, 0.0, 1.0, 1.0)], (12.0, 2.0, 3.0))):
             for side in ("north", "east"):
                 (cx, cy), (hx, hy) = house_footprint.footprint(rects, size, (side,))
-                grown = [(v * house_footprint.CELL + (-1 if i < 2 else 1) * building_size.WALL_OUT) for i, v in enumerate(rects[0])]
-                self.assertLessEqual(2 * hx, grown[2] - grown[0] + 1e-6, (rects, size, side))
-                self.assertLessEqual(2 * hy, grown[3] - grown[1] + 1e-6, (rects, size, side))
+                drawn = [v * house_footprint.CELL for v in rects[0]]
+                self.assertLessEqual(2 * hx, drawn[2] - drawn[0] + 1e-6, (rects, size, side))
+                self.assertLessEqual(2 * hy, drawn[3] - drawn[1] + 1e-6, (rects, size, side))
                 along, deep = (size[0], size[2]) if side == "north" else (size[2], size[0])
                 self.assertAlmostEqual(hx / along, hy / deep, places=6, msg="one scale every way")
 

@@ -13,7 +13,7 @@ The rule, one place for it:
     land round its rim as round any plate. Nothing of the house's own is drawn under the model (MapRoof: no turf apron, no floor plate);
   - a house is the edge table's house record (edges.json.gz `houses`, fact house.front: its rooms, model and front, the window's own; FIX.934
     slice 3 deleted the pads' own grouping and front ranking);
-  - the pad follows the model's DRAWN footprint (footprint(): MapRoof.build_turf_model()'s fit, the rooms' union grown by WALL_OUT and the
+  - the pad follows the model's DRAWN footprint (footprint(): MapRoof.build_turf_model()'s fit, the rooms' union and the
     model scaled alike every way to fit inside it, no taller than HOUSE_TALLEST, its front to the record's front) and MARGIN round it,
     corners rounded (socket_bed.socket_sd()), never the room's square: a small model on a big cell levels a model-sized pad, and on a small
     hill the levelled land is no wider than the model and its margin, the hill's slopes eased down from it (no plate can hang off it: the

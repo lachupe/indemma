@@ -6,6 +6,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	_named_house_keeps_its_proportions()
 	_named_house_fits_inside_its_box()
+	_named_house_model_stands_inside_its_drawn_room()
 	end_test(0)
 
 func _layout() -> MapLayout:
@@ -45,3 +46,20 @@ func _named_house_fits_inside_its_box() -> void:
 		check(absf(scale - float(row["scale"])) < 0.00001, "the game fits a named house model as the bake does: %s for %s" % [scale, row])
 		check(size.x * scale <= across + 0.0001 and size.z * scale <= deep + 0.0001,
 			"a named house model at one scale stands inside its drawn box %s x %s: %s" % [across, deep, size * scale])
+
+func _named_house_model_stands_inside_its_drawn_room() -> void:
+	var drawn := Rect2(-Grid.SIZE / 2.0, -Grid.SIZE / 4.0, Grid.SIZE, Grid.SIZE / 2.0)
+	for normal: Vector3 in [Vector3.BACK, Vector3.RIGHT]:
+		var roof := MapRoof.new()
+		roof.named_model = "res://assets/props/meshy-houses/Large_Tent.glb"
+		var specs: Array[Dictionary] = [{"rect": drawn, "sides": ["bank", "bank", "bank", "front"], "banks": [0.0, 0.0, 0.0, 0.0]}]
+		check(roof.build_turf_model(specs, normal, 0.0), "a named house model stands over its drawn room facing %s" % normal)
+		var extent: AABB = roof.turf_extent
+		var basis: Basis = (roof.pieces[0] as MeshInstance3D).transform.basis
+		var scale: Vector3 = basis.get_scale()
+		check(is_equal_approx(scale.x, scale.y) and is_equal_approx(scale.y, scale.z),
+			"a named house model stands at one scale every way facing %s: %s" % [normal, scale])
+		check(extent.position.x >= drawn.position.x - 0.001 and extent.end.x <= drawn.end.x + 0.001
+			and extent.position.z >= drawn.position.y - 0.001 and extent.end.z <= drawn.end.y + 0.001,
+			"a named house model stands inside its drawn room %s facing %s: %s" % [drawn, normal, extent])
+		roof.free()

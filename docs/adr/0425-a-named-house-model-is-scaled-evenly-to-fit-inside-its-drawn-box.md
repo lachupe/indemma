@@ -18,10 +18,13 @@ overhung it on the short side. Under a stretched lid that overhang was hidden by
 squash was removed, the Hobbit_Stone_Cottage over 1880 stood past the way's window and walled it.
 
 ## Decision
-A named house model stands at one uniform scale, the smaller of across / width and deep / depth of its rooms' drawn box (grown by
-the wall's thickness), so the whole model stands inside the box; no taller than one storey (SmialModel.house_scale()). One rule for
+A named house model stands at one uniform scale, the smaller of across / width and deep / depth of its rooms' drawn box (the drawn
+rooms themselves, not grown by Smial.WALL_OUT: the way's window sits on the drawn edge, and the user's "inside its room"), so the
+whole model stands inside its room, in its middle; no taller than one storey (SmialModel.house_scale()). One rule for
 every named house: SmialModel.named_fit() in the game, bake/planes/building_size.py named_fit() in the bake (the house pads and the
-model's side boxes), kept equal by tests/fixtures/parity/named_fit.json (facts row house.model_fit).
+model's side boxes), kept equal by tests/fixtures/parity/named_fit.json (facts row house.model_fit). The scale is not stamped by
+the found step: a named house whose record has no front has its turn guessed when the game draws it (MapRoof.entrance() from the
+cells present), and the turn decides which side of the model meets which side of the box.
 
 ## Why
 The user's answer above: the model keeps its proportions and stays inside its room.
