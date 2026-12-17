@@ -83,5 +83,30 @@ class Laid(unittest.TestCase):
             self.assertIn(wall_kits.kit_file(file), sk.PROPS)
 
 
+class EarthCrest(unittest.TestCase):
+    """FIX.212: an earth wall top's closed sides (KitFace `crest` earth, CREST_LOW) are its turf crest run, never a course of the family's stone."""
+
+    def test_an_earth_wall_tops_sides_are_its_turf_crest(self):
+        from bake.edges import kit_face
+        world, edges = fort(name="Northern Wall", storey=1)
+        walk = dict(stone(kit="elven"), low=kit_face.CREST_LOW, crest=kit_face.EARTH_CREST)
+        edges = [dict(e, kit_a=walk) for e in edges]
+        result = laid(world, edges)
+        crest = "kit:" + wall_kits.kit_file(sk.CRESTS[kit_face.EARTH_CREST][0])
+        for key in ("w:north|", "w:south|"):
+            ps = result["pieces"].get(key) or []
+            self.assertTrue(ps, key)
+            self.assertTrue(all(p.mesh == crest and p.h <= kit_face.CREST_LOW + 1e-6 for p in ps), key)
+            self.assertLess(covered(ps, CELL), 0.05, key)
+        for rule in ("T0", "T1", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+
+    def test_every_crest_model_is_installed(self):
+        import os
+        for file, high, depth in sk.CRESTS.values():
+            self.assertTrue(os.path.exists(os.path.join(sk.HERE, "assets", wall_kits.kit_file(file) + ".glb")), file)
+            self.assertIn(wall_kits.kit_file(file), sk.PROPS)
+
+
 if __name__ == "__main__":
     unittest.main()
