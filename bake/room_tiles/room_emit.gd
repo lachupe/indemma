@@ -35,8 +35,7 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 	if DressingStore.dressed(catalogue, id, ground.dressed):
 		for kit: String in DressingStore.TREE_KITS:
 			var family: String = TREES + kit
-			families[family] = GraphicsWords.with_kit(kit == "light", dressing_family.bind(catalogue, overlay, id, knowledge, ground, own,
-				str(stored.get(id + "|" + family, "")), kit == "light"))
+			families[family] = dressing_family(catalogue, overlay, id, knowledge, ground, own, str(stored.get(id + "|" + family, "")), kit == "light")
 	if families.is_empty():
 		return {}
 	var layout: MapLayout = catalogue.layout

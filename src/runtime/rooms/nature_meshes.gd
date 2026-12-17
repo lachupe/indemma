@@ -25,17 +25,11 @@ static func _make_mesh(piece: String, path: String) -> Mesh:
 	FrameBudget.end(mesh_label)
 	return found
 
-static var _made_kit: String = ""
-
 static func forget_made() -> void:
 	ModelMeshes.forget(MADE_KEY)
 
 static func follow_kit(kit: String) -> void:
-	if kit == _made_kit:
-		return
-	if not _made_kit.is_empty():
-		forget_made()
-	_made_kit = kit
+	ModelMeshes.follow(MADE_KEY, kit)
 
 static func from_scene(scene: PackedScene, entry: Dictionary) -> Mesh:
 	if scene == null:

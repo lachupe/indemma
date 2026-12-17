@@ -136,8 +136,7 @@ static func dressing_job(room: MapRoomView, catalogue: MapCatalogue, patch: Dict
 	var job := DressingJob.new()
 	var build: Dictionary = GraphicsSettings.room_build()
 	var kit_light: bool = str(build["trees"]) == "light"
-	job.site = GraphicsWords.with_kit(kit_light, func() -> DressingSite:
-		return DressingSite.of(catalogue, overlay, room.id, DiscoveryPolicy.of(catalogue), room.ground_facts, room.sides_known, kit_light))
+	job.site = DressingSite.of(catalogue, overlay, room.id, DiscoveryPolicy.of(catalogue), room.ground_facts, room.sides_known, kit_light)
 	RoomArea.keep(room, job.site.play_area)
 	job.catalogue = catalogue
 	job.overlay = overlay

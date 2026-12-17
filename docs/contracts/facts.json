@@ -12050,7 +12050,7 @@
   },
   {
    "id": "room.build_kit",
-   "sees": "which models a room is built with: the Trees kit (full or light, data/props/rules.json model_set.light_of) and whether the land features the room words name are drawn; GraphicsSettings.room_build() is the one read for the room window's stamp (MapWindow.stamp(), a cached frame of another build discarded), the resting rooms, the side draw, the map filler and the dressing job, so a change redraws the room in view and every cached room at once (FIX.1201); a model lookup asks GraphicsWords.light(), the kit held for its thread by GraphicsWords.with_kit() (a dressing, the bake's emit of each kit) or else the setting; nothing writes the setting but the Graphics dialog",
+   "sees": "which models a room is built with: the Trees kit (full or light, data/props/rules.json model_set.light_of) and whether the land features the room words name are drawn; GraphicsSettings.room_build() is the one read for the room window's stamp (MapWindow.stamp(), a cached frame of another build discarded), the resting rooms, the side draw, the map filler and the dressing job, so a change redraws the room in view and every cached room at once (FIX.1201); a dressing is handed its kit (DressingSite.light, set by the dressing job and the bake's emit of each kit) and passes it to every NatureKit size and model lookup it makes; a lookup handed no kit reads the setting (GraphicsWords.light(), the default of NatureKit's lookups and of the placing helpers runtime code calls); nothing writes the setting but the Graphics dialog",
    "stage": "game runtime",
    "owner": "src/runtime/render/graphics_settings.gd:room_build",
    "record": "",
@@ -12061,7 +12061,7 @@
     "src/runtime/world/map_filler.gd",
     "src/runtime/rooms/terrain_dressing.gd",
     "src/runtime/rooms/dressing_job.gd",
-    "src/shared/rooms/model_set.gd",
+    "src/shared/rooms/nature_kit.gd",
     "bake/room_tiles/room_emit.gd"
    ],
    "mirrors": [],
@@ -12089,7 +12089,10 @@
     {
      "pattern": "\\bGraphicsWords\\.light\\(\\)",
      "allow": [
-      "src/shared/rooms/model_set.gd"
+      "src/shared/rooms/nature_kit.gd",
+      "src/shared/rooms/terrain_placing.gd",
+      "src/shared/rooms/dressing_plan.gd",
+      "src/shared/rooms/piece_placer.gd"
      ],
      "known": [],
      "removed_by": "FIX.1201 (the kit of a model lookup)"

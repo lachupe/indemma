@@ -16,9 +16,6 @@ func deferrable(_plans: RoomPlans) -> bool:
 	return true
 
 func compute(_frozen: bool) -> void:
-	GraphicsWords.with_kit(site.light, made_here)
-
-func made_here() -> void:
 	var made: Dictionary = RoomTiles.dressing_of(catalogue, site.id, site.kit_word(), overlay, DiscoveryPolicy.of(catalogue))
 	stored = not made.is_empty()
 	if not stored:
@@ -117,11 +114,11 @@ func lay_rows(view: MapRoomView, rows: DressingRows, from_above: bool, prefix: S
 	DrawReach.levels(batch, rows.bias if on else rows.own_bias)
 	batch.set_meta(DialRanks.BASE, rows.own)
 	if on: DialRanks.keep(view, batch, rows.custom, rows.starts, rows.feet)
-	if NatureKit.is_rock(kind):
+	if NatureKit.is_rock(kind, site.light):
 		batch.set_meta("tones", TerrainPlacing.rock_tone(site.terrain, tone_rng()))
-	if NatureKit.is_kit_tree(kind) and not crown and not on:
+	if NatureKit.is_kit_tree(kind, site.light) and not crown and not on:
 		DrawReach.decor(batch, shown.get_aabb().size.y if shown != null else 0.0)
-	if NatureKit.is_tree(kind):
+	if NatureKit.is_tree(kind, site.light):
 		DrawReach.tree(batch)
 	view.add_child(batch)
 

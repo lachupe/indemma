@@ -24,6 +24,7 @@ const LAND_MESH_KEY: String = "land_mesh"
 const LAND_MESH_CHOICES: Array[String] = ["4", "adaptive", "2", "1"]
 const LAND_MESH_DEFAULT: String = "adaptive"
 const LAND_FEATURES_DEFAULT: bool = true
+const LAND_FEATURES_ENV: String = "INDEMMA_FEATURE_DRESSING"
 const WATER_KEY: String = "water"
 const WATER_CHOICES: Array[String] = ["plain", "low", "high"]
 const WATER_DEFAULT: String = "low"
@@ -208,7 +209,7 @@ static func tree_kit_in(path: String = CFG) -> String:
 	return tree_word(stored(TREES_KEY, "", path))
 
 static func room_build() -> Dictionary:
-	var asked: String = OS.get_environment(FeatureDressing.ENV)
+	var asked: String = OS.get_environment(LAND_FEATURES_ENV)
 	var features: bool = asked == "1" if asked == "1" or asked == "0" else live_land_features()
 	return {"trees": GraphicsWords.live_kit(), "features": features}
 

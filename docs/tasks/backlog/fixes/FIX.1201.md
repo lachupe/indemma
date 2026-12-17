@@ -101,63 +101,40 @@ Investigation 2026-12-16 (notes and the model sheet: <storage>/lowpoly-trees-121
 
 <keep>/finds/request-pictures/FIX.1201.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
 - **Implemented 2026-12-16 (the coordinator: all four parts in one branch, land features alike, the start note too).**
-  GraphicsSettings.room_build() is the one read of the Trees kit and land features (the FeatureDressing env override
-  inside it). MapWindow.stamp() and RestingPool.resting_stamp() carry it; show_frame() discards a cached frame of another
-  build; MapWindow.follow_build() reloads the window on a change (reload_visuals(true), the horizon kept: it draws no
-  trees). NatureMeshes.follow_kit() forgets the made meshes once per kit change, for the window, SideDraw and MapFiller.
-  Part 2: threading a kit argument through NatureKit's lookups (about 350 calls in 79 files) was out of proportion, so
-  ModelSet.entry_in(piece, kit_light) is explicit and ModelSet.entry() asks GraphicsWords.light(): the kit held for the
-  calling thread by GraphicsWords.with_kit() (a dressing job, the bake's emit of each kit), else the setting. RoomEmit
-  no longer writes the setting. The start note names the stored settings' preset (preset_of) and the launcher table's
+  GraphicsSettings.room_build() is the one read of the Trees kit and land features (the land features env override
+  inside it, GraphicsSettings.LAND_FEATURES_ENV). MapWindow.stamp() and RestingPool.resting_stamp() carry it;
+  show_frame() discards a cached frame of another build; MapWindow.follow_build() reloads the window on a change
+  (reload_visuals(true), the horizon kept: it draws no trees). NatureMeshes.follow_kit() asks ModelMeshes.follow(), which
+  forgets the made meshes once per kit change (the kit each prefix was made under is in ModelMeshes' memo), for the
+  window, SideDraw and MapFiller. The start note names the stored settings' preset (preset_of) and the launcher table's
   pick beside it ("settings in force: Laptop; the launcher table would give Full ..."). The capture console takes
   `#graphics tree_kit light|full`.
+- **Part 2, redone 2026-12-17 (land gate of bake1216i: no static var, no thread id).** The kit is passed explicitly:
+  NatureKit's model lookups (entry_of, path_of, the sizes, scale_for, is_tree/is_kit_tree/is_rock/is_plant) take a
+  `light` argument and ask ModelSet.entry_in(piece, light); ModelSet.entry() is gone. The dressing hands
+  DressingSite.light to every lookup it makes (TerrainPlacing, FeatureDressing, SideDressing and its Wood, CanopyStand,
+  DressingPlan, PiecePlacer, DressingKeepOuts); DressingJob and RoomEmit pass the kit into DressingSite.of() and nothing
+  else, so RoomEmit no longer writes the setting and GraphicsWords holds no state. A lookup handed no kit (runtime drawing
+  code) reads the setting, GraphicsWords.light(); facts row room.build_kit allows that read only in NatureKit and the
+  three placing helpers' defaults. The full and light entries share every flag (tree, rock, plant), so only sizes and
+  paths change with the kit.
 - **Evidence.** tests/tree_kit_switch_smoke.gd on the shipped map: before the fix, Trees set to full in 6321 left
   trees_1119_broad_oak drawn with 846 triangles (Light_Tree_Broadleaf, the request's tree), beech 846, ancient giant 976,
   dead spreading 426: FAIL; with the fix 11459, 11298, 11745, 6110: ok, and light again after a switch made away in
   117610 (frame space:bree, the frame cache path). Bake output: a probe of RoomEmit.entry on eight fixture rooms (three
-  forest, brush, field, hills, shallow, mountains), every family's stamp and emit sha256, before and after, with the live
-  setting full and light: identical (<storage>/lowpoly-trees-1216/emit/).
+  forest, brush, field, hills, shallow, mountains), every family's stamp and emit sha256, with the live setting full and
+  light: identical before the fix, after the first version and after the redesign (<storage>/lowpoly-trees-1216/emit/,
+  redesign-live-*.txt). Capture of 6321 at the request's camera, light start, Full, light again:
+  <storage>/lowpoly-trees-1216/capture/sheet.png.
 
 ## Handoff / resume
 
-Updated: 2026-12-16 23:40 CET
+Updated: 2026-12-17 02:10 CET
 Commit: fix/1201-tree-kit-1216
-Implemented: all four parts (one read, window and cache stamps, kit held per dressing and bake emit, notes, facts row
-room.build_kit with its forbids) and the start note.
-Validation: tests/tree_kit_switch_smoke.gd ok with the fix, FAIL on 753bd2946d (the bug reproduced);
-tests/renderer_choice_smoke.gd ok; tests/test_fact_owners.py ok; bake emit byte-identical on the fixture probe.
+Implemented: all four parts and the start note; part 2 redone without static vars (kit passed explicitly); the land
+gate's three reds fixed (tiers.txt, the launcher export list, architecture_smoke static_var).
+Validation: test_tiers_declared, test_launcher_export, test_fact_owners, architecture_smoke, renderer_choice_smoke,
+feature_dressing_smoke, terrain_facts_smoke, distance_dial_smoke, piece_placer_smoke, tree_kit_switch_smoke ok; bake
+emit byte-identical on the fixture probe.
 Next action: the gate's verdict, then the coordinator lands it with the next batched bake (bake inputs changed).
-Blockers / unverified: the capture of 6321 waits for a free capture slot (none while a package runs).
-
-## Request picture
-
-<keep>/finds/request-pictures/FIX.1201.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
-- **Implemented 2026-12-16 (the coordinator: all four parts in one branch, land features alike, the start note too).**
-  GraphicsSettings.room_build() is the one read of the Trees kit and land features (the FeatureDressing env override
-  inside it). MapWindow.stamp() and RestingPool.resting_stamp() carry it; show_frame() discards a cached frame of another
-  build; MapWindow.follow_build() reloads the window on a change (reload_visuals(true), the horizon kept: it draws no
-  trees). NatureMeshes.follow_kit() forgets the made meshes once per kit change, for the window, SideDraw and MapFiller.
-  Part 2: threading a kit argument through NatureKit's lookups (about 350 calls in 79 files) was out of proportion, so
-  ModelSet.entry_in(piece, kit_light) is explicit and ModelSet.entry() asks GraphicsWords.light(): the kit held for the
-  calling thread by GraphicsWords.with_kit() (a dressing job, the bake's emit of each kit), else the setting. RoomEmit
-  no longer writes the setting. The start note names the stored settings' preset (preset_of) and the launcher table's
-  pick beside it ("settings in force: Laptop; the launcher table would give Full ..."). The capture console takes
-  `#graphics tree_kit light|full`.
-- **Evidence.** tests/tree_kit_switch_smoke.gd on the shipped map: before the fix, Trees set to full in 6321 left
-  trees_1119_broad_oak drawn with 846 triangles (Light_Tree_Broadleaf, the request's tree), beech 846, ancient giant 976,
-  dead spreading 426: FAIL; with the fix 11459, 11298, 11745, 6110: ok, and light again after a switch made away in
-  117610 (frame space:bree, the frame cache path). Bake output: a probe of RoomEmit.entry on eight fixture rooms (three
-  forest, brush, field, hills, shallow, mountains), every family's stamp and emit sha256, before and after, with the live
-  setting full and light: identical (<storage>/lowpoly-trees-1216/emit/).
-
-## Handoff / resume
-
-Updated: 2026-12-16 23:10 CET
-Commit: records/lowpoly-trees-1216 (this record only)
-Implemented: nothing yet; cause found and proposed fix recorded.
-Validation: read-only investigation: model renders and triangle counts, the user's renderer.cfg and session log, code.
-No capture taken (the models and the timeline settle it).
-Next action: implement parts (1), (3), (4) on a fix branch (one Opus worker, medium effort, about half a day), then the
-fast smoke and the 6321 capture.
-Blockers / unverified: the Laptop-preset start is read from the start note's cap and scale, not from a saved copy of the
-old renderer.cfg.
+Blockers / unverified: none.
