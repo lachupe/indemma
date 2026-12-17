@@ -87,4 +87,5 @@ test_an_open_river_end_is_no_closed_side and test_the_bank_beside_an_open_river_
 The pilot (FEAT.197, the Brandywine at 2590) was accepted by the user ("Looks good").
 What is left is not this rule: the courses for the other rivers are FEAT.197's steps 1-4 (without a course an end stays
 closed, by the user's decision). The 2026-12-01 verifier's hard water edge at 104303 is the River Lhun's sea reach, which
-the pilot found needs no course (the ME-GIS Lune starts within one cell); its wall is the sea apron's, MAPEDIT.212's.
+the pilot found needs no course (the ME-GIS Lune starts within one cell); it is not this rule's, and is FIX.1220's
+(MAPEDIT.212 item 4, which is closed and sent the item here).
