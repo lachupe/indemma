@@ -1,7 +1,7 @@
 ---
 id: "FIX.94"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.94"
@@ -9,6 +9,9 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1440-1444"
+landed: "d10b4f147166 2026-12-17"
+stage: "shots"
+stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.94 An angular shard at the elven gate's right jamb

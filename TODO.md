@@ -75,6 +75,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
 - [FIX.798](docs/tasks/backlog/fixes/FIX.798.md) Land and growth follow the room's words: every read land word is an ask the bake meets or lists (ro… (open, P1)
 
-Showing 66 of 209. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 208. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3482 records; blocked=2; done=2080; needs-review=3; needs-verification=173; open=964; parked=19; superseded=241.
+Accounting: 3482 records; blocked=2; done=2080; needs-review=3; needs-verification=175; open=962; parked=19; superseded=241.
