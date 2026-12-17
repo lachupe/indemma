@@ -267,8 +267,8 @@ def _hall(key: str, about: str, cols: int, rows: int, levels: int, columns: str,
                    for a, b in cells for c, d in cells if (c, d) in ((a + 1, b), (a, b + 1)))
     openings = (_w(f"{key}-{cols // 2}{rows - 1}", "south", 16 * (cols // 2) + 8, "door", source="way:the hall's portal"),)
     if chamber:
-        rooms += (room(f"{key}-chamber", 16 * cols, 0, 16 * cols + 16, 16),)
-        shared += (Shared(f"{key}-chamber", f"{key}-{cols - 1}0", "door", P.q(8), swing_into=f"{key}-chamber",
+        rooms += (room(f"{key}-chamber", 16 * cols, 16 * rows - 16, 16 * cols + 16, 16 * rows),)
+        shared += (Shared(f"{key}-chamber", f"{key}-{cols - 1}{rows - 1}", "door", P.q(16 * rows - 8), swing_into=f"{key}-chamber",
                           source="way:hall-chamber (stone doorway)"),)
     return _fixture(key, about, rooms, shared, openings, (16 * cols + (16 if chamber else 0), 16 * rows), roof="",
                     family="dwarven", setting="rock")

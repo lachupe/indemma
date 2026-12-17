@@ -262,7 +262,7 @@ def rock_faults(doc: dict) -> list[str]:
             out.append(f"{p['key']}: the rock face is {p['role']}, not backing")
     halls: dict[str, str] = {r["key"]: r["hall"] for r in doc["rooms"]}
     for v in doc["vertices"]:
-        if v["part"] == "column":
+        if v["part"] in P.COLUMNS.values():
             in_hall = {halls.get(k, "") for k in v["rooms"]}
             if len(in_hall) != 1 or "" in in_hall:
                 out.append(f"{v['key']}: a column that is not free in one hall")
@@ -354,7 +354,8 @@ def column_path_faults(doc: dict, width: float = 2.0) -> list[str]:
     out = []
     ways = _way_centres(doc)
     group = _halls(doc)
-    columns = [(p["key"], _local_box(p)) for p in doc["placements"] if p["part"] in P.POST_PARTS and p["part"] == "column"]
+    columns = [(p["key"], b) for p in doc["placements"] if p["source"].get("part") in P.COLUMNS.values()
+               for b in [_local_box(p)] if b is not None]
     for i, (a, rooms_a) in enumerate(ways):
         for b, rooms_b in ways[i + 1:]:
             if not ({group[k] for k in rooms_a} & {group[k] for k in rooms_b}):

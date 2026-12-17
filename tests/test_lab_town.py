@@ -542,6 +542,29 @@ class DwarvenHalls(unittest.TestCase):
         doc = plan.build(replace(f, rooms=f.rooms + (inside,)), 0)
         self.assertIn("room_inside_a_tall_room", {d["code"] for d in doc["diagnostics"]})
 
+    def test_a_column_of_any_kind_on_the_way_between_two_doors_is_refused(self):
+        for kind in P.COLUMNS:
+            f = town._hall("t", "test hall", 4, 3, 1, kind, True)
+            rooms = tuple(plan.room("t-chamber", 64, 0, 80, 16) if r.key == "t-chamber" else r for r in f.rooms)
+            shared = tuple(replace(w, b="t-30", at=P.q(8)) if w.a == "t-chamber" else w for w in f.shared)
+            found = checks.run_all(replace(f, rooms=rooms, shared=shared), headings=(0,))
+            self.assertTrue(any("stands on the way" in m for m in found.get("heading 0 way", [])), kind)
+
+    def test_a_hall_of_mixed_heights_columns_or_open_sides_is_refused(self):
+        f = town._hall("t", "test hall", 2, 1, 2, "round", False)
+        cases = {
+            "hall_of_mixed_heights": replace(f, rooms=(replace(f.rooms[0], levels=1),) + f.rooms[1:]),
+            "hall_of_mixed_columns": replace(f, rooms=(replace(f.rooms[0], columns="tree"),) + f.rooms[1:]),
+            "room_levels_out_of_range": replace(f, rooms=tuple(replace(r, levels=4) for r in f.rooms)),
+            "unknown_column_kind": replace(f, rooms=tuple(replace(r, columns="twisted") for r in f.rooms)),
+            "open_side_between_heights": replace(f, rooms=f.rooms + (plan.room("t-low", 32, 0, 48, 16),),
+                                                 shared=f.shared + (plan.Shared("t-low", "t-10", "open"),)),
+            "room_beside_a_tall_room": replace(f, rooms=f.rooms + (plan.room("t-low", 32, 0, 48, 16),
+                                                                    plan.room("t-up", 32, 0, 48, 16, storey=1))),
+        }
+        for code, fixture in cases.items():
+            self.assertIn(code, {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}, code)
+
     def test_a_column_short_of_its_ceiling_is_refused(self):
         doc = plan.build(town.fixtures()["dwarf-high"], 0)
         main = next(p for p in doc["placements"] if p["part"] == P.COLUMNS["round"] and p["key"] == f"post/{p['source']['vertex']}")

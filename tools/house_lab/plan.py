@@ -392,15 +392,41 @@ def hall_rect(members: list[Room]) -> tuple[Fraction, Fraction, Fraction, Fracti
     return (min(r.x0 for r in members), min(r.z0 for r in members), max(r.x1 for r in members), max(r.z1 for r in members))
 
 
-def hall_wrong(rooms: list[Room]) -> list[Diagnostic]:
+MAX_LEVELS = 3
+
+
+def hall_wrong(rooms: list[Room], shared: list[Shared]) -> list[Diagnostic]:
     out = []
     for r in rooms:
         for o in rooms:
             if o is not r and r.storey < o.storey < r.storey + r.levels and o.x0 < r.x1 and r.x0 < o.x1 and o.z0 < r.z1 and r.z0 < o.z1:
                 out.append(Diagnostic("room_inside_a_tall_room", o.key, o.x0, o.x1, "hall",
                                       f"{o.key} stands inside the height of {r.key}, {r.levels} storeys tall"))
+    for r in rooms:
+        if not 1 <= r.levels <= MAX_LEVELS:
+            out.append(Diagnostic("room_levels_out_of_range", r.key, r.x0, r.x1, "hall",
+                                  f"{r.key} is {r.levels} storeys tall; a room is 1 to {MAX_LEVELS}"))
+        if r.columns and r.columns not in P.COLUMNS:
+            out.append(Diagnostic("unknown_column_kind", r.key, r.x0, r.x1, "hall", f"{r.key} asks for column kind {r.columns}"))
+    for r in rooms:
+        for o in rooms:
+            beside = (o.x0 <= r.x1 and r.x0 <= o.x1 and o.z0 <= r.z1 and r.z0 <= o.z1
+                      and not (o.x0 < r.x1 and r.x0 < o.x1 and o.z0 < r.z1 and r.z0 < o.z1))
+            if o is not r and beside and r.storey < o.storey < r.storey + r.levels:
+                out.append(Diagnostic("room_beside_a_tall_room", o.key, o.x0, o.x1, "hall",
+                                      f"{o.key} stands beside the height of {r.key}; their wall would have two owners"))
+    levels = {r.key: r for r in rooms}
+    for w in shared:
+        a, c = levels.get(w.a), levels.get(w.b)
+        if w.kind == "open" and a is not None and c is not None and a.levels != c.levels:
+            out.append(Diagnostic("open_side_between_heights", f"{w.a}|{w.b}", a.x0, a.x1, "hall",
+                                  f"{w.a} and {w.b} differ in height; an open side between them would open to the taller"))
     for key, storey, members in hall_blocks(rooms):
         x0, z0, x1, z1 = hall_rect(members)
+        if len({m.levels for m in members}) > 1:
+            out.append(Diagnostic("hall_of_mixed_heights", key, x0, x1, "hall", f"the rooms of hall {key} differ in height"))
+        if len({m.columns for m in members}) > 1:
+            out.append(Diagnostic("hall_of_mixed_columns", key, x0, x1, "hall", f"the rooms of hall {key} ask for different columns"))
         if sum((r.x1 - r.x0) * (r.z1 - r.z0) for r in members) != (x1 - x0) * (z1 - z0):
             out.append(Diagnostic("hall_not_a_rectangle", key, x0, x1, "hall", f"the rooms of hall {key} do not fill a rectangle"))
     return out
@@ -512,25 +538,36 @@ def _climbs(b: Builder, rooms: list[Room]) -> tuple[list[dict], dict[int, list],
     return rows, wells, taken
 
 
-def _risers(b: Builder, lines: list[Line], table: dict) -> list[tuple[int, float, tuple[float, float, float, float]]]:
-    walls = [(l.storey, l.storey * float(P.LEVEL) + b.clear_top(l.rooms), _band(b, l, 0.0, float(l.length))) for l in lines]
-    posts = [(v.storey, v.storey * float(P.LEVEL) + b.clear_top(v.rooms), tuple(float(c) for c in v.box))
-             for v in table.values() if v.box is not None]
-    return walls + posts
+def _risers(b: Builder) -> list[tuple[float, float, tuple[float, float, float, float]]]:
+    from tools.house_lab import checks
+    out = []
+    for p in b.placements:
+        if p["layer"] != "walls" or p["role"] not in checks.SOLID_ROLES:
+            continue
+        box = checks.aabb(dict(p, origin=p["local"]["origin"], yaw=p["local"]["yaw"]))
+        if box is not None:
+            out.append((box[0][1], box[1][1], (box[0][0], box[0][2], box[1][0], box[1][2])))
+    return out
 
 
 def _lid(b: Builder, key: str, part: str, source: dict, rect, y0: float, y1: float, storey: int, risers: list) -> None:
-    holes = [r for s, top, r in risers if s == storey and top > y0 + GRID]
+    holes = [r for low, top, r in risers if low < y1 - GRID and top > y0 + GRID]
     pieces = C.rect_minus(rect, holes)
     for i, (x0, z0, x1, z1) in enumerate(pieces):
         b.add(key if len(pieces) == 1 else f"{key}/{i}", part, "box", "solid", "ceiling", source,
               ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), storey=storey, group="lid")
 
 
+def _over_it(r: Room, rooms: list[Room]) -> list[Room]:
+    return [o for o in rooms if o.storey == r.storey + r.levels and o.x0 < r.x1 and r.x0 < o.x1 and o.z0 < r.z1 and r.z0 < o.z1]
+
+
 def _ceilings(b: Builder, rooms: list[Room], risers: list) -> None:
     rib, step, thick = float(P.CORNER) * 2, 0.8, 0.8
     slab = float(P.JOIST_ZONE)
     for key, storey, members in hall_blocks(rooms):
+        if any(_over_it(m, rooms) for m in members):
+            continue
         x0, z0, x1, z1 = (float(v) for v in hall_rect(members))
         base = storey * float(P.LEVEL) + b.clear_top([r.key for r in members])
         source = {"rule": "one ceiling over the hall", "room": key}
@@ -714,7 +751,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
     b = Builder(fixture, heading, dict(variants or {}), detail, floor)
     lines, wrong, table = lone_or_rooms(fixture)
     fits = _fits(lines, fixture.family)
-    wrong = wrong + hall_wrong(rooms)
+    wrong = wrong + hall_wrong(rooms, list(fixture.shared))
     if fixture.roof:
         wrong += [Diagnostic("tall_room_under_a_roof", r.key, r.x0, r.x1, "hall", f"{r.key} is {r.levels} storeys tall under a "
                              "roof the roof builder does not raise") for r in rooms if r.levels > 1]
@@ -753,7 +790,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
             climb_rows, wells, taken = _climbs(b, rooms)
             _floors(b, rooms, wells, taken)
             if fixture.setting == "rock":
-                _ceilings(b, rooms, _risers(b, lines, table))
+                _ceilings(b, rooms, _risers(b))
             if floor > 0:
                 _footing(b, lines, fits, floor)
                 for row in door_rows:

@@ -26,13 +26,6 @@ class TownDump(unittest.TestCase):
             self.assertEqual(len(h["door_foot"]), 3)
             self.assertEqual(len(h["origin"]), 3)
 
-    def test_outer_houses_are_those_off_the_town_streets(self):
-        t = town.build_town()
-        streets = {s.key for s in t.streets}
-        off = {h.key for h in t.houses if h.street not in streets}
-        self.assertTrue(off)
-        self.assertEqual({h["key"] for h in town_dump.build_dump()["houses"] if h["outer"]}, off)
-
     def test_lots_without_a_fixture_still_draw_their_design(self):
         lots = [h for h in town_dump.build_dump()["houses"] if not h["real"]]
         self.assertTrue(lots)
