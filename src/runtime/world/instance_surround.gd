@@ -99,6 +99,7 @@ var views: Dictionary[String, Node3D] = {}
 var map_window: MapWindow
 var _catalogue: MapCatalogue
 var terrain: Node
+var land_inputs: LandInputsFile
 var stats: Dictionary = {}
 var faded: bool = false
 var building: bool:
@@ -125,7 +126,15 @@ func _process(_delta: float) -> void:
 
 func process_frame_work(_delta: float) -> void:
 	update_views()
+	follow_floors()
 	_jobs.poll(1)
+
+func follow_floors() -> void:
+	if not visible or map_window == null or _catalogue == null or map_window.catalogue != _catalogue or frame != map_window.active_frame:
+		return
+	if held_in(map_window, frame).is_empty() or key_of(_catalogue, map_window, frame, level) == key:
+		return
+	follow(_catalogue, map_window.overlay, map_window, map_window.current)
 
 func _exit_tree() -> void:
 	_jobs.drain()
@@ -302,9 +311,9 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 		stats = {"rooms_ms": job["gathered"], "rooms": kinds.size(), "skies": counts.duplicate(), "building": true}
 
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
-	return "%s|%d|%d|%s|%d|%d|%s" % [space, storey, catalogue.layout.version, window.origin,
+	return "%s|%d|%d|%s|%d|%d|%s|%s" % [space, storey, catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
-		body_place(catalogue.layout, space, window.current)]
+		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys())]
 
 func remember(name: String, known: Dictionary) -> void:
 	if not _gathered.has(name):
@@ -367,7 +376,7 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 	return {"key": name, "catalogue": catalogue, "overlay": overlay, "window": window, "space": space, "storey": storey,
 		"origin": window.origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes,
 		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(catalogue, space),
-		"inside": body_place(catalogue.layout, space, window.current)}
+		"inside": body_place(catalogue.layout, space, window.current), "left": left_to_land(window, space)}
 
 static func gather_some(state: Dictionary, until: int) -> bool:
 	var catalogue: MapCatalogue = state["catalogue"]
@@ -395,6 +404,8 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 			var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), origin)
 			var floor_y: float = RectIndex.room_transform(layout, id, space, origin).origin.y
 			var hole: Dictionary = {"rect": rect, "floor": floor_y, "sky": sky}
+			if (state["left"] as Dictionary).has(id):
+				hole["left_to_land"] = true
 			var apart: bool = false
 			if layout.has_elevation() and MapLayout.unit_room(layout, id):
 				var own: float = layout.ground.raise_of(id)
@@ -447,20 +458,41 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 	state["at"] = at
 	return at >= rooms.size()
 
-static func standing_plates(layout: MapLayout, frame: StringName, cell: Vector3i, claimed: StringName) -> Array[Rect2]:
-	var found: Array[Rect2] = []
-	for id: String in layout.rooms_at(frame, cell):
-		if layout.realised(id) and layout.space_of(id) == claimed:
-			var plate: Rect2 = layout.ground.plate_rect(id)
-			if plate.has_area():
-				found.append(plate)
-	return found
-
-static func claimed_cut(layout: MapLayout, frame: StringName, cell: Vector3i, claimed: StringName, inside: StringName) -> Array[Rect2]:
+static func claimed_cut(layout: MapLayout, frame: StringName, cell: Vector3i, claimed: StringName, inside: StringName,
+		left: Dictionary[String, bool]) -> Array[Rect2]:
 	var record: Dictionary = layout.space(claimed)
 	if LocalSpaceRoot.shelled(record, str(record.get("display", ""))) and not SpaceRead.within(layout, inside, claimed):
 		return [] as Array[Rect2]
-	return footprint_cut(cell, standing_plates(layout, frame, cell, claimed))
+	var plates: Array[Rect2] = []
+	var kept: bool = false
+	for id: String in layout.rooms_at(frame, cell):
+		if not layout.realised(id) or layout.space_of(id) != claimed:
+			continue
+		var plate: Rect2 = layout.ground.plate_rect(id)
+		if not plate.has_area():
+			continue
+		if left.has(id):
+			kept = true
+		else:
+			plates.append(plate)
+	if kept and plates.is_empty():
+		return [] as Array[Rect2]
+	return footprint_cut(cell, plates)
+
+static func held_in(window: MapWindow, space: StringName) -> Dictionary[String, bool]:
+	var inputs: LandInputsFile = window.surround.land_inputs
+	if inputs == null:
+		var none: Dictionary[String, bool] = {}
+		return none
+	return inputs.held_in(space)
+
+static func left_to_land(window: MapWindow, space: StringName) -> Dictionary[String, bool]:
+	var held: Dictionary[String, bool] = held_in(window, space)
+	var left: Dictionary[String, bool] = {}
+	for id: String in held:
+		if GroundTextures.left_to_land(false, held, id, window.floor_drawn):
+			left[id] = true
+	return left
 
 static func body_place(layout: MapLayout, frame: StringName, current: String) -> StringName:
 	if not layout.rooms.has(current):
@@ -505,7 +537,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 					"sea": true, "virtual": true})
 				state["has_sea"] = true
 				continue
-			var cuts: Array[Rect2] = claimed_cut(layout, space, cell, StringName(str(claims[cell])), state["inside"]) if bool(state["land"]) \
+			var cuts: Array[Rect2] = claimed_cut(layout, space, cell, StringName(str(claims[cell])), state["inside"], state["left"]) if bool(state["land"]) \
 				else footprint_cut(cell, [] as Array[Rect2])
 			for cut: Rect2 in cuts:
 				holes.append({"rect": SurroundMesh.window_rect(cut, origin), "floor": RectIndex.units(cell - origin).y, "sky": ""})

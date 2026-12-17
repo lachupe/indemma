@@ -10554,26 +10554,30 @@
   },
   {
    "id": "land.owned_cells",
-   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when() `seen:<room>`); a room a house model may hide (`floor:<room>`: its building's roof `model_over`) is held: the land keeps its cells, land_inputs.bin `held_rooms` names it, and the game cuts it through the detail mask only while the room's own floor draws (GroundTextures.left_to_land(), MapRoomView.floor_drawn(): its Ground/TerrainSurface visible), never through the 16-rect cut list; a land_inputs.bin of another version stops the map load with a message (BakedMapLoad.open_map)",
+   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when() `seen:<room>`); a room a house model may hide (`floor:<room>`: its building's roof `model_over`) is held: the land keeps its cells, land_inputs.bin `held_rooms` names it, and the game cuts it through the detail mask only while the room's own floor draws (GroundTextures.left_to_land(), MapRoomView.floor_drawn(): its Ground/TerrainSurface visible), never through the 16-rect cut list; in a frame with land the same holds per frame: land_inputs.bin `held_rooms` names that frame's modelled rooms (`floor:<room>` with no shell standing over them) and InstanceSurround keeps the frame's land under such a room until its floor draws (InstanceSurround.left_to_land(), claimed_cut(), FrameLand.floors_of()), rebuilding when a floor's state changes, never by layout membership; a land_inputs.bin of another version stops the map load with a message (BakedMapLoad.open_map)",
    "stage": "3 bake step land_inputs",
    "owner": "bake/land_inputs/land_inputs.py:owned_image",
-   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin (version 2) with `plate_cuts` and `held_rooms`",
+   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin (version 3) with `plate_cuts` and `held_rooms` per frame (\"\" the world)",
    "readers": [
     "src/shared/map/land_inputs_file.gd",
     "src/runtime/world/world_terrain.gd",
     "src/runtime/world/ground_textures.gd",
     "src/runtime/app/baked_map_load.gd",
-    "bake/steps/far_tiles.gd"
+    "bake/steps/far_tiles.gd",
+    "src/runtime/world/instance_surround.gd",
+    "src/runtime/world/frame_land.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_land_inputs.py",
     "tests/test_ground_owners.py",
-    "tests/held_floor_land_smoke.gd"
+    "tests/held_floor_land_smoke.gd",
+    "tests/plate_cut_smoke.gd",
+    "tests/instance_surround_smoke.gd"
    ],
    "drawn_check": "tests/drawn_ground_smoke.gd (map tier: no land point under a plate cut with nothing drawn; a held room cut only while its floor draws, by GroundTextures.left_to_land(), with the held floors hidden and drawn)",
-   "ticket": "PERF.62 (piece A, inputs baked); FIX.998 (rooms a house model may hide: the land keeps them until their floor draws)",
+   "ticket": "PERF.62 (piece A, inputs baked); FIX.998 (rooms a house model may hide: the land keeps them until their floor draws); FIX.1070 (the same hold in frames with land)",
    "state": "open"
   },
   {

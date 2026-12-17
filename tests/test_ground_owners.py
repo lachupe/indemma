@@ -183,7 +183,8 @@ class TheLandFollowsTheOwners(unittest.TestCase):
         from bake.land_inputs import land_inputs
         self.inputs = fixture()
         self.record = owners.compose(self.inputs)
-        plates, self.held = land_inputs.plates_of(self.inputs)
+        plates, held = land_inputs.plates_of(self.inputs)
+        self.held = held.get("", [])
         self.whole, self.partial = land_inputs.plate_cut(plates)
         cells = [tuple(int(part) for part in key.split(",")) for key in self.record["frames"][""]["storeys"]["0"]]
         self.points = [(x + dx, y + dy) for x, y in cells for dx in (-0.45, -0.3, -0.15, 0.0, 0.15, 0.3, 0.45)
@@ -237,6 +238,14 @@ class TheLandFollowsTheOwners(unittest.TestCase):
         self.assertEqual(sorted(self.held), ["40", "41", "43"])
         self.assertNotIn((40, 0), self.whole)
         self.assertFalse(any(rect[0] >= 50.167 - 1e-6 and rect[2] <= 50.5 + 1e-6 and rect[3] <= -0.167 + 1e-6 for rect in self.partial))
+
+    def test_a_house_models_room_in_a_frame_with_land_is_held_unless_a_shell_stands_over_it(self):
+        from bake.land_inputs import land_inputs
+        self.inputs.modelled = MODELLED | {"20", "21"}
+        _plates, held = land_inputs.plates_of(self.inputs)
+        self.assertEqual(sorted(held.get("space:town", [])), ["20"])
+        self.assertNotIn("space:bare", held)
+        self.assertFalse(set(held.get("", [])) & {"20", "21", "45"})
 
     def test_a_held_room_cut_for_good_is_a_hole(self):
         self.whole.add((40, 0))

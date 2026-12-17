@@ -183,12 +183,10 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
 	return {"ground": [verts, norms, cols], "water": water}
 
-## The floors the land keeps under (make()'s `floors`) from InstanceSurround's holes of the storey drawn: every room's hole (not a sea seed), at its floor, or at the
-## lowest of its relief where it slopes.
 static func floors_of(holes: Array[Dictionary]) -> Array:
 	var out: Array = []
 	for hole: Dictionary in holes:
-		if bool(hole.get("virtual", false)) or not hole.has("floor"):
+		if bool(hole.get("virtual", false)) or bool(hole.get("left_to_land", false)) or not hole.has("floor"):
 			continue
 		var floor: float = float(hole["floor"])
 		var relief: PackedFloat32Array = hole.get("relief", PackedFloat32Array())

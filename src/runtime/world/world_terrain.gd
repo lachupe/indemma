@@ -93,6 +93,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	_cuts_pushed = []
 	_holes_key = []
 	window.surround.terrain = self
+	window.surround.land_inputs = null
 	_near_bound = -1
 	_horizon = window.horizon
 	_mask_key = ""
@@ -144,6 +145,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	var made: Dictionary = _pictures if not _pictures.is_empty() and _pictures["surface"] == surface else {}
 	_pictures = {}
 	land_inputs = made["inputs"] if made.has("inputs") else LandInputsFile.open(surface.bake_dir)
+	window.surround.land_inputs = land_inputs
 	var made_noise: Variant = made.get("noise")
 	var made_paint: Variant = made.get("paint")
 	FrameBudget.begin(&"terrain.settled")
@@ -565,12 +567,11 @@ func follow_way_holes() -> void:
 func held_rooms() -> Dictionary[String, bool]:
 	if land_inputs == null:
 		return {}
-	return land_inputs.held_rooms
+	return land_inputs.held_in(MapLayout.WORLD)
 
 func floor_drawn(id: String) -> bool:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
-	var view: MapRoomView = window.view_of(id) if window != null else null
-	return view != null and view.floor_drawn()
+	return window != null and window.floor_drawn(id)
 
 func held_floors_drawn() -> String:
 	var drawn := PackedStringArray()

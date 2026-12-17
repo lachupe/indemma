@@ -68,9 +68,6 @@ func run() -> void:
 	print("plate_cut_smoke: %s" % ("FAILED" if failed else "passed"))
 	end_test(1 if failed else 0)
 
-## The frame's surround (InstanceSurround.footprint_cut(), standing_plates()): a miniature's room realised in a frame with a land, in the
-## inn's frame off its cell (as 117079 over [242.73, 243.4] of cell 243 and 244), cuts the footprint's cell only by its plate; the rest of
-## the cell keeps the surround (no strip with nothing drawn). A footprint cell no room of it stands in is cut whole (its own ground).
 func surround_cut() -> void:
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "inn", Vector3i(244, -109, 0), "INDOORS")
@@ -88,11 +85,20 @@ func surround_cut() -> void:
 	layout.frames.cells[frame] = {Vector3i(243, -109, 0): ["inn"], cell: ["inn"], Vector3i(244, -108, 0): ["street"]}
 	var plate: Rect2 = layout.ground.plate_rect("inn")
 	check(plate.is_equal_approx(layout.rect_of("inn")), "a room realised in a frame lays its plate at its rectangle there: %s" % plate)
-	var standing: Array[Rect2] = InstanceSurround.standing_plates(layout, frame, cell, inn_space)
-	check(standing.size() == 1 and standing[0].is_equal_approx(plate), "the footprint's cell holds the inn's plate: %s" % str(standing))
-	check(InstanceSurround.standing_plates(layout, frame, Vector3i(244, -108, 0), inn_space).is_empty(),
-		"a room of the frame itself is no room of the footprint")
-	var cuts: Array[Rect2] = InstanceSurround.footprint_cut(cell, standing)
+	var none: Dictionary[String, bool] = {}
+	var cuts: Array[Rect2] = InstanceSurround.claimed_cut(layout, frame, cell, inn_space, &"", none)
+	check(cuts.size() == 1 and cuts[0].is_equal_approx(plate.intersection(RectIndex.cell_rect(cell))),
+		"the footprint's cell is cut by the inn's plate: %s" % str(cuts))
+	var street_cut: Array[Rect2] = InstanceSurround.claimed_cut(layout, frame, Vector3i(244, -108, 0), inn_space, &"", none)
+	check(street_cut.size() == 1 and street_cut[0].is_equal_approx(RectIndex.cell_rect(Vector3i(244, -108, 0))),
+		"a room of the frame itself is no room of the footprint: its cell is cut whole")
+	var held: Dictionary[String, bool] = {"inn": true}
+	check(InstanceSurround.claimed_cut(layout, frame, cell, inn_space, &"", held).is_empty(),
+		"a room the bake holds until its floor draws, its floor not drawn, keeps the frame's land over its whole footprint cell")
+	var holes: Array[Dictionary] = [{"rect": plate, "floor": 0.0, "sky": "open", "left_to_land": true}, {"rect": RectIndex.cell_rect(cell), "floor": 1.0, "sky": ""}]
+	var floors: Array = FrameLand.floors_of(holes)
+	check(floors.size() == 1 and is_equal_approx(float((floors[0] as Dictionary)["floor"]), 1.0),
+		"the land keeps under every drawn room's floor and not under a held room's floor that is not drawn: %s" % [floors])
 	var square: Rect2 = RectIndex.cell_rect(cell)
 	var bare: int = 0
 	for j: int in range(8):

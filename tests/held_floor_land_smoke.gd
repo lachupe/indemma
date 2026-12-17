@@ -45,7 +45,7 @@ func write_inputs(folder: String, value: Dictionary) -> void:
 
 func one_cell(version: int) -> Dictionary:
 	return {"format": LandInputsFile.FORMAT, "version": version, "box": Rect2(0, 0, 1, 1), "palette": {}, "plate_cuts": [],
-		"held_rooms": ["7"], "country": PackedByteArray([0]), "rock": PackedByteArray(), "owned": PackedByteArray([255])}
+		"held_rooms": {"": ["7"], "space:yard": ["8"]}, "country": PackedByteArray([0]), "rock": PackedByteArray(), "owned": PackedByteArray([255])}
 
 func land_inputs_of_another_version_refused() -> void:
 	var folder: String = test_path("land_inputs_old")
@@ -61,4 +61,8 @@ func land_inputs_name_the_held_rooms() -> void:
 	var inputs := LandInputsFile.new()
 	var why: String = inputs.read_in(folder)
 	check(why.is_empty(), "This version's land inputs open: %s" % why)
-	check(inputs.held_rooms.has("7") and inputs.held_rooms.size() == 1, "The held rooms read back: %s" % inputs.held_rooms)
+	var world: Dictionary[String, bool] = inputs.held_in(MapLayout.WORLD)
+	var yard: Dictionary[String, bool] = inputs.held_in(&"space:yard")
+	check(world.has("7") and world.size() == 1, "The world's held rooms read back: %s" % world)
+	check(yard.has("8") and yard.size() == 1, "A frame's held rooms read back for that frame: %s" % yard)
+	check(inputs.held_in(&"space:none").is_empty(), "A frame the bake holds no room of holds none")
