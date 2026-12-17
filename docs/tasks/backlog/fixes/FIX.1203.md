@@ -1,12 +1,15 @@
 ---
 id: "FIX.1203"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "bca573bbb597 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1203 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FIX.1203 — A window is a finish of the wall it sits in: RoomWindows places windows on the room's grid side, so they hang in the open beside smaller or squeezed houses
