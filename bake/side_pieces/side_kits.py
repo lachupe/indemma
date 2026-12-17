@@ -88,6 +88,7 @@ LOOK_SIZE = (4.0, 4.15)
 LOOK_GATE = (4.4, 4.15)
 SEGMENT = 4.0
 FACE_DEPTH = 0.5
+DOORWAY_PIECES = ("gate", "gate_open", "gate_rock")
 DETAIL_SHARE = 0.35
 SHADES = 5
 STRETCH_MOST = 1.5
@@ -1007,20 +1008,41 @@ def own_of(file):
     return None
 
 
+def doorway_walls():
+    """{doorway piece file: the wall it stands in}, both under assets/ without extension: the wall of the kit that lays it (its files or variants
+    of DOORWAY_PIECES; kits by name, the first wins where kits share a file), else of the pack (its template wall for its way_files), else of the
+    look whose drawn gate it is (the look's built wall)."""
+    out = {}
+    held = wall_kits.part("kits")
+    for kit in sorted(held):
+        files, variants = held[kit].get("files", {}), held[kit].get("variants", {})
+        if "wall" not in files:
+            continue
+        for piece in DOORWAY_PIECES:
+            for own in ([files[piece]] if piece in files else []) + list(variants.get(piece, [])):
+                out.setdefault(wall_kits.kit_file(own), wall_kits.kit_file(files["wall"]))
+    for pack in sorted(set(wall_kits.packs().values())):
+        for name in wall_kits.way_files().values():
+            out.setdefault("%s/%s" % (pack, name), "%s/%s" % (pack, WALL))
+    for look, model in wall_kits.look_gates()["models"].items():
+        out.setdefault(os.path.normpath(model), "%s%s/wall" % (LOOK, look))
+    return out
+
+
 def doorway_piece(file):
-    """Whether module `file` is a doorway's piece: one a kit, pack or look lays as its gate (wall_kits.doorway_walls()), or a look's built gate."""
-    return file in wall_kits.doorway_walls() or (file.startswith(LOOK) and file.rsplit("/", 1)[1] == "gate")
+    """Whether module `file` is a doorway's piece: one a kit, pack or look lays as its gate (doorway_walls()), or a look's built gate."""
+    return file in doorway_walls() or (file.startswith(LOOK) and file.rsplit("/", 1)[1] == "gate")
 
 
 def doorway_fit(file):
     """(scale, shift) across the side of doorway piece `file` (FIX.94), the one owner of how the laid piece stands in depth: (1.0, 0.0) where its
-    model's box already lies within the span of the wall it stands in (wall_kits.doorway_walls(): the wall of the kit, pack or look that lays
+    model's box already lies within the span of the wall it stands in (doorway_walls(): the wall of the kit, pack or look that lays
     it; FACE_DEPTH of that wall's depth each side of the line), else its box's middle moved onto the side's line (`shift`, along the model's own
     z after the scale) and squeezed to the wall's whole depth only where it is still deeper. A look's built gate keeps 1.0, none."""
     if file.startswith(LOOK):
         return 1.0, 0.0
     lo, hi = (c[2] for c in box(file))
-    half = FACE_DEPTH * depth_of(wall_kits.doorway_walls()[file])
+    half = FACE_DEPTH * depth_of(doorway_walls()[file])
     if -lo <= half + 1e-6 and hi <= half + 1e-6:
         return 1.0, 0.0
     scale = round(min(1.0, 2.0 * half / max(hi - lo, 0.01)), 4)

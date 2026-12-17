@@ -109,11 +109,11 @@ Needs the side stage's bake; then a close look at 1607's east gate jambs.
 doorway_fit() guessed the wall from the doorway file's folder ("<folder>/wall", else "<folder>/template-wall"), and table()
 fitted only files named gate*: the mannish_ruined kit's doorway (props/meshy-desolation-models/Ruin_Doorway_Mannish) lies in
 a folder with neither, so reach_of() failed (FileNotFoundError), while table() left it at FACE_DEPTH. Now the wall comes from
-who lays the piece: wall_kits.doorway_walls() maps each doorway file to the wall of the kit that lays it (files or variants
+who lays the piece: side_kits.doorway_walls() maps each doorway file to the wall of the kit that lays it (files or variants
 gate, gate_open, gate_rock; kits by name, the first wins where kits share a file), else of the pack (its template wall for
 its way_files), else of the look whose drawn gate it is (look/<look>/wall, LOOK_WALL_DEPTH). side_kits.doorway_piece()
 (in that map, or a look's built gate) is the one test table() uses; reach_of() and way_piece() read the same doorway_fit().
-kit_face.WALL_FILE folded into wall_kits.PACK_WALL. Fit changes against slice 2: Ruin_Doorway_Mannish depth 0.5 on main
+kit_face.WALL_FILE folded into wall_kits.PACK_WALL (the mirror of wall_kits.gd WALL_FILE). Fit changes against slice 2: Ruin_Doorway_Mannish depth 0.5 on main
 (failing on slice 2) -> 0.7143, shift 0 (z -0.7..0.7 laid -0.5..0.5 in Ruin_Wall_Mannish_Run's 1.0); the timber look's
 drawn gate (wallkits/timber/gate) 0.4286 -> 0.5 (its wall is the look's built wall, 0.7, not timber/wall.glb, 0.6). Every
 other doorway file unchanged. Shared gate files keep one header depth per mesh: elven/gate-open is fitted to the elven wall

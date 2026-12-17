@@ -72,7 +72,7 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
         held.start()
         self.addCleanup(held.stop)
         for file in ("wallkits/troll/gate", "wallkits/dwarven/gate-ruined"):
-            half = side_kits.FACE_DEPTH * side_kits.depth_of(wall_kits.doorway_walls()[file])
+            half = side_kits.FACE_DEPTH * side_kits.depth_of(side_kits.doorway_walls()[file])
             rec = dict(KIT_REC, doorway={"file": file})
             for f in ("a", "b"):
                 got = side_pieces.cover_of(face(), f, "kit", "worked", rec, set(), "1:north|2:south")["reach"]

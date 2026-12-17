@@ -999,7 +999,7 @@ class DoorwayDepth(unittest.TestCase):
         self.assertEqual(sk.doorway_fit("look/earth/gate"), (1.0, 0.0))
 
     def test_every_kit_doorway_piece_stands_within_its_wall(self):
-        for file, wall in sorted(wall_kits.doorway_walls().items()):
+        for file, wall in sorted(sk.doorway_walls().items()):
             if not os.path.exists(os.path.join(HERE, "assets", file + ".glb")):
                 continue
             lo, hi = (c[2] for c in sk.box(file))
@@ -1033,7 +1033,7 @@ class DoorwayDepth(unittest.TestCase):
 
 
 class DoorwayWallIsItsLayers(unittest.TestCase):
-    """FIX.94: the wall a doorway piece stands in is the wall of the kit, pack or look that lays it (wall_kits.doorway_walls()), never one guessed
+    """FIX.94: the wall a doorway piece stands in is the wall of the kit, pack or look that lays it (side_kits.doorway_walls()), never one guessed
     from the piece's folder or file name: a ruined kit's doorway, a model in a folder with no wall, takes its kit's wall, and the header's depth,
     the laid piece's shift and its reach read that one fit."""
 
@@ -1053,7 +1053,7 @@ class DoorwayWallIsItsLayers(unittest.TestCase):
         return self.BOXES[file]
 
     def test_a_ruined_kits_doorway_stands_in_its_kits_wall(self):
-        self.assertEqual(wall_kits.doorway_walls()[self.DOOR], self.WALL)
+        self.assertEqual(sk.doorway_walls()[self.DOOR], self.WALL)
         scale, shift = sk.doorway_fit(self.DOOR)
         lo, hi = (z * scale + shift for z in (self.BOXES[self.DOOR][0][2], self.BOXES[self.DOOR][1][2]))
         self.assertAlmostEqual(lo, -0.5, places=3)
