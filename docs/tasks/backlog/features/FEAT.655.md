@@ -35,17 +35,22 @@ Fact and owner: new: side chunk rows (owner step 8c, bake/side_chunks/); the dra
 
 - A one-room edit on a scratch copy of the piece store re-computes only the side chunks whose stamps it moved (its own
   tile and, where its pieces cross, the neighbours'); an unchanged replay computes and writes nothing.
-- Pictures equal to today's at rooms 117089 (Bree) and 6321 (forest), off screen, same camera (probe noise level:
-  under 0.2 % of pixels over 8/255).
+- Pictures at rooms 117089 (Bree) and 6321 (forest), off screen, same camera: they differ from main by no more than the
+  run-to-run noise floor of the same build, measured in the same session (restated by the ticket owner 2026-12-17; was "under
+  0.2 % of pixels over 8/255"). 2026-12-17 numbers, pixels over 8/255: the same build twice, main 0.20-1.85 % (Bree 1.70,
+  forest 1.85), branch 0.07-0.63 %; main against branch (warm runs) spawn 0.19-0.20, Bree 0.08-0.22, forest 0.84-0.92, bank
+  corner 117326 0.27-0.37, back 0.08-0.20 %.
 - Handing a chunk to the renderer costs under 2 ms on the main thread (p90 and worst reported), charged by bytes and time.
 - On a relocation no chunk of the arrival ring is shown late: the view waits for the ring, never for posing.
-- A secret find and a room seen change no baked tile and start no re-pose: only the edge mask.
+- A secret find and a room seen change no baked tile and start no re-pose or rebuild: only the edge mask (rows zeroed, banks
+  and kit modules hidden in place).
 - SideDraw's posing, model-fact learning and tile jobs are gone; no second path draws side pieces.
 
 ## Validation
 
 - Python: tests for the 8c producer (stamps, the one-room edit, unchanged replay) and the 8ce exporter's index.
-- Godot: side_draw_smoke, side_dial_smoke, earth_bank_smoke, variance_smoke, forest_filler_smoke rewritten on chunk data.
+- Godot: side_draw_smoke, side_dial_smoke, earth_bank_smoke, variance_smoke rewritten on chunk data; forest_filler_smoke
+  needed no port: it tests MapFiller and never used the side drawing code (no deleted API called).
 - Visual: Capture rooms: 117089 6321.
 - Measurement: upload ms a chunk and relocation ring from the perf tour.
 
@@ -79,7 +84,7 @@ Fact and owner: new: side chunk rows (owner step 8c, bake/side_chunks/); the dra
 
 ## Handoff / resume
 
-Updated: 2026-12-17 Europe (session 3)
+Updated: 2026-12-17 Europe (session 4, review fixes)
 Commit: see branch feat/world-chunks-1217
 Implemented: step A. `bake/side_chunks/` (8c `produce.py`, 8ce `export.py`, `table.py` stamps, `rows.py` rows and tile blob,
 `banks.py` the BankMesh port); recipe, release.sh and folders rows; `tests/test_side_chunks.py`; facts row `side_chunks.rows`.
@@ -113,6 +118,17 @@ no late tiles (no upload after the window was quiet, no side job waiting); no le
 map posed holds about 210 MB of Godot's static memory after Loading (RSS +410 MB) and stays held after releases (+150-170 MB at
 the end, nothing growing). Loading: the fill takes 3.2-6.7 s on workers; Loading times (main 40.9/21.0 s, branch 45.7/14.0 s, cold
 then warm caches) show no side cost above their noise.
+Review fixes (session 4, `<storage>/reviews/feat655-review.md`; numbers in `<storage>/world-chunks-1217/stepb-notes.md`,
+tools and pictures in `<storage>/world-chunks-1217/stepc/`): F1 7s puts each tile's side pieces in the store
+(`bake/side_pieces/tile_pieces.py`, kind `side_tile:rec`: records named in the piece, kit batches, land under world tiles); 8c
+reads only those pieces, no file and no file sums. F2 8c works from the store's changed-pieces queue: nothing moved, it stops
+(5 ms); a moved piece wakes its 3 x 3 neighbourhood only (one-room edits: 1-2 tiles in under 0.1 s). F9 the code key is the
+code 8c ran (Dirty, code_ran), not a hand list. Proof: the whole map from pieces is bit-equal to the earlier file. F3 kit
+modules are built once a tile and masked in place. F7, F8 deleted. Upload: SideFill makes every mesh and material at Loading
+(MAKING stage); a tile's hand-off is split into steps run at most 1 ms a frame plus one step: worst frame Bree 1.53 ms,
+forest 1.11, bank corner 1.24 (p90 1.24 / 1.04 / 1.10; main 75-142 / 34-80 / 30-65 ms); no tile is near 1 MB (largest 155
+KB), the cost was nodes, not bytes. Loading warm main 23.5 s, branch 13.3-19.1 s; the fill 13-16 s on workers and 6 ms main
+slices. Pictures within the noise floor (acceptance above).
 Open item, shader warm-up: PERF.126 part 2 (`perf/126-unheld-1217`, ADR 0419) has not landed; once it does, the chunk owner
 (SideDraw) adds `static func warm_drawn()` with these kinds, needs start and place (tools/warm_kinds.sh picks them up):
 banks: MeshInstance3D, ArrayMesh VERTEX|NORMAL|COLOR|INDEX, `SideDraw.material()` (MaterialLibrary.standard white,

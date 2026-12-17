@@ -75,7 +75,7 @@ itself needs no extra bake.
 | Far tiles | Bake reshaping | FEAT.602 | — | Replace Godot drawing and compare decoded tiles |
 | Ground and tree production, tile packaging and loading | Bake reshaping with the perf session | FEAT.603, PERF.36 | perf/36-tiles-store | FEAT.603 covers the single producer. PERF.36 owns tile integration, including future props from FEAT.606. |
 | Room build speed: baked prop placement, ground and side layouts read, not worked out per room | Performance track (the laptop, after the split) | PERF.89 in PERF.36, PERF.108; run-time side PERF.102-107, PERF.109 ([room build track](room-build-track.md)) | — | after the split |
-| Side tiles as baked chunks (8c producer, 8ce exporter; the game fills ready buffers) | FEAT.655 worker, pending the Bake reshaping owner | FEAT.655, ADR 0415 (proposed) | feat/world-chunks-1217 | Design recorded; producer and game side not started |
+| Side tiles as baked chunks (8c producer, 8ce exporter; the game fills ready buffers) | FEAT.655 worker | FEAT.655, ADR 0415 | feat/world-chunks-1217 | 7s puts tile pieces; 8c reads only them (Dirty, code it ran); game side done; needs the bake |
 | Cave shell file onto the RTL1 tables | Caves owner | PERF.97 | — | open |
 | Landing, packages, the store push | Coordinator | PERF.80 | — | Resume at the failed step |
 | Landing tool faults | Bake reshaping | FIX.1074 (landed); 3 more below | — | open |

@@ -25,7 +25,7 @@ Room artwork sits under the minimap. The gear holds the room mode setting.
 
 ## Side tiles baked as chunks
 
-[ADR 0415](../adr/0415-side-tiles-become-baked-chunks-a-python-step-decides-model-free-rows-p.md) (FEAT.655): bake step 8c decides the side tiles' model-free rows per 64-unit tile, again only where a tile's stamp moved; 8ce writes `side_chunks.bin` with an index for single-tile reads. The game fills ready buffers with the models' facts and masks rows by knowledge.
+[ADR 0415](../adr/0415-side-tiles-become-baked-chunks-a-python-step-decides-model-free-rows-p.md) (FEAT.655): bake step 8c decides the side tiles' model-free rows per 64-unit tile from the tile pieces 7s puts in the store, again only where a tile's stamp moved; 8ce writes `side_chunks.bin` with an index for single-tile reads. The game fills ready buffers with the models' facts and masks rows by knowledge.
 
 ## Streaming during play
 
