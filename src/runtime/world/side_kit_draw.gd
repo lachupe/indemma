@@ -54,7 +54,41 @@ static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 		base = plain_box(CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", ""))))
 	else:
 		base = CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.substr(4), str(facts.get("path", "")))
+	if base != null and facts.has("flat"):
+		base = flattened(base, float(facts["flat"]))
 	return mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
+
+static func flattened(source: Mesh, share: float) -> Mesh:
+	var made := ArrayMesh.new()
+	var across: float = maxf(share, 0.001)
+	for surface: int in range(source.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(source, surface)
+		if arrays.is_empty():
+			continue
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i: int in range(vertices.size()):
+			vertices[i].z *= across
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array:
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			for i: int in range(normals.size()):
+				normals[i] = Vector3(normals[i].x, normals[i].y, normals[i].z / across).normalized()
+			arrays[Mesh.ARRAY_NORMAL] = normals
+		if arrays[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
+			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+			for i: int in range(0, tangents.size(), 4):
+				var turned := Vector3(tangents[i], tangents[i + 1], tangents[i + 2] * across).normalized()
+				tangents[i] = turned.x
+				tangents[i + 1] = turned.y
+				tangents[i + 2] = turned.z
+			arrays[Mesh.ARRAY_TANGENT] = tangents
+		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
+	made.resource_name = source.resource_name
+	for key: StringName in source.get_meta_list():
+		if not GpuReadback.own_meta(key) and key != FarLevels.MADE:
+			made.set_meta(key, source.get_meta(key))
+	return made
 
 static func plain_box(file: Mesh) -> Mesh:
 	if file == null:

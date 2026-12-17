@@ -134,23 +134,19 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 static func dressing_job(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary, overlay: MapOverlay = null) -> DressingJob:
 	FrameBudget.begin(&"dress.gather")
 	var job := DressingJob.new()
-	job.site = DressingSite.of(catalogue, overlay, room.id, DiscoveryPolicy.of(catalogue), room.ground_facts, room.sides_known, GraphicsWords.light())
+	var build: Dictionary = GraphicsSettings.room_build()
+	var kit_light: bool = str(build["trees"]) == "light"
+	job.site = DressingSite.of(catalogue, overlay, room.id, DiscoveryPolicy.of(catalogue), room.ground_facts, room.sides_known, kit_light)
 	RoomArea.keep(room, job.site.play_area)
 	job.catalogue = catalogue
 	job.overlay = overlay
 	job.patch = patch
-	job.features_on = overlay != null and features_wanted()
+	job.features_on = overlay != null and bool(build["features"])
 	job.ground_tint = Color(str(patch.get("ground_color", Vocab.ground_colour(room.terrain))))
 	room.tree_mood = job.site.mood
 	room.tree_species = job.site.species
 	FrameBudget.end(&"dress.gather")
 	return job
-
-static func features_wanted() -> bool:
-	var asked: String = OS.get_environment(FeatureDressing.ENV)
-	if asked == "1" or asked == "0":
-		return asked == "1"
-	return GraphicsSettings.live_land_features()
 
 static func dark_wood(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	if not str(catalogue.field(id, "terrain", "")) in TerrainPlacing.DEEP_TERRAINS or catalogue.layout.frame_of(id) != MapLayout.WORLD:

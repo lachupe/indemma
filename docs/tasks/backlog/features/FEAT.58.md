@@ -1,7 +1,7 @@
 ---
 id: "FEAT.58"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.58"
@@ -155,3 +155,7 @@ Step 3 (decisions 8 and 9) done on branch `feat58-doll-mounts-2026-10-17` (2026-
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 9c7daf50f (2026-10-17) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Closed (2026-12-17)
+
+Acceptance met in landed code: steps 1-3 (dialog, health, equipment cards, peek, Consider via MMapper.Char.Consider, Give mode, mouse bindings, Doll button, mounts) are on main (src/runtime/hud/examine_popup.gd, tests/examine_popup_smoke.gd); the consider parser is on MMapper branch mume3d (check 2026-11-12). The user, 2026-10-17: "Works in general"; its defects FIX.234-241 landed. The user's look at the doll on screen was never recorded; no broken verdict stands.
