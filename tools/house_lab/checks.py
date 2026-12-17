@@ -287,7 +287,8 @@ def _walkable(doc: dict, room: dict, step: float = 1.0):
 
 def column_faults(doc: dict) -> list[str]:
     out = []
-    ceilings = [b for b in (_local_box(p) for p in doc["placements"] if p["part"] in P.CEILING_PARTS) if b is not None]
+    ceilings = [b for b in (_local_box(p) for p in doc["placements"] if p["part"] in P.CEILING_PARTS + P.FLOOR_PARTS)
+                if b is not None]
     floor_tops = {p["storey"]: _local_box(p)[1][1] for p in doc["placements"] if p["part"] in P.FLOOR_PARTS}
     for p in doc["placements"]:
         if p["part"] not in P.COLUMNS.values() or p["key"] != f"post/{p['source'].get('vertex')}":
@@ -301,6 +302,46 @@ def column_faults(doc: dict) -> list[str]:
             out.append(f"{p['key']} stops {min(above) - b[1][1]:.2f} under the ceiling it should hold")
         if p["storey"] in floor_tops and abs(b[0][1] - floor_tops[p["storey"]]) > GRID:
             out.append(f"{p['key']} does not stand on its floor")
+    return out
+
+
+def battlement_faults(doc: dict) -> list[str]:
+    out = []
+    level, storey, slab = doc["inputs"]["level"], doc["inputs"]["storey"], float(P.JOIST_ZONE)
+    rooms = [r for r in doc["rooms"] if not r["decorative"]]
+
+    def covers(r, o) -> bool:
+        return r["rect"][0] < o["rect"][2] and o["rect"][0] < r["rect"][2] and r["rect"][1] < o["rect"][3] and o["rect"][1] < r["rect"][3]
+
+    top = [r for r in rooms if not any(o["storey"] == r["storey"] + r["levels"] and covers(r, o) for o in rooms)]
+    walks = [(p["key"], _local_box(p)) for p in doc["placements"] if p["part"] == "roof_walk"]
+    inset = float(P.CORNER)
+    for r in top:
+        y = r["storey"] * level + (r["levels"] - 1) * level + storey + slab
+        x0, z0, x1, z1 = r["rect"]
+        for x in (x0 + inset, (x0 + x1) / 2, x1 - inset):
+            for z in (z0 + inset, (z0 + z1) / 2, z1 - inset):
+                over = [k for k, b in walks if b is not None and b[0][0] - GRID <= x <= b[1][0] + GRID
+                        and b[0][2] - GRID <= z <= b[1][2] + GRID and abs(b[1][1] - y) < GRID]
+                if not over:
+                    out.append(f"({x:g}, {z:g}) on {r['key']} has no walk at {y:g}")
+    keyed = {p["key"]: _local_box(p) for p in doc["placements"]}
+    top_keys = {r["key"] for r in top}
+    for run in doc["runs"]:
+        if run["kind"] != "exterior" or not any(k in top_keys for k in run["rooms"]):
+            continue
+        parapet = keyed.get(f"battlement/{run['key']}/parapet")
+        if parapet is None:
+            out.append(f"{run['key']}: a top edge without a parapet")
+            continue
+        merlons = [b for k, b in keyed.items() if k.startswith(f"battlement/{run['key']}/merlon-")]
+        if not merlons:
+            out.append(f"{run['key']}: a parapet without merlons")
+        out += [f"{run['key']}: a merlon off its parapet" for b in merlons if abs(b[0][1] - parapet[1][1]) > GRID]
+    sockets = {s["key"] for s in doc["sockets"]}
+    for d in doc["doors"]:
+        if d["part"] == "gate_arch" and f"gate/{d['key']}/portcullis" not in sockets:
+            out.append(f"{d['key']}: a gate without its portcullis socket")
     return out
 
 
@@ -521,10 +562,11 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
         found_all = [("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
                      ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc)), ("climb", climb_faults(doc)),
                      ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc)), ("stone", stone_faults(doc)),
-                     ("base", base_closed_faults(doc))]
+                     ("base", base_closed_faults(doc)), ("column", column_faults(doc))]
+        if fixture.roof == plan_mod.BATTLEMENTS:
+            found_all.append(("battlement", battlement_faults(doc)))
         if doc["inputs"]["setting"] == "rock":
-            found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc)),
-                          ("column", column_faults(doc))]
+            found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc))]
         for name, found in found_all:
             if found:
                 faults[f"heading {h} {name}"] = found

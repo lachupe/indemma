@@ -288,6 +288,45 @@ def _dwarf_fluted() -> plan.Fixture:
     return _hall("dwarf-fluted", "a long dwarven hall: 4x2 cells, one storey, fluted columns", 4, 2, 1, "fluted", False)
 
 
+def _cells(key: str, x0: int, cols: int, rows: int, storey: int, levels: int, columns: str) -> tuple[tuple, tuple]:
+    cells = [(c, r) for r in range(rows) for c in range(cols)]
+    rooms = tuple(room(f"{key}-{c}{r}", x0 + 16 * c, 16 * r, x0 + 16 * c + 16, 16 * r + 16, storey=storey, hall=key,
+                       levels=levels, columns=columns) for c, r in cells)
+    shared = tuple(Shared(f"{key}-{a}{b}", f"{key}-{c}{d}", "open", source=f"one hall {key}")
+                   for a, b in cells for c, d in cells if (c, d) in ((a + 1, b), (a, b + 1)))
+    return rooms, shared
+
+
+def _keep() -> plan.Fixture:
+    hall, hall_ways = _cells("keep", 16, 3, 2, 0, 2, "round")
+    under, under_ways = _cells("under", 16, 3, 2, -1, 1, "square")
+    towers = (room("keep-tw", 0, 0, 16, 16, levels=3), room("keep-te", 64, 16, 80, 32, levels=3))
+    shared = hall_ways + under_ways + (
+        Shared("keep-tw", "keep-00", "door", P.q(8), swing_into="keep-tw", source="way:hall-west tower"),
+        Shared("keep-te", "keep-21", "door", P.q(24), swing_into="keep-te", source="way:hall-east tower"))
+    openings = (_w("keep-11", "south", 40, "door", span="4.4", source="way:the keep's gate"),
+                _w("keep-tw", "north", 8), _w("keep-tw", "west", 8), _w("keep-te", "east", 24), _w("keep-te", "south", 72),
+                _w("keep-00", "north", 24), _w("keep-10", "north", 40), _w("keep-20", "north", 56))
+    return _fixture("keep", "a castle keep: a great hall two storeys high on round columns over a vaulted undercroft, two "
+                    "square towers three storeys high, battlements on every top edge, a gate arch, a round corner tower and "
+                    "tower caps as models", hall + under + towers, shared, openings, (80, 32), roof=plan.BATTLEMENTS,
+                    family="castle", towers=("keep-tw", "keep-te"), round_towers=((P.q(64), P.q(0)),),
+                    climbs=(Climb("turning", "under-00", "keep-00", (P.q(18), P.q("1.3")), 90),))
+
+
+def _curtain() -> plan.Fixture:
+    rooms = (room("curtain-tw", 0, 0, 16, 16, levels=3), room("curtain-wall", 16, 4, 48, 12, levels=2),
+             room("curtain-te", 48, 0, 64, 16, levels=3))
+    shared = (Shared("curtain-wall", "curtain-tw", "door", P.q(8), swing_into="curtain-wall", source="way:west tower-wall passage"),
+              Shared("curtain-wall", "curtain-te", "door", P.q(8), swing_into="curtain-wall", source="way:wall passage-east tower"))
+    openings = (_w("curtain-tw", "west", 8, "door", source="way:the west tower's door"),
+                _w("curtain-wall", "north", 24), _w("curtain-wall", "north", 40), _w("curtain-wall", "south", 32),
+                _w("curtain-tw", "north", 8), _w("curtain-te", "east", 8), _w("curtain-te", "south", 56))
+    return _fixture("curtain", "a curtain wall two storeys high between two square towers three storeys high, a passage in "
+                    "the wall, battlements along both, caps on the towers as models", rooms, shared, openings, (64, 16),
+                    roof=plan.BATTLEMENTS, family="castle", towers=("curtain-tw", "curtain-te"))
+
+
 def _pony() -> plan.Fixture:
     return replace(plan.fixtures()["pony"], key="pony-town", tags=("town",))
 
@@ -379,6 +418,8 @@ def build_town() -> Town:
                 at=(q(-150), q(90))),
         replace(_house("dwarf-fluted", _dwarf_fluted(), "rock", "underground_hall", "none", "big", rows=("G1",)),
                 at=(q(-150), q(140))),
+        replace(_house("keep", _keep(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-240), q(220))),
+        replace(_house("curtain", _curtain(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-120), q(220))),
     ]
     houses = tuple(lane_row + wide_row + square_row + slope_row + outer)
 

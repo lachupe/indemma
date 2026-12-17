@@ -589,6 +589,53 @@ class DwarvenHalls(unittest.TestCase):
                 for (_, a1), (b0, _) in zip(ordered, ordered[1:]):
                     self.assertGreaterEqual(b0 - a1, 2 * float(P.CORNER) + float(P.WALL_DEPTH), (key, z))
 
+class Castle(unittest.TestCase):
+    KEYS = ("keep", "curtain")
+
+    def test_every_castle_passes_its_checks_with_walks_parapets_merlons_and_slits(self):
+        fixtures = town.fixtures()
+        for key in self.KEYS:
+            self.assertEqual(checks.run_all(fixtures[key]), {}, key)
+            parts = {p["part"] for p in plan.build(fixtures[key], 0)["placements"]}
+            self.assertTrue({"roof_walk", "parapet", "merlon", "arrow_slit", "ashlar"} <= parts, key)
+
+    def test_a_tower_over_a_lower_block_keeps_its_parapet_on_the_shared_wall_and_equal_rooms_get_none(self):
+        doc = plan.build(town.fixtures()["keep"], 0)
+        rooms = {r["key"]: r for r in doc["rooms"]}
+        parapets = {p["source"]["run"] for p in doc["placements"] if p["part"] == "parapet"}
+        for run in doc["runs"]:
+            levels = {rooms[k]["levels"] for k in run["rooms"] if k}
+            if run["kind"] != "exterior" and run["storey"] == 0:
+                self.assertEqual(run["key"] in parapets, len(levels) > 1, run["key"])
+
+    def test_a_missing_parapet_walk_or_portcullis_and_a_floating_merlon_are_refused(self):
+        doc = plan.build(town.fixtures()["keep"], 0)
+        merlon = next(p for p in doc["placements"] if p["key"] == "battlement/north-2/merlon-0")
+        merlon["local"]["origin"][1] += 0.5
+        doc["placements"] = [p for p in doc["placements"] if p["key"] != "battlement/north-1/parapet"
+                             and not p["key"].startswith("walk/keep-te")]
+        doc["sockets"] = [s for s in doc["sockets"] if not s["key"].endswith("/portcullis")]
+        found = " ".join(checks.battlement_faults(doc))
+        for words in ("north-1: a top edge without a parapet", "on keep-te has no walk", "north-2: a merlon off its parapet",
+                      "a gate without its portcullis socket"):
+            self.assertIn(words, found)
+
+    def test_the_models_stand_on_named_sockets(self):
+        doc = plan.build(town.fixtures()["keep"], 0)
+        purposes = {s["purpose"] for s in doc["sockets"]}
+        self.assertTrue({"tower cap (model)", "round corner tower (model)", "portcullis (model)",
+                         "machicolation over the gate (model)"} <= purposes)
+        caps = {s["key"] for s in doc["sockets"] if s["purpose"] == "tower cap (model)"}
+        self.assertEqual(caps, {f"tower/{k}/cap" for k in town.fixtures()["keep"].towers})
+
+    def test_the_undercroft_columns_hold_the_floor_above(self):
+        doc = plan.build(town.fixtures()["keep"], 0)
+        under = [p for p in doc["placements"] if p["storey"] == -1 and p["part"] in P.COLUMNS.values()
+                 and p["key"] == f"post/{p['source']['vertex']}"]
+        self.assertTrue(under)
+        self.assertEqual(checks.column_faults(doc), [])
+
+
 
 if __name__ == "__main__":
     unittest.main()
