@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 6, package 0, baking 0, shots 11, live 26, user 110 (153 in flight).
+Counts: fixing 0, gate 6, package 0, baking 0, shots 11, live 27, user 110 (154 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -41,7 +41,7 @@ none
 - [FEAT.634](../../docs/tasks/backlog/features/FEAT.634.md) Scale town paving to people and buildings (needs-verification, P2) — feat/paving-scale-dec15 — Verifier · visual · Street flags look smaller against the same person and buildings, with distinct joints and relief. · capture --queue
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (needs-verification, P2) — records/landed-trailers-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 
-## live (26) — awaiting a scenario, measurement, live check, review or user decision
+## live (27) — awaiting a scenario, measurement, live check, review or user decision
 
 - [FIX.1172](../../docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exteri… (needs-verification, P0) — fix/1172-pony-in-bree — Coordinator · scenario · Walk the five rooms and return at town scale
 - [FIX.1203](../../docs/tasks/backlog/fixes/FIX.1203.md) A window is a finish of the wall it sits in: RoomWindows places windo… (needs-verification, P0) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1203 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
@@ -66,6 +66,7 @@ none
 - [FIX.1179](../../docs/tasks/backlog/fixes/FIX.1179.md) Found tool: one Python owner for decision writing and freshness, writ… (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1179 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FIX.1184](../../docs/tasks/backlog/fixes/FIX.1184.md) Pre-bake sync rejects a package whose map seed edit awaits its bake (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1184 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FIX.1197](../../docs/tasks/backlog/fixes/FIX.1197.md) A building's rooms take the floor its words state when their own word… (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1197 --session=ID · Coordinator · blocked · visual verification needs a reported room or a Capture rooms: line
+- [FIX.1198](../../docs/tasks/backlog/fixes/FIX.1198.md) Delete RigPool's second read path (load_threaded_request); bodies com… (needs-verification, P2) — fix/loading-next-1217 — Coordinator · identify builder with ticket_review.py attribute FIX.1198 --session=ID · Coordinator · scenario · A tour that meets a made-for and a notable mob reads no body after the Loading step
 - [FIX.1200](../../docs/tasks/backlog/fixes/FIX.1200.md) A pier's way down is the ladder its words name beside the deck, never… (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1200 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FIX.1201](../../docs/tasks/backlog/fixes/FIX.1201.md) Full trees chosen mid-game: the rooms already drawn (and cached) keep… (needs-verification, P2) — fix/1201-tree-kit-1216 — Coordinator · scenario · After switching Trees light to full mid-game the room in view and rooms from the cache draw the full models without restart
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.

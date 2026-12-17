@@ -6,11 +6,14 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-branch: "fix/loading-next-1217"
 verification: {"scenario": "A tour that meets a made-for and a notable mob reads no body after the Loading step"}
 topic_plan: "docs/plan/loading-track.md"
 fast_check: "rig_pool smoke: close returns without a main-loop turn"
 deep_check: "a tour meeting a made-for and a notable mob: after_ready stays 0"
+landed: "56496e7b81b7 2026-12-17"
+stage: "live"
+branch: "fix/loading-next-1217"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1198 --session=ID \u00b7 Coordinator \u00b7 scenario \u00b7 A tour that meets a made-for and a notable mob reads no body after the Loading step"
 ---
 
 # FIX.1198 — Delete RigPool's second read path (load_threaded_request); bodies come from the Loading step
