@@ -1717,7 +1717,7 @@ def fixtures() -> dict[str, Fixture]:
         _wall("wall16-gate", "16-unit wall, centred 4.4 reserved span (gate)", [aperture("door", 8, "4.4", "way:south")]),
         _wall("wall16-offset", "16-unit wall, displaced entrance at 11", [aperture("door", 11, 4, "way:south")]),
         _wall("wall16-windows", "16-unit wall, two windows",
-              [aperture("window", 6, 4, "window:1"), aperture("window", 10, 4, "window:2")]),
+              [aperture("window", 4, 4, "window:1"), aperture("window", 12, 4, "window:2")]),
         _wall("wall16-surround", "16-unit wall: window, plain, door, plain, window",
               [aperture("window", 2, 4, "window:1"), aperture("door", 8, 4, "way:south"), aperture("window", 14, 4, "window:2")]),
         _wall("wall16-cornered", "16-unit wall between corner posts, displaced entrance",

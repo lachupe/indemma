@@ -322,6 +322,114 @@ class LabTown(unittest.TestCase):
         self.assertIn("window_without_front", codes)
         self.assertTrue(any("window_without_front" in r for rows in town.house_faults(out).values() for r in rows))
 
+    def _raw(self):
+        with unittest.mock.patch.object(town, "_abut", lambda houses: list(houses)):
+            return [h for h in town.build_town().houses if h.plain is not None and h.fixture is not None]
+
+    def _walled_on(self, h: town.House, side: str, **lone) -> list[town.House]:
+        w, d = h.footprint
+        alone = replace(h, at=(P.q(1000), P.q(1000)), **lone)
+        dx, dz = {"east": (w, 0), "west": (-w, 0), "south": (0, d), "north": (0, -d)}[side]
+        wall = replace(alone, key="wall", at=(alone.at[0] + dx, alone.at[1] + dz), plain=None, fixture=None)
+        return town._abut([alone, wall])
+
+    def _unstacked(self, h: town.House, touched) -> list[tuple]:
+        out = []
+        rooms = {r.key: r for r in h.plain.rooms}
+        for source, key, _, end, _ in h.plain.moved:
+            if not end:
+                continue
+            o = next(p for p in h.plain.openings if p.source == source)
+            r = rooms[key]
+            lo, hi = (r.z0, r.z1) if o.side in ("east", "west") else (r.x0, r.x1)
+            rest = tuple(p for p in h.plain.openings if p is not o)
+            stacked = [p.at for p in rest if p.room != key and p.side == o.side
+                       and town._line(rooms[p.room], o.side) == town._line(r, o.side)
+                       and lo <= p.at - o.span / 2 and p.at + o.span / 2 <= hi]
+            builds = [at for at in stacked if not town.walled(h, h.plain, replace(o, at=at), touched)
+                      and not plan.build(replace(h.plain, openings=rest + (replace(o, at=at),)), 0)["diagnostics"]]
+            if not builds:
+                continue
+            column = next(c for c in vary.columns(h.fixture) if any(p.source == source for p in c))
+            if not any(p.room != key for p in column):
+                out.append((h.key, source, end, [float(a) for a in builds]))
+        return out
+
+    def test_a_moved_window_joins_another_storeys_column_where_one_builds(self):
+        for h in self.town.houses:
+            if h.plain is not None and h.fixture is not None:
+                self.assertEqual(self._unstacked(h, town.stretches(h, self.town.houses)), [], h.key)
+        checked = 0
+        for h in self._raw():
+            for side in ("east", "west", "north", "south"):
+                if not any(o.side == side and o.kind == "window" for o in h.plain.openings):
+                    continue
+                out = self._walled_on(h, side)
+                lone = out[0]
+                self.assertEqual(self._unstacked(lone, town.stretches(lone, out)), [], (h.key, side))
+                checked += len(lone.plain.moved)
+        self.assertTrue(checked)
+
+    def test_the_stacked_spots_come_first_then_the_old_place_on_the_opposite_front(self):
+        for h in self._raw():
+            rooms = {r.key: r for r in h.plain.rooms}
+            for o in h.plain.openings:
+                if o.kind != "window":
+                    continue
+                side = town.OPPOSITE[o.side]
+                spots = town._spots(h.plain, rooms[o.room], o, side)
+                stacked = [p.at for p in h.plain.openings if p.room != o.room and p.side == side
+                           and town._line(rooms[p.room], side) == town._line(rooms[o.room], side)]
+                first = [a for a in spots if a in stacked]
+                self.assertEqual(spots[:len(first)], first, (h.key, o.source, spots))
+                if o.at in spots and o.at not in stacked:
+                    self.assertEqual(spots[len(first)], o.at, (h.key, o.source, spots))
+
+    def test_a_moved_window_records_which_front_took_it(self):
+        fronts = set()
+        for h in self._raw():
+            for side in ("east", "west", "north", "south"):
+                lone = self._walled_on(h, side)[0]
+                for source, key, start, end, rule in lone.plain.moved:
+                    if not end:
+                        self.assertNotIn("front of the room", rule, (h.key, source))
+                        continue
+                    o = next(p for p in h.plain.openings if p.source == source)
+                    r = next(x for x in h.plain.rooms if x.key == key)
+                    named = town.FRONTS[town._fronts(r, o).index(end.split()[0])]
+                    self.assertEqual(rule, f"off a touching stretch to {named} of the room", (h.key, source))
+                    fronts.add(named)
+        self.assertIn("the opposite front", fronts)
+
+    def test_surrounds_closer_than_the_family_gap_are_refused_for_every_family(self):
+        for family, m in P.MEASURES.items():
+            gap = m.surround_gap
+            self.assertGreater(gap, 0, family)
+            ends = ("free", "free")
+            near = fit_run("r", 40, [aperture("window", 10, 2, "a"), aperture("window", 12 + gap / 2, 2, "b")], ends, family)
+            self.assertIn("surrounds_too_close", [d.code for d in near.diagnostics], family)
+            touching = fit_run("r", 40, [aperture("window", 10, 2, "a"), aperture("window", 12, 2, "b")], ends, family)
+            self.assertIn("surrounds_too_close", [d.code for d in touching.diagnostics], family)
+            clear = fit_run("r", 40, [aperture("window", 10, 2, "a"), aperture("window", 12 + gap, 2, "b")], ends, family)
+            self.assertNotIn("surrounds_too_close", [d.code for d in clear.diagnostics], family)
+
+    def test_a_variation_naming_a_dropped_window_is_a_fault_not_a_crash(self):
+        checked = []
+        for h in self._raw():
+            for o in h.plain.openings:
+                if o.kind != "window" or sum(p.room == o.room and p.kind == "window" for p in h.plain.openings) < 2:
+                    continue
+                named = replace(h.variation, shifts=((o.source, P.q(0)),))
+                with unittest.mock.patch.object(town, "_spots", lambda *a: []):
+                    out = self._walled_on(h, o.side, variation=named)
+                lone = out[0]
+                if o.source in {p.source for p in lone.plain.openings} or plan.stranded_wrong(lone.plain):
+                    continue
+                faults = town.opening_faults(replace(self.town, houses=tuple(out)))
+                self.assertIn(f"{lone.key} variation shifts {o.source}, which left the house off a touching stretch", faults)
+                checked.append((h.key, o.source))
+        self.assertTrue(checked)
+
     def test_a_piece_reaching_any_distance_over_another_plot_is_refused(self):
         cache = {h.key: town.placed(h) for h in self.town.houses}
         far = max((h for h in self.town.houses if h.key != "h1"), key=lambda h: abs(h.at[0] - self.by_key["h1"].at[0]))

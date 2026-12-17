@@ -538,6 +538,7 @@ def walled(house: House, fixture: plan.Fixture, opening: Opening, touched: list[
 
 
 OPPOSITE = {"east": "west", "west": "east", "north": "south", "south": "north"}
+FRONTS = ("the opposite front", "the nearer side front", "the farther side front")
 
 
 def _fronts(r, o: Opening) -> list[str]:
@@ -554,9 +555,9 @@ def _spots(fixture: plan.Fixture, r, o: Opening, side: str) -> list[Fraction]:
     lo, hi = (r.z0, r.z1) if side in ("east", "west") else (r.x0, r.x1)
     stacked = [p.at for p in fixture.openings
                if p.room != r.key and p.side == side and _line(next(x for x in fixture.rooms if x.key == p.room), side) == _line(r, side)]
-    first = [o.at] if side == OPPOSITE[o.side] else []
+    kept = [o.at] if side == OPPOSITE[o.side] else []
     out = []
-    for at in first + sorted(stacked) + [lo + (hi - lo) * k / 4 for k in (2, 1, 3)]:
+    for at in sorted(stacked) + kept + [lo + (hi - lo) * k / 4 for k in (2, 1, 3)]:
         if at not in out and lo <= at - o.span / 2 and at + o.span / 2 <= hi:
             out.append(at)
     return out
@@ -566,16 +567,24 @@ def _move(house: House, fixture: plan.Fixture, o: Opening, touched) -> tuple[pla
     r = next(r for r in fixture.rooms if r.key == o.room)
     start = f"{o.side} {o.at}"
     rest = tuple(p for p in fixture.openings if p is not o)
-    for side in _fronts(r, o):
+    refused: set[str] = set()
+    for side, front in zip(_fronts(r, o), FRONTS):
         for at in _spots(fixture, r, o, side):
             moved = replace(o, side=side, at=at)
             if not on_side(fixture, moved) or walled(house, fixture, moved, touched):
                 continue
             trial = replace(fixture, openings=rest + (moved,))
-            if not plan.build(trial, 0)["diagnostics"]:
-                rule = "the opposite front" if side == OPPOSITE[o.side] else "the nearest free front"
-                return trial, (o.source, o.room, start, f"{side} {at}", f"off a touching stretch to {rule} of the room")
-    return replace(fixture, openings=rest), (o.source, o.room, start, "", "off a touching stretch; no free front of the room takes it")
+            wrong = plan.build(trial, 0)["diagnostics"]
+            if not wrong:
+                return trial, (o.source, o.room, start, f"{side} {at}", f"off a touching stretch to {front} of the room")
+            refused |= {d["code"] for d in wrong}
+    why = f"every free spot is refused by {', '.join(sorted(refused))}" if refused else "the room has no free front"
+    return replace(fixture, openings=rest), (o.source, o.room, start, "", f"off a touching stretch; {why}")
+
+
+def lost_shifts(variation: Variation, fixture: plan.Fixture) -> list[str]:
+    there = {o.source for o in fixture.openings}
+    return sorted({name for name, _ in variation.shifts if name not in there and any(m[0] == name for m in fixture.moved)})
 
 
 def _abut(houses: list[House]) -> list[House]:
@@ -593,8 +602,8 @@ def _abut(houses: list[House]) -> list[House]:
                 plain, move = _move(h, plain, o, touched)
                 moves.append(move)
         plain = replace(plain, moved=tuple(moves))
-        stranded = plan.stranded_wrong(plain)
-        fixture = None if h.fixture is None else plain if stranded else vary(plain, h.variation)
+        kept = plan.stranded_wrong(plain) or lost_shifts(h.variation, plain)
+        fixture = None if h.fixture is None else plain if kept else vary(plain, h.variation)
         out.append(replace(h, plain=plain, fixture=fixture))
     return out
 
@@ -913,6 +922,9 @@ def opening_faults(town: Town) -> list[str]:
             for o in f.openings:
                 if walled(h, f, o, touched):
                     out.append(f"{h.key} {o.kind} in {o.room} opens on the {o.side} side where it stands wall to wall")
+        if h.plain is not None:
+            for name in lost_shifts(h.variation, h.plain):
+                out.append(f"{h.key} variation shifts {name}, which left the house off a touching stretch")
     return out
 
 

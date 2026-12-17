@@ -121,8 +121,13 @@ class WallFit(unittest.TestCase):
                          (14, 16, "wall_half")])
 
     def test_two_windows(self):
-        self.assert_run(fit_run("s", 16, [aperture("window", 6, 4, "a"), aperture("window", 10, 4, "b")]),
-                        [(0, 4, "wall"), (4, 8, "window"), (8, 12, "window"), (12, 16, "wall")])
+        self.assert_run(fit_run("s", 16, [aperture("window", 4, 4, "a"), aperture("window", 12, 4, "b")]),
+                        [(0, 2, "wall_half"), (2, 6, "window"), (6, 10, "wall"), (10, 14, "window"), (14, 16, "wall_half")])
+
+    def test_touching_surrounds_are_refused(self):
+        result = fit_run("s", 16, [aperture("window", 6, 4, "a"), aperture("window", 10, 4, "b")])
+        self.assertEqual([d.code for d in result.diagnostics], ["surrounds_too_close"])
+        self.assertEqual(result.segments, ())
 
     def test_every_door_offset_covers_exactly_once(self):
         centre = Fraction(33, 10)

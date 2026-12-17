@@ -12650,7 +12650,7 @@
   },
   {
    "id": "lab.joint_size",
-   "sees": "how big a house lab joint post or pier stands and how big a free column stands: each kit family's own measures; a dwarven or castle pier is as deep as its wall and stands flush with it, a timber post stands its set projection proud, a free column keeps its own size",
+   "sees": "how big a house lab joint post or pier stands and how big a free column stands: each kit family's own measures; a dwarven or castle pier is as deep as its wall and stands flush with it, a timber post stands its set projection proud, a free column keeps its own size; two opening surrounds on one wall run keep at least the family's surround gap (one post width) clear between them",
    "stage": "shared rule",
    "owner": "tools/house_lab/parts.py:MEASURES",
    "record": "",
@@ -12665,13 +12665,13 @@
    "guards": [
     "tests/test_lab_town.py"
    ],
-   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py joint_faults() refuses a joint post wider than its walls plus its kit's projection",
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py joint_faults() refuses a joint post wider than its walls plus its kit's projection; tools/house_lab/wall_fit.py _reserve() refuses surrounds closer than the family's surround gap",
    "ticket": "FEAT.633 slice 17",
    "state": "open"
   },
   {
    "id": "lab.house_adjacency",
-   "sees": "which house lab houses in the town stand wall to wall: touching is read from the laid plots, each touching house keeps its own walls and materials, its roof ends flush on the shared plot line with its wall closed up to the roof edge, and nothing of one house stands over the other's plot; a window on a touching stretch moves to a free front of its room and the move is recorded in the doc, a real room with no free front left for its last window is refused, and a door on a touching stretch is refused",
+   "sees": "which house lab houses in the town stand wall to wall: touching is read from the laid plots, each touching house keeps its own walls and materials, its roof ends flush on the shared plot line with its wall closed up to the roof edge, and nothing of one house stands over the other's plot; a window on a touching stretch moves to a free front of its room (the opposite front first, then the nearer side front, then the farther; on each front first to a spot where another storey's opening stands, so it joins that column) and the move and the front that took it are recorded in the doc; a window no spot takes is dropped and recorded, and a variation that shifts a dropped window is a town fault; a real room with no free front left for its last window is refused, and a door on a touching stretch is refused",
    "stage": "shared rule",
    "owner": "tools/house_lab/town.py:_abut",
    "record": "",
@@ -12686,7 +12686,7 @@
    "guards": [
     "tests/test_lab_town.py"
    ],
-   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/town.py frontage_faults() and neighbour_faults() refuse a gap in a wall-to-wall row, shared volume and any piece over the neighbour's plot; flush_faults() refuses an abutting side whose wall face does not stand on the plot line from the floor to the flush roof edge; opening_faults() refuses any opening on a touching stretch, and plan.py stranded_wrong() refuses a real room left without its last window",
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/town.py frontage_faults() and neighbour_faults() refuse a gap in a wall-to-wall row, shared volume and any piece over the neighbour's plot; flush_faults() refuses an abutting side whose wall face does not stand on the plot line from the floor to the flush roof edge; opening_faults() refuses any opening on a touching stretch, and any variation shift naming a dropped window, and plan.py stranded_wrong() refuses a real room left without its last window",
    "ticket": "FEAT.633 slice 18",
    "state": "open"
   }
