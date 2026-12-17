@@ -78,6 +78,7 @@ loading study (indemma-knowledge `studies/loading-1216/README.md`, ranked list `
 | 6 | FEAT.651 | Fornost_Tile.glb: shrink or retire (the user's choice) |
 | 7 | PERF.131 | The study's probes on the laptop, cold and warm |
 | 8 | FIX.1198 | Figures' rig reads off the pool's low lanes too (RigPool to KitLoad's reader) |
+| 9 | PERF.137 | Side tiles in reach of the start room built in the Loading step, a relocation's before its view shows |
 | 10 | PERF.138 | Far levels, mesh copies and nature pieces built in the Loading step on a worker (stop-gap before PERF.128, ~0.5 GB) |
 | 11 | PERF.139 | Procedural props as prefabs: one merged mesh per kind, look, variety and material; no glow, lamp or window mesh per instance |
 | 12 | PERF.140 | Timing scopes for the room build ladder's unmeasured ~3.4 s |
