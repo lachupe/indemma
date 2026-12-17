@@ -18,8 +18,8 @@ Per room (every room of the release map has an entry, an empty list included):
      user, 2026-10-31: "use flags for shops, herbs and similar to add furniture"); the reading wins (no kind it already
      placed), a room under a roof (or a city's) takes the set's `indoor` list and any other its `outdoor` list, a slot
      of alternatives is chosen by a hash of the room's key (stable variety), and a hand layer still owns its room;
-  3. a doorway kind resolves ONCE, on one side, as the side's opening (never a loose prop); one a door draws on its side
-     is the door's;
+  3. a doorway kind resolves ONCE, on one side, as the side's opening; one a door draws on its side is the door's; one
+     with no side, or on a side with no way out, is never placed (`no_wall`, ADR 0427: never a single archway);
   4. max_props counts what is left, the reading's items first (an opening is a side's, not counted).
 Every reading prop, row and exit ends in exactly one OUTCOME from a closed set (`drawn:<builder>` or `decided:<why>`);
 an outcome outside the set, or a kind with no registry row, stops the bake (BakeError).
@@ -66,6 +66,7 @@ DECIDED_WHY = ('crowd', 'loose', 'system', 'skip', 'reread', 'none',
                'placement',
                'merged',
                'doorway_elsewhere',
+               'no_wall',
                'over_limit',
                'unregistered')
 OUTCOMES = frozenset(DRAWN + tuple('decided:' + w for w in DECIDED_WHY))
@@ -539,10 +540,6 @@ class Room:
         self.records.append([category, key, outcome(name)])
         return len(self.records) - 1
 
-    def find_said(self, kind, quote):
-        return next((it for it in self.items if quote and kind_of(it['prop']) == kind and '@' not in it['prop'] and any(
-            '"%s"' % quote in e for e in [it.get('evidence', '')] + it.get('also', []))), None)
-
     def find(self, kind, side=None):
         return next((it for it in self.items if kind_of(it['prop']) == kind
                      and (side is None or it['prop'].split('@')[-1] == side)), None)
@@ -628,8 +625,7 @@ class Baker:
         ctx = {'key': key, 'i': i, 'room': room, 'reading': reading or {}, 'seen': seen, 'answer': answer,
                'doors': set(answer.get('doors', ())), 'open': set(answer.get('open', ())), 'r': r, 'roofed': roofed,
                'words': norm(' '.join([room.get('desc', ''), *contents_lines])), 'contents_lines': contents_lines,
-               'word_sides': {w['kind']: w['side'] for w in answer.get('words', ()) if w.get('side')},
-               'doorway_tally': any(k.startswith('doorway:') and not k.endswith('on its side') for k in answer.get('tally', {}))}
+               'word_sides': {w['kind']: w['side'] for w in answer.get('words', ()) if w.get('side')}}
         if reading:
             said = self.rr7.get(key, {})
             for n, p in enumerate(reading.get('props') or []):
@@ -752,15 +748,16 @@ class Baker:
             if not suffix:
                 suffix = ctx['word_sides'].get(kind, '')
                 how = 'the word rules'
-            if suffix and suffix not in ctx['open']:
-                suffix, how = '', 'no way out there: stands free'
+            if suffix not in ctx['open']:
+                decide('no_wall')
+                return
             if suffix in ctx['doors']:
                 decide('doorway_elsewhere')
                 return
-            if not suffix and ctx['doorway_tally']:
-                decide('doorway_elsewhere')
-                return
-            same = r.find(kind, suffix) if suffix else r.find_said(kind, quote)
+            same = r.find(kind, suffix)
+        elif spec.get('along_way'):
+            decide('no_wall')
+            return
         else:
             suffix, how = where_of(p.get('where', ''), bool(spec.get('sided')))
             same = r.find(kind)
@@ -784,8 +781,6 @@ class Baker:
             evidence += ' [a %s beside the room: %s, %s; side %s, %s]' % (kind, hut['culture'], hut['why'], hut['side'], hut['how'])
             self.huts['written'].append({'key': ctx['key'], 'name': room.get('name', ''), 'kind': kind,
                                          'prop': item_name(kind, look, suffix)})
-        if kind in WAY_ONLY_KINDS and not suffix:
-            raise BakeError('%s: a %s with no side (a way-only kind hangs in its gateway: gateway())' % (ctx['key'], kind))
         item = {'prop': item_name(kind, look, suffix), 'origin': 'reading', 'builder': builder,
                 'source': category, 'evidence': evidence, '_at': at}
         item.update(fields)

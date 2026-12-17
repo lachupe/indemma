@@ -5028,6 +5028,37 @@
    "state": "settled"
   },
   {
+   "id": "prop.arch",
+   "sees": "an arch prop (an archway, a portcullis, a grown or root arch) stands only as a side's opening, inside the wall of a side with a way out; one with no side, or on a side with no way out, is never placed (ADR 0427, the user 2026-12-17: \"Never put a single archway anywhere. Never\")",
+   "stage": "props bake",
+   "owner": "bake/props/decide.py:one",
+   "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props, an arch kind always `kind@side`",
+   "readers": [
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(?:ArchBearing|face_loose|find_said|doorway_tally)\\b",
+     "paths": [
+      "bake/props/*.py",
+      "src/runtime/rooms/*.gd",
+      "tools/props*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1241"
+    }
+   ],
+   "guards": [
+    "tests/test_props_bake.py",
+    "tests/test_never_a_lone_arch.py"
+   ],
+   "drawn_check": "tests/test_never_a_lone_arch.py (the made world's baked_props and the hand layers: no arch kind without a side)",
+   "ticket": "FIX.1241",
+   "state": "settled"
+  },
+  {
    "id": "prop.water",
    "sees": "automatic land growth and floating boats stay out of underwater terrain; land growth in open water stands on its bank",
    "stage": "props bake",

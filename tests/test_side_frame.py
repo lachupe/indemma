@@ -297,11 +297,14 @@ class StandsOnlyWhereItsSideCloses(unittest.TestCase):
         self.assertFalse(fr.frame_stands(self.rec(), laid("wall", "gate")))          # its own posts are no course
         self.assertTrue(laid("wall", "gate"))
 
-    def test_a_course_piece_the_land_a_free_arch_or_a_ford_keeps_it(self):
+    def test_a_course_piece_the_land_or_a_ford_keeps_it(self):
         self.assertTrue(fr.frame_stands(self.rec(), [self.P("core")]))
         self.assertTrue(fr.frame_stands(self.rec(), [], land_closed=True))
-        self.assertTrue(fr.frame_stands(self.rec("archway", free=True, frame="arch_open"), []))
         self.assertTrue(fr.frame_stands(self.rec("ford", frame="none"), []))
+
+    def test_a_free_arch_with_no_course_never_stands(self):
+        self.assertFalse(fr.frame_stands(self.rec("archway", free=True, frame="arch_open"), []))
+        self.assertFalse(fr.frame_stands(self.rec("archway", free=True, frame="arch"), laid("wall", "archway")))
 
     def test_unframed_names_no_frame_and_leaves_the_record(self):
         rec = self.rec("archway", frame="arch")

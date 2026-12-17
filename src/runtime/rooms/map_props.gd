@@ -194,7 +194,6 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			continue
 		if item.has("facing") and place_kind != "span":
 			slot["yaw"] = Compass.yaw_of(float(item["facing"]))
-		ArchBearing.face_loose(slot, spec, item, place_kind, catalogue, room.id)
 		var appearance: String = "" if seeded else PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 		if not seeded and PropNames.appearance_of(name).is_empty() and spec.get("facets") is Dictionary:
 			appearance = PropLooks.facet_appearance(spec, room, catalogue, overlay, key)

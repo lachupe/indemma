@@ -311,10 +311,21 @@ class Doorways(unittest.TestCase):
         self.assertEqual(names(entry), [])
         self.assertEqual(report['outcomes, exit kinds'], {'decided:doorway_elsewhere': 1})
 
-    def test_a_doorway_on_a_side_with_no_way_out_stands_free_not_on_the_side(self):
-        entry, _, _ = bake(props=[prop('archway', 'A natural archway of living rock stands to the east', where='to the east')],
-                           open_=())
-        self.assertEqual(names(entry), ['archway'])
+    def test_a_doorway_kind_never_stands_alone(self):
+        for where, open_ in (('to the east', ()), ('end of the hall', ('east', 'west')), ('in the middle of the field', ()), ('', ('north',))):
+            with self.subTest(where=where, open_=open_):
+                entry, report, _ = bake(props=[prop('archway', 'ending with a low arch', where=where)], open_=open_,
+                                        desc='A dark hallway ending with a low arch.')
+                self.assertEqual(names(entry), [])
+                self.assertEqual(report['outcomes, reading props'], {'decided:no_wall': 1})
+
+    def test_an_arch_prop_is_never_placed_loose(self):
+        for kind in ('opening_grown_arch_living', 'opening_grown_arch_dead', 'opening_root_arch'):
+            with self.subTest(kind=kind):
+                entry, report, _ = bake(props=[prop(kind, 'a living arch of trees', where='to the east')], rr7_items={'p0': {'kind': kind, 'n': 0}},
+                                        desc='A trail runs under a living arch of trees.')
+                self.assertEqual(names(entry), [])
+                self.assertEqual(report['outcomes, reading props'], {'decided:no_wall': 1})
 
     def test_a_portcullis_with_no_side_hangs_in_its_gateway_or_nowhere(self):
         gate = 'A large iron gate hangs here halfway open. Grass.'

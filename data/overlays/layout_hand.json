@@ -3382,9 +3382,6 @@
 		"mume:14405000": {
 			"local": {"at": [220.0, -5.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Guild Street (3895), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -1.0, 0.0]}
 		},
-		"mume:14406711": {
-			"hand": [{"at": [5.0, 0.0], "evidence": "by hand (FEAT.67 openings render, 2026-11-05, the coordinator's brief: install the models and show them in place): The Border of the Old Forest (3200): a showcase of the dead grown arch; turned by the way it stands on (PropSlots.way_bearing()) (the user, 2026-11-05: \"Archways also stand wrong, they got to be rotated a bit\") on the way east to 3201. Undo: drop this line", "prop": "opening_grown_arch_dead"}]
-		},
 		"mume:14409953": {
 			"local": {"at": [212.0, -192.0, -1.0], "evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -200.0, 0.0]}
 		},
@@ -5555,9 +5552,6 @@
 		"mume:2949595": {
 			"position": {"at": [448.0, -56.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [448.0, -57.0, 0.0]}
 		},
-		"mume:2950482": {
-			"hand": [{"at": [0.0, 0.0], "evidence": "by hand (FEAT.67 openings render, 2026-11-05, the coordinator's brief: install the models and show them in place): Trail through a Light Forest (96229, Lorien surroundings): a showcase of the living grown arch; turned by the way it stands on (PropSlots.way_bearing()) (the user, 2026-11-05: \"Archways also stand wrong, they got to be rotated a bit\"). Undo: drop this line", "prop": "opening_grown_arch_living"}]
-		},
 		"mume:295201": {
 			"elevation": 2.3,
 			"local": {"at": [108.0, -211.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (111.5, -197.5) at -9.2 to (108, -211) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:21010]", "origin": "reading", "space": "space:moria", "was": [111.5, -197.5, -2.0]},
@@ -5743,9 +5737,6 @@
 		},
 		"mume:3241593": {
 			"local": {"at": [523.0, -92.0, 0.0], "evidence": "MAPEDIT.1055 (the user, 2026-11-18, at Bend around a Massive Trunk 112317: \"move this room 1e\"): Bend around a Massive Trunk 112317 a cell east, beside Webs among the Trees 106512, its way east (the web across the tunnel). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "space": "space:inside-a-dark-trunk", "was": [522.0, -92.0, 0.0]}
-		},
-		"mume:3246417": {
-			"hand": [{"at": [0.0, 0.0], "evidence": "by hand (FEAT.67 openings render, 2026-11-05, the coordinator's brief: install the models and show them in place): Small Trail along the Riverbanks (96231): a showcase of the root arch; turned by the way it stands on (PropSlots.way_bearing()) (the user, 2026-11-05: \"Archways also stand wrong, they got to be rotated a bit\"). Undo: drop this line", "prop": "opening_root_arch"}]
 		},
 		"mume:3247717": {
 			"local": {"at": [380.0, -135.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1268 (the user, 2026-11-28, at Stone Staircase 119136: \"this 3 rooms, move them next (up of) the actual room 1d. This all should still be one instance, right?\"): Stone Staircase 119136 from (369,-133) to (380,-135), straight over its way down, Stone Staircase 119141, in the same Troll Caves instance; the three rooms keep their column (north to south 119136, 119135, 119134). Undo: drop this line (spec hand-20261129-troll-caves) (the user, 2026-11-28 (MAPEDIT.1259, 1263, 1266, 1268, 1293, 1295; the Troll Caves; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-troll-caves)", "origin": "hand", "space": "space:the-troll-caves", "was": [370.0, -133.0, -1.0]}

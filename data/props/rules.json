@@ -91,7 +91,7 @@
 		"A kind marked sided:true is a way through -- an archway, a gate. The sides its sentence names",
 		"(north/south/east/west, in the same sentence and near the words) become one prop per side, named",
 		"kind[:appearance]@side and stood in that side's opening; a side the room has no exit on is ignored,",
-		"and words naming no side leave it standing free in the room like any other prop.",
+		"and words naming no side, or a side with no way out, place none: an archway never stands alone (ADR 0427).",
 		"A kind placed as a span fills the room as a deck; a span named @side runs along that side's axis.",
 		"`loadflags_off` names load flags that earn no prop, whichever rule lists them; a rule that also has words to match still fires on those. Switched off on 2026-09-29 (FIX.23): the flags for what items load in a room -- TREASURE, ARMOUR, WEAPON, EQUIPMENT, FOOD -- which put a crate and a workbench in every room that loads equipment, a chest in every one that loads treasure, and so on, furniture nobody asked for that sometimes stood in a way out. The rules stay; taking a flag out of the list turns its rule back on. The room's own words, the shops' and guilds' mob flags and the HERB, WATER, STABLE, MAIL and BOAT flags still earn props.",
 		"WATER under a roof is a barrel only in a building or a city (INDOORS, CITY): the water a mapper flagged in a cave or a tunnel is a pool or a stream, not a barrel (FIX.23).",

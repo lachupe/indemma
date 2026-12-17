@@ -264,7 +264,7 @@ func run() -> void:
 		"Archways east and south: one per side the room has an exit on: " + str(two_ways))
 	add_room(map, "19", Vector3i(7, 1, 0), "FIELD", {"description": "An archway of rock stands in the middle of the field. North lies the road."})
 	var free_arch: Array[String] = PropNames.names(RoomProps.derive(map, "19"))
-	check(free_arch.has("archway"), "An archway whose sentence names no exit side stands free, as rock outdoors: " + str(free_arch))
+	check(free_arch.has("archway"), "An archway whose sentence names no exit side is read with no side, which the bake never places (ADR 0427): " + str(free_arch))
 	check_doorways_and_sides(map)
 	add_room(map, "21", Vector3i(0, 2, 0), "ROAD", {"name": "On a Stone Bridge", "description": "The bridge you stand on crosses the river."})
 	check(PropNames.names(RoomProps.derive(map, "21")).has("bridge:stone"), "A stone bridge is read as one")

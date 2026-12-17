@@ -78,12 +78,12 @@ FRAME_ROLES = ("frame", "lintel", "mouth")
 def frame_stands(rec, ps, land_closed=False):
     """Whether way record `rec`'s frame stands (FIX.833, Cities 2026-12-04: a way's frame stands only where its side closes): a piece of the
     side's own course stands (`ps`, the side's pieces laid so far, none of FRAME_ROLES), the land itself closes the side (`land_closed`: a
-    cliff's mouth), the arch stands free by the words (free_arch(), MAPEDIT.807), or the way is a ford (its stones are the way's floor, no
-    frame). A side with no course of its own beside the way (given up to the facing room's way, or every piece fallen) lays no frame and its
-    entrance row names none (unframed()): the way is open, never a lone arch or post pair in the open street. The one rule both frame_pieces()
+    cliff's mouth), or the way is a ford (its stones are the way's floor, no frame); a free arch (free_arch(), no run of its own) is held to
+    the same test, never a single archway (ADR 0427). A side with no course of its own beside the way (given up to the facing room's way, or
+    every piece fallen) lays no frame and its entrance row names none (unframed()): the way is open, never a lone arch or post pair in the open street. The one rule both frame_pieces()
     callers ask (side_pieces.candidates(), side_small.lay()); a kit wall's doorway stands with its modules or not at all (side_kits.layout())."""
     ent = rec.get("entrance") or {}
-    return bool(land_closed) or free_arch(rec) or ent.get("type") == "ford" or any(p.role not in FRAME_ROLES for p in ps)
+    return bool(land_closed) or ent.get("type") == "ford" or any(p.role not in FRAME_ROLES for p in ps)
 
 
 def unframed(rec):
