@@ -409,3 +409,10 @@ State for the next worker (parts 2-4 not started):
   - `far_faults` holds for all three, and murals find bays in each.
 - Facts rows `lab.hall_stair` (plan.py:stair_plan) and `lab.hall_vault` (plan.py:_ceilings).
 - Not yet seen by eye: the shapes are checked by rules only, and no capture has been taken. The STEPS_DROP and LANDING numbers still need confirming against the dwarven-hall readings.
+
+### Slice 17 — flush dwarven piers, aligned window columns (2026-12-17, branch feat/lab-joints-1217; tools only)
+
+User, verbatim (2026-12-17): "In dwarven halls the grey joint elements are quite bulky - bigger then the walls" and "Also upper and lower floors in case of fornost playable have windows, which do not align on the Y axis, i.e. vertically".
+- Joints: each kit family has its own `Measures` (`parts.MEASURES`: timber house, dwarven, castle), read from the fixture's family by the post box, the run end margins, the table inset, the vault rib and the colonnade width. Dwarven and castle piers are as deep as the wall (1.0) and flush; free columns and colonnades keep 1.3 (`column`); timber posts keep their 0.3 `proud` projection. `checks.joint_faults` (run_all "joint") refuses an outside, inside or tee post wider than its walls plus its kit's projection, with a mutation test (a widened pier). Fact row `lab.joint_size`.
+- Windows: `vary.columns` groups the plain fixture's openings by front line and position; variation draws one shift per column and moves all of it or none. An asked shift moves its opening's column. The rule test holds for every lab town house at five seeds.
+- Not seen by eye: no capture taken. The shared measures (wall depth, skin, riser and so on) are still module aliases equal across kits.
