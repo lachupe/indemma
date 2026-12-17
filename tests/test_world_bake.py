@@ -149,6 +149,28 @@ class Rivers(unittest.TestCase):
         self.assertEqual(report["rivers"]["rising_in_the_solve"], 0)
         self.assertGreater(report["rivers"]["cut_down_last"]["rooms"], 0)
 
+    def test_the_flow_guarantee_covers_the_channel_only(self):
+        from bake.land import water_rules
+        rooms, prior_of, river = river_map(lambda x: 30 - 1.5 * x)
+        bank, deck, marsh = "312", river[6], "212"
+        rooms[river[-1]]["exits"] = [(d, t, f + ["FLOW"] if d == "north" else f) for d, t, f in rooms[river[-1]]["exits"]]
+        rooms[deck].update(terrain="SHALLOW", name="Hastily Built Bridge over a River")
+        height, _, _, solve = self.solve(rooms, prior_of)
+        self.assertIn((river[-1], bank), solve["flows"])
+        channel = water_rules.channel_pairs(solve["flows"], rooms, {deck})
+        self.assertNotIn((river[-1], bank), channel)
+        self.assertEqual({i for pair in channel for i in pair} & {deck, bank}, set())
+        self.assertEqual(len(channel), 9)
+        for up, down in channel:
+            self.assertLessEqual(height[down], height[up] + 1e-9, "the channel rises from %s to %s" % (up, down))
+        rooms[marsh].update(terrain="SHALLOW", name="Marsh")
+        self.assertFalse(water_rules.water_room(rooms[marsh]))
+        self.assertEqual(water_rules.channel_pairs([(river[0], marsh)], rooms), [])
+        rooms[marsh]["natural"] = "WATER"
+        rooms[marsh]["name"] = "Glanduin Delta"
+        self.assertTrue(water_rules.water_room(rooms[marsh]))
+        self.assertEqual(water_rules.channel_pairs([(river[0], marsh)], rooms), [(river[0], marsh)])
+
     def test_a_river_across_a_ridge_does_not_climb_it(self):
         # The heightmap rises 3 a cell to a ridge at x 6 and falls beyond: the river flows up it for six rooms.
         rooms, prior_of, river = river_map(lambda x: 20 + 3 * (6 - abs(x - 6)))

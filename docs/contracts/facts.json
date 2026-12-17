@@ -12418,7 +12418,7 @@
   },
   {
    "id": "river.falls_downstream",
-   "sees": "a river never runs uphill: the lower room of every FLOW exit stands at or under its upper room in the heights the solve leaves; where it would not, the lower room is cut down (never the upper raised); the story keeps each pair as a `flow` guarantee, which the floors' read-back lists where a later step makes it rise",
+   "sees": "a river never runs uphill: the lower room of every FLOW exit stands at or under its upper room in the heights the solve leaves; where it would not, the lower room is cut down (never the upper raised); the story keeps each pair of the channel (water_rules.channel_pairs(): both rooms of water or shallows to the water stage, water_room(), neither a bridge or deck; a FLOW exit onto a dry bank or a deck takes none, the bank stays over its water) as a `flow` guarantee, which the floors' read-back lists where a later step makes it rise",
    "stage": "3 bake Python",
    "owner": "bake/land/water_rules.py:cut_channel",
    "record": "the solve's room heights (room_heights(), report `rivers` cut_down_last, rising_in_the_solve); heights.json story.guarantees `flow`",

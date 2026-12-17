@@ -18,11 +18,11 @@ from bake.land.land_blend import wander
 from bake.land.sea_rules import sea_shore_floors
 from bake.land.water_falls import fall_pairs
 from bake.land.water_levels import water_levels
+from bake.land.water_rules import water_room
 from bake.inputs import hand_layers
 from bake.inputs.hand_readers import read_hand_summits
 from bake.shared.world_io import read_coarse
-from bake.shared.common import WATER_TERRAINS, f16_at_least, f16_at_most, flow_order
-from bake.shared.surface_recipe import MARSH_WORDS
+from bake.shared.common import f16_at_least, f16_at_most, flow_order
 from bake.land.fine import natural_places, water_of_the_land
 from bake.shared.grid import east_cells, north_cells, rects_touch
 from bake.land.room_heights import RIVER_TOLERANCE
@@ -171,7 +171,7 @@ def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, 
         room = rooms.get(i)
         if room is None or i in on_storey0 or i in deathtraps:
             continue
-        if natural.get(i, room["terrain"]) not in WATER_TERRAINS or MARSH_WORDS.search(room.get("name", "")):
+        if not water_room(room):
             continue
         w, s_, ww, hh = spec["rect"]
         water[i] = {"rect": tuple(spec["rect"]), "cx": w + ww / 2.0, "cy": s_ + hh / 2.0, "name": room.get("name", ""), "terrain": room["terrain"],

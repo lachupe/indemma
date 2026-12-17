@@ -17,6 +17,7 @@ from bake.shared import exit_rule
 from bake.land import sea_cliffs
 from bake.land import landform_field
 from bake.land import area_solve
+from bake.land import water_rules
 from bake.sockets import gem_nodes
 from bake.side_plan import side_hand
 from bake.inputs import hand_layers, hand_receipts
@@ -811,7 +812,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     bounds = {"fall": [(x, y, by) for x, y, by, _ in water_falls if x in base and y in base],
               "hill_face": landform_field.face_rows(solve.get("faces"), base), "canyon_wall": landform_field.canyon_rows(solve.get("canyon_faces"), base),
               "sea_cliff": sea_cliffs.story_rows(solve, rooms, base), "hand_drop": area_solve.drop_rows(solve.get("drops_across"), base),
-              "hand_face_line": face_rows, "flow": [(up, down, 0.0) for up, down in flows if up in base and down in base]}
+              "hand_face_line": face_rows, "flow": [(up, down, 0.0) for up, down in water_rules.channel_pairs(flows, rooms, decks) if up in base and down in base]}
     for rows_ in bounds.values():
         inequalities += rows_
     free = {r for x, y, _, _ in list(story["statement_edges"]) + list(water_falls) for r in (x, y)} | {r for g in story["unions"] for r in g} | {r for u, l, _ in face_rows for r in (u, l)}
