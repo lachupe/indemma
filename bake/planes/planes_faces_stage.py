@@ -394,7 +394,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # no fact on (hook A) and its trenches, ledges and corners as each tile's soft targets (hook B)
     from bake.shared.common import Clock
     feat = Clock()          # the laps of "land features" and "inputs, features fitted" (FEAT.223 J0), one line after load_descs
-    pc.footprint_cells.update(footprints or ())         # world_bake.py's: the spaces' footprints, held at their laid level
+    pc.footprint_cells.update(footprints or ())         # world_bake.py's: the spaces' footprints, held at the land under them until footprint_levels.lay stamps their level
     lf_report = None
     if env("PF_LAND_FEATURES", "on") != "off":
         from bake.planes import land_features
@@ -784,7 +784,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         return closed_sides.stage(rooms, folder, map_path, landform_field.canyon_rooms(land)), side_record.apply_map(rooms, map_path)
 
     hdoc["spaces"], (report["closed_sides"], report["exit_sides"]), report["footprint_levels"] = footprint_levels.stage(
-        hdoc["rooms"], inputs.get("levels") or {}, footprints_laid, folder, map_path, settle_sides)
+        hdoc["rooms"], inputs.get("levels") or {}, footprints_laid, folder, settle_sides)
     report["opened_sides"] = side_record.opened_since(was_closed, hdoc["rooms"])
     report["arches"] = arch_verdicts(hdoc, folder.load("water.json"))
     folder.dump("heights.json", hdoc)

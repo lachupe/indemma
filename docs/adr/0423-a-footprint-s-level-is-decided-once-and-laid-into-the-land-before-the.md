@@ -16,7 +16,10 @@ toward a footprint by the level without a stamp (3).
 ## Decision
 The planes stage decides each world footprint's level once (bake/planes/footprint_levels.py:decide(), every rule of 0286 and 0288)
 on the side letters, floors and land as they stand after the floor cuts and before the contract, and lays it into height_fine.bin under
-the footprint's cells (stamp()), but the rooms' blocks, the water and the laid cave mouths. closed_sides and the exits rule then measure
+the footprint's cells (stamp(), through bake/shared/land_mask.py write()), but the rooms' blocks, the doors' whole thresholds
+(door_sites.whole_mask(): each threshold held at its room's floor out into the footprint), the water and the laid cave mouths. It is
+the one decider of the footprint's ground: the land stage (bake/land/land_lay.py laid()) lays no footprint level of its own, and the
+land under a footprint before the stamp is the rooms' blended land (the planes tiles hold it there). closed_sides and the exits rule then measure
 the stamped land; their letters are final. footprint_levels reads those letters only for `meets` and `left_off` (final()) and never
 moves a level. One pass: no loop, no clamp.
 

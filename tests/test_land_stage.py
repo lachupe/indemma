@@ -30,7 +30,14 @@ from bake.land import land_stage
 from bake.shared import snapshots  # noqa: E402
 from bake.land.relief_land import AREA_PIECE  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
+from bake.land.warp import DEM_LEFT, DEM_TOP  # noqa: E402
 from tests import test_land_lay  # noqa: E402
+
+class Grid:
+    def __call__(self, x, y):
+        return ((DEM_LEFT + (100.25 + x * 7.3) * land_lay.SMALL_METRES) / 1000,
+                (DEM_TOP - (200.5 + y * 5.1) * land_lay.SMALL_METRES) / 1000)
+
 
 SET = ("surface", "rooms_height", "ground_mume", "masks", "classes", "far_blue", "hand_courses", "hand_summits", "per_room")
 
@@ -65,9 +72,9 @@ def made_up(seed, relief=True, stage="land"):
     rng = random.Random(seed)
     ids = sorted(i for i in inputs.rooms if i in height and i in inputs.body and i not in inputs.left_out and inputs.rooms[i]["z"] == 0)
     size = (inputs.width, inputs.rows)
-    arda = {"key": "arda %d" % seed, "grid": test_land_lay.Grid(), "small": Image.new("F", (4, 4)), "ground_mume": picture(rng, "RGB", size),
+    arda = {"key": "arda %d" % seed, "grid": Grid(), "small": Image.new("F", (4, 4)), "ground_mume": picture(rng, "RGB", size),
             "masks": [picture(rng, "L", size) for _ in range(4)], "fit_report": {"warp": {"rooms": 3}, "coast": {"sea": 0.5}}}
-    inputs = dataclasses.replace(inputs, grid=arda["grid"], small=snapshots.Pixels(arda["small"]), box=dict(inputs.box, ground_texels_per_room=inputs.texels))
+    inputs = dataclasses.replace(inputs, box=dict(inputs.box, ground_texels_per_room=inputs.texels))
     settings = dict(knowledge.LAYER_DEFAULTS, prior="relief" if relief else "range", relief_land=relief,
                     drops=[{"room": ids[5], "side": "north", "depth": 2.0, "reach": 2}],
                     raises=[{"room": ids[6], "side": "east", "height": 3.0, "reach": 2}])
@@ -137,7 +144,7 @@ def shown(value):
         return (type(value).__name__, sorted((shown(v) for v in value), key=repr))
     if dataclasses.is_dataclass(value) or isinstance(value, snapshots.Pixels):
         return (type(value).__name__, shown({k: v for k, v in vars(value).items() if k != "access"}))
-    if isinstance(value, (test_land_lay.Grid, argparse.Namespace)):
+    if isinstance(value, (Grid, argparse.Namespace)):
         return type(value).__name__
     return (type(value).__name__, repr(value))
 

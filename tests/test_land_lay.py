@@ -7,21 +7,9 @@ import random
 import unittest
 
 from bake.land import land_lay
-from bake.land.warp import DEM_LEFT, DEM_TOP
 
 TERRAINS = ("FIELD", "FIELD", "ROAD", "WATER", "CITY", "INDOORS", "MOUNTAINS")
 STEPS = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
-
-
-class Grid:
-    def __call__(self, x, y):
-        return ((DEM_LEFT + (100.25 + x * 7.3) * land_lay.SMALL_METRES) / 1000,
-                (DEM_TOP - (200.5 + y * 5.1) * land_lay.SMALL_METRES) / 1000)
-
-
-class Small:
-    def __getitem__(self, key):
-        return 10.0 + ((key[0] * 31 + key[1] * 17) % 97) * 0.5
 
 
 def made_up(seed, side=24, texels=2):
@@ -75,7 +63,7 @@ def made_up(seed, side=24, texels=2):
         rooms=rooms, body=body, left_out=left_out, spaces=spaces, spaces_source=spaces_source, paths=paths,
         shaping={"FIELD", "ROAD", "WATER", "CITY", "INDOORS"}, box={"west": 0, "east": side - 1, "south": 0, "north": side - 1},
         texels=texels, width=width, rows=rows, prior=[rng.uniform(0.0, 60.0) for _ in range(width * rows)], blend_rooms=6,
-        follow_rooms=1, follow_share=0.97, grid=Grid(), small=Small(), sea=16, curve=[[0, 0], [40, 14], [90, 54], [240, 294]])
+        follow_rooms=1, follow_share=0.97)
     height = {room_id: rng.uniform(0.0, 40.0) for room_id in ids if rng.random() < 0.93}
     return inputs, height
 
@@ -90,7 +78,7 @@ class Reads:
 
 
 def plain(inputs):
-    return {field.name: getattr(inputs, field.name) for field in dataclasses.fields(inputs) if field.name not in ("grid", "small")}
+    return {field.name: getattr(inputs, field.name) for field in dataclasses.fields(inputs)}
 
 
 class TheRecordIsAllTheyRead(unittest.TestCase):

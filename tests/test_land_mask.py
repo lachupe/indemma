@@ -24,7 +24,7 @@ from bake.shared import land_mask as lm  # noqa: E402
 from bake.shared.needles import spikes  # noqa: E402
 
 RATCHET = os.path.join(ROOT, "tests", "land_mask_ratchet.json")
-RAW = re.compile(r"\b(h|hb|fine|land\.fine|land)\[(?![\"\'])[^\]]*\]\s*(=|\+=|-=)(?!=)|\b(h|fine)\s*(\+=|-=)|np\.copyto\((h|fine)\b|\bblock\[[a-z_]+\]\s*=(?!=)")
+RAW = re.compile(r"\b(h|hb|fine|land\.fine|land)\[(?![\"\'])[^\]]*\]\s*(=|\+=|-=)(?!=)|\b(h|hb|fine|land\.fine|land)\[(?![\"\'])[^\]]*\]\[[^\]]*\]\s*(=|\+=|-=)(?!=)|\b(h|fine)\s*(\+=|-=)|np\.copyto\((h|fine)\b|\bblock\[[a-z_]+\]\s*=(?!=)")
 READ_BACK = re.compile(r"frombuffer|decode_block")
 OWNER = os.path.join("shared", "land_mask.py")
 
@@ -258,6 +258,12 @@ class Contract(unittest.TestCase):
         self.assertEqual(over, {}, "write the land through bake/shared/land_mask.py write() (module: (raw writes, ceiling))")
         fell = {k: (found.get(k, 0), v) for k, v in ceiling.items() if found.get(k, 0) < v}
         self.assertEqual(fell, {}, "fewer raw writes than the ceiling: lower tests/land_mask_ratchet.json (module: (now, ceiling))")
+
+    def test_the_pattern_sees_a_masked_write_through_a_window(self):
+        for line in ("fine[j0:j1, i0:i1][free] = level", "h[a:b][m] += 1.0", "fine[m] = v", "land.fine[j, i] -= d"):
+            self.assertTrue(RAW.search(line), line)
+        for line in ("fine[j0:j1, i0:i1][free] == level", "x = fine[j0:j1][m]"):
+            self.assertFalse(RAW.search(line), line)
 
 
 if __name__ == "__main__":

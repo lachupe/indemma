@@ -186,29 +186,34 @@ def meets(spec, rooms, blocks, box, storeys, out, by, lifts=None):
 
 def stamp(fine, box, spec, out, by, held):
     """The level of every footprint of `out` but a miniature's laid into `fine` (in place) under its cells, but the points `held` (bool, the
-    rooms' blocks, the water, the mouths' land). Returns {space id: points laid}."""
+    rooms' blocks, the doors' thresholds, the water, the mouths' land), by land_mask.write() over the footprint's window with `held` kept.
+    Returns {space id: points laid}."""
+    import numpy as np
+    from bake.shared import land_mask
     rows, columns = fine.shape
     laid = {}
     for sid in sorted(out):
         footprint = (spec.get(sid) or {}).get("footprint")
         if by.get(sid) == "miniature" or not footprint:
             continue
-        count = 0
-        for x, y in sorted(set(map(tuple, footprint))):
+        under = np.zeros(fine.shape, bool)
+        for x, y in set(map(tuple, footprint)):
             i0, j0 = (x - box["west"]) * FINE, (box["north"] - y) * FINE
-            i0, i1, j0, j1 = max(i0, 0), min(i0 + FINE, columns), max(j0, 0), min(j0 + FINE, rows)
-            if i0 >= i1 or j0 >= j1:
-                continue
-            free = ~held[j0:j1, i0:i1]
-            fine[j0:j1, i0:i1][free] = out[sid]["level"]
-            count += int(free.sum())
-        laid[sid] = count
+            under[max(j0, 0):max(min(j0 + FINE, rows), 0), max(i0, 0):max(min(i0 + FINE, columns), 0)] = True
+        if not under.any():
+            laid[sid] = 0
+            continue
+        js, is_ = np.nonzero(under)
+        j0, j1, i0, i1 = int(js.min()), int(js.max()) + 1, int(is_.min()), int(is_.max()) + 1
+        keep = held[j0:j1, i0:i1]
+        laid[sid] = land_mask.write(fine, np.full((j1 - j0, i1 - i0), out[sid]["level"], fine.dtype), mask=under[j0:j1, i0:i1] & ~keep,
+                                    win=(j0, j1, i0, i1), keep=keep)["written"]
     return laid
 
 
 def decide(spec, rooms, miniatures, fine, cuts, box, storeys, held):
     """levels() on the letters and floors of heights.json `rooms` before closed_sides and on the land `fine` before the stamp, then stamp()
-    into `fine`: the one decision of each footprint's level. Returns ({space id: {"level"}}, by, unlevelled, laid)."""
+    into `fine`: the one decision of each footprint's level. Returns ({space id: {"level"}}, by, unlevelled, laid, storeys)."""
     from bake.shared import land_samples
     blocks = closed_sides.blocks_of(rooms, box)
     before = fine.copy()
@@ -220,14 +225,14 @@ def decide(spec, rooms, miniatures, fine, cuts, box, storeys, held):
         return land_samples.sample(before, box, east, north)
 
     out, by, unlevelled = levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at)
-    return out, by, unlevelled, stamp(fine, box, spec, out, by, held)
+    return out, by, unlevelled, stamp(fine, box, spec, out, by, held), storeys
 
 
-def final(rooms, spec, lifts, blocks, box, storeys, decided, settle_sides):
+def final(rooms, spec, lifts, blocks, box, decided, settle_sides):
     """settle_sides(rooms) first, the last steps that write a side's letter (closed_sides on the stamped land, then the exits rule), then
     meets() and left_off() of the decided levels on those final letters; the levels stay as decided. Returns (heights.json `spaces` {id:
     {"level", "meets"}}, what settle_sides returned, the report {"by", "unlevelled", "left_off", "laid"})."""
-    out, by, unlevelled, laid = decided
+    out, by, unlevelled, laid, storeys = decided
     settled = settle_sides(rooms)
     spaces = {sid: dict(row) for sid, row in out.items()}
     for sid, ids in meets(spec, rooms, blocks, box, storeys, spaces, by, lifts).items():
@@ -236,16 +241,24 @@ def final(rooms, spec, lifts, blocks, box, storeys, decided, settle_sides):
                              "left_off": left_off(spec, rooms, blocks, box, storeys, spaces, by, lifts)}
 
 
-def storeys_of(map_path):
-    from bake.shared import mapxml
-    return {str(room.id): room.z for room in mapxml.rooms_of(map_path)}
+def kept(shape, box, rooms, doors):
+    """The points no stamp() moves, of the grid of `shape`: each room's block (heights.json `rooms`) and each door's whole threshold
+    (door_sites.whole_mask(), `doors` world.json's list), which holds the land at the door room's floor out into the footprint."""
+    from bake.edges import door_sites
+    from bake.shared import land_samples
+    held = door_sites.whole_mask(shape, box, doors, rooms)
+    for row in rooms.values():
+        if row.get("core") and row.get("inset"):
+            i0, i1, j0, j1 = land_samples.block_of(row)
+            held[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = True
+    return held
 
 
 def lay(world, map_path, answer, miniatures):
     """decide() on the world folder `world` as the planes stage leaves its land and floors (after the floor cuts, before the contract records
     the files): the levels laid into height_fine.bin. Returns what final() takes as `decided`."""
     import numpy as np
-    from bake.shared import land_samples
+    from bake.shared import land_samples, mapxml
     from bake.planes import mouth_held, walked_surface
     meta = world.load("world.json")
     box = meta["box"]
@@ -253,19 +266,16 @@ def lay(world, map_path, answer, miniatures):
     fine = np.array(land_samples.load_fine(world)).astype(np.float32)
     held = walked_surface.water_surface(world, fine) > fine + 0.05
     held |= mouth_held.laid_mask(world, fine.shape)
-    for row in rooms.values():
-        if row.get("core") and row.get("inset"):
-            i0, i1, j0, j1 = land_samples.block_of(row)
-            held[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = True
-    decided = decide((answer or {}).get("spaces") or {}, rooms, miniatures, fine, land_samples.load_cuts(world), box, storeys_of(map_path),
-                     held)
+    held |= kept(fine.shape, box, rooms, (meta.get("doors") or {}).get("list") or [])
+    decided = decide((answer or {}).get("spaces") or {}, rooms, miniatures, fine, land_samples.load_cuts(world), box,
+                     {str(room.id): room.z for room in mapxml.rooms_of(map_path)}, held)
     world.put_fine(fine, meta)
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)
     return decided
 
 
-def stage(rooms, answer, decided, world, map_path, settle_sides):
-    """final() on heights.json `rooms` with the map's storeys, after lay() stamped the levels `decided`."""
+def stage(rooms, answer, decided, world, settle_sides):
+    """final() on heights.json `rooms`, after lay() stamped the levels `decided` (with the map's storeys)."""
     box = world.load("world.json")["box"]
     return final(rooms, (answer or {}).get("spaces") or {}, (answer or {}).get("rooms") or {}, closed_sides.blocks_of(rooms, box), box,
-                 storeys_of(map_path), decided, settle_sides)
+                 decided, settle_sides)

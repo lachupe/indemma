@@ -219,7 +219,7 @@ def solve_stage(ctx, region=None):
     land_inputs = land_lay.LandInputs(
         rooms=rooms, body=body, left_out=solve_out, spaces=solve_spaces, spaces_source=spaces_source, paths=paths, shaping=shaping, box=box,
         texels=texels, width=width, rows=rows, prior=prior, blend_rooms=heights["blend_rooms"], follow_rooms=heights.get("follow_rooms", 1),
-        follow_share=heights.get("follow_share", 0.97), grid=grid, small=small_pixels, sea=sea, curve=curve)
+        follow_share=heights.get("follow_share", 0.97))
     mark("solve")
     (ctx.heights, ctx.curve, ctx.prior, ctx.shaping, ctx.body, ctx.left_out, ctx.in_spaces, ctx.layer, ctx.story,
      ctx.id_of_key, ctx.height, ctx.neighbours, ctx.height_report, ctx.solve, ctx.texels, ctx.width, ctx.rows, ctx.spaces,
