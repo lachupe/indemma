@@ -122,6 +122,48 @@ class HandRaisesAndDrops(unittest.TestCase):
         self.assertEqual(dropped[7], 10.0)
 
 
+def field_strip(prior_at):
+    rooms = {}
+
+    def at(x, y):
+        return str(100 * (y + 1) + x + 1)
+
+    for y in range(3):
+        for x in range(12):
+            exits = [(direction, [at(x + dx, y + dy)], ["EXIT"])
+                     for direction, (dx, dy) in (("east", (1, 0)), ("west", (-1, 0)), ("north", (0, 1)), ("south", (0, -1)))
+                     if 0 <= x + dx < 12 and 0 <= y + dy < 3]
+            rooms[at(x, y)] = {"name": "Field", "server": "", "terrain": "FIELD", "x": x, "y": y, "z": 0, "area": "",
+                               "exits": exits, "desc": ""}
+    return rooms, (lambda x, y: float(prior_at(x))), at
+
+
+class HandLifts(unittest.TestCase):
+    def settings(self):
+        with open(os.path.join(ROOT, "tests/fixtures/bake_recipe.json"), encoding="utf-8") as handle:
+            return json.load(handle)["heights"]
+
+    def test_a_lifted_room_ends_its_lift_over_where_it_would_end_and_its_neighbours_move_by_the_step_rule(self):
+        rooms, prior_of, at = field_strip(lambda x: 60.0 if x == 6 else 10.0)
+        settings = self.settings()
+        plain, _, _, _ = world_bake.room_heights(rooms, dict(settings), prior_of, set(rooms))
+        lift = 1.0
+        room = at(6, 1)
+        lifted_settings = dict(settings, lifts=[{"room": room, "lift": lift, "evidence": "a test"}])
+        lifted, _, _, _ = world_bake.room_heights(rooms, lifted_settings, prior_of, set(rooms))
+        self.assertAlmostEqual(lifted[room] - plain[room], lift, delta=1e-3)
+        limit = settings["step_max"]
+        for other, r in rooms.items():
+            moved = lifted[other] - plain[other]
+            if other == room or abs(moved) < 1e-6:
+                continue
+            self.assertGreater(moved, 0.0, "%s went down" % other)
+            self.assertLessEqual(moved, lift + 1e-3, "%s moved more than the lift" % other)
+            pushed = [door for door in (d for _, (d,), _ in r["exits"])
+                      if abs(lifted[door] - lifted[other] - limit) < 1e-2]
+            self.assertTrue(pushed, "%s moved %.3f with no neighbour a step's limit over it" % (other, moved))
+
+
 class Rivers(unittest.TestCase):
     """The rivers fall the way they flow (docs/current/bake-pipeline.md, "The stages"), on made-up strips of land."""
 
