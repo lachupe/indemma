@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 5, package 2, baking 0, shots 19, live 34, user 62 (122 in flight).
+Counts: fixing 0, gate 5, package 2, baking 0, shots 20, live 34, user 62 (123 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -27,7 +27,7 @@ none
 
 none
 
-## shots (19) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (20) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.928](../../docs/tasks/backlog/fixes/FIX.928.md) A door needs both faces (or a one-way's one face): a door flagged on… (needs-verification, P1) — fix/928-door-faces-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1118](../../docs/tasks/backlog/fixes/FIX.1118.md) A cave crystal formation stands on open ground at Rocky Hills (113543… (needs-verification, P1) — fix/1118-crystals-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
@@ -46,6 +46,7 @@ none
 - [FIX.745](../../docs/tasks/backlog/fixes/FIX.745.md) tools/blender/meshy_finish.py defaults to flat shading and 256 px tex… (needs-verification, P2) — fix/FIX.745-finish-defaults-1217 — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.812](../../docs/tasks/backlog/fixes/FIX.812.md) MMapper test TestClient::defaultCharacterEncodingIsUtf8 reads the rea… (needs-verification, P2) — fix/812-test-config-1217 — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.813](../../docs/tasks/backlog/fixes/FIX.813.md) Platform over the Fiery Pit (752) is not drawn as a platform over lav… (needs-verification, P2) — fix/813-pit-platform-1217 — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [FIX.1024](../../docs/tasks/backlog/fixes/FIX.1024.md) Two ways on the real map point the wrong way at their ends (aim_bad 2… (needs-verification, P2) — no branch — landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (needs-verification, P2) — records/landed-trailers-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.361](../../docs/tasks/backlog/fixes/FIX.361.md) No test keeps the mapper's social lines in step with data/socials/soc… (needs-verification, P3) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 

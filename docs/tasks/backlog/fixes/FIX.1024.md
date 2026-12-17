@@ -1,11 +1,14 @@
 ---
 id: "FIX.1024"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "dbfbb860bea3 2026-12-18"
+stage: "shots"
+stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1024 — Two ways on the real map point the wrong way at their ends (aim_bad 2, ruled 0)
