@@ -58,3 +58,19 @@ Implemented: filed
 Validation: none
 Next action: after FIX.800 step 5 lands
 Blockers / unverified: none
+
+## State 2026-12-17 (old-bugs batch 15)
+
+Re-read against main df13338e84. Still open: there is no `terrain.class` row (`tools/facts.py who terrain.class`: none), and the
+room.sky forbid still lists 23 known files: bake/cave_shell/rooms.py, bake/side_plan/closed_sides.py, bake/surface/cover_stage.py,
+bake/inputs/readings_sides.py, bake/side_pieces/hold_proofs.py, bake/side_pieces/side_compose.py, bake/side_plan/side_facts.py,
+bake/land/story.py, bake/surface/surface_io.py, bake/surface/surface_plates.py, tools/found_gd/rooms/complex_rule.gd,
+src/shared/map/height/ground_height.gd, src/shared/map/map_layout.gd, tools/found_gd/rooms/room_props.gd,
+tools/found_gd/layout/space_entries.gd, tools/mm2_xml.py, tools/place_culture.py, tools/room_notes.py,
+bake/tools/separator_audit.py, src/shared/map/height/ground_kinds.gd, bake/room_rules/room_facts/look.py, sky.py, water.py.
+Since filing, the A-list colour/edge tables (map_room_view, ground_model, ground_edges) and kit_census left the list; hold_proofs,
+ground_kinds and the three room_facts files joined it (the bake split moved files). Most remaining copies are bake inputs
+(a package bake), and the cave-shell question (299 of 8,996 frame rooms move between cave shell and builder) is the user's
+design call recorded in the ticket. No fix branch in this batch: the next slice is the terrain.class row with its owner in
+src/shared/map (SkyRule itself lives in tools/found_gd/rooms/sky_rule.gd), its Python mirror and parity fixture, then the C copies moved one group at a time (walled,
+built-or-dug, plate), each with a package bake.
