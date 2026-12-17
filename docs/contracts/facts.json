@@ -10961,6 +10961,24 @@
    "state": "open"
   },
   {
+   "id": "room.floor_words",
+   "sees": "which floor a room's words, or its building's, state (planks, flagstones, carpet ...): the room's own words first, else the nearest stated built floor of its building (rooms joined through exits that have walls, one named area, within BUILDING_STEPS, never into or out of caves, a place reading's own words win), written with how `building` and evidence naming the source room; the area and the terrain decide the rest (bake/rooms/room_floors.py:decide)",
+   "stage": "1 readings overlay",
+   "owner": "tools/readings_materials.py:plan",
+   "record": "data/overlays/readings_materials.json rooms.*.materials.floor (how.floor)",
+   "readers": [
+    "bake/rooms/room_floors.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_readings_materials.py"
+   ],
+   "drawn_check": "tests/test_readings_materials.py test_building_floor_fill (a made-up building: the silent rooms take its stated planks, a room stating flagstones keeps them, a room of another area and a cave take nothing)",
+   "ticket": "FIX.1197",
+   "state": "settled"
+  },
+  {
    "id": "floor.culture_look",
    "sees": "the picture or pattern a paved room's floor is drawn in: a look the room's materials name (temple, temple_panels, ruby, homes, shrine, market) for a room of any people; else its people's own default (the Elves' paving, the dwarves' grand and common), none for a people with none",
    "stage": "6 game",

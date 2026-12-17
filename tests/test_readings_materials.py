@@ -195,6 +195,65 @@ class Plan(unittest.TestCase):
         self.assertIn('The Hall', rooms['k:2']['materials']['evidence'])
         self.assertNotIn('k:3', rooms)
 
+    def test_building_floor_fill(self):
+        stated = [('built', 'floor_material', 'planks', 'stated', 'a floor of planks')]
+        mm = {1: room([2, 3], name='The Front Room'), 2: room([1, 4, 5]), 3: room([1]),
+              4: room([2], area='elsewhere'), 5: room([2], terrain='CAVERN')}
+        rooms, _ = self.run_plan(mm, {
+            1: reading(stated, ground=('x', 'guess')),
+            2: reading(ground=('x', 'guess')),
+            3: reading([('built', 'floor_material', 'flagstones', 'stated', 'a floor of flagstones')], ground=('x', 'guess')),
+            4: reading(ground=('x', 'guess')),
+            5: reading(ground=('x', 'guess'))})
+        self.assertEqual(rooms['k:2']['materials']['floor'], 'planks')
+        self.assertEqual(rooms['k:2']['materials']['how']['floor'], 'building')
+        self.assertIn('The Front Room', rooms['k:2']['materials']['evidence'])
+        self.assertEqual(rooms['k:3']['materials']['floor'], 'flagstones')
+        self.assertEqual(rooms['k:3']['materials']['how']['floor'], 'stated')
+        self.assertNotIn('floor', rooms.get('k:4', {}).get('materials', {}))
+        self.assertNotIn('floor', rooms.get('k:5', {}).get('materials', {}))
+
+    def test_coverings_stay_in_their_room(self):
+        for covering in ('carpet', 'rushes'):
+            mm = {1: room([2], name='The Parlour'), 2: room([1])}
+            rooms, _ = self.run_plan(mm, {
+                1: reading([('built', 'floor_material', covering, 'stated', 'a floor of %s' % covering)], ground=('x', 'guess')),
+                2: reading(ground=('x', 'guess'))})
+            self.assertEqual(rooms['k:1']['materials']['floor'], covering)
+            self.assertNotIn('floor', rooms.get('k:2', {}).get('materials', {}))
+
+    def test_a_work_room_keeps_its_rock_and_open_terrain_takes_nothing(self):
+        planks = [('built', 'floor_material', 'planks', 'stated', 'a floor of planks')]
+        dwarven = [('built', 'structures', 'forge', 'stated', 'a forge'), ('provenance', 'built_by', 'dwarven', 'stated', 'dwarves')]
+        mm = {1: room([2, 3, 4], name='The Hall'), 2: room([1], name='The Smithy'),
+              3: room([1], terrain='UNDERWATER'), 4: room([1], terrain='FOREST')}
+        rooms, _ = self.run_plan(mm, {
+            1: reading(planks, ground=('x', 'guess')),
+            2: reading(dwarven, ground=('x', 'guess')),
+            3: reading(ground=('x', 'guess')),
+            4: reading(ground=('x', 'guess'))})
+        self.assertEqual(rooms['k:2']['materials']['floor'], 'rock')
+        self.assertEqual(rooms['k:2']['materials']['how']['floor'], 'implied')
+        self.assertNotIn('floor', rooms.get('k:3', {}).get('materials', {}))
+        self.assertNotIn('floor', rooms.get('k:4', {}).get('materials', {}))
+
+    def test_a_timber_building_without_a_stated_floor_lays_planks(self):
+        timber = [('built', 'walls_inside', 'timber', 'stated', 'oak panels')]
+        stone = [('built', 'walls_inside', 'brick', 'stated', 'brick walls')]
+        flags = [('built', 'floor_material', 'flagstones', 'stated', 'a floor of flagstones')]
+        mm = {1: room([2]), 2: room([1, 3]), 3: room([2]), 4: room([5], area='stone'), 5: room([4, 6], area='stone'),
+              6: room([5], area='stone'), 7: room([], area='own')}
+        rooms, _ = self.run_plan(mm, {
+            1: reading(timber, ground=('x', 'guess')), 2: reading(ground=('x', 'guess')),
+            3: reading(timber, ground=('x', 'guess')), 7: reading(timber + flags, ground=('x', 'guess')),
+            4: reading(stone, ground=('x', 'guess')), 5: reading(ground=('x', 'guess')), 6: reading(ground=('x', 'guess'))})
+        self.assertEqual(rooms['k:1']['materials']['floor'], 'planks')
+        self.assertEqual(rooms['k:2']['materials']['floor'], 'planks')
+        self.assertEqual(rooms['k:3']['materials']['floor'], 'planks')
+        self.assertEqual(rooms['k:7']['materials']['floor'], 'flagstones')
+        for key in ('k:4', 'k:5', 'k:6'):
+            self.assertNotIn('floor', rooms[key]['materials'])
+
     def test_building_fill_without_an_area(self):
         """FIX.653: a room with no area (found since the areas were drawn: A Cozy Bedroom behind a hidden door) is of its
         neighbours' area and takes its building's walls; it never carries walls between two named areas."""
