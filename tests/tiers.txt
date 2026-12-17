@@ -363,7 +363,7 @@ log_settings_smoke fast
 native_bands_smoke fast
 occupant_bodies_smoke fast
 occupant_spots_smoke fast
-offline_avatar_smoke map
+offline_avatar_smoke fast
 quiet_looks_smoke fast
 skills_window_smoke fast
 slot_bindings_smoke fast
