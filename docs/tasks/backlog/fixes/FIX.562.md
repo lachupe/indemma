@@ -1,11 +1,14 @@
 ---
 id: "FIX.562"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+landed: "6cc0c8073423 2026-12-17"
+stage: "shots"
+stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.562 — Three elven tower fronts are unlaid: 1647 north, 1732 south, 1838 east ('the room has no plate on the land'), so the elven tower model never stands there
