@@ -1712,6 +1712,7 @@
   "bake.tools.masonry_census",
   "bake.tools.materials_census",
   "bake.tools.pandora_survey",
+  "bake.tools.part_wakes_proof",
   "bake.tools.pieces_proof",
   "bake.tools.place_walls_census",
   "bake.tools.readings_census",
