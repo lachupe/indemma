@@ -79,7 +79,7 @@ Fact and owner: new: side chunk rows (owner step 8c, bake/side_chunks/); the dra
 
 ## Handoff / resume
 
-Updated: 2026-12-17 Europe
+Updated: 2026-12-17 Europe (session 3)
 Commit: see branch feat/world-chunks-1217
 Implemented: step A. `bake/side_chunks/` (8c `produce.py`, 8ce `export.py`, `table.py` stamps, `rows.py` rows and tile blob,
 `banks.py` the BankMesh port); recipe, release.sh and folders rows; `tests/test_side_chunks.py`; facts row `side_chunks.rows`.
@@ -102,7 +102,17 @@ one frame (641 ms of a 766 ms Loading frame); SideFill now learns them in 6 ms s
 making stays on the main thread (ModelMeshes.keep, NatureMeshes, TerrainDressing, Palette and KitLoad are main-thread caches).
 Dead code deleted: SideKitDraw.prepare/unpack/add_line/prime, SidePieces' record index (edge_ends, bank_offsets, kit batch column).
 Facts row `side_chunks.rows` names its readers and draw checks (side_fill_smoke, side_draw_smoke check_filled).
-PROOF_PLACEHOLDER
+Proof (session 3, no bake: a scratch world folder of the release plus a scratch `side_pieces.bin` and `side_chunks.bin`; GPU off
+screen, preset full, two runs each of main and branch; tools and pictures in `<storage>/world-chunks-1217/stepb/`, numbers in
+`<storage>/world-chunks-1217/stepb-notes.md`): pixels over 8/255 between main and branch at Bree 117089 0.14-0.20 % (noise floor,
+the same build twice, 1.6-1.7 %), forest 6321 0.34-0.91 % (2.1-2.3 %), the bank overlap at 117326 (two edges' banks over one
+another) 0.07-1.8 % (0.3-1.6 %): all within the noise. The run found kit meshes made inside a tile's upload unbudgeted (a 196 ms
+Bree frame); the ring now primes them under its allowance: worst upload frame Bree 18 ms, forest 12, banks 13 (main 54-85, 30-35,
+22-29); per tile Bree 8 ms (kit walls), forest 0.5 ms, banks 1 ms; releasing 76 tiles 5.5 ms in its worst frame. Relocations:
+no late tiles (no upload after the window was quiet, no side job waiting); no leg's worst frame is side_draw's. Memory: the whole
+map posed holds about 210 MB of Godot's static memory after Loading (RSS +410 MB) and stays held after releases (+150-170 MB at
+the end, nothing growing). Loading: the fill takes 3.2-6.7 s on workers; Loading times (main 40.9/21.0 s, branch 45.7/14.0 s, cold
+then warm caches) show no side cost above their noise.
 Open item, shader warm-up: PERF.126 part 2 (`perf/126-unheld-1217`, ADR 0419) has not landed; once it does, the chunk owner
 (SideDraw) adds `static func warm_drawn()` with these kinds, needs start and place (tools/warm_kinds.sh picks them up):
 banks: MeshInstance3D, ArrayMesh VERTEX|NORMAL|COLOR|INDEX, `SideDraw.material()` (MaterialLibrary.standard white,
@@ -111,5 +121,7 @@ the same with custom data, `SideDial.material()`; canopy pieces (crown, limb): M
 (Palette.foliage, crowned for crown); model layers: MultiMesh without colours, the model's own palette materials
 (`in_palette()`, `leaves()` closing and not, `tree_mesh()`), with custom data when dialled; kit modules: SideKitDraw MultiMesh
 TRANSFORM_3D, `material_of()` palette ShaderMaterial. Each MultiMesh kind is its own kind beside the plain mesh one.
+Next action: land with a bake batch (8c/8ce write `side_chunks.bin`), then pictures on the release; `warm_drawn()` once PERF.126
+part 2 lands.
 Blockers / unverified: NEEDS BAKE (8c/8ce): until the release holds `side_chunks.bin` nothing is side-drawn and the side smokes
 fail their "the bake folder holds side_chunks.bin" check.
