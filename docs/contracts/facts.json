@@ -9030,6 +9030,25 @@
    "state": "open"
   },
   {
+   "id": "side.wall_top_crest",
+   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), else one plain course of the family's stone (FIX.441). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
+   "stage": "bake: side pieces",
+   "owner": "bake/side_pieces/side_kits.py:parapet",
+   "record": "data/world/side_pieces.bin (the side's kit pieces)",
+   "readers": [
+    "bake/edges/kit_face.py",
+    "bake/side_pieces/battlements.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_battlements.py"
+   ],
+   "drawn_check": "tests/test_battlements.py EarthCrest (the side stage's run() and verify() over an earth wall top: its sides laid as the crest model only, corner to corner, T0/T1/T9 clean)",
+   "ticket": "FIX.212",
+   "state": "settled"
+  },
+  {
    "id": "house.inside",
    "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227); the edge bake reads the same answer from the layout (each room's keeps_inside, bake/layout_rooms/layout_emit.py): `models_inside` lists the rooms whose model stays, and every face of a room whose model the client takes off is a built kit face (bake/edges/kit_face.py stated()), so the side stage lays inside walls exactly where the client takes the model off (FIX.951 slice B)",
    "stage": "bake (layout: the buildings' roof facts)",
