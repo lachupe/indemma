@@ -95,17 +95,95 @@ class LabTown(unittest.TestCase):
             for gx, gz in r.gates:
                 self.assertTrue(r.rect[0] <= gx <= r.rect[2] and r.rect[1] <= gz <= r.rect[3], r.key)
 
-    def test_touching_houses_without_a_party_wall_are_refused(self):
-        h2 = self.by_key["h2"]
-        h1 = self.by_key["h1"]
-        moved = replace(h2, at=(h1.at[0] + h1.footprint[0], h2.at[1]))
-        crowded = replace(self.town, houses=tuple(moved if h.key == "h2" else h for h in self.town.houses))
-        self.assertTrue(town.town_faults(crowded)["neighbours"])
+    def _neighbours(self, *houses: town.House, streets=None) -> list[str]:
+        if not hasattr(self, "_cache"):
+            type(self)._cache = {h.key: town.placed(h) for h in self.town.houses}
+        swap = {h.key: h for h in houses}
+        moved = replace(self.town, houses=tuple(swap.get(h.key, h) for h in self.town.houses),
+                        streets=self.town.streets if streets is None else streets)
+        cache = dict(self._cache, **{h.key: town.placed(h) for h in houses})
+        return town.neighbour_faults(moved, cache)
 
-    def test_a_declared_party_wall_must_touch(self):
-        h1 = replace(self.by_key["h1"], party=("h2",))
-        loose = replace(self.town, houses=tuple(h1 if h.key == "h1" else h for h in self.town.houses))
-        self.assertTrue(any("party wall" in r for r in town.town_faults(loose)["neighbours"]))
+    def test_houses_in_a_row_stand_wall_to_wall_unless_an_alley_or_ruin_parts_them(self):
+        self.assertEqual(self._neighbours(), [])
+        for f in self.town.frontages:
+            gaps = [m for m in f.members if isinstance(m, town.Gap)]
+            self.assertTrue(all(g.kind in ("alley", "ruin") for g in gaps), f.key)
+            pairs = zip(f.members, f.members[1:])
+            self.assertTrue(any(town.touching(self.by_key[a], self.by_key[b]) for a, b in pairs
+                                if not isinstance(a, town.Gap) and not isinstance(b, town.Gap)), f.key)
+
+    def test_touching_is_derived_from_the_layout(self):
+        for h in self.town.houses:
+            if h.plain is None:
+                continue
+            sides = {s for o in self.town.houses if o is not h for s in town.touching(h, o)}
+            self.assertEqual(set(h.plain.abut), sides, h.key)
+            if h.fixture is not None:
+                self.assertEqual(h.fixture.abut, h.plain.abut, h.key)
+
+    def test_a_gap_in_a_wall_to_wall_row_is_refused(self):
+        h2 = self.by_key["h2"]
+        apart = replace(h2, at=(h2.at[0] + 1, h2.at[1]))
+        self.assertTrue(any("apart" in r for r in self._neighbours(apart)))
+
+    def test_houses_sharing_volume_are_refused(self):
+        h2 = self.by_key["h2"]
+        into = replace(h2, at=(h2.at[0] - P.q("0.5"), h2.at[1]))
+        self.assertTrue(any("share volume" in r for r in self._neighbours(into)))
+
+    def test_an_eave_over_the_neighbours_plot_is_refused(self):
+        h2 = self.by_key["h2"]
+        plain = replace(h2.plain, abut=())
+        free = replace(h2, plain=plain, fixture=vary.vary(plain, h2.variation))
+        faults = self._neighbours(free)
+        self.assertTrue(any("over the plot of h1" in r for r in faults), faults)
+        self.assertTrue(any("over the plot of h3" in r for r in faults), faults)
+
+    def test_an_alley_gap_must_hold_its_street(self):
+        streets = tuple(s for s in self.town.streets if s.kind != "alley")
+        self.assertTrue(any("alley gap" in r for r in self._neighbours(streets=streets)))
+
+    def test_a_touching_side_ends_the_roof_flush_on_the_plot_line(self):
+        for key in ("h1", "h6", "fornost", "harry", "tharbad", "mages", "h14"):
+            plain = self.by_key[key].plain
+            closed = replace(plain, abut=("north", "south", "east", "west"))
+            w, d = (float(v) for v in plain.size)
+            px, pz = (float(v) for v in plain.pivot)
+            for p in plan.build(closed, 0)["placements"]:
+                if p["group"] != "lid":
+                    continue
+                x0, _, z0, x1, _, z1 = town.extents(p)
+                self.assertTrue(x0 + px >= -town.TOUCH and z0 + pz >= -town.TOUCH and x1 + px <= w + town.TOUCH
+                                and z1 + pz <= d + town.TOUCH, (key, p["key"]))
+
+    def test_the_wall_rises_to_a_flush_roof_edge(self):
+        for key in ("h1", "h6", "fornost", "tharbad", "mages"):
+            plain = self.by_key[key].plain
+            closed = replace(plain, abut=("north", "south", "east", "west"))
+            doc = plan.build(closed, 0)
+            roof = doc["roof"]
+            rise = float(P.COVERINGS[roof["covering"]].thick)
+            px, pz = (float(v) for v in plain.pivot)
+            lid = [(e[0] + px, e[1], e[2] + pz, e[3] + px, e[4], e[5] + pz)
+                   for e in (town.extents(p) for p in doc["placements"] if p["group"] == "lid" and p["part"] != "roof_plane")]
+            for f in roof["fields"]:
+                if f["edge"] != "eave" or f["tan"] <= 0:
+                    continue
+                x0, x1, z0, z1 = f["plan"]
+                top = f["top"] + rise * math.sqrt(1 + f["tan"] ** 2)
+                line = x0 if roof["axis"] == "z" and f["side"] < 0 else x1 if roof["axis"] == "z" else z0 if f["side"] < 0 else z1
+                along = (z0, z1) if roof["axis"] == "z" else (x0, x1)
+                held = [e for e in lid if abs((e[0] if roof["axis"] == "z" and f["side"] < 0 else e[3] if roof["axis"] == "z"
+                                               else e[2] if f["side"] < 0 else e[5]) - line) <= town.TOUCH
+                        and e[1] <= f["top"] + town.TOUCH and e[4] >= top - town.TOUCH]
+                lo, hi = along
+                cover = sorted((e[2], e[5]) if roof["axis"] == "z" else (e[0], e[3]) for e in held)
+                at = lo
+                for a, c in cover:
+                    if a <= at + town.TOUCH:
+                        at = max(at, c)
+                self.assertGreaterEqual(at, hi - town.TOUCH, (key, f["key"]))
 
     def test_a_porch_into_the_street_is_refused_beyond_its_allowance(self):
         pony = self.by_key["h7"]

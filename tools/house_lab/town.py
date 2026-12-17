@@ -18,9 +18,9 @@ SQUARE_SIDE = P.q(48)
 NARROW_WIDTH = P.LEVEL / 2
 STREET_EDGE_ALLOWANCE = P.q("1.0")
 HEADINGS = (0, 90, 180, 270)
-GAP = P.q(2)
 OPEN_ROLES = ("clear", "reserve", "anchor")
 ROOF_ROLES = ("roof_plane", "gable", "ridge")
+TOUCH = 10.0 ** (1 - plan.ROUND)
 
 
 @dataclass(frozen=True)
@@ -48,7 +48,6 @@ class House:
     size_class: str
     fixture: plan.Fixture | None
     design: str = ""
-    party: tuple[str, ...] = ()
     allow: Fraction = STREET_EDGE_ALLOWANCE
     scale: Fraction = P.q(1)
     rows: tuple[str, ...] = ()
@@ -67,6 +66,20 @@ class House:
 
     def real_storeys(self) -> list[int]:
         return sorted({r.storey for r in self.fixture.rooms if not r.decorative}) if self.fixture else []
+
+
+@dataclass(frozen=True)
+class Gap:
+    kind: str
+    width: Fraction
+    street: str = ""
+
+
+@dataclass(frozen=True)
+class Frontage:
+    key: str
+    street: str
+    members: tuple[str | Gap, ...]
 
 
 @dataclass(frozen=True)
@@ -96,6 +109,7 @@ class Town:
     props: tuple[Prop, ...]
     camp: tuple[Fraction, Fraction, Fraction, Fraction]
     checklist: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    frontages: tuple[Frontage, ...] = ()
 
 
 def _w(room_key: str, side: str, at, kind: str = "window", span=4, source: str = "", hinge: str = "low") -> Opening:
@@ -157,7 +171,7 @@ def _h5() -> plan.Fixture:
     rooms = (room("h5-front", 0, 16, 16, 32), room("h5-back", 0, 0, 16, 16), room("h5-up", 0, 0, 16, 32, 1, decorative=True))
     shared = (Shared("h5-back", "h5-front", "door", P.q(8), source="way:h5-front-back"),)
     openings = (_w("h5-front", "south", 8, "door", source="way:lane"), _w("h5-back", "west", 8, "door", source="way:alley"),
-                _w("h5-front", "east", 24, source="window:front"), _w("h5-back", "east", 8, source="window:back"))
+                _w("h5-up", "south", 8, source="window:front"), _w("h5-back", "north", 8, source="window:back"))
     return _fixture("h5", "two doors: front to the lane, back to the alley; a decorative upper storey", rooms, shared, openings,
                     (16, 32), roof="z")
 
@@ -212,7 +226,7 @@ def _h14() -> plan.Fixture:
 
 def _h16() -> plan.Fixture:
     rooms = (room("h16", 0, 0, 16, 16), room("h16-cellar", 8, 0, 16, 8, -1), room("h16-up", 0, 0, 16, 16, 1, decorative=True))
-    openings = (_w("h16", "south", 8, "door", source="way:lane"), _w("h16", "west", 8, source="window:side"),
+    openings = (_w("h16", "south", 8, "door", source="way:lane"), _w("h16", "north", 8, source="window:back"),
                 _w("h16-up", "south", 8, source="window:upper"))
     return _fixture("h16", "timber house raised a third of a storey over a small half-sunk stone cellar, steps up to the door",
                     rooms, (), openings, (16, 16), roof="x", raised=P.LEVEL / 3,
@@ -466,12 +480,44 @@ def _house(key, fixture, street, role, base, size_class, at=(0, 0), **extra) -> 
                  footprint=footprint, **extra)
 
 
-def _lay(houses: list[House], street: Street, start, gaps: dict[str, Fraction]) -> list[House]:
+def _lay(key: str, members: list[House | Gap], street: Street, start, face: str = "north") -> tuple[list[House], Frontage]:
     out, x = [], P.q(start)
+    for m in members:
+        if isinstance(m, Gap):
+            x += m.width
+            continue
+        z = street.z0 - m.footprint[1] if face == "north" else street.z1
+        out.append(replace(m, at=(x, z)))
+        x += m.footprint[0]
+    return out, Frontage(key, street.key, tuple(m if isinstance(m, Gap) else m.key for m in members))
+
+
+def touching(a: House, b: House) -> list[str]:
+    ax0, az0, ax1, az1 = a.extent()
+    bx0, bz0, bx1, bz1 = b.extent()
+    along_z = min(az1, bz1) - max(az0, bz0)
+    along_x = min(ax1, bx1) - max(ax0, bx0)
+    sides = []
+    if along_z > 1e-6 and ax1 == bx0:
+        sides.append("east")
+    if along_z > 1e-6 and ax0 == bx1:
+        sides.append("west")
+    if along_x > 1e-6 and az1 == bz0:
+        sides.append("south")
+    if along_x > 1e-6 and az0 == bz1:
+        sides.append("north")
+    return sides
+
+
+def _abut(houses: list[House]) -> list[House]:
+    out = []
     for h in houses:
-        x += gaps.get(h.key, P.q(0))
-        out.append(replace(h, at=(x, street.z0 - h.footprint[1])))
-        x += h.footprint[0]
+        sides = tuple(sorted({s for o in houses if o is not h for s in touching(h, o)}))
+        if h.plain is None or sides == h.plain.abut:
+            out.append(h)
+            continue
+        plain = replace(h.plain, abut=sides)
+        out.append(replace(h, plain=plain, fixture=vary(plain, h.variation) if h.fixture is not None else None))
     return out
 
 
@@ -483,54 +529,57 @@ def build_town() -> Town:
     square = Street("square", "square", q(158), q(-96), q(158) + SQUARE_SIDE, q(-96) + SQUARE_SIDE)
     slope = Street("slope", "slope", q(214), q(-96), q(340), q(-96) + LANE_WIDTH, slope=q("0.12"))
     narrow = Street("narrow", "narrow", q(214), q(-20), q(340), q(-20) + NARROW_WIDTH)
-    lane_row = _lay([
+    alley_at = q(2) + 16 + 16 + 8 + 8
+    alley = Street("alley", "alley", alley_at, q(-32), alley_at + ALLEY_WIDTH, q(0))
+    streets = (lane, alley, cross, wide, square, slope, narrow)
+    lane_row, lane_front = _lay("lane", [
         _house("h1", _h1(), "lane", "playable", "storey", "small", rows=("A4", "D3", "E5", "F1", "D1")),
         _house("h2", _h2(), "lane", "playable", "storey", "tall",
                rows=("C4", "D1", "D2", "F5", "Q2", "G6")),
         _house("h3", _h3(), "lane", "miniature", "plinth", "small", scale=q("0.5"), rows=("A2", "C3", "Q1", "Q5", "Q6", "Q7", "S3")),
         _house("h4", _h4(), "lane", "playable", "none", "small", hidden=("way:alley (secret)",), scale=q("0.5"), thin=(("h4-closet", q("0.19")),),
                rows=("Q1", "Q4", "Q10", "D2", "E3")),
+        Gap("alley", ALLEY_WIDTH, "alley"),
         _house("h5", _h5(), "lane", "playable", "plinth", "small", rows=("B4", "C2", "E3")),
-        _house("h9", _h9(), "lane", "playable", "third", "small", rows=("E2", "F2")),
         _house("h15", _h15(), "lane", "playable", "plinth", "big", rows=("D1", "D2", "F5")),
         _house("h16", _h16(), "lane", "playable", "plinth", "small", rows=("D2", "E5")),
-    ], lane, 0, {"h2": GAP, "h3": GAP, "h4": GAP, "h5": GAP + ALLEY_WIDTH, "h9": GAP, "h15": GAP, "h16": GAP})
+        _house("h9", _h9(), "lane", "playable", "third", "small", rows=("E2", "F2")),
+    ], lane, 2)
 
-    edge = {h.key: h for h in lane_row}
-    alley_x = edge["h4"].at[0] + edge["h4"].footprint[0] + GAP
-    alley = Street("alley", "alley", alley_x, q(-32), alley_x + ALLEY_WIDTH, q(0))
-    streets = (lane, alley, cross, wide, square, slope, narrow)
-
-    wide_row = _lay([
+    wide_row, wide_front = _lay("wide", [
+        _house("h8", _h8(), "wide", "playable", "plinth", "big", rows=("C4", "E1")),
+        _house("short", _short(), "wide", "playable", "none", "small", rows=("E1",)),
         _house("h6", _h6(), "wide", "playable", "third", "big",
                rows=("D1", "D2", "Q2", "FIX.1192", "E4", "F4")),
-        _house("short", _short(), "wide", "playable", "none", "small", rows=("E1",)),
+        Gap("ruin", q(6)),
         _house("h7", _pony(), "wide", "playable", "none", "big", allow=q(5), rows=("C5", "F2", "F3", "A4")),
-        _house("h8", _h8(), "wide", "playable", "plinth", "big", rows=("C4", "E1")),
-    ], wide, 4, {"short": GAP, "h7": GAP, "h8": GAP})
+    ], wide, 4)
 
-    square_row = _lay([
+    square_row, square_front = _lay("square", [
         _house("h10", _design("h10", "full"), "square", "placeholder", "third", "small", design="guild", rows=("A3", "A5")),
-        _house("h11", _entrance_design(), "square", "instance_entrance", "third", "small", design="guild", rows=("A1", "A5", "C5")),
         _house("h12", _design("h12", "half"), "square", "miniature", "none", "small", design="guild", scale=q("0.5"),
                rows=("A2", "A5")),
-    ], square, 162, {"h11": GAP, "h12": GAP})
-    square_row = [replace(h, fixture=None) if h.role == "placeholder" else h for h in square_row]
+        Gap("ruin", q(4)),
+        _house("h11", _entrance_design(), "square", "instance_entrance", "third", "small", design="guild", rows=("A1", "A5", "C5")),
+    ], square, 162)
 
-    slope_row = _lay([
+    slope_row, slope_front = _lay("slope", [
         _house("h13", _h13(), "slope", "playable", "storey", "small", rows=("E5", "Q6")),
         _house("h14", _h14(), "slope", "playable", "storey", "big", rows=("E5", "D2")),
-    ], slope, 220, {"h14": GAP})
+    ], slope, 220)
 
-    narrow_north = _lay([
+    narrow_north, north_front = _lay("narrow-north", [
         _house("fornost", _fornost(), "narrow", "playable", "all", "small"),
         _house("harry", _harry(), "narrow", "playable", "half", "small"),
         _house("tharbad", _tharbad(), "narrow", "playable", "all", "small"),
-    ], narrow, 220, {"harry": GAP, "tharbad": GAP})
-    narrow_south = [replace(h, at=(h.at[0], narrow.z1)) for h in _lay([
+    ], narrow, 220)
+    narrow_south, south_front = _lay("narrow-south", [
         _house("mages", _mages(), "narrow", "playable", "half", "small"),
         _house("thatched", _cottage(), "narrow", "playable", "plinth", "small"),
-    ], narrow, 220, {"thatched": GAP})]
+    ], narrow, 220, face="south")
+    frontages = (lane_front, wide_front, square_front, slope_front, north_front, south_front)
+    town_rows = _abut(lane_row + wide_row + square_row + slope_row + narrow_north + narrow_south)
+    town_rows = [replace(h, fixture=None) if h.role == "placeholder" else h for h in town_rows]
 
     outer = [
         replace(_house("khuzur", _khuzur(), "camp", "walkable_outer_house", "none", "big", rows=("C1", "B1", "B2", "B3"),
@@ -562,7 +611,7 @@ def build_town() -> Town:
         replace(_house("keep", _keep(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-240), q(320))),
         replace(_house("curtain", _curtain(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-120), q(320))),
     ]
-    houses = tuple(lane_row + wide_row + square_row + slope_row + narrow_north + narrow_south + outer)
+    houses = tuple(town_rows + outer)
 
     town_rect = (q(-8), q(-160), q(344), q(24))
     rings = (
@@ -574,7 +623,7 @@ def build_town() -> Town:
     props = (Prop("lamp", "lamp", q(182), q(-72), q("0.5")), Prop("well", "well", q(196), q(-72), q(2)),
              Prop("sign", "sign", q(170), q(-72), q("0.5")))
     camp = (q(-210), q(-120), q(-160), q(-76))
-    return Town(streets, houses, rings, props, camp, _checklist(houses, rings))
+    return Town(streets, houses, rings, props, camp, _checklist(houses, rings), frontages)
 
 
 EXTRA_ROWS = {
@@ -642,7 +691,7 @@ def _overlap_2d(a, b) -> tuple[float, float]:
 
 def _overlap_3d(a, b) -> float:
     d = [min(a[i + 3], b[i + 3]) - max(a[i], b[i]) for i in range(3)]
-    return 0.0 if min(d) <= 1e-6 else d[0] * d[1] * d[2]
+    return 0.0 if min(d) <= TOUCH else d[0] * d[1] * d[2]
 
 
 def is_roof(p: dict) -> bool:
@@ -679,49 +728,71 @@ def street_faults(town: Town, cache: dict[str, list[dict]]) -> list[str]:
     return out
 
 
+def _solid(p: dict) -> bool:
+    return p["role"] not in OPEN_ROLES
+
+
+def _near(a: House, b: House) -> bool:
+    ax0, az0, ax1, az1 = a.extent()
+    bx0, bz0, bx1, bz1 = b.extent()
+    reach = 8.0
+    return ax0 - reach < bx1 and bx0 - reach < ax1 and az0 - reach < bz1 and bz0 - reach < az1
+
+
 def neighbour_faults(town: Town, cache: dict[str, list[dict]]) -> list[str]:
-    out = []
-    by_key = {h.key: h for h in town.houses}
+    out = frontage_faults(town)
     for i, a in enumerate(town.houses):
         for b in town.houses[i + 1:]:
-            if not cache[a.key] or not cache[b.key]:
+            if not _near(a, b):
                 continue
-            declared = b.key in a.party or a.key in b.party
-            roofs_a = [p for p in cache[a.key] if is_roof(p)]
-            roofs_b = [p for p in cache[b.key] if is_roof(p)]
-            for pa in roofs_a:
-                for pb in cache[b.key]:
-                    if _overlap_3d(pa["box"], pb["box"]):
-                        out.append(f"roof of {a.key} ({pa['key']}) touches {b.key} ({pb['key']})")
-                        break
-            for pa in roofs_b:
-                for pb in [p for p in cache[a.key] if not is_roof(p)]:
-                    if _overlap_3d(pa["box"], pb["box"]):
-                        out.append(f"roof of {b.key} ({pa['key']}) touches {a.key} ({pb['key']})")
-                        break
-            walls_a = [p for p in cache[a.key] if not is_roof(p) and p["role"] in checks.SOLID_ROLES]
-            walls_b = [p for p in cache[b.key] if not is_roof(p) and p["role"] in checks.SOLID_ROLES]
-            for pa in walls_a:
-                hit = next((pb for pb in walls_b if _overlap_3d(pa["box"], pb["box"])), None)
+            solid_b = [p for p in cache[b.key] if _solid(p)]
+            for pa in (p for p in cache[a.key] if _solid(p)):
+                hit = next((pb for pb in solid_b if _overlap_3d(pa["box"], pb["box"])), None)
                 if hit:
-                    out.append(f"walls of {a.key} ({pa['key']}) and {b.key} ({hit['key']}) share volume")
+                    out.append(f"{a.key} ({pa['key']}) and {b.key} ({hit['key']}) share volume")
                     break
-            gap = _gap(by_key[a.key], by_key[b.key])
-            if gap <= 1e-6 and not declared:
-                out.append(f"{a.key} and {b.key} touch and the spec declares no party wall")
-            if declared and gap > 1e-6:
-                out.append(f"{a.key} and {b.key} declare a party wall but stand {gap:g} apart")
+            for own, other in ((a, b), (b, a)):
+                plot = other.extent()
+                for p in cache[own.key]:
+                    ox, oz = _overlap_2d(_flat(p["box"]), plot)
+                    if _solid(p) and ox > TOUCH and oz > TOUCH:
+                        out.append(f"{own.key} {p['key']} reaches {min(ox, oz):.2f} over the plot of {other.key}")
+                        break
     return out
 
 
-def _gap(a: House, b: House) -> float:
-    ax0, az0, ax1, az1 = a.extent()
-    bx0, bz0, bx1, bz1 = b.extent()
-    dx = max(bx0 - ax1, ax0 - bx1, 0.0)
-    dz = max(bz0 - az1, az0 - bz1, 0.0)
-    if dx == 0.0 and dz == 0.0:
-        return 0.0 if (min(ax1, bx1) - max(ax0, bx0) >= 0 and min(az1, bz1) - max(az0, bz0) >= 0) else 1.0
-    return math.hypot(dx, dz)
+def frontage_faults(town: Town) -> list[str]:
+    out = []
+    by_key = {h.key: h for h in town.houses}
+    streets = {s.key: s for s in town.streets}
+    for f in town.frontages:
+        prev, gap = None, None
+        for m in f.members:
+            if isinstance(m, Gap):
+                gap = m
+                continue
+            h = by_key[m]
+            if prev is not None:
+                space = float(h.at[0] - prev.at[0] - prev.footprint[0])
+                if gap is None and not touching(prev, h):
+                    out.append(f"{f.key}: {prev.key} and {h.key} stand {space:g} apart where the row has no gap")
+                if gap is not None:
+                    out.extend(f"{f.key}: {e}" for e in _gap_faults(gap, prev, h, space, streets))
+            prev, gap = h, None
+    return out
+
+
+def _gap_faults(gap: Gap, a: House, b: House, space: float, streets: dict[str, Street]) -> list[str]:
+    out = []
+    if gap.width <= 0 or abs(space - float(gap.width)) > 1e-6:
+        out.append(f"the {gap.kind} gap between {a.key} and {b.key} is {space:g}, laid as {float(gap.width):g}")
+    if gap.kind == "alley":
+        s = streets.get(gap.street)
+        if s is None or float(s.x0) != a.extent()[2] or float(s.x1) != b.extent()[0]:
+            out.append(f"the alley gap between {a.key} and {b.key} holds no street {gap.street or '(none)'} wall to wall")
+    elif gap.kind != "ruin":
+        out.append(f"the gap between {a.key} and {b.key} is a {gap.kind}: a row breaks only for an alley or a ruin")
+    return out
 
 
 def town_faults(town: Town | None = None) -> dict[str, list[str]]:

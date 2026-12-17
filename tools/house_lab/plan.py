@@ -92,6 +92,7 @@ class Fixture:
     colonnades: tuple[Colonnade, ...] = ()
     art: str = ""
     stairs: tuple[Stair, ...] = ()
+    abut: tuple[str, ...] = ()
 
 
 def _rot(heading: float, x: float, z: float) -> tuple[float, float]:

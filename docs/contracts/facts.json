@@ -12649,6 +12649,26 @@
    "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py joint_faults() refuses a joint post wider than its walls plus its kit's projection",
    "ticket": "FEAT.633 slice 17",
    "state": "open"
+  },
+  {
+   "id": "lab.house_adjacency",
+   "sees": "which house lab houses in the town stand wall to wall: touching is read from the laid plots, each touching house keeps its own walls and materials, its roof ends flush on the shared plot line with its wall closed up to the roof edge, and nothing of one house stands over the other's plot",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/town.py:_abut",
+   "record": "",
+   "readers": [
+    "tools/house_lab/roof.py",
+    "tools/house_lab/far.py",
+    "tools/house_lab/town_dump.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_town.py"
+   ],
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/town.py frontage_faults() and neighbour_faults() refuse a gap in a wall-to-wall row, shared volume and any piece over the neighbour's plot",
+   "ticket": "FEAT.633 slice 18",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

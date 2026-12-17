@@ -28,7 +28,50 @@ def _walls(b: plan.Builder, key: str, rect, top: float) -> None:
               ((x0 + x1) / 2, (lo + hi) / 2, (z0 + z1) / 2), (x1 - x0, hi - lo, z1 - z0), material=material)
 
 
-def _roof(b: plan.Builder, frame: Frame, roof: dict, r: dict, rect) -> None:
+def _groups(frame: Frame, roof: dict, r: dict) -> list[dict]:
+    fields = [f for f in roof["fields"] if f["range"] == r["key"]]
+    if not fields or roof["form"] == "flat":
+        return []
+    groups: dict[tuple, list[dict]] = {}
+    for g in fields:
+        lo, hi = (g["plan"][2], g["plan"][3]) if roof["axis"] == "x" else (g["plan"][0], g["plan"][1])
+        groups.setdefault((round(min(lo, hi), 4), round(max(lo, hi), 4), g["ridge"]), []).append(g)
+    out = []
+    for (v_lo, v_hi, ridge), group in sorted(groups.items()):
+        tan = group[0]["tan"]
+        ridge_y = group[0]["ridge_y"] + _thick(roof) / math.cos(math.atan(tan))
+        out.append({"v": (v_lo, v_hi), "ridge": ridge, "ridge_y": ridge_y,
+                    "base": ridge_y - max(abs(v_lo - ridge), abs(v_hi - ridge)) * tan,
+                    "u": (min(g["u"][0] for g in group), max(g["u"][1] for g in group))})
+    return out
+
+
+def _closed_top(r: dict, groups: list[dict]) -> float:
+    if not groups or min(g["base"] for g in groups) <= r["top"]:
+        return r["top"]
+    (u0, u1), (v0, v1) = r["u"], r["v"]
+    if any(g["u"][0] > u0 + 1e-6 or g["u"][1] < u1 - 1e-6 for g in groups):
+        return r["top"]
+    reach = sorted((max(g["v"][0], v0), min(g["v"][1], v1)) for g in groups)
+    at = v0
+    for lo, hi in reach:
+        if lo > at + 1e-6:
+            return r["top"]
+        at = max(at, hi)
+    return min(g["base"] for g in groups) if at >= v1 - 1e-6 else r["top"]
+
+
+def _under_top(b: plan.Builder, r: dict, rect, groups: list[dict], roof: dict) -> float:
+    top = _closed_top(r, groups)
+    if top > r["top"] + 1e-6:
+        x0, z0, x1, z1 = rect
+        b.add(f"far/{r['key']}/under", "far_roof", "box", FAR_ROLE, "far", {"rule": "closes the wall top to a roof flush on every side"},
+              ((x0 + x1) / 2, (r["top"] + top) / 2, (z0 + z1) / 2), (x1 - x0, top - r["top"], z1 - z0), group="lid",
+              material=P.COVERINGS[roof["covering"]].material)
+    return top
+
+
+def _roof(b: plan.Builder, frame: Frame, roof: dict, r: dict, rect, groups: list[dict], top: float) -> None:
     fields = [f for f in roof["fields"] if f["range"] == r["key"]]
     if not fields:
         return
@@ -40,22 +83,15 @@ def _roof(b: plan.Builder, frame: Frame, roof: dict, r: dict, rect) -> None:
               ((x0 + x1) / 2, (r["top"] + top) / 2, (z0 + z1) / 2), (x1 - x0, top - r["top"], z1 - z0), group="lid",
               material=material)
         return
-    groups: dict[tuple, list[dict]] = {}
-    for g in fields:
-        lo, hi = (g["plan"][2], g["plan"][3]) if roof["axis"] == "x" else (g["plan"][0], g["plan"][1])
-        groups.setdefault((round(min(lo, hi), 4), round(max(lo, hi), 4), g["ridge"]), []).append(g)
-    for i, ((v_lo, v_hi, ridge), group) in enumerate(sorted(groups.items())):
-        tan = group[0]["tan"]
-        ridge_y = group[0]["ridge_y"] + _thick(roof) / math.cos(math.atan(tan))
-        base = ridge_y - max(abs(v_lo - ridge), abs(v_hi - ridge)) * tan
+    for i, g in enumerate(groups):
+        (v_lo, v_hi), ridge, ridge_y, base = g["v"], g["ridge"], g["ridge_y"], g["base"]
+        lo_u, hi_u = g["u"]
         width = v_hi - v_lo
-        lo_u = min(g["u"][0] for g in group)
-        hi_u = max(g["u"][1] for g in group)
         x, z = frame.xz((lo_u + hi_u) / 2, (v_lo + v_hi) / 2)
         b.add(f"far/{r['key']}/roof-{i}", "far_roof", "prism", FAR_ROLE, "far", {"rule": "one roof prism per roof side"},
               (x, (base + ridge_y) / 2, z), (width, ridge_y - base, hi_u - lo_u), 90.0 + frame.turn, group="lid",
               apex=round((v_hi - ridge) / width, 6), material=material)
-        if base <= r["top"] + 1e-6:
+        if base <= top + 1e-6:
             continue
         ua, va = frame.xz(max(lo_u, r["u"][0]), max(v_lo, r["v"][0]))
         ub, vb = frame.xz(min(hi_u, r["u"][1]), min(v_hi, r["v"][1]))
@@ -63,7 +99,7 @@ def _roof(b: plan.Builder, frame: Frame, roof: dict, r: dict, rect) -> None:
         if fx1 - fx0 <= 1e-6 or fz1 - fz0 <= 1e-6:
             continue
         b.add(f"far/{r['key']}/roof-{i}-under", "far_roof", "box", FAR_ROLE, "far", {"rule": "closes the wall top to the roof"},
-              ((fx0 + fx1) / 2, (r["top"] + base) / 2, (fz0 + fz1) / 2), (fx1 - fx0, base - r["top"], fz1 - fz0), group="lid",
+              ((fx0 + fx1) / 2, (top + base) / 2, (fz0 + fz1) / 2), (fx1 - fx0, base - top, fz1 - fz0), group="lid",
               material=material)
 
 
@@ -82,8 +118,9 @@ def far_of(fixture: plan.Fixture, doc: dict) -> dict:
         frame = Frame(roof["axis"])
         for r in roof["ranges"]:
             rect = _range_rect(frame, r)
+            groups = _groups(frame, roof, r)
             _walls(b, r["key"], rect, r["top"])
-            _roof(b, frame, roof, r, rect)
+            _roof(b, frame, roof, r, rect, groups, _under_top(b, r, rect, groups, roof))
     else:
         tops = [r for r in doc["rooms"] if r["top"]]
         for r in tops:
