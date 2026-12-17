@@ -44,7 +44,28 @@ class FarModel(unittest.TestCase):
         self.assertTrue(any("far block runs" in f for f in far.far_faults(_moved(self.models[("cottage", 0)], "far_walls", 1.0))))
 
     def test_a_roof_off_its_height_is_caught(self):
-        self.assertTrue(any("far roof" in f for f in far.far_faults(_moved(self.models[("block2x2", 0)], "far_roof", 0.5))))
+        self.assertTrue(any("far roof" in f for f in far.far_faults(_moved(self.models[("block2x2", 0)], "far_roof", 0.05))))
+
+    def test_a_gap_between_walls_and_roof_is_caught(self):
+        model = copy.deepcopy(self.models[("block2x2", 0)])
+        self.assertTrue(any(p["key"].endswith("-under") for p in model["placements"]))
+        model["placements"] = [p for p in model["placements"] if not p["key"].endswith("-under")]
+        self.assertTrue(any("is open above" in f for f in far.far_faults(model)))
+
+    def test_a_roof_reaching_past_the_house_is_caught(self):
+        model = copy.deepcopy(self.models[("cottage", 0)])
+        for p in model["placements"]:
+            if p["part"] == "far_roof" and p["shape"] == "prism":
+                p["size"][2] += 4.0
+        self.assertTrue(any("reaches past the house" in f for f in far.far_faults(model)))
+
+    def test_a_flat_roof_off_its_parapet_is_caught(self):
+        self.assertTrue(any("far roof" in f for f in far.far_faults(_moved(self.models[("fornost", 0)], "far_roof", 1.0))))
+
+    def test_a_lost_flat_roof_is_caught(self):
+        model = copy.deepcopy(self.models[("fornost", 0)])
+        model["placements"] = [p for p in model["placements"] if p["part"] != "far_roof"]
+        self.assertTrue(any("has no far roof" in f for f in far.far_faults(model)))
 
     def test_a_block_outside_the_house_is_caught(self):
         model = copy.deepcopy(self.models[("cottage", 0)])

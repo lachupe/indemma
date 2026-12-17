@@ -23,7 +23,7 @@ def _house(t: town.Town, h: town.House) -> dict:
         "origin": [float(h.at[0] + fixture.pivot[0]), 0.0, float(h.at[1] + fixture.pivot[1])],
         "door_foot": list(scale.door_foot(doc)),
         "placements": [_place(p) for p in doc["placements"]],
-        "far": [_place(p) for p in far.far_model(fixture, 0)["placements"]],
+        "far": [_place(p) for p in far.far_of(fixture, doc)["placements"]],
         "inputs": {"tint": doc["inputs"]["tint"], "roof_pitch": doc["inputs"]["roof_pitch"]},
         "variation": {"seed": h.variation.seed, "amount": h.variation.amount},
         "markers": [{"key": m["key"], "kind": m["kind"], "at": m["at"], **({"yaw": m["yaw"]} if "yaw" in m else {})}

@@ -5,6 +5,7 @@ const Draw = preload("res://tools/lib/house_lab_draw.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const FAR_FACTOR: float = 0.35
 const DETAILS: Array[String] = ["auto", "near", "far"]
+const SWAP_MARGIN: float = 8.0
 const LEGEND: String = "LMB orbit   RMB/MMB pan   wheel zoom   Tab/Shift+Tab next/previous house   F frame house   T frame town\n" \
 	+ "R roofs on/off   X section   C clean/debug   Z far/near scale (outer houses only)   1 entrance  2 miniature  3 placeholder\n" \
 	+ "M detail auto/near/far (far model past the dial's far distance)   H hide legend"
@@ -82,7 +83,8 @@ func wants_far(key: String) -> bool:
 		return detail == "far"
 	var box: AABB = world_box(key)
 	var at: Vector3 = camera.position.clamp(box.position, box.end)
-	return camera.position.distance_to(at) >= far_from
+	var away: float = camera.position.distance_to(at)
+	return away >= far_from - (SWAP_MARGIN if bool(drawn_far[key]) else 0.0)
 
 
 func update_detail() -> void:
