@@ -684,6 +684,18 @@ class Rules(unittest.TestCase):
                 inside = (np.abs(mid[:, 0] - cx) < hx - 0.3) & (np.abs(-mid[:, 2] - cy) < hy - 0.3) & (mid[:, 1] > base - 0.05) & (mid[:, 1] < base + 3.0)
                 self.assertFalse(inside.any(), "storey %d's %s stands in built room %s" % (storey, name, built.id))
 
+    def test_a_broken_roof_stays_under_a_built_room_above(self):
+        for wear in ("collapsed", "water", ""):
+            for x, y in ((10, 10), (23, -7), (41, 18), (5, 33)):
+                caves = [room(1 + i, x + i % 3 - 1, y + i // 3 - 1, wear=wear) for i in range(9)]
+                over = R.Room("20", "Cellar Room", "INDOORS", x - 0.5, y - 0.5, 1.0, 1.0, 1, 0.0, "", "built", False)
+                pairs = [(a.id, b.id) for a in caves for b in caves if a.id < b.id and abs(a.centre[0] - b.centre[0]) + abs(a.centre[1] - b.centre[1]) == 1]
+                parts = mesh.build(StoreyField(place(caves + [over], pairs), 0))
+                (cx, cy), (hx, hy) = over.centre, over.half
+                for name, (v, _n, tri) in parts.items():
+                    inside = (np.abs(v[:, 0] - cx) < hx) & (np.abs(-v[:, 2] - cy) < hy) & (v[:, 1] > mesh.LEVEL - 0.05)
+                    self.assertFalse(inside.any(), "%s cave at %s: its %s rises into the built room above" % (wear or "plain", (x, y), name))
+
     def test_no_wall_stands_across_a_way_leaving_the_shell(self):
         # MAPEDIT.1218 (the Hewn Halls 109770): the shell's wall stood along a built room's side across the way into it, its foot leaning
         # into the cave; a way out's flat end leaned over the way's last stretch. Any finish, anywhere on the noise.

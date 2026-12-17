@@ -116,13 +116,17 @@ def blended(f, px, py):
         fl += w * r.floor
         ce += w * (r.floor + room_height(f.place, r))
     fl, ce = fl / total, ce / total
+    return fl, np.minimum(ce, fl + headroom(f, px, py))
+
+
+def headroom(f, px, py):
+    top = np.full(np.shape(px), np.inf)
     for o in f.place.rooms.values():
         if o.storey > f.storey and not o.shell and o not in f.place.voids:
             (cx, cy), (hx, hy) = o.centre, o.half
             under = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
-            top = UNDER_ROOM if o.storey == f.storey + 1 else (o.storey - f.storey) * LEVEL - 0.3
-            ce = np.where(under, np.minimum(ce, fl + top), ce)
-    return fl, ce
+            top = np.where(under, np.minimum(top, UNDER_ROOM if o.storey == f.storey + 1 else (o.storey - f.storey) * LEVEL - 0.3), top)
+    return top
 
 
 WALK_APART = 0.5
@@ -433,9 +437,10 @@ def roof_field(f, X, Y, F, base, seed):
     Finish.lump, broken up into fallen-out slabs by their Finish.slab (a collapsed hollow's). What hangs from it reads this same height."""
     soft, rise, lump, slab = (f.blended(X, Y, name) for name in ("soft", "rise", "lump", "slab"))
     away = np.clip(-F, 0, 6)
-    return base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
+    roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
         + slab * np.clip(away / SLAB_IN, 0.0, 1.0) * slabs(X, Y, seed)
+    return np.minimum(roof, blended(f, X, Y)[0] + headroom(f, X, Y))
 
 
 SLAB_SIZE, SLAB_STEPS, SLAB_IN = 2.7, 4, 1.5
