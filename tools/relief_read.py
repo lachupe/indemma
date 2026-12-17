@@ -2948,7 +2948,7 @@ def main(argv=None):
     if args.restamp:
         with open(args.recipe, encoding="utf-8") as handle:
             recipe = json.load(handle)
-        sys.exit(put_reading(args.reading, recipe, by_key, masks, args.store))
+        sys.exit(put_reading(args.reading, recipe, {key: rooms[i] for key, i in by_key.items()}, masks, args.store))
     if args.area not in masks or not masks[args.area].get("ok", True):
         sys.exit("no area mask %s (release step 1m)" % args.area if args.area not in masks else "%s: %s" % (args.area, masks[args.area].get("message", "faulty")))
     draft = bool(masks[args.area].get("draft", True))

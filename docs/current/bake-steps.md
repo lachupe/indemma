@@ -236,8 +236,10 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 
 - **Does**: takes the committed relief reading (`data/world/relief.json`) and puts it into the store
   (`tools/relief_read.py --restamp`, `bake/land/relief.py put_reading()`). Nothing is read again.
-- **Why**: the Misty block's height prior is the relief reading. It carries no map hash (FIX.937 F3): it is checked by its
-  rooms (every key on this map, `relief_problem()`) and its area masks, so a moved room does not stale it.
+- **Why**: the Misty block's height prior is the relief reading. It is checked by its rooms, not by a map hash (FIX.937 F3):
+  `relief_problem()` refuses it when a room it read (its area's rooms and its ring) is not on this map, or stands on another
+  cell, or has another name or terrain than the one it read. A room moved outside the reading does not stale it. The store
+  keeps no map digest of it.
 - **Writes**: `relief` pieces, read by 5 and 7.
 - **Trap**: the reading itself is made outside the bake, by hand runs of `tools/relief_read.py` (3,184 lines). The release
   only checks and stores it.

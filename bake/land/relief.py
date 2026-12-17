@@ -20,11 +20,14 @@ class Rooms:
     def __contains__(self, key):
         return self.tx.get_bytes("room.pm", key) is not None
 
+    def __getitem__(self, key):
+        return self.tx.get("room.pm", key)
+
 
 def put_reading(reading, recipe, known, masks, store_file=None):
-    """The reading at `reading` put into the piece store as kind `relief` (keyed by its
-    area, writer `relief`), where its area is one of the area masks `masks` (step 1m's pieces) and knowledge.relief_problem() finds nothing
-    against `recipe`'s relief_with for it and this map's rooms `known`; None when put, else why not."""
+    """The reading at `reading` put into the piece store as kind `relief` (keyed by its area, writer `relief`) with no map digest, where
+    its area is one of the area masks `masks` (step 1m's pieces) and knowledge.relief_problem() finds nothing against `recipe`'s
+    relief_with for it and this map's rooms `known` (by key: name, terrain, x, y); None when put, else why not."""
     with open(reading, encoding="utf-8") as handle:
         data = json.load(handle)
     area = data.get("area")
@@ -33,6 +36,7 @@ def put_reading(reading, recipe, known, masks, store_file=None):
                or knowledge.relief_problem(data, reading, area, known, knowledge.layer_settings(recipe, area)["relief_with"]))
     if problem:
         return problem
+    data["inputs"] = dict(data.get("inputs") or {}, map={"file": ((data.get("inputs") or {}).get("map") or {}).get("file")})
     from bake.shared import step_pieces
     store = Store(store_file or store_path())
     try:

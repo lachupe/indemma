@@ -98,7 +98,22 @@ Branch origin/fix/937-f6-port-dec15 (reviewed 2026-12-16): active work (stage fi
   writes the map's file name only into a new reading's `inputs.map`.
 - tests/test_room_key_stable.py KNOWN_MAP_HASH_CODE: knowledge.py and terrain_facts.py out (20 -> 18). Rule tests: a facts file is
   read whatever export it was made from (test_terrain_facts, test_knowledge_layer), facts naming a room the map has not stop the
-  bake, a relief reading with another map's stamp is taken (test_world_bake).
+  bake, a relief reading with another map's stamp is taken when its rooms still stand where it read them (test_world_bake).
 - Needs a bake (steps 1t, 1r, 2 and 5's knowledge are code of the bake; the terrain_fact and fact pieces lose `rev`).
 - Left for F3: bake/readings.py, tools/preflight.py, tools/pandora_place.py, relief_read's own input sums, space_rules_load.gd,
   sync_map.gd, finds.py, store_check.py and the rest of KNOWN_MAP_HASH_CODE.
+- Review rework (2026-12-17, review-937.md): knowledge.relief_problem() now checks each room the reading read (its area's rooms
+  and its ring) against this map: its `at` must be the room's cell (the bake's placed cell or MMapper's own), its `name` and
+  (area rooms) `terrain` the room's; a mismatch refuses the reading in step 1r, preflight and the bake. load_relief() takes the
+  map's rooms for it. put_reading() stores `inputs.map` as the file name only (the committed data/world/relief.json keeps its
+  old `sha1` until the next tools/relief_read.py run: the tool rewrites it only by reading again, and nothing reads it).
+  transform_facts.unstamped() is gone. Rule tests: a moved, renamed or re-terrained room refuses the reading (test_world_bake,
+  test_relief_read, test_preflight); the store drops the map digest (test_relief_read).
+  Unverified: a reading made with relief_read --spaces stands moved rooms on the client's cells, which step 1r and preflight
+  do not know (they check MMapper's cells), so such a reading would be refused there; the committed reading has no --spaces.
+- Left for F3 too: the map compares by `file_digest`, which MAP_HASH_IN_CODE does not match. Widening it
+  (`file_digest\s*\([^)]*map`) would add 6 files over the ceiling of 18, so the pattern is left for F3:
+  bake/land/relief.py:63 (the map against the ingest receipt), bake/inputs/ingest.py:151 (the receipt itself),
+  bake/edge_land/transform_edge_land.py:64, tools/relief_read.py:2946 (its heightmap cache), tools/proofreading_rules.py:605,
+  tools/cave_shell_identity.py:197. Also through other names: bake/shared/common.py sha1_of/sha256_of, bake/shared/keys.py:34,
+  tools/store_check.py:345 and :1690.

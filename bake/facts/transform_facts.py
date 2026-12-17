@@ -36,12 +36,7 @@ def compute(calls, tx, got):
         inputs = set(by_key), got.mm_pm, got.keys, readings
     facts, info = T.reading_facts(*inputs, T.EVERYWHERE)
     got.notes[NAME] = info
-    return {(OUTPUT, f["id"]): f for f in unstamped(facts) if f["a"] in calls or f.get("b") in calls}
-
-
-def unstamped(facts):
-    """The facts without `rev` (a result carries no input stamp: the user, 2026-12-05, "We should never reference the map hash")."""
-    return [{k: v for k, v in f.items() if k != "rev"} for f in facts]
+    return {(OUTPUT, f["id"]): f for f in facts if f["a"] in calls or f.get("b") in calls}
 
 
 def counts_of(facts):

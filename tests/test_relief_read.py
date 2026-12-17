@@ -919,16 +919,24 @@ if __name__ == "__main__":
 MASKS = {"a": {"mask": []}}
 
 
+def cell(key):
+    return int(key.split(":")[1]), 0
+
+
 class Restamp(unittest.TestCase):
     def reading(self, folder, rooms, ring, with_=()):
         import json
         path = os.path.join(folder, "relief.json")
         with open(path, "w", encoding="utf-8") as handle:
             json.dump({"area": "a", "with": list(with_), "inputs": {"map": {"file": "old", "sha1": "0" * 40}},
-                       "rooms": {key: {"height": 1.0} for key in rooms}, "ring": [{"room": key, "height": 2.0} for key in ring]}, handle)
+                       "rooms": {key: dict(at=list(cell(key)), name=key, terrain="HILLS", height=1.0) for key in rooms},
+                       "ring": [{"room": key, "height": 2.0, "at": list(cell(key)), "name": key} for key in ring]}, handle)
         return path
 
-    def test_a_reading_of_this_maps_rooms_is_put_into_the_store_as_it_is_with_no_map_digest(self):
+    def known(self, *keys):
+        return {key: {"x": cell(key)[0], "y": cell(key)[1], "name": key, "terrain": "HILLS"} for key in keys}
+
+    def test_a_reading_of_this_maps_rooms_is_put_into_the_store_with_no_map_digest(self):
         import tempfile
         from bake.shared import step_pieces
         with tempfile.TemporaryDirectory() as folder:
@@ -936,11 +944,11 @@ class Restamp(unittest.TestCase):
             store_file = os.path.join(folder, "pieces.sqlite")
             with open(path, encoding="utf-8") as handle:
                 before = handle.read()
-            self.assertIsNone(rr.put_reading(path, {}, {"mm:1": 1, "mume:2": 2, "mm:3": 3}, MASKS, store_file))
+            self.assertIsNone(rr.put_reading(path, {}, self.known("mm:1", "mume:2", "mm:3"), MASKS, store_file))
             data = step_pieces.relief("a", store_file)
-            self.assertEqual(data["inputs"]["map"], {"file": "old", "sha1": "0" * 40})
+            self.assertEqual(data["inputs"]["map"], {"file": "old"})
             self.assertEqual(sorted(data["rooms"]), ["mm:1", "mume:2"])
-            self.assertEqual(data["ring"], [{"room": "mm:3", "height": 2.0}])
+            self.assertEqual(data["ring"], [{"room": "mm:3", "height": 2.0, "at": [3, 0], "name": "mm:3"}])
             with open(path, encoding="utf-8") as handle:
                 self.assertEqual(handle.read(), before)
 
@@ -949,9 +957,11 @@ class Restamp(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = self.reading(folder, ["mm:1"], ["mm:9"])
             store_file = os.path.join(folder, "pieces.sqlite")
-            self.assertIn("names rooms this map has not", rr.put_reading(path, {}, {"mm:1": 1}, MASKS, store_file))
+            self.assertIn("names rooms this map has not", rr.put_reading(path, {}, self.known("mm:1"), MASKS, store_file))
+            moved = dict(self.known("mm:1", "mm:9"), **{"mm:9": {"x": 8, "y": 0, "name": "mm:9", "terrain": "HILLS"}})
+            self.assertIn("where this map has them not", rr.put_reading(path, {}, moved, MASKS, store_file))
             recipe = {"facts": {"areas": {"a": {"relief_with": ["b"]}}}}
-            self.assertIn("relief_with", rr.put_reading(path, recipe, {"mm:1": 1, "mm:9": 9}, MASKS, store_file))
+            self.assertIn("relief_with", rr.put_reading(path, recipe, self.known("mm:1", "mm:9"), MASKS, store_file))
             self.assertFalse(os.path.exists(store_file))
 
     def test_a_restamp_with_out_is_refused_before_anything_is_read(self):
@@ -974,5 +984,5 @@ class Restamp(unittest.TestCase):
                 data["area"] = area
                 with open(path, "w", encoding="utf-8") as handle:
                     json.dump(data, handle)
-                self.assertIn("no area of the area masks", rr.put_reading(path, {}, {"mm:1": 1}, MASKS, store_file) or "", area)
+                self.assertIn("no area of the area masks", rr.put_reading(path, {}, self.known("mm:1"), MASKS, store_file) or "", area)
             self.assertFalse(os.path.exists(store_file))

@@ -241,7 +241,7 @@ def load_layer(rooms, map_path, wanted, paths, recipe, masks=None):
                  "border": {id_of[k] for k in area.get("border", []) if k in id_of},
                  "facts": [], "pins": {}, "veto": set(), "settings": layer_settings(recipe, name)}
         if entry["kind"] == "surface" and entry["settings"]["prior"] == "relief":
-            entry["relief"] = load_relief(name, id_of, entry["settings"]["relief_with"])
+            entry["relief"] = load_relief(name, id_of, rooms, entry["settings"]["relief_with"])
         taken, held = area_facts(generated, name)
         unknown = sorted(str(raw.get("id")) for raw in taken
                          if raw.get("a") not in id_of or (raw.get("b") is not None and raw.get("b") not in id_of))
@@ -302,26 +302,42 @@ def relief_area_problem(data, path, areas, where):
     return ""
 
 
-def relief_problem(data, path, name, id_of, also=()):
+def relief_problem(data, path, name, rooms, also=()):
     """Why the relief reading `data` (read from `path`) does not fit area `name` of this map, "" when it does: it is another area's, was
-    read with other areas than `also` (bake.json's relief_with), or names a room this map has not (`id_of`, a rekey)."""
+    read with other areas than `also` (bake.json's relief_with), names a room this map has not, or read a room of its area or ring
+    where this map has no such room (its `at`, `name` or `terrain` is not this map's). `rooms`: this map's rooms by key, each with
+    name, terrain, x and y (and `mmapper`, MMapper's own cell, where the bake stands it elsewhere)."""
     if data.get("area") != name:
         return "the relief reading %s is of %s, not of %s" % (path, data.get("area"), name)
     if sorted(data.get("with") or []) != sorted(also or []):
         return ("the relief reading %s was read with %s, bake.json's relief_with for %s says %s: run tools/relief_read.py --area=%s again"
                 % (path, sorted(data.get("with") or []) or "no other area", name, sorted(also or []) or "none", name))
-    unknown = sorted(key for key in list(data.get("rooms", {})) + [row["room"] for row in data.get("ring", [])] if key not in id_of)
+    read = [(key, room, ("at", "name", "terrain")) for key, room in data.get("rooms", {}).items()]
+    read += [(row["room"], row, ("at", "name")) for row in data.get("ring", [])]
+    unknown = sorted(key for key, _, _ in read if key not in rooms)
     if unknown:
         return "the relief reading %s names rooms this map has not (%s ...): run tools/relief_read.py again" % (path, ", ".join(unknown[:4]))
+    moved = sorted("%s %s" % (key, field) for key, room, fields in read for field in fields if not read_here(room, rooms[key], field))
+    if moved:
+        return ("the relief reading %s read rooms where this map has them not (%s ...): run tools/relief_read.py --area=%s again"
+                % (path, ", ".join(moved[:4]), name))
     return ""
 
 
-def load_relief(name, id_of, also=(), data=None):
+def read_here(read, room, field):
+    """True when the reading's room `read` holds this map's `room` in `field`: `at` one of its cells, `name` and `terrain` its own."""
+    if field != "at":
+        return read.get(field) == room.get(field)
+    at = tuple(read.get("at") or ())
+    return at in {(room["x"], room["y"]), tuple(room.get("mmapper") or (room["x"], room["y"]))[:2]}
+
+
+def load_relief(name, id_of, rooms, also=(), data=None):
     """The relief reading of one area as the bake takes it ("prior": "relief"), from step 1r's `relief` piece (or `data` in tests):
     {"heights": {room id: height} of the rooms it read, "ring": the same of its ring outside the mask, "climbs": the exits it lists as
     climbs (as frozensets of two room ids), "cues": its high and low points beside rooms, "file", "sha1"}. Refused, loudly, when the
-    piece is missing, is another area's, names a room this map has not, or was read with other
-    areas than `also` (bake.json's relief_with): a stale reading would stand rooms where they no longer are."""
+    piece is missing or relief_problem() finds it stale against this map's `rooms` (by id, keyed by `id_of`) and `also` (bake.json's
+    relief_with): a stale reading would stand rooms where they no longer are."""
     from bake.shared import step_pieces
     from bake.shared.store import NoStore
     where = step_pieces.label(step_pieces.RELIEF)
@@ -332,7 +348,7 @@ def load_relief(name, id_of, also=(), data=None):
             sys.exit("the relief reading %s cannot be read (%s): %s asks for \"prior\": \"relief\" (release step 1r)" % (where, error, name))
     if not data:
         sys.exit("no relief piece for %s in %s: %s asks for \"prior\": \"relief\" (release step 1r)" % (name, where, name))
-    problem = relief_problem(data, where, name, id_of, also)
+    problem = relief_problem(data, where, name, {key: rooms[i] for key, i in id_of.items() if i in rooms}, also)
     if problem:
         sys.exit(problem)
     ring = {id_of[row["room"]]: float(row["height"]) for row in data.get("ring", [])}
