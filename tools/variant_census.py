@@ -6,8 +6,8 @@
 Reads the asset list (tools/asset_list.py build) and, for the sides, the release bake's side_pieces.bin. Report only: exit 0
 whatever it finds (ADR 0152); 2 when an input is missing.
 
-dead     a piece nothing draws: status unused or rule-only, or `named` only by the catalogue listings (CATALOGUE_ONLY), which
-         place nothing. The asset list counts these as `named`, so its "built, not used" number is the small one.
+dead     a piece nothing draws: status unused or rule-only, or `named` only by the catalogue listings (asset_list.CATALOGUE_ONLY),
+         which place nothing; lists built before FIX.964 still mark those `named`.
 sides    per side mesh (SideDraw.MODEL_OF): the models it can draw and each one's share of the placed pieces, a model listed
          twice counting twice, as the game's hash picks by position in the list; the installed pieces whose key names the mesh
          but which no side can draw.
@@ -25,7 +25,6 @@ sys.path[:0] = [ROOT, HERE]
 
 from tools import asset_list  # noqa: E402
 
-CATALOGUE_ONLY = frozenset({"model_doors:models", "tree_trial:_comment"})
 UNDRAWN = frozenset({"unused", "rule-only"})
 SIDE_DRAW = os.path.join(ROOT, "src", "runtime", "world", "side_draw.gd")
 
@@ -33,7 +32,7 @@ SIDE_DRAW = os.path.join(ROOT, "src", "runtime", "world", "side_draw.gd")
 def is_dead(piece):
     if piece["status"] in UNDRAWN:
         return True
-    return piece["status"] == "named" and set(piece.get("named_by", [])) <= CATALOGUE_ONLY
+    return piece["status"] == "named" and set(piece.get("named_by", [])) <= asset_list.CATALOGUE_ONLY
 
 
 def dead_by_kit(pieces):

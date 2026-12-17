@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/964-catalogue-only-unused-1217"
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T14:53:36Z"}
 ---
 
 # FIX.964 — 186 installed models are drawn by nothing (the asset list counts them as named): place, mark superseded or reject, by kit
@@ -29,13 +32,15 @@ python3 tools/variant_census.py; python3 tools/asset_list.py unused; tests.test_
 
 Measured 2026-12-06 with tools/variant_census.py against the asset list built from the main checkout's world. Per-kit lists: run the tool. Pieces of the prop-kind `any` lists count as `may` (413) even where the game's hash may never pick them; a per-model pick count needs `tools/model_usage.gd` (25 min) or a Python port of PropLooks.any_piece: not done.
 
+2026-12-17 (old bugs batch 22): step one done. `tools/asset_list.py` owns `CATALOGUE_ONLY`, and `status_of` ignores those labels, so a piece named only by a catalogue listing is `unused`. `tools/variant_census.py` reads the same list. A second catalogue had joined since 2026-12-06: `model_stand_ins:models` (data/render/model_stand_ins.json, written by tools/model_stand_ins.gd for every model file, places nothing) named 378 pieces and hid 168 of the dead ones; it is in the list. Measured against the list of release 51001e5a69: 172 of 972 installed pieces are drawn by nothing (rustic-timber-stone 30, arcane-workshop 19, stone-towers-garden 15, demon-dungeon-wall 14, forgotten-temple 13, outpost-forge-watchtower 7, then kits of 5 or fewer). `asset_list.py unused` shows the new count once land.sh rebuilds the list.
+
 ## Handoff / resume
 
-Updated: 2026-12-06
-Commit: fix/variants-1206
+Updated: 2026-12-17
+Commit: fix/964-catalogue-only-unused-1217
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: measurement only (tools/variant_census.py)
-Validation: python3 tools/variant_census.py; tests.test_variant_census
-Next action: first, move CATALOGUE_ONLY into asset_list.py so `unused` and the census agree; then a per-kit decision list for the user
+Implemented: measurement (tools/variant_census.py); one CATALOGUE_ONLY list in tools/asset_list.py, used by `status_of` and the census
+Validation: python3 tools/variant_census.py; tests.test_asset_list; tests.test_variant_census
+Next action: a per-kit decision list for the user (place by a rule or hand line, mark superseded, or reject), kit by kit from `python3 tools/variant_census.py`
 Blockers / unverified: the user's nod on the design (needs a bake; workers do not bake)

@@ -27,7 +27,8 @@ murals by culture, the town kit and wall kits inside rooms (CaveKit), and every 
 pieces get the files that name them (tools/model_census.py's scan: code, pick lists, hand lines) and status `named`.
 
 Status per piece: drawn (a room draws it for certain) | may (only as one of several) | named (a game or bake file names it, no output
-counts it) | rule-only (only a rules kind no room holds names it) | unused (nothing names it). Built, not used = rule-only + unused.
+counts it) | rule-only (only a rules kind no room holds names it) | unused (nothing names it, or only a catalogue listing in
+CATALOGUE_ONLY, which places nothing). Built, not used = rule-only + unused.
 """
 from __future__ import annotations
 
@@ -52,6 +53,7 @@ PIECES = "data/props/imported_pieces.json"
 RULES = "data/props/rules.json"
 SIDE_DRAW = "src/runtime/world/side_draw.gd"
 UNUSED = ("rule-only", "unused")
+CATALOGUE_ONLY = frozenset({"model_doors:models", "model_stand_ins:models", "tree_trial:_comment"})
 STATUSES = ("drawn", "may", "named", "rule-only", "unused")
 
 
@@ -254,7 +256,7 @@ def status_of(exact_rooms, may_rooms, named):
         return "drawn"
     if may_rooms:
         return "may"
-    kinds = {v["kind"] for v in named.values()}
+    kinds = {v["kind"] for label, v in named.items() if label not in CATALOGUE_ONLY}
     if kinds - {"rule"}:
         return "named"
     return "rule-only" if kinds else "unused"

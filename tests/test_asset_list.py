@@ -111,6 +111,9 @@ class FromOutputs(Fixture):
         self.assertEqual(p["spare"]["status"], "unused")
         self.assertEqual(al.status_of([], [], {"rules kind never": {"kind": "rule", "n": 1}}), "rule-only")
         self.assertEqual(al.status_of([], [], {"code x": {"kind": "code", "n": 1}, "rules kind y": {"kind": "rule", "n": 1}}), "named")
+        self.assertEqual(al.status_of([], [], {"model_doors:models": {"kind": "data", "n": 1}, "model_stand_ins:models": {"kind": "data", "n": 1}}), "unused")
+        self.assertEqual(al.status_of([], [], {"model_doors:models": {"kind": "data", "n": 1}, "rules kind y": {"kind": "rule", "n": 1}}), "rule-only")
+        self.assertEqual(al.status_of([], [], {"model_doors:models": {"kind": "data", "n": 1}, "code x": {"kind": "code", "n": 1}}), "named")
         self.assertEqual(sum(data["counts"].values()), len(PIECES))
 
     def test_model_of_reads_the_table(self):
