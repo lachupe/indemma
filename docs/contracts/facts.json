@@ -2449,6 +2449,25 @@
    "state": "settled"
   },
   {
+   "id": "door.found_leaf",
+   "sees": "what a found secret side door shows in its window: in a built wall (the kit wall of either face of the side, whichever face the door is hung on) its own leaf; else cut branches of growth, a boulder of a rock bank, or the rock's own face (D4, FIX.512, FIX.1020)",
+   "stage": "edges",
+   "owner": "bake/edges/door_look.py:found_of",
+   "record": "data/world/edges.json.gz doors.<room:dir>.found_leaf",
+   "readers": [
+    "bake/edges/doors.py",
+    "src/runtime/rooms/way_lid.gd",
+    "src/runtime/rooms/way_object.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/test_edges_door_look.py"
+   ],
+   "drawn_check": "tests/test_edges_door_look.py (a secret hung on the open face of a built wall shows its own leaf once found); after a bake: no side with a built face has found_leaf rock",
+   "ticket": "FIX.1020",
+   "state": "settled"
+  },
+  {
    "id": "doorway.reach",
    "sees": "how far the doorway piece the side stage laid in a kit way stands into each face's room (its near and far depth from the side line, after side_kits.doorway_fit()'s shift onto the line and squeeze of a piece deeper than its kit's wall (fact side.doorway_depth)): how deep an unfound secret's kit cover may stand, so that it never stands out of the doorway into a room",
    "stage": "3 bake Python",
