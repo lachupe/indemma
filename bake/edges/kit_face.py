@@ -18,7 +18,6 @@ NATURAL_FAMILIES = ("den", "perch")
 MODEL_FAMILY = "worked"
 UNDER_MODEL = "under_model"
 PACK_FILE = "res://assets/%s/%s.glb"
-WALL_FILE = "template-wall"
 DEFAULT_FAMILY = "natural"
 ASSETS = "res://assets/"
 MODEL = ".glb"
@@ -43,7 +42,7 @@ def pack_of(family):
 
 
 def available(family):
-    return door_models.exists(PACK_FILE % (pack_of(family), WALL_FILE))
+    return door_models.exists(PACK_FILE % (pack_of(family), wall_kits.PACK_WALL))
 
 
 def pack_has(pack, piece):

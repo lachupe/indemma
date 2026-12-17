@@ -999,20 +999,20 @@ def own_of(file):
     return None
 
 
+def doorway_piece(file):
+    """Whether module `file` is a doorway's piece: one a kit, pack or look lays as its gate (wall_kits.doorway_walls()), or a look's built gate."""
+    return file in wall_kits.doorway_walls() or (file.startswith(LOOK) and file.rsplit("/", 1)[1] == "gate")
+
+
 def doorway_fit(file):
     """(scale, shift) across the side of doorway piece `file` (FIX.94), the one owner of how the laid piece stands in depth: (1.0, 0.0) where its
-    model's box already lies within its kit wall's span (its folder's `wall`, else the cave kits' template wall: FACE_DEPTH of the wall's depth
-    each side of the line), else its box's middle moved onto the side's line (`shift`, along the model's own z after the scale) and squeezed to
-    the wall's whole depth only where it is still deeper: the elven gate (1.4 deep) stood 0.2 proud of its 1.0 wall, its end caps crossing the
-    half walls; the troll gate (wholly on one side) and the dwarven ruined gate are fitted by their whole span, never crushed by their larger
-    reach. A look's gate keeps 1.0, none."""
+    model's box already lies within the span of the wall it stands in (wall_kits.doorway_walls(): the wall of the kit, pack or look that lays
+    it; FACE_DEPTH of that wall's depth each side of the line), else its box's middle moved onto the side's line (`shift`, along the model's own
+    z after the scale) and squeezed to the wall's whole depth only where it is still deeper. A look's built gate keeps 1.0, none."""
     if file.startswith(LOOK):
         return 1.0, 0.0
-    folder = file.rsplit("/", 1)[0]
-    wall = folder + ("/wall" if os.path.exists(os.path.join(HERE, "assets", folder, "wall.glb")) else "/" + WALL)
     lo, hi = (c[2] for c in box(file))
-    wall_lo, wall_hi = box(wall)
-    half = FACE_DEPTH * (wall_hi[2] - wall_lo[2])
+    half = FACE_DEPTH * depth_of(wall_kits.doorway_walls()[file])
     if -lo <= half + 1e-6 and hi <= half + 1e-6:
         return 1.0, 0.0
     scale = round(min(1.0, 2.0 * half / max(hi - lo, 0.01)), 4)
@@ -1047,7 +1047,7 @@ def table(kit_meshes):
             continue
         width, height = bounds(file)[:2]
         across = 0.0 if file.endswith("/" + SPUR) or file.endswith("/corner") or "/corner-" in file else FACE_DEPTH
-        across = doorway_fit(file)[0] if file.rsplit("/", 1)[1].startswith("gate") else across
+        across = doorway_fit(file)[0] if doorway_piece(file) else across
         across = 1.0 if whole_file(file) else across
         facts = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": width, "height": height, "depth": across, "mirror": mirror == "m"}
         if file.startswith(LOOK):

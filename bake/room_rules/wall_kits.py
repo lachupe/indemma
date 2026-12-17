@@ -15,6 +15,9 @@ TABLE = "data/props/wall_kits.json"
 ROOT = "res://assets/%s.glb"
 FOLDER = "wallkits/"
 PLAIN = "wall"
+PACK_WALL = "template-wall"
+LOOK_WALL = "look/%s/wall"
+DOORWAY_PIECES = ("gate", "gate_open", "gate_rock")
 LEADING_NUMBER = re.compile(r"\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
 
 
@@ -67,6 +70,24 @@ def packs():
 
 def way_files():
     return part("way_files")
+
+
+def doorway_walls():
+    out = {}
+    held = part("kits")
+    for kit in sorted(held):
+        files, variants = held[kit].get("files", {}), held[kit].get("variants", {})
+        if "wall" not in files:
+            continue
+        for piece in DOORWAY_PIECES:
+            for own in ([files[piece]] if piece in files else []) + list(variants.get(piece, [])):
+                out.setdefault(kit_file(own), kit_file(files["wall"]))
+    for pack in sorted(set(packs().values())):
+        for name in way_files().values():
+            out.setdefault("%s/%s" % (pack, name), "%s/%s" % (pack, PACK_WALL))
+    for look, model in look_gates()["models"].items():
+        out.setdefault(posixpath.normpath(model), LOOK_WALL % look)
+    return out
 
 
 def has(kit):

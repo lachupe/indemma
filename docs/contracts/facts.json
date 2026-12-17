@@ -9104,7 +9104,7 @@
   },
   {
    "id": "side.doorway_depth",
-   "sees": "how deep a kit doorway's piece (a gate, an open archway, a rock mouth) stands across its side and where: as modelled where its model's box lies within its kit wall's span (FACE_DEPTH of the wall's depth each side of the line), else its box's middle moved onto the side's line and squeezed to the wall's whole depth only where it is still deeper (an off-centre model fitted by its whole span, never crushed by its larger reach); a look's built gate keeps depth 1.0. FIX.94: the elven gate (1.4 deep) stood 0.2 proud of the 1.0 wall at Inside the Grey Havens 1607, its jambs crossing the half walls; the troll gate (wholly on one side) and the dwarven ruined gate stand centred on the line",
+   "sees": "how deep a kit doorway's piece (a gate, an open archway, a rock mouth) stands across its side and where: as modelled where its model's box lies within the span of the wall it stands in (FACE_DEPTH of the wall's depth each side of the line; the wall of the kit, pack or look that lays the piece, wall_kits.doorway_walls(), never one guessed from its folder or name), else its box's middle moved onto the side's line and squeezed to the wall's whole depth only where it is still deeper (an off-centre model fitted by its whole span, never crushed by its larger reach); a look's built gate keeps depth 1.0. FIX.94: the elven gate (1.4 deep) stood 0.2 proud of the 1.0 wall at Inside the Grey Havens 1607, its jambs crossing the half walls; the troll gate (wholly on one side) and the dwarven ruined gate stand centred on the line",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/side_kits.py:doorway_fit",
    "record": "data/world/side_pieces.bin (header kits meshes, depth: the scale; the kit_door/kit_mouth piece's x, y: the shift, laid by side_kits.way_piece())",
@@ -9118,7 +9118,7 @@
     "tests/test_side_kits.py",
     "tests/test_face_cover.py"
    ],
-   "drawn_check": "tests/test_side_kits.py DoorwayDepth.test_every_kit_doorway_piece_stands_within_its_wall (every kit's doorway model, measured from its .glb, as table() and doorway_fit() lay it) and test_the_laid_piece_stands_on_the_line_on_either_face (the laid piece's pose)",
+   "drawn_check": "tests/test_side_kits.py DoorwayDepth.test_every_kit_doorway_piece_stands_within_its_wall (every laid doorway model, measured from its .glb, as table() and doorway_fit() lay it in its layer's wall), test_the_laid_piece_stands_on_the_line_on_either_face (the laid piece's pose) and DoorwayWallIsItsLayers (a ruined kit's doorway in a folder with no wall)",
    "ticket": "FIX.94",
    "state": "settled"
   },

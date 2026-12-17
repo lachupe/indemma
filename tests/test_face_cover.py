@@ -8,13 +8,24 @@ import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake.room_rules import wall_kits  # noqa: E402
 from bake.side_pieces import side_kits, side_pieces  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 
 KIT_REC = {"blocker": "kit", "family": "worked", "faces": {"a": {"kit": "mannish"}, "b": {"kit": "dwarven"}}}
+
+
+LAYING = {"troll": {"base": "worked", "files": {"wall": "troll/wall", "gate": "troll/gate"}},
+          "mannish_iron": {"base": "worked", "files": {"wall": "mannish/wall", "gate": "mannish/gate-leaf-iron"}}}
+
+
+def laying():
+    held = wall_kits.table()
+    return mock.patch.object(wall_kits, "table", return_value=dict(held, kits=dict(held["kits"], **LAYING)))
 
 
 def face(room="1", covered=True):
@@ -39,6 +50,9 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
                          {"of": "kit", "family": "worked", "kit": "dwarven", "reach": [round(way_records.depth_of("kit", "worked") / 2.0, 3)] * 2})
 
     def test_a_kit_cover_reaches_as_far_as_the_laid_doorway_piece_on_its_own_side(self):
+        held = laying()
+        held.start()
+        self.addCleanup(held.stop)
         for file in ("wallkits/dwarven/gate", "wallkits/dwarven/gate-ruined", "wallkits/troll/gate", "wallkits/mannish/gate-leaf-iron"):
             name = side_kits.mesh_name(file)
             scale = float(side_kits.table([name])["meshes"][name]["depth"])
@@ -54,9 +68,11 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
                     self.assertAlmostEqual(got[1], max(0.0, far), places=2, msg="%s chosen %s face %s far" % (file, chosen, f))
 
     def test_an_off_centre_doorway_piece_moved_onto_the_line_reaches_its_walls_half_each_side(self):
+        held = laying()
+        held.start()
+        self.addCleanup(held.stop)
         for file in ("wallkits/troll/gate", "wallkits/dwarven/gate-ruined"):
-            wall_lo, wall_hi = side_kits.box(file.rsplit("/", 1)[0] + "/wall")
-            half = side_kits.FACE_DEPTH * (wall_hi[2] - wall_lo[2])
+            half = side_kits.FACE_DEPTH * side_kits.depth_of(wall_kits.doorway_walls()[file])
             rec = dict(KIT_REC, doorway={"file": file})
             for f in ("a", "b"):
                 got = side_pieces.cover_of(face(), f, "kit", "worked", rec, set(), "1:north|2:south")["reach"]
