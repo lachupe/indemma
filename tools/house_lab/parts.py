@@ -150,6 +150,10 @@ DWARVEN_PARTS = (
     Part("vault_rib", "frame", None, least=q(0), most=q(10000)),
     Part("vault_block", "frame", None, least=q(0), most=q(10000)),
     Part("slab_ceiling", "frame", None, least=q(0), most=q(10000)),
+    Part("stone_step", "frame", None, least=q(0), most=q(10000)),
+    Part("stair_landing", "frame", None, least=q(0), most=q(10000)),
+    Part("stair_arch", "frame", None, least=q(0), most=q(10000)),
+    Part("balustrade", "frame", None, least=q(0), most=q(10000)),
 )
 CASTLE_PARTS = tuple(p for p in DWARVEN_PARTS if p.key not in ("rock_backing",)) + (
     Part("arrow_slit", "aperture", q(4), opening=Opening(q("0.4"), q("1.0"), q("2.8")), projection=(q("0.2"), q(0))),
@@ -169,6 +173,10 @@ MEASURES["castle"] = TIMBER_HOUSE
 BREAST, MERLON, CRENEL, MERLON_HIGH = q(1), q("1.2"), q("0.8"), q("0.9")
 THRESHOLD_DROP = q(0)
 STEPS_DROP = STOREY / 2 // RISER * RISER
+FLIGHT = int(STEPS_DROP / RISER)
+LANDING = 4 * TREAD
+STAIR_FOOT = q(2)
+CHEEK = q("0.5")
 PARTS: dict[str, Part] = {key: part for family in FAMILY_PARTS.values() for key, part in family.items()}
 
 
@@ -208,6 +216,7 @@ MATERIALS: dict[str, str] = {
     "root": "stone", "branch": "stone", "rock_backing": "rock", "arrow_slit": "stone", "gate_arch": "stone",
     "parapet": "stone", "merlon": "stone", "roof_walk": "lead",
     "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "flagstones": "stone", "stone_step": "stone",
+    "stair_landing": "stone", "stair_arch": "stone",
     "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "hatch": "plank",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",

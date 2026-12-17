@@ -5,7 +5,7 @@ import unittest
 from dataclasses import replace
 from fractions import Fraction
 
-from tools.house_lab import checks, footprint, plan, roof
+from tools.house_lab import checks, footprint, plan, roof, town
 from tools.house_lab import parts as P
 from tools.house_lab.wall_fit import aperture, coverage_faults, fit_run
 
@@ -717,3 +717,125 @@ class SplitLevels(unittest.TestCase):
         seam = next(r for r in doc["runs"] if r["kind"] == "door")
         floors = {r["key"]: r["floor"] for r in doc["rooms"]}
         self.assertEqual(floors[seam["rooms"][0]], min(floors.values()))
+
+
+def _terraced_hall(form="axial", base="solid", drop=4, stairs=True, toward="end", rows=2):
+    f = town._hall("t", "terraced", 2, rows, 1, "square", False)
+    rooms = tuple(replace(r, drop=Fraction(drop)) if r.x0 >= 16 else r for r in f.rooms)
+    return replace(f, rooms=rooms, stairs=(plan.Stair("t-00", "t-10", form=form, base=base, toward=toward),) if stairs else ())
+
+
+def _codes(f) -> set[str]:
+    return {d["code"] for d in plan.build(f)["diagnostics"]}
+
+
+class DwarvenStairs(unittest.TestCase):
+    def test_every_stair_form_and_base_passes(self):
+        for form, base, toward in (("axial", "solid", "end"), ("axial", "arch", "end"), ("wall", "solid", "end"),
+                                   ("wall", "arch", "start")):
+            self.assertEqual(checks.run_all(_terraced_hall(form, base, toward=toward)), {}, (form, base))
+
+    def test_the_stair_holds_the_kit_numbers(self):
+        for form in ("axial", "wall"):
+            doc = plan.build(_terraced_hall(form))
+            s = doc["stairs"][0]
+            self.assertEqual(round((s["high"] - s["low"]) / float(P.RISER)), len(s["walk"]) + 1)
+            self.assertTrue(s["landings"], form)
+            self.assertEqual(doc["terraces"][0]["opening"], s["opening"])
+            self.assertTrue(all(t["rails"] for t in doc["terraces"]))
+
+    def _doc(self, form="axial"):
+        doc = plan.build(_terraced_hall(form))
+        self.assertEqual(doc["diagnostics"], [])
+        self.assertEqual(checks.stair_faults(doc), [])
+        return doc, by_key(doc), doc["stairs"][0]
+
+    def _seen(self, doc, words):
+        faults = checks.stair_faults(doc)
+        self.assertTrue(any(words in f for f in faults), faults)
+
+    def test_a_step_off_the_riser_is_seen(self):
+        doc, keys, s = self._doc()
+        keys[s["walk"][3]]["local"]["origin"][1] += 0.1
+        self._seen(doc, "not one riser")
+
+    def test_a_shallow_tread_is_seen(self):
+        for form in ("axial", "wall"):
+            doc, keys, s = self._doc(form)
+            p = keys[s["walk"][2]]
+            p["size"] = [min(p["size"][0], 0.3), p["size"][1], min(p["size"][2], 0.3)]
+            self._seen(doc, "a tread needs")
+
+    def test_a_long_flight_without_a_landing_is_seen(self):
+        doc, keys, s = self._doc()
+        s["landings"] = []
+        self._seen(doc, "more than a flight")
+
+    def test_a_short_landing_is_seen(self):
+        doc, keys, s = self._doc("wall")
+        p = keys[s["landings"][-1]]
+        p["size"] = [min(p["size"][0], 1.0), p["size"][1], min(p["size"][2], 1.0)]
+        self._seen(doc, "a landing needs")
+
+    def test_a_step_out_of_line_is_seen(self):
+        doc, keys, s = self._doc()
+        keys[s["walk"][5]]["local"]["origin"][2] += 20
+        self._seen(doc, "does not join")
+
+    def test_a_stair_that_misses_its_lower_floor_is_seen(self):
+        doc, keys, s = self._doc()
+        keys[s["foot"]]["local"]["origin"][1] += 0.5
+        self._seen(doc, "does not stand on the floor")
+
+    def test_a_missing_clear_is_seen(self):
+        doc, keys, s = self._doc()
+        doc["placements"].remove(keys[s["clears"][s["walk"][4]]])
+        self._seen(doc, "has no clear")
+
+    def test_low_headroom_over_a_step_is_seen(self):
+        doc, keys, s = self._doc()
+        p = keys[s["clears"][s["walk"][4]]]
+        p["size"] = [p["size"][0], p["size"][1] - 0.5, p["size"][2]]
+        self._seen(doc, "does not keep")
+
+    def test_a_solid_on_the_stair_is_seen(self):
+        doc, keys, s = self._doc()
+        clear = keys[s["clears"][s["walk"][6]]]
+        doc["placements"].append(dict(clear, key="extra/block", role="solid", layer="walls", source={}))
+        self._seen(doc, "extra/block blocks")
+        self.assertIn("stair_blocked", {d["code"] for d in plan.plan_faults(doc)})
+
+    def test_a_terrace_edge_without_its_rail_is_seen(self):
+        doc, keys, s = self._doc()
+        edge = next(t for t in doc["terraces"] if t["opening"] is None)
+        doc["placements"].remove(keys[edge["rails"][0]])
+        self._seen(doc, "misses a rail")
+        edge["rails"] = []
+        self._seen(doc, "has no rail")
+
+    def test_a_deep_seam_without_a_terrace_is_seen(self):
+        doc, keys, s = self._doc()
+        doc["terraces"] = []
+        self._seen(doc, "with no terrace edge")
+
+    def test_a_low_rail_is_seen(self):
+        doc, keys, s = self._doc()
+        p = keys[doc["terraces"][0]["rails"][0]]
+        p["size"] = [p["size"][0], p["size"][1] - 0.5, p["size"][2]]
+        self._seen(doc, "does not stand")
+
+    def test_a_hall_cut_by_a_deep_seam_needs_a_stair(self):
+        self.assertIn("drop_without_a_stair", _codes(_terraced_hall(stairs=False)))
+        self.assertNotIn("drop_without_a_stair", _codes(_terraced_hall()))
+
+    def test_a_stair_off_a_terrace_is_named(self):
+        self.assertIn("stair_off_a_terrace", _codes(_terraced_hall(drop=P.STEPS_DROP)))
+        f = _terraced_hall()
+        self.assertIn("stair_off_a_terrace", _codes(replace(f, stairs=(plan.Stair("t-10", "t-00"),))))
+        self.assertIn("stair_off_a_terrace", _codes(replace(f, stairs=(plan.Stair("t-00", "t-01"),))))
+
+    def test_a_stair_too_long_for_its_room_is_named(self):
+        f = _terraced_hall()
+        self.assertIn("stair_too_long", _codes(replace(f, stairs=(plan.Stair("t-00", "t-10", width=Fraction(15)),))))
+        self.assertIn("stair_too_long", _codes(replace(f, stairs=(plan.Stair("t-00", "t-10", "wall", width=Fraction(15)),))))
+        self.assertIn("stair_too_long", _codes(_terraced_hall("wall", drop=8)))

@@ -97,7 +97,7 @@ def vertex_faults(doc: dict) -> list[str]:
         if p["part"] == "quoin":
             quoins.setdefault(p["source"].get("vertex"), []).append(p)
             continue
-        if p["part"] not in P.POST_PARTS or "colonnade" in p["source"]:
+        if p["part"] not in P.POST_PARTS or "colonnade" in p["source"] or "stair" in p["source"]:
             continue
         key = p["source"].get("vertex")
         if key not in by_key:
@@ -664,6 +664,92 @@ def _plan_gap(a, b) -> float:
     return math.hypot(dx, dz)
 
 
+def _plan_overlap(a, b) -> bool:
+    return min(a[1][0], b[1][0]) - max(a[0][0], b[0][0]) > GRID and min(a[1][2], b[1][2]) - max(a[0][2], b[0][2]) > GRID
+
+
+def _covers(outer, inner) -> bool:
+    return all(outer[0][i] <= inner[0][i] + 1e-6 and inner[1][i] <= outer[1][i] + 1e-6 for i in (0, 2))
+
+
+def stair_faults(doc: dict) -> list[str]:
+    out = []
+    boxes = {p["key"]: _local_box(p) for p in doc["placements"]}
+    solids = [(p["key"], boxes[p["key"]]) for p in doc["placements"] if p["role"] in SOLID_ROLES
+              and p["layer"] not in ("floor", "ceiling") and boxes[p["key"]] is not None]
+    rooms = {r["key"]: r for r in doc["rooms"]}
+    runs = {r["key"]: r for r in doc["runs"]}
+    riser, tread, landing, flight = float(P.RISER), float(P.TREAD), float(P.LANDING), P.FLIGHT
+    headroom, breast = float(climb_mod.HEADROOM), float(P.BREAST)
+    for s in doc["stairs"]:
+        name = s["key"]
+        missing = [k for k in s["walk"] + [s["foot"], f"{s['run']}/sole"] if boxes.get(k) is None]
+        if missing or not s["walk"]:
+            out.append(f"{name} misses {', '.join(missing) or 'every step'}")
+            continue
+        walk = [(k, boxes[k]) for k in s["walk"]]
+        tops = [s["high"]] + [b[1][1] for _, b in walk] + [s["low"]]
+        for (k, _), a, c in zip(walk + [(s["foot"], None)], tops, tops[1:]):
+            if abs(a - c - riser) > 1e-6:
+                out.append(f"{k} lies {a - c:g} under the step above it, not one riser of {riser:g}")
+        risers = 0
+        for k, b in walk:
+            least = min(b[1][0] - b[0][0], b[1][2] - b[0][2])
+            need = landing if k in s["landings"] else tread
+            if least < need - 1e-6:
+                out.append(f"{k} is {least:g} deep, under the {need:g} a {'landing' if need == landing else 'tread'} needs")
+            risers += 1
+            if k in s["landings"]:
+                if risers > flight:
+                    out.append(f"{name} climbs {risers} risers to {k}, more than a flight of {flight}")
+                risers = 0
+        if risers + 1 > flight:
+            out.append(f"{name} climbs {risers + 1} risers from its foot, more than a flight of {flight}")
+        chain = [(f"{s['run']}/sole", boxes[f"{s['run']}/sole"])] + walk + [(s["foot"], boxes[s["foot"]])]
+        for (ka, a), (kb, b) in zip(chain, chain[1:]):
+            if _plan_gap(a, b) > 1e-6 or _plan_overlap(a, b):
+                out.append(f"{kb} does not join {ka} edge to edge")
+        foot, lower = boxes[s["foot"]], rooms[s["lower"]]
+        rect = lower["rect"]
+        if abs(foot[0][1] - lower["floor"]) > 1e-6 or not _covers(([rect[0], 0, rect[1]], [rect[2], 0, rect[3]]), foot):
+            out.append(f"{s['foot']} does not stand on the floor of {s['lower']}")
+        if foot[1][1] - foot[0][1] < headroom - 1e-6:
+            out.append(f"{s['foot']} leaves {foot[1][1] - foot[0][1]:g} of headroom, under {headroom:g}")
+        for k, b in walk:
+            clear = boxes.get(s["clears"].get(k, ""))
+            if clear is None:
+                out.append(f"{k} has no clear above it")
+                continue
+            if not _covers(clear, b) or abs(clear[0][1] - b[1][1]) > 1e-6 or clear[1][1] - clear[0][1] < headroom - 1e-6:
+                out.append(f"{s['clears'][k]} does not keep {headroom:g} clear over all of {k}")
+        for k in [s["clears"].get(k, "") for k, _ in walk] + [s["foot"]]:
+            if boxes.get(k) is None:
+                continue
+            out += [f"{other} blocks {k}" for other, b in solids if overlap(boxes[k], b) > 1e-6]
+    stairs = {t["run"] for t in doc["terraces"]}
+    for r in doc["runs"]:
+        floors = [rooms[k]["floor"] for k in r["rooms"] if k in rooms]
+        if r["kind"] != "open" or len(floors) < 2 or max(floors) - min(floors) <= float(P.STEPS_DROP) + 1e-6:
+            continue
+        if r["key"] not in stairs:
+            out.append(f"{r['key']} drops {max(floors) - min(floors):g} with no terrace edge")
+    for t in doc["terraces"]:
+        r = runs[t["run"]]
+        rails = [boxes.get(k) for k in t["rails"]]
+        if any(b is None for b in rails):
+            out.append(f"{t['run']} misses a rail")
+            continue
+        low_rails = [k for k, b in zip(t["rails"], rails) if b[0][1] > t["high"] + 1e-6 or b[1][1] < t["high"] + breast - 1e-6]
+        out += [f"{k} does not stand {breast:g} high on the terrace edge" for k in low_rails]
+        open_ = [(r["margins"][0], r["length"] - r["margins"][1])]
+        for b in rails:
+            open_ = _cut(open_, *_span(r, b, True))
+        if t["opening"]:
+            open_ = _cut(open_, *t["opening"])
+        out += [f"{t['run']} has no rail from {a:g} to {c:g} over a drop of {t['high'] - t['low']:g}" for a, c in open_]
+    return out
+
+
 def mural_faults(doc: dict) -> list[str]:
     from tools.house_lab import murals as M
     n = json.loads(M.LAYOUT_PATH.read_text())["numbers"]
@@ -808,7 +894,7 @@ def stone_faults(doc: dict) -> list[str]:
         if b is None:
             continue
         stone = P.material(p["part"]) == "stone"
-        if b[0][1] < line - GRID and b[1][1] > line + GRID:
+        if not stone and b[0][1] < line - GRID and b[1][1] > line + GRID:
             out.append(f"{p['key']} crosses the stone line at {line:g}")
         elif b[1][1] <= line + GRID and not stone:
             out.append(f"{p['key']} is {P.material(p['part'])} below the stone line at {line:g}")
@@ -933,6 +1019,8 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
             found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc))]
         if doc["colonnades"]:
             found_all.append(("colonnade", colonnade_faults(doc)))
+        if doc["stairs"] or doc["terraces"]:
+            found_all.append(("stair", stair_faults(doc)))
         if doc["art"]:
             found_all.append(("mural", mural_faults(doc)))
         for name, found in found_all:
