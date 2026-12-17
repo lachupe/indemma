@@ -107,6 +107,11 @@ def named_fit(across, deep, size):
     way, inside the box, no taller than HOUSE_TALLEST (ADR 0425; SmialModel.named_fit())."""
     sx, sy, sz = size
     return min(across / sx, deep / sz, HOUSE_TALLEST / sy if sy > 0 else math.inf)
+
+
+def drawn_box(rects):
+    """(west, south, east, north) in room units of the union of `rects` (in cells): the box a named house model fits (named_fit())."""
+    return (min(r[0] for r in rects) * CELL, min(r[1] for r in rects) * CELL, max(r[2] for r in rects) * CELL, max(r[3] for r in rects) * CELL)
 BOUNDS = {}
 READ = None
 
