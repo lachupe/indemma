@@ -23,7 +23,7 @@ from bake.shared.common import PROJECT, is_deck, log
 from bake.land import landform_field
 from bake.shared.world_io import derived_coarse
 from bake.shared.fineio import read_fine
-from bake.shared.grid import FINE, STEP_MAX
+from bake.shared.grid import CELL_UNITS, FINE, STEP_MAX, rect_texels
 from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
@@ -486,6 +486,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
     run("house_faults", lambda: verify_house_faults(folder, expect))
     run("house_pads", lambda: verify_house_pads(folder, expect))
+    run("dry_plates_sea", lambda: verify_dry_plates_sea(folder, expect))
     run("gem_rims", lambda: verify_gem_rims(folder, expect))
     run("landmarks", lambda: verify_landmarks(folder, expect))
     if pieces is not None and sheets.counts["asked"]:
@@ -536,6 +537,36 @@ def verify_house_pads(folder, expect):
     total = len((doc.get("house_pads") or {}).get("list") or [])
     expect(not faults, "houses with a model have their pad: %d of %d without %s" % (len(faults), total, ["%s (%s)" % (r, w) for r, w in faults[:6]]),
            "house_pads", len(faults))
+
+
+def dry_plate_sea_faults(plates, sea, box, per):
+    """[plate id] of the plates of rooms that keep no water (not of the water class, no bridge, no deck) whose rectangle (`middle` and
+    `part`) holds a texel of the sea (`sea`: rows north to south, `per` texels a cell): the coast stands back from every dry room
+    (bake/land/land_blend.py stand_back(), FIX.673, ADR 0414). Pure; [] on a correct world."""
+    rows, columns = sea.shape
+    faults = []
+    for key, plate in plates.items():
+        if plate.get("class") == "water" or plate.get("kind") in ("bridge", "deck") or "middle" not in plate or "part" not in plate:
+            continue
+        w, h = plate["part"][0] / CELL_UNITS, plate["part"][1] / CELL_UNITS
+        rect = (plate["middle"][0] - w / 2.0, plate["middle"][1] - h / 2.0, w, h)
+        if any(sea[j, i] for i, j in rect_texels(rect, box, per) if 0 <= i < columns and 0 <= j < rows):
+            faults.append(key)
+    return sorted(faults, key=lambda k: (len(k), k))
+
+
+def verify_dry_plates_sea(folder, expect):
+    """No dry room's plate stands in the sea (sea_mask.bin, bake/land/sea.py): a ratchet at 0 (FIX.673)."""
+    from bake.shared import sea_cells
+    with open(os.path.join(folder, "world.json"), encoding="utf-8") as handle:
+        world = json.load(handle)
+    with open(os.path.join(folder, sea_cells.MASK_META), encoding="utf-8") as handle:
+        meta = json.load(handle)
+    with open(os.path.join(folder, "surface.json"), encoding="utf-8") as handle:
+        plates = json.load(handle)["plates"]
+    sea = sea_cells.read_sea_mask(folder, meta, meta["file"])
+    faults = dry_plate_sea_faults(plates, sea, world["box"], sea_cells.mask_texels_per_cell(world))
+    expect(not faults, "dry rooms' plates hold no sea: %d of %d do %s" % (len(faults), len(plates), faults[:8]), "dry_plates_sea", len(faults))
 
 
 def gem_rim_faults(rows, plates, floors, rims):
