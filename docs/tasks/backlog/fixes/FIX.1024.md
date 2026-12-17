@@ -54,6 +54,11 @@ Fix at the owner: with a target, edge_point() takes the point on the line from t
 
 NEEDS BAKE: ways_ends_smoke reads the recorded ways (data/world/ways.json.gz), which hold the old ends; it stays red (aim_bad 2, and ends_bad where the recorded ends differ from the planner's) until the package's bake regenerates them. Red on origin/main: aim_bad 2 (ruled 0); on this branch before the bake the same 2 plus the stale-record ends_bad.
 
+## Check 2026-12-17
+
+Verdict: done. The fix (GroundHeight.edge_point() along the middle-to-middle line, fact row way.end_point) is on
+main, and ways_ends_smoke is green by name on the 12-17 bake (main bbc42442a4, 13366101c3, 9a80923a78). Nothing left.
+
 ## Handoff / resume
 
 Updated: 2026-12-11 Europe/Riga
