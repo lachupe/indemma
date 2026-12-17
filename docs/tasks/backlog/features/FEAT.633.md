@@ -107,8 +107,16 @@ stairs with their floor openings, and a walking check that every room is reached
 (2) stone bases of none, plinth, a third of a storey and a full storey under timber or plaster, and half-sunk stone cellars;
 (3) the kit's own roof pitch at 50 degrees (was 27.7, from the game's storey rise), checked against upper-storey headroom;
 (4) dwarven halls one to three storeys high, a 4x3-cell wide hall, column kinds (square pier, round, fluted, stone tree with
-root flare and branching capital that carries the vault ribs), each checked for clear ways between columns. Then one picture
-page of all of it, with the miniatures and squeezed houses.
+root flare and branching capital that carries the vault ribs), each checked for clear ways between columns. (5) a castle family, added by the user the same day:
+
+> Also castle kit? Basements, towers, higher walls of the buildings
+> Partially as models, i guess?
+
+thick ashlar walls with battlements as the wall's top part, taller storeys, round or square towers as the corner part and along
+a curtain wall, vaulted undercrofts reusing the dwarven vault parts, a keep with storeys of one and a half or two levels.
+Generated: wall bays, crenels, courses, vault bays, stairs. Models on named sockets: gatehouse portal and portcullis, tower
+caps, machicolation brackets, ornate doors, arrow-slit frames. Then one picture page of all of it, with the miniatures and
+squeezed houses.
 
 ## Handoff
 
