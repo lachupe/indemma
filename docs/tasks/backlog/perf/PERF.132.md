@@ -1,7 +1,7 @@
 ---
 id: "PERF.132"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/graphics_settings_smoke.gd tests/lighting_smoke.gd tests/shader_warmup_smoke.gd"
 deep_check: "tools/feature_probe.gd --at=feature_warm on the GPU"
 implementers: ["2eb98d2d-f630-56c4-9051-db246642b678"]
-stage: "gate"
+landed: "1f651931b0e5 2026-12-17"
+stage: "live"
 branch: "perf/132-let-me-in"
-assignment: {"session": "2eb98d2d-f630-56c4-9051-db246642b678", "machine": "archalpha", "started": "2026-12-16T20:48:18Z"}
+stage_note: "Coordinator \u00b7 scenario \u00b7 A cold start shows Let me in on the loading panel; pressed, the world opens; switching SSAO on in play shows the compiling note and no long frame; SDFGI says after a restart"
 ---
 
 # PERF.132 — Shaders compiled for every graphics feature the player has on, and again on Apply; a LET ME IN button while they compile
