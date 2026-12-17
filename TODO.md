@@ -78,3 +78,9 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 Showing 66 of 211. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
 Accounting: 3493 records; blocked=2; done=2093; needs-review=3; needs-verification=187; open=948; parked=19; superseded=241.
+- [FIX.798](docs/tasks/backlog/fixes/FIX.798.md) Land and growth follow the room's words: every read land word is an ask the bake meets or lists (ro… (open, P1)
+- [FIX.903](docs/tasks/backlog/fixes/FIX.903.md) Tree ways drawn as miniatures: a trunk with its door (the user: "Trunk with its door") (open, P1)
+
+Showing 66 of 212. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+
+Accounting: 3499 records; blocked=2; done=2101; needs-review=3; needs-verification=184; open=946; parked=19; superseded=244.
