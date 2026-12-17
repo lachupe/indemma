@@ -103,3 +103,13 @@ Question for the user (slice 3): MUME's FLOW exit from a river room onto a dry b
 2. Lower every such bank under the river room it comes from (the bank floods or turns into a step down).
 3. Keep the rule as it is and let the read-back list these pairs.
 Left either way: 7431 > 7457 (0.11), a later pass's rise to name.
+
+## The user's answer 2026-12-17
+
+Asked in the Stabilize session (the three options above). The user:
+
+> Why is it flowing onto the bank? The bank should stay high, the river should not flow upwards onto the bank, is my opinion. We should cover channel only and channel is where the river flows.
+
+So: option 1. The `flow` guarantee covers the channel only (water to water, or shallows); a FLOW exit onto a dry bank or a
+bridge deck takes none, and the bank stays high. Remaining work: narrow `guarantee_faults` to channel pairs, and name the
+later pass that lifts 7431 over 7457 (0.11).
