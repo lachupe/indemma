@@ -1175,7 +1175,7 @@ func _make_view() -> void:
 	camera.look_at_from_position(STAGE_AT + Vector3(0.0, 6.0, 10.0), STAGE_AT + Vector3(0.0, 0.0, -3.0), Vector3.UP)
 	if not feature_groups.is_empty():
 		var world: World3D = _view.find_world_3d()
-		camera.environment = FeatureWarm.with_groups(world.environment if world != null else null, feature_groups)
+		camera.environment = FeatureGroups.with_groups(world.environment if world != null else null, feature_groups)
 	camera.current = true
 	_stage_root = Node3D.new()
 	_stage_root.name = "WarmStage"

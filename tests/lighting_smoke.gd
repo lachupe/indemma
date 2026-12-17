@@ -723,7 +723,7 @@ func contact_profile(environment: Environment) -> Vector4:
 	return Vector4(environment.ssao_radius, environment.ssao_intensity, environment.ssao_power, environment.ssao_light_affect)
 
 func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	lighting.feature_warm.see(FeatureWarm.scope_groups("full"))
+	lighting.feature_warm.see(FeatureGroups.scope_groups("full"))
 	GraphicsSettings.set_live_atmosphere("enhanced")
 	lighting.refresh_lighting()
 	lighting.enter(catalogue, overlay, "1", true)

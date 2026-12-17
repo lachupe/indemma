@@ -90,8 +90,8 @@ static func load_result(catalogue: MapCatalogue, overlay: MapOverlay, map_path: 
 static func warm_groups(method: String) -> PackedStringArray:
 	if method != "forward_plus":
 		return []
-	var groups: PackedStringArray = FeatureWarm.scope_groups(GraphicsSettings.warm_scope())
-	for group: String in FeatureWarm.groups_of(GraphicsSettings.live_lighting()):
+	var groups: PackedStringArray = FeatureGroups.scope_groups(GraphicsSettings.warm_scope())
+	for group: String in FeatureGroups.groups_of(GraphicsSettings.live_lighting()):
 		if not group in groups:
 			groups.append(group)
 	return groups

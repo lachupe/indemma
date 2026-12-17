@@ -209,41 +209,41 @@ static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
 
 func refresh_lighting() -> void:
 	var lighting: Dictionary = GraphicsSettings.live_lighting()
-	var missing: PackedStringArray = feature_warm.unseen(FeatureWarm.groups_of(lighting))
+	var missing: PackedStringArray = feature_warm.unseen(FeatureGroups.groups_of(lighting))
 	if missing.is_empty() or not is_inside_tree():
 		_apply_lighting(lighting)
 		return
-	_apply_lighting(FeatureWarm.without(lighting, missing))
+	_apply_lighting(FeatureGroups.without(lighting, missing))
 	var later: PackedStringArray = []
 	for group: String in missing:
-		if not group in FeatureWarm.live(missing) and not _told_later.has(group):
+		if not group in FeatureGroups.live(missing) and not _told_later.has(group):
 			later.append(group)
 			_told_later[group] = true
 	if not later.is_empty():
-		var named: String = FeatureWarm.words(later)
+		var named: String = FeatureGroups.words(later)
 		said.emit("%s%s takes effect after a restart: its shaders compile while the game loads." % [named.left(1).to_upper(), named.substr(1)])
-	missing = FeatureWarm.live(missing)
+	missing = FeatureGroups.live(missing)
 	if missing.is_empty():
 		return
 	if not feature_warm.running():
 		feature_warm.begin(missing, environment)
-		said.emit("Compiling shaders for %s; it switches on when they are ready." % FeatureWarm.words(missing))
+		said.emit("Compiling shaders for %s; it switches on when they are ready." % FeatureGroups.words(missing))
 
 func feature_notes() -> Dictionary:
 	var said: Dictionary = {}
 	if feature_warm.running():
 		for group: String in feature_warm.groups():
-			for row: String in FeatureWarm.rows_of(group):
+			for row: String in FeatureGroups.rows_of(group):
 				said[row] = "Compiling shaders · %d s; switches on when ready" % (feature_warm.elapsed_ms() / 1000)
 	var lighting: Dictionary = GraphicsSettings.live_lighting()
-	for group: String in feature_warm.unseen(FeatureWarm.groups_of(lighting)):
-		if group in FeatureWarm.AT_START_ONLY:
-			for row: String in FeatureWarm.rows_of(group):
+	for group: String in feature_warm.unseen(FeatureGroups.groups_of(lighting)):
+		if group in FeatureGroups.AT_START_ONLY:
+			for row: String in FeatureGroups.rows_of(group):
 				said[row] = "Switches on after a restart: its shaders compile while the game loads"
 	return said
 
 func _apply_lighting(lighting: Dictionary) -> void:
-	feature_warm.see(FeatureWarm.groups_of(lighting))
+	feature_warm.see(FeatureGroups.groups_of(lighting))
 	_ambient_scale = GraphicsSettings.apply_lighting(environment, lighting)
 	atmosphere_enhanced = lighting["atmosphere"] == "enhanced"
 	land_natural = lighting["land_light"] == "natural"

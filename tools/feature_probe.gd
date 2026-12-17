@@ -161,7 +161,7 @@ func run() -> void:
 	if at == "feature_warm":
 		var warm := FeatureWarm.new()
 		root.add_child(warm)
-		var groups: PackedStringArray = FeatureWarm.groups_of({feature: true})
+		var groups: PackedStringArray = FeatureGroups.groups_of({feature: true})
 		var began: int = Time.get_ticks_msec()
 		warm.begin(groups, environment)
 		var worst: float = 0.0

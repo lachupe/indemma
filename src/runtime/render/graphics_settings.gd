@@ -644,7 +644,7 @@ const WARM_SCOPE_KEY: String = "warm_scope"
 
 static func warm_scope(path: String = CFG) -> String:
 	var kept: String = str(stored(WARM_SCOPE_KEY, "", path))
-	if kept in FeatureWarm.SCOPES:
+	if kept in FeatureGroups.SCOPES:
 		return kept
 	var scope: String = warm_scope_of(preset_of(preset_rows(path)), lighting_in(path))
 	store(WARM_SCOPE_KEY, scope, path)
@@ -656,10 +656,10 @@ static func warm_scope_of(preset: String, lighting: Dictionary) -> String:
 			return preset
 		"balanced", "full":
 			return "full"
-	var groups: PackedStringArray = FeatureWarm.groups_of(lighting)
-	if FeatureWarm.SDFGI in groups:
+	var groups: PackedStringArray = FeatureGroups.groups_of(lighting)
+	if FeatureGroups.SDFGI in groups:
 		return "full"
-	return "laptop" if FeatureWarm.NORMAL_ROUGHNESS in groups else "minimum"
+	return "laptop" if FeatureGroups.NORMAL_ROUGHNESS in groups else "minimum"
 
 static func preset_of(rows: Dictionary) -> String:
 	for name: String in PRESETS:

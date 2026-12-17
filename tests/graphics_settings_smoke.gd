@@ -289,18 +289,18 @@ func check_readers() -> void:
 func check_warm_scope() -> void:
 	for preset: String in GraphicsSettings.PRESETS:
 		var scope: String = GraphicsSettings.warm_scope_of(preset, {})
-		check(scope in FeatureWarm.SCOPES and (scope == preset or (scope == "full" and preset in ["balanced", "full"])),
+		check(scope in FeatureGroups.SCOPES and (scope == preset or (scope == "full" and preset in ["balanced", "full"])),
 			"PERF.132: the %s preset warms the %s scope" % [preset, scope])
 	check(GraphicsSettings.warm_scope_of("custom", {"ssao": true}) == "laptop"
 		and GraphicsSettings.warm_scope_of("custom", {"sdfgi": true}) == "full"
 		and GraphicsSettings.warm_scope_of("custom", {}) == "minimum", "a custom start's scope follows its lighting rows")
 	for row: String in ["ssao", "ssr", "ssil"]:
-		check(FeatureWarm.groups_of({row: true}) == PackedStringArray([FeatureWarm.NORMAL_ROUGHNESS]),
+		check(FeatureGroups.groups_of({row: true}) == PackedStringArray([FeatureGroups.NORMAL_ROUGHNESS]),
 			"%s is the normal-roughness group" % row)
-	var laptop: PackedStringArray = FeatureWarm.scope_groups("laptop")
-	var full: PackedStringArray = FeatureWarm.scope_groups("full")
-	var minimum: PackedStringArray = FeatureWarm.scope_groups("minimum")
-	check(not FeatureWarm.SDFGI in laptop and FeatureWarm.SDFGI in full and minimum.is_empty(), "the laptop scope has no SDFGI, the minimum none of the features")
+	var laptop: PackedStringArray = FeatureGroups.scope_groups("laptop")
+	var full: PackedStringArray = FeatureGroups.scope_groups("full")
+	var minimum: PackedStringArray = FeatureGroups.scope_groups("minimum")
+	check(not FeatureGroups.SDFGI in laptop and FeatureGroups.SDFGI in full and minimum.is_empty(), "the laptop scope has no SDFGI, the minimum none of the features")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	GraphicsSettings.store_preset("minimum", PATH)
 	var first: String = GraphicsSettings.warm_scope(PATH)

@@ -12089,9 +12089,10 @@
    "id": "render.warm_features",
    "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it",
    "stage": "game runtime",
-   "owner": "src/runtime/render/feature_warm.gd:FeatureWarm",
+   "owner": "src/runtime/render/feature_groups.gd:FeatureGroups",
    "record": "user graphics settings: warm_scope",
    "readers": [
+    "src/runtime/render/feature_warm.gd",
     "src/runtime/render/graphics_settings.gd",
     "src/runtime/render/map_lighting.gd",
     "src/runtime/render/shader_warmup.gd",
