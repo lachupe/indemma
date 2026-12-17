@@ -118,6 +118,22 @@ Generated: wall bays, crenels, courses, vault bays, stairs. Models on named sock
 caps, machicolation brackets, ornate doors, arrow-slit frames. Then one picture page of all of it, with the miniatures and
 squeezed houses.
 
+## User direction, 2026-12-17 (after the lab set: a looksmaxing study)
+
+> Ok, after done with this set, do a full looksmaxing study of bree, using the skill, likely. But please use API budget.
+>
+> I.e. the prompts and study of the bree itself should be done using API.
+>
+> I can generate images in usual chatgpt for you, give me promots to paste, i will paste the images back.
+>
+> Otherwise to the study of bree, fornost, tharbad and the city near beorns home, south of it. Small one.
+>
+> Study the roads, houses, small details. Store the results, we will nit be able to get back to it very soon.
+> Grt a few images of important houses.
+>
+> And then the main goal for you - study the actual required design of the houses.
+> Archutecture, materials, looks, height, stairs - everything.
+
 ## Handoff
 
 ### Slice 1 — stage 0 baseline (2026-12-16, branch feat/633-block-lab)
