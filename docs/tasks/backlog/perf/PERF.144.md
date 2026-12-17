@@ -78,7 +78,13 @@ Notes and numbers: `<storage>/loading-1216/minimap.md` (runs in `<storage>/loadi
 
 Updated: 2026-12-17
 Commit: fix/minimap-prep-1217
-Implemented: see Decisions.
-Validation: pending the gate.
-Next action: gate and hand over.
-Blockers / unverified: the laptop's numbers (the probes ran on the test machine only).
+Implemented: see Decisions. Review follow-ups (2026-12-17): StartupWatch.committed() is the one guard finish_load
+calls (prepared again on the committed map when the layout moved), with zones_smoke prepared_guard(); ZoneBook numbers
+its Zones once when read and number_of() only reads, so the load worker's ZoneController.lay() writes nothing shared.
+Validation: quick_gate --landing PASSED on 10e93d6014 (6 of 6 smokes, 259 Python modules; logs
+<storage>/tmp/indemma-gate-76373); the follow-up tip gated again (see the hand-over). Loading grows by the worker's
+share, about 230 ms (candidates 162 ms, Zone rows 71 ms; the ground table's ids are reused, so no level sort), run on
+the load worker after the map is read, before the view opens. Only warm after-runs were measured (after-warm,
+after-warm-look, after-equal); no after-cold run. Notes: <storage>/loading-1216/minimap.md.
+Next action: land.
+Blockers / unverified: the laptop's numbers (the probes ran on the test machine only); a cold after-run.

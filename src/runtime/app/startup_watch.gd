@@ -112,6 +112,9 @@ static func prepared_fits(result: Dictionary) -> bool:
 	var catalogue: MapCatalogue = result["catalogue"]
 	return result.has("prepared_for") and result["prepared_for"] == layout_mark(catalogue)
 
+static func committed(result: Dictionary, book: ZoneBook) -> Dictionary:
+	return result if prepared_fits(result) else prepared(result, book)
+
 static func place_candidates(catalogue: MapCatalogue, registry: LandmarkRegistry) -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
 	if catalogue == null or catalogue.layout == null:
@@ -218,8 +221,7 @@ func finish_load(result: Dictionary) -> void:
 	session_controller.update_body_look()
 	FrameBudget.end(&"view.body")
 	FrameBudget.begin(&"view.minimap")
-	if not prepared_fits(result):
-		prepared(result, zones.book)
+	committed(result, zones.book)
 	var candidates: Array[Dictionary] = result["places"]
 	ports.map.take_places(candidates)
 	ports.ui.hud.minimap.show_map(ports.map.catalogue(), ports.map.overlay(), candidates)

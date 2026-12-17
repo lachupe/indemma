@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "After a relocation to 117089 and to 6321 the arrival's minimap tiles are complete within 3 frames of the view showing and no frame spends more than 9 ms in minimap (mm_run.sh relocation runs, cold and warm)"}
+topic_plan: "self"
+fast_check: "minimap_smoke, minimap_lines_smoke"
+deep_check: "storage probe loading-1216/minimap/mm.gd via mm_run.sh (relocations 117089 and 6321, cold and warm, look parts); tools/minimap_probe.gd --registry --burst=4 pan and zoom"
 ---
 
 # PERF.145 — Minimap room looks cost 0.27 ms a room on the main thread: after a relocation the tiles fill over up to 30 frames at the 8 ms slice
@@ -28,12 +31,16 @@ Fact and owner: minimap.cell (src/runtime/hud/minimap_source.gd) for the grid; t
 ## Acceptance
 
 - After a relocation to 117089 and to 6321 the arrival's minimap tiles are complete within 3 frames of the view
-  showing, and no frame spends more than 9 ms in `minimap`.
+  showing, and no frame spends more than 9 ms in `minimap`, measured by the mm_run.sh relocation runs, cold and warm.
 - Regression: tools/minimap_probe.gd pan and zoom no slower than main; minimap_smoke and minimap_lines_smoke pass.
 
 ## Validation
 
-<to be routed when the work starts>
+Fast: minimap_smoke, minimap_lines_smoke (the looks and strokes unchanged).
+Measure: the probe `<storage>/loading-1216/minimap/mm.gd`, runner `mm_run.sh cold|warm LABEL` (relocations to 117089
+and 6321, 600 frames each: the minimap's worst frame, its busy frames and the look() parts), cold and warm, before and
+after. Regression: tools/minimap_probe.gd `--registry --burst=4` (runner `<storage>/loading-1216/minimap/pan_run.sh`) on
+main and on the branch.
 
 ## Decisions and evidence
 
