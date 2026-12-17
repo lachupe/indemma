@@ -61,8 +61,8 @@ Decisions go to the user before any code.
 ## Order against the house kit (2026-12-17)
 
 The user, 2026-12-17: "Possibly, align with the house kit topic? May be some of the tickets only make sense afterwards?"
-Split by that: the terrain part goes on now, the settlement part waits. Now: Bree hill (the hill rising from the
-South Gate's side to the north-east) and the Rivendell valley, land and heights only, coordinated with FIX.798's
+Split by that: the terrain part goes on now, the settlement part waits. Now: Bree hill (the long gentle grassy rise from the town to a top far off
+with a steep back, the verdict on the s1129g pictures below) and the Rivendell valley, land and heights only, coordinated with FIX.798's
 owner. After the house kit (FEAT.633: Bree pilot stage 6, buildings stage 8, walls and rings stage 10): the icons'
 walls, gates, houses and rings, which the kit will own.
 
