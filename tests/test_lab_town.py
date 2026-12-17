@@ -1138,7 +1138,7 @@ class Murals(unittest.TestCase):
         window = max(self.M._openings(run))
         bays = self.M.bays(doc)
         wall = next(b for b in bays if b["run"] == run["key"])
-        posts = [_run_span(self.M, run, checks._local_box(p)) for p in doc["placements"] if p["part"] in P.POST_PARTS]
+        posts = [_run_span(self.M, run, checks._local_box(p)) for p in doc["placements"] if p["part"] in P.POST_PARTS or p["key"].startswith("post/")]
         stub = (window[1], min(t[0] for t, n in posts if _on_face(n, wall) and t[0] >= window[1] - 1e-6))
         self.assertGreater(stub[1] - stub[0], 0)
         self.assertLess(stub[1] - stub[0], least)
@@ -1162,7 +1162,7 @@ class Murals(unittest.TestCase):
     def test_a_house_wall_splits_at_its_posts_and_a_hall_wall_at_its_pilasters(self):
         house = self.docs["mural-house"]
         runs = {r["key"]: r for r in house["runs"]}
-        posts = [checks._local_box(p) for p in house["placements"] if p["part"] in P.POST_PARTS]
+        posts = [checks._local_box(p) for p in house["placements"] if p["part"] in P.POST_PARTS or p["key"].startswith("post/")]
         self.assertTrue(posts)
         ended = 0
         for bay in self.M.bays(house):
@@ -2084,6 +2084,72 @@ class NarrowPlots(unittest.TestCase):
         width = math.ceil(town.least_width("real", P.NARROW_FAMILY) / vary.STEP) * vary.STEP
         doc = plan.build(town._plot("least", width, 1, True, "north", town.PLOT_LOOKS[0], P.NARROW_FAMILY), 0)
         self.assertTrue(any(p["part"] == "furnishing" for p in doc["placements"]))
+
+
+class TimberFronts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tools.house_lab import town_dump
+        cls.town = town.build_town()
+        cls.fixtures = {k: f for k, f in town.fixtures().items() if P.MEASURES[f.family].trim is not None}
+        cls.docs = {k: plan.build(f, 0) for k, f in cls.fixtures.items()}
+        cls.dumps = {h.key: town_dump._house(cls.town, h) for h in cls.town.houses}
+
+    def test_every_timber_front_shows_less_frame_than_plaster(self):
+        self.assertTrue(self.docs)
+        seen = 0
+        for key, doc in self.docs.items():
+            m = P.MEASURES[self.fixtures[key].family]
+            self.assertLess(m.frame_share, 1)
+            for run, frame, plaster in checks.front_shares(doc):
+                seen += 1
+                self.assertLessEqual(frame, float(m.frame_share) * plaster + 1e-6, (key, run))
+        self.assertTrue(seen)
+
+    def test_a_front_whose_frame_outgrows_its_share_is_refused(self):
+        doc = self.docs["short"]
+        m = P.MEASURES[self.fixtures["short"].family]
+        placements = [dict(p, material="timber") if p["key"].rsplit("/", 1)[-1].startswith("field") else p
+                      for p in doc["placements"]]
+        found = checks.front_faults(dict(doc, placements=placements), m)
+        self.assertTrue(any("is more than" in f for f in found), found)
+
+    def _posts_on(self, key, axis, line):
+        d = self.dumps[key]
+        out = []
+        for p in d["placements"]:
+            if p["key"].startswith("post/") and p["material"] == "timber" and p["shape"] == "box":
+                lo = [d["origin"][i] + p["origin"][i] - p["size"][i] / 2 for i in range(3)]
+                hi = [d["origin"][i] + p["origin"][i] + p["size"][i] / 2 for i in range(3)]
+                if lo[axis] - 1e-6 <= line <= hi[axis] + 1e-6:
+                    out.append((lo, hi))
+        return out
+
+    def test_a_touching_side_shows_one_line_of_posts(self):
+        pairs = 0
+        for a in self.town.houses:
+            for b in self.town.houses:
+                for side in town.touching(a, b) if a is not b else ():
+                    if side not in ("east", "south"):
+                        continue
+                    axis, along = (0, 2) if side == "east" else (2, 0)
+                    line = a.extent()[2 if side == "east" else 3]
+                    mine, theirs = self._posts_on(a.key, axis, line), self._posts_on(b.key, axis, line)
+                    pairs += bool(mine or theirs)
+                    for p in mine:
+                        for q in theirs:
+                            self.assertFalse(min(p[1][along], q[1][along]) - max(p[0][along], q[0][along]) > 1e-6
+                                             and min(p[1][1], q[1][1]) - max(p[0][1], q[0][1]) > 1e-6, (a.key, b.key))
+        self.assertTrue(pairs)
+
+    def test_a_yielding_corner_that_shows_a_post_is_refused(self):
+        doc = next(d for d in (town.built(h) for h in self.town.houses) if d and any(
+            v["box"] is not None and v["part"] is not None and v["face"] is None for v in d["vertices"]))
+        v = next(v for v in doc["vertices"] if v["box"] is not None and v["part"] is not None and v["face"] is None)
+        post = next(p for p in doc["placements"] if p["part"] in P.POST_PARTS and p["source"].get("vertex"))
+        extra = dict(post, key=f"post/{v['key']}", source=dict(post["source"], vertex=v["key"], kind=v["kind"]), part=v["part"])
+        found = checks.vertex_faults(dict(doc, placements=doc["placements"] + [extra]))
+        self.assertTrue(any(v["key"] in f and "yields its post" in f for f in found), found)
 
 
 if __name__ == "__main__":

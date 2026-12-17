@@ -426,9 +426,13 @@ class SharedSides(unittest.TestCase):
                                  pivot=(length / 2, P.q(0)))
                 doc = plan.build(f)
                 self.assertEqual(doc["diagnostics"], [], f"{length} {centre}")
-                rows = {p["key"].rsplit("/", 1)[1]: p for p in doc["placements"] if p["part"] == "door"}
-                self.assertAlmostEqual(rows["jamb-left"]["size"][0], 1.0, msg=f"{length} {centre}")
-                self.assertAlmostEqual(rows["jamb-right"]["size"][0], 1.0, msg=f"{length} {centre}")
+                stem = next(p["key"].rsplit("/", 1)[0] for p in doc["placements"] if p["part"] == "door")
+                rows = {p["key"].rsplit("/", 1)[1]: p for p in doc["placements"] if p["key"].rsplit("/", 1)[0] == stem}
+                trim = float(P.MEASURES[P.DEFAULT_FAMILY].trim)
+                for side in ("left", "right"):
+                    self.assertAlmostEqual(rows[f"jamb-{side}"]["size"][0], trim, msg=f"{length} {centre}")
+                    self.assertAlmostEqual(rows[f"jamb-{side}"]["size"][0] + rows[f"field-{side}"]["size"][0], 1.0,
+                                           msg=f"{length} {centre}")
                 self.assertAlmostEqual(rows["clear"]["size"][0], 2.0)
                 for s in fit_run("s", length, [aperture("door", centre, 4, "w")], (True, True)).segments:
                     if s.part == "plain_end":

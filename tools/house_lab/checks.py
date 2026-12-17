@@ -114,14 +114,17 @@ def vertex_faults(doc: dict) -> list[str]:
             out.append(f"{key} ({v['kind']}) is marked through but is not a postless tee or cross inside a colonnaded hall")
         if v["part"] is None and (found or stone):
             out.append(f"{key} ({v['kind']}) takes no post but has {len(found) + len(stone)}")
-        if v["part"] is not None and (len(found) > 1 or len(stone) > 1 or not (found or stone)):
+        if v["part"] is not None and v["box"] is not None and v.get("face") is None and (found or stone):
+            out.append(f"{key} ({v['kind']}) yields its post to the touching neighbour but has {len(found) + len(stone)}")
+        if v["part"] is not None and (v["box"] is None or v.get("face") is not None) and (
+                len(found) > 1 or len(stone) > 1 or not (found or stone)):
             out.append(f"{key} ({v['kind']}) has {len(found)} posts and {len(stone)} quoins, not one of each at most")
         if found and stone and abs(min(_local_box(p)[0][1] for p in found) - max(_local_box(q)[1][1] for q in stone)) > JOINT_TOLERANCE:
             out.append(f"{key}: its quoin and its post do not meet at the stone line")
         for p in found:
             if p["part"] != v["part"] or p["source"].get("kind") != v["kind"]:
                 out.append(f"{p['key']} is {p['part']} at a {v['kind']} vertex")
-            box = v["box"]
+            box = v.get("face") or v["box"]
             local = p["local"]["origin"]
             if box is not None and (abs(local[0] - (box[0] + box[2]) / 2) > JOINT_TOLERANCE
                                     or abs(local[2] - (box[1] + box[3]) / 2) > JOINT_TOLERANCE):
@@ -1131,6 +1134,38 @@ def level_faults(doc: dict) -> list[str]:
     return out
 
 
+def front_shares(doc: dict) -> list[tuple[str, float, float]]:
+    out = []
+    for run in doc["runs"]:
+        if run["kind"] != "exterior":
+            continue
+        verts = set(run["vertices"])
+        frame = plaster = 0.0
+        for p in doc["placements"]:
+            s = p["source"]
+            if p["storey"] != run["storey"] or p["shape"] != "box" or p["role"] not in ("frame", "exterior", "solid", "walls"):
+                continue
+            if s.get("run") != run["key"] and s.get("vertex") not in verts:
+                continue
+            box = _local_box(p)
+            if box is None or _span(run, box, False)[1] < -GRID:
+                continue
+            t0, t1 = _span(run, box, True)
+            area = max(0.0, min(t1, run["length"]) - max(t0, 0.0)) * (box[1][1] - box[0][1])
+            if p["material"] == "timber":
+                frame += area
+            elif p["material"] == "plaster":
+                plaster += area
+        if plaster > 0:
+            out.append((run["key"], frame, plaster))
+    return out
+
+
+def front_faults(doc: dict, m) -> list[str]:
+    return [f"{key}: frame {frame:.1f} is more than {float(m.frame_share):.2f} of plaster {plaster:.1f}"
+            for key, frame, plaster in front_shares(doc) if frame > float(m.frame_share) * plaster + 1e-6]
+
+
 def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
     faults: dict[str, list[str]] = {}
     for h in headings:
@@ -1143,6 +1178,8 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
                      ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc)), ("stone", stone_faults(doc)),
                      ("base", base_closed_faults(doc)), ("column", column_faults(doc)),
                      ("level", level_faults(doc))]
+        if P.MEASURES[fixture.family].trim is not None:
+            found_all.append(("front", front_faults(doc, P.MEASURES[fixture.family])))
         if fixture.roof == plan_mod.BATTLEMENTS:
             found_all.append(("battlement", battlement_faults(doc)))
         if doc["roof"] is not None:

@@ -45,6 +45,9 @@ class Measures:
     lean_min_pitch: float
     roof: RoofStandIn
     plot: tuple[Fraction, Fraction] | None = None
+    trim: Fraction | None = None
+    face: Fraction | None = None
+    frame_share: Fraction = q("0.5")
 
     @property
     def surround_gap(self) -> Fraction:
@@ -55,11 +58,11 @@ TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q
                         floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
                         lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
-                                                              owner="roof.numbers"))
-DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0))
+                                                              owner="roof.numbers"), trim=q("0.3"), face=q("0.4"))
+DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), trim=None, face=None)
 CASTLE_WALL = replace(DWARVEN_HALL)
 NARROW_HOUSE = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth,
-                       plot=(q(4), q(6)))
+                       plot=(q(4), q(6)), trim=q("0.15"), face=q("0.25"))
 DEFAULT_FAMILY = "timber_house"
 NARROW_FAMILY = "narrow_house"
 
