@@ -337,12 +337,13 @@ func frame_target() -> int:
 	var fps: int = Engine.max_fps
 	if not pacing.online or pacing.reason != "clear":
 		return target_held_usec
-	var target: int = maxi(target_held_usec, base_held_usec + held_slice()) if mode == Mode.HOLD else target_held_usec
+	if mode == Mode.HOLD:
+		return maxi(target_held_usec, base_held_usec + held_slice())
 	if fps <= 0:
-		return target
+		return target_held_usec
 	@warning_ignore("integer_division")
 	var period: int = 1000000 / fps
-	return maxi(target, maxi(period, PlayPacing.CATCH_UP_FRAME_USEC) if catch_up else period)
+	return maxi(period, PlayPacing.CATCH_UP_FRAME_USEC) if catch_up else period
 
 func take(owner: StringName, priority: int = -1) -> int:
 	return turns.offer(owner, priority, remaining())

@@ -242,6 +242,18 @@ func check_hold() -> void:
 		"a fight keeps its small allowance while the view is held (%d)" % budget.cap())
 	budget.begin_frame(FrameBudget.Mode.REST)
 	check(budget.cap() == budget.paced_slice(), "the view shown again, the paced slice is back")
+	var previous: int = Engine.max_fps
+	Engine.max_fps = 120
+	for tick: int in 24:
+		budget.pacing.update(5000000 + 100000 * tick, true, false, false, true, budget.delays)
+	budget.base_held_usec = 3000
+	for walking: FrameBudget.Mode in [FrameBudget.Mode.STEP, FrameBudget.Mode.REST, FrameBudget.Mode.FILLING]:
+		budget.begin_frame(walking)
+		check(budget.frame_target() == 1000000 / 120,
+			"at 120 fps a frame not held keeps the frame's period as its target (%d)" % budget.frame_target())
+	budget.begin_frame(FrameBudget.Mode.HOLD)
+	check(budget.frame_target() == 3000 + FrameBudget.FILL_MOST_USEC - 3000, "only the hold raises it (%d)" % budget.frame_target())
+	Engine.max_fps = previous
 
 func check_view_hold() -> void:
 	var stage := Node3D.new()
@@ -251,7 +263,9 @@ func check_view_hold() -> void:
 	stage.add_child(own)
 	own.make_current()
 	var hold := ViewHold.new()
-	hold.cover(stage)
+	var took: bool = hold.cover(stage)
+	check(took and not hold.cover(stage), "cover() takes the view once and says so")
+	check(not ViewHold.new().cover(Node3D.new()), "a node outside the tree takes no view")
 	await process_frame
 	var seen: Camera3D = root.get_viewport().get_camera_3d()
 	check(hold.holding() and seen != own and seen != null and seen.cull_mask == 0 and own.cull_mask == 5,

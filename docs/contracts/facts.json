@@ -6515,9 +6515,9 @@
   },
   {
    "id": "view.arrival_hold",
-   "sees": "when the view shows the rooms of a new place: at the start, on a relocation and on a frame switch with nothing cached (more than half of the window and at least 30 rooms to build, never while walking) the view is held, drawn through a camera that sees nothing but the sky, from the line `Building PLACE` until the window's rooms are built, the fill running meanwhile at the hold's allowance (FrameBudget mode hold); then the game's camera, or the one made current meanwhile, shows them whole",
+   "sees": "when the view shows the rooms of a new place: at the start and on a relocation (an arrival other than a step from a neighbouring room) that leaves more than half of the window and at least 30 rooms to build, the view is held, drawn through a camera that sees nothing but the sky, from the line `Building PLACE` until the window's rooms are built, the fill running meanwhile at the hold's allowance (FrameBudget mode hold); then the game's camera, or the one made current meanwhile, shows them whole. A step never holds and ends a hold; so do a fight or an enemy online, 10 s, and the window leaving the tree",
    "stage": "game runtime",
-   "owner": "src/runtime/world/map_window.gd:note_building",
+   "owner": "src/runtime/world/map_window.gd:holds_arrival",
    "record": "",
    "readers": [
     "src/runtime/world/view_hold.gd",
@@ -6526,9 +6526,10 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/arrival_hold_smoke.gd",
     "tests/frame_budget_smoke.gd"
    ],
-   "drawn_check": "tests/frame_budget_smoke.gd (check_view_hold: held, the view draws through a camera of cull mask 0 and the game's camera keeps its mask; a camera made current meanwhile does not show; lifted, the camera last made current shows the view; check_hold: the held frame's allowance) and the `Built PLACE ... S of them with the view shown` line of a start and a relocation (<storage>/loading-1216/roombuild tour, S = 0)",
+   "drawn_check": "tests/arrival_hold_smoke.gd (a made-up map of six fields: the start and each relocation hold the view through a camera other than the game's, built it shows with no frame shown meanwhile; a step does not hold and ends a hold; a fight, the time limit and the window leaving the tree end it) and tests/frame_budget_smoke.gd (check_view_hold: the held camera's cull mask 0, a camera made current meanwhile adopted; check_hold: the held allowance; frames not held keep main's target) and the `Built PLACE ... S of them with the view shown` line of a relocation (<storage>/loading-1216/roombuild tour, S = 0)",
    "ticket": "PERF.148",
    "state": "open"
   },

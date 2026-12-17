@@ -26,16 +26,17 @@ Fact and owner: none
 
 ## Acceptance
 
-- Wall time: on the laptop, the line `Built PLACE: N rooms in T ms ...` after the start and after a relocation (Bree 117089, forest 6321) has T within 2 x the fill's own time X (35146 ms for 4694 ms, 7.5x, before), and the view opens complete: `S of them with the view shown` is 0.
-- Frames of play spent filling: the `Built` line's `S of them with the view shown` is 0 after the start and a relocation; walking is never held and its frames are no longer than before.
-- On the laptop, the log line `the fill ran X ms of the Y ms it was allowed` has X no more than 1.25 x Y (4694 of 2015 ms, 2.3x, before).
-- No frame in the land build exceeds 100 ms from the fill (frames 125, 126, 128 were 391-2460 ms before).
-- The same lines on the test machine stay at or under their current ratio (Laptop preset, the tour of <storage>/loading-1216/roombuild: a start, Bree 117089, forest 6321; and with a high render scale for a GPU-bound frame).
+What this ticket delivers (narrowed 2026-12-17 by the user's change of plan, relayed by the coordinator; review ~/mume/storage/reviews/perf148-review.md F1):
+- At the start and on a relocation (and a frame switch reached by relocating with nothing cached) the view is held until the window's rooms are built: the `Built PLACE ...` line says `0 of them with the view shown`, and its wall time T is shorter than main's for the same relocation (Bree 117089, forest 6321; laptop log read back with the commit).
+- A step from a neighbouring room never holds, also into an uncached house or cave; a step during a hold ends it.
+- The hold always ends: when the rooms are built, on a step, on a fight or an enemy online, after `HOLD_MOST_MSEC` = 10 s, and when the window leaves the tree; the line `The view of PLACE shown before it was built: WHY` says which.
+- No frame that is not held is longer than before: the frame target and slice of every mode but `hold` are main's.
+- Moved to the rooms-as-chunks ticket FEAT.664 (feat/room-chunks-1217): no frame from the fill over 100 ms (single pieces run past it: room.shell 207 ms on the laptop, cover.settle tails 126 ms on the test machine), the fill's overrun ratio, and building nothing during play.
 - Failure case: a smaller overrun obtained by building fewer rooms, or a larger fixed allowance, does not count.
 
 ## Validation
 
-Fast: the map_window fill budget unit test. Deep: a laptop start with the line read back from the log, with the commit. Regression: arch start line.
+Fast: tests/arrival_hold_smoke.gd (the hold's trigger and every release) and tests/frame_budget_smoke.gd (check_hold, check_view_hold, the 120 fps target). Deep: a laptop start with the line read back from the log, with the commit. Regression: arch start line.
 
 ## Decisions and evidence
 

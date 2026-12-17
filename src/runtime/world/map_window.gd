@@ -289,6 +289,10 @@ func refresh(id: String) -> void:
 	var layout: MapLayout = catalogue.layout
 	var now_msec: int = Time.get_ticks_msec()
 	var walking: bool = id != current and reach_preload.walking(now_msec)
+	var stepped: bool = stepped_from(current, id)
+	var arrived: bool = id != current and not stepped
+	if stepped:
+		release_hold("a step")
 	if id != current:
 		reach_preload.note_step(current, id, now_msec)
 	current = id
@@ -378,7 +382,7 @@ func refresh(id: String) -> void:
 		warmer.arrive(pending.slice(0, ARRIVAL_ROOMS))
 	_filling = pending.size() * 2 > desired.size()
 	_refreshed_frame = Engine.get_process_frames()
-	note_building(_filling and not walking)
+	note_building(holds_arrival(arrived, pending.size(), desired.size()))
 	budget.open(STEP_SPACES)
 	local_spaces.sync_spaces(wanted, not _spaces_at_once)
 	_spaces_at_once = false
@@ -537,6 +541,7 @@ func ladder_priority() -> int:
 	return PRIORITY_FILL
 
 func stream(delta: float) -> void:
+	follow_hold()
 	var stepped: bool = stepped_now()
 	budget.target_held_usec = DrawReach.stream_target_usec()
 	var nearby_count: int = pending.size() + local_spaces.spaces_waiting.size()
@@ -1230,6 +1235,9 @@ signal building_place(place: String, rooms: int)
 signal place_built(place: String, rooms: int, milliseconds: int)
 signal room_dressed(id: String)
 const NOTICE_ROOMS: int = 30
+const HOLD_MOST_MSEC: int = 10000
+var _held_at: int = -1
+var hold_cut: String = ""
 var _building: String = ""
 var _building_rooms: int = 0
 var _building_started: int = 0
@@ -1241,13 +1249,30 @@ var _pace_allowed: int = 0
 var _pace_short: int = 0
 var _pace_waiting_most: int = 0
 
-func note_building(fresh: bool) -> void:
-	if not fresh or pending.size() < NOTICE_ROOMS or catalogue == null:
+static func holds_arrival(arrived: bool, waiting: int, wanted: int) -> bool:
+	return arrived and waiting >= NOTICE_ROOMS and waiting * 2 > wanted
+
+static func hold_release(online: bool, reason: String, held_msec: int) -> String:
+	if online and reason == "combat":
+		return "a fight"
+	if online and reason == "enemy":
+		return "an enemy"
+	if held_msec >= HOLD_MOST_MSEC:
+		return "the time limit"
+	return ""
+
+func stepped_from(from: String, to: String) -> bool:
+	if from.is_empty() or from == to or catalogue == null or not catalogue.rooms.has(from):
+		return false
+	for direction: String in catalogue.exits_of(from):
+		if to in catalogue.known_targets(from, direction):
+			return true
+	return false
+
+func note_building(arrival: bool) -> void:
+	if not arrival or catalogue == null:
 		return
-	var place: String = place_name(active_frame)
-	if place == _building:
-		return
-	_building = place
+	_building = place_name(active_frame)
 	_building_rooms = pending.size()
 	_building_started = Time.get_ticks_msec()
 	_pace_frames = 0
@@ -1256,17 +1281,33 @@ func note_building(fresh: bool) -> void:
 	_pace_allowed = 0
 	_pace_short = 0
 	_pace_waiting_most = 0
-	view_hold.cover(self)
-	print("Building %s: %d rooms, the view held until they are built..." % [place, _building_rooms])
-	building_place.emit(place, _building_rooms)
+	if not view_hold.holding() and view_hold.cover(self):
+		_held_at = _building_started
+		hold_cut = ""
+	print("Building %s: %d rooms%s" % [_building, _building_rooms,
+		", the view held until they are built..." if view_hold.holding() else ", over the next frames..."])
+	building_place.emit(_building, _building_rooms)
+
+func follow_hold() -> void:
+	if view_hold.holding():
+		var why: String = hold_release(budget.pacing.online, budget.pacing.reason, Time.get_ticks_msec() - _held_at)
+		if not why.is_empty():
+			release_hold(why)
+
+func release_hold(why: String) -> void:
+	if not view_hold.holding():
+		return
+	view_hold.lift()
+	hold_cut = why
+	print("The view of %s shown before it was built: %s, after %d ms." % [_building, why, Time.get_ticks_msec() - _held_at])
 
 func note_built() -> void:
 	if _building.is_empty():
 		return
 	var took: int = Time.get_ticks_msec() - _building_started
 	view_hold.lift()
-	print("Built %s: %d rooms in %d ms over %d frames, %d of them with the view shown; the fill ran %d ms of the %d ms it was allowed; %d frames stopped with nothing ready to build (at most %d rooms waiting for their plans)."
-		% [_building, _building_rooms, took, _pace_frames, _pace_shown, roundi(_pace_used / 1000.0), roundi(_pace_allowed / 1000.0), _pace_short, _pace_waiting_most])
+	print("Built %s: %d rooms in %d ms over %d frames, %d of them with the view shown%s; the fill ran %d ms of the %d ms it was allowed; %d frames stopped with nothing ready to build (at most %d rooms waiting for their plans)."
+		% [_building, _building_rooms, took, _pace_frames, _pace_shown, " (the hold ended by %s)" % hold_cut if not hold_cut.is_empty() else "", roundi(_pace_used / 1000.0), roundi(_pace_allowed / 1000.0), _pace_short, _pace_waiting_most])
 	place_built.emit(_building, _building_rooms, took)
 	_building = ""
 

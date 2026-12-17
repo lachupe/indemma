@@ -8,9 +8,9 @@ var _shown: Camera3D = null
 func holding() -> bool:
 	return _camera != null
 
-func cover(parent: Node) -> void:
+func cover(parent: Node) -> bool:
 	if holding() or parent == null or not parent.is_inside_tree():
-		return
+		return false
 	_viewport = parent.get_viewport()
 	_shown = _viewport.get_camera_3d()
 	_camera = Camera3D.new()
@@ -20,6 +20,7 @@ func cover(parent: Node) -> void:
 	parent.add_child(_camera)
 	_follow()
 	RenderingServer.frame_pre_draw.connect(_follow)
+	return true
 
 func lift() -> void:
 	if not holding():
@@ -45,6 +46,11 @@ func _follow() -> void:
 	_camera.global_transform = _shown.global_transform
 	_camera.projection = _shown.projection
 	_camera.fov = _shown.fov
+	_camera.size = _shown.size
+	_camera.h_offset = _shown.h_offset
+	_camera.v_offset = _shown.v_offset
+	_camera.keep_aspect = _shown.keep_aspect
+	_camera.frustum_offset = _shown.frustum_offset
 	_camera.near = _shown.near
 	_camera.far = _shown.far
 	_camera.environment = _shown.environment
