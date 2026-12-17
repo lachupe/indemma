@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 import agent_types
 import status_capacity
+from status_service import IDENTITY_KEYS
 
 LABELS = {"codex": "Codex", "claude": "Claude", "prclaude": "prclaude", "antigravity": "Antigravity"}
 MODELS = {"codex": "gpt-6.3-astra", "claude": "sonnet", "prclaude": "sonnet", "antigravity": "gemini-4-neon-medium"}
@@ -236,17 +237,31 @@ def model(name, provider, tier="standard"):
     return TIERS[tier][name]
 
 
-def alternate_command(provider, selected_model, coordinator=False):
+def worker_environment(provider, session, name, env):
+    env = {key: value for key, value in env.items() if key not in IDENTITY_KEYS and key != "INDEMMA_COORDINATOR_RUN"}
+    env = environment(provider, env)
+    env.update(INDEMMA_SESSION_ID=session, INDEMMA_SESSION_NAME=name, INDEMMA_HARNESS=provider, INDEMMA_WAKE="adapter")
+    return env
+
+
+def prompted(provider, argv, prompt):
     if provider == "antigravity":
-        return ["agy", "--print", "--model", selected_model, "--mode", "auto" if coordinator else "accept-edits",
-                "--output-format", "text" if coordinator else "stream-json", "--print-timeout", "18m" if coordinator else "29m"]
+        return [*argv, f"--print={prompt}"], None
+    return argv, prompt
+
+
+def alternate_command(provider, selected_model, prompt, coordinator=False):
+    if provider == "antigravity":
+        return prompted(provider, ["agy", "--model", selected_model, "--mode", "auto" if coordinator else "accept-edits",
+                                   "--output-format", "text" if coordinator else "stream-json",
+                                   "--print-timeout", "18m" if coordinator else "29m"], prompt)
     if provider not in ("claude", "prclaude"):
         raise ValueError("Unsupported profile")
     base = ["claude", "-p", "--model", selected_model]
     if coordinator:
-        return base + ["--permission-mode", "auto", "--output-format", "text"]
+        return base + ["--permission-mode", "auto", "--output-format", "text"], prompt
     return base + ["--permission-mode", "auto", "--output-format", "stream-json", "--verbose",
-                   "--tools", "Bash,Read,Glob,Grep,Edit,Write", "--strict-mcp-config", "--disallowedTools=mcp__*"]
+                   "--tools", "Bash,Read,Glob,Grep,Edit,Write", "--strict-mcp-config", "--disallowedTools=mcp__*"], prompt
 
 
 def typed_command(provider, kind, selected_model, prompt):
@@ -258,8 +273,8 @@ def typed_command(provider, kind, selected_model, prompt):
                 "-c", f"web_search={agent_types.quoted('live' if 'web' in agent.tools else 'disabled')}",
                 "--model", selected_model, "--json", "-"], prompt
     if provider == "antigravity":
-        return ["agy", "--agent", agent.name, "--model", selected_model, "--mode", "accept-edits",
-                "--output-format", "stream-json", "--print-timeout", "29m", f"--print={prompt}"], None
+        return prompted(provider, ["agy", "--agent", agent.name, "--model", selected_model, "--mode", "accept-edits",
+                                   "--output-format", "stream-json", "--print-timeout", "29m"], prompt)
     if provider not in ("claude", "prclaude"):
         raise ValueError("Unsupported profile")
     return ["claude", "-p", "--agent", agent.name, "--model", selected_model, "--permission-mode", "auto",
@@ -277,7 +292,8 @@ def start(provider, kind, ident, files=(), task="", dry_run=False):
         print(shlex.join(argv))
         sys.stdout.write(stdin or "")
         return 0
-    return subprocess.run(argv, input=stdin, text=True, env=environment(provider, os.environ)).returncode
+    env = worker_environment(provider, f"worker-{kind}-{ident}", f"{LABELS[provider]} {kind} {ident}", os.environ)
+    return subprocess.run(argv, input=stdin, text=True, env=env).returncode
 
 
 def main(argv=None):

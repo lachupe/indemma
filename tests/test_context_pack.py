@@ -40,7 +40,7 @@ class Pack(unittest.TestCase):
 
     def test_board_started_claude_workers_skip_connected_services(self):
         import status_providers
-        command = status_providers.alternate_command("claude", "sonnet")
+        command, _ = status_providers.alternate_command("claude", "sonnet", "P")
         self.assertIn("--strict-mcp-config", command)
         self.assertIn("--disallowedTools=mcp__*", command)
 

@@ -3,7 +3,7 @@ docs/agents/types, a hand edit, a missing or a left-over file is found, and the 
 
     python3 -m unittest tests.test_agent_types
 """
-# guards: tools/agent_types.py docs/agents/types/* .claude/agents/* .agents/agents/* .codex/agents/* tools/status_providers.py
+# guards: tools/agent_types.py docs/agents/types/* .claude/agents/* .agents/agents/* .codex/agents/* tools/status_providers.py tools/status_worker_run.py tools/status_dispatch.py
 import sys
 import tempfile
 import tomllib
@@ -100,6 +100,30 @@ class Launcher(unittest.TestCase):
         pack.assert_called_once_with("fixer", "FIX.1", ["tools/x.py"], "t")
         self.assertEqual(run.call_args.kwargs["input"], "PACK\n")
         self.assertEqual(run.call_args.args[0][:2], ["codex", "exec"])
+
+    def test_every_antigravity_run_takes_the_prompt_attached_to_print(self):
+        for argv, stdin in (status_providers.alternate_command("antigravity", "m", "PACK"),
+                            status_providers.alternate_command("antigravity", "m", "PACK", coordinator=True)):
+            with self.subTest(argv=argv):
+                self.assertEqual((argv[-1], stdin), ("--print=PACK", None))
+                self.assertNotIn("--print", argv)
+
+    def test_a_started_worker_is_its_own_session_that_the_controller_wakes(self):
+        from unittest import mock
+        parent = {"INDEMMA_SESSION_ID": "parent", "CLAUDE_CODE_SESSION_ID": "p", "INDEMMA_COORDINATOR_RUN": "r", "PATH": "/bin"}
+        import context_pack
+        with mock.patch.dict(status_providers.os.environ, parent, clear=True), \
+                mock.patch.object(context_pack, "pack", return_value="PACK\n"), \
+                mock.patch.object(status_providers.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            status_providers.start("claude", "reader", "FIX.1", ["tools/x.py"], "t")
+        env = run.call_args.kwargs["env"]
+        self.assertEqual((env["INDEMMA_SESSION_ID"], env["INDEMMA_WAKE"]), ("worker-reader-FIX.1", "adapter"))
+        self.assertNotIn("CLAUDE_CODE_SESSION_ID", env)
+        self.assertNotIn("INDEMMA_COORDINATOR_RUN", env)
+        import status_wake
+        with mock.patch.dict(status_providers.os.environ, env, clear=True):
+            self.assertTrue(status_wake.controller_wakes())
 
     def test_an_unknown_type_is_refused(self):
         self.assertEqual(status_providers.start("claude", "wizard", "FIX.1"), 2)
