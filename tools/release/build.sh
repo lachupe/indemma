@@ -47,9 +47,11 @@ map="$(python3 tools/store_paths.py map)"
 [[ -f "$map/map.txt" ]] || { echo "build.sh: no map at $map" >&2; exit 1; }
 full="$(mktemp -d "${SCRATCH:-/tmp}/release-export.XXXXXX")"
 templates="$(python3 tools/release/macapp/launcher_app.py templates)"
+baked_args=()
 if [[ -n "$exported" ]]; then
   cp "$exported/full.pck" "$full/indemma.pck"
   cp "$exported/launcher.pck" "$out/launcher.pck"
+  [[ -s "$exported/mobile.pck" ]] && baked_args=(--baked "$exported/mobile.pck")
 else
   echo "build.sh: exporting the whole project once for every platform (minutes)" >&2
   rm -rf .godot/exported
@@ -61,6 +63,17 @@ else
     --export-pack "Linux release" "$full/indemma.pck" > "$out/export.log" 2>&1 || export_status=$?
   cp "$full/project.godot" project.godot
   (( export_status == 0 )) || { echo "build.sh: the export failed; see $out/export.log" >&2; exit 1; }
+  echo "build.sh: exporting again on Mobile for its baked shaders (minutes)" >&2
+  rm -rf .godot/exported
+  env -u DISPLAY -u WAYLAND_DISPLAY nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" \
+    xvfb-run -a -s "-screen 0 1280x720x24" tools/godot_slot.sh ./run.sh --display-driver x11 \
+    --rendering-driver vulkan --rendering-method mobile \
+    --export-pack "Linux release" "$full/mobile.pck" > "$out/export-mobile.log" 2>&1 || export_status=$?
+  cp "$full/project.godot" project.godot
+  rm -rf .godot/exported
+  (( export_status == 0 )) && [[ -s "$full/mobile.pck" ]] \
+    || { echo "build.sh: the Mobile export failed; see $out/export-mobile.log" >&2; exit 1; }
+  baked_args=(--baked "$full/mobile.pck")
   echo "build.sh: exporting the launcher" >&2
   nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" tools/godot_slot.sh ./run.sh --headless \
     --export-pack "Launcher" "$out/launcher.pck" > "$out/export-launcher.log" 2>&1 \
@@ -119,7 +132,7 @@ for platform in "${wanted[@]}"; do
   (( found )) || { echo "build.sh: $libs holds no $platform libraries ($libraries)" >&2; exit 1; }
   for name in override.cfg CREDITS.md LICENSE.txt; do engine_args+=(--engine "$target=$name"); done
 done
-python3 tools/release/packer.py --pck "$full/indemma.pck" --out "$out" --map "$map" "${engine_args[@]}" \
+python3 tools/release/packer.py --pck "$full/indemma.pck" "${baked_args[@]}" --out "$out" --map "$map" "${engine_args[@]}" \
   --launcher launcher.pck ${previous:+--previous "$previous/packs/manifest.json"} ${release_name:+--release "$release_name"} ${notes_file:+--notes "$notes_file"} \
   ${exported:+--whole}
 nice -n "$NICE" python3 tools/release/compress.py "$out" ${previous:+--previous "$previous"}
@@ -161,7 +174,7 @@ out = sys.argv[1]
 manifest = json.load(open(os.path.join(out, "packs/manifest.json")))
 engine = [f for p in manifest["packs"] if packer.is_engine(p["name"]) for f in p.get("files", [])]
 loose = packer.loose_files(out, engine, ("play.sh", "MAP-MODEL.md", "export.log", "launcher.pck",
-                                        "launcher.cfg", "launcher.sh", "export-launcher.log", "chunks",
+                                        "launcher.cfg", "launcher.sh", "export-launcher.log", "export-mobile.log", "chunks",
                                         "indemma-launcher-macos.zip"))
 loose += ["packs/" + f for f in os.listdir(os.path.join(out, "packs"))
           if f not in ("manifest.json", "manifest.json.sig") and not f.endswith(".pck")]
@@ -170,7 +183,8 @@ loose += ["chunks/" + f for f in os.listdir(os.path.join(out, "chunks")) if f no
 if loose:
     sys.exit("build.sh: loose files in the release: " + ", ".join(loose))
 _, code_files = packer.read_pck(os.path.join(out, packer.CODE_FILE))
-if sys.argv[2] != "test" and not any(f.path.startswith(packer.BAKED_SHADERS) for f in code_files):
-    sys.exit("build.sh: the code pack holds no baked Forward+ shaders (" + packer.BAKED_SHADERS + ")")
+for renderer, folder in (("Forward+", packer.BAKED_SHADERS), ("Mobile", packer.BAKED_MOBILE)):
+    if sys.argv[2] != "test" and not any(f.path.startswith(folder) for f in code_files):
+        sys.exit("build.sh: the code pack holds no baked " + renderer + " shaders (" + folder + ")")
 CHECK
 echo "build.sh: done: $out (release $release)" >&2

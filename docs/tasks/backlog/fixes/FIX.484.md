@@ -35,6 +35,17 @@ Census of culture-picked models vs reading words, `tools/quick_gate.sh`; one off
 
 Related: FIX.483 (slab), FEAT.274 (S1: culture only after name/words/reading parts), FEAT.275, FEAT.276 (S5 icons), MAPEDIT.572, MAPEDIT.573, MAPEDIT.574. Source: HANDOVER-2026-11-13.
 
+## Decision (2026-12-17)
+
+Asked whether a ruined or decaying house of a people with its own house look should keep that look, the user answered:
+"We likely need a decayed version of the hut then, dont we?". So a ruined house of a people takes that people's own ruined
+look, and the Dunland one is requested as `building:dunland-round-house-ruined` (docs/model-requests.md, P3).
+Until that model exists the way-in chooser keeps today's generic ruined house (Stabilization's call, so nothing regresses
+meanwhile); the chooser change (one chooser instead of portal_look.py, door_models.py and door_look.gd, reading the
+place's people) lands with the model.
+
+Waits on model: building:dunland-round-house-ruined
+
 ## Handoff / resume
 
 Updated: 2026-11-13 (Europe/Berlin)
