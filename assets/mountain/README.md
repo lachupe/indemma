@@ -73,10 +73,19 @@ dug rough stands in hexagonal columns (`bake/cave_shell/field.py` form `columnar
 
 They are not kept alone: they are slices of the cave shell's two texture arrays, which hold every cave surface stacked top to
 bottom, a 1024 slice each in `bake/cave_shell/tone.py` `LAYERS`' order (the land's rock, ice, hewn, earth, mud, wood, bark, web, granite, marble,
-basalt), imported as `2d_array_texture` (11 vertical slices) and read whole by `CaveShellDraw.CAVE_STONES` (each point of the shell takes its room's
+basalt, limestone, chalk, sandstone, slate, obsidian), imported as `2d_array_texture` (16 vertical slices) and read whole by `CaveShellDraw.CAVE_STONES` (each point of the shell takes its room's
 surface, `layers_at()`). Without them the shell is the palette's flat colour.
 
 | File | Made from | Channels |
 | --- | --- | --- |
-| `cave_stones_albedo_height.png` (1024 x 11264) | rock_albedo_height.png, Ice001, Rock050, **Ground103**, **Ground051**, **Wood062**, **Bark001** (Color, Displacement), the drawn web, **Granite005A** (Color) over **Rock028** (Displacement), **Marble012**, **Rock035** | rgb colour, a height |
-| `cave_stones_normals.png` (1024 x 11264) | mountain_normals.png, the NormalGL maps (granite's from Rock028) and the web's | rg normal x, y; b 128, a 255 |
+| `cave_stones_albedo_height.png` (1024 x 16384) | rock_albedo_height.png, Ice001, Rock050, **Ground103**, **Ground051**, **Wood062**, **Bark001** (Color, Displacement), the drawn web, **Granite005A** (Color) over **Rock028** (Displacement), **Marble012**, **Rock035**, then the ground pack's Rock051 (limestone, chalk, sandstone, slate) and Rock035 (obsidian) turned to their rocks' colours | rgb colour, a height |
+| `cave_stones_normals.png` (1024 x 16384) | mountain_normals.png, the NormalGL maps (granite's from Rock028), the web's and the ground pack's | rg normal x, y; b 128, a 255 |
+
+## Cave rock: limestone, chalk, sandstone, slate and obsidian (FEAT.453 step 4, 2026-12-17)
+
+No new download: `tools/pack_cave_stone.py` (`FROM_GROUND`) takes the store's ground pack's layered rock (**Rock051**, the land's
+sandstone, limestone and slate families) and its dark rock (**Rock035**), keeps each picture's light and dark and its relief, and lays it
+over the rock's own colour: limestone a pale grey-buff, chalk near white, sandstone a warm tan, slate (and shale) a blue-grey at twice
+the beds' fineness, obsidian near black (drawn glossy: the shader's `STONE_SMOOTH`). Stand-ins until a picture of each is chosen:
+obsidian needs a glassy picture with conchoidal fractures, chalk a soft white one without Rock051's beds, slate one split along its
+cleavage.
