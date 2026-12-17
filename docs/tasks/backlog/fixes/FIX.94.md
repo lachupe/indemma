@@ -1,7 +1,7 @@
 ---
 id: "FIX.94"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.94"
@@ -9,6 +9,9 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1440-1444"
+landed: "d10b4f147166 2026-12-17"
+stage: "shots"
+stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.94 An angular shard at the elven gate's right jamb
@@ -76,3 +79,48 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: room 1607, a close view of the east gate's two jambs where they meet the half walls
 
 Pictures:
+
+## Handoff 2026-12-17 (branch fix/94-elven-gate-jamb-1217)
+
+Cause: the side stage (bake/side_pieces/side_kits.py table()) laid every kit doorway piece whose file starts with "gate" at
+its own depth (scale 1.0 across), while the kit's walls are laid at FACE_DEPTH a face back to back. The elven gate and
+gate-open models are 1.4 deep (z -0.7..0.7) in a wall 1.0 deep (0.5 a face), so the gate stood 0.2 proud of both faces and
+its end caps crossed the half walls beside it: the verifier's "stands proud of the wall on the room side ... a stepped
+sliver at the jamb". The same held for the dwarven, mannish, numenorean, timber and the cave kits' rock mouth.
+Fix: one rule at the owner, side_kits.doorway_depth(): a doorway piece keeps its own depth where it fits, else it is
+squeezed to reach no further from the side's line than a face of its kit's wall (its folder's wall, else the cave kits'
+template wall). Facts row side.doorway_depth; tests/test_side_kits.py DoorwayDepth (synthetic boxes, and every shipped
+kit's doorway model). Needs the side stage's bake; then a close look at 1607's east gate jambs.
+
+### Slice 2 2026-12-17 (review HOLD answered; FIX.1199 merged in)
+
+The review held the squeeze by the larger reach: it crushed off-centre models (troll gate z -2.76..0 went to depth 0.140 and
+stood wholly on one face, 0..0.39 local, a notch on the other; dwarven gate-ruined z -0.70..1.99 went to 0.251, reaching
+0.18 and 0.50), and the look gates dropped from 1.0 to 0.5. Now side_kits.doorway_fit() owns how the laid doorway piece
+stands in depth: (1.0, 0.0) where its box already lies within its wall's span (FACE_DEPTH of the wall's depth each side of
+the line); else its box's middle is moved onto the line (shift, laid as the piece's v in way_piece(): the record's x, y the
+game already draws) and it is squeezed to the wall's whole depth only where still deeper. Troll gate: depth 0.2806, shift
+0.387, laid -0.387..0.387 (its wall is 0.774 deep); gate-ruined: 0.3717, shift -0.240, laid -0.5..0.5; elven 0.7143 as
+before; look gates 1.0 as on main. side_kits.reach_of() (fact doorway.reach, FIX.1199) reads the shift, so a hidden door's
+cover follows the moved gate. Tests: DoorwayDepth (made-up boxes, every kit's gate model, the laid piece's pose on either
+face), test_face_cover reach cases for the troll gate and gate-ruined. Open beside it (ADR 0403's follow-up, not this
+ticket): the wall beside a doorway is its owner's half plus a 0.15 lining, so the gate still stands past the lining face.
+Needs the side stage's bake; then a close look at 1607's east gate jambs.
+
+### Slice 3 2026-12-17 (package bake1217p red: preflight sides, Ruin_Doorway_Mannish)
+
+doorway_fit() guessed the wall from the doorway file's folder ("<folder>/wall", else "<folder>/template-wall"), and table()
+fitted only files named gate*: the mannish_ruined kit's doorway (props/meshy-desolation-models/Ruin_Doorway_Mannish) lies in
+a folder with neither, so reach_of() failed (FileNotFoundError), while table() left it at FACE_DEPTH. Now the wall comes from
+who lays the piece: side_kits.doorway_walls() maps each doorway file to the wall of the kit that lays it (files or variants
+gate, gate_open, gate_rock; kits by name, the first wins where kits share a file), else of the pack (its template wall for
+its way_files), else of the look whose drawn gate it is (look/<look>/wall, LOOK_WALL_DEPTH). side_kits.doorway_piece()
+(in that map, or a look's built gate) is the one test table() uses; reach_of() and way_piece() read the same doorway_fit().
+kit_face.WALL_FILE folded into wall_kits.PACK_WALL (the mirror of wall_kits.gd WALL_FILE). Fit changes against slice 2: Ruin_Doorway_Mannish depth 0.5 on main
+(failing on slice 2) -> 0.7143, shift 0 (z -0.7..0.7 laid -0.5..0.5 in Ruin_Wall_Mannish_Run's 1.0); the timber look's
+drawn gate (wallkits/timber/gate) 0.4286 -> 0.5 (its wall is the look's built wall, 0.7, not timber/wall.glb, 0.6). Every
+other doorway file unchanged. Shared gate files keep one header depth per mesh: elven/gate-open is fitted to the elven wall
+(1.0) also where elven_house (0.6) or elven_house_ruined (0.66) lays it, as before. Tests: DoorwayDepth on kit-laid walls,
+DoorwayWallIsItsLayers (a synthetic ruined kit whose doorway sits in a folder with no wall). Open beside it: since ADR 0403
+the wall a gate stands in is its owner's half plus a 0.15 lining, not +-half the module depth; that span change is FIX.1195,
+not this ticket.

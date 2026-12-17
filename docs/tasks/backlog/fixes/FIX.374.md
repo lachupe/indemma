@@ -1,7 +1,7 @@
 ---
 id: "FIX.374"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "map"
 renamed_from: []
@@ -36,3 +36,14 @@ Implemented: nothing yet
 Validation: none
 Next action: diagnose
 Blockers / unverified: none
+
+## Closed (2026-12-17)
+
+Already fixed at the source (old-bugs pass, batch 4, against origin/main de7b45025a). The tower of Durin's Chimney is the prop kind
+`chimney_tower`, kept to its region: data/props/rules.json `kinds.chimney_tower.regions` is `["moria"]`, and
+`bake/props/decide.py` `Baker.cap()` drops any item of a kind outside its rules' `regions` before counting (drop reason
+"not in its regions"), whatever reading or word put it there (the user, 2026-11-07: Durin's Chimney "may only show up in moria").
+Rule test on made-up data: tests/test_props_bake.py `Regions` (a room reading "an ash-covered chimney" with a `chimney_tower`
+item: baked in Moria, dropped in Dunland and in no region; every region-kept kind names its regions), 2 passed today. The shaft
+and its tower (src/runtime/world/chimney_shaft.gd) are built only from the found layer's hand shaft, never from words. The four
+rooms of MAPEDIT.386, 389, 399 and 422 keep their own visual acceptance.

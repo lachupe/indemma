@@ -206,21 +206,17 @@ class TheFaces(MadeUpSides):
 class TheCoverOfASecretFace(MadeUpSides):
     SECRET = {"secret": True, "secret_a": True, "secret_b": False}
 
-    def test_only_the_secret_face_carries_a_cover(self):
+    def test_only_the_secret_face_is_covered_and_the_edge_step_names_no_look(self):
         faces = self.row(way_kind="hidden", door=door(), discovery=self.SECRET, kit_a=WEAR, kit_b=WEAR)["faces"]
         self.assertEqual((faces["a"]["secret"], faces["b"]["secret"]), (True, False))
-        self.assertEqual(faces["a"]["cover"], {"of": "wall", "kit": "hall", "look": "", "family": "worked", "walls": ""})
-        self.assertIsNone(faces["b"]["cover"])
-
-    def test_a_face_with_no_wall_is_covered_by_the_doors_own_leaf(self):
-        got = self.row(way_kind="hidden", door=door(leaf="thicket", look="growth", family="wild", cover="brush"), discovery=self.SECRET)
-        self.assertEqual(got["faces"]["a"]["cover"], {"of": "leaf", "leaf": "thicket", "look": "growth", "family": "wild", "cover": "brush"})
+        self.assertEqual((faces["a"]["covered"], faces["b"]["covered"]), (True, False))
+        self.assertNotIn("cover", faces["a"])
 
     def test_a_door_its_words_describe_openly_stays_a_secret_drawn_with_no_cover(self):
         """ADR 0145: described openly changes the drawing only (no cover); the client treats it as unfound in every other respect, so the
         face stays `secret`, the one bake answer the exit's (exit_doors) also gives (MapPresentation.secret_door())."""
         faces = self.row(way_kind="hidden", door=door(described=True), discovery=self.SECRET, kit_a=WEAR)["faces"]
-        self.assertEqual((faces["a"]["secret"], faces["a"]["cover"]), (True, None))
+        self.assertEqual((faces["a"]["secret"], faces["a"]["covered"]), (True, False))
 
     def test_a_way_with_no_discovery_has_no_secret_face(self):
         self.assertFalse(self.row()["faces"]["a"]["secret"])
