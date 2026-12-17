@@ -39,3 +39,5 @@ Implemented: nothing (filed from the audit)
 Validation: none
 Next action: build as one ticket in its own session
 Blockers / unverified: the audit read code only; estimates are not measures
+
+Note 2026-12-17 (audit): still open. The only `load_from_file` of a sound in src/runtime is src/runtime/audio/loop_voices.gd `read_file`, run on a worker (commit 56a24744b5); the rule in tests/main_thread_waits_smoke.gd that the acceptance asks for does not exist yet.

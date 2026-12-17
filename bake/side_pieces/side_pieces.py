@@ -857,6 +857,12 @@ def off_centres(ps, spans):
     return [p for p in ps if not any(a - 1e-6 <= p.u <= b + 1e-6 for a, b in spans)] if spans else ps
 
 
+def coursed(rec):
+    """Whether side record `rec` lays a course candidates() can trim: a blocker, an enclosure or a body, the three it lays by. A cave mouth trims
+    only such a side (prepare()'s `trimmed`: its course laid past the mouth's footprint); an open side under a mouth lays nothing, as anywhere."""
+    return "blocker" in rec or "enclosure" in rec or bool(sb.body_of(rec))
+
+
 def free_line(key, rec, trimmed):
     """Whether record `rec` of `key` lays no course on its line: a free arch's enclosure (side_frame.free_arch(): no run either side, nothing to
     close) whose face no cave mouth trims (a trimmed face lays its course past the mouth's footprint). The one test the layer lays by and
@@ -983,7 +989,8 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
             if hold is None or hold_proofs.holds_cover(*hold):
                 held[key] = sm.KNOB if hold is None else "mouth"; counts["mouth_sides"] += 1
                 plot_spans.update({} if hold is None else {key: (hold[0], round(hold[1], 3))}); continue
-            trimmed[key] = hold[0]; counts["mouth_sides_coursed"] += 1
+            if coursed(rec):
+                trimmed[key] = hold[0]; counts["mouth_sides_coursed"] += 1
         if e and rec.get("plate") and "blocker" in rec and not rec.get("same_as"):
             rec = sides[key] = sk.record(world, e) if sk.decide(world, e) == "lay" else {k: v for k, v in rec.items() if k != "plate"}
             counts["plate_sides_laid"] += 1

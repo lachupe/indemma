@@ -1518,7 +1518,7 @@
   },
   {
    "id": "way.vertical",
-   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or a kind that stands free, branch \"no support\", in its own material), a deck's ladder beside it (a bridge's over its side near the bank, a waterfront deck's such as a pier over the end it runs out to, one deck rule deck_ends.deck_of() for both, FIX.1200); a way down linked to the way up of the room under it stands at that way's point of the plan, whatever the two rooms' rectangles (WayRules.column_under(); the end names the room in `column`; MAPEDIT.1379's class: 20 pairs of the trial bake had one local spot in two different room frames)",
+   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or, with none, the climbed kind its words name standing free at its spot, branch \"free\", support \"none\": never stairs, a slope, a hole or a trapdoor for want of a support, ADR 0408), a deck's ladder beside it (a bridge's over its side near the bank, a waterfront deck's such as a pier over the end it runs out to, one deck rule deck_ends.deck_of() for both, FIX.1200); a way down linked to the way up of the room under it stands at that way's point of the plan, whatever the two rooms' rectangles (WayRules.column_under(); the end names the room in `column`; MAPEDIT.1379's class: 20 pairs of the trial bake had one local spot in two different room frames)",
    "stage": "4 bake Godot steps",
    "owner": "bake/ways/placed_ways.py:records",
    "record": "data/world/ways.json.gz",
@@ -1600,6 +1600,18 @@
       "tools/found_gd/ways/way_rules.gd"
      ],
      "removed_by": "FIX.1200 (a deck is a bridge or a waterfront's deck over its water, told by bake/ways/deck_ends.py deck_of() and passed to ground_plan.plan(); the bridge-only deck_pair() deleted: a pier was taken for a column and its ladder freed to stairs through the deck)"
+    },
+    {
+     "pattern": "\\bfree\\[[\"']way[\"']\\]\\s*=",
+     "paths": [
+      "bake/**/*.py",
+      "tools/found_gd/**/*.gd"
+     ],
+     "allow": [],
+     "known": [
+      "tools/found_gd/ways/way_rules.gd"
+     ],
+     "removed_by": "FIX.1207 (ADR 0408: a climbed way with no support stands free as its own kind, bake/ways/way_lean.py stand_free(); the turn of a free climb into stairs or a slope, and of a way down into its free column's kind, deleted; the found tool's GDScript copy is FIX.1208's)"
     }
    ],
    "guards": [
@@ -1610,10 +1622,11 @@
     "tests/test_way_supports.py",
     "tests/way_openings_smoke.gd",
     "tests/test_way_columns.py",
-    "tests/test_ground_ways.py"
+    "tests/test_ground_ways.py",
+    "tests/test_way_placement.py"
    ],
-   "drawn_check": "bake/tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py)",
-   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open; FIX.1200 (a waterfront deck's way down is its ladder beside the deck, deck_ends.deck_of())",
+   "drawn_check": "bake/tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py); tests/test_way_supports.py (the records: every climbed end leans on a support or stands free as its climbed kind, branch \"free\"; the game draws a record's kind at its spot, src/runtime/rooms/room_ways_builder.gd, with no support read)",
+   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open; FIX.1200 (a waterfront deck's way down is its ladder beside the deck, deck_ends.deck_of()); FIX.1207 (ADR 0408: a climbed way with no support stands free as its own kind, branch \"free\")",
    "state": "settled"
   },
   {
@@ -4617,7 +4630,7 @@
   },
   {
    "id": "collector.mode",
-   "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game \u203a Examine automatically",
+   "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game › Examine automatically",
    "stage": "6 game",
    "owner": "src/runtime/features/collector.gd:set_mode",
    "record": "map-loader.json collect {mode, last, kinds}",
@@ -5570,7 +5583,7 @@
   },
   {
    "id": "hud.peek",
-   "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game \u203a Key hints' time; AltGr shows nothing; Keypad Enter held: MUME's stat in the lower right, FEAT.479)",
+   "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game › Key hints' time; AltGr shows nothing; Keypad Enter held: MUME's stat in the lower right, FEAT.479)",
    "stage": "6 game",
    "owner": "src/runtime/hud/peeks.gd",
    "record": "data/config/system/keys.txt",
@@ -5599,7 +5612,7 @@
   },
   {
    "id": "console.line",
-   "sees": "each line of the Transcript (Main and its sorted tabs) and the Log, with the time it arrived beside it: the times at the lines' left while Alt is held or always (the setting Log and Transcript \u203a Always show times)",
+   "sees": "each line of the Transcript (Main and its sorted tabs) and the Log, with the time it arrived beside it: the times at the lines' left while Alt is held or always (the setting Log and Transcript › Always show times)",
    "stage": "6 game",
    "owner": "src/runtime/features/console_lines.gd",
    "record": "",
@@ -6271,7 +6284,7 @@
     "tests/test_entry_gate_contract.py",
     "tests/shader_warmup_smoke.gd"
    ],
-   "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world \u00b7 N %' while it says no, nothing played meanwhile; on again once ready)",
+   "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
    "ticket": "FIX.821",
    "state": "settled"
   },
@@ -7366,6 +7379,33 @@
    "state": "settled"
   },
   {
+   "id": "miniature.shell_rooms",
+   "sees": "which rooms stand under a miniature's own model (its shell, LocalSpaceRoot.build_shell()): every room of a space shown as a miniature whose front way, on a side, carries a model file of its own (not the icon's built shape); their kit walls and doorways are the building's inside, laid and shown only while the body stands in one of its rooms, never round the model from the street (FIX.1174, the user 2026-12-15: \"the WALLS around the pony inn are the walls of the INNER ROOMS\", \"the walls should not be drawn until you enter the miniature\")",
+   "stage": "3 edges (the edge step), read by 5 bake Python stages",
+   "owner": "bake/edges/houses.py:miniature_shell",
+   "record": "data/world/edges.json.gz#shells ({space: {model, rooms}}), read by bake/side_pieces/side_small.py table_over() (the rooms as building rooms) and table_buildings() (one group a shell), so data/world/side_pieces.bin header inside_only lists every room of the miniature",
+   "readers": [
+    "bake/edges/per_room.py",
+    "bake/edges/edge_pieces.py",
+    "bake/side_pieces/side_small.py"
+   ],
+   "mirrors": [
+    {
+     "file": "src/runtime/world/local_space_root.gd",
+     "of": "bake/edges/houses.py",
+     "parity": "tests/space_shell_smoke.gd"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_houses.py",
+    "tests/test_side_small.py"
+   ],
+   "drawn_check": "tests/space_shell_smoke.gd walls_follow(): the kit walls of each shelled miniature's rooms the SideDraw tiles draw, from the street (none), inside, in another of its rooms and back on the street (none)",
+   "ticket": "FIX.1174",
+   "state": "settled"
+  },
+  {
    "id": "overlay.merged",
    "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step; the game merges no layers: its overlay editor saves the edits into its own layer (OverlayEdits.save) and the map shows that layer after the next bake",
    "stage": "1-2 hand and found layer",
@@ -8012,7 +8052,7 @@
   },
   {
    "id": "launcher.fresh_start",
-   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start\u2026\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game, never a file the running launcher holds open, its own log: LauncherWipe.own_open_files()), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
+   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start…\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game, never a file the running launcher holds open, its own log: LauncherWipe.own_open_files()), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
    "stage": "launcher",
    "owner": "src/runtime/launcher/launcher_wipe.gd:targets",
    "record": "",
@@ -9103,6 +9143,25 @@
    "state": "open"
   },
   {
+   "id": "side.wall_top_crest",
+   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), else one plain course of the family's stone (FIX.441). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
+   "stage": "bake: side pieces",
+   "owner": "bake/side_pieces/side_kits.py:parapet",
+   "record": "data/world/side_pieces.bin (the side's kit pieces)",
+   "readers": [
+    "bake/edges/kit_face.py",
+    "bake/side_pieces/battlements.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_battlements.py"
+   ],
+   "drawn_check": "tests/test_battlements.py EarthCrest (the side stage's run() and verify() over an earth wall top: its sides laid as the crest model only, corner to corner, T0/T1/T9 clean)",
+   "ticket": "FIX.212",
+   "state": "settled"
+  },
+  {
    "id": "house.inside",
    "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227); the edge bake reads the same answer from the layout (each room's keeps_inside, bake/layout_rooms/layout_emit.py): `models_inside` lists the rooms whose model stays, and every face of a room whose model the client takes off is a built kit face (bake/edges/kit_face.py stated()), so the side stage lays inside walls exactly where the client takes the model off (FIX.951 slice B)",
    "stage": "bake (layout: the buildings' roof facts)",
@@ -9197,7 +9256,7 @@
   },
   {
    "id": "view.new_character",
-   "sees": "the view a character's profile starts in when it keeps no view of its own (a new profile): Settings \u203a Interface \u203a New characters start in (High view, Third person, First person; High view as shipped), which the newcomer guide's views page writes through the same registry entries; a profile with a view of its own keeps it",
+   "sees": "the view a character's profile starts in when it keeps no view of its own (a new profile): Settings › Interface › New characters start in (High view, Third person, First person; High view as shipped), which the newcomer guide's views page writes through the same registry entries; a profile with a view of its own keeps it",
    "stage": "game runtime",
    "owner": "src/runtime/app/profiles_controller.gd:restore_view_prefs",
    "record": "user://map-loader.json view.new_characters (Settings section view, fact settings.store); a profile's prefs.view_mode once it has played",
@@ -11338,7 +11397,7 @@
   },
   {
    "id": "item.replies",
-   "sees": "the item replies box under the inventory: which lines MUME's item events and closed container listings give, how a run of the same line collapses (\u00d7N), a refusal's colour, and the Open offer for a closed container",
+   "sees": "the item replies box under the inventory: which lines MUME's item events and closed container listings give, how a run of the same line collapses (×N), a refusal's colour, and the Open offer for a closed container",
    "stage": "game runtime",
    "owner": "src/runtime/hud/item_feedback.gd:add",
    "record": "",
@@ -11413,7 +11472,7 @@
   },
   {
    "id": "room.prompt_light",
-   "sees": "MUME\u2019s light glyph shown at the start of the command row: sun, artificial light, darkness or moonlight, empty until known",
+   "sees": "MUME’s light glyph shown at the start of the command row: sun, artificial light, darkness or moonlight, empty until known",
    "stage": "game runtime",
    "owner": "src/runtime/session/weather_state.gd:light_symbol",
    "record": "WeatherState.light, from Char.Vitals",
@@ -11453,7 +11512,7 @@
    "sees": "the Stats header reads the current target and current door from TargetState and DoorRow; stat peek temporarily replaces the header along with the other Stats rows",
    "stage": "game runtime",
    "owner": "src/runtime/hud/variables_line.gd:refresh",
-   "record": "TargetState.target_id() and DoorRow.selection_text(), with the player\u2019s explicit $door selection",
+   "record": "TargetState.target_id() and DoorRow.selection_text(), with the player’s explicit $door selection",
    "readers": [
     "src/runtime/hud/status_corner.gd"
    ],
@@ -11519,7 +11578,7 @@
   },
   {
    "id": "hud.rescue_offers",
-   "sees": "the two rescue buttons on the quick action bar: 'Rescue X \u00b7 asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X \u00b7 hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click (no PK switch yet: FEAT.490)",
+   "sees": "the two rescue buttons on the quick action bar: 'Rescue X · asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X · hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click (no PK switch yet: FEAT.490)",
    "stage": "game runtime",
    "owner": "src/runtime/hud/rescue_offers.gd:asked",
    "record": "data/ui/group_calls.json calls[].names",
@@ -12378,6 +12437,29 @@
    ],
    "drawn_check": "tests/tree_kit_switch_smoke.gd (on the shipped map, room 6321 started light: its kit trees are drawn with the light models' triangles; Trees set to full in the room, the full models'; set to light while away and back, the light models' again)",
    "ticket": "FIX.1201",
+   "state": "settled"
+  },
+  {
+   "id": "render.warm_features",
+   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/feature_groups.gd:FeatureGroups",
+   "record": "user graphics settings: warm_scope",
+   "readers": [
+    "src/runtime/render/feature_warm.gd",
+    "src/runtime/render/graphics_settings.gd",
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/app/startup_watch.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tools/feature_probe.gd --at=feature_warm (a GPU run: a feature compiled by FeatureWarm, then switched on in the main view, compiles nothing more)",
+   "ticket": "PERF.132 (a lighting feature switched on in play compiled 30-90 pipelines in one frame, 8-24 s on the test machine)",
    "state": "settled"
   }
  ],

@@ -163,11 +163,14 @@ def _whose_file(filename):
 
 
 def _spool(path, line):
+    data = (line + "\n").encode()
     handle = os.open(path, os.O_WRONLY | os.O_APPEND)
     try:
-        os.write(handle, (line + "\n").encode())
+        written = os.write(handle, data)
     finally:
         os.close(handle)
+    if written != len(data):
+        raise OSError("short write to the code-ran spool %s: %d of %d bytes" % (path, written, len(data)))
 
 
 def receivers():
@@ -358,6 +361,7 @@ class Run:
         self.stamps = {}
         self.spooled = spooled
         self.spool = None
+        self.joined = 0
         self.owner = os.getpid()
         self.closing = None
         self.summed = None
@@ -413,24 +417,31 @@ class Run:
             else:
                 _release_tool()
         if self.spool is not None:
-            self._join_spool()
+            self._join_spool(final=True)
             os.remove(self.spool)
             self.spool = None
         return False
 
-    def _join_spool(self):
-        if self.spool is not None and os.path.exists(self.spool):
-            handle = os.open(self.spool, os.O_RDONLY)
-            try:
-                data = b"".join(iter(lambda: os.read(handle, 1 << 20), b""))
-            finally:
-                os.close(handle)
-            for line in data.decode().splitlines():
-                if line.startswith("data\t"):
-                    _merge_data(self.data, json.loads(line[5:]))
-                elif line and line not in self.files:
-                    self.files.add(line)
-                    self.stamps.setdefault(line, _stamp(line))
+    def _join_spool(self, final=False):
+        if self.spool is None or not os.path.exists(self.spool):
+            return
+        handle = os.open(self.spool, os.O_RDONLY)
+        try:
+            os.lseek(handle, self.joined, os.SEEK_SET)
+            data = b"".join(iter(lambda: os.read(handle, 1 << 20), b""))
+        finally:
+            os.close(handle)
+        whole = data.rfind(b"\n") + 1
+        if final and whole != len(data):
+            raise ValueError("partial line left in the code-ran spool %s at byte %d: a worker died mid-write" % (self.spool, self.joined + whole))
+        self.joined += whole
+        for raw in data[:whole].split(b"\n")[:-1]:
+            line = raw.decode()
+            if line.startswith("data\t"):
+                _merge_data(self.data, json.loads(line[5:]))
+            elif line and line not in self.files:
+                self.files.add(line)
+                self.stamps.setdefault(line, _stamp(line))
 
     def take(self, recorded, root=ROOTS):
         """A recorded code set ({file name: sum}) joins this record alone: the code that made a piece this record's step copies."""

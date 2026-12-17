@@ -649,6 +649,27 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 		"light_overrides": overrides, "land_light": land_light_in(path),
 		"barrier": barrier_detail_in(path), "cache_max": cache_max_in(path)}
 
+const WARM_SCOPE_KEY: String = "warm_scope"
+
+static func warm_scope(path: String = CFG) -> String:
+	var kept: String = str(stored(WARM_SCOPE_KEY, "", path))
+	if kept in FeatureGroups.SCOPES:
+		return kept
+	var scope: String = warm_scope_of(preset_of(preset_rows(path)), lighting_in(path))
+	store(WARM_SCOPE_KEY, scope, path)
+	return scope
+
+static func warm_scope_of(preset: String, lighting: Dictionary) -> String:
+	match preset:
+		"minimum", "laptop":
+			return preset
+		"balanced", "full":
+			return "full"
+	var groups: PackedStringArray = FeatureGroups.groups_of(lighting)
+	if FeatureGroups.SDFGI in groups:
+		return "full"
+	return "laptop" if FeatureGroups.NORMAL_ROUGHNESS in groups else "minimum"
+
 static func preset_of(rows: Dictionary) -> String:
 	for name: String in PRESETS:
 		var preset: Dictionary = PRESETS[name]

@@ -1,11 +1,11 @@
 ---
 id: "PERF.54"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Coordinator"
+owner: "unassigned"
 ---
 
 # PERF.54 — The first room build at start freezes 5-7 s: the bake's edge table is read on the main thread
@@ -73,3 +73,7 @@ worst frame 1597 / 1577 -> 1309 / 1322 ms; load 25.5 / 21.5 -> 21.9 / 22.3 s (no
 134-143 ms (features) and most of the unnamed 600-650 ms are gone; left: body_room 342, view.minimap 151 (candidates),
 view.commit 146-156, terrain.rings 123, other 180 ms.
 Next: item 2, room.dressing in steps (see <storage>/perf/freeze-rest-1205/NOTES.md); terrain.rings, view.commit.
+
+## Closed (2026-12-17)
+
+Acceptance met in landed code: the "edges" start-up stage (LayoutPipeline.Options.edges_read, StartupWatch gives EdgeWays.of()) reads the table on the loader thread; start worst frame fell 7372/5167/4942 ms to 1309-1833 ms (see Decisions, Slice 2, commits 722cfc3718, merge of perf/freeze-rest-1205, perf/freeze-land in 6461401026). Further freeze slices (room.dressing, terrain.rings, view.commit) are not this ticket's acceptance; file a new PERF ticket if wanted.

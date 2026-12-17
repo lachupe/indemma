@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.672,
 		"max": 314.5,
-		"sha256": "90ccc12b0d291ae6da5f9171814e81dd010e0c240e211d5f11198d62dadd97f6",
-		"bytes": 52351573
+		"sha256": "86e61bcc2c416fdf0cbfb6d9aa3c5faf99cc11774e3d034a7d339162c494abd3",
+		"bytes": 52352054
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -238861,7 +238861,7 @@
 		"file": "land_cells.bin",
 		"width": 1322,
 		"height": 622,
-		"sha256": "38b81e37894d5c00f78c5df47aeb7a2c7ea21a960e64c138de5b3cf0649052ed",
-		"bytes": 10431
+		"sha256": "968a95e5e45b4b50d346165959aef442adbfff8f22afb3a03936974a15336aed",
+		"bytes": 10429
 	}
 }

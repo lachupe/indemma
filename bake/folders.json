@@ -1209,7 +1209,7 @@
     "bake.land.landform_field": "the land files its side plan reads are part of the plan's kept key (land_files)",
     "bake.land.pits": "the pits' held mask (held_mask): the side land keeps the notches off the plates' middles by the land's pit rule",
     "bake.planes.building_fronts": "the building front's rule (beyond, size_of): what lies past a house's front and how big its model stands, as the planes lay the front",
-    "bake.planes.building_size": "the model fit rule (WALL_OUT, HOUSE_TALLEST, MODEL_BUILT) and the model size reader with its cache (model_size, BOUNDS, READ): a drawn footprint and the kept model sizes are the building front's rule",
+    "bake.planes.building_size": "the model fit rule (WALL_OUT, HOUSE_TALLEST) and the model size reader with its cache (model_size, BOUNDS, READ): a drawn footprint and the kept model sizes are the building front's rule",
     "bake.planes.face_kinds": "the planes' face families (KINDS, Room, edge_kind, the drops): a frame's land marks its faces by the same families",
     "bake.planes.mouth_choice": "which drawn model a cave mouth stands (DRAWN_KEY): the one rule of the mouths' choice, owned by the planes",
     "bake.planes.mouth_land": "the mouths' land (SEATS, SIDES, laid_of): a side the mouth's own land stands on is held to it",
