@@ -1,7 +1,7 @@
 ---
 id: "FIX.121"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 legacy_id: "FIX.121"
@@ -139,3 +139,20 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: the tall falls at 15279 and 8444 (and Redhorn 15258/15263): a flat-topped table with sheer straight faces
 
 Pictures:
+
+## Closed (2026-12-17)
+
+Superseded by the user's later decisions and the planes stage; nothing of this record is left to build.
+- The trial this record judged (TerrainFacts.tall_falls(), INDEMMA_TALL_FALLS) is gone from main: no such switch or
+  function exists in src/, tools/found_gd/ or bake/ (absent already in the 2026-12-01 fresh history, aed458f614). The
+  "Current triage" line pointing at src/map/terrain_facts.gd:1017 is stale.
+- "Nothing natural follows a cell line" (ADR 0003): FIX.268 (done) stands the planes stage's natural faces on one wandering
+  line (bake/land/face_line.py); the bake's --verify fails a natural face between rooms on a cell's line.
+- The ask itself was reversed by the user afterwards. FEAT.71 (done), the user 2026-10-20: "What I sort of still wish for
+  are actual straight walls, prejkestollen like cliffs and grey mountains ... this mountain could easily be such a cut
+  cliff and walls" (data/overlays/massifs.json, plateaus parted by cut faces). ADR 0054, the user 2026-11-12: "crevices and
+  abrupt drops without smoothing, we really need this"; one abrupt-face owner (bake/planes/abrupt_face.py, FEAT.226) draws
+  a closed side between different land as an abrupt face that reads as impassable, at 78-84 degrees, its band and profile
+  off the cell line. A sheer, flat-topped face at the Grey Mountains climb is now the wanted look, not the fault.
+- The verifier's 2026-12-01 red captured 1017 (a code line number, not a room) and not 15279 or 8444. A ruled edge or a
+  box outline seen at 15279, 8444 or Redhorn 15258/15263 after a bake is a new ticket against the planes stage's faces.
