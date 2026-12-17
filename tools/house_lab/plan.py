@@ -346,10 +346,10 @@ def _floors(b: Builder, rooms: list[Room]) -> None:
         base = storey * float(P.LEVEL)
         rule = "finished floor over the hall" if len(members) > 1 else "finished floor over the room"
         if storey == 0:
-            b.add(f"floor/{key}", "floor", "box", "solid", "floor", {"rule": rule, "room": key},
+            b.add(f"floor/{key}", b.kit.floor, "box", "solid", "floor", {"rule": rule, "room": key},
                   (cx, -float(P.FLOOR_DEPTH) / 2, cz), (w, float(P.FLOOR_DEPTH), d))
         else:
-            b.add(f"floor/{key}", "floor", "box", "solid", "floor", {"rule": "real upper floor", "room": key},
+            b.add(f"floor/{key}", b.kit.floor, "box", "solid", "floor", {"rule": "real upper floor", "room": key},
                   (cx, base - jz / 2, cz), (w, jz, d), storey=storey)
     for key, storey, members in hall_blocks(rooms):
         if len(members) > 1:
@@ -628,7 +628,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
 def _floor_strip(b: Builder) -> None:
     f = b.fixture
     w = float(f.size[0])
-    b.add("floor/strip", "floor", "box", "solid", "floor", {"rule": "ground strip under a lone wall"},
+    b.add("floor/strip", b.kit.floor, "box", "solid", "floor", {"rule": "ground strip under a lone wall"},
           (w / 2, -float(P.FLOOR_DEPTH) / 2, -1.0), (w, float(P.FLOOR_DEPTH), 6.0))
 
 
