@@ -1,7 +1,7 @@
 ---
 id: "FIX.390"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -39,3 +39,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Closed (2026-12-17)
+
+Solved another way (old-bugs batch 5, checked on main de7b45025a). The bridge decks were moved by hand into the river cell on
+2026-11-29 (MAPEDIT.1265, done): data/overlays/layout_hand.json holds 118835 at [362, -128.25] and 118836 at [362, -127.75], origin
+hand, with `over: true`, and found.json's bake positions hold both at [362, -128, 0], so found_refresh accepted the move. The hand
+line's `over` flag (LayoutLand.over_by_hand() in hand_bridge_missed(), tools/found_gd/ground/layout_land.gd) says the deck stands over
+the river room, so the stored under facts are solved again for the hand's cells instead of refused. Nothing further to build.
