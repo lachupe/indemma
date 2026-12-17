@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1435"
 kind: "mapedit"
-status: "needs-verification"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,7 @@ request_id: "8888b909358bf9c16411cf8b0aacc180"
 requested_at: "2026-12-11T12:20:47Z"
 landed: "2e79e0e140bb 2026-12-12"
 asked_user: "2026-12-16 2e79e0e140bb 6c3d4f4efab095b0 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
+superseded_by: "MAPEDIT.1464"
 ---
 
 # MAPEDIT.1435 — hmm, i think i didn't get all the models. No windows
@@ -140,3 +140,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - Importance: P1
 
 Waits on model: module:numenorean-wall-window
+
+## Superseded 2026-12-17 by MAPEDIT.1464
+
+A fresh request on the same room (MAPEDIT.1464, 2026-12-17) carries its ask; the page shows the new one only (FIX.791 step 6).

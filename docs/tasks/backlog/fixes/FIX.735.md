@@ -1,7 +1,7 @@
 ---
 id: "FIX.735"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -50,3 +50,18 @@ Implemented: nothing yet
 Validation: none
 Next action: design the lip in lining() (stones from the bank rocks or an irregular earth ring)
 Blockers / unverified: none
+
+## Superseded 2026-12-17 (old-bugs batch 12): FIX.795's way mouth draws it
+
+- The ask (a ragged lip of the surrounding stuff over a way down cut in the land, general for every such way) is what
+  src/runtime/rooms/way_mouth.gd does since FIX.795 (done; the user, 2026-12-02: "square form, unnatural ... Cave probably
+  needs just a dark opening, with some ornament, stones"): in a natural room (WayShape.finish(): natural masonry, or natural
+  ground outside rock) a way down is ring(), a value-noise outline round the cut that is "never along a line", a lip
+  darkening into the shaft, and a broken ring of 5 to 9 stones open toward the side one walks in from. A way down's mouth on
+  the land takes the same outline.
+- lining() with its four straight lip boxes now draws only hewn and finished rooms, straight by the user's word for hewn
+  rock ("likely hewn, very straight lines").
+- 518 Foothills on the shipped world of 2026-12-17: floor HILLS, natural_ground, not a cave, not hewn: finish natural, so
+  its mine shaft (ways.json.gz: down, hole, rock, foot on the land) is drawn by ring().
+- Rule test: tests/way_mouth_smoke.gd down_checks(): "the opening has no straight edge" and "the ring lies round the
+  floor's whole cut" (no point inside the cut).
