@@ -68,3 +68,16 @@ Capture rooms: 2972
 ## Request picture
 
 <keep>/finds/request-pictures/FIX.1173.webp
+
+## Handoff / resume
+
+### Slice 2 (2026-12-17, branch `fix/1173-cave-entrances`, after bake1216k's step 7s red)
+
+- bake1216k step 7s: KeyError 'enclosure' in side_pieces.candidates(). Reproduced on the kept inputs (prepare() alone, no bake):
+  one key, `106065:east|`, an open side (`{"reason": "local_space"}`) under a hill mouth's footprint that covers only part of its line.
+  The mouth hold's coursed branch put it in `trimmed`, which admits a key to candidates() as a course to lay past the mouth.
+- Cause: the hold trimmed any side under a mouth, whether its record lays a course or not; the new, larger hill mouths reach this
+  open side. Fix at the source: side_pieces.coursed() (a blocker, an enclosure or a body: what candidates() lays by) is the one test;
+  only such a side enters `trimmed`. An open side under a mouth lays nothing, as an open side anywhere; a covered hold stays "mouth".
+- Test: tests/test_side_pieces.py MouthTrim (any trimmed side is coursed and every key's candidates() reads its record; fails on the
+  old branch). Notes: <storage>/topics/fix-1173/trimmed-notes.md.

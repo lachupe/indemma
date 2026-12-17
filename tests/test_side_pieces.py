@@ -106,6 +106,41 @@ class Candidates(unittest.TestCase):
         self.assertEqual(before, (dict(c.sides), dict(c.geos), dict(c.counts), dict(c.held), dict(c.why), dict(c.pieces), dict(c.wall_extra)))
 
 
+class MouthTrim(unittest.TestCase):
+    """FIX.1173: a cave mouth trims only a side that lays a course (side_pieces.coursed()): every trimmed key reaches candidates() with the
+    blocker, enclosure or body it lays by, whatever record lies under a mouth that covers part of its line (bake1216k: an open side did not)."""
+
+    @staticmethod
+    def part_footprint(world, e, ground, t0=0.15, t1=0.85):
+        from bake.shared.grid import FINE
+        (x0, y0), (x1, y1) = sm.mouth_ends(world, e)
+        points = set()
+        for t in np.linspace(t0, t1, 400):
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            for dy in np.linspace(-2.0, 2.0, 9):
+                points.add((int(math.floor((ground.north + 0.5 - (y + dy) / CELL) * FINE)), int(math.floor((x / CELL - ground.west + 0.5) * FINE))))
+        return points
+
+    def test_every_trimmed_side_lays_a_course_and_candidates_read_it(self):
+        rooms, edges = border("FIELD", "", 4)
+        world = pw.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        doc = {"sides": dict(composed["sides"]), "runs": composed["runs"]}
+        ground = flat_ground()
+        by_key = {e["key"]: e for e in edges}
+        under = [k for k in sorted(doc["sides"]) if k in by_key and k.endswith(":north|")]
+        self.assertGreaterEqual(len(under), 2)
+        doc["sides"][under[0]] = {"reason": "local_space"}
+        world["mouth_laid"] = {("cave%d" % i, "n"): self.part_footprint(world, by_key[k], ground) for i, k in enumerate(under)}
+        c = sp.prepare(world, edges, doc, ground)
+        self.assertTrue(c.trimmed)
+        for key in c.trimmed:
+            self.assertTrue(sp.coursed(c.sides[key]), (key, c.sides[key]))
+        for key in sorted(c.geos):
+            sp.candidates(c, key)
+
+
 class Lip(unittest.TestCase):
     """The crags on a ridge's lip (bake/surface/ridge_lips.py, side_bodies.lay_lip): behind the step, bulk reaching over it, T1/T3/T9 as everywhere."""
     LIP = {"id": "coarse:ridge:t:0/a#0", "room": "a", "ridge": "coarse:ridge:t:0", "a": [0.0, 0.0], "b": [30.0, 0.0], "n": [0.0, 1.0], "crest": 13.0, "step": 3.0}
