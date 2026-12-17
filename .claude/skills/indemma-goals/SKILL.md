@@ -1,5 +1,6 @@
 ---
 name: indemma-goals
+disable-model-invocation: true
 description: >-
   Check the current Indemma goals and their progress, measured from tickets and landings, and update their State and Next
   columns. Use for "what are the goals", "how far is X", "progress", "are we on track", "what is the focus", or before

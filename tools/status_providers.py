@@ -241,4 +241,4 @@ def alternate_command(provider, selected_model, coordinator=False):
     if coordinator:
         return base + ["--permission-mode", "auto", "--output-format", "text"]
     return base + ["--permission-mode", "auto", "--output-format", "stream-json", "--verbose",
-                   "--tools", "Bash,Read,Glob,Grep,Edit,Write"]
+                   "--tools", "Bash,Read,Glob,Grep,Edit,Write", "--strict-mcp-config", "--disallowedTools=mcp__*"]

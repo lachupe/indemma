@@ -1,5 +1,6 @@
 ---
 name: indemma-manage-assets
+disable-model-invocation: true
 description: >-
   Keep Indemma's asset catalogues true: which models exist, are wanted, are placed where, and which are drawn nowhere.
   Use when a model, piece, wall kit, rule or hand key is added, changed, reserved, retired or renamed (after skill indemma-request-model's reuse search); when asked "what is unplaced", "why does this model not show", "is X in the release", "what does the release
