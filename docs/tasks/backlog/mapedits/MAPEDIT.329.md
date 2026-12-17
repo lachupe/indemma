@@ -110,3 +110,5 @@ It sat at stage `user` with no evidence a tool wrote (no `landed:` from a `Fixes
 
 - the stage note was: (none)
 - the branch field was: fix/guardpost-and-116725
+
+Audit 2026-12-17: still open: the Fornost castle was reworked (rock crag, FIX.688, rounds 4 and 5, PASS pictures), but the user's look on the final result is still awaited and FIX.792 (root-cause, done) says close this map edit when its verification on this room passes; no recorded verdict. Open, waits on the user's look.

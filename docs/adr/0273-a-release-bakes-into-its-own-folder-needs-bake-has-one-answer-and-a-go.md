@@ -39,3 +39,12 @@ Open: the desolation record both stages read is still the last release's (`--des
 
 ## Sources
 storage/bake-model/switch/FABLE-BAKE-FLOOR-DESIGN.md (A1a, section 5 decision 1); storage/bake-model/switch/FLOOR-A.md.
+
+## Confirmed 2026-12-17
+
+Asked whether a branch that changes bake code but proves its bake output unchanged may land without a bake
+(`tools/land.sh --defer-bake`; advice storage/advice-2026-12-17/landing-and-spool-race.md, change 3), the user:
+
+> No, might be expensive. Better hand over and build a bake batch
+
+Bake-input changes keep riding a bake package; `--defer-bake` is not a hand-over path.
