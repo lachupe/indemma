@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.175"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -91,3 +91,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Closed 2026-12-17 (oldest-ticket audit)
+
+Done: the request (Felak Mahal's stalagmites carved into statues; every Blue Mountains room's props read again) is met on main. Evidence: the `mahal_stalagmite` prop rule (data/props/rules.json, piece `bmh_mahal_stalagmite`, kit data/props/meshy_kits/bm-halls-1130.json) with by-hand `mahal_stalagmite` lines in data/overlays/readings.json (FEAT.285 curator pass, first in aed458f614 and baked in 0879af7032); the 2026-12-01 outcome above names the picture (storage/bm-halls/cap-me1/me175-25-eyes.png) and the 118 re-read room cards. No branch in flight; no user look was asked in the words.

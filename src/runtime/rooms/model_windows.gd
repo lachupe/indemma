@@ -86,33 +86,38 @@ static func specs_for(path: String) -> Array:
 static func attach(icon: Node3D, path: String, seat: Transform3D, record: Dictionary) -> void:
 	if icon == null or path.is_empty():
 		return
-	var file: String = path.get_file().to_lower()
-	var panes: Array = SPECS.get(file, [])
-	if panes.is_empty():
-		return
-	var title: String = str(record.get("name", "")).to_lower()
-	var lively: bool = false
+	dress(icon, path, seat * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), str(record.get("id", path.get_file())),
+		str(record.get("name", "")))
+
+static func lively(title: String, path: String) -> bool:
 	for word: String in RoomWindows.LIVELY_WORDS:
 		if title.contains(word) or path.to_lower().contains(word):
-			lively = true
-			break
-	var chance: float = 0.86 if lively else 0.72
+			return true
+	return false
+
+static func placements(path: String, to_local: Transform3D) -> Array[Transform3D]:
+	var found: Array[Transform3D] = []
+	for pane: Variant in SPECS.get(path.get_file().to_lower(), []):
+		var entry: Array = TypedRead.arr_of(pane)
+		var raw_pos := Vector3(TypedRead.num_of(entry[0]), TypedRead.num_of(entry[1]), TypedRead.num_of(entry[2]))
+		var scale := Vector3(TypedRead.num_of(entry[3]), TypedRead.num_of(entry[4]), 1.0)
+		found.append(to_local * Transform3D(Basis(Vector3.UP, TypedRead.num_of(entry[5])) * Basis.from_scale(scale), raw_pos))
+	return found
+
+static func dress(holder: Node3D, path: String, to_local: Transform3D, seed_key: String, title: String) -> MultiMeshInstance3D:
+	var file: String = path.get_file().to_lower()
+	var panes: Array[Transform3D] = placements(path, to_local)
+	if holder == null or panes.is_empty():
+		return null
+	var chance: float = 0.86 if lively(title.to_lower(), path) else 0.72
 	var round_flag: float = 1.0 if file in ROUND_MODELS else 0.0
-	var to_local: Transform3D = seat * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_custom_data = true
 	batch.mesh = ShapeLibrary.make_quad(Vector2.ONE)
 	batch.instance_count = panes.size()
-	var seed_key: String = str(record.get("id", path.get_file()))
 	for i: int in range(panes.size()):
-		var entry: Array = TypedRead.arr_of(panes[i])
-		var raw_pos := Vector3(TypedRead.num_of(entry[0]), TypedRead.num_of(entry[1]), TypedRead.num_of(entry[2]))
-		var sx: float = TypedRead.num_of(entry[3])
-		var sy: float = TypedRead.num_of(entry[4])
-		var raw_yaw: float = TypedRead.num_of(entry[5])
-		var raw_xform := Transform3D(Basis(Vector3.UP, raw_yaw) * Basis.from_scale(Vector3(sx, sy, 1.0)), raw_pos)
-		batch.set_instance_transform(i, to_local * raw_xform)
+		batch.set_instance_transform(i, panes[i])
 		var rng := RandomNumberGenerator.new()
 		rng.seed = ("%s|mwin|%d" % [seed_key, i]).hash()
 		var lit: float = 1.0 if rng.randf() <= chance else 0.0
@@ -124,4 +129,5 @@ static func attach(icon: Node3D, path: String, seat: Transform3D, record: Dictio
 	view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 	DrawReach.none(view)
 	DrawReach.camera_end(view, REACH)
-	icon.add_child(view)
+	holder.add_child(view)
+	return view

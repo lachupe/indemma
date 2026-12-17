@@ -81,3 +81,5 @@ Outcome / batch / undo / visual acceptance: pending.
 Routed to the water track (BAKE.5, FIX.246): the pit and the square water corner are one class of bank bug, fixed at its source.
 
 Triage 2026-11-07 (map-edit coordinator): covered by FIX.246 (open); stays open until that fix lands.
+
+Audit 2026-12-17: still open because its routed fix FIX.246 is itself superseded (2026-12-11, by FEAT.272); the pit and square water corner at #900 have no picture on record since.

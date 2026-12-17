@@ -1,7 +1,7 @@
 ---
 id: "PERF.44"
 kind: "perf"
-status: "parked"
+status: "superseded"
 priority: "P3"
 area: "perf"
 renamed_from: []
@@ -34,3 +34,7 @@ about 0.3 M primitives at 8 pixels; design `<storage>/perf/hlod-1210/DESIGN.md` 
 ## Decisions and evidence
 
 Verdict 2026-12-06: parked; forest impostors not needed (laptop forest frames fine). The user, 2026-12-06 (verbatim): "The ones deemed or measured not to bring any performance boost maked as such and closed or marked as cancelled or so"
+
+## Closed 2026-12-17 (oldest-ticket audit)
+
+Superseded by PERF.43 (done; the far ring draws a coarser mesh level, `far.bias`), as the Handoff proposed; no tour shows far trees as the cost, and the user's 2026-12-06 rule closes measured-no-gain tickets. Reopen only on the Handoff's M2 condition.
