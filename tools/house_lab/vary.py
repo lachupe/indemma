@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass, replace
 from fractions import Fraction
@@ -25,7 +26,7 @@ class Variation:
 
 
 def _swing(rng: random.Random, width: float, amount: float, step: Fraction = STEP) -> Fraction:
-    return round(Fraction(rng.uniform(-1.0, 1.0) * width * amount) / step) * step
+    return math.trunc(Fraction(rng.uniform(-1.0, 1.0) * width * amount) / step) * step
 
 
 def _builds(fixture: plan.Fixture) -> bool:

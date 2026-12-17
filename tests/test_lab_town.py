@@ -7,6 +7,7 @@ from dataclasses import replace
 from tools.house_lab import checks, plan, town, vary
 from tools.house_lab import climb as C
 from tools.house_lab import parts as P
+from tools.house_lab.footprint import Opening, Shared, room
 from tools.house_lab.wall_fit import aperture, fit_run
 
 ROWS = ("A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "C1", "C2", "C3", "C4", "C5", "C7", "D1", "D2",
@@ -402,7 +403,7 @@ class StoneBases(unittest.TestCase):
     def test_a_house_names_its_stone_kind_and_draws_that_height(self):
         for h in self.houses.values():
             if h.fixture:
-                self.assertEqual(h.fixture.stone_to, town.STONE_BASES[h.base], h.key)
+                self.assertEqual(h.fixture.stone_to, town.stone_height(h.base, h.plain), h.key)
 
     def test_stone_stops_at_the_stone_line_on_every_outer_face_and_post(self):
         for key in ("h1", "h9", "h15", "h6"):
@@ -690,9 +691,9 @@ class Irregular(unittest.TestCase):
     def test_a_look_and_shifts_asked_for_are_given_exactly(self):
         base = town.plain("h6")
         window = next(o for o in base.openings if o.kind == "window")
-        asked = vary.Variation(pitch=54.0, eave=P.q("0.9"), tint=0.1, shifts=((window.source, P.q("0.5")),))
+        asked = vary.Variation(pitch=49.0, eave=P.q("0.7"), tint=0.1, shifts=((window.source, P.q("0.5")),))
         f = vary.vary(base, asked)
-        self.assertEqual(f.look, plan.Look(54.0, P.q("0.9"), 0.1, "shingle"))
+        self.assertEqual(f.look, plan.Look(49.0, P.q("0.7"), 0.1, "shingle"))
         moved = next(o for o in f.openings if o.source == window.source)
         self.assertEqual(moved.at, window.at + P.q("0.5"))
         self.assertEqual(checks.run_all(f, headings=(0,)), {})
@@ -707,27 +708,27 @@ class Irregular(unittest.TestCase):
 
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class RoofFormsAndFoundations(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.town = town.build_town()
-        cls.by_key = {h.key: h for h in cls.town.houses}
         cls.fixtures = town.fixtures()
 
     def codes(self, fixture):
         return {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}
 
-    def test_every_roof_form_and_covering_stands_on_the_narrow_street_and_passes(self):
-        built = {(plan.roof_look(h.fixture)[0].form, h.fixture.look.covering) for h in self.town.houses
-                 if h.fixture is not None and h.street == "narrow"}
-        self.assertEqual(built, {("flat", "slab"), ("mono", "shingle"), ("low", "slate"), ("gable", "thatch")})
-        for h in self.town.houses:
-            if h.street == "narrow":
-                self.assertEqual(checks.run_all(h.fixture), {}, h.key)
+    def moved(self, doc, part, change):
+        doc = json.loads(json.dumps(doc))
+        doc["placements"] = [change(p) if p["part"] == part else p for p in doc["placements"]]
+        doc["placements"] = [p for p in doc["placements"] if p is not None]
+        return doc
+
+    def test_the_lab_town_builds_every_form_the_study_asks_for_and_each_passes(self):
+        built = {(plan.roof_look(h.fixture)[0].form, h.fixture.look.covering): h.fixture for h in self.town.houses
+                 if h.fixture is not None}
+        self.assertLessEqual({("flat", "slab"), ("mono", "shingle"), ("low", "slate"), ("gable", "thatch")}, set(built))
+        for f in built.values():
+            self.assertEqual(checks.run_all(f), {}, f.key)
 
     def test_a_covering_that_cannot_lie_at_its_form_is_refused(self):
         base = town.plain("mages")
@@ -749,32 +750,45 @@ class RoofFormsAndFoundations(unittest.TestCase):
         self.assertIn("mono_without_its_high_side", self.codes(replace(base, roof_high="east")))
         self.assertIn("mono_without_its_high_side", self.codes(replace(town.plain("mages"), roof_high="south")))
 
-    def test_the_high_wall_carries_the_one_sided_roof_on_the_road_side(self):
+    def test_the_high_wall_meets_the_roof_and_nothing_pokes_through_at_every_heading(self):
+        for h in (0, 90, 180, 270):
+            doc = plan.build(self.fixtures["harry"], h)
+            self.assertEqual(checks.roof_form_faults(doc), [], h)
+            field = doc["roof"]["fields"][0]
+            depth = float(P.WALL_DEPTH)
+            for p in doc["placements"]:
+                if p["part"] == "mono_wall" and p["shape"] == "box":
+                    self.assertAlmostEqual(checks._extent(p)[1][1], field["ridge_y"] - depth * field["tan"], places=3)
         doc = plan.build(self.fixtures["harry"], 0)
-        roof = doc["roof"]
-        self.assertEqual(len(roof["walls"]), 1)
-        wall = roof["walls"][0]
-        self.assertEqual(wall["at"], float(self.fixtures["harry"].size[1]))
-        self.assertAlmostEqual(wall["top"], max(f["ridge_y"] for f in roof["fields"]), places=6)
-        self.assertTrue(all(f["side"] == -1 for f in roof["fields"]))
-        self.assertEqual(checks.roof_form_faults(doc), [])
-        wall["top"] -= 1.0
-        self.assertTrue(checks.roof_form_faults(doc))
+        self.assertTrue(checks.roof_form_faults(self.moved(doc, "mono_wall", lambda p: None)))
+        self.assertTrue(checks.roof_form_faults(self.moved(doc, "mono_wall", lambda p: dict(p, size=[p["size"][0], 0.1, p["size"][2]]))))
+        far = float(self.fixtures["harry"].size[1])
+        self.assertTrue(checks.roof_form_faults(self.moved(doc, "mono_wall", lambda p: dict(
+            p, local=dict(p["local"], origin=[p["local"]["origin"][0], p["local"]["origin"][1], far - p["local"]["origin"][2]])))))
 
-    def test_a_flat_roof_has_a_parapet_on_every_open_edge_and_no_eave(self):
+    def test_a_flat_roof_has_a_level_parapet_on_every_open_edge_and_no_eave(self):
+        for h in (0, 90, 180, 270):
+            self.assertEqual(checks.roof_form_faults(plan.build(self.fixtures["fornost"], h)), [], h)
         doc = plan.build(self.fixtures["fornost"], 0)
-        roof = doc["roof"]
-        self.assertEqual({p["edge"] for p in roof["parapets"]}, {"u0", "u1", "v0", "v1"})
-        self.assertEqual(roof["gables"], [])
-        rect = doc["rooms"][0]["rect"]
-        for f in roof["fields"]:
-            self.assertGreaterEqual(f["plan"][0], rect[0] - 1e-6)
-            self.assertLessEqual(f["plan"][1], rect[2] + 1e-6)
-            self.assertGreaterEqual(f["plan"][2], rect[1] - 1e-6)
-            self.assertLessEqual(f["plan"][3], rect[3] + 1e-6)
-        self.assertEqual(checks.roof_form_faults(doc), [])
-        doc["placements"] = [p for p in doc["placements"] if p["key"] != roof["parapets"][0]["key"]]
-        self.assertTrue(checks.roof_form_faults(doc))
+        self.assertEqual(doc["roof"]["gables"], [])
+        low = self.moved(doc, "roof_parapet", lambda p: dict(p, local=dict(p["local"], origin=[
+            p["local"]["origin"][0], p["local"]["origin"][1] - 1.0, p["local"]["origin"][2]])))
+        self.assertTrue(checks.roof_form_faults(low))
+        first = next(p["key"] for p in doc["placements"] if p["part"] == "roof_parapet")
+        self.assertTrue(checks.roof_form_faults(self.moved(doc, "roof_parapet", lambda p: None if p["key"] == first else p)))
+
+    def test_a_flat_roof_with_a_partly_open_edge_keeps_its_parapet_there(self):
+        pony = replace(plan.fixtures()["pony"], roof_form="flat", look=plan.Look(covering="slab"))
+        self.assertEqual(checks.run_all(pony), {})
+
+    def test_a_flat_roof_beside_a_taller_block_builds_without_a_lean_to_rule(self):
+        rooms = (room("low", 0, 0, 16, 16), room("tall", 16, 0, 32, 16), room("tall-up", 16, 0, 32, 16, 1, decorative=True))
+        fixture = plan.Fixture("flat-beside-tall", "a flat roof beside a taller block", rooms=rooms,
+                               shared=(Shared("low", "tall", "door", P.q(8), source="way:low-tall"),),
+                               openings=(Opening("low", "south", P.q(8), "door", P.q(4), "way:street"),),
+                               size=(P.q(32), P.q(16)), roof="z", roof_form="flat", look=plan.Look(covering="slab"),
+                               pivot=(P.q(16), P.q(16)))
+        self.assertEqual(checks.run_all(fixture), {})
 
     def test_a_low_roof_can_be_walked_and_a_thatched_one_cannot(self):
         low = plan.build(self.fixtures["tharbad"], 0)["roof"]["fields"]
@@ -782,38 +796,55 @@ class RoofFormsAndFoundations(unittest.TestCase):
         self.assertTrue(low and all(f["walkable"] for f in low))
         self.assertFalse(any(f["walkable"] for f in steep))
 
-    def test_thatch_is_drawn_thick_and_as_thatch(self):
-        doc = plan.build(self.fixtures["mages"], 0)
-        self.assertEqual(doc["inputs"]["stand_ins"]["roof"]["thick"], float(P.COVERINGS["thatch"].thick))
-        self.assertEqual({p["material"] for p in doc["placements"] if p["part"] == "roof_plane"}, {"thatch"})
-        self.assertGreater(P.COVERINGS["thatch"].thick, P.COVERINGS["shingle"].thick)
+    def test_a_roof_draws_its_coverings_thickness_and_colour(self):
+        for key in ("mages", "tharbad", "harry", "fornost"):
+            doc = plan.build(self.fixtures[key], 0)
+            covering = P.COVERINGS[doc["roof"]["covering"]]
+            self.assertEqual(doc["inputs"]["stand_ins"]["roof"]["thick"], float(covering.thick))
+            planes = [p for p in doc["placements"] if p["part"] == "roof_plane"]
+            self.assertTrue(planes)
+            self.assertTrue(all(p["material"] == covering.material and p["size"][1] == float(covering.thick) for p in planes))
 
-    def test_irregular_houses_keep_their_covering_and_its_pitch(self):
-        for key in ("mages", "tharbad", "fornost", "harry"):
-            base = town.plain(key)
-            for seed in range(4):
-                f = vary.vary(base, vary.Variation(seed=seed, amount=1.0))
+    def test_irregular_houses_keep_their_covering_and_its_pitch_and_eave(self):
+        for h in self.town.houses:
+            if h.fixture is None or not h.fixture.roof or h.fixture.roof == plan.BATTLEMENTS:
+                continue
+            for seed in range(3):
+                f = vary.vary(h.plain, vary.Variation(seed=seed, amount=1.0))
                 roofing, wrong = plan.roof_look(f)
-                self.assertEqual(f.look.covering, base.look.covering)
-                self.assertEqual(wrong, [], (key, seed))
-                self.assertTrue(roofing.range[0] <= roofing.pitch <= roofing.range[1], (key, seed))
+                self.assertEqual(f.look.covering, h.plain.look.covering)
+                self.assertEqual(wrong, [], (h.key, seed))
 
-    def test_a_house_on_a_five_foot_stone_foot_draws_stone_to_half_a_storey(self):
-        h = self.by_key["mages"]
-        self.assertEqual(h.fixture.stone_to, P.LEVEL / 2)
-        doc = plan.build(h.fixture, 0)
-        self.assertEqual(checks.stone_faults(doc), [])
-        self.assertTrue(any(p["key"].endswith("/stone") for p in doc["placements"]))
+    def test_all_stone_reaches_the_top_and_its_gables_and_high_walls_are_stone(self):
+        for h in self.town.houses:
+            if h.base != "all":
+                continue
+            doc = plan.build(h.fixture, 0)
+            self.assertEqual(checks.stone_faults(doc), [])
+            roofing = [p for p in doc["placements"] if p["part"] in ("gable", "mono_wall", "roof_parapet")]
+            self.assertTrue(all(p["material"] == "stone" for p in roofing), h.key)
 
     def test_a_slope_that_would_bare_more_than_a_storey_of_footing_is_refused(self):
         steep = replace(town.plain("h13"), slope=P.q("0.4"))
         self.assertIn("footing_deeper_than_a_storey", self.codes(steep))
         self.assertNotIn("footing_deeper_than_a_storey", self.codes(town.plain("h13")))
 
-    def test_the_narrow_street_is_five_feet_and_a_house_reaching_into_it_is_refused(self):
-        narrow = next(s for s in self.town.streets if s.key == "narrow")
-        self.assertEqual(narrow.z1 - narrow.z0, P.LEVEL / 2)
-        self.assertEqual(town.town_faults(self.town), {})
-        houses = tuple(replace(h, at=(h.at[0], h.at[1] - P.q("1.5"))) if h.key == "mages" else h for h in self.town.houses)
+    def test_footings_stand_on_the_ground_at_every_heading(self):
+        for h in (0, 90, 180, 270):
+            self.assertEqual(checks.footing_faults(plan.build(town.plain("h14"), h)), [], h)
+        doc = plan.build(town.plain("h14"), 90)
+        lifted = self.moved(doc, "footing", lambda p: dict(p, local=dict(p["local"], origin=[
+            p["local"]["origin"][0], p["local"]["origin"][1] + 1.0, p["local"]["origin"][2]])))
+        self.assertTrue(checks.footing_faults(lifted))
+
+    def test_a_house_reaching_into_a_five_foot_street_is_refused(self):
+        narrow = next(s for s in self.town.streets if s.z1 - s.z0 == P.LEVEL / 2)
+        beside = next(h for h in self.town.houses if h.street == narrow.key and h.at[1] == narrow.z1)
+        houses = tuple(replace(h, at=(h.at[0], h.at[1] - P.q("1.5"))) if h is beside else h for h in self.town.houses)
         found = town.town_faults(replace(self.town, houses=houses))
-        self.assertTrue(any("mages" in f and "narrow" in f for f in found.get("streets", [])), found)
+        self.assertTrue(any(beside.key in f and narrow.key in f for f in found.get("streets", [])), found)
+
+
+if __name__ == "__main__":
+    unittest.main()
+

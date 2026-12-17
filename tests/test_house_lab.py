@@ -335,7 +335,10 @@ class StandIns(unittest.TestCase):
         stand_in = doc["inputs"]["stand_ins"]["roof"]
         self.assertEqual(stand_in["owner"], "roof.numbers")
         self.assertIn('"roof.numbers"', text)
-        self.assertEqual(stand_in["eave"], float(P.ROOF_STAND_IN.eave))
+        roofing, _ = plan.roof_look(FIXTURES["cottage"])
+        self.assertEqual(stand_in["eave"], float(roofing.eave))
+        self.assertEqual(stand_in["thick"], float(roofing.covering.thick))
+        self.assertEqual(stand_in["verge"], float(P.ROOF_STAND_IN.verge))
 
 
 class SharedSides(unittest.TestCase):

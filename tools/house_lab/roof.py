@@ -61,7 +61,7 @@ def _height_at(rooms: list[Room], frame: Frame, u: Fraction, v: Fraction) -> int
     return best
 
 
-def derive_ranges(rooms: list[Room], axis: str, span: Fraction) -> tuple[Frame, list[Range]]:
+def derive_ranges(rooms: list[Room], axis: str, span: Fraction | None) -> tuple[Frame, list[Range]]:
     frame = Frame(axis)
     us, vs = set(), set()
     for r in rooms:
@@ -70,7 +70,7 @@ def derive_ranges(rooms: list[Room], axis: str, span: Fraction) -> tuple[Frame, 
         vs |= {v0, v1}
     lo, hi = min(vs), max(vs)
     t = lo
-    while t < hi:
+    while span and t < hi:
         vs.add(t)
         t += span
     us, vs = sorted(us), sorted(vs)
@@ -78,7 +78,7 @@ def derive_ranges(rooms: list[Room], axis: str, span: Fraction) -> tuple[Frame, 
     for v0, v1 in zip(vs, vs[1:]):
         vm = (v0 + v1) / 2
         profile = tuple(_height_at(rooms, frame, (u0 + u1) / 2, vm) for u0, u1 in zip(us, us[1:]))
-        if bands and bands[-1][2] == profile and v1 - bands[-1][0] <= span and (v0 - lo) % span != 0:
+        if bands and bands[-1][2] == profile and (span is None or (v1 - bands[-1][0] <= span and (v0 - lo) % span != 0)):
             bands[-1][1] = v1
         else:
             bands.append([v0, v1, profile])
@@ -118,8 +118,7 @@ class RoofBuilder:
         self.b = b
         self.rooms = rooms
         self.form = form
-        whole = sum((max(r.x1, r.z1) - min(r.x0, r.z0) for r in rooms), P.q(1))
-        self.frame, self.ranges = derive_ranges(rooms, axis, span if form in ("gable", "low") else whole)
+        self.frame, self.ranges = derive_ranges(rooms, axis, span if form in ("gable", "low") else None)
         self.chimney = chimney
         self.fields: list[dict] = []
         self.valleys: list[dict] = []
@@ -131,16 +130,16 @@ class RoofBuilder:
         self.eave, self.thick = float(eave), float(covering.thick)
         self.verge = 0.0 if form == "flat" else float(P.ROOF_STAND_IN.verge)
         self.nominal = math.tan(math.radians(pitch))
-        if form in ("mono", "flat"):
-            for r in self.ranges:
-                if r.kind == "gable":
-                    r.kind, r.high, r.free = "lean", high, True
+        for r in self.ranges:
+            if form == "flat" or (form == "mono" and r.kind == "gable"):
+                r.kind, r.high, r.free = "lean", r.high if r.kind == "lean" else high, True
 
-    def place(self, key, part, shape, source, u, y, v, size, yaw=0.0, pitch=0.0, storey=0, parent="", apex=None):
+    def place(self, key, part, shape, source, u, y, v, size, yaw=0.0, pitch=0.0, storey=0, parent="", apex=None,
+              material=None):
         x, z = self.frame.xz(u, v)
         self.b.add(key, part, shape, "cutaway", "roof", source, (x, y, z), size, yaw + self.frame.turn, pitch,
                    storey=storey, group="lid", parent=parent, apex=apex,
-                   material=self.cover.material if part == "roof_plane" else None)
+                   material=self.cover.material if part == "roof_plane" else material)
 
     def extent(self, r: Range) -> tuple[float, float]:
         lo = float(r.u0) - (self.verge if r.ends[0] in ("free", "lower") else 0.0)
@@ -243,7 +242,8 @@ class RoofBuilder:
                 key = f"roof/{r.key}/gable-{'lo' if idx == 0 else 'hi'}"
                 uc = u + inward * float(P.WALL_DEPTH) / 2
                 self.place(key, "gable", "prism", {"rule": "gable closes the end", "range": r.key}, uc, r.top + rise / 2,
-                           float(r.v0) + span / 2, (span, rise, float(P.WALL_DEPTH)), 90.0, storey=storey, apex=apex)
+                           float(r.v0) + span / 2, (span, rise, float(P.WALL_DEPTH)), 90.0, storey=storey, apex=apex,
+                           material=self.wall_material(r))
                 x, z = self.frame.xz(u, float(r.v0) + span / 2)
                 self.gables.append({"key": key, "range": r.key, "line": "u", "at": u, "base": r.top, "rise": rise,
                                     "span": span, "xz": [x, z]})
@@ -253,8 +253,8 @@ class RoofBuilder:
                            {"rule": "flashing against the taller wall", "range": r.key}, u_in, r.top + rise / 2,
                            float(r.v0) + span / 2, (span, rise + 0.2, 0.1), 90.0, storey=storey,
                            apex=0.5 if r.kind == "gable" else (0.0 if r.high < 0 else 1.0))
-        if r.free and (self.form == "mono" or not self.open_side(r, r.high)):
-            self.high_wall(r, hr, storey)
+        if r.free:
+            self.high_wall(r, hr, tan, storey)
         if self.form == "flat":
             self.parapet_ring(r, hr, theta, storey)
         if r.kind == "lean" and not r.free:
@@ -262,18 +262,40 @@ class RoofBuilder:
                        "range": r.key}, (lo + hi) / 2, hr + self.thick + 0.1, vr - r.high * 0.1, (hi - lo, 0.2, 0.2),
                        storey=storey)
 
-    def open_side(self, r: Range, side: int) -> bool:
+    def spans(self, r: Range, side: int, keep) -> list[tuple[Fraction, Fraction]]:
         v = r.v0 - EPS if side < 0 else r.v1 + EPS
-        return max(_height_at(self.rooms, self.frame, (r.u0 + r.u1) / 2 + (r.u1 - r.u0) * k / 8, v)
-                   for k in range(-3, 4)) < r.height
+        cuts = sorted({r.u0, r.u1} | {u for room in self.rooms for u in self.frame.rect(room)[:2] if r.u0 < u < r.u1})
+        out: list[tuple[Fraction, Fraction]] = []
+        for a, c in zip(cuts, cuts[1:]):
+            if keep(_height_at(self.rooms, self.frame, (a + c) / 2, v)):
+                if out and out[-1][1] == a:
+                    out[-1] = (out[-1][0], c)
+                else:
+                    out.append((a, c))
+        return out
 
-    def high_wall(self, r: Range, hr: float, storey: int) -> None:
+    def wall_material(self, r: Range) -> str | None:
+        return "stone" if float(self.b.fixture.stone_to) >= r.top else None
+
+    def high_wall(self, r: Range, hr: float, tan: float, storey: int) -> None:
+        if self.form == "mono":
+            spans = self.spans(r, r.high, lambda h: h <= r.height)
+        else:
+            spans = self.spans(r, r.high, lambda h: h == r.height)
         vr = float(r.v0 if r.high < 0 else r.v1)
-        key = f"roof/{r.key}/high-wall"
-        self.place(key, "mono_wall", "box", {"rule": "the high wall carries the one-sided roof", "range": r.key},
-                   float(r.u0 + r.u1) / 2, (r.top + hr) / 2, vr - r.high * float(P.WALL_DEPTH) / 2,
-                   (float(r.u1 - r.u0), hr - r.top, float(P.WALL_DEPTH)), storey=storey)
-        self.walls.append({"key": key, "range": r.key, "at": vr, "base": r.top, "top": hr})
+        depth = float(P.WALL_DEPTH)
+        inner = hr - depth * tan
+        v = vr - r.high * depth / 2
+        for a, c in spans:
+            key = f"roof/{r.key}/high-wall-{float(a):g}-{float(c):g}"
+            source = {"rule": "the high wall carries the one-sided roof", "range": r.key}
+            self.place(key, "mono_wall", "box", source, float(a + c) / 2, (r.top + inner) / 2, v,
+                       (float(c - a), inner - r.top, depth), storey=storey, material=self.wall_material(r))
+            self.place(f"{key}/wedge", "mono_wall", "prism", source, float(a + c) / 2, (inner + hr) / 2, v,
+                       (depth, hr - inner, float(c - a)), 90.0, storey=storey, parent=key,
+                       apex=0.0 if r.high < 0 else 1.0, material=self.wall_material(r))
+            self.walls.append({"key": key, "range": r.key, "u": [float(a), float(c)], "at": vr, "base": r.top,
+                               "inner": inner, "top": hr})
 
     def parapet_ring(self, r: Range, hr: float, theta: float, storey: int) -> None:
         surface = hr + self.thick / math.cos(theta)
@@ -281,9 +303,9 @@ class RoofBuilder:
         depth = float(P.WALL_DEPTH)
         edges = []
         for side in (-1, 1):
-            if self.open_side(r, side):
-                edges.append((f"v{0 if side < 0 else 1}", float(r.u0 + r.u1) / 2, float(r.v0 if side < 0 else r.v1) - side * depth / 2,
-                              (float(r.u1 - r.u0), top - r.top, depth)))
+            for a, c in self.spans(r, side, lambda h: h < r.height):
+                edges.append((f"v{0 if side < 0 else 1}-{float(a):g}", float(a + c) / 2,
+                              float(r.v0 if side < 0 else r.v1) - side * depth / 2, (float(c - a), top - r.top, depth)))
         for idx in (0, 1):
             if r.ends[idx] in ("free", "lower"):
                 inward = 1 if idx == 0 else -1
@@ -361,7 +383,7 @@ class RoofBuilder:
         return {"axis": self.frame.axis, "form": self.form, "covering": self.cover.key,
                 "ranges": [{"key": r.key, "u": [float(r.u0), float(r.u1)], "v": [float(r.v0), float(r.v1)],
                             "height": r.height, "top": r.top, "kind": r.kind, "free": r.free, "high": r.high,
-                            "ends": list(r.ends), "open": [self.open_side(r, -1), self.open_side(r, 1)]}
+                            "ends": list(r.ends)}
                            for r in self.ranges],
                 "fields": self.fields, "valleys": self.valleys, "gables": self.gables, "parapets": self.parapets,
                 "walls": self.walls}

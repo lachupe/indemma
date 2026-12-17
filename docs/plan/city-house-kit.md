@@ -91,9 +91,9 @@ Roof forms and coverings from the towns study (indemma-knowledge `readings/towns
 
 | Form | Pitch | Covering it takes | Where the words ask for it |
 |---|---|---|---|
-| Gable | 45–55° | thatch (50–60°, 0.45 thick, eave 0.6–0.9), shingle, slate | Bree: "their thatched roofs glistening with a hint of gold" [117708] |
+| Gable | 45–55° | thatch (50–55°, 0.45 thick, eave 0.6–0.9), shingle (45–50°, eave 0.5–0.8), slate | Bree: "their thatched roofs glistening with a hint of gold" [117708] |
 | Low, walkable | 15–25° | slate | Tharbad: "Balancing atop the high roofs" [11583] |
-| One-sided | 35–45° | shingle, slate | Bree, Harry's Manor: "The roof slopes only northwards, making an impressively tall front" [117691]; the high wall carries it |
+| One-sided | 35–45° | shingle (at 45°), slate | Bree, Harry's Manor: "The roof slopes only northwards, making an impressively tall front" [117691]; the high wall carries it |
 | Flat | 0–3° | stone slab, no eave, a parapet of a quarter storey on every open edge | Fornost: "roofs either flat, or slanted ones made of dried grass" [3910] |
 
 Stone bases: none, plinth, a third of a storey, half a storey (the five-foot foot of [117694]), a storey, or all stone (Fornost and Tharbad). A slope that would bare more than a storey of footing is refused: the house then needs a storey below. The lab's narrow street is five feet (half a storey), Mason Road's "a narrow five feet" [117629]; eaves from both sides must stay inside its allowance.

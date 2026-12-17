@@ -374,7 +374,14 @@ def _entrance_design() -> plan.Fixture:
 
 
 STONE_BASES = {"none": P.q(0), "plinth": P.PLINTH, "third": P.LEVEL / 3, "half": P.LEVEL / 2, "storey": P.LEVEL,
-               "all": 4 * P.LEVEL}
+               "all": None}
+
+
+def stone_height(base: str, fixture: plan.Fixture) -> Fraction:
+    height = STONE_BASES[base]
+    if height is not None:
+        return height
+    return max((r.storey + r.levels) * P.LEVEL for r in fixture.rooms)
 
 
 IRREGULAR = 0.5
@@ -383,7 +390,7 @@ IRREGULAR = 0.5
 def _house(key, fixture, street, role, base, size_class, at=(0, 0), **extra) -> House:
     footprint = (fixture.size[0], fixture.size[1]) if fixture else (P.q(16), P.q(48))
     variation = extra.pop("variation", Variation(amount=IRREGULAR))
-    plain = replace(fixture, stone_to=STONE_BASES[base]) if fixture is not None else None
+    plain = replace(fixture, stone_to=stone_height(base, fixture)) if fixture is not None else None
     fixture = vary(plain, variation) if plain is not None else None
     return House(variation=variation, plain=plain, key=key, about=fixture.about if fixture else extra.pop("about", key), street=street,
                  at=(P.q(at[0]), P.q(at[1])), role=role, base=base, size_class=size_class, fixture=fixture,

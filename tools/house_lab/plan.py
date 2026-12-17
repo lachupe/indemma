@@ -707,6 +707,10 @@ def _band(b: Builder, line: Line, a: float, c: float) -> tuple[float, float, flo
             round(max(p[0] for p in pts), 6), round(max(p[1] for p in pts), 6))
 
 
+def footing_depth(floor: float, ground: float) -> float:
+    return floor - float(P.FLOOR_DEPTH) - ground
+
+
 def _footing(b: Builder, lines: list[Line], fits: dict, floor: float) -> None:
     slope = float(b.fixture.slope)
     course = float(P.COURSE)
@@ -721,7 +725,7 @@ def _footing(b: Builder, lines: list[Line], fits: dict, floor: float) -> None:
             band = _band(b, line, a, c)
             for i, (x0, z0, x1, z1) in enumerate(C.rect_minus(band, covered)):
                 ground = min(slope * x0, slope * x1)
-                need = floor + top - ground
+                need = footing_depth(floor, ground)
                 if need <= 1e-9:
                     continue
                 bottom = floor + top - course * math.ceil(need / course - 1e-9)
@@ -906,7 +910,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
     b = Builder(fixture, heading, dict(variants or {}), detail, floor)
     lines, wrong, table = lone_or_rooms(fixture)
     if rooms and fixture.slope:
-        drop = floor - float(P.FLOOR_DEPTH) - min(corners)
+        drop = footing_depth(floor, min(corners))
         if drop > float(P.LEVEL) + 1e-9:
             wrong.append(Diagnostic("footing_deeper_than_a_storey", "footing", P.q(0), P.q(0), "floor",
                                     f"the downhill footing would show {drop:.2f} of stone, more than a storey "

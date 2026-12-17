@@ -712,54 +712,105 @@ def roof_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
     return out
 
 
+def _extent(p: dict):
+    return aabb(dict(p, shape="box", origin=p["local"]["origin"], yaw=p["local"]["yaw"]))
+
+
+def _top_at(doc: dict, x: float, z: float) -> int:
+    return max([r["storey"] + 1 for r in doc["rooms"] if r["rect"][0] < x < r["rect"][2] and r["rect"][1] < z < r["rect"][3]]
+               or [0])
+
+
+def _drawn(doc: dict, parts: tuple[str, ...], x: float, z: float) -> list:
+    out = []
+    for p in doc["placements"]:
+        if p["part"] in parts:
+            box = _extent(p)
+            if box is not None and box[0][0] - 1e-6 <= x <= box[1][0] + 1e-6 and box[0][2] - 1e-6 <= z <= box[1][2] + 1e-6:
+                out.append((p, box))
+    return out
+
+
+def _edge_samples(f: dict, axis: str, along: tuple[float, float], at: float, out_dir: int, step: float = 0.5):
+    a, c = along
+    n = max(1, int((c - a) / step))
+    for i in range(n):
+        u = a + (i + 0.5) * (c - a) / n
+        if axis == "x":
+            yield (u, at - out_dir * 0.01), (u, at + out_dir * 0.01)
+        else:
+            yield (at - out_dir * 0.01, -u), (at + out_dir * 0.01, -u)
+
+
 def roof_form_faults(doc: dict) -> list[str]:
     roof, out = doc["roof"], []
     span = doc["inputs"]["roof_range"]
     covering = P.COVERINGS[roof["covering"]]
+    form, axis = roof["form"], roof["axis"]
     ranges = {r["key"]: r for r in roof["ranges"]}
+    depth = float(P.WALL_DEPTH)
     for f in roof["fields"]:
         rng = ranges[f["range"]]
         deg = math.degrees(math.atan(f["tan"]))
         if (rng["kind"] == "gable" or rng["free"]) and not span[0] - 1e-6 <= deg <= span[1] + 1e-6:
-            out.append(f"{f['key']} lies at {deg:.2f} degrees, a {roof['form']} roof of {covering.key} at {span[0]:g} to {span[1]:g}")
-        if roof["form"] == "low" and not f["walkable"]:
+            out.append(f"{f['key']} lies at {deg:.2f} degrees, a {form} roof of {covering.key} at {span[0]:g} to {span[1]:g}")
+        if form == "low" and not f["walkable"]:
             out.append(f"{f['key']} at {deg:.2f} degrees is too steep to walk on")
     for p in doc["placements"]:
         if p["part"] == "roof_plane" and p["material"] != covering.material:
             out.append(f"{p['key']} is {p['material']}, the roof is {covering.material}")
-    if roof["form"] == "flat":
-        rects = [r["rect"] for r in doc["rooms"]]
-        for f in roof["fields"]:
-            x0, x1, z0, z1 = f["plan"]
-            for x, z in ((x0, z0), (x0, z1), (x1, z0), (x1, z1)):
-                if not any(r[0] - 1e-6 <= x <= r[2] + 1e-6 and r[1] - 1e-6 <= z <= r[3] + 1e-6 for r in rects):
-                    out.append(f"{f['key']} reaches past the walls at ({x:.2f}, {z:.2f}): a flat roof has no eave")
-        parapets = {(p["range"], p["edge"]): p for p in roof["parapets"]}
-        drawn = {p["key"]: p for p in doc["placements"] if p["part"] == "roof_parapet"}
-        for r in roof["ranges"]:
-            edges = [f"v{i}" for i in (0, 1) if r["open"][i]] + [f"u{i}" for i in (0, 1) if r["ends"][i] in ("free", "lower")]
-            for edge in edges:
-                row = parapets.get((r["key"], edge))
-                if row is None or row["key"] not in drawn:
-                    out.append(f"{r['key']}: no parapet on its open edge {edge}")
-                    continue
-                if abs(row["base"] - r["top"]) > 1e-6:
-                    out.append(f"{row['key']} stands at {row['base']:g}, off the wall top {r['top']:g}")
-                if abs(row["top"] - row["surface"] - float(P.ROOF_PARAPET)) > 1e-6:
-                    out.append(f"{row['key']} rises {row['top'] - row['surface']:.3f} over the roof, not {float(P.ROOF_PARAPET):g}")
-                if abs(drawn[row["key"]]["size"][1] - (row["top"] - row["base"])) > 1e-3:
-                    out.append(f"{row['key']} is drawn {drawn[row['key']]['size'][1]:.3f} tall, not {row['top'] - row['base']:.3f}")
-    if roof["form"] == "mono":
-        walls = {w["range"]: w for w in roof["walls"]}
-        for r in roof["ranges"]:
-            if not r["free"]:
+    for f in roof["fields"]:
+        rng = ranges[f["range"]]
+        if not rng["free"]:
+            continue
+        surface = f["ridge_y"] + covering.thick / math.cos(math.atan(f["tan"]))
+        high_dir = -1 if f["ridge"] < f["edge_at"] else 1
+        for inside, outside in _edge_samples(f, axis, tuple(f["u"]), f["ridge"], high_dir):
+            beyond = _top_at(doc, *outside)
+            if _top_at(doc, *inside) != f["height"] or beyond > f["height"]:
                 continue
-            w = walls.get(r["key"])
-            ridge = max(f["ridge_y"] for f in roof["fields"] if f["range"] == r["key"])
-            if w is None:
-                out.append(f"{r['key']}: a one-sided roof with no high wall")
-            elif abs(w["base"] - r["top"]) > 1e-6 or abs(w["top"] - ridge) > 1e-6:
-                out.append(f"{w['key']} runs {w['base']:g} to {w['top']:g}, not the wall top {r['top']:g} to the roof {ridge:g}")
+            if form == "flat" and beyond < f["height"]:
+                continue
+            walls = [(p, b) for p, b in _drawn(doc, ("mono_wall",), *inside) if p["shape"] == "box"]
+            wedges = [(p, b) for p, b in _drawn(doc, ("mono_wall",), *inside) if p["shape"] == "prism"]
+            inner = f["ridge_y"] - depth * f["tan"]
+            if len(walls) != 1 or len(wedges) != 1:
+                out.append(f"{f['key']}: the high edge at ({inside[0]:.2f}, {inside[1]:.2f}) has {len(walls)} walls and "
+                           f"{len(wedges)} wedges, not one each")
+                continue
+            (_, wb), (_, eb) = walls[0], wedges[0]
+            near = (wb[0][2], wb[1][2]) if axis == "x" else (wb[0][0], wb[1][0])
+            if abs(min(abs(near[0] - f["ridge"]), abs(near[1] - f["ridge"]))) > 1e-6 or abs(near[1] - near[0] - depth) > 1e-6:
+                out.append(f"{f['key']}: the high wall stands off the high edge {f['ridge']:g}")
+            if abs(wb[0][1] - f["top"]) > 1e-3 or abs(wb[1][1] - inner) > 1e-3:
+                out.append(f"{f['key']}: the high wall runs {wb[0][1]:.3f} to {wb[1][1]:.3f}, not the wall top "
+                           f"{f['top']:g} to the roof's underside {inner:.3f} at its inner face")
+            if abs(eb[0][1] - inner) > 1e-3 or abs(eb[1][1] - f["ridge_y"]) > 1e-3:
+                out.append(f"{f['key']}: the wedge runs {eb[0][1]:.3f} to {eb[1][1]:.3f}, not {inner:.3f} to {f['ridge_y']:.3f}")
+        if form != "flat":
+            continue
+        x0, x1, z0, z1 = f["plan"]
+        need = surface + float(P.ROOF_PARAPET)
+        sides = [((x0, x1), z0, -1, "x"), ((x0, x1), z1, 1, "x"), ((-z1, -z0), x0, -1, "z"), ((-z1, -z0), x1, 1, "z")]
+        for along, at, out_dir, line in sides:
+            for inside, outside in _edge_samples(f, line, along, at, out_dir):
+                if _top_at(doc, *inside) != f["height"] or _top_at(doc, *outside) >= f["height"]:
+                    continue
+                probe = (inside[0] - (out_dir * depth / 2 if line == "z" else 0), inside[1] - (out_dir * depth / 2 if line == "x" else 0))
+                found = _drawn(doc, ("roof_parapet",), *probe)
+                if not found:
+                    out.append(f"{f['key']}: no parapet at ({inside[0]:.2f}, {inside[1]:.2f}) over the open edge")
+                    break
+                lo = min(b[0][1] for _, b in found)
+                hi = max(b[1][1] for _, b in found)
+                if lo > f["top"] + 1e-3 or hi < need - 1e-3:
+                    out.append(f"{f['key']}: the parapet at ({inside[0]:.2f}, {inside[1]:.2f}) runs {lo:.3f} to {hi:.3f}, "
+                               f"not from the wall top {f['top']:g} to {need:.3f}")
+                    break
+        for cx, cz in ((x0, z0), (x0, z1), (x1, z0), (x1, z1)):
+            if not any(r["rect"][0] - 1e-6 <= cx <= r["rect"][2] + 1e-6 and r["rect"][1] - 1e-6 <= cz <= r["rect"][3] + 1e-6
+                       for r in doc["rooms"]):
+                out.append(f"{f['key']} reaches past the walls at ({cx:.2f}, {cz:.2f}): a flat roof has no eave")
     return out
 
 
@@ -907,16 +958,16 @@ def base_closed_faults(doc: dict, step: float = 0.25) -> list[str]:
 def footing_faults(doc: dict) -> list[str]:
     out = []
     slope, floor = doc["inputs"]["slope"], doc["inputs"]["floor"]
-    course = 0.5
+    course = float(P.COURSE)
     for p in doc["placements"]:
         if p["part"] != "footing":
             continue
-        lo, hi = aabb(p)
-        px = doc["pivot_local"][0]
-        ground_min = min(slope * (lo[0] + px), slope * (hi[0] + px)) if doc["heading"] == 0 else None
-        if ground_min is not None and lo[1] > ground_min + 1e-6:
-            out.append(f"{p['key']}: bottom {lo[1]:.3f} floats over ground {ground_min:.3f}")
-        steps = (floor - 0.3 - lo[1]) / course
+        lo, hi = _local_box(p)
+        ground = min(slope * lo[0], slope * hi[0])
+        bottom = lo[1] + floor
+        if bottom > ground + 1e-6:
+            out.append(f"{p['key']}: bottom {bottom:.3f} floats over ground {ground:.3f}")
+        steps = plan_mod.footing_depth(floor, bottom) / course
         if abs(steps - round(steps)) > GRID / course:
-            out.append(f"{p['key']}: bottom {lo[1]:.3f} is not a whole course below the floor")
+            out.append(f"{p['key']}: bottom {bottom:.3f} is not a whole course below the floor")
     return out

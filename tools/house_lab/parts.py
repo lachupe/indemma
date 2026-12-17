@@ -20,13 +20,11 @@ JOIST_ZONE = LEVEL - STOREY
 
 @dataclass(frozen=True)
 class RoofStandIn:
-    eave: Fraction
     verge: Fraction
-    thick: Fraction
     owner: str
 
     def row(self) -> dict:
-        return {"owner": self.owner, "eave": float(self.eave), "verge": float(self.verge), "thick": float(self.thick)}
+        return {"owner": self.owner, "verge": float(self.verge)}
 
 
 @dataclass(frozen=True)
@@ -48,7 +46,7 @@ class Measures:
 
 TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
-                        lean_min_pitch=10.0, roof=RoofStandIn(eave=q("0.8"), verge=q("0.5"), thick=q("0.3"),
+                        lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
                                                               owner="roof.numbers"))
 DEFAULT_FAMILY = "timber_house"
 
@@ -63,9 +61,9 @@ class Covering:
 
 
 COVERINGS: dict[str, Covering] = {
-    "thatch": Covering("thatch", (50.0, 60.0), q("0.45"), (q("0.6"), q("0.9")), "thatch"),
-    "shingle": Covering("shingle", (30.0, 60.0), q("0.3"), (q("0.5"), q("1.1")), "shingle"),
-    "slate": Covering("slate", (15.0, 60.0), q("0.3"), (q("0.3"), q("0.8")), "slate"),
+    "thatch": Covering("thatch", (50.0, 55.0), q("0.45"), (q("0.6"), q("0.9")), "thatch"),
+    "shingle": Covering("shingle", (45.0, 50.0), q("0.3"), (q("0.5"), q("0.8")), "shingle"),
+    "slate": Covering("slate", (15.0, 50.0), q("0.3"), (q("0.3"), q("0.8")), "slate"),
     "slab": Covering("slab", (0.0, 3.0), q("0.3"), (q(0), q(0)), "stone"),
 }
 ROOF_FORMS: dict[str, tuple[float, float]] = {"gable": (45.0, 55.0), "low": (15.0, 25.0), "mono": (35.0, 45.0),
