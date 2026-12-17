@@ -20,10 +20,10 @@ const NOTE_WARM: String = "Fewer stutters the first time a place is seen; applie
 const NOTE_FOR_THIS_RUN: String = "Set for this run"
 const CHANGED: String = "Changed: "
 const NOTE_PROPS: String = "How far off small things are drawn; rooms drawn from now on"
-const NOTE_TREES: String = "The full models of trees, greenery, rocks and fences; drawn from now on"
-const NOTE_TREES_LIGHT: String = "Light low-poly models of trees, greenery, rocks and fences; drawn from now on"
+const NOTE_TREES: String = "The full models of trees, greenery, rocks and fences; applies at once"
+const NOTE_TREES_LIGHT: String = "Light low-poly models of trees, greenery, rocks and fences; applies at once"
 const NOTE_TREE_SHADOWS: String = "Near limits tree shadows to save GPU time in forests"
-const NOTE_FEATURES: String = "Boulders, scree, crags and ruins the room words name; rooms drawn from now on"
+const NOTE_FEATURES: String = "Boulders, scree, crags and ruins the room words name; applies at once"
 const NOTE_BARRIER: String = "Thickets and hedges; Light draws fewer stems and no scrub; rooms drawn from now on"
 const LIGHTING_NAMES: Dictionary[String, String] = {"ssao": "Contact shadows", "ssr": "Surface reflections",
 	"ssil": "Screen bounce", "sdfgi": "World bounce", "sdfgi_occlusion": "Block light leaks",

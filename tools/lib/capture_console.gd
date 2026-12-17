@@ -344,12 +344,14 @@ func _graphics(args: PackedStringArray) -> String:
 		ok = GraphicsSettings.set_live_atmosphere(args[1])
 	elif args[0] == GraphicsSettings.LAND_LIGHT_KEY:
 		ok = GraphicsSettings.set_live_land_light(args[1])
+	elif args[0] == GraphicsSettings.TREES_KEY:
+		ok = GraphicsSettings.set_live_tree_kit(args[1])
 	else:
 		var value: Variant = args[1].to_float() if args[1].is_valid_float() else {"on": true, "off": false}.get(args[1], null)
 		ok = value != null and GraphicsSettings.set_live_lighting(args[0], value)
 	if not ok:
-		return "#graphics: no row %s with the value %s (rows: %s, %s, %s)" % [args[0], args[1],
-			", ".join(GraphicsSettings.LIGHTING_ROWS), GraphicsSettings.ATMOSPHERE_KEY, GraphicsSettings.LAND_LIGHT_KEY]
+		return "#graphics: no row %s with the value %s (rows: %s, %s, %s, %s)" % [args[0], args[1],
+			", ".join(GraphicsSettings.LIGHTING_ROWS), GraphicsSettings.ATMOSPHERE_KEY, GraphicsSettings.LAND_LIGHT_KEY, GraphicsSettings.TREES_KEY]
 	app.lighting.refresh_lighting()
 	for step: int in range(3):
 		app.lighting.advance(30.0)

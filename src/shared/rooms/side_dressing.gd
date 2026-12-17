@@ -16,11 +16,12 @@ class Wood:
 	var closed: Array[int] = []
 	var spill_kinds: Dictionary = {}
 	var edge: SideFalloff.Room = null
+	var light: bool = false
 
 	func in_gap(kind: String, point: Vector3) -> bool:
-		if gaps.is_empty() or not SideDressing.thins(kind):
+		if gaps.is_empty() or not SideDressing.thins(kind, light):
 			return false
-		var reach: float = GAP_TREE if NatureKit.is_tree(kind) or kind.begins_with("tree") else GAP_LOW
+		var reach: float = GAP_TREE if NatureKit.is_tree(kind, light) or kind.begins_with("tree") else GAP_LOW
 		var at := Vector2(point.x, point.z)
 		var tree: bool = reach == GAP_TREE
 		for gap: PackedVector2Array in gaps:
@@ -36,12 +37,12 @@ class Wood:
 	func keeps(kind: String, point: Vector3) -> bool:
 		if in_gap(kind, point):
 			return false
-		if edge == null or not edge.band or not SideDressing.thins(kind):
+		if edge == null or not edge.band or not SideDressing.thins(kind, light):
 			return true
 		var at: Array = edge.edge_at(point)
 		if float(at[0]) <= 0.0 or SideDressing.band_piece(kind, int(at[1])):
 			return true
-		var tree: bool = NatureKit.is_tree(kind) or kind.begins_with("tree")
+		var tree: bool = NatureKit.is_tree(kind, light) or kind.begins_with("tree")
 		return ValueHash.cell(roundi(point.x * 100.0), roundi(point.z * 100.0), 30616) < SideFalloff.keep(at[0], at[1], tree)
 
 	func spilled(kind: String) -> bool:
@@ -124,8 +125,8 @@ const SPILL_DEPTH := Vector2(0.4, 3.2)
 const EDGE_DRAWS: int = 120
 const BAND_PIECES: Array = [["tufts", 0.34, 0.34], ["tufts", 0.34, 0.34], ["brush", 0.7, 0.1], ["reed", 1.6, 1.0]]
 
-static func thins(kind: String) -> bool:
-	return not NatureKit.is_rock(kind) and not kind in NatureKit.UNDERGROWTH["tufts"] and not kind in NatureKit.UNDERGROWTH["stones"]
+static func thins(kind: String, light: bool) -> bool:
+	return not NatureKit.is_rock(kind, light) and not kind in NatureKit.UNDERGROWTH["tufts"] and not kind in NatureKit.UNDERGROWTH["stones"]
 
 static func band_piece(kind: String, edge: int) -> bool:
 	var piece: Array = BAND_PIECES[clampi(edge, 0, BAND_PIECES.size() - 1)]
@@ -160,10 +161,10 @@ static func spill(groups: Dictionary[String, Array], site: DressingSite, rng: Ra
 				continue
 			if tree:
 				var kind: String = str(trees[rng.randi() % trees.size()])
-				var scale: float = NatureKit.scale_for(kind, minf(rng.randf_range(3.0, 4.4), TerrainPlacing.MAX_TREE_HEIGHT) * NatureKit.trial_height(kind))
+				var scale: float = NatureKit.scale_for(kind, minf(rng.randf_range(3.0, 4.4), TerrainPlacing.MAX_TREE_HEIGHT) * NatureKit.trial_height(kind), site.light)
 				if not groups.has(kind):
 					site.side.spill_kinds[kind] = true
-				if TerrainPlacing.add(groups, site, kind, point, Vector3.ONE * scale, rng.randf_range(0.0, TAU), NatureKit.radius_of(kind) * scale):
+				if TerrainPlacing.add(groups, site, kind, point, Vector3.ONE * scale, rng.randf_range(0.0, TAU), NatureKit.radius_of(kind, site.light) * scale):
 					made += 1
 			else:
 				var bush: String = str(bushes[rng.randi() % bushes.size()])

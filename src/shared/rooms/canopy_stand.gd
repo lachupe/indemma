@@ -95,7 +95,7 @@ static func stand_named(groups: Dictionary[String, Array], site: DressingSite, p
 			continue
 		var trial: Dictionary[String, Array] = {}
 		TerrainPlacing.stand_tall(trial, site, kind, place, LONE_TALL.y, yaw)
-		site.keep_outs.apply(trial)
+		site.keep_outs.apply(trial, site.light)
 		if (trial.get(kind, []) as Array).is_empty():
 			continue
 		var drop: float = floor_ - float(ground.call(place))

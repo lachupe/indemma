@@ -49,3 +49,5 @@ Implemented: nothing
 Validation: none
 Next action: design the resume rule with the Tools session
 Blockers / unverified: none
+
+2026-12-17 audit: still open; land_package.sh --resume skips phases done in an earlier attempt (run_phase/phase_done) but there is no PERF.80 commit and no resume that picks tests from the fix files or records the last passing gate; unverified beyond reading the script.
