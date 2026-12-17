@@ -1,11 +1,14 @@
 ---
 id: "FIX.361"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "protocol"
 renamed_from: []
 owner: "unassigned"
+landed: "6376a6786cdd 2026-12-17"
+stage: "shots"
+stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.361 — No test keeps the mapper's social lines in step with data/socials/socials.json

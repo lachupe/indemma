@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 6, package 0, baking 0, shots 13, live 31, user 110 (160 in flight).
+Counts: fixing 0, gate 6, package 0, baking 0, shots 14, live 31, user 110 (161 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -27,7 +27,7 @@ none
 
 none
 
-## shots (13) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (14) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1093](../../docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's… (needs-verification, P0) — no branch — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.928](../../docs/tasks/backlog/fixes/FIX.928.md) A door needs both faces (or a one-way's one face): a door flagged on… (needs-verification, P1) — fix/928-door-faces-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
@@ -42,6 +42,7 @@ none
 - [FIX.251](../../docs/tasks/backlog/fixes/FIX.251.md) offline_avatar_smoke aborts the shared runner's Godot at exit (exit 1… (needs-verification, P2) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.562](../../docs/tasks/backlog/fixes/FIX.562.md) Three elven tower fronts are unlaid: 1647 north, 1732 south, 1838 eas… (needs-verification, P2) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (needs-verification, P2) — records/landed-trailers-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [FIX.361](../../docs/tasks/backlog/fixes/FIX.361.md) No test keeps the mapper's social lines in step with data/socials/soc… (needs-verification, P3) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 
 ## live (31) — awaiting a scenario, measurement, live check, review or user decision
 
