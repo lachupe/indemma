@@ -277,13 +277,13 @@ class DwarvenHall(unittest.TestCase):
     def test_one_hall_has_one_floor_and_one_ceiling(self):
         floors = [p for p in self.doc["placements"] if p["part"] in P.FLOOR_PARTS]
         self.assertEqual(sorted(p["key"] for p in floors), ["floor/dh-chamber", "floor/great-hall"])
+        self.assertEqual(checks.ceiling_faults(self.doc), [])
+        self.assertTrue({"vault_rib", "vault_block", "slab_ceiling"} <= {p["part"] for p in self.doc["placements"]})
 
     def test_a_hall_lays_stone_floors_and_a_timber_house_boards(self):
         hall = {P.material(p["part"]) for p in self.doc["placements"] if p["key"].startswith("floor/")}
         house = {P.material(p["part"]) for p in plan.build(town.fixtures()["h15"], 0)["placements"] if p["key"].startswith("floor/")}
         self.assertEqual((hall, house), ({"stone"}, {"boards"}))
-        self.assertEqual(checks.ceiling_faults(self.doc), [])
-        self.assertTrue({"vault_rib", "vault_block", "slab_ceiling"} <= {p["part"] for p in self.doc["placements"]})
 
     def test_a_gap_in_the_ceiling_or_a_low_one_is_refused(self):
         doc = _copy(self.doc)
