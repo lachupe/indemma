@@ -45,6 +45,8 @@ release exports joined on the test machine (job bakemobile1217, <storage>/perf/b
 Updated: 2026-12-17 CET
 Commit: perf/bake-mobile-shaders-1217
 Implemented: second Mobile export in build.sh, packer.with_baked, the build's check for both sets
-Validation: test_release_packer 20 OK; two-export proof running
-Next action: hand over once the proof shows both sets
+Validation: test_release_packer 20 OK; two release exports on the test machine (job bakemobile1217, 2026-12-17):
+  Forward+ 610 SceneForwardClusteredShaderRD, Mobile 610 SceneForwardMobileShaderRD, joined with no clash, 1298 baked
+  files, 230 MB before compression (Forward+ alone about 154 MB, ADR 0269); each export about 4-7 min
+Next action: none (lands with the branch); a GitHub macOS runner trial for Metal is the user's call
 Blockers / unverified: a full release build (signing, upload) not run; Metal for macOS not tried
