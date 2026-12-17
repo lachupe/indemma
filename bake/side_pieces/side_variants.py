@@ -10,10 +10,10 @@ import json
 import math
 import os
 import zlib
-from functools import lru_cache
 
 import numpy as np
 
+from bake.shared import code_ran
 from bake.side_pieces import side_fallen
 
 PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "props", "side_families.json")
@@ -24,7 +24,7 @@ class UnknownModel(ValueError):
     """A hand line names a model no side family draws."""
 
 
-@lru_cache(maxsize=None)
+@code_ran.memo()
 def table(path=PATH):
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
