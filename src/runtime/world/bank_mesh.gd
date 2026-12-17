@@ -62,7 +62,7 @@ const SAND_FROM: float = 0.38
 ## (east, north), for the noise. `sides` holds each piece's edge id: a piece is linked only to pieces of its own side, and only along the run
 ## (one neighbour each way), so two sides' banks, or parallel runs, never merge into one mass; empty means all one side. Where caps overlap the
 ## higher wins (a maximum), so no bank is wider or taller than one piece's own bounds. `land` (x, z of the mesh's frame) -> the land's height
-## there in the mesh's frame, NAN where no land is known (then the pieces' estimate); every caller says it (SideDraw.land_of()).
+## there in the mesh's frame, NAN where no land is known (then the pieces' estimate); every caller says it (the side chunks bake reads the land at storey 0).
 static func build(centres: PackedVector3Array, widths: PackedFloat32Array, heights: PackedFloat32Array, tints: PackedColorArray,
 		window: Rect2, world: Vector2, land: Callable, sides: PackedInt32Array = PackedInt32Array()) -> ArrayMesh:
 	return mesh_of(arrays_of(centres, widths, heights, tints, window, world, land, sides))
@@ -76,7 +76,7 @@ static func mesh_of(arrays: Array) -> ArrayMesh:
 	return made
 
 ## build()'s surface arrays (Mesh.ARRAY_MAX long), [] where the pieces make no bank: on any thread `land` may be called from
-## (PERF.14: SideDraw.pose_tile() on a worker, its land a GroundHeight.frozen()).
+## (PERF.14: a worker, its land a GroundHeight.frozen()).
 static func arrays_of(centres: PackedVector3Array, widths: PackedFloat32Array, heights: PackedFloat32Array, tints: PackedColorArray,
 		window: Rect2, world: Vector2, land: Callable, sides: PackedInt32Array = PackedInt32Array()) -> Array:
 	if centres.is_empty():

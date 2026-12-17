@@ -218,9 +218,11 @@ func shells() -> TileStore:
 	return _shells if _shells != null else TileStore.new()
 
 func shell_wall(at: int) -> bool:
-	if (_role_flags[data[at * RECORD + 1] & ROLE_MASK] & KIT) == 0 or _shells == null or _shells.owned.is_empty():
+	return shell_wall_of(data.decode_u32(at * RECORD + 17), data[at * RECORD + 1] & ROLE_MASK)
+
+func shell_wall_of(edge: int, role: int) -> bool:
+	if role < 0 or (_role_flags[role] & KIT) == 0 or _shells == null or _shells.owned.is_empty():
 		return false
-	var edge: int = data.decode_u32(at * RECORD + 17)
 	return (room_a[edge].is_empty() or _shells.owns(room_a[edge])) and (room_b[edge].is_empty() or _shells.owns(room_b[edge]))
 
 func shell_gap(edge: int, frame: int = -1) -> bool:

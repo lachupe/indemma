@@ -90,6 +90,12 @@ unchanged replay 0 tiles, 0.6 s, file not rewritten. Rows against SideDraw (Godo
 Step B (WIP, session 1): `src/runtime/world/side_chunks.gd` reads `side_chunks.bin` (index and tile blobs); on the scratch file every
 tile decodes whole and the totals equal the bake's own decoder (6,475 tiles, 565,001 rows, 1,277 banks, 114,115 kit groups, 25,726 lines;
 270 ms single thread). `tests/side_chunks_read_smoke.gd` guards it. Design and the call-site list: `<storage>/world-chunks-1217/stepb-notes.md`.
-Next action: fresh worker B continues: Loading fill (decode, learn facts, pose off the main thread), RS ring, per-tile masks, delete
-SideDraw's posing and tile jobs, warm-up kinds, smokes onto chunk data, facts draw check, pictures and timings, then the one --landing gate.
-Blockers / unverified: none; nothing of B is drawn yet. NEEDS BAKE (8c/8ce).
+Step B (WIP, session 2): `SideFill` (`src/runtime/world/side_fill.gd`) poses every tile on WorkerThreadPool at Loading, nearest the
+login room first (decode and name, learn facts on the main thread, pose with the dial and variant pick at runtime); scratch file 6,475
+tiles in 3.4 s. `SideDraw` keeps only the ring (uploads charged by bytes, about 1 MB a frame, released past reach plus a margin), per
+tile edge masks (zeroed rows, bank visibility, kit rebuild only for changed edges; a secret find touches no posed data) and the
+model helpers; its posing, tile jobs and rebuild-on-find are gone. Nodes (MultiMeshInstance3D per part, MeshInstance3D per bank), not
+RenderingServer instances: DrawReach and FarField work on nodes. `tests/side_fill_smoke.gd` guards fill, parts and remask.
+Next action: port the tests that called the deleted API (list in `<storage>/world-chunks-1217/stepb-notes.md`), `warm_drawn()` after
+PERF.126 part 2 lands, facts draw check, pictures and timings, then the one --landing gate.
+Blockers / unverified: in-game drawing, pictures, memory and frame timings unmeasured; old smokes fail to compile until ported. NEEDS BAKE (8c/8ce).
