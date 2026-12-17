@@ -28,6 +28,7 @@ class Builder:
 var leg_label: String = ""
 var shots: String = ""
 var compress_all: bool = false
+var merge_unique: bool = false
 var chunks: Dictionary[Vector3i, WorldChunk] = {}
 var records: Array[Record] = []
 var flattened: Array[GeometryInstance3D] = []
@@ -50,11 +51,13 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 	leg_label = "%s-%s" % [label, leg["name"]]
 	shots = HeadlessWorld.argument("shots", "")
 	compress_all = HeadlessWorld.argument("compress", "same") == "all"
+	merge_unique = HeadlessWorld.argument("merge", "single") == "unique"
 	await _probe()
 
 func _probe() -> void:
 	scenario = app.window.get_world_3d().scenario
 	report["leg"] = leg_label
+	report["merge_unique"] = merge_unique
 	report["render_thread"] = OS.get_cmdline_args().has("separate")
 	report["window_rooms"] = app.window.drawn_views().size()
 	var ids: Array = app.window.drawn_views().keys()
@@ -202,8 +205,10 @@ func _flatten() -> void:
 		else:
 			var instance := record.node as MeshInstance3D
 			var single: bool = int(uses[instance.mesh.get_instance_id()]) == 1 and instance.mesh.resource_path.is_empty()
-			if single or not _placeable(instance):
+			if (single or not _placeable(instance)) and merge_unique:
 				_add_merged(record)
+			elif single or not _placeable(instance):
+				_add_single(record)
 			else:
 				_add_placed(record)
 		flattened.append(record.node)
@@ -386,7 +391,7 @@ func _add_fill(record: Record) -> void:
 		_add_multimesh(record)
 		return
 	var chunk: WorldChunk = _chunk(node.global_position, record.storey)
-	var fill := WorldChunk.Fill.new()
+	var fill := WorldChunk.Single.new()
 	fill.look = _look(node, node.material_override)
 	fill.mesh = node.mesh
 	fill.at = Transform3D(Basis.IDENTITY, -chunk.origin) * node.global_transform
@@ -394,7 +399,18 @@ func _add_fill(record: Record) -> void:
 	fill.shown = str(node.get_parent().name) if node.get_parent() != record.way else str(node.name)
 	for surface: int in node.get_surface_override_material_count():
 		fill.surface_materials.append(node.get_surface_override_material(surface))
-	chunk.fills.append(fill)
+	chunk.singles.append(fill)
+
+func _add_single(record: Record) -> void:
+	var node := record.node as MeshInstance3D
+	var chunk: WorldChunk = _chunk(node.global_position, record.storey)
+	var single := WorldChunk.Single.new()
+	single.look = _look(node, node.material_override)
+	single.mesh = node.mesh
+	single.at = Transform3D(Basis.IDENTITY, -chunk.origin) * node.global_transform
+	for surface: int in node.get_surface_override_material_count():
+		single.surface_materials.append(node.get_surface_override_material(surface))
+	chunk.singles.append(single)
 
 func _add_merged(record: Record) -> void:
 	var node := record.node as MeshInstance3D
@@ -582,14 +598,14 @@ func _chunk_census() -> void:
 		merged += chunk.merged.size()
 		placed += chunk.placed.size()
 		instances += chunk.instances()
-		fills += chunk.fills.size()
+		fills += chunk.singles.size()
 	var total: float = 0.0
 	for value: float in rams:
 		total += value
 	report["census"] = {"chunks": chunks.size(), "rooms": rooms_in.size(), "nodes_flattened": flattened.size(), "storeys": storeys,
 		"ram_kb_total": snappedf(total, 1.0), "ram_kb_mean": snappedf(total / maxf(1.0, chunks.size()), 0.1),
 		"ram_kb_p50": _pick(rams, 0.5), "ram_kb_worst": _pick(rams, 1.0), "draw_items_mean": snappedf(_sum(items) / maxf(1.0, chunks.size()), 0.1),
-		"draw_items_worst": _pick(items, 1.0), "merged_looks": merged, "placed_groups": placed, "instances": instances, "fills": fills,
+		"draw_items_worst": _pick(items, 1.0), "merged_looks": merged, "placed_groups": placed, "instances": instances, "singles": fills,
 		"ranged_groups": ranged_groups, "ranged_instances": ranged_instances}
 	print("WCCENSUS %s %s" % [leg_label, JSON.stringify(report["census"])])
 
@@ -681,7 +697,9 @@ func _fill_census() -> Dictionary:
 				if way.is_found():
 					secret_found += 1
 	for chunk: WorldChunk in chunks.values():
-		for fill: WorldChunk.Fill in chunk.fills:
+		for fill: WorldChunk.Single in chunk.singles:
+			if fill.way.is_empty():
+				continue
 			shown[fill.shown] = int(shown.get(fill.shown, 0)) + 1
 			var id: int = fill.mesh.get_instance_id()
 			if not meshes.has(id):
@@ -696,7 +714,9 @@ func _fill_census() -> Dictionary:
 func _sum_fills() -> int:
 	var total: int = 0
 	for chunk: WorldChunk in chunks.values():
-		total += chunk.fills.size()
+		for fill: WorldChunk.Single in chunk.singles:
+			if not fill.way.is_empty():
+				total += 1
 	return total
 
 static func _mesh_bytes(mesh: Mesh) -> int:
@@ -904,13 +924,13 @@ static func _copy(chunk: WorldChunk, key: Vector3i) -> WorldChunk:
 		placed.buffer = part.buffer
 		placed.aabb = part.aabb
 		copy.placed.append(placed)
-	for fill: WorldChunk.Fill in chunk.fills:
-		var copied := WorldChunk.Fill.new()
+	for fill: WorldChunk.Single in chunk.singles:
+		var copied := WorldChunk.Single.new()
 		copied.look = fill.look
 		copied.mesh = fill.mesh
 		copied.at = fill.at
 		copied.surface_materials = fill.surface_materials
-		copy.fills.append(copied)
+		copy.singles.append(copied)
 	return copy
 
 func _cpu_copy() -> Dictionary:

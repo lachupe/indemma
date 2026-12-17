@@ -48,7 +48,7 @@ class Placed:
 	func stride() -> int:
 		return 12 + (4 if colors else 0) + (4 if custom else 0)
 
-class Fill:
+class Single:
 	extends RefCounted
 	var look: Look
 	var mesh: Mesh
@@ -72,7 +72,7 @@ var key := Vector3i.ZERO
 var origin := Vector3.ZERO
 var merged: Array[Merged] = []
 var placed: Array[Placed] = []
-var fills: Array[Fill] = []
+var singles: Array[Single] = []
 var openings: Array[Opening] = []
 var rooms: Dictionary[String, bool] = {}
 var _uploaded: bool = false
@@ -114,12 +114,12 @@ func upload(scenario: RID) -> void:
 		RenderingServer.multimesh_set_buffer(part.multimesh, part.buffer)
 		part.instance = RenderingServer.instance_create2(part.multimesh, scenario)
 		_dress(part.instance, part.look, at)
-	for fill: Fill in fills:
-		fill.instance = RenderingServer.instance_create2(fill.mesh.get_rid(), scenario)
-		_dress(fill.instance, fill.look, at * fill.at)
-		for index: int in range(fill.surface_materials.size()):
-			if fill.surface_materials[index] != null:
-				RenderingServer.instance_set_surface_override_material(fill.instance, index, fill.surface_materials[index].get_rid())
+	for single: Single in singles:
+		single.instance = RenderingServer.instance_create2(single.mesh.get_rid(), scenario)
+		_dress(single.instance, single.look, at * single.at)
+		for index: int in range(single.surface_materials.size()):
+			if single.surface_materials[index] != null:
+				RenderingServer.instance_set_surface_override_material(single.instance, index, single.surface_materials[index].get_rid())
 	_uploaded = true
 
 func release() -> void:
@@ -135,9 +135,9 @@ func release() -> void:
 		RenderingServer.free_rid(part.multimesh)
 		part.instance = RID()
 		part.multimesh = RID()
-	for fill: Fill in fills:
-		RenderingServer.free_rid(fill.instance)
-		fill.instance = RID()
+	for single: Single in singles:
+		RenderingServer.free_rid(single.instance)
+		single.instance = RID()
 	_uploaded = false
 
 func set_shown(shown: bool) -> void:
@@ -147,9 +147,9 @@ func set_shown(shown: bool) -> void:
 	for part: Placed in placed:
 		if part.instance.is_valid():
 			RenderingServer.instance_set_visible(part.instance, shown)
-	for fill: Fill in fills:
-		if fill.instance.is_valid():
-			RenderingServer.instance_set_visible(fill.instance, shown)
+	for single: Single in singles:
+		if single.instance.is_valid():
+			RenderingServer.instance_set_visible(single.instance, shown)
 
 func ram_bytes() -> int:
 	var total: int = 0
@@ -164,7 +164,7 @@ func ram_bytes() -> int:
 	return total
 
 func draw_items() -> int:
-	var total: int = placed.size() + fills.size()
+	var total: int = placed.size() + singles.size()
 	for part: Merged in merged:
 		total += part.surfaces.size()
 	return total
