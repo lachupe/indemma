@@ -104,6 +104,31 @@ class StandBack(unittest.TestCase):
         self.assertEqual(surface, self.surface)
 
 
+class CaveMouthOnTheCoast(unittest.TestCase):
+    def test_a_places_room_of_water_before_a_mouth_keeps_its_water(self):
+        """A cave mouth on a room of water's side, the room before it a place's (left out of the land) room of water, a dry room of the
+        world beside that: the dry room's shore never takes the place's water, so the mouth stage still finds the water before the side
+        and draws its rock at the water (bake1217z: 104383:south|104402:north, rock_face, no seat after the stand-back). A place's dry
+        room stands nothing back."""
+        rooms, masks, surface, laid = made_up()
+        rooms["mouth"] = room(2, 12, "WATER")
+        rooms["cove"] = room(2, 11, "WATER")
+        rooms["shore"] = room(2, 10)
+        rooms["placed"] = room(3, 4)
+        for i, j in texels_of(rooms["shore"]):
+            surface[j * SIZE[0] + i] = laid[j * SIZE[0] + i] = 0.4
+        before = np.array(masks[2])
+        report = land_blend.stand_back(rooms, {"cove", "placed"}, {"bridge"}, BOX, TEXELS, masks, surface, laid)
+        after, sea = np.array(masks[2]), sea_of(masks)
+        for i, j in texels_of(rooms["cove"]) + texels_of(rooms["mouth"]):
+            self.assertEqual(after[j, i], before[j, i])
+            self.assertTrue(sea[j, i])
+        self.assertFalse(any(sea[j, i] for i, j in texels_of(rooms["shore"])))
+        for i, j in texels_of(rooms["placed"]):
+            self.assertEqual(after[j, i], before[j, i])
+        self.assertEqual(report["rooms"], 17)
+
+
 class DryPlates(unittest.TestCase):
     def test_a_dry_plate_in_the_sea_is_a_fault_and_water_deck_bridge_are_not(self):
         rooms, masks, _surface, _laid = made_up()
