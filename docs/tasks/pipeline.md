@@ -9,6 +9,7 @@ Counts: fixing 0, gate 6, package 2, baking 0, shots 13, live 30, user 110 (161 
 Counts: fixing 0, gate 5, package 0, baking 0, shots 13, live 31, user 110 (159 in flight).
 Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 108 (169 in flight).
 Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 99 (160 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 98 (159 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -96,6 +97,7 @@ none
 ## user (101) — waiting for the user's own check
 ## user (108) — waiting for the user's own check
 ## user (99) — waiting for the user's own check
+## user (98) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -190,3 +192,4 @@ none
 - [MAPEDIT.1181](../../docs/tasks/backlog/mapedits/MAPEDIT.1181.md) the stone is too small to cover the whole hole leading down (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1267](../../docs/tasks/backlog/mapedits/MAPEDIT.1267.md) this is not a chrone, this is a chair! (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1301](../../docs/tasks/backlog/mapedits/MAPEDIT.1301.md) we need a stone house model, smaller one, placed closer to the room b… (needs-verification, P2) — no branch — no note
+- [MAPEDIT.1302](../../docs/tasks/backlog/mapedits/MAPEDIT.1302.md) the fireplace to the north is BROKEN. we need a proper model and no f… (needs-verification, P2) — no branch — no note

@@ -93,3 +93,4 @@ Accounting: 3491 records; blocked=2; done=2105; needs-review=3; needs-verificati
 Accounting: 3499 records; blocked=2; done=2107; needs-review=3; needs-verification=176; open=948; parked=19; superseded=244.
 Accounting: 3499 records; blocked=2; done=2117; needs-review=3; needs-verification=165; open=948; parked=19; superseded=245.
 Accounting: 3499 records; blocked=2; done=2122; needs-review=3; needs-verification=161; open=947; parked=19; superseded=245.
+Accounting: 3499 records; blocked=2; done=2125; needs-review=3; needs-verification=158; open=947; parked=19; superseded=245.
