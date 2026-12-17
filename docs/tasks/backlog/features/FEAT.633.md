@@ -89,6 +89,27 @@ the floor leaving room and the roof never lifted (FIX.1192, FIX.1194), Freeboote
 kit house in the pilot (FIX.380, FIX.1174); a rule for a decorative upper storey over a real room above; ledges out of scope.
 The block lab (stages 0-3) touches no map and can start.
 
+## User direction, 2026-12-17 (lab review)
+
+The user, on the first lab pictures:
+
+> Have you testet scaling, miniatures, squeezed in houses, storey working for walking, up/down connections (trapdoors stairs, ladders etc)
+> I also do not see the stone basement of different height - like 1/3 storey, full storey stone walls.
+>
+> Roofs look a bit too modern, shall the angle be more medieval?
+>
+> Dwarven halls - ceilings, high halls, big wide halls
+> Halls with different types of columns, holding the ceiling.
+> Colimns looking like stone trees, in moria.
+
+Lab slices that answer it, in order (mume-b3): (1) ups and downs: straight and turning stairs, ladders, trapdoors and cellar
+stairs with their floor openings, and a walking check that every room is reached through doors and stairs with headroom;
+(2) stone bases of none, plinth, a third of a storey and a full storey under timber or plaster, and half-sunk stone cellars;
+(3) the kit's own roof pitch at 50 degrees (was 27.7, from the game's storey rise), checked against upper-storey headroom;
+(4) dwarven halls one to three storeys high, a 4x3-cell wide hall, column kinds (square pier, round, fluted, stone tree with
+root flare and branching capital that carries the vault ribs), each checked for clear ways between columns. Then one picture
+page of all of it, with the miniatures and squeezed houses.
+
 ## Handoff
 
 ### Slice 1 — stage 0 baseline (2026-12-16, branch feat/633-block-lab)
