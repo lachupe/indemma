@@ -851,7 +851,8 @@ def reach_of(rec, key, f):
     if file.startswith(LOOK):
         return [round(LOOK_WALL_DEPTH / 2.0 * scale, 3)] * 2
     lo, hi = box(file)
-    sides = [max(0.0, -lo[2]) * scale, max(0.0, hi[2]) * scale]
+    shift = doorway_fit(file)[1]
+    sides = [max(0.0, -lo[2] * scale - shift), max(0.0, hi[2] * scale + shift)]
     return [round(x, 3) for x in (sides if chosen_face(rec) == f else sides[::-1])]
 
 
@@ -900,7 +901,8 @@ def way_piece(P, g, rec, ground, looks, face_yaw):
     k = 0 if chosen_face(rec) == "a" else 1
     lows = ground_sides(g, ground, g.L / 2.0, width / 2.0)
     raised = way["piece"] == "gate" and rec.get("door") and lows[k] > lows[2] + TIER_SINK
-    return piece(P, g, name, WAY_ROLES[way["piece"]], g.L / 2.0, 0.0, width, height, face_yaw + k * math.pi, looks[k], 1,
+    shift = doorway_fit(name[4:].partition(":")[0])[1]
+    return piece(P, g, name, WAY_ROLES[way["piece"]], g.L / 2.0, shift if k == 0 else -shift, width, height, face_yaw + k * math.pi, looks[k], 1,
                  lows[k] - TIER_SINK if raised else lows[2], raised)
 
 
@@ -997,16 +999,24 @@ def own_of(file):
     return None
 
 
-def doorway_depth(file):
-    """The scale across the side of doorway piece `file` (FIX.94): at its own depth where it fits, else squeezed so that it reaches no further from
-    the side's line than a face of its kit's wall (its folder's `wall`, else the cave kits' template wall, at FACE_DEPTH): a gate 1.4 deep in a
-    wall 1.0 deep stood 0.2 proud of both faces, its end caps crossing the half walls beside it."""
+def doorway_fit(file):
+    """(scale, shift) across the side of doorway piece `file` (FIX.94), the one owner of how the laid piece stands in depth: (1.0, 0.0) where its
+    model's box already lies within its kit wall's span (its folder's `wall`, else the cave kits' template wall: FACE_DEPTH of the wall's depth
+    each side of the line), else its box's middle moved onto the side's line (`shift`, along the model's own z after the scale) and squeezed to
+    the wall's whole depth only where it is still deeper: the elven gate (1.4 deep) stood 0.2 proud of its 1.0 wall, its end caps crossing the
+    half walls; the troll gate (wholly on one side) and the dwarven ruined gate are fitted by their whole span, never crushed by their larger
+    reach. A look's gate keeps 1.0, none."""
+    if file.startswith(LOOK):
+        return 1.0, 0.0
     folder = file.rsplit("/", 1)[0]
     wall = folder + ("/wall" if os.path.exists(os.path.join(HERE, "assets", folder, "wall.glb")) else "/" + WALL)
-    lo, hi = box(file)
+    lo, hi = (c[2] for c in box(file))
     wall_lo, wall_hi = box(wall)
-    reach = max(-lo[2], hi[2], 0.01)
-    return round(min(1.0, FACE_DEPTH * (wall_hi[2] - wall_lo[2]) / reach), 4)
+    half = FACE_DEPTH * (wall_hi[2] - wall_lo[2])
+    if -lo <= half + 1e-6 and hi <= half + 1e-6:
+        return 1.0, 0.0
+    scale = round(min(1.0, 2.0 * half / max(hi - lo, 0.01)), 4)
+    return scale, round(-(lo + hi) / 2.0 * scale, 4) + 0.0
 
 
 def table(kit_meshes):
@@ -1037,7 +1047,7 @@ def table(kit_meshes):
             continue
         width, height = bounds(file)[:2]
         across = 0.0 if file.endswith("/" + SPUR) or file.endswith("/corner") or "/corner-" in file else FACE_DEPTH
-        across = doorway_depth(file) if file.rsplit("/", 1)[1].startswith("gate") and not file.startswith(LOOK) else across
+        across = doorway_fit(file)[0] if file.rsplit("/", 1)[1].startswith("gate") else across
         across = 1.0 if whole_file(file) else across
         facts = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": width, "height": height, "depth": across, "mirror": mirror == "m"}
         if file.startswith(LOOK):

@@ -88,3 +88,18 @@ Fix: one rule at the owner, side_kits.doorway_depth(): a doorway piece keeps its
 squeezed to reach no further from the side's line than a face of its kit's wall (its folder's wall, else the cave kits'
 template wall). Facts row side.doorway_depth; tests/test_side_kits.py DoorwayDepth (synthetic boxes, and every shipped
 kit's doorway model). Needs the side stage's bake; then a close look at 1607's east gate jambs.
+
+### Slice 2 2026-12-17 (review HOLD answered; FIX.1199 merged in)
+
+The review held the squeeze by the larger reach: it crushed off-centre models (troll gate z -2.76..0 went to depth 0.140 and
+stood wholly on one face, 0..0.39 local, a notch on the other; dwarven gate-ruined z -0.70..1.99 went to 0.251, reaching
+0.18 and 0.50), and the look gates dropped from 1.0 to 0.5. Now side_kits.doorway_fit() owns how the laid doorway piece
+stands in depth: (1.0, 0.0) where its box already lies within its wall's span (FACE_DEPTH of the wall's depth each side of
+the line); else its box's middle is moved onto the line (shift, laid as the piece's v in way_piece(): the record's x, y the
+game already draws) and it is squeezed to the wall's whole depth only where still deeper. Troll gate: depth 0.2806, shift
+0.387, laid -0.387..0.387 (its wall is 0.774 deep); gate-ruined: 0.3717, shift -0.240, laid -0.5..0.5; elven 0.7143 as
+before; look gates 1.0 as on main. side_kits.reach_of() (fact doorway.reach, FIX.1199) reads the shift, so a hidden door's
+cover follows the moved gate. Tests: DoorwayDepth (made-up boxes, every kit's gate model, the laid piece's pose on either
+face), test_face_cover reach cases for the troll gate and gate-ruined. Open beside it (ADR 0403's follow-up, not this
+ticket): the wall beside a doorway is its owner's half plus a 0.15 lining, so the gate still stands past the lining face.
+Needs the side stage's bake; then a close look at 1607's east gate jambs.

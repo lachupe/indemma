@@ -2368,10 +2368,10 @@
   },
   {
    "id": "doorway.reach",
-   "sees": "how far the doorway piece the side stage laid in a kit way stands into each face's room (its near and far depth from the side line, after any squeeze of a piece deeper than its kit's wall): how deep an unfound secret's kit cover may stand, so that it never stands out of the doorway into a room",
+   "sees": "how far the doorway piece the side stage laid in a kit way stands into each face's room (its near and far depth from the side line, after side_kits.doorway_fit()'s shift onto the line and squeeze of a piece deeper than its kit's wall (fact side.doorway_depth)): how deep an unfound secret's kit cover may stand, so that it never stands out of the doorway into a room",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_kits.py:reach_of",
-   "record": "data/world/ways.json.gz#sides (faces.*.cover.reach [near, far] of a kit cover, written by bake/side_pieces/side_pieces.py:cover_of from the laid piece's model box and its header depth scale, side_kits.table(); the window's half depth where no doorway piece is laid)",
+   "record": "data/world/ways.json.gz#sides (faces.*.cover.reach [near, far] of a kit cover, written by bake/side_pieces/side_pieces.py:cover_of from the laid piece's model box, its header depth scale (side_kits.table()) and its shift (side_kits.doorway_fit()); the window's half depth where no doorway piece is laid)",
    "readers": [
     "bake/ways/way_records.py:set_walls",
     "src/runtime/rooms/way_object.gd"
@@ -9104,19 +9104,21 @@
   },
   {
    "id": "side.doorway_depth",
-   "sees": "how deep a kit doorway's piece (a gate, an open archway, a rock mouth) stands across its side: at its own depth where it fits, else squeezed to reach no further from the side's line than a face of its kit's wall. FIX.94: the elven gate (1.4 deep) stood 0.2 proud of the 1.0 wall at Inside the Grey Havens 1607, its jambs crossing the half walls",
+   "sees": "how deep a kit doorway's piece (a gate, an open archway, a rock mouth) stands across its side and where: as modelled where its model's box lies within its kit wall's span (FACE_DEPTH of the wall's depth each side of the line), else its box's middle moved onto the side's line and squeezed to the wall's whole depth only where it is still deeper (an off-centre model fitted by its whole span, never crushed by its larger reach); a look's built gate keeps depth 1.0. FIX.94: the elven gate (1.4 deep) stood 0.2 proud of the 1.0 wall at Inside the Grey Havens 1607, its jambs crossing the half walls; the troll gate (wholly on one side) and the dwarven ruined gate stand centred on the line",
    "stage": "bake: side pieces",
-   "owner": "bake/side_pieces/side_kits.py:doorway_depth",
-   "record": "data/world/side_pieces.bin (header kits meshes, depth)",
+   "owner": "bake/side_pieces/side_kits.py:doorway_fit",
+   "record": "data/world/side_pieces.bin (header kits meshes, depth: the scale; the kit_door/kit_mouth piece's x, y: the shift, laid by side_kits.way_piece())",
    "readers": [
-    "bake/side_pieces/kit_batches.py"
+    "bake/side_pieces/kit_batches.py",
+    "bake/side_pieces/side_kits.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_side_kits.py"
+    "tests/test_side_kits.py",
+    "tests/test_face_cover.py"
    ],
-   "drawn_check": "tests/test_side_kits.py DoorwayDepth.test_every_kit_doorway_piece_stands_within_its_wall (every kit's doorway model, measured from its .glb, as table() lays it)",
+   "drawn_check": "tests/test_side_kits.py DoorwayDepth.test_every_kit_doorway_piece_stands_within_its_wall (every kit's doorway model, measured from its .glb, as table() and doorway_fit() lay it) and test_the_laid_piece_stands_on_the_line_on_either_face (the laid piece's pose)",
    "ticket": "FIX.94",
    "state": "settled"
   },

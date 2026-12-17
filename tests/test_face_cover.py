@@ -39,18 +39,29 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
                          {"of": "kit", "family": "worked", "kit": "dwarven", "reach": [round(way_records.depth_of("kit", "worked") / 2.0, 3)] * 2})
 
     def test_a_kit_cover_reaches_as_far_as_the_laid_doorway_piece_on_its_own_side(self):
-        for file in ("wallkits/dwarven/gate", "wallkits/dwarven/gate-ruined", "wallkits/troll/gate"):
+        for file in ("wallkits/dwarven/gate", "wallkits/dwarven/gate-ruined", "wallkits/troll/gate", "wallkits/mannish/gate-leaf-iron"):
             name = side_kits.mesh_name(file)
             scale = float(side_kits.table([name])["meshes"][name]["depth"])
-            lo, hi = side_kits.box(file)
+            shift = side_kits.doorway_fit(file)[1]
+            lo, hi = (c[2] * scale + shift for c in side_kits.box(file))
             for chosen in ("a", "b"):
                 rec = dict(KIT_REC, doorway={"file": file}, faces={k: dict(v, cause="cave" if k == chosen else "") for k, v in KIT_REC["faces"].items()})
                 for f in ("a", "b"):
                     got = side_pieces.cover_of(face(), f, "kit", "worked", rec, set(), "1:north|2:south")["reach"]
-                    near, far = (-lo[2], hi[2]) if f == chosen else (hi[2], -lo[2])
+                    near, far = (-lo, hi) if f == chosen else (hi, -lo)
                     self.assertEqual(len(got), 2)
-                    self.assertAlmostEqual(got[0], max(0.0, near) * scale, places=2, msg="%s chosen %s face %s near" % (file, chosen, f))
-                    self.assertAlmostEqual(got[1], max(0.0, far) * scale, places=2, msg="%s chosen %s face %s far" % (file, chosen, f))
+                    self.assertAlmostEqual(got[0], max(0.0, near), places=2, msg="%s chosen %s face %s near" % (file, chosen, f))
+                    self.assertAlmostEqual(got[1], max(0.0, far), places=2, msg="%s chosen %s face %s far" % (file, chosen, f))
+
+    def test_an_off_centre_doorway_piece_moved_onto_the_line_reaches_its_walls_half_each_side(self):
+        for file in ("wallkits/troll/gate", "wallkits/dwarven/gate-ruined"):
+            wall_lo, wall_hi = side_kits.box(file.rsplit("/", 1)[0] + "/wall")
+            half = side_kits.FACE_DEPTH * (wall_hi[2] - wall_lo[2])
+            rec = dict(KIT_REC, doorway={"file": file})
+            for f in ("a", "b"):
+                got = side_pieces.cover_of(face(), f, "kit", "worked", rec, set(), "1:north|2:south")["reach"]
+                self.assertAlmostEqual(got[0], half, places=2, msg="%s face %s" % (file, f))
+                self.assertAlmostEqual(got[1], half, places=2, msg="%s face %s" % (file, f))
 
     def test_a_face_with_no_wall_of_its_own_is_covered_by_the_leaf(self):
         for wall in ("land", "none", "model:space:inn", "course:canopy"):

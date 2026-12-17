@@ -947,36 +947,99 @@ class DrawnLookGate(unittest.TestCase):
 
 
 class DoorwayDepth(unittest.TestCase):
-    """FIX.94: a doorway's piece reaches no further from the side's line than a face of its kit's wall; one that fits keeps its own depth."""
+    """FIX.94: a doorway's piece lies within its kit wall's span (FACE_DEPTH of the wall's depth each side of the line): one that fits stands as
+    modelled; else its box's middle is moved onto the line and squeezed to the wall's whole depth only where it is still deeper, whatever side of
+    the line the model stands on (the troll gate, the dwarven ruined gate: never crushed by their larger reach). A look's gate keeps 1.0."""
 
-    BOXES = {"fix94kit/gate": ([-2.2, 0.0, -0.7], [2.2, 4.4, 0.7]), "fix94kit/template-wall": ([-2.0, 0.0, -1.0], [2.0, 4.15, 0.0]),
-             "fix94thin/gate": ([-2.2, 0.0, -0.3], [2.2, 4.4, 0.3]), "fix94thin/template-wall": ([-2.0, 0.0, -1.0], [2.0, 4.15, 0.0])}
+    WALL_BOX = ([-2.0, 0.0, -1.0], [2.0, 4.15, 0.0])
+    GATES = {"deep": (-0.7, 0.7), "thin": (-0.3, 0.3), "aside": (-0.4, 0.1), "offset": (-0.9, 0.0), "one_sided": (-2.76, 0.0),
+             "spilt": (-0.7, 1.99)}
 
-    def scale(self, file):
-        with mock.patch.object(sk, "box", side_effect=lambda f: self.BOXES[f]), mock.patch.object(sk, "bounds", return_value=(4.4, 4.4, 0.0, 0.0)):
-            return sk.table(["kit:" + file])["meshes"]["kit:" + file]["depth"]
+    def made_box(self, f):
+        if f.endswith("/" + sk.WALL):
+            return self.WALL_BOX
+        lo, hi = self.GATES[f.split("/")[0][len("fix94"):]]
+        return [-2.2, 0.0, lo], [2.2, 4.4, hi]
 
-    def wall_face(self, folder):
-        lo, hi = self.BOXES[folder + "/template-wall"]
-        return sk.FACE_DEPTH * (hi[2] - lo[2])
+    def made(self, kind):
+        file = "fix94%s/gate" % kind
+        with mock.patch.object(sk, "box", side_effect=self.made_box), mock.patch.object(sk, "bounds", return_value=(4.4, 4.4, 0.0, 0.0)):
+            return self.laid(file, *self.GATES[kind])
 
-    def test_a_gate_deeper_than_its_wall_stands_no_prouder_than_the_wall(self):
-        lo, hi = self.BOXES["fix94kit/gate"]
-        self.assertLessEqual(max(-lo[2], hi[2]) * self.scale("fix94kit/gate"), self.wall_face("fix94kit") + 1e-3)
+    @staticmethod
+    def laid(file, lo, hi):
+        scale = sk.table(["kit:" + file])["meshes"]["kit:" + file]["depth"]
+        shift = sk.doorway_fit(file)[1]
+        return scale, shift, (lo * scale + shift, hi * scale + shift)
 
-    def test_a_gate_within_its_wall_keeps_its_own_depth(self):
-        self.assertEqual(self.scale("fix94thin/gate"), 1.0)
+    def half(self):
+        return sk.FACE_DEPTH * (self.WALL_BOX[1][2] - self.WALL_BOX[0][2])
+
+    def assert_within(self, span, half, msg=""):
+        self.assertGreaterEqual(span[0], -half - 1e-3, msg)
+        self.assertLessEqual(span[1], half + 1e-3, msg)
+
+    def test_a_gate_deeper_than_its_wall_is_squeezed_to_the_walls_depth(self):
+        scale, shift, span = self.made("deep")
+        self.assert_within(span, self.half())
+        self.assertAlmostEqual(span[1] - span[0], 2.0 * self.half(), places=3)
+        self.assertEqual(shift, 0.0)
+
+    def test_a_gate_within_its_wall_is_unchanged(self):
+        for kind in ("thin", "aside"):
+            self.assertEqual(self.made(kind)[:2], (1.0, 0.0), kind)
+
+    def test_an_off_centre_gate_as_deep_as_its_wall_is_moved_onto_the_line_not_squeezed(self):
+        scale, shift, span = self.made("offset")
+        self.assertEqual(scale, 1.0)
+        self.assertAlmostEqual(span[0], -span[1], places=3)
+        self.assert_within(span, self.half())
+
+    def test_an_off_centre_deep_gate_fills_the_walls_whole_depth_on_the_line(self):
+        for kind in ("one_sided", "spilt"):
+            lo, hi = self.GATES[kind]
+            scale, shift, span = self.made(kind)
+            self.assert_within(span, self.half(), kind)
+            self.assertAlmostEqual(span[0], -self.half(), places=3, msg=kind)
+            self.assertAlmostEqual(span[1], self.half(), places=3, msg=kind)
+            self.assertGreater(scale, self.half() / max(-lo, hi), kind)
+
+    def test_a_look_gate_keeps_its_depth(self):
+        self.assertEqual(sk.table(["kit:look/earth/gate"])["meshes"]["kit:look/earth/gate"]["depth"], 1.0)
+        self.assertEqual(sk.doorway_fit("look/earth/gate"), (1.0, 0.0))
 
     def test_every_kit_doorway_piece_stands_within_its_wall(self):
         import glob
         files = sorted(os.path.relpath(f, os.path.join(HERE, "assets"))[:-4] for pattern in ("*/gate*.glb", "wallkits/*/gate*.glb")
                        for f in glob.glob(os.path.join(HERE, "assets", pattern)))
-        self.assertTrue(files)
+        self.assertIn("wallkits/troll/gate", files)
+        self.assertIn("wallkits/dwarven/gate-ruined", files)
         for file in files:
             folder = file.rsplit("/", 1)[0]
             wall = folder + ("/wall" if os.path.exists(os.path.join(HERE, "assets", folder, "wall.glb")) else "/" + sk.WALL)
-            lo, hi = sk.box(file)
+            lo, hi = (c[2] for c in sk.box(file))
             wall_lo, wall_hi = sk.box(wall)
-            depth = sk.table(["kit:" + file])["meshes"]["kit:" + file]["depth"]
-            self.assertLessEqual(max(-lo[2], hi[2]) * depth, sk.FACE_DEPTH * (wall_hi[2] - wall_lo[2]) + 1e-3, file)
+            half = sk.FACE_DEPTH * (wall_hi[2] - wall_lo[2])
+            scale, shift, span = self.laid(file, lo, hi)
+            self.assert_within(span, half, file)
+            if -lo <= half and hi <= half:
+                self.assertEqual((scale, shift), (1.0, 0.0), file)
+            else:
+                self.assertAlmostEqual(span[0], -span[1], places=3, msg=file)
 
+    def test_the_laid_piece_stands_on_the_line_on_either_face(self):
+        sk.use({"edges": [], "kit_table": KIT_TABLE})
+        self.addCleanup(sk.use, {"edges": []})
+        file = "wallkits/troll/gate"
+        lo, hi = (c[2] for c in sk.box(file))
+        scale, _, _ = self.laid(file, lo, hi)
+        for chosen in ("a", "b"):
+            with mock.patch.object(sk, "chosen_face", return_value=chosen):
+                _, result = laid(*way_map(file=file), ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+            key = "f:east|h:west"
+            g = result["geos"][key]
+            door = [p for p in result["pieces"][key] if p.role == "kit_door"][0]
+            k = 0 if math.cos(door.yaw - math.atan2(g.nx, -g.ny)) > 0 else 1
+            self.assertEqual(k, "ab".index(chosen))
+            span = sorted(door.v + (1 if k == 0 else -1) * z * scale for z in (lo, hi))
+            self.assertAlmostEqual(span[0], -span[1], places=2, msg=chosen)
