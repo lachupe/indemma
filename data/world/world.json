@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.672,
 		"max": 314.5,
-		"sha256": "86e61bcc2c416fdf0cbfb6d9aa3c5faf99cc11774e3d034a7d339162c494abd3",
-		"bytes": 52352054
+		"sha256": "014740b6700d8b123c26557e3319199015136a7f9b7bfc999131de18fc9eb87b",
+		"bytes": 52352276
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -7775,8 +7775,8 @@
 		],
 		"held": {
 			"doors": 535,
-			"held": 455,
-			"points_moved": 6861,
+			"held": 456,
+			"points_moved": 6878,
 			"most": 45.34
 		}
 	},
@@ -7837,8 +7837,8 @@
 				"height": 488,
 				"per_cell": 2,
 				"format": "RGBA8, deflated: the rooms' terrains as weights, blurred over a cell with a noise warp: R forest, G marsh, B stony (hills half, mountains and rock rooms whole), A brush; grass is what is left",
-				"sha256": "ff00c756464e2d8cfc1c21961dd99d8340d9a75be065bed65b20e27525bca8ae",
-				"bytes": 215031
+				"sha256": "1786a6f7b047492e13dcd83dc900ad5c6376d69e872d5503a87aa86ada75d7f9",
+				"bytes": 215030
 			},
 			"file": "paint.bin",
 			"what": "Both over the cells `cells` [west, south, east, north] (inclusive), rows north to south: the surface's area and 2 cells round it. Snow is the shader's (height, slope, aspect); rock is rock.bin's and the cuts'.",
@@ -7848,8 +7848,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "002a600d3f4a4914f298ee37cdaca59c982858f4e08338c11787837717d2d21e",
-				"bytes": 2737471
+				"sha256": "284e372f1d891312f768a1362dd21fca2450ec3e5bb507a75e55d1fa73d48ac5",
+				"bytes": 2737329
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7857,30 +7857,30 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "252b93579a197e90b3c3e3cd034a4d3665c025452131bc682f1c82bf7b9872d2",
-				"bytes": 4269720
+				"sha256": "78d76fb828d069e3b9b20a7198f23288aa5b6ecdf381009b977ab7a98c4c6bca",
+				"bytes": 4269726
 			},
 			"stats": {
 				"plate_affinity": 0.221,
-				"plate_edges": 356327,
+				"plate_edges": 356296,
 				"path_affinity": 0.679,
-				"path_edges": 420357
+				"path_edges": 420337
 			}
 		},
 		"water": {
 			"file": "water.json",
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
-			"reaches": 3788,
-			"runs_count": 13948,
-			"steps": 1211
+			"reaches": 3777,
+			"runs_count": 14000,
+			"steps": 1207
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"tiles": 891,
 		"plates": 20975,
 		"corridor_count": 32049,
-		"steep_walks": 629,
+		"steep_walks": 628,
 		"cuts_made": {
 			"side": 2121,
 			"portal": 35,
@@ -7889,9 +7889,9 @@
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 35358,
-			"points": 144937,
-			"falls": 130,
+			"runs_count": 35546,
+			"points": 145389,
+			"falls": 131,
 			"codec": "deflate",
 			"readers": [
 				"client",
@@ -8570,11 +8570,11 @@
 					],
 					"sea_texels_before": 0,
 					"to": [
-						61.75,
-						-58.75
+						61.25,
+						-60.25
 					],
 					"way_cells": 1.77,
-					"carved_texels": 15,
+					"carved_texels": 16,
 					"evidence": "MAPEDIT.46 (the user, 2026-10-16: \"104364, 104363, 104361 - they need the same gulf treatement, to get rid of the rocky edge to the west\"; the layout batch of 2026-10-17): the cell holds no room and was land (sand) beside 104361's west side, which opens on the sea"
 				},
 				{
@@ -8584,13 +8584,13 @@
 						60,
 						-60
 					],
-					"sea_texels_before": 0,
+					"sea_texels_before": 1,
 					"to": [
 						59.75,
 						-59.25
 					],
 					"way_cells": 0.79,
-					"carved_texels": 8,
+					"carved_texels": 7,
 					"evidence": "MAPEDIT.46 (the user, 2026-10-16): the same, beside 104362's west side"
 				}
 			]
@@ -21005,10 +21005,10 @@
 				"flow_exits": 701,
 				"tolerance": 0.1,
 				"cells_let_down": {
-					"cells": 65,
-					"over_0.3": 33,
+					"cells": 59,
+					"over_0.3": 29,
 					"over_1": 24,
-					"median": 0.311,
+					"median": 0.3,
 					"max": 7.195
 				},
 				"rising": [
@@ -21123,25 +21123,6 @@
 							[
 								55,
 								-47
-							]
-						]
-					},
-					{
-						"from": "11856",
-						"to": "116451",
-						"names": [
-							"Glanduin Delta",
-							"Marsh"
-						],
-						"by": 0.124,
-						"cells": [
-							[
-								255,
-								-169
-							],
-							[
-								255,
-								-170
 							]
 						]
 					},
@@ -21285,32 +21266,13 @@
 							]
 						},
 						{
-							"from": "11856",
-							"to": "116451",
-							"names": [
-								"Glanduin Delta",
-								"Marsh"
-							],
-							"by": 0.329,
-							"cells": [
-								[
-									255,
-									-169
-								],
-								[
-									255,
-									-170
-								]
-							]
-						},
-						{
 							"from": "11895",
 							"to": "11911",
 							"names": [
 								"The River Hoarwell",
 								"Grassy Riverbank"
 							],
-							"by": 0.257,
+							"by": 0.233,
 							"cells": [
 								[
 									257,
@@ -21323,13 +21285,32 @@
 							]
 						},
 						{
+							"from": "11856",
+							"to": "116451",
+							"names": [
+								"Glanduin Delta",
+								"Marsh"
+							],
+							"by": 0.174,
+							"cells": [
+								[
+									255,
+									-169
+								],
+								[
+									255,
+									-170
+								]
+							]
+						},
+						{
 							"from": "11861",
 							"to": "11862",
 							"names": [
 								"Glanduin Delta",
 								"Marsh"
 							],
-							"by": 0.159,
+							"by": 0.145,
 							"cells": [
 								[
 									254,
@@ -32996,7 +32977,7 @@
 					"weight": 163840,
 					"kernel": "c",
 					"conflicts": [],
-					"moved": 1315,
+					"moved": 1312,
 					"capped": [
 						{
 							"room": "520",
@@ -33371,7 +33352,7 @@
 							"110680",
 							"110692",
 							5.6,
-							6.68
+							6.75
 						],
 						[
 							"110681",
@@ -33381,9 +33362,9 @@
 						]
 					],
 					"held": 439,
-					"moved_over_0.05": 1315,
+					"moved_over_0.05": 1312,
 					"median_move": 0.077,
-					"p90_move": 1.171,
+					"p90_move": 1.157,
 					"max_move": 13.94,
 					"steps_over_their_limit": {
 						"before": 62,
@@ -33394,7 +33375,7 @@
 					"nodes": 6161,
 					"unions": 5,
 					"springs": 9339,
-					"inequalities": 2211,
+					"inequalities": 2205,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -33403,9 +33384,9 @@
 						"u3",
 						"u4"
 					],
-					"moved": 2423,
+					"moved": 2420,
 					"capped": [],
-					"step_limit_inequalities": 1384,
+					"step_limit_inequalities": 1378,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 617,
@@ -33745,7 +33726,7 @@
 					],
 					"sea_cliffs": [],
 					"held": 842,
-					"moved_over_0.05": 2424,
+					"moved_over_0.05": 2421,
 					"median_move": 0.056,
 					"p90_move": 0.698,
 					"max_move": 14.442,
@@ -33758,7 +33739,7 @@
 					"nodes": 6709,
 					"unions": 7,
 					"springs": 10006,
-					"inequalities": 2617,
+					"inequalities": 2611,
 					"sweeps": 7397,
 					"rounds": 6,
 					"weight": 163840,
@@ -33768,7 +33749,7 @@
 						"u5",
 						"u6"
 					],
-					"moved": 2737,
+					"moved": 2731,
 					"capped": [
 						{
 							"room": "4313",
@@ -33781,7 +33762,7 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 1634,
+					"step_limit_inequalities": 1628,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 743,
@@ -34121,9 +34102,9 @@
 					],
 					"sea_cliffs": [],
 					"held": 886,
-					"moved_over_0.05": 2738,
+					"moved_over_0.05": 2732,
 					"median_move": 0.058,
-					"p90_move": 0.687,
+					"p90_move": 0.686,
 					"max_move": 13.139,
 					"steps_over_their_limit": {
 						"before": 156,
@@ -34135,12 +34116,12 @@
 					"unions": 2,
 					"springs": 1167,
 					"inequalities": 428,
-					"sweeps": 4493,
+					"sweeps": 4613,
 					"rounds": 6,
 					"weight": 163840,
 					"kernel": "c",
 					"conflicts": [],
-					"moved": 424,
+					"moved": 421,
 					"capped": [],
 					"step_limit_inequalities": 258,
 					"near_ties": {
@@ -34422,9 +34403,9 @@
 					],
 					"sea_cliffs": [],
 					"held": 88,
-					"moved_over_0.05": 424,
-					"median_move": 0.061,
-					"p90_move": 0.657,
+					"moved_over_0.05": 421,
+					"median_move": 0.059,
+					"p90_move": 0.635,
 					"max_move": 6.706,
 					"steps_over_their_limit": {
 						"before": 14,
@@ -34792,7 +34773,7 @@
 					"nodes": 10998,
 					"unions": 8,
 					"springs": 17591,
-					"inequalities": 5781,
+					"inequalities": 5769,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -34802,7 +34783,7 @@
 						"u5",
 						"u7"
 					],
-					"moved": 5285,
+					"moved": 5279,
 					"capped": [
 						{
 							"room": "7014",
@@ -34870,7 +34851,7 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 4260,
+					"step_limit_inequalities": 4248,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 2226,
@@ -35217,9 +35198,9 @@
 						]
 					],
 					"held": 1394,
-					"moved_over_0.05": 5280,
+					"moved_over_0.05": 5274,
 					"median_move": 0.096,
-					"p90_move": 1.239,
+					"p90_move": 1.23,
 					"max_move": 14.442,
 					"steps_over_their_limit": {
 						"before": 788,
@@ -35230,7 +35211,7 @@
 					"nodes": 10378,
 					"unions": 10,
 					"springs": 16121,
-					"inequalities": 5257,
+					"inequalities": 5245,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -35241,7 +35222,7 @@
 						"u7",
 						"u9"
 					],
-					"moved": 4916,
+					"moved": 4909,
 					"capped": [
 						{
 							"room": "4313",
@@ -35319,7 +35300,7 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 3626,
+					"step_limit_inequalities": 3614,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 1953,
@@ -35666,9 +35647,9 @@
 						]
 					],
 					"held": 1347,
-					"moved_over_0.05": 4914,
+					"moved_over_0.05": 4907,
 					"median_move": 0.09,
-					"p90_move": 0.973,
+					"p90_move": 0.971,
 					"max_move": 15.769,
 					"steps_over_their_limit": {
 						"before": 856,
@@ -35679,7 +35660,7 @@
 					"nodes": 10074,
 					"unions": 2,
 					"springs": 16084,
-					"inequalities": 5589,
+					"inequalities": 5583,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -35687,7 +35668,7 @@
 					"conflicts": [
 						"u0"
 					],
-					"moved": 5294,
+					"moved": 5290,
 					"capped": [
 						{
 							"room": "7014",
@@ -35770,7 +35751,7 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 4112,
+					"step_limit_inequalities": 4106,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 1992,
@@ -36117,9 +36098,9 @@
 						]
 					],
 					"held": 1058,
-					"moved_over_0.05": 5285,
+					"moved_over_0.05": 5281,
 					"median_move": 0.115,
-					"p90_move": 1.501,
+					"p90_move": 1.499,
 					"max_move": 10.2,
 					"steps_over_their_limit": {
 						"before": 838,
@@ -36130,7 +36111,7 @@
 					"nodes": 10424,
 					"unions": 2,
 					"springs": 16421,
-					"inequalities": 5370,
+					"inequalities": 5364,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -36138,7 +36119,7 @@
 					"conflicts": [
 						"u0"
 					],
-					"moved": 5236,
+					"moved": 5232,
 					"capped": [
 						{
 							"room": "7014",
@@ -36226,7 +36207,7 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 3716,
+					"step_limit_inequalities": 3710,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 1842,
@@ -36573,7 +36554,7 @@
 						]
 					],
 					"held": 1110,
-					"moved_over_0.05": 5229,
+					"moved_over_0.05": 5225,
 					"median_move": 0.1,
 					"p90_move": 1.257,
 					"max_move": 15.769,
@@ -234308,6 +234289,11 @@
 			"forest": 289,
 			"water": 11
 		},
+		"coast_stands_back": {
+			"rooms": 84,
+			"texels": 325,
+			"raised": 15
+		},
 		"course_joins": [
 			{
 				"id": "RV.9",
@@ -234373,7 +234359,7 @@
 				"cells": 3.48
 			}
 		],
-		"river_texels_carved": 90354,
+		"river_texels_carved": 90356,
 		"river_sides_let_down": 148006,
 		"hand_rivers": {
 			"courses": [
@@ -238861,7 +238847,7 @@
 		"file": "land_cells.bin",
 		"width": 1322,
 		"height": 622,
-		"sha256": "968a95e5e45b4b50d346165959aef442adbfff8f22afb3a03936974a15336aed",
-		"bytes": 10429
+		"sha256": "dd56fc286692109aa1dfab55ec4f3fdbd8fa902d643994d88c3b83f69b98f08b",
+		"bytes": 10436
 	}
 }

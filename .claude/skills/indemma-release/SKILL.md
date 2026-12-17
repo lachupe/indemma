@@ -1,5 +1,6 @@
 ---
 name: indemma-release
+disable-model-invocation: true
 description: >-
   Ship Indemma to players: choose the main commit, promote it to the release branch with a v tag, build both platforms,
   sign, then publish a base release on GitHub (a major, vX.0.0) or a delta on R2 (an update or bug fix, vX.Y.Z), check

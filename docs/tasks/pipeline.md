@@ -5,6 +5,7 @@
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
 Counts: fixing 0, gate 7, package 0, baking 0, shots 12, live 29, user 110 (158 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 19, live 34, user 110 (170 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -19,6 +20,8 @@ none
 - [PERF.127](../../docs/tasks/backlog/perf/PERF.127.md) A Loading models step at start fills a never-released models cache wi… (open, P1) — fix/loading-next-1217 — no note
 - [FIX.812](../../docs/tasks/backlog/fixes/FIX.812.md) MMapper test TestClient::defaultCharacterEncodingIsUtf8 reads the rea… (open, P2) — fix/812-test-config-1217 — MMapper half a7ca8abe on lachupe fix/812-test-config-1217; land with --mmapper
 - [FIX.843](../../docs/tasks/backlog/fixes/FIX.843.md) A hand side line on a land room's face that a way from a local frame… (open, P2) — fix/843-hand-frame-1216 — no note
+- [FIX.484](../../docs/tasks/backlog/fixes/FIX.484.md) Instance culture mannish picks a town house for mud huts (12864) and… (open, P2) — fix/484-hut-culture-1217@e51bb5e6fe — people fix gated (Refs, needs a bake); the model rule remainder stays open after it lands
+- [FIX.473](../../docs/tasks/backlog/fixes/FIX.473.md) MMapper carries hunger and thirst in the effects list beside MMapper.… (open, P3) — indemma-libs:fix/473-needs-not-affects-1217@5464e68 — libs branch waits for its merge into indemma-libs main; then the client need filter goes
 
 ## package (0) — gated, waiting for the next landing package
 
@@ -28,7 +31,7 @@ none
 
 none
 
-## shots (12) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (19) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1093](../../docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's… (needs-verification, P0) — no branch — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.928](../../docs/tasks/backlog/fixes/FIX.928.md) A door needs both faces (or a one-way's one face): a door flagged on… (needs-verification, P1) — fix/928-door-faces-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
@@ -41,13 +44,22 @@ none
 - [FEAT.634](../../docs/tasks/backlog/features/FEAT.634.md) Scale town paving to people and buildings (needs-verification, P2) — feat/paving-scale-dec15 — Verifier · visual · Street flags look smaller against the same person and buildings, with distinct joints and relief. · capture --queue
 - [FIX.94](../../docs/tasks/backlog/fixes/FIX.94.md) An angular shard at the elven gate's right jamb (needs-verification, P2) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.251](../../docs/tasks/backlog/fixes/FIX.251.md) offline_avatar_smoke aborts the shared runner's Godot at exit (exit 1… (needs-verification, P2) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [FIX.462](../../docs/tasks/backlog/fixes/FIX.462.md) Unheld bridge decks sit almost on the water with no arch (220, 238, 9… (needs-verification, P2) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [FIX.562](../../docs/tasks/backlog/fixes/FIX.562.md) Three elven tower fronts are unlaid: 1647 north, 1732 south, 1838 eas… (needs-verification, P2) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [FIX.605](../../docs/tasks/backlog/fixes/FIX.605.md) Store files differ from asset-provenance.json hashes: 17 installed fi… (needs-verification, P2) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [FIX.673](../../docs/tasks/backlog/fixes/FIX.673.md) Sea texels of the coast classes show as water through dry rooms (1122… (needs-verification, P2) — fix/673-coast-stands-back-1217 — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [FIX.745](../../docs/tasks/backlog/fixes/FIX.745.md) tools/blender/meshy_finish.py defaults to flat shading and 256 px tex… (needs-verification, P2) — fix/FIX.745-finish-defaults-1217 — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [FIX.813](../../docs/tasks/backlog/fixes/FIX.813.md) Platform over the Fiery Pit (752) is not drawn as a platform over lav… (needs-verification, P2) — fix/813-pit-platform-1217 — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (needs-verification, P2) — records/landed-trailers-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [FIX.361](../../docs/tasks/backlog/fixes/FIX.361.md) No test keeps the mapper's social lines in step with data/socials/soc… (needs-verification, P3) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 
-## live (29) — awaiting a scenario, measurement, live check, review or user decision
+## live (34) — awaiting a scenario, measurement, live check, review or user decision
 
 - [FIX.1172](../../docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exteri… (needs-verification, P0) — fix/1172-pony-in-bree — Coordinator · scenario · Walk the five rooms and return at town scale
 - [FIX.1203](../../docs/tasks/backlog/fixes/FIX.1203.md) A window is a finish of the wall it sits in: RoomWindows places windo… (needs-verification, P0) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1203 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FEAT.647](../../docs/tasks/backlog/features/FEAT.647.md) Board job lines say what runs, for which ticket, by whom and how long (needs-verification, P1) — no branch — Coordinator · identify builder with ticket_review.py attribute FEAT.647 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
+- [FEAT.653](../../docs/tasks/backlog/features/FEAT.653.md) Board messages reach one session: unique addressing, owner-only ack,… (needs-verification, P1) — no branch — Coordinator · identify builder with ticket_review.py attribute FEAT.653 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
+- [FEAT.654](../../docs/tasks/backlog/features/FEAT.654.md) Worker profiles and context packs: typed workers start small (needs-verification, P1) — no branch — Coordinator · identify builder with ticket_review.py attribute FEAT.654 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FIX.1003](../../docs/tasks/backlog/fixes/FIX.1003.md) The bake's task cache is keyed by the checkout folder: every new work… (needs-verification, P1) — fix/1003-task-store-1216 — Coordinator · scenario · The branch's own tests and proof named in this record pass on current main
 - [FIX.1174](../../docs/tasks/backlog/fixes/FIX.1174.md) Hide miniature interior walls outside, reveal on entry and hide again… (needs-verification, P1) — fix/1174-miniature-walls — Coordinator · scenario · Interior walls appear on entry and remain available between rooms
 - [FIX.1194](../../docs/tasks/backlog/fixes/FIX.1194.md) A lid sits on its walls at every scale and role (full size, squeezed,… (needs-verification, P1) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1194 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
@@ -55,6 +67,7 @@ none
 - [FIX.1199](../../docs/tasks/backlog/fixes/FIX.1199.md) A hidden door's cover is cut from its own face's wall (course, hedge,… (needs-verification, P1) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1199 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FIX.1207](../../docs/tasks/backlog/fixes/FIX.1207.md) A way whose words name a ladder (or a climb) is drawn as stairs, a sl… (needs-verification, P1) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1207 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FIX.1210](../../docs/tasks/backlog/fixes/FIX.1210.md) The code-ran spool is read while forked workers still write it: a hal… (needs-verification, P1) — fix/1210-spool-race-1217 — Coordinator · test-only proof unavailable, check scope and named tests in Validation
+- [FIX.1223](../../docs/tasks/backlog/fixes/FIX.1223.md) Status board store: a conflicted pull --rebase in append() is left in… (needs-verification, P1) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1223 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [PERF.112](../../docs/tasks/backlog/perf/PERF.112.md) Share frame time fairly between loaded models, rooms and nearby terra… (needs-verification, P1) — records/landed-trailers-1216 — Coordinator · scenario · Quiet catch-up yields immediately to input and combat and restores the regular ceiling as nearby work drains
 - [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (needs-verification, P1) — records/landed-trailers-1216 — Coordinator · scenario · Cold tiles resolve variants on the first worker pass and keep the same transforms on return
 - [PERF.132](../../docs/tasks/backlog/perf/PERF.132.md) Shaders compiled for every graphics feature the player has on, and ag… (needs-verification, P1) — perf/132-let-me-in — Coordinator · scenario · A cold start shows Let me in on the loading panel; pressed, the world opens; switching SSAO on in play shows the compiling note and no long frame; SDFGI says after a restart
@@ -73,7 +86,9 @@ none
 - [FIX.1198](../../docs/tasks/backlog/fixes/FIX.1198.md) Delete RigPool's second read path (load_threaded_request); bodies com… (needs-verification, P2) — fix/loading-next-1217 — Coordinator · identify builder with ticket_review.py attribute FIX.1198 --session=ID · Coordinator · scenario · A tour that meets a made-for and a notable mob reads no body after the Loading step
 - [FIX.1200](../../docs/tasks/backlog/fixes/FIX.1200.md) A pier's way down is the ladder its words name beside the deck, never… (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1200 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FIX.1201](../../docs/tasks/backlog/fixes/FIX.1201.md) Full trees chosen mid-game: the rooms already drawn (and cached) keep… (needs-verification, P2) — fix/1201-tree-kit-1216 — Coordinator · scenario · After switching Trees light to full mid-game the room in view and rooms from the cache draw the full models without restart
+- [FIX.1224](../../docs/tasks/backlog/fixes/FIX.1224.md) test_godot_slot test_stagger fails the landing gate on timing (1.91 s… (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1224 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
+- [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
 ## user (110) — waiting for the user's own check
 
