@@ -1,43 +1,55 @@
 ---
 id: "FIX.673"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "530540787089 2026-12-17"
+stage: "shots"
+branch: "fix/673-coast-stands-back-1217"
+stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.673 — Sea texels of the coast classes show as water through dry rooms (1122 Harlond East Gate, 1365)
 ## Goal and scope
 
-<Observable behavior; owned paths; relevant contract/design links.>
+No texel of the sea inside a dry room of the world: the coast stands back from every dry room with a wandering shore, the water
+kept under decks, bridges and rooms of water ([ADR 0414](../../../adr/0414-the-coast-stands-back-from-every-dry-room-decks-bridges-and-rooms-of-w.md)).
+Owned: bake/land/land_blend.py stand_back(), its call in bake/land/land_stage.py, the release check in bake/verification/checks.py,
+fact row `land.coast_stands_back`.
 
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
-- <Compatibility requirement when relevant.>
+- After the bake, the release verify's `dry_plates_sea` is 0 (82 on the world of 2026-12-17).
+- 1122 Harlond East Gate and 1365 show sand, no water, round the gate model.
+- The Lhun coast strip north of the Grey Havens (1122 north to 221) is a shore along MUME's water rooms, its outline wandering
+  where it meets open sea; the water rooms of the gulf, the shallows and 110637 Broad Pier (a deck) keep their water.
 
 ## Validation
 
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+tests/test_coast_stands_back.py (made-up coast: no sea in a dry rectangle, decks/bridges/water rooms/lakes untouched, the shore off
+the cells' lines, the check finds the faults before and none after). A replay of the rule on the shipped classes (plates as rooms):
+82 rooms, 328 sea texels taken back, `dry_plates_sea` 82 -> 0. Pictures after the coordinator's bake: 1122, 1365, 248, 231 and a
+Lhun coast overview.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+- The user, 2026-12-17: "Coast stands back (Recommended)"; the shader-only option rejected. Added: "But keep in mind the rooms where
+  you can wander. This exceptions at the golf of luhn, about 2 rooms of the actual coast" (ADR 0414 quotes both).
+- Census of the 83 plates (the 82 dry ones and Broad Pier), with words and exits: `<storage>/ticket-analysis-1216/coast-673.md`. The rooms one can be in
+  out in the gulf two rooms off the coast are of water terrain; Broad Pier is a deck: all kept by facts, no room list.
+- 74 dry plates hold lake water (not the sea): left, outside this ticket.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-17
+Commit: fix/673-coast-stands-back-1217
+Implemented: the land-stage rule, the release check (`dry_plates_sea` at 0), the fact row, ADR 0414.
+Validation: see above; gate on the branch head.
+Next action: the coordinator's package bake, then pictures of 1122, 1365, 248, 231 and the Lhun coast.
+Blockers / unverified: the look on the baked world (no bake by workers).
 
 ## Request and captured context
 
@@ -72,3 +84,10 @@ The user chose "Coast stands back (Recommended)". Implement the land-stage rule;
 The user added: "But keep in mind the rooms where you can wander. This exceptions at the golf of luhn, about 2 rooms of the actual coast".
 The rooms one can wander about two rooms out from the true coast of the Gulf of Lhun are exceptions: the coast does not stand back
 for them, and they keep the water MUME describes, decided from the rooms' own terrain or words, never from a list of ids.
+
+## User confirmation 2026-12-17
+
+Shown the census reading (water rooms of the gulf keep their water; the 82 dry trail, field, brush, beach and island rooms get land
+under them), the user asked: "But you do sync with the room descs, right? Not sure redo everything into a shore?". Answered: the rule
+follows each room's own terrain and words; rooms keep their own look, only the sea under them goes, water rooms, the Broad Pier and
+lakes keep their water. The user chose "Go ahead (Recommended)".

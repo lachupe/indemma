@@ -1,5 +1,6 @@
 ---
 name: indemma-gate-and-hand-over
+disable-model-invocation: true
 description: >-
   Finish a Indemma branch as a worker: worktree ready, pick tests, run the one gate, prove nothing moved, commit, push
   and hand the branch to the coordinator. Use before any "PLEASE LAND", when asked to gate, test or hand over a

@@ -50,3 +50,9 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## State note (2026-12-17, old bugs batch 9)
+
+Still present: the 2026-12-15 atlas trial (FEAT.626) shows the specks around Bree with the atlas off too
+(storage/visuals-poc/atlas626/world1/before.png). Next step stays the ticket's: captures with each drawing layer isolated at
+zoom 170 and at the atlas distance, to name the class; a worker without captures cannot.

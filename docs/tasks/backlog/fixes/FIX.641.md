@@ -68,3 +68,13 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: room 5114 and its built neighbours in weathertop-2 from a low side angle with more light: do they stand in rock or as slabs over terraces
 
 Pictures:
+
+## State 2026-12-17 (old-bugs batch 10): the fix is on main, needs the low lit picture
+
+The cause and its fix landed with FIX.640 (done; the 2026-11-25 state above, branch fix/640-shell-surround): in a frame the cave shell
+draws, the frame's land lies only round its rooms under the open sky and a cell past each mouth, the rest is rock
+(bake/side_pieces/frame_land.py shelled()/shell_plane(); bake/cave_shell/rooms.py frame_rooms()). The 2026-12-01 verification was
+UNSURE only because its shots were dark top-down views.
+
+Wanted: today's main, hour 12.0, room 5114 Limestone Cave and its built neighbours in weathertop-2 (5113 and the roofed tombs and
+laboratories round it), a low side view with light: do they stand in rock, with no pale terrace or floating slab under them?
