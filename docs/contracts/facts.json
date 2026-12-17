@@ -1717,7 +1717,7 @@
   },
   {
    "id": "way.lid",
-   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut or hidden (a hidden one's cover until found); over a way model on the land, laid by its whole footprint (Placement.lay_on_land(): leaned to the land, no point of its rim over it; FIX.1092)",
+   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut; a hidden one shows nothing until found (ADR 0327); over a way model on the land, laid by its whole footprint (Placement.lay_on_land(): leaned to the land, no point of its rim over it; FIX.1092)",
    "stage": "6 game",
    "owner": "src/shared/map/way_shape.gd:hatch",
    "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
@@ -1736,13 +1736,25 @@
      ],
      "known": [],
      "removed_by": "FIX.795 round 3 (RoomExits.build_vertical_door()'s default lid place deleted: the lid reads WayShape.hatch() in the way's well)"
+    },
+    {
+     "pattern": "\\bcover_until_found\\(|\\bRoomExits\\.COVER_NODE\\b",
+     "paths": [
+      "src/**/*.gd",
+      "tests/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1192 (ADR 0327: an unfound secret way down shows nothing at its spot in Discovery mode; the slab RoomExits.cover_until_found() laid over its opening deleted, RoomExits.hang_when_found() hangs the lid once found)"
     }
    ],
    "guards": [
-    "tests/way_openings_smoke.gd"
+    "tests/way_openings_smoke.gd",
+    "tests/way_markers_smoke.gd"
    ],
-   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way; a way down's leaf, and a hidden one's cover until found, lie over exactly its opening, and the cover goes at once when found); tests/catacomb_entrance_smoke.gd way_marks() (the lid of a way down on the land)",
-   "ticket": "FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`); step 5 (a way down's lid over its whole opening, RoomExits.cover_until_found() for a hidden one)",
+   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way; a way down's leaf lies over exactly its opening; a hidden one shows nothing until found, then its lid at once); tests/catacomb_entrance_smoke.gd way_marks() (the lid of a way down on the land)",
+   "ticket": "FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`); step 5 (a way down's lid over its whole opening, RoomExits.cover_until_found() for a hidden one); FIX.1192 (no slab over an unfound secret way down)",
    "state": "settled"
   },
   {
@@ -6273,14 +6285,14 @@
   },
   {
    "id": "memory.room_budget",
-   "sees": "how many rooms the game keeps built: the game's share of the RAM less what the rest of the game holds, floored, under the ceiling and the available-memory rules; the ceiling lowered by the Graphics preset's cache_max row (Minimum and Laptop lower, ADR 0316); the game's own swap counts as low water (ADR 0244)",
+   "sees": "how many rooms the game keeps built: the constructed-rooms cache, 4-8 GB sized from the memory free at start (MemoryBudget.caches(), ADR 0404), lowered by a by-hand INDEMMA_ROOM_BUDGET_GB or a preset's cache_max_mb but never under 4 GB by a preset (a lower value is raised and the start line says so), under the available-memory rules; the game's own swap counts as low water (ADR 0244 item 2); the models cache has no size: every model is kept (ADR 0404 as amended)",
    "stage": "game runtime",
    "owner": "src/runtime/world/memory_budget.gd:plan",
    "record": "",
    "readers": [
-    "src/runtime/world/map_window.gd",
     "src/runtime/app/map_explorer.gd",
-    "src/runtime/render/graphics_settings.gd"
+    "src/runtime/render/graphics_settings.gd",
+    "src/runtime/world/map_window.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -6288,8 +6300,45 @@
     "tests/frame_cache_smoke.gd",
     "tests/launcher_graphics_smoke.gd"
    ],
-   "drawn_check": "tests/frame_cache_smoke.gd (for any input the game and its rooms plan past the share only at the floor; own swap over the mark gives low)",
-   "ticket": "PERF.2",
+   "drawn_check": "tests/frame_cache_smoke.gd (the rooms cache between 4 and 8 GB and at most a quarter of what is free; under 14 GB of RAM is under the requirement; the start line names the rooms cache and that every model is kept; own swap over the mark gives low)",
+   "ticket": "PERF.127",
+   "state": "settled"
+  },
+  {
+   "id": "model.preload_list",
+   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, the read order, refreshed by hand with tools/asset_list.py placed), then every model with a stand-in row (data/render/model_stand_ins.json), the room pictures (data/places/room_art.json) and every shipped file under assets/creatures/ and assets/animations/ (texture variants and tiers excluded)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/model_preload.gd:listed",
+   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/places/room_art.json, assets/creatures/, assets/animations/",
+   "readers": [
+    "src/runtime/app/startup_watch.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/kit_load_smoke.gd",
+    "tests/test_asset_list.py"
+   ],
+   "drawn_check": "tests/kit_load_smoke.gd models_listed_and_loaded() (the list holds the placed models first, every stand-in row's model, every shipped body and animation file, and every body made_for, notables, mobs, zone_models and races name; an animated model loads through the Loading step without a hang) and tests/test_asset_list.py Placed (kits first then pieces by rooms)",
+   "ticket": "PERF.127",
+   "state": "settled"
+  },
+  {
+   "id": "model.kept",
+   "sees": "a model of the preload list, once read in the Loading step, stays in memory for the whole session: KitLoad never releases it, so a room never waits for its file again; a read after the step ended is counted (after_ready) and warned of (ADR 0404)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/kit_load.gd:keep",
+   "record": "",
+   "readers": [
+    "src/runtime/render/model_preload.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/kit_load_smoke.gd"
+   ],
+   "drawn_check": "tests/kit_load_smoke.gd kept_models_never_released() (a kept model survives the sweep and release(); the released count names only the model not kept; a replaced window keeps it), reads_after_ready_counted() (a read after the step is counted once a file, a kept one is not) and reads_beside_a_busy_pool() (a model read finishes while every low-priority pool lane is busy, FIX.1196)",
+   "ticket": "PERF.127",
    "state": "settled"
   },
   {

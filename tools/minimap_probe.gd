@@ -37,7 +37,7 @@ func run() -> void:
 	if map_path.is_empty():
 		quit(1)
 		return
-	var room: String = HeadlessWorld.argument("room", "117089")
+	var room: String = HeadlessWorld.argument("room", "mume:5825144")
 	if HeadlessWorld.flag("app"):
 		await boot_app(map_path, room)
 	else:
@@ -127,7 +127,7 @@ func boot_app(map_path: String, room: String) -> void:
 	root.add_child(app)
 	current_scene = app
 	app.readers.use_clock(link.clock)
-	app.initial_reference = "local:" + room
+	app.initial_reference = room
 	await process_frame
 	var started: int = Time.get_ticks_usec()
 	app.startup_watch.begin_load(map_path, OverlaySchema.GAME_OVERLAY)
@@ -175,7 +175,8 @@ func alone(map_path: String, room: String) -> void:
 	watch(minimap)
 	started = Time.get_ticks_usec()
 	minimap.show_map(laid.catalogue, laid.overlay)
-	minimap.centre_on(room, room)
+	var id: String = laid.catalogue.room_of_key(room)
+	minimap.centre_on(id, id)
 	var fill_frames: int = 0
 	while minimap.get("_filling") and fill_frames < 5000:
 		await process_frame

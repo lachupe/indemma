@@ -182,3 +182,7 @@ The fixes in 2e57a46dab..81e36ad199, checked one by one:
 - 5. Pass. Pieces carry their kind as `warm_kind` metadata, and let_in puts `_batch` and `_showing` back into the tail. The test now asserts that `tail_kinds` is at least the number of kinds left.
 - 6. Pass. The check now requires `pending` on Forward+ and the dialog's note.
 Tests run on the merge: shader_warmup_smoke, 95 checks ok; lighting_smoke, 363 checks ok.
+
+### Re-review 2026-12-17 (claude-opus; tip @ c8916d6962): LAND
+
+ARCH.27 fix 81e36ad199..d16ed286a7: `seen` is now an instance var of the FeatureWarm that MapLighting owns. MapLighting creates it at declaration and adds it in `_ready`. ShaderWarmup's `_close` reports its groups through the `features_compiled` Callable (checked with `is_valid`), which `StartupWatch.begin_warmup` sets to `ports.ui.lighting.feature_warm.see`. No static `FeatureWarm.see`/`unseen`/`seen` callers are left in src, tests or tools, and the behaviour is unchanged. The merge of main (d16ed286a7..c8916d6962) touches only unrelated lines of startup_watch.gd (ModelPreload) and graphics_settings_smoke.gd (laptop cache_max), with no conflict in the PERF.132 code. architecture_smoke: 46 checks ok on the merged tree.

@@ -723,7 +723,7 @@ func contact_profile(environment: Environment) -> Vector4:
 	return Vector4(environment.ssao_radius, environment.ssao_intensity, environment.ssao_power, environment.ssao_light_affect)
 
 func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	FeatureWarm.see(FeatureWarm.scope_groups("full"))
+	lighting.feature_warm.see(FeatureWarm.scope_groups("full"))
 	GraphicsSettings.set_live_atmosphere("enhanced")
 	lighting.refresh_lighting()
 	lighting.enter(catalogue, overlay, "1", true)
@@ -751,16 +751,16 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 		and GraphicsSettings.effective_land_light() == "map", "the runtime, land shader and ambient source respect Enhanced overrides")
 	for key: String in ["light_ssao", "light_ssr", "land_light"]:
 		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], null)
-	FeatureWarm.seen.clear()
+	lighting.feature_warm.seen.clear()
 	lighting.refresh_lighting()
-	var pending: bool = lighting.feature_warm != null and lighting.feature_warm.running()
+	var pending: bool = lighting.feature_warm.running()
 	var compiling: bool = RenderPath.method() != "forward_plus" or pending
 	check(compiling and not lighting.environment.ssao_enabled and not lighting.environment.ssr_enabled
 		and lighting.environment.glow_enabled, "PERF.132: a feature not compiled yet stays off while FeatureWarm compiles it, the rest applies at once")
 	check(RenderPath.method() != "forward_plus" or str(lighting.feature_notes().get("ssao", "")).begins_with("Compiling"),
 		"PERF.132: the Graphics dialog's SSAO row says it is compiling")
 	var waited: int = 0
-	while lighting.feature_warm != null and lighting.feature_warm.running() and waited < 600:
+	while lighting.feature_warm.running() and waited < 600:
 		await process_frame
 		waited += 1
 	lighting.advance(0.0)

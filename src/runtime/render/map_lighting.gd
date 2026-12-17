@@ -76,7 +76,7 @@ const SHADOW_NEAREST: float = 60.0
 const SHADOW_FARTHEST: float = 180.0
 
 var environment := Environment.new()
-var feature_warm: FeatureWarm = null
+var feature_warm := FeatureWarm.new()
 var _told_later: Dictionary[String, bool] = {}
 var sun := DirectionalLight3D.new()
 var rock_sun := DirectionalLight3D.new()
@@ -146,6 +146,9 @@ func _ready() -> void:
 	world.name = "WorldEnvironment"
 	dome.attach(environment)
 	world.environment = environment
+	feature_warm.name = "FeatureWarm"
+	feature_warm.through.connect(func(_groups: PackedStringArray) -> void: refresh_lighting())
+	add_child(feature_warm)
 	_apply_lighting(GraphicsSettings.live_lighting())
 	add_child(world)
 	sun.name = "Sun"
@@ -206,7 +209,7 @@ static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
 
 func refresh_lighting() -> void:
 	var lighting: Dictionary = GraphicsSettings.live_lighting()
-	var missing: PackedStringArray = FeatureWarm.unseen(FeatureWarm.groups_of(lighting))
+	var missing: PackedStringArray = feature_warm.unseen(FeatureWarm.groups_of(lighting))
 	if missing.is_empty() or not is_inside_tree():
 		_apply_lighting(lighting)
 		return
@@ -222,30 +225,25 @@ func refresh_lighting() -> void:
 	missing = FeatureWarm.live(missing)
 	if missing.is_empty():
 		return
-	if feature_warm == null:
-		feature_warm = FeatureWarm.new()
-		feature_warm.name = "FeatureWarm"
-		feature_warm.through.connect(func(_groups: PackedStringArray) -> void: refresh_lighting())
-		add_child(feature_warm)
 	if not feature_warm.running():
 		feature_warm.begin(missing, environment)
 		said.emit("Compiling shaders for %s; it switches on when they are ready." % FeatureWarm.words(missing))
 
 func feature_notes() -> Dictionary:
 	var said: Dictionary = {}
-	if feature_warm != null and feature_warm.running():
+	if feature_warm.running():
 		for group: String in feature_warm.groups():
 			for row: String in FeatureWarm.rows_of(group):
 				said[row] = "Compiling shaders · %d s; switches on when ready" % (feature_warm.elapsed_ms() / 1000)
 	var lighting: Dictionary = GraphicsSettings.live_lighting()
-	for group: String in FeatureWarm.unseen(FeatureWarm.groups_of(lighting)):
+	for group: String in feature_warm.unseen(FeatureWarm.groups_of(lighting)):
 		if group in FeatureWarm.AT_START_ONLY:
 			for row: String in FeatureWarm.rows_of(group):
 				said[row] = "Switches on after a restart: its shaders compile while the game loads"
 	return said
 
 func _apply_lighting(lighting: Dictionary) -> void:
-	FeatureWarm.see(FeatureWarm.groups_of(lighting))
+	feature_warm.see(FeatureWarm.groups_of(lighting))
 	_ambient_scale = GraphicsSettings.apply_lighting(environment, lighting)
 	atmosphere_enhanced = lighting["atmosphere"] == "enhanced"
 	land_natural = lighting["land_light"] == "natural"

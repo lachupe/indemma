@@ -215,6 +215,7 @@ var stamp_path: String = STAMP
 var warm_start: bool = false
 var let_in_pressed: bool = false
 var feature_groups: PackedStringArray = []
+var features_compiled: Callable
 ## How the shader cache's files are counted, and where the pipeline cache is looked for (the tests give their own).
 var cache_files: Callable = ShaderWarmup.shader_cache_files
 var pipeline_cache_folder: String = PIPELINE_CACHE
@@ -1668,7 +1669,8 @@ func _close() -> void:
 	if not _later.is_empty():
 		_begin_tail()
 		return
-	FeatureWarm.see(feature_groups)
+	if features_compiled.is_valid():
+		features_compiled.call(feature_groups)
 	stage = Stage.OFF
 	if not capped and not tail_capped and not stamp_stale and not sentinel_key.is_empty():
 		_begin_seal()
