@@ -51,3 +51,9 @@ Question for the Coordinator (Fable's call while the user is away), recommended 
    second writer (or its waves write through house_waves.write_census()), and "the census only shrinks" no longer holds for flags and joins.
 2. found.json's rules: one designated writer already, but it sits under the readings, so a moved line could lose to a reading and move
    pictures; it needs its own proof per line.
+
+## User decision 2026-12-17
+
+Asked where the rule output in layout_hand.json (250 rooms' house_in_place flags, 110 rule-made space lines, some mixed with a
+person's edits) should move: the census layer (house_census.json, field by field; merged result unchanged; amends ADR 0232 with a
+second census writer), the found layer's rules (pictures may move), or leave it. The user chose "Census layer (Recommended)".
