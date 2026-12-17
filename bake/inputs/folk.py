@@ -118,7 +118,7 @@ def people_word(word, doc=None):
 def decide(said, region="", doc=None, home=False):
     """(people, source) of a room from `said`: [(source, word)] in the chain's order (hand first). The first word that names a row wins;
     NATURAL ends the chain at "". A hobbit outside the Shire (`region` not SHIRE) is Men's unless the hand said it or the place is named
-    a hobbit's home (`home`: its name or its site's says "hobbit hole" or "smial", bake/shared/words.py home_named; ADR 0126). Pure."""
+    a hobbit's home (`home`: its own name, or the name of a site row it belongs to, says "hobbit hole" or "smial", bake/shared/words.py home_named; ADR 0422). Pure."""
     for source, word in said:
         raw = str(word or "").strip().lower()
         if not raw:
@@ -130,13 +130,11 @@ def decide(said, region="", doc=None, home=False):
             continue
         if people == "hobbit" and region not in SHIRE and source not in HAND and not home:
             return "mannish", source
-        # the Shire's dwellings are its own, whoever the words say built them (the user, 2026-11-01: never a Man's cottage in the Shire's
-        # fields); only the hand says otherwise
         if region in SHIRE and people != "hobbit" and source not in HAND:
             return "hobbit", source
         return people, source
     if region in SHIRE:
-        return "hobbit", "shire"        # a room of the Shire no word names is the hobbits' (ADR 0126; regions.json states no culture for it)
+        return "hobbit", "shire"
     return "", ""
 
 

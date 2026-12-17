@@ -13,8 +13,8 @@ among them. Asked whether to keep ADR 0126's Shire-only rule with hand entries o
 > I was wrong, it seems some hobbit holes are outside shire, too
 
 ## Decision
-- Outside the Shire, a room is hobbit-built when its own name, or the name of the site row that gave its hobbit word, says
-  it is a hobbit's home (smial.HOME_WORDS: "hobbit hole", "smial"). One shared test, `bake/shared/words.py home_named()`,
+- Outside the Shire, a room is hobbit-built when its own name, or the name of a site row it belongs to, says it is a
+  hobbit's home (smial.HOME_WORDS: "hobbit hole", "smial"). One shared test, `bake/shared/words.py home_named()`,
   read by the people step and the masonry presentation.
 - Words like hole, burrow, tunnel or earthen floor alone stay not enough outside the Shire (ADR 0126 holds there).
 - No hand entries are needed for such rooms.
