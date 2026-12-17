@@ -394,7 +394,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # no fact on (hook A) and its trenches, ledges and corners as each tile's soft targets (hook B)
     from bake.shared.common import Clock
     feat = Clock()          # the laps of "land features" and "inputs, features fitted" (FEAT.223 J0), one line after load_descs
-    pc.footprint_cells.update(footprints or ())         # world_bake.py's: the spaces' footprints, held at the land under them until footprint_levels.lay stamps their level
+    pc.footprint_cells.update(footprints or ())
     lf_report = None
     if env("PF_LAND_FEATURES", "on") != "off":
         from bake.planes import land_features

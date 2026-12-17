@@ -13,6 +13,7 @@ class EveryWorldFootprintHasItsLevel(unittest.TestCase):
             report = json.load(handle)
         self.assertIn("footprint_levels", report, "the bake made no footprint levels (bake/planes/footprint_levels.py)")
         self.assertEqual(report["footprint_levels"]["unlevelled"], {}, "world footprints with no level: a bake defect")
+        self.assertEqual(report["footprint_levels"]["left_off"], {}, "world footprints off their own level after the stamp: a bake defect")
         with open(os.path.join(WORLD, "heights.json"), encoding="utf-8") as handle:
             spaces = json.load(handle).get("spaces")
         self.assertTrue(spaces, "heights.json holds no `spaces` levels")

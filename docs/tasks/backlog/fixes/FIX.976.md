@@ -38,7 +38,8 @@ Also in this ticket: hand room_planes' levels out of solve()'s result instead of
 
 ## Validation
 
-tests/test_footprint_levels.py rule tests; tests/test_footprint_levels_baked.py on the package's bake; tools/quick_gate.sh.
+tests/test_footprint_levels.py rule tests; tools/quick_gate.sh. The first acceptance line is proven by tests/test_footprint_levels_baked.py
+(`left_off` is empty) in the package bake.
 
 ## Decisions and evidence
 
@@ -63,9 +64,10 @@ for its land rules. The second acceptance line is on main.
 Review fixes (review-976): storeys passed inside `decided` (no storeys_of), doors' thresholds kept, stamp through the one writer and
 the ratchet's pattern sees a chained-index write, land_lay's footprint level removed, facts row space.ground_level names the stamp.
 Validation: tests/test_footprint_levels.py (one decision per footprint; the real closed_sides on the stamped land leaves no footprint
-off; the stamp keeps the held land; no door threshold buried), tests/test_land_mask.py, tests/test_land_lay.py; no bake run
-Next action: bake, then check `footprint_levels.left_off` is empty on the whole map and look at the rooms it listed
-Blockers / unverified: the first acceptance line needs a bake; a footprint's edge toward land no room owns may show a step; the land
+off; the stamp keeps the held land; no door threshold buried), tests/test_land_mask.py, tests/test_land_lay.py; no bake run.
+The proof of the first acceptance line is tests/test_footprint_levels_baked.py (`left_off` is empty) in the package bake
+Next action: the package bake runs tests/test_footprint_levels_baked.py; if `left_off` is not empty, look at the rooms it lists
+Blockers / unverified: the first acceptance line waits for the package bake; a footprint's edge toward land no room owns may show a step; the land
 under a footprint before the stamp changed (no land-stage level), so decide()'s land rules and the tiles' hold read other heights
 
 ## Old bugs check 2026-12-17
