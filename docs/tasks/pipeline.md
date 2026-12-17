@@ -8,6 +8,7 @@ Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 101 (162 
 Counts: fixing 0, gate 6, package 2, baking 0, shots 13, live 30, user 110 (161 in flight).
 Counts: fixing 0, gate 5, package 0, baking 0, shots 13, live 31, user 110 (159 in flight).
 Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 108 (169 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 99 (160 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -94,6 +95,7 @@ none
 
 ## user (101) — waiting for the user's own check
 ## user (108) — waiting for the user's own check
+## user (99) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -182,14 +184,7 @@ none
 - [FIX.1162](../../docs/tasks/backlog/fixes/FIX.1162.md) Sound: Finish failed sound loads and bound command playback (needs-verification, P2) — fix/sound-assets-dec15 — no note
 - [FIX.1163](../../docs/tasks/backlog/fixes/FIX.1163.md) Sound: Keep authored bearings and use consistent room audibility (needs-verification, P2) — fix/sound-space-dec15 — no note
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — no note
-- [MAPEDIT.392](../../docs/tasks/backlog/mapedits/MAPEDIT.392.md) east is small village, needs some proper handling (needs-verification, P2) — no branch — no note
-- [MAPEDIT.452](../../docs/tasks/backlog/mapedits/MAPEDIT.452.md) east is still looking absolutelly impossible to traverse and yet ther… (needs-verification, P2) — no branch — no note
 - [MAPEDIT.877](../../docs/tasks/backlog/mapedits/MAPEDIT.877.md) probably double. The room is completelly covered by trees, which do n… (needs-verification, P2) — no branch — no note
-- [MAPEDIT.890](../../docs/tasks/backlog/mapedits/MAPEDIT.890.md) north needs a huge tree icon (needs-verification, P2) — no branch — no note
-- [MAPEDIT.891](../../docs/tasks/backlog/mapedits/MAPEDIT.891.md) actually a hollow trunk icon (needs-verification, P2) — no branch — no note
-- [MAPEDIT.913](../../docs/tasks/backlog/mapedits/MAPEDIT.913.md) the ground here is flickering a lot. Seems like 2 ground plus piers d… (needs-verification, P2) — no branch — no note
-- [MAPEDIT.935](../../docs/tasks/backlog/mapedits/MAPEDIT.935.md) the rocks at the border of the river all along look like sides that b… (needs-verification, P2) — no branch — no note
-- [MAPEDIT.993](../../docs/tasks/backlog/mapedits/MAPEDIT.993.md) i think we need special models for this towers. there are a few aroun… (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1046](../../docs/tasks/backlog/mapedits/MAPEDIT.1046.md) only the icon is not clear, may be this tunnel like cave? with two en… (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1071](../../docs/tasks/backlog/mapedits/MAPEDIT.1071.md) east needs one proper icon, ocish camp icon likely (needs-verification, P2) — no branch — no note
 - [MAPEDIT.1181](../../docs/tasks/backlog/mapedits/MAPEDIT.1181.md) the stone is too small to cover the whole hole leading down (needs-verification, P2) — no branch — no note
