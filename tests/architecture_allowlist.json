@@ -203,12 +203,8 @@
 			"res://src/runtime/world/world_terrain.gd": 1
 		},
 		"gpu_readback": {},
-		"kit_read": {
-			"res://src/runtime/bodies/rig_pool.gd": 3
-		},
 		"model_read": {
-			"res://src/runtime/bodies/retargeted_body.gd": 3,
-			"res://src/runtime/bodies/rig_pool.gd": 1
+			"res://src/runtime/bodies/retargeted_body.gd": 3
 		},
 		"session_parse": {},
 		"package_gate": {},
@@ -541,7 +537,6 @@
 		"blocking_load": {
 			"res://src/runtime/bodies/body_model.gd": 1,
 			"res://src/runtime/bodies/retargeted_body.gd": 4,
-			"res://src/runtime/bodies/rig_pool.gd": 3,
 			"res://src/runtime/bodies/social_billboard.gd": 1,
 			"res://src/runtime/data/item_classifier.gd": 2,
 			"res://src/runtime/hud/alias_buttons.gd": 1,
@@ -796,12 +791,8 @@
 			"res://tools/blender/capture_clips.gd": "A capture tool's camera; ships nothing."
 		},
 		"forwarder": {},
-		"kit_read": {
-			"res://src/runtime/bodies/rig_pool.gd": "The bodies' rig scenes made ahead (RigPool): a body's file, no kit's; its own pacing beside the pose's making."
-		},
 		"model_read": {
-			"res://src/runtime/bodies/retargeted_body.gd": "PERF.12 (figures): a body's model and its animation libraries, read as the body is made; they move to KitLoad (or RigPool's threaded read) with the figures' stand-ins.",
-			"res://src/runtime/bodies/rig_pool.gd": "A rig's file already in the resource cache taken at once (has_cached), else read on the loader's threads: no main-thread read of a file."
+			"res://src/runtime/bodies/retargeted_body.gd": "PERF.12 (figures): a body's model and its animation libraries, read as the body is made; they move to KitLoad (or RigPool's threaded read) with the figures' stand-ins."
 		},
 		"terrain_literal": {},
 		"word_const": {
@@ -878,7 +869,6 @@
 		"blocking_load": {
 			"res://src/runtime/bodies/body_model.gd": "PERF.3 S3 (figures): a body's model, rig or animation library read as the body is made; moves to KitLoad.late() with the silhouette at once and the libraries on the loading screen.",
 			"res://src/runtime/bodies/retargeted_body.gd": "PERF.3 S3 (figures): a body's model, rig or animation library read as the body is made; moves to KitLoad.late() with the silhouette at once and the libraries on the loading screen.",
-			"res://src/runtime/bodies/rig_pool.gd": "PERF.3 S3 (figures): a body's model, rig or animation library read as the body is made; moves to KitLoad.late() with the silhouette at once and the libraries on the loading screen.",
 			"res://src/runtime/bodies/social_billboard.gd": "PERF.3 S3 (figures): a body's model, rig or animation library read as the body is made; moves to KitLoad.late() with the silhouette at once and the libraries on the loading screen.",
 			"res://src/runtime/data/item_classifier.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/alias_buttons.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",

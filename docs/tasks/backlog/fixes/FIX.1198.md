@@ -1,11 +1,12 @@
 ---
 id: "FIX.1198"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+branch: "fix/loading-next-1217"
 verification: {"scenario": "A tour that meets a made-for and a notable mob reads no body after the Loading step"}
 topic_plan: "docs/plan/loading-track.md"
 fast_check: "rig_pool smoke: close returns without a main-loop turn"
@@ -52,9 +53,18 @@ Fact and owner: model.kept / `src/runtime/render/kit_load.gd` (the one reader); 
 
 ## Handoff / resume
 
-Updated: 2026-12-16 (CET)
-Commit: ticket only (fix/loading-preload-1216)
-Implemented: nothing yet
-Validation: none
-Next action: delete RigPool's load_threaded_request path; take bodies from KitLoad, reads after the step through KitLoad.Reader
+Updated: 2026-12-17 (CET)
+Commit: fix/loading-next-1217
+Implemented: RigPool's "load" state takes the body from `KitLoad.loaded()` (in memory, or asked of KitLoad's one
+Reader); it gives up on `KitLoad.failed()` (a missing or twice-unreadable file) at once or after `LOAD_FRAMES`, with
+one warning naming the file; `close()` waits for no read. No `load_threaded_request`/`load_threaded_get` is left in
+`src/`; the architecture allowlist's kit_read, model_read and blocking_load rows for rig_pool.gd are gone, so the
+smoke forbids a second read path everywhere but kit_load.gd. Comments in rig_pool.gd deleted.
+Validation: kit_load_smoke rig_pool_reads_through_kit_load() (a real Reader and an unread body: the pool asks
+KitLoad, close() takes no main-loop turn; a path that does not exist is given up at once; a body that never arrives
+after LOAD_FRAMES), figure_pool_smoke (pacing, spares, caps unchanged), architecture_smoke, occupant_bodies_smoke,
+zone_models_smoke, exit_teardown_smoke. Deep: walls tour, Laptop warm, with "a young ranger" (made_for) and
+"Gandalf the Grey" (notable) in the room after each leg: both bodied (Ranger_Meshy, Man_Wizard_Male_Meshy),
+after_ready 0 (PERF.127's Handoff).
+Next action: land with fix/loading-next-1217
 Blockers / unverified: none
