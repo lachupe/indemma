@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 110 (171 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 106 (167 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -88,7 +88,7 @@ none
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
-## user (110) — waiting for the user's own check
+## user (106) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -97,14 +97,10 @@ none
 - [FEAT.492](../../docs/tasks/backlog/features/FEAT.492.md) Group manager window: core avatars, small bars, hidden, capacity, sca… (needs-verification, P1) — no branch — no note
 - [FEAT.565](../../docs/tasks/backlog/features/FEAT.565.md) One start ladder: every risky stage of a start recorded before it run… (needs-verification, P1) — feat/565-start-ladder — no note
 - [FEAT.595](../../docs/tasks/backlog/features/FEAT.595.md) Offline characters and the new-character wizard: Play offline makes a… (needs-verification, P1) — feat/offline-wizard — no note
-- [FEAT.608](../../docs/tasks/backlog/features/FEAT.608.md) Board messages wake idle sessions: a waiter, a blocking Stop hook, ch… (needs-verification, P1) — no branch — no note
 - [FIX.797](../../docs/tasks/backlog/fixes/FIX.797.md) One model record per place: what a hand or the words say is drawn; no… (needs-verification, P1) — fix/chooser-types — no note
 - [FIX.1080](../../docs/tasks/backlog/fixes/FIX.1080.md) After death the character stands in the Halls of Mandos, a room the c… (needs-verification, P1) — no branch — no note
 - [FIX.1081](../../docs/tasks/backlog/fixes/FIX.1081.md) Room info shows everything MUME sent about the room, placed or not (needs-verification, P1) — no branch — no note
 - [FIX.1083](../../docs/tasks/backlog/fixes/FIX.1083.md) Death and a lost level never reach the notifications: 'You are dead'… (needs-verification, P1) — fix/1083-death-notice — no note
-- [FIX.1101](../../docs/tasks/backlog/fixes/FIX.1101.md) Instance rooms' natural floors hidden by their frames after pkg29 (79… (needs-verification, P1) — no branch — no note
-- [FIX.1104](../../docs/tasks/backlog/fixes/FIX.1104.md) First person: Escape no longer frees the pointer (red from pkg29) (needs-verification, P1) — no branch — no note
-- [FIX.1112](../../docs/tasks/backlog/fixes/FIX.1112.md) Character creation: the body is chosen by the avatar picture only; dr… (needs-verification, P1) — no branch — no note
 - [FIX.1116](../../docs/tasks/backlog/fixes/FIX.1116.md) Footsteps not heard on the Road to the Grey Havens (1871) with the fo… (needs-verification, P1) — no branch — no note
 - [FIX.1117](../../docs/tasks/backlog/fixes/FIX.1117.md) A plant drawn as a few flat green triangles beside the body at A Worn… (needs-verification, P1) — fix1117-reed-main — no note
 - [FIX.1119](../../docs/tasks/backlog/fixes/FIX.1119.md) Grass cover drawn in square blocks over the fields at Far Downs (2043… (needs-verification, P1) — no branch — no note
