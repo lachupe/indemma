@@ -56,27 +56,20 @@ const float ROCK_TILE = 13.0;
 const float ROCK_GRAIN = 0.9;
 const float ROCK_TONE = 0.8;
 const float ROCK_BUMP = 0.8;
-// Each surface's own share of ROCK_RELIEF (and of ROCK_BUMP) and of ROCK_GRAIN, by slice (CaveShellDraw.CAVE_STONE_LAYERS: rock, ice, hewn,
-// earth, mud, wood, bark, web): the land's rock's height steepness and light-and-dark over the surface's own, so a steep or contrasty picture does not smear
-// in the relief march or stand out in stripes (FIX.777: Ice001's height is three times the rock's steepness, its grain 2.7 times its
-// contrast). Measured by tools/pack_cave_stone.py --measure.
-const float STONE_RELIEF[8] = {1.0, 0.34, 0.98, 0.62, 1.0, 0.27, 0.14, 0.05};
-const float STONE_GRAIN[8] = {1.0, 0.37, 0.94, 1.0, 1.0, 0.95, 0.41, 0.63};
-
-// FEAT.453 step 7: a tree's surfaces (wood, bark, web) are not the land's rock in another grain: they take their picture's own colour,
-// darkened by this much (Mirkwood's "blackened oak"; 0: the surface is the vertex colour's rock, lit and shaded by its picture).
-const float STONE_OWN[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.55, 0.5, 0.9};
+const float STONE_RELIEF[11] = {1.0, 0.34, 0.98, 0.62, 1.0, 0.27, 0.14, 0.05, 1.0, 0.12, 1.0};
+const float STONE_GRAIN[11] = {1.0, 0.37, 0.94, 1.0, 1.0, 0.95, 0.41, 0.63, 0.66, 1.0, 1.0};
+const float STONE_OWN[11] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.55, 0.5, 0.9, 0.85, 0.9, 0.85};
 
 float stone_own(float layer) {
-	return STONE_OWN[clamp(int(layer), 0, 7)];
+	return STONE_OWN[clamp(int(layer), 0, 10)];
 }
 
 float stone_relief(float layer) {
-	return STONE_RELIEF[clamp(int(layer), 0, 7)];
+	return STONE_RELIEF[clamp(int(layer), 0, 10)];
 }
 
 float stone_grain(float layer) {
-	return STONE_GRAIN[clamp(int(layer), 0, 7)];
+	return STONE_GRAIN[clamp(int(layer), 0, 10)];
 }
 
 vec3 triplanar_weights(vec3 n) {

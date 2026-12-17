@@ -243,7 +243,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0039 — A secret door stays concealed-looking; secret and hidden are one thing](0039-secret-doors-stay-concealed.md) · accepted, revised in part by 0145, 0297 · doors, secrets, discovery
 - [0042 — The bake decides how a door looks; the game decides only its state](0042-bake-decides-door-look.md) · accepted · doors, bake, architecture
 - [0043 — A cave mouth is a cliff, hill or under-rock opening facing its exit; the stone-ring funnel is an exception](0043-cave-mouth-faces-its-exit.md) · accepted · caves, entrances, land
-- [0044 — Every underground place is an Instance; prefer Instances over Miniatures; one-way exits keep their look](0044-underground-places-are-instances.md) · accepted · instances, miniatures, exits
+- [0044 — Every underground place is an Instance; prefer Instances over Miniatures; one-way exits keep their look](0044-underground-places-are-instances.md) · accepted, revised in part by 0406 · instances, miniatures, exits
+- [0406 — A squeezed space with ways up or down, or over storeys, is an instance; an instance is never split](0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md) · accepted · instances, miniatures, layout
 - [0046 — Instance entrances are first-class: research each one and let the bake embed it in the world](0046-instances-are-first-class.md) · accepted · instances, entrances, bake
 - [0059 — Hidden culverts and burrows may be crawl-size](0059-crawl-size-culverts.md) · accepted · entrances, instances
 - [0401 — A cave mouth with free land beyond gets a proper entrance; on flat land the small rock grows](0401-a-cave-mouth-with-free-land-beyond-gets-a-proper-entrance-on-flat-land.md) · accepted · caves, entrances, land
@@ -466,7 +467,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0246, 0276, 0301, 0341, 0342, 0344, 0347, 0381, 0393, 0394
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0347, 0359, 0363, 0364
-- **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171, 0334
+- **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171, 0334, 0406
 - **keys**: 0255
 - **kits**: 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229, 0384, 0386, 0402
 - **lamps**: 0395
@@ -474,7 +475,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **land-cover**: 0065, 0067, 0068, 0072, 0076, 0211, 0315, 0339
 - **landing**: 0027, 0051, 0057, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306, 0323, 0378, 0398
 - **launcher**: 0209, 0221, 0278, 0296, 0298
-- **layout**: 0002, 0008, 0014, 0018, 0020, 0023, 0045, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0281, 0300, 0334, 0394
+- **layout**: 0002, 0008, 0014, 0018, 0020, 0023, 0045, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0281, 0300, 0334, 0394, 0406
 - **link**: 0313
 - **log**: 0125, 0156, 0213, 0277, 0302, 0304
 - **lore**: 0124
@@ -483,7 +484,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **memory**: 0244, 0404
 - **menus**: 0165
 - **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153, 0326
-- **miniatures**: 0023, 0044, 0097, 0110, 0127, 0147, 0180, 0187, 0234
+- **miniatures**: 0023, 0044, 0097, 0110, 0127, 0147, 0180, 0187, 0234, 0406
 - **mmapper**: 0034, 0120, 0121, 0122, 0123, 0169, 0170, 0172, 0176, 0188, 0255, 0265
 - **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216, 0231, 0232, 0254, 0259, 0326, 0330, 0332
 - **mountains**: 0054, 0102
