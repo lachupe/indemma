@@ -1567,7 +1567,7 @@ class Listed(unittest.TestCase):
         world["plates"] = {}
         composed = sc.compose(world, edges)
         doc = {"sides": {k: dict(r, blocker=sp.sk.KIT, family="worked") for k, r in composed["sides"].items() if "entrance" not in r}, "runs": composed["runs"]}
-        with mock.patch.object(sp.sk, "lay", lambda P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None: []):
+        with mock.patch.object(sp.sk, "lay", lambda P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None, yielded=(): []):
             result = sp.run(world, edges, doc, flat_ground())
         self.assertNotIn("kit_in_way", set(result["why"].values()))
         laid = [k for k in doc["sides"] if k in result["geos"]]
