@@ -62,12 +62,21 @@ the webbed tunnels of the canopy. The web is drawn by `tools/pack_cave_stone.py`
 same on every run); no CC0 set holds woven web. The shell draws them where a room's words make it a tree's hollow
 (`bake/cave_shell/tone.py` `trees_of_frame()`), in their pictures' own colour (the shader's `STONE_OWN`), not the land's rock.
 
+## Cave rock: granite, marble and basalt (FEAT.453 step 3, 2026-12-16)
+
+Picked by look from eighteen ambientCG candidates (keep/downloads/cc0-cave-rock-2026-12-16, PROVENANCE.md). ambientCG's Granite sets
+are polished countertops with a flat displacement and its rough Rock sets carry no speckle, so **granite** is Granite005A's speckled
+grey colour over **Rock028**'s relief and normals (Rock030 is already the land's rock). **Marble012**, white with grey veins, for Moria's
+"white marble"; **Rock035**, a dark blue-black rough rock, for basalt. The shell draws them where a room's words name the rock its
+hollow is made of (`bake/cave_shell/tone.py` `rock_of_text()`), in their pictures' own colour (`STONE_OWN`); basalt left natural or
+dug rough stands in hexagonal columns (`bake/cave_shell/field.py` form `columnar`, `column_ribs()`).
+
 They are not kept alone: they are slices of the cave shell's two texture arrays, which hold every cave surface stacked top to
-bottom, a 1024 slice each in `bake/cave_shell/tone.py` `LAYERS`' order (the land's rock, ice, hewn, earth, mud, wood, bark, web), imported as
-`2d_array_texture` (8 vertical slices) and read whole by `CaveShellDraw.CAVE_STONES` (each point of the shell takes its room's
+bottom, a 1024 slice each in `bake/cave_shell/tone.py` `LAYERS`' order (the land's rock, ice, hewn, earth, mud, wood, bark, web, granite, marble,
+basalt), imported as `2d_array_texture` (11 vertical slices) and read whole by `CaveShellDraw.CAVE_STONES` (each point of the shell takes its room's
 surface, `layers_at()`). Without them the shell is the palette's flat colour.
 
 | File | Made from | Channels |
 | --- | --- | --- |
-| `cave_stones_albedo_height.png` (1024 x 8192) | rock_albedo_height.png, Ice001, Rock050, **Ground103**, **Ground051**, **Wood062**, **Bark001** (Color, Displacement), the drawn web | rgb colour, a height |
-| `cave_stones_normals.png` (1024 x 8192) | mountain_normals.png, the six NormalGL maps and the web's | rg normal x, y; b 128, a 255 |
+| `cave_stones_albedo_height.png` (1024 x 11264) | rock_albedo_height.png, Ice001, Rock050, **Ground103**, **Ground051**, **Wood062**, **Bark001** (Color, Displacement), the drawn web, **Granite005A** (Color) over **Rock028** (Displacement), **Marble012**, **Rock035** | rgb colour, a height |
+| `cave_stones_normals.png` (1024 x 11264) | mountain_normals.png, the NormalGL maps (granite's from Rock028) and the web's | rg normal x, y; b 128, a 255 |

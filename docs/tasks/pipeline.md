@@ -5,6 +5,7 @@
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
 Counts: fixing 0, gate 6, package 0, baking 0, shots 10, live 18, user 110 (144 in flight).
+Counts: fixing 0, gate 6, package 0, baking 0, shots 10, live 20, user 110 (146 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -12,6 +13,7 @@ none
 
 ## gate (6) — branch waiting for or in the quick gate
 
+- [FEAT.453](../../docs/tasks/backlog/features/FEAT.453.md) Cave and tunnel surfaces from the game's words: mixed surfaces in one… (open, P0) — feat/453-granite-marble-basalt — no note
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
 - [FIX.936](../../docs/tasks/backlog/fixes/FIX.936.md) No input stamps on stored results: place readings' bundle_hash, the r… (open, P1) — fix/936-input-stamps-1216 — no note
 - [FIX.943](../../docs/tasks/backlog/fixes/FIX.943.md) Nine river FLOW pairs rise downstream in the solve's final heights: t… (open, P1) — fix/943-river-flow-1216 — no note
@@ -40,7 +42,7 @@ none
 - [FEAT.634](../../docs/tasks/backlog/features/FEAT.634.md) Scale town paving to people and buildings (needs-verification, P2) — feat/paving-scale-dec15 — Verifier · visual · Street flags look smaller against the same person and buildings, with distinct joints and relief. · capture --queue
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (needs-verification, P2) — records/landed-trailers-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 
-## live (18) — awaiting a scenario, measurement, live check, review or user decision
+## live (20) — awaiting a scenario, measurement, live check, review or user decision
 
 - [FIX.1172](../../docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exteri… (needs-verification, P0) — fix/1172-pony-in-bree — Coordinator · scenario · Walk the five rooms and return at town scale
 - [FIX.1203](../../docs/tasks/backlog/fixes/FIX.1203.md) A window is a finish of the wall it sits in: RoomWindows places windo… (needs-verification, P0) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1203 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
@@ -55,10 +57,12 @@ none
 - [FEAT.639](../../docs/tasks/backlog/features/FEAT.639.md) Group topics by live activity and show actionable priorities (needs-verification, P2) — feat/topic-activity — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.639
 - [FEAT.640](../../docs/tasks/backlog/features/FEAT.640.md) Distinguish blocked tickets from blocked tracks (needs-verification, P2) — feat/topic-readiness — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.640
 - [FEAT.641](../../docs/tasks/backlog/features/FEAT.641.md) One Workers settings form with a single card per account (needs-verification, P2) — feat/topic-readiness — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.641
+- [FEAT.651](../../docs/tasks/backlog/features/FEAT.651.md) Fornost_Tile.glb takes 235 MB of video memory and is placed nowhere:… (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FEAT.651 --session=ID · Coordinator · scenario · The release set's video total falls by the file's size or the file is a normal size
 - [FIX.1177](../../docs/tasks/backlog/fixes/FIX.1177.md) Count each landing package once and show the actual gate phase (needs-verification, P2) — feat/topic-readiness — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FIX.1177
 - [FIX.1178](../../docs/tasks/backlog/fixes/FIX.1178.md) Only explicit finished handovers belong in Waiting (needs-verification, P2) — fix/landing-wait-list — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FIX.1178
 - [FIX.1179](../../docs/tasks/backlog/fixes/FIX.1179.md) Found tool: one Python owner for decision writing and freshness, writ… (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1179 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FIX.1184](../../docs/tasks/backlog/fixes/FIX.1184.md) Pre-bake sync rejects a package whose map seed edit awaits its bake (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1184 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
+- [FIX.1197](../../docs/tasks/backlog/fixes/FIX.1197.md) A building's rooms take the floor its words state when their own word… (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1197 --session=ID · Coordinator · blocked · visual verification needs a reported room or a Capture rooms: line
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 
 ## user (110) — waiting for the user's own check
