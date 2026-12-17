@@ -236,6 +236,9 @@ Evidence: [overlay loading](../../src/shared/map/overlay_io.gd),
 [sky rules](../../tools/found_gd/rooms/sky_rule.gd),
 Oct 10 look-only sky (archive: history/changelog-through-2026-10-11.md#2026-10-10--wire-whats-read-package-3b-the-look-only-sky-todo-b6-p3b-y8-y22 (git tag docs-archive-2026-10-21)).
 
+- The coast stands back from every dry room of the world: no sea in a dry room's rectangle, a wandering shore round the rooms the
+  sea stood in, the water kept under decks, bridges and rooms of water ([0414](../adr/0414-the-coast-stands-back-from-every-dry-room-decks-bridges-and-rooms-of-w.md), the user 2026-12-17, FIX.673).
+
 ## Readability, discovery and figures
 
 ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-lines-in-nature.md), [0011](../adr/0011-discovery-hides-undiscovered.md), [0344](../adr/0344-core-hud-keeps-room-awareness-visible.md), [0226](../adr/0226-tooltips-name-never-explain.md), [0298](../adr/0298-old-gpus-and-the-release-first-preset-by-a-launcher-table-crash-report.md), [0077](../adr/0077-detailed-hand-painted-models.md), [0075](../adr/0075-tolkien-sources-not-rings-of-power.md), [0090](../adr/0090-default-figure-playable-race.md).

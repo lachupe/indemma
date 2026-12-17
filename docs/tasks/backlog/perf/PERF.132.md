@@ -176,3 +176,13 @@ Criteria: table per row (partial: before only, after in prose); minimum/laptop s
 ### 2026-12-17: the button hidden (ADR 0429)
 
 The user, 2026-12-17: "Disable the LET ME IN button, just hide it." After a start on the test machine where LET ME IN was pressed 2 s into the land step, the land's variants waited 35 359 ms behind the warm-up's tail. The loading panel no longer shows the button; the let-in path stays. Branch perf/hide-let-me-in-1217.
+### Decisions and load test (2026-12-17)
+
+- The user, 2026-12-16, on LET ME IN: "Ignore the let me in for simplicity for now", then "Keep it, if its already there".
+  It stays as built; no further work, no picture or acceptance of the button.
+- The user, 2026-12-17, chose "Warm the minimal set" for the Minimum preset (ADR 0410): Minimum no longer switches the
+  warm-up off; the adapter rule for failing cards and the safe start's Minimum rung do.
+- Cold full-map starts (perf_tour, Forward+, the test machine, <storage>/perf/warmscope-1217/): Laptop warm-up 57 s,
+  worst frame in play 0.15 s; Full 28 s, 0.12 s; Minimum before ADR 0410 no warm-up, 12.4 s at the start of play and
+  0.99 s walking; after, 29 s and 0.11 s.
+- Landed: perf/132-let-me-in @ 1f651931b0, perf/132-minimum-warm @ 283eed1e07.
