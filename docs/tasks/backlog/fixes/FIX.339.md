@@ -53,5 +53,7 @@ Done on main by the cause. Measured with `python3 -m bake.water.water_verdict ce
 - FIX.474: the planes stage's reach labelling no longer gives a marsh room's own points to its neighbour (marsh pairs went
   from apart to joined; its preview counted R10 apart 40 -> 14, narrow 69 -> 40).
 The ratchet's R10 rows are lowered to today's counts (apart 16, narrow 37) in tests/water_verdict_ratchet.json; the other rows
-are left as they are. The residue (11890-11917 Wetlands, 8076-8079, 900/964) is no longer the R10 class the ticket named; a
-new ticket per cause if a picture shows a visible break.
+are left as they are. The residue is still R10 (the same check counts it: 16 apart, 37 narrow) and still the class the user found strange
+("narrow gaps always looked strange"): one river's rooms joined through a neck at one level (Lhun, Misty 8076-8079,
+Celebrant, Glanduin) and shallow riverbank rooms whose water stands apart from the river (Swanfleet 11890-11917, Gladden
+Fields). It is FIX.1219's, with the sample of 2026-12-17.
