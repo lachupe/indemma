@@ -60,6 +60,15 @@ class Words(unittest.TestCase):
         self.assertEqual(rm.floor_kind('flagstones', cave=True), 'flagstones')
         self.assertEqual(rm.tone_of('black basalt'), 'dark')
 
+    def test_gravel_is_its_own_floor(self):
+        for words in ('gravel', 'grey gravel', 'gravelled path', 'pebbles', 'a pebble beach', 'shingle', 'crushed stone'):
+            self.assertEqual(rm.floor_kind(words), 'gravel', words)
+        self.assertEqual(rm.floor_kind('sand'), 'sand')
+        self.assertEqual(rm.floor_kind('sand and gravel'), 'sand')
+        self.assertEqual(rm.floor_kind('gravel and sand'), 'gravel')
+        self.assertEqual(rm.floor_kind('loose stones'), 'rock')
+        self.assertIn('gravel', rm.FLOORS)
+
 
 class Plan(unittest.TestCase):
     def setUp(self):
@@ -122,17 +131,35 @@ class Plan(unittest.TestCase):
 
     def test_a_street_keeps_its_ground(self):
         street = dict(indoors=False, sky='open', landform='town')
-        mm = {1: room(terrain='CITY'), 2: room(terrain='CITY'), 3: room(terrain='CITY'), 4: room(terrain='FIELD')}
+        mm = {1: room(terrain='CITY'), 2: room(terrain='CITY'), 3: room(terrain='CITY'), 4: room(terrain='FIELD'),
+              5: room(terrain='CITY'), 6: room(terrain='CITY')}
         rooms, report = self.run_plan(mm, {
             1: reading(ground=('mud', 'stated', 'More a muddy trail'), **street),
             2: reading(ground=('gravel', 'stated', 'The gravel road leads north'), **street),
             3: reading(ground=('stones', 'stated', 'loose stones'), **street),
-            4: reading(ground=('dirt', 'stated', 'x'), indoors=False, sky='open', landform='plain')})
+            4: reading(ground=('dirt', 'stated', 'x'), indoors=False, sky='open', landform='plain'),
+            5: reading(ground=('sand', 'stated', 'a sandy lane'), **street),
+            6: reading(ground=('rocky', 'stated', 'a lane of rounded pebbles'), **street)})
         self.assertEqual(rooms['k:1']['materials']['floor'], 'earth')
-        self.assertEqual(rooms['k:2']['materials']['floor'], 'sand')
+        self.assertEqual(rooms['k:2']['materials']['floor'], 'gravel')
         self.assertNotIn('k:3', rooms)
         self.assertNotIn('k:4', rooms)
-        self.assertEqual(report['counts']["floor: a street's rock read as sand"], 1)
+        self.assertEqual(rooms['k:5']['materials']['floor'], 'sand')
+        self.assertEqual(rooms['k:6']['materials']['floor'], 'gravel')
+        self.assertEqual(report['counts']["floor: no floor of its own on a street (rock)"], 1)
+
+    def test_gravel_under_a_roof_or_rock_and_none_in_the_open(self):
+        cave = dict(sky='under_rock', landform='tunnel')
+        mm = {1: room(terrain='TUNNEL'), 2: room(terrain='TUNNEL'), 3: room(), 4: room(terrain='FIELD')}
+        rooms, _ = self.run_plan(mm, {
+            1: reading(ground=('gravel', 'stated', 'a bed of gravel'), **cave),
+            2: reading(ground=('rock', 'stated', 'fallen rocks and gravel lie about'), **cave),
+            3: reading(ground=('shingle', 'stated', 'shingle crunches underfoot')),
+            4: reading(ground=('gravel', 'stated', 'x'), indoors=False, sky='open', landform='plain')})
+        self.assertEqual(rooms['k:1']['materials']['floor'], 'gravel')
+        self.assertEqual(rooms['k:2']['materials']['floor'], 'gravel')
+        self.assertEqual(rooms['k:3']['materials']['floor'], 'gravel')
+        self.assertNotIn('k:4', rooms)
 
     def test_broken_paving_by_the_words(self):
         street = dict(indoors=False, sky='open', landform='town')

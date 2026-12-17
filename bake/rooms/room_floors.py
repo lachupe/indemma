@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The floor each room's words state, decided once (block B9, FIX.444; the user's rule "words > area > terrain"): a floor the room's own
 words state (the readings' `materials.floor`, data/overlays/readings_materials.json: flagstones, cobbles, tiles, marble, planks, rushes,
-broken; earth and sand on a street) is the room's floor on EVERY terrain, in place of the terrain's paint, wherever a texture for it
+broken; earth, sand and gravel on a street) is the room's floor on EVERY terrain, in place of the terrain's paint, wherever a texture for it
 exists. Written by the bake as room_floors.json (one writer: this module, at the start of world_bake.py's planes stage, beside the
 sites and the play zones); the game only reads it (src/runtime/rooms/room_floors.gd) and lays the floor as the record says: it decides
 no floor of its own (the terrain-gated floor_kind / street gating of RoomMaterials is deleted; tests/test_room_floors.py forbids it).
@@ -19,8 +19,8 @@ decide() answers one room, the first that holds:
             game's street rule (MaterialRule.street_floor()) lays it
   no_texture the stated floor has no texture in the game's table
   floor     the floor is laid: a kind of the table. Where it applies: INDOORS and UNDERWATER every kind (earth, sand and rock too, as the
-            game laid them before), a CITY room the kinds a street takes (the built kinds and earth, sand) and rock (FIX.738: a smithy or mine in a dwarven hall), any other terrain the built
-            kinds (BUILT: earth, sand and rock there are what the paint says already)
+            game laid them before), a CITY room the kinds a street takes (the built kinds and earth, sand, gravel) and rock (FIX.738: a smithy or mine in a dwarven hall), any other terrain the built
+            kinds (BUILT: earth, sand, gravel and rock there are the ground the paint and its cover lay)
 The record, per room id: the floor's name (a key of FLOOR_KINDS, or "flagstones").
 """
 from __future__ import annotations
@@ -39,8 +39,8 @@ MATERIALS = os.path.join(ROOT, "data", "overlays", "readings_materials.json")
 REGIONS = os.path.join(ROOT, "data", "overlays", "regions.json")
 HAND = os.path.join(ROOT, "data", "overlays", "readings.json")   # the hand layer over the readings' materials (MapOverlay order)
 BUILT = ("flagstones", "cobbles", "tiles", "marble", "planks", "rushes", "broken")   # the floors a built place states, on any terrain
-STREET_ONLY = ("earth", "sand")           # a street's own words; on open ground they are what the terrain paint says already
-CITY_KINDS = STREET_ONLY + ("rock",)      # what a CITY room lays beside the built kinds (FIX.738: rock under the mountain)
+STREET_ONLY = ("earth", "sand", "gravel")
+CITY_KINDS = STREET_ONLY + ("rock",)
 WATER = ("WATER", "SHALLOW", "RAPIDS")
 EVERY_KIND = ("INDOORS", "UNDERWATER")    # the terrains that laid any kind of the table before this rule
 PAVING = "flagstones"                     # kind 0 of the shader: the paving every plate already lays

@@ -35,10 +35,6 @@ global uniform bool ground_fine;
 uniform vec4 ground_color : source_color = vec4(0.32, 0.40, 0.23, 1.0);
 uniform vec2 map_origin = vec2(0.0);
 uniform int terrain_type = 0; // 0 grass, 1 forest, 2 rocky, 3 stone, 4 water, 5 shallow, 6 rapids, 7 underwater
-// What a floor laid as paving (terrain_type 3) is made of where the readings say (TODO Y.21, RoomMaterials.dress_floor(),
-// MaterialRule.FLOOR_KINDS): 0 today's flags, 1 planks, 2 earth, 3 rushes (earth strewn with straw), 4 cobbles, 5 tiles,
-// 6 marble, 7 rock, 8 sand, 9 broken paving (FIX.116). The room's own floor only (built_floor()); never darker than the flags it
-// replaces.
 uniform int floor_kind = 0;
 // A people's paved floor (FEAT.313, one rule): a paved room of a culture the table has (CultureFloors.LOOKS, RoomMaterials.dress_culture_floor())
 // lays that people's look in place of paving()'s flags: 1 the Elves' paving picture, 2 the dwarves' tiles (drawn here). One shared, small,
@@ -630,9 +626,15 @@ vec3 rushes(vec2 p, float pixel) {
 	float fade = 1.0 - smoothstep(0.05, 0.2, pixel);
 	return mix(mix(earth_floor(p, pixel), straw, 0.45), straw, strew * fade);
 }
-// A room's own floor where the readings say what it is made of (floor_kind), over its colour as land() lays it: the
-// pattern takes a larger share than the flags' 0.38 where it is the floor's whole look, and each is pitched no darker
-// than the flags (a cobble's mean is lifted to theirs).
+vec3 gravel_floor(vec2 p, vec3 ground, float pixel) {
+	vec3 bed = mix(ground, mix(vec3(0.5, 0.48, 0.43), vec3(0.6, 0.57, 0.51), road_fbm(p * 3.0, pixel)), 0.55);
+	for (int layer = 0; layer < 2; layer++) {
+		vec3 stone = road_stones(p + float(layer) * 17.3, layer == 0 ? 0.3 : 0.14, layer == 0 ? 0.55 : 0.75, pixel);
+		vec3 pebble = mix(vec3(0.44, 0.42, 0.38), vec3(0.64, 0.61, 0.55), stone.z) * (0.85 + stone.y * 0.3);
+		bed = mix(bed, pebble, stone.x * 0.85);
+	}
+	return bed;
+}
 vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) {
 	stones_out = vec3(0.0, 0.0, 0.6);
 	vec3 ground = color * (0.82 + noise(p * 0.11) * 0.26 + noise(p * 5.0) * 0.06);
@@ -645,12 +647,10 @@ vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) 
 	} else if (floor_kind == 4) {
 		return cobbles(p, sp, ROAD_STONES_COBBLES, street_stone_srgb(ROAD_STONES_COBBLES) * street_mottle(p), pixel, stones_out);
 	} else if (floor_kind == 5) {
-		// tiles: small flags, kept, laid close (at the point times 1.8)
 		vec3 tiles = street_stones(p * 1.8, sp * 1.8, ROAD_STONES_FLAGS, TILE_WEAR, mix(ground, FLAG_COLOUR, 0.38), pixel * 1.8, stones_out);
 		stones_out.xy *= 1.8;
 		return tiles;
 	} else if (floor_kind == 6) {
-		// marble: large pale flags, kept, their stones' shading softer
 		vec3 marble_ground = mix(ground, mix(FLAG_COLOUR, vec3(0.66, 0.65, 0.62), 0.6), 0.45);
 		vec3 marble = street_stones(p * 0.8, sp * 0.8, ROAD_STONES_FLAGS, TILE_WEAR, marble_ground, pixel * 0.8, stones_out);
 		stones_out.xy *= 0.8 * 0.6;
@@ -661,6 +661,8 @@ vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) 
 		return mix(ground, mix(vec3(0.55, 0.51, 0.41), vec3(0.62, 0.58, 0.47), road_fbm(p * 2.5, pixel)), 0.5);
 	} else if (floor_kind == 9) {
 		return broken_paving(p, sp, mix(ground, FLAG_COLOUR, 0.45), pixel, stones_out);
+	} else if (floor_kind == 10) {
+		return gravel_floor(p, ground, pixel);
 	}
 	return land(p, sp, color, 3, pixel, stones_out);
 }
@@ -1445,7 +1447,7 @@ vec3 floor_material_weights() {
 	if (floor_kind == 2) {
 		return vec3(1.0, 0.0, 0.0);
 	}
-	if (floor_kind == 8) {
+	if (floor_kind == 8 || floor_kind == 10) {
 		return vec3(0.0, 1.0, 0.0);
 	}
 	return vec3(0.0, 0.0, (floor_kind == 0 || floor_kind == 4 || floor_kind == 9) ? 1.0 : 0.0);

@@ -10,7 +10,7 @@ extends RefCounted
 ##     and stone outside, whichever copy is shown. Timber, rough stone and earth swap the kit's piece for the same piece
 ##     of their own (WallPieces), every other kind keeps the kit's piece in its tint (MaterialRule.wall_tint());
 ##   - a room whose words state a floor takes it on any terrain (RoomFloors: the bake's record, bake/rooms/room_floors.py; terrain.gdshader's
-##     `floor_kind`): planks, earth, rushes (earth tinted straw), cobbles, tiles, marble, rock or sand. The cave shell's rooms
+##     `floor_kind`): planks, earth, rushes (earth tinted straw), cobbles, tiles, marble, rock, sand or gravel. The cave shell's rooms
 ##     keep the shell's rock.
 ##
 ##   - and each face is built of the wall kit of the room it looks into (WallKitRule, TODO FEAT.3: the elven and the
@@ -156,7 +156,7 @@ static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 		sides[side] = 0.0 if exits.has(Grid.SIDES[side]) else 1.0
 	return Vector4(sides[0], sides[1], sides[2], sides[3])
 
-## A street under the open sky that is not paved (MaterialRule.street_floor(): packed earth, sand, or cobbles where
+## A street under the open sky that is not paved (MaterialRule.street_floor(): packed earth, sand, gravel or cobbles where
 ## its words name them in a town whose streets are not paved): its floor's kind on the terrain shader, as a roofed
 ## floor's is set (dress_floor()). Returns the kind set, 0 where none was.
 static func dress_street(view: MapRoomView, floor: String) -> int:

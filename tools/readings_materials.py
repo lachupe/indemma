@@ -34,8 +34,7 @@ context (a cave or a building) pick among the stone kinds. A guess is dropped un
 quoted majority of its area agrees. MMapper's terrain is a hard fact (never re-derived from the words): a room of
 INDOORS, CAVERN or TUNNEL has walls; a cave's (CAVERN, TUNNEL) walls are never timber, wattle, hide or living wood;
 a cave floor of rock and an outdoor floor of natural ground (grass, dirt, rock) are the terrain's own and not
-written -- but a town's street (terrain CITY under the sky), whose terrain is paving, keeps earth and sand (gravel and
-pebbles are sand there), and broken paving where its words say so (FIX.116: MaterialRule.street_floor() reads it). An indoor room with no walls of its own takes the nearest stated walls of its building (rooms joined
+written -- but a town's street (terrain CITY under the sky), whose terrain is paving, keeps earth, sand and gravel, and broken paving where its words say so (FIX.116: MaterialRule.street_floor() reads it). An indoor room with no walls of its own takes the nearest stated walls of its building (rooms joined
 through exits, all with walls, in one area, within three steps). Culture and state are written only for a room with
 something built (walls or a floor of a built kind, or a `built` row); guesses are dropped.
 
@@ -65,7 +64,8 @@ PLACES = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_places.json')
 
 WALLS = ('dressed_stone', 'rough_stone', 'hewn_rock', 'living_rock', 'marble', 'brick', 'timber', 'wattle', 'earth',
          'hide', 'living_wood')
-FLOORS = ('flagstones', 'cobbles', 'tiles', 'marble', 'planks', 'earth', 'rushes', 'carpet', 'rock', 'sand', 'broken')
+FLOORS = ('flagstones', 'cobbles', 'tiles', 'marble', 'planks', 'earth', 'rushes', 'carpet', 'rock', 'sand', 'gravel',
+          'broken')
 STONE_WALLS = {'dressed_stone': 'worked', 'rough_stone': 'worked', 'hewn_rock': 'worked', 'living_rock': 'natural',
                'marble': 'worked', 'brick': 'worked'}
 CULTURES = ('dwarven', 'numenorean', 'elven', 'silvan', 'mannish', 'dunlending', 'hobbit', 'orcish', 'trollish')
@@ -134,14 +134,11 @@ FLOOR_WORDS = [
                    r'slate|basalt|steps|hewn'),
     ('earth', r'earth(?:en)?|dirt|mud|clay|soil|dry_earth|humus|peat|loam|dust|guano|ash'),
     ('sand', r'sand|silt'),
-    ('rock', r'rock|rocky|scree|rubble|gravel|pebbles|stones|boulders'),
+    ('gravel', r'gravel(?:led|ly)?|pebbles?|pebbly|shingle|crushed stones?'),
+    ('rock', r'rock|rocky|scree|rubble|stones|boulders'),
 ]
-NATURAL_GROUND = {'earth', 'rock', 'sand'}
-# A town's street (terrain CITY, no walls): its terrain is paving, so earth and sand are its words, not the terrain's own
-# (FIX.116, the user of Bree's streets, 2026-10-08: "check it out together with descriptions"). Gravel, pebbles and
-# shingle on a street are its sand (the gravel road style); bare rock or stones on a street are no floor of their own.
-STREET_GROUND = {'earth', 'sand'}
-GRAVEL_RX = re.compile(r'\b(?:gravel|pebbles?|shingle|crushed stones?)\b')
+NATURAL_GROUND = {'earth', 'rock', 'sand', 'gravel'}
+STREET_GROUND = {'earth', 'sand', 'gravel'}
 # Broken paving, in a sentence of the street's own words: its stones damaged, or under mud. Read only where the street's
 # floor is stone (flagstones, cobbles), or where stones are said to lie under mud (A Small Square, 21424: "a few stones
 # poke out of the mud ... once, this road was paved with cobblestone").
@@ -178,6 +175,7 @@ def _rx(pattern, plural=False):
 
 MATERIAL_RX = [(k, _rx(p)) for k, p in MATERIAL_WORDS]
 FLOOR_RX = [(k, _rx(p)) for k, p in FLOOR_WORDS]
+GRAVEL_RX = dict(FLOOR_RX)['gravel']
 TONE_RX = [(k, _rx(p)) for k, p in TONES]
 ROUGH_RX, HEWN_RX, DRESSED_RX = _rx(ROUGH), _rx(HEWN), _rx(DRESSED)
 RUG_RX = _rx(RUG_WORDS)
@@ -445,8 +443,6 @@ def street_floor(room, kind, value, evidence):
     broken = BROKEN_RX.search(words) if kind in STONE_STREET else None
     if broken or under:
         return 'broken', '"%s"' % (broken or under).group(0)
-    if kind == 'rock' and GRAVEL_RX.search(text_of(value) + ' ' + evidence.lower()):
-        return 'sand', evidence
     if kind in BUILT_FLOORS or kind in STREET_GROUND:
         return kind, evidence
     return None
@@ -482,6 +478,8 @@ def floor_of(room, reading, count):
     found = [f if len(f) == 4 else f + (f[0],) for f in found]
     found.sort(key=lambda f: ORDER.get(f[1], 6))
     for kind, basis, evidence, value in found:
+        if kind == 'rock' and GRAVEL_RX.search(text_of(value) + ' ' + evidence.lower()):
+            kind = 'gravel'
         if on_street:
             laid = street_floor(room, kind, value, evidence)
             if laid is None:
@@ -489,7 +487,6 @@ def floor_of(room, reading, count):
                 continue
             if laid[0] != kind:
                 count['floor: a street\'s %s read as %s' % (kind, laid[0])] += 1
-            # Broken paving is the room's own words (BROKEN_RX), whatever the basis of the floor it breaks.
             return laid[0], 'desc' if laid[0] == 'broken' and kind != 'broken' else basis, laid[1]
         if cave and kind == 'rock' and room['terrain'] != 'INDOORS':
             count['floor: rock in a cave (the terrain\'s own)'] += 1

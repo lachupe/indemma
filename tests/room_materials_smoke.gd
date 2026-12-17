@@ -193,9 +193,10 @@ func check_streets() -> void:
 	check(MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "cobbles"}}, "") == "cobbles"
 		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "earth"}}, "") == "earth"
 		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "sand"}}, "") == "sand"
+		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "gravel"}}, "") == "gravel"
 		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "broken"}}, "") == "broken"
 		and MaterialRule.street_floor("CITY", town, {"materials": {"floor": "broken"}}, "") == "broken",
-		"A street's own words of earth, sand, cobbles or broken paving lay it in any town")
+		"A street's own words of earth, sand, gravel, cobbles or broken paving lay it in any town")
 	check(MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "flagstones"}}, "").is_empty()
 		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "planks"}}, "").is_empty()
 		and MaterialRule.street_floor("CITY", null, null, "").is_empty() and MaterialRule.street_floor("FIELD", town, null, "").is_empty()
@@ -203,9 +204,9 @@ func check_streets() -> void:
 		and MaterialRule.street_floor("INDOORS", town, null, "").is_empty(),
 		"Nothing else changes in a town that says nothing, nor off the streets")
 	check(OverlaySchema.patch_error({"region": "bree", "streets": "earth"}).is_empty() and OverlaySchema.patch_error({"streets": "paved"}).is_empty()
-		and OverlaySchema.patch_error({"streets": "broken"}).is_empty()
+		and OverlaySchema.patch_error({"streets": "broken"}).is_empty() and OverlaySchema.patch_error({"streets": "gravel"}).is_empty()
 		and not OverlaySchema.patch_error({"streets": "tarmac"}).is_empty() and not OverlaySchema.patch_error({"streets": true}).is_empty(),
-		"`streets` is an overlay field: earth, sand, cobbles, broken or paved")
+		"`streets` is an overlay field: earth, sand, gravel, cobbles, broken or paved")
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "40", Vector3i(0, 0, 0), "CITY", {}, {"area": "Mudtown"})
 	LayoutOrder.add_room(map, "41", Vector3i(2, 0, 0), "CITY", {}, {"area": "Mudtown"})
@@ -215,6 +216,7 @@ func check_streets() -> void:
 	LayoutOrder.add_room(map, "45", Vector3i(10, 0, 0), "FIELD", {}, {"area": "Mudtown"})
 	LayoutOrder.add_room(map, "46", Vector3i(12, 0, 0), "CITY", {}, {"area": "Stonetown"})
 	LayoutOrder.add_room(map, "47", Vector3i(14, 0, 0), "CITY", {}, {"area": "Stonetown"})
+	LayoutOrder.add_room(map, "48", Vector3i(16, 0, 0), "CITY", {}, {"area": "Stonetown"})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	overlay.data["areas"]["Mudtown"] = {"region": "bree", "streets": "earth"}
 	overlay.data["areas"]["Stonetown"] = {"region": "bree"}
@@ -223,17 +225,18 @@ func check_streets() -> void:
 	overlay.set_room_entry("44", {"streets": "sand", "ground_color": "112233"})
 	overlay.set_room_entry("46", entry({"floor": "broken", "how": {"floor": "desc"}}))
 	overlay.set_room_entry("47", entry({"floor": "earth", "how": {"floor": "stated"}}))
+	overlay.set_room_entry("48", entry({"floor": "gravel", "how": {"floor": "stated"}}))
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the floor fixture has edges and ways")
 	check(WayRecords.of(map).found, "the fixture's way records load before applying the floor layer")
 	var paving: String = Vocab.ground_colour("CITY")
-	var floors: String = seed_floors("streets", {"41": "cobbles", "46": "broken", "47": "earth"})
+	var floors: String = seed_floors("streets", {"41": "cobbles", "46": "broken", "47": "earth", "48": "gravel"})
 	var wanted: Dictionary = {"40": ["earth", MaterialRule.STREET_COLOURS["earth"], "dirt", 2], "41": ["cobbles", "", "", 4], "42": ["", "", "", 0],
 		"43": ["", "", "", 0], "44": ["sand", "112233", "gravel", 8], "45": ["", "", "", 0], "46": ["broken", "", "", 9],
-		"47": ["earth", MaterialRule.STREET_COLOURS["earth"], "dirt", 2]}
+		"47": ["earth", MaterialRule.STREET_COLOURS["earth"], "dirt", 2], "48": ["gravel", MaterialRule.STREET_COLOURS["gravel"], "gravel", 10]}
 	var blends: Dictionary = {"40": GroundKinds.BARE_EARTH, "41": GroundKinds.PAVING, "42": GroundKinds.PAVING, "43": GroundKinds.PAVING,
-		"44": GroundKinds.BARE_SAND, "46": GroundKinds.PAVING, "47": GroundKinds.BARE_EARTH}
+		"44": GroundKinds.BARE_SAND, "46": GroundKinds.PAVING, "47": GroundKinds.BARE_EARTH, "48": GroundKinds.BARE_SAND}
 	map.bake_folder = floors
 	await BakedFixture.within(floors, streets_drawn.bind(map, overlay, paving, wanted, blends))
 	var shipped: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/overlays/regions.json"))
