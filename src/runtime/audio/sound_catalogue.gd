@@ -105,14 +105,14 @@ func same_kind(id: String, other: String) -> bool:
 	return looped(id) == looped(other) and emitter_of(id) == emitter_of(other)
 
 func path_of(id: String) -> String:
-	if own.has(id):
+	if not own.path_of(id).is_empty():
 		return own.path_of(id)
 	var held: PackedStringArray = files(id)
 	return folder.path_join(held[0]) if not held.is_empty() else ""
 
 func paths_of(id: String) -> PackedStringArray:
 	var out: PackedStringArray = []
-	if own.has(id):
+	if not own.path_of(id).is_empty():
 		out.append(own.path_of(id))
 	for held: String in files(id):
 		out.append(folder.path_join(held))

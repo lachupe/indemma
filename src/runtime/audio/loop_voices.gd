@@ -40,7 +40,7 @@ func tick(delta: float, fade_seconds: float, scale: float, paused: bool) -> void
 func start(order: MusicFade.Order) -> void:
 	var path: String = str(path_of.call(order.key))
 	starts[order.slot] = order.at
-	var ticket := owner_engine.request(order.key, path, arrived.bind(order.slot))
+	var ticket := owner_engine.request(order.key, path, arrived.bind(order.slot), path_of.bind(order.key))
 	pending[order.slot] = ticket
 	owner_engine.read_audio(ticket)
 

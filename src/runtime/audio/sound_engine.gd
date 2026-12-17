@@ -14,6 +14,7 @@ class Request:
 	var stream: AudioStream
 	var completed: Callable
 	var failed: Callable
+	var pick: Callable
 
 	func _init(file: String, callback: Callable, report: Callable) -> void:
 		path = file
@@ -105,9 +106,6 @@ func own_bus() -> String:
 	return SoundSettings.OWN_BUSES.get(settings.choice(SoundSettings.OWN_BUS), SoundSettings.OWN_BUSES[SoundSettings.OWN_EFFECTS])
 
 func reload() -> int:
-	for path: String in failed_paths.keys():
-		if not path.begins_with("res://"):
-			failed_paths.erase(path)
 	catalogue().take_own(PlayerSounds.new(own_folder), own_bus())
 	if shots != null:
 		shots.stop_all()
@@ -173,13 +171,17 @@ func _enter_tree() -> void:
 		add_child(listener)
 	listener.make_current()
 
-func request(id: String, path: String, callback: Callable = Callable()) -> Request:
-	return Request.new(path, callback, report_failure.bind(id))
+func request(id: String, path: String, callback: Callable = Callable(), pick: Callable = Callable()) -> Request:
+	var ticket := Request.new(path, callback, report_failure.bind(id, catalogue().own))
+	ticket.pick = pick if pick.is_valid() else picked.bind(id)
+	return ticket
 
-func report_failure(path: String, id: String) -> void:
+func picked(id: String) -> String:
+	return catalogue().resolve(id, available).path
+
+func report_failure(path: String, id: String, own: PlayerSounds = null) -> void:
 	if not path.is_empty() and not path.begins_with("res://"):
-		if not failed_paths.has(path):
-			failed_paths[path] = true
+		if own != null and own.lose(path):
 			push_warning("Audio: unreadable %s (%s)" % [path.get_file(), id])
 		return
 	if path.begins_with("res://") and ResourceLoader.exists(path):
@@ -191,7 +193,7 @@ func report_failure(path: String, id: String) -> void:
 func available(path: String) -> bool:
 	if path.is_empty() or failed_paths.has(path):
 		return false
-	return ResourceLoader.exists(path) if path.begins_with("res://") else FileAccess.file_exists(path)
+	return ResourceLoader.exists(path) if path.begins_with("res://") else catalogue().own.readable(path) == path
 
 func recording(sounds: SoundCatalogue, id: String, rng: RandomNumberGenerator = null) -> SoundCatalogue.Recording:
 	var found := sounds.resolve(id, available, rng)
@@ -201,7 +203,8 @@ func recording(sounds: SoundCatalogue, id: String, rng: RandomNumberGenerator = 
 
 func read_audio(ticket: Request) -> void:
 	if not available(ticket.path):
-		ticket.finish(null)
+		if not fell_back(ticket):
+			ticket.finish(null)
 		return
 	if not ticket.path.begins_with("res://"):
 		var read := FileRead.new()
@@ -232,8 +235,22 @@ func take_reads() -> void:
 			continue
 		Workers.wait(read.task)
 		Workers.forget(read.task)
+		if (read.stream == null or read.stream.get_length() <= 0.0) and fell_back(read.ticket):
+			continue
 		read.ticket.finish(read.stream)
 	reads = out
+
+func fell_back(ticket: Request) -> bool:
+	if ticket.state != Request.State.PENDING or ticket.path.begins_with("res://"):
+		return false
+	if ticket.failed.is_valid():
+		ticket.failed.call(ticket.path)
+	var next: String = str(ticket.pick.call()) if ticket.pick.is_valid() else ""
+	if next.is_empty() or next == ticket.path:
+		return false
+	ticket.path = next
+	read_audio(ticket)
+	return true
 
 static func looping(stream: AudioStream, on: bool) -> void:
 	if stream is AudioStreamOggVorbis:
@@ -241,7 +258,10 @@ static func looping(stream: AudioStream, on: bool) -> void:
 	elif stream is AudioStreamMP3:
 		(stream as AudioStreamMP3).loop = on
 	elif stream is AudioStreamWAV:
-		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD if on else AudioStreamWAV.LOOP_DISABLED
+		var wav := stream as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD if on else AudioStreamWAV.LOOP_DISABLED
+		if on and wav.loop_end <= wav.loop_begin:
+			wav.loop_end = int(wav.get_length() * wav.mix_rate)
 
 func stream_voice(bus: StringName) -> AudioStreamPlayer:
 	var voice := AudioStreamPlayer.new()

@@ -63,5 +63,12 @@ mine first, none), "New sounds" bus (effects, notify) and "Open my sounds folder
 sidecar file.
 Validation: tests/player_sounds_smoke.gd on a made folder; audio, music, point, bed, settings and mix smokes pass.
 Next action: the user's try with a file of their own (pt.forge.ogg at the forge).
-Blockers / unverified: the first play of an unreadable file is silent (the next one plays the game's); two zones that
-both fall to music.default restart it at the zone change; mp3 player files are untested (no mp3 in the checkout).
+Review fixes: a player file that fails to read is marked in `PlayerSounds.broken` and no lookup offers it again
+until `#audio {reload}` (resolve, path_of, paths_of and the music's zone and default tracks alike); a failed read
+re-picks at once (`SoundEngine.fell_back`), so the game's sound or track plays on the first try for commands, beds,
+points and music; a read begun before a reload marks only the folder it was asked from; a looped player WAV gets its
+loop end.
+Blockers / unverified: a one-shot fired through `ShotVoices` is still silent the first time any file is read, the
+game's too (it plays from the cache, not on arrival); two zones that both fall to music.default restart it at the
+zone change; mp3 player files are untested (no mp3 in the checkout); no test that an OWN_BUS change moves an
+already playing new id; pending worker reads are not waited for when the engine is freed.

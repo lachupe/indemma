@@ -11,6 +11,7 @@ class FileWarnings extends Logger:
 			count += 1
 
 const GAME_TAKE: String = "res://assets/sounds/beds/marsh.ogg"
+const GAME_HILLS: String = "res://assets/sounds/beds/hills.ogg"
 const SOUNDS: Dictionary = {
 	"bed.field": {"what": "open grass", "status": "chosen", "files": ["beds/field_day.ogg"], "bus": "ambience"},
 	"bed.hills": {"what": "wind", "status": "chosen", "files": ["beds/hills.ogg"], "bus": "ambience"},
@@ -30,6 +31,7 @@ func run() -> void:
 	await check_unreadable()
 	check_reload()
 	check_music_choice()
+	await check_music_falls_back()
 	end_test(0)
 
 func make_folder() -> void:
@@ -40,6 +42,7 @@ func make_folder() -> void:
 		FileAccess.open(folder.path_join(name), FileAccess.WRITE).store_buffer(take)
 	FileAccess.open(folder.path_join(PlayerSounds.ZONES).path_join("shire.ogg"), FileAccess.WRITE).store_buffer(take)
 	FileAccess.open(folder.path_join("bed.hills.ogg"), FileAccess.WRITE).store_string("not a sound")
+	FileAccess.open(folder.path_join(PlayerSounds.ZONES).path_join("moria.ogg"), FileAccess.WRITE).store_string("not a sound")
 	var beep := AudioStreamWAV.new()
 	beep.format = AudioStreamWAV.FORMAT_16_BITS
 	beep.mix_rate = 22050
@@ -113,14 +116,25 @@ func check_unreadable() -> void:
 	var engine: SoundEngine = made()[1]
 	var sounds: SoundCatalogue = engine.catalogue()
 	check(sounds.resolve("bed.hills", engine.available).own, "the unreadable file is tried first")
-	for attempt: int in 2:
-		engine.commands.start("bed.hills", false)
-		await await_until(func() -> bool: return engine.commands.pending.is_empty(), 10.0, "the read")
+	engine.commands.start("bed.hills", false)
+	await await_until(func() -> bool: return engine.commands.pending.is_empty(), 10.0, "the read")
+	var first: AudioStreamPlayer = engine.commands.once[0] if not engine.commands.once.is_empty() else null
+	check(first != null and first.stream != null, "the game's sound plays on the first try when the player's file will not read")
 	var after := sounds.resolve("bed.hills", engine.available)
-	check(not after.own and after.path == "res://assets/sounds/beds/hills.ogg", "a file that will not read gives way to the game's")
+	check(not after.own and after.path == GAME_HILLS, "a file that will not read gives way to the game's")
+	check(sounds.path_of("bed.hills") == GAME_HILLS and sounds.paths_of("bed.hills")[0] == GAME_HILLS,
+		"path_of and paths_of give the same answer as resolve")
+	engine.commands.stop_all()
+	engine.commands.start("bed.hills", false)
+	await await_until(func() -> bool: return engine.commands.pending.is_empty(), 10.0, "the second read")
 	check(warnings.count == 1, "an unreadable file is reported once, not %d times" % warnings.count)
 	engine.reload()
 	check(sounds.resolve("bed.hills", engine.available).own, "a reload tries the player's file again")
+	engine.commands.stop_all()
+	engine.commands.start("bed.hills", false)
+	engine.reload()
+	await await_until(func() -> bool: return engine.commands.pending.is_empty(), 10.0, "the read across a reload")
+	check(sounds.resolve("bed.hills", engine.available).own, "a read begun before a reload does not mark the file the reload found")
 	OS.remove_logger(warnings)
 	engine.free()
 
@@ -153,3 +167,32 @@ func check_music_choice() -> void:
 		"none silences the music without muting it")
 	music.free()
 	engine.free()
+
+func check_music_falls_back() -> void:
+	var engine: SoundEngine = made()[1]
+	var music := MusicPlayer.new(engine, Contexts.new())
+	engine.music = music
+	engine.add_child(music)
+	music.set_process(false)
+	var mine: String = folder.path_join("music.default.ogg")
+	check(await music_plays(music, "moria"), "a track plays where the zone's own file will not read")
+	check(music.path_of("moria") == mine and not music.track.fade.missing.has("moria"),
+		"an unreadable zone track gives way and the zone still has music")
+	engine.settings.set_value(SoundSettings.MUSIC_SOURCE, SoundSettings.MUSIC_GAME, false)
+	check(slots_empty(music.track), "changing the music played renews the track")
+	engine.settings.set_value(SoundSettings.MUSIC_SOURCE, SoundSettings.MUSIC_MINE, false)
+	check(await music_plays(music, "shire"), "the zone's own track plays")
+	engine.reload()
+	check(slots_empty(music.track), "#audio reload renews the track")
+	engine.free()
+
+func music_plays(music: MusicPlayer, key: String) -> bool:
+	music.track.fade.want(key)
+	return await await_until(func() -> bool:
+		music.track.tick(0.1, 1.0, 1.0, false)
+		return music.track.settled() and music.track.voices.any(func(voice: AudioStreamPlayer) -> bool: return voice.stream != null),
+		10.0, "the %s track" % key)
+
+func slots_empty(track: LoopVoices) -> bool:
+	return track.fade.slots.all(func(slot: MusicFade.Slot) -> bool: return slot.key.is_empty()) \
+		and track.voices.all(func(voice: AudioStreamPlayer) -> bool: return voice.stream == null)

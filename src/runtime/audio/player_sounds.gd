@@ -9,6 +9,7 @@ const KINDS: PackedStringArray = ["ogg", "mp3", "wav"]
 var folder: String = ""
 var files: Dictionary[String, String] = {}
 var zones: Dictionary[String, String] = {}
+var broken: Dictionary[String, bool] = {}
 
 func _init(where: String = "") -> void:
 	folder = where
@@ -33,10 +34,19 @@ func has(id: String) -> bool:
 	return files.has(id)
 
 func path_of(id: String) -> String:
-	return files.get(id, "")
+	return readable(str(files.get(id, "")))
 
 func zone_path(key: String) -> String:
-	return zones.get(key, "")
+	return readable(str(zones.get(key, "")))
+
+func readable(path: String) -> String:
+	return "" if path.is_empty() or broken.has(path) or not FileAccess.file_exists(path) else path
+
+func lose(path: String) -> bool:
+	if broken.has(path):
+		return false
+	broken[path] = true
+	return true
 
 func default_path() -> String:
 	return path_of(DEFAULT)
