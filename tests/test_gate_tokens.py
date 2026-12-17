@@ -84,6 +84,19 @@ class GateTokens(unittest.TestCase):
         code, said = self.take()
         self.assertEqual(code, 0, "a later gate does not count against an earlier one: " + said)
 
+    def test_gates_started_together_never_exceed_the_limit(self):
+        (self.tmp / "machine.conf").write_text("GATE_TOKENS=1\n")
+        inside = self.tmp / "inside"
+        inside.mkdir()
+        hold = ('source tools/machine.sh; source tools/lib/gate_tokens.sh; gate_token_take || exit $?; '
+                f'touch "{inside}/$$"; n=$(ls "{inside}" | wc -l); (( n > 1 )) && echo overlap; sleep 0.1; '
+                f'rm -f "{inside}/$$"; gate_token_give')
+        gates = [subprocess.Popen(["bash", "-c", hold], cwd=REAL, env={**self.env, "GATE_TOKEN_WAIT": "60"},
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for _ in range(12)]
+        said = [gate.communicate(timeout=120)[0] for gate in gates]
+        self.assertEqual([gate.returncode for gate in gates], [0] * 12, said)
+        self.assertFalse(any("overlap" in s for s in said), said)
+
     def test_a_waiter_takes_the_token_a_finished_gate_gives_back(self):
         first, _ = self.gate_ahead()
         for _ in range(2):

@@ -29,9 +29,12 @@ gate_token_take() {
   local now limit ahead said="" began=$SECONDS
   gate_token_dir="${GATE_TOKEN_DIR:-$(git rev-parse --path-format=absolute --git-common-dir)/gate-tokens}"
   mkdir -p "$gate_token_dir" || return 1
-  now="${EPOCHREALTIME/[.,]/}"
-  gate_token="$gate_token_dir/$(printf '%016d%08d' "$now" "$$")"
-  echo "$$ $(proc_start $$)" > "$gate_token_dir/.new.$$" && mv "$gate_token_dir/.new.$$" "$gate_token" || return 1
+  {
+    flock 7 || return 1
+    now="${EPOCHREALTIME/[.,]/}"
+    gate_token="$gate_token_dir/$(printf '%016d%08d' "$now" "$$")"
+    echo "$$ $(proc_start $$)" > "$gate_token_dir/.new.$$" && mv "$gate_token_dir/.new.$$" "$gate_token" || return 1
+  } 7> "$gate_token_dir.lock"
   while :; do
     limit="$(gate_token_limit)"
     ahead="$(gate_token_ahead)"
