@@ -32,7 +32,6 @@ func run() -> void:
 	check_ground_cover_turns()
 	check_adaptive_play()
 	check_quiet_budget()
-	check_gpu_spare()
 	check_hold()
 	await check_view_hold()
 	await check_text_turn()
@@ -220,34 +219,6 @@ func check_quiet_budget() -> void:
 	budget.begin_frame(FrameBudget.Mode.REST, true, 80)
 	check(not budget.catch_up and budget.cap() == 1000 and budget.frame_target() == 12000, "danger cancels catch-up immediately")
 	Engine.max_fps = previous
-
-func check_gpu_spare() -> void:
-	var budget := fresh()
-	budget.target_held_usec = 12000
-	for frame: int in range(64):
-		budget.note_base(10000, 4000)
-		budget.note_gpu_bound(90000, 10000, 4000)
-	var waiting: int = budget.stream_slice()
-	check(waiting > FrameBudget.SLICE_CAP_USEC and waiting <= FrameBudget.FILL_MOST_USEC,
-		"a frame whose GPU time is longer than the main thread's work lends the difference to the stream, at most FILL_MOST_USEC (%d)" % waiting)
-	check(waiting <= 90000 - budget.base_held_usec, "the time lent never reaches past the GPU's frame (%d)" % waiting)
-	for frame: int in range(24):
-		budget.note_base(30000, 4000)
-		budget.note_gpu_bound(9000, 30000, 4000)
-	check(budget.gpu_spare_usec == 0 and budget.stream_slice() == budget.paced_slice(),
-		"frames whose GPU time is shorter than the main thread's work lend nothing: the slice is the paced one (%d)" % budget.stream_slice())
-	budget.note_gpu_bound(90000, 10000, 4000)
-	budget.note_gpu_bound(90000, -1, 0)
-	var no_clock: bool = budget.gpu_spare_usec == 0
-	budget.note_gpu_bound(90000, 10000, 4000)
-	budget.note_gpu_bound(-1, 10000, 4000)
-	check(no_clock and budget.gpu_spare_usec == 0, "a frame whose thread clock or GPU time is unknown lends nothing")
-	for frame: int in range(64):
-		budget.note_gpu_bound(90000, 10000, 4000)
-	var first: int = budget.gpu_spare_usec
-	budget.note_gpu_bound(40000, 10000, 4000)
-	check(budget.gpu_spare_usec < first and budget.gpu_spare_usec <= 40000 - 6000,
-		"a shorter GPU frame shrinks the loan at once (%d after %d)" % [budget.gpu_spare_usec, first])
 
 func check_hold() -> void:
 	var budget := fresh()

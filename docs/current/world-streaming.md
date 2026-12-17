@@ -132,13 +132,7 @@ A step (`refresh(id)`) builds the room stepped into at once and nothing else in 
 `FrameBudget.stream_slice()`: the preset's target held time (`DrawReach.STREAM_TARGET_USEC`: 12 ms on the laptop
 preset, 15 ms otherwise, ADR 0251) less the base held time of the frames before (an average of each frame's held time
 with its streaming taken off), between `SLICE_FLOOR_USEC` = 4 ms and `SLICE_CAP_USEC` = 12 ms. Slow frames shrink the
-slice, so the work spreads over more frames. Where the GPU is the bottleneck (its measured time a frame,
-`viewport_get_measured_render_time_gpu`, longer than the main thread's held time), the main thread would only wait for
-it, so the slice grows to that difference (PERF.148, `note_gpu_bound()`): the GPU's time less the base held time less
-`WAIT_MARGIN_USEC` = 3 ms, at most `FILL_MOST_USEC` = 50 ms, averaged up slowly and cut at once by a shorter GPU frame;
-a frame whose GPU time is not `WAIT_LEAST_USEC` = 2 ms past the held time halves it, and without the GPU's time or the
-thread's clock there is none. The GPU-bound frame is no longer for it, and a CPU-bound one gets nothing (a wait the
-main thread does in series, such as Xvfb's copy of each frame on the test machine, is not GPU time and lends nothing). While the
+slice, so the work spreads over more frames. While the
 view is held (mode `hold`) the slice is `FILL_MOST_USEC` less the base held time. Combat, an enemy, traffic or a
 backlog keep their small allowance either way (`PlayPacing`). The owners ask in this order: the kit warmer's scan, the walls and
 ceilings, the plans laid, the rooms woken from rest, the rooms built (the reach's critical rooms, then the window's),

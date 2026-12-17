@@ -11,8 +11,6 @@ const BASE_WEIGHT: int = 8
 const LONG_FRAME_USEC: int = 25000
 const LONG_FRAME_SLACK_USEC: int = 8000
 const FILL_MOST_USEC: int = 50000
-const WAIT_LEAST_USEC: int = 2000
-const WAIT_MARGIN_USEC: int = 3000
 const FLUSH_USEC: int = 2000000
 const LINES_PER_SECOND: int = 8
 const LOG_LIMIT_BYTES: int = 1 << 20
@@ -36,7 +34,6 @@ var mode: Mode = Mode.REST
 var still: bool = false
 var target_held_usec: int = SLICE_CAP_USEC
 var base_held_usec: int = 0
-var gpu_spare_usec: int = 0
 var catch_up: bool = false
 var _slice: int = SLICE_CAP_USEC
 var _frame: int = -1
@@ -340,8 +337,7 @@ func frame_target() -> int:
 	var fps: int = Engine.max_fps
 	if not pacing.online or pacing.reason != "clear":
 		return target_held_usec
-	var beyond: int = spare_beyond()
-	var target: int = maxi(target_held_usec, base_held_usec + beyond) if beyond > 0 else target_held_usec
+	var target: int = maxi(target_held_usec, base_held_usec + held_slice()) if mode == Mode.HOLD else target_held_usec
 	if fps <= 0:
 		return target
 	@warning_ignore("integer_division")
@@ -368,7 +364,7 @@ func stream_slice() -> int:
 	var paced: int = paced_slice()
 	if pacing.online and pacing.reason != "clear":
 		return paced
-	return maxi(paced, spare_beyond())
+	return maxi(paced, held_slice()) if mode == Mode.HOLD else paced
 
 func paced_slice() -> int:
 	if pacing.online:
@@ -377,28 +373,14 @@ func paced_slice() -> int:
 		return SLICE_CAP_USEC
 	return clampi(target_held_usec - base_held_usec, SLICE_FLOOR_USEC, SLICE_CAP_USEC)
 
-func spare_beyond() -> int:
-	if mode == Mode.HOLD:
-		return clampi(FILL_MOST_USEC - base_held_usec, SLICE_FLOOR_USEC, FILL_MOST_USEC)
-	return mini(gpu_spare_usec, FILL_MOST_USEC)
+func held_slice() -> int:
+	return clampi(FILL_MOST_USEC - base_held_usec, SLICE_FLOOR_USEC, FILL_MOST_USEC)
 
 func note_base(held: int, streamed: int) -> void:
 	if held < 0:
 		return
 	@warning_ignore("integer_division")
 	base_held_usec += (maxi(0, held - streamed) - base_held_usec) / BASE_WEIGHT
-
-func note_gpu_bound(gpu: int, held: int, streamed: int) -> void:
-	if gpu < 0 or held < 0:
-		gpu_spare_usec = 0
-		return
-	if gpu - held < WAIT_LEAST_USEC:
-		@warning_ignore("integer_division")
-		gpu_spare_usec /= 2
-		return
-	var spare: int = maxi(0, gpu - maxi(0, held - streamed) - WAIT_MARGIN_USEC)
-	@warning_ignore("integer_division")
-	gpu_spare_usec = spare if spare < gpu_spare_usec else gpu_spare_usec + (spare - gpu_spare_usec) / BASE_WEIGHT
 
 static func left_now(owner: StringName) -> int:
 	var budget: FrameBudget = shared()
@@ -601,8 +583,6 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 	note_base(held, _cap_used)
 	var gpu: int = gpu_usec()
 	last_frame["gpu_usec"] = gpu
-	var clocked: bool = work_usec >= 0 and draw_clock >= 0 and end_clock.size() > 0 and end_clock[0] >= draw_clock
-	note_gpu_bound(gpu, held if clocked else -1, _cap_used)
 	var closed_at: int = Time.get_ticks_usec()
 	meter.add(held, closed_at, gpu)
 	sample_play(closed_at, held, _cap_used, cap_usec)
@@ -612,7 +592,6 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 		minute.merge(delays.summary())
 		minute["stream_slice_ms"] = _slice / 1000.0
 		minute["base_held_ms"] = base_held_usec / 1000.0
-		minute["gpu_spare_ms"] = gpu_spare_usec / 1000.0
 		_lines.append(JSON.stringify(minute))
 		var slow: String = delays.warning()
 		if not slow.is_empty():
