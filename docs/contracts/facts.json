@@ -1572,10 +1572,13 @@
     {
      "pattern": "\\bdeck_pair\\(",
      "paths": [
-     	"bake/**/*.py"
+      "bake/**/*.py",
+      "tools/found_gd/**/*.gd"
      ],
      "allow": [],
-     "known": [],
+     "known": [
+      "tools/found_gd/ways/way_rules.gd"
+     ],
      "removed_by": "FIX.1200 (a deck is a bridge or a waterfront's deck over its water, told by bake/ways/deck_ends.py deck_of() and passed to ground_plan.plan(); the bridge-only deck_pair() deleted: a pier was taken for a column and its ladder freed to stairs through the deck)"
     }
    ],

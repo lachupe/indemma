@@ -22,7 +22,7 @@ Fact and owner: the way's kind (ways drawn from words): look up with tools/facts
 
 ## Acceptance
 
-- A rule test: a vertical way whose words name a ladder is never drawn as a stair or well; a way down from a deck over water stands beside the deck.
+- A rule test: a way down from a deck over water (a bridge or a waterfront deck) is a ladder beside the deck, never a stair or well through it. (Narrowed 2026-12-17 after review: whether any ladder named in the words may still become stairs, a slope, a hole or a trapdoor under ADR 0228's free-standing fallback is the user's question in FIX.1207.)
 - 110713 shows a ladder beside the pier.
 
 ## Validation
@@ -42,8 +42,8 @@ bridge-only way_columns.deck_pair() deleted, forbidden in facts way.vertical). A
 without a deck); ground_reach.applies() and ground_plan.plan() take the deck from the caller, so a pier's way down goes the deck's way:
 deck_ends.deck_ladder() hangs a bridge's ladder over its side near the bank, a waterfront deck's (end_ladder()) past the end it runs
 out to (run_out(): the water side facing its land end, or the water side nearest a hand's bare point), foot on the water or ground.
-Record: ground way, branch "deck ladder", support kind "deck", beside_deck. ADR 0228 note added. Kept world: 1 way changes (110713 down,
-stairs -> ladder beside the deck); <storage>/ticket-analysis-1216/ladder-1200.md.
+Record: ground way, branch "deck ladder", support kind "deck", beside_deck. ADR 0228 note added. Kept world: 1 way changes visibly (110713 down,
+stairs -> ladder beside the deck); 13452 down and 13448 up (Wooden Landing over the Glanduin, already ground ways side by side) change record bytes only (beside_deck false, beneath true in their place); <storage>/ticket-analysis-1216/ladder-1200.md.
 Validation: tests/test_ground_ways.py PierWays (synthetic pier: deck_of, applies, ladder past the pier's end on the water, the placed
 end a deck ladder, never stairs/slope/hole/trapdoor); way tests and tests/test_fact_owners.py green; quick_gate on the branch.
 Next action: the coordinator's bake; a picture of 110713 (a ladder beside the pier, no well under it).
