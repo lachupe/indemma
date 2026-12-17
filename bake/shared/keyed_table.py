@@ -14,6 +14,9 @@ A selector is one of:
     *.f.g:v             the row keys whose list at f.g holds v
     k?                  whether row k is there and holds anything
     k  k.f  k.f.g       row k whole, or the value at f.g of row k
+Each row key, field and held value in a selector is escaped (escape()): `%`, the marks above and the marks a record's formats join by
+(`#`, `,`, `=`, `|`, `/`) and control characters stand as `%XX`, so a key holding one names its own row. A key that is no string is in no
+JSON object: its absence is constant and no read.
 The helpers above take a plain dict of rows as well (a test's, a caller's), and then read it as it is. A read of the file outside load() is a
 whole-file read, as any open() is. TABLES names the tables read so, each with the key its rows sit under (a copy elsewhere, a test's, by
 its file name).
@@ -25,6 +28,7 @@ import hashlib
 import json
 import os
 import sys
+import urllib.parse
 
 from bake.shared import code_ran
 from bake.shared.data_sums import PART, parted
@@ -38,6 +42,19 @@ PRESENT = "?"
 MISSING = "missing"
 _ABSENT = object()
 _LOADED = {}
+_MARKS = frozenset("%.?:*#,=|/")
+
+
+def escape(text):
+    return "".join("%%%02X" % ord(c) if c in _MARKS or ord(c) < 32 else c for c in text)
+
+
+def selector_of(key, fields=()):
+    return ".".join(escape(part) for part in (key,) + tuple(fields))
+
+
+def _fields(text):
+    return [urllib.parse.unquote(part) for part in text.split(".")]
 
 
 def path_of(rel):
@@ -96,15 +113,15 @@ def _part(rows, selector):
         return sorted(rows)
     if selector.startswith(EVERY):
         fields, holds, held = selector[len(EVERY):].partition(HOLDING)
-        path = fields.split(".")
+        path, held = _fields(fields), urllib.parse.unquote(held)
         if holds:
             return sorted(key for key, row in rows.items() if isinstance(_at(row, path), list) and held in _at(row, path))
         return {key: found for key, row in rows.items() if (found := _at(row, path)) is not _ABSENT}
     if selector.endswith(PRESENT):
-        key = selector[:-len(PRESENT)]
+        key = urllib.parse.unquote(selector[:-len(PRESENT)])
         return None if key not in rows else bool(rows[key])
-    key, _dot, fields = selector.partition(".")
-    found = _at(rows.get(key, _ABSENT), fields.split(".") if fields else []) if key in rows else _ABSENT
+    key, *fields = _fields(selector)
+    found = _at(rows.get(key, _ABSENT), fields) if key in rows else _ABSENT
     return [] if found is _ABSENT else [found]
 
 
@@ -153,7 +170,9 @@ class Table(collections.abc.Mapping):
         code_ran._handed({name: self._sums[selector]})
 
     def __getitem__(self, key):
-        self.read(key + PRESENT)
+        if not isinstance(key, str):
+            raise KeyError(key)
+        self.read(escape(key) + PRESENT)
         if key not in self._rows:
             raise KeyError(key)
         return Row(self, key)
@@ -161,7 +180,7 @@ class Table(collections.abc.Mapping):
     def __contains__(self, key):
         if not isinstance(key, str):
             return False
-        self.read(key + PRESENT)
+        self.read(escape(key) + PRESENT)
         return key in self._rows
 
     def __iter__(self):
@@ -173,15 +192,15 @@ class Table(collections.abc.Mapping):
         return len(self._rows)
 
     def column(self, fields):
-        self.read(EVERY + ".".join(fields))
+        self.read(EVERY + ".".join(escape(field) for field in fields))
         return {key: _copy(found) for key, row in self._rows.items() if (found := _at(row, fields)) is not _ABSENT}
 
     def holding(self, held, fields):
-        self.read(EVERY + ".".join(fields) + HOLDING + held)
+        self.read(EVERY + ".".join(escape(field) for field in fields) + HOLDING + escape(held))
         return sorted(key for key, row in self._rows.items() if isinstance(_at(row, fields), list) and held in _at(row, fields))
 
     def value(self, key, fields, default):
-        self.read(".".join((key,) + tuple(fields)))
+        self.read(selector_of(key, fields))
         found = _at(self._rows.get(key, _ABSENT), fields) if key in self._rows else _ABSENT
         return default if found is _ABSENT else _copy(found)
 
@@ -194,27 +213,33 @@ class Row(collections.abc.Mapping):
         self._row = table._rows[key] if isinstance(table._rows[key], dict) else {}
 
     def __getitem__(self, field):
-        self._table.read(self._key + "." + field)
+        if not isinstance(field, str):
+            raise KeyError(field)
+        self._table.read(selector_of(self._key, (field,)))
         return _copy(self._row[field])
 
     def get(self, field, default=None):
-        self._table.read(self._key + "." + field)
+        if not isinstance(field, str):
+            return default
+        self._table.read(selector_of(self._key, (field,)))
         return _copy(self._row[field]) if field in self._row else default
 
     def __contains__(self, field):
-        self._table.read(self._key + "." + field)
+        if not isinstance(field, str):
+            return False
+        self._table.read(selector_of(self._key, (field,)))
         return field in self._row
 
     def __bool__(self):
-        self._table.read(self._key + PRESENT)
+        self._table.read(escape(self._key) + PRESENT)
         return bool(self._row)
 
     def __iter__(self):
-        self._table.read(self._key)
+        self._table.read(escape(self._key))
         return iter(list(self._row))
 
     def __len__(self):
-        self._table.read(self._key)
+        self._table.read(escape(self._key))
         return len(self._row)
 
 

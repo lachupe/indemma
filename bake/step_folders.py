@@ -508,8 +508,7 @@ def undeclared_data_reads(tag, record):
     code = _code(tag)
     found = []
     for _kind, name, _seen in record.get("reads", ()):
-        name = (parted(name) or (name,))[0] if isinstance(name, str) else name
-        if not isinstance(name, str) or not name.startswith("data/") or name in found:
+        if not isinstance(name, str) or parted(name) or not name.startswith("data/") or name in found:
             continue
         if code.sources and (name == "data/map" or name.startswith("data/map/")):
             continue

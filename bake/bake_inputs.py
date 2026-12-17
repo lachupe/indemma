@@ -62,8 +62,7 @@ INPUTS = {
     "data/overlays/place_culture.json": "read",            # tools/place_culture.py's spread: bake/inputs/folk.py's people step (a room's people), before Godot
     "data/overlays/readings_place.json": "planes",         # its words, the hand's lines and the waterfronts (the layers' hand sides are
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
-    keyed_table.PIECES: "solve",                           # FEAT.287: a gem piece's `gem` block (size, floor, sink, spots) for its socket's bed
-                                                           # (the solve: a gem it refuses adds no bed node, bake/sockets/gem_nodes.py)
+    keyed_table.PIECES: "solve",
     "data/vocab/road_words.json": "planes",                # bake/surface/road_surfaces.py (the cover stage): a way's words to its road surface
     "data/props/mouth_frames.json": "planes",              # bake/planes/mouth_frames.py: the cave mouths' frame models (mouth_land.py)
     "data/props/wall_kits.json": "fine_field",

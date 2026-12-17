@@ -102,6 +102,36 @@ class ReadParts(Folder):
                      lambda rows: keyed_table.value(rows, "hut", "entrance", "storeys", default=1)):
             self.assertEqual(read(table), read(PIECES))
 
+    def test_a_key_holding_the_selector_marks_names_its_own_row(self):
+        odd = "a.b?c:d*e#f,g=h|i/j%k"
+        pieces = dict(PIECES, **{odd: {"width": 1.0, "entrance": {"looks": [odd]}}, "a": {"b?c": {"width": 1.0}}})
+        self.write(pieces)
+        width = self.recorded(lambda table: table[odd]["width"])
+        pool = self.recorded(lambda table: keyed_table.holding(table, odd, "entrance", "looks"))
+        present = self.recorded(lambda table: odd in table)
+        self.assertEqual(sorted(keyed_table.load(self.path)), sorted(pieces))
+        pieces["a"]["b?c"]["width"] = 2.0
+        self.write(pieces)
+        self.assertTrue(self.holds(width) and self.holds(pool) and self.holds(present))
+        pieces[odd]["width"] = 2.0
+        self.write(pieces)
+        self.assertFalse(self.holds(width))
+        self.assertTrue(self.holds(pool))
+        pieces[odd]["entrance"]["looks"] = []
+        self.write(pieces)
+        self.assertFalse(self.holds(pool))
+        del pieces[odd]
+        self.write(pieces)
+        self.assertFalse(self.holds(present))
+
+    def test_a_key_that_is_no_string_is_absent_as_in_a_dict(self):
+        table = keyed_table.load(self.path)
+        self.assertIsNone(table.get(None))
+        self.assertIsNone(table["hut"].get(None))
+        self.assertNotIn(3, table)
+        with self.assertRaises(KeyError):
+            table[None]
+
     def test_a_read_outside_the_loader_is_a_whole_file_read(self):
         def opened(_table):
             with open(self.path, encoding="utf-8") as handle:
