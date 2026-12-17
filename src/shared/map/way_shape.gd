@@ -40,6 +40,9 @@ static func kinds() -> Array[String]:
 static func climbed() -> Array[String]:
 	return _names("climbed")
 
+static func open_air_faced() -> Array[String]:
+	return _names("open_air_faced")
+
 static func built_spaces() -> Array[String]:
 	return _names("built_spaces")
 

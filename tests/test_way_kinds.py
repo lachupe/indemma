@@ -53,6 +53,17 @@ class WayKinds(unittest.TestCase):
         got = kinds.way_of(world(rooms), "1", "up")
         self.assertEqual((got["kind"], got["origin"]), ("stairs", "terrain"))
 
+    def test_holes_in_the_ground_are_never_a_hole_up(self):
+        text = "There are lots of small holes burrowed in the ground here."
+        up = kinds.way_of(world(pair("A Rock", "A Ledge", "HILLS", "HILLS", low_text=text)), "1", "up")
+        self.assertFalse(up["kind"] == "hole" and up["origin"] == "words", up)
+        down = kinds.way_of(world(pair("A Hollow", "A Rock", "HILLS", "HILLS", high_text=text)), "2", "down")
+        self.assertEqual((down["kind"], down["origin"]), ("hole", "words"))
+
+    def test_a_hole_said_without_a_side_is_still_a_hole_up(self):
+        w = world(pair("A Pit", "A Ledge", "HILLS", "HILLS", "A narrow hole in the rock is the only way on."))
+        self.assertEqual(kinds.way_of(w, "1", "up")["kind"], "hole")
+
     def test_a_named_door_decides_without_words(self):
         w = world(pair("A Room", "An Attic", "INDOORS", "INDOORS", up=way("2", ("EXIT", "DOOR"), "trapdoor")))
         got = kinds.way_of(w, "1", "up")

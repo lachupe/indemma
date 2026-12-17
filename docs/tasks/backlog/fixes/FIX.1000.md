@@ -6,6 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/1000-rock-face-climb-1217"
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T21:08:34Z"}
 ---
 
 # FIX.1000 — 10037: the way up is drawn as a rock column with a timber slab and a plank frame floating in the air above it, from a record that reads hole although the room's words describe a massive rock with a steep face
@@ -58,6 +61,29 @@ How should a climb up with nothing overhead be drawn, and how should 10037 read?
 Recommendation: 1 and 3 together (the record's own words: "a rock face with a way up", "never a frame in the air",
 "the rule for every way up in open air"); 2 is then not needed for the drawing. 1 changes what the player sees on
 every open-air climb up, so it waits for the user's word.
+
+## The user's answer 2026-12-17
+
+> Rock face climb (Recommended)
+
+Option text: "Every climb up with nothing overhead draws as a rock face with a way up, never a rope or frame in the air; and "in the
+ground" counts as a word for a way down, not a hole up."
+
+Recorded as [ADR 0426](../../../adr/0426-rock-face-climb-under-open-sky.md) (revises ADR 0408's free-standing rule under open sky).
+
+## Fix 2026-12-17 (fix/1000-rock-face-climb-1217)
+
+- Look: WayMouth.rock_faced decides it: a way up of a kind in way_shapes.json `open_air_faced` (rope, rope_ladder,
+  trapdoor, climb, hole) in a room whose sky is open, with no model of its own, is drawn as a rock face (RoomWaysBuilder)
+  and its space's shaft rim has a rock landing and no rails (PortalIcon). Ladders and trees keep their look.
+- Words: "in the ground" is a down word in data/props/ways.json; the hole kind is `sided`, so a sentence naming only the
+  other side never gives a hole. Read the same way by tools/found_gd/ways/room_ways.gd and bake/ways/kinds.py.
+- Current world: the look changes on 93 ways up under open sky (66 hole, 13 trapdoor, 12 rope_ladder, 2 rope; 298 more
+  climbs were already rock-faced), e.g. 1940, 2123 (hole), 764, 1055 (trapdoor), 1553 (rope_ladder). The words change
+  16 way kinds (7 hole to slope, 6 hole to trapdoor, 2 hole to tree, 1 slope to hole), e.g. 111377 up, 113650 down,
+  114307 down, 118209 down. 10037's up stays `hole` (10353's crack sentence names it) and is now drawn as a rock face.
+- Tests: tests/open_air_climb_smoke.gd, tests/way_kind_rules_smoke.gd, tests/test_way_kinds.py. The words need a bake
+  (step 3l); the look does not.
 
 ## Handoff / resume (2026-12-10, fix/flying-doors)
 

@@ -34,7 +34,8 @@ def rules(project=PROJECT):
     with open(os.path.join(project, RULES), encoding="utf-8") as handle:
         data = json.load(handle)
     return {"data": data,
-            "kinds": [(str(row["kind"]), words.compile_pattern(str(row["words"]))) for row in data.get("kinds", [])],
+            "kinds": [(str(row["kind"]), words.compile_pattern(str(row["words"])), bool(row.get("sided", False)))
+                      for row in data.get("kinds", [])],
             "up": words.compile_pattern(str(data.get("up", r"\bup\b"))),
             "down": words.compile_pattern(str(data.get("down", r"\bdown\b"))),
             "doors": [(str(row["kind"]), words.compile_pattern(str(row["name"]))) for row in data.get("doors", [])],
@@ -227,9 +228,9 @@ def gather(w, rid, direction, into):
                 continue
             if where == "name" and score > 0:
                 score += 1
-            for priority, (kind, pattern) in enumerate(table["kinds"]):
+            for priority, (kind, pattern, sided) in enumerate(table["kinds"]):
                 found = pattern.search(said)
-                if found:
+                if found and not (score == 0 and sided):
                     into.append({"score": score, "priority": priority, "kind": kind, "room": rid, "where": where,
                                  "match": found.group(0), "sentence": words.strip_edges(sentence)})
 

@@ -1947,7 +1947,7 @@
   },
   {
    "id": "way.kind",
-   "sees": "what a way up or down is: its kind (stairs, a winding stair, a ladder, a rope, a slope, a tree, a hole, water ...), where the map said it (the room's words, the terrain, a door's name, a hand's line) and what it is made of: the material the sentences naming its kind say (wood, stone, iron; the word nearest the kind's, RoomWays.said_of_kind()), else what its rooms are built of (walls of stone or rock, a stone masonry: stone; timber: wood; RoomWays.built_of(), MAPEDIT.1430: the carved stair 5614-5625 drawn wood), else its terrain's default; a model standing in for it (an imported piece's `way`, the iron spiral of 5613/5619, MAPEDIT.1433) is the way's, never a floor gem beside it (tests/test_gems.py); one derive, the same from both ends of a way (the pier 110713's way down read the water's own shore as a slope from one end, MAPEDIT.1409)",
+   "sees": "what a way up or down is: its kind (stairs, a winding stair, a ladder, a rope, a slope, a tree, a hole, water ...), where the map said it (the room's words, the terrain, a door's name, a hand's line) and what it is made of: the material the sentences naming its kind say (wood, stone, iron; the word nearest the kind's, RoomWays.said_of_kind()), else what its rooms are built of (walls of stone or rock, a stone masonry: stone; timber: wood; RoomWays.built_of(), MAPEDIT.1430: the carved stair 5614-5625 drawn wood), else its terrain's default; a model standing in for it (an imported piece's `way`, the iron spiral of 5613/5619, MAPEDIT.1433) is the way's, never a floor gem beside it (tests/test_gems.py); one derive, the same from both ends of a way (the pier 110713's way down read the water's own shore as a slope from one end, MAPEDIT.1409); \"in the ground\" is a word for a way down, and a kind marked `sided` in data/props/ways.json (the hole) is never read from a sentence that names only the other side (ADR 0426)",
    "stage": "4 bake Godot steps",
    "owner": "tools/found_gd/ways/room_ways.gd:way_of",
    "record": "the layout room piece's `ways` {up|down: {kind, material, origin, said, evidence}} (bake/layout_rooms/layout_emit.py room_of(), the first step that needs it); read from it by the edge step (data/world/edges.json.gz, a vertical record's `way`: kind, material, origin) and the rooms step (rooms.json exits `way`, `derived_kind`) through bake/room_rules/room_facts/layout.py way(), which fails the step with the room named where a way up or down has no kind; the ways step writes the same owner's answer into data/world/ways.json.gz#ends `way`",
@@ -1980,7 +1980,7 @@
     "tests/stairs_smoke.gd"
    ],
    "drawn_check": "tests/stairs_smoke.gd (each kind set on a room builds that kind's way in the room's view and it fits; a hand's kind stands over the said one)",
-   "ticket": "hunt/ways 2026-12-09 (MAPEDIT.1409: one owner of the way kind); before: the edges port, the way slice",
+   "ticket": "hunt/ways 2026-12-09 (MAPEDIT.1409: one owner of the way kind); before: the edges port, the way slice; FIX.1000 (\"in the ground\" a down word, the hole never read from the other side's words)",
    "state": "settled"
   },
   {
@@ -5907,6 +5907,25 @@
    ],
    "drawn_check": "tests/way_mouth_smoke.gd (builds every kind's end in the way's Mesher: a natural ring with no straight edge round the whole cut, 5-9 stones open toward the mouth, the piece over the rim and down into the dark, the arrow at the arrow point pointing at the opening, a way up with no block, no second well where the shell cut it)",
    "ticket": "FIX.795 B2 step 1 (the mouth; the pair as one object is step 2)",
+   "state": "settled"
+  },
+  {
+   "id": "way.open_air_face",
+   "sees": "how a way up stands under open sky: a rope, rope ladder, trapdoor, climb or hole up (way_shapes.json `open_air_faced`) in a room whose sky is open (BakedRooms.look_sky) and with no model of its own is a rock face with a way up, never a rope, frame, slab or railed landing in the air; a ladder, a tree and any way under a roof keep their own look (ADR 0426, revising ADR 0408 under open sky)",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/way_mouth.gd:rock_faced",
+   "record": "data/world/rooms.json.gz (the room's sky); data/props/way_shapes.json (`open_air_faced`)",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/rooms/portal_icon.gd:build_shaft_rim",
+    "src/runtime/world/local_space_root.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/open_air_climb_smoke.gd"
+   ],
+   "drawn_check": "tests/open_air_climb_smoke.gd (every open_air_faced kind up under open sky builds no timber and a rock face to the way's top; the shaft rim of such a way has no rail; under a roof a rope is still a rope and the rim keeps its rails)",
+   "ticket": "FIX.1000 (the user 2026-12-17, ADR 0426)",
    "state": "settled"
   },
   {

@@ -36,7 +36,7 @@ static func load_rules() -> bool:
 	for row: Variant in _rules.get("kinds", []):
 		var pattern := RegEx.create_from_string(str((row as Dictionary)["words"]))
 		if pattern != null and pattern.is_valid():
-			_kind_rules.append({"kind": str(row["kind"]), "words": pattern})
+			_kind_rules.append({"kind": str(row["kind"]), "words": pattern, "sided": bool((row as Dictionary).get("sided", false))})
 	_up_words = RegEx.create_from_string(str(_rules.get("up", "\\bup\\b")))
 	_down_words = RegEx.create_from_string(str(_rules.get("down", "\\bdown\\b")))
 	_door_rules.clear()
@@ -235,7 +235,7 @@ static func gather(catalogue: MapCatalogue, id: String, direction: String, into:
 				score += 1
 			for priority: int in range(_kind_rules.size()):
 				var found: RegExMatch = (_kind_rules[priority]["words"] as RegEx).search(said)
-				if found != null:
+				if found != null and not (score == 0 and bool(_kind_rules[priority]["sided"])):
 					into.append({"score": score, "priority": priority, "kind": _kind_rules[priority]["kind"],
 						"room": id, "where": where, "match": found.get_string(), "sentence": sentence.strip_edges()})
 

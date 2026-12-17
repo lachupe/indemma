@@ -1,7 +1,8 @@
 {
-	"_about": "The shape of a way up or down: every number and per-kind row WayShape (src/shared/map/way_shape.gd, the game and the Godot bake steps) and bake/shared/way_shape.py (the bake's Python) read. The one table: no script holds a copy (docs/contracts/facts.json, way.shape_table). Units are world units in the way's own frame (x across, z along: the back is +z, the mouth -z); sizes are [across, along]; a rectangle is [x, z, width, depth].",
+	"_about": "The shape of a way up or down: every number and per-kind row WayShape (src/shared/map/way_shape.gd, the game and the Godot bake steps) and bake/shared/way_shape.py (the bake's Python) read. The one table: no script holds a copy (docs/contracts/facts.json, way.shape_table). Units are world units in the way's own frame (x across, z along: the back is +z, the mouth -z); sizes are [across, along]; a rectangle is [x, z, width, depth]. `open_air_faced`: the kinds whose way up, in a room with nothing overhead (its sky open), draws as a rock face with the way up it, never a rope, frame or slab in the air (the user, 2026-12-17, FIX.1000).",
 	"kinds": ["stairs", "winding", "ladder", "rope", "rope_ladder", "trapdoor", "slope", "climb", "tree", "hole", "water", "ledge"],
 	"climbed": ["ladder", "rope", "rope_ladder", "trapdoor", "climb", "tree", "hole"],
+	"open_air_faced": ["rope", "rope_ladder", "trapdoor", "climb", "hole"],
 	"titles": {
 		"stairs": "stairs", "winding": "winding stair", "ladder": "ladder", "rope": "rope", "rope_ladder": "rope ladder",
 		"trapdoor": "trapdoor and ladder", "slope": "slope", "climb": "climb over rock", "tree": "tree", "hole": "hole",
