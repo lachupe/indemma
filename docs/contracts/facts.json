@@ -6514,6 +6514,25 @@
    "state": "settled"
   },
   {
+   "id": "view.arrival_hold",
+   "sees": "when the view shows the rooms of a new place: at the start, on a relocation and on a frame switch with nothing cached (more than half of the window and at least 30 rooms to build, never while walking) the view is held, drawn through a camera that sees nothing but the sky, from the line `Building PLACE` until the window's rooms are built, the fill running meanwhile at the hold's allowance (FrameBudget mode hold); then the game's camera, or the one made current meanwhile, shows them whole",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/map_window.gd:note_building",
+   "record": "",
+   "readers": [
+    "src/runtime/world/view_hold.gd",
+    "src/runtime/core/frame_budget.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/frame_budget_smoke.gd"
+   ],
+   "drawn_check": "tests/frame_budget_smoke.gd (check_view_hold: held, the view draws through a camera of cull mask 0 and the game's camera keeps its mask; a camera made current meanwhile does not show; lifted, the camera last made current shows the view; check_hold: the held frame's allowance) and the `Built PLACE ... S of them with the view shown` line of a start and a relocation (<storage>/loading-1216/roombuild tour, S = 0)",
+   "ticket": "PERF.148",
+   "state": "open"
+  },
+  {
    "id": "player.body",
    "sees": "which body the player's character is drawn with, and which bodies a race and sex may wear: the body of the profile's portrait (assets/ui/avatars/index.json `body`) where the portrait fits the race, subrace and sex; else the profile's model where a fitting portrait has it; else the first fitting portrait's. The creation form's portrait picker always holds a portrait and its body; MUME's facts on login, the played figure, the equipment doll and a profile made from MUME's word all ask the same (FIX.1112)",
    "stage": "game runtime",

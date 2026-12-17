@@ -32,6 +32,9 @@ func run() -> void:
 	check_ground_cover_turns()
 	check_adaptive_play()
 	check_quiet_budget()
+	check_gpu_spare()
+	check_hold()
+	await check_view_hold()
 	await check_text_turn()
 	await check_watched()
 	await check_forced()
@@ -217,6 +220,81 @@ func check_quiet_budget() -> void:
 	budget.begin_frame(FrameBudget.Mode.REST, true, 80)
 	check(not budget.catch_up and budget.cap() == 1000 and budget.frame_target() == 12000, "danger cancels catch-up immediately")
 	Engine.max_fps = previous
+
+func check_gpu_spare() -> void:
+	var budget := fresh()
+	budget.target_held_usec = 12000
+	for frame: int in range(64):
+		budget.note_base(10000, 4000)
+		budget.note_gpu_bound(90000, 10000, 4000)
+	var waiting: int = budget.stream_slice()
+	check(waiting > FrameBudget.SLICE_CAP_USEC and waiting <= FrameBudget.FILL_MOST_USEC,
+		"a frame whose GPU time is longer than the main thread's work lends the difference to the stream, at most FILL_MOST_USEC (%d)" % waiting)
+	check(waiting <= 90000 - budget.base_held_usec, "the time lent never reaches past the GPU's frame (%d)" % waiting)
+	for frame: int in range(24):
+		budget.note_base(30000, 4000)
+		budget.note_gpu_bound(9000, 30000, 4000)
+	check(budget.gpu_spare_usec == 0 and budget.stream_slice() == budget.paced_slice(),
+		"frames whose GPU time is shorter than the main thread's work lend nothing: the slice is the paced one (%d)" % budget.stream_slice())
+	budget.note_gpu_bound(90000, 10000, 4000)
+	budget.note_gpu_bound(90000, -1, 0)
+	var no_clock: bool = budget.gpu_spare_usec == 0
+	budget.note_gpu_bound(90000, 10000, 4000)
+	budget.note_gpu_bound(-1, 10000, 4000)
+	check(no_clock and budget.gpu_spare_usec == 0, "a frame whose thread clock or GPU time is unknown lends nothing")
+	for frame: int in range(64):
+		budget.note_gpu_bound(90000, 10000, 4000)
+	var first: int = budget.gpu_spare_usec
+	budget.note_gpu_bound(40000, 10000, 4000)
+	check(budget.gpu_spare_usec < first and budget.gpu_spare_usec <= 40000 - 6000,
+		"a shorter GPU frame shrinks the loan at once (%d after %d)" % [budget.gpu_spare_usec, first])
+
+func check_hold() -> void:
+	var budget := fresh()
+	budget.target_held_usec = 12000
+	budget.base_held_usec = 10000
+	budget.begin_frame(FrameBudget.Mode.HOLD)
+	check(budget.cap() == FrameBudget.FILL_MOST_USEC - 10000,
+		"with the view held the stream may fill the frame up to FILL_MOST_USEC less its base (%d)" % budget.cap())
+	budget.base_held_usec = 60000
+	budget.begin_frame(FrameBudget.Mode.HOLD)
+	check(budget.cap() == FrameBudget.SLICE_FLOOR_USEC, "a held frame already past FILL_MOST_USEC streams at the floor (%d)" % budget.cap())
+	budget.base_held_usec = 10000
+	for tick: int in 24:
+		budget.pacing.update(100000 * tick, true, false, false, true, budget.delays)
+	budget.begin_frame(FrameBudget.Mode.HOLD)
+	check(budget.cap() == FrameBudget.FILL_MOST_USEC - 10000 and budget.frame_target() >= FrameBudget.FILL_MOST_USEC,
+		"online and clear, a held view fills the same (%d, target %d)" % [budget.cap(), budget.frame_target()])
+	budget.pacing.update(2500000, true, false, true, true, budget.delays)
+	budget.begin_frame(FrameBudget.Mode.HOLD)
+	check(budget.cap() == budget.paced_slice() and budget.cap() <= FrameBudget.PlayPacing.FIGHT_USEC,
+		"a fight keeps its small allowance while the view is held (%d)" % budget.cap())
+	budget.begin_frame(FrameBudget.Mode.REST)
+	check(budget.cap() == budget.paced_slice(), "the view shown again, the paced slice is back")
+
+func check_view_hold() -> void:
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var own := Camera3D.new()
+	own.cull_mask = 5
+	stage.add_child(own)
+	own.make_current()
+	var hold := ViewHold.new()
+	hold.cover(stage)
+	await process_frame
+	var seen: Camera3D = root.get_viewport().get_camera_3d()
+	check(hold.holding() and seen != own and seen != null and seen.cull_mask == 0 and own.cull_mask == 5,
+		"held, the view draws through a camera that sees nothing; the game's camera keeps its own mask")
+	var other := Camera3D.new()
+	stage.add_child(other)
+	other.make_current()
+	RenderingServer.frame_pre_draw.emit()
+	check(root.get_viewport().get_camera_3d() == seen, "a camera made current meanwhile does not show the held view")
+	hold.lift()
+	check(not hold.holding() and root.get_viewport().get_camera_3d() == other,
+		"lifted, the camera last made current shows the view")
+	stage.queue_free()
+	await process_frame
 
 func check_adaptive_play() -> void:
 	var budget := fresh()

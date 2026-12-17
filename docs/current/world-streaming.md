@@ -131,18 +131,31 @@ A step (`refresh(id)`) builds the room stepped into at once and nothing else in 
 `_process()` does the rest under `FrameBudget` (PERF.88, ADR 0313). Every streaming owner takes from one slice a frame,
 `FrameBudget.stream_slice()`: the preset's target held time (`DrawReach.STREAM_TARGET_USEC`: 12 ms on the laptop
 preset, 15 ms otherwise, ADR 0251) less the base held time of the frames before (an average of each frame's held time
-with its streaming taken off), between `SLICE_FLOOR_USEC` = 2 ms and `SLICE_CAP_USEC` = 12 ms. Slow frames shrink the
-slice, so the work spreads over more frames. The owners ask in this order: the kit warmer's scan, the walls and
+with its streaming taken off), between `SLICE_FLOOR_USEC` = 4 ms and `SLICE_CAP_USEC` = 12 ms. Slow frames shrink the
+slice, so the work spreads over more frames. Where the GPU is the bottleneck (its measured time a frame,
+`viewport_get_measured_render_time_gpu`, longer than the main thread's held time), the main thread would only wait for
+it, so the slice grows to that difference (PERF.148, `note_gpu_bound()`): the GPU's time less the base held time less
+`WAIT_MARGIN_USEC` = 3 ms, at most `FILL_MOST_USEC` = 50 ms, averaged up slowly and cut at once by a shorter GPU frame;
+a frame whose GPU time is not `WAIT_LEAST_USEC` = 2 ms past the held time halves it, and without the GPU's time or the
+thread's clock there is none. The GPU-bound frame is no longer for it, and a CPU-bound one gets nothing (a wait the
+main thread does in series, such as Xvfb's copy of each frame on the test machine, is not GPU time and lends nothing). While the
+view is held (mode `hold`) the slice is `FILL_MOST_USEC` less the base held time. Combat, an enemy, traffic or a
+backlog keep their small allowance either way (`PlayPacing`). The owners ask in this order: the kit warmer's scan, the walls and
 ceilings, the plans laid, the rooms woken from rest, the rooms built (the reach's critical rooms, then the window's),
 the lids, the spaces, the stand-ins renewed, the rooms retired, the distant map, the reach's search, the surround
 gathered ahead, the rooms built ahead, the mobs; beside the window the land's ring-0 tiles, the cover, the exit lines and
 `KitLoad`'s swaps take from the same slice (`FrameBudget.left_now()` / `charge()`). A piece starts only while some of
 the slice is left; nothing is forced, and no owner has a slice or a count of its own. The frame's mode (`step`,
-`filling`, `rest`) only labels the frame in the log. The step's own work (`refresh()`) is charged before and leaves
+`filling`, `rest`) only labels the frame in the log; `hold` also sizes the slice. The step's own work (`refresh()`) is charged before and leaves
 the rest less.
 
-Above 30 rooms waiting,
-the window emits `building_place` and `place_built` ("Building Bree: 142 rooms…").
+A new place (PERF.148): when a step leaves more than half of the window and at least `NOTICE_ROOMS` = 30 rooms to
+build (the start, a relocation, a frame switch with nothing cached), the window emits `building_place` ("Building Bree:
+142 rooms…") and holds the view (`ViewHold`): a camera of its own that sees nothing (cull mask 0; the sky is drawn,
+so the pieces' pipelines still compile) follows the game's camera and is current until the rooms are built; the fill
+runs in mode `hold`. Once built the game's camera, or the one made current meanwhile, shows the view and the window
+emits `place_built`; the line `Built PLACE: N rooms in T ms over F frames, S of them with the view shown; the fill ran
+X ms of the Y ms it was allowed ...` gives the wall time and the frames of play spent filling.
 
 `FrameBudget` writes a long frame as one JSON line to `user://logs/frames.jsonl`. A frame is long when its work is
 over `LONG_FRAME_USEC` = 25 ms, or the whole frame is over that (or the paced frame plus 8 ms). Scopes
