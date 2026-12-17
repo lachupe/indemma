@@ -90,7 +90,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	MazeMistScript.one_sheet(mesh)
 	veils.mesh = mesh
 	veils.material_override = hot_material()
-	return [{"piece": veils}]
+	return [{"piece": veils, "needs": {"place": ShaderWarmup.UNDERGROUND}}]
 
 ## `light` (PlaceEnvelope.glow_of()) moved to a shell's fire: deep in the cavern, its light coming back to the rooms from any of them.
 static func lit(light: OmniLight3D, glow: Dictionary) -> OmniLight3D:

@@ -21,6 +21,7 @@ var expired: PackedStringArray = []
 var walks: int = 0
 var owners: PackedStringArray = []
 var _overs: Array[Dictionary] = []
+var _owned_needs: Dictionary = {}
 var unread: PackedStringArray = []
 
 
@@ -157,14 +158,32 @@ func drawn_by_owners() -> void:
 			var piece: Node = entry.get("piece")
 			if piece != null:
 				root.add_child(piece)
+				var pieces: Array[Node] = piece.find_children("*", "GeometryInstance3D", true, false)
 				if piece is GeometryInstance3D:
-					read(piece as GeometryInstance3D, CATALOGUE)
-				read_under(piece, CATALOGUE)
+					pieces.append(piece)
+				for shape: Node in pieces:
+					for kind: Dictionary in warm.kinds_of(shape as GeometryInstance3D):
+						take(kind, CATALOGUE)
+						own_need(script, str(kind["m"]), entry)
 				piece.free()
 			elif entry.get("material") is Material and not PackedStringArray(entry.get("on", [])).is_empty():
 				_overs.append(entry)
+				own_need(script, ShaderWarmup.id_of(entry["material"]), entry)
 			else:
 				unread.append("%s: %s" % [script.resource_path, entry])
+
+
+func own_need(script: Script, id: String, entry: Dictionary) -> void:
+	if not entry.has("needs"):
+		return
+	if not entry["needs"] is Dictionary:
+		unread.append("%s: needs of %s is not a table" % [script.resource_path, id])
+		return
+	var need: Dictionary = entry["needs"]
+	if _owned_needs.has(id) and _owned_needs[id] != need:
+		unread.append("%s: needs of %s differ from another owner's" % [script.resource_path, id])
+		return
+	_owned_needs[id] = need
 
 
 func put_over() -> void:
@@ -247,7 +266,7 @@ func take(kind: Dictionary, source: String) -> void:
 
 func needs() -> Dictionary:
 	var kept: Dictionary = {}
-	var table: Dictionary = ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)
+	var table: Dictionary = ShaderWarmup.read_needs(ShaderWarmup.SHIPPED).merged(_owned_needs, true)
 	var names: Array = table.keys()
 	names.sort()
 	for path: Variant in names:

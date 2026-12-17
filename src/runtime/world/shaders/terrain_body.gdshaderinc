@@ -1,6 +1,4 @@
-// The body of the rooms' floor shader: terrain.gdshader includes it as it is, and terrain_cliff.gdshader with CLIFF
-// defined, which adds the cliff's cut and its two bands (round 10). One source for both: nothing here is written twice.
-// terrain_land.gdshader (and terrain_cliff.gdshader) define LAND_FLOOR: a floor of land (terrain_type 0 to 3,
+// terrain_land.gdshader defines LAND_FLOOR: a floor of land (terrain_type 0 to 3,
 // RoomFloor.lay()), which compiles none of a river's or a room of shallows' own water -- what the grounds
 // round it blend in (a marsh across a side) it keeps. On the laptop's Intel GPU the whole shader is 40,348
 // instructions with 223 register spills, the land's 22,207 with 3 (INTEL_DEBUG=fs, 2026-10-09, TODO P.16).
@@ -182,25 +180,6 @@ uniform vec4 land_spans[4];
 // sides the land lies across by, as the land's mask draws the corner of a footprint's hole; 0 for a room's floor,
 // whose corners stay as they were.
 uniform float land_round = 0.0;
-// The cliff between two rooms (GroundEdges.cliff_sides(), cliff_spans(); docs/relief/cliff-second-route.md): only in
-// the shader's CLIFF variant (terrain_cliff.gdshader defines it before it includes this body), which a room with a
-// cliff side is drawn with (RoomFloor.lay()); every other floor is drawn with terrain.gdshader, which has none
-// of this. Round 10: it was a uniform gate, `cliff_on`, in the one shader, and cost every floor of the game 11 to 17
-// ms a frame on an integrated GPU with the gate off (the laptop's round 7). cliff_sides, west,
-// north, east, south: 1 where this room is the UPPER room of a cliff, whose floor is cut back along the cliff's
-// wandering line (cut_reach()); -1 where it is the LOWER, on whose floor the cliff's foot lies. cliff_spans: the
-// stretch of each such side the cliff stands along (an upper room's) or its foot lies along (a lower room's), (from,
-// to) in the room's own units along it as land_spans. A cliff is not land: land_sides and land_spans keep their
-// meaning. cliff_rock: the cliff's rock, which the upper floor turns to over its last CLIFF_ROCK units before the
-// cut, and the lower floor, as scree, under the cliff's foot and for CLIFF_SCREE beyond its toe, so that the rock
-// does not end on the floor's own colour along a line.
-#ifdef CLIFF
-uniform vec4 cliff_sides = vec4(0.0);
-uniform vec4 cliff_spans[4];
-uniform vec4 cliff_rock : source_color = vec4(0.459, 0.451, 0.424, 1.0);
-const float CLIFF_ROCK = 1.5;
-const float CLIFF_SCREE = 2.0;
-#endif
 // What lies on the ground, each 0 to 1: snow, frost, ice on water, and the wet of rain.
 // GroundCover sets it from what MUME says; all zero is the ground as it always was.
 uniform vec4 cover = vec4(0.0);
@@ -1451,7 +1430,7 @@ vec3 floor_material_weights() {
 	return vec3(0.0, 0.0, (floor_kind == 0 || floor_kind == 4 || floor_kind == 9) ? 1.0 : 0.0);
 }
 
-#if defined(LAND_FLOOR) && !defined(CLIFF) && CURRENT_RENDERER != RENDERER_COMPATIBILITY
+#if defined(LAND_FLOOR) && CURRENT_RENDERER != RENDERER_COMPATIBILITY
 #define ROOM_GRAIN
 uniform bool floor_grain_on = false;
 uniform sampler2DArray gs_albedo_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
@@ -1517,40 +1496,6 @@ void fragment() {
 			discard;
 		}
 	}
-#ifdef CLIFF
-	// A cliff side (cliff_sides): the upper room's floor is cut back along the cliff's own wandering line, the road on
-	// it too -- the rock stands there (MapRoomView.build_cliff()). From the side, and round the end of the stretch.
-	// How much of the point is the cliff's rock (the upper floor's last CLIFF_ROCK units before the cut) and its scree
-	// (the lower floor under the cliff's foot and CLIFF_SCREE beyond its toe): both along frayed lines.
-	float cliff_band = 0.0;
-	float scree_band = 0.0;
-	{
-		vec4 from_cliff = vec4(local_point + 8.0, 8.0 - local_point);
-		// The three wandering lines, read once a pixel whatever the sides are.
-		float land_reach = edge_reach(p);
-		float own_reach = cliff_reach(p);
-		float toe = toe_reach(p);
-		float fray = (edge_noise(p * 0.33 + vec2(41.0, 3.0)) - 0.5) * 1.2;
-		for (int side = 0; side < 4; side++) {
-			if (body_pick4(cliff_sides, side) != 0.0) {
-				float along = side % 2 == 0 ? local_point.y : local_point.x;
-				vec2 span = cliff_spans[side].xy;
-				float away = length(vec2(body_pick4(from_cliff, side), max(max(span.x - along, along - span.y), 0.0)));
-				float inside = min(along - span.x, span.y - along);
-				if (body_pick4(cliff_sides, side) > 0.5) {
-					float gap = away - cut_reach(land_reach, own_reach, inside);
-					if (gap < 0.0) {
-						discard;
-					}
-					cliff_band = max(cliff_band, 1.0 - smoothstep(0.0, CLIFF_ROCK, gap + fray));
-				} else {
-					float gap = away - toe * smoothstep(0.0, CLIFF_CLOSE, inside);
-					scree_band = max(scree_band, 1.0 - smoothstep(0.0, CLIFF_SCREE, gap + fray));
-				}
-			}
-		}
-	}
-#endif
 	// How much ground one pixel covers here, for the road's grain to give way to its mean.
 	float pixel = max(length(fwidth(p)), 0.0005);
 	bool river = OWN_RIVER;
@@ -2181,14 +2126,6 @@ void fragment() {
 		albedo = mix(albedo, vec3(0.32, 0.265, 0.19), silt);
 		albedo *= mix(vec3(1.0), vec3(0.76, 0.78, 0.73), wall_grime * 0.65);
 	}
-#ifdef CLIFF
-	// The cliff's rock on the upper floor's edge and its scree round its foot (cliff_band, scree_band above).
-	{
-		vec3 rock = srgb_in(cliff_rock.rgb) * (0.86 + 0.2 * edge_noise(p * 1.7 + vec2(9.0, 27.0)));
-		albedo = mix(albedo, rock * 0.9, scree_band * 0.75);
-		albedo = mix(albedo, rock, cliff_band);
-	}
-#endif
 	// How much of this point is the open surface of water: glossy, holding no puddles, and snowed
 	// on only once frozen hard.
 	float open_water = water_cover * (1.0 - road);

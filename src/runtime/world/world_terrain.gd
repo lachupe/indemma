@@ -210,7 +210,7 @@ static func warm_drawn() -> Array[Dictionary]:
 		var ring := MeshInstance3D.new()
 		ring.mesh = ring_mesh(index, RING0_SUB)
 		ring.material_override = material
-		drawn.append({"piece": ring})
+		drawn.append({"piece": ring, "needs": {"heavy": true, "place": ShaderWarmup.OUTDOORS}})
 	return drawn
 
 static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Array:

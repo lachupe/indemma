@@ -83,6 +83,26 @@ Filed 2026-12-16 from the review of perf/18-warm-gaps-1216 (LAND-WITH-NOTES, not
 - terrain_cliff.gdshader deleted: nothing in the game drew it (only frame_cost_probe's alt line, removed).
 - Ratchet 17 -> 0. warm_kinds.json regenerated without --walk: 197 kinds (figure 12, catalogue 97, walk 88).
 
+2026-12-17, review fix-first (storage reviews/perf126-1217.md, F3/F4/F8):
+- F3: a Minimum start must not grow with kinds never drawn early (the user: "If its minimal setting startup - do just
+  minimal, and keep it this way."; ADR 0410). Two causes fixed at the source:
+  (a) an over names the narrowest source it rides: palette_cutout is `on` palette.gdshader (6 formats, was 21).
+      hover_rim stays on figures and kits (doors, items, figures are hovered), spirit on figures.
+  (b) a warm_drawn() entry may carry `"needs"`; the census merges the owners' needs over the shipped table (owners
+      win; two owners differing is unread and fails). ice_coat, lava, mist_edge_thin: underground; maze_mist:
+      outdoors; world_terrain_sampled: heavy, outdoors. These now go to the tail.
+- Minimum held count, warm_pick_smoke "a cold start on Minimum, unproven adapter": main's kinds file 96 kinds (53
+  materials); branch at a2443dcffd 167 (67); now 129 (62). warm_kinds.json regenerated: 182 kinds (figure 12,
+  catalogue 82, walk 88).
+- The 33 over main are mostly hover_rim 14, spirit 7, palette_cutout 6, and one kind each for exit_line, cast_ring,
+  ceiling_art, eyes, stand_in: not place-tied or heavy, so they hold. A need like "after the first view" in pick()
+  would move them to the tail; that is a design change for the coordinator, not done here.
+- F4: the dead `#ifdef CLIFF` blocks and the comments naming terrain_cliff are gone from terrain_body.gdshaderinc and
+  terrain.gdshader.
+- F8: ADR 0271 status (item 3 done by PERF.126) and the shader-track rows updated.
+- F7: the unheld ratchet still warns (as decided). F9 for the coordinator: exit_lines_smoke fails with --map=data/map
+  on an unbaked fixture ("no edge table ... run the bake"); environment, same on main.
+
 ## Handoff / resume
 
 Updated: 2026-12-17
@@ -93,6 +113,7 @@ place_envelope and ceilings smokes pass; quick_gate on the branch head
 Next action: the coordinator's warm-cache Bree tour (unheld count). Follow-up to file: ShaderMaker, CompileWait
 pacing, ResourceMemo and the tour's RISE lines (start-time pacing, not the held set).
 Track: Shaders, docs/plan/shader-track.md (2026-12-17)
-Blockers / unverified: an "on" material is held on every format of its sources, a superset of what it is drawn on
-(more compiles than needed, none missed); the ceiling_art piece is a quad, the timber ceiling's own surface format is
+Blockers / unverified: Minimum holds 129 kinds against main's 96 (hover_rim, spirit and the small owners; a
+first-view need would move them, coordinator's call); hover_rim and spirit are held on every format of their sources,
+a superset; the ceiling_art piece is a quad, the timber ceiling's own surface format is
 not checked to match; no walk run with expiry; with the warm-up off a drawn twin may count as unheld

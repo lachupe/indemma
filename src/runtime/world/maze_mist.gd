@@ -128,7 +128,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var piece: Drawn = Drawn.new()
 	one_sheet(piece._mesh)
 	one_sheet(piece._place_mesh)
-	return [{"piece": piece}]
+	return [{"piece": piece, "needs": {"place": ShaderWarmup.OUTDOORS}}]
 
 func _init() -> void:
 	name = "MazeMist"

@@ -354,7 +354,10 @@ once; shaders ask `OUTPUT_IS_SRGB`, sky shaders the global uniform `linear_outpu
   and catalogues do not show answers one question, `static func warm_drawn() -> Array[Dictionary]`, found by the
   census under `src/`: `{"piece": Node}` is built and read like a catalogue piece; `{"material": M, "on": [...]}`
   holds `M` on every format of the sources (`ShaderWarmup.ON_FIGURES`, `ON_KITS`, `ON_WALKED`) or shader files named
-  in `on`. An entry that holds nothing fails `tests/warm_kinds_smoke.gd` (PERF.126). Nothing per machine is read or written:
+  in `on`, so an over names the narrowest source it is drawn on (the cutout names `palette.gdshader`). An entry may
+  carry `"needs"` (place, heavy, setting); the census writes it as the material's needs row, so a place-tied or heavy
+  kind goes to the tail and a Minimum start holds only what its first view draws (ADR 0410). An entry that holds
+  nothing, or needs that differ between owners, fails `tests/warm_kinds_smoke.gd` (PERF.126). Nothing per machine is read or written:
   a kind drawn but not held is one log line ("drawn but not held") and the `unheld_kinds` tally of the long-frame log
   (PERF.126). Every spatial shader is a file, so every kind can be named. The pass waits for
   the worker threads to go idle, then shows the batch.

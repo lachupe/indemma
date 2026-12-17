@@ -44,8 +44,6 @@ static func _pattern() -> RegEx:
 	# Made as it is asked for: a pattern kept in a static would be one more static var (tests/architecture_smoke.gd).
 	return WordLists.rx("lava_pool.NAMES")
 
-## Lays the lava of a room that is lava, or of a bridge over lava, and lights it. Whether it did. Not in a miniature,
-## whose rooms are too small for a light each; called once the room's ground is laid, before it is put on its layers.
 static func molten(surface: SurfaceTool, at: Vector3, heat: float) -> void:
 	surface.set_normal(Vector3.UP)
 	surface.set_color(Color(heat, heat, heat, 1.0))
@@ -64,7 +62,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for at: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]:
 		molten(surface, at, 1.0)
-	return [{"piece": sheet_of(surface)}]
+	return [{"piece": sheet_of(surface), "needs": {"place": ShaderWarmup.UNDERGROUND}}]
 
 static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
 	if catalogue == null or view.miniature or not catalogue.rooms.has(view.id) or RoomGroundFrame.ground_node(view).has_node(SHEET):

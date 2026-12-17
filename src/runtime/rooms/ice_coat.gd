@@ -74,7 +74,8 @@ static func material(amount: float) -> ShaderMaterial:
 	return MaterialLibrary.shaded_with(SHADER, {"amount": snappedf(clampf(amount, 0.0, 1.0), STEP)})
 
 static func warm_drawn() -> Array[Dictionary]:
-	return [{"material": material(FLOOR_AMOUNT), "on": [ShaderWarmup.ON_KITS, ShaderWarmup.ON_WALKED]}]
+	return [{"material": material(FLOOR_AMOUNT), "on": [ShaderWarmup.ON_KITS, ShaderWarmup.ON_WALKED],
+		"needs": {"place": ShaderWarmup.UNDERGROUND}}]
 
 static func coat(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if view == null or view.id.is_empty():

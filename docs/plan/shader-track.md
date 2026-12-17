@@ -44,7 +44,7 @@ named in its Next. Loading models and rooms is a separate track ([loading](loadi
 | [0242](../adr/0242-a-start-proven-warm-by-its-stamp-does-not-hold-the-world-for-the-shade.md) | a start proven warm by its stamp does not hold the world for the warm-up |
 | [0243](../adr/0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) | a first start waits for the shipped kinds and its first view's kinds |
 | [0269](../adr/0269-releases-bake-forward-shaders-on-vulkan-windows-pinned-to-vulkan.md) | releases bake Forward+ shaders on Vulkan; Windows pinned to Vulkan |
-| [0271](../adr/0271-the-held-set-is-generated-from-the-game-s-catalogues-a-kind-drawn-but.md) | the held set is generated from the catalogues; item 3 (stop the per-machine record) still open: PERF.126 |
+| [0271](../adr/0271-the-held-set-is-generated-from-the-game-s-catalogues-a-kind-drawn-but.md) | the held set is generated from the catalogues; item 3 (stop the per-machine record) done by PERF.126 |
 | [0410](../adr/0410-the-minimum-preset-warms-the-minimal-shader-set.md) | the Minimum preset warms the minimal set (warm-up never off by preset) |
 | 0413 (with PERF.135) | releases bake the Mobile renderer's shaders too |
 
@@ -78,7 +78,7 @@ Facts and owners: `start.held_kinds` (src/runtime/render/shader_warmup.gd:pick),
 | # | Ticket | What | State 2026-12-17 |
 |---|---|---|---|
 | 1 | PERF.18 (P1) | shader compiles in play: close the warm-up's gaps; acceptance: the warm-cache tour compiles no pipeline after the start | slice 2026-12-16 landed (every shader a file, generated held set); the rest is PERF.126 plus the proof tour |
-| 2 | PERF.126 | hold the 17 unheld shader files, expire walk kinds, stop the per-machine record (ADR 0271 item 3), re-derive ShaderMaker / CompileWait pacing | open, refine; the work of PERF.18's remaining gaps |
+| 2 | PERF.126 | hold the 17 unheld shader files on the formats their owners draw (owners declare needs), expire walk kinds, stop the per-machine record (ADR 0271 item 3); the ShaderMaker / CompileWait / ResourceMemo re-derive is a follow-up (ticket Handoff) | parts 1 and 2 on branches, in review |
 | 3 | PERF.133 | the Graphics rows that swap shaders (water, clouds, atmosphere, land) warm by the machine's scope and compile before they show on Apply | open, refine; needs PERF.126's setting-tagged kinds |
 | 4 | FIX.1183 | shader_warmup_smoke clock_through flake (gate red, intermittent) | open |
 | 5 | FEAT.422 | first start: progress instead of a black screen; measure the second start | open; the second-start idea below fits here |
