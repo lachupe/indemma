@@ -1,15 +1,15 @@
 ---
 id: "FIX.813"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "9ded4304fd67 2026-12-17"
+stage: "shots"
 branch: "fix/813-pit-platform-1217"
-stage_note: "NEEDS BAKE; pictures of 752 after it"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T12:53:45Z"}
+stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.813 — Platform over the Fiery Pit (752) is not drawn as a platform over lava: no deck, no lava sheet under it, no glow
