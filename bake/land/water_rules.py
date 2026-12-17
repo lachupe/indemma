@@ -88,11 +88,10 @@ def water_room(room):
     return (room.get("natural") or room["terrain"]) in WATERY and not MARSH_WORDS.search(room.get("name", ""))
 
 
-def channel_pairs(flows, rooms, floors=()):
+def channel_pairs(flows, rooms):
     """The FLOW pairs of `flows` that run in the river's channel (the user, 2026-12-17: "We should cover channel only and channel is where
-    the river flows"): both rooms a water_room() and neither a settle floor (`floors`: a bridge or a deck over the water). A FLOW exit
-    onto a dry bank or onto a deck is no part of it: the bank stands over its water, the deck over its river."""
-    return [(up, down) for up, down in flows if all(water_room(rooms[i]) and i not in floors for i in (up, down))]
+    the river flows"): both rooms a water_room(). A FLOW exit onto a dry bank is no part of it: the bank stands over its water."""
+    return [(up, down) for up, down in flows if water_room(rooms[up]) and water_room(rooms[down])]
 
 
 def cut_channel(flows, height, movable=None):

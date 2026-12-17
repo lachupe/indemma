@@ -152,6 +152,7 @@ class Rivers(unittest.TestCase):
 
     def test_the_flow_guarantee_covers_the_channel_only(self):
         from bake.land import story, water_rules
+        from bake.land.room_heights import rising_flows
         rooms, prior_of, river = river_map(lambda x: 30 - 1.5 * x)
         bank, deck, marsh = "312", river[6], "212"
         rooms[river[-1]]["exits"] = [(d, t, f + ["FLOW"] if d == "north" else f) for d, t, f in rooms[river[-1]]["exits"]]
@@ -161,9 +162,12 @@ class Rivers(unittest.TestCase):
         self.assertNotIn((river[-1], bank), world_bake.channel_flows(rooms, list(rooms), self.settings()))
         self.assertEqual(report["rivers"]["flow_exits"], 12)
         self.assertEqual(len(solve["flows"]), 11)
-        channel = water_rules.channel_pairs(solve["flows"], rooms, {deck})
+        channel = [(up, down) for up, down in water_rules.channel_pairs(solve["flows"], rooms) if deck not in (up, down)]
         self.assertEqual({i for pair in channel for i in pair} & {deck, bank}, set())
         self.assertEqual(len(channel), 9)
+        level = dict(height, **{bank: height[river[-1]] + 5.0})
+        self.assertEqual(rising_flows(solve["flows"], rooms, level.get), [])
+        self.assertEqual(len(rising_flows(solve["flows"] + [(river[-1], bank)], rooms, level.get)), 1)
         for up, down in channel:
             self.assertLessEqual(height[down], height[up] + 1e-9, "the channel rises from %s to %s" % (up, down))
         with tempfile.TemporaryDirectory() as folder:

@@ -285,6 +285,18 @@ def river_channel(rooms, flagged, joins):
     return sorted(water_rules.channel_pairs(pairs, rooms), key=lambda f: (int(f[0]), int(f[1])))
 
 
+def rising_flows(flows, rooms, level):
+    """The pairs of the channel `flows` (solve["flows"], river_channel(): never a FLOW exit onto a dry bank) whose lower room stands over
+    its upper room by more than RIVER_TOLERANCE on `level(room)`, the most first: the one walk of every river-rising list."""
+    rows = []
+    for up, down in flows:
+        rise = level(down) - level(up)
+        if rise > RIVER_TOLERANCE:
+            rows.append({"from": up, "to": down, "names": [rooms[up]["name"], rooms[down]["name"]], "by": round(rise, 3),
+                         "cells": [[rooms[up]["x"], rooms[up]["y"]], [rooms[down]["x"], rooms[down]["y"]]]})
+    return sorted(rows, key=lambda row: -row["by"])
+
+
 def river_spread(ids, rooms, neighbours, moved, leak, silent=frozenset()):
     """How far every room goes with the river beside it. `moved`: how far each room of the channel was raised (or
     let down, below zero) by the river's profile. A room off the channel takes the mean of what the rooms round it

@@ -14,7 +14,7 @@ from bake.land.area_solve import area_land, changed_by_area, collar_texels, drop
 from bake.land.hand import carve_rivers, course_texels, level_hand_rivers, stamp_hand_summits
 from bake.land.land_blend import carve_coast, clear_footprint_classes
 from bake.land.relief_land import raise_summits, relief_land_kept
-from bake.land.room_heights import RIVER_TOLERANCE
+from bake.land.room_heights import RIVER_TOLERANCE, rising_flows
 from bake.land.room_land import room_land
 from bake.shared import land_codecs
 from bake.shared.common import WATERY, flow_order, log
@@ -183,22 +183,18 @@ def land_stage(ctx):
                     surface[index] = one.unpack(one.pack(surface[index] - rise))[0]
                 cell = (rooms[i]["x"], rooms[i]["y"])
                 let_down[cell] = let_down.get(cell, 0.0) + rise
-    rising = []
-    for up, down in solve["flagged"]:
-        rise = land_at(rooms[down]) - land_at(rooms[up])
-        if rise > RIVER_TOLERANCE:
-            rising.append({"from": up, "to": down, "names": [rooms[up]["name"], rooms[down]["name"]], "by": round(rise, 3),
-                           "cells": [[rooms[up]["x"], rooms[up]["y"]], [rooms[down]["x"], rooms[down]["y"]]],
-                           "solve": [round(height[up], 3), round(height[down], 3)]})
+    rising = rising_flows(solve["flows"], rooms, lambda i: land_at(rooms[i]))
+    for row in rising:
+        row["solve"] = [round(height[row["from"]], 3), round(height[row["to"]], 3)]
     cuts = sorted(let_down.values())
     on_the_land = {
-        "what": "MMapper's FLOW exits read on the land as shipped (the mean of each room's cell, float16), after the "
+        "what": "The river's channel (FLOW exits water to water) read on the land as shipped (the mean of each room's cell, float16), after the "
                 "cells of the channel that stood over the cell upstream of them were let down to it: how many exits "
                 "still lead to a room standing higher by more than the tolerance, each listed",
-        "flow_exits": len(solve["flagged"]), "tolerance": RIVER_TOLERANCE,
+        "flow_exits": len(solve["flows"]), "tolerance": RIVER_TOLERANCE,
         "cells_let_down": {"cells": len(cuts), "over_0.3": sum(1 for v in cuts if v > 0.3), "over_1": sum(1 for v in cuts if v > 1.0),
                            "median": round(cuts[len(cuts) // 2], 3) if cuts else 0, "max": round(cuts[-1], 3) if cuts else 0},
-        "rising": sorted(rising, key=lambda row: -row["by"])}
+        "rising": rising}
     area_reports = dict(solve["areas"])
     for name, rows_added in added.items():
         area_reports.setdefault(name, {}).update(rows_added)
