@@ -79,10 +79,6 @@ class AgentSkills(unittest.TestCase):
 
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class OnDemand(unittest.TestCase):
     """ADR 0412: skills load only when a job needs one. Each skill keeps its description out of the starting context,
     and the skill index names every skill once under a group."""
@@ -99,3 +95,7 @@ class OnDemand(unittest.TestCase):
         text = open(os.path.join(ROOT, 'docs', 'agents', 'skills.md'), encoding='utf-8').read()
         listed = re.findall(r'(?m)^- (indemma-[a-z0-9-]+) — ', text)
         self.assertEqual(sorted(listed), folders)
+
+
+if __name__ == '__main__':
+    unittest.main()

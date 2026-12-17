@@ -1,7 +1,7 @@
 # Worker card
 
-The rules a worker needs, short (ADR 0412). The full set is AGENTS.md; a worker reads it only when this card does not
-answer a question. The context pack (`tools/context_pack.py TYPE ID`) puts this card, the ticket brief and the
+The rules a worker needs, short (ADR 0412). AGENTS.md owns them: a change there changes this card in the same commit.
+A worker reads AGENTS.md only when this card does not answer a question. The context pack (`tools/context_pack.py TYPE ID`) puts this card, the ticket brief and the
 covering tests into the first prompt: do not read them again.
 
 - One ticket, one problem. If the job outgrows the brief, commit WIP with a short state note and stop.

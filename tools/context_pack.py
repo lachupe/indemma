@@ -62,7 +62,7 @@ def pack(kind: str, ident: str, files: list[str], task: str) -> str:
     if record:
         lines += ["", f"Full record: {record.relative_to(ROOT)} (read only the sections you need)"]
     if files:
-        lines += ["", "## Files", *files]
+        lines += ["", "## Files named in the ticket or the request", *files]
         tests = covering(files)
         lines += ["", "## Python tests that cover them", *(tests or ["none found: pick with tools/pick_tests.py --covers=FILE"])]
     return "\n".join(lines) + "\n"
