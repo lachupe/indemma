@@ -19,6 +19,8 @@ class FakeDoors extends WayFixture.FakeDoors:
 	func key_of(catalogue: MapCatalogue, id: String) -> String:
 		return str(catalogue.rooms[id].get("server_id", ""))
 
+var sides := SideDraw.new()
+
 func _initialize() -> void: call_deferred("run")
 
 func parts(node: Node) -> Vector2i:
@@ -146,6 +148,7 @@ func run() -> void:
 	check_no_board(rows)
 	check_looks()
 	check_creation_orders(rows["3:north|4:south"])
+	sides.free()
 	end_test(0)
 
 ## MAPEDIT.1389/1406 ("does not move on open exit"): a way follows MUME's word on its door whatever was made first, the room's ways or
@@ -387,17 +390,20 @@ func check_both_secret() -> void:
 	holder.free()
 
 func course_half(cover: Dictionary) -> float:
-	var mesh_name: String = str(cover["mesh"])
-	var mesh: Mesh = SideDraw.piece_mesh(mesh_name)
-	if mesh == null:
-		return 0.0
-	var fit: Vector2 = SideDraw.fit_of(SideDraw.base_of(mesh_name), mesh)
-	var wide: float = float(cover["piece"])
-	return mesh.get_aabb().size.z * SideDraw.deep_of(SideDraw.base_of(mesh_name), mesh_name, wide * fit.x, fit.x) * 0.5
+	var laid: Dictionary = sides.course_piece(str(cover["mesh"]), float(cover["piece"]))
+	return 0.0 if laid.is_empty() else float(laid["depth"]) * 0.5
+
+func course_holder() -> Node3D:
+	var view := MapRoomView.new()
+	view.course_piece = sides.course_piece
+	root.add_child(view)
+	var holder := Node3D.new()
+	holder.name = WayObject.HOLDER
+	view.add_child(holder)
+	return holder
 
 func check_course_halves() -> void:
-	var holder := Node3D.new()
-	root.add_child(holder)
+	var holder: Node3D = course_holder()
 	var said: PackedStringArray = []
 	for cover: Dictionary in [{"of": "course", "kind": "drystone_wall", "mesh": "block", "piece": 0.6, "colour": "9a9486"},
 			{"of": "course", "kind": "hedgerow", "mesh": "thicket", "piece": 1.8, "colour": "3f6232"}]:
@@ -424,7 +430,7 @@ func check_course_halves() -> void:
 				check(boxes[0].end.z <= -boxes[1].end.z + 0.02 and absf(boxes[0].position.z + half) < 0.05 and absf(boxes[1].position.z + half) < 0.05,
 						"both faces of a %s covered: the two halves meet on the side line and make the course's full depth: %s" % [cover["kind"], boxes])
 	print("course cover depths: ", ", ".join(said))
-	holder.free()
+	holder.get_parent().free()
 
 func plain_boxes(node: Node) -> Array[String]:
 	var out: Array[String] = []
@@ -443,8 +449,7 @@ func covered_row(cover: Dictionary, flanks: Array = []) -> Dictionary:
 	return row
 
 func check_covers() -> void:
-	var holder := Node3D.new()
-	root.add_child(holder)
+	var holder: Node3D = course_holder()
 	var drystone: Dictionary = covered_row({"of": "course", "kind": "drystone_wall", "mesh": "block", "piece": 0.6, "colour": "9a9486"}, [1.74, 1.79])
 	var way: WayObject = WayObject.make(drystone, "a")
 	holder.add_child(way)
@@ -477,7 +482,7 @@ func check_covers() -> void:
 			var cut: AABB = bounds(kit)
 			check(within_window(cut, window) and cut.size.x >= window.x - 0.02 and cut.size.y >= window.y - 0.02,
 					"a kit cover fills exactly the doorway's opening %s, never wider or taller, never the whole piece: %s" % [window, cut])
-	holder.free()
+	holder.get_parent().free()
 
 func check_no_board(rows: Dictionary) -> void:
 	var holder := Node3D.new()

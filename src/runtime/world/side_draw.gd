@@ -962,6 +962,14 @@ func canopy_material(shape: Mesh) -> Material:
 func mesh_of(mesh_name: String) -> Mesh:
 	return ModelMeshes.keep(_meshes, mesh_name, piece_mesh.bind(mesh_name))
 
+func course_piece(mesh_name: String, wide: float) -> Dictionary:
+	var mesh: Mesh = mesh_of(mesh_name)
+	if mesh == null:
+		return {}
+	var base: String = base_of(mesh_name)
+	var fit: Vector2 = fit_of(base, mesh)
+	return {"mesh": mesh, "depth": mesh.get_aabb().size.z * deep_of(base, mesh_name, wide * fit.x, fit.x), "modelled": modelled(base)}
+
 static func piece_mesh(key: String) -> Mesh:
 	var mesh_name: String = key.trim_suffix(CLOSING)
 	var made: Mesh = null

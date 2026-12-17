@@ -561,7 +561,7 @@ func cover_node() -> Node3D:
 		"kit":
 			kit_cover(node, cover, size, view)
 		"course":
-			course_cover(node, cover, size)
+			course_cover(node, cover, size, view)
 	return node
 
 func course_top() -> float:
@@ -674,22 +674,22 @@ static func clipped(polygon: Array, axis: int, side: int, limit: float) -> Array
 			out.append([(here[0] as Vector3).lerp(next[0], t), (here[1] as Vector3).lerp(next[1], t).normalized(), (here[2] as Vector2).lerp(next[2], t)])
 	return out
 
-func course_cover(node: Node3D, cover: Dictionary, size: Vector3) -> void:
+func course_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView) -> void:
 	var mesh_name: String = str(cover.get("mesh", ""))
-	var mesh: Mesh = SideDraw.piece_mesh(mesh_name) if not mesh_name.is_empty() else null
-	if mesh == null:
+	if view == null or not view.course_piece.is_valid() or mesh_name.is_empty():
 		return
-	var top: float = course_top()
 	var wide: float = maxf(float(cover.get("piece", size.x)), 0.1)
+	var laid: Dictionary = view.course_piece.call(mesh_name, wide)
+	if laid.is_empty():
+		return
+	var mesh: Mesh = laid["mesh"]
+	var top: float = course_top()
 	var count: int = maxi(1, ceili(size.x / wide))
 	var each: float = size.x / count
 	var box: AABB = mesh.get_aabb()
-	var base: String = SideDraw.base_of(mesh_name)
-	var fit: Vector2 = SideDraw.fit_of(base, mesh)
-	var span: Vector2 = cover_span(row, face, box.size.z * SideDraw.deep_of(base, mesh_name, wide * fit.x, fit.x) * 0.5)
+	var span: Vector2 = cover_span(row, face, float(laid["depth"]) * 0.5)
 	var depth: float = span.y - span.x
-	var own: Material = null if SideDraw.modelled(SideDraw.base_of(mesh_name)) \
-			else MaterialLibrary.standard(Color.html(str(cover.get("colour", "808080"))), 1.0, MaterialLibrary.MATTE)
+	var own: Material = null if bool(laid["modelled"]) else MaterialLibrary.standard(Color.html(str(cover.get("colour", "808080"))), 1.0, MaterialLibrary.MATTE)
 	for i: int in count:
 		var piece := MeshInstance3D.new()
 		piece.name = "CoverPiece%d" % i
