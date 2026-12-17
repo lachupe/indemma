@@ -3616,6 +3616,22 @@
    "state": "open"
   },
   {
+   "id": "room.trunk",
+   "sees": "whether a room is inside a tree trunk (not built in it, not on or up in a tree), whether that trunk lies or stands, a lying trunk's axis and root end, and a standing trunk's shaft",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/tone.py:trunks_of",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_trunk.py"
+   ],
+   "drawn_check": "tests/test_cave_shell_trunk.py test_every_trunk_of_the_shipped_map_holds_the_rules (over the shipped map's rooms, before anything is drawn of them: every trunk read from its own words, whole, a lying one's axis a unit line with its root on it, a standing one's none)",
+   "ticket": "FEAT.657 slice 1 (the reading; the shell's tube, the shaft and the outside read it in later slices)",
+   "state": "open"
+  },
+  {
    "id": "uploads.answer",
    "sees": "what the log says when finds and map requests cannot be sent (the uploads Worker's answer read: taken, refused, waiting, the server's trouble)",
    "stage": "game runtime",

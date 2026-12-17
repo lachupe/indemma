@@ -6,7 +6,14 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_cave_shell_trunk.py passes: every trunk rule holds on made-up rooms and on the shipped map's trunks"}
+topic_plan: "self"
+fast_check: "python3 -m pytest tests/test_cave_shell_trunk.py"
+deep_check: "tools/quick_gate.sh --landing"
+implementers: ["c67ccd5f-3872-563f-9b98-3787ef7966cf"]
+stage: "gate"
+branch: "feat/tree-hollows-1217"
+assignment: {"session": "c67ccd5f-3872-563f-9b98-3787ef7966cf", "machine": "archalpha", "started": "2026-12-17T15:53:52Z"}
 ---
 
 # FEAT.657 — Rooms inside a tree trunk are round wooden hollows of the cave shell, along their trunk: a lying trunk a tube, a standing trunk a shaft
@@ -55,6 +62,9 @@ a lying trunk's section is round across its axis and closed; a standing shaft is
 wall. Pictures after the package bake, the whole room, from inside and outside: 106928 (lying, E-W), 109118/109119 (lying, crossing the
 crevice), 105637 (standing), 107263/107264 (one trunk, two storeys), 553.
 
+Slice 1 (the reading only, nothing drawn): tests/test_cave_shell_trunk.py, i.e. test_cave_shell_trunk.py holds the words, the lying/standing
+rule, the axis and root on made-up rooms, and the same rules over every trunk the shipped map's words make. The pictures above wait for slice 2.
+
 ## Decisions and evidence
 
 - Census 2026-12-17: <storage>/topics/tree-hollows/census-1217.md. About 45 rooms are inside a trunk: about 10 lying, about 20
@@ -67,7 +77,39 @@ crevice), 105637 (standing), 107263/107264 (one trunk, two storeys), 553.
 
 Updated: 2026-12-17 CET
 Commit: none
-Implemented: nothing
-Validation: none
-Next action: slice 1, the reading (room.trunk: hollow, lying or standing, axis) and making every trunk hollow a shell room
-Blockers / unverified: how the shell draws a room above the ground (its outside, the land around it)
+Implemented: slice 1, the reading (fact room.trunk, tone.py trunks_of) and its rule tests
+Validation: tests/test_cave_shell_trunk.py; the gate on the branch tip
+Next action: the outside's one owner, then shell membership at MasonryRule.drawer (see Slice 1 below)
+Blockers / unverified: shell membership needs the outside drawn first (Slice 1 below)
+
+### Slice 1, 2026-12-17
+
+- Done: the reading, one owner. Fact `room.trunk`, owner `bake/cave_shell/tone.py:trunks_of`, over {room: (name, desc, exits,
+  plan place)}. `trunk_of_text()` reads a room's words: a trunk hollow where they say inside, within, hollowed out, the belly or
+  the hollow of a tree (TRUNK_INSIDE), not where something is built in it (planks, erected, cabin, house, home) nor where it is on or
+  up in a tree (flet, talan, platform, perched, up in a tree), not where the tree is only seen (beside, around, glimpses, from within).
+  `tree_of_text()` reads the same TRUNK_INSIDE (its TREE_INSIDE is TRUNK_INSIDE plus the old wood words), so every trunk hollow
+  without rock words is wood. Hollows joined by exits are one trunk; it lies where a member says fallen, toppled, uprooted or
+  horizontal, or where two or more are joined by level exits only; else it stands, its up/down members one shaft. A lying trunk's
+  axis: through the places of a chain, else a lone room's opposite level exits (or its one level exit), else its fall's line; its
+  root is the end opposite the fall named by its own words or a room beside it ("A huge oak has fallen westwards": root east).
+- Over the map today: 30 trunk-hollow rooms in 25 trunks; 7 lying trunks (11 rooms), 18 standing; 2 multi-room lying (the
+  Mirkwood dark trunk, 3 rooms E-W; the oaken trunk 109118/109119 E-W, root east), 1 shaft of 2 (12495 over 12536). One lying
+  trunk has no axis (17173: its one exit is up). 8 of the 30 are shell rooms today (TUNNEL terrain); rooms newly in the shell: 0.
+- Blocker for part 2 (shell membership), so this slice stops at the reading plus tests:
+  1. Whether a forest or indoor room is drawn by the shell is decided by MasonryRule.drawer()
+     (tools/found_gd/rooms/masonry_rule.gd, fact `room.masonry`), recorded in data/overlays/found.json (one designated writer),
+     read by bake/cave_shell/masonry.py forms() and rooms.frame_rooms(). The change belongs there, and found.json is rewritten by its
+     writer, not a worktree.
+  2. The shell only bakes frames from step.wave_frames(): data/cave_shell_waves.json and frames wholly under rock. A forest
+     frame with a trunk room in it is not baked by the shell at all.
+  3. Above the ground the shell draws its own rim and rock cap (mesh.py) and frame_land lays shell rock where no land is: that
+     is an invented outside. A trunk hollow above the ground needs its outside drawn first (a lying trunk's log on the land, a
+     standing trunk's room inside its tree model).
+- Next: the outside's one owner (the log on the land, the room inside its tree model); then membership at MasonryRule.drawer
+  (trunk hollows read through `room.trunk`) and the frames joining the shell's waves; the round tube cross-section along the
+  axis; the open shaft through storeys; growth rings and grain along the axis. A lying trunk with no axis (17173) needs a
+  rule (its room's longer side, or its neighbour's place).
+- Unverified: nothing drawn; no bake. The reading is a word rule: 113982 (a fallen hollow tree seen from outside) and 105144
+  (a hideout up a trunk) are not trunk hollows by it; 121459/121460 lie (joined by a level exit only) though the census called
+  them standing.
