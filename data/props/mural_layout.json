@@ -1,0 +1,21 @@
+{
+  "_comment": "How wall art is laid out on a wall (FEAT.633 slice 15): a wall face is split into bays by its openings, posts, pilasters and piers, and by a set width where nothing splits it; one picture a bay, the one of the set whose proportions (read from the picture file's header under assets/murals) best fit the bay, filling the band from foot_share to head_share of the wall or the bay's width, never tiled, never the same picture in neighbouring bays (a bay stays plain when every picture it could hold hangs beside it already); one large centrepiece on the wall facing the main entrance; a bay that cannot hold a picture least_picture wide and high stays plain wall. Which pictures a culture draws from is data/props/rules.json kinds.mural.appearances (its `any` list, else its `piece`); `frames` here names the frame material per culture. Read by tools/house_lab/murals.py; FIX.1231 brings the game's wall art onto the same numbers. Heights are shares of the wall's clear height; lengths are metres.",
+  "numbers": {
+    "margin": 0.25,
+    "foot_share": 0.1667,
+    "head_share": 0.6667,
+    "centre_head_share": 0.85,
+    "least_picture": 1.5,
+    "most_bay": 14.0,
+    "neighbour_reach": 4.5,
+    "frame_border": 0.12,
+    "frame_depth": 0.06,
+    "panel_depth": 0.02
+  },
+  "frames": {
+    "dwarven": "stone",
+    "mannish": "oak",
+    "dunlending": "rock",
+    "elven": "stone"
+  }
+}
