@@ -75,9 +75,18 @@ placement rule; five causes:
    leaf at z 882.6, 5.4 m short of face a's window (z 888); face b's window is at z 881. Face a is walled by the small house's
    back, inside 2224's own cell.
 Evidence: <storage>/ticket-analysis-1216/fix-935b.md, b20/f935b-probe1..3.log.
-Next action: the coordinator splits this: (1) is a model fact (the bake's model door table should know a doorway that is no
-opening, or the tent is not a house a way enters); (2) a named model seats on the room's drawn box, not on a stretched lid;
-(3)-(4) a house's model and its way's two windows agree on the one door; (5) a space's frame puts its way's window where the
-room outside has it. A decision first: whether the passage on the outside face may run past the window into a house whose
-model the game puts away on entering (tents and 14428 clear then; 1880 and 2224 do not).
-Blockers / unverified: the full 330; pictures of 2217/2219 from both sides and of 1880 N.
+Decided 2026-12-17 (the Stabilize session, not the user): seen from outside, a passage into a house whose model the game puts
+away on entering ends at the way's window. Implemented on fix/935-squashed-house-1217: model_door_check.gd asks MapRoof (turf
+model, not keeps_inside, holds the room beyond and not this one) whether entering puts the model away, and passage_rays() then
+stops at the window; rule tests in tests/model_door_passage_smoke.gd. Cause 2 fixed at its one place: LidPlacement.lid_transform()
+leaves a lid whose cluster names a house model (MapRoof.named_model_of) unstretched, since SmialModel.named_area() already seats
+the model on the drawn box; facts row house.model_seat, rule test tests/named_house_lid_smoke.gd.
+Validation: model_door_check.gd --seat-only (no bake): walled 6 -> 3 of 39; the three Large_Tent ways and 2217 face a pass;
+Roof_17700 and Roof_14432 now uniform (1.64, 1.83). tests/lid_height_map_smoke.gd 1048 lids, 0 floating.
+Still walled: 1880 N (Roof_17700: the unsquashed Hobbit_Stone_Cottage, scaled by max(wide, long) to cover the drawn box, is
+15.7 m deep on a box about 8 m deep; its front stands 0.41 m on 1880's side of the window); 2219 N (cause 3); 2224 S, now stopped
+by a mesh of room 2223's view behind where the model stood (cause 5).
+Next action: decide how a named model fits a box that is not square (inside it with min(wide, long), leaving ground uncovered, or
+its front seated on the box's front), then causes 3-5.
+Blockers / unverified: the full 330; pool smial models (no name) under a stretched lid; pictures of the tents and 1880 N from
+outside, of 2217/2219 from both sides.

@@ -9,6 +9,8 @@ func run() -> void:
 	_full_size_stands_at_the_body()
 	_miniature_measures_at_its_figure()
 	_miniature_door_is_clear_at_its_figure()
+	_house_put_away_walls_only_up_to_its_window()
+	_a_house_is_put_away_from_outside_only()
 	end_test(0)
 
 func frame(scale: float, origin: Vector3) -> Transform3D:
@@ -28,7 +30,7 @@ func widest(rays: Array[Dictionary], at: Vector3) -> float:
 
 func _full_size_stands_at_the_body() -> void:
 	var at := frame(1.0, Vector3(3, 2, 5))
-	var rays: Array[Dictionary] = Check.passage_rays(at, 1.2, 0.6, 1.0)
+	var rays: Array[Dictionary] = Check.passage_rays(at, 1.2, 0.6, 1.0, false)
 	check_eq(rays.size(), Check.FIGURE_HEIGHTS.size() * Check.ACROSS.size(), "one ray per height and share")
 	check(is_equal_approx(tops(rays), 2.0 + Check.FIGURE_HEIGHTS.max()), "a full-size figure's passage reaches its head")
 	check(is_equal_approx(widest(rays, at.origin), 0.3), "the side rays stand a quarter of the window's width either side")
@@ -38,7 +40,7 @@ func _full_size_stands_at_the_body() -> void:
 func _miniature_measures_at_its_figure() -> void:
 	var scale: float = 0.25
 	var at := frame(scale, Vector3(3, 2, 5))
-	var rays: Array[Dictionary] = Check.passage_rays(at, 1.2, 0.6, scale)
+	var rays: Array[Dictionary] = Check.passage_rays(at, 1.2, 0.6, scale, false)
 	check(is_equal_approx(tops(rays), 2.0 + Check.FIGURE_HEIGHTS.max() * scale), "a miniature's passage stands at its figure's height")
 	check(is_equal_approx(widest(rays, at.origin), 0.3 * scale), "a miniature window's width is drawn at its scale")
 	for ray: Dictionary in rays:
@@ -52,10 +54,36 @@ func _miniature_door_is_clear_at_its_figure() -> void:
 	var door_half: float = 0.6 * scale
 	var wall := AABB(Vector3(-2.0, 0.0, -0.05), Vector3(4.0, 10.0 * scale, 0.1))
 	var opening := AABB(Vector3(-door_half, 0.0, -0.1), Vector3(2.0 * door_half, door_high, 0.2))
-	var small: Array[Dictionary] = Check.passage_rays(at, 1.2, 0.6, scale)
+	var small: Array[Dictionary] = Check.passage_rays(at, 1.2, 0.6, scale, false)
 	check(_clear(small, wall, opening), "a miniature house's own door lets its figure through")
-	var full: Array[Dictionary] = Check.passage_rays(at, 1.2, 0.6, 1.0)
+	var full: Array[Dictionary] = Check.passage_rays(at, 1.2, 0.6, 1.0, false)
 	check(not _clear(full, wall, opening), "the same door walls a full-size body: the passage must be measured at the room's figure")
+
+func _house_put_away_walls_only_up_to_its_window() -> void:
+	var at := frame(1.0, Vector3.ZERO)
+	var none := AABB()
+	var past := AABB(Vector3(-2.0, 0.0, 0.8), Vector3(4.0, 3.0, 0.1))
+	check(_clear(Check.passage_rays(at, 1.2, 0.6, 1.0, true), past, none),
+		"what stands past the window of a house the game puts away on entering does not wall the way from outside")
+	check(not _clear(Check.passage_rays(at, 1.2, 0.6, 1.0, false), past, none),
+		"what stands past the window walls a way into a house the game keeps drawn")
+	var within := AABB(Vector3(-2.0, 0.0, 0.4), Vector3(4.0, 3.0, 0.1))
+	check(not _clear(Check.passage_rays(at, 1.2, 0.6, 1.0, true), within, none),
+		"what stands inside the window walls the way even into a house the game puts away")
+
+func _a_house_is_put_away_from_outside_only() -> void:
+	var roof := MapRoof.new()
+	roof.rooms = ["inside"]
+	check(not Check.puts_away(roof, "outside", "inside"), "a roof with no house model is not put away")
+	roof.set_meta("turf_model", "House")
+	check(Check.puts_away(roof, "outside", "inside"), "a house model the game hides on entering is put away past the way from outside")
+	check(not Check.puts_away(roof, "inside", "outside"), "from inside the house nothing past the way is put away")
+	roof.drawn_with = PackedStringArray(["outside"])
+	check(not Check.puts_away(roof, "outside", "inside"), "a way between two rooms of one house runs through no put-away model")
+	roof.drawn_with = PackedStringArray()
+	roof.keeps_inside = true
+	check(not Check.puts_away(roof, "outside", "inside"), "a house model the game keeps drawn inside is not put away")
+	roof.free()
 
 func _clear(rays: Array[Dictionary], wall: AABB, opening: AABB) -> bool:
 	for ray: Dictionary in rays:

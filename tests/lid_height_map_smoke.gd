@@ -35,7 +35,7 @@ func run() -> void:
 			levels[(cell as Vector3i).z] = true
 		for level: int in levels:
 			var cluster: Dictionary = BuildingIndex.on_level(building, level, level, layout)
-			if cluster.is_empty():
+			if cluster.is_empty() or not MapRoof.named_model_of(cluster).is_empty():
 				continue
 			lids += 1
 			var placed: Transform3D = LidPlacement.lid_transform(layout, cluster, layout.frame_of(str(cluster["anchor"])), Vector3i.ZERO)

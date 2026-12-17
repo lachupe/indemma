@@ -6,10 +6,6 @@ extends SceneTree
 # the way's shut or open state stays readable (a leaf the door state moves: WayLid.door_leaves(), a model's own HouseDoor or a gem's gate).
 #
 # For every such way, from each face's room as the game draws it (the game booted, the room asked for, the window drawn round it):
-#   passage  rays across the side through the face's window (WayObject.window_transform(), on the room's ground), at three heights up to
-#            a door's and three places across it, from FIGURE_REACH inside the room to FIGURE_REACH past the window's depth; each ray is clear where it
-#            meets no drawn mesh but a door's leaf (and the land under a low ray). The way passes where the middle column is clear from
-#            both faces (FIGURE_WALK_HEIGHTS: the body's height), and lists what stops the rest (the model, a room's wall, the land).
 #   state    the leaves the door state swings on that way (WayLid.door_leaves() of either face's room), each opened and shut again by
 #            WayLid.set_door_open() without a swing: readable where one moves.
 # Prints one line per way (PASS / FAIL with the reasons) and the totals; --out= writes them as JSON. Headless, one Godot; changes no file
@@ -195,7 +191,7 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	var walk: bool = true
 	var stoppers: Array[String] = []
 	var passage: Array[Dictionary] = passage_rays(at, float(opening.get("width", window.get("width", DEFAULT_WIDTH))),
-		float(window.get("depth", 0.6)), body)
+		float(window.get("depth", 0.6)), body, entered_beyond(room, other_room(room, row)))
 	for ray: Dictionary in passage:
 		var hit: String = first_hit(meshes, ray["from"], ray["to"], float(ray["height"]))
 		rays += 1
@@ -217,7 +213,24 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	return {"drawn": true, "walk": walk, "open": "%d/%d" % [clear, rays], "stoppers": stoppers, "leaves": leaves.size(), "moved": moved,
 		"at": [snappedf(at.origin.x, 0.01), snappedf(at.origin.y, 0.01), snappedf(at.origin.z, 0.01)], "body": snappedf(body, 0.001)}
 
-static func passage_rays(at: Transform3D, width: float, depth: float, body: float) -> Array[Dictionary]:
+static func other_room(room: String, row: Dictionary) -> String:
+	var faces: Dictionary = row.get("faces", {}) if row.get("faces") is Dictionary else {}
+	for f: Variant in faces:
+		var beyond: String = str((faces[f] as Dictionary).get("room", ""))
+		if beyond != room:
+			return beyond
+	return ""
+
+static func puts_away(roof: MapRoof, room: String, beyond: String) -> bool:
+	return roof.has_meta("turf_model") and not roof.keeps_inside and not beyond.is_empty() and roof.holds(beyond) and not roof.holds(room)
+
+func entered_beyond(room: String, beyond: String) -> bool:
+	for node: Node in app.find_children("*", "Node3D", true, false):
+		if node is MapRoof and puts_away(node as MapRoof, room, beyond):
+			return true
+	return false
+
+static func passage_rays(at: Transform3D, width: float, depth: float, body: float, ends_at_window: bool) -> Array[Dictionary]:
 	var out: Vector3 = at.basis.z.normalized()
 	var across: Vector3 = at.basis.x.normalized()
 	var wide: float = width * at.basis.x.length()
@@ -227,7 +240,8 @@ static func passage_rays(at: Transform3D, width: float, depth: float, body: floa
 		for share: float in ACROSS:
 			var off: float = clampf(share * wide * 0.5, -FIGURE_ACROSS_MOST * body, FIGURE_ACROSS_MOST * body)
 			var middle: Vector3 = at.origin + across * off + Vector3.UP * h * body
-			found.append({"from": middle - out * FIGURE_REACH * body, "to": middle + out * (deep + FIGURE_REACH * body), "height": h,
+			var past: float = 0.0 if ends_at_window else FIGURE_REACH * body
+			found.append({"from": middle - out * FIGURE_REACH * body, "to": middle + out * (deep + past), "height": h,
 				"walk": is_zero_approx(share) and h in FIGURE_WALK_HEIGHTS})
 	return found
 

@@ -121,7 +121,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	if dug_in:
 		covering = "turf"
 	house = (cluster.get("roof", {}) as Dictionary).get("house", {})
-	named_model = str(house.get("model", ""))
+	named_model = named_model_of(cluster)
 	model_over = TypedRead.flag(roof_facts, "model_over")
 	if not named_model.is_empty():
 		covering = "turf"
@@ -368,6 +368,11 @@ var house: Dictionary = {}
 var keeps_inside: bool = false
 var dug_in: bool = false
 var model_over: bool = false
+
+static func named_model_of(cluster: Dictionary) -> String:
+	var roof: Dictionary = cluster.get("roof", {}) if cluster.get("roof") is Dictionary else {}
+	var named: Dictionary = roof.get("house", {}) if roof.get("house") is Dictionary else {}
+	return str(named.get("model", ""))
 
 static func file_parts(path: String) -> Array[Array]:
 	var found: Array[Array] = []
