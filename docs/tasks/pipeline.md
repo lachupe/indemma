@@ -6,12 +6,14 @@ See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) 
 
 Counts: fixing 0, gate 6, package 0, baking 0, shots 15, live 33, user 110 (164 in flight).
 Counts: fixing 0, gate 7, package 0, baking 0, shots 12, live 29, user 110 (158 in flight).
+Counts: fixing 0, gate 5, package 0, baking 0, shots 12, live 29, user 110 (156 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
 ## gate (7) — branch waiting for or in the quick gate
+## gate (5) — branch waiting for or in the quick gate
 
 - [FEAT.453](../../docs/tasks/backlog/features/FEAT.453.md) Cave and tunnel surfaces from the game's words: mixed surfaces in one… (open, P0) — feat/453-granite-marble-basalt — no note
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
