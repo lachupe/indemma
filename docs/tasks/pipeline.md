@@ -5,6 +5,7 @@
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
 Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 101 (162 in flight).
+Counts: fixing 0, gate 6, package 2, baking 0, shots 13, live 30, user 110 (161 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -20,9 +21,10 @@ none
 - [FIX.484](../../docs/tasks/backlog/fixes/FIX.484.md) Instance culture mannish picks a town house for mud huts (12864) and… (open, P2) — fix/484-hut-culture-1217@e51bb5e6fe — people fix gated (Refs, needs a bake); the model rule remainder stays open after it lands
 - [FIX.473](../../docs/tasks/backlog/fixes/FIX.473.md) MMapper carries hunger and thirst in the effects list beside MMapper.… (open, P3) — indemma-libs:fix/473-needs-not-affects-1217@5464e68 — libs branch waits for its merge into indemma-libs main; then the client need filter goes
 
-## package (0) — gated, waiting for the next landing package
+## package (2) — gated, waiting for the next landing package
 
-none
+- [FIX.891](../../docs/tasks/backlog/fixes/FIX.891.md) tools/remote_gate.sh cannot run on the test machine: its test checkou… (open, P2) — fix/FIX.891-remote-gate-checkout-1217@2962eaa83f — gated 2026-12-17 (batch 19); no bake
+- [FIX.899](../../docs/tasks/backlog/fixes/FIX.899.md) Gate tokens: a FIFO in quick_gate.sh, at most 3 worktrees gating at o… (open, P2) — fix/FIX.899-gate-tokens-1217@f95d00e103 — gated 2026-12-17 (batch 19); lands alone (R3); then a live round of 4 gates
 
 ## baking (0) — in a running package
 
