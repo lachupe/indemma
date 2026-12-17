@@ -1,8 +1,6 @@
 ---
 name: indemma-reader
-description: >-
-  Bounded reading for Indemma: logs, a set of files, rooms' words, a web page or a census. Writes findings to a file
-  and returns an index. Start it with the question, the sources and the output file.
+description: "Bounded reading for Indemma: logs, a set of files, rooms' words, a web page or a census. Writes findings to a file and returns an index. Start it with the question, the sources and the output file."
 tools: Bash, Read, Glob, Grep, Write, WebFetch
 omitClaudeMd: true
 autoCompactWindow: 120000

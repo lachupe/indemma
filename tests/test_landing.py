@@ -157,6 +157,17 @@ class SyncCheckoutTest(unittest.TestCase):
         done, calls = self.sync(f"--from={self.base}", "--local", "--no-import")
         self.assertIn("store pull --local", calls)
 
+    def test_the_workflow_checkout_beside_the_checkout_advances_and_relinks(self):
+        (self.repo / "tools/workspace_links.py").write_text(
+            'import os, sys\nopen(os.environ["SYNC_LOG"], "a").write("links " + " ".join(sys.argv[1:]) + "\\n")\n')
+        done, calls = self.sync(f"--from={self.base}", "--no-import", STUB_CHECK_EXIT="0")
+        self.assertFalse(any(call.startswith("links") for call in calls))
+        Path(self.tmp.name, ".indemma-workflow/.git").mkdir(parents=True)
+        self.calls.write_text("")
+        done, calls = self.sync(f"--from={self.base}", "--no-import", STUB_CHECK_EXIT="0")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("links --workspace=.. --advance", calls)
+
     def test_failed_pull_and_failed_import_exit_nonzero(self):
         self.commit(data__store_dot_json='{"packs": {"c": 1}}\n')
         done, _ = self.sync(f"--from={self.base}", STUB_STORE_EXIT="1")

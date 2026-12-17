@@ -3,7 +3,7 @@ refused, and the pack carries the worker card and the ticket brief.
 
     python3 -m unittest tests.test_context_pack
 """
-# guards: tools/context_pack.py .claude/agents/* docs/agents/worker-card.md
+# guards: tools/context_pack.py docs/agents/types/* .claude/agents/* docs/agents/worker-card.md
 import subprocess
 import sys
 import unittest

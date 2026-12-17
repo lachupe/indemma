@@ -50,9 +50,36 @@ prompt); output in the ticket.
 Hand step done by Orga 2026-12-17 (to be replaced by this ticket's tool): .indemma-workflow moved to cbe6625928, link
 ~/mume/.claude/agents -> ../.indemma-workflow/.claude/agents.
 
+Native agent forms, probed 2026-12-17 on the edit machine:
+
+- Claude Code 2.1.334: `.claude/agents/<name>.md`, front matter name, description, tools, omitClaudeMd,
+  autoCompactWindow; `claude -p --agent NAME` starts headless as the type. Probe
+  `tools/status_providers.py start claude reader FEAT.656 --task "..."`: init `tools: ['Bash','Read','Write','WebFetch']`,
+  model claude-sonnet-5-5; answer "My system instructions begin 'You are an Indemma reader.'". Caveats: Glob and Grep
+  (the `search` word) are not in this version's init list; the project SessionStart hook still runs and its board line
+  made the reader start `tools/status.py wait` in the background, so the run outlived its answer until the 300 s timeout;
+  stderr "Ignoring 19 permissions.allow entries ... this workspace has not been trusted".
+- Codex 0.177.4: `.codex/agents/<name>.toml` with name, description, developer_instructions, sandbox_mode,
+  model_auto_compact_token_limit; keys are validated (a `bogus_key_xyz` key made the role vanish from "Available
+  roles"); roles load only in a trusted project and only for spawned subagents, `codex exec` cannot start as one. So
+  the launcher passes the type as flags: `--sandbox`, `-c developer_instructions=...`,
+  `-c model_auto_compact_token_limit=N`, `-c web_search="live"|"disabled"` (`false` is refused: "expected string").
+  Probe through the launcher: `thread.started` (the flags parsed), then `turn.failed`: "You've hit your usage limit ...
+  try again at Dec 22nd". The model's behaviour as the type is unverified.
+- Antigravity agy 1.5.32: `.agents/agents/<name>.md`, front matter name, description, subagent, mainAgent, tools;
+  `--agent NAME`. `--print` takes the prompt as its value ("--print took "--agent" as its prompt"; a bare `--print`
+  last: "flag needs an argument"), so the launcher attaches the pack as `--print=PACK` and sends nothing on stdin.
+  The old `alternate_command` (`agy --print --model ...`) has the same fault: every Antigravity alternate worker gets
+  "--model" as its prompt (new finding, not fixed here). Probe: init `"agent": "indemma-reader"`, then 429 "Individual
+  quota reached ... Resets in 32h". The init list still shows all 60 tools although the type names 8 of them
+  (view_file, grep_search, write_to_file, ...); whether agy enforces a type's tools at a turn is unverified.
+
+
 ## Handoff / resume
 
 Updated: 2026-12-17 CET
-Commit: none yet
-Next action: research each harness's native agent form, then build
-Blockers / unverified: none
+Commit: on feat/agent-types-neutral (see the branch head)
+Next action: review, land; then Orga runs `tools/workspace_links.py --advance` once in the workspace (never run live by the worker)
+Blockers / unverified: Codex and Antigravity runs as the type (both out of quota until Dec 22 / +32h); agy tool
+enforcement; Claude Glob/Grep absence and the SessionStart hook in typed workers; the Antigravity alternate_command
+prompt fault (new ticket)

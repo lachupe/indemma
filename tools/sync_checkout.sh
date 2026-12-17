@@ -55,6 +55,10 @@ if [[ -n "$to" ]]; then
   fi
 fi
 
+if [[ -e ../.indemma-workflow/.git && -f tools/workspace_links.py ]]; then
+  python3 tools/workspace_links.py --workspace=.. --advance || say "the workflow checkout or a workspace link did not follow (its line above)" >&2
+fi
+
 if [[ -n "$from" ]]; then
   mapfile -t changed < <(git diff --name-only "$from" HEAD)
   known=1

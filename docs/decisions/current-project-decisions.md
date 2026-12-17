@@ -51,6 +51,7 @@ The service follows up on stalled work and requests separate worker and reviewer
 The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
 [ADR 0399](../adr/0399-board-workers-off-the-user-provides-sessions.md), 2026-12-16: managed workers are off for now (limit 0); the user provides the sessions and the coordinator keeps running from the service.
 [ADR 0405](../adr/0405-board-started-claude-workers-run-with-a-shell-the-run-time-is-their-li.md), 2026-12-16: a board-started Claude worker runs in auto mode with Bash; the 30-minute run time is its limit, no turn cap.
+[ADR 0418](../adr/0418-worker-types-are-defined-once-and-written-for-every-agent-harness.md), 2026-12-17: the worker types (ADR 0412) are defined once in docs/agents/types and written for Claude, Codex and Antigravity; `tools/status_providers.py start` starts one on any provider; `tools/workspace_links.py` links the workspace to the workflow checkout, which follows main.
 [ADR 0388](../adr/0388-per-account-worker-allowances-on-arch.md) adds per-account limits for managed worker starts, topics, parallel work and quota reserves.
 [ADR 0389](../adr/0389-optional-token-limits-for-managed-workers.md) makes local token limits opt-in. Provider reserves and timeouts still apply.
 [ADR 0390](../adr/0390-topic-cards-separate-current-work-from-report-history.md) groups topics by current activity and keeps historical blockers in report history.
