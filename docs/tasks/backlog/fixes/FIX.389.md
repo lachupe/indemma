@@ -40,8 +40,9 @@ Blockers / unverified: <explicit, or none>
 
 ## Closed (2026-12-17)
 
-Solved another way (old-bugs batch 5, checked on main de7b45025a and the shipped world). MapPresentation.boundary() and its
-"door side back to stone" clause are gone (the side rules are bake/room_rules/side_records/boundary.py now). A room drawn by a building
+Solved another way (old-bugs batch 5, checked on main de7b45025a and the shipped world). The "door side back to stone" clause
+is gone from both copies of the rule (bake/room_rules/side_records/boundary.py, the bake's; tools/found_gd/rooms/map_presentation.gd, the
+found tool's). A room drawn by a building
 model has no side of its own from outside: bake/side_pieces/side_small.py under_model() holds every side of it for the model and lays
 its kit walls and their doorways for the inside only (the user, 2026-11-17, MAPEDIT.971-975; the header's `inside_only`, read by
 SidePieces). In the shipped bake 2426 north / 2430 south carries only the hole's timber kit wall and its door, listed
