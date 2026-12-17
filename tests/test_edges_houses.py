@@ -305,7 +305,7 @@ class ShellOfAMiniature(unittest.TestCase):
     def test_every_room_of_a_miniature_with_a_model_is_under_its_shell(self):
         step = town(4)
         miniature(step, "1", ["2", "3"])
-        found = {rid: houses.shell_of(step, rid) for rid in ("1", "2", "3", "4")}
+        found = {rid: houses.miniature_shell(step, rid) for rid in ("1", "2", "3", "4")}
         self.assertEqual(found["2"], {"space": "space:inn", "model": SHELL})
         self.assertEqual(found["3"], found["2"])
         self.assertEqual((found["1"], found["4"]), ({}, {}))
@@ -315,4 +315,4 @@ class ShellOfAMiniature(unittest.TestCase):
         for model, display, side in (("", "miniature", "east"), (MODEL_BUILT, "miniature", "east"), (SHELL, "portal", "east"), (SHELL, "miniature", "up")):
             step = town(3)
             miniature(step, "1", ["2"], model=model, display=display, side=side)
-            self.assertEqual(houses.shell_of(step, "2"), {}, (model, display, side))
+            self.assertEqual(houses.miniature_shell(step, "2"), {}, (model, display, side))

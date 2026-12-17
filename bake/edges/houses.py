@@ -35,7 +35,7 @@ def part(step, rid):
     return {"key": key, "record": record, "inside": [room for room in record.get("rooms", ()) if step.layout.keeps_inside(room)]}
 
 
-def shell_of(step, rid):
+def miniature_shell(step, rid):
     own = step.layout.of(rid).get("own_space") or {}
     space, front = str(own.get("space", "")), str(own.get("front", ""))
     if str(own.get("display", "")) != MINIATURE or not space or front not in step.catalogue.rooms:

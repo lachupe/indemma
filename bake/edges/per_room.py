@@ -197,7 +197,7 @@ def room_unit(held, rid):
         moved = frames.moved(step, rid)
         if moved is not None:
             out[("world_moved", own)] = moved
-        out[(ROOM, own)] = {"unplaced": exits.unplaced_of(step, rid), "house": houses.part(step, rid), "shell": houses.shell_of(step, rid)}
+        out[(ROOM, own)] = {"unplaced": exits.unplaced_of(step, rid), "house": houses.part(step, rid), "shell": houses.miniature_shell(step, rid)}
     finally:
         found = reads.end()
     out[(READS, own)] = read_of(step, found)
