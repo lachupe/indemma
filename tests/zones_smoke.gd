@@ -4,7 +4,6 @@ extends "res://tests/test_support.gd"
 # The Zones on the zoomed-out map (FEAT.6 b-e; the decisions with the user, 2026-10-16, in FEAT.6.md), synthetic, no map:
 #   - the Zone map (ZoneMap): each cell the Zone of its nearest room, none past the tint's reach; the vote the land
 #     draws the borders by and the pointer is told its Zone by; rooms added later; the shader's wander to the bit;
-#   - hover and pick (ZoneController): only while the tint shows (area amount > 0);
 #   - the Zone card (ZoneCard): the painting with its credit, the description; the text alone without a painting;
 #   - Discovery: the rooms not entered lay no Zone (ZoneController.rows()), so an unfound Zone has no cell;
 #   - the Zones found (ProfileKnowledge.record_zone(), ZoneController.room_entered(), count_found()): the notice once per
@@ -85,15 +84,18 @@ func controller() -> ZoneController:
 
 func hover_and_pick() -> void:
 	var zones: ZoneController = controller()
-	check(zones.hover(Vector2(0, 0), 0.0, Vector2(100, 100)).is_empty() and not zones.tip.visible,
-		"at a play distance (amount 0) no Zone is hovered or named")
-	check(not zones.click(Vector2(0, 0), 0.0) and not zones.card.visible, "nor picked")
-	check(zones.hover(Vector2(0, 0), 0.4, Vector2(100, 100)) == "shire" and zones.tip.visible and zones.tip.text == "The Shire"
-		and zones.tip.position == Vector2(100, 100) + ZoneController.TIP_OFFSET, "zoomed out the Zone is hovered, its name by the pointer")
-	check(zones.hover(Vector2(0, 9), 0.4, Vector2.ZERO).is_empty() and not zones.tip.visible, "nothing over land of no Zone")
-	check(zones.hover(Vector2.INF, 0.4, Vector2.ZERO).is_empty(), "nothing over a window (no land)")
-	check(zones.click(Vector2(0, 0), 0.4) and zones.card.visible and zones.card.zone == "shire", "a click opens its card")
-	check(not zones.click(Vector2(0, 9), 0.4), "a click on no Zone is not taken")
+	check(zones.zone_for(Vector2(0, 0), 0.0).is_empty(), "at a play distance (amount 0) no Zone is under the pointer")
+	check(zones.zone_for(Vector2(0, 0), 0.4) == "shire", "zoomed out the Zone is under the pointer")
+	check(zones.zone_for(Vector2(0, 9), 0.4).is_empty() and zones.zone_for(Vector2.INF, 0.4).is_empty(),
+		"nothing over land of no Zone, nor over a window (no land)")
+	zones.hover("shire", Vector2(100, 100))
+	check(zones.tip.visible and zones.tip.text == "The Shire" and zones.tip.position == Vector2(100, 100) + ZoneController.TIP_OFFSET,
+		"a Zone hovered: its name by the pointer")
+	zones.hover("", Vector2.ZERO)
+	check(not zones.tip.visible and zones.hovered.is_empty(), "none hovered: no name")
+	check(zones.zone_under(Vector2(100, 100)).is_empty(), "without the explorer no Zone is picked")
+	zones.open_card("shire")
+	check(zones.card.visible and zones.card.zone == "shire", "a Zone's card opens")
 	zones.card.free()
 	zones.notice.free()
 	zones.tip.free()

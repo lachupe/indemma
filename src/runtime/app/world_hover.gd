@@ -14,6 +14,7 @@ var _meshes: Array[MeshInstance3D] = []
 var _saved: Array = []
 var _hover_marks: BodyMarks = null
 var _cursor_active: bool = false
+var zone: String = ""
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -73,6 +74,8 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	var kind: String = commands.thing_at(pos, false, context)
 	if kind not in ["mob", "player", "door", "item"]:
 		clear()
+		if kind == "zone":
+			zone = TypedRead.text(context, "zone")
 		return
 	var colour: Color = color_for(ports, hud, kind, context)
 	var text: String = describe(ports, hud, thing_card, kind, context)
@@ -122,6 +125,7 @@ func highlight_meshes(nodes: Array[MeshInstance3D], colour: Color, text: String 
 		pill.visible = false
 
 func clear() -> void:
+	zone = ""
 	restore_meshes()
 	_signature = ""
 	pill.visible = false

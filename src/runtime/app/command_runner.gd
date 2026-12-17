@@ -207,6 +207,7 @@ func _init(explorer_ports: Contexts) -> void:
 		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
 
 var audio: AudioCommand
+var land_zones: ZoneController
 
 func toggle_calls() -> void:
 	var hud: Hud = ports.ui.hud
@@ -390,6 +391,7 @@ func release() -> void:
 	start_controller = null
 	thing_card = null
 	ground_loot = null
+	land_zones = null
 	examine_popup = null
 	# A cell's question still open holds a lambda of this runner (run_cell()).
 	prompt.handler = Callable()
@@ -693,6 +695,9 @@ func mouse(button: InputEventMouseButton) -> bool:
 	var point: Vector2 = ports.ui.viewport().get_visible_rect().get_center() if looking else button.position
 	var context: Dictionary = {"point": point}
 	var on: String = thing_at(point, looking, context)
+	if on == "zone" and button.button_index == MOUSE_BUTTON_LEFT and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed):
+		land_zones.open_card(TypedRead.text(context, "zone"))
+		return true
 	var command: String = ""
 	var found: bool = false
 	for input: String in [InputBindings.of_mouse(button, on), InputBindings.of_mouse(button)] if not on.is_empty() else [InputBindings.of_mouse(button)]:
@@ -967,8 +972,6 @@ func profile_binds(input: String) -> bool:
 func mouse_binding(input: String) -> Array:
 	return bindings().mouse_binding(input)
 
-## What is under a point of the view, as a click's thing: "mob" or "player" (a figure), "door", "item" (a loot picture, the
-## heap or the herb patch, a container or a corpse), "room", or "" for nothing. Fills `context` with its variable and id.
 func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 	var camera: Camera3D = ports.ui.viewport().get_camera_3d()
 	var figure: int = ports.session.occupants.figure_at(point, camera) if camera != null else -1
@@ -978,10 +981,7 @@ func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		context[kind] = ports.session.room_chars.exact_for(figure)
 		context["figure"] = figure
 		return kind
-	# FEAT.24: a little picture of the ground's loot, with its row (its word as $item), or the heap or the herb patch.
 	var loot: Dictionary = ground_loot.loot_at(point) if not looking else {}
-	# The player's own figure, after the pictures and before the heap and the room, picks nothing (FIX.347: at the Crown of
-	# Arnor Inn a click on the player's figure, beside the heap, opened "On the ground").
 	if camera != null and not looking and not loot.has("row") and own_figure_at(point, camera):
 		return ""
 	if not loot.is_empty():
@@ -994,12 +994,15 @@ func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		context["item"] = str(thing_card.containers.contents.call("target_for", thing)) if thing_card.containers != null else ""
 		context["thing"] = thing
 		return "item"
-	# FEAT.366: a door of the room, by the leaf or doorway drawn under the pointer: its word is $door.
 	var door: Dictionary = door_at(point, camera) if not looking else {}
 	if not door.is_empty():
 		context["door"] = DoorRow.word_of(door)
 		context["dir"] = str(door["dir"])
 		return "door"
+	var zone: String = land_zones.zone_under(point) if not looking and land_zones != null else ""
+	if not zone.is_empty():
+		context["zone"] = zone
+		return "zone"
 	var room: String = room_menu.room_at_screen(point) if not looking else ""
 	if not room.is_empty():
 		context["room"] = room

@@ -870,6 +870,7 @@ func process_frame_work(delta: float) -> void:
 			hud.minimap.set_compass(fposmod(atan2(ahead.x, -ahead.z), TAU))
 	camera_controller.keep_map_pointer(get_tree())
 	world_hover.update(contexts, commands, thing_card, ground_loot, room_context, camera_controller.look.looking)
+	zones.hover(world_hover.zone, get_viewport().get_mouse_position())
 	FrameBudget.end(&"explorer.pointer")
 	if not body_view.current.is_empty():
 		var camera: Camera3D = fps.camera if first_person else rig.camera

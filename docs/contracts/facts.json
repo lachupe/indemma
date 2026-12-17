@@ -12647,6 +12647,49 @@
    "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py ceiling_faults() and column_faults() check the vault pieces and the columns under them",
    "ticket": "FEAT.633 slice 16",
    "state": "open"
+  },
+  {
+   "id": "click.target",
+   "sees": "what a click or the pointer picks in the view: a figure, a loot picture, nothing on the player's own figure, a container, a door, a Zone of the outside map, a room, in that order",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/command_runner.gd:thing_at",
+   "record": "",
+   "readers": [
+    "src/runtime/app/command_runner.gd:mouse",
+    "src/runtime/app/command_runner.gd:right_click",
+    "src/runtime/app/world_hover.gd:update"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/keeper_in_view_smoke.gd",
+    "tests/door_over_zone_smoke.gd"
+   ],
+   "drawn_check": "tests/door_over_zone_smoke.gd (a door drawn on the screen is picked over a Zone at the same point; a left click there opens no Zone card)",
+   "ticket": "FIX.1238",
+   "state": "settled"
+  },
+  {
+   "id": "map.outside_marks",
+   "sees": "whether the outside map's region marks (the Zone tint, hover tip and card, the far place names) show and take clicks: only in the world frame, by the camera's share of the outside map's whole size",
+   "stage": "runtime: camera",
+   "owner": "src/runtime/app/camera_controller.gd:outside_map_size",
+   "record": "",
+   "readers": [
+    "src/runtime/app/camera_controller.gd:area_amount",
+    "src/runtime/app/camera_controller.gd:far_share",
+    "src/runtime/app/zone_controller.gd:zone_under",
+    "src/runtime/world/place_label_view.gd:frame"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/door_over_zone_smoke.gd",
+    "tests/zones_smoke.gd"
+   ],
+   "drawn_check": "tests/door_over_zone_smoke.gd (in an instance's frame the Zone tint is 0, the far names' share INF and no Zone is under the pointer)",
+   "ticket": "FIX.1238",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

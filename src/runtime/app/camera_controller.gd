@@ -621,16 +621,18 @@ func overview() -> void:
 	# No room is drawn in detail, so the land may stand at its height right up to the character.
 	ports.map.terrain.set_overview(true)
 
-## The map's areas (world_terrain.gdshader's area_amount; the user, 2026-10-11: "up from 1/3 of full map distance"): 0
-## below AREA_START_SHARE of the whole-map view's camera size, rising to 1 at AREA_FULL_SHARE of it; 0 looking out of the
-## eyes. The whole-map size is the overview's as framed (_overview_size), else worked out as overview() starts it.
 const AREA_START_SHARE: float = 1.0 / 3.0
 const AREA_FULL_SHARE: float = 1.0
 
 func whole_map_size() -> float:
-	if _overview_size > 0.0:
-		return _overview_size
-	var horizon: MapHorizon = ports.map.window().horizon if ports.map.window() != null else null
+	var window: MapWindow = ports.map.window()
+	return outside_map_size(window.active_frame if window != null else &"", _overview_size, window.horizon if window != null else null)
+
+static func outside_map_size(frame: StringName, overview_size: float, horizon: MapHorizon) -> float:
+	if frame != MapLayout.WORLD:
+		return -1.0
+	if overview_size > 0.0:
+		return overview_size
 	if horizon == null or not horizon.built:
 		return -1.0
 	var span: Vector3 = horizon.maximum - horizon.minimum
@@ -656,8 +658,6 @@ func area_amount() -> float:
 		return 0.0
 	return amount_at(ports.body.rig.camera.size, whole)
 
-## How far out the map camera is, as its size over the whole-map view's (1 at the whole map, less nearer in); INF looking out of
-## the eyes or without a whole-map size. What the far map's place names (PlaceLabels.visible_tiers(&"far", ...)) are chosen by.
 func far_share() -> float:
 	var whole: float = whole_map_size()
 	if ports.body.first_person() or whole <= 0.0:

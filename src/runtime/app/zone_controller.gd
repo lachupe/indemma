@@ -1,18 +1,6 @@
 class_name ZoneController
 extends RefCounted
 
-# The Zones on the zoomed-out map (FEAT.6 b-e; the decisions with the user, 2026-10-16, in FEAT.6.md; CONTEXT.md "Map"):
-#   - the Zone map (ZoneMap): each land cell the Zone of its nearest room as far as the near-rooms tint reaches, the
-#     rooms the land draws on level 0 (the discovered ones only in Discovery mode, so an unfound Zone has no cell);
-#     worked out whole on a worker when the map, its layout or the mode changes, and the rooms discovered since added
-#     on the main thread; handed to the land (WorldTerrain.set_zones()), which draws the borders;
-#   - hover and click, only while the far-map tint shows (CameraController.area_amount() > 0, decision 2): the Zone
-#     under the pointer lifts (WorldTerrain.set_zone_hover()) and its name stands by the pointer at once (decision
-#     4); a left click opens its Zone card (ZoneCard, decision 5). At a play distance nothing changes;
-#   - the Zones found (decisions 8, 9): a room entered names its Zone found in the profile's knowledge
-#     (ProfileKnowledge.record_zone()); in Discovery mode a new one is said by the Zone found notice (ZoneNotice), once
-#     per Zone and profile; the Zones of rooms found before, or with the mode off, count silently.
-
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
@@ -162,16 +150,23 @@ func upload() -> void:
 
 # -- Hover and click --------------------------------------------------------------------------------------------------
 
-## The Zone at a point of the map (cells), "" for none or while the map is not there.
 func zone_at_cell(cell: Vector2) -> String:
 	if map == null or not cell.is_finite():
 		return ""
 	return book.key_at(map.zone_at(cell))
 
-## The pointer over `cell` (Vector2.INF: over no land, or over a window) with the tint's strength `amount`: the Zone
-## there hovered and named by the pointer at `pointer`, only while the tint shows. Which Zone, "" for none.
-func hover(cell: Vector2, amount: float, pointer: Vector2) -> String:
-	var key: String = zone_at_cell(cell) if amount > 0.0 else ""
+func zone_for(cell: Vector2, amount: float) -> String:
+	return zone_at_cell(cell) if amount > 0.0 else ""
+
+func zone_under(point: Vector2) -> String:
+	if ports == null or camera == null or map == null or ports.map.catalogue() == null or ports.map.loading():
+		return ""
+	var amount: float = camera.area_amount()
+	return zone_for(land_cell(point), amount) if amount > 0.0 else ""
+
+func hover(key: String, pointer: Vector2) -> void:
+	if key.is_empty() and hovered.is_empty() and not tip.visible:
+		return
 	hovered = key
 	tip.visible = not key.is_empty()
 	if tip.visible:
@@ -180,18 +175,6 @@ func hover(cell: Vector2, amount: float, pointer: Vector2) -> String:
 		tip.position = pointer + TIP_OFFSET
 	if ports != null:
 		ports.map.terrain.set_zone_hover(book.number_of(key) if not key.is_empty() else 0)
-	return key
-
-## A left click on `cell` with the tint's strength `amount`: the Zone there gets its card. Whether one did (the click is
-## then the Zone's, and goes no further).
-func click(cell: Vector2, amount: float) -> bool:
-	if amount <= 0.0:
-		return false
-	var key: String = zone_at_cell(cell)
-	if key.is_empty():
-		return false
-	open_card(key)
-	return true
 
 ## Zone `key`'s card up (another one's card switched to it), beside the room info panel.
 func open_card(key: String) -> void:
@@ -234,32 +217,11 @@ func count_found(catalogue: MapCatalogue, knowledge: ProfileKnowledge) -> int:
 
 # -- The explorer's frame ---------------------------------------------------------------------------------------------
 
-## Each frame (MapExplorer.process_frame_work()): the map kept while the tint shows, the pointer's Zone hovered.
 func frame(amount: float) -> void:
-	if ports == null or ports.map.catalogue() == null or ports.map.loading():
-		hover(Vector2.INF, 0.0, Vector2.ZERO)
-		return
-	if amount <= 0.0:
-		if not hovered.is_empty() or tip.visible:
-			hover(Vector2.INF, 0.0, Vector2.ZERO)
+	if ports == null or ports.map.catalogue() == null or ports.map.loading() or amount <= 0.0:
 		return
 	var catalogue: MapCatalogue = ports.map.catalogue()
 	keep_map(catalogue, ports.map.window().horizon.rooms_on(catalogue, 0), ports.map.terrain.surface)
-	var viewport: Viewport = ports.ui.viewport()
-	var pointer: Vector2 = viewport.get_mouse_position()
-	var free: bool = not CommandRunner.over_gui(viewport) and not ports.ui.pickers_open()
-	hover(land_cell(pointer) if free else Vector2.INF, amount, pointer)
-
-## A mouse press on the view (InputController._input(), ahead of the Bindings): a left click on a Zone while the tint
-## shows opens its card. Whether it was taken.
-func mouse(button: InputEventMouseButton) -> bool:
-	if ports == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT \
-			or button.shift_pressed or button.alt_pressed or button.ctrl_pressed or ports.body.first_person():
-		return false
-	var viewport: Viewport = ports.ui.viewport()
-	if CommandRunner.over_gui(viewport) or ports.ui.pickers_open():
-		return false
-	return click(land_cell(button.position), camera.area_amount())
 
 ## The map's cell (fractional, a cell's middle on whole numbers) the land is drawn at under a point of the screen,
 ## Vector2.INF where the ray never comes down to it: the ray's point at a height moved onto the land's height there as
