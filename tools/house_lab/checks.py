@@ -262,7 +262,7 @@ def rock_faults(doc: dict) -> list[str]:
 
 def _walkable(doc: dict, room: dict, step: float = 1.0):
     solids = [_local_box(p) for p in doc["placements"] if p["role"] in ("exterior", "interior", "frame", "solid")
-              and p["layer"] not in ("ceiling", "floor") and p["part"] != "floor"]
+              and p["layer"] not in ("ceiling", "floor") and p["part"] not in P.FLOOR_PARTS]
     solids = [b for b in solids if b is not None and b[0][1] < 3.0 and b[1][1] > 0.2]
     x0, z0, x1, z1 = room["rect"]
     i = 0
@@ -279,7 +279,7 @@ def _walkable(doc: dict, room: dict, step: float = 1.0):
 def ceiling_faults(doc: dict) -> list[str]:
     out = []
     ceilings = [(p["key"], _local_box(p)) for p in doc["placements"] if p["part"] in P.CEILING_PARTS]
-    floors = [(p["key"], _local_box(p)) for p in doc["placements"] if p["part"] == "floor" and p["storey"] == 0]
+    floors = [(p["key"], _local_box(p)) for p in doc["placements"] if p["part"] in P.FLOOR_PARTS and p["storey"] == 0]
     for room in doc["rooms"]:
         if room["decorative"] or room["storey"] != 0:
             continue
@@ -566,7 +566,7 @@ def absent_storey_faults(doc: dict) -> list[str]:
     real = {(r["storey"], tuple(r["rect"])) for r in doc["rooms"] if not r["decorative"]}
     storeys = {r["storey"] for r in doc["rooms"] if not r["decorative"]}
     for p in doc["placements"]:
-        if p["role"] in ("interior", "furnishing") or p["part"] == "floor":
+        if p["role"] in ("interior", "furnishing") or p["part"] in P.FLOOR_PARTS:
             if p["storey"] not in storeys:
                 out.append(f"{p['key']} stands at storey {p['storey']} which has no room")
     return out

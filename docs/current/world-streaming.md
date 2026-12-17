@@ -200,19 +200,22 @@ The start line names the rooms cache the plan applies; where a limit below lower
 The models cache holds every model the world can use, with no size limit (ADR 0404 as amended): `ModelPreload.listed()`
 takes the placed models of the release first (`data/render/placed_models.json`, the read order only, refreshed by hand
 with `tools/asset_list.py placed`), then every model with a stand-in row (`data/render/model_stand_ins.json`), the room
-pictures (`data/places/room_art.json`) and every shipped file under `assets/creatures/` and `assets/animations/` (every
-body and animation library any body owner can name; texture variants and tiers excluded). The "Loading models" step
-keeps them all (`KitLoad.keep()`, behind every read a room asks for; the 60 s release passes them over; RigPool finds
-a kept body in the resource cache). The step ends once every one is in, the rooms around the body are built and no
-stand-in waits; Play waits for it, shaders may not (ADR 0242). Its line reports the RAM and video memory the game holds
-then. A read after the step (`KitLoad.read_after_ready()`, from KitLoad and RigPool) is counted as `after_ready` and
-warned of once a file: the list missed it.
+pictures (`data/places/room_art.json`) and every shipped model file under `assets/` (texture variants and tiers
+excluded, as `ModelTextures` picks them). The "Loading models" step keeps them all (`KitLoad.keep()`, behind every read
+a room asks for; the 60 s release passes them over). RigPool takes its bodies from KitLoad (`KitLoad.loaded()`) and
+reads none itself (FIX.1198). The step ends once every one is in, the rooms around the body are built and no stand-in
+waits; Play waits for it, shaders may not (ADR 0242). Its line reports the RAM and video memory the game holds then.
+From then on `KitLoad.watch_reads()` looks over every model file a slice a sweep: a file that came into the resource
+cache after the step, read by KitLoad or by anyone, is counted once as `after_ready`, warned of, written to the
+startup log as a `models_late` row (the settled row and the "Start-up" line carry the count) and makes a tour fail
+(`MODELS_LATE` line, exit 1; `tools/perf_tour.py add` refuses the run). Each session opens the reader
+(`KitLoad.open()`, from `ModelPreload.begin()`); an ask on a closed reader is an error once.
 
 The models are read on KitLoad's own reader thread (`KitLoad.Reader`), never on the engine's worker pool, whose
 low-priority lanes the shader compiles fill on a cold start (FIX.1196). A file whose resources connect `changed` while
 they load (an animation library: doors, chests, bodies) finishes only after the main loop's next turn, so the main thread
 never waits on the reader: `settle(false)` (a window replaced) drops the reads under way, `close()` stops the reader and
-joins it only once it is idle, and the quit lets frames run until it is (`MapExplorer`). Such a file arrives one frame
+joins it only once it is idle, and the quit lets frames run until it is (`MapExplorer`); every Exit (the window's, the menu's, the start screen's) is that one close request. Such a file arrives one frame
 late. The game's own pool work (JobQueue, the tile rings) runs at high priority, at most `Workers.queued_most()` jobs at
 once (half the pool, at least two threads left to the engine); a job over the bound waits for the next `poll()`.
 

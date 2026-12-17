@@ -2,7 +2,6 @@ class_name ModelPreload
 extends RefCounted
 
 const LIST: String = "res://data/render/placed_models.json"
-const SHIPPED_FOLDERS: PackedStringArray = ["res://assets/creatures/", "res://assets/animations/"]
 const ROOM_ART: String = "res://data/places/room_art.json"
 const STEP: String = "models"
 const ASSETS: String = "res://assets/"
@@ -10,13 +9,16 @@ const EXTENSIONS: PackedStringArray = ["glb", "gltf", "fbx", "obj", "tscn", "scn
 const PICTURES: PackedStringArray = ["webp", "png", "jpg"]
 
 var models: PackedStringArray = []
+var files: PackedStringArray = []
 var _rss_before_mb: int = -1
 var _video_before: int = 0
 
 static func listed_placed() -> PackedStringArray:
 	return TypedRead.strings(TypedRead.dict_of(JsonFile.read(LIST)), "models")
 
-static func listed() -> PackedStringArray:
+static func listed(shipped_files: PackedStringArray = PackedStringArray()) -> PackedStringArray:
+	if shipped_files.is_empty():
+		shipped_files = model_files()
 	var order: Array[String] = []
 	var seen: Dictionary[String, bool] = {}
 	for path: String in listed_placed():
@@ -32,15 +34,17 @@ static func listed() -> PackedStringArray:
 	for path: String in pictures:
 		_add(path, order, seen)
 	var variants: Dictionary[String, bool] = variant_files()
-	for folder: String in SHIPPED_FOLDERS:
-		for path: String in shipped(folder):
-			if not variants.has(path):
-				_add(path, order, seen)
+	for path: String in shipped_files:
+		if not variants.has(path):
+			_add(path, order, seen)
 	var found := PackedStringArray()
 	for path: String in order:
 		if ResourceLoader.exists(path):
 			found.append(path)
 	return found
+
+static func model_files() -> PackedStringArray:
+	return PackedStringArray(shipped(ASSETS))
 
 static func shipped(folder: String) -> Array[String]:
 	var found: Array[String] = []
@@ -86,7 +90,9 @@ static func gather(value: Variant, into: Array[String], extensions: PackedString
 			into.append(text)
 
 func begin(monitor: StartupMonitor, given: PackedStringArray = PackedStringArray()) -> void:
-	models = given if not given.is_empty() else listed()
+	KitLoad.open()
+	files = model_files()
+	models = given if not given.is_empty() else listed(files)
 	if models.is_empty():
 		monitor.skip(STEP, "no models listed")
 		return
@@ -106,7 +112,7 @@ func follow(monitor: StartupMonitor, rooms_ready: bool) -> void:
 	monitor.count(STEP, progress.x, progress.y)
 	if progress.x < progress.y or not rooms_ready or KitLoad.pending() > 0 or ModelMeshes.waiting() > 0:
 		return
-	KitLoad.models_ready()
+	KitLoad.models_ready(files, monitor.note_late_read)
 	var rss_mb: int = TypedRead.int_of(ProcessMemory.read(), "rss_mb", -1)
 	var video: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
 	monitor.end(STEP, {"done": progress.x, "total": progress.y, "rss_mb": rss_mb, "video_mb": video >> 20,
