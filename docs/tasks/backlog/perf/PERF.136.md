@@ -1,7 +1,7 @@
 ---
 id: "PERF.136"
 kind: "perf"
-status: "open"
+status: "parked"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -31,6 +31,8 @@ Step 1: one workflow run and its log (file counts by kind printed by shader_pack
 
 ## Decisions and evidence
 
+- 2026-12-17, the user, after the first run: "Ok, park it. May be I will get someone else with a better mac to run this for me. Not now." Parked; the job and scripts stay on branch perf/macos-shaders-1217 (1a5b48f250), unlanded.
+
 - 2026-12-17, run 50046177000 (macos-15): Metal works on the runner ("Metal 3.2 - Forward+ - Using Device #0: Apple - Apple Paravirtual device (Apple5)"). The Forward+ export exited 0 but took 4389 s; Metal failed to compile some SceneForwardClusteredShaderRD variants: "'sampler' attribute parameter is out of bounds: must be between 0 and 15" (Metal's 16-sampler limit without argument buffers; the paravirtual Apple5 device may lack the argument buffers real Apple-silicon Macs use, so the runner may bake a different form than a real Mac reads). The Mobile export ran 30 min more and was cancelled at 14:14 UTC; no pack was made.
 - 2026-12-17: baking saved about 8 s of 72 s cold warm-up on arch Forward+ (PERF.39); Metal's own compile step may make the saving larger; unmeasured.
 
@@ -40,5 +42,5 @@ Updated: 2026-12-17
 Commit: perf/macos-shaders-1217
 Implemented: export preset "macOS shaders", tools/release/macapp/bake_shaders.sh and shader_pack.py, release.yml job macos-shaders.
 Validation: run 50046177000: Metal device found, Forward+ baked in 73 min with sampler-limit errors, Mobile cancelled after 30 min.
-Next action: the user decides whether to pursue: check whether the sampler errors also hit a real Mac at run time, and whether a paravirtual-device bake is read by real Macs.
+Next action: none until the user brings a real Mac; then run tools/release/macapp/bake_shaders.sh there and check the sampler errors and whether the Mac reads the pack.
 Blockers / unverified: a real Mac's argument-buffer mode versus the runner's; about 2.5 h of Mac runner time per bake.
