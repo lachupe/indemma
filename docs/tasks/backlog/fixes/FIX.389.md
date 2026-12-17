@@ -1,7 +1,7 @@
 ---
 id: "FIX.389"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -37,3 +37,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Closed (2026-12-17)
+
+Solved another way (old-bugs batch 5, checked on main de7b45025a and the shipped world). MapPresentation.boundary() and its
+"door side back to stone" clause are gone (the side rules are bake/room_rules/side_records/boundary.py now). A room drawn by a building
+model has no side of its own from outside: bake/side_pieces/side_small.py under_model() holds every side of it for the model and lays
+its kit walls and their doorways for the inside only (the user, 2026-11-17, MAPEDIT.971-975; the header's `inside_only`, read by
+SidePieces). In the shipped bake 2426 north / 2430 south carries only the hole's timber kit wall and its door, listed
+`inside_only` for the building 2429-2431, so from the street the Hobbit_Hole model stands with no wall or gate across its front, found
+or not; the way in is the model's own door (bake/edges/way_sides.py drawer_of(): a house model's room is drawn by HouseDoor). The second
+point holds by the rule: hand_none() turns a side to none only when every statement on it is none, so the shop 2429's stated `stone`
+keeps its east wall (shipped closure: stone by 2429, `over: stated`). No hand line is needed for 2430's south.
