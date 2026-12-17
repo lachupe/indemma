@@ -688,8 +688,10 @@ class Irregular(unittest.TestCase):
     def test_a_shift_that_cannot_build_is_refused(self):
         base = town.plain("h6")
         window = next(o for o in base.openings if o.kind == "window")
-        with self.assertRaises(ValueError):
-            vary.vary(base, vary.Variation(shifts=((window.source, P.q(40)),)))
+        for asked in (vary.Variation(shifts=((window.source, P.q(40)),)), vary.Variation(shifts=(("no-such-window", P.q(1)),)),
+                      vary.Variation(chimney=P.q(1))):
+            with self.assertRaises(ValueError):
+                vary.vary(base if asked.chimney is None else replace(base, chimney=None), asked)
 
 
 

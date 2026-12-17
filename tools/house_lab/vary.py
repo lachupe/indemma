@@ -42,6 +42,11 @@ def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
     if not _builds(out):
         raise ValueError(f"{fixture.key}: the look {out.look} does not build")
     asked = dict(v.shifts)
+    unknown = set(asked) - {o.source for o in out.openings if o.kind in SHIFTED}
+    if unknown:
+        raise ValueError(f"{fixture.key}: no window or door {', '.join(sorted(unknown))} to move")
+    if v.chimney is not None and out.chimney is None:
+        raise ValueError(f"{fixture.key}: no chimney to move")
     for i, o in enumerate(out.openings):
         if o.kind not in SHIFTED:
             continue

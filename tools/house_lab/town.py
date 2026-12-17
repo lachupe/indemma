@@ -425,8 +425,8 @@ def build_town() -> Town:
                 at=(q(-150), q(90))),
         replace(_house("dwarf-fluted", _dwarf_fluted(), "rock", "underground_hall", "none", "big", rows=("G1",)),
                 at=(q(-150), q(140))),
-        replace(_house("keep", _keep(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-240), q(220))),
-        replace(_house("curtain", _curtain(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-120), q(220))),
+        replace(_house("keep", _keep(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-240), q(320))),
+        replace(_house("curtain", _curtain(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-120), q(320))),
     ]
     houses = tuple(lane_row + wide_row + square_row + slope_row + outer)
 

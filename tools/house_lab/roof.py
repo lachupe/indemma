@@ -9,7 +9,6 @@ from tools.house_lab.footprint import EPS, Room
 from tools.house_lab.wall_fit import Diagnostic
 
 
-
 @dataclass
 class Range:
     key: str
