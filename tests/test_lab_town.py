@@ -776,11 +776,19 @@ class RoofFormsAndFoundations(unittest.TestCase):
         lean = plan.build(plan.fixtures()["leanto"], 0)
         self.assertEqual(checks.roof_form_faults(lean), [])
 
-    def test_a_gable_keeps_the_kits_fifty_degrees_where_its_covering_allows(self):
-        for covering in ("shingle", "thatch"):
+    def test_a_roof_takes_its_coverings_own_pitch_and_eave_where_the_form_allows(self):
+        for covering in ("shingle", "thatch", "slate"):
             roofing, _ = plan.roof_look(replace(town.plain("h6"), look=plan.Look(covering=covering)))
-            self.assertEqual(roofing.pitch, P.FORM_PITCH["gable"])
+            self.assertEqual(roofing.pitch, P.COVERINGS[covering].pitch_default)
             self.assertEqual(roofing.eave, P.COVERINGS[covering].eave_default)
+        low, _ = plan.roof_look(replace(town.plain("h6"), roof_form="low", look=plan.Look(covering="slate")))
+        self.assertEqual(low.pitch, P.FORM_PITCH["low"])
+
+    def test_a_gable_listed_but_not_drawn_is_reported(self):
+        doc = plan.build(self.fixtures["mages"], 0)
+        gable = doc["roof"]["gables"][0]["key"]
+        doc["placements"] = [p for p in doc["placements"] if p["key"] != gable]
+        self.assertTrue(any("not drawn" in f for f in checks.roof_faults(doc)))
 
     def test_a_flat_roof_has_a_level_parapet_on_every_open_edge_and_no_eave(self):
         for h in (0, 90, 180, 270):

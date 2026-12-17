@@ -750,6 +750,11 @@ def _edge_samples(f: dict, axis: str, along: tuple[float, float], at: float, out
             yield (at - out_dir * 0.01, -u), (at + out_dir * 0.01, -u)
 
 
+def drawn_gables(doc: dict) -> list[tuple[dict, dict | None]]:
+    placed = {p["key"]: p for p in doc["placements"]}
+    return [(g, placed.get(g["key"])) for g in doc["roof"]["gables"]]
+
+
 def roof_form_faults(doc: dict) -> list[str]:
     roof, out = doc["roof"], []
     span = doc["inputs"]["roof_range"]
@@ -764,10 +769,12 @@ def roof_form_faults(doc: dict) -> list[str]:
             out.append(f"{f['key']} lies at {deg:.2f} degrees, a {form} roof of {covering.key} at {span[0]:g} to {span[1]:g}")
         if form == "low" and not f["walkable"]:
             out.append(f"{f['key']} at {deg:.2f} degrees is too steep to walk on")
-    placed = {p["key"]: p for p in doc["placements"]}
-    for g in roof["gables"]:
+    for g, drawn in drawn_gables(doc):
+        if drawn is None:
+            out.append(f"{g['key']} is listed but not drawn")
+            continue
         f = next(f for f in roof["fields"] if f["range"] == g["range"])
-        px, py, pz = prism_peak(placed[g["key"]])
+        px, py, pz = prism_peak(drawn)
         if abs((pz if axis == "x" else px) - f["ridge"]) > 1e-3 or abs(py - f["ridge_y"]) > 1e-3:
             out.append(f"{g['key']} peaks at {(pz if axis == 'x' else px):.3f}, {py:.3f}, not under the ridge "
                        f"{f['ridge']:g} at {f['ridge_y']:.3f}")
@@ -874,8 +881,10 @@ def seat_faults(doc: dict) -> list[str]:
         drawn = box_underside(p, doc, x, z)
         if drawn is not None and abs(drawn - field_height(f, x, z) - doc["inputs"]["floor"]) > 0.01:
             out.append(f"{f['key']}: drawn underside {drawn:.4f} differs from the field {field_height(f, x, z):.4f}")
-    for g in doc["roof"]["gables"]:
-        p = next(p for p in doc["placements"] if p["key"] == g["key"])
+    for g, p in drawn_gables(doc):
+        if p is None:
+            out.append(f"{g['key']} is listed but not drawn")
+            continue
         base = p["local"]["origin"][1] - p["size"][1] / 2
         if abs(base - g["base"]) > JOINT_TOLERANCE:
             out.append(f"{g['key']}: gable base {base} is not the wall top {g['base']}")

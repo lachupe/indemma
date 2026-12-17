@@ -867,11 +867,12 @@ class RoofLook:
     range: tuple[float, float] | None
 
 
-def default_pitch(form: str, span: tuple[float, float] | None) -> float:
+def default_pitch(form: str, covering: P.Covering, span: tuple[float, float] | None) -> float:
     if span is None:
         return 0.0
-    if span[0] <= P.FORM_PITCH[form] <= span[1]:
-        return P.FORM_PITCH[form]
+    for wish in (covering.pitch_default, P.FORM_PITCH[form]):
+        if span[0] <= wish <= span[1]:
+            return wish
     return sum(span) / 2
 
 
@@ -882,7 +883,7 @@ def roof_look(fixture: Fixture) -> tuple[RoofLook, list[Diagnostic]]:
                          f"(forms {', '.join(P.ROOF_FORMS)}; coverings {', '.join(P.COVERINGS)})")
     covering = P.COVERINGS[look.covering]
     span = P.pitch_range(form, look.covering)
-    pitch = look.pitch if look.pitch is not None else default_pitch(form, span)
+    pitch = look.pitch if look.pitch is not None else default_pitch(form, covering, span)
     eave = look.eave if look.eave is not None else covering.eave_default
     high = HIGH_SIDES.get(fixture.roof, {}).get(fixture.roof_high, 0)
     wrong = []
