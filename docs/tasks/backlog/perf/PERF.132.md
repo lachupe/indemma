@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "tests/graphics_settings_smoke.gd tests/lighting_smoke.gd tests/shader_warmup_smoke.gd"
 deep_check: "tools/feature_probe.gd --at=feature_warm on the GPU"
 implementers: ["2eb98d2d-f630-56c4-9051-db246642b678"]
-landed: "1f651931b0e5 2026-12-17"
+landed: "283eed1e0705 2026-12-17"
 stage: "live"
 branch: "perf/132-let-me-in"
 stage_note: "Coordinator \u00b7 scenario \u00b7 A cold start shows Let me in on the loading panel; pressed, the world opens; switching SSAO on in play shows the compiling note and no long frame; SDFGI says after a restart"

@@ -107,7 +107,7 @@ const PROJECT_SIZE := Vector2i(1280, 800)
 
 const PRESETS: Dictionary[String, Dictionary] = {
 	"minimum": {"scale": 0.5, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "off", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic", "cascades": 2, "warm_up": "off",
+		"land": "off", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic", "cascades": 2,
 		"model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
 		"barrier": "light", "cache_max": 4096},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
@@ -723,9 +723,14 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = write_cache_max(int(preset["cache_max"]), path) and held
 	if preset.has("warm_up"):
 		held = write_warm_up(str(preset["warm_up"]), path) and held
+	if preset.has("model_textures"):
 		held = write_model_textures(str(preset["model_textures"]), path) and held
+	if preset.has("character_textures"):
 		held = write_character_textures(str(preset["character_textures"]), path) and held
+	if preset.has("full_textures"):
 		held = write_full_textures(bool(preset["full_textures"]), path) and held
+	if preset.has("land_light"):
 		held = write_land_light(str(preset["land_light"]), path) and held
+	if preset.has("barrier"):
 		held = write_barrier_detail(str(preset["barrier"]), path) and held
 	return write_tree_kit(str(preset["trees"]), path) and held

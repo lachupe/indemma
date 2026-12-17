@@ -85,6 +85,7 @@ const PIPELINE_COUNTERS: String = "pipeline-counters"
 const WARN_SHARE: float = 0.5
 const KEEP_RUNS: int = 200
 const LOG_PATH: String = "user://logs/startup.jsonl"
+const MODELS_LATE: String = "models_late"
 
 var log_path: String = LOG_PATH
 var renderer_row: Callable = Callable()
@@ -127,6 +128,7 @@ var _pipe_quiet_ms: float = 0.0
 var _pipe_ms: float = 0.0
 var _pipe_busy_ms: float = 0.0
 var _pipe_busy: int = 0
+var _models_late: int = 0
 
 func start_run(map_path: String = "") -> void:
 	var typical: Dictionary[String, int] = typical_ms(log_path)
@@ -139,6 +141,7 @@ func start_run(map_path: String = "") -> void:
 	_live.clear()
 	_view_end = null
 	_first_frame_ms = -1
+	_models_late = 0
 	_warm_total = 0
 	_warm_left = 0
 	_warm_cold = false
@@ -285,6 +288,24 @@ func _finish(id: String, state: String, extra: Dictionary) -> void:
 	_append(line)
 	_lock.unlock()
 
+func note_late_read(path: String) -> void:
+	var memory: Dictionary = memory_now()
+	_lock.lock()
+	_models_late += 1
+	var line: Dictionary = {"run": _run, "stage": MODELS_LATE, "state": "failed",
+		"t0_ms": Time.get_ticks_msec() - _started_ms, "ms": 0, "done": _models_late, "total": 0,
+		"thread": "main" if Threads.main() else "loader", "source": "read",
+		"note": "%s read after Play opened: the Loading step's list misses it (ADR 0404)" % path, "extra": {}}
+	line.merge(memory)
+	_append(line)
+	_lock.unlock()
+
+func models_late() -> int:
+	_lock.lock()
+	var count: int = _models_late
+	_lock.unlock()
+	return count
+
 func note_frame(ms: float = -1.0) -> float:
 	_lock.lock()
 	var now: int = Time.get_ticks_usec()
@@ -338,7 +359,7 @@ func settle() -> void:
 		"t0_ms": 0, "ms": _settled_ms, "loading_ms": _loaded_ms, "first_frame_ms": _first_frame_ms,
 		"renderer": RenderingServer.get_current_rendering_method(), "frames_over_100ms": _slow_frames,
 		"worst_frame_ms": snappedf(_worst_ms, 0.1), "map": _map_path.get_file(), "error": _error,
-		"pipelines": _pipe_count if _pipe_last >= 0 else -1}
+		"pipelines": _pipe_count if _pipe_last >= 0 else -1, MODELS_LATE: _models_late}
 	settled.merge(memory)
 	memory_said = memory_words(memory)
 	memory_warned = memory_warning(memory, physical_mb if physical_mb > 0 else physical_now())
@@ -347,7 +368,7 @@ func settle() -> void:
 	_append(settled)
 	_prune()
 	_lock.unlock()
-	print("Start-up " + memory_said)
+	print("Start-up %s; %d models read after Play opened" % [memory_said, _models_late])
 	if not memory_warned.is_empty():
 		push_warning(memory_warned)
 
