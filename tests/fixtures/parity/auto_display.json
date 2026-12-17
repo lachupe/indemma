@@ -1,0 +1,227 @@
+{
+ "rows": [
+  {
+   "case": "full fit, level, one storey: drawn in place at full size",
+   "scale": 1.0,
+   "floor": 0.25,
+   "vertical": false,
+   "storeys": 1,
+   "in_instance": false,
+   "display": "miniature",
+   "hand_size": false
+  },
+  {
+   "case": "full fit, over storeys",
+   "scale": 1.0,
+   "floor": 0.25,
+   "vertical": false,
+   "storeys": 3,
+   "in_instance": false,
+   "display": "miniature",
+   "hand_size": false
+  },
+  {
+   "case": "full fit, up or down",
+   "scale": 1.0,
+   "floor": 0.25,
+   "vertical": true,
+   "storeys": 1,
+   "in_instance": false,
+   "display": "miniature",
+   "hand_size": false
+  },
+  {
+   "case": "up or down below full fit",
+   "scale": 0.9,
+   "floor": 0.25,
+   "vertical": true,
+   "storeys": 1,
+   "in_instance": false,
+   "display": "over storeys",
+   "hand_size": false
+  },
+  {
+   "case": "up or down at the floor",
+   "scale": 0.25,
+   "floor": 0.25,
+   "vertical": true,
+   "storeys": 1,
+   "in_instance": false,
+   "display": "over storeys",
+   "hand_size": false
+  },
+  {
+   "case": "up or down with no fit",
+   "scale": 0.0,
+   "floor": 0.25,
+   "vertical": true,
+   "storeys": 1,
+   "in_instance": false,
+   "display": "portal",
+   "hand_size": false
+  },
+  {
+   "case": "up or down inside an instance stays in it",
+   "scale": 0.5,
+   "floor": 0.25,
+   "vertical": true,
+   "storeys": 1,
+   "in_instance": true,
+   "display": "miniature",
+   "hand_size": false
+  },
+  {
+   "case": "level, over two storeys, squeezed",
+   "scale": 0.5,
+   "floor": 0.25,
+   "vertical": false,
+   "storeys": 2,
+   "in_instance": false,
+   "display": "over storeys",
+   "hand_size": false
+  },
+  {
+   "case": "level, over two storeys, squeezed, inside an instance",
+   "scale": 0.5,
+   "floor": 0.25,
+   "vertical": false,
+   "storeys": 2,
+   "in_instance": true,
+   "display": "miniature",
+   "hand_size": false
+  },
+  {
+   "case": "small building over two storeys",
+   "scale": 0.21875,
+   "floor": 0.2,
+   "vertical": false,
+   "storeys": 2,
+   "in_instance": false,
+   "display": "over storeys",
+   "hand_size": false
+  },
+  {
+   "case": "level, one storey, squeezed above the floor",
+   "scale": 0.5,
+   "floor": 0.25,
+   "vertical": false,
+   "storeys": 1,
+   "in_instance": false,
+   "display": "miniature",
+   "hand_size": false
+  },
+  {
+   "case": "small building on one storey",
+   "scale": 0.21875,
+   "floor": 0.2,
+   "vertical": false,
+   "storeys": 1,
+   "in_instance": false,
+   "display": "miniature",
+   "hand_size": false
+  },
+  {
+   "case": "level, one storey, under the floor",
+   "scale": 0.2,
+   "floor": 0.25,
+   "vertical": false,
+   "storeys": 1,
+   "in_instance": false,
+   "display": "portal",
+   "hand_size": false
+  },
+  {
+   "case": "over storeys under the floor",
+   "scale": 0.2,
+   "floor": 0.25,
+   "vertical": false,
+   "storeys": 2,
+   "in_instance": false,
+   "display": "portal",
+   "hand_size": false
+  },
+  {
+   "case": "a hand size on a squeezed way down stays a miniature",
+   "scale": 0.5,
+   "floor": 0.25,
+   "vertical": true,
+   "storeys": 1,
+   "in_instance": false,
+   "hand_size": true,
+   "display": "miniature"
+  },
+  {
+   "case": "a hand size over storeys stays a miniature",
+   "scale": 0.4,
+   "floor": 0.25,
+   "vertical": false,
+   "storeys": 3,
+   "in_instance": false,
+   "hand_size": true,
+   "display": "miniature"
+  },
+  {
+   "case": "a hand size under the floor is still a portal",
+   "scale": 0.1,
+   "floor": 0.25,
+   "vertical": false,
+   "storeys": 2,
+   "in_instance": false,
+   "hand_size": true,
+   "display": "portal"
+  }
+ ],
+ "ancestors": [
+  {
+   "case": "in the world",
+   "displays": [],
+   "inside": false
+  },
+  {
+   "case": "parent a portal",
+   "displays": [
+    "portal"
+   ],
+   "inside": true
+  },
+  {
+   "case": "parent a legend's home",
+   "displays": [
+    "legendhome"
+   ],
+   "inside": true
+  },
+  {
+   "case": "grandparent a portal, parent a miniature",
+   "displays": [
+    "miniature",
+    "portal"
+   ],
+   "inside": true
+  },
+  {
+   "case": "grandparent a legend's home, parent hidden",
+   "displays": [
+    "hidden",
+    "legendhome"
+   ],
+   "inside": true
+  },
+  {
+   "case": "miniature in a miniature",
+   "displays": [
+    "miniature",
+    "miniature"
+   ],
+   "inside": false
+  },
+  {
+   "case": "hidden and group",
+   "displays": [
+    "hidden",
+    "group"
+   ],
+   "inside": false
+  }
+ ]
+}

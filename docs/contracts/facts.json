@@ -825,7 +825,7 @@
    "guards": [
     "bake/verification/checks.py"
    ],
-   "drawn_check": "bake/verification/checks.py deck_end_faults(): every recorded pair read back against the floors the bake wrote last (count_bands deck_ends); tests/test_statement_intent.py DeckEnds (the rule on made-up rooms)",
+   "drawn_check": "bake/verification/checks.py deck_end_faults(): every recorded pair read back against the floors the bake wrote last with the rule's own measure settle.deck_end_gap() (count_bands deck_ends); tests/test_statement_intent.py DeckEnds (the rule on made-up rooms)",
    "ticket": "FIX.798 step 5",
    "state": "open"
   },
@@ -1054,7 +1054,9 @@
     },
     {
      "pattern": "clear_towers\\(|pieces\\[key\\] = \\[p for p in pieces|unrested\\(pieces\\[",
-     "allow": [],
+     "allow": [
+      "bake/side_pieces/side_kits.py"
+     ],
      "known": [],
      "removed_by": "FIX.793 S4b (A): a gate tower's footprint is a span laid round (city_ring.tower_spans()), the gate side's enclosure a candidate rule, the stack's rest checked inside candidates()"
     },
@@ -1076,6 +1078,24 @@
    ],
    "drawn_check": "bake/side_pieces/side_pieces.py verify(): T10 (side_stretches.owners() on the laid pieces) fails any stretch two keys' courses stand on; run()'s T0 (side_stretches.unclosed()) fails a ceded stretch its owner laid nothing on; unproven_holds() fails a held stretch the others' pieces do not close",
    "ticket": "FIX.793 S4b (owners before laying; S4a one course a stretch, the user on 116335: \"Double walls. or actually quadrupple of walls\")",
+   "state": "open"
+  },
+  {
+   "id": "kit.course_height",
+   "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers()) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_kits.py:seat",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/side_pieces.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_kits.py"
+   ],
+   "drawn_check": "bake/side_pieces/side_pieces.py verify(): T10 (side_stretches.slot_doubles() on the laid pieces) fails two structural modules standing at one slot with their height ranges overlapping by more than SLOT_STACK",
+   "ticket": "FIX.793 C2 (one wall a slot; the user: \"The double walls and bree houses upper parts seem to be the biggest issue\")",
    "state": "open"
   },
   {
@@ -2558,6 +2578,44 @@
    ],
    "drawn_check": "tests/big_places_smoke.gd: the legends' homes of Rivendell laid out by the game's layout are recorded legendhome under their parent, each a door in its anchor's side",
    "ticket": "FEAT.599",
+   "state": "settled"
+  },
+  {
+   "id": "space.auto_display",
+   "sees": "how a space no hand states a display for is shown (ADRs 0023, 0044, 0406): a space fitting at full size is drawn in place at full size, unchanged; a space squeezed below full fit that is entered up or down, or laid over more than one storey, is an instance, never a miniature, unless it stands inside an instance at any depth, a portal or a legend's home (one instance stays one instance); a miniature only where a level space of one storey, or a space inside an instance, must squeeze (at least the floor); a hand's display, footprint or scale wins",
+   "stage": "shared layout",
+   "owner": "bake/layout_py/layout_placement.py:auto_display",
+   "record": "",
+   "readers": [
+    "bake/layout_py/storeys.py:place_vertical",
+    "bake/layout_py/layout_placement.py:place"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/found_gd/layout/layout_placement.gd:auto_display",
+     "of": "bake/layout_py/layout_placement.py:auto_display",
+     "parity": "tests/auto_display_smoke.gd"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "\\[\\s*\"display\"\\s*\\]\\s*=\\s*\"miniature\"\\s+if\\b",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.380 (a display chosen inline from a floor: Storeys.place_vertical and LayoutPlacement.place)"
+    },
+    {
+     "pattern": ">=\\s*[\\w.()]*inside_floor",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.380 (the small building's own floor test)"
+    }
+   ],
+   "guards": [
+    "tests/test_auto_display.py"
+   ],
+   "drawn_check": "tests/test_auto_display.py LaidDisplays: the layout the bake lays over the map seed has no auto space entered up or down, or over storeys, squeezed below full fit into a miniature outside an instance, no space inside an instance made one of its own by storeys, and no hand footprint or scale overruled",
+   "ticket": "FIX.380",
    "state": "settled"
   },
   {
@@ -4486,7 +4544,7 @@
   },
   {
    "id": "collector.mode",
-   "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game \u203a Examine automatically",
+   "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game › Examine automatically",
    "stage": "6 game",
    "owner": "src/runtime/features/collector.gd:set_mode",
    "record": "map-loader.json collect {mode, last, kinds}",
@@ -5439,7 +5497,7 @@
   },
   {
    "id": "hud.peek",
-   "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game \u203a Key hints' time; AltGr shows nothing; Keypad Enter held: MUME's stat in the lower right, FEAT.479)",
+   "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game › Key hints' time; AltGr shows nothing; Keypad Enter held: MUME's stat in the lower right, FEAT.479)",
    "stage": "6 game",
    "owner": "src/runtime/hud/peeks.gd",
    "record": "data/config/system/keys.txt",
@@ -5468,7 +5526,7 @@
   },
   {
    "id": "console.line",
-   "sees": "each line of the Transcript (Main and its sorted tabs) and the Log, with the time it arrived beside it: the times at the lines' left while Alt is held or always (the setting Log and Transcript \u203a Always show times)",
+   "sees": "each line of the Transcript (Main and its sorted tabs) and the Log, with the time it arrived beside it: the times at the lines' left while Alt is held or always (the setting Log and Transcript › Always show times)",
    "stage": "6 game",
    "owner": "src/runtime/features/console_lines.gd",
    "record": "",
@@ -6140,7 +6198,7 @@
     "tests/test_entry_gate_contract.py",
     "tests/shader_warmup_smoke.gd"
    ],
-   "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world \u00b7 N %' while it says no, nothing played meanwhile; on again once ready)",
+   "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
    "ticket": "FIX.821",
    "state": "settled"
   },
@@ -7881,7 +7939,7 @@
   },
   {
    "id": "launcher.fresh_start",
-   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start\u2026\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game, never a file the running launcher holds open, its own log: LauncherWipe.own_open_files()), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
+   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start…\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game, never a file the running launcher holds open, its own log: LauncherWipe.own_open_files()), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
    "stage": "launcher",
    "owner": "src/runtime/launcher/launcher_wipe.gd:targets",
    "record": "",
@@ -9066,7 +9124,7 @@
   },
   {
    "id": "view.new_character",
-   "sees": "the view a character's profile starts in when it keeps no view of its own (a new profile): Settings \u203a Interface \u203a New characters start in (High view, Third person, First person; High view as shipped), which the newcomer guide's views page writes through the same registry entries; a profile with a view of its own keeps it",
+   "sees": "the view a character's profile starts in when it keeps no view of its own (a new profile): Settings › Interface › New characters start in (High view, Third person, First person; High view as shipped), which the newcomer guide's views page writes through the same registry entries; a profile with a view of its own keeps it",
    "stage": "game runtime",
    "owner": "src/runtime/app/profiles_controller.gd:restore_view_prefs",
    "record": "user://map-loader.json view.new_characters (Settings section view, fact settings.store); a profile's prefs.view_mode once it has played",
@@ -10974,6 +11032,24 @@
    "state": "open"
   },
   {
+   "id": "room.floor_words",
+   "sees": "which floor a room's words, or its building's, state (planks, flagstones, carpet ...): the room's own words first, else the nearest stated built floor of its building (rooms joined through exits that have walls, one named area, within BUILDING_STEPS, never into or out of caves, a place reading's own words win), written with how `building` and evidence naming the source room; the area and the terrain decide the rest (bake/rooms/room_floors.py:decide)",
+   "stage": "1 readings overlay",
+   "owner": "tools/readings_materials.py:plan",
+   "record": "data/overlays/readings_materials.json rooms.*.materials.floor (how.floor)",
+   "readers": [
+    "bake/rooms/room_floors.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_readings_materials.py"
+   ],
+   "drawn_check": "tests/test_readings_materials.py test_building_floor_fill (a made-up building: the silent rooms take its stated planks, a room stating flagstones keeps them, a room of another area and a cave take nothing)",
+   "ticket": "FIX.1197",
+   "state": "settled"
+  },
+  {
    "id": "floor.culture_look",
    "sees": "the picture or pattern a paved room's floor is drawn in: a look the room's materials name (temple, temple_panels, ruby, homes, shrine, market) for a room of any people; else its people's own default (the Elves' paving, the dwarves' grand and common), none for a people with none",
    "stage": "6 game",
@@ -11189,7 +11265,7 @@
   },
   {
    "id": "item.replies",
-   "sees": "the item replies box under the inventory: which lines MUME's item events and closed container listings give, how a run of the same line collapses (\u00d7N), a refusal's colour, and the Open offer for a closed container",
+   "sees": "the item replies box under the inventory: which lines MUME's item events and closed container listings give, how a run of the same line collapses (×N), a refusal's colour, and the Open offer for a closed container",
    "stage": "game runtime",
    "owner": "src/runtime/hud/item_feedback.gd:add",
    "record": "",
@@ -11264,7 +11340,7 @@
   },
   {
    "id": "room.prompt_light",
-   "sees": "MUME\u2019s light glyph shown at the start of the command row: sun, artificial light, darkness or moonlight, empty until known",
+   "sees": "MUME’s light glyph shown at the start of the command row: sun, artificial light, darkness or moonlight, empty until known",
    "stage": "game runtime",
    "owner": "src/runtime/session/weather_state.gd:light_symbol",
    "record": "WeatherState.light, from Char.Vitals",
@@ -11304,7 +11380,7 @@
    "sees": "the Stats header reads the current target and current door from TargetState and DoorRow; stat peek temporarily replaces the header along with the other Stats rows",
    "stage": "game runtime",
    "owner": "src/runtime/hud/variables_line.gd:refresh",
-   "record": "TargetState.target_id() and DoorRow.selection_text(), with the player\u2019s explicit $door selection",
+   "record": "TargetState.target_id() and DoorRow.selection_text(), with the player’s explicit $door selection",
    "readers": [
     "src/runtime/hud/status_corner.gd"
    ],
@@ -11370,7 +11446,7 @@
   },
   {
    "id": "hud.rescue_offers",
-   "sees": "the two rescue buttons on the quick action bar: 'Rescue X \u00b7 asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X \u00b7 hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click (no PK switch yet: FEAT.490)",
+   "sees": "the two rescue buttons on the quick action bar: 'Rescue X · asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X · hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click (no PK switch yet: FEAT.490)",
    "stage": "game runtime",
    "owner": "src/runtime/hud/rescue_offers.gd:asked",
    "record": "data/ui/group_calls.json calls[].names",
@@ -12156,6 +12232,103 @@
    "drawn_check": "tests/test_world_bake.py (Rivers: no step after the cut leaves a river rising)",
    "ticket": "FIX.943",
    "state": "open"
+  },
+  {
+   "id": "room.build_kit",
+   "sees": "which models a room is built with: the Trees kit (full or light, data/props/rules.json model_set.light_of) and whether the land features the room words name are drawn; GraphicsSettings.room_build() is the one read for the room window's stamp (MapWindow.stamp(), a cached frame of another build discarded), the resting rooms, the side draw, the map filler and the dressing job, so a change redraws the room in view and every cached room at once (FIX.1201); a dressing is handed its kit (DressingSite.light, set by the dressing job and the bake's emit of each kit) and passes it to every NatureKit size and model lookup it makes; a lookup handed no kit reads the setting (GraphicsWords.light(), the default of NatureKit's lookups and of the placing helpers runtime code calls); nothing writes the setting but the Graphics dialog",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/graphics_settings.gd:room_build",
+   "record": "",
+   "readers": [
+    "src/runtime/world/map_window.gd",
+    "src/runtime/world/resting_pool.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/map_filler.gd",
+    "src/runtime/rooms/terrain_dressing.gd",
+    "src/runtime/rooms/dressing_job.gd",
+    "src/shared/rooms/nature_kit.gd",
+    "bake/room_tiles/room_emit.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bKIT_SETTING\\b",
+     "allow": [
+      "src/shared/core/graphics_words.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1201 (the Trees setting's key)"
+    },
+    {
+     "pattern": "indemma/tree_kit",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1201 (the Trees setting's path)"
+    },
+    {
+     "pattern": "\\blive\\(\\s*TREES_KEY",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1201 (a live read of the Trees row)"
+    },
+    {
+     "pattern": "\\bGraphicsWords\\.light\\(\\)",
+     "allow": [
+      "src/shared/rooms/nature_kit.gd",
+      "src/shared/rooms/terrain_placing.gd",
+      "src/shared/rooms/dressing_plan.gd",
+      "src/shared/rooms/piece_placer.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1201 (the kit of a model lookup)"
+    },
+    {
+     "pattern": "\\bGraphicsWords\\.live_kit\\(\\)",
+     "allow": [
+      "src/runtime/render/graphics_settings.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1201 (the live tree kit)"
+    },
+    {
+     "pattern": "\\blive_land_features\\(",
+     "allow": [
+      "src/runtime/render/graphics_settings.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1201 (the live land features choice)"
+    }
+   ],
+   "guards": [
+    "tests/tree_kit_switch_smoke.gd",
+    "tests/test_fact_owners.py"
+   ],
+   "drawn_check": "tests/tree_kit_switch_smoke.gd (on the shipped map, room 6321 started light: its kit trees are drawn with the light models' triangles; Trees set to full in the room, the full models'; set to light while away and back, the light models' again)",
+   "ticket": "FIX.1201",
+   "state": "settled"
+  },
+  {
+   "id": "render.warm_features",
+   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/feature_groups.gd:FeatureGroups",
+   "record": "user graphics settings: warm_scope",
+   "readers": [
+    "src/runtime/render/feature_warm.gd",
+    "src/runtime/render/graphics_settings.gd",
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/app/startup_watch.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tools/feature_probe.gd --at=feature_warm (a GPU run: a feature compiled by FeatureWarm, then switched on in the main view, compiles nothing more)",
+   "ticket": "PERF.132 (a lighting feature switched on in play compiled 30-90 pipelines in one frame, 8-24 s on the test machine)",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

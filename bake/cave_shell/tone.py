@@ -85,7 +85,7 @@ def at(f, px, py):
 # or more. LAYERS is the order of the game's texture array (the file's header names it; the game reads the pictures by name,
 # RockMass.STONE_MAPS); "" is the land's own rock. Each point carries the two surfaces that weigh most round it and how much of the
 # first shows (layers_at()).
-LAYERS = ("", "ice", "hewn", "earth", "mud", "wood", "bark", "web")
+LAYERS = ("", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt")
 # Over any surface, by the words: how wet the rock is and how mossy (FEAT.453 step 5's overlays; the census: wet 476 rooms, moss 109);
 # step 6 (the user, 2026-12-01: "Do you plan to add moss, fungus etc, may be some stain and dirt on the floors?"): organic (fungus,
 # mould, slime, filth) and mineral (crystal, salt, ore, flowstone) by the words, and dirt on every floor (dirt_of(), layers_at()).
@@ -109,13 +109,16 @@ STAIN_PATCH = 2.3
 
 def surface_of(room):
     """The surface of a room's walls and ceiling (LAYERS): wood or web where its words make it a tree's hollow (tree_of_text()), ice where
-    they make it ice, earth or mud where they dig it through earth (ground_of_text()), hewn where hands cut it, else the land's rock."""
+    they make it ice, earth or mud where they dig it through earth (ground_of_text()), granite, marble or basalt where they name the
+    hollow's rock (rock_of_text()), hewn where hands cut it, else the land's rock."""
     if getattr(room, "tree", ("", ""))[0]:
         return room.tree[0]
     if room.stone == "ice":
         return "ice"
     if getattr(room, "ground", ("", ""))[0]:
         return room.ground[0]
+    if getattr(room, "rock", ""):
+        return room.rock
     return "hewn" if room.owner in HEWN_FINISHES else ""
 
 
@@ -159,6 +162,53 @@ def ground_of_text(name, desc):
             walls = walls or kind
         floor = floor or kind
     return walls, floor or walls
+
+
+ROCK_THINGS = (r"(?:altars?|tables?|thrones?|dais|pillars?|columns?|coffins?|sarcophag\w*|slabs?|blocks?|rubble|boulders?|chunks?|piles?|"
+               r"heaps?|statues?|sculptures?|doors?|curbs?|stairs?|steps?|tiles?|panels?|overhangs?|bluffs?|exterior|formations?|"
+               r"intrusions?|dust|bridges?|benches?|basins?|fountains?|veins?|flecks?|streaks?|bands?|patches|tablets?|layers?)")
+ROCK_NOT = re.compile(rf"\b{ROCK_THINGS}\b(?: of| from)?[^.;,]{{0,25}}?\b(?:granite|marble|basalt)\w*"
+                      rf"|\b(?:granite|marble|basalt)\w*(?:[ ,-]+(?!(?:with|and|or|of|in)\b)\w+){{0,1}}[ ,-]+{ROCK_THINGS}\b(?! (?:making up|that form|which form|form|of the) )"
+                      r"|\b(?:granite|marble|basalt)-(?:like|smooth|white|hard)\b|\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
+ROCK_OTHER = r"(?:limestone|sandstone|slate|shale|chalk|flint|obsidian|quartz\w*|gneiss|schist|dolomite|porphyry)"
+ROCK_ANY = re.compile(rf"\b(?:(granite|marble|basalt)(?:ic)?|{ROCK_OTHER})\b")
+ROCK_WORD = r"(?:granite|marble|basalt)(?:ic)?"
+ROCK_HOLLOW = (r"(?:walls?|ceilings?|roofs?|floors?|sides|tunnels?|passage\w*|halls?|hallways?|corridors?|caverns?|caves?|chambers?|alley|"
+               r"bedrock|rocks?|room|mountainside|cliffs?|outcrops?|alcoves?|niches?|pits?|grottos?|vaults?|crypts?|tombs?|stairwells?|"
+               r"shafts?|galler(?:y|ies)|workshops?|holes?|hollows?)")
+ROCK_MAKING = (r"(?:lined|carved|cut|hewn|dug|constructed|built|excavated|delved|bored|chisell?ed|moulded|molded|etched|made|formed|worn|"
+               r"composed|walled)")
+ROCK_MADE = re.compile(rf"\b{ROCK_MAKING}\b[^.;,]{{0,30}}?\b(?:of|in|into|from|through|is|are|was|were|with)\b[^.;]{{0,24}}?\b{ROCK_WORD}\b")
+ROCK_NEAR = (re.compile(rf"\b{ROCK_HOLLOW}\b[^.;,]{{0,30}}?"
+                        rf"\b(?:of|in|into|from|through|is|are|was|were|(?:covered|lined|faced|paved|clad|made) with)\b[^.;]{{0,24}}?\b{ROCK_WORD}\b"),
+             re.compile(rf"\b{ROCK_WORD}(?:[ -]\w+){{0,2}}?[ -]{ROCK_HOLLOW}\b"),
+             re.compile(rf"\b{ROCK_WORD}(?:[ -]\w+)?[ -](?:blocks?|slabs?|stones?)\b (?:of|that form|which form|making up|form)(?: the)? "
+                        rf"{ROCK_HOLLOW}\b"),
+             re.compile(rf"\b{ROCK_WORD} of (?:the|this|its)(?: \w+){{0,2}} {ROCK_HOLLOW}\b"),
+             re.compile(rf"\bthe (?:[\w-]+,? ){{0,3}}?{ROCK_WORD} (?:is|are|was|were|has been|have been)\b"))
+ROCK_LIKENESS = re.compile(r"\b(?:texture|colou?r|hue|shade|sheen|look) of\b[^.;,]{0,12}?")
+ROCK_HOLLOW_ANY = re.compile(rf"\b{ROCK_HOLLOW}\b")
+
+
+def rock_of_text(name, desc):
+    """The rock a room's words make its hollow of: "granite", "marble", "basalt" or "". Its name ("Granite Hallway"; a name of another
+    rock, "Limestone Tunnel", is none of these), else the first rock named where a rock word is joined to what holds the room (ROCK_NEAR:
+    "the walls are of marble", "black basalt walls", "the granite of the northern wall", "the grey granite is"), or to a making word in
+    a sentence that names the hollow (ROCK_MADE: "this passage is carved out of solid granite"; "all of them are made from marble" is a
+    thing); another rock named first there ("walls of limestone and granite") is none of these. A thing in the room of it (an altar,
+    pillars, rubble: ROCK_NOT) or a likeness ("marble-like walls", "the texture of granite") is no rock of the hollow."""
+    low = (name or "").lower()
+    first = ROCK_ANY.search(low)
+    if first:
+        return first.group(1) or ""
+    for s in re.split(r"[.!?]+", " ".join((desc or "").lower().split())):
+        s = ROCK_LIKENESS.sub(" likeness ", ROCK_NOT.sub(" ", s))
+        hits = [m.start() for p in ROCK_NEAR for m in p.finditer(s)]
+        if ROCK_HOLLOW_ANY.search(s):
+            hits += [m.start() for m in ROCK_MADE.finditer(s)]
+        if hits:
+            return ROCK_ANY.search(s, min(hits)).group(1) or ""
+    return ""
 
 
 # FEAT.453 step 7 (the user, 2026-12-01, on 107037: "They claim to be tunnels, but the point is - they are WOOD TRUNK tunnels."): a hollow

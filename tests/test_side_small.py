@@ -120,7 +120,7 @@ class Scaled(unittest.TestCase):
         # FIX.792: one course, on the support surface; no course per floor number (B5's two courses at a step stood over fallen land)
         world = {"rooms": {"a": {"floor": 2.0}, "b": {"floor": 3.5}}}
         got, real = [], sm.lay_at
-        sm.lay_at = lambda P, w, e, g, rec, ground, near, counts, failures, models, left, gaps, over: (got.append(ground), ([types.SimpleNamespace()], "kind"))[1]
+        sm.lay_at = lambda P, w, e, g, rec, ground, near, counts, failures, models, left, gaps, over, yielded: (got.append(ground), ([types.SimpleNamespace()], "kind"))[1]
         try:
             out = sm.lay(sp, world, {"a": "a", "b": "b", "key": "a:east|b:west"}, None, {}, "support", [], {}, {})
             self.assertEqual((got, len(out[0]), out[1]), (["support"], 1, "kind"))

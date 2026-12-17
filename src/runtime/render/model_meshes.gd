@@ -9,6 +9,7 @@ class Memo:
 	var waits_on: Dictionary[String, PackedStringArray] = {}
 	var keys_of: Dictionary[String, PackedStringArray] = {}
 	var replaced: Dictionary[Mesh, Mesh] = {}
+	var made_under: Dictionary[String, String] = {}
 
 static var _m: Memo = Memo.new()
 
@@ -149,6 +150,14 @@ static func adopt(key: String, mesh: Mesh) -> bool:
 	if old != null:
 		_m.replaced[old] = _m.made[key]
 	return true
+
+static func follow(prefix: String, word: String) -> void:
+	var before: String = _m.made_under.get(prefix, "")
+	if before == word:
+		return
+	if not before.is_empty():
+		forget(prefix)
+	_m.made_under[prefix] = word
 
 static func forget(prefix: String) -> void:
 	for key: String in _m.made.keys():

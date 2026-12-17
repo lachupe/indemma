@@ -29370,36 +29370,6 @@
 			]
 		},
 		{
-			"id": "hi3d-fornost-tile-2026-10-30",
-			"name": "Hi3D: the Fornost tile (2026-10-30, installed 2026-11-22)",
-			"author": "generated with Hi3D (hitem3d) v3.0 multi-view on the user's account from the user's fornost-2 pictures (data/things/building/fornost-tile.json)",
-			"url": "https://www.hitem3d.ai",
-			"license": "Hi3D terms for the user's account output (licence: the user checks before publication)",
-			"attribution_required": false,
-			"imported_formats": [
-				"glb",
-				"jpg"
-			],
-			"added": "2026-11-22",
-			"notes": [
-				"Job keep/hi3d/fornost-v30 (45 credits on 2026-10-30), 298,239 triangles, kept whole.",
-				"Finished by tools/blender/meshy_finish.py --smooth --texture 4096 --height 4.86 (uniform scale 20.33: 20.33 x 15.0 m)."
-			],
-			"imported": "assets/props/meshy-icons",
-			"files": [
-				{
-					"path": "assets/props/meshy-icons/Fornost_Tile.glb",
-					"bytes": 33671732,
-					"sha256": "79f49bc9aefb80194517b7c036b3108aa87b922275ca4d81ae2d0709ca3bddc9"
-				},
-				{
-					"path": "assets/props/meshy-icons/Fornost_Tile_Image_0.jpg",
-					"bytes": 1462210,
-					"sha256": "bce42a42256510f87dbf28dd2fcdec711ac2921337c3e31070c271c3c1af1deb"
-				}
-			]
-		},
-		{
 			"id": "meshy-places-2-2026-11-22",
 			"name": "Meshy AI: special-place gems, the orc camp trail and the troll caves mouth (2026-11-22)",
 			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, image-to-3D from the user's picture made from Indemma's study prompt (docs/gem-studies/)",

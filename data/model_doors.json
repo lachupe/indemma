@@ -419,7 +419,6 @@
   "props/meshy-icons/Fornost_Barracks_Roofless": {"doorways": [], "faces": {}, "size": [9.9, 4.0, 7.37]},
   "props/meshy-icons/Fornost_Citadel": {"doorways": [], "faces": {}, "size": [16.2, 18.0, 17.45]},
   "props/meshy-icons/Fornost_Square_Well": {"doorways": [], "faces": {}, "size": [8.01, 4.84, 8.0]},
-  "props/meshy-icons/Fornost_Tile": {"doorways": ["front"], "faces": {}, "size": [20.33, 4.86, 15.01]},
   "props/meshy-icons/Goblin_Town_Wolfs_Gate": {"doorways": [], "faces": {}, "size": [14.95, 11.35, 14.99]},
   "props/meshy-icons/Goblin_Town_Wolfs_Gate_Leaves": {"doorways": ["back", "front", "right"], "faces": {"back": {"leaves": ["leaf_west_8345_l"], "opening": {"depth": 0.1, "height": 3.37, "shape": "square", "sill": 1.68, "width": 1.68}}, "right": {"leaves": ["leaf_west_8345_r"], "opening": {"depth": 1.68, "height": 3.37, "shape": "square", "sill": 1.68, "width": 0.1}}}, "size": [14.95, 11.35, 14.99]},
   "props/meshy-icons/Hollow_Oak_Trunk_Fallen_Span": {"doorways": [], "faces": {}, "size": [35.96, 6.57, 8.65]},
