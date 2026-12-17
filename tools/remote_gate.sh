@@ -44,7 +44,8 @@ remote_main() {
         { tail -n 15 "$log/make.log" >&2; fail "could not make the test checkout $dir from $main"; }
       echo "remote_gate: made the test checkout $dir (a detached worktree of $main)"
       (cd "$dir" && tools/worktree_setup.sh) > "$log/setup.log" 2>&1 ||
-        { tail -n 15 "$log/setup.log" >&2; fail "tools/worktree_setup.sh failed in the new test checkout ($log/setup.log)"; }
+        { tail -n 15 "$log/setup.log" >&2; git -C "$main" worktree remove --force "$dir" > /dev/null 2>&1
+          fail "tools/worktree_setup.sh failed in the new test checkout ($log/setup.log); it was removed, the next gate makes it again"; }
     fi
     exec 8>&-
   fi
@@ -102,7 +103,7 @@ remote_main() {
   exit "$gate"
 }
 
-if [[ "${1:-}" == --help || "${1:-}" == -h || $# -eq 0 ]]; then sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 5; fi
+if [[ "${1:-}" == --help || "${1:-}" == -h || $# -eq 0 ]]; then awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"; exit 5; fi
 mode=gate
 if [[ "$1" == --record-main ]]; then mode=main; branch=main; shift
 else
