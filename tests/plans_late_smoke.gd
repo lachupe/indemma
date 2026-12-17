@@ -1,33 +1,6 @@
 # tier: map own
 extends "res://tests/test_support.gd"
 
-# FIX.62: standing in Dense Grove of Trees (110643, east of the Grey Havens) only the body's own cell was drawn, the
-# rooms round it bare land for 9 s and more (the user's screenshot, 2026-10-04 01:26). Headless, every room round it is
-# built, on today's code and on the code of that night, by a relocation and by the user's own walk (the profile's
-# visits); with the worker pool's low-priority threads held busy -- which the engine's pipeline compiles then shared with
-# the rooms' plans (RoomPlans, JobQueue) -- the body's cell alone was drawn and 109 rooms waited at rest for plans that did
-# not come. A room the window draws is now finished on the main thread once the plans' worker is stalled
-# (RestingPool.PLAN_STALL_MSEC, RoomPlans.stalled_msec()).
-# The map and the shipped overlay layers alone (MapSource), never data/world_overlay.json.
-#
-#   ./run.sh --headless --script tests/plans_late_smoke.gd -- --map=$(tools/store_paths.py map)
-#
-#   - free: the pool as it is, the load's own work done, a relocation into the grove: its three ways' rooms on its
-#     storey and those beside them stand drawn, as they did before the fix, laid from the worker's plans, none finished
-#     for a stall;
-#   - starved: the queues' share of the pool held busy (Workers.queued_most(); the plans run high priority beside the
-#     pipeline compiles since FIX.1196, and wait only for that share), a relocation into the grove: the same rooms stand drawn within
-#     STARVED_SECONDS, finished on the main thread (late_count), and every room the window draws stands in the end;
-#     then, the pool still held, the storey over the grove (the Treetop Enclave) is built ahead and a step up draws it.
-#
-# 082648103 (FIX.111) moved the Treetop Enclave (110653), up from the grove, from MMapper's cell beside it (raised, on
-# the grove's storey) to a storey over the grove, in the world. The window draws the body's storey and those under it
-# (MapWindow.window_rooms()), so from the grove the enclave is no longer one of the window's views: it is built ahead,
-# hidden, at rest beside the grove's rooms (a storey of the world over the ground is kept under the ground's,
-# MapWindow.key_storey()), and drawn once the body steps up. Both are checked here, with the pool starved, instead of
-# the enclave among the grove's rooms. FIX.211: standing on the enclave the window drew it alone, the grove and the
-# forest round it put away under storey 0; from the enclave they stand drawn under it (the free pool's step up).
-
 const MapSource = preload("res://tests/map_source.gd")
 ## Dense Grove of Trees, and the rooms round it on its storey: its ways north, east and west, and the rooms beside it.
 const GROVE: String = "110643"
