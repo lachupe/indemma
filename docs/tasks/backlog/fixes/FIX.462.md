@@ -1,11 +1,14 @@
 ---
 id: "FIX.462"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "22f90e8e691e 2026-12-17"
+stage: "shots"
+stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.462 — Unheld bridge decks sit almost on the water with no arch (220, 238, 902, 116112)
