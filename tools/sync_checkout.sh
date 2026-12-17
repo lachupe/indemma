@@ -3,7 +3,7 @@
 # native libraries and the Godot import. Landing, the verifier, the remote gate and the worktree setup each carried a
 # different subset of these steps; each now makes one call.
 #
-#   tools/sync_checkout.sh [--to=REV] [--from=REV] [--local] [--no-import] [--background]
+#   tools/sync_checkout.sh [--to=REV] [--from=REV] [--local] [--no-import] [--background] [--workflow]
 #
 #   --to=REV      first move to REV: `git merge --ff-only` on a branch, `git checkout --detach` on a detached HEAD
 #                 (nothing when HEAD is REV already). Without it the checkout stays where it is.
@@ -12,6 +12,8 @@
 #   --local       the store pull reads only this machine's store checkout (no fetch from GitHub)
 #   --no-import   do not run the Godot import (worktree setup, which copies the shared checkout's import cache)
 #   --background  the import is started detached (the shared checkout after a landing); the other steps run here
+#   --workflow    the shared checkout after a landing: when the diff holds a harness folder (.claude, .agents, .codex),
+#                 tools/workspace_links.py --advance brings ../.indemma-workflow to origin/main and relinks; never with --local
 #
 # Steps, each printed as one `sync_checkout:` line: tools/store.sh pull when `tools/store.sh check` finds a file of data/store.json missing or differing; the native libraries
 # (tools/native_libs.py restore, which builds one when the sources changed and the cache lacks it); the import
@@ -22,7 +24,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-to="" from="" local_pull=0 import=1 background=0
+to="" from="" local_pull=0 import=1 background=0 workflow=0
 for argument in "$@"; do
   case "$argument" in
     --to=*) to="${argument#--to=}" ;;
@@ -30,6 +32,7 @@ for argument in "$@"; do
     --local) local_pull=1 ;;
     --no-import) import=0 ;;
     --background) background=1 ;;
+    --workflow) workflow=1 ;;
     *) echo "sync_checkout: unknown argument $argument" >&2; exit 5 ;;
   esac
 done
@@ -55,10 +58,6 @@ if [[ -n "$to" ]]; then
   fi
 fi
 
-if [[ -e ../.indemma-workflow/.git && -f tools/workspace_links.py ]]; then
-  python3 tools/workspace_links.py --workspace=.. --advance || say "the workflow checkout or a workspace link did not follow (its line above)" >&2
-fi
-
 if [[ -n "$from" ]]; then
   mapfile -t changed < <(git diff --name-only "$from" HEAD)
   known=1
@@ -66,6 +65,10 @@ else
   changed=(); known=0
 fi
 matches() { (( ! known )) && return 0; printf '%s\n' "${changed[@]}" | grep -q -E "$1"; }
+
+if (( workflow && ! local_pull )) && [[ -e ../.indemma-workflow/.git && -f tools/workspace_links.py ]] && matches '^\.(claude|agents|codex)/'; then
+  python3 tools/workspace_links.py --workspace=.. --advance || say "the workflow checkout or a workspace link did not follow (its line above)" >&2
+fi
 # A script added, removed or renamed, or a class_name line changed: Godot's global class list (.godot/
 # global_script_class_cache.cfg) is only rebuilt by an import, and without it every script naming the new class fails
 # to parse (2026-11-01: PropLand, the whole map stopped building in the main checkout).

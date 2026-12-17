@@ -11,6 +11,7 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -273,7 +274,7 @@ def typed_command(provider, kind, selected_model, prompt):
                 "-c", f"web_search={agent_types.quoted('live' if 'web' in agent.tools else 'disabled')}",
                 "--model", selected_model, "--json", "-"], prompt
     if provider == "antigravity":
-        return prompted(provider, ["agy", "--agent", agent.name, "--model", selected_model, "--mode", "accept-edits",
+        return prompted(provider, ["agy", "--agent", agent.name, "--model", selected_model, "--mode", agent_types.agy_mode(agent),
                                    "--output-format", "stream-json", "--print-timeout", "29m"], prompt)
     if provider not in ("claude", "prclaude"):
         raise ValueError("Unsupported profile")
@@ -292,7 +293,7 @@ def start(provider, kind, ident, files=(), task="", dry_run=False):
         print(shlex.join(argv))
         sys.stdout.write(stdin or "")
         return 0
-    env = worker_environment(provider, f"worker-{kind}-{ident}", f"{LABELS[provider]} {kind} {ident}", os.environ)
+    env = worker_environment(provider, f"worker-{kind}-{ident}-{uuid.uuid4().hex[:8]}", f"{LABELS[provider]} {kind} {ident}", os.environ)
     return subprocess.run(argv, input=stdin, text=True, env=env).returncode
 
 

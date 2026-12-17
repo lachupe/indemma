@@ -101,6 +101,14 @@ class Launcher(unittest.TestCase):
         self.assertEqual(run.call_args.kwargs["input"], "PACK\n")
         self.assertEqual(run.call_args.args[0][:2], ["codex", "exec"])
 
+    def test_antigravity_runs_a_read_only_type_in_plan_mode(self):
+        for agent in agent_types.types():
+            with self.subTest(agent=agent.name):
+                argv, _ = status_providers.typed_command("antigravity", agent.kind, "m", "P")
+                mode = argv[argv.index("--mode") + 1]
+                self.assertEqual(mode, "accept-edits" if "edit" in agent.tools else "plan")
+        self.assertEqual({agent.kind for agent in agent_types.types() if "edit" not in agent.tools}, {"reader", "reviewer"})
+
     def test_every_antigravity_run_takes_the_prompt_attached_to_print(self):
         for argv, stdin in (status_providers.alternate_command("antigravity", "m", "PACK"),
                             status_providers.alternate_command("antigravity", "m", "PACK", coordinator=True)):
@@ -117,8 +125,11 @@ class Launcher(unittest.TestCase):
                 mock.patch.object(status_providers.subprocess, "run") as run:
             run.return_value.returncode = 0
             status_providers.start("claude", "reader", "FIX.1", ["tools/x.py"], "t")
-        env = run.call_args.kwargs["env"]
-        self.assertEqual((env["INDEMMA_SESSION_ID"], env["INDEMMA_WAKE"]), ("worker-reader-FIX.1", "adapter"))
+            status_providers.start("claude", "reader", "FIX.1", ["tools/x.py"], "t")
+        first, env = (call.kwargs["env"] for call in run.call_args_list)
+        self.assertRegex(env["INDEMMA_SESSION_ID"], r"^worker-reader-FIX\.1-[0-9a-f]{8}$")
+        self.assertNotEqual(first["INDEMMA_SESSION_ID"], env["INDEMMA_SESSION_ID"])
+        self.assertEqual(env["INDEMMA_WAKE"], "adapter")
         self.assertNotIn("CLAUDE_CODE_SESSION_ID", env)
         self.assertNotIn("INDEMMA_COORDINATOR_RUN", env)
         import status_wake

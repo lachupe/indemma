@@ -100,6 +100,10 @@ def sandbox(agent: AgentType) -> str:
     return "workspace-write" if agent.writes else "read-only"
 
 
+def agy_mode(agent: AgentType) -> str:
+    return "accept-edits" if "edit" in agent.tools else "plan"
+
+
 def codex(agent: AgentType) -> str:
     return (f"name = {quoted(agent.name)}\ndescription = {quoted(agent.description)}\n"
             f"developer_instructions = {quoted(agent.card)}\nsandbox_mode = {quoted(sandbox(agent))}\n"

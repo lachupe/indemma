@@ -80,6 +80,14 @@ Native agent forms, probed 2026-12-17 on the edit machine:
   write what they get. Probe: init `"agent": "indemma-reader"`, then 429 "Individual
   quota reached ... Resets in 32h". The init list still shows all 60 tools although the type names 8 of them
   (view_file, grep_search, write_to_file, ...); whether agy enforces a type's tools at a turn is unverified.
+  `--mode` offers accept-edits, auto and plan (`agy --help`); a type whose neutral tools lack `edit` (reader, reviewer)
+  runs in plan mode (`agent_types.agy_mode`), the others accept-edits. Whether plan mode in print mode still lets a
+  reader or reviewer write its findings file is unverified (quota).
+- Launcher session ids carry a per-run suffix (`worker-reviewer-FEAT.1-<8 hex>`), so parallel runs and re-runs of one
+  type on one ticket do not share a board identity.
+- Workflow checkout: only land.sh's post-push sync of the shared checkout passes `tools/sync_checkout.sh --workflow`,
+  and the advance runs only when that landing's diff holds `.claude/`, `.agents/` or `.codex/`, never under `--local`
+  (worktree setup, the verifier, the pre-merge and package syncs no longer fetch or move it).
 
 
 ## Handoff / resume
@@ -88,4 +96,4 @@ Updated: 2026-12-17 CET
 Commit: on feat/agent-types-neutral (see the branch head)
 Next action: review, land; then Orga runs `tools/workspace_links.py --advance` once in the workspace (never run live by the worker)
 Blockers / unverified: Codex and Antigravity runs as the type (both out of quota until Dec 22 / +32h); agy tool
-enforcement; Claude Glob/Grep absence
+enforcement; agy plan mode for reader/reviewer (can it write the findings file); Claude Glob/Grep absence
