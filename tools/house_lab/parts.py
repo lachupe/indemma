@@ -213,6 +213,7 @@ MATERIALS: dict[str, str] = {
     "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",
     "footing": "stone", "step": "stone", "threshold": "stone", "roof_plane": "shingle", "gable": "plaster",
     "ridge": "ridge", "flashing": "lead", "chimney": "stone", "chimney_cap": "stone", "porch": "boards", "post": "timber",
+    "pilaster": "stone", "mural_panel": "paint", "mural_frame": "stone",
     "lean_to": "shingle", "roof_parapet": "stone", "mono_wall": "plaster", "sign_board": "paint", "lamp": "iron", "furnishing": "oak", "ground": "earth",
 }
 

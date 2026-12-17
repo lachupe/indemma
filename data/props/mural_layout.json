@@ -1,0 +1,58 @@
+{
+  "_comment": "How wall art is laid out on a wall (FEAT.633 slice 15): a wall face is split into bays by its openings, posts, pilasters and piers, and by a set width where nothing splits it; one picture a bay, sized from the bay and the picture's proportions, never tiled, never the same picture in neighbouring bays; one large centrepiece on the wall facing the main entrance. Read by tools/house_lab/murals.py; FIX.1231 brings the game's wall art onto the same numbers. Heights are shares of the wall's clear height; lengths are metres. Aspects are width over height of the picture, the lab's working values until the pictures' own sizes are read.",
+  "numbers": {
+    "margin": 0.25,
+    "foot_share": 0.1667,
+    "head_share": 0.6667,
+    "centre_head_share": 0.85,
+    "least_bay": 1.5,
+    "most_bay": 14.0,
+    "neighbour_reach": 4.5,
+    "frame_border": 0.12,
+    "frame_depth": 0.06,
+    "panel_depth": 0.02
+  },
+  "sets": {
+    "dwarven": {
+      "frame": "stone",
+      "pictures": [
+        {"id": "forge-relief", "aspect": 1.5},
+        {"id": "dwarven-host", "aspect": 2.0},
+        {"id": "king-relief", "aspect": 0.75},
+        {"id": "aule_fathers_relief", "aspect": 1.75},
+        {"id": "bm-relief-smithing-mining", "aspect": 1.333},
+        {"id": "bm-relief-weaving-spinning", "aspect": 1.333},
+        {"id": "bm-relief-tanning-cobbling", "aspect": 1.333},
+        {"id": "hall-of-flame-wyrm", "aspect": 2.5}
+      ]
+    },
+    "mannish": {
+      "frame": "oak",
+      "pictures": [
+        {"id": "celepharn-hall", "aspect": 1.5},
+        {"id": "arnor-battle", "aspect": 2.0},
+        {"id": "arnor-kings", "aspect": 0.8},
+        {"id": "early-men-frieze", "aspect": 3.0},
+        {"id": "sea-fresco", "aspect": 1.333},
+        {"id": "fornost-citadel-frieze", "aspect": 2.5}
+      ]
+    },
+    "dunlending": {
+      "frame": "rock",
+      "pictures": [
+        {"id": "dunland-cave-painting", "aspect": 1.75},
+        {"id": "early-men-frieze", "aspect": 3.0},
+        {"id": "rune-band", "aspect": 4.0}
+      ]
+    },
+    "elven": {
+      "frame": "stone",
+      "pictures": [
+        {"id": "noldor-frieze", "aspect": 2.5},
+        {"id": "leaf-arch-frieze", "aspect": 2.0},
+        {"id": "mirdain-court", "aspect": 1.5},
+        {"id": "mellyrn_relief", "aspect": 0.75}
+      ]
+    }
+  }
+}

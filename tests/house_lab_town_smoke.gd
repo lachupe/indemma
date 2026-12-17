@@ -70,6 +70,30 @@ func _details(lab: Node3D, houses: Array) -> void:
 	check(int(_counts(lab)["h11"]) == int(near["h11"]), "close up the house shows in full")
 
 
+func _murals(lab: Node3D, houses: Array) -> void:
+	lab.call("set_detail", "near")
+	var hung: int = 0
+	for entry: Variant in houses:
+		var h: Dictionary = entry as Dictionary
+		var wanted: Dictionary = {}
+		for piece: Variant in h["placements"] as Array:
+			var colour: String = str((piece as Dictionary).get("colour", ""))
+			if colour != "":
+				wanted[Color(colour)] = int(wanted.get(Color(colour), 0)) + 1
+		if wanted.is_empty():
+			continue
+		hung += 1
+		var drawn: Dictionary = {}
+		for child: Node in (lab.get("houses")[str(h["key"])] as Node3D).get_children():
+			var mesh := child as MeshInstance3D
+			if mesh != null and mesh.material_override is StandardMaterial3D:
+				var albedo: Color = (mesh.material_override as StandardMaterial3D).albedo_color
+				if wanted.has(albedo):
+					drawn[albedo] = int(drawn.get(albedo, 0)) + 1
+		check(drawn == wanted, "%s draws every mural panel in its picture's colour: %d of %d colours" % [str(h["key"]), drawn.size(), wanted.size()])
+	check(hung >= 3, "a house, a colonnaded hall and a rock room hang murals: %d" % hung)
+
+
 func run() -> void:
 	var path: String = Draw.ensure_dump()
 	var dump: Dictionary = Draw.load_dump(path)
@@ -124,5 +148,6 @@ func run() -> void:
 	check(lab.get("selected") == chosen, "the list jumps to a house")
 	for inside: String in ["h15", "dwarf-hall"]:
 		_interiors(lab, inside)
+	_murals(lab, houses)
 	_details(lab, houses)
 	end_test()

@@ -292,6 +292,36 @@ def _dwarf_fluted() -> plan.Fixture:
     return _hall("dwarf-fluted", "a long dwarven hall: 4x2 cells, one storey, fluted columns", 4, 2, 1, "fluted", False)
 
 
+def _colonnade_hall() -> plan.Fixture:
+    rooms = tuple(room(f"ch-{c}{r}", 16 * c, 16 + 16 * r, 16 * c + 16, 32 + 16 * r, hall="ch-hall", columns="fluted")
+                  for r in range(3) for c in range(4)) + (room("ch-chamber", 0, 0, 16, 16),)
+    cells = [(c, r) for r in range(3) for c in range(4)]
+    shared = tuple(Shared(f"ch-{a}{b}", f"ch-{c}{d}", "open", source="one colonnaded hall")
+                   for a, b in cells for c, d in cells if (c, d) in ((a + 1, b), (a, b + 1)))
+    shared += (Shared("ch-chamber", "ch-00", "door", P.q(8), swing_into="ch-chamber", source="way:hall-chamber (stone doorway)"),)
+    openings = (_w("ch-01", "west", 40, "door", source="way:the hall's portal"),)
+    return _fixture("colonnade-hall", "a colonnaded dwarven hall: two rows of fluted columns free of the cell grid make a nave "
+                    "and aisles, pilasters on the walls at the same spacing, a mural in every bay between them and a large "
+                    "centrepiece facing the portal", rooms, shared, openings, (64, 64), roof="", family="dwarven", setting="rock",
+                    colonnades=(plan.Colonnade("ch-hall", P.q("12.8"), P.q(10)),), art="dwarven")
+
+
+def _mural_house() -> plan.Fixture:
+    rooms = (room("mh-west", 0, 0, 16, 16), room("mh-east", 16, 0, 32, 16))
+    shared = (Shared("mh-west", "mh-east", "door", P.q(8), swing_into="mh-east", source="way:mh-west-east"),)
+    openings = (_w("mh-west", "south", 8, "door", source="way:lane"), _w("mh-east", "south", 24, source="window:front"),
+                _w("mh-east", "north", 20, source="window:back"))
+    return _fixture("mural-house", "a timber house of two rooms with a picture in every bay between posts and openings, a "
+                    "centrepiece facing the door", rooms, shared, openings, (32, 16), roof="x", art="mannish")
+
+
+def _mural_cave() -> plan.Fixture:
+    rooms = (room("mc-cave", 0, 0, 32, 16),)
+    openings = (_w("mc-cave", "south", 8, "door", source="way:the cave mouth"),)
+    return _fixture("mural-cave", "a rock room: painted bays a set width apart between the mouth and the corners", rooms, (),
+                    openings, (32, 16), roof="", family="dwarven", setting="rock", art="dunlending")
+
+
 def _cells(key: str, x0: int, cols: int, rows: int, storey: int, levels: int, columns: str) -> tuple[tuple, tuple]:
     cells = [(c, r) for r in range(rows) for c in range(cols)]
     rooms = tuple(room(f"{key}-{c}{r}", x0 + 16 * c, 16 * r, x0 + 16 * c + 16, 16 * r + 16, storey=storey, hall=key,
@@ -478,6 +508,12 @@ def build_town() -> Town:
                 at=(q(-150), q(90))),
         replace(_house("dwarf-fluted", _dwarf_fluted(), "rock", "underground_hall", "none", "big", rows=("G1",)),
                 at=(q(-150), q(140))),
+        replace(_house("colonnade-hall", _colonnade_hall(), "rock", "underground_hall", "none", "big", rows=("G1", "G7")),
+                at=(q(-60), q(140))),
+        replace(_house("mural-house", _mural_house(), "camp", "walkable_outer_house", "none", "big", rows=("G7",)),
+                at=(q(-60), q(90))),
+        replace(_house("mural-cave", _mural_cave(), "rock", "underground_hall", "none", "small", rows=("G7",)),
+                at=(q(-60), q(220))),
         replace(_house("keep", _keep(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-240), q(320))),
         replace(_house("curtain", _curtain(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-120), q(320))),
     ]

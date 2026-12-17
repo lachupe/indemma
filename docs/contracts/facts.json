@@ -12522,6 +12522,24 @@
    "drawn_check": "tests/socials_smoke.gd (an MMapper.Room.Social frame raises the named social's icon over its figure)",
    "ticket": "FIX.361 (the indemma-libs table SocialLines.inc held without a check against socials.json)",
    "state": "settled"
+  },
+  {
+   "id": "wall_art.layout",
+   "sees": "where murals hang on an inside wall and how large: one picture a bay (a wall face split by its openings, posts, pilasters and piers), sized from the bay and the picture's proportions, never repeated side by side, a large centrepiece on the wall facing the main entrance, nothing over a door, window, way, column or pilaster; the pictures are logical ids from a culture's set",
+   "stage": "shared numbers",
+   "owner": "data/props/mural_layout.json",
+   "record": "",
+   "readers": [
+    "tools/house_lab/murals.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_town.py"
+   ],
+   "drawn_check": "tests/house_lab_town_smoke.gd _murals() checks every mural panel the house lab dumps is drawn in its picture's colour on the house, colonnaded hall and rock room fixtures; tools/house_lab/checks.py mural_faults() checks the laid murals against the bays recomputed from what is placed",
+   "ticket": "FEAT.633 slice 15; FIX.1231 (the game's wall art reads the same numbers)",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

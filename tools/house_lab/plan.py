@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from tools.house_lab import climb as C
@@ -43,6 +43,13 @@ class Look:
 
 
 @dataclass(frozen=True)
+class Colonnade:
+    hall: str
+    spacing: Fraction
+    inset: Fraction
+
+
+@dataclass(frozen=True)
 class Fixture:
     key: str
     about: str
@@ -71,6 +78,8 @@ class Fixture:
     towers: tuple[str, ...] = ()
     round_towers: tuple[tuple[Fraction, Fraction], ...] = ()
     look: Look = Look()
+    colonnades: tuple[Colonnade, ...] = ()
+    art: str = ""
 
 
 def _rot(heading: float, x: float, z: float) -> tuple[float, float]:
@@ -333,7 +342,7 @@ def _posts(b: Builder, table: dict) -> None:
         source = {"vertex": v.key, "kind": v.kind, "part": v.part, "rooms": [k for k in v.rooms if k],
                   "rule": f"the {v.kind} vertex owns one post"}
         if v.part in COLUMN_SHAPES:
-            _column(b, v, source, (x0, z0, x1, z1), v.storey * float(P.LEVEL), top)
+            _column(b, f"post/{v.key}", v.part, v.storey, source, (x0, z0, x1, z1), base, top)
             continue
         outer = "" in v.rooms
         source["outer"] = outer
@@ -349,34 +358,34 @@ TRUNK, ROOT, CROWN = 1.2, 2.6, 2.0
 COLUMN_SHAPES = {P.COLUMNS["round"], P.COLUMNS["fluted"], P.COLUMNS["tree"]}
 
 
-def _column(b: Builder, v: Vertex, source: dict, box: tuple[float, float, float, float], base: float, top: float) -> None:
+def _column(b: Builder, key: str, part: str, storey: int, source: dict, box: tuple[float, float, float, float], base: float,
+            top: float) -> None:
     cx, cz = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
     width = box[2] - box[0]
-    key, part = f"post/{v.key}", v.part
-    detail = dict(source, rule=f"detail of the {part} at {v.key}")
+    detail = dict(source, rule=f"detail of the {part} at {key}")
     if part == P.COLUMNS["tree"]:
-        b.add(key, part, "cylinder", "solid", "walls", source, (cx, base + top / 2, cz), (TRUNK, top, TRUNK), storey=v.storey)
+        b.add(key, part, "cylinder", "solid", "walls", source, (cx, base + top / 2, cz), (TRUNK, top, TRUNK), storey=storey)
         b.add(f"{key}/root", "root", "frustum", "detail", "walls", detail, (cx, base + 0.6, cz), (ROOT, 1.2, ROOT),
-              storey=v.storey, apex=TRUNK / ROOT)
+              storey=storey, apex=TRUNK / ROOT)
         reach = CROWN / math.sin(math.radians(45))
         for yaw in (0.0, 90.0, 180.0, 270.0):
             a = math.radians(yaw)
             out = reach / 2 * math.cos(math.radians(45))
             b.add(f"{key}/branch-{yaw:g}", "branch", "box", "detail", "walls", detail,
                   (cx + math.sin(a) * out, base + top - CROWN + reach / 2 * math.sin(math.radians(45)), cz + math.cos(a) * out),
-                  (0.5, 0.5, reach), yaw, -45.0, storey=v.storey)
+                  (0.5, 0.5, reach), yaw, -45.0, storey=storey)
         return
     shaft = width * 0.75
-    b.add(key, part, "cylinder", "solid", "walls", source, (cx, base + top / 2, cz), (shaft, top, shaft), storey=v.storey)
+    b.add(key, part, "cylinder", "solid", "walls", source, (cx, base + top / 2, cz), (shaft, top, shaft), storey=storey)
     for name, y in (("base", base + 0.2), ("capital", base + top - 0.2)):
         b.add(f"{key}/{name}", f"column_{name}", "box", "detail", "walls", detail, (cx, y, cz), (width, 0.4, width),
-              storey=v.storey)
+              storey=storey)
     if part == P.COLUMNS["fluted"]:
         for i in range(8):
             a = math.radians(i * 45.0)
             b.add(f"{key}/flute-{i}", "flute", "box", "detail", "walls", detail,
                   (cx + math.sin(a) * shaft / 2, base + top / 2, cz + math.cos(a) * shaft / 2), (0.2, top - 0.8, 0.2),
-                  i * 45.0, storey=v.storey)
+                  i * 45.0, storey=storey)
 
 
 def _vertex_row(b: Builder, v: Vertex) -> dict:
@@ -580,7 +589,7 @@ def _over_it(r: Room, rooms: list[Room]) -> list[Room]:
     return [o for o in rooms if o.storey == r.storey + r.levels and o.x0 < r.x1 and r.x0 < o.x1 and o.z0 < r.z1 and r.z0 < o.z1]
 
 
-def _ceilings(b: Builder, rooms: list[Room], risers: list) -> None:
+def _ceilings(b: Builder, rooms: list[Room], risers: list, colonnades: dict | None = None) -> None:
     rib, step, thick = float(P.CORNER) * 2, 0.8, 0.8
     slab = float(P.JOIST_ZONE)
     for key, storey, members in hall_blocks(rooms):
@@ -589,23 +598,187 @@ def _ceilings(b: Builder, rooms: list[Room], risers: list) -> None:
         x0, z0, x1, z1 = (float(v) for v in hall_rect(members))
         base = storey * float(P.LEVEL) + b.clear_top([r.key for r in members])
         source = {"rule": "one ceiling over the hall", "room": key}
-        if len(members) == 1:
+        row = (colonnades or {}).get((key, storey))
+        if len(members) == 1 and row is None:
             _lid(b, f"ceiling/{key}", "slab_ceiling", dict(source, rule="flat ceiling over the chamber"), (x0, z0, x1, z1),
                  base, base + slab, storey, risers)
             continue
-        lines = sorted({float(v) for r in members for v in (r.x0, r.x1)})
+        axis = row["axis"] if row else "x"
+        u0, v0, u1, v1 = (x0, z0, x1, z1) if axis == "x" else (z0, x0, z1, x1)
+
+        def rect(a0: float, c0: float, a1: float, c1: float) -> tuple[float, float, float, float]:
+            return (a0, c0, a1, c1) if axis == "x" else (c0, a0, c1, a1)
+
+        if row:
+            lines, rule = [u0] + row["stations"] + [u1], "stone rib over the colonnade's columns"
+        else:
+            lines, rule = sorted({float(v) for r in members for v in (r.x0, r.x1)}), "stone rib on the bay line"
         spans = []
         for line in lines:
-            lo, hi = max(line - rib / 2, x0), min(line + rib / 2, x1)
+            lo, hi = max(line - rib / 2, u0), min(line + rib / 2, u1)
             spans.append((lo, hi))
-            _lid(b, f"ceiling/{key}/rib-{line:g}", "vault_rib", dict(source, rule="stone rib on the bay line"),
-                 (lo, z0, hi, z1), base, base + thick + step, storey, risers)
-        quarter = (z1 - z0) / 4
+            _lid(b, f"ceiling/{key}/rib-{line:g}", "vault_rib", dict(source, rule=rule), rect(lo, v0, hi, v1), base,
+                 base + thick + step, storey, risers)
+        quarter = (v1 - v0) / 4
         for i, ((_, lo), (hi, _)) in enumerate(zip(spans, spans[1:])):
-            for name, a, c, y0 in (("north", z0, z0 + quarter, base), ("crown", z0 + quarter, z1 - quarter, base + step),
-                                   ("south", z1 - quarter, z1, base)):
+            for name, a, c, y0 in (("north", v0, v0 + quarter, base), ("crown", v0 + quarter, v1 - quarter, base + step),
+                                   ("south", v1 - quarter, v1, base)):
                 _lid(b, f"ceiling/{key}/bay-{i}/{name}", "vault_block", dict(source, rule="vault block between ribs"),
-                     (lo, a, hi, c), y0, y0 + thick, storey, risers)
+                     rect(lo, a, hi, c), y0, y0 + thick, storey, risers)
+
+
+PILASTER_DEPTH = 0.5
+LEAST_COLONNADE_SPACING = float(P.CORNER) * 4
+
+
+def colonnade_frames(fixture: Fixture, rooms: list[Room]) -> tuple[list[dict], list[Diagnostic]]:
+    blocks = {key: (storey, members) for key, storey, members in hall_blocks(rooms)}
+    width = float(P.CORNER) * 2
+    frames, wrong = [], []
+    for c in fixture.colonnades:
+        if c.hall not in blocks or len(blocks[c.hall][1]) < 1:
+            wrong.append(Diagnostic("colonnade_of_no_hall", c.hall, P.q(0), P.q(0), "hall", f"no hall {c.hall} to hold a colonnade"))
+            continue
+        storey, members = blocks[c.hall]
+        part = P.KITS[fixture.family].posts.get("cross")
+        chosen = {m.columns for m in members} - {""}
+        shape = P.COLUMNS.get(next(iter(chosen))) if len(chosen) == 1 else part
+        if fixture.setting != "rock" or part != P.COLUMNS["square"]:
+            wrong.append(Diagnostic("colonnade_without_columns", c.hall, P.q(0), P.q(0), "hall",
+                                    f"a colonnade stands only in a rock hall of a kit with columns, not {fixture.family} "
+                                    f"in {fixture.setting or 'the open'}"))
+            continue
+        x0, z0, x1, z1 = (float(v) for v in hall_rect(members))
+        axis = "x" if x1 - x0 >= z1 - z0 else "z"
+        u0, v0, u1, v1 = (x0, z0, x1, z1) if axis == "x" else (z0, x0, z1, x1)
+        spacing, inset = float(c.spacing), float(c.inset)
+        if spacing < LEAST_COLONNADE_SPACING:
+            wrong.append(Diagnostic("colonnade_too_dense", c.hall, c.spacing, c.spacing, "hall",
+                                    f"columns {spacing:g} apart leave no vault between their ribs; at least {LEAST_COLONNADE_SPACING:g}"))
+            continue
+        if inset < float(P.WALL_DEPTH) + width or v1 - v0 - 2 * inset < width * 2:
+            wrong.append(Diagnostic("colonnade_inset_out_of_hall", c.hall, c.inset, c.inset, "hall",
+                                    f"rows {inset:g} in from the side walls leave no aisle or no nave in a hall {v1 - v0:g} wide"))
+            continue
+        n = int((hall_rect(members)[2 if axis == "x" else 3] - hall_rect(members)[0 if axis == "x" else 1]) // c.spacing)
+        edge = (u1 - u0 - n * spacing) / 2
+        stations = [round(u0 + edge + k * spacing, ROUND) for k in range(1, n)]
+        if not stations:
+            wrong.append(Diagnostic("colonnade_too_short", c.hall, c.spacing, c.spacing, "hall",
+                                    f"a hall {u1 - u0:g} long holds no column {spacing:g} apart"))
+            continue
+        frames.append({"hall": c.hall, "storey": storey, "axis": axis, "rect": [x0, z0, x1, z1], "part": shape,
+                       "rows": [v0 + inset, v1 - inset], "stations": stations, "spacing": spacing, "inset": inset,
+                       "members": [m.key for m in members]})
+    return frames, wrong
+
+
+def _face_at(lines: list[Line], storey: int, axis_point: tuple[float, float], inward: tuple[float, float]) -> float | None:
+    px, pz = axis_point
+    best = None
+    for line in lines:
+        if line.storey != storey or line.kind == "open":
+            continue
+        sx, sz, ex, ez = (float(v) for v in (*line.start, *line.end))
+        if not (min(sx, ex) - GRID <= px <= max(sx, ex) + GRID and min(sz, ez) - GRID <= pz <= max(sz, ez) + GRID):
+            continue
+        a = math.radians(line.yaw)
+        nx, nz = round(math.sin(a), 12), round(math.cos(a), 12)
+        along = px * inward[0] + pz * inward[1]
+        for z in (0.0, -float(P.WALL_DEPTH)):
+            face = along + (nx * inward[0] + nz * inward[1]) * z
+            best = face if best is None else max(best, face)
+    return best
+
+
+def _colonnades(b: Builder, frames: list[dict], lines: list[Line]) -> list[dict]:
+    from tools.house_lab import checks
+    width = float(P.CORNER) * 2
+    taken = [(p["key"], checks._local_box(p)) for p in b.placements if p["role"] in SOLID_OR_KEPT and p["layer"] == "walls"]
+    taken = [(k, box) for k, box in taken if box is not None]
+    rows = []
+    for f in frames:
+        axis, storey = f["axis"], f["storey"]
+        x0, z0, x1, z1 = f["rect"]
+        u0, v0, u1, v1 = (x0, z0, x1, z1) if axis == "x" else (z0, x0, z1, x1)
+        base = storey * float(P.LEVEL)
+        top = b.clear_top(f["members"])
+
+        def xz(u: float, v: float) -> tuple[float, float]:
+            return (u, v) if axis == "x" else (v, u)
+
+        def wall_box(u: float, v: float, sign_u: float, sign_v: float, along_u: bool) -> tuple | None:
+            direction = xz(sign_u, sign_v)
+            face = _face_at(lines, storey, xz(u, v), direction)
+            if face is None:
+                return None
+            if along_u:
+                v_lo, v_hi = sorted((face * sign_v, (face + PILASTER_DEPTH) * sign_v))
+                bx0, bz0 = xz(u - width / 2, v_lo)
+                bx1, bz1 = xz(u + width / 2, v_hi)
+            else:
+                u_lo, u_hi = sorted((face * sign_u, (face + PILASTER_DEPTH) * sign_u))
+                bx0, bz0 = xz(u_lo, v - width / 2)
+                bx1, bz1 = xz(u_hi, v + width / 2)
+            return (min(bx0, bx1), min(bz0, bz1), max(bx0, bx1), max(bz0, bz1))
+
+        def blocked(box) -> list[str]:
+            probe = ([box[0], base + GRID, box[1]], [box[2], base + top - GRID, box[3]])
+            return [k for k, t in taken if checks.overlap(probe, t) > 1e-6]
+
+        def column_box(u: float, v: float) -> tuple:
+            cx, cz = xz(u, v)
+            return (cx - width / 2, cz - width / 2, cx + width / 2, cz + width / 2)
+
+        stations, dropped, keys = [], [], []
+        for i, u in enumerate(f["stations"]):
+            pieces = [("column", "near", column_box(u, f["rows"][0])), ("column", "far", column_box(u, f["rows"][1])),
+                      ("pilaster", "near", wall_box(u, v0, 0.0, 1.0, True)), ("pilaster", "far", wall_box(u, v1, 0.0, -1.0, True))]
+            missing = [f"{kind} {side}" for kind, side, box in pieces if box is None]
+            hits = sorted({k for _, _, box in pieces if box is not None for k in blocked(box)})
+            if missing or hits:
+                dropped.append({"at": u, "reason": f"no wall face for {', '.join(missing)}" if missing else f"meets {', '.join(hits)}"})
+                continue
+            stations.append(u)
+            for kind, side, box in pieces:
+                key = f"{'post/colonnade' if kind == 'column' else 'pilaster'}/{f['hall']}/{i}-{side}"
+                keys.append(key)
+                _colonnade_piece(b, key, kind, f, box, base, top, u, side)
+        ends = []
+        for side, v in zip(("near", "far"), f["rows"]):
+            for end, u, sign in (("start", u0, 1.0), ("end", u1, -1.0)):
+                box = wall_box(u, v, sign, 0.0, False)
+                hits = blocked(box) if box is not None else ["no wall face"]
+                if hits:
+                    dropped.append({"at": v, "reason": f"the {end} wall pilaster of the {side} row meets {', '.join(hits)}"})
+                    continue
+                key = f"pilaster/{f['hall']}/{end}-{side}"
+                keys.append(key)
+                ends.append(v)
+                _colonnade_piece(b, key, "pilaster", f, box, base, top, v, side)
+        rows.append({"hall": f["hall"], "storey": storey, "axis": axis, "rows": f["rows"], "stations": stations,
+                     "spacing": f["spacing"], "inset": f["inset"], "part": f["part"], "dropped": dropped, "keys": sorted(keys)})
+    return rows
+
+
+SOLID_OR_KEPT = ("exterior", "interior", "frame", "solid", "furnishing", "clear", "reserve")
+
+
+def _colonnade_piece(b: Builder, key: str, kind: str, f: dict, box: tuple, base: float, top: float, at: float, side: str) -> None:
+    source = {"hall": f["hall"], "part": f["part"] if kind == "column" else "pilaster", "at": at, "row": side,
+              "rule": f"the colonnade of {f['hall']}, {f['spacing']:g} apart, {f['inset']:g} in from the walls"}
+    x0, z0, x1, z1 = box
+    if kind == "column":
+        source["column"] = key[len("post/"):]
+        source["colonnade"] = f["hall"]
+        if f["part"] in COLUMN_SHAPES:
+            _column(b, key, f["part"], f["storey"], source, box, base, top)
+            return
+        b.add(key, f["part"], "box", "solid", "walls", source, ((x0 + x1) / 2, base + top / 2, (z0 + z1) / 2),
+              (x1 - x0, top, z1 - z0), storey=f["storey"])
+        return
+    b.add(key, "pilaster", "box", "solid", "walls", source, ((x0 + x1) / 2, base + top / 2, (z0 + z1) / 2), (x1 - x0, top, z1 - z0),
+          storey=f["storey"])
 
 
 BATTLEMENTS = "battlements"
@@ -811,8 +984,10 @@ def _detail(b: Builder, lines: dict) -> None:
 def lone_or_rooms(fixture: Fixture):
     rooms = list(fixture.rooms)
     if rooms:
-        lines, wrong = derive(rooms, list(fixture.shared), list(fixture.openings), fixture.family, fixture.setting == "rock")
-        return lines, wrong, vertices_of(rooms, fixture.family)
+        colonnaded = frozenset(c.hall for c in fixture.colonnades)
+        lines, wrong = derive(rooms, list(fixture.shared), list(fixture.openings), fixture.family, fixture.setting == "rock",
+                              colonnaded)
+        return lines, wrong, vertices_of(rooms, fixture.family, colonnaded)
     declared = [_as_line(r) for r in fixture.runs]
     table = run_vertices(declared, fixture.family)
     return trim_ends(declared, tables_of(table)), [], table
@@ -918,6 +1093,8 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         floor = max(corners) + float(P.PLINTH)
     b = Builder(fixture, heading, dict(variants or {}), detail, floor)
     lines, wrong, table = lone_or_rooms(fixture)
+    frames, colonnade_wrong = colonnade_frames(fixture, rooms)
+    wrong += colonnade_wrong
     if rooms and fixture.slope:
         drop = footing_depth(floor, min(corners))
         if drop > float(P.LEVEL) + 1e-9:
@@ -951,6 +1128,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                                       for s in result.segments]})
     roof = None
     climb_rows: list[dict] = []
+    colonnade_rows: list[dict] = []
     if not diagnostics:
         for line in lines:
             result = fits[line.name]
@@ -962,10 +1140,11 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                 _segment_solids(b, line, result, i, doors, door_rows, door_state)
         _posts(b, table)
         if rooms:
+            colonnade_rows = _colonnades(b, frames, lines)
             climb_rows, wells, taken = _climbs(b, rooms)
             _floors(b, rooms, wells, taken)
             if fixture.setting == "rock":
-                _ceilings(b, rooms, _risers(b))
+                _ceilings(b, rooms, _risers(b), {(r["hall"], r["storey"]): r for r in colonnade_rows})
             if fixture.roof == BATTLEMENTS:
                 _battlements(b, rooms, lines, table, door_rows)
             if floor > 0:
@@ -996,6 +1175,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                    "decorative": r.decorative, "hall": r.hall, "levels": r.levels, "top": r.key in tops,
                    "columns": r.columns} for r in rooms],
         "holes": [[float(v) for v in h] for h in fixture.holes],
+        "colonnades": colonnade_rows, "murals": [], "art": fixture.art,
         "runs": run_rows, "vertices": [_vertex_row(b, v) for _, v in sorted(table.items())], "doors": door_rows, "climbs": climb_rows, "roof": roof.rows() if roof else None,
         "pivot_local": [float(fixture.pivot[0]), 0.0, float(fixture.pivot[1])],
         "diagnostics": diagnostics,
@@ -1003,7 +1183,9 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         "sockets": sorted(b.sockets, key=lambda s: s["key"]),
         "markers": sorted(b.markers, key=lambda m: m["key"]),
     }
-    if not diagnostics:
+    if not diagnostics and fixture.art:
+        _murals(b, doc)
+    if not doc["diagnostics"]:
         more = plan_faults(doc)
         if more:
             doc["diagnostics"] = more
@@ -1011,6 +1193,18 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
     if doc["diagnostics"]:
         doc["placements"], doc["sockets"] = [], []
     return doc
+
+
+def _murals(b: Builder, doc: dict) -> None:
+    from tools.house_lab import murals
+    pieces, rows, wrong = murals.lay(doc)
+    for piece in pieces:
+        b.add(piece["key"], piece["part"], "box", "art", "art", piece["source"], piece["centre"], piece["size"], piece["yaw"],
+              storey=piece["storey"], material=piece["material"])
+        b.placements[-1]["colour"] = piece["colour"]
+    doc["murals"] = rows
+    doc["diagnostics"] = wrong
+    doc["placements"] = sorted(b.placements, key=lambda p: p["key"])
 
 
 def _floor_strip(b: Builder) -> None:

@@ -4,6 +4,7 @@ extends RefCounted
 const DEBUG_COLOURS: Dictionary[String, String] = {
 	"exterior": "e3d3a8", "interior": "6f9ccc", "frame": "5a3d2b", "solid": "8c8c8c", "cutaway": "b0482e",
 	"detail": "f0c020", "clear": "30e0e0", "reserve": "e040c0", "leaf": "2f8f3f", "furnishing": "c07830",
+	"art": "b8a070",
 }
 const CLEAN_COLOURS: Dictionary[String, String] = {
 	"plaster": "e8dfcc", "rubble": "9a948a", "timber": "4a3526", "plank": "6a4a30", "glass": "3a4a58", "boards": "8a6a48",
@@ -111,7 +112,8 @@ static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 			continue
 		var node := MeshInstance3D.new()
 		node.mesh = shape(str(p["shape"]), vec(p["size"]), float(p.get("apex", 0.5)))
-		node.material_override = material(role, str(p.get("material", "")), clean, tint)
+		var painted: String = str(p.get("colour", ""))
+		node.material_override = MaterialLibrary.standard(Color(painted)) if painted != "" else material(role, str(p.get("material", "")), clean, tint)
 		node.rotation = Vector3(deg_to_rad(float(p["pitch"])), deg_to_rad(float(p["yaw"])), deg_to_rad(float(p.get("roll", 0.0))))
 		node.position = vec(p["origin"])
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if role in SEE_THROUGH else GeometryInstance3D.SHADOW_CASTING_SETTING_ON

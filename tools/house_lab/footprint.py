@@ -238,7 +238,7 @@ def _wall_kind(spec: Shared | None) -> str:
 
 
 def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening], family: str = P.DEFAULT_FAMILY,
-           rock: bool = False) -> tuple[list[Line], list[Diagnostic]]:
+           rock: bool = False, colonnaded: frozenset[str] = frozenset()) -> tuple[list[Line], list[Diagnostic]]:
     wrong = overlaps(rooms)
     if wrong:
         return [], wrong
@@ -246,7 +246,7 @@ def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening
     lines: list[Line] = []
     storeys = sorted({r.storey for r in rooms})
     specs = {tuple(sorted((s.a, s.b))): s for s in shared_specs}
-    vertices = vertices_of(rooms, family)
+    vertices = vertices_of(rooms, family, colonnaded)
     tables = {storey: {at: v for (s, at), v in vertices.items() if s == storey} for storey in storeys}
     for storey in storeys:
         level = [r for r in rooms if r.storey == storey]
@@ -325,7 +325,8 @@ def _post_box(kind: str, at, quads: tuple, walls: dict[str, bool]):
     return None
 
 
-def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
+def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY,
+                colonnaded: frozenset[str] = frozenset()) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
     out = {}
     for storey in sorted({r.storey for r in rooms}):
         level = [r for r in rooms if r.storey == storey]
@@ -342,6 +343,8 @@ def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY) -> dict[tuple
             chosen = {r.columns for r in found if r is not None}
             if part == P.COLUMNS["square"] and len(chosen) == 1 and "" not in chosen:
                 part = P.COLUMNS[chosen.pop()]
+            if kind == "cross" and all(r is not None and r.hall in colonnaded for r in found):
+                part = None
             box = _post_box(kind, at, quads, walls) if part is not None else None
             legs = _legs(at, quads) if kind == "inside" else ()
             out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs, part if box is not None else None)
