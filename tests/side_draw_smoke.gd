@@ -22,8 +22,24 @@ class StreamingDraw extends SideDraw:
 
 var failed: bool = false
 
+func check_families() -> void:
+	var table: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/props/side_families.json"))
+	check(table is Dictionary and (table as Dictionary).has("families"), "data/props/side_families.json reads")
+	if not table is Dictionary:
+		return
+	var families: Dictionary = (table as Dictionary)["families"]
+	check((families["fence"]["models"] as Array).size() > 2, "the fence family has models to choose from")
+	for mesh_name: String in families:
+		var models: Array = families[mesh_name]["models"]
+		if models.size() < 2:
+			continue
+		for at: int in range(models.size()):
+			check(SideDraw.model_of(SideDraw.drawn_of(mesh_name, at)) == str(models[at]),
+				"a %s piece of variant %d draws the table's model %d, the one the bake chose" % [mesh_name, at, at])
+
 func run() -> void:
 	check_near_lookup()
+	check_families()
 	var pieces := SidePieces.new()
 	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
 	if not FileAccess.file_exists(path):
@@ -34,11 +50,6 @@ func run() -> void:
 		end_test(1)
 		return
 	check(pieces.count > 0 and pieces.tiles.size() > 0, "it holds pieces by tile")
-	for mesh_name: String in ["fence", "thicket", "rock"]:
-		var models: Array = SideDraw.models_of(mesh_name)
-		for at: int in range(models.size()):
-			check(SideDraw.model_of(SideDraw.drawn_of(mesh_name, at)) == str(models[at]),
-				"a %s piece of variant %d draws its family's model %d, the one the bake chose" % [mesh_name, at, at])
 	check_kit_mesh("kit:look/timber/wall:box", {"path": "", "width": 1.0, "height": 1.0, "depth": 0.6, "mirror": false, "box": true, "look": "timber", "piece": "wall"})
 	for mesh_name: String in pieces.meshes:
 		if SideKitDraw.is_kit(mesh_name):

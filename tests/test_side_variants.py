@@ -53,6 +53,13 @@ class FenceRule(unittest.TestCase):
         _, why = sv.choose("fence", "fence", "1:north|2:south", 0.0, 0.0, False, places(people={"2": "elven"}))
         self.assertEqual(why, "people elven")
 
+    def test_an_edge_between_two_peoples_chooses_the_same_either_way_the_places_are_held(self):
+        people = {"1": "hobbit", "2": "orc"}
+        first = sv.choose("fence", "fence", "1:north|2:south", 0.0, 0.0, False, places(people=people))
+        again = sv.choose("fence", "fence", "1:north|2:south", 5.0, 9.0, False, places(people=dict(reversed(list(people.items())))))
+        self.assertEqual(first, again)
+        self.assertEqual(first[1], "people hobbit")
+
     def test_a_field_fence_with_no_people_follows_its_kind(self):
         _, why = sv.choose("fence", "field_fence", "1:north|", 0.0, 0.0, False, places())
         self.assertEqual(why, "kind field_fence")

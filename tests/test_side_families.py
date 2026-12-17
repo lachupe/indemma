@@ -30,10 +30,6 @@ class OneTable(unittest.TestCase):
                 found = [m.group(0).strip() for m in OLD_LISTS.finditer(handle.read())]
             self.assertEqual(found, [], "%s keeps a list of its own; read data/props/side_families.json" % path)
 
-    def test_the_game_reads_the_table(self):
-        with open(os.path.join(ROOT, READERS[0]), encoding="utf-8") as handle:
-            self.assertIn("res://data/props/side_families.json", handle.read())
-
     def test_every_drawn_mesh_has_a_family(self):
         families = side_variants.families()
         self.assertEqual([m for m in sp.MESHES if not m.startswith("kit:") and m not in families], [])
