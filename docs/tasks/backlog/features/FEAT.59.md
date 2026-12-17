@@ -1,7 +1,7 @@
 ---
 id: "FEAT.59"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.59"
@@ -106,3 +106,7 @@ Next action: the user's look; then FEAT.59 done.
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: a3ed7c9ad (2026-10-21) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Closed (2026-12-17)
+
+Acceptance met in landed code: no menu bar, corner EdgeMenu (src/runtime/hud/edge_menu.gd), tabbed SettingsWindow (src/runtime/hud/settings_window.gd), tests/menu_smoke.gd and tests/settings_window_smoke.gd exist; stage note: landed on main a3ed7c9ad (2026-10-21), nothing reopened it. No broken verdict from the user.
