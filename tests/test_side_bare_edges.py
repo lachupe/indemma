@@ -11,26 +11,26 @@ import struct
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RECORD = 21
 
 
 def bare_edges(raw):
     """The keys of the listed edges with no piece and none of the header's land, city, interface or held lists, from the file's bytes."""
-    if raw[:1] == b"Z":
-        from compression import zstd
-        raw = zstd.decompress(raw[1:])
-    size = struct.unpack_from("<I", raw, 4)[0]
-    header = json.loads(raw[8:8 + size])
-    body = raw[8 + size:]
-    held = {struct.unpack_from("<I", body, at * RECORD + 17)[0] for at in range(header.get("count", len(body) // RECORD))}
+    sys.path.insert(0, ROOT)
+    from bake.side_pieces import side_pieces_file
+    header, rec = side_pieces_file.of_bytes(raw)
+    held = set(rec["edge"].tolist())
     kept = set(header.get("land") or ()) | set(header.get("city") or ()) | set(header.get("interface") or ()) | set(header.get("held") or ())
     return [key for i, key in enumerate(header["edges"]) if i not in held and key not in kept]
 
 
 def packed(header, edges_of_pieces):
-    head = json.dumps(header).encode()
-    body = b"".join(bytes(17) + struct.pack("<I", e) for e in edges_of_pieces)
-    return b"SP01" + struct.pack("<I", len(head)) + head + body
+    import numpy as np
+    sys.path.insert(0, ROOT)
+    from bake.side_pieces import side_pieces_file
+    head = json.dumps(dict(header, schema=side_pieces_file.SCHEMA, count=len(edges_of_pieces))).encode()
+    rec = np.zeros(len(edges_of_pieces), side_pieces_file.RECORD)
+    rec["edge"] = edges_of_pieces
+    return b"SIDP" + struct.pack("<I", len(head)) + head + rec.tobytes()
 
 
 class Rule(unittest.TestCase):
