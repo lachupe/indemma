@@ -26,6 +26,7 @@ Room artwork sits under the minimap. The gear holds the room mode setting.
 ## Side tiles baked as chunks
 
 [ADR 0415](../adr/0415-side-tiles-become-baked-chunks-a-python-step-decides-model-free-rows-p.md) (FEAT.655): bake step 8c decides the side tiles' model-free rows per 64-unit tile from the tile pieces 7s puts in the store, again only where a tile's stamp moved; 8ce writes `side_chunks.bin` with an index for single-tile reads. The game fills ready buffers with the models' facts and masks rows by knowledge.
+[ADR 0428](../adr/0428-rooms-become-baked-chunks-every-room-s-static-parts-made-once-kept-in.md) (FEAT.664): rooms follow the side tiles: static parts as rows per room in the bake, made once at Loading and kept in RAM, a ring handed to the renderer; the live layer (doors, fills, lights, labels, fade twins, figures) stays nodes; knowledge masks or re-produces on a worker, never on the main thread.
 
 ## Streaming during play
 

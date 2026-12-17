@@ -1,0 +1,104 @@
+---
+id: "FEAT.664"
+kind: "feature"
+status: "open"
+priority: "P1"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+---
+
+# FEAT.664 — Rooms as baked chunks: every room's static parts made once (bake or Loading), kept in RAM, a ring handed to the renderer; nothing about rooms built on the main thread in play
+## Goal and scope
+
+Request (the user, 2026-12-17, in order): "I'd say we build all rooms and keep them, fully ... We start in the room where
+the user logs in and keep drawing. But preferably the user waits until we are fully ready ... Instances up to 400 rooms
+are one mesh. World zones are one mesh. I mean as long as it fits" / "keep them in memory, but swap in for rendering in
+advance" / "Implement it in the simpliest way, but without breaking any bake rules - per-edit should be possible and
+cheap! change detection, no unnecessary fan out etc" / "Laptop has 32Gb, throw in more preloads" (video memory limit
+ignored for now). After a laptop run the same night: "Basically it was lagging a lot, still. Took some 10-20 seconds
+untol every detail loaded. Froze quite a bit" / "I feel like we talk about this and talk about this, then implement
+something litte and it never fully works" / on rooms as chunks: "Well, yes? Can we do it?".
+Outcome: FEAT.655 did this for the side tiles; this ticket does it for the rooms. Every room's drawn static parts are
+made once (the bake for what needs no model, the Loading step for the rest, on workers or in small slices), kept in RAM
+for the session, and only a ring round and ahead of the player is handed to the renderer. A thin live layer stays nodes
+for the window (door leaves and way covers, way fills, lamps and mouth lights, exit labels and arrows, fade twins,
+figures, particles, item state), built from ready parts. During play neither walking nor a relocation builds anything
+about rooms on the main thread, and the view opens complete at start and after a relocation.
+Exclusions: cover and grass clutter, the map filler, ring-0 land, water reaches and the instance surround stay streamed
+round the focus (outside rooms; Fable's design section 5); models' far levels (PERF.138, PERF.128); shared materials
+(PERF.143) and the zone map (PERF.142) stay their own tickets.
+Folds in: PERF.139 (prop prefabs) as slice 4, PERF.140 (ladder scopes) as slice 3's first measurement, PERF.141
+(relocation holds for the arrival ring) as slice 5. PERF.137 (side tiles before the view shows) is done by FEAT.655's ring
+and fill. Those records live on `records/runtime-built-1217`; mark them when that branch lands.
+Depends on: FEAT.655 (side tiles as chunks: the ring, the fill pattern, ADR 0415).
+Constraints: ADR 0428 (this ticket's design, extends ADR 0415 to rooms); ADR 0328 (Python transformers, pieces in the
+store, binary exporters at the end; the 8t Godot shards stay a migrating step); ADR 0239 (an edit builds only what it
+reaches); ADR 0140 (workers do not bake); ADR 0404 item 6 (Play opens when the start room is final); the architecture
+split (the bake never references `src/runtime`). Probe conditions (`<storage>/world-chunks-1217/notes.md`): never merge
+unique meshes (the ground and palette shaders read `MODEL_MATRIX`), chunks about 1 MB at most, uploads charged by bytes
+and time, storey from the room, per-piece visibility ranges kept.
+
+Fact and owner: new: `room_chunks.ready` (the RAM level of room tiles and the meshes made from them), owner `RoomFill`
+(`src/runtime/rooms/room_fill.gd`); the rows stay 8t's (`room_tiles.bin`).
+
+## Acceptance
+
+- No room build on the main thread in play: on the perf tour (halls from room 1, relocation to Bree 117089 and 20 steps,
+  relocation to forest 6321 and 12 steps) the main-thread own time of `room.ground`, `room.attach`, `room.dressing`,
+  `room.sides`, `room.tail`, `room.shell`, `props.*`, `fill.ladder` and `fill.ahead` after Play is 0 ms for rooms the bake
+  holds (today 9-10 s in the forest leg alone).
+- The relocation view opens complete: on arrival at 117089 and 6321 the first shown frame holds every room of the
+  arrival ring at its final rung, with no stand-in, no missing side tile and no pending room.
+- Worst frame while walking Bree 117089, the forest 6321 and over a relocation: no frame over 33 ms on the test machine
+  (Full, warm) names a room family; numbers before and after are in the ticket.
+- Handing a chunk to the renderer costs under 2 ms on the main thread (p90 and worst reported), charged by bytes and time.
+- Pictures at 117089, 6321 and a cave or indoor place (Kizdin's halls, room 1), off screen, same camera: they differ from
+  main by no more than the run-to-run noise floor of the same build, measured in the same session.
+- A one-room edit on a scratch copy of the piece store re-computes only that room's rows and re-packs only its tiles;
+  an unchanged replay computes and writes nothing.
+- A discovery (a room seen, a secret found) rebuilds nothing on the main thread: a piece whose ask changed is masked, or
+  its room's rows are produced again on a worker and swapped in.
+- RAM: the whole world's room chunks held after Loading is reported (laptop 32 GB; the probe's estimate 0.7-2.5 GB);
+  Loading time before and after reported.
+- No second path: each slice deletes the node builder of what it moved (MapRoomView pieces, ladder rungs, reach preload,
+  frame cache entries for moved families).
+
+## Validation
+
+- Python: 8t's producer and packer tests for every new family (stamps, a one-room edit, an unchanged replay).
+- Godot: `room_fill_smoke` (every room tile in RAM, floors made, rows used without a decode on the main thread), the
+  existing room smokes moved to the ready data.
+- Visual: Capture rooms: 117089 6321 1.
+- Measurement: the perf tour's owners table per leg (main thread), upload ms a chunk, relocation ring, Loading time, RAM.
+
+## Decisions and evidence
+
+- 2026-12-17 (the worker): inventory of what a room's build makes, which parts read knowledge or models, and where each
+  goes: `<storage>/room-chunks-1217/notes.md`. Room tiles today: 3,098 tiles, 29,878 rooms, 121 MB raw (27 MB packed),
+  23,436 rooms with knowledge asks; decoded on the main thread through a 16-tile LRU.
+- Slices, each ending gated and landable, each deleting the path it replaces:
+  1. RAM level: `RoomFill` reads every room tile at Loading on workers, nearest the login room first, keeps it; every
+     baked floor's mesh is made at Loading and kept; `RoomAttach.ground` takes the ready mesh. The 16-tile LRU and the
+     main-thread unpack for room tiles are deleted. No bake.
+  2. Dressing (trees, bushes, plants, rocks): ready MultiMesh buffers per room and tree kit made at Loading, kept; the
+     dressing job reads them. No bake.
+  3. Shells (sides, boundaries, kit walls, tail, static way pieces, roofs, ceilings): first PERF.140's scopes, then
+     model-free rows per room in the bake (a Python step over the piece store or 8t's shards, per-room stamps, packed per
+     tile), ready buffers at Loading, knowledge as per-piece asks. Bake needed.
+  4. Props: prefabs per kind, look and variety (PERF.139) made at Loading; instance rows per room from 8t's props plan.
+  5. The ring: static families handed to the renderer per chunk (RenderingServer, as FEAT.655's SideDraw), room views
+     shrink to the live layer, the relocation hold waits for the ring (PERF.141); ladder rungs, reach preload and frame
+     cache paths for moved families deleted.
+- Shader kinds: PERF.126 part 2 (`static func warm_drawn()`) has not landed on this branch's base; the kinds of each slice
+  are recorded here as they are added. Slice 1 adds none (floors keep their materials).
+
+## Handoff / resume
+
+Updated: 2026-12-17 Europe (session 1)
+Commit: see branch feat/room-chunks-1217
+Implemented: inventory, ticket, ADR 0428.
+Validation: none yet.
+Next action: slice 1.
+Blockers / unverified: none.
