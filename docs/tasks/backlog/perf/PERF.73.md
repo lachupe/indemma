@@ -1,7 +1,7 @@
 ---
 id: "PERF.73"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "perf"
 renamed_from: []
@@ -41,3 +41,7 @@ Implemented: nothing (filed from the audit)
 Validation: none
 Next action: build as one ticket in its own session
 Blockers / unverified: the audit read code only; estimates are not measures
+
+## Closed (2026-12-17)
+
+Superseded by the rip-out in commit 243fc10f1b ("Rip out, cut 10 ... the game's live relayout (GroundDiff, FrameDiff, OverlayRelayout, take_relayout/adopt_layout) deleted"). src/runtime/app/overlay_document.gd holds no relayout thread or wait any more, and src/runtime has no relayout in the app folder. The problem this ticket names no longer exists.

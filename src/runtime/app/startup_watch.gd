@@ -87,12 +87,23 @@ static func load_result(catalogue: MapCatalogue, overlay: MapOverlay, map_path: 
 	return {"catalogue": catalogue, "overlay": overlay, "map_path": map_path, "overlay_path": overlay_path,
 		"surface": surface, "ground": ground, "land_pictures": land_pictures, "landmarks": LandmarkRegistry.read()}
 
+static func warm_groups(method: String) -> PackedStringArray:
+	if method != "forward_plus":
+		return []
+	var groups: PackedStringArray = FeatureGroups.scope_groups(GraphicsSettings.warm_scope())
+	for group: String in FeatureGroups.groups_of(GraphicsSettings.live_lighting()):
+		if not group in groups:
+			groups.append(group)
+	return groups
+
 func begin_warmup() -> void:
 	if warmup.get_parent() == null:
 		warmup.materials_provider = WarmMaterials.of
 		ports.ui.add_node(warmup)
 	warmup.adopt_device()
 	warmup.raise_chunk()
+	warmup.feature_groups = warm_groups(RenderingServer.get_current_rendering_method())
+	warmup.features_compiled = ports.ui.lighting.feature_warm.see
 	warmup.begin()
 	startup.graphics_extra = warmup.graphics_extra()
 

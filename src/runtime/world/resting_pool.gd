@@ -142,7 +142,7 @@ func stamp(revision: int) -> void:
 
 func resting_stamp() -> Array:
 	return [window.catalogue.get_instance_id(), window.overlay.get_instance_id() if window.overlay != null else 0, window.catalogue.layout.version, window.origin,
-		DiscoveryPolicy.of(window.catalogue).enabled]
+		DiscoveryPolicy.of(window.catalogue).enabled, GraphicsSettings.room_build()]
 
 func retire_resting(ids: Array[String]) -> void:
 	for id: String in ids:

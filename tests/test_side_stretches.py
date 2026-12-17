@@ -348,5 +348,48 @@ class ThinRooms(unittest.TestCase):
         self.assertEqual(got, {e2["key"]: [(0.0, 0.3, e1["key"])]})       # the built side owns the stretch they share, the course the rest
 
 
+class Module:
+    """A structural module (role kit_wall) as side_kits lays it: place, yaw, half length along, foot and height."""
+    def __init__(self, x, y, yaw=0.0, ar=2.0, z=0.0, h=4.15, role="kit_wall"):
+        self.x, self.y, self.yaw, self.ar, self.z, self.h, self.role = x, y, yaw, ar, z, h, role
+
+
+class OneModuleASlot(unittest.TestCase):
+    """T10's slot rule (FIX.793 C2): one structural module a slot of a line, of any key or face; the other face is a lining, never a module."""
+    E = {"key": "1:east|2:west", "a": "1", "dir_a": "east", "b": "2", "dir_b": "west"}
+    F = {"key": "3:east|", "a": "3", "dir_a": "east"}
+
+    def doubles(self, pieces, together=lambda a, b: True):
+        return st.slot_doubles({e["key"]: e for e in (self.E, self.F)}, pieces, together)
+
+    def test_two_faces_back_to_back_in_one_slot_fail(self):
+        import math
+        pieces = {self.E["key"]: [Module(0.0, 0.0, 0.0), Module(0.0, 0.0, math.pi)]}
+        self.assertIn(self.E["key"], self.doubles(pieces))
+
+    def test_one_module_and_its_lining_pass(self):
+        import math
+        pieces = {self.E["key"]: [Module(0.0, 0.0, 0.0), Module(0.0, 0.0, math.pi, role="kit_lining")]}
+        self.assertEqual(self.doubles(pieces), {})
+
+    def test_modules_end_to_end_along_a_line_pass(self):
+        pieces = {self.E["key"]: [Module(x, 0.0, ar=2.04) for x in (2.0, 6.0, 10.0, 14.0)]}
+        self.assertEqual(self.doubles(pieces), {})
+
+    def test_a_lifted_tier_over_the_lower_course_passes(self):
+        pieces = {self.E["key"]: [Module(0.0, 0.0, h=4.0), Module(0.0, 1.0, z=3.65, h=4.5)]}
+        self.assertEqual(self.doubles(pieces), {})
+
+    def test_perpendicular_modules_at_a_corner_pass(self):
+        import math
+        pieces = {self.E["key"]: [Module(0.0, 0.0, 0.0)], self.F["key"]: [Module(0.0, 0.0, math.pi / 2.0)]}
+        self.assertEqual(self.doubles(pieces), {})
+
+    def test_two_keys_drawn_together_in_one_slot_fail_and_keys_drawn_apart_pass(self):
+        pieces = {self.E["key"]: [Module(0.0, 0.0)], self.F["key"]: [Module(0.2, 0.1)]}
+        self.assertEqual(set(self.doubles(pieces)), {self.E["key"], self.F["key"]})
+        self.assertEqual(self.doubles(pieces, together=lambda a, b: False), {})
+
+
 if __name__ == "__main__":
     unittest.main()

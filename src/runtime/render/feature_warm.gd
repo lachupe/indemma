@@ -1,0 +1,93 @@
+class_name FeatureWarm
+extends Node
+
+signal through(groups: PackedStringArray)
+
+const VIEW_SIZE := Vector2i(64, 64)
+const MARK_AFTER_FRAMES: int = 2
+
+var seen: Dictionary[String, bool] = {}
+
+var _view: SubViewport = null
+var _groups: PackedStringArray = []
+var _wait := CompileWait.new()
+var _frames: int = 0
+var _started_ms: int = 0
+var _asked_since: int = 0
+
+
+func unseen(groups: PackedStringArray) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for group: String in groups:
+		if not seen.get(group, false):
+			found.append(group)
+	return found
+
+
+func see(groups: PackedStringArray) -> void:
+	for group: String in groups:
+		seen[group] = true
+
+
+func running() -> bool:
+	return _view != null
+
+
+func groups() -> PackedStringArray:
+	return _groups if running() else PackedStringArray()
+
+
+func elapsed_ms() -> int:
+	return Time.get_ticks_msec() - _started_ms if running() else 0
+
+
+func begin(groups: PackedStringArray, base: Environment) -> void:
+	if running():
+		return
+	_groups = groups
+	_frames = 0
+	_started_ms = Time.get_ticks_msec()
+	_asked_since = CompileWait.pipelines_asked()
+	_view = SubViewport.new()
+	_view.name = "FeatureWarmView"
+	_view.size = VIEW_SIZE
+	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_view)
+	var eye := Camera3D.new()
+	eye.cull_mask = 0
+	eye.environment = FeatureGroups.with_groups(base, groups)
+	_view.add_child(eye)
+	eye.current = true
+	set_process(true)
+
+
+func _ready() -> void:
+	set_process(running())
+
+
+func _exit_tree() -> void:
+	_wait.finish()
+
+
+func _process(_delta: float) -> void:
+	FrameBudget.begin(&"render.feature_warm")
+	process_frame_work()
+	FrameBudget.end(&"render.feature_warm")
+
+
+func process_frame_work() -> void:
+	if not running():
+		set_process(false)
+		return
+	_frames += 1
+	if _frames == MARK_AFTER_FRAMES:
+		_wait.begin(_started_ms, _asked_since, Time.get_ticks_msec(), true, false, false)
+		return
+	if _frames < MARK_AFTER_FRAMES or not _wait.through():
+		return
+	see(_groups)
+	_view.queue_free()
+	_view = null
+	set_process(false)
+	print("FeatureWarm: %s compiled in %d ms." % [FeatureGroups.words(_groups), Time.get_ticks_msec() - _started_ms])
+	through.emit(_groups)
