@@ -7192,6 +7192,30 @@
    "state": "settled"
   },
   {
+   "id": "frame.shell_rock",
+   "sees": "which rock round a frame the cave shell draws is the shell's own (its mesh stands there) and which the runtime surround draws: one plane a storey the frame has rooms on, by that storey's rooms alone: a point is the shell's where it is nearer a shell room of the storey than any other room of the storey, less the outside cell of a way out on that storey; a room on another storey never owns nor cuts it, and a storey with no shell room owns none (FIX.974: Moria's rock past a cave owned or cut by a room a storey over or under, a hole or a doubled wall)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/frame_land.py:shell_plane",
+   "record": "data/world/frame_land.bin#shells (one plane a storey)",
+   "readers": [
+    "bake/side_pieces/shell_rock.py:shell_rock",
+    "bake/cave_shell/rooms.py:surround_gives_way",
+    "bake/tools/cave_owner_census.py",
+    "src/shared/map/frame_land_file.gd:shell_plane",
+    "src/runtime/world/instance_surround.gd",
+    "src/runtime/world/surround_field.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_frame_land.py",
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/rules_build_smoke.gd check_shell_surrounds (the surround draws no face on any storey's shell plane rock)",
+   "ticket": "FIX.974",
+   "state": "settled"
+  },
+  {
    "id": "window.storeys",
    "sees": "which storeys of an instance the window draws with the body in a room, and which storey it is kept under: its own, down to its town's under a wall walk (FIX.71), and up to the banks' storey from a room of open water a storey under them (the river under Tharbad's bridges: the town over both banks drawn, the distant map and the lids the banks' level, the frame's land not cut under the banks; FIX.908 R6)",
    "stage": "game runtime",

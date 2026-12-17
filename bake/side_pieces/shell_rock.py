@@ -8,9 +8,10 @@ TAKEN = 0.05
 
 
 def shell_rock(rects, shell, order, px, py):
-    """The points of a frame the cave shell's rock owns: nearer a room of `shell` than any other of `order` (nearer()), over every storey.
-    The one rule for the surround's plane (shell_plane()) and the land's kind SHELL (make(), which leaves a room's own points and the strip
-    past a way out to the land, as shell_plane() leaves it to the surround's way out)."""
+    """The points of a frame the cave shell's rock owns: nearer a room of `shell` than any other of `order` (nearer()), over the rooms given.
+    The one rule for the surround's plane (shell_plane(), a storey's rooms a plane: FIX.974) and the land's kind SHELL (make(), every
+    storey's rooms, which leaves a room's own points and the strip past a way out to the land, as shell_plane() leaves it to the
+    surround's way out)."""
     return nearer(rects, shell, [rid for rid in order if rid not in shell], px, py)
 
 

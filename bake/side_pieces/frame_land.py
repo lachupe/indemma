@@ -14,12 +14,13 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  halls) has no land. A room of water a body runs through is footing whatever its sky (water_members(), R1: the sky is the
                  lid over the water, a water gate's arch, never whether it runs), and a room under a body's water (UNDERWATER) is its bed,
                  never footing (under_water(), R2: the surface owns the column)
-  shell          in a frame the cave shell draws, a point nearer a room of the shell than any other room (over every storey) is the shell's
-                 rock (shell_rock()), so the surround draws none there (FIX.652, option C: the bake decides once per point who owns the
-                 rock): every frame of the shell's waves, land or none, gets that plane, a bit a point, in the header's `shells` (shell_plane():
-                 the rooms' window, SHELL_REACH cells past it where kept rooms share the frame), the runtime surround's one answer
-                 (FrameLandFile.shell_plane()). In a land the same points, less a room's own and the strip past a mouth (the land's, FIX.640),
-                 are the kind SHELL: no land there either.
+  shell          in a frame the cave shell draws, on each storey, a point nearer a room of the shell than any other room of that storey is
+                 the shell's rock on that storey (shell_rock()), so the surround of that storey draws none there (FIX.652, option C: the bake
+                 decides once per point who owns the rock; FIX.974: a storey's rooms alone, never a kept room of another storey): every
+                 frame of the shell's waves, land or none, gets a plane per storey it has rooms on, a bit a point, in the header's `shells`
+                 (shell_plane(): the rooms' window, SHELL_REACH cells past it where kept rooms share the frame), the runtime surround's one
+                 answer (FrameLandFile.shell_plane(frame, storey)). In a land, the points nearer a shell room than any room of every
+                 storey, less a room's own and the strip past a mouth (the land's, FIX.640), are the kind SHELL: no land there either.
   ways out       a frame's ways out (frame_ways_out(), the fact frame.way_out): the outside cell past each level way into a room the frame
                  does not hold is open ground, never the shell's rock, written for every frame in the header's `ways_out`: the game's
                  surround lays the way's ground there (FrameLandFile.ways_out(), InstanceSurround.way_tiles()) and the cave shell opens
@@ -56,8 +57,9 @@ frame_land.bin (the bake's world pack; the client's src/runtime/world/frame_land
   header {"schema", "what", "per", "level_height", "face_drop", "bed", "kinds", "families", "record", "shell_reach",
           "frames": {frame id: {"west", "north", "wide", "deep", "offset", "count", "base", "storeys": [lowest, highest], "shell" (true in a
                                 frame the cave shell draws), "bodies": [{"id", "level", "storey", "kind", "kind_by", "rooms", "opens"}]}},
-          "shells": {frame id: {"west", "north", "wide", "deep", "offset", "count"}}}: every shell frame, the shell's rock (shell_rock()) as
-          bits (numpy packbits, the first point the high bit) from `offset`, `count` points
+          "shells": {frame id: {"west", "north", "wide", "deep", "count", "storeys": {storey: offset}}}}: every shell frame, the shell's
+          rock (shell_plane(), shell_rock() by the storey's rooms) for each storey the frame has rooms on, as bits (numpy packbits, the
+          first point the high bit) from the storey's offset, `count` points a storey (schema 5, FIX.974; a reader refuses another schema)
   a frame's points: wide * PER columns by deep * PER rows, row 0 the north (the same points as side_pieces.Ground and side_frames.flat_ground():
   point (j, i) at the lattice's x = west + (i + 0.5) / PER, y = north + 1 - (j + 0.5) / PER, a cell c spanning [c, c + 1)), planes one after
   another from `offset` (bytes into the points): height i16 (hundredths of a unit, the frame's own units: storey * LEVEL_HEIGHT + floor), kind
@@ -91,7 +93,7 @@ from bake.water.water_verdict import is_deck_room
 from bake.water.shape_over import SHAPE_OVER
 
 WATER_RULES = 1
-SCHEMA = 4
+SCHEMA = 5
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 PER = grid.FINE
 SPREAD = 2 * PER
@@ -141,11 +143,11 @@ class Land:
 
 
 class ShellPlane:
-    """A shell frame's shell rock (shell_plane()): `plane` bool (deep * PER, wide * PER), row 0 the north, on the
-    land's lattice (point_axes())."""
+    """A shell frame's shell rock (shell_plane()), one plane a storey the frame has rooms on: `planes` {storey: bool (deep * PER,
+    wide * PER)}, row 0 the north, on the land's lattice (point_axes()), one window for every storey."""
 
-    def __init__(self, west, north, wide, deep, plane):
-        self.west, self.north, self.wide, self.deep, self.plane = west, north, wide, deep, plane
+    def __init__(self, west, north, wide, deep, planes):
+        self.west, self.north, self.wide, self.deep, self.planes = west, north, wide, deep, planes
 
 
 def row_field(row, name, default=""):
@@ -572,10 +574,13 @@ def inside_rock(rows, order, source):
 
 
 def shell_plane(rows, shelled, ways=()):
-    """The ShellPlane of a frame the cave shell draws, None where no room of it is the shell's. Every room the shell's: the rooms' window and
-    nothing past it (past the plane all is open in a shell frame), a cell more where it has a way out; kept rooms beside: SHELL_REACH cells
-    past them, so the plane holds the whole surround. The outside cell of each of its ways out (`ways`, frame_ways_out()) is never the
-    shell's: the surround lays the way's ground there (InstanceSurround.way_tiles()), the shell's mouth opens onto it."""
+    """The ShellPlane of a frame the cave shell draws, None where no room of it is the shell's. One plane a storey the frame has rooms on,
+    by that storey's rooms alone (FIX.974): a point is the shell's rock where it is nearer a shell room of the storey than any other room of
+    the storey (shell_rock()), so a kept room of another storey never takes the shell's rock nor gives it; a storey with no shell room has
+    a plane with none. One window for every storey: every room the shell's, the rooms' window and nothing past it (past the plane all is
+    open in a shell frame), a cell more where it has a way out; kept rooms beside: SHELL_REACH cells past them, so the plane holds the whole
+    surround. The outside cell of each of its ways out (`ways`, frame_ways_out()) is never the shell's on the way's storey: the surround
+    lays the way's ground there (InstanceSurround.way_tiles()), the shell's mouth opens onto it."""
     order = sorted(rows, key=str)
     shell = [rid for rid in order if rid in (shelled or ())]
     if not shell:
@@ -584,7 +589,12 @@ def shell_plane(rows, shelled, ways=()):
     margin = SHELL_REACH if len(shell) < len(order) else (1 if ways else 0)
     west, north, wide, deep = window_of(rects.values(), margin)
     px, py = point_axes(west, north, wide, deep)
-    return ShellPlane(west, north, wide, deep, shell_rock(rects, shell, order, px, py) & ~outside(rects, ways, px, py))
+    planes = {}
+    for storey in sorted({int(rows[rid][4]) for rid in order}):
+        here = [rid for rid in order if int(rows[rid][4]) == storey]
+        mine = [rid for rid in shell if rid in here]
+        planes[storey] = shell_rock(rects, mine, here, px, py) & ~outside(rects, [w for w in ways if w[0] in here], px, py)
+    return ShellPlane(west, north, wide, deep, planes)
 
 
 def outside(rects, ways, px, py):
@@ -1090,10 +1100,14 @@ def encode(lands, shells=None, ways=None):
     planes = {}
     for fid in sorted(shells or {}):
         plane = shells[fid]
-        bits = np.packbits(plane.plane.astype(bool).ravel()).tobytes()
-        planes[fid] = {"west": plane.west, "north": plane.north, "wide": plane.wide, "deep": plane.deep, "offset": at, "count": int(plane.plane.size)}
-        blobs.append(bits)
-        at += len(bits)
+        storeys = {}
+        for storey in sorted(plane.planes):
+            bits = np.packbits(plane.planes[storey].astype(bool).ravel()).tobytes()
+            storeys[str(storey)] = at
+            blobs.append(bits)
+            at += len(bits)
+        planes[fid] = {"west": plane.west, "north": plane.north, "wide": plane.wide, "deep": plane.deep, "count": plane.wide * PER * plane.deep * PER,
+                       "storeys": storeys}
     head = json.dumps({"schema": SCHEMA, "what": "each local frame's own land and water (bake/side_pieces/frame_land.py, FEAT.231)", "per": PER,
                        "ways_out": {fid: [list(w) for w in found] for fid, found in sorted((ways or {}).items())},
                        "level_height": LEVEL_HEIGHT, "face_drop": FACE_DROP, "bed": BED, "kinds": list(KINDS), "families": list(fk.KINDS),
@@ -1114,6 +1128,8 @@ def encode(lands, shells=None, ways=None):
 def decode(data, shells=None):
     """(header, {frame id: Land}) of frame_land.bin's bytes; with `shells` (a dict), fills it with the header's shell planes {frame id: ShellPlane}."""
     head, body = frame_land_file.split(data)
+    if head.get("schema") != SCHEMA:
+        raise ValueError("frame_land.bin schema %s, this reader's %d: bake it again" % (head.get("schema"), SCHEMA))
     lands = {}
     for fid, f in head["frames"].items():
         count, at = int(f["count"]), int(f["offset"])
@@ -1126,9 +1142,10 @@ def decode(data, shells=None):
                           storey, bool(f.get("shell", False)))
     if shells is not None:
         for fid, f in (head.get("shells") or {}).items():
-            count, at = int(f["count"]), int(f["offset"])
-            bits = np.unpackbits(np.frombuffer(body, np.uint8, (count + 7) // 8, at))[:count]
-            shells[fid] = ShellPlane(f["west"], f["north"], f["wide"], f["deep"], bits.reshape((int(f["deep"]) * PER, int(f["wide"]) * PER)).astype(bool))
+            count, shape = int(f["count"]), (int(f["deep"]) * PER, int(f["wide"]) * PER)
+            shells[fid] = ShellPlane(f["west"], f["north"], f["wide"], f["deep"], {
+                int(storey): np.unpackbits(np.frombuffer(body, np.uint8, (count + 7) // 8, int(at)))[:count].reshape(shape).astype(bool)
+                for storey, at in f["storeys"].items()})
     return head, lands
 
 

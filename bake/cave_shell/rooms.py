@@ -628,13 +628,14 @@ def room_across(rooms, room, side, at):
     return None
 
 
-def surround_gives_way(rows, shell):
-    """`at` (cells, the row's own frame) -> whether the runtime surround draws no rock there. The surround's mesh draws no face with a corner on
-    the shell plane's rock (SurroundMesh, SurroundField.shell_at(); the plane is shell_rock.shell_rock(): points nearer a room the shell draws
-    than any other room), its faces SURROUND_FACE cells across: so it gives way where a corner of the face round `at` is the shell's, and only
-    the shell's own mesh can close it there. `shell`: the rooms the shell draws."""
+def surround_gives_way(rows, shell, storey):
+    """`at` (cells, the row's own frame) -> whether the runtime surround draws no rock there on `storey`. The surround's mesh draws no face
+    with a corner on the shell plane's rock of its storey (SurroundMesh, SurroundField.shell_at(); the plane is shell_rock.shell_rock() over
+    the storey's rooms: points nearer a room the shell draws than any other room of that storey, frame_land.shell_plane()), its faces
+    SURROUND_FACE cells across: so it gives way where a corner of the face round `at` is the shell's, and only the shell's own mesh can close
+    it there. `shell`: the rooms the shell draws; a room of another storey neither owns nor keeps the rock here."""
     import numpy as np
-    order = sorted(rows, key=str)
+    order = sorted((k for k in rows if int(rows[k][4]) == storey), key=str)
     mine = [k for k in order if k in shell]
     rects = {k: shell_rock.lattice_rect(rows[k]) for k in order}
     h = SURROUND_FACE / 2
@@ -671,7 +672,7 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
     ruined = frozenset(RUINED_KITS.values())
     drawn = {r.storey for r in rooms.values() if r.shell}
     shell = {k for k, r in rooms.items() if r.shell}
-    gives_way = surround_gives_way(rows, shell)
+    gives_ways = {}
     ways = ways_by_side(edges, rows)
     out = []
     for k, room in sorted(rooms.items()):
@@ -679,6 +680,9 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
             continue
         letters = rows[k][7] if len(rows[k]) > 7 else ""
         shafts = open_over(room.storey) if open_over else []
+        if room.storey not in gives_ways:
+            gives_ways[room.storey] = surround_gives_way(rows, shell, room.storey)
+        gives_way = gives_ways[room.storey]
         for i, side in enumerate(SIDES):
             if i >= len(letters) or letters[i] != KIT_LETTER or side in ways.get(k, ()):
                 continue
