@@ -23,6 +23,10 @@ Each transformer passes the runner a Step with the following fields.
                                          not read does not wake it (an `entry` of a layer section it never looks at).
     KINDS, RETIRED                       optional (WHOLE_MAP only): every live piece of these kinds that a computing run does not make again
                                          is removed (the step's own kinds, and the kinds it wrote once and writes no more).
+    PARTS                                optional: the reads indexes (INDEXES kinds) whose pieces list the parts of keyed tables each room
+                                         read (code_ran._parts_read()). With the code current and only parts moved, each with a reader there
+                                         and none read loose by the last runs (store loose()), the run is no whole one: the moved parts come
+                                         as (PART, name) changes, wakes() and compute() remake their readers only (moved_parts()).
 """
 from __future__ import annotations
 
@@ -38,6 +42,7 @@ from bake.shared.store import Store, store_path
 
 PER_CALL = "per call"
 WHOLE_MAP = "whole map"
+PART = "part"
 
 
 class Step(NamedTuple):
@@ -58,6 +63,7 @@ class Step(NamedTuple):
     RETIRED: tuple = ()
     field_outputs: tuple = ()
     input_fields: dict | None = None
+    PARTS: tuple = ()
 
 
 class Delta(NamedTuple):
@@ -76,9 +82,12 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
         state = tx.step(T.NAME)
         with code_ran.step(T.NAME) as run:
             kept = code_ran.Kept.of(tx, T.NAME, state["code"])
+            parts = moved_parts(T, tx, kept)
+            fresh = kept.fresh() or parts is not None
+            got.parts, got.whole = parts, not fresh
             calls = None
-            if kept.fresh() and (T.REACH != WHOLE_MAP or getattr(T, "SKIPPABLE", False)):
-                moved = read_changes(T, tx, state["seen"])
+            if fresh and (T.REACH != WHOLE_MAP or getattr(T, "SKIPPABLE", False)):
+                moved = read_changes(T, tx, state["seen"]) + [(PART, name) for name in parts or ()]
                 if not moved:
                     calls, why = set(), "none (step skip: no input piece changed, code key equal)"
                 elif getattr(T, "wakes", None):
@@ -91,7 +100,8 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
                 why = "every call (%s)" % (WHOLE_MAP if T.REACH == WHOLE_MAP else "code new" if kept.new else "code changed: %s" % kept.why if not kept.current else kept.why)
             else:
                 calls = set(calls)
-            produced = compute(T, calls, tx, got) if calls else {}
+            with code_ran.loose_parts() as loose:
+                produced = compute(T, calls, tx, got) if calls else {}
             before = dict(tx.puts)
             if isinstance(produced, Delta):
                 produced, old = produced
@@ -111,16 +121,33 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
                 tx.unmake(T.NAME, kind, key)
             changed = sum(tx.puts[k] - before[k] for k in ("changed", "removed"))
             for kind, select in (getattr(T, "INDEXES", None) or {}).items():
-                tx.refresh_index(kind, select, rebuild=not kept.fresh())
-            got.rebuild = not kept.fresh()
+                tx.refresh_index(kind, select, rebuild=not fresh)
+            got.rebuild = not fresh
+            held = tx.loose(T.NAME) if fresh else frozenset()
+            if getattr(T, "PARTS", ()) and held is not None:
+                tx.set_loose(T.NAME, held | loose)
             result = T.export(tx, got, say=say)
         tx.set_step(T.NAME, kept.settle(tx, run))
     rooms = got.room_count if got.room_count is not None else len(got.keys)
     counts = {"rooms": rooms, "woken": len(calls), "computed": len(produced), "changed": changed}
-    say("%s: %s" % (T.NAME, kept.line(max(0, rooms - len(calls)) if kept.fresh() else 0, len(calls) if not kept.fresh() else 0)))
+    say("%s: %s" % (T.NAME, kept.line(max(0, rooms - len(calls)) if fresh else 0, len(calls) if not fresh else 0)))
     say("%s: %d rooms in, %d calls %s, %d outputs computed, %d changed (%.1fs)" % (
         T.NAME, counts["rooms"], counts["woken"], why, counts["computed"], counts["changed"], time.time() - t0))
     return dict(counts, export=result)
+
+
+def moved_parts(T, tx, kept):
+    """The parts of keyed tables that moved since T's last run, when they alone moved, each has a reader in T.PARTS and none was read loose:
+    the change set of the run. None: the run is a whole one (or fresh)."""
+    indexes = getattr(T, "PARTS", ())
+    if not indexes or not kept.parts:
+        return None
+    loose = tx.loose(T.NAME)
+    if loose is None or not loose.isdisjoint(kept.parts):
+        return None
+    if any(not any(tx.readers(index, (part,)) for index in indexes) for part in kept.parts):
+        return None
+    return list(kept.parts)
 
 
 def affected(T, tx, kind, key, seen):

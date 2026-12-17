@@ -722,7 +722,9 @@ class Kept:
     key is the same: the code is the one that made its pieces. Data is never code: `data_current` says whether the tables are the same, and a
     step whose tables changed runs (fresh() is False) with its code still current. A step's pieces all name its one set, so a set that changed
     makes all of them redone; a run that redid only some pieces adds its files to the set it found current (settle()), so the set always
-    covers every piece. A fourth field lists the recorded data paths, so the next run checks their sums before deciding freshness."""
+    covers every piece. A fourth field lists the recorded data paths, so the next run checks their sums before deciding freshness. `parts`: with
+    the code current, the moved tables when each is a part of a keyed table (data_sums.parted()), else None; a step that keeps who read each
+    part redoes only its readers (bake/inputs/transform.py moved_parts())."""
 
     def __init__(self, tx, step_name, state, static="", data=None, join=True):
         self.step, self.static = step_name, static
@@ -739,7 +741,8 @@ class Kept:
         self.current = not self.new and bool(dynamic) and held == static and bool(self.recorded) and unchanged(self.recorded)
         self.tables = data_changed(held_data, self.data)
         self.data_current = not self.new and not self.tables and not any(name.endswith(UNKNOWN) for name in self.dynamic)
-        if self.fresh() and join:
+        self.parts = self.tables if self.current and self.tables and not self._whole_moved() else None
+        if (self.fresh() or self.parts) and join:
             saw_set(self.recorded)
             _handed({path_of(name): sha for name, sha in self.dynamic.items()})
         if self.new:
@@ -762,6 +765,10 @@ class Kept:
         """The Kept of store step `step_name` from its manifest row: its static code key and its data key (bake/shared/manifest.py)."""
         from bake.shared import manifest
         return cls(tx, step_name, state, manifest.static_code(step_name), manifest.step_data(step_name), join=join)
+
+    def _whole_moved(self):
+        from bake.shared.data_sums import parted
+        return any(name.endswith(UNKNOWN) for name in self.dynamic) or not all(parted(name) for name in self.tables)
 
     def fresh(self):
         """Whether the step's pieces were made by this code from these tables: its code current and its data the same."""
@@ -876,6 +883,35 @@ def _handed(data):
     for run in _handoff_receivers(module):
         _data_held(run, data)
     _import_data(data, module)
+    _parts_read(data)
+
+
+_LOOSE = []
+
+
+def _parts_read(data):
+    """The parts of keyed tables in `data` are read by the room whose reads are open (bake/room_rules/room_facts/reads.py), else by the
+    step as a whole: the loose reads of the compute that runs (loose_parts())."""
+    from bake.shared.data_sums import parted
+    names = [name for name in map(name_of, data) if parted(name)]
+    if not names:
+        return
+    reads = sys.modules.get("bake.room_rules.room_facts.reads")
+    if reads is not None and reads._STACK:
+        reads.touch_all(names)
+    elif _LOOSE:
+        _LOOSE[-1].update(names)
+
+
+@contextlib.contextmanager
+def loose_parts():
+    """The parts a step's compute reads with no room's reads open: they feed every room, so a move of one makes the step whole again."""
+    found = set()
+    _LOOSE.append(found)
+    try:
+        yield found
+    finally:
+        _LOOSE.pop()
 
 
 def _opened(event, args):

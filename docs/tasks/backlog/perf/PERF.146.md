@@ -99,22 +99,49 @@ all of `rooms`/`spaces`); registering it as a keyed table needs found_layer's vi
 room/space id) with its readers taking parts (a room's facts, a space's rooms), and its INPUTS entry moved to VIEWED. data/props/rules.json
 and the count bands (bake/shared/count_bands.py's table) plug in the same way: a TABLES row naming the key their rows sit under, their
 readers moved onto load(), their row declarations in bake/folders.json removed. Splitting files on disk is not needed.
+2026-12-17, second slice (worker, Opus): the per-room change set from what the last run recorded. A part read while a room is open
+(bake/room_rules/room_facts/reads.py `_STACK`) is touched on that room's reads like a room token (code_ran._handed -> _parts_read), so
+the step's reads index (rooms: room_fact_reads; edges: edge_reads and edge_fact) keeps which rooms read which part. A part read outside
+any room (world_of, prepare, a kit table) goes to code_ran.loose_parts(), around compute in bake/inputs/transform.py run(), and is kept
+in the store's meta as `loose:<step>` (store.loose()/set_loose(), dropped by forget()). code_ran.Kept.parts holds the moved tables when
+the code is current and every moved table is a part (no whole file, no UNKNOWN). transform.moved_parts() returns them only when the
+step declares indexes (Step.PARTS), the stored loose set exists and is disjoint from them, and every part has a reader in one of those
+indexes; then the run is partial: the moved parts join the change set as (PART, name) and the step's own wakes() turn them into rooms
+(transform_rooms.wakes, transform_edges.tokens_of / per_room.token_of; per_room.FACTS re-asks the facts that read them). Anything else
+is a whole run, as before. Steps 3 (edges) and 3r (rooms) declare PARTS. 3l (layout_rooms) does not: its solver lays out the whole
+map in one call (solve.lay_out), so a moved part it read is a whole run by construction; it reads only door_models through
+layout_py/map_buildings.py, and after the first slice it wakes only when those parts move. Caches checked: the readers use
+code_ran.memo and room_facts reads.memo, both of which give their recorded reads again on a hit; no lru_cache in a part reader.
+Proof (bake/tools/part_wakes_proof.py, no bake): it replays FIX.562 (6cc0c80734 against its parent) through the release record
+data/world/manifest.json and the store's reads indexes:
+
+    PROOF change set of data/props/imported_pieces.json at 6cc0c80734 (9 parts):
+      #*.entrance  #*.entrance.looks  #*.entrance.looks:white_tower
+      #entrance_stone_watchtower  #entrance_stone_watchtower.entrance  #entrance_stone_watchtower.entrance.looks
+      #ks2_tower_small_elven  #ks2_tower_small_elven.entrance  #ks2_tower_small_elven.entrance.looks
+    PROOF steps woken by the record data/world/manifest.json: 15 of 30
+      3 3l 3r 5 6e 6w 7 7k 7p 7s 8 8f 8g 8s 8t   whole: its record holds the whole file
+    PROOF 3 (edges): the store's reads hold no part (kept before PERF.146): rooms not known until one run records them
+    PROOF 3r (rooms): the store's reads hold no part (kept before PERF.146): rooms not known until one run records them
+
+The record and the store were written before this branch, so the replay shows today's 15 whole wakes; the same tool run after the
+next bake with this branch prints the parts each step recorded, the steps the change wakes, and the rooms 3 and 3r make again.
 
 ## Handoff / resume
 
-Updated: 2026-12-17 CET
+Updated: 2026-12-17 CET (WIP: the job outgrew one session; a fresh fixer continues)
 Commit: see the branch perf/146-piece-views
-Implemented: bake/shared/keyed_table.py and its plumbing (data_sums, reads, code_ran, step_folders, bake_inputs.VIEWED, needs); every
-Python bake reader of data/props/imported_pieces.json moved onto it; the file left out of five rows' declared data.
-Validation: tests/test_keyed_table.py (9 tests: a step holds until the field it read moves; a look added moves that look's pool alone; a
-nested field alone; row keys; plain dicts read alike; an open() elsewhere is a whole-file read; a missing file keyed by its absence; NEEDS
-BAKE leaves a viewed table to the records; ratchet). Ran: test_found_layer_sum, code_ran, runner_reads, reads_created, settle_reads,
-bake_needs, bake_input_reads, bake_inputs_contract, call_cache, overlay_check, entrance_fronts, building_size, model_pool, gems,
-curtain_walls, socket_bed, gate_not_towers, town_houses, data_not_code, gem_layout, gem_nodes, gem_fronts, bridge_one_owner,
-step_folders, transform_edges, store_reads, bake_import_contracts, step_code, code_sets: all pass but
-test_side_takers TestKitWall (assets/wallkits/*.glb not pulled in this worktree; not touched by the change).
-Next action: the coordinator's next bake with this branch: read steps 3/3r/5's done.json "data" for `#` parts and the wake reasons
-(expect 3l, 6e, props, 6w, 8s no longer woken by a catalogue edit); then the per-call record in the transformers and the Godot-side view
-(Decisions above); then time the FIX.562-sized replay.
-Blockers / unverified: no bake run (workers do not bake): which steps a real catalogue edit wakes is shown by parts and readers, not by a
-run; Godot steps 8f/8g/8t still key the whole file; per-room replay inside a woken step not done.
+Done: first slice (keyed table, Python readers, records of parts); review findings 1, 2 and both NITs; per-room partial runs in steps 3
+and 3r from recorded parts (bake/shared/code_ran.py, bake/shared/store.py, bake/inputs/transform.py, bake/rooms/transform_rooms.py,
+bake/edges/transform_edges.py, bake/edges/per_room.py); the FIX.562 proof tool.
+Validation: tests/test_part_wakes.py (11: room, loose and whole routing; moved_parts partial, loose, no loose kept, no reader, no PARTS;
+whole moves; edges and rooms tokens), tests/test_keyed_table.py; with code_ran, edges_per_room, piece_store, runner_reads,
+transform_edges, transform_rules, store_reads, bake_needs, room_transform_parity: 197 passed.
+Next action, in order: (1) step 5's per-room work and 8t: 8t (bake/room_tiles/produce.py proof()) keys every tile on
+data_state(manifest.step_data(STEP)); give each tile's key the parts it read, as the transformer does per room. Step 5's call caches
+already key on the parts each call read; its whole-map stages stay whole. (2) Godot 8f/8g/8t: drop imported_pieces.json from
+manifest.gd_data() reach and have src/shared/map/imported_pieces.gd hand the parts it read into the step's record (or have the Python
+runner pass the parts Godot reads); prove with a headless unit check through run.sh. (3) After the next bake with this branch, run
+`python3 -m bake.tools.part_wakes_proof` and put its rooms count here; then time the FIX.562-sized replay.
+Blockers / unverified: no bake (workers do not bake), so no step record or reads index holds parts yet; the woken room count for
+FIX.562 is unknown until one run. Godot steps 8f/8g/8t still key the whole file. 3l stays whole by design.
