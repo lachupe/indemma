@@ -68,3 +68,8 @@ game's data is unaffected; only the .mm2 differs. Each room's cells, both files:
 ## Question for the user
 
 - FIX.771 (MMapper asks to save after a plain load): the store map's .mm2 holds 12 rooms stacked on older rooms' cells; MMapper's load moves them (as the XML export Indemma reads already has them) and counts that as 12 changed rooms. (A, recommended) open the store map in MMapper once and save it as the new store map, so the .mm2 matches the export and the start check quits without asking; (B) change our MMapper fork so load-time repairs are not counted as a change (diverges from upstream; the file keeps the stacked rooms); (C) leave it: the prompt is upstream's way of telling the file was repaired.
+
+## User decision 2026-12-17
+
+Asked A (re-save the store map in MMapper once), B (our fork stops counting load-time repairs as changes) or C (leave it). The user
+chose "Re-save the store map (Recommended)": open the store map in MMapper once (off-screen), save it, and push it as the new store map.
