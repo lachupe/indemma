@@ -78,21 +78,31 @@ FRAME_ROLES = ("frame", "lintel", "mouth")
 WALLED_FRAMES = ("arch", "arch_open", "posts_lintel")
 
 
+OPENING_ROLES = FRAME_ROLES + ("ford", "kit_door", "kit_mouth")
+
+
+def walled_both_sides(ps, uc):
+    """Whether pieces `ps` of a side hold wall course on both sides of `uc` along it (ADR 0427): the one test an arch's wall passes."""
+    course = [p.u for p in ps if p.role not in OPENING_ROLES]
+    return any(u < uc for u in course) and any(u > uc for u in course)
+
+
 def frame_stands(rec, ps, uc, land_closed=False):
-    """Whether way record `rec`'s frame stands (FIX.833, Cities 2026-12-04: a way's frame stands only where its side closes): a piece of the
-    side's own course stands (`ps`, the side's pieces laid so far, none of FRAME_ROLES), the land itself closes the side (`land_closed`: a
-    cliff's mouth), or the way is a ford (its stones are the way's floor, no frame). An arch or a doorway frame (WALLED_FRAMES, an archway or
-    gateway) stands only with course on both sides of its gap, `uc` the gap's middle along the side (ADR 0427: never a single archway; the
-    user, 2026-12-18: an archway with a wall, never without it). A side that fails lays no frame and its entrance row names none (unframed()):
-    the way is open. The one rule both frame_pieces() callers ask (side_pieces.candidates(), side_small.lay()); a kit wall's doorway stands
-    with its modules or not at all (side_kits.layout())."""
+    """Whether way record `rec`'s frame stands (FIX.833): a piece of the side's own course stands (`ps`, none of FRAME_ROLES), the land closes
+    the side (`land_closed`), or the way is a ford. An arch or a doorway frame (WALLED_FRAMES, an archway or gateway) stands only with course on
+    both sides of its gap's middle `uc` (walled_both_sides(), ADR 0427). The one rule both frame_pieces() callers ask."""
     ent = rec.get("entrance") or {}
     if land_closed or ent.get("type") == "ford":
         return True
-    course = [p.u for p in ps if p.role not in FRAME_ROLES]
     if ent.get("frame") in WALLED_FRAMES or ent.get("type") in ARCH_TYPES:
-        return any(u < uc for u in course) and any(u > uc for u in course)
-    return bool(course)
+        return walled_both_sides(ps, uc)
+    return any(p.role not in FRAME_ROLES for p in ps)
+
+
+def arch_stands(edge, ps, uc):
+    """Whether the edge's arch (`edge["arch"]`, bake/edges/doors.py) stands on its side: the side's pieces `ps` hold wall course on both sides of
+    `uc`, the gap's middle (ADR 0427). The one decider of the client's edge arch (side_pieces.run()'s `arches`, RoomArches reads it)."""
+    return bool(edge.get("arch")) and walled_both_sides(ps, uc)
 
 
 def unframed(rec):

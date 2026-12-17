@@ -51,6 +51,11 @@ func under_tower(id: String, side: int) -> bool:
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces != null and pieces.under_tower(ways, id, side)
 
+func arch_stands(id: String, side: int) -> bool:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	return pieces != null and pieces.arch_stands(ways, id, side)
+
 ## The piece in the way through room `id`'s side `side` where the bake walls the side with a kit (SidePieces.kit_way()), "" where it does not.
 func kit_way(id: String, side: int) -> String:
 	var ways: BakedEdges = BakedEdges.of(catalogue)

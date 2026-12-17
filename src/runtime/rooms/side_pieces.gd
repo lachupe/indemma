@@ -38,6 +38,7 @@ var room_b: PackedStringArray = []
 var _lit: PackedByteArray = PackedByteArray()
 var entrances: Dictionary = {}
 var tower_ways: Dictionary = {}
+var arches: Dictionary = {}
 var inside_only: Dictionary = {}
 var together: Dictionary[String, PackedStringArray] = {}
 var tiles: Dictionary[Vector2i, Vector2i] = {}
@@ -349,6 +350,9 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	tower_ways.clear()
 	for key: Variant in header.get("tower_ways", []):
 		tower_ways[str(key)] = true
+	arches.clear()
+	for key: Variant in header.get("arches", []):
+		arches[str(key)] = true
 	interface = PackedStringArray(header.get("interface", []))
 	interface_edges.clear()
 	for key: String in interface:
@@ -581,3 +585,7 @@ func entrance_of(ways: BakedEdges, id: String, side: int) -> Vector2:
 func under_tower(ways: BakedEdges, id: String, side: int) -> bool:
 	var key: String = key_of(ways, id, side)
 	return not key.is_empty() and tower_ways.has(key)
+
+func arch_stands(ways: BakedEdges, id: String, side: int) -> bool:
+	var key: String = key_of(ways, id, side)
+	return not key.is_empty() and arches.has(key)

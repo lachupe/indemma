@@ -316,6 +316,15 @@ class StandsOnlyWhereItsSideCloses(unittest.TestCase):
                 self.assertTrue(fr.frame_stands(rec, [self.P("core", -3.0), self.P("enclosure", 3.0)], 0.0))
         self.assertTrue(fr.frame_stands(self.rec(), [self.P("core", -3.0)], 0.0))
 
+    def test_the_edge_arch_stands_only_with_wall_course_on_both_sides(self):
+        edge = {"arch": {"kind": "kit", "kit": "", "bars": False}}
+        self.assertTrue(fr.arch_stands(edge, [self.P("kit_wall", 1.0), self.P("core", 4.0)], 2.5))
+        self.assertFalse(fr.arch_stands(edge, [self.P("kit_wall", 1.0)], 2.5))
+        self.assertFalse(fr.arch_stands(edge, [], 2.5))
+        self.assertFalse(fr.arch_stands(edge, [self.P("kit_wall", 1.0), self.P("kit_door", 4.0)], 2.5))
+        self.assertFalse(fr.arch_stands(edge, [self.P("frame", 1.0), self.P("lintel", 4.0)], 2.5))
+        self.assertFalse(fr.arch_stands({}, [self.P("core", 1.0), self.P("core", 4.0)], 2.5))
+
     def test_unframed_names_no_frame_and_leaves_the_record(self):
         rec = self.rec("archway", frame="arch")
         out = fr.unframed(rec)

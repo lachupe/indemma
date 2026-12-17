@@ -2,13 +2,17 @@
 wall, not without it"): an arch stands only inside a wall on both its sides. The rules that keep it, over every arch kind, and the data that must meet them: the bake's decision never places an
 arch kind with no side (bake/props/decide.py, `no_wall`), the hand layers stand none loose, a way's frame with no course of its own
 never stands (bake/side_pieces/side_frame.py frame_stands()), no hand gem stands an arch model outside its curtain, no kind
-draws a ring of free arches, and the made world holds no more loose arches than the last bake left."""
+draws a ring of free arches, and the made world holds no more loose arches than the last bake left; over the drawn side pieces
+(side_pieces.bin) no arch frame or kit doorway piece stands without wall course on both sides of it beyond the ratchet."""
 import gzip
 import json
 import os
 import re
 import sys
 import unittest
+from collections import defaultdict
+
+import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tests'))
@@ -17,11 +21,14 @@ sys.path.insert(0, ROOT)
 from bake.props import decide as pb  # noqa: E402
 from bake.props import registry as pr  # noqa: E402
 from bake.side_pieces import side_frame as fr  # noqa: E402
+from bake.side_pieces import side_pieces_file as spf  # noqa: E402
 import test_props_bake as tb  # noqa: E402
 
 RULES = os.path.join(ROOT, 'data', 'props', 'rules.json')
 WORLD = os.path.join(ROOT, 'data', 'world', 'rooms.json.gz')
 LONE_MOST = 90
+SIDE_PIECES = os.path.join(ROOT, 'data', 'world', 'side_pieces.bin')
+LONE_PIECES_MOST = 1
 GEMS = os.path.join(ROOT, 'data', 'overlays', 'gems_hand.json')
 ARCH_MODEL = re.compile(r'(?:^|[_:-])arch(?:$|[_-])')
 CURTAIN_SLACK = 1.0
@@ -39,7 +46,55 @@ def loose(name, arches):
     return pb.kind_of(name) in arches and '@' not in str(name)
 
 
+def arch_framed(row):
+    look = row[4] if len(row) > 4 and isinstance(row[4], dict) else {}
+    frame = look.get('frame', 'none')
+    return frame in fr.WALLED_FRAMES or row[2] in fr.ARCH_TYPES and frame != 'none'
+
+
+def lone_arch_pieces(head, rec):
+    at = spf.placed(head, rec)
+    roles = [head['roles'][r & 0x7f] for r in rec['role']]
+    by_edge = defaultdict(list)
+    for i, e in enumerate(rec['edge']):
+        by_edge[int(e)].append(i)
+    framed = {k for k, row in (head.get('entrances') or {}).items() if arch_framed(row)}
+    lone = []
+    for e, ii in sorted(by_edge.items()):
+        key = head['edges'][e]
+        arch = [i for i in ii if roles[i] == 'kit_door' or key in framed and roles[i] in fr.FRAME_ROLES]
+        if not arch:
+            continue
+        xs, ys = at['x'][ii], at['y'][ii]
+        axis = at['x'] if np.ptp(xs) >= np.ptp(ys) else at['y']
+        uc = float(np.mean([axis[i] for i in arch]))
+        course = [i for i in ii if roles[i] not in fr.OPENING_ROLES]
+        if not fr.walled_both_sides([type('P', (), {'u': float(axis[i]), 'role': roles[i]}) for i in course], uc):
+            lone.append(key)
+    return lone
+
+
+def side_file(pieces, entrances):
+    roles = ['core', 'frame', 'lintel', 'kit_wall', 'kit_door', 'kit_post']
+    edges = sorted({p[0] for p in pieces})
+    rec = np.zeros(len(pieces), spf.RECORD)
+    for n, (key, role, x, y) in enumerate(pieces):
+        rec[n]['role'], rec[n]['x'], rec[n]['y'], rec[n]['edge'] = roles.index(role), round(x / 64.0 * 65535), round(y / 64.0 * 65535), edges.index(key)
+    head = {'tile': 64.0, 'tiles': [[0, 0, 0, len(pieces), 0, 0]], 'roles': roles, 'edges': edges, 'entrances': entrances}
+    return head, rec
+
+
 class NeverALoneArch(unittest.TestCase):
+
+    def test_the_census_finds_an_arch_piece_without_wall_on_both_sides(self):
+        arch = [1.0, 3.0, 'archway', '', {'frame': 'arch'}]
+        head, rec = side_file([('a', 'core', 10.0, 5.0), ('a', 'frame', 12.0, 5.0), ('a', 'lintel', 12.5, 5.0), ('a', 'core', 15.0, 5.0),
+                               ('b', 'frame', 12.0, 20.0), ('b', 'core', 15.0, 20.0),
+                               ('c', 'kit_wall', 30.0, 10.0), ('c', 'kit_door', 30.0, 12.0), ('c', 'kit_wall', 30.0, 14.0),
+                               ('d', 'kit_door', 40.0, 12.0), ('d', 'kit_post', 40.0, 14.0)],
+                              {'a': arch, 'b': arch})
+        self.assertEqual(lone_arch_pieces(head, rec), ['b', 'd'])
+
 
     def test_there_are_arch_kinds_to_guard(self):
         self.assertTrue({'archway', 'portcullis', 'opening_grown_arch_living'} <= set(arch_kinds()))
@@ -121,6 +176,13 @@ class NeverALoneArch(unittest.TestCase):
         found = sorted(key for key, room in rooms.items() if isinstance(room, dict)
                        for it in (room.get('look') or {}).get('baked_props') or () if loose(it.get('prop', ''), arches))
         self.assertLessEqual(len(found), LONE_MOST, found[:20])
+
+
+    @unittest.skipUnless(os.path.exists(SIDE_PIECES), 'no made world here')
+    def test_the_drawn_world_holds_no_more_lone_arch_pieces(self):
+        head, rec = spf.read(SIDE_PIECES)
+        found = lone_arch_pieces(head, rec)
+        self.assertLessEqual(len(found), LONE_PIECES_MOST, found[:20])
 
 
 if __name__ == '__main__':
