@@ -1,12 +1,15 @@
 ---
 id: "FIX.1224"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "3c707077348f 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1224 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FIX.1224 — test_godot_slot test_stagger fails the landing gate on timing (1.91 s < 1.95 s)
