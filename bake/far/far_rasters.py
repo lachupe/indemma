@@ -85,7 +85,10 @@ def harness(jobs, say=print):
     said = [line for line in lines if line.startswith("far_rasters: ")]
     if status != 0 or not os.path.exists(os.path.join(jobs, META_FILE)):
         raise SystemExit("far rasters: the harness exited %d:\n  %s" % (status, "\n  ".join(lines[-25:])))
-    keyed_table.hand(keyed_table.godot_parts(parts))
+    try:
+        keyed_table.hand(keyed_table.godot_parts(parts, 1))
+    except keyed_table.PartsLost as lost:
+        raise SystemExit("far rasters: %s" % lost)
     say(said[-1] if said else "far rasters: the harness said nothing")
 
 

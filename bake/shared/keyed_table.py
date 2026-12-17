@@ -284,19 +284,30 @@ def value(rows, key, *fields, default=None):
 
 def godot_env(folder, env=None):
     """`env` (default os.environ) with PARTS_ENV naming `folder`, made: a Godot bake step run with it writes there the parts of the keyed
-    tables it read through their recorder (RECORDERS; bake/steps/bake_step.gd write_table_parts()), one file a process."""
+    tables it read through their recorder (RECORDERS; bake/steps/bake_step.gd write_table_parts()), one file a process; the parts files an
+    earlier run left there are removed, so godot_parts() counts this run's alone."""
     os.makedirs(folder, exist_ok=True)
+    for name in os.listdir(folder):
+        if name.startswith(PARTS_FILE):
+            os.remove(os.path.join(folder, name))
     return dict(os.environ if env is None else env, **{PARTS_ENV: folder})
 
 
-def godot_parts(folder):
-    """The part names (`<table>#<selector>`, the table by its repo path) the Godot runs given godot_env(`folder`) wrote, sorted; a name of
-    no table of TABLES is a ValueError."""
+class PartsLost(RuntimeError):
+    """Fewer parts files than Godot runs: a run that wrote none read parts no one knows, so its step's output is not keyed."""
+
+
+def godot_parts(folder, runs):
+    """The part names (`<table>#<selector>`, the table by its repo path) the `runs` Godot processes given godot_env(`folder`) wrote, sorted.
+    Each bake step writes one file, empty when it read none, so fewer files than `runs` is PartsLost, never "read nothing"; a name of no
+    table of TABLES is a ValueError."""
+    files = [name for name in sorted(os.listdir(folder)) if name.startswith(PARTS_FILE) and name.endswith(".txt")] if os.path.isdir(folder) else []
+    if len(files) < runs:
+        raise PartsLost("%d Godot run(s) wrote %d table parts file(s) in %s: the parts a run read are lost" % (runs, len(files), folder))
     found = set()
-    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else ():
-        if name.startswith(PARTS_FILE) and name.endswith(".txt"):
-            with open(os.path.join(folder, name), encoding="utf-8") as handle:
-                found.update(line for line in handle.read().splitlines() if line)
+    for name in files:
+        with open(os.path.join(folder, name), encoding="utf-8") as handle:
+            found.update(line for line in handle.read().splitlines() if line)
     for name in found:
         if (parted(name) or ("",))[0] not in TABLES:
             raise ValueError("%s names no keyed table (%s)" % (name, ", ".join(sorted(TABLES))))

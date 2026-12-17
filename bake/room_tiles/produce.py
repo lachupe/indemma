@@ -277,7 +277,11 @@ def run(world, map_path, shards, store, say=print):
             raise SystemExit(1)
         if len(dial) != 1:
             raise SystemExit("room_tiles: the shards read different distance dials: %s" % sorted(dial))
-        read_parts = keyed_table.godot_parts(parts_folder)
+        try:
+            read_parts = keyed_table.godot_parts(parts_folder, shards)
+        except keyed_table.PartsLost as lost:
+            say("room_tiles: the incomplete run keeps its work queued\n%s" % lost)
+            raise SystemExit(1)
         parts_now = read_parts if scope is None else sorted(set(held_parts) | set(read_parts))
         keyed_table.hand(parts_now)
         with store.tx() as tx:

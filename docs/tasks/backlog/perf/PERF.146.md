@@ -146,6 +146,12 @@ test_the_world_bake_is_keyed_by_the_gem_blocks_it_read_never_the_whole_file prov
 another piece's width or the same piece's width holds while its gem size moves. Per room inside step 5 is not done: its stages
 (planes, faces, field) are whole-map; it replays through call caches and task stores keyed by the parts each call read, and no piece
 store replays by room, so per room there would be a new store, not a small change.
+A lost parts file (re-review R1, 2026-12-17): keyed_table.godot_parts(folder, runs) now needs one parts file per Godot run and raises
+PartsLost otherwise, so a run that wrote none fails its step (8f marks the draw failed, 8g and 8t exit) instead of keying "read nothing";
+godot_env() clears parts files an earlier run left. tools/headless_gpu_run.sh forces status 0 when the --done line was seen and Godot
+then hung in quit() for 20 s, a Godot 4.7.2 quit() hang workaround; 8f's done line was far_tiles' own tile line, printed before
+done() checked script errors and wrote the parts. bake_step.done() now prints DONE_LINE only after both pass, and far_levels.HARNESS_DONE
+waits for it, so the forced 0 follows only a run whose checks passed and whose parts were written. The 8f proof below reran with it.
 MUME_TABLE_PARTS end to end, headless, small (2026-12-17). 8f: far_levels.GodotDraw.run() through tools/godot_slot.sh and
 tools/headless_gpu_run.sh with no tiles (a driver run, so no reads expected); the folder reached far_tiles.gd and its done() wrote the
 file:

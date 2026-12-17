@@ -39,7 +39,7 @@ SEA_LOD_LEAST = 1
 LOD_SLACK = 0.5
 NOTES = ("cover_src",)
 HARNESS = "bake/steps/far_tiles.gd"
-HARNESS_DONE = "^far_tiles: [0-9]+ tiles in "
+HARNESS_DONE = "^bake step: done, its output and table parts written$"
 HARNESS_BOOT_S = 300
 HARNESS_TILE_S = 10
 MACHINE_KEY = "FAR_TILES"
@@ -464,7 +464,10 @@ class GodotDraw(ExitStack):
         except KeyboardInterrupt:
             failure = "interrupted"
         if not failure:
-            keyed_table.hand(keyed_table.godot_parts(parts))
+            try:
+                keyed_table.hand(keyed_table.godot_parts(parts, 1))
+            except keyed_table.PartsLost as lost:
+                failure = str(lost)
         if failure:
             self.say(harness_tail(run_out))
         driver = ""

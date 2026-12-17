@@ -13,6 +13,7 @@ var table_parts: Dictionary[String, bool] = {}
 var table_parts_lock := Mutex.new()
 
 const TABLE_PARTS: String = "MUME_TABLE_PARTS"
+const DONE_LINE: String = "bake step: done, its output and table parts written"
 
 func _init() -> void:
 	OS.add_logger(script_errors)
@@ -56,4 +57,6 @@ func done(code: int) -> void:
 		code = 1
 	if code == 0 and not write_table_parts():
 		code = 1
+	if code == 0:
+		print(DONE_LINE)
 	quit(code)

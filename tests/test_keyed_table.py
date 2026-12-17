@@ -16,10 +16,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import bake_inputs, needs, step_folders  # noqa: E402
+from bake.far import far_levels  # noqa: E402
 from bake.room_rules import model_pool  # noqa: E402
 from bake.room_tiles import produce  # noqa: E402
 from bake.sockets import socket_bed  # noqa: E402
-from bake.shared import code_ran, keyed_table, manifest, reads  # noqa: E402
+from bake.shared import code_ran, keyed_table, manifest, paths, reads  # noqa: E402
 
 PIECES = {
     "tower_a": {"path": "res://a.glb", "width": 4.0, "height": 9.0, "entrance": {"looks": ["tower_elven"], "storeys": 2}},
@@ -218,14 +219,30 @@ class GodotParts(unittest.TestCase):
             json.dump({"pieces": pieces}, handle)
 
     def godot_wrote(self, *names):
-        env = keyed_table.godot_env(self.parts, {})
-        with open(os.path.join(env[keyed_table.PARTS_ENV], "%s%d.txt" % (keyed_table.PARTS_FILE, len(os.listdir(self.parts)))), "w") as handle:
-            handle.write("\n".join(names) + "\n")
+        os.makedirs(self.parts, exist_ok=True)
+        with open(os.path.join(self.parts, "%s%d.txt" % (keyed_table.PARTS_FILE, len(os.listdir(self.parts)))), "w") as handle:
+            handle.write("\n".join(names))
+
+    def test_a_godot_run_that_left_no_parts_file_is_lost_never_read_nothing(self):
+        self.godot_wrote(keyed_table.PIECES + "#hut?")
+        with self.assertRaises(keyed_table.PartsLost):
+            keyed_table.godot_parts(self.parts, 2)
+        self.godot_wrote()
+        self.assertEqual(keyed_table.godot_parts(self.parts, 2), [keyed_table.PIECES + "#hut?"])
+        keyed_table.godot_env(self.parts, {})
+        with self.assertRaises(keyed_table.PartsLost):
+            keyed_table.godot_parts(self.parts, 1)
+
+    def test_8f_whose_godot_exited_0_without_a_parts_file_fails_its_draw(self):
+        with mock.patch.object(paths, "scratch", return_value=self.folder), mock.patch.object(far_levels.subprocess, "call", return_value=0):
+            with far_levels.GodotDraw(None, {}, say=lambda *_: None) as draw:
+                _, _, failure = draw.run(None, [])
+        self.assertIn("table parts", failure)
 
     def test_the_parts_godot_read_key_the_step_and_only_they_wake_it(self):
         self.godot_wrote(keyed_table.PIECES + "#tower_a.width", keyed_table.PIECES + "#hut?")
         self.godot_wrote(keyed_table.PIECES + "#hut?")
-        names = keyed_table.godot_parts(self.parts)
+        names = keyed_table.godot_parts(self.parts, 2)
         self.assertEqual(names, [keyed_table.PIECES + "#hut?", keyed_table.PIECES + "#tower_a.width"])
         with code_ran.step("godot parts test", root=self.folder) as run:
             keyed_table.hand(names)
@@ -242,7 +259,7 @@ class GodotParts(unittest.TestCase):
     def test_a_part_of_no_keyed_table_is_refused(self):
         self.godot_wrote("data/props/rules.json#x")
         with self.assertRaises(ValueError):
-            keyed_table.godot_parts(self.parts)
+            keyed_table.godot_parts(self.parts, 1)
 
     def test_8t_data_moves_with_a_part_it_read_alone(self):
         held = [keyed_table.PIECES + "#tower_a.width"]
