@@ -8,7 +8,7 @@ var failed: bool = false
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
-	var layout := MapLayout.new()
+	var layout: MapLayout = MapLayout.new(MapCatalogue.new())
 	for id: String in ["1", "2"]:
 		layout.frames.frame_of[id] = &"outpost"
 	layout.frames.frame_of["3"] = &"valley"
