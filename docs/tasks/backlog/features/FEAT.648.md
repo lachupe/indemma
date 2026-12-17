@@ -47,11 +47,56 @@ ticket checks; one trial on arch with a bake package running and a status change
   git show, a fetch per read); the merge rule for parallel writers; the landing trailer link; TODO.md and generated pages;
   then a Fable review of the design (long-reaching), then one build.
 
+## Findings 2026-12-18 (the build)
+
+Scope widened by the user, 2026-12-18: "tickets, docs, adr are on a branch - MUST BE. Nothing blocks pushing on this branch -
+IF SOMETHING DOES, KILL IT" (ADR 0400 amendment).
+
+Design as built (branch feat/648-tickets-branch):
+- Branch `ledger` on origin (not `records`: origin holds `records/*` and `tickets/*` session branches, and git refuses
+  `records` beside them, "directory file conflict"). Seeded 2026-12-18 from main d3ebe4a31deb (`Seeded-from:` trailer).
+- One owner: tools/records.py (fact tickets.store). Each checkout holds a detached worktree of `ledger` in `.records` and
+  links docs/tasks, docs/adr, docs/plan, docs/decisions and TODO.md to it (made by `records.py ensure`, worktree_setup.sh,
+  and every reader's first sync), so every reader keeps its paths.
+- Write: `records.write(message)` around a tool's change (task_index.py writers, land_stages.py, accept.py apply,
+  verify_tickets.py apply/prove, ticket_review.py, finds.py accept, feed_backfill --apply); `records.py commit` for hand
+  edits. The commit is built on origin/ledger with a scratch index (commit-tree) and pushed fast-forward; a lost race
+  fetches and builds again (20 tries). Both sides changed: git merge-file, then the ticket-block rule (front matter keys
+  from the further status, body blocks of both), ADR INDEX.md by adr_index.merge_texts; else Conflict, nothing written,
+  the edit left in the copy. The only lock is `.records.lock` of that checkout, held for the seconds of one write; it never
+  touches `.git/landing-lock` or `landing-queue.lock` (test_records proves it with both held).
+- Read: `records.fresh()` (status.py, task_index readers, context_pack, ticket_review) fetches at most once a minute;
+  the status service syncs on each refresh. Views (TODO.md, pipeline.md, category READMEs) are written into the copy.
+- Landing: land.sh refuses a branch whose `Fixes:` names a ticket no record holds (`land_stages.py unknown`, exit 5),
+  reads MMapper lines from the records the trailers name (`land_stages.py records`), and after its push writes the
+  landed tickets' stages on `ledger` (`land_stages.py --base=`). land_package.sh's tied feed writes on `ledger`; its
+  separate records landing is gone. handover_check refuses a branch carrying record paths.
+- Removed: merge_task_views.py, merge_ticket_blocks.py (folded into records.merge_record), the TODO/record/ADR-index conflict
+  handling in land.sh and land_package.sh, `task_index.py check --landing`, `--provisional`/`assign`, `--rebuild`,
+  `adr_index.py merge`, the TODO.md/pipeline.md union attributes.
+
+What stays on main (code, the bake or tests read it): everything else under docs/ (contracts incl. facts.json, specs,
+current, manual, agents incl. worker-card.md, architecture, history, reviews, perf), AGENTS.md, CLAUDE.md, CONTEXT.md,
+README.md, CHANGELOG.md, data/, tests/, tools/. bake/folders.json names no record path; bake and test sources only cite
+docs/tasks paths in text. The ticket templates (docs/tasks/TEMPLATE.md, MAPEDIT-TEMPLATE.md) move with the records:
+task_index.py new reads them through the link.
+
+Cutover (coordinator): records keep landing on main until this branch lands. Right before landing it, run
+`tools/records.py seed --from=origin/main` (catches `ledger` up with main's record changes since the last seed, by
+git merge-tree; a conflict refuses and names files). If land.sh then stops on modify/delete conflicts under the record
+paths (records landed on main meanwhile), run the seed again with that main, `git rm` those paths, finish the merge, land.
+After the landing every checkout gets its copy on first use; old checkouts keep their real docs/tasks folder until it is
+gone from git, then `ensure` moves leftovers aside as `<name>.pre-records`.
+
 ## Handoff / resume
 
-Updated: 2026-12-16 CET
-Commit: none
-Implemented: nothing; ADR 0400 recorded
-Validation: none
-Next action: the design study (inventory and proposal), then Fable's review
-Blockers / unverified: none
+Updated: 2026-12-18 CET
+Commit: feat/648-tickets-branch (see the hand-over)
+Implemented: the records branch and every reader and writer above; ADR 0400 amended
+Validation: tests/test_records.py (temp repos: read, write, parallel writers, same-lines refusal, merge of a stale
+writer, rollback, trailer -> stage on ledger, unknown trailer, landing lock untouched, seed catch-up) and the reworked
+test_task_index, test_landing, test_handover_check, test_mapedit_inbox, test_finds_pull, test_ask_user,
+test_stage_evidence, test_adr_index, test_project_audit
+Next action: coordinator cutover (above), then a live trial with a package running and a status change beside it
+Blockers / unverified: the laptop (edit machine) flow, a real package's feed on ledger, the status page served from the
+shared checkout after cutover, Codex's .agents skill links (they point at the same skill files)
