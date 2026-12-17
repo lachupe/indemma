@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 
 from tools.house_lab import climb as climb_mod
+from tools.house_lab import far as far_mod
 from tools.house_lab import parts as P
 from tools.house_lab import plan as plan_mod
 from tools.house_lab.wall_fit import coverage_faults
@@ -590,6 +591,8 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
         if doc["roof"] is not None:
             found_all.append(("roof", roof_faults(doc)))
         found_all.append(("footing", footing_faults(doc)))
+        if doc["rooms"]:
+            found_all.append(("far", far_mod.far_faults(far_mod.far_of(fixture, doc))))
         if doc["inputs"]["setting"] == "rock":
             found_all += [("rock", rock_faults(doc)), ("ceiling", ceiling_faults(doc)), ("way", column_path_faults(doc))]
         for name, found in found_all:

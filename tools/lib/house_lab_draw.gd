@@ -326,6 +326,10 @@ static func draw_role(node: Node3D, h: Dictionary, role: String, options: Dictio
 	var opts: Dictionary = options.duplicate()
 	if role == "miniature":
 		opts["skip_roles"] = MINIATURE_SKIP
+	if bool(options.get("far", false)):
+		opts["bare"] = true
+		fill(node, {"placements": h["far"], "markers": [], "sockets": [], "inputs": h["inputs"]}, opts)
+		return solid
 	fill(node, h, opts)
 	if role == "instance_entrance":
 		dot(node, door_foot(h) + Vector3.UP * 3.5, 0.6, Color("30e060"))

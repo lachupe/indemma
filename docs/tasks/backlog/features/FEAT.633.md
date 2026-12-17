@@ -319,3 +319,11 @@ Bree block pilot (stage 6), after its listed gaps. Recommended: yes, the Pony bl
 - Second review HOLD (88753a4060, `<storage>/reviews/claude/feat-lab-facts-1217-88753a4060.md`) answered: the mirrored prisms, owned defaults, prism peaks checked, one slab per flat block (a courtyard no longer splits it).
 - Departures: lean-tos under a taller wall keep their own pitch rule and are not held to the covering's range (a thatched house's lean-to would need another covering); no hobbit holes, log walls or spiral stairs yet (the study's other gaps).
 
+
+### Slice 14 — the far model of each house (2026-12-17, branch feat/lab-far-1217)
+
+- The user: "Do you have the scaling implemented for this? I.e. from certain distance the house becomes one simplier model and is scaled as such?" Shrinking was in (outer houses only, about the door); the simpler model was not. The research note names it: one merged far model per building, keeping the roof, chimney, entrance and large braces.
+- `far.far_of(fixture, doc)` builds it from the house's own plan: one wall block per roof range (stone up to the stone base, then the wall), one roof prism per roof side at the covering's top surface, a flat roof as one block to its parapet, rooms as blocks where there is no roof, and the chimney and each visible outside door leaf as they are. A house drops to a tenth of its pieces or fewer (cottage 107 to 5, the keep 669 to 9).
+- `far.far_faults` checks it against the full house: every roof-plan cell of every room has a block from the ground to that column's top, no block stands outside the house, the far roof lies within 0.3 of the highest real roof surface at every sample, every entrance and the chimney are kept. It runs in `checks.run_all` for every house at every heading.
+- The town dump carries each house's `far` pieces and `far_from` (the distance dial's far end). The town lab draws a house's far model once the camera is that far from it (`M` cycles auto, near and far); placeholders stay one block.
+- Tests `tests/test_lab_far.py` (every house at four headings, the tenth, and each fault caught) and the town lab smoke (far and near counts, the far model inside the house, auto swap by distance).
