@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 93 (154 in flight).
+Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 86 (147 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -88,7 +88,7 @@ none
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
-## user (93) — waiting for the user's own check
+## user (86) — waiting for the user's own check
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — no note
 - [FIX.1091](../../docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_mo… (needs-verification, P0) — fix/release-map-shape — no note
@@ -128,13 +128,6 @@ none
 - [MAPEDIT.1404](../../docs/tasks/backlog/mapedits/MAPEDIT.1404.md) the cave still has some tearing. may be we should not try to connect… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1405](../../docs/tasks/backlog/mapedits/MAPEDIT.1405.md) exit west, and then another exit west in western room both do not cov… (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1406](../../docs/tasks/backlog/mapedits/MAPEDIT.1406.md) huge door west. would be ok, but it doesnt even open (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1428](../../docs/tasks/backlog/mapedits/MAPEDIT.1428.md) this image on the ceiling is twisted (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1429](../../docs/tasks/backlog/mapedits/MAPEDIT.1429.md) what is this block to the west before curtain? (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1430](../../docs/tasks/backlog/mapedits/MAPEDIT.1430.md) I thought we rendered a metal stair (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1436](../../docs/tasks/backlog/mapedits/MAPEDIT.1436.md) floot tiles? (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1437](../../docs/tasks/backlog/mapedits/MAPEDIT.1437.md) if we make this room smaller, there is no need to leave the gap to th… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1438](../../docs/tasks/backlog/mapedits/MAPEDIT.1438.md) and PLEASE remove the archway standing at the side. It is either an a… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1439](../../docs/tasks/backlog/mapedits/MAPEDIT.1439.md) cannot drag torch to mobs (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1441](../../docs/tasks/backlog/mapedits/MAPEDIT.1441.md) holding torch in a very wrong way (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1442](../../docs/tasks/backlog/mapedits/MAPEDIT.1442.md) UX improve the info side of the chars. Most of the info above is alre… (needs-verification, P1) — no branch — no note
 - [FEAT.434](../../docs/tasks/backlog/features/FEAT.434.md) Inventory and character sheet laid out by task (dialogs review page 4) (needs-verification, P2) — no branch — no note
