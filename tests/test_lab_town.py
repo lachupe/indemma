@@ -217,6 +217,15 @@ class DwarvenHall(unittest.TestCase):
     def test_the_hall_passes_every_check_at_four_headings(self):
         self.assertEqual(checks.run_all(self.fixture), {})
 
+    def test_a_seam_inside_one_hall_carries_no_passage_header(self):
+        headers = [p for p in self.doc["placements"] if p["part"] == "open_passage" and p["role"] == "frame"]
+        self.assertEqual(headers, [])
+        self.assertTrue([p for p in self.doc["placements"] if p["part"] == "open_passage" and p["role"] == "clear"])
+
+    def test_an_open_passage_between_rooms_of_no_one_hall_keeps_its_header(self):
+        doc = plan.build(town.fixtures()["h15"], 0)
+        self.assertTrue([p for p in doc["placements"] if p["part"] == "open_passage" and p["role"] == "frame"])
+
     def test_the_family_names_its_own_parts(self):
         own = set(P.FAMILY_PARTS["dwarven"]) | {"floor", "door_leaf", "threshold", "furnishing"}
         self.assertEqual({p["part"] for p in self.doc["placements"]} - own, set())

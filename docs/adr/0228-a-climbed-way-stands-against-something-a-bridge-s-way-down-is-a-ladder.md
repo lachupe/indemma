@@ -1,5 +1,5 @@
 # 0228 — A climbed way stands against something; a bridge's way down is a ladder beside the deck
-Status: accepted
+Status: accepted (its free-standing fallback superseded by 0408)
 Date: 2026-12-03   Decided by: the user (the bridge rule 2026-11-30, FEAT.272 S4; the support rule 2026-12-02, FIX.795)
 Tags: ways, bridges, layout, bake
 

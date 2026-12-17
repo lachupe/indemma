@@ -22,6 +22,7 @@ func run() -> void:
 	check_dim()
 	check_follow()
 	check_sizes()
+	check_warm_scope()
 	await check_menu()
 	Engine.max_fps = fps_own
 	root.scaling_3d_scale = scale_own
@@ -284,6 +285,29 @@ func check_readers() -> void:
 	ProjectSettings.set_setting(trees, null)
 	check(NatureKit.trial_wood_names().size() >= 3 and "Mirkwood" in NatureKit.trial_wood_names() and "Fangorn" in NatureKit.trial_wood_names(),
 		"the note's woods: %s" % str(NatureKit.trial_wood_names()))
+
+func check_warm_scope() -> void:
+	for preset: String in GraphicsSettings.PRESETS:
+		var scope: String = GraphicsSettings.warm_scope_of(preset, {})
+		check(scope in FeatureGroups.SCOPES and (scope == preset or (scope == "full" and preset in ["balanced", "full"])),
+			"PERF.132: the %s preset warms the %s scope" % [preset, scope])
+	check(GraphicsSettings.warm_scope_of("custom", {"ssao": true}) == "laptop"
+		and GraphicsSettings.warm_scope_of("custom", {"sdfgi": true}) == "full"
+		and GraphicsSettings.warm_scope_of("custom", {}) == "minimum", "a custom start's scope follows its lighting rows")
+	for row: String in ["ssao", "ssr", "ssil"]:
+		check(FeatureGroups.groups_of({row: true}) == PackedStringArray([FeatureGroups.NORMAL_ROUGHNESS]),
+			"%s is the normal-roughness group" % row)
+	var laptop: PackedStringArray = FeatureGroups.scope_groups("laptop")
+	var full: PackedStringArray = FeatureGroups.scope_groups("full")
+	var minimum: PackedStringArray = FeatureGroups.scope_groups("minimum")
+	check(not FeatureGroups.SDFGI in laptop and FeatureGroups.SDFGI in full and minimum.is_empty(), "the laptop scope has no SDFGI, the minimum none of the features")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	GraphicsSettings.store_preset("minimum", PATH)
+	var first: String = GraphicsSettings.warm_scope(PATH)
+	GraphicsSettings.store_preset("full", PATH)
+	check(first == "minimum" and GraphicsSettings.warm_scope(PATH) == "minimum",
+		"the scope is decided once, at the first start, and kept after the preset changes")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 
 func check_cascades() -> void:
 	var key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.CASCADES_KEY]

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1173"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,6 +10,11 @@ verification: {"visual": "Full entrance where space allows and compact fallback 
 topic_plan: "self"
 fast_check: "Compare full and border-only mouth choices"
 deep_check: "Walk both directions and check adjacent road clearance"
+implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+landed: "8cfaff737d44 2026-12-17"
+stage: "shots"
+branch: "fix/1173-cave-entrances"
+stage_note: "Verifier \u00b7 visual \u00b7 Full entrance where space allows and compact fallback where constrained \u00b7 capture --queue"
 ---
 
 # FIX.1173 — Give single-room, single-entry caves a full entrance when space permits
@@ -46,6 +51,34 @@ Compare roomy and constrained sites in mouth_rule_smoke and cave_mouths_smoke. C
 
 Capture rooms: 2972
 
+## Implementation (2026-12-16, fix/1173-cave-entrances)
+
+- bake/planes/mouth_land.py compute(): a raising way judged alone on flat land, or a hillside way on land too low for a bare opening
+  (mouth_relief.hill_first()), is laid into the hill where the cell beyond is free (taken_beyond() False) and stays `unlaid` ALONE (the
+  small rock) where another room holds it. The HILLS_ON_FLAT switch is gone; the hill path is the rule.
+- knoll_lift() is an oval dome now: (1 - q^2)^2, its foot half the free cell and KNOLL_SPILL either side (knoll_across()), KNOLL_LONG
+  as far behind, its crown just high enough (knoll_rise()) that the walls stand full height round the pocket; broad bumps, a crag and a
+  wandering foot; no level top, no straight flank (the FEAT.305 knoll's "big trapezoid blocks"). About 18 units wide and 7.8 high on
+  the tests' land; a neighbour's cell rises under 0.9 (150 seeds).
+- src/runtime/rooms/cave_mouth.gd: KNOB_MOST and KNOB_ROCK 1.75 times. BankMouth's rock at the water reads KNOB_MOST too and grows
+  alike: the same icon.
+- Review (fresh Claude reviewer, 2026-12-16, after Codex's quota ran out): LAND; its three SHOULDs fixed here (the hill fitted to the
+  free cell; the stand-area test moved to a room in the diagonal cell; the dome test now fails on the old knoll).
+- The user's look for the hill's way in (old hill, sinking approach, dark oval, door leaf): FEAT.650.
+
 ## Request picture
 
 <keep>/finds/request-pictures/FIX.1173.webp
+
+## Handoff / resume
+
+### Slice 2 (2026-12-17, branch `fix/1173-cave-entrances`, after bake1216k's step 7s red)
+
+- bake1216k step 7s: KeyError 'enclosure' in side_pieces.candidates(). Reproduced on the kept inputs (prepare() alone, no bake):
+  one key, `106065:east|`, an open side (`{"reason": "local_space"}`) under a hill mouth's footprint that covers only part of its line.
+  The mouth hold's coursed branch put it in `trimmed`, which admits a key to candidates() as a course to lay past the mouth.
+- Cause: the hold trimmed any side under a mouth, whether its record lays a course or not; the new, larger hill mouths reach this
+  open side. Fix at the source: side_pieces.coursed() (a blocker, an enclosure or a body: what candidates() lays by) is the one test;
+  only such a side enters `trimmed`. An open side under a mouth lays nothing, as an open side anywhere; a covered hold stays "mouth".
+- Test: tests/test_side_pieces.py MouthTrim (any trimmed side is coursed and every key's candidates() reads its record; fails on the
+  old branch). Notes: <storage>/topics/fix-1173/trimmed-notes.md.

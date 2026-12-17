@@ -99,8 +99,8 @@ func run_town(out: String, names: PackedStringArray, factor: float) -> void:
 		first = false
 	light()
 	for name: String in names:
-		var key: String = name.get_slice("-", 0)
-		var view: Array = VIEWS[name.get_slice("-", 1)]
+		var key: String = name.left(name.rfind("-"))
+		var view: Array = VIEWS[name.right(name.length() - name.rfind("-") - 1)]
 		var bounds: AABB = whole if key == "town" else boxes[key]
 		var file: String = "%s/town-%s-%s.png" % [out, name, mode]
 		await shoot(bounds, float(view[0]), float(view[1]), file)
