@@ -137,10 +137,12 @@ func report(shipped: Dictionary) -> void:
 	var settings: Dictionary = {}
 	for row: String in ["land_detail", "water", "sky_clouds", "land_light"]:
 		settings[row] = GraphicsSettings.PRESETS.get("minimum", {}).get(row, "")
-	var held: Array = pick(shipped, settings, "", false)[0]
+	var parts: Array = pick(shipped, settings, "", false)
+	var held: Array = parts[0]
 	var heavy: int = 0
 	for each: Dictionary in before[0]:
 		heavy += int(ShaderWarmup.is_heavy(ShaderWarmup.need_of(each, shipped["needs"])))
-	print("warm_pick_smoke: a cold start on Minimum, unproven adapter: the load's hold compiles %d kinds (%d materials), before %d kinds (%d materials, %d heavy); the tail %d" % [
-		held.size(), ShaderWarmup.materials_of(held).size(), (before[0] as Array).size(), ShaderWarmup.materials_of(before[0]).size(),
-		heavy, (shipped["drawable"] as Array).size() - held.size()])
+	var all: int = (shipped["drawable"] as Array).size() + (shipped["twins"] as Array).size()
+	print("warm_pick_smoke: a cold start on Minimum, unproven adapter: the load's hold compiles %d kinds (%d materials), the tail %d, a setting leaves out %d, of %d; before %d kinds (%d materials, %d heavy)" % [
+		held.size(), ShaderWarmup.materials_of(held).size(), (parts[1] as Array).size(), all - held.size() - (parts[1] as Array).size(), all,
+		(before[0] as Array).size(), ShaderWarmup.materials_of(before[0]).size(), heavy])
