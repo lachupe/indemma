@@ -6,8 +6,7 @@
 Reads the asset list (tools/asset_list.py build) and, for the sides, the release bake's side_pieces.bin. Report only: exit 0
 whatever it finds (ADR 0152); 2 when an input is missing.
 
-dead     a piece nothing draws: status unused or rule-only, or `named` only by the catalogue listings (asset_list.CATALOGUE_ONLY),
-         which place nothing; lists built before FIX.964 still mark those `named`.
+dead     a piece nothing draws: status unused or rule-only (the asset list's own rule, asset_list.status_of()).
 sides    per side mesh (SideDraw.MODEL_OF): the models it can draw and each one's share of the placed pieces, a model listed
          twice counting twice, as the game's hash picks by position in the list; the installed pieces whose key names the mesh
          but which no side can draw.
@@ -30,9 +29,7 @@ SIDE_DRAW = os.path.join(ROOT, "src", "runtime", "world", "side_draw.gd")
 
 
 def is_dead(piece):
-    if piece["status"] in UNDRAWN:
-        return True
-    return piece["status"] == "named" and set(piece.get("named_by", [])) <= asset_list.CATALOGUE_ONLY
+    return piece["status"] in UNDRAWN
 
 
 def dead_by_kit(pieces):
