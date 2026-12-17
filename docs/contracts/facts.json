@@ -1054,7 +1054,9 @@
     },
     {
      "pattern": "clear_towers\\(|pieces\\[key\\] = \\[p for p in pieces|unrested\\(pieces\\[",
-     "allow": [],
+     "allow": [
+      "bake/side_pieces/side_kits.py"
+     ],
      "known": [],
      "removed_by": "FIX.793 S4b (A): a gate tower's footprint is a span laid round (city_ring.tower_spans()), the gate side's enclosure a candidate rule, the stack's rest checked inside candidates()"
     },
@@ -1076,6 +1078,24 @@
    ],
    "drawn_check": "bake/side_pieces/side_pieces.py verify(): T10 (side_stretches.owners() on the laid pieces) fails any stretch two keys' courses stand on; run()'s T0 (side_stretches.unclosed()) fails a ceded stretch its owner laid nothing on; unproven_holds() fails a held stretch the others' pieces do not close",
    "ticket": "FIX.793 S4b (owners before laying; S4a one course a stretch, the user on 116335: \"Double walls. or actually quadrupple of walls\")",
+   "state": "open"
+  },
+  {
+   "id": "kit.course_height",
+   "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers()) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_kits.py:seat",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/side_pieces.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_kits.py"
+   ],
+   "drawn_check": "bake/side_pieces/side_pieces.py verify(): T10 (side_stretches.slot_doubles() on the laid pieces) fails two structural modules standing at one slot with their height ranges overlapping by more than SLOT_STACK",
+   "ticket": "FIX.793 C2 (one wall a slot; the user: \"The double walls and bree houses upper parts seem to be the biggest issue\")",
    "state": "open"
   },
   {
