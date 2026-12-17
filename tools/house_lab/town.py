@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import itertools
+import functools
 import math
 import random
 from dataclasses import dataclass, field, replace
@@ -518,17 +518,58 @@ def least_width(kind: str, family: str) -> Fraction:
     return max(least, plan.furnished_width(family)) if kind == "real" else least
 
 
-def plot_widths(key: str, span, kinds: list[str], family: str, seed: int = 0) -> tuple[Fraction, ...]:
+def plot_range(kind: str, family: str) -> tuple[int, int]:
+    low, high = P.MEASURES[family].plot
+    return math.ceil(max(low, least_width(kind, family)) / STEP), math.floor(high / STEP)
+
+
+def _fills(kinds: tuple[str, ...], span: Fraction, family: str):
+    ranges = [plot_range(k, family) for k in kinds]
+
+    @functools.cache
+    def fits(i: int, left: int, prior: int) -> bool:
+        if i == len(kinds):
+            return left == 0
+        return any(fits(i + 1, left - w, w) for w in range(ranges[i][0], ranges[i][1] + 1) if w != prior and w <= left)
+
+    units = span / STEP
+    return ranges, fits if units.denominator == 1 else (lambda *_: False), int(units)
+
+
+def _fillable(kinds: tuple[str, ...], span: Fraction, family: str) -> bool:
+    _, fits, left = _fills(kinds, span, family)
+    return fits(0, left, -1)
+
+
+def _layouts(count: int) -> list[tuple[str, ...]]:
+    return [tuple("real" if i == r else "fake" for i in range(count)) for r in range(count)]
+
+
+def plot_layouts(span, family: str) -> list[tuple[str, ...]]:
     span = P.q(span)
-    grids = [[math.ceil(least_width(k, family) / STEP) * STEP + i * STEP for i in range(int(P.PLOT_MOST / STEP) + 1)]
-             for k in kinds]
-    grids = [[w for w in g if w <= P.PLOT_MOST] for g in grids]
-    splits = [ws + (span - sum(ws),) for ws in itertools.product(*grids[:-1])]
-    splits = [ws for ws in splits if grids[-1][0] <= ws[-1] <= P.PLOT_MOST and all(a != b for a, b in zip(ws, ws[1:]))]
-    if not splits:
-        raise ValueError(f"{key}: plots {' '.join(kinds)} of up to {float(P.PLOT_MOST):g} cannot fill {float(span):g} "
+    most = int(span / (P.MEASURES[family].plot[0]))
+    for count in range(most, 0, -1):
+        found = [k for k in _layouts(count) if _fillable(k, span, family)]
+        if found:
+            return found
+    return []
+
+
+def plot_widths(key: str, span, kinds: tuple[str, ...], family: str, seed: int = 0) -> tuple[Fraction, ...]:
+    span = P.q(span)
+    kinds = tuple(kinds)
+    ranges, fits, left = _fills(kinds, span, family)
+    if not fits(0, left, -1):
+        raise ValueError(f"{key}: plots {' '.join(kinds)} within the {family} plot range cannot fill {float(span):g} "
                          "with no two equal neighbours")
-    return random.Random(f"{key}:plots:{seed}").choice(splits)
+    rng = random.Random(f"{key}:plots:{seed}")
+    out, prior = [], -1
+    for i in range(len(kinds)):
+        w = rng.choice([w for w in range(ranges[i][0], ranges[i][1] + 1)
+                        if w != prior and w <= left and fits(i + 1, left - w, w)])
+        out.append(w * STEP)
+        left, prior = left - w, w
+    return tuple(out)
 
 
 def _plot(key: str, width: Fraction, storeys: int, real: bool, exit: str, look: tuple[str, str], family: str) -> plan.Fixture:
@@ -549,12 +590,13 @@ def _plot(key: str, width: Fraction, storeys: int, real: bool, exit: str, look: 
                     look=plan.Look(covering=covering), family=family)
 
 
-def split_frontage(key: str, layout: str, street: Street, exit: str, family: str = P.NARROW_FAMILY,
+def split_frontage(key: str, street: Street, exit: str, span=P.CELL, family: str = P.NARROW_FAMILY,
                    seed: int = 0) -> tuple[list[House], Split]:
-    kinds = layout.split()
-    if kinds.count("real") != 1 or set(kinds) - {"real", "fake"}:
-        raise ValueError(f"{key}: a split holds one real plot among fakes, not {layout!r}")
-    widths = plot_widths(key, P.CELL, kinds, family, seed)
+    layouts = plot_layouts(span, family)
+    if not layouts:
+        raise ValueError(f"{key}: no plot within the {family} plot range fills {float(span):g}")
+    kinds = random.Random(f"{key}:layout:{seed}").choice(layouts)
+    widths = plot_widths(key, span, kinds, family, seed)
     rng = random.Random(f"{key}:looks:{seed}")
     houses, prior = [], None
     for i, (kind, width) in enumerate(zip(kinds, widths)):
@@ -562,11 +604,10 @@ def split_frontage(key: str, layout: str, street: Street, exit: str, family: str
                              if prior is None or (n != prior[0] and look != prior[1] and base != prior[2])])
         prior = choice
         storeys, look, base = choice
-        fixture = _plot(f"{key}-{i}", width, storeys, kind == "real", exit, look,
-                        family)
+        fixture = _plot(f"{key}-{i}", width, storeys, kind == "real", exit, look, family)
         houses.append(_house(fixture.key, fixture, street.key, "playable", base, "small", variation=Variation(seed, IRREGULAR)))
     real = houses[kinds.index("real")].key
-    return houses, Split(key, street.key, exit, family, P.q(0), P.CELL, tuple(h.key for h in houses), real)
+    return houses, Split(key, street.key, exit, family, P.q(0), P.q(span), tuple(h.key for h in houses), real)
 
 
 def touching(a: House, b: House) -> list[str]:
@@ -736,7 +777,7 @@ def build_town() -> Town:
         _house("harry", _harry(), "narrow", "playable", "half", "small"),
         _house("tharbad", _tharbad(), "narrow", "playable", "all", "small"),
     ], narrow, 220)
-    plots, cell = split_frontage("cell", "fake fake real fake", narrow, exit="north")
+    plots, cell = split_frontage("cell", narrow, exit="north")
     narrow_south, south_front = _lay("narrow-south", [
         _house("mages", _mages(), "narrow", "playable", "half", "small"),
         _house("thatched", _cottage(), "narrow", "playable", "plinth", "small"),
@@ -1084,6 +1125,10 @@ def split_faults(town: Town, docs: dict[str, dict | None] | None = None) -> list
             least = least_width("real" if h.key == s.real else "fake", s.family)
             if h.footprint[0] < least:
                 out.append(f"{s.key}: plot {h.key} is {float(h.footprint[0]):g} wide, under the {s.family} least of {float(least):g}")
+        most = len(next(iter(plot_layouts(s.span, s.family)), ()))
+        if len(plots) != most:
+            out.append(f"{s.key}: holds {len(plots)} plots, the {float(s.span):g} frontage takes {most} within the "
+                       f"{s.family} plot range")
         out.extend(f"{s.key}: plots {a.key} and {b.key} are both {float(a.footprint[0]):g} wide"
                    for a, b in zip(plots, plots[1:]) if a.footprint[0] == b.footprint[0])
         x = s.x0

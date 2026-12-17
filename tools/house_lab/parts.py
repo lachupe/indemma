@@ -44,6 +44,7 @@ class Measures:
     header: Fraction
     lean_min_pitch: float
     roof: RoofStandIn
+    plot: tuple[Fraction, Fraction] | None = None
 
     @property
     def surround_gap(self) -> Fraction:
@@ -57,7 +58,8 @@ TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q
                                                               owner="roof.numbers"))
 DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0))
 CASTLE_WALL = replace(DWARVEN_HALL)
-NARROW_HOUSE = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth)
+NARROW_HOUSE = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth,
+                       plot=(q(4), q(6)))
 DEFAULT_FAMILY = "timber_house"
 NARROW_FAMILY = "narrow_house"
 
@@ -272,9 +274,6 @@ def surround_for(kind: str, span: Fraction, family: str = DEFAULT_FAMILY) -> Par
         if PARTS[key].fits(span):
             return PARTS[key]
     return None
-
-
-PLOT_MOST = q(6)
 
 
 def least_plot(family: str) -> Fraction:

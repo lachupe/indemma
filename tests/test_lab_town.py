@@ -1956,6 +1956,9 @@ class NarrowPlots(unittest.TestCase):
     def real(self):
         return self.by_key[self.split.real]
 
+    def street(self):
+        return next(s for s in self.town.streets if s.key == self.split.street)
+
     def with_fixture(self, h, **changes):
         return {h.key: replace(h, fixture=replace(h.fixture, **changes))}
 
@@ -2031,18 +2034,42 @@ class NarrowPlots(unittest.TestCase):
         self.assertTrue(any(h.key in f and "starts at" in f for f in found), found)
         self.assertTrue(any("the frontage ends at" in f for f in found), found)
 
-    def test_plot_widths_fill_the_cell_with_no_equal_neighbours_and_none_under_its_least(self):
+    def test_every_frontage_from_12_to_32_takes_the_most_plots_within_the_range_unequal_and_whole(self):
         family = P.NARROW_FAMILY
-        for layout in ("fake fake real fake", "real fake fake", "fake real fake", "fake fake fake real"):
-            kinds = layout.split()
-            for seed in range(25):
-                widths = town.plot_widths("t", P.CELL, kinds, family, seed)
-                self.assertEqual(sum(widths), P.CELL, (layout, seed))
-                self.assertTrue(all(a != b for a, b in zip(widths, widths[1:])), (layout, seed, widths))
-                self.assertTrue(all(town.least_width(k, family) <= w <= P.PLOT_MOST for k, w in zip(kinds, widths)),
-                                (layout, seed, widths))
-        with self.assertRaises(ValueError):
-            town.plot_widths("t", P.CELL, ["fake"] * 6, family)
+        low, high = P.MEASURES[family].plot
+        for units in range(48, 129):
+            span = units * vary.STEP
+            layouts = town.plot_layouts(span, family)
+            if not layouts:
+                with self.assertRaises(ValueError):
+                    town.split_frontage("t", self.street(), "north", span, family)
+                continue
+            count = len(layouts[0])
+            self.assertTrue(all(len(k) == count and k.count("real") == 1 for k in layouts), span)
+            for kinds in town._layouts(count + 1):
+                with self.assertRaises(ValueError):
+                    town.plot_widths("t", span, kinds, family)
+            for seed in range(4):
+                houses, split = town.split_frontage("t", self.street(), "north", span, family, seed)
+                widths = [h.footprint[0] for h in houses]
+                self.assertEqual(sum(widths), span, (span, seed))
+                self.assertEqual(len(widths), count, (span, seed))
+                self.assertTrue(all(a != b for a, b in zip(widths, widths[1:])), (span, seed, widths))
+                for h, w in zip(houses, widths):
+                    kind = "real" if h.key == split.real else "fake"
+                    self.assertTrue(max(low, town.least_width(kind, family)) <= w <= high, (span, seed, widths))
+
+    def test_a_frontage_no_split_within_the_range_fills_is_refused(self):
+        family = P.NARROW_FAMILY
+        low, _ = P.MEASURES[family].plot
+        for span in (3 * low, low - vary.STEP, P.CELL + vary.STEP / 2):
+            self.assertEqual(town.plot_layouts(span, family), [], span)
+            with self.assertRaises(ValueError):
+                town.split_frontage("t", self.street(), "north", span, family)
+
+    def test_a_split_holding_fewer_plots_than_its_frontage_takes_is_refused(self):
+        found = self.faults(split=replace(self.split, span=self.split.span + 2 * P.MEASURES[self.split.family].plot[0]))
+        self.assertTrue(any("plots, the" in f and "frontage takes" in f for f in found), found)
 
     def test_the_least_plot_holds_the_narrow_door_between_its_posts_and_no_less(self):
         family = P.NARROW_FAMILY
@@ -2057,12 +2084,6 @@ class NarrowPlots(unittest.TestCase):
         width = math.ceil(town.least_width("real", P.NARROW_FAMILY) / vary.STEP) * vary.STEP
         doc = plan.build(town._plot("least", width, 1, True, "north", town.PLOT_LOOKS[0], P.NARROW_FAMILY), 0)
         self.assertTrue(any(p["part"] == "furnishing" for p in doc["placements"]))
-
-    def test_a_layout_without_exactly_one_real_plot_is_refused(self):
-        street = next(s for s in self.town.streets if s.key == self.split.street)
-        for layout in ("fake fake fake", "real fake real", "fake shop real"):
-            with self.assertRaises(ValueError):
-                town.split_frontage("t", layout, street, "north")
 
 
 if __name__ == "__main__":

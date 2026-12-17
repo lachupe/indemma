@@ -12692,7 +12692,7 @@
   },
   {
    "id": "lab.frontage_split",
-   "sees": "a town cell whose frontage is split into narrow plots wall to wall (\"fake, fake, real, fake\"): one real plot holds the room, its door on the room's exit side and its table on free floor; the other plots are sealed decorative houses with windows only on free fronts and no furnishing; plot widths vary from about 4 to 6, no two neighbours equal, none under the family's least (the narrow door between two slim posts, and for the real plot also its table), and together they fill the cell with no gap",
+   "sees": "a town frontage split into narrow plots wall to wall (\"fake, real, fake\"): the plot count follows from the family's plot range (parts.Measures.plot, 4 to 6 for the narrow house), the most plots that fill the frontage with every plot in the range and no two neighbours equal, so a 16 m cell takes three; the variation places the one real plot, which holds the room, its door on the room's exit side and its table on free floor; the other plots are sealed decorative houses with windows only on free fronts and no furnishing; no plot is ever under the kit's narrowest (the narrow door between two slim posts, and for the real plot also its table), and the plots fill the frontage with no gap",
    "stage": "shared rule",
    "owner": "tools/house_lab/town.py:split_frontage",
    "record": "",
@@ -12705,7 +12705,7 @@
    "guards": [
     "tests/test_lab_town.py"
    ],
-   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps, the split cell's plots among them; tools/house_lab/town.py split_faults() reads the laid plots and their built docs and refuses a split with other than one real plot, a real plot with no exit door or no table, a decorative plot with a real room, door, climb, furnishing or a window on a touching stretch, a plot under its least width, equal neighbours, and a gap or overlap in the frontage",
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps, the split cell's plots among them; tools/house_lab/town.py split_faults() reads the laid plots and their built docs and refuses a split with other than one real plot, a real plot with no exit door or no table, a decorative plot with a real room, door, climb, furnishing or a window on a touching stretch, a plot under the kit's narrowest, a plot count other than the most the frontage takes within the family's plot range, equal neighbours, and a gap or overlap in the frontage",
    "ticket": "FEAT.633 slice 18 part B",
    "state": "open"
   }
