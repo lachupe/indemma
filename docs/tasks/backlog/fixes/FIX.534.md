@@ -54,3 +54,19 @@ Blockers / unverified: none
 ## Triage 2026-11-30
 
 Verdict d (still open, never worked): Never worked (Commit: none). FIX.535 measured part of item 2 (the city bucket 107 to 11); items 1 (arch flanks in a place's kit) and 3 (51 low-course sides) untouched; MAPEDIT.818/822 eye-level look still owed. Owner: cities/walls. Table: docs/tasks/triage-stale-1130.md.
+
+## State (2026-12-17, old-bugs batch 8)
+
+Measured on main's world (`python3 -m bake.tools.place_walls_census --world data/world`, main 7f49e8f56a):
+- Item 2 is done. The `city` bucket is 0 in every group, and the ring rows (ring_missing, ring_inner, ring_on_exception,
+  gate_missing, exit_bare, town_no_ring) are all 0.
+- Item 3 meets its acceptance: course_gap is down from 51 to 47 (towns 10 + 1, other places 32 + 4). Bree 117647 has one
+  side left (west 2.5) of four, Fornost 104228/104206 are gone, the Bruinen path 111186 south has 2.75 left and Rohan has 7.
+- Item 4 is done: MAPEDIT.818 and MAPEDIT.822 are closed.
+- Item 1 is left. The edge bake now gives a street's way kit facts (kit_a/kit_b; bake/side_pieces/side_kits.py decide()).
+  But bake/side_pieces/side_compose.py entrance_rule() R2 still flanks an arch named in the words with `town_wall` (or a
+  wall the words name), never the place's kit. Six archways in kit places draw a free arch frame: 17283-17286 (mannish),
+  1685 N and 8050 N (elven). These come from the `entrances` rows of side_pieces.bin's header. The Blue Mountains cases
+  (66, 68) are now natural rock with no kit (ADR 0166). A kit flank needs the kit's modules beside a street way, but kit
+  layouts are whole sides only (side_kits.layout()). That makes it a design across the sides stage. The ticket stays open
+  for item 1 only.

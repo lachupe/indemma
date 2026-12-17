@@ -8,6 +8,7 @@ from tools.house_lab import checks, plan
 from tools.house_lab.climb import Climb
 from tools.house_lab import parts as P
 from tools.house_lab.footprint import Opening, Shared, room
+from tools.house_lab.vary import Variation, vary
 
 LANE_WIDTH = P.q(8)
 ALLEY_WIDTH = P.q(4)
@@ -53,6 +54,8 @@ class House:
     hidden: tuple[str, ...] = ()
     footprint: tuple[Fraction, Fraction] = (P.q(0), P.q(0))
     thin: tuple[tuple[str, Fraction], ...] = ()
+    variation: Variation = Variation()
+    plain: plan.Fixture | None = None
 
     def extent(self) -> tuple[float, float, float, float]:
         w, d = self.footprint
@@ -258,6 +261,75 @@ def _dwarf_hall() -> plan.Fixture:
                     roof="", family="dwarven", setting="rock")
 
 
+def _hall(key: str, about: str, cols: int, rows: int, levels: int, columns: str, chamber: bool) -> plan.Fixture:
+    cells = [(c, r) for r in range(rows) for c in range(cols)]
+    name = f"{key}-hall"
+    rooms = tuple(room(f"{key}-{c}{r}", 16 * c, 16 * r, 16 * c + 16, 16 * r + 16, hall=name, levels=levels, columns=columns)
+                  for c, r in cells)
+    shared = tuple(Shared(f"{key}-{a}{b}", f"{key}-{c}{d}", "open", source="one hall")
+                   for a, b in cells for c, d in cells if (c, d) in ((a + 1, b), (a, b + 1)))
+    openings = (_w(f"{key}-{cols // 2}{rows - 1}", "south", 16 * (cols // 2) + 8, "door", source="way:the hall's portal"),)
+    if chamber:
+        rooms += (room(f"{key}-chamber", 16 * cols, 16 * rows - 16, 16 * cols + 16, 16 * rows),)
+        shared += (Shared(f"{key}-chamber", f"{key}-{cols - 1}{rows - 1}", "door", P.q(16 * rows - 8), swing_into=f"{key}-chamber",
+                          source="way:hall-chamber (stone doorway)"),)
+    return _fixture(key, about, rooms, shared, openings, (16 * cols + (16 if chamber else 0), 16 * rows), roof="",
+                    family="dwarven", setting="rock")
+
+
+def _dwarf_great() -> plan.Fixture:
+    return _hall("dwarf-great", "a great dwarven hall: 4x3 cells, three storeys high, stone-tree columns branching into the "
+                 "vault, a lesser chamber one storey high beside it", 4, 3, 3, "tree", True)
+
+
+def _dwarf_high() -> plan.Fixture:
+    return _hall("dwarf-high", "a high dwarven hall: 3x2 cells, two storeys high, round columns with base and capital",
+                 3, 2, 2, "round", False)
+
+
+def _dwarf_fluted() -> plan.Fixture:
+    return _hall("dwarf-fluted", "a long dwarven hall: 4x2 cells, one storey, fluted columns", 4, 2, 1, "fluted", False)
+
+
+def _cells(key: str, x0: int, cols: int, rows: int, storey: int, levels: int, columns: str) -> tuple[tuple, tuple]:
+    cells = [(c, r) for r in range(rows) for c in range(cols)]
+    rooms = tuple(room(f"{key}-{c}{r}", x0 + 16 * c, 16 * r, x0 + 16 * c + 16, 16 * r + 16, storey=storey, hall=key,
+                       levels=levels, columns=columns) for c, r in cells)
+    shared = tuple(Shared(f"{key}-{a}{b}", f"{key}-{c}{d}", "open", source=f"one hall {key}")
+                   for a, b in cells for c, d in cells if (c, d) in ((a + 1, b), (a, b + 1)))
+    return rooms, shared
+
+
+def _keep() -> plan.Fixture:
+    hall, hall_ways = _cells("keep", 16, 3, 2, 0, 2, "round")
+    under, under_ways = _cells("under", 16, 3, 2, -1, 1, "square")
+    towers = (room("keep-tw", 0, 0, 16, 16, levels=3), room("keep-te", 64, 16, 80, 32, levels=3))
+    shared = hall_ways + under_ways + (
+        Shared("keep-tw", "keep-00", "door", P.q(8), swing_into="keep-tw", source="way:hall-west tower"),
+        Shared("keep-te", "keep-21", "door", P.q(24), swing_into="keep-te", source="way:hall-east tower"))
+    openings = (_w("keep-11", "south", 40, "door", span="4.4", source="way:the keep's gate"),
+                _w("keep-tw", "north", 8), _w("keep-tw", "west", 8), _w("keep-te", "east", 24), _w("keep-te", "south", 72),
+                _w("keep-00", "north", 24), _w("keep-10", "north", 40), _w("keep-20", "north", 56))
+    return _fixture("keep", "a castle keep: a great hall two storeys high on round columns over a vaulted undercroft, two "
+                    "square towers three storeys high, battlements on every top edge, a gate arch, a round corner tower and "
+                    "tower caps as models", hall + under + towers, shared, openings, (80, 32), roof=plan.BATTLEMENTS,
+                    family="castle", towers=("keep-tw", "keep-te"), round_towers=((P.q(64), P.q(0)),),
+                    climbs=(Climb("turning", "under-00", "keep-00", (P.q(18), P.q("1.3")), 90),))
+
+
+def _curtain() -> plan.Fixture:
+    rooms = (room("curtain-tw", 0, 0, 16, 16, levels=3), room("curtain-wall", 16, 4, 48, 12, levels=2),
+             room("curtain-te", 48, 0, 64, 16, levels=3))
+    shared = (Shared("curtain-wall", "curtain-tw", "door", P.q(8), swing_into="curtain-wall", source="way:west tower-wall passage"),
+              Shared("curtain-wall", "curtain-te", "door", P.q(8), swing_into="curtain-wall", source="way:wall passage-east tower"))
+    openings = (_w("curtain-tw", "west", 8, "door", source="way:the west tower's door"),
+                _w("curtain-wall", "north", 24), _w("curtain-wall", "north", 40), _w("curtain-wall", "south", 32),
+                _w("curtain-tw", "north", 8), _w("curtain-te", "east", 8), _w("curtain-te", "south", 56))
+    return _fixture("curtain", "a curtain wall two storeys high between two square towers three storeys high, a passage in "
+                    "the wall, battlements along both, caps on the towers as models", rooms, shared, openings, (64, 16),
+                    roof=plan.BATTLEMENTS, family="castle", towers=("curtain-tw", "curtain-te"))
+
+
 def _pony() -> plan.Fixture:
     return replace(plan.fixtures()["pony"], key="pony-town", tags=("town",))
 
@@ -270,11 +342,15 @@ def _entrance_design() -> plan.Fixture:
 STONE_BASES = {"none": P.q(0), "plinth": P.PLINTH, "third": P.LEVEL / 3, "storey": P.LEVEL}
 
 
+IRREGULAR = 0.5
+
+
 def _house(key, fixture, street, role, base, size_class, at=(0, 0), **extra) -> House:
     footprint = (fixture.size[0], fixture.size[1]) if fixture else (P.q(16), P.q(48))
-    if fixture is not None:
-        fixture = replace(fixture, stone_to=STONE_BASES[base])
-    return House(key=key, about=fixture.about if fixture else extra.pop("about", key), street=street,
+    variation = extra.pop("variation", Variation(amount=IRREGULAR))
+    plain = replace(fixture, stone_to=STONE_BASES[base]) if fixture is not None else None
+    fixture = vary(plain, variation) if plain is not None else None
+    return House(variation=variation, plain=plain, key=key, about=fixture.about if fixture else extra.pop("about", key), street=street,
                  at=(P.q(at[0]), P.q(at[1])), role=role, base=base, size_class=size_class, fixture=fixture,
                  footprint=footprint, **extra)
 
@@ -343,6 +419,14 @@ def build_town() -> Town:
                        about="placeholder lot on open land"), at=(q(-290), q(-110))),
         replace(_house("dwarf-hall", _dwarf_hall(), "rock", "underground_hall", "none", "big",
                        rows=("D1", "D2", "E1", "F5", "G1")), at=(q(-240), q(90))),
+        replace(_house("dwarf-great", _dwarf_great(), "rock", "underground_hall", "none", "big", rows=("G1",)),
+                at=(q(-240), q(140))),
+        replace(_house("dwarf-high", _dwarf_high(), "rock", "underground_hall", "none", "big", rows=("G1",)),
+                at=(q(-150), q(90))),
+        replace(_house("dwarf-fluted", _dwarf_fluted(), "rock", "underground_hall", "none", "big", rows=("G1",)),
+                at=(q(-150), q(140))),
+        replace(_house("keep", _keep(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-240), q(320))),
+        replace(_house("curtain", _curtain(), "castle", "walkable_outer_house", "none", "big", rows=("G1",)), at=(q(-120), q(320))),
     ]
     houses = tuple(lane_row + wide_row + square_row + slope_row + outer)
 
@@ -381,6 +465,10 @@ def _checklist(houses, rings) -> dict[str, tuple[str, ...]]:
 
 def fixtures() -> dict[str, plan.Fixture]:
     return {h.fixture.key: h.fixture for h in build_town().houses if h.fixture is not None}
+
+
+def plain(key: str) -> plan.Fixture:
+    return {h.key: h.plain for h in build_town().houses if h.plain is not None}[key]
 
 
 def extents(placement: dict) -> tuple[float, float, float, float, float, float]:

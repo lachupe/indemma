@@ -1,5 +1,6 @@
 ---
 name: indemma-where-files-go
+disable-model-invocation: true
 description: >-
   Decide where a Indemma file belongs: the repo (what the game, bake and tools read; tickets; Indemma's own docs),
   indemma-knowledge (game and lore studies, prompts, findings), the store (the library of packs, its release set and closed files), keep/ (paid or

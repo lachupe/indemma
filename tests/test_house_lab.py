@@ -484,7 +484,7 @@ class RoofsAndFloors(unittest.TestCase):
     def test_broad_roof_rises_higher_than_the_valley_pair(self):
         pair = max(f["ridge_y"] for f in plan.build(FIXTURES["block2x2"])["roof"]["fields"])
         broad = max(f["ridge_y"] for f in plan.build(FIXTURES["block2x2-broad"])["roof"]["fields"])
-        self.assertAlmostEqual(broad - pair, roof.NOMINAL * float(P.CELL) / 2)
+        self.assertAlmostEqual(broad - pair, math.tan(math.radians(P.ROOF_PITCH)) * float(P.CELL) / 2)
 
     def test_pony_leaves_its_empty_cell_and_courtyard_open(self):
         for key in ("pony", "courtyard"):

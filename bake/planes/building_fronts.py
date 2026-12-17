@@ -59,6 +59,7 @@ slid?, with?, steps?, inside?, back?, outside?, model?, gate?, tall?, laid, why?
 side). The game: BuildingFront (src/runtime/world/building_front.gd) stands the model there; ModelFooting raises no foot under it."""
 from __future__ import annotations
 
+import functools
 import json
 import math
 import re
@@ -312,7 +313,7 @@ def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, cultur
         if size:
             facts = None if entrance_fronts.said_box(f) else building_size.facts_of(model_path=path)
             if facts:
-                near = building_size.near_of(facts, culture_of(f["key"]) if culture_of else "", building_size.plot_of(f, plates), size)
+                near = building_size.near_of(facts, culture_of(f) if culture_of else "", building_size.plot_of(f, plates), size)
                 w, d = model_fit(near[0], near[1], size, caps.get(space, math.inf))
             else:
                 w, d = model_fit(*size_of(f), size, caps.get(space, math.inf))
@@ -1116,8 +1117,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
         raise ValueError("building fronts: no people (the people step's file, the bake's --people)")
     from bake.planes import mouth_land as ml
     from bake.planes import entrance_fronts
-    by_key = {f["key"]: people_of_front(people, f) for f in fronts_of(edges)}
-    culture = lambda key: by_key.get(key, "")  # noqa: E731
+    culture = functools.partial(people_of_front, people)
     frames = world.parsed("edges.json.gz").get("frames") if world.exists("edges.json.gz") else {}
     storeys = entrance_fronts.levels(frames)
     fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges), size_of, plates=plates, culture_of=culture),
