@@ -42,3 +42,5 @@ Implemented: nothing (filed from the audit)
 Validation: none
 Next action: build as one ticket in its own session
 Blockers / unverified: the audit read code only; estimates are not measures
+
+Note 2026-12-17 (audit): still open. GpuReadback._from_source (src/runtime/core/gpu_readback.gd) still decodes on the caller's thread under the `readback.source` scope.

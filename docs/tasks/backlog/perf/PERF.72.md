@@ -1,7 +1,7 @@
 ---
 id: "PERF.72"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -41,3 +41,7 @@ Implemented: nothing (filed from the audit)
 Validation: none
 Next action: build as one ticket in its own session
 Blockers / unverified: the audit read code only; estimates are not measures
+
+## Closed (2026-12-17)
+
+Superseded by PERF.90 (done, landed cd3972caa7de 2026-12-10): MUME's socket and its writes run on the link's own thread (src/runtime/session/link_thread.gd `_write_to_mud`, commits 9d2e133a13, 72f5e11b92). `put_data` is no longer called in src/runtime/session/core_transport.gd, so a peer that stops reading cannot hold a frame. This is the "link thread of PERF.50 part (e)" route the record names. The "link's state says so" display of a stuck write was not checked.
