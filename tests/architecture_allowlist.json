@@ -678,7 +678,7 @@
 			"res://src/runtime/rooms/prop_looks.gd": "accent_look, the look --accent-look=NAME gives every accent so each can be pictured; a tool's switch set at start, read afterwards.",
 			"res://src/runtime/rooms/map_roof.gd": "The eave and wall heights of the roof kit read from its model once (-1 until read): scene-resource facts, main thread.",
 			"res://src/runtime/rooms/way_looks/way_looks.gd": "Shared scene resources are the main thread's (architecture rule 6): the slab meshes by family and width, made when a room hangs its ways (the old door slabs' cache, moved here with the looks); kept for the process.",
-			"res://src/runtime/rooms/way_object.gd": "Shared scene resources are the main thread's (architecture rule 6): the cloths by size and the woven and web materials, made when a room hangs its ways; kept for the process.",
+			"res://src/runtime/rooms/way_object.gd": "Shared scene resources are the main thread's (architecture rule 6): the cloths by size and a secret's kit cover cut to its window by wall and window size (_made), and the woven and web materials, made when a room hangs its ways; kept for the process.",
 			"res://src/runtime/rooms/map_room_view.gd": "listed_openings (the doorways built open, with no leaf: the walls and the room across, filled by build_map_room() on the main thread) and the shaded meshes by palette; kept for the process.",
 			"res://src/runtime/rooms/terrain_dressing.gd": "Shared scene resources are the main thread's (architecture rule 6): the shared meshes, webs, canopies, toned copies and the eye's mesh and material, made when a room is dressed; _dressing_roads is the roads of the room being dressed, written and read inside build_details() on the main thread alone (fits() never reads it, so another thread may ask fits()).",
 			"res://src/runtime/rooms/map_terrain.gd": "The north-south and east-west word RegExes (made on first use).",
@@ -705,7 +705,7 @@
 			"res://tools/found_gd/rooms/place_floor.gd": "LAND_NAMES' words compiled once at class load, as the RegEx list build() reads for each catalogue (ARCH.25): a table made from a const dictionary, not a word list of its own.",
 			"res://src/runtime/rooms/prop_arrangement.gd": "The number words' patterns, compiled once at class load (ARCH.25): one `\\\\b<number word>\\\\b ... $` pattern for each key of NUMBERS, which is data of this file, not a word list.",
 			"res://src/runtime/hud/ui_theme.gd": "The theme files as read (FEAT.493: tokens.json, metrics.json, the palettes of data/ui/themes and user://themes): read once a process on the first ask, from the main thread, then only read; reload() reads them again. HudPalette, HudStyle's static builders, the minimap and the menu ask for palettes with no context to carry them.",
-			"res://src/runtime/render/model_meshes.gd": "PERF.3 S1: the one memo of meshes made of model files, main thread only: a mesh made of a stand-in kept until its file comes, the pairs old to new for the rooms' swap."
+			"res://src/runtime/render/model_meshes.gd": "PERF.3 S1: the one memo of meshes made of model files, main thread only: a mesh made of a stand-in kept until its file comes, the pairs old to new for the rooms' swap, and the tree kit each made prefix was made under (follow())."
 		},
 		"app_untyped": {
 			"res://tools/frame_cost_probe.gd": "Its app is a Node, as perf_probe.gd's (the probe loads the scene itself). "

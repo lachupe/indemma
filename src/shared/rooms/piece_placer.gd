@@ -34,17 +34,17 @@ static func kinds(name: String = "cover") -> Dictionary:
 static func kind_row(kind: String, name: String = "cover") -> Dictionary:
 	return kinds(name).get(kind, {})
 
-static func class_of(dial: Dictionary, kind: String, pose: Transform3D, feature: bool, counted: Array = []) -> int:
+static func class_of(dial: Dictionary, kind: String, pose: Transform3D, feature: bool, counted: Array = [], light: bool = GraphicsWords.light()) -> int:
 	if kind in TerrainPlacing.GROUND_PIECES:
 		return DistanceDial.OFF
 	if feature:
 		return DistanceDial.PIECE
 	if kind in (dial.get("counted_kinds", []) as Array) or pose in counted:
 		return DistanceDial.COUNTED
-	if NatureKit.is_tree(kind):
+	if NatureKit.is_tree(kind, light):
 		return DistanceDial.TREE
-	if NatureKit.is_rock(kind):
-		var reach: float = (NatureKit.radius_of(kind) if NatureKit.has(kind) else 0.5) * pose.basis.get_scale().x
+	if NatureKit.is_rock(kind, light):
+		var reach: float = (NatureKit.radius_of(kind, light) if NatureKit.has(kind) else 0.5) * pose.basis.get_scale().x
 		return DistanceDial.STONE if reach <= float(dial.get("stone_most", 0.5)) else DistanceDial.ROCK
 	return DistanceDial.UNDERGROWTH
 
@@ -63,14 +63,14 @@ static func cover_classes(cover: Dictionary, dial: Dictionary) -> Dictionary:
 	classes[COUNT] = DistanceDial.class_numbers(dial, DistanceDial.COUNTED)
 	return classes
 
-static func own_class(dial: Dictionary, kind: String, pose: Transform3D, fixed: Array, counted: Array) -> int:
-	return DistanceDial.OFF if pose in fixed else class_of(dial, kind, pose, false, counted)
+static func own_class(dial: Dictionary, kind: String, pose: Transform3D, fixed: Array, counted: Array, light: bool = GraphicsWords.light()) -> int:
+	return DistanceDial.OFF if pose in fixed else class_of(dial, kind, pose, false, counted, light)
 
 static func row_custom(dial: Dictionary, kind_class: int, start: float) -> Color:
 	return DistanceDial.custom(dial, kind_class, start)
 
-static func footprint(kind: String, scale: float) -> float:
-	return (NatureKit.radius_of(kind) if NatureKit.has(kind) else 0.5) * scale
+static func footprint(kind: String, scale: float, light: bool = GraphicsWords.light()) -> float:
+	return (NatureKit.radius_of(kind, light) if NatureKit.has(kind) else 0.5) * scale
 
 static func tries(dial: Dictionary) -> int:
 	return int((dial.get("ranks", {}) as Dictionary).get("tries", 6))

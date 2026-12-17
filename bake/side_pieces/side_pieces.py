@@ -78,7 +78,7 @@ MESHES = ["rock", "stone", "log", "wall", "fence", "post", "mound", "reed", "sno
           "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"]
 ROUND_MESHES = ("rock", "mound", "scree", "thicket", "lip_crag")
 ROLES = ["core", "hero", "cover", "small", "enclosure", "join", "filler", "frame", "lintel", "ford", "mouth", "kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth",
-         "kit_plain"]
+         "kit_plain", "kit_lining"]
 CLOSES_BIT = 0x80
 
 REED_GREEN, SEDGE = 0x6f9450, 0x9a9642
@@ -864,13 +864,16 @@ def free_line(key, rec, trimmed):
     return fr.free_arch(rec) and key not in trimmed
 
 
-def off_given(ps, spans):
-    """`ps` laid round the stretches `spans` (u0, u1) another key owns (owners_before()): a kit module by its centre (off_centres()), any other
-    piece by its reach, as round a plot model (side_small.off_spans())."""
+def off_given(ps, spans, tiled=()):
+    """`ps` laid round the stretches `spans` (u0, u1) another key owns (owners_before()). The pieces of the roles `tiled` stand as laid: the layer
+    that laid them tiled them up to the spans (side_kits.tiled_roles(): a kit wall's modules, ADR 0403). Any other kit piece (a doorway's piece, a
+    post, a house row's or a ring's walls) goes by its centre (off_centres()), any other piece by its reach, as round a plot model
+    (side_small.off_spans())."""
     if not spans:
         return ps
-    kit = [p for p in ps if p.role.startswith("kit_")]
-    return off_centres(kit, spans) + sm.off_spans([p for p in ps if not p.role.startswith("kit_")], spans)
+    kit = [p for p in ps if p.role.startswith("kit_") and p.role not in tiled]
+    rest = [p for p in ps if not p.role.startswith("kit_")]
+    return [p for p in ps if p.role in tiled] + off_centres(kit, spans) + sm.off_spans(rest, spans)
 
 
 def built_wall(rec):
@@ -1054,19 +1057,19 @@ def candidates(c, key, given=()):
     retried = False
     while True:
         rec, g = out["rec"], out["g"]
-        small = None if key in trimmed or key in taken else sm.lay(sys.modules[__name__], world, by_key.get(key) or {"key": key, "a": key.split(":")[0]}, g, rec, ground, corridors_near(index, *box_of(g)), counts, failures, world.get("models") or frozenset(), kit_clear := [], out["small_gaps"], out["over_ways"])
+        small = None if key in trimmed or key in taken else sm.lay(sys.modules[__name__], world, by_key.get(key) or {"key": key, "a": key.split(":")[0]}, g, rec, ground, corridors_near(index, *box_of(g)), counts, failures, world.get("models") or frozenset(), kit_clear := [], out["small_gaps"], out["over_ways"], yielded)
         if small is not None:
             laid, how = sm.settle(sys.modules[__name__], g, rec, small[0], small[1], ground, counts)
-            laid = off_given(laid, yielded); kit_clear += yielded
+            laid = off_given(laid, yielded, sk.tiled_roles(rec) if small[1] == sk.KIT else ()); kit_clear += yielded
             out["stones"], out["wall_extra"] = laid, sw.wet_spans(g, ground) + kit_clear; by_kind[small[1]] += len(laid); by_role.update(p.role for p in laid)
             landed.update({key} if how == "land" else ()); held.update({key: how} if how == "water" else {}); why.update({key: how} if how == "small_room" else {})
             out["unframed"] = bool(counts["frames_unstood"])
             break
         if rec.get("blocker") == sk.KIT:
             out["wall_extra"] = []
-            ps = sk.lay(sys.modules[__name__], g, rec, ground, index, out["wall_extra"], out["over_ways"], lambda w, e=by_key.get(key) or {"key": key}: sm.same_place(world, e, w), lambda w, e=by_key.get(key) or {"key": key}: sm.storey_apart(world, e, w)); counts["kit_left_for_ways"] += not ps; by_kind[sk.KIT] += len(ps); by_role.update(p.role for p in ps)
+            ps = sk.lay(sys.modules[__name__], g, rec, ground, index, out["wall_extra"], out["over_ways"], lambda w, e=by_key.get(key) or {"key": key}: sm.same_place(world, e, w), lambda w, e=by_key.get(key) or {"key": key}: sm.storey_apart(world, e, w), yielded); counts["kit_left_for_ways"] += not ps; by_kind[sk.KIT] += len(ps); by_role.update(p.role for p in ps)
             stood = bool(ps)
-            out["stones"] = off_given(ps, yielded); out["wall_extra"].extend(yielded)
+            out["stones"] = off_given(ps, yielded, sk.tiled_roles(rec)); out["wall_extra"].extend(yielded)
             if not stood and "entrance" not in rec and key in by_key and not retried:
                 retried = True; out["rec"] = kit_course(rec); counts["kit_walls_coursed"] += 1
                 continue
@@ -1439,8 +1442,11 @@ def verify(result, world, edges, doc, ground):
     """T1, T3, T7, T8 over the placed pieces; appends to result["failures"] and result["warnings"]."""
     fails, warn = result["failures"], result.setdefault("warnings", Counter())
     keys, ps, c = flat(result); edge_of = {e["key"]: e for e in edges}
-    for key, spans in sorted(stretches.owners(world["rooms"], stretches.edges_of(edge_of, result["pieces"]), result["pieces"], stretches.drawn_together(world, result.get("inside")), result.get("joined")).items()):
+    laid_by, together = stretches.edges_of(edge_of, result["pieces"]), stretches.drawn_together(world, result.get("inside"))
+    for key, spans in sorted(stretches.owners(world["rooms"], laid_by, result["pieces"], together, result.get("joined")).items()):
         fails.setdefault("T10", []).append((key, "doubled:" + ",".join("%.2f-%.2f" % s for s in spans)))
+    for key, spots in sorted(stretches.slot_doubles(laid_by, result["pieces"], together).items()):
+        fails.setdefault("T10", []).append((key, "slot:" + ",".join("%.2f,%.2f" % s for s in sorted(set(spots)))))
     for key, laid in sorted(result["pieces"].items()):
         why = one_wall.failing([p.mesh for p in laid], list(((result.get("sides") or {}).get(key) or {}).get("faces", {}).values()))
         if why:
@@ -1730,7 +1736,24 @@ def flanks_of(keys, owners, recs, home):
     return None, False
 
 
-def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None):
+def cover_of(face, f, wall, family, rec, shell_rooms, key=""):
+    if not face.get("covered"):
+        return None
+    if str(face.get("room", "")) in shell_rooms:
+        return {"of": "shell"}
+    if wall == "kit":
+        faces = rec.get("faces") or {}
+        kit = str((faces.get(f) or {}).get("kit") or next((str(x.get("kit")) for x in faces.values() if isinstance(x, dict) and x.get("kit")), ""))
+        reach = sk.reach_of(rec, key, f) if rec.get("doorway") else None
+        return {"of": "kit", "family": family or "worked", "kit": kit,
+                "reach": reach if reach is not None else [round(way_records.depth_of(wall, family) / 2.0, 3)] * 2}
+    spec = SPEC.get(wall.split(":", 1)[1]) if wall.startswith("course:") else None
+    if spec:
+        return {"of": "course", "kind": wall.split(":", 1)[1], "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6]}
+    return {"of": "leaf"}
+
+
+def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset()):
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
     pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home, shown = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}, {}
@@ -1801,7 +1824,9 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                 rec = recs.get(own[hinge] or "") or {}
                 if own[hinge] and not any(over.get(k) for k in (key, own[hinge])) and ("blocker" in rec or "enclosure" in rec or sb.body_of(rec)) and not rec.get("same_as"):
                     unlaid.append((own[hinge], "seat unlaid"))
-        answers[key] = {"faces": {f: {"wall": walls[f], "depth": way_records.depth_of(walls[f], fams[f])} for f in faces}, "hinge": hinge}
+        answers[key] = {"faces": {f: {"wall": walls[f], "depth": way_records.depth_of(walls[f], fams[f]),
+                                      "cover": cover_of(faces[f], f, walls[f], fams[f], recs.get(own[f] or "") or {}, shell_rooms, own[f] or "")} for f in faces},
+                        "hinge": hinge}
         if leaf_row(row):
             for f, face in faces.items():
                 fk = "%s:%s|" % (face.get("room", ""), face.get("dir", ""))
@@ -1896,7 +1921,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), memo, shell)
     result["way_through"] = through
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
-                                                                    model_doors.Faces(table), world.get("mini_rooms"))
+                                                                    model_doors.Faces(table), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()))
     result["seat_unlaid"] = unlaid
     result["failures"]["T8"] += unlaid
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))
