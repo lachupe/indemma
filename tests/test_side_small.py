@@ -501,18 +501,25 @@ class ShellRooms(unittest.TestCase):
              "shells": {"space:inn": {"model": "res://inn.glb", "rooms": ["door", "hall", "loft"]}}}
 
     def test_every_room_of_a_shelled_miniature_is_under_its_model(self):
-        self.assertEqual(sm.table_over(self.TABLE), {"door": "building", "hall": "building", "loft": "building"})
+        self.assertEqual(sm.table_over(self.TABLE), {"door": sm.SHELL, "hall": sm.SHELL, "loft": sm.SHELL})
 
     def test_its_kit_walls_are_laid_and_shown_from_all_its_rooms_alone(self):
         over, inside = sm.table_over(self.TABLE), {}
         for key, e, rec in (("door:north|hall:south", {"a": "door", "b": "hall"}, {"blocker": sk.KIT}),
                             ("street:north|door:south", {"a": "street", "b": "door"}, {"blocker": sk.KIT, "entrance": {}}),
-                            ("hall:east|", {"a": "hall"}, {"blocker": sk.KIT})):
+                            ("hall:east|", {"a": "hall"}, {"blocker": sk.KIT}),
+                            ("hall:west|yard:east", {"a": "hall", "b": "yard"}, {"blocker": "drystone_wall", "by": "place"}),
+                            ("loft:north|", {"a": "loft"}, {"blocker": "thicket", "by": "land"})):
             self.assertFalse(sm.under_model(dict(e, key=key), rec, over, inside, key), key)
         whole = sm.whole_buildings(inside, sm.table_buildings(self.TABLE))
-        self.assertEqual(set(whole), {"door:north|hall:south", "street:north|door:south", "hall:east|"})
+        self.assertEqual(set(whole), {"door:north|hall:south", "street:north|door:south", "hall:east|", "hall:west|yard:east", "loft:north|"})
         self.assertTrue(all(rooms == ["door", "hall", "loft"] for rooms in whole.values()), whole)
-        self.assertTrue(sm.under_model({"a": "hall", "b": "yard"}, {"blocker": "drystone_wall", "by": "place"}, over))
+
+    def test_no_side_of_a_shelled_room_is_held_for_a_model_its_inside_never_shows(self):
+        over = sm.table_over(self.TABLE)
+        for e in ({"a": "hall"}, {"a": "loft", "b": "yard"}, {"a": "door", "b": "street"}):
+            for rec in ({"blocker": "drystone_wall", "by": "words"}, {"blocker": "thicket", "by": "land"}, {"blocker": sk.KIT}):
+                self.assertFalse(sm.under_model(e, rec, over), (e, rec))
 
 
 class Shipped(unittest.TestCase):

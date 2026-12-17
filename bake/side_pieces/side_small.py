@@ -54,6 +54,9 @@ def join_kind(own, kind, courses):
     return own if own in courses and kind in courses else kind
 
 
+SHELL = "shell"
+
+
 def model_rooms(world, edges):
     scales = world.get("scales") or {}
     out = {}
@@ -65,7 +68,7 @@ def model_rooms(world, edges):
                 out[room] = "portal"
     built = {str(r) for r in world.get("building_models") or ()}
     out.update({r: "building" for r in built})
-    out.update({str(r): "building" for shell in (world.get("shells") or {}).values() for r in shell["rooms"]})
+    out.update({str(r): SHELL for shell in (world.get("shells") or {}).values() for r in shell["rooms"] if str(r) not in built})
     for e in edges:
         if {e.get("a"), e.get("b")} <= built and "down" in (e.get("dir_a"), e.get("dir_b")):
             out[e["a"] if e.get("dir_a") == "down" else e["b"]] = "storey"
@@ -193,6 +196,10 @@ def under_model(e, rec, over, inside=None, key=None, reach=None, unreached=None)
         return False
     rooms = [r for r in (e.get("a"), e.get("b")) if r]
     kinds = {over.get(r) for r in rooms}
+    if SHELL in kinds:
+        if inside is not None:
+            inside[key or e.get("key")] = sorted(r for r in rooms if over.get(r) == SHELL)
+        return False
     if kinds & {"building", "storey", "inside"}:
         from bake.side_pieces import side_compose as sc
         if "inside" in kinds:
