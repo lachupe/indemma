@@ -72,5 +72,5 @@ Since filing, the A-list colour/edge tables (map_room_view, ground_model, ground
 ground_kinds and the three room_facts files joined it (the bake split moved files). Most remaining copies are bake inputs
 (a package bake), and the cave-shell question (299 of 8,996 frame rooms move between cave shell and builder) is the user's
 design call recorded in the ticket. No fix branch in this batch: the next slice is the terrain.class row with its owner in
-src/shared/map beside SkyRule, its Python mirror and parity fixture, then the C copies moved one group at a time (walled,
+src/shared/map (SkyRule itself lives in tools/found_gd/rooms/sky_rule.gd), its Python mirror and parity fixture, then the C copies moved one group at a time (walled,
 built-or-dug, plate), each with a package bake.
