@@ -87,7 +87,6 @@ func check_tile() -> void:
 	if not FileAccess.file_exists(path) or not pieces.read(path) or not SideFillFixture.chunks_here(map):
 		print("Side dial: no side_pieces.bin and side_chunks.bin, the tile check is left out")
 		return
-	pieces._lit.fill(1)
 	var draw: SideDraw = SideFillFixture.filled(map, pieces)
 	check(draw != null, "the side fill finishes")
 	if draw == null:

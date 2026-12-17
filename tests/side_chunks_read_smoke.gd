@@ -9,7 +9,7 @@ func run() -> void:
 	var chunks := SideChunks.new()
 	check(chunks.read(file), chunks.reason)
 	var broken: Array[String] = []
-	for key: Vector4i in chunks.keys():
+	for key: Vector4i in chunks.where.keys():
 		check(key.x >= 0 and key.x < chunks.frames.size(), "tile %s names a frame the file has" % key)
 		var raw: PackedByteArray = chunks.blob(key)
 		var tile: Dictionary = SideChunks.decode(raw)

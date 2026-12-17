@@ -76,7 +76,7 @@ var _dial: Dictionary = {}
 var _dial_source: Dictionary = {}
 var _fill := SideFill.new()
 var _stale: bool = false
-var _masks: Dictionary[Vector4i, PackedByteArray] = {}
+var masks: Dictionary[Vector4i, PackedByteArray] = {}
 var _wanted: Array[Vector4i] = []
 var _ring_dirty: bool = true
 var _kits := SideKitDraw.new()
@@ -171,11 +171,11 @@ func _process(_delta: float) -> void:
 	FrameBudget.end(&"side_draw")
 
 var _fade_key: Array = []
-var _tiles_version: int = 0
+var tiles_version: int = 0
 
 func fade_key(camera: Camera3D, focus: Vector3, transparent: bool, here: Vector3, room: String) -> Array:
 	var lens: Array = [camera.global_transform, camera.projection, camera.size, camera.fov] if camera != null else []
-	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, _tiles_version]
+	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, tiles_version]
 
 func follow_frame(frame: int, storeys: Array[int]) -> void:
 	if frame == _frame and storeys == _storeys:
@@ -366,11 +366,11 @@ func remask(tiles: Array) -> void:
 		if node == null:
 			continue
 		var posed: Dictionary = node.get_meta(&"side_posed")
-		var before: PackedByteArray = _masks[tile]
+		var before: PackedByteArray = masks[tile]
 		var mask: PackedByteArray = mask_of(tile, posed)
 		if mask == before:
 			continue
-		_masks[tile] = mask
+		masks[tile] = mask
 		var rows_changed := PackedByteArray()
 		rows_changed.resize(mask.size())
 		for k: int in mask.size():
@@ -391,7 +391,7 @@ func remask(tiles: Array) -> void:
 			if rows_changed[int(kit[1])] == 1:
 				build_kits(node, posed, mask)
 				break
-		_tiles_version += 1
+		tiles_version += 1
 
 func build_kits(node: Node3D, posed: Dictionary, mask: PackedByteArray) -> void:
 	var made: Vector2i = node.get_meta(&"kit_made", Vector2i.ZERO)
@@ -579,8 +579,8 @@ func release(tile: Vector4i) -> void:
 			if attached != null and attached.wall_fade != null:
 				SideKitDraw.count_faded(holder, false, attached.wall_fade.kit_faded_rooms)
 	built.erase(tile)
-	_masks.erase(tile)
-	_tiles_version += 1
+	masks.erase(tile)
+	tiles_version += 1
 	remove_child(node)
 	node.queue_free()
 
@@ -658,9 +658,9 @@ func upload(tile: Vector4i) -> int:
 	build_kits(node, posed, mask)
 	add_child(node)
 	built[tile] = node
-	_masks[tile] = mask
+	masks[tile] = mask
 	KitLoad.when_in(ModelMeshes.under(node), _renew_tile.bind(tile, node.get_instance_id()))
-	_tiles_version += 1
+	tiles_version += 1
 	return bytes
 
 func shared_facts() -> Dictionary:

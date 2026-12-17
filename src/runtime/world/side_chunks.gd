@@ -40,9 +40,6 @@ func read(file: String) -> bool:
 		at += INDEX_SIZE
 	return true
 
-func keys() -> Array:
-	return where.keys()
-
 func blob(key: Vector4i) -> PackedByteArray:
 	var span: Vector2i = where.get(key, Vector2i(-1, 0))
 	if span.x < 0:

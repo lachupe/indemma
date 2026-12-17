@@ -81,11 +81,11 @@ func run() -> void:
 func check_filled(pieces: SidePieces) -> void:
 	var map: MapCatalogue = SideFillFixture.map_of_folder()
 	check(SideFillFixture.chunks_here(map), "the bake folder holds %s" % SideChunks.FILE)
-	pieces._lit.fill(1)
 	var draw: SideDraw = SideFillFixture.filled(map, pieces)
 	if draw == null:
 		check(false, "the side fill finishes")
 		return
+	draw.catalogue = null
 	draw.follow_origin(Vector3i.ZERO)
 	var best: Vector4i = SideFillFixture.densest(draw)
 	check(best.x == 0, "the world has a side tile")
@@ -126,13 +126,13 @@ func check_filled(pieces: SidePieces) -> void:
 				and pose.origin.z <= 1.0 and pose.origin.z >= -SidePieces.TILE - 1.0 and pose.basis.get_scale().is_finite() and pose.basis.get_scale().y > 0.0
 	check(inside, "every pose is finite and stands in its tile")
 	check_room_tiles(draw, pieces)
-	check_discovery(draw, pieces, best)
+	check_discovery(draw, pieces, best, map)
 	check_land_hidden(draw)
 	check_frames(draw, pieces)
 	draw.free()
 	check_kit_trees(map, pieces, best)
 
-func check_discovery(draw: SideDraw, pieces: SidePieces, best: Vector4i) -> void:
+func check_discovery(draw: SideDraw, pieces: SidePieces, best: Vector4i, map: MapCatalogue) -> void:
 	var posed: Dictionary = draw.posed_of(best)
 	var edges := PackedInt32Array(posed["edges"])
 	var pick: int = -1
@@ -143,21 +143,21 @@ func check_discovery(draw: SideDraw, pieces: SidePieces, best: Vector4i) -> void
 	check(pick >= 0, "the densest tile has a closed edge between rooms")
 	if pick < 0:
 		return
-	var map: MapCatalogue = draw.catalogue
+	draw.catalogue = map
 	for edge: int in edges:
 		for id: String in [pieces.room_a[edge], pieces.room_b[edge]] if edge >= 0 else []:
 			if not id.is_empty():
 				map.rooms[id] = {}
 	DiscoveryPolicy.of(map).enabled = true
 	draw.follow_discovery()
-	var none: PackedByteArray = draw._masks[best]
+	var none: PackedByteArray = draw.masks[best]
 	check(none.count(0) == none.size(), "no room discovered: every edge of the tile is masked")
-	var version: int = draw._tiles_version
+	var version: int = draw.tiles_version
 	draw.follow_discovery()
-	check(draw._tiles_version == version, "no change in discovery: nothing is touched")
+	check(draw.tiles_version == version, "no change in discovery: nothing is touched")
 	DiscoveryPolicy.of(map).visit(pieces.room_a[pick])
 	draw.follow_discovery()
-	var mask: PackedByteArray = draw._masks[best]
+	var mask: PackedByteArray = draw.masks[best]
 	var wrong: int = 0
 	var shown: int = 0
 	for k: int in edges.size():
@@ -166,7 +166,7 @@ func check_discovery(draw: SideDraw, pieces: SidePieces, best: Vector4i) -> void
 		shown += 1 if mask[k] != 0 else 0
 		wrong += 1 if (mask[k] != 0) != wanted else 0
 	check(wrong == 0 and shown > 0, "a room discovered: its sides show, no other (%d shown, %d wrong)" % [shown, wrong])
-	check(draw._tiles_version == version + 1, "only the tile of the discovered room is touched (%d)" % (draw._tiles_version - version))
+	check(draw.tiles_version == version + 1, "only the tile of the discovered room is touched (%d)" % (draw.tiles_version - version))
 	check(mask == draw.mask_of(best, posed), "incremental sight equals the full recompute")
 	DiscoveryPolicy.of(map).enabled = false
 	DiscoveryPolicy.of(map).configure(map, {}, false)
@@ -349,9 +349,7 @@ func check_kits() -> void:
 	var posed: Dictionary = SideDraw.pose_chunk(decoded, made, {}, {}, {})
 	var draw := SideDraw.new()
 	draw.take_pieces(made)
-	draw.catalogue = MapCatalogue.new()
 	draw.follow_origin(Vector3i.ZERO)
-	made._lit.fill(1)
 	var tile: Vector4i = SideDraw.key_of(Vector2i.ZERO)
 	draw.fill().posed[tile] = posed
 	draw.upload(tile)

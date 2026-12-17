@@ -43,7 +43,7 @@ func start(file: String, table: SidePieces, near: Vector2, frame: int, files: Di
 	_files = files
 	_dial = dial
 	_looks = looks
-	for key: Vector4i in chunks.keys():
+	for key: Vector4i in chunks.where.keys():
 		var game: int = table.frames.find(chunks.frames[key.x]) if key.x < chunks.frames.size() else -1
 		if game < 0:
 			continue
@@ -62,15 +62,15 @@ func start(file: String, table: SidePieces, near: Vector2, frame: int, files: Di
 	_made.resize(_keys.size())
 	started_ms = Time.get_ticks_msec()
 	stage = NAMING
-	_task = WorkerThreadPool.add_group_task(_name_one, _keys.size(), -1, true, "SideFill.name")
+	_task = FanOut.start(_name_one, _keys.size(), "SideFill.name")
 
 func step(draw: SideDraw, block: bool = false) -> bool:
 	if stage == LEARNING:
 		learn_some(draw, -1 if block else Time.get_ticks_usec() + LEARN_USEC)
 		return false
-	if not filling() or not (block or WorkerThreadPool.is_group_task_completed(_task)):
+	if not filling() or not (block or FanOut.finished(_task)):
 		return false
-	WorkerThreadPool.wait_for_group_task_completion(_task)
+	FanOut.wait(_task)
 	_task = -1
 	if stage == NAMING:
 		var wanted: Dictionary[String, bool] = {}
@@ -96,7 +96,7 @@ func learn_some(draw: SideDraw, until: int) -> void:
 			return
 	_facts = draw.shared_facts()
 	stage = POSING
-	_task = WorkerThreadPool.add_group_task(_pose_one, _keys.size(), -1, true, "SideFill.pose")
+	_task = FanOut.start(_pose_one, _keys.size(), "SideFill.pose")
 
 func fill_now(draw: SideDraw) -> void:
 	while filling():
@@ -104,7 +104,7 @@ func fill_now(draw: SideDraw) -> void:
 
 func reset() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_group_task_completion(_task)
+		FanOut.wait(_task)
 	_task = -1
 	stage = IDLE
 	_to_learn.clear()

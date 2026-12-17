@@ -280,7 +280,6 @@ func check_draw() -> void:
 	raw.append_array(text)
 	var made := SidePieces.new()
 	check(made.from_raw(raw), "synthetic file reads: " + made.reason)
-	made._lit.fill(1)
 	var bank := {"edge": 0, "own": 6,
 		"vertices": PackedFloat32Array([0, 0, 0, 4, 0, 0, 4, 0.5, -2, 0, 0.5, -2]),
 		"normals": PackedFloat32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]),
@@ -292,7 +291,6 @@ func check_draw() -> void:
 	var posed: Dictionary = SideDraw.pose_chunk(decoded, made, {}, {}, {})
 	var draw := SideDraw.new()
 	draw.pieces = made
-	draw.catalogue = MapCatalogue.new()
 	var tile: Vector4i = SideDraw.key_of(Vector2i.ZERO)
 	draw.fill().posed[tile] = posed
 	draw.upload(tile)

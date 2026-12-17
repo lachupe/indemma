@@ -16,16 +16,16 @@ func check_fill() -> void:
 	var draw := SideDraw.new()
 	draw.catalogue = map
 	draw.take_pieces(pieces)
-	pieces._lit.fill(1)
 	var started: int = Time.get_ticks_msec()
 	draw.fill_now()
 	var fill: SideFill = draw.fill()
+	draw.catalogue = null
 	check(fill.ready(), "the fill finishes (stage %d)" % fill.stage)
 	print("Side fill: %d tiles posed in %d ms" % [fill.posed.size(), Time.get_ticks_msec() - started])
 	var chunks := SideChunks.new()
 	check(chunks.read(folder.path_join(SideChunks.FILE)), chunks.reason)
 	var known: int = 0
-	for key: Vector4i in chunks.keys():
+	for key: Vector4i in chunks.where.keys():
 		if key.x < chunks.frames.size() and pieces.frames.has(chunks.frames[key.x]):
 			known += 1
 	check(fill.posed.size() == known, "every tile of a known frame is posed once: %d of %d" % [fill.posed.size(), known])
@@ -66,9 +66,9 @@ func check_fill() -> void:
 		return
 	var layers: Array[Node] = node.find_children("Side_*", "MultiMeshInstance3D", true, false)
 	check(not layers.is_empty(), "the tile has MultiMesh layers")
-	var version: int = draw._tiles_version
+	var version: int = draw.tiles_version
 	draw.remask([best])
-	check(draw._tiles_version == version, "a remask with nothing changed touches nothing")
+	check(draw.tiles_version == version, "a remask with nothing changed touches nothing")
 	var posed: Dictionary = draw.posed_of(best)
 	var edges := PackedInt32Array(posed["edges"])
 	var local: int = -1
@@ -80,10 +80,10 @@ func check_fill() -> void:
 	if local < 0 or edges[local] < 0:
 		return
 	var edge: int = edges[local]
-	pieces._lit[edge] = 2
+	pieces.closed[edge] = 0
 	draw.remask([best])
-	var mask: PackedByteArray = draw._masks[best]
-	check(not draw.shows(edge) and mask[local] == 0 and draw._tiles_version == version + 1, "an unlit edge's mask clears and the tile is touched once")
+	var mask: PackedByteArray = draw.masks[best]
+	check(not draw.shows(edge) and mask[local] == 0 and draw.tiles_version == version + 1, "an edge no longer closed clears its mask and the tile is touched once")
 	for layer: Node in layers:
 		var row: Array = layer.get_meta(SideDraw.META_ROW)
 		var stride: int = layer.get_meta(SideDraw.META_STRIDE)
@@ -94,7 +94,7 @@ func check_fill() -> void:
 			check(hidden == zero or not hidden, "a hidden edge's instance is zeroed, the rest kept")
 			if hidden and not zero:
 				return
-	pieces._lit[edge] = 1
+	pieces.closed[edge] = 1
 	draw.remask([best])
-	check((draw._masks[best] as PackedByteArray)[local] != 0, "lighting the edge again shows it")
+	check((draw.masks[best] as PackedByteArray)[local] != 0, "closing the edge again shows it")
 	draw.free()
