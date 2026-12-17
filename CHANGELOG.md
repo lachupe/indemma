@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-17 — House lab: high and wide dwarven halls with round, fluted and stone-tree columns
+
 ## 2026-12-17 — Elven towers in Valinor and the elven lands draw the new elven tower model
 
 ## 2026-12-17 — Gates and archways in built walls no longer stand proud of the wall at their jambs.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-14 — The 0.2.2 update has its own What's new text in the launcher.
 
 ## 2026-12-14 — Replaced five more procedural props (bow rack, workshop tool rack, barracks wooden bunk, mine ore cart, fish-drying rack) with textured Meshy models.
-
-## 2026-12-14 — The corner minimap now resizes freely into non-square proportions with a subtle hairline grip and displays a crisp circular Westmarch compass dial inside its upper-left corner.
