@@ -38,6 +38,7 @@ Fast: a test that the preload list holds every sound bed and point row. Deep: a 
 ## Decisions and evidence
 
 Seen 2026-12-17 in the laptop log: KitLoad warnings for field_night, wind_bare, stream, bird_field_1, bird_field_2, forest, hills read after Loading ended. The same run: models stage 69.0 s (PERF.127, PERF.131 evidence).
+- Decided by the user, 2026-12-17: "Laptop has 32Gb, throw in more preloads, i guess." RAM may be traded for preloading on both machines (the laptop run used 6.6 GB RSS; storage/perf/laptop-run-2026-12-17-2123.md). Related: PERF.149, PERF.150.
 
 ## Handoff / resume
 
