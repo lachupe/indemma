@@ -1498,7 +1498,7 @@
   },
   {
    "id": "way.vertical",
-   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or a kind that stands free, branch \"no support\", in its own material), a deck's ladder beside it (a bridge's over its side near the bank, a waterfront deck's such as a pier over the end it runs out to, one deck rule deck_ends.deck_of() for both, FIX.1200); a way down linked to the way up of the room under it stands at that way's point of the plan, whatever the two rooms' rectangles (WayRules.column_under(); the end names the room in `column`; MAPEDIT.1379's class: 20 pairs of the trial bake had one local spot in two different room frames)",
+   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or, with none, the climbed kind its words name standing free at its spot, branch \"free\", support \"none\": never stairs, a slope, a hole or a trapdoor for want of a support, ADR 0408), a deck's ladder beside it (a bridge's over its side near the bank, a waterfront deck's such as a pier over the end it runs out to, one deck rule deck_ends.deck_of() for both, FIX.1200); a way down linked to the way up of the room under it stands at that way's point of the plan, whatever the two rooms' rectangles (WayRules.column_under(); the end names the room in `column`; MAPEDIT.1379's class: 20 pairs of the trial bake had one local spot in two different room frames)",
    "stage": "4 bake Godot steps",
    "owner": "bake/ways/placed_ways.py:records",
    "record": "data/world/ways.json.gz",
@@ -1580,6 +1580,18 @@
       "tools/found_gd/ways/way_rules.gd"
      ],
      "removed_by": "FIX.1200 (a deck is a bridge or a waterfront's deck over its water, told by bake/ways/deck_ends.py deck_of() and passed to ground_plan.plan(); the bridge-only deck_pair() deleted: a pier was taken for a column and its ladder freed to stairs through the deck)"
+    },
+    {
+     "pattern": "\\bfree\\[[\"']way[\"']\\]\\s*=",
+     "paths": [
+      "bake/**/*.py",
+      "tools/found_gd/**/*.gd"
+     ],
+     "allow": [],
+     "known": [
+      "tools/found_gd/ways/way_rules.gd"
+     ],
+     "removed_by": "FIX.1207 (ADR 0408: a climbed way with no support stands free as its own kind, bake/ways/way_lean.py stand_free(); the turn of a free climb into stairs or a slope, and of a way down into its free column's kind, deleted; the found tool's GDScript copy is FIX.1208's)"
     }
    ],
    "guards": [
@@ -1590,10 +1602,11 @@
     "tests/test_way_supports.py",
     "tests/way_openings_smoke.gd",
     "tests/test_way_columns.py",
-    "tests/test_ground_ways.py"
+    "tests/test_ground_ways.py",
+    "tests/test_way_placement.py"
    ],
-   "drawn_check": "bake/tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py)",
-   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open; FIX.1200 (a waterfront deck's way down is its ladder beside the deck, deck_ends.deck_of())",
+   "drawn_check": "bake/tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py); tests/test_way_supports.py (the records: every climbed end leans on a support or stands free as its climbed kind, branch \"free\"; the game draws a record's kind at its spot, src/runtime/rooms/room_ways_builder.gd, with no support read)",
+   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open; FIX.1200 (a waterfront deck's way down is its ladder beside the deck, deck_ends.deck_of()); FIX.1207 (ADR 0408: a climbed way with no support stands free as its own kind, branch \"free\")",
    "state": "settled"
   },
   {
