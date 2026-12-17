@@ -67,6 +67,7 @@ LOOK_WALL_DEPTH = 0.7
 WAY_KINDS = ("opening", "drawn", "open")
 PLAIN = "kit_plain"
 ROLES = ("kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", PLAIN, LINING)
+TILED = (KIT, LINING, PLAIN)
 BOX = "box"
 WAY_ROLES = {"gate": "kit_door", "gate_open": "kit_door", "gate_rock": "kit_mouth"}
 ROOT = "res://assets/%s.glb"
@@ -416,7 +417,8 @@ def seat(pieces, ground):
     """FIX.792, the one seat of every kit piece (a wall's module, a post, a doorway, a parapet, a seam; a full room's side or a small room's, shrunk
     into the world): its base never over the support (bake/side_pieces/support.py) under its own length, read along its yaw at the footing ring's points as
     the hanging rule reads it; a piece over it is drawn down to it and as much taller (a built floor's land wanders in from its rect, a step
-    slopes under a lifted wall). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
+    slopes under a lifted wall). A lower course then ends at its slot's lifted course as tiers() ends it, TIER_SINK into the lifted one's foot
+    wherever seating drew that foot down (ADR 0403: one module a slot; under_lifted()). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
     from bake.side_pieces import piece_footing
     ps = [p for key in sorted(pieces) for p in pieces[key] if p.role.startswith("kit_")]
     if not ps:
@@ -429,7 +431,29 @@ def seat(pieces, ground):
         if p.z > low:
             p.h, p.z = p.h + p.z - float(low), round(float(low), 3)
             drawn += 1
+    for key in sorted(pieces):
+        gone = under_lifted(pieces[key])
+        if gone:
+            pieces[key] = [p for p in pieces[key] if id(p) not in gone]
     return drawn
+
+
+def under_lifted(ps):
+    """One key's pieces `ps` (seat()): each unlifted module (TILED roles) ends TIER_SINK over the lowest foot of the lifted modules at its slot (one
+    u), as tiers() lays it on the line's own floors. Returns the ids of those left no taller than TIER_SINK: the lifted course alone walls the
+    slot."""
+    feet = {}
+    for p in ps:
+        if p.role in TILED and p.lift > 0.0:
+            feet[round(p.u, 3)] = min(feet.get(round(p.u, 3), p.z), p.z)
+    gone = set()
+    for p in ps:
+        top = feet.get(round(p.u, 3)) if p.role in TILED and p.lift <= 0.0 else None
+        if top is not None and p.z + p.h > top + TIER_SINK:
+            p.h = top + TIER_SINK - p.z
+            if p.h <= TIER_SINK:
+                gone.add(id(p))
+    return gone
 
 
 def lifted_in(lows):
@@ -444,7 +468,8 @@ def tiers(lows, height, built, shared=True):
     wall stretched from the lowest ground, at most STRETCH_MOST (it reaches both floors), else a course of each room's own on its floor. Floors that
     agree (FLOOR_AGREE): one wall stretched over the drop from the lowest ground, or past STRETCH_MOST one on each built floor (the lower drawn down
     to the drop where both stand), on the higher floor where neither is built. `shared`: a wall of two rooms across the line (not a way's, nor a
-    room's alone beside land), where that rule reads both floors."""
+    room's alone beside land), where that rule reads both floors. A lower course under a lifted one ends at the higher floor (FIX.793 C2: it
+    rose a full height beside the lifted course, two slabs in one slot)."""
     lo, hi, low = lows[2], max(lows[:2]), min(lows[:2])
     rise = hi - lo
     if shared and hi - low >= sstand.FACE_STEP:
@@ -452,7 +477,7 @@ def tiers(lows, height, built, shared=True):
     if (rise + height) / height <= STRETCH_MOST:
         return [(lo, height + rise, False)]
     if shared and hi - low > sstand.FLOOR_AGREE:
-        return [(lo, height + low - lo, False), (hi - TIER_SINK, height + TIER_SINK, True)]
+        return [(lo, hi - lo, False), (hi - TIER_SINK, height + TIER_SINK, True)]
     high = 0 if lows[0] >= lows[1] else 1
     out = []
     if built[1 - high]:
@@ -500,6 +525,12 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     return out
 
 
+def tiled_roles(rec):
+    """The roles of the pieces lay() tiles round its `yielded` spans for kit edge `rec` (modules(): a wall's modules, their linings, a parapet's
+    courses): they stand as laid, any other piece yields by side_pieces.off_given()'s rule. A house row's (side_houses.lay()) tiles none."""
+    return () if rec.get("row") else TILED
+
+
 def stands(P, g, rec, ground, index=None, shared=None, apart=None):
     """Whether kit edge `rec` lays any module on side frame `g` (lay()'s answer before it lays: layout()): False where every module would stand in
     an exit's way (a way along the side, a bridge's: `kit_in_way`). The one predicate lay() and side_stretches' owners (side_pieces.owners_before():
@@ -519,15 +550,15 @@ def layout(P, g, rec, ground, index=None, shared=None, apart=None, yielded=()):
         return [w for w in ways_hit(P, g, ps, ground, index, apart) if w["key"] not in ignored]
 
     ceded = [((lo + hi) / 2.0, (hi - lo) / 2.0) for lo, hi in yielded]
-    out = modules(P, g, rec, ground, ceded)
+    out = modules(P, g, rec, ground, ceded=ceded)
     hit = ways_hit(P, g, out, ground, index, apart) if index is not None and out else []
     if hit and not rec.get("doorway"):
         ignored = {w["key"] for w in hit if not w.get("bridge") and crossing(g, w) is not None and abs(w["ax"] * g.nx + w["ay"] * g.ny) >= WAY_ACROSS
                    and not (shared is not None and shared(w))}
         hit = [w for w in hit if w["key"] not in ignored]
     if hit and not rec.get("doorway") and all(not w.get("bridge") and crossing(g, w) is None for w in hit):
-        split = split_near(g, hit)
-        halved = modules(P, g, rec, ground, ceded, split=split) if split else []
+        split = split_near(g, hit, ceded)
+        halved = modules(P, g, rec, ground, split=split, ceded=ceded) if split else []
         if halved and not hits_of(halved):
             return halved, {}, ignored
     gaps: dict = {}
@@ -542,21 +573,22 @@ def layout(P, g, rec, ground, index=None, shared=None, apart=None, yielded=()):
             gaps[w["key"]] = (crossing(g, w), gaps.get(w["key"], (0.0, WAY_GAP / 2.0 - GAP_STEP))[1] + GAP_STEP)
         if sum(min(g.L, c + h) - max(0.0, c - h) for c, h in gaps.values()) > g.L * GAP_MOST:
             return None
-        out = modules(P, g, rec, ground, list(gaps.values()) + ceded)
+        out = modules(P, g, rec, ground, list(gaps.values()), ceded=ceded)
         hit = hits_of(out)
     if hit:
         return None
     return out, gaps, ignored
 
 
-def split_near(g, ways):
-    """The wall slots (their middles along side `g`, modules()' whole walls) within reach of ways `ways` that run beside the side without crossing
-    it (lay()): each corridor's middle projected on the side, its half length and half a wall's length either way."""
+def split_near(g, ways, ceded=()):
+    """The wall slots (their middles along side `g`, modules()' whole walls, tiled round the spans `ceded` other keys own) within reach of ways
+    `ways` that run beside the side without crossing it (lay()): each corridor's middle projected on the side, its half length and half a wall's
+    length either way."""
     x1, y1 = g.xy(g.L, 0.0)
     tx, ty = (x1 - g.px) / g.L, (y1 - g.py) / g.L
     reach = [((w["cx"] - g.px) * tx + (w["cy"] - g.py) * ty, abs(w["ax"] * tx + w["ay"] * ty) * w["hl"] + abs(w["ax"] * g.nx + w["ay"] * g.ny) * w["hw"])
              for w in ways]
-    return frozenset(round(m, 3) for m, mod, w in gapped_slots(g.L) if mod == WALL and any(abs(m - u) <= r + w / 2.0 for u, r in reach))
+    return frozenset(round(m, 3) for m, mod, w in gapped_slots(g.L, ceded) if mod == WALL and any(abs(m - u) <= r + w / 2.0 for u, r in reach))
 
 
 def crossing(g, w):
@@ -697,10 +729,11 @@ def owner_of(chosen, rec):
     return next((c for c in chosen if c[1] == chosen_face(rec)), chosen[0])
 
 
-def modules(P, g, rec, ground, gaps=(), split=frozenset()):
+def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     """The modules of kit edge `rec` (lay()); `gaps` [(centre, half width)]: other rooms' ways the wall leaves clear (gapped_slots()); `split` the
-    middles of the whole walls laid as two half walls instead (split_near()). A way's doorway with gaps beside it: its gap at the middle is one of
-    them, the wall tiled round all (lay())."""
+    middles of the whole walls laid as two half walls instead (split_near()); `ceded` [(centre, half width)]: the spans of the side other keys own
+    (side_stretches.plan()), the wall tiled up to them, split or not. A way's doorway with gaps beside it: its gap at the middle is one of them, the
+    wall tiled round all (lay())."""
     fam, hewn = rec["family"], bool(rec.get("hewn"))
     natural = fam == "natural" and not hewn
     faces = rec["faces"]
@@ -712,8 +745,8 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
     way = rec.get("doorway")
     low = float(rec.get("low") or 0.0)
     if low and not way:
-        return parapet(P, g, fam, faces, looks[0], face_yaw, low, ground, gaps)
-    slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way else []) + list(gaps))
+        return parapet(P, g, fam, faces, looks[0], face_yaw, low, ground, list(gaps) + list(ceded))
+    slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way else []) + list(gaps) + list(ceded))
     if split and not way and not gaps:
         slots = [x for u, mod, w in slots for x in ([(u - w / 4.0, HALF, w / 2.0), (u + w / 4.0, HALF, w / 2.0)] if round(u, 3) in split else [(u, mod, w)])]
     for i, (u, slot, along) in enumerate(slots):
@@ -748,7 +781,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
                                  lrng.randrange(SHADES) if natural else 1 + lrng.randrange(3), foot, lifted))
     if door_mesh(rec, g.key):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw))
-    if natural and not tiered and not way and not gaps:
+    if natural and not tiered and not way and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if not faces[k].get("rock_behind")])
     return out
 

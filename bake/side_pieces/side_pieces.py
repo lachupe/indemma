@@ -864,13 +864,16 @@ def free_line(key, rec, trimmed):
     return fr.free_arch(rec) and key not in trimmed
 
 
-def off_given(ps, spans):
-    """`ps` laid round the stretches `spans` (u0, u1) another key owns (owners_before()): a kit module by its centre (off_centres()), any other
-    piece by its reach, as round a plot model (side_small.off_spans())."""
+def off_given(ps, spans, tiled=()):
+    """`ps` laid round the stretches `spans` (u0, u1) another key owns (owners_before()). The pieces of the roles `tiled` stand as laid: the layer
+    that laid them tiled them up to the spans (side_kits.tiled_roles(): a kit wall's modules, ADR 0403). Any other kit piece (a doorway's piece, a
+    post, a house row's or a ring's walls) goes by its centre (off_centres()), any other piece by its reach, as round a plot model
+    (side_small.off_spans())."""
     if not spans:
         return ps
-    kit = [p for p in ps if p.role.startswith("kit_")]
-    return off_centres(kit, spans) + sm.off_spans([p for p in ps if not p.role.startswith("kit_")], spans)
+    kit = [p for p in ps if p.role.startswith("kit_") and p.role not in tiled]
+    rest = [p for p in ps if not p.role.startswith("kit_")]
+    return [p for p in ps if p.role in tiled] + off_centres(kit, spans) + sm.off_spans(rest, spans)
 
 
 def built_wall(rec):
@@ -1054,10 +1057,10 @@ def candidates(c, key, given=()):
     retried = False
     while True:
         rec, g = out["rec"], out["g"]
-        small = None if key in trimmed or key in taken else sm.lay(sys.modules[__name__], world, by_key.get(key) or {"key": key, "a": key.split(":")[0]}, g, rec, ground, corridors_near(index, *box_of(g)), counts, failures, world.get("models") or frozenset(), kit_clear := [], out["small_gaps"], out["over_ways"])
+        small = None if key in trimmed or key in taken else sm.lay(sys.modules[__name__], world, by_key.get(key) or {"key": key, "a": key.split(":")[0]}, g, rec, ground, corridors_near(index, *box_of(g)), counts, failures, world.get("models") or frozenset(), kit_clear := [], out["small_gaps"], out["over_ways"], yielded)
         if small is not None:
             laid, how = sm.settle(sys.modules[__name__], g, rec, small[0], small[1], ground, counts)
-            laid = off_given(laid, yielded); kit_clear += yielded
+            laid = off_given(laid, yielded, sk.tiled_roles(rec) if small[1] == sk.KIT else ()); kit_clear += yielded
             out["stones"], out["wall_extra"] = laid, sw.wet_spans(g, ground) + kit_clear; by_kind[small[1]] += len(laid); by_role.update(p.role for p in laid)
             landed.update({key} if how == "land" else ()); held.update({key: how} if how == "water" else {}); why.update({key: how} if how == "small_room" else {})
             out["unframed"] = bool(counts["frames_unstood"])
@@ -1066,7 +1069,7 @@ def candidates(c, key, given=()):
             out["wall_extra"] = []
             ps = sk.lay(sys.modules[__name__], g, rec, ground, index, out["wall_extra"], out["over_ways"], lambda w, e=by_key.get(key) or {"key": key}: sm.same_place(world, e, w), lambda w, e=by_key.get(key) or {"key": key}: sm.storey_apart(world, e, w), yielded); counts["kit_left_for_ways"] += not ps; by_kind[sk.KIT] += len(ps); by_role.update(p.role for p in ps)
             stood = bool(ps)
-            out["stones"] = off_given(ps, yielded); out["wall_extra"].extend(yielded)
+            out["stones"] = off_given(ps, yielded, sk.tiled_roles(rec)); out["wall_extra"].extend(yielded)
             if not stood and "entrance" not in rec and key in by_key and not retried:
                 retried = True; out["rec"] = kit_course(rec); counts["kit_walls_coursed"] += 1
                 continue

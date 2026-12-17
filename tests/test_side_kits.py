@@ -513,6 +513,39 @@ class Drops(unittest.TestCase):
         parts = sk.tiers([10.0, 12.9, 10.0], 2.0, [True, True])
         self.assertEqual([round(f, 2) for f, _, _ in parts], [10.0, round(12.9 - sk.TIER_SINK, 2)], "each room's wall on its own floor")
 
+    def test_the_lower_course_under_a_lifted_one_ends_at_the_higher_floor(self):
+        for low, high, height in ((10.0, 12.9, 2.0), (10.0, 11.5, 1.0), (3.0, 5.5, 2.4)):
+            parts = sk.tiers([low, high, low], height, [True, True])
+            (foot, tall, lifted), upper = sorted(parts)
+            self.assertFalse(lifted)
+            self.assertTrue(upper[2])
+            self.assertAlmostEqual(foot + tall, high, msg="the lower course stops where the lifted course stands")
+
+    def test_a_lifted_course_seated_past_the_lower_ones_foot_is_the_slots_one_wall(self):
+        from types import SimpleNamespace
+
+        def module(role, z, h, lift, u=6.0):
+            return SimpleNamespace(role=role, u=u, x=u, y=0.0, yaw=0.0, wr=0.9, r=0.01, z=z, h=h, lift=lift)
+
+        class Flat:
+            def __init__(self, z):
+                self.z = z
+
+            def at(self, X, Y):
+                return np.full(np.shape(X), self.z)
+        for floor, kept in ((4.9, 2), (5.2, 4), (5.6, 4), (6.65, 4)):
+            pieces = {"k": [module(sk.KIT, 5.0, 2.0, 0.0), module(sk.LINING, 5.0, 2.0, 0.0), module(sk.KIT, 6.65, 4.35, 0.01),
+                            module(sk.LINING, 6.65, 4.35, 0.01), module(sk.KIT, 5.0, 4.0, 0.0, u=2.0)]}
+            sk.seat(pieces, Flat(floor))
+            at_slot = [p for p in pieces["k"] if p.u == 6.0]
+            self.assertEqual(len(at_slot), kept, floor)
+            lifted = min(p.z for p in at_slot if p.lift > 0.0)
+            for p in at_slot:
+                if p.lift <= 0.0:
+                    self.assertAlmostEqual(p.z + p.h, min(7.0, lifted + sk.TIER_SINK), msg=floor)
+            beside, = [p for p in pieces["k"] if p.u == 2.0]
+            self.assertAlmostEqual(beside.z + beside.h, 9.0)
+
     def test_a_cave_up_a_cliff_lays_and_holds_t1(self):
         ground = ground_of(lambda X, Y: np.where(X > 16.0 * 0.5, 22.0, 10.0))     # the cave's cell, east of the line x = 8, stands 12 higher
         composed, result = laid(*cave_map(cave_floor=22.0), ground)
@@ -679,6 +712,20 @@ class InAWay(unittest.TestCase):
             for lo, hi in rest:
                 if hi - lo > 0.5:
                     self.assertGreater(sum(min(hi, p.u + p.ar) - max(lo, p.u - p.ar) for p in walls if lo < p.u < hi), (hi - lo) * 0.95, span)
+
+    def test_a_wall_up_to_a_ceded_stretch_splits_beside_a_way_and_leaves_no_gap(self):
+        cx, cy = self.g.xy(self.g.L, 2.7)
+        w = dict(corridor(self.g, self.g.L, True, hw=0.75, hl=2.31), cx=cx, cy=cy)
+        index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
+        span = (0.0, 5.3)
+        ps = sk.lay(sp, self.g, self.rec, self.ground, index, [], {}, yielded=[span])
+        walls = [p for p in ps if p.role == "kit_wall"]
+        self.assertTrue(walls)
+        self.assertEqual(len(self.hits(ps, w)), 0)
+        self.assertFalse([p for p in walls if p.u - p.ar < span[1] - 0.15])
+        self.assertGreater(sum(min(self.g.L, p.u + p.ar) - max(span[1], p.u - p.ar) for p in walls), (self.g.L - span[1]) * 0.95)
+        whole = [p for p in sk.lay(sp, self.g, self.rec, self.ground, {}, yielded=[span]) if p.role == "kit_wall"]
+        self.assertGreater(len(walls), len(whole), "the wall by the way is laid as two half walls")
 
     def test_no_way_near_lays_the_whole_wall(self):
         self.assertEqual(len([p for p in self.lay() if p.role == "kit_wall"]), 4)
