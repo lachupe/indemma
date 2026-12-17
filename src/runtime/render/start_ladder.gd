@@ -225,6 +225,9 @@ static func decide(record: Dictionary, seen: Dictionary, mode: String) -> Dictio
 			found["rows"] = {GraphicsSettings.WARM_KEY: "off"}
 		LAND_OFF:
 			found["rows"] = {GraphicsSettings.LAND_DETAIL_KEY: "off"}
+		MINIMUM:
+			if after(rung, settings)["warm"] == WARM_NONE:
+				found["rows"] = {GraphicsSettings.WARM_KEY: "off"}
 		MOBILE, COMPATIBILITY:
 			found["rows"] = {HELD_KEY: RUNG_METHODS[rung]}
 	found["sentence"] = "Indemma: the last start stopped %s, so this one uses %s; Game > Graphics can change it back." % [

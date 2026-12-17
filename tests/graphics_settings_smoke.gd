@@ -200,9 +200,9 @@ func check_minimum_is_lowest() -> void:
 		check(GraphicsSettings.SKY_CLOUDS_CHOICES.find(minimum["clouds"]) <= GraphicsSettings.SKY_CLOUDS_CHOICES.find(other["clouds"]),
 			"Minimum's clouds are not above %s's" % name)
 		check(int(minimum["cascades"]) <= int(other["cascades"]), "Minimum's cascades are not above %s's" % name)
-	check(minimum["land"] == GraphicsSettings.LAND_DETAIL_CHOICES[0] and minimum["warm_up"] == "off"
+	check(minimum["land"] == GraphicsSettings.LAND_DETAIL_CHOICES[0] and not minimum.has("warm_up")
 		and minimum["model_textures"] == GraphicsSettings.TEXTURE_CHOICES.back() and minimum["character_textures"] == GraphicsSettings.CHARACTER_TEXTURE_CHOICES[0]
-		and minimum["full_textures"] == false, "Minimum has land detail and the warm-up off and the lowest texture rows")
+		and minimum["full_textures"] == false, "Minimum has land detail off, the lowest texture rows, and leaves the warm-up to the machine (PERF.132)")
 	check(GraphicsSettings.PRESET_NAMES.has("minimum") and GraphicsSettings.PRESETS.keys().all(func(each: String) -> bool: return GraphicsSettings.PRESET_NAMES.has(each)),
 		"every preset has its name for the dialog")
 	GraphicsSettings.store_preset("minimum", PATH)
