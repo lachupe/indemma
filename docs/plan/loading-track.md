@@ -78,6 +78,7 @@ loading study (indemma-knowledge `studies/loading-1216/README.md`, ranked list `
 | 6 | FEAT.651 | Fornost_Tile.glb: shrink or retire (the user's choice) |
 | 7 | PERF.131 | The study's probes on the laptop, cold and warm |
 | 8 | FIX.1198 | Figures' rig reads off the pool's low lanes too (RigPool to KitLoad's reader) |
+| 9 | PERF.137 | Side tiles in reach of the start room built in the Loading step, a relocation's before its view shows |
 
 1 and 2 are built together first (one branch). 5 gives the measurement 1 and 2 are judged by; until it lands the
 study's `walls.gd` measures. 3 removes the main-thread work and makes "a read, not a rebuild" true for models. 4 does
