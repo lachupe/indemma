@@ -267,19 +267,19 @@
     "bake/edges/door_look.py": "3177a855c7df829977b403b99ae92bfbd548b9ec9d974154a2705041c7773f1c",
     "bake/edges/doors.py": "7ff2431374f0bf0ca4ce7584e3586f956b943eeb7abbb79b17ae747c8f686b9f",
     "bake/edges/doorway_openings.py": "3f8d5aca618b6b3c5fd15c58f01e34e44a1f4968c4112eb414660e329fb94929",
-    "bake/edges/edge_pieces.py": "dad6cc40e8a25d57a3bd2e7a08ba1441023ed42d5ff44854f6eabd8acc43fa22",
+    "bake/edges/edge_pieces.py": "a4e4783155dc115d9e37f00285304c098cec2c0675b066904139b6a8113153df",
     "bake/edges/exits.py": "3c2c4f0aab35890afbef62086c45262a8fb9b6dea93bf2a5ba0e3cc00e1d3492",
     "bake/edges/frames.py": "9e53236c5870e8848d607895868f8a653dd348e1490e8769fb3000ceff7d5d26",
-    "bake/edges/houses.py": "6af44c37c82903721aa20efb2fa14ec4a27e801b1de13f91a111c8f759b9300b",
+    "bake/edges/houses.py": "13947b7690a4dd19cbd0dd392af1767048f0a415100a60d93d92786ab2e7db1d",
     "bake/edges/kinds.py": "523ada0f954fe7ca15ef62b6a40dc215256f7c4ea5328a2b33f6f3380c733638",
     "bake/edges/kit_face.py": "21dd9cb79da148973abf0c1fa68d9b518a6952f8ab24d156ed5067421abcbd02",
     "bake/edges/land_ask.py": "6c1fee5f564e914c262ec00076e16caec065291de7e0403319956909fca2181a",
     "bake/edges/land_if.py": "cf85d0094851f2cce9b1da03d5bdbb294ac56e6dc2bbdf3fa4af26db2581e16a",
     "bake/edges/one_way.py": "6f4eec0b4f02e2e21a52f0776c396f922949d8004ef729a29d72abc22349784e",
-    "bake/edges/per_room.py": "ba8a24394123c49a2e3fb09729d862214942024dbe0cd53ce383cc214db0aea3",
+    "bake/edges/per_room.py": "d9d417a4988b047cc9ca06cba840e154438541f4988baecdfed48b07c9d9eecd",
     "bake/edges/portal_look.py": "8a0cd15a211b7fdf24bcb53b301181f4e218df36e37dcdf16878965f9a2ac04d",
     "bake/edges/portals.py": "4a7d08609f0145f1d13f6f97d2b07fbad4580d6f871f8f3c8135f38e2c356edf",
-    "bake/edges/queued.py": "c52d0367e23daf61ba9f014a6ac27a4af0c89abe720dbe5320961bd099e7dd65",
+    "bake/edges/queued.py": "da06e58223026f9b04ee988c2ef0150a03c498989aa06607750d41e83ade69cf",
     "bake/edges/records.py": "8da629baf33a8272a6286f854fdd86376f5443bc6471c4a3f27184f03e9c94d8",
     "bake/edges/runs.py": "75eb837e4e2c24810a063adc1efc6114b8c95964ce76b406b8edef44082d0454",
     "bake/edges/step.py": "e40583a2ff2614dd5ae9660fce415b2f9d2f3f5f8165231a1b5dad78b745529c",
@@ -291,6 +291,9 @@
     "bake/inputs/input_view.py": "812a4d8520027541e15914b966174c88a01d63717ba0ee75329b9f5e0bbea773",
     "bake/inputs/spaces.py": "4b6a32e8c5f1d5ab27e50aef7aeabbe645e2acb6ffef9b4ea651e4b7a740960b",
     "bake/inputs/tree_flag.py": "83daa1f67926ef81d0f3b92ab2c634531e142deb6bc5a2c275eb8292e2574dbe",
+    "bake/layout_py/overlay_check.py": "ac533a89a99ad0b8e435643b6ed931afc4678aaf37b7e15fb9e871694d8c8a4a",
+    "bake/layout_py/space_ids.py": "7aa26e71438d7b6f2ed03dabf1a72456b508dc22b4c899d0cc5da9a0b1f7fcb5",
+    "bake/layout_py/space_schema.py": "c21323bfdf7927500e18fbed588d484d5c6040c34534654c201d6ccb7e104545",
     "bake/props/kinds.py": "cf1fcb3f0183a53388ae06e868bba8f4866a7f99ace82a3581146bb8ffe7fc8f",
     "bake/props/pieces.py": "8ab23a9e8f84d31959e678887a2ee1f9a741005bbd1307065d5350b1d178687d",
     "bake/room_rules/model_doors.py": "924b35838b142e64a311507922eeb67a7dff2999da6d788859c8452f25f63222",
@@ -1922,7 +1925,7 @@
     "bake/edges/door_sites.py": "f422be5a9d8c6e00fdb03fe8acf2d7f44bff1761cfadf58b91729a2092c8ea54",
     "bake/edges/doorways.py": "a83fb890b5fa28440253e753b79f4b53542d4541b89e4eeab73a9d457af6406e",
     "bake/edges/edge_index.py": "c6adb2a55ef8dcce873d4dea5052e2126c408d597b8da9b3613683df4456e82c",
-    "bake/edges/edge_pieces.py": "dad6cc40e8a25d57a3bd2e7a08ba1441023ed42d5ff44854f6eabd8acc43fa22",
+    "bake/edges/edge_pieces.py": "a4e4783155dc115d9e37f00285304c098cec2c0675b066904139b6a8113153df",
     "bake/edges/edge_records.py": "4a9c1e702faba5c4bc75ba35f8419f59f3df3aa81f7c6d75f15dd27354eeac48",
     "bake/inputs/area_masks.py": "d32db12190facc880a4f568696bbab52ab7dddf0879b7238fcb9558becde3e20",
     "bake/inputs/bed_cells_fault.py": "43c1ddce21bf572c94eba1ff7435d2dec9cd0376a366f577391584cb3d8c721b",
@@ -1999,6 +2002,9 @@
     "bake/land/window_leave.py": "6437121dc45e501ab32a5662dba0d5202b94b4d0437e63b98b3824988803690e",
     "bake/land/window_regions.py": "ba1ff175222b22e2476846d0c56d49ca370858da01ed299db8e7602fbf43efc7",
     "bake/land/window_shared.py": "8e0877f32c86b04e8eee78516b6bdcd2e1dd2e7a77ff3b7617a360f12bfc876a",
+    "bake/layout_py/overlay_check.py": "ac533a89a99ad0b8e435643b6ed931afc4678aaf37b7e15fb9e871694d8c8a4a",
+    "bake/layout_py/space_ids.py": "7aa26e71438d7b6f2ed03dabf1a72456b508dc22b4c899d0cc5da9a0b1f7fcb5",
+    "bake/layout_py/space_schema.py": "c21323bfdf7927500e18fbed588d484d5c6040c34534654c201d6ccb7e104545",
     "bake/layout_rooms/kinds.py": "1001b3bd37b05f0fdd52f6fd1c0e28e064cefa7b445ade23716c91b088743c05",
     "bake/layout_rooms/stair_pieces.py": "a46e2485bee05a733f9a592fe97970e2231dab64faff9170ac9d8970cfca3f7b",
     "bake/mountain/field.py": "04e415d798587ad836bbdd26c5607060a29c3a207ca5a60c3fe94bce1545c19c",
@@ -2006,8 +2012,8 @@
     "bake/planes/abrupt_face.py": "6bf9d2818194a458ccb2e1a489e55443bbd39e23da61dd739d601b6b70b4e574",
     "bake/planes/barrier_words.py": "ae070a9bf55536d83df4abd74707a436bcf7321ccdbaff291731714450a91e26",
     "bake/planes/blade_census.py": "5eae0aa10b99ff80dbfc5cfcba8fb08c60eea35c8d8a5ce27ba3f782aa43ca51",
-    "bake/planes/building_fronts.py": "9ba06614de308478ef03096aac21146e0b9c5d73f43f00da82c968e09942e71f",
-    "bake/planes/building_size.py": "4b70832da326d715ee58f073a1f585107ec45f427bb300f5aecd007793b7ec91",
+    "bake/planes/building_fronts.py": "9779d1f1b103370d34a31fd8523f320dd772001b24c4b0f26108d890fc31f0a6",
+    "bake/planes/building_size.py": "f4478864b59b7ab74d6efd2e9cdcc28758e7f56ee9c90c7b536eeadf52360fd6",
     "bake/planes/canyon_planes.py": "d7fe669ea2267effa9a1cbba048aeb21ae0c9c3dfa59247ca884cccba7b9048b",
     "bake/planes/crest_planes.py": "8b8c501f5c5bdaa66eff5af7cfb379b5b088d52af4d413eeb1aab258f870103b",
     "bake/planes/deck_ends.py": "77fcb593bb695b01532654fd6a03b1edd536f6f3ba8862967294d9122802b43f",
@@ -2140,7 +2146,7 @@
     "bake/side_pieces/side_miniature.py": "54a1d9504074bc1fe48e8698a5229d14f0d5c26ea7dcc6bc226ddf3f2c4743fe",
     "bake/side_pieces/side_open.py": "105c488d496b9d322b4a421d23c8c188f681cc6a71f691a7c2dc59d67ad995c4",
     "bake/side_pieces/side_portals.py": "c62068c477bfe031e03ddac9f8747b5c40ac6acbeb94892725fc4806fbfd6965",
-    "bake/side_pieces/side_small.py": "261378c1bf5f18fe955403671d094118f4699ba6e29ba5c2c17777d33569132b",
+    "bake/side_pieces/side_small.py": "487f1bd553137b6abc8de778e6faf3c2ed0c2d23639dd703eaa59358e465bf20",
     "bake/side_pieces/side_wall_openings.py": "7ae1d857a1015f6f23ed7eddb42c6c96ea8b4a5ab71cd5363b24ddbb5c8d3650",
     "bake/side_pieces/town_houses.py": "2e99a93e4cb9e2fc56a50355374e14c39cfb7c3d7c7389620d4e06e1bfc47ef8",
     "bake/side_pieces/walk_step.py": "7492934020cd2a9bdfed2292a95a16903d74d1a8a58b43e377ca2c82b4886f98",
@@ -12211,7 +12217,7 @@
     "bake/cave_shell/step.py": "19947ac7da1d1c9a82b2d0fc0c5dccc0f66bb59b97a88a048fa1c228f7df3f91",
     "bake/edge_land/answered_edges.py": "ba9914d404963915c968c6d25ad0a30b08bc0a14536aa2ee735f35fe404b6f7e",
     "bake/edges/edge_index.py": "c6adb2a55ef8dcce873d4dea5052e2126c408d597b8da9b3613683df4456e82c",
-    "bake/edges/edge_pieces.py": "dad6cc40e8a25d57a3bd2e7a08ba1441023ed42d5ff44854f6eabd8acc43fa22",
+    "bake/edges/edge_pieces.py": "a4e4783155dc115d9e37f00285304c098cec2c0675b066904139b6a8113153df",
     "bake/inputs/room_reading.py": "2241962c00bb1d8ea4431b9fe833c630e5d392cdf262734cfbc28c2f64ba7a28",
     "bake/inputs/spaces.py": "4b6a32e8c5f1d5ab27e50aef7aeabbe645e2acb6ffef9b4ea651e4b7a740960b",
     "bake/room_rules/room_facts/death_kind.py": "8dc764422aacfef1d07aa9d9bb80864248e0e2faa598705bca499d682e132c64",
@@ -12278,7 +12284,7 @@
     "bake/edge_land/land_cells_step.py": "b6b9e7eefe8121e516c5c952b9b06ed873901199f2bdc50ea99c9ef36bd54bc7",
     "bake/edge_land/side_banks.py": "4bad4eedd1f4c5f4e2cd4d6ad4e355f6a7d6a1b2c8b7d3fa0f6641f15246dbd4",
     "bake/edge_land/transform_edge_land.py": "8a2a5db8298e23d3426b73563c58ff5de9b1297959b00baaa093387c21ad7169",
-    "bake/edges/edge_pieces.py": "dad6cc40e8a25d57a3bd2e7a08ba1441023ed42d5ff44854f6eabd8acc43fa22",
+    "bake/edges/edge_pieces.py": "a4e4783155dc115d9e37f00285304c098cec2c0675b066904139b6a8113153df",
     "bake/edges/kit_face.py": "21dd9cb79da148973abf0c1fa68d9b518a6952f8ab24d156ed5067421abcbd02",
     "bake/edges/land_ask.py": "6c1fee5f564e914c262ec00076e16caec065291de7e0403319956909fca2181a",
     "bake/inputs/overlay_layer.py": "ba0f7f2578ba2201cff66fb219b141dd7e9ed03769daf6af215087732b0b6db4",
@@ -12922,7 +12928,7 @@
    "code": {
     "bake/cave_shell/shell_members.py": "6a81f37b386ab1c2b9a8611c0d93c633fce0ca7803fb80bdd8d7057956374fb4",
     "bake/edge_land/answered_edges.py": "ba9914d404963915c968c6d25ad0a30b08bc0a14536aa2ee735f35fe404b6f7e",
-    "bake/edges/edge_pieces.py": "dad6cc40e8a25d57a3bd2e7a08ba1441023ed42d5ff44854f6eabd8acc43fa22",
+    "bake/edges/edge_pieces.py": "a4e4783155dc115d9e37f00285304c098cec2c0675b066904139b6a8113153df",
     "bake/edges/kit_face.py": "21dd9cb79da148973abf0c1fa68d9b518a6952f8ab24d156ed5067421abcbd02",
     "bake/edges/land_ask.py": "6c1fee5f564e914c262ec00076e16caec065291de7e0403319956909fca2181a",
     "bake/inputs/input_view.py": "812a4d8520027541e15914b966174c88a01d63717ba0ee75329b9f5e0bbea773",
@@ -13595,7 +13601,7 @@
     "bake/edges/door_sites.py": "f422be5a9d8c6e00fdb03fe8acf2d7f44bff1761cfadf58b91729a2092c8ea54",
     "bake/edges/doorways.py": "a83fb890b5fa28440253e753b79f4b53542d4541b89e4eeab73a9d457af6406e",
     "bake/edges/edge_index.py": "c6adb2a55ef8dcce873d4dea5052e2126c408d597b8da9b3613683df4456e82c",
-    "bake/edges/edge_pieces.py": "dad6cc40e8a25d57a3bd2e7a08ba1441023ed42d5ff44854f6eabd8acc43fa22",
+    "bake/edges/edge_pieces.py": "a4e4783155dc115d9e37f00285304c098cec2c0675b066904139b6a8113153df",
     "bake/edges/edge_records.py": "4a9c1e702faba5c4bc75ba35f8419f59f3df3aa81f7c6d75f15dd27354eeac48",
     "bake/inputs/bed_cells_fault.py": "43c1ddce21bf572c94eba1ff7435d2dec9cd0376a366f577391584cb3d8c721b",
     "bake/inputs/core_claims.py": "d4c1d03cd5a84d4428f546787744ad3411138a5b36b37ee8487df32487e4ad9d",
@@ -13657,6 +13663,9 @@
     "bake/land/water_levels.py": "e6eb6c5df0358c9ca099c7aa98694f03e663fe356699be17213630591f9a05fa",
     "bake/land/water_links.py": "1a6bb65c23017b5b19f59f0bc0d229619b59d1834cfcbecb757fd8785a0b4730",
     "bake/land/water_rules.py": "332097ea92d2f39cb360135a2318bdd21ff24a5daad83a6164d257fb7367b25c",
+    "bake/layout_py/overlay_check.py": "ac533a89a99ad0b8e435643b6ed931afc4678aaf37b7e15fb9e871694d8c8a4a",
+    "bake/layout_py/space_ids.py": "7aa26e71438d7b6f2ed03dabf1a72456b508dc22b4c899d0cc5da9a0b1f7fcb5",
+    "bake/layout_py/space_schema.py": "c21323bfdf7927500e18fbed588d484d5c6040c34534654c201d6ccb7e104545",
     "bake/layout_rooms/kinds.py": "1001b3bd37b05f0fdd52f6fd1c0e28e064cefa7b445ade23716c91b088743c05",
     "bake/layout_rooms/stair_pieces.py": "a46e2485bee05a733f9a592fe97970e2231dab64faff9170ac9d8970cfca3f7b",
     "bake/mountain/field.py": "04e415d798587ad836bbdd26c5607060a29c3a207ca5a60c3fe94bce1545c19c",
@@ -13664,8 +13673,8 @@
     "bake/planes/abrupt_face.py": "6bf9d2818194a458ccb2e1a489e55443bbd39e23da61dd739d601b6b70b4e574",
     "bake/planes/barrier_words.py": "ae070a9bf55536d83df4abd74707a436bcf7321ccdbaff291731714450a91e26",
     "bake/planes/blade_census.py": "5eae0aa10b99ff80dbfc5cfcba8fb08c60eea35c8d8a5ce27ba3f782aa43ca51",
-    "bake/planes/building_fronts.py": "9ba06614de308478ef03096aac21146e0b9c5d73f43f00da82c968e09942e71f",
-    "bake/planes/building_size.py": "4b70832da326d715ee58f073a1f585107ec45f427bb300f5aecd007793b7ec91",
+    "bake/planes/building_fronts.py": "9779d1f1b103370d34a31fd8523f320dd772001b24c4b0f26108d890fc31f0a6",
+    "bake/planes/building_size.py": "f4478864b59b7ab74d6efd2e9cdcc28758e7f56ee9c90c7b536eeadf52360fd6",
     "bake/planes/canyon_planes.py": "d7fe669ea2267effa9a1cbba048aeb21ae0c9c3dfa59247ca884cccba7b9048b",
     "bake/planes/crest_planes.py": "8b8c501f5c5bdaa66eff5af7cfb379b5b088d52af4d413eeb1aab258f870103b",
     "bake/planes/deck_ends.py": "77fcb593bb695b01532654fd6a03b1edd536f6f3ba8862967294d9122802b43f",
@@ -13793,7 +13802,7 @@
     "bake/side_pieces/side_miniature.py": "54a1d9504074bc1fe48e8698a5229d14f0d5c26ea7dcc6bc226ddf3f2c4743fe",
     "bake/side_pieces/side_open.py": "105c488d496b9d322b4a421d23c8c188f681cc6a71f691a7c2dc59d67ad995c4",
     "bake/side_pieces/side_portals.py": "c62068c477bfe031e03ddac9f8747b5c40ac6acbeb94892725fc4806fbfd6965",
-    "bake/side_pieces/side_small.py": "261378c1bf5f18fe955403671d094118f4699ba6e29ba5c2c17777d33569132b",
+    "bake/side_pieces/side_small.py": "487f1bd553137b6abc8de778e6faf3c2ed0c2d23639dd703eaa59358e465bf20",
     "bake/side_pieces/side_wall_openings.py": "7ae1d857a1015f6f23ed7eddb42c6c96ea8b4a5ab71cd5363b24ddbb5c8d3650",
     "bake/side_pieces/town_houses.py": "2e99a93e4cb9e2fc56a50355374e14c39cfb7c3d7c7389620d4e06e1bfc47ef8",
     "bake/side_pieces/walk_step.py": "7492934020cd2a9bdfed2292a95a16903d74d1a8a58b43e377ca2c82b4886f98",
@@ -24393,11 +24402,6 @@
     ],
     [
      "f",
-     "data/vocab/room_words.json",
-     "6a8875699508bf92e5f41e4476691a91fd72bdce6f1043b45b893c7116cc0a77"
-    ],
-    [
-     "f",
      "data/world/bake.json",
      "76c1c4d6f71ab7012b772cad38a3e82b6b495a88564f335553294d9bcebe8681"
     ],
@@ -24432,7 +24436,7 @@
     "bake/paint/paint_stage.py": "20406b7f85093178b36f8dc1ace1a5de8295f7ba9661f9f9a5068c4c26dd1012",
     "bake/paint/paint_tiles.py": "7882ccf49bd447ee8474021206078232ea69a451d3a5e7f763b4393b3df55a0d",
     "bake/paint/surface_paint.py": "b971ae1664cf0e61850cefd018cf3569c5ffc6214d94b8ddf982b2a3e600567a",
-    "bake/planes/building_size.py": "4b70832da326d715ee58f073a1f585107ec45f427bb300f5aecd007793b7ec91",
+    "bake/planes/building_size.py": "f4478864b59b7ab74d6efd2e9cdcc28758e7f56ee9c90c7b536eeadf52360fd6",
     "bake/planes/house_footprint.py": "b5381a664859e06f484f4148bf9b8cb7f7ba2d328bc84acec1f3d615c2afd175",
     "bake/rooms/trail_rooms.py": "b79e0e413127f8bd67a77d34772695d21f7ff97102ca82de400ca6ff15ee8458",
     "bake/shared/common.py": "d677261183bc2c7e1b96cf960904232c66ff8b75bf91aae6cb037606eebb1ce1",
@@ -24444,9 +24448,6 @@
     "bake/shared/hand_layer_files.py": "78d69c972c05f491f2e3a573f251ada1dfd6f0f33061c998f266157c746da2e3",
     "bake/shared/keys.py": "7068f9d2b34ae7efb4496bcf342e436b54b7b83811ae20efbe61b05c730e374a",
     "bake/shared/lexicon.py": "4f48a380a4ff0f7ad467522cd8ee94acb5661419dd13ee9b429450ead62eafd5",
-    "bake/shared/mountain_kernels.cpp": "f32a32bdd94706115c18d949ed54954b0fe35723c0740d4ade1b407c0811dc89",
-    "bake/shared/native.py": "bb6a72c8e17ea47574bed3ef3f65b83a8c9c97fddddba2a10f4d2fba10d1e87d",
-    "bake/shared/native_cache.py": "7d5a0b05adfc5bdb862f14ccd8aea3ee6ad2e48ee02a66a3a1d5ce60fcab6877",
     "bake/shared/noise.py": "19e267c86b022bc03c7cdced9469563b7c023774d8c59ee07c1bedf426904945",
     "bake/shared/piece_runner.py": "8cca634d0a0b04860b92e2c0761ac6dbd423817dfae5d66bb5871ff99d1db28e",
     "bake/shared/rect_index.py": "d478fc13f29a5a94256f0853cab15db5313e5212af411fb92a5036ed5d664e76",
@@ -24481,7 +24482,6 @@
     "python interpreter": "3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810] 2.5.5"
    },
    "data": {
-    "bake/shared/mountain_kernels.cpp": "f32a32bdd94706115c18d949ed54954b0fe35723c0740d4ade1b407c0811dc89",
     "data/folk_sizes.json": "1196541fd804d9dd6291cf3b64951de27cf5401b0bb67b637b6a46295602d8cc",
     "data/overlays/land_hand.json": "485139a3189150dc1dac621980ff46463e2cdfedf0ea133cbad80785b8bbc416",
     "data/props/imported_pieces.json": "24b7575dc38b544116c4bc2ed6fedc58aae40241f2811ea77076783aedcd3bf9",
@@ -24546,7 +24546,7 @@
     "bake/coarse_plan/coarse_bodies.py": "816616c1786d0fe885ac487e6740806e6b5576b7292422621b4cd92cc95dc242",
     "bake/coarse_plan/plan_world.py": "09a3fcbad4610dac6918583b0dea77027f0ab9d0b0daa5d9c85347a2758e6aae",
     "bake/edges/edge_index.py": "c6adb2a55ef8dcce873d4dea5052e2126c408d597b8da9b3613683df4456e82c",
-    "bake/edges/edge_pieces.py": "dad6cc40e8a25d57a3bd2e7a08ba1441023ed42d5ff44854f6eabd8acc43fa22",
+    "bake/edges/edge_pieces.py": "a4e4783155dc115d9e37f00285304c098cec2c0675b066904139b6a8113153df",
     "bake/inputs/curtain_spec.py": "aff285f4628094ad038e654a8243b07d3bb07a8c8ecf9dfc7a772ba9f2717e37",
     "bake/inputs/folk.py": "10b300474e1072eb704797a3f8250c2242ff6b0d68de89ada1b67f351736bfb6",
     "bake/inputs/hand_layers.py": "6d01e807679fdc40e583be0139a99b4890ae47c50440a4492d7b6ef05443888e",
@@ -24557,6 +24557,7 @@
     "bake/inputs/room_reading.py": "2241962c00bb1d8ea4431b9fe833c630e5d392cdf262734cfbc28c2f64ba7a28",
     "bake/inputs/sky.py": "e90634cf619fdfb063cd91e2fad74033d4ae7dd8a6d76e0fdec290871e4f5289",
     "bake/inputs/spaces.py": "4b6a32e8c5f1d5ab27e50aef7aeabbe645e2acb6ffef9b4ea651e4b7a740960b",
+    "bake/inputs/tree_flag.py": "83daa1f67926ef81d0f3b92ab2c634531e142deb6bc5a2c275eb8292e2574dbe",
     "bake/land/arda_cache.py": "b7496b869eb41a0ef1a5162b1b3e383a20e0cd4030e4409665782b62c07d3841",
     "bake/land/course_heights.py": "fdaf3820232ddda50846ff8446043d28d4c243391890302697310d67695a30c7",
     "bake/land/face_line.py": "0a0040d92afb09bd2a88dab3b493dc8cb8bbe31ae2ccd3d40bd5d8bbcfb0e9a5",
@@ -24567,9 +24568,12 @@
     "bake/land/read_stage.py": "a5538ef764984257380244ba76f369711ecd7b4357c506513f4718aa21f8a86b",
     "bake/land/solve_stage.py": "ae764e13f275d98d2f06f5b137eda3499417ad9c308e61fad8df350e1c18e989",
     "bake/land/water_falls.py": "bd952e3a29e1e4135af426b3f4489c0bd901aaa174d37f1cae6956fab8894c48",
+    "bake/layout_py/overlay_check.py": "ac533a89a99ad0b8e435643b6ed931afc4678aaf37b7e15fb9e871694d8c8a4a",
+    "bake/layout_py/space_ids.py": "7aa26e71438d7b6f2ed03dabf1a72456b508dc22b4c899d0cc5da9a0b1f7fcb5",
+    "bake/layout_py/space_schema.py": "c21323bfdf7927500e18fbed588d484d5c6040c34534654c201d6ccb7e104545",
     "bake/planes/abrupt_face.py": "6bf9d2818194a458ccb2e1a489e55443bbd39e23da61dd739d601b6b70b4e574",
-    "bake/planes/building_fronts.py": "9ba06614de308478ef03096aac21146e0b9c5d73f43f00da82c968e09942e71f",
-    "bake/planes/building_size.py": "4b70832da326d715ee58f073a1f585107ec45f427bb300f5aecd007793b7ec91",
+    "bake/planes/building_fronts.py": "9779d1f1b103370d34a31fd8523f320dd772001b24c4b0f26108d890fc31f0a6",
+    "bake/planes/building_size.py": "f4478864b59b7ab74d6efd2e9cdcc28758e7f56ee9c90c7b536eeadf52360fd6",
     "bake/planes/face_kinds.py": "3944e05d4dd619ad99f72e28a20fe59b14e612b409caf245a9aea73e783a6b89",
     "bake/planes/mouth_choice.py": "7fabbd777a6d05d7cb0c9d70dc222d56a58bf3271c87210b7aef16c174adfbbc",
     "bake/planes/mouth_held.py": "3d7f998019b9e345b15da898dad7b820728f1e3f76c5cf59228a41c4609fbd00",
@@ -24644,7 +24648,7 @@
     "bake/side_pieces/side_pieces_file.py": "512fb81d175b0f976398e75c009e9ce7ba4ed9e473f97814e241f1f981bc9765",
     "bake/side_pieces/side_portals.py": "c62068c477bfe031e03ddac9f8747b5c40ac6acbeb94892725fc4806fbfd6965",
     "bake/side_pieces/side_scree.py": "923fa67311976d65de553d9d00477bb4d11df994f3fa6855e000ad2a2c11c82e",
-    "bake/side_pieces/side_small.py": "261378c1bf5f18fe955403671d094118f4699ba6e29ba5c2c17777d33569132b",
+    "bake/side_pieces/side_small.py": "487f1bd553137b6abc8de778e6faf3c2ed0c2d23639dd703eaa59358e465bf20",
     "bake/side_pieces/side_sparse.py": "f8953888b9e4ca3436d62c4e44329fefcd3ea84449281ade6f53a0290c963110",
     "bake/side_pieces/side_stones.py": "0b12bec90bdceef3583f77696265e694cdd27bbf391007104d47d32d17aaec15",
     "bake/side_pieces/side_stretches.py": "38280f8a23c41c812a6599ecb28fbe20136e8e5bcc27958af54b7165d7c723c4",
@@ -26678,7 +26682,7 @@
    "code": {
     "bake/cave_shell/shell_members.py": "6a81f37b386ab1c2b9a8611c0d93c633fce0ca7803fb80bdd8d7057956374fb4",
     "bake/edge_land/answered_edges.py": "ba9914d404963915c968c6d25ad0a30b08bc0a14536aa2ee735f35fe404b6f7e",
-    "bake/edges/edge_pieces.py": "dad6cc40e8a25d57a3bd2e7a08ba1441023ed42d5ff44854f6eabd8acc43fa22",
+    "bake/edges/edge_pieces.py": "a4e4783155dc115d9e37f00285304c098cec2c0675b066904139b6a8113153df",
     "bake/edges/kit_face.py": "21dd9cb79da148973abf0c1fa68d9b518a6952f8ab24d156ed5067421abcbd02",
     "bake/edges/land_ask.py": "6c1fee5f564e914c262ec00076e16caec065291de7e0403319956909fca2181a",
     "bake/inputs/input_view.py": "812a4d8520027541e15914b966174c88a01d63717ba0ee75329b9f5e0bbea773",
@@ -27342,18 +27346,22 @@
   },
   "8t": {
    "code": {
+    "bake/inputs/input_view.py": "812a4d8520027541e15914b966174c88a01d63717ba0ee75329b9f5e0bbea773",
     "bake/inputs/portal_change.py": "34f889c44a6fce93d76eec63893e47f454e03db05a28a8ea3eacb412c1b8c782",
     "bake/room_tiles/kinds.py": "3610df14e726d494ad2ae21128d25666015f867cf1e76ca219bbd623a6a8b606",
     "bake/room_tiles/produce.py": "996efe573122ed234b681d5c1081a18ed2af0acc418d3fd69aa308777ed7ea95",
     "bake/shared/common.py": "d677261183bc2c7e1b96cf960904232c66ff8b75bf91aae6cb037606eebb1ce1",
+    "bake/shared/found_layer.py": "157ac113fdec0ffe69410471c6c6daa3bbb05f5c64ac59b5fec5954f32fce16b",
     "bake/shared/game_file.py": "7ff1b09b75c16241ac9e7c572e563418ee7389de68e7115f29948664d1a433e8",
     "bake/shared/godot_bytes.py": "f205f9e394ad7e302cd7f5728013adb6ae502bdc777ffcba72fc5ee434c54ad7",
+    "bake/shared/hand_layer_files.py": "78d69c972c05f491f2e3a573f251ada1dfd6f0f33061c998f266157c746da2e3",
     "bake/shared/vocab.py": "abf0de6cce5492a98d9cb882c6185c06cc6fcfc62abbd97094cfbbfbd30230e5",
     "bake/ways/seat_pieces.py": "19f713231b0eca52b233861f5033d6fce350d96dce70b4364299877bd97e4c88",
     "bake/ways/way_pieces.py": "834dd9813483ba2ca7430fb875c4ff68da7579a4facf2a991a3c74905f3f5b6c",
     "python interpreter": "3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810] 2.5.5"
    },
    "data": {
+    "bake/shared/found_facts.json": "ff28f4f87d074334b0ef25d7a27c06b120276f44dba3125b841db82a48652b12",
     "data/overlays/space_ids.json": "86674debb31526ae49e4fdef536007b82ed7c726fa8962964fb5441f845f39f8",
     "data/props/imported_pieces.json": "24b7575dc38b544116c4bc2ed6fedc58aae40241f2811ea77076783aedcd3bf9",
     "data/props/rules.json": "b046b93200c5088da9525386e94e999866efc6c2d1b72668fc0cef29e55f1038",
@@ -27951,7 +27959,7 @@
   "data/world/terrain_facts_hand.json": "bad202687d62716f7933bbd61eeab91d82265948d7e4313752eeed454fdebf64",
   "data/world_overlay.json": "falls:9767137e9f1ab29c0c3f5860ccaa418298d9fbee09e29daef177063bc7f4b948"
  },
- "key": "f39d17533f2a2251ac83c4df282bc23d0f010d3ba087c5a899b8db04f9335c54",
+ "key": "184ea63bce40d856ad2a79e973750fb264d188da396d1b1cf1cf90976a338321",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -27982,8 +27990,8 @@
    "sha256": "a1e3143ee87bd73579ba55dad4eff87970bc22f5c2884304f5e4b9250ffea8c5"
   },
   "edges.json.gz": {
-   "bytes": 5223692,
-   "sha256": "182bb5702a8bb78ebb5691a4dccdaacde14cfab40c3fa7dd26eb4c3debce4dbb"
+   "bytes": 5223824,
+   "sha256": "9e08cc55879c6744be0df61ee0fd2b913145bd4ad0001c67198d67eb4cc0d4c3"
   },
   "edges.var": {
    "bytes": 33805502,
@@ -28206,8 +28214,8 @@
    "sha256": "a5a0101221f29d65345b258127b1f40618c4e0fed78d7fc364f2d1d13fe11e67"
   },
   "side_pieces.bin": {
-   "bytes": 11132383,
-   "sha256": "9a7d35eb456f908ac005ddd3e6a57c69c403483eb14dc68cba7bc781130bbceb"
+   "bytes": 11133355,
+   "sha256": "a2c28b750ca0fab3ed9a8cd986df650f67402500fffa2f7597b26a72986cbf73"
   },
   "side_probes.json": {
    "bytes": 451662,
@@ -28218,8 +28226,8 @@
    "sha256": "afd8c74e09a5ff2beb40acd67af1762bde4e8a4ce2d1ec692e544c083546db99"
   },
   "sides.json": {
-   "bytes": 9324809,
-   "sha256": "0ec956cb9d6d9faba4890d165bff734817bb84b415ed190f5294d176b50edbf2"
+   "bytes": 9322462,
+   "sha256": "43fcdd508b465469ecde76362c2a0d1fe9b8be1c7186b1cb5b30414db12db3af"
   },
   "sites.json": {
    "bytes": 1397874,
@@ -28262,12 +28270,12 @@
    "sha256": "982a01084d2ca60b45ce486951f063d710f059a8c55095480adc7fe05b4891d2"
   },
   "ways.json.gz": {
-   "bytes": 2533183,
-   "sha256": "ff34a589ab6441935817c6906578380866d9617c4c2135a4ed9de2590735bb07"
+   "bytes": 2533239,
+   "sha256": "6671485aa34feacb02bf9563944cb9622bd382faa05a93bdcd1cb8e6bb3aca1b"
   },
   "ways.var": {
-   "bytes": 3266157,
-   "sha256": "b2501e285db328b31284e172464183cd760a2ffaae32aa10b51abd738706e73c"
+   "bytes": 3266271,
+   "sha256": "526f8c73ec4f4e4a8bbde992305b72e72e166377c6f942c42837bd0e1ea3d35c"
   },
   "world.json": {
    "bytes": 3098660,

@@ -69,6 +69,7 @@ from bake.room_rules import model_pool
 from bake.inputs import folk
 from bake.shared import vocab
 from bake.shared.grid import STEP_MAX, east_cells, north_cells
+from bake.layout_py import overlay_check
 from bake.planes import building_size
 
 PIECES = ("tower", "dark_tower", "house", "hut", "chapel", "gate")
@@ -217,7 +218,7 @@ def hand_model_of(portal):
     never a door of another front's house (one_house(), ADR 0216: "We should never drop hand crafted models, unless hand-dropped"; FIX.707,
     the stables model at Jasper's Tavern 11964 W stood nowhere, a `with` door of the tavern at 11969 E). Pure."""
     model = str(portal.get("model") or "")
-    if not model or portal.get("piece") in (CITY, COURSE) or model == building_size.MODEL_BUILT:
+    if not model or portal.get("piece") in (CITY, COURSE) or model == overlay_check.MODEL_BUILT:
         return ""
     return model
 

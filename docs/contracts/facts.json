@@ -7293,6 +7293,33 @@
    "state": "settled"
   },
   {
+   "id": "miniature.shell_rooms",
+   "sees": "which rooms stand under a miniature's own model (its shell, LocalSpaceRoot.build_shell()): every room of a space shown as a miniature whose front way, on a side, carries a model file of its own (not the icon's built shape); their kit walls and doorways are the building's inside, laid and shown only while the body stands in one of its rooms, never round the model from the street (FIX.1174, the user 2026-12-15: \"the WALLS around the pony inn are the walls of the INNER ROOMS\", \"the walls should not be drawn until you enter the miniature\")",
+   "stage": "3 edges (the edge step), read by 5 bake Python stages",
+   "owner": "bake/edges/houses.py:miniature_shell",
+   "record": "data/world/edges.json.gz#shells ({space: {model, rooms}}), read by bake/side_pieces/side_small.py table_over() (the rooms as building rooms) and table_buildings() (one group a shell), so data/world/side_pieces.bin header inside_only lists every room of the miniature",
+   "readers": [
+    "bake/edges/per_room.py",
+    "bake/edges/edge_pieces.py",
+    "bake/side_pieces/side_small.py"
+   ],
+   "mirrors": [
+    {
+     "file": "src/runtime/world/local_space_root.gd",
+     "of": "bake/edges/houses.py",
+     "parity": "tests/space_shell_smoke.gd"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_houses.py",
+    "tests/test_side_small.py"
+   ],
+   "drawn_check": "tests/space_shell_smoke.gd walls_follow(): the kit walls of each shelled miniature's rooms the SideDraw tiles draw, from the street (none), inside, in another of its rooms and back on the street (none)",
+   "ticket": "FIX.1174",
+   "state": "settled"
+  },
+  {
    "id": "overlay.merged",
    "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step; the game merges no layers: its overlay editor saves the edits into its own layer (OverlayEdits.save) and the map shows that layer after the next bake",
    "stage": "1-2 hand and found layer",
