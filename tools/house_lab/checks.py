@@ -325,18 +325,11 @@ def battlement_faults(doc: dict) -> list[str]:
         if not r["top"] or r["decorative"]:
             continue
         y = walk_y(r)
-        x0, z0, x1, z1 = r["rect"]
-        x = x0 + 0.5
-        while x < x1:
-            z = z0 + 0.5
-            while z < z1:
-                on = any(b[0][0] - GRID <= x <= b[1][0] + GRID and b[0][2] - GRID <= z <= b[1][2] + GRID
-                         and abs(b[1][1] - y) < GRID for b in walks)
-                held = any(b[0][0] < x < b[1][0] and b[0][2] < z < b[1][2] and b[0][1] < y - slab / 2 < b[1][1] for b in risers)
-                if not on and not held:
-                    out.append(f"({x:g}, {z:g}) on {r['key']} has no walk at {y:g}")
-                z += 1.0
-            x += 1.0
+        cover = [(b[0][0], b[0][2], b[1][0], b[1][2]) for b in walks if abs(b[1][1] - y) < GRID]
+        cover += [(b[0][0], b[0][2], b[1][0], b[1][2]) for b in risers if b[0][1] < y - slab / 2 < b[1][1]]
+        for x0, z0, x1, z1 in climb_mod.rect_minus(tuple(r["rect"]), cover):
+            if x1 - x0 > GRID and z1 - z0 > GRID:
+                out.append(f"{r['key']} has no walk at {y:g} over ({x0:g}, {z0:g})-({x1:g}, {z1:g})")
     for run in doc["runs"]:
         keys = [k for k in run["rooms"] if k]
         if not keys:

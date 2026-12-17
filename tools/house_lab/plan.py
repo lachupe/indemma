@@ -560,7 +560,8 @@ def _risers(b: Builder) -> list[tuple[float, float, tuple[float, float, float, f
             continue
         box = checks.aabb(dict(p, origin=p["local"]["origin"], yaw=p["local"]["yaw"]))
         if box is not None:
-            out.append((box[0][1], box[1][1], (box[0][0], box[0][2], box[1][0], box[1][2])))
+            out.append((round(box[0][1], ROUND), round(box[1][1], ROUND),
+                        tuple(round(v, ROUND) for v in (box[0][0], box[0][2], box[1][0], box[1][2]))))
     return out
 
 

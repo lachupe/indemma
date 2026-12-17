@@ -617,7 +617,7 @@ class Castle(unittest.TestCase):
                              and not p["key"].startswith("walk/keep-te")]
         doc["sockets"] = [s for s in doc["sockets"] if not s["key"].endswith("/portcullis")]
         found = " ".join(checks.battlement_faults(doc))
-        for words in ("north-1: a top edge without a parapet", "on keep-te has no walk", "north-2: a merlon off its parapet",
+        for words in ("north-1: a top edge without a parapet", "keep-te has no walk", "north-2: a merlon off its parapet",
                       "a gate without its portcullis socket"):
             self.assertIn(words, found)
 
@@ -632,6 +632,16 @@ class Castle(unittest.TestCase):
             found = " ".join(checks.battlement_faults(doc))
             self.assertIn(f"{run}: the parapet starts at", found)
             self.assertIn(f"{corner['key'].removeprefix('battlement/')}: an outer corner without its merlon", found)
+
+    def test_every_walk_piece_is_needed_and_none_is_a_sliver(self):
+        for key in self.KEYS:
+            doc = plan.build(town.fixtures()[key], 90)
+            walks = [p for p in doc["placements"] if p["part"] == "roof_walk"]
+            self.assertTrue(walks)
+            for p in walks:
+                self.assertGreater(min(p["size"]), checks.GRID, p["key"])
+                cut = dict(doc, placements=[q for q in doc["placements"] if q["key"] != p["key"]])
+                self.assertTrue(checks.battlement_faults(cut), p["key"])
 
     def test_towers_that_cannot_stand_are_refused(self):
         f = town.fixtures()["keep"]
