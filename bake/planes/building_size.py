@@ -97,7 +97,6 @@ def near_of(facts, folk_word, plot, measured=None):
     return near_size(made, door, facts["storeys"], folk.folk_of(folk_word) or facts["folk"], plot)
 
 
-MODEL_BUILT = "built"
 WALL_OUT = 0.9
 HOUSE_TALLEST = folk.size_of("")["one_storey"]
 BOUNDS = {}
