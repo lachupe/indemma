@@ -3487,12 +3487,15 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "int(row.get(\"storey\") or 0) != 0",
+     "pattern": "get\\(\"storey\"\\) or 0\\) != 0",
      "allow": [
       "bake/inputs/spaces.py"
      ],
      "known": [],
-     "removed_by": "FIX.957 (side_frames.off_storey(), the storey-only copy)"
+     "removed_by": "FIX.957 (side_frames.off_storey(), the storey-only copy)",
+     "sample": [
+      "    return {str(rid): int(row[\"storey\"]) for rid, row in rows.items() if int(row.get(\"storey\") or 0) != 0}"
+     ]
     }
    ],
    "guards": [
@@ -12583,5 +12586,6 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 27
+ "unchecked_ceiling": 27,
+ "unmatched_ceiling": 209
 }

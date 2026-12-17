@@ -366,10 +366,10 @@ def off_land(rows, levels=None):
             if int(row.get("storey") or 0) != 0 or (not row.get("land") and abs(float(drawn[rid]) - float(row["floor"])) >= STOREY / 2)}
 
 
-def off_storeys(rows, levels=None):
+def off_storeys(rows):
     """{room: storey} of off_land()'s rooms: the story's `storey`, else the realised storey the game draws it on (0 for a room of storey 0
     drawn off its land)."""
-    return {rid: int(rows[rid].get("storey") or rows[rid].get("realised_storey") or 0) for rid in off_land(rows, levels)}
+    return {rid: int(rows[rid].get("storey") or rows[rid].get("realised_storey") or 0) for rid in off_land(rows)}
 
 
 def land_kept(source):
