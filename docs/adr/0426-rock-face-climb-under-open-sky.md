@@ -14,14 +14,19 @@ The option as asked: "Every climb up with nothing overhead draws as a rock face 
 ground" counts as a word for a way down, not a hole up."
 
 ## Context
-ADR 0408 keeps a climbed way's kind when the room has no support and lets it stand free at its spot. In a room under open sky that drew
-ropes, rope ladders, trapdoors and holes up as a rope with slabs, and the space's shaft rim as a timber landing with rails, hanging from
-nothing. The word reading took "hole" from any sentence naming a hole, including holes in the ground.
+ADR 0408 keeps a climbed way's kind when the room has no support and lets it stand free at its spot. A climb or a hole up into a room with
+nothing drawn above (10037 up to the top of a rock) was drawn as a rope with slabs, and the space's shaft rim as a timber landing with rails,
+hanging from nothing. The word reading took "hole" from any sentence naming a hole, including holes in the ground.
 
 ## Decision
-- A way up whose room has nothing overhead (its sky is open) and whose kind is one of `open_air_faced` in data/props/way_shapes.json (rope,
-  rope ladder, trapdoor, climb, hole) is drawn as a rock face with a way up. It never has a rope, frame, slab or railed landing in the air.
-  A way with its own model, a ladder (ADR 0408) and a tree keep their own look; under a roof a way keeps its own look.
+- "Nothing overhead" is read from what the way leads into, not from the sky alone (`WayMouth.open_air`): both the room and the far room are
+  under the open sky, and the far room carries none of the marks of something drawn above (data/props/way_shapes.json `overhead_marks`:
+  aloft, a bridge, built, indoor, a watch platform, a wall top, a tree, a house, a deck).
+- A climb or a hole up (`open_air_faced`) with nothing overhead and no model of its own is drawn as a rock face with a way up: the face
+  carries its hand-holds, in the room and on the shaft rim of a way that enters a local space alike. It never has a rope, frame, slab or
+  railed landing in the air.
+- A trapdoor, a rope and a rope ladder up always have something overhead (a hatch in a floor, a rope from a tree, a well head, a platform)
+  and keep their own look. A ladder, a tree and a way with its own model keep theirs; under a roof every way keeps its own look.
 - "in the ground" is a word for a way down. A kind marked `sided` in data/props/ways.json (the hole) is never read from a sentence that
   names only the other side: "small holes burrowed in the ground" no longer gives a way up a hole; a sentence naming no side still does.
 
@@ -29,10 +34,12 @@ nothing. The word reading took "hole" from any sentence naming a hole, including
 The user's choice above.
 
 ## Consequences
-Revises ADR 0408's free-standing rule for rooms under open sky: the kind stays as the words name it, but its look there is the rock face.
-The look is decided in src/runtime/rooms/way_mouth.gd (`rock_faced`) and read by the way builder and the shaft rim. The word rule lives in
-data/props/ways.json and is read by both way-kind readers (tools/found_gd/ways/room_ways.gd and bake/ways/kinds.py). The word rule needs a
-bake (step 3l) to reach the baked ways; the look follows the baked sky at once.
+Revises no ADR. ADR 0408 stands as it is: a climbed way keeps the kind its words name, and a rope ladder named in the words is drawn as a
+rope ladder; this decision only sets how a free climb or hole up looks when nothing is drawn above it. The look is decided in
+src/runtime/rooms/way_mouth.gd (`open_air`, `rock_faced`) and read by the way builder and the shaft rim, which draw the one rock face
+(RoomWaysBuilder.Mesher.rock_face). The word rule lives in data/props/ways.json and is read by both way-kind readers
+(tools/found_gd/ways/room_ways.gd and bake/ways/kinds.py). The word rule needs a bake (step 3l) to reach the baked ways; the look follows
+the baked rooms at once.
 
 ## Sources
 FIX.1000, ADR 0408, ADR 0228; <storage>/ticket-analysis-1216/fix-1000.md.

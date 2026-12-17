@@ -1,8 +1,9 @@
 {
-	"_about": "The shape of a way up or down: every number and per-kind row WayShape (src/shared/map/way_shape.gd, the game and the Godot bake steps) and bake/shared/way_shape.py (the bake's Python) read. The one table: no script holds a copy (docs/contracts/facts.json, way.shape_table). Units are world units in the way's own frame (x across, z along: the back is +z, the mouth -z); sizes are [across, along]; a rectangle is [x, z, width, depth]. `open_air_faced`: the kinds whose way up, in a room with nothing overhead (its sky open), draws as a rock face with the way up it, never a rope, frame or slab in the air (the user, 2026-12-17, FIX.1000).",
+	"_about": "The shape of a way up or down: every number and per-kind row WayShape (src/shared/map/way_shape.gd, the game and the Godot bake steps) and bake/shared/way_shape.py (the bake's Python) read. The one table: no script holds a copy (docs/contracts/facts.json, way.shape_table). Units are world units in the way's own frame (x across, z along: the back is +z, the mouth -z); sizes are [across, along]; a rectangle is [x, z, width, depth]. `open_air_faced`: the kinds whose way up, with nothing overhead, draws as a rock face with the way up it, never a rope or frame in the air (the user, 2026-12-17, FIX.1000; ADR 0426). Nothing overhead is read from what the way leads into (WayMouth.open_air()): both rooms under the open sky and the far room marked by none of `overhead_marks` (a tree, a house, a bridge, a deck, a platform, a wall top: something drawn above). A trapdoor, a rope or a rope ladder always has something overhead and keeps its own look.",
 	"kinds": ["stairs", "winding", "ladder", "rope", "rope_ladder", "trapdoor", "slope", "climb", "tree", "hole", "water", "ledge"],
 	"climbed": ["ladder", "rope", "rope_ladder", "trapdoor", "climb", "tree", "hole"],
-	"open_air_faced": ["rope", "rope_ladder", "trapdoor", "climb", "hole"],
+	"open_air_faced": ["climb", "hole"],
+	"overhead_marks": ["aloft", "bridge", "built", "indoor", "watch_platform", "wall_top", "earth_wall_top", "house_inside", "one_tree", "house_model", "deck_over"],
 	"titles": {
 		"stairs": "stairs", "winding": "winding stair", "ladder": "ladder", "rope": "rope", "rope_ladder": "rope ladder",
 		"trapdoor": "trapdoor and ladder", "slope": "slope", "climb": "climb over rock", "tree": "tree", "hole": "hole",

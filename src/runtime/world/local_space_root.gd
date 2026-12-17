@@ -112,7 +112,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 			room * WayShape.point(place)) if not place.is_empty() else to_parent * RectIndex.footprint_transform(map.layout, id)
 		var shown: Dictionary = record.duplicate()
 		shown["stairwell"] = {"way": way, "size": WayShape.size_of(place), "hole": WayShape.hole(place),
-			"kind": str(place.get("way", "")), WayMouth.OPEN_AIR: BakedRooms.look_sky(map, outside_room()) == BakedRooms.OPEN}
+			"kind": str(place.get("way", "")), WayMouth.OPEN_AIR: WayMouth.open_air(map, outside_room(), way)}
 		shown["icon"] = SpaceSchema.LEGEND_DOOR if SpaceSchema.door_only(record) else stairwell_model(record, str(place.get("way", "")))
 		shown.erase("model")
 		var head: String = "" if SpaceSchema.door_only(record) else str(record.get("stairwell_model", ""))

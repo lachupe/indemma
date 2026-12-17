@@ -1145,6 +1145,9 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 	var landing := ShapeLibrary.make_box(Vector3(size.x + 1.4, 0.35, size.y + 1.4))
 	add_piece(landing, Transform3D(Basis(), Vector3(0.0, WAY_UP - 0.2, 0.0)), material, "Landing")
 	if rock:
+		var face := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+		face.rock_face(Vector3(0.0, 0.0, size.y / 2.0), size.x - 0.2, WAY_UP - 0.2, "rock")
+		add_piece(face.plain_mesh(), Transform3D(), material, "RockFace")
 		return
 	for rail: Array in [[Vector3(size.x + 1.4, 0.12, 0.12), Vector3(0.0, WAY_UP + 0.75, (size.y + 1.4) * 0.5)],
 			[Vector3(0.12, 0.12, size.y + 1.4), Vector3(-(size.x + 1.4) * 0.5, WAY_UP + 0.75, 0.0)],

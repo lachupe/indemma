@@ -5911,10 +5911,10 @@
   },
   {
    "id": "way.open_air_face",
-   "sees": "how a way up stands under open sky: a rope, rope ladder, trapdoor, climb or hole up (way_shapes.json `open_air_faced`) in a room whose sky is open (BakedRooms.look_sky) and with no model of its own is a rock face with a way up, never a rope, frame, slab or railed landing in the air; a ladder, a tree and any way under a roof keep their own look (ADR 0426, revising ADR 0408 under open sky)",
+   "sees": "how a way up with nothing overhead stands: a climb or hole up (way_shapes.json `open_air_faced`) whose room and far room are under the open sky (BakedRooms.look_sky), the far room with none of way_shapes.json `overhead_marks` (a tree, house, bridge, deck, platform, wall top: something drawn above; WayMouth.open_air) and no model of its own is a rock face with its holds, never a rope, frame, slab or railed landing in the air, in the room and on the shaft rim of a way into a local space alike; a trapdoor, rope, rope ladder, ladder, tree and any way under a roof keep their own look (ADR 0426)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_mouth.gd:rock_faced",
-   "record": "data/world/rooms.json.gz (the room's sky); data/props/way_shapes.json (`open_air_faced`)",
+   "record": "data/world/rooms.json.gz (both rooms' sky, the far room's marks, the way's far end); data/props/way_shapes.json (`open_air_faced`, `overhead_marks`)",
    "readers": [
     "src/runtime/rooms/room_ways_builder.gd",
     "src/runtime/rooms/portal_icon.gd:build_shaft_rim",
@@ -5924,7 +5924,7 @@
    "guards": [
     "tests/open_air_climb_smoke.gd"
    ],
-   "drawn_check": "tests/open_air_climb_smoke.gd (every open_air_faced kind up under open sky builds no timber and a rock face to the way's top; the shaft rim of such a way has no rail; under a roof a rope is still a rope and the rim keeps its rails)",
+   "drawn_check": "tests/open_air_climb_smoke.gd (every open_air_faced kind up with nothing overhead builds no timber and a rock face with its holds to the way's top; the shaft rim of such a way into a local space has no rail and a rock face with its holds; a trapdoor, rope or rope ladder keeps its rails and is never rock-faced; on a made-up map the far room's sky and each overhead mark decide nothing overhead)",
    "ticket": "FIX.1000 (the user 2026-12-17, ADR 0426)",
    "state": "settled"
   },

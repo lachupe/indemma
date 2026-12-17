@@ -69,21 +69,40 @@ every open-air climb up, so it waits for the user's word.
 Option text: "Every climb up with nothing overhead draws as a rock face with a way up, never a rope or frame in the air; and "in the
 ground" counts as a word for a way down, not a hole up."
 
-Recorded as [ADR 0426](../../../adr/0426-rock-face-climb-under-open-sky.md) (revises ADR 0408's free-standing rule under open sky).
+Recorded as [ADR 0426](../../../adr/0426-rock-face-climb-under-open-sky.md) (revises no ADR; ADR 0408 stands).
 
 ## Fix 2026-12-17 (fix/1000-rock-face-climb-1217)
 
-- Look: WayMouth.rock_faced decides it: a way up of a kind in way_shapes.json `open_air_faced` (rope, rope_ladder,
-  trapdoor, climb, hole) in a room whose sky is open, with no model of its own, is drawn as a rock face (RoomWaysBuilder)
-  and its space's shaft rim has a rock landing and no rails (PortalIcon). Ladders and trees keep their look.
+- Nothing overhead: WayMouth.open_air reads it from what the way leads into: the room and the far room are under the open
+  sky and the far room has none of way_shapes.json `overhead_marks` (aloft, bridge, built, indoor, watch_platform,
+  wall_top, earth_wall_top, house_inside, one_tree, house_model, deck_over).
+- Look: WayMouth.rock_faced: a climb or hole up (way_shapes.json `open_air_faced`) with nothing overhead and no model of
+  its own is drawn as a rock face with its holds (RoomWaysBuilder.Mesher.rock_face). A way into a local space (10037)
+  draws that same face under its rim landing (PortalIcon.build_shaft_rim), with no rails. Trapdoors, ropes, rope
+  ladders, ladders and trees keep their look.
 - Words: "in the ground" is a down word in data/props/ways.json; the hole kind is `sided`, so a sentence naming only the
   other side never gives a hole. Read the same way by tools/found_gd/ways/room_ways.gd and bake/ways/kinds.py.
-- Current world: the look changes on 93 ways up under open sky (66 hole, 13 trapdoor, 12 rope_ladder, 2 rope; 298 more
-  climbs were already rock-faced), e.g. 1940, 2123 (hole), 764, 1055 (trapdoor), 1553 (rope_ladder). The words change
+- Current world: the look changes on 50 holes up (of 66 under open sky; 16 lead into a bridge, a tree, a watchtower, a
+  wall or a roofed room and keep their look), e.g. 10037, 1940, 2288, 4598, 6606, 8762. No climb changes: the 298 climbs
+  up under open sky were already rock faces, and the 31 that lead into a structure keep what they had. The words change
   16 way kinds (7 hole to slope, 6 hole to trapdoor, 2 hole to tree, 1 slope to hole), e.g. 111377 up, 113650 down,
-  114307 down, 118209 down. 10037's up stays `hole` (10353's crack sentence names it) and is now drawn as a rock face.
-- Tests: tests/open_air_climb_smoke.gd, tests/way_kind_rules_smoke.gd, tests/test_way_kinds.py. The words need a bake
-  (step 3l); the look does not.
+  114307 down, 118209 down. 10037's up stays `hole` (10353's crack sentence names it).
+- Tests: tests/open_air_climb_smoke.gd (holds on the face in the room and on the rim, far-room rule on a made-up map),
+  tests/way_kind_rules_smoke.gd, tests/test_way_kinds.py. The words need a bake (step 3l); the look does not.
+
+### The 27 trapdoor, rope ladder and rope ways up under open sky: none changes
+
+Each has something overhead, by its words or its far room, so none is a climb with nothing overhead:
+
+- Trapdoor (a hatch is always in something overhead): 1055 (to Lethorien's Tree House), 114332 (a hatch in a tree
+  platform), 11725 (a hideout inside a tree), 12533 (the middle of a bridge), 764 (On a Bridge), 13448 (a hatch in a
+  dock walkway), 113315 and 113325 (Apple's Orchard, door-only), 105226 (a beehive), 105227 (Arcanum's Branch), 108329
+  (a hideout), 119366 (a study room), 8062 (an entrance; the last four door-only, into roofed rooms).
+- Rope ladder (hangs from a tree or platform): 1553 (up the tree to a tree house; ADR 0408 keeps it a rope ladder),
+  111170 (into a golden tree-crown), 112240 (from a platform in a pine), 113466 (a beech tree's branches), 14424 (a
+  watchtower), 17149 (silver boughs), 21570 (an elven home in a tree), 21890 (a light platform), 21894 (a grey flet),
+  21920 (a flet), 21952 (a talan), 2734 (a huge tree's foliage).
+- Rope: 114171 (a taut rope over a chasm, to "Upon an Old Rope"), 7316 (a well rope up to the well head).
 
 ## Handoff / resume (2026-12-10, fix/flying-doors)
 
