@@ -31,9 +31,7 @@ The [live atlas comparison](../../../plan/living-atlas.md#first-live-terrain-tri
 - <Compatibility requirement when relevant.>
 
 ## Validation
-
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Named checks: a new test: test_far_dressing_not_black.py (to be written by the fix: no far-LOD piece material renders darker than its near material).
 
 ## Decisions and evidence
 
@@ -50,3 +48,9 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Capture
+
+Capture rooms: 117098, 2492
+Capture views: far
+Look from the south over open land.

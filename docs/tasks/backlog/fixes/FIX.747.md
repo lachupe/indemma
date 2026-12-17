@@ -29,6 +29,8 @@ the shell's floor material in the game.
 
 python3 tools/materials_census.py on the trial bake; a look at 119136, 119135 and 2454; the quick gate.
 
+Named checks: tests/test_materials_census.py asserts that a shell room whose words state a built floor draws it (materials_floor_not_drawn for the shell falls to 0).
+
 ## Decisions and evidence
 
 The band: it failed at 157 against 155 after FIX.738 re-read the rooms for the new map (54ad464b8): 119135,
@@ -44,3 +46,8 @@ Implemented: nothing; filed by the Caves track
 Validation: none yet
 Next action: take after B6 and the scaling set (the Caves track's order, the coordinator 2026-12-01)
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 119136, 119135, 2454
+Look from the south at the floor of the cave room.

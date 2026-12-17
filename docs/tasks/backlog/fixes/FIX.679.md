@@ -26,6 +26,8 @@ water layer, the distant tiles or the land's river under a roof) and keep outsid
 
 Off-screen pictures of 110036 before/after; plain quick_gate.
 
+Named checks: a new test: test_no_outside_water_in_cave.py (to be written by the fix: no water of an outdoor room is drawn inside a roofed cave room's view).
+
 ## Decisions and evidence
 
 - Census evidence on FIX.655 (Decisions line of 2026-11-28).
@@ -38,3 +40,8 @@ Implemented: nothing yet (filed).
 Validation: none
 Next action: find the drawer of the wings.
 Blockers / unverified: the water explanation is a guess from the shell's extent.
+
+## Capture
+
+Capture rooms: 110036, 110035, 6326
+Look from the west at the burrow and the stream.

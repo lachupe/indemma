@@ -32,6 +32,8 @@ Owned paths: data/count_bands.json, bake/count_bands.py, bake/verify.py (only th
 
 Read only plus a dry run of bake/verify.py on main's data/world; text and band changes go through quick_gate.
 
+Named checks: tests/test_count_bands.py asserts that every row of data/count_bands.json has its base, warn, fail and why, and none is stale against its census.
+
 ## Decisions and evidence
 
 - 2026-11-30: seat_under 15 -> 16 by the user (s1130j, b11's truer seat census counts 98938 S rock arch).

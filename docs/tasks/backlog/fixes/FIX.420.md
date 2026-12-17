@@ -23,6 +23,8 @@ instead of rock.
 
 Bake side tests; an off-screen picture of 1618.
 
+Named checks: a new test: test_natural_city_room_side.py (to be written by the fix: a city-area room with no wall facts and a natural sector gets no plate).
+
 ## Decisions and evidence
 
 Found by P2.2 during FEAT.67 S4 (storage/laptop-channel/FROM-LAPTOP.md, "PLEASE LAND feat/67-s4 2ad4ea85f", 2026-11-09); not fixed in that branch.
@@ -35,3 +37,8 @@ Implemented: nothing
 Validation: none
 Next action: after the mains, with FEAT.67's side work
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 1618, 1619
+Look from the north at the side of the Rocky Crag.

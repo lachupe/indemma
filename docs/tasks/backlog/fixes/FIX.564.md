@@ -21,6 +21,8 @@ On the Docks 119659 (Tharbad) holds a hand side kind open_water on its south sid
 
 A preview bake of Tharbad with a capture of 119659 south; quick gate.
 
+Named checks: a new test: test_hand_open_water_side.py (to be written by the fix: a hand open_water side draws water, no land or boulders).
+
 ## Decisions and evidence
 
 Filed 2026-11-19 by the pack-1119 helper C (laptop) from MAPEDIT.480; no existing FIX found (task_index find: open_water).
@@ -35,3 +37,8 @@ Implemented: nothing
 Validation: none
 Next action: make the side drawer honour open_water with no water room beyond
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 119659
+Look from the south at the dock's foot.

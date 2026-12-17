@@ -26,6 +26,8 @@ square looks like a way-in's bare opening with no model or seat (B3).
 
 tools/entrance_report.py (the mouth at 14677); pictures at 14677 (orbit) and 14679 (eyes 180).
 
+Named checks: tests/test_entrance_report.py asserts that no way-in stands as a bare opening without a model or seat; a new test: test_no_floating_props_over_walk.py (to be written by the fix: no prop floats over a room's walk).
+
 ## Decisions and evidence
 
 Seen by the Caves track, 2026-12-01. Block B3 (way-in seats) for the square; B11 (models on sockets) for the floating
@@ -39,3 +41,8 @@ Implemented: nothing; filed by the Caves track
 Validation: none yet
 Next action: run the entrance report for 14677's mouth and read the props over 14679 from the bake's props layer
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 14677, 14679
+Look from the south at the cliff of 14677, and from the east from inside 14679.

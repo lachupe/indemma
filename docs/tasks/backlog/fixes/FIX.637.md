@@ -22,6 +22,8 @@ Seen in the showcase captures (2026-11-24, world_capture `--hour=5.2` and `--hou
 
 Captures at 0.0, 5.2, 6.5, 12.0, 19.2 at 2434 and 3373 (tools/verify_capture.sh with VERIFY_FLAGS=--hour=H), compared side by side. Quick gate.
 
+Named checks: a new test: test_twilight_light.py (to be written by the fix: the light at hours 5.2 and 19.2 lies between midnight and noon).
+
 ## Decisions and evidence
 
 Found by the coordinator while taking the showcase pictures; not yet traced to code.
@@ -36,3 +38,10 @@ Implemented: nothing yet
 Validation: none
 Next action: reproduce with the captures above
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 2434, 3373
+Capture set-up: #hour 5.2
+Capture set-up: #hour 19.2
+Look from the south at the land at dawn and at dusk.

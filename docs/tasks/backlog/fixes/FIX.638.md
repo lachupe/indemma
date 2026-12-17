@@ -22,6 +22,8 @@ Seen in the showcase mood captures (2026-11-24): thin bright straight lines cros
 
 Captures at hours 0.0, 5.2, 6.5 at 2434 and 3373, looked at full size. Quick gate.
 
+Named checks: a new test: test_sky_no_straight_lines.py (to be written by the fix: the sky shader draws no straight bright line at any hour, weather or season).
+
 ## Decisions and evidence
 
 Found by the coordinator while taking the showcase pictures; not yet traced to code.
@@ -36,3 +38,12 @@ Implemented: nothing yet
 Validation: none
 Next action: reproduce with the captures above
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 2434, 3373
+Capture views: far
+Capture set-up: #hour 0
+Capture set-up: #hour 5.2
+Capture set-up: #hour 6.5
+Look from the south at the sky at night, dawn and sunrise.

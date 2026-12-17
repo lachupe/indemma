@@ -27,3 +27,7 @@ Implemented: nothing
 Validation: none
 Next action: pick it up as part of a test-cleanup track
 Blockers / unverified: none
+
+## Validation
+
+Named checks: redhorn_pass_smoke and room_mobs_smoke are rewritten as rules or deleted; each keeps passing on any correct map.

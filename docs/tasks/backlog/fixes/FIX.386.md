@@ -27,3 +27,7 @@ Implemented: nothing
 Validation: none
 Next action: pick it up as part of a test-cleanup track
 Blockers / unverified: none
+
+## Validation
+
+Named checks: tests/test_quick_gate_gate.py, tests/test_surface_native.py, tests/test_side_land.py, tests/test_separator_audit.py, water_flume_smoke and water_sheet_smoke: no case skips in every run.

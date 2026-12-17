@@ -37,3 +37,12 @@ mountain pass should be a big rockfall the trail is blocked by; (3) the pale low
 Updated: 2026-11-20 02:20 CET
 Commit: none
 Next action: a worker after FIX.569 (with or after FIX.568: the boulders share the cause)
+
+## Validation
+
+Named checks: tests/test_rock_edges.py covers rock sides; a new test: test_cliff_no_wall_pieces.py (to be written by the fix: a closed side over a cliff draws no wall or frame pieces, and a rockfall door draws a heap that fills the way).
+
+## Capture
+
+Capture rooms: 15257
+Look from the south at the cliff face, then from the north at the loose-rocks heap.

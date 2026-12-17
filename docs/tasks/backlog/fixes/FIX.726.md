@@ -24,6 +24,8 @@ height fault (B5 step 4's shared-wall rule cannot reach it): the edge key's geom
 
 python3 tools/side_closers_census.py on a baked world; a look at 113239.
 
+Named checks: tests/test_side_closers_census.py asserts that a closed side is keyed and laid on its own room's line, never a far jump's edge.
+
 ## Decisions and evidence
 
 Block B5 (docs/tasks/blocks/BLOCKS.md).
@@ -37,3 +39,8 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: rooms 113239 and 113238: confirm the south wall stands on 113239's own line and nothing stands on the line 3 cells away; check the dark jagged ground round the rooms
 
 Pictures:
+
+## Capture
+
+Capture rooms: 113239
+Look from the south at the closed side.

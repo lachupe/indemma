@@ -21,6 +21,8 @@ At 5532 and 5533 there are too many murals; the words say only a few, barely vis
 
 props bake rule test; a picture.
 
+Named checks: tests/test_props_bake.py asserts that the mural count follows the words (a few, faint) as a rule of the prop record.
+
 ## Decisions and evidence
 
 From the user's in-game look, 2026-11-09 late (storage-notes/coordinator/USER-LOOK-2026-11-09.md).
@@ -33,3 +35,8 @@ Implemented: nothing
 Validation: none
 Next action: with FEAT.221
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 5532, 5533
+Look from the west at the murals.

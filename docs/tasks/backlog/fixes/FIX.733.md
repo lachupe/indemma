@@ -34,6 +34,8 @@ python3 -m unittest tests.test_side_land: 31 tests OK. A census on s1130h's bake
 third room's plate: 113181|113182 (113158, 113190; 3.95 deep), 120404|120406 (120444), 12518|12519 (17263), 4982|4988 (4984),
 97603|97606 (97983).
 
+Named checks: tests/test_side_land.py asserts that a notch never cuts a third room's stand.
+
 ## Decisions and evidence
 
 The earlier blame for 97983 (b10c plate growth, s1130d/e) was wrong. s1130h had no b10c and still made the dent. The cause is this pass:
@@ -58,3 +60,8 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: room 97983, a low view of the pillar's north edge above the way 97603-97606, and the s1130h bake's ground_seams count
 
 Pictures:
+
+## Capture
+
+Capture rooms: 97603, 97983
+Look from the south at the pillar between the two rooms.

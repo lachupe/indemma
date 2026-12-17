@@ -36,3 +36,11 @@ Implemented: nothing
 Validation: none
 Next action: find the prop shaders the MultiMesh trees and boulders draw with and add the cone discard
 Blockers / unverified: none
+
+## Validation
+
+Named checks: a new test: camera_prop_fade_smoke.gd (to be written by the fix: a MultiMesh prop standing on the line from camera to body is faded at every zoom).
+
+## Capture
+
+Room: unknown, ask the ticket's owner (a room with trees or boulders between camera and character).

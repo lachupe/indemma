@@ -38,9 +38,7 @@ moves unnoticed).
 - <Compatibility requirement when relevant.>
 
 ## Validation
-
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Named checks: a new test: test_cross_frame_beside.py (to be written by the fix: every one-face side across a frame border names its map neighbour).
 
 ## Decisions and evidence
 
@@ -57,3 +55,8 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Capture
+
+Capture rooms: 3933, 3934, 3935
+Look from the west at the east side: the city wall, and the gate at 3933.

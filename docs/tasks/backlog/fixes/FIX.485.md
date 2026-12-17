@@ -25,6 +25,8 @@ Fix: no portal arch for a city; draw the ruined city (broken wall, fallen gate, 
 
 Count over readings_instances (type city/town/ruin with shown=portal), `tools/quick_gate.sh`.
 
+Named checks: a new test: test_city_instance_not_portal.py (to be written by the fix: no city, town or ruin instance is shown as a portal).
+
 ## Decisions and evidence
 
 Related: MAPEDIT.391, MAPEDIT.541 (Ost-in-Edhil), FIX.483, FEAT.274, FEAT.275, MAPEDIT.580 (filler houses). Queue: after the unlanded entrance branches, with the Blue Mountains gate size. Source: HANDOVER-2026-11-13.
@@ -37,3 +39,9 @@ Implemented: nothing yet
 Validation: none yet
 Next action: count portal-shown cities; design the ruined-city presentation
 Blockers / unverified: none; evidence is from the user's walk and not yet re-checked on main
+
+## Capture
+
+Capture rooms: 12742
+Capture views: far
+Look from the south at the bluff of Ost-in-Edhil.

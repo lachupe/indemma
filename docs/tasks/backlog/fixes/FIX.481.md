@@ -27,6 +27,8 @@ Rule: a deck stands above its water (never under it); the pillar count and shape
 
 A rule test (decks above water, pillar count from words), `tools/quick_gate.sh`.
 
+Named checks: tests/test_dock_water.py asserts that every pier or dock deck stands above its water; a new test: test_pier_pillars_from_words.py (to be written by the fix: pillar count equals the count the words name).
+
 ## Decisions and evidence
 
 Related: MAPEDIT.570 (709 request, ae22c139), MAPEDIT.541/542 (99150 neighbourhood, 13289), TW12 (709 cabin) in FEAT.271. Source: HANDOVER-2026-11-13 queue additions 16:46. Goes first, before the 12815 floor (FIX.480).
@@ -44,3 +46,8 @@ Count (tools/deck_water_probe.gd on main's world, the 9 world-frame waterfront d
 Validation: tests/waterfront_smoke.gd new rule (every decked room stands at its deck, its drawn planks DECK_THICKNESS clear of its water) passes; its 3 sea-edge checks (1367/1368/108298 west) fail on main too (shared red). tests/test_water_verdict.py rule for DOCK_OVER; quick_gate.
 Not done (part 2, 99150 Receding Pier and its neighbour): the reading already says {"kind": "column", "n": 5, "what": "five rectangular stone pier pillars", "where": "in the water"}. Drawn 3 round stubs because PropAmounts.arranged_count() ignores a stated `n` (column is `arranged`, place quadrant, max 4), "rectangular" does not pick the square pillar pieces (mossy_pillar_square_*), and no layout sets pillars in a line (S) over the water. Class: a prop's stated count and shape words are dropped for arranged kinds. The arched elven bridge over water for the flat grey strip beside it (99151) is a look/mapedit. Suggest a new ticket for part 2.
 Next action: land in a batch (bake); then part 2 as its own ticket.
+
+## Capture
+
+Capture rooms: 709, 99150
+Look from the south at the deck of 709 over the water and from the east at the pillars of 99150.
