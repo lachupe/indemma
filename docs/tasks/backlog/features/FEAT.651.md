@@ -1,7 +1,7 @@
 ---
 id: "FEAT.651"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -37,10 +37,14 @@ Fact and owner: the release set and catalogues (indemma-manage-assets).
 - Fast: `tools/asset_list.py` before and after; `test_release_closure.py`.
 - Deep: none needed; no room places the file.
 
-## Question for the user
+## Answer 2026-12-17
 
-- Fornost_Tile.glb is a big model placed in no room. Shrink it to a normal size and keep it for later use (recommended),
+The question: - Fornost_Tile.glb is a big model placed in no room. Shrink it to a normal size and keep it for later use (recommended),
   or retire it?
+
+The user's words (status board answer a07837f96a1f, 2026-12-17 23:07):
+
+> its gone, close
 
 ## Decisions and evidence
 
