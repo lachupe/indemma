@@ -1,7 +1,7 @@
 ---
 id: "FIX.527"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -83,3 +83,16 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Only 860b5e4b0 (filed 2026-11-15); verified 2026-11-27 failed: 113719 still a loose hut in the open field, no way station on the hillside, 113722 a free-standing box. Class of FIX.515/FIX.528 (building way-ins). Same place as MAPEDIT.229. Owner: other: entrances/building instances (FIX.515 class). Table: docs/tasks/triage-stale-1130.md.
+
+## Closed (2026-12-17)
+
+Old-bugs batch 7. Verdict: solved another way, by the house-front rule decided after the 2026-11-27 failed check.
+- ADR 0163 (the user, 2026-11-28: "Outside, may overlap neighbour", "One house, both doors"): every building front stands
+  outside its doorway with its front on the side line, one model per house (bake/planes/building_fronts.py lay(), lay_all());
+  bake/house_faults.py counts `core`, `no_model` and `double` at the land stage and the release verify.
+- The way station now (data/world/mouth_seats.json, edges.json.gz): 113719:north|113722:south is one `house` front
+  (space:way-station-of-tower-hills, model mapedits_b_stables_wooden_hamlet, the hand's 12.8 x 11.06 footprint, slid 1.5 along
+  the north line); the west way to the stable 113720 draws no second building; no tower piece. The player arrives at the side
+  he came through (src/runtime/app/walker.gd arrival_side(), spot_in_room(came_from)), at that door.
+- The L-shaped house over the north-west corner is the user's own map edit MAPEDIT.229 (open).
+- Capture rooms for the verifier: 113722, 113719.
