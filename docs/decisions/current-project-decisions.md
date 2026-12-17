@@ -289,6 +289,8 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   [renderer selection rules](../renderer-choice.md). Default render resolution
   is now 100% on every adapter; automatic 75% is superseded. Respect explicit
   settings. Default model texture detail is High.
+- The Minimum preset warms the minimal shader set; only the adapter rule for failing cards and the safe start
+  write the warm-up off ([ADR 0410](../adr/0410-the-minimum-preset-warms-the-minimal-shader-set.md)).
 
 Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-every-item-respects),
 [visual checks](../current/testing-and-tools.md#visual-checks),

@@ -38,3 +38,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## State 2026-12-17 (old-bugs pass, batch 4): still open, skipped
+
+Today's bake (water.json and heights.json, landing worktree, 2026-12-17): 9 docks, 114593 not among them; it is only in
+`deck_fronts` ("dock"). Partly handled since: `bake/water/dock_water.py` `rects(own=False)` lets the water's half toward a
+miniature's dock join the dock's body (MAPEDIT.328 named in its docstring), but `bake/water/water_bake.py` still writes a deck floor
+only `if not r.get("realised")`, and `dock_water.pier_decks()` skips realised rooms, so a realised dock gets no deck from the rule.
+The Water 2465 now stands at 0.2705 while HS.640 holds the pier at 1.5234 (set from the old level 1.2227): the hand interim is now
+1.25 over the water, stale. space:road-to-the-hill is still a hand miniature (found.json), and FIX.380's audit lists it as "kept
+miniature: hand display or footprint wins (candidate for a hand change)": drawn full size, 114593 would not be realised and the
+dock rule would apply with no code change. Either that hand change (the user's) or a rule worker on realised docks (deck floor,
+verifier R4, dock_wet) with a bake; HS.640 must go in the same change.

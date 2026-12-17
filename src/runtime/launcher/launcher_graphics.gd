@@ -117,15 +117,17 @@ static func read_current(path: String = RendererChoice.CFG) -> Dictionary:
 	var named: String = GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path))
 	if same_rows(rows, auto):
 		rows["preset"] = "auto"
-	elif named != "custom" and same_rows(rows, default_selection(named, renderer)):
+	elif named != "custom" and same_rows(rows, default_selection(named, renderer), free_rows(named)):
 		rows["preset"] = named
 	if named != "custom":
 		rows["base"] = named
 	return rows
 
 
-static func same_rows(first: Dictionary, second: Dictionary) -> bool:
+static func same_rows(first: Dictionary, second: Dictionary, free: Array[String] = []) -> bool:
 	for key: String in ROW_KEYS:
+		if key in free:
+			continue
 		var one: Variant = first.get(key)
 		var two: Variant = second.get(key)
 		if one is float or two is float:
@@ -136,12 +138,21 @@ static func same_rows(first: Dictionary, second: Dictionary) -> bool:
 	return true
 
 
+static func free_rows(preset: String) -> Array[String]:
+	var wanted: Dictionary = GraphicsSettings.PRESETS.get(preset, {})
+	var free: Array[String] = []
+	for key: String in GraphicsSettings.PRESET_START_ROWS:
+		if not wanted.has(key):
+			free.append(key)
+	return free
+
+
 static func name_of_rows(rows: Dictionary) -> String:
 	var renderer: String = str(rows["renderer"])
 	if same_rows(rows, default_selection("auto", renderer)):
 		return "auto"
 	for name: String in GraphicsSettings.PRESETS:
-		if same_rows(rows, default_selection(name, renderer)):
+		if same_rows(rows, default_selection(name, renderer), free_rows(name)):
 			return name
 	return "custom"
 
@@ -150,6 +161,10 @@ static func with_preset(current: Dictionary, preset: String) -> Dictionary:
 	if not GraphicsSettings.PRESETS.has(preset) and preset != "auto":
 		return current.duplicate(true)
 	var out: Dictionary = default_selection(preset, str(current.get("renderer", "auto")))
+	if preset != "auto":
+		for key: String in free_rows(preset):
+			if current.has(key) and out.has(key):
+				out[key] = current[key]
 	var held: Dictionary = current.get("marks", {})
 	out["marks"] = held.duplicate()
 	return out
