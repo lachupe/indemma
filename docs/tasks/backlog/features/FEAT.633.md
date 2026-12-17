@@ -152,6 +152,11 @@ or a fixed seed; every check must pass at every setting.
 Answer given: the lab's narrow-street checks work without a bake; Bree's real street widths need the game, which is the
 Bree block pilot (stage 6), after its listed gaps. Recommended: yes, the Pony block plus a narrow lane, one branch, one bake.
 
+## User direction, 2026-12-17 (models only after the multiview research)
+
+- The user, relayed by the Unfinished topics session (board 553e2ba2d88b): "Research - how to use antigravity and nana banana to create 4 views on the same character. And then how to use tripoAI user interface to create models. And also, how to use meshy or updated meshy to with multiview models to create static models. This is very important before we start working with the House kits or this weekends models (notify house kit session to write it down as requirement)".
+- Requirement: no house kit model is generated (Meshy, Tripo) before that research is done. It is done: indemma-knowledge `proposals/multiview-models/research-2026-12-17.md` (branch research/multiview-models-1217). For kit pieces it recommends a meshy-t2.5 shape from one high three-quarter view, then a Meshy retexture from all four views (our retexture needs multiview images added); the meshy-7.5 multi-image route needs the user's call on the no-remesh rule. Try both on one wall before ordering a set. Views: one checked master, every other view drawn from it.
+
 ## Handoff
 
 ### Slice 1 — stage 0 baseline (2026-12-16, branch feat/633-block-lab)
