@@ -91,6 +91,17 @@ class Reader:
 		_lock.unlock()
 		return join()
 
+	func open() -> void:
+		_lock.lock()
+		_closed = false
+		_lock.unlock()
+
+	func closed() -> bool:
+		_lock.lock()
+		var answer: bool = _closed
+		_lock.unlock()
+		return answer
+
 	func idle() -> bool:
 		_lock.lock()
 		var running: bool = _running
@@ -165,6 +176,7 @@ const STAND_IN: StringName = &"kit_stand_in"
 const SWAP: StringName = &"kit.swap"
 const HOLD_MSEC: int = 60000
 const SWEEP_MSEC: int = 500
+const WATCH_SLICE: int = 256
 
 const History := preload("res://src/runtime/render/model_history.gd")
 
@@ -180,6 +192,11 @@ class State:
 	var urgent: Dictionary[String, bool] = {}
 	var ready: bool = false
 	var read_late: Dictionary[String, bool] = {}
+	var watched: PackedStringArray = []
+	var in_at_ready: Dictionary[String, bool] = {}
+	var next_watch: int = 0
+	var told_late: Callable = Callable()
+	var refused: bool = false
 	var retried: Dictionary[String, bool] = {}
 	var rowless: Dictionary[String, bool] = {}
 	var late: Dictionary[String, Array] = {}
@@ -228,8 +245,7 @@ static func ask(path: String) -> bool:
 	if ResourceLoader.get_cached_ref(resolved) != null:
 		return false
 	if not ResourceLoader.exists(resolved) or not reader.ask(resolved):
-		_s.failed[resolved] = true
-		_s.counts["failed"] += 1
+		_refuse(resolved)
 		return false
 	_hook()
 	read_after_ready(resolved)
@@ -265,8 +281,7 @@ static func keep(path: String) -> bool:
 	if _s.failed.has(resolved):
 		return false
 	if not ResourceLoader.exists(resolved) or not reader.ask_after(resolved):
-		_s.failed[resolved] = true
-		_s.counts["failed"] += 1
+		_refuse(resolved)
 		return false
 	_hook()
 	_s.flight[resolved] = Time.get_ticks_msec()
@@ -280,19 +295,67 @@ static func kept_in() -> Vector2i:
 			held += 1
 	return Vector2i(held, _s.kept.size())
 
-static func models_ready() -> void:
+static func _refuse(resolved: String) -> void:
+	_s.failed[resolved] = true
+	_s.counts["failed"] += 1
+	if reader.closed() and not _s.refused:
+		_s.refused = true
+		push_error("KitLoad: %s asked for while the model reader is closed: KitLoad.open() starts a session's reading" % resolved)
+
+static func open() -> void:
+	reader.open()
+	_s.failed.clear()
+	_s.retried.clear()
+	_s.refused = false
+
+static func models_ready(watched: PackedStringArray = PackedStringArray(), told: Callable = Callable()) -> void:
 	_s.ready = true
+	_s.watched = watched
+	_s.told_late = told
+	_s.next_watch = 0
+	_s.in_at_ready.clear()
+	for path: String in watched:
+		if ResourceLoader.has_cached(path):
+			_s.in_at_ready[path] = true
 
 static func is_ready() -> bool:
 	return _s.ready
 
 static func read_after_ready(resolved: String) -> void:
-	if not _s.ready:
+	if not _s.ready or _s.read_late.has(resolved):
 		return
+	_s.read_late[resolved] = true
 	_s.counts["after_ready"] += 1
-	if not _s.read_late.has(resolved):
-		_s.read_late[resolved] = true
-		push_warning("KitLoad: %s is read after the Loading step ended: the models list misses it (ADR 0404)" % resolved)
+	push_warning("KitLoad: %s is read after the Loading step ended: the models list misses it (ADR 0404)" % resolved)
+	if _s.told_late.is_valid():
+		_s.told_late.call(resolved)
+
+static func watch_reads(most: int = WATCH_SLICE) -> void:
+	if not _s.ready or _s.watched.is_empty():
+		return
+	for _i: int in range(mini(most, _s.watched.size())):
+		_s.next_watch %= _s.watched.size()
+		var path: String = _s.watched[_s.next_watch]
+		_s.next_watch += 1
+		if not _s.in_at_ready.has(path) and ResourceLoader.has_cached(path):
+			_s.in_at_ready[path] = true
+			read_after_ready(path)
+
+static func loaded(path: String) -> Resource:
+	if not playing():
+		if not ResourceLoader.exists(path):
+			return null
+		if Threads.main():
+			_s.counts["read"] += 1
+		return ResourceLoader.load(ModelTextures.resolve(path))
+	var resolved: String = ModelTextures.resolve(path)
+	var found: Resource = _in_memory(resolved)
+	if found == null:
+		ask(path)
+	return found
+
+static func failed(path: String) -> bool:
+	return _s.failed.has(ModelTextures.resolve(path)) or not ResourceLoader.exists(path)
 
 static func scene(path: String, label: StringName = &"kit.load") -> PackedScene:
 	if path.is_empty() or not ResourceLoader.exists(path):
@@ -449,6 +512,7 @@ static func _read_completed(now: int, until: int) -> void:
 	if now - _s.swept_msec >= SWEEP_MSEC and (until < 0 or Time.get_ticks_usec() < until):
 		_s.swept_msec = now
 		sweep(now)
+		watch_reads()
 
 static func settle(deliver: bool = true) -> void:
 	if deliver:
@@ -478,6 +542,9 @@ static func close() -> bool:
 	_s.urgent.clear()
 	_s.kept.clear()
 	_s.ready = false
+	_s.watched = PackedStringArray()
+	_s.in_at_ready.clear()
+	_s.told_late = Callable()
 	_s.held.clear()
 	_s.arrived.clear()
 	_s.late.clear()

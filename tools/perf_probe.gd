@@ -61,19 +61,16 @@ func run() -> void:
 		quit(1)
 		return
 	var overlay_path: String = HeadlessWorld.project_path(HeadlessWorld.argument("overlay", OverlaySchema.GAME_OVERLAY))
-	if HeadlessWorld.flag("load"):
-		quit(0 if await play({"map_path": map_path, "overlay_path": overlay_path}) else 1)
-		return
-	var result: Dictionary = lay_out(map_path, overlay_path)
-	if result.has("error"):
-		push_error("perf_probe: " + str(result["error"]))
-		quit(1)
-		return
 	if HeadlessWorld.flag("layout-only"):
+		var result: Dictionary = lay_out(map_path, overlay_path)
+		if result.has("error"):
+			push_error("perf_probe: " + str(result["error"]))
+			quit(1)
+			return
 		memory("layout")
 		quit(0)
 		return
-	quit(0 if await play(result) else 1)
+	quit(0 if await play(map_path, overlay_path) else 1)
 
 func lay_out(path: String, visual_path: String) -> Dictionary:
 	var total: int = Time.get_ticks_usec()
@@ -118,7 +115,7 @@ func lay_out(path: String, visual_path: String) -> Dictionary:
 	return {"catalogue": map_data, "overlay": visuals, "map_path": path, "overlay_path": visual_path, "stale": stale,
 		"dead_positions": dead, "surface": surface}
 
-func play(result: Dictionary) -> bool:
+func play(map_path: String, overlay_path: String) -> bool:
 	if HeadlessWorld.argument("size", "1280x800") != "window":
 		root.size = Vector2i(1280, 800)
 	perf("window_size", "%dx%d" % [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y])
@@ -137,30 +134,24 @@ func play(result: Dictionary) -> bool:
 	app.set("initial_reference", room if room.begins_with("mume:") or room.begins_with("local:") else "local:" + room)
 	started = Time.get_ticks_usec()
 	profile("")
-	if result.has("catalogue"):
-		app.startup_watch.finish_load(result)
-		perf("finish_load_ms", ms_since(started))
-	else:
-		app.startup_watch.begin_load(result["map_path"], result["overlay_path"])
-		var loading: Array[float] = []
-		var finish_frame: float = 0.0
-		while app.get("loading") == true:
-			var at: int = Time.get_ticks_usec()
-			await process_frame
-			var spent: float = ms_since(at)
-			if app.get("loading") == true:
-				loading.append(spent)
-			else:
-				finish_frame = spent
-				started = at
-		perf("load_wall_ms", ms_since(_probe_started))
-		perf("load_frames", loading.size())
-		spread("load_frame_ms", loading)
-		perf("finish_frame_ms", finish_frame)
-		perf("finish_load_ms", "n/a")
-		result["catalogue"] = app.get("catalogue")
-		_view_opened_ms = finish_frame
-	var catalogue: MapCatalogue = result["catalogue"]
+	app.startup_watch.begin_load(map_path, overlay_path)
+	var loading: Array[float] = []
+	var finish_frame: float = 0.0
+	while app.get("loading") == true:
+		var at: int = Time.get_ticks_usec()
+		await process_frame
+		var spent: float = ms_since(at)
+		if app.get("loading") == true:
+			loading.append(spent)
+		else:
+			finish_frame = spent
+			started = at
+	perf("load_wall_ms", ms_since(_probe_started))
+	perf("load_frames", loading.size())
+	spread("load_frame_ms", loading)
+	perf("finish_frame_ms", finish_frame)
+	_view_opened_ms = finish_frame
+	var catalogue: MapCatalogue = app.get("catalogue")
 	if catalogue == null:
 		push_error("perf_probe: the map did not load (no catalogue); see the log above")
 		return false
