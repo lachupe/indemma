@@ -1,19 +1,21 @@
 """What holds up a climbed way (WayRules.lean and its helpers): the column beneath, the opening a rope hangs from, the model of a
 hand's way, the far frame's front, a face of rock or stone it leans on (moved against one if need be), the tree a room stands up in;
-with nothing to hold it the climb becomes a free-standing stair or slope (stand_free)."""
+with nothing to hold it the climb stands free as its own kind at its spot (stand_free, ADR 0408)."""
 from __future__ import annotations
 
 from bake.room_rules.room_facts import presentation
 from bake.room_rules.side_records import boundary
 from bake.shared import grid, way_shape as ws
 from bake.shared.way_shape import fposmod, snapped
-from bake.ways import kinds, plate_fit, room_slots as rs, shell_ways, way_columns as columns, well_ways
+from bake.ways import plate_fit, room_slots as rs, shell_ways, way_columns as columns, well_ways
 
 CLIMBS = ("climb", "ladder", "rope", "rope_ladder")
 HANGING = ("rope", "rope_ladder")
 SUPPORT_REACH = 0.5
 FACE_KINDS = ("rock", "stone")
 SOUTH = 3
+FREE = "free"
+NO_SUPPORT = "none"
 HALF = grid.CELL_UNITS / 2.0
 
 
@@ -101,28 +103,10 @@ def moved_against(anchor, direction, side, doorways, depths, other):
     return moved
 
 
-def stand_free(ctx, rid, direction, anchor, depths, doorways, other):
-    kind = "stairs" if kinds.worked(ctx.w, rid, direction) else "slope"
+def stand_free(anchor):
     free = dict(anchor)
-    free["climbed"] = str(anchor["way"])
-    free["way"] = kind
-    free["way_material"] = kinds.material_for(kind, "", kinds.terrains_of(ctx.w, rid, direction))
-    size = ws.size(kind)
-    free["size"] = [float(size[0]), float(size[1])]
-
-    def clear(placed):
-        rect = ws.stairwell_rect(direction, placed)
-        return rs.fits(rect, depths) and _clear_of(direction, rect, other)
-
-    if not clear(free):
-        for slot in rs.STEPS:
-            candidate = dict(free)
-            candidate.update(rs.place_in_slot(kind, direction, slot, depths, doorways))
-            if clear(candidate):
-                free = candidate
-                break
-    free["branch"] = "no support"
-    free["support"] = {"kind": "none"}
+    free["branch"] = FREE
+    free["support"] = {"kind": NO_SUPPORT}
     return free
 
 
@@ -141,26 +125,14 @@ def lean(ctx, rid, result, depths_of, doorways):
         elif str(anchor.get("placed_by", "")) == "well" and str(anchor.get("joined", "")) == "post":
             column = result.get(other_of(direction), {})
         if column and "support" in column:
-            if "climbed" in column:
-                free = dict(anchor)
-                if direction == "down" and far != rid:
-                    free.update(columns.column_under(laid, rid, far, rs.linked(column, str(column["way"]))))
-                free["climbed"] = str(anchor["way"])
-                free["way"] = str(column["way"])
-                free["way_material"] = str(column.get("way_material", free.get("way_material", "")))
-                free["size"] = column.get("size", free.get("size"))
-                free["branch"] = "no support"
-                free["support"] = {"kind": "none"}
-                result[direction] = free
-            else:
-                shared = dict(column["support"])
-                shared["column"] = True
-                anchor["support"] = columns.support_under(laid, rid, far, shared, column, anchor) if direction == "down" and far != rid else shared
-                if str(anchor.get("placed_by", "")) == "well":
-                    for candidate in well_ways.well_places(str(anchor["way"]), direction, ws.size_of(anchor), column):
-                        if str(candidate["joined"]) == "post":
-                            anchor.update(candidate)
-                            break
+            shared = dict(column["support"])
+            shared["column"] = True
+            anchor["support"] = columns.support_under(laid, rid, far, shared, column, anchor) if direction == "down" and far != rid else shared
+            if str(anchor.get("placed_by", "")) == "well":
+                for candidate in well_ways.well_places(str(anchor["way"]), direction, ws.size_of(anchor), column):
+                    if str(candidate["joined"]) == "post":
+                        anchor.update(candidate)
+                        break
             continue
         if column and direction == "down" and str(column.get("way", "")) not in CLIMBS and str(anchor["way"]) not in HANGING:
             anchor["climbed"] = str(anchor["way"])
@@ -175,6 +147,7 @@ def lean(ctx, rid, result, depths_of, doorways):
             depths = shell_ways.shell_depths(doorways)
         faces = face_sides(ctx, rid, doorways)
         other = result.get(other_of(direction), {})
+        standing = anchor
         support = {}
         if ctx.modelled(rid, direction) or ctx.hand_stairwell(rid, direction):
             support = {"kind": "model", "of": "the way's model"}
@@ -209,9 +182,7 @@ def lean(ctx, rid, result, depths_of, doorways):
                                 or (far and far in w.catalogue.rooms and presentation.stands_aloft(w, far))):
                 support = {"kind": "tree", "of": "the tree the room stands up in"}
         if not support:
-            anchor = stand_free(ctx, rid, direction, anchor, depths, doorways, other)
-            if direction == "down" and bool(anchor.get("fit_plate", False)):
-                anchor = ctx.plate_fitted(rid, anchor)
+            anchor = stand_free(standing)
         else:
             anchor["support"] = support
             refit = ctx.plate_fitted(rid, anchor) \

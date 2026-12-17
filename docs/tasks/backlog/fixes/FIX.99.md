@@ -1,7 +1,7 @@
 ---
 id: "FIX.99"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.99"
@@ -78,3 +78,9 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: room 15689, the south half; the user still has to pick one of the three proposed fixes
 
 Pictures:
+
+## Closed (2026-12-17)
+
+The user, asked how to fix it (move the camp north by hand, as a rule, a smaller footprint, or keep it): "Keep it see-through".
+The Hidden Camp's rock over Narrow Trail 15689 fades between the map camera and the body as designed (cause found 2026-10-15);
+no change. Closed by the user's choice.
