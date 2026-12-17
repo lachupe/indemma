@@ -62,3 +62,14 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: 5532 east from inside at ground level, and 5533 west outside: a cave mouth set in the cliff with the rock heap in it
 
 Pictures:
+
+## State (2026-12-17, old bugs batch 6)
+
+Outside, solved another way: on main 1a36bd05f7 (release bake 2026-12-17) data/world/mouth_seats.json has 5533:west `drawn` pocket,
+land `raised` round it and frame p1_natural_rock_arch: FIX.1173 (landed 8cfaff737d44) sets a cave mouth on flat land into a hill
+where the cell beyond is free, which is the "face for the mouth to be set in" this ticket asked. The hole in a boulder ring on flat
+ground is gone. Inside: the edge record of 5532:east is a heap leaf "in the cave's own arch", label looserocks; the 12-01 verifier saw
+"a thin dark slot in the cave rim". Not confirmable without a picture (no captures in this pass). Next: the picture verifier with
+FIX.1173's shots: 5532 east from inside at ground level, 5533 west from the road.
+
+Capture rooms: 5532, 5533

@@ -69,3 +69,11 @@ Blockers / unverified: FIX.1088 (variance) and FIX.1029 (props) not done here: o
 
 The seven fixture changes landed in 6b3ed9c50125. The two smoke names in the scope belong to other tickets.
 The requested guard remains in Acceptance and the handoff above. Keep this open pending that guard.
+
+## Check 2026-12-17
+
+Verdict: still real (the guard only). The seven fixture changes are on main (6b3ed9c501) and FIX.1088 is done (7372248778). The
+fail-loud guard is missing: baked_rooms.gd answers the unbaked folder with push_error, which test_support's ScriptErrors does not
+count. About 110 tests/*.gd build maps with no BakedFixture/BakedMapLoad reference (region_smoke and room_sky_smoke among them).
+Turning the guard on now would fail an unknown set at once, so this is more than one problem. Next: a survey run with the guard on
+(a scratch branch), move the real readers in batches, then land the guard.

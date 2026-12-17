@@ -1339,7 +1339,8 @@ MMapper.Examine.Reply
   social line MUME sends inside its `<social>` markup, never replayed: `actor` as MUME wrote it ("Bob", "The cityguard"),
   `social` (the command's name), `form` (alone, other, you, self), `text` (the line) and `target` where there is one ("you"
   for the player, the actor's own name for a social at themself). The name comes from a table of MUME's social lines
-  (`SocialLines.inc`, generated from Indemma's `data/socials/socials.json`); a `<social>` line no row matches is not told.
+  (indemma-libs `mumetext/src/mumetext/SocialLines.inc`, written from Indemma's `data/socials/socials.json` by
+  `tools/social_lines.py write`; `tests/test_social_lines.py` fails when the two differ); a `<social>` line no row matches is not told.
   The player's own socials are second person, name no one, and are not told. Listed in Session.State `packages` as
   `Room.Social`; a client that sees it stops reading `<social>` markup and the transcript for socials
   (`src/runtime/session/social_feed.gd`).

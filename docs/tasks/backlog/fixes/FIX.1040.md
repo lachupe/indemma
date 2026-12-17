@@ -45,3 +45,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Check 2026-12-17
+
+Verdict: needs-verification. The only pictures are from the 12-09 bake (an axis-aligned ground rectangle north-east of the camera).
+Today's ground owner record has no plate rect for 97453 or its neighbours 6949, 6951 and 97452 in the world frame, so the lines are
+not a plate cut there. Proof: the play-north view of the next bake shows no rectangle at 97453.
+
+Capture rooms: 97453

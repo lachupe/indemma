@@ -53,3 +53,16 @@ Validation: none yet
 Next action: reproduce with the batch-2 pin taken out on a scratch copy of the hand layer, then find which input of
 S-18 the far display change reaches.
 Blockers / unverified: the cause is not diagnosed; only the symptom and its bisection are known.
+
+## State note 2026-12-17 (old-bugs batch 7)
+
+Still open, not diagnosed. The rules moved: S-18 is now tools/found_gd/layout/space_rules_finds.gd merge_one_places() and its id
+keeping tools/found_gd/layout/space_rules.gd (the S-18 comment near "keeps the way in its largest piece had"); ADR 0352 makes the
+found refresh an authoring tool, so the flip still costs a hand pin at each refresh. The batch-2 pin is still in
+tools/place_by_hand/hand_20261114_fornost_road.json (dark-entryway's add).
+
+Read of merge_one_places(): the keeper is the largest piece with ties broken by the space's index, and the union keeps the lower
+index as root; space indices follow the order spaces are made, which a hand display change elsewhere can shift. That explains a
+changed id, not the reported split of the keep into a cave rule space (S-8), which happens before S-18 (the claims). The cause
+needs the reproduction the ticket names (found_refresh.sh --dry-run with the pin taken out on a scratch copy of the hand layer,
+then bisecting which claim input the far display change reaches); left for a worker with a Godot slot for full-map runs.

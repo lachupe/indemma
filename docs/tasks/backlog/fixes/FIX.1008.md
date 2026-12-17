@@ -119,3 +119,86 @@ Next action: after FIX.1005 lands, a capture pass of these rooms on main to sort
 ## Decision 2026-12-11: stays P0 until every ticket is resolved or moved
 
 The user, 2026-12-11 (trackc-decide-1211): "Keep P0 until all tickets are resolved or moved to other groups". The pack stays open at P0 as the one umbrella; it closes only when every ticket listed above is done or moved under a named cause or group. Plan unchanged: after FIX.1005 lands, a capture pass sorts the reports by cause.
+
+## Check 2026-12-17
+
+Every item checked against main (c196c880ea: code, data/world, acceptance results of 2026-12-16). The user, 2026-12-17:
+"Please, be careful with the old bugs. They might be fixed, might be solved in a different way or non-existant anymore".
+"Landed" without a name is 62ba87491e16 (2026-12-09), whose message carries the item's `Fixes:` line.
+
+The 2026-12-16 verdicts (storage acceptance 2026-12-16-1802 to 1810) are not applied to the records yet: done for 1373,
+1374, 1376, 1377, 1381, 1385, 1386, 1388; broken for 1383. `accept.py apply` is the coordinator's step.
+
+| Item | Verdict | Evidence |
+|---|---|---|
+| MAPEDIT.1383 | covered by FIX.793 | User broken 2026-12-16 "Still the same, added additional ticket with a photo"; FIX.793 C1-C3 (one stretch, one owner) open |
+| MAPEDIT.1393 | covered by FIX.793 | Landed; mixed white and grey kits are FIX.793's material resolver slice (open) |
+| MAPEDIT.1385 | done | User done 2026-12-16; slab cut from its face's own wall is FIX.1199 |
+| MAPEDIT.1391 | covered by FIX.1199, FIX.793 | Landed; slab instead of the root door FIX.1199 (needs-verification), double room FIX.793 |
+| MAPEDIT.1397 | covered by FIX.380 | Closed 2026-12-11 unpictured; miniature or instance is FIX.380 |
+| MAPEDIT.1409 | covered by FIX.1200 | Landed; pier ladder instead of a block is FIX.1200 (needs-verification) |
+| MAPEDIT.1410 | covered by FIX.1199 | Landed; the web door slab is FIX.1199 |
+| FIX.1005 | done | Kit stand-ins keep their material; done 2026-12-08 |
+| FIX.768 | covered by FIX.793 | User broken 2026-12-08 "still the same, white, double walls"; 110566 is FIX.793's C3 (house walled twice: model shell and kit walls) |
+| MAPEDIT.1380 | done | Closed; stand-ins answered by FIX.1005 |
+| MAPEDIT.1384 | needs pictures | ccd9b14ab8: an arch's wall stubs only where the words name an arch (arches 32 to 11, town walls 29 to 8); ground under a place's model in 62ba87491e16 |
+| MAPEDIT.1388 | done | User done 2026-12-16 |
+| MAPEDIT.1390 | needs pictures | Landed (broken ground under huts in an instance) |
+| MAPEDIT.1394 | needs pictures | Landed: "Under a bridge you swim in the river, not in the road above." |
+| MAPEDIT.1373 | done | User done 2026-12-16 "I added a new ticket, closing this one" |
+| MAPEDIT.1382 | needs pictures | f212bd472e: WayObject.make() takes the room's scale, so a door leaf is no longer 3.4 m in a 0.167-scale room (no trailer); doors class FIX.794 |
+| MAPEDIT.1389 | covered by FIX.794 | Landed; door not moving on an open exit is FIX.794 D2 |
+| MAPEDIT.1392 | covered by FIX.1192 | ea528131e9 (land1/1192way-b): one arrow per way; the down exit is the shell_cut hole with its rope |
+| MAPEDIT.1396 | covered by FIX.794 | Landed |
+| MAPEDIT.1401 | needs pictures | 7504288485 deleted the floor arrow (one glyph per way); the exit lines' arrowhead on a vertical stub remains: Question 2 |
+| MAPEDIT.1402 | covered by FIX.1193 | FIX.1193 names 9211 (an exit the map shows opens its side) |
+| MAPEDIT.1403 | covered by FIX.1193 | FIX.1193: a miniature's side to the world has no wall |
+| MAPEDIT.1406 | covered by FIX.794 | Landed |
+| MAPEDIT.1407 | still real: [FIX.1233](../fixes/FIX.1233.md) | ways.json.gz: 118101 down is an arrow-only column end (`arrow: true`, column 117903, no `opening_off`); the ladder is drawn from 117903; nothing opens 118101's floor. 134 such down ends |
+| MAPEDIT.1408 | done | Closed 2026-12-11; model wish in docs/model-requests.md |
+| MAPEDIT.1412 | covered by FIX.794 | Landed |
+| MAPEDIT.1413 | covered by FIX.794 | Landed |
+| FIX.366 | covered by FIX.380 | User broken 2026-12-08 "Should be an instance with icon with exit s"; 101581 is in FIX.380 |
+| FIX.645 | needs pictures | User broken 2026-12-08 "draw an arrow up though, towards the cave entrance"; 7504288485: a way up out of a river carries the glyph on its bank mouth (CaveMouth, BankMouth.SILL) |
+| MAPEDIT.1400 | done | Closed; covered exits are FIX.795 |
+| MAPEDIT.1404 | covered by FIX.796 | Landed; tearing FIX.796 (done 2026-12-11) |
+| MAPEDIT.1405 | needs pictures | Landed; 6919 is FIX.928's room |
+| MAPEDIT.1376 | done | User done 2026-12-16 |
+| MAPEDIT.1379 | done | Closed |
+| MAPEDIT.1381 | done | User done 2026-12-16 |
+| MAPEDIT.1374 | done | User done 2026-12-16 |
+| MAPEDIT.1377 | done | User done 2026-12-16 |
+| MAPEDIT.1387 | covered by FIX.380 | Closed 2026-12-11 unpictured |
+| MAPEDIT.1395 | done | Closed |
+| MAPEDIT.1414 | needs pictures | Landed |
+| MAPEDIT.1375 | needs pictures | Hand rock side line on 8554 west in data/overlays/sides_hand.json; FIX.375 the class |
+| MAPEDIT.1386 | done | User done 2026-12-16 |
+| MAPEDIT.1398 | done | Closed; FIX.793 |
+| MAPEDIT.1399 | done | Closed; model wish in docs/model-requests.md |
+| MAPEDIT.1411 | covered by FIX.1194 | FIX.1194 landed cdb4d3b3479e (2026-12-17); pictures after the next bake package |
+| MAPEDIT.1378 | done | Closed |
+| MAPEDIT.1415 | needs pictures | Landed e2f9a623a9fd: river ambient |
+| FEAT.564 | covered by FEAT.564 | Open P2; slice 1 of place beds built, the user's listen of 2026-12-09 applied |
+| FIX.667 | still real: Question 1 | User broken 2026-12-08 "Now its some city or even victorian city lamps"; the lamp rules are unchanged since: a dwarven room under rock (113517, culture dwarven) gets the outdoor dwarven look (bmh_pedestal_lamp, a lantern on a carved pedestal) through PropPlan.under_roof(), the indoor lamp has no dwarven look |
+| FIX.904 | done | User broken 2026-12-08 "Missing room number for acceptance"; accept.py ticket_room() now finds 11595 Under the Bridge in the record |
+| FIX.1006 | done | Done |
+| FIX.1007 | done | Done |
+
+Nothing here was pictured on 2026-12-17; "needs pictures" items wait for a capture on main (no bake for them, except
+MAPEDIT.1411 and FIX.1233).
+
+## Question
+
+1. FIX.667, lamps along the walls of a dwarven tunnel (113517 Excavated Tunnel). The user: "Now its some city or even
+   victorian city lamps". Options:
+   a. Under rock, a dwarven room's lamps are the Blue Mountains iron torch bracket on the wall (bmh_dwarven_torch_bracket,
+      the torch rule's dwarven look already).
+   b. The dwarven lantern on its pedestal stays (today's look), smaller and standing against the wall.
+   c. No lamp model in a tunnel: the words' lamps are only light (FEAT.374).
+   Recommendation: a. It is one rule entry (the indoor lamp's dwarven look) and matches the halls' torches.
+2. MAPEDIT.1401, 104838 "why is there double arrow?". After 7504288485 one glyph stands over the way; the map's exit lines
+   (src/runtime/world/exit_lines.gd) still draw an arrowhead on an unjoined line's stub, which for a way down whose far room
+   lies to the side sits flat on the floor next to the glyph. Options:
+   a. No arrowhead on an up or down stub: the glyph is the way's one marker (fact way.mouth).
+   b. Keep it: the exit lines are the map's own layer.
+   Recommendation: a, after the user's picture verdict on 1401 shows it is the second arrow.
