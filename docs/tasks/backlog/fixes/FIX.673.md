@@ -46,3 +46,19 @@ Found by the A3 houses worker, 2026-11-27, from the FEAT.271 verifier's words at
 Fix at the source: clear the sea class under every dry-terrain room's own floor, as under spaces (one rule), with a map-wide detector (dry room texels classed sea) as a ratchet to 0.
 
 Capture rooms: 1122 1365
+
+## State 2026-12-17 (old-bugs batch 11): still in the data; a design call before the fix
+
+- classes.bin on the shipped world of 2026-12-17: 1122 (62,-76) blue [[255,255],[255,245]], 1365 (62,-77) [[255,35],[255,0]].
+- Map-wide (surface.json plates against the sea mask made from classes.bin by bake/land/sea.py): 90 dry plates hold sea in their rect,
+  53 wholly; nearly all on the Lhun coast north of the Grey Havens (x 61-70, y -49 to -77: 224-256, 899-971, 1132-1150, 104366, 104368,
+  114566): Arda's sea covers a strip of dry rooms two to four rooms wide. None of the 90 is a deck or a bridge plate.
+- Code unchanged: clear_footprint_classes() (bake/land/land_blend.py) clears water under spaces only; carve_coast's `protected` only
+  stops the carve; the planes stage keeps sea texels (bake/planes/planes_faces.py, `pc.sea`).
+- Why sand shows water at 1122: the land shader takes the sea out under a drawn room (room_share, world_terrain_body.gdshaderinc), but a
+  built cell is left out of room_share, and 1122 carries the elven gate model.
+- The proposal above (clear the sea under each dry room's floor) alone leaves square land patches in the sea for the 53 rooms (the
+  far tiles read classes.bin too) and needs the deck and bridge facts the land stage does not read. Recommended: a land-stage rule "the
+  coast stands back from a dry room", carve_coast's wandering outline in reverse, decks and bridges keeping their water, with a ratchet
+  to 0 on dry plates holding sea; one bake, and the Lhun coast's look changes (pictures of 1122, 1365, 248, 231 and an overview).
+  Waits for the coordinator's yes to that visible change.
