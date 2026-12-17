@@ -1,7 +1,7 @@
 ---
 id: "FIX.537"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -154,3 +154,21 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Landed a7fda90ba/a23315931 (natural floor, smooth floors bare); verification 2026-11-30 (b813bebc9) failed: the five cavern floors look nearly the same before and after, comb-like steps at floor edges remain in 37214 and 115405. Owner: BM and cave floors. Table: docs/tasks/triage-stale-1130.md.
+
+## Closed (2026-12-17)
+
+Old-bugs batch 8. Verdict: solved, in the form the later decisions give it.
+
+- The rule is on main, held by a rule test with one owner. ComplexRule.verdict() and MasonryRule.of() own the room's masonry
+  (registry row `room.masonry`, FIX.803). tests/dressing_rule_smoke.gd (map tier) holds every walled room of every complex to
+  its verdict: the people's kit (whole, ruined or cut), or the cave, and no natural room on a built floor. Run on main today
+  (`./run.sh --headless --script tests/dressing_rule_smoke.gd -- --map=...`, exit 0, "2 checks ran"): the Blue Mountains
+  have 116 walled rooms; 102 are the complex's (dwarven 91, dwarven_cut 9, dwarven_ruined 2), 14 natural and 0 own. No
+  rough-stone look and no third dressing remain.
+- The user's later decisions replace two of the acceptance lines. ADR 0166 (the user, 2026-11-29: "Rough natural rock")
+  puts Gabil Felak's eight rooms and 66 Zaram Durinul in natural rock, so "66 reads as a dwarven hall" no longer holds. ADR 0218
+  (the user, 2026-12-02: "There should be no such strange limits") removes the share ratchet (tests/dressing_ratchet.json)
+  in favour of the rule test above.
+- The failed verification of 2026-11-30 judged five caverns of other areas: 15297 (the Redhorn Pass), 37214 and 37221
+  (Moria), 115405 (Southern Mirkwood) and 118889 (the Ancient Broken Road). None of them is a room of this ticket. Their
+  stepped floor edges are not this rule's subject.

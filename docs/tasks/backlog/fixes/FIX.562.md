@@ -50,3 +50,22 @@ Implemented: nothing (ticket only)
 Validation: none
 Next action: find why the three rooms have no plate (mouth_land plates), then fix the class at its source
 Blockers / unverified: none
+
+## Narrowed (2026-12-17)
+
+Old-bugs batch 8, narrowed after review: 1647 and 1732 are done (below); 1838 stays open.
+
+- All 20 building rows that main's data/world/mouth_seats.json leaves unlaid with "the room has no plate on the land" are
+  rooms of spaces drawn in their own frame (found.json and layout_hand.json spaces). 1647 Light Jetty is in
+  space:the-grey-havens, 1732 Windblown Jetty in space:the-grey-havens and space:lighthouse-2, and 1838 Mindon Eldalieva in
+  space:valinor. surface.json's plates are the world land's rooms only, so the reason names the real cause: the room is not
+  on the world's land. tools/entrance_report.py already leaves such fronts out ("a building entered from a room that is not
+  on the world's land: the game stands it at that room's side").
+- What stands (edges.json.gz `portal`): at 1647 N (into space:inside-the-lighthouse) and 1732 S (into space:lighthouse-2) the
+  elven model Elven_Lighthouse; at 1838 E (into space:inside-the-mindon) the white_tower look of the elven regions
+  (bake/edges/portal_look.py). For the two lighthouses the models drawn now are the right ones.
+- Open: 1838 E. The review found the user's words of 2026-10-10 (A.18, the thirteen Meshy imports): "new tower to
+  replace most of our white towers", then "Take all of them, assess where to use", with the census naming "white tower 2
+  (Mindon, Elostirion)". Elostirion took the small elven tower; the Mindon still draws the generic white_tower look.
+  Next action: the Mindon's way-in (1838 E into space:inside-the-mindon) draws the new elven tower, by the way-in look's
+  rule (bake/edges/portal_look.py), not a hand line; needs a bake.
