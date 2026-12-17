@@ -10,13 +10,15 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import bake_inputs, needs  # noqa: E402
 from bake.room_rules import model_pool  # noqa: E402
-from bake.shared import code_ran, keyed_table, reads  # noqa: E402
+from bake.room_tiles import produce  # noqa: E402
+from bake.shared import code_ran, keyed_table, manifest, reads  # noqa: E402
 
 PIECES = {
     "tower_a": {"path": "res://a.glb", "width": 4.0, "height": 9.0, "entrance": {"looks": ["tower_elven"], "storeys": 2}},
@@ -182,6 +184,65 @@ class OneLoader(unittest.TestCase):
                             and any(table in node.value for table in names):
                         offenders.append("%s:%d %r" % (rel, node.lineno, node.value[:60]))
         self.assertEqual(offenders, [])
+
+
+class GodotParts(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder, True)
+        self.table = os.path.join(self.folder, keyed_table.PIECES)
+        os.makedirs(os.path.dirname(self.table))
+        self.write(PIECES)
+        patch = mock.patch.object(code_ran, "PROJECT", self.folder)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.parts = os.path.join(self.folder, "parts")
+
+    def write(self, pieces):
+        with open(self.table, "w", encoding="utf-8") as handle:
+            json.dump({"pieces": pieces}, handle)
+
+    def godot_wrote(self, *names):
+        env = keyed_table.godot_env(self.parts, {})
+        with open(os.path.join(env[keyed_table.PARTS_ENV], "%s%d.txt" % (keyed_table.PARTS_FILE, len(os.listdir(self.parts)))), "w") as handle:
+            handle.write("\n".join(names) + "\n")
+
+    def test_the_parts_godot_read_key_the_step_and_only_they_wake_it(self):
+        self.godot_wrote(keyed_table.PIECES + "#tower_a.width", keyed_table.PIECES + "#hut?")
+        self.godot_wrote(keyed_table.PIECES + "#hut?")
+        names = keyed_table.godot_parts(self.parts)
+        self.assertEqual(names, [keyed_table.PIECES + "#hut?", keyed_table.PIECES + "#tower_a.width"])
+        with code_ran.step("godot parts test", root=self.folder) as run:
+            keyed_table.hand(names)
+            tables = run.tables()
+        self.assertTrue(tables)
+        doc = json.loads(json.dumps(PIECES))
+        doc["tower_b"]["entrance"]["looks"].append("white_tower")
+        self.write(doc)
+        self.assertEqual(code_ran.tables_now(tables, root=self.folder), tables)
+        doc["tower_a"]["width"] = 4.5
+        self.write(doc)
+        self.assertNotEqual(code_ran.tables_now(tables, root=self.folder), tables)
+
+    def test_a_part_of_no_keyed_table_is_refused(self):
+        self.godot_wrote("data/props/rules.json#x")
+        with self.assertRaises(ValueError):
+            keyed_table.godot_parts(self.parts)
+
+    def test_8t_data_moves_with_a_part_it_read_alone(self):
+        held = [keyed_table.PIECES + "#tower_a.width"]
+        before = produce.step_data(held)
+        doc = json.loads(json.dumps(PIECES))
+        doc["hut"]["width"] = 1.0
+        self.write(doc)
+        self.assertEqual(produce.step_data(held), before)
+        doc["tower_a"]["width"] = 4.5
+        self.write(doc)
+        self.assertNotEqual(produce.step_data(held), before)
+
+    def test_no_godot_step_declares_a_recorded_table_whole(self):
+        for step, scripts in manifest.GODOT_CODE.items():
+            self.assertFalse(set(manifest.gd_data(*scripts)) & set(keyed_table.RECORDERS), step)
 
 
 if __name__ == "__main__":

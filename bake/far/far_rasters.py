@@ -75,14 +75,17 @@ def files(meta, raw):
 
 def harness(jobs, say=print):
     command = ["tools/godot_slot.sh", "./run.sh", "--headless", "--script", "res://" + HARNESS, "--", "--jobs=" + jobs]
+    from bake.shared import keyed_table
     from bake.shared.common import PROJECT
+    parts = os.path.join(jobs, "parts")
     with open(os.path.join(jobs, "godot.log"), "w") as log:
-        status = subprocess.call(command, cwd=PROJECT, stdout=log, stderr=subprocess.STDOUT)
+        status = subprocess.call(command, cwd=PROJECT, env=keyed_table.godot_env(parts), stdout=log, stderr=subprocess.STDOUT)
     with open(os.path.join(jobs, "godot.log"), errors="replace") as handle:
         lines = handle.read().splitlines()
     said = [line for line in lines if line.startswith("far_rasters: ")]
     if status != 0 or not os.path.exists(os.path.join(jobs, META_FILE)):
         raise SystemExit("far rasters: the harness exited %d:\n  %s" % (status, "\n  ".join(lines[-25:])))
+    keyed_table.hand(keyed_table.godot_parts(parts))
     say(said[-1] if said else "far rasters: the harness said nothing")
 
 

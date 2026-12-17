@@ -84,7 +84,7 @@ records (the part names in done.json "data"), not provable without a run. Steps 
 (3l, 6e, props, 6w, 8s, gem and curtain readers) no longer wake.
 Not fixed here, Godot steps: 8g, 8f and 8t declare the whole file statically: manifest.gd_data() of their Godot reach, which includes every
 autoload and boot script and so src/shared/map/imported_pieces.gd (`preload` of the file) and overlay_schema.gd. Whether far_tiles.gd ever
-calls ImportedPieces at run time is not known from the reach. The follow-up is the same view on the Godot side: ImportedPieces.all() as the
+calls ImportedPieces at run time is not known from the reach. The follow-up is the same view on the Godot side: ImportedPieces as the
 one Godot reader, recording the parts it hands out into the step's record (a file the step runner takes into done.json "data" as parts),
 and the file then left out of gd_data(); without it 8f/8g/8t still wake on any catalogue edit.
 Per room inside a woken step: no. (1) The piece-store transformers (bake/inputs/transform.py run(): 3, 3r, 3l) redo EVERY call when
@@ -126,22 +126,37 @@ data/world/manifest.json and the store's reads indexes:
 
 The record and the store were written before this branch, so the replay shows today's 15 whole wakes; the same tool run after the
 next bake with this branch prints the parts each step recorded, the steps the change wakes, and the rooms 3 and 3r make again.
+2026-12-17, third slice (worker, Opus): the Godot steps. src/shared/map/imported_pieces.gd is the one Godot reader of the catalogue:
+names(), has(), row(), value(), column(), rows() hand out parts by the keyed-table selectors and, when the running SceneTree is a bake
+step (bake/steps/bake_step.gd table_read()), name each part to it; the step writes them at done() to `parts_<pid>.txt` in the folder
+MUME_TABLE_PARTS names (a step that read parts with no folder fails). NatureKit.imported_pieces(), OverlaySchema's copy and every
+whole-catalogue reader in src/, tools/ and tests/ moved onto it. manifest.gd_data() leaves out a table whose recorder
+(keyed_table.RECORDERS) is in the reach, so 8f, 8g and 8t no longer declare the file. The Python runners pass the folder
+(keyed_table.godot_env()) and hand the parts read (godot_parts(), hand()) inside their record: 8f in far_levels.run() within its
+TileRecords span, 8g in far_rasters.harness(); 8t keeps the parts its runs read as kinds.FILE "parts" and folds their sums now into
+its data key (produce.step_data()), so a moved part it read re-runs it and any other edit does not. 8t is step-level, not per room:
+its producer caches kit tables across rooms (NatureKit, room_ways_builder), so a room's own parts are not known. Step 5 not done:
+bake_inputs.INPUTS still lists the file whole for step 5's gem blocks ("solve"), so step 5 still wakes on any catalogue edit.
+Proof rerun (the record still predates the branch, so it prints the same 15 whole wakes until a bake with this branch writes one):
+
+    PROOF steps woken by the record data/world/manifest.json: 15 of 30
+      3 3l 3r 5 6e 6w 7 7k 7p 7s 8 8f 8g 8s 8t   whole: its record holds the whole file
+    PROOF 3 (edges): the store's reads hold no part (kept before PERF.146): rooms not known until one run records them
+    PROOF 3r (rooms): the store's reads hold no part (kept before PERF.146): rooms not known until one run records them
 
 ## Handoff / resume
 
-Updated: 2026-12-17 CET (WIP: the job outgrew one session; a fresh fixer continues)
+Updated: 2026-12-17 CET
 Commit: see the branch perf/146-piece-views
-Done: first slice (keyed table, Python readers, records of parts); review findings 1, 2 and both NITs; per-room partial runs in steps 3
-and 3r from recorded parts (bake/shared/code_ran.py, bake/shared/store.py, bake/inputs/transform.py, bake/rooms/transform_rooms.py,
-bake/edges/transform_edges.py, bake/edges/per_room.py); the FIX.562 proof tool.
-Validation: tests/test_part_wakes.py (11: room, loose and whole routing; moved_parts partial, loose, no loose kept, no reader, no PARTS;
-whole moves; edges and rooms tokens), tests/test_keyed_table.py; with code_ran, edges_per_room, piece_store, runner_reads,
-transform_edges, transform_rules, store_reads, bake_needs, room_transform_parity: 197 passed.
-Next action, in order: (1) step 5's per-room work and 8t: 8t (bake/room_tiles/produce.py proof()) keys every tile on
-data_state(manifest.step_data(STEP)); give each tile's key the parts it read, as the transformer does per room. Step 5's call caches
-already key on the parts each call read; its whole-map stages stay whole. (2) Godot 8f/8g/8t: drop imported_pieces.json from
-manifest.gd_data() reach and have src/shared/map/imported_pieces.gd hand the parts it read into the step's record (or have the Python
-runner pass the parts Godot reads); prove with a headless unit check through run.sh. (3) After the next bake with this branch, run
-`python3 -m bake.tools.part_wakes_proof` and put its rooms count here; then time the FIX.562-sized replay.
-Blockers / unverified: no bake (workers do not bake), so no step record or reads index holds parts yet; the woken room count for
-FIX.562 is unknown until one run. Godot steps 8f/8g/8t still key the whole file. 3l stays whole by design.
+Done: first slice (keyed table, Python readers, records of parts); review findings; per-room partial runs in 3 and 3r; the FIX.562
+proof tool (now `--record` required); third slice: Godot reader records parts, 8f/8g/8t no longer declare the catalogue, 8t keyed by
+the parts it read.
+Validation: tests/test_keyed_table.py (GodotParts: parts handed key the step, a non-table part refused, 8t data moves with a read part
+alone, no Godot step declares a recorded table), test_part_wakes, test_step_folders(_godot), test_bake_manifest, test_data_not_code,
+test_godot_reach, test_runner_reads, test_overlay_check, test_room_tiles(_stamps); headless: a SceneTree with table_read() gets the
+parts ImportedPieces hands out, a bake_step subclass writes them and godot_parts() reads them back; tests/architecture_smoke.gd ok.
+Next action: step 5 (bake_inputs.INPUTS lists the file whole for gem blocks: give step 5's gem reader the keyed table and move the
+file off INPUTS for it); after the next bake with this branch run `python3 -m bake.tools.part_wakes_proof --record
+data/world/manifest.json` and record the rooms and steps woken.
+Blockers / unverified: no bake, so no record holds parts yet; MUME_TABLE_PARTS through tools/headless_gpu_run.sh for 8f and the 8t
+shards is not run end to end; 8t is step-level, not per room; step 5 still wakes whole.

@@ -35,6 +35,9 @@ from bake.shared.data_sums import PART, parted
 
 PIECES = "data/props/imported_pieces.json"
 TABLES = {PIECES: "pieces"}
+RECORDERS = {PIECES: "src/shared/map/imported_pieces.gd"}
+PARTS_ENV = "MUME_TABLE_PARTS"
+PARTS_FILE = "parts_"
 NAMES = "*"
 EVERY = "*."
 HOLDING = ":"
@@ -277,3 +280,36 @@ def value(rows, key, *fields, default=None):
         return rows.value(key, fields, default)
     found = _at(rows.get(key, _ABSENT), fields) if key in rows else _ABSENT
     return default if found is _ABSENT else found
+
+
+def godot_env(folder, env=None):
+    """`env` (default os.environ) with PARTS_ENV naming `folder`, made: a Godot bake step run with it writes there the parts of the keyed
+    tables it read through their recorder (RECORDERS; bake/steps/bake_step.gd write_table_parts()), one file a process."""
+    os.makedirs(folder, exist_ok=True)
+    return dict(os.environ if env is None else env, **{PARTS_ENV: folder})
+
+
+def godot_parts(folder):
+    """The part names (`<table>#<selector>`, the table by its repo path) the Godot runs given godot_env(`folder`) wrote, sorted; a name of
+    no table of TABLES is a ValueError."""
+    found = set()
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else ():
+        if name.startswith(PARTS_FILE) and name.endswith(".txt"):
+            with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                found.update(line for line in handle.read().splitlines() if line)
+    for name in found:
+        if (parted(name) or ("",))[0] not in TABLES:
+            raise ValueError("%s names no keyed table (%s)" % (name, ", ".join(sorted(TABLES))))
+    return sorted(found)
+
+
+def hand(names):
+    """Reads each part of `names` (godot_parts()) through load(), so every recording running keys it as its own read; a table gone or no
+    JSON is keyed by its state (load())."""
+    for name in names:
+        rel, selector = parted(name)
+        try:
+            table = load(path_of(rel))
+        except (OSError, ValueError):
+            continue
+        table.read(selector)

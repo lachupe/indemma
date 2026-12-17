@@ -2,7 +2,7 @@
 (bake/needs.py, bake/step_folders.py ran_moved()) and the store's reads indexes, printing the steps it wakes and the rooms each partial step
 makes again.
 
-    python3 -m bake.tools.part_wakes_proof [--rev SHA] [--record data/world/manifest.json] [--store P]
+    python3 -m bake.tools.part_wakes_proof [--rev SHA] --record data/world/manifest.json [--store P]
 
 The table is read at the commit's parent and at the commit. Its change set is every part that moved: `*` (the row names), `k?` and `k` of a
 row that came, went or changed, `k.f` of each changed value, `*.f` of each changed column and `*.f:v` of each list value that came or went.
@@ -99,7 +99,7 @@ def loose_of(db, name):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--rev", default="6cc0c80734")
-    parser.add_argument("--record", default=os.path.join(PROJECT, "data", "world", "manifest.json"))
+    parser.add_argument("--record", required=True, help="the release record to replay, a manifest.json a bake wrote")
     parser.add_argument("--store", default=None)
     a = parser.parse_args(argv)
     old, new = rows_at(a.rev + "^"), rows_at(a.rev)

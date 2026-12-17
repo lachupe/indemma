@@ -1024,7 +1024,6 @@ const EXACT_HAND_COMMON: Array[String] = ["prop", "pieces", "anchor", "facing", 
 const EXACT_HAND_ANCHORS: Dictionary = {"wall": ["side", "along", "off", "up"], "floor": ["at"], "ceiling": ["at", "drop"]}
 const EXACT_HAND_SIDES: Array[String] = ["north", "east", "south", "west"]
 const EXACT_HAND_TALLEST: float = 40.0
-const IMPORTED_PIECES: JSON = preload("res://data/props/imported_pieces.json")
 const IN_PLACE_ICONS: Array[String] = ["house", "hut", "tower", "chapel"]
 
 static func exact_hand_error(line: Dictionary) -> String:
@@ -1047,9 +1046,8 @@ static func exact_hand_error(line: Dictionary) -> String:
 	var pieces: Variant = line["pieces"]
 	if not pieces is Array or (pieces as Array).is_empty():
 		return "`pieces` is a non-empty list of catalogue keys"
-	var catalogue: Dictionary = (IMPORTED_PIECES.data as Dictionary).get("pieces", {}) if IMPORTED_PIECES.data is Dictionary else {}
 	for piece: Variant in pieces:
-		if not piece is String or not catalogue.has(piece):
+		if not piece is String or not ImportedPieces.has(piece):
 			return "piece %s is not in data/props/imported_pieces.json" % [piece]
 	if not finite_number(line["facing"]) or absf(float(line["facing"])) > 360.0:
 		return "`facing` is degrees, -360..360"
