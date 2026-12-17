@@ -145,6 +145,9 @@ const ANY_FORMATS: int = 3
 const STD: String = "std:"
 const CODE: String = "code:"
 const NODE: String = "node:"
+const ON_FIGURES: String = "figure"
+const ON_KITS: String = "catalogue"
+const ON_WALKED: String = "walk"
 ## What chooses the shader of a Label3D and of a Sprite3D.
 const LABEL_PROPERTIES: PackedStringArray = ["billboard", "shaded", "double_sided", "no_depth_test", "fixed_size",
 	"alpha_cut", "alpha_antialiasing_mode", "texture_filter"]
@@ -822,14 +825,18 @@ func kinds_of(piece: GeometryInstance3D) -> Array[Dictionary]:
 	if mesh == null:
 		return found
 	var array := mesh as ArrayMesh
-	if array == null and not mesh is PrimitiveMesh:
-		return found
 	for surface: int in range(mesh.get_surface_count()):
 		var format: int = PRIMITIVE_FORMAT
 		var primitive: int = Mesh.PRIMITIVE_TRIANGLES
 		if array != null:
 			format = array.surface_get_format(surface) & FORMAT_BITS
 			primitive = array.surface_get_primitive_type(surface)
+		elif not mesh is PrimitiveMesh:
+			var drawn: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
+			if drawn.is_empty():
+				continue
+			format = int(drawn["format"]) & FORMAT_BITS
+			primitive = int(drawn["primitive"])
 		elif mesh is PointMesh or mesh is RibbonTrailMesh or mesh is TubeTrailMesh or mesh is TextMesh:
 			continue
 		elif (mesh as PrimitiveMesh).add_uv2:

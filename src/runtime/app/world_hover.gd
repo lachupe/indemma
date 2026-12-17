@@ -15,6 +15,9 @@ var _saved: Array = []
 var _hover_marks: BodyMarks = null
 var _cursor_active: bool = false
 
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"material": MaterialLibrary.shaded_with(SHADER, {"rim_color": Color.WHITE}), "on": [ShaderWarmup.ON_FIGURES, ShaderWarmup.ON_KITS]}]
+
 func _init() -> void:
 	HeldNodes.own(self)
 	material = MaterialLibrary.shaded_with(SHADER, {"rim_color": Color.WHITE})

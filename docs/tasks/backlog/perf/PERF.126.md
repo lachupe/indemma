@@ -12,8 +12,8 @@ fast_check: "warm_kinds_smoke, warm_pick_smoke, shader_warmup_smoke, main_thread
 deep_check: "the coordinator's warm-cache Bree tour against PERF.112's run"
 implementers: ["2eb98d2d-f630-56c4-9051-db246642b678"]
 stage: "gate"
-branch: "perf/126-held-set-1217"
-assignment: {"session": "2eb98d2d-f630-56c4-9051-db246642b678", "machine": "archalpha", "started": "2026-12-17T14:46:48Z"}
+branch: "perf/126-unheld-1217"
+assignment: {"session": "2eb98d2d-f630-56c4-9051-db246642b678", "machine": "archalpha", "started": "2026-12-17T15:01:56Z"}
 ---
 
 # PERF.126 — Warm-up held set: hold the 17 unheld shader files, expire walk kinds, stop the per-machine record feeding
@@ -68,16 +68,31 @@ Filed 2026-12-16 from the review of perf/18-warm-gaps-1216 (LAND-WITH-NOTES, not
 - Part 4 (ShaderMaker, CompileWait pacing, ResourceMemo, the tour's RISE lines) is a separate problem (start-time
   pacing, not the held set): deferred to a follow-up ticket for the coordinator to file.
 
+2026-12-17, branch perf/126-unheld-1217 (carries part 1's branch):
+- Part 1 done at the source: one owner API, `static func warm_drawn() -> Array[Dictionary]`. The census scans
+  `res://src` for scripts with it and asks each; no file is named in the census. `{"piece": Node}` is built, read as
+  a catalogue piece and freed; `{"material": M, "on": [...]}` holds M on every format and primitive of the kinds
+  whose source (`ShaderWarmup.ON_FIGURES/ON_KITS/ON_WALKED`) or shader file is in `on`. An entry that is neither, or
+  an over that pairs with nothing, goes to `census.unread` and warm_kinds_smoke fails.
+- Owners answering: cast_ring, room_ceiling (ceiling_art), exit_lines, terrain_dressing (eyes), instance_surround
+  (horizon wedges), world_hover (hover_rim), ice_coat, lava_pool, maze_mist, place_envelope_shell (mist_edge_thin),
+  palette (cutout), body_marks (spirit), stand_ins, world_terrain (sampled rings). Each piece is made by the same
+  function the game uses (sheets, one_sheet, eye_batch, sheet_of, ring_mesh, art_material extracted for that).
+- `ShaderWarmup.kinds_of` reads any non-primitive mesh's surface format through RenderingServer (ImmediateMesh of the
+  exit lines), not only ArrayMesh.
+- terrain_cliff.gdshader deleted: nothing in the game drew it (only frame_cost_probe's alt line, removed).
+- Ratchet 17 -> 0. warm_kinds.json regenerated without --walk: 197 kinds (figure 12, catalogue 97, walk 88).
+
 ## Handoff / resume
 
 Updated: 2026-12-17
-Commit: perf/126-held-set-1217 (see the branch head)
-Implemented: parts 2 (walk expiry, N=3) and 3 (no per-machine record, unheld log line and tally)
-Validation: warm_kinds_smoke, warm_pick_smoke, shader_warmup_smoke, main_thread_writes_smoke, warmup_default_smoke,
-start_ladder_smoke, subviewport_jobs_smoke, tangents_smoke pass
-Next action: part 1, the 17 unheld files, owners: cast_ring, ceiling_art, exit lines, eyes, horizon wedges, hover_rim,
-ice_coat, lava, maze_mist, mist_edge_thin, palette_cutout, spirit, stand_in, terrain_cliff, world_terrain_sampled;
-then the ratchet falls to what is reached. Part 4 as its own ticket.
+Commit: perf/126-unheld-1217 (see the branch head; carries perf/126-held-set-1217)
+Implemented: parts 1 (0 unheld files, owner API), 2 (walk expiry, N=3) and 3 (no per-machine record, unheld tally)
+Validation: warm_kinds_smoke, warm_pick_smoke, shader_warmup_smoke, main_thread_writes_smoke, lava, maze_mist,
+place_envelope and ceilings smokes pass; quick_gate on the branch head
+Next action: the coordinator's warm-cache Bree tour (unheld count). Follow-up to file: ShaderMaker, CompileWait
+pacing, ResourceMemo and the tour's RISE lines (start-time pacing, not the held set).
 Track: Shaders, docs/plan/shader-track.md (2026-12-17)
-Blockers / unverified: no walk run with expiry; twins are only taken when begin() runs, so with the warm-up off a
-drawn twin may count as unheld; the Bree tour's unheld count is the coordinator's proof step
+Blockers / unverified: an "on" material is held on every format of its sources, a superset of what it is drawn on
+(more compiles than needed, none missed); the ceiling_art piece is a quad, the timber ceiling's own surface format is
+not checked to match; no walk run with expiry; with the warm-up off a drawn twin may count as unheld

@@ -84,6 +84,14 @@ static func hot_material() -> Material:
 		"opacity": PlaceEnvelope.MIST_OPACITY, "overlap": MazeMistScript.OVERLAP / Grid.SIZE, "near_from": MazeMistScript.NEAR_FROM,
 		"near_to": MazeMistScript.NEAR_TO, "near_least": MazeMistScript.NEAR_LEAST})
 
+static func warm_drawn() -> Array[Dictionary]:
+	var veils := MeshInstance3D.new()
+	var mesh := ArrayMesh.new()
+	MazeMistScript.one_sheet(mesh)
+	veils.mesh = mesh
+	veils.material_override = hot_material()
+	return [{"piece": veils}]
+
 ## `light` (PlaceEnvelope.glow_of()) moved to a shell's fire: deep in the cavern, its light coming back to the rooms from any of them.
 static func lit(light: OmniLight3D, glow: Dictionary) -> OmniLight3D:
 	if glow.has("shell_at"):

@@ -63,6 +63,11 @@ const TileShader: Shader = preload("res://src/runtime/world/shaders/horizon.gdsh
 const ReliefShader: Shader = preload("res://src/runtime/world/shaders/horizon_relief.gdshader")
 const TILE_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_wedge.gdshader")
 const RELIEF_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_relief_wedge.gdshader")
+
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"material": MaterialLibrary.shaded(TILE_WEDGE_SHADER), "on": [TileShader.resource_path]},
+		{"material": MaterialLibrary.shaded(RELIEF_WEDGE_SHADER), "on": [ReliefShader.resource_path]}]
+
 const CACHE_MOST: int = 16
 const JOB_OWNER: StringName = &"surround"
 

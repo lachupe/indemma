@@ -835,12 +835,24 @@ static func ceiling_art(view: MapRoomView, catalogue: MapCatalogue, plan: Dictio
 	var picture: String = ceiling_picture(view, catalogue, bool(plan.get("unseen", false)))
 	if picture.is_empty():
 		return null
+	return art_material(load(picture), not repeats(catalogue, view.id))
+
+static func art_material(art: Texture2D, once: bool) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = ART_SHADER
-	material.set_shader_parameter("art", load(picture))
+	material.set_shader_parameter("art", art)
 	material.set_shader_parameter("tile", Grid.SIZE)
-	material.set_shader_parameter("once", not repeats(catalogue, view.id))
+	material.set_shader_parameter("once", once)
 	return material
+
+static func warm_drawn() -> Array[Dictionary]:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	quad(surface, Vector3.ZERO, Vector3.RIGHT, Vector3(1.0, 0.0, 1.0), Vector3.BACK, Vector3.DOWN, Color.WHITE, Vector2.ZERO)
+	var ceiling := MeshInstance3D.new()
+	ceiling.mesh = GpuReadback.made(surface)
+	ceiling.material_override = art_material(null, true)
+	return [{"piece": ceiling}]
 
 static func ceiling_entry(catalogue: MapCatalogue, id: String) -> Variant:
 	return ((MURALS.data as Dictionary).get("ceilings", {}) as Dictionary).get(OverlayKeys.stable_key(catalogue, id))

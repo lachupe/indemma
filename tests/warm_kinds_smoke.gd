@@ -18,6 +18,8 @@ func run() -> void:
 		print("warm_kinds_smoke: STALE: data/render/warm_kinds.json is behind the figures and catalogues (%s): run tools/warm_kinds.sh and commit it" % census.counts())
 	check(census.dropped.is_empty(), "every held kind can be made: %s" % ", ".join(census.dropped))
 	check(census.needs_dropped.is_empty(), "every need names a shader: %s" % ", ".join(census.needs_dropped))
+	check(not census.owners.is_empty(), "the owners that draw outside the figures and catalogues are asked (%s)" % Census.ASK)
+	check(census.unread.is_empty(), "every owner's %s entry is a piece, or a material on what was found: %s" % [Census.ASK, ", ".join(census.unread)])
 	var unheld: PackedStringArray = census.shader_files_unheld()
 	var most: int = int((JsonFile.read(RATCHET) as Dictionary).get("shader_files_on_no_format", 0))
 	if unheld.size() > most:

@@ -1,4 +1,4 @@
 {
  "_what": "tests/warm_kinds_smoke.gd (PERF.18, ADR 0271): the most spatial shader files under src/runtime/world/shaders that data/render/warm_kinds.json holds on no format (tools/warm_kinds.sh prints them). A warning past it, not a failure; it only falls. Closing them: PERF.126.",
- "shader_files_on_no_format": 17
+ "shader_files_on_no_format": 0
 }

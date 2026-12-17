@@ -377,3 +377,8 @@ static func _item(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 static func _block(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 	StandInMesh.box(tris, rng, Vector3(0.0, 0.42, 0.0), Vector3(0.5, 0.42, 0.5))
 	StandInMesh.box(tris, rng, Vector3(0.0, 0.9, 0.0), Vector3(0.44, 0.06, 0.44))
+
+static func warm_drawn() -> Array[Dictionary]:
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh(KINDS[0], 0)
+	return [{"piece": piece}]

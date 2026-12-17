@@ -6232,6 +6232,24 @@
    "state": "settled"
   },
   {
+   "id": "start.warm_kinds",
+   "sees": "which shader kinds the warm-up compiles before the world is shown: figures, catalogues, what each owner's warm_drawn() says it draws, and the headless walk (ADR 0271, PERF.126)",
+   "stage": "tools",
+   "owner": "tools/warm_kinds_census.gd:held_set",
+   "record": "data/render/warm_kinds.json (tools/warm_kinds.sh)",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/warm_kinds_smoke.gd"
+   ],
+   "drawn_check": "tests/warm_kinds_smoke.gd (owners answer, no owner entry left unread, no spatial shader file held on no format beyond tests/unheld_kinds_ratchet.json)",
+   "ticket": "PERF.126",
+   "state": "settled"
+  },
+  {
    "id": "start.warm_verdict",
    "sees": "whether a start holds the world back for the shader warm-up (a start proven warm by its stamp does not; ADR 0242)",
    "stage": "game runtime",

@@ -371,3 +371,9 @@ static func both(material: ShaderMaterial) -> ShaderMaterial:
 ## custom data there: DialRanks.palette_drawn()).
 static func is_palette(shader: Shader) -> bool:
 	return shader in [SHADER, FADE_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
+
+static func warm_drawn() -> Array[Dictionary]:
+	var cut := StandardMaterial3D.new()
+	cut.albedo_texture = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
+	cut.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	return [{"material": shade(cut, Color.WHITE), "on": [ShaderWarmup.ON_KITS, ShaderWarmup.ON_WALKED]}]
