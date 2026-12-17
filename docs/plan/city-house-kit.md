@@ -42,6 +42,9 @@ Each row names construction pieces. Some are combinations of the same meshes. Ma
 | Floors and ceiling | Tiling floor surface, edge board, ceiling underside, exposed joist | Beamed hall, raised landing and rounded opening |
 | Upper floor | Plain and windowed bays reusing the frame, floor-edge cover | Overhanging corner, gallery |
 | Ups and downs | Straight stair, quarter-turn stair with landing, ladder, trapdoor with hatch; each cuts its well in the floor above (lab: `tools/house_lab/climb.py`) | Spiral stair, stair cheeks and rail, attic hatch |
+| Dwarven halls | Rooms one to three storeys high, halls of joined cells, square, round, fluted and stone-tree columns, ribbed vault, a ceiling cut round a taller wall (lab: `tools/house_lab/plan.py`) | Curved vault, carved capitals, galleries in a tall hall |
+| Castle | Ashlar walls, arrow slits, gate arch, roof walk with parapet and merlons on every top edge, towers taller than the block, columned undercroft (lab: `tools/house_lab/plan.py`) | Thick walls by family measures; round towers, caps, portcullis and machicolations as models on their sockets |
+| Irregular houses | Seeded per-house pitch, eave, tint, window, door and chimney places, each settable on request (lab: `tools/house_lab/vary.py`) | Ridge sag, gable lean, jetty |
 | Main roof | Adjustable pitched field, eaves with underside, verge, ridge with end cap, gable infill, wall flashing | Hip, valley and crossing ridge junction |
 | Roof features | Dormer with cheeks and little roof, chimney with flashing and cap, lean-to connection | Thatched edge and ridge, smoke vent, roof hatch |
 | Landmark pieces | Porch with posts and steps, sign bracket and painted board, lamp | Awning, hoist, hay door, guild signs |

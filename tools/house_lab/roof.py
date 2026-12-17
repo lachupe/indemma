@@ -8,8 +8,6 @@ from tools.house_lab import parts as P
 from tools.house_lab.footprint import EPS, Room
 from tools.house_lab.wall_fit import Diagnostic
 
-NOMINAL = math.tan(math.radians(P.ROOF_PITCH))
-
 
 @dataclass
 class Range:
@@ -123,8 +121,9 @@ class RoofBuilder:
         self.valleys: list[dict] = []
         self.gables: list[dict] = []
         self.wrong: list[Diagnostic] = []
-        s = P.ROOF_STAND_IN
-        self.eave, self.verge, self.thick = float(s.eave), float(s.verge), float(s.thick)
+        s, look = P.ROOF_STAND_IN, b.fixture.look
+        self.eave, self.verge, self.thick = float(look.eave), float(s.verge), float(s.thick)
+        self.nominal = math.tan(math.radians(look.pitch))
 
     def place(self, key, part, shape, source, u, y, v, size, yaw=0.0, pitch=0.0, storey=0, parent="", apex=None):
         x, z = self.frame.xz(u, v)
@@ -140,7 +139,7 @@ class RoofBuilder:
         span = float(r.v1 - r.v0)
         if r.kind == "lean":
             taller = r.top + float(P.LEVEL)
-            high = min(r.top + NOMINAL * span, taller - self.eave * NOMINAL - 2 * self.thick)
+            high = min(r.top + self.nominal * span, taller - self.eave * self.nominal - 2 * self.thick)
             tan = (high - r.top) / span
             edge = float(r.v0) if r.high < 0 else float(r.v1)
             if math.degrees(math.atan(tan)) < P.LEAN_MIN_PITCH:
@@ -149,7 +148,7 @@ class RoofBuilder:
                                              f"{P.LEAN_MIN_PITCH:g} degrees below the taller wall"))
             return edge, high, tan
         half = span / 2
-        return float(r.v0) + half, r.top + NOMINAL * half, NOMINAL
+        return float(r.v0) + half, r.top + self.nominal * half, self.nominal
 
     def neighbours(self, r: Range, side: int) -> list[tuple[float, float, str]]:
         edge = r.v1 if side > 0 else r.v0

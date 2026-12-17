@@ -1,5 +1,6 @@
 ---
 name: indemma-curate-rooms
+disable-model-invocation: true
 description: >-
   Dress a zone room by room as a curator: read the rooms' words as a book with the lore, judge each room in pictures,
   then place props, murals, columns, ceilings and floors, resize rooms, find models we already have and order the

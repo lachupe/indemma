@@ -116,16 +116,30 @@ DWARVEN_PARTS = (
     Part("pier_inner", "frame", CORNER),
     Part("pier_wall", "frame", CORNER),
     Part("column", "frame", CORNER),
+    Part("column_round", "frame", CORNER),
+    Part("column_fluted", "frame", CORNER),
+    Part("column_tree", "frame", CORNER),
     Part("rock_backing", "infill", None, least=q(0), most=q(10000)),
     Part("vault_rib", "frame", None, least=q(0), most=q(10000)),
     Part("vault_block", "frame", None, least=q(0), most=q(10000)),
     Part("slab_ceiling", "frame", None, least=q(0), most=q(10000)),
 )
+CASTLE_PARTS = tuple(p for p in DWARVEN_PARTS if p.key not in ("rock_backing",)) + (
+    Part("arrow_slit", "aperture", q(4), opening=Opening(q("0.4"), q("1.0"), q("2.8")), projection=(q("0.2"), q(0))),
+    Part("gate_arch", "aperture", q("4.4"), opening=Opening(q("2.75"), q(0), q("3.4")), projection=(q("0.5"), q(0)),
+         lintel="lintel_heavy"),
+    Part("parapet", "frame", None, least=q(0), most=q(10000)),
+    Part("merlon", "frame", None, least=q(0), most=q(10000)),
+    Part("roof_walk", "frame", None, least=q(0), most=q(10000)),
+)
 FAMILY_PARTS: dict[str, dict[str, Part]] = {
     DEFAULT_FAMILY: {p.key: p for p in TIMBER_PARTS},
     "dwarven": {p.key: p for p in DWARVEN_PARTS},
+    "castle": {p.key: p for p in CASTLE_PARTS},
 }
 MEASURES["dwarven"] = TIMBER_HOUSE
+MEASURES["castle"] = TIMBER_HOUSE
+BREAST, MERLON, CRENEL, MERLON_HIGH = q(1), q("1.2"), q("0.8"), q("0.9")
 PARTS: dict[str, Part] = {key: part for family in FAMILY_PARTS.values() for key, part in family.items()}
 
 
@@ -148,14 +162,22 @@ KITS: dict[str, Kit] = {
     "dwarven": Kit(("ashlar", "ashlar_half"), {"door": ("portal",)}, (),
                    {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
                     "free": None}, "rock_backing", "ashlar_end", "flagstones", "stone_step"),
+    "castle": Kit(("ashlar", "ashlar_half"), {"window": ("arrow_slit",), "door": ("portal", "gate_arch")}, (),
+                  {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
+                   "free": None}, "rock_backing", "ashlar_end", "flagstones", "stone_step"),
 }
-POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}))
-CEILING_PARTS = ("vault_rib", "vault_block", "slab_ceiling")
+COLUMNS: dict[str, str] = {"square": "column", "round": "column_round", "fluted": "column_fluted", "tree": "column_tree"}
+POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}
+                          | set(COLUMNS.values())))
+CEILING_PARTS = ("vault_rib", "vault_block", "slab_ceiling", "roof_walk")
 FLOOR_PARTS = tuple(sorted({kit.floor for kit in KITS.values()}))
 
 MATERIALS: dict[str, str] = {
     "ashlar": "stone", "ashlar_half": "stone", "ashlar_end": "stone", "portal": "stone", "lintel_heavy": "stone",
-    "pier_corner": "stone", "pier_inner": "stone", "pier_wall": "stone", "column": "stone", "rock_backing": "rock",
+    "pier_corner": "stone", "pier_inner": "stone", "pier_wall": "stone", "column": "stone", "column_round": "stone",
+    "column_fluted": "stone", "column_tree": "stone", "column_base": "stone", "column_capital": "stone", "flute": "stone",
+    "root": "stone", "branch": "stone", "rock_backing": "rock", "arrow_slit": "stone", "gate_arch": "stone",
+    "parapet": "stone", "merlon": "stone", "roof_walk": "lead",
     "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "flagstones": "stone", "stone_step": "stone",
     "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "hatch": "plank",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",

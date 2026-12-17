@@ -82,7 +82,7 @@ def signals(events: list[dict], machines: list[dict]) -> list[str]:
                and not (entry.get("reconciliation") and entry.get("acks"))}
     found = [entry["id"] for entry in directed if (
         entry["id"] in pending if entry.get("request") else
-        "answer" not in entry if entry.get("type") == "question" else not entry.get("acks"))]
+        "answer" not in entry if entry.get("type") == "question" else not status_messages.acked(entry))]
     for machine in machines:
         if status_store.now() - status_store.moment(machine["at"]) > datetime.timedelta(minutes=10):
             continue

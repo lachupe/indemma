@@ -18,6 +18,7 @@ const LOT_COLOURS: Dictionary[String, String] = {
 	"walkable_outer_house": "8a7f3f", "underground_hall": "6a5a44",
 }
 const RING_HEIGHTS: Dictionary[String, float] = {"town_wall": 6.0, "palisade": 3.0, "castle_wall": 12.0}
+const TINTED: Array[String] = ["plaster", "timber", "plank", "boards", "shingle", "oak"]
 const RING_COLOUR: String = "6a6560"
 const GATE_WIDTH: float = 6.0
 const SEE_THROUGH: Array[String] = ["clear", "reserve"]
@@ -57,17 +58,29 @@ static func door_foot(doc: Dictionary) -> Vector3:
 	return vec(doc["door_foot"])
 
 
-static func colour_of(role: String, kind: String, clean: bool) -> Color:
+static func colour_of(role: String, kind: String, clean: bool, tint: float = 0.0) -> Color:
 	var by_material: bool = clean or role == "cutaway"
-	return Color(CLEAN_COLOURS.get(kind, "ff00ff") if by_material else DEBUG_COLOURS.get(role, "ff00ff"))
+	if not by_material:
+		return Color(DEBUG_COLOURS.get(role, "ff00ff"))
+	var base := Color(CLEAN_COLOURS.get(kind, "ff00ff"))
+	if not kind in TINTED:
+		return base
+	return base.lightened(tint) if tint >= 0.0 else base.darkened(-tint)
 
 
-static func material(role: String, kind: String, clean: bool) -> Material:
-	var made: Material = MaterialLibrary.standard(colour_of(role, kind, clean))
+static func material(role: String, kind: String, clean: bool, tint: float = 0.0) -> Material:
+	var made: Material = MaterialLibrary.standard(colour_of(role, kind, clean, tint))
 	return MaterialLibrary.see_through(made, 0.3) if role in SEE_THROUGH else made
 
 
 static func shape(kind: String, size: Vector3, apex: float) -> Mesh:
+	if kind == "cylinder" or kind == "frustum":
+		var round := CylinderMesh.new()
+		round.height = size.y
+		round.bottom_radius = size.x / 2.0
+		round.top_radius = size.x / 2.0 * (apex if kind == "frustum" else 1.0)
+		round.radial_segments = 16
+		return round
 	if kind == "prism":
 		var prism := PrismMesh.new()
 		prism.size = size
@@ -84,6 +97,7 @@ static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 	var underside: bool = bool(options.get("underside", false))
 	var section: bool = bool(options.get("section", false))
 	var skip: Array = options.get("skip_roles", []) as Array
+	var tint: float = float((doc.get("inputs", {}) as Dictionary).get("tint", 0.0))
 	var bounds := AABB()
 	var first: bool = true
 	for entry: Variant in doc["placements"] as Array:
@@ -97,7 +111,7 @@ static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 			continue
 		var node := MeshInstance3D.new()
 		node.mesh = shape(str(p["shape"]), vec(p["size"]), float(p.get("apex", 0.5)))
-		node.material_override = material(role, str(p.get("material", "")), clean)
+		node.material_override = material(role, str(p.get("material", "")), clean, tint)
 		node.rotation = Vector3(deg_to_rad(float(p["pitch"])), deg_to_rad(float(p["yaw"])), deg_to_rad(float(p.get("roll", 0.0))))
 		node.position = vec(p["origin"])
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if role in SEE_THROUGH else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
