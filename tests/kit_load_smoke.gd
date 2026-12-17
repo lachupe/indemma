@@ -655,6 +655,23 @@ func models_listed_and_loaded() -> void:
 	var unnamed: Array = named.filter(func(path: String) -> bool:
 		return ResourceLoader.exists(path) and not variants.has(path) and not path in listed)
 	check(unnamed.is_empty(), "every body the mob and race data can name is loaded before play (%d missed, first %s)" % [unnamed.size(), unnamed.slice(0, 3)])
+	var rows: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.read(SoundCatalogue.PATH)), "sounds")
+	var sounds: Array[String] = []
+	var zones := ZoneBook.load_from()
+	for id: Variant in rows:
+		var row: Dictionary = TypedRead.dict_of(rows[id])
+		for file: String in TypedRead.strings(row, "files"):
+			sounds.append(SoundCatalogue.FILES.path_join(file))
+		if TypedRead.text(row, "dynamic") == "zone":
+			for key: Variant in zones.zones:
+				sounds.append(zones.music_path(str(key)))
+	check(not sounds.is_empty(), "the shipped sound rows name files")
+	var unheard: Array = sounds.filter(func(path: String) -> bool: return not path.is_empty() and ResourceLoader.exists(path) and not path in listed)
+	check(unheard.is_empty(), "every sound file a shipped sound row can play, beds, points and the zones' music among them, is loaded before play (%d missed, first %s)" % [unheard.size(), unheard.slice(0, 3)])
+	var pages: Array[String] = []
+	ModelPreload.gather(JsonFile.read(ModelPreload.GUIDE), pages, ModelPreload.PICTURES)
+	var unseen: Array = pages.filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
+	check(unseen.is_empty(), "every guide picture is loaded before play (%d missed, first %s)" % [unseen.size(), unseen.slice(0, 3)])
 	if not ResourceLoader.exists(ANIMATED) or ResourceLoader.has_cached(ModelTextures.resolve(ANIMATED)):
 		skip("no animated model left to read (%s)" % ANIMATED)
 		return

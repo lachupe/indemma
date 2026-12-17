@@ -10,6 +10,10 @@ verification: {"measurement": "numbers in the acceptance read back from the lapt
 topic_plan: "self"
 fast_check: "unit test named in Validation"
 deep_check: "laptop run read back with the commit"
+implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
+stage: "gate"
+branch: "fix/sound-preload-1217"
+assignment: {"session": "f0ffa217-da62-406a-9669-09db27bf1a09", "machine": "archalpha", "started": "2026-12-17T22:05:56Z"}
 ---
 
 # FIX.1236 — Sound beds and points are read after the Loading step: missing from the ADR 0404 preload list

@@ -3,6 +3,7 @@ extends RefCounted
 
 const LIST: String = "res://data/render/placed_models.json"
 const ROOM_ART: String = "res://data/places/room_art.json"
+const GUIDE: String = "res://data/guide/pages.json"
 const STEP: String = "models"
 const ASSETS: String = "res://assets/"
 const EXTENSIONS: PackedStringArray = ["glb", "gltf", "fbx", "obj", "tscn", "scn"]
@@ -30,8 +31,11 @@ static func listed(shipped_files: PackedStringArray = PackedStringArray()) -> Pa
 		_add(str(path), order, seen)
 	var pictures: Array[String] = []
 	gather(JsonFile.read(ROOM_ART), pictures, PICTURES)
+	gather(JsonFile.read(GUIDE), pictures, PICTURES)
 	pictures.sort()
 	for path: String in pictures:
+		_add(path, order, seen)
+	for path: String in SoundCatalogue.shipped().every_file(ZoneBook.load_from()):
 		_add(path, order, seen)
 	var variants: Dictionary[String, bool] = variant_files()
 	for path: String in shipped_files:

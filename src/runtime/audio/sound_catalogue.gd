@@ -90,6 +90,22 @@ func paths_of(id: String) -> PackedStringArray:
 		out.append(folder.path_join(held))
 	return out
 
+func every_file(zones: ZoneBook = null) -> PackedStringArray:
+	var ids: Array = sounds.keys()
+	ids.sort()
+	var out := PackedStringArray()
+	for id: Variant in ids:
+		var named: PackedStringArray = paths_of(str(id))
+		if dynamic_zone(str(id)) and zones != null:
+			var keys: Array = zones.zones.keys()
+			keys.sort()
+			for key: Variant in keys:
+				named.append(zones.music_path(str(key)))
+		for path: String in named:
+			if not path.is_empty() and not path in out:
+				out.append(path)
+	return out
+
 func heard_on(event: String) -> String:
 	var at: String = event
 	while not heard.has(at):
