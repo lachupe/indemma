@@ -1,4 +1,6 @@
 ---
+status: current
+checked: 2026-12-17
 description: Reviews one Indemma branch or a batch of tickets read-only and returns verdicts. Start it with `tools/context_pack.py reviewer ID` and the branch @ SHA.
 tools: shell, read, search, write
 compact: 120000

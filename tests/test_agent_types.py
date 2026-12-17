@@ -61,7 +61,7 @@ class Generated(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             for tools, tier in (("shell, teleport", "standard"), ("shell", "huge")):
                 path = Path(tmp) / "odd.md"
-                path.write_text(f"---\ndescription: d\ntools: {tools}\ncompact: 1000\ntier: {tier}\n---\n\ncard\n")
+                path.write_text(f"---\nstatus: current\nchecked: 2026-12-17\ndescription: d\ntools: {tools}\ncompact: 1000\ntier: {tier}\n---\n\ncard\n")
                 with self.subTest(tools=tools, tier=tier), self.assertRaises(ValueError):
                     agent_types.load(path)
 

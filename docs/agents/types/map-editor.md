@@ -1,4 +1,6 @@
 ---
+status: current
+checked: 2026-12-17
 description: Carries out one Indemma map edit (MAPEDIT ticket or a hand spec) in a given worktree and hands it over. Start it with `tools/context_pack.py map-editor ID`, the worktree path and the user's exact words for the layout.
 tools: shell, read, edit, write, search
 compact: 120000

@@ -56,8 +56,8 @@ def load(path: Path) -> AgentType:
         if not sep or key in head:
             raise ValueError(f"{path.name}: bad front matter line {line!r}")
         head[key] = value.strip()
-    if set(head) != {"description", "tools", "compact", "tier"}:
-        raise ValueError(f"{path.name}: front matter needs description, tools, compact, tier")
+    if set(head) != {"status", "checked", "description", "tools", "compact", "tier"}:
+        raise ValueError(f"{path.name}: front matter needs status, checked, description, tools, compact, tier")
     tools = tuple(word.strip() for word in head["tools"].split(","))
     if not tools or any(word not in CLAUDE_TOOLS for word in tools) or len(set(tools)) != len(tools):
         raise ValueError(f"{path.name}: tools must be distinct words of {', '.join(CLAUDE_TOOLS)}")

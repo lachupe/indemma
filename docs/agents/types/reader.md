@@ -1,4 +1,6 @@
 ---
+status: current
+checked: 2026-12-17
 description: Bounded reading for Indemma: logs, a set of files, rooms' words, a web page or a census. Writes findings to a file and returns an index. Start it with the question, the sources and the output file.
 tools: shell, read, search, write, web
 compact: 120000
