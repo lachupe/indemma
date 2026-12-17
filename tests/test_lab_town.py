@@ -766,6 +766,22 @@ class RoofFormsAndFoundations(unittest.TestCase):
         self.assertTrue(checks.roof_form_faults(self.moved(doc, "mono_wall", lambda p: dict(
             p, local=dict(p["local"], origin=[p["local"]["origin"][0], p["local"]["origin"][1], far - p["local"]["origin"][2]])))))
 
+    def test_every_one_sided_prism_peaks_over_its_high_edge(self):
+        for key in ("harry",):
+            doc = plan.build(self.fixtures[key], 0)
+            self.assertEqual(checks.roof_form_faults(doc), [])
+            for part in ("mono_wall", "gable"):
+                flipped = self.moved(doc, part, lambda p: dict(p, apex=1.0 - p["apex"]) if p["shape"] == "prism" else p)
+                self.assertTrue(checks.roof_form_faults(flipped), part)
+        lean = plan.build(plan.fixtures()["leanto"], 0)
+        self.assertEqual(checks.roof_form_faults(lean), [])
+
+    def test_a_gable_keeps_the_kits_fifty_degrees_where_its_covering_allows(self):
+        for covering in ("shingle", "thatch"):
+            roofing, _ = plan.roof_look(replace(town.plain("h6"), look=plan.Look(covering=covering)))
+            self.assertEqual(roofing.pitch, P.FORM_PITCH["gable"])
+            self.assertEqual(roofing.eave, P.COVERINGS[covering].eave_default)
+
     def test_a_flat_roof_has_a_level_parapet_on_every_open_edge_and_no_eave(self):
         for h in (0, 90, 180, 270):
             self.assertEqual(checks.roof_form_faults(plan.build(self.fixtures["fornost"], h)), [], h)

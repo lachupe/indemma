@@ -716,6 +716,14 @@ def _extent(p: dict):
     return aabb(dict(p, shape="box", origin=p["local"]["origin"], yaw=p["local"]["yaw"]))
 
 
+def prism_peak(p: dict) -> tuple[float, float, float]:
+    ox, oy, oz = p["local"]["origin"]
+    sx, sy, _ = p["size"]
+    yaw = math.radians(p["local"]["yaw"])
+    off = -sx / 2 + p.get("apex", 0.5) * sx
+    return ox + math.cos(yaw) * off, oy + sy / 2, oz - math.sin(yaw) * off
+
+
 def _top_at(doc: dict, x: float, z: float) -> int:
     return max([r["storey"] + 1 for r in doc["rooms"] if r["rect"][0] < x < r["rect"][2] and r["rect"][1] < z < r["rect"][3]]
                or [0])
@@ -756,6 +764,13 @@ def roof_form_faults(doc: dict) -> list[str]:
             out.append(f"{f['key']} lies at {deg:.2f} degrees, a {form} roof of {covering.key} at {span[0]:g} to {span[1]:g}")
         if form == "low" and not f["walkable"]:
             out.append(f"{f['key']} at {deg:.2f} degrees is too steep to walk on")
+    placed = {p["key"]: p for p in doc["placements"]}
+    for g in roof["gables"]:
+        f = next(f for f in roof["fields"] if f["range"] == g["range"])
+        px, py, pz = prism_peak(placed[g["key"]])
+        if abs((pz if axis == "x" else px) - f["ridge"]) > 1e-3 or abs(py - f["ridge_y"]) > 1e-3:
+            out.append(f"{g['key']} peaks at {(pz if axis == 'x' else px):.3f}, {py:.3f}, not under the ridge "
+                       f"{f['ridge']:g} at {f['ridge_y']:.3f}")
     for p in doc["placements"]:
         if p["part"] == "roof_plane" and p["material"] != covering.material:
             out.append(f"{p['key']} is {p['material']}, the roof is {covering.material}")
@@ -778,7 +793,11 @@ def roof_form_faults(doc: dict) -> list[str]:
                 out.append(f"{f['key']}: the high edge at ({inside[0]:.2f}, {inside[1]:.2f}) has {len(walls)} walls and "
                            f"{len(wedges)} wedges, not one each")
                 continue
-            (_, wb), (_, eb) = walls[0], wedges[0]
+            (_, wb), (wedge, eb) = walls[0], wedges[0]
+            px, py, pz = prism_peak(wedge)
+            if abs((pz if axis == "x" else px) - f["ridge"]) > 1e-3 or abs(py - f["ridge_y"]) > 1e-3:
+                out.append(f"{f['key']}: the wedge peaks at {(pz if axis == 'x' else px):.3f}, {py:.3f}, not over the high "
+                           f"edge {f['ridge']:g} at {f['ridge_y']:.3f}")
             near = (wb[0][2], wb[1][2]) if axis == "x" else (wb[0][0], wb[1][0])
             if abs(min(abs(near[0] - f["ridge"]), abs(near[1] - f["ridge"]))) > 1e-6 or abs(near[1] - near[0] - depth) > 1e-6:
                 out.append(f"{f['key']}: the high wall stands off the high edge {f['ridge']:g}")

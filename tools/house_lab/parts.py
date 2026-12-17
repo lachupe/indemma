@@ -58,16 +58,18 @@ class Covering:
     thick: Fraction
     eave: tuple[Fraction, Fraction]
     material: str
+    eave_default: Fraction
 
 
 COVERINGS: dict[str, Covering] = {
-    "thatch": Covering("thatch", (50.0, 55.0), q("0.45"), (q("0.6"), q("0.9")), "thatch"),
-    "shingle": Covering("shingle", (45.0, 50.0), q("0.3"), (q("0.5"), q("0.8")), "shingle"),
-    "slate": Covering("slate", (15.0, 50.0), q("0.3"), (q("0.3"), q("0.8")), "slate"),
-    "slab": Covering("slab", (0.0, 3.0), q("0.3"), (q(0), q(0)), "stone"),
+    "thatch": Covering("thatch", (50.0, 55.0), q("0.45"), (q("0.6"), q("0.9")), "thatch", q("0.75")),
+    "shingle": Covering("shingle", (45.0, 50.0), q("0.3"), (q("0.5"), q("0.8")), "shingle", q("0.8")),
+    "slate": Covering("slate", (15.0, 50.0), q("0.3"), (q("0.3"), q("0.8")), "slate", q("0.55")),
+    "slab": Covering("slab", (0.0, 3.0), q("0.3"), (q(0), q(0)), "stone", q(0)),
 }
 ROOF_FORMS: dict[str, tuple[float, float]] = {"gable": (45.0, 55.0), "low": (15.0, 25.0), "mono": (35.0, 45.0),
                                               "flat": (0.0, 3.0)}
+FORM_PITCH: dict[str, float] = {"gable": 50.0, "low": 20.0, "mono": 40.0, "flat": 1.5}
 DEFAULT_COVERING = "shingle"
 WALK_PITCH = 25.0
 ROOF_PARAPET = STOREY / 4

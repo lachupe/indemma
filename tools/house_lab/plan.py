@@ -867,6 +867,14 @@ class RoofLook:
     range: tuple[float, float] | None
 
 
+def default_pitch(form: str, span: tuple[float, float] | None) -> float:
+    if span is None:
+        return 0.0
+    if span[0] <= P.FORM_PITCH[form] <= span[1]:
+        return P.FORM_PITCH[form]
+    return sum(span) / 2
+
+
 def roof_look(fixture: Fixture) -> tuple[RoofLook, list[Diagnostic]]:
     look, form = fixture.look, fixture.roof_form
     if form not in P.ROOF_FORMS or look.covering not in P.COVERINGS:
@@ -874,8 +882,8 @@ def roof_look(fixture: Fixture) -> tuple[RoofLook, list[Diagnostic]]:
                          f"(forms {', '.join(P.ROOF_FORMS)}; coverings {', '.join(P.COVERINGS)})")
     covering = P.COVERINGS[look.covering]
     span = P.pitch_range(form, look.covering)
-    pitch = look.pitch if look.pitch is not None else (sum(span) / 2 if span else 0.0)
-    eave = look.eave if look.eave is not None else (covering.eave[0] + covering.eave[1]) / 2
+    pitch = look.pitch if look.pitch is not None else default_pitch(form, span)
+    eave = look.eave if look.eave is not None else covering.eave_default
     high = HIGH_SIDES.get(fixture.roof, {}).get(fixture.roof_high, 0)
     wrong = []
     if not fixture.roof or fixture.roof == BATTLEMENTS:

@@ -112,6 +112,12 @@ def derive_ranges(rooms: list[Room], axis: str, span: Fraction | None) -> tuple[
     return frame, out
 
 
+def high_apex(r: Range) -> float:
+    if r.kind == "gable":
+        return 0.5
+    return 1.0 if r.high < 0 else 0.0
+
+
 class RoofBuilder:
     def __init__(self, b, rooms: list[Room], axis: str, span: Fraction, chimney, form: str, high: int, pitch: float,
                  eave: Fraction, covering: P.Covering):
@@ -211,7 +217,7 @@ class RoofBuilder:
         lo, hi = self.extent(r)
         for side in sides:
             edge = float(r.v1 if side > 0 else r.v0)
-            for a, c, kind in self.pieces(r, side):
+            for a, c, kind in ([(lo, hi, "eave")] if self.form == "flat" else self.pieces(r, side)):
                 end = edge + side * (self.eave - math.sin(theta) * self.thick if kind == "eave" else 0.0)
                 key = f"roof/{r.key}/{'s' if side > 0 else 'n'}-{a:g}-{c:g}"
                 vm = (vr + end) / 2
@@ -238,7 +244,7 @@ class RoofBuilder:
         for idx, u in ((0, float(r.u0)), (1, float(r.u1))):
             if r.ends[idx] in ("free", "lower") and self.form != "flat":
                 inward = 1 if idx == 0 else -1
-                apex = 0.5 if r.kind == "gable" else (0.0 if r.high < 0 else 1.0)
+                apex = high_apex(r)
                 key = f"roof/{r.key}/gable-{'lo' if idx == 0 else 'hi'}"
                 uc = u + inward * float(P.WALL_DEPTH) / 2
                 self.place(key, "gable", "prism", {"rule": "gable closes the end", "range": r.key}, uc, r.top + rise / 2,
@@ -252,7 +258,7 @@ class RoofBuilder:
                 self.place(f"roof/{r.key}/flashing-{'lo' if idx == 0 else 'hi'}", "flashing", "prism",
                            {"rule": "flashing against the taller wall", "range": r.key}, u_in, r.top + rise / 2,
                            float(r.v0) + span / 2, (span, rise + 0.2, 0.1), 90.0, storey=storey,
-                           apex=0.5 if r.kind == "gable" else (0.0 if r.high < 0 else 1.0))
+                           apex=high_apex(r))
         if r.free:
             self.high_wall(r, hr, tan, storey)
         if self.form == "flat":
@@ -293,7 +299,7 @@ class RoofBuilder:
                        (float(c - a), inner - r.top, depth), storey=storey, material=self.wall_material(r))
             self.place(f"{key}/wedge", "mono_wall", "prism", source, float(a + c) / 2, (inner + hr) / 2, v,
                        (depth, hr - inner, float(c - a)), 90.0, storey=storey, parent=key,
-                       apex=0.0 if r.high < 0 else 1.0, material=self.wall_material(r))
+                       apex=high_apex(r), material=self.wall_material(r))
             self.walls.append({"key": key, "range": r.key, "u": [float(a), float(c)], "at": vr, "base": r.top,
                                "inner": inner, "top": hr})
 

@@ -29,6 +29,11 @@ def _swing(rng: random.Random, width: float, amount: float, step: Fraction = STE
     return math.trunc(Fraction(rng.uniform(-1.0, 1.0) * width * amount) / step) * step
 
 
+def _within(rng: random.Random, below: float, above: float, amount: float, step: Fraction = STEP) -> Fraction:
+    pull = rng.uniform(-1.0, 1.0) * amount
+    return math.trunc(Fraction(pull * (below if pull < 0 else above)) / step) * step
+
+
 def _builds(fixture: plan.Fixture) -> bool:
     return not plan.build(fixture, 0)["diagnostics"]
 
@@ -38,9 +43,10 @@ def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
     rng = random.Random(f"{fixture.key}:{v.seed}")
     roofing, _ = plan.roof_look(fixture)
     low, high = roofing.range or (roofing.pitch, roofing.pitch)
-    pitch = v.pitch if v.pitch is not None else (low + high) / 2 + float(_swing(rng, (high - low) / 2, v.amount))
+    pitch = v.pitch if v.pitch is not None else roofing.pitch + float(_within(rng, roofing.pitch - low, high - roofing.pitch, v.amount))
     e0, e1 = roofing.covering.eave
-    eave = v.eave if v.eave is not None else (e0 + e1) / 2 + _swing(rng, float(e1 - e0) / 2, v.amount, Fraction(1, 20))
+    eave = v.eave if v.eave is not None else roofing.eave + _within(rng, float(roofing.eave - e0), float(e1 - roofing.eave),
+                                                                     v.amount, Fraction(1, 20))
     tint = v.tint if v.tint is not None else round(rng.uniform(-1.0, 1.0) * TINT_SWING * v.amount, 3)
     out = replace(fixture, look=plan.Look(pitch, eave, tint, fixture.look.covering))
     if not _builds(out):
