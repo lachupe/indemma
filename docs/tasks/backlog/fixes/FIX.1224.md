@@ -41,8 +41,16 @@ The package was resumed unchanged (resume-bake1217v).
 ## Handoff / resume
 
 Updated: 2026-12-17 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: an owner for the godot_slot tools takes it
+Commit: branch fix/1224-stagger-rule-1217
+Implemented: the gap was measured by each child's own `date` after godot_slot.sh had granted the slot, set up its wrappers
+(peak_rss.py, taskset, timeout) and exec'd it; that setup differs per process, so two grants 2 s apart could show up 1.9 s
+apart in the children. godot_slot.sh now writes the microsecond it granted the slot (the value the stagger counts from,
+the same one written to `last-start`) as `granted=` on each runs.log line (`granted=-` for a command that never got one).
+test_stagger asserts the recorded grants are at least STAGGER apart (exact, not wall time); the setting test proves the
+rule with a `last-start` in the future: off (unset, or STAGGER=0 in the environment) starts at once, STAGGER=2 in
+machine.conf holds the command until GODOT_SLOT_WAIT (exit 75, "stagger" named). No wall-clock assertion remains.
+Validation: python3 -m unittest tests.test_godot_slot (64 OK); with the stagger check removed both tests fail
+(45055 µs < 2000000; 0 != 75).
+Next action: land
+Blockers / unverified: none
 Blockers / unverified: none
