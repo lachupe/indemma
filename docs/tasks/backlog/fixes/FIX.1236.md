@@ -2,7 +2,7 @@
 id: "FIX.1236"
 kind: "fix"
 status: "open"
-priority: "P2"
+priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -17,6 +17,7 @@ deep_check: "laptop run read back with the commit"
 
 Request: ADR 0404 (the user, 2026-12-16): "just make sure we always preload all models" and "A model read after the step ended is a bug: KitLoad counts it". Found in the laptop run of 2026-12-17: storage/perf/laptop-run-2026-12-17-2123.md (laptop, main 65f370d5d1, Godot 4.7.2, Intel ARL iGPU, vulkan/mobile, render scale 0.7, BALANCED power mode; the laptop crashes in performance mode, so balanced is the standing condition, not a ticket).
 The user, 2026-12-17, about this laptop run: "Basically it was lagging a lot, still. Took some 10-20 seconds untol every detail loaded. Froze quite a bit".
+The user, 2026-12-17, on the same run: "Interesting finds were the mouse pointer taking time, sounds files i guess too. Details props etc taking time too".
 Outcome: Sound beds and points (field_night, wind_bare, stream, bird_field_1/2, forest, hills) join the Loading step's preload list, so KitLoad reads none after the step ended. Excluded: other warnings.
 Depends on: Related: FIX.1198 (made-for and notable mob bodies read after Loading), PERF.127 (the models step).
 Constraints: ADR 0404 (amended 2026-12-16); ADR 0019 (remove the cause: add them to the list, do not silence the warning).
@@ -28,6 +29,7 @@ Fact and owner: none
 - On the laptop and on arch a start plus a 5 minute walk logs no `read after the Loading step ended` line for any sound bed or point, and `after_ready` is 0.
 - The Loading step's list covers every sound file the world can play (beds and points), checked by a test that compares the list with the shipped sound rows.
 - Failure case: the warning suppressed or those names whitelisted does not count.
+- One-session scope: add the sound rows to the preload list and the list-versus-rows test; arch start log shows no sound read-after-Loading line. The laptop run confirms afterwards.
 
 ## Validation
 
