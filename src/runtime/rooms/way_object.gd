@@ -227,10 +227,13 @@ func stand_on(ground: Callable) -> void:
 	position = Vector3(position.x, height if is_finite(height) else 0.0, position.z)
 
 static func filling(row_in: Dictionary, f: String, open: bool, found: bool) -> String:
-	var face_row: Dictionary = (row_in.get("faces", {}) as Dictionary).get(f, {})
-	if not open and bool(face_row.get("secret", false)) and not found and face_row.get("cover") is Dictionary:
+	if not open and not found and covered(row_in, f):
 		return COVER
 	return LEAF if hangs_leaf(row_in, f) else NOTHING
+
+static func covered(row_in: Dictionary, f: String) -> bool:
+	var face_row: Dictionary = (row_in.get("faces", {}) as Dictionary).get(f, {})
+	return bool(face_row.get("secret", false)) and face_row.get("cover") is Dictionary
 
 static func hangs_leaf(row_in: Dictionary, f: String) -> bool:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
@@ -575,10 +578,9 @@ func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView
 	var mesh: Mesh = CaveKit.mesh("wall", family, str(cover.get("kit", "")))
 	if mesh != null and mesh.get_aabb().size.x < COVER_WHOLE * CaveKit.SEGMENT:
 		mesh = CaveKit.mesh("wall", family)
-	var gate: Mesh = CaveKit.mesh("gate", family, str(cover.get("kit", "")))
-	if mesh == null or gate == null:
+	if mesh == null:
 		return
-	var span: Vector2 = cover_span(row, face, gate.get_aabb().size.z * 0.5)
+	var span: Vector2 = cover_span(row, face, float((cover["reach"] as Array)[0]))
 	var key: String = "cut:%s:%.3f:%.3f:%.3f:%.3f" % [mesh.resource_path if not mesh.resource_path.is_empty() else str(mesh.get_instance_id()), size.x, size.y,
 			span.x, span.y]
 	var cut: Mesh = ModelMeshes.keep(_made, key, cut_to_window.bind(mesh, Vector2(size.x, size.y), span))
@@ -597,7 +599,7 @@ func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView
 static func cover_span(row_in: Dictionary, f: String, half: float) -> Vector2:
 	var back: float = 0.0
 	for seat: String in seats(row_in):
-		if seat != f and hangs_leaf(row_in, seat):
+		if seat != f and hangs_leaf(row_in, seat) and not covered(row_in, seat):
 			var depth: float = float(((row_in["faces"][seat] as Dictionary).get("window", {}) as Dictionary).get("depth", 0.0))
 			back = minf(back, -(depth + thickness_of(row_in, seat)) * 0.5 - COVER_CLEAR)
 	return Vector2(minf(-half, back - COVER_THIN), back)
@@ -678,10 +680,14 @@ func course_cover(node: Node3D, cover: Dictionary, size: Vector3) -> void:
 	if mesh == null:
 		return
 	var top: float = course_top()
-	var depth: float = maxf(size.z, LEAF_DEPTH)
-	var count: int = maxi(1, ceili(size.x / maxf(float(cover.get("piece", size.x)), 0.1)))
+	var wide: float = maxf(float(cover.get("piece", size.x)), 0.1)
+	var count: int = maxi(1, ceili(size.x / wide))
 	var each: float = size.x / count
 	var box: AABB = mesh.get_aabb()
+	var base: String = SideDraw.base_of(mesh_name)
+	var fit: Vector2 = SideDraw.fit_of(base, mesh)
+	var span: Vector2 = cover_span(row, face, box.size.z * SideDraw.deep_of(base, mesh_name, wide * fit.x, fit.x) * 0.5)
+	var depth: float = span.y - span.x
 	var own: Material = null if SideDraw.modelled(SideDraw.base_of(mesh_name)) \
 			else MaterialLibrary.standard(Color.html(str(cover.get("colour", "808080"))), 1.0, MaterialLibrary.MATTE)
 	for i: int in count:
@@ -690,10 +696,10 @@ func course_cover(node: Node3D, cover: Dictionary, size: Vector3) -> void:
 		piece.mesh = mesh
 		piece.material_override = own
 		var stretch := Vector3(each / maxf(box.size.x, 0.01), top / maxf(box.size.y, 0.01), depth / maxf(box.size.z, 0.01))
-		piece.transform = Transform3D(Basis.from_scale(stretch), Vector3(-size.x * 0.5 + each * (i + 0.5), top * 0.5, depth * 0.5)) \
+		piece.transform = Transform3D(Basis.from_scale(stretch), Vector3(-size.x * 0.5 + each * (i + 0.5), top * 0.5, (span.x + span.y) * 0.5)) \
 				* Transform3D(Basis(), -box.get_center())
 		node.add_child(piece)
-	node.add_child(collider(Vector3(size.x, top, depth), Vector3(0.0, top * 0.5, depth * 0.5)))
+	node.add_child(collider(Vector3(size.x, top, depth), Vector3(0.0, top * 0.5, (span.x + span.y) * 0.5)))
 
 func leaf_node() -> Node3D:
 	var size: Vector3 = window_size()

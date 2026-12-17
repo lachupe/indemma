@@ -11,7 +11,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.side_pieces import side_pieces  # noqa: E402
+from bake.side_pieces import side_kits, side_pieces  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 
 KIT_REC = {"blocker": "kit", "family": "worked", "faces": {"a": {"kit": "mannish"}, "b": {"kit": "dwarven"}}}
@@ -35,7 +35,22 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
         self.assertEqual(side_pieces.cover_of(face("6859"), "b", "kit", "natural", KIT_REC, {"6859"}), {"of": "shell"})
 
     def test_a_kit_wall_is_continued_by_the_stretch_owners_own_kit(self):
-        self.assertEqual(side_pieces.cover_of(face(), "b", "kit", "worked", KIT_REC, set()), {"of": "kit", "family": "worked", "kit": "dwarven"})
+        self.assertEqual(side_pieces.cover_of(face(), "b", "kit", "worked", KIT_REC, set()),
+                         {"of": "kit", "family": "worked", "kit": "dwarven", "reach": [round(way_records.depth_of("kit", "worked") / 2.0, 3)] * 2})
+
+    def test_a_kit_cover_reaches_as_far_as_the_laid_doorway_piece_on_its_own_side(self):
+        for file in ("wallkits/dwarven/gate", "wallkits/dwarven/gate-ruined", "wallkits/troll/gate"):
+            name = side_kits.mesh_name(file)
+            scale = float(side_kits.table([name])["meshes"][name]["depth"])
+            lo, hi = side_kits.box(file)
+            for chosen in ("a", "b"):
+                rec = dict(KIT_REC, doorway={"file": file}, faces={k: dict(v, cause="cave" if k == chosen else "") for k, v in KIT_REC["faces"].items()})
+                for f in ("a", "b"):
+                    got = side_pieces.cover_of(face(), f, "kit", "worked", rec, set(), "1:north|2:south")["reach"]
+                    near, far = (-lo[2], hi[2]) if f == chosen else (hi[2], -lo[2])
+                    self.assertEqual(len(got), 2)
+                    self.assertAlmostEqual(got[0], max(0.0, near) * scale, places=2, msg="%s chosen %s face %s near" % (file, chosen, f))
+                    self.assertAlmostEqual(got[1], max(0.0, far) * scale, places=2, msg="%s chosen %s face %s far" % (file, chosen, f))
 
     def test_a_face_with_no_wall_of_its_own_is_covered_by_the_leaf(self):
         for wall in ("land", "none", "model:space:inn", "course:canopy"):
@@ -61,9 +76,10 @@ class SetWallsWritesTheCover(unittest.TestCase):
         self.assertEqual((faces["a"]["cover"], faces["b"]["cover"]), (cover, None))
 
     def test_a_cover_that_is_not_the_faces_wall_is_refused(self):
-        kit = {"of": "kit", "family": "worked", "kit": ""}
+        kit = {"of": "kit", "family": "worked", "kit": "", "reach": [0.7, 0.7]}
         course = side_pieces.cover_of(face(), "a", "course:hedgerow", "natural", {}, set())
-        for wall, cover in (("course:drystone_wall", kit), ("kit", course), ("course:drystone_wall", course), ("kit", {"of": "slab"}), ("kit", None)):
+        for wall, cover in (("course:drystone_wall", kit), ("kit", course), ("course:drystone_wall", course), ("kit", {"of": "slab"}), ("kit", None),
+                            ("kit", dict(kit, reach=0.7)), ("kit", dict(kit, reach=[0.7, -0.1]))):
             doc, key = self.doc()
             with self.assertRaises(ValueError, msg="%s %s" % (wall, cover)):
                 way_records.set_walls(doc, {key: {"faces": {"a": {"wall": wall, "depth": 0.6, "cover": cover}}, "hinge": "a"}})
@@ -71,7 +87,7 @@ class SetWallsWritesTheCover(unittest.TestCase):
     def test_a_face_not_covered_takes_no_cover(self):
         doc, key = self.doc()
         with self.assertRaises(ValueError):
-            way_records.set_walls(doc, {key: {"faces": {"b": {"wall": "kit", "depth": 0.6, "cover": {"of": "kit", "family": "worked", "kit": ""}}},
+            way_records.set_walls(doc, {key: {"faces": {"b": {"wall": "kit", "depth": 0.6, "cover": {"of": "kit", "family": "worked", "kit": "", "reach": [0.7, 0.7]}}},
                                               "hinge": "a"}})
 
 

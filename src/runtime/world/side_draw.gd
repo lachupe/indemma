@@ -669,12 +669,9 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 			var fit: Vector2 = layer["fit"]
 			var across: float = float(one["w"]) * fit.x
 			var high: float = float(one["h"]) * fit.y
-			var deep: float = float(THIN.get(mesh_name, 0.0)) * fit.x
 			if not low_tone(drawn).is_empty():
 				high = minf(across, high)
-			elif DEEPER.has(mesh_name):
-				deep = across * float(DEEPER[mesh_name])
-			basis = Basis(Vector3.UP, float(one["yaw"])) * Basis.from_scale(Vector3(across, high, deep if deep > 0.0 else across))
+			basis = Basis(Vector3.UP, float(one["yaw"])) * Basis.from_scale(Vector3(across, high, deep_of(mesh_name, drawn, across, fit.x)))
 			if bool(file["modelled"]):
 				local.y -= float(layer["foot"]) * high
 			elif mesh_name in UNDERGROWTH:
@@ -1012,6 +1009,12 @@ static func models_of(mesh_name: String) -> Array:
 		if pair.get_slice("=", 0) == mesh_name:
 			return [pair.get_slice("=", 1)]
 	return MODEL_OF.get(mesh_name, [])
+
+static func deep_of(mesh_name: String, drawn: String, across: float, fit_x: float) -> float:
+	var deep: float = float(THIN.get(mesh_name, 0.0)) * fit_x
+	if low_tone(drawn).is_empty() and DEEPER.has(mesh_name):
+		deep = across * float(DEEPER[mesh_name])
+	return deep if deep > 0.0 else across
 
 static func low_tone(drawn: String) -> Array:
 	var looks: Dictionary = LOW_LOOK.get(base_of(drawn), {})

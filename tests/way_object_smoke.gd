@@ -68,7 +68,7 @@ func run() -> void:
 							var box: AABB = bounds(way)
 							check(box.position.x <= -size.x * 0.5 + 0.01 and box.end.x >= size.x * 0.5 - 0.01 and box.position.y <= 0.01
 									and box.end.y >= size.y - 0.01, "%s: the cover fills the window (%s)" % [said, box])
-							check(in_own_half(box, doorway_half(face["cover"])), "%s: the cover lies in its own face's half of the doorway piece, in neither room (%s)" % [said, box])
+							check(in_own_half(box, float(face["cover"]["reach"][0])), "%s: the cover lies in its own face's half of the doorway piece, in neither room (%s)" % [said, box])
 							check(within_window(box, size), "%s: the kit cover lies within the doorway's opening, over no jamb or lintel (%s)" % [said, box])
 					elif str(row["leaf"]["kind"]) == "none":
 						check(have == Vector2i.ZERO, "%s: no leaf, nothing" % said)
@@ -142,6 +142,7 @@ func run() -> void:
 	check_covers()
 	check_kit_fronts()
 	check_both_secret()
+	check_course_halves()
 	check_no_board(rows)
 	check_looks()
 	check_creation_orders(rows["3:north|4:south"])
@@ -379,10 +380,50 @@ func check_both_secret() -> void:
 			way.draw_state(false, false)
 			check(way.shown == WayObject.COVER and not WayFixture.pieces(way, WayObject.COVER_NODE).is_empty(), "both faces secret (%s), face %s: its cover" % [leaf, f])
 			boxes.append(bounds(way))
-		var half: float = doorway_half(row["faces"]["a"]["cover"])
+		var half: float = float(row["faces"]["a"]["cover"]["reach"][0])
 		check(in_own_half(boxes[0], half) and in_own_half(boxes[1], half), "both faces secret (%s): each cover stays in its own half, in neither room: %s" % [leaf, boxes])
 		check(boxes[0].end.z <= -boxes[1].end.z + 0.001, "both faces secret (%s): the two covers meet back to back on the side line, never overlapping: a %s, b %s"
 				% [leaf, boxes[0], boxes[1]])
+	holder.free()
+
+func course_half(cover: Dictionary) -> float:
+	var mesh_name: String = str(cover["mesh"])
+	var mesh: Mesh = SideDraw.piece_mesh(mesh_name)
+	if mesh == null:
+		return 0.0
+	var fit: Vector2 = SideDraw.fit_of(SideDraw.base_of(mesh_name), mesh)
+	var wide: float = float(cover["piece"])
+	return mesh.get_aabb().size.z * SideDraw.deep_of(SideDraw.base_of(mesh_name), mesh_name, wide * fit.x, fit.x) * 0.5
+
+func check_course_halves() -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var said: PackedStringArray = []
+	for cover: Dictionary in [{"of": "course", "kind": "drystone_wall", "mesh": "block", "piece": 0.6, "colour": "9a9486"},
+			{"of": "course", "kind": "hedgerow", "mesh": "thicket", "piece": 1.8, "colour": "3f6232"}]:
+		var half: float = course_half(cover)
+		check(half > 0.0, "the %s course's own piece is there to continue it" % cover["kind"])
+		for both: bool in [false, true]:
+			var row: Dictionary = covered_row(cover, [1.74, 1.79])
+			if both:
+				row["faces"]["b"]["cover"] = cover
+				row["faces"]["b"]["covered"] = true
+				row["faces"]["b"]["secret"] = true
+				row["faces"]["b"]["wall"] = row["faces"]["a"]["wall"]
+				row["faces"]["b"]["flanks"] = [1.74, 1.79]
+			var boxes: Array[AABB] = []
+			for f: String in (["a", "b"] if both else ["a"]):
+				var way: WayObject = WayObject.make(row, f)
+				holder.add_child(way)
+				way.draw_state(false, false)
+				boxes.append(bounds(way))
+				check(way.shown == WayObject.COVER and in_own_half(boxes[-1], half),
+						"a %s cover of face %s (both %s) lies in its own half of the course (%.2f deep), in neither room: %s" % [cover["kind"], f, both, half, boxes[-1]])
+			said.append("%s%s z %.2f..%.2f" % [cover["kind"], " both" if both else "", boxes[0].position.z, boxes[0].end.z])
+			if both:
+				check(boxes[0].end.z <= -boxes[1].end.z + 0.02 and absf(boxes[0].position.z + half) < 0.05 and absf(boxes[1].position.z + half) < 0.05,
+						"both faces of a %s covered: the two halves meet on the side line and make the course's full depth: %s" % [cover["kind"], boxes])
+	print("course cover depths: ", ", ".join(said))
 	holder.free()
 
 func plain_boxes(node: Node) -> Array[String]:
@@ -412,8 +453,8 @@ func check_covers() -> void:
 	var box: AABB = bounds(way)
 	check(way.shown == WayObject.COVER and pieces.size() >= 5 and pieces.all(func(p: MeshInstance3D) -> bool: return str(p.name).begins_with("CoverPiece")),
 			"a dry-stone course is continued by its own blocks across the window: %d pieces" % pieces.size())
-	check(absf(box.size.x - 2.95) < 0.05 and absf(box.end.y - 1.79) < 0.02 and box.position.y > -0.01 and box.position.z >= -0.01,
-			"the course's blocks span the window, as tall as the course beside it, in the wall: %s" % box)
+	check(absf(box.size.x - 2.95) < 0.05 and absf(box.end.y - 1.79) < 0.02 and box.position.y > -0.01 and in_own_half(box, course_half(drystone["faces"]["a"]["cover"])),
+			"the course's blocks span the window, as tall as the course beside it, in its own face's half of the course: %s" % box)
 	way.draw_state(false, true)
 	check(way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null, "found: the door its words name, no cover")
 	var shell: WayObject = WayObject.make(covered_row({"of": "shell"}), "a")
@@ -421,7 +462,7 @@ func check_covers() -> void:
 	shell.draw_state(false, false)
 	check(shell.shown == WayObject.COVER and parts(shell) == Vector2i.ZERO, "in a cave shell the shell's own rock closes the way: nothing drawn over it")
 	for wide: Array in [[2.95, 1.4], [5.5, 4.6]]:
-		var row: Dictionary = covered_row({"of": "kit", "family": "worked", "kit": ""})
+		var row: Dictionary = covered_row({"of": "kit", "family": "worked", "kit": "", "reach": [0.7, 0.7]})
 		for f: String in ["a", "b"]:
 			row["faces"][f]["window"]["width"] = wide[0]
 			row["faces"][f]["window"]["height"] = wide[1]

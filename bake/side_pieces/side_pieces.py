@@ -1736,7 +1736,7 @@ def flanks_of(keys, owners, recs, home):
     return None, False
 
 
-def cover_of(face, f, wall, family, rec, shell_rooms):
+def cover_of(face, f, wall, family, rec, shell_rooms, key=""):
     if not face.get("covered"):
         return None
     if str(face.get("room", "")) in shell_rooms:
@@ -1744,7 +1744,9 @@ def cover_of(face, f, wall, family, rec, shell_rooms):
     if wall == "kit":
         faces = rec.get("faces") or {}
         kit = str((faces.get(f) or {}).get("kit") or next((str(x.get("kit")) for x in faces.values() if isinstance(x, dict) and x.get("kit")), ""))
-        return {"of": "kit", "family": family or "worked", "kit": kit}
+        reach = sk.reach_of(rec, key, f) if rec.get("doorway") else None
+        return {"of": "kit", "family": family or "worked", "kit": kit,
+                "reach": reach if reach is not None else [round(way_records.depth_of(wall, family) / 2.0, 3)] * 2}
     spec = SPEC.get(wall.split(":", 1)[1]) if wall.startswith("course:") else None
     if spec:
         return {"of": "course", "kind": wall.split(":", 1)[1], "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6]}
@@ -1823,7 +1825,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                 if own[hinge] and not any(over.get(k) for k in (key, own[hinge])) and ("blocker" in rec or "enclosure" in rec or sb.body_of(rec)) and not rec.get("same_as"):
                     unlaid.append((own[hinge], "seat unlaid"))
         answers[key] = {"faces": {f: {"wall": walls[f], "depth": way_records.depth_of(walls[f], fams[f]),
-                                      "cover": cover_of(faces[f], f, walls[f], fams[f], recs.get(own[f] or "") or {}, shell_rooms)} for f in faces},
+                                      "cover": cover_of(faces[f], f, walls[f], fams[f], recs.get(own[f] or "") or {}, shell_rooms, own[f] or "")} for f in faces},
                         "hinge": hinge}
         if leaf_row(row):
             for f, face in faces.items():

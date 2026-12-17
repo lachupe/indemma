@@ -343,7 +343,7 @@ WALLS = ("kit", "land", "none")
 DEPTHS = {"worked": 0.6, "natural": 1.2}
 HINGES = ("a", "b")
 CUT_SHAPES = ("square", "open")
-COVERS = {"shell": (), "leaf": (), "kit": ("family", "kit"), "course": ("kind", "mesh", "piece", "colour")}
+COVERS = {"shell": (), "leaf": (), "kit": ("family", "kit", "reach"), "course": ("kind", "mesh", "piece", "colour")}
 MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
 YARD_COURSES = YARD_KINDS
 YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
@@ -367,6 +367,9 @@ def cover_ok(cover, wall):
     if cover is None:
         return True
     if not (isinstance(cover, dict) and cover.get("of") in COVERS and all(field in cover for field in COVERS[cover["of"]])):
+        return False
+    reach = cover.get("reach", [0.0, 0.0])
+    if not (isinstance(reach, list) and len(reach) == 2 and all(isinstance(x, (int, float)) and x >= 0.0 for x in reach)):
         return False
     return {"kit": wall == "kit", "course": wall == "course:%s" % cover.get("kind")}.get(cover["of"], True)
 

@@ -39,7 +39,7 @@ static func row_between(room_id: String, side: int, other: String, leaf: Diction
 		height: float = 2.4, depth: float = 0.6, both: bool = false) -> Dictionary:
 	var out: Vector3 = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK][side]
 	var back: int = (side + 2) % 4
-	var cover: Variant = {"of": "kit", "family": "worked", "kit": ""} if secret else null
+	var cover: Variant = {"of": "kit", "family": "worked", "kit": "", "reach": [0.7, 0.7]} if secret else null
 	var plain: Dictionary = {"kind": "plank", "material": "timber", "file": "", "hinge": "a", "pivot": "left", "size": [width, height]}
 	plain.merge(leaf, true)
 	return {"key": "%s:%s|%s:%s" % [room_id, Grid.SIDES[side], other, Grid.SIDES[back]], "kind": "door", "states": ["open", "closed"],

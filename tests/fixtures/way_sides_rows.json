@@ -86,7 +86,8 @@
      "cover": {
       "of": "kit",
       "family": "worked",
-      "kit": ""
+      "kit": "",
+      "reach": [0.7, 0.7]
      },
      "window": {
       "at": [
@@ -377,7 +378,8 @@
      "cover": {
       "of": "kit",
       "family": "worked",
-      "kit": "dwarven"
+      "kit": "dwarven",
+      "reach": [0.7, 0.7]
      },
      "dir": "north",
      "exit": true,
@@ -400,7 +402,8 @@
      "cover": {
       "of": "kit",
       "family": "worked",
-      "kit": "dwarven"
+      "kit": "dwarven",
+      "reach": [0.7, 0.7]
      },
      "dir": "south",
      "exit": true,
@@ -523,7 +526,8 @@
      "cover": {
       "of": "kit",
       "family": "worked",
-      "kit": ""
+      "kit": "",
+      "reach": [0.7, 0.7]
      },
      "dir": "east",
      "exit": true,

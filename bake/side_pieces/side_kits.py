@@ -842,6 +842,19 @@ def chosen_face(rec):
     return "a"
 
 
+def reach_of(rec, key, f):
+    name = door_mesh(rec, key)
+    if not name:
+        return None
+    file = name[4:].partition(":")[0]
+    scale = float(table([name])["meshes"][name]["depth"])
+    if file.startswith(LOOK):
+        return [round(LOOK_WALL_DEPTH / 2.0 * scale, 3)] * 2
+    lo, hi = box(file)
+    sides = [max(0.0, -lo[2]) * scale, max(0.0, hi[2]) * scale]
+    return [round(x, 3) for x in (sides if chosen_face(rec) == f else sides[::-1])]
+
+
 def door_mesh(rec, key):
     """The mesh name of the piece in the way through kit edge `rec`, "" for a bare gap or a secret: the doorway's file (KitFace.doorway(), its file
     KitFace.way_piece()'s), a look's doorway too, whose face's look way_piece() chose (r8a: this chose the face again, cave and building first,
