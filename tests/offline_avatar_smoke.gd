@@ -1,11 +1,5 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
-
-# The HUD's player frame shows the catalogue picture of the profile's chosen avatar when a stored profile is played
-# offline (the user, 2026-10-17: only the race silhouette showed, also offline). The world scene with no map, a link
-# that is never open, a profile store in memory.
-#
-#   ./run.sh --headless --script tests/offline_avatar_smoke.gd
 
 const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
 const Catalogue = preload("res://src/runtime/profile/avatar_catalogue.gd")
@@ -48,11 +42,9 @@ func run() -> void:
 	check(portrait._image.visible and portrait._image.texture != null and portrait._image.size.x > 0.0,
 		"the catalogue picture is shown (visible %s, size %s)" % [portrait._image.visible, portrait._image.size])
 	check(portrait.texture == portrait.catalogue.texture(str(pick["id"])), "the frame's texture is the catalogue's picture, not the race silhouette")
-	# Re-applying the appearance (a profile edit, a rebody) keeps the picture.
 	app.profiles_controller.apply_appearance(false)
 	await settle()
 	check(portrait.avatar_id == str(pick["id"]) and portrait._image.visible, "apply_appearance keeps the picture")
-	# The whole way a player takes: a profile without a picture, Edit, a click on a picture, Save.
 	var plain: Dictionary = app.profiles.create({"name": "Plain", "side": "free", "race": "dwarf", "subrace": "firebeard", "sex": "male", "class": "warrior"})
 	app.profiles_controller.apply_profile(plain)
 	await settle()

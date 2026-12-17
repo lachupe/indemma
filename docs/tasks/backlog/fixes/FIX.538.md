@@ -58,3 +58,14 @@ Implemented: nothing yet.
 Validation: none.
 Next action: count the plinths (tools/entrance_seating.gd) and list which piece kinds carry them.
 Blockers / unverified: none.
+
+## State (2026-12-17, old-bugs batch 8)
+
+- Done on main (B3 step 2c, 385efa436f): a way-in entrance model (PortalIcon.build_entrance(), ENTRANCE_META) never gets a
+  foot of rock. ModelFooting.seat() skips add_foot() for it, add_foot() asserts this, and tests/test_entrance_no_foot.py
+  forbids add_foot() outside model_footing.gd.
+- Left: ModelFooting.add_foot() still runs for every other way-in piece the bake did not stand. These are the house, hut,
+  tower, door and waymark builders (the end of seat()), cave knobs (knob_on_land()), and LocalSpaceRoot.build_foot() for
+  seated `stands: room` records. Deleting them first needs a bake row for every such piece (a stage beside
+  bake/planes/building_fronts.py for the small pieces, written to mouth_seats.json). That is a design across the bake and
+  the game, plus a bake. The ticket stays open; its acceptance is unchanged.

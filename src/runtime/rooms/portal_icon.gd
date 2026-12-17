@@ -449,7 +449,12 @@ func build_house(across: float, deep: float, look: Dictionary) -> void:
 	add_door(Vector3(0.0, 0.0, -depth * 0.5 - 0.02), tint)
 
 func build_door(across: float, deep: float, look: Dictionary) -> void:
-	var z: float = -deep * 0.5 + DoorwayOpenings.clear("dungeonkit/gate").z
+	var front: float = 0.0
+	for segment: Dictionary in CaveKit.segments(true, "gate"):
+		var shape: Mesh = CaveKit.mesh(str(segment["piece"]), "worked")
+		if shape != null:
+			front = maxf(front, -shape.get_aabb().position.z)
+	var z: float = -deep * 0.5 + front
 	for segment: Dictionary in CaveKit.segments(true, "gate"):
 		var piece: String = str(segment["piece"])
 		var mesh: Mesh = CaveKit.mesh(piece, "worked")

@@ -94,6 +94,7 @@ def unstaged(row, cut=None, shells=(), free=None):
     out.get("by", {}).pop("frame", None)
     for face in (out.get("faces") or {}).values():
         face.pop("wall", None)
+        face.pop("cover", None)
         face.pop("flanks", None)
         face.pop("model", None)         # FIX.934: the model a "model:" face stands in (set_walls())
         for field in ("depth",) + (("width", "height") if cut else ()):

@@ -343,3 +343,20 @@ doors_smoke's two panel checks (check_wording, the [url] wrap) are red on main a
 Request f9346ea3 (the leaf stands in front of the doorway) is not done: the kit looks hang the leaf at the room face of the opening's
 depth (hang_kit_leaf: hinge at -opening.depth/2 from the window's `at`), and Kizdin 1 N's row has window depth 0.6 but opening depth 1.4;
 which of the two the gate frame stands on is still to measure.
+
+### 2026-12-17: the leaf stands in its doorway's throat, not in front of it (branch fix/794-leaf-in-doorway-1217)
+
+Cause of request f9346ea3 (Kizdin Crafts 1 north, "the doors are not in the doorway, but standing a bit outside of it"): every leaf
+hangs at ±depth/2 of its opening (WayLid.hang_kit_leaf/hang_own_leaf, WayLooks.build_box_doorway, DoorArch, PortalIcon), and
+`tools/doorway_openings.py` measured that depth as the doorway piece's whole bounds. The dwarven gate is 1.4 deep, but its jambs hold the
+1.5 clear width only over 0.9 of it; the outer 0.25 of each face is a carved splay 2.1-2.6 wide, and the leaf stood there.
+Now the one measurer takes `depth` as the throat: rays cast across the opening's lower half at each depth slice, the slices no wider
+than the width (+0.1), symmetric about the side line the piece is laid on, to the nearer end. Changed: dwarven gate 1.4 -> 0.9, dwarven
+defiled 2.1 -> 0.8, dwarven ruined 2.69 -> 0.8, elven 1.4 -> 1.2, elven ruined 1.15 -> 0.75, cave and dungeon gate 1.4 -> 1.1, cave rock
+gate 2.45 -> 1.85, Mannish ruin doorway 1.4 -> 0.8, Numenorean 1.4 -> 1.1, Mannish and timber 1.4 -> 1.3, rough 0.68 -> 0.62.
+The troll doorway's model lies wholly behind its side line (z -2.76..0, its brief says 1.4 deep), so no leaf can be seated in it: it keeps
+its whole depth and is filed as FIX.1218 (tests/test_door_fit.py UNSEATED, may only shrink).
+Rule test: tests/test_door_fit.py Table.test_a_leaf_at_the_opening_face_stands_between_its_jambs (every doorway piece, both faces).
+NEEDS BAKE: the way rows' leaf.opening is copied from the table by the edge step (KitFace.doorway()). Left of this ticket's next slice:
+(b) one door state from both rooms (MAPEDIT.1412, 1413), (c) the leaf-in-opening census on every leaf way; MAPEDIT.1244 (a house model's
+own door) and FIX.1020 (a leaf into the lid) are other causes.

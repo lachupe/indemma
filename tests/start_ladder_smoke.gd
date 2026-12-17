@@ -193,6 +193,7 @@ func check_rows_written() -> void:
 	StartLadder.settle("auto", seen(), path, record)
 	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path)) == "minimum" and RendererChoice.configured_in(path).is_empty(),
 		"a death in the first minute writes the Minimum rows, the renderer untouched")
+	check(GraphicsSettings.warm_up_in(path) == "off", "the Minimum rung also writes the warm-up off")
 	leave_death(StartLadder.FIRST_MINUTE, StartLadder.settings_in(path, "forward_plus"))
 	var third: Dictionary = StartLadder.settle("auto", seen(), path, record)
 	check(third["choice"] == "mobile" and RendererChoice.configured_in(path) == "mobile"
