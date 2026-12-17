@@ -68,6 +68,13 @@ static func material(role: String, kind: String, clean: bool) -> Material:
 
 
 static func shape(kind: String, size: Vector3, apex: float) -> Mesh:
+	if kind == "cylinder" or kind == "frustum":
+		var round := CylinderMesh.new()
+		round.height = size.y
+		round.bottom_radius = size.x / 2.0
+		round.top_radius = size.x / 2.0 * (apex if kind == "frustum" else 1.0)
+		round.radial_segments = 16
+		return round
 	if kind == "prism":
 		var prism := PrismMesh.new()
 		prism.size = size

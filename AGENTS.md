@@ -22,8 +22,14 @@ rules only. Procedures are skills, commands are the manual, and task state lives
 4. For new work use [indemma-refine](.claude/skills/indemma-refine/SKILL.md) before implementation.
    Every new ticket needs [indemma-review](.claude/skills/indemma-review/SKILL.md) by a fresh agent before completion.
    Check `tools/status.py capacity` before assigning a reviewer. Related tickets may share one review run.
-5. Read the matching procedure in `.claude/skills/<name>/SKILL.md` (linked as `.agents/skills/<name>`).
-   [Roles](docs/agent-workflow.md), [commands](docs/manual/README.md) and [terms](CONTEXT.md) are on demand.
+5. Skills are procedures loaded only when the job needs one (ADR 0412). Groups: **session and board** (start, context,
+   board, reports, goals, cleanup); **tickets and review** (records, refine, review, priorities, intake, verify,
+   acceptance); **branches, landing and release** (gate and hand-over, batch and bake, store, profiling, release);
+   **map and places** (map edits, map intake, curating, looks, placing models); **models and assets** (requests,
+   making, fixing, rigging, catalogues, Blender); **play and pictures** (live play, picture machine, players' finds);
+   **research**. Find the skill in [the skill index](docs/agents/skills.md), then read its `.claude/skills/<name>/SKILL.md`
+   (Codex: `.agents/skills/<name>`). [Roles](docs/agent-workflow.md), [commands](docs/manual/README.md) and
+   [terms](CONTEXT.md) are on demand.
    Use fff when available for this checkout, naming the folder, otherwise search explicit paths.
 
 ## Principles
@@ -52,6 +58,8 @@ rules only. Procedures are skills, commands are the manual, and task state lives
    at once only what breaks main. Reason: every task exploded in tokens, time and workers.
 4. **Keep a job one problem long.** A worker whose job outgrows its brief commits WIP plus a short state note and a fresh
    one continues. Reason: each step re-reads the whole context, so cost grows with the square of the job.
+   Start a worker as one of the agent types in `.claude/agents/` (fixer, reviewer, reader, map-editor) with
+   `tools/context_pack.py TYPE ID` as its prompt: it starts without this file and holds the worker card (ADR 0412).
 5. **Stop on any conflict a script did not resolve.** After a merge, if any path other than generated task views conflicts,
    stop and resolve by hand before adding anything; never chain `git add` or `git commit -a` after a merge, and check
    `git diff --name-only --diff-filter=U` is empty first. Reason: conflict markers were committed three times.
