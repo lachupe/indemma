@@ -151,7 +151,7 @@ so a house can serve as an instance entrance, a miniature or a placeholder.
 
 A way whose words name a ladder, a rope or a climb is always drawn as that climbed kind: against its support ([0228](../adr/0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md)), else standing free, never turned into stairs, a slope, a hole or a trapdoor ([0408](../adr/0408-a-ladder-named-in-the-words-is-always-drawn-as-a-ladder.md), the user 2026-12-17, FIX.1207).
 
-ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layered-places-follow-exits.md), [0023](../adr/0023-prefer-instance-over-miniature.md), [0044](../adr/0044-underground-places-are-instances.md), [0046](../adr/0046-instances-are-first-class.md), [0043](../adr/0043-cave-mouth-faces-its-exit.md), [0083](../adr/0083-cave-hints-become-shape.md), [0086](../adr/0086-shire-houses-follow-shire-culture.md), [0081](../adr/0081-deathtrap-hard-override.md).
+ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layered-places-follow-exits.md), [0023](../adr/0023-prefer-instance-over-miniature.md), [0044](../adr/0044-underground-places-are-instances.md), [0406](../adr/0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md), [0046](../adr/0046-instances-are-first-class.md), [0043](../adr/0043-cave-mouth-faces-its-exit.md), [0083](../adr/0083-cave-hints-become-shape.md), [0086](../adr/0086-shire-houses-follow-shire-culture.md), [0081](../adr/0081-deathtrap-hard-override.md).
 
 - **Direction first.** Check an exit's declared direction before other hints. An up
   exit normally goes up, and a down exit down. Description-backed outdoor or mine
@@ -164,7 +164,10 @@ ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layere
 - Prefer an Instance; a Miniature only where two or three rooms must fit into one
   cell (the user, 2026-10-21: an estimate, overridden by hand where it looks wrong).
   Small places whose rooms fit at full size are drawn in place.
-  Visible miniature doors are walked through. A portal/instance is a distinct
+  Visible miniature doors are walked through.
+- A space squeezed below full fit with exits up or down, or over storeys, is an instance; a space inside an instance stays
+  in it (one instance stays one instance; storey rendering is the fix there); full-size miniatures stay as they are until
+  the user decides them place by place (the user, 2026-12-16, [0406](../adr/0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md)). A portal/instance is a distinct
   presentation choice, with an appropriate entrance, model and surroundings.
 - A side-entered miniature is walked in the parent world since R3; older prose
   describing entry into its separate inside is superseded. Authoring coordinates

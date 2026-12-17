@@ -825,7 +825,7 @@
    "guards": [
     "bake/verification/checks.py"
    ],
-   "drawn_check": "bake/verification/checks.py deck_end_faults(): every recorded pair read back against the floors the bake wrote last (count_bands deck_ends); tests/test_statement_intent.py DeckEnds (the rule on made-up rooms)",
+   "drawn_check": "bake/verification/checks.py deck_end_faults(): every recorded pair read back against the floors the bake wrote last with the rule's own measure settle.deck_end_gap() (count_bands deck_ends); tests/test_statement_intent.py DeckEnds (the rule on made-up rooms)",
    "ticket": "FIX.798 step 5",
    "state": "open"
   },
@@ -2571,6 +2571,44 @@
    ],
    "drawn_check": "tests/big_places_smoke.gd: the legends' homes of Rivendell laid out by the game's layout are recorded legendhome under their parent, each a door in its anchor's side",
    "ticket": "FEAT.599",
+   "state": "settled"
+  },
+  {
+   "id": "space.auto_display",
+   "sees": "how a space no hand states a display for is shown (ADRs 0023, 0044, 0406): a space fitting at full size is drawn in place at full size, unchanged; a space squeezed below full fit that is entered up or down, or laid over more than one storey, is an instance, never a miniature, unless it stands inside an instance at any depth, a portal or a legend's home (one instance stays one instance); a miniature only where a level space of one storey, or a space inside an instance, must squeeze (at least the floor); a hand's display, footprint or scale wins",
+   "stage": "shared layout",
+   "owner": "bake/layout_py/layout_placement.py:auto_display",
+   "record": "",
+   "readers": [
+    "bake/layout_py/storeys.py:place_vertical",
+    "bake/layout_py/layout_placement.py:place"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/found_gd/layout/layout_placement.gd:auto_display",
+     "of": "bake/layout_py/layout_placement.py:auto_display",
+     "parity": "tests/auto_display_smoke.gd"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "\\[\\s*\"display\"\\s*\\]\\s*=\\s*\"miniature\"\\s+if\\b",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.380 (a display chosen inline from a floor: Storeys.place_vertical and LayoutPlacement.place)"
+    },
+    {
+     "pattern": ">=\\s*[\\w.()]*inside_floor",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.380 (the small building's own floor test)"
+    }
+   ],
+   "guards": [
+    "tests/test_auto_display.py"
+   ],
+   "drawn_check": "tests/test_auto_display.py LaidDisplays: the layout the bake lays over the map seed has no auto space entered up or down, or over storeys, squeezed below full fit into a miniature outside an instance, no space inside an instance made one of its own by storeys, and no hand footprint or scale overruled",
+   "ticket": "FIX.380",
    "state": "settled"
   },
   {
@@ -10985,6 +11023,24 @@
    "drawn_check": "tests/place_floor_smoke.gd (builds the made-up instance rooms and reads the terrain type their floor is drawn as)",
    "ticket": "MAPEDIT.1436",
    "state": "open"
+  },
+  {
+   "id": "room.floor_words",
+   "sees": "which floor a room's words, or its building's, state (planks, flagstones, carpet ...): the room's own words first, else the nearest stated built floor of its building (rooms joined through exits that have walls, one named area, within BUILDING_STEPS, never into or out of caves, a place reading's own words win), written with how `building` and evidence naming the source room; the area and the terrain decide the rest (bake/rooms/room_floors.py:decide)",
+   "stage": "1 readings overlay",
+   "owner": "tools/readings_materials.py:plan",
+   "record": "data/overlays/readings_materials.json rooms.*.materials.floor (how.floor)",
+   "readers": [
+    "bake/rooms/room_floors.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_readings_materials.py"
+   ],
+   "drawn_check": "tests/test_readings_materials.py test_building_floor_fill (a made-up building: the silent rooms take its stated planks, a room stating flagstones keeps them, a room of another area and a cave take nothing)",
+   "ticket": "FIX.1197",
+   "state": "settled"
   },
   {
    "id": "floor.culture_look",
