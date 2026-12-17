@@ -1,7 +1,7 @@
 ---
 id: "FIX.550"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bake/pits"
 renamed_from: []
@@ -54,3 +54,15 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: bake/verify.py verify_pits on main's bake near (448.5, -41.25); the olive patch above 8604. 1115 is the trivial-1115 branch date, not a room.
 
 Pictures:
+
+## Closed (2026-12-17)
+
+Old-bugs batch 8. Verdict: already fixed; the hollow no longer forms.
+
+- `python3 -m bake.land.pits data/world` on main's baked world (main 7f49e8f56a): 23 hollows among the rooms and 11 ringed
+  stands, 0 unsaid, 34 justified by the words. With `--all` no hollow or ring lies within 10 units of (448.5, -41.25);
+  8604's plate stands at c [448, -42]. The nearest rows are justified: (461.5, -61.5) by 8309's words, (465.0, -63.9) the
+  canyon of 8415.
+- trivial-1115's edits are on main: MAPEDIT.230, 390, 393, 527 and 557 are done. MAPEDIT.255 is still open as its own ticket.
+- The release bake's verify (bake/verify.py verify_pits) fails on any unsaid hollow, so each landing since then has held this.
+- The verifier's "olive patch above 8604" is a look question, not this pit.
