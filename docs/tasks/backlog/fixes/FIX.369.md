@@ -1,7 +1,7 @@
 ---
 id: "FIX.369"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -75,3 +75,16 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: 104303 water end to the north-east: does the river run on as water past the room's side, or end in a cut against the land paint; check other river ends (River Lhun, Brandywine) for a bank wall.
 
 Pictures:
+
+## Closed (2026-12-17)
+
+Done on main as the user decided it on 2026-11-04 ("Yes, with courses"). The rule is built at its one decider:
+bake/water/water_verdict.py closed_sides() asks bake/water/water_ends.py open_river_end() for every side, so a side a hand
+course (rivers_hand.json) leaves through, under the open sky with no room across, is no closed side (no bank, no face), and a
+closed side beside such an end is joined to it (no taper, `open`); R6 is measured on the same answer. Underground, enclosed
+and natural water and the sea keep the closed rule. Rule tests: tests/test_water_verdict.py
+test_an_open_river_end_is_no_closed_side and test_the_bank_beside_an_open_river_end_is_measured_without_the_corner_it_joins.
+The pilot (FEAT.197, the Brandywine at 2590) was accepted by the user ("Looks good").
+What is left is not this rule: the courses for the other rivers are FEAT.197's steps 1-4 (without a course an end stays
+closed, by the user's decision). The 2026-12-01 verifier's hard water edge at 104303 is the River Lhun's sea reach, which
+the pilot found needs no course (the ME-GIS Lune starts within one cell); its wall is the sea apron's, MAPEDIT.212's.
