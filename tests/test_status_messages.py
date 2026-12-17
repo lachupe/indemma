@@ -86,10 +86,40 @@ class Read(unittest.TestCase):
         events = [message("a", "topic", 5), ack(["a"], "s-other", machine="two")]
         self.assertEqual(status_messages.unread(events, TOOLS, NOW), [])
 
+    def test_a_message_pinned_to_a_session_is_read_only_by_that_sessions_ack(self):
+        events = [message("a", "s-tools", 5, session_to=True), ack(["a"], "s-other", machine="two")]
+        self.assertEqual([m["id"] for m in status_messages.unread(events, TOOLS, NOW)], ["a"])
+        events.append(ack(["a"], "s-tools"))
+        self.assertEqual(status_messages.unread(events, TOOLS, NOW), [])
+
     def test_a_message_to_everyone_is_read_per_session(self):
         events = [message("a", "all", 5), ack(["a"], "s-other", machine="two")]
         self.assertEqual([m["id"] for m in status_messages.unread(events, TOOLS, NOW)], ["a"])
         self.assertEqual(status_messages.unread(events, OTHER, NOW), [])
+
+
+class Address(unittest.TestCase):
+    def machines(self, *sessions):
+        return [{"machine": "one", "sessions": [{"id": ident, "name": name} for ident, name in sessions]}]
+
+    def test_a_name_one_live_session_holds_is_pinned_to_its_id(self):
+        self.assertEqual(status_messages.address("Tools", [], self.machines(("s-tools", "Tools")), NOW), "s-tools")
+
+    def test_a_name_two_live_sessions_hold_is_refused(self):
+        with self.assertRaises(ValueError) as said:
+            status_messages.address("mume-bf", [], self.machines(("s-a", "mume-bf"), ("s-b", "mume-bf")), NOW)
+        self.assertIn("s-a", str(said.exception))
+        self.assertIn("s-b", str(said.exception))
+
+    def test_roles_machines_and_everyone_stay_group_addresses(self):
+        events = [{"at": ago(5), "machine": "one", "kind": "hello", "session": "s-c", "name": "Coordinator", "role": "coordinator"}]
+        machines = self.machines(("s-c", "Coordinator"))
+        for to in ("coordinator", "one", "all"):
+            self.assertEqual(status_messages.address(to, events, machines, NOW), to)
+
+    def test_an_unknown_name_is_not_found(self):
+        with self.assertRaises(LookupError):
+            status_messages.address("nobody", [], self.machines(), NOW)
 
 
 class Unanswered(unittest.TestCase):
@@ -182,10 +212,25 @@ class Commands(unittest.TestCase):
         told = self.run_as("s-other", "notes", "board").stdout
         self.assertIn("Tools: slice 2 handed over; next the page", told)
 
+    def test_a_session_cannot_broadcast_without_alert_and_a_broadcast_is_shown_once(self):
+        refused = self.run_as("s-tools", "say", "--to=all", "landed X")
+        self.assertEqual(refused.returncode, 2)
+        self.assertIn("note --topic", refused.stderr)
+        self.assertEqual(self.run_as("s-tools", "say", "--to=all", "--alert", "main is red").returncode, 0)
+        self.assertIn("main is red", self.run_as("s-other", "beat").stdout)
+        self.assertNotIn("main is red", self.run_as("s-other", "beat").stdout)
+
+    def test_a_message_to_a_name_is_pinned_and_another_ack_leaves_it_unread(self):
+        said = self.run_as("s-tools", "say", "--to=Sounds", "for you")
+        self.assertIn("(s-other)", said.stdout)
+        ident = said.stdout.split()[2]
+        self.run_as("s-tools", "ack", ident)
+        self.assertIn("for you", self.run_as("s-other", "inbox").stdout)
+
     def test_the_hook_prints_the_unread_messages_and_only_the_waiter_line_when_there_are_none(self):
         alone = status_wake.WAITER_LINE + "\n"
         self.assertEqual(self.run_as("s-other", "beat").stdout, alone)
-        self.run_as("s-tools", "say", "--to=all", "main is red")
+        self.run_as("s-tools", "say", "--to=all", "--alert", "main is red")
         self.assertIn("main is red", self.run_as("s-other", "beat").stdout)
         self.run_as("s-other", "ack", "--all")
         self.assertEqual(self.run_as("s-other", "beat").stdout, alone)
@@ -247,10 +292,11 @@ class Commands(unittest.TestCase):
     def test_replies_to_your_own_reports_and_questions_reach_the_original_audience(self):
         for author in ("s-tools", ""):
             for kind, target, audience in (("say", "--to=all", "all"), ("ask", "--to=all", "all"),
-                                           ("note", "--topic=board", "all"), ("say", "--to=Sounds", "Sounds")):
+                                           ("note", "--topic=board", "all"), ("say", "--to=Sounds", "s-other")):
                 with self.subTest(author=author, kind=kind, target=target):
                     subject = status_messages.ident()
-                    written = self.run_as(author, kind, target, subject)
+                    alert = ["--alert"] if target == "--to=all" else []
+                    written = self.run_as(author, kind, target, *alert, subject)
                     self.assertEqual(written.returncode, 0, written.stderr)
                     parent = next(e for e in status_store.read_events(self.store) if e["text"] == subject)
                     text = f"Follow-up for {subject}"
@@ -327,7 +373,7 @@ class Commands(unittest.TestCase):
         self.assertIn("Can you check this?", self.run_as("s-other", "inbox").stdout)
         self.assertEqual(self.run_as("s-other", "reply", "abc123", "Checked").returncode, 0)
         self.assertEqual(self.run_as("s-tools", "note", "--topic=release", "Build is waiting").returncode, 0)
-        self.assertEqual(self.run_as("s-other", "say", "--to=all", "--topic=release", "Build passed").returncode, 0)
+        self.assertEqual(self.run_as("s-other", "say", "--to=all", "--alert", "--topic=release", "Build passed").returncode, 0)
         printed = self.run_as("s-tools", "comms", "--no-fetch").stdout
         self.assertLess(printed.index("Can you check this?"), printed.index("Checked"))
         self.assertLess(printed.index("Build passed"), printed.index("Build is waiting"))

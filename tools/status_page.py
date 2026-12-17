@@ -1351,7 +1351,14 @@ def send(data: dict, write=status_store.append, unread: frozenset = frozenset(),
             return 400, "name a receiver: a session, a role, a machine or all"
         if data.get("request") is not None and (not isinstance(data["request"], (str, bool)) or data["request"] not in ("", "on", True, False)):
             return 400, "invalid request flag"
-        written = status_messages.post(to, text, topic, about, as_user=True, write=write, request=data.get("request") in ("on", True))
+        try:
+            send_to, label = status_messages.route(to)
+        except LookupError:
+            send_to, label = to, ""
+        except ValueError as error:
+            return 400, str(error)
+        written = status_messages.post(send_to, text, topic, about, as_user=True, write=write,
+                                       request=data.get("request") in ("on", True), named=label)
     return (200, f"sent {written['id']}") if written else (500, "the message could not be written")
 
 

@@ -1,6 +1,7 @@
 """Read the status store's messages, acknowledgements and reports as conversations."""
 import datetime
 import getpass
+import re
 import sys
 import uuid
 
@@ -41,13 +42,13 @@ def answers_to(who: dict) -> set[str]:
     return {name.casefold() for name in names if name}
 
 
-def held_names(events: list[dict], machines: list[dict], now: datetime.datetime, hours: float = HELD_HOURS) -> set[str]:
+def holders(events: list[dict], machines: list[dict], now: datetime.datetime, hours: float = HELD_HOURS) -> dict[str, set[str]]:
     first = now - datetime.timedelta(hours=hours)
     latest: dict[str, dict] = {}
     roles: dict[str, str] = {}
-    names = {EVERYONE, USER}
+    held: dict[str, set[str]] = {EVERYONE: set(), USER: set()}
     for event in events:
-        names.add(event.get("machine", "").casefold())
+        held.setdefault(event.get("machine", "").casefold(), set())
         session = event.get("session", "")
         if not session or status_store.moment(event["at"]) < first:
             continue
@@ -55,13 +56,49 @@ def held_names(events: list[dict], machines: list[dict], now: datetime.datetime,
         if event["kind"] == "hello" and event.get("role"):
             roles[session] = event["role"]
     for machine in machines:
-        names.add(machine.get("machine", "").casefold())
+        held.setdefault(machine.get("machine", "").casefold(), set())
         for one in machine.get("sessions", []):
             if one.get("id"):
                 latest[one["id"]] = {**latest.get(one["id"], {}), **({"name": one["name"]} if one.get("name") else {})}
     for session, event in latest.items():
-        names |= {session.casefold(), session[:8].casefold(), event.get("name", "").casefold(), roles.get(session, "").casefold()}
-    return {name for name in names if name}
+        held.setdefault(session.casefold(), set())
+        held.setdefault(session[:8].casefold(), set())
+        held.setdefault(roles.get(session, "").casefold(), set())
+        held.setdefault(event.get("name", "").casefold(), set()).add(session)
+    for role in roles.values():
+        held[role.casefold()] = set()
+    held.pop("", None)
+    return held
+
+
+def held_names(events: list[dict], machines: list[dict], now: datetime.datetime, hours: float = HELD_HOURS) -> set[str]:
+    return set(holders(events, machines, now, hours))
+
+
+def address(to: str, events: list[dict], machines: list[dict], now: datetime.datetime) -> str:
+    sessions = holders(events, machines, now).get(to.casefold())
+    if sessions is None:
+        raise LookupError(to)
+    if len(sessions) > 1:
+        raise ValueError(f"{to!r} names {len(sessions)} sessions: {', '.join(sorted(sessions))}; send to one session id")
+    return next(iter(sessions)) if sessions else to
+
+
+def route(to: str, store=None) -> tuple[str, str]:
+    store = store or status_store.store_root()
+    if not status_store.ready(store):
+        return to, ""
+    now = status_store.now()
+    events = status_store.read_events(store, since=now - datetime.timedelta(days=2))
+    send_to = address(to, events, status_store.read_machines(store), now)
+    return send_to, (to if send_to != to else "")
+
+
+def receivers(store=None) -> list[str]:
+    store = store or status_store.store_root()
+    now = status_store.now()
+    held = held_names(status_store.read_events(store, since=now - datetime.timedelta(days=2)), status_store.read_machines(store), now)
+    return sorted(name for name in held if not re.fullmatch(r"[0-9a-f-]{8,36}", name))
 
 
 def recipient(entry: dict) -> str:
@@ -86,9 +123,15 @@ def waits_on_user(question: dict) -> bool:
     return recipient(question) in (USER, EVERYONE) and not mine(question, {"session": ""})
 
 
+def to_session(message: dict) -> bool:
+    return bool(message.get("session_to"))
+
+
 def read_by(message: dict, who: dict) -> bool:
     if recipient(message) == EVERYONE:
         return any(a.get("session", "") == who.get("session", "") and a["machine"] == who["machine"] for a in message["acks"])
+    if to_session(message):
+        return any(a.get("session", "") == message["to"] for a in message["acks"])
     return bool(message["acks"])
 
 
@@ -163,10 +206,11 @@ class Messages:
             if recipient(parent) not in answers_to(who) or mine(parent, who):
                 raise ValueError(f"question {parent_id} is addressed to {parent['to']}")
         if mine(parent, who):
-            to = parent.get("to") or EVERYONE
-        else:
-            to = parent.get("session") or parent.get("actor") or parent["machine"]
-        return {"type": kind, "parent": parent_id, "to": to}
+            return {"type": kind, "parent": parent_id, "to": parent.get("to") or EVERYONE,
+                    **({"session_to": True} if to_session(parent) else {})}
+        if parent.get("session"):
+            return {"type": kind, "parent": parent_id, "to": parent["session"], "session_to": True}
+        return {"type": kind, "parent": parent_id, "to": parent.get("actor") or parent["machine"]}
 
 
 def notify(topic: str, text: str, root=status_store.ROOT, report: bool = False) -> bool:
@@ -184,8 +228,12 @@ def notify(topic: str, text: str, root=status_store.ROOT, report: bool = False) 
 
 
 def post(to: str, text: str, topic: str = "", about: str = "", options: list[str] | None = None, as_user: bool = False,
-         root=status_store.ROOT, write=status_store.append, request: bool = False) -> dict | None:
+         root=status_store.ROOT, write=status_store.append, request: bool = False, named: str = "", alert: bool = False) -> dict | None:
     fields = {**author(as_user), "id": ident(), "to": to, "text": text, "topic": topic, "about": about}
+    if named:
+        fields.update(session_to=True, address=named)
+    if alert:
+        fields["alert"] = True
     if options is not None:
         fields.update(type="question", options=options)
     if request:
