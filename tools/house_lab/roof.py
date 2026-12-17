@@ -294,10 +294,15 @@ class RoofBuilder:
             a, c = max(a, float(r.u0)), min(c, float(r.u1))
             if kind != "eave" or c - a <= 1e-9:
                 continue
-            self.place(f"roof/{r.key}/flush-{'s' if side > 0 else 'n'}-{a:g}-{c:g}", "gable", "prism",
-                       {"rule": "closes the wall top under a roof that ends flush on the plot line", "range": r.key},
-                       (a + c) / 2, r.top + rise / 2, edge - side * depth / 2, (depth, rise, c - a), 90.0, storey=storey,
-                       apex=1.0 if side < 0 else 0.0, material=self.wall_material(r))
+            key = f"roof/{r.key}/flush-{'s' if side > 0 else 'n'}-{a:g}-{c:g}"
+            source = {"rule": "closes the wall top under a roof that ends flush on the plot line", "range": r.key}
+            low = math.tan(theta) * depth
+            v = edge - side * depth / 2
+            self.place(key, "gable", "box", source, (a + c) / 2, r.top + low / 2, v, (depth, low, c - a), 90.0,
+                       storey=storey, material=self.wall_material(r))
+            self.place(f"{key}/cap", "gable", "prism", source, (a + c) / 2, r.top + (low + rise) / 2, v,
+                       (depth, rise - low, c - a), 90.0, storey=storey, parent=key, apex=1.0 if side < 0 else 0.0,
+                       material=self.wall_material(r))
 
     def spans(self, r: Range, side: int, keep) -> list[tuple[Fraction, Fraction]]:
         v = r.v0 - EPS if side < 0 else r.v1 + EPS

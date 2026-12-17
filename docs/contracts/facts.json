@@ -12685,7 +12685,7 @@
    "guards": [
     "tests/test_lab_town.py"
    ],
-   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/town.py frontage_faults() and neighbour_faults() refuse a gap in a wall-to-wall row, shared volume and any piece over the neighbour's plot",
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/town.py frontage_faults() and neighbour_faults() refuse a gap in a wall-to-wall row, shared volume and any piece over the neighbour's plot; flush_faults() refuses an abutting side whose wall face does not stand on the plot line from the floor to the flush roof edge; opening_faults() refuses any opening on an abutting side",
    "ticket": "FEAT.633 slice 18",
    "state": "open"
   }

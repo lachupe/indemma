@@ -144,46 +144,117 @@ class LabTown(unittest.TestCase):
         streets = tuple(s for s in self.town.streets if s.kind != "alley")
         self.assertTrue(any("alley gap" in r for r in self._neighbours(streets=streets)))
 
-    def test_a_touching_side_ends_the_roof_flush_on_the_plot_line(self):
-        for key in ("h1", "h6", "fornost", "harry", "tharbad", "mages", "h14"):
-            plain = self.by_key[key].plain
-            closed = replace(plain, abut=("north", "south", "east", "west"))
-            w, d = (float(v) for v in plain.size)
-            px, pz = (float(v) for v in plain.pivot)
-            for p in plan.build(closed, 0)["placements"]:
-                if p["group"] != "lid":
-                    continue
-                x0, _, z0, x1, _, z1 = town.extents(p)
-                self.assertTrue(x0 + px >= -town.TOUCH and z0 + pz >= -town.TOUCH and x1 + px <= w + town.TOUCH
-                                and z1 + pz <= d + town.TOUCH, (key, p["key"]))
+    def _closed(self, h: town.House) -> tuple[town.House, list[tuple[str, float, float]]]:
+        sides = tuple(s for s in ("east", "north", "south", "west")
+                      if not any(o.kind != "window" and o.side == s and town.on_side(h.plain, o) for o in h.plain.openings))
+        openings = tuple(o for o in h.plain.openings if o.side not in sides or not town.on_side(h.plain, o))
+        plain = replace(h.plain, abut=sides, openings=openings)
+        closed = replace(h, plain=plain, fixture=vary.vary(plain, h.variation))
+        x0, z0, x1, z1 = closed.extent()
+        full = {"east": (z0, z1), "west": (z0, z1), "north": (x0, x1), "south": (x0, x1)}
+        return closed, [(s, *full[s]) for s in sides]
 
-    def test_the_wall_rises_to_a_flush_roof_edge(self):
-        for key in ("h1", "h6", "fornost", "tharbad", "mages"):
-            plain = self.by_key[key].plain
-            closed = replace(plain, abut=("north", "south", "east", "west"))
-            doc = plan.build(closed, 0)
-            roof = doc["roof"]
-            rise = float(P.COVERINGS[roof["covering"]].thick)
-            px, pz = (float(v) for v in plain.pivot)
-            lid = [(e[0] + px, e[1], e[2] + pz, e[3] + px, e[4], e[5] + pz)
-                   for e in (town.extents(p) for p in doc["placements"] if p["group"] == "lid" and p["part"] != "roof_plane")]
-            for f in roof["fields"]:
-                if f["edge"] != "eave" or f["tan"] <= 0:
+    def _row_houses(self) -> list[town.House]:
+        rows = {m for f in self.town.frontages for m in f.members if isinstance(m, str)}
+        return [h for h in self.town.houses if h.key in rows and h.fixture is not None]
+
+    @staticmethod
+    def _filled(fixture: plan.Fixture, side: str) -> bool:
+        w, d = fixture.size
+        edge = {"east": lambda r: r.x1 == w, "west": lambda r: r.x0 == 0, "north": lambda r: r.z0 == 0,
+                "south": lambda r: r.z1 == d}[side]
+        spans = sorted((r.z0, r.z1) if side in ("east", "west") else (r.x0, r.x1) for r in fixture.rooms if edge(r))
+        reach = 0
+        for a, c in spans:
+            if a > reach:
+                return False
+            reach = max(reach, c)
+        return reach == (d if side in ("east", "west") else w)
+
+    def test_a_touching_side_ends_the_roof_flush_on_the_plot_line(self):
+        for h in self._row_houses():
+            closed, _ = self._closed(h)
+            x0, z0, x1, z1 = closed.extent()
+            for p in town.placed(closed):
+                if not town.is_roof(p):
                     continue
-                x0, x1, z0, z1 = f["plan"]
-                top = f["top"] + rise * math.sqrt(1 + f["tan"] ** 2)
-                line = x0 if roof["axis"] == "z" and f["side"] < 0 else x1 if roof["axis"] == "z" else z0 if f["side"] < 0 else z1
-                along = (z0, z1) if roof["axis"] == "z" else (x0, x1)
-                held = [e for e in lid if abs((e[0] if roof["axis"] == "z" and f["side"] < 0 else e[3] if roof["axis"] == "z"
-                                               else e[2] if f["side"] < 0 else e[5]) - line) <= town.TOUCH
-                        and e[1] <= f["top"] + town.TOUCH and e[4] >= top - town.TOUCH]
-                lo, hi = along
-                cover = sorted((e[2], e[5]) if roof["axis"] == "z" else (e[0], e[3]) for e in held)
-                at = lo
-                for a, c in cover:
-                    if a <= at + town.TOUCH:
-                        at = max(at, c)
-                self.assertGreaterEqual(at, hi - town.TOUCH, (key, f["key"]))
+                b = p["box"]
+                for side in closed.plain.abut:
+                    out = {"east": b[3] - x1, "west": x0 - b[0], "north": z0 - b[2], "south": b[5] - z1}[side]
+                    self.assertLessEqual(out, town.TOUCH, (h.key, side, p["key"]))
+
+    def test_every_side_a_row_house_could_abut_is_one_wall_face_from_its_floor_to_its_roof(self):
+        for h in self._row_houses():
+            closed, sides = self._closed(h)
+            doc = town.built(closed)
+            faults = town.flush_faults(closed, doc, town.placed(closed, doc), sides)
+            short = {s for s, _, _ in sides if not self._filled(closed.fixture, s)}
+            self.assertEqual({f.split(":")[0].split()[1] for f in faults}, short, (h.key, faults))
+            self.assertTrue(all("no wall face" in f for f in faults), faults)
+
+    def test_every_abutting_side_in_the_town_is_flush_and_shut(self):
+        abutting = [h for h in self.town.houses if h.fixture is not None and town.stretches(h, self.town.houses)]
+        self.assertTrue({"h13", "h14", "h16"} <= {h.key for h in abutting})
+        for h in abutting:
+            doc = town.built(h)
+            self.assertEqual(town.flush_faults(h, doc, town.placed(h, doc), town.stretches(h, self.town.houses)), [], h.key)
+        self.assertEqual(town.opening_faults(self.town), [])
+
+    def test_a_room_short_of_an_abutting_plot_line_is_refused(self):
+        checked = []
+        for h in self._row_houses():
+            closed, sides = self._closed(h)
+            w = closed.plain.size[0]
+            if not any(s == "east" for s, _, _ in sides) or not self._filled(closed.fixture, "east"):
+                continue
+            rooms = tuple(replace(r, x1=w - 1) if r.x1 == w else r for r in closed.fixture.rooms)
+            short = replace(closed, fixture=replace(closed.fixture, rooms=rooms))
+            doc = town.built(short)
+            faults = town.flush_faults(short, doc, town.placed(short, doc), [s for s in sides if s[0] == "east"])
+            self.assertTrue(any("east: no wall face" in f for f in faults), (h.key, faults))
+            checked.append(h.key)
+        self.assertTrue(checked)
+
+    def test_a_flush_roof_edge_the_wall_does_not_reach_is_refused(self):
+        checked = []
+        for h in self._row_houses():
+            closed, sides = self._closed(h)
+            doc = town.built(closed)
+            pieces = town.placed(closed, doc)
+            if not any("/flush-" in p["key"] for p in pieces):
+                continue
+            for cut in (lambda k: k.endswith("/cap"), lambda k: k.rsplit("/", 1)[-1].startswith("flush-")):
+                kept = [p for p in pieces if not cut(p["key"])]
+                faults = town.flush_faults(closed, doc, kept, sides)
+                self.assertTrue(faults, h.key)
+            checked.append(h.key)
+        self.assertTrue(checked)
+
+    def test_an_opening_on_an_abutting_side_is_refused(self):
+        for h in self.town.houses:
+            if h.fixture is None or not h.fixture.abut:
+                continue
+            side = h.fixture.abut[0]
+            r = next(r for r in h.fixture.rooms if town.on_side(h.fixture, town._w(r.key, side, 0)))
+            door = town._w(r.key, side, 2, kind="door")
+            bad = replace(self.town, houses=tuple(replace(x, fixture=replace(x.fixture, openings=x.fixture.openings + (door,)))
+                                                  if x is h else x for x in self.town.houses))
+            self.assertTrue(any(f.startswith(f"{h.key} door") for f in town.opening_faults(bad)), h.key)
+
+    def test_no_window_is_left_on_an_abutting_side_of_any_house(self):
+        for h in self.town.houses:
+            for f in (h.plain, h.fixture):
+                if f is not None:
+                    self.assertFalse([o for o in f.openings if o.side in f.abut and town.on_side(f, o)], h.key)
+
+    def test_a_piece_reaching_any_distance_over_another_plot_is_refused(self):
+        cache = {h.key: town.placed(h) for h in self.town.houses}
+        far = max((h for h in self.town.houses if h.key != "h1"), key=lambda h: abs(h.at[0] - self.by_key["h1"].at[0]))
+        x0, z0, x1, z1 = far.extent()
+        wall = next(p for p in cache["h1"] if town._solid(p))
+        cache["h1"] = cache["h1"] + [dict(wall, key="reach", box=(x0 + 1, 0.0, z0 + 1, x0 + 2, 1.0, z0 + 2))]
+        faults = town.neighbour_faults(self.town, cache)
+        self.assertTrue(any(f"over the plot of {far.key}" in f for f in faults), faults)
 
     def test_a_porch_into_the_street_is_refused_beyond_its_allowance(self):
         pony = self.by_key["h7"]
