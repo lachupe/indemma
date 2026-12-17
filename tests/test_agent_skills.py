@@ -81,3 +81,21 @@ class AgentSkills(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class OnDemand(unittest.TestCase):
+    """ADR 0412: skills load only when a job needs one. Each skill keeps its description out of the starting context,
+    and the skill index names every skill once under a group."""
+
+    def test_each_skill_is_hidden_from_the_starting_list(self):
+        for name in os.listdir(CLAUDE):
+            with self.subTest(name=name):
+                text = open(os.path.join(CLAUDE, name, 'SKILL.md'), encoding='utf-8').read()
+                head = re.match(r'---\n(.*?)\n---\n', text, re.S).group(1)
+                self.assertRegex(head, r'(?m)^disable-model-invocation: true$')
+
+    def test_the_index_names_every_skill_once(self):
+        folders = sorted(n for n in os.listdir(CLAUDE) if os.path.isdir(os.path.join(CLAUDE, n)))
+        text = open(os.path.join(ROOT, 'docs', 'agents', 'skills.md'), encoding='utf-8').read()
+        listed = re.findall(r'(?m)^- (indemma-[a-z0-9-]+) — ', text)
+        self.assertEqual(sorted(listed), folders)
