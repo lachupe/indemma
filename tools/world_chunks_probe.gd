@@ -566,7 +566,16 @@ func _chunk_census() -> void:
 	var placed: int = 0
 	var instances: int = 0
 	var fills: int = 0
+	var ranged_groups: int = 0
+	var ranged_instances: int = 0
 	for chunk: WorldChunk in chunks.values():
+		for part: WorldChunk.Placed in chunk.placed:
+			if part.look.range_begin > 0.0 or part.look.range_end > 0.0:
+				ranged_groups += 1
+				ranged_instances += part.buffer.size() / part.stride()
+		for part: WorldChunk.Merged in chunk.merged:
+			if part.look.range_begin > 0.0 or part.look.range_end > 0.0:
+				ranged_groups += 1
 		rams.append(chunk.ram_bytes() / 1024.0)
 		items.append(chunk.draw_items())
 		storeys[chunk.key.z] = int(storeys.get(chunk.key.z, 0)) + 1
@@ -580,7 +589,8 @@ func _chunk_census() -> void:
 	report["census"] = {"chunks": chunks.size(), "rooms": rooms_in.size(), "nodes_flattened": flattened.size(), "storeys": storeys,
 		"ram_kb_total": snappedf(total, 1.0), "ram_kb_mean": snappedf(total / maxf(1.0, chunks.size()), 0.1),
 		"ram_kb_p50": _pick(rams, 0.5), "ram_kb_worst": _pick(rams, 1.0), "draw_items_mean": snappedf(_sum(items) / maxf(1.0, chunks.size()), 0.1),
-		"draw_items_worst": _pick(items, 1.0), "merged_looks": merged, "placed_groups": placed, "instances": instances, "fills": fills}
+		"draw_items_worst": _pick(items, 1.0), "merged_looks": merged, "placed_groups": placed, "instances": instances, "fills": fills,
+		"ranged_groups": ranged_groups, "ranged_instances": ranged_instances}
 	print("WCCENSUS %s %s" % [leg_label, JSON.stringify(report["census"])])
 
 static func _sum(values: Array[float]) -> float:
