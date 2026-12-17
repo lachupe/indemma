@@ -1,7 +1,7 @@
 ---
 id: "FIX.339"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -42,3 +42,18 @@ Validation: census above
 Next action: for a few narrow pairs, compare the two rooms' wet columns at the shared edge (offset of the river bands) and find the
 stage that draws each room's water band.
 Blockers / unverified: whether a step between two levels should count as a channel at all.
+
+## Closed (2026-12-17)
+
+Done on main by the cause. Measured with `python3 -m bake.water.water_verdict census data/world` on main's shipped world
+(98c7caa8ee): R10 apart 134 -> 16, narrow 129 -> 37. The causes removed:
+- the polish no longer parts or narrows a link: bake/water/outlines.py channel_guard() gives back every point let go in the
+  window of a link that would fall under CHANNEL_LEAST (link_fault()), and thin_water() keeps water narrower than
+  CHANNEL_KEEP from being polished off;
+- FIX.474: the planes stage's reach labelling no longer gives a marsh room's own points to its neighbour (marsh pairs went
+  from apart to joined; its preview counted R10 apart 40 -> 14, narrow 69 -> 40).
+The ratchet's R10 rows are lowered to today's counts (apart 16, narrow 37) in tests/water_verdict_ratchet.json; the other rows
+are left as they are. The residue is still R10 (the same check counts it: 16 apart, 37 narrow) and still the class the user found strange
+("narrow gaps always looked strange"): one river's rooms joined through a neck at one level (Lhun, Misty 8076-8079,
+Celebrant, Glanduin) and shallow riverbank rooms whose water stands apart from the river (Swanfleet 11890-11917, Gladden
+Fields). It is FIX.1219's, with the sample of 2026-12-17.
