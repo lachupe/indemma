@@ -562,6 +562,7 @@ class DwarvenHalls(unittest.TestCase):
             "room_beside_a_tall_room": replace(f, rooms=f.rooms + (plan.room("t-low", 32, 0, 48, 16),
                                                                     plan.room("t-up", 32, 0, 48, 16, storey=1))),
         }
+        cases["room_over_part_of_a_hall"] = replace(f, rooms=f.rooms + (plan.room("t-up", 0, 0, 16, 16, storey=2),))
         for code, fixture in cases.items():
             self.assertIn(code, {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}, code)
 

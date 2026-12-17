@@ -425,6 +425,10 @@ def hall_wrong(rooms: list[Room], shared: list[Shared]) -> list[Diagnostic]:
                                   f"{w.a} and {w.b} differ in height; an open side between them would open to the taller"))
     for key, storey, members in hall_blocks(rooms):
         x0, z0, x1, z1 = hall_rect(members)
+        covered = [m for m in members if _over_it(m, rooms)]
+        if covered and len(covered) < len(members):
+            out.append(Diagnostic("room_over_part_of_a_hall", key, x0, x1, "hall",
+                                  f"rooms stand over part of hall {key}; its lid would cover only the rest"))
         if len({m.levels for m in members}) > 1:
             out.append(Diagnostic("hall_of_mixed_heights", key, x0, x1, "hall", f"the rooms of hall {key} differ in height"))
         if len({m.columns for m in members}) > 1:
