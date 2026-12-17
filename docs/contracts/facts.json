@@ -831,7 +831,7 @@
   },
   {
    "id": "bridge.arch",
-   "sees": "how far a bridge's deck over a river rises in its middle: every deck's crown underside clears the water's surface (its reach's level) by BRIDGE_CLEARANCE_MIN, held or not; a held deck rises further toward BRIDGE_CLEARANCE, a low arc of its span at most; one its banks rise to stands at their level otherwise",
+   "sees": "how far a held bridge's deck over a river rises in its middle (its bank cannot rise to it): toward BRIDGE_CLEARANCE over the water's surface (its reach's level), a low arc of its span at most, and at least to bridge.passage's floor; a deck its banks rise to does not arch (it stands level at its passage)",
    "stage": "3 bake Python",
    "owner": "bake/land/settle.py:arch_verdicts",
    "record": "heights.json `fixed[bridge].arch` (with `river`, `held`), worked out on the final land in planes_faces_stage.run_in() by settle.arch_rise()",
@@ -845,7 +845,37 @@
    "guards": [
     "tests/test_arch_verdicts.py"
    ],
-   "drawn_check": "tests/test_arch_verdicts.py test_the_shipped_arches_leave_the_passage_open (the shipped heights.json and water.json read back: under every arched deck the crown's underside clears the reach's level) and test_every_deck_over_water_leaves_the_passage_open (the rule on made-up decks, held and not)",
+   "drawn_check": "bake/verification/checks.py verify_deck_passage (deck_passage_faults(): every deck over water in the shipped heights.json, arched or not, read against water.json; tests/test_arch_verdicts.py holds the read-back on made-up decks)",
+   "ticket": "FEAT.164, FIX.462",
+   "state": "settled"
+  },
+  {
+   "id": "bridge.passage",
+   "sees": "how high a deck over water stands over it: its underside (DECK_UNDERSIDE under its top) clears the water stage's level of its water (its river's reach; for a deck that is its river's own cell, the highest reach it leads to) by BRIDGE_CLEARANCE_MIN, so that a swimmer or a boat passes under it. A deck its banks rise to is raised level to it on the floor stage's reach levels (deck_floor.deck_floor(), the banks' ramps follow); a held deck reaches it with its arch (bridge.arch). No guess of the water before it is levelled lifts a deck (the settle's lift is gone, FIX.462)",
+   "stage": "3 bake Python",
+   "owner": "bake/land/settle.py:passage_floor",
+   "record": "heights.json `fixed[deck].floor` (with `river`/`held`, or `over` for a deck in its river's own cell) and `arch`",
+   "readers": [
+    "bake/land/deck_floor.py",
+    "bake/land/fine_stage.py",
+    "bake/verification/checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "BRIDGE_CLEARANCE_MIN",
+     "allow": [
+      "bake/land/settle.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.462 (the settle's lift of a deck over its own guess of the river's level, and of a deck in its river's own cell)"
+    }
+   ],
+   "guards": [
+    "tests/test_arch_verdicts.py",
+    "tests/test_bake_rules.py"
+   ],
+   "drawn_check": "bake/verification/checks.py verify_deck_passage (deck_passage_faults(): every deck over water in the shipped heights.json, held or not, arched or not, its crown read against water.json's level of its water; rule check deck_passage)",
    "ticket": "FIX.462",
    "state": "settled"
   },

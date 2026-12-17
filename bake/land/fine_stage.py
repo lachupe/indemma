@@ -80,11 +80,11 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
         fixed = [i for i in settling.ids if i in settling.bridge_set or i in settling.decks]
         for room_id in fixed:
             extra["fixed"][room_id] = {"floor": float(np.float16(surf[room_id])), "kind": "deck" if room_id in settling.decks else "bridge"}
-            # BAKE.5: the river a bridge spans and whether its deck is held at a bank that cannot rise (settle.deck_held()); the
-            # arch itself is worked out on the final land (settle.arch_verdicts(), planes_faces_stage.run_in())
             river = settling.river_under(room_id)
             if river and room_id in settling.bridge_set:
                 extra["fixed"][room_id].update({"river": river, "held": deck_held(settling, surf, room_id, river)})
+            elif room_id in result["deck_water"]:
+                extra["fixed"][room_id]["over"] = sorted({t for d in HORIZONTAL for t in settling.targets(room_id, d) if settling.water(t)}, key=int)
         extra["deck_ends"] = {"pairs": [list(pair) for pair in result["deck_end_pairs"]], "unmet": result["deck_ends_unmet"]}
         left = set(extra["fixed"])
         for spec in specs:
@@ -109,10 +109,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                 for bank in settling.targets(bridge, direction):
                     if bank in by_id and not settling.water(bank) and bank not in left:
                         by_id[bank].setdefault("ramp", {})[opposite[direction][0]] = float(np.float16(surf[bridge]))
-        # (the river rooms' let-down levels were heights.json `water`: gone, S4: a room of water's one level is its reach's, water_verdict.levels())
-        # (the water under a deck that is its river's own cell is the drawn water there: the client reads water.bin)
-        settled = {"settled_rooms": len(settling.ids), "touched_by_the_rules": len(result["touched"]), "fixed_floors": len(extra["fixed"]),
-                   "arched_bridges": len(result["arches"])}
+        settled = {"settled_rooms": len(settling.ids), "touched_by_the_rules": len(result["touched"]), "fixed_floors": len(extra["fixed"])}
     # The hand's statements after the settle (keep_statements()), before the rivers' let-down, which keeps the water from rising downstream of a
     # river room a statement takes down; not in the trial passes of --story-passes (as the `at` floors below)
     kept_rows = []
@@ -156,9 +153,10 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
         if (solved or {}).get("sea_rooms"):
             held = stated | {str(r) for r in extra["fixed"]}
             sea = {"rooms": set(solved["sea_rooms"]), "level": float(solved.get("sea_level", 0.0)), "held": held, "water": set(), "raised": {}}
+        reach_levels = {}
         levelled = water_floors(specs, rooms, realised, extra["fixed"], set(settling.deathtraps) if settle else set(),
                                 (solved or {}).get("land_extras") or {"lakes": []}, (solved or {}).get("falls") or [], sea=sea, held=stated,
-                                offsets=((solved or {}).get("levels") or {}).get("rooms") or {})
+                                offsets=((solved or {}).get("levels") or {}).get("rooms") or {}, reach_levels=reach_levels)
         settled["water_floors_lowered"] = levelled
         clock.lap("water_floors")
         if sea is not None:
@@ -167,10 +165,8 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
             settled["sea_shore_raised_from"] = {r: round(f, 3) for r, f in sorted(sea["raised"].items(), key=lambda kv: int(kv[0]))}
         if flows and levelled:
             settled["flow_floors_lowered_after_water"] = flows_let_down(specs, flows)
-        # a deck over a cut sits at its rims (FIX.271, bake/bridges_under.rim_decks()); its banks' ramps rise to it
-        from bake.land.deck_floor import rim_decks
+        from bake.land.deck_floor import deck_water, rim_decks
         spec_of = {spec["id"]: spec for spec in specs}
-        # the land rooms under a deck (their rect under the bridge's, a storey below it on the map: a ravine's floor)
         from bake.inputs.rect_points import rect_of as _rect_of
         under_of = {}
         for bid, entry in extra["fixed"].items():
@@ -179,26 +175,29 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
             bw_, bs_, bww_, bhh_ = _rect_of(rooms[bid])
             for i, s_ in spec_of.items():
                 r_ = rooms.get(i) or {}
-                # (any land room the deck's rect covers on the grid: the layout lays a bridge and the room under it on one storey, so
-                # the map's z does not tell them apart; 113774 over 113179)
                 if i == bid or i in extra["fixed"] or r_.get("terrain") in WATER_AND_UNDER:
                     continue
                 w_, so_, ww_, hh_ = s_["rect"]
                 if min(w_ + ww_, bw_ + bww_) - max(w_, bw_) > 0.1 and min(so_ + hh_, bs_ + bhh_) - max(so_, bs_) > 0.1:
                     under_of.setdefault(bid, []).append(s_["f"])
         clock.lap("decks_under")
-        raised = rim_decks(extra["fixed"], rooms, {i: s_["f"] for i, s_ in spec_of.items()}, under_of)
+        floor_of = {i: s_["f"] for i, s_ in spec_of.items()}
+        raised = rim_decks(extra["fixed"], rooms, floor_of, under_of, deck_water(extra["fixed"], reach_levels, floor_of, settling.afloat))
         clock.lap("rim_decks")
         for bid, (_was, now) in raised.items():
             extra["fixed"][bid]["floor"] = now
+            river = extra["fixed"][bid].get("river")
             for direction, targets, _flags in rooms[bid].get("exits") or ():
                 for bank in targets:
-                    ramp = (spec_of.get(str(bank)) or {}).get("ramp")
+                    spec = spec_of.get(str(bank)) or {}
+                    ramp = spec.get("ramp")
                     side = {"west": "e", "east": "w", "north": "s", "south": "n"}.get(direction)
                     if ramp is not None and side in ramp:
                         ramp[side] = now
+                    if river and river in (spec.get("across") or {}):
+                        spec["across"][river] = now
         if raised:
-            settled["decks_raised_to_rims"] = {b: [round(a, 3), round(n, 3)] for b, (a, n) in raised.items()}
+            settled["decks_raised"] = {b: [round(a, 3), round(n, 3)] for b, (a, n) in raised.items()}
     extra["hand_floors"] = hand_rows
     if hand_rows:
         settled["hand_floors"] = sum(1 for row in hand_rows if row.get("held"))
