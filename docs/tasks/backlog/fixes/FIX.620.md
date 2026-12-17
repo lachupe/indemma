@@ -1,11 +1,12 @@
 ---
 id: "FIX.620"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FIX.796"
 ---
 
 # FIX.620 — Flicker: two surfaces drawn on one place (A3)
@@ -118,3 +119,17 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: Live or moving view of 1135, 1196 and 116166 for flicker; the flicker census output.
 
 Pictures:
+
+## Superseded 2026-12-17 (old-bugs batch 10)
+
+The class this ticket chased (two drawn surfaces at one height) was taken at its source by FIX.796 (the user's root-cause run of
+2026-12-02, "one surface, one light, one water"; done 2026-12-11):
+- d9075d8a25 (FIX.796 step 4): one surface registry, one rank per layer (bake/surface_rank.py, SurfaceRank.offset() in the game);
+  tests/test_surface_rank.py forbids a private LIFT/UNDER height in src/ and bake/.
+- eaf99d000b: a deck in a frame's land lays no water of its own (the Grey Havens piers; Fixes MAPEDIT.913).
+- The props mechanism (props flush with the floor, the strongest lead above) by FIX.571, b5d85a693a: FloorClear.lift(),
+  tests/prop_floor_clear_smoke.gd.
+- The detector, tools/flicker_census.gd, is on main and names the nodes of each fight.
+Of the 16 map edits: 10 done, 3 superseded, MAPEDIT.913 needs-verification; MAPEDIT.778 and 919 say "Covered by FIX.796 ... close when
+that ticket's verification on this room passes"; MAPEDIT.860 and 196 stay open for the user's live look. Each keeps its own record and
+live look; nothing is left for this umbrella.
