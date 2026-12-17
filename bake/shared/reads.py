@@ -23,7 +23,7 @@ import sys
 import tempfile
 
 from bake.shared import code_ran, common, paths
-from bake.shared.data_sums import SYSTEM
+from bake.shared.data_sums import SYSTEM, parted
 
 CODE_SPOOL_SUFFIX = ".code-ran"
 IGNORED_SUFFIXES = (".py", ".pyc", ".pyi", ".so", CODE_SPOOL_SUFFIX)
@@ -189,8 +189,9 @@ atexit.register(_remove_spools)
 
 
 def _stamp(path):
+    part = parted(path)
     try:
-        st = _REAL_STAT(path)
+        st = _REAL_STAT(part[0] if part else path)
     except OSError:
         return None
     return (st.st_size, st.st_mtime_ns, st.st_ino)
@@ -246,13 +247,15 @@ def _wrote(path):
 def touch(path, kind="f"):
     """A read of `path` named by the code that makes it for its caller (a loader's cache serving it from memory, a runner function handed the
     path): every recording running now holds it, whoever's frame names it. `kind`: "f" its bytes, "s" whether it is there, "v" the found
-    layer's view of it (viewed()): its sum_of(), which stands for the file's bytes and stat."""
+    layer's view of it (viewed()): its sum_of(), which stands for the file's bytes and stat, or a part of a keyed table
+    (bake/shared/keyed_table.py `<file>#<selector>`)."""
     if _ACTIVE:
         _add(kind, path)
 
 
 def viewed(path):
-    """A read of the found layer at `path` as its view (bake/shared/found_layer.py load()): kind "v", whose by the frames as an open's is."""
+    """A read of the found layer at `path` as its view (bake/shared/found_layer.py load()), or of a part of a keyed table
+    (bake/shared/keyed_table.py): kind "v", whose by the frames as an open's is."""
     if _ACTIVE:
         _read("v", path)
 
@@ -392,9 +395,12 @@ def file_sha(path):
 
 
 def digest(kind, path):
-    """What a read sees now: a file's sha256, a path's kind and size, a folder's names, the found layer's view sum (kind "v"); "none"
-    where nothing is."""
+    """What a read sees now: a file's sha256, a path's kind and size, a folder's names, the found layer's view sum or a keyed table part's
+    sum (kind "v"); "none" where nothing is."""
     if kind == "v":
+        if parted(path):
+            from bake.shared.data_sums import file_sha as data_sha
+            return data_sha(path)
         if not os.path.isfile(path):
             return "none"
         from bake.shared import found_layer

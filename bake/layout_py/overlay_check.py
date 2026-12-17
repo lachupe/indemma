@@ -13,14 +13,15 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout, space_ids, space_schema
 from bake.layout_py.godot_values import godot_str
 from bake.room_rules.room_facts import world
-from bake.shared import code_ran, grid, keys, vocab, way_shape
+from bake.shared import grid, keys, vocab, way_shape
+from bake.shared import keyed_table
 from bake.shared.common import PROJECT
 
 RES = "res://"
 MODEL_SUFFIX = ".glb"
 MODEL_BUILT = "built"
 AUTO = "auto"
-IMPORTED_PIECES = "data/props/imported_pieces.json"
+IMPORTED_PIECES = keyed_table.PIECES
 ROOM_HALF = 8.0
 POSITION_REACH = 100000.0
 FOOTPRINT_REACH = 256.0
@@ -221,11 +222,8 @@ def resource_exists(path):
     return isinstance(path, str) and path.startswith(RES) and os.path.isfile(os.path.join(PROJECT, path[len(RES):]))
 
 
-@code_ran.memo()
 def imported_pieces(project=PROJECT):
-    with open(os.path.join(project, IMPORTED_PIECES), encoding="utf-8") as handle:
-        data = json.load(handle)
-    return data.get("pieces", {}) if isinstance(data, dict) else {}
+    return keyed_table.load(os.path.join(project, IMPORTED_PIECES))
 
 
 def known_prop(name):

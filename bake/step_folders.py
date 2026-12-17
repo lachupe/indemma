@@ -50,6 +50,7 @@ import tempfile
 
 from bake import recipe
 from bake.shared import common, found_layer, manifest, paths, reads
+from bake.shared.data_sums import parted
 
 STORE = "store"
 DATA = "data"
@@ -507,6 +508,7 @@ def undeclared_data_reads(tag, record):
     code = _code(tag)
     found = []
     for _kind, name, _seen in record.get("reads", ()):
+        name = (parted(name) or (name,))[0] if isinstance(name, str) else name
         if not isinstance(name, str) or not name.startswith("data/") or name in found:
             continue
         if code.sources and (name == "data/map" or name.startswith("data/map/")):
@@ -655,8 +657,8 @@ def _selected_map(argv, work):
 
 
 def _sources(tag, argv, work, previous=None):
-    """One sum of what a step with `Code.sources` reads outside the store and its in/ (_command_arguments() and bake_inputs.INPUTS) and of
-    its Code.data (None for a step with neither)."""
+    """One sum of what a step with `Code.sources` reads outside the store and its in/ (_command_arguments() and bake_inputs.INPUTS but the
+    keyed tables its record holds by the parts it read, bake_inputs.VIEWED) and of its Code.data (None for a step with neither)."""
     code = _code(tag)
     if not (code.sources or code.data):
         return None
@@ -664,10 +666,8 @@ def _sources(tag, argv, work, previous=None):
     if code.sources and code.entry not in recipe.TRANSFORMERS:
         from bake import bake_inputs
         arguments = _command_arguments(argv, work)
-        if isinstance(code.sources, tuple):
-            sums = bake_inputs.input_sums(arguments, names=[name for name in code.sources if name != "map"])
-        else:
-            sums = bake_inputs.input_sums(arguments)
+        names = [name for name in code.sources if name != "map"] if isinstance(code.sources, tuple) else bake_inputs.INPUTS
+        sums = bake_inputs.input_sums(arguments, names=[name for name in names if name not in bake_inputs.VIEWED])
     for rel in code.data:
         path = rel if os.path.isabs(rel) else os.path.join(manifest.PROJECT, rel)
         if os.path.isdir(path):

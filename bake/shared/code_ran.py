@@ -56,8 +56,10 @@ def name_of(path, root=ROOTS):
 
 
 def path_of(name, root=ROOTS):
+    from bake.shared.data_sums import parted
+    part = parted(name)
     for base in roots(root):
-        if os.path.exists(os.path.join(base, name)):
+        if os.path.exists(os.path.join(base, part[0] if part else name)):
             return os.path.join(base, name)
     return os.path.join(roots(root)[0], name)
 
@@ -499,14 +501,15 @@ class Run:
 
 def tables_now(held, root=ROOTS):
     """The sums now of a record's tables ({name: held sum}, named as its code is, from the same roots): a table held by the found layer's
-    view by the view, a per-room input never."""
+    view by the view, a part of a keyed table (bake/shared/keyed_table.py) by that part, a per-room input never."""
     from bake.shared import call_cache, manifest, reads
+    from bake.shared.data_sums import parted
     out = {}
     for name, sha in held.items():
         path = path_of(name, root)
         if not manifest.per_room_data(path):
             viewed = sha.startswith("read:")
-            reads.touch(path, "v" if viewed else "f")
+            reads.touch(path, "v" if viewed or parted(path) else "f")
             out[name] = call_cache.file_sha(path, viewed=viewed)
     return out
 
