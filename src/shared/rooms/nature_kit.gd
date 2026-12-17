@@ -301,8 +301,8 @@ const ROCK_TONE_WEIGHTS: Dictionary = {
 }
 const ROCK_TONE_DEFAULT: Dictionary = {"neutral": 2, "warm": 1, "cool": 1, "dark": 1}
 
-static func is_rock(piece: String) -> bool:
-	if bool(entry_of(piece).get("rock", false)):
+static func is_rock(piece: String, light: bool = GraphicsWords.light()) -> bool:
+	if bool(entry_of(piece, light).get("rock", false)):
 		return true
 	return piece.begins_with("rock") or piece.begins_with("outcrop") or piece.begins_with("grey_") \
 		or piece.begins_with("pebble") or piece.begins_with("cobble") or piece.begins_with("boulder") \
@@ -310,8 +310,8 @@ static func is_rock(piece: String) -> bool:
 
 const PLANT_NAMES: Array[String] = ["bush", "brush", "fern", "flower", "grass", "hedge_", "mushrooms_", "plant", "reed", "scrub_", "shrubs", "tufts"]
 
-static func is_plant(piece: String) -> bool:
-	if bool(entry_of(piece).get("plant", false)):
+static func is_plant(piece: String, light: bool = GraphicsWords.light()) -> bool:
+	if bool(entry_of(piece, light).get("plant", false)):
 		return true
 	for name: String in PLANT_NAMES:
 		if piece.begins_with(name):
@@ -571,8 +571,8 @@ static func trial_swap_pool(looks: Dictionary, pool: Array[String]) -> Array[Str
 				swapped.append(str(each))
 	return swapped
 
-static func is_tree(piece: String) -> bool:
-	return piece.begins_with("tree_") or piece.begins_with("fir_") or is_kit_tree(piece)
+static func is_tree(piece: String, light: bool = GraphicsWords.light()) -> bool:
+	return piece.begins_with("tree_") or piece.begins_with("fir_") or is_kit_tree(piece, light)
 
 static func trial_mood(wood: Dictionary, room_id: String, read: String = "") -> String:
 	var rooms: Variant = wood.get("rooms", [])
@@ -676,11 +676,11 @@ static func crown_between(shares: Dictionary, tree_scale: float) -> float:
 			return lerpf(points[i - 1].y, points[i].y, (tree_scale - points[i - 1].x) / maxf(points[i].x - points[i - 1].x, 0.0001))
 	return points[-1].y
 
-static func is_kit_tree(piece: String) -> bool:
-	return not PIECES.has(piece) and bool(entry_of(piece).get("tree", false))
+static func is_kit_tree(piece: String, light: bool = GraphicsWords.light()) -> bool:
+	return not PIECES.has(piece) and bool(entry_of(piece, light).get("tree", false))
 
-static func entry_of(piece: String) -> Dictionary:
-	var model: Dictionary = ModelSet.entry(piece)
+static func entry_of(piece: String, light: bool = GraphicsWords.light()) -> Dictionary:
+	var model: Dictionary = ModelSet.entry_in(piece, light)
 	return model if not model.is_empty() else PIECES[piece] if PIECES.has(piece) else imported_pieces().get(piece, {})
 
 static func way_pieces(kind: String, material: String) -> Array[String]:
@@ -697,8 +697,8 @@ static func way_pieces(kind: String, material: String) -> Array[String]:
 static func available() -> bool:
 	return ResourceLoader.exists(path_of("tree_broadleaf"))
 
-static func path_of(piece: String) -> String:
-	var entry: Dictionary = entry_of(piece)
+static func path_of(piece: String, light: bool = GraphicsWords.light()) -> String:
+	var entry: Dictionary = entry_of(piece, light)
 	if entry.is_empty():
 		return ""
 	if entry.has("path"):
@@ -708,22 +708,22 @@ static func path_of(piece: String) -> String:
 static func has(piece: String) -> bool:
 	return not entry_of(piece).is_empty()
 
-static func height_of(piece: String) -> float:
-	return float(entry_of(piece).get("height", 1.0))
+static func height_of(piece: String, light: bool = GraphicsWords.light()) -> float:
+	return float(entry_of(piece, light).get("height", 1.0))
 
-static func width_of(piece: String) -> float:
-	return float(entry_of(piece).get("width", 1.0))
+static func width_of(piece: String, light: bool = GraphicsWords.light()) -> float:
+	return float(entry_of(piece, light).get("width", 1.0))
 
-static func depth_of(piece: String) -> float:
-	var entry: Dictionary = entry_of(piece)
+static func depth_of(piece: String, light: bool = GraphicsWords.light()) -> float:
+	var entry: Dictionary = entry_of(piece, light)
 	return float(entry.get("depth", entry.get("width", 1.0)))
 
-static func radius_of(piece: String) -> float:
-	return float(entry_of(piece).get("width", 1.0)) * 0.5
+static func radius_of(piece: String, light: bool = GraphicsWords.light()) -> float:
+	return float(entry_of(piece, light).get("width", 1.0)) * 0.5
 
-static func base_of(piece: String) -> float:
-	return float(entry_of(piece).get("base", 0.0))
+static func base_of(piece: String, light: bool = GraphicsWords.light()) -> float:
+	return float(entry_of(piece, light).get("base", 0.0))
 
-static func scale_for(piece: String, height: float) -> float:
-	var native: float = height_of(piece)
+static func scale_for(piece: String, height: float, light: bool = GraphicsWords.light()) -> float:
+	var native: float = height_of(piece, light)
 	return height / native if native > 0.0 else 1.0

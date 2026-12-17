@@ -132,14 +132,14 @@ func refresh(window: MapWindow) -> void:
 		if policy.enabled:
 			grown(lit(entered_seeds(policy)))
 	var wanted: String = _detail_word()
-	var trees: String = GraphicsSettings.live_tree_kit() + "|" + shadows_now()
+	var kit: String = str(GraphicsSettings.room_build()["trees"])
+	var trees: String = kit + "|" + shadows_now()
 	var dial: Dictionary = DistanceDial.numbers(window.catalogue)
 	if wanted != _detail_seen or trees != _trees_seen or not is_same(dial, _dial):
 		_detail_seen = wanted
 		_dial = dial
 		if trees != _trees_seen:
-			if _trees_seen != "-" and trees.get_slice("|", 0) != _trees_seen.get_slice("|", 0):
-				NatureMeshes.forget_made()
+			NatureMeshes.follow_kit(kit)
 			_trees_seen = trees
 			_looks = NatureKit.trial_looks()
 			_shadows = shadows_now()
