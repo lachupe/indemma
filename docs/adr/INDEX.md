@@ -73,7 +73,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0392 — Waiting only lists finished landing handovers](0392-waiting-only-lists-finished-landing-handovers.md) · accepted · process, sessions, tooling
 - [0370 — Route new bugs and map edits by the evidence needed](0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md) · accepted · tickets, verify, acceptance
 - [0371 — Refine and independently review every new ticket against topic and regression criteria](0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md) · accepted · process, tickets, tests, agents
-- [0378 — A one-minute worker gate with broader checks at landing and in the verifier](0378-a-one-minute-worker-gate-with-broader-checks-at-landing-and-in-the-ver.md) · accepted · process, tests, landing
+- [0378 — A one-minute worker gate with broader checks at landing and in the verifier](0378-a-one-minute-worker-gate-with-broader-checks-at-landing-and-in-the-ver.md) · accepted, revised in part by 0409 · process, tests, landing
+- [0409 — Before PLEASE LAND a branch runs the landing selection once](0409-before-please-land-a-branch-runs-the-landing-selection-once.md) · accepted · process, tests, landing
 - [0379 — Reconcile active assignments separately from topic ownership](0379-reconcile-active-assignments-separately-from-topic-ownership.md) · accepted · process, tickets, sessions
 - [0397 — Board workers run up to ten at once](0397-board-workers-run-up-to-ten-at-once.md) · accepted, suspended by 0399 · process, sessions, tooling
 - [0398 — Board deploys never wait for a bake](0398-board-deploys-never-wait-for-a-bake.md) · accepted · process, tooling, landing
@@ -473,7 +474,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **lamps**: 0395
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0281, 0286, 0288, 0322, 0401
 - **land-cover**: 0065, 0067, 0068, 0072, 0076, 0211, 0315, 0339
-- **landing**: 0027, 0051, 0057, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306, 0323, 0378, 0398
+- **landing**: 0027, 0051, 0057, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306, 0323, 0378, 0398, 0409
 - **launcher**: 0209, 0221, 0278, 0296, 0298
 - **layout**: 0002, 0008, 0014, 0018, 0020, 0023, 0045, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0281, 0300, 0334, 0394, 0406
 - **link**: 0313
@@ -500,7 +501,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250, 0296
-- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371, 0374, 0378, 0379, 0386, 0388, 0389, 0390, 0391, 0392, 0397, 0398, 0399, 0400, 0405
+- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371, 0374, 0378, 0379, 0386, 0388, 0389, 0390, 0391, 0392, 0397, 0398, 0399, 0400, 0405, 0409
 - **profile**: 0307, 0309, 0319, 0333, 0338
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395
@@ -538,7 +539,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **streaming**: 0244, 0313, 0317, 0325, 0329, 0363, 0364, 0369, 0387, 0404
 - **studies**: 0204
 - **surface**: 0261
-- **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290, 0371, 0378
+- **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290, 0371, 0378, 0409
 - **theme**: 0301, 0341, 0342
 - **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371, 0379, 0400
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323, 0366, 0368, 0388, 0389, 0390, 0391, 0392, 0397, 0398, 0399, 0400, 0405
