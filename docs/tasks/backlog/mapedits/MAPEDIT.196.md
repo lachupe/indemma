@@ -1,0 +1,82 @@
+---
+id: "MAPEDIT.196"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "3328c66a48e624b91a8059282511689b"
+requested_at: "2026-10-31T12:20:16Z"
+---
+
+# MAPEDIT.196 — this dock is still blinking like crazy, because it touches the ground below it. Most proper decision
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "709",
+    "overlay_path": "res://data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "709"
+  },
+  "created_at": "2026-10-31T12:20:16Z",
+  "description": "this dock is still blinking like crazy, because it touches the ground below it. Most proper decision is to actually GET RID of the earth below it - there is water. This is a dock on the water adjoint to the house",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "3328c66a48e624b91a8059282511689b",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          41.0,
+          -46.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          41.0,
+          -46.0,
+          5.14945650100708
+        ]
+      },
+      "key": "fp:e060fc241010",
+      "map_id": "709",
+      "mmapper_cell": [
+        41,
+        -46,
+        0
+      ],
+      "name": "On a Dock"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Batch 2026-10-31
+
+Routed to the water track (the Coordinator's BAKE.5 with FIX.246, 2026-10-31): the dock's ground and z-fight are fixed there map-wide, not by an overlay edit here.
+
+Triage 2026-11-07 (map-edit coordinator): another track's: BAKE.5/FIX.246.

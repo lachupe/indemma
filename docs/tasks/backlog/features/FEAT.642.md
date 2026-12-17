@@ -1,0 +1,43 @@
+---
+id: "FEAT.642"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+---
+
+# FEAT.642 — Meshy API v2: meshy.py, img.py and prompt.py speak only v2 before v1 ends (features end 2027-01-15, stops 2027-03-15)
+## Goal and scope
+
+Request: branch review 2026-12-16. Meshy's API v2 went live 2026-12-02; v1 gets no features after 2027-01-15 and stops 2027-03-15. Main's tools/meshy/meshy.py still calls /v1/ for image3d, rig, retexture, remesh and the like (only text3d is on /v2).
+Outcome: meshy.py, img.py and prompt.py speak only v2 through one sender (`send()` creates a task on /openapi/v2/<endpoint> and reads it back from /tasks/ID, results under "output"); `call()` refuses fields v2 answers with 400 (mode, model_type, remove_background, image_style_url, symmetry_mode, ...) before a request leaves the machine; image3d/multi3d name the paint model on every task; text3d is one call; docs updated; new tests/test_meshy_v2.py.
+
+Fact and owner: tools/meshy/meshy.py.
+
+## Acceptance
+
+- No /v1/ call remains in tools/meshy; the python meshy tests pass without a paid call.
+
+## Validation
+
+tests/test_meshy_v2.py and the other Python meshy tests; no paid call needed.
+
+## Decisions and evidence
+
+Branch `feat/meshy-v2` @ 2e89ff2d1f (1 commit); merge-tree against main was clean on 2026-12-16. Hard deadline: 2027-01-15 (features end), 2027-03-15 (v1 stops).
+
+## Handoff / resume
+
+Updated: 2026-12-16
+Commit: none on main
+Implemented: nothing on main; the branch holds the whole change
+Validation: none run in this cleanup
+Next action: land feat/meshy-v2 as is after the Python meshy tests
+Blockers / unverified: a live v2 task has not been run on main
+
+## Branch notes 2026-12-16 (branch cleanup)
+
+Branch origin/feat/meshy-v2 is worth landing (small, low risk, has a deadline); it is not deleted by this record.

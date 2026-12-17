@@ -1,0 +1,86 @@
+---
+id: "MAPEDIT.735"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "793be4e459bd7ea0bab25b3de110d3e0"
+requested_at: "2026-11-14T16:12:20Z"
+---
+
+# MAPEDIT.735 — north is still blocked by the hillside.
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "5213",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "5213"
+  },
+  "created_at": "2026-11-14T16:12:20Z",
+  "description": "north is still blocked by the hillside.",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "793be4e459bd7ea0bab25b3de110d3e0",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          280,
+          -76
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          280,
+          -76,
+          0.36472487449646
+        ]
+      },
+      "key": "mume:15541596",
+      "map_id": "5213",
+      "mmapper_cell": [
+        280,
+        -76,
+        0
+      ],
+      "name": "Thorny Brush"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-14T16:12:28.585Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
+
+Left open: block B3 (cave mouths and way-in models on the open land: where the bake seats them), for the Caves session. Thorny Brush 5213's north way leads into the cave instance space:thorny-cavern (MAPEDIT.689, landed 2026-11-14 08:41, before this request), its mouth a portal 0.5 x 0.25 against 5213's north side under the road raised over it by HS.111 (at least 4). "north is still blocked by the hillside": the mouth is not seen as a way through that face; seating it is B3's rule, not a hand line.

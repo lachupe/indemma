@@ -1,0 +1,84 @@
+---
+id: "MAPEDIT.1212"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "91979f0431031a41d0299df63d71d510"
+requested_at: "2026-11-25T23:27:17Z"
+---
+
+# MAPEDIT.1212 — join northern and this instances! its one space
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "109529",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "109529"
+  },
+  "created_at": "2026-11-25T23:27:17Z",
+  "description": "join northern and this instances! its one space",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "request_id": "91979f0431031a41d0299df63d71d510",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          354,
+          -37
+        ],
+        "frame": "space:the-troll-warrens",
+        "size": [
+          1,
+          1
+        ],
+        "storey": -5
+      },
+      "display": {
+        "frame": "space:the-troll-warrens",
+        "position": [
+          354,
+          -37,
+          -5
+        ]
+      },
+      "key": "mume:5596205",
+      "map_id": "109529",
+      "mmapper_cell": [
+        361,
+        -27,
+        0
+      ],
+      "name": "Troll Burrow"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-25T23:27:22.652Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): not specced: joining two rule spaces of 280 and 120 rooms (the-trollshaws and the-troll-warrens) is a layout job. Not staged.

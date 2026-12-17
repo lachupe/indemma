@@ -1,0 +1,38 @@
+---
+id: "FEAT.325"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.325 — Ways out of a place marked inside: an archway in the wall and a small label naming where it leads (MAPEDIT.487, 491, 908)
+## Goal and scope
+
+Three user requests ask the same: inside a place (an instance), its way out is not marked: MAPEDIT.908 (2026-11-17, A Tunnel in the Hills 2725 west, the Tunnel in the Hills instance's way out to A Hidden Trail 17719: "west is not yet marked as exit? A door? A door archway? May be even add text stating where it leads?"), MAPEDIT.487 ("this exit south deserves a note, where it leads to"), MAPEDIT.491 ("exit west deserves a note where it leads"). A way with no door flag gets no door look, so no hand field can mark it.
+
+## Acceptance
+
+- Inside a place, each way out to the world is drawn as an opening that reads as a way (an archway in a wall or tunnel side, the place's culture), not a bare gap.
+- A small, restrained label names where it leads (the room or place outside), within the decisions page's label rules.
+
+## Validation
+
+Captures inside the three tickets' rooms; quick gate.
+
+## Decisions and evidence
+
+Filed 2026-11-19 by pack-1119 helper C3 from MAPEDIT.908; no existing FEAT found (task_index find: where it leads, way out label, exit label instance). Related: FEAT.97 (review every archway), FEAT.272 (ways up and down).
+
+## Handoff / resume
+
+Updated: 2026-11-19 (filed by pack-1119 helper C3)
+Commit: none
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: nothing
+Validation: none
+Next action: the coordinator schedules it; the label wording and look are the user's choice
+Blockers / unverified: none

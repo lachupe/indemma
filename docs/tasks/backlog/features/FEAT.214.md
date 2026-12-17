@@ -1,0 +1,43 @@
+---
+id: "FEAT.214"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "geometry/caves"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.214 — Plain caves take variations or props from their neighbouring culture (188 cave rooms with no wall style)
+## Goal and scope
+
+188 cave rooms have no wall style of their own, and every cave neighbour they have shares one style: orcish 18, dwarven 33,
+cut rock 109, the rest small groups. They keep plain cave walls, but take cave variations or props from that neighbouring
+culture (e.g. orcish: crude timbering, bones, rough-hewn niches; dwarven: dressed stone patches, worked lintels at ways, braziers;
+cut rock: tool-marked faces, squared openings), so a plain cave reads as part of the place around it.
+
+Belongs with the FEAT.212 cave shell: build it on the shell (variations of the shell's faces, props placed on it), after the mains.
+
+## Acceptance
+
+- A plain cave room whose cave neighbours share one culture shows that culture's variations or props; its walls stay cave walls.
+- The culture is read once per room from its neighbours (one rule, no per-room list); rooms with mixed or no styled neighbours are unchanged.
+- A rule test on a synthetic cave group; no Meshy without the user's word.
+
+## Validation
+
+The cave smokes of FEAT.212; off-screen before/after of one room per culture.
+
+## Decisions and evidence
+
+The user, 2026-11-09 (via the coordinator): "Keep them cave, but add a ticket to add cave variations or props to make caves look
+like neighboring culture." Counts from the coordinator's survey of cave rooms with no wall style whose cave neighbours agree.
+
+## Handoff / resume
+
+Updated: 2026-11-09 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: after the mains, with FEAT.212's cave shell
+Blockers / unverified: FEAT.212

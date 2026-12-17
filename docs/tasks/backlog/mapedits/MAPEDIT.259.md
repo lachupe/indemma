@@ -1,0 +1,84 @@
+---
+id: "MAPEDIT.259"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "44401d61d4656aadca96d87a1a3115cd"
+requested_at: "2026-10-31T23:08:29Z"
+---
+
+# MAPEDIT.259 — west appears to be walkable, but its not
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "110563",
+    "overlay_path": "res://data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "110563"
+  },
+  "created_at": "2026-10-31T23:08:29Z",
+  "description": "west appears to be walkable, but its not",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "44401d61d4656aadca96d87a1a3115cd",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          51.0,
+          -88.0
+        ],
+        "frame": "",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          51.0,
+          -88.0,
+          0.116975203156471
+        ]
+      },
+      "key": "fp:b124ee8f12be",
+      "map_id": "110563",
+      "mmapper_cell": [
+        51,
+        -88,
+        0
+      ],
+      "name": "Sandy Beach"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Batch 2026-11-01
+
+Not geometry: routed to the closed west side reads as walkable: a side look question (boundaries), left for the user's review. See docs/tasks/mapedit-batch-2026-11-01/README.md.
+
+Triage 2026-11-07 (map-edit coordinator): another track's: sides.
+
+Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: a closed side that looks walkable, block B4 (open-looking closed sides).

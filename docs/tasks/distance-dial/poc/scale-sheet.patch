@@ -1,0 +1,297 @@
+diff --git a/src/runtime/bodies/entity_view.gd b/src/runtime/bodies/entity_view.gd
+index af0aca543..16951f12f 100644
+--- a/src/runtime/bodies/entity_view.gd
++++ b/src/runtime/bodies/entity_view.gd
+@@ -20,6 +20,39 @@ extends Node3D
+ 
+ ## How tall a person stands, in room units. A room is sixteen across.
+ const HEIGHT: float = 1.7
++
++## POC (throwaway): the scenery/figure scale f from POC_F, 1.0 when unset.
++static func poc_f() -> float:
++	return float(OS.get_environment("POC_F")) if OS.get_environment("POC_F") != "" else 1.0
++
++## POC (throwaway): `src` poses scaled by f (about their own origin; `lift` also scales the height of the origin, for crowns that
++## hang over trunks), and with `cap` > 1 up to 1/f^2 jittered copies (within `spread` of the original, capped at `cap`).
++static func poc_poses(src: Array, cap: int = 1, lift: bool = false, spread: float = 3.0) -> Array[Transform3D]:
++	var out: Array[Transform3D] = []
++	var f: float = poc_f()
++	if f >= 1.0:
++		out.assign(src)
++		return out
++	var k: int = clampi(roundi(1.0 / (f * f)), 1, maxi(cap, 1))
++	var jitter := RandomNumberGenerator.new()
++	jitter.seed = 4242 + src.size()
++	for pose: Variant in src:
++		var t: Transform3D = pose
++		for c: int in range(k):
++			var at: Vector3 = t.origin
++			if lift:
++				at.y *= f
++			var turn: float = 0.0
++			if c > 0:
++				var a: float = jitter.randf_range(0.0, TAU)
++				var r: float = spread * sqrt(jitter.randf())
++				at += Vector3(cos(a) * r, 0.0, sin(a) * r)
++				turn = jitter.randf_range(0.0, TAU)
++			var basis: Basis = t.basis.scaled(Vector3.ONE * f)
++			if c > 0:
++				basis = basis.rotated(Vector3.UP, turn)
++			out.append(Transform3D(basis, at))
++	return out
+ ## The bodies a figure is drawn with when nothing says what it is: the player before a profile is
+ ## chosen, the ghost, the placement editor's figures. Plain townsfolk in plain clothes, relative
+ ## to MODEL_ROOT, picked by identity so that one name keeps one body.
+@@ -612,6 +645,7 @@ func configure_creature(appearance: Dictionary, title: String) -> void:
+ 				attach_accessory(str(entry), {})
+ 	marks.mark(tint)
+ 	plate.position.y = height + 0.32
++	scale = Vector3.ONE * poc_f()
+ 	if plate.get_parent() == null:
+ 		add_child(plate)
+ 	plate.set_title(title)
+@@ -627,6 +661,7 @@ func configure(tint: Color, title: String, identity: String = "") -> void:
+ 		BodyModel.build_capsule(self, material)
+ 	marks.mark(tint)
+ 	plate.position.y = HEIGHT + 0.32
++	scale = Vector3.ONE * poc_f()
+ 	if plate.get_parent() == null:
+ 		add_child(plate)
+ 	plate.set_title(title)
+diff --git a/src/runtime/rooms/band_kit.gd b/src/runtime/rooms/band_kit.gd
+index 49ff5b11e..ee3ae4621 100644
+--- a/src/runtime/rooms/band_kit.gd
++++ b/src/runtime/rooms/band_kit.gd
+@@ -181,6 +181,8 @@ static func band_flush(view: MapRoomView, surface: Node3D, ctx: Dictionary, at:
+ 	for name: String in batches:
+ 		var entry: Dictionary = batches[name]
+ 		var placements: Array[Transform3D] = entry["placements"]
++		if EntityView.poc_f() < 1.0 and str(entry["role"]) in BAND_TREE_ROLES:
++			placements = EntityView.poc_poses(placements, 8, false, 1.5)
+ 		var instances := MultiMesh.new()
+ 		instances.transform_format = MultiMesh.TRANSFORM_3D
+ 		instances.mesh = entry["mesh"]
+diff --git a/src/runtime/rooms/canopy_wood.gd b/src/runtime/rooms/canopy_wood.gd
+index 834b04145..fdb4d11a6 100644
+--- a/src/runtime/rooms/canopy_wood.gd
++++ b/src/runtime/rooms/canopy_wood.gd
+@@ -131,6 +131,7 @@ static func close(room: MapRoomView, rng: RandomNumberGenerator, catalogue: MapC
+ 		var reach: float = rng.randf_range(2.8, 3.6)
+ 		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(reach, reach * rng.randf_range(0.35, 0.45), reach * rng.randf_range(0.8, 1.1)))
+ 		placements.append(Transform3D(basis, at + Vector3.UP * (float(ground.call(at)) + middle.y)))
++	placements = EntityView.poc_poses(placements, 1, true)
+ 	var instances := MultiMesh.new()
+ 	instances.transform_format = MultiMesh.TRANSFORM_3D
+ 	instances.use_colors = true
+diff --git a/src/runtime/rooms/map_props.gd b/src/runtime/rooms/map_props.gd
+index b37e8c514..c8251b8a4 100644
+--- a/src/runtime/rooms/map_props.gd
++++ b/src/runtime/rooms/map_props.gd
+@@ -304,6 +304,12 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
+ 		records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"],
+ 			"place": place_kind, "index": index, "item": item["id"], "origin": item["origin"],
+ 			"pinned": bool(item.get("by_hand", false))})
++	# POC (throwaway): an outdoor room's props at size f about their own place; decks and ways stay.
++	if EntityView.poc_f() < 1.0 and room.sky == RoomSky.OPEN and room.terrain != "INDOORS":
++		for held: Node in group.get_children():
++			var prop := held as Node3D
++			if prop != null and bool(prop.get_meta("movable", true)):
++				prop.scale *= EntityView.poc_f()
+ 	group.set_meta("records", records)
+ 	group.set_meta("unplaced", unplaced)
+ 	group.set_meta("shared", shared)
+diff --git a/src/runtime/rooms/portal_icon.gd b/src/runtime/rooms/portal_icon.gd
+index 5909805b2..ac978d41c 100644
+--- a/src/runtime/rooms/portal_icon.gd
++++ b/src/runtime/rooms/portal_icon.gd
+@@ -320,6 +320,7 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
+ 		bounds = box if bounds.size == Vector3.ZERO else bounds.merge(box)
+ 	var fit: float = minf(minf(across / maxf(bounds.size.x, 0.001), deep / maxf(bounds.size.z, 0.001)),
+ 		tallest / maxf(bounds.size.y, 0.001))
++	fit *= EntityView.poc_f()   # POC (throwaway)
+ 	var centre: Vector3 = bounds.get_center()
+ 	var at := Vector3(-centre.x * fit, -bounds.position.y * fit, -centre.z * fit)
+ 	if to_front:
+diff --git a/src/runtime/rooms/room_town.gd b/src/runtime/rooms/room_town.gd
+index 8782f0196..61f805bf0 100644
+--- a/src/runtime/rooms/room_town.gd
++++ b/src/runtime/rooms/room_town.gd
+@@ -55,7 +55,7 @@ static func build_town_props(view: MapRoomView, rng: RandomNumberGenerator, choi
+ 		var point := Vector3(along, 0.0, out) if rng.randf() < 0.5 else Vector3(out, 0.0, along)
+ 		# A crate is knee high whatever the pack thought, so props are sized by height too.
+ 		var wanted: float = rng.randf_range(0.5, 0.95) * (2.6 if piece in TownKit.LANDMARKS else 1.0)
+-		var scale: float = wanted / TownKit.height_of(piece)
++		var scale: float = wanted / TownKit.height_of(piece) * EntityView.poc_f()   # POC (throwaway)
+ 		var node := MeshInstance3D.new()
+ 		node.name = "Prop_" + piece
+ 		node.mesh = mesh
+diff --git a/src/runtime/rooms/terrain_dressing.gd b/src/runtime/rooms/terrain_dressing.gd
+index 0deee309f..2fd64ae7a 100644
+--- a/src/runtime/rooms/terrain_dressing.gd
++++ b/src/runtime/rooms/terrain_dressing.gd
+@@ -333,6 +333,10 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
+ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary[String, Array], rng: RandomNumberGenerator,
+ 		deep: bool, ground_tint: Color, prefix: String) -> void:
+ 	var terrain: String = room.terrain
++	# POC (throwaway): scenery at size f, about 1/f^2 as many, jittered copies.
++	var poc: float = EntityView.poc_f()
++	if poc < 1.0:
++		poc_scale(room, groups, poc)
+ 	# What was planted past the clearance rule -- a dark wood's trunks at the room's edge, beyond where people stand
+ 	# (stand_tall()) -- is taken off a road it would stand on, now that the roads leave their sides off the middle.
+ 	if not _dressing_roads.is_empty():
+@@ -441,6 +445,45 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
+ 			NatureKit.cast_tree_shadow(batch)
+ 		room.add_child(batch)
+ 
++## POC (throwaway).
++const POC_BUDGET: int = 4000
++static func poc_scale(room: MapRoomView, groups: Dictionary[String, Array], f: float) -> void:
++	var copies: int = maxi(1, int(round(1.0 / (f * f))))
++	var seed_rng := RandomNumberGenerator.new()
++	seed_rng.seed = hash(room.id) + 7
++	var base: int = 0
++	for group: String in groups:
++		if not group in GROUND_PIECES:
++			base += (groups[group] as Array).size()
++	var k: int = clampi(copies, 1, maxi(1, POC_BUDGET / maxi(base, 1)))
++	var trees: int = 0
++	var bushes: int = 0
++	for group: String in groups.keys():
++		if group in GROUND_PIECES:
++			continue
++		var out: Array = []
++		for pose: Variant in groups[group]:
++			var t: Transform3D = pose
++			for c: int in range(k):
++				var at: Vector3 = t.origin
++				if c > 0:
++					var a: float = seed_rng.randf_range(0.0, TAU)
++					var r: float = 3.0 * sqrt(seed_rng.randf())
++					at += Vector3(cos(a) * r, 0.0, sin(a) * r)
++					at.x = clampf(at.x, -7.0, 7.0)
++					at.z = clampf(at.z, -7.0, 7.0)
++				var nt := Transform3D(t.basis.scaled(Vector3.ONE * f), at)
++				if c > 0:
++					nt.basis = nt.basis.rotated(Vector3.UP, seed_rng.randf_range(0.0, TAU))
++				out.append(nt)
++		groups[group] = out
++		if NatureKit.is_tree(group) or NatureKit.is_kit_tree(group) or group.begins_with("tree"):
++			trees += out.size()
++		else:
++			bushes += out.size()
++	if str(room.id) == OS.get_environment("POC_ROOM"):
++		print("POC room %s f=%.2f copies=%d (of %d wanted): trees %d, other scenery (bushes/ferns/rocks) %d" % [room.id, f, k, copies, trees, bushes])
++
+ ## FEAT.67 point 3 (the user, 2026-10-18: "Denser trees, brush or scree toward the border, thinning toward the room's centre and
+ ## its exits"): the room's growth and stones gather toward its closed sides and thin toward its middle and the ways out, so a
+ ## wood reads as clearings joined by paths and a mountain room as a shelf between scree. The open sides of the room build_details()
+@@ -767,6 +810,7 @@ static func close_canopy(room: MapRoomView, rng: RandomNumberGenerator, patch: D
+ 		placements.append(Transform3D(basis, at + Vector3.UP * (float(ground.call(at)) + high)))
+ 	if placements.is_empty():
+ 		return
++	placements = EntityView.poc_poses(placements, 1, true)
+ 	var instances := MultiMesh.new()
+ 	instances.transform_format = MultiMesh.TRANSFORM_3D
+ 	instances.use_colors = true
+diff --git a/src/runtime/world/cover_clutter.gd b/src/runtime/world/cover_clutter.gd
+index 87970e59c..cb8a1718c 100644
+--- a/src/runtime/world/cover_clutter.gd
++++ b/src/runtime/world/cover_clutter.gd
+@@ -335,6 +335,8 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
+ 	var reach: float = float(CoverPlan.DETAIL[_tier]["reach"])
+ 	for key: String in by_mesh:
+ 		var poses: Array = by_mesh[key]
++		if EntityView.poc_f() < 1.0:   # POC (throwaway): size only
++			poses = EntityView.poc_poses(poses)
+ 		var multi := MultiMesh.new()
+ 		multi.transform_format = MultiMesh.TRANSFORM_3D
+ 		multi.mesh = _meshes[key]
+diff --git a/src/runtime/world/map_filler.gd b/src/runtime/world/map_filler.gd
+index 11f4cc30a..ab77264fb 100644
+--- a/src/runtime/world/map_filler.gd
++++ b/src/runtime/world/map_filler.gd
+@@ -428,6 +428,8 @@ func build_chunk(_window: MapWindow, chunk: Vector2i, wanted: Dictionary) -> voi
+ 	node.position = chunk_origin(chunk)
+ 	for key: String in by_key:
+ 		var poses: Array = by_key[key]
++		if EntityView.poc_f() < 1.0:   # POC (throwaway): size only
++			poses = EntityView.poc_poses(poses)
+ 		var layer := make_layer(key, float(wanted["reach"]))
+ 		layer.multimesh.instance_count = poses.size()
+ 		for k: int in range(poses.size()):
+diff --git a/src/runtime/world/surround_cover.gd b/src/runtime/world/surround_cover.gd
+index e8c3ca325..bac25086d 100644
+--- a/src/runtime/world/surround_cover.gd
++++ b/src/runtime/world/surround_cover.gd
+@@ -56,7 +56,7 @@ func add_cover(cover: Dictionary) -> void:
+ 		var size: float = NatureKit.scale_for(piece, 0.7 if piece in TUFTS else 0.35)
+ 		var tiles: Dictionary[Vector2i, PackedFloat32Array] = {}
+ 		for place: Transform3D in places:
+-			var basis: Basis = place.basis.scaled(Vector3.ONE * size)
++			var basis: Basis = place.basis.scaled(Vector3.ONE * size * EntityView.poc_f())
+ 			var at: Vector3 = place.origin
+ 			var tile := Vector2i(floori(at.x / InstanceSurround.TILE), floori(at.z / InstanceSurround.TILE))
+ 			if not tiles.has(tile):
+diff --git a/tools/poc_scale.sh b/tools/poc_scale.sh
+new file mode 100755
+index 000000000..4c1277106
+--- /dev/null
++++ b/tools/poc_scale.sh
+@@ -0,0 +1,20 @@
++#!/usr/bin/env bash
++# THROWAWAY POC: one run per scenery scale f, 4 views each. usage: tools/poc_scale.sh ROOM OUTDIR f1 f2 ...
++set -uo pipefail
++cd "$(dirname "$0")/.."
++source ./map.conf
++room="$1"; out="$(realpath -m "$2")"; shift 2
++for f in "$@"; do
++  tag="f$(echo "$f" | tr -d .)"
++  c=$(python3 -c "print(round(10*$f,3))")
++  mkdir -p "$out/raw-$tag"
++  views=("--view=${tag}_today_room:$room:orbit:0:0.7:46" "--view=${tag}_today_close:$room:orbit:0:0.7:$c"
++         "--view=${tag}_low_room:$room:orbit:180:0.35:46" "--view=${tag}_low_close:$room:orbit:180:0.35:$c")
++  project="$(sed -n 's/^config\/name="\(.*\)"$/\1/p' project.godot | head -n 1)"
++  share="$out/raw-$tag/run/data/godot/app_userdata/$project/share"; mkdir -p "$share"
++  printf '[share]\n\nenabled=false\nasked=true\ninstall_id=""\ntoken=""\n' > "$share/install.cfg"
++  POC_F="$f" POC_ROOM="$room" STAGGER=0 tools/godot_slot.sh tools/headless_gpu_run.sh --out="$out/raw-$tag/run" --method=forward_plus \
++    --display=xvfb --vk-icd=/usr/share/vulkan/icd.d/nvidia_icd.json --egl-vendor=/usr/share/glvnd/egl_vendor.d/10_nvidia.json \
++    --size=1600x1000 --expect=NVIDIA --done='^World capture: done' --timeout=900 -- --script res://tools/world_capture.gd -- \
++    --map="$MUME_MAP" --out="$out/raw-$tag" --limit=850 "${views[@]}" 2>&1 | tee "$out/raw-$tag/log.txt" | grep -i "POC\|draw\|frame\|primitive\|error" | head -20
++done
+diff --git a/tools/poc_views.sh b/tools/poc_views.sh
+new file mode 100755
+index 000000000..fdb74f135
+--- /dev/null
++++ b/tools/poc_views.sh
+@@ -0,0 +1,16 @@
++#!/usr/bin/env bash
++# THROWAWAY POC: one run, arbitrary views. usage: [POC_F=f] tools/poc_views.sh TAG OUTDIR view-spec...
++set -uo pipefail
++cd "$(dirname "$0")/.."
++source ./map.conf
++tag="$1"; out="$(realpath -m "$2")"; shift 2
++mkdir -p "$out/raw-$tag"
++views=(); for v in "$@"; do views+=("--view=$v"); done
++project="$(sed -n 's/^config\/name="\(.*\)"$/\1/p' project.godot | head -n 1)"
++share="$out/raw-$tag/run/data/godot/app_userdata/$project/share"; mkdir -p "$share"
++printf '[share]\n\nenabled=false\nasked=true\ninstall_id=""\ntoken=""\n' > "$share/install.cfg"
++STAGGER=0 tools/godot_slot.sh tools/headless_gpu_run.sh --out="$out/raw-$tag/run" --method=forward_plus \
++  --display=xvfb --vk-icd=/usr/share/vulkan/icd.d/nvidia_icd.json --egl-vendor=/usr/share/glvnd/egl_vendor.d/10_nvidia.json \
++  --size=1600x1000 --expect=NVIDIA --done='^World capture: done' --timeout=1700 -- --script res://tools/world_capture.gd -- \
++  --map="$MUME_MAP" --out="$out/raw-$tag" --limit=1600 "${views[@]}" > "$out/raw-$tag/log.txt" 2>&1
++grep -icE "error" "$out/raw-$tag/log.txt"; ls "$out/raw-$tag" | grep -c png
+diff --git a/tools/world_capture.gd b/tools/world_capture.gd
+index 4e06523fd..e1205a1ba 100644
+--- a/tools/world_capture.gd
++++ b/tools/world_capture.gd
+@@ -383,6 +383,9 @@ func place(view: Dictionary) -> void:
+ 			app.rig.yaw = float(view["yaw"])
+ 			app.rig.pitch = float(view["pitch"])
+ 			app.rig.camera.size = float(view["size"])
++			if str(view["name"]).ends_with("close"):
++				app.rig.room_scale = EntityView.poc_f()
++				app.rig.camera.near = 0.01
+ 			app.rig.update_camera()
+ 		"eyes", "side":
+ 			# "side": the eyes on one side of the room, a little down so the foot of what stands along it shows

@@ -1,0 +1,89 @@
+---
+id: "MAPEDIT.1173"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "5d2812cb859125fb7dd418e7d4cf38bd"
+requested_at: "2026-11-25T22:21:44Z"
+---
+
+# MAPEDIT.1173 — exit north may be a normal stair going north up here
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "5587",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "5587"
+  },
+  "created_at": "2026-11-25T22:21:44Z",
+  "description": "exit north may be a normal stair going north up here",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "request_id": "5d2812cb859125fb7dd418e7d4cf38bd",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          321,
+          -70
+        ],
+        "frame": "space:the-last-bridge-fortress",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-last-bridge-fortress",
+        "position": [
+          321,
+          -70,
+          0
+        ]
+      },
+      "key": "mume:1141816",
+      "map_id": "5587",
+      "mmapper_cell": [
+        321,
+        -69,
+        0
+      ],
+      "name": "Tower Stairwell"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-25T22:21:49.422Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Not staged (2026-11-29 laptop batch): the Tower Stairwell 5587's way north already meets The Tower's Second Floor 5630 (its south side one storey over 5587's north side, MAPEDIT.16; space_dump: no jump). What the way is drawn as (the kind the words give, e.g. a winding stair from "stone stairwell") cannot be set by hand for a north way: the overlay's `ways` takes only up/down and `way_models` only models of the kind already read. Needs a look at the drawn way and likely a rule/code change (a hand way kind for level-crossing compass ways).
+
+
+## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
+
+Still open: the way north already meets The Tower's Second Floor 5630 (note above); drawing it as a stair going north and up needs a hand or rule way kind for a compass way that crosses a storey, FEAT.272 S2 (block B10). Left for that track.

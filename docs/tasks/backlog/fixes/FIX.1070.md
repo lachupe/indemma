@@ -1,0 +1,45 @@
+---
+id: "FIX.1070"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.1070 — Frame land under a house model: InstanceSurround cuts a modelled room's rect by layout membership while the window hides its Ground (the body outside), so the frame's land shows a hole
+## Goal and scope
+
+Found by the Codex review of FIX.998 (its report review-terrain.md in the storage folder, the finding on bake/land_inputs.py:449). In a frame
+with land (frame_land.bin), a room under a house model is hidden by the window while the body is outside (MapWindow.update_owners(),
+turf_walled), but InstanceSurround cuts its rect from the frame's land by layout membership alone
+(src/runtime/world/instance_surround.gd claimed_cut(), around lines 449-462 and 507). Stand outside a modelled house in a child
+footprint that stays visible: the frame land has a hole where ground_owners says the surround owns the point. FIX.998 found 49
+such rooms drawn in frames.
+
+Fact and owner: `ground.owner` (bake/ground_owners/ground_owners.py:compose: such a room is `floor:<room>` over the surround since
+FIX.998); the frame's reader InstanceSurround.claimed_cut() still decides alone (the facts row's ticket lists it).
+
+## Acceptance
+
+- In a frame with land, a room a house model may hide keeps the frame's land until its floor draws (MapRoomView.floor_drawn()).
+- InstanceSurround reads the record's condition instead of layout membership; its own decider deleted.
+
+## Validation
+
+tests/drawn_ground_smoke.gd frame part counting a room under a house model as drawn only while its floor draws (today it uses the
+shell predicate alone, which is why it stays green); a view outside a framed modelled house.
+
+## Decisions and evidence
+
+- Pre-existing (before FIX.998); kept out of that branch by the coordinator's brief.
+
+## Handoff / resume
+
+Updated: 2026-12-11 (CET)
+Commit: none
+Implemented: nothing (filed)
+Validation: none
+Next action: move InstanceSurround.claimed_cut() onto the ground owner record's floor condition
+Blockers / unverified: none

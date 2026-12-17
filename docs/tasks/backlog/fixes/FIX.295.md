@@ -1,0 +1,63 @@
+---
+id: "FIX.295"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+legacy_id: "FIX.295"
+owner: "unassigned"
+---
+
+# FIX.295 — Curve in the River 110836: the water's outlines wander like a shore, no cell corners or stacked flat rectangles
+## Goal and scope
+
+The user, 2026-10-25, with a screenshot at 110836 Curve in the River (the Silverlode, 396,-158): "And then there are some squares". The
+river's water has rectangular, cell-cornered outlines and flat plates at different levels, with square pits cut into the land; the same as
+the square pool by the Iron Bridge 238 (900/901), the planes stage's channel cores.
+
+Rule: water outlines wander like a natural shore; no cell corners, no stacked flat rectangles.
+
+## Acceptance
+
+- A room of water's stand is a rounded, wandering shape in its core box (bake/water_shape.py), no core rect in its plate.
+- The channel's half width and the fill's reach wander (planes_faces CHANNEL_WANDER_*, FILL_WANDER); land within SHORE_BAND of the level
+  near water is broken by SHORE_NOISE; the fill reaches a land room's stand up to its held core only.
+- A land room's side on water gives its flat core up as a face side does (planes_region.stand_areas_step()).
+- A free land room beside a room of water stands BANK_OVER over it (room_planes, soft, unless the story put it more than 4 under).
+- Where the land still stands under a river after the plane solve, the river steps down to lie between its banks (the user's choice at
+  110836, 2026-10-25, "your recommendation": the river steps down its slope rather than the banks raised): room_planes.step_rivers(),
+  each room of water RIVER_BANK_UNDER under its lowest bank (one under it by RIVER_STEP_MOST or less), never rising downstream (FLOW
+  ways, else one flat reach); cascades between rooms where it steps.
+
+## Validation
+
+Proof bake: world_bake.py --from-stage fine_field on the combined trial's land run (bake-runs/20261025-174740-release-land, inputs release-bake.cSrLNP) into storage/tmp/fix294-295h/world; `world_bake.py --verify` clean (30 ok, no fail). Captures, before (main 6daf329da) and after: storage/tmp/page-2026-10-25-water/{before-main-6daf329da,after-h}/png/{mirror16465W,mirror16466W,curve110836,curve110836S}.png. Unit: `PYTHONHASHSEED=0 python3 -m unittest tests.test_shores`.
+
+## Decisions and evidence
+
+Census (water.bin outline off the sea, tools in the scratch: straight runs of 6+ points along a row or column; square 3x3 corners): main
+35842 outline points, 35.6% in straight runs, 614 square corners. After: 38313, 28.3%, 218 corners. Land rooms beside water under its
+level: 87 pairs on main, 47 after. 110836: rounder pools and a wandering river, but the band of 110839-110841 (33.53) still runs on the
+cell's line south where 110760 and 110781 stand 3.9 and 3.2 under it (their story floors 34.8 and 36.7; the plane solve lets them down the
+slope to 110761 at 23-28, and the soft bank rule loses there): a level decision for that slope (raise the banks harder, or step the reach).
+Straight outlines come from: the water rooms' core boxes (rounded), the channel's one width (wanders), the land planes' straight contours
+(shore noise), and land rooms under the water beside it (the bank rule, partly).
+
+The river's step (planes-only proof, world_bake --from-stage planes on the combined trial's release-world run, storage/tmp/fix295-step/
+world, verify clean 33 ok): 55 rooms of water stepped (the most 6.09); 110839-110841 at 29.53 (were 33.53) under 110760 at 29.64, 110842
+at 22.94; land rooms beside water under its level 87 pairs on main, 13 after. Captures: storage/tmp/page-2026-10-25-water/after-step/png/
+{curve110836,curve110836S}.png: the Silverlode in its channel under its banks, cut banks where it steps.
+
+## Handoff / resume
+
+Updated: 2026-10-25
+Commit: fix/water-shores-squares
+Implemented: see Acceptance.
+Validation: proof bake verify clean; censuses; captures; unit tests.
+Next action: ride the next trial.
+Blockers / unverified: the map tier on a bake.
+Proposed TODO / changelog text: River and lake outlines wander like shores; fewer square pools.
+
+## Review 2026-11-02
+
+The user's look (tools/verify_tickets.py review page): reject. It appears to me on the screenshots there are still some rectangulars and totally straight lines sticking out at the waterfall edge for example

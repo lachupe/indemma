@@ -1,0 +1,90 @@
+---
+id: "FEAT.370"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "hud"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.370 — Client language 5: place actions (room, mob, item) in the quick panel
+
+Area: hud
+Depends on: FEAT.366
+Owner: unassigned
+
+## Goal and scope
+
+Spec: [docs/tasks/client-language/spec.md](../../client-language/spec.md), "Slots and the quick panel". The user, 2026-11-27: "Enter some backway
+room where you have to do 'pull lever' to open exit ... or say 'open portcullis', or say 'citizenship' or some
+dialogs with mobs. This may be done as actions on rooms or mob or items and managed via the quick panel."
+
+- `#quick -room ID|-mob WORD|-item WORD LABEL=COMMAND` and `#unquick`: entries shown in the quick panel while their
+  room is the current one or their mob or item is present; a click runs the command; an entry can be bound.
+- Kept in the profile files and in a shared shipped file of place facts (facts about the game, not taste).
+- Replaces the ranked fight offers of `SmartPanel`/`QuickStrip` and `data/ui/smart_panel.json`.
+
+## Acceptance
+
+- Entering the room shows its entries, leaving hides them; a present mob or item shows its entries.
+- A click runs the entry's command; a binding to the same command shows its key on the entry.
+
+## Validation
+
+A quick panel smoke on a fixed room and fixed room contents; `tools/quick_gate.sh`.
+
+## Decisions and evidence
+
+Depends on FEAT.366 (selection) per Fable, 2026-11-27.
+
+## Handoff / resume
+
+Updated: 2026-11-27 (ticket written; Fable reviewed the drafts against main 398c9f104)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: claim after FEAT.366 lands
+Blockers / unverified: none
+
+Slice 1 (2026-12-09, branch feat/quick-from-action-370): the session form, for an action. The user, 2026-12-09: "We need
+a way to add quick action through #action! (communicate with builtin session)"; which panel: "I mean the quick action
+bar. which appears above the slots"; on the limit: "Do we have a sane limit for the amount of quick actions? some
+prioritues?". Decided by Fable the same day and built so:
+- `#quick [-for SECONDS] [-pri N] LABEL=COMMAND` (the options in either order; N 0 to 9, 5 where none; a label of at most
+  24 letters) and `#unquick LABEL`; a bare `#quick` lists them. A click runs COMMAND as a `#button` does. The user's
+  example works as written: `#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1`.
+- The bar is the band over the cells, `Hud.selected_row` (the fight line and the door row); the session buttons are its
+  third part, `QuickButtons` (src/runtime/hud/quick_buttons.gd), the one owner of the list, the order, the limit and
+  the time (fact `hud.quick_buttons`). Not the saved `#button` row (under the cells), not QuickStrip.
+- At most six stand; the higher priority first, the newer first among equals; a seventh pushes out the lowest priority,
+  the oldest among equals; a newcomer lower than all six is not shown. A narrow band leaves the last undrawn; no wrap.
+- Never written to a file; cleared when the link drops and when the character leaves the game (the session's one
+  forget). No timer: the node counts the seconds in its own frame, so nothing fires after a clear.
+- A `#quick` that puts its button says nothing in the Log (an action may fire it often); a refusal does.
+- Guard: tests/quick_buttons_smoke.gd.
+- Left of FEAT.370: the saved forms `#quick -room ID|-mob WORD|-item WORD` (refused with a plain line for now), a key
+  shown on an entry, the replacement of SmartPanel/QuickStrip, and the guide's separate slide for the example (the
+  user: "Mention this as a separate slide. action puts a name on quick panel bar.").
+
+### 2026-12-09 (quick actions from an #action)
+
+The user, 2026-12-09, on the guide slides (relayed by the UX/UI session, verbatim): "We need a way to add quick action
+through #action! (communicate with builtin session)".
+
+Decided by Fable, 2026-12-09: the quick row's cells take a session form of `#quick`, usable in any command line and so in an
+action's body: `#quick [-for SECONDS] LABEL=COMMAND` puts a button on the quick row, `#unquick LABEL` takes it away; with
+`-for` it leaves by itself. Such a button is never written to a file and is cleared when the link drops. Example:
+`#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1`. The saved forms of this ticket (`#quick -room ID ...`,
+`-mob`, `-item`) are the same cells, shown while they apply. `#button` stays the saved alias row.
+
+With it, the guide's page `the_action_panel` (data/guide/pages.json, FEAT.585) gets the `#quick` example line; `#button` stays named if it still holds. Settled by the user, 2026-12-09 (relayed by the UX/UI session, verbatim): "I mean the quick action bar. which appears above the slots". `#quick` puts its button on that bar, the one above the slots; the guide calls it "the quick action bar".
+
+The user, 2026-12-09 (verbatim): "Do we have a sane limit for the amount of quick actions? some prioritues?" Decided by
+Fable, 2026-12-09: `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, N 0 to 9, default 5. At most 6 session buttons stand at
+once; the game's own buttons of the band (fight line, door row) never leave for them and do not count. Higher priority
+first, among equals the newer first. A seventh pushes out the lowest priority, among equals the oldest; a newcomer lower than
+all six standing is not shown. On a narrow window the lowest in that order are not drawn; nothing wraps.
+
+Which bar (UX/UI, from docs/current/hud-and-input.md "HUD regions"): the band above the cells, with the fight line and the
+door row, not the saved `#button` row under the cells; the builder confirms against Hud.layout().

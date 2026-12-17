@@ -1,0 +1,92 @@
+---
+id: "MAPEDIT.485"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "6dfce02987854e5509819fed292fd4fd"
+requested_at: "2026-11-07T17:21:00Z"
+---
+
+# MAPEDIT.485 — actually this whole room may be replaced by the model we use for the gateway. I mean, make it bigger
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "11543",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "11543"
+  },
+  "created_at": "2026-11-07T17:21:00Z",
+  "description": "actually this whole room may be replaced by the model we use for the gateway. I mean, make it bigger, place it as room model, make it transpared whe char enters it",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "6dfce02987854e5509819fed292fd4fd",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          213.0,
+          -187.0
+        ],
+        "frame": "space:tharbad",
+        "size": [
+          1.0,
+          1.0
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:tharbad",
+        "position": [
+          213.0,
+          -187.0,
+          0.0
+        ]
+      },
+      "key": "mume:3443327",
+      "map_id": "11543",
+      "mmapper_cell": [
+        213,
+        -187,
+        0
+      ],
+      "name": "Inside the North Gate of Tharbad"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Verification 2026-11-16: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> The gatehouse model now is the room and is big, good. But the character inside is hidden under the opaque roof (not transparent when entered). East of the gatehouse the ring wall has a gap with only a low hedge, and a thin dark wall panel with spikes stands alone in the field to the north-east.
+
+Look at: room 11543: 11543-close.png (roof hides the character), 11543-play-north.png (gap right of the gate, dark panel top right)
+
+Pictures:
+- <storage>/ticket-shots/1116-m1115at/MAPEDIT.485/11543-play-north.png
+- <storage>/ticket-shots/1116-m1115at/MAPEDIT.485/11543-play-south.png
+- <storage>/ticket-shots/1116-m1115at/MAPEDIT.485/11543-overview.png
+- <storage>/ticket-shots/1116-m1115at/MAPEDIT.485/11543-close.png
+
+Pipeline 2026-12-01 (ticket cleanup): branch fix/town-gates gone (2026-12-01); back to the open pool.

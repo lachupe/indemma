@@ -1,0 +1,44 @@
+---
+id: "FIX.944"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "geometry/layout"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.944 — A squeezed miniature room keeps its walls: Under the Barn 18762 drawn 0.19 x 0.096 cell
+## Goal and scope
+
+Found judging the FIX.934 development pictures (storage verify new-1205b, 18762 S, main c55264ec7). Under the Barn (18762, a cellar under
+the Decaying Barn 18761) is drawn 0.19 x 0.096 cell: a squeezed miniature room. Its north and south lines stand 0.1 cell apart, so the
+side stage's one stone course (FIX.934 slice 1d joined the two lines; before it two courses lay on one place) runs across the cellar's
+own floor, and from inside the south side is open to the yard. The class: a room the layout squeezes thinner than a wall course is deep;
+its walls cannot stand inside it. The user: "refactor, not per-case fixes".
+
+Fact and owner: room.rect_python (bake/rect_points.py:rect_of, the drawn rectangle the side stage reads; the layout that squeezes it is to be found) and side.stretch_owner (side_stretches.plan()).
+
+## Acceptance
+
+- No room is drawn thinner than a closing course's depth on a side that lays one (a layout rule, or the course sits outside the room: one
+  rule, not a room list); a census or contract test counts such rooms and only falls.
+- 18762 from inside: closed on every side, floor clear of stones.
+
+## Validation
+
+tools/place_walls_census.py --stretches (one_floor, double, inside_apart); test_side_stretches; a view of 18762 facing south after the bake.
+
+## Decisions and evidence
+
+FIX.934 slice 1d (w12b-STATE.md): the doubles 18762:north|/south| lay 0.1 cell apart (lines y -238.56/-238.66). Picture:
+<storage>/verify/new-1205b/pics/FIX_934_building_doors_and_thin_rooms__18762S-*.png.
+
+## Handoff / resume
+
+Updated: 2026-12-05
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: find which layout step squeezes 18762 to 0.096 cell and list every room drawn thinner than a course's depth.
+Blockers / unverified: none

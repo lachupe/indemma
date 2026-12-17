@@ -1,0 +1,64 @@
+---
+id: "FIX.1024"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.1024 — Two ways on the real map point the wrong way at their ends (aim_bad 2, ruled 0)
+## Goal and scope
+
+The ratchet of the ways' ends on the real map allows no way aimed more than 30 degrees off its other end; the new bake has two.
+
+Found by ways_ends_smoke on the first bake after the edges port (the new bake). State of the test: not parked: red in the coordinator's own map-tier run (m3-map) on the new bake, not analysed.
+
+Failing checks (verbatim from the sources):
+
+- `aim_bad in the sample: 2 (ruled 0)`
+
+1 check red on the new bake (m3-map).
+
+Real fault or stale test: Taken as a real fault on the new bake (a ratchet on the real map, no fixture involved); not analysed, the two ways are not named yet.
+
+Suspected cause (from the sources, not proven): none in the sources (ways lane). First step: run the test by name and read the two pairs from its log.
+
+Related: FIX.383 (rewrite of the map-pinning tests, names ways_ends), FIX.795 (way records).
+
+Fact and owner: not looked up (filed from the test triage); the fixing branch names it with `tools/facts.py who`.
+
+## Acceptance
+
+- ways_ends_smoke is green on the current bake and back in its tier in tests/tiers.txt (un-parked; no check removed to get there without a reason in this record).
+
+## Validation
+
+Run ways_ends_smoke by name on the current bake (map tier); the quick gate of the fixing branch.
+
+## Decisions and evidence
+
+- Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
+- Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
+
+## Diagnosis (2026-12-09, the after-bake worker)
+
+Class B (bake side), one pair, not fixed. aim_bad 2 is the two ends of one way: 8413 up and 8416 down, a ladder placed by the ground. Its record in data/world/ways.json.gz has the ground way's ends a = (7453.0, 27.67, 1011.32) and b = (7458.02, 32.52, 1004.46): the piece runs 36 degrees off the line between the two rooms' middles (tests/ways_ends_smoke.gd AIM_DEGREES). The ends come from GroundWays.end_of() and aside_of() in tools/found_gd/ground/ground_ways.gd; which of them turned this pair is not found yet (it needs the planner run on that pair, the ways lane's). The check is a rule (a way points at the room it leads to), the count's "ruled 0" is its ratchet and stays.
+
+## Cause and fix (2026-12-11, the laptop worker)
+
+Cause: GroundHeight.edge_point() cast its ray from the plate's centre (`plate.c`), not from the room's middle. 8413 and 8416 are stacked, one cell wide, their middles on one x; their plates' centres lie 3 units either side of it, so the two ends (x 7453.0 and 7459.0) ran 36 degrees off the middle-to-middle line. It was not side_toward() (side 1 and 3, right for a pair stacked in y) nor aside_of().
+
+Fix at the owner: with a target, edge_point() takes the point on the line from the room's middle to the target's middle, as far as the rect and the plate's rim allow (rim_reach_along()); with no target it is as before. Both ends of the pair now stand on x 7456.0. A planner census over every up/down exit of the map: 1332 ways, none over 30 degrees (worst 22). Fact row way.end_point added.
+
+NEEDS BAKE: ways_ends_smoke reads the recorded ways (data/world/ways.json.gz), which hold the old ends; it stays red (aim_bad 2, and ends_bad where the recorded ends differ from the planner's) until the package's bake regenerates them. Red on origin/main: aim_bad 2 (ruled 0); on this branch before the bake the same 2 plus the stale-record ends_bad.
+
+## Handoff / resume
+
+Updated: 2026-12-11 Europe/Riga
+Commit: branch fix/1024-ways-ends
+Implemented: GroundHeight.edge_point() aims along the room-middle line; fact row way.end_point
+Validation: planner census 0 of 1332 ways over 30 degrees; ways_ends_smoke needs the new bake
+Next action: the coordinator lands it in a package with a bake, then runs ways_ends_smoke by name
+Blockers / unverified: green smoke only after the bake; other ground-way smokes not yet rerun on the new bake

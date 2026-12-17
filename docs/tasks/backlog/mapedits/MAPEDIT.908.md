@@ -1,0 +1,92 @@
+---
+id: "MAPEDIT.908"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "8fc9c4d98febae48f4cbc7f7b9316a6d"
+requested_at: "2026-11-17T13:44:09Z"
+---
+
+# MAPEDIT.908 — west is not yet marked as exit? A door? A door archway? May be even add text stating where it leads?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "2725",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "2725"
+  },
+  "created_at": "2026-11-17T13:44:09Z",
+  "description": "west is not yet marked as exit? A door? A door archway? May be even add text stating where it leads?",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "8fc9c4d98febae48f4cbc7f7b9316a6d",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          187,
+          -68
+        ],
+        "frame": "space:a-tunnel-in-the-hills",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 1
+      },
+      "display": {
+        "frame": "space:a-tunnel-in-the-hills",
+        "position": [
+          187,
+          -68,
+          1
+        ]
+      },
+      "key": "mume:14913899",
+      "map_id": "2725",
+      "mmapper_cell": [
+        195,
+        -67,
+        0
+      ],
+      "name": "A Tunnel in the Hills"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-17T13:44:21.819Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): read: A Tunnel in the Hills 2725's way west to A Hidden Trail 17719 is the Tunnel in the Hills instance's way out since MAPEDIT.886 (the trail rooms in the world); the side has no door flag, so no door look applies. Left 2026-11-19: needs code: an instance's way out marked inside (an archway in the tunnel wall) and a small label naming where it leads; filed FEAT.p-ways-out-of-a-place-marked-inside (with MAPEDIT.487, 491 asking the same). Visual acceptance: pending.
+
+## Acceptance 2026-11-20: broken
+
+The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
+
+> Still empty opening in the wall
+
+Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.

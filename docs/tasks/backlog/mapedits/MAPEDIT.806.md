@@ -1,0 +1,98 @@
+---
+id: "MAPEDIT.806"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "862ed6855ef2a8594a44f232be45bd88"
+requested_at: "2026-11-15T00:36:44Z"
+---
+
+# MAPEDIT.806 — why is ther ean archway without a wall?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "17240",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "17240"
+  },
+  "created_at": "2026-11-15T00:36:44Z",
+  "description": "why is ther ean archway without a wall?",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "862ed6855ef2a8594a44f232be45bd88",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          187,
+          -63
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          187,
+          -63,
+          1.25849187374115
+        ]
+      },
+      "key": "mume:6841668",
+      "map_id": "17240",
+      "mmapper_cell": [
+        187,
+        -63,
+        0
+      ],
+      "name": "Fish Farm"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-15T00:36:49.815Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Verification 2026-11-15: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> 17240 Fish Farm: two pale archway slabs stand free inside the room's floor, away from any wall line.
+
+Look at: 17240-close
+
+Pictures:
+- <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.806/17240-play-north.png
+- <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.806/17240-play-south.png
+- <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.806/17240-overview.png
+- <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.806/17240-close.png
+
+Pipeline 2026-12-01 (ticket cleanup): branch fix/city-walls gone (2026-12-01); back to the open pool.

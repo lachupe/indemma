@@ -1,0 +1,124 @@
+---
+id: "MAPEDIT.1420"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "eb5d5309eb604035a00d5e11cb0e864e"
+requested_at: "2026-12-09T23:25:47Z"
+---
+
+# MAPEDIT.1420 — also no exit west
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "985",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "985"
+  },
+  "created_at": "2026-12-09T23:25:47Z",
+  "description": "also no exit west",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "419218d35e67ee387e2903aa1eeb2d5be1caab6a0ca003e8812b80b002070928",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 126230,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 297.4,
+      "looking_down_degrees": 23.2,
+      "position": [
+        733.06,
+        17.57,
+        562.06
+      ]
+    },
+    "format": "webp",
+    "height": 969,
+    "width": 1599
+  },
+  "request_id": "eb5d5309eb604035a00d5e11cb0e864e",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          70,
+          -69
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          70,
+          -69,
+          0.61502206325531
+        ]
+      },
+      "key": "mume:10311124",
+      "map_id": "985",
+      "mmapper_cell": [
+        70,
+        -69,
+        0
+      ],
+      "name": "Plains"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-09T23:25:54.242Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks roughly west-northwest (heading 297.4°) and down about 23°, from a height of about 17.6. The player's cyan ring and figure stand in the foreground, slightly left of centre. The captured room 985 (Plains) is not clearly identifiable in the picture. Its position is about 900 units from the camera position in the context, so the picture may not match the given camera position exactly.
+
+**What is drawn:**
+- **Ground:** Dry, sandy-tan earth with scattered grey stones, dark green tufts, and dry yellow grass.
+- **Ruin (ahead, centre-left):** A broken dry-stone building with a ruined roof of wooden beams, set against a grassy mound. The front wall has a doorway-like opening with a lintel. Rubble lies at its base.
+- **Walls (right, middle distance):** Low dry-stone walls run across the scene, one ending in a gap near the ruin's right side.
+- **Left of the ruin:** A short wall fragment stops short of the mound, leaving an open gap.
+- **Background:** A river or pond with a wooden footbridge, a fence line, dense trees (upper right), and shrubs.
+- **Boulders:** Pale and dark rocks sit at the ruin's right foot.
+- **Labels:** None visible.
+
+**What looks wrong against the request ("also no exit west"):**
+- The request says the room should have no west exit. In the picture, the ground to the view's left of the ruin is open, with a wall fragment that stops short. If that side is west, the open gap may be a west exit that should be removed.
+- **Also seen:** The wall fragment on the left ends abruptly, and the mound is cut off at its edge. No exit arrows or markers are visible.
+
+**Likely target:** Room 985 (Plains, map id 985). Confidence is low to moderate (about 50%): it is the only captured room, and the picture does not clearly show which side is west.
+
+_Read at intake on 2026-12-10 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1420.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

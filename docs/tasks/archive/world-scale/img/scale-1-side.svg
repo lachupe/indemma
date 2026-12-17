@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" font-family="sans-serif" font-size="16">
+<defs><g id="fig" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round" fill="none"><circle cx="0" cy="-88" r="10" fill="#2b2b2b"/><path d="M0 -76V-40M0 -40L-11 0M0 -40L11 0M0 -68L-16 -46M0 -68L16 -46"/></g><marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#555"/></marker></defs>
+<rect width="1100" height="650" fill="#fff"/>
+<rect x="0" y="100" width="1100" height="370" fill="#e9ecef"/>
+<text x="550" y="38" text-anchor="middle" font-size="22" font-weight="bold" fill="#333">Walk scale: what's around you, side view</text>
+<rect x="0" y="470" width="1100" height="110" fill="#8a6a4a"/>
+<rect x="0" y="470" width="1100" height="8" fill="#5f7a4f"/>
+<!-- near ring bracket -->
+<path d="M110 150V130H990V150" fill="none" stroke="#d9b44a" stroke-width="4" stroke-dasharray="12 7"/>
+<text x="550" y="118" text-anchor="middle" fill="#8a6d10" font-weight="bold">near ring: sized against you</text>
+<!-- wall + door -->
+<rect x="100" y="270" width="30" height="200" fill="#8d8a80"/>
+<rect x="100" y="360" width="30" height="110" fill="#e9ecef" stroke="#555" stroke-width="2"/>
+<text x="145" y="300" fill="#333">wall</text>
+<path d="M85 360V470" stroke="#555" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="75" y="420" text-anchor="end" fill="#333">door 2 m</text>
+<!-- fence -->
+<g stroke="#8a6a4a" stroke-width="7"><path d="M250 404V470M290 404V470M330 404V470M370 404V470M410 404V470"/><path d="M245 420H415M245 445H415" stroke-width="5"/></g>
+<text x="330" y="385" text-anchor="middle" fill="#333">fence 1.2 m</text>
+<text x="330" y="505" text-anchor="middle" fill="#fff" font-weight="bold">decoration, not a barrier</text>
+<!-- figure -->
+<use href="#fig" transform="translate(500,470) scale(.93)"/>
+<path d="M535 377V470" stroke="#555" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="545" y="430" fill="#333">1.7 m</text>
+<!-- thicket -->
+<rect x="800" y="222" width="190" height="248" rx="14" fill="#3f5a3a" opacity=".55"/>
+<g stroke="#3f5a3a" stroke-width="7" stroke-linecap="round"><path d="M805 470L985 230M830 470L985 280M855 470L985 330M805 420L930 230M805 340L900 225M890 470L990 400M985 470L805 235M985 430L805 300M985 380L805 350M960 470L830 225M920 470L870 225M900 470L985 250"/></g>
+<g stroke="#2a3f27" stroke-width="3" stroke-linecap="round"><path d="M815 270l12 -8M900 300l14 -10M940 380l-12 -12M860 420l-10 10"/></g>
+<path d="M1015 222V470" stroke="#c0603a" stroke-width="3" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="1008" y="350" text-anchor="end" fill="#c0603a" font-weight="bold" transform="rotate(-90 1008 350)">4.5 m</text>
+<path d="M795 222H1025" stroke="#c0603a" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="895" y="208" text-anchor="middle" fill="#c0603a" font-weight="bold">≥ 4.5 m: no way through</text>
+<text x="895" y="505" text-anchor="middle" fill="#fff">thorn thicket (closed side)</text>
+<!-- today -->
+<rect x="800" y="388" width="190" height="82" fill="none" stroke="#777" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="788" y="418" text-anchor="end" fill="#666">today: 1.2-1.9 m,</text>
+<text x="788" y="438" text-anchor="end" fill="#666">looks walkable</text>
+<!-- room bracket -->
+<path d="M110 545H990" stroke="#333" stroke-width="2.5" marker-start="url(#a)" marker-end="url(#a)"/>
+<path d="M110 535V555M990 535V555" stroke="#333" stroke-width="2.5"/>
+<text x="550" y="575" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">16 m = one room</text>
+<text x="550" y="625" text-anchor="middle" fill="#555">1 unit = 1 m. Anything that closes a way is at least 4.5 m tall, otherwise it is land.</text>
+</svg>

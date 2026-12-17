@@ -1,0 +1,82 @@
+---
+id: "MAPEDIT.1010"
+kind: "mapedit"
+status: "open"
+priority: "P2"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "4966601ab10a8a83b4414a1097c87460"
+requested_at: "2026-11-18T23:26:44Z"
+---
+
+# MAPEDIT.1010 — ah cmon! North got to be a way nices cave! Render an entrance, if needed! Place proper ground here!
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "8437",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "8437"
+  },
+  "created_at": "2026-11-18T23:26:44Z",
+  "description": "ah cmon! North got to be a way nices cave! Render an entrance, if needed! Place proper ground here!",
+  "map": {
+    "name": "adra-2026-09-20-9c10a6c6.xml",
+    "sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
+    "source": "adra-2026-09-20-9c10a6c6.xml"
+  },
+  "request_id": "4966601ab10a8a83b4414a1097c87460",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          462,
+          -51.25
+        ],
+        "frame": "",
+        "size": [
+          1,
+          0.5
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          462,
+          -51,
+          7.26902151107788
+        ]
+      },
+      "key": "mume:13034223",
+      "map_id": "8437",
+      "mmapper_cell": [
+        462,
+        -52,
+        0
+      ],
+      "name": "Trail at a Cave"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-11-18T23:26:49.962Z"
+  }
+}
+```
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

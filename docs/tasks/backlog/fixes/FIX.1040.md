@@ -1,0 +1,47 @@
+---
+id: "FIX.1040"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.1040 — Thin dark lines draw a rectangle on the ground at 97453 (new on the 12-09 bake)
+## Goal and scope
+
+At 97453 (Valley Side, FIX.314's room), seen low from the south looking north, thin dark lines draw a rectangle on the
+ground in the right half of the view: one long line along the ground and a shorter one at an angle, like the edge of a
+plate or a cell outline. They are not in the same picture of the bake before 12-09 (the laptop's pictures:
+<storage>/shots/bugfix-sides-1209/97453-low-south-looking-north.png old, <storage>/shots/bugfix-sides-1209-newbake/ the
+same name new). Find what draws them (a plate's edge, a seam between two ground owners, a decal's border) and remove the
+cause, not the line.
+
+Real fault or stale test: a real fault, seen on a picture; cause unknown.
+
+## Acceptance
+
+- <Behavior or invariant distinguishing success.>
+- <Compatibility requirement when relevant.>
+
+## Validation
+
+<Named development check; quick-gate invocation; broader verifier/visual/live
+follow-up if required. NO SLOT is incomplete, never a pass.>
+
+## Decisions and evidence
+
+<Conclusions needed to continue; links to research/logs, not pasted transcripts.
+Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+
+## Handoff / resume
+
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>

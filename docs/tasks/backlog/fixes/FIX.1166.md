@@ -1,0 +1,47 @@
+---
+id: "FIX.1166"
+kind: "fix"
+status: "needs-verification"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+stage: "shots"
+branch: "records/landed-trailers-1216"
+stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+landed: "796826e35863 2026-12-16"
+---
+
+# FIX.1166 — Sound: Validate sound coverage in installed packs and measure the mix
+## Goal and scope
+
+User, 15 December 2026, [Sound review and original request](../../../plan/sound.md)
+
+> And then start fixing & implementing
+
+> Ok, continue with FIX.1166 — sound pack coverage, missing recordings, loudness and overall mix balance. Land your work.
+
+Report playable coverage, measure the combined output and run the listening route. ADR 0274 limits music distribution. Coordinate with FEAT.553 ambience and FEAT.564 places. Preserve player settings.
+
+Fact and owner — sound.bed · BedChoice.bed_of and sound.mix · SoundMix.levels.
+
+## Acceptance
+
+- Report direct, fallback, planned, superseded, intentionally silent, dynamic and missing content in the installed packs separately. Validate metadata and import/build provenance. Never freeze map counts.
+- Measure and listen on the offline route, including repeated shop loops. Record masking and variation before proposing trim or content changes.
+
+## Validation
+
+tests/audio_command_smoke.gd, tests/sound_mix_smoke.gd, tests/point_sounds_smoke.gd, tests/place_bed_smoke.gd, tests/bed_stingers_smoke.gd, tests/test_sound_catalogue.py, tests/test_readings_sound.py and tests/test_sound_levels.py.
+
+Run `python3 tools/sound_coverage.py --route EMPTY_FOLDER` with both packs installed. Check the report for failed takes and imports. Listen to the stereo Master and compare the individual buses on the [offline route](../../../plan/sound.md#what-to-listen-for).
+
+## Decisions and evidence
+
+15 December 2026 CET · The prior catalogue count treated silent and superseded IDs as content gaps. A skipped file in the level test could hide a partial install. The audit now uses SoundCatalogue.resolve with installed takes and ZoneBook for the dynamic track. The tests cover missing takes, a surviving alternate, fallback and a stale import without depending on room counts.
+
+The [Sound plan](../../../plan/sound.md#what-to-listen-for) records coverage, measurements and replay instructions. All 271 referenced Ogg and 43 zone assets passed. The audit separately lists 26 unreferenced local Ogg files, including retired variants from FEAT.532 (combat and spell recordings). On the offline route music exceeded grass steps by 16 LU and the adjacent smithy by 30.8 LU. The tell arrived 12.3 LU below World in the impact window. Three shop cycles repeated. No defaults, settings or recordings changed. The evidence supports a masking risk. It cannot establish perceived balance.
+
+## Handoff / resume
+
+15 December 2026 CET · Implementation and measurements complete. Local listening copy at `<storage>/ui/sound/FIX.1166-dec15/Listen.wav` alongside the original stereo bus WAVs and report.json. Sound retains listening by ear as a live check, including the recurrent shop transient and the tell during impact. No listening verdict or player acceptance yet. Coordinator agreed on that separation in board reply 3d6827bc5300.

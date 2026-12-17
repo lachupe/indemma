@@ -1,0 +1,41 @@
+---
+id: "FIX.1094"
+kind: "fix"
+status: "open"
+priority: "P0"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.1094 — borders_smoke checks 0 room views: a built view no longer holds room_build, so border_place reads {}
+## Goal and scope
+
+borders_smoke printed "Many room views were checked: 0". A finished room view drops `room_build` (MapRoomView, end of the build), and
+`RoomBands.side_facts()` read the edge facts only through it, so `RoomBorders.border_place()` returned "" for every built view and
+`visit()` skipped all of them. Owned paths: `src/runtime/rooms/room_bands.gd`, `src/runtime/rooms/room_borders.gd`,
+`tests/borders_smoke.gd`. The readers take an optional catalogue, as `RoomBorders.cliff_side()` already does; the smoke passes its own.
+
+Fact and owner: the side's border facts (place, accent), read from BakedEdges; owner RoomBands.side_facts
+
+## Acceptance
+
+- borders_smoke judges many real views (not 0) and passes.
+- No check loosened.
+
+## Validation
+
+`tools/quick_gate.sh borders_smoke` on the edit machine; the other readers of BakedEdges are in the gate list below.
+
+## Decisions and evidence
+
+Probe at 8209, 114495, 114296, 12407: every non-miniature, surfaced view skipped with `room_build == null`; edges.json rows were fine.
+
+## Handoff / resume
+
+Updated: 2026-12-11
+Commit: see branch fix/borders-smoke-views
+Implemented: optional catalogue in side_facts and border_place; the smoke passes app.catalogue.
+Validation: see the hand-over line.
+Next action: land
+Blockers / unverified: none

@@ -1,0 +1,47 @@
+---
+id: "FEAT.402"
+kind: "feature"
+status: "parked"
+priority: "P3"
+area: "bake/runtime"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.402 — An exported game starts on a shipped default map
+## Goal and scope
+
+The user, 2026-11-29, first: "Why do we need loadmap, really? Map is baked into the game. There should be no
+loading." Then, the same hour: "Well, nevermind. Might be ok to load for secrets updates, at least."
+
+So `#loadmap`, `--map=` and reading an MMapper XML at start all stay: loading a newer map, for example one with
+secrets, is wanted.
+
+What is left: at start the game reads `~/data/arda.xml` by default, or `--map=` or the `map` setting
+(`src/runtime/app/map_explorer.gd:439-476`). The export ships no XML (`export_presets.cfg` include_filter), so an
+exported game opens on "Map not found. Type #loadmap to choose a file." It should start on a default map that ships
+with the game: the shipped XML itself, or a graph the bake writes. `#loadmap` and `--map=` still pick another one.
+
+## Acceptance
+
+- An exported build starts on the shipped map with no file outside the game.
+- `#loadmap FILE` and `--map=FILE` still switch to another map.
+
+## Validation
+
+An export smoke that starts with no `~/data/arda.xml`; quick_gate.
+
+## Decisions and evidence
+
+- The user, 2026-11-29 (above): loading stays. Parked at P3 until a release needs it.
+
+## Handoff / resume
+
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>

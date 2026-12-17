@@ -1,0 +1,387 @@
+{
+ "prompt": "pr-1",
+ "place": "windswept-hills-mapedit64",
+ "space": "place:hand:windswept-hills",
+ "bundle_hash": "560a9d81a7a7",
+ "reader": "claude-opus-5-5 (mapedit8 sub-worker, one reader, all 31 rooms)",
+ "read_on": "2026-10-18",
+ "summary": "A knot of bare, windswept hills on the northern edge of Mirkwood: from the Rocky Hills a walker goes north onto a steep hillside and east over stony and forested hills into the Mirkwood, or comes round to the Windswept Hills at the foot of the western slope, whose flat shelf of rock stands over the canopy and whose ravine trail drops south and west to a ravine floor shut in by rock faces. Under an overhang on the ravine's east side an orc hold of natural caverns runs back into the hill to a ledge on the hill's outer face, from which a climb leads down to the black moss of the forest; the ravine climbs south again up a crevice that ends in a thicket at the forest's edge, and a boulder door on its west side opens into a troll cavern and the goblin tunnels beyond.",
+ "kind": "hills and ravine",
+ "rooms": [
+  {
+   "key": "mume:4156831",
+   "name": "Rocky Hills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "blocked by a steeply ascending hillside"
+  },
+  {
+   "key": "mume:13725871",
+   "name": "Steep Hillside",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "a rock face can be seen, stretching southwards"
+  },
+  {
+   "key": "mume:15852753",
+   "name": "Stony Hills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "These rocky, windswept hills are almost devoid"
+  },
+  {
+   "key": "mume:13388453",
+   "name": "Forested Hills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The hills slope downwards to the east"
+  },
+  {
+   "key": "mume:9959440",
+   "name": "Forested Hills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the ground rises higher into the hills"
+  },
+  {
+   "key": "mume:6810144",
+   "name": "Mirkwood Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "rise up from the forest floor"
+  },
+  {
+   "key": "mume:15662705",
+   "name": "Cocoons Hanging in the Dark",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "no hints of a change in the terrain"
+  },
+  {
+   "key": "mume:10731882",
+   "name": "Deep in Mirkwood Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "Piles of rotting black leaves cover the ground"
+  },
+  {
+   "key": "mume:7962892",
+   "name": "Deep in Mirkwood Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "no hint of a change in the terrain"
+  },
+  {
+   "key": "mume:2678177",
+   "name": "Mirkwood Forest",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "implied",
+   "quote": "at the foot of stony slopes"
+  },
+  {
+   "key": "mume:11804918",
+   "name": "Windswept Hills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "the bottom of the slope to the west"
+  },
+  {
+   "key": "mume:9588076",
+   "name": "On a Flat Shelf of Rock",
+   "setting": "outdoor_level",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "This plateau is encircled by steep edges"
+  },
+  {
+   "key": "mume:16611453",
+   "name": "Top of a Narrow Ravine",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "follows the downwards slope of a ravine"
+  },
+  {
+   "key": "mume:254416",
+   "name": "On a Wide Ledge",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "a wide, steady ledge cradled against the rock face"
+  },
+  {
+   "key": "mume:9549415",
+   "name": "In a Narrow Ravine",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "follows the descent of a ravine towards the west"
+  },
+  {
+   "key": "mume:12666849",
+   "name": "In a Natural Cavern",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "very low in this natural cavern"
+  },
+  {
+   "key": "mume:14675025",
+   "name": "At the Bottom of a Ravine",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "across the floor of the ravine"
+  },
+  {
+   "key": "mume:11250665",
+   "name": "Cavern Juncture",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "Rough, low openings lead into dark caves"
+  },
+  {
+   "key": "mume:14091629",
+   "name": "At the Bottom of a Ravine",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "lie scattered across the bottom of the ravine"
+  },
+  {
+   "key": "mume:2818493",
+   "name": "In a Dank Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "Small stalactites hang down from the roof"
+  },
+  {
+   "key": "mume:8202643",
+   "name": "Beneath an Overhang",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A low overhang extends out across"
+  },
+  {
+   "key": "mume:657768",
+   "name": "In a Narrow Ravine",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "rock faces crowd close on both sides"
+  },
+  {
+   "key": "mume:10317595",
+   "name": "Hidden Gate",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "rocky cavern is located inside the stone"
+  },
+  {
+   "key": "mume:13427509",
+   "name": "A Crude Armoury",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "implied",
+   "quote": "This cavern is in great disorder"
+  },
+  {
+   "key": "mume:5888929",
+   "name": "End of a Dark Tunnel",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "the wet, uneven cavern ceiling above"
+  },
+  {
+   "key": "mume:16474698",
+   "name": "Beneath an Overhang",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "A large overhang extends above the hard"
+  },
+  {
+   "key": "mume:16458569",
+   "name": "Bottom of a Crevice",
+   "setting": "ravine",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "down to the bottom of the ravine"
+  },
+  {
+   "key": "mume:183486",
+   "name": "A Large Grotto",
+   "setting": "under_rock",
+   "made": "natural",
+   "level": -1,
+   "basis": "stated",
+   "quote": "has formed beneath the hills here"
+  },
+  {
+   "key": "mume:15311327",
+   "name": "Crevice in the Hills",
+   "setting": "ravine",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "The sides of this crevice are rough"
+  },
+  {
+   "key": "mume:2862475",
+   "name": "Rocky Hills",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "These bare hills rise above the darkness"
+  },
+  {
+   "key": "fp:8be192d78d98",
+   "name": "Outcropping above a Ravine",
+   "setting": "outdoor_slope",
+   "made": "natural",
+   "level": 0,
+   "basis": "stated",
+   "quote": "Small rocks litter this ledge"
+  }
+ ],
+ "ways": [
+  {
+   "from": "mume:16611453",
+   "exit": "up",
+   "to": "mume:11804918",
+   "run": "along",
+   "bearing": "north",
+   "bearing_by": "passage",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the downwards slope of a ravine towards the south"
+  },
+  {
+   "from": "mume:9588076",
+   "exit": "down",
+   "to": "mume:254416",
+   "run": "fall",
+   "bearing": "",
+   "bearing_by": "",
+   "rise": "storey",
+   "basis": "implied",
+   "quote": "the only way off the plateau is into the hills to the north"
+  },
+  {
+   "from": "mume:16458569",
+   "exit": "up",
+   "to": "mume:15311327",
+   "run": "along",
+   "bearing": "south",
+   "bearing_by": "text",
+   "rise": "storey",
+   "basis": "stated",
+   "quote": "leads down into a ravine to the north"
+  }
+ ],
+ "levels": {
+  "arrangement": "mixed",
+  "direction": "",
+  "evidence": [
+   "follows the downwards slope of a ravine",
+   "leads down into a ravine to the north",
+   "has formed beneath the hills here",
+   "a wide, steady ledge cradled against the rock face"
+  ]
+ },
+ "openings": [
+  {
+   "room": "mume:4156831",
+   "exit": "down",
+   "to": "Grassy Mound",
+   "what": "a climb down off the rocky hills onto the grassy mound below"
+  },
+  {
+   "room": "mume:7962892",
+   "exit": "south",
+   "to": "North of a Rocky Outcropping",
+   "what": "a way through the black roots (a door) to the forest north of the outcropping"
+  },
+  {
+   "room": "mume:254416",
+   "exit": "down",
+   "to": "On an Expanse of Black Moss",
+   "what": "a climb down the hill's outer face from the ledge to the black moss of the forest"
+  },
+  {
+   "room": "mume:10317595",
+   "exit": "west",
+   "to": "Underground Ravine",
+   "what": "the passageway deeper inside the hill to the goblin tunnels"
+  },
+  {
+   "room": "mume:15311327",
+   "exit": "south",
+   "to": "Beneath a Dark Canopy",
+   "what": "the black thicket (a door) where the crevice ends at the forest's edge"
+  },
+  {
+   "room": "mume:2862475",
+   "exit": "down",
+   "to": "Beneath a Dark Canopy",
+   "what": "the steep rock-littered slope down into the forest"
+  },
+  {
+   "room": "fp:8be192d78d98",
+   "exit": "east",
+   "to": "Ravine Walls",
+   "what": "a fatal fall off the outcropping into the deep ravine (a deathtrap)"
+  }
+ ],
+ "doubts": [
+  "The way down from the Flat Shelf of Rock to the Wide Ledge has no way back up and the shelf's own words say its only way off is north, so it is read as a one-way drop; the side it drops on is not said: the layout puts the ledge on the shelf's south face, between the shelf and the black moss the ledge climbs down to.",
+  "The Top of a Narrow Ravine is under the sun and its trail runs down a slope southwards, so it is read as the head of the ravine on the hillside, not yet shut in; MMapper draws the Windswept Hills north-east of it, the layout north of it, as its slope says.",
+  "The Outcropping above a Ravine and the Rocky Hills below it (107494, 107493) say the deep crack and ravine lie to their east, beyond which a stony plateau stands: read as the Flat Shelf of Rock and the Wide Ledge on the hill's face, with the deathtrap Ravine Walls in the crack between; whether that crack is a branch of the same ravine the crevice leads into is not said.",
+  "The two Beneath an Overhang rooms are part of the ravine floor under a jutting lip of rock, open to the ravine on their west side; they stay rooms of the orc caverns' instance (cave:mume:254416), whose mouths open from the ravine floor and from the ledge.",
+  "Heights: the ravine floor and the caverns lie about a storey below the hills and the forest's edge rooms by the ways up and down, and the shelf stands almost level with the Mirkwood canopy: these are heights for the land (elevation), not storeys, since every room of it but the caverns is under the open sky."
+ ]
+}

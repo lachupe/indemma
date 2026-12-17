@@ -1,0 +1,2348 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-10-12",
+  "source": "live main TODO.md with dirty user additions; CHANGELOG.md and selected code/git evidence",
+  "main_head": "ebd36fc77ce2e30d023c002219164f68b7ad4731",
+  "scope": "Semantic triage overrides, not a claim every unknown record was independently verified. No new Godot run. Evidence from source describes previous validation only.",
+  "items": {
+    "MAPEDIT.2": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Sea rocks/deep-water request is owned by FIX.69(a); retain request and acceptance location, do not create a second implementation task.",
+      "evidence": [
+        "TODO.md:375 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.3": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Ship/ferry request links FIX.77; ship/deck code exists but unresolved ferry positions remain under FIX.113.",
+      "evidence": [
+        "TODO.md:382 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.4": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Grey Havens and other town blocks were implemented; keep visual acceptance rather than claiming unseen map presentation complete.",
+      "evidence": [
+        "TODO.md:387 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.5": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Explicit user-listed sea sides supersede inferred shoreline rule; residual straight water seam belongs to FIX.112.",
+      "evidence": [
+        "TODO.md:397 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.6": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Stack implemented and seen off-screen; straight water rim remains and links MAPEDIT.5/FIX.112.",
+      "evidence": [
+        "TODO.md:403 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.7": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Arrival placement fixed map-wide, but presentation of hut/soil requires current acceptance; implementation is under FIX.79/R.3.",
+      "evidence": [
+        "TODO.md:413 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.8": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Baked heights climb, but broad smooth ridge and missing raised walls do not meet requested serpentine/cliffs; next bake inputs need scoped review.",
+      "evidence": [
+        "TODO.md:425 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.9": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Missing pass/dome diagnosis was superseded by 2026-10-08 pictures; remaining south boulder slope is actionable and linked MAPEDIT.8.",
+      "evidence": [
+        "TODO.md:452 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.10": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Floaters/green valley fixed in pictures; mountainside relief and straight dark edge remain (MAPEDIT.8/FIX.115).",
+      "evidence": [
+        "TODO.md:483 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.11": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Loose-rock door heap implemented; high rock walls north/west still need land changes and crevice conflict resolution.",
+      "evidence": [
+        "TODO.md:517 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.12": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Camera ground/mesh collision implemented and tested; remaining instance surroundings, narrow peak sampling and feel need acceptance.",
+      "evidence": [
+        "TODO.md:545 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.13": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "2026-10-10 gate miniature and bake supersede old world-storey layout; current stair, Discovery and presentation acceptance remain.",
+      "evidence": [
+        "TODO.md:587 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.16": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Six-part walk has landed, including Bruinen shift; remaining entrance consistency, model looks and bake patch acceptance must remain scoped.",
+      "evidence": [
+        "TODO.md:633 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.18": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Tower/hanging props partially fixed; unsupported hanging bodies and tower terrain/foot presentation remain.",
+      "evidence": [
+        "TODO.md:770 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.19": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Grey Mountains A/B and climb/shift baked 2026-10-09; C summit relocation remains unimplemented (FEAT.15(d)).",
+      "evidence": [
+        "TODO.md:696 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.22": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Durins Chimney layout/exteriors redesign outstanding; shaft/tower decisions required before applying.",
+      "evidence": [
+        "TODO.md:344 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.23": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Ridge height hand adjustment still awaits next bake and verified road-relative height.",
+      "evidence": [
+        "TODO.md:336 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.27": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Client footprint terrain correction implemented; bake-class clearing is unit-tested but next actual bake and game look remain.",
+      "evidence": [
+        "TODO.md:300 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.17": {
+      "status": "blocked",
+      "priority": "P1",
+      "reason": "Endless Stair proposal requires the four user design answers; review together with Durins Chimney MAPEDIT.22.",
+      "evidence": [
+        "TODO.md:762",
+        "docs/endless-stair-proposal.md"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.20": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Column rows spacing implemented; no new visual acceptance evidence inspected.",
+      "evidence": [
+        "TODO.md:366",
+        "git 4039ec3f 2026-10-09"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.21": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Door model implemented on both statuary doors; presentation acceptance remains unverified.",
+      "evidence": [
+        "TODO.md:357",
+        "CHANGELOG.md:1361 2026-10-10"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.24": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Hand High Hay/gate entries implemented; hedge height and gate size explicitly unseen.",
+      "evidence": [
+        "TODO.md:329",
+        "CHANGELOG.md:766 2026-10-10"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.25": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Falls hand instance/opening implemented; curtain/opening darkness explicitly unseen.",
+      "evidence": [
+        "TODO.md:319",
+        "CHANGELOG.md:620 2026-10-10"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.26": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Natural Bridge stack implemented; owed found refresh satisfied by farm-and-directions refresh; game visual still unverified.",
+      "evidence": [
+        "TODO.md:313",
+        "git 39bdc00d 2026-10-11",
+        "git 70c32096 2026-10-11 found refresh"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.28": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Camp/tower/gully hand spec landed and found refresh completed; retain game presentation verification.",
+      "evidence": [
+        "TODO.md:288",
+        "git f14da417 2026-10-11",
+        "git f2ec5da1 2026-10-11 found refresh"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.1": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Explicit completed item; MAPEDIT.14 additionally has off-screen pictures and map-wide roof-fit measurements. Preserve regression/decision links in history.",
+      "evidence": [
+        "TODO.md:374 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.15": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Explicit completed item; MAPEDIT.14 additionally has off-screen pictures and map-wide roof-fit measurements. Preserve regression/decision links in history.",
+      "evidence": [
+        "TODO.md:632 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "MAPEDIT.14": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Explicit completed item; MAPEDIT.14 additionally has off-screen pictures and map-wide roof-fit measurements. Preserve regression/decision links in history.",
+      "evidence": [
+        "TODO.md:611 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.1": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Room provenance/info panel would help geometry editing; scope a compact current-room history rather than loading project history.",
+      "evidence": [
+        "TODO.md:887 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.3": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Elven kits partially shipped; waterfront/floors/door leaves/plain wall/culture routing and visual issues remain.",
+      "evidence": [
+        "TODO.md:900 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.4": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Forlond outside/side entrances implemented; sea shaping and next-bake acceptance remain.",
+      "evidence": [
+        "TODO.md:975 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.5": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Two headings explicitly share same FEAT.5. Merge source chunks into one dwarven-kit record; preserve outstanding leaf/arch/pillars/state routing.",
+      "evidence": [
+        "TODO.md:1007 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.6": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Far-map tint/outline landed 2026-10-11; hover/page/discovery semantics still open. Do not treat first far-map slice as full feature.",
+      "evidence": [
+        "TODO.md:1020 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.7": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Entrance models landed; front orientation, sizes, ruin classification and presentation remain unresolved.",
+      "evidence": [
+        "TODO.md:1052 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.9": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Discovery dependent-checkbox options not implemented; user answers needed for scope/defaults.",
+      "evidence": [
+        "TODO.md:1108 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.10": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Spider substitution option not implemented; replacement and webs/name policy need user decision.",
+      "evidence": [
+        "TODO.md:1114 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.11": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Death-warning post built; other warning signs and discovery semantics remain.",
+      "evidence": [
+        "TODO.md:1118 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.12": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Way opening/model work partially landed; kit-specific openings, partial-wall placement and duplicate openings remain.",
+      "evidence": [
+        "TODO.md:1129 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.13": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Main-prop placement request remains; verify current phrase fallback before implementation.",
+      "evidence": [
+        "TODO.md:1161 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.14": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Ground-level ways called up should feel like climbing; feature remains scoped design work.",
+      "evidence": [
+        "TODO.md:1167 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.15": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Specific open-country vertical-place layouts remain; summit portion linked MAPEDIT.19(C) needs positions, re-read on pre-area land, bake.",
+      "evidence": [
+        "TODO.md:1175 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.16": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Unqalome third design landed and pictures prompted corrections; Discovery, Compatibility fog and cuts remain unverified.",
+      "evidence": [
+        "TODO.md:1251 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.17": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Text-described murals feature outstanding; presentation priority secondary to geometry.",
+      "evidence": [
+        "TODO.md:1185 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.18": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Room height/sloping work landed in stages; bridge deck seam, ground contact, kit spans/posts and surround continuity remain.",
+      "evidence": [
+        "TODO.md:1198 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.20": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Newest user request: effect explanations in bars and notifications; outstanding.",
+      "evidence": [
+        "TODO.md:1302 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.21": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Newest user request: significant damage messages in combat HUD; links important Log/screen routing 9.7b.",
+      "evidence": [
+        "TODO.md:1304 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.22": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Newest user request: Copy icon/Details beside room name; outstanding.",
+      "evidence": [
+        "TODO.md:1306 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.2": {
+      "status": "superseded",
+      "priority": "P3",
+      "reason": "Explicitly closed as not wanted 2026-10-08; preserve decision rather than schedule implementation.",
+      "evidence": [
+        "TODO.md:898 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.8": {
+      "status": "blocked",
+      "priority": "P3",
+      "reason": "Offline mobs landed; full-map/performance/toggle follow-ups explicitly left for later by user 2026-10-09.",
+      "evidence": [
+        "TODO.md:1089 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FEAT.19": {
+      "status": "blocked",
+      "priority": "P3",
+      "reason": "User explicitly low priority; eight specific statue models researched but generation approval/assets required.",
+      "evidence": [
+        "TODO.md:1287 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.101": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:1389 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.100": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:1390 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.72": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:1813 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.62": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:2050 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.56": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:2200 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.55": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:2201 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.49": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:2337 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.39": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:2662 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.40": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:2663 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.23": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:3265 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "8.4": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:3846 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "11.11": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:4445 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "G.11": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:4669 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "T.16": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:5866 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "T.13": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:5900 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "T.14": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Live TODO retains an explicit completed history pointer; keep record searchable but exclude from active backlog.",
+      "evidence": [
+        "TODO.md:5901 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.122": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Explicit completed history pointer; no new contradictory evidence inspected. Preserve source acceptance/history, do not reopen without a current symptom.",
+      "evidence": [
+        "TODO.md:1342 (live snapshot 2026-10-12)",
+        "docs/history/todo-done-2026-10.md:369 commit6a3e8ceb"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.123": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Explicit completed history pointer; no new contradictory evidence inspected. Preserve source acceptance/history, do not reopen without a current symptom.",
+      "evidence": [
+        "TODO.md:1343 (live snapshot 2026-10-12)",
+        "docs/history/todo-done-2026-10.md:385"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.134": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Explicit completed history pointer; no new contradictory evidence inspected. Preserve source acceptance/history, do not reopen without a current symptom.",
+      "evidence": [
+        "TODO.md:2821 (live snapshot 2026-10-12)",
+        "docs/history/todo-done-2026-10.md:940 272ded51"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.3": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Stale opening says live check needed, but final paragraph verifies player hit/miss/dodge against actual 2026-10-03 capture; complete absent new evidence.",
+      "evidence": [
+        "TODO.md:2449",
+        "archive: tasks/live-test-2026-10-03/all-2026-10-03-110500.log (git tag docs-archive-2026-10-21):842 (TODO cites verified capture)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.30": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Final paragraph explicitly seen live: quiet prac/stat worked; nothing left.",
+      "evidence": [
+        "TODO.md:2593",
+        "MMapper git d7cce115",
+        "tests/quiet_read_smoke.gd"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.35": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "2026-10-03 check confirms collector requests all six listed directions, skips secret/known exits and stores empty answers; no implementation gap remains.",
+      "evidence": [
+        "TODO.md:2627",
+        "FIX.27 storing empty exit responses"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.43": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Final 2026-10-04 note says complete after typed-command wait and MMapper content refusal fix.",
+      "evidence": [
+        "TODO.md:2695"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.88": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Found migration reference fixed; sole listed remainder (S18 apart IDs) fixed by FIX.102.",
+      "evidence": [
+        "TODO.md:1553",
+        "TODO.md:1384 FIX.102",
+        "CHANGELOG.md:2493 2026-10-08"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.90": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Concrete climb issue closed by landed grey-mountains bake 2026-10-09; generic hand precedence belongs in contracts, no new fix inferred.",
+      "evidence": [
+        "TODO.md:1581",
+        "CHANGELOG.md:1418 2026-10-09"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.102": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Stored apart IDs corrected; stale requirement to refresh from this old landing superseded by repeated 2026-10-11 found refreshes.",
+      "evidence": [
+        "TODO.md:1384",
+        "git b45a3a64",
+        "git f2ec5da1"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.114": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Old Great Gates world-upper-storey symptom predates gate miniature; reproduce on current layout before reviving, gate-specific facts superseded by MAPEDIT.13.",
+      "evidence": [
+        "TODO.md:1344 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.115": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Ruled dark trail/skirt edge remains a presentation fault; trace current ground/skirt rather than retain speculative diagnosis as fact.",
+      "evidence": [
+        "TODO.md:1354 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.104": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Wall stretch corrected, but repeated windows/frieze below floor and non-town cases remain unverified.",
+      "evidence": [
+        "TODO.md:1361 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.113": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Anduin ferry cannot simply move onto occupied river cell; 2026-10-09 investigation says draw vessel on river water.",
+      "evidence": [
+        "TODO.md:1392 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.112": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Room/world sea visual seam unresolved; unify/fade water appearance, linked MAPEDIT.5 and5.13.",
+      "evidence": [
+        "TODO.md:1400 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.111": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Treetop Enclave offset and flat footprint remain; place over grove as geometry hand edit.",
+      "evidence": [
+        "TODO.md:1406 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.110": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Character-obscuring crate is not a normal prop per golden; obtain/reproduce current model identity before moving random props.",
+      "evidence": [
+        "TODO.md:1412 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.94": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Elven gate shard remains described only; current focused reproduction required.",
+      "evidence": [
+        "TODO.md:1440 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.95": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Cellar placement/drawing residual remains; small checkerboard material correction is not whole issue.",
+      "evidence": [
+        "TODO.md:1445 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.96": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Grey Mountains cliff spike/line remains a lead; existing overlap/faces diagnosis not established.",
+      "evidence": [
+        "TODO.md:1450 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.97": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "world_capture black initial instance frame remains tool reliability issue.",
+      "evidence": [
+        "TODO.md:1457 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.98": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Up-way plus horizontal exit gives duplicated opening; inspect current facing-way changes before new gap work.",
+      "evidence": [
+        "TODO.md:1460 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.99": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Hidden Camp cap visibility issue untraced; reproducible fixed room/view should guide diagnosis.",
+      "evidence": [
+        "TODO.md:1466 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.116": {
+      "status": "blocked",
+      "priority": "P2",
+      "reason": "Bree/Tharbad/Ingrove streets are fixed or retained; remaining new Black Numenorean city absent from adra.xml needs updated map source or room ID.",
+      "evidence": [
+        "TODO.md:1474 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.117": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Pony entrance model porch offset and cave model selection remain; model centered intentionally to avoid stable overlap.",
+      "evidence": [
+        "TODO.md:1493 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.118": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Release double-free crash outstanding; reproduce/diagnose before presenting release.",
+      "evidence": [
+        "TODO.md:1507 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.119": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Rows arranged, but stacked pillar geometry and missing kit pillars remain; original random-column symptom partially superseded.",
+      "evidence": [
+        "TODO.md:1519 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.120": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Wall-kin sets built but remaining look/unsupported kinds need acceptance; preserve remaining scope.",
+      "evidence": [
+        "TODO.md:1533 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.92": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Geometry picking near miniature rectangles and cached-walk land semantics unresolved; minimal fixed-camera repro first.",
+      "evidence": [
+        "TODO.md:1540 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.89": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Built places classified/drawn as cave caps unresolved; prefer scoped hand corrections with provenance.",
+      "evidence": [
+        "TODO.md:1573 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.86": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Lead bundle, not a single diagnosed bug; subdivide cave burial, prop/model and sky findings before work.",
+      "evidence": [
+        "TODO.md:1590 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.87": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Hidden ground-door opening leaks Discovery; retain executable secret-discovery acceptance.",
+      "evidence": [
+        "TODO.md:1612 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.85": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Prop/lid work partly fixed; remaining stated over-tall props must remain separate acceptance cases.",
+      "evidence": [
+        "TODO.md:1627 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.84": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Bridge rule fixes leave named cases; preserve residual water/deck contact and placement checks.",
+      "evidence": [
+        "TODO.md:1633 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.80": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Camera on-line land collision implemented; relief beside line/other occlusion still outstanding.",
+      "evidence": [
+        "TODO.md:1655 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.73": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Quay/pier work partly implemented; remaining waterfront kit/boat/steps and presentation need focused follow-up.",
+      "evidence": [
+        "TODO.md:1759 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.71": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Town wall upper room geometry/presentation residual; link structural up-is-up work.",
+      "evidence": [
+        "TODO.md:1798 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.70": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Harlond/Forlond hand layout implemented in stages; preserve current remaining look/shore scope.",
+      "evidence": [
+        "TODO.md:1814 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.69": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Explicit shoreline exceptions and cliffs partly implemented; residual waves/shader seam and sea presentation remain.",
+      "evidence": [
+        "TODO.md:1824 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.74": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "White Ship model/room design remains partially implemented; retain current model acceptance.",
+      "evidence": [
+        "TODO.md:1916 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.68": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Loose text archway vs actual doorway placement remains; avoid adding freestanding duplicate.",
+      "evidence": [
+        "TODO.md:1938 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.67": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Bree hand moves implemented; every exit meets and no overlap measured, but explicitly unseen.",
+      "evidence": [
+        "TODO.md:1951",
+        "tools/place_by_hand/bree_city.json"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.65": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Fornost gate/door code partly fixed; remaining door opening/wall/model presentation must be checked.",
+      "evidence": [
+        "TODO.md:1988 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.66": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Fornost hand gap fixed by the 2.1b redo; zero partly covered cells in Fornost, Bree and Havens. General drawing issue remains separately in FIX.66b.",
+      "evidence": [
+        "TODO.md:2014",
+        "git d5fc76b5"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.64": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Long Hallway hand gap closed and house icon implemented; retain actual play acceptance, avoid duplicate full rule implementation.",
+      "evidence": [
+        "TODO.md:2028",
+        "tools/place_by_hand/fornost.json",
+        "FIX.64b"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.63": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Bridge hand move implemented and seen off-screen; confirm current found/bake inputs against later one-bake before retaining old refresh obligation.",
+      "evidence": [
+        "TODO.md:2051 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.60": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Tharbad dungeon Pandora remapping largely implemented; residual trapped/ground/look cases must remain.",
+      "evidence": [
+        "TODO.md:2060 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.59": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Armazac/Crystal Chamber hand changes; residual miniature/prop appearance still pending.",
+      "evidence": [
+        "TODO.md:2122 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.58": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Forlond mirror town pass partially landed; retain present remaining acceptance.",
+      "evidence": [
+        "TODO.md:2141 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.57": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Closed town sides/lighthouse improved; remaining classification/closure cases keep provenance.",
+      "evidence": [
+        "TODO.md:2149 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.54": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Map-wide stray exit opening fixed; 39 wrong open sides to zero; unmapped and real door openings deliberately stay open. Current visual acceptance unverified.",
+      "evidence": [
+        "TODO.md:2202",
+        "tests/town_sides_smoke.gd"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.53": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "User answered Keep it small on 2026-10-08; miniature acceptance closed and seen off-screen.",
+      "evidence": [
+        "TODO.md:2225"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.52": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Town upper rooms placed by rules/hand; unclosed contradictory/remaining world stacks belong in current queue.",
+      "evidence": [
+        "TODO.md:2243 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.51": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Explicitly closed 2026-10-08 by Y.3; daylight seen off-screen. Older carved-pattern diagnosis superseded.",
+      "evidence": [
+        "TODO.md:2288",
+        "git a75ea6c5",
+        "off-screen FIX78-1608-before picture cited inTODO"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.50": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Town roofs hand-classified, but open questions/classification/live view persist.",
+      "evidence": [
+        "TODO.md:2302 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.47": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Vertical ways opening/model work implemented in stages; current outstanding head/gap/placement cases remain.",
+      "evidence": [
+        "TODO.md:2338 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.48": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Named false furniture/hut cases fixed and seen; user accepted 52 description-only buildings, so classification question closed. Remaining massive wood table versus text stone and requested list/mgoto availability need current check.",
+      "evidence": [
+        "TODO.md:2411",
+        "user Keep them as buildings 2026-10-04"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.20": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Natural bands implemented; prop inset, long partial-side run and visual density remain.",
+      "evidence": [
+        "TODO.md:2528 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.44": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Camp walls fixed, but cave-miniature/world floor-contact survey still has failures.",
+      "evidence": [
+        "TODO.md:2706 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.125": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Vertical ways packages landed, including indoor closeout, but golden queue still has unresolved pairs; use current golden not old counts.",
+      "evidence": [
+        "TODO.md:2794 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.133": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Farmhouse fixes landed; Hay Loft placement proposal still unapplied, plus plain-wall visual check.",
+      "evidence": [
+        "TODO.md:2812 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.135": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Half-cell Fornost houses accepted provisionally; Great Hall vs Garden cell ownership remains user decision.",
+      "evidence": [
+        "TODO.md:2822 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.128": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Meshy floor/grip retargeting mismatch outstanding; current library expectations need restoration.",
+      "evidence": [
+        "TODO.md:6041 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.129": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Rider combat stoop failure documented; reproduce current model/clip before threshold changes.",
+      "evidence": [
+        "TODO.md:6045 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.130": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Swan in fowl pool lacks death clip; replacement/fallback required, links earlier FIX.28.",
+      "evidence": [
+        "TODO.md:6046 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.127": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Way kit expected timber opening absent; check whether current facing-way design supersedes expectation before changing golden.",
+      "evidence": [
+        "TODO.md:6048 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.126": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Props override/variant behavior red; regression diagnosis required, do not delete assertions.",
+      "evidence": [
+        "TODO.md:6056 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.131": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Buildings classification/lid tests red on recent main; classify actual geometry regression vs updated map contract first.",
+      "evidence": [
+        "TODO.md:5978 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.132": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Pandora map-area tests red after height/East Gate changes; reproduce and update only superseded contracts.",
+      "evidence": [
+        "TODO.md:5976 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.136": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Newest 2026-10-11 live-play user request; no completion evidence inspected. Preserve separate issue and stated acceptance.",
+      "evidence": [
+        "TODO.md:1313 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.137": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Newest 2026-10-11 live-play user request; no completion evidence inspected. Preserve separate issue and stated acceptance.",
+      "evidence": [
+        "TODO.md:1316 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.138": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Newest 2026-10-11 live-play user request; no completion evidence inspected. Preserve separate issue and stated acceptance.",
+      "evidence": [
+        "TODO.md:1320 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.139": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Newest 2026-10-11 live-play user request; no completion evidence inspected. Preserve separate issue and stated acceptance.",
+      "evidence": [
+        "TODO.md:1323 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.140": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Newest 2026-10-11 live-play user request; no completion evidence inspected. Preserve separate issue and stated acceptance.",
+      "evidence": [
+        "TODO.md:1325 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.141": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Newest 2026-10-11 live-play user request; no completion evidence inspected. Preserve separate issue and stated acceptance.",
+      "evidence": [
+        "TODO.md:1328 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.142": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Newest 2026-10-11 live-play user request; no completion evidence inspected. Preserve separate issue and stated acceptance.",
+      "evidence": [
+        "TODO.md:1331 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.143": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Newest 2026-10-11 live-play user request; no completion evidence inspected. Preserve separate issue and stated acceptance.",
+      "evidence": [
+        "TODO.md:1334 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.4": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2466 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.12": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2471 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.13": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2475 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.14": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2482 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.16": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2491 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.23": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2541 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.24": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2548 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.25": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2554 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.26": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2560 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.27": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2567 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.28": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2584 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.29": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2587 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.31": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2608 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.32": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2613 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.33": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2617 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.34": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2622 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.36": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2635 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.37": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2756 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.41": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2664 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.45": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:2717 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.124": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Implementation/partial fixes recorded, but live or rendered acceptance still outstanding; retain verification task, not a claim all behavior is done.",
+      "evidence": [
+        "TODO.md:1338 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.42": {
+      "status": "blocked",
+      "priority": "P3",
+      "reason": "User explicitly left startup freeze alone pending other GPU/warmup work; revisit only if current reproducer warrants it.",
+      "evidence": [
+        "TODO.md:2678 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.1": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Nearby space list and membership actions built; field-level reset and real editor acceptance remain.",
+      "evidence": [
+        "TODO.md:2906 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.4": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Footprint tools built; apply/script layouts per place and verify, avoid rebuilding already available snew/ssize/sset.",
+      "evidence": [
+        "TODO.md:2911 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.5": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Raise command/Elevation field built; mouse height-drag handle missing.",
+      "evidence": [
+        "TODO.md:2917 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.6": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Review views built; mview already included in HELP_FOR so delete missing-mhelp subtask. Improve 1.5s review recomputation and real editor acceptance.",
+      "evidence": [
+        "TODO.md:2920 (live snapshot 2026-10-12)",
+        "src/runtime/features/edit/geometry_ops.gd:169 (mview HELP_FOR already present)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.8": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Bulk commands/journal/selection exist; editor drag-box and rule-space-area rejection missing. Geo replacement for deprecated bake wrapper needed.",
+      "evidence": [
+        "TODO.md:2923 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.9": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Frame-relative figures/ways implemented; authored wall slots and edge bands remain.",
+      "evidence": [
+        "TODO.md:2929 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.10": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Frame-aware horizon/window consumers require current code audit; minimap deliberately stays integer grid.",
+      "evidence": [
+        "TODO.md:2932 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.12": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Quarter-cell rectangles exist; stretched hill relief on long rooms remains.",
+      "evidence": [
+        "TODO.md:2936 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.13": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Current visual checks rerun/dated merging and focused regression fixtures needed; rendering still user-authorized separately.",
+      "evidence": [
+        "TODO.md:2940 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.14": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Edge snapping built; mouse/explorer acceptance remains.",
+      "evidence": [
+        "TODO.md:2950 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.15": {
+      "status": "blocked",
+      "priority": "P3",
+      "reason": "Quarter-cell land-mask precision is deliberately deferred unless a concrete bad edge exists; user undecided.",
+      "evidence": [
+        "TODO.md:2954 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.16": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Instance outdoors/surround relief and lookout wall/sky/gathering remain; current state should replace old measured timings.",
+      "evidence": [
+        "TODO.md:2959 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.17": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Small-room shared-side/hill/complex adjacency cases remain; review minimal synthetic geometry fixtures.",
+      "evidence": [
+        "TODO.md:2978 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.18": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Big places shipped; remaining Moria contradictions, Emyn design, Magnolia stacking and Angmar design remain.",
+      "evidence": [
+        "TODO.md:2986 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "1.19": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Historical geometry bundle mixes R5b extractions, outdated surveys, mask/bridge/lighting/bank issues; split and revalidate counts instead of working whole bundle.",
+      "evidence": [
+        "TODO.md:3006 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.1": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Old ~800 jump survey superseded by current arrow census/golden; prioritize live 349->347 queue and user-held proposals.",
+      "evidence": [
+        "TODO.md:3052 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.1b": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Fornost no-main-street-jumps hand work done, but half-cell/stretch look acceptance and non-main exceptions remain; older long street question superseded by redo.",
+      "evidence": [
+        "TODO.md:3065 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.1c": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "General town-component gap closure remains; S18 covers grouping partly, not evidence all street placement solved.",
+      "evidence": [
+        "TODO.md:3091 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.3": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Old142 cross-level clusters survey requires current recount under FIX.125/readings/facing-way rules before fix planning.",
+      "evidence": [
+        "TODO.md:3098 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.4": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Old154 nonstackable-storeys survey requires current golden and directional exclusions before hand-edit queue.",
+      "evidence": [
+        "TODO.md:3100 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.5": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Old358 far rooms survey requires current arrow/census evidence; avoid duplicate bulk survey execution.",
+      "evidence": [
+        "TODO.md:3102 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.6": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Local-space rule follow-ups contain old counts/anchor/visibility/classification assumptions; current per-place reproduction needed.",
+      "evidence": [
+        "TODO.md:3104 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.7": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Raised-room follow-ups partly superseded by later ground/facing-way/tree work; preserve unresolved collapsed-stair and contact acceptance.",
+      "evidence": [
+        "TODO.md:3114 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.8": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Tower stair arrival/opening corner continuity remains; current minimal stack repro required.",
+      "evidence": [
+        "TODO.md:3124 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.9": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Sky classification counts predate readings/heights; use current hand/readings facts and suspect-room acceptance.",
+      "evidence": [
+        "TODO.md:3127 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.10": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Unhoused Bree Mess Hall/other missed building cases: current data check before scoped hand fix.",
+      "evidence": [
+        "TODO.md:3139 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.11": {
+      "status": "blocked",
+      "priority": "P3",
+      "reason": "UNMAPPED exit targets depend on newer map/source discovery; no fabricated geometry destinations.",
+      "evidence": [
+        "TODO.md:3142 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.12": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Heightmap surface first phases built; horizon/Intel visual checks remain, reduced priority versus actual map edit tooling.",
+      "evidence": [
+        "TODO.md:3143 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.12b": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Surface editor matching/hand-height tools and MUME-vs-baked river/road matching remain.",
+      "evidence": [
+        "TODO.md:3153 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.13": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Forest-band first slice built; other woods wait user look, hand fill override and nonforest filler remain.",
+      "evidence": [
+        "TODO.md:3159 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.14": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "One-room spaces/perches built; editor picking within miniature/perch frames and non-tree visuals remain.",
+      "evidence": [
+        "TODO.md:3196 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.15": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Tree platforms/trunks built; forest-floor hole/straight patch, crown transparency, indoor treehouses and trunk props remain.",
+      "evidence": [
+        "TODO.md:3212 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.20": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Main-road/trail continuity geometry sweep remains; authored hand entries, squeeze one room/miniaturize groups.",
+      "evidence": [
+        "TODO.md:3231 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.21": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Up-is-up place placement sweep shares road detection; current direction census/facing ways reduce old numbers but do not complete all cases.",
+      "evidence": [
+        "TODO.md:3240 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.22": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Absolute hand precedence/stable found IDs fixed; missing promised small fixtures and dangling live-overlay frame IDs remain; guard subtask FIX88 closed.",
+      "evidence": [
+        "TODO.md:3248 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "2.24": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Core current user goal: inspect existing footprint operations for moving/resizing squeezed miniature/stack layouts then add only missing mouse/short-command controls.",
+      "evidence": [
+        "TODO.md:3266 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "P.1": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "L0/L1 and L2 already shipped (cf62f072); old waits-for-user text stale. L3+ batching remains; recount imported LODs before expensive redesign.",
+      "evidence": [
+        "TODO.md:4723 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "P.3": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Room-plan off-main work partially implemented by fast-rooms/RoomPlans; remaining room sides, tail, props/nodes overlap P19.",
+      "evidence": [
+        "TODO.md:4743 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "P.9": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Plan bake gain was void with empty bands and ~0-10% after correction; user bake-vs-other-work question remains. Avoid treating old30% as result.",
+      "evidence": [
+        "TODO.md:4811 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "P.15": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "After-landings performance check still relevant; current P18/P19 fixes supersede much old root-cause speculation. Timings should run isolated.",
+      "evidence": [
+        "TODO.md:5178 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "P.16": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Render scale/floor shader/fast rooms built; default-below100 recommendation explicitly superseded by85e22324 full resolution. Native experiment not ready, shader spills/real-render checks remain.",
+      "evidence": [
+        "TODO.md:5138",
+        "git85e22324 2026-10-11",
+        "src/runtime/render/renderer_choice.gd:192"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "P.18": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Background IoQueue implemented and flush stalls fixed; MobDatabase reread/settings writes plus game verification remain.",
+      "evidence": [
+        "TODO.md:5202 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "P.19": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Kit threaded loads/skirt slicing shipped; remaining30-70ms room sides and prop transforms are present editing stalls; cold-disk/renderers/memory unverified.",
+      "evidence": [
+        "TODO.md:5228 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "P.17": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "Graphics dialog built; persistence/window/fullscreen/tree controls need actual-user acceptance.",
+      "evidence": [
+        "TODO.md:5166 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "P.0": {
+      "status": "needs-verification",
+      "priority": "P2",
+      "reason": "MMapper rendering pause built; integrated-GPU savings and Wayland acceptance pending.",
+      "evidence": [
+        "TODO.md:4716 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "T.18": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Testing infrastructure shipped, but result cache dependency recording/reliability and old red diagnostics remain. Current setup-review item1 fixes prevent false-green acceptance; preserve thermal/quick-gate policies. Runner completeness, Python tooling cache inputs and shell/Python syntax are fixed by this integration; remaining fixture, explicit fast-map routing and verifier health work stays open. The known false-green defects are fixed, so this no longer blocks geometry editing as P0.",
+      "evidence": [
+        "TODO.md:5794 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "T.17": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Gate/cache/verifier and map budgets built; slow map samples/counts and workstation coordination still need scoped updates. Do not repeatedly reread whole report.",
+      "evidence": [
+        "TODO.md:5849 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "T.y": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Old ThinkPad shutdown cause unresolved; shared queue/thermal/import safeguards built, current machine limits must remain process contracts.",
+      "evidence": [
+        "TODO.md:5841 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "R.1": {
+      "status": "open",
+      "priority": "P2",
+      "reason": "Architecture phases0-2 implemented, but staged big-file extraction and incremental commit costs remain; old change-CLAUDE-to-land rule already in liveCLAUDE. Do not block user map editing behind entire refactor.",
+      "evidence": [
+        "TODO.md:135 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "R.2": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Natural room/footprint seams and step geometry remain presentation priority; specific contact faults should become small tasks/fixtures.",
+      "evidence": [
+        "TODO.md:153 (live snapshot 2026-10-12)"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.66b": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "General room side facing an unclaimed partial-cell strip still draws a standalone wall; map report should catch incomplete layouts.",
+      "evidence": [
+        "TODO.md:2023",
+        "src/runtime/rooms/room_sides.gd"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.64b": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "User accepted 12 building icon changes, and Long Hallway house seen off-screen 2026-10-08; culture/age model generation tracked separately in A.9.",
+      "evidence": [
+        "TODO.md:2040"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.67b": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Dunland quarter hand moves implemented; one-cell jump 14415 to 14416 explicitly remains, no picture.",
+      "evidence": [
+        "TODO.md:1971",
+        "geo verify Dunland31->30 cited by TODO"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.75": {
+      "status": "done",
+      "priority": "P3",
+      "reason": "Lid horizontal-offset cause fixed 2026-10-04; 2026-10-08 measurements report none off. Separate height fault is MAPEDIT.14.",
+      "evidence": [
+        "TODO.md:1749",
+        "tests/roof_fit.gd cited by TODO"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.76": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Tower/stables original request overlaps MAPEDIT.18; hand/model work there partially completes it. Keep remaining terrain/foot/model acceptance linked, avoid repeating old placement work.",
+      "evidence": [
+        "TODO.md:1738",
+        "MAPEDIT.18"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.77": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Ten hand-listed vessel decks built; missing masts/rigging/hatches, Below Decks surround, ferry river and deck outline remain.",
+      "evidence": [
+        "TODO.md:1719",
+        "FIX.113"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.78": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Havens and three other town hand fixes landed; general S7 placement rule unchanged, other deliberate instances/ruins remain, other towns unseen.",
+      "evidence": [
+        "TODO.md:1696",
+        "2.21"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.79": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Hut soil and map-wide arrival ground fixed; sole listed remainder is user look. Low-camera view belongs to MAPEDIT.12.",
+      "evidence": [
+        "TODO.md:1683",
+        "git 08808d7f",
+        "tests/walk_ground_smoke.gd"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.93": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "All six known eased-ground seams fixed; KNOWN_OFF_SIDES empty and test green. Neighbor/open-cell step presentation not seen remains.",
+      "evidence": [
+        "TODO.md:1417",
+        "tests/ground_edges_smoke.gd",
+        "tests/ground_edges_smoke.gd:576 KNOWN_OFF_SIDES empty"
+      ],
+      "verified_scope": "semantic reconciliation; no new engine run"
+    },
+    "FIX.121": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Tall-falls trial is present in main behind MUME3D_TALL_FALLS=1; old Not landed note is stale. Off by default, and documented real cliff-mesh failures/footprint and joined-slope cases remain. Reconcile before using trial for presentation, do not silently enable it.",
+      "evidence": [
+        "TODO.md:804",
+        "src/map/terrain_facts.gd:1017",
+        "git 5acf1e7a /af40641f ancestors of origin/main"
+      ],
+      "verified_scope": "git ancestry/code inspection; no new engine run"
+    },
+    "R.3-ledge": {
+      "status": "needs-verification",
+      "priority": "P1",
+      "reason": "Distinct R.3 outdoors/ledge request; newer direction-first facing ways and vertical geometry work implements substantial parts. Verify current residuals rather than confuse it with ground unification R.3.",
+      "evidence": [
+        "Archived TODO line5018; Oct10–11 vertical/facing-ways changelog"
+      ]
+    },
+    "9.12-menu": {
+      "status": "needs-review",
+      "priority": "P2",
+      "reason": "Distinct menu review shares old 9.12 ID with HUD; substantial menu work landed, remaining product review not revalidated.",
+      "evidence": [
+        "Archived TODO line4160; newer HUD/menu contracts"
+      ]
+    },
+    "LEGACY-next-terrain-smoke-red-on-main": {
+      "status": "needs-review",
+      "priority": "P1",
+      "reason": "Historically red terrain assertions are relevant to presentation readiness. Establish a current targeted verdict before treating old counts as present failures.",
+      "evidence": [
+        "Archived TODO 2026-10-11 testing note; no new Godot run"
+      ]
+    },
+    "LEGACY-the-redhorn-pass-and-the-great-gates": {
+      "status": "needs-review",
+      "priority": "P1",
+      "reason": "Old Gate-in-world and bake timing choices were superseded by Oct10 miniature/combined bake. Reconcile the remaining trail/crevice question with MAPEDIT.8; do not present answered questions as user blockers.",
+      "evidence": [
+        "Current decisions: pending choices; MAPEDIT.8 and MAPEDIT.13 task records"
+      ]
+    },
+    "LEGACY-roofs-and-town-edges-from-the-walls-pass-of-2026-10-08": {
+      "status": "needs-decision",
+      "priority": "P1",
+      "reason": "Only unresolved roof-grouping choices remain; Bree hedge and FIX.75 fading were answered/fixed. See current decisions and FIX.50/FIX.41 before asking for a choice.",
+      "evidence": [
+        "Current decisions: pending choices; FIX.75 completed record"
+      ]
+    },
+    "LEGACY-the-white-ship-s-decks-fix-77-fix-74-2026-10-08-pictures-home-aza-mume": {
+      "status": "done",
+      "priority": "P2",
+      "reason": "Both archived questions explicitly answered 2026-10-08 and implemented in havens; do not reopen dock orientation or outside:none. Visual coverage remains in FIX.77 / verification tickets.",
+      "evidence": [
+        "Archived TODO lines 6752–6754; current decisions: pending choices section"
+      ]
+    },
+    "LEGACY-feat-readings-a-tool-marked-wall-piece-for-rock-cut-by-hand": {
+      "status": "open",
+      "priority": "P1",
+      "reason": "Latest hewn-wall request was appended after old parked work; its placement under Z does not park this newly requested presentation fix.",
+      "evidence": [
+        "Archived TODO lines 7052–7056"
+      ]
+    }
+  },
+  "duplicate_ids": {
+    "R.3": {
+      "source_lines": [
+        190,
+        5018
+      ],
+      "relationship": "distinct titles/areas; do not merge as one work item",
+      "suggested_ids": [
+        "R.3",
+        "R.3-ledges"
+      ],
+      "reason": "Ground/height unification vs outdoor-up-down ledges; both legacy IDs remain aliases, disambiguate by source heading.",
+      "per_source_status": {
+        "190": "open: ground-unification remaining seams/extractions",
+        "5018": "needs-verification: old inert-until-climbs claim superseded by FIX.125 and readings_climbs; ledges shipped map-wide"
+      }
+    },
+    "FEAT.5": {
+      "source_lines": [
+        1007,
+        1062
+      ],
+      "relationship": "explicitly same dwarven-kit scope",
+      "suggested_ids": [
+        "FEAT.5"
+      ],
+      "reason": "First record itself notes both headings share ID; merge remaining work/source chunks."
+    },
+    "9.12": {
+      "source_lines": [
+        4134,
+        4160
+      ],
+      "relationship": "distinct UI records",
+      "suggested_ids": [
+        "9.12-hud",
+        "9.12-menu"
+      ],
+      "reason": "Old HUD UX followups vs menu-bar review; preserve9.12 alias with ambiguity note.",
+      "per_source_status": {
+        "4134": "open: historical HUD follow-ups need reconciliation against HUD v1 and new 2026-10-11 left column/resizing; some old requirements now completed",
+        "4160": "open: menu review/screens/help/settings; Graphics dialog P.17 partly fulfills settings growth"
+      }
+    },
+    "7.12": {
+      "source_lines": [
+        3778,
+        6929
+      ],
+      "relationship": "parked pointer/full record",
+      "suggested_ids": [
+        "7.12"
+      ],
+      "reason": "Same Blender body task; preserve parked user decision, merge source blocks."
+    },
+    "9.7": {
+      "source_lines": [
+        4106,
+        6939
+      ],
+      "relationship": "parked pointer/full record",
+      "suggested_ids": [
+        "9.7"
+      ],
+      "reason": "Same alias/bindings task;9.7b important Log is distinct and not a duplicate."
+    }
+  },
+  "crosslinks": {
+    "MAPEDIT.2": [
+      "FIX.69",
+      "FIX.112"
+    ],
+    "MAPEDIT.3": [
+      "FIX.77",
+      "FIX.113"
+    ],
+    "MAPEDIT.4": [
+      "FIX.78"
+    ],
+    "MAPEDIT.5": [
+      "FIX.69",
+      "FIX.112"
+    ],
+    "MAPEDIT.7": [
+      "FIX.79",
+      "R.3"
+    ],
+    "MAPEDIT.8": [
+      "B.5",
+      "MAPEDIT.9",
+      "MAPEDIT.10",
+      "MAPEDIT.11",
+      "MAPEDIT.13"
+    ],
+    "MAPEDIT.12": [
+      "FIX.80",
+      "FIX.92"
+    ],
+    "MAPEDIT.13": [
+      "FIX.114"
+    ],
+    "MAPEDIT.16": [
+      "FIX.88",
+      "FIX.89",
+      "FIX.90",
+      "MAPEDIT.19"
+    ],
+    "MAPEDIT.17": [
+      "MAPEDIT.22"
+    ],
+    "MAPEDIT.19": [
+      "FEAT.15",
+      "FIX.121"
+    ],
+    "MAPEDIT.27": [
+      "2.13"
+    ],
+    "FIX.28": [
+      "FIX.130"
+    ],
+    "FIX.88": [
+      "FIX.102",
+      "2.22"
+    ],
+    "FIX.136": [
+      "7.4",
+      "G.12"
+    ],
+    "FIX.141": [
+      "9.7b",
+      "FIX.142"
+    ],
+    "FIX.142": [
+      "9.7b",
+      "FIX.141"
+    ],
+    "FEAT.21": [
+      "9.7b"
+    ],
+    "P.3": [
+      "P.19",
+      "P.9"
+    ],
+    "2.24": [
+      "2.22",
+      "1.8"
+    ],
+    "2.1": [
+      "R.4",
+      "MAPEDIT.28"
+    ],
+    "2.20": [
+      "2.21"
+    ],
+    "FIX.76": [
+      "MAPEDIT.18"
+    ],
+    "FIX.66": [
+      "FIX.66b"
+    ],
+    "FIX.64": [
+      "FIX.64b",
+      "A.9"
+    ],
+    "FIX.93": [
+      "FIX.115"
+    ]
+  },
+  "default_priorities": {
+    "MAPEDIT": "P1: user map-presentation requests; prioritize by blocking geometry/visible wrongness then unverified completed presentation",
+    "FIX": "P2 except current geometry correctness, data provenance, known map regression failures P1; test false-success reliability P0",
+    "FEAT": "P2 except geometry editor/provenance/frame/placement gaps P1; explicitly low-cost-approved statues/offline extras P3",
+    "section_1": "P1 geometry tool reliability/current missing controls; obsolete survey claims needs-verification",
+    "section_2": "P1 current map edits/road and direction continuity; re-count old survey statistics before work",
+    "R": "P2 broad extraction; P1 targeted geometry seams and incremental-layout blocking edit latency",
+    "P": "P1 measured current editor/play stalls (P3/P18/P19); P2 speculative batching/benchmarks; no timing under shared load",
+    "T": "P0 false-green result/cache defects; P1 stable small-fixture/selection/reclassification work; P2 broad optimization/redundancy studies",
+    "sections_3_to_5": "P2 visual-content/rendering; P1 only named geometry presentation blocker",
+    "sections_6_to_12_and_G": "P2 gameplay/UI; preserve newest live user additions, explicit user parking P3",
+    "A": "P2 assets; user-approved geometry kit blockers P1, speculative generation P3 and retain payment approval rules",
+    "D": "P3 historical doc refresh, except current startup/contracts/navigation P1",
+    "W_L_V_U": "P2 verification/decisions; current geometry/map acceptance P1; blocked tagged with concrete missing live/user/renderer input",
+    "Z": "P3 blocked/parked until user reprioritizes; geometry emphasis does not automatically unpark unrelated systems"
+  },
+  "standing_state_corrections": [
+    {
+      "evidence": "git bb6bf0492026-10-11",
+      "correction": "MAPEDIT.28 found refresh already landed; oldTODO owed statement stale."
+    },
+    {
+      "evidence": "git0cba5583 2026-10-11",
+      "correction": "Farm/directions found refresh already landed; MAPEDIT.26 under refresh satisfied."
+    },
+    {
+      "evidence": "gitf3a29761/942e46d4 2026-10-11; docs/hud-layout-resize.md",
+      "correction": "Room/log independent resizing shipped after CHANGELOG newest entries; HUD backlog normal-height/resizing claims need narrowing."
+    },
+    {
+      "evidence": "git85e22324; src/runtime/render/renderer_choice.gd:192",
+      "correction": "Default rendering resolution is100% on every adapter; older P16 integrated default proposal superseded."
+    },
+    {
+      "evidence": "src/runtime/hud/key_map.gd:57;TODO HUD r3 user answer2026-10-10",
+      "correction": "F1-F12 are skill cells by default; classic combat bindings remain opt-in preset."
+    },
+    {
+      "evidence": "src/runtime/features/edit/geometry_ops.gd:169",
+      "correction": "mview already in mhelp metadata; keep review performance/visual needs."
+    },
+    {
+      "evidence": "git 5acf1e7a/af40641f ancestors of origin/main; src/map/terrain_facts.gd:1017",
+      "correction": "FIX.121 trial present on main despite old Not landed wording; still opt-in and incomplete."
+    }
+  ]
+}

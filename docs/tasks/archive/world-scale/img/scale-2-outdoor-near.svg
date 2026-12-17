@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 740" font-family="sans-serif" font-size="16">
+<defs><g id="fig" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round" fill="none"><circle cx="0" cy="-88" r="10" fill="#2b2b2b"/><path d="M0 -76V-40M0 -40L-11 0M0 -40L11 0M0 -68L-16 -46M0 -68L16 -46"/></g></defs>
+<rect width="1100" height="740" fill="#fff"/>
+<rect y="50" width="1100" height="250" fill="#e9ecef"/>
+<text x="550" y="34" text-anchor="middle" font-size="22" font-weight="bold" fill="#333">Outdoors, zoomed in: two rulers at once</text>
+<!-- mountains -->
+<path d="M0 270L90 150L150 210L240 110L330 220L400 170L470 270Z M620 270L720 140L790 200L880 100L980 190L1040 150L1100 220V270Z" fill="#8d8a80"/>
+<path d="M240 110L215 150L240 140L262 155Z M880 100L858 138L880 128L902 142Z" fill="#fff"/>
+<text x="240" y="92" text-anchor="middle" fill="#555">mountains: the baked land</text>
+<text x="880" y="82" text-anchor="middle" fill="#555">mountains on the horizon</text>
+<!-- ground -->
+<rect y="270" width="1100" height="470" fill="#7f9a6c"/>
+<path d="M0 290Q150 240 300 285T560 280T850 290T1100 270V330H0Z" fill="#6f8c5e"/>
+<!-- forest -->
+<g fill="#3f5a3a"><circle cx="70" cy="305" r="30"/><circle cx="125" cy="295" r="36"/><circle cx="185" cy="305" r="32"/><circle cx="240" cy="298" r="34"/><circle cx="295" cy="308" r="28"/><rect x="45" y="305" width="275" height="35"/></g>
+<text x="180" y="330" text-anchor="middle" fill="#fff">forest = canopy mass</text>
+<!-- weathertop -->
+<path d="M470 360Q560 215 650 215Q740 215 830 360Z" fill="#6f8c5e" stroke="#5f7a4f"/>
+<path d="M640 215V190M660 215V195M630 190H670" stroke="#555" stroke-width="5"/>
+<text x="650" y="168" text-anchor="middle" fill="#333" font-weight="bold">Weathertop, ~3 km: a real hill</text>
+<!-- town -->
+<g fill="#8a6a4a"><path d="M900 330l18-16l18 16zM935 335l16-14l16 14zM965 328l18-16l18 16z"/><path d="M910 330h20v16h-20zM945 335h18v14h-18zM972 328h20v18h-20z"/></g>
+<path d="M940 312Q925 285 945 265Q960 245 945 225" fill="none" stroke="#c0603a" stroke-width="5" stroke-linecap="round"/>
+<text x="1010" y="372" text-anchor="end" fill="#333">town symbol ~1 cell</text>
+<path d="M985 360L965 350" stroke="#555"/>
+<!-- landscape label -->
+<path d="M30 395H1070" stroke="#555" stroke-width="2" stroke-dasharray="3 5"/>
+<text x="30" y="420" fill="#2b3a28" font-weight="bold" font-size="17">landscape scale (1 cell ≈ 1.6 km)</text>
+<!-- near ring -->
+<path d="M180 700L920 700L840 470L260 470Z" fill="#a3b58a" stroke="#d9b44a" stroke-width="5" stroke-dasharray="14 8"/>
+<text x="550" y="722" text-anchor="middle" fill="#8a6d10" font-weight="bold" font-size="18">walk scale (metres)</text>
+<!-- room square -->
+<path d="M300 665L800 665L750 520L350 520Z" fill="#b99b72" stroke="#8a6a4a" stroke-width="2"/>
+<path d="M550 665L545 520L555 520Z" fill="#d6c19a" opacity=".0"/>
+<path d="M520 665L570 520H590L560 665Z" fill="#d6c19a"/>
+<text x="330" y="650" fill="#fff" font-size="14">your room, 16 x 16 m</text>
+<!-- hedge -->
+<path d="M335 520H765V455H335Z" fill="#3f5a3a"/>
+<g fill="#5f7a4f"><circle cx="360" cy="455" r="14"/><circle cx="410" cy="452" r="16"/><circle cx="470" cy="455" r="14"/><circle cx="640" cy="452" r="15"/><circle cx="700" cy="455" r="14"/><circle cx="745" cy="454" r="14"/></g>
+<text x="450" y="495" fill="#fff" font-size="14" text-anchor="middle">hedge wall, 4.5 m+</text>
+<!-- gate -->
+<path d="M510 520V462M600 520V462" stroke="#8a6a4a" stroke-width="9"/><path d="M505 462H605" stroke="#8a6a4a" stroke-width="9"/>
+<rect x="520" y="478" width="70" height="42" fill="#b99b72"/>
+<text x="555" y="445" text-anchor="middle" fill="#333" font-size="14">gate 2 m</text>
+<!-- figure -->
+<use href="#fig" transform="translate(620,625) scale(.85)"/>
+<text x="660" y="600" fill="#333" font-size="14">you, 1.7 m</text>
+<text x="550" y="600" font-size="1"> </text>
+</svg>

@@ -1,0 +1,36 @@
+---
+id: "FIX.1168"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.1168 — Package status counts the tied ticket feed as an interrupted second attempt
+
+## Goal and scope
+
+The coordinator observed this on 2026-12-15 after props1215a. The Fast loop goal requires a failed landing
+to resume at its failed step. A successful landing must never suggest another run because it updated tied tickets.
+
+Check how `tools/package_status.py` groups operations after LANDED. Preserve the single package record
+under ADR 0323. The tool reads `machine.package_live` from `tools/godot_slot.sh`.
+
+## Acceptance
+
+- A successful package with a tied ticket feed reports one landed attempt and offers no resume.
+- Report a failure to land feed records separately so the coordinator can recover those records alone.
+- Recognize actual reruns, explicit resumes and interrupted attempts, including a new attempt after a landing.
+
+## Validation
+
+Exercise the cases above in `tests/test_package_status.py` using synthetic package records.
+Check the result against `python3 tools/package_status.py props1215a` while the records are available.
+
+## Decisions and evidence
+
+Both jobs returned zero. The package landed at c808784a56 and the feed at 0238aa04b3.
+The status command reported a second interrupted attempt and recommended resuming the package.
+The attempt parser starts a new attempt at the first feed step after LANDED.

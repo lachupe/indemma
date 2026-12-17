@@ -1,0 +1,72 @@
+---
+id: "FIX.1199"
+kind: "fix"
+status: "needs-verification"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+landed: "749fa49ab840 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1199 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+---
+
+# FIX.1199 — A hidden door's cover is cut from its own face's wall (course, hedge, cave rock), never a stretched kit piece or a plain block
+## Goal and scope
+
+Request: the user, 2026-12-16: "Another important tickets were the exits: exits down and doors". Reports (verbatim): "huge slab is back. to the north" (MAPEDIT.1385, 3029), "sqaure slab instead or \"rootdoor\"" (MAPEDIT.1391, 6859), "wtf is this quare block again?" (MAPEDIT.1410, 106590), "what is this block to the west before curtain?" (MAPEDIT.1429, 5617).
+Found by FIX.1192's refinement (<storage>/ticket-analysis-1216/way-1192.md): these four are hidden SIDE doors, not ways up or down. With Discovery on, an unfound hidden door's cover is a kit wall piece stretched over the doorway, chosen from the kit's record (bake/edges/way_sides.py cover_of()), not from the face's own wall (a drystone course at 3029, cave rock at 6859 and 106590), so it reads as a slab; and WayObject.cover_node() and the last else of leaf_node() fall back to a plain block, against ADR 0297.
+Outcome: an unfound hidden door is closed by the wall its face actually stands in (the same course, hedge or rock, continued across the doorway), never a stretched kit piece and never a plain block; found, it opens as the door its words name.
+Depends on: FIX.794 (WayObject, the one drawer of a way's leaf; its branch edits leaf_node()), FIX.1192.
+Constraints: ADR 0297, ADR 0327, ADR 0212 (one fact, one writer); needs a bake (cover_of() is in the bake).
+
+Fact and owner: way.lid / the cover's fact: look up with tools/facts.py who bake/edges/way_sides.py when work starts.
+
+## Acceptance
+
+- A rule test: for every hidden door, the cover's mesh and look are the face's own wall's (the stretch owner's course), and no plain-block fallback exists (a forbid in facts.json).
+- With Discovery on, 3029 north, 6859 east, 106590 east and 5617 west show the wall continued across the doorway; found, the door.
+
+## Validation
+
+Unit test on synthetic faces (bake) and a fast smoke on WayObject; pictures of the four rooms after the bake with Discovery on.
+
+## Decisions and evidence
+
+Filed 2026-12-16 by the Stabilization session from FIX.1192's refinement (way-1192.md). Duplicate check: task_index.py find "secret door cover", "hidden door wall cover", "cover_of": no open hit.
+
+## Handoff / resume
+
+Updated: 2026-12-17 CET
+Commit: fix/1199-door-cover-1217 (this branch)
+Implemented: the cover's look is decided once, by the side stage from the face's stretch owner (facts row face.cover, owner
+bake/side_pieces/side_pieces.py cover_of(), called by face_walls()): a course's own pieces (SPEC mesh, piece width, colour; as tall as the
+course's flanks), the owner's kit wall cut to the doorway piece's opening (WayObject.cut_to_window(): the kit's own wall at its own scale, tiled and clipped to the window, so it covers no jamb or lintel of the doorway piece the side stage still lays, FIX.512/FIX.793 S3), the cave shell's rock (nothing drawn: the shell holds a hidden way closed itself),
+else the leaf drawn as a secret's. The edge step's way_sides.cover_of() (from the kit wear record) is deleted; faces carry `covered` only.
+way_records.set_walls() writes faces.*.cover with the wall and refuses a cover that is not the face's wall or a covered face without one.
+WayObject.cover_node() draws by that record; both plain-block fallbacks (cover_node(), leaf_node()'s last else, block()) are deleted:
+a look that is not there draws nothing (ADR 0297 "never a plain board", ADR 0327 "not showing anything"). SideDraw's mesh maker is the
+static piece_mesh(), shared by the cover. Forbids in facts.json face.cover.
+The four rooms (kept release world): 3029 north / 1930 south: course drystone_wall (5 blocks, 1.79 tall); 6859 east / 6852 west and
+106590 east / 106521 west: cave shell rooms, the shell's rock; 5617 west: the mannish kit wall cut to the window. Details: <storage>/ticket-analysis-1216/cover-1199.md.
+Depth (third review, T1): a kit cover lies in its own face's half of the doorway piece, z from -h to 0 in the window's frame (h the kit's
+doorway piece's half depth, CaveKit "gate": 0.70, orcish_hewn 1.05), its front on the piece's face toward its own room, its back on the
+side line or before the leaf another face hangs in that half (WayObject.cover_span()); a kit deeper than that span is pressed flatter in
+depth only (cut_to_window()), never stretched across. Both faces secret: the covers meet back to back on the side line; neither enters a
+room (at 5617 the cover now stands in 5617's half, behind 5616's curtain, z -0.70..-0.37). Fourth review: h is now one bake fact, doorway.reach (owner
+bake/side_pieces/side_kits.py reach_of(), written as faces.*.cover.reach [near, far] by cover_of()): the laid doorway piece's extent on
+each face's side of the line, its model box times its header depth scale (side_kits.table(), so a squeeze of a deeper piece, FIX.94,
+lands in the same field); the window's half depth where no doorway piece is laid. WayObject reads only reach[0]. Course covers take the
+same rule: [-h, 0] with h half the course's drawn depth at its piece width (SideDraw.course_piece(): its mesh, that depth by deep_of(), the one rule SideDraw's tiles use, and whether it is
+modelled; handed down as MapRoomView.course_piece, which MapWindow installs, so the rooms layer never names SideDraw),
+so two covered faces make the course's whole depth (3029/1930: drystone -0.26..0 each). The leaf stop skips a seat face that shows its
+own cover (found is per row). The first cut per (wall, window, span) is
+still made on the main thread (room builds hang ways on the main thread; no worker path fits in a few lines): follow-up ticket.
+Validation: tests/test_face_cover.py (synthetic drystone, hedge, shell, kit, leaf faces; set_walls refusals), tests/way_object_smoke.gd
+check_covers()/check_no_board()/check_kit_fronts() (depth within the own half, stop before a curtain, front coverage >= 95 %, fails
+where a pack is missing; elven, dwarven, mannish, orcish, orcish_hewn, cave)/check_both_secret(); test_edges_sides,
+test_way_sides_carried, test_leaf_seat updated.
+Next action: the landing package's bake (edges, side stage, ways); then pictures of the four rooms with Discovery on, and found.
+Blockers / unverified: needs a bake. Until then the shipped rows' old `of: "wall"` covers draw nothing (no slab, no block). Whether the
+side stage should lay the plain wall until found (reversing FIX.512/FIX.793 S3) is the coordinator's separate ticket, on pictures.
