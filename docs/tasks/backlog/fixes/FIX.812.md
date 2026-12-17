@@ -26,6 +26,8 @@ Fact and owner: none (a test isolation fix in MMapper's tests).
 
 ctest offscreen on the test machine: 23 of 23.
 
+Named checks: the MMapper unit test (ctest in the MMapper checkout) TestClient::defaultCharacterEncodingIsUtf8 uses isolated settings and passes on a machine whose real config saves another encoding.
+
 ## Decisions and evidence
 
 - Log: <storage>/mmapper-frontendcfg/ctest.log.

@@ -34,6 +34,8 @@ Fact and owner: new: the gate token count (machine.conf key), owner tools/quick_
 
 The test above; one live round of 4 gates on arch. Lands alone (R3: landing tools never ride a fix package).
 
+Named checks: a new test: test_gate_tokens.py (to be written by the fix: with fake gates, at most N run at once, N drops to 1 while a package gates, and a killed gate returns its token).
+
 ## Decisions and evidence
 
 Proposed priority P2. Price S-M (2-3 h).

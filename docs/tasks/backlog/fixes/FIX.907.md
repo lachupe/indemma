@@ -44,6 +44,8 @@ new `way.seat` (Fable, below), owner src/shared/rooms/way_sides.gd:rows.
 Made-map tests per Fable's acceptance (two open land rooms with a door; a model-owned face; a walled face b; a doorless way with no course;
 way_object smoke: the leaf inside the seat window). The count on the package bake's world. quick_gate. Development views of the three.
 
+Named checks: a new test: test_door_has_wall.py (to be written by the fix: every way with a real leaf has a closing piece on its key or a model-owned seat, one owner for a face's wall).
+
 ## Decisions and evidence
 
 - Fable, 2026-12-04 (user away): (A) keep the door and give it a seat; not (B) "no leaf where open": a shut door stops the player in MUME.
@@ -108,3 +110,8 @@ Slice 2 (Cities, 2026-12-04, branch wide6/cities):
   course (no new pieces). 23 hinges moved.
 - Tests: tests/test_leaf_seat.py InstanceBorder (a door on an instance's border: the frame's pass lays its seat course; fails without
   seat_way()), CededLine. NEEDS BAKE. No pictures.
+
+## Capture
+
+Capture rooms: 8044, 96845, 113317
+Look from the east at 8044, and from the north at the other two, at the door.

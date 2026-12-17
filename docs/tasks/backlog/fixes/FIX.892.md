@@ -56,3 +56,12 @@ The user's words (tools/accept.py, 2026-12-08-2309.json):
 ## Coordinator's decision 2026-12-12
 
 The user handed the call to the coordinator ("YOU DECIDE", 2026-12-12) and had already leaned to the model on 2026-12-08 ("Lets go for the model, i think. It feels like our terrain mechanics here are too brittle"). Decision: a rock model, not a raised cell. A placed rock (reuse first, else a model request row) stands on the foot room's cell, its top at the stacked room's floor; the sheer sides are the model's, the descent side (22650: west) gets the model's walkable slope. The rule covers every stacked outdoor room whose words put it on a rock (22650 over 9108, 17792 over 10287); tree tops stay out. No change to the planes stage. Next: the place-assets owner picks or requests the rock model.
+
+## Validation
+
+Named checks: a new test: test_stacked_rock_top.py (to be written by the fix: a stacked outdoor room over its foot whose words put it on a rock gets sheer faces, the land rising from foot to top).
+
+## Capture
+
+Capture rooms: 22650, 17792
+Look from the south at the sheer sides of the rock, and from the west at the descent.

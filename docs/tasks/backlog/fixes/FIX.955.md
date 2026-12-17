@@ -24,6 +24,8 @@ Fact and owner: fx.event_look (FxPlayer / FxShow earthquake look)
 
 Close picture of the wave on each renderer (fx_capture.gd); quick_gate.
 
+Named checks: a new test: fx_earthquake_wave_smoke.gd (to be written by the fix: the earthquake wave draws no dark dot on Forward+, Mobile and Compatibility).
+
 ## Decisions and evidence
 
 Seen in FEAT.521's pictures (<storage>/fx521/pictures), 2026-12-05.
@@ -36,3 +38,7 @@ Implemented: nothing yet
 Validation: none
 Next action: reproduce in fx_capture and find the dot's source
 Blockers / unverified: none
+
+## Capture
+
+Room: unknown, ask the ticket's owner (the earthquake wave is seen in a close picture from fx_capture.gd).

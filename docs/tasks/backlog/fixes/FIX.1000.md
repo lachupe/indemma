@@ -30,6 +30,8 @@ Fact and owner: the kind of a way and its drawing, `vertical_ways` / the way rec
 
 The shots session's low side views of 10037 (north, east, west) after the fix; a rule test on the way records.
 
+Named checks: a new test: test_no_frame_without_ceiling.py (to be written by the fix: no opening's frame is drawn without a ceiling to hold it, and a climb on a rock face draws as a rock face with a way up).
+
 ## Decisions and evidence
 
 - Pictures: `<storage>/fix969/redo/10037-side-*.png`. Related: FIX.969 (its diagnosis: 10037 draws a rock column with a plank frame and no steps, the climb being a rope), FIX.795.
@@ -40,3 +42,8 @@ On main 2da5f9ba54 (10037-a/b.png): the way up (end record way "hole", up, in an
 top. Drawer: RoomWaysBuilder "climb"/"hole" up and WayMouth.climbing_rope(), which hangs the rope from the reach h with nothing over it in open
 air. Not a side door piece; not changed in fix/flying-doors. Next: the rule "a way up with no ceiling over it draws no piece that hangs from one"
 at way.kind / way.mouth, and the reading of "hole" for this rock climb.
+
+## Capture
+
+Capture rooms: 10037
+Look from the north at the rock face with the way up, then from the east.

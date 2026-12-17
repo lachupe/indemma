@@ -25,6 +25,8 @@ Fact and owner: new: `side.variant` (which model a side piece draws), today deci
 
 python3 tools/variant_census.py; python3 tools/asset_list.py unused; tests.test_asset_list; quick_gate.
 
+Named checks: tests/test_asset_list.py asserts that `asset_list.py unused` counts pieces named only by catalogue listings, with one list shared with variant_census.py.
+
 ## Decisions and evidence
 
 Measured 2026-12-06 with tools/variant_census.py against the asset list built from the main checkout's world. Per-kit lists: run the tool. Pieces of the prop-kind `any` lists count as `may` (413) even where the game's hash may never pick them; a per-model pick count needs `tools/model_usage.gd` (25 min) or a Python port of PropLooks.any_piece: not done.

@@ -23,6 +23,8 @@ Fact and owner: none in docs/contracts/facts.json (a pipeline fact); where a res
 
 python3 -m unittest tests.test_bake_stale; tools/quick_gate.sh.
 
+Named checks: a new test: test_bake_stale.py (to be written by the fix: an attempt state and a manifest without a key never compare None equal to None in keep_for and heights_only).
+
 ## Decisions and evidence
 
 Found by the Fable review of FIX.880 (fix/resume-after-verify, 2026-12-04; <storage>/coordinator/FABLE-resume-fix.md, finding small). Depends on FIX.880.

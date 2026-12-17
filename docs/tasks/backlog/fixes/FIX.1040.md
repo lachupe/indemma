@@ -26,9 +26,7 @@ Real fault or stale test: a real fault, seen on a picture; cause unknown.
 - <Compatibility requirement when relevant.>
 
 ## Validation
-
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Named checks: a new test: test_no_ground_outline_lines.py (to be written by the fix: no plate edge, seam or decal border draws a dark line on open ground).
 
 ## Decisions and evidence
 
@@ -45,3 +43,8 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Capture
+
+Capture rooms: 97453
+Look from the south at the ground, low, looking north.

@@ -46,6 +46,8 @@ Not here: the water question (room.water, sweep S3; its row's allow list needs c
 
 tools/facts.py check; tests.test_fact_owners; the parity test and smoke; the package bake for the bake copies.
 
+Named checks: tests/test_fact_owners.py asserts that the room.sky forbid's `known` list is empty and every terrain.class asker is the owner or an allowed non-decider; the parity fixture holds the Python mirror to the owner.
+
 ## Decisions and evidence
 
 - FIX.800 step 5 hand-over, 2026-12-02; <storage>/sky-800/changes-5b.md (cave_shell section).
