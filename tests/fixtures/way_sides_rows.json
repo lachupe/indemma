@@ -27,7 +27,8 @@
       "width": 1.4,
       "height": 2.4,
       "depth": 0.6
-     }
+     },
+     "covered": false
     },
     "b": {
      "room": "2",
@@ -45,7 +46,8 @@
       "width": 1.4,
       "height": 2.4,
       "depth": 0.6
-     }
+     },
+     "covered": false
     }
    },
    "leaf": {
@@ -82,11 +84,9 @@
      "secret": true,
      "wall": "kit",
      "cover": {
-      "of": "wall",
-      "kit": "",
-      "look": "",
+      "of": "kit",
       "family": "worked",
-      "walls": ""
+      "kit": ""
      },
      "window": {
       "at": [
@@ -96,7 +96,8 @@
       "width": 1.4,
       "height": 2.4,
       "depth": 0.6
-     }
+     },
+     "covered": true
     },
     "b": {
      "room": "4",
@@ -114,7 +115,8 @@
       "width": 1.4,
       "height": 2.4,
       "depth": 0.6
-     }
+     },
+     "covered": false
     }
    },
    "leaf": {
@@ -159,7 +161,8 @@
       "width": 3.0,
       "height": 3.2,
       "depth": 0.6
-     }
+     },
+     "covered": false
     },
     "b": {
      "room": "6",
@@ -177,7 +180,8 @@
       "width": 3.0,
       "height": 3.2,
       "depth": 0.6
-     }
+     },
+     "covered": false
     }
    },
    "leaf": {
@@ -222,7 +226,8 @@
       "width": 1.4,
       "height": 2.4,
       "depth": 0.0
-     }
+     },
+     "covered": false
     }
    },
    "leaf": {
@@ -266,7 +271,8 @@
       "width": 2.8,
       "height": 3.4,
       "depth": 0.6
-     }
+     },
+     "covered": false
     },
     "b": {
      "room": "10",
@@ -284,7 +290,8 @@
       "width": 2.8,
       "height": 3.4,
       "depth": 0.6
-     }
+     },
+     "covered": false
     }
    },
    "leaf": {
@@ -313,11 +320,7 @@
      "secret": true,
      "wall": "none",
      "cover": {
-      "of": "leaf",
-      "leaf": "thicket",
-      "look": "growth",
-      "family": "",
-      "cover": ""
+      "of": "leaf"
      },
      "window": {
       "at": [
@@ -327,7 +330,8 @@
       "width": 2.4,
       "height": 3.2,
       "depth": 0.0
-     }
+     },
+     "covered": true
     },
     "b": {
      "room": "12",
@@ -345,7 +349,8 @@
       "width": 2.4,
       "height": 3.2,
       "depth": 0.6
-     }
+     },
+     "covered": false
     }
    },
    "leaf": {
@@ -370,11 +375,9 @@
    "faces": {
     "a": {
      "cover": {
+      "of": "kit",
       "family": "worked",
-      "kit": "dwarven",
-      "look": "",
-      "of": "wall",
-      "walls": ""
+      "kit": "dwarven"
      },
      "dir": "north",
      "exit": true,
@@ -390,15 +393,14 @@
       "depth": 0.6,
       "height": 2.4,
       "width": 1.4
-     }
+     },
+     "covered": true
     },
     "b": {
      "cover": {
+      "of": "kit",
       "family": "worked",
-      "kit": "dwarven",
-      "look": "",
-      "of": "wall",
-      "walls": ""
+      "kit": "dwarven"
      },
      "dir": "south",
      "exit": true,
@@ -414,7 +416,8 @@
       "depth": 0.6,
       "height": 2.4,
       "width": 1.4
-     }
+     },
+     "covered": true
     }
    },
    "frame": {
@@ -463,7 +466,8 @@
       "depth": 0.6,
       "height": 2.4,
       "width": 1.4
-     }
+     },
+     "covered": false
     },
     "b": {
      "cover": null,
@@ -481,7 +485,8 @@
       "depth": 0.6,
       "height": 2.4,
       "width": 1.4
-     }
+     },
+     "covered": false
     }
    },
    "frame": {
@@ -516,11 +521,9 @@
    "faces": {
     "a": {
      "cover": {
+      "of": "kit",
       "family": "worked",
-      "kit": "",
-      "look": "timber",
-      "of": "wall",
-      "walls": ""
+      "kit": ""
      },
      "dir": "east",
      "exit": true,
@@ -536,7 +539,8 @@
       "depth": 0.6,
       "height": 2.4,
       "width": 1.4
-     }
+     },
+     "covered": true
     },
     "b": {
      "cover": null,
@@ -554,7 +558,8 @@
       "depth": 0.6,
       "height": 2.4,
       "width": 1.4
-     }
+     },
+     "covered": false
     }
    },
    "frame": {
@@ -603,7 +608,8 @@
       "depth": 0.6,
       "height": 3.2,
       "width": 2.4
-     }
+     },
+     "covered": false
     },
     "b": {
      "cover": null,
@@ -621,7 +627,8 @@
       "depth": 0.0,
       "height": 3.2,
       "width": 2.4
-     }
+     },
+     "covered": false
     }
    },
    "frame": {
@@ -657,7 +664,8 @@
       "depth": 0.6,
       "height": 2.4,
       "width": 1.4
-     }
+     },
+     "covered": false
     },
     "b": {
      "cover": null,
@@ -675,7 +683,8 @@
       "depth": 0.6,
       "height": 2.4,
       "width": 1.4
-     }
+     },
+     "covered": false
     }
    },
    "frame": {
@@ -724,7 +733,8 @@
       "depth": 0.0,
       "height": 3.4,
       "width": 2.8
-     }
+     },
+     "covered": false
     },
     "b": {
      "cover": null,
@@ -742,7 +752,8 @@
       "depth": 0.0,
       "height": 3.4,
       "width": 2.8
-     }
+     },
+     "covered": false
     }
    },
    "frame": {
@@ -776,11 +787,7 @@
      "secret": true,
      "wall": "none",
      "cover": {
-      "of": "leaf",
-      "leaf": "thicket",
-      "look": "growth",
-      "family": "",
-      "cover": ""
+      "of": "leaf"
      },
      "window": {
       "at": [
@@ -790,7 +797,8 @@
       "width": 1.4,
       "height": 2.4,
       "depth": 0.0
-     }
+     },
+     "covered": true
     },
     "b": {
      "room": "14",
@@ -808,7 +816,8 @@
       "width": 1.4,
       "height": 2.4,
       "depth": 0.0
-     }
+     },
+     "covered": false
     }
    },
    "leaf": {

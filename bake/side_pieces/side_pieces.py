@@ -1730,7 +1730,22 @@ def flanks_of(keys, owners, recs, home):
     return None, False
 
 
-def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None):
+def cover_of(face, f, wall, family, rec, shell_rooms):
+    if not face.get("covered"):
+        return None
+    if str(face.get("room", "")) in shell_rooms:
+        return {"of": "shell"}
+    if wall == "kit":
+        faces = rec.get("faces") or {}
+        kit = str((faces.get(f) or {}).get("kit") or next((str(x.get("kit")) for x in faces.values() if isinstance(x, dict) and x.get("kit")), ""))
+        return {"of": "kit", "family": family or "worked", "kit": kit}
+    spec = SPEC.get(wall.split(":", 1)[1]) if wall.startswith("course:") else None
+    if spec:
+        return {"of": "course", "kind": wall.split(":", 1)[1], "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6]}
+    return {"of": "leaf"}
+
+
+def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset()):
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
     pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home, shown = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}, {}
@@ -1801,7 +1816,9 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                 rec = recs.get(own[hinge] or "") or {}
                 if own[hinge] and not any(over.get(k) for k in (key, own[hinge])) and ("blocker" in rec or "enclosure" in rec or sb.body_of(rec)) and not rec.get("same_as"):
                     unlaid.append((own[hinge], "seat unlaid"))
-        answers[key] = {"faces": {f: {"wall": walls[f], "depth": way_records.depth_of(walls[f], fams[f])} for f in faces}, "hinge": hinge}
+        answers[key] = {"faces": {f: {"wall": walls[f], "depth": way_records.depth_of(walls[f], fams[f]),
+                                      "cover": cover_of(faces[f], f, walls[f], fams[f], recs.get(own[f] or "") or {}, shell_rooms)} for f in faces},
+                        "hinge": hinge}
         if leaf_row(row):
             for f, face in faces.items():
                 fk = "%s:%s|" % (face.get("room", ""), face.get("dir", ""))
@@ -1896,7 +1913,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), memo, shell)
     result["way_through"] = through
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
-                                                                    model_doors.Faces(table), world.get("mini_rooms"))
+                                                                    model_doors.Faces(table), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()))
     result["seat_unlaid"] = unlaid
     result["failures"]["T8"] += unlaid
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))

@@ -963,9 +963,9 @@ func canopy_material(shape: Mesh) -> Material:
 	return shape.get_meta(&"side_canopy_material")
 
 func mesh_of(mesh_name: String) -> Mesh:
-	return ModelMeshes.keep(_meshes, mesh_name, _make_mesh.bind(mesh_name))
+	return ModelMeshes.keep(_meshes, mesh_name, piece_mesh.bind(mesh_name))
 
-func _make_mesh(key: String) -> Mesh:
+static func piece_mesh(key: String) -> Mesh:
 	var mesh_name: String = key.trim_suffix(CLOSING)
 	var made: Mesh = null
 	if mesh_name == BankMesh.MESH:

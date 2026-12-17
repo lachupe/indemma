@@ -23,8 +23,8 @@ func made_up() -> MapCatalogue:
 	var secret := {"secret": true, "seamless": false, "delayed": false, "label": ""}
 	BakedFixture.edge_rows(map, {"exit_doors": {"1:east": secret, "2:west": secret, "1:down": secret}})
 	var row: Dictionary = {"key": "1:east|2:west", "kind": "door", "states": ["open", "closed"], "leaf": {"kind": "slab", "hinge": "a"},
-		"faces": {"a": {"room": "1", "dir": "east", "secret": true, "cover": {"of": "wall"}},
-			"b": {"room": "2", "dir": "west", "secret": true, "cover": {"of": "wall"}}}}
+		"faces": {"a": {"room": "1", "dir": "east", "secret": true, "cover": {"of": "kit", "family": "worked", "kit": ""}},
+			"b": {"room": "2", "dir": "west", "secret": true, "cover": {"of": "kit", "family": "worked", "kit": ""}}}}
 	var file := WayRecords.new()
 	file.found = true
 	file.side_rows = {"1:east|2:west": row}

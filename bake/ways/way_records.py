@@ -343,6 +343,7 @@ WALLS = ("kit", "land", "none")
 DEPTHS = {"worked": 0.6, "natural": 1.2}
 HINGES = ("a", "b")
 CUT_SHAPES = ("square", "open")
+COVERS = {"shell": (), "leaf": (), "kit": ("family", "kit"), "course": ("kind", "mesh", "piece", "colour")}
 MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
 YARD_COURSES = YARD_KINDS
 YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
@@ -360,6 +361,14 @@ def wall_ok(wall):
     """Whether `wall` is one of face.wall's answers: "kit" | "course:<kind>" | "model:<space>" | "land" | "none"."""
     wall = str(wall)
     return wall in WALLS or (wall.startswith(("course:", "model:")) and len(wall.split(":", 1)[1]) > 0)
+
+
+def cover_ok(cover, wall):
+    if cover is None:
+        return True
+    if not (isinstance(cover, dict) and cover.get("of") in COVERS and all(field in cover for field in COVERS[cover["of"]])):
+        return False
+    return {"kit": wall == "kit", "course": wall == "course:%s" % cover.get("kind")}.get(cover["of"], True)
 
 
 def depth_of(wall, family=""):
@@ -416,8 +425,8 @@ def free_frame(row, leaf, own_frame):
 
 def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
-    carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
-    row it names, each face's `wall` and `window.depth` and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
+    carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
+    row it names, each face's `wall`, `cover` (the unfound secret's look, of the face's own wall: fact face.cover) and `window.depth` and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
     a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
     the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
     answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""
@@ -437,7 +446,11 @@ def set_walls(doc, answers):
             wall, depth = str(got["wall"]), float(got["depth"])
             if not wall_ok(wall) or depth < 0.0:
                 raise ValueError("%s face %s: wall %r depth %r is not face.wall's shape" % (key, f, wall, depth))
+            cover = got.get("cover")
+            if not cover_ok(cover, wall) or bool(cover) != bool(face.get("covered", cover)):
+                raise ValueError("%s face %s: cover %r is not face.cover's shape" % (key, f, cover))
             face["wall"] = wall
+            face["cover"] = dict(cover) if cover else None
             face.setdefault("window", {})["depth"] = round(depth, 3)
             if got.get("flanks") is not None:
                 face["flanks"] = [round(float(v), 2) for v in got["flanks"]]

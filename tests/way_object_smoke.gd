@@ -60,17 +60,23 @@ func run() -> void:
 						check(WayFixture.swung_open(way) and (way.shown == WayObject.LEAF) == WayObject.seats(row).has(f),
 							"%s: the seated face's leaf stands swung open, its collider off; elsewhere nothing (%s)" % [said, way.shown])
 					elif bool(face["secret"]) and not found:
-						check(way.shown == WayObject.COVER and have.x > 0 and have.y > 0, "%s: the cover, solid (%s)" % [said, have])
-						var box: AABB = bounds(way)
-						check(box.position.x <= -size.x * 0.5 + 0.01 and box.end.x >= size.x * 0.5 - 0.01 and box.position.y <= 0.01
-								and box.end.y >= size.y - 0.01, "%s: the cover fills the window (%s)" % [said, box])
-						check(box.position.z >= -0.01, "%s: the cover stands in the wall, not in the room (%s)" % [said, box])
+						check(way.shown == WayObject.COVER, "%s: the cover (%s)" % [said, way.shown])
+						if str(face["cover"]["of"]) == "leaf" or not WallKits.available(str(face["cover"].get("family", ""))):
+							check(have == Vector2i.ZERO, "%s: a cover whose look is not there (no room view, no pack) draws nothing (%s)" % [said, have])
+						else:
+							check(have.x > 0 and have.y > 0, "%s: the kit's own wall, solid (%s)" % [said, have])
+							var box: AABB = bounds(way)
+							check(box.position.x <= -size.x * 0.5 + 0.01 and box.end.x >= size.x * 0.5 - 0.01 and box.position.y <= 0.01
+									and box.end.y >= size.y - 0.01, "%s: the cover fills the window (%s)" % [said, box])
+							check(box.position.z >= -0.01, "%s: the cover stands in the wall, not in the room (%s)" % [said, box])
 					elif str(row["leaf"]["kind"]) == "none":
 						check(have == Vector2i.ZERO, "%s: no leaf, nothing" % said)
 					elif not WayObject.seats(row).has(f):
 						check(have == Vector2i.ZERO, "%s: only a seat face draws the leaf, this one nothing" % said)
+					elif have.x == 0:
+						check(way.shown == WayObject.LEAF and have == Vector2i.ZERO, "%s: a leaf whose look needs the room view draws nothing without it, no board (%s)" % [said, have])
 					else:
-						check(way.shown == WayObject.LEAF and have.x > 0, "%s: the leaf (%s)" % [said, have])
+						check(way.shown == WayObject.LEAF, "%s: the leaf (%s)" % [said, have])
 						check((have.y > 0) != (str(row["leaf"]["kind"]) in WayObject.SOFT_LEAVES), "%s: a solid leaf has a collider, a hanging none" % said)
 						if not str(row["leaf"]["kind"]) in WayObject.SOFT_LEAVES:
 							var leaf_box: AABB = bounds(way)
@@ -132,6 +138,8 @@ func run() -> void:
 	check_free_frame(rows, holder)
 	holder.free()
 	check_unstamped(rows)
+	check_covers()
+	check_no_board(rows)
 	check_looks()
 	check_creation_orders(rows["3:north|4:south"])
 	end_test(0)
@@ -251,6 +259,10 @@ func check_unstamped(rows: Dictionary) -> void:
 	for f: String in ["a", "b"]:
 		open_land["faces"][f]["wall"] = "none"
 		open_land["faces"][f]["window"]["depth"] = 0.0
+	var own: WallKits.Leaf = WallKits.leaf_of("dwarven", "")
+	if own == null:
+		return
+	open_land["leaf"]["file"] = own.path.trim_prefix("res://assets/").trim_suffix(".glb")
 	var way: WayObject = WayObject.make(open_land, "a")
 	root.add_child(way)
 	way.draw_state(false, true)
@@ -291,3 +303,61 @@ func check_looks() -> void:
 		check(way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty(), "a %s row shows a leaf: %s" % [word, way.shown])
 		check(WayFixture.looked(way), "a %s row draws its look's pieces, not a plain board: %s" % [word,
 				WayFixture.pieces(way).map(func(piece: MeshInstance3D) -> String: return str(piece.name))])
+
+func plain_boxes(node: Node) -> Array[String]:
+	var out: Array[String] = []
+	for found: Node in node.find_children("*", "MeshInstance3D", true, false):
+		if (found as MeshInstance3D).mesh is BoxMesh:
+			out.append(str(found.name))
+	return out
+
+func covered_row(cover: Dictionary, flanks: Array = []) -> Dictionary:
+	var row: Dictionary = WayFixture.row_between("21", 1, "22", {"kind": "field_gate", "material": "timber", "size": [2.95, 1.4]}, true, 2.95, 1.4, 0.6)
+	row["faces"]["a"]["cover"] = cover
+	row["faces"]["a"]["covered"] = true
+	row["faces"]["a"]["wall"] = "course:" + str(cover.get("kind", "")) if str(cover["of"]) == "course" else "kit"
+	if not flanks.is_empty():
+		row["faces"]["a"]["flanks"] = flanks
+	return row
+
+func check_covers() -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var drystone: Dictionary = covered_row({"of": "course", "kind": "drystone_wall", "mesh": "block", "piece": 0.6, "colour": "9a9486"}, [1.74, 1.79])
+	var way: WayObject = WayObject.make(drystone, "a")
+	holder.add_child(way)
+	way.draw_state(false, false)
+	var pieces: Array[MeshInstance3D] = WayFixture.pieces(way, WayObject.COVER_NODE)
+	var box: AABB = bounds(way)
+	check(way.shown == WayObject.COVER and pieces.size() >= 5 and pieces.all(func(p: MeshInstance3D) -> bool: return str(p.name).begins_with("CoverPiece")),
+			"a dry-stone course is continued by its own blocks across the window: %d pieces" % pieces.size())
+	check(absf(box.size.x - 2.95) < 0.05 and absf(box.end.y - 1.79) < 0.02 and box.position.y > -0.01 and box.position.z >= -0.01,
+			"the course's blocks span the window, as tall as the course beside it, in the wall: %s" % box)
+	way.draw_state(false, true)
+	check(way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null, "found: the door its words name, no cover")
+	var shell: WayObject = WayObject.make(covered_row({"of": "shell"}), "a")
+	holder.add_child(shell)
+	shell.draw_state(false, false)
+	check(shell.shown == WayObject.COVER and parts(shell) == Vector2i.ZERO, "in a cave shell the shell's own rock closes the way: nothing drawn over it")
+	var kit: WayObject = WayObject.make(covered_row({"of": "kit", "family": "worked", "kit": ""}), "a")
+	holder.add_child(kit)
+	kit.draw_state(false, false)
+	var walls: Array[MeshInstance3D] = WayFixture.pieces(kit, WayObject.COVER_NODE)
+	check(plain_boxes(kit).is_empty() and (walls.is_empty() != WallKits.available("worked")),
+			"a kit cover is the kit's own wall piece where its pack is there, else nothing; never a plain block (%d pieces)" % walls.size())
+	holder.free()
+
+func check_no_board(rows: Dictionary) -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	for key: String in rows:
+		var row: Dictionary = rows[key]
+		if str(row["drawer"]) != WayObject.DRAWER:
+			continue
+		for f: String in (row["faces"] as Dictionary):
+			var way: WayObject = WayObject.make(row, f)
+			holder.add_child(way)
+			for found: bool in [false, true]:
+				way.draw_state(false, found)
+				check(plain_boxes(way).is_empty(), "%s %s found=%s: no plain block in the window (%s)" % [key, f, found, plain_boxes(way)])
+	holder.free()
