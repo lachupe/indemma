@@ -115,7 +115,7 @@ func keep_map(catalogue: MapCatalogue, rooms: PackedStringArray, surface: WorldS
 	_pending_key = key
 	_pending_revision = policy.map_revision
 	_pending = null
-	_task = Workers.start(func() -> void: _pending = build(box, laid), null, false, "zone map")
+	_task = Workers.start(func() -> void: _pending = build(box, laid), null, true, "zone map")
 
 ## The map being worked out on a worker waited for (the explorer leaving the tree), and dropped.
 func finish() -> void:

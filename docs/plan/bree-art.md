@@ -67,6 +67,12 @@ Keep a finished narrow house as a single set piece and the corresponding parts a
 
 Test the same narrow house in the first three roles before ordering variants. Compare its joinery against the original model and its silhouette against the [Pony study](prancing-pony-art.md). Judge the roof from the normal elevated camera and the threshold at street level. Reject floating bases, open backs, stretched planks, visible joins, false openings and details that disappear at normal zoom.
 
+## Vision (the user, 2026-12-16)
+
+The user's words, with three reference pictures in `<storage>/topics/feat-633/user-refs/`: "This is what i imagined as bree kit. Basement, sometimes stone, sometimes not. fachwerkhouse mid, diverse fillings and roofs. Your prototype is one storey". Then: "It possibly is ok for now, to just replace a few things. But this is the vision I want to achieve later. THe bree remastering should include the vision."
+
+The Bree remastering includes this vision. The base storey is either stone masonry or a timber frame on a low plinth. Above it stand one to three jettied half-timbered storeys on joist ends. The infill patterns vary, and so do the roofs: a street gable, eaves to the street with dormers, or a half-hip. Bree's rooms stay one storey in the map, so the upper storeys are look only. The block lab already models these as decorative upper storeys.
+
 ## Topic acceptance
 
 - One complete roofed house serves as an instance entrance, a miniature shell and a placeholder in separate fixtures. Changing roles preserves its silhouette and gives only the intended access.

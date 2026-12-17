@@ -1,0 +1,250 @@
+extends Node3D
+
+
+const Draw = preload("res://tools/lib/house_lab_draw.gd")
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const FAR_FACTOR: float = 0.35
+const LEGEND: String = "LMB orbit   RMB/MMB pan   wheel zoom   Tab/Shift+Tab next/previous house   F frame house   T frame town\n" \
+	+ "R roofs on/off   X section   C clean/debug   Z far/near scale (outer houses only)   1 entrance  2 miniature  3 placeholder\n" \
+	+ "H hide legend"
+
+@export var dump_path: String = ""
+
+var dump: Dictionary = {}
+var houses: Dictionary = {}
+var records: Dictionary = {}
+var near: Dictionary = {}
+var roles: Dictionary = {}
+var keys: Array[String] = []
+var selected: String = ""
+var far_scale: bool = false
+var roof_off: bool = false
+var section: bool = false
+var clean: bool = false
+var target: Vector3 = Vector3.ZERO
+var bearing: float = 200.0
+var pitch: float = 0.5
+var distance: float = 120.0
+var camera: Camera3D
+var legend: Label
+var list: ItemList
+var status: Label
+var world: Node3D
+
+
+func _ready() -> void:
+	var path: String = Draw.ensure_dump(dump_path if not dump_path.is_empty() else HeadlessWorld.argument("town-dump"))
+	dump = Draw.load_dump(path)
+	if dump.is_empty():
+		return
+	world = Node3D.new()
+	world.name = "World"
+	add_child(world)
+	_light()
+	Draw.build_ground(world, dump)
+	houses = Draw.house_nodes(world, dump, _options())
+	for entry: Variant in dump["houses"] as Array:
+		var h: Dictionary = entry as Dictionary
+		var key: String = str(h["key"])
+		keys.append(key)
+		records[key] = h
+		near[key] = (houses[key] as Node3D).transform
+		roles[key] = str(h["role"])
+	camera = Camera3D.new()
+	camera.far = 3000.0
+	camera.fov = 45.0
+	add_child(camera)
+	camera.current = true
+	_interface()
+	frame_town()
+
+
+func _options() -> Dictionary:
+	return {"clean": clean, "roof_off": roof_off, "section": section}
+
+
+func _light() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation = Vector3(deg_to_rad(-50.0), deg_to_rad(-35.0), 0.0)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 600.0
+	add_child(sun)
+	var sky := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("c8d4e0")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("b0b0b0")
+	env.ambient_light_energy = 0.6
+	sky.environment = env
+	add_child(sky)
+
+
+func _interface() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	legend = Label.new()
+	legend.text = LEGEND
+	legend.position = Vector2(8.0, 8.0)
+	legend.add_theme_color_override("font_color", Color.WHITE)
+	legend.add_theme_color_override("font_outline_color", Color.BLACK)
+	legend.add_theme_constant_override("outline_size", 6)
+	layer.add_child(legend)
+	status = Label.new()
+	status.position = Vector2(8.0, 70.0)
+	status.add_theme_color_override("font_color", Color("ffe000"))
+	status.add_theme_color_override("font_outline_color", Color.BLACK)
+	status.add_theme_constant_override("outline_size", 6)
+	layer.add_child(status)
+	list = ItemList.new()
+	list.position = Vector2(8.0, 110.0)
+	list.custom_minimum_size = Vector2(230.0, 360.0)
+	list.size = Vector2(230.0, 360.0)
+	list.item_selected.connect(_on_list)
+	layer.add_child(list)
+	_refresh_list()
+
+
+func _refresh_list() -> void:
+	list.clear()
+	for key: String in keys:
+		var h: Dictionary = records[key] as Dictionary
+		var tag: String = " (outer)" if bool(h["outer"]) else ""
+		list.add_item("%s  %s%s" % [key, str(roles[key]), tag])
+	var at: int = keys.find(selected)
+	if at >= 0:
+		list.select(at)
+	status.text = "house %s   roofs %s   section %s   %s   scale %s" % [selected if not selected.is_empty() else "-",
+			"off" if roof_off else "on", "on" if section else "off", "clean" if clean else "debug", "far" if far_scale else "near"]
+
+
+func _on_list(index: int) -> void:
+	select_house(keys[index])
+
+
+func world_box(key: String) -> AABB:
+	var node: Node3D = houses[key]
+	return node.transform * Draw.silhouette(records[key] as Dictionary)
+
+
+func select_house(key: String) -> void:
+	selected = key
+	_refresh_list()
+	var box: AABB = world_box(key)
+	target = box.get_center()
+	distance = maxf(box.size.length() * 1.6, 20.0)
+	_place_camera()
+
+
+func frame_town() -> void:
+	var box := AABB()
+	var first: bool = true
+	for key: String in keys:
+		var b: AABB = world_box(key)
+		box = b if first else box.merge(b)
+		first = false
+	target = box.get_center()
+	distance = box.size.length() * 0.9
+	pitch = 0.9
+	_place_camera()
+
+
+func _place_camera() -> void:
+	if camera == null:
+		return
+	var flat := Vector3(sin(deg_to_rad(bearing)), 0.0, cos(deg_to_rad(bearing)))
+	camera.position = target + flat * cos(pitch) * distance + Vector3.UP * sin(pitch) * distance
+	camera.look_at(target, Vector3.UP)
+
+
+func redraw() -> void:
+	for key: String in keys:
+		Draw.draw_role(houses[key] as Node3D, records[key] as Dictionary, str(roles[key]), _options())
+	_refresh_list()
+
+
+func set_roof_off(value: bool) -> void:
+	roof_off = value
+	redraw()
+
+
+func set_section(value: bool) -> void:
+	section = value
+	redraw()
+
+
+func set_clean(value: bool) -> void:
+	clean = value
+	redraw()
+
+
+func set_role(key: String, role: String) -> void:
+	roles[key] = role
+	Draw.draw_role(houses[key] as Node3D, records[key] as Dictionary, role, _options())
+	_refresh_list()
+
+
+func set_far(value: bool) -> void:
+	far_scale = value
+	for key: String in keys:
+		var h: Dictionary = records[key] as Dictionary
+		if not bool(h["outer"]):
+			continue
+		var node: Node3D = houses[key]
+		var stored: Transform3D = near[key]
+		if not value:
+			node.transform = stored
+			continue
+		node.transform = Draw.scaled(stored, Draw.door_foot(h), FAR_FACTOR)
+	_refresh_list()
+
+
+func _step(by: int) -> void:
+	var at: int = keys.find(selected)
+	select_house(keys[posmod(at + by, keys.size())])
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		if motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			bearing -= motion.relative.x * 0.4
+			pitch = clampf(pitch + motion.relative.y * 0.005, -1.4, 1.55)
+		elif motion.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+			var side: Vector3 = camera.global_transform.basis.x
+			var ahead: Vector3 = Vector3(side.z, 0.0, -side.x)
+			target += (-side * motion.relative.x + ahead * motion.relative.y) * distance * 0.002
+		_place_camera()
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		var button := event as InputEventMouseButton
+		if button.button_index == MOUSE_BUTTON_WHEEL_UP:
+			distance = maxf(distance * 0.9, 3.0)
+		elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			distance = minf(distance * 1.1, 2500.0)
+		_place_camera()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		_key(event as InputEventKey)
+
+
+func _key(event: InputEventKey) -> void:
+	match event.keycode:
+		KEY_R:
+			set_roof_off(not roof_off)
+		KEY_X:
+			set_section(not section)
+		KEY_C:
+			set_clean(not clean)
+		KEY_Z:
+			set_far(not far_scale)
+		KEY_TAB:
+			_step(-1 if event.shift_pressed else 1)
+		KEY_F:
+			if not selected.is_empty():
+				select_house(selected)
+		KEY_T:
+			frame_town()
+		KEY_H:
+			legend.visible = not legend.visible
+		KEY_1, KEY_2, KEY_3:
+			if not selected.is_empty():
+				set_role(selected, Draw.ROLES[event.keycode - KEY_1])

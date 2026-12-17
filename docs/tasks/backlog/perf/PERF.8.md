@@ -1,7 +1,7 @@
 ---
 id: "PERF.8"
 kind: "perf"
-status: "parked"
+status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.336"]
@@ -38,3 +38,7 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then measure with the tour
 Blockers / unverified: the tour (PERF.1)
+
+## Closed 2026-12-17 (oldest-ticket audit)
+
+Superseded by PERF.43 (done: far ring of coarser mesh levels) and PERF.44 (impostors, closed as not needed). Verdict 2026-12-06 already found flat far pictures not needed at the measured cost; the user's 2026-12-06 rule: measured-no-gain tickets "closed or marked as cancelled".

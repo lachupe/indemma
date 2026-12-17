@@ -55,6 +55,14 @@ lines' arrowhead on a vertical stub remains, a design call of that feature.
 Way up/down slab drawer found and removed here: RoomExits.cover_until_found(), a plain box over an unfound secret way down, which
 ADR 0327 (the user, 2026-12-08: "I'd go for not showing anything") had ordered removed.
 
+## Covers (added 2026-12-17)
+
+| Request | Room | Words (verbatim) | Picture |
+|---|---|---|---|
+| 0a3dde6a9191faf8795b86227f746bd3 (2026-12-16 22:05, the user's install) | 117087 Tranquil Grassy Park | "Well, fuck. There we go, slab again. This needs a ROOT CAUSE solution" | <keep>/finds/request-pictures/0a3dde6a9191faf8795b86227f746bd3.webp (an upright brown board standing free beside a cottage, on no wall) |
+
+The picture is from before FIX.794's leaf drawer landed (35d10b9c55, 2026-12-16 23:19); the upright plain board matches WayObject's plain-block fallback (FIX.1199's cause). Check 117087's ways with the next slice.
+
 ## Handoff / resume
 
 Updated: 2026-12-16 CET

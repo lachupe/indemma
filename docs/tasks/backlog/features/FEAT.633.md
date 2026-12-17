@@ -88,3 +88,120 @@ TownFacades/RoomWindows placement deleted (FIX.793); the way record owns door an
 the floor leaving room and the roof never lifted (FIX.1192, FIX.1194), Freebooters' Society 117683 in the pilot; a Bree miniature beside a
 kit house in the pilot (FIX.380, FIX.1174); a rule for a decorative upper storey over a real room above; ledges out of scope.
 The block lab (stages 0-3) touches no map and can start.
+
+## Handoff
+
+### Slice 1 — stage 0 baseline (2026-12-16, branch feat/633-block-lab)
+
+- Manifest: [city-house-baseline.md](../../../plan/city-house-baseline.md): revision, renderer, light, camera convention, targets with role,
+  footprint, scale path, known conflicts and pictures; ways among the five rooms; inventory; one reference pass with links and rights notes.
+- Pictures: `<storage>/topics/feat-633/baseline/` (`pony-1172/`: the 13 views from today's main reused; `shots/`: one extra batch, see Slice 1b).
+- Fact, not a gap: after FIX.1172 the Pony is no miniature, so the "outside, inside, outside before conversion" sweep has no subject.
+  FIX.1174 stays with its own branch and retained miniature; not reproduced here.
+- Unmet: the two Historic England pages refused automated reading (HTTP 403); the reference rows are general practice marked unverified.
+
+### Slice 2 — stage 1 block library (2026-12-16)
+
+- Code: `tools/house_lab/` (parts, wall_fit, plan, checks, CLI). Isolated: reads `data/folk_sizes.json` (storey 4.15, rise 4.2) and
+  `bake/shared/grid.py` (cell 16, step 4.6); owns no fact the map draws, so no facts.json row (`side.stretch_owner` and `roof.numbers` keep
+  their owners; the lab must become a reader of them, not a second owner, when stage 6 wires it to real rooms).
+- One command recreates a layout: `python3 -m tools.house_lab dump --fixture=cottage --heading=0` (also `list`, `check`,
+  `--variant=RUN/START-END=VARIANT`, `--no-detail`). The dump lists every piece with key, part, variant, shape, role
+  (exterior, interior, frame, solid, cutaway, detail, clear, reserve, anchor), layer, source (rule, run, interval, free interval) and its local
+  and turned transform, plus sockets (chimney, sign) and markers (joints, corner axes, pivot, footprint, ridge and eave lines).
+- Placed: corner posts (each run owns the corner at its start), door and window intervals, floor, wall top at the storey, gable roof with
+  ridge, gables, eaves and verge, chimney on its socket, porch (deck, posts, lean-to) on the door's true centre, threshold, clear approach,
+  shutter swing, porch envelope, street lamp position (reserves), and one removable detail (sign on its socket).
+- Passed (tests/test_house_lab.py, 19 tests): same input, same dump; aperture order does not change it; unique keys and a source for every
+  piece; the square closes at 0, 90, 180 and 270 (joint error under 0.001, one corner post per corner, no overlapping solids); every piece
+  turns about the pivot; a replacement variant (`beam`) keeps its anchor and leaves every neighbour unchanged; the detail comes off alone.
+- Dumps: `<storage>/topics/feat-633/dumps/` (cottage at four headings, the beam swap, the stage 2 walls, `check.txt`).
+- Not done in stage 1: valleys (no footprint needs one yet), stairs, dormer (stage 3).
+
+### Slice 3 — stage 2, one adjustable wall (2026-12-16)
+
+- `tools/house_lab/wall_fit.py`: apertures reserved first, then 4 and 2 bays from the corner, the residual to one adjustable `plain_end`
+  next to the aperture; never a stretched window or door. Exact interval coverage in fractions.
+- Numeric tests: centred 4 surround gives 4 | 2 | door 4 | 2 | 4; the 4.4 reserved span gives 4 | 1.8 | gate 4.4 | 1.8 | 4 (5.8 each side);
+  the displaced entrance at 11 gives 4 | 4 | 1 | door | 1 | 2; two windows give 4 | 4 | 4 | 4; every door centre from 3.3 to 12.7 in steps
+  of 0.1 between corner posts covers 16 exactly once with fixed pieces at their length.
+- Clear aperture: each opening's clear volume runs through the full wall depth (both faces) and no solid stands in it, at four headings.
+- Named diagnostics, no geometry on failure: `aperture_in_corner_post`, `aperture_outside_run`, `apertures_overlap`,
+  `no_part_for_aperture`, `door_outside_folk`; intentional failing fixtures `fail-corner`, `fail-overlap`, `fail-span`.
+- Unmet in stage 2 (next builder starts here): the narrow return and T-junction, two rooms with open passage, closed partition and a real
+  hinged door, door states from both sides, a secret way, a wall with a height change.
+
+### Slice 1b — pictures (2026-12-16, mume-b3)
+
+- Stage 0 extra batch: 8 of 8 in `<storage>/topics/feat-633/baseline/shots/` (Old East Road, Hill Road west and corner, Cobble Street with the stable, Bree-hill roofs, Pony overhead, Tharbad control).
+- Lab views, debug and clean, four cameras each: `<storage>/topics/feat-633/lab/cottage-h0*/` and `lab/wall16-gate*/`. The cottage closes under its roof, and the gate's aperture is clear through the wall.
+- Fault seen, open for the next slice: the cottage's chimney draws a second slanted box lying along the roof slope beside its upright stack. Only the upright stack belongs there.
+- Decided by mume-b3: the roof planes stay thin pitched slabs, and the gables stay prisms. The lab stays in `tools/house_lab/` until stage 6, where it reads `side.stretch_owner` and `roof.numbers` from their owners rather than deciding them.
+
+### Slice 4 — chimney, reviewer notes, the rest of stage 2, stage 3, the outer-world scale proof (2026-12-16, branch feat/633-lab-walls-roofs)
+
+- Chimney: one upright stack, no second piece. The sloped box was the stack's own shadow on the roof. Roof and stack had the same flat colour, so the shadow matched the stack's unlit face. Every piece now carries a material, and the view colours clean pieces and debug roof pieces by material, so the stone stack differs from the shingle. A test asserts one upright chimney per roof whose material differs from its parent field.
+- Reviewer notes: the lab's eave 0.8, verge 0.5 and roof thickness 0.3 are one named stand-in, `ROOF_STAND_IN` (owner `roof.numbers`, MapRoof's settled eave 1.3). Each dump records it under `inputs.stand_ins`. Stage 6 reads the owner instead. A test sweeps short walls from 5.4 to 10 units: every accepted door keeps both 1.0 jambs and its 2.0 clear opening, and every residual is a plain end of at most 2. Below 6.6 the fit refuses with `aperture_in_corner_post`.
+- Stage 2 passed. Rooms derive exterior loops with outside and inside corners. Each shared side has one owner, the taller room or else the room on its left: an open passage (header and clear volume), a partition teeing into the through walls (margins and keep-out intervals on the fronts), a hinged doorway or a secret way. Door closed, opening, open and return are leaf poses inside one swing envelope, and the open leaf stands clear of the passage. Approaches on both faces stay clear of solids, and the return ends on the closed pose. The secret way's closed faces sample identically to a plain partition's, with plaster only and no frame, clear volume or reserve until opened. Narrow 4-unit returns close at an inside and an outside corner. A two-storey room beside a one-storey room steps the wall top, and the party wall sits under the upper wall. Named failures, all drawing nothing: `swing_blocked` (`fail-swing`), `aperture_on_tee` (`fail-tee`), `valley_without_outlet` (`fail-valley`), plus the earlier three.
+- Stage 3 passed on `cottage`, `hall3`, `block2x2` (valley pair), `block2x2-broad` (one roof, ridge 4.2 higher), `pony` (5 cells, inside corner, valley over the rear wing, empty northwest cell open), `courtyard` (4 valleys draining into the court), `leanto` (12.6-degree lean-to under the core's eave), `slope` (stepped footing in whole courses, level threshold, steps), `upper-real` and `upper-deco`. The checks at four headings: every room cell under exactly one field of its tier, holes clear, no field edge or gable on an internal room boundary, every field's drawn underside on its wall top, gables on wall tops, valleys with an outlet, no tier clash, nothing interior at a storey without a room, and the lid with its children (chimney, cap, ceiling of a decorative storey) hiding and returning together over ten entries.
+- Scaling: the user decided, "Bree and instances don't shrink really. I only talk about the outer world, where we have distance and huge zoom and actual scale problems." The proof is for the outer-world role on DistanceDial's structure path. `tools/house_lab/scale.py` reads `data/render/distance_dial.json` (structure follows tree, far 0.35). It sizes the whole house as one unit from its stored near transform about the door foot, as BuildingFront.sized() does. Over ten near-far-near cycles at four headings, the door foot holds within 0.001, joints stay closed and the last transform equals the first, for the cottage and for the Pony with its off-centre door.
+- Stage 6 entry condition, the user, 2026-12-16: "If the whole thing is not yet solved / changed. I wrote enough additional requirements for the house kit. We have to solve them before we get to actual application: * scaling * combining (multiroom places, like khuzur, also scaling) * miniatures or rather squeezed in rooms - roof height, walls height, double walls issues. palisades etc. We had a bunch of issues and errors with this city or wall kit. We need to make this solid." Combining and squeezed rooms get their own slices after an inventory of the known bug tickets.
+- Vision: the user's Fachwerk words and pictures are recorded in [Bree, Vision](../../../plan/bree-art.md#vision-the-user-2026-12-16): a stone or framed base, jettied framed storeys, varied infill and roofs. The scope went back to this slice on the user's word ("It possibly is ok for now, to just replace a few things").
+- Commands: `python3 -m tools.house_lab list|check|dump --fixture=K [--door-state=closed|opening|open|return]`; `python3 -m unittest tests.test_house_lab`.
+- Kit families (FEAT.652, the user's "May we build mechanics with this kit and only replace the models?"): measurements sit in a family table (`parts.MEASURES`, `parts.FAMILY_PARTS`, today only `timber_house`), and each fixture names its family in the dump. The code still reads the default family's module names; the report lists where straight runs, thin walls and pitched roofs are assumed.
+- Next combining fixture: Khuzur's Huge Wooden Building at the Redhorn Pass orc camp, rooms 15120 (door north to 15104 Camp on the Hills) and 15121 ("all the walls have been torn down to create one huge hall"), in the outer world with the surrounding outdoor rooms (15127 "The East Wall of the Strange Building") describing its outside. The user: "Yes this is the 2 rooms house where khuzur the olog-hai lives" and "Everything around the two rooms (with the door) states this is a building." It is one building with one roof and the door on the camp side, and it scales as one unit. The bug classes the lab must reproduce before stage 6 are in `<storage>/topics/feat-633/kit-bug-inventory.md`.
+- Pictures: `<storage>/topics/feat-633/lab2/<fixture>/` (debug and clean views: top, low, underside and section, each with the roof on and off), plus the scale row `lab2/scale/` at factors 1, 0.6 and 0.35. In that row only the house node scales; camera and ground stay put. Captures are paused: `headless_gpu_run.sh`'s cage starts an Xwayland that met the user's display (board, 2026-12-16), so no new pictures until that is fixed.
+- State at hand-over: merged `feat/633-block-lab` (the wall fit is `fit_run`; the `house.front` guard reserves `def fit`). `python3 -m tools.house_lab check` passes every fixture, and the intentional failures fail by name. 45 lab tests pass. No further scope on this branch; the full lab of all conditions is the next job.
+
+### Slice 5 — L1 lab town spec (2026-12-17, branch feat/633-lab-town-spec)
+
+- `tools/house_lab/town.py`: one Python spec of the lab town (six streets: lane, alley, cross, wide street, square, slope; 17 houses and lots with
+  storeys, base kind, windows, entrances, roofs, role; town ring, village palisade, castle wall; lamp, well, sign). Every house's fixture is built from it
+  (`town.fixtures()`, merged into `python3 -m tools.house_lab list|check|dump`). The Pony is the existing `pony` layout, reused. No map seed, no bake
+  (the user, 2026-12-17: "I am mostly interested in the mechanics of how we can put such houses togheter, not how we can bake them").
+- Town checks (`town.town_faults`): houses never touch or share volume unless the spec declares a party wall; no roof touches a neighbour; nothing solid
+  stands in a street beyond the house's allowance (eave, step, porch); nothing on a prop; every house passes `checks.run_all` at four headings.
+- Findings: the roof builder overhangs 0.5 to 0.8 past its walls, so neighbours stand 2 apart and no pair is a party wall yet (needs the roof seat, L7).
+  The 0.19 closet of H4 is spec data only (`House.thin`): the lab refuses a room thinner than a wall (Q4). The placeholder lots carry no fixture.
+- Tests: `tests/test_lab_town.py` (14).
+
+### Slice 6 — corner ownership by the room-corner vertex (2026-12-17, branch feat/633-corner-owner)
+
+- Rule (research, Townscaper and Skyrim corners): a post belongs to the grid vertex where up to four rooms meet, one post per vertex per storey,
+  never to a wall run. `footprint.vertices_of` reads the four cells round every room corner and names the kind: outside (one cell), inside (three),
+  tee (a partition meets a wall, or three rooms), cross (four rooms, or two meeting at a point), along (straight wall, no post) and free (a lone
+  run's open end). The old "a run owns the corner at its start" path (`_corner`, `post()`, `_corner_end`, `_tees`, `_through`, keep-out intervals,
+  `aperture_on_tee`) is deleted.
+- Post shapes: outside is the occupied cell's 1.3 square; inside the 1.3 square in the cell diagonal to the empty one; tee a 2.6 x 1.3 box centred on
+  the stem; cross 2.6 x 2.6. Every wall run, exterior or shared, ends on a vertex and stops at that post's face, so the exterior runs meeting at a vertex
+  stop at the same distance.
+- Exterior runs now split at every tee and cross vertex (a 48-unit front is three runs, named `south-1..3`); `porch`, `lamp` and `detail` name a side and
+  resolve to the run holding that position. A window that reaches into a tee post is `aperture_in_tee`; a cross gives `aperture_in_cross`.
+- Parts (family-neutral, swappable per family in `parts.FAMILY_POSTS`): `post_outside`, `post_inside`, `post_tee`, `post_cross`, `post_free`, `post_along`
+  replace `corner_post`.
+- Check `checks.vertex_faults` (in `run_all`): vertices unique per point and storey, every run end on one vertex of its kind, exactly one post per
+  postable vertex and none elsewhere, every post sourced from a vertex and on its box, legs stopping alike. Tests: `VertexPosts` in
+  tests/test_house_lab.py (L, interior T, cross, courtyard, kind table, planted second post, orphan post, moved and missing post) and two in
+  tests/test_lab_town.py.
+- Found: three town openings (h5 front and back east windows, the guild design's front east window, h11's second entrance) were given world positions
+  outside their own room and only matched because the old east wall was one merged run; fixed in town.py.
+- Limit: two posts in a room thinner than 2.6 (a 2-unit closet beside a tee) overlap, and the solid-overlap check refuses it.
+### Slice 7 — the lab town scene, no bake (2026-12-17, branch feat/633-lab-scene)
+
+- The user: "We have to do a full lab then. I want to see it work in all conditions first." The scene draws the planner's town straight from `python3 -m tools.house_lab dump --town [--out FILE]` (`tools/house_lab/town_dump.py`: every house's solids, markers, sockets, door foot and frame, streets, lots, rings, props, camp; lots without a fixture carry their guild design). No bake, no map.
+- One reader and drawer for the dump: `tools/lib/house_lab_draw.gd` (colours, `fill`, `build_ground`, `house_nodes`, `draw_role`, `silhouette`, `scaled`). The headless view and the scene both use it; there is no second parser.
+- Open the scene: `./run.sh --path . tools/house_lab/town_lab.tscn` on a machine with a screen (or open `tools/house_lab/town_lab.tscn` in the editor and run it). It makes its own dump through python (`user://house_lab_town.json`); `-- --town-dump=FILE` uses a given one. Keys are on screen: LMB orbit, RMB/MMB pan, wheel zoom, Tab next house, F frame house, T frame town, R roofs off, X section, C clean/debug, Z far/near scale, 1/2/3 role of the chosen house (instance entrance, miniature, placeholder); the list on the left jumps to a house.
+- Scale mode (Z): only outer-world houses (street off the town streets: khuzur, far-entrance, far-lot) shrink, as one transform about the door foot, factor 0.35; near restores the stored transform exactly. Town houses in the lab's streets never shrink. Role switch keeps the silhouette box (the solid roles' box); placeholder draws exactly that box.
+- View: `tools/house_lab_view.gd -- --town=auto|FILE --views=town-top,town-street,town-corner,h7-street,h11-overhead [--role=h10:instance_entrance] [--factor=0.35] [--roof=off] [--section] [--clean]` (any VIEWS name after `town-` or a house key). Needs `tools/headless_gpu_run.sh`; not run here (captures paused).
+- Tests: `tests/house_lab_town_smoke.gd` (every house a node, ten near-far-near cycles exact, role box), `tests/test_lab_town_dump.py` (5).
+- Departures: houses are drawn flat; the planner gives the slope street and the slope fixtures a ground tilt only in the single-house view, so the slope street is a flat plate here. The town scene has no screen proof yet.
+
+### Slice 8 — interiors and the dwarven family trial (2026-12-17, branch feat/633-lab-interiors)
+
+- The user: "What about internals? Will such a kit support building internals of the room using the same walls? Asking also for the dearven cities". Answer: one structural wall, an outer and an inner finish; inside walls are the same parts (solid partition, open passage, doorway with a real leaf), and the vertex rule picks the T and cross posts where inside walls meet. A dwarven hall runs the same mechanics with a rock-backed wall, piers, free columns, one floor and one vaulted ceiling.
+- Corner reviewer findings fixed: a lone run's vertex now comes from `_post_box` (`footprint.run_vertices` builds quads from the declared end kind, no geometry of its own; an "inside" lone end gets its post), and every run end, exterior or shared, stops by `footprint.trim_ends` at its vertex's blocks (the post box plus, on an inside vertex, the stubs of the two outer legs; the obstacle-band rule `_holds` is deleted). `checks.vertex_faults` now also refuses a run that runs into a post or stops short of one, for shared runs too. Negatives added: a run end on no vertex, away from its vertex, of the wrong kind, two vertices at one point, a shared run too short or in the post. `post_free`, `post_along` deleted. `wall_fit.end_of` takes a bool or a kind name, the old (kind, margin) tuple is gone.
+- Interiors: town house `h15` (lane, after h9): six ground rooms (3 x 2 cells) and three upper rooms. Solid partitions, an open passage, hinged doorways on both storeys, T posts where a partition meets the outer wall, a cross where four rooms meet. `checks.wall_faults` (in `run_all`, every fixture): every pair of touching rooms has exactly one wall run covering its shared side (no double wall, no missing wall), every bay is two finishes whose thicknesses add to the wall depth and meet, a partition is lined on both sides, an opening is one hole of the wall's depth with no finish in it.
+- Dwarven family: `parts.KITS` (fill bays, aperture surrounds, post names, backing, end piece) per family, threaded as `family` through `fit_run`, `surround_for`, `vertices_of`, `run_vertices`, `derive`. `dwarven`: `ashlar`, `ashlar_half`, `ashlar_end`, `portal` (0.5 deep, head 2.8, its lintel the part `lintel_heavy`), `pier_corner|pier_inner|pier_wall|column` as the four post kinds, `rock_backing`, `vault_rib`, `vault_block`, `slab_ceiling`; the open passage is shared. `Fixture.setting = "rock"` makes every outer run a rock shell (backing on the outside, interior lining, no exterior finish) and builds ceilings instead of a roof. `Room.hall` joins rooms into one hall: one floor box and, in rock, one vault of ribs on the bay lines and stepped blocks between (the chamber gets a slab).
+- Fixture `dwarf-hall` (town house, street `rock`, role `underground_hall`, off the town streets so it is an outer lot): a 3 x 2 cell hall (six cells joined by open sides), two free columns at the cross vertices, piers at the tee vertices on both long walls, a deep portal at the south, a lesser chamber through a stone doorway with a hinged leaf. Checks (`run_all` for rock fixtures): `rock_faults` (no roof, no exterior finish, every outer run rock-backed, columns free in one hall), `ceiling_faults` (exactly one ceiling and one floor over every walkable sample, clearance at least the tallest door, 3.3), `column_path_faults` (no column within a door width of the straight way between two doors of one hall).
+- Lab scene: `house_lab_draw.gd` colours for the rock material and the new lot role. The cutaway (roofs off) lifts the vault, the section opens the inside walls; `tests/house_lab_town_smoke.gd` checks both for `h15` and `dwarf-hall`.
+- Departures: the dwarven family's `Measures` are the timber table's (same wall depth, corner and storey); only part names, apertures, posts and the rock rules differ. The vault is blocks (ribs and a stepped crown), not a curved shell. The column-path check uses straight lines between doors, not a route search. The dwarven hall has no windows, no secret way and no stairs.

@@ -580,7 +580,6 @@
 		"thread_pause": {
 			"res://src/runtime/core/quit_exit.gd": 1,
 			"res://src/runtime/launcher/launcher_source.gd": 1,
-			"res://src/runtime/render/kit_load.gd": 1,
 			"res://src/runtime/world/barrier_preload.gd": 1,
 			"res://src/runtime/core/io_job.gd": 1,
 			"res://src/runtime/core/io_queue.gd": 2
@@ -910,7 +909,7 @@
 			"res://src/runtime/world/barrier_preload.gd": "drain(): the exit path, waiting for its worker to stop while the server is synced.",
 			"res://src/runtime/world/cave_shell_draw.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/world/land_bake.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
-			"res://src/runtime/world/map_window.gd": "_exit_tree(): KitLoad.settle(false) on the exit path, the reads under way finished and dropped.",
+			"res://src/runtime/world/map_window.gd": "_exit_tree(): KitLoad.settle(false) on the exit path: the reads under way are dropped, never waited for (FIX.1196 review).",
 			"res://src/runtime/world/side_dial.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/world/world_terrain.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://tools/found_gd/layout/layout_pipeline.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload."
@@ -918,7 +917,6 @@
 		"thread_pause": {
 			"res://src/runtime/core/quit_exit.gd": "The exit path: the process is ending.",
 			"res://src/runtime/launcher/launcher_source.gd": "The launcher, before any world is drawn.",
-			"res://src/runtime/render/kit_load.gd": "KitLoad.settle(): the main thread waits for the reads under way (the loading screen and the exit path); counted here since the pause got its own kind, it was the blocking_load owner's before. To go with the audit of main-thread pauses (2026-12-09).",
 			"res://src/runtime/world/barrier_preload.gd": "drain(): the exit path, waiting for its worker to stop while the server is synced.",
 			"res://src/runtime/core/io_job.gd": "IoQueue's own writer thread.",
 			"res://src/runtime/core/io_queue.gd": "IoQueue's own writer thread and its flush at exit."

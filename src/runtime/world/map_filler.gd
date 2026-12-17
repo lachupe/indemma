@@ -167,7 +167,7 @@ func prepare(policy: DiscoveryPolicy) -> void:
 			ground_of(catalogue, made)
 		_made = made
 	if threaded:
-		_task = Workers.start(work, null, false, "forest band")
+		_task = Workers.start(work, null, true, "forest band")
 	else:
 		work.call()
 		band = _made

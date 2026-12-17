@@ -1,0 +1,307 @@
+# tier: fast
+import json
+import unittest
+from dataclasses import replace
+
+from tools.house_lab import checks, plan, town
+from tools.house_lab import parts as P
+from tools.house_lab.wall_fit import aperture, fit_run
+
+ROWS = ("A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "C1", "C2", "C3", "C4", "C5", "C7", "D1", "D2",
+        "D3", "D4", "D5", "E1", "E2", "E3", "E4", "E5", "F1", "F2", "F3", "F4", "F5", "G1", "G6", "I1", "I2", "I3", "P1", "P4",
+        "P6", "Q1", "Q2", "Q4", "Q5", "Q6", "Q7", "S1", "S3", "S6")
+
+
+class LabTown(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.town = town.build_town()
+        cls.by_key = {h.key: h for h in cls.town.houses}
+
+    def test_the_spec_is_deterministic(self):
+        a = town.build_town()
+        self.assertEqual(a, self.town)
+        docs = [json.dumps(plan.build(h.fixture, 0), sort_keys=True) for h in a.houses if h.fixture]
+        again = [json.dumps(plan.build(h.fixture, 0), sort_keys=True) for h in town.build_town().houses if h.fixture]
+        self.assertEqual(docs, again)
+
+    def test_every_house_key_and_fixture_key_is_unique(self):
+        keys = [h.key for h in self.town.houses]
+        self.assertEqual(len(keys), len(set(keys)))
+        fixture_keys = [h.fixture.key for h in self.town.houses if h.fixture]
+        self.assertEqual(len(fixture_keys), len(set(fixture_keys)))
+        self.assertEqual(set(fixture_keys) & set(plan.fixtures()), set())
+
+    def test_every_checklist_row_the_design_maps_has_a_fixture(self):
+        for row in ROWS:
+            self.assertIn(row, self.town.checklist, row)
+            for key in self.town.checklist[row]:
+                self.assertTrue(key in self.by_key or any(r.key == key for r in self.town.rings), f"{row}: {key}")
+
+    def test_the_town_passes_its_own_checks(self):
+        self.assertEqual(town.town_faults(self.town), {})
+
+    def test_every_house_passes_the_house_lab_check_at_four_headings(self):
+        for h in self.town.houses:
+            if h.fixture:
+                self.assertEqual(checks.run_all(h.fixture), {}, h.key)
+
+    def test_the_matrix_is_covered(self):
+        houses = self.town.houses
+        self.assertTrue(any(h.base == "stone" and h.size_class == "small" for h in houses))
+        self.assertTrue(any(h.base == "stone" and h.size_class == "big" for h in houses))
+        self.assertTrue(any(h.base == "timber" for h in houses))
+        self.assertTrue(any(-1 in h.storeys() for h in houses))
+        self.assertTrue(any(len(h.real_storeys()) >= 2 for h in houses))
+        self.assertTrue(any(len(h.storeys()) > len(h.real_storeys()) for h in houses))
+        self.assertEqual({h.role for h in houses}, {"playable", "miniature", "placeholder", "instance_entrance",
+                                                    "walkable_outer_house", "underground_hall"})
+        kinds = {s.kind for s in self.town.streets}
+        self.assertTrue({"lane", "alley", "wide", "square", "slope", "cross"} <= kinds)
+        widths = {s.key: min(s.x1 - s.x0, s.z1 - s.z0) for s in self.town.streets}
+        self.assertLess(widths["lane"], widths["wide"])
+        self.assertLess(widths["alley"], widths["lane"])
+
+    def test_the_three_roles_keep_one_silhouette(self):
+        design = [h for h in self.town.houses if h.design == "guild" and h.role in ("placeholder", "instance_entrance")]
+        self.assertEqual(len({h.footprint for h in design}), 1)
+
+    def test_khuzur_is_two_rooms_under_one_roof(self):
+        k = self.by_key["khuzur"]
+        self.assertEqual(len(k.fixture.rooms), 2)
+        doc = plan.build(k.fixture, 0)
+        self.assertEqual(len({p["key"].split("/")[1] for p in doc["placements"] if p["key"].startswith("roof/r") and "/" in p["key"]}), 1)
+
+    def test_thin_rooms_are_thinner_than_a_wall(self):
+        thin = [d for h in self.town.houses for _, d in h.thin]
+        self.assertTrue(thin)
+        for d in thin:
+            self.assertLess(d, P.COURSE)
+
+    def test_the_towns_rings_enclose_what_they_hold(self):
+        ring = next(r for r in self.town.rings if r.kind == "town_wall")
+        x0, z0, x1, z1 = ring.rect
+        for h in self.town.houses:
+            if h.street in {s.key for s in self.town.streets}:
+                hx0, hz0, hx1, hz1 = h.extent()
+                self.assertTrue(x0 <= hx0 and hx1 <= x1 and z0 <= hz0 and hz1 <= z1, h.key)
+        for r in self.town.rings:
+            for gx, gz in r.gates:
+                self.assertTrue(r.rect[0] <= gx <= r.rect[2] and r.rect[1] <= gz <= r.rect[3], r.key)
+
+    def test_touching_houses_without_a_party_wall_are_refused(self):
+        h2 = self.by_key["h2"]
+        h1 = self.by_key["h1"]
+        moved = replace(h2, at=(h1.at[0] + h1.footprint[0], h2.at[1]))
+        crowded = replace(self.town, houses=tuple(moved if h.key == "h2" else h for h in self.town.houses))
+        self.assertTrue(town.town_faults(crowded)["neighbours"])
+
+    def test_a_declared_party_wall_must_touch(self):
+        h1 = replace(self.by_key["h1"], party=("h2",))
+        loose = replace(self.town, houses=tuple(h1 if h.key == "h1" else h for h in self.town.houses))
+        self.assertTrue(any("party wall" in r for r in town.town_faults(loose)["neighbours"]))
+
+    def test_a_porch_into_the_street_is_refused_beyond_its_allowance(self):
+        pony = self.by_key["h7"]
+        tight = replace(self.town, houses=tuple(replace(pony, allow=P.q(0)) if h.key == "h7" else h for h in self.town.houses))
+        self.assertTrue(any(r.startswith("h7") for r in town.town_faults(tight)["streets"]))
+
+    def test_a_house_on_a_prop_is_refused(self):
+        well = next(p for p in self.town.props if p.kind == "well")
+        h = replace(self.by_key["h12"], at=(well.x - 4, well.z - 16))
+        bad = replace(self.town, houses=tuple(h if x.key == "h12" else x for x in self.town.houses))
+        self.assertTrue(any("well" in r for r in town.town_faults(bad)["streets"]))
+
+    def test_the_town_draws_every_post_kind_once_a_vertex(self):
+        kinds = set()
+        for h in self.town.houses:
+            if h.fixture:
+                doc = plan.build(h.fixture, 0)
+                self.assertEqual(checks.vertex_faults(doc), [], h.key)
+                kinds |= {v["kind"] for v in doc["vertices"]}
+        self.assertTrue({"outside", "inside", "tee"} <= kinds)
+
+    def test_a_second_post_on_a_town_house_is_refused(self):
+        fixture = next(h.fixture for h in self.town.houses if h.fixture and h.key == "h5")
+        doc = plan.build(fixture, 0)
+        post = next(p for p in doc["placements"] if p["part"] in P.POST_PARTS)
+        doc["placements"].append(dict(post, key="extra/post"))
+        self.assertTrue(checks.vertex_faults(doc))
+
+
+def _copy(doc):
+    return json.loads(json.dumps(doc))
+
+
+class Interiors(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.fixture = town.fixtures()["h15"]
+        cls.doc = plan.build(cls.fixture, 0)
+
+    def test_the_inside_row_passes_every_check_at_four_headings(self):
+        self.assertEqual(checks.run_all(self.fixture), {})
+
+    def test_it_has_every_kind_of_inside_wall_and_post(self):
+        kinds = {r["kind"] for r in self.doc["runs"] if r["kind"] != "exterior"}
+        self.assertEqual(kinds, {"partition", "open", "door"})
+        vertex = {v["kind"] for v in self.doc["vertices"]}
+        self.assertTrue({"tee", "cross"} <= vertex)
+        self.assertTrue(any(not d["exterior"] and d["swing"] for d in self.doc["doors"]))
+        self.assertTrue(any(r["kind"] == "partition" and "tee" in r["ends"] for r in self.doc["runs"]))
+        self.assertTrue(any(r["kind"] == "partition" and "cross" in r["ends"] for r in self.doc["runs"]))
+        self.assertEqual({r["storey"] for r in self.doc["runs"] if r["kind"] == "partition"}, {0})
+        self.assertTrue(any(r["storey"] == 1 and r["kind"] != "exterior" for r in self.doc["runs"]))
+
+    def test_a_partition_is_one_wall_with_a_lining_on_each_side(self):
+        by_key = {p["key"]: p for p in self.doc["placements"]}
+        run = next(r for r in self.doc["runs"] if r["kind"] == "partition")
+        for seg in run["segments"]:
+            key = f"{run['key']}/{seg['start']:g}-{seg['end']:g}"
+            if f"{key}/exterior" not in by_key:
+                continue
+            a, b = by_key[f"{key}/exterior"], by_key[f"{key}/interior"]
+            self.assertEqual((a["role"], b["role"]), ("interior", "interior"))
+            self.assertAlmostEqual(a["size"][2] + b["size"][2], self.doc["inputs"]["wall_depth"])
+
+    def test_each_pair_of_touching_rooms_has_one_wall_between_them(self):
+        pairs = [tuple(sorted(r["rooms"])) for r in self.doc["runs"] if r["kind"] != "exterior" and r["storey"] == 0]
+        self.assertEqual(len(pairs), len(set(pairs)))
+
+    def test_a_doubled_wall_is_refused(self):
+        doc = _copy(self.doc)
+        run = next(r for r in doc["runs"] if r["kind"] == "partition")
+        doc["runs"].append(dict(run, key=run["key"] + "-again"))
+        self.assertTrue(any("of wall stands on a shared side" in f for f in checks.wall_faults(doc)))
+
+    def test_a_wall_missing_between_touching_rooms_is_refused(self):
+        doc = _copy(self.doc)
+        doc["runs"].remove(next(r for r in doc["runs"] if r["kind"] == "partition"))
+        self.assertTrue(any("of wall stands on a shared side" in f for f in checks.wall_faults(doc)))
+
+    def test_a_missing_lining_is_refused(self):
+        doc = _copy(self.doc)
+        gone = next(p for p in doc["placements"] if p["key"].endswith("/interior") and "h15-n|h15-nw" in p["key"])
+        doc["placements"].remove(gone)
+        self.assertTrue(any("without both of its two finishes" in f for f in checks.wall_faults(doc)))
+
+    def test_finishes_that_do_not_add_up_to_the_wall_are_refused(self):
+        doc = _copy(self.doc)
+        thin = next(p for p in doc["placements"] if p["key"].endswith("/interior") and "h15-n|h15-nw" in p["key"])
+        thin["size"][2] -= 0.2
+        self.assertTrue(any("thick, the wall" in f for f in checks.wall_faults(doc)))
+
+    def test_an_opening_is_one_hole_through_both_finishes(self):
+        doc = _copy(self.doc)
+        clear = next(p for p in doc["placements"] if p["key"].endswith("/clear") and "h15-s|h15-sw" in p["key"])
+        self.assertAlmostEqual(clear["size"][2], doc["inputs"]["wall_depth"])
+        doc["placements"].append(dict(clear))
+        self.assertTrue(any("2 holes for one opening" in f for f in checks.wall_faults(doc)))
+        doc = _copy(self.doc)
+        clear = next(p for p in doc["placements"] if p["key"].endswith("/clear") and "h15-s|h15-sw" in p["key"])
+        clear["size"][2] = 0.4
+        self.assertTrue(any("deep, the wall" in f for f in checks.wall_faults(doc)))
+        doc = _copy(self.doc)
+        stray = next(p for p in doc["placements"] if p["key"].endswith("/interior"))
+        key = clear["key"].rsplit("/", 1)[0]
+        doc["placements"].append(dict(stray, key=f"{key}/interior"))
+        self.assertTrue(any("a finish stands in the opening" in f for f in checks.wall_faults(doc)))
+
+
+class DwarvenHall(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.fixture = town.fixtures()["dwarf-hall"]
+        cls.doc = plan.build(cls.fixture, 0)
+
+    def test_the_hall_passes_every_check_at_four_headings(self):
+        self.assertEqual(checks.run_all(self.fixture), {})
+
+    def test_the_family_names_its_own_parts(self):
+        own = set(P.FAMILY_PARTS["dwarven"]) | {"floor", "door_leaf", "threshold", "furnishing"}
+        self.assertEqual({p["part"] for p in self.doc["placements"]} - own, set())
+        self.assertEqual(self.doc["inputs"]["family"], "dwarven")
+        shallow = fit_run("s", 16, [], family="dwarven")
+        self.assertTrue(all(s.part.startswith("ashlar") for s in shallow.segments))
+        parts = {s.part for s in fit_run("s", 16, [aperture("door", 8, 4, "w")], family="dwarven").segments}
+        self.assertIn("portal", parts)
+
+    def test_rock_walls_have_no_exterior_finish_and_no_roof(self):
+        self.assertIsNone(self.doc["roof"])
+        self.assertFalse([p for p in self.doc["placements"] if p["role"] == "exterior"])
+        self.assertTrue(all(r["shell"] == "rock" for r in self.doc["runs"] if r["kind"] == "exterior"))
+        self.assertEqual(checks.rock_faults(self.doc), [])
+
+    def test_an_exterior_finish_or_a_roof_over_rock_is_refused(self):
+        doc = _copy(self.doc)
+        wall = next(p for p in doc["placements"] if p["key"].endswith("/exterior") and p["role"] == "solid")
+        wall["role"] = "exterior"
+        self.assertTrue(any("exterior finish" in f for f in checks.rock_faults(doc)))
+        doc = _copy(self.doc)
+        doc["roof"] = {"fields": []}
+        self.assertTrue(any("roof stands over rock" in f for f in checks.rock_faults(doc)))
+        doc = _copy(self.doc)
+        next(r for r in doc["runs"] if r["kind"] == "exterior")["shell"] = "full"
+        self.assertTrue(any("not rock-backed" in f for f in checks.rock_faults(doc)))
+
+    def test_the_entrance_is_a_deep_portal_under_a_heavy_lintel(self):
+        parts = {p["part"] for p in self.doc["placements"]}
+        self.assertTrue({"portal", "lintel_heavy"} <= parts)
+        jamb = next(p for p in self.doc["placements"] if p["key"].endswith("jamb-left") and p["key"].startswith("south"))
+        self.assertGreater(jamb["size"][2], self.doc["inputs"]["wall_depth"])
+
+    def test_piers_stand_as_bay_posts_and_columns_stand_free_in_the_hall(self):
+        kinds = {v["part"] for v in self.doc["vertices"]}
+        self.assertTrue({"pier_wall", "pier_corner", "column"} <= kinds)
+        columns = [v for v in self.doc["vertices"] if v["part"] == "column"]
+        self.assertEqual(len(columns), 2)
+        halls = {r["key"]: r["hall"] for r in self.doc["rooms"]}
+        for v in columns:
+            self.assertEqual({halls[k] for k in v["rooms"]}, {"great-hall"})
+
+    def test_a_column_in_a_wall_is_refused(self):
+        doc = _copy(self.doc)
+        column = next(v for v in doc["vertices"] if v["part"] == "column")
+        column["rooms"] = [column["rooms"][0], "dh-chamber"]
+        self.assertTrue(any("not free in one hall" in f for f in checks.rock_faults(doc)))
+
+    def test_one_hall_has_one_floor_and_one_ceiling(self):
+        floors = [p for p in self.doc["placements"] if p["part"] == "floor"]
+        self.assertEqual(sorted(p["key"] for p in floors), ["floor/dh-chamber", "floor/great-hall"])
+        self.assertEqual(checks.ceiling_faults(self.doc), [])
+        self.assertTrue({"vault_rib", "vault_block", "slab_ceiling"} <= {p["part"] for p in self.doc["placements"]})
+
+    def test_a_gap_in_the_ceiling_or_a_low_one_is_refused(self):
+        doc = _copy(self.doc)
+        block = next(p for p in doc["placements"] if p["part"] == "vault_block" and p["key"].endswith("/crown"))
+        doc["placements"].remove(block)
+        self.assertTrue(any("0 ceilings" in f for f in checks.ceiling_faults(doc)))
+        doc = _copy(self.doc)
+        block = next(p for p in doc["placements"] if p["part"] == "slab_ceiling")
+        block["local"]["origin"][1] -= 1.2
+        self.assertTrue(any("of clearance under" in f for f in checks.ceiling_faults(doc)))
+        doc = _copy(self.doc)
+        block = next(p for p in doc["placements"] if p["part"] == "vault_block" and p["key"].endswith("/crown"))
+        doc["placements"].append(dict(block, key="ceiling/second"))
+        self.assertTrue(any("2 ceilings" in f for f in checks.ceiling_faults(doc)))
+
+    def test_a_second_floor_under_the_hall_is_refused(self):
+        doc = _copy(self.doc)
+        floor = next(p for p in doc["placements"] if p["key"] == "floor/great-hall")
+        doc["placements"].append(dict(floor, key="floor/extra"))
+        self.assertTrue(any("2 floors" in f for f in checks.ceiling_faults(doc)))
+
+    def test_a_column_on_the_way_between_the_doors_is_refused(self):
+        self.assertEqual(checks.column_path_faults(self.doc), [])
+        doc = _copy(self.doc)
+        column = next(p for p in doc["placements"] if p["part"] == "column")
+        column["local"]["origin"][0], column["local"]["origin"][2] = 36.0, 20.0
+        self.assertTrue(any("stands on the way" in f for f in checks.column_path_faults(doc)))
+
+    def test_the_lab_draws_the_hall_as_an_outer_underground_lot(self):
+        hall = next(h for h in town.build_town().houses if h.key == "dwarf-hall")
+        self.assertEqual((hall.role, hall.street), ("underground_hall", "rock"))
+
+
+if __name__ == "__main__":
+    unittest.main()

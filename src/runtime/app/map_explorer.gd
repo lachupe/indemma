@@ -919,6 +919,8 @@ func _exit_tree() -> void:
 	render_scale.unwatch()
 	LabelKinds.end_frame()
 	if worker != null: worker.wait_to_finish()
+	if not KitLoad.close():
+		push_warning("KitLoad: the model reader was still in a read at exit; it is left to end with the process")
 	zones.finish()
 	if _error_ring_added:
 		OS.remove_logger(error_ring)
@@ -1035,6 +1037,10 @@ func _notification(what: int) -> void:
 				get_window().mode = Window.MODE_MINIMIZED
 				DisplayServer.force_process_and_drop_events()
 				QuitClock.mark("the window is minimized (the rest goes on out of sight)")
+			KitLoad.close()
+			while KitLoad.reading():
+				await get_tree().process_frame
+			QuitClock.mark("the model reader stopped")
 			get_tree().quit()
 		editor.confirm_discard(leave, "quit")
 	elif what == NOTIFICATION_PREDELETE:
