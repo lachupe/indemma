@@ -83,3 +83,10 @@ The user chose "Coast stands back (Recommended)". Implement the land-stage rule;
 The user added: "But keep in mind the rooms where you can wander. This exceptions at the golf of luhn, about 2 rooms of the actual coast".
 The rooms one can wander about two rooms out from the true coast of the Gulf of Lhun are exceptions: the coast does not stand back
 for them, and they keep the water MUME describes, decided from the rooms' own terrain or words, never from a list of ids.
+
+## User confirmation 2026-12-17
+
+Shown the census reading (water rooms of the gulf keep their water; the 82 dry trail, field, brush, beach and island rooms get land
+under them), the user asked: "But you do sync with the room descs, right? Not sure redo everything into a shore?". Answered: the rule
+follows each room's own terrain and words; rooms keep their own look, only the sea under them goes, water rooms, the Broad Pier and
+lakes keep their water. The user chose "Go ahead (Recommended)".
