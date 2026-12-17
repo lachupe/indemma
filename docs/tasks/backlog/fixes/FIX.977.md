@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/977-face-rooms-1217"
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T19:51:32Z"}
 ---
 
 # FIX.977 — A front stair at a face: the plate should reach the face, the stair does not leave it
@@ -38,13 +41,12 @@ tests/test_front_stair_plates.py rule tests; the census on the package's bake.
 ## Handoff / resume
 
 Updated: 2026-12-17
-Commit: none (record only: the cause found, a design question open)
-Implemented: none
-Validation: the census's own per-bound search (census_room) run on the 16 "at a face" rooms of the current world
-Next action: an answer to "## Question", then the core change in bake/planes/planes_region.py, a rule test in
-tests/test_front_stair_plates.py, a bake and the census
-Blockers / unverified: the answer below; the 3 rooms "held on the landed world" were not read against the stage's own land and face
-sides (needs the planes stage run)
+Commit: fix/977-face-rooms-1217 (the rule below)
+Implemented: option A with the face side's block exception (core_reaching()); C not taken (see "## Fix")
+Validation: tests/test_front_stair_plates.py AtAFace; the census on the current world: 15 of the 16 held where the core reaches the stair
+Next action: a bake of the planes stage and the census on it; pictures of the stair's side of 111584, 120813, 9610
+Blockers / unverified: no bake run (the stage's own land and face sides, the rooms it now flattens); 14417 stays unheld (its stair
+stands within the margin of 14416's core)
 
 ## Old bugs check 2026-12-17
 
@@ -90,3 +92,27 @@ and 15957 leave its block. That moves the land the player sees; the ticket says 
 
 Recommendation: A with C (one core box, one rule where the face side is decided, the plate ending at the face point), and the block
 bound passed on the stair's face side only. A bake and pictures of 111584 and 120813 (the stair's side) judge it.
+
+## The user's answer 2026-12-17
+
+Asked: in 16 field or forest rooms beside a cliff, the flat ground of the room stops about 5 m short of the stair that climbs the cliff.
+Which look do you want? Chosen: "Flat runs to stair (Recommended)": "The room's flat ground reaches out to the foot of the stair on the
+cliff side; that cliff gets a little narrower and steeper there. One rule, smallest change."
+
+## Fix (2026-12-17, fix/977-face-rooms-1217)
+
+core_holding_stairs() takes the room's stairs at a face (way_records.front_stair_boxes(at_face=True), at_a_face() moved there from
+front_stairs.py; the planes stage's pc.front_stairs_at_face) and starts from core_reaching(): the core's sides that such a stair stands
+past move out to the stair plus the footing margin, then a point at a time on those sides (all, or the one that suffices) until the plate
+holds it, the eased rim falling short at a corner. The face bound and the land bound count from that core, its block widened to it; it
+never reaches onto another room's core. The old path, those bounds counted from the CORE_KEEP-trimmed core for a stair at a face, is gone.
+The census asks such rooms from the reached core as the stage does, and names "held where it reaches its stair" and "reaches another core".
+
+On the current world: 15 of the 16 held (103414, 105676, 111584, 111823, 111913, 118020, 118313, 120809, 120813, 120996, 15957, 7211,
+9610, 98060, 98500); 14417 (city, a frame front) reaches 14416's core within the margin: left unheld, a layout matter.
+
+C (no footing margin on the face side) not taken: the game's footing check (PlateRim.opening_on(), WayRules.fit_on_plate()) asks the
+margin on every side, so a plate short by the margin would be judged not to hold the stair and the game would move it; C needs the game's
+check changed with it, a ticket of its own. The plate reaches the margin past the stair instead.
+
+Why the stage refused 118313, 120809 and 98060 that the landed world holds: not read (needs a planes stage run, a bake).

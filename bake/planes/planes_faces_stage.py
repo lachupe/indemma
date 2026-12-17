@@ -355,7 +355,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.aprons = pf.load_aprons(pc.keep)
     from bake.ways import way_records
     from bake.layout_rooms import stair_pieces
-    pc.front_stairs = way_records.front_stair_boxes(world, stair_pieces.stored_ids(map_path, store_paths.bake_store()))
+    stored = stair_pieces.stored_ids(map_path, store_paths.bake_store())
+    pc.front_stairs = way_records.front_stair_boxes(world, stored)
+    pc.front_stairs_at_face = way_records.front_stair_boxes(world, stored, at_face=True)
     say("planes and faces: the front stairs of %d rooms, the layout step's pieces: their plates are made where they stand" % len(pc.front_stairs))
     for row in hand_layers.statements(statements):
         pc.hold.update(str(r) for r in row.get("rooms", []))

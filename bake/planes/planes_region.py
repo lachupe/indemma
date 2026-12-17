@@ -439,13 +439,55 @@ def core_holds(box, ci, cj, stairs, margin):
     return all(surface_plates.box_on_plate(rim, centre, s, margin) for s in stairs)
 
 
-def core_holding_stairs(box, ci, cj, stairs, margin, level, within=None, faces=frozenset(), others=()):
+def core_reaching(box, ci, cj, at_face, margin, others=()):
+    """The core box `box` with each side that a stair of `at_face` (x0, y0, x1, y1: units east and north of the point (ci, cj)) stands
+    past moved out to the stair and `margin` past it, then a point further at a time on those sides, all or one of them, up to
+    STAIR_GROW_MOST, until its plate holds them (core_holds(): the eased rim falls short at a corner), never onto another room's core box
+    (`others`): a stair at a face keeps its spot (ADR 0287), so the room's flat ground runs out to its foot on that side (FIX.977). None
+    where the stair stands on or within `margin` of another room's core."""
+    c0, c1, c2, c3 = box
+    for x0, y0, x1, y1 in at_face:
+        c0 = min(c0, math.floor(ci + (x0 - margin) / pf.UNIT))
+        c1 = max(c1, math.ceil(ci + (x1 + margin) / pf.UNIT) + 1)
+        c2 = min(c2, math.floor(cj - (y1 + margin) / pf.UNIT))
+        c3 = max(c3, math.ceil(cj - (y0 - margin) / pf.UNIT) + 1)
+    out = (c0 < box[0], c1 > box[1], c2 < box[2], c3 > box[3])
+
+    def clear(b):
+        points = [(i, j) for i in range(b[0], b[1]) for j in range(b[2], b[3]) if not (box[0] <= i < box[1] and box[2] <= j < box[3])]
+        return core_may_become(box, b, points, lambda _: 0.0, others=others) is not None
+
+    def grown(b, sides):
+        return (b[0] - sides[0], b[1] + sides[1], b[2] - sides[2], b[3] + sides[3])
+    reached = (int(c0), int(c1), int(c2), int(c3))
+    if not clear(reached):
+        return None
+    steps = [out] + [tuple(k == n for n in range(4)) for k in range(4) if out[k]]
+    for _ in range(STAIR_GROW_MOST):
+        if not any(out) or core_holds(reached, ci, cj, at_face, margin):
+            break
+        ways = [b for b in (grown(reached, s) for s in steps) if clear(b)]
+        if not ways:
+            break
+        reached = next((b for b in ways if core_holds(b, ci, cj, at_face, margin)), ways[0])
+    return reached
+
+
+def core_holding_stairs(box, ci, cj, stairs, margin, level, within=None, faces=frozenset(), others=(), at_face=()):
     """The core box (c0, c1, c2, c3, points on the whole grid, end exclusive) whose plate holds every box of `stairs` (x0, y0, x1, y1: units east
     and north of the room's middle, the point (ci, cj); way_records.front_stair_boxes()) `margin` inside its rim (surface_plates.box_on_plate(),
-    the game's footing check). A front stair never moves: its plate is made where it stands. Of the core's own size, the placement nearest
-    the core that holds them; where none does, a point wider and deeper, up to STAIR_GROW_MOST. Every placement keeps the bounds of
+    the game's footing check). A front stair never moves: its plate is made where it stands. The core first reaches the stairs of `at_face`
+    (core_reaching()): the bounds of core_may_become() count from there, its block widened to hold it. Of that core's size, the placement
+    nearest it that holds them; where none does, a point wider and deeper, up to STAIR_GROW_MOST. Every placement keeps the bounds of
     core_may_become() (its block, its faces, the other cores, a step off the land at most). None where no core within them holds them."""
     box = tuple(int(v) for v in box)
+    if at_face:
+        reached = core_reaching(box, ci, cj, at_face, margin, others)
+        if reached is None:
+            return None
+        if within is not None:
+            within = (min(within[0], reached[0]), max(within[1], reached[1]), min(within[2], reached[2]), max(within[3], reached[3]))
+        box = reached
     if core_holds(box, ci, cj, stairs, margin):
         return box
     x0 = min(s[0] for s in stairs) / pf.UNIT + ci
@@ -649,7 +691,7 @@ def stand_areas_step(ctx):
         p = plates[i]
         e = inputs["info"].get(i)
         return core_holding_stairs(before, p["ci"], p["cj"], stairs, margin, level_of(p), land_samples.block_of(e) if e else None,
-                                   frozenset(face_sides.get(i, set())), others)
+                                   frozenset(face_sides.get(i, set())), others, ctx.pc.front_stairs_at_face.get(i) or ())
 
     stairs_of = {i: ctx.pc.front_stairs.get(i) for i in core_box if klass.get(i) != "water"}
     at_stairs, moved, stair_cores, stairs_unheld = cores_at_stairs(core_box, stairs_of, place)
