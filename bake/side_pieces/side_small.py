@@ -757,9 +757,9 @@ def shrink(g, ps, s, z0):
     return ps
 
 
-def lay(P, world, e, g, rec, ground, near, counts, failures, models=frozenset(), left=None, gaps=None, over=None):
+def lay(P, world, e, g, rec, ground, near, counts, failures, models=frozenset(), left=None, gaps=None, over=None, yielded=()):
     """lay_at(), one course on the support surface (FIX.792: no course per floor number). None as lay_at()."""
-    return lay_at(P, world, e, g, rec, ground, near, counts, failures, models, left, gaps, over)
+    return lay_at(P, world, e, g, rec, ground, near, counts, failures, models, left, gaps, over, yielded)
 
 
 def room_units_side(P, world, e, g, rec, ground, near):
@@ -786,12 +786,13 @@ def kit_index(P, ways):
     return index
 
 
-def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset(), left=None, gaps=None, over=None):
+def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset(), left=None, gaps=None, over=None, yielded=()):
     """The pieces of edge `e`'s composed record `rec` on side `g`, at the room's scale (scale_of()): (pieces, main kind), or None where this side is
     laid as a full room's (a coarse body's or a canopy's side: the land's and a tree's, not the room's). Laid as side_pieces.run() lays a side, on
     the room-unit side over Scaled land, then shrunk; `near`: the ways near the real side (side_pieces.exit_way()), kept clear after; T0 and T8's gap along
     the room-unit side go into `failures`; `left`, a list, gets the spans a kit wall leaves clear for other rooms' ways (side_kits.lay()); `gaps`, a
-    dict, the widest gap left on the room-unit side by its key."""
+    dict, the widest gap left on the room-unit side by its key; `yielded` [(lo, hi)], the stretches of the real side another key owns: a kit wall
+    tiles up to them on the room-unit side (side_kits.lay())."""
     from bake.side_pieces import side_bodies as sb
     s = scale_of(world, e)
     if s >= FULL or sb.body_of(rec) or rec.get("blocker") == cn.CANOPY:
@@ -801,7 +802,8 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
     if rec.get("blocker") == sk.KIT:
         index = kit_index(P, own)
         clear = []
-        ps = shrink(g, sk.lay(P, gv, rv, land, index, clear, over, lambda w: same_place(world, e, w), lambda w: storey_apart(world, e, w)), s, land.z0)
+        ps = shrink(g, sk.lay(P, gv, rv, land, index, clear, over, lambda w: same_place(world, e, w), lambda w: storey_apart(world, e, w),
+                           [(lo / s, hi / s) for lo, hi in yielded]), s, land.z0)
         if left is not None:
             left.extend((lo * s, hi * s) for lo, hi in clear)
         counts["small_kit_sides"] += 1
