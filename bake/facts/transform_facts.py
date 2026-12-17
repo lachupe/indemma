@@ -34,7 +34,7 @@ def compute(calls, tx, got):
         orders = tx.all("reading.order")
         readings = {by_key[key]: reading_queue.ordered(row, orders.get(key)) for key, row in tx.all("reading").items() if key in by_key}
         inputs = set(by_key), got.mm_pm, got.keys, readings
-    facts, info = T.reading_facts(*inputs, "", T.EVERYWHERE)
+    facts, info = T.reading_facts(*inputs, T.EVERYWHERE)
     got.notes[NAME] = info
     return {(OUTPUT, f["id"]): f for f in unstamped(facts) if f["a"] in calls or f.get("b") in calls}
 

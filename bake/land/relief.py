@@ -1,4 +1,4 @@
-"""Release step 1r stamps a relief reading against the ingested map and its completed area masks."""
+"""Release step 1r puts a relief reading into the piece store, checked against the ingested map's rooms and its completed area masks."""
 from __future__ import annotations
 
 import argparse
@@ -21,8 +21,8 @@ class Rooms:
         return self.tx.get_bytes("room.pm", key) is not None
 
 
-def restamp(reading, recipe, file, sha, known, masks, store_file=None):
-    """The reading at `reading` stamped with the map digest `sha` of `file` and put into the piece store as kind `relief` (keyed by its
+def put_reading(reading, recipe, known, masks, store_file=None):
+    """The reading at `reading` put into the piece store as kind `relief` (keyed by its
     area, writer `relief`), where its area is one of the area masks `masks` (step 1m's pieces) and knowledge.relief_problem() finds nothing
     against `recipe`'s relief_with for it and this map's rooms `known`; None when put, else why not."""
     with open(reading, encoding="utf-8") as handle:
@@ -33,7 +33,6 @@ def restamp(reading, recipe, file, sha, known, masks, store_file=None):
                or knowledge.relief_problem(data, reading, area, known, knowledge.layer_settings(recipe, area)["relief_with"]))
     if problem:
         return problem
-    data.setdefault("inputs", {})["map"] = {"file": file, "sha1": sha}
     from bake.shared import step_pieces
     store = Store(store_file or store_path())
     try:
@@ -41,8 +40,8 @@ def restamp(reading, recipe, file, sha, known, masks, store_file=None):
             changed = step_pieces.put_sections(tx, step_pieces.RELIEF, {area: data}, "relief")
     finally:
         store.close()
-    log("relief %s: the map's digest %s, %d rooms and %d ring rooms of this map (%d changed)" % (
-        area, sha[:12], len(data.get("rooms", {})), len(data.get("ring", [])), changed))
+    log("relief %s: %d rooms and %d ring rooms of this map (%d changed)" % (
+        area, len(data.get("rooms", {})), len(data.get("ring", [])), changed))
     return None
 
 
@@ -64,8 +63,7 @@ def main(argv=None):
             return "run step 1m for this map before stamping relief"
         with open(args.recipe, encoding="utf-8") as handle:
             recipe = json.load(handle)
-        return restamp(args.reading, recipe, map_seed.file_name(args.map), map_seed.file_digest(args.map, "sha1"),
-                       Rooms(tx), area_masks.read(tx), args.store)
+        return put_reading(args.reading, recipe, Rooms(tx), area_masks.read(tx), args.store)
     finally:
         store.close()
 

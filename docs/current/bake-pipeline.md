@@ -378,7 +378,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | Step | What it does | Engine | Reads (steps; store kinds) | Writes | Run |
 |---|---|---|---|---|---|
 | 1m | the area masks on MMapper's graph (FEAT.607) | Python | store room.pm | store area_mask | 0.8 s (measured outside the runner) |
-| 1r | the relief reading stamped with this map | Python | 1m (store) | relief.json | 3.3 s |
+| 1r | the relief reading, checked against this map's rooms | Python | 1m (store) | relief.json | 3.3 s |
 | 2 | reading facts: what each room's text says | Python | store 2 | reading_facts.json, 2 kinds | 14.0 s |
 | 2p | people: who built each room | Python | store 2 | people.json/var, 2 kinds | 6.2 s |
 | props | which props every room gets: the readings, the registry, the word rules (a Python port of `RoomProps.derive()`), the flag sets and the hand layers | Python, whole map | store: room.rr, reading, entry, people | 3 piece kinds (`props_room`, `props_room_why`, `props_report`), no file | 22 s whole, 3 s unchanged |

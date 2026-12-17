@@ -132,12 +132,12 @@ class SmallInputsPieces(unittest.TestCase):
         with self.store.tx() as tx:
             step_pieces.put_sections(tx, step_pieces.RELIEF, {"hills": doc}, "relief")
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
-            got = knowledge.load_relief("hills", "abc", {"mume:1": "1"})
+            got = knowledge.load_relief("hills", {"mume:1": "1"})
             self.assertEqual(got["heights"], {"1": 5.0})
             self.assertEqual(got["file"], "store:relief")
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path + ".missing"}):
             with self.assertRaises(SystemExit):
-                knowledge.load_relief("hills", "abc", {"mume:1": "1"})
+                knowledge.load_relief("hills", {"mume:1": "1"})
 
     def test_story_cache_base_parts_moves_when_the_settle_input_moves(self):
         import argparse

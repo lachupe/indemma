@@ -54,14 +54,12 @@ def terrain_facts(store_file=None, require_step=False):
     with reader(store_file) as tx:
         areas = dict(sorted(tx.all(TERRAIN_FACT_AREA).items()))
         rows = tx.all(TERRAIN_FACT)
-        map_sha1 = tx.step("terrain_facts")["code"]
-        if require_step and map_sha1 is None:
+        if require_step and tx.step("terrain_facts")["code"] is None:
             raise LookupError("step 1t (terrain_facts) has not run")
     facts = [value for _key, value in sorted(rows.items())]
     return {
         "schema": 1,
         "generated_by": "bake/facts/terrain_facts.py",
-        "map": {"sha1": map_sha1 or ""},
         "areas": areas,
         "facts": facts,
     }

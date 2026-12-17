@@ -43,7 +43,7 @@ from bake.inputs import overlay_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.common import log  # noqa: E402
 from bake.land import knowledge
-from bake.land.relief import restamp
+from bake.land.relief import put_reading
 from bake.shared import mapxml, vocab  # noqa: E402
 import vocab_directions as ways  # noqa: E402
 
@@ -2901,9 +2901,9 @@ def main(argv=None):
     parser.add_argument("--sides", nargs="*", default=[], metavar="FILE",
                         help="more sides, generated (tools/relief_reading_sides.py: the room readings' stated rises), in the hand file's form under areas.<area>.sides; the hand's own side on the same two rooms wins")
     parser.add_argument("--restamp", action="store_true",
-                        help="the map's digest only: --reading, checked to be read with bake.json's relief_with for its area and to name only rooms of this map, "
-                             "put into the piece store as kind `relief` with this map's digest; nothing is read again (release step 1r)")
-    parser.add_argument("--reading", default=os.path.join(ROOT, "data", "world", "relief.json"), help="the reading --restamp stamps")
+                        help="--reading, checked to be read with bake.json's relief_with for its area and to name only rooms of this map, "
+                             "put into the piece store as kind `relief`; nothing is read again (release step 1r)")
+    parser.add_argument("--reading", default=os.path.join(ROOT, "data", "world", "relief.json"), help="the reading --restamp puts into the piece store")
     parser.add_argument("--world-with-area", action="store_true",
                         help="read although --world's land was baked WITH this area (its ring then comes out empty: a look only, never an output to bake)")
     parser.add_argument("--hand", default=os.path.join(ROOT, "data", "world", "relief_hand.json"),
@@ -2948,7 +2948,7 @@ def main(argv=None):
     if args.restamp:
         with open(args.recipe, encoding="utf-8") as handle:
             recipe = json.load(handle)
-        sys.exit(restamp(args.reading, recipe, map_seed.file_name(map_path), map_sha, by_key, masks, args.store))
+        sys.exit(put_reading(args.reading, recipe, by_key, masks, args.store))
     if args.area not in masks or not masks[args.area].get("ok", True):
         sys.exit("no area mask %s (release step 1m)" % args.area if args.area not in masks else "%s: %s" % (args.area, masks[args.area].get("message", "faulty")))
     draft = bool(masks[args.area].get("draft", True))
@@ -2964,7 +2964,7 @@ def main(argv=None):
                 area_of[by_key[key]] = name
                 mask.add(by_key[key])
     from bake.shared import map_seed
-    inputs = {"map": {"file": map_seed.file_name(map_path), "sha1": map_sha}}
+    inputs = {"map": {"file": map_seed.file_name(map_path)}}
     in_space, body = None, None
     if args.spaces:
         with open(args.spaces) as handle:
