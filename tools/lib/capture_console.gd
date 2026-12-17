@@ -533,8 +533,7 @@ func _view(args: PackedStringArray, reply: Dictionary) -> String:
 	match camera:
 		"orbit": cam.append_array([parts[3] if parts.size() > 3 else "0", parts[4] if parts.size() > 4 else "0.6", parts[5] if parts.size() > 5 else "60"])
 		"pose": cam.append_array(parts.slice(3))
-		"eyes": cam.append(parts[3] if parts.size() > 3 else "0")
-		"up": cam = PackedStringArray(["eyes", parts[3] if parts.size() > 3 else "0", parts[4] if parts.size() > 4 else "0"])
+		"eyes": cam.append_array(parts.slice(3, 5) if parts.size() > 3 else PackedStringArray(["0"]))
 		"side": cam.append(parts[3] if parts.size() > 3 else "")
 		"outside": cam.append_array(parts.slice(3))
 		"prop", "look", "way": cam.append(parts[3] if parts.size() > 3 else "")
