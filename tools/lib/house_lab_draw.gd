@@ -4,21 +4,22 @@ extends RefCounted
 const DEBUG_COLOURS: Dictionary[String, String] = {
 	"exterior": "e3d3a8", "interior": "6f9ccc", "frame": "5a3d2b", "solid": "8c8c8c", "cutaway": "b0482e",
 	"detail": "f0c020", "clear": "30e0e0", "reserve": "e040c0", "leaf": "2f8f3f", "furnishing": "c07830",
+	"art": "b8a070",
 }
 const CLEAN_COLOURS: Dictionary[String, String] = {
 	"plaster": "e8dfcc", "rubble": "9a948a", "timber": "4a3526", "plank": "6a4a30", "glass": "3a4a58", "boards": "8a6a48",
 	"stone": "8f8f8a", "shingle": "6b4a3a", "ridge": "5a3a2c", "lead": "707880", "paint": "c8a040", "iron": "303030",
-	"oak": "7a5a38", "earth": "6f7a5c", "rock": "5a5650",
+	"oak": "7a5a38", "earth": "6f7a5c", "rock": "5a5650", "thatch": "b09a5c", "slate": "4c5058",
 }
 const STREET_COLOURS: Dictionary[String, String] = {
-	"lane": "8a7f6a", "alley": "7a705c", "cross": "8a7f6a", "wide": "9a8f78", "square": "a89c82", "slope": "7d7461",
+	"lane": "8a7f6a", "alley": "7a705c", "cross": "8a7f6a", "wide": "9a8f78", "square": "a89c82", "slope": "7d7461", "narrow": "6f6655",
 }
 const LOT_COLOURS: Dictionary[String, String] = {
 	"playable": "5f8a4f", "miniature": "7a8f3f", "instance_entrance": "3f8a8f", "placeholder": "8a5f8f",
 	"walkable_outer_house": "8a7f3f", "underground_hall": "6a5a44",
 }
 const RING_HEIGHTS: Dictionary[String, float] = {"town_wall": 6.0, "palisade": 3.0, "castle_wall": 12.0}
-const TINTED: Array[String] = ["plaster", "timber", "plank", "boards", "shingle", "oak"]
+const TINTED: Array[String] = ["plaster", "timber", "plank", "boards", "shingle", "oak", "thatch", "slate"]
 const RING_COLOUR: String = "6a6560"
 const GATE_WIDTH: float = 6.0
 const SEE_THROUGH: Array[String] = ["clear", "reserve"]
@@ -111,7 +112,8 @@ static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 			continue
 		var node := MeshInstance3D.new()
 		node.mesh = shape(str(p["shape"]), vec(p["size"]), float(p.get("apex", 0.5)))
-		node.material_override = material(role, str(p.get("material", "")), clean, tint)
+		var painted: String = str(p.get("colour", ""))
+		node.material_override = MaterialLibrary.standard(Color(painted)) if painted != "" else material(role, str(p.get("material", "")), clean, tint)
 		node.rotation = Vector3(deg_to_rad(float(p["pitch"])), deg_to_rad(float(p["yaw"])), deg_to_rad(float(p.get("roll", 0.0))))
 		node.position = vec(p["origin"])
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if role in SEE_THROUGH else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -326,7 +328,11 @@ static func draw_role(node: Node3D, h: Dictionary, role: String, options: Dictio
 	var opts: Dictionary = options.duplicate()
 	if role == "miniature":
 		opts["skip_roles"] = MINIATURE_SKIP
-	fill(node, h, opts)
+	if bool(options.get("far", false)):
+		opts["bare"] = true
+		fill(node, {"placements": h["far"], "markers": [], "sockets": [], "inputs": h["inputs"]}, opts)
+	else:
+		fill(node, h, opts)
 	if role == "instance_entrance":
 		dot(node, door_foot(h) + Vector3.UP * 3.5, 0.6, Color("30e060"))
 	return solid

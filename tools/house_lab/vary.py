@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass, replace
 from fractions import Fraction
@@ -8,7 +9,7 @@ from functools import lru_cache
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 
-PITCH_SWING, EAVE_SWING, TINT_SWING, SHIFT_SWING, CHIMNEY_SWING = 5.0, 0.3, 0.15, 1.5, 2.0
+TINT_SWING, SHIFT_SWING, CHIMNEY_SWING = 0.15, 1.5, 2.0
 STEP = Fraction(1, 4)
 SHIFTED = ("window", "door")
 
@@ -25,7 +26,12 @@ class Variation:
 
 
 def _swing(rng: random.Random, width: float, amount: float, step: Fraction = STEP) -> Fraction:
-    return round(Fraction(rng.uniform(-1.0, 1.0) * width * amount) / step) * step
+    return math.trunc(Fraction(rng.uniform(-1.0, 1.0) * width * amount) / step) * step
+
+
+def _within(rng: random.Random, below: float, above: float, amount: float, step: Fraction = STEP) -> Fraction:
+    pull = rng.uniform(-1.0, 1.0) * amount
+    return math.trunc(Fraction(pull * (below if pull < 0 else above)) / step) * step
 
 
 def _builds(fixture: plan.Fixture) -> bool:
@@ -35,10 +41,14 @@ def _builds(fixture: plan.Fixture) -> bool:
 @lru_cache(maxsize=None)
 def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
     rng = random.Random(f"{fixture.key}:{v.seed}")
-    pitch = v.pitch if v.pitch is not None else P.ROOF_PITCH + float(_swing(rng, PITCH_SWING, v.amount))
-    eave = v.eave if v.eave is not None else P.ROOF_STAND_IN.eave + _swing(rng, EAVE_SWING, v.amount, Fraction(1, 20))
+    roofing, _ = plan.roof_look(fixture)
+    low, high = roofing.range or (roofing.pitch, roofing.pitch)
+    pitch = v.pitch if v.pitch is not None else roofing.pitch + float(_within(rng, roofing.pitch - low, high - roofing.pitch, v.amount))
+    e0, e1 = roofing.covering.eave
+    eave = v.eave if v.eave is not None else roofing.eave + _within(rng, float(roofing.eave - e0), float(e1 - roofing.eave),
+                                                                     v.amount, Fraction(1, 20))
     tint = v.tint if v.tint is not None else round(rng.uniform(-1.0, 1.0) * TINT_SWING * v.amount, 3)
-    out = replace(fixture, look=plan.Look(pitch, eave, tint))
+    out = replace(fixture, look=plan.Look(pitch, eave, tint, fixture.look.covering))
     if not _builds(out):
         raise ValueError(f"{fixture.key}: the look {out.look} does not build")
     asked = dict(v.shifts)
