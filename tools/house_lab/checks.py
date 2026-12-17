@@ -67,7 +67,7 @@ def loop_faults(doc: dict) -> list[str]:
     runs = [r for r in doc["runs"] if r.get("kind", "exterior") == "exterior" and r.get("loop", -1) >= 0]
     out = []
     for a in runs:
-        nxt = [b for b in runs if b["storey"] == a["storey"] and math.dist(a["end"], b["start"]) <= JOINT_TOLERANCE]
+        nxt = [b for b in runs if b["storey"] == a["storey"] and math.dist(a["end"][::2], b["start"][::2]) <= JOINT_TOLERANCE]
         if len(nxt) != 1:
             out.append(f"{a['key']} has {len(nxt)} runs starting at its end")
             continue
@@ -284,7 +284,8 @@ def rock_faults(doc: dict) -> list[str]:
 def _walkable(doc: dict, room: dict, step: float = 1.0):
     solids = [_local_box(p) for p in doc["placements"] if p["role"] in ("exterior", "interior", "frame", "solid")
               and p["layer"] not in ("ceiling", "floor") and p["part"] not in P.FLOOR_PARTS]
-    solids = [b for b in solids if b is not None and b[0][1] < 3.0 and b[1][1] > 0.2]
+    level = room["floor"]
+    solids = [b for b in solids if b is not None and b[0][1] < level + 3.0 and b[1][1] > level + 0.2]
     x0, z0, x1, z1 = room["rect"]
     i = 0
     while x0 + (i + 0.5) * step < x1:
@@ -301,7 +302,7 @@ def column_faults(doc: dict) -> list[str]:
     out = []
     ceilings = [b for b in (_local_box(p) for p in doc["placements"] if p["part"] in P.CEILING_PARTS + P.FLOOR_PARTS)
                 if b is not None]
-    floor_tops = {p["storey"]: _local_box(p)[1][1] for p in doc["placements"] if p["part"] in P.FLOOR_PARTS}
+    floors = [(p["storey"], b) for p in doc["placements"] if p["part"] in P.FLOOR_PARTS for b in [_local_box(p)] if b is not None]
     for p in doc["placements"]:
         if p["part"] not in P.COLUMNS.values() or p["key"] != f"post/{p['source'].get('vertex') or p['source'].get('column')}":
             continue
@@ -312,8 +313,9 @@ def column_faults(doc: dict) -> list[str]:
             out.append(f"{p['key']} holds no ceiling")
         elif abs(min(above) - b[1][1]) > GRID:
             out.append(f"{p['key']} stops {min(above) - b[1][1]:.2f} under the ceiling it should hold")
-        if p["storey"] in floor_tops and abs(b[0][1] - floor_tops[p["storey"]]) > GRID:
-            out.append(f"{p['key']} does not stand on its floor")
+        under = [f[1][1] for s, f in floors if s == p["storey"] and f[0][0] <= cx <= f[1][0] and f[0][2] <= cz <= f[1][2]]
+        if under and not any(abs(b[0][1] - top) <= GRID for top in under):
+            out.append(f"{p['key']} does not stand on the floor under it")
     return out
 
 
@@ -392,9 +394,9 @@ def ceiling_faults(doc: dict) -> list[str]:
             under = [k for k, b in floors if b is not None and b[0][0] <= x <= b[1][0] and b[0][2] <= z <= b[1][2]]
             if not over or len(inside) > 1:
                 out.append(f"({x:g}, {z:g}) in {room['key']} has {len(inside) if over else 0} ceilings")
-            elif min(b[0][1] for _, b in over) < CLEARANCE:
+            elif min(b[0][1] for _, b in over) - room["floor"] < CLEARANCE - 1e-6:
                 low = min(over, key=lambda o: o[1][0][1])
-                out.append(f"({x:g}, {z:g}) in {room['key']}: {low[1][0][1]:g} of clearance under {low[0]}")
+                out.append(f"({x:g}, {z:g}) in {room['key']}: {low[1][0][1] - room['floor']:g} of clearance under {low[0]}")
             if len(under) != 1:
                 out.append(f"({x:g}, {z:g}) in {room['key']} has {len(under)} floors")
     return out
@@ -851,7 +853,10 @@ def floor_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
     for r in doc["rooms"]:
         if r["decorative"]:
             continue
-        floors = _floor_tops(doc, r["storey"])
+        level = r["floor"]
+        floors = [b for b in _floor_tops(doc, r["storey"]) if abs(b[1][1] - level) <= 1e-6]
+        floors += [b for b in (_local_box(p) for p in doc["placements"] if p["layer"] == "walls" and p["role"] in SOLID_ROLES)
+                   if b is not None and b[0][1] - 1e-6 <= level <= b[1][1] + 1e-6]
         storeys = {room["key"]: room["storey"] for room in doc["rooms"]}
         wells = [w for c in doc["climbs"] if storeys[c["high"]] == r["storey"] for w in c["wells"]]
         x0, z0, x1, z1 = r["rect"]
@@ -877,6 +882,34 @@ def coverage(fixture) -> list[str]:
     return out
 
 
+def level_faults(doc: dict) -> list[str]:
+    out = []
+    rooms = {r["key"]: r for r in doc["rooms"]}
+    riser, headroom = float(P.RISER), float(climb_mod.HEADROOM)
+    lift, slope = doc["inputs"]["floor"], doc["inputs"]["slope"]
+    for r in doc["runs"]:
+        floors = [rooms[k]["floor"] for k in r["rooms"] if k in rooms]
+        if floors and abs(r["base"] - min(floors)) > 1e-6:
+            out.append(f"{r['key']} stands at {r['base']:g}, not on the lowest floor of its rooms ({min(floors):g})")
+    for p in doc["placements"]:
+        rule = p["source"].get("rule", "")
+        b = _local_box(p)
+        if b is None:
+            continue
+        if p["part"] == "step" and "split level" in rule and abs((h := b[1][1] - b[0][1]) / riser - round(h / riser)) > 1e-6:
+            out.append(f"{p['key']} rises {h:g}, not a whole number of {riser:g} risers")
+        if rule == "stair clear" and b[1][1] - b[0][1] < headroom - 1e-6:
+            out.append(f"{p['key']} leaves {b[1][1] - b[0][1]:g} of headroom over the stair, under {headroom:g}")
+    built = {k for run in doc["runs"] if run["kind"] == "exterior" and run["shell"] == "full" for k in run["rooms"]}
+    for r in doc["rooms"]:
+        if r["storey"] != 0 or r["key"] not in built:
+            continue
+        ground = max(slope * x for x in (r["rect"][0], r["rect"][2])) - lift
+        if r["floor"] < ground - 1e-6:
+            out.append(f"{r['key']} is sunk {ground - r['floor']:g} under the ground")
+    return out
+
+
 def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
     faults: dict[str, list[str]] = {}
     for h in headings:
@@ -887,7 +920,8 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
         found_all = [("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
                      ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc)), ("climb", climb_faults(doc)),
                      ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc)), ("stone", stone_faults(doc)),
-                     ("base", base_closed_faults(doc)), ("column", column_faults(doc))]
+                     ("base", base_closed_faults(doc)), ("column", column_faults(doc)),
+                     ("level", level_faults(doc))]
         if fixture.roof == plan_mod.BATTLEMENTS:
             found_all.append(("battlement", battlement_faults(doc)))
         if doc["roof"] is not None:
@@ -1282,7 +1316,7 @@ def base_closed_faults(doc: dict, step: float = 0.25) -> list[str]:
             x, z = sx + ux * t - nx * 0.5, sz + uz * t - nz * 0.5
             ground = slope * x - floor
             y = ground + step / 2
-            while y < 0.0:
+            while y < run["base"]:
                 if not any(b[0][0] - 1e-6 <= x <= b[1][0] + 1e-6 and b[0][1] - 1e-6 <= y <= b[1][1] + 1e-6
                            and b[0][2] - 1e-6 <= z <= b[1][2] + 1e-6 for b in solids):
                     out.append(f"{run['key']}: open under the wall at {t:g}, height {y + floor:.2f} above the ground line")
@@ -1304,7 +1338,7 @@ def footing_faults(doc: dict) -> list[str]:
         bottom = lo[1] + floor
         if bottom > ground + 1e-6:
             out.append(f"{p['key']}: bottom {bottom:.3f} floats over ground {ground:.3f}")
-        steps = plan_mod.footing_depth(floor, bottom) / course
+        steps = (hi[1] - lo[1]) / course
         if abs(steps - round(steps)) > GRID / course:
-            out.append(f"{p['key']}: bottom {bottom:.3f} is not a whole course below the floor")
+            out.append(f"{p['key']}: {hi[1] - lo[1]:.3f} high, not a whole number of courses")
     return out

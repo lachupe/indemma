@@ -2,6 +2,7 @@
 import json
 import math
 import unittest
+from dataclasses import replace
 from fractions import Fraction
 
 from tools.house_lab import checks, footprint, plan, roof
@@ -628,3 +629,91 @@ class Scaling(unittest.TestCase):
             previous = f
         off = scale.Dial(False, d.distance, d.zoom, d.structure_far)
         self.assertEqual(scale.structure_at(off, 1.0), 1.0)
+
+
+def _split(drop, kind="door", slope="0.12"):
+    rooms = plan.terrace((plan.room("low", 0, 0, 16, 16, drop=drop), plan.room("high", 16, 0, 32, 16)), P.q(slope))
+    shared = (footprint.Shared("low", "high", kind, P.q(8), source="way:low-high") if kind == "door"
+              else footprint.Shared("low", "high", kind),)
+    return plan.Fixture("split", "split", rooms=rooms, shared=shared, size=(P.q(32), P.q(16)), pivot=(P.q(16), P.q(16)),
+                        slope=P.q(slope))
+
+
+def _level_faults(f) -> dict:
+    return {k: v for k, v in checks.run_all(f, headings=(0, 90)).items() if not k.endswith(" reach")}
+
+
+class SplitLevels(unittest.TestCase):
+    def test_a_terraced_house_keeps_whole_risers_and_passes(self):
+        for slope in ("0.03", "0.06", "0.12"):
+            f = _split(0, slope=slope)
+            for r in f.rooms:
+                self.assertEqual(r.drop % P.RISER, 0, (slope, r.key))
+                self.assertLess(r.drop, P.STOREY)
+            self.assertEqual(_level_faults(f), {}, slope)
+
+    def test_every_seam_kind_within_steps_passes(self):
+        for kind in ("door", "open"):
+            f = _split(0, kind, P.STEPS_DROP / 16)
+            self.assertEqual(f.rooms[0].drop, P.STEPS_DROP)
+            self.assertEqual(_level_faults(f), {}, kind)
+
+    def test_drops_that_cannot_stand_are_named(self):
+        cases = {"drop_off_the_risers": (plan.room("low", 0, 0, 16, 16, drop="0.3"), plan.room("high", 16, 0, 32, 16)),
+                 "drop_without_a_stair": (plan.room("low", 0, 0, 16, 16, drop=P.STEPS_DROP + P.RISER),
+                                          plan.room("high", 16, 0, 32, 16)),
+                 "drop_over_a_room": (plan.room("low", 0, 0, 16, 16), plan.room("high", 16, 0, 32, 16),
+                                      plan.room("up", 0, 0, 16, 16, 1, drop="0.5"))}
+        for code, rooms in cases.items():
+            doc = plan.build(replace(_split(0), rooms=rooms))
+            self.assertIn(code, {d["code"] for d in doc["diagnostics"]}, code)
+            self.assertEqual(doc["placements"], [])
+
+    def _doc(self):
+        doc = plan.build(_split(0))
+        self.assertEqual(doc["diagnostics"], [])
+        self.assertEqual(checks.level_faults(doc), [])
+        return doc
+
+    def test_a_wall_off_the_lower_floor_is_seen(self):
+        doc = self._doc()
+        seam = next(r for r in doc["runs"] if r["kind"] == "door")
+        seam["base"] += float(P.RISER)
+        self.assertTrue(checks.level_faults(doc))
+
+    def test_a_step_off_the_risers_is_seen(self):
+        doc = self._doc()
+        step = next(p for p in doc["placements"] if p["part"] == "step" and p["source"].get("rule") == "steps across a split level")
+        step["size"] = [step["size"][0], step["size"][1] + 0.1, step["size"][2]]
+        self.assertTrue(checks.level_faults(doc))
+
+    def test_low_headroom_over_the_steps_is_seen(self):
+        doc = self._doc()
+        clear = next(p for p in doc["placements"] if p["source"].get("rule") == "stair clear")
+        clear["size"] = [clear["size"][0], clear["size"][1] - 0.5, clear["size"][2]]
+        self.assertTrue(checks.level_faults(doc))
+
+    def test_a_solid_on_the_steps_is_seen(self):
+        doc = self._doc()
+        clear = next(p for p in doc["placements"] if p["source"].get("rule") == "stair clear")
+        doc["placements"].append(dict(clear, key="extra/block", role="solid", source={}))
+        self.assertIn("stair_blocked", {d["code"] for d in plan.plan_faults(doc)})
+
+    def test_a_sunk_room_is_seen(self):
+        doc = self._doc()
+        low = next(r for r in doc["rooms"] if r["key"] == "low")
+        low["floor"] -= 2.0
+        self.assertTrue(any("sunk" in f for f in checks.level_faults(doc)))
+
+    def test_a_floor_off_its_room_level_is_seen(self):
+        doc = self._doc()
+        self.assertEqual(checks.floor_cover_faults(doc), [])
+        low = next(r for r in doc["rooms"] if r["key"] == "low")
+        low["floor"] += float(P.RISER)
+        self.assertTrue(checks.floor_cover_faults(doc))
+
+    def test_the_lower_room_owns_the_seam_wall(self):
+        doc = self._doc()
+        seam = next(r for r in doc["runs"] if r["kind"] == "door")
+        floors = {r["key"]: r["floor"] for r in doc["rooms"]}
+        self.assertEqual(floors[seam["rooms"][0]], min(floors.values()))

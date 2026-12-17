@@ -437,6 +437,8 @@ def _owner(pair, a, b, vertical: bool, by_key: dict, above: list[Room]) -> str:
     tall_one, tall_two = tall(one), tall(two)
     if tall_one != tall_two:
         return one.key if tall_one else two.key
+    if one.drop != two.drop:
+        return one.key if one.drop > two.drop else two.key
     if vertical:
         return one.key if one.x0 >= two.x1 - EPS else two.key
     return one.key if one.z1 <= two.z0 + EPS else two.key

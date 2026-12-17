@@ -201,11 +201,12 @@ def _h13() -> plan.Fixture:
 
 
 def _h14() -> plan.Fixture:
-    rooms = (room("h14-low", 0, 0, 16, 16), room("h14-high", 16, 0, 32, 16), room("h14-up", 0, 0, 32, 16, 1, decorative=True))
+    rooms = plan.terrace((room("h14-low", 0, 0, 16, 16), room("h14-high", 16, 0, 32, 16),
+                          room("h14-up", 0, 0, 32, 16, 1, decorative=True)), P.q("0.12"))
     shared = (Shared("h14-low", "h14-high", "door", P.q(8), source="way:h14-low-high"),)
     openings = (_w("h14-low", "south", 8, "door", source="way:slope"), _w("h14-up", "south", 8, source="window:upper-1"),
                 _w("h14-up", "south", 24, source="window:upper-2"))
-    return _fixture("h14", "stone house stepped in whole courses up the slope, low door", rooms, shared, openings, (32, 16),
+    return _fixture("h14", "stone house split in two levels up the slope, steps between, low door", rooms, shared, openings, (32, 16),
                     roof="x", slope=P.q("0.12"))
 
 

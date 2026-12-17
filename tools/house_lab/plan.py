@@ -466,6 +466,39 @@ def hall_rect(members: list[Room]) -> tuple[Fraction, Fraction, Fraction, Fracti
 MAX_LEVELS = 3
 
 
+def terrace(rooms: tuple[Room, ...], slope: Fraction) -> tuple[Room, ...]:
+    def ground(r: Room) -> Fraction:
+        return max(slope * r.x0, slope * r.x1)
+
+    high = max(ground(r) for r in rooms if r.storey == 0)
+    return tuple(replace(r, drop=(high - ground(r)) // P.RISER * P.RISER) if r.storey == 0 else r for r in rooms)
+
+
+def drop_wrong(rooms: list[Room], lines: list[Line]) -> list[Diagnostic]:
+    out = []
+    by_key = {r.key: r for r in rooms}
+    for r in rooms:
+        if r.drop < 0 or r.drop >= P.STOREY or r.drop % P.RISER:
+            out.append(Diagnostic("drop_off_the_risers", r.key, r.x0, r.x1, "floor",
+                                  f"{r.key} drops {float(r.drop):g}; a drop is a whole number of {float(P.RISER):g} "
+                                  f"risers, at least 0 and under a storey ({float(P.STOREY):g})"))
+        under = [o.key for o in rooms if o.storey + o.levels == r.storey and o.x0 < r.x1 and r.x0 < o.x1
+                 and o.z0 < r.z1 and r.z0 < o.z1]
+        if r.drop and under:
+            out.append(Diagnostic("drop_over_a_room", r.key, r.x0, r.x1, "floor",
+                                  f"{r.key} drops {float(r.drop):g} into the ceiling of {', '.join(under)}"))
+    for line in lines:
+        keys = [k for k in line.rooms if k in by_key]
+        if line.kind == "exterior" or len(keys) < 2 or not (line.kind in ("door", "secret", "open") or line.apertures):
+            continue
+        rise = max(by_key[k].drop for k in keys) - min(by_key[k].drop for k in keys)
+        if rise > P.STEPS_DROP:
+            out.append(Diagnostic("drop_without_a_stair", line.name, P.q(0), line.length, "floor",
+                                  f"{' and '.join(keys)} differ by {float(rise):g}; steps cross at most "
+                                  f"{float(P.STEPS_DROP):g}, a deeper seam needs a stair or a terrace edge"))
+    return out
+
+
 def hall_wrong(rooms: list[Room], shared: list[Shared]) -> list[Diagnostic]:
     out = []
     for r in rooms:
@@ -549,13 +582,12 @@ def _free_spot(rect: tuple[float, float, float, float], taken: list[tuple[float,
 
 def _floors(b: Builder, rooms: list[Room], wells: dict[int, list[tuple[float, float, float, float]]],
             taken: dict[int, list[tuple[float, float, float, float]]]) -> None:
-    risers = _risers(b)
-    ground = b.floor_under([r.key for r in rooms if r.storey == 0], 0) - float(P.FLOOR_DEPTH)
     for key, storey, members in hall_blocks(rooms):
         below = [tuple(float(v) for v in (r.x0, r.z0, r.x1, r.z1)) for r in rooms if r.storey == storey - 1]
         rule = "finished floor over the hall" if len(members) > 1 else "finished floor over the room"
         if storey != 0:
             rule = "real upper floor"
+        risers = _risers(b, storey)
         level = len({m.drop for m in members}) == 1
         parts = [(hall_rect(members), members[0])] if level else [((m.x0, m.z0, m.x1, m.z1), m) for m in members]
         pieces = []
@@ -563,8 +595,8 @@ def _floors(b: Builder, rooms: list[Room], wells: dict[int, list[tuple[float, fl
             for part in C.rect_minus(tuple(float(v) for v in rect), wells.get(storey, [])):
                 for r, over in _over(part, below):
                     y0, y1 = floor_slab(storey, over)
-                    y0, y1 = (ground if storey == 0 and not over else y0 - y1 + b.floor(m.key)), b.floor(m.key)
-                    holes = [h for low, high, h in risers if low < y1 - GRID and high > y1 + GRID]
+                    y0, y1 = y0 - y1 + b.floor(m.key), b.floor(m.key)
+                    holes = [h for low, high, h in risers if low < y1 - GRID and high > y0 + GRID]
                     pieces += [(cut, y0, y1, key if level else m.key) for cut in C.rect_minus(r, holes)]
         for i, ((x0, z0, x1, z1), y0, y1, owner) in enumerate(pieces):
             name = f"floor/{key}" if len(pieces) == 1 else f"floor/{key}/{i}"
@@ -622,11 +654,11 @@ def _climbs(b: Builder, rooms: list[Room]) -> tuple[list[dict], dict[int, list],
     return rows, wells, taken
 
 
-def _risers(b: Builder) -> list[tuple[float, float, tuple[float, float, float, float]]]:
+def _risers(b: Builder, storey: int | None = None) -> list[tuple[float, float, tuple[float, float, float, float]]]:
     from tools.house_lab import checks
     out = []
     for p in b.placements:
-        if p["layer"] != "walls" or p["role"] not in checks.SOLID_ROLES:
+        if p["layer"] != "walls" or p["role"] not in checks.SOLID_ROLES or storey not in (None, p["storey"]):
             continue
         box = checks.aabb(dict(p, origin=p["local"]["origin"], yaw=p["local"]["yaw"]))
         if box is not None:
@@ -951,15 +983,24 @@ def _footing(b: Builder, lines: list[Line], fits: dict, floor: float) -> None:
         joints = sorted({0.0, length} | {float(s.start) for s in fits[line.name].segments if 0.0 < float(s.start) < length})
         for a, c in zip(joints, joints[1:]):
             band = _band(b, line, a, c)
-            for i, (x0, z0, x1, z1) in enumerate(C.rect_minus(band, covered)):
+            lower: dict = {}
+            for low, _, r in _risers(b, 0):
+                if low < top - GRID:
+                    lower[r] = min(low, lower.get(r, low))
+            pieces = [(r, top) for r in C.rect_minus(band, covered + list(lower))]
+            for r, low in lower.items():
+                clip = (max(band[0], r[0]), max(band[1], r[1]), min(band[2], r[2]), min(band[3], r[3]))
+                if clip[0] < clip[2] - GRID and clip[1] < clip[3] - GRID:
+                    pieces += [(cut, low) for cut in C.rect_minus(clip, covered)]
+            for i, ((x0, z0, x1, z1), roof) in enumerate(pieces):
                 ground = min(slope * x0, slope * x1)
-                need = footing_depth(floor + top + float(P.FLOOR_DEPTH), ground)
+                need = floor + roof - ground
                 if need <= 1e-9:
                     continue
-                bottom = floor + top - course * math.ceil(need / course - 1e-9)
+                bottom = roof - course * math.ceil(need / course - 1e-9)
                 b.add(f"{line.name}/footing-{a:g}" + (f"/{i}" if i else ""), "footing", "box", "solid", "floor",
                       {"rule": "stepped footing to the ground", "run": line.name, "ground": round(ground, 4)},
-                      ((x0 + x1) / 2, (bottom - floor + top) / 2, (z0 + z1) / 2), (x1 - x0, top - bottom + floor, z1 - z0))
+                      ((x0 + x1) / 2, (bottom + roof) / 2, (z0 + z1) / 2), (x1 - x0, roof - bottom, z1 - z0))
             covered.append(band)
 
 
@@ -1071,14 +1112,14 @@ def plan_faults(doc: dict) -> list[dict]:
     solids = [(p["key"], checks.aabb(p)) for p in doc["placements"] if p["role"] in checks.SOLID_ROLES]
     for p in doc["placements"]:
         rule = p["source"].get("rule")
-        if p["role"] != "reserve" or rule not in ("door swing", "clear approach"):
+        if p["role"] != "reserve" or rule not in ("door swing", "clear approach", "stair clear"):
             continue
         box = checks.aabb(p)
         if box is None:
             continue
         for key, s in solids:
             if s is not None and checks.overlap(box, s) > 1e-6:
-                code = "swing_blocked" if rule == "door swing" else "approach_blocked"
+                code = {"door swing": "swing_blocked", "clear approach": "approach_blocked", "stair clear": "stair_blocked"}[rule]
                 wrong.append({"code": code, "run": p["source"].get("run", ""), "interval": p["source"].get("interval", []),
                               "piece": p["key"], "reason": f"{key} stands in {p['key']}"})
                 break
@@ -1159,7 +1200,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                                     f"({float(P.LEVEL):g}); give the house a storey below"))
     fits = _fits(lines, fixture.family)
     roofing, roof_wrong = roof_look(fixture)
-    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + battlement_wrong(fixture, rooms, table) + roof_wrong
+    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines) + battlement_wrong(fixture, rooms, table) + roof_wrong
     if fixture.roof and fixture.roof != BATTLEMENTS:
         wrong += [Diagnostic("tall_room_under_a_roof", r.key, r.x0, r.x1, "hall", f"{r.key} is {r.levels} storeys tall under a "
                              "roof the roof builder does not raise") for r in rooms if r.levels > 1]
