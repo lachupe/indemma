@@ -55,7 +55,8 @@ room (at 5617 the cover now stands in 5617's half, behind 5616's curtain, z -0.7
 bake/side_pieces/side_kits.py reach_of(), written as faces.*.cover.reach [near, far] by cover_of()): the laid doorway piece's extent on
 each face's side of the line, its model box times its header depth scale (side_kits.table(), so a squeeze of a deeper piece, FIX.94,
 lands in the same field); the window's half depth where no doorway piece is laid. WayObject reads only reach[0]. Course covers take the
-same rule: [-h, 0] with h half the course's drawn depth at its piece width (SideDraw.deep_of(), the one depth rule SideDraw's tiles use),
+same rule: [-h, 0] with h half the course's drawn depth at its piece width (SideDraw.course_piece(): its mesh, that depth by deep_of(), the one rule SideDraw's tiles use, and whether it is
+modelled; handed down as MapRoomView.course_piece, which MapWindow installs, so the rooms layer never names SideDraw),
 so two covered faces make the course's whole depth (3029/1930: drystone -0.26..0 each). The leaf stop skips a seat face that shows its
 own cover (found is per row). The first cut per (wall, window, span) is
 still made on the main thread (room builds hang ways on the main thread; no worker path fits in a few lines): follow-up ticket.

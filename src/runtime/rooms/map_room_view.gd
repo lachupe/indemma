@@ -9,6 +9,7 @@ var edge_layer: EdgeLayer = null
 var drawn_view_of: Callable
 var queue_prop: Callable
 var model_walled: Callable
+var course_piece: Callable
 var indoor: bool = false
 var lidded: bool = false
 var doors: Array[String] = []
