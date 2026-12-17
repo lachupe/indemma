@@ -1,12 +1,15 @@
 ---
 id: "PERF.135"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "33aefbd5db1d 2026-12-17"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute PERF.135 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # PERF.135 — Releases bake the Mobile renderer's shaders as well as Forward+

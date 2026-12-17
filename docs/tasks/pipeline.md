@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 6, package 0, baking 0, shots 13, live 30, user 110 (159 in flight).
+Counts: fixing 0, gate 6, package 0, baking 0, shots 13, live 31, user 110 (160 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -43,7 +43,7 @@ none
 - [FIX.562](../../docs/tasks/backlog/fixes/FIX.562.md) Three elven tower fronts are unlaid: 1647 north, 1732 south, 1838 eas… (needs-verification, P2) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (needs-verification, P2) — records/landed-trailers-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 
-## live (30) — awaiting a scenario, measurement, live check, review or user decision
+## live (31) — awaiting a scenario, measurement, live check, review or user decision
 
 - [FIX.1172](../../docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exteri… (needs-verification, P0) — fix/1172-pony-in-bree — Coordinator · scenario · Walk the five rooms and return at town scale
 - [FIX.1203](../../docs/tasks/backlog/fixes/FIX.1203.md) A window is a finish of the wall it sits in: RoomWindows places windo… (needs-verification, P0) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1203 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
@@ -75,6 +75,7 @@ none
 - [FIX.1200](../../docs/tasks/backlog/fixes/FIX.1200.md) A pier's way down is the ladder its words name beside the deck, never… (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1200 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 - [FIX.1201](../../docs/tasks/backlog/fixes/FIX.1201.md) Full trees chosen mid-game: the rooms already drawn (and cached) keep… (needs-verification, P2) — fix/1201-tree-kit-1216 — Coordinator · scenario · After switching Trees light to full mid-game the room in view and rooms from the cache draw the full models without restart
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
+- [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
 ## user (110) — waiting for the user's own check
 
