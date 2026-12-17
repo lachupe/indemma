@@ -12502,6 +12502,26 @@
    "drawn_check": "tools/release/build.sh (a release build fails unless the code pack holds SceneForwardClusteredShaderRD and SceneForwardMobileShaderRD caches)",
    "ticket": "PERF.135 (the weak machines run Mobile, which no release baked)",
    "state": "settled"
+  },
+  {
+   "id": "social.lines",
+   "sees": "which social a MUME line names (MMapper.Room.Social's social and form), so the icon raised over the figure who used it: the line table the mapper reads is made from socials.json, never edited on its own",
+   "stage": "game runtime",
+   "owner": "data/socials/socials.json",
+   "record": "data/socials/socials.json: socials[].lines (form, text)",
+   "readers": [
+    "tools/social_lines.py",
+    "src/runtime/session/social_matcher.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_social_lines.py",
+    "tests/socials_smoke.gd"
+   ],
+   "drawn_check": "tests/socials_smoke.gd (an MMapper.Room.Social frame raises the named social's icon over its figure)",
+   "ticket": "FIX.361 (the indemma-libs table SocialLines.inc held without a check against socials.json)",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
