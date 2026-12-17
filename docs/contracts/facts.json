@@ -2329,7 +2329,7 @@
     "tests/test_face_cover.py",
     "tests/way_object_smoke.gd"
    ],
-   "drawn_check": "bake/ways/way_records.py set_walls() refuses, at the bake, a cover that is not the face's own wall (a kit cover on a course, a course of another kind) and a covered face with no cover (tests/test_face_cover.py SetWallsWritesTheCover); tests/way_object_smoke.gd check_covers() (a course, kit or shell cover draws that wall's pieces or nothing, never a plain block; a kit cover lies within the doorway's opening and fills it; found, the leaf)",
+   "drawn_check": "bake/ways/way_records.py set_walls() refuses, at the bake, a cover that is not the face's own wall (a kit cover on a course, a course of another kind) and a covered face with no cover (tests/test_face_cover.py SetWallsWritesTheCover); tests/way_object_smoke.gd check_covers() (a course, kit or shell cover draws that wall's pieces or nothing, never a plain block; a kit cover lies within the doorway's opening and fills it; check_kit_fronts(): the elven, dwarven, mannish and orcish walls' fronts face the face's own room over at least 95 % of the opening; found, the leaf)",
    "ticket": "FIX.1199",
    "state": "settled"
   },

@@ -140,6 +140,7 @@ func run() -> void:
 	holder.free()
 	check_unstamped(rows)
 	check_covers()
+	check_kit_fronts()
 	check_no_board(rows)
 	check_looks()
 	check_creation_orders(rows["3:north|4:south"])
@@ -308,7 +309,41 @@ func check_looks() -> void:
 func within_window(box: AABB, window: Vector3) -> bool:
 	const TOLERANCE: float = 0.02
 	return box.position.x >= -window.x * 0.5 - TOLERANCE and box.end.x <= window.x * 0.5 + TOLERANCE and box.position.y >= -TOLERANCE \
-			and box.end.y <= window.y + TOLERANCE and box.position.z >= -TOLERANCE and box.end.z <= maxf(window.z, 0.01) + TOLERANCE
+			and box.end.y <= window.y + TOLERANCE and box.position.z >= -TOLERANCE
+
+func front_coverage(mesh: Mesh, window: Vector3) -> float:
+	var fronts: Array[PackedVector2Array] = []
+	for surface: int in range(mesh.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
+		for t: int in range(0, order.size() - 2, 3):
+			if normals[order[t]].z + normals[order[t + 1]].z + normals[order[t + 2]].z < 0.0:
+				fronts.append(PackedVector2Array([Vector2(points[order[t]].x, points[order[t]].y), Vector2(points[order[t + 1]].x, points[order[t + 1]].y),
+						Vector2(points[order[t + 2]].x, points[order[t + 2]].y)]))
+	var steps: int = 24
+	var hit: int = 0
+	for i: int in steps:
+		for j: int in steps:
+			var at := Vector2((i + 0.5) / steps * window.x - window.x * 0.5, (j + 0.5) / steps * window.y)
+			for tri: PackedVector2Array in fronts:
+				if Geometry2D.point_is_inside_triangle(at, tri[0], tri[1], tri[2]):
+					hit += 1
+					break
+	return float(hit) / float(steps * steps)
+
+func check_kit_fronts() -> void:
+	var window := Vector3(2.7, 3.4, 0.6)
+	var said: PackedStringArray = []
+	for kit: String in ["elven", "dwarven", "mannish", "orcish"]:
+		var wall: Mesh = CaveKit.mesh("wall", "worked", kit)
+		if wall == null or not WallKits.available("worked"):
+			continue
+		var share: float = front_coverage(WayObject.cut_to_window(wall, window), window)
+		said.append("%s %.0f%%" % [kit, share * 100.0])
+		check(share >= 0.95, "a %s kit cover shows the wall's front to the face's own room over the whole opening: %.1f%%" % [kit, share * 100.0])
+	print("kit cover fronts: ", ", ".join(said))
 
 func plain_boxes(node: Node) -> Array[String]:
 	var out: Array[String] = []

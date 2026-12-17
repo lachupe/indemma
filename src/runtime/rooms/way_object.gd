@@ -573,7 +573,8 @@ func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView
 		mesh = CaveKit.mesh("wall", family)
 	if mesh == null:
 		return
-	var cut: ArrayMesh = cut_to_window(mesh, size)
+	var key: String = "cut:%s:%.3f:%.3f:%.3f" % [mesh.resource_path if not mesh.resource_path.is_empty() else str(mesh.get_instance_id()), size.x, size.y, size.z]
+	var cut: Mesh = ModelMeshes.keep(_made, key, cut_to_window.bind(mesh, size))
 	if cut == null:
 		return
 	var piece := MeshInstance3D.new()
@@ -594,7 +595,7 @@ static func cut_to_window(wall: Mesh, window: Vector3) -> ArrayMesh:
 		return null
 	var across: int = ceili(window.x / box.size.x)
 	var up: int = ceili(window.y / box.size.y)
-	var limits: Array[float] = [-window.x * 0.5, window.x * 0.5, 0.0, window.y, 0.0, maxf(window.z, 0.01)]
+	var limits: Array[float] = [-window.x * 0.5, window.x * 0.5, 0.0, window.y, 0.0, maxf(window.z, box.size.z)]
 	var result := ArrayMesh.new()
 	for surface: int in range(wall.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(wall, surface)
@@ -610,7 +611,7 @@ static func cut_to_window(wall: Mesh, window: Vector3) -> ArrayMesh:
 		for i: int in across:
 			for j: int in up:
 				var shift := Vector3(-across * box.size.x * 0.5 + (i + 0.5) * box.size.x - box.get_center().x, j * box.size.y - box.position.y,
-						limits[5] - box.end.z)
+						-box.position.z)
 				for t: int in range(0, order.size() - 2, 3):
 					var polygon: Array = []
 					for k: int in 3:
@@ -748,10 +749,7 @@ const WEB_COLOUR := Color(0.62, 0.62, 0.60)
 
 const HIDE_COLOUR := Color(0.30, 0.22, 0.15)
 
-# The names of hangings that hang nearly flat -- a tapestry, a banner, a picture, a web, a carpet -- rather than
-# in the deep folds of a curtain, a drape or a hide.
-# (the list: data/vocab/room_words.json, "room_doors.CLOTH_FLAT")
-static var _cloths: Dictionary[String, Mesh] = {}
+static var _made: Dictionary[String, Mesh] = {}
 
 ## A hanging `width` by `height`, centred on itself as a box is, in vertical folds as deep as its name says
 ## (CLOTH_FLAT): a plain box read as a painted board. One sheet drawn from both sides, one mesh and one material, so
@@ -759,8 +757,8 @@ static var _cloths: Dictionary[String, Mesh] = {}
 static func hanging_sheet(width: float, height: float, make: String) -> Mesh:
 	var flat: bool = make in ["web", "woven"]
 	var key: String = "%.2f:%.2f:%s" % [width, height, flat]
-	if _cloths.has(key):
-		return _cloths[key]
+	if _made.has(key):
+		return _made[key]
 	# Peak to peak, and how many folds across.
 	var depth: float = 0.035 if flat else 0.12
 	var folds: int = maxi(2, roundi(width / (1.1 if flat else 0.42)))
@@ -787,7 +785,7 @@ static func hanging_sheet(width: float, height: float, make: String) -> Mesh:
 				tool.add_vertex(corner)
 	tool.generate_normals()
 	var mesh: ArrayMesh = GpuReadback.made(tool)
-	_cloths[key] = mesh
+	_made[key] = mesh
 	return mesh
 
 ## What a hanging of the baked make `make` (the bake: web, woven, hide, folded) is drawn in, chosen by `key` among the cloths. Woven is
