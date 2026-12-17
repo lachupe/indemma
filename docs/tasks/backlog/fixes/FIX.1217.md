@@ -9,7 +9,7 @@ owner: "unassigned"
 verification: {}
 ---
 
-# FIX.1217 — headless_gpu_run: cage's Xwayland takes X display :1, the user's desktop display
+# FIX.1217 — headless_gpu_run: an off-screen run clashed on X display :1, the user's desktop display
 ## Goal and scope
 
 Request: the user, 2026-12-17, on an off-screen lab capture that clashed with display `:1`: "Is cage running already? Because of that?" mume-b3 answered yes (another session's cage loading run held `:1`) and promised a ticket so off-screen runs never take `:1` again.
@@ -22,18 +22,19 @@ Fact and owner: the off-screen display choice, `tools/headless_gpu_run.sh` (chec
 ## Acceptance
 
 - With the user's desktop running (its Xwayland on `:1`), a cage run of `tools/headless_gpu_run.sh` starts no X server on `:1` and leaves the X lock file and socket of `:1` untouched while it runs.
-- A second off-screen run started during a cage run (cage or Xvfb, `--xvfb-number` absent) still finds a display and neither run touches `:1`.
-- Real captures still draw the same pictures as before (one existing capture, compared).
+- A second off-screen run started during a cage run (cage or Xvfb, `--xvfb-number` absent) still finds a display and neither run touches `:1`. Two `xvfb-run -a` runs racing each other for one number is out of scope.
+- Out of scope: other scripts that call `xvfb-run -a` directly (batch_captures.sh, export_bench.sh, release/build.sh); `-a` counts down from 99 and is not the suspect.
+- One existing capture, rerun after the fix, matches its picture from before the fix by a pixel diff under 1 %.
 
 ## Validation
 
 Reproduce: on the test machine, start a cage run (`tools/headless_gpu_run.sh --display=cage ...`) and list the X sockets and lock files during the run; then start a second off-screen run with Xvfb and no `--xvfb-number`. On 2026-12-17 the lab capture only went through with `--display=xvfb --xvfb-number=97`.
-Checks: a shell or Python test that runs the display choice with a fake desktop lock on `:1` and asserts the run picks no `:1`; one real cage capture.
+Checks: today cage and wlroots choose the Xwayland display inside cage, so there is nothing to unit-test yet. The fix first makes the choice explicit in headless_gpu_run.sh (Xwayland off, or a machine.conf display key); then a test of that choice asserts the rule (never the desktop's display), not the script's wording; plus one real cage capture.
 
 ## Decisions and evidence
 
 - Seen 2026-12-17 by mume-b3: while another session's cage loading run was going, the lab capture's display clashed on `:1`; `--display=xvfb --xvfb-number=97` avoided it. Which process took `:1` first (cage's Xwayland or the desktop's) was not traced; the fix starts by tracing it.
-- Proposal (mume-b3, not decided): run cage without Xwayland (the Godot inside uses `--display-driver wayland`), or, if this cage cannot, give its Xwayland a display from a machine.conf key.
+- Proposal (mume-b3, not decided): run cage without Xwayland (the Godot inside uses `--display-driver wayland`), whether this cage build can run without Xwayland is unverified; if it cannot, give its Xwayland a display from a machine.conf key.
 
 ## Handoff / resume
 
