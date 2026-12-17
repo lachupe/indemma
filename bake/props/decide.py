@@ -19,7 +19,8 @@ Per room (every room of the release map has an entry, an empty list included):
      placed), a room under a roof (or a city's) takes the set's `indoor` list and any other its `outdoor` list, a slot
      of alternatives is chosen by a hash of the room's key (stable variety), and a hand layer still owns its room;
   3. a doorway kind resolves ONCE, on one side, as the side's opening; one a door draws on its side is the door's; one
-     with no side, or on a side with no way out, is never placed (`no_wall`, ADR 0427: never a single archway);
+     on a side with no way out is that side's blind arch (the side's kit gate set in its wall, its gap filled by wall:
+     bake/edges/kit_face.py blind()); one with no side is never placed (`no_wall`, ADR 0427: never a single archway);
   4. max_props counts what is left, the reading's items first (an opening is a side's, not counted).
 Every reading prop, row and exit ends in exactly one OUTCOME from a closed set (`drawn:<builder>` or `decided:<why>`);
 an outcome outside the set, or a kind with no registry row, stops the bake (BakeError).
@@ -748,7 +749,7 @@ class Baker:
             if not suffix:
                 suffix = ctx['word_sides'].get(kind, '')
                 how = 'the word rules'
-            if suffix not in ctx['open']:
+            if suffix not in ctx['open'] and suffix not in SIDES4:
                 decide('no_wall')
                 return
             if suffix in ctx['doors']:

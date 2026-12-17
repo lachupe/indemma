@@ -312,7 +312,7 @@ class Doorways(unittest.TestCase):
         self.assertEqual(report['outcomes, exit kinds'], {'decided:doorway_elsewhere': 1})
 
     def test_a_doorway_kind_never_stands_alone(self):
-        for where, open_ in (('to the east', ()), ('end of the hall', ('east', 'west')), ('in the middle of the field', ()), ('', ('north',))):
+        for where, open_ in (('end of the hall', ('east', 'west')), ('in the middle of the field', ()), ('', ('north',))):
             with self.subTest(where=where, open_=open_):
                 entry, report, _ = bake(props=[prop('archway', 'ending with a low arch', where=where)], open_=open_,
                                         desc='A dark hallway ending with a low arch.')

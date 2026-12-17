@@ -40,5 +40,17 @@ The user, 2026-12-18 (relayed verbatim):
 - The arch-in-wall piece: the house kit (FEAT.633, then FEAT.652) when it reaches the game; until then the existing kits'
   doorway walls (wallkits/<kit>/gate, dungeonkit/gate, cavekit/gate, elven/gate-open).
 
+## Answers 2026-12-18
+
+- A side with no way out (Q2, the user, 2026-12-18): "Blind arch in wall (Recommended)", the option reading "Today's kit
+  gate piece set in the wall with its opening filled by wall: an arch shape in the wall, nothing to walk through. One rule
+  for every such side; the house kit's piece replaces it later." A reading archway on such a side is kept as
+  `archway@side`; the edge bake gives the closed side the kit's gate piece (bake/edges/kit_face.py blind()) and the side
+  stage lays it at the side's middle with a wall module across its gap (bake/side_pieces/side_kits.py blind_of()).
+- 5621 Dark Hallway's "a low arch at its end" (Q1, decided by the Stabilize session under the project rule "decide from
+  the reading and record why"): south, over the way to 5622, in that side's wall. Why: 5622 is the hall's collapsed end,
+  MAPEDIT.1182 puts the archway's ruin south, and an arch over a way out in its wall is allowed. Recorded as hand data
+  (data/overlays/readings.json, 5621 and 5622 `archway@south`), not as a case in code.
+
 ## Sources
 FIX.1241; FIX.896; the user's request 0093f4e6a524eeb6219f54fd97c0b2bd (2026-12-17).

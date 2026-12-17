@@ -357,7 +357,8 @@ def record(world, e):
     return {"blocker": KIT, "family": family, "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
             "hewn": any(f.get("hewn") for f in given.values()), "faces": faces, "post": str(e.get("side_kit") or ""), "storey": room.get("z", 0),
             "run": None, "i": 0, "at": [0.0, sc.CELL], "forward": True, "secondary": [],
-            "depth": {"total": deep, "a": deep / 2.0, "b": deep / 2.0, "beyond": 0.0}, "seed": sc.seed_of(e["key"], KIT)}
+            "depth": {"total": deep, "a": deep / 2.0, "b": deep / 2.0, "beyond": 0.0}, "seed": sc.seed_of(e["key"], KIT),
+            **({"blind": dict(e["blind"])} if e.get("blind") else {})}
 
 
 def outer_face(face, outside, bare):
@@ -750,7 +751,10 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     low = float(rec.get("low") or 0.0)
     if low and not way:
         return parapet(P, g, fam, faces, looks[0], face_yaw, low, ground, list(gaps) + list(ceded))
-    slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way else []) + list(gaps) + list(ceded))
+    blind = blind_of(rec, g, list(gaps) + list(ceded)) if not way and not low else {}
+    slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way or blind else []) + list(gaps) + list(ceded))
+    if blind:
+        slots = sorted(slots + [(g.L / 2.0, WALL, WAY_GAP)])
     if split and not way and not gaps:
         slots = [x for u, mod, w in slots for x in ([(u - w / 4.0, HALF, w / 2.0), (u + w / 4.0, HALF, w / 2.0)] if round(u, 3) in split else [(u, mod, w)])]
     for i, (u, slot, along) in enumerate(slots):
@@ -784,8 +788,10 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
                 out.append(piece(P, g, lining_name(lfile), LINING, u, v, width * stretch * fit, tall, face_yaw + lk * math.pi + lean, looks[lk],
                                  lrng.randrange(SHADES) if natural else 1 + lrng.randrange(3), foot, lifted))
     if door_mesh(rec, g.key):
-        out.append(way_piece(P, g, rec, ground, looks, face_yaw))
-    if natural and not tiered and not way and not gaps and not ceded:
+        out.append(way_piece(P, g, rec, ground, looks, face_yaw, rec["doorway"]))
+    if blind:
+        out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind))
+    if natural and not tiered and not way and not blind and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if not faces[k].get("rock_behind")])
     return out
 
@@ -870,11 +876,22 @@ def door_mesh(rec, key):
     KitFace.way_piece()'s), a look's doorway too, whose face's look way_piece() chose (r8a: this chose the face again, cave and building first,
     where way_piece() took face a first). "" under a way-in model too (FIX.381:
     the model is the frame and holds its leaf; side_bodies.model_of(), a frame's own models on `rec`)."""
+    return piece_mesh(rec.get("doorway") or {}, rec, key)
+
+
+def piece_mesh(way, rec, key):
     from bake.side_pieces import side_bodies as sb
-    way = rec.get("doorway") or {}
     if not way.get("file") or rec.get("model") or sb.model_of(key):
         return ""
     return mesh_name(way.get("drawn") or way["file"])
+
+
+def blind_of(rec, g, gaps):
+    blind = rec.get("blind") or {}
+    lo, hi = g.L / 2.0 - WAY_GAP / 2.0, g.L / 2.0 + WAY_GAP / 2.0
+    if not piece_mesh(blind, rec, g.key) or any(c - h < hi and c + h > lo for c, h in gaps):
+        return {}
+    return blind
 
 
 def clear_of(rec):
@@ -901,11 +918,11 @@ def kit_look(e, rec, opening=None):
     return dict({"frame": "kit_doorway", "leaf": leaf, "material": material, **({"opening": opening} if opening else {})}, **found)
 
 
-def way_piece(P, g, rec, ground, looks, face_yaw):
+def way_piece(P, g, rec, ground, looks, face_yaw, way):
     """The doorway's piece at the side's middle (CaveKit.segments(): single, straddling, at its own size): a door's arch on the floor of the room it is
     built for where it stands over the line's ground (the leaf hangs there: build_cave_boundary() lowers no door's arch), else as a mouth or an open
     archway does, on the lowest ground under it."""
-    name, way = door_mesh(rec, g.key), rec["doorway"]
+    name = piece_mesh(way, rec, g.key)
     width, height = bounds(name[4:])[:2]
     k = 0 if chosen_face(rec) == "a" else 1
     lows = ground_sides(g, ground, g.L / 2.0, width / 2.0)

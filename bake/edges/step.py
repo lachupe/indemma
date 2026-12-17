@@ -143,7 +143,7 @@ class Step(World):
         edge["class_pair"] = "%s>/%s" % (kinds.group(self.catalogue.field(edge["a"], "terrain", "")), edge["passage"])
         edge["kind"], edge["kind_by"] = kinds.kind_from(vertical=vertical, void=True)
 
-    def decide_closed(self, edge):
+    def decide_closed(self, edge, doors):
         side = SIDES.index(edge["dir_a"])
         edge["closure_a"] = accents.closure(self, edge["a"], side)
         if edge["b"]:
@@ -152,6 +152,7 @@ class Step(World):
         edge["class_pair"] = "%s>%s/none" % (kinds.group(self.catalogue.field(edge["a"], "terrain", "")), far)
         hand = "none" if boundary.hand_none(self, edge["a"], side, self.layout.beside(edge["a"], side)) else ""
         edge["kind"], edge["kind_by"] = kinds.kind_from(hand=hand)
+        edge["doorway_prop"] = doors.doorway_prop(edge)
 
 
 def emitted(held, edge):

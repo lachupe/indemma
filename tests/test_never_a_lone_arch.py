@@ -18,11 +18,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tests'))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)
+from bake.edges import kit_face as kf  # noqa: E402
 from bake.props import decide as pb  # noqa: E402
 from bake.props import registry as pr  # noqa: E402
 from bake.side_pieces import side_frame as fr  # noqa: E402
 from bake.side_pieces import side_pieces_file as spf  # noqa: E402
+from bake.side_pieces import side_kits as sk  # noqa: E402
 import test_props_bake as tb  # noqa: E402
+import test_side_kits as tk  # noqa: E402
 
 RULES = os.path.join(ROOT, 'data', 'props', 'rules.json')
 WORLD = os.path.join(ROOT, 'data', 'world', 'rooms.json.gz')
@@ -109,6 +112,38 @@ class NeverALoneArch(unittest.TestCase):
                     entry, _, _ = tb.bake(props=[tb.prop(kind, 'a stone arch stands here', where=where)], open_=open_,
                                           desc='A stone arch stands here.', rr7_items={'p0': {'kind': kind, 'n': 0}})
                     self.assertEqual([n for n in tb.names(entry) if loose(n, arch_kinds())], [])
+
+    def test_an_archway_on_a_side_with_no_way_out_keeps_its_side(self):
+        entry, _, _ = tb.bake(props=[tb.prop('archway', 'a stone arch stands here', where='to the east')], open_=(),
+                              desc='A stone arch stands here.', rr7_items={'p0': {'kind': 'archway', 'n': 0}})
+        self.assertIn('archway@east', tb.names(entry))
+
+    def test_a_closed_side_with_a_standing_arch_gets_the_kits_gate_as_a_blind_arch(self):
+        house = dict(tk.stone('building', 'dwarven'), roofed=True)
+        rec = tk.closed('h', 'north', kit_a=house, side_kit='dwarven', doorway_prop={'kind': 'archway', 'dropped': False})
+        arch = kf.blind(rec)
+        self.assertEqual(arch['piece'], 'gate')
+        self.assertTrue(arch['file'])
+        self.assertEqual(kf.blind(dict(rec, doorway_prop={'kind': 'archway', 'dropped': True})), {})
+        self.assertEqual(kf.blind(dict(rec, doorway_prop={})), {})
+        self.assertEqual(kf.blind(dict(rec, kind='opening')), {})
+
+    def test_a_blind_arch_stands_in_its_wall_with_wall_across_its_gap(self):
+        sk.use({'edges': [], 'kit_table': tk.KIT_TABLE})
+        self.addCleanup(sk.use, {'edges': []})
+        rooms, edges = tk.house_map()
+        key = 'h:north|'
+        blind = {'piece': 'gate', 'file': 'dungeonkit/gate', 'family': 'worked', 'opening': dict(tk.OPENING)}
+        edges = [dict(e, blind=blind) if e['key'] == key else e for e in edges]
+        _, result = tk.laid(rooms, edges, tk.ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        ps, g = result['pieces'][key], result['geos'][key]
+        doors = [q for q in ps if q.role == 'kit_door']
+        self.assertEqual(len(doors), 1)
+        self.assertAlmostEqual(doors[0].u, g.L / 2.0)
+        course = [q for q in ps if q.role not in fr.OPENING_ROLES]
+        self.assertTrue(fr.walled_both_sides(course, doors[0].u))
+        self.assertTrue([q for q in course if abs(q.u - g.L / 2.0) < 1e-6])
+        self.assertNotIn(key, result['entrances'])
 
     def test_no_hand_layer_stands_an_arch_loose(self):
         arches = set(arch_kinds())

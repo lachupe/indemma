@@ -74,7 +74,7 @@ tests/test_never_a_lone_arch.py (the rule over every arch kind, the hand layers,
 
 ## Cause and what changed (branch fix/1241-no-single-arch-1217)
 
-- 5621's lone arch is a reading archway with no side (`where: end of the hall`): bake/props/decide.py kept a doorway kind with no side, or on a side with no way out, as a loose prop ("no way out there: stands free"), and the client turned it with ArchBearing.face_loose. Now an arch kind is placed only as `kind@side` on a side with a way out; anything else ends `decided:no_wall`. A non-opening arch kind (`along_way` in data/props/rules.json: the grown and root arches) is never placed loose either. ArchBearing (src/runtime/rooms/arch_bearing.gd, its smoke) is deleted.
+- 5621's lone arch is a reading archway with no side (`where: end of the hall`): bake/props/decide.py kept a doorway kind with no side, or on a side with no way out, as a loose prop ("no way out there: stands free"), and the client turned it with ArchBearing.face_loose. Now an arch kind is placed only as `kind@side` (Round 4: on a side with no way out it is a blind arch); one with no side ends `decided:no_wall`. A non-opening arch kind (`along_way` in data/props/rules.json: the grown and root arches) is never placed loose either. ArchBearing (src/runtime/rooms/arch_bearing.gd, its smoke) is deleted.
 - The three hand showcase arches standing loose in data/overlays/layout_hand.json (3200, 96229, 96231; FEAT.67) are removed.
 - The way frame's exemption for a free arch (side_frame.frame_stands(): free_arch(), MAPEDIT.807, an arch between two open city squares or beyond a drop with no course) is removed: a frame stands only where a course of its side stands, the land closes it, or a ford.
 - Contract test tests/test_never_a_lone_arch.py: over every arch kind (registry `opening` builder and rules `along_way`) the bake places none without a side; no hand layer stands one loose; a way frame with no course never stands; the made world's loose arches ratchet (LONE_MOST 90, today's bake; 0 after the next bake, lower it then).
@@ -99,7 +99,21 @@ tests/test_never_a_lone_arch.py (the rule over every arch kind, the hand layers,
 - Drawn census (tests/test_never_a_lone_arch.py, side_pieces.bin): an arch frame piece of a framed entrance, or a kit_door piece, without course on both sides. Today: 14 arch frame pieces, all walled; 2309 kit_door pieces walled, 1 lone: 96683:north|96979:south, a kit:wallkits/dwarven/gate with only kit_post corners on one side (LONE_PIECES_MOST 1, ratchet down only). A fixture test checks the census itself.
 - Fact row prop.arch: the decider, readers room_arches.gd, room_build.gd, side_pieces.gd; guards test_side_frame.py, arches_smoke.gd; drawn_check the census.
 
-## Question
+## Answers 2026-12-18
+
+- Q2, the user, 2026-12-18: "Blind arch in wall (Recommended)". Option text: "Today's kit gate piece set in the wall with its opening filled by wall: an arch shape in the wall, nothing to walk through. One rule for every such side; the house kit's piece replaces it later."
+- Q1, decided by the Stabilize session (project rule: decide from the reading and record why): 5621's "a low arch at its end" goes south, over the way to 5622, in that side's wall. Why: 5622 is the hall's collapsed end, MAPEDIT.1182 puts the archway's ruin south, and an arch over a way out in its wall is allowed.
+
+## Round 4 (2026-12-18, the answers)
+
+- bake/props/decide.py: a reading archway with a side is kept as `kind@side` also on a side with no way out (the blind arch); one with no side still ends decided:no_wall.
+- bake/edges: decide_closed() writes the closed side's doorway_prop (step.py, records.py); doors.doorway_prop() makes no loose arch on an into-space or no-passage side; kit_face.blind() gives a closed side with a standing arch prop the kit's gate piece as `blind` (family_of(), worn_file() shared with doorway()).
+- bake/side_pieces/side_kits.py: the one placer. blind_of() keeps the blind arch when its gap is free of other gaps; modules() lays the gate piece at L/2 with a wall module across its gap and the walls on both sides; way_piece() and door_mesh() share piece_mesh().
+- data/overlays/readings.json: hand adds for 5621 (archway@south, its lamp) and 5622 (archway@south, rubble@south), curated, each with its why.
+- Tests: tests/test_never_a_lone_arch.py (an archway on a blank side keeps its side; kit_face.blind on fixtures; a blind arch lays with course on both sides and wall across its gap); tests/test_props_bake.py drops the old blank-side no_wall case.
+- 96683:north|96979:south: a way's kit door (exits on both sides) with posts on one side, not a reading arch on a blank side; another class, cause not looked into.
+
+## Question (answered above)
 
 1. 5621 Dark Hallway "a low arch at its end" (`where: end of the hall`): the room has a way out on all four sides (north 119746, east 5620, south 5622, west 103161), so there is no blind wall to carry the arch, and the words do not say which way is the hall's end. Which side should carry it? South (toward 5622's collapsed end) is the guess, but it is a look choice. Today: decided:no_wall, no arch.
 2. A reading archway on a side with no way out (5622 south, MAPEDIT.1182: "the archway in this room is supposed to stand south and be collapsed by the debris"): a wall piece carrying the arch on a side with no way means the gate piece's opening leads nowhere. Should it stand as the kit gate with its gap filled (a blocked or blind arch), as a broken gate piece under the debris, or wait for the house kit's arch-in-wall piece (FEAT.633, then FEAT.652)? No existing kit has a blind or collapsed gate piece, and the side stage has no placer for a gate piece on a side with no way; that placer is the part that waits on this answer.
@@ -112,8 +126,8 @@ tests/test_never_a_lone_arch.py (the rule over every arch kind, the hand layers,
 ## Handoff / resume
 
 Updated: 2026-12-18 CET
-Commit: fix/1241-no-single-arch-1217 (see the branch tip), WIP
-Implemented: round 1 (props bake no_wall, way frame, contract test, fact row), round 2 and round 3 above (one bake decider for the client arch, the drawn census).
-Validation: tests/test_never_a_lone_arch.py, test_side_frame, test_leaf_seat, test_mouth_frames, test_props_bake, test_fact_owners; tests/arches_smoke.gd headless.
-Next action: the answers to the Question (5621's side; the blind or collapsed arch on a side with no way, 5622), then the side-stage placer for a kit gate piece on that side (or FEAT.633's arch-in-wall piece); the bake (NEEDS BAKE: side_pieces.bin's header `arches` is new, until then RoomArches stands no client arch), then LONE_MOST to 0, LONE_PIECES_MOST to 0 once 96683 north is fixed, and the pictures of 5621 and 5622.
-Blockers / unverified: no bake, no pictures; how many client arches and way frames the both-sides rule drops is known only after the bake; 96683:north|96979:south (a dwarven gate with posts only on one side) is the one lone kit door, cause not looked into.
+Commit: fix/1241-no-single-arch-1217 (see the branch tip), complete apart from the bake proof
+Implemented: rounds 1-4 above (props bake, way frame, one client arch decider, drawn census, the blind arch placer and 5621/5622 hand data).
+Validation: tests/test_never_a_lone_arch.py, test_props_bake, test_side_frame, test_side_kits, test_edges_doorways, test_edges_kits, test_leaf_seat, test_mouth_frames, test_fact_owners, the readings tests; tests/arches_smoke.gd headless.
+Next action: the bake (NEEDS BAKE: props, edges, side pieces; side_pieces.bin's header `arches` is new, until then RoomArches stands no client arch); then LONE_MOST to 0, pictures of 5621 (arch over its south way) and 5622 (blind arch in its south wall).
+Blockers / unverified: no bake, no pictures; the counts of blind arches and of client arches and way frames the both-sides rule drops are known only after the bake; LONE_PIECES_MOST stays 1 until 96683:north|96979:south is fixed (a new ticket).
