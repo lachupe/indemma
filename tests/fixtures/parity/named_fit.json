@@ -1,0 +1,55 @@
+{
+ "_comment": "FIX.935 (ADR 0425): SmialModel.named_fit() and bake/planes/building_size.py named_fit() give these scales (tests/test_named_fit_parity.py, tests/named_house_lid_smoke.gd).",
+ "rows": [
+  {
+   "across": 8.0,
+   "deep": 16.0,
+   "size": [
+    10.0,
+    3.0,
+    15.7
+   ],
+   "scale": 0.8
+  },
+  {
+   "across": 16.0,
+   "deep": 8.0,
+   "size": [
+    10.0,
+    3.0,
+    15.7
+   ],
+   "scale": 0.509554
+  },
+  {
+   "across": 9.0,
+   "deep": 9.0,
+   "size": [
+    4.0,
+    2.0,
+    12.0
+   ],
+   "scale": 0.75
+  },
+  {
+   "across": 20.0,
+   "deep": 20.0,
+   "size": [
+    4.0,
+    8.0,
+    4.0
+   ],
+   "scale": 1.04375
+  },
+  {
+   "across": 17.8,
+   "deep": 9.8,
+   "size": [
+    7.2,
+    5.52,
+    5.64
+   ],
+   "scale": 1.512681
+  }
+ ]
+}

@@ -68,6 +68,9 @@ static func house_scale(wanted: float, height: float, door_height: float = 0.0) 
 		scale = minf(scale, FolkSize.door_most(HOBBIT) / door_height)
 	return scale
 
+static func named_fit(across: float, deep: float, size: Vector3) -> float:
+	return house_scale(minf(across / size.x, deep / size.z), size.y)
+
 ## A house model's material drawn in the world's palette (Palette.shade() at HOUSE_SATURATION); one that is no StandardMaterial3D as
 ## it is.
 static func house_material(material: Material) -> Material:

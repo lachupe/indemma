@@ -104,6 +104,12 @@ Evidence: [archived plan and geometry backlog](../history/todo-before-2026-10-12
 [visual acceptance checks](../current/testing-and-tools.md#visual-checks),
 [geometry commands](../current/editor-and-map-edits.md#the-commands).
 
+## Named house models fit inside their box (2026-12-17)
+
+[ADR 0425](../adr/0425-a-named-house-model-is-scaled-evenly-to-fit-inside-its-drawn-box.md), decided by the user: a house model named
+by its building's roof is scaled evenly so its longer side fits its rooms' drawn box (the smaller of the two fits), staying in
+proportion and inside its room; no taller than one storey. One rule for every named house, in the game and the bake.
+
 ## Hand-chosen bridge models
 
 [ADR 0332](../adr/0332-a-hand-chosen-bridge-model-is-never-swapped-out-by-a-fix-or-a-verifier.md): a bridge row's `model`

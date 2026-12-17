@@ -51,6 +51,17 @@ class Footprint(unittest.TestCase):
         self.assertAlmostEqual(both[1], max(north[1], east[1]), places=3)
 
 
+    def test_a_named_house_model_fits_inside_its_box_at_one_scale(self):
+        for rects, size in (([(0.0, 0.0, 1.0, 0.5)], (10.0, 3.0, 15.7)), ([(0.0, 0.0, 2.0, 1.0)], (4.0, 3.0, 9.0)),
+                            ([(0.0, 0.0, 1.0, 1.0)], (12.0, 2.0, 3.0))):
+            for side in ("north", "east"):
+                (cx, cy), (hx, hy) = house_footprint.footprint(rects, size, (side,))
+                grown = [(v * house_footprint.CELL + (-1 if i < 2 else 1) * building_size.WALL_OUT) for i, v in enumerate(rects[0])]
+                self.assertLessEqual(2 * hx, grown[2] - grown[0] + 1e-6, (rects, size, side))
+                self.assertLessEqual(2 * hy, grown[3] - grown[1] + 1e-6, (rects, size, side))
+                along, deep = (size[0], size[2]) if side == "north" else (size[2], size[0])
+                self.assertAlmostEqual(hx / along, hy / deep, places=6, msg="one scale every way")
+
 class Rooms(unittest.TestCase):
     def test_a_house_is_its_record(self):
         rooms = {str(k): {"rect": (k - 0.5, 3.5, 1.0, 1.0), "cx": float(k), "cy": 4.0, "exits": exits(("east", str(k + 1)))} for k in (1, 2, 3, 4)}

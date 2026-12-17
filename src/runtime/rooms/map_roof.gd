@@ -305,7 +305,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			continue
 		if parts.is_empty():
 			continue
-		var scale: float = SmialModel.house_scale(maxf(wide, long), size.y)
+		var scale: float = SmialModel.house_scale(maxf(wide, long), size.y) if named_model.is_empty() else SmialModel.named_fit(across, deep, size)
 		if named_model.is_empty() and scale < maxf(wide, long) * SmialModel.HOUSE_COVER:
 			continue
 		var turn := Basis(Vector3.UP, atan2(normal.x, normal.z))

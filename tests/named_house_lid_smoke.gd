@@ -5,6 +5,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	_named_house_keeps_its_proportions()
+	_named_house_fits_inside_its_box()
 	end_test(0)
 
 func _layout() -> MapLayout:
@@ -32,3 +33,15 @@ func _named_house_keeps_its_proportions() -> void:
 		"a named house model carries no non-uniform scale from its lid: %s" % house_scale)
 	check(house.basis.is_equal_approx(Basis.IDENTITY),
 		"a named house model seats on the drawn box itself, so its lid is not stretched: %s" % house.basis)
+
+func _named_house_fits_inside_its_box() -> void:
+	var rows: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/parity/named_fit.json")) as Dictionary)["rows"]
+	check(not rows.is_empty(), "the named fit's parity rows are read")
+	for row: Dictionary in rows:
+		var across: float = float(row["across"])
+		var deep: float = float(row["deep"])
+		var size := Vector3(float(row["size"][0]), float(row["size"][1]), float(row["size"][2]))
+		var scale: float = SmialModel.named_fit(across, deep, size)
+		check(absf(scale - float(row["scale"])) < 0.00001, "the game fits a named house model as the bake does: %s for %s" % [scale, row])
+		check(size.x * scale <= across + 0.0001 and size.z * scale <= deep + 0.0001,
+			"a named house model at one scale stands inside its drawn box %s x %s: %s" % [across, deep, size * scale])

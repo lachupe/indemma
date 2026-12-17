@@ -86,7 +86,20 @@ Roof_17700 and Roof_14432 now uniform (1.64, 1.83). tests/lid_height_map_smoke.g
 Still walled: 1880 N (Roof_17700: the unsquashed Hobbit_Stone_Cottage, scaled by max(wide, long) to cover the drawn box, is
 15.7 m deep on a box about 8 m deep; its front stands 0.41 m on 1880's side of the window); 2219 N (cause 3); 2224 S, now stopped
 by a mesh of room 2223's view behind where the model stood (cause 5).
-Next action: decide how a named model fits a box that is not square (inside it with min(wide, long), leaving ground uncovered, or
-its front seated on the box's front), then causes 3-5.
+Question to the user 2026-12-17: "at room 1880 a hobbit stone cottage model is 15.7 m deep but its room's box is only about 8 m
+deep, so after un-squashing it, the cottage's front pokes 0.4 m past the doorway into the room outside. How should such an oversized
+house model fit its box?" Answer (the user): "Scale to fit box (Recommended)" -- "Scale the model evenly so its longer side fits the
+box (min of width/depth): the cottage gets smaller but stays in proportion and inside its room. One rule for every named house."
+ADR 0425. Implemented: SmialModel.named_fit() decides a named house model's one scale (min of across and deep over the model's size,
+no taller than HOUSE_TALLEST); build_turf_model() uses it, and the bake reads its mirror bake/planes/building_size.named_fit()
+(side_small.drawn_footprint, house_footprint.footprint), parity tests/test_named_fit_parity.py; facts row house.model_fit; rule
+test: a named house model stays inside its drawn box at one uniform scale (tests/named_house_lid_smoke.gd, tests/test_house_pads.py).
+Pool smials keep the cover fit. Review fix: the dead named-model clause in tests/lid_height_map_smoke.gd is dropped.
+NEEDS BAKE: the house pads and side boxes the bake draws follow the new fit.
+Validation: model_door_check.gd --seat-only (no bake): walled 3 of 39; 1880 N passes. Newly walled: 14428 N, face a stopped by
+Roof_14432's own Large_Tent (under the space between-the-gates): the box is the drawn room grown by Smial.WALL_OUT (0.9 m), so the
+smaller tent, centred in it, stands its front 0.9 m past 14428's window and its niche (cause 1) now lies in front of the window;
+its leaf (0.89 m wide) is 0.47 m west of the way's middle. Still walled: 2219 N (cause 3), 2224 S (cause 5).
+Next action: decide whether a named model's box is the drawn room or the room grown by WALL_OUT (14428 N), then causes 3-5.
 Blockers / unverified: the full 330; pool smial models (no name) under a stretched lid; pictures of the tents and 1880 N from
 outside, of 2217/2219 from both sides.

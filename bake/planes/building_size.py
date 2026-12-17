@@ -15,6 +15,7 @@ Owner of facts.json building.size; building_fronts.fit_models() and entrance_fro
 from __future__ import annotations
 
 import json
+import math
 import os
 
 import numpy as np
@@ -99,6 +100,13 @@ def near_of(facts, folk_word, plot, measured=None):
 
 WALL_OUT = 0.9
 HOUSE_TALLEST = folk.size_of("")["one_storey"]
+
+
+def named_fit(across, deep, size):
+    """The one scale a named house model of `size` (x, y, z) stands at over a drawn box `across` by `deep` (its front's way): alike every
+    way, inside the box, no taller than HOUSE_TALLEST (ADR 0425; SmialModel.named_fit())."""
+    sx, sy, sz = size
+    return min(across / sx, deep / sz, HOUSE_TALLEST / sy if sy > 0 else math.inf)
 BOUNDS = {}
 READ = None
 
