@@ -10,6 +10,8 @@
 namespace godot {
 namespace {
 
+constexpr int64_t MOST_LAYERS = 12;
+
 struct Delta16 {
 	const uint8_t *low;
 	const uint8_t *high;
@@ -41,7 +43,7 @@ double signed_normal(uint8_t v) {
 
 Array NativeBands::tile_arrays(const PackedByteArray &raw, int64_t at, int64_t points, int64_t indices,
 		int64_t layers, Vector3i base, int64_t flags, Vector2i uv, Vector2i uv2) const {
-	if (at < 0 || at > raw.size() || points < 1 || points > 65535 || layers < 0 || layers > 8 ||
+	if (at < 0 || at > raw.size() || points < 1 || points > 65535 || layers < 0 || layers > MOST_LAYERS ||
 			indices < 0 || indices % 3 != 0 || indices > (raw.size() - at) / 2)
 		return {};
 	const int64_t bytes = points * (11 + layers + ((flags & 1) ? 4 : 0) + ((flags & 2) ? 4 : 0));
@@ -60,20 +62,20 @@ Array NativeBands::tile_arrays(const PackedByteArray &raw, int64_t at, int64_t p
 	Delta16 x(data, points), y(data + 2 * points, points), z(data + 4 * points, points);
 	PackedVector3Array positions, normals;
 	PackedColorArray colours;
-	PackedByteArray first, second;
+	const int64_t parts = (layers + 3) / 4;
+	PackedByteArray custom[MOST_LAYERS / 4];
 	positions.resize(points);
 	normals.resize(points);
 	colours.resize(points);
-	if (layers > 0)
-		first.resize(4 * points);
-	if (layers > 4)
-		second.resize(4 * points);
+	uint8_t *packed[MOST_LAYERS / 4] = {};
+	for (int64_t part = 0; part < parts; ++part) {
+		custom[part].resize(4 * points);
+		packed[part] = custom[part].ptrw();
+	}
 	Vector3 *vertices = positions.ptrw();
 	Vector3 *directions = normals.ptrw();
 	Color *tints = colours.ptrw();
-	uint8_t *lower = layers > 0 ? first.ptrw() : nullptr;
-	uint8_t *upper = layers > 4 ? second.ptrw() : nullptr;
-	uint8_t a = 0, b = 0, red = 0, green = 0, blue = 0, channels[8] = {};
+	uint8_t a = 0, b = 0, red = 0, green = 0, blue = 0, channels[MOST_LAYERS] = {};
 	for (int64_t k = 0; k < points; ++k) {
 		vertices[k] = Vector3((double(base.x) + x.next()) / 64.0, (double(base.y) + y.next()) / 64.0,
 				(double(base.z) + z.next()) / 64.0);
@@ -91,24 +93,18 @@ Array NativeBands::tile_arrays(const PackedByteArray &raw, int64_t at, int64_t p
 		green += data[9 * points + k];
 		blue += data[10 * points + k];
 		tints[k] = Color(red / 128.0f, green / 128.0f, blue / 128.0f);
-		for (int c = 0; c < layers; ++c)
+		for (int c = 0; c < layers; ++c) {
 			channels[c] += data[(11 + c) * points + k];
-		if (lower)
-			for (int c = 0; c < 4; ++c)
-				lower[4 * k + c] = channels[c];
-		if (upper)
-			for (int c = 0; c < 4; ++c)
-				upper[4 * k + c] = channels[4 + c];
+			packed[c / 4][4 * k + c % 4] = channels[c];
+		}
 	}
 	Array arrays;
 	arrays.resize(Mesh::ARRAY_MAX);
 	arrays[Mesh::ARRAY_VERTEX] = positions;
 	arrays[Mesh::ARRAY_NORMAL] = normals;
 	arrays[Mesh::ARRAY_COLOR] = colours;
-	if (lower)
-		arrays[Mesh::ARRAY_CUSTOM0] = first;
-	if (upper)
-		arrays[Mesh::ARRAY_CUSTOM1] = second;
+	for (int64_t part = 0; part < parts; ++part)
+		arrays[Mesh::ARRAY_CUSTOM0 + part] = custom[part];
 	const uint8_t *texture = data + (11 + layers) * points;
 	if (flags & 1) {
 		arrays[Mesh::ARRAY_TEX_UV] = unpack_uv(texture, points, uv, 4096.0);

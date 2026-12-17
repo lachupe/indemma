@@ -147,14 +147,14 @@ func decodes_what_python_packed(folder: String) -> void:
 			index.append_array(t)
 		check(near(arrays[Mesh.ARRAY_INDEX], index, 0.0), "batch %d: triangles" % k)
 		var layer_count: int = (want["layers"][0] as Array).size()
-		var custom0: Variant = arrays[Mesh.ARRAY_CUSTOM0]
-		var custom1: Variant = arrays[Mesh.ARRAY_CUSTOM1]
 		var layers_same: bool = true
+		for part: int in range(3):
+			layers_same = layers_same and (arrays[Mesh.ARRAY_CUSTOM0 + part] != null) == (layer_count > part * 4)
 		for p: int in range((want["layers"] as Array).size()):
 			for c: int in range(layer_count):
-				var byte: int = custom0[p * 4 + c] if c < 4 else (custom1 as PackedByteArray)[p * 4 + c - 4]
+				var byte: int = (arrays[Mesh.ARRAY_CUSTOM0 + (c >> 2)] as PackedByteArray)[p * 4 + (c & 3)]
 				layers_same = layers_same and byte == int(want["layers"][p][c])
-		check(layers_same and (custom1 != null) == (layer_count > 4), "batch %d: its %d layer bytes in CUSTOM0/CUSTOM1" % [k, layer_count])
+		check(layers_same, "batch %d: its %d layer bytes in CUSTOM0, CUSTOM1 and CUSTOM2, four a channel" % [k, layer_count])
 		for pair: Array in [["uvs", Mesh.ARRAY_TEX_UV], ["uvs2", Mesh.ARRAY_TEX_UV2]]:
 			if want[pair[0]] == null:
 				check(arrays[pair[1]] == null, "batch %d: no %s" % [k, pair[0]])

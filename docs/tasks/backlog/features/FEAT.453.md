@@ -7,7 +7,7 @@ area: "caves"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "feat/453-granite-marble-basalt"
+branch: "feat/453-step4-rocks-1217"
 assignment: {"session": "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f", "machine": "archalpha", "started": "2026-12-16T17:32:09Z"}
 ---
 
@@ -133,6 +133,57 @@ word needs to be joined to what holds the room (ROCK_NEAR, ROCK_MADE with the ho
 the first rock named wins and another rock first or in the name gives none: 113372 Small Tomb, 9454 Limestone Tunnel and 118706's
 "texture of granite" are no rock now, 9417, 115807, 109496 and the Moria gathering halls are. Closed-shell cases with columnar basalt
 added. Left as noted: basalt called smooth (a lava tube, 115691) still gets columns; columnar rooms carry no formations (rubble too).
+
+## Step 4, 2026-12-17 (feat/453-step4-rocks-1217)
+
+The user, 2026-12-17: "Partly done, work left: * FEAT.453: more rock types, cave forms, dressing. ... COntinue work on thise". This step:
+the rest of the rocks and the water-worn and collapsed forms; the dressing (B2, dress_room()) stays for the next step.
+
+Implemented:
+- Rocks: tone.ROCKS maps the rock words to surfaces: granite, marble, basalt as before; limestone, chalk, sandstone; slate and shale (both
+  drawn as slate); obsidian. tone.rock_of_text() reads them all by step 3's rule (the name, else a rock word joined to what holds the room);
+  chalk writing ("written in white chalk"), a colour ("slate-grey", "slate-blue"), a likeness, a thing of the rock (formations, pillars,
+  scraps, shards, "obsidian-lined niches") give none. LAYERS (and CaveShellDraw.CAVE_STONE_LAYERS) hold 16 surfaces now: the shader's
+  four weight vectors are full, so another surface needs another scheme (two layer indices a point already; the weights carry the blend).
+- Pictures: no new download. tools/pack_cave_stone.py FROM_GROUND takes the store's ground pack's layered rock (Rock051) for limestone
+  (pale grey-buff), chalk (near white, softer), sandstone (warm tan) and slate (blue-grey, its beds twice as fine), and its dark rock
+  (Rock035) for obsidian (near black), each picture's light, dark and relief kept over the rock's colour; all in their own colour
+  (STONE_OWN); obsidian drawn glossy (the shader's STONE_SMOOTH). Mountain pack pushed (store e5703d3f, 16 slices). Need a real picture:
+  obsidian (glassy, conchoidal), chalk (soft white without Rock051's beds), slate (split along its cleavage); recorded in
+  assets/mountain/README.md.
+- Crystal as an overlay: tone.crystal_of_text(): crystal, quartz, amethyst or geodes in what holds the room, or the room's name; never a
+  thing of crystal (lamps, a boulder, shards, a fountain), ice crystals or a likeness. Crystal and quartz left the mineral overlay's words
+  (one owner). A sixth overlay byte: the shell's points carry 9 layer bytes (packing.LAYER_BYTES = 3 + len(tone.OVERLAYS); bake/tiles/pack.py
+  TileStore and the native decoder native/band_body/src/tile_arrays.cpp: MOST_LAYERS 12, CUSTOM2 in the game; tests/tile_sample.py packs 9
+  bytes so tile_store_smoke holds script and native to the same arrays); the shader lays pale facets with their own tilt, glossy, in patches and hollows.
+- Forms: tone.wear_of_text() and Room.wear: "collapsed" where the name says so (collapsed, cave-in, crumbling, rubble, rockfall) or the
+  words have what holds the room fall in; "water-worn" where the name says so (eroded, underground stream or river) or the words have
+  water shape it ("worn smooth by eons of water erosion", "formed by an underground river"); worn by feet, a fall held off ("preventing
+  it from collapsing", "a cave-in does not seem likely"), a thing formed by water (stalactites) or a lava flow are neither. Room.form:
+  tree, burrow, then collapsed (natural or rough), water-worn (natural), columnar, else the finish. field.FINISHES "water-worn": a
+  wandering smooth tube (fine 0.15), round corners, a low smooth vault, its walls cut back in grooves at the water's lines
+  (Finish.notch, mesh.water_lines()); "collapsed": jagged, uneven, its roof broken up into fallen-out slabs (Finish.slab, mesh.slabs():
+  flat blocks with edges between, never lower than the plain roof, whole at the walls) and its floor strewn with what fell (formations:
+  Kind.fallen, rubble and broken stalagmites, no growing dripstone). Both take round ways (ROUND_FORMS).
+- Registry: fact row shell.surface (owner tone.surface_of; drawn_check the packed tile's layer bytes).
+
+Census over the shell's 3,877 rooms (owners(), the map's words; scratch script, numbers only): rock words limestone 47, sandstone 10,
+shale 11, slate 3, chalk 2, obsidian 8 (granite 90, basalt 35, marble 10); surfaces drawn limestone 46, sandstone 10, slate 14, chalk 2,
+obsidian 8 (earth, mud, ice or a tree win over the rest). Wear: collapsed 116 natural, 53 rough, 19 finished (kept finished); water-worn
+101 natural, 9 rough and 1 finished (kept their finish). Forms after the order: collapsed 158, water-worn 97, columnar 30, burrow 272.
+Crystal overlay 35 rooms (Crystalline Cavern 17277, Crystal Cave 118609, Azure Cave 37221, the Vault of Athoin 5130 ...).
+
+Validation: tests/test_cave_shell.py: the rocks by the rooms' own sentences (by id) and their layers point by point; crystal by its
+words and its byte; wear by the rooms' sentences and the form's order; a collapsed roof's slabs (never lower, whole at the walls, edged)
+and its fallen pieces; the water lines; the packed tile's ninth byte; tests/tile_store_smoke.gd the CUSTOM2 channel, script and native alike; shader_compile_smoke.
+tools/quick_gate.sh --landing on the tip.
+NEEDS BAKE: the cave shell stage (cave_shell.bin: new surfaces, forms, the ninth layer byte; an old file still reads, without crystal)
+and the store pull of the mountain pack before it (the game warns and draws flat caves when its arrays hold fewer slices than the file
+names). Pictures after the package's bake: a limestone cavern (Road to Tharbad 121909 Huge Limestone Cavern, 116772 Central Dome), the
+Shale Caverns 119963-119972, obsidian 13414/115687, a crystal cave 37560 or 118609, a collapsed cavern 18558 or 60216, a water-worn
+tunnel 18785 or 116041.
+Remains: B2, the dressing (dress_room(): roots, webs, fungus, moss, ore, slime, formations, rubble as props by the words); step 7b (tree
+nests, not now); real pictures for obsidian, chalk and slate.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

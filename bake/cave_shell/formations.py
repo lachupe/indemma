@@ -34,25 +34,29 @@ APRON_CORE, APRON_REACH, APRON_RISE, APRON_MOST = 0.7, 2.2, 0.42, 0.5   # a piec
 
 @dataclass(frozen=True)
 class Kind:
+    """A piece that grows or lies in a cave: where it stands (floor, ceiling, column, wall), its radius, its height or how far it hangs, the
+    units it keeps off the walked part, its scale range (least, most), its weights in a passage, a chamber and a high hall, its weight in a
+    damp room (`wet`) and in a collapsed one (`fallen`: what fell, not what grew)."""
     name: str
-    place: str       # floor, ceiling, column, wall
+    place: str
     radius: float
-    size: float      # height, or how far it hangs
-    aisle: float     # units it keeps off the walked part
-    least: tuple     # scale range
+    size: float
+    aisle: float
+    least: tuple
     most: float
-    weights: tuple   # in a passage, a chamber, a high hall
-    wet: float = 1.0 # weight in a damp room
+    weights: tuple
+    wet: float = 1.0
+    fallen: float = 0.0
 
 
 KINDS = [
     Kind("stalagmite_tall", "floor", 0.6, 3.0, 0.7, (0.55, 1.0), 1.0, (0.3, 1.2, 1.6)),
     Kind("stalagmite_stout", "floor", 1.0, 2.0, 0.7, (0.6, 1.0), 1.0, (0.1, 1.0, 1.2)),
     Kind("stalagmite_cluster", "floor", 1.4, 2.0, 0.7, (0.6, 1.0), 1.0, (0.1, 0.9, 1.1)),
-    Kind("stalagmite_broken", "floor", 1.1, 1.7, 0.7, (0.6, 1.0), 1.0, (0.1, 0.5, 0.6)),
+    Kind("stalagmite_broken", "floor", 1.1, 1.7, 0.7, (0.6, 1.0), 1.0, (0.1, 0.5, 0.6), fallen=0.4),
     Kind("stalagmite_nubs", "floor", 1.2, 0.35, 0.15, (0.6, 1.1), 1.1, (1.2, 1.2, 1.0), 1.3),
     Kind("flowstone_mound", "floor", 1.5, 0.7, 0.2, (0.6, 1.0), 1.0, (0.2, 0.7, 0.8), 2.5),
-    Kind("rubble", "floor", 1.4, 1.5, 0.6, (0.45, 0.85), 1.0, (0.2, 0.4, 0.5), 0.6),
+    Kind("rubble", "floor", 1.4, 1.5, 0.6, (0.45, 0.85), 1.0, (0.2, 0.4, 0.5), 0.6, fallen=3.0),
     Kind("stalactite_slender", "ceiling", 0.35, 1.5, 0.0, (0.6, 1.1), 1.1, (1.5, 1.6, 1.4), 1.3),
     Kind("stalactite_stout", "ceiling", 0.7, 1.4, 0.0, (0.6, 1.0), 1.0, (0.3, 0.8, 1.0)),
     Kind("stalactite_long", "ceiling", 0.4, 2.6, 0.0, (0.6, 1.0), 1.0, (0.0, 0.5, 1.3), 1.3),
@@ -65,6 +69,7 @@ KINDS = [
 STONE = Kind("stones", "floor", 0.8, 0.25, 0.1, (0.6, 1.2), 1.2, (0, 0, 0))
 RIM = Kind("rim_stones", "floor", 0.8, 0.25, 0.0, (0.5, 1.0), 1.0, (0, 0, 0))
 INDEX = {k.name: i for i, k in enumerate(KINDS + [STONE, RIM])}
+GROWING = ("natural", "collapsed")
 RIM_OUT = 0.3
 RIM_COUNT = 6
 MOUTH_SECTOR = 0.9
@@ -139,7 +144,7 @@ def piece(g, r, k, at, scale, rng):
 
 def plan_room(f, r):
     """The pieces of room `r`, the same on every bake."""
-    if r.form != "natural" or r.wet:
+    if r.form not in GROWING or r.wet:
         return []
     g = RoomGrid(f, r)
     rng = np.random.default_rng(zlib.crc32(("formations:" + r.id).encode()))
@@ -152,7 +157,10 @@ def plan_room(f, r):
     count = min(MOST[label] * area, int(free / FREE_PER_PIECE[label] + rng.uniform(0.0, 1.0)))
     if r.named_growth:     # its text speaks of them: they are what the room is
         count = min((MOST[label] + NAMED_MORE) * area, max(count + NAMED_MORE * area, NAMED_LEAST * area))
-    weights = np.array([k.weights[which] * (k.wet if r.tone == "damp" else 1.0) for k in KINDS], float)
+    if r.form == "collapsed":
+        weights = np.array([k.fallen for k in KINDS], float)
+    else:
+        weights = np.array([k.weights[which] * (k.wet if r.tone == "damp" else 1.0) for k in KINDS], float)
     taken, out = [], []
     bearing = np.floor((np.arctan2(g.Y - r.centre[1], g.X - r.centre[0]) + np.pi + rng.uniform(0.0, TAU)) / TAU * SECTORS).astype(int) % SECTORS
     turn = [int(rng.integers(SECTORS))]

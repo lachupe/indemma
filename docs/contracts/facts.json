@@ -7901,6 +7901,32 @@
    "state": "settled"
   },
   {
+   "id": "shell.surface",
+   "sees": "what a cave shell room's hollow is made of and how it is shaped, from its own words (a rule over its name and description, no hand list): its surface (the land's rock, ice, hewn, earth, mud, wood, bark, web, granite, marble, basalt, limestone, chalk, sandstone, slate, obsidian), the overlays over it (wet, moss, organic, mineral, dirt, crystal) and its form (natural, rough, finished, burrow, tree, columnar, water-worn, collapsed); a room with no material words keeps the land's rock, and one hollow blends its rooms' surfaces point by point",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/tone.py:surface_of",
+   "record": "cave_shell.bin: the header's layers and overlays, each point's layer bytes",
+   "readers": [
+    "bake/cave_shell/rooms.py",
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py",
+    "bake/cave_shell/formations.py",
+    "bake/cave_shell/packing.py",
+    "tools/pack_cave_stone.py",
+    "src/runtime/world/cave_shell_draw.gd",
+    "src/runtime/world/shaders/cave_shell_top.gdshader"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py",
+    "tests/tile_store_smoke.gd"
+   ],
+   "drawn_check": "tests/test_cave_shell.py test_a_packed_tile_keeps_its_points_surfaces_and_the_floor_takes_its_own (every layer byte a point is drawn with comes back from the tile) and test_limestone_chalk_sandstone_slate_and_obsidian_are_the_rock_the_hollow_is_made_of (the layer each room's points carry); tests/tile_store_smoke.gd (the game's arrays hold a slice for every surface it knows)",
+   "ticket": "FEAT.453",
+   "state": "open"
+  },
+  {
    "id": "frame.way_out",
    "sees": "where a frame's way out opens: every level way (an exit, not closed, not up or down) of a frame's room across its side into a room the frame does not hold, whose outside cell (a cell deep past the side, the side wide) no room of the frame holds on its storey; that cell is open ground under the sky: the cave shell's mouth opens onto it, the shell's plane gives it up, a frame's land keeps it, and the game's surround lays its ground there in every frame, all-shell ones too (MAPEDIT.1417: A Damp Cave 986's way out ended in a flat rock face; before, the surround laid one tile past the front way only)",
    "stage": "3 bake Python",
