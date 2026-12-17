@@ -199,8 +199,9 @@ def stand_back(rooms, left_out, floors, box, texels, masks, surface, laid, optio
     room on storey 0 that keeps no water (keeps_water()), and round a room the sea stood in the land reaches out into the sea by `radius`
     cells, its outline wandering by `wander` cells (wander()) and soft over `soft`, so that a strip of rooms Arda's sea covered becomes a
     shore, never a row of squares; a room whose rectangle the sea left alone keeps its shore as it is. The sea is the classes' water joined to the box's edge (bake/land/sea.py sea_mask()); a lake or a river is not touched. The
-    rectangles of the rooms that keep their water are never filled: the water stays under a deck, a bridge and a room of water, and a
-    shore meets them on their sides. The land not laid by a room rises toward the room's own level by the same weight. Returns
+    rectangles of the rooms that keep their water are never filled, a place's own (`left_out`) too: the water stays under a deck, a bridge
+    and a room of water, and a shore meets them on their sides (a cave mouth set into a place's room of water keeps the water before
+    its side: bake1217z, 104383:south|104402:north). A room left out never stands the coast back itself. The land not laid by a room rises toward the room's own level by the same weight. Returns
     {"rooms", "texels", "raised"}: the rooms the sea stood in, the texels of the sea taken back and the texels raised."""
     options = dict(STAND_BACK, **(options or {}))
     radius, wobble, soft = options["radius"], options["wander"], options["soft"]
@@ -209,11 +210,11 @@ def stand_back(rooms, left_out, floors, box, texels, masks, surface, laid, optio
     water = masks[2].load()
     held, dry = set(), []
     for room_id, room in rooms.items():
-        if room["z"] != 0 or room_id in left_out:
+        if room["z"] != 0:
             continue
         if keeps_water(room_id, room, floors):
             held.update(rect_texels(rect_of(room), box, texels))
-        else:
+        elif room_id not in left_out:
             dry.append(room)
     reach = radius + wobble + soft
     weight, level = {}, {}
