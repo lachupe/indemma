@@ -87,3 +87,5 @@ Next action: the rest of the per-key reader only if a measured start still shows
 ## Current work 2026-12-15
 
 The first layout change merged in `08b2228942`. Measure layout memory after the heap work in PERF.2 before deciding which remaining tables to read by key.
+
+2026-12-17 audit: still open; only the story table left the layout (slice 1, merged 08b2228942); frames, places, doors etc. are still decoded whole in BakedLayout.fill(), so the acceptance is not met.
