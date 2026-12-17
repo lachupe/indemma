@@ -669,12 +669,9 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 			var fit: Vector2 = layer["fit"]
 			var across: float = float(one["w"]) * fit.x
 			var high: float = float(one["h"]) * fit.y
-			var deep: float = float(THIN.get(mesh_name, 0.0)) * fit.x
 			if not low_tone(drawn).is_empty():
 				high = minf(across, high)
-			elif DEEPER.has(mesh_name):
-				deep = across * float(DEEPER[mesh_name])
-			basis = Basis(Vector3.UP, float(one["yaw"])) * Basis.from_scale(Vector3(across, high, deep if deep > 0.0 else across))
+			basis = Basis(Vector3.UP, float(one["yaw"])) * Basis.from_scale(Vector3(across, high, deep_of(mesh_name, drawn, across, fit.x)))
 			if bool(file["modelled"]):
 				local.y -= float(layer["foot"]) * high
 			elif mesh_name in UNDERGROWTH:
@@ -963,9 +960,17 @@ func canopy_material(shape: Mesh) -> Material:
 	return shape.get_meta(&"side_canopy_material")
 
 func mesh_of(mesh_name: String) -> Mesh:
-	return ModelMeshes.keep(_meshes, mesh_name, _make_mesh.bind(mesh_name))
+	return ModelMeshes.keep(_meshes, mesh_name, piece_mesh.bind(mesh_name))
 
-func _make_mesh(key: String) -> Mesh:
+func course_piece(mesh_name: String, wide: float) -> Dictionary:
+	var mesh: Mesh = mesh_of(mesh_name)
+	if mesh == null:
+		return {}
+	var base: String = base_of(mesh_name)
+	var fit: Vector2 = fit_of(base, mesh)
+	return {"mesh": mesh, "depth": mesh.get_aabb().size.z * deep_of(base, mesh_name, wide * fit.x, fit.x), "modelled": modelled(base)}
+
+static func piece_mesh(key: String) -> Mesh:
 	var mesh_name: String = key.trim_suffix(CLOSING)
 	var made: Mesh = null
 	if mesh_name == BankMesh.MESH:
@@ -1012,6 +1017,12 @@ static func models_of(mesh_name: String) -> Array:
 		if pair.get_slice("=", 0) == mesh_name:
 			return [pair.get_slice("=", 1)]
 	return MODEL_OF.get(mesh_name, [])
+
+static func deep_of(mesh_name: String, drawn: String, across: float, fit_x: float) -> float:
+	var deep: float = float(THIN.get(mesh_name, 0.0)) * fit_x
+	if low_tone(drawn).is_empty() and DEEPER.has(mesh_name):
+		deep = across * float(DEEPER[mesh_name])
+	return deep if deep > 0.0 else across
 
 static func low_tone(drawn: String) -> Array:
 	var looks: Dictionary = LOW_LOOK.get(base_of(drawn), {})
