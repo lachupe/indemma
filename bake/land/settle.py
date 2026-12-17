@@ -330,6 +330,13 @@ def deck_banks(st, surface):
                 yield deck, bank
 
 
+def deck_end_gap(deck_floor, bank_floor, step=STEP_MAX, slack=1e-6):
+    """bridge.deck_end's measure, the one deck_ends() holds and the verify reads back with: the bank's floor less the deck's when the two
+    stand more than `step` (plus `slack`, the reader's rounding) apart, else None."""
+    gap = bank_floor - deck_floor
+    return gap if abs(gap) > step + slack else None
+
+
 def deck_ends(st, surface, step=STEP_MAX):
     """FIX.798 step 5: a bridge deck's ends join the solve, one rule for every bridge (no per-bridge statement). Each end of a deck (a room of
     `st.bridges` or `st.decks`, not a vessel afloat) stands within `step` (bake.json heights.step_max, the walkable step) of the room it leads
@@ -341,9 +348,9 @@ def deck_ends(st, surface, step=STEP_MAX):
     asks = collections.defaultdict(list)
     unmet = []
     for deck, bank in deck_banks(st, surface):
-        gap = surface[bank] - surface[deck]
         if st.deathtrap(bank) or st.built_or_dug(bank):
-            if abs(gap) > step + 1e-6:
+            gap = deck_end_gap(surface[deck], surface[bank], step)
+            if gap is not None:
                 unmet.append({"deck": deck, "bank": bank, "gap": round(gap, 3), "why": "deathtrap" if st.deathtrap(bank) else "built"})
             continue
         asks[bank].append((deck, surface[deck]))
@@ -353,7 +360,7 @@ def deck_ends(st, surface, step=STEP_MAX):
         high = min(f for _, f in asks[bank]) + step
         was = surface[bank]
         if low > high + 1e-6:
-            unmet += [{"deck": d, "bank": bank, "gap": round(was - f, 3), "why": "decks apart"} for d, f in asks[bank] if abs(was - f) > step + 1e-6]
+            unmet += [{"deck": d, "bank": bank, "gap": round(was - f, 3), "why": "decks apart"} for d, f in asks[bank] if deck_end_gap(f, was, step) is not None]
             continue
         now = min(max(was, low), high)
         if abs(now - was) > 1e-9:

@@ -247,6 +247,80 @@ class Rules(unittest.TestCase):
         self.assertEqual((tone.surface_of(floor_only), tone.floor_surface_of(floor_only)), ("hewn", "mud"))
         self.assertEqual(tone.surface_of(room(1, 0, 0, stone="ice", ground=("earth", "earth"))), "ice")
 
+    def test_granite_marble_and_basalt_are_the_rock_the_hollow_is_made_of_never_a_thing_in_it(self):
+        """FEAT.453 step 3, the rooms' own sentences (by id): the rock of the walls, floor or tunnel, or the room's name; never an altar,
+        pillars, rubble or a likeness. Its surface stands under earth and ice and over hewn."""
+        cases = {
+            "34286": ("Granite Hallway", "", "granite"),
+            "60188": ("Corridor", "This simple corridor, some four feet long and eight feet high, is carved out of solid granite.", "granite"),
+            "34296": ("Tunnel", "This is a wide and arched tunnel, constructed of white marble with bands of grey granite.", "marble"),
+            "116208": ("Lair", "This lair has only one way out and that is to the west, where the black basalt walls are covered by webs.", "basalt"),
+            "38206": ("Chamber", "The grey granite blocks of the floor and walls are covered with smudges.", "granite"),
+            "1532": ("Shrine", "In the middle of the room a marble altar with a shrine is placed.", ""),
+            "12086": ("Hall", "Supporting the roof here are some large marble pillars which seem remarkably well-kept.", ""),
+            "9262": ("Burrow", "The smooth marble-like walls of the Burrow roughly end here.", ""),
+            "34270": ("Hall", "The blocks that form the walls and floor are made of a dark basalt-like substance.", ""),
+            "60215": ("Passage", "Falling boulders and crumbling granite now block passage to the north and west.", ""),
+            "21370": ("Cave", "Water once used to flow here, between the granite and limestone layers.", ""),
+            "113372": ("Small Tomb", "The sarcophagi are covered with heavy lids. All of them are made from marble, with nearly illegible runes "
+                       "carved into their surfaces.", ""),
+            "9454": ("Limestone Tunnel", "The rock here is basalt, granite, and veins of limestone.", ""),
+            "118706": ("Low Cavern", "The walls, now the texture of granite, slide into the floor making the available space to stand scarce.", ""),
+            "9417": ("A Cave", "Swirls of sulphur lie in veins along the black skin of these granite rocks.", "granite"),
+            "115807": ("Long, Narrow Tunnel", "The walls are narrow, and formed of a jagged, grey basalt stone.", "basalt"),
+            "109496": ("Hollowed-out Core", "The solid, coarse-grained granite has been excavated to create a sort of crossroads deep underground.",
+                       "granite"),
+            "34297": ("Western Gathering Hall", "This is a huge square chamber with smooth, glimmering walls of diamond- patterned basalt and black "
+                      "obsidian.", "basalt"),
+        }
+        for key, (name, desc, want) in cases.items():
+            self.assertEqual(tone.rock_of_text(name, desc), want, key)
+        self.assertEqual(tone.surface_of(room(1, 0, 0, owner="finished", rock="marble")), "marble")
+        self.assertEqual(tone.surface_of(room(1, 0, 0, rock="granite", ground=("earth", "earth"))), "earth")
+        self.assertEqual(tone.surface_of(room(1, 0, 0, stone="ice", rock="basalt")), "ice")
+        self.assertEqual(tone.floor_surface_of(room(1, 0, 0, rock="basalt")), "basalt")
+        self.assertEqual(len(set(tone.LAYERS)), len(tone.LAYERS))
+
+    def test_basalt_left_natural_stands_in_flat_faced_columns(self):
+        """FEAT.453 step 3 (the proposal: "basalt (dark, columnar)"): basalt dug rough or left natural is columnar, cut clean it stays
+        finished; its wall runs in flat hexagonal faces, plumb where a plain cave's wanders."""
+        self.assertEqual(room(1, 0, 0, rock="basalt").form, "columnar")
+        self.assertEqual(room(1, 0, 0, owner="rough", rock="basalt").form, "columnar")
+        self.assertEqual(room(1, 0, 0, owner="finished", rock="basalt").form, "finished")
+        self.assertEqual(room(1, 0, 0, rock="granite").form, "natural")
+        from bake.cave_shell.field import COLUMN_SIZE, column_ribs
+        t = np.linspace(-0.25, 0.25, 9) * COLUMN_SIZE
+        face = column_ribs(np.full(t.shape, COLUMN_SIZE * 0.5), t)
+        self.assertLess(float(np.ptp(face)), 1e-9, "across one face of a column the rib stands at one height")
+        self.assertAlmostEqual(float(column_ribs(np.array([0.0]), np.array([0.0]))[0]), 0.5)
+        self.assertAlmostEqual(float(column_ribs(np.array([COLUMN_SIZE]), np.array([0.0]))[0]), -0.5)
+        import dataclasses
+        from bake.cave_shell import field as F
+        columnar = F.FINISHES["columnar"]
+
+        def wall(r):
+            f = StoreyField(place([r]), 0)
+            cx, cy = r.centre
+            ys = np.arange(cy - 3.5, cy + 3.5, F.STEP)
+            xs = np.arange(cx, cx + 10.0, F.STEP)
+            X, Y = np.meshgrid(xs, ys)
+            d = f(X, Y)
+            k = np.argmax(d > 0, axis=1)
+            rows = np.arange(len(ys))
+            a, b = d[rows, k - 1], d[rows, k]
+            return xs[k - 1] - F.STEP * a / (b - a)
+
+        for x, y in ((10, 10), (3, 7), (20, 4), (-5, 12)):
+            r = room(1, x, y, rock="basalt")
+            ribbed = wall(r)
+            try:
+                F.FINISHES["columnar"] = dataclasses.replace(columnar, column=0.0)
+                smooth = wall(r)
+            finally:
+                F.FINISHES["columnar"] = columnar
+            self.assertGreater(float(np.std(ribbed - smooth)), 0.1,
+                               "the columns move the wall where the mesh samples it (field.STEP), not under it: %s" % ((x, y),))
+
     def test_a_troll_hold_is_dug_for_trolls_three_metres_tall(self):
         """FEAT.453 B (the user: "warrens has to host huge almost 3m big trolls"): a troll hold by its area's or its own name stands taller and
         wider, its ways broader; a plain cave keeps its size."""

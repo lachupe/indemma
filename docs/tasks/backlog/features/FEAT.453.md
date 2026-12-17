@@ -6,6 +6,9 @@ priority: "P0"
 area: "caves"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/453-granite-marble-basalt"
+assignment: {"session": "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f", "machine": "archalpha", "started": "2026-12-16T17:32:09Z"}
 ---
 
 # FEAT.453 — Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, granite, marble, basalt and the rest
@@ -108,6 +111,28 @@ FEAT.p-exact-hand-items); then step 3 (granite, marble, basalt, columnar).
 Follow-up for the user (a MAPEDIT question, not now; the Coordinator, 2026-12-01): 6858 Lair of the Earth Trolls fills its whole 16 m cell
 round its way already; more floor for the trolls' hall needs a map edit (a bigger cell or a joined room).
 Blockers / unverified: no picture yet (after the package's bake: 6858/6860 with Trix in frame, an ABR ice run, a Moria hewn hall).
+
+## Step 3, 2026-12-16 (feat/453-granite-marble-basalt)
+
+Implemented: granite, marble and basalt as cave surfaces from the rooms' words (tone.rock_of_text(): the room's name, or the first such
+word in a sentence naming what holds the room; an altar, pillars, rubble, a throne or a likeness is no rock of the hollow); over the map's
+cave rooms 75 granite, 41 basalt (31 Dol Guldur), 35 marble (22 Moria). Order of a surface: tree, ice, earth or mud, then the rock,
+then hewn. Pictures (keep/downloads/cc0-cave-rock-2026-12-16): granite is Granite005A's speckled colour over Rock028's relief (ambientCG's
+granites are flat polished countertops), marble Marble012, basalt Rock035, in their own colour (STONE_OWN); the mountain pack now
+holds 11 slices. Basalt left natural or dug rough is the new `columnar` form: little wander, a tall roof, its wall in flat-faced
+hexagonal columns (field.column_ribs()). tools/pack_cave_stone.py reads tone.LAYERS (its own copy deleted) and replaces its outputs
+instead of writing through the store's hard links.
+Validation: tests/test_cave_shell.py (word rule by rooms' own sentences, surface order, columnar form, flat column faces); a Python run
+of the Dol Guldur frames (266 rooms, 757 k triangles, 0 holes, 0 folded edges): 33 basalt rooms, 29 columnar; Moria 21 granite, 2 marble.
+Unverified: pictures after the package's bake (a Dol Guldur basalt lair 116208, a Moria granite hallway 34286-34288, a marble tunnel 34294).
+Next: step 4 (limestone, chalk and sandstone; slate and shale; obsidian; crystal as an overlay). Built floors and walls: FEAT.649.
+Review (fresh Claude reviewer, Codex out of quota; <storage>/reviews/claude/feat-453-granite-marble-basalt.md): LAND, two SHOULDs fixed
+on top. (1) The columns were finer than the 0.5 mesh grid (1.1 apart): now COLUMN_SIZE 1.5 (faces about 1.7 across), rib 0.7, and the
+test measures the columns' share of the wall where the mesh samples it (field.STEP), 0.05-0.07 before, 0.14-0.16 now. (2) The rock
+word needs to be joined to what holds the room (ROCK_NEAR, ROCK_MADE with the hollow named), not a holder anywhere in the sentence;
+the first rock named wins and another rock first or in the name gives none: 113372 Small Tomb, 9454 Limestone Tunnel and 118706's
+"texture of granite" are no rock now, 9417, 115807, 109496 and the Moria gathering halls are. Closed-shell cases with columnar basalt
+added. Left as noted: basalt called smooth (a lava tube, 115691) still gets columns; columnar rooms carry no formations (rubble too).
 
 ## Unstaged 2026-12-02 (FIX.791)
 
