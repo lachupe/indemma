@@ -12525,7 +12525,7 @@
   },
   {
    "id": "wall_art.layout",
-   "sees": "where murals hang on an inside wall and how large: one picture a bay (a wall face split by its openings, posts, pilasters and piers), the picture of the set whose proportion best fits the bay, filling the bay's band or width, never repeated side by side (a bay left plain when every picture it could hold hangs beside it), a large centrepiece on the wall facing the main entrance, nothing over a door, window, way, column or pilaster; the pictures are logical ids from a culture's set in data/props/rules.json kinds.mural.appearances, their proportions read from the picture files, and a bay too small for least_picture stays plain",
+   "sees": "where murals hang on an inside wall and how large: one picture a bay (a wall face split by its openings, posts, pilasters and piers), the picture of the set whose proportion best fits the bay, filling the bay's band or width, among equal fits the one hung least elsewhere so no picture hangs two or more times oftener than a free one that fits as well, never repeated side by side (a bay left plain when every picture it could hold hangs beside it), a large centrepiece on the wall facing the main entrance, nothing over a door, window, way, column or pilaster; the pictures are logical ids from a culture's set in data/props/rules.json kinds.mural.appearances, their proportions read from the picture files, and a bay too small for least_picture stays plain",
    "stage": "shared numbers",
    "owner": "data/props/mural_layout.json",
    "record": "",

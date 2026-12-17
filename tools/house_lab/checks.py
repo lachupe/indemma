@@ -754,6 +754,9 @@ def mural_faults(doc: dict) -> list[str]:
     for m in doc["murals"]:
         hung.setdefault(m["bay"], []).append(m)
     boxes = {k: _bay_box(b) for k, b in bays.items()}
+    used: dict[str, int] = {}
+    for m in doc["murals"]:
+        used[m["picture"]] = used.get(m["picture"], 0) + 1
 
     def fitting(key: str) -> list[str]:
         return [p for p, a in aspects.items() if min(_fit(bays[key], n, a, key in centre_bays)[:2]) >= n["least_picture"] - 1e-6]
@@ -809,6 +812,10 @@ def mural_faults(doc: dict) -> list[str]:
                         if _misfit(b, n, aspects[p], m["bay"] in centre_bays) < mine - 1e-6)
         if better:
             out.append(f"{m['key']}: {picture} hangs where {', '.join(better)} fits the bay's proportion better")
+        rarer = sorted(p for p in set(fitting(m["bay"])) - beside(m["bay"])
+                       if abs(_misfit(b, n, aspects[p], m["bay"] in centre_bays) - mine) <= 1e-6 and used.get(p, 0) < used[picture] - 1)
+        if rarer:
+            out.append(f"{m['key']}: {picture} hangs {used[picture]} times where {', '.join(rarer)} fits as well and hangs fewer")
         if m["centrepiece"] != (m["bay"] in centre_bays):
             out.append(f"{m['key']}: the centrepiece hangs in {m['bay'] if m['centrepiece'] else 'another bay'}, "
                        f"not in {centres.get(b['space'], 'no bay')} facing the entrance")

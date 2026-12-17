@@ -2,6 +2,7 @@
 import json
 import math
 import unittest
+from collections import Counter
 from dataclasses import replace
 
 from tools.house_lab import checks, plan, town, vary
@@ -613,6 +614,36 @@ class Colonnades(unittest.TestCase):
         marked = dict(stripped, vertices=[dict(v, through=True) if v["key"] == bare["key"] else v for v in stripped["vertices"]])
         self.assertTrue(any("marked through" in f for f in checks.vertex_faults(marked)))
 
+    def test_a_through_tee_in_a_hall_with_no_colonnade_is_refused(self):
+        tee = next(v for v in self.doc["vertices"] if v["through"] and v["kind"] == "tee")
+        bare = dict(self.doc, colonnades=[])
+        self.assertTrue(any(f.startswith(f"{tee['key']} (tee) is marked through") for f in checks.vertex_faults(bare)))
+        self.assertFalse(any("marked through" in f for f in checks.vertex_faults(self.doc)))
+
+    def test_a_through_vertex_that_holds_a_post_is_refused(self):
+        tee = next(v for v in self.doc["vertices"] if v["through"] and v["kind"] == "tee")
+        posted = dict(self.doc, vertices=[dict(v, part="pier") if v is tee else v for v in self.doc["vertices"]])
+        self.assertTrue(any(f.startswith(f"{tee['key']} (tee) is marked through") for f in checks.vertex_faults(posted)))
+
+    def test_the_way_is_the_named_width_wide(self):
+        half = checks.WAY_WIDTH / 2
+        self.assertEqual(checks.WAY_WIDTH, 2.0)
+        for gap, on in ((half - 0.05, True), (half + 0.05, False)):
+            box = ([3.0, 0.0, gap], [3.4, 3.0, gap + 0.4])
+            self.assertEqual(checks.on_way(box, ((0.0, 0.0), (8.0, 0.0))), on, gap)
+        (ax, az), (bx, bz) = checks.ways(self.doc)[0]
+        length = math.hypot(bx - ax, bz - az)
+        nx, nz = (bz - az) / length, -(bx - ax) / length
+        for gap, on in ((half - 0.05, True), (half + 0.05, False)):
+            doc = _copy(self.doc)
+            column = next(p for p in doc["placements"] if p["key"] == "post/colonnade/ch-hall/0-near")
+            box = checks._local_box(column)
+            h = (box[1][0] - box[0][0]) / 2
+            s = gap + h * (abs(nx) + abs(nz))
+            column["local"]["origin"][0], column["local"]["origin"][2] = (ax + bx) / 2 + nx * s, (az + bz) / 2 + nz * s
+            found = any(f.startswith("post/colonnade/ch-hall/0-near stands on the way") for f in checks.column_path_faults(doc))
+            self.assertEqual(found, on, gap)
+
     def _with_door(self, door):
         return replace(self.fixture, openings=self.fixture.openings + (door,))
 
@@ -847,6 +878,39 @@ class Murals(unittest.TestCase):
                 forgotten = dict(doc, plain_bays=doc["plain_bays"][1:])
                 self.assertTrue(any("holds no picture" in f for f in checks.mural_faults(forgotten)), key)
         self.assertTrue(left)
+
+    def test_where_fits_tie_the_set_is_spread_evenly_over_the_bays(self):
+        for key, f in self.fixtures.items():
+            for heading in (0, 90):
+                doc = plan.build(f, heading)
+                ids = [p["id"] for p in self.M.picture_set(f.art)["pictures"]]
+                bays = {b["key"]: b for b in self.M.bays(doc)}
+                centres = {m["bay"] for m in doc["murals"] if m["centrepiece"]}
+                for b in bays.values():
+                    fits = {self.M.misfit(b, p["aspect"], b["key"] in centres) for p in self.M.picture_set(f.art)["pictures"]}
+                    self.assertEqual(len(fits), 1, (key, b["key"]))
+                used = Counter(m["picture"] for m in doc["murals"])
+                bound = math.ceil(len(doc["murals"]) / len(ids))
+                self.assertEqual(set(used), set(ids), (key, heading))
+                self.assertLessEqual(max(used.values()), bound, (key, heading, used))
+                self.assertGreaterEqual(min(used.values()), len(doc["murals"]) // len(ids), (key, heading, used))
+
+    def test_a_picture_hung_more_often_than_a_free_one_that_fits_as_well_is_refused(self):
+        doc = _copy(self.docs["colonnade-hall"])
+        used = Counter(m["picture"] for m in doc["murals"])
+        most = max(used, key=lambda p: (used[p], p))
+        bays = {b["key"]: b for b in self.M.bays(doc)}
+        near = self.M.neighbours(doc, list(bays.values()))
+        laid = {m["bay"]: m["picture"] for m in doc["murals"]}
+        m = next(m for m in doc["murals"] if used[m["picture"]] < used[most]
+                 and most not in {laid.get(k) for k in near[m["bay"]]})
+        least = m["picture"]
+        m["picture"] = most
+        self._pieces(doc, m)[1]["source"]["picture"] = most
+        faults = checks.mural_faults(doc)
+        self.assertTrue(any(f"{most} hangs {used[most] + 1} times where" in f and least in f and "fits as well" in f
+                            for f in faults), faults)
+        self.assertFalse(any("side by side" in f for f in faults), faults)
 
     def test_a_bay_recorded_plain_must_be_empty_and_hold_no_picture_it_could_take(self):
         doc = _copy(self.docs["mural-house"])

@@ -319,33 +319,51 @@ def lay(doc: dict) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
     centres = {facing(doc, rows, space) for space in sorted({b["space"] for b in rows})} - {None}
     order = sorted(rows, key=lambda b: (b["key"] not in centres, b["key"]))
     given: dict[str, dict] = {}
-    uses: dict[str, int] = {}
-    plain, pieces, out = [], [], []
-    runs = {r["key"]: r for r in doc["runs"]}
+    fit: dict[str, tuple[bool, dict, list]] = {}
     for bay in order:
         centre = bay["key"] in centres
         sizes = {p["id"]: size_in(bay, p["aspect"], centre) for p in pictures}
-        readable = [p for p in pictures if min(sizes[p["id"]][:2]) >= n["least_picture"] - TOL]
-        if not readable:
+        readable = [(i, p) for i, p in enumerate(pictures) if min(sizes[p["id"]][:2]) >= n["least_picture"] - TOL]
+        if readable:
+            fit[bay["key"]] = (centre, sizes, [(misfit(bay, p["aspect"], centre), i, p) for i, p in readable])
+    changed = True
+    while changed:
+        changed = False
+        for bay in order:
+            if bay["key"] not in fit:
+                continue
+            taken = {given[k]["id"] for k in near[bay["key"]] if k in given}
+            held = given.get(bay["key"])
+            others: dict[str, int] = {}
+            for k, p in given.items():
+                if k != bay["key"]:
+                    others[p["id"]] = 1 + others.get(p["id"], 0)
+            free = [(m, others.get(p["id"], 0), i, p) for m, i, p in fit[bay["key"]][2] if p["id"] not in taken]
+            if not free:
+                continue
+            best = min(free, key=lambda f: f[:3])[3]
+            if held is not best:
+                given[bay["key"]] = best
+                changed = True
+    plain, pieces, out = [], [], []
+    runs = {r["key"]: r for r in doc["runs"]}
+    for bay in order:
+        if bay["key"] not in fit:
             continue
-        taken = {given[k]["id"] for k in near[bay["key"]] if k in given}
-        free = [(misfit(bay, p["aspect"], centre), uses.get(p["id"], 0), i, p)
-                for i, p in enumerate(readable) if p["id"] not in taken]
-        if not free:
+        centre, sizes, _ = fit[bay["key"]]
+        pic = given.get(bay["key"])
+        if pic is None:
             plain.append({"bay": bay["key"], "space": bay["space"], "run": bay["run"], "t": bay["t"],
                           "beside": sorted(k for k in near[bay["key"]] if k in given),
                           "reason": f"every picture of {doc['art']} it can hold hangs beside it already"})
             continue
-        pic = min(free, key=lambda f: f[:3])[3]
-        given[bay["key"]] = pic
-        uses[pic["id"]] = uses.get(pic["id"], 0) + 1
         w, h, t, y = sizes[pic["id"]]
         run = runs[bay["run"]]
         side, face = bay["side"], bay["face"]
         fd, pd, border = n["frame_depth"], n["panel_depth"], n["frame_border"]
         key = f"mural/{bay['key']}"
         source = {"bay": bay["key"], "run": bay["run"], "rooms": bay["rooms"], "picture": pic["id"], "set": doc["art"],
-                  "centrepiece": centre, "rule": "one picture a bay, the one whose proportion best fits the bay, filling its band"}
+                  "centrepiece": centre, "rule": "one picture a bay, the one whose proportion best fits the bay, then the one hung least, filling its band"}
         for name, part, z_near, z_far, sw, sh, material in (
                 ("frame", "mural_frame", 0.0, fd, w + 2 * border, h + 2 * border, chosen["frame"]),
                 ("panel", "mural_panel", fd, fd + pd, w, h, P.material("mural_panel"))):
