@@ -158,7 +158,117 @@ func run() -> void:
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
 	await reads_beside_a_busy_pool()
+	await reader_reopened_for_a_session()
+	late_reads_watched()
+	await rig_pool_reads_through_kit_load()
 	end_test(1 if failed else 0)
+
+func uncached(prefix: String) -> String:
+	for path: String in ModelPreload.model_files():
+		if path.begins_with(prefix) and not ResourceLoader.has_cached(path) and not ResourceLoader.has_cached(ModelTextures.resolve(path)):
+			return path
+	return ""
+
+func reader_reopened_for_a_session() -> void:
+	var path: String = uncached("res://assets/")
+	if path.is_empty():
+		skip("every model file is in memory already")
+		return
+	var was: KitLoad.Reader = KitLoad.reader
+	var reader := KitLoad.Reader.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	KitLoad.close()
+	var failed_before: float = KitLoad.counts()["failed"]
+	check(not KitLoad.ask(path), "a closed reader takes no ask")
+	check_eq(KitLoad.counts()["failed"] - failed_before, 1.0, "the refused ask is counted as a failure")
+	KitLoad.open()
+	check(not KitLoad.failed(path), "a new session forgets the last session's failures")
+	check(KitLoad.ask(path), "a new session's open() lets the reader read again (re-review N3)")
+	check(await await_frames_until(func() -> bool:
+		KitLoad.poll()
+		return KitLoad.has(path), FRAMES_MOST_S), "the file asked in the new session arrives (%s)" % path)
+	check(not KitLoad.failed(path), "and is no failure")
+	KitLoad.close()
+	check(await await_frames_until(func() -> bool: return not KitLoad.reading(), FRAMES_MOST_S), "the reader ends")
+	check(reader.join(), "the idle reader is joined")
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
+
+func late_reads_watched() -> void:
+	var path: String = uncached("res://assets/")
+	if path.is_empty():
+		skip("every model file is in memory already")
+		return
+	KitLoad.close()
+	KitLoad.open()
+	var monitor := StartupMonitor.new()
+	monitor.log_path = ""
+	monitor.start_run("")
+	var before: float = KitLoad.counts()["after_ready"]
+	KitLoad.models_ready(PackedStringArray([path]), monitor.note_late_read)
+	KitLoad.watch_reads()
+	check_eq(KitLoad.counts()["after_ready"], before, "nothing read after the step: nothing counted")
+	var got: Resource = ResourceLoader.load(path)
+	KitLoad.watch_reads()
+	check(got != null, "the file is read past KitLoad (%s)" % path)
+	check_eq(KitLoad.counts()["after_ready"], before + 1.0, "a model file read by anyone after the step is counted")
+	check_eq(monitor.models_late(), 1, "and goes to the startup monitor's line")
+	KitLoad.watch_reads()
+	check_eq(KitLoad.counts()["after_ready"], before + 1.0, "a file read after the step is counted once")
+	got = null
+	KitLoad.close()
+
+func rig_pool_reads_through_kit_load() -> void:
+	var body: String = uncached("res://assets/creatures/")
+	if body.is_empty():
+		skip("every body is in memory already")
+		return
+	var was: KitLoad.Reader = KitLoad.reader
+	var reader := KitLoad.Reader.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	KitLoad.open()
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var pool := RigPool.new()
+	pool.holder = holder
+	pool.spread = true
+	check(pool.first_use(body), "a body not in memory is a first use (%s)" % body)
+	pool.want(body)
+	pool.step(false)
+	check(KitLoad.requested(body), "the pool asks KitLoad's reader for the body (FIX.1198)")
+	var frame: int = Engine.get_process_frames()
+	pool.close()
+	check_eq(Engine.get_process_frames(), frame, "the pool closes without a main-loop turn while its body is read")
+	var missing := RigPool.new()
+	missing.holder = holder
+	missing.spread = true
+	missing.want(MISSING)
+	missing.step(false)
+	check(not missing.busy(), "a body file that does not exist is given up at once, no hang")
+	check(not missing.first_use(MISSING), "and its figures are built without the pool")
+	missing.close()
+	KitLoad.close()
+	check(await await_frames_until(func() -> bool: return not KitLoad.reading(), FRAMES_MOST_S), "the reader ends")
+	check(reader.join(), "the idle reader is joined")
+	var held := HeldReader.new()
+	KitLoad.reader = held
+	KitLoad.open()
+	var slow := RigPool.new()
+	slow.holder = holder
+	slow.spread = true
+	slow.want(body)
+	var steps: int = 0
+	while slow.busy() and steps <= RigPool.LOAD_FRAMES + 2:
+		slow.step(false)
+		steps += 1
+	check(not slow.busy() and steps > RigPool.LOAD_FRAMES, "a body that never arrives is given up after LOAD_FRAMES (%d steps)" % steps)
+	slow.close()
+	KitLoad.close()
+	holder.free()
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
 
 func nature_pieces() -> Array[String]:
 	var found: Array[String] = []
@@ -535,12 +645,10 @@ func models_listed_and_loaded() -> void:
 	var missed: Array = record.keys().filter(func(path: Variant) -> bool: return ResourceLoader.exists(str(path)) and not str(path) in listed)
 	check(missed.is_empty(), "every model with a stand-in row is loaded before play (%d missed, first %s)" % [missed.size(), missed.slice(0, 3)])
 	var variants: Dictionary[String, bool] = ModelPreload.variant_files()
-	var shipped: Array[String] = []
-	for folder: String in ModelPreload.SHIPPED_FOLDERS:
-		shipped.append_array(ModelPreload.shipped(folder))
-	check(not shipped.is_empty(), "bodies and animation libraries are shipped")
-	var unshipped: Array = shipped.filter(func(path: String) -> bool: return not variants.has(path) and not path in listed)
-	check(unshipped.is_empty(), "every shipped body and animation file is loaded before play (%d missed, first %s)" % [unshipped.size(), unshipped.slice(0, 3)])
+	var shipped: PackedStringArray = ModelPreload.model_files()
+	check(not shipped.is_empty(), "model files are shipped")
+	var unshipped: Array = Array(shipped).filter(func(path: String) -> bool: return not variants.has(path) and not path in listed)
+	check(unshipped.is_empty(), "every shipped model file but a texture variant is loaded before play (%d missed, first %s)" % [unshipped.size(), unshipped.slice(0, 3)])
 	var named: Array[String] = []
 	for source: String in BODY_SOURCES:
 		ModelPreload.gather(JsonFile.read(source), named)

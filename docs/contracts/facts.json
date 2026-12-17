@@ -6430,10 +6430,10 @@
   },
   {
    "id": "model.preload_list",
-   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, the read order, refreshed by hand with tools/asset_list.py placed), then every model with a stand-in row (data/render/model_stand_ins.json), the room pictures (data/places/room_art.json) and every shipped file under assets/creatures/ and assets/animations/ (texture variants and tiers excluded)",
+   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, the read order, refreshed by hand with tools/asset_list.py placed), then every model with a stand-in row (data/render/model_stand_ins.json), the room pictures (data/places/room_art.json) and every shipped model file under assets/ (texture variants and tiers excluded, as ModelTextures picks them)",
    "stage": "game runtime",
    "owner": "src/runtime/render/model_preload.gd:listed",
-   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/places/room_art.json, assets/creatures/, assets/animations/",
+   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/places/room_art.json, assets/",
    "readers": [
     "src/runtime/app/startup_watch.gd"
    ],
@@ -6443,25 +6443,28 @@
     "tests/kit_load_smoke.gd",
     "tests/test_asset_list.py"
    ],
-   "drawn_check": "tests/kit_load_smoke.gd models_listed_and_loaded() (the list holds the placed models first, every stand-in row's model, every shipped body and animation file, and every body made_for, notables, mobs, zone_models and races name; an animated model loads through the Loading step without a hang) and tests/test_asset_list.py Placed (kits first then pieces by rooms)",
+   "drawn_check": "tests/kit_load_smoke.gd models_listed_and_loaded() (the list holds the placed models first, every stand-in row's model, every shipped model file but a texture variant, and every body made_for, notables, mobs, zone_models and races name; an animated model loads through the Loading step without a hang) and tests/test_asset_list.py Placed (kits first then pieces by rooms)",
    "ticket": "PERF.127",
    "state": "settled"
   },
   {
    "id": "model.kept",
-   "sees": "a model of the preload list, once read in the Loading step, stays in memory for the whole session: KitLoad never releases it, so a room never waits for its file again; a read after the step ended is counted (after_ready) and warned of (ADR 0404)",
+   "sees": "a model of the preload list, once read in the Loading step, stays in memory for the whole session: KitLoad never releases it, so a room never waits for its file again; RigPool takes its bodies from KitLoad, never reading one itself (FIX.1198); any model file read after the step ended, by KitLoad or anyone else, is counted once (after_ready, KitLoad.watch_reads), warned of, written to the startup log (models_late) and fails a tour (ADR 0404)",
    "stage": "game runtime",
    "owner": "src/runtime/render/kit_load.gd:keep",
    "record": "",
    "readers": [
-    "src/runtime/render/model_preload.gd"
+    "src/runtime/render/model_preload.gd",
+    "src/runtime/bodies/rig_pool.gd",
+    "tools/perf_tour.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/kit_load_smoke.gd"
+    "tests/kit_load_smoke.gd",
+    "tests/test_perf_tour.py"
    ],
-   "drawn_check": "tests/kit_load_smoke.gd kept_models_never_released() (a kept model survives the sweep and release(); the released count names only the model not kept; a replaced window keeps it), reads_after_ready_counted() (a read after the step is counted once a file, a kept one is not) and reads_beside_a_busy_pool() (a model read finishes while every low-priority pool lane is busy, FIX.1196)",
+   "drawn_check": "tests/kit_load_smoke.gd kept_models_never_released() (a kept model survives the sweep and release(); the released count names only the model not kept; a replaced window keeps it), reads_after_ready_counted() (a read after the step is counted once a file, a kept one is not), late_reads_watched() (a file read past KitLoad after the step is counted once and reaches the startup monitor), reader_reopened_for_a_session() (a closed reader reads again after open()), rig_pool_reads_through_kit_load() (the pool's body read is KitLoad's, close() takes no main-loop turn, a missing file is given up at once and an unarriving one after LOAD_FRAMES), reads_beside_a_busy_pool() (a model read finishes while every low-priority pool lane is busy, FIX.1196); tests/test_perf_tour.py (a tour that read models after Play fails)",
    "ticket": "PERF.127",
    "state": "settled"
   },
