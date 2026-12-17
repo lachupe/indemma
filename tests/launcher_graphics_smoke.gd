@@ -76,6 +76,8 @@ func check_first_start_on_a_known_card() -> void:
 		and panel.why.contains("Mobile") and not panel.why.contains("\n"),
 		"the panel opens and says in one line what was picked, the row that picked it and where to change it later: %s" % panel.why)
 	check(rows["marks"][StartPick.KEY] == "radeon-test", "the row is marked, so the game's start does not pick again")
+	check(LauncherGraphics.with_preset(rows, "laptop")["warm_up"] == "off" and LauncherGraphics.name_of_rows(rows) == "minimum",
+		"a preset leaves the rows it does not name as they were, and still reads as itself")
 	check(not FileAccess.file_exists(cfg) and not FileAccess.file_exists(cfg + LauncherGraphics.PREVIEW_SUFFIX),
 		"looking writes nothing: the game's file is still absent and no preview is left")
 	check(state(RADEON_OPENGL, "Linux").selection["preset"] == "balanced", "the row is for macOS only: the same card elsewhere is an unknown one")
