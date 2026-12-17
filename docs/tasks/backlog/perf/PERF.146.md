@@ -151,7 +151,7 @@ tools/headless_gpu_run.sh with no tiles (a driver run, so no reads expected); th
 file:
 
     Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060 Ti
-    PROOF 8f parts folder: <storage>/tmp/tmpalr5l6rv/parts files: ['parts_3220258.txt']
+    PROOF 8f parts folder: <scratch>/tmpalr5l6rv/parts files: ['parts_3220258.txt']
     PROOF 8f parts_3220258.txt 0 parts []
     PROOF 8f godot_parts(): 0
 
