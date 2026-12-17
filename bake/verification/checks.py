@@ -27,6 +27,7 @@ from bake.shared.grid import FINE, STEP_MAX
 from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
+from bake.land.settle import deck_end_gap
 from bake.land.story import ground_at
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
@@ -727,8 +728,8 @@ def deck_end_faults(heights, step=STEP_MAX, tolerance=STATEMENT_SHORT):
         if deck not in decks or bank not in floors:
             unread += 1
             continue
-        gap = floors[bank] - decks[deck]
-        if abs(gap) > step + tolerance:
+        gap = deck_end_gap(decks[deck], floors[bank], step, tolerance)
+        if gap is not None:
             faults.append((deck, bank, round(gap, 2)))
         else:
             held += 1
