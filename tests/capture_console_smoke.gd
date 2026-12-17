@@ -1,7 +1,7 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The capture console (FEAT.355) driven through its inbox, on the real map: one command file of twelve commands
+# The capture console (FEAT.355) driven through its inbox, on the real map: one command file of its commands
 # (tools/lib/capture_inbox.gd), its replies read back from NNN.reply and the command file renamed NNN.done.
 # Checked: one JSON reply a command, in order, each with its id, ok and duration; the goto's events in a sane order
 # (goto_done before rooms_ready, with the counts of the rooms built), every readiness event fired from the engine's state
@@ -13,7 +13,8 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const COMMANDS: Array[String] = ["#echo hello", "#goto 4951", "#wait rooms_ready", "#cam orbit 0 0.8 40", "#hour 21",
 	"#bogus", "#shot smoke-shot", "#open settings graphics", "#feed FEED", "#open program", "#close all", "#mobs off",
-	"#doors open", "#cam prop no_such_kind", "#hide land,water", "#hide nowhere", "#dump near -5 -5 5 5", "#hide none", "#cam pose 3481.07 14.26 1200.4 90 45.8", "#cam pose 1 2"]
+	"#doors open", "#cam prop no_such_kind", "#hide land,water", "#hide nowhere", "#dump near -5 -5 5 5", "#hide none",
+	"#discovery unfound", "#discovery found", "#discovery off", "#discovery maybe", "#cam pose 3481.07 14.26 1200.4 90 45.8", "#cam pose 1 2"]
 
 var failed: bool = false
 var app: MapExplorer
@@ -98,10 +99,18 @@ func run() -> void:
 		check(bool(replies[14]["ok"]) and not bool(replies[15]["ok"]) and "no layer" in str(replies[15].get("error", "")) and bool(replies[17]["ok"]),
 			"#hide takes layers and none, and refuses a layer it does not know: %s" % [replies[15].get("error", "")])
 		check(bool(replies[16]["ok"]) and replies[16].get("lines") is Array, "#dump near answers its lines: %s" % [replies[16].get("error", "")])
-		check(bool(replies[18]["ok"]) and not bool(replies[19]["ok"]) and "needs" in str(replies[19].get("error", "")),
-			"#cam pose takes the recorded position and angles and refuses a short line: %s" % [replies[19].get("error", "")])
+		check(bool(replies[22]["ok"]) and not bool(replies[23]["ok"]) and "needs" in str(replies[23].get("error", "")),
+			"#cam pose takes the recorded position and angles and refuses a short line: %s" % [replies[23].get("error", "")])
 		check(is_equal_approx(rad_to_deg(app.rig.pitch), 45.8) and is_equal_approx(rad_to_deg(-app.rig.yaw), 90.0),
 			"#cam pose sets the orbit's heading and pitch as recorded")
+		var found: int = TypedRead.dict(app.knowledge.data, "exits").values().reduce(
+			func(sum: int, exits: Variant) -> int: return sum + (exits as Dictionary).values().filter(
+				func(record: Variant) -> bool: return (record as Dictionary).has("found")).size(), 0)
+		check(bool(replies[18]["ok"]) and bool(replies[19]["ok"]) and bool(replies[20]["ok"]) and not bool(replies[21]["ok"]),
+			"#discovery takes unfound, found and off, and refuses another word: %s" % [replies[21].get("error", "")])
+		check(str(app.profile.get("slug", "")) == "capture-discovery" and app.knowledge.room_count() == app.catalogue.rooms.size() and found > 0,
+			"#discovery found plays the capture's own profile, every room entered and the secret exits found: %d rooms, %d found" % [app.knowledge.room_count(), found])
+		check(not app.discovery.discovery_enabled(), "and #discovery off ends Discovery mode")
 	var goto_at: int = events.find("goto_done")
 	var rooms_at: int = events.find("rooms_ready")
 	check(goto_at >= 0 and rooms_at > goto_at, "The goto's events in order, goto_done before rooms_ready: %s" % [events])

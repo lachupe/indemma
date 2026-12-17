@@ -104,6 +104,18 @@ class PlanTest(Records):
         self.assertEqual(views[:2], ["@hour 12.5", "warmup:3926:orbit:0:1.1:120"])
         self.assertIn("Set up for the pictures: #mobs theory, #hour 22", (self.out / "FIX.4/ticket.md").read_text())
 
+    def test_a_discovery_set_up_draws_the_tickets_views_and_is_turned_off_after(self):
+        write_record(self.root, "FIX.6", "fix", status="needs-verification", stage="shots",
+                     body="## Goal and scope\n\nA door.\n\nCapture set-up: #discovery found\nCapture set-up: #discovery unfound\nCapture rooms: 10991\n")
+        index = verify_tickets.plan_capture(["FIX.6"], None, self.out, self.root)
+        self.assertEqual(index["tickets"][0]["setup"], ["#discovery found", "#discovery unfound"])
+        views = (self.out / "views.txt").read_text().splitlines()
+        found, unfound = views.index("@discovery found"), views.index("@discovery unfound")
+        self.assertTrue(views[found + 1].startswith("FIX_6__10991-s1-"))
+        self.assertTrue(views[unfound + 1].startswith("FIX_6__10991-s2-"))
+        last = max(i for i, v in enumerate(views) if v.startswith("FIX_6__"))
+        self.assertEqual(views[last + 1], "@discovery off")
+
     def test_the_players_recorded_camera_is_the_first_view_of_the_viewed_room(self):
         camera = {"position": [3481.07, 14.26, 1200.4], "heading_degrees": 0, "looking_down_degrees": 45.8, "fov_degrees": 40}
         views = verify_tickets.views_for("MAPEDIT.9", "117079", ["east"], camera)

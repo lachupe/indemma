@@ -6,6 +6,9 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/980-discovery-setup-1217"
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T19:18:15Z"}
 ---
 
 # FIX.980 — Capture set-up for found and unfound secret exits: a profile line the capture console accepts
@@ -30,6 +33,14 @@ tests/test_verify_tickets.py; one real capture of FIX.979's rooms in both states
 
 ## Handoff / resume
 
-Updated: 2026-12-07
-Next action: a worker adds the set-up.
-Blockers / unverified: none
+Updated: 2026-12-17
+Next action: land fix/980-discovery-setup-1217; then one real capture of FIX.979's rooms with `Capture set-up: #discovery found` and `#discovery unfound` (after the bake that carries FIX.1199).
+Blockers / unverified: the real capture of both states; the drawn secret doors themselves wait on FIX.979 and FIX.1199's bake.
+
+2026-12-17: `#discovery found|unfound` in tools/lib/capture_console.gd plays a profile of the capture's own (created
+with ProfileStore.create_as, which a script run never writes to the player's profiles), with every room entered live
+and, for `found`, every hidden exit recorded found; `unfound` leaves them all unfound. verify_capture.sh already took
+`@discovery`, and the planner already kept `#…` set-up lines and reset `discovery` with `#discovery off`
+(verify_tickets.RESETS). Checked by tests/test_verify_tickets.py
+(test_a_discovery_set_up_draws_the_tickets_views_and_is_turned_off_after) and tests/capture_console_smoke.gd (the
+three words and a refused one, the rooms and found exits recorded, Discovery mode off after).

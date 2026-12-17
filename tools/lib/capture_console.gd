@@ -37,6 +37,8 @@ extends RefCounted
 #                                         offline link only (tools/capture_console.gd --offline-link; the game then acts as
 #                                         with a character in it: no theory mobs, the game's clock over #hour)
 #   #discovery on|off                     the profile's Discovery mode
+#   #discovery found|unfound              Discovery mode on for the capture's own profile, every room entered, every
+#                                         secret exit found or none (FIX.980)
 #   #doors open|shut                      every door of the rooms built drawn open (each #shot opens those built since)
 #   #hide, #dial, #fine, #water, #grid, #accent, #stats, #dump   diagnostics: tools/lib/capture_looks.gd
 #
@@ -693,11 +695,30 @@ func _ground_objects(text: String) -> String:
 	return ""
 
 func _discovery(args: PackedStringArray) -> String:
-	if args.is_empty() or not args[0] in ["on", "off"]:
-		return "#discovery takes on or off"
-	if app.discovery.discovery_enabled() != (args[0] == "on"):
+	if args.is_empty() or not args[0] in ["on", "off", "found", "unfound"]:
+		return "#discovery takes on, off, found or unfound"
+	if args[0] in ["found", "unfound"]:
+		var error: String = _secrets_known(args[0] == "found")
+		if not error.is_empty():
+			return error
+	elif app.discovery.discovery_enabled() != (args[0] == "on"):
 		app.discovery.toggle_discovery()
 	events.mark()
+	return ""
+
+func _secrets_known(found: bool) -> String:
+	var chosen: Dictionary = app.profiles.create_as({"mode": "explorer"}, "Capture", "capture-discovery")
+	if chosen.is_empty():
+		return "no capture profile: %s" % app.profiles.error
+	app.profiles_controller.apply_profile(chosen)
+	app.knowledge.data = ProfileKnowledge.empty()
+	for id: String in app.catalogue.rooms:
+		app.knowledge.record_visit(app.catalogue, id, "live")
+		if found:
+			for direction: String in TypedRead.dict(app.catalogue.rooms[id], "exits"):
+				app.knowledge.record_secret(app.catalogue, id, direction, "listed")
+	app.discovery.refresh_discovery(true)
+	events.ui_changed()
 	return ""
 
 ## #profile NAME (a profile of this run's user://profiles) or FOLDER (copied there first): that profile played, as
