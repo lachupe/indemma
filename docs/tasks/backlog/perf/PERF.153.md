@@ -71,3 +71,16 @@ shader cache (fresh worktree); with a warm cache loading matched the morning (ro
 morning's 13.3 ms. Differences left: the build (main 65f370d5d1 -> 1d87574a6b + PERF.153: PERF.126, PERF.133, PERF.148,
 FIX.963, FIX.793, FEAT.453 caves among 36 runtime commits) and the native core library (loaded now, missing in the
 morning). Pin evidence stands (main thread on P in 307 of 307 samples).
+
+### 2026-12-18 pinned vs unpinned on the laptop: the pin triples the GPU time (do not land default-on)
+
+Same build (4fd80bbcb1), same worktree with a warm shader cache, same walk, on the charger, balanced profile; only
+INDEMMA_MAIN_CORE=0 differs. Pinned (13:45-13:46 UTC): frame p50 72.2, gpu p50 51.5, rest p50 81.8 ms; main thread on P
+100 %. Unpinned (13:50-13:51 UTC): frame p50 38.8, gpu p50 12.5, rest p50 33.4 ms; main thread E 72 % / P 28 %. The
+morning's test pinned the whole game with taskset -c 0-3 (frame p50 33.4, gpu 13.3). Reading: on this 15 W chip the
+CPU cores and the iGPU share one power budget; a main thread pinned to a P core with the worker pool on all 14 cores
+takes the budget from the GPU, whose clock drops. The pin as built is harmful here. Single runs each (n 332 / 506), so
+confirm with one more pair before deciding, and measure the GPU clock during the run (gt_act_freq_mhz).
+Options: drop the ticket; or pin to P only together with the worker pool kept off the P cores, or the whole game as in
+the morning test; any default only after a measured pair. Withdrawn: the hand-over of 4fd80bbcb1 (gate passed, not sent).
+Evidence: <storage>/perf/pcores-1218/run6-stdout.log, run8-stdout.log, runG-cores.txt, runI-cores.txt.
