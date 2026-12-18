@@ -380,7 +380,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var cut := StandardMaterial3D.new()
 	cut.albedo_texture = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
 	cut.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	var plain: ShaderMaterial = MaterialLibrary.shaded(SHADER)
+	var plain: ShaderMaterial = shade(null, Color.WHITE, 1.0)
 	var on: Array[String] = [SHADER.resource_path]
 	return [{"material": shade(cut, Color.WHITE), "on": on}, {"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
 		{"material": faded(plain), "on": [SHADER.resource_path, ROCK_SHADER.resource_path]}]

@@ -2,7 +2,6 @@ class_name RoomObjectView
 extends Node3D
 
 const COMPONENT_SIZE: StringName = &"prop_component_size"
-const ContainerViewScript = preload("res://src/runtime/features/container_view.gd")
 
 var shape_kind: String
 var appearance: String
@@ -51,7 +50,9 @@ func sphere(point: Vector3, radius: float, surface: Material) -> MeshInstance3D:
 static func warm_drawn() -> Array[Dictionary]:
 	var kinds: Dictionary[String, bool] = {}
 	named_in(PropNames.RULES.data, kinds)
-	named_in(ContainerViewScript.STAND_INS, kinds)
+	return built(kinds)
+
+static func built(kinds: Dictionary[String, bool]) -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
 	for kind: String in kinds:
 		var view := RoomObjectView.new()
