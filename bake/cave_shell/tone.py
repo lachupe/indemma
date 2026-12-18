@@ -92,10 +92,11 @@ STAIN_WORDS = {"organic": r"\b(fung(?:us|i|al)|mou?ld(?:y|ering)?|mildew\w*|slim
                           r"sparkl\w*|glint\w*|encrust\w*|crust(?:ed|s)?)\b"}
 CRYSTAL = re.compile(r"\b(?:crystal(?:s|line)?|quartz\w*|amethysts?|geodes?)\b")
 CRYSTAL_NOT = re.compile(r"\b(?:crystal|quartz)\w*[ -](?:lamps?|chandeliers?|balls?|orbs?|globes?|spheres?|goblets?|glass\w*|vases?|bottles?|"
-                         r"flasks?|vials?|decanters?|windows?|panes?|clear|figurines?|statues?|lanterns?|bowls?|cups?|prisms?|eyes?|tears?)\b"
+                         r"flasks?|vials?|decanters?|windows?|panes?|clear|figurines?|statues?|lanterns?|bowls?|cups?|prisms?|eyes?|tears?|ice)\b"
+                         r"|\bice[ -]crystals?\b"
                          r"|\b(?:crystal|quartz)\w*[ -](?:shards?|boulders?|fountains?|stones?)\b|\bcrystals? of (?:ice|frost|frozen)\b"
                          r"|\b(?:piles?|heaps?|fountains?|statues?|altars?|boulders?)\b[^.;,]{0,25}?\b(?:crystal|quartz)\w*"
-                         r"|\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
+                         r"|(?<!-)\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
 # Dirt on a floor (dirt_of()): the plain cave's, more in a lair or a hold of big folk, less in a hall cut and kept, none on ice.
 DIRT = 0.35
 DIRT_LAIR = 0.3
@@ -171,27 +172,31 @@ ROCK_THINGS = (r"(?:altars?|tables?|thrones?|dais|pillars?|columns?|coffins?|sar
                r"intrusions?|dust|bridges?|benches?|basins?|fountains?|veins?|flecks?|streaks?|bands?|patches|tablets?|layers?|shards?|"
                r"slivers?|scraps?|fragments?|pieces?|spears?|marks?|drawings?|writings?|script|glyphs?|scrawl\w*|arrowheads?|mirrors?|"
                r"scaffolding|bubbles?|rivers?|wedges?|flagstones?)")
-ROCK_NOT = re.compile(rf"\b{ROCK_THINGS}\b(?: of| from)?[^.;,]{{0,25}}?\b{ROCK_NAMES}\w*"
+ROCK_NOT = re.compile(rf"(?<!natural )(?<!shift in )\b{ROCK_THINGS}\b(?: of| from)?(?:(?!(?:native|surrounding)\b)[^.;,]){{0,25}}?\b{ROCK_NAMES}\w*"
                       rf"|\b{ROCK_NAMES}\w*(?:[ ,-]+(?!(?:with|and|or|of|in)\b)\w+){{0,1}}[ ,-]+{ROCK_THINGS}\b(?! (?:making up|that form|which form|form|of the) )"
                       rf"|\b{ROCK_NAMES}-(?:like|smooth|white|hard|grey|gray|blue|black|coloured|colored|lined|veined|streaked|inlaid|tipped)\b"
                       rf"|\b{ROCK_NAMES} (?:grey|gray|blue|coloured|colored)\b"
                       r"|\b(?:writ\w*|drawn|scrawl\w*|marked|chalked)\b[^.;,]{0,30}?\bchalk\w*"
-                      r"|\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
+                      r"|(?<!-)\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
 ROCK_OTHER = r"(?:flint|quartz\w*|gneiss|schist|dolomite|porphyry|mica)"
 ROCK_ANY = re.compile(r"\b(?:(" + "|".join(ROCKS) + rf")(?:ic|y)?|{ROCK_OTHER})\b")
 ROCK_WORD = rf"{ROCK_NAMES}(?:ic|y)?"
-ROCK_HOLLOW = (r"(?:walls?|ceilings?|roofs?|floors?|sides|tunnels?|passage\w*|halls?|hallways?|corridors?|caverns?|caves?|chambers?|alley|"
-               r"bedrock|rocks?|room|mountainside|cliffs?|outcrops?|alcoves?|niches?|pits?|grottos?|vaults?|crypts?|tombs?|stairwells?|"
-               r"shafts?|galler(?:y|ies)|workshops?|holes?|hollows?)")
+ROCK_HOLLOW = (r"(?:walls?|rockwalls?|ceilings?|roofs?|floors?|(?<!under the )ground|underfoot|sides|tunnels?|passage\w*|halls?|hallways?|"
+               r"corridors?|caverns?|caves?|chambers?|alley|bedrock|rocks?|room|mountainside|cliffs?|outcrops?|alcoves?|niches?|nooks?|"
+               r"pits?|grottos?|vaults?|crypts?|tombs?|stairwells?|shafts?|galler(?:y|ies)|workshops?|holes?|hollows?|ledges?|chutes?|"
+               r"natural stairs?)")
 ROCK_MAKING = (r"(?:lined|carved|cut|hewn|dug|constructed|built|excavated|delved|bored|chisell?ed|moulded|molded|etched|made|formed|worn|"
-               r"composed|walled)")
-ROCK_MADE = re.compile(rf"\b{ROCK_MAKING}\b[^.;,]{{0,30}}?\b(?:of|in|into|from|through|is|are|was|were|with)\b[^.;]{{0,24}}?\b{ROCK_WORD}\b")
+               r"composed|walled|dissolv\w*)")
+ROCK_MADE = re.compile(rf"\b{ROCK_MAKING}\b[^.;,]{{0,30}}?\b(?:of|in|into|from|through|is|are|was|were|with|the)\b[^.;]{{0,24}}?\b{ROCK_WORD}\b")
 ROCK_NEAR = (re.compile(rf"\b{ROCK_HOLLOW}\b[^.;,]{{0,30}}?"
-                        rf"\b(?:of|in|into|from|through|is|are|was|were|(?:covered|lined|faced|paved|clad|made) with)\b[^.;]{{0,24}}?\b{ROCK_WORD}\b"),
+                        rf"\b(?:of|in|into|from|through|is|are|was|were|(?:seems?|appears?) to be|(?:covered|lined|faced|paved|clad|made) with)\b[^.;]{{0,24}}?\b{ROCK_WORD}\b"),
+             re.compile(rf"\bthe (?:surrounding )?rock(?:,\s+(?:a|an)|\s+(?:is|seems? to be|appears? to be))\b[^.;]{{0,40}}?\b{ROCK_WORD}\b"),
+             re.compile(rf"\b(?:surrounding|native|bare)\b(?:\s+[\w-]+){{0,2}}\s+{ROCK_WORD}\b"),
              re.compile(rf"\b{ROCK_WORD}(?:[ -]\w+){{0,2}}?[ -]{ROCK_HOLLOW}\b"),
              re.compile(rf"\b{ROCK_WORD}(?:[ -]\w+)?[ -](?:blocks?|slabs?|stones?)\b (?:of|that form|which form|making up|form)(?: the)? "
                         rf"{ROCK_HOLLOW}\b"),
              re.compile(rf"\b{ROCK_WORD} of (?:the|this|its)(?: \w+){{0,2}} {ROCK_HOLLOW}\b"),
+             re.compile(rf"\b{ROCK_WORD}\b[^.;,]{{0,20}}?\b(?:cover\w*|form\w*|compos\w*|mak\w* up)\b[^.;]{{0,35}}?\b{ROCK_HOLLOW}\b"),
              re.compile(rf"\bthe (?:[\w-]+,? ){{0,3}}?{ROCK_WORD} (?:is|are|was|were|has been|have been)\b"))
 ROCK_LIKENESS = re.compile(r"\b(?:texture|colou?r|hue|shade|sheen|look) of\b[^.;,]{0,12}?")
 ROCK_HOLLOW_ANY = re.compile(rf"\b{ROCK_HOLLOW}\b")
@@ -222,12 +227,14 @@ def rock_of_text(name, desc):
 WEARS = ("collapsed", "water-worn")
 WEAR_HOLLOW = (r"(?:walls?|ceilings?|roofs?|sides|tunnels?|passage\w*|halls?|corridors?|caverns?|caves?|chambers?|grottos?|rocks?|stone|"
                r"bedrock|shafts?|crevices?|fissures?|hollows?|domes?|tubes?|channels?|earth)")
-COLLAPSE = r"(?:collaps\w*|cave-ins?|caved[ -]in|crumbl\w*|fallen (?:in|down|away)\b)"
+COLLAPSE = r"(?:collaps\w*|cave-ins?|caved[ -]in|crumbl(?:e[ds]?|ing)\b|fallen (?:in|down|away)\b)"
 WATER = r"(?:water|streams?|rivers?|currents?|torrents?|floods?|rain\w*|dripping|erosion)"
 WEAR_NOT = re.compile(r"\b(?:no|nor|not|never|without|little|from|against|prevent\w*|keep\w*|protect\w*|support\w*|ready to|about to|"
                       r"threaten\w*|set to|danger of|risk of|might|may|could|would|should|fear\w*)\b[^.;,]{0,40}?"
                       r"\b(?:collaps\w*|cave-ins?|caved[ -]in|crumbl\w*|eroded|erosion)\b"
                       r"|\b(?:collaps\w*|cave-ins?)\b[^.;,]{0,20}?\b(?:does not|do not|is not|unlikely|can ?not)\b"
+                      r"|\bcrumbl\w*[^.;,]{0,25}\b(?:prevent\w*|mak\w*)\b[^.;,]{0,25}\bclimb\w*"
+                      r"|[^.;]*\bthis (?:section|part|passage|tunnel)\b[^.;,]{0,20}?\b(?:looks?|is|seems?|appears?)\b[^.;,]{0,15}?\b(?:solid|sturdy)\b[^.;]*"
                       r"|\b(?:stalact\w*|stalagm\w*|formations?|patterns?|basins?|fragments?|grooves?)\b[^.;,]{0,40}?"
                       r"\b(?:formed|eroded|brought|carved|worn)\b[^.;]{0,40}")
 WEAR_NAMES = (("collapsed", re.compile(r"\b(?:collaps\w*|cave-ins?|caved[ -]in|crumbl\w*|rubble\w*|rock-?falls?)")),
