@@ -503,11 +503,8 @@ func build_falls(key: Vector2i, holder: Node3D, base: Vector2, labels: PackedInt
 						var grown: float = spread * maxf(ts[corner], 0.0)
 						var x: float = spans[column] + (-grown if column == 0 else (grown if column == tops.size() - 1 else 0.0))
 						var along_water: float = ROLL_BACK * (1.0 + ts[corner]) if ts[corner] < 0.0 else ROLL_BACK + top - quad[corner].y
-						tool.set_color(FALL_TINT)
-						tool.set_uv(Vector2(x, along_water))
-						tool.set_uv2(Vector2(half + grown, drop + FALL_SINK + ROLL_BACK))
-						tool.set_normal(-ways[n] if ts[corner] >= 0.0 else Vector3.UP)
-						tool.add_vertex(quad[corner])
+						fall_vertex(tool, Vector2(x, along_water), Vector2(half + grown, drop + FALL_SINK + ROLL_BACK),
+							-ways[n] if ts[corner] >= 0.0 else Vector3.UP, quad[corner])
 			var mid: Vector3 = (tops[1] + tops[tops.size() - 2]) * 0.5
 			var foot: Vector3 = fall_point(mid, ways[0], 1.0, drop, horizontal)
 			foot.y = bottom
@@ -535,6 +532,29 @@ func build_falls(key: Vector2i, holder: Node3D, base: Vector2, labels: PackedInt
 			view.extra_cull_margin = CRASH_MARGIN
 		holder.add_child(view)
 	return made
+
+static func fall_vertex(tool: SurfaceTool, uv: Vector2, uv2: Vector2, normal: Vector3, at: Vector3) -> void:
+	tool.set_color(FALL_TINT)
+	tool.set_uv(uv)
+	tool.set_uv2(uv2)
+	tool.set_normal(normal)
+	tool.add_vertex(at)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var fall := SurfaceTool.new()
+	fall.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for at: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.DOWN]:
+		fall_vertex(fall, Vector2.ZERO, Vector2.ZERO, Vector3.BACK, at)
+	var crash := SurfaceTool.new()
+	crash.begin(Mesh.PRIMITIVE_TRIANGLES)
+	WaterCrash.add(crash, Vector3.ZERO, Vector3.BACK, UNIT, 1.0, 0)
+	var drawn: Array[Dictionary] = []
+	for pair: Array in [[fall, MaterialLibrary.shaded(FALL_SHADER)], [crash, MaterialLibrary.shaded(CRASH_SHADER)]]:
+		var view := MeshInstance3D.new()
+		view.mesh = GpuReadback.shown(pair[0] as SurfaceTool)
+		view.material_override = pair[1]
+		drawn.append({"piece": view})
+	return drawn
 
 func cascade_foam(key: Vector2i, crash: SurfaceTool, base: Vector2) -> int:
 	var made: int = 0

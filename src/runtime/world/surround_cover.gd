@@ -128,6 +128,11 @@ func tufts_made() -> int:
 	return tuft_count
 
 func tuft_material(source: StandardMaterial3D, tint: Color) -> Material:
+	var material: ShaderMaterial = tuft_shading(source, tint, filled_at if is_finite(filled_at.x) else Vector3.ZERO)
+	tuft_materials.append(material)
+	return material
+
+static func tuft_shading(source: StandardMaterial3D, tint: Color, focus: Vector3) -> ShaderMaterial:
 	var base: ShaderMaterial = Palette.shade(source, tint, 0.45)
 	var material := ShaderMaterial.new()
 	material.shader = TUFT_SHADER
@@ -137,6 +142,20 @@ func tuft_material(source: StandardMaterial3D, tint: Color) -> Material:
 			material.set_shader_parameter(str(uniform["name"]), value)
 	material.set_shader_parameter("tuft_reach", Vector4(TUFT_NEAR, TUFT_FAR, TUFT_SINK, 0.0))
 	material.set_shader_parameter("tuft_eye", Vector2(TUFT_EYE_NEAR, TUFT_EYE_FAR))
-	material.set_shader_parameter("tuft_focus", filled_at if is_finite(filled_at.x) else Vector3.ZERO)
-	tuft_materials.append(material)
+	material.set_shader_parameter("tuft_focus", focus)
 	return material
+
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for piece: String in TUFTS + STONES:
+		var mesh: Mesh = NatureMeshes.mesh(piece)
+		if mesh == null:
+			continue
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = mesh
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = batch
+		node.material_override = tuft_shading(mesh.surface_get_material(0) as StandardMaterial3D, Color.WHITE, Vector3.ZERO)
+		drawn.append({"piece": node})
+	return drawn

@@ -318,6 +318,19 @@ func counts() -> String:
 	return ", ".join(words)
 
 
+func walk_only() -> PackedStringArray:
+	var sources: Dictionary[String, bool] = {}
+	for id: String in found:
+		var material: String = str(found[id]["m"])
+		sources[material] = sources.get(material, false) or found[id]["s"] != WALK
+	var alone: PackedStringArray = []
+	for material: String in sources:
+		if not sources[material]:
+			alone.append(material)
+	alone.sort()
+	return alone
+
+
 func shader_files_unheld() -> PackedStringArray:
 	var held: Dictionary[String, bool] = {}
 	for id: String in found:

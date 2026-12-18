@@ -180,18 +180,9 @@ func take_up(sets: Variant, key: String) -> void:
 		var one: Array = (sets as Array)[layer]
 		if (one[2] as PackedInt32Array).is_empty():
 			continue
-		var arrays: Array = []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = one[0]
-		arrays[Mesh.ARRAY_NORMAL] = one[1]
-		arrays[Mesh.ARRAY_INDEX] = one[2]
-		arrays[Mesh.ARRAY_TEX_UV] = one[3]
-		arrays[Mesh.ARRAY_COLOR] = one[4]
-		var mesh := ArrayMesh.new()
-		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var part := MeshInstance3D.new()
 		part.name = "inside" if layer == 1 else "map"
-		part.mesh = mesh
+		part.mesh = layer_mesh(one)
 		part.material_override = material()
 		part.set_instance_shader_parameter(&"shell_storey", float(key.get_slice("|", 1)))
 		DrawReach.none(part)
@@ -201,6 +192,26 @@ func take_up(sets: Variant, key: String) -> void:
 	show_inside(node)
 	add_child(node)
 	place(key)
+
+static func layer_mesh(one: Array) -> ArrayMesh:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = one[0]
+	arrays[Mesh.ARRAY_NORMAL] = one[1]
+	arrays[Mesh.ARRAY_INDEX] = one[2]
+	arrays[Mesh.ARRAY_TEX_UV] = one[3]
+	arrays[Mesh.ARRAY_COLOR] = one[4]
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+static func warm_drawn() -> Array[Dictionary]:
+	var one: Array = [PackedVector3Array(), PackedVector3Array(), PackedInt32Array(), PackedVector2Array(), PackedColorArray()]
+	add_piece(one, CaveFormations.make(str(CaveFormations.SHAPES.keys()[0])), Transform3D.IDENTITY, Color.WHITE, Color.WHITE)
+	var piece := MeshInstance3D.new()
+	piece.mesh = layer_mesh(one)
+	piece.material_override = CaveFormations.material()
+	return [{"piece": piece}]
 
 func material() -> ShaderMaterial:
 	if _material == null:

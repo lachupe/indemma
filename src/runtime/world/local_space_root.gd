@@ -1144,6 +1144,12 @@ static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 	return mesh
 
 
+static func warm_drawn() -> Array[Dictionary]:
+	var rim := PackedFloat32Array()
+	rim.resize((RIM_STEPS + 1) * (RIM_STEPS + 1))
+	return [{"piece": ground_piece(Vector3i.ZERO, Color.WHITE, 0, Vector4.ZERO, Vector4.ZERO)},
+		{"piece": ground_piece(Vector3i.ZERO, Color.WHITE, 0, Vector4.ZERO, Vector4.ZERO, Rect2(), Vector4.ZERO, rim)}]
+
 static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths: Vector4, styles: Vector4,
 		part: Rect2 = Rect2(), sides: Vector4 = Vector4.ZERO, rim: PackedFloat32Array = PackedFloat32Array(),
 		grounds: PackedColorArray = PackedColorArray()) -> MeshInstance3D:

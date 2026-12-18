@@ -35,6 +35,21 @@ static func ground_material(catalogue: MapCatalogue, key: String, params: Dictio
 			params = params.merged(maps)
 	return MaterialLibrary.of_shader(KEYED_SHADERS[key], params)
 
+static func warm_drawn() -> Array[Dictionary]:
+	var lifted := PackedFloat32Array()
+	lifted.resize(ReliefMaths.LIFT_AT + 10)
+	var drawn: Array[Dictionary] = []
+	for key: String in KEYED_SHADERS:
+		for arrays: Array in [GroundProducer.flat_arrays([Rect2(0.0, 0.0, 1.0, 1.0)], 0.0),
+				GroundProducer.relief_arrays(lifted, [], 0.0, PackedFloat32Array(), PackedFloat32Array())]:
+			var mesh := ArrayMesh.new()
+			GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+			var piece := MeshInstance3D.new()
+			piece.mesh = mesh
+			piece.material_override = ground_material(null, key, {})
+			drawn.append({"piece": piece})
+	return drawn
+
 static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 	for batch: Dictionary in sink.of_part(RoomSink.GROUND):
 		var record: Dictionary = batch["record"]
