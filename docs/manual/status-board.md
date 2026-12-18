@@ -161,6 +161,10 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
   `package` means gated, `user` awaits acceptance, and `closed` includes proven and superseded records.
 - **machines**: each machine's last snapshot (its place, memory, disk, the running package, the queue, the recorded jobs).
 - **Landings and queue** shows *Waiting* for finished handovers until package pickup, longest first.
+  Handovers that need a bake wait apart, under *Waiting for a bake*, with the next bake window (ADR 0421: 13:00 or
+  22:00). Each handed-over or queued branch carries its landing kind: *needs bake*, *full bake (maybe)* (the bake
+  pipeline or found's rules; lands alone, R3), *docs only* or *runtime code only*. `tools/landing_kind.py [BRANCH...]`
+  decides it (FEAT.666, fact `landing.kind`) and says why; handover_check's line carries it as `LANDING:`.
   *In progress* shows running jobs and their elapsed times. *Job queue* lists queued packages and
   machine jobs waiting for capacity separately. *Landed* shows the last five distinct commits,
   newest first. A package's `LANDED` event supplies its branches and excludes dropped branches. Entries show the

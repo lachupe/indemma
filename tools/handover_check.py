@@ -22,8 +22,9 @@ Fails (exit 1, every failed check named) unless:
   8. one fact, one writer (FIX.800, ADR 0212, tools/facts.py refusals()): the branch changes no side of a registered
      mirror alone (else a commit line `Mirror-checked: <fact id>: <why>`), and patches no `known` copy of an owned fact
      instead of deleting it (else `Duplicate-touched: <fact id>: <reason>`); either refusal names the owner.
-Says, without failing: the other unlanded branches this one contains (they land together or not at all), and the checks
-that wait for the package's bake (the gate's NEEDS BAKE: tools/quick_gate.sh).
+Says, without failing: the other unlanded branches this one contains (they land together or not at all), the checks
+that wait for the package's bake (the gate's NEEDS BAKE: tools/quick_gate.sh), and the landing kind with its bake window
+(tools/landing_kind.py, FEAT.666).
 On success prints the coordinator handover: branch, SHA, gate line, reds
 shared with main, what is left.
 """
@@ -174,6 +175,16 @@ def check_facts(root: Path) -> str | None:
     return "; ".join(found) if found else None
 
 
+def landing_note(root: Path) -> str:
+    import datetime
+    import landing_kind  # noqa: PLC0415
+    branch = git("rev-parse", "--abbrev-ref", "HEAD", root=root)
+    one = landing_kind.of_branch(root, git("rev-parse", "HEAD", root=root), branch)
+    alone = "; lands alone (R3)" if one["alone"] else ""
+    window = f"; bake window {landing_kind.window(datetime.datetime.now(datetime.timezone.utc))['label']}" if one["bake"] else ""
+    return f"LANDING: {one['label']}{alone}{window}"
+
+
 def done_line(root: Path, record: dict, what: str, left: str, notes: list[str] | None = None) -> str:
     branch = git("rev-parse", "--abbrev-ref", "HEAD", root=root)
     sha = git("rev-parse", "HEAD", root=root)
@@ -204,6 +215,7 @@ def main() -> int:
         notes.append(f"NEEDS BAKE ({record.get('needs_bake') or 'data/world'}); waiting for the package's bake: {waiting}")
     if record.get("own_reds"):
         notes.append(f"the branch's own new test(s), red until the bake (main does not have them yet): {', '.join(record['own_reds'])}")
+    notes.append(landing_note(root))
     inside = contained(root)
     if inside:
         notes.append(f"CONTAINS {', '.join(inside)}: they land in the same package, or this branch not at all")
