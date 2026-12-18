@@ -1,0 +1,39 @@
+---
+id: "FIX.1255"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+---
+
+# FIX.1255 — An archway over a way out whose side has no wall pieces stands nowhere: lay the side's wall with the arch in it (5621 south)
+## Goal and scope
+
+Request: the user, 2026-12-18, about 5621 Dark Hallway's "a low arch at its end", verbatim: "Yeah, but thats archway with a wall, not without it." The Stabilize session put that arch over 5621's south way (FIX.1241, ADR 0427 Addition). FIX.1241's rule stands an arch only with wall course on both sides of its gap (side_frame.arch_stands()); the edge 5621:south|5622:north has no side pieces at all, so after FIX.1241 no arch stands there (review N3).
+Outcome: an archway a room's words or a hand reading put over a way out comes with its wall: the side stage lays that side's wall (kit wall course on both sides of the way, the arch over the gap), one rule for every such side, never a free arch and never nothing.
+Depends on: FIX.1241 (landed and baked); FEAT.633, FEAT.652 (the house kit's arch-in-wall piece, when ready).
+Constraints: ADR 0427 and its Addition 2026-12-18.
+
+Fact and owner: prop.arch (side_frame.arch_stands), the side stage's wall writer (`tools/facts.py who`).
+
+## Acceptance
+
+- 5621's south way stands under an arch set in a wall, seen from 5621 and from 5622.
+- A rule test: a reading archway over a way out yields wall course on both sides of the gap and the arch; never a free arch.
+
+
+## Validation
+
+<route with tools/task_index.py route>
+
+## Decisions and evidence
+
+Filed by the Stabilize session from the FIX.1241 review (<storage>/ticket-analysis-1216/review-1241.md), 2026-12-18.
+
+## Handoff / resume
+
+Updated: 2026-12-18 Europe
+Next: a fixer, after FIX.1241's bake.
