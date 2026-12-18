@@ -1,0 +1,50 @@
+---
+id: "PERF.153"
+kind: "perf"
+status: "open"
+priority: "P1"
+area: "perf"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+---
+
+# PERF.153 — Main thread on performance cores: on hybrid CPUs pin the main thread to the P cores at start
+## Goal and scope
+
+Request: the user, 2026-12-17: "Do we have something like "main core"? ... does godot pick the core affinity properly on a system with E-cores and P-cores?"
+Outcome: on a hybrid CPU (cpu_core and cpu_atom lists both present, Linux) the game moves its main thread onto the P cores at start; worker threads stay free. Off hybrid CPUs or off Linux nothing changes.
+Depends on: PERF.152 (core logging, the proof).
+Constraints: no comments in code; a performance switch in PerformanceSwitches (FEAT.664) if one fits, default on once measured.
+
+Fact and owner: new: main_thread.cores -> src/runtime/core/main_core.gd:MainCore
+
+## Acceptance
+
+- On Linux with /sys/devices/cpu_core/cpus and /sys/devices/cpu_atom/cpus both listed, the world's start moves only the main thread (its id from /proc/thread-self/stat) onto the cpu_core list with `taskset -p -c`; the game's log has one line `main core: main thread N pinned to P cores ...`.
+- Off Linux, without both lists, or with `INDEMMA_MAIN_CORE=0` / user argument `--no-main-core`, nothing is pinned and the line says why (`main core: not pinned, ...`). No performance config exists on main (PerformanceSwitches, FEAT.664, not landed), so the override is the env/argument pair.
+- The P/E lists are parsed by CoreMeter (PERF.152) alone.
+
+## Validation
+
+- tests/main_core_smoke.gd (fast): the decision on fixture lists and files (hybrid pins cpu_core; one kind, a missing or broken list, off Linux or the switch pin nothing), the thread id from a stat line, the taskset arguments, and on a non-hybrid machine the start pins nothing.
+- tests/core_meter_smoke.gd: the shared parser is unchanged.
+- Live follow-up on the hybrid laptop: the start line names P cores, `grep Cpus_allowed_list /proc/<pid>/task/*/status` shows the main thread on P cores and the WorkerThreadPool threads on all; frame p50/step and startup models against the 2026-12-18 core test.
+
+## Decisions and evidence
+
+Laptop core test 2026-12-18 (main 65f370d5d1, report arch:<storage>/perf/core-test-2026-12-18/REPORT-2026-12-18.md):
+no affinity, the main thread sat on P cores 45 % / E cores 55 % of 308 samples across 12 cores. With the whole game under `taskset -c 0-3`: filling frame p50 43.5 -> 36.0 ms (-17 %), step 93.9 -> 73.8 ms (-21 %), work p90 74 -> 44 ms, startup models 16.4 -> 12.0 s. Both runs CPU-bound (work 26-36 ms, gpu 13-16 ms).
+Proposal (coordinator session): pin only the main thread (its TID from /proc/thread-self), e.g. `taskset -p -c <P list> <tid>` once at start, so workers keep the E cores.
+
+## Handoff / resume
+
+Updated: 2026-12-18 (Europe; fixer)
+Commit: see branch perf/main-thread-pcores-1218
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: MainCore (src/runtime/core/main_core.gd) decides from CoreMeter's lists and pins the main thread with one taskset call at MapExplorer._ready (after the game log is attached); fact row main_thread.cores.
+Validation: main_core_smoke 16 checks passed on the edit machine (no hybrid CPU: "not pinned, no hybrid CPU"); core_meter_smoke passed.
+Gate: quick_gate --landing on 03ce594696 FAILED only in tests/test_fact_owners.py (2 failures; the new fact row main_thread.cores is listed among those it flags).
+Next action: fix the main_thread.cores row so test_fact_owners passes, rerun the gate; then the laptop run per Validation's live follow-up, then decide default-on as a PerformanceSwitches entry once FEAT.664 lands.
+Blockers / unverified: real pinning untested (no hybrid CPU here). Threads the game itself starts after the pin (IoQueue, LinkThread, frame log writer, MainThreadWaits, Workers.thread) inherit the P-only mask under Linux; the engine WorkerThreadPool, render and audio threads start before scripts and keep every core. Needs taskset (util-linux) on PATH; without it the line says so.
