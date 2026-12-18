@@ -86,6 +86,7 @@ var _unclosed: int = 0
 var _nodes_began: int = 0
 var _nodes_ended: int = 0
 var _attributed_before: int = 0
+var tallies: Dictionary[StringName, int] = {}
 var _attributed_nodes: int = 0
 var _nodes_at_start: int = 0
 var _memory_at_start: int = 0
@@ -156,6 +157,11 @@ func share() -> void:
 func unshare() -> void:
 	if Engine.has_meta(SHARED) and Engine.get_meta(SHARED) == self:
 		Engine.remove_meta(SHARED)
+
+static func tally(name: StringName, count: int) -> void:
+	var budget: FrameBudget = shared()
+	if budget != null:
+		budget.tallies[name] = count
 
 static func shared() -> FrameBudget:
 	if not Engine.has_meta(SHARED):
@@ -784,6 +790,11 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 			pieces_ms[str(entry[0])] = {"n": piece["n"], "what": piece["what"], "ms": snappedf(TypedRead.int_val(piece["usec"]) / 1000.0, 0.01)}
 	if not pieces_ms.is_empty():
 		line["pieces"] = pieces_ms
+	if not tallies.is_empty():
+		var counts: Dictionary = {}
+		for name: StringName in tallies:
+			counts[String(name)] = tallies[name]
+		line["tallies"] = counts
 	var clocked_ms: Dictionary = {}
 	for owner: String in last_frame.get("clocked", {}):
 		var sums: PackedInt64Array = last_frame["clocked"][owner]

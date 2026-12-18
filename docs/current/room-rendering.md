@@ -31,7 +31,6 @@ how large is in [map-layout.md](map-layout.md); its floor and the ground under i
 | `src/runtime/rooms/map_roof.gd` | `MapRoof`: the lid over a building, its covering, its fade |
 | `src/runtime/rooms/room_ceiling.gd` | `RoomCeiling`: what is overhead seen from inside: rock, a vault, hewn rock, timber |
 | `src/runtime/rooms/room_phases.gd` | `RoomPhases`: what a room's build costs the main thread, by phase |
-| `src/runtime/world/shaders/terrain_cliff.gdshader` | The floor shader's `CLIFF` variant, for a room with a cliff side |
 | `data/overlays/readings_sides.json` | Generated: closed sides (`boundaries`) and `side_kinds` from the readings |
 | `data/overlays/layout_hand.json`, user overlay | Hand `boundaries`, `door_looks`, `door_leaves`, `building`, `masonry`, `wall_kit` |
 

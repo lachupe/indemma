@@ -61,6 +61,26 @@ def hand_sides(overlays_dir):
     return out
 
 
+def hand_models(overlays_dir):
+    """{(map room id, side): (model, line name)} of the hand's lines that name the `model` their sides' pieces draw (sides_hand.json in
+    `overlays_dir`; bake/side_pieces/side_variants.py checks the model is one of its family's), {} without the file."""
+    path = os.path.join(overlays_dir, "sides_hand.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        lines = json.load(handle).get("lines") or {}
+    out = {}
+    for name, line in sorted(lines.items()):
+        if not line.get("model"):
+            continue
+        for text in line.get("sides") or ():
+            rid, _, side = str(text).partition(" ")
+            if side not in SIDES:
+                raise HandLineError("sides_hand.json line %r: side %r is not '<room> north|east|south|west'" % (name, text))
+            out[(rid, side)] = (str(line["model"]), name)
+    return out
+
+
 def face_lines(overlays_dir):
     """([(map room id, side, way, height, line name)], [(line name, why)]) of the hand's face lines (sides_hand.json in `overlays_dir`, a kind
     HAND_KINDS lays as one of FACE_KINDS): the one reader of a face line's height statement (the story's bound across, faces_across(); the

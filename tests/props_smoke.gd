@@ -102,7 +102,7 @@ func run() -> void:
 	check(not halls_banned.is_empty(), "The file names a place that bans some style")
 	var styles: Dictionary = (PropLooks.KIT_STYLES.data as Dictionary).get("styles", {})
 	var kits_named: Dictionary = {}
-	for entry: Variant in NatureKit.imported_pieces().values():
+	for entry: Variant in ImportedPieces.rows().values():
 		kits_named[str((entry as Dictionary).get("kit", ""))] = true
 	for kit: String in styles:
 		check(kits_named.has(kit), "Styled kit %s has pieces" % kit)

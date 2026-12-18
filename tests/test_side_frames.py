@@ -19,6 +19,7 @@ from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
 from bake.inputs import spaces
+from bake.side_pieces.support import SLACK
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
 
@@ -732,6 +733,26 @@ class LandOrFrame(unittest.TestCase):
         floors = spaces.land_floors(spaces.drawn_floors(rows), table["frames"], off, keep={"flet"})
         self.assertEqual(set(floors), {"land", "flet"})
 
+    def test_a_storey_0_room_drawn_a_storey_off_its_floor_is_not_on_the_land_but_a_land_room_or_a_small_lift_is(self):
+        table, facts = self.table()
+        rows = {"land": {"floor": 10.0}, "cellar": {"floor": 10.0, "stand": 5.4}, "loft": {"floor": 10.0, "stand": 14.6},
+                "step": {"floor": 10.0, "stand": 11.0}, "own": {"floor": 10.0, "stand": 14.6, "land": True},
+                "upper": {"floor": 10.0, "realised_storey": 1}}
+        off = spaces.off_land(rows)
+        self.assertEqual(off, {"cellar", "loft", "upper"})
+        self.assertEqual(spaces.off_storeys(rows), {"cellar": 0, "loft": 0, "upper": 1})
+        floors = spaces.land_floors(spaces.drawn_floors(rows), table["frames"], off)
+        self.assertEqual(set(floors), {"land", "step", "own"})
+
+    def test_the_plan_before_the_stands_names_the_rooms_off_the_land_from_their_lifts_as_the_stands_do(self):
+        levels = {"cellar": {"space": "s", "lift": -4.6, "storey": -1}, "loft": {"space": "s", "lift": 4.6},
+                  "step": {"space": "s", "lift": 1.0}, "own": {"space": "s", "lift": 4.6}}
+        plan = {"land": {"floor": 10.0}, "cellar": {"floor": 10.0}, "loft": {"floor": 10.0}, "step": {"floor": 10.0},
+                "own": {"floor": 10.0, "land": True}}
+        stood = {rid: dict(row, stand=spaces.drawn_floors(plan, levels)[rid]) for rid, row in plan.items()}
+        self.assertEqual(spaces.off_land(plan, levels), {"cellar", "loft"})
+        self.assertEqual(spaces.off_land(plan, levels), spaces.off_land(stood))
+
     def test_a_room_drawn_off_its_cell_has_its_sides_where_it_is_drawn(self):
         table, facts = self.table()
         world = self.land(table, facts)
@@ -753,6 +774,10 @@ class LandOrFrame(unittest.TestCase):
         self.assertTrue(on_land and in_frames)
         self.assertFalse(on_land & in_frames)
         self.assertTrue({"tree:north|", "land:north|"} <= on_land)
+
+
+def level_support(height):
+    return sp.Ground(np.full((200, 200), height, np.float32), -50, 50, 100, 100, 2)
 
 
 class WorldStoreys(unittest.TestCase):
@@ -777,7 +802,7 @@ class WorldStoreys(unittest.TestCase):
 
     def test_a_room_off_storey_0_has_its_kit_walls_at_its_storey_off_its_level(self):
         world, edges, storeys = self.world()
-        framed = sf.world_storeys(world, storeys, edges)
+        framed = sf.world_storeys(world, storeys, edges, level_support(10.0))
         self.assertEqual(sf.failures(framed), [])
         self.assertEqual(sorted((f["frame"], f["storey"]) for f in framed), [("", -1), ("", 1)])
         for f in framed:
@@ -794,11 +819,86 @@ class WorldStoreys(unittest.TestCase):
             self.assertEqual(t[4], 0)
             self.assertEqual(t[5] != 0, bool(np.isin(roles, kit).all()))
 
+    def test_a_storey_0_room_drawn_a_storey_off_its_land_has_its_kit_on_its_own_floor_at_storey_0(self):
+        world, edges, _ = self.world()
+        world["rooms"]["cel"].update(z=0, floor=5.4)
+        world["rooms"]["cel2"].update(z=0, floor=5.4)
+        heights = {"land": {"floor": 10.0}, "cel": {"floor": 10.0, "stand": 5.4}, "cel2": {"floor": 10.0, "stand": 5.4}}
+        framed = sf.world_storeys(world, spaces.off_storeys(heights), [e for e in edges if e["a"] != "att"], level_support(10.0))
+        self.assertEqual(sf.failures(framed), [])
+        self.assertEqual([(f["frame"], f["storey"]) for f in framed], [("", 0)])
+        r = framed[0]["result"]
+        self.assertTrue(r["kit"])
+        for key in r["kit"]:
+            self.assertTrue(r["pieces"][key] and all(p.role in sk.ROLES and abs(p.z - 5.4) < 1.0 and abs(p.z - 10.0) > 2.3
+                                                     for p in r["pieces"][key]), key)
+
+    def test_a_storey_0_room_drawn_a_storey_over_its_land_stands_on_the_support_its_walls_up_to_its_floor(self):
+        world, edges, _ = self.world()
+        world["rooms"]["cel"].update(z=0, floor=14.6)
+        world["rooms"]["cel2"].update(z=0, floor=14.6)
+        heights = {"land": {"floor": 10.0}, "cel": {"floor": 10.0, "stand": 14.6}, "cel2": {"floor": 10.0, "stand": 14.6}}
+        storeys = spaces.off_storeys(heights)
+        mine = [e for e in edges if e["a"] != "att"]
+        aloft = sf.world_storeys(world, storeys, mine, level_support(100.0))
+        framed = sf.world_storeys(world, storeys, mine, level_support(10.0))
+        self.assertEqual(sf.failures(framed), [])
+        self.assertEqual([(f["frame"], f["storey"]) for f in framed], [("", 0)])
+        r, before = framed[0]["result"], aloft[0]["result"]
+        self.assertTrue(r["kit"])
+        self.assertTrue(any(p.z > 10.0 + SLACK for ps in before["pieces"].values() for p in ps))
+        for key, ps in r["pieces"].items():
+            self.assertTrue(all(p.z <= 10.0 + SLACK for p in ps), key)
+        for key in r["kit"]:
+            self.assertEqual(max(round(p.z + p.h, 3) for p in r["pieces"][key]), max(round(p.z + p.h, 3) for p in before["pieces"][key]), key)
+
+    def test_a_small_storey_0_room_drawn_a_storey_over_its_land_stands_on_the_support(self):
+        world, edges, _ = self.world()
+        world["rooms"]["cel"].update(z=0, floor=14.6)
+        world["rooms"]["cel2"] = dict(fact("FIELD"), x=11, y=5, z=0, floor=14.6)
+        pw.drawn_at(world["rooms"]["cel2"], [10.75, 4.75, 0.5, 0.5, 0, 0.5])
+        heights = {"land": {"floor": 10.0}, "cel": {"floor": 10.0, "stand": 14.6}, "cel2": {"floor": 10.0, "stand": 14.6}}
+        storeys = spaces.off_storeys(heights)
+        small = ["cel2:north|", "cel2:south|"]
+        mine = [e for e in edges if e["a"] == "cel"] + [closed("cel2", s) for s in ("north", "south")]
+        aloft = sf.world_storeys(world, storeys, mine, level_support(100.0))
+        framed = sf.world_storeys(world, storeys, mine, level_support(10.0))
+        self.assertEqual(sf.failures(framed), [])
+        self.assertTrue(any(p.z > 10.0 + SLACK for k in small for p in aloft[0]["result"]["pieces"][k]))
+        for k in small:
+            ps = framed[0]["result"]["pieces"][k]
+            self.assertTrue(ps and all(p.z <= 10.0 + SLACK for p in ps), k)
+
+    def test_a_storey_0_room_off_its_land_clears_or_lets_the_land_s_corridors_on_its_layer_and_the_file_holds_one_row(self):
+        from bake.side_pieces import way_clear
+        world, edges, _ = self.world()
+        world["rooms"]["cel"].update(z=0, floor=5.4)
+        world["rooms"]["cel2"].update(z=0, floor=5.4)
+        heights = {"land": {"floor": 10.0}, "cel": {"floor": 10.0, "stand": 5.4}, "cel2": {"floor": 10.0, "stand": 5.4}}
+        storeys, mine = spaces.off_storeys(heights), [e for e in edges if e["a"] != "att"]
+        wall = sf.world_storeys(world, storeys, mine, level_support(10.0))[0]["result"]["pieces"]["cel:north|"]
+        way = {"key": "land:south|", "cx": sum(p.x for p in wall) / len(wall), "cy": wall[0].y, "ax": 0.0, "ay": 1.0, "hw": 1.0,
+               "hl": sp.WAY_HALF_LEN, "u": 0.0, "w": 2.0, "to": "", "h": way_clear.CLEAR_H}
+        land = land_result()
+        land["way_checks"] = {way["key"]: sp.way_row(way, set())}
+        for beside, held in (((), False), ((way,), True)):
+            framed = sf.world_storeys(world, storeys, mine, level_support(10.0), beside=beside)
+            self.assertEqual(sf.failures(framed), [])
+            keys, ps, c = sp.flat(framed[0]["result"])
+            hits = way_clear.corridor_hits(c["x"], c["y"], c["wr"], c["h"], c["z"], way_clear.ANY_GROUND, way["cx"], way["cy"], way["ax"], way["ay"],
+                                           way["hw"], way["hl"], way["h"])
+            standing = {keys[c["edge"][i]] for i in hits if ps[i].role not in sp.NONBLOCK_ROLES}
+            rows = [r for r in sf.ways_doc(land, framed)["ways"] if r[0] == way["key"]]
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0][1:4], [0, 0, 0])
+            self.assertEqual(standing <= set(rows[0][-1]), held, (standing, rows))
+            self.assertTrue(standing or held)
+
     def test_a_tree_room_and_a_side_taken_lay_no_storey_wall_a_small_room_its_own_at_its_scale(self):
         world, edges, storeys = self.world()
         world.update(aloft={"att"})
         pw.drawn_at(world["rooms"]["cel2"], [10.75, 4.75, 0.5, 0.5, -1, 0.5])     # FEAT.210 step 2: cel2 drawn in half its cell
-        framed = sf.world_storeys(world, storeys, edges, taken={"cel:north|"})
+        framed = sf.world_storeys(world, storeys, edges, level_support(10.0), taken={"cel:north|"})
         laid = {k: ps for f in framed for k, ps in f["result"]["pieces"].items() if ps}
         self.assertEqual(set(laid), {"cel:south|", "cel:east|cel2:west", "cel2:north|", "cel2:south|"})
         full = max(p.h for p in laid["cel:south|"])
@@ -811,7 +911,7 @@ class WorldStoreys(unittest.TestCase):
         world, edges, storeys = self.world()
         plain = [closed("dip", s) for s in ("north", "east")]
         world["rooms"]["dip"] = dict(fact("FIELD"), x=30, y=5, z=-1, floor=3.0)
-        framed = sf.world_storeys(world, dict(storeys, dip=-1), edges + plain)
+        framed = sf.world_storeys(world, dict(storeys, dip=-1), edges + plain, level_support(10.0))
         self.assertEqual(sf.failures(framed), [])
         result = next(f["result"] for f in framed if f["storey"] == -1)
         self.assertEqual(sorted(result["course"]), ["dip:east|", "dip:north|"])

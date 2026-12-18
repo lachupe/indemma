@@ -12,10 +12,12 @@ A row: {"id", "sees" (what the player sees), "stage" (docs/architecture/where-th
 ("file" or "file:function"), "record" (the shipped file and field, or ""), "readers" [files], "mirrors" [{"file", "of",
 "parity"}]: a copy both sides must keep, held to the owner by a parity test on shared rows, "forbid" [{"pattern" (a
 regex, matched per line), "paths" (globs, default every .py and .gd under bake/, tools/, src/), "allow" [files],
-"known" [files: the copies standing today], "removed_by" (the ticket step that deletes them)}], "guards" [the owner
+"known" [files: the copies standing today], "removed_by" (the ticket step that deletes them), "sample" [lines: the
+removed form, each of which the pattern must match}], "guards" [the owner
 tests that already hold it], "drawn_check" (a check that reads what is drawn, or ""), "ticket", "state" ("settled" or
 "open")}. Top level: "rows", "mirror_phrases" {"pattern", "known"} (a file that says it copies a rule and is not a
-registered mirror), "unchecked_ceiling" (rows without a drawn_check; only falls).
+registered mirror), "unchecked_ceiling" (rows without a drawn_check; only falls), "unmatched_ceiling" (forbid patterns
+that match no line of the tree and have no `sample`: a pattern that can match nothing guards nothing; only falls).
 
 The handover refusals (`handover`): (1) a branch that changes one side of a registered mirror and not the other, unless
 a commit says `Mirror-checked: <fact id>: <why>`; (2) a branch whose changed lines in a `known` copy match that copy's
@@ -93,6 +95,7 @@ def problems(root: str = ROOT, registry: dict | None = None) -> list[str]:
     rows = registry.get("rows", [])
     out = []
     seen = set()
+    unmatched = []
     for row in rows:
         ident = row.get("id", "?")
         for key in ("id", "sees", "stage", "owner", "state", "ticket"):
@@ -133,6 +136,12 @@ def problems(root: str = ROOT, registry: dict | None = None) -> list[str]:
             out.append("%s: its record %s does not exist (a layer under %s is a committed file)" % (ident, record, COMMITTED_LAYERS))
         for forbid in row.get("forbid", []):
             found = matches(root, forbid["pattern"], forbid.get("paths"))
+            regex = re.compile(forbid["pattern"])
+            for line in forbid.get("sample", []):
+                if not regex.search(line):
+                    out.append("%s: its forbid /%s/ does not match its sample %r" % (ident, forbid["pattern"], line))
+            if not found and not forbid.get("sample"):
+                unmatched.append("%s /%s/" % (ident, forbid["pattern"]))
             allowed = set(forbid.get("allow", [])) | set(forbid.get("known", []))
             for rel in sorted(found - allowed):
                 out.append("%s: %s copies it (/%s/): call or import the owner %s instead, or register it"
@@ -151,6 +160,10 @@ def problems(root: str = ROOT, registry: dict | None = None) -> list[str]:
                        "call the owner" % (rel, phrases["pattern"]))
         for rel in sorted(known - found):
             out.append("mirror_phrases: %s is listed but no longer says it: take it off `known`" % rel)
+    ceiling = registry.get("unmatched_ceiling")
+    if ceiling is not None and len(unmatched) > ceiling:
+        out.append("%d forbid patterns match no line and have no `sample`, over the ceiling %d (it only falls; escape a literal's "
+                   "regex characters, or give the removed form as `sample`): %s" % (len(unmatched), ceiling, ", ".join(unmatched)))
     unchecked = [row["id"] for row in rows if not row.get("drawn_check")]
     ceiling = registry.get("unchecked_ceiling")
     if ceiling is not None and len(unchecked) > ceiling:

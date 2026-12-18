@@ -44,8 +44,26 @@ static func _pattern() -> RegEx:
 	# Made as it is asked for: a pattern kept in a static would be one more static var (tests/architecture_smoke.gd).
 	return WordLists.rx("lava_pool.NAMES")
 
-## Lays the lava of a room that is lava, or of a bridge over lava, and lights it. Whether it did. Not in a miniature,
-## whose rooms are too small for a light each; called once the room's ground is laid, before it is put on its layers.
+static func molten(surface: SurfaceTool, at: Vector3, heat: float) -> void:
+	surface.set_normal(Vector3.UP)
+	surface.set_color(Color(heat, heat, heat, 1.0))
+	surface.add_vertex(at)
+
+static func sheet_of(surface: SurfaceTool) -> MeshInstance3D:
+	var sheet := MeshInstance3D.new()
+	sheet.name = SHEET
+	sheet.mesh = GpuReadback.shown(surface)
+	sheet.material_override = MaterialLibrary.shaded(LavaShader)
+	DrawReach.none(sheet)
+	return sheet
+
+static func warm_drawn() -> Array[Dictionary]:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for at: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]:
+		molten(surface, at, 1.0)
+	return [{"piece": sheet_of(surface)}]
+
 static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
 	if catalogue == null or view.miniature or not catalogue.rooms.has(view.id) or RoomGroundFrame.ground_node(view).has_node(SHEET):
 		return false
@@ -79,20 +97,11 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var level: float = UNDER_DECK if spanned else OVER_FLOOR
 	for j: int in range(cells):
 		for i: int in range(cells):
-			# Wound to face up (clockwise seen from above).
 			for corner: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
-				var heat: float = heats[corner.y * (cells + 1) + corner.x]
-				surface.set_normal(Vector3.UP)
-				surface.set_color(Color(heat, heat, heat, 1.0))
 				var at := Vector3(-half + Grid.SIZE * corner.x / cells, 0.0, -half + Grid.SIZE * corner.y / cells)
-				# On the floor as it is drawn: a pool between rooms on other heights has a floor that runs to theirs.
 				at.y = level + (0.0 if spanned else DrawnGround.in_room(view, at))
-				surface.add_vertex(at)
-	var sheet := MeshInstance3D.new()
-	sheet.name = SHEET
-	sheet.mesh = GpuReadback.shown(surface)
-	sheet.material_override = MaterialLibrary.shaded(LavaShader)
-	DrawReach.none(sheet)
+				molten(surface, at, heats[corner.y * (cells + 1) + corner.x])
+	var sheet: MeshInstance3D = sheet_of(surface)
 	# Its layer before it is in the tree (RenderLayers.UNDRAWN_LAYER says why).
 	if view.sky == BakedRooms.UNDERGROUND:
 		sheet.layers = RenderLayers.ROCK_LAYER

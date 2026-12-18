@@ -339,8 +339,6 @@ func find_alt() -> void:
 	if not paths.is_empty():
 		alts["res://src/runtime/world/shaders/terrain.gdshader"] = load(paths[0])
 		alts["res://src/runtime/world/shaders/terrain_land.gdshader"] = load(paths[0])
-	if paths.size() > 1:
-		alts["res://src/runtime/world/shaders/terrain_cliff.gdshader"] = load(paths[1])
 	if not HeadlessWorld.argument("alt-land", "").is_empty():
 		alts["res://src/runtime/world/shaders/world_terrain_sampled.gdshader"] = load(HeadlessWorld.argument("alt-land"))
 	var stack: Array[Node] = [root]

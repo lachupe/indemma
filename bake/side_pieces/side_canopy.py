@@ -77,7 +77,7 @@ def lay(sp, g, rng, rec, ground):
     """The canopy pieces of a CANOPY side `rec` (side_compose's record: `platform` the floor, `into` -1 into face a, +1 into face b) on
     geometry `g` of side_pieces (`sp`): leaf clumps in two layers and a limb, lifted to the platform over the ground under each. A piece's z is
     its middle. A clump is 2r across and 2r times its squash high (the old leaves scaled a two-high ball so); the limb's file width is its
-    LENGTH (SideDraw.LINEAR), its height its thickness."""
+    LENGTH (its family is `linear`, data/props/side_families.json), its height its thickness."""
     floor, into = float(rec["platform"]), float(rec.get("into", -1.0))
     opening = "entrance" in rec and not rec.get("secret")
     out = []
