@@ -1,12 +1,11 @@
 ---
 id: "FIX.771"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-blocked_on: "user"
 ---
 
 # FIX.771 — MMapper marks 12 rooms changed right after a plain map load (a save would rewrite the map)
@@ -73,3 +72,9 @@ game's data is unaffected; only the .mm2 differs. Each room's cells, both files:
 
 Asked A (re-save the store map in MMapper once), B (our fork stops counting load-time repairs as changes) or C (leave it). The user
 chose "Re-save the store map (Recommended)": open the store map in MMapper once (off-screen), save it, and push it as the new store map.
+
+## Acceptance 2026-12-17: done
+
+The user's words (tools/accept.py, 2026-12-17-2319-answers.json):
+
+> resolved, close (board answer 05936ea33b76, 23:18)
