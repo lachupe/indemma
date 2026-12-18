@@ -1,9 +1,5 @@
 # tier: fast
 extends "res://tests/test_support.gd"
-# An arch stands wherever the room's words name one (FEAT.144 T10; the user, 2026-11-08: "Archway whenever named"). Rules on
-# synthetic rooms, no map: each pair is a room and one across its east side joined by an exit.
-#
-#   ./run.sh --headless --script tests/arches_smoke.gd
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const EAST: int = 2
@@ -33,7 +29,6 @@ func arch_of(view: MapRoomView) -> Node:
 	var found: Array[Node] = view.find_children("Arch", "Node3D", true, false)
 	return found[0] if not found.is_empty() else null
 
-## Props the builder stood in the room for the way kinds (an archway or portcullis standing loose).
 func loose_ways(view: MapRoomView) -> int:
 	var count: int = 0
 	for node: Node in view.find_children("*", "Node3D", true, false):
@@ -50,23 +45,32 @@ func with_prop(overlay: MapOverlay, id: String, prop: String) -> void:
 func kind(map: MapCatalogue, id: String) -> String:
 	return BakedEdges.of(map).record(id, "east").way_kind
 
+func walled(map: MapCatalogue, ids: Array[String]) -> void:
+	var ways: BakedEdges = BakedEdges.of(map)
+	var pieces := SidePieces.new()
+	for id: String in ids:
+		pieces.arches[ways.record(id, "east").key] = true
+	ways.bake_pieces = pieces
+
 func run() -> void:
 	var map := MapCatalogue.new()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
-	var plain: String = pair(map, 0, "An archway leads east.")
+	var plain: String = pair(map, 0, "An archway leads east.", false, "", "INDOORS")
 	var gateway: String = pair(map, 1, "A gateway opens to the east.")
 	var away: String = pair(map, 2, "An archway leads north.")
 	var door: String = pair(map, 3, "An archway leads east.", true, "door")
-	var ruin: String = pair(map, 4, "A ruined arch stands to the east.")
+	var ruin: String = pair(map, 4, "A ruined arch stands to the east.", false, "", "INDOORS")
 	var none: String = pair(map, 5, "Grass.")
-	var prop_open: String = pair(map, 6, "Grass.")
-	var prop_wood: String = pair(map, 7, "A carved, wooden arch stands to the east.")
-	var prop_bars: String = pair(map, 8, "Grass.")
+	var prop_open: String = pair(map, 6, "A hall.", false, "", "INDOORS")
+	var prop_wood: String = pair(map, 7, "A carved, wooden arch stands to the east.", false, "", "INDOORS")
+	var prop_bars: String = pair(map, 8, "A hall.", false, "", "INDOORS")
 	var bars_door: String = pair(map, 9, "A portcullis hangs in the doorway to the east.", true, "")
 	var door_words: String = pair(map, 10, "An archway leads east.", true, "door")
 	var bars_loose: String = pair(map, 11, "A large iron gate hangs here halfway open with its long sharp ends pointing towards the ground.", false, "", "INDOORS")
 	var bars_iron: String = pair(map, 12, "A paved yard.", false, "", "CITY")
-	var bars_across: String = pair(map, 13, "Grass.")
+	var bars_across: String = pair(map, 13, "A hall.", false, "", "INDOORS")
+	var free: String = pair(map, 14, "An archway leads east.")
+	var unwalled: String = pair(map, 15, "An archway leads east.", false, "", "INDOORS")
 	with_prop(overlay, prop_open, "archway@east")
 	with_prop(overlay, prop_wood, "archway@east")
 	with_prop(overlay, prop_bars, "portcullis@east")
@@ -79,6 +83,7 @@ func run() -> void:
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
+	walled(map, [plain, ruin, prop_open, prop_wood, prop_bars, bars_across, door, door_words, bars_door, away])
 
 	check(kind(map, plain) == "arch", "an open way whose own side words say an archway is an arch, got '%s'" % kind(map, plain))
 	check(kind(map, gateway) == "gateway", "a gateway is a gateway, got '%s'" % kind(map, gateway))
@@ -89,6 +94,8 @@ func run() -> void:
 	var stone: MapRoomView = built(map, overlay, plain)
 	check(arch_of(stone) != null, "an arch piece stands on a named archway")
 	check(arch_of(built(map, overlay, away)) == null, "no arch where another side is named")
+	check(arch_of(built(map, overlay, free)) == null, "no arch where the bake's side holds no wall on both sides of it: never a single archway (ADR 0427)")
+	check(arch_of(built(map, overlay, unwalled)) == null, "a walled room's arch stands only where the bake says its side holds wall on both sides")
 	check(arch_of(built(map, overlay, door)) == null, "no loose arch beside a door")
 	var ruined: Node = arch_of(built(map, overlay, ruin))
 	check(ruined != null and bool((ruined.get_meta("arch_choice") as Dictionary)["ruin"]), "a ruined arch takes the ruin choice")
@@ -119,7 +126,7 @@ func run() -> void:
 		MapProps.build(yard, map, overlay)
 		check(loose_ways(yard) == 0, "a portcullis without a side stands no loose prop (room %s: %d)" % [loose, loose_ways(yard)])
 	check(PropNames.side_owned("portcullis") and PropNames.side_owned("portcullis:iron") and not PropNames.side_owned("archway"),
-		"a portcullis is a way's look with or without a side; a lone archway may stand")
+		"a portcullis is a way's look with or without a side; an archway is a prop the bake keeps to a side")
 
 	var said: Dictionary = {"kind": "elven_open", "kit": "elven", "bars": false}
 	check(RoomArches.choice(said, true, false)["piece"] == "gate_open", "an elven arch record: the elven gate_open")

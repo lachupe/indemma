@@ -6,6 +6,22 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-18 — A land tile beside the player no longer shows as a black square with colour noise when the game window is in the background while the land bakes.
+
+## 2026-12-18 — Entering a cave no longer freezes for seconds while a missing shader compiles
+
+## 2026-12-18 — An archway written on a wall with no way through now stands in that wall as a blind arch, and the Dark Hallway's arch stands in its south wall instead of free in the hall.
+
+## 2026-12-18 — In a town drawn on its own land, the ground no longer opens under a house whose floor is hidden by its model.
+
+## 2026-12-18 — Archways drawn by the client now stand only where the bake finds wall on both sides of them.
+
+## 2026-12-18 — Archways no longer stand on their own: a way's arch needs wall on both sides, and the free-standing arches in the Mystical Ring, the temple hallway and the Rivendell vale are gone.
+
+## 2026-12-18 — A lone archway no longer stands free in a room; an arch is drawn only in a wall with a way through it.
+
+## 2026-12-18 — A climb up under open sky is drawn as a rock face, never a rope or frame floating in the air; holes "in the ground" no longer make a hole up.
+
 ## 2026-12-18 — The start window's Play online and Play offline wait until the world has finished loading
 
 ## 2026-12-18 — Test probes stop at once, naming the broken file, when the game's scripts do not compile.
@@ -281,19 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — The Messages request checkbox sits beside its label, including on narrow phones.
 
 ## 2026-12-15 — Worker gates check direct dependencies and prop fit, leaving broader suites to landing and verification.
-
-## 2026-12-15 — The bake plan lists five follow-ups for incremental calculation and export, with test cases and measurements.
-
-## 2026-12-15 — The fast-loop test plan links the four follow-ups and the evidence each needs.
-
-## 2026-12-15 — Sound tests now clean up listeners before their map windows and exercise mute with initialized audio buses.
-
-## 2026-12-15 — Weather can use the installed fallback recording outdoors and through a roof.
-
-## 2026-12-15 — Missing sounds free their slots. Audio commands explain unavailable tracks and allow four one-shots and four loops at once.
-
-## 2026-12-15 — The Journal shows what landed, its effect, remaining work and a session-selected ticket picture.
-
-## 2026-12-15 — Graphics offers an optional Atlas treatment for distant open-world terrain while keeping the landscape in 3D.
-
-## 2026-12-15 — Graphics groups lighting and shadows, explains their costs and lets you switch contact shadows and surface reflections independently.
