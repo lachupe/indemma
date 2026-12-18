@@ -11,9 +11,9 @@ topic_plan: "self"
 fast_check: "prop_tooltip_pointer_smoke"
 deep_check: "live start-up with a still mouse"
 implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
-stage: "gate"
+stage: "package"
 branch: "fix/start-tooltip-1218"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-18T11:20:03Z"}
+stage_note: "set by Orga after FEAT.648 (see ~/mume/HANDOVER-ORGA.md)"
 ---
 
 # FIX.1260 — At start, with no mouse movement, a hover tooltip of the hidden scene behind shows (a mural)
