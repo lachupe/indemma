@@ -433,21 +433,12 @@ func process_frame_work(_delta: float) -> void:
 ## Turns a row of pictures to the camera and sizes it so that a picture stands ICON_PIXELS high on screen.
 func face(row_node: Node3D, camera: Camera3D) -> void:
 	var distance: float = camera.global_position.distance_to(row_node.global_position)
-	var unit: float = clampf(world_per_pixel(camera, distance) * ICON_PIXELS, UNIT_LEAST, UNIT_MOST) * LabelKinds.size_factor(LabelKinds.THINGS)
+	var unit: float = clampf(LabelKinds.world_per_pixel(camera, row_node.global_position) * ICON_PIXELS, UNIT_LEAST, UNIT_MOST) * LabelKinds.size_factor(LabelKinds.THINGS)
 	var basis: Basis = camera.global_transform.basis.orthonormalized()
 	row_node.global_transform = Transform3D(basis.scaled(Vector3.ONE * unit), row_node.global_position)
 	var alpha: float = 1.0 - clampf((distance - FADE_NEAR) / maxf(FADE_FAR - FADE_NEAR, 0.001), 0.0, 1.0)
 	alpha *= LabelKinds.share(LabelKinds.THINGS, row_node.global_position)
 	row_node.visible = alpha > 0.02 and row_node.get_parent() != null and (pile.visible if row_node == heap_icons else herbs.visible)
-
-## How much of the world one pixel of the screen covers at `distance` from the camera.
-func world_per_pixel(camera: Camera3D, distance: float) -> float:
-	var height: float = float(get_viewport().get_visible_rect().size.y)
-	if height < 1.0:
-		return 0.0
-	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
-		return camera.size / height
-	return 2.0 * tan(deg_to_rad(camera.fov) / 2.0) * distance / height
 
 func describe(named: PackedStringArray = items, heading: String = "On the ground") -> String:
 	var lines: String = heading if named.size() <= MAX_SHAPES else "%s (%d things)" % [heading, named.size()]
