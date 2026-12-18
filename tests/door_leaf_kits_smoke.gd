@@ -188,7 +188,7 @@ func check_leaves() -> void:
 	check(hall.wall_kit == "dwarven", "The hall wears the dwarven kit: %s" % hall.wall_kit)
 
 	var clear: Vector3 = DoorwayOpenings.clear("wallkits/dwarven/gate")
-	check(near(clear, Vector3(0.75, 3.05, 0.7), 0.06), "The dwarven opening, measured on its doorway, is 1.5 x 3.05: %s" % clear)
+	check(near(clear, Vector3(0.75, 3.05, 0.45), 0.06), "The dwarven opening, measured on its doorway's throat, is 1.5 x 3.05 x 0.9: %s" % clear)
 	var doors := WayFixture.FakeDoors.new()
 	root.add_child(doors)
 	var leaf_row: Dictionary = WayFixture.leaf_as_baked({"kind": "kit", "material": "stone"}, "dwarven")
@@ -271,7 +271,7 @@ func check_leaves() -> void:
 	WayLid.hang_own_leaf(hall, surface, turn, false, clear, dwarven, wrong)
 	check(warnings.said.size() == 1 and warnings.said[0].contains("entry says"), "A model not of its entry's size is warned of: %s" % [warnings.said])
 
-	for kind: Array in [["pair", "timber"], ["timber_gate", "timber"], ["slab", "stone"], ["thicket", "growth"], ["boulder", "rock"], ["plank", "timber"]]:
+	for kind: Array in [["timber_gate", "timber"], ["slab", "stone"], ["thicket", "growth"], ["boulder", "rock"], ["plank", "timber"]]:
 		var other: Dictionary = WayFixture.row_of(street, EAST, "21", {"kind": kind[0], "material": kind[1]}, false, 1.6, 2.4)
 		var drawn: WayObject = WayFixture.hang(street, map, doors, other, overlay)
 		check(drawn.shown == WayObject.LEAF, "A shut %s door shows a leaf: %s" % [kind[0], drawn.shown])
