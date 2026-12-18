@@ -336,7 +336,7 @@ func take_package(payload: Dictionary) -> void:
 		var kind: String = str(given.get("kind", "unknown")).to_lower()
 		var follower: Dictionary = {
 			"name": name, "bare": bare,
-			"label": str(given["label"]).strip_edges().to_lower() if given.get("label") is String else "",
+			"label": RoomChars.label_text(given.get("label")),
 			"kind": kind if kind in KINDS else "unknown",
 			"here": bool(given["here"]) if given.get("here") is bool else state != LOST,
 			"state": state if state in STATES else FOLLOWING,
