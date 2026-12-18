@@ -188,7 +188,7 @@ func build_next_piece() -> bool:
 	if piece == PIECE_GROUND:
 		build_ground_piece(catalogue, overlay)
 	elif piece < PIECE_TAIL:
-		build_side_piece(catalogue, overlay, piece - PIECE_SIDES)
+		build_side_piece(catalogue, piece - PIECE_SIDES)
 	elif piece == PIECE_TAIL:
 		build_tail_piece(catalogue, overlay)
 	else:
@@ -219,7 +219,7 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		climb_sides.append(BakedRooms.on_side(catalogue, id, "climb", side))
 	if phases != null: phases.lap(RoomPhases.STEPS)
 
-func build_side_piece(catalogue: MapCatalogue, overlay: MapOverlay, side: int) -> void:
+func build_side_piece(catalogue: MapCatalogue, side: int) -> void:
 	var facts: Dictionary = sides_known[side]
 	var closed: Dictionary = shell_facts.sides[side]
 	if bool(closed[ShellFacts.SEGMENTED]):

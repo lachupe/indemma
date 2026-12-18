@@ -54,7 +54,7 @@ var _to_close: Array[String] = []
 var _closed_at: int = -1
 var _closed_configured: int = -1
 var _closed_version: int = -1
-var _buildings: BuildingIndex = null
+var _buildings: WeakRef = null
 var closures_made: int = 0
 var closures_used: int = 0
 var closures_produced: int = 0
@@ -94,7 +94,7 @@ func progress() -> Vector2i:
 func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings: BuildingIndex = null) -> void:
 	if stage != IDLE:
 		return
-	_buildings = buildings
+	_buildings = weakref(buildings) if buildings != null else null
 	var count: int = tile_count()
 	if store == null or count == 0:
 		stage = MISSING
@@ -236,6 +236,9 @@ func _spend(part: StringName, at: int) -> int:
 	spent_usec[part] = spent_usec.get(part, 0) + now - at
 	return now
 
+func held_buildings() -> BuildingIndex:
+	return _buildings.get_ref() as BuildingIndex if _buildings != null else null
+
 func close_some(catalogue: MapCatalogue, until: int) -> void:
 	settle_knowledge(catalogue)
 	var at: int = Time.get_ticks_usec()
@@ -248,7 +251,7 @@ func close_some(catalogue: MapCatalogue, until: int) -> void:
 	var made: Array[ShellFacts] = []
 	made.resize(ids.size())
 	var overlay: MapOverlay = _overlay
-	var buildings: BuildingIndex = _buildings
+	var buildings: BuildingIndex = held_buildings()
 	FanOut.run(func(k: int) -> void: made[k] = ShellFacts.of(catalogue, overlay, ids[k], buildings), ids.size(), "RoomFill.facts")
 	if not ids.is_empty():
 		_close_usec = maxf(1.0, float(Time.get_ticks_usec() - at) / ids.size())
@@ -258,7 +261,7 @@ func close_some(catalogue: MapCatalogue, until: int) -> void:
 
 func shell_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String, buildings: BuildingIndex) -> ShellFacts:
 	var listed: Array[bool] = ShellFacts.listed_of(id)
-	if listed.has(true) or not prepare or buildings != _buildings:
+	if listed.has(true) or not prepare or buildings != held_buildings():
 		closures_produced += 1
 		return ShellFacts.of(catalogue, overlay, id, buildings, listed)
 	settle_knowledge(catalogue)
