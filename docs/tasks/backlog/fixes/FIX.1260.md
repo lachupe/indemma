@@ -1,7 +1,7 @@
 ---
 id: "FIX.1260"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "prop_tooltip_pointer_smoke"
 deep_check: "live start-up with a still mouse"
 implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
-stage: "package"
+landed: "3db8bc1dffac 2026-12-18"
+stage: "live"
 branch: "fix/start-tooltip-1218"
-stage_note: "set by Orga after FEAT.648 (see ~/mume/HANDOVER-ORGA.md)"
+stage_note: "Coordinator \u00b7 scenario \u00b7 At start-up with the mouse never moved, no prop tooltip shows behind the start screen; a pointer moved over the world and rested still names the prop"
 ---
 
 # FIX.1260 — At start, with no mouse movement, a hover tooltip of the hidden scene behind shows (a mural)
