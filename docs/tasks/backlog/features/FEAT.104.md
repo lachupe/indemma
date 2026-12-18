@@ -69,6 +69,13 @@ hollin-road, weathertop-trail); a laptop walk (docs/tasks/natural-separators/PER
 - Affects FEAT.91: the height rule is the acceptance of its packages 4, 10, 11; earth scarps (7) at least a storey;
   chasm depth (5) by class. Package order unchanged.
 
+## Order against the house kit (2026-12-17)
+
+The user, 2026-12-17: "Possibly, align with the house kit topic? May be some of the tickets only make sense afterwards?"
+AFTER KIT. The underground scale classes size halls whose walls, columns and doorways the house kit's dwarven stage
+(FEAT.633 stage 12) will draw. Sizing them before that stage would fit them to pieces that are going away. Start once
+that stage has landed.
+
 ## Handoff / resume
 
 Updated: 2026-10-23 CEST

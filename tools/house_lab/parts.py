@@ -20,13 +20,11 @@ JOIST_ZONE = LEVEL - STOREY
 
 @dataclass(frozen=True)
 class RoofStandIn:
-    eave: Fraction
     verge: Fraction
-    thick: Fraction
     owner: str
 
     def row(self) -> dict:
-        return {"owner": self.owner, "eave": float(self.eave), "verge": float(self.verge), "thick": float(self.thick)}
+        return {"owner": self.owner, "verge": float(self.verge)}
 
 
 @dataclass(frozen=True)
@@ -43,21 +41,50 @@ class Measures:
     plinth: Fraction
     header: Fraction
     lean_min_pitch: float
-    roof_pitch: float
     roof: RoofStandIn
 
 
 TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
-                        lean_min_pitch=10.0, roof_pitch=50.0, roof=RoofStandIn(eave=q("0.8"), verge=q("0.5"), thick=q("0.3"),
+                        lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
                                                               owner="roof.numbers"))
 DEFAULT_FAMILY = "timber_house"
+
+
+@dataclass(frozen=True)
+class Covering:
+    key: str
+    pitch: tuple[float, float]
+    thick: Fraction
+    eave: tuple[Fraction, Fraction]
+    material: str
+    eave_default: Fraction
+    pitch_default: float
+
+
+COVERINGS: dict[str, Covering] = {
+    "thatch": Covering("thatch", (50.0, 55.0), q("0.45"), (q("0.6"), q("0.9")), "thatch", q("0.75"), 52.0),
+    "shingle": Covering("shingle", (45.0, 50.0), q("0.3"), (q("0.5"), q("0.8")), "shingle", q("0.8"), 50.0),
+    "slate": Covering("slate", (15.0, 50.0), q("0.3"), (q("0.3"), q("0.8")), "slate", q("0.55"), 50.0),
+    "slab": Covering("slab", (0.0, 3.0), q("0.3"), (q(0), q(0)), "stone", q(0), 1.5),
+}
+ROOF_FORMS: dict[str, tuple[float, float]] = {"gable": (45.0, 55.0), "low": (15.0, 25.0), "mono": (35.0, 45.0),
+                                              "flat": (0.0, 3.0)}
+FORM_PITCH: dict[str, float] = {"gable": 50.0, "low": 20.0, "mono": 40.0, "flat": 1.5}
+DEFAULT_COVERING = "shingle"
+WALK_PITCH = 25.0
+ROOF_PARAPET = STOREY / 4
+
+
+def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
+    a, c = ROOF_FORMS[form]
+    lo, hi = max(a, COVERINGS[covering].pitch[0]), min(c, COVERINGS[covering].pitch[1])
+    return (lo, hi) if lo <= hi else None
 MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE}
 M = MEASURES[DEFAULT_FAMILY]
 WALL_DEPTH, SKIN, CORNER, FLOOR_DEPTH = M.wall_depth, M.skin, M.corner, M.floor_depth
 RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = M.ridge, M.leaf, M.course, M.riser, M.tread, M.plinth, M.header
 LEAN_MIN_PITCH = M.lean_min_pitch
-ROOF_PITCH = M.roof_pitch
 ROOF_STAND_IN = M.roof
 
 
@@ -116,16 +143,43 @@ DWARVEN_PARTS = (
     Part("pier_inner", "frame", CORNER),
     Part("pier_wall", "frame", CORNER),
     Part("column", "frame", CORNER),
+    Part("column_round", "frame", CORNER),
+    Part("column_fluted", "frame", CORNER),
+    Part("column_tree", "frame", CORNER),
+    Part("column_ringed", "frame", CORNER),
     Part("rock_backing", "infill", None, least=q(0), most=q(10000)),
     Part("vault_rib", "frame", None, least=q(0), most=q(10000)),
     Part("vault_block", "frame", None, least=q(0), most=q(10000)),
     Part("slab_ceiling", "frame", None, least=q(0), most=q(10000)),
+    Part("corbel_course", "frame", None, least=q(0), most=q(10000)),
+    Part("vault_web", "frame", None, least=q(0), most=q(10000)),
+    Part("stone_step", "frame", None, least=q(0), most=q(10000)),
+    Part("stair_landing", "frame", None, least=q(0), most=q(10000)),
+    Part("stair_arch", "frame", None, least=q(0), most=q(10000)),
+    Part("balustrade", "frame", None, least=q(0), most=q(10000)),
+)
+CASTLE_PARTS = tuple(p for p in DWARVEN_PARTS if p.key not in ("rock_backing",)) + (
+    Part("arrow_slit", "aperture", q(4), opening=Opening(q("0.4"), q("1.0"), q("2.8")), projection=(q("0.2"), q(0))),
+    Part("gate_arch", "aperture", q("4.4"), opening=Opening(q("2.75"), q(0), q("3.4")), projection=(q("0.5"), q(0)),
+         lintel="lintel_heavy"),
+    Part("parapet", "frame", None, least=q(0), most=q(10000)),
+    Part("merlon", "frame", None, least=q(0), most=q(10000)),
+    Part("roof_walk", "frame", None, least=q(0), most=q(10000)),
 )
 FAMILY_PARTS: dict[str, dict[str, Part]] = {
     DEFAULT_FAMILY: {p.key: p for p in TIMBER_PARTS},
     "dwarven": {p.key: p for p in DWARVEN_PARTS},
+    "castle": {p.key: p for p in CASTLE_PARTS},
 }
 MEASURES["dwarven"] = TIMBER_HOUSE
+MEASURES["castle"] = TIMBER_HOUSE
+BREAST, MERLON, CRENEL, MERLON_HIGH = q(1), q("1.2"), q("0.8"), q("0.9")
+THRESHOLD_DROP = q(0)
+STEPS_DROP = STOREY / 2 // RISER * RISER
+FLIGHT = int(STEPS_DROP / RISER)
+LANDING = 4 * TREAD
+STAIR_FOOT = q(2)
+CHEEK = q("0.5")
 PARTS: dict[str, Part] = {key: part for family in FAMILY_PARTS.values() for key, part in family.items()}
 
 
@@ -148,15 +202,28 @@ KITS: dict[str, Kit] = {
     "dwarven": Kit(("ashlar", "ashlar_half"), {"door": ("portal",)}, (),
                    {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
                     "free": None}, "rock_backing", "ashlar_end", "flagstones", "stone_step"),
+    "castle": Kit(("ashlar", "ashlar_half"), {"window": ("arrow_slit",), "door": ("portal", "gate_arch")}, (),
+                  {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
+                   "free": None}, "rock_backing", "ashlar_end", "flagstones", "stone_step"),
 }
-POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}))
-CEILING_PARTS = ("vault_rib", "vault_block", "slab_ceiling")
+COLUMNS: dict[str, str] = {"square": "column", "round": "column_round", "fluted": "column_fluted", "tree": "column_tree",
+                            "ringed": "column_ringed"}
+POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}
+                          | set(COLUMNS.values())))
+CEILING_PARTS = ("vault_rib", "vault_block", "corbel_course", "vault_web", "slab_ceiling", "roof_walk")
+VAULTS = ("barrel", "corbel", "cross")
 FLOOR_PARTS = tuple(sorted({kit.floor for kit in KITS.values()}))
 
 MATERIALS: dict[str, str] = {
     "ashlar": "stone", "ashlar_half": "stone", "ashlar_end": "stone", "portal": "stone", "lintel_heavy": "stone",
-    "pier_corner": "stone", "pier_inner": "stone", "pier_wall": "stone", "column": "stone", "rock_backing": "rock",
-    "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "flagstones": "stone", "stone_step": "stone",
+    "pier_corner": "stone", "pier_inner": "stone", "pier_wall": "stone", "column": "stone", "column_round": "stone",
+    "column_fluted": "stone", "column_tree": "stone", "column_ringed": "stone", "column_band": "stone",
+    "column_ring": "stone", "column_base": "stone", "column_capital": "stone", "flute": "stone",
+    "root": "stone", "branch": "stone", "rock_backing": "rock", "arrow_slit": "stone", "gate_arch": "stone",
+    "parapet": "stone", "merlon": "stone", "roof_walk": "lead",
+    "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "corbel_course": "stone",
+    "vault_web": "stone", "flagstones": "stone", "stone_step": "stone",
+    "stair_landing": "stone", "stair_arch": "stone",
     "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "hatch": "plank",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
@@ -164,7 +231,8 @@ MATERIALS: dict[str, str] = {
     "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",
     "footing": "stone", "step": "stone", "threshold": "stone", "roof_plane": "shingle", "gable": "plaster",
     "ridge": "ridge", "flashing": "lead", "chimney": "stone", "chimney_cap": "stone", "porch": "boards", "post": "timber",
-    "lean_to": "shingle", "sign_board": "paint", "lamp": "iron", "furnishing": "oak", "ground": "earth",
+    "pilaster": "stone", "terrace_edge": "stone", "balustrade": "stone", "baluster": "stone", "mural_panel": "paint", "mural_frame": "stone",
+    "lean_to": "shingle", "roof_parapet": "stone", "mono_wall": "plaster", "sign_board": "paint", "lamp": "iron", "furnishing": "oak", "ground": "earth",
 }
 
 

@@ -1,14 +1,13 @@
 ---
 id: "FIX.1101"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fc5dee4fbdce 2026-12-12"
 asked_user: "2026-12-16 fc5dee4fbdce 998271641106ca04 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # FIX.1101 — Instance rooms' natural floors hidden by their frames after pkg29 (794, 5616, ...)
