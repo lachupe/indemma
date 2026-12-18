@@ -1,7 +1,7 @@
 ---
 id: "PERF.144"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "zones_smoke, minimap_smoke, minimap_source_smoke"
 deep_check: "storage probe loading-1216/minimap/mm.gd: spawn, first far view, relocations 117089 and 6321; tools/minimap_probe.gd pan and zoom"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
-stage: "gate"
+landed: "82303cc70a84 2026-12-18"
+stage: "live"
 branch: "fix/minimap-prep-1217"
-assignment: {"session": "f0ffa217-da62-406a-9669-09db27bf1a09", "machine": "archalpha", "started": "2026-12-17T13:10:55Z"}
+stage_note: "Coordinator \u00b7 measurement \u00b7 No frame over 10 ms from view.minimap, view.zones or explorer.areas; the minimap within its 9 ms slice on relocations to 117089 and 6321"
 ---
 
 # PERF.144 — Minimap and zone map ready before they show: no long frame from them at a relocation or the first far view
