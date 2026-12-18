@@ -190,7 +190,7 @@ func run() -> void:
 		["branches", facts({"named": "", "secret": true, "cover": "curtain"})],
 		["boulder", facts({"named": "rocks", "family": "rock", "secret": true, "cover": "rocks"})],
 		["rock", facts({"named": "", "secret": true}, {"side_kind": "rock", "kit": cave})]]
-	var built_secret: Dictionary = DoorLook.of(facts({"named": "", "secret": true}, {"side_kind": "stone", "kit": stone}))
+	var built_secret: Dictionary = DoorLook.of(facts({"named": "", "secret": true}, {"side_kind": "stone", "kit": stone, "built_kit": stone}))
 	check(str(built_secret["found_leaf"]).is_empty() and str(built_secret["leaf"]) == "kit",
 		"a found secret in a built wall shows its own leaf, the kit's door, never a flush slab by default (FIX.512, decided by Fable 2026-11-14; got %s/%s)" % [built_secret["leaf"], built_secret["found_leaf"]])
 	for row: Array in found:
@@ -353,9 +353,9 @@ func run() -> void:
 	check(DoorLook.vertical_family("rockhatch", ["rockhatch", "escapehatch"]) == "rock", "a rock hatch by its own name stays rock")
 	check(DoorLook.vertical_family("grassyhatch", ["grassyhatch", "grassyhatch"]) == "growth", "a grassy hatch stays growth")
 	var cut_rock: Dictionary = {"cause": "cave", "family": "natural", "kit": "cut_rock"}
-	check(DoorLook.found_of(facts({"named": "", "secret": true, "flags": ["HIDDEN"]}, {"side_kind": "rock", "kit": cut_rock}), {}).is_empty(),
+	check(DoorLook.found_of(facts({"named": "", "secret": true, "flags": ["HIDDEN"]}, {"side_kind": "rock", "kit": cut_rock, "built_kit": cut_rock}), {}).is_empty(),
 		"5598: a nameless secret in a cut-rock kit wall shows the kit's leaf once found")
-	check(str(DoorLook.found_of(facts({"named": "", "secret": true, "flags": ["HIDDEN"], "cover": "rocks"}, {"side_kind": "rock", "kit": cut_rock}),
+	check(str(DoorLook.found_of(facts({"named": "", "secret": true, "flags": ["HIDDEN"], "cover": "rocks"}, {"side_kind": "rock", "kit": cut_rock, "built_kit": cut_rock}),
 		{}).get("leaf", "")) == "boulder", "a secret the rocks cover is still a boulder once found")
 	# ADR 0145 (amends 0039): a secret its room's words describe openly is drawn as found from the start; DoorLook.described_openly() alone
 	# decides it, and the record carries it (`described`) for the side pass and the client.

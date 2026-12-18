@@ -6,6 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/1020-found-built-face-1217"
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T20:13:28Z"}
 ---
 
 # FIX.1020 — Door 18534 south: its leaf reaches 4.05 into the lid of its building
@@ -82,3 +85,25 @@ Blockers / unverified: the bake split freeze (bake code)
 Notes from branch fix/falls-rockdoor-size copied 2026-12-16; branch deleted. Its claim (2026-12-11): the red was a fault of the game, not a stale check: 18534 south is 18525 north's secret field gate (doorway 2.75 x 1.4, found_leaf "rock"), drawn found while discovery is off as WayInlayLook's rock door face, which took the West-gate's opening (4.4 x 5.9) and rim whatever the doorway, so the slab rose 8.7 over a 1.4 high gate. FIX.1095 sizes a rock door's face from its own doorway (land/rock1095g, 365c40a5e7, landed). On the same bake (data/world as of 0c0203985d) buildings_smoke was red on main (InlaySlab 4.05, InlayRecess 1.65, LeafPiece/LeafPieceB into the lid of 18534) and green on the branch (7077 checks, none removed); the branch un-parked it (tests/buildings_smoke.gd `# tier: map own`, tests/tiers.txt `buildings_smoke map own`).
 
 This conflicts with the 2026-12-12 diagnosis above (bake/edges/door_look.py found_of judges the wrong face). Not run in this cleanup. FIX.1095 having landed, running buildings_smoke by name on current main decides: green means un-park it (the two lines above) and close this ticket; red means the 12-12 cause stands. tests/tiers.txt:377 still lists it parked.
+
+## Check 2026-12-17
+
+Still real in part. buildings_smoke run by name on the 2026-12-17 bake: red, but 18534 is no longer among its failures.
+The 23 failed checks are other buildings. Building 5994 has Hatch_up and Ascent pieces of rooms 17767-17769 up to 2.05 into
+its lid. Building 107263 has the climb sign of 107264 west and the ascent Timber of 107263 up to 4.11 into its lid. The log
+also prints "GroundHeight: the baked layout holds no ground records". These are a new finding, not this door, so
+buildings_smoke stays parked.
+
+The 2026-12-12 cause still stands in the data. edges doors 18525:north (face a, no kit) has found_leaf "rock", and
+18534:south (mannish, walled) has "". The way row 18525:north|18534:south carries face a's "rock". The leaf now fits
+under the lid because FIX.1095 sizes a rock door face from its own doorway. Census on that bake: 153 sides where one
+face's secret door has found_leaf rock and the other face is a walled door with "".
+
+Fixed on fix/1020-found-built-face-1217. bake/edges/doors.py look_facts() adds `built_kit`: the face's own kit, else
+the kit of the far room's face of the same side. bake/edges/door_look.py found_of() judges that built wall
+(kit_walled(facts, "built_kit")). Rule test: tests/test_edges_door_look.py
+test_a_secret_hung_on_the_open_face_of_a_built_wall_shows_its_own_leaf. Fact row door.found_leaf.
+Needs a bake. After it, the census of found_leaf rock on sides with a built face should be 0, and 18534 should look right
+once found. Left open: buildings_smoke red on 5994/107263 (ways up inside storeyed buildings reaching the lid), so it
+stays parked.
+
