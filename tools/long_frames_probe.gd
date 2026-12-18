@@ -45,7 +45,7 @@ extends SceneTree
 #       cache=<entries>/<rooms held>+<reserved> of <budget> static_mb rss_mb work_worst=<the longest process step>
 #       work_blocked_worst=<the most the main thread slept in one> pipelines=<the renderer was asked to compile>
 #       asked=<those a frame may wait for: by a mesh, a surface, a draw> at_draw=<those no surface had asked for before
-#       it was drawn> new_kinds=<kinds of surface the shader warm-up's lists did not have (ShaderWarmup)>
+#       it was drawn> new_kinds=<kinds of surface drawn but not held (ShaderWarmup.unheld), all met under --warm-record>
 #       resources=<gained or lost> see_through_copies=<made with INDEMMA_SHADER_KEEP=0> twins kept pinned
 #       worst=<the worst frame's top owners>
 # START after the load: the start-up monitor's times and worst frame and what the shader warm-up did (--warm-up=on|off);
@@ -427,7 +427,7 @@ func begin_stats() -> void:
 		"built_most": 0, "pipelines0": pipelines(), "resources0": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
 		"copies0": MaterialLibrary.copies(), "work_worst": 0.0, "work_blocked_worst": 0.0, "asked0": CompileWait.pipelines_asked(),
 		"draw0": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW),
-		"kinds0": app.startup_watch.warmup.recorded.size()}
+		"kinds0": new_kinds()}
 	_seen_created = app.window.created_count
 	_seen_freed = app.window.cache.freed
 
@@ -441,6 +441,10 @@ var _updates0: int = 0
 ## The sides update_owners() freed and the rooms built again for a side freed that came to show (ARCH.15), since the last line.
 var _freed0: int = 0
 var _rebuilt0: int = 0
+
+func new_kinds() -> int:
+	var warmup: ShaderWarmup = app.startup_watch.warmup
+	return warmup.unheld + warmup.met.size()
 
 func barrier_census(place: String, steps: int) -> void:
 	var sides: int = 0
@@ -505,7 +509,7 @@ func end_stats(place: String, round: int, rooms: int) -> void:
 		float(stats["work_worst"]), float(stats["work_blocked_worst"]), pipelines() - int(stats["pipelines0"]),
 		CompileWait.pipelines_asked() - int(stats["asked0"]),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - int(stats["draw0"]),
-		app.startup_watch.warmup.recorded.size() - int(stats["kinds0"]),
+		new_kinds() - int(stats["kinds0"]),
 		int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)) - int(stats["resources0"]),
 		MaterialLibrary.copies() - int(stats["copies0"]), MaterialLibrary.twins(), MaterialLibrary.kept(), MaterialLibrary.pinned(),
 		str(stats["worst_top"])])

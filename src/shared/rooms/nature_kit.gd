@@ -469,9 +469,6 @@ const CROWN_KEY: String = "nature_crown|"
 const CLUMP_KEY: String = "nature_clump|"
 const MADE_KEY: String = "nature"
 
-static func imported_pieces() -> Dictionary:
-	return ImportedPieces.all()
-
 const TREE_TRIAL_PATH: String = "res://data/props/tree_trial.json"
 const TREE_TRIAL_ENV: String = "INDEMMA_TREE_TRIAL"
 
@@ -681,13 +678,13 @@ static func is_kit_tree(piece: String, light: bool = GraphicsWords.light()) -> b
 
 static func entry_of(piece: String, light: bool = GraphicsWords.light()) -> Dictionary:
 	var model: Dictionary = ModelSet.entry_in(piece, light)
-	return model if not model.is_empty() else PIECES[piece] if PIECES.has(piece) else imported_pieces().get(piece, {})
+	return model if not model.is_empty() else PIECES[piece] if PIECES.has(piece) else ImportedPieces.row(piece)
 
 static func way_pieces(kind: String, material: String) -> Array[String]:
 	var found: Array[String] = []
-	var pieces: Dictionary = imported_pieces()
-	for piece: String in pieces:
-		var way: Dictionary = (pieces[piece] as Dictionary).get("way", {})
+	var ways: Dictionary = ImportedPieces.column("way")
+	for piece: String in ways:
+		var way: Dictionary = ways[piece] if ways[piece] is Dictionary else {}
 		if str(way.get("kind", "")) == kind and material in (way.get("materials", []) as Array) \
 				and ResourceLoader.exists(path_of(piece)):
 			found.append(piece)

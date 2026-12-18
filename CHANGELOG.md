@@ -6,6 +6,70 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-18 — The roof size test checks that each roof sits on its walls, as the game now builds it.
+
+## 2026-12-18 — Walls of rooms drawn above their land no longer block the land's passages beside them.
+
+## 2026-12-18 — the side drawing test follows the bake-chosen side models
+
+## 2026-12-18 — Small rooms drawn a storey over their land now stand their sides on the land.
+
+## 2026-12-18 — Rooms drawn a storey off their land at storey 0 stand on the land under them instead of hanging over it.
+
+## 2026-12-18 — Tower floors and other rooms drawn above the land keep their walls reaching down to the ground instead of hanging in the air.
+
+## 2026-12-18 — The side pieces read the off-land rooms from the side plan instead of working them out again.
+
+## 2026-12-18 — The side pieces split the ways exactly as the side plan did, so a change to which rooms stand off the land can no longer leave a way without a record.
+
+## 2026-12-18 — A Graphics row's choice stays shown at its old look while its shaders compile, with no shared state of its own.
+
+## 2026-12-18 — Creeks and shallows whose words name gravel or sand show that bed through the water.
+
+## 2026-12-18 — Gravel, pebble and shingle floors are drawn as gravel, no longer as rock or sand.
+
+## 2026-12-18 — A secret door found in a house wall shows the house's own door, not a rock face, from either side.
+
+## 2026-12-18 — Flat ground beside a cliff now runs out to the foot of the stair that climbs it.
+
+## 2026-12-18 — the ground over a cave no longer turns to shell rock under a room a storey above it
+
+## 2026-12-18 — A hobbit hole outside the Shire, such as the dim hobbit hole and Bree's hillside homes, is built with the Shire's hobbit look.
+
+## 2026-12-18 — Cave rock in many-storey caves such as Moria now belongs to the right storey, so there are no more holes or stray ground at a cave's walls.
+
+## 2026-12-18 — side fences now follow their place: hobbit farms, elven gardens, ruined yards and plain roads each draw their own fence models
+
+## 2026-12-18 — The bake no longer reports high river banks as rivers flowing uphill
+
+## 2026-12-18 — A cold start compiles every shader it draws before you enter; LET ME IN lets you in early while the rest compile.
+
+## 2026-12-18 — River banks are no longer cut down to the river in the height solve
+
+## 2026-12-18 — The river's downhill guarantee now covers only the channel, not banks or bridge decks
+
+## 2026-12-18 — Rooms inside tree trunks are now read as lying or standing trunks with their axis (nothing drawn yet).
+
+## 2026-12-18 — A Minimum start compiles fewer shaders before the first view.
+
+## 2026-12-18 — The fact registry refuses a forbidden-copy pattern that can never match anything
+
+## 2026-12-18 — The shader warm-up now compiles every shader file the game draws before the world is shown, including lava, mist, ice, exit lines and terrain rings.
+
+## 2026-12-18 — Rooms drawn a storey above or below the land (cellars, tower floors) get their walls on their own floor instead of on the ground
+
+## 2026-12-18 — The shader warm-up no longer keeps a per-machine list; the shipped list drops walk kinds unseen in three walks.
+
+## 2026-12-18 — Caves of limestone, chalk, sandstone, slate and obsidian now look their own, crystal glints in crystal caves, and tunnels worn by water or fallen in take their own shapes.
+
+## 2026-12-18 — House lab town houses draw their own roof ends and some are mono-pitched; gable steps get a soffit.
+
+## 2026-12-18 — House lab roofs can be hipped or half-hipped at free ends.
+
+## 2026-12-18 — Bree house gables now step out over the top storey on joists and brackets.
+
+## 2026-12-18 — House lab: Bree houses turn their gables to the street and their upper storeys step out over it.
+
 ## 2026-12-18 — The mouse pointer no longer costs time every frame looking up the room under it while nothing is hovered.
 
 ## 2026-12-18 — Ticket records can ask for exact eye, orbit, side, outside and way views in their screenshot checks.
@@ -233,67 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — The board follows up missed decisions and unfinished work, gathers paired worker and advisor reports, and holds disputed branches at handover.
 
 ## 2026-12-15 — Prioritize a topic or choose the next ticket, follow progress and withdraw open requests from Overview.
-
-## 2026-12-15 — New tickets carry acceptance criteria, verification routes and independent reviews. The board reports provider limits when available.
-
-## 2026-12-15 — Select a topic to see current work, dependencies, planned and reported hours, and a ticket timeline across the board.
-
-## 2026-12-15 — Streaming checks now cover stale terrain and model choices during a turn.
-
-## 2026-12-15 — Open coordinator run reports and timestamped activity from Landings, including results from detached jobs.
-
-## 2026-12-15 — Acknowledge alerts or choose a session to clarify and close them from Issues and blockers.
-
-## 2026-12-15 — The client learns which models are used often nearby and reads ahead along likely exits when play is quiet.
-
-## 2026-12-15 — Nearby terrain updates can span frames, and neighbouring side tiles reuse model information.
-
-## 2026-12-15 — Waiting scenery gets a turn while commands and incoming text keep priority.
-
-## 2026-12-15 — A local room move with unchanged terrain can reuse the Land and World calculations.
-
-## 2026-12-15 — A local room edit has less layout work and an unchanged output can now stop a change to the people calculation.
-
-## 2026-12-15 — A local move in an independent portal frame now sends only the affected room views to the next bake step.
-
-## 2026-12-15 — Room tiles follow room changes and update both the old and new tile when a room moves.
-
-## 2026-12-15 — Static prop plans use the same positions and angles as rooms rebuilt during play.
-
-## 2026-12-15 — Room tiles now carry pinned prop poses and approach and corner choices for lamps and other scenery.
-
-## 2026-12-15 — Keep the original kit wall choices and mounting widths in the side index.
-
-## 2026-12-15 — Load baked wall and tile information directly when entering the world.
-
-## 2026-12-15 — Message rules can replace or silence tell sounds and play a notification once for an incoming line.
-
-## 2026-12-15 — Current sessions show their agent and available model beside the session name.
-
-## 2026-12-15 — The status board distinguishes active blockers from normal progress and offline laptops.
-
-## 2026-12-15 — The status board separates current sessions from unconfirmed chats and shows idle sessions separately from working ones.
-
-## 2026-12-15 — The status board no longer asks again about the five approved stage 2 steps.
-
-## 2026-12-15 — The gate reports broken documentation paths before the bake.
-
-## 2026-12-15 — The warm-read tests use local map inputs and avoid twenty redundant bakes.
-
-## 2026-12-15 — Mine carts now fit the space reserved for them along the track.
-
-## 2026-12-15 — Uncached Python checks no longer change nested runner behaviour.
-
-## 2026-12-15 — Check the materials the game uses and retain clearance checks when prop models change.
-
-## 2026-12-15 — Faster test selection and fewer duplicate and map-dependent checks, with a test inventory and clearer gate instructions.
-
-## 2026-12-15 — Tells and critical alerts take priority over busy combat sounds. Muted effects and cancelled casts release their voices.
-
-## 2026-12-15 — Incoming spells sound from the visible caster and land with a centred impact on the player.
-
-## 2026-12-15 — New characters start with simple aliases and movable class buttons. Rebind command line shortcuts, mouse drags and zoom in Settings, and import your own shortcuts and buttons.
-
-## 2026-12-15 — Status prioritizes sessions, topics, decisions and blockers, with persistent board service and bounded coordinator dispatch.
-
-## 2026-12-15 — The network and console go first. Scenery loading slows during combat and recovers after activity clears.

@@ -6,10 +6,12 @@
 Reads the asset list (tools/asset_list.py build) and, for the sides, the release bake's side_pieces.bin. Report only: exit 0
 whatever it finds (ADR 0152); 2 when an input is missing.
 
-dead     a piece nothing draws: status unused or rule-only (the asset list's own rule, asset_list.status_of()).
-sides    per side mesh (SideDraw.MODEL_OF): the models it can draw and each one's share of the placed pieces, a model listed
-         twice counting twice, as the game's hash picks by position in the list; the installed pieces whose key names the mesh
-         but which no side can draw.
+dead     a piece nothing draws: status unused or rule-only (the asset list's own rule, asset_list.status_of(), which counts a
+         piece `named` only by the catalogue listings (CATALOGUE_ONLY) as unused, as they place nothing).
+sides    per side mesh (data/props/side_families.json): the models its family holds and each one's share of the placed pieces,
+         counted from the variant the bake wrote in each record (ADR 0331); a mesh of LOPSIDED_MODELS or more models drawing one
+         for more than LOPSIDED_SHARE of its pieces is marked, unless its family row names why (`why`); the installed pieces
+         whose key names the mesh but which no side can draw.
 """
 from __future__ import annotations
 
@@ -25,7 +27,8 @@ sys.path[:0] = [ROOT, HERE]
 from tools import asset_list  # noqa: E402
 
 UNDRAWN = frozenset({"unused", "rule-only"})
-SIDE_DRAW = os.path.join(ROOT, "src", "runtime", "world", "side_draw.gd")
+LOPSIDED_MODELS = 3
+LOPSIDED_SHARE = 0.6
 
 
 def is_dead(piece):
@@ -40,14 +43,21 @@ def dead_by_kit(pieces):
     return {kit: sorted(names) for kit, names in by.items()}
 
 
-def side_shares(models_of, placed):
+def side_shares(families, placed):
+    """{mesh: {pieces, shares {model: share}, lopsided}} from `placed` {(mesh, variant): pieces}."""
     out = {}
-    for mesh, models in models_of.items():
-        count = placed.get(mesh, 0)
-        if count == 0 or not models:
+    for mesh, row in families.items():
+        models = row["models"]
+        counts = collections.Counter()
+        for (name, variant), n in placed.items():
+            if name == mesh and variant < len(models):
+                counts[models[variant]] += n
+        total = sum(counts.values())
+        if total == 0:
             continue
-        weight = collections.Counter(models)
-        out[mesh] = {"pieces": count, "shares": {m: weight[m] / len(models) for m in weight}}
+        shares = {m: counts[m] / total for m in counts}
+        lopsided = len(set(models)) >= LOPSIDED_MODELS and max(shares.values()) > LOPSIDED_SHARE and not row.get("why")
+        out[mesh] = {"pieces": total, "shares": shares, "lopsided": lopsided}
     return out
 
 
@@ -59,10 +69,10 @@ def unreached(mesh, models_of, pieces):
 def placed_by_mesh(world):
     head, records = asset_list.side_records(os.path.join(world, "side_pieces.bin"))
     names = head["meshes"]
-    return collections.Counter(names[m] for m, _ in records if m < len(names))
+    return collections.Counter((names[m], v) for m, _, v in records if m < len(names))
 
 
-def report(data, models_of, placed, top):
+def report(data, families, placed, top):
     lines = []
     dead = dead_by_kit(data["pieces"])
     total = sum(len(v) for v in dead.values())
@@ -71,10 +81,12 @@ def report(data, models_of, placed, top):
         lines.append("  %-34s %3d  %s" % (kit, len(names), ", ".join(names[:3])))
     lines.append("")
     lines.append("sides: models a mesh can draw, share of its placed pieces")
-    for mesh, row in sorted(side_shares(models_of, placed).items(), key=lambda kv: -kv[1]["pieces"]):
+    models_of = {mesh: row["models"] for mesh, row in families.items()}
+    for mesh, row in sorted(side_shares(families, placed).items(), key=lambda kv: -kv[1]["pieces"]):
         models = sorted(row["shares"].items(), key=lambda kv: -kv[1])
         cut = ", ".join("%s %.0f%%" % (m, 100 * s) for m, s in models)
-        lines.append("  %-12s %7d pieces, %d model(s): %s" % (mesh, row["pieces"], len(models), cut))
+        mark = "  LOPSIDED" if row["lopsided"] else ""
+        lines.append("  %-12s %7d pieces, %d model(s): %s%s" % (mesh, row["pieces"], len(models), cut, mark))
         if len(models) < 3:
             left = unreached(mesh, models_of, data["pieces"])
             if left:
@@ -92,9 +104,8 @@ def main(argv=None):
     if data is None or not os.path.exists(os.path.join(a.world, "side_pieces.bin")):
         print("variant_census: need the asset list and a world with side_pieces.bin", file=sys.stderr)
         return 2
-    with open(SIDE_DRAW, encoding="utf-8") as handle:
-        models_of = asset_list.model_of(handle.read())
-    print("\n".join(report(data, models_of, placed_by_mesh(a.world), a.top)))
+    families = asset_list.read(os.path.join(ROOT, asset_list.FAMILIES))["families"]
+    print("\n".join(report(data, families, placed_by_mesh(a.world), a.top)))
     return 0
 
 

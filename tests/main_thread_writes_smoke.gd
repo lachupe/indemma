@@ -86,11 +86,12 @@ func writers(queue: IoQueue) -> void:
 	var record_folder: String = test_path("main-thread-writes-warmup")
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = record_folder + "/shipped.json"
-	warmup.record_path = record_folder + "/record.json"
+	warmup.walk_path = record_folder + "/walk.json"
+	warmup.record_all = true
 	warmup.read_kinds()
 	warmup.note({"m": "res://made/up.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false})
-	warmup.save_record()
-	check(not FileAccess.file_exists(warmup.record_path), "the warm-up's record is not written by the caller")
+	warmup.save_walk()
+	check(not FileAccess.file_exists(warmup.walk_path), "the warm-up's walk file is not written by the caller")
 
 	gate.post()
 	await await_until(func() -> bool: return not held.is_alive(), 10.0, "the held writer")
@@ -102,7 +103,7 @@ func writers(queue: IoQueue) -> void:
 	check_eq(files.size(), 3, "the writer puts every record in the outbox")
 	check(FileAccess.file_exists(outbox.path_join(pictured + FindsShare.PICTURE_SUFFIX)) and FileAccess.file_exists(folder.path_join("install.cfg")),
 		"and the picture and the settings")
-	check(FileAccess.file_exists(disk_file) and FileAccess.file_exists(warmup.record_path), "and the mesh's arrays and the warm-up's record")
+	check(FileAccess.file_exists(disk_file) and FileAccess.file_exists(warmup.walk_path), "and the mesh's arrays and the warm-up's walk file")
 	mesh.resource_path = ""
 	var later := ArrayMesh.new()
 	later.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, SphereMesh.new().get_mesh_arrays())

@@ -13,14 +13,15 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout, space_ids, space_schema
 from bake.layout_py.godot_values import godot_str
 from bake.room_rules.room_facts import world
-from bake.shared import code_ran, grid, keys, vocab, way_shape
+from bake.shared import grid, keys, vocab, way_shape
+from bake.shared import keyed_table
 from bake.shared.common import PROJECT
 
 RES = "res://"
 MODEL_SUFFIX = ".glb"
 MODEL_BUILT = "built"
 AUTO = "auto"
-IMPORTED_PIECES = "data/props/imported_pieces.json"
+IMPORTED_PIECES = keyed_table.PIECES
 ROOM_HALF = 8.0
 POSITION_REACH = 100000.0
 FOOTPRINT_REACH = 256.0
@@ -66,7 +67,7 @@ ITEM_KINDS = ("baked", "reading", "list", "hand", "seed", "exit", "spot", "slot"
 MASONRY = ("natural", "worked", "hewn")
 MATERIAL_WALLS = ("dressed_stone", "rough_stone", "hewn_rock", "living_rock", "marble", "brick", "timber", "wattle", "earth", "hide",
                   "living_wood")
-MATERIAL_FLOORS = ("flagstones", "cobbles", "tiles", "marble", "planks", "earth", "rushes", "carpet", "rock", "sand", "broken")
+MATERIAL_FLOORS = ("flagstones", "cobbles", "tiles", "marble", "planks", "earth", "rushes", "carpet", "rock", "sand", "gravel", "broken")
 MATERIAL_TONES = ("pale", "dark", "grey", "red", "warm", "green")
 MATERIAL_CULTURES = ("dwarven", "numenorean", "elven", "silvan", "mannish", "dunlending", "hobbit", "orcish", "trollish")
 MATERIAL_STATES = ("ruined", "forgotten", "abandoned", "neglected", "worn", "defiled")
@@ -76,7 +77,7 @@ FLOOR_LOOKS = ("grand", "common", "ruby", "homes", "shrine", "market", "temple",
 ENVIRONMENTS = ("interior", "outdoor")
 SKY_NAMES = ("open", "roofed", "underground")
 ROAD_STYLES = ("trail", "dirt", "gravel", "paved")
-STREET_FLOORS = ("earth", "sand", "cobbles", "broken", "paved")
+STREET_FLOORS = ("earth", "sand", "gravel", "cobbles", "broken", "paved")
 BOUNDARY_SIDES = ("west", "north", "east", "south")
 PATH_COURSES = ("straight",)
 BOUNDARY_KINDS = ("stone", "rock", "hedge", "none")
@@ -221,11 +222,8 @@ def resource_exists(path):
     return isinstance(path, str) and path.startswith(RES) and os.path.isfile(os.path.join(PROJECT, path[len(RES):]))
 
 
-@code_ran.memo()
 def imported_pieces(project=PROJECT):
-    with open(os.path.join(project, IMPORTED_PIECES), encoding="utf-8") as handle:
-        data = json.load(handle)
-    return data.get("pieces", {}) if isinstance(data, dict) else {}
+    return keyed_table.load(os.path.join(project, IMPORTED_PIECES))
 
 
 def known_prop(name):

@@ -723,7 +723,7 @@ func contact_profile(environment: Environment) -> Vector4:
 	return Vector4(environment.ssao_radius, environment.ssao_intensity, environment.ssao_power, environment.ssao_light_affect)
 
 func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	lighting.feature_warm.see(FeatureGroups.scope_groups("full"))
+	lighting.feature_warm.see(FeatureGroups.scope_groups("full") + FeatureGroups.choice_features())
 	GraphicsSettings.set_live_atmosphere("enhanced")
 	lighting.refresh_lighting()
 	lighting.enter(catalogue, overlay, "1", true)
@@ -772,14 +772,68 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	lighting.enter(catalogue, overlay, "4", true)
 	check(lighting.environment.fog_aerial_perspective == 0.0 and lighting.environment.fog_density > 0.0,
 		"underground keeps rock haze rules under enhanced atmosphere")
+	lighting.feature_warm.seen.erase(FeatureGroups.ATMOSPHERE_CLASSIC)
 	GraphicsSettings.set_live_atmosphere("classic")
 	lighting.refresh_lighting()
+	check(lighting.feature_warm.running() and lighting.atmosphere_enhanced and GraphicsSettings.live(GraphicsSettings.ATMOSPHERE_KEY, "") == "enhanced",
+		"PERF.133: a row's choice not compiled yet keeps the old look shown while FeatureWarm compiles it")
+	check(str(lighting.feature_notes().get("atmosphere", "")).begins_with("Compiling"),
+		"PERF.133: the Graphics dialog's row says it is compiling")
+	waited = 0
+	while lighting.feature_warm.running() and waited < 600:
+		await process_frame
+		waited += 1
+	check(not GraphicsSettings.is_held(GraphicsSettings.ATMOSPHERE_KEY), "PERF.133: once compiled the chosen look shows")
 	lighting.enter(catalogue, overlay, "1", true)
 	check(is_zero_approx(lighting.environment.ssao_light_affect), "classic clears enhanced contact shading")
 	check(not lighting.atmosphere_enhanced and lighting.environment.tonemap_mode == Environment.TONE_MAPPER_LINEAR
 		and is_zero_approx(lighting.environment.fog_density),
 		"switching back to classic restores linear tone mapping and clear open fog")
+	await choice_hold_checks(lighting)
 	warm_lights_checks(lighting, catalogue)
+
+func choice_hold_checks(lighting: MapLighting) -> void:
+	var dialog := GraphicsDialog.new()
+	dialog.path = test_path("lighting-smoke-graphics.cfg")
+	dialog.feature_notes = lighting.feature_notes
+	root.add_child(dialog)
+	dialog.fill_lighting()
+	var method: String = RenderPath.method()
+	lighting.feature_warm.seen.erase(FeatureGroups.ATMOSPHERE_ENHANCED)
+	GraphicsSettings.set_live_atmosphere("enhanced")
+	lighting.refresh_lighting()
+	var shown: Dictionary = FeatureGroups.live_words(false)
+	var switched: Dictionary = {}
+	for key: String in [GraphicsSettings.WATER_KEY, GraphicsSettings.SKY_CLOUDS_KEY]:
+		for word: String in FeatureGroups.CHOICES[key]:
+			var feature: String = FeatureGroups.feature_of(key, word, method)
+			if not switched.has(key) and feature != FeatureGroups.feature_of(key, str(shown[key]), method):
+				switched[key] = word
+				lighting.feature_warm.seen.erase(feature)
+				ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], word)
+	lighting.refresh_lighting()
+	dialog.show_feature_notes()
+	for key: String in switched:
+		var row: String = FeatureGroups.CHOICE_ROWS[key]
+		check(GraphicsSettings.live(key, "") == str(shown[key]),
+			"PERF.133: %s switched while another compile runs keeps its old look until compiled" % row)
+		check(dialog.notes[row].text.begins_with("Compiling"),
+			"PERF.133: the Graphics dialog's %s row says it is compiling, also when another compile already runs" % row)
+	var waited: int = 0
+	while (lighting.feature_warm.running() or FeatureGroups.CHOICES.keys().any(GraphicsSettings.is_held)) and waited < 1200:
+		await process_frame
+		waited += 1
+	dialog.show_feature_notes()
+	for key: String in switched:
+		var row: String = FeatureGroups.CHOICE_ROWS[key]
+		check(GraphicsSettings.live(key, "") == str(switched[key]), "PERF.133: once compiled the chosen %s shows" % row)
+		check(not dialog.notes[row].text.begins_with("Compiling"),
+			"PERF.133: the Graphics dialog's %s row stops saying it is compiling once compiled" % row)
+	for key: String in switched:
+		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], null)
+	GraphicsSettings.set_live_atmosphere("classic")
+	lighting.refresh_lighting()
+	dialog.queue_free()
 
 func warm_lights_checks(lighting: MapLighting, catalogue: MapCatalogue) -> void:
 	for sample: Array in [

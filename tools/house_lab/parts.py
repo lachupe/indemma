@@ -48,6 +48,9 @@ class Measures:
     trim: Fraction | None = None
     face: Fraction | None = None
     frame_share: Fraction = q("0.5")
+    jetty: tuple[Fraction, Fraction] | None = None
+    joist: tuple[Fraction, Fraction, Fraction] = (q(1), q("0.25"), q("0.2"))
+    bracket: tuple[Fraction, Fraction] = (q(4), q("0.2"))
 
     @property
     def surround_gap(self) -> Fraction:
@@ -58,13 +61,21 @@ TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q
                         floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
                         lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
-                                                              owner="roof.numbers"), trim=q("0.3"), face=q("0.4"))
-DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), trim=None, face=None)
+                                                              owner="roof.numbers"), trim=q("0.3"), face=q("0.4"),
+                        jetty=(q("0.3"), q("0.6")))
+DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), trim=None, face=None, jetty=None)
 CASTLE_WALL = replace(DWARVEN_HALL)
 NARROW_HOUSE = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth,
                        plot=(q(5), q(8)), trim=q("0.3"), face=q("0.3"))
 DEFAULT_FAMILY = "timber_house"
 NARROW_FAMILY = "narrow_house"
+JETTY_WORDS = ("none", "small", "large")
+
+
+def jetty_size(m: Measures, word: str) -> Fraction:
+    if word == "none":
+        return q(0)
+    return m.jetty[JETTY_WORDS.index(word) - 1]
 
 
 @dataclass(frozen=True)
@@ -90,12 +101,29 @@ FORM_PITCH: dict[str, float] = {"gable": 50.0, "low": 20.0, "mono": 40.0, "flat"
 DEFAULT_COVERING = "shingle"
 WALK_PITCH = 25.0
 ROOF_PARAPET = STOREY / 4
+ROOF_ENDS = ("gable", "half", "hip")
+HALF_HIP_KNEE = 0.6
+SOFFIT_BOARD = q("0.05")
 
 
 def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
     a, c = ROOF_FORMS[form]
     lo, hi = max(a, COVERINGS[covering].pitch[0]), min(c, COVERINGS[covering].pitch[1])
     return (lo, hi) if lo <= hi else None
+
+
+ROOF_LOOKS: dict[str, tuple[tuple[str, str, str], ...]] = {
+    NARROW_FAMILY: (("gable", "thatch", "gable"), ("gable", "thatch", "half"), ("gable", "thatch", "hip"),
+                    ("gable", "shingle", "gable")),
+}
+
+
+def roof_covers(family: str) -> tuple[tuple[str, str], ...]:
+    return tuple(dict.fromkeys((form, covering) for form, covering, _ in ROOF_LOOKS[family]))
+
+
+def wears(family: str, form: str, covering: str, ends: str) -> bool:
+    return family not in ROOF_LOOKS or (form, covering, ends or ROOF_ENDS[0]) in ROOF_LOOKS[family]
 
 
 MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE, "dwarven": DWARVEN_HALL, "castle": CASTLE_WALL,
@@ -259,7 +287,7 @@ MATERIALS: dict[str, str] = {
     "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "corbel_course": "stone",
     "vault_web": "stone", "flagstones": "stone", "stone_step": "stone",
     "stair_landing": "stone", "stair_arch": "stone",
-    "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "hatch": "plank",
+    "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "joist_end": "timber", "jetty_bracket": "timber", "soffit": "plank", "hatch": "plank",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",
@@ -282,6 +310,12 @@ def surround_for(kind: str, span: Fraction, family: str = DEFAULT_FAMILY) -> Par
         if PARTS[key].fits(span):
             return PARTS[key]
     return None
+
+
+def proud_of(family: str) -> Fraction:
+    kit = KITS[family]
+    names = [n for parts in kit.apertures.values() for n in parts] + list(kit.extras)
+    return max([PARTS[n].projection[0] for n in names if n in PARTS], default=q(0))
 
 
 def least_plot(family: str) -> Fraction:

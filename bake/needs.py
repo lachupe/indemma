@@ -69,10 +69,13 @@ def code_differences(old):
 
 
 def differences(old, new):
-    """[(step, why)] of the inputs and knobs that differ from bake record `old` to the tree's record `new`."""
+    """[(step, why)] of the inputs and knobs that differ from bake record `old` to the tree's record `new`; a keyed table read in parts
+    (bake_inputs.VIEWED) is no such input: each step's record holds the parts it read (code_differences())."""
     found = []
     recorded = old.get("inputs") or {}
     for name, value in sorted(new["inputs"].items()):
+        if name in bake_inputs.VIEWED:
+            continue
         if _held(name, recorded) and recorded[name] != value:
             found += [(step, "input %s" % name) for step in readers(name)]
     old_knobs, new_knobs = old.get("knobs") or {}, new.get("knobs") or {}

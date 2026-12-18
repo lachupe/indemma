@@ -26,12 +26,17 @@ RULES = {"kinds": {
 OVERLAY = {"data": {"rooms": {"1": {"server_id": "r1", "baked_props": [{"prop": "table"}, {"prop": "chest@north"}]},
                               "2": {"server_id": "r2", "baked_props": [{"prop": "table:stone"}]}}}}
 R1, R2 = "mume:r1", "mume:r2"
-SIDE_DRAW = 'const MODEL_OF: Dictionary[String, Array] = {\n\t"rock": ["boulder"], # one\n\t"fence": ["any_a", "any_b"],\n}\n'
+FAMILIES = {"families": {"rock": {"models": ["boulder"]}, "fence": {"models": ["any_a", "any_b"]}}}
 
 
 def side_file(path, meshes, kits, edges, records):
-    head = json.dumps({"meshes": meshes, "kits": {"meshes": kits}, "edges": edges, "count": len(records)}).encode()
-    body = b"".join(bytes([mesh]) + bytes(16) + edge.to_bytes(4, "little") for mesh, edge in records)
+    import numpy as np
+    from bake.side_pieces import side_pieces_file
+    head = json.dumps({"schema": side_pieces_file.SCHEMA, "meshes": meshes, "kits": {"meshes": kits}, "edges": edges, "count": len(records)}).encode()
+    rec = np.zeros(len(records), side_pieces_file.RECORD)
+    for i, (mesh, edge, variant) in enumerate(records):
+        rec[i]["mesh"], rec[i]["edge"], rec[i]["variant"] = mesh, edge, variant
+    body = rec.tobytes()
     with open(path, "wb") as handle:
         handle.write(b"SIDP" + len(head).to_bytes(4, "little") + head + body)
 
@@ -43,14 +48,14 @@ class Fixture(unittest.TestCase):
         put = lambda rel, data: self.put(rel, data)
         put(al.PIECES, {"pieces": PIECES})
         put(al.RULES, RULES)
-        put(al.SIDE_DRAW, SIDE_DRAW)
+        put(al.FAMILIES, FAMILIES)
         world = os.path.join(self.root, "world")
         os.makedirs(world)
         self.world = world
         with open(os.path.join(world, "overlay.var"), "wb") as handle:
             handle.write(godot_variant.file_bytes(OVERLAY))
         side_file(os.path.join(world, "side_pieces.bin"), ["rock", "fence", "kit:x/wall"],
-                  {"kit:x/wall": {"path": PIECES["wall_mod"]["path"]}}, ["s1:north|s2:south", "s3:east|"], [(0, 0), (0, 0), (1, 1), (2, 1)])
+                  {"kit:x/wall": {"path": PIECES["wall_mod"]["path"]}}, ["s1:north|s2:south", "s3:east|"], [(0, 0, 0), (0, 0, 0), (1, 1, 1), (2, 1, 0)])
         put("world/edges.json.gz", {"models": {"h1": PIECES["house"]["path"]},
                                     "edges": [{"a": "p1", "b": "p2", "portal": {"face": "b", "model": "res://assets/town/not_a_piece.glb"},
                                                "doorway": {"file": "cavekit/gate"}}]})
@@ -93,9 +98,10 @@ class FromOutputs(Fixture):
     def test_sides_portals_sockets_mouths(self):
         data = self.generate()
         rooms, pieces = data["rooms"], data["pieces"]
-        self.assertEqual(rooms["s1"]["boulder"], "drawn")           # MODEL_OF names one model
-        self.assertEqual(rooms["s3"]["any_a"], "may")               # MODEL_OF names several
-        self.assertEqual(rooms["s3"]["wall_mod"], "drawn")          # a kit piece by its file
+        self.assertEqual(rooms["s1"]["boulder"], "drawn")
+        self.assertEqual(rooms["s3"]["any_b"], "drawn")
+        self.assertNotIn("any_a", rooms["s3"])
+        self.assertEqual(rooms["s3"]["wall_mod"], "drawn")
         self.assertEqual(pieces["boulder"]["by"], {"sides rock": 2})
         self.assertEqual(rooms["h1"]["house"], "drawn")
         self.assertEqual(data["files"], {"res://assets/cavekit/gate.glb": 2, "res://assets/town/not_a_piece.glb": 1})
@@ -107,7 +113,7 @@ class FromOutputs(Fixture):
         data = self.generate()
         p = data["pieces"]
         self.assertEqual((p["lone"]["status"], p["lone"]["rooms"], p["lone"]["may_rooms"]), ("drawn", 1, 1))
-        self.assertEqual(p["any_b"]["status"], "may")
+        self.assertEqual(p["any_a"]["status"], "may")
         self.assertEqual(p["spare"]["status"], "unused")
         self.assertEqual(al.status_of([], [], {"rules kind never": {"kind": "rule", "n": 1}}), "rule-only")
         self.assertEqual(al.status_of([], [], {"code x": {"kind": "code", "n": 1}, "rules kind y": {"kind": "rule", "n": 1}}), "named")
@@ -126,9 +132,6 @@ class FromOutputs(Fixture):
         got = {name: row["status"] for name, row in al.assemble(al.Uses(pieces), named)["pieces"].items()}
         self.assertEqual(got, {"made_stair": "named", "made_slope": "named", "made_house": "named",
                                "hand_stair": "unused", "flat_stair": "unused", "no_look": "unused"})
-
-    def test_model_of_reads_the_table(self):
-        self.assertEqual(al.model_of(SIDE_DRAW), {"rock": ["boulder"], "fence": ["any_a", "any_b"]})
 
 
 class Change(unittest.TestCase):

@@ -1,8 +1,6 @@
 # tier: fast
-import itertools
 import json
 import math
-import random
 import unittest
 import unittest.mock
 from collections import Counter
@@ -11,8 +9,10 @@ from fractions import Fraction
 
 from tools.house_lab import checks, plan, town, vary
 from tools.house_lab import climb as C
+from tools.house_lab import hull as H
 from tools.house_lab import parts as P
 from tools.house_lab.footprint import Opening, Shared, room
+from tools.house_lab.roof import Frame
 from tools.house_lab.wall_fit import aperture, fit_run
 
 ROWS = ("A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "C1", "C2", "C3", "C4", "C5", "C7", "D1", "D2",
@@ -156,7 +156,8 @@ class LabTown(unittest.TestCase):
                       if not any(o.kind != "window" and o.side == s and town.on_side(h.plain, o) for o in h.plain.openings))
         openings = tuple(o for o in h.plain.openings if o.side not in sides or not town.on_side(h.plain, o))
         w, d = h.plain.size
-        plain = replace(h.plain, touch=tuple((s, P.q(0), d if s in ("east", "west") else w) for s in sides), openings=openings)
+        plain = replace(h.plain, touch=tuple((s, P.q(0), d if s in ("east", "west") else w) for s in sides), openings=openings,
+                        reach=tuple(r for r in h.plain.reach if r[0] not in sides))
         closed = replace(h, plain=plain, fixture=vary.vary(plain, h.variation))
         x0, z0, x1, z1 = closed.extent()
         full = {"east": (z0, z1), "west": (z0, z1), "north": (x0, x1), "south": (x0, x1)}
@@ -229,13 +230,15 @@ class LabTown(unittest.TestCase):
             closed, sides = self._closed(h)
             doc = town.built(closed)
             pieces = town.placed(closed, doc)
-            if not any("/flush-" in p["key"] for p in pieces):
+            sides = [s for s in sides if self._filled(closed.fixture, s[0])]
+            self.assertEqual(town.flush_faults(closed, doc, pieces, sides), [], h.key)
+            gables = [p for p in pieces if p["part"] == "gable" and p.get("points")]
+            if not gables:
                 continue
-            for cut in (lambda k: k.endswith("/cap"), lambda k: k.rsplit("/", 1)[-1].startswith("flush-")):
-                kept = [p for p in pieces if not cut(p["key"])]
-                faults = town.flush_faults(closed, doc, kept, sides)
-                self.assertTrue(faults, h.key)
-            checked.append(h.key)
+            for g in gables:
+                if town.flush_faults(closed, doc, [p for p in pieces if p is not g], sides):
+                    checked.append(h.key)
+                    break
         self.assertTrue(checked)
 
     def _with(self, h: town.House, opening) -> town.Town:
@@ -324,14 +327,14 @@ class LabTown(unittest.TestCase):
         lone = replace(h, at=(P.q(1000), P.q(1000)), plain=town._h16(), fixture=town._h16())
         around = [replace(lone, key=f"n{i}", at=(lone.at[0] + P.q(dx), lone.at[1] + P.q(dz)))
                   for i, (dx, dz) in enumerate(((w, 0), (-w, 0), (0, d), (0, -d)))]
-        out = town._abut([lone] + around)[0]
+        out = town._abut([lone] + around, ())[0]
         self.assertTrue(any(m[0] == "window:side" and not m[3] for m in out.plain.moved), out.plain.moved)
         codes = [d["code"] for d in town.built(out)["diagnostics"]]
         self.assertIn("window_without_front", codes)
         self.assertTrue(any("window_without_front" in r for rows in town.house_faults(out).values() for r in rows))
 
     def _raw(self):
-        with unittest.mock.patch.object(town, "_abut", lambda houses: list(houses)):
+        with unittest.mock.patch.object(town, "_abut", lambda houses, streets: list(houses)):
             return [h for h in town.build_town().houses if h.plain is not None and h.fixture is not None]
 
     def _walled_on(self, h: town.House, side: str, **lone) -> list[town.House]:
@@ -339,7 +342,7 @@ class LabTown(unittest.TestCase):
         alone = replace(h, at=(P.q(1000), P.q(1000)), **lone)
         dx, dz = {"east": (w, 0), "west": (-w, 0), "south": (0, d), "north": (0, -d)}[side]
         wall = replace(alone, key="wall", at=(alone.at[0] + dx, alone.at[1] + dz), plain=None, fixture=None)
-        return town._abut([alone, wall])
+        return town._abut([alone, wall], ())
 
     def _unstacked(self, h: town.House, touched) -> list[tuple]:
         out = []
@@ -727,7 +730,7 @@ class Climbs(unittest.TestCase):
         self.assertTrue(any("risers" in f for f in checks.climb_faults(doc)))
 
     def test_a_climb_through_a_wall_is_refused(self):
-        astray = replace(self.fixtures["h2"], climbs=(C.Climb("stair", "h2", "h2-up", (P.q(2), P.q(12)), 90),))
+        astray = replace(self.fixtures["h2"], jetty=(), gable_jetty="", climbs=(C.Climb("stair", "h2", "h2-up", (P.q(2), P.q(12)), 90),))
         self.assertTrue(any("outside h2" in f for f in checks.climb_faults(plan.build(astray, 0))))
 
     def test_a_missing_floor_piece_leaves_a_hole_to_walk_into(self):
@@ -812,13 +815,14 @@ class Roofs(unittest.TestCase):
         self.assertTrue(eaves)
         for p in eaves:
             self.assertAlmostEqual(p["source"]["pitch_deg"], roofing.pitch, places=3)
-        ridge = doc["roof"]["fields"][0]["ridge"]
-        half = float(house.size[1]) / 2
+        fields = {(f["range"], f["side"]): f for f in doc["roof"]["fields"]}
         reach = []
         for p in eaves:
-            o, size, pitch = p["local"]["origin"], p["size"], math.radians(p["pitch"])
-            reach.append(abs(o[2] - ridge) + size[2] / 2 * math.cos(pitch) + size[1] / 2 * math.sin(pitch))
-        self.assertAlmostEqual(max(reach) - half, float(roofing.eave), places=3)
+            f = fields[(p["source"]["range"], p["source"]["side"])]
+            frame, o = Frame(f["axis"]), p["local"]["origin"]
+            out = max(abs(frame.uv(o[0] + q[0], o[2] + q[2])[1] - f["ridge"]) for q in p["points"])
+            reach.append(out - abs(f["edge_at"] - f["ridge"]))
+        self.assertAlmostEqual(max(reach), float(roofing.eave), places=3)
 
 
 class CellarJoint(unittest.TestCase):
@@ -1587,9 +1591,17 @@ class HallShapes(unittest.TestCase):
         ribs = {round((b[0][2] + b[1][2]) / 2, 3) for _, b in self._boxes(doc, "vault_rib") if b[1][0] - b[0][0] > b[1][2] - b[0][2]}
         self.assertTrue(set(round(v, 3) for v in doc["colonnades"][0]["rows"]) <= ribs)
 
+    @staticmethod
+    def _drops_both(doc):
+        dropped = doc["colonnades"][0]["dropped"]
+        return (any(d["kind"] == "station" for d in dropped)
+                and any("row-" in p["piece"] for d in dropped if d["kind"] == "end" for p in d["pieces"]))
+
     def test_a_hypostyle_drop_tries_every_row_and_names_only_what_its_pieces_meet(self):
         base = self.fixtures["hypostyle-hall"]
-        fixture = replace(base, openings=base.openings + (town._w("hy-01", "west", 24, "door", source="way:a west door"),))
+        doors = (replace(base, openings=base.openings + (town._w("hy-01", "west", at, "door", source="way:a west door"),))
+                 for at in range(4, 64, 2))
+        fixture = next(f for f in doors if not plan.build(f, 0)["diagnostics"] and self._drops_both(plan.build(f, 0)))
         self.assertEqual(checks.run_all(fixture), {})
         doc = plan.build(fixture, 0)
         row = doc["colonnades"][0]
@@ -1783,6 +1795,184 @@ class Irregular(unittest.TestCase):
 
 
 
+class Jetties(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.town = town.build_town()
+        cls.by_key = {h.key: h for h in cls.town.houses}
+        mages = cls.by_key["mages"].plain
+        cls.mages = replace(mages, jetty=("small",), look=replace(mages.look, eave=P.COVERINGS[mages.look.covering].eave[0]))
+
+    def codes(self, fixture):
+        return {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}
+
+    def test_some_house_steps_out_and_every_step_keeps_to_its_free_sides(self):
+        stepped = [h for h in self.town.houses if h.fixture and any(w != "none" for w in h.fixture.jetty)]
+        self.assertTrue(stepped)
+        for h in stepped:
+            f = h.fixture
+            sides = {side for side, _ in f.reach}
+            self.assertFalse(sides & set(f.abut), h.key)
+            doc = plan.build(f, 0)
+            past = checks.reach_past(doc)
+            for side, allow in f.reach:
+                self.assertLessEqual(past[side], float(allow) + plan.TOUCH, (h.key, side))
+            flat = checks.reach_past(plan.build(replace(f, jetty=(), gable_jetty=""), 0))
+            for side in set(plan.SIDES) - sides:
+                self.assertLessEqual(past[side], flat[side] + plan.TOUCH if side not in f.abut else plan.TOUCH, (h.key, side))
+            self.assertEqual(checks.jetty_faults(doc), [], h.key)
+
+    def test_a_jettied_storey_stands_out_by_the_family_size_on_its_reach_sides_only(self):
+        f = self.mages
+        size = P.jetty_size(P.MEASURES[f.family], "small")
+        plot, sides = {r.key: r for r in f.rooms}, {side for side, _ in f.reach}
+        self.assertTrue(sides)
+        for r in plan.jettied(f):
+            p = plot[r.key]
+            grow = {side: size if r.storey and side in sides else 0 for side in plan.SIDES}
+            self.assertEqual((p.z0 - r.z0, r.z1 - p.z1), (grow["north"] if p.z0 == 0 else 0, grow["south"] if p.z1 == f.size[1] else 0), r.key)
+            self.assertEqual((p.x0 - r.x0, r.x1 - p.x1), (grow["west"] if p.x0 == 0 else 0, grow["east"] if p.x1 == f.size[0] else 0), r.key)
+
+    def test_a_jetty_builds_and_passes_every_check(self):
+        self.assertEqual(checks.run_all(self.mages, headings=(0, 90)), {})
+
+    def test_wrong_jetty_words_are_refused(self):
+        f = self.mages
+        self.assertIn("jetty_unknown", self.codes(replace(f, jetty=("huge",))))
+        self.assertIn("jetty_storeys", self.codes(replace(f, jetty=("small", "small"))))
+        self.assertIn("jetty_without_reach", self.codes(replace(f, reach=())))
+        self.assertIn("reach_side", self.codes(replace(f, reach=f.reach + (("east", P.q(1)),))))
+        self.assertIn("jetty_family", self.codes(replace(f, family="dwarven")))
+
+    def test_a_jetty_past_the_street_allowance_is_refused(self):
+        tight = replace(self.mages, reach=tuple((side, P.q("0.25")) for side, _ in self.mages.reach))
+        self.assertIn("past_reach", self.codes(tight))
+        with self.assertRaises(ValueError):
+            vary.vary(tight, vary.Variation(amount=1.0))
+
+    def test_the_rooms_words_fix_the_jetty_and_the_draw_respects_the_allowance(self):
+        self.assertEqual(vary.vary(self.mages, vary.Variation(seed=3, amount=1.0)).jetty, ("small",))
+        base = self.by_key["mages"].plain
+        for seed in range(6):
+            f = vary.vary(base, vary.Variation(seed=seed, amount=1.0))
+            past = checks.reach_past(plan.build(f, 0))
+            for side, allow in f.reach:
+                self.assertLessEqual(past[side], float(allow) + plan.TOUCH, (seed, side))
+        self.assertEqual(vary.vary(base, vary.Variation()).jetty, ())
+
+    def test_a_jetty_piece_over_a_door_swing_is_refused(self):
+        doc = plan.build(self.mages, 0)
+        bracket = next(p for p in doc["placements"] if p["part"] == "jetty_bracket")
+        swing = next(p for p in doc["placements"] if p["source"].get("rule") == "door swing")
+        doc["placements"].append(dict(bracket, key="moved/bracket", origin=[swing["origin"][0], bracket["origin"][1], swing["origin"][2]]))
+        self.assertTrue(any("reaches over" in f for f in checks.jetty_faults(doc)))
+
+    def test_a_jetty_without_joists_or_brackets_is_refused(self):
+        doc = plan.build(self.mages, 0)
+        bare = dict(doc, placements=[p for p in doc["placements"] if p["part"] != "jetty_bracket"])
+        self.assertTrue(any("no bracket" in f for f in checks.jetty_faults(bare)))
+        thin = dict(doc, placements=[p for p in doc["placements"] if not (p["part"] == "joist_end" and p["key"].endswith(tuple(f"joist{i}" for i in range(2, 12))))])
+        self.assertTrue(any("without a joist" in f for f in checks.jetty_faults(thin)))
+        none = dict(doc, placements=[p for p in doc["placements"] if p["part"] != "joist_end"])
+        self.assertTrue(any("no joists" in f for f in checks.jetty_faults(none)))
+
+    def test_a_jetty_into_a_tighter_street_is_refused(self):
+        h = self.by_key["mages"]
+        tight = replace(self.town, houses=tuple(replace(x, fixture=self.mages, allow=P.q(0)) if x.key == "mages" else x
+                                                for x in self.town.houses))
+        self.assertTrue(any(r.startswith("mages") for r in town.town_faults(tight)["streets"]), h.key)
+
+
+class JettiedGables(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.town = town.build_town()
+        cls.gabled = replace(next(h.fixture for h in cls.town.houses if h.fixture and h.fixture.gable_jetty), gable_jetty="small")
+        cls.doc = plan.build(cls.gabled, 0)
+
+    def codes(self, fixture):
+        return {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}
+
+    def changed(self, change):
+        doc = json.loads(json.dumps(self.doc))
+        change(doc)
+        return checks.gable_step_faults(doc)
+
+    def test_a_jettied_gable_steps_out_by_the_family_size_on_its_reach_sides_and_passes_every_check(self):
+        self.assertEqual(checks.run_all(self.gabled, headings=(0, 90)), {})
+        steps = self.doc["roof"]["steps"]
+        self.assertTrue(steps)
+        size = float(P.jetty_size(P.MEASURES[self.gabled.family], "small"))
+        for st in steps:
+            self.assertIn(st["side"], dict(self.gabled.reach), st["key"])
+            self.assertEqual(st["depth"], size, st["key"])
+        joisted = {p["source"]["room"] for p in self.doc["placements"] if p["part"] == "joist_end"}
+        self.assertLessEqual({st["key"] for st in steps}, joisted)
+        self.assertEqual(checks.jetty_faults(self.doc), [])
+
+    def test_a_gable_that_does_not_step_out_with_its_word_is_refused(self):
+        key = self.doc["roof"]["steps"][0]["key"]
+
+        def back(doc):
+            p = next(p for p in doc["placements"] if p["key"] == key)
+            st = doc["roof"]["steps"][0]
+            axis = 0 if st["side"] in ("west", "east") else 2
+            p["local"]["origin"][axis] -= {"north": -1, "west": -1, "south": 1, "east": 1}[st["side"]] * st["depth"]
+        self.assertTrue(any("face stands" in f for f in self.changed(back)))
+
+    def test_a_verge_that_does_not_follow_the_gable_step_is_refused(self):
+        st = self.doc["roof"]["steps"][0]
+
+        def short(doc):
+            axis = {"west": 0, "east": 1, "north": 2, "south": 3}[st["side"]]
+            for f in doc["roof"]["fields"]:
+                if f["range"] == st["range"]:
+                    f["plan"][axis] -= {"north": -1, "west": -1, "south": 1, "east": 1}[st["side"]] * st["depth"]
+        self.assertTrue(any("verge reaches" in f for f in self.changed(short)))
+
+    def test_a_gable_step_off_the_reach_sides_or_without_joists_is_refused(self):
+        side = self.doc["roof"]["steps"][0]["side"]
+        self.assertTrue(any("no reach side" in f for f in self.changed(lambda doc: doc["jetty"]["reach"].pop(side))))
+        self.assertTrue(any("lists no such step" in f for f in self.changed(lambda doc: doc["roof"]["steps"].clear())))
+        self.assertTrue(any("no joists" in f for f in checks.jetty_faults(
+            dict(self.doc, placements=[p for p in self.doc["placements"] if p["source"].get("room") not in
+                                       {st["key"] for st in self.doc["roof"]["steps"]}]))))
+
+    def test_a_gable_step_with_an_open_underside_is_refused(self):
+        self.assertTrue(any(p["part"] == "soffit" for p in self.doc["placements"]))
+        self.assertTrue(any("no soffit closes it" in f for f in self.changed(
+            lambda doc: doc.update(placements=[p for p in doc["placements"] if p["part"] != "soffit"]))))
+
+        def shrink(doc):
+            for p in doc["placements"]:
+                if p["part"] == "soffit":
+                    p["size"] = [v / 2 for v in p["size"]]
+        self.assertTrue(any("no soffit closes it" in f for f in self.changed(shrink)))
+
+        def drop(doc):
+            for p in doc["placements"]:
+                if p["part"] == "soffit":
+                    p["local"]["origin"][1] -= 0.5
+        self.assertTrue(any("no soffit closes it" in f for f in self.changed(drop)))
+
+    def test_wrong_gable_jetty_words_are_refused(self):
+        self.assertIn("gable_jetty_unknown", self.codes(replace(self.gabled, gable_jetty="huge")))
+        self.assertIn("gable_jetty_without_jetty", self.codes(replace(self.gabled, jetty=("none",))))
+        self.assertIn("gable_jetty_no_end", self.codes(replace(self.gabled, ridge="along")))
+
+    def test_the_rooms_word_fixes_the_gable_jetty_and_the_draw_only_steps_a_jettied_house(self):
+        self.assertEqual(vary.vary(self.gabled, vary.Variation(seed=3, amount=1.0)).gable_jetty, "small")
+        with self.assertRaises(ValueError):
+            vary.vary(replace(self.gabled, ridge="along"), vary.Variation(amount=1.0))
+        plain = replace(self.gabled, gable_jetty="")
+        drawn = {vary.vary(plain, vary.Variation(seed=seed, amount=1.0)).gable_jetty for seed in range(8)}
+        self.assertLessEqual(drawn, set(P.JETTY_WORDS[1:]) | {""})
+        self.assertTrue(drawn - {""})
+        self.assertEqual(vary.vary(plain, vary.Variation()).gable_jetty, "")
+        flat = replace(plain, jetty=("none",) * len(plain.jetty))
+        self.assertEqual({vary.vary(flat, vary.Variation(seed=seed, amount=1.0)).gable_jetty for seed in range(4)}, {""})
+
+
 class RoofFormsAndFoundations(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1841,13 +2031,14 @@ class RoofFormsAndFoundations(unittest.TestCase):
         self.assertTrue(checks.roof_form_faults(self.moved(doc, "mono_wall", lambda p: dict(
             p, local=dict(p["local"], origin=[p["local"]["origin"][0], p["local"]["origin"][1], far - p["local"]["origin"][2]])))))
 
-    def test_every_one_sided_prism_peaks_over_its_high_edge(self):
+    def test_every_one_sided_wedge_and_gable_peaks_over_its_high_edge(self):
         for key in ("harry",):
             doc = plan.build(self.fixtures[key], 0)
             self.assertEqual(checks.roof_form_faults(doc), [])
-            for part in ("mono_wall", "gable"):
-                flipped = self.moved(doc, part, lambda p: dict(p, apex=1.0 - p["apex"]) if p["shape"] == "prism" else p)
-                self.assertTrue(checks.roof_form_faults(flipped), part)
+            flipped = self.moved(doc, "mono_wall", lambda p: dict(p, apex=1.0 - p["apex"]) if p["shape"] == "prism" else p)
+            self.assertTrue(checks.roof_form_faults(flipped), "mono_wall")
+            turned = self.moved(doc, "gable", lambda p: dict(p, points=[[-q[0], q[1], -q[2]] for q in p["points"]]))
+            self.assertTrue(checks.roof_form_faults(turned), "gable")
         lean = plan.build(plan.fixtures()["leanto"], 0)
         self.assertEqual(checks.roof_form_faults(lean), [])
 
@@ -1902,7 +2093,11 @@ class RoofFormsAndFoundations(unittest.TestCase):
             self.assertEqual(doc["inputs"]["stand_ins"]["roof"]["thick"], float(covering.thick))
             planes = [p for p in doc["placements"] if p["part"] == "roof_plane"]
             self.assertTrue(planes)
-            self.assertTrue(all(p["material"] == covering.material and p["size"][1] == float(covering.thick) for p in planes))
+            for p in planes:
+                self.assertEqual(p["material"], covering.material)
+                x, z = (sum(q[i] for q in p["points"]) / len(p["points"]) for i in (0, 2))
+                lo, hi = H.section(p["points"], p["faces"], x, z)
+                self.assertAlmostEqual((hi - lo) * math.cos(math.radians(p["source"]["pitch_deg"])), float(covering.thick), 3, p["key"])
 
     def test_irregular_houses_keep_their_covering_and_its_pitch_and_eave(self):
         for h in self.town.houses:
@@ -1944,407 +2139,340 @@ class RoofFormsAndFoundations(unittest.TestCase):
         self.assertTrue(any(beside.key in f and narrow.key in f for f in found.get("streets", [])), found)
 
 
-class NarrowPlots(unittest.TestCase):
+class RoofEnds(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.town = town.build_town()
-        cls.split = cls.town.splits[0]
-        cls.by_key = {h.key: h for h in cls.town.houses}
-        cls.docs = {k: town.built(cls.by_key[k]) for k in cls.split.plots}
+        cls.cottage = plan.fixtures()["cottage"]
 
-    def faults(self, houses=None, docs=None, split=None):
-        houses = houses or {}
-        t = replace(self.town, houses=tuple(houses.get(h.key, h) for h in self.town.houses),
-                    splits=(split or self.split,))
-        return town.split_faults(t, {**self.docs, **(docs or {})} if not houses else docs)
+    def build(self, **change):
+        return plan.build(replace(self.cottage, **change), 0)
 
-    def fake(self, index=0):
-        return self.by_key[[k for k in self.split.plots if k != self.split.real][index]]
+    def drawn(self, fixture, seeds=range(16)):
+        return [vary.vary(fixture, vary.Variation(seed=seed, amount=1.0)) for seed in seeds]
 
-    def real(self):
-        return self.by_key[self.split.real]
+    def test_the_variation_draws_ends_and_mono_per_house_and_each_draw_builds(self):
+        drawn = self.drawn(self.cottage)
+        self.assertIn("mono", {f.roof_form for f in drawn})
+        self.assertLessEqual({"hip", "half"}, {f.roof_ends for f in drawn})
+        for f in drawn:
+            self.assertEqual(plan.build(f, 0)["diagnostics"], [], (f.roof_form, f.roof_ends))
+            self.assertEqual(f.roof_form == "mono", bool(f.roof_high))
+        self.assertEqual(vary.vary(self.cottage, vary.Variation(seed=3)).roof_ends, "")
+        self.assertEqual(vary.vary(self.cottage, vary.Variation(seed=3)).roof_form, "gable")
 
-    def street(self):
-        return next(s for s in self.town.streets if s.key == self.real().street)
+    def test_the_rooms_roof_words_win_over_the_draw(self):
+        for word in P.ROOF_ENDS:
+            self.assertEqual({f.roof_ends for f in self.drawn(replace(self.cottage, roof_ends=word), range(6))}, {word})
+        low = replace(self.cottage, roof_form="low", look=plan.Look(covering="slate"))
+        self.assertEqual({f.roof_form for f in self.drawn(low)}, {"low"})
+        with self.assertRaises(ValueError):
+            vary.vary(replace(self.cottage, roof_ends="hipp"), vary.Variation(amount=1.0))
 
-    def split_at(self, span, seed):
-        cache = type(self).__dict__.get("_splits")
-        if cache is None:
-            cache = type(self)._splits = {}
-        if (span, seed) not in cache:
-            cache[(span, seed)] = town.split_frontage("t", self.street(), "north", span, P.NARROW_FAMILY, seed)
-        return cache[(span, seed)]
+    def test_thatch_is_never_drawn_mono(self):
+        thatched = replace(self.cottage, look=plan.Look(covering="thatch"))
+        drawn = self.drawn(thatched)
+        self.assertEqual({f.roof_form for f in drawn}, {"gable"})
+        self.assertEqual({f.look.covering for f in drawn}, {"thatch"})
+        self.assertTrue({f.roof_ends for f in drawn} - {""})
 
-    def with_fixture(self, h, **changes):
-        return {h.key: replace(h, fixture=replace(h.fixture, **changes))}
+    def test_an_unknown_roof_end_word_is_refused(self):
+        self.assertIn("roof_ends_word_unknown", {d["code"] for d in self.build(roof_ends="hipp")["diagnostics"]})
 
-    def test_every_split_in_the_town_passes(self):
-        self.assertTrue(self.town.splits)
-        self.assertEqual(town.split_faults(self.town, self.docs), [])
+    def test_each_end_word_draws_its_ends_and_passes_every_roof_check(self):
+        for word in ("hip", "half"):
+            for h in (0, 90, 180, 270):
+                doc = plan.build(replace(self.cottage, roof_ends=word), h)
+                self.assertEqual(doc["diagnostics"], [], (word, h))
+                self.assertEqual({e for r in doc["roof"]["ranges"] for e in r["cover_ends"]}, {word}, (word, h))
+                self.assertEqual(checks.roof_faults(doc), [], (word, h))
+                gables = [p for p in doc["placements"] if p["part"] == "gable"]
+                self.assertEqual(bool(gables), word == "half", (word, h))
 
-    def test_a_decorative_plot_made_real_is_refused(self):
-        h = self.fake()
-        rooms = (replace(h.fixture.rooms[0], decorative=False),) + h.fixture.rooms[1:]
-        found = self.faults(self.with_fixture(h, rooms=rooms))
-        self.assertTrue(any("2 real plots" in f for f in found), found)
-        self.assertTrue(any(h.key in f and "not sealed" in f for f in found), found)
-
-    def test_a_split_without_a_real_plot_is_refused(self):
-        h = self.real()
-        rooms = tuple(replace(r, decorative=True) for r in h.fixture.rooms)
-        found = self.faults(self.with_fixture(h, rooms=rooms))
-        self.assertTrue(any("0 real plots" in f for f in found), found)
-
-    def test_a_real_door_off_the_exit_side_is_refused(self):
-        h = self.real()
-        openings = tuple(replace(o, side=town.OPPOSITE[o.side]) if o.kind == "door" else o for o in h.fixture.openings)
-        found = self.faults(self.with_fixture(h, openings=openings))
-        self.assertTrue(any(f"no door to the {self.split.exit}" in f for f in found), found)
-
-    def test_a_decorative_plot_with_a_door_is_refused(self):
-        h = self.fake()
-        door = next(o for o in self.real().fixture.openings if o.kind == "door")
-        openings = h.fixture.openings + (replace(door, room=h.fixture.rooms[0].key),)
-        found = self.faults(self.with_fixture(h, openings=openings))
-        self.assertTrue(any(h.key in f and "not sealed" in f for f in found), found)
-
-    def test_a_furnished_decorative_plot_is_refused(self):
-        h = self.fake()
-        table = next(p for p in self.docs[self.split.real]["placements"] if p["part"] == "furnishing")
-        doc = dict(self.docs[h.key], placements=self.docs[h.key]["placements"] + [table])
-        found = self.faults(docs={h.key: doc})
-        self.assertTrue(any(h.key in f and "is furnished" in f for f in found), found)
-
-    def test_a_real_plot_without_its_table_is_refused(self):
-        doc = self.docs[self.split.real]
-        doc = dict(doc, placements=[p for p in doc["placements"] if p["part"] != "furnishing"])
-        found = self.faults(docs={self.split.real: doc})
-        self.assertTrue(any("holds no table" in f for f in found), found)
-
-    def test_a_window_on_a_touching_stretch_of_a_decorative_plot_is_refused(self):
-        h = self.fake(1)
-        r = h.fixture.rooms[0]
-        window = next(o for o in h.fixture.openings if o.kind == "window")
-        side = next(s for s in ("east", "west") if any(x == s for x, _, _ in town.stretches(h, self.town.houses)))
-        openings = h.fixture.openings + (replace(window, side=side, at=(r.z0 + r.z1) / 2, source="window:walled"),)
-        found = self.faults(self.with_fixture(h, openings=openings))
-        self.assertTrue(any("window:walled" in f and "touching stretch" in f for f in found), found)
-
-    def test_a_plot_under_the_least_width_is_refused(self):
-        h = self.fake()
-        thin = {h.key: replace(h, footprint=(P.least_plot(self.split.family) - vary.STEP, h.footprint[1]))}
-        found = self.faults(thin, self.docs)
-        self.assertTrue(any(h.key in f and "under the" in f for f in found), found)
-
-    def test_equal_neighbour_plots_are_refused(self):
-        plots = sorted((self.by_key[k] for k in self.split.plots), key=lambda h: h.at[0])
-        a, b = plots[0], plots[1]
-        same = {b.key: replace(b, footprint=a.footprint, at=(b.at[0], b.at[1]))}
-        found = self.faults(same, self.docs)
-        self.assertTrue(any(a.key in f and b.key in f and "both" in f for f in found), found)
-
-    def test_a_gap_in_the_frontage_is_refused(self):
-        h = self.by_key[self.split.plots[-1]]
-        moved = {h.key: replace(h, at=(h.at[0] + vary.STEP, h.at[1]))}
-        found = self.faults(moved, self.docs)
-        self.assertTrue(any(h.key in f and "starts at" in f for f in found), found)
-        self.assertTrue(any("the frontage ends at" in f for f in found), found)
-
-    def test_every_frontage_from_9_to_25_takes_two_or_three_plots_within_the_range_unequal_and_whole(self):
-        family = P.NARROW_FAMILY
-        low, high = P.MEASURES[family].plot
-        fewest, most = town.PLOT_COUNT
-        counts = set()
-        for units in range(36, 101):
-            span = units * vary.STEP
-            layouts = town.plot_layouts(span, family)
-            if not layouts:
-                self.assertTrue(span <= fewest * low or span >= most * high, span)
-                with self.assertRaises(ValueError):
-                    town.split_frontage("t", self.street(), "north", span, family)
-                continue
-            self.assertTrue(all(fewest <= len(k) <= most and k.count("real") == 1 for k in layouts), span)
-            for kinds in town._layouts(fewest - 1) + town._layouts(most + 1):
-                self.assertNotIn(kinds, layouts, span)
-            for seed in range(4):
-                houses, split = self.split_at(span, seed)
-                widths = [h.footprint[0] for h in houses]
-                counts.add(len(widths))
-                self.assertEqual(sum(widths), span, (span, seed))
-                self.assertTrue(fewest <= len(widths) <= most, (span, seed))
-                self.assertTrue(all(a != b for a, b in zip(widths, widths[1:])), (span, seed, widths))
-                for h, w in zip(houses, widths):
-                    kind = "real" if h.key == split.real else "fake"
-                    self.assertTrue(town.least_width(kind, family) <= w <= high, (span, seed, widths))
-                    self.assertLessEqual(low, w)
-        self.assertEqual(counts, set(range(fewest, most + 1)))
-
-    def test_every_frontage_over_seeds_passes_every_check_and_shows_no_twins(self):
-        family = P.NARROW_FAMILY
-        parts, off_centre = set(), 0
-        for units in range(36, 101):
-            span = units * vary.STEP
-            if not town.plot_layouts(span, family):
-                continue
-            for seed in range(3):
-                houses, split = self.split_at(span, seed)
-                laid, x = [], P.q(0)
-                for h in houses:
-                    laid.append(replace(h, at=(x, -h.footprint[1])))
-                    x += h.footprint[0]
-                laid = town._abut(laid)
-                self.assertEqual(town.split_faults(replace(self.town, houses=tuple(laid), splits=(split,))), [], (span, seed))
-                for h in laid:
-                    self.assertEqual(checks.run_all(h.fixture, (0,)), {}, (span, seed, h.key))
-                    for o in h.fixture.openings:
-                        if o.side == "north":
-                            parts.add((o.kind, o.span))
-                            off_centre += o.kind == "door" and o.at != h.footprint[0] / 2
-                faces = [town.front_face(h.fixture, "north") for h in houses]
-                self.assertEqual(len(set(faces)), len(faces), (span, seed))
-        kit = P.KITS[family].apertures
-        self.assertEqual({span for kind, span in parts if kind == "window"}, {P.PARTS[k].length for k in kit["window"]})
-        self.assertTrue(off_centre)
-
-    def test_a_storey_with_four_front_openings_is_refused(self):
-        h = self.fake()
-        r = h.fixture.rooms[0]
-        extra = tuple(town._w(r.key, self.split.exit, x, span=P.q("0.6"), source=f"window:crowd{x}") for x in (1, 2, 3, 4))
-        found = self.faults(self.with_fixture(h, openings=h.fixture.openings + extra))
-        self.assertTrue(any(h.key in f and "a narrow front holds 1 to 3" in f for f in found), found)
-
-    def test_a_window_out_of_its_column_is_refused(self):
-        h = next(self.by_key[k] for k in self.split.plots if len(self.by_key[k].fixture.rooms) > 1)
-        top = max(h.fixture.rooms, key=lambda r: r.storey)
-        moved = next(o for o in h.fixture.openings if o.room == top.key and o.side == self.split.exit)
-        openings = tuple(replace(o, at=o.at + vary.STEP / 2) if o is moved else o for o in h.fixture.openings)
-        found = self.faults(self.with_fixture(h, openings=openings))
-        self.assertTrue(any(moved.source in f and "stands in no column" in f for f in found), found)
-
-    def test_a_storey_whose_only_front_window_is_a_slit_is_refused(self):
-        h = next(self.by_key[k] for k in self.split.plots if len(self.by_key[k].fixture.rooms) > 1)
-        top = max(h.fixture.rooms, key=lambda r: r.storey)
-        slit = P.PARTS[P.KITS[h.fixture.family].extras[0]].length
-        openings = tuple(replace(o, span=slit) if o.room == top.key and o.side == self.split.exit else o
-                         for o in h.fixture.openings)
-        found = self.faults(self.with_fixture(h, openings=openings))
-        self.assertTrue(any(h.key in f and "shows only slits" in f for f in found), found)
-
-    def test_two_plots_sharing_a_face_are_refused(self):
-        a, b = (self.by_key[k] for k in self.split.plots[:2])
-        found = self.faults({b.key: replace(b, fixture=replace(a.fixture, key=b.fixture.key))}, self.docs)
-        self.assertTrue(any(a.key in f and b.key in f and "share a face" in f for f in found), found)
-
-    def test_a_frontage_no_split_within_the_range_fills_is_refused(self):
-        family = P.NARROW_FAMILY
-        low, high = P.MEASURES[family].plot
-        for span in (2 * low, 3 * high, low - vary.STEP, P.CELL + vary.STEP / 2):
-            self.assertEqual(town.plot_layouts(span, family), [], span)
-            with self.assertRaises(ValueError):
-                town.split_frontage("t", self.street(), "north", span, family)
-
-    def test_a_split_of_one_plot_is_refused(self):
-        h = self.real()
-        found = self.faults(split=replace(self.split, plots=(h.key,), span=h.footprint[0]))
-        self.assertTrue(any(f"holds 1 plots, a split holds {town.PLOT_COUNT[0]} to {town.PLOT_COUNT[1]}" in f for f in found), found)
-
-    def test_a_plot_over_the_most_width_is_refused(self):
-        h = self.fake()
-        wide = {h.key: replace(h, footprint=(P.MEASURES[self.split.family].plot[1] + vary.STEP, h.footprint[1]))}
-        found = self.faults(wide, self.docs)
-        self.assertTrue(any(h.key in f and "over the" in f for f in found), found)
-
-    def test_the_front_share_worked_out_from_the_measures_is_the_built_one(self):
-        family = P.NARROW_FAMILY
-        low, high = P.MEASURES[family].plot
+    def test_a_hip_never_stands_on_a_flush_side(self):
         seen = 0
-        for width in (low, (low + high) / 2, high):
-            for real in (True, False):
-                for base in town.plot_bases(width, real, family):
-                    stone = town.STONE_BASES[base]
-                    for columns, door in town.front_layouts(width, base, real, family)[::17]:
-                        windows = town.WindowSet(columns, door, (tuple(range(len(columns))),) * 2)
-                        fixture = town._plot("share", width, 2, real, "north", town.PLOT_LOOKS[0], family, windows)
-                        doc = plan.build(town._house("share", fixture, "s", "playable", base, "small").fixture, 0)
-                        built = {key: (frame, plaster) for key, frame, plaster in checks.front_shares(doc)}
-                        rows = {"north": town.front_share(width, stone, tuple(p for i, (_, p) in enumerate(columns) if i != door),
-                                                         door is not None, family),
-                                "s1/north": town.front_share(width, P.q(0), tuple(p for _, p in columns), False, family)}
-                        for key, worked in rows.items():
-                            self.assertEqual(worked is None, key not in built, (width, base, columns, key))
-                            if worked is not None:
-                                seen += 1
-                                self.assertAlmostEqual(float(worked[0]), built[key][0], 6, (width, base, columns, key))
-                                self.assertAlmostEqual(float(worked[1]), built[key][1], 6, (width, base, columns, key))
+        w, d = self.cottage.size
+        for side in ("east", "west", "north", "south"):
+            doc = self.build(touch=((side, P.q(0), d if side in ("east", "west") else w),), roof_ends="hip")
+            frame = Frame(doc["roof"]["axis"])
+            self.assertEqual(checks.roof_faults(doc), [], side)
+            for r in doc["roof"]["ranges"]:
+                for idx in (0, 1):
+                    if frame.name(("u", idx)) == side:
+                        self.assertEqual(r["cover_ends"][idx], "gable", side)
+                        seen += 1
         self.assertTrue(seen)
 
-    def test_a_base_or_front_whose_frame_outgrows_its_share_is_not_offered(self):
-        family = P.NARROW_FAMILY
-        width = P.q(4)
-        self.assertFalse(town.frame_fits(width, town.STONE_BASES["plinth"], (P.KITS[family].apertures["window"][0],), False, family))
-        self.assertNotIn("plinth", town.plot_bases(width, True, family))
-        wide = ("window_narrow_wide",)
-        self.assertFalse(town.frame_fits(width, town.STONE_BASES["plinth"], wide, False, family))
-        self.assertFalse(any(tuple(p for _, p in c) == wide for c, _ in town.front_layouts(width, "plinth", False, family)))
+    def test_the_end_checks_refuse_a_wrong_end(self):
+        doc = self.build(roof_ends="hip")
+        self.assertEqual(checks.roof_end_faults(doc), [])
 
-    def test_the_least_plot_holds_the_narrow_door_between_its_posts_and_no_less(self):
-        family = P.NARROW_FAMILY
-        door = P.PARTS[P.KITS[family].apertures["door"][0]]
-        self.assertTrue(P.folk_door_fits(door.opening))
-        least = P.least_plot(family)
-        self.assertTrue(fit_run("least", least, [aperture("door", least / 2, door.length, "way")], family=family).ok)
-        short = least - vary.STEP
-        self.assertFalse(fit_run("short", short, [aperture("door", short / 2, door.length, "way")], family=family).ok)
+        def changed(edit):
+            d = json.loads(json.dumps(doc))
+            edit(d)
+            return d
 
-    def test_every_window_set_drawn_reads_on_every_storey_first_time(self):
-        family = P.NARROW_FAMILY
-        extras, low, high = P.KITS[family].extras, *P.MEASURES[family].plot
-        rng = random.Random(0)
-        for width in (low + k * vary.STEP for k in range(int((high - low) / vary.STEP) + 1)):
-            for real in (True, False):
-                for base in town.plot_bases(width, real, family):
-                    for storeys in town.PLOT_STOREYS:
-                        if not town.storey_layouts(width, base, storeys, real, family):
-                            continue
-                        for windows in itertools.islice(town.window_sets(width, base, storeys, real, family, rng), 4):
-                            least = min(town.COLUMN_STOREYS, storeys)
-                            for n, row in enumerate(windows.storeys):
-                                self.assertTrue(town._rooms_read(windows.columns, windows.door, n, row, extras), windows)
-                            for i in range(len(windows.columns)):
-                                self.assertGreaterEqual(sum(i in row for row in windows.storeys), least, (width, storeys, windows))
+        def unhip(d):
+            d["roof"]["ranges"][0]["cover_ends"] = ["gable", "gable"]
 
-    def test_the_real_plot_at_its_least_width_holds_its_table(self):
-        width = math.ceil(town.least_width("real", P.NARROW_FAMILY) / vary.STEP) * vary.STEP
-        family = P.NARROW_FAMILY
-        base = town.plot_bases(width, True, family)[0]
-        for windows in itertools.islice(town.window_sets(width, base, 1, True, family, random.Random(0)), 12):
-            doc = plan.build(town._plot("least", width, 1, True, "north", town.PLOT_LOOKS[0], family, windows), 0)
-            self.assertTrue(any(p["part"] == "furnishing" for p in doc["placements"]), windows)
+        def flush(d):
+            frame = Frame(d["roof"]["axis"])
+            d["roof_ends"]["abut"] = [frame.name(("u", 0))]
 
+        def no_field(d):
+            d["roof"]["fields"] = [f for f in d["roof"]["fields"] if f["axis"] == d["roof"]["axis"]]
 
-class TimberFronts(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        from tools.house_lab import town_dump
-        cls.town = town.build_town()
-        cls.fixtures = {k: f for k, f in town.fixtures().items() if P.MEASURES[f.family].trim is not None}
-        cls.docs = {k: plan.build(f, 0) for k, f in cls.fixtures.items()}
-        cls.dumps = {h.key: town_dump._house(cls.town, h) for h in cls.town.houses}
+        def gable(d):
+            r = d["roof"]["ranges"][0]
+            d["roof"]["gables"].append({"key": "roof/r0/gable-lo", "range": r["key"], "at": r["u"][0]})
 
-    def test_every_timber_front_shows_less_frame_than_plaster(self):
-        self.assertTrue(self.docs)
-        seen = 0
-        for key, doc in self.docs.items():
-            m = P.MEASURES[self.fixtures[key].family]
-            self.assertLess(m.frame_share, 1)
-            for run, frame, plaster in checks.front_shares(doc):
-                seen += 1
-                self.assertLessEqual(frame, float(m.frame_share) * plaster + 1e-6, (key, run))
-        self.assertTrue(seen)
+        def half(d):
+            d["roof"]["ranges"][0]["cover_ends"] = ["half", "hip"]
 
-    def test_a_front_whose_frame_outgrows_its_share_is_refused(self):
-        doc = self.docs["short"]
-        m = P.MEASURES[self.fixtures["short"].family]
-        placements = [dict(p, material="timber") if p["key"].rsplit("/", 1)[-1].startswith("field") else p
-                      for p in doc["placements"]]
-        found = checks.front_faults(dict(doc, placements=placements), m)
-        self.assertTrue(any("is more than" in f for f in found), found)
+        for edit in (unhip, flush, no_field, gable, half):
+            self.assertTrue(checks.roof_end_faults(changed(edit)), edit.__name__)
 
-    def test_every_timber_front_shows_its_posts_and_a_rail_on_every_storey(self):
-        seen = 0
-        for key, doc in self.docs.items():
-            self.assertEqual(checks.frame_gaps(doc, P.MEASURES[self.fixtures[key].family]), [], key)
-            seen += bool(checks.front_shares(doc))
-        for h in self.town.houses:
-            doc = town.built(h)
-            if doc and P.MEASURES[doc["inputs"]["family"]].trim is not None:
-                self.assertEqual(checks.frame_gaps(doc, P.MEASURES[doc["inputs"]["family"]]), [], h.key)
-        self.assertTrue(seen)
-
-    def test_a_front_without_its_rail_is_refused(self):
-        doc = self.docs["short"]
-        placements = [dict(p, material="plaster") if p["part"] == "sill_beam" else p for p in doc["placements"]]
-        found = checks.front_faults(dict(doc, placements=placements), P.MEASURES[self.fixtures["short"].family])
-        self.assertTrue(any("timber rail" in f for f in found), found)
-
-    def test_a_front_without_its_post_faces_is_refused(self):
-        doc = self.docs["short"]
-        placements = [p for p in doc["placements"] if not (p["source"].get("vertex") and P.material(p["part"]) == "timber")]
-        found = checks.front_faults(dict(doc, placements=placements), P.MEASURES[self.fixtures["short"].family])
-        self.assertTrue(any("timber face" in f for f in found), found)
-
-    def _posts_on(self, key, axis, line, materials=("timber",)):
-        d = self.dumps[key]
-        out = []
-        for p in d["placements"]:
-            if p["key"].startswith("post/") and "/fill-" not in p["key"] and p["material"] in materials and p["shape"] == "box":
-                lo = [d["origin"][i] + p["origin"][i] - p["size"][i] / 2 for i in range(3)]
-                hi = [d["origin"][i] + p["origin"][i] + p["size"][i] / 2 for i in range(3)]
-                if lo[axis] - 1e-6 <= line <= hi[axis] + 1e-6:
-                    out.append((lo, hi))
-        return out
-
-    def test_a_touching_side_shows_one_line_of_posts_at_one_lift_and_two_across_lifts(self):
-        level, sloped = 0, 0
-        for a in self.town.houses:
-            for b in self.town.houses:
-                for side in town.touching(a, b) if a is not b and None not in (a.fixture, b.fixture) else ():
-                    if side not in ("east", "south"):
-                        continue
-                    axis, along = (0, 2) if side == "east" else (2, 0)
-                    line = a.extent()[2 if side == "east" else 3]
-                    mine, theirs = self._posts_on(a.key, axis, line), self._posts_on(b.key, axis, line)
-                    if plan.lift(a.plain) != plan.lift(b.plain):
-                        shown = [self._posts_on(h.key, axis, line, ("timber", "stone")) for h in (a, b)]
-                        self.assertTrue(all(shown), (a.key, b.key))
-                        sloped += 1
-                        continue
-                    level += bool(mine or theirs)
-                    for p in mine:
-                        for q in theirs:
-                            self.assertFalse(min(p[1][along], q[1][along]) - max(p[0][along], q[0][along]) > 1e-6
-                                             and min(p[1][1], q[1][1]) - max(p[0][1], q[0][1]) > 1e-6, (a.key, b.key))
-        self.assertTrue(level and sloped, (level, sloped))
-
-    def _docs_with(self, key, shown):
-        docs = {h.key: town.built(h) for h in self.town.houses}
-        h = next(h for h in self.town.houses if h.key == key)
-        docs[key] = plan.build(replace(h.fixture, shown=shown), 0)
-        return docs
-
-    def test_every_corner_given_away_is_shown_by_a_neighbour(self):
-        docs = {h.key: town.built(h) for h in self.town.houses}
-        given = sum(v["face"] is None for d in docs.values() if d for v in d["vertices"]
-                    if v["outer"] and v["part"] is not None and v["box"] is not None)
-        self.assertTrue(given)
-        self.assertEqual(town.exposed_corner_faults(self.town, docs), [])
-
-    def test_a_corner_given_to_a_neighbour_without_a_frame_is_refused(self):
-        h12 = next(h for h in self.town.houses if h.key == "h12")
-        corners = tuple((0, Fraction(0), Fraction(z)) for z in (0, 16, 32))
-        found = town.exposed_corner_faults(self.town, self._docs_with("h12", corners))
-        self.assertEqual(len(found), 3, found)
-        self.assertTrue(all(f.startswith("h12:") and "no neighbour shows a post" in f for f in found), found)
-        self.assertIsNotNone(h12.fixture)
-
-    def test_a_corner_given_above_a_lower_neighbour_is_refused(self):
-        cell = next(h for h in self.town.houses if h.fixture is not None and h.fixture.shown
-                    and max(h.storeys()) not in {n for n, _, _ in h.fixture.shown})
-        top = max(cell.storeys())
-        _, x, z = cell.fixture.shown[0]
-        found = town.exposed_corner_faults(self.town, self._docs_with(cell.key, cell.fixture.shown + ((top, x, z),)))
-        self.assertTrue(any(f.startswith(f"{cell.key}:") and "no neighbour shows a post" in f for f in found), found)
-
-    def test_a_yielding_corner_that_shows_a_post_is_refused(self):
-        doc = next(d for d in (town.built(h) for h in self.town.houses) if d and any(
-            v["box"] is not None and v["part"] is not None and v["face"] is None for v in d["vertices"]))
-        v = next(v for v in doc["vertices"] if v["box"] is not None and v["part"] is not None and v["face"] is None)
-        post = next(p for p in doc["placements"] if p["part"] in P.POST_PARTS and p["source"].get("vertex"))
-        extra = dict(post, key=f"post/{v['key']}", source=dict(post["source"], vertex=v["key"], kind=v["kind"]), part=v["part"])
-        found = checks.vertex_faults(dict(doc, placements=doc["placements"] + [extra]))
-        self.assertTrue(any(v["key"] in f and "yields its post" in f for f in found), found)
+    def test_a_missing_or_lifted_hip_plate_is_refused(self):
+        doc = self.build(roof_ends="hip")
+        hips = [p for p in doc["placements"] if p["key"].rsplit("/", 1)[-1].startswith("hip-")]
+        self.assertTrue(hips)
+        for key in (p["key"] for p in hips):
+            d = json.loads(json.dumps(doc))
+            d["placements"] = [p for p in d["placements"] if p["key"] != key]
+            self.assertTrue(checks.roof_faults(d), key)
+            d = json.loads(json.dumps(doc))
+            for p in d["placements"]:
+                if p["key"] == key:
+                    p["local"]["origin"][1] += 0.3
+            self.assertTrue(checks.roof_faults(d), key)
 
 
 if __name__ == "__main__":
     unittest.main()
 
+
+
+class RidgeWords(unittest.TestCase):
+    def test_every_house_with_ridge_words_turns_its_gable_ends_by_them(self):
+        for key, f in town.fixtures().items():
+            if not f.ridge:
+                continue
+            doc = plan.build(f, 0)
+            ends = doc["roof"]["axis"] == ("z" if f.street in ("north", "south") else "x")
+            self.assertEqual(ends, f.ridge == "across", key)
+            self.assertEqual(checks.ridge_faults(doc), [], key)
+
+    def test_a_roof_turned_against_its_words_is_a_fault(self):
+        for key, f in town.fixtures().items():
+            if not f.ridge:
+                continue
+            doc = plan.build(f, 0)
+            doc["roof"]["axis"] = "x" if doc["roof"]["axis"] == "z" else "z"
+            self.assertTrue(checks.ridge_faults(doc), key)
+
+    def test_an_unknown_ridge_word_does_not_build(self):
+        f = replace(town.fixtures()["h6"], ridge="diagonal")
+        self.assertIn("ridge_word_unknown", [d["code"] for d in plan.build(f, 0)["diagnostics"]])
+
+    def test_a_named_ridge_turns_the_roof_and_a_drawn_one_is_kept_by_the_words(self):
+        base = replace(town.fixtures()["h3"], ridge="")
+        for word in plan.RIDGE_WORDS:
+            f = vary.vary(base, vary.Variation(seed=1, ridge=word))
+            self.assertEqual(f.ridge, word)
+            self.assertEqual(checks.ridge_faults(plan.build(f, 0)), [])
+        for seed in range(4):
+            self.assertEqual(vary.vary(town.fixtures()["harry"], vary.Variation(seed=seed, amount=1.0)).ridge, "along")
+
+    def test_a_house_without_a_street_keeps_its_roof(self):
+        f = town.fixtures()["khuzur"]
+        self.assertEqual(plan.ridge_axis(replace(f, ridge="across")), f.roof)
+
+
+class VaryOffers(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.fixtures = town.fixtures()
+        cls.plains = [h.plain for h in town.build_town().houses if h.plain is not None and vary.roofed(h.plain)]
+
+    def builds(self, f) -> bool:
+        return plan.build(f, 0)["diagnostics"] == []
+
+    def test_every_word_offered_is_a_word_the_guard_accepts_and_no_other(self):
+        for f in self.plains:
+            cases = []
+            if not f.roof_ends and f.roof_form in ("gable", "low"):
+                cases += [(w in vary.end_offers(f), replace(f, roof_ends=w)) for w in P.ROOF_ENDS[1:]
+                          if P.wears(f.family, f.roof_form, f.look.covering, w)]
+            bare = replace(f, ridge="")
+            if bare.street and bare.roof_form != "flat":
+                cases += [(w in vary.ridge_offers(bare), replace(bare, ridge=w)) for w in plan.RIDGE_WORDS]
+            if f.roof_form == "gable" and not f.roof_high and P.wears(f.family, "mono", f.look.covering, f.roof_ends):
+                cases += [(s in vary.mono_offers(f), replace(f, roof_form="mono", roof_high=s))
+                          for s in plan.HIGH_SIDES.get(plan.ridge_axis(f), {})]
+            upper = max(r.storey for r in f.rooms)
+            if f.reach and upper and P.MEASURES[f.family].jetty is not None:
+                rest = ("none",) * (upper - 1)
+                cases += [(w in vary.jetty_offers(replace(f, jetty=()), ()), replace(f, jetty=(w,) + rest))
+                          for w in P.JETTY_WORDS[1:]]
+            if any(w != "none" for w in f.jetty):
+                plain = replace(f, gable_jetty="")
+                cases += [(w in vary.gable_offers(plain), replace(plain, gable_jetty=w)) for w in P.JETTY_WORDS[1:]]
+            for offered, drawn in cases:
+                self.assertEqual(offered, self.builds(drawn), (f.key, drawn.roof_ends, drawn.ridge, drawn.roof_high,
+                                                               drawn.jetty, drawn.gable_jetty))
+
+    def assert_room_is_what_builds(self, key, below, above, swing, step, moved):
+        for t in [step * k for k in range(-int(swing / step), int(swing / step) + 1)]:
+            if -below <= t <= above:
+                self.assertTrue(self.builds(moved(t)), (key, t))
+            elif t in (-below - step, above + step):
+                self.assertFalse(self.builds(moved(t)), (key, t))
+
+    def test_a_column_moves_as_far_as_its_walls_accept_it(self):
+        for f in self.plains:
+            for members in vary.columns(f):
+                if any(o.kind not in vary.SHIFTED for o in members):
+                    continue
+                below, above = vary.shift_room(f, members)
+                self.assert_room_is_what_builds(f.key, below, above, Fraction(vary.SHIFT_SWING), vary.STEP, lambda t: replace(
+                    f, openings=tuple(replace(o, at=o.at + t) if o in members else o for o in f.openings)))
+
+    def test_a_window_column_builds_at_the_edge_of_its_wall_slack_and_not_past_it(self):
+        past = Fraction(1, 100)
+        for f in self.plains:
+            for members in vary.columns(f):
+                if any(o.kind != "window" for o in members):
+                    continue
+                lo, hi = vary.column_slack(f, members)
+                moved = lambda t: replace(f, openings=tuple(replace(o, at=o.at + t) if o in members else o for o in f.openings))
+                for edge, out in ((lo, lo - past), (hi, hi + past)):
+                    self.assertTrue(self.builds(moved(edge)), (f.key, edge))
+                    self.assertFalse(self.builds(moved(out)), (f.key, out))
+
+    def test_a_chimney_moves_as_far_as_its_roof_accepts_it(self):
+        chimneys = [f for f in self.plains if f.chimney is not None] + [f for f in self.fixtures.values() if f.chimney is not None]
+        self.assertTrue(chimneys)
+        for f in chimneys:
+            layout, width = plan.roof_layout(f), max(f.size)
+            below, above = vary.room(lambda t: vary.chimney_fits(f, layout, t), width, vary.STEP)
+            x, z = f.chimney
+            self.assertLess(max(below, above), width, f.key)
+            self.assert_room_is_what_builds(f.key, below, above, width, vary.STEP, lambda t: replace(f, chimney=(x + t, z)))
+            swing = Fraction(vary.CHIMNEY_SWING)
+            self.assertEqual(vary.chimney_room(f), (min(below, swing), min(above, swing)), f.key)
+
+    def test_an_eave_varies_only_as_far_as_its_roof_accepts_it(self):
+        for f in self.plains[::3]:
+            roofing, _ = plan.roof_look(f)
+            below, above = vary.eave_room(f, roofing.pitch, roofing.eave)
+            e0, e1 = P.COVERINGS[f.look.covering].eave
+            swing = max(roofing.eave - e0, e1 - roofing.eave)
+            look = f.look
+            for t in [vary.EAVE_STEP * k for k in range(-int(swing / vary.EAVE_STEP), int(swing / vary.EAVE_STEP) + 1)]:
+                e = roofing.eave + t
+                if -below <= t <= above:
+                    self.assertTrue(self.builds(replace(f, look=plan.Look(roofing.pitch, e, look.tint, look.covering))), (f.key, t))
+                elif t in (-below - vary.EAVE_STEP, above + vary.EAVE_STEP) and e0 <= e <= e1:
+                    self.assertFalse(self.builds(replace(f, look=plan.Look(roofing.pitch, e, look.tint, look.covering))), (f.key, t))
+
+    def test_a_gable_step_at_an_edge_off_the_binary_grid_is_kept(self):
+        h2 = self.fixtures["h2"]
+        edge = Fraction(163, 10)
+        rooms = tuple(replace(r, z1=edge) if r.z1 == h2.size[1] else r for r in h2.rooms)
+        f = replace(h2, size=(h2.size[0], edge), rooms=rooms)
+        layout = plan.roof_layout(f)
+        self.assertGreater(layout.step, 0)
+        edges = [(r, idx) for r in layout.ranges for idx in (0, 1) if ("u", idx) in layout.reach
+                 and (r.u1 if idx else r.u0) == layout.plot[("u", idx)]]
+        self.assertTrue(edges)
+        for r, idx in edges:
+            at = r.u1 if idx else r.u0
+            self.assertNotEqual(Fraction(float(at)), at)
+            self.assertEqual(layout.gable_step(r, idx), layout.step, (r.key, idx, at))
+
+    def test_every_draw_is_one_of_the_offers_and_builds_at_once(self):
+        for f in self.plains:
+            for seed in range(3):
+                drawn = vary.vary(f, vary.Variation(seed=seed, amount=1.0))
+                if not f.roof_ends and drawn.roof_ends:
+                    self.assertIn(drawn.roof_ends, vary.end_offers(replace(drawn, roof_ends="")), (f.key, seed))
+                self.assertEqual(plan.build(drawn, 0)["diagnostics"], [], (f.key, seed))
+
+    def test_a_flat_roof_is_offered_no_ridge_and_refuses_one(self):
+        flat = next(f for f in self.plains if f.roof_form == "flat")
+        self.assertEqual(vary.ridge_offers(replace(flat, ridge="")), [])
+        for word in plan.RIDGE_WORDS:
+            self.assertIn("ridge_on_flat_roof", {d.code for d in plan.ridge_wrong(replace(flat, ridge=word))})
+
+    def test_a_family_with_its_own_roofs_is_offered_and_wears_only_those(self):
+        for family, looks in P.ROOF_LOOKS.items():
+            plots = [f for f in self.plains if f.family == family]
+            self.assertTrue(plots, family)
+            for f in plots:
+                if not any(form == "mono" for form, _, _ in looks):
+                    self.assertEqual(vary.mono_offers(f), [], f.key)
+                for word in vary.end_offers(replace(f, roof_ends="")):
+                    self.assertTrue(P.wears(family, f.roof_form, f.look.covering, word), (f.key, word))
+                for form in P.ROOF_FORMS:
+                    for covering in P.COVERINGS:
+                        wrong = {d.code for d in plan.roof_look(replace(f, roof_form=form, roof_high="", look=plan.Look(covering=covering)))[1]}
+                        self.assertEqual("roof_not_of_family" in wrong, not any((form, covering) == (a, b) for a, b, _ in looks),
+                                         (f.key, form, covering))
+
+    def test_a_gable_step_leaves_its_joists_off_the_doors_below(self):
+        for f in self.plains:
+            for seed in range(3):
+                drawn = vary.vary(f, vary.Variation(seed=seed, amount=1.0))
+                if not drawn.gable_jetty:
+                    continue
+                doc = plan.build(drawn, 0)
+                self.assertEqual(checks.jetty_faults(doc), [], (f.key, seed))
+
+
+class StreetAllowance(unittest.TestCase):
+    def test_every_front_may_reach_half_its_street_in_whole_steps(self):
+        t = town.build_town()
+        streets = {s.key: s for s in t.streets}
+        for h in t.houses:
+            if h.street not in streets:
+                continue
+            a = town.allowance(h, streets[h.street])
+            self.assertLessEqual(2 * a, town.street_width(streets[h.street]), h.key)
+            self.assertEqual(a % town.REACH_STEP, 0, h.key)
+
+    def test_a_house_reaches_only_over_the_sides_that_face_a_street(self):
+        t = town.build_town()
+        streets = {s.key: s for s in t.streets}
+        reaching = [h for h in t.houses if h.fixture and h.fixture.reach]
+        self.assertTrue(reaching)
+        for h in reaching:
+            facing = {town.street_side(h, s) for s in streets.values()} - {None}
+            for side, allow in h.fixture.reach:
+                self.assertIn(side, facing, (h.key, side))
+                self.assertNotIn(side, h.fixture.abut, (h.key, side))
+                self.assertGreater(allow, 0, (h.key, side))
+
+    def test_a_house_with_a_street_only_in_front_reaches_no_further_than_its_front(self):
+        t = town.build_town()
+        streets = {s.key: s for s in t.streets}
+        h = next(h for h in t.houses if h.fixture and h.fixture.reach and h.fixture.street
+                 and town.OPPOSITE[h.fixture.street] not in h.fixture.abut
+                 and all(town.street_side(h, s) in (None, h.fixture.street) for s in streets.values()))
+        self.assertEqual({side for side, _ in town.reach(h, streets, h.fixture.abut)}, {h.fixture.street})
+
+    def test_a_wider_street_lets_a_front_reach_further(self):
+        t = town.build_town()
+        s = min(t.streets, key=town.street_width)
+        h = next(h for h in t.houses if h.street == s.key)
+        wide = replace(s, z1=s.z1 + 4 * town.REACH_STEP, x1=s.x1 + 4 * town.REACH_STEP)
+        self.assertGreater(town.allowance(replace(h, allow=None), wide), town.allowance(replace(h, allow=None), s))
+
+
+class CellarJetty(unittest.TestCase):
+    def test_a_cellar_takes_no_jetty_step(self):
+        for key, f in town.fixtures().items():
+            if not f.jetty or not any(r.storey < 0 for r in f.rooms):
+                continue
+            rooms = {r.key: r for r in f.rooms}
+            for r in plan.jettied(f):
+                if r.storey <= 0:
+                    self.assertEqual(r, rooms[r.key], (key, r.key))

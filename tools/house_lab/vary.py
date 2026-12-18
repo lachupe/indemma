@@ -10,7 +10,11 @@ from tools.house_lab import parts as P
 from tools.house_lab import plan
 
 TINT_SWING, SHIFT_SWING, CHIMNEY_SWING = 0.15, 1.5, 2.0
+ACROSS_SHARE = 0.7
+MONO_SHARE = 0.15
+END_WEIGHTS = (2, 1, 1)
 STEP = Fraction(1, 4)
+EAVE_STEP = Fraction(1, 20)
 SHIFTED = ("window", "door")
 
 
@@ -23,10 +27,7 @@ class Variation:
     tint: float | None = None
     shifts: tuple[tuple[str, Fraction], ...] = ()
     chimney: Fraction | None = None
-
-
-def _swing(rng: random.Random, width: float, amount: float, step: Fraction = STEP) -> Fraction:
-    return math.trunc(Fraction(rng.uniform(-1.0, 1.0) * width * amount) / step) * step
+    ridge: str | None = None
 
 
 def _within(rng: random.Random, below: float, above: float, amount: float, step: Fraction = STEP) -> Fraction:
@@ -34,8 +35,18 @@ def _within(rng: random.Random, below: float, above: float, amount: float, step:
     return math.trunc(Fraction(pull * (below if pull < 0 else above)) / step) * step
 
 
-def _builds(fixture: plan.Fixture) -> bool:
-    return not plan.build(fixture, 0)["diagnostics"]
+def room(fits, width: Fraction, step: Fraction) -> tuple[Fraction, Fraction]:
+    out = []
+    for sign in (-1, 1):
+        t = Fraction(0)
+        while t + step <= width and fits(sign * (t + step)):
+            t += step
+        out.append(t)
+    return out[0], out[1]
+
+
+def roofed(fixture: plan.Fixture) -> bool:
+    return bool(fixture.roof) and fixture.roof != plan.BATTLEMENTS
 
 
 def front_line(fixture: plan.Fixture, o) -> tuple[str, Fraction, Fraction]:
@@ -50,44 +61,210 @@ def columns(fixture: plan.Fixture) -> list[tuple]:
     return [tuple(members) for members in out.values() if any(o.kind in SHIFTED for o in members)]
 
 
+def ridge_offers(fixture: plan.Fixture) -> list[str]:
+    if fixture.ridge or not fixture.street or not roofed(fixture) or fixture.roof_form == "flat":
+        return []
+    return [w for w in plan.RIDGE_WORDS if not plan.roof_wrong(replace(fixture, ridge=w))]
+
+
+def mono_offers(fixture: plan.Fixture) -> list[str]:
+    if (fixture.roof_form != "gable" or fixture.roof_high or not roofed(fixture)
+            or not P.wears(fixture.family, "mono", fixture.look.covering, fixture.roof_ends)):
+        return []
+    return [s for s in plan.HIGH_SIDES.get(plan.ridge_axis(fixture), {})
+            if not plan.roof_wrong(replace(fixture, roof_form="mono", roof_high=s))]
+
+
+def jetty_offers(fixture: plan.Fixture, prefix: tuple[str, ...]) -> list[str]:
+    upper = max([r.storey for r in fixture.rooms] or [0])
+    rest = ("none",) * (upper - len(prefix) - 1)
+    return [w for w in P.JETTY_WORDS if (w == "none" and rest) or not plan.roof_wrong(replace(fixture, jetty=prefix + (w,) + rest))]
+
+
+def gable_offers(fixture: plan.Fixture) -> list[str]:
+    if fixture.gable_jetty or not any(w != "none" for w in fixture.jetty):
+        return []
+    return [w for w in P.JETTY_WORDS[1:] if not plan.roof_wrong(replace(fixture, gable_jetty=w))]
+
+
+def end_offers(fixture: plan.Fixture) -> list[str]:
+    if fixture.roof_ends or fixture.roof_form not in ("gable", "low") or not roofed(fixture):
+        return []
+    return [w for w in P.ROOF_ENDS[1:] if P.wears(fixture.family, fixture.roof_form, fixture.look.covering, w)
+            and not plan.roof_wrong(replace(fixture, roof_ends=w))]
+
+
+def eave_room(fixture: plan.Fixture, pitch: float, eave: Fraction) -> tuple[Fraction, Fraction]:
+    e0, e1 = P.COVERINGS[fixture.look.covering].eave
+    look = fixture.look
+
+    def fits(t: Fraction) -> bool:
+        e = eave + t
+        return e0 <= e <= e1 and not plan.roof_wrong(replace(fixture, look=plan.Look(pitch, e, look.tint, look.covering)))
+    return room(fits, max(eave - e0, e1 - eave), EAVE_STEP)
+
+
+def column_slack(fixture: plan.Fixture, members: tuple) -> tuple[Fraction, Fraction]:
+    lines, _, _ = plan.lone_or_rooms(fixture)
+    gap = P.MEASURES[fixture.family].surround_gap
+    names = {o.source for o in members}
+    lo, hi = Fraction(-10 ** 6), Fraction(10 ** 6)
+    for line in lines:
+        mine = [a for a in line.apertures if a.source in names]
+        if not mine:
+            continue
+        sign = 1 if (line.end[0] - line.start[0]) + (line.end[1] - line.start[1]) > 0 else -1
+        others = [a for a in line.apertures if a.source not in names]
+        down = min(a.start for a in mine) - line.ends[0].margin
+        up = line.length - line.ends[1].margin - max(a.end for a in mine)
+        for a in mine:
+            for b in others:
+                if b.end <= a.start:
+                    down = min(down, a.start - b.end - gap)
+                elif b.start >= a.end:
+                    up = min(up, b.start - a.end - gap)
+        lo, hi = (max(lo, -down), min(hi, up)) if sign > 0 else (max(lo, -up), min(hi, down))
+    return lo, hi
+
+
+def shift_room(fixture: plan.Fixture, members: tuple) -> tuple[Fraction, Fraction]:
+    lo, hi = column_slack(fixture, members)
+    swing = Fraction(SHIFT_SWING)
+    return (math.floor(min(-lo, swing) / STEP) * STEP, math.floor(min(hi, swing) / STEP) * STEP)
+
+
+def chimney_fits(fixture: plan.Fixture, layout, t: Fraction) -> bool:
+    x, z = fixture.chimney
+    moved = replace(fixture, chimney=(x + t, z))
+    return (layout.covering(float(x + t), float(z)) is not None
+            and not plan.past_reach(moved.jetty, moved.reach, plan.reach(moved, layout)))
+
+
+def chimney_room(fixture: plan.Fixture) -> tuple[Fraction, Fraction]:
+    layout = plan.roof_layout(fixture)
+    return room(lambda t: chimney_fits(fixture, layout, t), CHIMNEY_SWING, STEP)
+
+
 @lru_cache(maxsize=None)
 def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
     rng = random.Random(f"{fixture.key}:{v.seed}")
+    roof_rng = random.Random(f"{fixture.key}:{v.seed}:roof")
+    out = _form(roof_rng, _ridge(rng, fixture, v), v)
+    out = _ends(roof_rng, _gable(rng, _jetty(rng, _look(rng, out, v), v), v), v)
+    out = _chimney(rng, _shifts(rng, out, v), v)
+    wrong = sorted({d["code"] for d in plan.build(out, 0)["diagnostics"]})
+    if wrong:
+        raise ValueError(f"{fixture.key}: the drawn house does not build ({', '.join(wrong)})")
+    return out
+
+
+def _look(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
     roofing, _ = plan.roof_look(fixture)
     low, high = roofing.range or (roofing.pitch, roofing.pitch)
     pitch = v.pitch if v.pitch is not None else roofing.pitch + float(_within(rng, roofing.pitch - low, high - roofing.pitch, v.amount))
-    e0, e1 = roofing.covering.eave
-    eave = v.eave if v.eave is not None else roofing.eave + _within(rng, float(roofing.eave - e0), float(e1 - roofing.eave),
-                                                                     v.amount, Fraction(1, 20))
     tint = v.tint if v.tint is not None else round(rng.uniform(-1.0, 1.0) * TINT_SWING * v.amount, 3)
-    out = replace(fixture, look=plan.Look(pitch, eave, tint, fixture.look.covering))
-    if not _builds(out):
-        raise ValueError(f"{fixture.key}: the look {out.look} does not build")
+    eave = v.eave if v.eave is not None else roofing.eave
+    if v.eave is None and v.amount and roofed(fixture) and not plan.roof_wrong(replace(fixture, look=plan.Look(pitch, eave, tint, fixture.look.covering))):
+        below, above = eave_room(fixture, pitch, eave)
+        eave += _within(rng, float(below), float(above), v.amount, EAVE_STEP)
+    return replace(fixture, look=plan.Look(pitch, eave, tint, fixture.look.covering))
+
+
+def _ridge(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
+    if fixture.ridge or not fixture.street or not roofed(fixture) or (v.ridge is None and not v.amount):
+        return fixture
+    offers = ridge_offers(fixture)
+    across = rng.random() < ACROSS_SHARE
+    if v.ridge is not None:
+        if v.ridge not in offers:
+            raise ValueError(f"{fixture.key}: the ridge cannot run {v.ridge} the street")
+        return replace(fixture, ridge=v.ridge)
+    if not offers:
+        return fixture
+    wish = plan.RIDGE_WORDS[0 if across else 1]
+    return replace(fixture, ridge=wish if wish in offers else offers[0])
+
+
+def _form(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
+    if not v.amount:
+        return fixture
+    offers = mono_offers(fixture)
+    if not offers or rng.random() >= MONO_SHARE:
+        return fixture
+    return replace(fixture, roof_form="mono", roof_high=rng.choice(offers))
+
+
+def _jetty(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
+    upper = max([r.storey for r in fixture.rooms] or [0])
+    if fixture.jetty or not fixture.reach or not upper or P.MEASURES[fixture.family].jetty is None or not v.amount:
+        return fixture
+    words: tuple[str, ...] = ()
+    for _ in range(upper):
+        offers = jetty_offers(fixture, words)
+        if not offers:
+            raise ValueError(f"{fixture.key}: no jetty lets the gable jetty {fixture.gable_jetty} build")
+        words += (rng.choice(offers),)
+    return replace(fixture, jetty=words)
+
+
+def _gable(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
+    if not v.amount:
+        return fixture
+    offers = gable_offers(fixture)
+    if not offers:
+        return fixture
+    return replace(fixture, gable_jetty=rng.choice(["", *offers]))
+
+
+def _ends(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
+    if not v.amount:
+        return fixture
+    offers = end_offers(fixture)
+    if not offers:
+        return fixture
+    words = [P.ROOF_ENDS[0], *offers]
+    drawn = rng.choices(words, weights=[END_WEIGHTS[P.ROOF_ENDS.index(w)] for w in words])[0]
+    return fixture if drawn == P.ROOF_ENDS[0] else replace(fixture, roof_ends=drawn)
+
+
+def _shifts(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
     asked = dict(v.shifts)
-    unknown = set(asked) - {o.source for o in out.openings if o.kind in SHIFTED}
+    unknown = set(asked) - {o.source for o in fixture.openings if o.kind in SHIFTED}
     if unknown:
         raise ValueError(f"{fixture.key}: no window or door {', '.join(sorted(unknown))} to move")
-    if v.chimney is not None and out.chimney is None:
-        raise ValueError(f"{fixture.key}: no chimney to move")
-    for members in columns(out):
+    out = fixture
+    for members in columns(fixture):
         named = [o.source for o in members if o.source in asked]
         if len({asked[n] for n in named}) > 1:
             raise ValueError(f"{fixture.key}: {', '.join(named)} stand in one column and cannot move apart")
-        shift = asked[named[0]] if named else _swing(rng, SHIFT_SWING, v.amount)
-        if shift and named and any(o.kind not in SHIFTED for o in members):
+        if named and asked[named[0]] and any(o.kind not in SHIFTED for o in members):
             raise ValueError(f"{fixture.key}: {named[0]} stands in a column with an opening that does not move")
-        if not shift or any(o.kind not in SHIFTED for o in members):
+        if any(o.kind not in SHIFTED for o in members) or not (named or v.amount):
             continue
-        trial = replace(out, openings=tuple(replace(o, at=o.at + shift) if o in members else o for o in out.openings))
-        if _builds(trial):
-            out = trial
-        elif named:
-            raise ValueError(f"{fixture.key}: {named[0]} cannot move by {shift} with its column")
-    if out.chimney is not None:
-        shift = v.chimney if v.chimney is not None else _swing(rng, CHIMNEY_SWING, v.amount)
-        trial = replace(out, chimney=(out.chimney[0] + shift, out.chimney[1]))
-        if shift and _builds(trial):
-            out = trial
-        elif shift and v.chimney is not None:
-            raise ValueError(f"{fixture.key}: the chimney cannot move by {shift}")
+        current = tuple(o for o in out.openings if o.source in {m.source for m in members})
+        if named:
+            shift = asked[named[0]]
+            lo, hi = column_slack(out, current)
+            if not lo <= shift <= hi:
+                raise ValueError(f"{fixture.key}: {named[0]} cannot move by {shift} with its column")
+        else:
+            below, above = shift_room(out, current)
+            shift = _within(rng, float(below), float(above), v.amount)
+        out = replace(out, openings=tuple(replace(o, at=o.at + shift) if o in current else o for o in out.openings))
     return out
+
+
+def _chimney(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
+    if fixture.chimney is None:
+        if v.chimney is not None:
+            raise ValueError(f"{fixture.key}: no chimney to move")
+        return fixture
+    if v.chimney is None and not v.amount:
+        return fixture
+    if v.chimney is not None:
+        if not chimney_fits(fixture, plan.roof_layout(fixture), v.chimney):
+            raise ValueError(f"{fixture.key}: the chimney cannot move by {v.chimney}")
+        return replace(fixture, chimney=(fixture.chimney[0] + v.chimney, fixture.chimney[1]))
+    below, above = chimney_room(fixture)
+    shift = _within(rng, float(below), float(above), v.amount)
+    return replace(fixture, chimney=(fixture.chimney[0] + shift, fixture.chimney[1]))

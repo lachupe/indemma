@@ -32,7 +32,7 @@ func run() -> void:
 		check_eq(PropLooks.unlit(state), false, "A prop of state '%s' keeps its fire" % state)
 	# The same picks as before for lists without tags: a pick by the hash over the names that are pieces.
 	var names: Array[String] = []
-	for name: Variant in NatureKit.imported_pieces():
+	for name: Variant in ImportedPieces.rows():
 		if NatureKit.has(str(name)) and names.size() < 4:
 			names.append(str(name))
 	if names.size() < 2:

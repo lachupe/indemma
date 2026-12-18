@@ -3,7 +3,7 @@ from __future__ import annotations
 from tools.house_lab import far, plan, scale, town
 
 SCHEMA = "house-lab-town-1"
-KEEP = ("key", "shape", "size", "apex", "role", "material", "group", "origin", "yaw", "pitch", "roll", "colour")
+KEEP = ("key", "shape", "size", "apex", "role", "material", "group", "origin", "yaw", "pitch", "roll", "colour", "points", "faces")
 
 
 def _place(p: dict) -> dict:
