@@ -341,7 +341,7 @@ def stamps(map, work):
     masks = [PYTHON, "-m", "bake.inputs.area_masks"]
     relief = [PYTHON, "-m", "bake.land.relief", "--map=%s" % map]
     return [("1m", "the area masks on MMapper's graph, as pieces (bake/inputs/area_masks.py)", masks),
-            ("1r", "the relief reading stamped with this map (bake/land/relief.py)", relief)]
+            ("1r", "the relief reading, checked against this map's rooms (bake/land/relief.py)", relief)]
 
 
 def inputs(map, work):

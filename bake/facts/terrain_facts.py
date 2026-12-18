@@ -48,7 +48,7 @@ SCHEMA = 1
 KINDS = ('rise', 'peak', 'valley', 'river', 'storey')
 SOURCES = ('room_desc', 'reading')
 HAND_SOURCE = 'hand'
-FIELDS = ('id', 'kind', 'a', 'b', 'value', 'sigma', 'source', 'evidence', 'rev', 'area')
+FIELDS = ('id', 'kind', 'a', 'b', 'value', 'sigma', 'source', 'evidence', 'area')
 SIGMA = {'room_desc': 1.5}
 CUE_VALUE = 2.0          # the bake's own target for one word cue (room_heights(): 2.0 * word)
 PEAK_VALUE = 0.5         # plan 4.1: a peak is at least 0.5 above every non-tree neighbour
@@ -69,10 +69,10 @@ EXIT_LETTER = vocab.names()
 
 # --- Facts -----------------------------------------------------------------------------------------------
 
-def fact(fid, kind, a, b, value, source, evidence, rev, area, sigma=None):
+def fact(fid, kind, a, b, value, source, evidence, area, sigma=None):
     return {'id': fid, 'kind': kind, 'a': a, 'b': b, 'value': round(value, 3),
             'sigma': SIGMA[source] if sigma is None else sigma,
-            'source': source, 'evidence': evidence, 'rev': rev, 'area': area}
+            'source': source, 'evidence': evidence, 'area': area}
 
 
 def exits_of(room):
@@ -89,7 +89,7 @@ def sentences_of(room):
     return re.split(r'(?<=[.!?])\s+', room['desc'].replace('\n', ' '))
 
 
-def word_facts(area, mm, keys, rev, seen):
+def word_facts(area, mm, keys, seen):
     """peak, valley and river from names and descriptions."""
     facts = {}
     mask = set(area['mask'])
@@ -116,11 +116,11 @@ def word_facts(area, mm, keys, rev, seen):
         for kind, texts in why.items():
             fid = 'rd:%s:%s' % (kind, key)
             facts[fid] = fact(fid, kind, key, None, PEAK_VALUE if kind == 'peak' else 0.0, 'room_desc',
-                              '; '.join(texts), rev, area['name'])
+                              '; '.join(texts), area['name'])
     return list(facts.values())
 
 
-def cue_facts(area, mm, keys, rev):
+def cue_facts(area, mm, keys):
     """slope_cues() of the bake: a sentence naming one direction and saying the ground rises or falls that way."""
     facts = {}
     mask = set(area['mask'])
@@ -141,11 +141,11 @@ def cue_facts(area, mm, keys, rev):
                     facts[fid]['evidence'] += '; ' + text + ' (the other way: both kept as one fact, see report)'
                     continue
                 if fid not in facts:
-                    facts[fid] = fact(fid, 'rise', a, b, value, 'room_desc', text, rev, area['name'])
+                    facts[fid] = fact(fid, 'rise', a, b, value, 'room_desc', text, area['name'])
     return list(facts.values())
 
 
-def elevation_facts(records, area, mm, keys, rev):
+def elevation_facts(records, area, mm, keys):
     """MapElevation's word records (step 3l layout_elevation pieces): an up/down pair of rooms beside each other whose
     words give a step. terrain, cave and water pairs are land (`rise`, from the lower to the upper room); a ramp,
     a shaft or a tree is a storey the land does not own (`storey`)."""
@@ -159,7 +159,7 @@ def elevation_facts(records, area, mm, keys, rev):
         a, b = keys[low], keys[up]
         fid = 'me:%s>%s' % (a, b)
         text = 'MapElevation %s (%s) "%s" in %s' % (rec['word'], rec['group_kind'], rec['found'], rec['where'])
-        facts[fid] = fact(fid, kind, a, b, float(rec['step']), 'room_desc', text, rev, area['name'])
+        facts[fid] = fact(fid, kind, a, b, float(rec['step']), 'room_desc', text, area['name'])
     return list(facts.values())
 
 
@@ -365,7 +365,7 @@ def resolve_reference(evidence, side, target, mm, writer):
     return True, evidence
 
 
-def reading_facts(mask, mm, keys, readings, rev, area_name):
+def reading_facts(mask, mm, keys, readings, area_name):
     """The readings' height facts of an area (`mask`: its rooms' keys). Returns (facts, info): `facts` in this
     file's form with two more fields, `basis` and, when held, `held` and `held_why`; `info` the counts, the
     contradictions and the side cues (a height said toward a side with no way, which no exit fact holds and
@@ -482,7 +482,7 @@ def reading_facts(mask, mm, keys, readings, rev, area_name):
         kind = 'storey' if storey else 'rise'
         fid = 'rr:%s>%s' % (a, b)
         text = '; '.join(r[2] for r in kept + [r for r in rows if r not in kept])
-        f = fact(fid, kind, a, b, value, 'reading', text, rev, area_name, sigma=READING_SIGMA[basis])
+        f = fact(fid, kind, a, b, value, 'reading', text, area_name, sigma=READING_SIGMA[basis])
         f['basis'], sources = basis, {r[4] for r in kept}
         if basis in READING_HELD:
             f['held'], f['held_why'] = True, 'context (decision D: soft)'
@@ -498,7 +498,7 @@ def reading_facts(mask, mm, keys, readings, rev, area_name):
             if landform:
                 # A landform's ring is the whole of the statement: the order holds its size (a gentle grade half).
                 margin = round(abs(value) * (0.5 if abs(value) <= lf.GENTLE else 1.0), 3)
-            o = fact(oid, ORDER_KIND, lower, upper, margin, 'reading', f['evidence'], rev, area_name,
+            o = fact(oid, ORDER_KIND, lower, upper, margin, 'reading', f['evidence'], area_name,
                      sigma=READING_SIGMA[basis])
             o.update({'basis': basis, 'order': 'soft' if basis in READING_HELD else 'hard', 'tier': 'exit',
                       'rise': fid, **({'from': f['from']} if 'from' in f else {})})
@@ -520,7 +520,7 @@ def reading_facts(mask, mm, keys, readings, rev, area_name):
             else:
                 fid = 'rr:%s:%s' % (kind, keys[i])
                 f = fact(fid, kind, keys[i], None, PEAK_VALUE if kind == 'peak' else 0.0, 'reading',
-                         'elevation %s (%s) "%s"' % (v[0], basis, reading_quote(v, 2)), rev, area_name,
+                         'elevation %s (%s) "%s"' % (v[0], basis, reading_quote(v, 2)), area_name,
                          sigma=READING_SIGMA[basis])
                 f['basis'] = basis
                 if mm[i]['terrain'] in FLOOR_WATER and kind == 'valley' and basis == 'context':
@@ -542,7 +542,7 @@ def reading_facts(mask, mm, keys, readings, rev, area_name):
                 continue
             fid = 'rr:drop:%s>%s' % (keys[down[0]], keys[i])
             f = fact(fid, 'storey', keys[down[0]], keys[i], storeys * STOREY_UNIT, 'reading',
-                     'drop_below %s (%s) "%s"' % (row[2], basis, reading_quote(row, 4)), rev, area_name,
+                     'drop_below %s (%s) "%s"' % (row[2], basis, reading_quote(row, 4)), area_name,
                      sigma=READING_SIGMA[basis])
             f['basis'] = basis
             if basis in READING_HELD:
@@ -570,7 +570,7 @@ def reading_facts(mask, mm, keys, readings, rev, area_name):
                                  'steep': row[2] in ('cliff', 'chasm', 'drop', 'escarpment', 'steep', 'steep_slope'),
                                  'basis': row[3], 'from': 'blocked ' + row[2], 'evidence': quote})
     counts['side cues (no way that side)'] = len(info['cues'])
-    for o in long_orders(ids, mm, keys, readings, rev, area_name, counts, info):
+    for o in long_orders(ids, mm, keys, readings, area_name, counts, info):
         if o['id'] in facts:
             continue
         facts[o['id']] = o
@@ -630,7 +630,7 @@ def resolve_place(text, origin, mm, names, sector=None):
     return (found, 'the word "%s" (%s)' % (noun, mm[found]['name'])) if found is not None else None
 
 
-def long_orders(ids, mm, keys, readings, rev, area_name, counts, info):
+def long_orders(ids, mm, keys, readings, area_name, counts, info):
     """The long-range tier: orders between a room and a farther place its reading names, each resolved to the
     nearest room of that name (or holding that word) in reach: `elevation` with `near:<name>` (high, peak or raised:
     the room over the place; low, sunken or pit: under it), `view` rows below, above or toward a side whose words say
@@ -656,7 +656,7 @@ def long_orders(ids, mm, keys, readings, rev, area_name, counts, info):
                 old.update({'basis': basis, 'sigma': READING_SIGMA[basis]})
             old['evidence'] += '; ' + text
             return
-        o = fact(oid, ORDER_KIND, a, b, LONG_MARGIN, 'reading', text, rev, area_name, sigma=READING_SIGMA[basis])
+        o = fact(oid, ORDER_KIND, a, b, LONG_MARGIN, 'reading', text, area_name, sigma=READING_SIGMA[basis])
         o.update({'basis': basis, 'tier': 'long', 'dist': dist})
         found[oid] = o
 
@@ -862,7 +862,7 @@ def run_elevation(mask_ids, store_file=None):
 
 # --- One run ---------------------------------------------------------------------------------------------------
 
-def generate(mm, keys, masks, configs, hand, bake_path, records, rev_map, previous=None, selected=None,
+def generate(mm, keys, masks, configs, hand, bake_path, records, previous=None, selected=None,
              readings=None):
     """The whole output for `configs` (a list of area entries) from the map, the area masks {name: piece} and the readers.
     Returns (data, report) where report carries counts, conflicts and the validation. `readings` ({MMapper id:
@@ -885,18 +885,17 @@ def generate(mm, keys, masks, configs, hand, bake_path, records, rev_map, previo
             report['problems' if not cfg.get('draft') else 'notes'].append(
                 '%s: %s' % (name, 'no area mask (release step 1m)' if area is None else area.get('message', 'faulty')))
             continue
-        rev_m = 'map sha1:%s' % rev_map[:8]
         skipped = {}
-        mine = cue_facts(area, mm, keys, rev_m)
-        mine += word_facts(area, mm, keys, rev_m, slope_words.SEEN)
+        mine = cue_facts(area, mm, keys)
+        mine += word_facts(area, mm, keys, slope_words.SEEN)
         if records is not None:
-            mine += elevation_facts(records, area, mm, keys, rev_m)
+            mine += elevation_facts(records, area, mm, keys)
         reading_info = None
         if cfg.get('readings') in READING_MODES:
             if readings is None:
                 report['problems'].append('%s: "readings": "%s" but no readings were loaded' % (name, cfg['readings']))
             else:
-                more, reading_info = reading_facts(area['mask'], mm, keys, readings, rev_m, name)
+                more, reading_info = reading_facts(area['mask'], mm, keys, readings, name)
                 mine += release_long(more, cfg['readings'])
         kept = []
         for f in mine:
@@ -938,12 +937,12 @@ def generate(mm, keys, masks, configs, hand, bake_path, records, rev_map, previo
     bad, notes = check_hand(hand, {f['id'] for f in facts}, keyset)
     report['problems'] += bad
     report['notes'] += notes
-    data = {'schema': SCHEMA, 'generated_by': 'bake/facts/terrain_facts.py', 'map': {'sha1': rev_map},
+    data = {'schema': SCHEMA, 'generated_by': 'bake/facts/terrain_facts.py',
             'areas': {n: areas[n] for n in sorted(areas)}, 'facts': facts}
     return data, report
 
 
-def write_store(data, rev_map, store_file=None):
+def write_store(data, store_file=None):
     from bake.shared import step_pieces
     from bake.shared.store import Store, store_path
     store = Store(store_file or store_path())
@@ -953,7 +952,7 @@ def write_store(data, rev_map, store_file=None):
             areas_doc = dict(data['areas'])
             facts_changed = step_pieces.put_sections(tx, step_pieces.TERRAIN_FACT, facts_doc, NAME)
             areas_changed = step_pieces.put_sections(tx, step_pieces.TERRAIN_FACT_AREA, areas_doc, NAME)
-            tx.set_step(NAME, rev_map)
+            tx.set_step(NAME, 'schema %d' % SCHEMA)
     finally:
         store.close()
     return facts_changed, areas_changed
@@ -1005,7 +1004,7 @@ def selftest():
     cfg = {'name': 'tiny', 'step': 2.0}
     bake = os.path.join(ROOT, 'data/world/bake.json')
     hand = {'schema': 1, 'facts': [], 'veto': [], 'height': {}}
-    data, report = generate(mm, k, masks, [cfg], hand, bake, None, 'a' * 40)
+    data, report = generate(mm, k, masks, [cfg], hand, bake, None)
     by_id = {f['id']: f for f in data['facts']}
     check(not report['problems'], 'problems: %s' % report['problems'])
     check(not [f for f in data['facts'] if f['source'] not in SOURCES or f['id'].startswith('pd:')],
@@ -1036,13 +1035,13 @@ def selftest():
     records = [{'upper': '2', 'lower': '1', 'group_kind': 'terrain', 'word': 'cliff', 'step': 3.0, 'found': 'cliff',
                 'where': 'the names'}, {'upper': '5', 'lower': '4', 'group_kind': 'shaft', 'word': 'slope', 'step': 4.6,
                                          'found': 'hole', 'where': 'x'}]
-    more, _ = generate(mm, k, masks, [cfg], hand, bake, records, 'a' * 40)
+    more, _ = generate(mm, k, masks, [cfg], hand, bake, records)
     ids = {f['id']: f for f in more['facts']}
     check(ids.get('me:%s>%s' % (k[1], k[2]), {}).get('kind') == 'rise', 'MapElevation terrain pair is a rise')
     check(ids.get('me:%s>%s' % (k[4], k[5]), {}).get('kind') == 'storey', 'MapElevation shaft is a storey')
-    again, _ = generate(mm, k, masks, [cfg], hand, bake, None, 'a' * 40)
+    again, _ = generate(mm, k, masks, [cfg], hand, bake, None)
     check(json.dumps(again, sort_keys=True) == json.dumps(data, sort_keys=True), 'deterministic')
-    kept, _ = generate(mm, k, masks, [], hand, bake, None, 'a' * 40, previous=data)
+    kept, _ = generate(mm, k, masks, [], hand, bake, None, previous=data)
     check(len(kept['facts']) == len(data['facts']), 'regenerating no area keeps the facts there are')
     for line in failures:
         print('FAIL ' + line)
@@ -1089,7 +1088,6 @@ def main(argv=None):
     from bake.inputs import hand_layers
     hand = hand_layers.read(a.hand or "facts")
     mm = pandora_survey.load_mmapper(a.map)
-    rev_map = room_keys.file_hash(a.map, 'sha1')
     keys = room_keys.overlay_keys(mm)
     masks, problem = area_masks.load_for_map(mm, keys, a.store)
     if problem:
@@ -1111,16 +1109,13 @@ def main(argv=None):
             previous = step_pieces.terrain_facts(a.store)
         except NoStore:
             previous = None
-        if previous and previous['areas'] and previous['map']['sha1'] != rev_map:
-            print('the store holds facts of another map: run --all', file=sys.stderr)
-            return 2
     readings = None
     if any(c.get('readings') in READING_MODES for c in configs):
         readings = load_readings(mm, a.readings)
-    data, report = generate(mm, keys, masks, configs, hand, a.bake, records, rev_map, previous,
+    data, report = generate(mm, keys, masks, configs, hand, a.bake, records, previous,
                             readings=readings)
     if not a.dry:
-        facts_changed, areas_changed = write_store(data, rev_map, a.store)
+        facts_changed, areas_changed = write_store(data, a.store)
     else:
         facts_changed = areas_changed = 0
     if a.report or report['problems']:
