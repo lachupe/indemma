@@ -1,14 +1,13 @@
 ---
 id: "FIX.1025"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/1025-plans-late-starve-1217"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T20:23:26Z"}
+landed: "a3b3b3b4be16 2026-12-18"
+proven: "db257bb212d9 2026-12-18 plans_late_smoke"
 ---
 
 # FIX.1025 — The Treetop Enclave, a storey over the grove, is not built ahead among the grove's rooms
