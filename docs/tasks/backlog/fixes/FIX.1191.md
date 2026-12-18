@@ -37,6 +37,8 @@ Fact and owner: to find.
 
 Fast: read which tree crowns of 1379 stand inside 1378's view from 1378. Deep: one other aloft room's ground neighbours.
 
+Named checks: a new test: test_aloft_trees_clear_below.py (to be written by the fix: no tree crown of a platform room stands inside the view of the ground room under it).
+
 ## Decisions and evidence
 
 None yet.
@@ -49,3 +51,8 @@ Implemented: nothing; filed at intake.
 Validation: none
 Next action: find the cause (read the code path first, then one headless probe).
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 1378, 1379
+Look from the east at the river side of 1378, towards the trees of the platform above.

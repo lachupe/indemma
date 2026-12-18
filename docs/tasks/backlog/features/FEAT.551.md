@@ -90,3 +90,19 @@ interference noises over it."
 
 Done: the undead hurt and death takes changed places; the beast keeps one hurt take; the wolf's death is one take, the
 howl of the creature pack, the noisy one is gone.
+
+## Slice 2026-12-17 (branch feat/sound-content-1217)
+
+The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-content features: FEAT.550, 551, 553, 564 and
+584. ... COntinue work on thise".
+
+- Wired: heavy hurt. A blow at FEAT.532's hard-blow threshold on a voiced mob cries `mob.hurt.<voice>.heavy` at the mob,
+  even inside its 1.5 s rest (MobVoices.said, FightSounds.voice_shot). No voice has a heavy take yet, so the catalogue's
+  longest prefix gives the voice's own hurt cry (undead, orc, troll, wolf, rat, insect, person and the beast's), played
+  3 dB louder, a little lower (pitch 0.9) and one rank higher. A heavy take of its own, once added with
+  `on: mob.hurt.<voice>.heavy`, plays as it is.
+- Takes: the installed `mob/*_hurt_*` takes; no new files.
+- Remaining: notice (war cry), idle, special attacks (typed kinds needed in mumetext first), heavy takes of their own,
+  other players' voices. Listed in [Recordings still needed (2026-12-17)](../../../plan/sound.md#recordings-still-needed-2026-12-17)
+  with keep candidates (undead moans, orc voice, monster growls).
+- Tests: tests/mob_voices_smoke.gd (heavy cries through the rest; fallback to the hurt cry; louder, lower, higher rank).

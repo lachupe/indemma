@@ -6,7 +6,6 @@ var layout: MapLayout:
 	get:
 		return catalogue.layout if catalogue != null else null
 var overlay := MapOverlay.new()
-var landmarks: LandmarkRegistry = LandmarkRegistry.new()
 var place_labels := PlaceLabelView.new()
 
 func _init() -> void:
@@ -24,10 +23,8 @@ func place_of(cand: Dictionary) -> Vector3:
 		y = layout.ground.at(cell.x * Grid.SIZE, -cell.y * Grid.SIZE)
 	return Vector3((cell.x - origin.x) * Grid.SIZE, y + PlaceLabelView.LIFT, -(cell.y - origin.y) * Grid.SIZE)
 
-func take_landmarks(registry: LandmarkRegistry) -> LandmarkRegistry:
-	landmarks = registry
-	place_labels.set_places(PlaceLabels.candidates(registry, catalogue) if catalogue != null and catalogue.layout != null else [])
-	return landmarks
+func take_places(candidates: Array[Dictionary]) -> void:
+	place_labels.set_places(candidates)
 
 const ExitLinesScript = preload("res://src/runtime/world/exit_lines.gd")
 var window := MapWindow.new()
@@ -451,8 +448,9 @@ func _fill_editor_context(ed: Contexts.EditorContext) -> void:
 	ed.host_request_room = func(id: String, relocate: bool) -> bool: return navigator.request_room(id, relocate)
 	ed.host_focus_room = func() -> void: camera_controller.reset_view()
 	ed.host_show_minimap = func() -> void:
-		hud.minimap.registry = take_landmarks(LandmarkRegistry.read())
-		hud.minimap.show_map(catalogue, overlay)
+		var candidates: Array[Dictionary] = StartupWatch.place_candidates(catalogue, LandmarkRegistry.read())
+		take_places(candidates)
+		hud.minimap.show_map(catalogue, overlay, candidates)
 	ed.host_has_session = func() -> bool: return session_controller != null
 	ed.host_run_line = func(text: String, echo_it: bool) -> void: session_controller.run_line(text, echo_it)
 

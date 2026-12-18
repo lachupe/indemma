@@ -30,6 +30,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 Name the actual checks for this ticket and any required visual or live follow-up.
 For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
 
+Named checks: tests/test_bridge_one_owner.py asserts that the found tool's way rules keep no second bridge-only deck_pair() or lean() apart from the bake's deck_of().
+
 ## Decisions and evidence
 
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.

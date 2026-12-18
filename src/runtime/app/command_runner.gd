@@ -972,7 +972,28 @@ func profile_binds(input: String) -> bool:
 func mouse_binding(input: String) -> Array:
 	return bindings().mouse_binding(input)
 
+const OWN_FIGURE: String = "own"
+
 func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
+	var kind: String = object_at(point, looking, context)
+	if kind == OWN_FIGURE:
+		return ""
+	if not kind.is_empty():
+		return kind
+	var zone: String = zone_at(point, looking)
+	if not zone.is_empty():
+		context["zone"] = zone
+		return "zone"
+	var room: String = room_menu.room_at_screen(point) if not looking else ""
+	if not room.is_empty():
+		context["room"] = room
+		return "room"
+	return ""
+
+func zone_at(point: Vector2, looking: bool) -> String:
+	return land_zones.zone_under(point) if not looking and land_zones != null else ""
+
+func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 	var camera: Camera3D = ports.ui.viewport().get_camera_3d()
 	var figure: int = ports.session.occupants.figure_at(point, camera) if camera != null else -1
 	if figure >= 0:
@@ -983,7 +1004,7 @@ func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		return kind
 	var loot: Dictionary = ground_loot.loot_at(point) if not looking else {}
 	if camera != null and not looking and not loot.has("row") and own_figure_at(point, camera):
-		return ""
+		return OWN_FIGURE
 	if not loot.is_empty():
 		var row: Dictionary = loot.get("row", {})
 		context["item"] = str(row.get("target", ""))
@@ -999,14 +1020,6 @@ func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		context["door"] = DoorRow.word_of(door)
 		context["dir"] = str(door["dir"])
 		return "door"
-	var zone: String = land_zones.zone_under(point) if not looking and land_zones != null else ""
-	if not zone.is_empty():
-		context["zone"] = zone
-		return "zone"
-	var room: String = room_menu.room_at_screen(point) if not looking else ""
-	if not room.is_empty():
-		context["room"] = room
-		return "room"
 	return ""
 
 ## The door of the body's room (the door row's doors: the ones the client may name) drawn under `point`: {dir, name, ...}

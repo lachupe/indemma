@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1414"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "cbe71f7d566e806301bc0e909f65c8e5"
 requested_at: "2026-12-08T22:06:36Z"
 landed: "62ba87491e16 2026-12-09"
-asked_user: "2026-12-16 62ba87491e16 1436beb04386e50a the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1414 — please, remove this entrance icon. It is ugly
@@ -125,3 +123,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1414.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance 2026-12-17: broken
+
+The user's words (tools/accept.py, 2026-12-17-2224.json):
+
+> Yes, removed. But SOME instance entrance is needed.

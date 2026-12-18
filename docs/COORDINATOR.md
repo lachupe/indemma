@@ -40,8 +40,11 @@ only for the specific local evidence needed.
 - Gated branches are collected into ONE package with one bake. Queue with `tools/landing_queue.py add NAME BRANCH...`: it
   puts the branches into the line that already waits. A starting package takes every waiting line with it. `--alone` only
   for a branch you want to be able to drop by itself.
-- A package of one or two baked branches is fine when nothing else is gated; never hold a green batch to collect more,
-  never start a second bake for a branch that could have ridden the first.
+- **Bake windows (ADR 0421, the user, 2026-12-17):** a bake starts only at the 13:00 or 22:00 cut-off (the test machine's
+  time), as ONE package of every gated bake branch handed over before it. Between windows land only branches that need
+  no bake. A branch that misses a cut-off waits for the next window; no branch gets a bake of its own. Tell each worker
+  which window takes its branch. The window's bake is run nearly by hand: a red is fixed at once and the same package
+  continues from that step; nothing is thrown away or baked again from the start (the user, 2026-12-17).
 - Text only (docs, ticket records; ADR 0057): `tools/land.sh --no-tests` now, outside a package. Client-only and other
   tool branches ride with the batch. While a package is live nothing else takes the landing queue except text: never
   queue a gated single landing then (the 12-04 starvation; Fable review exits3 R2). land.sh refuses any other landing
@@ -54,11 +57,16 @@ only for the specific local evidence needed.
   with its own proof (for the bake: one cold and one warm release bake).
 - **A wide round lands as two builds, the no-bake one first** (R6): the tickets that need no bake in one gated package
   without a bake, then the bake tickets in one package after the pre-bake probes. Client fixes never wait behind a bake.
-- Send wide lanes' gates out only when no package is in its gate phases; stagger them by hand until gate tokens exist (R5).
+- Send wide lanes' gates out only when no package is in its gate phases; gate tokens (FIX.899, `GATE_TOKENS`) hold the rest to one at a time while a package runs.
 - On a red, at any phase (the release verify too): fix forward and `tools/land_package.sh --resume NAME` the SAME package
   (skill indemma-run-batch step 6; the release replays from the piece store what did not move). Drop a branch (a new package without it,
   `landing_queue.py add` for the rest) only when it cannot be fixed within the hour; tell its worker. The user,
   2026-11-30: "focus on fixing without rebaking and then actually landing things".
+- **A red ticket is fixed, never thrown out, and the waiting bake tickets bake together.** The user, 2026-12-18 01:50:
+  "If it fails again, fix the bugged ticket, do not just throw it out. Take all other tickets waiting for the bake and
+  bake together." When a package goes red, fix the causing branch and resume the kept run; fold in every gated bake branch
+  that waits, rather than starting a separate bake per queued line. A ticket its owner has parked as unsolved, with the
+  reason in its Blockers, waits until that is solved; it is not a reason to hold the rest.
 - The changelog comes from the branches' `Changelog:` trailers. Do not write changelog files for packages.
 - Branches need not carry `props.json.gz`; the package bakes the layer.
 queue it normally with `--bake`.

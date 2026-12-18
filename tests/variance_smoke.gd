@@ -284,7 +284,7 @@ func check_hedge() -> void:
 	draw.free()
 
 func check_dense_hedges(tiles: Dictionary, key: String) -> void:
-	var dense: String = "thicket" + SideDraw.VARIANT + str(SideDraw.CLOSED_MODEL["thicket"]) + SideDraw.CLOSING
+	var dense: String = "thicket" + SideDraw.VARIANT + str(int(SideDraw.family("thicket").get("closed", 0))) + SideDraw.CLOSING
 	for tile: Vector4i in tiles:
 		for layer: String in tiles[tile]:
 			if SideDraw.base_of(layer) == "thicket":
@@ -707,12 +707,12 @@ func build_lid(window: MapWindow, miniature: LocalSpaceRoot, key: String) -> Map
 func check_lid(key: String, roof: MapRoof) -> bool:
 	var lid: MeshInstance3D = roof.pieces[0]
 	var box: AABB = lid.transform * lid.mesh.get_aabb()
-	var wall_top: float = MapRoof.BASE - MapRoof.CLEARANCE
+	var wall_top: float = -INF
 	for top: float in roof.tops.values():
 		wall_top = maxf(wall_top, top)
 	check(roof.rooms.all(func(id: String) -> bool: return roof.tops.has(id)), "The lid of %s is fitted against all of its rooms" % key)
-	check(box.position.y >= wall_top + MapRoof.CLEARANCE - 0.01 and absf(box.position.y - roof.base) < 0.01,
-		"The lid of %s starts clear of the walls (eave %.2f, wall %.2f)" % [key, box.position.y, wall_top])
+	check(absf(box.position.y - wall_top) < 0.01 and absf(box.position.y - roof.base) < 0.01,
+		"The lid of %s sits on its walls' top (eave %.2f, wall %.2f)" % [key, box.position.y, wall_top])
 	check(absf(box.end.y - (roof.base + roof.rise)) < 0.01, "The lid of %s reaches its own ridge (%.2f)" % [key, box.end.y])
 	if NatureMeshes.mesh("roof_gable") != null:
 		var material := lid.material_override as ShaderMaterial

@@ -36,6 +36,8 @@ Fact and owner: the client language's rule engine (FEAT.457); find with tools/fa
 
 An import/export round-trip test, a rule test on an echo-like line, a link-down test; quick_gate.
 
+Named checks: a new test: rules_roundtrip_smoke.gd (to be written by the fix: #import then #export gives the same text, a line equal to a recent command still reaches the actions, _partial is empty after the link goes down, and a rule's send is counted against the cap).
+
 ## Decisions and evidence
 
 - Fable, 2026-12-06 (the user away): <storage>/ui/client-review-fable.md, sections 4, 5.1, 5.2, 5.4.

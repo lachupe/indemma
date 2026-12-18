@@ -24,6 +24,18 @@ func shipped_checks() -> void:
 		check(not sounds.playable(sounds.heard_on(event)).is_empty(), "%s has a sound with a file" % event)
 	check(sounds.heard_on(SkillSounds.BASH_DODGED) != sounds.heard_on(SkillSounds.BASH), "a dodged bash is not a bash landing")
 	check(sounds.heard_on(SkillSounds.SHOOT + ".load") != sounds.heard_on(SkillSounds.SHOOT + ".aim"), "loading is not aiming")
+	for skill: String in ["hide", "track"]:
+		var event: String = SkillSounds.use_event("started", skill)
+		check(sounds.heard_on(event) != sounds.heard_on(SkillSounds.USE) and not sounds.playable(sounds.heard_on(event)).is_empty(),
+			"%s has its own sound, not the plain rustle" % skill)
+	check(FightSounds.blow_event(FightSounds.HIT, "kicks") == "blow.hit.natural.kick", "a blow's event carries its class and its verb")
+	check(FightSounds.blow_event(FightSounds.HIT, "glows") == FightSounds.HIT,
+		"a verb of no class is the plain blow")
+	var kick: String = sounds.heard_on(FightSounds.blow_event(FightSounds.HIT, "kicks"))
+	check(kick != sounds.heard_on(FightSounds.blow_event(FightSounds.HIT, "bites")) and kick == sounds.heard_on(FightSounds.blow_event(FightSounds.HIT, "pounds")),
+		"a kick lands as a blunt thud, not as a bite")
+	check(sounds.heard_on(FightSounds.blow_event(FightSounds.SWING, "shoots")) == sounds.heard_on(FightSounds.SWING + ".missile"),
+		"a missile's swing keeps the bow's release")
 
 func shot_checks() -> void:
 	var engine := SoundEngine.new(SoundSettings.new(PATH, false), true)

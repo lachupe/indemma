@@ -25,9 +25,7 @@ Wanted: A climb way spanning more than about 8 units between floors gets a belie
 - <Compatibility requirement when relevant.>
 
 ## Validation
-
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Named checks: a new test: test_long_climb_ramp.py (to be written by the fix: a climb way spanning more than 8 units between floors has a ramp or switchback over at least 3 cells, face height capped, no fins on its cells).
 
 ## Decisions and evidence
 
@@ -65,3 +63,8 @@ ladder, ledge), and docs/tasks/mountains/WAYS-VARIETY.md's "switchback path" row
 run | procedural: reuse the ledge lane planner (`ledge_course`)") names how: extend bake/ways/ledge_course.py's
 ledge_course() for such a way. 8551-8563 is one case of FEAT.186's rule; this ticket stays open as its check (a picture
 of 8551 looking south shows a path down, not one tall ladder), and is fixed when FEAT.186 is built.
+
+## Capture
+
+Capture rooms: 8551, 8563
+Look from the south at the climb from Below a Ledge up to the Dark Valley.

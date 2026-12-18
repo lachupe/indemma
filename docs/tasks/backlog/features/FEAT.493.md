@@ -1,15 +1,13 @@
 ---
 id: "FEAT.493"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "ec7ef48fe371 2026-12-09"
 asked_user: "2026-12-16 ec7ef48fe371 404df28abc85479a the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
-stage: "user"
-branch: "feat/theme-493-s4"
 ---
 
 # FEAT.493 — Theme: one Look owner; three Tolkien palettes and three frame levels, each user's choice

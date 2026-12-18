@@ -1,5 +1,5 @@
 # 0412 — Skills and context load on demand; typed workers start small
-Status: accepted
+Status: accepted, revised in part by 0418
 Date: 2026-12-17   Decided by: the user
 Tags: process, sessions, tooling   Tickets: FEAT.654
 
@@ -18,7 +18,7 @@ subagents (most calls since 2026-12-16) inherited all of it. Measured in FEAT.65
 - Every project skill carries `disable-model-invocation: true`: its description is not in the starting context, and
   the user can still start it as `/<name>`. AGENTS.md names seven skill groups in one paragraph;
   docs/agents/skills.md names each skill in one line under its group; a worker reads the one SKILL.md it needs.
-- Workers start as one of the agent types in `.claude/agents/` (indemma-fixer, -reviewer, -reader, -map-editor):
+- Workers start as one of the agent types (indemma-fixer, -reviewer, -reader, -map-editor; where they live: revised by ADR 0418):
   their own tools, no project instructions (`omitClaudeMd`), compaction at 120k tokens.
 - A worker's first prompt is `tools/context_pack.py TYPE ID`: the worker card (docs/agents/worker-card.md), the ticket
   brief with its acceptance and decisions, and the Python tests covering the files involved.

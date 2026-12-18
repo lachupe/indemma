@@ -21,6 +21,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.1094](docs/tasks/backlog/fixes/FIX.1094.md) borders_smoke checks 0 room views: a built view no longer holds room_build, so border_place reads {} (open, P0)
 - [FIX.1172](docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge (needs-verification, P0)
 - [FIX.1203](docs/tasks/backlog/fixes/FIX.1203.md) A window is a finish of the wall it sits in: RoomWindows places windows on the room's grid side, so… (needs-verification, P0)
+- [FIX.1259](docs/tasks/backlog/fixes/FIX.1259.md) Main red: doorway_openings_smoke (gate opening depth vs piece) and door_leaf_kits_smoke (dwarven op… (needs-verification, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 - [PERF.51](docs/tasks/backlog/perf/PERF.51.md) The overlay is merged once, not in every Godot (open, P0)
 - [FEAT.74](docs/tasks/backlog/features/FEAT.74.md) Up/down between neighbours: a real step in the land (a higher upper room, a cut face between them) (open, P1)
@@ -50,7 +51,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.518](docs/tasks/backlog/features/FEAT.518.md) Heights on a 1/1024 grid, local re-solve, per-part stops and a tolerance compare: the spread of a h… (open, P1)
 - [FEAT.519](docs/tasks/backlog/features/FEAT.519.md) World pack: the game reads the bake's JSON outputs as Godot-binary twins (open, P1)
 - [FEAT.563](docs/tasks/backlog/features/FEAT.563.md) After the group reading gr-1: apply it: instance profiles, contradictions report, Emyn canyons, amb… (open, P1)
-- [FEAT.566](docs/tasks/backlog/features/FEAT.566.md) A plain land shader for Minimum and Compatibility (open, P1)
 - [FEAT.567](docs/tasks/backlog/features/FEAT.567.md) A start record without personal data, shown and sent from the launcher (open, P1)
 - [FEAT.570](docs/tasks/backlog/features/FEAT.570.md) Symbols kept for every release build (open, P1)
 - [FEAT.583](docs/tasks/backlog/features/FEAT.583.md) Status board: live ticket state in a state repo, topics as records, tool-written events, lost-items… (open, P1)
@@ -63,6 +63,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.644](docs/tasks/backlog/features/FEAT.644.md) Workers page shows the running workers: ticket, live progress, session to open and its transcript (open, P1)
 - [FEAT.645](docs/tasks/backlog/features/FEAT.645.md) Status board in its own repository, deployed in minutes (open, P1)
 - [FEAT.646](docs/tasks/backlog/features/FEAT.646.md) Issues reach the user only when the coordinator raises them (open, P1)
+- [FEAT.656](docs/tasks/backlog/features/FEAT.656.md) Worker types for every agent: one neutral definition, written for Claude, Codex and Antigravity; wo… (open, P1)
 - [FEAT.661](docs/tasks/backlog/features/FEAT.661.md) Replace the broken player bodies with new Tripo bodies: no stretched short arms, finger bones in ev… (open, P1)
 - [FEAT.662](docs/tasks/backlog/features/FEAT.662.md) Replace the bad mob and smob models and add the missing ones with new Tripo bodies (open, P1)
 - [FEAT.663](docs/tasks/backlog/features/FEAT.663.md) Three worker sizes (120k, 250k, 400k): the ticket estimates its size, the dispatcher and context pa… (open, P1)
@@ -71,10 +72,9 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.432](docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1)
 - [FIX.538](docs/tasks/backlog/fixes/FIX.538.md) Remove the rock plinth under way-in pieces: the bake seats every piece, the game adds no foot (open, P1)
 - [FIX.570](docs/tasks/backlog/fixes/FIX.570.md) Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white bould… (open, P1)
-- [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 - [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
 - [FIX.798](docs/tasks/backlog/fixes/FIX.798.md) Land and growth follow the room's words: every read land word is an ask the bake meets or lists (ro… (open, P1)
 
-Showing 66 of 249. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 256. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3547 records; blocked=2; done=2154; needs-review=3; needs-verification=129; open=987; parked=20; superseded=252.
+Accounting: 3558 records; blocked=2; done=2194; needs-review=3; needs-verification=101; open=986; parked=19; superseded=253.

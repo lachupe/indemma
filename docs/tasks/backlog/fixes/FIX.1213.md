@@ -31,6 +31,8 @@ Fact and owner: the landing package's merge (tools/land_package.sh); no facts ro
 
 Fast: Python tests of the resume-drop path and the culprit naming on a scratch package. Deep: the next bake-step failure is resumed with --drop.
 
+Named checks: tests/test_land_package.py asserts that --resume with --drop=BRANCH lands the remaining branches and the failure note names each branch whose files woke the failed step.
+
 ## Decisions and evidence
 
 Night 2026-12-16/17: six fresh packages were restarts because a merged branch could not be dropped on resume; one bake red was blamed on PERF.2 instead of FIX.1173 and cost a second 33-minute cycle.

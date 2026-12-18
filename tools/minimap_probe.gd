@@ -171,10 +171,10 @@ func alone(map_path: String, room: String) -> void:
 	minimap.size = Vector2(float(sizes[0]), float(sizes[1]))
 	minimap.show_all = HeadlessWorld.flag("all")
 	root.add_child(minimap)
-	minimap.registry = LandmarkRegistry.new() if HeadlessWorld.flag("registry") else null
+	var candidates: Array[Dictionary] = StartupWatch.place_candidates(laid.catalogue, LandmarkRegistry.new())
 	watch(minimap)
 	started = Time.get_ticks_usec()
-	minimap.show_map(laid.catalogue, laid.overlay)
+	minimap.show_map(laid.catalogue, laid.overlay, candidates)
 	var id: String = laid.catalogue.room_of_key(room)
 	minimap.centre_on(id, id)
 	var fill_frames: int = 0

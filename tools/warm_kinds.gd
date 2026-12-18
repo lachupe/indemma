@@ -12,15 +12,19 @@ func run() -> void:
 	var checking: bool = OS.get_cmdline_user_args().has("--check")
 	var walk_file: String = HeadlessWorld.argument("walk")
 	var walked: Array[Dictionary] = Census.shipped_of(Census.WALK)
+	var walk: int = Census.walks_shipped()
 	if not walk_file.is_empty():
-		var recorded: Array[Dictionary] = ShaderWarmup.read_file(walk_file)
-		if recorded.is_empty():
-			printerr("warm_kinds: the walk's record %s has no kinds" % walk_file)
+		var seen: Array[Dictionary] = ShaderWarmup.read_file(walk_file)
+		if seen.is_empty():
+			printerr("warm_kinds: the walk's file %s has no kinds" % walk_file)
 			quit(1)
 			return
-		walked.append_array(recorded)
+		walk += 1
+		walked = Census.walked_again(walked, seen, walk)
 	var census := Census.new()
-	var text: String = census.held_set(root, walked)
+	var text: String = census.held_set(root, walked, walk)
+	for id: String in census.expired:
+		print("warm_kinds: unseen in %d walks, left out: %s" % [Census.UNSEEN_MOST, id])
 	for line: String in census.dropped:
 		print("warm_kinds: cannot be made, left out: ", line)
 	for path: String in census.needs_dropped:

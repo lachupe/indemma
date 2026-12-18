@@ -26,6 +26,8 @@ The room.sky owner is tools/found_gd/rooms/sky_rule.gd:sky. Keep bake/inputs/sky
 Exercise bake/surface/land_compile.py compile_into through tools/land_world.py load with a small map and
 two found inputs. Run test_sky_parity and test_warm_read_back and the ordinary quick gate.
 
+Named checks: tests/test_sky_parity.py and tests/test_warm_read_back.py keep passing; a new test: test_land_compile_found_layer_sky.py (to be written by the fix: two found layers with different skies for one synthetic room, each compile uses its own layer's answer).
+
 ## Decisions and evidence
 
 During the tests review on 2026-12-15 a trace at 363a4d9ee7 showed that land_compile passes found into

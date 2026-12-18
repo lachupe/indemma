@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1267"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "e03133b3958351c8ec5d4d4d5da15961"
 requested_at: "2026-11-28T00:35:17Z"
 landed: "35eb9591c21d 2026-12-15"
-asked_user: "2026-12-16 35eb9591c21d a7d0a68008e4d274 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1267 — this is not a chrone, this is a chair!
@@ -149,3 +147,9 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 Waits on model: prop:goblin-chieftain-throne
 
 Waits on model: prop:wooden-throne (FIX.797 slice 6b: the default throne draws it; the chair stays until it is installed)
+
+## Acceptance 2026-12-17: broken
+
+The user's words (tools/accept.py, 2026-12-17-2241.json):
+
+> Still, exactly the same chair. Delete this chair from the models
