@@ -12,6 +12,8 @@ from tools.house_lab import plan
 
 TINT_SWING, SHIFT_SWING, CHIMNEY_SWING = 0.15, 1.5, 2.0
 ACROSS_SHARE = 0.7
+MONO_SHARE = 0.15
+END_WEIGHTS = (2, 1, 1)
 STEP = Fraction(1, 4)
 SHIFTED = ("window", "door")
 
@@ -56,6 +58,8 @@ def columns(fixture: plan.Fixture) -> list[tuple]:
 @lru_cache(maxsize=None)
 def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
     rng = random.Random(f"{fixture.key}:{v.seed}")
+    roof_rng = random.Random(f"{fixture.key}:{v.seed}:roof")
+    fixture = _form(roof_rng, fixture, v)
     roofing, _ = plan.roof_look(fixture)
     low, high = roofing.range or (roofing.pitch, roofing.pitch)
     pitch = v.pitch if v.pitch is not None else roofing.pitch + float(_within(rng, roofing.pitch - low, high - roofing.pitch, v.amount))
@@ -94,7 +98,31 @@ def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
             out = trial
         elif shift and v.chimney is not None:
             raise ValueError(f"{fixture.key}: the chimney cannot move by {shift}")
-    return _gable(rng, _jetty(rng, _ridge(rng, out, v), v), v)
+    return _ends(roof_rng, _gable(rng, _jetty(rng, _ridge(rng, out, v), v), v), v)
+
+
+def _form(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
+    if fixture.roof_form != "gable" or fixture.roof_high or not fixture.roof or fixture.roof == plan.BATTLEMENTS:
+        return fixture
+    if not v.amount or rng.random() >= MONO_SHARE:
+        return fixture
+    sides = list(plan.HIGH_SIDES[plan.ridge_axis(fixture)])
+    trial = replace(fixture, roof_form="mono", roof_high=rng.choice(sides))
+    return trial if _builds(trial) else fixture
+
+
+def _ends(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
+    if fixture.roof_ends:
+        if not _builds(fixture):
+            raise ValueError(f"{fixture.key}: the roof ends {fixture.roof_ends} do not build")
+        return fixture
+    if not v.amount or fixture.roof_form not in ("gable", "low") or not fixture.roof or fixture.roof == plan.BATTLEMENTS:
+        return fixture
+    drawn = rng.choices(P.ROOF_ENDS, weights=END_WEIGHTS)[0]
+    if drawn == P.ROOF_ENDS[0]:
+        return fixture
+    trial = replace(fixture, roof_ends=drawn)
+    return trial if _builds(trial) else fixture
 
 
 def _ridge(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:

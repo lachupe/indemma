@@ -12723,7 +12723,7 @@
   },
   {
    "id": "lab.house_gable_jetty",
-   "sees": "whether a house lab house's gable end steps out over its top storey: the room's word (Fixture.gable_jetty, plan.JETTY_WORDS) fixes it, the variation draws a word for a house with a stepped jetty and keeps the largest that builds; the step (the family's jetty size) applies only to a gable end that is free, on the plot line and on a side with reach, the verge, roof fields, ridge and far model follow it, and it rests on joist ends and brackets like a storey jetty",
+   "sees": "whether a house lab house's gable end steps out over its top storey: the room's word (Fixture.gable_jetty, plan.JETTY_WORDS) fixes it, the variation draws a word for a house with a stepped jetty and keeps the largest that builds; the step (the family's jetty size) applies only to a gable end that is free, on the plot line and on a side with reach, the verge, roof fields, ridge and far model follow it, it rests on joist ends and brackets like a storey jetty, and a soffit board under the step closes its underside from the wall line to the gable face",
    "stage": "shared rule",
    "owner": "tools/house_lab/roof.py:stepped",
    "record": "",
@@ -12737,7 +12737,7 @@
    "guards": [
     "tests/test_lab_town.py"
    ],
-   "drawn_check": "tools/house_lab/checks.py gable_step_faults() reads the built gable prisms and roof fields and refuses a gable face or verge not at the step its words and reach call for, a wanted step missing from the roof's steps and a listed step on no reach side; jetty_faults() refuses the step's overhang with no joists or brackets; plan.py plan_faults() refuses a step past a side's allowance",
+   "drawn_check": "tools/house_lab/checks.py gable_step_faults() reads the built gable prisms and roof fields and refuses a gable face or verge not at the step its words and reach call for, a wanted step missing from the roof's steps, a listed step on no reach side and a step whose underside no soffit closes; jetty_faults() refuses the step's overhang with no joists or brackets; plan.py plan_faults() refuses a step past a side's allowance",
    "ticket": "FEAT.633 slice 20",
    "state": "open"
   },
@@ -12764,12 +12764,14 @@
   },
   {
    "id": "lab.house_roof_ends",
-   "sees": "how each end of a house lab roof range closes: a gable, a hip (the roof slopes down over the end to an eave) or a half-hip (a gable up to a knee, parts.HALF_HIP_KNEE of its rise, and a short hip over it); the room's words fix one word for the house (plan.Fixture.roof_ends, parts.ROOF_ENDS, an unknown word does not build), and each end of a free gable range takes it where a hip fits: never on a flush side (it stays a gable there, so a touching neighbour meets a closed gable face), never on a stepped jettied end, a joined end or a range shorter than half its span (a full span where both ends hip), and never over a dormer, chimney or other roof piece; a word no end can take does not build (roof_ends_no_end); fields, hips and gables are convex solids cut from the roof's planes (tools/house_lab/hull.py), so a hip meets its sides on the plane line",
+   "sees": "how each end of a house lab roof range closes: a gable, a hip (the roof slopes down over the end to an eave) or a half-hip (a gable up to a knee, parts.HALF_HIP_KNEE of its rise, and a short hip over it); the room's words fix one word for the house (plan.Fixture.roof_ends, parts.ROOF_ENDS, an unknown word does not build), and each end of a free gable range takes it where a hip fits: never on a flush side (it stays a gable there, so a touching neighbour meets a closed gable face), never on a stepped jettied end, a joined end or a range shorter than half its span (a full span where both ends hip), and never over a dormer, chimney or other roof piece; a word no end can take does not build (roof_ends_no_end); with no word the variation draws the ends per house (vary.END_WEIGHTS) and, for a gable roof with no stated form, a mono-pitch roof with a drawn high side (vary.MONO_SHARE), from its own roof stream, keeping a draw only when it builds (thatch never lies at a mono pitch) and refusing a named word that does not build; fields, hips and gables are convex solids cut from the roof's planes (tools/house_lab/hull.py), so a hip meets its sides on the plane line, and the far model stands the same field solids from the wall top up",
    "stage": "shared rule",
    "owner": "tools/house_lab/roof.py:choose_ends",
    "record": "",
    "readers": [
     "tools/house_lab/plan.py",
+    "tools/house_lab/vary.py",
+    "tools/house_lab/far.py",
     "tools/house_lab/checks.py"
    ],
    "mirrors": [],
@@ -12777,7 +12779,7 @@
    "guards": [
     "tests/test_lab_town.py"
    ],
-   "drawn_check": "tools/house_lab/checks.py roof_end_faults() reads the built ranges, fields and gables and refuses a hip or half-hip on a flush side, a hip end with no hip field or with a gable, a half-hip with no gable under it and a hip field at a gable end; roof_cover_faults(), seat_faults() and clash_faults() read the drawn hip solids",
+   "drawn_check": "tools/house_lab/checks.py roof_end_faults() reads the built ranges, fields and gables and refuses a hip or half-hip on a flush side, a hip end with no hip field or with a gable, a half-hip with no gable under it and a hip field at a gable end; roof_cover_faults(), seat_faults() and clash_faults() read the drawn hip solids; far.far_faults() refuses a roof field with no far solid over it",
    "ticket": "FEAT.633 slice 20",
    "state": "open"
   },

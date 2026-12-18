@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 
+from tools.house_lab import hull as H
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.roof import Frame
@@ -28,79 +29,33 @@ def _walls(b: plan.Builder, key: str, rect, top: float) -> None:
               ((x0 + x1) / 2, (lo + hi) / 2, (z0 + z1) / 2), (x1 - x0, hi - lo, z1 - z0), material=material)
 
 
-def _groups(frame: Frame, roof: dict, r: dict) -> list[dict]:
+def top_plane(roof: dict, f: dict) -> tuple[float, float, float]:
+    k, gx, gz = f["plane"]
+    return (k + _thick(roof) * math.sqrt(1 + gx * gx + gz * gz), gx, gz)
+
+
+def field_solid(roof: dict, f: dict, floor: float | None = None) -> tuple[list, list]:
+    poly, top = [tuple(p) for p in f["poly"]], top_plane(roof, f)
+    if floor is None:
+        floor = min([f["top"]] + [H.at(top, x, z) for x, z in poly])
+    return H.column(poly, (floor, 0.0, 0.0), [top])
+
+
+def _roof(b: plan.Builder, roof: dict, r: dict, rect) -> None:
     fields = [f for f in roof["fields"] if f["range"] == r["key"]]
-    if not fields or roof["form"] == "flat":
-        return []
-    groups: dict[tuple, list[dict]] = {}
-    for g in fields:
-        lo, hi = (g["plan"][2], g["plan"][3]) if roof["axis"] == "x" else (g["plan"][0], g["plan"][1])
-        groups.setdefault((round(min(lo, hi), 4), round(max(lo, hi), 4), g["ridge"]), []).append(g)
-    out = []
-    for (v_lo, v_hi, ridge), group in sorted(groups.items()):
-        tan = group[0]["tan"]
-        ridge_y = group[0]["ridge_y"] + _thick(roof) / math.cos(math.atan(tan))
-        out.append({"v": (v_lo, v_hi), "ridge": ridge, "ridge_y": ridge_y,
-                    "base": ridge_y - max(abs(v_lo - ridge), abs(v_hi - ridge)) * tan,
-                    "u": (min(g["u"][0] for g in group), max(g["u"][1] for g in group))})
-    return out
-
-
-def _closed_top(r: dict, groups: list[dict]) -> float:
-    if not groups or min(g["base"] for g in groups) <= r["top"]:
-        return r["top"]
-    (u0, u1), (v0, v1) = r["u"], r["v"]
-    if any(g["u"][0] > u0 + 1e-6 or g["u"][1] < u1 - 1e-6 for g in groups):
-        return r["top"]
-    reach = sorted((max(g["v"][0], v0), min(g["v"][1], v1)) for g in groups)
-    at = v0
-    for lo, hi in reach:
-        if lo > at + 1e-6:
-            return r["top"]
-        at = max(at, hi)
-    return min(g["base"] for g in groups) if at >= v1 - 1e-6 else r["top"]
-
-
-def _under_top(b: plan.Builder, r: dict, rect, groups: list[dict], roof: dict) -> float:
-    top = _closed_top(r, groups)
-    if top > r["top"] + 1e-6:
-        x0, z0, x1, z1 = rect
-        b.add(f"far/{r['key']}/under", "far_roof", "box", FAR_ROLE, "far", {"rule": "closes the wall top to a roof flush on every side"},
-              ((x0 + x1) / 2, (r["top"] + top) / 2, (z0 + z1) / 2), (x1 - x0, top - r["top"], z1 - z0), group="lid",
-              material=P.COVERINGS[roof["covering"]].material)
-    return top
-
-
-def _roof(b: plan.Builder, frame: Frame, roof: dict, r: dict, rect, groups: list[dict], top: float) -> None:
-    fields = [f for f in roof["fields"] if f["range"] == r["key"]]
-    if not fields:
-        return
     material = P.COVERINGS[roof["covering"]].material
-    x0, z0, x1, z1 = rect
-    if roof["form"] == "flat":
-        top = max([p["top"] for p in roof["parapets"] if p["range"] == r["key"]] + [_field_top(f, f["plan"][0], f["plan"][2], _thick(roof)) for f in fields])
+    if fields and roof["form"] == "flat":
+        x0, z0, x1, z1 = rect
+        top = max([p["top"] for p in roof["parapets"] if p["range"] == r["key"]] +
+                  [H.at(top_plane(roof, f), *f["poly"][0]) for f in fields])
         b.add(f"far/{r['key']}/roof", "far_roof", "box", FAR_ROLE, "far", {"rule": "a flat block to its parapet"},
               ((x0 + x1) / 2, (r["top"] + top) / 2, (z0 + z1) / 2), (x1 - x0, top - r["top"], z1 - z0), group="lid",
               material=material)
         return
-    for i, g in enumerate(groups):
-        (v_lo, v_hi), ridge, ridge_y, base = g["v"], g["ridge"], g["ridge_y"], g["base"]
-        lo_u, hi_u = g["u"]
-        width = v_hi - v_lo
-        x, z = frame.xz((lo_u + hi_u) / 2, (v_lo + v_hi) / 2)
-        b.add(f"far/{r['key']}/roof-{i}", "far_roof", "prism", FAR_ROLE, "far", {"rule": "one roof prism per roof side"},
-              (x, (base + ridge_y) / 2, z), (width, ridge_y - base, hi_u - lo_u), 90.0 + frame.turn, group="lid",
-              apex=round((v_hi - ridge) / width, 6), material=material)
-        if base <= top + 1e-6:
-            continue
-        ua, va = frame.xz(max(lo_u, r["u"][0]), max(v_lo, r["v"][0]))
-        ub, vb = frame.xz(min(hi_u, r["u"][1]), min(v_hi, r["v"][1]))
-        fx0, fz0, fx1, fz1 = max(min(ua, ub), x0), max(min(va, vb), z0), min(max(ua, ub), x1), min(max(va, vb), z1)
-        if fx1 - fx0 <= 1e-6 or fz1 - fz0 <= 1e-6:
-            continue
-        b.add(f"far/{r['key']}/roof-{i}-under", "far_roof", "box", FAR_ROLE, "far", {"rule": "closes the wall top to the roof"},
-              ((fx0 + fx1) / 2, (top + base) / 2, (fz0 + fz1) / 2), (fx1 - fx0, base - top, fz1 - fz0), group="lid",
-              material=material)
+    for f in fields:
+        b.add_hull(f"far/{r['key']}/{f['key'].rsplit('/', 1)[-1]}", "far_roof", FAR_ROLE, "far",
+                   {"rule": "one solid per roof field, down to the wall top", "field": f["key"]}, field_solid(roof, f),
+                   group="lid", material=material)
 
 
 def _thick(roof: dict) -> float:
@@ -118,9 +73,8 @@ def far_of(fixture: plan.Fixture, doc: dict) -> dict:
         frame = Frame(roof["axis"])
         for r in roof["ranges"]:
             rect = _range_rect(frame, r)
-            groups = _groups(frame, roof, r)
             _walls(b, r["key"], rect, r["top"])
-            _roof(b, frame, roof, r, rect, groups, _under_top(b, r, rect, groups, roof))
+            _roof(b, roof, r, rect)
     else:
         tops = [r for r in doc["rooms"] if r["top"]]
         for r in tops:
@@ -135,31 +89,6 @@ def far_of(fixture: plan.Fixture, doc: dict) -> dict:
             b.add(f"far/{p['key']}", p["part"], p["shape"], p["role"], "far", {"rule": "kept at distance", "near": p["key"]},
                   p["local"]["origin"], p["size"], p["local"]["yaw"], p["local"]["pitch"], material=p["material"])
     return {"fixture": fixture.key, "heading": doc["heading"], "placements": b.placements, "near": doc}
-
-
-def _prism_top(p: dict, x: float, z: float) -> float | None:
-    ox, oy, oz = p["local"]["origin"]
-    sx, sy, sz = p["size"]
-    yaw = math.radians(p["local"]["yaw"])
-    dx, dz = math.cos(yaw), -math.sin(yaw)
-    s = (x - ox) * dx + (z - oz) * dz
-    w = (x - ox) * -dz + (z - oz) * dx
-    if abs(s) > sx / 2 + 1e-6 or abs(w) > sz / 2 + 1e-6:
-        return None
-    ax = -sx / 2 + p.get("apex", 0.5) * sx
-    if s <= ax:
-        rise = 1.0 if ax + sx / 2 <= 1e-9 else (s + sx / 2) / (ax + sx / 2)
-    else:
-        rise = 1.0 if sx / 2 - ax <= 1e-9 else (sx / 2 - s) / (sx / 2 - ax)
-    return oy - sy / 2 + sy * rise
-
-
-def _field_top(f: dict, x: float, z: float, thick: float) -> float | None:
-    x0, x1, z0, z1 = f["plan"]
-    if not (min(x0, x1) - 1e-6 <= x <= max(x0, x1) + 1e-6 and min(z0, z1) - 1e-6 <= z <= max(z0, z1) + 1e-6):
-        return None
-    v = z if f["axis"] == "x" else x
-    return f["ridge_y"] - abs(v - f["ridge"]) * f["tan"] + thick / math.cos(math.atan(f["tan"]))
 
 
 def _box(p: dict):
@@ -183,22 +112,26 @@ def _grid(x0: float, z0: float, x1: float, z1: float, step: float):
             yield x0 + (i + 0.5) * (x1 - x0) / nx, z0 + (j + 0.5) * (z1 - z0) / nz
 
 
+def _inside(f: dict, x: float, z: float) -> bool:
+    return H.contains([tuple(p) for p in f["poly"]], x, z, 1e-6)
+
+
 def _near_roof_top(roof: dict, x: float, z: float) -> float | None:
     tops = []
     for f in roof["fields"]:
-        t = _field_top(f, x, z, _thick(roof))
-        if t is None:
+        if not _inside(f, x, z):
             continue
-        tops.append(t)
+        tops.append(H.at(top_plane(roof, f), x, z))
         if roof["form"] == "flat":
             tops += [p["top"] for p in roof["parapets"] if p["range"] == f["range"]]
     return max(tops) if tops else None
 
 
 def _spans(p: dict, x: float, z: float) -> tuple[float, float] | None:
-    if p["shape"] == "prism":
-        top = _prism_top(p, x, z)
-        return None if top is None else (p["local"]["origin"][1] - p["size"][1] / 2, top)
+    if p["shape"] == "hull":
+        ox, oy, oz = p["local"]["origin"]
+        cut = H.section(p["points"], p["faces"], x - ox, z - oz, 1e-6)
+        return None if cut is None else (oy + cut[0], oy + cut[1])
     x0, y0, z0, x1, y1, z1 = _box(p)
     return (y0, y1) if x0 - 1e-6 <= x <= x1 + 1e-6 and z0 - 1e-6 <= z <= z1 + 1e-6 else None
 
@@ -218,10 +151,7 @@ def _footprint(p: dict):
         return x0, z0, x1, z1
     ox, _, oz = p["local"]["origin"]
     sx, _, sz = p["size"]
-    yaw = math.radians(p["local"]["yaw"])
-    hx = abs(math.cos(yaw)) * sx / 2 + abs(math.sin(yaw)) * sz / 2
-    hz = abs(math.sin(yaw)) * sx / 2 + abs(math.cos(yaw)) * sz / 2
-    return ox - hx, oz - hz, ox + hx, oz + hz
+    return ox - sx / 2, oz - sz / 2, ox + sx / 2, oz + sz / 2
 
 
 def far_faults(far: dict, step: float = 1.0) -> list[str]:
@@ -258,7 +188,7 @@ def far_faults(far: dict, step: float = 1.0) -> list[str]:
                 break
     if roof is not None:
         for f in roof["fields"]:
-            for x, z in _grid(f["plan"][0], f["plan"][2], f["plan"][1], f["plan"][3], step):
+            for x, z in [q for q in _grid(f["plan"][0], f["plan"][2], f["plan"][1], f["plan"][3], step) if _inside(f, *q)]:
                 tops = [s[1] for s in (_spans(p, x, z) for p in roofs) if s is not None]
                 surface = _near_roof_top(roof, x, z)
                 if not tops:

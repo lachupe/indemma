@@ -1923,6 +1923,23 @@ class JettiedGables(unittest.TestCase):
             dict(self.doc, placements=[p for p in self.doc["placements"] if p["source"].get("room") not in
                                        {st["key"] for st in self.doc["roof"]["steps"]}]))))
 
+    def test_a_gable_step_with_an_open_underside_is_refused(self):
+        self.assertTrue(any(p["part"] == "soffit" for p in self.doc["placements"]))
+        self.assertTrue(any("no soffit closes it" in f for f in self.changed(
+            lambda doc: doc.update(placements=[p for p in doc["placements"] if p["part"] != "soffit"]))))
+
+        def shrink(doc):
+            for p in doc["placements"]:
+                if p["part"] == "soffit":
+                    p["size"] = [v / 2 for v in p["size"]]
+        self.assertTrue(any("no soffit closes it" in f for f in self.changed(shrink)))
+
+        def drop(doc):
+            for p in doc["placements"]:
+                if p["part"] == "soffit":
+                    p["local"]["origin"][1] -= 0.5
+        self.assertTrue(any("no soffit closes it" in f for f in self.changed(drop)))
+
     def test_wrong_gable_jetty_words_are_refused(self):
         self.assertIn("gable_jetty_unknown", self.codes(replace(self.gabled, gable_jetty="huge")))
         self.assertIn("gable_jetty_without_jetty", self.codes(replace(self.gabled, jetty=("none",))))
@@ -2405,6 +2422,34 @@ class RoofEnds(unittest.TestCase):
 
     def build(self, **change):
         return plan.build(replace(self.cottage, **change), 0)
+
+    def drawn(self, fixture, seeds=range(16)):
+        return [vary.vary(fixture, vary.Variation(seed=seed, amount=1.0)) for seed in seeds]
+
+    def test_the_variation_draws_ends_and_mono_per_house_and_each_draw_builds(self):
+        drawn = self.drawn(self.cottage)
+        self.assertIn("mono", {f.roof_form for f in drawn})
+        self.assertLessEqual({"hip", "half"}, {f.roof_ends for f in drawn})
+        for f in drawn:
+            self.assertEqual(plan.build(f, 0)["diagnostics"], [], (f.roof_form, f.roof_ends))
+            self.assertEqual(f.roof_form == "mono", bool(f.roof_high))
+        self.assertEqual(vary.vary(self.cottage, vary.Variation(seed=3)).roof_ends, "")
+        self.assertEqual(vary.vary(self.cottage, vary.Variation(seed=3)).roof_form, "gable")
+
+    def test_the_rooms_roof_words_win_over_the_draw(self):
+        for word in P.ROOF_ENDS:
+            self.assertEqual({f.roof_ends for f in self.drawn(replace(self.cottage, roof_ends=word), range(6))}, {word})
+        low = replace(self.cottage, roof_form="low", look=plan.Look(covering="slate"))
+        self.assertEqual({f.roof_form for f in self.drawn(low)}, {"low"})
+        with self.assertRaises(ValueError):
+            vary.vary(replace(self.cottage, roof_ends="hipp"), vary.Variation(amount=1.0))
+
+    def test_thatch_is_never_drawn_mono(self):
+        thatched = replace(self.cottage, look=plan.Look(covering="thatch"))
+        drawn = self.drawn(thatched)
+        self.assertEqual({f.roof_form for f in drawn}, {"gable"})
+        self.assertEqual({f.look.covering for f in drawn}, {"thatch"})
+        self.assertTrue({f.roof_ends for f in drawn} - {""})
 
     def test_an_unknown_roof_end_word_is_refused(self):
         self.assertIn("roof_ends_word_unknown", {d["code"] for d in self.build(roof_ends="hipp")["diagnostics"]})

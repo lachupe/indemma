@@ -103,6 +103,7 @@ WALK_PITCH = 25.0
 ROOF_PARAPET = STOREY / 4
 ROOF_ENDS = ("gable", "half", "hip")
 HALF_HIP_KNEE = 0.6
+SOFFIT_BOARD = q("0.05")
 
 
 def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
@@ -272,7 +273,7 @@ MATERIALS: dict[str, str] = {
     "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "corbel_course": "stone",
     "vault_web": "stone", "flagstones": "stone", "stone_step": "stone",
     "stair_landing": "stone", "stair_arch": "stone",
-    "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "joist_end": "timber", "jetty_bracket": "timber", "hatch": "plank",
+    "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "joist_end": "timber", "jetty_bracket": "timber", "soffit": "plank", "hatch": "plank",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",

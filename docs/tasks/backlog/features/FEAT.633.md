@@ -507,3 +507,16 @@ User, verbatim (2026-12-17): "But the buildings have to stand wall to the wall, 
   3. Ridge sag of at most 1° on old houses: the hull is the lower envelope of planes, so a sag needs a ridge split into two planes per side.
   4. A soffit under the part 2b gable step, placed at its cause in `RoofBuilder.stepped`, with a check.
 - Not seen by eye: no capture taken. Scratch elevations (bree-roofs3-a.png and bree-roofs3-b.png in storage tmp, drawn from the build doc) show h1, h13, thatched and h4 as gable, hip and half. The hips close to a point, half-hips show their gable below the knee, and h4 keeps a gable on its flush side.
+
+### Slice 20 — the Bree body, part 2d: far roofs, drawn ends, soffit (2026-12-18, branch feat/lab-bree-roofs-1218; tools only; WIP)
+
+- Far model: `far.py` stands one `far_roof` hull per roof field, built by `roof.field_solid` under the field's own `top_plane`. Each field row now carries its `plane`, and `_near_roof_top`, `_spans` and `_footprint` read the hulls. `far_faults` refuses a field with no far roof over it. Tests are in `tests/test_lab_far.py`.
+- Drawn ends and mono: `vary` uses its own stream (`f"{key}:{seed}:roof"`). `_form` turns a plain gable house mono with share `MONO_SHARE` (0.15), with the high side from `plan.HIGH_SIDES` for the ridge axis. `_ends` draws gable, half or hip by `END_WEIGHTS` (2, 1, 1). Each draw is kept only if it builds.
+- The room's words win: a stated form, high side or end is never redrawn. A stated end that does not build is refused (ValueError).
+- Thatch: its pitch (50 to 55°) does not overlap the mono range (35 to 45°), so a thatched house never builds as mono and keeps its gable form. Coverings themselves are not drawn.
+- Today's town draws hip on h1, mono (west) on h4 and half on h9. h14 now draws mono and so loses its jettied gable. Tests in RoofEnds: draws build over 16 seeds, words win, thatch never mono.
+- Soffit: each gable step gets a `soffit` plank board (`parts.SOFFIT_BOARD` = 0.05) under its top, across the whole step. `checks.gable_step_faults` refuses a step whose underside no soffit closes, by sampling the step. The test covers removed, halved and dropped soffits.
+- Pale triangles in bree-roofs3-a.png: an artefact of the scratch drawer's painter's sort by centroid depth, not a gap in the model. The z-buffer drawings (bree-roofs4-*.png) show none. Likewise, part 2b's "see up between the joists": the gable band's plaster bottom (1 deep) already closed the step (0.5 or less); the soffit now states it.
+- Facts rows: `lab.house_gable_jetty` and `lab.house_roof_ends` updated.
+- Left: the ridge sag (up to 1° on old houses). A sag dips mid-ridge, so each roof side is the upper envelope of two planes, which is not one convex column under a lower envelope. It needs per-half field hulls, each under only its own plane, plus a split, tilted ridge, ridge_faults and the seat and form checks taught the two halves, and an "old" word on the fixture to gate it.
+- Not seen by eye: no capture taken. The scratch z-buffer drawings in storage tmp are bree-roofs4-row-front/side, h1, h4, h5 (plus h5-under) and h9 (plus h9-side-back). The h4 mono high wall is a blank plaster face with no framing or openings, left for a fixture or wall pass.

@@ -307,13 +307,13 @@ class RoofBuilder:
                         H.column(poly, plane, [(plane[0] + up, plane[1], plane[2])]), storey=storey, group="lid",
                         material=self.cover.material)
 
-    def field_row(self, key: str, r: Range, poly: list, frame: Frame, ridge: float, ridge_y: float, tan: float,
-                  kind: str, edge_at: float, seat: float) -> dict:
+    def field_row(self, key: str, r: Range, poly: list, frame: Frame, plane: tuple, ridge: float, ridge_y: float,
+                  tan: float, kind: str, edge_at: float, seat: float) -> dict:
         poly = [(round(x, 6), round(z, 6)) for x, z in poly]
         us = [frame.uv(x, z)[0] for x, z in poly]
         return {"key": key, "range": r.key, "height": r.height, "top": r.top, "seat": seat, "axis": frame.axis,
                 "plan": [min(p[0] for p in poly), max(p[0] for p in poly), min(p[1] for p in poly), max(p[1] for p in poly)],
-                "poly": [list(p) for p in poly], "ridge": ridge, "ridge_y": ridge_y, "tan": tan,
+                "poly": [list(p) for p in poly], "plane": list(plane), "ridge": ridge, "ridge_y": ridge_y, "tan": tan,
                 "side": 1 if edge_at > ridge else -1, "edge": kind, "edge_at": edge_at, "u": [min(us), max(us)],
                 "walkable": math.degrees(math.atan(tan)) <= P.WALK_PITCH + 1e-9}
 
@@ -337,7 +337,7 @@ class RoofBuilder:
                     continue
                 key = f"roof/{r.key}/{'s' if side > 0 else 'n'}-{a:g}-{c:g}"
                 self.plate(key, poly, plane, storey, dict(source, side=side, edge=kind))
-                self.fields.append(self.field_row(key, r, poly, self.frame, vr, hr, tan, kind, edge, r.top))
+                self.fields.append(self.field_row(key, r, poly, self.frame, plane, vr, hr, tan, kind, edge, r.top))
         cross = Frame("z" if self.frame.axis == "x" else "x")
         for idx in (0, 1):
             if ("end", idx) not in planes:
@@ -353,7 +353,7 @@ class RoofBuilder:
             ridge = cross.uv(*self.frame.xz(at + inward * (hr - r.top - knee) / tan, vr))[1]
             edge_at = cross.uv(*self.frame.xz(at, vr))[1]
             self.plate(key, poly, plane, storey, dict(source, end=self.end(r, idx)))
-            self.fields.append(self.field_row(key, r, poly, cross, ridge, hr, tan, "eave", edge_at, r.top + knee))
+            self.fields.append(self.field_row(key, r, poly, cross, plane, ridge, hr, tan, "eave", edge_at, r.top + knee))
         if r.kind == "gable":
             ua = float(r.u0) + (hr - r.top - self.knee(r, 0, hr)) / tan if ("end", 0) in planes else lo
             ub = float(r.u1) - (hr - r.top - self.knee(r, 1, hr)) / tan if ("end", 1) in planes else hi
@@ -379,6 +379,12 @@ class RoofBuilder:
                                     "span": span, "xz": [x, z], "step": step, "end": self.end(r, idx),
                                     "outer": [list(self.frame.xz(outer, float(r.v0))), list(self.frame.xz(outer, float(r.v1)))]})
                 if step:
+                    board = float(P.SOFFIT_BOARD)
+                    self.b.add_hull(f"roof/{r.key}/soffit-{'lo' if idx == 0 else 'hi'}", "soffit", "cutaway", "roof",
+                                    {"rule": "a soffit closes the underside of the gable step", "range": r.key},
+                                    H.column(self.poly(*sorted((outer, u)), float(r.v0), float(r.v1)),
+                                             (r.top - board, 0.0, 0.0), [(r.top, 0.0, 0.0)]),
+                                    storey=storey, group="lid")
                     self.steps.append({"key": key, "range": r.key, "side": self.frame.name(("u", idx)),
                                        "line": u if self.frame.axis == "x" else -u, "depth": step,
                                        "span": [float(r.v0), float(r.v1)], "top": r.top, "storey": storey})

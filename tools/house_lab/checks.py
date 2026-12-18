@@ -1394,8 +1394,7 @@ def face_samples(doc: dict, run: str, step: float = 0.25) -> set:
 
 
 def field_height(f: dict, x: float, z: float) -> float:
-    v = z if f["axis"] == "x" else x
-    return f["ridge_y"] - abs(v - f["ridge"]) * f["tan"]
+    return H.at(tuple(f["plane"]), x, z)
 
 
 def poly_of(f: dict) -> list:
@@ -1638,6 +1637,7 @@ def gable_step_faults(doc: dict) -> list[str]:
     ranges = {r["key"]: r for r in roof["ranges"]}
     placed = {p["key"]: p for p in doc["placements"]}
     steps = {s["key"]: s for s in roof.get("steps", [])}
+    soffits = [_extent(p) for p in doc["placements"] if p["part"] == "soffit"]
     for g in roof["gables"]:
         rng = ranges[g["range"]]
         idx = 0 if abs(g["at"] - rng["u"][0]) < 1e-9 else 1
@@ -1666,7 +1666,22 @@ def gable_step_faults(doc: dict) -> list[str]:
             out.append(f"{g['key']}: steps out {want:g} on {side} but lists no such step for its joists")
         if not want and step is not None:
             out.append(f"{g['key']} steps out on {step['side']}, which is no reach side of a jettied gable end")
+        if want and step is not None:
+            out.extend(_soffit_gaps(g["key"], step, out_dir, axis, soffits))
     return out
+
+
+def _soffit_gaps(key: str, step: dict, out_dir: int, axis: int, soffits: list) -> list[str]:
+    a, c = step["span"]
+    for i in range(1, 10):
+        for j in range(1, 10):
+            across = step["line"] + out_dir * step["depth"] * i / 10
+            along = a + (c - a) * j / 10
+            x, z = (across, along) if axis == 0 else (along, across)
+            if not any(lo[0] <= x <= hi[0] and lo[2] <= z <= hi[2] and abs(hi[1] - step["top"]) < 1e-6
+                       for lo, hi in soffits):
+                return [f"{key}: the underside of the gable step is open at ({x:.2f}, {z:.2f}), no soffit closes it"]
+    return []
 
 
 def ridge_faults(doc: dict) -> list[str]:
