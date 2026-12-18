@@ -119,3 +119,16 @@ Cold, the test machine busy (load average about 24, swap 1.5-3.4 GB), so times a
 - Mobile minimum: 744 pipelines in 149 s, longest frame 1.4 s; 0 drawn but not held.
 - Forward+ minimum: no warm-up line in its logs (the probe finished, Godot hung at exit and was killed); re-run.
 Next: name the 1 kind drawn but not held on Forward+ (godot.log of tour-fp-laptop), re-run minimum and all presets on a quiet machine.
+
+### 2026-12-18 the kind drawn but not held (laptop Performance session, takes over the Shaders track)
+
+Both Forward+ runs (laptop, full) name the same one: `res://src/shared/world/shaders/world_terrain_bake.gdshader#23#3#0`
+(the LAND_BAKE variant, PlaneMesh format, triangles, not instanced). It is not in data/render/warm_kinds.json: LandBake
+compiles its own variants (warm_step: a hidden PlaneMesh with the bake shader, StartLadder LAND_VARIANTS) and its five
+pass viewports (LandBind.pass_viewport, own world, transparent, no MSAA) draw the same material. ShaderWarmup only knows
+the shipped set, so the piece LandBake adds while pipelines rise is counted unheld. Open question for the fix: is it only
+a count gap (LandBake already holds it before entry; then ShaderWarmup must know the kinds other owners warm), or does
+the pass viewport's framebuffer (transparent, no MSAA) need its own pipeline that the hidden warm piece in the main
+viewport does not compile (then LandBake's warm piece belongs in a pass viewport)? The bake's own-time (7-17 s) says
+read the second first. Mobile shows 0: no rise coincided there, not proof.
+Next: the fix above on a branch; re-run Forward+ minimum and all presets on a quiet test machine; the laptop's Mobile run.
