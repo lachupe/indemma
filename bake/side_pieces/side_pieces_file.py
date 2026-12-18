@@ -27,10 +27,11 @@ class OldSidePieces(ValueError):
 
 def _raw(path: str) -> bytes:
     with open(path, "rb") as handle:
-        return _plain(handle.read())
+        return unpack(handle.read())
 
 
-def _plain(raw: bytes) -> bytes:
+def unpack(raw: bytes) -> bytes:
+    """The file's bytes as encode() made them, its compression undone."""
     if raw[:1] == b"Z":
         from compression import zstd
         return zstd.decompress(raw[1:])
@@ -40,14 +41,14 @@ def _plain(raw: bytes) -> bytes:
     return raw
 
 
-def _split(raw: bytes) -> tuple[dict, int]:
+def split(raw: bytes) -> tuple[dict, int]:
     size = struct.unpack_from("<I", raw, 4)[0]
     return json.loads(raw[8:8 + size]), 8 + size
 
 
 def read_header(path: str) -> dict:
     """The header alone."""
-    return _split(_raw(path))[0]
+    return split(_raw(path))[0]
 
 
 def read(path: str) -> tuple[dict, np.ndarray]:
@@ -57,8 +58,8 @@ def read(path: str) -> tuple[dict, np.ndarray]:
 
 def of_bytes(raw: bytes) -> tuple[dict, np.ndarray]:
     """read() of the file's bytes."""
-    raw = _plain(raw)
-    head, start = _split(raw)
+    raw = unpack(raw)
+    head, start = split(raw)
     if head.get("schema") != SCHEMA:
         raise OldSidePieces("side_pieces.bin of schema %r, not %d: baked before its record changed; rebake it" % (head.get("schema"), SCHEMA))
     return head, np.frombuffer(raw, RECORD, int(head.get("count", (len(raw) - start) // RECORD.itemsize)), start)

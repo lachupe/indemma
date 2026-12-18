@@ -135,7 +135,6 @@ func run() -> void:
 		root.add_child(view)
 		view.build_map_room(catalogue, overlay, id)
 		RoomMaterials.dress(view, catalogue, overlay)
-		RoomSides.raise_walls(view, catalogue, overlay, null)
 		MapProps.build(view, catalogue, overlay)
 		var faults: PackedStringArray = CheckPlaces.report(view, PropWallArt.wall_art(key))
 		var panel: Node = null
@@ -339,7 +338,6 @@ func check_readings(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictiona
 	root.add_child(view)
 	view.build_map_room(catalogue, overlay, id)
 	RoomMaterials.dress(view, catalogue, overlay)
-	RoomSides.raise_walls(view, catalogue, overlay, null)
 	MapProps.build(view, catalogue, overlay)
 	var sides: Dictionary = {}
 	var bench: String = ""
