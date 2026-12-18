@@ -1,0 +1,49 @@
+---
+id: "FIX.1247"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+---
+
+# FIX.1247 — Going up, the model of the room below tears through the upper room, and storeys disappear (115506 Guard Tower; 11593, MAPEDIT.1472)
+## Goal and scope
+
+Request: the user, 2026-12-17 evening, in play on the user's install: 115506 Guard Tower: "When going up, the model from below tears the upper room apart. This needs a general solution" (request 63b7e970ec0c8add78278086d7593d87, picture <keep>/finds/request-pictures/63b7e970ec0c8add78278086d7593d87.webp: the tower's lower model (dark structures) poking up through the upper room). Also covers the bug half of MAPEDIT.1472 (11593, the Greyflood house above the river): "Cant see myself below the house above. 1 its a bug with the disappearing storeys." The squeeze half ("2 actually make this house above smaller") stays on MAPEDIT.1472.
+Outcome: When the figure is on one storey, the other storeys of the same place are drawn so that neither hides the figure nor pokes through the storey it stands on: the storey below never rises through the floor above, the storey above is cut away or faded over the figure. The user asks for a general solution: one storey rule for every place with storeys, not a per-room fix.
+Depends on: ADR 0406 (an instance is never split: storey rendering inside it is the fix there); FIX.957 (open sides of model-building rooms on another floor); FIX.974 (the cave shell's storey-blind plane); MAPEDIT.1472.
+Constraints: ADR 0406; ADR 0212.
+
+Fact and owner: to look up (`tools/facts.py who storey`) when work starts; a row for the storey being shown if none.
+
+## Acceptance
+
+- 115506: going up, nothing of the lower storey's model shows inside the upper room.
+- 11593: the figure below the house above is seen.
+- A rule test: no piece of another storey intersects the shown storey's room volume, and the figure is never hidden by a storey above it.
+
+## Validation
+
+The rule test; pictures at 115506 and 11593 after the bake.
+
+## Decisions and evidence
+
+- Filed 2026-12-17 by the intake of the user's evening requests (<storage>/ticket-analysis-1216/intake-1217b.md). Duplicate check: task_index titles of the 247 open fixes and a body search of the rooms; the related tickets are under Depends on.
+
+## Covers
+
+| Request | Room | Words (verbatim) | Picture | What the picture shows |
+|---|---|---|---|---|
+| 63b7e970ec0c8add78278086d7593d87 (2026-12-17 21:55, the user's install) | 115506 Guard Tower | "When going up, the model from below tears the upper room apart. This needs a general solution" | <keep>/finds/request-pictures/63b7e970ec0c8add78278086d7593d87.webp | the tower's lower model (dark structures) poking up through the upper room |
+
+## Handoff / resume
+
+Updated: 2026-12-17 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: find the writer of the fact named above and confirm the cause on today's bake.
+Blockers / unverified: the pictures only; nothing measured yet.

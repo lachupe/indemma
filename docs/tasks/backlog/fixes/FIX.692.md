@@ -26,6 +26,8 @@ whose terrain is water; a basin of water inside a dry room is missing (the Cave 
 
 Census of dry rooms with a pool in their words; quick_gate; a laptop trial capture of 66 from 62 and 67.
 
+Named checks: a new test: test_pool_in_dry_room.py (to be written by the fix: a dry room whose words name a pool, basin or pond draws a still-water basin with a low rim).
+
 ## Decisions and evidence
 
 - The pool is FEAT.285's set piece "the pool lies east of the towers". The basin tool serves other dry rooms with a pool in them.
@@ -41,6 +43,10 @@ Next action: a census of dry rooms whose words hold a pool. Needs a hand pool ba
 Paused: 2026-11-29, the BM study waits for the user (not a current goal, docs/plan/goals.md).
 Blockers / unverified: none
 
+## Capture
+
+Capture rooms: 66, 62, 67
+Look from the south at the pool of Zaram Durinul.
 ## State 2026-12-17 (old-bugs batch 11)
 
 Since FIX.1062 (2026-12-10, tools/readings_ground.py stated_ground()) the reading's still water ("a wide clear pool") gives 66 a ground

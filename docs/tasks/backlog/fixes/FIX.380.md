@@ -41,6 +41,8 @@ a new contract test. Not: found.json, layout_hand.json.
 
 New contract test; `tools/quick_gate.sh --auto` (layout smokes); on the Arch queue, the arrows/ways-in count before and after.
 
+Named checks: tests/test_auto_display.py and auto_display_smoke assert that an auto vertical space below full fit is never a miniature.
+
 ## Decisions and evidence
 
 Coordinator brief 2026-11-07 (from the user's surprise at down exits into miniatures). Memories: small places

@@ -121,8 +121,13 @@ class WallFit(unittest.TestCase):
                          (14, 16, "wall_half")])
 
     def test_two_windows(self):
-        self.assert_run(fit_run("s", 16, [aperture("window", 6, 4, "a"), aperture("window", 10, 4, "b")]),
-                        [(0, 4, "wall"), (4, 8, "window"), (8, 12, "window"), (12, 16, "wall")])
+        self.assert_run(fit_run("s", 16, [aperture("window", 4, 4, "a"), aperture("window", 12, 4, "b")]),
+                        [(0, 2, "wall_half"), (2, 6, "window"), (6, 10, "wall"), (10, 14, "window"), (14, 16, "wall_half")])
+
+    def test_touching_surrounds_are_refused(self):
+        result = fit_run("s", 16, [aperture("window", 6, 4, "a"), aperture("window", 10, 4, "b")])
+        self.assertEqual([d.code for d in result.diagnostics], ["surrounds_too_close"])
+        self.assertEqual(result.segments, ())
 
     def test_every_door_offset_covers_exactly_once(self):
         centre = Fraction(33, 10)
@@ -351,7 +356,7 @@ class SharedSides(unittest.TestCase):
         doc = plan.build(FIXTURES["rooms-partition"])
         part = next(r for r in doc["runs"] if r["kind"] == "partition")
         self.assertEqual(part["ends"], ["tee", "tee"])
-        self.assertEqual(part["margins"], [float(P.CORNER)] * 2)
+        self.assertEqual(part["margins"], [float(P.MEASURES[doc["inputs"]["family"]].corner)] * 2)
         self.assertEqual(checks.vertex_faults(doc), [])
 
     def test_open_passage_has_no_wall_and_a_clear_volume(self):
@@ -421,9 +426,13 @@ class SharedSides(unittest.TestCase):
                                  pivot=(length / 2, P.q(0)))
                 doc = plan.build(f)
                 self.assertEqual(doc["diagnostics"], [], f"{length} {centre}")
-                rows = {p["key"].rsplit("/", 1)[1]: p for p in doc["placements"] if p["part"] == "door"}
-                self.assertAlmostEqual(rows["jamb-left"]["size"][0], 1.0, msg=f"{length} {centre}")
-                self.assertAlmostEqual(rows["jamb-right"]["size"][0], 1.0, msg=f"{length} {centre}")
+                stem = next(p["key"].rsplit("/", 1)[0] for p in doc["placements"] if p["part"] == "door")
+                rows = {p["key"].rsplit("/", 1)[1]: p for p in doc["placements"] if p["key"].rsplit("/", 1)[0] == stem}
+                trim = float(P.MEASURES[P.DEFAULT_FAMILY].trim)
+                for side in ("left", "right"):
+                    self.assertAlmostEqual(rows[f"jamb-{side}"]["size"][0], trim, msg=f"{length} {centre}")
+                    self.assertAlmostEqual(rows[f"jamb-{side}"]["size"][0] + rows[f"field-{side}"]["size"][0], 1.0,
+                                           msg=f"{length} {centre}")
                 self.assertAlmostEqual(rows["clear"]["size"][0], 2.0)
                 for s in fit_run("s", length, [aperture("door", centre, 4, "w")], (True, True)).segments:
                     if s.part == "plain_end":

@@ -16,11 +16,8 @@ extends RefCounted
 static func pixels_tall(camera: Camera3D, point: Vector3, height: float) -> float:
 	if camera == null or camera.is_position_behind(point):
 		return 0.0
-	var screen: float = float(camera.get_viewport().get_visible_rect().size.y)
-	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
-		return height * screen / maxf(camera.size, 0.0001)
-	var depth: float = -(camera.global_transform.affine_inverse() * point).z
-	return height * screen / maxf(2.0 * tan(deg_to_rad(camera.fov) * 0.5) * depth, 0.0001)
+	var world: float = LabelKinds.world_per_pixel(camera, point)
+	return height / world if world > 0.0 else 0.0
 
 ## The factor a CRITICAL thing standing at `point` is drawn at now (1 where the held sizes do not apply).
 static func factor(camera: Camera3D, point: Vector3) -> float:

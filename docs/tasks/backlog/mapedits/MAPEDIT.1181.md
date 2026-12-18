@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1181"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,6 @@ request_id: "b9991b39027d3bdda504a9cbeaf2c45f"
 requested_at: "2026-11-25T22:30:09Z"
 landed: "40b442b0fe87 2026-12-11"
 asked_user: "2026-12-16 40b442b0fe87 903d5d38f68bb933 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1181 — the stone is too small to cover the whole hole leading down

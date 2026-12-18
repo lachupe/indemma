@@ -26,6 +26,8 @@ Fact and owner: see Decisions and evidence (cleanup of an existing fact; no new 
 
 The named tests of the change plus tools/quick_gate.sh; bake-touching changes go through the coordinator's package (workers do not bake).
 
+Named checks: tests/test_found_layer_sum.py asserts that found.json no longer carries `aloft` in its facts or its data sum.
+
 ## Decisions and evidence
 
 - Writer: bake/steps/found_tool.gd:296 `"aloft": aloft_rooms()` (defined :599); listed in bake/layout/found_layer.gd:9 and bake/layout_py/found_review.py:33 `FACTS`; found_tool.gd:56 notes the diff has no entry type for it, so it is never reviewed; log line :377-380.
