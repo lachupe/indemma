@@ -133,14 +133,16 @@ viewport does not compile (then LandBake's warm piece belongs in a pass viewport
 read the second first. Mobile shows 0: no rise coincided there, not proof.
 Next: the fix above on a branch; re-run Forward+ minimum and all presets on a quiet test machine; the laptop's Mobile run.
 
-### 2026-12-18 laptop: a 49 s draw stall in play (PERF.153 run, Mobile, Intel ARL iGPU)
+### 2026-12-18 laptop: a 49 s draw stall during the start's loading (PERF.153 run, Mobile, Intel ARL iGPU)
 
 The user: "It feels like one shader compilation stalls the whole UI for quite some time ... On my machine the stall was
 like 15 seconds i think". frames.1.jsonl (user log), frame 157 at 13:35:40 UTC: frame 49,151 ms, draw 49,025 ms, work
 127 ms, gpu 3.7 ms, main thread blocked 48,851 ms in futex_do_wait (waiting on another thread, not the GPU or disk),
-mode filling, about 3 s after the first step (frame 153, step.land 809 ms); frame 155 had a 1.2 s draw wait before it.
+mode filling, in the start's own loading: the user had not entered or clicked anything ("Shader loaded before I entered
+the map or clicked on anything, in the normal loading"); frame 153 (step.land 809 ms) is the start's land, frame 155 a 1.2 s draw wait.
 render.shader_warmup still worked at frame 127, before the step. Reading: the draw waited on pipeline compiles that the
 warm-up had not finished (or a kind it does not hold), queued behind other compile work. Run: perf/main-thread-pcores-1218
 @ 4fd80bbcb1 (main thread pinned to P cores 0-3, workers all cores); <storage>/perf/pcores-1218/run5-stdout.log.
 Next: name the kinds compiled in that frame (CompileWait / drawn-but-not-held lines), check whether entry came before
-the warm-up's hold finished (ADR 0419), and repeat once with INDEMMA_MAIN_CORE=0 to rule the pin out.
+the warm-up's hold finished (ADR 0419), and repeat once with INDEMMA_MAIN_CORE=0 to rule the pin out. Goal: no draw ever waits on a compile on the main
+thread (macOS shows the beachball after about 2 s without events).
