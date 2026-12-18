@@ -165,14 +165,34 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	check(fill.store == store, "the fill reads the store the catalogue holds")
 	var lazy := RoomFill.new()
 	lazy.store = store
-	OS.set_environment(GraphicsSettings.PREPARE_WORLD_ENV, "0")
+	switch_env(PerformanceSwitches.PREPARE_WORLD, "0")
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "0")
 	lazy.start(catalogue, overlay, str(chosen.keys()[0]))
 	lazy.fill_now()
-	check(lazy.ready() and lazy.floors_made == 0 and lazy.dressings_made == 0, "switched off, the fill reads the tiles and prepares nothing ahead")
-	OS.set_environment(GraphicsSettings.PREPARE_WORLD_ENV, "1")
+	check(lazy.ready() and lazy.floors_made == 0 and lazy.dressings_made == 0 and lazy.closures_made == 0, "switched off, the fill reads the tiles and prepares nothing ahead")
+	var walls_only := RoomFill.new()
+	walls_only.store = store
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
+	walls_only.start(catalogue, overlay, str(chosen.keys()[0]))
+	walls_only.fill_now()
+	check(walls_only.closures_made > 0 and walls_only.floors_made == 0, "the walls' facts are prepared by their own switch")
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "0")
+	switch_env(PerformanceSwitches.PREPARE_WORLD, "1")
+	var floors_only := RoomFill.new()
+	floors_only.store = store
+	floors_only.start(catalogue, overlay, str(chosen.keys()[0]))
+	floors_only.fill_now()
+	check(floors_only.floors_made > 0 and floors_only.closures_made == 0, "the whole world prepared leaves the walls' facts to the room's build")
+	var id_built: String = str(chosen.keys()[0])
+	var produced: int = floors_only.closures_produced
+	floors_only.shell_facts(catalogue, overlay, id_built, null)
+	floors_only.shell_facts(catalogue, overlay, id_built, null)
+	check_eq(floors_only.closures_produced, produced + 2, "with the walls' facts off, the room's build makes them each time")
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
 	fill.start(catalogue, overlay, str(chosen.keys()[0]))
 	fill.fill_now()
-	OS.set_environment(GraphicsSettings.PREPARE_WORLD_ENV, "")
+	switch_env(PerformanceSwitches.PREPARE_WORLD, "")
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "")
 	check(fill.ready(), "the fill reads every tile and makes every floor")
 	check(fill.tile_count() > 0, "the store holds tiles")
 	for at: int in fill.tile_count():
@@ -192,6 +212,9 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
 	check(RoomFill.of(catalogue) != fill, "a new store gets a new fill")
 	catalogue.set_meta(RoomTiles.META, store)
+
+func switch_env(key: String, word: String) -> void:
+	OS.set_environment(str(PerformanceSwitches.row(key)["env"]), word)
 
 func flat_facts(facts: ShellFacts) -> String:
 	return var_to_str([facts.sides, facts.floor, facts.own, facts.known, facts.whole, facts.indoor, facts.sky, facts.wall_kit, facts.walls_roofed])

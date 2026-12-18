@@ -575,7 +575,7 @@ func check_menu() -> void:
 	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "dim", "scale", "dynamic_scale",
 		"textures", "characters", "full_textures", "warm", "atmosphere", "land_light", "shadows", "cascades", "tree_shadows",
 		"ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill",
-		"props", "trees", "clouds", "water", "features", "prepare", "barrier", "land", "land_mesh", "fine", "atlas"],
+		"props", "trees", "clouds", "water", "features", "barrier", "land", "land_mesh", "fine", "atlas"],
 		"its rows: %s" % str(dialog.pickers.keys()))
 	dialog.path = PATH
 	dialog.running.clear()
@@ -682,11 +682,21 @@ func check_menu() -> void:
 	check(GraphicsSettings.land_features_in(PATH), "land features On is stored")
 	dialog.picked("features", (dialog.values["features"] as Array).find(false))
 	check(not GraphicsSettings.land_features_in(PATH), "land features Off is stored")
-	check(not GraphicsSettings.PREPARE_WORLD_DEFAULT and not GraphicsSettings.prepare_world_in(PATH + ".none"), "the whole world is prepared on demand where nothing was chosen")
-	dialog.picked("prepare", (dialog.values["prepare"] as Array).find(true))
-	check(GraphicsSettings.prepare_world_in(PATH), "preparing the whole world at start On is stored")
-	dialog.picked("prepare", (dialog.values["prepare"] as Array).find(false))
-	check(not GraphicsSettings.prepare_world_in(PATH), "preparing the whole world at start Off is stored")
+	for row: Dictionary in PerformanceSwitches.SWITCHES:
+		var key: String = row["key"]
+		check(not str(row["name"]).is_empty() and not str(row["words"]).is_empty() and row["default"] is bool,
+			"performance switch %s carries its name, words and default" % key)
+		check(PerformanceSwitches.stored(key, PATH + ".none") == row["default"], "performance switch %s is its default where nothing was chosen" % key)
+		check(PerformanceSwitches.write(key, true, PATH) and PerformanceSwitches.stored(key, PATH), "performance switch %s On is stored" % key)
+		check(PerformanceSwitches.write(key, false, PATH) and not PerformanceSwitches.stored(key, PATH), "performance switch %s Off is stored" % key)
+		check(RendererChoice._open(PATH).has_section_key(PerformanceSwitches.SECTION, key), "performance switch %s lives in the performance section" % key)
+		OS.set_environment(str(row["env"]), "1")
+		check(PerformanceSwitches.live(key), "performance switch %s is turned on by its environment word" % key)
+		OS.set_environment(str(row["env"]), "0")
+		check(not PerformanceSwitches.live(key), "performance switch %s is turned off by its environment word" % key)
+		OS.set_environment(str(row["env"]), "")
+	check(not PerformanceSwitches.write("no_such_switch", true, PATH), "only listed performance switches are written")
+	check(PerformanceSwitches.default_of(PerformanceSwitches.PREPARE_WALL_FACTS) == false, "the walls' facts are made when a room is built unless chosen")
 	check(GraphicsSettings.land_detail_in(PATH + ".none") == GraphicsSettings.LAND_DETAIL_DEFAULT
 		and GraphicsSettings.LAND_DETAIL_DEFAULT == "medium", "land detail is Medium where nothing was chosen")
 	check(dialog.selected("land") == GraphicsSettings.land_detail_in(PATH), "the land detail row shows what is stored")

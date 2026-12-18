@@ -8,6 +8,7 @@ const MAKING: int = 2
 const READY: int = 3
 const MISSING: int = 4
 const MAKE_USEC: int = 6000
+const START_USEC: int = 90000
 const CLOSE_LEAST: int = 8
 const CLOSE_MOST: int = 512
 const TAGS: Array[int] = [TileStore.GEOMETRY]
@@ -40,6 +41,7 @@ var _shell_meshes: Dictionary[String, Array] = {}
 var _shell_task: int = -1
 var _to_shell: Array[int] = []
 var prepare: bool = false
+var prepare_walls: bool = false
 var _dressed_of: Array[PackedInt32Array] = []
 var _dressings: Dictionary[int, ReadyDressing] = {}
 var _dressing_key: Array = []
@@ -102,7 +104,8 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	started_ms = Time.get_ticks_msec()
 	_catalogue = weakref(catalogue)
 	_overlay = overlay
-	prepare = GraphicsSettings.live_prepare_world()
+	prepare = PerformanceSwitches.live(PerformanceSwitches.PREPARE_WORLD)
+	prepare_walls = PerformanceSwitches.live(PerformanceSwitches.PREPARE_WALL_FACTS)
 	_dressing_key = dressing_key(catalogue)
 	_fill_key = _dressing_key
 	_key_stored = dressing_stored(catalogue)
@@ -131,6 +134,7 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	_task = FanOut.start(_read_at, count, "RoomFill.read")
 	if prepare:
 		start_shells(TileStore.of(catalogue))
+	if prepare_walls:
 		settle_knowledge(catalogue)
 		for id: String in catalogue.rooms:
 			_to_close.append(id)
@@ -261,7 +265,7 @@ func close_some(catalogue: MapCatalogue, until: int) -> void:
 
 func shell_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String, buildings: BuildingIndex) -> ShellFacts:
 	var listed: Array[bool] = ShellFacts.listed_of(id)
-	if listed.has(true) or not prepare or buildings != held_buildings():
+	if listed.has(true) or not prepare_walls or buildings != held_buildings():
 		closures_produced += 1
 		return ShellFacts.of(catalogue, overlay, id, buildings, listed)
 	settle_knowledge(catalogue)

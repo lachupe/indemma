@@ -684,7 +684,7 @@
   },
   {
    "id": "room_chunks.ready",
-   "sees": "the RAM level of the bake's room tiles: every tile of room_tiles.bin read once on worker threads at Loading (nearest the login room first) and kept for the session, the room records with the placements as bytes; each baked room's floor mesh and laid dressing buffers (ReadyDressing, per room and tree kit and dial) made once and kept, all at Loading when the setting prepare_world is on, else when the room first asks; the rows' use still asks the player's knowledge (RoomTiles.usable_row)",
+   "sees": "the RAM level of the bake's room tiles: every tile of room_tiles.bin read once on worker threads at Loading (nearest the login room first) and kept for the session, the room records with the placements as bytes; each baked room's floor mesh and laid dressing buffers (ReadyDressing, per room and tree kit and dial) made once and kept, all at Loading when the performance switch prepare_world is on (the fill then takes most of each frame until the start settles, a small slice after), else when the room first asks; the rows' use still asks the player's knowledge (RoomTiles.usable_row)",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/room_fill.gd:RoomFill",
    "record": "data/world/room_tiles.bin",
@@ -694,7 +694,8 @@
     "src/runtime/rooms/dressing_job.gd",
     "src/runtime/rooms/terrain_dressing.gd",
     "src/runtime/world/map_window.gd",
-    "src/runtime/app/startup_watch.gd"
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/render/performance_switches.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -707,7 +708,7 @@
   },
   {
    "id": "room_shell.facts",
-   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when prepare_world is on (RoomFill.close_some, the main thread waiting so the knowledge stands still), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again",
+   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, the main thread waiting so the knowledge stands still), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/shell_facts.gd:ShellFacts",
    "record": "",
@@ -725,6 +726,37 @@
     "tests/unclaimed_strips_smoke.gd"
    ],
    "drawn_check": "tests/room_tiles_smoke.gd fill_prepares_shell_facts (switched on, the fill prepares the facts, the build takes them, they equal the ones made on demand, a secret found or new knowledge makes them anew)",
+   "ticket": "FEAT.664",
+   "state": "open"
+  },
+  {
+   "id": "performance.switches",
+   "sees": "which parts of the world are prepared at start rather than when a room is built: one [performance] section of the renderer file, one key per switch (prepare_world: every room's floors, dressing and cave shells; prepare_wall_facts: every drawn room's walls' facts), each with its name, words and default in one table so a settings tab can list them; an environment word or a user argument (--prepare-world=on) overrides the file for one run",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/performance_switches.gd:PerformanceSwitches",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_fill.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bPREPARE_WORLD_ENV\\b|\\bprepare_world_in\\b|\\blive_prepare_world\\b",
+     "paths": [
+      "src/*",
+      "tools/*",
+      "tests/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.664"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/room_tiles_smoke.gd"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd fill_keeps_every_tile (each switch prepares its own parts and nothing else; the prepared floors and walls' facts equal what the room's build makes) and same_ground (the floor drawn from the fill stands, shows and spans like the produced one)",
    "ticket": "FEAT.664",
    "state": "open"
   },

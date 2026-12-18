@@ -1,0 +1,55 @@
+class_name PerformanceSwitches
+extends RefCounted
+
+const CFG: String = RendererChoice.CFG
+const SECTION: String = "performance"
+const PREPARE_WORLD: String = "prepare_world"
+const PREPARE_WALL_FACTS: String = "prepare_wall_facts"
+const SWITCHES: Array[Dictionary] = [
+	{"key": PREPARE_WORLD, "name": "Prepare the whole world at start", "default": false, "env": "INDEMMA_PREPARE_WORLD",
+		"words": "Makes every room's floors, dressing and cave shells once while the loading screen stands, and keeps them"
+			+ " in memory (about 1.1 GB); the loading screen waits for it. Takes effect at the next start."},
+	{"key": PREPARE_WALL_FACTS, "name": "Prepare the walls' facts at start", "default": false, "env": "INDEMMA_PREPARE_WALL_FACTS",
+		"words": "Works out what every room's walls are made of while the loading screen stands, and keeps it (about 485 MB,"
+			+ " 13-22 s more loading); saves about 0.4 ms a room when it is built. Takes effect at the next start."},
+]
+
+static func row(key: String) -> Dictionary:
+	for each: Dictionary in SWITCHES:
+		if each["key"] == key:
+			return each
+	return {}
+
+static func default_of(key: String) -> bool:
+	return bool(row(key).get("default", false))
+
+static func stored(key: String, path: String = CFG) -> bool:
+	var value: Variant = RendererChoice._open(path).get_value(SECTION, key, default_of(key))
+	return value if value is bool else default_of(key)
+
+static func asked(key: String) -> String:
+	var argument: String = "--%s=" % key.replace("_", "-")
+	for each: String in OS.get_cmdline_user_args():
+		if each.begins_with(argument):
+			return each.trim_prefix(argument)
+	return OS.get_environment(str(row(key).get("env", "")))
+
+static func live(key: String) -> bool:
+	var word: String = asked(key)
+	if word in ["1", "on"]:
+		return true
+	if word in ["0", "off"]:
+		return false
+	var value: Variant = ProjectSettings.get_setting("%s/%s" % [SECTION, key], default_of(key))
+	return value if value is bool else default_of(key)
+
+static func write(key: String, on: bool, path: String = CFG) -> bool:
+	if row(key).is_empty():
+		return false
+	var file: ConfigFile = RendererChoice._open(path)
+	file.set_value(SECTION, key, on)
+	if file.save(path) != OK:
+		return false
+	if path == CFG:
+		ProjectSettings.set_setting("%s/%s" % [SECTION, key], on)
+	return stored(key, path) == on

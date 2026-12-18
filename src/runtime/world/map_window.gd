@@ -449,20 +449,25 @@ var budget := FrameBudget.new()
 var _ceiling_cost: int = 500
 var _lid_cost: int = 500
 var _filling: bool = false
+var starting: bool = false
 var _refreshed_frame: int = -1
 var spread_distant: bool = false
 var layout_pending: bool = false
 
 func _process(delta: float) -> void:
 	budget.open(WINDOW)
-	follow_fill()
+	var began: int = Time.get_ticks_usec()
+	if not starting:
+		follow_fill(began + RoomFill.MAKE_USEC)
 	stream(delta)
 	edges.sync()
+	if starting:
+		follow_fill(maxi(began + RoomFill.START_USEC, Time.get_ticks_usec() + RoomFill.MAKE_USEC))
 	budget.close()
 
 const FILL_ROOMS: StringName = &"fill.room_tiles"
 
-func follow_fill() -> void:
+func follow_fill(until: int) -> void:
 	if catalogue == null or layout_pending:
 		return
 	var tiles: RoomFill = RoomFill.of(catalogue)
@@ -470,7 +475,7 @@ func follow_fill() -> void:
 		return
 	FrameBudget.begin(FILL_ROOMS)
 	tiles.start(catalogue, overlay, current, buildings)
-	tiles.step(Time.get_ticks_usec() + RoomFill.MAKE_USEC)
+	tiles.step(until)
 	FrameBudget.end(FILL_ROOMS)
 
 func nearest_first() -> void:

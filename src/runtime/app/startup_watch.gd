@@ -293,6 +293,7 @@ func watch_startup() -> void:
 	startup.view_held = ports.map.loading() and warmup.holding_load()
 	if ports.map.window() != null:
 		ports.map.window().hold_reach(warmup.holding_view())
+		ports.map.window().starting = startup.is_active()
 	if warmup.holding_view():
 		warmup.view_built(ports.map.window() != null and ports.map.window().drawn_whole())
 	if startup.is_active():
