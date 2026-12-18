@@ -492,3 +492,12 @@ Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.793"
 
 - FIX.663: Miniature wall remainders after batch D4b: Rushey 3176 kit wall across a portal way, Grey Havens 1616, secret-
 - FIX.666: Small-room courses laid along a multi-cell run, far past their own side (side_small.lay; Fornost A077, MAPEDIT
+
+## Validation
+
+Named checks: a new test: test_one_course_per_stretch.py (to be written by the fix: no closed stretch carries two courses, and a whole-wall kit is laid once).
+
+## Capture
+
+Capture rooms: 15929, 18106, 2463
+Look from the west at the old barn's west wall, then from the east at the inn.

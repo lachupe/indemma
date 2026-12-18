@@ -8685,7 +8685,7 @@
   },
   {
    "id": "sound.stinger",
-   "sees": "which occasional single sounds the ambience bed brings and when one sounds: the rows of the room's bed, or of the first bed along its catalogue fallbacks that has rows or a file (a shore plays the hills' file and keeps its own gulls; a mine with no rows has the cave's; BedStingers.owner), those for the time of day (any, by day, at night by the daylight), each heard about every every_s seconds and never within its gap_s of the last, at a random bearing between its near and far metres from the listener, held there as the listener turns, for its span_s of a looped file faded in and out or the whole one-shot, at its gain_db over the sound's own; none starts once its bed is no longer the one that plays (while it fades out), none while ambience or all sound is off; played as calls of the room sounds' voices (two at once) on the Ambience bus; silent in an agent's or a test's game run",
+   "sees": "which occasional single sounds the ambience bed brings and when one sounds: the rows of the room's bed, or of the first bed along its catalogue fallbacks that has rows or a file (a shore plays the hills' file and keeps its own gulls; a mine with no rows has the cave's; BedStingers.owner), those for the time of day (any, by day, at night by the daylight), the weather (any, dry: not under rain, storm or snow, wet) and the season (WorldClock.season; a row without seasons or an unknown season keeps it), less those the player switched off (Settings > Sound > Occasional sounds, the layer and each sound; #audio mute occasional or a sound id), each heard about every every_s seconds and never within its gap_s of the last, at a random bearing between its near and far metres from the listener, held there as the listener turns, for its span_s of a looped file faded in and out or the whole one-shot, at its gain_db over the sound's own; none starts once its bed is no longer the one that plays (while it fades out), none while ambience or all sound is off; played as calls of the room sounds' voices (two at once) on the Ambience bus; silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/bed_stingers.gd:of",
    "record": "data/audio/sound_catalogue.json bed.* stingers (sound, every_s, gap_s, near, far, span_s, when, gain_db); assets/sounds/points (store pack sounds)",
@@ -8832,7 +8832,7 @@
   },
   {
    "id": "sound.skill",
-   "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
+   "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>: hiding a rustle of leaves, tracking a scuff of the ground, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
    "stage": "game runtime",
    "owner": "src/runtime/audio/skill_sounds.gd:skill_shot",
    "record": "data/audio/sound_catalogue.json skill.* (on); assets/sounds/skill (store pack sounds)",
@@ -8881,7 +8881,7 @@
   },
   {
    "id": "sound.place_bed",
-   "sees": "which place bed a room plays over its land bed: the sound of what the place is (street, inn, shop, smithy, kitchen, camp fire, temple, prison or slave pen, den, hive), read from the room readings into data/audio/room_sounds.json.gz `places` (tools/readings_sound.py place_of: the place kind and the words of the room's name; a place the words call abandoned or ruined has none); the room's own place whole, otherwise the nearest place one audible exit away at up to three tenths, tapering from one grid cell to two; on the Ambience bus, faded like the beds, quieter by night by the sound's night_db; a room whose words state the same sound as a point (a forge heard in a smithy, a tavern in an inn) keeps the point and has no place bed, so it is heard once",
+   "sees": "which place bed a room plays over its land bed: the sound of what the place is (street, inn, shop, smithy, kitchen, camp fire, temple, prison or slave pen, den, hive), read from the room readings into data/audio/room_sounds.json.gz `places` (tools/readings_sound.py place_of: the place kind and the words of the room's name, else in a room indoors its MUME flags in the map seed (RENT an inn, the shop flags a shop, STABLE and PET_SHOP a stable, the guild flags a guild) and anywhere FERRY a quay; a place the words call abandoned or ruined has none; a wanted place with no recording yet (stable, barracks, guild, quay, graveyard) is silent); the room's own place whole, otherwise the nearest place one audible exit away at up to three tenths, tapering from one grid cell to two; on the Ambience bus, faded like the beds, quieter by night by the sound's night_db; a room whose words state the same sound as a point (a forge heard in a smithy, a tavern in an inn) keeps the point and has no place bed, so it is heard once",
    "stage": "game runtime",
    "owner": "src/runtime/audio/place_bed.gd:heard",
    "record": "data/audio/room_sounds.json.gz",
@@ -8909,7 +8909,7 @@
   },
   {
    "id": "sound.mob_voice",
-   "sees": "which voice a mob cries with on its swing, when a blow lands on it and when it dies: its race in the mob database (data/mobs/mobs.json) looked up in data/audio/mob_cries.json, a kind or a kind and a voice; the event mob.<moment>.<voice> finds its catalogue row by the longest prefix, so a voice without a cry takes its kind's; a race the table lacks, a name the database lacks and the player's own character are silent; a mob rests between cries (attack 4 s, hurt 1.5 s, death never); played at the mob by FightSounds (sound.world_source)",
+   "sees": "which voice a mob cries with on its swing, when a blow lands on it and when it dies: its race in the mob database (data/mobs/mobs.json) looked up in data/audio/mob_cries.json, a kind or a kind and a voice; the event mob.<moment>.<voice> finds its catalogue row by the longest prefix, so a voice without a cry takes its kind's; a race the table lacks, a name the database lacks and the player's own character are silent; a mob rests between cries (attack 4 s, hurt 1.5 s, death never), except that a blow at the hard-blow threshold always cries as mob.hurt.<voice>.heavy (the hurt cry louder and lower where the voice has no heavy take); played at the mob by FightSounds (sound.world_source)",
    "stage": "game runtime",
    "owner": "src/runtime/audio/mob_voices.gd:voice_of",
    "record": "data/audio/mob_cries.json",
@@ -12638,6 +12638,46 @@
    "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py ceiling_faults() and column_faults() check the vault pieces and the columns under them",
    "ticket": "FEAT.633 slice 16",
    "state": "open"
+  },
+  {
+   "id": "agent.types",
+   "sees": "the worker types (fixer, reviewer, reader, map-editor) and their limits: description, tools, compaction window, model tier and card, the same for every agent harness (Claude Code, Codex, Antigravity)",
+   "stage": "machine tools",
+   "owner": "tools/agent_types.py:load",
+   "record": "docs/agents/types/TYPE.md",
+   "readers": [
+    "tools/agent_types.py:outputs",
+    "tools/context_pack.py:types",
+    "tools/status_providers.py:typed_command"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_agent_types.py"
+   ],
+   "drawn_check": "tests/test_agent_types.py test_every_harness_file_is_the_generators_output (each harness's file is the generator's output from the source)",
+   "ticket": "FEAT.656",
+   "state": "settled"
+  },
+  {
+   "id": "worker.environment",
+   "sees": "a worker the board or the typed launcher starts: its own session identity (the launching session's removed), its provider's account settings, and the INDEMMA_WAKE=adapter mark that keeps the hooks from asking it for a board waiter",
+   "stage": "machine tools",
+   "owner": "tools/status_providers.py:worker_environment",
+   "record": "the started process's environment",
+   "readers": [
+    "tools/status_providers.py:start",
+    "tools/status_worker_run.py:run",
+    "tools/status_wake.py:controller_wakes"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_agent_types.py"
+   ],
+   "drawn_check": "tests/test_agent_types.py test_a_started_worker_is_its_own_session_that_the_controller_wakes (a launched worker carries its own session and the wake mark the hooks read)",
+   "ticket": "FEAT.656",
+   "state": "settled"
   },
   {
    "id": "lab.joint_size",

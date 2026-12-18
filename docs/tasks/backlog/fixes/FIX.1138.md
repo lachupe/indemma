@@ -26,6 +26,8 @@ Fact and owner: see Decisions and evidence (cleanup of an existing fact; no new 
 
 The named tests of the change plus tools/quick_gate.sh; bake-touching changes go through the coordinator's package (workers do not bake).
 
+Named checks: a new test: test_ground_foot_no_empty_watch.py (to be written by the fix: no ground foot record carries a watch list that nothing reads, and no record key is written that nothing reads).
+
 ## Decisions and evidence
 
 - bake/layout_py/ground_model.py:60-64 `feet()` writes `"watch": PackedStringArray()` into every foot (space) record, so the list is always empty on the Python path.

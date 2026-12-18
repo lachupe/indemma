@@ -62,6 +62,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.644](docs/tasks/backlog/features/FEAT.644.md) Workers page shows the running workers: ticket, live progress, session to open and its transcript (open, P1)
 - [FEAT.645](docs/tasks/backlog/features/FEAT.645.md) Status board in its own repository, deployed in minutes (open, P1)
 - [FEAT.646](docs/tasks/backlog/features/FEAT.646.md) Issues reach the user only when the coordinator raises them (open, P1)
+- [FEAT.656](docs/tasks/backlog/features/FEAT.656.md) Worker types for every agent: one neutral definition, written for Claude, Codex and Antigravity; wo… (open, P1)
 - [FEAT.661](docs/tasks/backlog/features/FEAT.661.md) Replace the broken player bodies with new Tripo bodies: no stretched short arms, finger bones in ev… (open, P1)
 - [FEAT.662](docs/tasks/backlog/features/FEAT.662.md) Replace the bad mob and smob models and add the missing ones with new Tripo bodies (open, P1)
 - [FEAT.663](docs/tasks/backlog/features/FEAT.663.md) Three worker sizes (120k, 250k, 400k): the ticket estimates its size, the dispatcher and context pa… (open, P1)
@@ -73,8 +74,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 - [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
 - [FIX.798](docs/tasks/backlog/fixes/FIX.798.md) Land and growth follow the room's words: every read land word is an ask the bake meets or lists (ro… (open, P1)
-- [FIX.903](docs/tasks/backlog/fixes/FIX.903.md) Tree ways drawn as miniatures: a trunk with its door (the user: "Trunk with its door") (open, P1)
 
-Showing 66 of 255. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 256. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3550 records; blocked=2; done=2190; needs-review=3; needs-verification=87; open=996; parked=19; superseded=253.
+Accounting: 3552 records; blocked=2; done=2192; needs-review=3; needs-verification=89; open=994; parked=19; superseded=253.
