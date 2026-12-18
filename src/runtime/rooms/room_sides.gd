@@ -90,9 +90,9 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, side: int
 static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, shell: Node3D, surface: Node3D, across: Dictionary,
 		nobody: bool) -> void:
 	var plane: Vector3 = view.normals[side] * Grid.SIZE / 2
-	var clock: int = BuildClock.now()
+	FrameBudget.begin(&"side.shaft", view.id)
 	ShaftLiner.build(view, surface, side)
-	clock = BuildClock.lap(&"side.shaft", clock)
+	FrameBudget.end(&"side.shaft")
 	var step: Dictionary = view.side_steps[side] if side < view.side_steps.size() else {}
 	var face: bool = bool(step.get("face", false)) and not bool(step.get("plinth", false))
 	var lift: float = float(step.get("rise", 0.0)) * 0.5 if not step.is_empty() and not face else 0.0
@@ -104,8 +104,9 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 	var kind: String = view.boundary_styles[side]
 	var baked: bool = view.room_build != null and view.room_build.drawn_by_bake(view.id, side)
 	if not baked and SeaCliffs.applies(view, side, door):
+		FrameBudget.begin(&"side.seacliff", view.id)
 		SeaCliffs.build(view, surface, side)
-	clock = BuildClock.lap(&"side.seacliff", clock)
+		FrameBudget.end(&"side.seacliff")
 	if not baked and view.room_build != null and SidePieces.drawer_of(view.room_build.catalogue, view.id, side) == "way_in": return
 	if not baked and view.room_build != null and SidePieces.missing(view.room_build.catalogue, view.room_build.overlay, view.id, side): push_error("Bake miss: room %s side %s is a way the bake has no record for; nothing is drawn there; a bake error, the ratchet smoke holds 0, nothing guessed." % [view.id, Grid.SIDES[side]]); return
 	var stood_down: bool = baked
@@ -116,7 +117,7 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 		step = step.duplicate()
 		step["climb"] = false
 		step["ledge"] = false
-	clock = BuildClock.lap(&"side.choose", clock)
+	FrameBudget.begin(&"side.face", view.id)
 	if face:
 		var rise: float = float(step["rise"])
 		var tree: bool = str(step.get("kind", "")) == "tree"
@@ -143,18 +144,25 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 			RoomFaces.build_face(view, surface, side, plane, in_wall)
 		elif kind != "none" or not opening or str(step.get("kind", "")) != "tree":
 			RoomFaces.build_face(view, surface, side, plane, step)
-	clock = BuildClock.lap(&"side.face", clock)
+	FrameBudget.end(&"side.face")
+	FrameBudget.begin(&"side.lips", view.id)
 	RoomCliffs.build_corner_lips(view, side)
-	clock = BuildClock.lap(&"side.corner_lips", clock)
+	FrameBudget.end(&"side.lips")
+	FrameBudget.begin(&"side.face", view.id)
 	if bool(step.get("lip", false)) and not view.aloft and not view.bridge:
 		RoomFaces.build_face(view, surface, side, plane, step)
-	clock = BuildClock.lap(&"side.face", clock)
+	FrameBudget.end(&"side.face")
 	if opening and not door and side < view.climb_sides.size() and view.climb_sides[side] and not view.aloft and not view.bridge:
+		FrameBudget.begin(&"side.scramble", view.id)
 		RoomExits.build_scramble(view, surface, side, plane, lift)
+		FrameBudget.end(&"side.scramble")
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
+	FrameBudget.begin(&"side.arches", view.id)
 	RoomMaterials.dress_made(view, side, RoomArches.stand(view, catalogue, surface, side, plane, lift, opening, door), across, nobody)
+	FrameBudget.end(&"side.arches")
+	FrameBudget.begin(&"side.fronts", view.id)
 	RoomMaterials.dress_made(view, side, PlaceFronts.stand(view, catalogue, surface, side, plane, lift), across, nobody)
-	BuildClock.lap(&"side.doorway", clock)
+	FrameBudget.end(&"side.fronts")
 
 static func stated_open(view: MapRoomView, side: int) -> bool:
 	if view._catalogue == null or view._overlay == null or side >= view.door_entries.size():

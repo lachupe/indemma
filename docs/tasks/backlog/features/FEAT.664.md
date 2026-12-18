@@ -184,5 +184,10 @@ every room of the world (two rounds, discovery off and half visited). Proof (`<s
 Next action: the main-thread room cost left is the nodes (room.sides 200-440 ms a leg: the boundary holders, RockMass
 faces, arches, signs, exit labels); faces and their meshes as a pure mesh step is the next cut. The walls' facts
 are a switch, default Off (session 4); a bake step calling ShellFacts.of with the asks recorded would make them free. Then props (slice 4) and the ring (slice 5).
+Slice 5.1 (session 5, per-part timing): `RoomSides.build_side`'s unread BuildClock laps became FrameBudget scopes inside
+`room.sides`: `side.shaft`, `side.seacliff`, `side.face` (faces and cliffs), `side.lips`, `side.scramble`, `side.arches`,
+`side.fronts`. Cold run, prepare_world on (`<storage>/room-chunks-1217/proof6/`, s1): side.face Bree 131.7 ms a leg
+(worst 3.5 ms), forest 5.1; doorways (arches, fronts, scrambles) Bree 44.5, forest 146.8 (worst 5.3); room.sides' own
+rest 55/116; cover.settle forest 725.5 ms (worst 96.2), grass.settle 328.4 (worst 23.3).
 Blockers / unverified: not measured on the laptop. The landing gate's only reds are FEAT.655's bake-waiting ones
 (side_draw_smoke, side_one_drawer_smoke, variance_smoke).
