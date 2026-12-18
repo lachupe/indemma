@@ -23,6 +23,14 @@ of cull mask 0, sky only) stays the one hold owner; ADR 0404 (prepare at Loading
 
 Fact and owner: view.arrival_hold -> src/runtime/world/map_window.gd:note_building
 
+
+Decision, the user, 2026-12-18 (on the arrival hold of PERF.148): "Well, hold it in the loading screen instead. I mean
+we do not know where the char will end up being? It does not help much really. Offline chars start in BM. Online chars
+have their zone specified in account menu. Do not log a char BEFORE ready to show his place. keep loading progress.
+Right now it looks broken". So: (1) a hold shows the loading screen with its progress, never the sky-only view; (2) the
+start place is known before login (offline: the Blue Mountains; online: the zone the account menu names) and is built
+during Loading; (3) the character is logged in only when its place can be shown.
+
 ## Acceptance
 
 - Login and the Blue Mountains exit on the laptop (balanced profile): the held time under 1 s, from the "Built the land:
