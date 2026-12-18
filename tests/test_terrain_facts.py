@@ -95,24 +95,25 @@ class TerrainFacts(unittest.TestCase):
         hand = {"schema": 1, "facts": [], "veto": [], "height": {}}
         records = [{"upper": "2", "lower": "1", "group_kind": "terrain", "word": "cliff", "step": 3.0, "found": "cliff", "where": "the names"}]
         data, report = terrain_facts.generate(mm, k, masks, [{"name": "tiny", "step": 2.0}, {"name": "second", "step": 2.0}],
-                                              hand, bake_path, records, "a" * 40)
+                                              hand, bake_path, records)
         self.assertEqual(report["problems"], [])
         by_id = {f["id"]: f for f in data["facts"]}
         self.assertEqual(by_id["me:%s>%s" % (k[1], k[2])]["area"], "tiny")
         self.assertEqual(data["areas"]["second"]["facts"], 0)
         with tempfile.TemporaryDirectory() as tmp:
             store_file = os.path.join(tmp, "pieces.sqlite")
-            first_f, first_a = terrain_facts.write_store(data, "a" * 40, store_file)
+            first_f, first_a = terrain_facts.write_store(data, store_file)
             self.assertEqual((first_f, first_a), (len(data["facts"]), 2))
-            self.assertEqual(terrain_facts.write_store(data, "a" * 40, store_file), (0, 0))
+            self.assertEqual(terrain_facts.write_store(data, store_file), (0, 0))
             loaded = step_pieces.terrain_facts(store_file, require_step=True)
-            self.assertEqual(loaded["map"], {"sha1": "a" * 40})
+            self.assertNotIn("map", loaded)
+            self.assertFalse([f for f in loaded["facts"] if "rev" in f])
             self.assertEqual(loaded["areas"], data["areas"])
             self.assertEqual(loaded["facts"], data["facts"])
             records_changed = [dict(records[0], step=4.6)]
             data2, _ = terrain_facts.generate(mm, k, masks, [{"name": "tiny", "step": 2.0}, {"name": "second", "step": 2.0}],
-                                              hand, bake_path, records_changed, "a" * 40)
-            changed_f, changed_a = terrain_facts.write_store(data2, "a" * 40, store_file)
+                                              hand, bake_path, records_changed)
+            changed_f, changed_a = terrain_facts.write_store(data2, store_file)
             self.assertEqual(changed_f, 1)
             self.assertEqual(changed_a, 0)
             reloaded = {f["id"]: f for f in step_pieces.terrain_facts(store_file)["facts"]}
@@ -128,16 +129,16 @@ class TerrainFacts(unittest.TestCase):
         bake_path = os.path.join(ROOT, "data/world/bake.json")
         hand = {"schema": 1, "facts": [], "veto": [], "height": {}}
         records = [{"upper": "2", "lower": "1", "group_kind": "terrain", "word": "cliff", "step": 3.0, "found": "cliff", "where": "the names"}]
-        data, _ = terrain_facts.generate(mm, k, masks, [{"name": "tiny", "step": 2.0}], hand, bake_path, records, "a" * 40)
+        data, _ = terrain_facts.generate(mm, k, masks, [{"name": "tiny", "step": 2.0}], hand, bake_path, records)
         with tempfile.TemporaryDirectory() as tmp:
             store_file = os.path.join(tmp, "pieces.sqlite")
-            terrain_facts.write_store(data, "a" * 40, store_file)
+            terrain_facts.write_store(data, store_file)
             args = argparse.Namespace(story_passes=2, no_settle=True)
             with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": store_file}):
                 before = story_cache.base_parts(args, {})
                 data2, _ = terrain_facts.generate(mm, k, masks, [{"name": "tiny", "step": 2.0}], hand, bake_path,
-                                                  [dict(records[0], step=4.6)], "a" * 40)
-                terrain_facts.write_store(data2, "a" * 40, store_file)
+                                                  [dict(records[0], step=4.6)])
+                terrain_facts.write_store(data2, store_file)
                 after = story_cache.base_parts(args, {})
                 self.assertNotEqual(before, after)
             areas_file = os.path.join(tmp, "areas.json")
@@ -147,22 +148,15 @@ class TerrainFacts(unittest.TestCase):
             with open(hand_file, "w", encoding="utf-8") as handle:
                 json.dump(hand, handle)
             rooms = {str(i): {"id": str(i)} for i in mm}
-            with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": store_file}), \
-                    mock.patch.object(knowledge, "sha1_of", return_value="a" * 40), \
-                    mock.patch("bake.inputs.pandora_survey.load_mmapper", return_value=mm):
-                layer = knowledge.load_layer(rooms, "/fake/map", ["tiny"],
-                                             {"areas": areas_file, "hand": hand_file},
-                                             {}, masks=masks)
+            for map_file in ("/fake/map", "/fake/another-export-of-the-same-rooms"):
+                with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": store_file}), \
+                        mock.patch("bake.inputs.pandora_survey.load_mmapper", return_value=mm):
+                    layer = knowledge.load_layer(rooms, map_file, ["tiny"],
+                                                 {"areas": areas_file, "hand": hand_file},
+                                                 {}, masks=masks)
                 me = [f for f in layer["areas"][0]["facts"] if f["id"].startswith("me:")]
-                self.assertEqual(len(me), 1)
-                self.assertEqual(me[0]["value"], 4.6)
-            with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": store_file}), \
-                    mock.patch.object(knowledge, "sha1_of", return_value="b" * 40), \
-                    mock.patch("bake.inputs.pandora_survey.load_mmapper", return_value=mm):
-                with self.assertRaises(SystemExit):
-                    knowledge.load_layer(rooms, "/fake/map", ["tiny"],
-                                         {"areas": areas_file, "hand": hand_file},
-                                         {}, masks=masks)
+                self.assertEqual(len(me), 1, map_file)
+                self.assertEqual(me[0]["value"], 4.6, map_file)
 
 
 if __name__ == "__main__":

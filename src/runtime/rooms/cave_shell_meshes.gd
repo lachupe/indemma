@@ -7,14 +7,14 @@ const TOP: int = 2
 const HIGH: int = 3
 const DARK: int = 4
 const BED: int = 5
+const CUSTOM_PARTS: int = 3
 const BATCH_OF: Dictionary[String, int] = {"cave|floor": FLOOR, "cave|walls": WALLS, "cave|top": TOP, "cave|high": HIGH, "cave|dark": DARK, "cave|bed": BED}
 
 static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
 	var format: int = 0
-	if arrays[Mesh.ARRAY_CUSTOM0] != null:
-		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
-	if arrays[Mesh.ARRAY_CUSTOM1] != null:
-		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
+	for part: int in CUSTOM_PARTS:
+		if arrays[Mesh.ARRAY_CUSTOM0 + part] != null:
+			format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << (Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT + part * Mesh.ARRAY_FORMAT_CUSTOM_BITS)
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
 
 static func batches_of(store: TileStore, row: Array) -> Array:

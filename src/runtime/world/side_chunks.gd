@@ -3,7 +3,7 @@ extends RefCounted
 
 const FILE := "side_chunks.bin"
 const MAGIC := "SCHK"
-const VERSION := 1
+const VERSION := 2
 const TILE_MAGIC := "SCT1"
 const INDEX_SIZE := 28
 const EDGE_SIZE := 13
@@ -13,7 +13,6 @@ const KIT_HEAD_SIZE := 11
 const KIT_LINE_SIZE := 58
 const CLOSES := 1
 const TREE_ROW := 2
-const LINEAR_ROW := 4
 
 var reason: String = ""
 var frames: PackedStringArray = PackedStringArray()

@@ -126,9 +126,9 @@ def decode(data):
 
 def pieces_of(data, land):
     raw = side_pieces_file.unpack(data)
-    head, start = side_pieces_file.split(raw)
-    count = int(head["count"])
-    rec = np.frombuffer(raw, side_pieces_file.RECORD, count, start)
+    head, rec = side_pieces_file.of_bytes(raw)
+    start = side_pieces_file.split(raw)[1]
+    count = len(rec)
     tiles = head.get("tiles", [])
     blocks = _kit_blocks(bytes(raw[start + count * side_pieces_file.RECORD.itemsize:]), len(tiles))
     frames = list(head.get("frames", [""]))

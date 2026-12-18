@@ -20,7 +20,6 @@ var _keys: Array[Vector4i] = []
 var _games: Array[Vector4i] = []
 var _decoded: Array = []
 var _made: Array = []
-var _files: Dictionary = {}
 var _facts: Dictionary = {}
 var _dial: Dictionary = {}
 var _looks: Dictionary = {}
@@ -34,7 +33,7 @@ func filling() -> bool:
 func ready() -> bool:
 	return stage == READY
 
-func start(file: String, table: SidePieces, near: Vector2, frame: int, files: Dictionary, dial: Dictionary, looks: Dictionary) -> void:
+func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dictionary, looks: Dictionary) -> void:
 	reset()
 	pieces = table
 	chunks = SideChunks.new()
@@ -42,7 +41,6 @@ func start(file: String, table: SidePieces, near: Vector2, frame: int, files: Di
 		push_warning("SideFill: no side chunks at %s: nothing side-drawn until the bake writes %s" % [file, SideChunks.FILE])
 		stage = MISSING
 		return
-	_files = files
 	_dial = dial
 	_looks = looks
 	for key: Vector4i in chunks.where.keys():
@@ -153,8 +151,7 @@ func _name_one(at: int) -> void:
 			needs[SideDraw.FACT_TREE + tree] = true
 			needs[tree] = true
 			continue
-		var pick: int = SideDraw.linear_pick(game_edges[int(row["edge"])]) if flags & SideChunks.LINEAR_ROW else int(row["pick"])
-		var name: String = SideDraw.variant_at(mesh_name, pick, bool(flags & SideChunks.CLOSES), _files.get(mesh_name, SideDraw.NO_FILE))
+		var name: String = SideDraw.drawn_of(mesh_name, int(row["pick"]))
 		drawn.append(name)
 		needs[name] = true
 	decoded["game_edges"] = game_edges
@@ -164,4 +161,4 @@ func _name_one(at: int) -> void:
 
 func _pose_one(at: int) -> void:
 	var decoded: Dictionary = _decoded[at]
-	_made[at] = SideDraw.pose_chunk(decoded, pieces, _facts, _files, _dial) if not decoded.is_empty() else SideDraw.EMPTY_POSED
+	_made[at] = SideDraw.pose_chunk(decoded, pieces, _facts, _dial) if not decoded.is_empty() else SideDraw.EMPTY_POSED

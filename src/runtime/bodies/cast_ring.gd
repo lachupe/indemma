@@ -268,3 +268,6 @@ func _apply() -> void:
 ## The shader's current value of a parameter, for the checks.
 func parameter(name: String) -> Variant:
 	return _material.get_shader_parameter(name)
+
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"piece": CastRing.new()}]

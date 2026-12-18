@@ -270,7 +270,7 @@ func check_runs() -> void:
 	check(stacked <= highest + 0.01, "overlapping runs never stand higher than one run (%.2f vs %.2f)" % [stacked, highest])
 
 func check_draw() -> void:
-	var header := {"schema": 1, "inside_only": {}, "meshes": ["mound", "rock"], "roles": ["core"], "edges": ["5:north|6:south"],
+	var header := {"schema": SidePieces.SCHEMA, "inside_only": {}, "meshes": ["mound", "rock"], "roles": ["core"], "edges": ["5:north|6:south"],
 		"side_index": {"flags": [1], "role_flags": [1], "tile_edges": [[0]], "walls": [-1]}, "count": 0, "tiles": [[0, 0, 0, 0]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()
@@ -288,7 +288,7 @@ func check_draw() -> void:
 	var decoded := {"names": PackedStringArray(["mound"]), "edges": PackedStringArray(["5:north|6:south"]), "game_edges": PackedInt32Array([0]),
 		"drawn": PackedStringArray(), "across": PackedVector3Array([Vector3.RIGHT]), "rows": PackedByteArray(), "count": 0,
 		"banks": [bank], "kits": [], "lines": []}
-	var posed: Dictionary = SideDraw.pose_chunk(decoded, made, {}, {}, {})
+	var posed: Dictionary = SideDraw.pose_chunk(decoded, made, {}, {})
 	var draw := SideDraw.new()
 	draw.pieces = made
 	var tile: Vector4i = SideDraw.key_of(Vector2i.ZERO)

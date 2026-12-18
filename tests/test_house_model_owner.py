@@ -1,4 +1,4 @@
-"""FIX.797 H1 (ADR 0232): who owns a building's model line. The hand layer holds the user's choices only (place_by_hand.who_chose(), the closed
+"""FIX.797 H1, FIX.850 (ADR 0232, ADR 0416): who owns a building's model line and its in-place flag. The hand layer holds the user's choices only (place_by_hand.who_chose(), the closed
 list; write_layer() refuses the rest); a model a rule chose lives in the house census (tools/house_waves.py write_census(), the one writer), under
 the hand layer, so a hand's model wins and pictures do not move when a rule's line moves down. FIX.736's wave_written() is gone with the class."""
 from __future__ import annotations
@@ -60,18 +60,20 @@ class WhoChose(unittest.TestCase):
 
 
 class Writers(unittest.TestCase):
-    def test_a_wave_room_takes_the_flag_and_a_hand_model_stays(self):
-        layer = {"rooms": {"k1": {}, "k3": {"house_model": MINE, "note": USER}, "k4": {"position": {}}}}
+    def test_a_wave_rooms_flag_goes_in_the_census_and_a_hand_model_stays(self):
+        hand_rooms = {"k3": {"house_model": MINE, "note": USER}, "k4": {"position": {}}}
+        census = {"rooms": {"k4": {"house_model": OLD, "note": STEP2}}, "spaces": {}}
         rows = [{"rooms": ["4", "1", "3"], "kind": "tower", "model": NEW}]
         key_of = {"1": "k1", "3": "k3", "4": "k4"}
-        self.assertEqual(house_spaces.place_in_place(layer, rows, key_of), 2)
+        self.assertEqual(house_spaces.place_in_place(census, rows, key_of, hand_rooms), 2)
         flag = {"icon": "tower", "with": "k1"}
-        self.assertEqual(layer["rooms"]["k1"], {"house_in_place": flag})
-        self.assertEqual(layer["rooms"]["k3"], {"house_model": MINE, "note": USER}, "a person's model stays, no flag")
-        self.assertEqual(layer["rooms"]["k4"], {"position": {}, "house_in_place": flag})
-        again = copy.deepcopy(layer)
-        self.assertEqual(house_spaces.place_in_place(again, rows, key_of), 0)
-        self.assertEqual(again, layer)
+        self.assertEqual(census["rooms"]["k1"], {"house_in_place": flag})
+        self.assertEqual(census["rooms"]["k4"], {"house_model": OLD, "note": STEP2, "house_in_place": flag})
+        self.assertNotIn("k3", census["rooms"], "a person's model wins: no flag under it")
+        self.assertEqual(hand_rooms, {"k3": {"house_model": MINE, "note": USER}, "k4": {"position": {}}}, "the hand layer is not written")
+        again = copy.deepcopy(census)
+        self.assertEqual(house_spaces.place_in_place(again, rows, key_of, hand_rooms), 0)
+        self.assertEqual(again, census)
 
     def test_a_flag_names_what_the_building_is_and_which(self):
         self.assertEqual(house_spaces.in_place_flag({"rooms": ["12", "3"], "kind": "crypt"}, {"3": "k3", "12": "k12"}), {"icon": "chapel", "with": "k3"})
@@ -97,6 +99,7 @@ class CensusMove(unittest.TestCase):
     def layer(self):
         return {"rooms": {"k1": {"house_in_place": {"icon": "house", "with": "k1"}, "house_model": OLD, "note": STEP2},
                           "k2": {"house_model": MINE, "note": USER},
+                          "k5": {"position": {"at": [1.0, 2.0], "evidence": "MAPEDIT.12 (the user: \"left\")"}, "house_in_place": {"icon": "hut", "with": "k5"}},
                           "mume:3790258": {"house_inside": True, "house_model": NEW, "note": "house_inside: FEAT.271 (the user: \"no stone enclosure\")"}},
                 "spaces": {"space:wave": {"house_model": True, "model": OLD, "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): a Barn"},
                            "space:same": {"house_model": True, "model": NEW, "evidence": "FEAT.271 wave 2, by rule (tools/house_waves.py): a shed"},
@@ -107,11 +110,16 @@ class CensusMove(unittest.TestCase):
         layer, census = self.layer(), {"rooms": {}, "spaces": {}}
         spec = {"spaces": {"space:wave": {"model": OLD, "front": "x"}, "space:same": {"model": NEW}}}
         done = house_waves.census_move(layer, census, spec, drop={"space:same"}, apart={"space:home"})
-        self.assertEqual(sorted(done["rooms"]), ["k1", "mume:3790258"])
+        self.assertEqual(done["rooms"], ["k1", "k5", "mume:3790258"])
         self.assertEqual(sorted(done["spaces"]), ["space:home", "space:wave"])
         self.assertEqual(done["dropped"], ["space:same"])
-        self.assertEqual(layer["rooms"]["k1"], {"house_in_place": {"icon": "house", "with": "k1"}}, "the flag stays, the model and its note go")
+        self.assertNotIn("k1", layer["rooms"], "the flag, the model and its note go: a rule's line, all of it")
         self.assertEqual(census["rooms"]["k1"]["house_model"], OLD)
+        self.assertEqual(census["rooms"]["k1"]["house_in_place"], {"icon": "house", "with": "k1"})
+        self.assertEqual(layer["rooms"]["k5"], {"position": {"at": [1.0, 2.0], "evidence": "MAPEDIT.12 (the user: \"left\")"}},
+                         "field by field: a person's field stays on the hand line")
+        self.assertEqual(census["rooms"]["k5"], {"house_in_place": {"icon": "hut", "with": "k5"}})
+        self.assertEqual(hand.rule_fields(layer), [])
         self.assertEqual(layer["rooms"]["mume:3790258"], {"house_inside": True, "note": "house_inside: FEAT.271 (the user: \"no stone enclosure\")"},
                          "the user's house_inside words stay on a hand line with no model")
         self.assertEqual(census["rooms"]["mume:3790258"]["house_model"], NEW)
@@ -126,6 +134,37 @@ class CensusMove(unittest.TestCase):
         again = copy.deepcopy((layer, census, spec))
         self.assertEqual(house_waves.census_move(layer, census, spec, drop={"space:same"}, apart={"space:home"}), {"rooms": [], "spaces": [], "dropped": []})
         self.assertEqual((layer, census, spec), again)
+
+    def test_the_merged_lines_are_the_same_after_the_move(self):
+        from bake.room_rules.room_facts import overlay
+        groups = ("terrain", "regions", "areas", "rooms", "spaces")
+        readings = {"rooms": {"k5": {"size": {"w": 0.5, "in": "local"}, "local": {"space": "space:a", "at": [0.0, 0.0, 0.0]}}, "k1": {"elevation": 2.0}}}
+
+        def merged(*layers):
+            data = {g: {} for g in groups}
+            for one in layers:
+                overlay.layer(data, copy.deepcopy(one), groups)
+            return data
+        flag = {"icon": "house", "with": "k1"}
+        layer = {"rooms": {"k1": {"house_in_place": flag}, "k5": {"house_in_place": flag, "local": {"space": "space:a"}, "note": USER},
+                           "k2": {"house_model": MINE, "note": USER}}, "spaces": {}}
+        census = {"rooms": {"k1": {"house_model": NEW, "note": "census"}}, "spaces": {}}
+        before = merged(readings, census, layer)
+        house_waves.census_move(layer, census, {"spaces": {}})
+        self.assertEqual(hand.rule_fields(layer), [])
+        self.assertEqual(merged(readings, census, layer), before)
+
+    def test_write_layer_refuses_a_rules_field(self):
+        with tempfile.TemporaryDirectory() as folder:
+            saved = hand.LAYER
+            hand.LAYER = os.path.join(folder, "layout_hand.json")
+            try:
+                with open(hand.LAYER, "w") as handle:
+                    handle.write("{}\n")
+                with self.assertRaises(SystemExit):
+                    hand.write_layer({"rooms": {"k1": {"position": {}, "house_in_place": {"icon": "house", "with": "k1"}}}, "spaces": {}})
+            finally:
+                hand.LAYER = saved
 
     def test_the_census_lies_under_the_hand(self):
         census = {"spaces": {"space:a": {"model": OLD, "evidence": "census"}}}

@@ -628,11 +628,19 @@ def put_heights(doc, heights):
 FRONT_STAIRS = "front_stairs.json"
 
 
-def front_stair_boxes(world_dir, rooms):
+def at_a_face(record):
+    """Whether a front stair leans on a support with a point of its own (a face, a frame front: `support` `at`): it keeps its spot, its
+    block does not move it (ADR 0287), its room's plate reaches it (planes_region.core_reaching())."""
+    support = record.get("support")
+    return isinstance(support, dict) and "at" in support
+
+
+def front_stair_boxes(world_dir, rooms, at_face=False):
     """{room: [(x0, y0, x1, y1)]}: what each front stair of `rooms` ({MMapper id: ends}, the layout step's FrontStairs: its
     `layout_stair` pieces, bake.layout_rooms.stair_pieces) stands on, in plan units from its room's middle, read in the room's frame
     (RoomFrame, the edge table's world rows of `world_dir`; a room it does not list one cell at scale 1): a way down's opening, a way
-    up's footprint. A front stair never moves: its room's plate is made where it stands (planes_region.core_holding_stairs())."""
+    up's footprint. A front stair never moves: its room's plate is made where it stands (planes_region.core_holding_stairs()). `at_face`: only
+    the stairs at a face (at_a_face())."""
     with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         rows = json.load(handle).get("world") or {}
     out = {}
@@ -640,7 +648,7 @@ def front_stair_boxes(world_dir, rooms):
         row = rows.get(k)
         frame = RoomFrame((0.0, 0.0), (row[2], row[3]) if row else (1.0, 1.0), float(row[5]) if row and len(row) > 5 else 1.0)
         for d, end in sorted(own.items()):
-            if end.get("ground") or end.get("arrow"):
+            if end.get("ground") or end.get("arrow") or (at_face and not at_a_face(end)):
                 continue
             a = anchor_of(end)
             box = hole_box(a, frame) if d == "down" else piece_box(d, a, frame)
