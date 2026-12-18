@@ -423,7 +423,11 @@ func check_long_frames() -> void:
 	threaded.flush_in_background()
 	check(threaded._lines.is_empty() and threaded._writer != null, "the periodic write leaves the main thread")
 	threaded.finish_writing()
-	check(read_lines(threaded.log_path).size() == 2, "and its lines reach the file (%d)" % read_lines(threaded.log_path).size())
+	var written: PackedStringArray = read_lines(threaded.log_path)
+	check(written.size() == 3, "and its lines reach the file (%d)" % written.size())
+	var first: Variant = JSON.parse_string(written[0]) if not written.is_empty() else null
+	check(first is Dictionary and bool((first as Dictionary).get("header", false)) and (first as Dictionary).has("p_count"),
+		"PERF.152: watching opens the log with a header naming the core kinds (%s)" % [written[0] if not written.is_empty() else ""])
 	threaded.unwatch()
 	if lines.size() != 1:
 		return

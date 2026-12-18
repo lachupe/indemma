@@ -53,6 +53,7 @@ var _dropped: int = 0
 var last_frame: Dictionary = {}
 var meter: HeldMeter = HeldMeter.new()
 var delays: DelayMeter = DelayMeter.new()
+var cores: CoreMeter = CoreMeter.new()
 var play_source: Callable
 var play_turn: Callable
 var pacing := PlayPacing.new()
@@ -106,6 +107,11 @@ func watch(tree: SceneTree) -> void:
 	unwatch()
 	_tree = tree
 	if tree != null:
+		cores.start()
+		if not log_path.is_empty():
+			var header: Dictionary = {"header": true, "time": Time.get_datetime_string_from_system(true)}
+			header.merge(cores.header())
+			_lines.append(JSON.stringify(header))
 		tree.process_frame.connect(_on_process_frame)
 		RenderingServer.frame_pre_draw.connect(_on_pre_draw)
 		RenderingServer.frame_post_draw.connect(_on_post_draw)
@@ -572,11 +578,13 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 	last_frame["gpu_usec"] = gpu
 	var closed_at: int = Time.get_ticks_usec()
 	meter.add(held, closed_at, gpu)
+	cores.sample(closed_at)
 	sample_play(closed_at, held, _cap_used, cap_usec)
 	if meter.due(closed_at) and not log_path.is_empty():
 		var minute: Dictionary = meter.take(closed_at)
 		minute["time"] = Time.get_datetime_string_from_system(true)
 		minute.merge(delays.summary())
+		minute.merge(cores.take())
 		minute["stream_slice_ms"] = _slice / 1000.0
 		minute["base_held_ms"] = base_held_usec / 1000.0
 		_lines.append(JSON.stringify(minute))
@@ -761,6 +769,9 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 		line["pacing"] = pacing.reason
 	if TypedRead.int_of(last_frame, "held_usec", -1) >= 0:
 		line["held_ms"] = snappedf(TypedRead.int_val(last_frame["held_usec"]) / 1000.0, 0.01)
+	if cores.core >= 0:
+		line["core"] = cores.core
+		line["core_kind"] = cores.kind_of(cores.core)
 	if TypedRead.int_of(last_frame, "gpu_usec", -1) >= 0:
 		line["gpu_ms"] = snappedf(TypedRead.int_val(last_frame["gpu_usec"]) / 1000.0, 0.01)
 	if _tree != null and is_instance_valid(_tree) and _tree.root != null:
