@@ -48,3 +48,15 @@ Validation: main_core_smoke 16 checks passed on the edit machine (no hybrid CPU:
 Gate: quick_gate --landing on 03ce594696 FAILED only in tests/test_fact_owners.py (2 failures; the new fact row main_thread.cores is listed among those it flags).
 Next action: fix the main_thread.cores row so test_fact_owners passes, rerun the gate; then the laptop run per Validation's live follow-up, then decide default-on as a PerformanceSwitches entry once FEAT.664 lands.
 Blockers / unverified: real pinning untested (no hybrid CPU here). Threads the game itself starts after the pin (IoQueue, LinkThread, frame log writer, MainThreadWaits, Workers.thread) inherit the P-only mask under Linux; the engine WorkerThreadPool, render and audio threads start before scripts and keep every core. Needs taskset (util-linux) on PATH; without it the line says so.
+
+### 2026-12-18 laptop run with the pin (branch @ 4fd80bbcb1, laptop session)
+
+First runs said "main core: not pinned, no hybrid CPU": CoreMeter.read_text used get_as_text(), which reads nothing from
+/sys and /proc; fixed with KernelText (4fd80bbcb1). Then: `main core: main thread 1559309 pinned to P cores 0,1,2,3`;
+Cpus_allowed_list: main thread 0-3, the 14 WorkerThreads, disk, swapchain and async-io threads 0-13, two `_watch`
+threads 0-3 (started after the pin). Main thread on P in 402 of 402 samples; busy workers P 537 / E 674.
+Frames (13:38:23-13:39:07 UTC, 341): frame p50 62.7, work p50 42.7, gpu p50 34.0; step p50 114. NOT comparable with the
+morning's run B (frame p50 33.4, gpu 13.3): that run's start room was underground ("the start room is underground"), this
+one outdoors (the land drawn), a fresh worktree (cold shader cache, one 49 s draw stall, PERF.18) and a newer main.
+Next: two back-to-back runs in the same worktree, same start room and walk, pinned and INDEMMA_MAIN_CORE=0.
+Evidence: <storage>/perf/pcores-1218/ (runF-cores.txt, run5-stdout.log).
