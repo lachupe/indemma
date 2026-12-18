@@ -7,19 +7,8 @@ const KIND_OF: Dictionary[String, String] = {
 	"mouth": "", "scree": "rock", "thicket": "mound", "lip_crag": "rock", "crown": "", "limb": "", "block": "",
 	"wall_broken": "wall", "fence_fallen": "fence_post_rail", "ruin_run": "wall", "ruin_breach": "wall", "ruin_run_numenorean": "wall",
 }
-const MODEL_OF: Dictionary[String, Array] = {
-	"lip_crag": ["urgent_crest_overhang_crag"], "thicket": ["m1121_thicket_dense", "m1121_thicket_open"],
-	"step": ["urgent_trail_step_module"],
-	"tuft": ["m1121_tussock"], "log": ["m1121_log_fallen"],
-	"rock": ["m1121_boulder", "m1121_rock_angular", "m1121_rock_slab"], "stone": ["m1121_stones"], "rubble": ["m1121_stones"],
-	"scree": ["m1121_scree"],
-	"ice": ["mapedit_ice_mound", "mapedit_ice_mound"],
-	"fence": ["m1121_fence_split_rail", "m1121_fence_split_rail", "m1121_fence_split_rail", "m1121_fence_wattle"],
-	"wall_broken": ["desolation_models_dry_stone_field_wall_broken"], "fence_fallen": ["desolation_models_post_rail_fence_fallen"],
-	"ruin_run": ["desolation_models_ruin_wall_mannish_run"], "ruin_breach": ["desolation_models_ruin_wall_mannish_breach"],
-	"ruin_run_numenorean": ["desolation_models_ruin_wall_numenorean_run"],
-	"wall": ["urgent_town_wall_stone_module"],
-}
+const FAMILIES_PATH: String = "res://data/sides/mesh_families.json"
+static var _families: Dictionary = {}
 const CLOSED_MODEL: Dictionary[String, int] = {"thicket": 0}
 const VARIANT: String = "#"
 const MODEL_TRIAL_ENV: String = "INDEMMA_SIDE_MODELS"
@@ -30,7 +19,6 @@ const TREES: Array[String] = ["tree_broadleaf", "tree_broadleaf_b", "tree_broadl
 const UNDERGROWTH: PackedStringArray = ["tuft", "thicket"]
 const UNDERGROWTH_VALUE: float = 0.46
 const UNDERGROWTH_SATURATION: float = 0.32
-const LINEAR: PackedStringArray = ["wall", "fence", "log", "limb", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"]
 const THIN: Dictionary[String, float] = {"lintel": 0.35, "limb": 0.38}
 const CANOPY_PIECES: PackedStringArray = ["crown", "limb"]
 const DEEPER: Dictionary[String, float] = {"ruin_run": 1.6, "ruin_breach": 1.6, "ruin_run_numenorean": 1.4, "ice": 0.6}
@@ -793,7 +781,7 @@ static func variant_from(mesh_name: String, edge: int, x: float, y: float, close
 		return mesh_name
 	if closes and bool(file["closed"]):
 		return mesh_name + VARIANT + str(CLOSED_MODEL[mesh_name])
-	var n: int = edge * 2654435761 if mesh_name in LINEAR else int(floor(x * 4.0)) * 73856093 ^ int(floor(y * 4.0)) * 19349663
+	var n: int = edge * 2654435761 if is_linear(mesh_name) else int(floor(x * 4.0)) * 73856093 ^ int(floor(y * 4.0)) * 19349663
 	var at: int = posmod(n ^ (n >> 13), installed.size())
 	return mesh_name + VARIANT + str(at) if bool(installed[at]) else mesh_name
 
@@ -1008,6 +996,15 @@ static func part_node(node: Node3D, part: Vector2i) -> Node3D:
 static func modelled(mesh_name: String) -> bool:
 	return not model_of(mesh_name).is_empty() and NatureKit.has(model_of(mesh_name))
 
+static func families() -> Dictionary:
+	if _families.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(FAMILIES_PATH))
+		_families = (parsed as Dictionary)["meshes"] as Dictionary
+	return _families
+
+static func is_linear(mesh_name: String) -> bool:
+	return bool((families().get(mesh_name, {}) as Dictionary).get("linear", false))
+
 static func model_of(mesh_name: String) -> String:
 	var models: Array = models_of(mesh_name)
 	return "" if models.is_empty() else str(models[0])
@@ -1016,7 +1013,7 @@ static func models_of(mesh_name: String) -> Array:
 	for pair: String in OS.get_environment(MODEL_TRIAL_ENV).split(",", false):
 		if pair.get_slice("=", 0) == mesh_name:
 			return [pair.get_slice("=", 1)]
-	return MODEL_OF.get(mesh_name, [])
+	return (families().get(mesh_name, {}) as Dictionary).get("models", [])
 
 static func deep_of(mesh_name: String, drawn: String, across: float, fit_x: float) -> float:
 	var deep: float = float(THIN.get(mesh_name, 0.0)) * fit_x
@@ -1033,9 +1030,9 @@ static func fit_of(mesh_name: String, shape: Mesh) -> Vector2:
 	var facts: Dictionary = (shape as StandInMesh.Shape).facts if shape is StandInMesh.Shape else {}
 	if facts.is_empty():
 		var box: AABB = shape.get_aabb() if shape != null else AABB(Vector3.ZERO, Vector3.ONE)
-		var long: float = box.size.x if mesh_name in LINEAR else maxf(box.size.x, box.size.z)
+		var long: float = box.size.x if is_linear(mesh_name) else maxf(box.size.x, box.size.z)
 		return Vector2(1.0 / maxf(long, 0.001), 1.0 / maxf(box.size.y, 0.001))
-	var length: float = (facts["extent"] as Vector3).x if mesh_name in LINEAR else 2.0 * float(facts["radius"])
+	var length: float = (facts["extent"] as Vector3).x if is_linear(mesh_name) else 2.0 * float(facts["radius"])
 	return Vector2(1.0 / maxf(length, 0.001), 1.0 / maxf(float(facts["height"]), 0.001))
 
 static func leaves(source: Mesh, closes: bool = false) -> Mesh:

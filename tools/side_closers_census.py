@@ -74,6 +74,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.side_pieces import closer_band
+from bake.side_pieces import mesh_families
 from bake.shared import found_layer  # noqa: E402
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import gap_rule
@@ -96,7 +97,7 @@ STACK_SHARE = 0.8           # share of the smaller rectangle another covers to b
 STACK_FLOOR = 2.3           # floors closer than this (half a storey) are one floor
 LINE_EPS = 0.02             # cells: two rectangles' sides on one line
 PLATE_EPS = 0.05            # cells: a floor plate's middle off its rectangle's centre
-LINEAR = {"wall", "fence", "log", "limb", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"}   # SideDraw.LINEAR: long along their yaw
+LINEAR = mesh_families.linear()
 CANOPY = {"crown", "limb"}  # SideDraw.CANOPY_PIECES: a tree room's leaves and limb, laid at its platform (bake/side_pieces/side_canopy.py)
 BUILT_TERRAIN = set(hold_proofs.BUILT_TERRAIN)
 

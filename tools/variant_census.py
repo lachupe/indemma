@@ -8,7 +8,7 @@ whatever it finds (ADR 0152); 2 when an input is missing.
 
 dead     a piece nothing draws: status unused or rule-only, or `named` only by the catalogue listings (CATALOGUE_ONLY), which
          place nothing. The asset list counts these as `named`, so its "built, not used" number is the small one.
-sides    per side mesh (SideDraw.MODEL_OF): the models it can draw and each one's share of the placed pieces, a model listed
+sides    per side mesh (mesh_families.json): the models it can draw and each one's share of the placed pieces, a model listed
          twice counting twice, as the game's hash picks by position in the list; the installed pieces whose key names the mesh
          but which no side can draw.
 """
@@ -27,7 +27,7 @@ from tools import asset_list  # noqa: E402
 
 CATALOGUE_ONLY = frozenset({"model_doors:models", "tree_trial:_comment"})
 UNDRAWN = frozenset({"unused", "rule-only"})
-SIDE_DRAW = os.path.join(ROOT, "src", "runtime", "world", "side_draw.gd")
+SIDE_DRAW = os.path.join(ROOT, "data", "sides", "mesh_families.json")
 
 
 def is_dead(piece):

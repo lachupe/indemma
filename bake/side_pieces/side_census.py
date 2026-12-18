@@ -15,6 +15,7 @@ import math
 import numpy as np
 
 from bake.side_pieces import gap_rule
+from bake.side_pieces import mesh_families
 
 
 def exempt_spans(g, ways):
@@ -38,7 +39,7 @@ def exempt_spans(g, ways):
     return out
 
 
-LINEAR = ("wall", "fence", "log", "block", "post", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
+LINEAR = mesh_families.bake_linear()
 ON_LINE = 0.4
 
 

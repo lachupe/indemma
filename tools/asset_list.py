@@ -17,7 +17,7 @@ Where each room's pieces come from (the bake's outputs; FEAT.398 step 1):
              an appearance the room's look does not name (a culture's, a facet's), is `may`: the game picks it by a hash of the room and
              slot, the room's culture and the item's state (PropLooks.any_piece()), which no output records.
   sides      side_pieces.bin (every composed side's pieces, by edge): a kit piece by its file (exact); a stone, log, fence... by
-             SideDraw.MODEL_OF (src/runtime/world/side_draw.gd, read from the source), `may` where it names several models.
+             the side mesh family table (data/sides/mesh_families.json), `may` where it names several models.
   portals    edges.json.gz: each portal's model (the bake decides the entrance's look), counted in the room of its face; `models`, the
              house and room models stood over rooms; `doorway.file`, the kit doorways.
   sockets    surface.json `sockets`: each gem's piece and its parts on its rooms (laid and drawn only).
@@ -50,7 +50,7 @@ from bake.props import released as props_released  # noqa: E402
 SCHEMA = 1
 PIECES = "data/props/imported_pieces.json"
 RULES = "data/props/rules.json"
-SIDE_DRAW = "src/runtime/world/side_draw.gd"
+SIDE_FAMILIES = "data/sides/mesh_families.json"
 UNUSED = ("rule-only", "unused")
 STATUSES = ("drawn", "may", "named", "rule-only", "unused")
 
@@ -67,13 +67,8 @@ def read(path, default=None):
 
 
 def model_of(source):
-    """SideDraw.MODEL_OF from the GDScript source: mesh name -> [piece, ...] (the client's table, read, not copied)."""
-    start = source.find("const MODEL_OF")
-    if start < 0:
-        return {}
-    end = source.find("\n}", start)
-    block = re.sub(r"#[^\n]*", "", source[start:end])
-    return {name: re.findall(r'"([^"]+)"', models) for name, models in re.findall(r'"(\w+)"\s*:\s*\[([^\]]*)\]', block)}
+    """The models of each side mesh from the one family table (data/sides/mesh_families.json): mesh name -> [piece, ...]."""
+    return {name: list(row["models"]) for name, row in json.loads(source)["meshes"].items() if "models" in row}
 
 
 def side_records(path):
@@ -292,7 +287,7 @@ def generate(world, map_path=None, root=ROOT, release="", scan=True):
     props_uses(uses, {"rooms": props_released.rooms(world)}, read(os.path.join(root, RULES), {}), key_to_id)
     sides = os.path.join(world, "side_pieces.bin")
     if os.path.exists(sides):
-        with open(os.path.join(root, SIDE_DRAW), encoding="utf-8") as handle:
+        with open(os.path.join(root, SIDE_FAMILIES), encoding="utf-8") as handle:
             models = model_of(handle.read())
         side_uses(uses, *side_records(sides), models)
     edge_uses(uses, read(os.path.join(world, "edges.json.gz"), {}))

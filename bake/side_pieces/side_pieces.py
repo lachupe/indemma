@@ -41,6 +41,7 @@ from bake.room_rules import model_doors
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
+from bake.side_pieces import mesh_families
 from bake.side_pieces import closer_band
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
@@ -123,14 +124,13 @@ SPEC = {
 }
 DEFAULT_KIND = "bramble"
 FOOT_ROUND = 0.5
-GROW = {"wall": 1.4, "fence": 1.4, "log": 1.5, "tree": 1.0, "post": 1.4, "block": 1.4, "lintel": 1.0, "step": 1.0, "cobble": 1.0,
-        "wall_broken": 1.4, "fence_fallen": 1.0, "ruin_run": 1.4, "ruin_breach": 1.4, "ruin_run_numenorean": 1.4}
+GROW = mesh_families.grow()
 MIN_H = 0.6
 STRAIGHT_KINDS = ("fence", "field_fence", "drystone_wall", "broken_wall", "ruined_wall", "building_back", "town_wall", "palisade", "rapids")
 WALL_BESIDE = 2.0
 WALL_RUBBLE = (1.5, 1.9)
 WALL_BOX_KINDS = ("drystone_wall", "ruined_wall")
-LONG_MESHES = ("wall", "fence", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
+LONG_MESHES = mesh_families.long_meshes()
 DESOLATION: dict = {}
 RUIN_MAKE: dict = {}
 WALL_BOX = 0.6

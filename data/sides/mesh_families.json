@@ -1,0 +1,149 @@
+{
+ "about": "The one table of side mesh families (ADR 0331): models a mesh draws, linear = long along its yaw in the game, long = laid as a straight run by the bake, grow = how far the bake lets a piece grow on a slope. Add a model here only. bake_linear = long along its yaw in the bake's census.",
+ "meshes": {
+  "lip_crag": {
+   "models": [
+    "urgent_crest_overhang_crag"
+   ]
+  },
+  "thicket": {
+   "models": [
+    "m1121_thicket_dense",
+    "m1121_thicket_open"
+   ]
+  },
+  "step": {
+   "models": [
+    "urgent_trail_step_module"
+   ],
+   "grow": 1.0
+  },
+  "tuft": {
+   "models": [
+    "m1121_tussock"
+   ]
+  },
+  "log": {
+   "models": [
+    "m1121_log_fallen"
+   ],
+   "linear": true,
+   "grow": 1.5,
+   "bake_linear": true
+  },
+  "rock": {
+   "models": [
+    "m1121_boulder",
+    "m1121_rock_angular",
+    "m1121_rock_slab"
+   ]
+  },
+  "stone": {
+   "models": [
+    "m1121_stones"
+   ]
+  },
+  "rubble": {
+   "models": [
+    "m1121_stones"
+   ]
+  },
+  "scree": {
+   "models": [
+    "m1121_scree"
+   ]
+  },
+  "ice": {
+   "models": [
+    "mapedit_ice_mound",
+    "mapedit_ice_mound"
+   ]
+  },
+  "fence": {
+   "models": [
+    "m1121_fence_split_rail",
+    "m1121_fence_split_rail",
+    "m1121_fence_split_rail",
+    "m1121_fence_wattle"
+   ],
+   "linear": true,
+   "long": true,
+   "grow": 1.4,
+   "bake_linear": true
+  },
+  "wall_broken": {
+   "models": [
+    "desolation_models_dry_stone_field_wall_broken"
+   ],
+   "linear": true,
+   "long": true,
+   "grow": 1.4,
+   "bake_linear": true
+  },
+  "fence_fallen": {
+   "models": [
+    "desolation_models_post_rail_fence_fallen"
+   ],
+   "linear": true,
+   "long": true,
+   "grow": 1.0,
+   "bake_linear": true
+  },
+  "ruin_run": {
+   "models": [
+    "desolation_models_ruin_wall_mannish_run"
+   ],
+   "linear": true,
+   "long": true,
+   "grow": 1.4,
+   "bake_linear": true
+  },
+  "ruin_breach": {
+   "models": [
+    "desolation_models_ruin_wall_mannish_breach"
+   ],
+   "linear": true,
+   "long": true,
+   "grow": 1.4,
+   "bake_linear": true
+  },
+  "ruin_run_numenorean": {
+   "models": [
+    "desolation_models_ruin_wall_numenorean_run"
+   ],
+   "linear": true,
+   "long": true,
+   "grow": 1.4,
+   "bake_linear": true
+  },
+  "wall": {
+   "models": [
+    "urgent_town_wall_stone_module"
+   ],
+   "linear": true,
+   "long": true,
+   "grow": 1.4,
+   "bake_linear": true
+  },
+  "limb": {
+   "linear": true
+  },
+  "tree": {
+   "grow": 1.0
+  },
+  "post": {
+   "grow": 1.4,
+   "bake_linear": true
+  },
+  "block": {
+   "grow": 1.4,
+   "bake_linear": true
+  },
+  "lintel": {
+   "grow": 1.0
+  },
+  "cobble": {
+   "grow": 1.0
+  }
+ }
+}

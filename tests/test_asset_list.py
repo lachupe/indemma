@@ -26,7 +26,7 @@ RULES = {"kinds": {
 OVERLAY = {"data": {"rooms": {"1": {"server_id": "r1", "baked_props": [{"prop": "table"}, {"prop": "chest@north"}]},
                               "2": {"server_id": "r2", "baked_props": [{"prop": "table:stone"}]}}}}
 R1, R2 = "mume:r1", "mume:r2"
-SIDE_DRAW = 'const MODEL_OF: Dictionary[String, Array] = {\n\t"rock": ["boulder"], # one\n\t"fence": ["any_a", "any_b"],\n}\n'
+SIDE_DRAW = {"meshes": {"rock": {"models": ["boulder"]}, "fence": {"models": ["any_a", "any_b"], "linear": True}}}
 
 
 def side_file(path, meshes, kits, edges, records):
@@ -43,7 +43,7 @@ class Fixture(unittest.TestCase):
         put = lambda rel, data: self.put(rel, data)
         put(al.PIECES, {"pieces": PIECES})
         put(al.RULES, RULES)
-        put(al.SIDE_DRAW, SIDE_DRAW)
+        put(al.SIDE_FAMILIES, SIDE_DRAW)
         world = os.path.join(self.root, "world")
         os.makedirs(world)
         self.world = world
@@ -114,7 +114,7 @@ class FromOutputs(Fixture):
         self.assertEqual(sum(data["counts"].values()), len(PIECES))
 
     def test_model_of_reads_the_table(self):
-        self.assertEqual(al.model_of(SIDE_DRAW), {"rock": ["boulder"], "fence": ["any_a", "any_b"]})
+        self.assertEqual(al.model_of(json.dumps(SIDE_DRAW)), {"rock": ["boulder"], "fence": ["any_a", "any_b"]})
 
 
 class Change(unittest.TestCase):
