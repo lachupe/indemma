@@ -107,6 +107,7 @@ Validation: tests/test_records.py (temp repos: read, write, parallel writers, sa
 writer, rollback, trailer -> stage on ledger, unknown trailer, landing lock untouched, seed catch-up) and the reworked
 test_task_index, test_landing, test_handover_check, test_mapedit_inbox, test_finds_pull, test_ask_user,
 test_stage_evidence, test_adr_index, test_project_audit
-Next action: coordinator cutover (above), then a live trial with a package running and a status change beside it
+Hand-over: quick_gate --landing passed (203 modules); handover_check refuses only the cutover conflicts (records
+changed on main since this branch's base: the seed + git rm step above resolves them). Next action: coordinator cutover (above), then a live trial with a package running and a status change beside it
 Blockers / unverified: the laptop (edit machine) flow, a real package's feed on ledger, the status page served from the
 shared checkout after cutover, Codex's .agents skill links (they point at the same skill files)
