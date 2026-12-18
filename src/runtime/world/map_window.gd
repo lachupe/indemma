@@ -382,7 +382,7 @@ func refresh(id: String) -> void:
 		warmer.arrive(pending.slice(0, ARRIVAL_ROOMS))
 	_filling = pending.size() * 2 > desired.size()
 	_refreshed_frame = Engine.get_process_frames()
-	note_building(holds_arrival(arrived, pending.size(), desired.size()))
+	note_building(switched, holds_arrival(arrived, pending.size(), desired.size()))
 	budget.open(STEP_SPACES)
 	local_spaces.sync_spaces(wanted, not _spaces_at_once)
 	_spaces_at_once = false
@@ -1269,24 +1269,26 @@ func stepped_from(from: String, to: String) -> bool:
 			return true
 	return false
 
-func note_building(arrival: bool) -> void:
-	if not arrival or catalogue == null:
+func note_building(fresh: bool, hold: bool) -> void:
+	if catalogue == null:
 		return
-	_building = place_name(active_frame)
-	_building_rooms = pending.size()
-	_building_started = Time.get_ticks_msec()
-	_pace_frames = 0
-	_pace_shown = 0
-	_pace_used = 0
-	_pace_allowed = 0
-	_pace_short = 0
-	_pace_waiting_most = 0
-	if not view_hold.holding() and view_hold.cover(self):
-		_held_at = _building_started
+	var place: String = place_name(active_frame)
+	if hold or (fresh and pending.size() >= NOTICE_ROOMS and place != _building):
+		_building = place
+		_building_rooms = pending.size()
+		_building_started = Time.get_ticks_msec()
+		_pace_frames = 0
+		_pace_shown = 0
+		_pace_used = 0
+		_pace_allowed = 0
+		_pace_short = 0
+		_pace_waiting_most = 0
 		hold_cut = ""
-	print("Building %s: %d rooms%s" % [_building, _building_rooms,
-		", the view held until they are built..." if view_hold.holding() else ", over the next frames..."])
-	building_place.emit(_building, _building_rooms)
+		if hold and not view_hold.holding() and view_hold.cover(self):
+			_held_at = _building_started
+		print("Building %s: %d rooms%s" % [_building, _building_rooms,
+			", the view held until they are built..." if view_hold.holding() else ", over the next frames..."])
+		building_place.emit(_building, _building_rooms)
 
 func frames_shown() -> int:
 	return _pace_shown

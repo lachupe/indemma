@@ -143,7 +143,7 @@ the slice is left; nothing is forced, and no owner has a slice or a count of its
 `filling`, `rest`) only labels the frame in the log; `hold` also sizes the slice. The step's own work (`refresh()`) is charged before and leaves
 the rest less.
 
-A new place (PERF.148, `holds_arrival()`): when the body arrives other than by a step from a neighbouring room (the
+A frame or storey switch that leaves at least `NOTICE_ROOMS` = 30 rooms to build, a step into a town included, announces it (`building_place`, the line `Building PLACE: N rooms, over the next frames...`, then `place_built` and `Built PLACE ...`) and does not hold the view. A new place (PERF.148, `holds_arrival()`): when the body arrives other than by a step from a neighbouring room (the
 start, a relocation) and more than half of the window and at least `NOTICE_ROOMS` = 30 rooms are left to build, the window emits `building_place` ("Building Bree:
 142 rooms…") and holds the view (`ViewHold`): a camera of its own that sees nothing (cull mask 0) follows the game's camera,
 its projection, size, offsets and aspect included, and is current until the rooms are built; the fill runs in mode
