@@ -80,7 +80,9 @@ func run() -> void:
 	RenderingServer.viewport_set_measure_render_time(vp, true)
 	if HeadlessWorld.argument("size", "1280x800") != "window":
 		root.size = Vector2i(1280, 800)
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "render_probe")
+	if app == null:
+		return
 	app.set("auto_load", false)
 	app.set("persist_settings", false)
 	root.add_child(app)

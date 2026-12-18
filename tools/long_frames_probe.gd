@@ -164,7 +164,9 @@ func load_world(start: String) -> bool:
 		quit(1)
 		return false
 	root.size = Vector2i(1280, 800)
-	app = load("res://scenes/world.tscn").instantiate() as MapExplorer
+	app = HeadlessWorld.open_world(self, "long_frames_probe")
+	if app == null:
+		return false
 	app.auto_load = false
 	app.persist_settings = false
 	if live:

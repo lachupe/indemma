@@ -555,6 +555,7 @@ label_kinds_smoke fast
 readable_size_smoke fast
 side_dial_smoke fast
 probe_empty_view_smoke fast
+prop_tooltip_pointer_smoke fast
 far_levels_smoke fast
 prop_variants_smoke fast
 kit_darken_smoke fast
