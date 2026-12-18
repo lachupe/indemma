@@ -94,6 +94,16 @@ static func shapes(kinds: Array) -> Array:
 		out.append(make(str(kind)))
 	return out
 
+static var _made: Dictionary[String, Array] = {}
+
+static func made(kind: String) -> Array:
+	if _made.has(kind):
+		return _made[kind]
+	var shape: Array = make(kind)
+	if not (MODELS.has(kind) and ModelMeshes.is_stand_in(kit_mesh(kind))):
+		_made[kind] = shape
+	return shape
+
 static func make(kind: String) -> Array:
 	var model: Array = from_model(kind)
 	if not model.is_empty():

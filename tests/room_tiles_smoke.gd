@@ -169,7 +169,9 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "0")
 	lazy.start(catalogue, overlay, str(chosen.keys()[0]))
 	lazy.fill_now()
-	check(lazy.ready() and lazy.floors_made == 0 and lazy.dressings_made == 0 and lazy.closures_made == 0, "switched off, the fill reads the tiles and prepares nothing ahead")
+	check(lazy.ready() and lazy.floors_made == 0 and lazy.dressings_made == 0 and lazy.closures_made == 0 and lazy.pieces_made == 0,
+		"switched off, the fill reads the tiles and prepares nothing ahead")
+	fill_makes_the_pieces(store, str(chosen.keys()[0]))
 	var walls_only := RoomFill.new()
 	walls_only.store = store
 	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
@@ -212,6 +214,24 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
 	check(RoomFill.of(catalogue) != fill, "a new store gets a new fill")
 	catalogue.set_meta(RoomTiles.META, store)
+
+func fill_makes_the_pieces(store: TileStore, near: String) -> void:
+	var pieces := RoomFill.new()
+	pieces.store = store
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "1")
+	pieces.start(catalogue, overlay, near)
+	pieces.fill_now()
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "")
+	check(pieces.ready() and pieces.pieces_made >= WallPieces.PIECES.size() * BakedRooms.PIECE_LOOKS.size() and pieces.floors_made == 0,
+		"the side pieces are made by their own switch, every wall piece of every look among them")
+	for look: String in BakedRooms.PIECE_LOOKS:
+		for piece: String in WallPieces.PIECES:
+			var first: Mesh = WallPieces.mesh(piece, look)
+			check(is_same(first, WallPieces.mesh(piece, look)), "wall piece %s of %s is made once and kept" % [piece, look])
+	var gate: Mesh = WayObject.gate_mesh(2.0, 1.5)
+	check(is_same(gate, WayObject.gate_mesh(2.0, 1.5)), "a gate leaf of one size is made once and kept")
+	for kind: String in CaveFormations.SHAPES:
+		check(is_same(CaveFormations.made(kind), CaveFormations.made(kind)), "the cave formation %s is made once and kept" % kind)
 
 func switch_env(key: String, word: String) -> void:
 	OS.set_environment(str(PerformanceSwitches.row(key)["env"]), word)

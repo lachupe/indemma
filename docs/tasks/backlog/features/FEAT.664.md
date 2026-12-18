@@ -189,5 +189,13 @@ Slice 5.1 (session 5, per-part timing): `RoomSides.build_side`'s unread BuildClo
 `side.fronts`. Cold run, prepare_world on (`<storage>/room-chunks-1217/proof6/`, s1): side.face Bree 131.7 ms a leg
 (worst 3.5 ms), forest 5.1; doorways (arches, fronts, scrambles) Bree 44.5, forest 146.8 (worst 5.3); room.sides' own
 rest 55/116; cover.settle forest 725.5 ms (worst 96.2), grass.settle 328.4 (worst 23.3).
+Slice 5.2 (session 5, side pieces made once): new switch `prepare_pieces` ("Make the side pieces at start",
+`INDEMMA_PREPARE_PIECES`, default Off). On, `RoomFill` makes in its main-thread slices, after the models are in, every
+`WallPieces` piece and course of every look (`WallPieces.prepare`), every cave formation shape of the shell store
+(`CaveFormations.made`, kept for the session; `CaveFormationDraw` takes them from there) and, per way row and face, the kit
+cover cut to its window, the gate leaf and the cloth sheet (`WayObject.prepare`, the same `cover_cut` and `gate_leaf` the
+room's build calls) plus the woven and web materials. Gate leaves (`leaf_model`, `gate_mesh`) are now made once per size
+(they were made again for every leaf). Off, the same functions make each piece when a room first asks.
+Validation: room_tiles_smoke fill_makes_the_pieces.
 Blockers / unverified: not measured on the laptop. The landing gate's only reds are FEAT.655's bake-waiting ones
 (side_draw_smoke, side_one_drawer_smoke, variance_smoke).

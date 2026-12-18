@@ -5,6 +5,7 @@ const CFG: String = RendererChoice.CFG
 const SECTION: String = "performance"
 const PREPARE_WORLD: String = "prepare_world"
 const PREPARE_WALL_FACTS: String = "prepare_wall_facts"
+const PREPARE_PIECES: String = "prepare_pieces"
 const SWITCHES: Array[Dictionary] = [
 	{"key": PREPARE_WORLD, "name": "Prepare the whole world at start", "default": false, "env": "INDEMMA_PREPARE_WORLD",
 		"words": "Makes every room's floors, dressing and cave shells once while the loading screen stands, and keeps them"
@@ -12,6 +13,9 @@ const SWITCHES: Array[Dictionary] = [
 	{"key": PREPARE_WALL_FACTS, "name": "Prepare the walls' facts at start", "default": false, "env": "INDEMMA_PREPARE_WALL_FACTS",
 		"words": "Works out what every room's walls are made of while the loading screen stands, and keeps it (about 485 MB,"
 			+ " 13-22 s more loading); saves about 0.4 ms a room when it is built. Takes effect at the next start."},
+	{"key": PREPARE_PIECES, "name": "Make the side pieces at start", "default": false, "env": "INDEMMA_PREPARE_PIECES",
+		"words": "Makes every wall piece, cave formation, door leaf, door cover and cloth once while the loading screen stands,"
+			+ " instead of when a room first shows one. Takes effect at the next start."},
 ]
 
 static func row(key: String) -> Dictionary:

@@ -50,7 +50,7 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 func make_shapes(until: int) -> void:
 	var kinds: Array = file.formation_kinds
 	while _shapes.size() < kinds.size():
-		_shapes.append(CaveFormations.make(str(kinds[_shapes.size()])))
+		_shapes.append(CaveFormations.made(str(kinds[_shapes.size()])))
 		if Time.get_ticks_usec() >= until:
 			return
 

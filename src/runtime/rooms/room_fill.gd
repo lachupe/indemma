@@ -42,6 +42,9 @@ var _shell_task: int = -1
 var _to_shell: Array[int] = []
 var prepare: bool = false
 var prepare_walls: bool = false
+var prepare_pieces: bool = false
+var _to_piece: Array[Callable] = []
+var pieces_made: int = 0
 var _dressed_of: Array[PackedInt32Array] = []
 var _dressings: Dictionary[int, ReadyDressing] = {}
 var _dressing_key: Array = []
@@ -88,9 +91,9 @@ func ready() -> bool:
 func progress() -> Vector2i:
 	if stage == READING:
 		return Vector2i(0, tile_count())
-	var done: int = floors_made + looks_made + shells_made + closures_made
+	var done: int = floors_made + looks_made + shells_made + closures_made + pieces_made
 	if stage == MAKING:
-		return Vector2i(done, done + _to_make.size() + _to_look.size() + _to_shell.size() + _to_close.size())
+		return Vector2i(done, done + _to_make.size() + _to_look.size() + _to_shell.size() + _to_close.size() + _to_piece.size())
 	return Vector2i(done, done)
 
 func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings: BuildingIndex = null) -> void:
@@ -106,6 +109,7 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	_overlay = overlay
 	prepare = PerformanceSwitches.live(PerformanceSwitches.PREPARE_WORLD)
 	prepare_walls = PerformanceSwitches.live(PerformanceSwitches.PREPARE_WALL_FACTS)
+	prepare_pieces = PerformanceSwitches.live(PerformanceSwitches.PREPARE_PIECES)
 	_dressing_key = dressing_key(catalogue)
 	_fill_key = _dressing_key
 	_key_stored = dressing_stored(catalogue)
@@ -134,6 +138,13 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	_task = FanOut.start(_read_at, count, "RoomFill.read")
 	if prepare:
 		start_shells(TileStore.of(catalogue))
+	if prepare_pieces:
+		_to_piece.append_array(WallPieces.prepare())
+		var caves: TileStore = TileStore.of(catalogue)
+		for kind: Variant in caves.formation_kinds if caves != null else []:
+			_to_piece.append(CaveFormations.made.bind(str(kind)))
+		_to_piece.append_array(WayObject.prepare(catalogue))
+		_to_piece.reverse()
 	if prepare_walls:
 		settle_knowledge(catalogue)
 		for id: String in catalogue.rooms:
@@ -210,7 +221,7 @@ func step(until: int, block: bool = false) -> void:
 	at = _spend(&"shells", at)
 	_shell_batches.clear()
 	_shell_rows.clear()
-	if not _to_look.is_empty() and not block and not KitLoad.is_ready():
+	if (not _to_look.is_empty() or not _to_piece.is_empty()) and not block and not KitLoad.is_ready():
 		kit_waits += 1
 		return
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
@@ -222,6 +233,13 @@ func step(until: int, block: bool = false) -> void:
 	at = _spend(&"looks", at)
 	_to_look.clear()
 	_looks.clear()
+	while not _to_piece.is_empty():
+		_to_piece.pop_back().call()
+		pieces_made += 1
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			_spend(&"pieces", at)
+			return
+	at = _spend(&"pieces", at)
 	while not _to_close.is_empty() and catalogue != null:
 		close_some(catalogue, until)
 		if until >= 0 and Time.get_ticks_usec() >= until:
