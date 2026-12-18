@@ -39,13 +39,15 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.dirname(HERE), HERE]
 
 import numpy as np  # noqa: E402
 
 from bake.tools import place_walls_census as walls  # noqa: E402
-from bake.shared import land_samples, mapxml, paths  # noqa: E402
+from bake.shared import found_layer, land_samples, mapxml  # noqa: E402
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+from bake.shared.paths import ROOT  # noqa: E402
 
 SLOPE = 1.0
 FOOT = 1.0
@@ -54,7 +56,6 @@ SUNK = 1.0
 OFF_LINE = 1.5
 STEP = 1.0
 APART = 0.25
-CELL = 16.0
 COMPASS = {"north", "east", "south", "west"}
 WET = {"WATER", "RAPIDS", "UNDERWATER", "SHALLOW"}
 FILL_MOST = 3.1         # bake/building_fronts.py: the most a footprint's land is filled
@@ -200,8 +201,7 @@ def run(world, map_path, found_path):
     terrain = {i: m.terrain for i, m in rooms.items()}
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         table = json.load(handle)
-    with open(found_path, encoding="utf-8") as handle:
-        found = json.load(handle)
+    found = found_layer.load(found_path)
     with open(os.path.join(world, "heights.json"), encoding="utf-8") as handle:
         floors = {k: v["floor"] for k, v in json.load(handle)["rooms"].items()}
     with open(os.path.join(world, "surface.json"), encoding="utf-8") as handle:
@@ -433,8 +433,7 @@ def extras(rows, world, map_path, found_path):
         floors = {k: v["floor"] for k, v in json.load(handle)["rooms"].items()}
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         table = json.load(handle)
-    with open(found_path, encoding="utf-8") as handle:
-        spaces = json.load(handle)["bake"]["spaces"]
+    spaces = found_layer.load(found_path)["bake"]["spaces"]
     with open(os.path.join(world, "sites.json"), encoding="utf-8") as handle:
         sites = json.load(handle)["sites"]
     with open(os.path.join(world, "mouth_seats.json"), encoding="utf-8") as handle:
@@ -493,7 +492,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--world", default=os.path.join(ROOT, "data", "world"))
     ap.add_argument("--map", default="")
-    ap.add_argument("--found", default=os.path.join(paths.ROOT, "data", "overlays", "found.json"))
+    ap.add_argument("--found", default=found_layer.PATH)
     ap.add_argument("--json", default="")
     ap.add_argument("--near", default="")
     args = ap.parse_args()
