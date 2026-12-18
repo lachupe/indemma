@@ -134,6 +134,11 @@ worktree, and said), then drops them in one commit, so the merge meets no modify
 aside first. check_merge refuses a merge result that holds records while main holds none. A failed absorb resets the merge
 and says so (N7). Tests: three carry cases in test_records and the land.sh wiring in test_landing (N8).
 
+B10 (r2 re-check): carry's ledger fetch overwrote FETCH_HEAD and land.sh recomputed the branch base from it (empty), so an
+old branch's Fixes: and MMapper checks were skipped. Every records fetch now uses --no-write-fetch-head, carry gets main's
+SHA, the recompute is gone (the carry commit does not move the merge base); a landing test refuses an old branch naming an
+unknown ticket. N11: generated views are not kept as uncommitted records.
+
 ## Handoff / resume
 
 Updated: 2026-12-18 CET
