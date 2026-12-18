@@ -12,36 +12,55 @@ verification: {}
 # FEAT.669 — Improve startup details: highlight current step, inline short description and hint, live progress and next steps
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-19:
+```
+Improve the startup details:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Show steps, highlight the current step
+Provide short description of explanation and a hit for each step in a smaller font next to it
+Provide number running as it is right now.
+But also have next steps below it.
+
+Step A done is 10s
+Step B doing 5/30
+Step C ...
+```
+
+Outcome: Improve the `StartupDetails` window in `src/runtime/hud/loading_panel.gd` (backed by `StartupMonitor.STAGES` in `src/runtime/core/startup_monitor.gd`) so it clearly shows the full ordered progression of startup steps:
+- **Show all steps in order** — completed steps above, the active/current step highlighted, and upcoming ("next") steps visible below it (e.g. `Step A done in 10 s`, `Step B doing 5 / 30`, `Step C ...`).
+- **Highlight the current step** — visually distinguish the running step row (e.g. accent/highlight background or left bar + prominent text styling) so the eye lands on it immediately, rather than only tinting its right-aligned status label.
+- **Short description & hint beside each step in a smaller font** — each step carries a concise short explanation and hint (e.g. "first start only", "cached after first run", "you can move during this") rendered in a smaller/dimmer font next to the step name (or inline beside it), instead of hiding a long paragraph beneath the row only when running/skipped/failed.
+- **Live running numbers as today** — preserve the current live counters and timings (`10.0 s`, `5 / 30`, `1,200 / 21,000 rooms`, `...` / `waiting` for upcoming steps).
+- **Upcoming steps below** — keep all remaining steps listed underneath the active step so the player sees what is still ahead.
+
+Depends on: FEAT.472 / FEAT.620 (done)
+Constraints: `docs/current/ui-style.md` (8.7, Compact window sizing and palette tokens via `HudStyle`), `WindowPlace.fit(details, &"compact")` / `details_corner()` so the window does not cover other HUD windows or overflow the screen height, and `tests/startup_monitor_smoke.gd` / `tests/startup_in_game_smoke.gd`.
+
+Fact and owner: startup details UI (`src/runtime/hud/loading_panel.gd:build_details`, `add_row`, `refresh`; stage metadata in `src/runtime/core/startup_monitor.gd:STAGES`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Opening `Details` on the startup loading bar displays all startup steps in order: completed steps with their elapsed time/result, the currently running step visibly highlighted, and upcoming steps listed below it.
+- Each step shows a short description and hint in a smaller font next to the step name (not only a hidden paragraph on the active step).
+- The running step continues to show its live progress numbers (`done / total` or elapsed seconds) as currently provided by `StartupMonitor.describe()`.
+- The `StartupDetails` window fits cleanly on screen without clipping or pushing outside `WindowPlace` bounds (verified in an off-screen picture and `tests/startup_monitor_smoke.gd`).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast: `tests/startup_monitor_smoke.gd` and `tests/startup_in_game_smoke.gd` (verify row structure, current-step highlight state, short description/hint presence, and window bounds).
+- Visual: off-screen capture of the `StartupDetails` window mid-load (showing done, highlighted running with `done/total`, and waiting steps below) for the user's acceptance.
+- Deep: `tools/quick_gate.sh` and `tools/handover_check.sh` on the test machine.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Current implementation in `src/runtime/hud/loading_panel.gd` (`build_details`, `add_row`, `refresh`): lists all stages under `Loading` and `Settling`, tints only the status label `&"title"` when running (no row highlight), and puts a long `explain` paragraph below the row that is hidden unless `state in ["running", "skipped", "failed"]`.
+- `StartupMonitor.STAGES` (`src/runtime/core/startup_monitor.gd`) currently has `name`, `explain` (long multi-clause text), and optional `why`; adding a concise short description/hint per stage (or shortening/splitting `explain` into inline short summary + hint) will keep rows scannable without making the Compact window too tall or wide.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19 00:58 CET
+Commit: none (filed, ready for refinement/pickup)
+Implemented: none
+Validation: none
+Next action: Refine exact wording of short description + hint per stage and row highlight styling, then implement in `src/runtime/core/startup_monitor.gd` and `src/runtime/hud/loading_panel.gd`.
+Blockers / unverified: none
