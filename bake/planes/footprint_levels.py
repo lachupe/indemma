@@ -26,7 +26,9 @@ A footprint is laid into the land only where it is seated on it (seats(), FIX.97
 that shaping more than SEAT_LIMIT above it (a cave under its hill, a gem's summit). An unseated footprint keeps that land; its level
 still stands in heights.json and its offset is reported (`on_the_land`). left_off() judges only the laid footprints. A miniature's
 footprint is a footprint like any other (FIX.976 round 4, the Stabilize session's decision): its level of FIX.366 is laid by the same
-stamp under the same seat rule; no stage lays it before.
+stamp under the same seat rule; no stage lays it before. A land space (FEAT.118: its rooms are land rooms of the bake, the land's own
+plates) keeps its level and is never stamped, and the stamp keeps every held AWAY gem's bed (socket_fit.bed_mask(): planes_join's
+hold_beds() laid it at its level before), as it keeps the rooms' blocks and the doors' thresholds (FIX.976 round 5).
 A footprint none of these reach has no level and is listed: a bake defect the rule test counts. Each level's rule is in the bake's report
 (`by`), never in the game's file.
 
@@ -229,10 +231,11 @@ def stamp(fine, box, spec, out, held):
     return laid, on_the_land
 
 
-def decide(spec, rooms, miniatures, fine, cuts, box, storeys, held):
+def decide(spec, rooms, miniatures, fine, cuts, box, storeys, held, land=()):
     """levels() on the letters and floors of heights.json `rooms` before closed_sides and on the land `fine` before the stamp, then stamp()
-    into `fine` where seats() holds: the one decision of each footprint's level and of whether it is laid. Returns ({space id: {"level"}},
-    by, unlevelled, laid, on_the_land, storeys)."""
+    into `fine` where seats() holds: the one decision of each footprint's level and of whether it is laid. A land space (`land`, the ids
+    spaces.land_spaces() gives: a miniature whose rooms are land rooms of the bake, FEAT.118) keeps its level and is never stamped: its rooms
+    are the land's own plates. Returns ({space id: {"level"}}, by, unlevelled, laid, on_the_land, storeys)."""
     from bake.shared import land_samples
     blocks = closed_sides.blocks_of(rooms, box)
     before = fine.copy()
@@ -244,7 +247,7 @@ def decide(spec, rooms, miniatures, fine, cuts, box, storeys, held):
         return land_samples.sample(before, box, east, north)
 
     out, by, unlevelled = levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at)
-    laid, on_the_land = stamp(fine, box, spec, out, held)
+    laid, on_the_land = stamp(fine, box, spec, {sid: row for sid, row in out.items() if sid not in set(land)}, held)
     return out, by, unlevelled, laid, on_the_land, storeys
 
 
@@ -261,12 +264,14 @@ def final(rooms, spec, lifts, blocks, box, decided, settle_sides):
                              "left_off": left_off(spec, rooms, blocks, box, storeys, spaces, laid, lifts)}
 
 
-def kept(shape, box, rooms, doors):
-    """The points no stamp() moves, of the grid of `shape`: each room's block (heights.json `rooms`) and each door's whole threshold
-    (door_sites.whole_mask(), `doors` world.json's list), which holds the land at the door room's floor out into the footprint."""
+def kept(shape, box, rooms, doors, sockets=()):
+    """The points no stamp() moves, of the grid of `shape`: each room's block (heights.json `rooms`), each door's whole threshold
+    (door_sites.whole_mask(), `doors` world.json's list), which holds the land at the door room's floor out into the footprint, and each
+    held AWAY gem's bed (socket_fit.bed_mask(), `sockets` surface.json's list), which planes_join's hold_beds() laid at its level."""
     from bake.edges import door_sites
     from bake.shared import land_samples
-    held = door_sites.whole_mask(shape, box, doors, rooms)
+    from bake.sockets import socket_fit
+    held = door_sites.whole_mask(shape, box, doors, rooms) | socket_fit.bed_mask(list(sockets), shape, box["west"], box["north"], FINE)
     for row in rooms.values():
         if row.get("core") and row.get("inset"):
             i0, i1, j0, j1 = land_samples.block_of(row)
@@ -274,9 +279,9 @@ def kept(shape, box, rooms, doors):
     return held
 
 
-def lay(world, map_path, answer, miniatures):
+def lay(world, map_path, answer, miniatures, land=()):
     """decide() on the world folder `world` as the planes stage leaves its land and floors (after the floor cuts, before the contract records
-    the files): the levels laid into height_fine.bin. Returns what final() takes as `decided`."""
+    the files): the levels laid into height_fine.bin, none of a land space (`land`). Returns what final() takes as `decided`."""
     import numpy as np
     from bake.shared import land_samples, mapxml
     from bake.planes import mouth_held, walked_surface
@@ -286,9 +291,10 @@ def lay(world, map_path, answer, miniatures):
     fine = np.array(land_samples.load_fine(world)).astype(np.float32)
     held = walked_surface.water_surface(world, fine) > fine + 0.05
     held |= mouth_held.laid_mask(world, fine.shape)
-    held |= kept(fine.shape, box, rooms, (meta.get("doors") or {}).get("list") or [])
+    held |= kept(fine.shape, box, rooms, (meta.get("doors") or {}).get("list") or [],
+                 (world.load("surface.json").get("sockets") or {}).get("list") or [])
     decided = decide((answer or {}).get("spaces") or {}, rooms, miniatures, fine, land_samples.load_cuts(world), box,
-                     {str(room.id): room.z for room in mapxml.rooms_of(map_path)}, held)
+                     {str(room.id): room.z for room in mapxml.rooms_of(map_path)}, held, land)
     world.put_fine(fine, meta)
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)
     return decided

@@ -72,12 +72,23 @@ Round 4 (HS.56, the Stabilize session's decision): a miniature's footprint is a 
 exception, so the decider's level (the front room's floor) is laid where seats() seats it, and an unseated one keeps the land. Caveat:
 the room floors are solved before the stamp, so in bake1217zk the-east-gate-of-moria's level is 61.49 (16292's solved floor), not
 60.35; the stamp lays 61.49 and moves neither 16292 nor 16350; HS.56 likely stays red until the bake shows otherwise.
-Validation: tests/test_footprint_levels.py (one decision per footprint; a roofed cave footprint is never stamped; a footprint more than
+Round 5 (HS.56, the Stabilize session's decision: option 3): a hand statement is a rule the solve keeps. room_planes.solve() takes the
+hand statements; after miniature_levels() it lays every `above` (not a storey's) naming a room it floors as an inequality row on the room
+that floor is read from (miniature_levels() `sources`: the front room, or the median member), re-solves, reads the levels again and
+then pins them. The statement beats the pin; the level follows the re-solved front. Moving the decision before the room planes was
+circular (fix-976 notes, round 5). ADR 0423 revised; facts row space.ground_level.
+Round 5, the coordinator's two findings: the stamp keeps every held AWAY gem's bed (footprint_levels.kept() adds
+socket_fit.bed_mask(), so it never lays again what planes_join's hold_beds() laid, LH.6), and decide() never stamps a land space
+(FEAT.118, spaces.land_spaces(), as land_lay never laid one); its level stands.
+Validation: tests/test_miniature_levels.py AHandStatementBeatsTheLevelPin (a miniature's room under an `above` keeps the gap after the
+level re-solve; without the rows it does not); tests/test_footprint_levels.py (a held gem's bed is never stamped; a land space keeps
+its level and is never stamped; one decision per footprint; a roofed cave footprint is never stamped; a footprint more than
 SEAT_LIMIT off the land keeps it; a seated one is laid and left_off stays empty; a miniature's laid at its front's floor where
 seated, the land kept where not; the real closed_sides on the stamped land; held land;
 no door threshold buried), tests/test_land_mask.py, tests/test_land_lay.py; no bake run.
 Next action: the package bake runs tests/test_footprint_levels_baked.py (`left_off` empty) and the four reds' checks
-Blockers / unverified: left_off and the moved land unproven until the bake; HS.56 (see rounds 3 and 4)
+Blockers / unverified: left_off and the moved land unproven until the bake; HS.56 on the world (16292 free under the row, the land
+beside the east gate following it) unproven until the bake: the kept run keeps no surface inputs, so no solve-only probe
 
 ## Old bugs check 2026-12-17
 
@@ -101,6 +112,11 @@ from the final letters. Options:
    level. Smallest change, but the player sees a face where today there is a seam and the land itself stays unlaid.
 
 ## Decision: option 1 (the Stabilize session, 2026-12-17)
+
+Round 5 decision (the Stabilize session, 2026-12-18): option 3, "A hand statement is a rule the solve must keep: miniature_levels and
+its re-solve with level pins honour the hand statements on the rooms they pin (heights_hand.json "above"/"below"), in the one place the
+pins are made, no HS.56 special case. If a pin and a statement conflict, the statement wins and the miniature's level follows the
+solved front." ADR 0423 revised.
 
 The Stabilize session chose option 1, a technical order and not a visible decision of the user: the level is decided once from the
 letters before the stamp, stamped, and the letters closed_sides measures on the stamped land are final; footprint_levels never moves a

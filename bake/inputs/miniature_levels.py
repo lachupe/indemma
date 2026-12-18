@@ -77,7 +77,7 @@ def lifted_off(entry):
     return lift > LIFT_OFF_LAND or (dug(entry) and lift < -LIFT_OFF_LAND)
 
 
-def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
+def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None, sources=None):
     """(floors, space_levels, stands): `levels` the answer's {"rooms": {room: {"space", "lift", "storey"}}, "spaces": {space: {"by", "front",
     "relief_at"}}} (bake/inputs/spaces.py spaces_of()), each room's offset its lift and its space's relief (relief_of(), on these planes),
     `planes` {room: (floor, gx, gy)} of the global plane solve. floors: {room: floor} for every room on its space's ground (offset within
@@ -88,14 +88,17 @@ def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
     `rects` {room: its rectangle}: rooms laid on ONE rectangle have one land under them (the fine field stamps one floor there): a room
     lifted off its ground (or whose stand does not fit) that shares its rectangle with a room on its ground (floored here, or a land room)
     takes that room's floor as its own and stands where it stood (its stand, else its plane) -- FIX.764: 101676 A Crude Watchtower kept its
-    plane 0.6 under its partner's floor (101674), so its plate read off the field."""
+    plane 0.6 under its partner's floor (101674), so its plate read off the field.
+    `sources` (a dict, filled in place): {room of `floors`: the room whose plane its floor is read from} -- the front room for a "room"
+    space (through the chain of fronts), the member at the median for a median one, the floored mate for one laid by one_land(); the
+    plane solve re-solves that room under a hand statement on a floored room (room_planes.solve(), FIX.976 round 5)."""
     rooms, spaces = (levels or {}).get("rooms") or {}, (levels or {}).get("spaces") or {}
     steps = steps or {}
     members = {}
     for room, entry in sorted(rooms.items(), key=lambda kv: int(kv[0])):
         if room in planes and entry["space"] in spaces:
             members.setdefault(entry["space"], []).append(room)
-    memo = {}
+    memo, origin = {}, {}
     land_set = set(land_rooms)
     relief = {space: relief_of(info, planes) for space, info in spaces.items()}
 
@@ -108,8 +111,8 @@ def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
         if entry is not None and entry["space"] in spaces and entry["space"] not in stack:
             level = level_of(entry["space"], stack)
             if level is not None:
-                return level + offset(room)
-        return planes[room][0] if room in planes else None
+                return level + offset(room), origin[entry["space"]]
+        return (planes[room][0], room) if room in planes else (None, None)
 
     def level_of(space, stack):
         if space in memo:
@@ -120,18 +123,17 @@ def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
         info = spaces[space]
         level = None
         if info.get("by") == "room" and info.get("front"):
-            front = floor_of(info["front"], stack | {space})
-            if front is not None:
-                level = front
+            level, origin[space] = floor_of(info["front"], stack | {space})
         if level is None:
             near = [m for m in mine if on_ground(rooms[m])] or mine
-            # land rooms keep their own floors (FEAT.118): when the space has any on its ground, its level is theirs, so the
-            # land under every on-ground room is one height and the props on the built rooms stand on it (Hobbiton Square)
             near = [m for m in near if m in land_set] or near
-            level = float(statistics.median(planes[m][0] - offset(m) - steps.get(m, 0.0) for m in near))
+            ground = {m: planes[m][0] - offset(m) - steps.get(m, 0.0) for m in near}
+            level = float(statistics.median(ground.values()))
+            origin[space] = min(near, key=lambda m: (abs(ground[m] - level), int(m)))
         memo[space] = round(level, 4)
         return memo[space]
     floors, space_levels, stands = {}, {}, {}
+    found = {} if sources is None else sources
     for space in sorted(members):
         level = level_of(space, frozenset())
         space_levels[space] = level
@@ -141,29 +143,33 @@ def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
             stand = round(level + offset(room) + steps.get(room, 0.0), 4)
             if on_ground(rooms[room]):
                 floors[room] = stand
+                found[room] = origin[space]
             elif stand < planes[room][0] - STAND_SINK_TOL and not dug(rooms[room]):
                 continue            # lifted by its offset yet the space's level puts it under its own land: it keeps its plane
             stands[room] = stand
-    one_land(rooms, planes, land_set, rects or {}, floors, stands)
+    one_land(rooms, planes, land_set, rects or {}, floors, stands, found)
     return floors, space_levels, stands
 
 
-def one_land(rooms, planes, land_set, rects, floors, stands):
+def one_land(rooms, planes, land_set, rects, floors, stands, sources=None):
     """In place: the rooms of the answer's levels laid on one rectangle get one land floor, the floor of the one on its ground (`floors`, or
     a land room's plane); a lifted room among them keeps where it stands (its stand, else its plane, written as its stand)."""
     on_rect = {}
     for room in sorted(set(rooms) & set(planes) & set(rects), key=int):
         on_rect.setdefault(tuple(rects[room]), []).append(room)
     for mates in on_rect.values():
-        ground = [floors[m] if m in floors else planes[m][0] for m in mates if m in floors or m in land_set]
+        ground = [m for m in mates if m in floors or m in land_set]
         if not ground:
             continue
-        land = ground[0]
+        land = floors[ground[0]] if ground[0] in floors else planes[ground[0]][0]
+        origin = sources.get(ground[0], ground[0]) if sources is not None else None
         for room in mates:
             if room in floors or room in land_set:
                 continue
             stands.setdefault(room, round(planes[room][0], 4))
             floors[room] = land
+            if sources is not None:
+                sources[room] = origin
 
 
 def off_storey_rows(realised, levels, ground_at, held=(), under=None):

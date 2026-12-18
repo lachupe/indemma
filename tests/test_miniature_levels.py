@@ -196,7 +196,7 @@ class LandSlopesDownToALevelledSpace(unittest.TestCase):
         inputs = sb.synthetic(box, [room(x) for x in range(2, 2 + self.N)], land=10.0)
         mid = [str(x) for x in range(2 + self.N // 2 - 1, 2 + self.N // 2 + 2)]
         floors = {r: self.LEVEL for r in mid} if level_the_space else {}
-        fake = lambda levels, planes, land=(), steps=None, rects=None: (floors, {"s": self.LEVEL}, dict(floors))      # noqa: E731
+        fake = lambda levels, planes, land=(), steps=None, rects=None, sources=None: (floors, {"s": self.LEVEL}, dict(floors))      # noqa: E731
         with mock.patch.object(ml, "miniature_levels", fake):
             return rp.solve(inputs, {}, set(), {}, say=lambda m: None), mid
 
@@ -217,6 +217,38 @@ class LandSlopesDownToALevelledSpace(unittest.TestCase):
         for r in before:
             if abs(int(r) - first) > 8 and abs(int(r) - last) > 8:
                 self.assertAlmostEqual(after[r][0], before[r][0], places=2, msg="room %s far from the space moved" % r)
+
+
+class AHandStatementBeatsTheLevelPin(unittest.TestCase):
+    """FIX.976 round 5 (HS.56): a hand `above` naming a room laid at a miniature's level is kept by the plane solve: the front room the level
+    is read from is solved under the statement's gap and the level follows it, so the room keeps the gap after the level re-solve."""
+    GAP, N = 3.0, 12
+
+    def solve(self, statements):
+        from bake.surface import surface_bake as sb
+        from bake.planes import room_planes as rp
+
+        def room(x):
+            return {"id": str(x), "x": x, "y": 3, "terrain": "FIELD", "f": 10.0, "name": "A Field", "sides": "FFFF",
+                    "exits": [("east", [str(x + 1)], []), ("west", [str(x - 1)], [])]}
+        box = {"west": 0, "east": self.N + 4, "south": 0, "north": 7}
+        inputs = sb.synthetic(box, [room(x) for x in range(2, 2 + self.N)], land=10.0)
+        inputs["levels"] = levels({"7": ("s", 0.0)}, {"s": {"by": "room", "front": "6"}})
+        result = {}
+        planes = rp.solve(inputs, {}, {"9"}, {}, say=lambda m: None, result=result, statements=statements)
+        return planes, result
+
+    def test_the_miniatures_room_keeps_the_statements_gap(self):
+        above = [{"id": "HS.1", "kind": "above", "rooms": ["9", "7"], "by_at_least": self.GAP, "storey": False}]
+        planes, result = self.solve(above)
+        self.assertGreaterEqual(planes["9"][0] - planes["7"][0], self.GAP - 0.06)
+        self.assertEqual(planes["7"][0], result["levels"]["7"][0])
+        self.assertAlmostEqual(planes["7"][0], planes["6"][0], places=2)
+
+    def test_without_a_statement_the_level_is_the_fronts_floor(self):
+        planes, result = self.solve([])
+        self.assertLess(planes["9"][0] - planes["7"][0], self.GAP)
+        self.assertAlmostEqual(planes["7"][0], planes["6"][0], places=2)
 
 
 if __name__ == "__main__":

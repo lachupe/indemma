@@ -42,6 +42,7 @@ from bake.land import landform_field as lf
 from bake.shared import solver
 from bake.planes import word_cliffs
 from bake.shared.grid import TUNING
+from bake.shared.story_levels import STORY_STEP_DEFAULT
 
 FACE_DROP = pf.FACE_DROP
 W_STEP_STAY = float(TUNING["step_stay"])   # the lower room of an up/down step between neighbours keeps its floor: the
@@ -299,8 +300,9 @@ def wall_freed(ineq, uppers):
     return [q for q in ineq if not (q[3] == "walk cap" and (q[0] in uppers or q[1] in uppers))]
 
 
-def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=(), result=None):
-    """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260)."""
+def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=(), result=None, statements=()):
+    """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260). `statements` heights_hand.json's statements
+    (hand_layers.statements()): an `above` naming a room a miniature's level floors is kept by the solve (statement_rows())."""
     t0 = time.time()
     from bake.shared.common import Clock
     clock = Clock()                 # setup and solve as durations (FEAT.223 J0): build_constraints, setup, solve, levels, re-solve, verdicts
@@ -830,11 +832,24 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     # round it, its front room's first; a land room and a room of water on its ground (fine.water_of_the_land()) keep their own floors
     from bake.inputs import miniature_levels
     clock.lap("solve")
-    floors, space_levels, stands = miniature_levels.miniature_levels(inputs.get("levels"), planes,
-                                                                     set(inputs.get("land_rooms") or ()) | set(inputs.get("water_of_the_land") or ()),
-                                                                     {i: p["step"] for i, p in plates.items() if p.get("step")},     # (ADR 0180: a stepped terrace)
-                                                                     rects={i: rooms[i]["rect"] for i in ids})          # (FIX.764: one land under one rectangle)
+    ground_rooms = set(inputs.get("land_rooms") or ()) | set(inputs.get("water_of_the_land") or ())
+    room_steps = {i: p["step"] for i, p in plates.items() if p.get("step")}
+    room_rects = {i: rooms[i]["rect"] for i in ids}
+    sources = {}
+    floors, space_levels, stands = miniature_levels.miniature_levels(inputs.get("levels"), planes, ground_rooms, room_steps, rects=room_rects,
+                                                                     sources=sources)
     clock.lap("miniature_levels")
+    kept = statement_rows(statements, floors, sources, planes, col)
+    rep["hand_statements_kept"] = len(kept)
+    if kept:
+        ineq.extend(kept)
+        x, more = refine(x)
+        rounds += more
+        planes, stepped = finish(x)
+        sources = {}
+        floors, space_levels, stands = miniature_levels.miniature_levels(inputs.get("levels"), planes, ground_rooms, room_steps, rects=room_rects,
+                                                                         sources=sources)
+    clock.lap("hand statements")
     # the land outside slopes down to a space levelled away from it like any other join: a second solve, warm from the first, with every free
     # room of a space on its ground held at its level (flat, a heavy row each), so the free rooms beside re-solve around it. Held (built,
     # water) rooms keep the plane the first solve gave; a room lifted off its ground floats and is not pinned (bake/inputs/miniature_levels.py)
@@ -887,6 +902,32 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     if result is not None:
         result.update(report=rep, rooms=rooms, steps=steps, levels=levels, klass=klass)
     return planes
+
+
+def statement_rows(statements, floors, sources, planes, col):
+    """The inequality rows (hi, lo, gap, "hand statement", 1e6) that keep each hand `above` statement (not a storey's) naming a room
+    `floors` lays at a miniature's level (miniature_levels()): the floor of such a room is the plane of its source (`sources`, the
+    front room or the median member it is read from) plus a constant, so the row is laid on the sources and the solve moves the free
+    one; the level then follows the re-solved front. A statement beats the pin (FIX.976 round 5, HS.56: 16350 at the east gate's
+    level under 97472). `col` the free rooms' columns; a row with neither end free, or both ends one room, is not laid."""
+    rows = []
+    for row in statements or ():
+        if row.get("kind") != "above" or row.get("storey") or len(row.get("rooms") or ()) != 2:
+            continue
+        upper, lower = (str(r) for r in row["rooms"])
+        if upper not in floors and lower not in floors:
+            continue
+        ends = []
+        for room in (upper, lower):
+            source = sources.get(room, room) if room in floors else room
+            if source not in planes or room not in planes:
+                break
+            ends.append((source, (floors[room] - planes[source][0]) if room in floors else 0.0))
+        if len(ends) < 2 or ends[0][0] == ends[1][0] or not (ends[0][0] in col or ends[1][0] in col):
+            continue
+        by = float(row["by_at_least"]) if row.get("by_at_least") is not None else STORY_STEP_DEFAULT
+        rows.append((ends[0][0], ends[1][0], by - ends[0][1] + ends[1][1], "hand statement", 1e6))
+    return rows
 
 
 def space_levels(levels, solved):

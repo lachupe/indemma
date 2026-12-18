@@ -6,6 +6,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.planes import footprint_levels as fl  # noqa: E402
+from bake.inputs.spaces import land_spaces as spaces_land  # noqa: E402
 
 BOX = {"west": 0, "north": 0}
 
@@ -259,6 +260,39 @@ class FootprintLevels(unittest.TestCase):
             self.assertEqual((laid, on_the_land), ({"s": 64}, {}) if seated else ({}, {"s": round(land - 10.0, 2)}))
             self.assertTrue((fine[8:16, 16:24] == (10.0 if seated else land)).all())
 
+
+    def test_the_stamp_never_lays_over_a_held_gems_bed(self):
+        import numpy as np
+        from bake.sockets import socket_fit
+        box = {"west": 0, "east": 3, "south": 0, "north": 3}
+        rooms = {"1": {"floor": 10.0, "sides": "SSSS", "core": [10, 14, 10, 14], "inset": [2, 2, 2, 2]}}
+        spec = {"s": {"by": "cells", "display": "portal", "front": "1", "front_at": None, "footprint": [(2, 2)]}}
+        gem = {"id": "gem.g", "laid": True, "drawn": True, "rooms": {"5": "away"}, "centre": [2.0, 2.0], "half": [3.0, 3.0],
+               "turn": 0.0, "level": 10.0 + fl.SEAT_LIMIT - 0.5}
+        for sockets, kept in (([], False), ([gem], True)):
+            fine = np.full((32, 32), 10.0, np.float32)
+            fine[8:16, 16:24] = gem["level"]
+            bed = socket_fit.bed_mask([gem], fine.shape, box["west"], box["north"], fl.FINE)
+            self.assertTrue((bed & (fine == gem["level"])).any())
+            _out, _by, _u, laid, _o, _s = fl.decide(spec, rooms, {}, fine, None, box, {"1": 0},
+                                                    fl.kept(fine.shape, box, rooms, [], sockets))
+            self.assertGreater(laid["s"], 0)
+            self.assertEqual(bool((fine[bed] == gem["level"]).all()), kept)
+
+    def test_a_land_space_keeps_its_level_and_is_never_stamped(self):
+        import numpy as np
+        box = {"west": 0, "east": 3, "south": 0, "north": 3}
+        rooms = {"1": {"floor": 10.0, "sides": "SSSS", "core": [10, 14, 10, 14], "inset": [2, 2, 2, 2]}}
+        spec = {"s": {"by": "room", "display": "miniature", "front": "1", "front_at": None, "footprint": [(2, 2)]}}
+        land = 10.0 + fl.SEAT_LIMIT - 0.5
+        for spaces, laid_ in (((), {"s": 64}), (("s",), {})):
+            fine = np.full((32, 32), 10.0, np.float32)
+            fine[8:16, 16:24] = land
+            out, _by, _u, laid, on_the_land, _s = fl.decide(spec, rooms, {"s": 10.0}, fine, None, box, {"1": 0},
+                                                            fl.kept(fine.shape, box, rooms, []), spaces)
+            self.assertEqual((out["s"]["level"], laid, on_the_land), (10.0, laid_, {}))
+            self.assertTrue((fine[8:16, 16:24] == (10.0 if laid_ else land)).all())
+        self.assertEqual(spaces_land({"land_rooms": {"7": {"space": "s", "lift": 0.0}}}), {"s"})
 
 if __name__ == "__main__":
     unittest.main()

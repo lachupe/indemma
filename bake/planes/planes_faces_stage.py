@@ -33,6 +33,7 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 from bake.planes import abrupt_face, footprint_levels
+from bake.inputs.spaces import land_spaces
 from bake.surface import surface_plates
 from bake.surface import surface_bake as sb
 from bake.water import marsh as marsh_rule
@@ -448,7 +449,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.global_planes.update(join_pieces.solved_planes(room_planes.solve, solved, keep, inputs, descs, pc.hold,
                                                       pc.side_facts, say, water_levels=water_today,
                                                       orders=room_planes.story_orders(map_path, readings),
-                                                      hill_faces=hill_faces, canyon_walls=canyon_walls))
+                                                      hill_faces=hill_faces, canyon_walls=canyon_walls,
+                                                      statements=hand_layers.statements(statements)))
     planes_rep = solved["report"]
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],
@@ -727,7 +729,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     room_planes.write_levels(levelled["rooms"], solved["levels"])
     folder.dump("heights.json", levelled)
     space_levels = room_planes.space_levels(inputs.get("levels"), solved["levels"])
-    footprints_laid = footprint_levels.lay(folder, map_path, inputs.get("levels") or {}, space_levels)
+    footprints_laid = footprint_levels.lay(folder, map_path, inputs.get("levels") or {}, space_levels,
+                                             land_spaces({"land_rooms": inputs.get("land_rooms")}))
     report["contract"] = contract(pf, folder, keep, say, map_path)
     final = measure("contract")
     lap("contract")

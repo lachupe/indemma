@@ -44,6 +44,20 @@ decider decides its level (its FIX.366 level, for a space by its front room that
 it is laid; stamp() lays it, no miniature exception in the decider or the stamp, and land_lay lays nothing before. A miniature's
 footprint still meets no room (the game's rule, GroundEdges).
 
+Revision of 2026-12-18, round 5 (the Stabilize session, HS.56; option 3): "A hand statement is a rule the solve must keep:
+miniature_levels and its re-solve with level pins honour the hand statements on the rooms they pin (heights_hand.json "above"/"below"),
+in the one place the pins are made, no HS.56 special case. If a pin and a statement conflict, the statement wins and the miniature's
+level follows the solved front." Moving the decision before the room planes is circular (the miniature's level is an output of
+room_planes.solve), so the land is not laid early. room_planes.solve() takes the hand statements; after miniature_levels() it lays,
+for every `above` (heights_hand.json has no "below" kind: an `above` names the upper room first) naming a room it floors at a level,
+an inequality row on the room that floor is read from (the front room through its chain, or the median member: miniature_levels()
+`sources`), re-solves, and reads the levels again off the re-solved planes before the level pins. A storey `above` is not a floor gap
+and is not laid. HS.56 (97472 over 16350, the east gate of Moria's realised room) is one case of the rule.
+Two more findings of the same round (the coordinator's probe): the stamp ran after planes_join's hold_beds() and laid some held AWAY
+gems' beds again (LH.6): footprint_levels.kept() now holds socket_fit.bed_mask() of surface.json's sockets with the rooms' blocks and the
+doors' thresholds, so the stamp never lays a held bed. A land space (FEAT.118, spaces.land_spaces(): its rooms are land rooms of the bake)
+was stamped though land_lay never laid one: decide() keeps its level and never stamps it.
+
 ## Why
 One decision per footprint; the side rule of the land decides the face or the opening on the land the footprint stands on, so an open
 room more than a step off the level is a defect of the land's own rule, not of the order.
@@ -59,4 +73,5 @@ Option 2 (loop until fixed) has no proved end and a bound would be a clamp; opti
 unlaid and shows a face where the land is flat.
 
 ## Sources
-FIX.976; FIX.971; ADR 0286, 0288; the bake1217zk reds; bake/planes/footprint_levels.py; bake/planes/planes_faces_stage.py.
+FIX.976; FIX.971; FIX.366; ADR 0286, 0288; the bake1217zk reds; bake/planes/footprint_levels.py; bake/planes/planes_faces_stage.py;
+bake/planes/room_planes.py statement_rows(); bake/inputs/miniature_levels.py.
