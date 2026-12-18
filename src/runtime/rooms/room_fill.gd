@@ -134,7 +134,7 @@ func start_shells(store_of_shells: TileStore) -> void:
 		_shell_task = FanOut.start(_read_shell, _shell_keys.size(), "RoomFill.shells")
 
 func _read_shell(index: int) -> void:
-	_shell_batches[index] = CaveShellDraw.batches_of(shells, _shell_rows[index])
+	_shell_batches[index] = CaveShellMeshes.batches_of(shells, _shell_rows[index])
 
 func shell_meshes(key: String) -> Array:
 	return _shell_meshes.get(key, [])
@@ -171,7 +171,7 @@ func step(until: int, block: bool = false) -> void:
 			return
 	while not _to_shell.is_empty():
 		var index: int = _to_shell.pop_back()
-		_shell_meshes[_shell_keys[index]] = CaveShellDraw.meshes_of(_shell_batches[index])
+		_shell_meshes[_shell_keys[index]] = CaveShellMeshes.meshes_of(_shell_batches[index])
 		_shell_batches[index] = null
 		shells_made += 1
 		if until >= 0 and Time.get_ticks_usec() >= until:
@@ -286,7 +286,7 @@ static func placed_bytes(raw: PackedByteArray) -> PackedByteArray:
 
 static func dressing_key(catalogue: MapCatalogue) -> Array:
 	var dial: Dictionary = DistanceDial.numbers(catalogue)
-	return [GraphicsWords.live_kit(), DistanceDial.tier_of(dial), dial, NatureKit.trial_on()]
+	return [str(GraphicsSettings.room_build()["trees"]), DistanceDial.tier_of(dial), dial, NatureKit.trial_on()]
 
 func dressing_stored(catalogue: MapCatalogue) -> bool:
 	return store != null and str(store.code.get(RoomTileKeys.DIAL, "")) == RoomTileKeys.dial_digest(catalogue)
@@ -321,7 +321,7 @@ func dressing(row: int, key: Array, catalogue: MapCatalogue) -> ReadyDressing:
 		return held
 	var at: int = _tile_of(row)
 	var tile_held: Dictionary = tile(at)
-	_make_dressings(at, tile_held, tile_held.get(PLACED, PackedByteArray()), PackedInt32Array([row]), key, catalogue)
+	_make_dressings(tile_held, tile_held.get(PLACED, PackedByteArray()), PackedInt32Array([row]), key, catalogue)
 	_lock.lock()
 	held = _dressings.get(row)
 	_lock.unlock()
@@ -371,7 +371,7 @@ func note_dressing(ready: bool) -> void:
 func dressing_counts() -> Dictionary:
 	return {"made": dressings_made, "looks": looks_made, "shells": shells_made, "instances": dressing_instances, "used": dressings_used, "produced": dressings_produced}
 
-func _make_dressings(at: int, whole: Dictionary, placed: PackedByteArray, rows: PackedInt32Array, key: Array, catalogue: MapCatalogue) -> void:
+func _make_dressings(whole: Dictionary, placed: PackedByteArray, rows: PackedInt32Array, key: Array, catalogue: MapCatalogue) -> void:
 	if rows.is_empty() or catalogue == null:
 		return
 	var kit: String = key[0]
@@ -432,7 +432,7 @@ func _read_at(index: int) -> void:
 	var at: int = _order[index]
 	var whole: Dictionary = _whole_tile(at)
 	_keep_light(at, whole)
-	_make_dressings(at, whole, whole[PLACED], _dressed_of[at], _fill_key, _catalogue.get_ref() as MapCatalogue)
+	_make_dressings(whole, whole[PLACED], _dressed_of[at], _fill_key, _catalogue.get_ref() as MapCatalogue)
 	var made: Dictionary = {}
 	for row: int in _rooms_of[at]:
 		var source := RoomSink.from_tile(whole, store.room_index(row), store, "")

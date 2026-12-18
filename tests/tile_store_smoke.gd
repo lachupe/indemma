@@ -254,8 +254,8 @@ func run() -> void:
 		"each point's surfaces are four bytes in CUSTOM0: its layer, the next, its share")
 	check_eq((arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray).size(), 12, "and four in CUSTOM1: the overlays")
 	check((arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray)[3] == 90 and (arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray)[11] == 90, "the dirt is CUSTOM1's fourth")
-	var meshes: Array = CaveShellDraw.meshes_of(CaveShellDraw.batches_of(file, row))
-	check((meshes[0][0] as ArrayMesh).get_surface_count() == 1 and (meshes[0][1] as PackedInt32Array) == PackedInt32Array([CaveShellDraw.WALLS]),
+	var meshes: Array = CaveShellMeshes.meshes_of(CaveShellMeshes.batches_of(file, row))
+	check((meshes[0][0] as ArrayMesh).get_surface_count() == 1 and (meshes[0][1] as PackedInt32Array) == PackedInt32Array([CaveShellMeshes.WALLS]),
 		"the shell's walls go to the map camera's mesh by their material key")
 	check((meshes[0][0] as ArrayMesh).surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM0 != 0, "a batch's surfaces go into its mesh")
 	var fill := RoomFill.new()

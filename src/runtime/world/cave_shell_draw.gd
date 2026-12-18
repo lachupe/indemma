@@ -17,13 +17,6 @@ var _cells := CaveShellCells.new()
 var _cells_for: int = -1
 
 const TOP_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
-const FLOOR: int = 0
-const WALLS: int = 1
-const TOP: int = 2
-const HIGH: int = 3
-const DARK: int = 4
-const BED: int = 5
-const BATCH_OF: Dictionary[String, int] = {"cave|floor": FLOOR, "cave|walls": WALLS, "cave|top": TOP, "cave|high": HIGH, "cave|dark": DARK, "cave|bed": BED}
 const BED_SHARE: float = 0.6
 const LOAD_REACH: float = 208.0
 const ASKED_MOST: int = 4
@@ -103,37 +96,7 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3, fill: RoomFill = 
 	wanted.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for row: Array in wanted.slice(0, ASKED_MOST - _asked.size()):
 		_asked[row[1]] = true
-		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellDraw.batches_of.bind(file, row[2]), take_up.bind(str(row[1])))
-
-static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
-	var format: int = 0
-	if arrays[Mesh.ARRAY_CUSTOM0] != null:
-		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
-	if arrays[Mesh.ARRAY_CUSTOM1] != null:
-		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
-	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
-
-static func batches_of(store: TileStore, row: Array) -> Array:
-	var out: Array = []
-	for one: Array in (store.tile_at(row).get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):
-		var batch: int = BATCH_OF.get(store.material_key(int(one[1])), -1)
-		if batch < 0:
-			store.fault("a batch of a material the cave shell does not draw")
-			continue
-		out.append([batch, one[2]])
-	return out
-
-static func meshes_of(batches: Array) -> Array:
-	var seen := ArrayMesh.new()
-	var within := ArrayMesh.new()
-	var seen_batches := PackedInt32Array()
-	var within_batches := PackedInt32Array()
-	for one: Array in batches:
-		var batch: int = one[0]
-		var inside: bool = batch == HIGH or batch == DARK
-		add_batch(within if inside else seen, one[1])
-		(within_batches if inside else seen_batches).append(batch)
-	return [[seen, seen_batches], [within, within_batches]]
+		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellMeshes.batches_of.bind(file, row[2]), take_up.bind(str(row[1])))
 
 func dress(meshes: Array, colour: String) -> void:
 	for part: Array in meshes:
@@ -144,7 +107,7 @@ func dress(meshes: Array, colour: String) -> void:
 func take_up(batches: Variant, key: String) -> void:
 	if not _asked.erase(key) or not batches is Array:
 		return
-	attach(meshes_of(batches), key)
+	attach(CaveShellMeshes.meshes_of(batches), key)
 
 func attach(meshes: Array, key: String) -> void:
 	var frame: String = key.get_slice("|", 0)
@@ -183,13 +146,13 @@ func bed_of(colour: String) -> Material:
 
 func material_for(batch: int, colour: String) -> Material:
 	match batch:
-		FLOOR:
+		CaveShellMeshes.FLOOR:
 			return ground_of(colour)
-		TOP:
+		CaveShellMeshes.TOP:
 			return top_of(colour)
-		DARK:
+		CaveShellMeshes.DARK:
 			return dark_material()
-		BED:
+		CaveShellMeshes.BED:
 			return bed_of(colour)
 	return material_of(colour)
 

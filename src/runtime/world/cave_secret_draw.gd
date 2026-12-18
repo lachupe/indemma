@@ -45,7 +45,7 @@ func follow(draw: CaveShellDraw, frame: String, storeys: Array[int], origin: Vec
 		if not _built.has(id):
 			if not _asked.has(id):
 				_asked[id] = true
-				_jobs.run(&"cave_secrets", _jobs.stamp(&"cave_secrets"), CaveShellDraw.batches_of.bind(draw.file, rows[key]["block"]),
+				_jobs.run(&"cave_secrets", _jobs.stamp(&"cave_secrets"), CaveShellMeshes.batches_of.bind(draw.file, rows[key]["block"]),
 					take_up.bind(id, draw.file.look_of(frame), rows[key]))
 			continue
 		var node: Node3D = _built[id]
@@ -68,7 +68,7 @@ func follow(draw: CaveShellDraw, frame: String, storeys: Array[int], origin: Vec
 func take_up(batches: Variant, id: String, colour: String, row: Dictionary) -> void:
 	if not _asked.erase(id) or not batches is Array or _draw == null:
 		return
-	var meshes: Array = CaveShellDraw.meshes_of(batches)
+	var meshes: Array = CaveShellMeshes.meshes_of(batches)
 	_draw.dress(meshes, colour)
 	var node := Node3D.new()
 	node.name = "Secret_%d" % _built.size()

@@ -1,0 +1,40 @@
+class_name CaveShellMeshes
+extends RefCounted
+
+const FLOOR: int = 0
+const WALLS: int = 1
+const TOP: int = 2
+const HIGH: int = 3
+const DARK: int = 4
+const BED: int = 5
+const BATCH_OF: Dictionary[String, int] = {"cave|floor": FLOOR, "cave|walls": WALLS, "cave|top": TOP, "cave|high": HIGH, "cave|dark": DARK, "cave|bed": BED}
+
+static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
+	var format: int = 0
+	if arrays[Mesh.ARRAY_CUSTOM0] != null:
+		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	if arrays[Mesh.ARRAY_CUSTOM1] != null:
+		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
+
+static func batches_of(store: TileStore, row: Array) -> Array:
+	var out: Array = []
+	for one: Array in (store.tile_at(row).get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):
+		var batch: int = BATCH_OF.get(store.material_key(int(one[1])), -1)
+		if batch < 0:
+			store.fault("a batch of a material the cave shell does not draw")
+			continue
+		out.append([batch, one[2]])
+	return out
+
+static func meshes_of(batches: Array) -> Array:
+	var seen := ArrayMesh.new()
+	var within := ArrayMesh.new()
+	var seen_batches := PackedInt32Array()
+	var within_batches := PackedInt32Array()
+	for one: Array in batches:
+		var batch: int = one[0]
+		var inside: bool = batch == HIGH or batch == DARK
+		add_batch(within if inside else seen, one[1])
+		(within_batches if inside else seen_batches).append(batch)
+	return [[seen, seen_batches], [within, within_batches]]

@@ -4066,7 +4066,7 @@
     "src/runtime/rooms/dressing_job.gd",
     "src/shared/rooms/dressing_rows.gd",
     "src/shared/rooms/dressing_store.gd",
-    "src/runtime/rooms/room_tiles.gd:dressing_of",
+    "src/runtime/rooms/room_tiles.gd:dressing_row",
     "bake/room_tiles/produce.gd",
     "src/runtime/rooms/terrain_dressing.gd",
     "src/runtime/world/dial_follow.gd",
@@ -12514,6 +12514,7 @@
     "src/runtime/world/map_filler.gd",
     "src/runtime/rooms/terrain_dressing.gd",
     "src/runtime/rooms/dressing_job.gd",
+    "src/runtime/rooms/room_fill.gd",
     "src/shared/rooms/nature_kit.gd",
     "bake/room_tiles/room_emit.gd"
    ],

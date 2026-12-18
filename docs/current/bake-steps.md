@@ -579,7 +579,7 @@ The plan and the tickets are in [the bake track](../plan/bake-track.md); this is
   colour 3 bytes, flags (1 tilted, 2 behaves, 4 pick target, 8 shadow)); **P** placement rows (u32 groups of u16 room,
   kind, own, extra; u32 rows, 3 x i32 base; planes of position u16 x3, yaw u8, scale u8 (log2 x 32 + 128), colour 3 bytes,
   class u8, rank u16, start u8 (255 a 1.0)). The cave shell's tiles hold G only; its formations and fields stay blocks of
-  their own in the same file. A worker reads and unpacks a tile (`CaveShellDraw.batches_of()`); its meshes are made on
+  their own in the same file. A worker reads and unpacks a tile (`CaveShellMeshes.batches_of()`); its meshes are made on
   the main thread (`meshes_of()`): the headless dummy renderer is not safe for meshes made on workers (PERF.36 slice 1).
 - **The room tiles** (`room_tiles.bin`, PERF.36; facts row `room.static_geometry`): RTL1, binary sorted tables then the
   tiles' zstd blocks (`bake/tiles/pack.py write_rooms_file()`, read by `TileStore.read_rooms()`): a string table, the stamps
