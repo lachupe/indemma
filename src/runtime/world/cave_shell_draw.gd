@@ -106,6 +106,43 @@ static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
 			format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << (Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT + part * Mesh.ARRAY_FORMAT_CUSTOM_BITS)
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
 
+static func warm_drawn() -> Array[Dictionary]:
+	var store: TileStore = TileStore.read(BakeFolder.folder().path_join(TileStore.NAME))
+	var shapes: Dictionary[String, bool] = {}
+	var drawn: Array[Dictionary] = []
+	for frame: String in store.frames:
+		var storeys: Dictionary = (store.frames[frame] as Dictionary).get("storeys", {})
+		for storey: String in storeys:
+			var cells: Dictionary = storeys[storey]
+			for cell: String in cells:
+				for one: Array in batches_of(store, cells[cell]):
+					var shape: String = shape_of(one)
+					if shapes.has(shape):
+						continue
+					shapes[shape] = true
+					drawn.append({"piece": warm_piece(one)})
+	return drawn
+
+static func shape_of(one: Array) -> String:
+	var arrays: Array = one[1]
+	var present := PackedStringArray()
+	for slot: int in arrays.size():
+		present.append("1" if arrays[slot] != null else "0")
+	return "%s|%s" % ["dark" if int(one[0]) == DARK else "rock", "".join(present)]
+
+static func warm_piece(one: Array) -> MeshInstance3D:
+	var mesh := ArrayMesh.new()
+	add_batch(mesh, one[1])
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	if int(one[0]) == DARK:
+		piece.material_override = CaveLight.lost_ceiling()
+	else:
+		var rock := ShaderMaterial.new()
+		rock.shader = TOP_SHADER
+		piece.material_override = rock
+	return piece
+
 static func batches_of(store: TileStore, row: Array) -> Array:
 	var out: Array = []
 	for one: Array in (store.tile_at(row).get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):

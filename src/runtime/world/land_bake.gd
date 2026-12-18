@@ -225,6 +225,12 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 		_viewports.append(viewport)
 		_bake_materials.append(material)
 
+static func warm_drawn() -> Array[Dictionary]:
+	var piece := MeshInstance3D.new()
+	piece.mesh = LandBind.pass_quad(float(CHUNK), 2)
+	piece.material_override = VARIANT_MATERIALS["LAND_BAKE"]
+	return [{"piece": piece, "needs": {"heavy": true}}]
+
 func warmed() -> bool:
 	return not stopped and warm_stage >= 2 and not levels.is_empty() and levels.all(func(level: Level) -> bool:
 		return level.origin != Vector2(INF, INF))
