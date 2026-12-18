@@ -1,7 +1,7 @@
 ---
 id: "FEAT.238"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
@@ -46,6 +46,10 @@ Next action: the user looks at the room card and the Log (the face was already D
 bold lines are new)
 Blockers / unverified: the edit machine not compared by capture.
 
-## Question for the user
+## Answer 2026-12-17
 
-Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
+The question: Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
+
+The user's words (status board answer 1ad48e5444e2, 2026-12-17 23:06):
+
+> its ok, close

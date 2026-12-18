@@ -33,6 +33,13 @@ The census of 2026-11-20: 964 single MeshInstance3D nodes in Bree (1.5 M triangl
 Filed from the performance draft of 2026-11-21 (the user's list, in the user's order, and the additions); to refine, with a
 Fable adviser where a design call stops it.
 
+
+### Laptop run 2026-12-17 (evidence)
+
+The user, 2026-12-17, about this laptop run: "Basically it was lagging a lot, still. Took some 10-20 seconds untol every detail loaded. Froze quite a bit".
+Report: storage/perf/laptop-run-2026-12-17-2123.md (laptop, main 65f370d5d1, Godot 4.7.2, Intel ARL iGPU, render scale 0.7, BALANCED power mode, ~10 fps, GPU-bound: gpu p50 88 ms, frame p50 98 / p99 639).
+laptop draw 19.4 s over 449 frames (avg 48 ms per frame), gpu p50 88 ms, GPU-bound on the iGPU: fewer draw calls through batching is a candidate lever.
+
 ## Handoff / resume
 
 Updated: 2026-11-21

@@ -105,3 +105,23 @@ gets no place bed (SAME_SOUND in tools/readings_sound.py; smithy and forge, inn 
 the user's word on the stated sounds ("Yours sound more unportant, they probably have to come in top"). The registry's
 sound.action row is split into sound.step, sound.ui and sound.skill, each with its own owner; FightSounds' voice of
 the player's character is own_voice(), so voice_of() names the mob voice's owner alone.
+
+## Slice 2026-12-17 (branch feat/sound-content-1217)
+
+The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-content features: FEAT.550, 551, 553, 564 and
+584. ... COntinue work on thise".
+
+- Wired: MUME's flags as the second source of a place. tools/readings_sound.py reads the map seed's load and mob flags
+  (data/map): where the reading and the name give no place, a room indoors with RENT is an inn, with SHOP, FOOD_SHOP,
+  WEAPON_SHOP or ARMOUR_SHOP a shop, with STABLE or PET_SHOP a stable, with a guild flag a guild; FERRY anywhere is a
+  quay. Outdoor guildmasters and peddlers get no hall. A place left (ruined, abandoned) stays silent. The table's inputs
+  carry a hash of the place flags (`place_flags_sha256`), so a flag change shows as a stale table in sound_coverage.
+- New places by words and reading kind, after the existing ones so none of them moved: stable, barracks (guardrooms,
+  guardhouses), guild, quay (docks, piers, jetties) and graveyard.
+- Table regenerated: no room's existing place changed; added are 86 barracks, 58 stables, 46 guilds, 43 quays, 10
+  graveyards, 11 inns and 1 shop (the last two by flag, audible now with the installed inn and shop beds).
+- Remaining: the stable, barracks, guild, quay and graveyard beds are `wanted` with no file and silent until a take is
+  chosen (see [Recordings still needed (2026-12-17)](../../../plan/sound.md#recordings-still-needed-2026-12-17)); the
+  user's listen. Rooms with RENT in orc warrens and caves now carry the inn's bed (talk, a hearth, mugs): to be heard.
+- Tests: tests/test_readings_sound.py (new places by words, flags only indoors and only as the second source, the seed
+  reaching the table).

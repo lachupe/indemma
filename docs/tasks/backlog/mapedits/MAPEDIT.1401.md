@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1401"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,6 @@ request_id: "360b629e084e3040884144b461457ea4"
 requested_at: "2026-12-08T21:44:35Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 f85362935cba19b7 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1401 — why is there double arrow?
