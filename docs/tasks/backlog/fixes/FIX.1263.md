@@ -42,7 +42,7 @@ held/drawn bookkeeping (_held, _drawn_at, read_measures) against a pass that did
 ## Handoff / resume
 
 Updated: 2026-12-18 (Europe; fix1263 session, laptop)
-Branch: fix/land-tile-unfilled-1218 @ 5fb60751e4
+Branch: fix/land-tile-unfilled-1218 @ 99c79cffb0 (PLEASE LAND sent)
 Implemented: LandBake keeps a render state per pass (asked / drew / blank). At frame_post_draw the pass viewport's
 visible draw calls, as the renderer reports them, answer each asked pass. No pass is planned and no tile copied while a
 pass waits for a drawn frame; a tile is copied and held only when all five passes drew; one blank pass drops the flight
@@ -51,5 +51,5 @@ Cause: LandBake copied the pass viewports on the next process frame without know
 frames run without drawing while the window is dimmed (no keyboard, pointer outside: UnseenWindow draws at the dim rate),
 unseen or minimised; the copy then took render targets never drawn (a freshly resized one is uninitialised memory).
 The warm-up lead is not the cause: Godot 4.7.2 waits for the ubershader pipeline on that draw (render_forward_mobile.cpp).
-Validation: land_bake_held_smoke (fast tier, 14 checks) passes on the test machine; quick_gate --landing: see report.
+Validation: land_bake_held_smoke (fast tier, 14 checks); quick_gate --landing --add-test=land_bake_held_smoke PASSED (5 of 5) and handover_check ok on the test machine.
 Next action: land; then the laptop walk with the window in the background while the land bakes (acceptance 2).
