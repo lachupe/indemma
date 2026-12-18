@@ -13380,6 +13380,27 @@
    "state": "open"
   },
   {
+   "id": "lab.bree_face",
+   "sees": "how a house lab Bree timber house dresses its exterior bays, infill, paint and windows: Fixture.face names the framing pattern (posts, braces, cross, boards), infill material (plaster, plank, clay, mud_brick, red_brick, stone), wall paint, frame paint and window style (plain, shuttered, multipane, boarded); plan.face_wrong refuses unknown words; vary._face draws unspecified face fields per house on its own seed stream while preserving room words; _bay_framing and _window_dressing place framing relief and shutters only on non-touching exterior stretches inside the family proud reach",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/plan.py:Face",
+   "record": "",
+   "readers": [
+    "tools/house_lab/plan.py",
+    "tools/house_lab/vary.py",
+    "tools/house_lab/checks.py",
+    "tools/house_lab/bree.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_bree.py"
+   ],
+   "drawn_check": "tests/test_lab_bree.py checks every framing pattern, infill, paint, window style, touching-stretch exclusion, h5-up/h9-up upper street fronts and the full Bree streets mockup against town_faults and checks.run_all",
+   "ticket": "FEAT.633 Bree face and streets mockup",
+   "state": "open"
+  },
+  {
    "id": "room.late_plan",
    "sees": "a room the window draws stands even when its plan does not come: once the plans' worker has run a batch PLAN_STALL_MSEC without an answer, the window's waking rooms are finished on the main thread, one a frame (FIX.62); the plans run high priority within the queues' share of the pool (Workers.queued_most(), FIX.1196), so only that share held busy stalls them",
    "stage": "runtime",

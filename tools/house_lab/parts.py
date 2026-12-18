@@ -104,6 +104,18 @@ ROOF_PARAPET = STOREY / 4
 ROOF_ENDS = ("gable", "half", "hip")
 HALF_HIP_KNEE = 0.6
 SOFFIT_BOARD = q("0.05")
+FACE_PATTERNS = ("", "plain", "posts", "braces", "cross", "boards")
+INFILLS = ("", "plaster", "plank", "clay", "mud_brick", "red_brick", "stone")
+INFILL_MATERIALS = ("plaster", "plank", "clay", "mud_brick", "red_brick")
+WINDOW_STYLES = ("", "plain", "shuttered", "multipane", "boarded")
+PAINTS: dict[str, str] = {
+    "cream": "e8dfcc", "pale_blue": "9ab4c8", "bright_blue": "4a78a8", "yellow": "d8b84c",
+    "ochre": "c6943a", "green": "4e8a4e", "dark_brown": "4a3628", "black": "2b2928",
+    "grime": "4e4842", "weathered": "7c7264", "white": "e8e4da", "dark_timber": "32241a",
+    "terracotta": "a85640", "warm_grey": "8a857c", "sage": "8c9e7e", "warm_cream": "dfd2b8",
+}
+FACE_RELIEF = 0.04
+FACE_BEAM = 0.16
 
 
 def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
@@ -288,6 +300,7 @@ MATERIALS: dict[str, str] = {
     "vault_web": "stone", "flagstones": "stone", "stone_step": "stone",
     "stair_landing": "stone", "stair_arch": "stone",
     "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "joist_end": "timber", "jetty_bracket": "timber", "soffit": "plank", "hatch": "plank",
+    "stud": "timber", "top_rail": "timber", "brace": "timber", "shutter": "shutter", "mullion": "timber", "window_board": "plank", "window_pane": "glass",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",

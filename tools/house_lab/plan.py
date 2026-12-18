@@ -45,6 +45,15 @@ class Look:
 
 
 @dataclass(frozen=True)
+class Face:
+    pattern: str = ""
+    infill: str = ""
+    paint: str = ""
+    frame_paint: str = ""
+    windows: str = ""
+
+
+@dataclass(frozen=True)
 class Colonnade:
     hall: str
     spacing: Fraction
@@ -103,6 +112,7 @@ class Fixture:
     ridge: str = ""
     street: str = ""
     roof_ends: str = ""
+    face: Face = Face()
 
     @property
     def abut(self) -> tuple[str, ...]:
@@ -147,6 +157,27 @@ def gable_jetty_wrong(fixture: Fixture) -> list[Diagnostic]:
         return [Diagnostic("gable_jetty_without_jetty", fixture.key, P.q(0), P.q(0), "jetty",
                            "a gable steps out only over a jettied storey")]
     return []
+
+
+def face_wrong(fixture: Fixture) -> list[Diagnostic]:
+    f = fixture.face
+    out = []
+    if f.pattern not in P.FACE_PATTERNS:
+        out.append(Diagnostic("face_pattern_unknown", fixture.key, P.q(0), P.q(0), "face",
+                              f"face pattern {f.pattern} is unknown"))
+    if f.infill not in P.INFILLS:
+        out.append(Diagnostic("face_infill_unknown", fixture.key, P.q(0), P.q(0), "face",
+                              f"face infill {f.infill} is unknown"))
+    if f.paint and f.paint not in P.PAINTS:
+        out.append(Diagnostic("face_paint_unknown", fixture.key, P.q(0), P.q(0), "face",
+                              f"face paint {f.paint} is unknown"))
+    if f.frame_paint and f.frame_paint not in P.PAINTS:
+        out.append(Diagnostic("face_frame_paint_unknown", fixture.key, P.q(0), P.q(0), "face",
+                              f"frame paint {f.frame_paint} is unknown"))
+    if f.windows not in P.WINDOW_STYLES:
+        out.append(Diagnostic("face_windows_unknown", fixture.key, P.q(0), P.q(0), "face",
+                              f"window style {f.windows} is unknown"))
+    return out
 
 
 def jetty_steps(fixture: Fixture) -> dict[int, Fraction]:
@@ -281,17 +312,38 @@ class Builder:
         wx, wz = _rot(self.heading, x - px, z - pz)
         return [round(wx, ROUND), round(y + self.lift, ROUND), round(wz, ROUND)]
 
+    def infill_mat(self) -> str:
+        if self.m.trim is not None and self.fixture.face.infill:
+            return self.fixture.face.infill
+        return "plaster"
+
+    def infill_colour(self) -> str:
+        return P.PAINTS.get(self.fixture.face.paint, "")
+
+    def frame_colour(self) -> str:
+        return P.PAINTS.get(self.fixture.face.frame_paint, "")
+
     def add(self, key: str, part: str, shape: str, role: str, layer: str, source: dict, centre, size, yaw: float = 0.0,
             pitch: float = 0.0, variant: str = "block", storey: int = 0, group: str = "", parent: str = "",
-            roll: float = 0.0, apex: float | None = None, material: str | None = None, hull: tuple | None = None) -> None:
+            roll: float = 0.0, apex: float | None = None, material: str | None = None, hull: tuple | None = None,
+            colour: str = "") -> None:
+        mat = material or P.material(part)
+        col = colour
+        if self.m.trim is not None and part in ("gable", "mono_wall"):
+            if material is None and self.fixture.face.infill:
+                mat = self.fixture.face.infill
+            if not col and self.fixture.face.paint:
+                col = self.infill_colour()
         row = {
             "key": key, "part": part, "variant": variant, "shape": shape, "role": role, "layer": layer, "source": source,
-            "material": material or P.material(part), "storey": storey, "group": group, "parent": parent,
+            "material": mat, "storey": storey, "group": group, "parent": parent,
             "local": {"origin": [round(float(v), ROUND) for v in centre], "yaw": round(yaw % 360, ROUND),
                       "pitch": round(pitch, ROUND)},
             "origin": self.world(*[float(v) for v in centre]), "yaw": round((yaw + self.heading) % 360, ROUND),
             "pitch": round(pitch, ROUND), "roll": round(roll, ROUND), "size": [round(float(v), ROUND) for v in size],
         }
+        if col:
+            row["colour"] = col
         if apex is not None:
             row["apex"] = apex
         if hull is not None:
@@ -336,7 +388,7 @@ class Builder:
 
     def wall_bands(self, base: float, top: float, y0: float, y1: float) -> list[tuple[float, float, str]]:
         cuts = [(lo, hi, "stone" if stone else "") for lo, hi, stone in self.stone_bands(y0, y1)]
-        if self.m.trim is None:
+        if self.m.trim is None or self.fixture.face.pattern == "boards" or self.fixture.face.infill == "stone":
             return cuts
         foot = max(base, float(self.fixture.stone_to))
         rail = (foot, foot + float(self.m.trim))
@@ -357,10 +409,11 @@ class Builder:
 
     def box_on_run(self, run, key: str, part: str, role: str, layer: str, source: dict, t0: float, t1: float,
                    z0: float, z1: float, y0: float, y1: float, variant: str = "block", storey: int = 0, yaw: float = 0.0,
-                   group: str = "") -> None:
+                   group: str = "", roll: float = 0.0, material: str | None = None, colour: str = "") -> None:
         box = on_run(run, t0, t1, z0, z1, y0, y1, yaw)
         if box is not None:
-            self.add(key, part, "box", role, layer, source, *box, variant=variant, storey=storey, group=group)
+            self.add(key, part, "box", role, layer, source, *box, variant=variant, storey=storey, group=group,
+                     roll=roll, material=material, colour=colour)
 
 
 def run_point(run, t: float, z: float) -> tuple[float, float]:
@@ -447,6 +500,114 @@ def _leaf(b: Builder, line: Line, row: dict, storey: int) -> None:
           (length, head, thick), line.yaw + angle, storey=storey)
 
 
+def _on_touch(fixture: Fixture, line, t0: float, t1: float) -> bool:
+    if not fixture.touch:
+        return False
+    a = math.radians(line.yaw)
+    nx, nz = round(math.sin(a), 12), round(math.cos(a), 12)
+    p0 = run_point(line, t0, 0.0)
+    p1 = run_point(line, t1, 0.0)
+    w, d = float(fixture.size[0]), float(fixture.size[1])
+    if nz < -0.5 and abs(p0[1]) <= 1e-6:
+        side, s0, s1 = "north", min(p0[0], p1[0]), max(p0[0], p1[0])
+    elif nz > 0.5 and abs(p0[1] - d) <= 1e-6:
+        side, s0, s1 = "south", min(p0[0], p1[0]), max(p0[0], p1[0])
+    elif nx < -0.5 and abs(p0[0]) <= 1e-6:
+        side, s0, s1 = "west", min(p0[1], p1[1]), max(p0[1], p1[1])
+    elif nx > 0.5 and abs(p0[0] - w) <= 1e-6:
+        side, s0, s1 = "east", min(p0[1], p1[1]), max(p0[1], p1[1])
+    else:
+        return False
+    return any(ts == side and min(s1, float(hi)) - max(s0, float(lo)) > 1e-6 for ts, lo, hi in fixture.touch)
+
+
+def _diag_bar(b: Builder, line, key: str, source: dict, storey: int, t0: float, y0: float, t1: float, y1: float,
+              z0: float, z1: float, beam: float, colour: str) -> None:
+    dt, dy = t1 - t0, y1 - y0
+    length = math.hypot(dt, dy)
+    if length <= beam:
+        return
+    cx, cz = run_point(line, (t0 + t1) / 2, (z0 + z1) / 2)
+    angle = math.degrees(math.atan2(dy, dt))
+    b.add(key, "brace", "box", "detail", "walls", source, (cx, (y0 + y1) / 2, cz), (length, beam, z1 - z0),
+          yaw=line.yaw, roll=angle, storey=storey, colour=colour)
+
+
+def _bay_framing(b: Builder, line, key: str, t0: float, t1: float, base: float, top: float, storey: int, source: dict) -> None:
+    pattern = b.fixture.face.pattern
+    if line.kind != "exterior" or b.m.trim is None or pattern not in ("posts", "braces", "cross"):
+        return
+    if _on_touch(b.fixture, line, t0, t1):
+        return
+    foot = max(base, float(b.fixture.stone_to)) + float(b.m.trim)
+    head = base + top
+    if head - foot < 0.8 or t1 - t0 < 0.6:
+        return
+    beam = P.FACE_BEAM
+    relief = P.FACE_RELIEF
+    fcol = b.frame_colour()
+    src = dict(source, rule=f"bree face framing ({pattern})")
+    b.box_on_run(line, f"{key}/top-rail", "top_rail", "detail", "walls", src, t0, t1, 0.0, relief, head - beam, head,
+                 storey=storey, colour=fcol)
+    inner_top = head - beam
+    span = t1 - t0
+    sub_count = max(1, round(span / 2.0)) if span >= 2.2 else 1
+    step = span / sub_count
+    cuts = [t0 + i * step for i in range(sub_count + 1)]
+    for i in range(1, sub_count):
+        s = cuts[i]
+        b.box_on_run(line, f"{key}/stud-{i}", "stud", "detail", "walls", src, s - beam / 2, s + beam / 2, 0.0, relief,
+                     foot, inner_top, storey=storey, colour=fcol)
+    if pattern == "braces":
+        for i in range(sub_count):
+            a, c = cuts[i] + beam / 2, cuts[i + 1] - beam / 2
+            if c - a < 0.7:
+                continue
+            mid = (a + c) / 2
+            _diag_bar(b, line, f"{key}/brace-{i}-l", src, storey, a, foot + 0.1, mid, inner_top - 0.1, 0.0, relief, beam * 0.85, fcol)
+            _diag_bar(b, line, f"{key}/brace-{i}-r", src, storey, c, foot + 0.1, mid, inner_top - 0.1, 0.0, relief, beam * 0.85, fcol)
+    elif pattern == "cross":
+        for i in range(sub_count):
+            a, c = cuts[i] + beam / 2, cuts[i + 1] - beam / 2
+            if c - a < 0.6:
+                continue
+            _diag_bar(b, line, f"{key}/cross-{i}-a", src, storey, a, foot + 0.1, c, inner_top - 0.1, 0.0, relief * 0.7, beam * 0.85, fcol)
+            _diag_bar(b, line, f"{key}/cross-{i}-b", src, storey, c, foot + 0.1, a, inner_top - 0.1, relief * 0.7, relief * 1.4, beam * 0.85, fcol)
+
+
+def _window_dressing(b: Builder, line, key: str, t0: float, t1: float, c0: float, c1: float, sill: float, head: float,
+                     skin: float, base: float, storey: int, source: dict) -> None:
+    style = b.fixture.face.windows
+    if line.kind != "exterior" or not style or style == "plain":
+        return
+    src = dict(source, rule=f"bree window style ({style})")
+    if style == "shuttered" and not _on_touch(b.fixture, line, t0, t1):
+        sw = min((c1 - c0) / 2, max(0.0, c0 - t0), max(0.0, t1 - c1))
+        if sw >= 0.25:
+            b.box_on_run(line, f"{key}/shutter-l", "shutter", "detail", "walls", src, c0 - sw, c0 - 0.04, 0.0, P.FACE_RELIEF + 0.01,
+                         base + sill, base + head, storey=storey)
+            b.box_on_run(line, f"{key}/shutter-r", "shutter", "detail", "walls", src, c1 + 0.04, c1 + sw, 0.0, P.FACE_RELIEF + 0.01,
+                         base + sill, base + head, storey=storey)
+    elif style == "multipane":
+        fcol = b.frame_colour()
+        mid = (c0 + c1) / 2
+        b.box_on_run(line, f"{key}/pane", "window_pane", "detail", "walls", src, c0, c1, -skin + 0.01, -skin + 0.03,
+                     base + sill, base + head, storey=storey)
+        b.box_on_run(line, f"{key}/mullion-v", "mullion", "detail", "walls", src, mid - 0.04, mid + 0.04, -skin, -skin + 0.06,
+                     base + sill, base + head, storey=storey, colour=fcol)
+        h = head - sill
+        for k, frac in enumerate((0.35, 0.68)):
+            my = base + sill + h * frac
+            b.box_on_run(line, f"{key}/mullion-h-{k}", "mullion", "detail", "walls", src, c0, c1, -skin, -skin + 0.06,
+                         my - 0.03, my + 0.03, storey=storey, colour=fcol)
+    elif style == "boarded":
+        h = head - sill
+        for k, frac in enumerate((0.2, 0.5, 0.8)):
+            by = base + sill + h * frac
+            b.box_on_run(line, f"{key}/board-{k}", "window_board", "detail", "walls", src, c0, c1, -skin + 0.02, -skin + 0.08,
+                         by - 0.09, by + 0.09, storey=storey, colour=P.PAINTS["grime"])
+
+
 def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door_rows: list, state: str) -> None:
     seg = result.segments[index]
     part = P.PARTS[seg.part]
@@ -477,16 +638,24 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
         railed = P.material(part_key) == "plaster" and z1 >= -1e-9
         cuts = (b.wall_bands(base, base + top, base + y0, base + y1) if railed else
                 [(lo, hi, "stone" if stone else "") for lo, hi, stone in b.stone_bands(base + y0, base + y1)])
+        infill_mat = b.infill_mat() if P.material(part_key) == "plaster" else None
+        infill_col = b.infill_colour() if P.material(part_key) == "plaster" else ""
+        frame_col = b.frame_colour() if P.material(part_key) == "timber" else ""
         for lo, hi, kind in cuts:
+            pk = "base_course" if kind == "stone" else "sill_beam" if kind == "rail" else part_key
+            mat = None if kind else infill_mat
+            col = b.frame_colour() if kind == "rail" else ("" if kind == "stone" else (infill_col or frame_col))
             b.box_on_run(line, f"{key}/{name}" + ("/stone" if kind == "stone" and hi < base + y1 else "/rail" if kind == "rail" else ""),
-                         "base_course" if kind == "stone" else "sill_beam" if kind == "rail" else part_key, role, layer, src or source,
-                         a, c, z0, z1, lo, hi, var, storey)
+                         pk, role, layer, src or source,
+                         a, c, z0, z1, lo, hi, var, storey, material=mat, colour=col)
 
     if part.opening is None:
         box("exterior", outer_part or seg.part, outer, t0, t1, -skin, 0.0, 0.0, top)
         box("interior", inner_part or seg.part, inner, t0, t1, -depth, -skin, 0.0, top)
         if variant == "beam":
             box("beam", seg.part, "exterior", t0, t1, 0.0, 0.2, top * 0.5 - 0.15, top * 0.5 + 0.15)
+        if b.detail:
+            _bay_framing(b, line, key, t0, t1, base, top, storey, source)
         return
     o = part.opening
     mid = float(seg.start + seg.end) / 2
@@ -525,6 +694,8 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
     if blind:
         box("glass", "blind_glass", "frame", c0, c1, -skin, -skin + 0.1, sill, head)
         box("backing", b.kit.backing, "solid", t0, t1, -depth, -skin, 0.0, top)
+        if b.detail and line.kind == "exterior" and o.sill > 0:
+            _window_dressing(b, line, key, t0, t1, c0, c1, sill, head, skin, base, storey, source)
         return
     box("clear", seg.part, "clear", c0, c1, -depth, 0.0, sill, head)
     if o.sill == 0:
@@ -547,6 +718,8 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
             box("approach", seg.part, "reserve", c0, c1, proj + 0.8, proj + 3.8, rise + 0.3, head, "reserve",
                 dict(source, rule="clear approach"))
     elif line.kind == "exterior":
+        if b.detail:
+            _window_dressing(b, line, key, t0, t1, c0, c1, sill, head, skin, base, storey, source)
         box("shutter-swing-left", seg.part, "reserve", c0 - float(o.clear) / 2, c0, proj, proj + float(o.clear) / 2,
             sill, head, "reserve", dict(source, rule="shutter swing"))
         box("shutter-swing-right", seg.part, "reserve", c1, c1 + float(o.clear) / 2, proj, proj + float(o.clear) / 2,
@@ -856,19 +1029,24 @@ def _posts(b: Builder, table: dict) -> None:
         plain = P.material(v.part) == "stone" or not outer
         bands = [(base, base + top, False)] if plain else b.stone_bands(base, base + top)
         face = post_face(b.fixture, b.m, v)
+        fcol = b.frame_colour() if outer else ""
+        icol = b.infill_colour() if outer else ""
+        imat = b.infill_mat() if outer else None
         if face is not None:
             fx0, fz0, fx1, fz1 = (float(c) for c in face)
             for lo, hi, stone in bands:
                 b.add(f"post/{v.key}" + ("/stone" if stone and hi < base + top else ""), "quoin" if stone else v.part, "box",
                       "solid", "walls", source, ((fx0 + fx1) / 2, (lo + hi) / 2, (fz0 + fz1) / 2), (fx1 - fx0, hi - lo, fz1 - fz0),
-                      storey=v.storey)
+                      storey=v.storey, colour="" if stone else fcol)
         fill = dict(source, rule=f"the {v.kind} post's depth behind its face" if face else "a touching side shows the neighbour's post")
         cuts = [(base, base + top, "")] if plain else b.wall_bands(base, base + top, base, base + top)
         for i, (a0, c0, a1, c1) in enumerate(_around(v.box, face)):
             for lo, hi, kind in cuts:
+                pk = "base_course" if kind == "stone" else "sill_beam" if kind == "rail" else b.kit.end
                 b.add(f"post/{v.key}/fill-{i}" + ("/stone" if kind == "stone" and hi < base + top else "/rail" if kind == "rail" else ""),
-                      "base_course" if kind == "stone" else "sill_beam" if kind == "rail" else b.kit.end, "box", "solid", "walls", fill,
-                      ((a0 + a1) / 2, (lo + hi) / 2, (c0 + c1) / 2), (a1 - a0, hi - lo, c1 - c0), storey=v.storey)
+                      pk, "box", "solid", "walls", fill,
+                      ((a0 + a1) / 2, (lo + hi) / 2, (c0 + c1) / 2), (a1 - a0, hi - lo, c1 - c0), storey=v.storey,
+                      material=None if kind else imat, colour=fcol if kind == "rail" else ("" if kind == "stone" else icol))
         b.markers.append({"key": f"{v.key}/axes", "kind": "axes", "at": b.world(float(v.at[0]), base, float(v.at[1])),
                           "yaw": b.heading % 360})
 
@@ -1930,7 +2108,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                                     f"({float(P.LEVEL):g}); give the house a storey below"))
     fits = _fits(lines, fixture.family)
     roofing, roof_wrong = roof_look(fixture)
-    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs) + battlement_wrong(fixture, rooms, table) + roof_wrong + stranded_wrong(fixture) + jetty_wrong(fixture) + gable_jetty_wrong(fixture) + ridge_wrong(fixture) + roof_ends_wrong(fixture)
+    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs) + battlement_wrong(fixture, rooms, table) + roof_wrong + stranded_wrong(fixture) + jetty_wrong(fixture) + gable_jetty_wrong(fixture) + ridge_wrong(fixture) + roof_ends_wrong(fixture) + face_wrong(fixture)
     if fixture.roof and fixture.roof != BATTLEMENTS:
         wrong += [Diagnostic("tall_room_under_a_roof", r.key, r.x0, r.x1, "hall", f"{r.key} is {r.levels} storeys tall under a "
                              "roof the roof builder does not raise") for r in rooms if r.levels > 1]
@@ -2001,6 +2179,8 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         "variants": dict(sorted(b.variants.items())), "detail": detail, "door_state": door_state,
         "inputs": {"cell": float(P.CELL), "level": float(P.LEVEL), "storey": float(P.STOREY), "roof_pitch": roofing.pitch, "roof_range": list(roofing.range) if roofing.range else None,
                    "roof_form": roofing.form, "roof_covering": roofing.covering.key, "tint": fixture.look.tint,
+                   "face": {"pattern": fixture.face.pattern, "infill": fixture.face.infill, "paint": fixture.face.paint,
+                            "frame_paint": fixture.face.frame_paint, "windows": fixture.face.windows},
                    "wall_depth": float(b.m.wall_depth), "corner": float(b.m.corner), "column": float(b.m.column), "proud": float(b.m.proud), "folk": P.FOLK["folk"],
                    "floor": floor, "stone_to": float(fixture.stone_to), "touch": [[side, float(lo), float(hi)] for side, lo, hi in fixture.touch], "shown": [[n, float(x), float(z)] for n, x, z in fixture.shown], "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": dict(P.ROOF_STAND_IN.row(), eave=float(roofing.eave), thick=float(roofing.covering.thick))}},
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,

@@ -149,13 +149,48 @@ def chimney_room(fixture: plan.Fixture) -> tuple[Fraction, Fraction]:
 def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
     rng = random.Random(f"{fixture.key}:{v.seed}")
     roof_rng = random.Random(f"{fixture.key}:{v.seed}:roof")
+    face_rng = random.Random(f"{fixture.key}:{v.seed}:face")
     out = _form(roof_rng, _ridge(rng, fixture, v), v)
     out = _ends(roof_rng, _gable(rng, _jetty(rng, _look(rng, out, v), v), v), v)
-    out = _chimney(rng, _shifts(rng, out, v), v)
+    out = _face(face_rng, _chimney(rng, _shifts(rng, out, v), v), v)
     wrong = sorted({d["code"] for d in plan.build(out, 0)["diagnostics"]})
     if wrong:
         raise ValueError(f"{fixture.key}: the drawn house does not build ({', '.join(wrong)})")
     return out
+
+
+FACE_PATTERN_POOL = ("posts", "braces", "cross")
+FACE_PATTERN_WEIGHTS = (4, 4, 1)
+FACE_INFILL_POOL = ("plaster", "plank", "clay", "mud_brick", "red_brick")
+FACE_INFILL_WEIGHTS = (4, 4, 2, 1, 1)
+PLANK_PAINTS = ("pale_blue", "yellow", "ochre", "green", "dark_brown", "weathered", "bright_blue")
+PLASTER_PAINTS = ("cream", "warm_cream", "ochre", "sage")
+WINDOW_STYLE_POOL = ("shuttered", "multipane", "plain")
+WINDOW_STYLE_WEIGHTS = (4, 2, 2)
+
+
+def _face(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
+    if not v.amount or P.MEASURES[fixture.family].trim is None:
+        return fixture
+    f = fixture.face
+    infill = f.infill or rng.choices(FACE_INFILL_POOL, weights=FACE_INFILL_WEIGHTS)[0]
+    if f.pattern:
+        pattern = f.pattern
+    elif infill == "stone":
+        pattern = "plain"
+    else:
+        pattern = rng.choices(FACE_PATTERN_POOL, weights=FACE_PATTERN_WEIGHTS)[0]
+    if f.paint:
+        paint = f.paint
+    elif infill == "plank":
+        paint = rng.choice(PLANK_PAINTS)
+    elif infill in ("plaster", "clay"):
+        paint = rng.choice(PLASTER_PAINTS)
+    else:
+        paint = ""
+    windows = f.windows or rng.choices(WINDOW_STYLE_POOL, weights=WINDOW_STYLE_WEIGHTS)[0]
+    return replace(fixture, face=plan.Face(pattern=pattern, infill=infill, paint=paint,
+                                           frame_paint=f.frame_paint, windows=windows))
 
 
 def _look(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
