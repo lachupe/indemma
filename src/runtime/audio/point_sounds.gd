@@ -98,7 +98,7 @@ func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalo
 	name = "Points"
 	engine = owner_engine
 	ports = contexts
-	sounds = catalogue if catalogue != null else SoundCatalogue.shipped()
+	sounds = catalogue if catalogue != null else owner_engine.catalogue()
 	var read: Dictionary = TypedRead.dict_of(table if table != null else JsonFile.fixed(BedChoice.TABLE))
 	points = TypedRead.dict(read, "points")
 	for index: int in LOOPED + CALLED:
@@ -310,8 +310,7 @@ func arrived(stream: AudioStream, voice: Voice) -> void:
 	if stream == null:
 		silence(voice)
 		return
-	if stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = sounds.looped(voice.sound)
+	SoundEngine.looping(stream, sounds.looped(voice.sound))
 
 func call_round(ear: Vector3) -> void:
 	var wanted: Dictionary[String, Call] = no_calls if SoundMix.ambience_off(engine.settings) else calls_wanted()
@@ -430,6 +429,12 @@ func sound(voice: Voice, ear: Vector3) -> void:
 	voice.ticket = null
 	voice.player.stream = stream
 	voice.player.play(rng.randf_range(0.0, stream.get_length()) if looped else 0.0)
+
+func renew() -> void:
+	for voice: Voice in loops:
+		silence(voice)
+	for voice: Voice in calls:
+		silence(voice)
 
 func silence(voice: Voice) -> void:
 	if voice.ticket != null:

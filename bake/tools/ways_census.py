@@ -52,6 +52,7 @@ import sys
 import time
 
 from bake.shared import keys
+from bake.shared import keyed_table
 from bake.shared.paths import ROOT
 
 SOURCES = {"hand": "hand", "words": "words", "flag": "climb", "terrain": "terrain", "door": "door"}
@@ -85,9 +86,7 @@ def area_cultures(path):
 
 
 def model_pieces(path):
-    with open(path, encoding="utf-8") as handle:
-        doc = json.load(handle)
-    return sorted(doc.get("pieces", doc))
+    return sorted(keyed_table.load(path))
 
 
 def models_for(kind, pieces):
@@ -118,7 +117,7 @@ def census(world_dir, footprint=True, say=None):
     with open(os.path.join(world_dir, "steps.json"), encoding="utf-8") as handle:
         steps = {frozenset((p["hi"], p["lo"])) for p in json.load(handle).get("pairs", [])}
     cultures = area_cultures(os.path.join(ROOT, "data", "overlays", "place_culture.json"))
-    pieces = model_pieces(os.path.join(ROOT, "data", "props", "imported_pieces.json"))
+    pieces = model_pieces(keyed_table.path_of(keyed_table.PIECES))
     vertical = [e for e in table["edges"] if e.get("passage") == "vertical"]
     ways = collections.Counter(e[s] for e in vertical for s in "ab" if e.get(s))
     marks = collections.defaultdict(set)

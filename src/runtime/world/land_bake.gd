@@ -71,6 +71,7 @@ var first_fill: bool = true
 var warm_stage: int = 0
 var _warm_since_ms: int = 0
 var _warm_began_ms: int = 0
+var _variants_shown_ms: int = 0
 var _clock: WorkerClock
 var _ring_mesh: Mesh
 var _warm_pieces: Array[MeshInstance3D] = []
@@ -315,6 +316,7 @@ func warm_step() -> void:
 			DrawReach.none(piece)
 			add_child(piece)
 			_warm_pieces.append(piece)
+		_variants_shown_ms = now
 		warm_stage = 1
 		return
 	for piece: MeshInstance3D in _warm_pieces:
@@ -323,7 +325,10 @@ func warm_step() -> void:
 	warm_stage = 2
 	StartLadder.leave(StartLadder.LAND_VARIANTS)
 	stats["warm_ms"] = now - _warm_began_ms
-	print("LandBake: the shader variants compiled in %d ms" % (now - _warm_began_ms))
+	stats["warm_wait_ms"] = _variants_shown_ms - _warm_began_ms
+	stats["warm_own_ms"] = now - _variants_shown_ms
+	print("LandBake: waited %d ms for other compiles; its shader variants compiled in %d ms" % [
+		_variants_shown_ms - _warm_began_ms, now - _variants_shown_ms])
 
 func _finish_marker() -> void:
 	if _marker >= 0:

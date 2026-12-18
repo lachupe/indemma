@@ -14,8 +14,6 @@ KIT = "kit:"
 TREE = "tree"
 CLOSES = 1
 TREE_ROW = 2
-LINEAR_ROW = 4
-LINEAR = ("wall", "fence", "log", "limb", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
 TREES = ("tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d",
          "tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d",
          "tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d", "tree_pine", "tree_pine_b", "tree_pine_c", "tree_pine")
@@ -29,10 +27,6 @@ KIT_HEAD = np.dtype([("edge", "<u2"), ("mesh", "<u2"), ("look", "<u2"), ("tone",
 KIT_LINE = np.dtype([("edge", "<u2"), ("sum", "<f4", 3), ("count", "<u4"), ("z", "<f4", 3), ("x", "<f4", 3), ("lo", "<f8"), ("hi", "<f8")])
 
 
-def wrap(n):
-    return (n + (1 << 63)) % (1 << 64) - (1 << 63)
-
-
 def tree_of(x, y):
     n = math.floor(x * 8.0) * 73856093 ^ math.floor(y * 8.0) * 19349663
     return (n ^ (n >> 13)) % len(TREES)
@@ -40,11 +34,6 @@ def tree_of(x, y):
 
 def tree_seed(x, y):
     return math.floor(x * 8.0) * 7919 + math.floor(y * 8.0) * 104729
-
-
-def spot_pick(x, y):
-    n = math.floor(x * 4.0) * 73856093 ^ math.floor(y * 4.0) * 19349663
-    return wrap(n ^ (n >> 13))
 
 
 def across_of(points):
@@ -159,10 +148,8 @@ def make(table, tile):
             flags |= TREE_ROW
             row["tree"] = tree_of(x, y)
             row["pick"] = tree_seed(x, y)
-        elif mesh in LINEAR:
-            flags |= LINEAR_ROW
         else:
-            row["pick"] = spot_pick(x, y)
+            row["pick"] = int(rec["variant"])
         row["flags"] = flags
         row["x"], row["y"], row["z"] = lx, ly, lz
         row["yaw"] = F32(int(rec["yaw"]) / 65535.0 * math.tau)

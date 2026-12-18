@@ -64,13 +64,13 @@ class Table:
                     self.edge_index[name] = len(self.edge_index)
                     flags.append(flag)
                 edges.append(self.edge_index[name])
-            out = np.zeros(len(rec), dtype=[("mesh", "<u4"), ("role", "u1")] + [(n, rec.dtype[n]) for n in ("x", "y", "z", "yaw", "w", "h", "rgb")]
+            out = np.zeros(len(rec), dtype=[("mesh", "<u4"), ("role", "u1")] + [(n, rec.dtype[n]) for n in ("x", "y", "z", "yaw", "w", "h", "rgb", "variant")]
                            + [("edge", "<u4")])
             if len(rec):
                 out["mesh"] = meshes[rec["mesh"]]
                 out["role"] = roles[rec["role"] & ROLE_MASK] | (rec["role"] & ~np.uint8(ROLE_MASK))
                 out["edge"] = np.asarray(edges, np.int64)[rec["edge"]]
-                for name in ("x", "y", "z", "yaw", "w", "h", "rgb"):
+                for name in ("x", "y", "z", "yaw", "w", "h", "rgb", "variant"):
                     out[name] = rec[name]
             recs.append(out)
             tile = Tile()

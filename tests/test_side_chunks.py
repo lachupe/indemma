@@ -24,8 +24,9 @@ def flat_land(height=0.0):
     return tile_pieces.Land(box, np.full((side, side), height, np.float16), None)
 
 
-def piece(tile, mesh, role, x, y, edge, w=150, h=60):
-    return {"tile": tile, "mesh": MESHES.index(mesh), "role": ROLES.index(role), "x": x, "y": y, "edge": edge, "w": w, "h": h}
+def piece(tile, mesh, role, x, y, edge, w=150, h=60, variant=0):
+    return {"tile": tile, "mesh": MESHES.index(mesh), "role": ROLES.index(role), "x": x, "y": y, "edge": edge, "w": w, "h": h,
+            "variant": variant}
 
 
 def encoded(edges, pieces):
@@ -36,11 +37,12 @@ def encoded(edges, pieces):
         rec[k]["mesh"], rec[k]["role"], rec[k]["edge"] = one["mesh"], one["role"], one["edge"]
         rec[k]["x"], rec[k]["y"], rec[k]["w"], rec[k]["h"] = int(one["x"] / 64.0 * 65535), int(one["y"] / 64.0 * 65535), one["w"], one["h"]
         rec[k]["rgb"] = (107, 90, 69)
+        rec[k]["variant"] = one["variant"]
         frame, storey, x, y = one["tile"]
         if not tiles or tiles[-1][4:] != [frame, storey] or tiles[-1][:2] != [x, y]:
             tiles.append([x, y, k, 0, frame, storey])
         tiles[-1][3] += 1
-    head = {"schema": 1, "tile": 64.0, "meshes": MESHES, "roles": ROLES, "frames": ["", "space:test"], "edges": edges,
+    head = {"schema": side_pieces_file.SCHEMA, "tile": 64.0, "meshes": MESHES, "roles": ROLES, "frames": ["", "space:test"], "edges": edges,
             "side_index": {"flags": [1] * len(edges)}, "tiles": tiles, "count": len(rec)}
     text = json.dumps(head).encode()
     return b"Z" + zstd.compress(b"SIDP" + struct.pack("<I", len(text)) + text + rec.tobytes())
@@ -56,7 +58,7 @@ def base_pieces():
     out.append(piece((0, 0, 1, 1), "mound", "core", 62.0, 30.0, 2))
     out.append(piece((0, 0, 1, 1), "mound", "core", 63.0, 33.0, 2))
     out.append(piece((0, 0, 2, 1), "mound", "core", 1.0, 36.0, 2))
-    out.append(piece((1, 0, 0, 0), "fence", "core", 10.0, 10.0, 3))
+    out.append(piece((1, 0, 0, 0), "fence", "core", 10.0, 10.0, 3, variant=2))
     out.append(piece((1, 0, 0, 0), "rock", "frame", 12.0, 10.0, 3))
     return out
 
@@ -158,7 +160,7 @@ class SideChunks(unittest.TestCase):
             self.assertEqual(export.read_chunk(path, frames, index, frame, storey, x, y), zstd.decompress(blob))
         self.assertIsNone(export.read_chunk(path, frames, index, "", 0, 9, 9))
 
-    def test_rows_hold_every_closed_piece_but_the_banks_and_name_their_edges(self):
+    def test_rows_hold_every_closed_piece_but_the_banks_name_their_edges_and_carry_the_bakes_variant(self):
         self.write(base_pieces())
         self.run_once()
         tile = rows.decode(zstd.decompress(self.store.reader().get_bytes(kinds.ROWS, kinds.tile_key("", 0, 1, 1))))
@@ -171,7 +173,7 @@ class SideChunks(unittest.TestCase):
         framed = rows.decode(zstd.decompress(self.store.reader().get_bytes(kinds.ROWS, kinds.tile_key("space:test", 0, 0, 0))))
         self.assertTrue(np.all(np.isnan(framed["rows"]["land"])))
         fence = framed["rows"][[framed["names"][m] == "fence" for m in framed["rows"]["mesh"]]]
-        self.assertTrue(int(fence[0]["flags"]) & rows.LINEAR_ROW)
+        self.assertEqual(int(fence[0]["pick"]), 2)
         self.assertLess(float(framed["rows"][0]["nearest"]), 3.0)
 
 

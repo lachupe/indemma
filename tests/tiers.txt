@@ -763,3 +763,7 @@ side_door_frame_smoke fast
 found_run_apart_smoke fast
 side_chunks_read_smoke map
 side_fill_smoke map
+arrival_hold_smoke fast
+player_sounds_smoke fast
+model_door_passage_smoke fast
+core_meter_smoke fast

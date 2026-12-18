@@ -13,7 +13,7 @@ from bake.shared.store import Store, store_path
 
 STEP = "side_chunks_export"
 MAGIC = b"SCHK"
-VERSION = 1
+VERSION = 2
 INDEX = np.dtype([("frame", "<u4"), ("storey", "<i4"), ("x", "<i4"), ("y", "<i4"), ("offset", "<u8"), ("length", "<u4")])
 INPUTS = (kinds.ROWS,)
 

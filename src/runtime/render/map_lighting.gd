@@ -77,6 +77,7 @@ const SHADOW_FARTHEST: float = 180.0
 
 var environment := Environment.new()
 var feature_warm := FeatureWarm.new()
+var _shown_words: Dictionary = {}
 var _told_later: Dictionary[String, bool] = {}
 var sun := DirectionalLight3D.new()
 var rock_sun := DirectionalLight3D.new()
@@ -208,9 +209,10 @@ static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
 		if GraphicsSettings.cascades_count(count) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 
 func refresh_lighting() -> void:
+	var waiting: PackedStringArray = hold_choices()
 	var lighting: Dictionary = GraphicsSettings.live_lighting()
 	var missing: PackedStringArray = feature_warm.unseen(FeatureGroups.groups_of(lighting))
-	if missing.is_empty() or not is_inside_tree():
+	if (missing.is_empty() and waiting.is_empty()) or not is_inside_tree():
 		_apply_lighting(lighting)
 		return
 	_apply_lighting(FeatureGroups.without(lighting, missing))
@@ -223,18 +225,39 @@ func refresh_lighting() -> void:
 		var named: String = FeatureGroups.words(later)
 		said.emit("%s%s takes effect after a restart: its shaders compile while the game loads." % [named.left(1).to_upper(), named.substr(1)])
 	missing = FeatureGroups.live(missing)
+	missing.append_array(waiting)
 	if missing.is_empty():
 		return
 	if not feature_warm.running():
 		feature_warm.begin(missing, environment)
 		said.emit("Compiling shaders for %s; it switches on when they are ready." % FeatureGroups.words(missing))
 
+func hold_choices() -> PackedStringArray:
+	var wanted: Dictionary = FeatureGroups.live_words(false)
+	var method: String = RenderPath.method()
+	var waiting: PackedStringArray = []
+	for key: String in wanted:
+		var feature: String = FeatureGroups.feature_of(key, str(wanted[key]), method)
+		var shown: String = FeatureGroups.feature_of(key, str(_shown_words.get(key, wanted[key])), method)
+		if feature != shown and is_inside_tree() and not feature_warm.unseen(PackedStringArray([feature])).is_empty():
+			GraphicsSettings.hold(key, str(_shown_words[key]))
+			waiting.append(feature)
+		else:
+			GraphicsSettings.release_hold(key)
+			_shown_words[key] = str(wanted[key])
+	return waiting
+
 func feature_notes() -> Dictionary:
 	var said: Dictionary = {}
+	var compiling: PackedStringArray = []
 	if feature_warm.running():
 		for group: String in feature_warm.groups():
-			for row: String in FeatureGroups.rows_of(group):
-				said[row] = "Compiling shaders · %d s; switches on when ready" % (feature_warm.elapsed_ms() / 1000)
+			compiling.append_array(FeatureGroups.rows_of(group))
+	for key: String in FeatureGroups.CHOICES:
+		if GraphicsSettings.is_held(key):
+			compiling.append(FeatureGroups.CHOICE_ROWS[key])
+	for row: String in compiling:
+		said[row] = "Compiling shaders · %d s; switches on when ready" % (feature_warm.elapsed_ms() / 1000)
 	var lighting: Dictionary = GraphicsSettings.live_lighting()
 	for group: String in feature_warm.unseen(FeatureGroups.groups_of(lighting)):
 		if group in FeatureGroups.AT_START_ONLY:
@@ -244,6 +267,7 @@ func feature_notes() -> Dictionary:
 
 func _apply_lighting(lighting: Dictionary) -> void:
 	feature_warm.see(FeatureGroups.groups_of(lighting))
+	feature_warm.see(FeatureGroups.live_chosen())
 	_ambient_scale = GraphicsSettings.apply_lighting(environment, lighting)
 	atmosphere_enhanced = lighting["atmosphere"] == "enhanced"
 	land_natural = lighting["land_light"] == "natural"
