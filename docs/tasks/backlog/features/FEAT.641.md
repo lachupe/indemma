@@ -1,7 +1,7 @@
 ---
 id: "FEAT.641"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,9 +14,7 @@ implementers: ["01a27bd1-c990-7730-b2b5-88691f389d0b"]
 landed: "727b266111cc 2026-12-16"
 proven: "4c7dd8d3fc2c 2026-12-16 test_status_providers.py,test_status_workers.py"
 proof_landing: "727b266111cc 2026-12-16"
-stage: "live"
-branch: "feat/topic-readiness"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.641"
+review: {"reviewer": "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485", "model": "sonnet", "day": "2026-12-18", "scope": "1465c0a4682aa783cdd3b9606a54f5234fc6006ba0651a9e0ce042bac4dce05f", "topic": {}, "checks": {"ticket-1": ["pass", "Reviewed landed diff 727b266111cc (status_worker_ui.py, status_workers.py); tests/test_status_workers.py test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits asserts one Save, one card per account, revision 409 conflict, validation 400 with state unchanged, routing not set by other edits; passes on main."], "ticket-2": ["pass", "Reviewed landed diff 727b266111cc (status_worker_ui.py, status_workers.py); tests/test_status_workers.py test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits asserts one Save, one card per account, revision 409 conflict, validation 400 with state unchanged, routing not set by other edits; passes on main."], "fast_check": ["pass", "Reviewed landed diff 727b266111cc (status_worker_ui.py, status_workers.py); tests/test_status_workers.py test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits asserts one Save, one card per account, revision 409 conflict, validation 400 with state unchanged, routing not set by other edits; passes on main."], "deep_check": ["pass", "Reviewed landed diff 727b266111cc (status_worker_ui.py, status_workers.py); tests/test_status_workers.py test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits asserts one Save, one card per account, revision 409 conflict, validation 400 with state unchanged, routing not set by other edits; passes on main."], "test": ["pass", "Reviewed landed diff 727b266111cc (status_worker_ui.py, status_workers.py); tests/test_status_workers.py test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits asserts one Save, one card per account, revision 409 conflict, validation 400 with state unchanged, routing not set by other edits; passes on main."], "regression": ["pass", "Worker settings UI/save only; covered by the same tests, passing; no other caller changed."]}}
 ---
 
 # FEAT.641 — One Workers settings form with a single card per account
@@ -50,3 +48,12 @@ Implemented: Worker configuration
 Validation: See branch gate
 Next action: Independent review and live readback
 Blockers / unverified: Test saves use only temporary ledgers
+
+## Independent review 2026-12-18 · 727b266111cc 2026-12-16 · sonnet · bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485
+
+- ticket-1 pass · Reviewed landed diff 727b266111cc (status_worker_ui.py, status_workers.py); tests/test_status_workers.py test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits asserts one Save, one card per account, revision 409 conflict, validation 400 with state unchanged, routing not set by other edits; passes on main.
+- ticket-2 pass · Reviewed landed diff 727b266111cc (status_worker_ui.py, status_workers.py); tests/test_status_workers.py test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits asserts one Save, one card per account, revision 409 conflict, validation 400 with state unchanged, routing not set by other edits; passes on main.
+- fast_check pass · Reviewed landed diff 727b266111cc (status_worker_ui.py, status_workers.py); tests/test_status_workers.py test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits asserts one Save, one card per account, revision 409 conflict, validation 400 with state unchanged, routing not set by other edits; passes on main.
+- deep_check pass · Reviewed landed diff 727b266111cc (status_worker_ui.py, status_workers.py); tests/test_status_workers.py test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits asserts one Save, one card per account, revision 409 conflict, validation 400 with state unchanged, routing not set by other edits; passes on main.
+- test pass · Reviewed landed diff 727b266111cc (status_worker_ui.py, status_workers.py); tests/test_status_workers.py test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits asserts one Save, one card per account, revision 409 conflict, validation 400 with state unchanged, routing not set by other edits; passes on main.
+- regression pass · Worker settings UI/save only; covered by the same tests, passing; no other caller changed.
