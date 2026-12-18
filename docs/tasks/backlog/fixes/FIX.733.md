@@ -1,7 +1,7 @@
 ---
 id: "FIX.733"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -65,3 +65,12 @@ Pictures:
 
 Capture rooms: 97603, 97983
 Look from the south at the pillar between the two rooms.
+## Closed 2026-12-17 (old-bugs batch 12): fixed, the shipped world proves it
+
+- The rule is on main: bake/side_pieces/side_land.py own_loose() and owners_of(), applied where a way is graded
+  (`land.held = held & ~own_loose(land, way)`). Rule tests: tests/test_side_land.py
+  test_a_notch_never_cuts_a_third_rooms_stand and test_a_notch_never_lets_a_floors_core_go.
+- The verify's own ground_seams census (bake/tools/ground_census.py floor_seams(), as bake/verification/checks.py
+  verify_ground() runs it) on the shipped world of 2026-12-17 (manifest key 6a001b4858b6): 6 rooms (707, 104233, 12587,
+  110990, 110996, 11820). 97983 is not among them, nor any third room of the record's census (113158, 113190, 120444,
+  17263, 4984) or their ways' rooms. The count is the acceptance; no picture needed.

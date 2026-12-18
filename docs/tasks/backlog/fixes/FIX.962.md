@@ -1,7 +1,7 @@
 ---
 id: "FIX.962"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -33,14 +33,22 @@ Named checks: a new test: test_roofed_room_has_lid.py (to be written by the fix:
 - Neighbours: the inn's rooms 117079, 117610, 117611 (243-244, -109..-108), Hill Road 117663-117666 (west), Bree-hill 117672.
 - Not yet known: which builder draws the terraces and the blue sheet. Leading guesses, to check in this order: (1) 117612, narrow (0.4) and scaled 0.667 against the inn's rooms, falls out of the Pony's building group (MapBuildings.key_of(): HEIGHT_TOLERANCE or the frame test) and so gets no lid, its floor sunk below the road with the land stepping down to it; (2) 117692 is a smial (Settlements.is_smial) whose hill is not drawn in a patch space.
 
+## Re-check 2026-12-17 (old bugs batch 22)
+
+Solved another way. On origin/main c2edf61d5d, found.json (written by bcc6345333) draws none of the hobbit-named INDOORS cave rooms as cave shell, except 103074. 117692 A Hillside Burrow is its own instance since 105785e430, with sides kkkk and a roof. 117697 Cosy Hobbit Hole and 117612 Game Room are kkkk and roofed in space:bree, after 8d2f99cd88 put the Pony's rooms back. The Shire's holes have kit cut_rock with culture hobbit. The kitless-indoor cave rule in tools/found_gd/rooms/masonry_rule.gd (INDOOR_CAVE) still exists, but no room reaches it today. Picture that would prove it: p1-bree, the orbit of 117089 looking north at 117692 and 117697.
+
+Question for the user (not decided): 103074 "Inside a Dim Hobbit Hole" is still drawn by the cave shell as rough cut rock (cut_rock, hewn).
+- (a, recommended) Give it the Shire holes' look (cut_rock with culture hobbit), since its name and words make it a hobbit's home.
+- (b) Keep the shell's rough cut rock: a dim, poor hole.
+
 ## Handoff / resume
 
-Updated: 2026-12-06 (Blue Mountains)
+Updated: 2026-12-17
 Commit: none
 Implemented: nothing (filed with the evidence; the account was at 4% quota)
 Validation: none
-Next action: the laptop probes the window at 117089 (the hollow's nodes and their rooms), then fixes the cause
-Blockers / unverified: the cause is a guess until the probe
+Next action: picture p1-bree (117089 orbit, north); the user answers the 103074 question
+Blockers / unverified: a picture of Bree's hill; the 103074 look is the user's call
 
 Note 2026-12-11 (fix/terrain-under-models, FIX.998): that branch keeps the world's land under the rooms a house model may hide
 until their floor draws. It does not explain this hollow: the rooms here are 117612 Game Room and 117692 A Hillside Burrow in
@@ -64,3 +72,8 @@ Test cases to port (from tests/masonry_rule_smoke.gd on the branch): `drawn("", 
 Capture rooms: 117089
 Capture views: far
 Look from the south at the hollow north of Old East Road.
+## The user's answer 2026-12-17
+
+Asked in the Stabilize session: 103074 "Inside a Dim Hobbit Hole" is still drawn as rough-cut cave rock; (a) the Shire
+holes' look, recommended, or (b) keep the rough rock. The user chose "Shire hole look (Recommended)". Remaining work: draw
+103074 by the rule that builds the Shire's hobbit holes (the smial HOME_WORDS route), not by a per-room exception.

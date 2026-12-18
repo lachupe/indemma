@@ -1,7 +1,7 @@
 ---
 id: "FIX.886"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -37,3 +37,10 @@ Implemented: nothing yet
 Validation: none
 Next action: build it as its own branch
 Blockers / unverified: none
+
+## Superseded 2026-12-17 (old bugs batch 18)
+
+The comparison this record changes is gone. 6826788b6d (2026-12-06, ADR 0273) deleted bake/stale.py with keep_for(), heights_only()
+and the attempt state (FIX.880's key None): a release keeps no earlier stage by key, it bakes every step into its own folder.
+`git grep -n "keep_for\|heights_only" -- bake tools tests` is empty. Guard: tests/test_bake_needs.py forbids bake/stale anywhere in the
+tree.

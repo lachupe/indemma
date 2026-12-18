@@ -49,3 +49,19 @@ Blockers / unverified: none
 
 Capture rooms: 37894, 37896
 Look from the east at the deck and the way north onto the ledge.
+## State 2026-12-17 (old bugs batch 13): still open; the census, too big for one slice
+
+Code unchanged since filing: PropSlots.span_slot() (src/runtime/rooms/prop_slots.gd) still returns a straight deck for a
+named side (`bridge:stone@east`), turn_slot() only for exactly two meeting sides, deck_openings() only for a way down.
+37894 and 37896 are still `bridge:stone@east` (data/props/bridges.json) with ways west, north and east.
+Census (bridges.json rooms with a deck token, compass exits of data/map, not the drawn frame): 29 deck rooms have a way across
+the span. T shapes (one way across): 3474, 5110, 11312, 11316, 11526, 21792, 21966, 37442, 37568, 37894, 37896, 106515,
+113480, 113484, 118836, 122083. Four ways (two across): 3080, 7619, 11530, 13368, 13847, 14893, 34275, 34325, 96230, 102783.
+Frame mismatch (raw exits only along the other axis): 12138. Several four-way rooms are bridges over a stream whose
+across-ways lead into the water or to its banks, where an arm may be wrong: a reading per room decides arm or way down.
+Why not one slice: an arm is a new deck shape for every deck look (the plank, stone, iron, rope, log builders and
+bridge_model.gd's models), PropSlots.on_deck(), Walker.floor_rect() (crowd.floor), and the bake's deck ends
+(bake/land/settle.py deck_ends, bridge.deck_end) must meet the arm's bank too.
+Next action: generalise build_turn() into arms (a straight deck plus one short arm per way across, rail open at each join)
+with `arms` in the deck slot read by on_deck() and floor_rect(); bake deck_ends for the arm ends; pictures of 37894, 37896
+and one wooden deck (e.g. 11316).

@@ -1,7 +1,7 @@
 ---
 id: "FIX.726"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -44,3 +44,14 @@ Pictures:
 
 Capture rooms: 113239
 Look from the south at the closed side.
+## Closed 2026-12-17 (old-bugs batch 12): fixed, the acceptance's census proves it
+
+- The rule is on main: bake/side_pieces/side_portals.py far_jump() and one_face(..., landing=...) (B5 step 5, 2026-11-30):
+  a one-way far jump of a Portal's way in whose two faces do not meet on one line is split, and the face with no exit is a
+  closed side of its own room's line. Rule test: tests/test_side_portals.py
+  test_a_one_way_far_jump_lands_on_a_closed_side_of_its_own_rooms_line.
+- `tools/side_closers_census.py --room 113239` on the shipped world of 2026-12-17 (manifest key 6a001b4858b6): 113239 south
+  closed, "8 closing pieces of 113239:south|" (its own key, kit building rough); 113239 is in none of the census's fault
+  classes.
+- The 2026-12-01 verifier saw "a wall on all four sides, the south wall included" at the room; its doubt was which room
+  was 113238 and the dark ground round them, not this side.

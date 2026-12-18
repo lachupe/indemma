@@ -45,3 +45,11 @@ Blockers / unverified: none
 
 Capture rooms: 111448
 Look from the south at the door.
+## State 2026-12-17 (old bugs batch 21)
+
+The way has changed since the 12-05 picture: today's ways.json row 111448:south|111647:north stands in a cliff face's
+course (both faces `wall: course:cliff_face`, flanks 2.99 and 5.21), so it no longer stands alone and takes no free frame
+(way_records.free_frame() draws posts only where no course stands either side). Its leaf is `plank`, material `iron`, look
+`rock`; FIX.794 and FIX.1199 (12-16, 12-17) changed how a leaf is seated and covered. Whether it now reads as a door needs
+a picture.
+Picture wanted on today's main: 111448 eyes facing south (the door in the cliff face, closed).

@@ -60,3 +60,11 @@ Blockers / unverified: <explicit, or none>
 
 Capture rooms: 3933, 3934, 3935
 Look from the west at the east side: the city wall, and the gate at 3933.
+State 2026-12-17 (old-bugs batch 14, main c52e8a20d8): still open. In the world of 2026-12-17 (edges.json.gz) `3934:east|` and
+`3935:east|` are one-face closed sides with no room across, no `beside`, closure kind none, while 3903 and 18841 stand across on
+MMapper's grid (their `3903:west|` and `18841:west|` are stone, one-face too); the way `3902:west|3933:east` is closure kind
+"fence" on both faces against Fable's decision of 2026-12-02 (FIX.765: the town's stone wall, one timber gate). Main has no
+`across_map` and no city_ring.yield_to_rings() (fix/fornost-wall-765 @ d6423e2e3 never landed); FIX.765 is closed but its
+slice 2 never landed. The beside of a closed pair comes from bake/edges/records.py make_closed() through layout.beside(), the
+same drawn frame only: step (1) goes there. The census of changed sides needs a coordinator-scoped trial of the edge and side
+stages (workers do not bake).

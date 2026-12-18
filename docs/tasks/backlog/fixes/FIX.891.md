@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Coordinator"
+stage: "package"
+branch: "fix/FIX.891-remote-gate-checkout-1217@2962eaa83f"
+stage_note: "gated 2026-12-17 (batch 19); no bake"
 ---
 
 # FIX.891 — tools/remote_gate.sh cannot run on the test machine: its test checkout ~/mume/indemma-tests does not exist

@@ -1,7 +1,7 @@
 ---
 id: "FIX.420"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/sides"
 renamed_from: []
@@ -42,3 +42,11 @@ Blockers / unverified: none
 
 Capture rooms: 1618, 1619
 Look from the north at the side of the Rocky Crag.
+## Closed (2026-12-17)
+
+Already fixed (old-bugs batch 5, checked on main de7b45025a and the shipped world). FEAT.67 S4 gave a natural city room the rock
+kit's facts (bake/edges/kit_face.py: a face stands in rock when p.in_rock() or p.natural_city()), and a closed side of a natural city
+room is `rock` (bake/room_rules/side_records/boundary.py local_boundary()). In the shipped bake Rocky Crag 1619's north and west sides
+are closed rock and laid with rock pieces (side_pieces.bin), and the header's `listing` holds no `plate` reason at all (tests/test_side_listing.py reports
+every reason against tests/side_unlisted_ratchet.json, plate 0). 1618 is the Fishing Pier: its north and east
+are open by the hand layer, and 1618 west / 1619 east is held `hand_unlaid` (a hand line, FIX.843's class), not a plate.

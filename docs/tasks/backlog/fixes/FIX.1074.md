@@ -64,3 +64,9 @@ Implemented: see Acceptance.
 Validation: pending gate.
 Next action: gate, hand over; the coordinator lands it alone between packages.
 Blockers / unverified: none
+
+## Check 2026-12-17
+
+Verdict: done. Landed by merge 66caa829b6 (commits 96bb4d38f4..10fd62c599): package_live in tools/godot_slot.sh, LAYOUT CHANGED in
+preflight.py, --after-package waits in land.sh, phases and the merged tree's own tool exec in land_package.sh. Its six covering test
+modules pass on main (158 tests). The open follow-up is FIX.1168.

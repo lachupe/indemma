@@ -1,7 +1,7 @@
 ---
 id: "FIX.412"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -53,3 +53,12 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 Capture rooms: 566
 Look from the south at the gap in the hedge.
+## Closed (2026-12-17)
+
+Solved another way (old-bugs batch 5, checked on main de7b45025a and the shipped world). The surface paint paints every walked pair
+of rooms as a worn strip in paint.bin's B channel (bake/paint/surface_paint.py painted_walks() and _edge_lines(): an unmarked walk
+0.075 to 0.25 by its wear, a trail 0.5, a road 0.65) on the land's own fine grid, so the strip follows the slope through the gap;
+the side stage lays no path pieces (the s33b2 patches are gone). Census on the shipped edges.json.gz and corridors.bin: of 22533 level
+land-to-land ways without a door through a side bordered by hedge, fence or trees, 21581 have a painted walk; of the rest, 614 lie in
+a local frame (no world land), 271 have no plate and 67 are pairs whose rooms have other walks. Gaps with a door or gate keep their
+posts (the entrance rules, FEAT.67).

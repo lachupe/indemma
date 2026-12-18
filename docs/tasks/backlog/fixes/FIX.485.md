@@ -1,7 +1,7 @@
 ---
 id: "FIX.485"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -45,3 +45,13 @@ Blockers / unverified: none; evidence is from the user's walk and not yet re-che
 Capture rooms: 12742
 Capture views: far
 Look from the south at the bluff of Ost-in-Edhil.
+## Closed (2026-12-17)
+
+Old-bugs batch 7. Verdict: the problem no longer exists in this form.
+- The generic "portal" arch with a city miniature is gone: a way into a place is drawn by the bake's portal piece
+  (data/world/edges.json.gz `portal.piece`), and readings_instances' geometry `shown` is only a note of the reading run.
+- Census now (edges.json.gz, ways into spaces whose instance reading says city, town, ruin or village): pieces town 4, gate 2,
+  village 7, house 5, hut 3, door 16, window 13, waymark 6, none/empty 10, cut 1, inset 1, stairwell 1; no arch piece exists.
+  Ost-in-Edhil's ways from 12638 and 12640 are `town` with the hand's ruins model (Ost_in_Edhil_Ruins.glb, layout_hand.json
+  space:ost-in-edhil); 12742 N into the Empty Harbour 99151 is a waymark stone.
+- The panel's "Missing: carved rocks, ruined city above" for 12742 is ranked by FEAT.277 S6 (the Missing-lines census, open).

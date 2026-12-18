@@ -47,3 +47,12 @@ Blockers / unverified: none
 
 Capture rooms: 66, 62, 67
 Look from the south at the pool of Zaram Durinul.
+## State 2026-12-17 (old-bugs batch 11)
+
+Since FIX.1062 (2026-12-10, tools/readings_ground.py stated_ground()) the reading's still water ("a wide clear pool") gives 66 a ground
+cover: data/overlays/readings_ground.json mume:5313378 ground_cover family "puddle", kind "pool" (the place cover's patches). That is
+not the basin of still water with a rim this record asks for, and no basin builder for a dry room exists yet: a new builder is a
+feature-size job, and the record is paused with the Blue Mountains study (not a current goal). 66 also moved to the cavern storey (-2)
+with FEAT.285's layout since the record was filed.
+Picture wanted on today's main: 66 from 62 and from 67, eye height toward the pool, noon: whether the pale raised patch is gone and
+what the puddle cover shows. Then decide the basin builder with the Blue Mountains goal.

@@ -34,11 +34,25 @@ Named checks: tests/test_side_closers_census.py asserts that no side of a room u
 
 Census notes: <storage>/tmp/951/worker-b.md.
 
+## Re-check 2026-12-17 (old bugs batch 22): still real, cause found
+
+On origin/main c2edf61d5d, data/world/heights.json gives these rooms storey 0 with a `stand` a whole storey (STOREY 4.6) away from their `level`. Examples: 17767 level 8.37, stand 12.97; 17768 stand 17.57; 17769 stand 22.17; 6169 level 4.30, stand -0.30. There are 27 such rooms, among them 110719, 2201, 113010, 116574, 118067, 118070, 118101, 14411, 17190, 17831, 17903, 18823, 21922, 22494, 22498, 22647, 98051, 98309, 98691, 5993, 17770 and 17771 (762 is a tree-top, laid as canopy).
+
+`spaces.off_land()` and `side_frames.off_storey()` ask only `storey`, so the land pass lays these rooms. Its ground, `support.of_folder()`, is height_fine, which holds the level and never the stand. So `side_kits.ground_sides()` and `seat()` put the kit pieces at the level, for example z 8.37 for 17767, while the room is drawn at its stand. 9175 and 14410 have no row today. 110723 (no stand), 13982 (floor 1 under level) and 118093 (0.77 over) are other classes.
+
+Proposed fix (not made: it needs a coordinator bake, and it crosses the open owner of room.floor, bake/land/story.py):
+- `off_land()` also names a storey-0 row whose stand lies at least STOREY/2 from its level.
+- `off_storey()` gives those rooms storey 0.
+- `world_storeys()` then lays them on their own floor ground, as it lays rooms off storey 0, with no change to the client's tile storey.
+- Check first that the side plan (world_bake's `off_land(side_rows)`, made before the stands exist) splits the same ways. Otherwise the plan keys a way by its pair while the pieces split it. Feeding it found.json bake.levels through `drawn_floors()` may be enough.
+
+Views: 6169:eyes:0, 17768:eyes:0, 14411:eyes:0.
+
 ## Handoff / resume
 
-Updated: 2026-12-06 CET
+Updated: 2026-12-17
 Commit: none
-Implemented: nothing
+Implemented: nothing (cause and plan above)
 Validation: none
 Next action: find the owner of the pieces' floor
 Blockers / unverified: none
@@ -47,3 +61,5 @@ Blockers / unverified: none
 
 Capture rooms: 6169, 9175, 17768, 14410
 Look from the south from inside the room.
+Next action: off_land()/off_storey() name storey-0 rooms whose stand is a storey off their level; check that the side plan agrees; coordinator bake; side_closers_census
+Blockers / unverified: needs a bake; the plan-stage rows lack stands

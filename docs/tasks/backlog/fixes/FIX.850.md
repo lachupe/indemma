@@ -38,3 +38,24 @@ Implemented: nothing yet
 Validation: none yet
 Next action: decide the layer (census or found) with the Coordinator
 Blockers / unverified: none
+
+## State 2026-12-17 (old bugs batch 17): still open, inventory and the question
+
+Still there on main df13338e84: data/overlays/layout_hand.json holds 250 room lines with `house_in_place` (216 of them that flag alone,
+the rest with a hand's position, size, local or materials beside it) and 110 space lines whose evidence reads "FEAT.271 wave N, by rule
+(tools/house_waves.py)", several also carrying a person's lines (e.g. space:a-prison-cell's FIX.793 S2a walls note), so a move is field by
+field, not line by line. Not attempted in this batch: it is a data move of ~360 lines plus the writer (tools/house_spaces.py), the
+widened who_chose() guard over every line, the H1 picture proofs (map Godots) and a bake, which is more than one worker's problem here.
+
+Question for the Coordinator (Fable's call while the user is away), recommended first:
+1. The census layer (data/overlays/house_census.json, under the hand, over readings): it already holds the rule's models with the hand
+   layer's field names, so the merged overlay is unchanged by construction. ADR 0232 needs an amendment: tools/house_spaces.py becomes a
+   second writer (or its waves write through house_waves.write_census()), and "the census only shrinks" no longer holds for flags and joins.
+2. found.json's rules: one designated writer already, but it sits under the readings, so a moved line could lose to a reading and move
+   pictures; it needs its own proof per line.
+
+## User decision 2026-12-17
+
+Asked where the rule output in layout_hand.json (250 rooms' house_in_place flags, 110 rule-made space lines, some mixed with a
+person's edits) should move: the census layer (house_census.json, field by field; merged result unchanged; amends ADR 0232 with a
+second census writer), the found layer's rules (pictures may move), or leave it. The user chose "Census layer (Recommended)".

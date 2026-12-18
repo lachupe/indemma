@@ -1,7 +1,7 @@
 ---
 id: "FIX.885"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -40,3 +40,10 @@ Implemented: nothing yet
 Validation: none
 Next action: build it as its own branch
 Blockers / unverified: none
+
+## Superseded 2026-12-17 (old bugs batch 18)
+
+The planner this record changes is gone. 6826788b6d (2026-12-06, ADR 0273) deleted bake/stale.py (plan, keeps, probe, attempt,
+count_from, code_stage) and bake/stage_bisect.py: every step runs in every release and replays from the piece store by its own inputs,
+so no resume restarts a stage on story shifts made by older code. `git grep -n "count_from\|code_stage" -- bake tools tests` is empty.
+Guard: tests/test_bake_needs.py forbids bake/stale anywhere in the tree.

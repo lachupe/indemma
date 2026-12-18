@@ -65,3 +65,14 @@ Named checks: a new test: test_stacked_rock_top.py (to be written by the fix: a 
 
 Capture rooms: 22650, 17792
 Look from the south at the sheer sides of the rock, and from the west at the descent.
+## State 2026-12-17 (old bugs batch 19)
+
+Still open on main 5db47d5c9: heights.json (world pack) records 22650 {storey 1, stacked:9108, fact_words n/e/s cliff} and 17792
+{storey 1, stacked:10287}; no rock model, hand spec or rule names FIX.892 (bake, src, data/overlays, tools/place_by_hand). The
+coordinator's decision of 2026-12-12 stands: a rock model on the foot's cell, its top at the stacked room's floor (22650: 4.2
+over 9108's floor, a quarter-cell top at 478.25,-66.75 by MAPEDIT.1014's hand spec; 17792: 5.0 over 10287), sheer sides, a
+walkable descent where the words put it (22650: west). Reuse checked: no installed model has a flat walkable top with sheer
+sides; `prop:rock-outcrop-rounded-flank` is a cave mouth's flank, not a tor. The request row `prop:outcrop-tor` (3-8 m,
+requested, no picture batch yet) now names FIX.892 and these needs (docs/model-requests.md).
+Next action: the outcrop-tor picture batch (skill indemma-picture-batches, then indemma-create-models), then the place-assets
+owner stands it by one rule for every stacked outdoor room whose words put it on a rock (tree tops stay out); needs a bake.

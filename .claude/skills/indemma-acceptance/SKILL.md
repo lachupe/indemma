@@ -1,5 +1,6 @@
 ---
 name: indemma-acceptance
+disable-model-invocation: true
 description: >-
   Run the user's acceptance round for Indemma tickets end to end: collect the tickets that are really ready (landed by
   the landing tools and ready at stage `user`), show them on the board Acceptance tab

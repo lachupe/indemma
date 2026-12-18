@@ -48,3 +48,8 @@ Blockers / unverified: <explicit, or none>
 
 Capture rooms: 117098
 Look from the south at the road north of Bree.
+## State note (2026-12-17, old bugs batch 9)
+
+Still open, unjudged: the filing pictures (storage/check294) are gone and no later picture of 117098 at that zoom was found.
+Picture wanted: 117098 at zoom 170 looking north along the Greenway, and its shoulder view, on today's main; compare with
+FIX.586's specks (the same area) before deciding whether it is a cause of its own.

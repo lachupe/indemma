@@ -154,14 +154,14 @@ def flows_let_down(specs, flows):
     return lowered
 
 
-def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, sea=None, held=None, offsets=None):
+def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, sea=None, held=None, offsets=None, reach_levels=None):
     """The floors of the rooms of water the surface plates (not realised on storey 0 but on their ground, no deathtrap, no marsh by its name): each no higher than its
     reach's level as the water stage finds it (water_levels(); a fall's top is raised there, never here, its foot let down its drop). `sea` (FIX.271):
     {rooms (the hand's rooms of the sea), level, held (rooms never moved), water, raised}: the reaches of the sea stand at its level
     (sea_rules.sea_reaches()), their rooms go into `water`, and the land beside them is raised over the sea (sea_shore_floors(),
     {room: the floor it had} into `raised`). `held`: the rooms the hand's floors hold (no reach takes them down, room_reaches()).
     `offsets`: the realised rooms' offsets from their space's ground (fine.water_of_the_land(): a room of water on it is levelled here).
-    Returns how many floors of water moved."""
+    `reach_levels`: a dict that takes {room of water: its reach's level} (deck_floor.deck_water() reads it). Returns how many floors of water moved."""
     natural = natural_places(rooms)
     # a realised room of storey 0 is its miniature's floor, but a room of water on its space's ground (`offsets` found.json `levels`): the water's
     on_storey0 = {i for i, r in realised.items() if int(r[4]) == 0} - water_of_the_land(rooms, realised, offsets or {})
@@ -198,6 +198,8 @@ def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, 
     sea_water = set()
     levels = water_levels(water, {i: by_id[i]["f"] for i in water}, bridges, hand, pairs, land,
                                      (sea["rooms"], sea["level"]) if sea else None, sea_water, drops, held)
+    if reach_levels is not None:
+        reach_levels.update(levels)
     for i, level in levels.items():
         if level < by_id[i]["f"]:
             by_id[i]["f"] = level

@@ -88,3 +88,19 @@ Blockers / unverified: <explicit, or none>
 - The book reaches the side stage from the story: world_bake.planes_stage() passes ctx.finished's receipts to side_pieces.after_planes()
   and writes hand_receipts.json again after it (lean stage 1 keeps the story's write). A trial (side_pieces main()) uses a fresh book.
 - Drawn check: tests/test_hand_receipts_baked.py test_every_hand_side_line_is_answered (skips until the next bake: NEEDS BAKE).
+
+## State 2026-12-17 (old bugs batch 16): still open, not one problem long
+
+Measured on the kept release run of today's main (storage tmp bake-kept 20261217-131323-world, hand_receipts.json):
+receipts exist for four fields only: `elevation` (layout_hand.json and readings.json: 4 taken, 3 moved, 594 waiting),
+`set_in` (9 taken, 3 waiting), `face_line` (16 taken, 12 waiting) and `side_line` (89 taken, 2 moved, 1 waiting:
+1619 E, now FIX.1228). Slices a and c are on main (bake/inputs/hand_receipts.py note(), the side stage's book).
+Not done (the acceptance's (2) and (3) fail today):
+- slice b: house models unseated or without a plate moved and noted (ADR 0216); no `house_model` receipt (258 rows);
+- the 13 other room fields of the goal (way_models, door_looks, door_sizes, door_leaves, masonry, materials, sky, lamp,
+  culture, ways, no_exits, climb, scale): no receipt;
+- the Godot layout's own receipt for the 594 `waiting` elevation lines of rooms in spaces (found.gd's `hand` section);
+- gems, landmarks, rivers, summits, sides, instances rows (199): schema only;
+- tests/hand_edits_hold_smoke.gd does not read the receipts (acceptance 3).
+Each of these is a slice of its own (one reader each calls note()); a worker should take one field family per branch.
+Pictures: none (no visible change).
