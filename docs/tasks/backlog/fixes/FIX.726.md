@@ -24,6 +24,8 @@ height fault (B5 step 4's shared-wall rule cannot reach it): the edge key's geom
 
 python3 tools/side_closers_census.py on a baked world; a look at 113239.
 
+Named checks: tests/test_side_closers_census.py asserts that a closed side is keyed and laid on its own room's line, never a far jump's edge.
+
 ## Decisions and evidence
 
 Block B5 (docs/tasks/blocks/BLOCKS.md).
@@ -38,6 +40,10 @@ Look at: rooms 113239 and 113238: confirm the south wall stands on 113239's own 
 
 Pictures:
 
+## Capture
+
+Capture rooms: 113239
+Look from the south at the closed side.
 ## Closed 2026-12-17 (old-bugs batch 12): fixed, the acceptance's census proves it
 
 - The rule is on main: bake/side_pieces/side_portals.py far_jump() and one_face(..., landing=...) (B5 step 5, 2026-11-30):

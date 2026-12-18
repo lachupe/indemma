@@ -38,6 +38,18 @@ def _builds(fixture: plan.Fixture) -> bool:
     return not plan.build(fixture, 0)["diagnostics"]
 
 
+def front_line(fixture: plan.Fixture, o) -> tuple[str, Fraction, Fraction]:
+    r = next(r for r in fixture.rooms if r.key == o.room)
+    return o.side, {"south": r.z1, "north": r.z0, "east": r.x1, "west": r.x0}[o.side], o.at
+
+
+def columns(fixture: plan.Fixture) -> list[tuple]:
+    out: dict[tuple, list] = {}
+    for o in fixture.openings:
+        out.setdefault(front_line(fixture, o), []).append(o)
+    return [tuple(members) for members in out.values() if any(o.kind in SHIFTED for o in members)]
+
+
 @lru_cache(maxsize=None)
 def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
     rng = random.Random(f"{fixture.key}:{v.seed}")
@@ -57,17 +69,20 @@ def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
         raise ValueError(f"{fixture.key}: no window or door {', '.join(sorted(unknown))} to move")
     if v.chimney is not None and out.chimney is None:
         raise ValueError(f"{fixture.key}: no chimney to move")
-    for i, o in enumerate(out.openings):
-        if o.kind not in SHIFTED:
+    for members in columns(out):
+        named = [o.source for o in members if o.source in asked]
+        if len({asked[n] for n in named}) > 1:
+            raise ValueError(f"{fixture.key}: {', '.join(named)} stand in one column and cannot move apart")
+        shift = asked[named[0]] if named else _swing(rng, SHIFT_SWING, v.amount)
+        if shift and named and any(o.kind not in SHIFTED for o in members):
+            raise ValueError(f"{fixture.key}: {named[0]} stands in a column with an opening that does not move")
+        if not shift or any(o.kind not in SHIFTED for o in members):
             continue
-        shift = asked.get(o.source, _swing(rng, SHIFT_SWING, v.amount))
-        if not shift:
-            continue
-        trial = replace(out, openings=out.openings[:i] + (replace(o, at=o.at + shift),) + out.openings[i + 1:])
+        trial = replace(out, openings=tuple(replace(o, at=o.at + shift) if o in members else o for o in out.openings))
         if _builds(trial):
             out = trial
-        elif o.source in asked:
-            raise ValueError(f"{fixture.key}: {o.source} cannot move by {shift}")
+        elif named:
+            raise ValueError(f"{fixture.key}: {named[0]} cannot move by {shift} with its column")
     if out.chimney is not None:
         shift = v.chimney if v.chimney is not None else _swing(rng, CHIMNEY_SWING, v.amount)
         trial = replace(out, chimney=(out.chimney[0] + shift, out.chimney[1]))

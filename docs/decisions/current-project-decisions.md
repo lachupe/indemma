@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-16
+checked: 2026-12-17
 ---
 # Current project decisions
 
@@ -9,6 +9,15 @@ This page summarizes [accepted decisions](../adr/INDEX.md). Follow amendments at
 
 Check open work in the [ticket tracker](../agents/issue-tracker.md) and implementation boundaries
 in [contracts](../contracts/README.md). Preserve task IDs when recording a change.
+
+## Alpha-ready: the clean sheet (2026-12-17)
+
+[ADR 0417](../adr/0417-the-game-is-alpha-ready-when-the-backlog-is-at-zero.md): stabilization ends at zero open FIX
+tickets, then zero open MAPEDIT tickets, each fixed at its cause, tested, verified and closed; meanwhile the unfinished
+topics are finished, all PERF tickets implemented and all required models made and installed. That is "ready for alpha
+testing"; the user then tests from a clean sheet. Every ticket worked gets a camera view or a named test; one picture run
+covers the tickets waiting on pictures; a change nothing on screen shows closes on its test, a visible fix on the
+verifier's before/after pictures, and the user looks at the doubtful ones in batches.
 
 ## Spatial sound
 
@@ -40,6 +49,12 @@ by the user ("Skip the 4Gb, just make sure we always preload all models"): the m
 are all in (shaders may finish after). A read after the step is counted and warned of. Revises in part ADRs 0244 and
 0316. Plan: [loading track](../plan/loading-track.md).
 
+## Bake windows (2026-12-17)
+
+Bakes run in two daily windows, cut-offs 13:00 and 22:00 (ADR 0421): one package per window holds every gated bake branch
+handed over before the cut-off. Between windows only branches that need no bake land; a late branch waits for the next
+window. A red is fixed at once and the same package continues; nothing is thrown away or baked again.
+
 ## Durable coordinator and status (2026-12-15)
 
 [ADR 0368](../adr/0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md): the persistent board service
@@ -51,6 +66,7 @@ The service follows up on stalled work and requests separate worker and reviewer
 The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
 [ADR 0399](../adr/0399-board-workers-off-the-user-provides-sessions.md), 2026-12-16: managed workers are off for now (limit 0); the user provides the sessions and the coordinator keeps running from the service.
 [ADR 0405](../adr/0405-board-started-claude-workers-run-with-a-shell-the-run-time-is-their-li.md), 2026-12-16: a board-started Claude worker runs in auto mode with Bash; the 30-minute run time is its limit, no turn cap.
+[ADR 0418](../adr/0418-worker-types-are-defined-once-and-written-for-every-agent-harness.md), 2026-12-17: the worker types (ADR 0412) are defined once in docs/agents/types and written for Claude, Codex and Antigravity; `tools/status_providers.py start` starts one on any provider; `tools/workspace_links.py` links the workspace to the workflow checkout, which follows main.
 [ADR 0388](../adr/0388-per-account-worker-allowances-on-arch.md) adds per-account limits for managed worker starts, topics, parallel work and quota reserves.
 [ADR 0389](../adr/0389-optional-token-limits-for-managed-workers.md) makes local token limits opt-in. Provider reserves and timeouts still apply.
 [ADR 0390](../adr/0390-topic-cards-separate-current-work-from-report-history.md) groups topics by current activity and keeps historical blockers in report history.

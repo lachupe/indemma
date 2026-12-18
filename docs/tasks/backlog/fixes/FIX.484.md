@@ -31,6 +31,8 @@ One package with the Dunlending encampment mapedits (space:a-small-encampment, D
 
 Census of culture-picked models vs reading words, `tools/quick_gate.sh`; one off-screen look at 12864 when captures are requested.
 
+Named checks: a new test: test_hut_culture_model.py (to be written by the fix: an instance whose reading says hut, mud or branch never draws a town-house model).
+
 ## Decisions and evidence
 
 Related: FIX.483 (slab), FEAT.274 (S1: culture only after name/words/reading parts), FEAT.275, FEAT.276 (S5 icons), MAPEDIT.572, MAPEDIT.573, MAPEDIT.574. Source: HANDOVER-2026-11-13.
@@ -59,6 +61,10 @@ Blockers / unverified: none; evidence is from the user's walk and not yet re-che
 
 Done by hand in tools/place_by_hand/hand_20261113_dunland_camp.json: A Decaying Hut 13226 (the hut of branches packed with dried mud beside 12864's camp) read culture "mannish", which drew the half-timbered town house; its materials now say culture dunlending, so Settlements.dunland_hut() draws the Dunlending hut (a one-room hand fix, no rule change). The camp's street 12855 and coop 12857 got the same culture (MAPEDIT.573). Still open: (1) the rule class (a Dunland hut whose reading names `mannish` or nobody is drawn as a town house; the census "instances whose reading says hut/mud/branch/primitive but drawn with a town-house model" is not run); (2) the west "unusual building of rough stone walls covered with dew" (space:inside-a-small-stone-dwelling, one room mume:5417134, front mume:8914264 south, drawn with a grey slab door) was not touched; (3) the encampment instance's own outside look from 12864 (space:a-small-encampment, icon hut): no Dunlending camp model exists, the question is whether Dunland_Round_House.glb / Tent_Dunland_Hide.glb should stand there. Status left open for these.
 
+## Capture
+
+Capture rooms: 12864, 12856
+Look from the west at the huts east of 12864.
 ## Reopened, diagnosis (2026-12-17)
 
 Old-bugs batch 7 closed this ticket on a census of town-house models; the review found the acceptance ("12864 east: mud/branch
