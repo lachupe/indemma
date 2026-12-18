@@ -1,47 +1,49 @@
 ---
 id: "FIX.1262"
 kind: "fix"
-status: "open"
+status: "in-progress"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "laptop performance session"
 verification: {}
 ---
 
 # FIX.1262 — Start window: Play online and Play offline wait until loading has finished
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-18 on the laptop (PERF.153 run): "I probably clicked on play offline too early. May be we
+shouldn't allow that?"; "It hid the dialogs, but showes nothing, not even the loading screen. For now - disable loging
+in before loading is fully finished".
+Outcome: Play online and Play offline (and Enter) are disabled while the start-up run is loading; they open when it has
+settled, a failed load included. Nothing else on the start window changes.
+Depends on: none.
+Constraints: ADR 0404 amendment (the user: everything loaded before the player is let in); ADR 0419/0429 (shader hold,
+hidden LET ME IN) unchanged.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: start-up state stays StartupMonitor (src/runtime/core/startup_monitor.gd, is_active()); the start
+window only reads it (StartController.follow_loading).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- During loading both start buttons are disabled and Enter does nothing; after the run settles both work.
+- A failed load still opens them (the run settles on failure).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/start_screen_smoke.gd: "while the world loads, Play online and Play offline wait", "once the world has loaded,
+Play online and Play offline open" (53 checks pass on the edit machine). Live: the user's next laptop start.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Why clicking early showed nothing is not yet known; the run had no baked world in its worktree (overlay.var missing), so
+that symptom may be the worktree's, not the game's. This ticket is the user's "for now".
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-18 (Europe; laptop performance session)
+Commit: fix/start-after-load-1218 @ ff17f4ed6c
+Implemented: StartScreen.set_loading, StartController.follow_loading, smoke checks.
+Validation: start_screen_smoke passed locally.
+Next action: quick_gate --landing on the test machine, handover_check, PLEASE LAND.
+Blockers / unverified: no live check yet.
