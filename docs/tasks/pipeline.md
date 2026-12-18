@@ -4,13 +4,13 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 10, package 0, baking 0, shots 30, live 38, user 19 (97 in flight).
+Counts: fixing 0, gate 11, package 0, baking 0, shots 30, live 38, user 19 (98 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
-## gate (10) — branch waiting for or in the quick gate
+## gate (11) — branch waiting for or in the quick gate
 
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
 - [FIX.1020](../../docs/tasks/backlog/fixes/FIX.1020.md) Door 18534 south: its leaf reaches 4.05 into the lid of its building (open, P1) — fix/1020-found-built-face-1217 — no note
@@ -21,6 +21,7 @@ none
 - [FIX.974](../../docs/tasks/backlog/fixes/FIX.974.md) The cave shell's plane of who owns the rock is storey-blind: kept roo… (open, P2) — fix/974-shell-plane-storeys-1217 — no note
 - [FIX.977](../../docs/tasks/backlog/fixes/FIX.977.md) A front stair at a face: the plate should reach the face, the stair d… (open, P2) — fix/977-face-rooms-1217 — no note
 - [PERF.133](../../docs/tasks/backlog/perf/PERF.133.md) Graphics rows that swap shaders (water, clouds, atmosphere, land) com… (open, P2) — perf/133-rows-apply-1217 — no note
+- [PERF.152](../../docs/tasks/backlog/perf/PERF.152.md) Log which CPU core the main thread runs on, and whether it is a P or… (open, P2) — perf/core-log-1218 — no note
 - [FIX.473](../../docs/tasks/backlog/fixes/FIX.473.md) MMapper carries hunger and thirst in the effects list beside MMapper.… (open, P3) — indemma-libs:fix/473-needs-not-affects-1217@5464e68 — libs branch waits for its merge into indemma-libs main; then the client need filter goes
 
 ## package (0) — gated, waiting for the next landing package
