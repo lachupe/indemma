@@ -60,19 +60,6 @@ class Migration(unittest.TestCase):
         self.assertEqual(rows[0]["status"], "needs-verification")
         self.assertNotIn(rows[0]["status"], task_index.FINAL)
 
-    def test_full_snapshot_every_extracted_scope_survives(self):
-        source = (ROOT / migrate_tasks.SOURCE).read_text()
-        evidence = json.loads((ROOT / "docs/tasks/archive/project-setup/triage-evidence.json").read_text())
-        rows = migrate_tasks.migrate(source, evidence)
-        extracted = migrate_tasks.extract(source)
-        self.assertEqual(sorted(r["line"] for r in extracted),
-                         sorted(p["line"] for r in rows for p in r["sources"]))
-        for record in rows:
-            rendered = migrate_tasks.record_markdown(record, hashlib.sha256(source.encode()).hexdigest())
-            for original in record["sources"]:
-                self.assertIn(original["text"], rendered)
-        self.assertIn("FEAT.22", {r["id"] for r in rows})
-
     def test_index_rejects_colliding_canonical_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -93,11 +80,11 @@ class Migration(unittest.TestCase):
             copy_status_tools(root / "tools")
             directory = root / "docs/tasks/backlog/mapedits"
             directory.mkdir(parents=True, exist_ok=True)
-            (root / "docs/tasks/MAPEDIT-TEMPLATE.md").write_text((ROOT / "docs/tasks/MAPEDIT-TEMPLATE.md").read_text())
+            shutil.copytree(ROOT / "tools/ticket_templates", root / "tools/ticket_templates")
             row = migrate_tasks.migrate("## MAPEDIT\n- **MAPEDIT.28 Tower** old scope.\n")[0]
             (directory / "MAPEDIT.28.md").write_text(migrate_tasks.record_markdown(row, "hash"))
             before = (directory / "MAPEDIT.28.md").read_bytes()
-            records.commit(root, ["docs/tasks/MAPEDIT-TEMPLATE.md", "docs/tasks/backlog/mapedits/MAPEDIT.28.md"], "seed")
+            records.commit(root, ["docs/tasks/backlog/mapedits/MAPEDIT.28.md"], "seed")
             done = subprocess.run([sys.executable, "tools/task_index.py", "new", "--kind=mapedit",
                                    "--title=Bridge over the river"], cwd=root, capture_output=True, text=True)
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)

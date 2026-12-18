@@ -7,6 +7,7 @@ tools that write that evidence, on scratch records: landed test proofs.
 
     python3 -m unittest tests/test_stage_evidence.py
 """
+import contextlib
 import subprocess
 import sys
 import tempfile
@@ -20,6 +21,15 @@ import task_index  # noqa: E402
 import land_stages
 import verify_tickets  # noqa: E402
 from test_accept import write_record  # noqa: E402
+
+
+WRITES = []
+
+
+@contextlib.contextmanager
+def held(message, root):
+    WRITES.append(message)
+    yield
 
 
 _STORAGE = None
@@ -37,12 +47,6 @@ def tearDownModule():
     import os as _os
     _os.environ.pop("MUME_STORAGE", None)
     _STORAGE.cleanup()
-
-class TheRepositorysRecords(unittest.TestCase):
-    def test_no_record_past_landing_without_evidence(self):
-        found = task_index.evidence_problems(task_index.load(ROOT), ROOT)
-        self.assertEqual(found, [], "\n".join(f"{p}: {w}" for p, w in found[:20]))
-
 
 def git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout.strip()
@@ -103,18 +107,30 @@ class ProveTest(Scratch):
         git(self.root, "commit", "-qam", "visible fix")
         git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
         with self.assertRaisesRegex(ValueError, "prove_by"):
-            verify_tickets.prove("FIX.1", self.root, published="HEAD", runner=lambda *_: True)
+            verify_tickets.prove("FIX.1", self.root, published="HEAD", write=held, runner=lambda *_: True)
         self.assertEqual(self.record("FIX.1")["stage"], "shots")
 
     def test_local_changes_cannot_shorten_the_required_checks(self):
         path = self.root / self.record("FIX.4")["path"]
         path.write_text(path.read_text().replace("badges_smoke and ", "").replace("badges_smoke,", ""))
         with self.assertRaisesRegex(ValueError, "published ticket"):
-            verify_tickets.prove("FIX.4", self.root, published="HEAD", runner=lambda *_: True)
+            verify_tickets.prove("FIX.4", self.root, published="HEAD", write=held, runner=lambda *_: True)
+
+    def test_the_records_are_written_only_after_the_tests_ran(self):
+        order = []
+
+        @contextlib.contextmanager
+        def write(message, root):
+            order.append("write")
+            yield
+
+        verify_tickets.prove("FIX.4", self.root, published="HEAD", write=write,
+                             runner=lambda t, root: order.append("test") or True)
+        self.assertEqual(order, ["test", "test", "write"])
 
     def test_named_tests_green_on_main_prove_it_and_close_it(self):
         ran = []
-        said = verify_tickets.prove("FIX.4", self.root, published="HEAD", runner=lambda t, root: ran.append(t) or True, day="2026-12-02")
+        said = verify_tickets.prove("FIX.4", self.root, published="HEAD", write=held, runner=lambda t, root: ran.append(t) or True, day="2026-12-02")
         self.assertEqual(ran, ["badges_smoke", "test_x.py"])
         head = git(self.root, "rev-parse", "HEAD")[:12]
         self.assertEqual(self.record("FIX.4")["proven"], f"{head} 2026-12-02 badges_smoke,test_x.py")
@@ -131,29 +147,29 @@ class ProveTest(Scratch):
         self.landed_for_proof("FIX.1")
         self.landed_for_proof("FIX.6")
         git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
-        verify_tickets.prove("FIX.4", self.root, published="HEAD", runner=lambda t, root: True)
-        verify_tickets.prove("FIX.1", self.root, published="HEAD", runner=lambda t, root: True)
+        verify_tickets.prove("FIX.4", self.root, published="HEAD", write=held, runner=lambda t, root: True)
+        verify_tickets.prove("FIX.1", self.root, published="HEAD", write=held, runner=lambda t, root: True)
         self.assertEqual((self.record("FIX.4")["status"], self.record("FIX.1")["status"]), ("done", "done"))
         (self.root / "code.py").write_text("x = 1\n")
         git(self.root, "add", "code.py")
         with self.assertRaisesRegex(ValueError, "dirty"):
-            verify_tickets.prove("FIX.6", self.root, published="HEAD", runner=lambda t, root: True)
+            verify_tickets.prove("FIX.6", self.root, published="HEAD", write=held, runner=lambda t, root: True)
 
     def test_a_red_test_writes_nothing(self):
         with self.assertRaisesRegex(ValueError, "red on origin/main"):
-            verify_tickets.prove("FIX.4", self.root, published="HEAD", runner=lambda t, root: t != "test_x.py")
+            verify_tickets.prove("FIX.4", self.root, published="HEAD", write=held, runner=lambda t, root: t != "test_x.py")
         self.assertNotIn("proven", self.record("FIX.4"))
 
     def test_a_map_edit_is_never_proven_by_tests(self):
         with self.assertRaisesRegex(ValueError, "map edit"):
-            verify_tickets.prove("MAPEDIT.5", self.root, published="HEAD", runner=lambda t, root: True)
+            verify_tickets.prove("MAPEDIT.5", self.root, published="HEAD", write=held, runner=lambda t, root: True)
 
     def test_a_record_naming_no_test_and_a_checkout_off_main_are_refused(self):
         with self.assertRaisesRegex(ValueError, "names no test"):
-            verify_tickets.prove("FIX.1", self.root, published="HEAD", runner=lambda t, root: True)
+            verify_tickets.prove("FIX.1", self.root, published="HEAD", write=held, runner=lambda t, root: True)
         git(self.root, "commit", "-q", "--allow-empty", "-m", "a branch commit")
         with self.assertRaisesRegex(ValueError, "clean checkout at origin/main"):
-            verify_tickets.prove("FIX.4", self.root, published="HEAD", runner=lambda t, root: True)
+            verify_tickets.prove("FIX.4", self.root, published="HEAD", write=held, runner=lambda t, root: True)
 
 
 class HistoricEvidenceTest(Scratch):

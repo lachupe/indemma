@@ -51,21 +51,7 @@ class CompactListTest(unittest.TestCase):
         self.assertEqual(task_index.short_title(row("MAPEDIT.9", title="— — Pass")), "Pass")
         self.assertEqual(task_index.short_title(row("FIX.1", title="x" * 300)), "x" * 99 + "…")
 
-    def test_real_backlog_is_compact_and_todo_is_short(self):
-        out = subprocess.run([sys.executable, str(ROOT / "tools/task_index.py"), "list"],
-                             capture_output=True, text=True, check=True).stdout
-        sizes = {"list lines": (len(out.splitlines()), 40), "list bytes": (len(out.encode()), 4096),
-                 "TODO.md lines": (len((ROOT / "TODO.md").read_text().splitlines()), 80)}
-        for name, (size, most) in sizes.items():
-            if size > most:
-                print(f"WARN: {name} {size} over {most}", file=sys.stderr)
-
-
 class TitleFilterTest(unittest.TestCase):
-    def run_list(self, *args):
-        return subprocess.run([sys.executable, str(ROOT / "tools/task_index.py"), "list", *args],
-                              capture_output=True, text=True, check=True).stdout
-
     def test_title_is_a_case_insensitive_substring(self):
         import argparse
         ns = lambda **k: argparse.Namespace(**{"kind": None, "status": None, "priority": None, "title": None, **k})
@@ -77,12 +63,11 @@ class TitleFilterTest(unittest.TestCase):
         self.assertTrue(task_index.matches(r, ns(title="pass", kind="fix")))
 
     def test_cli_title_alone_filters_instead_of_the_compact_list(self):
-        out = self.run_list("--title=zzz-no-such-title-zzz")
-        self.assertEqual(out, "")
-        some = task_index.load()[0]
-        word = some["title"].split()[-1]
-        lines = self.run_list(f"--title={word.upper()}").splitlines()
-        self.assertIn(some["id"], [line.split("\t")[0] for line in lines])
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = Scratch(tmp)
+            self.assertEqual(scratch.tool(scratch.seed, "list", "--title=zzz-no-such-title-zzz").stdout, "")
+            lines = scratch.tool(scratch.seed, "list", "--title=FIRST").stdout.splitlines()
+        self.assertIn("FIX.1", [line.split("\t")[0] for line in lines])
 
 
 class AllocatorTest(unittest.TestCase):
@@ -178,7 +163,7 @@ def write_new_record(clone, ident, title, status="open", body="", **fields):
 
 
 class Scratch:
-    """A bare origin whose main carries the tools and whose records branch (tools/records.py) carries the templates and
+    """A bare origin whose main carries the tools and whose records branch (tools/records.py) carries
     one record; the seed clone holds a records copy."""
 
     TOOLS = ("task_index.py", "status_store.py", "verification_routes.py", "accept.py", "records.py", "adr_index.py",
@@ -195,9 +180,7 @@ class Scratch:
         for name in self.TOOLS:
             shutil.copy(ROOT / "tools" / name, seed / "tools" / name)
         copy_status_tools(seed / "tools")
-        (seed / "docs/tasks").mkdir(parents=True)
-        for name in ("TEMPLATE.md", "MAPEDIT-TEMPLATE.md"):
-            shutil.copy(ROOT / "docs/tasks" / name, seed / "docs/tasks" / name)
+        shutil.copytree(ROOT / "tools/ticket_templates", seed / "tools/ticket_templates")
         for sub in ("fixes", "features", "mapedits"):
             (seed / "docs/tasks/backlog" / sub).mkdir(parents=True)
         shutil.copy(ROOT / ".gitignore", seed / ".gitignore")

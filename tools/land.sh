@@ -359,9 +359,12 @@ mm_after() {
 # AGT.12: the records' MMapper lines (and --mmapper) are checked now, before the queue, the merge and the gate.
 [[ -n "$branch_base" || -z "$mmapper_flag" ]] || mm_stop "--mmapper needs origin/main to compare against"
 if [[ -n "$branch_base" ]]; then
-  if ! unknown_ids="$(python3 tools/land_stages.py unknown "--base=$branch_base")"; then
+  unknown_ids="$(python3 tools/land_stages.py unknown "--base=$branch_base")" && unknown_rc=0 || unknown_rc=$?
+  if (( unknown_rc == 1 )); then
     note "the branch's Fixes: trailers name tickets no record holds: $(paste -sd' ' <<< "$unknown_ids"); nothing landed" >&2
     exit 5
+  elif (( unknown_rc != 0 )); then
+    note "RED: the records branch could not be read, the Fixes: trailers are not checked; the code lands, its stages may need the call stage_landed names" >&2
   fi
   mm_check_records "$branch_base"
 fi
@@ -386,11 +389,16 @@ add_changelog() {
 # a landed commit's `Fixes:` trailer names get `landed: <sha> <day>`; a subject or body naming an id lands nothing, FIX.791).
 # The landing stands whatever happens here: a failure is noted, and the stage can be written again with the same call.
 stage_landed() {
-  local moved
-  if ! moved="$(python3 tools/land_stages.py --base="$1")"; then
-    note "RED: tools/land_stages.py failed; no ticket moved to shots. Run: python3 tools/land_stages.py --base=$1" >&2; return 0
-  fi
-  [[ -n "$moved" ]] && note "ticket stages written on the records branch: $(cut -d' ' -f1 <<< "$moved" | paste -sd' ')"
+  local moved head attempt
+  head="$(git rev-parse HEAD)"
+  for attempt in 1 2 3; do
+    if moved="$(python3 tools/land_stages.py --base="$1" --head="$head")"; then
+      [[ -n "$moved" ]] && note "ticket stages written on the records branch: $(cut -d' ' -f1 <<< "$moved" | paste -sd' ')"
+      return 0
+    fi
+    (( attempt == 3 )) || sleep $(( attempt * 10 ))
+  done
+  note "RED: tools/land_stages.py failed 3 times; no ticket moved to shots. From any checkout run: python3 tools/land_stages.py --base=$1 --head=$head" >&2
   return 0
 }
 undo_changelog() {

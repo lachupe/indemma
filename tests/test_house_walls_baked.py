@@ -31,7 +31,7 @@ class Baked(unittest.TestCase):
         framed = {r for f in (table.get("frames") or {}).values() for r in f["rooms"]}
         if not set(placed) & set(models):
             self.skipTest("this world was baked before the buildings' models")
-        spec = importlib.util.spec_from_file_location("houses_census", os.path.join(ROOT, "docs", "tasks", "houses", "census.py"))
+        spec = importlib.util.spec_from_file_location("houses_census", os.path.join(ROOT, "tools", "house_census.py"))
         census = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(census)
         from bake.shared import mapxml, paths

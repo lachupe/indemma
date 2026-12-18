@@ -810,7 +810,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
                     "renamed_from": [], "owner": "unassigned"}
         metadata.update(refinement)
         front = "---\n" + "".join(f"{k}: {encoded(v)}\n" for k, v in metadata.items()) + "---\n\n"
-        template = ROOT / "docs/tasks" / ("MAPEDIT-TEMPLATE.md" if args.kind == "mapedit" else "TEMPLATE.md")
+        template = ROOT / "tools/ticket_templates" / ("MAPEDIT-TEMPLATE.md" if args.kind == "mapedit" else "TEMPLATE.md")
         body = template.read_text().split("\n", 1)[1]
         if args.kind != "mapedit":
             body = "## Goal and scope" + body.split("## Goal and scope", 1)[1]

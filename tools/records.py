@@ -10,8 +10,9 @@
 Each checkout holds a private copy of the records branch in `.records` (a detached worktree of the same repository) and
 links the record paths (RECORD_PATHS, TODO.md) to it, so readers keep their paths. A write is a commit on top of
 origin/ledger and a push, at once: no gate, no landing queue, never the landing lock. A push that loses the race
-fetches and builds the commit again on the new tip; a record changed on both sides merges line by line (git merge-file),
-then by ticket blocks (merge_record); only a conflict that rule cannot settle is refused, never lost.
+fetches and builds the commit again on the new tip; a ticket changed on both sides merges field by field (merge_ticket:
+a field both changed is settled by its rule and told), other records by lines. A conflict that cannot be settled keeps
+this side's text in .records.kept and publishes nothing; the copy is never left dirty or half-merged.
 """
 from __future__ import annotations
 
@@ -37,6 +38,7 @@ LINKS = (*RECORD_PATHS, "TODO.md")
 COPY = ".records"
 LOCK = ".records.lock"
 STAMP = ".records.fetched"
+KEPT = ".records.kept"
 NESTED = "INDEMMA_RECORDS_WRITE"
 IGNORED = "TODO.md\ndocs/tasks/pipeline.md\ndocs/tasks/backlog/*/README.md\n"
 ATTEMPTS = 20
@@ -134,14 +136,54 @@ def views(root: Path) -> None:
         print(f"records: views not rebuilt ({error})", file=sys.stderr)
 
 
+def keep_aside(root: Path, path: str, data: bytes | None) -> Path:
+    """Put this side's text of a record that could not merge where nothing reads it, and return where."""
+    kept = Path(root) / KEPT / path
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    kept.write_bytes(data if data is not None else b"")
+    return kept
+
+
+def reset_paths(copy: Path, paths) -> None:
+    """Put `paths` back to the copy's HEAD (removed when HEAD lacks them)."""
+    for path in paths:
+        if blob(copy, "HEAD", path) is None:
+            (copy / path).unlink(missing_ok=True)
+        else:
+            git(copy, "checkout", "-q", "HEAD", "--", path)
+
+
 def fast_forward(root: Path) -> None:
+    """Move the copy to origin/ledger. Unpublished edits are merged onto the new tip like a write (merge3); one that cannot
+    merge goes to .records.kept and is said. The copy is never left half-merged: no stash, no conflict markers."""
     copy = copy_of(root)
     before = out(copy, "rev-parse", "HEAD")
-    done = git(copy, "merge", "-q", "--ff-only", "--autostash", REF, check=False)
+    if before == out(copy, "rev-parse", REF):
+        return
+    edits = {p: ((copy / p).read_bytes() if (copy / p).is_file() else None) for p in dirty(copy)}
+    notes: list[str] = []
+    merged = {}
+    for path, data in edits.items():
+        try:
+            merged[path] = merge3(path, blob(copy, before, path), data, blob(copy, REF, path), notes)
+        except Conflict as error:
+            print(f"records: {error}; your text is kept in {keep_aside(root, path, data)}", file=sys.stderr)
+    reset_paths(copy, edits)
+    done = git(copy, "merge", "-q", "--ff-only", REF, check=False)
+    if done.returncode != 0:
+        merged = edits
+    for path, data in merged.items():
+        file = copy / path
+        if data is None:
+            file.unlink(missing_ok=True)
+        else:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(data)
+    for note in notes:
+        print(f"records: unpublished edit {note}", file=sys.stderr)
     if done.returncode != 0:
         raise RecordsError(f"the records copy {copy} could not follow {REF}: {done.stderr.decode(errors='replace').strip()}")
-    if out(copy, "rev-parse", "HEAD") != before:
-        views(root)
+    views(root)
 
 
 def sync(root: Path = ROOT, max_age: float = 0.0) -> Path:
@@ -185,11 +227,9 @@ def blob(copy: Path, ref: str, path: str) -> bytes | None:
     return done.stdout if done.returncode == 0 else None
 
 
-MARK = re.compile(r"^(<<<<<<<|>>>>>>>) ")
 STAGE_KEYS = ("stage", "branch", "stage_note", "assignment")
-KEYS = ("status", *STAGE_KEYS)
 FINAL = {"done", "superseded"}
-KEY_LINE = re.compile(r"^([A-Za-z_][\w-]*):")
+KEY_LINE = re.compile(r"^([A-Za-z_][\w-]*):(.*)$")
 
 
 def rank(status: str) -> int:
@@ -198,106 +238,119 @@ def rank(status: str) -> int:
     return {"needs-verification": 2, "needs-review": 1}.get(status, 0)
 
 
-def status_of(text: str) -> str:
-    m = re.search(r'^status:\s*"?([a-z-]+)"?\s*$', text.split("\n---", 1)[0], re.M)
-    return m.group(1) if m else ""
-
-
-def merged_front(side_a: list[str], side_b: list[str], pick_b: bool) -> list[str] | None:
-    keyed_a, keyed_b = {}, {}
-    for side, keyed in ((side_a, keyed_a), (side_b, keyed_b)):
-        for line in side:
-            match = KEY_LINE.match(line)
-            if not match:
-                return None
-            keyed[match.group(1)] = line
-    lines = []
-    for key in list(keyed_a) + [k for k in keyed_b if k not in keyed_a]:
-        line = (keyed_b if pick_b else keyed_a).get(key) if key in KEYS else keyed_a.get(key, keyed_b.get(key))
-        if line is not None:
-            lines.append(line)
-    return lines
-
-
-def merge_record(text: str, mine: str, theirs: str) -> str | None:
-    """A ticket record's conflicted merge (`text`, git merge-file's markers; first side the records branch's, second this
-    write's) with every hunk settled: in the front matter both sides' keys, status and the stage fields from the side
-    further along, the rest from the first; in the body both sides' lines, the first's then the second's. None when a hunk
-    cannot be settled so (then the write is refused)."""
+def split_ticket(text: str) -> tuple[dict[str, str], str] | None:
+    """(front-matter key -> its line, the body) of a ticket record; None when the front matter is not one key per line."""
     lines = text.split("\n")
-    if lines[0] != "---":
+    if not lines or lines[0] != "---":
         return None
     close = next((i for i, line in enumerate(lines[1:], 1) if line == "---"), None)
     if close is None:
         return None
-    pick_b = rank(status_of(mine)) > rank(status_of(theirs))
-    result, i = [], 0
+    front = {}
+    for line in lines[1:close]:
+        match = KEY_LINE.match(line)
+        if not match or match.group(1) in front:
+            return None
+        front[match.group(1)] = line
+    return front, "\n".join(lines[close + 1:])
+
+
+def status_value(line: str | None) -> str:
+    return KEY_LINE.match(line).group(2).strip().strip('"') if line else ""
+
+
+def merge_body(base: str, mine: str, theirs: str) -> str:
+    """Line merge of two bodies; a hunk both changed keeps the records branch's lines, then this write's."""
+    with tempfile.TemporaryDirectory() as scratch:
+        files = []
+        for name, data in (("theirs", theirs), ("base", base), ("mine", mine)):
+            Path(scratch, name).write_text(data)
+            files.append(str(Path(scratch, name)))
+        done = subprocess.run(["git", "merge-file", "-p", "--diff3", "-L", "records", "-L", "base", "-L", "this write",
+                               *files], capture_output=True, text=True)
+    if done.returncode == 0:
+        return done.stdout
+    lines, result, i = done.stdout.split("\n"), [], 0
     while i < len(lines):
-        if not lines[i].startswith("<<<<<<< "):
+        if not lines[i].startswith("<<<<<<< records"):
             result.append(lines[i])
             i += 1
             continue
-        mid = next((j for j in range(i + 1, len(lines)) if lines[j] == "=======" or lines[j].startswith("======= ")), None)
-        end = next((j for j in range(mid or i, len(lines)) if lines[j].startswith(">>>>>>> ")), None)
-        if mid is None or end is None:
-            return None
-        side_a, side_b = lines[i + 1:mid], lines[mid + 1:end]
-        base = next((k for k, line in enumerate(side_a) if line.startswith("|||||||")), None)
-        if base is not None:
-            side_a = side_a[:base]
-        if i < close:
-            if end > close:
-                return None
-            front = merged_front(side_a, side_b, pick_b)
-            if front is None:
-                return None
-            result += front
-        else:
-            result += side_a if side_a == side_b else side_a + side_b
-        i = end + 1
-    if any(MARK.match(line) or line == "=======" for line in result):
-        return None
-    head_end = next(k for k, line in enumerate(result[1:], 1) if line == "---")
-    if status_of("\n".join(result)) in FINAL:
-        stale = re.compile(rf"({'|'.join(STAGE_KEYS)}):")
-        result = [line for k, line in enumerate(result) if k > head_end or not stale.match(line)]
+        parent = next(j for j in range(i + 1, len(lines)) if lines[j].startswith("||||||| base"))
+        middle = next(j for j in range(parent, len(lines)) if lines[j] == "=======")
+        close = next(j for j in range(middle, len(lines)) if lines[j].startswith(">>>>>>> this write"))
+        side_a, side_b = lines[i + 1:parent], lines[middle + 1:close]
+        result += side_a if side_a == side_b else side_a + side_b
+        i = close + 1
     return "\n".join(result)
+
+
+def merge_ticket(base: str, mine: str, theirs: str, notes: list[str]) -> str | None:
+    """A ticket changed here and on the records branch, merged field by field: a field one side changed takes that side's
+    value; a field both changed to different values is a true conflict, settled by one rule and told in `notes`: this
+    (later) write wins, except `status`, which never moves back (the further status wins). A done or superseded ticket
+    keeps no stage fields. The bodies merge by lines, both sides' lines kept. None when a front matter is not plain."""
+    sides = [split_ticket(text) for text in (base, mine, theirs)]
+    if any(side is None for side in sides):
+        return None
+    (front_b, body_b), (front_m, body_m), (front_t, body_t) = sides
+    front = {}
+    for key in [*front_t, *(k for k in front_m if k not in front_t)]:
+        b, m, t = front_b.get(key), front_m.get(key), front_t.get(key)
+        if m == t or m == b:
+            value = t
+        elif t == b:
+            value = m
+        else:
+            value = t if key == "status" and rank(status_value(t)) > rank(status_value(m)) else m
+            kept = "the records branch's" if value is t else "this write's"
+            notes.append(f"{key}: both changed it ({t!r} on the records branch, {m!r} here); {kept} kept")
+        if value is not None:
+            front[key] = value
+    if status_value(front.get("status")) in FINAL:
+        front = {k: v for k, v in front.items() if k not in STAGE_KEYS}
+    return "---\n" + "".join(line + "\n" for line in front.values()) + "---\n" + merge_body(body_b, body_m, body_t)
 
 
 def is_ticket(path: str) -> bool:
     return bool(re.fullmatch(r"docs/tasks/backlog/[^/]+/[A-Z]+\.[^/]+\.md", path))
 
 
-def merge3(path: str, base: bytes | None, mine: bytes | None, theirs: bytes | None) -> bytes | None:
-    """The content `path` gets when this write (`mine`) meets the records branch (`theirs`), both from `base`."""
+def merge3(path: str, base: bytes | None, mine: bytes | None, theirs: bytes | None,
+           notes: list[str] | None = None) -> bytes | None:
+    """The content `path` gets when this write (`mine`) meets the records branch (`theirs`), both from `base`. A ticket
+    merges field by field (merge_ticket; true conflicts land in `notes`); other files by lines, or Conflict."""
+    notes = [] if notes is None else notes
     if theirs == base or mine == theirs:
         return mine
     if mine == base:
         return theirs
-    if mine is None or theirs is None or base is None and not is_ticket(path):
-        raise Conflict(f"{path}: changed on the records branch and here (one side deleted or added it); nothing written")
+    if mine is not None and theirs is not None and is_ticket(path):
+        told: list[str] = []
+        merged = merge_ticket((base or b"").decode(), mine.decode(), theirs.decode(), told)
+        if merged is not None:
+            notes += [f"{path} {note}" for note in told]
+            return merged.encode()
+    if mine is None or theirs is None or base is None:
+        raise Conflict(f"{path}: changed on the records branch and here (one side deleted or added it)")
     if path == ADR_INDEX:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import adr_index  # noqa: PLC0415
         try:
             return adr_index.merge_texts(base.decode(), theirs.decode(), mine.decode()).encode()
         except ValueError as error:
-            raise Conflict(f"{path}: {error}; nothing written. Sync (tools/records.py sync) and write again") from error
+            raise Conflict(f"{path}: {error}") from error
     with tempfile.TemporaryDirectory() as scratch:
         files = []
-        for name, data in (("theirs", theirs), ("base", base or b""), ("mine", mine)):
+        for name, data in (("theirs", theirs), ("base", base), ("mine", mine)):
             file = Path(scratch, name)
             file.write_bytes(data)
             files.append(str(file))
-        done = subprocess.run(["git", "merge-file", "-p", "--diff3", "-L", "records", "-L", "base", "-L", "this write", *files],
+        done = subprocess.run(["git", "merge-file", "-p", "-L", "records", "-L", "base", "-L", "this write", *files],
                               capture_output=True)
-    if done.returncode == 0:
-        return done.stdout
-    settled = merge_record(done.stdout.decode(), mine.decode(), theirs.decode()) if is_ticket(path) else None
-    if settled is None:
-        raise Conflict(f"{path}: this write and the records branch changed the same lines; nothing written. "
-                       f"Sync (tools/records.py sync) and write again")
-    return settled.encode()
+    if done.returncode != 0:
+        raise Conflict(f"{path}: this write and the records branch changed the same lines")
+    return done.stdout
 
 
 def author_env(copy: Path) -> dict:
@@ -307,15 +360,26 @@ def author_env(copy: Path) -> dict:
 
 
 def publish(root: Path, paths: list[str], message: str) -> str | None:
-    """Commit what the copy holds at `paths` on top of origin/ledger and push it; on a lost race fetch and build again.
-    Returns the pushed commit (None when nothing differs)."""
+    """Commit what the copy holds at `paths` on top of origin/ledger and push it; on a lost race fetch and build again on
+    the new tip. A field both sides changed is settled by merge_ticket's rule and said (and named in the commit). A path
+    that cannot merge is kept in .records.kept, put back to the records branch's text in the copy, and raised as Conflict
+    after the rest is published. Returns the pushed commit (None when nothing differs)."""
     root = Path(root)
     copy = copy_of(root)
     head = out(copy, "rev-parse", "HEAD")
     wanted = {p: ((copy / p).read_bytes() if (copy / p).is_file() else None) for p in paths}
+    refused: dict[str, str] = {}
     for _ in range(ATTEMPTS):
         tip = out(copy, "rev-parse", REF)
-        results = {p: merge3(p, blob(copy, head, p), data, blob(copy, tip, p)) for p, data in wanted.items()}
+        notes: list[str] = []
+        results = {}
+        for path, data in wanted.items():
+            if path in refused:
+                continue
+            try:
+                results[path] = merge3(path, blob(copy, head, path), data, blob(copy, tip, path), notes)
+            except Conflict as error:
+                refused[path] = f"{error}; your text is kept in {keep_aside(root, path, data)}"
         with tempfile.TemporaryDirectory() as scratch:
             env = {"GIT_INDEX_FILE": str(Path(scratch, "index"))}
             git(copy, "read-tree", tip, env=env)
@@ -329,22 +393,22 @@ def publish(root: Path, paths: list[str], message: str) -> str | None:
         if tree == out(copy, "rev-parse", f"{tip}^{{tree}}"):
             commit = None
         else:
-            commit = out(copy, "commit-tree", tree, "-p", tip, "-m", message, env=author_env(copy))
+            body = message + ("\n\nSettled on merge:\n" + "\n".join(f"- {n}" for n in notes) if notes else "")
+            commit = out(copy, "commit-tree", tree, "-p", tip, "-m", body, env=author_env(copy))
             if git(copy, "push", "-q", REMOTE, f"{commit}:refs/heads/{BRANCH}", check=False).returncode != 0:
                 if not fetch(copy):
-                    raise RecordsError(f"the push to {REMOTE} {BRANCH} was refused and the fetch failed")
+                    raise RecordsError(f"the push to {REMOTE} {BRANCH} was refused and the fetch failed; nothing "
+                                       "written, the edits stay in the copy")
                 continue
             git(copy, "update-ref", f"refs/remotes/{REF}", commit)
-        for path, data in results.items():
-            file = copy / path
-            if data is None or blob(copy, "HEAD", path) is None:
-                file.unlink(missing_ok=True)
-            else:
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_bytes(data)
+        reset_paths(copy, wanted)
         fast_forward(root)
+        for note in notes:
+            print(f"records: {note}", file=sys.stderr)
+        if refused:
+            raise Conflict("; ".join(refused.values()))
         return commit
-    raise RecordsError(f"{ATTEMPTS} pushes to {REMOTE} {BRANCH} lost the race; nothing written")
+    raise RecordsError(f"{ATTEMPTS} pushes to {REMOTE} {BRANCH} lost the race; nothing written, the edits stay in the copy")
 
 
 def restore(copy: Path, before: dict[str, str | None], after: dict[str, str | None]) -> None:

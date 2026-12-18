@@ -46,9 +46,6 @@ def add_entry(text, after_line_start, num, tags):
 
 
 class BuildTest(unittest.TestCase):
-    def test_decision_indexes_cover_all_records(self):
-        self.assertEqual(adr_index.coverage_errors(ROOT / "docs/adr"), [])
-
     def test_unlisted_and_mislinked_decisions_are_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)

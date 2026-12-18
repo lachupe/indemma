@@ -669,7 +669,8 @@ def run_test(name: str, root: Path = ROOT) -> bool:
 
 
 def prove(ident: str, root: Path = ROOT, runner=run_test, day: str | None = None, ref: str = "origin/main",
-          published: str = records.REF) -> str:
+          published: str = records.REF, write=records.write) -> str:
+    """Run the ticket's tests, then publish its closure: the records are written only after the tests, never during."""
     record = next((r for r in task_index.load(root) if r["id"] == ident), None)
     if record is None or record["status"] in task_index.FINAL:
         raise ValueError(f"{ident}: no active record")
@@ -701,7 +702,8 @@ def prove(ident: str, root: Path = ROOT, runner=run_test, day: str | None = None
     if failed:
         raise ValueError(f"{ident}: red on {ref} {head[:12]}: {', '.join(failed)}; nothing written")
     day = day or time.strftime("%Y-%m-%d")
-    task_index.close_proven(root, record, f"{head[:12]} {day} {','.join(tests)}")
+    with write(f"verify_tickets.py prove {ident}", root):
+        task_index.close_proven(root, record, f"{head[:12]} {day} {','.join(tests)}")
     if "verification" in record:
         return f"{ident}: proven on {head[:12]}, independent review required"
     return f"{ident}: proven by {', '.join(tests)} on {head[:12]}; done (ADR 0222: no acceptance page)"
@@ -746,8 +748,7 @@ def main() -> int:
         code = 0
         for ident in a.args:
             try:
-                with records.write(f"verify_tickets.py prove {ident}", ROOT):
-                    print(prove(ident))
+                print(prove(ident))
             except ValueError as error:
                 print(error, file=sys.stderr)
                 code = 1

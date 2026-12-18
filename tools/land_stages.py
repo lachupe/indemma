@@ -344,7 +344,11 @@ def main_unknown(argv: list[str]) -> int:
     parser.add_argument("--head", default="HEAD")
     parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    records.sync(Path(args.root))
+    try:
+        records.sync(Path(args.root))
+    except records.RecordsError as error:
+        print(f"the records branch could not be read: {error}", file=sys.stderr)
+        return 2
     missing = unknown(Path(args.root), args.base, args.head)
     for ident in missing:
         print(ident)
@@ -391,7 +395,7 @@ def main(argv: list[str] | None = None) -> int:
     with records.write(f"Pipeline: the tickets landed by {landed} (Fixes: trailers of {args.base[:12]}..{landed})", root):
         for row in move(root, args.base, args.head, args.stage, False):
             print(row["id"], row["path"])
-        if args.head == "HEAD" and args.stage == "shots":
+        if args.stage == "shots":
             import status_reconcile
             try:
                 for row in status_reconcile.clear_released(root, task_index.load(root)):

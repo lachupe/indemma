@@ -34,6 +34,7 @@ tests/*.png.import
 /.records
 /.records.lock
 /.records.fetched
+/.records.kept
 /docs/tasks
 /docs/adr
 /docs/plan

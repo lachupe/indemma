@@ -2,7 +2,9 @@
 
     python3 -m unittest tests.test_records
 """
+import contextlib
 import fcntl
+import io
 import os
 import subprocess
 import sys
@@ -117,7 +119,62 @@ class RecordsBranchTest(unittest.TestCase):
         with self.assertRaises(records.Conflict):
             records.commit(self.a, ["docs/adr/0001-x.md"], "a")
         self.assertEqual(self.on_branch("docs/adr/0001-x.md"), "# 0001 b")
-        self.assertEqual((self.a / ".records/docs/adr/0001-x.md").read_text(), "# 0001 a\n")
+        self.assertEqual((self.a / records.KEPT / "docs/adr/0001-x.md").read_text(), "# 0001 a\n")
+        self.assertEqual((self.a / ".records/docs/adr/0001-x.md").read_text(), "# 0001 b\n")
+        self.assertEqual(git(self.a / ".records", "status", "--porcelain"), "")
+        with records.write("a again", self.a):
+            (self.a / "docs/tasks/backlog/fixes/FIX.2.md").write_text(record("FIX.2", status="parked"))
+        self.assertIn('"parked"', self.on_branch("docs/tasks/backlog/fixes/FIX.2.md"))
+
+    def test_a_sync_over_an_unpublished_edit_never_leaves_the_copy_half_merged(self):
+        with records.write("b", self.b):
+            (self.b / "docs/adr/0001-x.md").write_text("# 0001 b\n")
+            path = self.b / "docs/tasks/backlog/fixes/FIX.1.md"
+            path.write_text(path.read_text().replace('priority: "P2"', 'priority: "P1"'))
+        (self.a / ".records/docs/adr/0001-x.md").write_text("# 0001 a\n")
+        mine = self.a / ".records/docs/tasks/backlog/fixes/FIX.1.md"
+        mine.write_text(mine.read_text().replace('area: "x"', 'area: "y"'))
+        records.sync(self.a)
+        copy = self.a / ".records"
+        self.assertEqual(git(copy, "rev-parse", "HEAD"), git(copy, "rev-parse", records.REF))
+        self.assertEqual(git(copy, "status", "--porcelain"), "M docs/tasks/backlog/fixes/FIX.1.md")
+        self.assertIn('priority: "P1"', mine.read_text())
+        self.assertIn('area: "y"', mine.read_text())
+        self.assertNotIn("<<<<<<<", (copy / "docs/adr/0001-x.md").read_text())
+        self.assertEqual((self.a / records.KEPT / "docs/adr/0001-x.md").read_text(), "# 0001 a\n")
+        self.assertEqual(git(self.a, "stash", "list"), "")
+        records.commit(self.a, ["docs/tasks/backlog/fixes/FIX.1.md"], "a")
+        self.assertIn('area: "y"', self.on_branch("docs/tasks/backlog/fixes/FIX.1.md"))
+
+    def test_one_field_changed_on_both_sides_is_settled_by_the_rule_and_told(self):
+        path = "docs/tasks/backlog/fixes/FIX.1.md"
+        with records.write("b", self.b):
+            row = next(r for r in task_index.load(self.b) if r["id"] == "FIX.1")
+            task_index.set_stage(self.b, row, "review")
+            file = self.b / path
+            file.write_text(file.read_text().replace('priority: "P2"', 'priority: "P1"'))
+        mine = self.a / ".records" / path
+        text = mine.read_text().replace('priority: "P2"', 'priority: "P3"').replace('area: "x"', 'area: "z"')
+        mine.write_text(text.replace('owner: "unassigned"\n', 'owner: "unassigned"\nstage: "gate"\n'))
+        records.commit(self.a, [path], "a")
+        merged = self.on_branch(path)
+        self.assertIn('stage: "gate"', merged)
+        self.assertIn('priority: "P3"', merged)
+        self.assertIn('area: "z"', merged)
+        told = git(self.a, "log", "-1", "--format=%B", records.REF)
+        self.assertIn("priority: both changed it", told)
+        self.assertIn("stage: both changed it", told)
+
+    def test_status_never_moves_back_on_a_merge(self):
+        path = "docs/tasks/backlog/fixes/FIX.1.md"
+        with records.write("b", self.b):
+            (self.b / path).write_text(record("FIX.1", status="done"))
+        (self.a / ".records" / path).write_text(record("FIX.1", status="parked"))
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            records.commit(self.a, [path], "a")
+        self.assertIn('status: "done"', self.on_branch(path))
+        self.assertIn("status: both changed it", said.getvalue())
 
     def test_parallel_writers_in_threads_all_land(self):
         done = []
@@ -176,6 +233,13 @@ class RecordsBranchTest(unittest.TestCase):
         base = git(self.a, "rev-parse", "HEAD")
         git(self.a, "commit", "-q", "--allow-empty", "-m", "x\n\nFixes: FIX.2, FIX.99")
         self.assertEqual(land_stages.unknown(self.a, base), ["FIX.99"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(land_stages.main(["unknown", f"--base={base}", f"--root={self.a}"]), 1)
+        git(self.a, "remote", "set-url", "origin", str(self.base / "gone.git"))
+        git(self.a, "update-ref", "-d", f"refs/remotes/{records.REF}")
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertEqual(land_stages.main(["unknown", f"--base={base}", f"--root={self.a}"]), 2)
+        self.assertIn("could not be read", said.getvalue())
 
     def test_seed_catches_up_main_and_keeps_the_branch_own_changes(self):
         with records.write("branch side", self.a):
