@@ -96,18 +96,11 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, knowl
 	site.edge = facts.land_edge
 	site.relief_scale = facts.relief_scale
 	var vertical: Array[String] = []
-	for direction: String in ["up", "down"]:
-		if BakedRooms.visible(catalogue, room, direction):
-			vertical.append(direction)
-	var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, room, vertical)
-	for direction: String in vertical.duplicate():
-		if not anchors.has("exit:" + direction):
-			vertical.erase(direction)
+	var anchors: Dictionary = anchors_of(catalogue, overlay, room, vertical)
 	site.kept_clear = KeptClear.of(catalogue, room, site.miniature, vertical, anchors)
 	site.wells = KeptClear.wells(vertical, anchors, site.kept_clear)
 	var zone: Dictionary = PlayZone.of(catalogue, room)
-	site.play_area = ActiveArea.of_room(zone, anchors, site.roads, known_sides,
-		BakedRooms.indoor(catalogue, room) and site.terrain == "INDOORS")
+	site.play_area = play_area_of(catalogue, room, zone, anchors, site.roads, known_sides, site.terrain)
 	site.area = site.play_area.laid()
 	site.keep_outs = DressingKeepOuts.of(catalogue, room, site.kept_clear, site.roads)
 	if site.terrain == "HILLS" or site.terrain == "MOUNTAINS":
@@ -157,6 +150,20 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, knowl
 	if site.land or sample_faces:
 		site.input["placed"] = placed
 	return site
+
+static func anchors_of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, vertical: Array[String]) -> Dictionary:
+	for direction: String in ["up", "down"]:
+		if BakedRooms.visible(catalogue, room, direction):
+			vertical.append(direction)
+	var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, room, vertical)
+	for direction: String in vertical.duplicate():
+		if not anchors.has("exit:" + direction):
+			vertical.erase(direction)
+	return anchors
+
+static func play_area_of(catalogue: MapCatalogue, room: String, zone: Dictionary, anchors: Dictionary, roads: Dictionary,
+		known_sides: Array[Dictionary], floor_terrain: String) -> ActiveArea:
+	return ActiveArea.of_room(zone, anchors, roads, known_sides, BakedRooms.indoor(catalogue, room) and floor_terrain == "INDOORS")
 
 static func laid_of(catalogue: MapCatalogue, room: String, look: Dictionary, kit_light: bool) -> DressingSite:
 	var site := DressingSite.new()

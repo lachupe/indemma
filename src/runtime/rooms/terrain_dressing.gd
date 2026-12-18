@@ -142,9 +142,12 @@ static func dressing_job(room: MapRoomView, catalogue: MapCatalogue, patch: Dict
 	job.row = RoomTiles.dressing_row(catalogue, room.id, str(job.key[0]), overlay, knowledge)
 	if job.row >= 0 and fill.dressing_ready(job.row, job.key):
 		job.site = DressingSite.laid_of(catalogue, room.id, patch, kit_light)
-		if job.site.deep:
-			job.site.roads = room.ground_facts.road_lines
-			job.site.area = RoomArea.dressing_of(room)
+		var vertical: Array[String] = []
+		job.site.roads = room.ground_facts.road_lines
+		job.site.play_area = DressingSite.play_area_of(catalogue, room.id, PlayZone.of(catalogue, room.id),
+			DressingSite.anchors_of(catalogue, overlay, room.id, vertical), job.site.roads, room.sides_known, job.site.terrain)
+		job.site.area = job.site.play_area.laid()
+		RoomArea.keep(room, job.site.play_area)
 	else:
 		job.site = DressingSite.of(catalogue, overlay, room.id, knowledge, room.ground_facts, room.sides_known, kit_light)
 		RoomArea.keep(room, job.site.play_area)
