@@ -4,8 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 7, package 0, baking 0, shots 20, live 34, user 83 (144 in flight).
-Counts: fixing 0, gate 5, package 2, baking 0, shots 20, live 35, user 62 (124 in flight).
+Counts: fixing 0, gate 5, package 2, baking 0, shots 20, live 35, user 42 (104 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -89,8 +88,7 @@ none
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
-## user (83) — waiting for the user's own check
-## user (62) — waiting for the user's own check
+## user (42) — waiting for the user's own check
 
 - [FEAT.492](../../docs/tasks/backlog/features/FEAT.492.md) Group manager window: core avatars, small bars, hidden, capacity, sca… (needs-verification, P1) — no branch — no note
 - [FIX.1081](../../docs/tasks/backlog/fixes/FIX.1081.md) Room info shows everything MUME sent about the room, placed or not (needs-verification, P1) — no branch — no note
@@ -99,40 +97,6 @@ none
 - [FIX.1158](../../docs/tasks/backlog/fixes/FIX.1158.md) Sound: keep the caster and target distinct for incoming spell directi… (needs-verification, P1) — fix/sound-pool-dec15 — no note
 - [FIX.1159](../../docs/tasks/backlog/fixes/FIX.1159.md) Sound: Protect tells and alerts from inaudible or lower priority effe… (needs-verification, P1) — fix/sound-pool-dec15 — no note
 - [FIX.1160](../../docs/tasks/backlog/fixes/FIX.1160.md) Sound: Route reaction sounds once per incoming message (needs-verification, P1) — fix/sound-reactions-dec15 — no note
-- [MAPEDIT.1353](../../docs/tasks/backlog/mapedits/MAPEDIT.1353.md) make this room an instance, i guess (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1374](../../docs/tasks/backlog/mapedits/MAPEDIT.1374.md) make the icon smaller a a bit more to the east (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1376](../../docs/tasks/backlog/mapedits/MAPEDIT.1376.md) the char lands in a bad spot after coming from down. Also the ladder… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1377](../../docs/tasks/backlog/mapedits/MAPEDIT.1377.md) i think this will be a duplicate. This room is also south. Move likel… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1381](../../docs/tasks/backlog/mapedits/MAPEDIT.1381.md) broken ladder, souther room has exit up. it draws a ladder going all… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1383](../../docs/tasks/backlog/mapedits/MAPEDIT.1383.md) and what is this set of walls? Thick, double. whitish (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1386](../../docs/tasks/backlog/mapedits/MAPEDIT.1386.md) THis room below got to have walls (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1389](../../docs/tasks/backlog/mapedits/MAPEDIT.1389.md) same story, broken exit out. Also does not move on open exit (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1391](../../docs/tasks/backlog/mapedits/MAPEDIT.1391.md) Again, double room. sqaure slab instead or "rootdoor". dopes not open… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1393](../../docs/tasks/backlog/mapedits/MAPEDIT.1393.md) The kits are mixed here as well. one wall is white, the other gray (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1394](../../docs/tasks/backlog/mapedits/MAPEDIT.1394.md) i am swimming in concrete or rather road! But i am on a river! (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1396](../../docs/tasks/backlog/mapedits/MAPEDIT.1396.md) north has a door. possibly secret, i dont remember (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1401](../../docs/tasks/backlog/mapedits/MAPEDIT.1401.md) why is there double arrow? (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1403](../../docs/tasks/backlog/mapedits/MAPEDIT.1403.md) this exit north is problematic to recognise from south. 9209 should n… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1404](../../docs/tasks/backlog/mapedits/MAPEDIT.1404.md) the cave still has some tearing. may be we should not try to connect… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1405](../../docs/tasks/backlog/mapedits/MAPEDIT.1405.md) exit west, and then another exit west in western room both do not cov… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1406](../../docs/tasks/backlog/mapedits/MAPEDIT.1406.md) huge door west. would be ok, but it doesnt even open (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1390](../../docs/tasks/backlog/mapedits/MAPEDIT.1390.md) again, broken ground under the huts. This time in an instance (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1410](../../docs/tasks/backlog/mapedits/MAPEDIT.1410.md) wtf is this quare block again? The door is stickywebs (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1412](../../docs/tasks/backlog/mapedits/MAPEDIT.1412.md) when i stand in this room the door W N is drawn, see the screenshot a… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1413](../../docs/tasks/backlog/mapedits/MAPEDIT.1413.md) but when i move west, the door disappears (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1414](../../docs/tasks/backlog/mapedits/MAPEDIT.1414.md) please, remove this entrance icon. It is ugly (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1415](../../docs/tasks/backlog/mapedits/MAPEDIT.1415.md) i guess we need ambient for the normal river, right now a sea ambient… (needs-verification, P1) — fix/sea-on-rivers — no note
-- [MAPEDIT.1417](../../docs/tasks/backlog/mapedits/MAPEDIT.1417.md) exit out of the cave is full solid, there should be opening out (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1428](../../docs/tasks/backlog/mapedits/MAPEDIT.1428.md) this image on the ceiling is twisted (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1429](../../docs/tasks/backlog/mapedits/MAPEDIT.1429.md) what is this block to the west before curtain? (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1430](../../docs/tasks/backlog/mapedits/MAPEDIT.1430.md) I thought we rendered a metal stair (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1432](../../docs/tasks/backlog/mapedits/MAPEDIT.1432.md) What is it with the exit west? WHy is there no opening or something? (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1433](../../docs/tasks/backlog/mapedits/MAPEDIT.1433.md) there is a winding stair up and also this pathway saying winding stair (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1434](../../docs/tasks/backlog/mapedits/MAPEDIT.1434.md) there is the floot tile change? the plates? (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1436](../../docs/tasks/backlog/mapedits/MAPEDIT.1436.md) floot tiles? (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1437](../../docs/tasks/backlog/mapedits/MAPEDIT.1437.md) if we make this room smaller, there is no need to leave the gap to th… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1438](../../docs/tasks/backlog/mapedits/MAPEDIT.1438.md) and PLEASE remove the archway standing at the side. It is either an a… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1439](../../docs/tasks/backlog/mapedits/MAPEDIT.1439.md) cannot drag torch to mobs (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1441](../../docs/tasks/backlog/mapedits/MAPEDIT.1441.md) holding torch in a very wrong way (needs-verification, P1) — no branch — no note
 - [FEAT.434](../../docs/tasks/backlog/features/FEAT.434.md) Inventory and character sheet laid out by task (dialogs review page 4) (needs-verification, P2) — no branch — no note
 - [FEAT.483](../../docs/tasks/backlog/features/FEAT.483.md) Rescue from a heard call: a 'Rescue X' pill when a group member or al… (needs-verification, P2) — feat/483-rescue-call-ux — no note
