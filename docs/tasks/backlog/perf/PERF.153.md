@@ -103,3 +103,7 @@ Reading: today's build is not slower than the morning's; pinning the main thread
 game on P is worst in both builds (the morning core test's gain did not repeat off screen). The common limit is the iGPU
 clock on the balanced profile (memory: the game is smooth only on the performance profile). Next: the same tours on the
 performance profile (a system setting: the user's yes first). Decision: PERF.153 not landed; drop or rethink.
+
+The user, 2026-12-18: "No, it crashes. We will have to measure everything without the performance profile." All
+laptop measurements stay on the balanced profile; the iGPU clock limit there is part of the target, not a setting to
+change.
