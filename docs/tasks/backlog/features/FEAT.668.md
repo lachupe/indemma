@@ -24,14 +24,13 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Player context menu includes a Group action that dispatches the group command for that player.
+- Mob context menu includes a Group action that dispatches the group command for that mob.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/menu_registry_smoke.gd` (or focused context menu smoke test)
+- `tools/quick_gate.sh --landing`
 
 ## Decisions and evidence
 
