@@ -11,9 +11,9 @@ topic_plan: "self"
 fast_check: "tests/test_agent_skills.py tests/test_knowledge_push.py"
 deep_check: "none (tools and docs only, no bake)"
 implementers: ["bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
-stage: "gate"
+stage: "package"
 branch: "feat/skill-folders-1218"
-assignment: {"session": "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485", "machine": "archalpha", "started": "2026-12-18T12:03:20Z"}
+stage_note: "set by Orga after FEAT.648 (see ~/mume/HANDOVER-ORGA.md)"
 ---
 
 # FEAT.665 — Skills in folders by group, a knowledge push tool and knowledge skills
