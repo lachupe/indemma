@@ -2861,6 +2861,25 @@
    "state": "settled"
   },
   {
+   "id": "plate.front_stair",
+   "sees": "a front stair's plate holds it: the flat stand of a room whose front stair (the layout step's FrontStairs) never moves is made where the stair stands, its opening or footprint the footing margin inside the rim; a stair at a face (its support has a point of its own) keeps its spot, so the room's flat ground runs out to its foot on that side, past the face and land bounds counted from the trimmed core, never onto another room's core",
+   "stage": "3 bake Python",
+   "owner": "bake/planes/planes_region.py:core_holding_stairs",
+   "record": "data/world/heights.json (the room's core), surface.json (plates' rim), planes_faces.json front_stairs_unheld",
+   "readers": [
+    "bake/ways/way_records.py:front_stair_boxes",
+    "tools/found_gd/ways/way_rules.gd:fit_on_plate"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_front_stair_plates.py"
+   ],
+   "drawn_check": "bake/tools/stair_bounds_census.py (on a baked world: every room whose front stairs its plate does not hold, planes_faces.json front_stairs_unheld, named with the bound that refused it)",
+   "ticket": "FIX.969 (the plate made where a front stair stands); FIX.977 (a stair at a face: the room's flat ground reaches it, the user's answer 2026-12-17)",
+   "state": "settled"
+  },
+  {
    "id": "wayin.model",
    "sees": "a way-in model: its piece, size and seat",
    "stage": "3 bake Python",
