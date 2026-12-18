@@ -10,6 +10,9 @@ verification: {"test": "Log window renders without spurious white line artifact"
 topic_plan: "self"
 fast_check: "Focused GDScript log window layout/style smoke test"
 deep_check: "quick_gate.sh + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 2 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1269 — Unexpected white line in the log window
