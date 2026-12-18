@@ -1,7 +1,7 @@
 ---
 id: "FIX.761"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -63,6 +63,10 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the branch field was: fix/stabilize-1201
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
 
-## Question for the user
+## Answer 2026-12-17
 
-Landed and never pictured: is it right when you look at room 543 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)
+The question: Landed and never pictured: is it right when you look at room 543 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)
+
+The user's words (status board answer bca22b3a0969, 2026-12-17 23:08):
+
+> close

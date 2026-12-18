@@ -92,3 +92,16 @@ Slice 1 (2026-12-03, branch fix/lane1-small): one figure point and one eye share
 ## Current work 2026-12-15
 
 Only the figure point change merged in `29c25f3b61`. The remaining sight rules still need before and after pictures.
+
+## State 2026-12-17 (old-bugs batch 15)
+
+Re-read against main df13338e84. Slice 1 (one figure point, SightCone.MIDDLE/AT_EYE; `known` empty for the AT_EYE/BODY_MID/MIDDLE
+forbid) is on main and holds. What remains is unchanged since 2026-12-03: four different clearing shapes round the same figure,
+each its own constants: SightCone RADIUS 6.0 / CORE 0.6 (lids, leaves); SightClear RADIUS 1.6 / CORE 0.75 / SPARE 0.35 and its tilt
+switch (palette-drawn things); PortalIcon MARGIN 0.3 then the model's triangles (way-in and building models); Chamber.fades() by
+the side's plane with FADE_SHARE 0.055 of FADE_HEIGHT 3.2 (walls); the land's own cut in WorldTerrain. The row has no drawn_check.
+Folding them into named classes of SightCone changes what the player sees (how wide each hole is), so it is a look decision with
+before/after pictures, not a text-only slice; no fix branch made in this batch.
+Pictures wanted on today's main (third-person play view, figure behind each thing): a bush under a tree crown in a wood room
+(both holes in one picture), a tower or way-in model between camera and figure, a walled room's near wall, and a hillside where
+the land hides the figure. Next: a session takes the four shapes as named classes in SightCone with those pictures before/after.

@@ -104,6 +104,18 @@ class PlanTest(Records):
         self.assertEqual(views[:2], ["@hour 12.5", "warmup:3926:orbit:0:1.1:120"])
         self.assertIn("Set up for the pictures: #mobs theory, #hour 22", (self.out / "FIX.4/ticket.md").read_text())
 
+    def test_a_discovery_set_up_draws_the_tickets_views_and_is_turned_off_after(self):
+        write_record(self.root, "FIX.6", "fix", status="needs-verification", stage="shots",
+                     body="## Goal and scope\n\nA door.\n\nCapture set-up: #discovery found\nCapture set-up: #discovery unfound\nCapture rooms: 10991\n")
+        index = verify_tickets.plan_capture(["FIX.6"], None, self.out, self.root)
+        self.assertEqual(index["tickets"][0]["setup"], ["#discovery found", "#discovery unfound"])
+        views = (self.out / "views.txt").read_text().splitlines()
+        found, unfound = views.index("@discovery found"), views.index("@discovery unfound")
+        self.assertTrue(views[found + 1].startswith("FIX_6__10991-s1-"))
+        self.assertTrue(views[unfound + 1].startswith("FIX_6__10991-s2-"))
+        last = max(i for i, v in enumerate(views) if v.startswith("FIX_6__"))
+        self.assertEqual(views[last + 1], "@discovery off")
+
     def test_the_players_recorded_camera_is_the_first_view_of_the_viewed_room(self):
         camera = {"position": [3481.07, 14.26, 1200.4], "heading_degrees": 0, "looking_down_degrees": 45.8, "fov_degrees": 40}
         views = verify_tickets.views_for("MAPEDIT.9", "117079", ["east"], camera)
@@ -169,6 +181,29 @@ class PlanTest(Records):
         self.assertEqual(sorted(t["id"] for t in index["tickets"]), ["FIX.2", "MAPEDIT.1"])   # done FIX.3 left out
         with self.assertRaises(ValueError):
             verify_tickets.plan_capture(["FIX.99"], None, self.out, self.root)
+
+    def test_a_records_view_lines_are_its_own_views_and_only_keeps_them(self):
+        lines = ("Capture views: 8567 eyes 200 -0.2\nCapture views: 8567 orbit 315 0.4 20\nCapture views: 8567 side west\n"
+                 "Capture views: 8567 outside north 12\nCapture views: 8568 way up\n")
+        write_record(self.root, "FIX.6", "fix", status="needs-verification", stage="shots",
+                     body="## Goal and scope\n\nThe cave mouth.\n\nCapture room: 8567\n" + lines
+                          + "\n## Retake 2026-12-08\n\nMissing view: eye height from the cave mouth uphill\n")
+        write_record(self.root, "FIX.7", "fix", status="needs-verification", stage="shots",
+                     body="## Goal and scope\n\nThe cave mouth.\n\nCapture room: 8567\nCapture only: yes\n" + lines)
+        own = ["8567-eyes-200--0.2:8567:eyes:200:-0.2", "8567-orbit-315-0.4-20:8567:orbit:315:0.4:20",
+               "8567-side-west:8567:side:west", "8567-outside-north-12:8567:outside:north:12", "8568-way-up:8568:way:up"]
+        index = verify_tickets.plan_capture(["FIX.6", "FIX.7"], None, self.out, self.root)
+        views = (self.out / "views.txt").read_text().splitlines()
+        beside = [v for v in views if v.startswith("FIX_6__")]
+        self.assertEqual(beside[:5], ["FIX_6__" + v for v in own])
+        self.assertIn("FIX_6__8567-overview:8567:orbit:0:1.1:120", beside)
+        self.assertEqual([v for v in views if v.startswith("FIX_7__")], ["FIX_7__" + v for v in own])
+        self.assertEqual(index["tickets"][1]["pictures"][0], "FIX.7/8567-eyes-200--0.2.png")
+        self.assertIn("taken for it: 8567-eyes-200--0.2, 8567-orbit-315-0.4-20", verify_tickets.judge(self.out))
+        write_record(self.root, "FIX.8", "fix", status="needs-verification", stage="shots",
+                     body="## Goal and scope\n\nThe cave.\n\nCapture room: 8567\nCapture views: 8567 side uphill\n")
+        with self.assertRaises(ValueError):
+            verify_tickets.plan_capture(["FIX.8"], None, self.out, self.root)
 
     def test_pictures_are_sorted_into_ticket_folders_and_judged(self):
         verify_tickets.plan_capture(["MAPEDIT.1"], None, self.out, self.root)

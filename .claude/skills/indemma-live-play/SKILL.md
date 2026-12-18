@@ -1,5 +1,6 @@
 ---
 name: indemma-live-play
+disable-model-invocation: true
 description: >-
   Test Indemma online with the user's MUME character in the real game (play worktree, MMapper sandbox, the off-screen
   driver, live UI pictures, renting afterwards). Use only when the user asks for a live or online test, "log in and

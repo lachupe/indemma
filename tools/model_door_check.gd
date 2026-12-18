@@ -7,9 +7,9 @@ extends SceneTree
 #
 # For every such way, from each face's room as the game draws it (the game booted, the room asked for, the window drawn round it):
 #   passage  rays across the side through the face's window (WayObject.window_transform(), on the room's ground), at three heights up to
-#            a door's and three places across it, from REACH inside the room to REACH past the window's depth; each ray is clear where it
+#            a door's and three places across it, from FIGURE_REACH inside the room to FIGURE_REACH past the window's depth; each ray is clear where it
 #            meets no drawn mesh but a door's leaf (and the land under a low ray). The way passes where the middle column is clear from
-#            both faces (WALK_HEIGHTS: the body's height), and lists what stops the rest (the model, a room's wall, the land).
+#            both faces (FIGURE_WALK_HEIGHTS: the body's height), and lists what stops the rest (the model, a room's wall, the land).
 #   state    the leaves the door state swings on that way (WayLid.door_leaves() of either face's room), each opened and shut again by
 #            WayLid.set_door_open() without a swing: readable where one moves.
 # Prints one line per way (PASS / FAIL with the reasons) and the totals; --out= writes them as JSON. Headless, one Godot; changes no file
@@ -30,14 +30,11 @@ static func walled_waits() -> Dictionary:
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(WAITS))
 	return (doc as Dictionary).get("FIX.935", {}) if doc is Dictionary else {}
 
-## Heights over the room's ground the rays cross the side at; the middle column's at WALK_HEIGHTS must be clear for the body to pass.
-const HEIGHTS: Array[float] = [0.4, 1.1, 1.8]
-const WALK_HEIGHTS: Array[float] = [1.1, 1.8]
-## Places across the window, as shares of its half width (at most ACROSS_MOST metres off the middle).
+const FIGURE_HEIGHTS: Array[float] = [0.4, 1.1, 1.8]
+const FIGURE_WALK_HEIGHTS: Array[float] = [1.1, 1.8]
 const ACROSS: Array[float] = [-0.5, 0.0, 0.5]
-const ACROSS_MOST: float = 0.6
-## How far each ray runs into the room before the window and past its depth beyond it.
-const REACH: float = 1.5
+const FIGURE_ACROSS_MOST: float = 0.6
+const FIGURE_REACH: float = 1.5
 ## Below this over the room's ground a hit on the land is the floor, not a wall.
 const LAND_LOW: float = 0.6
 ## A drawn way's window where the row gives none (a model's own door).
@@ -177,7 +174,6 @@ func judge(key: String, row: Dictionary) -> Dictionary:
 	result["why"] = "; ".join(why)
 	return result
 
-## The window of `face` seen from its room `room` as the game draws it: {drawn, walk, open (clear rays / rays), stoppers, leaves, moved}.
 func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	if not app.catalogue.rooms.has(room) or not app.navigator.request_room(room, true):
 		return {"drawn": false}
@@ -185,36 +181,31 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	var view: MapRoomView = app.window.view_of(room)
 	if view == null or not is_instance_valid(view):
 		return {"drawn": false}
-	# The window stood on its room's ground as WayObject stands it (stand_on()): the game's one ground reading.
 	var stand := WayObject.new()
 	stand.transform = WayObject.window_transform(face)
 	stand.stand_on(Placement.view_ground(view))
 	var at: Transform3D = view.global_transform * stand.transform
 	stand.free()
-	var out: Vector3 = at.basis.z.normalized()
-	var across: Vector3 = at.basis.x.normalized()
 	var window: Dictionary = face.get("window", {}) if face.get("window") is Dictionary else {}
 	var opening: Dictionary = row.get("opening", {}) if row.get("opening") is Dictionary else {}
-	var wide: float = float(opening.get("width", window.get("width", DEFAULT_WIDTH)))
-	var deep: float = float(window.get("depth", 0.6))
+	var body: float = PlayScale.figure(app.window, room)
 	var meshes: Array[GeometryInstance3D] = drawn_meshes()
 	var clear: int = 0
 	var rays: int = 0
 	var walk: bool = true
 	var stoppers: Array[String] = []
-	for h: float in HEIGHTS:
-		for share: float in ACROSS:
-			var off: float = clampf(share * wide * 0.5, -ACROSS_MOST, ACROSS_MOST)
-			var middle: Vector3 = at.origin + across * off + Vector3.UP * h
-			var hit: String = first_hit(meshes, middle - out * REACH, middle + out * (deep + REACH), h)
-			rays += 1
-			if hit.is_empty():
-				clear += 1
-				continue
-			if not hit in stoppers:
-				stoppers.append(hit)
-			if is_zero_approx(share) and h in WALK_HEIGHTS:
-				walk = false
+	var passage: Array[Dictionary] = passage_rays(at, float(opening.get("width", window.get("width", DEFAULT_WIDTH))),
+		float(window.get("depth", 0.6)), body)
+	for ray: Dictionary in passage:
+		var hit: String = first_hit(meshes, ray["from"], ray["to"], float(ray["height"]))
+		rays += 1
+		if hit.is_empty():
+			clear += 1
+			continue
+		if not hit in stoppers:
+			stoppers.append(hit)
+		if bool(ray["walk"]):
+			walk = false
 	var leaves: Array[MeshInstance3D] = WayLid.door_leaves(view, str(face.get("dir", "")))
 	var moved: int = 0
 	for leaf: MeshInstance3D in leaves:
@@ -224,7 +215,21 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 			moved += 1
 		WayLid.set_door_open(view, str(face.get("dir", "")), false, false)
 	return {"drawn": true, "walk": walk, "open": "%d/%d" % [clear, rays], "stoppers": stoppers, "leaves": leaves.size(), "moved": moved,
-		"at": [snappedf(at.origin.x, 0.01), snappedf(at.origin.y, 0.01), snappedf(at.origin.z, 0.01)], "width": wide, "depth": deep}
+		"at": [snappedf(at.origin.x, 0.01), snappedf(at.origin.y, 0.01), snappedf(at.origin.z, 0.01)], "body": snappedf(body, 0.001)}
+
+static func passage_rays(at: Transform3D, width: float, depth: float, body: float) -> Array[Dictionary]:
+	var out: Vector3 = at.basis.z.normalized()
+	var across: Vector3 = at.basis.x.normalized()
+	var wide: float = width * at.basis.x.length()
+	var deep: float = depth * at.basis.z.length()
+	var found: Array[Dictionary] = []
+	for h: float in FIGURE_HEIGHTS:
+		for share: float in ACROSS:
+			var off: float = clampf(share * wide * 0.5, -FIGURE_ACROSS_MOST * body, FIGURE_ACROSS_MOST * body)
+			var middle: Vector3 = at.origin + across * off + Vector3.UP * h * body
+			found.append({"from": middle - out * FIGURE_REACH * body, "to": middle + out * (deep + FIGURE_REACH * body), "height": h,
+				"walk": is_zero_approx(share) and h in FIGURE_WALK_HEIGHTS})
+	return found
 
 ## Every mesh the game draws now (visible in the tree), meshes and multimeshes.
 func drawn_meshes() -> Array[GeometryInstance3D]:

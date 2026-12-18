@@ -27,3 +27,23 @@ Implemented: nothing
 Validation: none
 Next action: pick it up as part of a test-cleanup track
 Blockers / unverified: none
+
+## Validation
+
+Named checks: tests/test_quick_gate_gate.py, tests/test_surface_native.py, tests/test_side_land.py, tests/test_separator_audit.py, water_flume_smoke and water_sheet_smoke: no case skips in every run.
+Updated: 2026-12-17 CET
+Commit: branch fix/386-never-failing-tests-1217
+Implemented: water_sheet_smoke and water_flume_smoke fail when the pack has no water_sheet.bin (it ships in every world pack,
+bake/shared/manifest.py; FIX.384's ready check stops a worktree without the store before any test), the SKIP passes are gone;
+test_surface_native's test_real_band deleted (MUME_SURFACE_SNAPSHOT is set by nothing; the made-up land cases hold the native/numpy
+parity); test_separator_audit's Ratchet deleted with tests/separator_ratchet.json (it only printed, the user 2026-11-15: no count
+limits gate a landing; the census stays `python3 -m bake.tools.separator_audit`). Kept: test_side_land's flight check and the
+separator categories run (sides.json and side_land.json are bake-only files the landing checkout holds after its bake, and
+`# reads: world` modules run there); fall_rule_smoke (death_kind on the map's own sentences) and protocol_frames_contract_smoke
+(builders against the golden frames) guard real rules with made-up input.
+Validation: see the branch's gate.
+Next action: the six strace cases (tests/test_quick_gate_cache.py Fine, tests/test_quick_gate_verifier.py
+test_it_records_the_lists_of_what_it_ran) skip because strace is installed on neither machine; docs/setup.md asks for it. Needs the
+user: install strace on the test machine (then they run), or retire the fine key (run_all.sh --record-deps, tools/test_cache.py fine
+lists) and delete the cases with it.
+Blockers / unverified: the user's choice above

@@ -150,6 +150,13 @@ The independent review (records branch review/perf-132-1216, HOLD) and what chan
 5. Pieces on the stage carry their kind; `let_in()` puts them in the tail too; test: no kind dropped.
 6. lighting_smoke's check now requires the FeatureWarm path on Forward+ and the dialog's note.
 
+
+### Laptop run 2026-12-17 (evidence)
+
+The user, 2026-12-17, about this laptop run: "Basically it was lagging a lot, still. Took some 10-20 seconds untol every detail loaded. Froze quite a bit".
+Report: storage/perf/laptop-run-2026-12-17-2123.md (laptop, main 65f370d5d1, Godot 4.7.2, Intel ARL iGPU, render scale 0.7, BALANCED power mode, ~10 fps, GPU-bound: gpu p50 88 ms, frame p50 98 / p99 639).
+the one 43 376 ms frame (131: draw 42 981 ms, main thread blocked 43 159 ms on futex) and frames 126 (2460 ms, draw 2094) look like pipeline or shader compiles; the graphics stage ran 49.9 s. Run with warm-up default (hold=hidden, chunk=64). Check this frame's draw time after the fix on the laptop.
+
 ## Handoff / resume
 
 Updated: 2026-12-16 CET
@@ -172,3 +179,14 @@ ticket_review.py prepare refused (stage gate, not live): verdicts recorded here;
 - 7. [info] Ran lighting_smoke (362 ok) and shader_warmup_smoke (92 ok, "LET ME IN; 34 kinds go to the tail") on 2e57a46dab. No comments or absolute paths added; facts row render.warm_features present with drawn_check. Mobile/Compatibility: lighting_for forces ssao/ssr/ssil/sdfgi off when method != forward_plus, so groups_of is empty and FeatureWarm never starts; warm_groups returns [] off Forward+. Scope decided in begin_warmup after RendererChoice.check_at_start -> StartPick.settle stored the preset. SDFGI notice once per session (_told_later).
 
 Criteria: table per row (partial: before only, after in prose); minimum/laptop scope kept (pass by tests/graphics_settings_smoke.gd check_warm_scope, no GPU cold start per preset yet); full start any row compiles nothing (fail: lighting rows only, finding 3); SSAO/SSR/SSIL/SDFGI on in play with dialog note (logic pass by GPU probe, note fails as specified, finding 2); MSAA rows (pass: no such rows); LET ME IN opens the world at once (fail during the view hold, finding 1; pass during the set, shader_warmup_smoke). Pictures of the button and note: pending.
+
+### Decisions and load test (2026-12-17)
+
+- The user, 2026-12-16, on LET ME IN: "Ignore the let me in for simplicity for now", then "Keep it, if its already there".
+  It stays as built; no further work, no picture or acceptance of the button.
+- The user, 2026-12-17, chose "Warm the minimal set" for the Minimum preset (ADR 0410): Minimum no longer switches the
+  warm-up off; the adapter rule for failing cards and the safe start's Minimum rung do.
+- Cold full-map starts (perf_tour, Forward+, the test machine, <storage>/perf/warmscope-1217/): Laptop warm-up 57 s,
+  worst frame in play 0.15 s; Full 28 s, 0.12 s; Minimum before ADR 0410 no warm-up, 12.4 s at the start of play and
+  0.99 s walking; after, 29 s and 0.11 s.
+- Landed: perf/132-let-me-in @ 1f651931b0, perf/132-minimum-warm @ 283eed1e07.

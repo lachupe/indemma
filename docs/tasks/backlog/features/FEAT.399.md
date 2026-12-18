@@ -230,6 +230,13 @@ quick_gate per branch; pictures per replaced kind.
 - The user, 2026-11-28: "They do NOT look good in current game style"; "We can likely retire the kits"; "Hexagonal tower is ugly".
 - Look rule 2026-11-19; reuse first (keep/meshy); request-model for every new model (ADR 0161).
 
+## Order against the house kit (2026-12-17)
+
+The user, 2026-12-17: "Possibly, align with the house kit topic? May be some of the tickets only make sense afterwards?"
+Split by that: props and other non-building pieces (room dressing, nature pieces, weapons' materials) may go on now,
+in parallel. The worked-stone walls, the door arch `gate` and the shared door leaf (item 1) wait for the house kit
+(FEAT.633: walls and rings stage 10, dwarven stage 12), which replaces them.
+
 ## Handoff / resume
 
 Updated: 2026-12-01

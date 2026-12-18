@@ -68,3 +68,21 @@ rank higher; backstab keeps take 1; a bow shot is a new sound `fight.shoot` (thr
 bow) heard on the swing of a missile verb (`blow.swing.missile`), where the blade's whoosh played before; drawing and
 loading use the nock and the bolt of the same recordings. Fable's decision: a crossbow's release is not told apart
 from a bow's at the blow (the verb is "shoot" for both), so both sound as the bow for now.
+
+## Slice 2026-12-17 (branch feat/sound-content-1217)
+
+The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-content features: FEAT.550, 551, 553, 564 and
+584. ... COntinue work on thise".
+
+- Wired: kick. A kick is a blow verb, not a skill, and its class (natural) played the beast's bite. A blow's event now
+  carries its class and its verb (`blow.hit.natural.kick`, FightSounds.blow_event, WeaponKinds.verb_root), so a kick,
+  a butt, a charge and a trample land as the blunt thud (`fight.hit.crush`) while bites, claws and stings keep theirs.
+- Wired: hide and track have their own rows. Hiding is a soft rustle of leaves (`skill.hide`, step/leaves takes),
+  tracking a scuff of the ground (`skill.track`, step/gravel takes), 10 dB under the step, at the one who does it
+  (another's tracking line names them; your own has no place).
+- Takes: installed step takes reused; no new files.
+- Remaining: sneak has no typed start (MUME's sneak is a mode; StepSounds already silences the steps), an arrow's flight
+  and its landing in wood or earth on a miss (the hit itself is the pierce sound at the target), a kick's own foot thud.
+  See [Recordings still needed (2026-12-17)](../../../plan/sound.md#recordings-still-needed-2026-12-17).
+- Tests: tests/skill_sounds_smoke.gd (hide and track have their own sound, a blow's event carries its verb, a kick is a
+  thud not a bite, a missile's swing keeps the bow).

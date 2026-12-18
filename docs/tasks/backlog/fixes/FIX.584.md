@@ -26,9 +26,7 @@ the sibling storage/check294/sides/117098-shoulder.png, storage/check294/woods/1
 - <Compatibility requirement when relevant.>
 
 ## Validation
-
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Named checks: a new test: test_no_dark_ground_smear.py (to be written by the fix: no ground patch or paint along a road is darker than the land beside it by more than a set margin).
 
 ## Decisions and evidence
 
@@ -45,3 +43,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Capture
+
+Capture rooms: 117098
+Look from the south at the road north of Bree.
+## State note (2026-12-17, old bugs batch 9)
+
+Still open, unjudged: the filing pictures (storage/check294) are gone and no later picture of 117098 at that zoom was found.
+Picture wanted: 117098 at zoom 170 looking north along the Greenway, and its shoulder view, on today's main; compare with
+FIX.586's specks (the same area) before deciding whether it is a cause of its own.
