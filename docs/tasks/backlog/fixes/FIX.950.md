@@ -1,15 +1,13 @@
 ---
 id: "FIX.950"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/950-probe-compiled-1217"
-stage_note: "gated, requeued 12-18"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T15:09:52Z"}
+landed: "3ffbb53f16f4 2026-12-18"
+proven: "770a88103813 2026-12-18 scripts_compile_smoke"
 ---
 
 # FIX.950 — A headless probe whose scripts do not compile still opens the world scene and loops errors
