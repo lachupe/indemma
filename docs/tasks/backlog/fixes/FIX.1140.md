@@ -27,6 +27,8 @@ Fact and owner: see Decisions and evidence (cleanup of an existing fact; no new 
 
 The named tests of the change plus tools/quick_gate.sh; bake-touching changes go through the coordinator's package (workers do not bake).
 
+Named checks: tests/test_found_layer_sum.py gains a NoFallback-style ratchet: a new test, test_land_pack_no_fallback.py (to be written by the fix: no caught or tested-for missing land pack in Land._json, absence is always an error).
+
 ## Decisions and evidence
 
 - bake/layout/land_layout.py:62-71 `Land._json(name, fallback=None)` returns `fallback` when the pack is missing, on both the surface branch (:64) and the disk branch (:69, `os.path.exists`).

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1439"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,6 @@ request_id: "01fcaf639e65d297525bf2442ed5fed5"
 requested_at: "2026-12-10T23:37:52Z"
 landed: "505731bca024 2026-12-13"
 asked_user: "2026-12-16 505731bca024 e85acfa755cba621 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1439 — cannot drag torch to mobs

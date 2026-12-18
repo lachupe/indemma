@@ -1,11 +1,12 @@
 ---
 id: "FEAT.155"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/exits"
 legacy_id: "FEAT.155"
 owner: "unassigned"
+blocked_on: "user"
 ---
 
 # FEAT.155 — Exits package 3: no closed side over a through-way, no border where none is named (FEAT.141)
@@ -82,3 +83,7 @@ Blockers / unverified: no capture (none asked); the land under an opened side at
 seen; the bake's `borders` letters for these sides not re-read (the bake opens exit sides already).
 Proposed TODO / changelog text: "FEAT.155 (exits package 3): an instance's room of open ground keeps its ways out at its
 space's edge open, no hedge or rock nobody named round them (245 sides, 194 rooms: the Old Forest, Rivendell, Emyn-nu-Fuin)."
+
+## Question for the user
+
+- On main since the history import: an instance's open-ground room keeps its ways out at the space's edge open, with no hedge or rock nobody named round them. Is it right in the Old Forest (3185, 3188, 3192) and the hills room 3239?

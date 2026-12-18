@@ -64,3 +64,11 @@ rectangle, `inset` in, gaps at its gates and `open` spans, under ring_key(carrie
 LowWallRun "hedge" piece and PalisadeRing.ringed_row() are deleted; architecture_smoke retired_ring_plank forbids them (allowlist 0).
 Palisade gems (the Dunlending village, the small encampment) keep PalisadeRing.of_row(): their gate leaves hang from it (gate_frames()).
 Step 2 (the dike cut, schema >= 4 units) waits for the pictures after this lands: the bank mound may already read as the dike.
+
+State 2026-12-17 (old-bugs batch 14, main c52e8a20d8): still open. Slice 1's one hedge body stands. Two dike systems remain:
+side_bodies.lay_hedge()'s "bank"/"ditch" mounds (a raised lip drawn by BankMesh) and the gem row's land cut (gem.bree width 1.2,
+gem.fornost-old-castle width 2.0; socket_fit.ditch_part()/hold_beds()), finer than the 2-unit land grid; ditch_spec.ditch_fault()
+and GemSchema.ditch_fault() still take any width over 0. Fornost's castle ditch has no hedge, so deleting the land cut needs the
+drawn dike there too. Pictures wanted of today's main before the slice: gem.bree from the east (eye 117097), the south (eye 117063)
+and an orbit; Fornost Old Castle from the north. Then: one drawn dike body (a dip with a grass lip, in the hedge body and alone
+for Fornost), the land-cut `ditch` path deleted, a rule test that every drawn dike runs continuous outside its gaps. Needs a bake.

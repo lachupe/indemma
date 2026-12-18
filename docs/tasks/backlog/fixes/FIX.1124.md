@@ -24,6 +24,8 @@ Fact and owner: the user's config tree, `config_tree.gd` (`tools/facts.py who co
 
 A smoke that starts the rules on an empty user folder and fails on the engine error line; `tools/quick_gate.sh`.
 
+Named checks: a new test: config_tree_first_start_smoke.gd (to be written by the fix: starting the rules on an empty user folder logs no `Couldn't open directory` line).
+
 ## Decisions and evidence
 
 Seen 2026-12-12 in the launcher check of 0.2.1 (fresh install with the public v0.2.0 launcher, isolated home): REPORT.md in the scratch folder launcher-check-0.2.1 and `launcher-linux.log` there. The coordinator asked for this ticket.

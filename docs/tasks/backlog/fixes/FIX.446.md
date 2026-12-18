@@ -1,7 +1,7 @@
 ---
 id: "FIX.446"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "rooms/client"
 renamed_from: []
@@ -52,3 +52,22 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: Tharbad 11532 north from both faces (hidden face shows no doorway, the leaning grey slab), and rooms 12917 and 12926, which were not pictured.
 
 Pictures:
+
+## Closed (2026-12-17)
+
+Every leftover is done or gone on main 1a36bd05f7:
+- Secret cover from the hidden face: FaceCover was replaced by WayObject, the one side drawer (FIX.794): WayObject.filling() shows the
+  face's COVER for a secret face that is shut and not found and has a cover row; the bake writes the face states
+  (side_portals.shared(), `secret_faces`); tests/test_secret_faces_rows.py and tests/secret_owner_smoke.gd hold it.
+- Unbaked slab: door_leaf_dispatch.gd is deleted (FIX.794); WayObject.filling() draws NOTHING for a row with no leaf. The bake gives
+  every door a leaf: 0 of 5756 door records in today's edges.json.gz lack one; the doors census holds `a_door_no_leaf` at 0
+  (tests/doors_census_ratchet.json, tests/test_doors_census.py). The grey block left is a cover's stand-in only where a wall pack is
+  not installed.
+- City class and the old builders: tests/side_drawer_ratchet.json `old_builder_share_max` 0.0 (tests/side_drawer_ratchet_smoke.gd);
+  tools/side_drawer_census.gd: the old builders' classes are deleted; a city's own sides are the bake's (bake/side_pieces/side_city.py).
+- Loosened tests: the belfry and the `drop` row were done in the 11-11 slice; the parapet rule has its bake test
+  (tests/test_battlements.py, FEAT.322; FIX.441 done).
+- origin/fix/old-builder-ratchet-0311: no longer on origin; the share it ratcheted is 0.
+- Re-looks: FIX.429 and FIX.430 done; FIX.432 has its own state (the outside of 5532 now a mouth in raised land, FIX.1173).
+- Records: FIX.392 and FIX.417 done, MAPEDIT.531 has a Handoff. 104781 north: leaf thicket, found_leaf branches in the edge table
+  (WayObject.leaf_kind() shows the found leaf).
