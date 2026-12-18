@@ -184,11 +184,11 @@ func music() -> void:
 	for index: int in voices.fade.slots.size():
 		if voices.fade.slots[index].key == "bree":
 			slot = index
-	check(slot >= 0 and voices.fade.slots[slot].loading and voices.voices[slot].stream == null and voices.reads.size() == 1,
+	check(slot >= 0 and voices.fade.slots[slot].loading and voices.voices[slot].stream == null and engine.reads.size() == 1,
 		"a music file outside the pack is not read in the frame that asks for it")
 	await await_until(func() -> bool:
 		voices.tick(0.1, 1.0, 0.0, true)
-		return voices.reads.is_empty(), 20.0, "the music read")
+		return engine.reads.is_empty(), 20.0, "the music read")
 	check(slot >= 0 and voices.voices[slot].stream is AudioStreamMP3 and not voices.fade.slots[slot].loading, "it plays once a worker has read it")
 	engine.queue_free()
 	await process_frame
