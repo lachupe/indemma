@@ -33,6 +33,12 @@ Fact and owner: way.vertical (bake/steps/bake_ways.gd) for the pair; the cave sh
 
 `#cam way down` views (FEAT.499) of 105603 and 105602 on a trial bake.
 
+Named checks: a new test: test_stacked_way_down_drawn.py (to be written by the fix: a way down between stacked rooms draws the top steps at the upper room's opening, and no floor gap is wider than the opening).
+
+## Capture
+
+Capture rooms: 105603, 105602
+Look from above at the way down from 105603 into the cavern.
 ## State 2026-12-17 (old bugs batch 17): needs a picture of today's main
 
 The pair's records changed since the 12-03 trial: today's bake (ways.json.gz, 2026-12-17) has 105603 down and 105602 up as one shell

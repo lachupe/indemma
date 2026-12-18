@@ -34,6 +34,8 @@ Slices, each landing alone with its test: F6 (one maker for every key, the bare 
 
 The named tests; tools/quick_gate.sh; for F3/FIX.936, a bake of a map with one room moved that needs no other tool run first.
 
+Named checks: tests/test_room_key_stable.py asserts that no code compares or stores the map file's hash (its ratchet list at 0), and that one key maker builds every mume: and mm: key.
+
 ## Decisions and evidence
 
 - 2026-12-05, coordinator: filed after the keys915 landing (Bake reshaping).

@@ -28,6 +28,8 @@ Fact and owner: find with `tools/facts.py who` (side pieces' floor vs the room's
 Rule test, quick_gate, a coordinator bake, side_closers_census shows no own_off_line on model rooms; views 6169:eyes:0,
 9175:eyes:0, 17768:eyes:0, 14410:eyes:0.
 
+Named checks: tests/test_side_closers_census.py asserts that no side of a room under a building model is open with its own kit pieces off the room's floor (own_off_line count 0).
+
 ## Decisions and evidence
 
 Census notes: <storage>/tmp/951/worker-b.md.
@@ -52,6 +54,13 @@ Updated: 2026-12-17
 Commit: none
 Implemented: nothing (cause and plan above)
 Validation: none
+Next action: find the owner of the pieces' floor
+Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 6169, 9175, 17768, 14410
+Look from the south from inside the room.
 Next action: off_land()/off_storey() name storey-0 rooms whose stand is a storey off their level; check that the side plan agrees; coordinator bake; side_closers_census
 Blockers / unverified: needs a bake; the plan-stage rows lack stands
 Updated: 2026-12-17 CET

@@ -308,9 +308,10 @@ def kind_of(quads: tuple, walls: dict[str, bool]) -> str | None:
     return {2: "along", 3: "tee"}.get(count, "cross")
 
 
-def _post_box(kind: str, at, quads: tuple, walls: dict[str, bool]):
+def _post_box(kind: str, at, quads: tuple, walls: dict[str, bool], family: str):
     x, z = at
-    c = P.CORNER
+    m = P.MEASURES[family]
+    c = m.column if kind == "cross" else m.corner
     if kind in ("outside", "inside"):
         want = kind == "outside"
         index = next(i for i, k in enumerate(quads) if (k != "") == want)
@@ -349,7 +350,7 @@ def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY,
             through = kind in ("cross", "tee") and all(r is None or r.hall in colonnaded for r in found)
             if through:
                 part = None
-            box = _post_box(kind, at, quads, walls) if part is not None else None
+            box = _post_box(kind, at, quads, walls, family) if part is not None else None
             legs = _legs(at, quads) if kind == "inside" else _through_legs(at, walls, found) if through else ()
             out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs, part if box is not None else None, through)
     return out
@@ -407,7 +408,7 @@ def run_vertices(lines: list[Line], family: str = P.DEFAULT_FAMILY) -> dict[tupl
         for at_end, node, end in ((False, line.start, line.ends[0]), (True, line.end, line.ends[1])):
             quads = _end_quads(line, at_end, end.kind)
             part = P.KITS[family].posts.get(end.kind)
-            box = _post_box(end.kind, node, quads, {}) if part is not None else None
+            box = _post_box(end.kind, node, quads, {}, family) if part is not None else None
             out[(line.storey, node)] = Vertex(node, line.storey, end.kind, quads, box, (), part if box is not None else None)
     return out
 
