@@ -1,11 +1,11 @@
 ---
 id: "FIX.1262"
 kind: "fix"
-status: "in-progress"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "laptop performance session"
+owner: "unassigned"
 verification: {}
 ---
 
