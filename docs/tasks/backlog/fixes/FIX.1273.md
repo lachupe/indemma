@@ -10,6 +10,9 @@ verification: {"visual": "Instance between Old East Road (117072) and Sharp Bend
 topic_plan: "self"
 fast_check: "Focused bake instance-wall rule test"
 deep_check: "quick_gate.sh + bake + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 2 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1273 — Open empty space and missing walls for instance between 117072 and 117086
