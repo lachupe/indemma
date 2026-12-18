@@ -519,18 +519,15 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         # Water takes none of the hills' and mountains' lift round it: it runs at the bottom.
         if rooms[i]["terrain"] not in WATERY:
             prior[i] += lift[i]
-    named = {}      # lifts added after the solve (which would smooth them away): the hand's (below), the hills' (landform_field)
-    # Hand lifts (heights.lifts; MAPEDIT.23, On a Ridge 5558 over the Old East Road): a listed room of the main body
-    # that no area holds stands `lift` higher than the solve leaves it, added as a name's lift is (after the solve,
-    # in place of its name's), and held in the clamps as a river's room is, so the walked rooms beside it take the
-    # whole of a step's excess and the room keeps its lift. Listed rooms only, never a rule.
+    named = {}
+    hand = {}
     lifted = {}
     member_ids = set(ids)
     for entry in settings.get("lifts", []):
         room_id = str(entry.get("room"))
         if room_id in member_ids:
-            lifted[room_id] = float(entry.get("lift", 0.0))
-            named[room_id] = lifted[room_id]
+            hand[room_id] = float(entry.get("lift", 0.0))
+            named[room_id] = hand[room_id]
     weight_of_prior = settings["prior_weight"]
     height = dict(prior)
     lap("wires")
@@ -592,9 +589,6 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     solved = dict(height) if layer and layer.get("surface") else None
     land = land or landform_field.Land([], {})      # the hills (FEAT.226): a face over different land, smooth inside, held in the clamps
     beyond = landform_field.faces_beyond(height, land, members=ids)    # faces the terrain map puts far over the hill: two storeys, counted
-    for i, amount in named.items():
-        if i not in channel:            # a room of the channel takes no lift from its name: it stands where the river runs
-            height[i] += amount
     hill_lift, clamps = {}, []
     held = lambda a, b: (b in silent, a in silent) if (a in silent) != (b in silent) else (a in channel or a in lifted, b in channel or b in lifted)
     def clamp(more):        # the hills' lifts `more` held with the others, then the clamps (landform_field.stand_faces())
@@ -607,6 +601,12 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     # An exit is walkable before a face stands: a walk still over its limit (13917-13918) lets the hill members go; the face is counted short.
     if hill_lift and any(abs(height[b] - height[a]) > limit + 0.01 for a, b, limit, _ha, _hb in clamps):
         solver.clamp_steps(height, [(a, b, limit, ha and a not in hill_lift, hb and b not in hill_lift) for a, b, limit, ha, hb in clamps], passes=CLAMP_PASSES)
+    raised = {i: amount for i, amount in hand.items() if i not in channel}
+    if raised:
+        for i, amount in raised.items():
+            height[i] += amount
+        lifted.update(raised)
+        solver.clamp_steps(height, [(a, b, limit) + held(a, b) for a, b, limit in limits], passes=CLAMP_PASSES)
     if reading_report is not None:
         reading_report["orders"]["after_the_lifts_and_the_clamps"] = order_states(reading_orders, height, members)
     lap("faces_and_clamps")
@@ -655,7 +655,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     lift_report = None
     if settings.get("lifts"):
         lift_report = [
-            {"room": i, "name": rooms[i]["name"], "lift": lifted[i], "height": round(height[i], 2)} if i in lifted else
+            {"room": i, "name": rooms[i]["name"], "lift": hand[i], "height": round(height[i], 2)} if i in hand else
             {"room": str(entry.get("room")), "skipped": "not a room of the main body on level 0"}
             for entry in settings["lifts"] for i in [str(entry.get("room"))]]
     # The knowledge layer's surface areas, each solved again from its facts with the rooms round it held.
