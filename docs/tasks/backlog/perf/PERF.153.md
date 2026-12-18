@@ -84,3 +84,8 @@ confirm with one more pair before deciding, and measure the GPU clock during the
 Options: drop the ticket; or pin to P only together with the worker pool kept off the P cores, or the whole game as in
 the morning test; any default only after a measured pair. Withdrawn: the hand-over of 4fd80bbcb1 (gate passed, not sent).
 Evidence: <storage>/perf/pcores-1218/run6-stdout.log, run8-stdout.log, runG-cores.txt, runI-cores.txt.
+
+Confirmation run, pinned again (13:52-13:53 UTC, the user's request, same walk): frame p50 53.7, gpu p50 37.4, rest
+p50 33.3 ms; main thread P 99 %. Charger online in all 137 samples (not the power supply). iGPU actual clock
+(gt_act_freq_mhz, every 0.5 s): median 600 MHz of 2100, at 2000+ in 5 % of samples, while GPU-bound. Missing: the clock
+of an unpinned run, to close the power-budget reading. Evidence: run9-stdout.log, runJ-cores.txt, runJ-power.txt.
