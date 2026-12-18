@@ -645,29 +645,42 @@ def front_layouts(width: Fraction, base: str, real: bool, family: str) -> tuple[
                  and frame_fits(width, stone, tuple(p for i, (_, p) in enumerate(c) if i != d), d is not None, family))
 
 
+def _opens_on(columns, door: int | None, storeys: int, extras: tuple[str, ...], i: int) -> list[int]:
+    ground_reads = any(p not in extras for j, (_, p) in enumerate(columns) if j != door)
+    return [n for n in range(storeys) if n > 0 or (i != door and (ground_reads or columns[i][1] not in extras))]
+
+
+@functools.cache
+def storey_layouts(width: Fraction, base: str, storeys: int, real: bool, family: str) -> tuple[tuple[tuple, int | None], ...]:
+    extras, least = P.KITS[family].extras, min(COLUMN_STOREYS, storeys)
+    return tuple((c, d) for c, d in front_layouts(width, base, real, family)
+                 if all(len(_opens_on(c, d, storeys, extras, i)) >= least - (i == d) for i in range(len(c))))
+
+
 def window_sets(width: Fraction, base: str, storeys: int, real: bool, family: str, rng: random.Random):
-    extras = P.KITS[family].extras
-    layouts = front_layouts(width, base, real, family)
+    extras, least = P.KITS[family].extras, min(COLUMN_STOREYS, storeys)
+    layouts = storey_layouts(width, base, storeys, real, family)
     counts = sorted({len(c) for c, _ in layouts})
     while True:
         count = rng.choice(counts)
         columns, door = rng.choice([x for x in layouts if len(x[0]) == count])
-        used = []
-        for i in range(len(columns)):
-            least = min(COLUMN_STOREYS, storeys)
-            pool = [n for n in range(storeys) if not (i == door and n == 0)]
-            chosen = set(rng.sample(pool, rng.randint(least - (i == door), len(pool)))) if pool else set()
-            used.append(chosen | ({0} if i == door else set()))
+        pools = [_opens_on(columns, door, storeys, extras, i) for i in range(len(columns))]
+        used = [set(rng.sample(pool, rng.randint(least - (i == door), len(pool)))) | ({0} if i == door else set())
+                for i, pool in enumerate(pools)]
         rows = []
         for n in range(storeys):
-            row = tuple(i for i in range(len(columns)) if n in used[i])
+            row = [i for i in range(len(columns)) if n in used[i]]
             if not row:
-                i = rng.randrange(len(columns))
-                row = (i,)
+                row = [rng.choice([i for i, pool in enumerate(pools) if n in pool])]
+            if not _rooms_read(columns, door, n, row, extras):
+                row.append(rng.choice([i for i, pool in enumerate(pools)
+                                       if n in pool and i not in row and columns[i][1] not in extras]))
+            for i in row:
                 used[i].add(n)
-            rows.append(row)
-        if all(_rooms_read(columns, door, n, row, extras) for n, row in enumerate(rows)):
-            yield WindowSet(columns, door, tuple(rows))
+            rows.append(tuple(sorted(row)))
+        if not all(_rooms_read(columns, door, n, row, extras) for n, row in enumerate(rows)):
+            raise AssertionError(f"window set on {float(width):g} shows a storey of extras only: {columns} {rows}")
+        yield WindowSet(columns, door, tuple(rows))
 
 
 def _rooms_read(columns, door: int | None, storey: int, row: tuple[int, ...], extras: tuple[str, ...]) -> bool:
@@ -721,7 +734,7 @@ def split_frontage(key: str, street: Street, exit: str, span=P.CELL, family: str
     for i, (kind, width) in enumerate(zip(kinds, widths)):
         plot, real = f"{key}-{i}", kind == "real"
         choices = [(n, look, base) for n in PLOT_STOREYS for look in PLOT_LOOKS for base in plot_bases(width, real, family)
-                   if (n, look) not in faces and (prior is None or (n != prior[0] and look != prior[1] and base != prior[2]))]
+                   if storey_layouts(width, base, n, real, family) and (n, look) not in faces and (prior is None or (n != prior[0] and look != prior[1] and base != prior[2]))]
         if not choices:
             raise ValueError(f"{key}: plot {plot} finds no storeys, look and base its row does not already show")
         storeys, look, base = rng.choice(choices)

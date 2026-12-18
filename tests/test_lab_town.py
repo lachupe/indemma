@@ -2196,6 +2196,23 @@ class NarrowPlots(unittest.TestCase):
         short = least - vary.STEP
         self.assertFalse(fit_run("short", short, [aperture("door", short / 2, door.length, "way")], family=family).ok)
 
+    def test_every_window_set_drawn_reads_on_every_storey_first_time(self):
+        family = P.NARROW_FAMILY
+        extras, low, high = P.KITS[family].extras, *P.MEASURES[family].plot
+        rng = random.Random(0)
+        for width in (low + k * vary.STEP for k in range(int((high - low) / vary.STEP) + 1)):
+            for real in (True, False):
+                for base in town.plot_bases(width, real, family):
+                    for storeys in town.PLOT_STOREYS:
+                        if not town.storey_layouts(width, base, storeys, real, family):
+                            continue
+                        for windows in itertools.islice(town.window_sets(width, base, storeys, real, family, rng), 4):
+                            least = min(town.COLUMN_STOREYS, storeys)
+                            for n, row in enumerate(windows.storeys):
+                                self.assertTrue(town._rooms_read(windows.columns, windows.door, n, row, extras), windows)
+                            for i in range(len(windows.columns)):
+                                self.assertGreaterEqual(sum(i in row for row in windows.storeys), least, (width, storeys, windows))
+
     def test_the_real_plot_at_its_least_width_holds_its_table(self):
         width = math.ceil(town.least_width("real", P.NARROW_FAMILY) / vary.STEP) * vary.STEP
         family = P.NARROW_FAMILY
@@ -2256,33 +2273,38 @@ class TimberFronts(unittest.TestCase):
         found = checks.front_faults(dict(doc, placements=placements), P.MEASURES[self.fixtures["short"].family])
         self.assertTrue(any("timber face" in f for f in found), found)
 
-    def _posts_on(self, key, axis, line):
+    def _posts_on(self, key, axis, line, materials=("timber",)):
         d = self.dumps[key]
         out = []
         for p in d["placements"]:
-            if p["key"].startswith("post/") and "/fill-" not in p["key"] and p["material"] == "timber" and p["shape"] == "box":
+            if p["key"].startswith("post/") and "/fill-" not in p["key"] and p["material"] in materials and p["shape"] == "box":
                 lo = [d["origin"][i] + p["origin"][i] - p["size"][i] / 2 for i in range(3)]
                 hi = [d["origin"][i] + p["origin"][i] + p["size"][i] / 2 for i in range(3)]
                 if lo[axis] - 1e-6 <= line <= hi[axis] + 1e-6:
                     out.append((lo, hi))
         return out
 
-    def test_a_touching_side_shows_one_line_of_posts(self):
-        pairs = 0
+    def test_a_touching_side_shows_one_line_of_posts_at_one_lift_and_two_across_lifts(self):
+        level, sloped = 0, 0
         for a in self.town.houses:
             for b in self.town.houses:
                 for side in town.touching(a, b) if a is not b and None not in (a.fixture, b.fixture) else ():
-                    if side not in ("east", "south") or plan.lift(a.plain) != plan.lift(b.plain):
+                    if side not in ("east", "south"):
                         continue
                     axis, along = (0, 2) if side == "east" else (2, 0)
                     line = a.extent()[2 if side == "east" else 3]
                     mine, theirs = self._posts_on(a.key, axis, line), self._posts_on(b.key, axis, line)
-                    pairs += bool(mine or theirs)
+                    if plan.lift(a.plain) != plan.lift(b.plain):
+                        shown = [self._posts_on(h.key, axis, line, ("timber", "stone")) for h in (a, b)]
+                        self.assertTrue(all(shown), (a.key, b.key))
+                        sloped += 1
+                        continue
+                    level += bool(mine or theirs)
                     for p in mine:
                         for q in theirs:
                             self.assertFalse(min(p[1][along], q[1][along]) - max(p[0][along], q[0][along]) > 1e-6
                                              and min(p[1][1], q[1][1]) - max(p[0][1], q[0][1]) > 1e-6, (a.key, b.key))
-        self.assertTrue(pairs)
+        self.assertTrue(level and sloped, (level, sloped))
 
     def _docs_with(self, key, shown):
         docs = {h.key: town.built(h) for h in self.town.houses}
