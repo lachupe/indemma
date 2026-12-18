@@ -7,6 +7,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from tools.house_lab import checks, plan
+from tools.house_lab import hull as H
 from tools.house_lab.climb import Climb
 from tools.house_lab import parts as P
 from tools.house_lab.footprint import Opening, Shared, room
@@ -1023,7 +1024,8 @@ def placed(house: House, doc: dict | None = None) -> list[dict]:
         o = p["origin"]
         out.append({"key": p["key"], "role": p["role"], "part": p["part"], "shape": p["shape"], "size": p["size"],
                     "yaw": p["yaw"], "pitch": p["pitch"], "apex": p.get("apex", 0.5), "origin": (o[0] + dx, o[1], o[2] + dz),
-                    "box": (e[0] + dx, e[1], e[2] + dz, e[3] + dx, e[4], e[5] + dz)})
+                    "box": (e[0] + dx, e[1], e[2] + dz, e[3] + dx, e[4], e[5] + dz),
+                    **({"points": p["points"], "faces": p["faces"]} if p["shape"] == "hull" else {})})
     return out
 
 
@@ -1032,6 +1034,9 @@ def section(p: dict, x: float, z: float) -> tuple[float, float] | None:
     sx, sy, sz = p["size"]
     yaw, pitch = math.radians(p["yaw"]), math.radians(p["pitch"])
     cy, sn = math.cos(yaw), math.sin(yaw)
+    if p["shape"] == "hull":
+        cut = H.section(p["points"], p["faces"], (x - ox) * cy - (z - oz) * sn, (x - ox) * sn + (z - oz) * cy, TOUCH)
+        return None if cut is None else (oy + cut[0], oy + cut[1])
     if p["shape"] == "prism" and abs(pitch) < 1e-9:
         s = (x - ox) * cy - (z - oz) * sn
         w = (x - ox) * sn + (z - oz) * cy

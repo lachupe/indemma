@@ -5,6 +5,7 @@ import math
 
 from tools.house_lab import climb as climb_mod
 from tools.house_lab import far as far_mod
+from tools.house_lab import hull as H
 from tools.house_lab import parts as P
 from tools.house_lab import plan as plan_mod
 from tools.house_lab.wall_fit import coverage_faults
@@ -85,7 +86,7 @@ KEPT_ROLES = SOLID_ROLES + ("clear", "reserve")
 
 
 def aabb(p: dict) -> tuple[list[float], list[float]] | None:
-    if p["shape"] not in ("box", "cylinder", "frustum") or abs(p["pitch"]) > 1e-9 or p["yaw"] % 90 > 1e-9:
+    if p["shape"] not in ("box", "cylinder", "frustum", "hull") or abs(p["pitch"]) > 1e-9 or p["yaw"] % 90 > 1e-9:
         return None
     sx, sy, sz = p["size"]
     if round(p["yaw"] / 90) % 2:
@@ -1397,6 +1398,28 @@ def field_height(f: dict, x: float, z: float) -> float:
     return f["ridge_y"] - abs(v - f["ridge"]) * f["tan"]
 
 
+def poly_of(f: dict) -> list:
+    return [tuple(p) for p in f["poly"]]
+
+
+def under(f: dict, x: float, z: float, slack: float = 1e-9) -> bool:
+    return H.contains(poly_of(f), x, z, slack)
+
+
+def roof_under(fields: list[dict], x: float, z: float) -> float | None:
+    heights = [field_height(f, x, z) for f in fields if under(f, x, z, 1e-6)]
+    return min(heights) if heights else None
+
+
+def hull_section(p: dict, x: float, z: float) -> tuple[float, float] | None:
+    ox, oy, oz = p["local"]["origin"]
+    cut = H.section(p["points"], p["faces"], x - ox, z - oz, 1e-6)
+    return None if cut is None else (oy + cut[0], oy + cut[1])
+
+
+SAMPLE_OFFSET = (0.013, 0.007)
+
+
 def roof_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
     out = []
     roof = doc["roof"]
@@ -1409,12 +1432,12 @@ def roof_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
         while x0 + (i + 0.5) * step < x1:
             j = 0
             while z0 + (j + 0.5) * step < z1:
-                points.add((round(x0 + (i + 0.5) * step, 3), round(z0 + (j + 0.5) * step, 3)))
+                points.add((round(x0 + (i + 0.5) * step + SAMPLE_OFFSET[0], 3), round(z0 + (j + 0.5) * step + SAMPLE_OFFSET[1], 3)))
                 j += 1
             i += 1
     for x, z in sorted(points):
         h = max(r["storey"] + 1 for r in rooms if r["rect"][0] <= x < r["rect"][2] and r["rect"][1] <= z < r["rect"][3])
-        over = [f for f in fields if f["height"] == h and f["plan"][0] <= x < f["plan"][1] and f["plan"][2] <= z < f["plan"][3]]
+        over = [f for f in fields if f["height"] == h and under(f, x, z)]
         if len(over) != 1:
             out.append(f"({x}, {z}) at height {h} lies under {len(over)} roof fields")
     eave = doc["inputs"]["stand_ins"]["roof"]["eave"]
@@ -1423,7 +1446,7 @@ def roof_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
         while x < x1 - eave:
             z = z0 + eave + 0.01
             while z < z1 - eave:
-                if any(f["plan"][0] < x < f["plan"][1] and f["plan"][2] < z < f["plan"][3] for f in fields):
+                if any(under(f, x, z, -1e-9) for f in fields):
                     out.append(f"the hole at ({x:.2f}, {z:.2f}) is roofed")
                 z += step
             x += step
@@ -1491,11 +1514,21 @@ def roof_form_faults(doc: dict) -> list[str]:
         if drawn is None:
             out.append(f"{g['key']} is listed but not drawn")
             continue
-        f = next(f for f in roof["fields"] if f["range"] == g["range"])
-        px, py, pz = prism_peak(drawn)
-        if abs((pz if axis == "x" else px) - f["ridge"]) > 1e-3 or abs(py - f["ridge_y"]) > 1e-3:
-            out.append(f"{g['key']} peaks at {(pz if axis == 'x' else px):.3f}, {py:.3f}, not under the ridge "
-                       f"{f['ridge']:g} at {f['ridge_y']:.3f}")
+        fields = [f for f in roof["fields"] if f["range"] == g["range"]]
+        (ax, az), (bx, bz) = g["outer"]
+        nx, nz = g["xz"][0] - ax, g["xz"][1] - az
+        dx, dz = bx - ax, bz - az
+        length = math.hypot(dx, dz)
+        nx, nz = nx - (nx * dx + nz * dz) / length ** 2 * dx, nz - (nx * dx + nz * dz) / length ** 2 * dz
+        norm = math.hypot(nx, nz) or 1.0
+        for i in range(1, 20):
+            x = ax + dx * i / 20 + (nx / norm if g["step"] else 0.0) * 1e-3
+            z = az + dz * i / 20 + (nz / norm if g["step"] else 0.0) * 1e-3
+            want, cut = roof_under(fields, x, z), hull_section(drawn, x, z)
+            if want is None or cut is None or abs(cut[1] - want) > 1e-3:
+                out.append(f"{g['key']} stands {'nothing' if cut is None else f'{cut[1]:.3f}'} high at ({x:.2f}, {z:.2f}), "
+                           f"not up to the roof's underside {'(none)' if want is None else f'{want:.3f}'}")
+                break
     for p in doc["placements"]:
         if p["part"] == "roof_plane" and p["material"] != covering.material:
             out.append(f"{p['key']} is {p['material']}, the roof is {covering.material}")
@@ -1560,7 +1593,36 @@ def roof_form_faults(doc: dict) -> list[str]:
 
 def roof_faults(doc: dict) -> list[str]:
     return (roof_cover_faults(doc) + seam_faults(doc) + valley_faults(doc) + seat_faults(doc) + clash_faults(doc)
-            + roof_form_faults(doc) + ridge_faults(doc) + gable_step_faults(doc))
+            + roof_form_faults(doc) + ridge_faults(doc) + gable_step_faults(doc) + roof_end_faults(doc))
+
+
+def roof_end_faults(doc: dict) -> list[str]:
+    roof, out = doc["roof"], []
+    frame = Frame(roof["axis"])
+    rects = [r["rect"] for r in doc["rooms"]]
+    plot = ([min(r[0] for r in rects), max(r[2] for r in rects)] if frame.axis == "x"
+            else [-max(r[3] for r in rects), -min(r[1] for r in rects)])
+    abut = doc["roof_ends"]["abut"]
+    for r in roof["ranges"]:
+        for idx, end in enumerate(r["cover_ends"]):
+            at = r["u"][idx]
+            gables = [g for g in roof["gables"] if g["range"] == r["key"] and abs(g["at"] - at) < 1e-9]
+            hips = [f for f in roof["fields"] if f["range"] == r["key"] and f["axis"] != roof["axis"]
+                    and (min(frame.uv(x, z)[0] for x, z in f["poly"]) < at - 1e-6 if idx == 0
+                         else max(frame.uv(x, z)[0] for x, z in f["poly"]) > at + 1e-6)]
+            if end == "gable":
+                if hips:
+                    out.append(f"{r['key']} end {idx} is a gable but carries a hip field")
+                continue
+            if frame.name(("u", idx)) in abut and abs(at - plot[idx]) < 1e-9:
+                out.append(f"{r['key']} end {idx} is {end} on the flush {frame.name(('u', idx))} side")
+            if not hips:
+                out.append(f"{r['key']} end {idx} is {end} but has no hip field")
+            if end == "hip" and gables:
+                out.append(f"{r['key']} end {idx} is a hip but stands a gable")
+            if end == "half" and not gables:
+                out.append(f"{r['key']} end {idx} is half-hipped but has no gable under its hip")
+    return out
 
 
 def gable_step_faults(doc: dict) -> list[str]:
@@ -1626,6 +1688,8 @@ def seam_faults(doc: dict) -> list[str]:
         lines |= {x0, x1} if roof["axis"] == "x" else {-z0, -z1}
     for f in roof["fields"]:
         rng = next(r for r in roof["ranges"] if r["key"] == f["range"])
+        if f["axis"] != roof["axis"]:
+            continue
         for u in f["u"]:
             if rng["u"][0] < u < rng["u"][1] and any(abs(u - c) < 1e-6 for c in lines):
                 out.append(f"{f['key']} ends on the internal room boundary {u:g}")
@@ -1647,12 +1711,16 @@ def seat_faults(doc: dict) -> list[str]:
         edge = f["edge_at"]
         mid_u = (f["u"][0] + f["u"][1]) / 2
         x, z = (mid_u, edge) if f["axis"] == "x" else (edge, -mid_u)
-        if abs(field_height(f, x, z) - f["top"]) > JOINT_TOLERANCE:
-            out.append(f"{f['key']}: underside {field_height(f, x, z):.4f} at the wall line, wall top {f['top']}")
-        p = next(p for p in doc["placements"] if p["key"] == f["key"])
-        drawn = box_underside(p, doc, x, z)
-        if drawn is not None and abs(drawn - field_height(f, x, z) - doc["inputs"]["floor"]) > 0.01:
-            out.append(f"{f['key']}: drawn underside {drawn:.4f} differs from the field {field_height(f, x, z):.4f}")
+        if abs(field_height(f, x, z) - f["seat"]) > JOINT_TOLERANCE:
+            out.append(f"{f['key']}: underside {field_height(f, x, z):.4f} at the wall line, its seat {f['seat']}")
+        p = next((p for p in doc["placements"] if p["key"] == f["key"]), None)
+        if p is None:
+            out.append(f"{f['key']} is listed but not drawn")
+            continue
+        cut = hull_section(p, x, z)
+        if cut is None or abs(cut[0] - field_height(f, x, z)) > 0.01:
+            out.append(f"{f['key']}: drawn underside {'(none)' if cut is None else f'{cut[0]:.4f}'} differs from the field "
+                       f"{field_height(f, x, z):.4f}")
     for g, p in drawn_gables(doc):
         if p is None:
             out.append(f"{g['key']} is listed but not drawn")
@@ -1663,34 +1731,22 @@ def seat_faults(doc: dict) -> list[str]:
     return out
 
 
-def box_underside(p: dict, doc: dict, x: float, z: float) -> float | None:
-    ox, oy, oz = p["local"]["origin"]
-    yaw, pitch = math.radians(p["local"]["yaw"]), math.radians(p["local"]["pitch"])
-    sx, sy, sz = p["size"]
-    fwd = (math.sin(yaw) * math.cos(pitch), -math.sin(pitch), math.cos(yaw) * math.cos(pitch))
-    up = (math.sin(yaw) * math.sin(pitch), math.cos(pitch), math.cos(yaw) * math.sin(pitch))
-    bx, by, bz = ox - up[0] * sy / 2, oy - up[1] * sy / 2, oz - up[2] * sy / 2
-    if abs(up[1]) < 1e-9:
-        return None
-    return by - (up[0] * (x - bx) + up[2] * (z - bz)) / up[1] + doc["inputs"]["floor"]
-
-
 def clash_faults(doc: dict, step: float = 1.0) -> list[str]:
     out = []
     fields = doc["roof"]["fields"]
     thick = doc["inputs"]["stand_ins"]["roof"]["thick"]
     for i, a in enumerate(fields):
         for b in fields[i + 1:]:
-            x0, x1 = max(a["plan"][0], b["plan"][0]), min(a["plan"][1], b["plan"][1])
-            z0, z1 = max(a["plan"][2], b["plan"][2]), min(a["plan"][3], b["plan"][3])
-            if x1 - x0 <= 1e-6 or z1 - z0 <= 1e-6:
+            shared = H.intersect(poly_of(a), poly_of(b))
+            if not shared or abs(H.area(shared)) <= 1e-6:
                 continue
             if a["height"] == b["height"]:
                 out.append(f"{a['key']} and {b['key']} overlap in plan")
                 continue
             hi, lo = (a, b) if a["height"] > b["height"] else (b, a)
-            for x in (x0 + 0.01, (x0 + x1) / 2, x1 - 0.01):
-                for z in (z0 + 0.01, (z0 + z1) / 2, z1 - 0.01):
+            cx, cz = sum(p[0] for p in shared) / len(shared), sum(p[1] for p in shared) / len(shared)
+            for px, pz in shared + [(cx, cz)]:
+                for x, z in ((px + (cx - px) * 0.01, pz + (cz - pz) * 0.01),):
                     top = field_height(lo, x, z) + thick / math.cos(math.atan(lo["tan"]))
                     if field_height(hi, x, z) < top - 1e-6:
                         out.append(f"{hi['key']} cuts {lo['key']} at ({x:.2f}, {z:.2f})")

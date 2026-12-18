@@ -10,8 +10,10 @@ from dataclasses import replace
 
 from tools.house_lab import checks, plan, town, vary
 from tools.house_lab import climb as C
+from tools.house_lab import hull as H
 from tools.house_lab import parts as P
 from tools.house_lab.footprint import Opening, Shared, room
+from tools.house_lab.roof import Frame
 from tools.house_lab.wall_fit import aperture, fit_run
 
 ROWS = ("A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "C1", "C2", "C3", "C4", "C5", "C7", "D1", "D2",
@@ -223,13 +225,15 @@ class LabTown(unittest.TestCase):
             closed, sides = self._closed(h)
             doc = town.built(closed)
             pieces = town.placed(closed, doc)
-            if not any("/flush-" in p["key"] for p in pieces):
+            sides = [s for s in sides if self._filled(closed.fixture, s[0])]
+            self.assertEqual(town.flush_faults(closed, doc, pieces, sides), [], h.key)
+            gables = [p for p in pieces if p["part"] == "gable" and p.get("points")]
+            if not gables:
                 continue
-            for cut in (lambda k: k.endswith("/cap"), lambda k: k.rsplit("/", 1)[-1].startswith("flush-")):
-                kept = [p for p in pieces if not cut(p["key"])]
-                faults = town.flush_faults(closed, doc, kept, sides)
-                self.assertTrue(faults, h.key)
-            checked.append(h.key)
+            for g in gables:
+                if town.flush_faults(closed, doc, [p for p in pieces if p is not g], sides):
+                    checked.append(h.key)
+                    break
         self.assertTrue(checked)
 
     def _with(self, h: town.House, opening) -> town.Town:
@@ -806,13 +810,12 @@ class Roofs(unittest.TestCase):
         self.assertTrue(eaves)
         for p in eaves:
             self.assertAlmostEqual(p["source"]["pitch_deg"], roofing.pitch, places=3)
-        across = doc["roof"]["axis"] == "x"
         fields = {(f["range"], f["side"]): f for f in doc["roof"]["fields"]}
         reach = []
         for p in eaves:
             f = fields[(p["source"]["range"], p["source"]["side"])]
-            o, size, pitch = p["local"]["origin"], p["size"], math.radians(p["pitch"])
-            out = abs(o[2 if across else 0] - f["ridge"]) + size[2] / 2 * math.cos(pitch) + size[1] / 2 * math.sin(pitch)
+            frame, o = Frame(f["axis"]), p["local"]["origin"]
+            out = max(abs(frame.uv(o[0] + q[0], o[2] + q[2])[1] - f["ridge"]) for q in p["points"])
             reach.append(out - abs(f["edge_at"] - f["ridge"]))
         self.assertAlmostEqual(max(reach), float(roofing.eave), places=3)
 
@@ -1996,13 +1999,14 @@ class RoofFormsAndFoundations(unittest.TestCase):
         self.assertTrue(checks.roof_form_faults(self.moved(doc, "mono_wall", lambda p: dict(
             p, local=dict(p["local"], origin=[p["local"]["origin"][0], p["local"]["origin"][1], far - p["local"]["origin"][2]])))))
 
-    def test_every_one_sided_prism_peaks_over_its_high_edge(self):
+    def test_every_one_sided_wedge_and_gable_peaks_over_its_high_edge(self):
         for key in ("harry",):
             doc = plan.build(self.fixtures[key], 0)
             self.assertEqual(checks.roof_form_faults(doc), [])
-            for part in ("mono_wall", "gable"):
-                flipped = self.moved(doc, part, lambda p: dict(p, apex=1.0 - p["apex"]) if p["shape"] == "prism" else p)
-                self.assertTrue(checks.roof_form_faults(flipped), part)
+            flipped = self.moved(doc, "mono_wall", lambda p: dict(p, apex=1.0 - p["apex"]) if p["shape"] == "prism" else p)
+            self.assertTrue(checks.roof_form_faults(flipped), "mono_wall")
+            turned = self.moved(doc, "gable", lambda p: dict(p, points=[[-q[0], q[1], -q[2]] for q in p["points"]]))
+            self.assertTrue(checks.roof_form_faults(turned), "gable")
         lean = plan.build(plan.fixtures()["leanto"], 0)
         self.assertEqual(checks.roof_form_faults(lean), [])
 
@@ -2057,7 +2061,11 @@ class RoofFormsAndFoundations(unittest.TestCase):
             self.assertEqual(doc["inputs"]["stand_ins"]["roof"]["thick"], float(covering.thick))
             planes = [p for p in doc["placements"] if p["part"] == "roof_plane"]
             self.assertTrue(planes)
-            self.assertTrue(all(p["material"] == covering.material and p["size"][1] == float(covering.thick) for p in planes))
+            for p in planes:
+                self.assertEqual(p["material"], covering.material)
+                x, z = (sum(q[i] for q in p["points"]) / len(p["points"]) for i in (0, 2))
+                lo, hi = H.section(p["points"], p["faces"], x, z)
+                self.assertAlmostEqual((hi - lo) * math.cos(math.radians(p["source"]["pitch_deg"])), float(covering.thick), 3, p["key"])
 
     def test_irregular_houses_keep_their_covering_and_its_pitch_and_eave(self):
         for h in self.town.houses:
@@ -2388,6 +2396,84 @@ class TimberFronts(unittest.TestCase):
         extra = dict(post, key=f"post/{v['key']}", source=dict(post["source"], vertex=v["key"], kind=v["kind"]), part=v["part"])
         found = checks.vertex_faults(dict(doc, placements=doc["placements"] + [extra]))
         self.assertTrue(any(v["key"] in f and "yields its post" in f for f in found), found)
+
+
+class RoofEnds(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cottage = plan.fixtures()["cottage"]
+
+    def build(self, **change):
+        return plan.build(replace(self.cottage, **change), 0)
+
+    def test_an_unknown_roof_end_word_is_refused(self):
+        self.assertIn("roof_ends_word_unknown", {d["code"] for d in self.build(roof_ends="hipp")["diagnostics"]})
+
+    def test_each_end_word_draws_its_ends_and_passes_every_roof_check(self):
+        for word in ("hip", "half"):
+            for h in (0, 90, 180, 270):
+                doc = plan.build(replace(self.cottage, roof_ends=word), h)
+                self.assertEqual(doc["diagnostics"], [], (word, h))
+                self.assertEqual({e for r in doc["roof"]["ranges"] for e in r["cover_ends"]}, {word}, (word, h))
+                self.assertEqual(checks.roof_faults(doc), [], (word, h))
+                gables = [p for p in doc["placements"] if p["part"] == "gable"]
+                self.assertEqual(bool(gables), word == "half", (word, h))
+
+    def test_a_hip_never_stands_on_a_flush_side(self):
+        seen = 0
+        for side in ("east", "west", "north", "south"):
+            doc = self.build(abut=(side,), roof_ends="hip")
+            frame = Frame(doc["roof"]["axis"])
+            self.assertEqual(checks.roof_faults(doc), [], side)
+            for r in doc["roof"]["ranges"]:
+                for idx in (0, 1):
+                    if frame.name(("u", idx)) == side:
+                        self.assertEqual(r["cover_ends"][idx], "gable", side)
+                        seen += 1
+        self.assertTrue(seen)
+
+    def test_the_end_checks_refuse_a_wrong_end(self):
+        doc = self.build(roof_ends="hip")
+        self.assertEqual(checks.roof_end_faults(doc), [])
+
+        def changed(edit):
+            d = json.loads(json.dumps(doc))
+            edit(d)
+            return d
+
+        def unhip(d):
+            d["roof"]["ranges"][0]["cover_ends"] = ["gable", "gable"]
+
+        def flush(d):
+            frame = Frame(d["roof"]["axis"])
+            d["roof_ends"]["abut"] = [frame.name(("u", 0))]
+
+        def no_field(d):
+            d["roof"]["fields"] = [f for f in d["roof"]["fields"] if f["axis"] == d["roof"]["axis"]]
+
+        def gable(d):
+            r = d["roof"]["ranges"][0]
+            d["roof"]["gables"].append({"key": "roof/r0/gable-lo", "range": r["key"], "at": r["u"][0]})
+
+        def half(d):
+            d["roof"]["ranges"][0]["cover_ends"] = ["half", "hip"]
+
+        for edit in (unhip, flush, no_field, gable, half):
+            self.assertTrue(checks.roof_end_faults(changed(edit)), edit.__name__)
+
+    def test_a_missing_or_lifted_hip_plate_is_refused(self):
+        doc = self.build(roof_ends="hip")
+        hips = [p for p in doc["placements"] if p["key"].rsplit("/", 1)[-1].startswith("hip-")]
+        self.assertTrue(hips)
+        for key in (p["key"] for p in hips):
+            d = json.loads(json.dumps(doc))
+            d["placements"] = [p for p in d["placements"] if p["key"] != key]
+            self.assertTrue(checks.roof_faults(d), key)
+            d = json.loads(json.dumps(doc))
+            for p in d["placements"]:
+                if p["key"] == key:
+                    p["local"]["origin"][1] += 0.3
+            self.assertTrue(checks.roof_faults(d), key)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ from fractions import Fraction
 
 from tools.house_lab import climb as C
 from tools.house_lab import parts as P
+from tools.house_lab import hull as H
 from tools.house_lab.footprint import Door, Line, Opening, Room, Shared, Vertex, derive, room, run_vertices, tables_of, trim_ends, vertices_of
 from tools.house_lab.roof import RoofBuilder
 from tools.house_lab.wall_fit import Aperture, Diagnostic, Fit, Segment, aperture, fit_run
@@ -100,6 +101,7 @@ class Fixture:
     gable_jetty: str = ""
     ridge: str = ""
     street: str = ""
+    roof_ends: str = ""
 
 
 SIDES = ("north", "south", "east", "west")
@@ -274,7 +276,7 @@ class Builder:
 
     def add(self, key: str, part: str, shape: str, role: str, layer: str, source: dict, centre, size, yaw: float = 0.0,
             pitch: float = 0.0, variant: str = "block", storey: int = 0, group: str = "", parent: str = "",
-            roll: float = 0.0, apex: float | None = None, material: str | None = None) -> None:
+            roll: float = 0.0, apex: float | None = None, material: str | None = None, hull: tuple | None = None) -> None:
         row = {
             "key": key, "part": part, "variant": variant, "shape": shape, "role": role, "layer": layer, "source": source,
             "material": material or P.material(part), "storey": storey, "group": group, "parent": parent,
@@ -285,7 +287,18 @@ class Builder:
         }
         if apex is not None:
             row["apex"] = apex
+        if hull is not None:
+            row["points"], row["faces"] = hull
         self.placements.append(row)
+
+    def add_hull(self, key: str, part: str, role: str, layer: str, source: dict, hull: tuple, storey: int = 0,
+                 group: str = "", parent: str = "", material: str | None = None) -> None:
+        points, faces = hull
+        lo, hi = H.bounds(points)
+        centre = [(a + c) / 2 for a, c in zip(lo, hi)]
+        rel = [[round(p[i] - centre[i], ROUND) for i in range(3)] for p in points]
+        self.add(key, part, "hull", role, layer, source, centre, [c - a for a, c in zip(lo, hi)], storey=storey,
+                 group=group, parent=parent, material=material, hull=(rel, faces))
 
     def clear_top(self, rooms) -> float:
         levels = max([self.levels.get(k, 1) for k in rooms if k] or [1])
@@ -1733,6 +1746,13 @@ def ridge_axis(fixture: Fixture) -> str:
     return "z" if (fixture.street in ("north", "south")) == (fixture.ridge == "across") else "x"
 
 
+def roof_ends_wrong(fixture: Fixture) -> list[Diagnostic]:
+    if not fixture.roof_ends or fixture.roof_ends in P.ROOF_ENDS:
+        return []
+    return [Diagnostic("roof_ends_word_unknown", "roof", P.q(0), P.q(0), "roof",
+                       f"the roof ends are {fixture.roof_ends}; a roof ends in {' or '.join(P.ROOF_ENDS)}")]
+
+
 def ridge_wrong(fixture: Fixture) -> list[Diagnostic]:
     if not fixture.ridge or fixture.ridge in RIDGE_WORDS:
         return []
@@ -1812,7 +1832,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                                     f"({float(P.LEVEL):g}); give the house a storey below"))
     fits = _fits(lines, fixture.family)
     roofing, roof_wrong = roof_look(fixture)
-    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs) + battlement_wrong(fixture, rooms, table) + roof_wrong + stranded_wrong(fixture) + jetty_wrong(fixture) + gable_jetty_wrong(fixture) + ridge_wrong(fixture)
+    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs) + battlement_wrong(fixture, rooms, table) + roof_wrong + stranded_wrong(fixture) + jetty_wrong(fixture) + gable_jetty_wrong(fixture) + ridge_wrong(fixture) + roof_ends_wrong(fixture)
     if fixture.roof and fixture.roof != BATTLEMENTS:
         wrong += [Diagnostic("tall_room_under_a_roof", r.key, r.x0, r.x1, "hall", f"{r.key} is {r.levels} storeys tall under a "
                              "roof the roof builder does not raise") for r in rooms if r.levels > 1]
@@ -1891,6 +1911,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                    "columns": r.columns, "vault": r.vault, "drop": float(r.drop), "floor": b.floor(r.key)} for r in rooms],
         "holes": [[float(v) for v in h] for h in fixture.holes],
         "ridge": {"words": fixture.ridge, "street": fixture.street},
+        "roof_ends": {"word": fixture.roof_ends, "abut": list(fixture.abut)},
         "jetty": {"words": list(fixture.jetty), "gable": fixture.gable_jetty, "reach": {side: float(v) for side, v in fixture.reach},
                   "plot": [float(fixture.size[0]), float(fixture.size[1])],
                   "overhangs": [{"room": r.key, "side": side, "line": float(line), "depth": float(depth), "span": [float(a), float(c)]}

@@ -101,6 +101,8 @@ FORM_PITCH: dict[str, float] = {"gable": 50.0, "low": 20.0, "mono": 40.0, "flat"
 DEFAULT_COVERING = "shingle"
 WALK_PITCH = 25.0
 ROOF_PARAPET = STOREY / 4
+ROOF_ENDS = ("gable", "half", "hip")
+HALF_HIP_KNEE = 0.6
 
 
 def pitch_range(form: str, covering: str) -> tuple[float, float] | None:

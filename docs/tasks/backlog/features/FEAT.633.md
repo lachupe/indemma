@@ -489,3 +489,21 @@ User, verbatim (2026-12-17): "But the buildings have to stand wall to the wall, 
 - Empty upper fronts (bree-roofs-lane-front.png): that drawing looks from the north, at the backs of the lane houses, and blind backs are right. The real gap is fixture data: h5 (h5-up) and h9 (h9-up) give their upper storeys no openings on the street, and `_front_faults` checks only split plots. Not a roof or jetty cause; left for a fixture pass.
 - Left, and why: hipped and half-hipped ends and a ridge sag cannot be built from the box and prism unions that the far model and far_faults use; they need a new far shape first. Then cross gables, 0 to 2 dormers and mono-pitch drawn by vary.
 - Not seen by eye: no capture taken. Scratch elevations (bree-roofs2-*.png in storage tmp) show the h5 and h6 gables stepping out on joists and brackets. No soffit or floor closes the underside of the gable step, so one can see up between the joists.
+
+### Slice 20 — the Bree body, part 2c: hipped and half-hipped ends (2026-12-18, branch feat/lab-bree-roofs-1218; tools only; WIP)
+
+- Done (item 2 of 4): roof surfaces are convex solids, not boxes and prisms. `tools/house_lab/hull.py` cuts a column under a set of roof planes (`column`, `section`, `plan`). Each roof field, hip plate and gable band is one `hull` placement with `points` and `faces`, laid out through the same `Frame` as before. The dump keeps the points, `town.py` measures a hull by its section, and `house_lab_draw.gd` meshes it.
+- Words: `Fixture.roof_ends` is gable (the default), half or hip (`parts.ROOF_ENDS`; the half-hip knee is `parts.HALF_HIP_KNEE` = 0.6). `RoofBuilder.choose_ends` hips only free ends. An end that is flush on the plot line, stepped, joined, or too short stays a gable. The diagnostics are `roof_ends_word_unknown` and `roof_ends_no_end`; h5 and h6 refuse both words because their ends are stepped. The doc carries `roof_ends` (word and abut sides), and each range row carries `cover_ends`.
+- Check: `checks.roof_end_faults` (in roof_faults) refuses:
+  - a gable end with a hip field reaching past it;
+  - a hip or half end on a flush abut side;
+  - a hip end with no hip field, or with a gable;
+  - a half end without its gable.
+- Tests: RoofEnds in `tests/test_lab_town.py` (4 headings, flush sides, five mutations, a removed or lifted hip plate). The thickness, eave, apex and flush tests now measure the hull. Facts row `lab.house_roof_ends`.
+- Sweep: 172 roofed builds (every plan and town fixture, as gable, hip and half, at headings 0 and 90) give no roof_faults, with 168 hip or half ends drawn.
+- Open, in order:
+  1. Far model: `far.py` still builds its roof from the old box and prism fields. It needs one hull per field, with `_field_top`, `_near_roof_top`, `_spans` and `_footprint` reading the hull. The far checks hold today only because no town house draws a hip yet.
+  2. `vary` drawing the ends and mono-pitch, from its own rng stream (`f"{key}:{seed}:roof"`), keeping what builds; thatch does not build as mono.
+  3. Ridge sag of at most 1° on old houses: the hull is the lower envelope of planes, so a sag needs a ridge split into two planes per side.
+  4. A soffit under the part 2b gable step, placed at its cause in `RoofBuilder.stepped`, with a check.
+- Not seen by eye: no capture taken. Scratch elevations (bree-roofs3-a.png and bree-roofs3-b.png in storage tmp, drawn from the build doc) show h1, h13, thatched and h4 as gable, hip and half. The hips close to a point, half-hips show their gable below the knee, and h4 keeps a gable on its flush side.
