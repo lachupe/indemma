@@ -657,6 +657,19 @@ func cell() -> Vector3i:
 		return _catalogue.layout.cell_of(id)
 	return Vector3i.ZERO
 
+func face_input(frame: Transform3D) -> FaceInput:
+	var made := FaceInput.new()
+	made.id = id
+	made.catalogue = _catalogue
+	made.normals = normals
+	made.side_steps = side_steps
+	made.ground_facts = ground_facts
+	made.field = CaveRoomField.of(self)
+	made.floor_mesh = DrawnGround.floor_mesh_of(self)
+	made.segment = frame
+	made.piece = _piece
+	return made
+
 func piece_cell() -> Vector3i:
 	return _piece.get("cell", cell())
 

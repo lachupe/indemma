@@ -13,19 +13,6 @@ var floor_mesh: ArrayMesh = null
 var segment := Transform3D.IDENTITY
 var piece: Dictionary = {}
 
-static func of_view(view: MapRoomView, frame: Transform3D) -> FaceInput:
-	var made := FaceInput.new()
-	made.id = view.id
-	made.catalogue = view._catalogue
-	made.normals = view.normals
-	made.side_steps = view.side_steps
-	made.ground_facts = view.ground_facts
-	made.field = CaveRoomField.of(view)
-	made.floor_mesh = (view.get_meta("floor_mesh") if view.has_meta("floor_mesh") else null) as ArrayMesh
-	made.segment = frame
-	made.piece = view._piece
-	return made
-
 static func of_room(map: MapCatalogue, overlay: MapOverlay, room: String, steps: Array[Dictionary], floor: ArrayMesh) -> FaceInput:
 	var made := FaceInput.new()
 	made.id = room

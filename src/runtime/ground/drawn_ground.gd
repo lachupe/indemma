@@ -22,8 +22,11 @@ static func drawn_in_room(room: Node, local: Vector3) -> float:
 		var at_placed: Transform3D = kept.get("placed", Transform3D.IDENTITY)
 		var point: Vector3 = at_placed * Vector3(local.x, 0.0, local.z)
 		return land.at(point.x, point.z) - at_placed.origin.y
+	return relief_floor(RoomGroundFacts.of(room), floor_mesh_of(room), local)
+
+static func floor_mesh_of(room: Node) -> ArrayMesh:
 	var held_mesh: Object = room.get_meta("floor_mesh") if room.has_meta("floor_mesh") else null
-	return relief_floor(RoomGroundFacts.of(room), held_mesh as ArrayMesh, local)
+	return held_mesh as ArrayMesh
 
 static func relief_floor(facts: RoomGroundFacts, mesh: ArrayMesh, local: Vector3) -> float:
 	if not facts.has_relief():

@@ -9,7 +9,7 @@ static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vec
 	var rows: FaceRows = RoomFill.of(view._catalogue).face_rows(view.id, side, view.land_segment, view._piece, step) \
 		if view._catalogue != null else null
 	if rows == null:
-		rows = face_rows(FaceInput.of_view(view, RoomGroundFrame.ground_segment(view)), side, plane, step)
+		rows = face_rows(view.face_input(RoomGroundFrame.ground_segment(view)), side, plane, step)
 	attach(view, surface, side, plane, rows)
 
 static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, rows: FaceRows) -> void:

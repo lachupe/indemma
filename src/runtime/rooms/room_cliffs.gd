@@ -89,7 +89,7 @@ static func build_corner_lips(view: MapRoomView, side: int) -> void:
 		return
 	var layout: MapLayout = view._catalogue.layout
 	var cell: Vector3i = view.cell()
-	var input: FaceInput = FaceInput.of_view(view, view.segment)
+	var input: FaceInput = view.face_input(view.segment)
 	var origin := Vector2(cell.x * Grid.SIZE, -cell.y * Grid.SIZE)
 	var half: float = Grid.SIZE / 2.0
 	var least: float = CLIFF_LOOK_LEAST if ElevationRead.water_level(layout, view.id) else LIP_LEAST
@@ -194,7 +194,7 @@ static func build_corner_masses(view: MapRoomView) -> void:
 		return
 	var layout: MapLayout = view._catalogue.layout
 	var cell: Vector3i = view.cell()
-	var input: FaceInput = FaceInput.of_view(view, view.segment)
+	var input: FaceInput = view.face_input(view.segment)
 	for corner: int in range(4):
 		var at2: Vector2 = GroundKinds.CORNER_POINTS[corner]
 		var side_x: int = 0 if at2.x < 0.0 else 2

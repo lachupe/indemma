@@ -449,7 +449,7 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 					print("   where the floor gives way to the land: this room's %s; the room's across %s; as the face was told %s" % [cut, spans_of.get(str(step.get("room", "")), []), step.get("spans", [])])
 					var read: Array = []
 					view._catalogue = catalogue
-					read = RoomFaces.face_grounds(FaceInput.of_view(view, view.segment), side, plane, step, float(step.get("ground", step.get("rise", 0.0))))
+					read = RoomFaces.face_grounds(view.face_input(view.segment), side, plane, step, float(step.get("ground", step.get("rise", 0.0))))
 					view._catalogue = null
 					for i: int in range(17):
 						print("   along %3d  at %6.2f %6.2f  in from the line %5.2f  higher ground %7.2f  lower %7.2f  mesh %7.2f .. %7.2f%s" % [i - 8,
@@ -457,7 +457,7 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 							"   the face reads: this room's %7.2f, across %7.2f" % [read[0][i], read[1][i]] if read.size() > 2 else ""])
 			if not any_face and side_cut(cut, side):
 				view._catalogue = catalogue
-				var grounds: Array = RoomFaces.face_grounds(FaceInput.of_view(view, view.segment), side, plane, {"room": "", "sampled": true, "spans_own": cut}, 0.0)
+				var grounds: Array = RoomFaces.face_grounds(view.face_input(view.segment), side, plane, {"room": "", "sampled": true, "spans_own": cut}, 0.0)
 				view._catalogue = null
 				var lip: float = 0.0
 				for i: int in range(17):
