@@ -114,6 +114,18 @@ class GodotSlot(unittest.TestCase):
             self.assertLess(time.time(), deadline, "the waiters never queued")
             time.sleep(0.02)
 
+    def until_logged(self, name, what):
+        deadline = time.time() + 10
+        while (name, what) not in (self.events() if self.log.exists() else {}):
+            self.assertLess(time.time(), deadline, f"{name} never logged {what}")
+            time.sleep(0.02)
+
+    def until_queued(self, process):
+        deadline = time.time() + 10
+        while not any(name.endswith(f"{process.pid:08d}") for name in self.waiting()):
+            self.assertLess(time.time(), deadline, "the waiter never queued")
+            time.sleep(0.02)
+
     def test_first_come_first_served(self):
         self.limit(1)
         holder = self.marked("holder", 1.0)
@@ -371,11 +383,14 @@ class GodotSlot(unittest.TestCase):
 
     def test_exclusive_waits_for_all_and_keeps_others_out(self):
         self.limit(2)
-        first = self.marked("first", 0.8)
-        time.sleep(0.3)
+        release = self.log.with_name("release")
+        first = self.start("sh", "-c", f'echo "first start $(date +%s.%N)" >> "{self.log}"; while [ ! -e "{release}" ]; do sleep 0.02; done; echo "first end $(date +%s.%N)" >> "{self.log}"')
+        self.until_logged("first", "start")
         whole = self.marked("whole", 0.8, "--exclusive")
-        self.until_waiting(1)
+        self.until_queued(whole)
         later = self.marked("later", 0.1)
+        self.until_queued(later)
+        release.touch()
         self.finish(first, whole, later)
         events = self.events()
         self.assertGreaterEqual(events[("whole", "start")], events[("first", "end")])

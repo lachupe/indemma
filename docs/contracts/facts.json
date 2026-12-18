@@ -2071,7 +2071,7 @@
   },
   {
    "id": "way.kind",
-   "sees": "what a way up or down is: its kind (stairs, a winding stair, a ladder, a rope, a slope, a tree, a hole, water ...), where the map said it (the room's words, the terrain, a door's name, a hand's line) and what it is made of: the material the sentences naming its kind say (wood, stone, iron; the word nearest the kind's, RoomWays.said_of_kind()), else what its rooms are built of (walls of stone or rock, a stone masonry: stone; timber: wood; RoomWays.built_of(), MAPEDIT.1430: the carved stair 5614-5625 drawn wood), else its terrain's default; a model standing in for it (an imported piece's `way`, the iron spiral of 5613/5619, MAPEDIT.1433) is the way's, never a floor gem beside it (tests/test_gems.py); one derive, the same from both ends of a way (the pier 110713's way down read the water's own shore as a slope from one end, MAPEDIT.1409)",
+   "sees": "what a way up or down is: its kind (stairs, a winding stair, a ladder, a rope, a slope, a tree, a hole, water ...), where the map said it (the room's words, the terrain, a door's name, a hand's line) and what it is made of: the material the sentences naming its kind say (wood, stone, iron; the word nearest the kind's, RoomWays.said_of_kind()), else what its rooms are built of (walls of stone or rock, a stone masonry: stone; timber: wood; RoomWays.built_of(), MAPEDIT.1430: the carved stair 5614-5625 drawn wood), else its terrain's default; a model standing in for it (an imported piece's `way`, the iron spiral of 5613/5619, MAPEDIT.1433) is the way's, never a floor gem beside it (tests/test_gems.py); one derive, the same from both ends of a way (the pier 110713's way down read the water's own shore as a slope from one end, MAPEDIT.1409); \"in the ground\" is a word for a way down, and a kind marked `sided` in data/props/ways.json (the hole) is never read from a sentence that names only the other side (ADR 0426)",
    "stage": "4 bake Godot steps",
    "owner": "tools/found_gd/ways/room_ways.gd:way_of",
    "record": "the layout room piece's `ways` {up|down: {kind, material, origin, said, evidence}} (bake/layout_rooms/layout_emit.py room_of(), the first step that needs it); read from it by the edge step (data/world/edges.json.gz, a vertical record's `way`: kind, material, origin) and the rooms step (rooms.json exits `way`, `derived_kind`) through bake/room_rules/room_facts/layout.py way(), which fails the step with the room named where a way up or down has no kind; the ways step writes the same owner's answer into data/world/ways.json.gz#ends `way`",
@@ -2104,7 +2104,7 @@
     "tests/stairs_smoke.gd"
    ],
    "drawn_check": "tests/stairs_smoke.gd (each kind set on a room builds that kind's way in the room's view and it fits; a hand's kind stands over the said one)",
-   "ticket": "hunt/ways 2026-12-09 (MAPEDIT.1409: one owner of the way kind); before: the edges port, the way slice",
+   "ticket": "hunt/ways 2026-12-09 (MAPEDIT.1409: one owner of the way kind); before: the edges port, the way slice; FIX.1000 (\"in the ground\" a down word, the hole never read from the other side's words)",
    "state": "settled"
   },
   {
@@ -5268,6 +5268,51 @@
    "state": "settled"
   },
   {
+   "id": "prop.arch",
+   "sees": "an arch prop (an archway, a portcullis, a grown or root arch) stands only as a side's opening, `kind@side` in that side's wall: over the way where the side has a way out, as a blind arch where it has none (bake/edges/kit_face.py blind(): the kit's gate piece, laid by bake/side_pieces/side_kits.py blind_of() with wall across its gap, the user 2026-12-18 \"Blind arch in wall\"); one with no side is never placed, and no ring of arches nor hand gem arch stands free (ADR 0427, the user 2026-12-17: \"Never put a single archway anywhere. Never\"; 2026-12-18: \"thats archway with a wall, not without it\"); the way's frame only with wall on both sides (side.frame); the client's edge arch only where bake/side_pieces/side_frame.py arch_stands() finds wall course on both sides of the side's middle, written as side_pieces.bin's header `arches` (side_pieces.run(), side_frames.encode) and only read by room_arches.gd through RoomBuild.arch_stands",
+   "stage": "props bake",
+   "owner": "bake/props/decide.py:one",
+   "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props, an arch kind always `kind@side`",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/room_arches.gd",
+    "src/runtime/rooms/room_build.gd",
+    "src/runtime/rooms/side_pieces.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(?:drawn_by_bake|boundary_styles)\\b", "sample": ["boundary_styles"],
+     "paths": [
+      "src/runtime/rooms/room_arches.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1241"
+    },
+    {
+     "pattern": "\\b(?:ArchBearing|face_loose|find_said|doorway_tally)\\b", "sample": ["ArchBearing"],
+     "paths": [
+      "bake/props/*.py",
+      "src/runtime/rooms/*.gd",
+      "tools/props*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1241"
+    }
+   ],
+   "guards": [
+    "tests/test_props_bake.py",
+    "tests/test_never_a_lone_arch.py",
+    "tests/test_side_frame.py",
+    "tests/arches_smoke.gd"
+   ],
+   "drawn_check": "tests/test_never_a_lone_arch.py (the made world's baked_props and the hand layers: no arch kind without a side; side_pieces.bin: no arch frame or kit doorway piece without wall course on both sides)",
+   "ticket": "FIX.1241",
+   "state": "settled"
+  },
+  {
    "id": "prop.water",
    "sees": "automatic land growth and floating boats stay out of underwater terrain; land growth in open water stands on its bank",
    "stage": "props bake",
@@ -6189,6 +6234,25 @@
    "state": "settled"
   },
   {
+   "id": "way.open_air_face",
+   "sees": "how a way up with nothing overhead stands: a climb or hole up (way_shapes.json `open_air_faced`) whose room and far room are under the open sky (BakedRooms.look_sky), the far room with none of way_shapes.json `overhead_marks` (a tree, house, bridge, deck, platform, wall top: something drawn above; WayMouth.open_air) and no model of its own is a rock face with its holds, never a rope, frame, slab or railed landing in the air, in the room and on the shaft rim of a way into a local space alike; a trapdoor, rope, rope ladder, ladder, tree and any way under a roof keep their own look (ADR 0426)",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/way_mouth.gd:rock_faced",
+   "record": "data/world/rooms.json.gz (both rooms' sky, the far room's marks, the way's far end); data/props/way_shapes.json (`open_air_faced`, `overhead_marks`)",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/rooms/portal_icon.gd:build_shaft_rim",
+    "src/runtime/world/local_space_root.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/open_air_climb_smoke.gd"
+   ],
+   "drawn_check": "tests/open_air_climb_smoke.gd (every open_air_faced kind up with nothing overhead builds no timber and a rock face with its holds to the way's top; the shaft rim of such a way into a local space has no rail and a rock face with its holds; a trapdoor, rope or rope ladder keeps its rails and is never rock-faced; on a made-up map the far room's sky and each overhead mark decide nothing overhead)",
+   "ticket": "FIX.1000 (the user 2026-12-17, ADR 0426)",
+   "state": "settled"
+  },
+  {
    "id": "way.opening",
    "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.opening_margin() past (the plate fit, the cave shell's cut)",
    "stage": "shared rule",
@@ -6889,10 +6953,10 @@
   },
   {
    "id": "model.preload_list",
-   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, the read order, refreshed by hand with tools/asset_list.py placed), then every model with a stand-in row (data/render/model_stand_ins.json), the room pictures (data/places/room_art.json) and every shipped model file under assets/ (texture variants and tiers excluded, as ModelTextures picks them)",
+   "sees": "which models the game loads in the Loading step and keeps for the session: every model the world can use (ADR 0404 as amended): the placed models of the release first (data/render/placed_models.json, the read order, refreshed by hand with tools/asset_list.py placed), then every model with a stand-in row (data/render/model_stand_ins.json), the room pictures (data/places/room_art.json), the guide pictures (data/guide/pages.json), every sound file a shipped sound row names (data/audio/sound_catalogue.json, SoundCatalogue.every_file handed in by StartupWatch.played_files, as render may not name audio: beds, points, places, mobs, skills, and the zones' music for the dynamic zone row, ZoneBook.music_path; FIX.1236) and every shipped model file under assets/ (texture variants and tiers excluded, as ModelTextures picks them)",
    "stage": "game runtime",
    "owner": "src/runtime/render/model_preload.gd:listed",
-   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/places/room_art.json, assets/",
+   "record": "data/render/placed_models.json models[], data/render/model_stand_ins.json models{}, data/places/room_art.json, data/guide/pages.json, data/audio/sound_catalogue.json, assets/",
    "readers": [
     "src/runtime/app/startup_watch.gd"
    ],
@@ -10970,26 +11034,30 @@
   },
   {
    "id": "land.owned_cells",
-   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when() `seen:<room>`); a room a house model may hide (`floor:<room>`: its building's roof `model_over`) is held: the land keeps its cells, land_inputs.bin `held_rooms` names it, and the game cuts it through the detail mask only while the room's own floor draws (GroundTextures.left_to_land(), MapRoomView.floor_drawn(): its Ground/TerrainSurface visible), never through the 16-rect cut list; a land_inputs.bin of another version stops the map load with a message (BakedMapLoad.open_map)",
+   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when() `seen:<room>`); a room a house model may hide (`floor:<room>`: its building's roof `model_over`) is held: the land keeps its cells, land_inputs.bin `held_rooms` names it, and the game cuts it through the detail mask only while the room's own floor draws (GroundTextures.left_to_land(), MapRoomView.floor_drawn(): its Ground/TerrainSurface visible), never through the 16-rect cut list; in a frame with land the same holds per frame: land_inputs.bin `held_rooms` names that frame's modelled rooms (`floor:<room>` with no shell standing over them) and InstanceSurround keeps the frame's land under such a room until its floor draws (InstanceSurround.left_to_land(), claimed_cut(), FrameLand.floors_of()), rebuilding when a floor's state changes, never by layout membership; a land_inputs.bin of another version stops the map load with a message (BakedMapLoad.open_map)",
    "stage": "3 bake step land_inputs",
    "owner": "bake/land_inputs/land_inputs.py:owned_image",
-   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin (version 2) with `plate_cuts` and `held_rooms`",
+   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin (version 3) with `plate_cuts` and `held_rooms` per frame (\"\" the world)",
    "readers": [
     "src/shared/map/land_inputs_file.gd",
     "src/runtime/world/world_terrain.gd",
     "src/runtime/world/ground_textures.gd",
     "src/runtime/app/baked_map_load.gd",
-    "bake/steps/far_tiles.gd"
+    "bake/steps/far_tiles.gd",
+    "src/runtime/world/instance_surround.gd",
+    "src/runtime/world/frame_land.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_land_inputs.py",
     "tests/test_ground_owners.py",
-    "tests/held_floor_land_smoke.gd"
+    "tests/held_floor_land_smoke.gd",
+    "tests/plate_cut_smoke.gd",
+    "tests/instance_surround_smoke.gd"
    ],
    "drawn_check": "tests/drawn_ground_smoke.gd (map tier: no land point under a plate cut with nothing drawn; a held room cut only while its floor draws, by GroundTextures.left_to_land(), with the held floors hidden and drawn)",
-   "ticket": "PERF.62 (piece A, inputs baked); FIX.998 (rooms a house model may hide: the land keeps them until their floor draws)",
+   "ticket": "PERF.62 (piece A, inputs baked); FIX.998 (rooms a house model may hide: the land keeps them until their floor draws); FIX.1070 (the same hold in frames with land)",
    "state": "open"
   },
   {

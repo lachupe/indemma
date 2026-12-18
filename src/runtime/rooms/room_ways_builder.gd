@@ -65,7 +65,8 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
 		WayShape.reach_of(anchor, direction), model, walled] \
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
-		+ "|%s|%d|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, "")]
+		+ "|%s|%d|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
+			anchor.get(WayMouth.OPEN_AIR, false)]
 	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
 		mesher.own_normals = walled
@@ -342,6 +343,9 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 		return
 	if not up:
 		WayMouth.opening(m, kind, material, lining, anchor, str(anchor.get("way_model", "")).is_empty())
+	if WayMouth.rock_faced(kind, direction, anchor) and not hewn(kind, material, lining):
+		m.rock_face(Vector3(0.0, 0.0, back), size.x - 0.2, h, "stone" if material == "stone" else "rock")
+		return
 	match kind:
 		"ladder":
 			if up:

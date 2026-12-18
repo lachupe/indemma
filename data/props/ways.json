@@ -1,5 +1,5 @@
 {
-	"_about": "What a room's words, its exit's door name and its flags say about the way up or down, read by src/world/room_ways.gd. Patterns are regular expressions over lower-case text (RoomWords.normalize()). The kinds are tried in the order listed, and the first to match the best-placed sentence wins; see RoomWays.derive().",
+	"_about": "What a room's words, its exit's door name and its flags say about the way up or down, read by tools/found_gd/ways/room_ways.gd and bake/ways/kinds.py. Patterns are regular expressions over lower-case text (RoomWords.normalize()). The kinds are tried in the order listed, and the first to match the best-placed sentence wins; see RoomWays.derive(). A kind marked `sided` lies on one side of the room (a hole in its floor or its ceiling): a sentence that names only the other way (\"holes in the ground\" for a way up) never names it.",
 	"kinds": [
 		{"kind": "rope_ladder", "words": "\\brope[- ]ladders?\\b|\\bladders? of rope\\b"},
 		{"kind": "ladder", "words": "\\bladders?\\b|\\brungs?\\b"},
@@ -10,10 +10,10 @@
 		{"kind": "tree", "words": "\\bclimb(?:s|ing|ed)? (?:up |down )?(?:into |up )?(?:the |a |an )?(?:\\w+ )?(?:trees?|trunk|branches|boughs)\\b|\\b(?:up|high|higher) (?:in|into|among) (?:the |a )?(?:trees?|branches|boughs|canopy)\\b|\\btree-?tops?\\b|\\btree ?house\\b|\\bflets?\\b|\\btalans?\\b|\\b(?:lowest|lower|low|thick|sturdy|stout|great|huge|massive) (?:branch|branches|boughs?)\\b|\\b(?:trunk|branches) (?:of|to) (?:the|a|an) \\w+ ?(?:tree|oak|mallorn|beech)\\b|\\bbranches\\b[^.;]{0,40}\\b(?:climb|up|down|ladder)\\b|\\bthe trunk\\b"},
 		{"kind": "climb", "words": "\\bcliff(?:s|-face|side)?\\b|\\brock ?faces?\\b|\\bhand-?holds?\\b|\\bfoot-?holds?\\b|\\bclimb(?:s|ing|ed|able)?\\b(?! by)|\\bchimney\\b|\\bprecipice\\b|\\bcrags?\\b|\\bscramble\\b|\\bsheer (?:wall|face|drop|rock|side)s?\\b"},
 		{"kind": "slope", "words": "\\bslop(?:e|es|ed|ing)\\b|\\bramps?\\b|\\binclines?\\b|\\bscree\\b|\\b(?:passage|tunnel|path|trail|way|corridor|road|track|ground)s? (?:\\w+ )?(?:rises?|climbs?|descends?|drops?|leads? (?:up|down)|goes (?:up|down)|runs? (?:up|down)|dips?|falls? away)\\b|\\brises? (?:up|upwards|steeply|gently)\\b|\\b(?:up|down)(?:ward)?s? and (?:north|south|east|west)\\w*\\b"},
-		{"kind": "hole", "words": "\\bholes?\\b|\\bpits?\\b|\\bshafts?\\b|\\b(?:a|the|old|deep|dry|stone) wells?\\b|\\bchutes?\\b|\\bopenings? (?:in|above|below|overhead|beneath)\\b|\\bgap in the (?:floor|ceiling|roof|ground)\\b|\\bcracks?\\b|\\bcrevices?\\b|\\bfissures?\\b|\\bsinkholes?\\b|\\bburrows?\\b"}
+		{"kind": "hole", "sided": true, "words": "\\bholes?\\b|\\bpits?\\b|\\bshafts?\\b|\\b(?:a|the|old|deep|dry|stone) wells?\\b|\\bchutes?\\b|\\bopenings? (?:in|above|below|overhead|beneath)\\b|\\bgap in the (?:floor|ceiling|roof|ground)\\b|\\bcracks?\\b|\\bcrevices?\\b|\\bfissures?\\b|\\bsinkholes?\\b|\\bburrows?\\b"}
 	],
 	"up": "\\b(?:up|upwards?|above|overhead|ascend\\w*|higher|upper|ceiling|roof|loft|attic|top|rises?|rising)\\b",
-	"down": "\\b(?:down|downwards?|below|beneath|descend\\w*|lower|underneath|depths|cellar|bottom|underground|drops?)\\b",
+	"down": "\\b(?:down|downwards?|below|beneath|descend\\w*|lower|underneath|depths|cellar|bottom|underground|drops?|in the ground)\\b",
 	"doors": [
 		{"kind": "ladder", "name": "ladder"},
 		{"kind": "stairs", "name": "stair"},

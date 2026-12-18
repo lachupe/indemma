@@ -18,7 +18,9 @@ func run() -> void:
 	var overlay: MapOverlay
 	if HeadlessWorld.flag("game"):
 		WayRules.use_rules(rules)
-		var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
+		var app: MapExplorer = HeadlessWorld.open_world(self, "way_ends_dump")
+		if app == null:
+			return
 		app.auto_load = false
 		app.persist_settings = false
 		root.add_child(app)

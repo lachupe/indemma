@@ -63,7 +63,9 @@ func run() -> void:
 	Engine.max_fps = 0
 	vp = root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "frame_cost_probe")
+	if app == null:
+		return
 	app.set("auto_load", false)
 	app.set("persist_settings", false)
 	root.add_child(app)

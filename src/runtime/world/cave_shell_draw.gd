@@ -98,6 +98,41 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3, fill: RoomFill = 
 		_asked[row[1]] = true
 		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellMeshes.batches_of.bind(file, row[2]), take_up.bind(str(row[1])))
 
+static func warm_drawn() -> Array[Dictionary]:
+	var store: TileStore = TileStore.read(BakeFolder.folder().path_join(TileStore.NAME))
+	var shapes: Dictionary[String, bool] = {}
+	var drawn: Array[Dictionary] = []
+	for frame: String in store.frames:
+		var storeys: Dictionary = (store.frames[frame] as Dictionary).get("storeys", {})
+		for storey: String in storeys:
+			var cells: Dictionary = storeys[storey]
+			for cell: String in cells:
+				for one: Array in CaveShellMeshes.batches_of(store, cells[cell]):
+					var shape: String = shape_of(one)
+					if shapes.has(shape):
+						continue
+					shapes[shape] = true
+					drawn.append({"piece": warm_piece(one)})
+	return drawn
+
+static func shape_of(one: Array) -> String:
+	var arrays: Array = one[1]
+	var present := PackedStringArray()
+	for slot: int in arrays.size():
+		present.append("1" if arrays[slot] != null else "0")
+	return "%s|%s" % ["dark" if int(one[0]) == CaveShellMeshes.DARK else "rock", "".join(present)]
+
+static func warm_piece(one: Array) -> MeshInstance3D:
+	var mesh := ArrayMesh.new()
+	CaveShellMeshes.add_batch(mesh, one[1])
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	if int(one[0]) == CaveShellMeshes.DARK:
+		piece.material_override = CaveLight.lost_ceiling()
+	else:
+		piece.material_override = MaterialLibrary.shaded(TOP_SHADER)
+	return piece
+
 func dress(meshes: Array, colour: String) -> void:
 	for part: Array in meshes:
 		var batches: PackedInt32Array = part[1]
