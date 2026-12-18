@@ -448,6 +448,21 @@ func wait_for(view: EntityView) -> void:
 			return
 		await process_frame
 
+func drawn_size_checks(camera: Camera3D, plate: Nameplate) -> void:
+	camera.make_current()
+	var screen: Vector2 = camera.get_viewport().get_visible_rect().size
+	var aside: float = 0.8 * tan(deg_to_rad(camera.fov) * 0.5) * 10.0 * screen.x / screen.y
+	for point: Vector3 in [Vector3(0.0, 0.0, -10.0), Vector3(aside, 0.0, -10.0)]:
+		plate.global_position = point
+		plate.frame(0.1)
+		var line: float = float(Nameplate.FONT_SIZE) * Nameplate.PIXEL_SIZE * plate.global_transform.basis.get_scale().y
+		var drawn: float = camera.unproject_position(point).distance_to(camera.unproject_position(point + camera.global_transform.basis.y * line))
+		var wanted: float = plate.pixels * LabelKinds.size_factor(plate.kind) / maxf(plate.held, 0.0001)
+		check(absf(drawn - wanted) < 0.02 * wanted, "a line of the plate at %s is drawn %.2f px tall, as asked: %.2f" % [str(point), drawn, wanted])
+		var measured: float = LabelKinds.pixels_per_unit(camera, plate.label) * float(Nameplate.FONT_SIZE)
+		check(absf(measured - drawn) < 0.02 * drawn, "the crowding measures it at the size drawn: %.2f against %.2f" % [measured, drawn])
+	plate.global_position = Vector3.ZERO
+
 func plate_checks() -> void:
 	var camera := Camera3D.new()
 	root.add_child(camera)
@@ -456,18 +471,17 @@ func plate_checks() -> void:
 	plate.set_title("Renegade uruk")
 	await process_frame
 
-	# Twice as far away means twice the size in world space, which is the same size on
-	# screen. That is the whole point of the correction.
-	var near: float = plate.correction(camera, 10.0)
-	var far: float = plate.correction(camera, 20.0)
+	var near: float = plate.correction(camera, Vector3(0.0, 0.0, -10.0))
+	var far: float = plate.correction(camera, Vector3(0.0, 0.0, -20.0))
 	check(near > Nameplate.MIN_SCALE and far < Nameplate.MAX_SCALE, "the sample distances are unclamped")
 	check(is_equal_approx(far, near * 2.0), "apparent size does not change with distance")
-	check(plate.correction(camera, 40000.0) == Nameplate.MAX_SCALE, "the correction is bounded far away")
-	check(plate.correction(camera, 0.01) == Nameplate.MIN_SCALE, "and up close")
+	check(plate.correction(camera, Vector3(0.0, 0.0, -40000.0)) == Nameplate.MAX_SCALE, "the correction is bounded far away")
+	check(plate.correction(camera, Vector3(0.0, 0.0, -0.01)) == Nameplate.MIN_SCALE, "and up close")
+	drawn_size_checks(camera, plate)
 
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 20.0
-	check(is_equal_approx(plate.correction(camera, 10.0), plate.correction(camera, 200.0)),
+	check(is_equal_approx(plate.correction(camera, Vector3(0.0, 0.0, -10.0)), plate.correction(camera, Vector3(0.0, 0.0, -200.0))),
 		"an orthographic view has nothing to cancel")
 
 	plate.set_title("")

@@ -198,7 +198,7 @@ func frame(delta: float) -> void:
 	if camera == null:
 		return
 	var distance: float = camera.global_position.distance_to(global_position)
-	scale = Vector3.ONE * correction(camera, distance) * LabelKinds.size_factor(kind) / maxf(held, 0.0001)
+	scale = Vector3.ONE * correction(camera, global_position) * LabelKinds.size_factor(kind) / maxf(held, 0.0001)
 	clear = move_toward(clear, 0.0 if under_cells(camera) else 1.0, delta / COVER_SECONDS)
 	drawn = (1.0 - clampf((distance - FADE_NEAR) / maxf(FADE_FAR - FADE_NEAR, 0.001), 0.0, 1.0)) * shown * clear * LabelKinds.share(kind, global_position)
 	var alpha: float = drawn * LabelKinds.room(self)
@@ -217,20 +217,12 @@ func under_cells(camera: Camera3D) -> bool:
 	return covered.has_area() and not camera.is_position_behind(global_position) \
 		and covered.has_point(camera.unproject_position(global_position))
 
-## The scale at which one line of text measures `pixels` on screen.
-func correction(camera: Camera3D, distance: float) -> float:
-	var height: float = float(get_viewport().get_visible_rect().size.y)
+func correction(camera: Camera3D, point: Vector3) -> float:
+	var world: float = LabelKinds.world_per_pixel(camera, point)
 	var world_height: float = float(FONT_SIZE) * PIXEL_SIZE
-	if height < 1.0 or world_height <= 0.0:
+	if world <= 0.0 or world_height <= 0.0:
 		return 1.0
-	var wanted: float
-	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
-		# Nothing to cancel: an orthographic view already draws every distance the same.
-		wanted = pixels * camera.size / (world_height * height)
-	else:
-		var span: float = 2.0 * tan(deg_to_rad(camera.fov) / 2.0)
-		wanted = pixels * span * distance / (world_height * height)
-	return clampf(wanted, MIN_SCALE, MAX_SCALE)
+	return clampf(pixels * world / world_height, MIN_SCALE, MAX_SCALE)
 
 ## The plate's box on `camera`'s screen as drawn without the crowding (LabelKinds.WORDS), empty while it is not drawn.
 func word_box(camera: Camera3D) -> Rect2:

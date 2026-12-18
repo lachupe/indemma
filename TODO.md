@@ -15,11 +15,9 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.832](docs/tasks/backlog/fixes/FIX.832.md) A hand row has a receipt: every hand line ends each bake taken, moved, waiting or dropped (Fable H2… (open, P0)
 - [FIX.996](docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile),… (needs-verification, P0)
 - [FIX.1008](docs/tasks/backlog/fixes/FIX.1008.md) Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round (open, P0)
-- [FIX.1087](docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which cli… (needs-verification, P0)
+- [FIX.1087](docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which cli… (open, P0)
 - [FIX.1089](docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the… (open, P0)
-- [FIX.1091](docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_model() read two different way f… (needs-verification, P0)
-- [FIX.1092](docs/tasks/backlog/fixes/FIX.1092.md) The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the la… (needs-verification, P0)
-- [FIX.1093](docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's side floats at the room's flo… (needs-verification, P0)
+- [FIX.1092](docs/tasks/backlog/fixes/FIX.1092.md) The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the la… (open, P0)
 - [FIX.1094](docs/tasks/backlog/fixes/FIX.1094.md) borders_smoke checks 0 room views: a built view no longer holds room_build, so border_place reads {} (open, P0)
 - [FIX.1172](docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge (needs-verification, P0)
 - [FIX.1203](docs/tasks/backlog/fixes/FIX.1203.md) A window is a finish of the wall it sits in: RoomWindows places windows on the room's grid side, so… (needs-verification, P0)
@@ -52,7 +50,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.518](docs/tasks/backlog/features/FEAT.518.md) Heights on a 1/1024 grid, local re-solve, per-part stops and a tolerance compare: the spread of a h… (open, P1)
 - [FEAT.519](docs/tasks/backlog/features/FEAT.519.md) World pack: the game reads the bake's JSON outputs as Godot-binary twins (open, P1)
 - [FEAT.563](docs/tasks/backlog/features/FEAT.563.md) After the group reading gr-1: apply it: instance profiles, contradictions report, Emyn canyons, amb… (open, P1)
-- [FEAT.566](docs/tasks/backlog/features/FEAT.566.md) A plain land shader for Minimum and Compatibility (open, P1)
 - [FEAT.567](docs/tasks/backlog/features/FEAT.567.md) A start record without personal data, shown and sent from the launcher (open, P1)
 - [FEAT.570](docs/tasks/backlog/features/FEAT.570.md) Symbols kept for every release build (open, P1)
 - [FEAT.583](docs/tasks/backlog/features/FEAT.583.md) Status board: live ticket state in a state repo, topics as records, tool-written events, lost-items… (open, P1)
@@ -65,6 +62,10 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.644](docs/tasks/backlog/features/FEAT.644.md) Workers page shows the running workers: ticket, live progress, session to open and its transcript (open, P1)
 - [FEAT.645](docs/tasks/backlog/features/FEAT.645.md) Status board in its own repository, deployed in minutes (open, P1)
 - [FEAT.646](docs/tasks/backlog/features/FEAT.646.md) Issues reach the user only when the coordinator raises them (open, P1)
+- [FEAT.656](docs/tasks/backlog/features/FEAT.656.md) Worker types for every agent: one neutral definition, written for Claude, Codex and Antigravity; wo… (open, P1)
+- [FEAT.661](docs/tasks/backlog/features/FEAT.661.md) Replace the broken player bodies with new Tripo bodies: no stretched short arms, finger bones in ev… (open, P1)
+- [FEAT.662](docs/tasks/backlog/features/FEAT.662.md) Replace the bad mob and smob models and add the missing ones with new Tripo bodies (open, P1)
+- [FEAT.663](docs/tasks/backlog/features/FEAT.663.md) Three worker sizes (120k, 250k, 400k): the ticket estimates its size, the dispatcher and context pa… (open, P1)
 - [FIX.371](docs/tasks/backlog/fixes/FIX.371.md) Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: need… (open, P1)
 - [FIX.380](docs/tasks/backlog/fixes/FIX.380.md) Down/up exits default to miniatures: make instance the auto default for vertical spaces, miniature… (open, P1)
 - [FIX.432](docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1)
@@ -73,8 +74,7 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 - [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
 - [FIX.798](docs/tasks/backlog/fixes/FIX.798.md) Land and growth follow the room's words: every read land word is an ask the bake meets or lists (ro… (open, P1)
-- [FIX.821](docs/tasks/backlog/fixes/FIX.821.md) The game takes 13.9 GB at the character select (no rooms cached), swapping a 30 GB machine (open, P1)
 
-Showing 66 of 209. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 257. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3489 records; blocked=2; done=2088; needs-review=3; needs-verification=185; open=951; parked=19; superseded=241.
+Accounting: 3553 records; blocked=2; done=2193; needs-review=3; needs-verification=89; open=994; parked=19; superseded=253.

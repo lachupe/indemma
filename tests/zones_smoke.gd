@@ -6,7 +6,7 @@ extends "res://tests/test_support.gd"
 #     draws the borders by and the pointer is told its Zone by; rooms added later; the shader's wander to the bit;
 #   - hover and pick (ZoneController): only while the tint shows (area amount > 0);
 #   - the Zone card (ZoneCard): the painting with its credit, the description; the text alone without a painting;
-#   - Discovery: the rooms not entered lay no Zone (ZoneController.rows()), so an unfound Zone has no cell;
+#   - Discovery: the rooms not entered lay no Zone (ZoneController.laid()), so an unfound Zone has no cell;
 #   - the Zones found (ProfileKnowledge.record_zone(), ZoneController.room_entered(), count_found()): the notice once per
 #     Zone and only in Discovery mode, the Zones of rooms found before counted silently;
 #   - data/zones/zones.json: all 43 of the map's areas, each 120-200 words in three paragraphs, no spoiler words;
@@ -31,6 +31,7 @@ func run() -> void:
 	hover_and_pick()
 	card()
 	discovery()
+	prepared_guard()
 	found()
 	descriptions()
 	shader()
@@ -172,17 +173,38 @@ func discovery() -> void:
 	var map: MapCatalogue = little_map()
 	var book := ZoneBook.load_from()
 	var ids := PackedStringArray(["1", "2", "3", "4"])
-	var laid: Array = ZoneController.rows(map, ids, book)
-	var numbers: PackedByteArray = laid[1]
+	var rows: ZoneController.Rows = ZoneController.lay(map, ids, book)
+	var visited: Dictionary[String, bool] = {"1": true}
+	var numbers: PackedByteArray = ZoneController.laid(rows, visited, false)[1]
 	check(numbers[0] == book.number_of("shire") and numbers[2] == book.number_of("bree"), "with the mode off every room lays its Zone")
-	DiscoveryPolicy.of(map).enabled = true
-	DiscoveryPolicy.of(map).visited.clear()
-	DiscoveryPolicy.of(map).visited["1"] = true
-	numbers = ZoneController.rows(map, ids, book)[1]
+	numbers = ZoneController.laid(rows, visited, true)[1]
 	check(numbers[0] != 0 and numbers[1] == 0 and numbers[2] == 0 and numbers[3] == 0, "in Discovery mode only the rooms entered")
-	var made: ZoneMap = ZoneController.build(Rect2i(-5, 5, 30, 10), ZoneController.rows(map, ids, book))
+	var made: ZoneMap = ZoneController.build(Rect2i(-5, 5, 30, 10), ZoneController.laid(rows, visited, true))
 	check(made.counts().has(book.number_of("shire")) and not made.counts().has(book.number_of("bree")),
 		"an unfound Zone has no cell: no border, hover, name or card")
+
+func prepared_guard() -> void:
+	var map: MapCatalogue = little_map()
+	(map.rooms["2"]["fields"] as Dictionary)["mobflag"] = ["SHOP"]
+	var book := ZoneBook.load_from()
+	var result: Dictionary = StartupWatch.prepared(StartupWatch.load_result(map, MapOverlay.new(), "", ""), book)
+	check(StartupWatch.prepared_fits(result) and texts_of(result).has("Room 2"), "a result prepared for the layout it commits with fits")
+	map.rooms["2"]["name"] = "The Shop"
+	check(texts_of(StartupWatch.committed(result, book)).has("Room 2"), "while the layout is the one prepared for, its candidates are kept")
+	map.layout.version += 1
+	check(not StartupWatch.prepared_fits(result), "a layout moved after the preparing no longer fits")
+	var again: Dictionary = StartupWatch.committed(result, book)
+	check(texts_of(again).has("The Shop") and not texts_of(again).has("Room 2") and StartupWatch.prepared_fits(again),
+		"the committed map's candidates are made again: %s" % [texts_of(again)])
+	var rows: ZoneController.Rows = again["zone_rows"]
+	check(rows != null and rows.fits(map), "and its Zone rows with them")
+	var numbered: int = book.number_of("bree")
+	check(book.number_of("no-such-zone") == 0 and book.number_of("bree") == numbered and numbered > 0,
+		"the book's numbers are fixed when it is read: an area it does not hold reads 0 and gets none")
+
+func texts_of(result: Dictionary) -> Array:
+	var candidates: Array[Dictionary] = result["places"]
+	return candidates.map(func(cand: Dictionary) -> String: return str(cand["text"]))
 
 func found() -> void:
 	var map: MapCatalogue = little_map()

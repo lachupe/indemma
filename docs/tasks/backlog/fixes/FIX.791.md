@@ -324,3 +324,11 @@ Verification state 2026-12-04: 115 records at needs-verification; 84 at shots wi
 their tests show the fix, else a `Capture rooms:` line). The room picker reads FIX.833's "649 exits" as room 649.
 Views for the 26: <storage>/coordinator/wide5-verify-views.txt (verify_capture.sh format, 4 views a ticket, P0 first).
 Not yet: step 1's handover room proof, step 4's filing-day fingerprint, step 9e; the 58 roomless tickets.
+
+State 2026-12-17 (old-bugs batch 14, main c52e8a20d8): no session owns it. Present on main: steps 2, 3, 5-8, 9a-9d, 10
+(tools/land_stages.py, task_index.py set_stage/block, room_changes.py, hand_move.py, package_culprit.py, landing_queue.py;
+tests/test_fixes_trailer.py, test_stage_evidence.py); the trailer route is in daily use (796826e358). Left: step 1's hand-over
+room proof and step 4's filing-day fingerprint, both needing a branch's baked world that workers cannot make, and both covered
+at landing by land_package.sh's before/after prints (`changed`, room_changes.py judge; apply refuses an unchanged room);
+step 9e is FIX.737's. Proposed for the coordinator: record steps 1 and 4 as covered by the package `changed` check and close
+FIX.791 once FIX.737 lands.
