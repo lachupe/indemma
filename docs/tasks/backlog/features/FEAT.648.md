@@ -98,6 +98,20 @@ copies, "a previous worker cannot gate or release a hand-over", is now a refusal
 records copy (tracked_files), resolves links lexically (docs/decisions/../agents is main's docs/agents), and skips paths
 under the links in its gitignore check.
 
+Review fixes (HOLD of 7c631e0b85, storage/reviews/claude/feat-648-ledger.md): (1) verify_tickets prove runs its tests
+before the records write; only the closure is written under the lock. (2) No autostash: fast_forward merges unpublished
+edits onto the new tip with merge3; one that cannot merge goes to .records.kept and is said, the copy never holds
+markers. A refused write keeps its text in .records.kept, the copy back at the branch, the rest published. (3) Tickets
+merge field by field (merge_ticket): one side's change wins; a field both changed is settled by this (later) write,
+except status, which never moves back; each such field is printed and named in the commit ("Settled on merge").
+SHOULDs: land.sh retries the stage write 3 times with --head=<landed sha> and prints the exact rerun; a records-branch
+read error in `land_stages.py unknown` is exit 2 and lets the code land with a RED note (exit 1 stays "unknown
+tickets"). Main no longer reads ledger files: the house census moved to tools/house_census.py, the ticket templates to
+tools/ticket_templates/; the tests reading the real records (ADR coverage, the archived migration snapshot, real
+backlog size and evidence) are removed: `tools/adr_index.py check` and `tools/task_index.py check` check the records.
+Cutover note: if main changes docs/tasks/houses/census.py or the templates before cutover, carry them to tools/ by hand.
+house_waves still writes its dry-run tables into docs/tasks/houses (a report; publish with tools/records.py commit).
+
 ## Handoff / resume
 
 Updated: 2026-12-18 CET
