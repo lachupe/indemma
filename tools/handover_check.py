@@ -74,9 +74,9 @@ def scripted(path: str) -> bool:
 
 
 def check_records(root: Path) -> str | None:
-    """The records live on the records branch (ADR 0400): a branch for main carries none."""
+    """The records live on the records branch (ADR 0400): a branch for main adds or changes none; removing them is allowed."""
     import records  # noqa: PLC0415
-    touched = git("diff", "--name-only", "origin/main...HEAD", "--", *records.LINKS, root=root).split()
+    touched = git("diff", "--name-only", "--diff-filter=d", "origin/main...HEAD", "--", *records.LINKS, root=root).split()
     return (f"the branch carries records ({', '.join(touched[:5])}): they live on the records branch; publish them with "
             "tools/records.py commit and drop them from the branch") if touched else None
 
