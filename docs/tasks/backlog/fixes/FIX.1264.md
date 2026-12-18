@@ -48,3 +48,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `128622edb3f87a4529ffeada2b119900` (2026-12-18T21:39:37.245Z, install `2d367134`), rooms: The Prancing Pony Lounge (117610)
+  > Clicking on a mob opened two examine windows at the same time. Small one and a bit one. Big one also has distorted right side, where some text is presented vertically
+
+## Request picture
+
+- `<keep>/finds/request-pictures/128622edb3f87a4529ffeada2b119900.webp` (The Prancing Pony Lounge (117610))

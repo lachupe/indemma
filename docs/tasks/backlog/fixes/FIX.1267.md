@@ -48,3 +48,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `b4f37c372eb13f813dcfa2ed43b9ef63` (2026-12-18T21:43:13.703Z, install `2d367134`), rooms: Lodging Foyer (117080)
+  > I think right lower notification did not recognize the effectys casted one me
+
+## Request picture
+
+- `<keep>/finds/request-pictures/b4f37c372eb13f813dcfa2ed43b9ef63.webp` (Lodging Foyer (117080))

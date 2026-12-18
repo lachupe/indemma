@@ -48,3 +48,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `369f64885e955f6e9b420192bdb87190` (2026-12-18T21:44:01.093Z, install `2d367134`), rooms: Lodging Foyer (117080)
+  > group tell didnt show up in the log, my group tell
+- Request `851f8fdb845ef97698936dbf56345700` (2026-12-18T21:51:59.121Z, install `2d367134`), rooms: White Timber House (117705)
+  > group tells did not land in communications / group tab
+
+## Request picture
+
+- `<keep>/finds/request-pictures/369f64885e955f6e9b420192bdb87190.webp` (Lodging Foyer (117080))
+- `<keep>/finds/request-pictures/851f8fdb845ef97698936dbf56345700.webp` (White Timber House (117705))

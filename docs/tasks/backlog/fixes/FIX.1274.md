@@ -48,3 +48,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `c53e824b44415fe14dcfbf107497ad16` (2026-12-18T22:46:25.573Z, install `10947ad3`), rooms: Felak Barazinkheled (33)
+  > I thought this crystals were gone
+
+## Request picture
+
+- `<keep>/finds/request-pictures/c53e824b44415fe14dcfbf107497ad16.webp` (Felak Barazinkheled (33))

@@ -48,3 +48,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `5290c84fccdbee1ba825f06c63362e02` (2026-12-18T22:47:04.812Z, install `10947ad3`), rooms: Barazinbar (72)
+  > whats this on the ground?
+
+## Request picture
+
+- `<keep>/finds/request-pictures/5290c84fccdbee1ba825f06c63362e02.webp` (Barazinbar (72))

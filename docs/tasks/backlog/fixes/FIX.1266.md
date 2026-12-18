@@ -48,3 +48,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `5e74992b9127ce35fb842c7c30eeff9d` (2026-12-18T21:41:50.302Z, install `2d367134`), rooms: Lodging Foyer (117080)
+  > group shows ony "someone" ion the menu and no stats, check the logs
+
+## Request picture
+
+- `<keep>/finds/request-pictures/5e74992b9127ce35fb842c7c30eeff9d.webp` (Lodging Foyer (117080))

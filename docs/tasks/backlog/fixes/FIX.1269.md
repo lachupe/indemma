@@ -48,3 +48,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `84acd5a16ca43c0d52222c41e66eb6a1` (2026-12-18T21:53:19.570Z, install `2d367134`), rooms: Mill Road (117615)
+  > what is this white line in the log window?
+
+## Request picture
+
+- `<keep>/finds/request-pictures/84acd5a16ca43c0d52222c41e66eb6a1.webp` (Mill Road (117615))

@@ -48,3 +48,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `87b56c54177ea871accdbee7e639eb40` (2026-12-18T21:40:42.769Z, install `2d367134`), rooms: Lodging Foyer (117080)
+  > add group action to the player menu, and mobs menu.
+
+## Request picture
+
+- `<keep>/finds/request-pictures/87b56c54177ea871accdbee7e639eb40.webp` (Lodging Foyer (117080))

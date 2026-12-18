@@ -48,3 +48,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `92bba6dff4f87b36ac776c6d45a89dbc` (2026-12-18T21:50:01.753Z, install `2d367134`), rooms: Old East Road (117072)
+  > Also, totally open space to the north
+- Request `9edba26202eb39a583edaff3c42e1447` (2026-12-18T21:50:26.692Z, install `2d367134`), rooms: Sharp Bend in the Cobble Street (117086)
+  > and there, lacking walls for the instance soutj
+
+## Request picture
+
+- `<keep>/finds/request-pictures/92bba6dff4f87b36ac776c6d45a89dbc.webp` (Old East Road (117072))
+- `<keep>/finds/request-pictures/9edba26202eb39a583edaff3c42e1447.webp` (Sharp Bend in the Cobble Street (117086))

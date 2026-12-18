@@ -48,3 +48,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `7dd80c4008089f029b1670287a8704ee` (2026-12-18T22:50:05.066Z, install `10947ad3`), rooms: On the Shore of a Lake (606)
+  > exit down is tearing the terrain. For one, this is a bug. For other, room below should likely be an instance
+
+## Request picture
+
+- `<keep>/finds/request-pictures/7dd80c4008089f029b1670287a8704ee.webp` (On the Shore of a Lake (606))

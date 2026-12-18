@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `ac3f7dd036dced66463ed08839c2b2c2` (2026-12-18T22:51:11.370Z, install `10947ad3`), rooms: Passage through the Trees (614)
+  > for some reason, going down leads to BIG struggles in the animation. Feels like even powerful PC is struggling with something

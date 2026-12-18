@@ -48,3 +48,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `5ed7e355e9b587c0220cab2af31089e7` (2026-12-18T21:38:20.756Z, install `2d367134`), rooms: Old East Road (117088)
+  > GLobal reader shall take full screens vertical space, except for some sane margin up and down. It should also load the default option automatically - recent news, or unread news or help file entry etc etc
+
+## Request picture
+
+- `<keep>/finds/request-pictures/5ed7e355e9b587c0220cab2af31089e7.webp` (Old East Road (117088))

@@ -48,3 +48,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `b4cbf15e11c68b5846249a9bccc636b4` (2026-12-18T21:49:27.464Z, install `2d367134`), rooms: East Gate of Bree (120219)
+  > shadows of the mobs are very strange
+
+## Request picture
+
+- `<keep>/finds/request-pictures/b4cbf15e11c68b5846249a9bccc636b4.webp` (East Gate of Bree (120219))

@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Player request
+- Request `bb40f7c8a6960a26a4cb9519b5452d4e` (2026-12-18T21:41:19.086Z, install `2d367134`), rooms: Lodging Foyer (117080)
+  > transcript shows examines output when i click on a player
