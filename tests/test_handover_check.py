@@ -174,6 +174,29 @@ class Handover(unittest.TestCase):
         self.assertEqual(code, 1, said)
         self.assertIn("conflicts with origin/main in work.txt", said)
 
+    def test_a_record_main_changed_and_the_branch_removed_is_no_refusal(self):
+        record = self.repo / "docs/plan/goals.md"
+        self.git("checkout", "-q", "main")
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text("goals\n")
+        self.git("add", "-f", str(record))
+        self.commit("main holds a record")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "feat/x")
+        self.git("merge", "-q", "--no-edit", "origin/main")
+        self.git("rm", "-q", str(record))
+        self.git("commit", "-q", "-m", "the records leave the branch")
+        self.git("checkout", "-q", "main")
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text("goals changed on main\n")
+        self.git("add", "-f", str(record))
+        self.commit("main changes the record")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "feat/x")
+        self.record()
+        code, said = self.check()
+        self.assertEqual(code, 0, said)
+
     def test_a_branch_carrying_records_is_refused(self):
         record = self.repo / "docs" / "tasks" / "backlog" / "fixes" / "FIX.1.md"
         record.parent.mkdir(parents=True, exist_ok=True)

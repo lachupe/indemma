@@ -89,7 +89,10 @@ def check_main_merged(root: Path, max_behind: int, fetch: bool, max_clean: int =
     if not behind:
         return "no origin/main to compare with", ""
     trial = run("git", "merge-tree", "--write-tree", "--name-only", "--no-messages", "HEAD", "origin/main", root=root)
-    conflicts = [p for p in trial.stdout.splitlines()[1:] if p and not scripted(p)] if trial.returncode == 1 else []
+    import records  # noqa: PLC0415
+    absorbed = () if git("ls-tree", "-r", "--name-only", "HEAD", "--", *records.LINKS, root=root) else records.LINKS
+    conflicts = [p for p in trial.stdout.splitlines()[1:] if p and not scripted(p)
+                 and not p.startswith(tuple(f"{link}/" for link in absorbed)) and p not in absorbed] if trial.returncode == 1 else []
     if trial.returncode not in (0, 1):
         conflicts = ["(git merge-tree failed: " + (trial.stderr.strip().splitlines() or ["?"])[-1] + ")"]
     if conflicts:
