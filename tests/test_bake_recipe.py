@@ -388,7 +388,7 @@ class ReleaseResume(StubRelease):
         done = self.release("--resume=" + folder, "--manual")
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
 
-    def test_success_keeps_the_folder_in_bake_kept(self):
+    def test_success_keeps_the_folder_in_bake_kept_and_names_it_in_the_record(self):
         record = os.path.join(self.tmp, "bake-kept")
         with open(record, "w") as handle:
             handle.write("an old run\n")
@@ -397,8 +397,10 @@ class ReleaseResume(StubRelease):
         self.assertEqual(self.traced()[-2:], ["11", "12"])
         self.assertEqual(self.scratch_left(), [])
         self.assertEqual(self.kept(), [])
-        self.assertEqual(len(os.listdir(os.path.join(self.tmp, "scratch", "bake-kept"))), 1)
-        self.assertFalse(os.path.exists(record))
+        kept = os.listdir(os.path.join(self.tmp, "scratch", "bake-kept"))
+        self.assertEqual(len(kept), 1)
+        with open(record) as handle:
+            self.assertEqual(handle.read().strip(), os.path.join(self.tmp, "scratch", "bake-kept", kept[0]))
 
 
 class Tiers(unittest.TestCase):
