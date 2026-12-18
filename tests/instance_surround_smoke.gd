@@ -328,7 +328,7 @@ func check_held_floor(window: MapWindow, surround: InstanceSurround) -> void:
 	surround.finish()
 
 static func left_hole(surround: InstanceSurround, id: String) -> bool:
-	return surround.left_to_land(id)
+	return surround.holds_hole_left_to_land(id)
 
 func explore(xml_path: String, overlay_path: String) -> void:
 	app.startup_watch.begin_load(xml_path, overlay_path)

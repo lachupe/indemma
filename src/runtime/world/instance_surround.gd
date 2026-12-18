@@ -151,7 +151,7 @@ func finish() -> void:
 func abandon() -> void:
 	_jobs.bump(JOB_OWNER)
 
-func left_to_land(id: String) -> bool:
+func holds_hole_left_to_land(id: String) -> bool:
 	var known: Dictionary = _gathered.get(key, {})
 	var rect: Rect2 = SurroundMesh.window_rect(_catalogue.layout.rect_of(id), map_window.origin)
 	for hole: Dictionary in known.get("holes", []):
