@@ -61,13 +61,13 @@ one outdoors (the land drawn), a fresh worktree (cold shader cache, one 49 s dra
 Next: two back-to-back runs in the same worktree, same start room and walk, pinned and INDEMMA_MAIN_CORE=0.
 Evidence: <storage>/perf/pcores-1218/ (runF-cores.txt, run5-stdout.log).
 
-### 2026-12-18 why the afternoon laptop runs were slower (laptop session)
+### 2026-12-18 the afternoon laptop runs were slower: cause still open (laptop session)
 
-The afternoon runs (14:21-14:46, local) ran on battery; the morning core test (11:46-11:57) on the charger. upower's
-charge history: 99 % at 09:19, no change until 13:45, then 98 / 97 / 96 % discharging at 13:45 / 13:48 / 13:50; at the
-check the AC adapter reads online 0 and the iGPU clock 800 of 2100 MHz (balanced profile). Matching that: the second
-afternoon run (warm shader cache) loaded in the morning's times (rooms 4.0 s, models 12.6 s, graphics 9.3 s, settled
-28.7 s against 3.7 / 12.0 / 8.6 / 28.3) while its GPU median was 51.5 ms against 13.3 ms. So the afternoon frame times
-say nothing about the pin; the first afternoon run's slow loading was the cold shader cache (fresh worktree).
-Pin evidence stands (main thread on P in 307 of 307 samples in the second run). A pin-on/pin-off pair needs the
-charger and the performance profile for both runs.
+Withdrawn: an earlier note here blamed the battery. The user: "i unplugged only when tests finished"; the AC state and
+the 800 MHz iGPU clock were read after the unplug, and upower's history is written in batches. All afternoon runs were
+on the charger, balanced profile, same walk as the morning's. Known: the first afternoon run's slow loading was the cold
+shader cache (fresh worktree); with a warm cache loading matched the morning (rooms 4.0 s, models 12.6 s, graphics
+9.3 s, settled 28.7 s against 3.7 / 12.0 / 8.6 / 28.3). Not explained: in play the GPU median 34-51 ms against the
+morning's 13.3 ms. Differences left: the build (main 65f370d5d1 -> 1d87574a6b + PERF.153: PERF.126, PERF.133, PERF.148,
+FIX.963, FIX.793, FEAT.453 caves among 36 runtime commits) and the native core library (loaded now, missing in the
+morning). Pin evidence stands (main thread on P in 307 of 307 samples).
