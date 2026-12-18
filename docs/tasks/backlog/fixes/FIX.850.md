@@ -57,3 +57,20 @@ Question for the Coordinator (Fable's call while the user is away), recommended 
 Asked where the rule output in layout_hand.json (250 rooms' house_in_place flags, 110 rule-made space lines, some mixed with a
 person's edits) should move: the census layer (house_census.json, field by field; merged result unchanged; amends ADR 0232 with a
 second census writer), the found layer's rules (pictures may move), or leave it. The user chose "Census layer (Recommended)".
+
+## Slice 1 (2026-12-17): the rooms' house_in_place flags in the census
+
+Branch fix/850-rule-output-census-1217. ADR 0416 (amends ADR 0232, quoting the user's choice).
+Implemented: tools/house_spaces.py place_in_place() writes a building's `house_in_place` into the census (through house_waves.write_census());
+write_in_place() no longer writes or pops flags in the hand layer. house_waves.census_move() moves every room's flag field by field
+(`--census-move` ran once: 250 room lines; a person's position, size, local, note stay on the hand line). place_by_hand.write_layer() refuses
+rule_fields() (RULE_FIELDS: rooms' `house_in_place`). Facts: new row building.census_in_place; building.census_model, hand.model amended.
+Proof: the merged stack (every shipped layer but found.json, bake/room_rules/room_facts/overlay.layer) is identical before and after for all
+30,008 rooms and 923 spaces (and terrain, regions, areas): pictures cannot move. Rule test on made-up data: test_house_model_owner
+CensusMove.test_the_merged_lines_are_the_same_after_the_move. Guard on the real layer: test_fact_owners HandModels.test_no_hand_line_holds_a_rules_field.
+Next (slice 2): the 110 wave space lines and the join rows' `house_join`/`add`. First make every reader of the hand layer's `spaces` alone read
+the census under it (bake/land/house_solve.py lines(), bake/inputs/space_records.py, bake/side_pieces/side_houses.py, bake/cave_shell/rooms.py,
+bake/planes/building_fronts.py, bake/planes/entrance_fronts.py, bake/layout_py/found_review.py, tools/place_culture.py, tools/space_ids.py,
+tools/space_numbers.py, tools/world_caves_spec.py, tools/entrance_census.py, tools/readings_instances.py, found_tool.gd's spaces_path), then
+move field by field (house_spaces.wave_line()/write_apart()/join rows write the census; the houses.json spec stops carrying wave lines into
+place_by_hand apply), and add those fields to RULE_FIELDS. Mind lists (`add`, `house_join`) replace, not join, in the merge.
