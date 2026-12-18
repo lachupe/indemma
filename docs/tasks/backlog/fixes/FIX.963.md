@@ -29,16 +29,27 @@ python3 tools/variant_census.py (before and after, same world); a contract test 
 
 Measured 2026-12-06 on the release bake: see `docs/tasks/backlog/fixes/FIX.964.md` for the unused models. Candidates for fence: rustic_fence_* (8 pieces, only the prop kind fence_run draws them), rustic_fence_broken, rustic_fence_picket_gate, dungeon_iron_fence_spiked_*, m1121l_*, next_post_rail_fence_run, EmaceArt EA03_Fence_* (released, no piece). The prop kind `fence_run` already follows ADR 0133 (any lists, culture and state tags); the sides do not. Do not widen MODEL_OF with more duplicates: that is a weighted default again.
 
+## Re-check 2026-12-17 (old bugs batch 22): still real, not started
+
+On origin/main c2edf61d5d, the game still chooses the variant: src/runtime/world/side_draw.gd `variant_from()` hashes the edge or the position over `MODEL_OF`, and fence is still 75% split rail and 25% wattle. side_pieces.bin has no variant column, and the mesh lists are still spread over several files.
+
+Order of work (ADR 0331):
+1. One table of the mesh families (a data file) that the bake, side_draw.gd and the censuses read, plus a contract test against the old lists.
+2. A variant column in side_pieces.bin, written by the bake and read by the game; the game's hash goes.
+3. The fence rule (course kind, culture, desolation state, a hand line wins).
+
+Fewer dead models to choose from after FIX.964 step one: `python3 tools/variant_census.py` lists them by kit.
+
 ## Handoff / resume
 
-Updated: 2026-12-06
+Updated: 2026-12-17
 Commit: fix/variants-1206
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
 Implemented: measurement only (tools/variant_census.py)
 Validation: python3 tools/variant_census.py; tests.test_variant_census
-Next action: design with the user: carrier of the variant (new mesh names per family as FEAT.318 did, or a variant column in side_pieces.bin), then fence as the first family
-Blockers / unverified: the user's nod on the design (needs a bake; workers do not bake)
+Next action: step 1: one mesh family table with a contract test; then the column; then the fence rule
+Blockers / unverified: needs a coordinator bake for the column
 
 ## Decision 2026-12-11: the carrier is a variant column in the bake (ADR 0331)
 

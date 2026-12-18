@@ -1,0 +1,48 @@
+---
+id: "FIX.1244"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+---
+
+# FIX.1244 — Curtains hang in thin air inside the room, not on its wall (5616 The Hidden Passage)
+## Goal and scope
+
+Request: the user, 2026-12-17 evening, in play on the user's install: 5616 The Hidden Passage: "The curtains stand way too much out in the room. They should be hanging on the wall. Right now they hang in the thin air" (request a9f18ae6f6a125cce9866e965a6e3684, picture <keep>/finds/request-pictures/a9f18ae6f6a125cce9866e965a6e3684.webp: curtains standing free in the middle of the room, away from the wall).
+Outcome: Curtains (a curtain door or a wall hanging) hang on the wall or in the doorway they close, flush with the wall's face, never in the room's air. Root class: the curtain's seat is not taken from its wall's face (the side line of the drawn wall); find the writer and take it from there.
+Depends on: FIX.1199 (a hidden door's cover cut from its face's wall: at 5617 the curtain is the door); MAPEDIT.1429.
+Constraints: ADR 0212; ADR 0402 (a facade is a finish of the wall that owns its stretch).
+
+Fact and owner: to look up (`tools/facts.py who curtain`) when work starts.
+
+## Acceptance
+
+- 5616: the curtains hang on the wall.
+- A rule test: a curtain's back lies on its wall's face within a small tolerance.
+
+## Validation
+
+The rule test; picture of 5616 after the bake.
+
+## Decisions and evidence
+
+- Filed 2026-12-17 by the intake of the user's evening requests (<storage>/ticket-analysis-1216/intake-1217b.md). Duplicate check: task_index titles of the 247 open fixes and a body search of the rooms; the related tickets are under Depends on.
+
+## Covers
+
+| Request | Room | Words (verbatim) | Picture | What the picture shows |
+|---|---|---|---|---|
+| a9f18ae6f6a125cce9866e965a6e3684 (2026-12-17 21:05, the user's install) | 5616 The Hidden Passage | "The curtains stand way too much out in the room. They should be hanging on the wall. Right now they hang in the thin air" | <keep>/finds/request-pictures/a9f18ae6f6a125cce9866e965a6e3684.webp | curtains standing free in the middle of the room, away from the wall |
+
+## Handoff / resume
+
+Updated: 2026-12-17 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: find the writer of the fact named above and confirm the cause on today's bake.
+Blockers / unverified: the pictures only; nothing measured yet.
