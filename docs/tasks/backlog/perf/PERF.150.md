@@ -57,3 +57,9 @@ Loading step only moves it. The cost the player waits for is the boot itself: ab
 New outcome: the program start (boot) under 5 s on the laptop: make the HUD's windows when first opened instead of all
 at start, and name what before.other holds (PERF.149) first. The original acceptance (frame 0 under 100 ms by moving its
 work into Loading) is dropped.
+
+2026-12-18 boot marks (laptop, off-screen, Mobile, warm shader cache but 3.1 GB in swap, other sessions busy; temporary
+printerr marks, not committed): MapExplorer._init at 13,511 ms after the engine's start, _ready start 13,513, the
+monitor's run start 16,465, _ready end 17,486; frame 0 then 4,830 ms. So most of the boot is before the main scene
+exists: the engine's start and every script loaded with what it preloads. Next: a `--verbose` run to list what loads
+before the scene, then make the heavy preloads load lazily or in Loading.
