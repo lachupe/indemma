@@ -1,15 +1,15 @@
 ---
 id: "FIX.1070"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "1d1876007290 2026-12-18"
+stage: "shots"
 branch: "fix/1070-frame-land-floor-1217"
-stage_note: "needs bake: next bake window"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T23:55:21Z"}
+stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1070 — Frame land under a house model: InstanceSurround cuts a modelled room's rect by layout membership while the window hides its Ground (the body outside), so the frame's land shows a hole

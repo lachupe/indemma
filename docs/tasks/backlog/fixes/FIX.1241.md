@@ -1,7 +1,7 @@
 ---
 id: "FIX.1241"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_never_a_lone_arch.py and tests/test_props_bake.py"
 deep_check: "after the bake: LONE_MOST 0 and a picture of 5621 Dark Hallway with no free arch"
 implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
-stage: "gate"
+landed: "5c999d3f6f05 2026-12-18"
+stage: "live"
 branch: "fix/1241-no-single-arch-1217"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T22:58:00Z"}
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1241 — Never a single archway: a lone archway frame stands free in a room, on no wall (5621 Dark Hallway; the user's hard rule)
