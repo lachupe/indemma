@@ -5,6 +5,7 @@ a wall. The pilot's hand list (`tone`) wins. Tones are multiplied over the place
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -259,13 +260,13 @@ def wear_of_text(name, desc):
     return ""
 
 
-# FEAT.453 step 7 (the user, 2026-12-01, on 107037: "They claim to be tunnels, but the point is - they are WOOD TRUNK tunnels."): a hollow
-# whose words make it of a tree is no rock. Inside a trunk (Mirkwood's "Inside a Dark Trunk": "The interior of this tree is partly hollow
-# and partly solid black wood") its walls and floor are bare wood; a tunnel woven of web among boughs and trunks (the webbed ways of the
-# canopy round it: "Massive, silken cobwebs intertwined with the skeletal canopies of several trees form this platform") has walls of web
-# and a floor of boughs (bark). A cave of rock with webs in it stays rock (its words name the rock): the webs are its dressing (B2).
-TREE_INSIDE = re.compile(r"\b(?:inside|interior of|within|hollow(?:ed)?(?: out)?(?: of)?|heart of)\b[^.;]{0,40}?\b(?:trunk|tree|oak|bole|stump)\b"
-                         r"|\bhollow (?:trunk|tree|oak|bole|stump)\b|\bwooden walls\b|\bwalls? of (?:\w+ ){0,2}wood\b")
+TRUNK = r"\b(?:tree|treetrunk|tree-trunk|trunk|oak|willow|bole|stump)\b(?![-\s](?:trunks|cluster|harp|door))"
+TRUNK_GAP = r"(?:[\s,]+(?!(?:with|made|and|which|at|from|among|to|on|by|near|under|mass|of|forest|woods|is|are)\b)[\w'-]+){0,5}?[\s,]+"
+TRUNK_INSIDE = re.compile(r"(?<!from )\b(?:inside(?: of)?|interior of|within|hollow(?:ed)?(?: out)? of|belly of|(?:room|space|chamber) of (?:a|an|the|this) hollowed(?: out)?)" + TRUNK_GAP + TRUNK +
+                          r"|" + TRUNK + r"[^.;]{0,20}?\b(?:is|was) (?:\w+ )?hollow (?:from )?(?:the )?(?:inside|within)\b"
+                          r"|\bhollow (?:\w+ )?" + TRUNK + r" (?:is|was) [^.;]{0,30}\bhere\b")
+TREE_INSIDE = re.compile(TRUNK_INSIDE.pattern + r"|\b(?:inside|interior of|within|hollow(?:ed)?(?: out)?(?: of)?|heart of)\b[^.;]{0,40}?"
+                         r"\b(?:trunk|tree|oak|bole|stump)\b|\bhollow (?:trunk|tree|oak|bole|stump)\b|\bwooden walls\b|\bwalls? of (?:\w+ ){0,2}wood\b")
 WEB = re.compile(r"\b(?:web\w*|cobweb\w*|silk\w*|spider-silk|strands?|filaments?|cocoons?)\b")
 BOUGH = re.compile(r"\b(?:trunks?|trees?|tree-?tops?|boughs?|branch\w*|twigs?|canopy|canopies|limbs?|oaks?|vines?|leaves|leafy)\b")
 STONE_WORDS = re.compile(r"\b(?:rocks?|rocky|stones?|stony|granite|boulders?|caverns?|caves?(?!-like)|grottos?|bedrock|crag\w*|cliffs?|earth\w*|soil|underground|"
@@ -306,6 +307,109 @@ def trees_of_frame(words):
         text = tree_words(name, desc)
         if not out[k][0] and not STONE_WORDS.search(text) and (WEB.search(text) or BOUGH.search(text) or TREE_INSIDE.search(text)):
             out[k] = common
+    return out
+
+
+TRUNK_BUILT = re.compile(r"\b(?:planks?|erected|built|cabin|house|treehouse|home|dwelling|windows?)\b")
+TRUNK_AWAY = re.compile(r"\b(?:opens? up|leads?|seems to lead|glimpses|beside|around|outside (?:of|the)|in front of)\b")
+TRUNK_ON = re.compile(r"\b(?:flets?|talans?|platforms?|perched|tree-?tops?|(?:up|high(?: up)?) in(?: the| a)? (?:\w+ )?(?:tree|oak))\b")
+TRUNK_LYING = re.compile(r"\b(?:fallen|fell|horizontal|toppled|uprooted|felled|(?:lying|lies) (?:on its side|on the ground))\b")
+FALL = re.compile(r"\b(?:fallen|fell|toppled)\b(?: \w+){0,2}? (?:to(?:wards?)? (?:the )?)?(north|south|east|west)(?:wards?)?\b")
+PLAN = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
+VERTICAL = ("up", "down")
+
+
+def trunk_of_text(name, desc):
+    """What a room's words say of a tree trunk round it: (hollow, lying, root) where hollow is whether it is inside a trunk (TRUNK_INSIDE)
+    and nothing is built in it (TRUNK_BUILT) nor is it on or up in a tree (TRUNK_ON), lying whether a sentence naming the trunk says it
+    fell or lies (TRUNK_LYING), root the plan direction (PLAN) of its root end from the words "fallen westwards", else None."""
+    text = tree_words(name, desc)
+    sentences = [s for s in re.split(r"[.!?]+", text) if s.strip()]
+    inside = [s for s in sentences if TRUNK_INSIDE.search(s) and not TRUNK_AWAY.search(s)]
+    if not inside or any(TRUNK_BUILT.search(s) for s in inside) or TRUNK_ON.search(text):
+        return False, False, None
+    named = [s for s in sentences if re.search(TRUNK, s)]
+    return True, any(TRUNK_LYING.search(s) for s in named), _fall(name, desc)
+
+
+def _fall(name, desc):
+    named = [s for s in re.split(r"[.!?]+", tree_words(name, desc)) if re.search(TRUNK, s)]
+    fall = next((f.group(1) for s in named for f in [FALL.search(s)] if f), None)
+    return tuple(-v for v in PLAN[fall]) if fall else None
+
+
+@dataclass(frozen=True)
+class Trunk:
+    lying: bool
+    axis: tuple | None
+    root: tuple | None
+    members: tuple
+
+
+def _line(v):
+    n = float(np.hypot(*v))
+    if n < 1e-9:
+        return None
+    x, y = float(v[0]) / n, float(v[1]) / n
+    return (x, y) if x > 1e-9 or abs(x) <= 1e-9 and y > 0 else (-x, -y)
+
+
+def _axis(members, exits, places):
+    pts = np.array([places[k] for k in members], float)
+    if len(members) > 1 and np.ptp(pts, axis=0).max() > 1e-9:
+        _, _, vt = np.linalg.svd(pts - pts.mean(axis=0))
+        return _line(vt[0])
+    dirs = {d for k in members for d, tos in exits[k].items() if d in PLAN and tos}
+    for a, b in (("north", "south"), ("east", "west")):
+        if a in dirs and b in dirs:
+            return _line(PLAN[a])
+    return _line(PLAN[sorted(dirs)[0]]) if len(dirs) == 1 else None
+
+
+def trunks_of(rooms):
+    """{room: Trunk} of the rooms inside a tree trunk, from {room: (name, desc, {exit direction: [rooms]}, plan place (x, y north))}: the
+    one reading of a trunk hollow (fact room.trunk). Hollows joined by exits are one trunk. It lies where a member's words say it fell
+    (trunk_of_text()) or where two or more are joined by level exits only, and then runs along its axis (a unit plan line): through the
+    places of a chain, else the line of a lone room's level exits, else its fall's; its root is the end its own words or a room beside it
+    name ("A huge oak has fallen westwards": the root to the east). A standing trunk's
+    members joined up and down are one shaft (axis None); a lying trunk whose exits, places and words name no line has none either."""
+    read = {k: trunk_of_text(name, desc) for k, (name, desc, _, _) in rooms.items()}
+    hollow = {k for k, (h, _, _) in read.items() if h}
+    exits = {k: rooms[k][2] for k in hollow}
+    places = {k: rooms[k][3] for k in hollow}
+    links = {k: {} for k in hollow}
+    for k in hollow:
+        for d, tos in exits[k].items():
+            for t in tos:
+                if t in hollow and t != k:
+                    links[k][t] = links[k].get(t, set()) | {d}
+                    links[t][k] = links[t].get(k, set()) | {d}
+    out, seen = {}, set()
+    for start in sorted(hollow):
+        if start in seen:
+            continue
+        group, todo = [], [start]
+        seen.add(start)
+        while todo:
+            k = todo.pop()
+            group.append(k)
+            for t in links[k]:
+                if t not in seen:
+                    seen.add(t)
+                    todo.append(t)
+        members = tuple(sorted(group))
+        upright = any(d in VERTICAL for k in members for ds in links[k].values() for d in ds)
+        lying = any(read[k][1] for k in members) or len(members) > 1 and not upright
+        beside = {t for k in members for tos in exits[k].values() for t in tos if t not in hollow and t in rooms}
+        root = next((read[k][2] for k in members if read[k][2]), None) or next((r for t in sorted(beside) for r in [_fall(*rooms[t][:2])] if r), None)
+        axis = None
+        if lying:
+            axis = _axis(members, exits, places) or (_line(root) if root else None)
+            if root and axis:
+                side = 1.0 if root[0] * axis[0] + root[1] * axis[1] >= 0 else -1.0
+                root = (side * axis[0], side * axis[1])
+        trunk = Trunk(lying, axis, root if lying else None, members)
+        out.update({k: trunk for k in members})
     return out
 
 
