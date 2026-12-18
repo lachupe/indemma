@@ -190,15 +190,17 @@ def overhangs(rooms: list[Room]) -> list[tuple[Room, str, Fraction, Fraction, Fr
     return out
 
 
-def _jetties(b: "Builder", rooms: list[Room]) -> None:
+def _shut(b: "Builder", side: str, storey: int) -> list[tuple[float, float]]:
     thick = float(b.m.bracket[1])
-    doors = [(o.side, o.room, float(o.at), float(o.span)) for o in b.fixture.openings if o.kind == "door"]
-    by_key = {r.key: r for r in rooms}
+    by_key = {r.key: r for r in b.fixture.rooms}
+    return [(float(o.at - o.span / 2) - thick, float(o.at + o.span / 2) + thick) for o in b.fixture.openings
+            if o.kind == "door" and o.side == side and by_key[o.room].storey <= storey]
+
+
+def _jetties(b: "Builder", rooms: list[Room]) -> None:
     for r, side, wall, depth, a, c in overhangs(rooms):
-        shut = [(at - span / 2 - thick, at + span / 2 + thick) for s, k, at, span in doors
-                if s == side and by_key[k].storey == r.storey - 1]
         _jetty(b, r.key, side, float(wall), float(depth), float(a), float(c),
-               (r.storey - 1) * float(P.LEVEL) + float(P.STOREY), r.storey - 1, shut)
+               (r.storey - 1) * float(P.LEVEL) + float(P.STOREY), r.storey - 1, _shut(b, side, r.storey - 1))
 
 
 def _jetty(b: "Builder", room: str, side: str, line: float, o: float, a: float, c: float, top: float, storey: int,
@@ -1710,6 +1712,11 @@ def _fits(lines: list[Line], family: str) -> dict[str, Fit]:
     return out
 
 
+def wall_wrong(fixture: Fixture) -> list[str]:
+    lines, wrong, _ = lone_or_rooms(fixture)
+    return [d.code for d in wrong] + [d.code for f in _fits(lines, fixture.family).values() for d in f.diagnostics]
+
+
 def plan_faults(doc: dict) -> list[dict]:
     from tools.house_lab import checks
     wrong = []
@@ -1811,6 +1818,46 @@ def roof_look(fixture: Fixture) -> tuple[RoofLook, list[Diagnostic]]:
     return RoofLook(form, covering, pitch, eave, high or -1, span), wrong
 
 
+def roof_layout(fixture: Fixture, b: Builder | None = None) -> RoofBuilder | None:
+    rooms = list(jettied(fixture))
+    if not fixture.roof or fixture.roof == BATTLEMENTS or not rooms:
+        return None
+    roofing, _ = roof_look(fixture)
+    return RoofBuilder(b or Builder(fixture, 0, {}, True), rooms, ridge_axis(fixture), fixture.roof_span, fixture.chimney,
+                       roofing.form, roofing.high, roofing.pitch, roofing.eave, roofing.covering)
+
+
+def reach_out(fixture: Fixture, b: Builder) -> dict[str, float]:
+    from tools.house_lab import checks
+    lines, wrong, _ = lone_or_rooms(fixture)
+    fits = _fits(lines, fixture.family)
+    if not wrong and not any(f.diagnostics for f in fits.values()):
+        _porch(b, {line.name: line for line in lines}, fits)
+        _detail(b, {line.name: line for line in lines})
+    out = checks.reach_of(b.placements, fixture.size)
+    rooms, proud = jettied(fixture), float(P.proud_of(fixture.family))
+    w, d = (float(v) for v in fixture.size)
+    walls = {"west": -min(float(r.x0) for r in rooms), "east": max(float(r.x1) for r in rooms) - w,
+             "north": -min(float(r.z0) for r in rooms), "south": max(float(r.z1) for r in rooms) - d} if rooms else {}
+    return {side: max(v, walls[side] + proud) if side in walls else v for side, v in out.items()}
+
+
+def roof_fit(fixture: Fixture) -> list[str]:
+    wrong = [d.code for d in roof_look(fixture)[1] + roof_ends_wrong(fixture) + ridge_wrong(fixture) + jetty_wrong(fixture)
+             + gable_jetty_wrong(fixture)]
+    if wrong:
+        return wrong
+    b = Builder(fixture, 0, {}, True)
+    roof = roof_layout(fixture, b)
+    if roof is not None:
+        roof.build()
+        wrong += [d.code for d in roof.wrong]
+    if wrong or not any(w != "none" for w in fixture.jetty):
+        return wrong
+    past = reach_out(fixture, b)
+    return ["past_reach" for side, allow in fixture.reach if past[side] > float(allow) + TOUCH][:1]
+
+
 def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = None, detail: bool = True,
           door_state: str = "closed") -> dict:
     if fixture.family not in P.MEASURES or fixture.family not in P.FAMILY_PARTS:
@@ -1888,13 +1935,12 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         else:
             _floor_strip(b)
         if fixture.roof and fixture.roof != BATTLEMENTS and rooms:
-            roof = RoofBuilder(b, [r for r in rooms], ridge_axis(fixture), fixture.roof_span, fixture.chimney, roofing.form,
-                               roofing.high, roofing.pitch, roofing.eave, roofing.covering)
+            roof = roof_layout(fixture, b)
             roof.build()
             diagnostics.extend(d.row() for d in roof.wrong)
             for st in roof.steps:
                 _jetty(b, st["key"], st["side"], st["line"], st["depth"], st["span"][0], st["span"][1], st["top"],
-                       st["storey"], [])
+                       st["storey"], _shut(b, st["side"], st["storey"]))
         _porch(b, by_name, fits)
         _detail(b, by_name)
     b.markers.append({"key": "pivot", "kind": "pivot", "at": b.world(float(fixture.pivot[0]), 0.0, float(fixture.pivot[1]))})

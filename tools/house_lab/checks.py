@@ -36,9 +36,13 @@ def extents(placement: dict) -> tuple[float, float, float, float, float, float]:
 
 
 def reach_past(doc: dict) -> dict[str, float]:
-    w, d = doc["jetty"]["plot"]
+    return reach_of(doc["placements"], doc["jetty"]["plot"])
+
+
+def reach_of(placements: list[dict], plot) -> dict[str, float]:
+    w, d = (float(v) for v in plot)
     out = {"north": 0.0, "south": 0.0, "west": 0.0, "east": 0.0}
-    for p in doc["placements"]:
+    for p in placements:
         e = extents(dict(p, origin=p["local"]["origin"], yaw=p["local"]["yaw"]))
         if not reaching(p["role"], e[4]):
             continue

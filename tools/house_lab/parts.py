@@ -298,6 +298,12 @@ def surround_for(kind: str, span: Fraction, family: str = DEFAULT_FAMILY) -> Par
     return None
 
 
+def proud_of(family: str) -> Fraction:
+    kit = KITS[family]
+    names = [n for parts in kit.apertures.values() for n in parts] + list(kit.extras)
+    return max([PARTS[n].projection[0] for n in names if n in PARTS], default=q(0))
+
+
 def least_plot(family: str) -> Fraction:
     door = PARTS[KITS[family].apertures["door"][0]]
     return 2 * MEASURES[family].corner + door.length

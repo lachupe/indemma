@@ -725,7 +725,7 @@ class Climbs(unittest.TestCase):
         self.assertTrue(any("risers" in f for f in checks.climb_faults(doc)))
 
     def test_a_climb_through_a_wall_is_refused(self):
-        astray = replace(self.fixtures["h2"], jetty=(), climbs=(C.Climb("stair", "h2", "h2-up", (P.q(2), P.q(12)), 90),))
+        astray = replace(self.fixtures["h2"], jetty=(), gable_jetty="", climbs=(C.Climb("stair", "h2", "h2-up", (P.q(2), P.q(12)), 90),))
         self.assertTrue(any("outside h2" in f for f in checks.climb_faults(plan.build(astray, 0))))
 
     def test_a_missing_floor_piece_leaves_a_hole_to_walk_into(self):
@@ -1586,9 +1586,17 @@ class HallShapes(unittest.TestCase):
         ribs = {round((b[0][2] + b[1][2]) / 2, 3) for _, b in self._boxes(doc, "vault_rib") if b[1][0] - b[0][0] > b[1][2] - b[0][2]}
         self.assertTrue(set(round(v, 3) for v in doc["colonnades"][0]["rows"]) <= ribs)
 
+    @staticmethod
+    def _drops_both(doc):
+        dropped = doc["colonnades"][0]["dropped"]
+        return (any(d["kind"] == "station" for d in dropped)
+                and any("row-" in p["piece"] for d in dropped if d["kind"] == "end" for p in d["pieces"]))
+
     def test_a_hypostyle_drop_tries_every_row_and_names_only_what_its_pieces_meet(self):
         base = self.fixtures["hypostyle-hall"]
-        fixture = replace(base, openings=base.openings + (town._w("hy-01", "west", 24, "door", source="way:a west door"),))
+        doors = (replace(base, openings=base.openings + (town._w("hy-01", "west", at, "door", source="way:a west door"),))
+                 for at in range(4, 64, 2))
+        fixture = next(f for f in doors if not plan.build(f, 0)["diagnostics"] and self._drops_both(plan.build(f, 0)))
         self.assertEqual(checks.run_all(fixture), {})
         doc = plan.build(fixture, 0)
         row = doc["colonnades"][0]
@@ -1872,7 +1880,7 @@ class JettiedGables(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.town = town.build_town()
-        cls.gabled = replace(next(h for h in cls.town.houses if h.key == "h16").fixture, gable_jetty="small")
+        cls.gabled = replace(next(h.fixture for h in cls.town.houses if h.fixture and h.fixture.gable_jetty), gable_jetty="small")
         cls.doc = plan.build(cls.gabled, 0)
 
     def codes(self, fixture):
@@ -1954,7 +1962,7 @@ class JettiedGables(unittest.TestCase):
         self.assertLessEqual(drawn, set(P.JETTY_WORDS[1:]) | {""})
         self.assertTrue(drawn - {""})
         self.assertEqual(vary.vary(plain, vary.Variation()).gable_jetty, "")
-        flat = replace(plain, jetty=("none",))
+        flat = replace(plain, jetty=("none",) * len(plain.jetty))
         self.assertEqual({vary.vary(flat, vary.Variation(seed=seed, amount=1.0)).gable_jetty for seed in range(4)}, {""})
 
 
@@ -2560,6 +2568,75 @@ class RidgeWords(unittest.TestCase):
     def test_a_house_without_a_street_keeps_its_roof(self):
         f = town.fixtures()["khuzur"]
         self.assertEqual(plan.ridge_axis(replace(f, ridge="across")), f.roof)
+
+
+class VaryOffers(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.fixtures = town.fixtures()
+        cls.plains = [h.plain for h in town.build_town().houses if h.plain is not None and vary.roofed(h.plain)]
+
+    def test_a_word_is_offered_exactly_when_the_roof_rules_let_it_build(self):
+        for f in self.plains:
+            if not f.roof_ends and f.roof_form in ("gable", "low"):
+                for word in P.ROOF_ENDS[1:]:
+                    fits = not plan.roof_fit(replace(f, roof_ends=word))
+                    self.assertEqual(word in vary.end_offers(f), fits, (f.key, word))
+                    if fits:
+                        self.assertEqual(plan.build(replace(f, roof_ends=word), 0)["diagnostics"], [], (f.key, word))
+
+    def test_every_draw_is_one_of_the_offers_and_builds_at_once(self):
+        for f in self.plains:
+            for seed in range(3):
+                drawn = vary.vary(f, vary.Variation(seed=seed, amount=1.0))
+                if not f.roof_ends and drawn.roof_ends:
+                    self.assertIn(drawn.roof_ends, vary.end_offers(replace(drawn, roof_ends="")), (f.key, seed))
+                self.assertEqual(plan.build(drawn, 0)["diagnostics"], [], (f.key, seed))
+
+    def test_without_the_roof_rules_the_build_guard_refuses_the_draw(self):
+        house = self.fixtures["h15"]
+        self.assertEqual(vary.end_offers(house), [])
+        real = plan.roof_fit
+        with unittest.mock.patch.object(plan, "roof_fit", lambda f: [c for c in real(f) if c != "roof_ends_no_end"]):
+            refused = []
+            for seed in range(8):
+                vary.vary.cache_clear()
+                try:
+                    vary.vary(house, vary.Variation(seed=seed, amount=1.0))
+                except ValueError as e:
+                    refused.append(str(e))
+        vary.vary.cache_clear()
+        self.assertTrue(any("roof_ends_no_end" in e for e in refused), refused)
+
+    def test_without_the_reach_rule_a_jetty_past_the_allowance_reaches_the_guard(self):
+        mages = town.fixtures()["mages"]
+        tight = replace(mages, jetty=(), reach=tuple((side, P.q("0.25")) for side, _ in mages.reach))
+        self.assertEqual(vary.jetty_offers(tight, ()), ["none"])
+        real = plan.roof_fit
+        with unittest.mock.patch.object(plan, "roof_fit", lambda f: [c for c in real(f) if c != "past_reach"]):
+            vary.vary.cache_clear()
+            with self.assertRaisesRegex(ValueError, "past_reach"):
+                for seed in range(8):
+                    vary.vary(tight, vary.Variation(seed=seed, amount=1.0))
+        vary.vary.cache_clear()
+
+    def test_without_the_wall_rules_a_column_shift_reaches_the_guard(self):
+        with unittest.mock.patch.object(plan, "wall_wrong", lambda f: []):
+            vary.vary.cache_clear()
+            with self.assertRaisesRegex(ValueError, "does not build"):
+                for f in self.plains:
+                    for seed in range(4):
+                        vary.vary(f, vary.Variation(seed=seed, amount=1.0))
+        vary.vary.cache_clear()
+
+    def test_a_gable_step_leaves_its_joists_off_the_doors_below(self):
+        for f in self.plains:
+            for seed in range(3):
+                drawn = vary.vary(f, vary.Variation(seed=seed, amount=1.0))
+                if not drawn.gable_jetty:
+                    continue
+                doc = plan.build(drawn, 0)
+                self.assertEqual(checks.jetty_faults(doc), [], (f.key, seed))
 
 
 class StreetAllowance(unittest.TestCase):

@@ -520,3 +520,25 @@ User, verbatim (2026-12-17): "But the buildings have to stand wall to the wall, 
 - Facts rows: `lab.house_gable_jetty` and `lab.house_roof_ends` updated.
 - Left: the ridge sag (up to 1° on old houses). A sag dips mid-ridge, so each roof side is the upper envelope of two planes, which is not one convex column under a lower envelope. It needs per-half field hulls, each under only its own plane, plus a split, tilted ridge, ridge_faults and the seat and form checks taught the two halves, and an "old" word on the fixture to gate it.
 - Not seen by eye: no capture taken. The scratch z-buffer drawings in storage tmp are bree-roofs4-row-front/side, h1, h4, h5 (plus h5-under) and h9 (plus h9-side-back). The h4 mono high wall is a blank plaster face with no framing or openings, left for a fixture or wall pass.
+
+### Slice 20 — the Bree body, part 2e: offers, not retries (2026-12-18, branch feat/lab-bree-roofs-1218; tools only; WIP)
+
+- Done (item 1 of 2): `vary` no longer keeps a draw only if it builds. Each word is drawn once from the offers that fit, and `plan.build` diagnostics remain as one guard (ValueError). The offer filter is `plan.roof_fit`, which runs the word checks, a scratch `roof_layout` build and `reach_out` (an upper bound on `checks.reach_past`, through the new `checks.reach_of` and `parts.proud_of`). Wall fit is `plan.wall_wrong`.
+- Loops replaced (8):
+  - `_ends`, `_form` (mono), `_gable`, `_jetty` and `_ridge` became `end_offers`, `mono_offers`, `gable_offers`, `jetty_offers` and `ridge_offers`.
+  - The look eave, `_shifts` and `_chimney` became `eave_room`, `shift_room` and `chimney_room`.
+  - The ridge is drawn before the form. A stated gable jetty forces a jettied storey.
+  - Named shifts and chimney moves are checked directly and refused when wrong.
+- Cause found on the way: gable-step joists ignored the doors below (shut=[]), so a drawn step over a door reached over its clear approach (h2, jetty_faults). `plan._shut(b, side, storey)` now gives storey jetties and gable steps one rule.
+- Tests: VaryOffers in `tests/test_lab_town.py` checks:
+  - offers equal what builds;
+  - each draw is an offer;
+  - mutations: no roof rules, no reach rule, no wall rules, `_shut` removed.
+  JettiedGables, Climbs, flat and hypostyle now choose fixtures by rule, not by today's draws. Facts rows updated: `lab.house_jetty`, `lab.house_gable_jetty`, `lab.house_ridge` and `lab.house_roof_ends`.
+- Open (item 2): ridge sag of up to 1° on old houses, not started. The design is:
+  - an `old` word on the fixture, drawn by vary on its own stream and fixed by the words;
+  - each roof side split at mid-ridge into two field halves, each a hull under only its own plane;
+  - a split, tilted ridge;
+  - `ridge_faults` and the seat and form checks taught the halves;
+  - `far.py` reading the same half fields, so the far model follows from one source.
+- Not seen by eye: no capture taken. Scratch elevations in storage tmp: bree-roofs5-lane-row, narrow-row, h2-front and h2-side. There is no old-house close-up yet because sag is not built.
