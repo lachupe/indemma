@@ -91,9 +91,9 @@ static func wall_tint(materials: Variant, culture: String) -> Color:
 	return tint
 
 const STONE_FLOORS: Array[String] = ["flagstones", "cobbles", "tiles", "marble"]
-const STREET_WORDS: Array[String] = ["earth", "sand", "cobbles", "broken"]
-const STREET_COLOURS: Dictionary = {"earth": "7d705b", "sand": "9c957e"}
-const STREET_ROADS: Dictionary = {"earth": "dirt", "sand": "gravel"}
+const STREET_WORDS: Array[String] = ["earth", "sand", "gravel", "cobbles", "broken"]
+const STREET_COLOURS: Dictionary = {"earth": "7d705b", "sand": "9c957e", "gravel": "8e8a80"}
+const STREET_ROADS: Dictionary = {"earth": "dirt", "sand": "gravel", "gravel": "gravel"}
 
 static func street_floor(terrain: String, area: Variant, room: Variant, culture: String) -> String:
 	if terrain != "CITY":

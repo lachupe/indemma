@@ -15,7 +15,7 @@ and condition (ROAD_CONDITIONS), by the first rule that says one:
   0. "street": a city street laid in stone takes its floor's look before every rule (the recorded street, MaterialRule.street_floor() shipped by the found refresh, flags
      `flagstones`, cobbles `setts`, broken paving `broken`), so the land's way and the room's floor are one stone (roads-3, the user
      2026-11-18: "two types of paved road, one layered above the other").
-  3. "street": a city street of earth or sand (its recorded street) as that.
+  3. "street": a city street of earth, sand or gravel (its recorded street) as that.
   3b. "floor": a country way whose own materials reading STATES a stone floor (readings_materials.json `floor` with `how.floor`
      "stated": "The ground in front of the entrance is covered with huge tiles", 11446 the Outer Castlegate) is that stone (FLOOR_STONE),
      its builders' look over it, a ruined or worn state its condition; before rule 4, so a room the words pave never borrows a
@@ -47,7 +47,7 @@ FOUND = found_layer.PATH
 ROAD_TERRAINS = ("FIELD", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "FOREST", "SHALLOW", "CITY")
 TERRAIN_DEFAULT = {"ROAD": "dirt", "FIELD": "dirt", "FOREST": "dirt", "BRUSH": "dirt", "SHALLOW": "mud", "HILLS": "gravel",
                    "MOUNTAINS": "stony", "CITY": "cobbles"}
-STREET_SURFACES = {"flags": "flagstones", "cobbles": "setts", "broken": "broken", "earth": "dirt", "sand": "sand",
+STREET_SURFACES = {"flags": "flagstones", "cobbles": "setts", "broken": "broken", "earth": "dirt", "sand": "sand", "gravel": "gravel",
                    "elven": "white_stone", "dwarven": "dwarven_tiles"}
 STREET_PEOPLE = ("elven", "dwarven")
 STREET_STONE = ("flags", "cobbles", "broken") + STREET_PEOPLE

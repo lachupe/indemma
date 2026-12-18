@@ -1063,8 +1063,8 @@
 				},
 				{
 					"path": "assets/animations/kaykit/kaykit_weapon_clips.res",
-					"bytes": 361559,
-					"sha256": "b3f82974c7eedc3008ec8cc8fffd3f9e4317d43e419ed88596d6f0d33b5cef8c"
+					"bytes": 697046,
+					"sha256": "61ede22e16030dd32a54e842a6c71044a5879f4b63d6a5d66225f681bcf542a5"
 				}
 			],
 			"notes": [
@@ -1146,8 +1146,8 @@
 				},
 				{
 					"path": "assets/animations/kaykit/character-animations-1.1/kaykit_bow_clips.res",
-					"bytes": 91819,
-					"sha256": "229a45bd80fad7235857e0732288fee84503f863edee63d1660ebdee7370f129"
+					"bytes": 174493,
+					"sha256": "e066730b337d7d952bb624a7d61fe7ccc6152b9ccab9131d76ecc6e8399e6695"
 				}
 			],
 			"notes": [
@@ -13011,14 +13011,14 @@
 				},
 				{
 					"path": "assets/town/meshy-mannish/Overgrown_Watchtower.glb",
-					"bytes": 1141224,
-					"sha256": "5decfe75d365b8e0012272beee4c1fc5eebf0106e7b4618381671794c8b444d6",
+					"bytes": 1291116,
+					"sha256": "a7cab54082f625baf47ba335d0be593be817b4590a3793afc6bc8ca9acc8f6be",
 					"source": "Meshy_AI_Overgrown_Watchtower_1009104024_texture.glb"
 				},
 				{
 					"path": "assets/town/meshy-mannish/Overgrown_Watchtower_Image_0.jpg",
-					"bytes": 291297,
-					"sha256": "384b5e8a9556eebf5ed89123911a590bbc79c46dfc24e53406ad81c9b065e03a"
+					"bytes": 441191,
+					"sha256": "e00d6b6ed3ab9846f3b0df39b233b7470654630482d3de0a7d6cc8a47b1d4c5a"
 				},
 				{
 					"path": "assets/town/meshy-mannish/Overgrown_Watchtower_Image_2.jpg",
@@ -13075,14 +13075,14 @@
 				},
 				{
 					"path": "assets/town/meshy-mannish/Moss_Cottage.glb",
-					"bytes": 1181100,
-					"sha256": "6f5c028b0baaea1809ad7fbd93268680a541c23fc201ab404c16d6f15ae38add",
+					"bytes": 1333976,
+					"sha256": "96be2bc7a155ceb71a23ee1a5ff89ffe47a4159bd71e70b2059b48d1dddc4f69",
 					"source": "Meshy_AI_Enchanted_Moss_Cottag_1010100335_texture.glb"
 				},
 				{
 					"path": "assets/town/meshy-mannish/Moss_Cottage_Image_0.jpg",
-					"bytes": 280302,
-					"sha256": "7de689745c0225682be01cfeeb73122941291cfc49121f35d8f47ffd027f586a"
+					"bytes": 433178,
+					"sha256": "b5fe32cb393341b846264497335e71e0918f70e32e4586080265c25008c7a13c"
 				},
 				{
 					"path": "assets/town/meshy-mannish/Moss_Cottage_Image_3.jpg",
@@ -13123,14 +13123,14 @@
 				},
 				{
 					"path": "assets/props/meshy-entrances/Stone_Archway.glb",
-					"bytes": 879184,
-					"sha256": "846bceee47b84d824cd33ebd7b3e9ed19f01cee45650c75c6b52ff4c323bba67",
+					"bytes": 982472,
+					"sha256": "ad65969f656dd0ffe1d34a32c7b043052ce0191a4e5810a4c4b4477c9b98629b",
 					"source": "Meshy_AI_Stone_Archway_1009201826_texture.glb"
 				},
 				{
 					"path": "assets/props/meshy-entrances/Stone_Archway_Image_0.jpg",
-					"bytes": 192757,
-					"sha256": "8bc643e90c8b571f9198fbffb284770d6f9495fecd6a4fafd2b6e9bce22581ba"
+					"bytes": 296045,
+					"sha256": "3f9a825e092be7d5c33f50a8d3440b8cd9abaa6bee40ce3eef9e54bee2f652c1"
 				},
 				{
 					"path": "assets/props/meshy-entrances/Stone_Archway_Image_2.jpg",
@@ -17427,8 +17427,8 @@
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-entrances/Stone_Archway.glb",
-					"bytes": 718112,
-					"sha256": "176bc2dfbbbbde1ec6a674b5439018b40602ef881c8cd18539ffc0c3f3ebc106"
+					"bytes": 719892,
+					"sha256": "417c1f966559ac9b80d6fcbb761cf1d3ec8d5c83019b47306dbfa796e48d55fd"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-entrances/Stone_Archway_Image_0.jpg",
@@ -22597,8 +22597,8 @@
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/town/meshy-mannish/Moss_Cottage.glb",
-					"bytes": 936108,
-					"sha256": "5a82f9092d62be2c23ef294765e06477279e000200b6c78beb0a4053d876f344"
+					"bytes": 938084,
+					"sha256": "940c5d5ccae2c71eaacd79d795a09ab046778f7096a82818c68fccc842a4df4b"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/town/meshy-mannish/Moss_Cottage_Image_0.jpg",
@@ -22607,8 +22607,8 @@
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/town/meshy-mannish/Overgrown_Watchtower.glb",
-					"bytes": 887308,
-					"sha256": "29358987b4855c4d2e5c4b139277208bb8d49039ef1071bb4af1ab389aa777ba"
+					"bytes": 887404,
+					"sha256": "35db109a118e327bb6bd7a50cfb90a638d70827e1b3f9dc7a040f00de65cb3c7"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/town/meshy-mannish/Overgrown_Watchtower_Image_0.jpg",
@@ -24079,13 +24079,13 @@
 				},
 				{
 					"path": "assets/town/meshy-mannish/Stonewatch_Tower.glb",
-					"bytes": 530072,
-					"sha256": "7c9937eaed793baec50859c9e80a5c6ea7cf9578bfb8b34effae0fed8a966bbb"
+					"bytes": 634804,
+					"sha256": "c303b28016da2b2631f8b5c4c52ef3cc12fb656b75edbb477de59e307236b65a"
 				},
 				{
 					"path": "assets/town/meshy-mannish/Stonewatch_Tower_Image_0.jpg",
-					"bytes": 155543,
-					"sha256": "fd619fc62bc510cda365698e1b710a55c6dc7bd04a76834150a72a07f523b29a"
+					"bytes": 260276,
+					"sha256": "cd1002268051916d4a457080b8a9cb7c129b85a47a83e9bfac477b54a9594511"
 				},
 				{
 					"path": "assets/town/meshy-mannish/Tudor_Cottage.glb",
@@ -24211,13 +24211,13 @@
 				},
 				{
 					"path": "assets/props/meshy-singles-d/Single_Wall_Crenellated_Mossy.glb",
-					"bytes": 520276,
-					"sha256": "4a48c0114525ad20564f95401625f758ba9efb667668d4d6db99e7527637ce29"
+					"bytes": 637100,
+					"sha256": "7be4975d3445c84b0cce98b9aa7e53173d182bee501f3688225cc953392d1465"
 				},
 				{
 					"path": "assets/props/meshy-singles-d/Single_Wall_Crenellated_Mossy_Image_0.jpg",
-					"bytes": 157702,
-					"sha256": "4e20f2742daff760db23a44c52dc338bf06f3fc3b9d0a60b887ac4f8dbe15c27"
+					"bytes": 274526,
+					"sha256": "aba7e2084cb308b9f6f365f9159a99e850546217a90d252babff987b076f736a"
 				}
 			]
 		},
@@ -24323,13 +24323,13 @@
 			"files": [
 				{
 					"path": "assets/mountain/cave_stones_albedo_height.png",
-					"bytes": 21442938,
-					"sha256": "3a4589e0004cad403952ce57d4fe14d64a261cf02ae425d71acdd416143e8211"
+					"bytes": 29906675,
+					"sha256": "6f644a79f205e1b494417d639829cb1a03bc2653799e72b95806045a097b3645"
 				},
 				{
 					"path": "assets/mountain/cave_stones_normals.png",
-					"bytes": 17978233,
-					"sha256": "30df231fe8214c457f9895bd3f33129cc781a32e3b4e571fa5c853baf6076b27"
+					"bytes": 23036437,
+					"sha256": "f965bf5fdab52a9f036f3270d7634cca2afb1009818ab8eee8be6aa1dd944a8c"
 				}
 			]
 		},
@@ -24398,13 +24398,13 @@
 			"files": [
 				{
 					"path": "assets/ground/ground_albedo_height.webp",
-					"bytes": 12747224,
-					"sha256": "12eee23e4c60f0fcfabbeaa834686365bf482d995b8812470c66b2ca087aca7f"
+					"bytes": 24778240,
+					"sha256": "d2dd9095638a777195b4d7348a82e265bdfd34a996cf4f8ed0efe6226448f12c"
 				},
 				{
 					"path": "assets/ground/ground_normals.webp",
-					"bytes": 6841444,
-					"sha256": "3472faec83ebdfde2030c1b78ab0728430841a11c89395564b5be25aeab0672f"
+					"bytes": 13203176,
+					"sha256": "fd22a654f08665ea3c7068a2bdb96eba1c1c30b216038cdb8503ec0f94b07c08"
 				}
 			],
 			"notes": [
@@ -26466,8 +26466,8 @@
 				},
 				{
 					"path": "assets/wallkits/numenorean/wall-weathered.glb",
-					"bytes": 2441972,
-					"sha256": "00af46634885b268ab49bed323ee15280390dfc7e2abae3dc90c1ef20295bad4"
+					"bytes": 2441940,
+					"sha256": "d19ca78133aed58f3c7c6a1c39bf18f665ecf546e36036cd409ace0748519aea"
 				},
 				{
 					"path": "assets/wallkits/numenorean/wall-weathered_Image_0.jpg",
@@ -26595,8 +26595,8 @@
 				},
 				{
 					"path": "assets/wallkits/elven_house_ruined/wall-ruined.glb",
-					"bytes": 2772744,
-					"sha256": "95b4d3ad88f62755622fa15cf362a407b89cedfc966a1a560ee087b0d211757d"
+					"bytes": 2772872,
+					"sha256": "80b8ee21a18fce309677bc1f25fd82f3929cc2f2a82997ec5cf106f4522cf466"
 				},
 				{
 					"path": "assets/wallkits/elven_house_ruined/wall-ruined_Image_0.jpg",
@@ -26605,8 +26605,8 @@
 				},
 				{
 					"path": "assets/wallkits/elven_house_ruined/wall-window-empty.glb",
-					"bytes": 2819668,
-					"sha256": "649cfa97454549e5ce780168af9c4c0a2860ee4b62ff92e13fe33e5f4be63cc5"
+					"bytes": 2819636,
+					"sha256": "4d9543485e388e5b3276e8be4cc51bf60bad85484358e850017e6edcc5191465"
 				},
 				{
 					"path": "assets/wallkits/elven_house_ruined/wall-window-empty_Image_0.jpg",
@@ -26625,8 +26625,8 @@
 				},
 				{
 					"path": "assets/wallkits/elven_ruined/gate.glb",
-					"bytes": 2339712,
-					"sha256": "4a24cc20f7b45f67b2ac34d4cef683cd011d32c5716f5c057e7c5c71a8677364"
+					"bytes": 2339716,
+					"sha256": "6d7201e03a320a984457babb7b99d2f7c61a48b713269ade929cb8baa3f26f05"
 				},
 				{
 					"path": "assets/wallkits/elven_ruined/gate_Image_0.jpg",
@@ -26645,8 +26645,8 @@
 				},
 				{
 					"path": "assets/wallkits/elven_ruined/wall-b.glb",
-					"bytes": 2776708,
-					"sha256": "d43b4a9bf847e8ac50238387a6c7dfe9f6dabf387138fe5e41f0e8b31f324760"
+					"bytes": 2776672,
+					"sha256": "aa5edd44ecafaaa549ce2f490c2d9531e4398124f8a8b8a272c2b50d84b14a25"
 				},
 				{
 					"path": "assets/wallkits/elven_ruined/wall-b_Image_0.jpg",
@@ -26655,8 +26655,8 @@
 				},
 				{
 					"path": "assets/wallkits/elven_ruined/wall-half-ruined.glb",
-					"bytes": 2612912,
-					"sha256": "a780ede5fb135ffebbaa37e2786aa5cfacf012d88a19071fb593966b5a0782b2"
+					"bytes": 2613296,
+					"sha256": "e0ecf88b8b0f365008e9fdd390b0df4dbcc37e355830359345532577b6afa3bc"
 				},
 				{
 					"path": "assets/wallkits/elven_ruined/wall-half-ruined_Image_0.jpg",
@@ -26665,8 +26665,8 @@
 				},
 				{
 					"path": "assets/wallkits/elven_ruined/wall.glb",
-					"bytes": 2963096,
-					"sha256": "8b1635e91cea77de6e1926b5c0eaa8e2072cd954856da87c1201b9c23bf5e27a"
+					"bytes": 2963064,
+					"sha256": "39537520423842181b36725eac9e327fb744a2b204e304bf222a76387a86f315"
 				},
 				{
 					"path": "assets/wallkits/elven_ruined/wall_Image_0.jpg",
@@ -27127,13 +27127,13 @@
 			"files": [
 				{
 					"path": "assets/ground/ground_albedo_height.webp",
-					"bytes": 24075270,
-					"sha256": "519dd78bbcc6b5ee8ebceb3e8e60a76135fc10989dc81be4cbab450b7025ddfe"
+					"bytes": 24778240,
+					"sha256": "d2dd9095638a777195b4d7348a82e265bdfd34a996cf4f8ed0efe6226448f12c"
 				},
 				{
 					"path": "assets/ground/ground_normals.webp",
-					"bytes": 12876836,
-					"sha256": "6774c55024fabf9c1e3d1d698bcf6967258d40aed671d6355466bfffe295246b"
+					"bytes": 13203176,
+					"sha256": "fd22a654f08665ea3c7068a2bdb96eba1c1c30b216038cdb8503ec0f94b07c08"
 				}
 			],
 			"notes": [
@@ -27325,8 +27325,8 @@
 				},
 				{
 					"path": "assets/props/meshy-desolation-models/Ruin_Wall_Mannish_Run.glb",
-					"bytes": 3721728,
-					"sha256": "f826762e2b6d5f008e56ac2ae007cea0bc2b4acc9d849d3749b32e9d87623d39"
+					"bytes": 3721724,
+					"sha256": "7bb98aa02d39b637fe3036f0ade8ef13aa98a64ad3fe52a86c3169e5777c639f"
 				},
 				{
 					"path": "assets/props/meshy-desolation-models/Ruin_Wall_Mannish_Run_Image_0.jpg",
@@ -27335,8 +27335,8 @@
 				},
 				{
 					"path": "assets/props/meshy-desolation-models/Ruin_Wall_Numenorean_Run.glb",
-					"bytes": 3498644,
-					"sha256": "40baae684beff1fa22f6249605c2c693ad486a0f4e2cb79c3e09ccfc9a98eab8"
+					"bytes": 3498640,
+					"sha256": "878fbf1b2ffdd08a08721b16eeb062e4985ea3763c9eb4e54fc381d1a6a9398b"
 				},
 				{
 					"path": "assets/props/meshy-desolation-models/Ruin_Wall_Numenorean_Run_Image_0.jpg",
@@ -29421,12 +29421,12 @@
 				{
 					"path": "assets/props/meshy-icons/Goblin_Town_Wolfs_Gate.glb",
 					"bytes": 836388,
-					"sha256": "e823f421e9e9b5cd3cb56cabea1439cdf8cc802145207950adce678dd104b329"
+					"sha256": "ba2adae44a441df0b9257db7b46dae1110d73b3c86585cb68040211483c40ea6"
 				},
 				{
 					"path": "assets/props/meshy-icons/Goblin_Town_Wolfs_Gate_Image_0.jpg",
-					"bytes": 413566,
-					"sha256": "33887a52605e7dfa8179bf6bf41f16860cc408e29cdeb5a8a1cc5d9e296d68fb"
+					"bytes": 408538,
+					"sha256": "96b4b0e39dc1e3a55a27cb983529093116888a21f5ad75252c36b5a206388a19"
 				},
 				{
 					"path": "assets/props/meshy-icons/Ancient_Black_Altar.glb",

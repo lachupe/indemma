@@ -1543,7 +1543,7 @@ class File(unittest.TestCase):
 
 
 class ClientDrawsEveryMesh(unittest.TestCase):
-    """Every mesh name the file can carry has a drawing in the client (SideDraw.KIND_OF: a stand-in or the box; MODEL_OF on top): a name it does
+    """Every mesh name the file can carry has a drawing in the client (SideDraw.KIND_OF: a stand-in or the box; its family's models, data/props/side_families.json, on top): a name it does
     not know got a MultiMesh with no mesh, and every side tree of bake 8 vanished that way (the kit's trees, side_draw.gd)."""
     def test_every_mesh_name_is_drawn(self):
         import os

@@ -245,7 +245,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0167 — Bree sits at the foot of a gentle Bree-hill with a steep back, ringed by its dike and hedge](0167-bree-on-its-hill-gentle-town-side-steep-back-dike-and-hedge.md) · accepted · cities, icons, land, instances
 - [0023 — Prefer an Instance; a Miniature only where two or three rooms must fit one cell](0023-prefer-instance-over-miniature.md) · accepted · instances, miniatures, layout
 - [0036 — A city's walls, gates and entrances are drawn by the city itself](0036-city-draws-its-own-walls.md) · accepted · cities, sides, special-places
-- [0038 — An archway is drawn wherever it is named; a freestanding one gets a wall added](0038-archway-whenever-named.md) · accepted · doors, openings, entrances
+- [0038 — An archway is drawn wherever it is named; a freestanding one gets a wall added](0038-archway-whenever-named.md) · accepted, revised in part by 0427 · doors, openings, entrances
 - [0039 — A secret door stays concealed-looking; secret and hidden are one thing](0039-secret-doors-stay-concealed.md) · accepted, revised in part by 0145, 0297 · doors, secrets, discovery
 - [0042 — The bake decides how a door looks; the game decides only its state](0042-bake-decides-door-look.md) · accepted · doors, bake, architecture
 - [0043 — A cave mouth is a cliff, hill or under-rock opening facing its exit; the stone-ring funnel is an exception](0043-cave-mouth-faces-its-exit.md) · accepted · caves, entrances, land
@@ -253,6 +253,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0046 — Instance entrances are first-class: research each one and let the bake embed it in the world](0046-instances-are-first-class.md) · accepted · instances, entrances, bake
 - [0059 — Hidden culverts and burrows may be crawl-size](0059-crawl-size-culverts.md) · accepted · entrances, instances
 - [0401 — A cave mouth with free land beyond gets a proper entrance; on flat land the small rock grows](0401-a-cave-mouth-with-free-land-beyond-gets-a-proper-entrance-on-flat-land.md) · accepted · caves, entrances, land
+- [0414 — The coast stands back from every dry room; decks, bridges and rooms of water keep their water](0414-the-coast-stands-back-from-every-dry-room-decks-bridges-and-rooms-of-w.md) · accepted · land, water, bake
 - [0402 — A facade is a finish of the wall that owns its stretch, never a separate layer](0402-a-facade-is-a-finish-of-the-wall-that-owns-its-stretch-never-a-separat.md) · accepted · walls, houses, town, kits
 - [0079 — Building doors are modelled shut and cut into real leaves; leaves swing outward](0079-building-doors-shut-leaves-outward.md) · accepted · doors, models, houses
 - [0081 — A death-trap fall is a drop into a cavern; no death trap gets a red plate, city texture or road](0081-deathtrap-hard-override.md) · accepted · deathtraps, rooms, land
@@ -288,13 +289,16 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0246 — The character sheet shows the stats as MUME prints them; the rest in one fold-out](0246-the-character-sheet-shows-the-stats-as-mume-prints-them-the-rest-in-on.md) · accepted · ui, hud, sheet
 - [0247 — A way down in the land is seen through a real hole cut in the land; no painted opening](0247-a-way-down-in-the-land-is-seen-through-a-real-hole-cut-in-the-land-no.md) · accepted · ways, land, caves
 - [0249 — A cave way under a bridge is a dark opening in the abutment](0249-a-cave-way-under-a-bridge-is-a-dark-opening-in-the-abutment.md) · accepted · caves, entrances, water, bridges
-- [0287 — A default front stair stands the footing margin inside its room's block](0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) · accepted · bake, ways
+- [0287 — A default front stair stands the footing margin inside its room's block](0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) · accepted, revised in part by 0424 · bake, ways
 - [0303 — A room's look says its door before a fallback kit does](0303-a-room-s-look-says-its-door-before-a-fallback-kit-does.md) · accepted · doors, bake, edges
 - [0406 — A squeezed space with ways up or down, or over storeys, is an instance; an instance is never split](0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md) · accepted · instances, miniatures, layout
 - [0408 — A ladder named in the words is always drawn as a ladder](0408-a-ladder-named-in-the-words-is-always-drawn-as-a-ladder.md) · accepted · ways, ladders, layout, bake
+- [0424 — A front stair at a face: the room's flat ground reaches its foot](0424-a-front-stair-at-a-face-the-room-s-flat-ground-reaches-its-foot.md) · accepted · bake, ways
+- [0427 — Never a single archway anywhere](0427-never-a-single-archway-anywhere.md) · accepted · doors, openings, entrances
 
 ## Models, houses and kits
 
+- [0416 — A rule's output lives in the census layer, flags and places too](0416-a-rule-s-output-lives-in-the-census-layer-flags-and-places-too.md) · accepted · houses, hand, overlays
 - [0395 — Prop kinds with a spacing choose their slot before a room's other loose props](0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md) · accepted · props, lamps, bake
 - [0332 — A hand-chosen bridge model is never swapped out by a fix or a verifier](0332-a-hand-chosen-bridge-model-is-never-swapped-out-by-a-fix-or-a-verifier.md) · accepted · models, bridges, verify, hand
 - [0384 — City houses share roofed models and reusable architectural pieces](0384-city-house-kit.md) · accepted · cities, houses, kits, roofs
@@ -317,7 +321,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0104 — One complex keeps one wall dressing; a room switches only on strong evidence](0104-one-wall-dressing-per-complex.md) · accepted · kits, walls, culture, blue-mountains
 - [0111 — An existing model that only fits after rescaling counts as new; a retexture fit needs a yes](0111-a-model-needing-rescale-counts-as-new.md) · accepted · models, meshy, spending
 - [0112 — Tripo makes beasts, super mobs and every animal that must move; ordinary bipeds stay off it](0112-tripo-for-beasts-super-mobs-and-moving-animals.md) · accepted · models, tripo, spending, figures
-- [0126 — Hobbit looks need the Shire region, never a word like "hole"; elven places get no mannish huts](0126-hobbit-looks-need-the-shire.md) · accepted · houses, culture
+- [0422 — Hobbit-built rooms outside the Shire by their own name](0422-hobbit-built-rooms-outside-the-shire-by-their-own-name.md) · accepted · houses, culture
+- [0126 — Hobbit looks need the Shire region, never a word like "hole"; elven places get no mannish huts](0126-hobbit-looks-need-the-shire.md) · accepted, revised in part by 0422 · houses, culture
 - [0128 — No small cottage pieces in cities; more houses means models sized for our rooms](0128-no-small-cottages-in-cities.md) · accepted · cities, houses, models
 - [0133 — Model variety is stable per place: chosen by fit, room words and a hash of the room, never at random](0133-model-variety-stable-per-place.md) · accepted · models, props, placement
 - [0134 — An open-world building is a model on a level socket, never kit walls on the land](0134-open-world-houses-are-models-on-sockets.md) · accepted · houses, walls, models
@@ -330,7 +335,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0223 — No message from outside can break the engine, the game or the renderer](0223-no-message-from-outside-can-break-the-engine-the-game-or-the-renderer.md) · accepted · network, client, protocol, tests
 - [0229 — In a place that states its walls, a hall keeps the kit and a passage or mine is cut rock](0229-in-a-place-that-states-its-walls-a-hall-keeps-the-kit-and-a-passage-or.md) · accepted · kits, walls, caves
 - [0231 — One owner decides which people built a room (place.people)](0231-one-owner-decides-which-people-built-a-room-place-people.md) · accepted · houses, culture, bake, models, facts
-- [0232 — A rule's model lives in the census layer, under the hand](0232-a-rule-s-model-lives-in-the-census-layer-under-the-hand.md) · accepted · houses, models, hand, overlays
+- [0232 — A rule's model lives in the census layer, under the hand](0232-a-rule-s-model-lives-in-the-census-layer-under-the-hand.md) · accepted, revised in part by 0416 · houses, models, hand, overlays
 - [0254 — A model made for a mob is bound to it exactly; nothing unused ships](0254-a-model-made-for-a-mob-is-bound-to-it-exactly-nothing-unused-ships.md) · accepted · models, assets, release, store
 - [0318 — Any prop may stand anywhere: a piece with a gem block is no gem-only piece](0318-any-prop-may-stand-anywhere.md) · accepted · props, gems
 - [0386 — Prove city houses in blocks before the Bree art and regional rollout](0386-prove-city-houses-in-blocks-before-the-bree-art-and-regional-rollout.md) · accepted · cities, houses, kits, process
@@ -426,7 +431,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274, 0341
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362, 0395, 0396, 0403, 0408
+- **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362, 0395, 0396, 0403, 0408, 0414, 0424
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249, 0332
 - **bugs**: 0019
@@ -440,7 +445,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **client**: 0223, 0272, 0302, 0304, 0305, 0309, 0333, 0338, 0359
 - **combat**: 0264, 0268, 0275, 0364
 - **communication**: 0030
-- **culture**: 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231
+- **culture**: 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231, 0422
 - **data**: 0047, 0055, 0060, 0120, 0175
 - **deathtraps**: 0081, 0142
 - **dial**: 0068, 0069, 0315, 0339
@@ -450,13 +455,13 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **distribution**: 0199
 - **docs**: 0057, 0094, 0096, 0141
 - **documentation**: 0367
-- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327, 0380, 0396
+- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327, 0380, 0396, 0427
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
 - **edges**: 0257, 0295, 0303
 - **effects**: 0264, 0268, 0275
 - **elven**: 0174
-- **entrances**: 0038, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158, 0249, 0401
+- **entrances**: 0038, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158, 0249, 0401, 0427
 - **exits**: 0014, 0044, 0045, 0052, 0053, 0097, 0098
 - **facts**: 0231
 - **figures**: 0090, 0112, 0113
@@ -468,10 +473,10 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ground**: 0067
 - **growth**: 0211
 - **guide**: 0301
-- **hand**: 0210, 0232, 0332
+- **hand**: 0210, 0232, 0332, 0416
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260, 0377
 - **hills**: 0053, 0061
-- **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259, 0382, 0384, 0386, 0402
+- **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259, 0382, 0384, 0386, 0402, 0416, 0422
 - **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0246, 0276, 0301, 0341, 0342, 0344, 0347, 0381, 0393, 0394
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0347, 0359, 0363, 0364
@@ -480,7 +485,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **kits**: 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229, 0384, 0386, 0402, 0403
 - **ladders**: 0408
 - **lamps**: 0395
-- **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0281, 0286, 0288, 0322, 0401
+- **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0281, 0286, 0288, 0322, 0401, 0414
 - **land-cover**: 0065, 0067, 0068, 0072, 0076, 0211, 0315, 0339
 - **landing**: 0027, 0051, 0057, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306, 0323, 0378, 0398, 0409
 - **launcher**: 0209, 0221, 0278, 0296, 0298
@@ -500,8 +505,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **naming**: 0192
 - **native**: 0178, 0182, 0188, 0189, 0278, 0361
 - **network**: 0223
-- **openings**: 0038
-- **overlays**: 0010, 0020, 0130, 0232, 0255
+- **openings**: 0038, 0427
+- **overlays**: 0010, 0020, 0130, 0232, 0255, 0416
 - **palette**: 0301, 0342
 - **pandora**: 0005, 0008, 0020, 0118, 0119
 - **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0271, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369, 0372, 0387, 0404, 0410, 0413
@@ -560,5 +565,5 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294, 0332, 0370
 - **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234, 0382, 0402, 0403
-- **water**: 0033, 0050, 0099, 0108, 0171, 0249
-- **ways**: 0185, 0228, 0247, 0287, 0327, 0330, 0408
+- **water**: 0033, 0050, 0099, 0108, 0171, 0249, 0414
+- **ways**: 0185, 0228, 0247, 0287, 0327, 0330, 0408, 0424

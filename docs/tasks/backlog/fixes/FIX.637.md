@@ -36,3 +36,21 @@ Implemented: nothing yet
 Validation: none
 Next action: reproduce with the captures above
 Blockers / unverified: none
+
+## State 2026-12-17 (old-bugs batch 10): needs a picture of today's main and one question
+
+Read on main c52e8a20d8 (sky code unchanged since 2026-12-01). The client's twilight is MUME's own dawn and dusk hours:
+WorldClock.daylight() rises 0 to 1 over the dawn hour (dawn_hour to +1) and falls over the dusk hour (dusk_hour to +1);
+warmth() peaks at their middles and fades within 1.25 hours; SkyModel.outdoor() lerps night to day light, sky and horizon by them
+and warms the horizon (WARM_HORIZON). With no MMapper clock the hours are DAWN_DEFAULT 6 and DUSK_DEFAULT 18, so the captures'
+hour 5.2 lies before MUME's dawn (daylight 0, warmth 0) and 19.2 after MUME's "dark" (daylight 0, warmth about 0.4: a warm horizon,
+night land). The showcase's own "sunrise at 6" pictures (keep/showcase/images/moods/01-03) are clearly lighter and warmer than its
+night picture (04), so a step exists at MUME's dawn; 5.2 and 19.2 were not that step.
+
+Wanted: today's main at 2434 and 3373 at hours 0.0, 6.5, 12.0 and 18.5 (the middle of the default dawn and dusk hours), same play
+view, plus one low view toward the east at 6.5 and the west at 18.5 with the horizon in frame: is the land between night and noon and
+the sun's horizon lit?
+
+Question for the user (only if they want light before MUME's sunrise): should the sky lighten in MUME's last night hour before "rise"
+and its first after "dark" (a blue hour outside MUME's dawn and dusk)? Recommended: no, keep the light on MUME's own sun events
+(the hour MUME calls night stays night); then this ticket closes on the pictures above.

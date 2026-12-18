@@ -519,7 +519,9 @@ class Doors:
         named = str(held.get("named", ""))
         portal = edge["portal"] if edge is not None else {}
         reading = next((row for row in self.door_words(rid, direction, far) if str(row.get("kind", "")) in door_look.KIND_FAMILIES), {})
-        return {"door": held, "entry": door_entry(step, rid, side), "side_kind": kind, "kit": kit_face.of(step, rid, side), "wall_look": wall,
+        kit = kit_face.of(step, rid, side)
+        built = kit or (kit_face.of(step, far, SIDES.index(OPPOSITE[direction])) if far in step.catalogue.rooms else {})
+        return {"door": held, "entry": door_entry(step, rid, side), "side_kind": kind, "kit": kit, "built_kit": built, "wall_look": wall,
                 "palisade": boundary.palisade_gate(step, rid, side),
                 "hedge_gate": kind == "hedge" and bool(boundary.side_style(step, rid, side, beside, kind, step.land).get("gate", False)),
                 "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),

@@ -2,9 +2,10 @@ class_name HillDoor
 extends RefCounted
 
 static func earthen(path: String) -> bool:
-	for entry: Variant in NatureKit.imported_pieces().values():
-		if entry is Dictionary and str((entry as Dictionary).get("path", "")) == path:
-			return bool((entry as Dictionary).get("earthen", false))
+	var paths: Dictionary = ImportedPieces.column("path")
+	for piece: String in paths:
+		if str(paths[piece]) == path:
+			return bool(ImportedPieces.value(piece, "earthen", false))
 	return false
 
 const BANK: String = "next_hill_bank_grassy_body"

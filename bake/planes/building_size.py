@@ -14,7 +14,6 @@ row (storeys_over_door(): how tall the model stands over its door). The folk's n
 Owner of facts.json building.size; building_fronts.fit_models() and entrance_fronts.fit_fronts() / extra_fronts() call it."""
 from __future__ import annotations
 
-import json
 import os
 
 import numpy as np
@@ -22,13 +21,13 @@ import numpy as np
 from bake.inputs import folk
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.paths import ROOT
-from bake.shared import code_ran, glb
+from bake.shared import glb, keyed_table
 
 NEAR_SHARE = 0.8
 TALLEST = NEAR_SHARE * CELL
 PLOT = (CELL, CELL)
 STOREY_RATIOS = (3.3, 5.5)
-PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")
+PIECES = keyed_table.path_of(keyed_table.PIECES)
 
 
 def storeys_over_door(height, door_height):
@@ -60,23 +59,15 @@ def plot_of(front, plates):
     return along, CELL
 
 
-@code_ran.memo()
 def _records(path=PIECES):
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle).get("pieces") or {}
-
-
-@code_ran.memo()
-def _by_path(path=PIECES):
-    return {str(r.get("path")): name for name, r in _records(path).items() if r.get("path")}
+    return keyed_table.load(path)
 
 
 def facts_of(piece="", model_path="", recs=None):
     """{made: (w, h, d), door: its door's height at made size or None, storeys, folk} of a catalogue row, named by `piece` or by its file
     `model_path`; {} where none is catalogued (the caller keeps its own fit). Pure but for reading the catalogue."""
     recs = _records() if recs is None else recs
-    name = piece or (_by_path().get(str(model_path), "") if recs is None or recs is _records() else
-                     next((n for n, r in recs.items() if r.get("path") == model_path), ""))
+    name = piece or {str(path): n for n, path in keyed_table.column(recs, "path").items() if path}.get(str(model_path), "")
     rec = recs.get(name) or {}
     if not all(float(rec.get(k) or 0.0) > 0.0 for k in ("width", "depth", "height")):
         return {}

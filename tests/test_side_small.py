@@ -527,8 +527,7 @@ class Shipped(unittest.TestCase):
         import gzip
         import json
         import os
-        import struct
-        from tests.test_side_rows import RECORD
+        from bake.side_pieces import side_pieces_file
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         folder = os.environ.get("MUME_WORLD_FINE") or os.path.join(root, "data", "world")
         path, table = os.path.join(folder, "side_pieces.bin"), os.path.join(folder, "edges.json.gz")
@@ -537,19 +536,10 @@ class Shipped(unittest.TestCase):
         with gzip.open(table, "rt", encoding="utf-8") as handle:
             doc = json.load(handle)
         over = sm.table_over(doc)
-        with open(path, "rb") as handle:
-            raw = handle.read()
-        if raw[:1] == b"Z":
-            from compression import zstd
-            raw = zstd.decompress(raw[1:])
-        elif raw[:1] == b"D":
-            import zlib
-            raw = zlib.decompress(raw[1:])
-        size = struct.unpack_from("<I", raw, 4)[0]
-        header, body = json.loads(raw[8:8 + size]), raw[8 + size:]
-        drawn = {header["edges"][struct.unpack_from("<I", body, at * RECORD + 17)[0]] for at in range(header.get("count", len(body) // RECORD))}
-        drawn -= set(header.get("inside_only") or ())      # a building model's kit walls, seen from inside only (MAPEDIT.971; a bin baked before has none)
-        drawn -= set(header.get("model_unreached") or ())      # sides the drawn model does not reach, laid from their words (decision 9, batch D4b; a bin baked before has none)
+        header, rec = side_pieces_file.read(path)
+        drawn = {header["edges"][e] for e in set(rec["edge"].tolist())}
+        drawn -= set(header.get("inside_only") or ())
+        drawn -= set(header.get("model_unreached") or ())
         walled = sorted(k for k in drawn if (rooms := [h.split(":")[0] for h in k.split("|") if h]) and all(r in over for r in rooms))
         self.assertEqual(walled, [], "%d sides of rooms a way-in model stands over carry pieces: %s" % (len(walled), walled[:12]))
 

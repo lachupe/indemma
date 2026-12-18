@@ -93,8 +93,8 @@ static func dressed(facts: Dictionary) -> bool:
 	var kind: String = str(facts.get("side_kind", ""))
 	return kind == "stone" or (kind == "rock" and not str((facts.get("kit", {}) as Dictionary).get("kit", "")).is_empty())
 
-static func kit_walled(facts: Dictionary) -> bool:
-	return not (facts.get("kit", {}) as Dictionary).is_empty() and not str(facts.get("side_kind", "")) in ["hedge", "fence"]
+static func kit_walled(facts: Dictionary, face: String = "kit") -> bool:
+	return not (facts.get(face, {}) as Dictionary).is_empty() and not str(facts.get("side_kind", "")) in ["hedge", "fence"]
 
 static func family_in_wall(facts: Dictionary) -> String:
 	var made: String = made_of(facts)
@@ -454,9 +454,9 @@ static func found_of(facts: Dictionary, by: Dictionary) -> Dictionary:
 	var family: String = str(door.get("family", ""))
 	var cover: String = str(door.get("cover", ""))
 	var kind: String = str(facts.get("side_kind", ""))
-	var kit: Dictionary = facts.get("kit", {})
+	var kit: Dictionary = facts.get("built_kit", {})
 	var named_kit: bool = not str(kit.get("kit", "")).is_empty() and family.is_empty() and cover.is_empty()
-	if kit_walled(facts) and (str(kit.get("family", "")) == "worked" or named_kit):
+	if kit_walled(facts, "built_kit") and (str(kit.get("family", "")) == "worked" or named_kit):
 		by["found_leaf"] = "D4: a secret in a built wall shows its own leaf once found (FIX.512)"
 		return {}
 	if family == "growth" or cover == "curtain" or kind == "hedge":

@@ -37,6 +37,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
+from bake.inputs.spaces import off_storeys
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import grid
@@ -597,18 +598,12 @@ def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None)
     return out
 
 
-def off_storey(rows):
-    """{room: storey} of heights.json's `rows` the story keeps off storey 0 (bake/inputs/spaces.py off_land()): the world's rooms the land's pass lays
-    nothing of (FIX.411), laid by world_storeys()."""
-    return {str(rid): int(row["storey"]) for rid, row in rows.items() if int(row.get("storey") or 0) != 0}
-
-
 def world_storeys(world, storeys, edges, taken=frozenset()):
     """The kit walls of the world's rooms off storey 0 (FEAT.67 S4 B2: a cellar, a cave under the land, an attic or an upper floor): laid as a frame's
     storey is (lay_storey(): side_kits' walls back to back, corner posts, a way through with its doorway and entrance row), each storey and deck on its
     rooms' own floors, their pieces in the world's frame at that storey (frame "", a tile row [tx, ty, first, count, 0, storey]; z off the storey's
     level, as a frame's). `world`: the land pass's world (each room where the game draws it, cb.drawn_at(), at its drawn floor; a room drawn smaller
-    than its cell at its `scale`, FEAT.210 step 2); `storeys` {room: storey} (off_storey()); `taken`: keys another drawer has (the land
+    than its cell at its `scale`, FEAT.210 step 2); `storeys` {room: storey} (spaces.off_storeys()); `taken`: keys another drawer has (the land
     pass's pieces and lists, a city's interface). Rooms up a tree are the land pass's canopy. Courses are not laid here (no room of the
     world's has a frame's course letter): a course side off storey 0 keeps its reason."""
     from bake.side_pieces import side_pieces as sp
@@ -760,7 +755,7 @@ def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, l
     `land` (the folder of the bake's world water, the folder frame_land.bin goes into): the frames' own land first (lay())."""
     city = set(result["interface"])
     taken = city | {k for k, ps in result["pieces"].items() if ps} | set(result.get("land") or ()) | set(result.get("held") or ())
-    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell) + world_storeys(world, off_storey(heights_rows), edges, taken)
+    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell) + world_storeys(world, off_storeys(heights_rows), edges, taken)
 
 
 def table_rooms(world, table, map_path, overlays_dir):
@@ -1126,7 +1121,7 @@ def tile_rows(order, tx, ty, frame, storey):
 
 def encode(result, framed=(), memo=None):
     from bake.side_pieces import side_pieces as sp
-    from bake.side_pieces import gap_rule, kit_batches
+    from bake.side_pieces import gap_rule, kit_batches, side_variants
     parts = [("", 0, result)] + [(f["frame"], int(f["storey"]), f["result"]) for f in framed]
     names = [""] + sorted({p[0] for p in parts[1:] if p[0] and any(p[2]["pieces"].values())})
     numbers = {name: i for i, name in enumerate(names)}
@@ -1172,6 +1167,7 @@ def encode(result, framed=(), memo=None):
         tint = c["tint"][order].astype(np.int64)
         rec["rgb"] = np.stack([(tint >> 16) & 255, (tint >> 8) & 255, tint & 255], axis=1)
         rec["edge"] = c["edge"][order]
+        rec["variant"] = side_variants.column(ps, [keys[e] for e in c["edge"]], c["closes"], result.get("places"))[order]
     tiles = tile_rows(order, tx, ty, c.get("frame"), c.get("storey"))
     edges = keys + interface + land + list(held)
     entrances = {k: v for _, _, r in parts for k, v in (r.get("entrances") or {}).items() if k in drawn}
@@ -1197,7 +1193,7 @@ def encode(result, framed=(), memo=None):
                        "open_world_kits": "model_inside",
                        "count": n,
                        "record": "mesh u8, role u8 (the index in roles, | 0x80 where the piece closes its side), x u16, y u16 (of TILE units from the tile's south-west), z i16/100 (off the storey's level in a frame), "
-                                 "yaw u16/65535 turns, w u16 (footprint diameter *100), h u16 (*100), rgb u8x3, edge u32 (index into edges); little endian, 21 bytes; "
+                                 "yaw u16/65535 turns, w u16 (footprint diameter *100), h u16 (*100), rgb u8x3, edge u32 (index into edges), variant u8 (index into the mesh family's models, data/props/side_families.json); little endian, 22 bytes; "
                                  "a tile row [tx, ty, first, count, frame (index into frames, 0 the world), storey]; "
                                  "after the records, when any kit piece is drawn: 'KTB1', u32 tile count, u32 cumulative block end per tile, and per tile its "
                                  "batches (u32 n, n u32 record indices within the tile, n x 12 f32 MultiMesh 3D rows): the only poses the game draws kit pieces with"}, separators=(",", ":")).encode("utf-8")

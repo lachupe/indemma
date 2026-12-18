@@ -69,7 +69,7 @@ from bake.inputs.spaces import VACATED_IN, drawn_floors, faces_vacated
 PLAN_SHIFT = CELL / 2.0
 OVER_WALL = "over_wall"
 FAILURES = ("T0", "T1", "T3", "T7", "T8", "T9", "T10", "T11")
-SCHEMA, TILE = 1, 64.0
+TILE = 64.0
 ENCLOSURE_BAND = 3.2
 FILL_H = 1.15
 WAY_HALF_LEN, FILL_ROUNDS = 4.0, 5
@@ -1638,7 +1638,7 @@ def stands_at_room(ps, rooms, e):
                                      for p in ps or ())
 
 
-from bake.side_pieces.side_pieces_file import RECORD  # noqa: E402
+from bake.side_pieces.side_pieces_file import RECORD, SCHEMA  # noqa: E402
 
 
 def encode(result, framed=()):
@@ -1886,7 +1886,7 @@ def cut_of(row, entrances, pieces, depth, gate_cuts=None):
     return None
 
 
-def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None, given=None):
+def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None, given=None, people=None):
     """The side stage over a world folder `out_dir` (sides.json, edges.json.gz, the final height_fine.bin): (result, framed, report). The ONE
     path: the bake's extras() and the command line (main(), every trial) both run it, so a trial measures what the bake lays (exits3's release
     bake, 2026-12-03: main() built its own world, no plates, way windows, miniatures or canyon dress, and 18 trials passed T10 that the bake
@@ -1895,7 +1895,8 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     `memo`: a bake.side_pieces.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed.
     `shell`: the cave shell's record (bake/cave_shell/shell_members.py record_of(), release step 6c's pieces) the frames' land lays the shell's frames by.
     `given`: {name: bytes} of the files `out_dir` holds none of, world.json, surface.json and the edge table (release step 7s:
-    world_io.given_of())."""
+    world_io.given_of()). `people`: {MMapper id: people} (place.people, bake/people/people_pieces.py), which the fence variants read
+    (bake/side_pieces/side_variants.py); none where the caller writes no side_pieces.bin."""
     from bake.shared import world_io
     folder = world_io.WorldFolder(out_dir, given=given)
     with open(os.path.join(out_dir, "heights.json"), encoding="utf-8") as handle:
@@ -1934,6 +1935,8 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))
     result["receipts"] = hand_lines(result, framed, overlays_dir, hand_receipts.new_book() if book is None else book)
+    from bake.side_pieces import side_variants
+    result["places"] = side_variants.places_of(world.get("desolation"), people, overlays_dir)
     if memo is not None:
         memo.finish()
     return result, framed, whole_report(result, framed, table)
@@ -1946,9 +1949,12 @@ def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=Non
     and release() make it under the piece store."""
     from bake.cave_shell import shell_members
     from bake.shared.store import store_path
+    from bake.people import people_pieces
     from bake.side_pieces import side_frames as sf
     into = into or out_dir
-    result, framed, text = stage(map_path, out_dir, overlays_dir, shell_members.read(ways_store or store_path()), frames_to=into, book=book, memo=memo, given=given)
+    store = ways_store or store_path()
+    result, framed, text = stage(map_path, out_dir, overlays_dir, shell_members.read(store), frames_to=into, book=book, memo=memo, given=given,
+                                 people=people_pieces.stored_ids(store))
     if failed(result) or sf.failures(framed):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d rule failures (%s), %d in frames; see the report above" % (failed(result), "/".join(FAILURES), len(sf.failures(framed))))
@@ -2073,7 +2079,10 @@ def main(argv=None):
     from bake.cave_shell import shell_members
     held = shell_members.record_of(memo.store.reader()) if memo is not None else None
     shell = held if held and held["frames"] else shell_members.shell_record(os.path.join(args.world, "edges.json.gz"), args.map)
-    result, framed, text = stage(args.map, args.world, args.overlays, shell, os.path.dirname(os.path.abspath(args.out)) if args.out else None, memo=memo)
+    from bake.people import people_pieces
+    people = people_pieces.ids_of(memo.store.reader()) if memo is not None else people_pieces.stored_ids()
+    result, framed, text = stage(args.map, args.world, args.overlays, shell, os.path.dirname(os.path.abspath(args.out)) if args.out else None, memo=memo,
+                                 people=people)
     print(text)
     if memo is not None:
         print(memo.report_line())

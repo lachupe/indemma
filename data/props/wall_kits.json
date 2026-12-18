@@ -172,12 +172,14 @@
 			"named_leaves": [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"], "leaf": "iron_gate"}]
 		},
 		"cut_rock": {
+			"stone": "hewn",
 			"dir": "hewn",
 			"base": "natural",
 			"leaf": "base",
 			"files": {"wall": "hewn/wall", "wall_half": "hewn/wall-half", "wall_detail": "hewn/wall"}
 		},
 		"dwarven_cut": {
+			"stone": "hewn",
 			"dir": "hewn",
 			"base": "natural",
 			"leaf": "base",

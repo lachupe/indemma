@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-16
+checked: 2026-12-17
 ---
 # Current project decisions
 
@@ -22,6 +22,10 @@ Room artwork sits under the minimap. The gear holds the room mode setting.
 ## Prop order
 
 [ADR 0395](../adr/0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md) ("Lamps first", 2026-12-16): prop kinds with a `spacing`, the street lamps, choose their slot before a room's other loose props, in the window and in the bake's prop plan alike.
+
+## Front stairs at a face
+
+[ADR 0424](../adr/0424-a-front-stair-at-a-face-the-room-s-flat-ground-reaches-its-foot.md) ("Flat runs to stair", the user 2026-12-17, FIX.977): a front stair at a face of the land or a frame front keeps its spot, and its room's flat ground reaches out to the stair plus the footing margin, past the room's block but never onto another room's core. It revises [ADR 0287](../adr/0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) in part.
 
 ## Streaming during play
 
@@ -151,6 +155,8 @@ so a house can serve as an instance entrance, a miniature or a placeholder.
 
 A way whose words name a ladder, a rope or a climb is always drawn as that climbed kind: against its support ([0228](../adr/0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md)), else standing free, never turned into stairs, a slope, a hole or a trapdoor ([0408](../adr/0408-a-ladder-named-in-the-words-is-always-drawn-as-a-ladder.md), the user 2026-12-17, FIX.1207).
 
+Never a single archway anywhere: an arch or doorway frame is drawn only inside a wall standing on both its sides; where none stands, no arch piece is placed ([0427](../adr/0427-never-a-single-archway-anywhere.md), the user 2026-12-17, FIX.1241; revises [0038](../adr/0038-archway-whenever-named.md) in part).
+
 ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layered-places-follow-exits.md), [0023](../adr/0023-prefer-instance-over-miniature.md), [0044](../adr/0044-underground-places-are-instances.md), [0406](../adr/0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md), [0046](../adr/0046-instances-are-first-class.md), [0043](../adr/0043-cave-mouth-faces-its-exit.md), [0083](../adr/0083-cave-hints-become-shape.md), [0086](../adr/0086-shire-houses-follow-shire-culture.md), [0081](../adr/0081-deathtrap-hard-override.md).
 
 - **Direction first.** Check an exit's declared direction before other hints. An up
@@ -179,7 +185,8 @@ ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layere
 - Keep the skull marker. Draw falls as pits and other death traps according to their description.
   Omit red plates, city textures and roads in death traps. A room under a bridge
   is below its deck at the river's level. Hobbit-hole architecture belongs to the
-  Shire; outside it use the place's own house type.
+  Shire; outside it use the place's own house type, except a room whose own name says it is a hobbit's home ("hobbit
+  hole", "smial"), which is hobbit-built anywhere (ADR 0422, the user 2026-12-17).
 
 Evidence: [archived geometry and instance choices](../history/todo-before-2026-10-12.md#1-geometry-and-editing-tools),
 Oct 11 direction-first landing (archive: history/changelog-through-2026-10-11.md#2026-10-11--direction-first-the-farm-house-the-fissure-bridge-fornosts-small-houses-the-exit-direction-check-the-stack-proposals-branch-farm-and-directions (git tag docs-archive-2026-10-21)),
@@ -235,6 +242,9 @@ Evidence: [overlay loading](../../src/shared/map/overlay_io.gd),
 [ground contract](../current/ground-and-ways.md#contracts),
 [sky rules](../../tools/found_gd/rooms/sky_rule.gd),
 Oct 10 look-only sky (archive: history/changelog-through-2026-10-11.md#2026-10-10--wire-whats-read-package-3b-the-look-only-sky-todo-b6-p3b-y8-y22 (git tag docs-archive-2026-10-21)).
+
+- The coast stands back from every dry room of the world: no sea in a dry room's rectangle, a wandering shore round the rooms the
+  sea stood in, the water kept under decks, bridges and rooms of water ([0414](../adr/0414-the-coast-stands-back-from-every-dry-room-decks-bridges-and-rooms-of-w.md), the user 2026-12-17, FIX.673).
 
 ## Readability, discovery and figures
 

@@ -24,6 +24,7 @@
     "bake.shared.godot_read",
     "bake.shared.godot_variant",
     "bake.shared.found_layer",
+    "bake.shared.keyed_table",
     "bake.shared.overlay_defaults",
     "bake.shared.grid",
     "bake.shared.ground_reach",
@@ -330,7 +331,10 @@
    },
    "rows": {
     "people": {
-     "code": "people"
+     "code": "people",
+     "data": [
+      "data/vocab/room_words.json"
+     ]
     }
    }
   },
@@ -412,7 +416,6 @@
       "data/props/rules.json",
       "data/world/map_lineage.json",
       "data/props/ways.json",
-      "data/props/imported_pieces.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
       "data/props/way_shapes.json"
@@ -477,7 +480,6 @@
       "data/doorway_openings.json",
       "data/props/ways.json",
       "data/props/rules.json",
-      "data/props/imported_pieces.json",
       "data/vocab/room_words.json",
       "data/world/rule_settings.json",
       "data/folk_sizes.json",
@@ -551,7 +553,6 @@
       "assets/town/meshy-mannish/Stonewatch_Tower.glb",
       "data/overlays/heights_hand.json",
       "data/overlays/space_ids.json",
-      "data/props/imported_pieces.json",
       "data/props/rules.json",
       "data/props/wall_kits.json",
       "data/props/way_shapes.json",
@@ -1046,7 +1047,6 @@
       "data/props/rules.json",
       "data/world/map_lineage.json",
       "data/props/ways.json",
-      "data/props/imported_pieces.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
       "data/props/way_shapes.json",
@@ -1068,7 +1068,6 @@
       "data/props/rules.json",
       "data/world/map_lineage.json",
       "data/props/ways.json",
-      "data/props/imported_pieces.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
       "data/props/way_shapes.json",
@@ -1192,6 +1191,7 @@
     "bake.side_pieces.side_stones",
     "bake.side_pieces.side_stretches",
     "bake.side_pieces.side_takers",
+    "bake.side_pieces.side_variants",
     "bake.side_pieces.side_wall_openings",
     "bake.side_pieces.side_water",
     "bake.side_pieces.support",
@@ -1208,6 +1208,7 @@
     "bake.land.face_line": "the face line's rule (toward, bounded, WANDER): a frame's land lays its faces by the land's one face-line rule",
     "bake.land.landform_field": "the land files its side plan reads are part of the plan's kept key (land_files)",
     "bake.land.pits": "the pits' held mask (held_mask): the side land keeps the notches off the plates' middles by the land's pit rule",
+    "bake.people.people_pieces": "the people of each room (ids_of, stored_ids; place.people): the fence variants are chosen by the people the room's people step decided",
     "bake.planes.building_fronts": "the building front's rule (beyond, size_of): what lies past a house's front and how big its model stands, as the planes lay the front",
     "bake.planes.building_size": "the model fit rule (WALL_OUT, HOUSE_TALLEST) and the model size reader with its cache (model_size, BOUNDS, READ): a drawn footprint and the kept model sizes are the building front's rule",
     "bake.planes.face_kinds": "the planes' face families (KINDS, Room, edge_kind, the drops): a frame's land marks its faces by the same families",
@@ -1716,6 +1717,7 @@
   "bake.tools.masonry_census",
   "bake.tools.materials_census",
   "bake.tools.pandora_survey",
+  "bake.tools.part_wakes_proof",
   "bake.tools.pieces_proof",
   "bake.tools.place_walls_census",
   "bake.tools.readings_census",

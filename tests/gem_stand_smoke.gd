@@ -331,8 +331,8 @@ func _ways_into_fronted_space() -> void:
 ## its middle (past the cairn or tower in the middle, short of the ring), the height that holds most of it.
 func _model_floors() -> void:
 	var seen: int = 0
-	for piece: String in NatureKit.imported_pieces():
-		var gem: Variant = (NatureKit.imported_pieces()[piece] as Dictionary).get("gem")
+	for piece: String in ImportedPieces.rows():
+		var gem: Variant = (ImportedPieces.rows()[piece] as Dictionary).get("gem")
 		if not gem is Dictionary or float((gem as Dictionary).get("floor", 0.0)) <= 0.0:
 			continue
 		var mesh: Mesh = NatureMeshes.mesh(piece)

@@ -188,9 +188,9 @@ def side_points(room, side):
     return out
 
 
-def surround_gives_way(rows, shelled):
-    """rooms.surround_gives_way(): the shell's own rule."""
-    return R.surround_gives_way(rows, shelled)
+def surround_gives_way(rows, shelled, storey):
+    """rooms.surround_gives_way(): the shell's own rule, on `storey`."""
+    return R.surround_gives_way(rows, shelled, storey)
 
 
 def planned(closings):
@@ -318,7 +318,8 @@ def census(frames, edges_path, map_path=None, what_if=False, say=None):
                 return any(a <= at[0] * R.CELL <= c and b <= at[1] * R.CELL <= d for a, b, c, d in place.open_over(storey)) if place.voids else False
             land = frame_land.shelled(frame, rows, shell_of)
             views = {}
-            gives_way = surround_gives_way(rows, {k for k, r in rooms.items() if r.shell})
+            shelled = {k for k, r in rooms.items() if r.shell}
+            gives_ways = {}
             for k, room in sorted(rooms.items()):
                 said = names.get(k) or {}
                 desc = said.get("desc", "")
@@ -332,6 +333,9 @@ def census(frames, edges_path, map_path=None, what_if=False, say=None):
                     if room.storey not in views:
                         has = shell is not None and frame in shell.frames and str(room.storey) in shell.frames[frame].get("storeys", {})
                         views[room.storey] = shell.storey(frame, room.storey) if has else None
+                    if room.storey not in gives_ways:
+                        gives_ways[room.storey] = surround_gives_way(rows, shelled, room.storey)
+                    gives_way = gives_ways[room.storey]
                     if room.kit in ruined:
                         void = sides_into_void(rooms, room, rows[k][7], ways.get(k, {}), views[room.storey], gives_way, closed,
                                                lambda at, s=room.storey: shaft(at, s))
