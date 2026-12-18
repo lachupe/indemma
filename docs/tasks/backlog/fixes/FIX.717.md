@@ -36,6 +36,8 @@ Compatibility is the web renderer and the fallback for weak GPUs (AGENTS.md).
 Off-screen captures of room 110 on the three renderers (as FIX.317's 2026-11-30 run) before and after; the start log's
 shader_errors 0 on each.
 
+Named checks: tests/test_shader_inputs.py and shader_compile_smoke keep passing; the Compatibility captures show no black props.
+
 ## Decisions and evidence
 
 Pictures (main cd7275f72, desktop NVIDIA under Xvfb):
@@ -52,6 +54,11 @@ Validation: none yet
 Next action: find which material draws the black props on Compatibility (one off-screen Compatibility capture of room 110)
 Blockers / unverified: whether the washed-out land colour is all FEAT.154 S-c
 
+## Capture
+
+Capture rooms: 110
+Capture views: far
+Look from the south at the rocks, bushes and grass tufts on the land, on the Compatibility renderer.
 ## State 2026-12-17 (old-bugs batch 12): the likely cause removed by FIX.1110; a picture of today's main wanted
 
 - FIX.1110 (done, 2026-12-12): cover_clutter.gdshader, the shader of the land's clumps (grass tufts, bushes, stones;

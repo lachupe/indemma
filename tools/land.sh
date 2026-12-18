@@ -714,7 +714,7 @@ for round in 1 2 3; do
     if ff_said="$(git -C "$main_checkout" merge -q --ff-only origin/main 2>&1)"; then
       # The game in the shared checkout loads only what Godot has imported (a landed Meshy ranger drew as capsules,
       # 2026-10-05): pull, restore and import what the landing changed, the import in the background.
-      ( cd "$main_checkout" && tools/sync_checkout.sh "--from=$old_main" --background ) \
+      ( cd "$main_checkout" && tools/sync_checkout.sh "--from=$old_main" --background --workflow ) \
         || checkout_behind="tools/sync_checkout.sh in the shared checkout did not finish (its NOT FINISHED line above)"
     else
       # FIX.740: git's own words name the files in the way; never a quiet note (the user's checkout sat 10 commits behind).

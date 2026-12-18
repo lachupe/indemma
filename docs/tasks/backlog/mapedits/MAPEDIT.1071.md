@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1071"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "20d3f081a44613861b4f96e1627d59ce"
 requested_at: "2026-11-19T01:06:00Z"
 landed: "c808784a56b8 2026-12-15"
-asked_user: "2026-12-16 c808784a56b8 0618f8f0128a7cf2 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1071 — east needs one proper icon, ocish camp icon likely
@@ -112,3 +110,9 @@ Pipeline 2026-12-01 (ticket cleanup): branch feat/gems-global gone (2026-12-01);
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Acceptance 2026-12-17: broken
+
+The user's words (tools/accept.py, 2026-12-17-2239.json):
+
+> It has to be a camp. This specifically is a wooden gate. Or the eastern one

@@ -54,6 +54,7 @@ var _dropped: int = 0
 var last_frame: Dictionary = {}
 var meter: HeldMeter = HeldMeter.new()
 var delays: DelayMeter = DelayMeter.new()
+var cores: CoreMeter = CoreMeter.new()
 var play_source: Callable
 var play_turn: Callable
 var pacing := PlayPacing.new()
@@ -87,6 +88,7 @@ var _unclosed: int = 0
 var _nodes_began: int = 0
 var _nodes_ended: int = 0
 var _attributed_before: int = 0
+var tallies: Dictionary[StringName, int] = {}
 var _attributed_nodes: int = 0
 var _nodes_at_start: int = 0
 var _memory_at_start: int = 0
@@ -107,6 +109,11 @@ func watch(tree: SceneTree) -> void:
 	unwatch()
 	_tree = tree
 	if tree != null:
+		cores.start()
+		if not log_path.is_empty():
+			var header: Dictionary = {"header": true, "time": Time.get_datetime_string_from_system(true)}
+			header.merge(cores.header())
+			_lines.append(JSON.stringify(header))
 		tree.process_frame.connect(_on_process_frame)
 		RenderingServer.frame_pre_draw.connect(_on_pre_draw)
 		RenderingServer.frame_post_draw.connect(_on_post_draw)
@@ -157,6 +164,11 @@ func share() -> void:
 func unshare() -> void:
 	if Engine.has_meta(SHARED) and Engine.get_meta(SHARED) == self:
 		Engine.remove_meta(SHARED)
+
+static func tally(name: StringName, count: int) -> void:
+	var budget: FrameBudget = shared()
+	if budget != null:
+		budget.tallies[name] = count
 
 static func shared() -> FrameBudget:
 	if not Engine.has_meta(SHARED):
@@ -586,11 +598,13 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 	last_frame["gpu_usec"] = gpu
 	var closed_at: int = Time.get_ticks_usec()
 	meter.add(held, closed_at, gpu)
+	cores.sample(closed_at)
 	sample_play(closed_at, held, _cap_used, cap_usec)
 	if meter.due(closed_at) and not log_path.is_empty():
 		var minute: Dictionary = meter.take(closed_at)
 		minute["time"] = Time.get_datetime_string_from_system(true)
 		minute.merge(delays.summary())
+		minute.merge(cores.take())
 		minute["stream_slice_ms"] = _slice / 1000.0
 		minute["base_held_ms"] = base_held_usec / 1000.0
 		_lines.append(JSON.stringify(minute))
@@ -775,6 +789,9 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 		line["pacing"] = pacing.reason
 	if TypedRead.int_of(last_frame, "held_usec", -1) >= 0:
 		line["held_ms"] = snappedf(TypedRead.int_val(last_frame["held_usec"]) / 1000.0, 0.01)
+	if cores.core >= 0:
+		line["core"] = cores.core
+		line["core_kind"] = cores.kind_of(cores.core)
 	if TypedRead.int_of(last_frame, "gpu_usec", -1) >= 0:
 		line["gpu_ms"] = snappedf(TypedRead.int_val(last_frame["gpu_usec"]) / 1000.0, 0.01)
 	if _tree != null and is_instance_valid(_tree) and _tree.root != null:
@@ -798,6 +815,11 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 			pieces_ms[str(entry[0])] = {"n": piece["n"], "what": piece["what"], "ms": snappedf(TypedRead.int_val(piece["usec"]) / 1000.0, 0.01)}
 	if not pieces_ms.is_empty():
 		line["pieces"] = pieces_ms
+	if not tallies.is_empty():
+		var counts: Dictionary = {}
+		for name: StringName in tallies:
+			counts[String(name)] = tallies[name]
+		line["tallies"] = counts
 	var clocked_ms: Dictionary = {}
 	for owner: String in last_frame.get("clocked", {}):
 		var sums: PackedInt64Array = last_frame["clocked"][owner]

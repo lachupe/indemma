@@ -41,7 +41,7 @@ def reading(landform=None, rises=(), features=(), elevation=None):
 
 def facts_of(mm, readings):
     keys = {i: "k%d" % i for i in mm}
-    facts, info = tf.reading_facts(set(keys.values()), mm, keys, readings, "rev", "tiny")
+    facts, info = tf.reading_facts(set(keys.values()), mm, keys, readings, "tiny")
     return {f["id"]: f for f in facts}, info
 
 

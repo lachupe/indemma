@@ -31,6 +31,8 @@ Fact and owner: tools/sync_checkout.sh's store step; the check's reasons come fr
 
 A Python test that makes the pull fail on a world/seed mismatch and checks that the reason appears in the output.
 
+Named checks: a new test: test_sync_checkout_pull_reason.py (to be written by the fix: a failed store pull on a world/seed mismatch prints each reason the check found and the path of the full log).
+
 ## Decisions and evidence
 
 - Logs: `<storage>/packages/bake1216a/sync.log`.

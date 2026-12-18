@@ -35,6 +35,8 @@ user's config and map; xte Cancel on the beta box, Ctrl+Q): after the fix the sa
 process exits 0 by itself. A unit test in MMapper's tests for "load, no edit -> nothing changed" if the cause is in
 code a test can reach. Quick gate for the ticket text.
 
+Named checks: an MMapper unit test (in the MMapper checkout, run by ctest): load a map, make no edit, and no room is marked changed.
+
 ## Decisions and evidence
 
 - Pictures: ~/mume/storage/tmp/mmapper-guicheck-1201b/shot2.png and s3b.png (the save box, "Rooms changed: 12");

@@ -42,6 +42,8 @@ about 3 h): unseated and no-plate models moved and named. c (Cities, about 2 h, 
 
 Python contract tests (1) and the module's own; (2) after the package bake; quick_gate per slice.
 
+Named checks: tests/test_hand_receipts.py asserts that every room key of every hand layer names a room of the map and that every hand row ends the bake with one receipt, none ignored.
+
 ## Decisions and evidence
 
 Fable's plan above. No ticket covered it before (FIX.798 "hand heights held" covers heights only; FIX.675 the hold smoke).

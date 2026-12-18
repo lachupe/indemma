@@ -45,6 +45,8 @@ Fact and owner: `room.floor` (owner bake/story.py, FIX.798); the deck-end statem
 
 Rule test above; tools/quick_gate.sh; the next bake's verify shows the deck-end kind with its held/broken counts.
 
+Named checks: a new test: test_deck_ends_guarantee.py (to be written by the fix: every deck end lies within STEP_MAX of its bank on the final floors, listed by the verify as a guarantee kind).
+
 ## Decisions and evidence
 
 - 2026-12-05, coordinator: follow-up ticket for the review's section 4. Bearing on the bake model: a pass that rewrites a floor

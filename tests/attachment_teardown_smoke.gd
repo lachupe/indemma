@@ -95,6 +95,20 @@ func on_leaving(modifier: Node) -> void:
 			if (connection["callable"] as Callable).get_object() is RetargetModifier3D:
 				watching += 1
 
+## The hand props of `view` waiting on its skeleton to be drawn standing (BodyProps.HandSettle).
+func settling(view: EntityView) -> int:
+	return view.skeleton.skeleton_updated.get_connections().filter(func(connection: Dictionary) -> bool:
+		return (connection["callable"] as Callable).get_object() is EntityView.BodyProps.HandSettle).size()
+
+## The skeleton_updated connections of `view`'s skeleton that no node holds: nothing drops them when the figure goes.
+func unowned(view: EntityView) -> Array[String]:
+	var found: Array[String] = []
+	for connection: Dictionary in view.skeleton.skeleton_updated.get_connections():
+		var made: Callable = connection["callable"]
+		if not made.get_object() is Node:
+			found.append(str(made))
+	return found
+
 func frames(count: int) -> void:
 	for _frame: int in range(count):
 		await process_frame
@@ -152,6 +166,16 @@ func run() -> void:
 			root.remove_child(view)
 			root.add_child(view)
 			await frames(2)
+			view.queue_free())
+		await clean("%s taken out of the tree before its hand prop settled, and put back" % label, func() -> void:
+			var view: EntityView = dressed(model, root)
+			var held: int = view.find_children("Worn_light", "", true, false).size()
+			check(settling(view) == held, "%s: the light in its hand waits on its skeleton (%d of %d)" % [label, settling(view), held])
+			check(unowned(view).is_empty(), "%s: every wait on the skeleton is a node's, gone with it (%s)" % [label, unowned(view)])
+			root.remove_child(view)
+			check(settling(view) == 0, "%s: a hand prop out of the tree holds no connection to its skeleton (%d)" % [label, settling(view)])
+			root.add_child(view)
+			check(settling(view) == held, "%s: put back, the hand prop waits again (%d of %d)" % [label, settling(view), held])
 			view.queue_free())
 		await clean("%s given another body twice (rebody())" % label, func() -> void:
 			var view: EntityView = dressed(model, root)

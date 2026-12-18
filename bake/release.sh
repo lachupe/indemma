@@ -94,10 +94,11 @@ finish() {
   if (( code == 0 )); then
     if kept="$(python3 -m bake.step_folders keep-good "--work=$work" "--label=$(basename "$(realpath -m "$target")")")"; then
       echo "release bake: the finished run is kept in $kept; restart any step: bake/release.sh --run --resume=$kept --from=TAG" >&2
+      [[ -z "$kept_record" ]] || printf '%s\n' "$kept" > "$kept_record"
     else
       echo "release bake: the finished run could not be kept; its folder is $work" >&2
+      [[ -z "$kept_record" ]] || rm -f -- "$kept_record"
     fi
-    [[ -z "$kept_record" ]] || rm -f -- "$kept_record"
     return
   fi
   if kept="$(python3 -m bake.step_folders keep "--work=$work" "--tag=$current_tag" "--title=$current_title" \

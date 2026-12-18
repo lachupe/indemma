@@ -33,6 +33,8 @@ builders in src/runtime/bodies/object_bridges.gd reading it) and its rail left o
 
 A census of deck rooms (bridges.json `rooms`) whose ways are on three or four sides; pictures of 37894, 37896 and one wooden deck.
 
+Named checks: tests/test_bridge_deck_sides.py asserts that every deck room's compass ways are reached from the deck, with no rail across a way out.
+
 ## Decisions and evidence
 
 Found by map-edit worker mapedit/place-exits-1201 (2026-12-01) while triaging MAPEDIT.987 and 988. Runtime only (no bake input).
@@ -43,6 +45,10 @@ Updated: 2026-12-01
 Next action: the census, then the arm in span_slot().
 Blockers / unverified: none
 
+## Capture
+
+Capture rooms: 37894, 37896
+Look from the east at the deck and the way north onto the ledge.
 ## State 2026-12-17 (old bugs batch 13): still open; the census, too big for one slice
 
 Code unchanged since filing: PropSlots.span_slot() (src/runtime/rooms/prop_slots.gd) still returns a straight deck for a

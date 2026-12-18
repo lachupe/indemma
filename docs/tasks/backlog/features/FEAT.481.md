@@ -1,14 +1,13 @@
 ---
 id: "FEAT.481"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "9acfe24fda24 2026-12-11"
 asked_user: "2026-12-16 9acfe24fda24 3aa5a1b38a7be814 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
-stage: "user"
 ---
 
 # FEAT.481 — Transcript mode: a full-screen transcript over the room view, the HUD's fight pieces on top, for intense PK

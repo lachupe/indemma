@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1410"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "39ce63726f2415b135e3abf8602d7b84"
 requested_at: "2026-12-08T22:03:10Z"
 landed: "62ba87491e16 2026-12-09"
-asked_user: "2026-12-16 62ba87491e16 02657837eddaf8d1 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1410 — wtf is this quare block again? The door is stickywebs
@@ -125,3 +123,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1410.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance 2026-12-17: broken
+
+The user's words (tools/accept.py, 2026-12-17-2222.json):
+
+> Still exactly the same

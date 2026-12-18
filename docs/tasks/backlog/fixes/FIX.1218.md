@@ -28,6 +28,8 @@ Fact and owner: the doorway's opening (`data/doorway_openings.json`, written onl
 
 `python3 -m unittest tests.test_door_fit.Table`; a picture of one troll doorway with its leaf shut, from both rooms.
 
+Named checks: tests/test_door_fit.py Table asserts that the troll gate leaves UNSEATED and its leaf test holds, with the doorway depth within a tenth of 1.4 m.
+
 ## Decisions and evidence
 
 - Measured 2026-12-17 (rays across the opening at each depth, `tools/doorway_openings.py` throat()): troll gate width 1.6, bounds z -2.76..0.00, throat -2.68..-0.38.

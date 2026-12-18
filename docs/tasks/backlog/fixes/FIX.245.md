@@ -1,14 +1,13 @@
 ---
 id: "FIX.245"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.245"
 owner: "unassigned"
 landed: "7b7131eab9ef 2026-12-12"
 asked_user: "2026-12-16 7b7131eab9ef 184db4c85e949cc8 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # FIX.245 — Props seeded from the map's frozen contents: loose objects left by players (38085's canoe) rank lowest

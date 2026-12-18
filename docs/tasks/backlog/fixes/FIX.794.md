@@ -360,3 +360,12 @@ Rule test: tests/test_door_fit.py Table.test_a_leaf_at_the_opening_face_stands_b
 NEEDS BAKE: the way rows' leaf.opening is copied from the table by the edge step (KitFace.doorway()). Left of this ticket's next slice:
 (b) one door state from both rooms (MAPEDIT.1412, 1413), (c) the leaf-in-opening census on every leaf way; MAPEDIT.1244 (a house model's
 own door) and FIX.1020 (a leaf into the lid) are other causes.
+
+## Validation
+
+Named checks: a new test: test_one_drawer_per_way.py (to be written by the fix: no baked piece closes a way that has a door; one record per exit).
+
+## Capture
+
+Capture rooms: 4725, 116335
+Look from the north at the way that opens in the wall.

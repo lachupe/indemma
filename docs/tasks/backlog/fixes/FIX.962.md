@@ -6,6 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "5ed491057423 2026-12-18"
+stage: "shots"
+branch: "fix/962-dim-hobbit-hole-1217"
+stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.962 — Bree: an open stepped hollow with a dark blue floor north of Old East Road 117089, by the Prancing Pony (roofed rooms of space:bree drawn without lid or walls)
@@ -24,6 +28,8 @@ Fact and owner: to look up first (tools/facts.py who): a roofed room's lid (hous
 ## Validation
 
 A probe of the window at 117089: which nodes draw the hollow (their builder) and the rooms they belong to; the same capture after the fix.
+
+Named checks: a new test: test_roofed_room_has_lid.py (to be written by the fix: every roofed room of a space has its lid or building, and its floor its own material).
 
 ## Decisions and evidence
 
@@ -65,8 +71,40 @@ The vacant cell south (x 241.5..242.5, y -109.5..-108.5 of space:bree) is the Ga
 
 Test cases to port (from tests/masonry_rule_smoke.gd on the branch): `drawn("", "INDOORS", "Cosy Hobbit Hole", "open")` is built (117697); `drawn("", "INDOORS", "A Hillside Burrow", ..., "Halfway formed as a hobbit hole, with planks and timber.")` is built (117692); `drawn("", "INDOORS", "A Rabbit Burrow")` stays natural (rock). Town cases (tests/moved_room_no_trace_smoke.gd): an INDOORS building room a hand moved within a town (or in the world) leaves its MMapper cell a hole, a town house; a moved street still leaves open ground. Branch validation then: masonry_rule_smoke 57 checks, moved_room_no_trace_smoke 14, python test_world_caves_spec, test_open_land_cave_kits, test_masonry_drawn ok; no gate was run. Unmeasured: how many new town houses ADR 0281 adds across the map until a bake.
 
+## Capture
+
+Capture rooms: 117089
+Capture views: far
+Look from the south at the hollow north of Old East Road.
 ## The user's answer 2026-12-17
 
 Asked in the Stabilize session: 103074 "Inside a Dim Hobbit Hole" is still drawn as rough-cut cave rock; (a) the Shire
 holes' look, recommended, or (b) keep the rough rock. The user chose "Shire hole look (Recommended)". Remaining work: draw
 103074 by the rule that builds the Shire's hobbit holes (the smial HOME_WORDS route), not by a per-room exception.
+
+## Handoff 2026-12-17 (fix/962-dim-hobbit-hole-1217)
+
+Cause: a second decider, not the masonry rule. found.json records 103074 and 103075 exactly as the Shire's holes (cut_kit cut_rock,
+hewn, drawer shell, finish rough), and the name matches smial.HOME_WORDS. What differs is the people: data/world/people.json says
+103074 "mannish" (by room reading), so the edge kit is cut_rock with culture mannish and no palette, where 2205/2206 are cut_rock,
+culture hobbit, palette b3ae97. bake/inputs/folk.py decide() (place.people) turned every hobbit word outside the Shire into Men's
+(ADR 0126) unless the hand said it, although the room reading, the site reading and the name all say a hobbit's home.
+
+Change: decide() takes `home`; a hobbit word outside the Shire stays hobbit where the room's name or the name of the site row that
+gave the word matches smial.HOME_WORDS ("hobbit hole", "smial"; never a bare "hole" or "burrow"). The test is
+home_named() in bake/shared/words.py (a library the inputs may import), which presentation.is_home() now calls too, so the word list
+has one Python reader (facts.json's HOME_WORDS forbid now knows that file instead of presentation.py). The people row in bake/folders.json lists
+data/vocab/room_words.json. Tests: tests/test_folk_people.py (a room or site named "Inside a Dim Hobbit Hole" in Bree is hobbit, its
+bedroom too; "A Rabbit Burrow" and "A Dark Hole" stay Men's), tests/masonry_rule_smoke.gd (a hewn cut_rock "Inside a Dim Hobbit
+Hole" is rough-cut like the Shire's; a kitless "A Rabbit Burrow" stays natural rock).
+
+Rooms that change people on today's map (build_people against data/world/people.json; 0 differ without the change), all mannish ->
+hobbit, 19 rooms, more than 103074: 103074, 103075, 103076 (the dim hobbit hole and its site); 103032 Blancho's Smial, 108367 A
+Perfectly Clean Hobbit Hole with 18074 and 19847 (its site), 114940 Josie's Smial, 119462 Sapo's Smial, 2454 In a Dusty Hobbit
+Hole, 2459 A Poor Smial, 17225 Game Room (site Inside Great Smials), 17698 Hobbit Hole, 104073 A Restored Hobbit Hole, 118124 Cosy
+Smial with 118125 Wine Cellar, and Bree's 117659 Tidy Hobbit Hole, 117696 Secluded Hobbit Smial, 117697 Cosy Hobbit Hole. 117692
+A Hillside Burrow stays mannish. Several of these rooms have no area on the map, so the rule sees no region for them.
+
+Needs a bake (people step, then edges and the found refresh). Unverified: pictures of 103074 inside and p1-bree (117089 orbit,
+north, at 117692 and 117697); ADR 0126 says a single hobbit place outside the Shire is a hand entry; this rule widens that to
+places named a hobbit hole or smial, which the user should confirm on the 19 rooms.

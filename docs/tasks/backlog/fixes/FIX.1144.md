@@ -39,6 +39,8 @@ Fact and owner: new: none; the dump is a proof tool.
 
 The command above exits 0; `--against` over the MAPEDIT.1328 layer shows 3980 moved.
 
+Named checks: a new test: test_space_dump_overlay.py (to be written by the fix: space_dump.gd --all --overlay=<layer copy> completes and --against names the rooms a hand line moved).
+
 ## Decisions and evidence
 
 Found 2026-12-14 while measuring MAPEDIT.1328 on branch mapedit/remeasure-one-room.

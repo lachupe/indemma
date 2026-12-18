@@ -32,6 +32,8 @@ The laptop's first off-screen try under cage hung the same way until MESA_VK_WSI
 
 The laptop's matrix (below), then a retry of the fixed build on its screen.
 
+Named checks: a new test: test_release_wayland_restart.py (to be written by the fix: the release start script's restart path sets a present mode that does not hang on Wayland without fifo-v1); the live check is the laptop's matrix.
+
 ## Decisions and evidence
 
 - 2026-11-30: arch storage/tmp/release-r4/laptop-try/on-screen/ (logs/, screen/t120,t300,t540.png, run-screen.log).
