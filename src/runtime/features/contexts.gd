@@ -469,7 +469,7 @@ class MapContext extends RefCounted:
 	var host_replace_window: Callable
 	var host_world_surface: Callable
 	var host_set_world_surface: Callable
-	var host_take_landmarks: Callable
+	var host_take_places: Callable
 
 	func map_path() -> String:
 		return str(host_map_path.call()) if host_map_path.is_valid() else ""
@@ -513,8 +513,8 @@ class MapContext extends RefCounted:
 	func set_world_surface(surface: WorldSurfaceScript) -> void:
 		if host_set_world_surface.is_valid(): host_set_world_surface.call(surface)
 
-	func take_landmarks(registry: LandmarkRegistry) -> Variant:
-		return host_take_landmarks.call(registry) if host_take_landmarks.is_valid() else null
+	func take_places(candidates: Array[Dictionary]) -> void:
+		if host_take_places.is_valid(): host_take_places.call(candidates)
 
 	func set_overlay(overlay: MapOverlay) -> void:
 		if host_set_overlay.is_valid(): host_set_overlay.call(overlay)

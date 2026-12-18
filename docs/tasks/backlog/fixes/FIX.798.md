@@ -416,3 +416,11 @@ read-back compared the gap with the step itself. bake/land/settle.py deck_end_ga
 listed built, deathtrap and decks-apart banks) and checks.deck_end_faults() (with the record's rounding slack) both call it. No change in
 what the bake writes. Still open: the 9 banks a later pass moves (Next above), then the band to 0.
 
+## Validation
+
+Named checks: a new test: test_land_words_met.py (to be written by the fix: a summit stands over every room round its hill, and every read land word is met by the bake or listed).
+
+## Capture
+
+Capture rooms: 116754, 112047, 14630
+Look from the south at the summit and its neighbours.
