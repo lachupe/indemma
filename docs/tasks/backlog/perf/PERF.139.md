@@ -10,6 +10,10 @@ verification: {"measurement": "A fingerpost is 2-4 nodes instead of 80-95; the f
 fast_check: "Contract check: one prefab and one mesh instance per prop kind; no new mesh per instance for glows, lamps and windows (ratchet 0)"
 deep_check: "The study probe cold and warm; census by node name before and after; pictures of Bree and forest props"
 topic_plan: "docs/plan/loading-track.md"
+implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
+stage: "gate"
+branch: "perf/props-prefabs-1218"
+assignment: {"session": "f0ffa217-da62-406a-9669-09db27bf1a09", "machine": "archalpha", "started": "2026-12-18T10:45:33Z"}
 ---
 
 # PERF.139 — Procedural props as prefabs: one merged mesh per kind, look, variety and material
