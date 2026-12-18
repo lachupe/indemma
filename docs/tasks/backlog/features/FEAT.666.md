@@ -13,7 +13,7 @@ deep_check: "tests/test_handover_check.py"
 implementers: ["bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
 stage: "gate"
 branch: "feat/landing-kind-1218"
-assignment: {"session": "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485", "machine": "archalpha", "started": "2026-12-18T12:10:01Z"}
+stage_note: "set by Orga after FEAT.648 (see ~/mume/HANDOVER-ORGA.md)"
 ---
 
 # FEAT.666 — Landing kind on the status board: needs bake, full bake (maybe), docs only, runtime code only; bake branches as their own bucket with their window
