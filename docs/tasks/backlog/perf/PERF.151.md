@@ -77,9 +77,9 @@ Observations:
 
 ## Handoff / resume
 
-Updated: 2026-12-18 CET
-Commit: none
-Implemented: the ticket and the measurements
-Validation: none yet
-Next action: finish the study (<storage>/topics/bake-speed-1218/study.md), then file the chosen proposals as PERF tickets
+Updated: 2026-12-18 CET (Unfinished topics, handed over)
+Commit: none (ticket landed 7f37da2157)
+Implemented: the measurements and the study <storage>/topics/bake-speed-1218/study.md
+Validation: one bake's logs (bake1217zk)
+Next action: file the study's proposals as PERF tickets: B1 land_mask.write/settle single core (~11 min), P1 window_ahead copy (~1.5 min), P3 per-function cache keys instead of code-file keys (planes_faces cold on all 196 tiles, up to ~15 min)
 Blockers / unverified: the per-step numbers are one bake on a loaded machine; a second bake's logs should confirm the ranking

@@ -75,12 +75,12 @@ rule, the axis and root on made-up rooms, and the same rules over every trunk th
 
 ## Handoff / resume
 
-Updated: 2026-12-17 CET
-Commit: none
+Updated: 2026-12-18 CET (Unfinished topics, handed over)
+Commit: slice 1 landed on main bb08e536f8, in release bake bake1218b (b8e0ca24d7)
 Implemented: slice 1, the reading (fact room.trunk, tone.py trunks_of) and its rule tests
-Validation: tests/test_cave_shell_trunk.py; the gate on the branch tip
-Next action: the outside's one owner, then shell membership at MasonryRule.drawer (see Slice 1 below)
-Blockers / unverified: shell membership needs the outside drawn first (Slice 1 below)
+Validation: tests/test_cave_shell_trunk.py; the landing gate
+Next action: slice 2: the outside's one owner (a lying trunk's log on the land, a standing trunk's room inside its tree model), then shell membership at MasonryRule.drawer; reading fixes in <storage>/topics/tree-hollows/slice1-notes.md (107264 rejected so 107263 stands alone; 113982 and 105144 missed; 113983 reads standing)
+Blockers / unverified: shell membership needs the outside drawn first; branch feat/tree-hollows-1218 is superseded, do not land it
 
 ### Slice 1, 2026-12-17
 
