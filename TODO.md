@@ -50,7 +50,6 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FEAT.518](docs/tasks/backlog/features/FEAT.518.md) Heights on a 1/1024 grid, local re-solve, per-part stops and a tolerance compare: the spread of a h… (open, P1)
 - [FEAT.519](docs/tasks/backlog/features/FEAT.519.md) World pack: the game reads the bake's JSON outputs as Godot-binary twins (open, P1)
 - [FEAT.563](docs/tasks/backlog/features/FEAT.563.md) After the group reading gr-1: apply it: instance profiles, contradictions report, Emyn canyons, amb… (open, P1)
-- [FEAT.566](docs/tasks/backlog/features/FEAT.566.md) A plain land shader for Minimum and Compatibility (open, P1)
 - [FEAT.567](docs/tasks/backlog/features/FEAT.567.md) A start record without personal data, shown and sent from the launcher (open, P1)
 - [FEAT.570](docs/tasks/backlog/features/FEAT.570.md) Symbols kept for every release build (open, P1)
 - [FEAT.583](docs/tasks/backlog/features/FEAT.583.md) Status board: live ticket state in a state repo, topics as records, tool-written events, lost-items… (open, P1)
@@ -74,7 +73,8 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 - [FIX.793](docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; r… (open, P1)
 - [FIX.794](docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are o… (open, P1)
 - [FIX.798](docs/tasks/backlog/fixes/FIX.798.md) Land and growth follow the room's words: every read land word is an ask the bake meets or lists (ro… (open, P1)
+- [FIX.903](docs/tasks/backlog/fixes/FIX.903.md) Tree ways drawn as miniatures: a trunk with its door (the user: "Trunk with its door") (open, P1)
 
-Showing 66 of 250. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
+Showing 66 of 255. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3550 records; blocked=2; done=2154; needs-review=3; needs-verification=130; open=989; parked=20; superseded=252.
+Accounting: 3550 records; blocked=2; done=2190; needs-review=3; needs-verification=87; open=996; parked=19; superseded=253.
