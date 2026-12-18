@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-18 — The mouse pointer no longer costs time every frame looking up the room under it while nothing is hovered.
+
+## 2026-12-18 — Ticket records can ask for exact eye, orbit, side, outside and way views in their screenshot checks.
+
 ## 2026-12-18 — Ticket pictures can show a room's secret exits found or unfound.
 
 ## 2026-12-18 — Ticket pictures can show a room's secret exits found or unfound.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — Status prioritizes sessions, topics, decisions and blockers, with persistent board service and bounded coordinator dispatch.
 
 ## 2026-12-15 — The network and console go first. Scenery loading slows during combat and recovers after activity clears.
-
-## 2026-12-15 — Hover over FPS to see recent command, text and scenery delays. Local performance logs include combat signals and loading queues.
-
-## 2026-12-15 — The README now covers installation and development requirements. The decision index separates proposals and archived rules, and session briefs follow replacements.
