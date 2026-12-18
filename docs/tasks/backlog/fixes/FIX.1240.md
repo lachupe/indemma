@@ -1,0 +1,51 @@
+---
+id: "FIX.1240"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+---
+
+# FIX.1240 — A bar splits domed and vaulted ceilings down their middle, and a dome's picture is stretched with no dome mapping (119746, 103161, 37253)
+## Goal and scope
+
+Request: the user, 2026-12-17 evening, in play on the user's install: 119746 By the Dark Altar: "Whats up with the line in the middle? The image is still quite distorted. texture is applied to a dome, it needs an additional distortion to texture coordinates, to look right on the dome" (request d2764da16b56e0e4d6839b1e5f9b3642, picture <keep>/finds/request-pictures/d2764da16b56e0e4d6839b1e5f9b3642.webp: a pale bar across the middle of the dome; the dome's picture stretched and distorted); 103161 Domed Chamber: "Aha, so I guess this is the bar holding the dome or something." (request ce6d3cf5e61881332e271c2afd0b6d1b, picture <keep>/finds/request-pictures/ce6d3cf5e61881332e271c2afd0b6d1b.webp: a pale bar crossing under the domed sun ceiling); 37253 Hall of Lore: "Why is there this splitting ceiling bar in the middle" (request 7a92a1752df7f8b45328ffac13f9612b, picture <keep>/finds/request-pictures/7a92a1752df7f8b45328ffac13f9612b.webp: a bar splitting the ceiling of a columned hall down its middle).
+Outcome: A domed or vaulted ceiling is one surface: no bar, beam or seam drawn across its middle unless the room's words name one; a dome's picture is mapped for a dome (its texture coordinates follow the curve, so the image is not stretched or pinched). Root class: find the piece that draws the bar (a ridge or tie beam of the vault kit, the seam where two half-ceilings meet, or a crown piece) and the dome's UV mapping; fix both at their writer.
+Depends on: FIX.787 (hall crowns and shell rounds); FIX.426 (neighbours' ceilings run on as one).
+Constraints: ADR 0212 (one fact, one writer).
+
+Fact and owner: to look up (`tools/facts.py who ceiling`) when work starts.
+
+## Acceptance
+
+- 119746, 103161, 37253: no bar across the ceiling's middle.
+- 119746: the dome's picture reads undistorted (mapped for a dome, not a flat image bent over it).
+- A rule test: no ceiling piece crosses a domed or vaulted room's ceiling unless its words name a beam.
+
+## Validation
+
+The rule test; pictures of the three rooms after the bake, the user judges the dome's look.
+
+## Decisions and evidence
+
+- Filed 2026-12-17 by the intake of the user's evening requests (<storage>/ticket-analysis-1216/intake-1217b.md). Duplicate check: task_index titles of the 247 open fixes and a body search of the rooms; the related tickets are under Depends on.
+
+## Covers
+
+| Request | Room | Words (verbatim) | Picture | What the picture shows |
+|---|---|---|---|---|
+| d2764da16b56e0e4d6839b1e5f9b3642 (2026-12-17 21:06, the user's install) | 119746 By the Dark Altar | "Whats up with the line in the middle? The image is still quite distorted. texture is applied to a dome, it needs an additional distortion to texture coordinates, to look right on the dome" | <keep>/finds/request-pictures/d2764da16b56e0e4d6839b1e5f9b3642.webp | a pale bar across the middle of the dome; the dome's picture stretched and distorted |
+| ce6d3cf5e61881332e271c2afd0b6d1b (2026-12-17 21:07, the user's install) | 103161 Domed Chamber | "Aha, so I guess this is the bar holding the dome or something." | <keep>/finds/request-pictures/ce6d3cf5e61881332e271c2afd0b6d1b.webp | a pale bar crossing under the domed sun ceiling |
+| 7a92a1752df7f8b45328ffac13f9612b (2026-12-17 22:09, the user's install) | 37253 Hall of Lore | "Why is there this splitting ceiling bar in the middle" | <keep>/finds/request-pictures/7a92a1752df7f8b45328ffac13f9612b.webp | a bar splitting the ceiling of a columned hall down its middle |
+
+## Handoff / resume
+
+Updated: 2026-12-17 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: find the writer of the fact named above and confirm the cause on today's bake.
+Blockers / unverified: the pictures only; nothing measured yet.

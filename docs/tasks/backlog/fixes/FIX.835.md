@@ -1,7 +1,7 @@
 ---
 id: "FIX.835"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -52,3 +52,15 @@ Validation: none yet
 Next action: whoever takes the building fronts next: write the synthetic case first.
 Blockers / unverified: whether other slid fronts leave their doorway today is not measured (count rows with `slid` whose
 |slid| > width/2 - 1 in data/world/mouth_seats.json).
+
+## Closed 2026-12-17 (old bugs batch 16): gone
+
+Measured on today's main (df13338e84) and its latest kept release run (storage tmp bake-kept 20261217-131323-world,
+step 10's log): the verify's door check reads "the portals' doors: every threshold at its room's floor: 0 of 535 off []".
+data/world/mouth_seats.json `buildings` holds 62 rows with `slid`, 47 of them with |slid| > width/2 - 1 (the measure
+this record's blocker line asked for): every one of their doorways holds its threshold at its room's floor. The one
+case seen (118427 W in w7) was, as this record's own evidence says, made by fix/near-size's lost layout claims (a
+whole-cell portal), fixed in 3a1fd3821 (`claim`). The door thresholds have one owner, bake/edges/door_sites.py hold()
+(planes join, before the mouths' land and the fronts), and the verify's door check (bake/verification/checks.py, rule `doors`) reads every one back each
+release bake: a slid front that ever leaves its doorway's threshold off the floor fails that check, by rule, for every
+room. No code change.

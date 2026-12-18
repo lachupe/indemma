@@ -26,6 +26,8 @@ water layer, the distant tiles or the land's river under a roof) and keep outsid
 
 Off-screen pictures of 110036 before/after; plain quick_gate.
 
+Named checks: a new test: test_no_outside_water_in_cave.py (to be written by the fix: no water of an outdoor room is drawn inside a roofed cave room's view).
+
 ## Decisions and evidence
 
 - Census evidence on FIX.655 (Decisions line of 2026-11-28).
@@ -38,3 +40,14 @@ Implemented: nothing yet (filed).
 Validation: none
 Next action: find the drawer of the wings.
 Blockers / unverified: the water explanation is a guess from the shell's extent.
+
+## Capture
+
+Capture rooms: 110036, 110035, 6326
+Look from the west at the burrow and the stream.
+## State 2026-12-17 (old-bugs batch 11)
+
+FIX.655 (closed 2026-12-11 in the bulk close, not re-verified) changed 110035 and 110036 a lot since the wings were seen (11-28).
+FIX.816's verifier looked at 110036 on 2026-12-07 ("natural caves, as their names say") without naming wings, but was not asked to look
+for them. Not judgeable from code: picture wanted on today's main, 110036 overview and play-south (the two views where the 11-28 verifier
+saw the dark flat slabs west of the shell), noon. If they are still there, find their drawer from the picture's node dump.

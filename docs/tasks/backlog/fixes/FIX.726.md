@@ -1,7 +1,7 @@
 ---
 id: "FIX.726"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -24,6 +24,8 @@ height fault (B5 step 4's shared-wall rule cannot reach it): the edge key's geom
 
 python3 tools/side_closers_census.py on a baked world; a look at 113239.
 
+Named checks: tests/test_side_closers_census.py asserts that a closed side is keyed and laid on its own room's line, never a far jump's edge.
+
 ## Decisions and evidence
 
 Block B5 (docs/tasks/blocks/BLOCKS.md).
@@ -37,3 +39,19 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: rooms 113239 and 113238: confirm the south wall stands on 113239's own line and nothing stands on the line 3 cells away; check the dark jagged ground round the rooms
 
 Pictures:
+
+## Capture
+
+Capture rooms: 113239
+Look from the south at the closed side.
+## Closed 2026-12-17 (old-bugs batch 12): fixed, the acceptance's census proves it
+
+- The rule is on main: bake/side_pieces/side_portals.py far_jump() and one_face(..., landing=...) (B5 step 5, 2026-11-30):
+  a one-way far jump of a Portal's way in whose two faces do not meet on one line is split, and the face with no exit is a
+  closed side of its own room's line. Rule test: tests/test_side_portals.py
+  test_a_one_way_far_jump_lands_on_a_closed_side_of_its_own_rooms_line.
+- `tools/side_closers_census.py --room 113239` on the shipped world of 2026-12-17 (manifest key 6a001b4858b6): 113239 south
+  closed, "8 closing pieces of 113239:south|" (its own key, kit building rough); 113239 is in none of the census's fault
+  classes.
+- The 2026-12-01 verifier saw "a wall on all four sides, the south wall included" at the room; its doubt was which room
+  was 113238 and the dark ground round them, not this side.

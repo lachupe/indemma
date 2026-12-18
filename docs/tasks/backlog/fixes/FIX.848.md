@@ -35,3 +35,14 @@ planes_faces.json joined.side_land steep_after and bake/ground_census.py floor_s
 - The coordinator, 2026-12-03: "a notch that can only cut through a floor needs another answer: a ramp, or the way moved", P2 under
   the room.floor row.
 - Evidence: the doors rebake run 20261203-120746-release-land, planes replayed with fix/notch-core: seams 9 -> 6, steep ways 75 -> 93.
+
+## State 2026-12-17 (old bugs batch 17): still open, measured on today's bake
+
+Today's release bake (2026-12-17 14:04, stage 7 planes_faces.json joined.side_land) reads steep_after 97 of 24,526 walked ways (steep_before
+288): by kind made:steep:held 6, water:steep:held 1, wild:steep:held 15 (22 held, where a stand or a core blocks the grade), and
+made 11 + water 23 + wild 41 steep:far (75, too far apart for the slope's reach). cores_mask() still keeps every floor's core, so the
+held ones are this record's class; the count is over the 75 of before fix/notch-core. Not attempted in this batch: the answer (treads
+beside the core as side_land's `steps` lay down a high bank, the way moved along its side, or a climb reading) is a bake design for the
+ways' owner, and its proof is a planes replay of a release run (ADR 0140: no worker bake). Next: the Bake reshaping track (ways files go
+there) lists the 22 held ways with their rooms from a replay (`still_steep`/`steep_pairs` are in the replay's report, not in the stage
+copy), picks the answer per class and holds steep_after to <= 75 with ground_census floor_seams() unchanged.
