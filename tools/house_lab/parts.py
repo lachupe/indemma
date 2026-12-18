@@ -62,7 +62,7 @@ TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q
 DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), trim=None, face=None)
 CASTLE_WALL = replace(DWARVEN_HALL)
 NARROW_HOUSE = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth,
-                       plot=(q(4), q(6)), trim=q("0.3"), face=q("0.3"))
+                       plot=(q(5), q(8)), trim=q("0.3"), face=q("0.3"))
 DEFAULT_FAMILY = "timber_house"
 NARROW_FAMILY = "narrow_house"
 

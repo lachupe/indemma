@@ -511,22 +511,49 @@ PLOT_LOOKS = (("gable", "thatch"), ("gable", "shingle"), ("low", "slate"), ("fla
 PLOT_STOREYS = (1, 2, 3)
 FRONT_OPENINGS = (1, 3)
 COLUMN_STOREYS = 2
+PLOT_COUNT = (2, 3)
 
 
-def plot_bases(family: str) -> tuple[str, ...]:
+def front_share(width: Fraction, stone: Fraction, windows: tuple[str, ...], door: bool,
+                family: str) -> tuple[Fraction, Fraction] | None:
+    trim, height = P.MEASURES[family].trim, P.STOREY - stone
+    if trim is None or height <= 0:
+        return None
+    door_part = P.PARTS[P.KITS[family].apertures["door"][0]]
+    frame = 2 * trim * height + (width - 2 * trim - (door_part.length if door else 0)) * trim
+    clear = P.q(0)
+    for key in windows:
+        part = P.PARTS[key]
+        o = part.opening
+        frame += (part.length - o.clear) * (o.head - o.sill + 2 * trim) + 2 * o.clear * trim
+        clear += o.clear * (o.head - o.sill)
+    if door:
+        o = door_part.opening
+        frame += (door_part.length - o.clear) * (o.head + trim - stone) + o.clear * trim
+        clear += o.clear * (o.head - stone)
+    return frame, width * height - frame - clear
+
+
+def frame_fits(width: Fraction, stone: Fraction, windows: tuple[str, ...], door: bool, family: str) -> bool:
+    share = front_share(width, stone, windows, door, family)
+    return share is None or share[0] <= P.MEASURES[family].frame_share * share[1]
+
+
+def plot_bases(width: Fraction, real: bool, family: str) -> tuple[str, ...]:
     trim = P.MEASURES[family].trim or P.q(0)
     under = min(P.PARTS[k].opening.sill for k in P.KITS[family].apertures["window"]) - trim
-    return tuple(b for b, h in STONE_BASES.items() if h is not None and (h + trim <= under or h >= P.LEVEL))
+    back = (P.KITS[family].apertures["window"][0],)
+    return tuple(b for b, h in STONE_BASES.items() if h is not None and (h + trim <= under or h >= P.LEVEL)
+                 and (not real or frame_fits(width, h, back, False, family)) and front_layouts(width, b, real, family))
 
 
 def least_width(kind: str, family: str) -> Fraction:
-    least = P.least_plot(family)
+    least = max(P.MEASURES[family].plot[0], P.least_plot(family))
     return max(least, plan.furnished_width(family)) if kind == "real" else least
 
 
 def plot_range(kind: str, family: str) -> tuple[int, int]:
-    low, high = P.MEASURES[family].plot
-    return math.ceil(max(low, least_width(kind, family)) / STEP), math.floor(high / STEP)
+    return math.ceil(least_width(kind, family) / STEP), math.floor(P.MEASURES[family].plot[1] / STEP)
 
 
 def _fills(kinds: tuple[str, ...], span: Fraction, family: str):
@@ -553,12 +580,7 @@ def _layouts(count: int) -> list[tuple[str, ...]]:
 
 def plot_layouts(span, family: str) -> list[tuple[str, ...]]:
     span = P.q(span)
-    most = int(span / (P.MEASURES[family].plot[0]))
-    for count in range(most, 0, -1):
-        found = [k for k in _layouts(count) if _fillable(k, span, family)]
-        if found:
-            return found
-    return []
+    return [k for count in range(PLOT_COUNT[0], PLOT_COUNT[1] + 1) for k in _layouts(count) if _fillable(k, span, family)]
 
 
 def plot_widths(key: str, span, kinds: tuple[str, ...], family: str, seed: int = 0) -> tuple[Fraction, ...]:
@@ -611,13 +633,21 @@ def column_sets(width: Fraction, family: str) -> tuple[tuple[tuple[Fraction, str
                 at += STEP
 
     grow([], corner)
-    return tuple(c for c in out if _front_fits(width, c, None, family))
+    return tuple(c for c in out if _front_fits(width, c, None, family)
+                 and frame_fits(width, P.q(0), tuple(p for _, p in c), False, family))
 
 
-def window_sets(width: Fraction, storeys: int, real: bool, family: str, rng: random.Random):
+@functools.cache
+def front_layouts(width: Fraction, base: str, real: bool, family: str) -> tuple[tuple[tuple, int | None], ...]:
+    extras, stone = P.KITS[family].extras, STONE_BASES[base]
+    return tuple((c, d) for c in column_sets(width, family) for d in (range(len(c)) if real else (None,))
+                 if (d is None or _front_fits(width, c, d, family)) and any(p not in extras for _, p in c)
+                 and frame_fits(width, stone, tuple(p for i, (_, p) in enumerate(c) if i != d), d is not None, family))
+
+
+def window_sets(width: Fraction, base: str, storeys: int, real: bool, family: str, rng: random.Random):
     extras = P.KITS[family].extras
-    layouts = [(c, d) for c in column_sets(width, family) for d in (range(len(c)) if real else (None,))
-               if (d is None or _front_fits(width, c, d, family)) and any(p not in extras for _, p in c)]
+    layouts = front_layouts(width, base, real, family)
     counts = sorted({len(c) for c, _ in layouts})
     while True:
         count = rng.choice(counts)
@@ -689,27 +719,19 @@ def split_frontage(key: str, street: Street, exit: str, span=P.CELL, family: str
     rng = random.Random(f"{key}:looks:{seed}")
     houses, prior, faces = [], None, set()
     for i, (kind, width) in enumerate(zip(kinds, widths)):
-        plot = f"{key}-{i}"
-        choices = [(n, look, base) for n in PLOT_STOREYS for look in PLOT_LOOKS for base in plot_bases(family)
-                   if prior is None or (n != prior[0] and look != prior[1] and base != prior[2])]
-        rng.shuffle(choices)
-        house = None
-        for storeys, look, base in choices:
-            sets = window_sets(width, storeys, kind == "real", family, rng)
-            for _ in range(8):
-                candidate = _plot(plot, width, storeys, kind == "real", exit, look, family, next(sets))
-                if front_face(candidate, exit) in faces:
-                    continue
-                candidate = _house(plot, candidate, street.key, "playable", base, "small", variation=Variation(seed, IRREGULAR))
-                if not checks.front_faults(built(candidate), P.MEASURES[family]):
-                    house = candidate
-                    break
-            if house is not None:
-                break
-        if house is None:
-            raise ValueError(f"{key}: plot {plot} finds no face its row does not already show whose frame keeps its share and rail")
+        plot, real = f"{key}-{i}", kind == "real"
+        choices = [(n, look, base) for n in PLOT_STOREYS for look in PLOT_LOOKS for base in plot_bases(width, real, family)
+                   if (n, look) not in faces and (prior is None or (n != prior[0] and look != prior[1] and base != prior[2]))]
+        if not choices:
+            raise ValueError(f"{key}: plot {plot} finds no storeys, look and base its row does not already show")
+        storeys, look, base = rng.choice(choices)
+        fixture = _plot(plot, width, storeys, real, exit, look, family, next(window_sets(width, base, storeys, real, family, rng)))
+        house = _house(plot, fixture, street.key, "playable", base, "small", variation=Variation(seed, IRREGULAR))
+        faults = checks.front_faults(built(house), P.MEASURES[family])
+        if faults:
+            raise AssertionError(f"{key}: plot {plot} was built from parts whose frame fits, yet {faults[0]}")
         prior = (storeys, look, base)
-        faces.add(front_face(house.fixture, exit))
+        faces.add((storeys, look))
         houses.append(house)
     real = houses[kinds.index("real")].key
     return houses, Split(key, exit, family, P.q(span), tuple(h.key for h in houses), real)
@@ -1279,12 +1301,13 @@ def split_faults(town: Town, docs: dict[str, dict | None] | None = None) -> list
                        for o in f.openings if walled(h, f, o, touched))
         for h in plots:
             least = least_width("real" if h.key == s.real else "fake", s.family)
+            most = P.MEASURES[s.family].plot[1]
             if h.footprint[0] < least:
                 out.append(f"{s.key}: plot {h.key} is {float(h.footprint[0]):g} wide, under the {s.family} least of {float(least):g}")
-        most = len(next(iter(plot_layouts(s.span, s.family)), ()))
-        if len(plots) != most:
-            out.append(f"{s.key}: holds {len(plots)} plots, the {float(s.span):g} frontage takes {most} within the "
-                       f"{s.family} plot range")
+            if h.footprint[0] > most:
+                out.append(f"{s.key}: plot {h.key} is {float(h.footprint[0]):g} wide, over the {s.family} most of {float(most):g}")
+        if not PLOT_COUNT[0] <= len(plots) <= PLOT_COUNT[1]:
+            out.append(f"{s.key}: holds {len(plots)} plots, a split holds {PLOT_COUNT[0]} to {PLOT_COUNT[1]}")
         out.extend(f"{s.key}: plots {a.key} and {b.key} are both {float(a.footprint[0]):g} wide"
                    for a, b in zip(plots, plots[1:]) if a.footprint[0] == b.footprint[0])
         out.extend(f for h in plots for f in _front_faults(s, h))
