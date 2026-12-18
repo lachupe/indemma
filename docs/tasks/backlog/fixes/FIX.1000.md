@@ -6,6 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "package"
+branch: "fix/1000-rock-face-climb-1217@286a948e8225d7584ebbd3eafe05f59888773028"
+stage_note: "13:00 bake window package (ADR 0421); after the bake pictures of 10037"
 ---
 
 # FIX.1000 — 10037: the way up is drawn as a rock column with a timber slab and a plank frame floating in the air above it, from a record that reads hole although the room's words describe a massive rock with a steep face
@@ -72,3 +75,10 @@ at way.kind / way.mouth, and the reading of "hole" for this rock climb.
 
 Capture rooms: 10037
 Look from the north at the rock face with the way up, then from the east.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Waiting (stage package). fix/1000-rock-face-climb-1217 @ 286a948e8225d7584ebbd3eafe05f59888773028, not on origin/main,
+handed over 2026-12-18 for the 13:00 bake window (ADR 0421; the coordinator's package after bake1218b). Review:
+<storage>/ticket-analysis-1216/review-1000.md, re-review "FIX (pictures only)": no code change asked; after the bake, pictures of
+10037 (north, east, west, overview) must show the rock face with holds and nothing in the air. Then the screenshot list.

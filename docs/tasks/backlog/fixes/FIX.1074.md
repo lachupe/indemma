@@ -1,7 +1,7 @@
 ---
 id: "FIX.1074"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -70,3 +70,10 @@ Blockers / unverified: none
 Verdict: done. Landed by merge 66caa829b6 (commits 96bb4d38f4..10fd62c599): package_live in tools/godot_slot.sh, LAYOUT CHANGED in
 preflight.py, --after-package waits in land.sh, phases and the merged tree's own tool exec in land_package.sh. Its six covering test
 modules pass on main (158 tests). The open follow-up is FIX.1168.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Verification (review owed), not closed. Tools only: landed by merge 66caa829b6 (96bb4d38f4..10fd62c599). The 2026-12-17
+check (<storage>/ticket-analysis-1216/oldbugs-25-results.md) found all five acceptance points on main and its six test modules green
+(158). No independent review is on file, so it is not closed: a fresh reviewer reads the check and closes it. Nothing to picture.
+Follow-up FIX.1168 stays open.

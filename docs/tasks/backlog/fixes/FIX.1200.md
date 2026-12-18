@@ -6,10 +6,13 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 landed: "06e12cd548e0 2026-12-17"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1200 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+verification: {"visual": "110713 shows a ladder beside the pier, no stair well under it into the water"}
+topic_plan: "self"
+fast_check: "tests/test_ground_ways.py PierWays"
+deep_check: "a picture of 110713 after the bake"
+stage: "shots"
+stage_note: "landed, baked in bake1218b; picture of 110713 (ladder beside the pier)"
 ---
 
 # FIX.1200 — A pier's way down is the ladder its words name beside the deck, never a stair well hanging under it into the water
@@ -55,3 +58,10 @@ stairs" contradicts ADR 0228's stand_free ("with none in the room the way takes 
 else"). In the kept world 34 words-named ladders are freed that way (22 stairs, 7 slope, 2 hole, 3 trapdoor) plus 87 climbs; left
 as ADR 0228 says until the user decides. The found tool's GDScript twin (tools/found_gd/ways/way_rules.gd) still carries the old
 bridge-only deck_pair().
+
+## Reconciled 2026-12-18 (Stabilize)
+
+To the screenshot list (stage shots). Landed cca743251a and 06e12cd548 (a deck's way down is the ladder beside it), inside
+the release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53). Review: <storage>/ticket-analysis-1216/ladder-1200-review.md (HOLD on the acceptance wording only, answered by 06e12cd548).
+Look at: 110713, a ladder beside the pier, no stair well under it into the water.
+Capture rooms: 110713

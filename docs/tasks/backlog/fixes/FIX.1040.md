@@ -1,7 +1,7 @@
 ---
 id: "FIX.1040"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -54,4 +54,11 @@ Verdict: needs-verification. The only pictures are from the 12-09 bake (an axis-
 Today's ground owner record has no plate rect for 97453 or its neighbours 6949, 6951 and 97452 in the world frame, so the lines are
 not a plate cut there. Proof: the play-north view of the next bake shows no rectangle at 97453.
 
+Capture rooms: 97453
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Verification. No fix of its own: the 2026-12-17 check found no plate rect for 97453 or its neighbours in the ground owner record,
+so the lines are not a plate cut. Bakes have run since (release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53)). Look at: 97453 play-north, no thin dark rectangle on the ground. No
+`landed:`: capture by id.
 Capture rooms: 97453

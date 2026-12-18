@@ -1,14 +1,11 @@
 ---
 id: "FIX.977"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/977-face-rooms-1217"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T19:51:32Z"}
 ---
 
 # FIX.977 — A front stair at a face: the plate should reach the face, the stair does not leave it
@@ -125,3 +122,12 @@ margin on every side, so a plate short by the margin would be judged not to hold
 check changed with it, a ticket of its own. The plate reaches the margin past the stair instead.
 
 Why the stage refused 118313, 120809 and 98060 that the landed world holds: not read (needs a planes stage run, a bake).
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Verification, not closed. The fix (a front stair at a face: the core reaches it, ADR 0424) is on origin/main 0d0c5365d3 and inside the release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53)
+(5810bab2ce, 01093c9ec5; branch tip b13e86fee7 only merges main). `Refs:` only, so no `landed:`: capture by id. Review:
+<storage>/ticket-analysis-1216/review-977.md (FIX answered by ADR 0424 and the split of 14417 to FIX.1232).
+Look at: the front stairs of 111584, 120813 and 9610 stand on their room's plate with its footing margin, no stair off the plate.
+14417 is FIX.1232.
+Capture rooms: 111584, 120813, 9610

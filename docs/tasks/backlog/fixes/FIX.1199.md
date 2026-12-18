@@ -6,10 +6,13 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 landed: "749fa49ab840 2026-12-17"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1199 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+verification: {"visual": "with Discovery on 3029 north, 6859 east, 106590 east, 5617 west and 891 show the face's own wall across the doorway; found, the door"}
+topic_plan: "self"
+fast_check: "tests/test_face_cover.py"
+deep_check: "tests/way_object_smoke.gd check_covers and check_kit_fronts"
+stage: "shots"
+stage_note: "landed, baked in bake1218b; pictures of 3029 N, 6859 E, 106590 E, 5617 W, 891 unfound and found"
 ---
 
 # FIX.1199 — A hidden door's cover is cut from its own face's wall (course, hedge, cave rock), never a stretched kit piece or a plain block
@@ -83,3 +86,13 @@ verbatim: "The door (scree) is not really covering the exit"
 The picture (`<keep>/finds/request-pictures/5f6d1301c6de5ccdc1522e4ee6f7df4a.webp`), from inside the cave room facing the
 doorway: a low pale rock lump fills only the bottom third of the cut opening; above it the opening is open and black. The
 verifier checks 891's scree cover after this ticket's bake reached the user's install.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+To the screenshot list (stage shots). Landed 7641d02469 .. c967041b99 (cover cut from its own face's wall), inside the
+release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53). Reviews: <storage>/ticket-analysis-1216/cover-1199-review.md (LAND in a baking package), cover-1199-layer-review.md (LAND).
+Look at, with `#discovery unfound` and `#discovery found`: 3029 north / 1930 south (drystone course across the doorway), 6859 east and
+106590 east (cave shell rock), 5617 west (mannish wall cut to the window), 891 Dark Alcove (the scree cover fills its doorway).
+Capture rooms: 3029, 6859, 106590, 5617, 891
+Capture set-up: #discovery unfound
+Capture set-up: #discovery found

@@ -6,6 +6,9 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+stage: "package"
+branch: "fix/935-squashed-house-1217@9da08b0227ee788c27062d4a17c2738795e1ea9c"
+stage_note: "13:00 bake window package (5 7 7p 7s); part d (causes 1, 3-5) still open"
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
@@ -120,3 +123,12 @@ Still real and wider than the five of 2026-12-05. On main 708a8646f0 (one headle
   starts from the window ray of one `stopped by space` way (e.g. 118073:west|118154:east, a field space and a world house) and names the
   placement (LocalSpaceRoot's drawn bounds at a way out of the space).
 - Size: one fresh worker for the placement rule plus a rule test; needs a bake and pictures of two of the ways after.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Waiting (stage package), not complete. Landed on origin/main: the passage measure at figure size and the six walled ways
+probed (7be711acae, 47524e9959, 8841208bf3). Waiting: fix/935-squashed-house-1217 @ 9da08b0227ee788c27062d4a17c2738795e1ea9c (named
+house models fit their box, ADR 0425), handed over for the 13:00 bake window. Reviews: <storage>/ticket-analysis-1216/review-935.md,
+review-935c.md (third review FIX for one helper, answered by 9da08b0227; no fourth review on file). Still open in this record:
+part d, causes 1 and 3-5 (2219 north, 2224 south, the Large_Tent asset). After the bake: tents 113198, 13788, 14428, 1880 north from
+outside, 2217 and 2219 from both sides.

@@ -46,3 +46,9 @@ cover not filling the doorway) went to FIX.1199's Covers.
 
 Updated: 2026-12-17 Europe
 Next: a fixer finds the click order and the marks' visibility rule.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Waiting (stage gate), not landed and not handed over yet. fix/1238-door-click-instance-1217 @
+1dee8aa7e4b5b10d4232e1bb29fa738115164992 (game and tests, no bake). Review: <storage>/ticket-analysis-1216/review-1238.md, re-review
+LAND. Needs its PLEASE LAND to the coordinator. After landing: a picture of 891 zoomed in, a click on the scree door picks the door.

@@ -132,3 +132,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1460.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.

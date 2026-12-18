@@ -40,3 +40,7 @@ Implemented: nothing
 Validation: none
 Next action: after the one-wall slice lands, move the arch and the leaf's hinge across by half the depth difference
 Blockers / unverified: the one-wall slice must land first
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned. Its blocker, FIX.793's one-wall slice, has landed (70a2129752).

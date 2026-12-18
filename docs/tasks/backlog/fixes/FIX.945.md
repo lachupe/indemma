@@ -1,7 +1,7 @@
 ---
 id: "FIX.945"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "look/doors"
 renamed_from: []
@@ -53,3 +53,10 @@ course (both faces `wall: course:cliff_face`, flanks 2.99 and 5.21), so it no lo
 `rock`; FIX.794 and FIX.1199 (12-16, 12-17) changed how a leaf is seated and covered. Whether it now reads as a door needs
 a picture.
 Picture wanted on today's main: 111448 eyes facing south (the door in the cliff face, closed).
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Verification. No fix of its own: since the 12-05 picture the way stands in a cliff face's course (111448:south|111647:north) and
+FIX.794 and FIX.1199 changed how a leaf is seated and covered; bakes have run since (release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53)). A picture decides whether it is still real.
+Look at: 111448 eyes facing south, the closed door reads as a framed door in the cliff, not a flat untextured slab. No `landed:`:
+capture by id.

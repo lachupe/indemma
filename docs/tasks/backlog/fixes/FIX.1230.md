@@ -45,3 +45,7 @@ errs safe today (ignores terrains, tags and the slope fit, so it never marks a d
 ## Handoff / resume
 
 Updated: 2026-12-17. Not started.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.

@@ -76,3 +76,9 @@ from the final letters. Options:
    whose end is not proved, and a bound on it would be a clamp.
 3. No stamp: closed_sides closes a room's side toward a footprint whenever the room stands more than a step off the
    level. Smallest change, but the player sees a face where today there is a seam and the land itself stays unlaid.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Parked 2026-12-18: the closed_sides/left_off measure must change before it rides; branch fix/976-level-once-1217 @ 5726e16300
+(round 5). Its own probe expects 41-51 footprints left_off after a bake, so tests/test_footprint_levels_baked.py would turn a bake red.
+The coordinator keeps it out of every package. Status open, no stage. Orga's stopped attempt: <storage>/tmp/fix976b.

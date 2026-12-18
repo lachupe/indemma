@@ -1,7 +1,7 @@
 ---
 id: "FIX.380"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "layout"
 renamed_from: []
@@ -105,3 +105,12 @@ The rule landed on main (merge 6e81028e0f of origin/fix/380-miniature-rule-1216 
 d580f45ea6; no Fixes trailer). What remains is named in the Blockers above and is the user's, place by place (full-size
 miniatures, too-small ones such as Fornost and Hobbiton, storey rendering inside instances), plus the coordinator's found refresh
 and arrow census after the bake. Not closed here.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Verification, not complete. The rule (exits down squeezed become instances, an instance is never split, ADR 0406) is on origin/main 0d0c5365d3
+since bake1217h (merge 6e81028e0f: 06187e7b81, f63d22710e, d580f45ea6) and in every bake since, the release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53) included. `Refs:` only, so no
+`landed:`: capture by id. Look at: 102652 An Elegant Kitchen and 18762 Under the Barn drawn full size in their instances, the way down
+an arrow into the instance. Still open in this record, the user's place by place: full-size miniatures, too-small ones (Fornost,
+Hobbiton), storey rendering inside instances; the coordinator's arrow census after the bake.
+Capture rooms: 102652, 18762

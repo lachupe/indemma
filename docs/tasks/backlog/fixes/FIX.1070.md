@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "package"
+branch: "fix/1070-frame-land-floor-1217@5d37c188b7dca3241de4556f258fcab8f4db9247"
+stage_note: "13:00 bake window package (bake 8f 8g 8i); review LAND"
 ---
 
 # FIX.1070 — Frame land under a house model: InstanceSurround cuts a modelled room's rect by layout membership while the window hides its Ground (the body outside), so the frame's land shows a hole
@@ -52,3 +55,9 @@ InstanceSurround.claimed_cut() still cuts by layout membership and the shell pre
 does not rebuild the surround. The acceptance settles what the player sees, but the fix is more than one problem: a baked list of
 frame held rooms (a bake contract, a bake needed), claimed_cut reading it with its own decider deleted, the surround key and a
 rebuild on floor toggles, and the drawn_ground_smoke frame part. Left for a planned branch; nothing started.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Waiting (stage package). fix/1070-frame-land-floor-1217 @ 5d37c188b7dca3241de4556f258fcab8f4db9247, not on origin/main,
+handed over 2026-12-18 01:02 for the 13:00 bake window (needs bake 8f, 8g, 8i). Review: <storage>/ticket-analysis-1216/review-1070.md
+(LAND). After the bake: map-tier smokes and pictures of a modelled house's frame land with no hole.

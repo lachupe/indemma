@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "gate"
 branch: "indemma-libs:fix/473-needs-not-affects-1217@5464e68"
-stage_note: "libs branch waits for its merge into indemma-libs main; then the client need filter goes"
+stage_note: "queued by the coordinator 2026-12-18: libs main fast-forwards after Indemma main is green; then the client need filter closes it"
 assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T10:15:57Z"}
 ---
 
@@ -71,3 +71,9 @@ anymore." and "You feel less thirsty." as well as "You do not feel thirsty..." (
 hunger's one old end ("You do not feel hungry anymore.") came with bf5124d. The wrong CombatLines hunger/thirst comment and the
 comments the branch added are deleted; the hunger/thirst AFFECT_LINE rows stay (they still tag the lines COMBAT_AFFECT; their
 names are filtered by charAffectName()). charNeedsTest covers both lines; ctest 32/32; clang-format clean.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Waiting (stage gate). indemma-libs fix/473-needs-not-affects-1217 @ 5464e68 was handed over 2026-12-18 11:20; the coordinator
+queued it (board a62f1aac96bb): libs main fast-forwards after Indemma main is green and a quick gate against it passes. Then the client
+follow-up (EffectNotices need filter, hud_lower_right_smoke need case) closes the ticket.

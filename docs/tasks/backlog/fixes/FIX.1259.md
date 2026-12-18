@@ -9,7 +9,7 @@ owner: "unassigned"
 verification: {}
 landed: "701b87d2aa85 2026-12-18"
 stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1259 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+stage_note: "tests only (doorway_openings_smoke, door_leaf_kits_smoke) landed 701b87d2aa; waits for an independent review, then done"
 ---
 
 # FIX.1259 — Main red: doorway_openings_smoke (gate opening depth vs piece) and door_leaf_kits_smoke (dwarven opening 0.75 wide, pair leaf without pieces) at e2421f3947
@@ -53,3 +53,10 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Tests only, landed 701b87d2aa (land/mainred-1218, inside the release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53)): doorway_openings_smoke checks the throat rule and
+door_leaf_kits_smoke the dwarven clear depth 0.45; the dead "pair" row is gone. Both green headless, tests/test_door_fit.py 42 passed
+(<storage>/ticket-analysis-1216/fix-1259.md). No independent review on file, so not closed: it stays at live until a fresh reviewer
+checks 701b87d2aa. Nothing to picture.

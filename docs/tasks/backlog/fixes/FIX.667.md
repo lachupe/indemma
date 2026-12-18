@@ -7,9 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "bbbdc294121d 2026-12-04"
-stage: "fixing"
-branch: "fix/cave-hand-ways-wide"
-stage_note: "acceptance 2026-12-08: broken, see the record"
 ---
 
 # FIX.667 — Wall lamps of shell room 113517 Excavated Tunnel hang off the rock (props_smoke)
@@ -67,3 +64,9 @@ The user's words (tools/accept.py, 2026-12-08-2309.json):
 ## Closed 2026-12-11
 
 Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (bbbdc29412 2026-12-03 A wall slot in a cave shell's room stands on its rock or nowhere (FIX.); not re-verified by picture.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Stage cleared. The record was closed on the user's order of 2026-12-11 (done) but kept stage `fixing` on
+fix/cave-hand-ways-wide. The lamp look the user called broken on 2026-12-08 ("Now its some city or even victorian city lamps") waits
+as Question 1 of FIX.1008, not here.

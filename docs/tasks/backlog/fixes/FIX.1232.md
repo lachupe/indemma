@@ -45,3 +45,7 @@ Implemented: nothing
 Validation: none
 Next action: read why the layout puts 14417's frame front within the margin of 14416's core
 Blockers / unverified: no bake read for these two rooms
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.

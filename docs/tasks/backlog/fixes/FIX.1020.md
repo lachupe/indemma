@@ -1,14 +1,11 @@
 ---
 id: "FIX.1020"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/1020-found-built-face-1217"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T20:13:28Z"}
 ---
 
 # FIX.1020 — Door 18534 south: its leaf reaches 4.05 into the lid of its building
@@ -107,3 +104,13 @@ Needs a bake. After it, the census of found_leaf rock on sides with a built face
 once found. Left open: buildings_smoke red on 5994/107263 (ways up inside storeyed buildings reaching the lid), so it
 stays parked.
 
+## Reconciled 2026-12-18 (Stabilize)
+
+Verification, not closed. The fix (bake/edges door_look.found_of judges the built face, `built_kit`; d2d40f61e2 after review
+b24's FIX was answered) is on origin/main 0d0c5365d3 and inside the release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53); it landed by `Refs:`, so the record has no `landed:` and the capture queue
+does not take it: capture by id (`python3 tools/verify_tickets.py capture FIX.1020`). Review: <storage>/ticket-analysis-1216/review-b24.md.
+Look at: 18534 south and 18525 north with `#discovery found`, the leaf fits its gate under the lid from both faces. Check: the census
+of found_leaf rock on sides with a built face is 0. Not this ticket: buildings_smoke stays parked for 5994 and 107263 (ways up into
+the lid).
+Capture rooms: 18534, 18525
+Capture set-up: #discovery found
