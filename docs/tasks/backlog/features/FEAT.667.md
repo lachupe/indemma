@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused GDScript HUD/news reader smoke test"
 deep_check: "quick_gate.sh + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 1 parallel stabilization batch (2026-12-19)"
+stage: "gate"
+branch: "feat/667-global-reader-1219@09cdf2d2c9540d90f1d3322389ec4c23b75a5c57"
+stage_note: "quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-18T23:44:12Z"}
 ---
 
 # FEAT.667 — Global reader full vertical height with margins and auto-load default option
