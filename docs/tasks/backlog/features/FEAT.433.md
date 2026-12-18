@@ -1,7 +1,7 @@
 ---
 id: "FEAT.433"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -115,6 +115,10 @@ The user's words (tools/accept.py, 2026-12-08-2309.json):
 > I do not understand. get returns Ok. or some failure messages. 
 > Not sure what you mean.
 
-## Question for the user
+## Answer 2026-12-17
 
-Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
+The question: Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
+
+The user's words (tools/accept.py, 2026-12-17-2313.json):
+
+> done, close

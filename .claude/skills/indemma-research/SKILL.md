@@ -1,5 +1,6 @@
 ---
 name: indemma-research
+disable-model-invocation: true
 description: >-
   Run a study for Indemma from question to recorded finding: a game or lore study (rooms' words, places, lore, a
   census), a reading run through the Batch API, a web or source search, or an engineering study. Use for "study",

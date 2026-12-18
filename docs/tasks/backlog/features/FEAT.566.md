@@ -1,7 +1,7 @@
 ---
 id: "FEAT.566"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -47,3 +47,8 @@ Implemented: nothing; filed from the plan's draft text
 Validation: none
 Next action: the land shader's session takes it; a prototype picture set of three places
 Blockers / unverified: PERF.15 not landed
+
+## Decision (the user, 2026-12-17)
+
+Asked whether the plain land shader is still wanted now that every shader variant is within the 16 texture inputs (PERF.15 and PERF.62
+closed 2026-12-10), the user chose "Drop it". Superseded by PERF.15 and PERF.62: old GPUs use the normal land shader within the limit.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.499"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -35,6 +35,10 @@ The Coordinator, 2026-12-03: "yes. File the ticket and build it small ... It's f
 
 The capture console change merged in `6a8066e238`. Check both a centred opening and the no-way result against the two acceptance cases.
 
-## Question for the user
+## Answer 2026-12-17
 
-Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
+The question: Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
+
+The user's words (status board answer 05d28befd244, 2026-12-17 23:07):
+
+> close
