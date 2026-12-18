@@ -12,9 +12,10 @@ fast_check: "zones_smoke, minimap_smoke, minimap_source_smoke"
 deep_check: "storage probe loading-1216/minimap/mm.gd: spawn, first far view, relocations 117089 and 6321; tools/minimap_probe.gd pan and zoom"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
 landed: "82303cc70a84 2026-12-18"
+checked: {"measurement": {"condition": "No frame over 10 ms from view.minimap, view.zones or explorer.areas; the minimap within its 9 ms slice on relocations to 117089 and 6321", "landed": "82303cc70a84 2026-12-18", "evidence": "Read back from <storage>/loading-1216/minimap.md, run after-warm (branch fix/minimap-prep-1217 tip 10e93d6014, landed as 82303cc70a84): spawn long frame has no view.minimap; take_places 0.0, minimap.places 0.0, restyle 0.0 ms; first far view explorer.areas worst 0.9 ms; relocations minimap worst 8.7 and 8.4 ms (within 9 ms slice). Warm runs only, no after-cold run recorded."}}
 stage: "live"
 branch: "fix/minimap-prep-1217"
-stage_note: "Coordinator \u00b7 measurement \u00b7 No frame over 10 ms from view.minimap, view.zones or explorer.areas; the minimap within its 9 ms slice on relocations to 117089 and 6321"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare PERF.144"
 ---
 
 # PERF.144 — Minimap and zone map ready before they show: no long frame from them at a relocation or the first far view
