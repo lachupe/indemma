@@ -1,15 +1,13 @@
 ---
 id: "FIX.1158"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "2ce6f891df41 2026-12-15"
 asked_user: "2026-12-16 2ce6f891df41 08e5e8e4c1f278a2 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
-branch: "fix/sound-pool-dec15"
 ---
 
 # FIX.1158 — Sound: keep the caster and target distinct for incoming spell direction and impact
