@@ -120,9 +120,9 @@ static func batch(room: MapRoomView, label: String, mesh: Mesh, placements: Arra
 	BatchPoses.keep(node, placements)
 	room.add_child(node)
 
-static func ground_material(room: MapRoomView, mesh: Mesh, tint: Color) -> ShaderMaterial:
+static func ground_material(tone: RoomTone, mesh: Mesh, tint: Color) -> ShaderMaterial:
 	return Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D,
-		tint.lerp(Color.WHITE, 0.35), room.kit_saturation)
+		tint.lerp(Color.WHITE, 0.35), tone.saturation)
 
 static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary, overlay: MapOverlay = null) -> void:
 	var job: DressingJob = dressing_job(room, catalogue, patch, overlay)
@@ -136,15 +136,27 @@ static func dressing_job(room: MapRoomView, catalogue: MapCatalogue, patch: Dict
 	var job := DressingJob.new()
 	var build: Dictionary = GraphicsSettings.room_build()
 	var kit_light: bool = str(build["trees"]) == "light"
-	job.site = DressingSite.of(catalogue, overlay, room.id, DiscoveryPolicy.of(catalogue), room.ground_facts, room.sides_known, kit_light)
-	RoomArea.keep(room, job.site.play_area)
+	var fill: RoomFill = RoomFill.of(catalogue)
+	var knowledge: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	job.key = RoomFill.dressing_key(catalogue)
+	job.row = RoomTiles.dressing_row(catalogue, room.id, str(job.key[0]), overlay, knowledge)
+	if job.row >= 0 and fill.dressing_ready(job.row, job.key):
+		job.site = DressingSite.laid_of(catalogue, room.id, patch, kit_light)
+		var vertical: Array[String] = []
+		job.site.roads = room.ground_facts.road_lines
+		job.site.play_area = DressingSite.play_area_of(catalogue, room.id, PlayZone.of(catalogue, room.id),
+			DressingSite.anchors_of(catalogue, overlay, room.id, vertical), job.site.roads, room.sides_known, job.site.terrain)
+		job.site.area = job.site.play_area.laid()
+		RoomArea.keep(room, job.site.play_area)
+	else:
+		job.site = DressingSite.of(catalogue, overlay, room.id, knowledge, room.ground_facts, room.sides_known, kit_light)
+		RoomArea.keep(room, job.site.play_area)
+	fill.note_dressing(job.row >= 0)
 	job.catalogue = catalogue
 	job.overlay = overlay
 	job.patch = patch
 	job.features_on = overlay != null and bool(build["features"])
 	job.ground_tint = Color(str(patch.get("ground_color", Vocab.ground_colour(room.terrain))))
-	room.tree_mood = job.site.mood
-	room.tree_species = job.site.species
 	FrameBudget.end(&"dress.gather")
 	return job
 
@@ -396,30 +408,30 @@ static func warm_drawn() -> Array[Dictionary]:
 	return [{"piece": eye_batch(1)}]
 
 static var _canopies: Dictionary[String, Mesh] = {}
-static func canopy_mesh(room: MapRoomView, mesh: Mesh, from_above: bool = true) -> Mesh:
+static func canopy_mesh(tone: RoomTone, mesh: Mesh, from_above: bool = true) -> Mesh:
 	var make: Callable = func() -> Mesh:
 		var copy: Mesh = GpuReadback.copy(mesh)
 		for surface: int in range(copy.get_surface_count()):
-			var own: ShaderMaterial = room.kit_surface_material(mesh, surface)
+			var own: ShaderMaterial = tone.surface_material(mesh, surface)
 			copy.surface_set_material(surface, Palette.crowned(Palette.canopy(own) if from_above else Palette.foliage(own), mesh, surface))
 		return copy
 	if ModelMeshes.is_stand_in(mesh):
 		return ModelMeshes.derived(mesh, make)
-	var key: String = "%d|%s|%.3f|%s" % [mesh.get_instance_id(), room.kit_tint.to_html(), room.kit_saturation, from_above]
+	var key: String = "%d|%s|%.3f|%s" % [mesh.get_instance_id(), tone.tint.to_html(), tone.saturation, from_above]
 	if not _canopies.has(key):
 		_canopies[key] = make.call()
 	return _canopies[key]
 
 static var _toned: Dictionary[String, Mesh] = {}
-static func toned_mesh(room: MapRoomView, mesh: Mesh) -> Mesh:
+static func toned_mesh(tone: RoomTone, mesh: Mesh) -> Mesh:
 	var make: Callable = func() -> Mesh:
 		var copy: Mesh = GpuReadback.copy(mesh)
 		for surface: int in range(copy.get_surface_count()):
-			copy.surface_set_material(surface, room.kit_surface_material(mesh, surface))
+			copy.surface_set_material(surface, tone.surface_material(mesh, surface))
 		return copy
 	if ModelMeshes.is_stand_in(mesh):
 		return ModelMeshes.derived(mesh, make)
-	var key: String = "%d|%s|%.3f" % [mesh.get_instance_id(), room.kit_tint.to_html(), room.kit_saturation]
+	var key: String = "%d|%s|%.3f" % [mesh.get_instance_id(), tone.tint.to_html(), tone.saturation]
 	if not _toned.has(key):
 		_toned[key] = make.call()
 	return _toned[key]

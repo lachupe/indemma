@@ -266,6 +266,7 @@ func finish_load(result: Dictionary) -> void:
 
 func begin_settling() -> void:
 	startup.begin("rooms")
+	startup.begin("tiles")
 	startup.begin("distant")
 	_distant_note = "" if ports.map.window().horizon.building else "the level drawn made at once with the view"
 	if ports.map.horizon_view.building:
@@ -297,6 +298,7 @@ func watch_startup() -> void:
 	startup.view_held = ports.map.loading() and warmup.holding_load()
 	if ports.map.window() != null:
 		ports.map.window().hold_reach(warmup.holding_view())
+		ports.map.window().starting = startup.is_active()
 	if warmup.holding_view():
 		warmup.view_built(ports.map.window() != null and ports.map.window().drawn_whole())
 	if startup.is_active():
@@ -309,6 +311,13 @@ func watch_startup() -> void:
 					startup.end("rooms", {"done": made, "total": made})
 				else:
 					startup.count("rooms", made - ports.map.window().waking_count(), made + ports.map.window().pending.size())
+			if startup.state_of("tiles") == "running":
+				var tiles: RoomFill = RoomFill.of(ports.map.catalogue())
+				if tiles.ready():
+					startup.end("tiles", {"done": tiles.floors_made, "total": tiles.floors_made, "note": "%d tiles in %d ms" % [tiles.tile_count(), tiles.took_ms]})
+				else:
+					var made: Vector2i = tiles.progress()
+					startup.count("tiles", made.x, made.y)
 			if startup.state_of("distant") == "running":
 				var distant: Vector2i = ports.map.window().horizon.progress()
 				if ports.map.window().horizon.making_any():

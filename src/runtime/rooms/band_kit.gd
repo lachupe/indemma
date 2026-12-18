@@ -173,8 +173,7 @@ static func band_flush(view: MapRoomView, surface: Node3D, ctx: Dictionary, at: 
 		var key: String = "%s|%s|%d|%s" % [add[0], add[1], material.get_instance_id() if material != null else 0, add[5]]
 		if not batches.has(key):
 			var placed: Array[Transform3D] = []
-			# A tree in its own colours, trunk and leaves: the room's copy of its mesh (TerrainDressing.toned_mesh()).
-			batches[key] = {"piece": add[0], "role": add[1], "mesh": add[2] if material != null else TerrainDressing.toned_mesh(view, add[2]),
+			batches[key] = {"piece": add[0], "role": add[1], "mesh": add[2] if material != null else TerrainDressing.toned_mesh(RoomTone.of_view(view), add[2]),
 				"material": material, "shadow": add[5], "placements": placed}
 		(batches[key]["placements"] as Array[Transform3D]).append(add[4])
 	var count: int = 0

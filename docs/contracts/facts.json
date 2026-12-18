@@ -683,6 +683,89 @@
    "state": "open"
   },
   {
+   "id": "room_chunks.ready",
+   "sees": "the RAM level of the bake's room tiles: every tile of room_tiles.bin read once on worker threads at Loading (nearest the login room first) and kept for the session, the room records with the placements as bytes; each baked room's floor mesh and laid dressing buffers (ReadyDressing, per room and tree kit and dial) made once and kept, all at Loading when the performance switch prepare_world is on (the fill then takes most of each frame until the start settles, a small slice after), else when the room first asks; the rows' use still asks the player's knowledge (RoomTiles.usable_row)",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_fill.gd:RoomFill",
+   "record": "data/world/room_tiles.bin",
+   "readers": [
+    "src/runtime/rooms/room_tiles.gd",
+    "src/runtime/rooms/room_attach.gd",
+    "src/runtime/rooms/dressing_job.gd",
+    "src/runtime/rooms/terrain_dressing.gd",
+    "src/runtime/world/map_window.gd",
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/render/performance_switches.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_tiles_smoke.gd"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd fill_keeps_every_tile (every tile held, every ground batch of a baked room has a ready floor made once and kept, a new store gets a new fill) and same_ground (the floor drawn from the fill stands, shows and spans like the produced one)",
+   "ticket": "FEAT.664",
+   "state": "open"
+  },
+  {
+   "id": "room_shell.facts",
+   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, the main thread waiting so the knowledge stands still), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/shell_facts.gd:ShellFacts",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_fill.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/room_sides.gd",
+    "src/runtime/rooms/room_materials.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_tiles_smoke.gd",
+    "tests/place_envelope_smoke.gd",
+    "tests/unclaimed_strips_smoke.gd"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd fill_prepares_shell_facts (switched on, the fill prepares the facts, the build takes them, they equal the ones made on demand, a secret found or new knowledge makes them anew)",
+   "ticket": "FEAT.664",
+   "state": "open"
+  },
+  {
+   "id": "performance.switches",
+   "sees": "which parts of the world are prepared at start rather than when a room is built: one [performance] section of the renderer file, one key per switch (prepare_world: every room's floors, dressing and cave shells; prepare_wall_facts: every drawn room's walls' facts), each with its name, words and default in one table so a settings tab can list them; an environment word or a user argument (--prepare-world=on) overrides the file for one run",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/performance_switches.gd:PerformanceSwitches",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_fill.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bPREPARE_WORLD_ENV\\b|\\bprepare_world_in\\b|\\blive_prepare_world\\b",
+     "paths": [
+      "src/*",
+      "tools/*",
+      "tests/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.664",
+     "sample": [
+      "const PREPARE_WORLD_ENV: String = \"INDEMMA_PREPARE_WORLD\"",
+      "static func prepare_world_in(path: String = CFG) -> bool:",
+      "static func live_prepare_world() -> bool:"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/room_tiles_smoke.gd"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd fill_keeps_every_tile (each switch prepares its own parts and nothing else; the prepared floors and walls' facts equal what the room's build makes) and same_ground (the floor drawn from the fill stands, shows and spans like the produced one)",
+   "ticket": "FEAT.664",
+   "state": "open"
+  },
+  {
    "id": "side_pieces.drawn_edges",
    "sees": "which edges of the bake's side pieces the game draws (SidePieces.closed): every edge the edge table calls no closed course, void, opening or drawn way left out, and a closed side off the land or an opening no single frame frames; judged on the main thread on the layout as it stands (its version), never on the loader's thread: there the file is only read ahead (SidePieces.read_ahead(), PERF.54, FIX.947)",
    "stage": "game runtime",
@@ -4184,7 +4267,7 @@
     "src/runtime/rooms/dressing_job.gd",
     "src/shared/rooms/dressing_rows.gd",
     "src/shared/rooms/dressing_store.gd",
-    "src/runtime/rooms/room_tiles.gd:dressing_of",
+    "src/runtime/rooms/room_tiles.gd:dressing_row",
     "bake/room_tiles/produce.gd",
     "src/runtime/rooms/terrain_dressing.gd",
     "src/runtime/world/dial_follow.gd",
@@ -6391,7 +6474,7 @@
     "tools/found_gd/layout/space_nesting.gd",
     "src/runtime/world/map_window.gd",
     "src/runtime/world/local_space_root.gd",
-    "src/runtime/world/discovery_neighbours.gd",
+    "src/runtime/rooms/discovery_neighbours.gd",
     "tools/edit/map_measures.gd"
    ],
    "mirrors": [],
@@ -12907,6 +12990,7 @@
     "src/runtime/world/map_filler.gd",
     "src/runtime/rooms/terrain_dressing.gd",
     "src/runtime/rooms/dressing_job.gd",
+    "src/runtime/rooms/room_fill.gd",
     "src/shared/rooms/nature_kit.gd",
     "bake/room_tiles/room_emit.gd"
    ],

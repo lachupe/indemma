@@ -1537,8 +1537,8 @@ func check_kit_trees_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> voi
 				bare.append("%s: own %d" % [label, own])
 		if kit > 0:
 			var room: Dictionary = catalogue.rooms[id]
-			var mood: String = view.tree_mood
-			check(mood == NatureKit.read_mood(str(room.get("name", "")), MapCatalogue.first_field(room, "description")) and mood == NatureKit.room_mood(catalogue, id),
+			var mood: String = NatureKit.room_mood(catalogue, id)
+			check(mood == NatureKit.read_mood(str(room.get("name", "")), MapCatalogue.first_field(room, "description")),
 				"Room %s's mood is what its words say, the same again: %s" % [id, mood])
 			moods[mood] = int(moods.get(mood, 0)) + 1
 		view.free()

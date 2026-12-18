@@ -17,13 +17,6 @@ var _cells := CaveShellCells.new()
 var _cells_for: int = -1
 
 const TOP_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
-const FLOOR: int = 0
-const WALLS: int = 1
-const TOP: int = 2
-const HIGH: int = 3
-const DARK: int = 4
-const BED: int = 5
-const BATCH_OF: Dictionary[String, int] = {"cave|floor": FLOOR, "cave|walls": WALLS, "cave|top": TOP, "cave|high": HIGH, "cave|dark": DARK, "cave|bed": BED}
 const BED_SHARE: float = 0.6
 const LOAD_REACH: float = 208.0
 const ASKED_MOST: int = 4
@@ -60,7 +53,8 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 		_shown = state.duplicate(true)
 		place_all()
 	if file != null and file.frames.has(frame):
-		ask_near(frame, storeys, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE))
+		var fill: RoomFill = RoomFill.of(window.catalogue) if window != null and window.catalogue != null else null
+		ask_near(frame, storeys, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), fill if fill != null and fill.shells == file else null)
 	_formations.follow(file, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
 	_secrets.follow(self, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
 	FrameBudget.end()
@@ -77,9 +71,7 @@ func place(key: String) -> void:
 	_built[key].visible = cut[0] == str(_shown[0]) and storey in storeys
 	_built[key].position = Vector3(-origin.x * Grid.SIZE, (storey - origin.z) * Grid.LEVEL_HEIGHT, origin.y * Grid.SIZE)
 
-func ask_near(frame: String, storeys: Array[int], at: Vector3) -> void:
-	if _asked.size() >= ASKED_MOST:
-		return
+func ask_near(frame: String, storeys: Array[int], at: Vector3, fill: RoomFill = null) -> void:
 	var rows: Dictionary = file.frames[frame]["storeys"]
 	var wanted: Array = []
 	for storey: int in storeys:
@@ -92,19 +84,19 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3) -> void:
 			var tz: int = cell.get_slice(",", 1).to_int()
 			var off := Vector2(maxf(maxf(tx * file.tile - at.x, at.x - (tx + 1) * file.tile), 0.0),
 				maxf(maxf(tz * file.tile - at.z, at.z - (tz + 1) * file.tile), 0.0))
-			if off.length() <= LOAD_REACH:
+			if off.length() > LOAD_REACH:
+				continue
+			var ready: Array = fill.shell_meshes(key) if fill != null else []
+			if not ready.is_empty():
+				attach(ready, key)
+			else:
 				wanted.append([off.length_squared(), key, cells[cell]])
+	if _asked.size() >= ASKED_MOST:
+		return
 	wanted.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for row: Array in wanted.slice(0, ASKED_MOST - _asked.size()):
 		_asked[row[1]] = true
-		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellDraw.batches_of.bind(file, row[2]), take_up.bind(str(row[1])))
-
-static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
-	var format: int = 0
-	for part: int in CUSTOM_PARTS:
-		if arrays[Mesh.ARRAY_CUSTOM0 + part] != null:
-			format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << (Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT + part * Mesh.ARRAY_FORMAT_CUSTOM_BITS)
-	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
+		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellMeshes.batches_of.bind(file, row[2]), take_up.bind(str(row[1])))
 
 static func warm_drawn() -> Array[Dictionary]:
 	var store: TileStore = TileStore.read(BakeFolder.folder().path_join(TileStore.NAME))
@@ -115,7 +107,7 @@ static func warm_drawn() -> Array[Dictionary]:
 		for storey: String in storeys:
 			var cells: Dictionary = storeys[storey]
 			for cell: String in cells:
-				for one: Array in batches_of(store, cells[cell]):
+				for one: Array in CaveShellMeshes.batches_of(store, cells[cell]):
 					var shape: String = shape_of(one)
 					if shapes.has(shape):
 						continue
@@ -128,40 +120,18 @@ static func shape_of(one: Array) -> String:
 	var present := PackedStringArray()
 	for slot: int in arrays.size():
 		present.append("1" if arrays[slot] != null else "0")
-	return "%s|%s" % ["dark" if int(one[0]) == DARK else "rock", "".join(present)]
+	return "%s|%s" % ["dark" if int(one[0]) == CaveShellMeshes.DARK else "rock", "".join(present)]
 
 static func warm_piece(one: Array) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
-	add_batch(mesh, one[1])
+	CaveShellMeshes.add_batch(mesh, one[1])
 	var piece := MeshInstance3D.new()
 	piece.mesh = mesh
-	if int(one[0]) == DARK:
+	if int(one[0]) == CaveShellMeshes.DARK:
 		piece.material_override = CaveLight.lost_ceiling()
 	else:
 		piece.material_override = MaterialLibrary.shaded(TOP_SHADER)
 	return piece
-
-static func batches_of(store: TileStore, row: Array) -> Array:
-	var out: Array = []
-	for one: Array in (store.tile_at(row).get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):
-		var batch: int = BATCH_OF.get(store.material_key(int(one[1])), -1)
-		if batch < 0:
-			store.fault("a batch of a material the cave shell does not draw")
-			continue
-		out.append([batch, one[2]])
-	return out
-
-static func meshes_of(batches: Array) -> Array:
-	var seen := ArrayMesh.new()
-	var within := ArrayMesh.new()
-	var seen_batches := PackedInt32Array()
-	var within_batches := PackedInt32Array()
-	for one: Array in batches:
-		var batch: int = one[0]
-		var inside: bool = batch == HIGH or batch == DARK
-		add_batch(within if inside else seen, one[1])
-		(within_batches if inside else seen_batches).append(batch)
-	return [[seen, seen_batches], [within, within_batches]]
 
 func dress(meshes: Array, colour: String) -> void:
 	for part: Array in meshes:
@@ -172,8 +142,10 @@ func dress(meshes: Array, colour: String) -> void:
 func take_up(batches: Variant, key: String) -> void:
 	if not _asked.erase(key) or not batches is Array:
 		return
+	attach(CaveShellMeshes.meshes_of(batches), key)
+
+func attach(meshes: Array, key: String) -> void:
 	var frame: String = key.get_slice("|", 0)
-	var meshes: Array = meshes_of(batches)
 	dress(meshes, file.look_of(frame))
 	var node := Node3D.new()
 	node.name = "Shell_%d" % _built.size()
@@ -209,13 +181,13 @@ func bed_of(colour: String) -> Material:
 
 func material_for(batch: int, colour: String) -> Material:
 	match batch:
-		FLOOR:
+		CaveShellMeshes.FLOOR:
 			return ground_of(colour)
-		TOP:
+		CaveShellMeshes.TOP:
 			return top_of(colour)
-		DARK:
+		CaveShellMeshes.DARK:
 			return dark_material()
-		BED:
+		CaveShellMeshes.BED:
 			return bed_of(colour)
 	return material_of(colour)
 
@@ -292,7 +264,6 @@ const CAVE_STONES: Dictionary[String, String] = {
 }
 const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt",
 	"limestone", "chalk", "sandstone", "slate", "obsidian"]
-const CUSTOM_PARTS: int = 3
 
 static func stone_arrays(layers: Array) -> Dictionary:
 	if layers.size() > CAVE_STONE_LAYERS.size():

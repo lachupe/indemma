@@ -575,17 +575,12 @@ func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView
 	var family: String = str(cover.get("family", ""))
 	if not WallKits.available(family):
 		return
-	var mesh: Mesh = CaveKit.mesh("wall", family, str(cover.get("kit", "")))
-	if mesh != null and mesh.get_aabb().size.x < COVER_WHOLE * CaveKit.SEGMENT:
-		mesh = CaveKit.mesh("wall", family)
-	if mesh == null:
+	var made: Array = cover_cut(row, face, cover, size)
+	if made.is_empty():
 		return
-	var span: Vector2 = cover_span(row, face, float((cover["reach"] as Array)[0]))
-	var key: String = "cut:%s:%.3f:%.3f:%.3f:%.3f" % [mesh.resource_path if not mesh.resource_path.is_empty() else str(mesh.get_instance_id()), size.x, size.y,
-			span.x, span.y]
-	var cut: Mesh = ModelMeshes.keep(_made, key, cut_to_window.bind(mesh, Vector2(size.x, size.y), span))
-	if cut == null:
-		return
+	var mesh: Mesh = made[0]
+	var cut: Mesh = made[1]
+	var span: Vector2 = made[2]
 	var piece := MeshInstance3D.new()
 	piece.name = "CoverPiece"
 	piece.mesh = cut
@@ -595,6 +590,55 @@ func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView
 		piece.material_override = view.shaded_material(mesh, 1 + rng.randi() % 3)
 	node.add_child(piece)
 	node.add_child(collider(Vector3(size.x, size.y, span.y - span.x), Vector3(0.0, size.y * 0.5, (span.x + span.y) * 0.5)))
+
+static func cover_cut(row_in: Dictionary, f: String, cover: Dictionary, size: Vector3) -> Array:
+	var family: String = str(cover.get("family", ""))
+	var mesh: Mesh = CaveKit.mesh("wall", family, str(cover.get("kit", "")))
+	if mesh != null and mesh.get_aabb().size.x < COVER_WHOLE * CaveKit.SEGMENT:
+		mesh = CaveKit.mesh("wall", family)
+	if mesh == null:
+		return []
+	var span: Vector2 = cover_span(row_in, f, float((cover["reach"] as Array)[0]))
+	var key: String = "cut:%s:%.3f:%.3f:%.3f:%.3f" % [mesh.resource_path if not mesh.resource_path.is_empty() else str(mesh.get_instance_id()), size.x, size.y,
+			span.x, span.y]
+	var cut: Mesh = ModelMeshes.keep(_made, key, cut_to_window.bind(mesh, Vector2(size.x, size.y), span))
+	return [] if cut == null else [mesh, cut, span]
+
+static func board_of(row_in: Dictionary, f: String) -> Vector3:
+	var window: Dictionary = (row_in["faces"][f] as Dictionary).get("window", {})
+	var said: Array = seated_leaf(row_in, f).get("size", []) if seated_leaf(row_in, f).get("size") is Array else []
+	return Vector3(float(said[0]), float(said[1]), thickness_of(row_in, f)) if said.size() == 2 \
+		else Vector3(float(window.get("width", 1.4)), float(window.get("height", 2.4)), thickness_of(row_in, f))
+
+static func gate_leaf(kind: String, leaf: Dictionary, board: Vector3) -> Mesh:
+	var gate: Mesh = leaf_model(leaf_piece(kind == "palisade_gate", str(leaf.get("named", ""))), board.x, board.y)
+	return gate if gate != null else gate_mesh(board.x, board.y)
+
+static func prepare(catalogue: MapCatalogue) -> Array[Callable]:
+	var out: Array[Callable] = [func() -> void: woven_source(), func() -> void: web_material()]
+	for row_in: Variant in WayRecords.sides(catalogue).values():
+		if not row_in is Dictionary or str((row_in as Dictionary).get("drawer", "")) != DRAWER or not refusal(row_in).is_empty():
+			continue
+		var faces_of: Dictionary = (row_in as Dictionary).get("faces", {}) if (row_in as Dictionary).get("faces") is Dictionary else {}
+		for f: String in faces_of:
+			out.append(prepare_face.bind(row_in, f))
+	return out
+
+static func prepare_face(row_in: Dictionary, f: String) -> void:
+	var face_row: Dictionary = row_in["faces"][f]
+	var cover: Variant = face_row.get("cover")
+	if cover is Dictionary and str((cover as Dictionary).get("of", "")) == "kit" and WallKits.available(str((cover as Dictionary).get("family", ""))):
+		var window: Dictionary = face_row.get("window", {})
+		cover_cut(row_in, f, cover, Vector3(float(window.get("width", 1.4)), float(window.get("height", 2.4)), float(window["depth"])))
+	var leaf: Dictionary = seated_leaf(row_in, f)
+	var kind: String = str(leaf.get("kind", ""))
+	if not str(leaf.get("file", "")).is_empty():
+		return
+	var board: Vector3 = board_of(row_in, f)
+	if kind in GATE_LEAVES:
+		gate_leaf(kind, leaf, board)
+	elif kind in ["cloth", "curtain"]:
+		hanging_sheet(board.x, board.y, "folded")
 
 static func cover_span(row_in: Dictionary, f: String, half: float) -> Vector2:
 	var back: float = 0.0
@@ -713,8 +757,7 @@ func leaf_node() -> Node3D:
 	var side_pivot: String = pivot if face == "a" else ("right" if pivot == "left" else "left")
 	node.set_meta("pivot", side_pivot)
 	node.set_meta("hinge", hinge_of(row))
-	var said: Array = leaf.get("size", []) if leaf.get("size") is Array else []
-	var board := Vector3(float(said[0]), float(said[1]), leaf_thickness()) if said.size() == 2 else Vector3(size.x, size.y, leaf_thickness())
+	var board: Vector3 = board_of(row, face)
 	var middle := Vector3(0.0, board.y * 0.5, size.z * 0.5)
 	var file: String = str(leaf.get("file", ""))
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
@@ -731,13 +774,11 @@ func leaf_node() -> Node3D:
 		piece.transform = Transform3D(Basis.from_scale(stretch), middle) * Transform3D(Basis(), -box.get_center())
 		node.add_child(piece)
 	elif kind in GATE_LEAVES:
-		var palisade: bool = kind == "palisade_gate"
-		var gate: Mesh = leaf_model(leaf_piece(palisade, str(leaf.get("named", ""))), board.x, board.y)
 		var piece := MeshInstance3D.new()
 		piece.name = "LeafPiece"
-		piece.mesh = gate if gate != null else gate_mesh(board.x, board.y)
-		piece.material_override = Palette.shade(gate.surface_get_material(0) as StandardMaterial3D, Color.WHITE, 1.0) if gate != null \
-				else Palette.shade(null, RoomDoors.GATE_TIMBER, 1.0, 0.0, Palette.DETAIL_NONE)
+		piece.mesh = gate_leaf(kind, leaf, board)
+		piece.material_override = Palette.shade(piece.mesh.surface_get_material(0) as StandardMaterial3D, Color.WHITE, 1.0) \
+				if piece.mesh.has_meta(LEAF_MODEL) else Palette.shade(null, RoomDoors.GATE_TIMBER, 1.0, 0.0, Palette.DETAIL_NONE)
 		piece.position = Vector3(board.x * 0.5, 0.0, size.z * 0.5)
 		node.add_child(piece)
 	elif kind in ["iron_gate", "portcullis"] and WayLid.bars_leaf() != null:
@@ -899,7 +940,12 @@ static func leaf_piece(palisade: bool, name: String) -> String:
 
 ## The leaf model `piece` as gate_mesh() shapes a leaf: `width` across along -X from its hinge at the origin, `height` tall from y 0, as
 ## deep as its width scales it, turned so its long side lies along X; null where the model is not installed.
+const LEAF_MODEL: StringName = &"leaf_model"
+
 static func leaf_model(piece: String, width: float, height: float) -> Mesh:
+	var key: String = "leaf:%s:%.3f:%.3f" % [piece, width, height]
+	if _made.has(key):
+		return _made[key]
 	var whole: Mesh = NatureMeshes.mesh(piece) if NatureKit.has(piece) else null
 	if whole == null:
 		return null
@@ -927,11 +973,17 @@ static func leaf_model(piece: String, width: float, height: float) -> Mesh:
 		arrays[Mesh.ARRAY_TANGENT] = null
 		GpuReadback.add_surface(made, whole.surface_get_primitive_type(surface), arrays)
 		made.surface_set_material(surface, whole.surface_get_material(surface))
+	made.set_meta(LEAF_MODEL, piece)
+	if not ModelMeshes.is_stand_in(whole):
+		_made[key] = made
 	return made
 
 ## A field gate `width` across and `height` tall, as one mesh hinged at its origin and reaching along -X: two stiles,
 ## three rails and a brace from the foot of the hinge stile to the top of the far one.
 static func gate_mesh(width: float, height: float) -> Mesh:
+	var key: String = "gate:%.3f:%.3f" % [width, height]
+	if _made.has(key):
+		return _made[key]
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var bar := BoxMesh.new()
@@ -949,4 +1001,5 @@ static func gate_mesh(width: float, height: float) -> Mesh:
 	for part: Transform3D in parts:
 		GpuReadback.append(tool, bar, 0, part)
 	tool.generate_normals()
-	return GpuReadback.made(tool)
+	_made[key] = GpuReadback.made(tool)
+	return _made[key]

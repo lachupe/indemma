@@ -37,6 +37,9 @@ const STAGES: Array[Dictionary] = [
 		"why_at_once": true},
 	{"id": "rooms", "name": "Building the rooms around you", "part": SETTLING, "unit": "rooms",
 		"explain": "The rooms near the body built in detail, a few a frame, so that the frames keep coming."},
+	{"id": "tiles", "name": "Filling the rooms' tiles", "part": SETTLING, "unit": "floors",
+		"explain": "Every room tile of the bake read into memory on worker threads, nearest you first, and every room's"
+			+ " floor made from it once and kept, so that no step or relocation reads or builds them while you play."},
 	{"id": "models", "name": "Loading models", "part": SETTLING, "unit": "models",
 		"explain": "Every model the world can use (walls, kits, props, bodies, animation libraries, room pictures), read"
 			+ " beside the shaders and kept for the whole session. Play waits for it; shaders may finish later (ADR 0404).",
@@ -72,7 +75,7 @@ const SOURCES: Dictionary[String, String] = {
 	"capped": "stopped after its time; the rest compile when first seen",
 }
 const DEFAULT_MS: Dictionary[String, int] = {"boot": 2000, "map": 1400, "overlay": 50, "land": 100, "layout": 1000,
-	"ground": 150, "edges": 3000, "view": 1500, "rooms": 3000, "models": 30000, "distant": 3000,
+	"ground": 150, "edges": 3000, "view": 1500, "rooms": 3000, "tiles": 8000, "models": 30000, "distant": 3000,
 	"mask": 600, "graphics": 1000, "horizon": 1500, "renderer": 0}
 const TYPICAL_RUNS: int = 20
 const SLOW_MS: int = 1500
