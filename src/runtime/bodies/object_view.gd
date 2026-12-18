@@ -47,6 +47,33 @@ func cylinder(point: Vector3, radius: float, height: float, surface: Material, t
 func sphere(point: Vector3, radius: float, surface: Material) -> MeshInstance3D:
 	return mesh(shapes.sphere(radius, radius * 2), point, surface)
 
+static func warm_drawn() -> Array[Dictionary]:
+	var kinds: Dictionary[String, bool] = {}
+	named_in(PropNames.RULES.data, kinds)
+	return built(kinds)
+
+static func built(kinds: Dictionary[String, bool]) -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for kind: String in kinds:
+		var view := RoomObjectView.new()
+		view.build(kind)
+		drawn.append({"piece": view})
+	return drawn
+
+static func named_in(value: Variant, into: Dictionary[String, bool]) -> void:
+	if value is Dictionary:
+		var table: Dictionary = value
+		for key: Variant in table:
+			var inner: Variant = table[key]
+			if str(key) in ["procedural", "built"] and inner is String:
+				into[str(inner)] = true
+			else:
+				named_in(inner, into)
+	elif value is Array:
+		var items: Array = value
+		for inner: Variant in items:
+			named_in(inner, into)
+
 func build(kind: String, variant: String = "") -> void:
 	shape_kind = kind
 	appearance = variant

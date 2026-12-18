@@ -496,5 +496,12 @@ func material() -> ShaderMaterial:
 	var near: float = float(d["grass_reach"] if layer == "grass" else d["tuft_reach"]) * 0.75
 	return MaterialLibrary.shaded_with(CLUTTER_SHADER, {"reach": Vector2(near, reach())})
 
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for clump: String in CoverPlan.CLUMPS:
+		var piece := MeshInstance3D.new()
+		piece.mesh = CoverSettle.clump_mesh(CoverPlan.CLUMPS[clump], Color.WHITE, MaterialLibrary.shaded(CLUTTER_SHADER))
+		drawn.append({"piece": piece})
+	return drawn
 func totals() -> Dictionary[String, int]:
 	return _totals.duplicate()

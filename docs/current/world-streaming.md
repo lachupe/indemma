@@ -132,8 +132,8 @@ A step (`refresh(id)`) builds the room stepped into at once and nothing else in 
 `FrameBudget.stream_slice()`: the preset's target held time (`DrawReach.STREAM_TARGET_USEC`: 12 ms on the laptop
 preset, 15 ms otherwise, ADR 0251) less the base held time of the frames before (an average of each frame's held time
 with its streaming taken off), between `SLICE_FLOOR_USEC` = 4 ms and `SLICE_CAP_USEC` = 12 ms. Slow frames shrink the
-slice, so the work spreads over more frames. While the
-view is held (mode `hold`) the slice is `FILL_MOST_USEC` less the base held time. Combat, an enemy, traffic or a
+slice, so the work spreads over more frames. While a new place takes the arrival budget (mode `hold`) the slice is
+`FILL_MOST_USEC` less the base held time. Combat, an enemy, traffic or a
 backlog keep their small allowance either way (`PlayPacing`). The owners ask in this order: the kit warmer's scan, the walls and
 ceilings, the plans laid, the rooms woken from rest, the rooms built (the reach's critical rooms, then the window's),
 the lids, the spaces, the stand-ins renewed, the rooms retired, the distant map, the reach's search, the surround
@@ -144,15 +144,15 @@ the slice is left; nothing is forced, and no owner has a slice or a count of its
 the rest less.
 
 A frame or storey switch that leaves at least `NOTICE_ROOMS` = 30 rooms to build, a step into a town included, announces it (`building_place`, the line `Building PLACE: N rooms, over the next frames...`, then `place_built` and `Built PLACE ...`) and does not hold the view. A new place (PERF.148, `holds_arrival()`): when the body arrives other than by a step from a neighbouring room (the
-start, a relocation) and more than half of the window and at least `NOTICE_ROOMS` = 30 rooms are left to build, the window emits `building_place` ("Building Bree:
-142 rooms…") and holds the view (`ViewHold`): a camera of its own that sees nothing (cull mask 0) follows the game's camera,
-its projection, size, offsets and aspect included, and is current until the rooms are built; the fill runs in mode
-`hold`. The pieces' pipelines compile when their instances are made, drawn or not; the draw-time specializations wait
-for the first frame that draws them (ubershaders, no stall). Once built the game's camera, or the one made current
-meanwhile, shows the view and the window emits `place_built`. The hold always ends (`follow_hold()`, `release_hold()`):
-on a step from a neighbouring room, on a fight or an enemy online, after `HOLD_MOST_MSEC` = 10 s and when the window
-leaves the tree, with the line `The view of PLACE shown before it was built: WHY`; the line `Built PLACE: N rooms in T ms over F frames, S of them with the view shown; the fill ran
-X ms of the Y ms it was allowed ...` gives the wall time and the frames of play spent filling.
+start, a relocation) and more than half of the window and at least `NOTICE_ROOMS` = 30 rooms are left to build, the
+window emits `building_place` ("Building Bree: 142 rooms…") and takes the arrival budget (`arriving`): the fill runs in
+mode `hold` while the view shows the place as it is built and the character may move (the user, 2026-12-18: "I'd prefer
+to show the place and let the char move"; until then the view was held on a sky-only camera, which looked broken).
+Built, the window emits `place_built`. The arrival budget always ends (`follow_hold()`, `release_hold()`): on a step
+from a neighbouring room, on a fight or an enemy online, after `HOLD_MOST_MSEC` = 10 s and when the window leaves the
+tree, with the line `The arrival budget for PLACE ended before it was built: WHY`; the line `Built PLACE: N rooms in T ms
+over F frames, S of them past the arrival budget; the fill ran X ms of the Y ms it was allowed ...` gives the wall time
+and the frames of play spent filling.
 
 `FrameBudget` writes a long frame as one JSON line to `user://logs/frames.jsonl`. A frame is long when its work is
 over `LONG_FRAME_USEC` = 25 ms, or the whole frame is over that (or the paced frame plus 8 ms). Scopes

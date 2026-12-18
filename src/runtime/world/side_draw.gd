@@ -873,8 +873,27 @@ static func drawn_of(mesh_name: String, variant: int) -> String:
 
 func material() -> Material:
 	if _material == null:
-		_material = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE)
+		_material = plain()
 	return _material
+
+static func plain() -> Material:
+	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for mesh_name: String in ["crown", "limb", "block"] + KIND_OF.keys():
+		var mesh: Mesh = piece_mesh(mesh_name)
+		if mesh == null:
+			continue
+		var looks: Array[Material] = [SideDial.material(), plain()]
+		if mesh_name in CANOPY_PIECES:
+			looks = [Palette.foliage(Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE))]
+		for look: Material in looks:
+			var piece := MeshInstance3D.new()
+			piece.mesh = mesh
+			piece.material_override = look
+			drawn.append({"piece": piece})
+	return drawn
 
 func canopy_material(shape: Mesh) -> Material:
 	if shape == null:
