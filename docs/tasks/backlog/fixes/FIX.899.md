@@ -1,14 +1,15 @@
 ---
 id: "FIX.899"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "package"
+landed: "f95d00e10355 2026-12-18"
+stage: "shots"
 branch: "fix/FIX.899-gate-tokens-1217@f95d00e103"
-stage_note: "gated 2026-12-17 (batch 19); lands alone (R3); then a live round of 4 gates"
+stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.899 — Gate tokens: a FIFO in quick_gate.sh, at most 3 worktrees gating at once, 1 while a package gates
