@@ -1,7 +1,7 @@
 ---
 id: "FIX.1094"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -50,3 +50,7 @@ main with 865 room views checked and 0 bad.
 Verification (review owed), not closed. Test only: landed as 6458e4bfa8 (merge 259509fff0). The 2026-12-17 check
 (<storage>/ticket-analysis-1216/oldbugs-25-results.md) ran borders_smoke on main: green, 865 room views, 0 bad. No independent review
 on file, so it is not closed: a fresh reviewer reads the check and closes it. Nothing to picture.
+
+## Closed 2026-12-18 (Stabilize)
+
+Independent review: <storage>/ticket-analysis-1216/review-tools3-1218.md, verdict CLOSE (tools/tests only, landed on main, nothing visible to judge).

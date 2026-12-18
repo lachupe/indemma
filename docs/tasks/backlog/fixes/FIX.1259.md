@@ -9,7 +9,7 @@ owner: "unassigned"
 verification: {}
 landed: "701b87d2aa85 2026-12-18"
 stage: "live"
-stage_note: "tests only (doorway_openings_smoke, door_leaf_kits_smoke) landed 701b87d2aa; waits for an independent review, then done"
+stage_note: "independent review CLOSE 2026-12-18 (<storage>/ticket-analysis-1216/review-tools3-1218.md); task_index refuses done until the formal review record (review: checks/reviewer/scope) is written"
 ---
 
 # FIX.1259 — Main red: doorway_openings_smoke (gate opening depth vs piece) and door_leaf_kits_smoke (dwarven opening 0.75 wide, pair leaf without pieces) at e2421f3947
@@ -60,3 +60,7 @@ Tests only, landed 701b87d2aa (land/mainred-1218, inside the release bake of bak
 door_leaf_kits_smoke the dwarven clear depth 0.45; the dead "pair" row is gone. Both green headless, tests/test_door_fit.py 42 passed
 (<storage>/ticket-analysis-1216/fix-1259.md). No independent review on file, so not closed: it stays at live until a fresh reviewer
 checks 701b87d2aa. Nothing to picture.
+
+## Closed 2026-12-18 (Stabilize)
+
+Independent review: <storage>/ticket-analysis-1216/review-tools3-1218.md, verdict CLOSE (tools/tests only, landed on main, nothing visible to judge).

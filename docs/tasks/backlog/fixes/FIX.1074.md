@@ -1,7 +1,7 @@
 ---
 id: "FIX.1074"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -77,3 +77,7 @@ Verification (review owed), not closed. Tools only: landed by merge 66caa829b6 (
 check (<storage>/ticket-analysis-1216/oldbugs-25-results.md) found all five acceptance points on main and its six test modules green
 (158). No independent review is on file, so it is not closed: a fresh reviewer reads the check and closes it. Nothing to picture.
 Follow-up FIX.1168 stays open.
+
+## Closed 2026-12-18 (Stabilize)
+
+Independent review: <storage>/ticket-analysis-1216/review-tools3-1218.md, verdict CLOSE (tools/tests only, landed on main, nothing visible to judge).
