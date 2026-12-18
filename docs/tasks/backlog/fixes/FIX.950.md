@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "package"
+branch: "fix/950-probe-compiled-1217@3ffbb53f16"
+stage_note: "gated, requeued 12-18"
 ---
 
 # FIX.950 — A headless probe whose scripts do not compile still opens the world scene and loops errors
