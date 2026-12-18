@@ -2,16 +2,15 @@
 Dunland hut of a palisaded settlement (Settlements.hut_model)."""
 from __future__ import annotations
 
-import json
 import os
 
 from bake.room_rules import model_doors, wall_kits
 from bake.shared.common import PROJECT
 from bake.room_rules.model_pool import godot_hash
 from bake.room_rules.room_facts import overlay, presentation as p, words
-from bake.shared import code_ran
+from bake.shared import keyed_table
 
-PIECES = "data/props/imported_pieces.json"
+PIECES = keyed_table.PIECES
 DUNLAND_HUT = "res://assets/props/meshy-next/Dunland_Round_House.glb"
 DUNLAND_LODGE = "res://assets/props/meshy-next/Dunland_Longhouse.glb"
 DUNLAND_HALL = "res://assets/props/meshy-next/Dunland_Chiefs_Hall.glb"
@@ -40,10 +39,8 @@ def exists(path, project=PROJECT):
     return path.startswith("res://") and os.path.exists(os.path.join(project, path[len("res://"):]))
 
 
-@code_ran.memo()
 def pieces(project=PROJECT):
-    with open(os.path.join(project, PIECES), encoding="utf-8") as handle:
-        return json.load(handle).get("pieces", {})
+    return keyed_table.load(os.path.join(project, PIECES))
 
 
 def said(key, text):
@@ -108,8 +105,7 @@ def pieces_of(look):
     if not look:
         return []
     table = pieces()
-    return [name for name in sorted(table) if look in ((table[name].get("entrance") or {}).get("looks") or [])
-            and exists(str(table[name].get("path", "")))]
+    return [name for name in keyed_table.holding(table, look, "entrance", "looks") if exists(str(table[name].get("path", "")))]
 
 
 def in_place_model(icon, region, name, said_words, seed):
@@ -250,7 +246,8 @@ def offers(model, front_side, sides):
 
 def family(model):
     table = pieces()
-    looks = {look for row in table.values() if str(row.get("path", "")) == model for look in (row.get("entrance") or {}).get("looks") or ()}
+    looks = {look for name, path in keyed_table.column(table, "path").items() if str(path) == model
+             for look in keyed_table.value(table, name, "entrance", "looks", default=()) or ()}
     return sorted({str(table[name].get("path", "")) for look in looks for name in pieces_of(look)} - {model})
 
 

@@ -15,9 +15,9 @@ static func ground_line(piece: String) -> float:
 static func ground_line_of_path(path: String) -> float:
 	if path.is_empty():
 		return 0.0
-	var pieces: Dictionary = NatureKit.imported_pieces()
-	for piece: String in pieces:
-		if str((pieces[piece] as Dictionary).get("path", "")) == path:
+	var paths: Dictionary = ImportedPieces.column("path")
+	for piece: String in paths:
+		if str(paths[piece]) == path:
 			return ground_line(piece)
 	return 0.0
 

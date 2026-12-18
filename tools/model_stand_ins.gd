@@ -114,7 +114,7 @@ static func _tokens(text: String) -> PackedStringArray:
 
 func _pieces() -> Dictionary:
 	var by_path: Dictionary = {}
-	for table: Dictionary in [NatureKit.PIECES, NatureKit.imported_pieces()]:
+	for table: Dictionary in [NatureKit.PIECES, ImportedPieces.rows()]:
 		for piece: String in table:
 			var row: Dictionary = table[piece]
 			var path: String = str(row.get("path", ""))
