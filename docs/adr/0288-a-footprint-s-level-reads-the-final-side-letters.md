@@ -1,5 +1,5 @@
 # 0288 — A footprint's level reads the final side letters
-Status: accepted
+Status: accepted, revised in part by 0423
 Date: 2026-12-07   Decided by: the Bake reshaping coordinator (the order fault of FIX.971, found in package nb1207e's proofs)
 Tags: bake, land, spaces   Tickets: FIX.971   Supersedes: the order in 0286 ("solved before closed_sides measures the sides")
 
