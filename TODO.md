@@ -77,4 +77,4 @@ Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/task
 
 Showing 66 of 255. Cases covered by a root ticket are grouped in `tools/task_index.py list`.
 
-Accounting: 3550 records; blocked=2; done=2190; needs-review=3; needs-verification=87; open=996; parked=19; superseded=253.
+Accounting: 3550 records; blocked=2; done=2190; needs-review=3; needs-verification=88; open=995; parked=19; superseded=253.

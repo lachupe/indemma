@@ -1,11 +1,14 @@
 ---
 id: "FIX.846"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "11974f0f3990 2026-12-18"
+stage: "shots"
+stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.846 — A hand prop's settle handler outlives a freed figure (lambda capture freed)
