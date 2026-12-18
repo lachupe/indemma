@@ -24,6 +24,8 @@ texture, no hexagon, no widening, no bench round it.
 
 Pictures at 102813 (eyes and orbit); the quick gate.
 
+Named checks: a new test: test_column_from_words.py (to be written by the fix: a room whose words name a hexagonal column widening to the ceiling gets that column shape, with a bench round it).
+
 ## Decisions and evidence
 
 Seen by the Caves track, 2026-12-01, from the s1130j after-shots (nothing touching this room landed since). Probably a
@@ -38,3 +40,20 @@ Implemented: nothing; filed by the Caves track
 Validation: none yet
 Next action: find which drawer places the column (a hand spec, a prop kind or a kit pillar) and why its texture stretches
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 102813
+Look from the south at the column in the middle of the room.
+## State 2026-12-17 (old bugs batch 13): still open; shape needs a model, the stretch needs a picture
+
+Today's room record (data/world/room_records/angmar.jsonl.gz, fp:bf75e690aeb0, room notes): the column is drawn as the
+generic `column` kind ("grey: generic"), and "central column on a hexagonal base" is listed missing; the bench is drawn as
+the generic `bench` kind, not round the column. The `column` kind (data/props/rules.json) picks one of 13 pieces (dungeon
+column, temple and arcane columns, mossy square pillars) at height 3.6; none is hexagonal or widens upwards; 102813 is
+INDOORS, so `of_walls` does not apply and the piece keeps its own texture tinted by the room's kit. Another Angmar room
+(fp:59ac6274ef53, "thick hexagonal columns", two rows down a hall) wants the same shape.
+Next action: a model request (skill indemma-request-model) for a grey hexagonal stone column widening toward the
+ceiling, with a ring bench round its foot, chosen by the words "hexagonal"; then the column kind's appearance by those words.
+Picture wanted of today's main: 102813 eyes 180 and orbit, to judge whether the stretched texture is still there (which
+pool piece is drawn decides it).

@@ -178,10 +178,10 @@ class Waiter(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             store = Path(folder)
             (store / ".git").mkdir()
-            with mock.patch.object(status_store, "git") as git:
+            with mock.patch.object(status_store, "pull") as pull:
                 status_wake.pull_if_stale(store)
                 status_wake.pull_if_stale(store)
-            self.assertEqual(git.call_count, 1)
+            self.assertEqual(pull.call_count, 1)
 
 
 if __name__ == "__main__":
