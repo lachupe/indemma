@@ -5,6 +5,7 @@ import unittest
 import unittest.mock
 from collections import Counter
 from dataclasses import replace
+from fractions import Fraction
 
 from tools.house_lab import checks, plan, town, vary
 from tools.house_lab import climb as C
@@ -2292,14 +2293,101 @@ class VaryOffers(unittest.TestCase):
         cls.fixtures = town.fixtures()
         cls.plains = [h.plain for h in town.build_town().houses if h.plain is not None and vary.roofed(h.plain)]
 
-    def test_a_word_is_offered_exactly_when_the_roof_rules_let_it_build(self):
+    def builds(self, f) -> bool:
+        return plan.build(f, 0)["diagnostics"] == []
+
+    def test_every_word_offered_is_a_word_the_guard_accepts_and_no_other(self):
         for f in self.plains:
+            cases = []
             if not f.roof_ends and f.roof_form in ("gable", "low"):
-                for word in P.ROOF_ENDS[1:]:
-                    fits = not plan.roof_fit(replace(f, roof_ends=word))
-                    self.assertEqual(word in vary.end_offers(f), fits, (f.key, word))
-                    if fits:
-                        self.assertEqual(plan.build(replace(f, roof_ends=word), 0)["diagnostics"], [], (f.key, word))
+                cases += [(w in vary.end_offers(f), replace(f, roof_ends=w)) for w in P.ROOF_ENDS[1:]
+                          if P.wears(f.family, f.roof_form, f.look.covering, w)]
+            bare = replace(f, ridge="")
+            if bare.street and bare.roof_form != "flat":
+                cases += [(w in vary.ridge_offers(bare), replace(bare, ridge=w)) for w in plan.RIDGE_WORDS]
+            if f.roof_form == "gable" and not f.roof_high and P.wears(f.family, "mono", f.look.covering, f.roof_ends):
+                cases += [(s in vary.mono_offers(f), replace(f, roof_form="mono", roof_high=s))
+                          for s in plan.HIGH_SIDES.get(plan.ridge_axis(f), {})]
+            upper = max(r.storey for r in f.rooms)
+            if f.reach and upper and P.MEASURES[f.family].jetty is not None:
+                rest = ("none",) * (upper - 1)
+                cases += [(w in vary.jetty_offers(replace(f, jetty=()), ()), replace(f, jetty=(w,) + rest))
+                          for w in P.JETTY_WORDS[1:]]
+            if any(w != "none" for w in f.jetty):
+                plain = replace(f, gable_jetty="")
+                cases += [(w in vary.gable_offers(plain), replace(plain, gable_jetty=w)) for w in P.JETTY_WORDS[1:]]
+            for offered, drawn in cases:
+                self.assertEqual(offered, self.builds(drawn), (f.key, drawn.roof_ends, drawn.ridge, drawn.roof_high,
+                                                               drawn.jetty, drawn.gable_jetty))
+
+    def assert_room_is_what_builds(self, key, below, above, swing, step, moved):
+        for t in [step * k for k in range(-int(swing / step), int(swing / step) + 1)]:
+            if -below <= t <= above:
+                self.assertTrue(self.builds(moved(t)), (key, t))
+            elif t in (-below - step, above + step):
+                self.assertFalse(self.builds(moved(t)), (key, t))
+
+    def test_a_column_moves_as_far_as_its_walls_accept_it(self):
+        for f in self.plains:
+            for members in vary.columns(f):
+                if any(o.kind not in vary.SHIFTED for o in members):
+                    continue
+                below, above = vary.shift_room(f, members)
+                self.assert_room_is_what_builds(f.key, below, above, Fraction(vary.SHIFT_SWING), vary.STEP, lambda t: replace(
+                    f, openings=tuple(replace(o, at=o.at + t) if o in members else o for o in f.openings)))
+
+    def test_a_window_column_builds_at_the_edge_of_its_wall_slack_and_not_past_it(self):
+        past = Fraction(1, 100)
+        for f in self.plains:
+            for members in vary.columns(f):
+                if any(o.kind != "window" for o in members):
+                    continue
+                lo, hi = vary.column_slack(f, members)
+                moved = lambda t: replace(f, openings=tuple(replace(o, at=o.at + t) if o in members else o for o in f.openings))
+                for edge, out in ((lo, lo - past), (hi, hi + past)):
+                    self.assertTrue(self.builds(moved(edge)), (f.key, edge))
+                    self.assertFalse(self.builds(moved(out)), (f.key, out))
+
+    def test_a_chimney_moves_as_far_as_its_roof_accepts_it(self):
+        chimneys = [f for f in self.plains if f.chimney is not None] + [f for f in self.fixtures.values() if f.chimney is not None]
+        self.assertTrue(chimneys)
+        for f in chimneys:
+            layout, width = plan.roof_layout(f), max(f.size)
+            below, above = vary.room(lambda t: vary.chimney_fits(f, layout, t), width, vary.STEP)
+            x, z = f.chimney
+            self.assertLess(max(below, above), width, f.key)
+            self.assert_room_is_what_builds(f.key, below, above, width, vary.STEP, lambda t: replace(f, chimney=(x + t, z)))
+            swing = Fraction(vary.CHIMNEY_SWING)
+            self.assertEqual(vary.chimney_room(f), (min(below, swing), min(above, swing)), f.key)
+
+    def test_an_eave_varies_only_as_far_as_its_roof_accepts_it(self):
+        for f in self.plains[::3]:
+            roofing, _ = plan.roof_look(f)
+            below, above = vary.eave_room(f, roofing.pitch, roofing.eave)
+            e0, e1 = P.COVERINGS[f.look.covering].eave
+            swing = max(roofing.eave - e0, e1 - roofing.eave)
+            look = f.look
+            for t in [vary.EAVE_STEP * k for k in range(-int(swing / vary.EAVE_STEP), int(swing / vary.EAVE_STEP) + 1)]:
+                e = roofing.eave + t
+                if -below <= t <= above:
+                    self.assertTrue(self.builds(replace(f, look=plan.Look(roofing.pitch, e, look.tint, look.covering))), (f.key, t))
+                elif t in (-below - vary.EAVE_STEP, above + vary.EAVE_STEP) and e0 <= e <= e1:
+                    self.assertFalse(self.builds(replace(f, look=plan.Look(roofing.pitch, e, look.tint, look.covering))), (f.key, t))
+
+    def test_a_gable_step_at_an_edge_off_the_binary_grid_is_kept(self):
+        h2 = self.fixtures["h2"]
+        edge = Fraction(163, 10)
+        rooms = tuple(replace(r, z1=edge) if r.z1 == h2.size[1] else r for r in h2.rooms)
+        f = replace(h2, size=(h2.size[0], edge), rooms=rooms)
+        layout = plan.roof_layout(f)
+        self.assertGreater(layout.step, 0)
+        edges = [(r, idx) for r in layout.ranges for idx in (0, 1) if ("u", idx) in layout.reach
+                 and (r.u1 if idx else r.u0) == layout.plot[("u", idx)]]
+        self.assertTrue(edges)
+        for r, idx in edges:
+            at = r.u1 if idx else r.u0
+            self.assertNotEqual(Fraction(float(at)), at)
+            self.assertEqual(layout.gable_step(r, idx), layout.step, (r.key, idx, at))
 
     def test_every_draw_is_one_of_the_offers_and_builds_at_once(self):
         for f in self.plains:
@@ -2329,42 +2417,6 @@ class VaryOffers(unittest.TestCase):
                         wrong = {d.code for d in plan.roof_look(replace(f, roof_form=form, roof_high="", look=plan.Look(covering=covering)))[1]}
                         self.assertEqual("roof_not_of_family" in wrong, not any((form, covering) == (a, b) for a, b, _ in looks),
                                          (f.key, form, covering))
-
-    def test_without_the_roof_rules_the_build_guard_refuses_the_draw(self):
-        house = self.fixtures["h15"]
-        self.assertEqual(vary.end_offers(house), [])
-        real = plan.roof_fit
-        with unittest.mock.patch.object(plan, "roof_fit", lambda f: [c for c in real(f) if c != "roof_ends_no_end"]):
-            refused = []
-            for seed in range(8):
-                vary.vary.cache_clear()
-                try:
-                    vary.vary(house, vary.Variation(seed=seed, amount=1.0))
-                except ValueError as e:
-                    refused.append(str(e))
-        vary.vary.cache_clear()
-        self.assertTrue(any("roof_ends_no_end" in e for e in refused), refused)
-
-    def test_without_the_reach_rule_a_jetty_past_the_allowance_reaches_the_guard(self):
-        mages = town.fixtures()["mages"]
-        tight = replace(mages, jetty=(), reach=tuple((side, P.q("0.25")) for side, _ in mages.reach))
-        self.assertEqual(vary.jetty_offers(tight, ()), ["none"])
-        real = plan.roof_fit
-        with unittest.mock.patch.object(plan, "roof_fit", lambda f: [c for c in real(f) if c != "past_reach"]):
-            vary.vary.cache_clear()
-            with self.assertRaisesRegex(ValueError, "past_reach"):
-                for seed in range(8):
-                    vary.vary(tight, vary.Variation(seed=seed, amount=1.0))
-        vary.vary.cache_clear()
-
-    def test_without_the_wall_rules_a_column_shift_reaches_the_guard(self):
-        with unittest.mock.patch.object(plan, "wall_wrong", lambda f: []):
-            vary.vary.cache_clear()
-            with self.assertRaisesRegex(ValueError, "does not build"):
-                for f in self.plains:
-                    for seed in range(4):
-                        vary.vary(f, vary.Variation(seed=seed, amount=1.0))
-        vary.vary.cache_clear()
 
     def test_a_gable_step_leaves_its_joists_off_the_doors_below(self):
         for f in self.plains:

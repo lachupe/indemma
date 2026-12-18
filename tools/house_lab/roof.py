@@ -10,6 +10,7 @@ from tools.house_lab.footprint import EPS, Room
 from tools.house_lab.wall_fit import Diagnostic
 
 SIDE_NAMES = ("north", "south", "east", "west")
+CHIMNEY_CAP = 1.5
 
 
 @dataclass
@@ -132,12 +133,13 @@ def high_apex(r: Range) -> float:
 
 
 class RoofBuilder:
-    def __init__(self, b, rooms: list[Room], axis: str, span: Fraction, chimney, form: str, high: int, pitch: float,
-                 eave: Fraction, covering: P.Covering):
-        self.b = b
+    def __init__(self, fixture, m: P.Measures, rooms: list[Room], axis: str, span: Fraction, chimney, form: str, high: int,
+                 pitch: float, eave: Fraction, covering: P.Covering):
+        self.b = None
+        self.fixture = fixture
         self.rooms = rooms
         self.form = form
-        self.frame, self.ranges = derive_ranges(rooms, axis, span if form in ("gable", "low") else None, list(b.fixture.rooms))
+        self.frame, self.ranges = derive_ranges(rooms, axis, span if form in ("gable", "low") else None, list(fixture.rooms))
         self.chimney = chimney
         self.fields: list[dict] = []
         self.valleys: list[dict] = []
@@ -151,17 +153,28 @@ class RoofBuilder:
         boxes = [self.frame.rect(r) for r in rooms]
         self.plot = {("u", 0): min(b[0] for b in boxes), ("u", 1): max(b[1] for b in boxes),
                      ("v", -1): min(b[2] for b in boxes), ("v", 1): max(b[3] for b in boxes)}
-        self.abut = {self.frame.side(name) for name in b.fixture.abut}
-        word = b.fixture.gable_jetty
-        self.step = float(P.jetty_size(b.m, word)) if word in P.JETTY_WORDS[1:] and b.m.jetty is not None else 0.0
-        self.reach = {self.frame.side(name) for name, _ in b.fixture.reach if name in SIDE_NAMES}
+        self.abut = {self.frame.side(name) for name in fixture.abut}
+        word = fixture.gable_jetty
+        self.step = float(P.jetty_size(m, word)) if word in P.JETTY_WORDS[1:] and m.jetty is not None else 0.0
+        self.reach = {self.frame.side(name) for name, _ in fixture.reach if name in SIDE_NAMES}
         self.steps: list[dict] = []
         self.nominal = math.tan(math.radians(pitch))
         for r in self.ranges:
             if form == "flat" or (form == "mono" and r.kind == "gable"):
                 r.kind, r.high, r.free = "lean", r.high if r.kind == "lean" else high, True
         self.ends: dict[tuple[str, int], str] = {}
-        self.choose_ends(b.fixture.roof_ends)
+        self.choose_ends(fixture.roof_ends)
+        self.slopes = {r.key: self.slope(r) for r in self.ranges}
+        self.plates: list[tuple] = []
+        for r in self.ranges:
+            self.lay_fields(r)
+        self.find_valleys()
+        if self.step and not any(self.gable_step(r, idx) for r in self.ranges for idx in (0, 1)):
+            self.wrong.append(Diagnostic("gable_jetty_no_end", fixture.key, P.q(0), P.q(0), "jetty",
+                                         "no gable ends on a side the house may step out on"))
+        if chimney is not None and self.covering(*(float(v) for v in chimney)) is None:
+            self.wrong.append(Diagnostic("chimney_off_roof", "chimney", P.q(0), P.q(0), "chimney",
+                                         "the chimney socket lies on no roof field"))
 
     def place(self, key, part, shape, source, u, y, v, size, yaw=0.0, pitch=0.0, storey=0, parent="", apex=None,
               material=None):
@@ -178,6 +191,11 @@ class RoofBuilder:
         if r.kind != "gable" or r.ends[idx] != "free" or ("u", idx) not in self.reach or at != self.plot[("u", idx)]:
             return 0.0
         return self.step
+
+    def gable_step(self, r: Range, idx: int) -> float:
+        if self.form == "flat" or self.end(r, idx) == "hip" or r.ends[idx] not in ("free", "lower"):
+            return 0.0
+        return self.stepped(r, idx)
 
     def end(self, r: Range, idx: int) -> str:
         return self.ends.get((r.key, idx), "gable")
@@ -274,13 +292,12 @@ class RoofBuilder:
             out.append((t, hi, "eave"))
         return out
 
-    def build(self) -> None:
+    def build(self, b) -> None:
+        self.b = b
+        for key, poly, plane, storey, source in self.plates:
+            self.plate(key, poly, plane, storey, source)
         for r in self.ranges:
             self.range_roof(r)
-        self.find_valleys()
-        if self.step and not self.steps:
-            self.wrong.append(Diagnostic("gable_jetty_no_end", self.b.fixture.key, P.q(0), P.q(0), "jetty",
-                                         "no gable ends on a side the house may step out on"))
         if self.chimney is not None:
             self.place_chimney()
 
@@ -317,15 +334,17 @@ class RoofBuilder:
                 "side": 1 if edge_at > ridge else -1, "edge": kind, "edge_at": edge_at, "u": [min(us), max(us)],
                 "walkable": math.degrees(math.atan(tan)) <= P.WALK_PITCH + 1e-9}
 
-    def range_roof(self, r: Range) -> None:
-        vr, hr, tan = self.slope(r)
-        theta = math.atan(tan)
+    def eaves(self, r: Range) -> dict[int, float]:
+        return {s: 0.0 if self.flush("v", s, r.v1 if s > 0 else r.v0) else self.eave for s in (-1, 1)}
+
+    def lay_fields(self, r: Range) -> None:
+        vr, hr, tan = self.slopes[r.key]
         storey = r.height - 1
         sides = (-1, 1) if r.kind == "gable" else (r.high * -1,)
         lo, hi = self.extent(r)
         planes = self.planes(r, sides, vr, hr, tan)
-        eaves = {s: 0.0 if self.flush("v", s, r.v1 if s > 0 else r.v0) else self.eave for s in (-1, 1)}
-        source = {"rule": "roof field over the footprint", "range": r.key, "pitch_deg": round(math.degrees(theta), 4)}
+        eaves = self.eaves(r)
+        source = {"rule": "roof field over the footprint", "range": r.key, "pitch_deg": round(math.degrees(math.atan(tan)), 4)}
         for side in sides:
             edge = float(r.v1 if side > 0 else r.v0)
             plane = planes[("side", side)]
@@ -336,7 +355,7 @@ class RoofBuilder:
                 if not poly:
                     continue
                 key = f"roof/{r.key}/{'s' if side > 0 else 'n'}-{a:g}-{c:g}"
-                self.plate(key, poly, plane, storey, dict(source, side=side, edge=kind))
+                self.plates.append((key, poly, plane, storey, dict(source, side=side, edge=kind)))
                 self.fields.append(self.field_row(key, r, poly, self.frame, plane, vr, hr, tan, kind, edge, r.top))
         cross = Frame("z" if self.frame.axis == "x" else "x")
         for idx in (0, 1):
@@ -352,8 +371,16 @@ class RoofBuilder:
             key = f"roof/{r.key}/{self.end(r, idx)}-{'lo' if idx == 0 else 'hi'}"
             ridge = cross.uv(*self.frame.xz(at + inward * (hr - r.top - knee) / tan, vr))[1]
             edge_at = cross.uv(*self.frame.xz(at, vr))[1]
-            self.plate(key, poly, plane, storey, dict(source, end=self.end(r, idx)))
+            self.plates.append((key, poly, plane, storey, dict(source, end=self.end(r, idx))))
             self.fields.append(self.field_row(key, r, poly, cross, plane, ridge, hr, tan, "eave", edge_at, r.top + knee))
+
+    def range_roof(self, r: Range) -> None:
+        vr, hr, tan = self.slopes[r.key]
+        theta = math.atan(tan)
+        storey = r.height - 1
+        sides = (-1, 1) if r.kind == "gable" else (r.high * -1,)
+        lo, hi = self.extent(r)
+        planes = self.planes(r, sides, vr, hr, tan)
         if r.kind == "gable":
             ua = float(r.u0) + (hr - r.top - self.knee(r, 0, hr)) / tan if ("end", 0) in planes else lo
             ub = float(r.u1) - (hr - r.top - self.knee(r, 1, hr)) / tan if ("end", 1) in planes else hi
@@ -367,7 +394,7 @@ class RoofBuilder:
             if r.ends[idx] in ("free", "lower") and self.form != "flat" and self.end(r, idx) != "hip":
                 inward = 1 if idx == 0 else -1
                 key = f"roof/{r.key}/gable-{'lo' if idx == 0 else 'hi'}"
-                step = self.stepped(r, idx)
+                step = self.gable_step(r, idx)
                 outer = u - inward * step
                 band = sorted((outer, outer + inward * float(P.WALL_DEPTH)))
                 self.b.add_hull(key, "gable", "cutaway", "roof", {"rule": "gable closes the end", "range": r.key},
@@ -416,7 +443,7 @@ class RoofBuilder:
         return out
 
     def wall_material(self, r: Range) -> str | None:
-        return "stone" if float(self.b.fixture.stone_to) >= r.top else None
+        return "stone" if float(self.fixture.stone_to) >= r.top else None
 
     def high_wall(self, r: Range, hr: float, tan: float, storey: int) -> None:
         if self.form == "mono":
@@ -504,8 +531,6 @@ class RoofBuilder:
         x, z = (float(v) for v in self.chimney)
         f = self.covering(x, z)
         if f is None:
-            self.wrong.append(Diagnostic("chimney_off_roof", "chimney", P.q(0), P.q(0), "chimney",
-                                         "the chimney socket lies on no roof field"))
             return
         v = Frame(f["axis"]).uv(x, z)[1]
         low, high = f["top"], f["ridge_y"] + 1.2
@@ -517,7 +542,7 @@ class RoofBuilder:
                    "socket": "roof/chimney"}, (x, (low + high) / 2, z), (1.2, high - low, 1.2), storey=storey,
                    group="lid", parent=f["key"])
         self.b.add("roof/chimney/cap", "chimney_cap", "box", "cutaway", "roof", {"rule": "cap on the chimney"},
-                   (x, high + 0.1, z), (1.5, 0.2, 1.5), storey=storey, group="lid", parent="roof/chimney")
+                   (x, high + 0.1, z), (CHIMNEY_CAP, 0.2, CHIMNEY_CAP), storey=storey, group="lid", parent="roof/chimney")
 
     def rows(self) -> dict:
         return {"axis": self.frame.axis, "form": self.form, "covering": self.cover.key,

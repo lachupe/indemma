@@ -561,3 +561,45 @@ User, verbatim (2026-12-17): "But the buildings have to stand wall to the wall, 
   - `ridge_faults` and the seat and form checks taught the halves;
   - `far.py` reading the same half fields, so the far model follows from one source.
 - Not seen by eye: no capture taken. Scratch elevations in storage tmp: bree-roofs5-lane-row, narrow-row, h2-front and h2-side. There is no old-house close-up yet because sag is not built.
+
+### Slice 20 — the Bree body, part 2f: offers from the house's own facts (2026-12-18, branch feat/lab-bree-roofs-1218; tools only; review HOLD F1, F2)
+
+- F1: no offer builds anything. Before, the offers were the scratch builds `plan.roof_fit` and `plan.wall_wrong`; both are deleted.
+  - `RoofBuilder` now lays its fields, plates, valleys and wrongs at init, and `build(b)` only plates them.
+  - The word offers read `plan.roof_wrong`: the word checks, then the laid-out roof's wrongs, then the reach.
+  - `vary.column_slack` gives a column's exact shift from the line margins and the family's surround gap to the other apertures.
+  - `vary.chimney_fits` reads the roof's covering at the moved chimney, plus the reach.
+  - The final build guard in `vary.vary` stays.
+- F2: `plan.reach` is the one writer of how far a house reaches past its plot. It counts:
+  - jettied walls;
+  - roof fields;
+  - the chimney cap;
+  - porch and detail pieces (`plan.porch_pieces`, `plan.detail_pieces`).
+
+  The offers (`roof_wrong`, `chimney_fits`) and the guard (`doc["jetty"]["reached"]`, `past_reach`) both read it. For stepped houses, `plan_faults` raises `reach_unruled` when `checks.reach_past` disagrees with it. `plan.reach_out` is deleted.
+- Sweep: seeds 0-149 over 131 clean town and fixture houses gave 19650 draws, 0 guard hits and 0 other errors, in 279 s. The review's sweep took 780 s for 5586 draws.
+- Tests (VaryOffers):
+  - the words offered equal the words the guard accepts;
+  - a window column builds at the edge of its wall slack and not past it;
+  - a chimney's room is what builds, out to the house's size;
+  - an eave varies only as far as its roof accepts;
+  - a gable step at an edge off the binary grid (16.3) is kept.
+- Mutations, each red once and restored:
+
+  | Mutation | Red in |
+  |---|---|
+  | F1a: no surround gap | the window-slack test |
+  | F1b: roof wrongs ignored | the vary guard (h3 `roof_ends_no_end`) |
+  | F1c: no covering check | the chimney test |
+  | F2: reach without roof fields | the vary guard |
+  | F3: reach over the free back | StreetAllowance |
+  | F6: unclipped far field | test_lab_far, 125 failures |
+  | F7: every family wears every roof | the family roofs test |
+  | stepped comparing a float | the 16.3 test |
+- Timings, before and after:
+
+  | Module | Before | After |
+  |---|---|---|
+  | test_lab_plots | 63 s | 29 s |
+  | test_lab_town | 161 s | 135 s |
+- Open: `column_slack` does not model a door's clear approach. Only a door moved 4.7 m (h2, h6) blocks it, well past `SHIFT_SWING` 1.5. Today the swing and the guard cover it; a door near furniture inside the swing would reach the guard.
