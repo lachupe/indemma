@@ -1,7 +1,7 @@
 ---
 id: "PERF.96"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
