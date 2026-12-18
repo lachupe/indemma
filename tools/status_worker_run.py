@@ -11,16 +11,15 @@ from pathlib import Path
 import session_brief
 import status_messages
 import status_providers
-import status_service
 import status_store
 import status_workers
 
 
-def arguments(job):
+def arguments(job, prompt):
     if job["provider"] == "codex":
         return ["codex", "exec", "--sandbox", "workspace-write", "-c", 'approval_policy="never"',
-                "--model", job["model"], "--json", "-"]
-    return status_providers.alternate_command(job["provider"], job["model"])
+                "--model", job["model"], "--json", "-"], prompt
+    return status_providers.alternate_command(job["provider"], job["model"], prompt)
 
 
 def brief(job, root, events):
@@ -88,7 +87,7 @@ def stop_reason(deadline, allowance, tokens):
     return ""
 
 
-def execute(cmd, root, prompt, env, job, report, timeout=1800):
+def execute(cmd, root, stdin, env, job, report, timeout=1800):
     data = {"tokens": 0, "cached": 0, "metered": False, "report": ""}
     with (status_workers.folder() / (job["id"] + ".log")).open("xb") as log:
         proc = subprocess.Popen(cmd, cwd=root, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -105,7 +104,7 @@ def execute(cmd, root, prompt, env, job, report, timeout=1800):
         thread.start()
         deadline = time.monotonic() + timeout
         try:
-            proc.stdin.write(prompt.encode())
+            proc.stdin.write((stdin or "").encode())
             proc.stdin.close()
             while proc.poll() is None:
                 if reason := stop_reason(deadline, job["allowance"], data["tokens"]):
@@ -136,11 +135,8 @@ def execute(cmd, root, prompt, env, job, report, timeout=1800):
 def run(ident):
     job = update(ident, state="running")
     root = Path.home() / ".codex/worktrees" / ("worker-" + ident) / "mume3d"
-    env = {k: v for k, v in os.environ.items() if k not in status_service.IDENTITY_KEYS and k != "INDEMMA_COORDINATOR_RUN"}
-    env = status_providers.environment(job["provider"], env)
     name = f'{job.get("nickname", job["provider"])} worker {job["ticket"]}'
-    env.update(INDEMMA_SESSION_ID="worker-" + ident, INDEMMA_SESSION_NAME=name, INDEMMA_HARNESS=job["provider"],
-               INDEMMA_WAKE="adapter")
+    env = status_providers.worker_environment(job["provider"], "worker-" + ident, name, os.environ)
     author = dict(session="worker-" + ident, name=name, harness=job["provider"], model=job["model"],
                   branch=job["branch"], ticket=job["ticket"], topics=[job["topic"]], role="worker", wake="adapter")
     result = {"failed": True, "report": "Worker setup interrupted"}
@@ -164,7 +160,8 @@ def run(ident):
         pickup = dict(session=author["session"], machine=status_store.machine(), started=status_store.stamp())
         status_store.append("hello", {**author, "stage": "fixing", "basis": job.get("basis"), "pickup": pickup})
         status_store.append("session", {**author, "state": "working", "doing": f'{name} · reading handover'})
-        result = execute(arguments(job), root, prompt, env, job, progress)
+        argv, stdin = arguments(job, prompt)
+        result = execute(argv, root, stdin, env, job, progress)
         progress()
     except Exception as error:
         result = {"failed": True, "report": f"Worker stopped ({type(error).__name__}). Check the private log and workspace."}

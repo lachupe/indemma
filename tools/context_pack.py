@@ -4,8 +4,8 @@ files involved, so the worker spends no turns finding them.
 
     tools/context_pack.py TYPE ID [--files=a,b,...] [--task=TEXT]
 
-TYPE is one of the agent types in .claude/agents (fixer, reviewer, reader, map-editor). Files come from --files, else
-from the repository paths the ticket names. Start the worker as that agent type with this output as its prompt.
+TYPE is one of the agent types in docs/agents/types (fixer, reviewer, reader, map-editor; tools/agent_types.py). Files come from --files, else
+from the repository paths the ticket names. `tools/status_providers.py start PROVIDER TYPE ID` starts the worker as that type with this output as its prompt.
 """
 import argparse
 import re
@@ -16,16 +16,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
+import agent_types
 import session_brief
 import status_store
 
 CARD = ROOT / "docs/agents/worker-card.md"
-AGENTS = ROOT / ".claude/agents"
 PATH = re.compile(r"(?<![\w/.-])((?:bake|src|tools|tests|data|docs|native|scenes|shaders)/[\w./-]+\.\w+)")
 
 
 def types() -> list[str]:
-    return sorted(path.stem.removeprefix("indemma-") for path in AGENTS.glob("indemma-*.md"))
+    return [agent.kind for agent in agent_types.types()]
 
 
 def ticket_file(ident: str) -> Path | None:

@@ -214,7 +214,7 @@ paintings come from MMapper's assets (`MUME_AREA_IMAGES`). The route is picture 
 
 After a download, `tools/blender/meshy_finish.py` applies Meshy's 0.01 armature scale (never decimating: a model keeps its triangles) and
 caps textures, with the flags of the class's `finish` in `family.json`: bodies, creatures and buildings `--smooth
---texture 1024` (the user, 2026-10-22: never the old flat, 256 px Standout 7 look its bare defaults still give); `tools/blender/render_views.py` renders stills to judge a model off screen;
+--texture 1024` (the user, 2026-10-22: never the old flat, 256 px Standout 7 look; the tool's bare defaults are smooth at 1024 px, flat only with `--no-smooth`); `tools/blender/render_views.py` renders stills to judge a model off screen;
 `tools/meshy_kit/drop_floaters.py` drops parts hanging apart from the rest. A body then goes to
 `assets/creatures/meshy/`, a weapon to `assets/weapons/meshy/`, with a provenance row and
 `./run.sh --headless --import`.

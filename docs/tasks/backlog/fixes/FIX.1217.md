@@ -31,6 +31,8 @@ Fact and owner: the off-screen display choice, `tools/headless_gpu_run.sh` (chec
 Reproduce: on the test machine, start a cage run (`tools/headless_gpu_run.sh --display=cage ...`) and list the X sockets and lock files during the run; then start a second off-screen run with Xvfb and no `--xvfb-number`. On 2026-12-17 the lab capture only went through with `--display=xvfb --xvfb-number=97`.
 Checks: today cage and wlroots choose the Xwayland display inside cage, so there is nothing to unit-test yet. The fix first makes the choice explicit in headless_gpu_run.sh (Xwayland off, or a machine.conf display key); then a test of that choice asserts the rule (never the desktop's display), not the script's wording; plus one real cage capture.
 
+Named checks: a new test: test_headless_gpu_display.py (to be written by the fix: headless_gpu_run.sh never chooses the desktop's display :1, and two concurrent runs find distinct displays).
+
 ## Decisions and evidence
 
 - Seen 2026-12-17 by mume-b3: while another session's cage loading run was going, the lab capture's display clashed on `:1`; `--display=xvfb --xvfb-number=97` avoided it. Which process took `:1` first (cage's Xwayland or the desktop's) was not traced; the fix starts by tracing it.

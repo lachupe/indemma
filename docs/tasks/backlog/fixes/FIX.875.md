@@ -25,6 +25,8 @@ Fact and owner: none (a test of the preflight's list).
 
 tools/quick_gate.sh; no bake.
 
+Named checks: tests/test_input_guards.py asserts that every bake module with a plain sys.exit or SystemExit guard is in GUARDS or a shrinking allowlist.
+
 ## Decisions and evidence
 
 Filed from fix/prebake-probes-r4 (ADR 0241), 2026-12-04.
