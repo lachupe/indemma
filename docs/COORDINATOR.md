@@ -60,6 +60,11 @@ only for the specific local evidence needed.
   (skill indemma-run-batch step 6; the release replays from the piece store what did not move). Drop a branch (a new package without it,
   `landing_queue.py add` for the rest) only when it cannot be fixed within the hour; tell its worker. The user,
   2026-11-30: "focus on fixing without rebaking and then actually landing things".
+- **A red ticket is fixed, never thrown out, and the waiting bake tickets bake together.** The user, 2026-12-18 01:50:
+  "If it fails again, fix the bugged ticket, do not just throw it out. Take all other tickets waiting for the bake and
+  bake together." When a package goes red, fix the causing branch and resume the kept run; fold in every gated bake branch
+  that waits, rather than starting a separate bake per queued line. A ticket its owner has parked as unsolved, with the
+  reason in its Blockers, waits until that is solved; it is not a reason to hold the rest.
 - The changelog comes from the branches' `Changelog:` trailers. Do not write changelog files for packages.
 - Branches need not carry `props.json.gz`; the package bakes the layer.
 queue it normally with `--bake`.
