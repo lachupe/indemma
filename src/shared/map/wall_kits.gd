@@ -68,6 +68,9 @@ static func tint_of(kit: String) -> Color:
 	var tint: Array = given
 	return Color(tint[0], tint[1], tint[2])
 
+static func stone_of(kit: String) -> String:
+	return str(row(kit).get("stone", ""))
+
 static func bare_outside(kit: String) -> bool:
 	return bool(row(kit).get("bare_outside", false))
 

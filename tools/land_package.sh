@@ -430,9 +430,9 @@ phase_land() {
   elif (( ${#changelogs[@]} )); then step "CHANGELOG: ${#changelogs[@]} file(s) NOT used (${dropped:+dropped: ${dropped[*]}; }only the merged branches' Changelog: trailers land); check the entry after the landing"; fi
   bake=(--bake "--bake-record=$log_dir/bake-kept")
   kept_bake="$(cat "$log_dir/bake-kept" 2>/dev/null)"
-  if (( resume )) && [[ -n "$kept_bake" && -f "$kept_bake/failed.json" ]]; then
+  if (( resume )) && [[ -n "$kept_bake" && -d "$kept_bake" ]] && [[ -f "$kept_bake/failed.json" || -n "$bake_from" ]]; then
     bake+=("--bake-resume=$kept_bake" ${bake_from:+"--bake-from=$bake_from"} ${bake_manual:+"$bake_manual"})
-    step "bake: a bake continues the kept failed run $kept_bake${bake_from:+ from step $bake_from}"
+    step "bake: a bake continues the kept run $kept_bake${bake_from:+ from step $bake_from}"
   elif [[ -n "$bake_from" ]]; then
     fail "--bake-from=$bake_from: no kept bake named in $log_dir/bake-kept"
   fi

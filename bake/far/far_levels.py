@@ -20,7 +20,7 @@ from bake.far import far_geometry as geo
 from bake.far import far_levels_file as flf
 from bake.far.far_world import FILE_READS, LOADED_UNDRAWN, link_handed
 from bake.surface import land_table
-from bake.shared import tile_pieces
+from bake.shared import keyed_table, tile_pieces
 from bake.shared.tile_pieces import digest_of
 
 STEP = "far_levels"
@@ -39,7 +39,7 @@ SEA_LOD_LEAST = 1
 LOD_SLACK = 0.5
 NOTES = ("cover_src",)
 HARNESS = "bake/steps/far_tiles.gd"
-HARNESS_DONE = "^far_tiles: [0-9]+ tiles in "
+HARNESS_DONE = "^bake step: done, its output and table parts written$"
 HARNESS_BOOT_S = 300
 HARNESS_TILE_S = 10
 MACHINE_KEY = "FAR_TILES"
@@ -456,12 +456,18 @@ class GodotDraw(ExitStack):
         command = ["tools/headless_gpu_run.sh", "--gpu=auto", "--method=" + land_table.FAR_METHOD, "--out=" + run_out, "--data=" + data,
                    "--timeout=%d" % limit, "--done=" + HARNESS_DONE, "--",
                    "--script", "res://" + HARNESS, "--", "--jobs=" + jobs]
-        env = dict(os.environ, GODOT_SLOT_TIMEOUT=str(limit), GODOT_SLOT_UNCAPPED="1")
+        parts = os.path.join(jobs, "parts")
+        env = keyed_table.godot_env(parts, dict(os.environ, GODOT_SLOT_TIMEOUT=str(limit), GODOT_SLOT_UNCAPPED="1"))
         try:
             status = subprocess.call(["tools/godot_slot.sh"] + command, cwd=PROJECT, env=env)
             failure = "" if status == 0 else "the harness exited %d" % status
         except KeyboardInterrupt:
             failure = "interrupted"
+        if not failure:
+            try:
+                keyed_table.hand(keyed_table.godot_parts(parts, 1))
+            except keyed_table.PartsLost as lost:
+                failure = str(lost)
         if failure:
             self.say(harness_tail(run_out))
         driver = ""

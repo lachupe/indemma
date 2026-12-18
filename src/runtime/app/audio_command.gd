@@ -1,7 +1,7 @@
 class_name AudioCommand
 extends RefCounted
 
-const VERBS: Array[String] = ["play", "loop", "stop", "list", "volume", "mute", "unmute"]
+const VERBS: Array[String] = ["play", "loop", "stop", "list", "reload", "volume", "mute", "unmute"]
 const VOLUMES: Dictionary[String, StringName] = {
 	"master": SoundSettings.MASTER, "music": SoundSettings.MUSIC, "ambience": SoundSettings.AMBIENCE,
 	"effects": SoundSettings.EFFECTS, "notify": SoundSettings.NOTIFY,
@@ -11,12 +11,13 @@ const MUTES: Dictionary[String, Array] = {
 	"effects": [SoundSettings.EFFECTS_ON, false], "notify": [SoundSettings.NOTIFY_ON, false],
 	"occasional": [SoundSettings.STINGERS_ON, false],
 }
-const ABOUT: String = "#audio {play|loop|stop|list|volume|mute|unmute} ...: the sounds of the catalogue and the mix (#help sound: each)"
+const ABOUT: String = "#audio {play|loop|stop|list|reload|volume|mute|unmute} ...: the sounds of the catalogue and the mix (#help sound: each)"
 const PAGES: Dictionary[String, String] = {
 	"play": "#audio {play} {ID}: the catalogue's sound ID once, on its bus (up to %d at once)" % CommandVoices.SHOTS,
 	"loop": "#audio {loop} {ID}: the sound ID looping until #audio {stop} {ID} (up to %d loops at once)" % CommandVoices.LOOPS,
 	"stop": "#audio {stop} {ID|all}: the sound ID stopped, or every sound a command started",
-	"list": "#audio {list} [{TEXT}]: the catalogue's ids (those holding TEXT), with what each is, whether it has a file and whether it sounds now",
+	"list": "#audio {list} [{TEXT}]: the catalogue's ids (those holding TEXT), with what each is, whether it has a file, whether the file is yours and whether it sounds now",
+	"reload": "#audio {reload}: your sounds folder read again (Settings › Sound & Alerts › Open my sounds folder); a file named after an id plays instead of the game's",
 	"volume": "#audio {volume} {master|music|ambience|effects|notify} {0-100}: a volume, as Settings › Sound & Alerts sets it",
 	"mute": "#audio {mute} {all|music|ambience|effects|notify|occasional|ID}: every sound, the music, the ambience, the effects, the notifications, the occasional sounds or one occasional sound ID off, as Settings › Sound & Alerts does",
 	"unmute": "#audio {unmute} {all|music|ambience|effects|notify|occasional|ID}: on again",
@@ -59,6 +60,8 @@ func run(args: String) -> Reply:
 			return stop(engine.commands, rest)
 		"list":
 			return listed(engine.commands, rest)
+		"reload":
+			return Reply.new("#audio: your sounds folder read again, %d files." % engine.reload())
 		"volume":
 			return volume(engine.settings, rest)
 	return mute(engine.settings, engine.commands.sounds, rest, verb == "mute")
@@ -114,7 +117,7 @@ func listed(voices: CommandVoices, rest: PackedStringArray) -> Reply:
 			SoundCatalogue.Recording.Kind.MISSING:
 				file = "missing file"
 			SoundCatalogue.Recording.Kind.FILE:
-				file = "file" if recording.id == str(id) else "by " + recording.id
+				file = ("your file" if recording.own else "file") if recording.id == str(id) else "by " + recording.id
 		var now: String = ", looping" if voices.looping(str(id)) else ", playing" if voices.sounding(str(id)) else ""
 		if voices.loading(str(id)):
 			now = ", loading"

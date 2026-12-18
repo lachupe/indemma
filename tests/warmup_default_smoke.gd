@@ -134,7 +134,6 @@ func stage() -> void:
 	StartLadder.watch({"adapter": facts["adapter"], "method": "mobile", "time": "t0"}, cfg, record)
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = ""
-	warmup.record_path = ""
 	warmup.ladder_path = record
 	warmup.sentinel_key = key
 	warmup.device_facts = facts
@@ -142,8 +141,8 @@ func stage() -> void:
 	warmup.begin(true)
 	var open: Dictionary = StartLadder.read(record)["open"]
 	check(StartLadder.stage_stopped(open) == StartLadder.WARM_PASS and str(open.get("device", "")) == key
-		and open["settings"]["warm"] == StartLadder.WARM_HELD_LIGHT and warmup.graphics_extra().is_empty(),
-		"a pass begun on a device not proven enters its stage, without its heavy kinds in the hold: %s" % [open])
+		and open["settings"]["warm"] == StartLadder.WARM_ON and warmup.graphics_extra().is_empty(),
+		"a pass begun enters its stage with the warm-up on: %s" % [open])
 	root.remove_child(warmup)
 	check(not StartLadder.unfinished(record), "and a run that ends by itself closes the record")
 	warmup.free()

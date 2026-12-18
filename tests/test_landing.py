@@ -157,6 +157,20 @@ class SyncCheckoutTest(unittest.TestCase):
         done, calls = self.sync(f"--from={self.base}", "--local", "--no-import")
         self.assertIn("store pull --local", calls)
 
+    def test_only_a_landing_that_changes_a_harness_folder_advances_the_workflow_checkout(self):
+        (self.repo / "tools/workspace_links.py").write_text(
+            'import os, sys\nopen(os.environ["SYNC_LOG"], "a").write("links " + " ".join(sys.argv[1:]) + "\\n")\n')
+        Path(self.tmp.name, ".indemma-workflow/.git").mkdir(parents=True)
+        links = lambda *args: [call for call in self.sync(f"--from={self.base}", "--no-import", *args, STUB_CHECK_EXIT="0")[1]
+                               if call.startswith("links")]
+        self.commit(docs__a_dot_md="x\n")
+        self.assertEqual(links("--workflow"), [])
+        self.commit(_dot_claude__skills__s__SKILL_dot_md="x\n")
+        self.calls.write_text("")
+        self.assertEqual(links(), [])
+        self.assertEqual(links("--workflow", "--local"), [])
+        self.assertEqual(links("--workflow"), ["links --workspace=.. --advance"])
+
     def test_failed_pull_and_failed_import_exit_nonzero(self):
         self.commit(data__store_dot_json='{"packs": {"c": 1}}\n')
         done, _ = self.sync(f"--from={self.base}", STUB_STORE_EXIT="1")

@@ -4,8 +4,9 @@
 For each room the planes stage left with its front stairs off its plate (planes_faces.json `front_stairs_unheld`), the stage's own search
 (planes_region.core_holding_stairs()) is run over every placement it tries, each bound of core_may_become() asked alone: the room's own
 block, a side that carries a face, another room's core, more than a step of land. A room no placement of any grown size holds the stairs
-of is counted apart. A room whose front stair leans on a support with a point of its own (a face, a frame front: front_stairs.json
-`support` `at`) is counted "at a face": its stair keeps its spot (ADR 0287) and its plate's hold is FIX.977's. Read on a landed world: the land is the world's final land, not the land the stage read, so the land bound is near.
+of is counted apart. A room whose front stair leans on a support with a point of its own (way_records.at_a_face()) is asked from the core
+that reaches it (planes_region.core_reaching()), its block widened to it, as the stage asks; "reaches another core" where that core
+would lie on another room's. Read on a landed world: the land is the world's final land, not the land the stage read, so the land bound is near.
 
     python3 bake/tools/stair_bounds_census.py data/world [--json OUT]
 """
@@ -68,7 +69,7 @@ def refusals(box, held, points, level, within, faces, others):
     return out
 
 
-def census_room(rid, entry, plate, stairs, cores, faces, fine, wbox, margin):
+def census_room(rid, entry, plate, stairs, cores, faces, fine, wbox, margin, at_face=()):
     ci, cj = point_of(wbox, *plate["middle"])
     core = tuple(int(v) for v in entry["core"])
     within = land_samples.block_of(entry)
@@ -76,6 +77,14 @@ def census_room(rid, entry, plate, stairs, cores, faces, fine, wbox, margin):
     others = [b for o, b in cores.items() if o != rid and b[0] < core[1] + reach and b[1] > core[0] - reach and b[2] < core[3] + reach
               and b[3] > core[2] - reach]
     level = level_of(fine, plate, ci, cj)
+    if at_face:
+        reached = planes_region.core_reaching(core, ci, cj, at_face, margin, others)
+        if reached is None:
+            return "reaches another core", {}
+        within = (min(within[0], reached[0]), max(within[1], reached[1]), min(within[2], reached[2]), max(within[3], reached[3]))
+        core = reached
+    if planes_region.core_holds(core, ci, cj, stairs, margin):
+        return "held where it reaches its stair", {}
     seen = []
 
     def record(box, held, points, level_, within_=None, faces_=frozenset(), others_=()):
@@ -121,7 +130,7 @@ def main(argv=None):
     with open(os.path.join(world, way_records.FRONT_STAIRS), encoding="utf-8") as handle:
         front = json.load(handle).get("rooms") or {}
     stairs_of = way_records.front_stair_boxes(world, front)
-    at_face = {k for k, own in front.items() if any(isinstance(end.get("support"), dict) and "at" in end["support"] for end in own.values())}
+    at_face = way_records.front_stair_boxes(world, front, at_face=True)
     fine = land_samples.load_fine(world)
     cores = {k: tuple(int(v) for v in e["core"]) for k, e in rooms.items() if e.get("core")}
     rows, table, outside = {}, collections.defaultdict(collections.Counter), collections.Counter()
@@ -132,12 +141,8 @@ def main(argv=None):
         if not entry or not entry.get("core") or not plate or "middle" not in plate or not stairs:
             table["not read"][terrain] += 1
             continue
-        if rid in at_face:
-            table["at a face"][terrain] += 1
-            rows[rid] = {"terrain": terrain, "why": "at a face"}
-            continue
         faces = frozenset(faced.get(rid) or ())
-        why, tally = census_room(rid, entry, plate, stairs, cores, faces, fine, wbox, a.margin)
+        why, tally = census_room(rid, entry, plate, stairs, cores, faces, fine, wbox, a.margin, at_face.get(rid) or ())
         out = stairs_outside_block(entry, plate, stairs, wbox, a.margin)
         outside[terrain] += out
         table[why][terrain] += 1

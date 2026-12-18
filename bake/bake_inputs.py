@@ -23,9 +23,10 @@ import os
 import sys
 
 from bake.inputs import hand_layers
-from bake.shared import code_ran, found_layer, hand_layer_files
+from bake.shared import code_ran, found_layer, hand_layer_files, keyed_table
 from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, step_row, tree_sums
 
+VIEWED = tuple(keyed_table.TABLES)
 
 INPUTS = {
     "data/world/bake.json": "read",                       # the recipe
@@ -61,9 +62,9 @@ INPUTS = {
     "data/overlays/place_culture.json": "read",            # tools/place_culture.py's spread: bake/inputs/folk.py's people step (a room's people), before Godot
     "data/overlays/readings_place.json": "planes",         # its words, the hand's lines and the waterfronts (the layers' hand sides are
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
-    "data/props/imported_pieces.json": "solve",            # FEAT.287: a gem piece's `gem` block (size, floor, sink, spots) for its socket's bed
-                                                           # (the solve: a gem it refuses adds no bed node, bake/sockets/gem_nodes.py)
+    keyed_table.PIECES: "solve",
     "data/vocab/road_words.json": "planes",                # bake/surface/road_surfaces.py (the cover stage): a way's words to its road surface
+    "data/props/side_families.json": "planes",             # FIX.963: bake/side_pieces/side_variants.py, a side piece's model by its family (side_pieces.after_planes)
     "data/props/mouth_frames.json": "planes",              # bake/planes/mouth_frames.py: the cave mouths' frame models (mouth_land.py)
     "data/props/wall_kits.json": "fine_field",
     "data/cave_shell_waves.json": "planes",                # FEAT.212: the caves the shell draws (bake/cave_shell/step.py in_bake(), after the planes)
