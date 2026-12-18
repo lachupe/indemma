@@ -57,10 +57,10 @@ def publish(data: dict) -> None:
 def refresh(data: dict, snapshot, root=status_store.ROOT) -> dict:
     data = {**data, "at": status_store.stamp()}
     try:
+        synced, message = status_store.sync()
         machine = snapshot()
         machine["service"] = dict(data)
         status_store.put_machine(machine, push=False)
-        synced, message = status_store.sync()
         fetched = status_store.git(root, "fetch", "-q", "origin", timeout=60)
         data["state"] = "online" if synced and fetched.returncode == 0 else "degraded"
         data["message"] = "" if data["state"] == "online" else "Repository synchronization is delayed; showing stored state."

@@ -1,0 +1,127 @@
+---
+id: "MAPEDIT.1467"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "fb2472656c187791a8a413ca2d0fde00"
+requested_at: "2026-12-17T21:46:42Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1467 — East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How 
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "9096",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "9096"
+  },
+  "created_at": "2026-12-17T21:46:42Z",
+  "description": "East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How comes? Study",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 198152,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 11,
+      "looking_down_degrees": 15.9,
+      "position": [
+        7241.59,
+        21.49,
+        398.06
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "fb2472656c187791a8a413ca2d0fde00",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          479,
+          -58
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          479,
+          -58,
+          2.42102575302124
+        ]
+      },
+      "key": "mume:13454619",
+      "map_id": "9096",
+      "mmapper_cell": [
+        479,
+        -58,
+        0
+      ],
+      "name": "Smelly Plains"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-17T21:46:48.356Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands well south of the scene, looking almost due north (heading 11°, slightly east of north), tilted down about 16° at a height of about 21 units with a 40° field of view. The viewed and current room is Smelly Plains (9096). The player figure stands in the open ground near the centre of the picture.
+
+**What is drawn:**
+- **Ground:** Pale sand-coloured open plain with scattered green grass tufts, dark boulders on the left, and larger pale rocks on the right.
+- **Round tower (right, near the east side of the view):** A squat round stone hut with a dark, shingled conical roof. Its near-left face is a pale grey rough slab, and the right face is darker stone courses. No clear doorway is visible on the face shown.
+- **Ruined walls (far right):** Broken stone wall fragments behind and to the right of the tower, not joined to it.
+- **Ruin (far left):** A collapsed stone building with a dark doorway opening and broken roof edges.
+- **Centre-far:** Low stone wall segments, a few trees and bushes, and a grey dome-shaped boulder.
+- **Background:** A flat green plain, a dark water or lake strip behind the tower, and snow-capped mountains along the horizon under a pale sky.
+- **Labels:** None drawn.
+
+**What looks wrong against the request:** The request says the East side should be a full room tower with a normal entrance. The round tower on the right looks short and has no visible normal doorway; its visible face is a grey slab-like block, which looks like a wall piece standing in for a door. Also seen: the ruined walls beside the tower look detached from it, and the grey dome boulder and pale slabs near the tower may be stray or placeholder pieces.
+
+**Likely target:** Only one room was captured, Smelly Plains (9096). The request most likely points at the round tower on its east side, which the request calls the Moria West Gate entrance. I am moderately confident about the tower. I cannot identify the east neighbour room, because no other room was captured.
+
+_Read at intake on 2026-12-17 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1467.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

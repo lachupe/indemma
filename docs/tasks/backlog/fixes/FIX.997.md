@@ -1,11 +1,13 @@
 ---
 id: "FIX.997"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "57a53fc3e0e7 2026-12-18"
+proven: "564af682932b 2026-12-18 test_verify_tickets.py"
 ---
 
 
@@ -38,3 +40,15 @@ tests/test_verify_tickets.py; one real capture of FIX.205's 8567 `eyes` view.
 Updated: 2026-12-08
 Next action: a worker adds the line forms.
 Blockers / unverified: none
+
+## Check 2026-12-17
+
+Still real on main: ticket_brief() took only `far` from a `Capture views:` line, and the console's `eyes` view dropped
+the pitch. Fixed on fix/997-capture-views-1217. tools/verify_tickets.py record_views() reads `Capture views: ROOM eyes
+BEARING [PITCH]`, `orbit BEARING PITCH SIZE`, `side DIR`, `outside DIR [DIST]` and `way up|down` into one view each,
+named `ROOM-KIND-ARGS`. These views come first in the plan. With `Capture only: yes` they are the whole plan. A form
+that does not fit stops the plan. The judge brief names these views beside a retake's `Missing view:`. In
+tools/lib/capture_console.gd, `#view ...:eyes:BEARING:PITCH` now passes the pitch. The unused `up` view camera is
+deleted. Rule test: tests/test_verify_tickets.py
+test_a_records_view_lines_are_its_own_views_and_only_keeps_them.
+Unverified: one real capture of FIX.205's 8567 `eyes` view (GPU).
