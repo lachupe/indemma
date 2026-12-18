@@ -28,6 +28,14 @@ var _catalogue: WeakRef = null
 var _overlay: MapOverlay = null
 var _to_look: Array[int] = []
 var looks_made: int = 0
+var shells: TileStore = null
+var shells_made: int = 0
+var _shell_keys: PackedStringArray = []
+var _shell_rows: Array = []
+var _shell_batches: Array = []
+var _shell_meshes: Dictionary[String, Array] = {}
+var _shell_task: int = -1
+var _to_shell: Array[int] = []
 var prepare: bool = false
 var _dressed_of: Array[PackedInt32Array] = []
 var _dressings: Dictionary[int, ReadyDressing] = {}
@@ -61,9 +69,10 @@ func ready() -> bool:
 func progress() -> Vector2i:
 	if stage == READING:
 		return Vector2i(0, tile_count())
+	var done: int = floors_made + looks_made + shells_made
 	if stage == MAKING:
-		return Vector2i(floors_made + looks_made, floors_made + _to_make.size() + looks_made + _to_look.size())
-	return Vector2i(floors_made + looks_made, floors_made + looks_made)
+		return Vector2i(done, done + _to_make.size() + _to_look.size() + _to_shell.size())
+	return Vector2i(done, done)
 
 func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String) -> void:
 	if stage != IDLE:
@@ -102,13 +111,45 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String) -> void:
 	_order = PackedInt32Array(order)
 	stage = READING
 	_task = FanOut.start(_read_at, count, "RoomFill.read")
+	if prepare:
+		start_shells(TileStore.of(catalogue))
+
+func start_shells(store_of_shells: TileStore) -> void:
+	shells = store_of_shells
+	if shells == null:
+		return
+	if stage == IDLE:
+		stage = READING
+		started_ms = Time.get_ticks_msec()
+	for frame: String in shells.frames:
+		var storeys: Dictionary = shells.frames[frame].get("storeys", {})
+		for storey: String in storeys:
+			var cells: Dictionary = storeys[storey]
+			for cell: String in cells:
+				_shell_keys.append("%s|%d|%s" % [frame, int(storey), cell])
+				_shell_rows.append(cells[cell])
+	_shell_batches.resize(_shell_keys.size())
+	if not _shell_keys.is_empty():
+		_shell_task = FanOut.start(_read_shell, _shell_keys.size(), "RoomFill.shells")
+
+func _read_shell(index: int) -> void:
+	_shell_batches[index] = CaveShellDraw.batches_of(shells, _shell_rows[index])
+
+func shell_meshes(key: String) -> Array:
+	return _shell_meshes.get(key, [])
 
 func step(until: int, block: bool = false) -> void:
 	if stage == READING:
 		if not block and not FanOut.finished(_task):
 			return
+		if not block and _shell_task >= 0 and not FanOut.finished(_shell_task):
+			return
 		FanOut.wait(_task)
 		_task = -1
+		if _shell_task >= 0:
+			FanOut.wait(_shell_task)
+			_shell_task = -1
+			_to_shell.assign(range(_shell_keys.size() - 1, -1, -1))
 		for at: int in _order:
 			for row: int in _rooms_of[at]:
 				_to_make.append(row)
@@ -127,9 +168,18 @@ func step(until: int, block: bool = false) -> void:
 			(_sinks[at] as Dictionary).erase(row)
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			return
+	while not _to_shell.is_empty():
+		var index: int = _to_shell.pop_back()
+		_shell_meshes[_shell_keys[index]] = CaveShellDraw.meshes_of(_shell_batches[index])
+		_shell_batches[index] = null
+		shells_made += 1
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			return
+	_shell_batches.clear()
+	_shell_rows.clear()
 	if not _to_look.is_empty() and not block and not KitLoad.is_ready():
 		return
-	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
 	while not _to_look.is_empty() and catalogue != null:
 		_look(_to_look.pop_back(), catalogue)
 		if until >= 0 and Time.get_ticks_usec() >= until:
@@ -305,7 +355,7 @@ func note_dressing(ready: bool) -> void:
 	_lock.unlock()
 
 func dressing_counts() -> Dictionary:
-	return {"made": dressings_made, "looks": looks_made, "instances": dressing_instances, "used": dressings_used, "produced": dressings_produced}
+	return {"made": dressings_made, "looks": looks_made, "shells": shells_made, "instances": dressing_instances, "used": dressings_used, "produced": dressings_produced}
 
 func _make_dressings(at: int, whole: Dictionary, placed: PackedByteArray, rows: PackedInt32Array, key: Array, catalogue: MapCatalogue) -> void:
 	if rows.is_empty() or catalogue == null:

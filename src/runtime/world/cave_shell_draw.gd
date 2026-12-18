@@ -60,7 +60,8 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 		_shown = state.duplicate(true)
 		place_all()
 	if file != null and file.frames.has(frame):
-		ask_near(frame, storeys, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE))
+		var fill: RoomFill = RoomFill.of(window.catalogue) if window != null and window.catalogue != null else null
+		ask_near(frame, storeys, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), fill if fill != null and fill.shells == file else null)
 	_formations.follow(file, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
 	_secrets.follow(self, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
 	FrameBudget.end()
@@ -77,9 +78,7 @@ func place(key: String) -> void:
 	_built[key].visible = cut[0] == str(_shown[0]) and storey in storeys
 	_built[key].position = Vector3(-origin.x * Grid.SIZE, (storey - origin.z) * Grid.LEVEL_HEIGHT, origin.y * Grid.SIZE)
 
-func ask_near(frame: String, storeys: Array[int], at: Vector3) -> void:
-	if _asked.size() >= ASKED_MOST:
-		return
+func ask_near(frame: String, storeys: Array[int], at: Vector3, fill: RoomFill = null) -> void:
 	var rows: Dictionary = file.frames[frame]["storeys"]
 	var wanted: Array = []
 	for storey: int in storeys:
@@ -92,8 +91,15 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3) -> void:
 			var tz: int = cell.get_slice(",", 1).to_int()
 			var off := Vector2(maxf(maxf(tx * file.tile - at.x, at.x - (tx + 1) * file.tile), 0.0),
 				maxf(maxf(tz * file.tile - at.z, at.z - (tz + 1) * file.tile), 0.0))
-			if off.length() <= LOAD_REACH:
+			if off.length() > LOAD_REACH:
+				continue
+			var ready: Array = fill.shell_meshes(key) if fill != null else []
+			if not ready.is_empty():
+				attach(ready, key)
+			else:
 				wanted.append([off.length_squared(), key, cells[cell]])
+	if _asked.size() >= ASKED_MOST:
+		return
 	wanted.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for row: Array in wanted.slice(0, ASKED_MOST - _asked.size()):
 		_asked[row[1]] = true
@@ -138,8 +144,10 @@ func dress(meshes: Array, colour: String) -> void:
 func take_up(batches: Variant, key: String) -> void:
 	if not _asked.erase(key) or not batches is Array:
 		return
+	attach(meshes_of(batches), key)
+
+func attach(meshes: Array, key: String) -> void:
 	var frame: String = key.get_slice("|", 0)
-	var meshes: Array = meshes_of(batches)
 	dress(meshes, file.look_of(frame))
 	var node := Node3D.new()
 	node.name = "Shell_%d" % _built.size()
