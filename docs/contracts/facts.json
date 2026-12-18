@@ -12671,13 +12671,14 @@
   },
   {
    "id": "map.outside_marks",
-   "sees": "whether the outside map's region marks (the Zone tint, hover tip and card, the far place names) show and take clicks: only in the world frame, by the camera's share of the outside map's whole size",
+   "sees": "whether the outside map's region marks (the Zone tint, hover tip and card, the far place names) show and take clicks: only in the world frame, by the camera's share of the outside map's whole size, measured from the world's level-0 ground whatever storey is shown (MapHorizon.ground_span)",
    "stage": "runtime: camera",
    "owner": "src/runtime/app/camera_controller.gd:outside_map_size",
    "record": "",
    "readers": [
     "src/runtime/app/camera_controller.gd:area_amount",
     "src/runtime/app/camera_controller.gd:far_share",
+    "src/runtime/world/map_horizon.gd:ground_span",
     "src/runtime/app/zone_controller.gd:zone_under",
     "src/runtime/world/place_label_view.gd:frame"
    ],
@@ -12687,7 +12688,7 @@
     "tests/door_over_zone_smoke.gd",
     "tests/zones_smoke.gd"
    ],
-   "drawn_check": "tests/door_over_zone_smoke.gd (in an instance's frame the Zone tint is 0, the far names' share INF and no Zone is under the pointer)",
+   "drawn_check": "tests/door_over_zone_smoke.gd (in an instance's frame the Zone tint is 0, the far names' share INF and no Zone is under the pointer; on an upper world storey the whole size is level 0's)",
    "ticket": "FIX.1238",
    "state": "settled"
   }

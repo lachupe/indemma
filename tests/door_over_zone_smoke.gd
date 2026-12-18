@@ -42,7 +42,7 @@ func run() -> void:
 	await settle(10)
 	app.session_controller.update_facts()
 	app.hud.doors.refresh()
-	door_wins()
+	await door_wins()
 	outside_marks()
 	print("door over zone smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
@@ -60,6 +60,21 @@ func door_point(camera: Camera3D) -> Vector2:
 				return at
 	return Vector2.INF
 
+func pointer(at: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = root.get_final_transform() * at
+	motion.global_position = motion.position
+	Input.parse_input_event(motion)
+	Input.flush_buffered_events()
+	await settle(2)
+
+func left_press(at: Vector2) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = at
+	app.input_controller._input(press)
+
 func door_wins() -> void:
 	var camera: Camera3D = app.get_viewport().get_camera_3d()
 	var real: ZoneController = app.commands.land_zones
@@ -76,30 +91,37 @@ func door_wins() -> void:
 	var bare: Dictionary = {}
 	check(app.commands.thing_at(corner, false, bare) == "zone" and str(bare.get("zone", "")) == "lhun-valley",
 		"away from the room's things a Zone is picked: %s" % [bare])
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
-	press.position = corner
-	check(app.commands.mouse(press) and every.card.visible and every.card.zone == "lhun-valley", "a left click on it opens its card")
+	await pointer(corner)
+	check(app.world_hover.zone == "lhun-valley" and app.zones.hovered == "lhun-valley", "the pointer over it hovers the Zone")
+	left_press(corner)
+	check(every.card.visible and every.card.zone == "lhun-valley", "a left click on it opens its card")
 	if point.is_finite():
+		await pointer(point)
+		check(app.world_hover.zone.is_empty() and app.zones.hovered.is_empty(),
+			"moved straight onto the door, the Zone is no longer hovered: '%s'" % app.world_hover.zone)
 		every.card.dismiss()
-		press.position = point
-		app.commands.mouse(press)
+		left_press(point)
 		check(not every.card.visible, "a left click on the door opens no Zone card")
+	await pointer(Vector2(-10, -10))
 	app.commands.land_zones = real
 	every.card.free()
 	every.notice.free()
 	every.tip.free()
 
 func outside_marks() -> void:
-	var horizon := MapHorizon.new()
-	horizon.maximum = Vector3(1000, 0, 400)
-	horizon.built = true
-	check(CameraController.outside_map_size(MapLayout.WORLD, -1.0, horizon) > 0.0
-		and CameraController.outside_map_size(MapLayout.WORLD, 300.0, horizon) == 300.0, "on the outside map it has a whole size")
-	check(CameraController.outside_map_size(&"instance:alcove", -1.0, horizon) < 0.0
-		and CameraController.outside_map_size(&"instance:alcove", 300.0, horizon) < 0.0, "in an instance the outside map has none")
-	horizon.free()
+	var ground := Vector3(1000, 0, 400)
+	var upper := MapHorizon.new()
+	upper._kept[0] = {"minimum": Vector3.ZERO, "maximum": ground}
+	upper._kept[1] = {"minimum": Vector3.ZERO, "maximum": Vector3(20, 0, 20)}
+	upper.level = 1
+	upper.maximum = Vector3(20, 0, 20)
+	check(upper.ground_span() == maxf(ground.x, ground.z), "on an upper storey the outside map is measured on the world's ground")
+	upper.free()
+	check(CameraController.outside_map_size(MapLayout.WORLD, 1000.0) > 0.0, "on the outside map it has a whole size")
+	check(CameraController.outside_map_size(&"instance:alcove", 1000.0) < 0.0 and CameraController.outside_map_size(MapLayout.WORLD, -1.0) < 0.0,
+		"in an instance, or before the world's ground is made, it has none")
+	check(app.camera_controller.whole_map_size() == CameraController.outside_map_size(MapLayout.WORLD, app.window.horizon.ground_span())
+		and app.camera_controller.whole_map_size() > 0.0, "the explorer's whole size is the world ground's")
 	var kept: StringName = app.window.active_frame
 	app.window.active_frame = &"instance:alcove"
 	check(app.camera_controller.area_amount() == 0.0 and app.camera_controller.far_share() == INF,

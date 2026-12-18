@@ -64,9 +64,15 @@ Fixer findings, 2026-12-17:
 - Rule, from the existing notions only: the outside map has a whole size only in `MapLayout.WORLD`
   (`window.active_frame`, the same "in an instance" notion `atlas_amount` uses). In an instance there is no Zone tint, tip,
   pick or far name at any zoom, so "zoomed well in" needs no new threshold. No look question is left open.
-- Seen, not changed: on the world's upper storeys `whole_map_size()` still measures that storey's horizon.
-- Rule test: `tests/door_over_zone_smoke.gd` (a door wins over a Zone at the same point; a Zone away from the room's things
-  opens its card; in an instance nothing of the outside map is drawn or pickable). `tests/zones_smoke.gd` follows the new API.
+- Upper storeys (review D2): `whole_map_size()` measured the shown storey's horizon, so a sparse high storey counted as
+  "far" at play zoom. It now measures the world's level-0 ground (`MapHorizon.ground_span()`) whatever storey is shown,
+  behind the same frame gate; the overview's fitted size no longer enters the rule.
+- Hover (review D1): `WorldHover.update()` reset `zone` only in `clear()`, so moving from a Zone straight onto a door,
+  figure or item kept the Zone's tip and tint beside the door's pill. `zone` is now set from `thing_at` on every path.
+- Rule test: `tests/door_over_zone_smoke.gd`, driven through `InputController._input` and real pointer motion (a door wins
+  over a Zone at the same point; a Zone away from the room's things is hovered and opens its card; moving from it onto the
+  door unhovers it; on an upper storey the size is the ground's; in an instance nothing of the outside map is drawn or
+  pickable). `tests/zones_smoke.gd` follows the new API.
 
 ## Handoff / resume
 

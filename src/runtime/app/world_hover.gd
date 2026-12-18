@@ -74,9 +74,9 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	var kind: String = commands.thing_at(pos, false, context)
 	if kind not in ["mob", "player", "door", "item"]:
 		clear()
-		if kind == "zone":
-			zone = TypedRead.text(context, "zone")
+		zone = TypedRead.text(context, "zone")
 		return
+	zone = ""
 	var colour: Color = color_for(ports, hud, kind, context)
 	var text: String = describe(ports, hud, thing_card, kind, context)
 	var sig: String = signature_of(kind, context)

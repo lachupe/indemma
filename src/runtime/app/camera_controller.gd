@@ -626,17 +626,14 @@ const AREA_FULL_SHARE: float = 1.0
 
 func whole_map_size() -> float:
 	var window: MapWindow = ports.map.window()
-	return outside_map_size(window.active_frame if window != null else &"", _overview_size, window.horizon if window != null else null)
+	if window == null or window.horizon == null:
+		return -1.0
+	return outside_map_size(window.active_frame, window.horizon.ground_span())
 
-static func outside_map_size(frame: StringName, overview_size: float, horizon: MapHorizon) -> float:
-	if frame != MapLayout.WORLD:
+static func outside_map_size(frame: StringName, ground_span: float) -> float:
+	if frame != MapLayout.WORLD or ground_span < 0.0:
 		return -1.0
-	if overview_size > 0.0:
-		return overview_size
-	if horizon == null or not horizon.built:
-		return -1.0
-	var span: Vector3 = horizon.maximum - horizon.minimum
-	return maxf(span.x, span.z) * 0.55 + 40.0
+	return ground_span * 0.55 + 40.0
 
 const ATLAS_BEGIN: float = 460.0
 const ATLAS_FULL: float = 1500.0
