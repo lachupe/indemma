@@ -27,6 +27,7 @@ var _task: int = -1
 var _catalogue: WeakRef = null
 var _overlay: MapOverlay = null
 var _to_look: Array[int] = []
+var _looks: Dictionary[String, Array] = {}
 var looks_made: int = 0
 var shells: TileStore = null
 var shells_made: int = 0
@@ -185,6 +186,7 @@ func step(until: int, block: bool = false) -> void:
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			return
 	_to_look.clear()
+	_looks.clear()
 	_overlay = null
 	_sinks.clear()
 	_rooms_of.clear()
@@ -336,15 +338,27 @@ func _look(row: int, catalogue: MapCatalogue) -> void:
 	var site: DressingSite = DressingSite.laid_of(catalogue, id, patch, str(_fill_key[0]) == "light")
 	var tone: RoomTone = RoomTone.of_room(catalogue, _overlay, id, patch)
 	var tint := Color(str(patch.get("ground_color", Vocab.ground_colour(site.terrain))))
-	var made: Dictionary = {DressingStore.OWN: DressingJob.looks_of(ready.own, tone, site.deep or site.canopy_tier != Canopy.NONE, tint)}
+	var above: bool = site.deep or site.canopy_tier != Canopy.NONE
+	var wood: String = "" if NatureKit.is_default_wood(NatureKit.trial_wood(id)) else id
+	var key: String = "%s|%.3f|%s|%s|%s|%s|" % [str(tone.tint), tone.saturation, tone.region, wood, str(tint), _fill_key[0]]
+	var made: Dictionary = {DressingStore.OWN: _looks_of(ready.own, tone, above, tint, key + str(above))}
 	if ready.features != null:
-		made[DressingStore.FEATURES] = DressingJob.looks_of(ready.features, tone, false, tint)
+		made[DressingStore.FEATURES] = _looks_of(ready.features, tone, false, tint, key + "false")
 	for looks: Array in made.values():
 		for look: Array in looks:
 			if ModelMeshes.is_stand_in(look[DressingLook.SHOWN]):
 				return
 	ready.looks = made
 	looks_made += 1
+
+func _looks_of(laid: DressingPlan, tone: RoomTone, above: bool, tint: Color, key: String) -> Array:
+	var out: Array = []
+	for rows: DressingRows in laid.rows:
+		var whole: String = key + "|" + rows.kind
+		if not _looks.has(whole):
+			_looks[whole] = DressingLook.of(tone, rows.kind, above, tint)
+		out.append(_looks[whole])
+	return out
 
 func note_dressing(ready: bool) -> void:
 	_lock.lock()
