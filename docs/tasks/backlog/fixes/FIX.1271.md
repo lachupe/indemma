@@ -10,6 +10,9 @@ verification: {"visual": "Mob and prop shadows at East Gate of Bree (120219) ren
 topic_plan: "self"
 fast_check: "Focused shadow/shader material test"
 deep_check: "quick_gate.sh + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 2 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1271 — Mob and prop shadows render with strange stippled/dithered artifacts
