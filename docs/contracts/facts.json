@@ -1121,6 +1121,41 @@
    "state": "open"
   },
   {
+   "id": "side.variant",
+   "sees": "which model of its mesh's family (data/props/side_families.json) a side piece draws: a fence by its rooms' desolation, then their people, then its course kind; a hand line's model wins (ADR 0331)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_variants.py:choose",
+   "record": "data/world/side_pieces.bin#variant",
+   "readers": [
+    "src/runtime/world/side_draw.gd:drawn_of",
+    "tools/variant_census.py",
+    "tools/asset_list.py:side_uses"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(MODEL_OF|CLOSED_MODEL|variant_from|model_facts)\\b",
+     "paths": [
+      "src/*.gd",
+      "tools/*.py",
+      "tools/*.gd",
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.963 (ADR 0331): the game hashed an edge or a position into SideDraw.MODEL_OF (a fence listed one model three times in four); the bake writes the variant, the game draws it"
+    }
+   ],
+   "guards": [
+    "tests/test_side_variants.py",
+    "tests/test_side_families.py",
+    "tests/test_variant_census.py"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd (a piece of variant i draws its family's model i)",
+   "ticket": "FIX.963",
+   "state": "settled"
+  },
+  {
    "id": "kit.course_height",
    "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers()) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot",
    "stage": "3 bake Python",
@@ -6754,7 +6789,8 @@
     "bake/layout_py/ground_model.py:room_ground",
     "tools/found_gd/ground/ground_edges.gd:street_kind",
     "src/runtime/rooms/room_materials.gd:dress_piece",
-    "tools/found_gd/steps/bake_answer.gd"
+    "tools/found_gd/steps/bake_answer.gd",
+    "bake/side_pieces/side_variants.py:places_of"
    ],
    "mirrors": [],
    "forbid": [

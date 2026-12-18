@@ -1121,7 +1121,7 @@ def tile_rows(order, tx, ty, frame, storey):
 
 def encode(result, framed=(), memo=None):
     from bake.side_pieces import side_pieces as sp
-    from bake.side_pieces import gap_rule, kit_batches
+    from bake.side_pieces import gap_rule, kit_batches, side_variants
     parts = [("", 0, result)] + [(f["frame"], int(f["storey"]), f["result"]) for f in framed]
     names = [""] + sorted({p[0] for p in parts[1:] if p[0] and any(p[2]["pieces"].values())})
     numbers = {name: i for i, name in enumerate(names)}
@@ -1167,6 +1167,7 @@ def encode(result, framed=(), memo=None):
         tint = c["tint"][order].astype(np.int64)
         rec["rgb"] = np.stack([(tint >> 16) & 255, (tint >> 8) & 255, tint & 255], axis=1)
         rec["edge"] = c["edge"][order]
+        rec["variant"] = side_variants.column(ps, [keys[e] for e in c["edge"]], c["closes"], result.get("places"))[order]
     tiles = tile_rows(order, tx, ty, c.get("frame"), c.get("storey"))
     edges = keys + interface + land + list(held)
     entrances = {k: v for _, _, r in parts for k, v in (r.get("entrances") or {}).items() if k in drawn}
@@ -1192,7 +1193,7 @@ def encode(result, framed=(), memo=None):
                        "open_world_kits": "model_inside",
                        "count": n,
                        "record": "mesh u8, role u8 (the index in roles, | 0x80 where the piece closes its side), x u16, y u16 (of TILE units from the tile's south-west), z i16/100 (off the storey's level in a frame), "
-                                 "yaw u16/65535 turns, w u16 (footprint diameter *100), h u16 (*100), rgb u8x3, edge u32 (index into edges); little endian, 21 bytes; "
+                                 "yaw u16/65535 turns, w u16 (footprint diameter *100), h u16 (*100), rgb u8x3, edge u32 (index into edges), variant u8 (index into the mesh family's models, data/props/side_families.json); little endian, 22 bytes; "
                                  "a tile row [tx, ty, first, count, frame (index into frames, 0 the world), storey]; "
                                  "after the records, when any kit piece is drawn: 'KTB1', u32 tile count, u32 cumulative block end per tile, and per tile its "
                                  "batches (u32 n, n u32 record indices within the tile, n x 12 f32 MultiMesh 3D rows): the only poses the game draws kit pieces with"}, separators=(",", ":")).encode("utf-8")

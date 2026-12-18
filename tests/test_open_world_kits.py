@@ -10,7 +10,6 @@ but the rooms tools/place_by_hand/house_exceptions.json names (a ratchet at 0, i
 import gzip
 import json
 import os
-import struct
 import unittest
 
 from bake.side_pieces import side_compose as sc
@@ -64,19 +63,9 @@ def kit_sides(folder):
     path = os.path.join(folder, "side_pieces.bin")
     if not os.path.exists(path):
         return None
-    with open(path, "rb") as handle:
-        raw = handle.read()
-    if raw[:1] == b"Z":
-        from compression import zstd
-        raw = zstd.decompress(raw[1:])
-    elif raw[:1] == b"D":
-        import zlib
-        raw = zlib.decompress(raw[1:])
     import numpy as np
-    from bake.side_pieces.side_pieces import RECORD
-    size = struct.unpack_from("<I", raw, 4)[0]
-    header = json.loads(raw[8:8 + size])
-    body = np.frombuffer(raw, RECORD, header["count"], 8 + size)
+    from bake.side_pieces import side_pieces_file
+    header, body = side_pieces_file.read(path)
     if header.get("open_world_kits") != "model_inside":
         return None         # baked before the rule (bake/side_pieces/side_frames.py encode()): the next bake is held to it
     world = np.zeros(len(body), bool)
