@@ -6,6 +6,9 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+stage: "package"
+branch: "fix/935-way-clear-1217@9da08b0227"
+stage_note: "needs bake: next bake window"
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
