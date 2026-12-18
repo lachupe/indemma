@@ -93,7 +93,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		(guests if items[index].has("on") and not items[index].has("at") else hosts_first).append(index)
 	hosts_first.append_array(guests)
 	order = hosts_first
-	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay)
+	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
 	var cleared_for_art: Array[String] = []
 	var carrying: Dictionary = carried(items)
 	var carried_names: Array[String] = []

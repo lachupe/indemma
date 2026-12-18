@@ -418,27 +418,12 @@
 						"mural_dwarven-host",
 						"mural_rune-band",
 						"mural_king-relief",
-						"mural_dw-tall-durin-portrait",
-						"mural_dw-centre-golden-pictures",
 						"mural_dw-centre-mine-workings",
-						"mural_dw-centre-relief-mourning",
-						"mural_dw-centre-silver-lace-heart",
-						"mural_dw-frieze-axe-head-blocks",
-						"mural_dw-frieze-hasty-lament",
-						"mural_dw-frieze-mosaic-industry",
 						"mural_dw-frieze-relief-craftsmen",
 						"mural_dw-frieze-relief-great-battle",
-						"mural_dw-frieze-relief-masks",
-						"mural_dw-frieze-relief-worn",
-						"mural_dw-frieze-silver-lace",
-						"mural_dw-tall-dwarf-family",
-						"mural_dw-tall-hero-tapestry",
 						"mural_dw-tall-history-crown-of-stars",
 						"mural_dw-tall-history-delving",
 						"mural_dw-tall-history-durin-awakes",
-						"mural_dw-tall-mosaic-hero",
-						"mural_dw-tall-mosaic-lord",
-						"mural_dw-tall-pillar-knotwork",
 						"mural_dw-tall-relief-axe-hero",
 						"mural_dw-tall-relief-hammer-hero",
 						"mural_khazad-centre-dimrill-dale",
@@ -449,8 +434,7 @@
 				"dwarven_defaced": {
 					"piece": "mural_defaced-dwarven-relief",
 					"any": [
-						"mural_defaced-dwarven-relief",
-						"mural_dw-frieze-defaced-fresco"
+						"mural_defaced-dwarven-relief"
 					],
 					"height": 3.05
 				},
@@ -464,24 +448,13 @@
 						"mural_elf-centre-beleriand",
 						"mural_elf-centre-grey-havens",
 						"mural_elf-centre-hithlum",
-						"mural_elf-centre-mirdain-patterns",
 						"mural_elf-centre-rivendell-valley",
-						"mural_elf-centre-wyrm-victory",
 						"mural_elf-frieze-battle-orcs",
-						"mural_elf-frieze-carved-runes",
-						"mural_elf-frieze-defaced-ships",
-						"mural_elf-frieze-flower-moulding",
-						"mural_elf-frieze-red-motifs",
 						"mural_elf-tall-laurelin",
 						"mural_elf-tall-luthien-dancing",
-						"mural_elf-tall-pillar-runes",
 						"mural_elf-tall-portrait-elf-lady",
 						"mural_elf-tall-portrait-elf-lord",
-						"mural_elf-tall-red-dove",
-						"mural_elf-tall-relief-orome",
-						"mural_elf-tall-telperion",
-						"mural_other-centre-flaked-ancient-mural",
-						"mural_other-tall-elf-thunderstorm"
+						"mural_elf-tall-telperion"
 					],
 					"height": 3.05
 				},
@@ -491,10 +464,7 @@
 						"mural_mirkwood-forest",
 						"mural_lorien-forest",
 						"mural_leaf-arch-frieze",
-						"mural_elf-centre-mirkwood-river",
-						"mural_elf-centre-phial-forging",
-						"mural_elf-frieze-defaced-rune-band",
-						"mural_other-frieze-tree-village-building"
+						"mural_elf-centre-mirkwood-river"
 					],
 					"height": 3.05
 				},
@@ -506,31 +476,15 @@
 						"mural_early-men-frieze",
 						"mural_fornost-citadel-frieze",
 						"mural_arnor-centre-annuminas",
-						"mural_arnor-centre-black-ship",
-						"mural_arnor-centre-frozen-shipwreck",
-						"mural_arnor-centre-meneltarma",
-						"mural_arnor-centre-numenor-map",
 						"mural_arnor-frieze-elendils-ships",
-						"mural_arnor-frieze-fornost-rebuilding",
-						"mural_arnor-frieze-scroll-cornice",
 						"mural_arnor-frieze-tree-and-stars",
 						"mural_arnor-tall-amon-sul-palantir",
 						"mural_arnor-tall-elendil-narsil",
-						"mural_arnor-tall-numenor-downfall",
-						"mural_arnor-tall-numenor-ships-flee",
-						"mural_arnor-tall-portrait-isildur",
 						"mural_arnor-tall-ranger-guard",
-						"mural_beorning-centre-bear-carving",
 						"mural_man-centre-angmar-storms-city",
 						"mural_man-centre-battle-charge",
 						"mural_man-centre-ship-in-storm",
-						"mural_man-frieze-battle-line",
-						"mural_man-tall-faded-chapel",
-						"mural_man-tall-galador",
-						"mural_man-tall-red-robed-man",
-						"mural_man-tall-slashed-lady",
-						"mural_man-tall-slashed-lord",
-						"mural_rhudaur-frieze-crypt-battle"
+						"mural_man-frieze-battle-line"
 					],
 					"height": 3.05
 				},
@@ -540,24 +494,14 @@
 						"mural_man-centre-adventurers",
 						"mural_man-centre-farm-cattle",
 						"mural_man-centre-folk-under-clouds",
-						"mural_man-centre-mahogany-pony",
 						"mural_man-centre-mountains-under-stars",
 						"mural_man-centre-rabbits",
 						"mural_man-centre-river-valley",
-						"mural_man-centre-treasure-still-life",
-						"mural_man-centre-unfinished-painting",
 						"mural_man-frieze-friends-feast",
-						"mural_man-tall-crude-high-tower",
 						"mural_man-tall-flowers-vase",
 						"mural_man-tall-portrait-gentleman",
-						"mural_man-tall-portrait-mayor",
 						"mural_man-tall-portrait-old-man",
-						"mural_man-tall-portrait-regal-woman",
-						"mural_man-tall-portrait-wizard",
-						"mural_man-tall-reclining-lady",
-						"mural_man-tall-scribbled-flowers",
-						"mural_man-tall-white-dove",
-						"mural_other-frieze-carved-pine-branch"
+						"mural_man-tall-portrait-regal-woman"
 					],
 					"height": 3.05
 				},
@@ -571,9 +515,7 @@
 						"mural_shire-frieze-brandywine-ferry",
 						"mural_shire-frieze-fruit-vine-band",
 						"mural_shire-frieze-hobbiton-fields",
-						"mural_shire-tall-family-tree",
 						"mural_shire-tall-flower-garden",
-						"mural_shire-tall-portrait-cunning",
 						"mural_shire-tall-portrait-gentlehobbit",
 						"mural_shire-tall-portrait-matron",
 						"mural_shire-tall-portrait-mayor"
@@ -593,27 +535,16 @@
 				},
 				"tharbad": {
 					"piece": "mural_man-tall-thief-chief",
-					"any": [
-						"mural_man-tall-thief-chief",
-						"mural_tharbad-centre-beast-slayers",
-						"mural_tharbad-centre-oppressive-land",
-						"mural_tharbad-frieze-black-clad-men",
-						"mural_tharbad-tall-warrior-monster",
-						"mural_tharbad-tall-worn-pillar-letters"
-					],
 					"height": 3.05
 				},
 				"dunlending": {
 					"piece": "mural_dunland-cave-painting",
 					"any": [
 						"mural_dunland-cave-painting",
-						"mural_dunland-centre-crude-map",
 						"mural_dunland-centre-hill-fort",
 						"mural_dunland-centre-horse-raid",
 						"mural_dunland-frieze-boar-hunt",
 						"mural_dunland-frieze-herdsmen",
-						"mural_dunland-frieze-tomb-runes",
-						"mural_dunland-tall-red-handprints",
 						"mural_dunland-tall-spear-warrior",
 						"mural_dunland-tall-stag-and-sun"
 					],
@@ -626,9 +557,6 @@
 						"mural_soot-scrawls",
 						"mural_orc-centre-burning-village",
 						"mural_orc-centre-great-warg",
-						"mural_orc-centre-skull-carving",
-						"mural_orc-frieze-crimson-runes",
-						"mural_orc-frieze-goblin-chieftains",
 						"mural_orc-frieze-warg-riders",
 						"mural_orc-tall-chieftain-figure",
 						"mural_orc-tall-tally-handprints",
@@ -657,41 +585,18 @@
 						"mural_cave-centre-great-bear",
 						"mural_cave-centre-sun-moon-hunt",
 						"mural_cave-frieze-bow-hunters",
-						"mural_cave-frieze-running-deer",
-						"mural_cave-tall-ochre-dragon",
-						"mural_hills-tall-foreign-carving-a",
-						"mural_hills-tall-foreign-carving-b",
-						"mural_other-tall-crude-carved-figures",
-						"mural_worn-frieze-faint-carving"
+						"mural_cave-frieze-running-deer"
 					],
 					"height": 3.05
 				},
 				"evil": {
 					"piece": "mural_angmar-frieze-angular-runes",
-					"any": [
-						"mural_angmar-frieze-angular-runes",
-						"mural_angmar-frieze-phantasms",
-						"mural_angmar-frieze-winged-warriors",
-						"mural_barrow-centre-black-striped-meadow",
-						"mural_barrow-frieze-black-striped-forest",
-						"mural_evil-centre-fell-beast-lord",
-						"mural_evil-tall-ungoliant-laurelin",
-						"mural_goblin-frieze-glowing-runes"
-					],
 					"height": 3.05
 				},
 				"other": {
 					"piece": "mural_lhun-centre-golden-square-cross",
 					"any": [
-						"mural_lhun-centre-golden-square-cross",
-						"mural_lhun-centre-valley-scenes",
-						"mural_lhun-frieze-stories-of-old",
-						"mural_other-centre-giants-filthied",
-						"mural_other-centre-yavanna-two-trees",
-						"mural_other-frieze-bards",
-						"mural_other-tall-manwe",
-						"mural_other-tall-relief-bard",
-						"mural_stone-plaque-worn-lines"
+						"mural_other-frieze-bards"
 					],
 					"height": 3.05
 				},

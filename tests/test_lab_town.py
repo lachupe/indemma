@@ -918,6 +918,7 @@ class Murals(unittest.TestCase):
             self._overhung(plan.build(self.fixtures["colonnade-hall"], 0))
 
     def test_a_set_of_mixed_shapes_hangs_each_bay_the_picture_that_fits_it_best(self):
+        checked = 0
         for key, doc in self.docs.items():
             shapes = {round(p["aspect"], 3) for p in self.M.picture_set(doc["art"])["pictures"]}
             if len(shapes) < 2:
@@ -933,7 +934,9 @@ class Murals(unittest.TestCase):
                 best = min(self.M.misfit(b, a, c) for p, a in aspects.items()
                            if p not in beside and min(self.M.size_in(b, a, c)[:2]) >= least)
                 self.assertAlmostEqual(self.M.misfit(b, aspects[m["picture"]], c), best, 5, (key, m["key"]))
+                checked += 1
             self.assertEqual(checks.mural_faults(doc), [], key)
+        self.assertTrue(checked, "no town hangs a set of mixed shapes")
 
     def test_a_panel_names_its_picture_and_the_side_it_faces_for_the_drawer(self):
         from tools.house_lab import town_dump

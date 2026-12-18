@@ -33,12 +33,15 @@ A runtime rule test over the wall-art places: no repeated texture along one run,
 ## Decisions and evidence
 
 - 2026-12-17: filed by the house kit session from the code reading above.
+- 2026-12-18 review HOLD (F1-F4, F6). The game now applies the lab's bay rule (`tools/house_lab/murals.py` `lay`): `PropWallArt.choose_art()` hangs each bay the picture of best fit, then the least used, never one held within `neighbour_reach` (the plan distance between bays), and leaves a bay plain when no free picture is at least `least_picture` both ways; bays are ordered centre first (the bay facing the entrance, else the middle one). A picture the words name hangs once a wall; the other bays of that wall stay plain. A reading with no picture draws from its look through `PropLooks.facet_appearance()` (one path, the area facets apply): the look's `any` fillers, or its `piece` once a wall, as the lab's `picture_set`. 37874 keeps its pilasters (an empty picture draws nothing). The culture `any` lists in rules.json hold only the rooms file's fillers; tharbad and evil have no fillers yet, so they keep their piece.
+- 13353: the old check (one mural over 12 m wide) held only for the tiled picture; with one 1:1 picture a wall it cannot hold. murals_smoke now asserts the mural fills its wall's whole floor-to-ceiling band at its own shape. The coordinator's call whether that stands.
+- Follow-ups, not in this ticket: a frame for the game's panels; split-floor bays across terraces (lab I10); fillers for the tharbad and evil sets.
 
 ## Handoff / resume
 
 Updated: 2026-12-18
-Commit: b42b595e89 (branch feat/lab-mural-pictures-1217)
-Implemented: prop_wall_art.gd art_places reads data/props/mural_layout.json (margin, least picture, widest bay, band shares) and splits every long enough run into equal bays; lay_art lays one picture a place at its texture's aspect with uv1 scale one, no repeat; a reading's picture and `also` pieces are taken in turn; framed paintings with a picture hang that picture; cave decals project one picture at its aspect. Panel top 3.05.
-Validation: murals_smoke (map, 834 checks; check_one_picture asserts no tiled UV and the aspect kept), props_smoke (map, 69210 checks), house_lab_town_smoke (1069 checks), tests/test_lab_town.py; quick_gate on the branch.
-Next action: review; store push of the new pictures before landing.
-Blockers / unverified: no in-game capture (a package was running); upper-band pictures are small (0.67 to 0.85 of the wall); the game panel has no frame; brightness is a look decision.
+Branch: feat/lab-mural-pictures-1217
+Implemented: as in the decisions above; `murals_smoke` runs every room of `data/props/murals.json` on the map and asserts no picture twice within reach, nothing over a way or window, the aspect kept and nothing under `least_picture`, on walls and on rock (448 rooms, 499 wall pictures, 117 on rock, 22 items plain); pure `choose_art` cases; the lab's mixed-shapes test asserts it checked something.
+Validation: murals_smoke (2794 checks), props_smoke (69119), house_lab_town_smoke (1069), tests/test_lab_town.py (155); quick_gate on the branch.
+Next action: re-review; push the store pack `murals` before landing (assets/murals is untracked).
+Blockers / unverified: no in-game capture; F5 (small art size) to judge in pictures.

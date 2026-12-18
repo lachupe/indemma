@@ -316,10 +316,6 @@ static func wall_art(key: String) -> Dictionary:
 	var entry: Variant = ((RoomCeiling.MURALS.data as Dictionary).get("walls", {}) as Dictionary).get(key)
 	return entry if entry is Dictionary else {}
 
-## The room's items with its reading of wall art laid over them (settle_wall_art()): the words' and readings' own art
-## items go, the art of the reading comes in its stead (an item a piece and side, `art` the piece: place_wall_art()), a
-## framed painting as the `wall_painting` kind at its side, a carved band with no picture as the built `wall_relief`;
-## the items `props_off` names go and those `props_to` names stand at the side it gives. A hand's items stay.
 static func read_wall_art(entry: Dictionary, items: Array[Dictionary]) -> Array[Dictionary]:
 	var off: Array = entry.get("props_off", [])
 	var moved: Dictionary = entry.get("props_to", {})
@@ -342,12 +338,14 @@ static func read_wall_art(entry: Dictionary, items: Array[Dictionary]) -> Array[
 		var named: Array = art.get("sides", ["any"])
 		var medium: String = str(art.get("medium", "fresco"))
 		var picture: String = str(art.get("picture", ""))
-		if medium == "framed_painting" or (picture.is_empty() and medium in ["carved_band", "runes"] and str(art.get("culture", "")) in ["dwarven", "dwarven_defaced"]):
-			var built: String = "wall_painting" if medium == "framed_painting" else "wall_relief" + (":runes" if medium == "runes" else "")
+		if medium == "framed_painting" or (picture.is_empty() and medium == "runes" and str(art.get("culture", "")) in ["dwarven", "dwarven_defaced"]):
+			var built: String = "wall_painting" if medium == "framed_painting" else "wall_relief:runes"
 			for side: Variant in named:
 				var at: String = "" if str(side) in ["any", "all"] else "@" + str(side)
 				kept.append({"prop": built + at, "id": "reading:wall_art#%d" % index, "origin": "reading", "evidence": evidence, "authored": false})
 				index += 1
+			continue
+		if picture.is_empty():
 			continue
 		kept.append({"prop": MURAL, "id": "reading:wall_art#%d" % index, "origin": "reading", "evidence": evidence, "authored": false, "art": art})
 		index += 1
@@ -416,12 +414,6 @@ static func close_windows(room: MapRoomView, side: int) -> void:
 		WallPieceFacts.set_kind(piece, "wall")
 		piece.set_meta("window_closed", "FEAT.17: the words cover this wall with art")
 
-## The places of a piece of wall art (read_wall_art()) on a side, by the lab's rule (data/props/mural_layout.json, tools/house_lab/murals.py):
-## {centre, width, foot, top, face, band, drawn}. `whole_wall`, `band` and `between_columns` take every run long enough for the least picture, each
-## cut into equal bays no wider than the widest bay; `large` the longest run as one bay, `panel` a third of the wall of it, `small` the least picture.
-## `height` sets the band: `eye_level` from foot_share to head_share of the wall, `floor_to_ceiling` up to centre_head_share, `upper` from head_share
-## to centre_head_share. Heights are shares of the wall, not metres: a room the map draws small stands its walls lower. `drawn` is the room's own
-## scale along the side: the lab's metres along it are drawn / that many of the room's own units.
 static func art_places(room: MapRoomView, side: int, art: Dictionary, ceiling: float = 0.0) -> Array[Dictionary]:
 	var runs: Array[Dictionary] = art_runs(room, side)
 	var result: Array[Dictionary] = []
@@ -429,10 +421,12 @@ static func art_places(room: MapRoomView, side: int, art: Dictionary, ceiling: f
 		return result
 	var numbers: Dictionary = (LAYOUT.data as Dictionary)["numbers"]
 	var normal: Vector3 = room.normals[side]
+	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var drawn: float = absf(normal.z) * room.scale.x + absf(normal.x) * room.scale.z
 	drawn = drawn if drawn > 0.01 else 1.0
 	var margin: float = float(numbers["margin"]) / drawn
 	var least: float = float(numbers["least_picture"]) / drawn + 2.0 * margin
+	var small: float = 2.0 * float(numbers["least_picture"]) / drawn + 2.0 * margin
 	var widest: float = float(numbers["most_bay"]) / drawn
 	var cover: String = str(art.get("cover", "panel"))
 	var height: String = str(art.get("height", "eye_level"))
@@ -457,9 +451,9 @@ static func art_places(room: MapRoomView, side: int, art: Dictionary, ceiling: f
 		var length: float = float(longest["to"]) - float(longest["from"])
 		var wanted: float = length
 		if cover == "panel":
-			wanted = maxf(least, (wall_to - wall_from) / 3.0)
+			wanted = maxf(small, (wall_to - wall_from) / 3.0)
 		elif cover == "small":
-			wanted = least
+			wanted = small
 		if length >= least:
 			var middle: float = (float(longest["from"]) + float(longest["to"])) / 2.0
 			wanted = minf(wanted, length)
@@ -468,17 +462,22 @@ static func art_places(room: MapRoomView, side: int, art: Dictionary, ceiling: f
 	var foot_share: float = float(numbers["foot_share"])
 	var shares: Vector2 = {"floor_to_ceiling": Vector2(foot_share, float(numbers["centre_head_share"])),
 		"upper": Vector2(head, float(numbers["centre_head_share"]))}.get(height, Vector2(foot_share, head))
+	var to_metres := Vector2(room.scale.x, room.scale.z)
 	for bay: Dictionary in bays:
 		var run: Dictionary = bay["run"]
 		var wall: float = float(run["top"]) if float(run["top"]) > 0.3 else ceiling
 		if wall <= 0.3:
 			continue
-		result.append({"centre": (float(bay["from"]) + float(bay["to"])) / 2.0, "width": float(bay["to"]) - float(bay["from"]) - 2.0 * margin,
-			"foot": wall * shares.x, "top": wall * shares.y, "face": float(run["face"]), "band": height == "upper", "drawn": drawn})
+		var face: float = float(run["face"])
+		var ends: Array[Vector2] = []
+		for along: float in [float(bay["from"]) + margin, float(bay["to"]) - margin]:
+			var point: Vector3 = normal * face + tangent * along
+			ends.append(Vector2(point.x, point.z) * to_metres)
+		result.append({"side": side, "centre": (float(bay["from"]) + float(bay["to"])) / 2.0, "width": float(bay["to"]) - float(bay["from"]) - 2.0 * margin,
+			"foot": wall * shares.x, "top": wall * shares.y, "face": face, "band": height == "upper", "eye": height == "eye_level",
+			"wall": wall, "drawn": drawn, "ends": ends})
 	return result
 
-## The sides a piece of art goes on: the ones its words name, every walled side for `all`, and for `any` the one the
-## old choice takes (fresco_slot(): facing the way in, closed, clear) -- a side that is all a way through takes none.
 static func art_sides(room: MapRoomView, sides: Array[Dictionary], taken: Array[Vector3], art: Dictionary) -> Array[int]:
 	var result: Array[int] = []
 	var named: Array = art.get("sides", ["any"])
@@ -487,69 +486,188 @@ static func art_sides(room: MapRoomView, sides: Array[Dictionary], taken: Array[
 			continue
 		if "all" in named or BakedRooms.SIDES[side] in named:
 			result.append(side)
-	# Where no side the words name has a wall to carry it (a side the map draws open), the art takes the best wall there
-	# is rather than none.
 	if result.is_empty():
 		var slot: Dictionary = fresco_slot(room, sides, taken, "")
 		if not slot.is_empty():
 			result.append(int(slot["side"]))
 	return result
 
-## Stands the room's wall art of its reading (read_wall_art()) before anything else the rules place: its pieces at
-## their sides and runs (art_places()), the windows of a wall it covers shut, the ground in front of it kept
-## (`taken`), and what it covers returned ({normal, tangent, face, from, to}) so that the seeded accents there go
-## (art_clears()).
 static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictionary], items: Array[Dictionary],
 		taken: Array[Vector3], records: Array[Dictionary], unplaced: Array[String] = [], catalogue: MapCatalogue = null,
-		overlay: MapOverlay = null) -> Array[Dictionary]:
+		overlay: MapOverlay = null, key: String = "") -> Array[Dictionary]:
 	var covered: Array[Dictionary] = []
+	var hung: Array[Dictionary] = []
 	var spec: Dictionary = PropNames.kinds().get(MURAL, {})
+	var numbers: Dictionary = (LAYOUT.data as Dictionary)["numbers"]
 	for index: int in range(items.size()):
 		var item: Dictionary = items[index]
 		if not item.has("art"):
 			continue
 		var art: Dictionary = item["art"]
-		var pieces: Array[String] = art_pieces(spec, art, room)
-		var placed: bool = false
-		var turn: int = 0
-		for side: int in ([] if pieces.is_empty() else art_sides(room, sides, taken, art)):
+		var choices: Array[Dictionary] = art_choices(spec, art, room, catalogue, overlay, key)
+		var places: Array[Dictionary] = []
+		for side: int in ([] if choices.is_empty() else art_sides(room, sides, taken, art)):
 			if str(art.get("cover", "")) in ["whole_wall", "band", "between_columns"]:
 				close_windows(room, side)
+			var opposite: int = (side + 2) % 4
+			for at: Dictionary in art_places(room, side, art, art_wall_height(room, catalogue, overlay, room.normals[side])):
+				if art_over_art(covered, room.normals[side], at):
+					continue
+				at["facing"] = opposite < sides.size() and bool(sides[opposite]["opening"])
+				places.append(at)
+		places = art_order(places, numbers)
+		var given: Dictionary = choose_art(places, choices, hung, numbers)
+		for place: int in range(places.size()):
+			if not given.has(place):
+				continue
+			var at: Dictionary = places[place]
+			var choice: Dictionary = choices[int(given[place])]
+			var side: int = int(at["side"])
 			var normal: Vector3 = room.normals[side]
 			var tangent := Vector3(-normal.z, 0.0, normal.x)
-			for at: Dictionary in art_places(room, side, art, art_wall_height(room, catalogue, overlay, normal)):
-				if art_over_art(covered, normal, at):
-					continue
-				var slot: Dictionary = {"position": normal * (float(at["face"]) - FRESCO_OFF_WALL) + tangent * float(at["centre"]),
-					"yaw": PropSlots.facing(-normal), "side": side}
-				var holder: Node3D = MapProps.place(group, {"place": "wall", "pieces": [{"piece": pieces[turn % pieces.size()], "height": 3.05}]}, "", slot, room)
-				turn += 1
-				var fitted: Dictionary = lay_art(holder, at)
-				var flat: bool = not fitted.is_empty()
-				var laid: Dictionary = fitted if flat else at
-				placed = true
-				holder.name = MURAL
-				for meta: Array in [["name", MURAL], ["kind", MURAL], ["appearance", ""], ["index", index], ["item", item["id"]],
-						["origin", item["origin"]], ["evidence", str(item.get("evidence", ""))], ["authored", false], ["pinned", false],
-						["footprint", 0.0], ["carries", []], ["scenery", false], ["movable", false], ["art", art]]:
-					holder.set_meta(meta[0], meta[1])
-				if str(art.get("medium", "")) in ON_ROCK:
-					CaveWallArt.onto_rock(holder) if flat else CaveWallArt.carve(holder, str(art.get("picture", "")))
-				records.append({"name": MURAL, "kind": MURAL, "position": slot["position"], "yaw": slot["yaw"], "place": "wall",
-					"index": index, "item": item["id"], "origin": item["origin"], "pinned": false})
-				var from: float = float(laid["centre"]) - float(laid["width"]) / 2.0
-				var to: float = float(laid["centre"]) + float(laid["width"]) / 2.0
-				if flat and not bool(laid["band"]):
-					var step: float = from + ART_CORNER
-					while step <= to - ART_CORNER + 0.01:
-						var point: Vector3 = normal * (float(laid["face"]) - ART_KEEP) + tangent * step
-						taken.append(Vector3(point.x, point.z, ART_KEEP))
-						step += ART_KEEP * 1.5
-				covered.append({"normal": normal, "tangent": tangent, "face": float(laid["face"]), "from": from, "to": to})
-		if not placed:
+			var slot: Dictionary = {"position": normal * (float(at["face"]) - FRESCO_OFF_WALL) + tangent * float(at["centre"]),
+				"yaw": PropSlots.facing(-normal), "side": side}
+			var holder: Node3D = MapProps.place(group, {"place": "wall", "pieces": [{"piece": str(choice["piece"]), "height": 3.05}]}, "", slot, room)
+			var fitted: Dictionary = lay_art(holder, at)
+			var flat: bool = not fitted.is_empty()
+			var laid: Dictionary = fitted if flat else at
+			holder.name = MURAL
+			for meta: Array in [["name", MURAL], ["kind", MURAL], ["appearance", ""], ["index", index], ["item", item["id"]],
+					["origin", item["origin"]], ["evidence", str(item.get("evidence", ""))], ["authored", false], ["pinned", false],
+					["footprint", 0.0], ["carries", []], ["scenery", false], ["movable", false], ["art", art], ["picture", str(choice["picture"])]]:
+				holder.set_meta(meta[0], meta[1])
+			if str(art.get("medium", "")) in ON_ROCK:
+				CaveWallArt.onto_rock(holder) if flat else CaveWallArt.carve(holder, str(choice["picture"]))
+			records.append({"name": MURAL, "kind": MURAL, "position": slot["position"], "yaw": slot["yaw"], "place": "wall",
+				"index": index, "item": item["id"], "origin": item["origin"], "pinned": false})
+			var from: float = float(laid["centre"]) - float(laid["width"]) / 2.0
+			var to: float = float(laid["centre"]) + float(laid["width"]) / 2.0
+			if flat and not bool(laid["band"]):
+				var step: float = from + ART_CORNER
+				while step <= to - ART_CORNER + 0.01:
+					var point: Vector3 = normal * (float(laid["face"]) - ART_KEEP) + tangent * step
+					taken.append(Vector3(point.x, point.z, ART_KEEP))
+					step += ART_KEEP * 1.5
+			covered.append({"normal": normal, "tangent": tangent, "face": float(laid["face"]), "from": from, "to": to})
+			hung.append({"ends": at["ends"], "side": side, "picture": str(choice["picture"]), "once": bool(choice["once"])})
+		if given.is_empty():
 			unplaced.append("%s:%s" % [MURAL, str(art.get("picture", art.get("medium", "")))])
-			(room.get_meta(PropFates.META, {}) as Dictionary)[str(item["id"])] = "wall art with no wall to carry it"
+			(room.get_meta(PropFates.META, {}) as Dictionary)[str(item["id"])] = \
+				"wall art with no wall to carry it" if places.is_empty() else "wall art left plain: no place holds a readable picture apart from its neighbours"
 	return covered
+
+static func art_order(places: Array[Dictionary], numbers: Dictionary) -> Array[Dictionary]:
+	var ranked: Array[Array] = []
+	var centre: int = -1
+	for place: int in range(places.size()):
+		var at: Dictionary = places[place]
+		var off: float = absf(float(at["centre"]) * float(at["drawn"]))
+		var side_centre: bool = true
+		for other: Dictionary in places:
+			if int(other["side"]) == int(at["side"]) and absf(float(other["centre"]) * float(other["drawn"])) < off - 0.001:
+				side_centre = false
+		ranked.append([0 if side_centre else 1, place])
+		if centre < 0:
+			centre = place
+			continue
+		var best: Dictionary = places[centre]
+		if bool(at["facing"]) != bool(best["facing"]):
+			centre = place if bool(at["facing"]) else centre
+		elif off < absf(float(best["centre"]) * float(best["drawn"])) - 0.001:
+			centre = place
+	if centre >= 0:
+		ranked[centre][0] = -1
+		var at: Dictionary = places[centre]
+		if bool(at["eye"]):
+			at["top"] = float(at["wall"]) * float(numbers["centre_head_share"])
+	ranked.sort_custom(art_before)
+	var result: Array[Dictionary] = []
+	for row: Array in ranked:
+		result.append(places[int(row[1])])
+	return result
+
+static func choose_art(places: Array[Dictionary], choices: Array[Dictionary], hung: Array[Dictionary], numbers: Dictionary) -> Dictionary:
+	var least: float = float(numbers["least_picture"])
+	var reach: float = float(numbers["neighbour_reach"])
+	var fits: Array[Array] = []
+	for at: Dictionary in places:
+		var room_w: float = float(at["width"]) * float(at["drawn"])
+		var room_h: float = float(at["top"]) - float(at["foot"])
+		var row: Array = []
+		for choice: int in range(choices.size()):
+			var aspect: float = float(choices[choice]["aspect"])
+			var w: float = room_w
+			var h: float = room_h
+			var misfit: float = 0.0
+			if aspect > 0.0 and room_w > 0.0 and room_h > 0.0:
+				w = minf(room_w, room_h * aspect)
+				h = w / aspect
+				misfit = snappedf(absf(log(aspect * room_h / room_w)), 0.000001)
+			if minf(w, h) >= least - ART_TOLERANCE:
+				row.append([misfit, choice])
+		fits.append(row)
+	var near: Array[Array] = []
+	for place: int in range(places.size()):
+		var beside: Array[int] = []
+		for other: int in range(places.size()):
+			if other != place and art_apart(places[place]["ends"], places[other]["ends"]) <= reach + ART_TOLERANCE:
+				beside.append(other)
+		near.append(beside)
+	var given: Dictionary = {}
+	var changed: bool = true
+	var passes: int = 0
+	while changed and passes < ART_PASSES:
+		changed = false
+		passes += 1
+		for place: int in range(places.size()):
+			if fits[place].is_empty():
+				continue
+			var at: Dictionary = places[place]
+			var blocked: Dictionary = {}
+			var uses: Dictionary = {}
+			for laid: Dictionary in hung:
+				uses[laid["picture"]] = int(uses.get(laid["picture"], 0)) + 1
+				if art_apart(at["ends"], laid["ends"]) <= reach + ART_TOLERANCE or (bool(laid["once"]) and int(laid["side"]) == int(at["side"])):
+					blocked[laid["picture"]] = true
+			for other: int in given:
+				if other == place:
+					continue
+				var picked: Dictionary = choices[int(given[other])]
+				uses[picked["picture"]] = int(uses.get(picked["picture"], 0)) + 1
+				if other in near[place] or (bool(picked["once"]) and int(places[other]["side"]) == int(at["side"])):
+					blocked[picked["picture"]] = true
+			var best: Array = []
+			for fit: Array in fits[place]:
+				var choice: Dictionary = choices[int(fit[1])]
+				if blocked.has(choice["picture"]):
+					continue
+				var rank: Array = [float(fit[0]), int(uses.get(choice["picture"], 0)), int(fit[1])]
+				if best.is_empty() or art_before(rank, best):
+					best = rank
+			if best.is_empty():
+				continue
+			if int(given.get(place, -1)) != int(best[2]):
+				given[place] = int(best[2])
+				changed = true
+	return given
+
+static func art_apart(a: Array, b: Array) -> float:
+	var a0: Vector2 = a[0]
+	var a1: Vector2 = a[1]
+	var b0: Vector2 = b[0]
+	var b1: Vector2 = b[1]
+	var dx: float = maxf(maxf(minf(b0.x, b1.x) - maxf(a0.x, a1.x), minf(a0.x, a1.x) - maxf(b0.x, b1.x)), 0.0)
+	var dz: float = maxf(maxf(minf(b0.y, b1.y) - maxf(a0.y, a1.y), minf(a0.y, a1.y) - maxf(b0.y, b1.y)), 0.0)
+	return Vector2(dx, dz).length()
+
+static func art_before(a: Array, b: Array) -> bool:
+	for at: int in range(mini(a.size(), b.size())):
+		if a[at] != b[at]:
+			return a[at] < b[at]
+	return a.size() < b.size()
+
+const ART_TOLERANCE: float = 0.000001
+const ART_PASSES: int = 64
 
 ## Whether a place `at` of art (art_places()) would lie over art already laid on the same wall (`covered`, place_wall_art()):
 ## two pieces of a reading on `all` sides (12916 The Rests of Argonbar: its reliefs, its paintings and its runes) took the
@@ -575,30 +693,43 @@ static func art_wall_height(room: MapRoomView, catalogue: MapCatalogue, overlay:
 		return 0.0
 	return RoomCeiling.height_over(room, catalogue, overlay, normal * (Grid.SIZE / 2.0 - 1.0))
 
-## The models a piece of art stands as, one a place in turn: its picture's panel (`mural_<picture>`) or a relief model by its own name, then
-## those of the pictures it names `also`; where it names none there is, the look the kind's facets give the culture the reading names.
-static func art_pieces(spec: Dictionary, art: Dictionary, room: MapRoomView) -> Array[String]:
-	var result: Array[String] = []
+static func art_choices(spec: Dictionary, art: Dictionary, room: MapRoomView, catalogue: MapCatalogue = null,
+		overlay: MapOverlay = null, key: String = "") -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
 	for picture: Variant in [art.get("picture", "")] + Array(art.get("also", [])):
 		var named: String = str(picture)
 		for name: String in ["mural_" + named, named, named.replace("-", "_") + "_relief", named.replace("-", "_")]:
 			if not named.is_empty() and NatureKit.has(name):
-				result.append(name)
+				result.append({"piece": name, "picture": named, "aspect": picture_aspect(name), "once": true})
 				break
-	if not result.is_empty():
+	if not result.is_empty() or spec.is_empty():
 		return result
-	var looks: Dictionary = spec.get("appearances", {})
-	var by_culture: String = str(((spec.get("facets", {}) as Dictionary).get("cultures", {}) as Dictionary).get(room.things_culture, ""))
-	var look: Dictionary = looks.get(str(art.get("culture", "")), looks.get(by_culture, {}))
-	var piece: String = ""
-	if look.is_empty():
-		piece = str(((spec.get("pieces", [{}]) as Array)[0] as Dictionary).get("piece", ""))
-	else:
-		var any: Array = look.get("any", [])
-		piece = str(PropLooks.any_piece(any, room.id, room.banned_styles, str(art.get("culture", room.things_culture)))) if not any.is_empty() else str(look.get("piece", ""))
-	if not piece.is_empty():
-		result.append(piece)
+	var look: Dictionary = (spec.get("appearances", {}) as Dictionary).get(PropLooks.facet_appearance(spec, room, catalogue, overlay, key), {})
+	var once: bool = not look.has("any") or (look["any"] as Array).is_empty()
+	var fillers: Array[String] = []
+	for model: Variant in ([look.get("piece", "")] if once else PropLooks.matching_models(look["any"], room.things_culture)):
+		if NatureKit.has(str(model)) and not str(model) in fillers:
+			fillers.append(str(model))
+	var allowed: Array[String] = Array(fillers.filter(func(model: String) -> bool: return not PropLooks.style_of(model) in room.banned_styles), TYPE_STRING, "", null)
+	fillers = allowed if not allowed.is_empty() else fillers
+	var start: int = absi(str(room.id).hash()) % maxi(1, fillers.size())
+	for turn: int in range(fillers.size()):
+		var model: String = fillers[(start + turn) % fillers.size()]
+		result.append({"piece": model, "picture": model.trim_prefix("mural_"), "aspect": picture_aspect(model), "once": once})
 	return result
+
+static func picture_aspect(piece: String) -> float:
+	if picture_aspects.has(piece):
+		return float(picture_aspects[piece])
+	var path: String = str(NatureKit.entry_of(piece).get("path", ""))
+	var aspect: float = 0.0
+	if path.ends_with(".tscn") and ResourceLoader.exists(path.trim_suffix(".tscn") + ".jpg"):
+		var texture := load(path.trim_suffix(".tscn") + ".jpg") as Texture2D
+		aspect = texture.get_width() / maxf(texture.get_height(), 1.0) if texture != null else 0.0
+	picture_aspects[piece] = aspect
+	return aspect
+
+static var picture_aspects: Dictionary = {}
 
 ## Lays a picture panel in its place (art_places()): the picture once, at its own shape, as large as fits from `foot` to `top` and `width` along
 ## (the room's own units, `drawn` to a metre along the wall), centred in it; never repeated, never stretched. Returns the place it then takes, {} for
