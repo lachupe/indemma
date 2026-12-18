@@ -1,7 +1,7 @@
 ---
 id: "PERF.152"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "core_meter_smoke"
 deep_check: "headless game run on the test machine: header, core in long frames, minute samples"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
-stage: "gate"
+landed: "d6f29f40bbc9 2026-12-18"
+stage: "live"
 branch: "perf/core-log-1218"
-assignment: {"session": "f0ffa217-da62-406a-9669-09db27bf1a09", "machine": "archalpha", "started": "2026-12-18T09:14:13Z"}
+stage_note: "Coordinator \u00b7 measurement \u00b7 frames.jsonl of a headless run has the core header, the core in long frames, the minute's samples; core_meter_smoke prints a sample under 0.05 ms"
 ---
 
 # PERF.152 — Log which CPU core the main thread runs on, and whether it is a P or an E core
