@@ -6,10 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/950-probe-compiled-1217@3ffbb53f16f470d655fade2f6ce594e4ff58e9ad"
-stage_note: "review LAND; not handed over yet: needs PLEASE LAND (tools only, no bake)"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-18T12:10:25Z"}
 ---
 
 # FIX.950 — A headless probe whose scripts do not compile still opens the world scene and loops errors
@@ -54,9 +50,3 @@ Implemented: nothing
 Validation: none
 Next action: one start check, shared by the probes that open the world scene, that the scene's scripts compiled
 Blockers / unverified: none
-
-## Reconciled 2026-12-18 (Stabilize)
-
-Waiting (stage gate), not landed and not handed over yet. fix/950-probe-compiled-1217 @
-3ffbb53f16f470d655fade2f6ce594e4ff58e9ad (tools and tests only, no bake). Review: <storage>/ticket-analysis-1216/review-950-946.md,
-re-review LAND. Needs its PLEASE LAND to the coordinator; once landed with review it closes (nothing to picture).

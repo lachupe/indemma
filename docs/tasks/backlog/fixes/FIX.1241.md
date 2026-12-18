@@ -46,10 +46,3 @@ Implemented: nothing
 Validation: none
 Next action: find the writer of the fact named above and confirm the cause on today's bake.
 Blockers / unverified: the pictures only; nothing measured yet.
-
-## Reconciled 2026-12-18 (Stabilize)
-
-Waiting (stage package). fix/1241-no-single-arch-1217 @ adae4caec0f76259c8373d973e739f87427df60d, not on origin/main,
-handed over 2026-12-18 01:07 for the 13:00 bake window (needs bake props, 3 .. 8t). Review: <storage>/ticket-analysis-1216/review-1241.md,
-re-review LAND on condition the follow-ups are filed (FIX.1255, FIX.1256, on this branch) and the bake follows. After the bake:
-LONE_MOST 90 -> 0 and pictures of 5621 and 5622 south.
