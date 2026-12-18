@@ -185,6 +185,16 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	floors_only.start(catalogue, overlay, str(chosen.keys()[0]))
 	floors_only.fill_now()
 	check(floors_only.floors_made > 0 and floors_only.closures_made == 0, "the whole world prepared leaves the walls' facts to the room's build")
+	check(floors_only.faces_made == 0 and floors_only.face_rows(str(chosen.keys()[0]), 0, Transform3D.IDENTITY, {}, {}) == null,
+		"with the faces' switch off, the room's build makes its rock faces")
+	switch_env(PerformanceSwitches.PREPARE_FACES, "1")
+	var faces := RoomFill.new()
+	faces.store = store
+	faces.start(catalogue, overlay, str(chosen.keys()[0]))
+	faces.fill_now()
+	switch_env(PerformanceSwitches.PREPARE_FACES, "")
+	check(faces.ready() and faces.prepare_faces and faces.floors_made > 0, "the rock faces are made with the whole world, by their own switch")
+	check_eq(faces.face_misses, 0, "nothing asked the faces' rows before a room was built")
 	var id_built: String = str(chosen.keys()[0])
 	var produced: int = floors_only.closures_produced
 	floors_only.shell_facts(catalogue, overlay, id_built, null)

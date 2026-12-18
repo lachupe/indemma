@@ -114,9 +114,7 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 	if str(style.get("kind", "")) == "ruin_wall" and kind == "stone" and not door and not face and RoomBands.open_country(view, side):
 		kind = "rock"
 	if face and bool(step.get("climb", false)) and bool(WayOpenings.through(view, step).get("hidden", false)):
-		step = step.duplicate()
-		step["climb"] = false
-		step["ledge"] = false
+		step = unseen(step)
 	FrameBudget.begin(&"side.face", view.id)
 	if face:
 		var rise: float = float(step["rise"])
@@ -129,9 +127,10 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 		elif kind == "stone" or stood_down and not opening and not door:
 			var top: float = CeilingScript.tallest_under(surface, view)
 			var tiers: bool = top > 0.1 and (absf(rise) + top) / top > FACE_STRETCH_MOST
-			var in_wall: Dictionary = step.duplicate()
+			var in_wall: Dictionary = step
 			if tiers:
-				in_wall["walled"] = stand_in_tiers(view, surface, step, rise, top, opening and door)
+				if stand_in_tiers(view, surface, step, rise, top, opening and door):
+					in_wall = held_by_wall(step)
 			else:
 				if top > 0.1:
 					var stretch: float = (absf(rise) + top) / top
@@ -140,7 +139,7 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 							var node := piece as Node3D
 							node.position.y = node.position.y * stretch + minf(0.0, rise)
 							node.scale.y *= stretch
-				in_wall["walled"] = true
+				in_wall = held_by_wall(step)
 			RoomFaces.build_face(view, surface, side, plane, in_wall)
 		elif kind != "none" or not opening or str(step.get("kind", "")) != "tree":
 			RoomFaces.build_face(view, surface, side, plane, step)
@@ -163,6 +162,17 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 	FrameBudget.begin(&"side.fronts", view.id)
 	RoomMaterials.dress_made(view, side, PlaceFronts.stand(view, catalogue, surface, side, plane, lift), across, nobody)
 	FrameBudget.end(&"side.fronts")
+
+static func unseen(step: Dictionary) -> Dictionary:
+	var hidden: Dictionary = step.duplicate()
+	hidden["climb"] = false
+	hidden["ledge"] = false
+	return hidden
+
+static func held_by_wall(step: Dictionary) -> Dictionary:
+	var held: Dictionary = step.duplicate()
+	held["walled"] = true
+	return held
 
 static func stated_open(view: MapRoomView, side: int) -> bool:
 	if view._catalogue == null or view._overlay == null or side >= view.door_entries.size():

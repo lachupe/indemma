@@ -44,6 +44,16 @@ var prepare: bool = false
 var prepare_walls: bool = false
 var prepare_pieces: bool = false
 var _to_piece: Array[Callable] = []
+var prepare_faces: bool = false
+var _faces: Dictionary[String, Dictionary] = {}
+var _face_ids: Array[String] = []
+var _face_floors: Array[ArrayMesh] = []
+var _face_made: Array[Dictionary] = []
+var _face_task: int = -1
+var faces_made: int = 0
+var face_bytes: int = 0
+var face_hits: int = 0
+var face_misses: int = 0
 var pieces_made: int = 0
 var _formations: Dictionary[String, Array] = {}
 var _dressed_of: Array[PackedInt32Array] = []
@@ -111,6 +121,7 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	prepare = PerformanceSwitches.live(PerformanceSwitches.PREPARE_WORLD)
 	prepare_walls = PerformanceSwitches.live(PerformanceSwitches.PREPARE_WALL_FACTS)
 	prepare_pieces = PerformanceSwitches.live(PerformanceSwitches.PREPARE_PIECES)
+	prepare_faces = prepare and PerformanceSwitches.live(PerformanceSwitches.PREPARE_FACES)
 	_dressing_key = dressing_key(catalogue)
 	_fill_key = _dressing_key
 	_key_stored = dressing_stored(catalogue)
@@ -226,6 +237,9 @@ func step(until: int, block: bool = false) -> void:
 		kit_waits += 1
 		return
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
+	if prepare_faces and _face_task < 0 and _face_ids.is_empty() and catalogue != null:
+		_start_faces(catalogue)
+		at = _spend(&"faces", at)
 	while not _to_look.is_empty() and catalogue != null:
 		_look(_to_look.pop_back(), catalogue)
 		if until >= 0 and Time.get_ticks_usec() >= until:
@@ -246,13 +260,93 @@ func step(until: int, block: bool = false) -> void:
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			_spend(&"facts", at)
 			return
-	_spend(&"facts", at)
+	at = _spend(&"facts", at)
+	if _face_task >= 0:
+		if not block and not FanOut.finished(_face_task):
+			return
+		FanOut.wait(_face_task)
+		_face_task = -1
+		for k: int in _face_ids.size():
+			if not _face_made[k].is_empty():
+				_faces[_face_ids[k]] = _face_made[k]
+				faces_made += _face_made[k].size()
+				for rows: FaceRows in _face_made[k].values():
+					face_bytes += rows.bytes()
+		_face_made.clear()
+		_face_floors.clear()
+		_spend(&"faces", at)
 	_overlay = null
 	_sinks.clear()
 	_rooms_of.clear()
 	_dressed_of.clear()
 	stage = READY
 	took_ms = Time.get_ticks_msec() - started_ms
+
+func _start_faces(catalogue: MapCatalogue) -> void:
+	for id: Variant in catalogue.rooms:
+		_face_ids.append(str(id))
+		_face_floors.append(_floor_of(str(id)))
+	_face_made.resize(_face_ids.size())
+	var overlay: MapOverlay = _overlay
+	_face_task = FanOut.start(func(k: int) -> void: _face_made[k] = faces_of(catalogue, overlay, _face_ids[k], _face_floors[k]),
+		_face_ids.size(), "RoomFill.faces")
+
+func _floor_of(id: String) -> ArrayMesh:
+	var row: int = store.room_row(id)
+	var sink_of_row: RoomSink = _rooms.get(row) if row >= 0 else null
+	if sink_of_row == null:
+		return null
+	var found: ArrayMesh = null
+	var batches: Array[Dictionary] = sink_of_row.of_part(RoomSink.GROUND)
+	for k: int in mini(batches.size(), sink_of_row.floors.size()):
+		if bool((batches[k]["record"] as Dictionary).get("relief", false)):
+			found = sink_of_row.floors[k]
+	return found
+
+static func face_key(side: int, frame: Transform3D, piece: Dictionary, step: Dictionary) -> String:
+	return "%d|%s|%s|%d" % [side, frame, piece, step.hash()]
+
+static func faces_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, floor: ArrayMesh) -> Dictionary:
+	var layout: MapLayout = catalogue.layout
+	var kept: Dictionary = {}
+	if layout.ground.surfaced(id):
+		return kept
+	var aloft: bool = BakedRooms.flag(catalogue, id, "aloft")
+	var steps: Array[Dictionary] = []
+	steps.assign(MapRoomView.steps_of(catalogue, overlay, id, layout.realised(id), aloft)[0])
+	var wanted: bool = false
+	for step: Dictionary in steps:
+		wanted = wanted or bool(step.get("face", false)) or bool(step.get("lip", false))
+	if not wanted:
+		return kept
+	var input: FaceInput = FaceInput.of_room(catalogue, overlay, id, steps, floor)
+	var bridge: bool = BakedRooms.flag(catalogue, id, "bridge")
+	for side: int in range(4):
+		var step: Dictionary = steps[side]
+		var plane: Vector3 = FaceInput.NORMALS[side] * Grid.SIZE / 2
+		var calls: Array[Dictionary] = []
+		if bool(step.get("face", false)) and not bool(step.get("plinth", false)):
+			calls.append(step)
+			if bool(step.get("climb", false)):
+				calls.append(RoomSides.unseen(step))
+		if bool(step.get("lip", false)) and not aloft and not bridge and not calls.has(step):
+			calls.append(step)
+		for call: Dictionary in calls:
+			var rows: FaceRows = RoomFaces.face_rows(input, side, plane, call)
+			kept[face_key(side, Transform3D.IDENTITY, {}, call)] = rows
+			var held: Dictionary = RoomSides.held_by_wall(call)
+			kept[face_key(side, Transform3D.IDENTITY, {}, held)] = RoomFaces.face_rows(input, side, plane, held) if rows.looked else rows
+	return kept
+
+func face_rows(id: String, side: int, frame: Transform3D, piece: Dictionary, step: Dictionary) -> FaceRows:
+	if not prepare_faces or stage != READY:
+		return null
+	var rows: FaceRows = (_faces.get(id, {}) as Dictionary).get(face_key(side, frame, piece, step))
+	if rows == null:
+		face_misses += 1
+	else:
+		face_hits += 1
+	return rows
 
 func formation(kind: String) -> Array:
 	if _formations.has(kind):

@@ -211,8 +211,9 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	if phases != null: phases.lap(RoomPhases.GROUND)
 	if aloft:
 		RoomTrees.build_deck(self)
-	side_steps.assign(steps_across(catalogue, overlay))
-	RoomTrees.mark_tree_steps(self, catalogue)
+	var across: Array = steps_of(catalogue, overlay, id, miniature, aloft)
+	side_steps.assign(across[0])
+	side_facts.face_spans = across[1]
 	if aloft:
 		RoomTrees.build_tree(self, catalogue)
 	for side: int in range(4):
@@ -515,17 +516,17 @@ static func envelope_place(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 	var envelope: Variant = overlay.resolve(catalogue, room).get("envelope")
 	return str((envelope as Dictionary).get("place", "")) if envelope is Dictionary else ""
 
-func steps_across(catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Dictionary]:
+static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, miniature: bool, aloft: bool) -> Array:
 	var result: Array[Dictionary] = []
 	for side: int in range(4):
 		result.append({})
 	var layout: MapLayout = catalogue.layout
 	var open: bool = layout.in_open_space(id)
 	if not (layout.has_elevation() or layout.has_land()) or (miniature and not open):
-		return result
+		return [result, []]
 	var own: float = layout.ground.open_lift(id) if open else layout.ground.raise_of(id)
 	if ElevationRead.on_grid(layout, id) and not open:
-		return result
+		return [result, []]
 	for side: int in range(4):
 		var step: Dictionary = catalogue.layout.ground.across(id, side).duplicate()
 		if step.is_empty():
@@ -543,13 +544,14 @@ func steps_across(catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Diction
 		result[side] = step
 	for side: int in range(4):
 		if not result[side].is_empty():
-			var gate: Dictionary = gate_against(layout, side)
+			var gate: Dictionary = gate_against(layout, id, side)
 			if not gate.is_empty():
-				result[side]["gate_hold"] = gate_hold(layout, side, gate)
-	RoomFaces.face_facts(self, catalogue, overlay, result, open)
-	return result
+				result[side]["gate_hold"] = gate_hold(layout, id, side, gate)
+	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, open)
+	RoomTrees.mark_tree_steps(result, catalogue, aloft)
+	return [result, spans]
 
-func gate_against(layout: MapLayout, side: int) -> Dictionary:
+static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
 	var mine: Rect2 = layout.rect_of(id)
 	for gate: Dictionary in layout.sized_portals():
 		if MapLayout.HORIZONTAL.find(str(gate["dir"])) != (side + 2) % 4 or str(gate["room"]) == id:
@@ -567,7 +569,7 @@ func gate_against(layout: MapLayout, side: int) -> Dictionary:
 			return gate
 	return {}
 
-func gate_hold(layout: MapLayout, side: int, gate: Dictionary) -> Vector3:
+static func gate_hold(layout: MapLayout, id: String, side: int, gate: Dictionary) -> Vector3:
 	var across: String = gate["room"]
 	var mine: Vector2 = layout.rect_of(id).get_center()
 	var theirs: Vector2 = layout.rect_of(across).get_center()

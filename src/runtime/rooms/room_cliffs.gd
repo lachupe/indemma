@@ -89,6 +89,7 @@ static func build_corner_lips(view: MapRoomView, side: int) -> void:
 		return
 	var layout: MapLayout = view._catalogue.layout
 	var cell: Vector3i = view.cell()
+	var input: FaceInput = FaceInput.of_view(view, view.segment)
 	var origin := Vector2(cell.x * Grid.SIZE, -cell.y * Grid.SIZE)
 	var half: float = Grid.SIZE / 2.0
 	var least: float = CLIFF_LOOK_LEAST if ElevationRead.water_level(layout, view.id) else LIP_LEAST
@@ -112,13 +113,13 @@ static func build_corner_lips(view: MapRoomView, side: int) -> void:
 				if RoomFaces.face_to_land(spans, Vector2(p.x, p.z)) >= ReliefMaths.edge_reach(origin + Vector2(p.x, p.z)) - 0.001:
 					break
 			if k == 0 or k == 6:
-				var broken: float = RoomFaces.face_break(view, spans, Vector2(corner.x, corner.z), corner, way, along_other if k == 0 else along_side)
+				var broken: float = RoomFaces.face_break(input, spans, Vector2(corner.x, corner.z), corner, way, along_other if k == 0 else along_side)
 				if broken > 0.0:
 					reach = broken + 0.15
 			var at: Vector3 = corner + way * maxf(reach - 0.15, 0.0)
 			points.append(at)
-			owns.append(RoomGroundFrame.ground_here(view, at))
-			lands.append(RoomFaces.face_land(view, at))
+			owns.append(input.floor_at(at))
+			lands.append(RoomFaces.face_land(input, at))
 			apart = maxf(apart, absf(owns[k] - lands[k]))
 		if apart < least:
 			continue
@@ -193,6 +194,7 @@ static func build_corner_masses(view: MapRoomView) -> void:
 		return
 	var layout: MapLayout = view._catalogue.layout
 	var cell: Vector3i = view.cell()
+	var input: FaceInput = FaceInput.of_view(view, view.segment)
 	for corner: int in range(4):
 		var at2: Vector2 = GroundKinds.CORNER_POINTS[corner]
 		var side_x: int = 0 if at2.x < 0.0 else 2
@@ -231,7 +233,7 @@ static func build_corner_masses(view: MapRoomView) -> void:
 				clampf(angle / (PI / 2.0), 0.0, 1.0))
 			var out: float = steep * (1.0 + swell * between) * (0.8 if angle < 0.0 or angle > PI / 2.0 else 1.0)
 			var toe: Vector3 = corner_at + way * out
-			var ground: float = corner_ground(view, toe, grounds)
+			var ground: float = corner_ground(input, toe, grounds)
 			toes.append(toe)
 			lows.append(ground)
 			highest = maxf(highest, top - ground)
@@ -300,27 +302,27 @@ static func corner_hip(view: MapRoomView, side: int, end: int) -> Dictionary:
 			return (holder as FaceHolder).hips.get(end, {})
 	return {}
 
-static func corner_ground(view: MapRoomView, point: Vector3, known: Dictionary) -> float:
+static func corner_ground(input: FaceInput, point: Vector3, known: Dictionary) -> float:
 	var half: float = Grid.SIZE / 2.0
 	var east: int = floori((point.x + half) / Grid.SIZE)
 	var south: int = floori((point.z + half) / Grid.SIZE)
 	if east == 0 and south == 0:
-		return RoomGroundFrame.ground_here(view, point)
-	var layout: MapLayout = view._catalogue.layout
-	var there: Array = layout.rooms_at(MapLayout.WORLD, view.cell() + Vector3i(east, -south, 0))
+		return input.floor_at(point)
+	var layout: MapLayout = input.catalogue.layout
+	var there: Array = layout.rooms_at(MapLayout.WORLD, input.cell() + Vector3i(east, -south, 0))
 	if there.size() != 1 or not layout.ground.land_cell(str(there[0])):
-		return RoomFaces.face_land(view, point)
+		return RoomFaces.face_land(input, point)
 	var other: String = str(there[0])
 	if not known.has(other):
-		var indoor: bool = BakedRooms.indoor(view._catalogue, other)
-		known[other] = [view._catalogue.layout.ground.relief(other),
-			PackedFloat32Array() if indoor or layout.realised(other) else view._catalogue.layout.ground.edge(other)]
-	return layout.ground.room_floor(other) - layout.ground.room_floor(view.id) + GroundHeight.room_drawn_at(known[other][0], known[other][1],
+		var indoor: bool = BakedRooms.indoor(input.catalogue, other)
+		known[other] = [input.catalogue.layout.ground.relief(other),
+			PackedFloat32Array() if indoor or layout.realised(other) else input.catalogue.layout.ground.edge(other)]
+	return layout.ground.room_floor(other) - layout.ground.room_floor(input.id) + GroundHeight.room_drawn_at(known[other][0], known[other][1],
 		Vector2(point.x - east * Grid.SIZE, point.z - south * Grid.SIZE))
 
-static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, step: Dictionary, rise: float, grounds: Array = []) -> void:
+static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictionary, rise: float, grounds: Array = []) -> FaceRows:
 	if grounds.is_empty():
-		grounds = RoomFaces.face_grounds(view, side, plane, step, rise)
+		grounds = RoomFaces.face_grounds(input, side, plane, step, rise)
 	var owns: PackedFloat32Array = grounds[0]
 	var theirses: PackedFloat32Array = grounds[1]
 	var points: PackedVector3Array = grounds[2]
@@ -331,14 +333,14 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 	var lines: PackedFloat32Array = grounds[7] if cliffed else PackedFloat32Array()
 	var knees: PackedFloat32Array = grounds[8] if grounds.size() > 8 else PackedFloat32Array()
 	var toes := PackedVector3Array()
-	var normal: Vector3 = view.normals[side]
+	var normal: Vector3 = input.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var run: float = tangent.x + tangent.z
-	var key: String = view.edge_key(side)
+	var key: String = input.edge_key(side)
 	var height: float = absf(RoomFaces.face_gap(step, rise, grounds))
 	var land: bool = str(step.get("room", "")).is_empty()
-	var over_fall: bool = not cliffed and not land and view._catalogue != null and not view.id.is_empty() \
-		and StoreyRead.fall_across(view._catalogue.layout, view.id, str(step["room"]))
+	var over_fall: bool = not cliffed and not land and input.catalogue != null and not input.id.is_empty() \
+		and StoreyRead.fall_across(input.catalogue.layout, input.id, str(step["room"]))
 	var look: String = RoomFaces.face_look(step, height)
 	if look.is_empty():
 		look = "crag"
@@ -354,7 +356,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 	if not cliffed:
 		runs_on = Vector2(maxf(runs_on.x, meets.x), maxf(runs_on.y, meets.y))
 	var toned: bool = height > CLIFF_TONE.x
-	var row: Array = RoomFaces.face_row(view, side)
+	var row: Array = RoomFaces.face_row(input, side)
 	var middle: float = row[1]
 	var waves := RandomNumberGenerator.new()
 	waves.seed = (str(row[0]) + ":cliff").hash()
@@ -365,7 +367,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 	var tones: Array[float] = []
 	var lights: Array[float] = []
 	var leans: Array[float] = []
-	var steeps: Vector3 = cliff_steeps(view, side, int(step.get("cliffed", 0)), plane) if cliffed else Vector3.ZERO
+	var steeps: Vector3 = cliff_steeps(input, side, int(step.get("cliffed", 0)), plane) if cliffed else Vector3.ZERO
 	var ends := RandomNumberGenerator.new()
 	ends.seed = (key + ":cliff").hash()
 	var end_width: float = ends.randf_range(1.0, 2.5)
@@ -399,7 +401,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 			leans.append(lean_of(maxf(steeps.z, maxf(steeps.x * (1.0 - smoothstep(0.0, CLIFF_LEAN_REACH, from_first)),
 				steeps.y * (1.0 - smoothstep(0.0, CLIFF_LEAN_REACH, Grid.SIZE - from_first))))))
 		else:
-			leans.append(lean_of(cliff_steep(land_lean(view, at, normal))) if land and RoomFaces.land_read(view) else CLIFF_LEAN_ROW)
+			leans.append(lean_of(cliff_steep(land_lean(input, at, normal))) if land and RoomFaces.land_read(input) else CLIFF_LEAN_ROW)
 		var falls: bool = over_fall and own > theirs
 		var reach: float = clampf(CLIFF_REACH.x + CLIFF_REACH.y * gap, 1.0, CLIFF_REACH.z)
 		var scree: float = minf(clampf(CLIFF_TALUS.x * gap, CLIFF_TALUS.y, CLIFF_TALUS.z), gap * 0.45)
@@ -441,11 +443,11 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 		var lean_base: float = 0.0
 		var tread_share: float = 1.0
 		if cliffed:
-			var toe_out: float = cliff_toe(view, side, line_at, foot)
+			var toe_out: float = cliff_toe(input, side, line_at, foot)
 			for end: int in range(2):
 				if end_kinds[end] == GroundKinds.END_MEETS:
 					var along_here: float = line_at.z if side % 2 == 0 else line_at.x
-					var cell_here: Vector3i = view.cell()
+					var cell_here: Vector3i = input.cell()
 					toe_out = lerpf(minf(toe_out, ReliefMaths.edge_reach(Vector2(cell_here.x * Grid.SIZE + line_at.x, -cell_here.y * Grid.SIZE + line_at.z))), toe_out,
 						smoothstep(0.0, ReliefMaths.CLIFF_TAPER, (along_here + Grid.SIZE / 2.0) if end == 0 else (Grid.SIZE / 2.0 - along_here)))
 			toe_out = minf(toe_out, maxf(RoomFaces.CLIFF_STEEP.x * gap - maxf((line_at - at).dot(toward), 0.0), RoomFaces.CLIFF_STEEP.y))
@@ -499,8 +501,8 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 						lump = out + (lean_run - out) * (lump - out) / maxf(toe - out, 0.001)
 						toe = lean_run
 					var toe_at: Vector3 = at + way_out * toe
-					var toe_ground: float = RoomFaces.face_ground_near(view, side, step, rise, toe_at, gone) if spreads.is_empty() or cliffed \
-						else (RoomGroundFrame.ground_here(view, toe_at) if toward.dot(normal) < 0.0 else RoomFaces.face_land(view, toe_at))
+					var toe_ground: float = RoomFaces.face_ground_near(input, side, step, rise, toe_at, gone) if spreads.is_empty() or cliffed \
+						else (input.floor_at(toe_at) if toward.dot(normal) < 0.0 else RoomFaces.face_land(input, toe_at))
 					column.append(Vector3(toe_at.x, minf(toe_ground, rock_foot) - 0.25, toe_at.z))
 					toes.append(toe_at)
 					column.append(Vector3(at.x, lerpf(low, rock_foot, 0.55 if joint else rng.randf_range(0.35, 0.75)), at.z) + way_out * lump)
@@ -522,7 +524,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 		var peak_back: float = (FACE_CREST_BACK.x + 0.25 * crest + (0.0 if joint else crest_rng.randf_range(-0.12, 0.12))) * full
 		rims.append(high + crest)
 		if not crested:
-			var over_land: bool = RoomFaces.land_read(view) and gap >= FACE_LEAST and (cliffed or theirs > own)
+			var over_land: bool = RoomFaces.land_read(input) and gap >= FACE_LEAST and (cliffed or theirs > own)
 			if over_land:
 				var lip: float = RoomFaces.LAND_LIP.y * clampf(gap / 1.5, 0.0, 1.0)
 				column[column.size() - 1] += Vector3.UP * lip
@@ -530,22 +532,22 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 				var backs: Array[float] = [spread * 0.5, spread + RoomFaces.LAND_LIP.x * 0.5, spread + RoomFaces.LAND_LIP.x]
 				for k: int in range(3):
 					var behind: Vector3 = at - toward * backs[k]
-					var land_there: float = maxf(RoomFaces.face_land(view, behind), maxf(RoomFaces.face_land(view, behind + tangent * 0.5), RoomFaces.face_land(view, behind - tangent * 0.5)))
-					column.append(Vector3(behind.x, (maxf(land_there, high) + RoomFaces.LAND_LIP.z) if k < 2 else minf(RoomFaces.face_land(view, behind), land_there) - 0.3, behind.z))
+					var land_there: float = maxf(RoomFaces.face_land(input, behind), maxf(RoomFaces.face_land(input, behind + tangent * 0.5), RoomFaces.face_land(input, behind - tangent * 0.5)))
+					column.append(Vector3(behind.x, (maxf(land_there, high) + RoomFaces.LAND_LIP.z) if k < 2 else minf(RoomFaces.face_land(input, behind), land_there) - 0.3, behind.z))
 			elif spread > 0.0:
 				var half_way: Vector3 = at - toward * spread * 0.5
 				var far: Vector3 = at - toward * spread
-				column.append(Vector3(half_way.x, maxf(RoomFaces.face_land(view, half_way), high) - 0.08, half_way.z))
-				column.append(Vector3(far.x, maxf(RoomFaces.face_land(view, far), high) - 0.08, far.z))
-				column.append(Vector3(far.x, maxf(RoomFaces.face_land(view, far), high) - 0.08, far.z))
+				column.append(Vector3(half_way.x, maxf(RoomFaces.face_land(input, half_way), high) - 0.08, half_way.z))
+				column.append(Vector3(far.x, maxf(RoomFaces.face_land(input, far), high) - 0.08, far.z))
+				column.append(Vector3(far.x, maxf(RoomFaces.face_land(input, far), high) - 0.08, far.z))
 			else:
 				column.append_array([Vector3(at.x, high, at.z), Vector3(at.x, high, at.z), Vector3(at.x, high, at.z)])
 		elif not spreads.is_empty():
 			var half_way: Vector3 = at - toward * (peak_back + spread * 0.5)
 			var far: Vector3 = at - toward * (peak_back + (FACE_CREST_BACK.y - FACE_CREST_BACK.x) * full + spread)
 			column.append(Vector3(at.x, high + crest, at.z) - toward * peak_back)
-			var half_ground: float = high if spread <= 0.0 else RoomFaces.face_ground_near(view, side, step, rise, half_way, gone) if cliffed else RoomGroundFrame.ground_here(view, half_way)
-			var far_ground: float = high if spread <= 0.0 else RoomFaces.face_ground_near(view, side, step, rise, far, gone) if cliffed else RoomGroundFrame.ground_here(view, far)
+			var half_ground: float = high if spread <= 0.0 else RoomFaces.face_ground_near(input, side, step, rise, half_way, gone) if cliffed else input.floor_at(half_way)
+			var far_ground: float = high if spread <= 0.0 else RoomFaces.face_ground_near(input, side, step, rise, far, gone) if cliffed else input.floor_at(far)
 			column.append(Vector3(half_way.x, half_ground - 0.06, half_way.z))
 			column.append(Vector3(far.x, far_ground - 0.06, far.z))
 		else:
@@ -554,8 +556,8 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 			var shoulder_at: Vector3 = at + toward * (forward * full - lerpf(peak_back, forward * full + depth, 0.5))
 			var back_at: Vector3 = at - toward * maxf(depth, peak_back - forward * full + 0.3 * full)
 			column.append(Vector3(at.x, high + crest, at.z) + toward * (forward * full - peak_back))
-			column.append(Vector3(shoulder_at.x, maxf(high + maxf(0.15, 0.45 * crest_most) * full, RoomFaces.face_ground_near(view, side, step, rise, shoulder_at, gone) + 0.1 * full), shoulder_at.z))
-			column.append(Vector3(back_at.x, RoomFaces.face_ground_near(view, side, step, rise, back_at, gone) - 0.1 * full if full > 0.0 else high, back_at.z))
+			column.append(Vector3(shoulder_at.x, maxf(high + maxf(0.15, 0.45 * crest_most) * full, RoomFaces.face_ground_near(input, side, step, rise, shoulder_at, gone) + 0.1 * full), shoulder_at.z))
+			column.append(Vector3(back_at.x, RoomFaces.face_ground_near(input, side, step, rise, back_at, gone) - 0.1 * full if full > 0.0 else high, back_at.z))
 		if first:
 			shades.append_array([1.0, 1.0, 1.0])
 		columns.append(FaceDressing.held_back(column, plane, toward, side, step["gate_hold"]) if step.has("gate_hold") else column)
@@ -605,7 +607,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 		if c in broken_at:
 			var taller: int = c if gaps[c] >= gaps[c + 1] else c + 1
 			var here: Vector3 = (points[c if run > 0.0 else 16 - c] + points[c + 1 if run > 0.0 else 15 - c]) * 0.5
-			var made: int = build_rib(view, tool, side, step, rise, here, maxf(rims[c], rims[c + 1]), looks[taller], gone, "%s:rib:%d" % [key, c],
+			var made: int = build_rib(input, tool, side, step, rise, here, maxf(rims[c], rims[c + 1]), looks[taller], gone, "%s:rib:%d" % [key, c],
 				false, false, FACE_BREAK_STEP, tones[taller], lights[taller], leans[taller])
 			if made > 0:
 				ribs.append(Vector3(here.x, maxf(rims[c], rims[c + 1]), here.z))
@@ -630,10 +632,10 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 		var c: int = 0 if end == 0 else columns.size() - 1
 		if (runs_on[end] > 0.5 and (spreads.is_empty() or cliffed)) or gaps[c] < FACE_END_RIB or meets[end] > 0.5:
 			continue
-		if view._catalogue != null and StoreyRead.below_shown(view._catalogue.layout, view._catalogue.layout.frame_of(view.id)):
+		if input.catalogue != null and StoreyRead.below_shown(input.catalogue.layout, input.catalogue.layout.frame_of(input.id)):
 			continue
 		var here: Vector3 = points[c if run > 0.0 else 16 - c]
-		var made: int = build_rib(view, tool, side, step, rise, here, rims[c], looks[c], gone, "%s:end:%d" % [key, end], true, not spreads.is_empty() and not cliffed, FACE_END_RIB,
+		var made: int = build_rib(input, tool, side, step, rise, here, rims[c], looks[c], gone, "%s:end:%d" % [key, end], true, not spreads.is_empty() and not cliffed, FACE_END_RIB,
 			tones[c], lights[c], leans[c])
 		if made > 0:
 			ribs.append(Vector3(here.x, rims[c], here.z))
@@ -686,7 +688,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 			for point: Vector3 in columns[c]:
 				var across: float = (point - plane).dot(normal)
 				var moved: Vector3 = point - normal * across * RoomFaces.CLIFF_TAIL.z * share + outward * RoomFaces.CLIFF_TAIL.x * share
-				tail.append(Vector3(moved.x, lerpf(point.y, RoomFaces.face_land(view, moved) - 0.15 - 0.6 * share, into_land), moved.z))
+				tail.append(Vector3(moved.x, lerpf(point.y, RoomFaces.face_land(input, moved) - 0.15 - 0.6 * share, into_land), moved.z))
 			for behind: int in range(tail.size() - 3, tail.size()):
 				tail[behind] = tail[tail.size() - 4]
 			if end == 0:
@@ -695,8 +697,8 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 				emit.call(before_column, tail, looks[c], "%s:tail:%d:%d" % [key, end, k], c, c)
 			var rim_before: Vector3 = before_column[before_column.size() - 4]
 			var rim_here: Vector3 = tail[tail.size() - 4]
-			var down_before := Vector3(rim_before.x, minf(rim_before.y, RoomFaces.face_land(view, rim_before) - 0.3), rim_before.z)
-			var down_here := Vector3(rim_here.x, minf(rim_here.y, RoomFaces.face_land(view, rim_here) - 0.3), rim_here.z)
+			var down_before := Vector3(rim_before.x, minf(rim_before.y, RoomFaces.face_land(input, rim_before) - 0.3), rim_before.z)
+			var down_here := Vector3(rim_here.x, minf(rim_here.y, RoomFaces.face_land(input, rim_here) - 0.3), rim_here.z)
 			for triangle: Array in [[rim_before, rim_here, down_here], [rim_before, down_here, down_before]]:
 				var p0: Vector3 = triangle[0]
 				var p1: Vector3 = triangle[1]
@@ -723,36 +725,28 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 			cap.call(c, tangent * run, "%s:break:%d" % [key, c])
 		if gaps[c + 1] >= FACE_LEAST:
 			cap.call(c + 1, -tangent * run, "%s:break:%d:b" % [key, c])
-	var holder := FaceHolder.new()
-	holder.name = "FaceLip" if bool(step.get("lip", false)) else "Face"
-	holder.set_meta("face_rise", RoomFaces.face_gap(step, rise, grounds))
-	holder.set_meta("face_look", look)
-	holder.set_meta("face_line", points)
-	holder.set_meta("face_ribs", ribs)
-	holder.set_meta("face_rib_triangles", rib_triangles)
-	holder.set_meta("face_rib_reasons", rib_reasons)
 	for end: int in range(2):
 		if cliffed and end_kinds[end] == GroundKinds.END_HOLLOW:
 			hollows[end] = 1
-	holder.set_meta("face_hollows", hollows)
+	var made := FaceRows.new()
+	made.nothing = false
+	made.cliff = true
+	made.lip = bool(step.get("lip", false))
+	made.toned = toned
+	made.key = key
+	made.metas = {&"face_rise": RoomFaces.face_gap(step, rise, grounds), &"face_look": look, &"face_line": points, &"face_ribs": ribs,
+		&"face_rib_triangles": rib_triangles, &"face_rib_reasons": rib_reasons, &"face_hollows": hollows}
 	if cliffed:
-		holder.set_meta("face_cliffed", true)
-		holder.set_meta("face_toes", toes)
-		holder.set_meta("face_ends", end_kinds)
-		holder.hips = hips
-	RoomGroundFrame.ground_side(view, surface, side).add_child(holder)
-	if counted[0] == 0:
-		return
-	var node := MeshInstance3D.new()
-	node.name = "Rock"
-	SightLand.mark(node)
-	node.mesh = GpuReadback.made(tool)
-	DrawReach.none(node)
-	node.material_override = view.face_material(false, toned)
-	holder.add_child(node)
+		made.metas[&"face_cliffed"] = true
+		made.metas[&"face_toes"] = toes
+		made.metas[&"face_ends"] = end_kinds
+		made.hips = hips
+	if counted[0] > 0:
+		made.arrays = tool.commit_to_arrays()
+	return made
 
-static func cliff_toe(view: MapRoomView, side: int, line_at: Vector3, foot: Vector2) -> float:
-	var cell: Vector3i = view.cell()
+static func cliff_toe(input: FaceInput, side: int, line_at: Vector3, foot: Vector2) -> float:
+	var cell: Vector3i = input.cell()
 	var along: float = line_at.z if side % 2 == 0 else line_at.x
 	return ReliefMaths.toe_reach(Vector2(cell.x * Grid.SIZE + line_at.x, -cell.y * Grid.SIZE + line_at.z), minf(along - foot.x, foot.y - along))
 
@@ -840,40 +834,40 @@ static func cliff_steep(slope: float) -> float:
 
 const CLIFF_LEAN_ACROSS: float = 4.0
 
-static func land_lean(view: MapRoomView, point: Vector3, normal: Vector3) -> float:
-	if view._catalogue == null:
+static func land_lean(input: FaceInput, point: Vector3, normal: Vector3) -> float:
+	if input.catalogue == null:
 		return 0.0
-	return absf(RoomFaces.face_land(view, point + normal * CLIFF_LEAN_ACROSS) - RoomFaces.face_land(view, point - normal * CLIFF_LEAN_ACROSS)) / (2.0 * CLIFF_LEAN_ACROSS)
+	return absf(RoomFaces.face_land(input, point + normal * CLIFF_LEAN_ACROSS) - RoomFaces.face_land(input, point - normal * CLIFF_LEAN_ACROSS)) / (2.0 * CLIFF_LEAN_ACROSS)
 
-static func cell_lean(view: MapRoomView, east: int, north: int) -> float:
-	if view._catalogue == null or not GroundHeight.open_cell(view._catalogue.layout, view.cell() + Vector3i(east, north, 0)):
+static func cell_lean(input: FaceInput, east: int, north: int) -> float:
+	if input.catalogue == null or not GroundHeight.open_cell(input.catalogue.layout, input.cell() + Vector3i(east, north, 0)):
 		return 0.0
 	var middle := Vector3(east * Grid.SIZE, 0.0, -north * Grid.SIZE)
 	var steepest: float = 0.0
 	for off: Vector3 in [Vector3.ZERO, Vector3(-4.0, 0.0, -4.0), Vector3(4.0, 0.0, -4.0), Vector3(4.0, 0.0, 4.0), Vector3(-4.0, 0.0, 4.0)]:
 		var at: Vector3 = middle + off
-		steepest = maxf(steepest, Vector2(RoomFaces.face_land(view, at + Vector3(4.0, 0.0, 0.0)) - RoomFaces.face_land(view, at - Vector3(4.0, 0.0, 0.0)),
-			RoomFaces.face_land(view, at + Vector3(0.0, 0.0, 4.0)) - RoomFaces.face_land(view, at - Vector3(0.0, 0.0, 4.0))).length() / 8.0)
+		steepest = maxf(steepest, Vector2(RoomFaces.face_land(input, at + Vector3(4.0, 0.0, 0.0)) - RoomFaces.face_land(input, at - Vector3(4.0, 0.0, 0.0)),
+			RoomFaces.face_land(input, at + Vector3(0.0, 0.0, 4.0)) - RoomFaces.face_land(input, at - Vector3(0.0, 0.0, 4.0))).length() / 8.0)
 	return steepest
 
-static func cliff_steeps(view: MapRoomView, side: int, cliffed: int, plane: Vector3) -> Vector3:
+static func cliff_steeps(input: FaceInput, side: int, cliffed: int, plane: Vector3) -> Vector3:
 	var found := Vector3.ZERO
-	if view._catalogue == null:
+	if input.catalogue == null:
 		return found
-	var normal: Vector3 = view.normals[side]
+	var normal: Vector3 = input.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var run: float = tangent.x + tangent.z
 	var across: Vector3i = Grid.OFFSETS[side]
 	var lower: Vector3i = across if cliffed > 0 else Vector3i.ZERO
 	var upper: Vector3i = Vector3i.ZERO if cliffed > 0 else across
 	var before: Vector3i = across * 2 if cliffed > 0 else -across
-	found.z = cliff_steep(cell_lean(view, before.x, before.y))
+	found.z = cliff_steep(cell_lean(input, before.x, before.y))
 	for end: int in range(2):
 		var along: Vector3i = Grid.OFFSETS[([1, 3] if side % 2 == 0 else [0, 2])[end]]
 		var past: Vector3 = plane + tangent * run * (-1.0 if end == 0 else 1.0) * (Grid.SIZE / 2.0 + CLIFF_LEAN_ACROSS)
-		var steepest: float = maxf(land_lean(view, past, normal) if GroundHeight.open_cell(view._catalogue.layout, view.cell() + lower + along) \
-			or GroundHeight.open_cell(view._catalogue.layout, view.cell() + upper + along) else 0.0,
-			maxf(cell_lean(view, lower.x + along.x, lower.y + along.y), cell_lean(view, upper.x + along.x, upper.y + along.y)))
+		var steepest: float = maxf(land_lean(input, past, normal) if GroundHeight.open_cell(input.catalogue.layout, input.cell() + lower + along) \
+			or GroundHeight.open_cell(input.catalogue.layout, input.cell() + upper + along) else 0.0,
+			maxf(cell_lean(input, lower.x + along.x, lower.y + along.y), cell_lean(input, upper.x + along.x, upper.y + along.y)))
 		found[end] = cliff_steep(steepest)
 	return found
 
@@ -895,10 +889,10 @@ static func cliff_colour(shade: float, lit: Vector3, light: float, blend: float)
 	return Color(lerpf(shade * neutral.r / cliff.r, land, blend), lerpf(shade * neutral.g / cliff.g, land, blend),
 		lerpf(shade * neutral.b / cliff.b, land, blend))
 
-static func build_rib(view: MapRoomView, tool: SurfaceTool, side: int, step: Dictionary, rise: float, axis: Vector3, top: float, toward: Vector3, gone: Vector4,
+static func build_rib(input: FaceInput, tool: SurfaceTool, side: int, step: Dictionary, rise: float, axis: Vector3, top: float, toward: Vector3, gone: Vector4,
 		seed_text: String, at_end: bool = false, on_seam: bool = false, least: float = FACE_BREAK_STEP, blend: float = -1.0, light: float = 1.0,
 		lean: float = CLIFF_LEAN_ROW) -> int:
-	var normal: Vector3 = view.normals[side]
+	var normal: Vector3 = input.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var half: float = Grid.SIZE / 2.0
 	var rng := RandomNumberGenerator.new()
@@ -910,8 +904,8 @@ static func build_rib(view: MapRoomView, tool: SurfaceTool, side: int, step: Dic
 	var ground := func(point: Vector3) -> float:
 		if on_seam:
 			var inside := Vector3(clampf(point.x, -half + 0.01, half - 0.01), 0.0, clampf(point.z, -half + 0.01, half - 0.01))
-			return minf(RoomGroundFrame.ground_here(view, inside), RoomFaces.face_land(view, point))
-		return RoomFaces.face_ground_near(view, side, step, rise, point, gone)
+			return minf(input.floor_at(inside), RoomFaces.face_land(input, point))
+		return RoomFaces.face_ground_near(input, side, step, rise, point, gone)
 	var ways: Array[Vector3] = []
 	var feet: Array[float] = []
 	var wide: Array[float] = []
@@ -929,8 +923,8 @@ static func build_rib(view: MapRoomView, tool: SurfaceTool, side: int, step: Dic
 	for k: int in range(6):
 		var foot_at: Vector3 = held.call(axis + ways[k] * base * wide[k])
 		var foot: float = ground.call(foot_at)
-		if at_end and RoomFaces.land_read(view):
-			foot = maxf(minf(foot, RoomFaces.face_land(view, foot_at)), lowest - 6.0)
+		if at_end and RoomFaces.land_read(input):
+			foot = maxf(minf(foot, RoomFaces.face_land(input, foot_at)), lowest - 6.0)
 		feet.append(minf(foot - 0.3, top))
 	var deepest: float = top
 	for foot: float in feet:
