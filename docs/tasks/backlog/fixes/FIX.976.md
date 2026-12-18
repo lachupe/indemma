@@ -6,6 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "fixing"
+branch: "fix/976-level-once-1217@5726e16300"
+stage_note: "parked: left off measure must change; keep out of packages"
+assignment: {"session": "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485", "machine": "archalpha", "started": "2026-12-18T12:40:29Z"}
 ---
 
 # FIX.976 — Lay a world footprint's level into the land so the side measure sees it
