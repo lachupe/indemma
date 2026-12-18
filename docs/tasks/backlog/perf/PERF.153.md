@@ -89,3 +89,17 @@ Confirmation run, pinned again (13:52-13:53 UTC, the user's request, same walk):
 p50 33.3 ms; main thread P 99 %. Charger online in all 137 samples (not the power supply). iGPU actual clock
 (gt_act_freq_mhz, every 0.5 s): median 600 MHz of 2100, at 2000+ in 5 % of samples, while GPU-bound. Missing: the clock
 of an unpinned run, to close the power-budget reading. Evidence: run9-stdout.log, runJ-cores.txt, runJ-power.txt.
+
+### 2026-12-18 off-screen laptop tours (perf_tour --mode=gpu --preset=laptop --method=mobile --legs=east_of_bree)
+
+Charger on, balanced profile, one run each; <storage>/perf/pcores-1218/tours/ (tours.log, *.out, *-clock.txt).
+- today (4fd80bbcb1) unpinned, 2nd run: median 25.5, p90 56, gpu 18.0, stay 38 fps, load 66 s, swap 0.
+- today, main thread pinned: median 31.8, p90 75, gpu 24.2, stay 29 fps (load 319 s, swap 4.4 GB).
+- today, whole game on P (GODOT_SLOT_CPUS=0-3): median 48.9, p90 157, gpu 28.4, stay 17 fps.
+- morning build (65f370d5d1, world-ea0bf8c1, no native core) plain: median 33.0, p90 53, gpu 25.1, stay 32 fps.
+- morning build, whole game on P: median 46.1, p90 73, gpu 21.6, stay 23 fps.
+- iGPU actual clock median 400-650 MHz of 2100 in every run.
+Reading: today's build is not slower than the morning's; pinning the main thread is worse than not pinning; the whole
+game on P is worst in both builds (the morning core test's gain did not repeat off screen). The common limit is the iGPU
+clock on the balanced profile (memory: the game is smooth only on the performance profile). Next: the same tours on the
+performance profile (a system setting: the user's yes first). Decision: PERF.153 not landed; drop or rethink.
