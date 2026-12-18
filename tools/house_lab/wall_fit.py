@@ -103,6 +103,10 @@ def _reserve(run: str, length: Fraction, ends: tuple[End, End], apertures: list[
         elif previous is not None and a.start < previous.end:
             wrong.append(Diagnostic("apertures_overlap", run, a.start, previous.end, a.kind,
                                     f"{a.source} overlaps {previous.source}"))
+        elif previous is not None and a.start < previous.end + MEASURES[family].surround_gap:
+            wrong.append(Diagnostic("surrounds_too_close", run, previous.end, a.start, a.kind,
+                                    f"{a.source} stands {float(a.start - previous.end):g} from {previous.source}; "
+                                    f"surrounds keep {float(MEASURES[family].surround_gap):g} clear"))
         elif part is None:
             wrong.append(Diagnostic("no_part_for_aperture", run, a.start, a.end, a.kind,
                                     f"no {a.kind} surround has a joining length of {float(a.span):g}"))

@@ -44,16 +44,38 @@ class Measures:
     header: Fraction
     lean_min_pitch: float
     roof: RoofStandIn
+    plot: tuple[Fraction, Fraction] | None = None
+    trim: Fraction | None = None
+    face: Fraction | None = None
+    frame_share: Fraction = q("0.5")
+    jetty: tuple[Fraction, Fraction] | None = None
+    joist: tuple[Fraction, Fraction, Fraction] = (q(1), q("0.25"), q("0.2"))
+    bracket: tuple[Fraction, Fraction] = (q(4), q("0.2"))
+
+    @property
+    def surround_gap(self) -> Fraction:
+        return self.corner
 
 
 TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q("0.3"), column=q("1.3"),
                         floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
                         lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
-                                                              owner="roof.numbers"))
-DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0))
+                                                              owner="roof.numbers"), trim=q("0.3"), face=q("0.4"),
+                        jetty=(q("0.3"), q("0.6")))
+DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), trim=None, face=None, jetty=None)
 CASTLE_WALL = replace(DWARVEN_HALL)
+NARROW_HOUSE = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth,
+                       plot=(q(5), q(8)), trim=q("0.3"), face=q("0.3"))
 DEFAULT_FAMILY = "timber_house"
+NARROW_FAMILY = "narrow_house"
+JETTY_WORDS = ("none", "small", "large")
+
+
+def jetty_size(m: Measures, word: str) -> Fraction:
+    if word == "none":
+        return q(0)
+    return m.jetty[JETTY_WORDS.index(word) - 1]
 
 
 @dataclass(frozen=True)
@@ -79,6 +101,9 @@ FORM_PITCH: dict[str, float] = {"gable": 50.0, "low": 20.0, "mono": 40.0, "flat"
 DEFAULT_COVERING = "shingle"
 WALK_PITCH = 25.0
 ROOF_PARAPET = STOREY / 4
+ROOF_ENDS = ("gable", "half", "hip")
+HALF_HIP_KNEE = 0.6
+SOFFIT_BOARD = q("0.05")
 
 
 def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
@@ -87,7 +112,22 @@ def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
     return (lo, hi) if lo <= hi else None
 
 
-MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE, "dwarven": DWARVEN_HALL, "castle": CASTLE_WALL}
+ROOF_LOOKS: dict[str, tuple[tuple[str, str, str], ...]] = {
+    NARROW_FAMILY: (("gable", "thatch", "gable"), ("gable", "thatch", "half"), ("gable", "thatch", "hip"),
+                    ("gable", "shingle", "gable")),
+}
+
+
+def roof_covers(family: str) -> tuple[tuple[str, str], ...]:
+    return tuple(dict.fromkeys((form, covering) for form, covering, _ in ROOF_LOOKS[family]))
+
+
+def wears(family: str, form: str, covering: str, ends: str) -> bool:
+    return family not in ROOF_LOOKS or (form, covering, ends or ROOF_ENDS[0]) in ROOF_LOOKS[family]
+
+
+MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE, "dwarven": DWARVEN_HALL, "castle": CASTLE_WALL,
+                                  NARROW_FAMILY: NARROW_HOUSE}
 SHARED = TIMBER_HOUSE
 WALL_DEPTH, SKIN, FLOOR_DEPTH = SHARED.wall_depth, SHARED.skin, SHARED.floor_depth
 RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = (SHARED.ridge, SHARED.leaf, SHARED.course, SHARED.riser, SHARED.tread,
@@ -139,6 +179,16 @@ TIMBER_PARTS = (
     Part("post_tee", "frame", TIMBER_HOUSE.corner),
     Part("post_cross", "frame", TIMBER_HOUSE.column),
 )
+NARROW_PARTS = tuple(p for p in TIMBER_PARTS if p.family in ("bay", "infill", "passage")) + (
+    Part("window_narrow", "aperture", q("1.2"), opening=Opening(q("0.8"), q("1.2"), q("3.0")), projection=(q("0.1"), q(0))),
+    Part("window_narrow_wide", "aperture", q("1.8"), opening=Opening(q("1.4"), q("1.2"), q("3.0")), projection=(q("0.1"), q(0))),
+    Part("window_narrow_slit", "aperture", q("0.6"), opening=Opening(q("0.4"), q("1.6"), q("2.8")), projection=(q("0.1"), q(0))),
+    Part("door_narrow", "aperture", q("1.4"), opening=Opening(q("1.2"), q(0), q("3.0")), projection=(q("0.1"), q(0))),
+    Part("post_slim_outside", "frame", NARROW_HOUSE.corner),
+    Part("post_slim_inside", "frame", NARROW_HOUSE.corner),
+    Part("post_slim_tee", "frame", NARROW_HOUSE.corner),
+    Part("post_slim_cross", "frame", NARROW_HOUSE.column),
+)
 DWARVEN_PARTS = (
     Part("ashlar", "bay", q(4)),
     Part("ashlar_half", "bay", q(2)),
@@ -178,6 +228,7 @@ FAMILY_PARTS: dict[str, dict[str, Part]] = {
     DEFAULT_FAMILY: {p.key: p for p in TIMBER_PARTS},
     "dwarven": {p.key: p for p in DWARVEN_PARTS},
     "castle": {p.key: p for p in CASTLE_PARTS},
+    NARROW_FAMILY: {p.key: p for p in NARROW_PARTS},
 }
 BREAST, MERLON, CRENEL, MERLON_HIGH = q(1), q("1.2"), q("0.8"), q("0.9")
 THRESHOLD_DROP = q(0)
@@ -199,6 +250,7 @@ class Kit:
     end: str
     floor: str
     tread: str
+    extras: tuple[str, ...] = ()
 
 
 KITS: dict[str, Kit] = {
@@ -211,6 +263,11 @@ KITS: dict[str, Kit] = {
     "castle": Kit(("ashlar", "ashlar_half"), {"window": ("arrow_slit",), "door": ("portal", "gate_arch")}, (),
                   {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
                    "free": None}, "rock_backing", "ashlar_end", "flagstones", "stone_step"),
+    NARROW_FAMILY: Kit(("wall", "wall_half"), {"window": ("window_narrow", "window_narrow_wide", "window_narrow_slit"),
+                                                          "door": ("door_narrow",)}, (),
+                       {"outside": "post_slim_outside", "inside": "post_slim_inside", "tee": "post_slim_tee",
+                        "cross": "post_slim_cross", "along": None, "free": None}, "backing", "plain_end", "floor", "stair_tread",
+                       ("window_narrow_slit",)),
 }
 COLUMNS: dict[str, str] = {"square": "column", "round": "column_round", "fluted": "column_fluted", "tree": "column_tree",
                             "ringed": "column_ringed"}
@@ -230,10 +287,12 @@ MATERIALS: dict[str, str] = {
     "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "corbel_course": "stone",
     "vault_web": "stone", "flagstones": "stone", "stone_step": "stone",
     "stair_landing": "stone", "stair_arch": "stone",
-    "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "hatch": "plank",
+    "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "joist_end": "timber", "jetty_bracket": "timber", "soffit": "plank", "hatch": "plank",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",
+    "window_narrow": "timber", "window_narrow_wide": "timber", "window_narrow_slit": "timber", "door_narrow": "timber", "post_slim_outside": "timber", "post_slim_inside": "timber",
+    "post_slim_tee": "timber", "post_slim_cross": "timber",
     "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",
     "footing": "stone", "step": "stone", "threshold": "stone", "roof_plane": "shingle", "gable": "plaster",
     "ridge": "ridge", "flashing": "lead", "chimney": "stone", "chimney_cap": "stone", "porch": "boards", "post": "timber",
@@ -251,6 +310,17 @@ def surround_for(kind: str, span: Fraction, family: str = DEFAULT_FAMILY) -> Par
         if PARTS[key].fits(span):
             return PARTS[key]
     return None
+
+
+def proud_of(family: str) -> Fraction:
+    kit = KITS[family]
+    names = [n for parts in kit.apertures.values() for n in parts] + list(kit.extras)
+    return max([PARTS[n].projection[0] for n in names if n in PARTS], default=q(0))
+
+
+def least_plot(family: str) -> Fraction:
+    door = PARTS[KITS[family].apertures["door"][0]]
+    return 2 * MEASURES[family].corner + door.length
 
 
 def folk_door_fits(opening: Opening) -> bool:
