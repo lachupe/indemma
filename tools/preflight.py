@@ -238,8 +238,14 @@ def edge_schema(world):
         return json.load(handle).get("schema")
 
 
+def side_schema(world):
+    with open(os.path.join(world, "sides.json"), encoding="utf-8") as handle:
+        return json.load(handle).get("schema")
+
+
 def layout_changes(world, record):
     from bake.edges import edge_pieces
+    from bake.side_pieces import side_compose
     from bake.shared import manifest
     held = set(record.get("outputs") or {})
     changes = ["%s (this code's bake writes it)" % name for name in sorted(manifest.OUTPUTS)
@@ -247,6 +253,9 @@ def layout_changes(world, record):
     schema = edge_schema(world)
     if schema != edge_pieces.SCHEMA:
         changes.append("edges.json.gz of schema %r (this code's edge stage writes %d)" % (schema, edge_pieces.SCHEMA))
+    plan = side_schema(world)
+    if plan != side_compose.SCHEMA:
+        changes.append("sides.json of schema %r (this code's side plan writes %d)" % (plan, side_compose.SCHEMA))
     return changes
 
 

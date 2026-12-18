@@ -1912,10 +1912,9 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}
     world["way_sides"] = way_records.sides(table)
     side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, folder)
-    edges = side_miniature.unbodied(world, portals.split(world, table, table["edges"], world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}, through := {}))
+    doc = plan_of(out_dir)
+    edges = side_miniature.unbodied(world, portals.split(world, table, table["edges"], world.setdefault("off", set(doc["off"])), dropped := {}, through := {}))
     edges = [sc.void_way(e) for e in edges]
-    with open(os.path.join(out_dir, "sides.json"), encoding="utf-8") as handle:
-        doc = json.load(handle)
     ground = support.of_folder(folder)
     world["landforms"] = {rid: r["landform"] for rid, r in heights["rooms"].items() if r.get("landform")}; world["canyon_walls"] = {rid: r["canyon_walls"] for rid, r in heights["rooms"].items() if r.get("canyon_walls")}
     world["mouth_laid"], world["building_laid"] = sm.mouth_laid_of(out_dir), sm.building_laid_of(out_dir)
@@ -1940,6 +1939,16 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     if memo is not None:
         memo.finish()
     return result, framed, whole_report(result, framed, table)
+
+
+def plan_of(out_dir):
+    """sides.json, side_compose's plan: a plan of another schema has no `off` to split by alike, so its world is baked again."""
+    path = os.path.join(out_dir, "sides.json")
+    with open(path, encoding="utf-8") as handle:
+        doc = json.load(handle)
+    if doc.get("schema") != sc.SCHEMA:
+        raise ValueError(f"{path}: side plan schema {doc.get('schema')}, this code splits by schema {sc.SCHEMA}'s `off`: bake the side plan again")
+    return doc
 
 
 def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=None, into=None, given=None):

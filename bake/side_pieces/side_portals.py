@@ -271,14 +271,6 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
     return side_wall_openings.mark(world, out)
 
 
-def land_off(rows):
-    """The rooms of heights.json's `rows` side_compose.land_world() leaves off the land (spaces.off_land() but rooms up a tree): split()'s `off`
-    for side_pieces, whose world holds every room, so it splits the ways side_compose split and lays no face alone the plan keys by the pair."""
-    from bake.side_pieces import side_canopy
-    from bake.inputs.spaces import off_land
-    return off_land(rows) - side_canopy.aloft_rooms()
-
-
 def faces_of(edges):
     """{face key: table key} of the one-face ways split() made."""
     return {e["key"]: e["edge"] for e in edges if e.get("across")}

@@ -46,7 +46,7 @@ from bake.shared import words
 from bake.side_pieces.side_open import UNSTATED, plate_pair, plate_rooms, unstated
 
 SIDES = pw.SIDES
-SCHEMA = 1
+SCHEMA = 2
 
 DEPTH = (3.0, 6.0)
 DEPTH_MOST_IN = 6.0
@@ -1255,9 +1255,10 @@ def report_text(result, edges):
     return "\n".join(lines) + "\n"
 
 
-def write_sides(result, path):
+def write_sides(result, path, off=()):
+    """sides.json: the plan per edge key and `off`, the rooms its split left off the land; side_pieces.stage() splits by that `off`."""
     doc = {"schema": SCHEMA, "what": "the fine pass's plan per edge key (bake/side_pieces/side_compose.py); pieces on heights are P1.5's",
-           "counts": result["counts"], "runs": result["runs"], "sides": result["sides"]}
+           "counts": result["counts"], "runs": result["runs"], "sides": result["sides"], "off": sorted(str(r) for r in off)}
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(doc, handle, separators=(",", ":"), sort_keys=True)
@@ -1296,8 +1297,9 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, 
     sk.use(table)
     world = land_world(map_path, floors, overlays_dir, table, off, out_dir)
     world["landforms"] = landforms or {}
-    result = compose(world, portals.split(world, table, off=set(off) - cn.aloft_rooms()))
-    write_sides(result, os.path.join(out_dir, "sides.json"))
+    split_off = set(off) - cn.aloft_rooms()
+    result = compose(world, portals.split(world, table, off=split_off))
+    write_sides(result, os.path.join(out_dir, "sides.json"), split_off)
     return report_text(result, table["edges"])
 
 
@@ -1320,10 +1322,11 @@ def main(argv=None):
     sk.use(table)
     world = land_world(args.map, drawn_floors(rooms, fixed=heights.get("fixed")), args.overlays, table, off_land(rooms), os.path.dirname(os.path.abspath(args.edges)))
     world["landforms"] = {rid: r["landform"] for rid, r in rooms.items() if r.get("landform")}
-    result = compose(world, portals.split(world, table, off=off_land(rooms) - cn.aloft_rooms()))
+    split_off = off_land(rooms) - cn.aloft_rooms()
+    result = compose(world, portals.split(world, table, off=split_off))
     print(report_text(result, table["edges"]))
     if args.out:
-        write_sides(result, args.out)
+        write_sides(result, args.out, split_off)
     return 0
 
 

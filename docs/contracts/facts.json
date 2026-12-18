@@ -3615,11 +3615,11 @@
    "sees": "whether a world room is drawn a storey or more over or under the land of its cell (its drawn floor, the stand or the found lift, against its floor; a story storey; a land room keeps its own floor): the land's side passes lay none of its sides, side_frames.world_storeys() lays its kit on its own floor",
    "stage": "3-5 bake",
    "owner": "bake/inputs/spaces.py:off_land",
-   "record": "heights.json rooms `storey`, `stand`, `realised_storey`, `land`; found.json bake.levels `lift` before the planes stage",
+   "record": "heights.json rooms `storey`, `stand`, `realised_storey`, `land`; found.json bake.levels `lift` before the planes stage; sides.json `off`, the set side_compose split by, which side_pieces.plan_of() splits by again",
    "readers": [
     "bake/world_bake.py",
     "bake/side_pieces/side_compose.py",
-    "bake/side_pieces/side_portals.py",
+    "bake/side_pieces/side_pieces.py",
     "bake/side_pieces/side_frames.py"
    ],
    "mirrors": [],
