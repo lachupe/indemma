@@ -4,16 +4,15 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 6, package 0, baking 0, shots 22, live 36, user 19 (83 in flight).
+Counts: fixing 0, gate 5, package 0, baking 0, shots 22, live 36, user 19 (82 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
-## gate (6) — branch waiting for or in the quick gate
+## gate (5) — branch waiting for or in the quick gate
 
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
-- [FEAT.633](../../docs/tasks/backlog/features/FEAT.633.md) Bree house kit — build one continuous Prancing Pony from its five roo… (open, P1) — feat/lab-bree-roofs-1218 — no note
 - [FIX.943](../../docs/tasks/backlog/fixes/FIX.943.md) Nine river FLOW pairs rise downstream in the solve's final heights: t… (open, P1) — fix/943-river-flow-1216 — no note
 - [PERF.127](../../docs/tasks/backlog/perf/PERF.127.md) A Loading models step at start fills a never-released models cache wi… (open, P1) — fix/loading-next-1217 — no note
 - [FIX.484](../../docs/tasks/backlog/fixes/FIX.484.md) Instance culture mannish picks a town house for mud huts (12864) and… (open, P2) — fix/484-hut-culture-1217@e51bb5e6fe — people fix gated (Refs, needs a bake); the model rule remainder stays open after it lands
