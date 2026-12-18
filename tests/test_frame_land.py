@@ -184,12 +184,13 @@ class ShellFrame(unittest.TestCase):
         self.assertTrue(np.any(land.kind == fl.ROCK))
 
     def test_the_shells_rock_is_shell_not_rock(self):
-        """FIX.652 option C: the points nearer a shell room are SHELL (the shell's rock: the surround draws none there), the rest of the
-        rock stays ROCK, the field's own points stay land, and the frame says it is the shell's."""
+        """FIX.652 option C: the points whose land comes from the shell's storey and lie nearer a shell room are SHELL (the shell's rock:
+        the surround draws none there), the rest of the rock stays ROCK, the field's own points stay land, and the frame says it is the
+        shell's."""
         rows = {"1": row(0, 0, 0)}
         for x in range(1, 9):
             rows[str(x + 1)] = row(x, 0, 0, sky="underground", terrain="CAVERN")
-        rows["20"] = row(5, 4, 1, sky="roofed", terrain="INDOORS")
+        rows["20"] = row(5, 12, 1, sky="roofed", terrain="INDOORS")
         caves = {str(x + 1) for x in range(1, 9)}
         land = fl.make(rows, shelled=caves, mouths=[("9", "east")])
         self.assertTrue(land.shell)
@@ -210,14 +211,15 @@ class ShellFrame(unittest.TestCase):
         self.assertIsNone(fl.make(caves))
         alone = fl.shell_plane(caves, {"1", "2"})
         self.assertEqual((alone.wide, alone.deep), (2, 1))
-        self.assertTrue(alone.plane.all())
+        self.assertEqual(set(alone.planes), {0})
+        self.assertTrue(alone.planes[0].all())
         mixed = dict(caves, **{"3": row(4, 0, 0, sky="roofed", terrain="INDOORS")})
         plane = fl.shell_plane(mixed, {"1", "2"})
         self.assertEqual(plane.wide, 5 + 2 * fl.SHELL_REACH)
         px, py = fl.point_axes(plane.west, plane.north, plane.wide, plane.deep)
         rects = {rid: shell_rock.lattice_rect(r) for rid, r in mixed.items()}
-        self.assertTrue(np.array_equal(plane.plane, shell_rock.shell_rock(rects, ["1", "2"], sorted(mixed), px, py)))
-        self.assertFalse(plane.plane[mask(SimpleNamespace(west=plane.west, north=plane.north, wide=plane.wide, deep=plane.deep, height=plane.plane), mixed["3"])].any(), "the kept room's own points went to the shell")
+        self.assertTrue(np.array_equal(plane.planes[0], shell_rock.shell_rock(rects, ["1", "2"], sorted(mixed), px, py)))
+        self.assertFalse(plane.planes[0][mask(SimpleNamespace(west=plane.west, north=plane.north, wide=plane.wide, deep=plane.deep, height=plane.planes[0]), mixed["3"])].any(), "the kept room's own points went to the shell")
         self.assertIsNone(fl.shell_plane(mixed, set()))
         landed = dict(mixed, **{"4": row(4, 0, 1, sky="open")})
         land = fl.make(landed, shelled={"1", "2"}, mouths=[("2", "north")])
@@ -233,7 +235,7 @@ class ShellFrame(unittest.TestCase):
         shells = {}
         head, _ = fl.decode(fl.encode({}, {"f": plane}, {"f": [("1", "west")]}), shells)
         self.assertEqual(head["shell_reach"], fl.SHELL_REACH)
-        self.assertTrue(np.array_equal(shells["f"].plane, plane.plane))
+        self.assertTrue(np.array_equal(shells["f"].planes[0], plane.planes[0]))
         self.assertEqual(head["ways_out"], {"f": [["1", "west"]]})
 
     def test_a_way_outs_cell_is_never_the_shells(self):
@@ -249,8 +251,75 @@ class ShellFrame(unittest.TestCase):
         x0, y0, x1, y1 = shell_rock.outside_box(shell_rock.lattice_rect(caves["2"]), "east")
         cell = ((py > y0) & (py < y1))[:, None] & ((px > x0) & (px < x1))[None, :]
         self.assertTrue(cell.any(), "the plane reaches the outside cell")
-        self.assertFalse(plane.plane[cell].any(), "the outside cell went to the shell")
-        self.assertTrue(plane.plane[~fl.outside({k: shell_rock.lattice_rect(r) for k, r in caves.items()}, ways, px, py)].all())
+        self.assertFalse(plane.planes[0][cell].any(), "the outside cell went to the shell")
+        self.assertTrue(plane.planes[0][~fl.outside({k: shell_rock.lattice_rect(r) for k, r in caves.items()}, ways, px, py)].all())
+
+
+class ShellPlaneStoreys(unittest.TestCase):
+    """FIX.974: one shell plane a storey, by that storey's rooms alone, on a made-up two-storey frame. A cave on storey 1 straight over a kept
+    room on storey 0, and a cave on storey 0 under a kept room on storey 1."""
+
+    def setUp(self):
+        self.rows = {"1": row(0, 0, 1, floor=LH, sky="underground", terrain="CAVERN"), "2": row(0, 0, 0, sky="roofed", terrain="INDOORS"),
+                     "3": row(4, 0, 0, sky="underground", terrain="CAVERN"), "4": row(4, 0, 1, floor=LH, sky="roofed", terrain="INDOORS")}
+        self.plane = fl.shell_plane(self.rows, {"1", "3"})
+        self.at = SimpleNamespace(west=self.plane.west, north=self.plane.north, wide=self.plane.wide, deep=self.plane.deep, height=self.plane.planes[0])
+
+    def test_one_plane_for_each_storey_the_frame_has(self):
+        self.assertEqual(set(self.plane.planes), {0, 1})
+        self.assertEqual(self.plane.planes[0].shape, self.plane.planes[1].shape)
+
+    def test_a_room_on_one_storey_never_owns_the_rock_of_the_other(self):
+        self.assertFalse(self.plane.planes[0][mask(self.at, self.rows["1"])].any(), "storey 1's cave took the rock over storey 0's kept room")
+        self.assertFalse(self.plane.planes[1][mask(self.at, self.rows["3"])].any(), "storey 0's cave took the rock under storey 1's kept room")
+
+    def test_a_room_on_one_storey_never_cuts_the_rock_of_the_other(self):
+        self.assertTrue(self.plane.planes[1][mask(self.at, self.rows["1"])].all(), "storey 0's kept room cut storey 1's cave rock")
+        self.assertTrue(self.plane.planes[0][mask(self.at, self.rows["3"])].all(), "storey 1's kept room cut storey 0's cave rock")
+
+    def test_each_plane_is_the_rule_on_its_own_storeys_rooms(self):
+        px, py = fl.point_axes(self.plane.west, self.plane.north, self.plane.wide, self.plane.deep)
+        rects = {rid: shell_rock.lattice_rect(r) for rid, r in self.rows.items()}
+        self.assertTrue(np.array_equal(self.plane.planes[0], shell_rock.shell_rock(rects, ["3"], ["2", "3"], px, py)))
+        self.assertTrue(np.array_equal(self.plane.planes[1], shell_rock.shell_rock(rects, ["1"], ["1", "4"], px, py)))
+
+    def test_a_storey_with_no_shell_room_owns_no_rock(self):
+        rows = dict(self.rows, **{"5": row(2, 0, 2, floor=2 * LH, sky="roofed", terrain="INDOORS")})
+        plane = fl.shell_plane(rows, {"1", "3"})
+        self.assertFalse(plane.planes[2].any())
+
+    def test_a_way_out_cuts_only_its_own_storey(self):
+        plane = fl.shell_plane(self.rows, {"1", "3"}, [("3", "west")])
+        px, py = fl.point_axes(plane.west, plane.north, plane.wide, plane.deep)
+        cut = fl.outside({k: shell_rock.lattice_rect(r) for k, r in self.rows.items()}, [("3", "west")], px, py)
+        self.assertFalse(plane.planes[0][cut].any())
+        mine = fl.shell_plane(self.rows, {"1", "3"})
+        self.assertTrue(np.array_equal(plane.planes[1], mine.planes[1]), "storey 0's way out cut storey 1's plane")
+
+    def test_every_storeys_plane_round_trips(self):
+        shells = {}
+        fl.decode(fl.encode({}, {"f": self.plane}, {}), shells)
+        self.assertEqual(set(shells["f"].planes), {0, 1})
+        for storey in (0, 1):
+            self.assertTrue(np.array_equal(shells["f"].planes[storey], self.plane.planes[storey]))
+
+    def test_a_footing_room_over_a_cave_a_storey_down_keeps_its_land(self):
+        """The land's kind SHELL by the storey the land comes from: a field under the sky on storey 0 over a shell cave on storey -1
+        keeps its land past it; the cave never takes it."""
+        rows = {"1": row(0, 0, 0, w=2.0), "2": row(3, 0, -1, floor=-LH, sky="underground", terrain="CAVERN"),
+                "3": row(4, 0, -1, floor=-LH, sky="underground", terrain="CAVERN")}
+        land = fl.make(rows, shelled={"2", "3"})
+        self.assertIsNotNone(land)
+        self.assertFalse(np.any(land.kind == fl.SHELL), "a cave a storey down took the field's land")
+        self.assertTrue(np.all(land.kind[mask(land, row(2, 0, 0))] == fl.OPEN), "the land between the field and the cave is not the field's")
+
+    def test_an_older_file_is_refused(self):
+        import json
+        import zlib
+        head = json.dumps({"schema": fl.SCHEMA - 1, "frames": {}, "shells": {}}).encode()
+        raw = b"FLND" + len(head).to_bytes(4, "little") + head
+        with self.assertRaises(ValueError):
+            fl.decode(b"D" + zlib.compress(raw), {})
 
 
 class Terraces(Rules, unittest.TestCase):

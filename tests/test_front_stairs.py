@@ -194,10 +194,10 @@ class InsideBlockAndArrival(unittest.TestCase):
     def test_default_stair_at_a_face_keeps_its_spot(self):
         from bake.layout_rooms import front_stairs
         from bake.shared import plate_rim
-        from bake.ways import way_encode
+        from bake.ways import way_encode, way_records
         face = way_encode.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "climb", "placed_by": "default",
                                         "support": {"kind": "face", "at": [8.0, 4.5], "normal": [-1.0, 0.0], "side": 1}})
-        self.assertTrue(front_stairs.at_a_face(face))
+        self.assertTrue(way_records.at_a_face(face))
         self.assertEqual(front_stairs.inside_block(face, "up", (1.0, 1.0), 1.0, plate_rim.HOLE_MARGIN)["at"], face["at"])
 
     def test_hand_stair_keeps_its_spot(self):

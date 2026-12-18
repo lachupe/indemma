@@ -22,8 +22,24 @@ class StreamingDraw extends SideDraw:
 
 var failed: bool = false
 
+func check_families() -> void:
+	var table: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/props/side_families.json"))
+	check(table is Dictionary and (table as Dictionary).has("families"), "data/props/side_families.json reads")
+	if not table is Dictionary:
+		return
+	var families: Dictionary = (table as Dictionary)["families"]
+	check((families["fence"]["models"] as Array).size() > 2, "the fence family has models to choose from")
+	for mesh_name: String in families:
+		var models: Array = families[mesh_name]["models"]
+		if models.size() < 2:
+			continue
+		for at: int in range(models.size()):
+			check(SideDraw.model_of(SideDraw.drawn_of(mesh_name, at)) == str(models[at]),
+				"a %s piece of variant %d draws the table's model %d, the one the bake chose" % [mesh_name, at, at])
+
 func run() -> void:
 	check_near_lookup()
+	check_families()
 	var pieces := SidePieces.new()
 	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
 	if not FileAccess.file_exists(path):
@@ -34,10 +50,6 @@ func run() -> void:
 		end_test(1)
 		return
 	check(pieces.count > 0 and pieces.tiles.size() > 0, "it holds pieces by tile")
-	if SideDraw.modelled("thicket") and NatureKit.has(str(SideDraw.models_of("thicket")[SideDraw.CLOSED_MODEL["thicket"]])):
-		for at: int in range(16):
-			check(SideDraw.variant_of("thicket", at, at * 3.7, at * 1.3, true) == "thicket" + SideDraw.VARIANT + str(SideDraw.CLOSED_MODEL["thicket"]),
-				"a closing thicket draws the dense model (%d)" % at)
 	check_kit_mesh("kit:look/timber/wall:box", {"path": "", "width": 1.0, "height": 1.0, "depth": 0.6, "mirror": false, "box": true, "look": "timber", "piece": "wall"})
 	for mesh_name: String in pieces.meshes:
 		if SideKitDraw.is_kit(mesh_name):
@@ -235,7 +247,7 @@ static func cut_in_the_way(mesh: Mesh) -> bool:
 	return false
 
 func check_incremental_discovery() -> void:
-	var header := {"schema": 1, "inside_only": {}, "meshes": ["rock"], "roles": ["core"], "edges": ["a:north", "b:north", "c:north"],
+	var header := {"schema": SidePieces.SCHEMA, "inside_only": {}, "meshes": ["rock"], "roles": ["core"], "edges": ["a:north", "b:north", "c:north"],
 		"side_index": {"flags": [1, 1, 1], "role_flags": [1], "tile_edges": [[0, 1], [2]], "tile_ends": [[1, 2], [1]], "tile_banks": [[], []], "walls": [-1, -1, -1]},
 		"count": 3, "tiles": [[0, 0, 0, 2], [1, 0, 2, 1]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
@@ -375,7 +387,7 @@ func check_lips() -> void:
 	check(SidePieces.pseudo("steps:9:north|7:south") and SidePieces.pseudo("lip:r/1#0") and not SidePieces.pseudo("9:north|7:south"),
 		"the pseudo sides are kept out of the edge table's exclusion")
 	check(SidePieces.rooms_of("9:north|7:south") == PackedStringArray(["9", "7"]) and SidePieces.rooms_of("9:north") == PackedStringArray(["9", ""]), "a plain key and one without a bar read")
-	var header := {"schema": 1, "meshes": ["tree", "rock"], "roles": ["core", "hero"], "edges": ["lip:ridge:1.2/4411#0", "lonely", "5:north|6:south", "7:north|8:south", "9:north|10:south"],
+	var header := {"schema": SidePieces.SCHEMA, "meshes": ["tree", "rock"], "roles": ["core", "hero"], "edges": ["lip:ridge:1.2/4411#0", "lonely", "5:north|6:south", "7:north|8:south", "9:north|10:south"],
 		"side_index": {"flags": [1, 1, 1, 0, 1], "role_flags": [1, 1], "tile_edges": [[0, 1, 2]], "walls": [-1, -1, -1, -1, -1]},
 		"inside_only": {}, "interface": ["9:north|10:south"], "count": 3, "tiles": [[0, 0, 0, 3]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
@@ -538,7 +550,7 @@ func check_kits() -> void:
 		"kit:cavekit/template-wall:m": {"path": "res://assets/cavekit/template-wall.glb", "width": 4.0, "height": 4.05, "depth": 0.5, "mirror": true},
 		"kit:cavekit/template-detail": {"path": "res://assets/cavekit/template-detail.glb", "width": 2.64, "height": 4.35, "depth": 0.0, "mirror": false}},
 		"looks": [["afab98", 0.2]]}
-	var header := {"schema": 1, "inside_only": {}, "meshes": ["rock", "kit:cavekit/template-wall", "kit:cavekit/template-wall:m", "kit:cavekit/template-detail"],
+	var header := {"schema": SidePieces.SCHEMA, "inside_only": {}, "meshes": ["rock", "kit:cavekit/template-wall", "kit:cavekit/template-wall:m", "kit:cavekit/template-detail"],
 		"side_index": {"flags": [5], "role_flags": [1, 5, 5], "tile_edges": [[0]], "tile_ends": [[3]], "tile_banks": [[]], "walls": [0], "layouts": [[0, [[0, 1000, 420]]]],
 			"shapes": [[{"kind": "wall", "face": 7.5, "from": -8, "to": -4, "top": 4.15}]]},
 		"roles": ["core", "kit_wall", "kit_seam"], "edges": ["1:east|2:west"], "kits": kits, "count": 3, "tiles": [[0, 0, 0, 3]]}

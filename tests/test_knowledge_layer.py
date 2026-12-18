@@ -1,5 +1,5 @@
 """The knowledge layer (bake/land/knowledge.py load_layer()) applies every area asked of it or stops the bake: by default every area
-that is not a draft, so a facts file made from another map, area masks naming rooms the map has not, or an area step 1m found faulty,
+that is not a draft, so terrain facts or area masks naming rooms the map has not, or an area step 1m found faulty,
 never leaves a bake without the hand's areas (pkg28, 2026-12-11: the seed rooms changed the map, the match stayed, and the bake ran on
 with no area at all).
 
@@ -18,7 +18,6 @@ sys.path[:0] = [ROOT]
 
 from bake.land.knowledge import load_layer  # noqa: E402
 from bake.shared import map_seed  # noqa: E402
-from bake.shared.common import sha1_of  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
 
@@ -39,16 +38,22 @@ class AreasAskedAreApplied(unittest.TestCase):
         patch = mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.store_file})
         patch.start()
         self.addCleanup(patch.stop)
-        self.stamp(sha1_of(str(self.map)))
+        self.facts([])
         self.masks = {"hills": {"ok": True, "mask": [map_seed.room_key(0, "100")], "border": []}}
 
-    def stamp(self, sha1):
+    def facts(self, rows):
+        from bake.shared import step_pieces
         store = Store(self.store_file)
         try:
             with store.tx() as tx:
-                tx.set_step("terrain_facts", sha1)
+                step_pieces.put_sections(tx, step_pieces.TERRAIN_FACT, {row["id"]: row for row in rows}, "terrain_facts")
+                tx.set_step("terrain_facts", "schema 1")
         finally:
             store.close()
+
+    def fact(self, a, b):
+        return {"id": "rd:cue:%s>%s" % (a, b), "kind": "rise", "a": a, "b": b, "value": 1.0, "sigma": 1.5,
+                "source": "room_desc", "evidence": "x", "area": "hills"}
 
     def write(self, name, data):
         Path(self.paths[name]).write_text(json.dumps(data))
@@ -61,10 +66,15 @@ class AreasAskedAreApplied(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "name rooms this map has not"):
             self.layer(None)
 
-    def test_facts_of_another_map_stop_the_default_bake(self):
-        self.stamp("0" * 40)
-        with self.assertRaisesRegex(SystemExit, "made from another map"):
+    def test_facts_naming_rooms_the_map_has_not_stop_the_default_bake(self):
+        self.facts([self.fact(map_seed.room_key(0, "100"), "mume:999999")])
+        with self.assertRaisesRegex(SystemExit, "names rooms this map has not"):
             self.layer(None)
+
+    def test_facts_of_this_maps_rooms_are_read_whatever_file_they_were_made_from(self):
+        self.facts([self.fact(map_seed.room_key(0, "100"), map_seed.room_key(1, "101"))])
+        hills = [area for area in self.layer(None)["areas"] if area["name"] == "hills"][0]
+        self.assertEqual([(f["a"], f["b"]) for f in hills["facts"]], [("0", "1")])
 
     def test_a_store_step_1t_has_not_run_in_stops_the_default_bake(self):
         os.remove(self.store_file)

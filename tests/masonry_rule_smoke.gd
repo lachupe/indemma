@@ -83,6 +83,9 @@ func check_drawer() -> void:
 		"Running water through a hall: its builders' walls")
 	check(drawn("mannish", "INDOORS", "Cellar", "underground", false, "worked", "A small underground lake.") == "built", "Only a cave-type room")
 	check(drawn("mannish", "CITY", "Stone Passage", "open") == "built", "Under the sky: no cave")
+	check(drawn("cut_rock", "INDOORS", "Inside a Dim Hobbit Hole", "underground", true) == "rough",
+		"A hobbit hole cut in the rock is a hand-cut home, as the Shire's (FIX.962)")
+	check(drawn("", "INDOORS", "A Rabbit Burrow") == "natural", "A burrow nobody built stays rock (FIX.962)")
 
 ## FIX.816: rock cut by hand in a tunnel or a cavern (cut_in_rock(); decided by Fable, 2026-12-03, call B).
 func check_cut_in_rock() -> void:

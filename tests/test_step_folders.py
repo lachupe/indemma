@@ -1095,6 +1095,11 @@ class DataReads(unittest.TestCase):
             self.assertEqual(step_folders.undeclared_data_reads("b", record), ["data/vocab/x.json"])
             self.assertEqual(len(step_folders.undeclared_data_reads("c", record)), 3)
 
+    def test_a_part_of_a_keyed_table_is_the_record_s_own_and_no_undeclared_read(self):
+        record = {"reads": [["view", "data/props/imported_pieces.json#*.gem", None], ["file", "data/vocab/x.json", None]]}
+        with mock.patch.object(recipe, "RELEASE_STEPS", {"a": recipe.Code()}):
+            self.assertEqual(step_folders.undeclared_data_reads("a", record), ["data/vocab/x.json"])
+
     def test_the_folder_of_an_input_and_the_map_lineage_are_named_by_the_inputs(self):
         record = {"reads": [["file", "data/world/readings", None], ["file", "data/world/readings/bree.jsonl.gz", None],
                             ["file", "data/world/map_lineage.json", None], ["file", "data/world/bake.json", None]]}

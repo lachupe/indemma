@@ -7,8 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "d9075d8a2561 2026-12-11"
-stage: "shots"
-stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.796 — One surface, one light, one water: owners, height ranks and allowed light per surface (flicker, tearing, far light; root cause 2026-12-02)

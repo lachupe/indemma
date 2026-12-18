@@ -96,7 +96,6 @@ STACK_SHARE = 0.8           # share of the smaller rectangle another covers to b
 STACK_FLOOR = 2.3           # floors closer than this (half a storey) are one floor
 LINE_EPS = 0.02             # cells: two rectangles' sides on one line
 PLATE_EPS = 0.05            # cells: a floor plate's middle off its rectangle's centre
-LINEAR = {"wall", "fence", "log", "limb", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"}   # SideDraw.LINEAR: long along their yaw
 CANOPY = {"crown", "limb"}  # SideDraw.CANOPY_PIECES: a tree room's leaves and limb, laid at its platform (bake/side_pieces/side_canopy.py)
 BUILT_TERRAIN = set(hold_proofs.BUILT_TERRAIN)
 
@@ -123,7 +122,8 @@ def read_pieces(path):
             "z": rec["z"] / 100.0, "w": rec["w"] / 100.0, "h": rec["h"] / 100.0, "closes": (rec["role"] & CLOSES_BIT) != 0,
             "edge": rec["edge"].astype(np.int64), "yaw": rec["yaw"] / 65535.0 * 2.0 * math.pi}
     names = head.get("meshes", [])
-    linear = np.array([n.startswith("kit:") or n in LINEAR for n in names] or [False], bool)
+    from bake.side_pieces import side_variants  # noqa: PLC0415
+    linear = np.array([n.startswith("kit:") or n in side_variants.linear() for n in names] or [False], bool)
     cols["linear"] = linear[rec["mesh"]] if len(names) else np.zeros(n, bool)
     canopy = np.array([n in CANOPY for n in names] or [False], bool)
     cols["canopy"] = canopy[rec["mesh"]] if len(names) else np.zeros(n, bool)

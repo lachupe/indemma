@@ -492,3 +492,15 @@ Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.793"
 
 - FIX.663: Miniature wall remainders after batch D4b: Rushey 3176 kit wall across a portal way, Grey Havens 1616, secret-
 - FIX.666: Small-room courses laid along a multi-cell run, far past their own side (side_small.lay; Fornost A077, MAPEDIT
+
+Slice S5a (2026-12-17, fix/793-s5-c4-1217): the hewn kits take the shell's hewn stone. `cut_rock` and `dwarven_cut` drew
+`hewn/wall_Image_0.jpg`, grey spread 8.4 (other kits' walls are 11.5 to 36), so a hewn chamber read as one flat colour (MAPEDIT.1256,
+116335). The kit table names the stone a kit is drawn in (`"stone": "hewn"`, WallKits.stone_of()); MapRoomView's kit materials
+(shaded_material, kit_surface_material, wall_rock_material) draw such a kit through RockMass.rock_material in that stone, which is the
+cave shell's Rock050, in the kit's drawn colour. Wall fading now asks Palette.fades() (palette and rock-mass shaders) so a stone wall
+still fades in front of the player. Rule test (tests/test_wall_kits.py TheKitsSurface): a kit whose wall picture has no grain names a
+stone. C4 (6859 Hidden Burrow): 6859 and 116335 are `cut_rock` rooms underground, so the shell-against-kit pair there was hewn stone
+against a flat picture; both now draw Rock050. Whether two courses also stand there needs one picture after the package bake.
+Left of S5: `MaterialRule.surface_of()` as the one resolver for WallPieces' earth and timber looks and WayMaterial (pictures at a
+stated texel density), a place of few rooms taking one stone, and T5's check that no wall or way builder makes a bare-colour
+StandardMaterial3D. Building rooms' surfaces wait for the house kit (FEAT.633).

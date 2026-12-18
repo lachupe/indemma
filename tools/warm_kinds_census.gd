@@ -109,7 +109,7 @@ func figure(path: String, preview: bool) -> void:
 
 
 func catalogues() -> void:
-	for piece: String in sorted(NatureKit.PIECES.keys() + NatureKit.imported_pieces().keys()):
+	for piece: String in sorted(NatureKit.PIECES.keys() + ImportedPieces.rows().keys()):
 		var path: String = NatureKit.path_of(piece)
 		if not path.is_empty() and ResourceLoader.exists(path):
 			kit_mesh(NatureMeshes.from_scene(KitLoad.scene(path), NatureMeshes.making_entry(piece)))

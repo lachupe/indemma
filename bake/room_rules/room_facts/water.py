@@ -26,7 +26,7 @@ def street_kind(w, rid):
     own = w.overlay.rooms().get(rid)
     area = w.overlay.data["areas"].get(c.field(rid, "area"))
     found = look.street_floor(c.field(rid, "terrain"), area, own, w.people.read_culture(rid))
-    return BARE_EARTH if found == "earth" else BARE_SAND if found == "sand" else PAVING
+    return BARE_EARTH if found == "earth" else BARE_SAND if found in ("sand", "gravel") else PAVING
 
 
 def blend_kind(w, rid):

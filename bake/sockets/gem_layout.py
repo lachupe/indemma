@@ -22,16 +22,13 @@ A row whose parts all carry `at` and that names no hint is a hand layout: it is 
 """
 from __future__ import annotations
 
-import json
 import math
-import os
 import zlib
 
 from bake.shared import vocab
-from bake.shared.common import PROJECT
-from bake.shared import code_ran
+from bake.shared import keyed_table
 
-PIECES = os.path.join(PROJECT, "data", "props", "imported_pieces.json")
+PIECES = keyed_table.path_of(keyed_table.PIECES)
 EDGE = 0.74             # units: the ring's inset 0.3 and its palisade run's thickness 0.44 (palisade_ring.gd INSET, LowWallRun "palisade")
 LANE_WIDTH = 2.0        # units: a lane from each gate to the middle
 GAP = 0.2               # units between two footprints
@@ -64,12 +61,10 @@ KITS = {
         {"piece": "next_post_rail_fence_run", "count": 4}]},
 }
 
-@code_ran.memo()
 def pieces(path=PIECES):
-    """{piece: its imported_pieces.json record} (read once)."""
+    """{piece: its imported_pieces.json record} as a keyed table (bake/shared/keyed_table.py), {} where the file is missing."""
     try:
-        with open(path, encoding="utf-8") as handle:
-            return json.load(handle).get("pieces") or {}
+        return keyed_table.load(path)
     except OSError:
         return {}
 

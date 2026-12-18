@@ -34,7 +34,7 @@ SCHEMA = 1
 
 
 
-from bake.shared import code_ran, common, found_layer, overlay_defaults, reads, step_rows  # noqa: E402
+from bake.shared import code_ran, common, found_layer, keyed_table, overlay_defaults, reads, step_rows  # noqa: E402
 
 _DECLARED = step_rows.read(PROJECT)
 NO_BYTES = step_rows.runner(_DECLARED)
@@ -556,7 +556,8 @@ def gd_files(*scripts, root=PROJECT):
 
 
 def gd_data(*scripts, root=PROJECT):
-    """The data files the Godot reach of `scripts` names by a res://data/ literal (_GD_DATA), sorted, but a bake output (bake_output()): an
+    """The data files the Godot reach of `scripts` names by a res://data/ literal (_GD_DATA), sorted, but a bake output (bake_output()) and a
+    keyed table named by its recorder (keyed_table.RECORDERS: a step's record keys the parts its run read, keyed_table.godot_parts()): an
     edit of one needs a bake (godot_reach()), and a step keys it as data (step_data()), never as code."""
     return _gd_reach(scripts, root)[1]
 
@@ -587,7 +588,7 @@ def _gd_reach(scripts, root):
         stack += _GD_EXTENDS.findall(_gd_strip(text, True))
         for named in _GD_DATA.findall(_gd_strip(text, True)):
             named = named.rstrip("/")
-            if bake_output(named):
+            if bake_output(named) or keyed_table.RECORDERS.get(named) == rel:
                 continue
             full = os.path.join(root, named)
             if os.path.isdir(full):

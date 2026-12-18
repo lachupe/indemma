@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/974-shell-plane-storeys-1217"
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T17:39:29Z"}
 ---
 
 # FIX.974 — The cave shell's plane of who owns the rock is storey-blind: kept rooms of other storeys claim a shell room's edge (37221, 34322, 41092)
@@ -61,14 +64,35 @@ baked world.
 
 - 13 of the reds were the test fixes of hunt/integ that never reached main (merged on fix/after-bake-faults). For the rest, not proven: the surround of a tilted room may leave out a neighbour's relief (InstanceSurround.gather_some, the `apart` gate). Nothing was run for it. Left: the rest.
 
+## Re-check 2026-12-17 (old bugs batch 22): still real, sized
+
+On origin/main c2edf61d5d, `shell_plane()` and `nearer()` in bake/side_pieces/frame_land.py are still one 2D plane per frame, and src/runtime/world/surround_field.gd `shell_at()` reads it without a storey. FIX.1065 (136bb805dc, inside_rock) did not change that.
+
+Size, measured on data/world:
+- 591 shell frames, of which 163 have more than one storey.
+- The planes' raw bits are 2,267,472 bytes today; one plane per storey would be about 8.4 MB raw.
+- frame_land.bin is 139,031 bytes in all, since the planes are packed (packbits, then the file's codec), so the file grows by far less than the raw figure.
+
+The change needs three parts and a coordinator bake:
+- the format: a plane per storey in encode() and decode();
+- the reader: FrameLandFile.shell_plane() and SurroundField.shell_at() take the storey the surround draws;
+- tests/sloping_runs_smoke.gd.
+
 ## Handoff / resume
 
-Updated: 2026-12-07 Europe/Riga
+Updated: 2026-12-17
 Commit: none
 Implemented: nothing
 Validation: none
-Next action: size the per-storey plane (bytes, frames, storeys)
-Blockers / unverified: none
+Next action: a plane per storey in frame_land encode/decode and the runtime reader; coordinator bake; sloping_runs_smoke
+Blockers / unverified: needs a bake
+
+2026-12-17, fix/974-shell-plane-storeys-1217: one shell plane per storey (frame_land.bin schema 5), by that storey's rooms alone;
+the bake writes and the game reads the storey drawn; an older file is refused. rooms.surround_gives_way() and closing_sides() per
+storey too. Rule tests on a made-up two-storey frame (tests/test_frame_land.py ShellPlaneStoreys). Dry run on today's world: 134 of
+591 shell frames change rock (129 on a shell storey), the three points become the shell's; frame_land.bin 139,031 -> 162,467 bytes.
+Left: the package bake, sloping_runs_smoke on it (back in the map tier), pictures of a Moria two-storey cave (room and eye view).
+Follow-up: frame_land.make()'s land SHELL kind is still storey-blind (one land plane a frame).
 
 ## 2026-12-09: still red on the first bake after the edges port, and 38115 is new
 
@@ -87,3 +111,10 @@ Acceptance added: sloping_runs_smoke green on the current bake and back in the m
 Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md`.
 
 Capture rooms: 37221, 38115, 41092
+
+Review round (F1, F2): make()'s land kind SHELL now takes the shell's rock on the storey of the room each point's land comes from
+(frame_land.storey_rock(), the one rule of the shell plane and of SHELL), so a footing room's land is never taken by a cave a storey
+over or under. Dry run on today's world: 54 of 591 shell frames change land kinds (157,062 points leave SHELL). Tests added: a footing
+room over a cave a storey down keeps its land (test_frame_land); a kept room on another storey never keeps the rock, for
+surround_gives_way and closing_sides (test_cave_owner_census). Facts rows frame.land_rock and frame.shell_rock updated, owner
+frame_land.py:storey_rock. Still needs a bake and pictures.

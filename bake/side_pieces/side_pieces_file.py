@@ -1,9 +1,10 @@
 """side_pieces.bin's format and its one reader in Python (FIX.800, facts.json row side_pieces.read).
 
 The file (written by bake/side_pieces/side_frames.py encode()): 'Z' + zstd (or 'D' + deflate) of 'SIDP', a u32 header length, the header
-JSON, then `count` records of RECORD, 21 bytes each, sorted by frame, storey and tile. x and y are u16 within a tile of the
-header's `tile` units, z int16 / 100, yaw u16 / 65536 turns, w the footprint's diameter and h the height u16 / 100, rgb, and
-the edge's index into the header's `edges`. When kit pieces are drawn the records are followed by the KTB1 kit batches
+JSON, then `count` records of RECORD, 22 bytes each, sorted by frame, storey and tile. x and y are u16 within a tile of the
+header's `tile` units, z int16 / 100, yaw u16 / 65536 turns, w the footprint's diameter and h the height u16 / 100, rgb, the
+edge's index into the header's `edges`, and the variant: the index of the model the piece draws in its mesh's family
+(data/props/side_families.json; bake/side_pieces/side_variants.py chooses it). When kit pieces are drawn the records are followed by the KTB1 kit batches
 (bake/side_pieces/kit_batches.py encode()): every kit piece's MultiMesh pose, the only one the game uses. The game reads it in SidePieces (src/runtime/rooms/side_pieces.gd).
 
 Every Python reader calls read() or read_header(); no tool parses the bytes itself (tests/test_fact_owners.py)."""
@@ -14,13 +15,22 @@ import struct
 
 import numpy as np
 
+SCHEMA = 2
 RECORD = np.dtype([("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"),
-                   ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4")])
+                   ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4"),
+                   ("variant", "u1")])
+
+
+class OldSidePieces(ValueError):
+    """A side_pieces.bin of another schema than SCHEMA: baked before its record changed; rebake it."""
 
 
 def _raw(path: str) -> bytes:
     with open(path, "rb") as handle:
-        raw = handle.read()
+        return _plain(handle.read())
+
+
+def _plain(raw: bytes) -> bytes:
     if raw[:1] == b"Z":
         from compression import zstd
         return zstd.decompress(raw[1:])
@@ -41,9 +51,16 @@ def read_header(path: str) -> dict:
 
 
 def read(path: str) -> tuple[dict, np.ndarray]:
-    """(header, records): the records a read-only RECORD array of the header's `count`."""
-    raw = _raw(path)
+    """(header, records): the records a read-only RECORD array of the header's `count`. Raises OldSidePieces on another schema."""
+    return of_bytes(_raw(path))
+
+
+def of_bytes(raw: bytes) -> tuple[dict, np.ndarray]:
+    """read() of the file's bytes."""
+    raw = _plain(raw)
     head, start = _split(raw)
+    if head.get("schema") != SCHEMA:
+        raise OldSidePieces("side_pieces.bin of schema %r, not %d: baked before its record changed; rebake it" % (head.get("schema"), SCHEMA))
     return head, np.frombuffer(raw, RECORD, int(head.get("count", (len(raw) - start) // RECORD.itemsize)), start)
 
 

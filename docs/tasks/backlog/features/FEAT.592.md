@@ -1,14 +1,13 @@
 ---
 id: "FEAT.592"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "dd82ddcaa02a 2026-12-13"
 asked_user: "2026-12-16 dd82ddcaa02a 83fcef9134dad641 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
-stage: "user"
 ---
 
 # FEAT.592 — Fight panel: simplify it
