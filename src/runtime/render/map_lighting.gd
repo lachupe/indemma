@@ -240,10 +240,10 @@ func hold_choices() -> PackedStringArray:
 		var feature: String = FeatureGroups.feature_of(key, str(wanted[key]), method)
 		var shown: String = FeatureGroups.feature_of(key, str(_shown_words.get(key, wanted[key])), method)
 		if feature != shown and is_inside_tree() and not feature_warm.unseen(PackedStringArray([feature])).is_empty():
-			GraphicsSettings.held_words[key] = _shown_words[key]
+			GraphicsSettings.hold(key, str(_shown_words[key]))
 			waiting.append(feature)
 		else:
-			GraphicsSettings.held_words.erase(key)
+			GraphicsSettings.release_hold(key)
 			_shown_words[key] = str(wanted[key])
 	return waiting
 
@@ -253,8 +253,9 @@ func feature_notes() -> Dictionary:
 	if feature_warm.running():
 		for group: String in feature_warm.groups():
 			compiling.append_array(FeatureGroups.rows_of(group))
-	for key: String in GraphicsSettings.held_words:
-		compiling.append(FeatureGroups.CHOICE_ROWS[key])
+	for key: String in FeatureGroups.CHOICES:
+		if GraphicsSettings.is_held(key):
+			compiling.append(FeatureGroups.CHOICE_ROWS[key])
 	for row: String in compiling:
 		said[row] = "Compiling shaders · %d s; switches on when ready" % (feature_warm.elapsed_ms() / 1000)
 	var lighting: Dictionary = GraphicsSettings.live_lighting()

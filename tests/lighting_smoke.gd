@@ -783,7 +783,7 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	while lighting.feature_warm.running() and waited < 600:
 		await process_frame
 		waited += 1
-	check(not GraphicsSettings.held_words.has(GraphicsSettings.ATMOSPHERE_KEY), "PERF.133: once compiled the chosen look shows")
+	check(not GraphicsSettings.is_held(GraphicsSettings.ATMOSPHERE_KEY), "PERF.133: once compiled the chosen look shows")
 	lighting.enter(catalogue, overlay, "1", true)
 	check(is_zero_approx(lighting.environment.ssao_light_affect), "classic clears enhanced contact shading")
 	check(not lighting.atmosphere_enhanced and lighting.environment.tonemap_mode == Environment.TONE_MAPPER_LINEAR
@@ -794,7 +794,7 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 
 func choice_hold_checks(lighting: MapLighting) -> void:
 	var dialog := GraphicsDialog.new()
-	dialog.path = "user://lighting-smoke-graphics.cfg"
+	dialog.path = test_path("lighting-smoke-graphics.cfg")
 	dialog.feature_notes = lighting.feature_notes
 	root.add_child(dialog)
 	dialog.fill_lighting()
@@ -820,7 +820,7 @@ func choice_hold_checks(lighting: MapLighting) -> void:
 		check(dialog.notes[row].text.begins_with("Compiling"),
 			"PERF.133: the Graphics dialog's %s row says it is compiling, also when another compile already runs" % row)
 	var waited: int = 0
-	while (lighting.feature_warm.running() or not GraphicsSettings.held_words.is_empty()) and waited < 1200:
+	while (lighting.feature_warm.running() or FeatureGroups.CHOICES.keys().any(GraphicsSettings.is_held)) and waited < 1200:
 		await process_frame
 		waited += 1
 	dialog.show_feature_notes()

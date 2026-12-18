@@ -29,7 +29,7 @@ player's feet, and land detail swaps the land shaders. PERF.132 gave the screen-
    `warm_drawn()` (the water shaders: `WaterShaders.warm_drawn`); the census writes the needs.
 3. A start compiles the kinds of the chosen features only, on every scope; the other choices' kinds stay out.
 4. Apply has one path for every row: `MapLighting.refresh_lighting` holds a row whose new feature is not compiled
-   yet at its old word (`GraphicsSettings.held_words`, read by `GraphicsSettings.live`), and FeatureWarm compiles
+   yet at its old word (`GraphicsSettings.hold`, kept in the project settings beside the choice and read by `GraphicsSettings.live`), and FeatureWarm compiles
    the new feature's kinds and environment in its blind view; the dialog row says "Compiling shaders"; when it is
    through the hold is dropped and the chosen look shows.
 5. Scopes do not matter for these rows: the scope (minimum, laptop, full) decides only the screen-wide lighting

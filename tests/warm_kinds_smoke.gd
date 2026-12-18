@@ -22,8 +22,9 @@ func run() -> void:
 	check(census.unread.is_empty(), "every owner's %s entry is a piece, or a material on what was found: %s" % [Census.ASK, ", ".join(census.unread)])
 	var table: Dictionary = ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)
 	var stale: PackedStringArray = []
-	for id: String in census._owned:
-		if table.get(id) != census._owned_needs.get(id):
+	var owned: Dictionary = census.owned_needs()
+	for id: String in owned:
+		if table.get(id) != owned[id]:
 			stale.append(id)
 	check(stale.is_empty(), "the shipped file carries the needs each owner gives: %s" % ", ".join(stale))
 	var unheld: PackedStringArray = census.shader_files_unheld()

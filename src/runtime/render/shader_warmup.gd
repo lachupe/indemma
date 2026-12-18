@@ -798,7 +798,7 @@ func kinds_of(piece: GeometryInstance3D) -> Array[Dictionary]:
 			format = array.surface_get_format(surface) & FORMAT_BITS
 			primitive = array.surface_get_primitive_type(surface)
 		elif not mesh is PrimitiveMesh:
-			var drawn: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
+			var drawn: Dictionary = GpuReadback.drawn_surface(mesh, surface)
 			if drawn.is_empty():
 				continue
 			format = int(drawn["format"]) & FORMAT_BITS
@@ -1034,7 +1034,7 @@ func _make_view() -> void:
 	camera.look_at_from_position(STAGE_AT + Vector3(0.0, 6.0, 10.0), STAGE_AT + Vector3(0.0, 0.0, -3.0), Vector3.UP)
 	if not feature_groups.is_empty():
 		var world: World3D = _view.find_world_3d()
-		camera.environment = FeatureGroups.with_groups(world.environment if world != null else null, feature_groups)
+		camera.environment = FeatureWarm.environment_of(world.environment if world != null else null, feature_groups)
 	camera.current = true
 	_stage_root = Node3D.new()
 	_stage_root.name = "WarmStage"

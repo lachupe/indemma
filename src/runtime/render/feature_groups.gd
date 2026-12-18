@@ -138,21 +138,3 @@ static func words(groups: PackedStringArray) -> String:
 		said.append(CHOICE_NAMES[key] if not key.is_empty() else NAMES.get(group, group))
 	return " and ".join(said)
 
-
-static func with_groups(base: Environment, groups: PackedStringArray) -> Environment:
-	var made: Environment = base.duplicate() as Environment if base != null else Environment.new()
-	if NORMAL_ROUGHNESS in groups:
-		made.ssao_enabled = true
-	if SDFGI in groups:
-		made.sdfgi_enabled = true
-	for clouds: Array in [[CLOUDS_FLAT, SkyDome.SHADER], [CLOUDS_VOLUMETRIC, SkyDome.VOLUME_SHADER]]:
-		if clouds[0] in groups:
-			var material := ShaderMaterial.new()
-			material.shader = clouds[1]
-			made.sky = Sky.new()
-			made.sky.sky_material = material
-			made.background_mode = Environment.BG_SKY
-	for atmosphere: String in [ATMOSPHERE_CLASSIC, ATMOSPHERE_ENHANCED]:
-		if atmosphere in groups:
-			GraphicsSettings.apply_atmosphere(made, atmosphere == ATMOSPHERE_ENHANCED)
-	return made

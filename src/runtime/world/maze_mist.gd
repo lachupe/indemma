@@ -126,9 +126,12 @@ const Drawn = preload("res://src/runtime/world/maze_mist.gd")
 
 static func warm_drawn() -> Array[Dictionary]:
 	var piece: Drawn = Drawn.new()
-	one_sheet(piece._mesh)
-	one_sheet(piece._place_mesh)
+	piece.lay_warm_sheets()
 	return [{"piece": piece}]
+
+func lay_warm_sheets() -> void:
+	one_sheet(_mesh)
+	one_sheet(_place_mesh)
 
 func _init() -> void:
 	name = "MazeMist"

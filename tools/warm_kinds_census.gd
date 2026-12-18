@@ -282,6 +282,13 @@ func needs() -> Dictionary:
 	return kept
 
 
+func owned_needs() -> Dictionary:
+	var each: Dictionary = {}
+	for id: String in _owned:
+		each[id] = _owned_needs.get(id)
+	return each
+
+
 func document() -> String:
 	var table: Dictionary = needs()
 	var need_lines: PackedStringArray = []

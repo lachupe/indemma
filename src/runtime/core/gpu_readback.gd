@@ -455,6 +455,9 @@ static func _reshaped(id: int) -> void:
 	if mesh != null and mesh.has_meta(TRIANGLES):
 		mesh.remove_meta(TRIANGLES)
 
+static func drawn_surface(mesh: Mesh, surface: int) -> Dictionary:
+	return RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
+
 static func _primitive(mesh: Mesh, surface: int) -> int:
 	if mesh is ArrayMesh:
 		return (mesh as ArrayMesh).surface_get_primitive_type(surface)

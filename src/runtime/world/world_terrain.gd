@@ -204,8 +204,7 @@ static func ring_mesh(index: int, sub: int) -> ArrayMesh:
 
 static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
-	var material := ShaderMaterial.new()
-	material.shader = SHADER
+	var material: ShaderMaterial = MaterialLibrary.shaded(SHADER)
 	for index: int in [0, LandRingsScript.LEVELS - 1]:
 		var ring := MeshInstance3D.new()
 		ring.mesh = ring_mesh(index, RING0_SUB)

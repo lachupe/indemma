@@ -10,10 +10,10 @@ verification: {"test": "A start compiles only the chosen choices' kinds; a switc
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/warm_pick_smoke.gd and tests/lighting_smoke.gd: off choice left out at start, a switch held at the old look until FeatureWarm is through"
 deep_check: "On screen, switch water, clouds and atmosphere in play and read the long-frame log: no pipeline compiled at a draw"
-implementers: ["2eb98d2d-f630-56c4-9051-db246642b678"]
-stage: "fixing"
+implementers: ["2eb98d2d-f630-56c4-9051-db246642b678", "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
+stage: "gate"
 branch: "perf/133-rows-apply-1217"
-assignment: {"session": "2eb98d2d-f630-56c4-9051-db246642b678", "machine": "archalpha", "started": "2026-12-17T16:59:20Z"}
+assignment: {"session": "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485", "machine": "archalpha", "started": "2026-12-18T03:41:28Z"}
 ---
 
 # PERF.133 — Graphics rows that swap shaders (water, clouds, atmosphere, land) compile the chosen look at start and another before it shows on Apply
@@ -80,7 +80,7 @@ pass: tests/warm_pick_smoke.gd (off choice left out; water feature follows what 
 Updated: 2026-12-17 CET
 Commit: see branch perf/133-rows-apply-1217
 Implemented: choice features in FeatureGroups; `feature` needs from WaterShaders.warm_drawn; hold on Apply through
-GraphicsSettings.held_words; FeatureWarm compiles the feature's kinds; dialog water and clouds rows refresh lighting.
+GraphicsSettings.hold (kept in the project settings); FeatureWarm compiles the feature's kinds; dialog water and clouds rows refresh lighting.
 Review fixes: held rows show the compiling note while another compile runs; fill_lighting resets the water and
 clouds notes so the note clears; lighting_smoke holds water and clouds too; the registry page regenerated.
 Validation: warm_pick_smoke, warm_kinds_smoke, graphics_settings_smoke, shader_warmup_smoke, lighting_smoke pass headless.

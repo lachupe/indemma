@@ -149,11 +149,28 @@ static func forget_start_rows(path: String = CFG) -> void:
 	for row: String in LIGHTING_ROWS:
 		forget("light_" + row, path)
 
-static var held_words: Dictionary[String, String] = {}
-
-
 static func live(key: String, otherwise: Variant) -> Variant:
-	return held_words[key] if held_words.has(key) else chosen(key, otherwise)
+	return held_word(key) if is_held(key) else chosen(key, otherwise)
+
+
+static func hold(key: String, word: String) -> void:
+	ProjectSettings.set_setting(_held_setting(key), word)
+
+
+static func release_hold(key: String) -> void:
+	ProjectSettings.set_setting(_held_setting(key), null)
+
+
+static func is_held(key: String) -> bool:
+	return ProjectSettings.has_setting(_held_setting(key))
+
+
+static func held_word(key: String) -> String:
+	return str(ProjectSettings.get_setting(_held_setting(key), ""))
+
+
+static func _held_setting(key: String) -> String:
+	return "%s/held_%s" % [SECTION, key]
 
 
 static func chosen(key: String, otherwise: Variant) -> Variant:
