@@ -1,14 +1,13 @@
 ---
 id: "FIX.1081"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "3fafe4695647 2026-12-11"
 asked_user: "2026-12-16 3fafe4695647 9546489f02c7bd2d the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # FIX.1081 — Room info shows everything MUME sent about the room, placed or not
