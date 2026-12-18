@@ -55,7 +55,7 @@ The high game-room window belongs in the Pony pass before sign-off. The first fi
 
 Block out one reference bay and a complete narrow house first. Finish their artwork after the Bree block pilot and place study. Use precise geometry for joints and apertures. Give the window a real recess, the door a thick reveal and the roof a readable edge and underside. Use authored set pieces for the porch, dormer, decorated frames and chimney. Keep load-bearing edges and pivots exact when adapting a generated model. A single generated house mesh has no reliable separable joints.
 
-Use shared tiling plank, plaster, rubble stone, brick and shingle surfaces. A shared texture strip can carry beam edges, mouldings and iron straps. Keep grain direction and board width constant. Adjust repeated plain surfaces by material coordinates. Vary paint, repairs and shutter state per building with stable choices. Reserve silhouette changes for structure. At distance keep the roof, chimney, entrance and large braces. Batch static parts by material within a visibility group. Keep moving leaves and cutaway elements separately controllable.
+Use shared tiling plank, plaster, rubble stone, brick and shingle surfaces. A shared texture strip can carry beam edges, mouldings and iron straps. Keep grain direction and board width constant. Adjust repeated plain surfaces by material coordinates. Vary paint, repairs and shutter state per building with stable choices. Reserve silhouette changes for structure. At distance keep the roof, chimney, entrance and large braces: the lab's far model (`tools/house_lab/far.py`) is one block per roof range, one prism per roof side, the chimney and the outside doors; its outline, heights and roof surface are checked against the full house. Batch static parts by material within a visibility group. Keep moving leaves and cutaway elements separately controllable.
 
 ## Fitting an actual side
 
@@ -86,6 +86,17 @@ Generate broad roof surfaces to the measured span, then fit authored parts along
 | 2 × 2 | Test a pair of connected spans with a drained valley against one broad roof | Excess ridge height, flat stretched shingles or trapped water |
 | Pony, 3 front and 2 rear | One 48 × 16 main range. Attach a 32 × 16 rear wing behind the east two cells. | Roof over the empty northwest cell, blocked stable, separate cutaways |
 | Courtyard | Run roofs around the occupied perimeter, leave the central opening clear | Filled courtyard or exposed inner eaves |
+
+Roof forms and coverings from the towns study (indemma-knowledge `readings/towns-houses-2026-12-17/house-design.md`, 2026-12-17). A house names a form and a covering; its pitch must lie where both allow, and irregular houses swing only inside that range.
+
+| Form | Pitch | Covering it takes | Where the words ask for it |
+|---|---|---|---|
+| Gable | 45–55° | thatch (50–55°, 0.45 thick, eave 0.6–0.9), shingle (45–50°, eave 0.5–0.8), slate | Bree: "their thatched roofs glistening with a hint of gold" [117708] |
+| Low, walkable | 15–25° | slate | Tharbad: "Balancing atop the high roofs" [11583] |
+| One-sided | 35–45° | shingle (at 45°), slate | Bree, Harry's Manor: "The roof slopes only northwards, making an impressively tall front" [117691]; the high wall carries it |
+| Flat | 0–3° | stone slab, no eave, a parapet of a quarter storey on every open edge | Fornost: "roofs either flat, or slanted ones made of dried grass" [3910] |
+
+Stone bases: none, plinth, a third of a storey, half a storey (the five-foot foot of [117694]), a storey, or all stone (Fornost and Tharbad). A slope that would bare more than a storey of footing is refused: the house then needs a storey below. The lab's narrow street is five feet (half a storey), Mason Road's "a narrow five feet" [117629]; eaves from both sides must stay inside its allowance.
 
 For the Pony test a second ridge over the rear wing first. The kit's main roof pitch is 50 degrees (the user, 2026-12-17: the 27.7 degrees of a 4.2 rise over an 8-unit half-span looked too modern); at that pitch a 16-unit lean-to would drop 19 units, so it cannot share the main pitch. Check headroom before adopting it. A shallower rear pitch with a high attachment or an independently ridged rear range joined by a valley can preserve clearance. Prefer the latter if the rear needs full upper-storey height. Check the entrance centre at 40 units from the west end for three regular front cells with the door centred in the eastern cell. The actual way wins.
 

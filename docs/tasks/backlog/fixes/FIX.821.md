@@ -1,7 +1,7 @@
 ---
 id: "FIX.821"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -27,6 +27,8 @@ select, then cut it.
 ## Validation
 
 A smoke for the rule, and the user's look online.
+
+Named checks: a new test: base_footprint_smoke.gd (to be written by the fix: the game's memory at the character select stays under the footprint limit and the check warns on a rise).
 
 ## Decisions and evidence
 
@@ -137,3 +139,16 @@ start nothing is to wait for.
 ## Current work 2026-12-15
 
 Round one merged in `d46b1dad68`. Measure character selection with the world ready for Play and check the 6 GB target and regression warning with the memory track.
+
+## Superseded 2026-12-17 (old bugs batch 16)
+
+The acceptance ("the game's base footprint at the character select stays under 6 GB") is replaced by the user's later
+decision, ADR 0404 (2026-12-16, amended the same day): "Skip the 4Gb, just make sure we always preload all models";
+the models cache has no size limit and every model the world can use is loaded before Play; the constructed-rooms cache
+is 4-8 GB; the minimum requirement is about 14 GB of RAM (4 + 4 + ~5.5 GB). A 6 GB ceiling at the character select
+contradicts that, so it is not measured here. What stays of this record is done or owned elsewhere:
+- Round 1 (W0 instrument `ProcessMemory`, every start-up line's memory and the over-half-the-RAM warning, S1 stamp,
+  Play gate, S2, S5) merged in d46b1dad68; the pacing fixes in fe9b359b11, c52d845beb, 18b3f099f0.
+- "Never swaps, fits the machine": PERF.2 (its Loading topic note of 2026-12-16 is under ADR 0404); the caches and the
+  Loading step: PERF.127, PERF.129; their sizes: MemoryBudget (fact `memory.room_budget`).
+No measurement run (a full-map Godot of ~11 GB was not needed to decide this).

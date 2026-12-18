@@ -7,8 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "d87dd699b719 2026-12-03"
-stage: "fixing"
-stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.799 — Cave mouth holds: 266 lines held 'mouth' with no piece, prove them by spans (T4)

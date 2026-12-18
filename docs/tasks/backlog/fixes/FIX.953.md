@@ -29,6 +29,8 @@ Fact and owner: to look up first (tools/facts.py who); a new row if none
 
 The rule test; quick_gate; pictures of the named views after the bake.
 
+Named checks: a new test: test_legend_home_not_bare_box.py (to be written by the fix: a legend home with no model is drawn with a building's look, never an untextured box).
+
 ## Decisions and evidence
 
 Pictures: <storage>/verify/new-1205c/sheets/FIX_922.png and FIX_934.png.
@@ -41,3 +43,14 @@ Implemented: nothing
 Validation: none
 Next action: find the owner of the fact and fix the cause
 Blockers / unverified: the pictures predate nb1206a (bc898b161); recheck on a retake first
+
+## Capture
+
+Capture rooms: 105224, 110118
+Look from the south at the north arch of 105224 and the building behind it.
+## State 2026-12-17 (old bugs batch 21)
+
+110118 (Chamber of Lightning) now carries the kit `elven_house` in today's rooms.json (105224 the kit `elven`), and
+a233975447 (12-06, FIX.951-953) and the edges-in-Python slice 4e (12-07: a legend home's way and the look's leaf) changed
+its drawer after the pictures. The ticket's own blocker stands: recheck on a retake first.
+Pictures wanted on today's main: 105224:orbit:0:0.4:14 and 105224:eyes:0 (north arch, the building behind it).

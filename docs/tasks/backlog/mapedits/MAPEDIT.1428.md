@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1428"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "c2737f8ebc892739c4cce1691868aa18"
 requested_at: "2026-12-11T12:16:37Z"
 landed: "24d2ebd8d58d 2026-12-12"
-asked_user: "2026-12-16 24d2ebd8d58d 315c2c3f1a401ccd the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1428 — this image on the ceiling is twisted
@@ -123,3 +121,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1428.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance 2026-12-17: broken
+
+The user's words (tools/accept.py, 2026-12-17-2232-3.json):
+
+> double ticket, but it is still tiwsted, plus the beam in the middle

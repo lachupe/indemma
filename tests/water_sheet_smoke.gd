@@ -1,40 +1,19 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The water's sheet down a river is the bake's (water track S3; bake/water/water_verdict.py decides it, water_sheet.bin ships it, the
-# client works out nothing: review 2026-10-18 point 5 and E28, 8077 On a River: "the river has some explicit 'step', which are very
-# sharp"). On the shipped bake (data/world), no map, the rules any such sheet satisfies:
-#   - FALLS: every step the bake marked `fall` parts the sheet (its two reaches are not joined), every `falls` entry has its step;
-#   - WET: every water point has a sheet height, never over its reach's level by more than RISE_MOST, and WorldSurface.water_sheet_at()
-#     on the point gives that height;
-#   - STEP: between two water points side by side of one group (no fall between them) the sheet changes by at most STEP_MOST in the
-#     gorge of 8076-8080 (a river down the Misty block);
-#   - SHORE: a dry point the file holds beside the water (the ring) stands at a sheet some water point beside it has.
-# A pack baked before the file existed has no sheet: the test says so and passes (the world is drawn flat until it is rebaked).
-#
-#   ./run.sh --headless --script tests/water_sheet_smoke.gd
-
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const STEP_MOST: float = 0.7
-## The most a sheet rises over its own reach's level (the bake's rounding): the smoke's allowance, not the bake's number.
 const RISE_MOST: float = 0.15
-## float16 holds a height of 60 to 0.03.
 const HALF: float = 0.04
-## The gorge of 8076-8080 (water.json reaches' bboxes, fine points).
 const GORGE := Rect2i(6360, 1855, 42, 26)
 
 var failed: bool = false
 
 func run() -> void:
 	var surface := WorldSurfaceScript.new()
-	if not surface.load_file() or surface.water_chunks.is_empty():
-		check(false, "the shipped bake loads with its water: %s" % surface.error)
+	if not surface.load_file() or surface.water_chunks.is_empty() or not surface.has_water_sheet():
+		check(false, "the shipped bake loads with its water and its water sheet: %s" % surface.error)
 		end_test(1)
-		return
-	if not surface.has_water_sheet():
-		print("SKIP: this pack ships no water_sheet.bin (baked before water track S2); rebake to hold the sheet")
-		check(true, "SKIP: no water_sheet.bin in this pack (rebake to hold the sheet)")
-		end_test(0)
 		return
 	var levels: PackedFloat32Array = surface.water_levels
 	var group: PackedInt32Array = WaterSheet.groups(levels.size() - 1, surface.water_steps)
@@ -78,7 +57,6 @@ func run() -> void:
 					if GORGE.has_point(Vector2i(i, row)):
 						gorge_worst = maxf(gorge_worst, step)
 						steps_over += int(step > STEP_MOST + HALF)
-				# the ring: a dry neighbour holds a sheet some water point beside it has
 				for dj: int in range(-1, 2):
 					for di: int in range(-1, 2):
 						if surface.reach_at(i + di, row + dj) > 0:

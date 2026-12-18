@@ -255,6 +255,28 @@ def views_for(ident: str, room: str, sides: list[str], camera: dict | None = Non
 
 SETUP_LINE = re.compile(r"^Capture set-up:\s*(.+)$", re.M)
 VIEWS_LINE = re.compile(r"^Capture views:\s*(.+)$", re.M)
+ONLY_LINE = re.compile(r"^Capture only:\s*yes\b", re.M | re.I)
+VIEW_FORMS = {"eyes": (1, 2, None), "orbit": (3, 3, None), "side": (1, 1, {"north", "east", "south", "west"}),
+              "outside": (1, 2, None), "way": (1, 1, {"up", "down"})}
+
+
+def record_views(ident: str, text: str) -> list[tuple[str, str]]:
+    """(picture stem, #view spec) for each `Capture views: ROOM KIND ARGS` line of a record (VIEW_FORMS: eyes BEARING
+    [PITCH], orbit BEARING PITCH SIZE, side DIR, outside DIR [DIST], way up|down), in the record's order; a line of
+    other words (`far`) is read by ticket_brief."""
+    tag = ident.replace(".", "_")
+    out = []
+    for line in VIEWS_LINE.findall(text):
+        words = line.split()
+        if len(words) < 2 or not words[0].isdigit() or words[1] not in VIEW_FORMS:
+            continue
+        room, kind, args = words[0], words[1], words[2:]
+        low, high, allowed = VIEW_FORMS[kind]
+        if not low <= len(args) <= high or (allowed and args[0] not in allowed):
+            raise ValueError(f"{ident}: 'Capture views: {line.strip()}' is not a {kind} view")
+        stem = f"{room}-{kind}-" + "-".join(args)
+        out.append((stem, f"{tag}__{stem}:{room}:{kind}:" + ":".join(args)))
+    return out
 SETUP_WORDS = [
     (re.compile(r"\b(hud|corner|banner|panel|menu|button|tooltip|clock|status bar|stats bar|vitals)\b", re.I), "#hud show"),
     (re.compile(r"\b(mobs?|innkeeper|shopkeeper|keeper|guard|npc|figures?|crowd|merchant|people)\b", re.I), "#mobs theory"),
@@ -323,8 +345,11 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
             brief["rooms"] = named[:MAX_ROOMS]
         setups = setups_of(text, brief["words"])
         brief["setup"] = [line for setup in setups for line in setup]
+        own = record_views(row["id"], text)
+        only = bool(own) and bool(ONLY_LINE.search(text))
+        brief["asked"] = [stem for stem, _ in own]
         views = []
-        for room in brief["rooms"]:
+        for room in brief["rooms"] if not only else []:
             camera = brief["camera"] if room == brief["camera_room"] else None
             options = views_for(row["id"], room, brief["sides"], camera)
             if "verification" in row and player_pose(camera) and not brief["retake"]:
@@ -335,11 +360,12 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
             kinds = ("-player", "-play-", "-overview", "-close", "-far", "-side-", "-up", "-down")
             kind = lambda v: next((k for k in kinds if k in v[0]), "")
             first = [next(v for v in views if kind(v) == k) for k in kinds if any(kind(v) == k for v in views)]
-            views = (first + [v for v in views if v not in first])[:MAX_VIEWS]
-        if "verification" in row and any(not any(stem == f"{room}-overview" for stem, _ in views)
+            views = (first + [v for v in views if v not in first])[:max(MAX_VIEWS - len(own), 0)]
+        views = own + views
+        if "verification" in row and not only and any(not any(stem == f"{room}-overview" for stem, _ in views)
                                          for room in brief["rooms"]):
             raise ValueError(f"{row['id']}: raise --max-views to include each whole room")
-        if "verification" in row and "far" in brief["sides"] and any(
+        if "verification" in row and not only and "far" in brief["sides"] and any(
                 not any(stem == f"{room}-far" for stem, _ in views) for room in brief["rooms"]):
             raise ValueError(f"{row['id']}: raise --max-views to include the requested far view")
         brief["pictures"] = []
@@ -438,7 +464,8 @@ def judge(out: Path) -> str:
                         + "\n" if len(t.get("clauses") or []) > 1 else "")
                      + (f"Visual criterion: {t['condition']}\n" if t.get("condition") else "")
                      + f"The fix's note:\n\n{t['outcome'] or '(none)'}\n\n"
-                     + (f"The last verifier asked for this view (a retake): {t['retake']}\n\n" if t.get("retake") else "")
+                     + (f"The last verifier asked for this view (a retake): {t['retake']}"
+                        + (f"; taken for it: {', '.join(t['asked'])}" if t.get("asked") else "") + "\n\n" if t.get("retake") else "")
                      + ("Its rooms did NOT change in the landing (tools/room_changes.py): fail, 'unchanged room'.\n\n"
                         if t.get("changed") is False else "")
                      + (f"The player's picture when asking (the room BEFORE the fix: what it shows must have changed as the "
