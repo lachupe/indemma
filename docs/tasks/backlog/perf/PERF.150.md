@@ -63,3 +63,7 @@ printerr marks, not committed): MapExplorer._init at 13,511 ms after the engine'
 monitor's run start 16,465, _ready end 17,486; frame 0 then 4,830 ms. So most of the boot is before the main scene
 exists: the engine's start and every script loaded with what it preloads. Next: a `--verbose` run to list what loads
 before the scene, then make the heavy preloads load lazily or in Loading.
+
+On hold 2026-12-18 (tokens out). A silent verbose off-screen start ran to completion: its log
+<storage>/perf/pcores-1218/boot2/godot.log on the edit machine (26,992 lines, --verbose, --audio-driver Dummy,
+--quit-after 400) is unread. Next: list what loads before MapExplorer._init (the 13.5 s) from that log.
