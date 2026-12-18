@@ -1,12 +1,15 @@
 ---
 id: "PERF.155"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "8e8eb864baa3 2026-12-18"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute PERF.155 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # PERF.155 — Every drawer declares its shader kinds; a shader known only from a walk fails the census
