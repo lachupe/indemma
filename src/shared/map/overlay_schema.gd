@@ -132,7 +132,7 @@ const MASONRY: Array[String] = ["natural", "worked", "hewn"]
 const MATERIAL_WALLS: Array[String] = ["dressed_stone", "rough_stone", "hewn_rock", "living_rock", "marble", "brick",
 	"timber", "wattle", "earth", "hide", "living_wood"]
 const MATERIAL_FLOORS: Array[String] = ["flagstones", "cobbles", "tiles", "marble", "planks", "earth", "rushes", "carpet",
-	"rock", "sand", "broken"]
+	"rock", "sand", "gravel", "broken"]
 const MATERIAL_TONES: Array[String] = ["pale", "dark", "grey", "red", "warm", "green"]
 const MATERIAL_CULTURES: Array[String] = ["dwarven", "numenorean", "elven", "silvan", "mannish", "dunlending", "hobbit",
 	"orcish", "trollish"]
@@ -142,7 +142,7 @@ const MATERIAL_ROOFS: Array[String] = ["timber", "stone"]
 const ENVIRONMENTS: Array[String] = ["interior", "outdoor"]
 const SKY_NAMES: Array[String] = ["open", "roofed", "underground"]
 const ROAD_STYLES: Array[String] = ["trail", "dirt", "gravel", "paved"]
-const STREET_FLOORS: Array[String] = ["earth", "sand", "cobbles", "broken", "paved"]
+const STREET_FLOORS: Array[String] = ["earth", "sand", "gravel", "cobbles", "broken", "paved"]
 const BOUNDARY_SIDES: Array[String] = ["west", "north", "east", "south"]
 const PATH_COURSES: Array[String] = ["straight"]
 const BOUNDARY_KINDS: Array[String] = ["stone", "rock", "hedge", "none"]
@@ -1024,7 +1024,6 @@ const EXACT_HAND_COMMON: Array[String] = ["prop", "pieces", "anchor", "facing", 
 const EXACT_HAND_ANCHORS: Dictionary = {"wall": ["side", "along", "off", "up"], "floor": ["at"], "ceiling": ["at", "drop"]}
 const EXACT_HAND_SIDES: Array[String] = ["north", "east", "south", "west"]
 const EXACT_HAND_TALLEST: float = 40.0
-const IMPORTED_PIECES: JSON = preload("res://data/props/imported_pieces.json")
 const IN_PLACE_ICONS: Array[String] = ["house", "hut", "tower", "chapel"]
 
 static func exact_hand_error(line: Dictionary) -> String:
@@ -1047,9 +1046,8 @@ static func exact_hand_error(line: Dictionary) -> String:
 	var pieces: Variant = line["pieces"]
 	if not pieces is Array or (pieces as Array).is_empty():
 		return "`pieces` is a non-empty list of catalogue keys"
-	var catalogue: Dictionary = (IMPORTED_PIECES.data as Dictionary).get("pieces", {}) if IMPORTED_PIECES.data is Dictionary else {}
 	for piece: Variant in pieces:
-		if not piece is String or not catalogue.has(piece):
+		if not piece is String or not ImportedPieces.has(piece):
 			return "piece %s is not in data/props/imported_pieces.json" % [piece]
 	if not finite_number(line["facing"]) or absf(float(line["facing"])) > 360.0:
 		return "`facing` is degrees, -360..360"

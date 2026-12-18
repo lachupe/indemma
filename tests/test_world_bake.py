@@ -11,6 +11,7 @@ import math
 import os
 import sys
 import unittest
+import tempfile
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
@@ -122,6 +123,48 @@ class HandRaisesAndDrops(unittest.TestCase):
         self.assertEqual(dropped[7], 10.0)
 
 
+def field_strip(prior_at):
+    rooms = {}
+
+    def at(x, y):
+        return str(100 * (y + 1) + x + 1)
+
+    for y in range(3):
+        for x in range(12):
+            exits = [(direction, [at(x + dx, y + dy)], ["EXIT"])
+                     for direction, (dx, dy) in (("east", (1, 0)), ("west", (-1, 0)), ("north", (0, 1)), ("south", (0, -1)))
+                     if 0 <= x + dx < 12 and 0 <= y + dy < 3]
+            rooms[at(x, y)] = {"name": "Field", "server": "", "terrain": "FIELD", "x": x, "y": y, "z": 0, "area": "",
+                               "exits": exits, "desc": ""}
+    return rooms, (lambda x, y: float(prior_at(x))), at
+
+
+class HandLifts(unittest.TestCase):
+    def settings(self):
+        with open(os.path.join(ROOT, "tests/fixtures/bake_recipe.json"), encoding="utf-8") as handle:
+            return json.load(handle)["heights"]
+
+    def test_a_lifted_room_ends_its_lift_over_where_it_would_end_and_its_neighbours_move_by_the_step_rule(self):
+        rooms, prior_of, at = field_strip(lambda x: 60.0 if x == 6 else 10.0)
+        settings = self.settings()
+        plain, _, _, _ = world_bake.room_heights(rooms, dict(settings), prior_of, set(rooms))
+        lift = 1.0
+        room = at(6, 1)
+        lifted_settings = dict(settings, lifts=[{"room": room, "lift": lift, "evidence": "a test"}])
+        lifted, _, _, _ = world_bake.room_heights(rooms, lifted_settings, prior_of, set(rooms))
+        self.assertAlmostEqual(lifted[room] - plain[room], lift, delta=1e-3)
+        limit = settings["step_max"]
+        for other, r in rooms.items():
+            moved = lifted[other] - plain[other]
+            if other == room or abs(moved) < 1e-6:
+                continue
+            self.assertGreater(moved, 0.0, "%s went down" % other)
+            self.assertLessEqual(moved, lift + 1e-3, "%s moved more than the lift" % other)
+            pushed = [door for door in (d for _, (d,), _ in r["exits"])
+                      if abs(lifted[door] - lifted[other] - limit) < 1e-2]
+            self.assertTrue(pushed, "%s moved %.3f with no neighbour a step's limit over it" % (other, moved))
+
+
 class Rivers(unittest.TestCase):
     """The rivers fall the way they flow (docs/current/bake-pipeline.md, "The stages"), on made-up strips of land."""
 
@@ -148,6 +191,43 @@ class Rivers(unittest.TestCase):
             self.assertLessEqual(height[down], height[up] + 1e-9, "the river rises from %s to %s" % (up, down))
         self.assertEqual(report["rivers"]["rising_in_the_solve"], 0)
         self.assertGreater(report["rivers"]["cut_down_last"]["rooms"], 0)
+
+    def test_the_flow_guarantee_covers_the_channel_only(self):
+        from bake.land import story, water_rules
+        from bake.land.room_heights import rising_flows
+        rooms, prior_of, river = river_map(lambda x: 30 - 1.5 * x)
+        bank, deck, marsh = "312", river[6], "212"
+        rooms[river[-1]]["exits"] = [(d, t, f + ["FLOW"] if d == "north" else f) for d, t, f in rooms[river[-1]]["exits"]]
+        rooms[deck].update(terrain="SHALLOW", name="Hastily Built Bridge over a River")
+        height, neighbours, report, solve = self.solve(rooms, prior_of)
+        self.assertNotIn((river[-1], bank), solve["flows"])
+        self.assertNotIn((river[-1], bank), world_bake.channel_flows(rooms, list(rooms), self.settings()))
+        self.assertEqual(report["rivers"]["flow_exits"], 12)
+        self.assertEqual(len(solve["flows"]), 11)
+        channel = [(up, down) for up, down in water_rules.channel_pairs(solve["flows"], rooms) if deck not in (up, down)]
+        self.assertEqual({i for pair in channel for i in pair} & {deck, bank}, set())
+        self.assertEqual(len(channel), 9)
+        level = dict(height, **{bank: height[river[-1]] + 5.0})
+        self.assertEqual(rising_flows(solve["flows"], rooms, level.get), [])
+        self.assertEqual(len(rising_flows(solve["flows"] + [(river[-1], bank)], rooms, level.get)), 1)
+        for up, down in channel:
+            self.assertLessEqual(height[down], height[up] + 1e-9, "the channel rises from %s to %s" % (up, down))
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "heights_hand.json")
+            with open(path, "w") as handle:
+                json.dump({"statements": []}, handle)
+            tale = story.story_begin(rooms, set(rooms), set(), path)
+        tale["settle_floors"] = {deck}
+        story.story_enforce(tale, rooms, height, neighbours, dict(solve, flows=solve["flows"] + [(river[-1], bank)]), {}, set(rooms), set())
+        rows = {(u, l) for kind, u, l, _ in tale["guarantees"] if kind == "flow"}
+        self.assertEqual(rows, set(channel))
+        rooms[marsh].update(terrain="SHALLOW", name="Marsh")
+        self.assertFalse(water_rules.water_room(rooms[marsh]))
+        self.assertEqual(water_rules.channel_pairs([(river[0], marsh)], rooms), [])
+        rooms[marsh]["natural"] = "WATER"
+        rooms[marsh]["name"] = "Glanduin Delta"
+        self.assertTrue(water_rules.water_room(rooms[marsh]))
+        self.assertEqual(water_rules.channel_pairs([(river[0], marsh)], rooms), [(river[0], marsh)])
 
     def test_a_river_across_a_ridge_does_not_climb_it(self):
         # The heightmap rises 3 a cell to a ridge at x 6 and falls beyond: the river flows up it for six rooms.
@@ -427,21 +507,36 @@ class ReliefLook(unittest.TestCase):
         self.assertIn((river[4], river[5]), solve["flows"])               # the unflagged gap is joined
 
     def test_a_stale_reading_is_refused(self):
-        import tempfile
-        data = {"area": "made-up", "inputs": {"map": {"sha1": "abc"}}, "rooms": {"mume:1": {"height": 5.0}},
-                "ring": [{"room": "mume:2", "height": 4.0}], "climbs": [{"upper": "mume:1", "lower": "mume:2"}],
+        data = {"area": "made-up", "rooms": {"mume:1": {"height": 5.0, "at": [3, 3], "name": "Hills", "terrain": "HILLS"}},
+                "ring": [{"room": "mume:2", "height": 4.0, "at": [5, 3], "name": "Field"}], "climbs": [{"upper": "mume:1", "lower": "mume:2"}],
                 "cues": [{"at": [3, 4], "height": 9.0, "kind": "high", "room": "mume:1"}]}
         ids = {"mume:1": "1", "mume:2": "2"}
-        got = world_bake.load_relief("made-up", "abc", ids, data=data)
+        rooms = {"1": {"x": 3, "y": 3, "name": "Hills", "terrain": "HILLS"}, "2": {"x": 5, "y": 3, "name": "Field", "terrain": "FIELD"}}
+        got = world_bake.load_relief("made-up", ids, rooms, data=data)
         self.assertEqual(got["heights"], {"1": 5.0})
         self.assertEqual(got["ring"], {"2": 4.0})
         self.assertEqual(got["climbs"], {frozenset(("1", "2"))})
         self.assertEqual(got["cues"][0]["at"], (3, 4))
-        for name, sha, known in (("another", "abc", ids), ("made-up", "other-map", ids), ("made-up", "abc", {"mume:1": "1"})):
+        for name, known in (("another", ids), ("made-up", {"mume:1": "1"})):
             with self.assertRaises(SystemExit):
-                world_bake.load_relief(name, sha, known, data=data)
+                world_bake.load_relief(name, known, rooms, data=data)
         with self.assertRaises(SystemExit):
-            world_bake.load_relief("made-up", "abc", ids, data={})
+            world_bake.load_relief("made-up", ids, rooms, data={})
+
+    def test_a_reading_of_a_room_this_map_stands_elsewhere_or_names_otherwise_is_refused(self):
+        from bake.land import knowledge
+        data = {"area": "made-up", "rooms": {"mume:1": {"height": 5.0, "at": [3, 3], "name": "Hills", "terrain": "HILLS"}},
+                "ring": [{"room": "mume:2", "height": 4.0, "at": [5, 3], "name": "Field"}], "climbs": [], "cues": []}
+        here = {"mume:1": {"x": 3, "y": 3, "name": "Hills", "terrain": "HILLS"}, "mume:2": {"x": 5, "y": 3, "name": "Field"}}
+        self.assertEqual(knowledge.relief_problem(data, "r", "made-up", here), "")
+        placed = dict(here, **{"mume:1": dict(here["mume:1"], x=9, mmapper=(3, 3, 0))})
+        self.assertEqual(knowledge.relief_problem(data, "r", "made-up", placed), "")
+        for key, change in (("mume:1", {"x": 4}), ("mume:1", {"y": 2}), ("mume:1", {"name": "Dales"}),
+                            ("mume:1", {"terrain": "MOUNTAINS"}), ("mume:2", {"x": 6}), ("mume:2", {"name": "Moor"})):
+            moved = dict(here, **{key: dict(here[key], **change)})
+            self.assertIn("where this map has them not", knowledge.relief_problem(data, "r", "made-up", moved), (key, change))
+        self.assertIn("where this map has them not", knowledge.relief_problem(
+            dict(data, rooms={"mume:1": dict(data["rooms"]["mume:1"], at=None)}), "r", "made-up", here))
 
     def summit_case(self, cue, hard=(), soft=None, region=None):
         # 40 x 40 cells at 2 texels: a flat land at 10; the heightmap has a ridge running north-south 3 cells east
@@ -666,16 +761,18 @@ class ReliefLand(unittest.TestCase):
 
     def test_the_reading_carries_its_frame_and_the_rooms_read_with_it(self):
         import tempfile
-        data = {"area": "made-up", "with": ["hills"], "inputs": {"map": {"sha1": "abc"}},
-                "rooms": {"mume:1": {"height": 5.0, "zone": {"floor": 4.0, "summit": 30.0}},
-                          "mume:3": {"height": 7.0, "area": "hills", "zone": {"floor": 6.0, "summit": 20.0}}},
-                "ring": [{"room": "mume:2", "height": 4.0}], "climbs": [],
+        data = {"area": "made-up", "with": ["hills"],
+                "rooms": {"mume:1": {"height": 5.0, "zone": {"floor": 4.0, "summit": 30.0}, "at": [1, 0], "name": "a", "terrain": "HILLS"},
+                          "mume:3": {"height": 7.0, "area": "hills", "zone": {"floor": 6.0, "summit": 20.0}, "at": [3, 0], "name": "c",
+                                     "terrain": "HILLS"}},
+                "ring": [{"room": "mume:2", "height": 4.0, "at": [2, 0], "name": "b"}], "climbs": [],
                 "cues": [{"at": [3, 4], "height": 9.0, "kind": "high", "room": "mume:1"}]}
         ids = {"mume:1": "1", "mume:2": "2", "mume:3": "3"}
-        got = world_bake.load_relief("made-up", "abc", ids, ["hills"], data=data)
+        rooms = {str(i): {"x": i, "y": 0, "name": "abc"[i - 1], "terrain": "HILLS"} for i in (1, 2, 3)}
+        got = world_bake.load_relief("made-up", ids, rooms, ["hills"], data=data)
         for also in ((), ["hills", "dales"]):
             with self.assertRaises(SystemExit):
-                world_bake.load_relief("made-up", "abc", ids, also, data=data)
+                world_bake.load_relief("made-up", ids, rooms, also, data=data)
         self.assertEqual(got["heights"], {"1": 5.0})                    # the area's own rooms
         self.assertEqual(got["ring"], {"2": 4.0, "3": 7.0})             # held outside its mask: the ring, and the hills' room
         self.assertEqual(got["with"], {"3": "hills"})

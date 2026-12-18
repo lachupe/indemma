@@ -115,6 +115,47 @@ class Bounds(unittest.TestCase):
         self.assertEqual(R.core_may_become(CORE, (16, 21, 17, 21), [(16, j) for j in range(17, 21)], flat), 0.0)
 
 
+class AtAFace(unittest.TestCase):
+    """A stair at a face keeps its spot (ADR 0287): its room's core reaches it on its side (core_reaching()), and the face and land bounds
+    count from there; no room's core stops short of such a stair at its face (FIX.977)."""
+
+    WEST = [at(-6.0, 0.0)]
+    CORNER = [at(-6.0, 6.0)]
+
+    def steep_west(self, points):
+        return pf.STEP_MAX + 0.1 if any(i < CORE[0] for i, _j in points) else 0.0
+
+    def reaches(self, made, stairs):
+        west = (made[0] - CI) * pf.UNIT
+        return R.core_holds(made, CI, CJ, stairs, MARGIN) and west <= min(s[0] for s in stairs) - MARGIN
+
+    def test_a_stair_away_from_a_face_keeps_the_bounds(self):
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, self.WEST, MARGIN, self.steep_west, within=CORE, faces=frozenset("w")))
+
+    def test_the_core_reaches_a_stair_past_its_face_side(self):
+        made = R.core_holding_stairs(CORE, CI, CJ, self.WEST, MARGIN, self.steep_west, within=CORE, faces=frozenset("w"),
+                                     at_face=self.WEST)
+        self.assertTrue(self.reaches(made, self.WEST))
+
+    def test_its_other_sides_keep_their_bounds(self):
+        made = R.core_holding_stairs(CORE, CI, CJ, self.WEST, MARGIN, flat, within=CORE, faces=frozenset("wens"), at_face=self.WEST)
+        self.assertEqual(made[1:], CORE[1:])
+
+    def test_a_stair_at_a_corner_is_held_where_the_rim_eases(self):
+        made = R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE, faces=frozenset("wn"), at_face=self.CORNER)
+        self.assertTrue(self.reaches(made, self.CORNER))
+        self.assertEqual((made[1], made[3]), (CORE[1], CORE[3]))
+
+    def test_it_never_reaches_onto_another_rooms_core(self):
+        under = int(CI + self.WEST[0][0] / pf.UNIT)
+        other = (under, under + 1, CORE[2], CORE[3])
+        self.assertIsNone(R.core_reaching(CORE, CI, CJ, self.WEST, MARGIN, others=[other]))
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, self.WEST, MARGIN, flat, at_face=self.WEST, others=[other]))
+
+    def test_a_stair_on_the_core_leaves_it(self):
+        self.assertEqual(R.core_reaching(CORE, CI, CJ, [at(0.0, 0.0)], MARGIN), CORE)
+
+
 class InOrder(unittest.TestCase):
     """cores_at_stairs(): every core that holds its stairs, moved or not, is a stair core, a stair no core holds is named, a core moved first is
     where it moved."""
@@ -156,6 +197,15 @@ class Boxes(unittest.TestCase):
         self.assertEqual(boxes["1"], [(5.4, 5.4, 8.0, 8.0)])
         self.assertEqual(boxes["2"], [(0.0, -0.5, 1.0, 0.5)])
         self.assertNotIn("3", boxes)
+
+    def test_only_the_stairs_at_a_face_when_asked(self):
+        with tempfile.TemporaryDirectory() as folder:
+            face = {"kind": "face", "at": [8.0, 0.0], "normal": [-1.0, 0.0], "side": 1}
+            rooms = {"1": {"down": end("down", 6.7, 0.0, support=face)}, "2": {"down": end("down", 0.0, 0.0)}}
+            with gzip.open(os.path.join(folder, "edges.json.gz"), "wt") as handle:
+                json.dump({"world": {}, "frames": {}}, handle)
+            boxes = W.front_stair_boxes(folder, rooms, at_face=True)
+        self.assertEqual(list(boxes), ["1"])
 
 
 if __name__ == "__main__":

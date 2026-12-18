@@ -1,5 +1,5 @@
 # 0287 — A default front stair stands the footing margin inside its room's block
-Status: accepted
+Status: accepted, revised in part by 0424
 Date: 2026-12-07   Decided by: the Bake reshaping coordinator (FIX.969 review, relayed by the laptop coordinator)
 Tags: bake, ways   Tickets: FIX.969
 
@@ -24,11 +24,12 @@ frame, `dims` x Grid.SIZE). "Held" and the core's bounds stay as they are.
 A default spot moves only together with what the stair leans on (the bake coordinator, 2026-12-07: "a default spot moves inward only
 together with what the stair leans on"). A support the rules place from the spot (a tree, a rope's opening it hangs from, the way's own
 model) carries no point of its own: it is decided from the spot, so it follows the moved spot. A support with a point of its own (a face
-of the land, a frame front: its `at`) does not move, so that stair keeps its spot at the face (FrontStairs.at_a_face()); the census names
-it "at a face" and FIX.977 holds its plate.
+of the land, a frame front: its `at`) does not move, so that stair keeps its spot at the face (way_records.at_a_face()); its room's core reaches it (revised in part by
+ADR 0424, FIX.977).
 
 ## Why
-The block is a bound the core cannot pass; the stair is the one thing that never moves. A stair the rules place past the block can never
+The block is a bound the core cannot pass, save for a stair at a face (revised in part by ADR 0424: the core reaches that stair); the
+stair is the one thing that never moves. A stair the rules place past the block can never
 stand on its plate, so the rules' spot moves, once, where the spot is decided.
 
 ## Consequences

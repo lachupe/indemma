@@ -8,13 +8,12 @@ the game agree on every place. No table of model names by people or state is kep
 side_houses name looks and ask here. Owner of facts.json `building.pool_pick`."""
 from __future__ import annotations
 
-import json
 import os
 
 from bake.shared.paths import ROOT
-from bake.shared import code_ran
+from bake.shared import keyed_table
 
-PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")
+PIECES = keyed_table.path_of(keyed_table.PIECES)
 
 
 def godot_hash(text):
@@ -25,12 +24,10 @@ def godot_hash(text):
     return h
 
 
-@code_ran.memo()
 def records(path=PIECES):
-    """{piece: its imported_pieces.json record} (read once)."""
+    """{piece: its imported_pieces.json record} as a keyed table (bake/shared/keyed_table.py), {} where the file is missing or no JSON."""
     try:
-        with open(path, encoding="utf-8") as handle:
-            return json.load(handle).get("pieces") or {}
+        return keyed_table.load(path)
     except (OSError, ValueError):
         return {}
 
@@ -46,7 +43,7 @@ def pieces_of(look, recs=None, root=ROOT):
     if not look:
         return []
     recs = records() if recs is None else recs
-    return sorted(p for p, r in recs.items() if look in ((r.get("entrance") or {}).get("looks") or ()) and installed(r, root))
+    return [p for p in keyed_table.holding(recs, look, "entrance", "looks") if installed(recs[p], root)]
 
 
 def pool_pick(pool, key):
@@ -59,7 +56,7 @@ def pool_pick(pool, key):
 def piece_storeys(piece, recs=None):
     """How many storeys `piece` stands (its `entrance.storeys`; 1 where none is said): DoorLook.piece_storeys()."""
     recs = records() if recs is None else recs
-    return max(1, int(((recs.get(piece) or {}).get("entrance") or {}).get("storeys", 1) or 1))
+    return max(1, int(keyed_table.value(recs, piece, "entrance", "storeys", default=1) or 1))
 
 
 def fitting(pool, storeys, recs=None):

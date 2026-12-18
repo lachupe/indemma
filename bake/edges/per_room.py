@@ -3,6 +3,7 @@ from __future__ import annotations
 import itertools
 
 from bake.shared import piece_runner
+from bake.shared.data_sums import parted
 from bake.edges import step as edges
 from bake.edges import edge_pieces
 from bake.edges import accents, checks, exits, frames, houses, kit_face, portals, records, runs, way_sides
@@ -74,6 +75,8 @@ def token_of(step, token):
     keys = step.catalogue.keys
     if token in keys:
         return keys[token]
+    if parted(token):
+        return token
     kind, _, rest = token.partition(":")
     if kind in ROOM_TOKENS:
         return "%s:%s" % (kind, keys.get(rest, UNKNOWN_ROOM + rest))

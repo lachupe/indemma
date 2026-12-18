@@ -101,10 +101,9 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3) -> void:
 
 static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
 	var format: int = 0
-	if arrays[Mesh.ARRAY_CUSTOM0] != null:
-		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
-	if arrays[Mesh.ARRAY_CUSTOM1] != null:
-		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
+	for part: int in CUSTOM_PARTS:
+		if arrays[Mesh.ARRAY_CUSTOM0 + part] != null:
+			format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << (Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT + part * Mesh.ARRAY_FORMAT_CUSTOM_BITS)
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
 
 static func batches_of(store: TileStore, row: Array) -> Array:
@@ -256,7 +255,9 @@ const CAVE_STONES: Dictionary[String, String] = {
 	"stone_maps": "res://assets/mountain/cave_stones_albedo_height.png",
 	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
 }
-const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt"]
+const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt",
+	"limestone", "chalk", "sandstone", "slate", "obsidian"]
+const CUSTOM_PARTS: int = 3
 
 static func stone_arrays(layers: Array) -> Dictionary:
 	if layers.size() > CAVE_STONE_LAYERS.size():

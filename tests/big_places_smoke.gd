@@ -143,15 +143,18 @@ func moria() -> void:
 	check(all_in(id, rooms).is_empty(), "the old pieces' rooms and the rooms that look out are rooms of its one frame: %s" % [all_in(id, rooms)])
 	check(layout.frame_of(room("mume:1829749")) == MapLayout.WORLD and layout.cell_of(room("mume:1829749")) == Vector3i(377, -158, 0)
 		and layout.frame_of(room("mume:9991446")) == space_holding(layout, "mume:9991446") and layout.frame_of(room("mume:12779453")) == id,
-		"the peak of Zirakzigil stands in the world on the summit, Durin's Tower its own place beside it, Beneath the Tower in Moria: %s %s, '%s', '%s'" % [
+		"the peak of Zirakzigil stands in the world on the summit, Durin's Tower where its place holds it, Beneath the Tower in Moria: %s %s, '%s', '%s'" % [
 			layout.frame_of(room("mume:1829749")), layout.cell_of(room("mume:1829749")), layout.frame_of(room("mume:9991446")), layout.frame_of(room("mume:12779453"))])
-	var way_down: Dictionary = layout.way_door(room("mume:9991446"), "down")
-	var way_up: Dictionary = layout.way_door(room("mume:12779453"), "up")
-	var paired: bool = (way_down.get("space", &"") == id and str(way_down.get("member", "")) == room("mume:12779453")
-		and way_up.get("space", &"") == space_holding(layout, "mume:9991446") and str(way_up.get("member", "")) == room("mume:9991446")
-		and room("mume:12779453") in ExitRule.of_room(layout.rooms, room("mume:9991446"), "down") and room("mume:9991446") in ExitRule.of_room(layout.rooms, room("mume:12779453"), "up"))
-	if not paired:
-		print("KNOWN FIX.650: the tower's way down is the way into Moria and Moria's way up the way out to the tower, both ways: %s, %s" % [way_down, way_up])
+	var tower: String = room("mume:9991446")
+	var beneath: String = room("mume:12779453")
+	var way_down: Dictionary = layout.way_door(tower, "down")
+	var way_up: Dictionary = layout.way_door(beneath, "up")
+	var tower_frame: StringName = layout.frame_of(tower)
+	var up_door: Dictionary = {} if tower_frame == MapLayout.WORLD else {"space": tower_frame, "member": tower}
+	check(way_down.get("space", &"") == id and str(way_down.get("member", "")) == beneath
+		and StringName(way_up.get("space", &"")) == StringName(up_door.get("space", &"")) and str(way_up.get("member", "")) == str(up_door.get("member", ""))
+		and beneath in ExitRule.of_room(layout.rooms, tower, "down") and tower in ExitRule.of_room(layout.rooms, beneath, "up"),
+		"the tower's way down is the way into Moria at Beneath the Tower and Moria's way up the way out to the tower, both ways (a way into the world is no place's door): %s, %s" % [way_down, way_up])
 	var levels: Dictionary[int, int] = {}
 	for member: Variant in members:
 		var level: int = layout.cell_of(str(member)).z

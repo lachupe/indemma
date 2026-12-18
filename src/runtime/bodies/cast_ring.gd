@@ -198,15 +198,14 @@ func follow() -> void:
 	var per_pixel: float
 	var diameter: float = RING_PIXELS
 	if view.first_person:
-		# Out of the caster's own eyes: round the crosshair, turning with the view.
-		per_pixel = pixel_size(camera, EYE_AHEAD)
-		diameter = EYE_RING_PIXELS
 		at = camera.global_position - camera.global_transform.basis.z * EYE_AHEAD
+		per_pixel = LabelKinds.world_per_pixel(camera, at)
+		diameter = EYE_RING_PIXELS
 	else:
 		var plate: Nameplate = view.plate
 		var anchor: Vector3 = plate.global_position if plate.is_inside_tree() else view.global_position
 		var distance: float = camera.global_position.distance_to(anchor)
-		per_pixel = pixel_size(camera, distance)
+		per_pixel = LabelKinds.world_per_pixel(camera, anchor)
 		fade = 1.0 - clampf((distance - Nameplate.FADE_NEAR) / (Nameplate.FADE_FAR - Nameplate.FADE_NEAR), 0.0, 1.0)
 		var name_pixels: float = name_width(plate) / maxf(per_pixel, 0.00001)
 		if name_pixels > 0.0 and plate.is_visible_in_tree():
@@ -223,15 +222,6 @@ func follow() -> void:
 	global_basis = camera.global_transform.basis.orthonormalized().scaled(Vector3.ONE * maxf(across, 0.0001))
 	visible = fade > 0.02
 	_material.set_shader_parameter("fade", fade * _ending_alpha())
-
-## Room units per screen pixel at `distance` from `camera`, in either projection.
-static func pixel_size(camera: Camera3D, distance: float) -> float:
-	var height: float = float(camera.get_viewport().get_visible_rect().size.y)
-	if height < 1.0:
-		return 0.01
-	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
-		return camera.size / height
-	return 2.0 * tan(deg_to_rad(camera.fov) / 2.0) * distance / height
 
 ## The width of the name on a plate, in room units as the plate is scaled now; 0 with no name.
 static func name_width(plate: Nameplate) -> float:

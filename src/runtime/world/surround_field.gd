@@ -33,7 +33,8 @@ var has_tilt: bool = false
 var skies := PackedInt32Array()
 ## 1 for a hole cut out of the surround, 0 for the way out.
 var cuts := PackedInt32Array()
-## Who owns the rock in a frame the cave shell draws (FEAT.212): the bake's plane (FrameLandFile.shell_plane(), FIX.652 option C), 1 where
+## Who owns the rock in a frame the cave shell draws (FEAT.212): the bake's plane of the storey drawn (FrameLandFile.shell_plane(), FIX.652
+## option C, by that storey's rooms alone: FIX.974), 1 where
 ## the shell's rock stands, so the surround draws nothing there, nor past the plane. Window units as the cap's: the first point's corner,
 ## a point's width, the points across and down. Whether the frame is the shell's, and whether the last sample stood on the shell's rock.
 var has_shell_plane: bool = false
@@ -193,7 +194,7 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 	var shell: Dictionary = look.get("shell_plane", {})
 	if not shell.is_empty():
 		var file: FrameLandFile = shell["file"]
-		var plane: Dictionary = file.shell_plane(StringName(str(shell["frame"])))
+		var plane: Dictionary = file.shell_plane(StringName(str(shell["frame"])), int(shell["storey"]))
 		if not plane.is_empty():
 			var origin: Vector3i = shell["origin"]
 			shell_points = plane["plane"]

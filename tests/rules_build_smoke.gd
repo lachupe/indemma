@@ -59,8 +59,8 @@ func run() -> void:
 
 ## FIX.652 option C: in a frame the cave shell draws, the bake decides once per point who owns the rock (bake/side_pieces/frame_land.py SHELL,
 ## FrameLandFile.shell_plane()), and the surround draws no face on the shell's rock (the brown shards east of the Last Bridge Fortress:
-## loose triangles straddling the old runtime partition over the void). Census over every shell frame that keeps rooms of its own (a land, or a
-## plane with points not the shell's), every storey: surround vertices on SHELL points = 0, no skirt; and the bake's plane reaches past the
+## loose triangles straddling the old runtime partition over the void). Census over every storey of a shell frame whose plane (one a storey,
+## FIX.974) has points not the shell's: surround vertices on SHELL points = 0, no skirt; and the bake's plane reaches past the
 ## surround's body (header shell_reach).
 func check_shell_surrounds(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
 	var file: FrameLandFile = FrameLandFile.of(catalogue)
@@ -68,17 +68,23 @@ func check_shell_surrounds(catalogue: MapCatalogue, overlay: MapOverlay, layout:
 	check(reach >= InstanceSurround.MARGIN + InstanceSurround.TILE, "frame_land.bin's shell plane reaches past the surround's body (shell_reach %.0f units, MARGIN + TILE %.0f)" % [reach, InstanceSurround.MARGIN + InstanceSurround.TILE])
 	var window: MapWindow = app.window
 	var frames: Array[StringName] = []
+	var kept: Dictionary = {}
 	for name: Variant in (file.header.get("frames", {}) as Dictionary).keys() + (file.header.get("shells", {}) as Dictionary).keys():
-		var plane: Dictionary = file.shell_plane(StringName(str(name)))
-		if not plane.is_empty() and (plane["plane"] as PackedByteArray).has(0) and not frames.has(StringName(str(name))):
-			frames.append(StringName(str(name)))
+		var space := StringName(str(name))
+		if frames.has(space):
+			continue
+		for id: String in SpaceRead.members_of(layout, space):
+			var plane: Dictionary = file.shell_plane(space, layout.storey_of(id))
+			if not plane.is_empty() and (plane["plane"] as PackedByteArray).has(0):
+				if not kept.has(space):
+					kept[space] = {}
+				(kept[space] as Dictionary)[layout.storey_of(id)] = true
+		if kept.has(space):
+			frames.append(space)
 	var on_shell: Array[String] = []
 	var storeys_made: int = 0
 	for space: StringName in frames:
-		var storeys: Dictionary = {}
-		for id: String in SpaceRead.members_of(layout, space):
-			storeys[layout.storey_of(id)] = true
-		for storey: int in storeys:
+		for storey: int in kept[space]:
 			var state: Dictionary = InstanceSurround.gather_begin(catalogue, overlay, window, space, storey, "shell census")
 			InstanceSurround.gather_some(state, -1)
 			var known: Dictionary = InstanceSurround.gather_end(state)

@@ -360,7 +360,7 @@ static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> voi
 		if on and piece.name == BridgeAbutment.NODE_NAME:
 			continue
 		var own := (piece.material_override if piece.material_override != null else piece.get_active_material(0)) as ShaderMaterial
-		if on and own != null and own.shader != Palette.SHADER:
+		if on and own != null and not Palette.fades(own):
 			continue
 		if not on:
 			var kept: Array = piece.get_meta("solid_materials")
@@ -383,7 +383,7 @@ static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> voi
 			continue
 		for index: int in range(piece.get_surface_override_material_count()):
 			var active: Material = piece.get_active_material(index)
-			if active is StandardMaterial3D or (active is ShaderMaterial and (active as ShaderMaterial).shader == Palette.SHADER):
+			if active is StandardMaterial3D or Palette.fades(active as ShaderMaterial):
 				piece.set_surface_override_material(index, see_through(active, opacity))
 
 ## A see-through copy of a material at `opacity`, as Chamber.translucent_copy() makes one at a faded wall's:
@@ -392,7 +392,7 @@ static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> voi
 static func see_through(material: Material, opacity: float) -> Material:
 	var shaded := material as ShaderMaterial
 	if shaded != null:
-		return Palette.faded(shaded, opacity) if shaded.shader == Palette.SHADER else material
+		return Palette.faded(shaded, opacity) if Palette.fades(shaded) else material
 	# The library's twin, kept: see Chamber.translucent_copy().
 	return MaterialLibrary.see_through(material, opacity)
 

@@ -1,0 +1,48 @@
+---
+id: "FIX.1251"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+---
+
+# FIX.1251 — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)
+## Goal and scope
+
+Request: the user, 2026-12-17 evening, in play on the user's install: 60833 Junction in the Chasm Trail: "Why is the cave structure here so different? Like 5 different materials?" (request 4598f21b3d050e13d40302ef7f9716a5, picture <keep>/finds/request-pictures/4598f21b3d050e13d40302ef7f9716a5.webp: the cave junction as a patchwork of differently textured shell pieces (rock, snow-white, blue, water), with DEATH and FALL marks).
+Outcome: A cave's shell is one material family through its rooms, the changes only where the words change it, and a change blends. Root class: find who chooses each shell piece's material (per room, per side, from neighbouring land or water) and make it one resolver.
+Depends on: FIX.793 (one course per closed stretch, one material resolver); FIX.974 (the shell's storey-blind plane); FIX.747 (the shell lays no floor its words state).
+Constraints: ADR 0083; ADR 0212.
+
+Fact and owner: to look up (`tools/facts.py who shell`) when work starts.
+
+## Acceptance
+
+- 60833: the junction's shell reads as one cave.
+- A rule test: neighbouring shell rooms whose words name the same rock use one material.
+
+## Validation
+
+The rule test; picture of 60833 after the bake.
+
+## Decisions and evidence
+
+- Filed 2026-12-17 by the intake of the user's evening requests (<storage>/ticket-analysis-1216/intake-1217b.md). Duplicate check: task_index titles of the 247 open fixes and a body search of the rooms; the related tickets are under Depends on.
+
+## Covers
+
+| Request | Room | Words (verbatim) | Picture | What the picture shows |
+|---|---|---|---|---|
+| 4598f21b3d050e13d40302ef7f9716a5 (2026-12-17 22:16, the user's install) | 60833 Junction in the Chasm Trail | "Why is the cave structure here so different? Like 5 different materials?" | <keep>/finds/request-pictures/4598f21b3d050e13d40302ef7f9716a5.webp | the cave junction as a patchwork of differently textured shell pieces (rock, snow-white, blue, water), with DEATH and FALL marks |
+
+## Handoff / resume
+
+Updated: 2026-12-17 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: find the writer of the fact named above and confirm the cause on today's bake.
+Blockers / unverified: the pictures only; nothing measured yet.

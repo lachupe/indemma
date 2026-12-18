@@ -7,7 +7,8 @@ game reads (src/shared/map/baked_rooms.gd).
 Inputs: the map seed, the shipped hand and reading layers (MapOverlay's stack: `entry` pieces are their change queue), the people
 (`people` pieces, bake/people/transform_people.py) and the layout (`layout_room` pieces, bake/layout_rooms/transform_layout_rooms.py). Per edit: a room is
 computed again when anything it read changed (its `room_fact_reads` piece lists every room and map cell its rules looked at), when a room
-it leads to or from changed, or when a layer section that is no room's (terrain, regions, areas) changed; the rest keep their pieces.
+it leads to or from changed, or when a layer section that is no room's (terrain, regions, areas) changed, or when a part of a keyed table it
+read moved (the pieces list the parts too; transform.moved_parts()); the rest keep their pieces.
 The rooms woken run in chunks on the bake's fork pool (bake/shared/piece_runner.py), the parent alone puts.
 """
 from __future__ import annotations
@@ -19,7 +20,8 @@ import sys
 from bake.shared import game_file, game_rows, godot_variant
 from bake.room_rules.room_facts.layout import WORLD
 from bake.inputs import input_view, layout_members
-from bake.inputs.transform import Step, PER_CALL
+from bake.inputs.transform import Step, PER_CALL, PART
+from bake.shared.data_sums import parted
 from bake.shared.gzip_io import gzip_writer
 from bake.props import pieces
 
@@ -58,6 +60,9 @@ def wakes(changed, tx, got):
             key = key.rsplit(":", 2)[0]
         if kind == "cell":
             tokens.add("cell:" + key)
+            continue
+        if kind == PART:
+            tokens.add(key)
             continue
         if kind == "entry":
             entry_rooms, _space = input_view.entry_targets(tx, key, catalogue)
@@ -112,7 +117,7 @@ def one(world, rid):
     finally:
         found = reads.end()
     keys = world.catalogue.keys
-    return record, sorted(keys.get(t, t) for t in found if t in keys or t.startswith("cell:"))
+    return record, sorted(keys.get(t, t) for t in found if t in keys or t.startswith("cell:") or parted(t))
 
 
 def compute(calls, tx, got):
@@ -197,7 +202,7 @@ def export(tx, got, say=print):
 
 
 STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
-            wakes=wakes, reads_piece=reads_piece, INDEXES=INDEXES, field_outputs=(OUTPUT,))
+            wakes=wakes, reads_piece=reads_piece, INDEXES=INDEXES, field_outputs=(OUTPUT,), PARTS=(READS,))
 
 
 def main(argv=None):

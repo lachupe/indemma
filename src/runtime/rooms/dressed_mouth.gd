@@ -88,7 +88,7 @@ static func dress(icon: PortalIcon, record: Dictionary, piece_name: String = "")
 			continue
 		var bounds: AABB = mesh.get_aabb()
 		var wide: float = box.size.x * float(entry[4]) / maxf(bounds.size.x, 0.01)
-		var made: bool = NatureKit.imported_pieces().has(name)
+		var made: bool = ImportedPieces.has(name)
 		var scale := Vector3(wide, clampf(box.size.y * float(entry[3]) / maxf(bounds.size.y, 0.01), wide * 0.6, wide * TALLEST), wide)
 		# A Meshy model as made (its front, +Z, to the room), the flanks leaning in on the mouth.
 		var turn: float = (PI - FLANK * signf(float(entry[1]))) if made else i * 1.9

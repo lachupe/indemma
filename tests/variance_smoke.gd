@@ -284,7 +284,7 @@ func check_hedge() -> void:
 	draw.free()
 
 func check_dense_hedges(tiles: Dictionary, key: String) -> void:
-	var dense: String = "thicket" + SideDraw.VARIANT + str(SideDraw.CLOSED_MODEL["thicket"]) + SideDraw.CLOSING
+	var dense: String = "thicket" + SideDraw.VARIANT + str(int(SideDraw.family("thicket").get("closed", 0))) + SideDraw.CLOSING
 	for tile: Vector4i in tiles:
 		for layer: String in tiles[tile]:
 			if SideDraw.base_of(layer) == "thicket":
