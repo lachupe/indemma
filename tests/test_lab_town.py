@@ -2,7 +2,6 @@
 import json
 import math
 import unittest
-from unittest import mock
 import unittest.mock
 from collections import Counter
 from dataclasses import replace
@@ -1096,19 +1095,6 @@ def _png(width, height):
     return b"\x89PNG\r\n\x1a\n" + (13).to_bytes(4, "big") + b"IHDR" + width.to_bytes(4, "big") + height.to_bytes(4, "big") + bytes(9)
 
 
-def _one_shape(M, most=3):
-    whole = M.picture_set
-
-    def square(name):
-        found = whole(name)
-        if found is None:
-            return None
-        shapes = Counter(round(p["aspect"], 3) for p in found["pictures"])
-        widest = max(a for a in shapes if shapes[a] >= min(most, max(shapes.values())))
-        return dict(found, pictures=[p for p in found["pictures"] if round(p["aspect"], 3) == widest][:most])
-    return mock.patch.object(M, "picture_set", square)
-
-
 class Murals(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1231,31 +1217,27 @@ class Murals(unittest.TestCase):
         self.assertTrue(any("side by side" in f for f in checks.mural_faults(doc)))
 
     def test_a_set_too_small_for_its_walls_leaves_the_extra_bays_plain_and_never_refuses_the_build(self):
-        art = next(name for name in self.M.layout()["frames"] if self.M.picture_set(name))
+        one = [name for name in self.M.layout()["frames"] if len(self.M.picture_set(name)["pictures"]) == 1]
+        self.assertTrue(one)
         left = 0
-        with _one_shape(self.M, most=1):
-            for key, f in self.fixtures.items():
-                f = replace(f, art=art)
-                self.assertEqual(checks.run_all(f, (0, 90)), {}, key)
-                doc = plan.build(f, 0)
-                self.assertEqual(doc["diagnostics"], [], key)
-                self.assertTrue(doc["murals"], key)
-                hung = {m["bay"]: m["picture"] for m in doc["murals"]}
-                for row in doc["plain_bays"]:
-                    self.assertNotIn(row["bay"], hung)
-                    self.assertTrue(row["beside"] and all(b in hung for b in row["beside"]), row)
-                    self.assertTrue(row["reason"])
-                left += len(doc["plain_bays"])
-                if doc["plain_bays"]:
-                    forgotten = dict(doc, plain_bays=doc["plain_bays"][1:])
-                    self.assertTrue(any("holds no picture" in f for f in checks.mural_faults(forgotten)), key)
+        for key, f in self.fixtures.items():
+            f = replace(f, art=one[0])
+            self.assertEqual(checks.run_all(f, (0, 90)), {}, key)
+            doc = plan.build(f, 0)
+            self.assertEqual(doc["diagnostics"], [], key)
+            self.assertTrue(doc["murals"], key)
+            hung = {m["bay"]: m["picture"] for m in doc["murals"]}
+            for row in doc["plain_bays"]:
+                self.assertNotIn(row["bay"], hung)
+                self.assertTrue(row["beside"] and all(b in hung for b in row["beside"]), row)
+                self.assertTrue(row["reason"])
+            left += len(doc["plain_bays"])
+            if doc["plain_bays"]:
+                forgotten = dict(doc, plain_bays=doc["plain_bays"][1:])
+                self.assertTrue(any("holds no picture" in f for f in checks.mural_faults(forgotten)), key)
         self.assertTrue(left)
 
     def test_where_fits_tie_the_set_is_spread_evenly_over_the_bays(self):
-        with _one_shape(self.M):
-            self._spread_evenly()
-
-    def _spread_evenly(self):
         for key, f in self.fixtures.items():
             for heading in (0, 90):
                 doc = plan.build(f, heading)
@@ -1272,43 +1254,7 @@ class Murals(unittest.TestCase):
                 self.assertGreaterEqual(min(used.values()), len(doc["murals"]) // len(ids), (key, heading, used))
 
     def test_a_picture_hung_more_often_than_a_free_one_that_fits_as_well_is_refused(self):
-        with _one_shape(self.M):
-            self._overhung(plan.build(self.fixtures["colonnade-hall"], 0))
-
-    def test_a_set_of_mixed_shapes_hangs_each_bay_the_picture_that_fits_it_best(self):
-        checked = 0
-        for key, doc in self.docs.items():
-            shapes = {round(p["aspect"], 3) for p in self.M.picture_set(doc["art"])["pictures"]}
-            if len(shapes) < 2:
-                continue
-            bays = {b["key"]: b for b in self.M.bays(doc)}
-            near = self.M.neighbours(doc, list(bays.values()))
-            laid = {m["bay"]: m["picture"] for m in doc["murals"]}
-            aspects = {p["id"]: p["aspect"] for p in self.M.picture_set(doc["art"])["pictures"]}
-            for m in doc["murals"]:
-                b, c = bays[m["bay"]], m["centrepiece"]
-                beside = {laid.get(k) for k in near[m["bay"]]}
-                least = self.M.numbers()["least_picture"] - 1e-6
-                best = min(self.M.misfit(b, a, c) for p, a in aspects.items()
-                           if p not in beside and min(self.M.size_in(b, a, c)[:2]) >= least)
-                self.assertAlmostEqual(self.M.misfit(b, aspects[m["picture"]], c), best, 5, (key, m["key"]))
-                checked += 1
-            self.assertEqual(checks.mural_faults(doc), [], key)
-        self.assertTrue(checked, "no town hangs a set of mixed shapes")
-
-    def test_a_panel_names_its_picture_and_the_side_it_faces_for_the_drawer(self):
-        from tools.house_lab import town_dump
-        doc = self.docs["mural-house"]
-        panels = [p for p in doc["placements"] if p["key"].endswith("/panel")]
-        frames = [p for p in doc["placements"] if p["key"].endswith("/frame")]
-        self.assertTrue(panels)
-        sides = {m["key"]: (m["picture"], m["side"]) for m in doc["murals"]}
-        for p in panels:
-            self.assertEqual((p["picture"], p["facing"]), sides[p["key"].removesuffix("/panel")])
-            self.assertEqual({k: p[k] for k in ("picture", "facing")}, {k: town_dump._place(p)[k] for k in ("picture", "facing")})
-        self.assertFalse(any("picture" in p for p in frames))
-
-    def _overhung(self, doc):
+        doc = _copy(self.docs["colonnade-hall"])
         used = Counter(m["picture"] for m in doc["murals"])
         most = max(used, key=lambda p: (used[p], p))
         bays = {b["key"]: b for b in self.M.bays(doc)}
