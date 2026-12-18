@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused GDScript transcript/examine suppression smoke test"
 deep_check: "quick_gate.sh"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 2 parallel stabilization batch (2026-12-19)"
+stage: "gate"
+branch: "indemma-libs:fix/1265-quiet-entity-neutral-1219@e4563f99dc5728485a20fe637f30de880dc54e31"
+stage_note: "indemma-libs ctest 32/32 PASS; follow-up mume3d test after libs merge"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-18T23:56:22Z"}
 ---
 
 # FIX.1265 — Transcript shows examine output when clicking on a player
