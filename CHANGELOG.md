@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-18 — House lab town houses draw their own roof ends and some are mono-pitched; gable steps get a soffit.
+
+## 2026-12-18 — House lab roofs can be hipped or half-hipped at free ends.
+
+## 2026-12-18 — Bree house gables now step out over the top storey on joists and brackets.
+
+## 2026-12-18 — House lab: Bree houses turn their gables to the street and their upper storeys step out over it.
+
 ## 2026-12-18 — The mouse pointer no longer costs time every frame looking up the room under it while nothing is hovered.
 
 ## 2026-12-18 — Ticket records can ask for exact eye, orbit, side, outside and way views in their screenshot checks.
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — Faster test selection and fewer duplicate and map-dependent checks, with a test inventory and clearer gate instructions.
 
 ## 2026-12-15 — Tells and critical alerts take priority over busy combat sounds. Muted effects and cancelled casts release their voices.
-
-## 2026-12-15 — Incoming spells sound from the visible caster and land with a centred impact on the player.
-
-## 2026-12-15 — New characters start with simple aliases and movable class buttons. Rebind command line shortcuts, mouse drags and zoom in Settings, and import your own shortcuts and buttons.
-
-## 2026-12-15 — Status prioritizes sessions, topics, decisions and blockers, with persistent board service and bounded coordinator dispatch.
-
-## 2026-12-15 — The network and console go first. Scenery loading slows during combat and recovers after activity clears.
