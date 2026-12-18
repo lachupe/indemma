@@ -121,8 +121,12 @@ class LabTown(unittest.TestCase):
                 continue
             sides = {s for o in self.town.houses if o is not h for s in town.touching(h, o)}
             self.assertEqual(set(h.plain.abut), sides, h.key)
+            x, z = h.at
+            world = sorted((s, float(lo + (z if s in ("east", "west") else x)), float(hi + (z if s in ("east", "west") else x)))
+                           for s, lo, hi in h.plain.touch)
+            self.assertEqual(world, sorted(town.stretches(h, self.town.houses)), h.key)
             if h.fixture is not None:
-                self.assertEqual(h.fixture.abut, h.plain.abut, h.key)
+                self.assertEqual(h.fixture.touch, h.plain.touch, h.key)
 
     def test_a_gap_in_a_wall_to_wall_row_is_refused(self):
         h2 = self.by_key["h2"]
@@ -136,7 +140,7 @@ class LabTown(unittest.TestCase):
 
     def test_an_eave_over_the_neighbours_plot_is_refused(self):
         h2 = self.by_key["h2"]
-        plain = replace(h2.plain, abut=())
+        plain = replace(h2.plain, touch=())
         free = replace(h2, plain=plain, fixture=vary.vary(plain, h2.variation))
         faults = self._neighbours(free)
         self.assertTrue(any("over the plot of h1" in r for r in faults), faults)
@@ -150,7 +154,8 @@ class LabTown(unittest.TestCase):
         sides = tuple(s for s in ("east", "north", "south", "west")
                       if not any(o.kind != "window" and o.side == s and town.on_side(h.plain, o) for o in h.plain.openings))
         openings = tuple(o for o in h.plain.openings if o.side not in sides or not town.on_side(h.plain, o))
-        plain = replace(h.plain, abut=sides, openings=openings)
+        w, d = h.plain.size
+        plain = replace(h.plain, touch=tuple((s, P.q(0), d if s in ("east", "west") else w) for s in sides), openings=openings)
         closed = replace(h, plain=plain, fixture=vary.vary(plain, h.variation))
         x0, z0, x1, z1 = closed.extent()
         full = {"east": (z0, z1), "west": (z0, z1), "north": (x0, x1), "south": (x0, x1)}
@@ -1959,7 +1964,15 @@ class NarrowPlots(unittest.TestCase):
         return self.by_key[self.split.real]
 
     def street(self):
-        return next(s for s in self.town.streets if s.key == self.split.street)
+        return next(s for s in self.town.streets if s.key == self.real().street)
+
+    def split_at(self, span, seed):
+        cache = type(self).__dict__.get("_splits")
+        if cache is None:
+            cache = type(self)._splits = {}
+        if (span, seed) not in cache:
+            cache[(span, seed)] = town.split_frontage("t", self.street(), "north", span, P.NARROW_FAMILY, seed)
+        return cache[(span, seed)]
 
     def with_fixture(self, h, **changes):
         return {h.key: replace(h, fixture=replace(h.fixture, **changes))}
@@ -2052,7 +2065,7 @@ class NarrowPlots(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     town.plot_widths("t", span, kinds, family)
             for seed in range(4):
-                houses, split = town.split_frontage("t", self.street(), "north", span, family, seed)
+                houses, split = self.split_at(span, seed)
                 widths = [h.footprint[0] for h in houses]
                 self.assertEqual(sum(widths), span, (span, seed))
                 self.assertEqual(len(widths), count, (span, seed))
@@ -2061,7 +2074,7 @@ class NarrowPlots(unittest.TestCase):
                     kind = "real" if h.key == split.real else "fake"
                     self.assertTrue(max(low, town.least_width(kind, family)) <= w <= high, (span, seed, widths))
 
-    def test_every_frontage_shows_stacked_narrow_fronts_and_no_twins(self):
+    def test_every_frontage_over_seeds_passes_every_check_and_shows_no_twins(self):
         family = P.NARROW_FAMILY
         parts, off_centre = set(), 0
         for units in range(48, 129):
@@ -2069,9 +2082,15 @@ class NarrowPlots(unittest.TestCase):
             if not town.plot_layouts(span, family):
                 continue
             for seed in range(3):
-                houses, split = town.split_frontage("t", self.street(), "north", span, family, seed)
+                houses, split = self.split_at(span, seed)
+                laid, x = [], P.q(0)
                 for h in houses:
-                    self.assertEqual(town._front_faults(split, h), [], (span, seed))
+                    laid.append(replace(h, at=(x, -h.footprint[1])))
+                    x += h.footprint[0]
+                laid = town._abut(laid)
+                self.assertEqual(town.split_faults(replace(self.town, houses=tuple(laid), splits=(split,))), [], (span, seed))
+                for h in laid:
+                    self.assertEqual(checks.run_all(h.fixture, (0,)), {}, (span, seed, h.key))
                     for o in h.fixture.openings:
                         if o.side == "north":
                             parts.add((o.kind, o.span))
@@ -2218,6 +2237,35 @@ class TimberFronts(unittest.TestCase):
                             self.assertFalse(min(p[1][along], q[1][along]) - max(p[0][along], q[0][along]) > 1e-6
                                              and min(p[1][1], q[1][1]) - max(p[0][1], q[0][1]) > 1e-6, (a.key, b.key))
         self.assertTrue(pairs)
+
+    def test_a_corner_beyond_a_partial_touch_keeps_its_post(self):
+        partial = 0
+        for h in self.town.houses:
+            if h.fixture is None or P.MEASURES[h.plain.family].trim is None:
+                continue
+            w, d = h.plain.size
+            short = [(s, lo, hi) for s, lo, hi in h.plain.touch if (lo, hi) != (0, d if s in ("east", "west") else w)]
+            if not short:
+                continue
+            doc = town.built(h)
+            for v in doc["vertices"]:
+                if not (v["outer"] and v["part"] is not None and v["box"] is not None):
+                    continue
+                x, z = v["local"]
+                yielding = any((s == "west" and x == 0 and lo <= z <= hi) or (s == "north" and z == 0 and lo <= x <= hi)
+                               for s, lo, hi in h.plain.touch)
+                partial += any(lo > 0 or hi < (d if s in ("east", "west") else w) for s, lo, hi in short)
+                self.assertEqual(v["face"] is None, yielding, (h.key, v["key"]))
+        self.assertTrue(partial)
+
+    def test_an_exposed_corner_without_its_post_is_refused(self):
+        h3 = next(h for h in self.town.houses if h.key == "h3")
+        doc = town.built(h3)
+        corner = next(v for v in doc["vertices"] if v["outer"] and v["part"] is not None and v["local"] == [0.0, 0.0])
+        self.assertIsNotNone(corner["face"])
+        vertices = [dict(v, face=None) if v is corner else v for v in doc["vertices"]]
+        found = checks.frame_gaps(dict(doc, vertices=vertices), P.MEASURES[h3.plain.family])
+        self.assertTrue(any(corner["key"] in f and "no touching stretch" in f for f in found), found)
 
     def test_a_yielding_corner_that_shows_a_post_is_refused(self):
         doc = next(d for d in (town.built(h) for h in self.town.houses) if d and any(

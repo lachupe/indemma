@@ -92,8 +92,12 @@ class Fixture:
     colonnades: tuple[Colonnade, ...] = ()
     art: str = ""
     stairs: tuple[Stair, ...] = ()
-    abut: tuple[str, ...] = ()
+    touch: tuple[tuple[str, Fraction, Fraction], ...] = ()
     moved: tuple[tuple[str, str, str, str, str], ...] = ()
+
+    @property
+    def abut(self) -> tuple[str, ...]:
+        return tuple(sorted({side for side, _, _ in self.touch}))
 
 
 def stranded_wrong(fixture: Fixture) -> list[Diagnostic]:
@@ -652,11 +656,12 @@ def _open(b: Builder, line: Line, result: Fit, seam: bool, stair: Stair | None =
 
 
 def yields(fixture: Fixture, v: Vertex) -> bool:
-    if "" not in v.rooms or not fixture.abut or not fixture.rooms:
+    if "" not in v.rooms or not fixture.touch or not fixture.rooms:
         return False
     x0 = min(r.x0 for r in fixture.rooms)
     z0 = min(r.z0 for r in fixture.rooms)
-    return ("west" in fixture.abut and v.at[0] == x0) or ("north" in fixture.abut and v.at[1] == z0)
+    return any((side == "west" and v.at[0] == x0 and lo <= v.at[1] <= hi) or (side == "north" and v.at[1] == z0 and lo <= v.at[0] <= hi)
+               for side, lo, hi in fixture.touch)
 
 
 def post_face(fixture: Fixture, m: P.Measures, v: Vertex) -> tuple | None:
@@ -759,6 +764,7 @@ def _column(b: Builder, key: str, part: str, storey: int, source: dict, box: tup
 def _vertex_row(b: Builder, v: Vertex) -> dict:
     base = v.storey * float(P.LEVEL)
     return {"key": v.key, "kind": v.kind, "storey": v.storey, "at": b.world(float(v.at[0]), base, float(v.at[1])),
+            "local": [float(v.at[0]), float(v.at[1])],
             "rooms": [k for k in v.rooms if k], "outer": "" in v.rooms, "part": v.part, "through": v.through,
             "box": [float(c) for c in v.box] if v.box is not None else None,
             "face": [float(c) for c in face] if (face := post_face(b.fixture, b.m, v)) is not None else None,
@@ -1724,7 +1730,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         "inputs": {"cell": float(P.CELL), "level": float(P.LEVEL), "storey": float(P.STOREY), "roof_pitch": roofing.pitch, "roof_range": list(roofing.range) if roofing.range else None,
                    "roof_form": roofing.form, "roof_covering": roofing.covering.key, "tint": fixture.look.tint,
                    "wall_depth": float(b.m.wall_depth), "corner": float(b.m.corner), "column": float(b.m.column), "proud": float(b.m.proud), "folk": P.FOLK["folk"],
-                   "floor": floor, "stone_to": float(fixture.stone_to), "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": dict(P.ROOF_STAND_IN.row(), eave=float(roofing.eave), thick=float(roofing.covering.thick))}},
+                   "floor": floor, "stone_to": float(fixture.stone_to), "touch": [[side, float(lo), float(hi)] for side, lo, hi in fixture.touch], "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": dict(P.ROOF_STAND_IN.row(), eave=float(roofing.eave), thick=float(roofing.covering.thick))}},
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,
                    "decorative": r.decorative, "hall": r.hall, "levels": r.levels, "top": r.key in tops,
                    "columns": r.columns, "vault": r.vault, "drop": float(r.drop), "floor": b.floor(r.key)} for r in rooms],
