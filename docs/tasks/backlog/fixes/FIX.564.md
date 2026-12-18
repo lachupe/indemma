@@ -21,6 +21,8 @@ On the Docks 119659 (Tharbad) holds a hand side kind open_water on its south sid
 
 A preview bake of Tharbad with a capture of 119659 south; quick gate.
 
+Named checks: a new test: test_hand_open_water_side.py (to be written by the fix: a hand open_water side draws water, no land or boulders).
+
 ## Decisions and evidence
 
 Filed 2026-11-19 by the pack-1119 helper C (laptop) from MAPEDIT.480; no existing FIX found (task_index find: open_water).
@@ -35,3 +37,17 @@ Implemented: nothing
 Validation: none
 Next action: make the side drawer honour open_water with no water room beyond
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 119659
+Look from the south at the dock's foot.
+## State note (2026-12-17, old bugs batch 9)
+
+Still open; needs a picture of today's main. What changed since filing: the room's baked waterfront (rooms.json.gz 119659:
+quay, planks, water_sides east, south, west; the FIX.73 reading) gives the instance's surround its south water
+(GroundKinds.sea_sides() reads waterfront water_sides), so the water beyond the south side no longer hangs on the open_water
+side kind. FIX.807's laptop picture of 2026-12-04 (storage/dev-1204/fix807/f807-119659.png) shows the planks and a flat plane
+beyond the south edge, but boulders still lie along that edge either side of the plank steps down the south way ("The
+Greyflood, 1 storey down"): they look like the way's or the edge's dressing, not land, and their drawer is not known.
+Picture wanted: 119659 play-south and side-south, daylight, on today's main; then find which drawer stands the boulders.

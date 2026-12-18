@@ -24,6 +24,8 @@ exit up. Likely block B5 (a closed side drawn as nothing) or B7 (the land of roo
 
 A before/after capture from the lower room looking west.
 
+Named checks: a new test: test_lower_level_land_seen_from_below.py (to be written by the fix: land of rooms on a higher level is drawn when seen from the lower room, and a closed side shows a face).
+
 ## Decisions and evidence
 
 Reported in chat; no capture yet.
@@ -38,3 +40,16 @@ Implemented: nothing yet (filed).
 Validation: none.
 Next action: find the room ids on the map.
 Blockers / unverified: room ids
+
+## Capture
+
+Room: unknown, ask the ticket's owner (the room a few south of the bridge into Ost-in-Edhil; look from it to the west).
+## State 2026-12-17 (old-bugs batch 11): the rooms
+
+From the bridge: 12833 On a Plank Bridge, 12834 East of a Small Bridge, up to 12638 Ost-in-Edhil's Gate, south 13320 Remnants of the City
+Gate, 13305 Cobblestone Street, then 13304 Remains of the City Steps: exits north, south, east and up (13326 In the Shadow of the
+Citadel, the plaza level); its west side is closed (edges.json.gz `13304:west|`, kind closed, no exit, nothing across). The rooms west of
+it are the ruined shops' ground floors under that plaza: 13318 Remiss Armoury (up 13330), 13313 Regressed Emporium (up 13332), 13307
+Grotesque Remains of a Grocery (up 13328), with the street 13312 beyond.
+Picture wanted on today's main: from 13304 at eye height looking west (and northwest, southwest), noon; one from 13326 looking east down
+to 13304. Then tell B5 (a closed side drawn as nothing) from B7 (another level's land not drawn from below).

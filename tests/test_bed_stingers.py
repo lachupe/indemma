@@ -5,6 +5,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOGUE = os.path.join(ROOT, 'data', 'audio', 'sound_catalogue.json')
 WHEN = ('any', 'day', 'night')
+WEATHER = ('any', 'dry', 'wet')
+SEASONS = {'winter', 'spring', 'summer', 'autumn'}
 FIELDS = ('sound', 'every_s', 'gap_s', 'near', 'far', 'span_s')
 
 
@@ -42,6 +44,8 @@ class BedStingers(unittest.TestCase):
                     self.assertTrue(0.0 < row['near'] < row['far'] < sounds[sid]['max_distance'],
                                     name + ': placed within the sound\'s reach')
                     self.assertIn(row.get('when', 'any'), WHEN, name)
+                    self.assertIn(row.get('weather', 'any'), WEATHER, name)
+                    self.assertTrue(set(row.get('seasons', [])) <= SEASONS, name + ': seasons by WorldClock\'s names')
                     if sounds[heard].get('loop'):
                         self.assertGreater(row['span_s'], 0.0, name + ': a looped file is heard for a span')
                     else:
