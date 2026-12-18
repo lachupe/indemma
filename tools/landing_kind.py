@@ -133,8 +133,10 @@ def of_branch(root: Path, sha: str, branch: str = "", base: str = "origin/main")
         return {"kind": "", "label": "unknown", "why": f"{sha} is not here", "alone": False, "bake": False}
     if key not in KNOWN:
         start = git(root, "merge-base", key[1] or base, tip)
-        rows = changed_rows(git(root, "diff", "--raw", "--no-renames", start, tip)) if start else []
-        KNOWN[key] = decide(rows, gate_needs(root, tip), branch, bake_kinds(root), rules(root))
+        diff = subprocess.run(["git", "diff", "--raw", "--no-renames", start, tip], cwd=root, capture_output=True, text=True) if start else None
+        if diff is None or diff.returncode != 0:
+            return {"kind": "", "label": "unknown", "why": f"no diff of {sha} against {base}", "alone": False, "bake": False}
+        KNOWN[key] = decide(changed_rows(diff.stdout.strip()), gate_needs(root, tip), branch, bake_kinds(root), rules(root))
     return KNOWN[key]
 
 

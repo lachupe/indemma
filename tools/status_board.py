@@ -183,7 +183,10 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
             "created": created_at(root),
             "events": status_store.read_events(store) if ready else [],
             "machines": status_store.read_machines(store) if ready else []})
-    board["landing_kinds"] = landing_kinds(root, board)
+    try:
+        board["landing_kinds"] = landing_kinds(root, board)
+    except Exception:
+        board["landing_kinds"] = {}
     return board
 
 

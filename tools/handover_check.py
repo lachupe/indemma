@@ -215,7 +215,10 @@ def main() -> int:
         notes.append(f"NEEDS BAKE ({record.get('needs_bake') or 'data/world'}); waiting for the package's bake: {waiting}")
     if record.get("own_reds"):
         notes.append(f"the branch's own new test(s), red until the bake (main does not have them yet): {', '.join(record['own_reds'])}")
-    notes.append(landing_note(root))
+    try:
+        notes.append(landing_note(root))
+    except Exception as error:
+        notes.append(f"LANDING: unknown ({error})")
     inside = contained(root)
     if inside:
         notes.append(f"CONTAINS {', '.join(inside)}: they land in the same package, or this branch not at all")
