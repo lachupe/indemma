@@ -127,7 +127,7 @@ Implemented: slice 1 (session 1); session 2, on the user's change of plan (Decis
 with it on, made at Loading for every room: floors (slice 1), dressing (`ReadyDressing`: the stored rows laid out, only
 the laid MultiMesh buffers kept, per tree kit, tier and dial), the dressing's toned meshes and materials (`DressingLook.of`
 through `RoomTone`, shared by rooms of one tone), every cave shell tile's meshes (`cave_shell.bin`, `CaveShellDraw` takes
-them ready). Off makes each part when its room asks, through the same functions. The per-room decode of a tile's
+them ready; the pure tile reading and mesh making live in `CaveShellMeshes`, rooms layer). Off makes each part when its room asks, through the same functions. The per-room decode of a tile's
 placements on the dressing job is gone; a room whose dressing is ready skips `DressingSite.of` (slim `laid_of`, same play
 area through `DressingSite.anchors_of`/`play_area_of`). FrameCache decision recorded above.
 Validation: room_tiles_smoke (both switch states, made once, another dial made again), tile_store_smoke (shells made
@@ -152,4 +152,5 @@ anchors, `RoomAnchors.resolve`, kept for equal props), dress.lay 12-238 ms (Mult
 dress.close 1-54 ms (dark-wood crowns, webs, eyes: made from the view's ground); rooms whose asks differ from the
 player's knowledge are still produced on the main thread. Room shells (room.sides 240-430 ms, room.shell 170-450 ms a leg)
 cannot be prepared with today's runtime code without building every room's nodes (notes). The 6 ms slices make the
-whole-world fill long; not measured on the laptop.
+whole-world fill long; not measured on the laptop. The landing gate's only reds are FEAT.655's bake-waiting ones
+(side_draw_smoke, side_one_drawer_smoke, variance_smoke).
