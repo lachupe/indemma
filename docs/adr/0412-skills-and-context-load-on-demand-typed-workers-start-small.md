@@ -1,5 +1,5 @@
 # 0412 — Skills and context load on demand; typed workers start small
-Status: accepted
+Status: accepted, revised in part by 0418
 Date: 2026-12-17   Decided by: the user
 Tags: process, sessions, tooling   Tickets: FEAT.654
 
@@ -18,7 +18,7 @@ subagents (most calls since 2026-12-16) inherited all of it. Measured in FEAT.65
 - Every project skill carries `disable-model-invocation: true`: its description is not in the starting context, and
   the user can still start it as `/<name>`. AGENTS.md names seven skill groups in one paragraph;
   docs/agents/skills.md names each skill in one line under its group; a worker reads the one SKILL.md it needs.
-- Workers start as one of the agent types in `.claude/agents/` (indemma-fixer, -reviewer, -reader, -map-editor):
+- Workers start as one of the agent types (indemma-fixer, -reviewer, -reader, -map-editor; where they live: revised by ADR 0418):
   their own tools, no project instructions (`omitClaudeMd`), compaction at 120k tokens.
 - A worker's first prompt is `tools/context_pack.py TYPE ID`: the worker card (docs/agents/worker-card.md), the ticket
   brief with its acceptance and decisions, and the Python tests covering the files involved.
@@ -36,3 +36,11 @@ Codex still lists `.agents/skills` descriptions; it reads the same index. Refine
 ## Sources
 FEAT.654; AGENTS.md; docs/agents/skills.md; docs/agents/worker-card.md; .claude/agents/; tools/context_pack.py;
 github.com/deksden/deksden-flow (.memory-bank/mbb).
+
+## Amendment 2026-12-17: three worker sizes
+The user (relayed by Performance, then answered in Orga): "May be have a 3 sizes of workers? You can anticipate the "size" of the
+upcoming problem, assign right workers to each task"; the limits chosen: "120k 250k 400k". Every worker type comes in three sizes by
+its compaction window: small 120k (a bounded bug, a reading, a review), medium 250k (a change over a few files), large 400k (a
+multi-file change hard to split, e.g. a bake pipeline or runtime rework). A ticket records its size estimate; the context pack and
+the dispatcher start the worker of that size; a worker that outgrows its size hands over WIP and the next round starts one size up.
+Implementation: FEAT.663 (on the neutral type definitions of FEAT.656).

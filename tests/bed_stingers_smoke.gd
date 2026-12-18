@@ -8,7 +8,11 @@ const DRIP: Dictionary = {"sound": "pt.drip", "every_s": 20.0, "gap_s": 8.0, "ne
 	"when": "any", "gain_db": -3.0}
 const ROCK: Dictionary = {"sound": "pt.rock", "every_s": 60.0, "gap_s": 25.0, "near": 12.0, "far": 20.0, "span_s": 0.0,
 	"when": "night", "gain_db": 0.0}
+const BIRD: Dictionary = {"sound": "pt.bird", "every_s": 30.0, "gap_s": 10.0, "near": 4.0, "far": 12.0, "span_s": 0.0,
+	"when": "day", "weather": "dry", "seasons": ["spring", "summer"], "gain_db": 0.0}
 const SOUNDS: Dictionary = {
+	"bed.wood": {"files": ["beds/forest.ogg"], "stingers": [BIRD, DRIP]},
+	"pt.bird": {"files": ["points/bird_forest_1.ogg"], "loop": false, "emitter": "calls", "unit_size": 6.0, "max_distance": 36.0},
 	"bed.cave": {"files": ["beds/cave.ogg"], "fade_s": 4.0, "stingers": [DRIP, ROCK]},
 	"bed.mine": {"files": [], "fallback": "bed.cave"},
 	"bed.field": {"files": ["beds/field_day.ogg"], "fade_s": 4.0, "open_air": true},
@@ -20,6 +24,7 @@ const SOUNDS: Dictionary = {
 
 func run() -> void:
 	check_table()
+	check_filters()
 	check_wait()
 	await check_rate()
 	await check_muted()
@@ -71,28 +76,61 @@ func of_id(list: Array[Dictionary], id: String) -> Array[Dictionary]:
 
 func check_table() -> void:
 	var sounds: SoundCatalogue = made_sounds()
-	var day: Array[BedStingers.Stinger] = BedStingers.of(sounds, "bed.cave", 1.0)
-	var night: Array[BedStingers.Stinger] = BedStingers.of(sounds, "bed.cave", 0.0)
+	var day: Array[BedStingers.Stinger] = BedStingers.of(sounds, "bed.cave", BedStingers.moment_of(1.0))
+	var night: Array[BedStingers.Stinger] = BedStingers.of(sounds, "bed.cave", BedStingers.moment_of(0.0))
 	check(day.size() == 1 and day[0].sound == "pt.drip", "by day only the rows heard by day: the drips, not the night's rocks")
 	check(night.size() == 2 and night.any(func(s: BedStingers.Stinger) -> bool: return s.sound == "pt.rock"),
 		"at night the night's rows join")
-	check(BedStingers.of(sounds, "bed.field", 1.0).is_empty(), "a bed with no stinger rows has none")
-	check(BedStingers.of(sounds, "", 1.0).is_empty(), "no bed, no stingers")
+	check(BedStingers.of(sounds, "bed.field", BedStingers.moment_of(1.0)).is_empty(), "a bed with no stinger rows has none")
+	check(BedStingers.of(sounds, "", BedStingers.moment_of(1.0)).is_empty(), "no bed, no stingers")
 	check(day.size() == 1 and is_equal_approx(day[0].gain, db_to_linear(-3.0)) and is_equal_approx(day[0].span, 2.0)
 		and is_equal_approx(day[0].near, 3.0) and is_equal_approx(day[0].far, 9.0), "a row gives its level, span and reach")
 	var held := BedStingers.new(sounds)
 	var mine: String = BedPlayer.mix(sounds, "bed.mine", 1.0, "", false).bed
-	var kept: Array[BedStingers.Stinger] = held.at(mine, 1.0)
+	var kept: Array[BedStingers.Stinger] = held.at(mine, BedStingers.moment_of(1.0))
 	check(mine == "bed.cave" and kept.size() == 1 and kept[0].sound == "pt.drip",
 		"a bed that plays its fallback's file plays its fallback's stingers")
 	check(BedStingers.owner(sounds, "bed.mine") == "bed.cave" and BedStingers.owner(sounds, "bed.shore") == "bed.shore"
 		and BedStingers.owner(sounds, "bed.nowhere").is_empty(), "a bed with rows of its own keeps them over its fallback's")
-	check(is_same(held.at(mine, 0.9), kept), "the rows are read again only when the bed or day and night change")
-	check(held.at(mine, 0.1).size() == 2, "nightfall reads them again")
-	check(held.at(BedPlayer.mix(sounds, "bed.field", 1.0, "", true).bed, 0.1).is_empty(), "the bed that plays with none brings none")
+	check(is_same(held.at(mine, BedStingers.moment_of(0.9)), kept), "the rows are read again only when the bed or day and night change")
+	check(held.at(mine, BedStingers.moment_of(0.1)).size() == 2, "nightfall reads them again")
+	check(held.at(BedPlayer.mix(sounds, "bed.field", 1.0, "", true).bed, BedStingers.moment_of(0.1)).is_empty(), "the bed that plays with none brings none")
+
+func sounds_in(stingers: Array[BedStingers.Stinger]) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for stinger: BedStingers.Stinger in stingers:
+		out.append(stinger.sound)
+	return out
+
+func check_filters() -> void:
+	var sounds: SoundCatalogue = made_sounds()
+	var heard: Callable = func(daylight: float, sky: String, season: String, settings: SoundSettings = null) -> PackedStringArray:
+		return sounds_in(BedStingers.of(sounds, "bed.wood", BedStingers.moment_of(daylight, sky, season, settings)))
+	check(heard.call(1.0, "clear", "summer") == PackedStringArray(["pt.bird", "pt.drip"]), "a dry summer day hears both rows")
+	check(heard.call(1.0, "cloudy", "spring").has("pt.bird"), "clouds are no rain: the dry row stays")
+	for sky: String in ["rain", "storm", "snow"]:
+		check(heard.call(1.0, sky, "summer") == PackedStringArray(["pt.drip"]), "under %s the dry row is quiet, the rest plays" % sky)
+	check(heard.call(1.0, "clear", "winter") == PackedStringArray(["pt.drip"]), "a row for spring and summer is quiet in winter")
+	check(heard.call(1.0, "clear", "").has("pt.bird"), "an unknown season keeps every row")
+	check(heard.call(1.0, "", "summer").has("pt.bird"), "no weather reader is a dry sky")
+	var settings := SoundSettings.new(PATH, false)
+	settings.listed(SoundSettings.STINGERS_OFF, "pt.bird", true)
+	check(heard.call(1.0, "clear", "summer", settings) == PackedStringArray(["pt.drip"]), "a sound switched off is never a stinger")
+	settings.listed(SoundSettings.STINGERS_OFF, "pt.bird", false)
+	check(heard.call(1.0, "clear", "summer", settings).size() == 2, "switched on again it is")
+	settings.set_value(SoundSettings.STINGERS_ON, false)
+	check(heard.call(1.0, "clear", "summer", settings).is_empty(), "the layer's switch silences them all")
+	settings.set_value(SoundSettings.STINGERS_ON, true)
+	var held := BedStingers.new(sounds)
+	var dry: Array[BedStingers.Stinger] = held.at("bed.wood", BedStingers.moment_of(1.0, "clear", "summer", settings))
+	check(is_same(held.at("bed.wood", BedStingers.moment_of(1.0, "cloudy", "summer", settings)), dry), "a change of sky that is no rain keeps the rows")
+	check(held.at("bed.wood", BedStingers.moment_of(1.0, "rain", "summer", settings)).size() == 1, "rain reads them again")
+	settings.listed(SoundSettings.STINGERS_OFF, "pt.drip", true)
+	check(held.at("bed.wood", BedStingers.moment_of(1.0, "rain", "summer", settings)).is_empty(), "a switch read them again at once")
+	check(BedStingers.sounds_of(sounds) == PackedStringArray(["pt.bird", "pt.drip", "pt.rock"]), "the switches list every sound a bed can sting with")
 
 func check_wait() -> void:
-	var drip: BedStingers.Stinger = BedStingers.of(made_sounds(), "bed.cave", 1.0)[0]
+	var drip: BedStingers.Stinger = BedStingers.of(made_sounds(), "bed.cave", BedStingers.moment_of(1.0))[0]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 553
 	var total: float = 0.0
@@ -108,7 +146,7 @@ func check_wait() -> void:
 func check_rate() -> void:
 	var points: PointSounds = made_points()
 	var ear := Vector3(4.0, 1.6, -2.0)
-	points.stingers = BedStingers.of(points.sounds, "bed.cave", 0.0)
+	points.stingers = BedStingers.of(points.sounds, "bed.cave", BedStingers.moment_of(0.0))
 	var hours: float = 3600.0
 	var fired: Array[Dictionary] = fires(points, ear, hours, {})
 	var drips: Array[Dictionary] = of_id(fired, "pt.drip")
@@ -124,7 +162,7 @@ func check_rate() -> void:
 	check(drips.all(func(f: Dictionary) -> bool: return is_equal_approx(TypedRead.num_of(f["gain"]), db_to_linear(-3.0)) and is_equal_approx(TypedRead.num_of(f["span"]), 2.0)),
 		"a stinger plays at its row's level for its row's span")
 	var held: bool = true
-	points.stingers = BedStingers.of(points.sounds, "bed.cave", 0.0)
+	points.stingers = BedStingers.of(points.sounds, "bed.cave", BedStingers.moment_of(0.0))
 	for step: int in 3000:
 		points.clock += STEP
 		points.call_round(ear)
@@ -136,7 +174,7 @@ func check_muted() -> void:
 	var points: PointSounds = made_points()
 	var ear := Vector3.ZERO
 	var settings: SoundSettings = points.engine.settings
-	points.stingers = BedStingers.of(points.sounds, "bed.cave", 0.0)
+	points.stingers = BedStingers.of(points.sounds, "bed.cave", BedStingers.moment_of(0.0))
 	var seen: Dictionary = {}
 	settings.set_value(SoundSettings.AMBIENCE_ON, false, false)
 	check(fires(points, ear, 600.0, seen).is_empty() and points.due.is_empty(), "ambience off: no stinger sounds")
@@ -150,7 +188,7 @@ func check_muted() -> void:
 func check_place() -> void:
 	var points: PointSounds = made_points()
 	var ear := Vector3(10.0, 3.0, -6.0)
-	points.stingers = BedStingers.of(points.sounds, "bed.cave", 0.0)
+	points.stingers = BedStingers.of(points.sounds, "bed.cave", BedStingers.moment_of(0.0))
 	var fired: Array[Dictionary] = fires(points, ear, 3600.0, {})
 	var within: bool = true
 	var east: int = 0

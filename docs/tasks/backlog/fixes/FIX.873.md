@@ -41,3 +41,24 @@ Implemented: nothing
 Validation: none
 Next action: find where the cover's many/littered amounts make extra ranks (DialRanks.extras, PiecePlacer.extra_ranks) and route them through thinning()
 Blockers / unverified: FIX.754 (fix/lane7-props-drawing) lands first
+
+## State 2026-12-17 (old bugs batch 18): still open; a design step before code
+
+Read on today's main (no code changed):
+- The cover's littered amount still runs the other way. src/runtime/world/cover_plan.gd accent_amount() gives an accent slot
+  PiecePlacer.amount(LITTERED) when CoverCodecs.littered() says so (bake/surface/cover_stage.py LITTERED words); plan_accents() hands it to
+  PiecePlacer.place(), where `amount.far` multiplies count_far: _scatter() gives the extra pieces a start (start_of()) and
+  cover_clutter.gd draws them from that start on (custom.r, DialRanks.STARTS). So a littered cover gains pieces as the camera draws back;
+  PiecePlacer.thinning() (prop.amount_dial) is called only by src/runtime/rooms/prop_amounts.gd. MANY never reaches the cover.
+- The two directions are two mechanisms: a prop's thinning fades a Node3D holder past its end (DialRanks.thin / size_thinned, DialFollow);
+  the cover is MultiMesh rows whose custom data and shader know only a start (appear from), no end (fade out past). Routing the cover through
+  thinning() needs an end per row in the cover's batches (custom data and the dial shader, or a second rank channel), not a call swap.
+- PiecePlacer is in src/shared and DialRanks' cover rows are drawn from the bake's room tiles for trees and plants (PERF.36): a Godot code
+  change the bake runs, so this needs a bake (ADR 0273).
+- FIX.754's own verification on 2026-12-07 failed ("the same skulls, ribs and bones stand at the same spots at every zoom", 17755), and it
+  was closed on the user's order of 2026-12-11 without a new picture. The cover should follow a prop thinning that is seen to work.
+
+Next action: (1) a picture of today's main at 17755 A Scorched Trail, one fixed framing at 16, 46 and 120 m (FIX.754's views), to see whether
+props thin at all; (2) then one branch: an end rank for the cover's rows (custom data + dial shader), accent_amount()'s littered through
+thinning(), the forbid of prop.amount_dial extended to the cover, prop_amount_dial_smoke and distance_dial_smoke extended; a near and a far
+picture of a littered cover room (one with a littered accent, e.g. from cover_stage's LITTERED words). Needs a bake.

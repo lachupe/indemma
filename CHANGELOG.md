@@ -6,6 +6,30 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-18 — House lab town houses draw their own roof ends and some are mono-pitched; gable steps get a soffit.
+
+## 2026-12-18 — House lab roofs can be hipped or half-hipped at free ends.
+
+## 2026-12-18 — Bree house gables now step out over the top storey on joists and brackets.
+
+## 2026-12-18 — House lab: Bree houses turn their gables to the street and their upper storeys step out over it.
+
+## 2026-12-18 — The mouse pointer no longer costs time every frame looking up the room under it while nothing is hovered.
+
+## 2026-12-18 — Ticket records can ask for exact eye, orbit, side, outside and way views in their screenshot checks.
+
+## 2026-12-18 — Ticket pictures can show a room's secret exits found or unfound.
+
+## 2026-12-18 — Ticket pictures can show a room's secret exits found or unfound.
+
+## 2026-12-18 — the asset list no longer counts stairs and slopes the game picks by their row as unused
+
+## 2026-12-18 — asset list counts pieces named only by catalogues as unused
+
+## 2026-12-18 — Birds and insects now fall quiet in rain and follow the seasons, each occasional sound can be switched off in Settings > Sound, more inns and shops sound like one, found from the game's own room flags, kicks thud instead of biting, and hiding and tracking make their own soft sounds.
+
+## 2026-12-18 — The first frame after loading and the first zoom out to the whole map no longer stall while place names and the Zone map are worked out.
+
 ## 2026-12-17 — MMapper's tests no longer read or write the user's own MMapper settings
 
 ## 2026-12-17 — House kit lab: colonnades with matching pilasters, and murals laid one per wall bay with a centrepiece facing the entrance.
@@ -273,27 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — Faster test selection and fewer duplicate and map-dependent checks, with a test inventory and clearer gate instructions.
 
 ## 2026-12-15 — Tells and critical alerts take priority over busy combat sounds. Muted effects and cancelled casts release their voices.
-
-## 2026-12-15 — Incoming spells sound from the visible caster and land with a centred impact on the player.
-
-## 2026-12-15 — New characters start with simple aliases and movable class buttons. Rebind command line shortcuts, mouse drags and zoom in Settings, and import your own shortcuts and buttons.
-
-## 2026-12-15 — Status prioritizes sessions, topics, decisions and blockers, with persistent board service and bounded coordinator dispatch.
-
-## 2026-12-15 — The network and console go first. Scenery loading slows during combat and recovers after activity clears.
-
-## 2026-12-15 — Hover over FPS to see recent command, text and scenery delays. Local performance logs include combat signals and loading queues.
-
-## 2026-12-15 — The README now covers installation and development requirements. The decision index separates proposals and archived rules, and session briefs follow replacements.
-
-## 2026-12-15 — The status board now carries project notices and topic handovers. Start with tools/status.py brief to find the current handover or ticket.
-
-## 2026-12-15 — Sessions can locate the assigned goal and original decisions with tools/status.py brief ID. The board distinguishes open and set-aside tickets and verification checks the landed work.
-
-## 2026-12-15 — Scenery loads skip unused meshes and Fast rooms unpacks ground meshes in C++.
-
-## 2026-12-15 — Trace the repeated room tile work to both ground and scenery requests.
-
-## 2026-12-15 — Record tile decoding costs and a plan to avoid repeated mesh work.
-
-## 2026-12-15 — Street lamps and other props can show their loaded models while nearby rooms are still being built.

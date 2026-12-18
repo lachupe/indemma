@@ -5,18 +5,92 @@ import math
 
 from tools.house_lab import climb as climb_mod
 from tools.house_lab import far as far_mod
+from tools.house_lab import hull as H
 from tools.house_lab import parts as P
 from tools.house_lab import plan as plan_mod
 from tools.house_lab.wall_fit import coverage_faults
+from tools.house_lab.roof import Frame
 
 JOINT_TOLERANCE = 0.001
 GRID = plan_mod.GRID
 SOLID_ROLES = ("exterior", "interior", "frame", "solid", "furnishing")
+OPEN_ROLES = ("clear", "reserve", "anchor")
+LOW_PIECE = 0.25
+
+
+def reaching(role: str, top: float) -> bool:
+    return role not in OPEN_ROLES and top >= LOW_PIECE
+
+
+def extents(placement: dict) -> tuple[float, float, float, float, float, float]:
+    sx, sy, sz = placement["size"]
+    yaw = math.radians(placement["yaw"])
+    pitch = math.radians(placement["pitch"])
+    cp, sp = abs(math.cos(pitch)), abs(math.sin(pitch))
+    rz, ry = sz * cp + sy * sp, sz * sp + sy * cp
+    hx = abs(math.cos(yaw)) * sx / 2 + abs(math.sin(yaw)) * rz / 2
+    hz = abs(math.sin(yaw)) * sx / 2 + abs(math.cos(yaw)) * rz / 2
+    hy = ry / 2
+    o = placement["origin"]
+    return o[0] - hx, o[1] - hy, o[2] - hz, o[0] + hx, o[1] + hy, o[2] + hz
+
+
+def reach_past(doc: dict) -> dict[str, float]:
+    return reach_of(doc["placements"], doc["jetty"]["plot"])
+
+
+def reach_of(placements: list[dict], plot) -> dict[str, float]:
+    w, d = (float(v) for v in plot)
+    out = {"north": 0.0, "south": 0.0, "west": 0.0, "east": 0.0}
+    for p in placements:
+        e = extents(dict(p, origin=p["local"]["origin"], yaw=p["local"]["yaw"]))
+        if not reaching(p["role"], e[4]):
+            continue
+        out["west"], out["east"] = max(out["west"], -e[0]), max(out["east"], e[3] - w)
+        out["north"], out["south"] = max(out["north"], -e[2]), max(out["south"], e[5] - d)
+    return out
+
+
+JETTY_KINDS = ("joist_end", "jetty_bracket")
+KEPT_CLEAR = ("door swing", "clear approach")
+
+
+def jetty_faults(doc: dict) -> list[str]:
+    out = []
+    m = P.MEASURES[doc["inputs"]["family"]]
+    spacing = float(m.joist[0])
+    pieces = [p for p in doc["placements"] if p["part"] in JETTY_KINDS]
+    keep = [p for p in doc["placements"] if p["role"] == "reserve" and p["source"].get("rule") in KEPT_CLEAR]
+    for p in pieces:
+        e = extents(p)
+        for r in keep:
+            k = extents(r)
+            if min(e[3], k[3]) - max(e[0], k[0]) > plan_mod.TOUCH and min(e[5], k[5]) - max(e[2], k[2]) > plan_mod.TOUCH:
+                out.append(f"{p['key']} reaches over {r['key']} ({r['source']['rule']})")
+                break
+    for o in doc["jetty"]["overhangs"]:
+        mine = [p for p in pieces if p["source"].get("room") == o["room"] and p["source"].get("side") == o["side"]]
+        joists = [p for p in mine if p["part"] == "joist_end"]
+        if not joists:
+            out.append(f"{o['room']} steps out {o['depth']:g} on {o['side']} with no joists under it")
+            continue
+        along = 0 if o["side"] in ("north", "south") else 2
+        local = sorted(p["local"]["origin"][along] for p in joists)
+        a, c = o["span"]
+        gaps = [y - x for x, y in zip([a] + local, local + [c])]
+        door = max([0.0] + [d["span"][1] - d["span"][0] + 2 * float(m.bracket[1]) for d in doc["doors"] if d["exterior"]])
+        if max(gaps) > 2 * spacing + door + plan_mod.TOUCH:
+            out.append(f"{o['room']} {o['side']} jetty leaves {max(gaps):.2f} without a joist")
+        if not any(p["part"] == "jetty_bracket" for p in mine):
+            out.append(f"{o['room']} {o['side']} jetty stands on no bracket")
+    return out
+
+
 KEPT_ROLES = SOLID_ROLES + ("clear", "reserve")
 
 
 def aabb(p: dict) -> tuple[list[float], list[float]] | None:
-    if p["shape"] not in ("box", "cylinder", "frustum") or abs(p["pitch"]) > 1e-9 or p["yaw"] % 90 > 1e-9:
+    if p["shape"] not in ("box", "cylinder", "frustum", "hull") or abs(p["pitch"]) > 1e-9 or p["yaw"] % 90 > 1e-9:
         return None
     sx, sy, sz = p["size"]
     if round(p["yaw"] / 90) % 2:
@@ -114,14 +188,17 @@ def vertex_faults(doc: dict) -> list[str]:
             out.append(f"{key} ({v['kind']}) is marked through but is not a postless tee or cross inside a colonnaded hall")
         if v["part"] is None and (found or stone):
             out.append(f"{key} ({v['kind']}) takes no post but has {len(found) + len(stone)}")
-        if v["part"] is not None and (len(found) > 1 or len(stone) > 1 or not (found or stone)):
+        if v["part"] is not None and v["box"] is not None and v.get("face") is None and (found or stone):
+            out.append(f"{key} ({v['kind']}) yields its post to the touching neighbour but has {len(found) + len(stone)}")
+        if v["part"] is not None and (v["box"] is None or v.get("face") is not None) and (
+                len(found) > 1 or len(stone) > 1 or not (found or stone)):
             out.append(f"{key} ({v['kind']}) has {len(found)} posts and {len(stone)} quoins, not one of each at most")
         if found and stone and abs(min(_local_box(p)[0][1] for p in found) - max(_local_box(q)[1][1] for q in stone)) > JOINT_TOLERANCE:
             out.append(f"{key}: its quoin and its post do not meet at the stone line")
         for p in found:
             if p["part"] != v["part"] or p["source"].get("kind") != v["kind"]:
                 out.append(f"{p['key']} is {p['part']} at a {v['kind']} vertex")
-            box = v["box"]
+            box = v.get("face") or v["box"]
             local = p["local"]["origin"]
             if box is not None and (abs(local[0] - (box[0] + box[2]) / 2) > JOINT_TOLERANCE
                                     or abs(local[2] - (box[1] + box[3]) / 2) > JOINT_TOLERANCE):
@@ -160,6 +237,41 @@ def _band(r: dict, t0: float, t1: float) -> list[float]:
     depth = P.WALL_DEPTH
     pts = [(sx + ux * t - nx * d, sz + uz * t - nz * d) for t in (t0, t1) for d in (0.0, float(depth))]
     return [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
+
+
+JOINT_KINDS = ("outside", "inside", "tee")
+
+
+def _grown(r: dict, proud: float, depth: float) -> list[float]:
+    x0, z0, x1, z1 = _band(r, -depth - proud, r["length"] + depth + proud)
+    nx, nz = NORMAL[r["local"]["yaw"]]
+    gx, gz = abs(nx) * proud, abs(nz) * proud
+    return [x0 - gx, z0 - gz, x1 + gx, z1 + gz]
+
+
+def joint_faults(doc: dict) -> list[str]:
+    proud, depth = doc["inputs"]["proud"], doc["inputs"]["wall_depth"]
+    by_key = {v["key"]: v for v in doc["vertices"]}
+    walls: dict[str, list[list[float]]] = {}
+    for r in doc["runs"]:
+        if r["kind"] != "open":
+            for k in r["vertices"]:
+                walls.setdefault(k, []).append(_grown(r, proud, depth))
+    out = []
+    for p in doc["placements"]:
+        if p["part"] not in P.POST_PARTS or "colonnade" in p["source"] or "stair" in p["source"]:
+            continue
+        v = by_key.get(p["source"].get("vertex"))
+        if v is None or v["kind"] not in JOINT_KINDS:
+            continue
+        (x0, _, z0), (x1, _, z1) = _local_box(p)
+        bands = walls.get(v["key"], [])
+        spots = [(x, z) for x in (x0, (x0 + x1) / 2, x1) for z in (z0, (z0 + z1) / 2, z1)]
+        wide = [s for s in spots if not any(_inside(s, (b[0], b[2], b[1], b[3]), JOINT_TOLERANCE) for b in bands)]
+        if wide:
+            out.append(f"{p['key']} ({v['kind']}) is {x1 - x0:g} by {z1 - z0:g}, wider than its walls and the kit's "
+                       f"{proud:g} projection")
+    return out
 
 
 def _stop_faults(r: dict, key: str, v: dict, at_end: bool, margin: float) -> list[str]:
@@ -482,7 +594,7 @@ def _hall_rect(doc: dict, hall: str) -> tuple[float, float, float, float]:
 
 def colonnade_faults(doc: dict) -> list[str]:
     out = []
-    width = float(P.CORNER) * 2
+    width = doc["inputs"]["column"] * 2
     kept = [(p["key"], _local_box(p)) for p in doc["placements"] if p["role"] in KEPT_ROLES]
     way_list = ways(doc)
     for c in doc["colonnades"]:
@@ -1096,6 +1208,82 @@ def level_faults(doc: dict) -> list[str]:
     return out
 
 
+def _front_pieces(doc: dict, run: dict) -> list[tuple[float, float, float, float, str]]:
+    verts = set(run["vertices"])
+    out = []
+    for p in doc["placements"]:
+        s = p["source"]
+        if p["storey"] != run["storey"] or p["shape"] != "box" or p["role"] not in ("frame", "exterior", "solid", "walls", "clear"):
+            continue
+        if s.get("run") != run["key"] and s.get("vertex") not in verts:
+            continue
+        box = _local_box(p)
+        if box is None or _span(run, box, False)[1] < -GRID:
+            continue
+        t0, t1 = _span(run, box, True)
+        if min(t1, run["length"]) - max(t0, 0.0) > -GRID:
+            out.append((t0, t1, box[0][1], box[1][1], "clear" if p["role"] == "clear" else p["material"]))
+    return out
+
+
+def front_shares(doc: dict) -> list[tuple[str, float, float]]:
+    out = []
+    for run in doc["runs"]:
+        if run["kind"] != "exterior":
+            continue
+        pieces = _front_pieces(doc, run)
+        length = run["length"]
+        frame = sum(max(0.0, min(t1, length) - max(t0, 0.0)) * (y1 - y0) for t0, t1, y0, y1, mat in pieces if mat == "timber")
+        plaster = sum(max(0.0, min(t1, length) - max(t0, 0.0)) * (y1 - y0) for t0, t1, y0, y1, mat in pieces if mat == "plaster")
+        if plaster > 0:
+            out.append((run["key"], frame, plaster))
+    return out
+
+
+def _spans_cover(spans: list[tuple[float, float]], a: float, c: float) -> bool:
+    reach = a
+    for t0, t1 in sorted(spans):
+        if t0 > reach + GRID:
+            return False
+        reach = max(reach, t1)
+    return reach >= c - GRID
+
+
+def frame_gaps(doc: dict, m) -> list[str]:
+    beam = float(m.trim)
+    foot_line = doc["inputs"]["stone_to"]
+    vertices = {v["key"]: v for v in doc["vertices"]}
+    out = []
+    for run in doc["runs"]:
+        if run["kind"] != "exterior":
+            continue
+        pieces = _front_pieces(doc, run)
+        if not any(mat == "plaster" for *_, mat in pieces):
+            continue
+        foot, top, length = max(run["base"], foot_line), run["top"], run["length"]
+        timber = [(t0, t1, y0, y1) for t0, t1, y0, y1, mat in pieces if mat == "timber"]
+        for end, sides in zip(run["vertices"], (((0.0, beam), (-beam, 0.0)), ((length - beam, length), (length, length + beam)))):
+            v = vertices.get(end)
+            if v is None or v["part"] is None or v["face"] is None:
+                continue
+            if not any(_spans_cover([(y0, y1) for t0, t1, y0, y1 in timber if t0 <= a + GRID and t1 >= c - GRID], foot, top)
+                       for a, c in sides):
+                out.append(f"{run['key']}: the post at {end} shows no {beam:g} m timber face from {foot:g} to {top:g}")
+        bands = []
+        for y in sorted({y0 for *_, y0, _ in timber if foot - GRID <= y0 <= top - beam + GRID}):
+            spans = [(t0, t1) for t0, t1, y0, y1, mat in pieces if mat in ("timber", "clear") and y0 <= y + GRID and y1 >= y + beam - GRID]
+            if _spans_cover(spans, 0.0, length):
+                bands.append(y)
+        if not bands:
+            out.append(f"{run['key']}: storey {run['storey']} shows no {beam:g} m timber rail across its front")
+    return out
+
+
+def front_faults(doc: dict, m) -> list[str]:
+    return [f"{key}: frame {frame:.1f} is more than {float(m.frame_share):.2f} of plaster {plaster:.1f}"
+            for key, frame, plaster in front_shares(doc) if frame > float(m.frame_share) * plaster + 1e-6] + frame_gaps(doc, m)
+
+
 def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
     faults: dict[str, list[str]] = {}
     for h in headings:
@@ -1104,15 +1292,19 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
             faults[f"heading {h} diagnostics"] = [f"{d['code']}: {d['reason']}" for d in doc["diagnostics"]]
             continue
         found_all = [("overlaps", solid_overlaps(doc)), ("clear", clear_faults(doc)), ("loop", loop_faults(doc)),
-                     ("vertex", vertex_faults(doc)), ("walls", wall_faults(doc)), ("climb", climb_faults(doc)),
+                     ("vertex", vertex_faults(doc)), ("joint", joint_faults(doc)), ("walls", wall_faults(doc)), ("climb", climb_faults(doc)),
                      ("reach", reach_faults(doc)), ("floor", floor_cover_faults(doc)), ("stone", stone_faults(doc)),
                      ("base", base_closed_faults(doc)), ("column", column_faults(doc)),
                      ("level", level_faults(doc))]
+        if P.MEASURES[fixture.family].trim is not None:
+            found_all.append(("front", front_faults(doc, P.MEASURES[fixture.family])))
         if fixture.roof == plan_mod.BATTLEMENTS:
             found_all.append(("battlement", battlement_faults(doc)))
         if doc["roof"] is not None:
             found_all.append(("roof", roof_faults(doc)))
         found_all.append(("footing", footing_faults(doc)))
+        if doc["jetty"]["overhangs"]:
+            found_all.append(("jetty", jetty_faults(doc)))
         if doc["rooms"]:
             found_all.append(("far", far_mod.far_faults(far_mod.far_of(fixture, doc))))
         if doc["inputs"]["setting"] == "rock":
@@ -1206,8 +1398,29 @@ def face_samples(doc: dict, run: str, step: float = 0.25) -> set:
 
 
 def field_height(f: dict, x: float, z: float) -> float:
-    v = z if f["axis"] == "x" else x
-    return f["ridge_y"] - abs(v - f["ridge"]) * f["tan"]
+    return H.at(tuple(f["plane"]), x, z)
+
+
+def poly_of(f: dict) -> list:
+    return [tuple(p) for p in f["poly"]]
+
+
+def under(f: dict, x: float, z: float, slack: float = 1e-9) -> bool:
+    return H.contains(poly_of(f), x, z, slack)
+
+
+def roof_under(fields: list[dict], x: float, z: float) -> float | None:
+    heights = [field_height(f, x, z) for f in fields if under(f, x, z, 1e-6)]
+    return min(heights) if heights else None
+
+
+def hull_section(p: dict, x: float, z: float) -> tuple[float, float] | None:
+    ox, oy, oz = p["local"]["origin"]
+    cut = H.section(p["points"], p["faces"], x - ox, z - oz, 1e-6)
+    return None if cut is None else (oy + cut[0], oy + cut[1])
+
+
+SAMPLE_OFFSET = (0.013, 0.007)
 
 
 def roof_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
@@ -1215,19 +1428,19 @@ def roof_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
     roof = doc["roof"]
     fields = roof["fields"]
     rooms = doc["rooms"]
-    top = {}
+    points = set()
     for r in rooms:
         x0, z0, x1, z1 = r["rect"]
         i = 0
         while x0 + (i + 0.5) * step < x1:
             j = 0
             while z0 + (j + 0.5) * step < z1:
-                key = (round(x0 + (i + 0.5) * step, 3), round(z0 + (j + 0.5) * step, 3))
-                top[key] = max(top.get(key, 0), r["storey"] + 1)
+                points.add((round(x0 + (i + 0.5) * step + SAMPLE_OFFSET[0], 3), round(z0 + (j + 0.5) * step + SAMPLE_OFFSET[1], 3)))
                 j += 1
             i += 1
-    for (x, z), h in top.items():
-        over = [f for f in fields if f["height"] == h and f["plan"][0] <= x < f["plan"][1] and f["plan"][2] <= z < f["plan"][3]]
+    for x, z in sorted(points):
+        h = max(r["storey"] + 1 for r in rooms if r["rect"][0] <= x < r["rect"][2] and r["rect"][1] <= z < r["rect"][3])
+        over = [f for f in fields if f["height"] == h and under(f, x, z)]
         if len(over) != 1:
             out.append(f"({x}, {z}) at height {h} lies under {len(over)} roof fields")
     eave = doc["inputs"]["stand_ins"]["roof"]["eave"]
@@ -1236,7 +1449,7 @@ def roof_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
         while x < x1 - eave:
             z = z0 + eave + 0.01
             while z < z1 - eave:
-                if any(f["plan"][0] < x < f["plan"][1] and f["plan"][2] < z < f["plan"][3] for f in fields):
+                if any(under(f, x, z, -1e-9) for f in fields):
                     out.append(f"the hole at ({x:.2f}, {z:.2f}) is roofed")
                 z += step
             x += step
@@ -1304,11 +1517,21 @@ def roof_form_faults(doc: dict) -> list[str]:
         if drawn is None:
             out.append(f"{g['key']} is listed but not drawn")
             continue
-        f = next(f for f in roof["fields"] if f["range"] == g["range"])
-        px, py, pz = prism_peak(drawn)
-        if abs((pz if axis == "x" else px) - f["ridge"]) > 1e-3 or abs(py - f["ridge_y"]) > 1e-3:
-            out.append(f"{g['key']} peaks at {(pz if axis == 'x' else px):.3f}, {py:.3f}, not under the ridge "
-                       f"{f['ridge']:g} at {f['ridge_y']:.3f}")
+        fields = [f for f in roof["fields"] if f["range"] == g["range"]]
+        (ax, az), (bx, bz) = g["outer"]
+        nx, nz = g["xz"][0] - ax, g["xz"][1] - az
+        dx, dz = bx - ax, bz - az
+        length = math.hypot(dx, dz)
+        nx, nz = nx - (nx * dx + nz * dz) / length ** 2 * dx, nz - (nx * dx + nz * dz) / length ** 2 * dz
+        norm = math.hypot(nx, nz) or 1.0
+        for i in range(1, 20):
+            x = ax + dx * i / 20 + (nx / norm if g["step"] else 0.0) * 1e-3
+            z = az + dz * i / 20 + (nz / norm if g["step"] else 0.0) * 1e-3
+            want, cut = roof_under(fields, x, z), hull_section(drawn, x, z)
+            if want is None or cut is None or abs(cut[1] - want) > 1e-3:
+                out.append(f"{g['key']} stands {'nothing' if cut is None else f'{cut[1]:.3f}'} high at ({x:.2f}, {z:.2f}), "
+                           f"not up to the roof's underside {'(none)' if want is None else f'{want:.3f}'}")
+                break
     for p in doc["placements"]:
         if p["part"] == "roof_plane" and p["material"] != covering.material:
             out.append(f"{p['key']} is {p['material']}, the roof is {covering.material}")
@@ -1373,7 +1596,106 @@ def roof_form_faults(doc: dict) -> list[str]:
 
 def roof_faults(doc: dict) -> list[str]:
     return (roof_cover_faults(doc) + seam_faults(doc) + valley_faults(doc) + seat_faults(doc) + clash_faults(doc)
-            + roof_form_faults(doc))
+            + roof_form_faults(doc) + ridge_faults(doc) + gable_step_faults(doc) + roof_end_faults(doc))
+
+
+def roof_end_faults(doc: dict) -> list[str]:
+    roof, out = doc["roof"], []
+    frame = Frame(roof["axis"])
+    rects = [r["rect"] for r in doc["rooms"]]
+    plot = ([min(r[0] for r in rects), max(r[2] for r in rects)] if frame.axis == "x"
+            else [-max(r[3] for r in rects), -min(r[1] for r in rects)])
+    abut = doc["roof_ends"]["abut"]
+    for r in roof["ranges"]:
+        for idx, end in enumerate(r["cover_ends"]):
+            at = r["u"][idx]
+            gables = [g for g in roof["gables"] if g["range"] == r["key"] and abs(g["at"] - at) < 1e-9]
+            hips = [f for f in roof["fields"] if f["range"] == r["key"] and f["axis"] != roof["axis"]
+                    and (min(frame.uv(x, z)[0] for x, z in f["poly"]) < at - 1e-6 if idx == 0
+                         else max(frame.uv(x, z)[0] for x, z in f["poly"]) > at + 1e-6)]
+            if end == "gable":
+                if hips:
+                    out.append(f"{r['key']} end {idx} is a gable but carries a hip field")
+                continue
+            if frame.name(("u", idx)) in abut and abs(at - plot[idx]) < 1e-9:
+                out.append(f"{r['key']} end {idx} is {end} on the flush {frame.name(('u', idx))} side")
+            if not hips:
+                out.append(f"{r['key']} end {idx} is {end} but has no hip field")
+            if end == "hip" and gables:
+                out.append(f"{r['key']} end {idx} is a hip but stands a gable")
+            if end == "half" and not gables:
+                out.append(f"{r['key']} end {idx} is half-hipped but has no gable under its hip")
+    return out
+
+
+def gable_step_faults(doc: dict) -> list[str]:
+    roof, jetty, out = doc["roof"], doc["jetty"], []
+    word = jetty.get("gable", "")
+    frame = Frame(roof["axis"])
+    rects = [r["rect"] for r in doc["rooms"]]
+    plot = ([min(r[0] for r in rects), max(r[2] for r in rects)] if frame.axis == "x"
+            else [-max(r[3] for r in rects), -min(r[1] for r in rects)])
+    size = (float(P.jetty_size(P.MEASURES[doc["inputs"]["family"]], word))
+            if word in P.JETTY_WORDS and any(w != "none" for w in jetty["words"]) else 0.0)
+    verge = doc["inputs"]["stand_ins"]["roof"]["verge"]
+    ranges = {r["key"]: r for r in roof["ranges"]}
+    placed = {p["key"]: p for p in doc["placements"]}
+    steps = {s["key"]: s for s in roof.get("steps", [])}
+    soffits = [_extent(p) for p in doc["placements"] if p["part"] == "soffit"]
+    for g in roof["gables"]:
+        rng = ranges[g["range"]]
+        idx = 0 if abs(g["at"] - rng["u"][0]) < 1e-9 else 1
+        side = frame.name(("u", idx))
+        on_plot = abs(g["at"] - plot[idx]) < 1e-9 and rng["kind"] == "gable" and rng["ends"][idx] == "free"
+        want = size if on_plot and side in jetty["reach"] else 0.0
+        out_dir = {"north": -1, "west": -1, "south": 1, "east": 1}[side]
+        line = g["at"] if frame.axis == "x" else -g["at"]
+        axis = 0 if side in ("west", "east") else 2
+        drawn = placed.get(g["key"])
+        if drawn is not None:
+            lo, hi = _extent(drawn)
+            face = hi[axis] if out_dir > 0 else lo[axis]
+            if abs(face - (line + out_dir * want)) > 1e-6:
+                out.append(f"{g['key']}: the gable's {side} face stands at {face:.3f}, not {line + out_dir * want:.3f} "
+                           f"for a gable step of {want:g}")
+        fields = [f for f in roof["fields"] if f["range"] == g["range"]]
+        if fields and want:
+            ends = [f["plan"][1 if out_dir > 0 else 0] if axis == 0 else f["plan"][3 if out_dir > 0 else 2] for f in fields]
+            reach = max(ends) if out_dir > 0 else min(ends)
+            if abs(reach - (line + out_dir * (want + verge))) > 1e-6:
+                out.append(f"{g['key']}: the verge reaches {reach:.3f}, not {line + out_dir * (want + verge):.3f} past a "
+                           f"gable step of {want:g}")
+        step = steps.get(g["key"])
+        if want and (step is None or step["side"] != side or abs(step["depth"] - want) > 1e-9):
+            out.append(f"{g['key']}: steps out {want:g} on {side} but lists no such step for its joists")
+        if not want and step is not None:
+            out.append(f"{g['key']} steps out on {step['side']}, which is no reach side of a jettied gable end")
+        if want and step is not None:
+            out.extend(_soffit_gaps(g["key"], step, out_dir, axis, soffits))
+    return out
+
+
+def _soffit_gaps(key: str, step: dict, out_dir: int, axis: int, soffits: list) -> list[str]:
+    a, c = step["span"]
+    for i in range(1, 10):
+        for j in range(1, 10):
+            across = step["line"] + out_dir * step["depth"] * i / 10
+            along = a + (c - a) * j / 10
+            x, z = (across, along) if axis == 0 else (along, across)
+            if not any(lo[0] <= x <= hi[0] and lo[2] <= z <= hi[2] and abs(hi[1] - step["top"]) < 1e-6
+                       for lo, hi in soffits):
+                return [f"{key}: the underside of the gable step is open at ({x:.2f}, {z:.2f}), no soffit closes it"]
+    return []
+
+
+def ridge_faults(doc: dict) -> list[str]:
+    words, street = doc["ridge"]["words"], doc["ridge"]["street"]
+    if not words or not street:
+        return []
+    ends = Frame(doc["roof"]["axis"]).side(street)[0] == "u"
+    if ends != (words == "across"):
+        return [f"the ridge should run {words} the {street} street, but the street side is a roof {'end' if ends else 'eave'}"]
+    return []
 
 
 def seam_faults(doc: dict) -> list[str]:
@@ -1385,6 +1707,8 @@ def seam_faults(doc: dict) -> list[str]:
         lines |= {x0, x1} if roof["axis"] == "x" else {-z0, -z1}
     for f in roof["fields"]:
         rng = next(r for r in roof["ranges"] if r["key"] == f["range"])
+        if f["axis"] != roof["axis"]:
+            continue
         for u in f["u"]:
             if rng["u"][0] < u < rng["u"][1] and any(abs(u - c) < 1e-6 for c in lines):
                 out.append(f"{f['key']} ends on the internal room boundary {u:g}")
@@ -1406,12 +1730,16 @@ def seat_faults(doc: dict) -> list[str]:
         edge = f["edge_at"]
         mid_u = (f["u"][0] + f["u"][1]) / 2
         x, z = (mid_u, edge) if f["axis"] == "x" else (edge, -mid_u)
-        if abs(field_height(f, x, z) - f["top"]) > JOINT_TOLERANCE:
-            out.append(f"{f['key']}: underside {field_height(f, x, z):.4f} at the wall line, wall top {f['top']}")
-        p = next(p for p in doc["placements"] if p["key"] == f["key"])
-        drawn = box_underside(p, doc, x, z)
-        if drawn is not None and abs(drawn - field_height(f, x, z) - doc["inputs"]["floor"]) > 0.01:
-            out.append(f"{f['key']}: drawn underside {drawn:.4f} differs from the field {field_height(f, x, z):.4f}")
+        if abs(field_height(f, x, z) - f["seat"]) > JOINT_TOLERANCE:
+            out.append(f"{f['key']}: underside {field_height(f, x, z):.4f} at the wall line, its seat {f['seat']}")
+        p = next((p for p in doc["placements"] if p["key"] == f["key"]), None)
+        if p is None:
+            out.append(f"{f['key']} is listed but not drawn")
+            continue
+        cut = hull_section(p, x, z)
+        if cut is None or abs(cut[0] - field_height(f, x, z)) > 0.01:
+            out.append(f"{f['key']}: drawn underside {'(none)' if cut is None else f'{cut[0]:.4f}'} differs from the field "
+                       f"{field_height(f, x, z):.4f}")
     for g, p in drawn_gables(doc):
         if p is None:
             out.append(f"{g['key']} is listed but not drawn")
@@ -1422,34 +1750,22 @@ def seat_faults(doc: dict) -> list[str]:
     return out
 
 
-def box_underside(p: dict, doc: dict, x: float, z: float) -> float | None:
-    ox, oy, oz = p["local"]["origin"]
-    yaw, pitch = math.radians(p["local"]["yaw"]), math.radians(p["local"]["pitch"])
-    sx, sy, sz = p["size"]
-    fwd = (math.sin(yaw) * math.cos(pitch), -math.sin(pitch), math.cos(yaw) * math.cos(pitch))
-    up = (math.sin(yaw) * math.sin(pitch), math.cos(pitch), math.cos(yaw) * math.sin(pitch))
-    bx, by, bz = ox - up[0] * sy / 2, oy - up[1] * sy / 2, oz - up[2] * sy / 2
-    if abs(up[1]) < 1e-9:
-        return None
-    return by - (up[0] * (x - bx) + up[2] * (z - bz)) / up[1] + doc["inputs"]["floor"]
-
-
 def clash_faults(doc: dict, step: float = 1.0) -> list[str]:
     out = []
     fields = doc["roof"]["fields"]
     thick = doc["inputs"]["stand_ins"]["roof"]["thick"]
     for i, a in enumerate(fields):
         for b in fields[i + 1:]:
-            x0, x1 = max(a["plan"][0], b["plan"][0]), min(a["plan"][1], b["plan"][1])
-            z0, z1 = max(a["plan"][2], b["plan"][2]), min(a["plan"][3], b["plan"][3])
-            if x1 - x0 <= 1e-6 or z1 - z0 <= 1e-6:
+            shared = H.intersect(poly_of(a), poly_of(b))
+            if not shared or abs(H.area(shared)) <= 1e-6:
                 continue
             if a["height"] == b["height"]:
                 out.append(f"{a['key']} and {b['key']} overlap in plan")
                 continue
             hi, lo = (a, b) if a["height"] > b["height"] else (b, a)
-            for x in (x0 + 0.01, (x0 + x1) / 2, x1 - 0.01):
-                for z in (z0 + 0.01, (z0 + z1) / 2, z1 - 0.01):
+            cx, cz = sum(p[0] for p in shared) / len(shared), sum(p[1] for p in shared) / len(shared)
+            for px, pz in shared + [(cx, cz)]:
+                for x, z in ((px + (cx - px) * 0.01, pz + (cz - pz) * 0.01),):
                     top = field_height(lo, x, z) + thick / math.cos(math.atan(lo["tan"]))
                     if field_height(hi, x, z) < top - 1e-6:
                         out.append(f"{hi['key']} cuts {lo['key']} at ({x:.2f}, {z:.2f})")
