@@ -7,6 +7,7 @@ import unittest
 import unittest.mock
 from collections import Counter
 from dataclasses import replace
+from fractions import Fraction
 
 from tools.house_lab import checks, plan, town, vary
 from tools.house_lab import climb as C
@@ -2225,8 +2226,8 @@ class TimberFronts(unittest.TestCase):
         pairs = 0
         for a in self.town.houses:
             for b in self.town.houses:
-                for side in town.touching(a, b) if a is not b else ():
-                    if side not in ("east", "south"):
+                for side in town.touching(a, b) if a is not b and None not in (a.fixture, b.fixture) else ():
+                    if side not in ("east", "south") or plan.lift(a.plain) != plan.lift(b.plain):
                         continue
                     axis, along = (0, 2) if side == "east" else (2, 0)
                     line = a.extent()[2 if side == "east" else 3]
@@ -2238,34 +2239,33 @@ class TimberFronts(unittest.TestCase):
                                              and min(p[1][1], q[1][1]) - max(p[0][1], q[0][1]) > 1e-6, (a.key, b.key))
         self.assertTrue(pairs)
 
-    def test_a_corner_beyond_a_partial_touch_keeps_its_post(self):
-        partial = 0
-        for h in self.town.houses:
-            if h.fixture is None or P.MEASURES[h.plain.family].trim is None:
-                continue
-            w, d = h.plain.size
-            short = [(s, lo, hi) for s, lo, hi in h.plain.touch if (lo, hi) != (0, d if s in ("east", "west") else w)]
-            if not short:
-                continue
-            doc = town.built(h)
-            for v in doc["vertices"]:
-                if not (v["outer"] and v["part"] is not None and v["box"] is not None):
-                    continue
-                x, z = v["local"]
-                yielding = any((s == "west" and x == 0 and lo <= z <= hi) or (s == "north" and z == 0 and lo <= x <= hi)
-                               for s, lo, hi in h.plain.touch)
-                partial += any(lo > 0 or hi < (d if s in ("east", "west") else w) for s, lo, hi in short)
-                self.assertEqual(v["face"] is None, yielding, (h.key, v["key"]))
-        self.assertTrue(partial)
+    def _docs_with(self, key, shown):
+        docs = {h.key: town.built(h) for h in self.town.houses}
+        h = next(h for h in self.town.houses if h.key == key)
+        docs[key] = plan.build(replace(h.fixture, shown=shown), 0)
+        return docs
 
-    def test_an_exposed_corner_without_its_post_is_refused(self):
-        h3 = next(h for h in self.town.houses if h.key == "h3")
-        doc = town.built(h3)
-        corner = next(v for v in doc["vertices"] if v["outer"] and v["part"] is not None and v["local"] == [0.0, 0.0])
-        self.assertIsNotNone(corner["face"])
-        vertices = [dict(v, face=None) if v is corner else v for v in doc["vertices"]]
-        found = checks.frame_gaps(dict(doc, vertices=vertices), P.MEASURES[h3.plain.family])
-        self.assertTrue(any(corner["key"] in f and "no touching stretch" in f for f in found), found)
+    def test_every_corner_given_away_is_shown_by_a_neighbour(self):
+        docs = {h.key: town.built(h) for h in self.town.houses}
+        given = sum(v["face"] is None for d in docs.values() if d for v in d["vertices"]
+                    if v["outer"] and v["part"] is not None and v["box"] is not None)
+        self.assertTrue(given)
+        self.assertEqual(town.exposed_corner_faults(self.town, docs), [])
+
+    def test_a_corner_given_to_a_neighbour_without_a_frame_is_refused(self):
+        h12 = next(h for h in self.town.houses if h.key == "h12")
+        corners = tuple((0, Fraction(0), Fraction(z)) for z in (0, 16, 32))
+        found = town.exposed_corner_faults(self.town, self._docs_with("h12", corners))
+        self.assertEqual(len(found), 3, found)
+        self.assertTrue(all(f.startswith("h12:") and "no neighbour shows a post" in f for f in found), found)
+        self.assertIsNotNone(h12.fixture)
+
+    def test_a_corner_given_above_a_lower_neighbour_is_refused(self):
+        cell = next(h for h in self.town.houses if h.key == "cell-1")
+        top = max(cell.storeys())
+        self.assertNotIn(top, {n for n, _, _ in cell.plain.shown})
+        found = town.exposed_corner_faults(self.town, self._docs_with("cell-1", cell.fixture.shown + ((top, Fraction(0), Fraction(0)),)))
+        self.assertTrue(any(f.startswith("cell-1:") and "no neighbour shows a post" in f for f in found), found)
 
     def test_a_yielding_corner_that_shows_a_post_is_refused(self):
         doc = next(d for d in (town.built(h) for h in self.town.houses) if d and any(

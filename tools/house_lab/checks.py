@@ -1175,21 +1175,11 @@ def _spans_cover(spans: list[tuple[float, float]], a: float, c: float) -> bool:
     return reach >= c - GRID
 
 
-def _touched(doc: dict, at: list[float]) -> bool:
-    rects = [r["rect"] for r in doc["rooms"]]
-    x0, z0 = min(r[0] for r in rects), min(r[1] for r in rects)
-    x1, z1 = max(r[2] for r in rects), max(r[3] for r in rects)
-    line = {"west": (0, x0), "east": (0, x1), "north": (1, z0), "south": (1, z1)}
-    return any(abs(at[line[side][0]] - line[side][1]) <= GRID and lo - GRID <= at[1 - line[side][0]] <= hi + GRID
-               for side, lo, hi in doc["inputs"]["touch"])
-
-
 def frame_gaps(doc: dict, m) -> list[str]:
     beam = float(m.trim)
     foot_line = doc["inputs"]["stone_to"]
     vertices = {v["key"]: v for v in doc["vertices"]}
-    out = [f"{v['key']} stands on no touching stretch yet shows no post face" for v in vertices.values()
-           if v["outer"] and v["part"] is not None and v["box"] is not None and v["face"] is None and not _touched(doc, v["local"])]
+    out = []
     for run in doc["runs"]:
         if run["kind"] != "exterior":
             continue

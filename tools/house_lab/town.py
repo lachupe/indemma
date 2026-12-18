@@ -822,15 +822,39 @@ def touch(house: House, houses) -> tuple[tuple[str, Fraction, Fraction], ...]:
     return tuple(sorted(out))
 
 
+@functools.cache
+def _corners(fixture: plan.Fixture) -> tuple[tuple[int, Fraction, Fraction], ...]:
+    return tuple(sorted((v.storey, v.at[0], v.at[1]) for v in plan.lone_or_rooms(fixture)[2].values()
+                        if "" in v.rooms and v.part is not None and v.box is not None))
+
+
+def shown(house: House, houses) -> tuple[tuple[int, Fraction, Fraction], ...]:
+    (x, z), (w, d) = house.at, house.footprint
+    lift = plan.lift(house.plain)
+    out = set()
+    for o in houses:
+        if o is house or o.fixture is None:
+            continue
+        sides = {s for s in touching(house, o) if s in ("west", "north")}
+        if not sides or plan.lift(o.plain) != lift:
+            continue
+        for n, vx, vz in _corners(o.plain):
+            px, pz = o.at[0] + vx - x, o.at[1] + vz - z
+            if ("west" in sides and px == 0 and 0 <= pz <= d) or ("north" in sides and pz == 0 and 0 <= px <= w):
+                out.add((n, px, pz))
+    return tuple(sorted(out))
+
+
 def _abut(houses: list[House]) -> list[House]:
     out = []
     for h in houses:
         touched_local = touch(h, houses)
-        if h.plain is None or touched_local == h.plain.touch:
+        posts = shown(h, houses) if h.plain is not None else ()
+        if h.plain is None or (touched_local, posts) == (h.plain.touch, h.plain.shown):
             out.append(h)
             continue
         touched = stretches(h, houses)
-        plain = replace(h.plain, touch=touched_local)
+        plain = replace(h.plain, touch=touched_local, shown=posts)
         moves = []
         for o in h.plain.openings:
             if o.kind == "window" and walled(h, plain, o, touched):
@@ -901,8 +925,8 @@ def build_town() -> Town:
         _house("thatched", _cottage(), "narrow", "playable", "plinth", "small"),
     ] + plots, narrow, 220, face="south")
     frontages = (lane_front, wide_front, square_front, slope_front, north_front, south_front)
-    town_rows = _abut(lane_row + wide_row + square_row + slope_row + narrow_north + narrow_south)
-    town_rows = [replace(h, fixture=None) if h.role == "placeholder" else h for h in town_rows]
+    town_rows = _abut([replace(h, fixture=None) if h.role == "placeholder" else h
+                       for h in lane_row + wide_row + square_row + slope_row + narrow_north + narrow_south])
 
     outer = [
         replace(_house("khuzur", _khuzur(), "camp", "walkable_outer_house", "none", "big", rows=("C1", "B1", "B2", "B3"),
@@ -1292,6 +1316,23 @@ def _gap_faults(gap: Gap, a: House, b: House, space: float, streets: dict[str, S
     return out
 
 
+def _corner_at(house: House, v: dict) -> tuple[float, float, float]:
+    px, pz = house.fixture.pivot
+    return (round(v["at"][0] + float(house.at[0] + px), plan.ROUND), round(v["at"][1], plan.ROUND),
+            round(v["at"][2] + float(house.at[1] + pz), plan.ROUND))
+
+
+def exposed_corner_faults(town: Town, docs: dict[str, dict | None]) -> list[str]:
+    houses = [h for h in town.houses if docs.get(h.key) is not None]
+    posts = {(_corner_at(h, v), h.key) for h in houses for v in docs[h.key]["vertices"]
+             if v["outer"] and v["part"] is not None and v["face"] is not None}
+    return [f"{h.key}: {v['key']} gives its post away, yet no neighbour shows a post at "
+            f"{', '.join(f'{c:g}' for c in _corner_at(h, v))}"
+            for h in houses for v in docs[h.key]["vertices"]
+            if v["outer"] and v["part"] is not None and v["box"] is not None and v["face"] is None
+            and not any((_corner_at(h, v), o.key) in posts for o in houses if o is not h)]
+
+
 def town_faults(town: Town | None = None) -> dict[str, list[str]]:
     town = town or build_town()
     docs = {h.key: built(h) for h in town.houses}
@@ -1299,7 +1340,8 @@ def town_faults(town: Town | None = None) -> dict[str, list[str]]:
     flush = [f for h in town.houses if docs[h.key] is not None
              for f in flush_faults(h, docs[h.key], cache[h.key], stretches(h, town.houses))]
     found = {"streets": street_faults(town, cache), "neighbours": neighbour_faults(town, cache), "flush": flush,
-             "openings": opening_faults(town), "splits": split_faults(town, docs)}
+             "openings": opening_faults(town), "splits": split_faults(town, docs),
+             "corners": exposed_corner_faults(town, docs)}
     for h in town.houses:
         faults = house_faults(h)
         for name, rows in faults.items():
