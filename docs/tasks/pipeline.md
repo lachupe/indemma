@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 10, package 0, baking 0, shots 31, live 39, user 19 (99 in flight).
+Counts: fixing 0, gate 10, package 0, baking 0, shots 31, live 40, user 19 (100 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -65,7 +65,7 @@ none
 - [FIX.361](../../docs/tasks/backlog/fixes/FIX.361.md) No test keeps the mapper's social lines in step with data/socials/soc… (needs-verification, P3) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.846](../../docs/tasks/backlog/fixes/FIX.846.md) A hand prop's settle handler outlives a freed figure (lambda capture… (needs-verification, P3) — no branch — landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 
-## live (39) — awaiting a scenario, measurement, live check, review or user decision
+## live (40) — awaiting a scenario, measurement, live check, review or user decision
 
 - [FIX.1172](../../docs/tasks/backlog/fixes/FIX.1172.md) Bree, Prancing Pony — restore five rooms at town scale and one exteri… (needs-verification, P0) — fix/1172-pony-in-bree — Coordinator · scenario · Walk the five rooms and return at town scale
 - [FIX.1203](../../docs/tasks/backlog/fixes/FIX.1203.md) A window is a finish of the wall it sits in: RoomWindows places windo… (needs-verification, P0) — no branch — Coordinator · identify builder with ticket_review.py attribute FIX.1203 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
@@ -105,6 +105,7 @@ none
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 - [PERF.126](../../docs/tasks/backlog/perf/PERF.126.md) Warm-up held set: hold the 17 unheld shader files, expire walk kinds,… (needs-verification, P2) — perf/126-unheld-1217 — Coordinator · scenario · tools/warm_kinds.sh --check prints 0 spatial shader files on no format; a walk kind unseen in 3 walks is gone after the next walk; a start reads and writes no user://warm_kinds.json and logs a drawn-but-not-held kind once with its count
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
+- [PERF.148](../../docs/tasks/backlog/perf/PERF.148.md) The land fill ran 4.7 s of the 2.0 s it is allowed on the laptop (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.148 --session=ID · Coordinator · measurement · numbers in the acceptance read back from the laptop log
 - [PERF.152](../../docs/tasks/backlog/perf/PERF.152.md) Log which CPU core the main thread runs on, and whether it is a P or… (needs-verification, P2) — perf/core-log-1218 — Coordinator · measurement · frames.jsonl of a headless run has the core header, the core in long frames, the minute's samples; core_meter_smoke prints a sample under 0.05 ms
 
 ## user (19) — waiting for the user's own check
