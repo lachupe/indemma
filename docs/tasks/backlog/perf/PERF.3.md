@@ -1,11 +1,11 @@
 ---
 id: "PERF.3"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.331"]
-owner: "Coordinator"
+owner: "unassigned"
 ---
 
 # PERF.3 — asynchronous model loading with cheap stand-ins: never wait for a file in a frame
