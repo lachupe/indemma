@@ -5,6 +5,15 @@ import os
 import sys
 
 SYSTEM = ("/proc/", "/sys/", "/dev/")
+PART = "#"
+
+
+def parted(path):
+    """(file, selector) of a part of a keyed table read in parts (bake/shared/keyed_table.py, `<file>#<selector>`), None for a whole file."""
+    file, mark, selector = str(path).rpartition(PART)
+    if not mark or os.sep in selector or not file.endswith(".json"):
+        return None
+    return file, selector
 
 
 def file_sha(path, viewed=False):
@@ -22,7 +31,10 @@ def _file_sha(path, viewed):
     """The sum a call is keyed by for the file at `path`: the found layer's (bake/shared/found_layer.py sum_of(), its view of the data, ADR 0354)
     where `path` is the stack's found layer or the call read it as one (`viewed`), else the sha256 of its bytes; a folder (the map seed) by
     the names and sums of every file under it, so that a call keyed by the folder is keyed by its files even where it read them from a
-    memo of this process and opened none; "missing" where there is none."""
+    memo of this process and opened none; "missing" where there is none; a part of a keyed table by what it reads (keyed_table.sum_of())."""
+    if parted(path):
+        from bake.shared import keyed_table
+        return keyed_table.sum_of(path)
     if viewed:
         from bake.shared import found_layer
         return found_layer.sum_of(path) if os.path.isfile(path) else "missing"

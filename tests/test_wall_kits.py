@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.rooms import transform_rooms
 from bake.room_rules import wall_kits
-from bake.shared import manifest  # noqa: E402
+from bake.shared import keyed_table, manifest  # noqa: E402
 
 RULE_DATA = re.compile(r'"(data/(?:props|vocab)/[A-Za-z0-9_./]+\.json)"')
 
@@ -75,7 +75,8 @@ class TheRoomsStepsKey(unittest.TestCase):
             with open(path, encoding="utf-8") as handle:
                 named.update(RULE_DATA.findall(handle.read()))
         self.assertIn("data/props/wall_kits.json", named)
-        self.assertFalse(sorted(named - set(row.data)), "a rule data file read outside the step's key")
+        self.assertFalse(sorted(named - set(row.data) - set(keyed_table.TABLES)),
+                         "a rule data file read outside the step's key (a keyed table is keyed by the parts the step's record read)")
 
 
 if __name__ == "__main__":

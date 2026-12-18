@@ -9,7 +9,7 @@ show what changes." / "we expect the blast radius of changes to be rational and 
 Inputs: the map seed, the shipped hand and reading layers (`entry` pieces), the people (`people` pieces, bake/people/transform_people.py) and the
 layout (`layout_room` and `layout_space` pieces, bake/layout_rooms/transform_layout_rooms.py, which runs before this step). One run: the pieces changed
 since the step's cursor become the per-room run's tokens (a room, a cell, a space; a layer section that is no room's, the layout's
-`meta` or a new store or code key: the whole map), and per_room.run() decides again only the records, rooms and frames whose reads hold
+`meta` or a new store or code key: the whole map; a moved part of a keyed table, transform.moved_parts()), and per_room.run() decides again only the records, rooms and frames whose reads hold
 one of them; the rest keep their pieces. An edit passes updates and deletions to the store together. The checks
 stop the step with nothing put: a face in two records or a side of a room in none (FaceHole), an order that is not the records
 (NotTheEmit), any of bake/edges/checks.py (checks.Problems). The front stairs are the layout step's: the kinds this step put before
@@ -83,6 +83,8 @@ def tokens_of(changed, catalogue, tx=None):
             found.add(reads.room_token(SPACE, key))
         elif kind == LAYOUT and key != META:
             found.add(key)
+        elif kind == transform.PART:
+            found.add(key)
         elif kind == "entry":
             rooms, space = input_view.entry_targets(tx, key, catalogue)
             if rooms is None:
@@ -133,19 +135,18 @@ class Previous(dict):
         return self.tx.readers(per_room.READS, tokens)
 
 
-def changed_since(tx, catalogue):
-    from bake.shared import code_ran
-    state = tx.step(NAME)
-    if not code_ran.Kept.of(tx, NAME, state["code"]).fresh():
+def changed_since(tx, got, catalogue):
+    if getattr(got, "whole", True):
         return per_room.ALL, False
-    changes = transform.read_changes(STEP, tx, state["seen"])
+    state = tx.step(NAME)
+    changes = transform.read_changes(STEP, tx, state["seen"]) + [(transform.PART, name) for name in got.parts or ()]
     local = all(kind not in ("room", "exit", "cell") for kind, key in changes)
     return tokens_of(changes, catalogue, tx=tx), local
 
 
 def compute(calls, tx, got):
     catalogue = Catalogue.read(RUN["map"])
-    changed, local = changed_since(tx, catalogue)
+    changed, local = changed_since(tx, got, catalogue)
     step = step_of(tx, got, catalogue, local and changed != per_room.ALL)
     before = None if changed == per_room.ALL else Previous(tx, local)
     first_run = len(piece_runner.RUNS)
@@ -204,7 +205,8 @@ def export(tx, got, say=print):
 
 
 STEP = transform.Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
-                      reads_piece=reads_piece, SKIPPABLE=SKIPPABLE, INDEXES=INDEXES, KINDS=KINDS, RETIRED=RETIRED)
+                      reads_piece=reads_piece, SKIPPABLE=SKIPPABLE, INDEXES=INDEXES, KINDS=KINDS, RETIRED=RETIRED,
+                      PARTS=(per_room.READS, per_room.FACTS))
 
 
 def main(argv=None):

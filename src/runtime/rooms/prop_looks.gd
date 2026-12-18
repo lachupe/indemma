@@ -278,7 +278,7 @@ const KIT_STYLES: JSON = preload("res://data/props/kit_styles.json")
 
 ## The style of the kit `piece` comes from (data/props/kit_styles.json), or "" for a piece of no styled kit.
 static func style_of(piece: String) -> String:
-	var kit: String = str((NatureKit.imported_pieces().get(piece, {}) as Dictionary).get("kit", ""))
+	var kit: String = str(ImportedPieces.value(piece, "kit", ""))
 	return str(((KIT_STYLES.data as Dictionary).get("styles", {}) as Dictionary).get(kit, "")) if not kit.is_empty() else ""
 
 ## The prop styles the space `space` may not draw (MapLayout.space_of()), none for most.

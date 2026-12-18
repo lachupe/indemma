@@ -12,7 +12,7 @@ from contextlib import nullcontext
 from bake.inputs import portal_change
 from bake.room_tiles import kinds
 from bake.ways import seat_pieces, way_pieces
-from bake.shared import code_ran, game_file, manifest, paths, reads, step_record
+from bake.shared import code_ran, game_file, keyed_table, manifest, paths, reads, step_record
 from bake.shared.store import Store, canon, store_path
 
 STEP = "room_tiles"
@@ -212,12 +212,21 @@ def shard_command(map_path, folder, stamps, shard, shards):
             "--out=%s" % folder, "--stamps=%s" % stamps, "--shard=%d/%d" % (shard, shards)]
 
 
+def step_data(parts):
+    """The data field of 8t: its declared tables (manifest.step_data()) and the sum now of each keyed-table part its last runs read
+    (`parts`, kept as kinds.FILE "parts"), so a change to a part it read re-runs it and a change to any other part of the table does not."""
+    sums = dict(manifest.step_data(STEP))
+    sums.update((name, keyed_table.sum_of(keyed_table.path_of(name))) for name in parts)
+    return code_ran.data_state(sums)
+
+
 def run(world, map_path, shards, store, say=print):
     began = time.time()
     stamp = kinds.code_stamp()
     code = kinds.code_key(stamp)
-    data = code_ran.data_state(manifest.step_data(STEP))
     with store.tx() as tx:
+        held_parts = list(tx.get(kinds.FILE, "parts") or [])
+        data = step_data(held_parts)
         seq = tx.seq_now()
         signature = proof(tx, world, code, data)
         scope, reason = select(tx, STEP, signature)
@@ -239,7 +248,8 @@ def run(world, map_path, shards, store, say=print):
             say("room tiles: %d prop plans retained, %d to check" % (len(plans), len(scope) - len(plans)))
         with open(stamps, "wb") as handle:
             handle.write(game_file.encode({"stamps": kept, "plans": plans, "rooms": sorted(scope) if scope is not None else None}, native=True))
-        env = dict(os.environ, MUME_WORLD_FINE=os.path.realpath(world))
+        parts_folder = os.path.join(folder, "parts")
+        env = keyed_table.godot_env(parts_folder, dict(os.environ, MUME_WORLD_FINE=os.path.realpath(world)))
         runs = []
         for shard in range(shards):
             log = open(os.path.join(folder, "shard_%d.log" % shard), "w")
@@ -267,11 +277,19 @@ def run(world, map_path, shards, store, say=print):
             raise SystemExit(1)
         if len(dial) != 1:
             raise SystemExit("room_tiles: the shards read different distance dials: %s" % sorted(dial))
+        try:
+            read_parts = keyed_table.godot_parts(parts_folder, shards)
+        except keyed_table.PartsLost as lost:
+            say("room_tiles: the incomplete run keeps its work queued\n%s" % lost)
+            raise SystemExit(1)
+        parts_now = read_parts if scope is None else sorted(set(held_parts) | set(read_parts))
+        keyed_table.hand(parts_now)
         with store.tx() as tx:
             produced += take_chunks(store, folder, code, seen, data, tx)
             gone = sweep(store, seen, scope, tx)
             tx.put(kinds.FILE, "code", stamp, STEP)
             tx.put(kinds.FILE, "dial", dial.pop(), STEP)
+            tx.put(kinds.FILE, "parts", parts_now, STEP)
             finish(tx, STEP, signature, seq, scope is None)
     say("room tiles: %d room families seen, %d produced, %d gone, in %.0f s (%d shards, %d stamps kept)" % (
         len(seen), produced, len(gone), time.time() - began, shards, len(kept)))

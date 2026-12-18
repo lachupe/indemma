@@ -12,7 +12,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import recipe  # noqa: E402
 from bake.room_tiles import export, kinds, packed, produce  # noqa: E402
-from bake.shared import game_file  # noqa: E402
+from bake.shared import game_file, keyed_table  # noqa: E402
 from bake.shared.store import Store, Tx  # noqa: E402
 from bake.tiles import pack  # noqa: E402
 
@@ -284,6 +284,7 @@ class RoomTilesStore(unittest.TestCase):
             rows = [sample[key] for key in (request["rooms"] if request["rooms"] is not None else sorted(sample))]
             (folder / "shard_0_000000.emit").write_bytes(game_file.encode(rows, native=True))
             (folder / "shard_0.dial").write_text("cd" * 32)
+            (Path(kwargs["env"][keyed_table.PARTS_ENV]) / (keyed_table.PARTS_FILE + "1.txt")).write_text("")
             return Shard()
 
         def run():
