@@ -679,3 +679,4 @@ User, verbatim (2026-12-17): "How do you plan to fill the houses with actual tex
   - `tools/godot_slot.sh tools/headless_gpu_run.sh --out=<storage>/material-trial --method=forward_plus --gpu=auto --done='^done house_lab_view' -- --script res://tools/house_lab_view.gd -- --town=auto --views=h7-street,h7-corner,h7-back --look=LOOK --measure`
   - the same with `--views=colonnade-hall-inside,colonnade-hall-inside2,colonnade-hall-overhead --roof=off`.
   - `--measure` prints `MEASURE look= draw_calls= cpu_ms= gpu_ms=` for the first view.
+- 2026-12-18 state: main merged in (24a7a581f8); the store pack `house_materials` pushed (store 63e22550) and recorded in `data/store.json`. The captures move to the edit machine (the user, 2026-12-18): `tools/store.sh pull`, `tools/worktree_setup.sh`, then the eight runs above one at a time, the user's look, a fresh review, PLEASE LAND.
