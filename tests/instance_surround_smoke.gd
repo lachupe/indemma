@@ -328,12 +328,7 @@ func check_held_floor(window: MapWindow, surround: InstanceSurround) -> void:
 	surround.finish()
 
 static func left_hole(surround: InstanceSurround, id: String) -> bool:
-	var known: Dictionary = surround._gathered.get(surround.key, {})
-	var rect: Rect2 = SurroundMesh.window_rect(surround._catalogue.layout.rect_of(id), surround.map_window.origin)
-	for hole: Dictionary in known.get("holes", []):
-		if bool(hole.get("left_to_land", false)) and (hole["rect"] as Rect2).is_equal_approx(rect):
-			return true
-	return false
+	return surround.left_to_land(id)
 
 func explore(xml_path: String, overlay_path: String) -> void:
 	app.startup_watch.begin_load(xml_path, overlay_path)
