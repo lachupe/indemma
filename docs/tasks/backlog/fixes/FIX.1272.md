@@ -10,6 +10,9 @@ verification: {"visual": "North door at East Gate of Bree (120219) is unobstruct
 topic_plan: "self"
 fast_check: "Focused bake/surround door-clearance rule test"
 deep_check: "quick_gate.sh + bake + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 2 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1272 — Earth mound blocks north door at East Gate of Bree (120219)
