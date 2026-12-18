@@ -12,9 +12,10 @@ fast_check: "core_meter_smoke"
 deep_check: "headless game run on the test machine: header, core in long frames, minute samples"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
 landed: "d6f29f40bbc9 2026-12-18"
+checked: {"measurement": {"condition": "frames.jsonl of a headless run has the core header, the core in long frames, the minute's samples; core_meter_smoke prints a sample under 0.05 ms", "landed": "d6f29f40bbc9 2026-12-18", "evidence": "Read back: <storage>/tmp/indemma-tests-1897803/core_meter_smoke.log (after the fix commit): 17 checks passed, one core sample takes 32.6 usec (under 0.05 ms). Headless run <storage>/perf/loadtest-1218/state-q1218-full/.../logs/frames.jsonl (2026-12-18 13:43): header line {core_kinds unknown, core_sampled true, p/e counts 0}, long-frame line carries core 9 and core_kind unknown, minute line has core_samples 60 and cores_seen 0-11."}}
 stage: "live"
 branch: "perf/core-log-1218"
-stage_note: "Coordinator \u00b7 measurement \u00b7 frames.jsonl of a headless run has the core header, the core in long frames, the minute's samples; core_meter_smoke prints a sample under 0.05 ms"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare PERF.152"
 ---
 
 # PERF.152 — Log which CPU core the main thread runs on, and whether it is a P or an E core
