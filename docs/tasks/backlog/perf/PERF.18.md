@@ -146,3 +146,15 @@ warm-up had not finished (or a kind it does not hold), queued behind other compi
 Next: name the kinds compiled in that frame (CompileWait / drawn-but-not-held lines), check whether entry came before
 the warm-up's hold finished (ADR 0419), and repeat once with INDEMMA_MAIN_CORE=0 to rule the pin out. Goal: no draw ever waits on a compile on the main
 thread (macOS shows the beachball after about 2 s without events).
+
+### 2026-12-18 laptop, second run (warm shader cache): a cave entry stalls 6 s on an unheld kind
+
+The user: "Entering a cave instance takes like 5 seconds too". Frame 3606 (13:46:02 UTC): 5,953 ms, draw 5,791 ms, main
+thread blocked 5,815 ms, held only 191 ms (not the arrival hold). The run's only unheld kinds:
+`world_terrain_bake.gdshader#23#3#0` (again) and `cave_shell_top.gdshader#463#3#0`, the second at the cave entry. So
+the held set misses at least two owners' kinds (PERF.126's owner declarations: LandBake's bake pass, the cave shell's
+top in format 463), and a miss costs a multi-second freeze on the laptop iGPU. The user's "going outdoors, the first
+frame takes like 5 seconds" is a different thing: frames 3463-3467 (about 4 s) are the arrival hold (held 300-970 ms
+a frame) plus work (side_draw.near 825 ms, fill.retire 406 ms, body_room 404 ms), no compile.
+Next: make both owners declare these kinds (and a census that fails on any unheld kind in the walk), then the laptop
+walk again. Evidence: <storage>/perf/pcores-1218/run6-stdout.log, frames.jsonl of the user's log folder.
