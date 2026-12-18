@@ -1,7 +1,7 @@
 ---
 id: "FIX.1236"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"measurement": "numbers in the acceptance read back from the lapt
 topic_plan: "self"
 fast_check: "unit test named in Validation"
 deep_check: "laptop run read back with the commit"
-stage: "gate"
-branch: "fix/sound-preload-1217"
-stage_note: "gated, requeued 12-18; no bake"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
-assignment: {"session": "f0ffa217-da62-406a-9669-09db27bf1a09", "machine": "archalpha", "started": "2026-12-17T22:05:56Z"}
+landed: "466a7d58c21b 2026-12-18"
+stage: "live"
+branch: "fix/sound-preload-1217"
+stage_note: "Coordinator \u00b7 measurement \u00b7 numbers in the acceptance read back from the laptop log"
 ---
 
 # FIX.1236 — Sound beds and points are read after the Loading step: missing from the ADR 0404 preload list
