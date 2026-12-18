@@ -101,6 +101,12 @@ func setup() -> void:
 	log_off.setup()
 	register_proxy(ports.ui.hud.menu.registry)
 
+func follow_loading() -> void:
+	var monitor: StartupMonitor = loading_panel.monitor if loading_panel != null else null
+	if monitor != null and not monitor.changed.is_connected(follow_loading):
+		monitor.changed.connect(follow_loading)
+	screen.set_loading(monitor != null and monitor.is_active())
+
 
 func register_proxy(registry: MenuRegistry) -> void:
 	var target: String = SettingsWindow.PATH + "/" + SettingsWindow.CONNECTION
@@ -132,6 +138,7 @@ func blocking() -> bool:
 
 func open_start(why: String = "") -> void:
 	setup()
+	follow_loading()
 	set_in_game(false)
 	if ports.body.look.looking:
 		ports.body.look.set_looking(false)

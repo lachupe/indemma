@@ -51,8 +51,11 @@ func run() -> void:
 			"%s has room inside the frame and is centred vertically: %s in %s" % [control.name, rect, corner])
 	var loading: LoadingPanel = app.loading_panel
 	app.startup.start_run("demo.xml")
+	app.startup.poll()
 	loading.details_button.pressed.emit()
 	await settle()
+	check(screen.log_in_button.disabled and screen.offline_button.disabled,
+		"while the world loads, Play online and Play offline wait")
 	check(loading.details.is_visible_in_tree(), "the startup details open over the start screen")
 	app.hud.settings_button.pressed.emit()
 	await settle()
@@ -66,6 +69,11 @@ func run() -> void:
 	loading.details_button.pressed.emit()
 	await settle()
 	check(not app.hud.top_status.visible, "and no status pills: frame times, link, capture and examine wait for the game")
+	app.startup.settle()
+	app.startup.poll()
+	await settle()
+	check(not screen.log_in_button.disabled and not screen.offline_button.disabled,
+		"once the world has loaded, Play online and Play offline open")
 	var veil: LogoScreen = app.hud.gate.veil
 	check(veil.mouse_filter == Control.MOUSE_FILTER_STOP and veil.ground.mouse_filter == Control.MOUSE_FILTER_STOP,
 		"the backdrop takes the clicks, so none reaches the world behind it")
