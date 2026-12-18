@@ -9883,7 +9883,7 @@
   },
   {
    "id": "wall.kit_table",
-   "sees": "which pieces, variants, door leaves and colour each wall kit has, which kit stands under a roof, how often a wall is varied, the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size",
+   "sees": "which pieces, variants, door leaves and colour each wall kit has, the stone pictures a kit is drawn in instead of its own (RockMass.STONE_MAPS), which kit stands under a roof, how often a wall is varied, the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size",
    "stage": "shared data",
    "owner": "data/props/wall_kits.json",
    "record": "",
