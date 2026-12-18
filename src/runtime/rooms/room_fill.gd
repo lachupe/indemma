@@ -132,6 +132,8 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	_order = PackedInt32Array(order)
 	stage = READING
 	_task = FanOut.start(_read_at, count, "RoomFill.read")
+	if PropPrefabs.on():
+		MaterialLibrary.prefabs().plan(catalogue, overlay)
 	if prepare:
 		start_shells(TileStore.of(catalogue))
 	if prepare_walls:
@@ -222,6 +224,13 @@ func step(until: int, block: bool = false) -> void:
 	at = _spend(&"looks", at)
 	_to_look.clear()
 	_looks.clear()
+	if PropPrefabs.on() and MaterialLibrary.prefabs().planning() and not block and not KitLoad.is_ready():
+		kit_waits += 1
+		return
+	if PropPrefabs.on() and not MaterialLibrary.prefabs().prepare_some(until):
+		_spend(&"props", at)
+		return
+	at = _spend(&"props", at)
 	while not _to_close.is_empty() and catalogue != null:
 		close_some(catalogue, until)
 		if until >= 0 and Time.get_ticks_usec() >= until:

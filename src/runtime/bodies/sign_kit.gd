@@ -277,10 +277,24 @@ static func diamond_outline(size: float, seed: int) -> PackedVector2Array:
 ## diamond board edged in a band of madder (harm, HARMS) or ochre (advice), one big symbol painted on it and no words.
 ## A deathtrap's stands taller on a thicker, nearly black post with a skull on its top (the user: "keep the skull"), its
 ## diamond lower down. `seed` leans it a little its own way.
+const SKULL_TURN_STEP: float = 0.1
+
 static func warning_sign(kind: String, seed: int = 0) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var sign := RoomObjectView.new()
+	var deadly: bool = kind == DEATH
+	var skull_turn: float = snappedf(rng.randf_range(-0.2, 0.2), SKULL_TURN_STEP) if deadly else 0.0
+	if PropPrefabs.on():
+		MaterialLibrary.prefabs().shape(sign, "warning|%s|%.1f" % [kind, skull_turn], warning_board.bind(sign, kind, skull_turn))
+	else:
+		warning_board(sign, kind, skull_turn)
+	sign.rotation = Vector3(rng.randf_range(-0.03, 0.03), rng.randf_range(-0.1, 0.1), rng.randf_range(-0.03, 0.03))
+	var holder := Node3D.new()
+	holder.add_child(sign)
+	return holder
+
+static func warning_board(sign: RoomObjectView, kind: String, skull_turn: float) -> void:
 	sign.shape_kind = "warning_" + kind
 	var deadly: bool = kind == DEATH
 	var height: float = DEATH_HEIGHT if deadly else WARNING_HEIGHT
@@ -288,14 +302,12 @@ static func warning_sign(kind: String, seed: int = 0) -> Node3D:
 	var width: float = POST_WIDTH * (1.7 if deadly else 1.3)
 	var dark: StandardMaterial3D = sign.material(DEATH_POST if deadly else WARNING_POST, 0.95)
 	piece(sign, sign.shapes.box(Vector3(width, height + 0.12, width)), Vector3(0, (height - 0.12) * 0.5, 0), dark, Basis.IDENTITY, "Post")
-	# A flat cap of end grain on its top, and a brace of two pegs where the board is fixed.
 	piece(sign, sign.shapes.box(Vector3(width + 0.04, 0.04, width + 0.04)), Vector3(0, height + 0.02, 0), dark, Basis.IDENTITY, "Cap")
 	var size: float = DIAMOND * (1.08 if deadly else 1.0)
 	var front_z: float = width * 0.5 + BOARD_THICK * 0.5
 	var band_look: Color = MADDER if kind in HARMS else OCHRE
 	var band: MeshInstance3D = piece(sign, board(sign, "diamond|%.2f" % size, diamond_outline(size, 5)), Vector3(0, centre, front_z),
 		wood(sign, band_look), Basis.IDENTITY, "Band")
-	band.set_meta("band", band_look)
 	var plank: MeshInstance3D = piece(sign, board(sign, "diamond|%.2f" % (size * 0.8), diamond_outline(size * 0.8, 9), BOARD_THICK * 0.6),
 		Vector3(0, centre, front_z + BOARD_THICK * 0.8), wood(sign, BOARD_WOOD), Basis.IDENTITY, "Board")
 	var paint_z: float = BOARD_THICK * 0.3 + 0.002
@@ -307,15 +319,9 @@ static func warning_sign(kind: String, seed: int = 0) -> Node3D:
 	symbol(sign, field, kind, paint_z)
 	nails(sign, band, [Vector2(0, size * 0.42), Vector2(0, -size * 0.42)] as Array[Vector2], BOARD_THICK * 0.5 + 0.002)
 	if deadly:
-		# The skull kept on the post's top, over the diamond, facing the front (RoomObjectView.skull()).
-		sign.skull(Vector3(0, height + 0.02, 0.0), rng.randf_range(-0.2, 0.2), sign.material(BONE, 0.9))
+		sign.skull(Vector3(0, height + 0.02, 0.0), skull_turn, sign.material(BONE, 0.9))
 		sign.get_child(sign.get_child_count() - 1).name = "Skull"
-	# The whole leans a little, as a post driven in by hand and left to the weather does.
-	sign.rotation = Vector3(rng.randf_range(-0.03, 0.03), rng.randf_range(-0.1, 0.1), rng.randf_range(-0.03, 0.03))
 	sign.set_meta("warning", kind)
-	var holder := Node3D.new()
-	holder.add_child(sign)
-	return holder
 
 ## A figure drawn as a child draws one: a head, a body, arms and legs, `pose` "stand", "run" or "fall", centred on `at`,
 ## `tall` from head to foot, turned by `turn` (radians).

@@ -829,15 +829,15 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			var view := RoomObjectView.new()
 			view.openings.assign(slot.get("openings", []))
 			view.turn = int(slot.get("turn", 0))
-			view.variety = ("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash()
-			view.build(str(piece["procedural"]), appearance)
+			view.variety = PropPrefabs.variety_of(("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash())
+			PropPrefabs.build(view, str(piece["procedural"]), appearance)
 			view.scale = Vector3.ONE * float(piece.get("scale", 1.0))
 			node = view
 		else:
 			node = kit_piece(piece, room, item_state)
 			if node == null and piece.has("built"):
 				var stand_in := RoomObjectView.new()
-				stand_in.build(str(piece["built"]), appearance)
+				PropPrefabs.build(stand_in, str(piece["built"]), appearance)
 				node = stand_in
 			if node == null:
 				continue

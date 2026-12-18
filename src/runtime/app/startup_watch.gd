@@ -309,7 +309,7 @@ func watch_startup() -> void:
 			if startup.state_of("tiles") == "running":
 				var tiles: RoomFill = RoomFill.of(ports.map.catalogue())
 				if tiles.ready():
-					startup.end("tiles", {"done": tiles.floors_made, "total": tiles.floors_made, "note": "%d tiles in %d ms" % [tiles.tile_count(), tiles.took_ms]})
+					startup.end("tiles", {"done": tiles.floors_made, "total": tiles.floors_made, "note": "%d tiles in %d ms%s" % [tiles.tile_count(), tiles.took_ms, PropPrefabs.said()]})
 				else:
 					var made: Vector2i = tiles.progress()
 					startup.count("tiles", made.x, made.y)
