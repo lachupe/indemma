@@ -36,6 +36,8 @@ Compatibility is the web renderer and the fallback for weak GPUs (AGENTS.md).
 Off-screen captures of room 110 on the three renderers (as FIX.317's 2026-11-30 run) before and after; the start log's
 shader_errors 0 on each.
 
+Named checks: tests/test_shader_inputs.py and shader_compile_smoke keep passing; the Compatibility captures show no black props.
+
 ## Decisions and evidence
 
 Pictures (main cd7275f72, desktop NVIDIA under Xvfb):
@@ -51,3 +53,24 @@ Implemented: nothing
 Validation: none yet
 Next action: find which material draws the black props on Compatibility (one off-screen Compatibility capture of room 110)
 Blockers / unverified: whether the washed-out land colour is all FEAT.154 S-c
+
+## Capture
+
+Capture rooms: 110
+Capture views: far
+Look from the south at the rocks, bushes and grass tufts on the land, on the Compatibility renderer.
+## State 2026-12-17 (old-bugs batch 12): the likely cause removed by FIX.1110; a picture of today's main wanted
+
+- FIX.1110 (done, 2026-12-12): cover_clutter.gdshader, the shader of the land's clumps (grass tufts, bushes, stones;
+  src/runtime/world/cover_clutter.gd), converted its vertex colour from sRGB to linear always, which darkens it twice on
+  Compatibility (OUTPUT_IS_SRGB): a tuft's colour of about 0.3 drew at about 0.07, black. It now calls
+  colour_space.gdshaderinc to_output(), which converts only where the output is linear; cave_formation the same.
+  tests/test_shader_colour_space.py forbids a hand-written gamma curve outside colour_space.gdshaderinc, so the class is
+  closed at its source and Forward+ and Mobile are unchanged by construction.
+- The land itself changed since the 2026-11-30 pictures: the full land shader is gone (2026-12-10, the land placed from the
+  levels). The paler land on Compatibility is partly FEAT.154 S-c by design (no mountain or ground packs on Compatibility)
+  and ADR 0031 (Compatibility is a fallback, not a target).
+- Open: no Compatibility picture since FIX.1110, and the checkered white patches on slopes have no named cause.
+- Picture wanted (today's main, off-screen under Xvfb as FIX.317's run): room 110 Trail in the Wilderness, play and wide
+  views, noon, on gl_compatibility beside forward_plus, with each start log's shader_errors. Judge: tufts, bushes and rocks
+  drawn in their colour, not black; any checkered white patch on the slopes.

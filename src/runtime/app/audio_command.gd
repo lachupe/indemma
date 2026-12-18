@@ -9,6 +9,7 @@ const VOLUMES: Dictionary[String, StringName] = {
 const MUTES: Dictionary[String, Array] = {
 	"all": [SoundSettings.MUTE, true], "music": [SoundSettings.MUSIC_ON, false], "ambience": [SoundSettings.AMBIENCE_ON, false],
 	"effects": [SoundSettings.EFFECTS_ON, false], "notify": [SoundSettings.NOTIFY_ON, false],
+	"occasional": [SoundSettings.STINGERS_ON, false],
 }
 const ABOUT: String = "#audio {play|loop|stop|list|volume|mute|unmute} ...: the sounds of the catalogue and the mix (#help sound: each)"
 const PAGES: Dictionary[String, String] = {
@@ -17,8 +18,8 @@ const PAGES: Dictionary[String, String] = {
 	"stop": "#audio {stop} {ID|all}: the sound ID stopped, or every sound a command started",
 	"list": "#audio {list} [{TEXT}]: the catalogue's ids (those holding TEXT), with what each is, whether it has a file and whether it sounds now",
 	"volume": "#audio {volume} {master|music|ambience|effects|notify} {0-100}: a volume, as Settings › Sound & Alerts sets it",
-	"mute": "#audio {mute} {all|music|ambience|effects|notify}: every sound, the music, the ambience, the effects or the notifications off, as Settings › Sound & Alerts does",
-	"unmute": "#audio {unmute} {all|music|ambience|effects|notify}: on again",
+	"mute": "#audio {mute} {all|music|ambience|effects|notify|occasional|ID}: every sound, the music, the ambience, the effects, the notifications, the occasional sounds or one occasional sound ID off, as Settings › Sound & Alerts does",
+	"unmute": "#audio {unmute} {all|music|ambience|effects|notify|occasional|ID}: on again",
 }
 
 class Reply:
@@ -60,7 +61,7 @@ func run(args: String) -> Reply:
 			return listed(engine.commands, rest)
 		"volume":
 			return volume(engine.settings, rest)
-	return mute(engine.settings, rest, verb == "mute")
+	return mute(engine.settings, engine.commands.sounds, rest, verb == "mute")
 
 func start(voices: CommandVoices, rest: PackedStringArray, looped: bool) -> Reply:
 	var verb: String = "loop" if looped else "play"
@@ -129,8 +130,11 @@ func volume(settings: SoundSettings, rest: PackedStringArray) -> Reply:
 	settings.set_value(VOLUMES[rest[0].to_lower()], rest[1].to_int() / 100.0)
 	return Reply.new("#audio: %s volume %d." % [rest[0].to_lower(), rest[1].to_int()])
 
-func mute(settings: SoundSettings, rest: PackedStringArray, off: bool) -> Reply:
+func mute(settings: SoundSettings, sounds: SoundCatalogue, rest: PackedStringArray, off: bool) -> Reply:
 	var verb: String = "mute" if off else "unmute"
+	if rest.size() == 1 and BedStingers.sounds_of(sounds).has(rest[0]):
+		settings.listed(SoundSettings.STINGERS_OFF, rest[0], off)
+		return Reply.new("#audio: %s %s." % [rest[0], "muted" if off else "on"])
 	if rest.size() != 1 or not MUTES.has(rest[0].to_lower()):
 		return Reply.new("#audio: " + PAGES[verb] + ".", true)
 	var which: Array = MUTES[rest[0].to_lower()]

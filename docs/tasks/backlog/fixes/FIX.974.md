@@ -61,14 +61,28 @@ baked world.
 
 - 13 of the reds were the test fixes of hunt/integ that never reached main (merged on fix/after-bake-faults). For the rest, not proven: the surround of a tilted room may leave out a neighbour's relief (InstanceSurround.gather_some, the `apart` gate). Nothing was run for it. Left: the rest.
 
+## Re-check 2026-12-17 (old bugs batch 22): still real, sized
+
+On origin/main c2edf61d5d, `shell_plane()` and `nearer()` in bake/side_pieces/frame_land.py are still one 2D plane per frame, and src/runtime/world/surround_field.gd `shell_at()` reads it without a storey. FIX.1065 (136bb805dc, inside_rock) did not change that.
+
+Size, measured on data/world:
+- 591 shell frames, of which 163 have more than one storey.
+- The planes' raw bits are 2,267,472 bytes today; one plane per storey would be about 8.4 MB raw.
+- frame_land.bin is 139,031 bytes in all, since the planes are packed (packbits, then the file's codec), so the file grows by far less than the raw figure.
+
+The change needs three parts and a coordinator bake:
+- the format: a plane per storey in encode() and decode();
+- the reader: FrameLandFile.shell_plane() and SurroundField.shell_at() take the storey the surround draws;
+- tests/sloping_runs_smoke.gd.
+
 ## Handoff / resume
 
-Updated: 2026-12-07 Europe/Riga
+Updated: 2026-12-17
 Commit: none
 Implemented: nothing
 Validation: none
-Next action: size the per-storey plane (bytes, frames, storeys)
-Blockers / unverified: none
+Next action: a plane per storey in frame_land encode/decode and the runtime reader; coordinator bake; sloping_runs_smoke
+Blockers / unverified: needs a bake
 
 ## 2026-12-09: still red on the first bake after the edges port, and 38115 is new
 
