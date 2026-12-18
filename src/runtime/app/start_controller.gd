@@ -34,6 +34,8 @@ var profiles_controller: ProfilesController
 var editor: OverlayEditor
 var loading_panel: LoadingPanel
 var guide: Guide
+var startup_watch: StartupWatch
+var discovery: DiscoveryController
 
 var screen: StartScreen
 ## Play offline: the stored profiles, listed as the account's characters are (step 4).
@@ -92,6 +94,7 @@ func setup() -> void:
 	if account != null:
 		account.offline_requested.connect(offline_from_account)
 		account.log_out_requested.connect(log_out)
+		account.enter_at = enter_online
 	probe = MmapperProbe.new()
 	# A test run never knocks at the port of an MMapper that may be the player's own.
 	probe.enabled = ports.persist()
@@ -295,7 +298,22 @@ func play_profile_offline(slug: String) -> void:
 	phase = "offline"
 	offline_screen.close()
 	profiles_controller.apply_profile(chosen)
-	set_in_game(true)
+	enter_offline()
+
+func enter_offline() -> void:
+	if startup_watch == null:
+		set_in_game(true)
+		return
+	startup_watch.enter_at(startup_watch.loaded_room, func() -> void:
+		if phase == "offline":
+			set_in_game(true))
+
+func enter_online(row: Dictionary, entry: Callable) -> void:
+	if startup_watch == null:
+		entry.call()
+		return
+	var last: String = discovery.latest_live() if discovery != null else ""
+	startup_watch.enter_at(StartPlace.in_area(ports.map.catalogue(), TypedRead.text(row, "area"), last), entry)
 
 ## New profile… from the offline list: the creation view; made, it is played offline; cancelled, the list again.
 func new_profile_offline() -> void:
@@ -316,7 +334,7 @@ func open_offline_wizard() -> void:
 func on_offline_profile_made(_chosen: Dictionary) -> void:
 	if phase == "offline_list":
 		phase = "offline"
-		set_in_game(true)
+		enter_offline()
 
 func on_offline_profile_cancelled() -> void:
 	if phase != "offline_list":

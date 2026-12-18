@@ -6596,7 +6596,7 @@
   },
   {
    "id": "start.play_ready",
-   "sees": "whether online Play or a login window may put a character in the game (one gate, CommandSink.entry_refusal(), every window only shows it; a pass phrase typed on the command line is not held): off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
+   "sees": "whether online Play or a login window may put a character in the game (one gate, CommandSink.entry_refusal(), every window only shows it; a pass phrase typed on the command line is not held): off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); and, for online Play and offline play alike, until the character's start place is built (fact start.place)",
    "stage": "game runtime",
    "owner": "src/runtime/features/contexts.gd:world_ready",
    "record": "",
@@ -6604,7 +6604,8 @@
     "src/runtime/session/command_sink.gd",
     "src/runtime/hud/account_screen.gd",
     "src/runtime/hud/login_dialog.gd",
-    "src/runtime/app/session_controller.gd"
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/startup_watch.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -6617,6 +6618,27 @@
    ],
    "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
    "ticket": "FIX.821",
+   "state": "settled"
+  },
+  {
+   "id": "start.place",
+   "sees": "where a character comes in and that it comes in only once that place can be shown: offline, the load's start room (the window the Loading builds: --room, else the last live room, else the latest discovered, else room 1 in the Blue Mountains); online, the zone the account menu names for the character (its row's `area`): the character's last live room where it lies in that zone, else the zone's first room with an inn (RENT), else its first room. Before `play NAME` is sent, or an offline character is let in, the window is moved there and the Loading step `Building the start place` (StartupMonitor stage rooms, run again on its own) builds it at the arrival budget with the loading line showing its count; the character enters when it ends. If the game then puts the character elsewhere, the ordinary arrival (fact view.arrival_hold) applies (the user, 2026-12-18)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/start_place.gd:in_area",
+   "record": "",
+   "readers": [
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/app/start_controller.gd",
+    "src/runtime/hud/account_screen.gd",
+    "src/runtime/core/startup_monitor.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/start_place_smoke.gd"
+   ],
+   "drawn_check": "tests/start_place_smoke.gd (the real map: the Loading builds the Blue Mountains start; an account row in Bree sends no `play` line until the window stands built at Bree's start room, the loading line saying `Building the start place`; an offline character after it waits for the Blue Mountains again)",
+   "ticket": "PERF.154",
    "state": "settled"
   },
   {

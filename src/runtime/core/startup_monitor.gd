@@ -35,8 +35,9 @@ const STAGES: Array[Dictionary] = [
 		"why": "One long frame; the screen and this clock stand still. On the first start after an update or a shader"
 			+ " change it compiles the shaders for your graphics card, which can take a minute; later starts reuse them.",
 		"why_at_once": true},
-	{"id": "rooms", "name": "Building the rooms around you", "part": SETTLING, "unit": "rooms",
-		"explain": "The rooms near the body built in detail, a few a frame, so that the frames keep coming."},
+	{"id": "rooms", "name": "Building the start place", "part": SETTLING, "unit": "rooms",
+		"explain": "The rooms where the character comes in, built before the character enters: offline the Blue"
+			+ " Mountains, online the zone the account menu names. Built again before a login whose zone is elsewhere."},
 	{"id": "models", "name": "Loading models", "part": SETTLING, "unit": "models",
 		"explain": "Every model the world can use (walls, kits, props, bodies, animation libraries, room pictures), read"
 			+ " beside the shaders and kept for the whole session. Play waits for it; shaders may finish later (ADR 0404).",
@@ -86,6 +87,7 @@ const WARN_SHARE: float = 0.5
 const KEEP_RUNS: int = 200
 const LOG_PATH: String = "user://logs/startup.jsonl"
 const MODELS_LATE: String = "models_late"
+const AGAIN_NOTE: String = "done in the load"
 
 var log_path: String = LOG_PATH
 var renderer_row: Callable = Callable()
@@ -129,12 +131,33 @@ var _pipe_ms: float = 0.0
 var _pipe_busy_ms: float = 0.0
 var _pipe_busy: int = 0
 var _models_late: int = 0
+var _only: String = ""
 
 func start_run(map_path: String = "") -> void:
+	var booting: bool = _loads == 0 and Engine.get_process_frames() <= 2
+	_reset(map_path, "", booting)
+	if booting:
+		_stages["boot"]["t0_ms"] = 0
+		_stages["boot"]["state"] = "running"
+		end("boot")
+	else:
+		skip("boot", "the program was already running")
+
+func start_again(id: String) -> void:
+	_reset(_map_path, id, false)
+	begin(id)
+
+func again() -> String:
+	_lock.lock()
+	var answer: String = _only if _active and not _settled else ""
+	_lock.unlock()
+	return answer
+
+func _reset(map_path: String, only: String, booting: bool) -> void:
 	var typical: Dictionary[String, int] = typical_ms(log_path)
 	_lock.lock()
-	var booting: bool = _loads == 0 and Engine.get_process_frames() <= 2
 	_loads += 1
+	_only = only
 	_run = "%s-%d-%d" % [Time.get_datetime_string_from_system(true).replace(":", ""), OS.get_process_id(), _loads]
 	_started_ms = 0 if booting else Time.get_ticks_msec()
 	_typical = typical
@@ -156,7 +179,7 @@ func start_run(map_path: String = "") -> void:
 	_active = true
 	_settled = false
 	_settled_ms = 0
-	_loaded = false
+	_loaded = not only.is_empty()
 	_loaded_ms = 0
 	_error = ""
 	_map_path = map_path
@@ -165,19 +188,14 @@ func start_run(map_path: String = "") -> void:
 	_last_frame_usec = Time.get_ticks_usec()
 	_stages.clear()
 	for stage: Dictionary in STAGES:
-		_stages[stage["id"]] = {"state": "waiting", "done": 0, "total": 0, "t0_ms": 0, "ms": 0, "thread": "",
-			"source": "", "note": "", "extra": {}}
+		var kept: bool = only.is_empty() or stage["id"] == only
+		_stages[stage["id"]] = {"state": "waiting" if kept else "skipped", "done": 0, "total": 0, "t0_ms": 0, "ms": 0,
+			"thread": "", "source": "", "note": "" if kept else AGAIN_NOTE, "extra": {}}
 	var renderer: Dictionary = renderer_row.call() if renderer_row.is_valid() else {"label": "", "note": ""}
 	_stages[RENDERER].merge({"state": "done", "thread": "main", "label": str(renderer["label"]),
 		"note": str(renderer["note"])}, true)
 	_dirty = true
 	_lock.unlock()
-	if booting:
-		_stages["boot"]["t0_ms"] = 0
-		_stages["boot"]["state"] = "running"
-		end("boot")
-	else:
-		skip("boot", "the program was already running")
 
 func tell(id: String, text: String) -> void:
 	_lock.lock()
@@ -360,6 +378,8 @@ func settle() -> void:
 		"renderer": RenderingServer.get_current_rendering_method(), "frames_over_100ms": _slow_frames,
 		"worst_frame_ms": snappedf(_worst_ms, 0.1), "map": _map_path.get_file(), "error": _error,
 		"pipelines": _pipe_count if _pipe_last >= 0 else -1, MODELS_LATE: _models_late}
+	if not _only.is_empty():
+		settled["only"] = _only
 	settled.merge(memory)
 	memory_said = memory_words(memory)
 	memory_warned = memory_warning(memory, physical_mb if physical_mb > 0 else physical_now())
@@ -459,7 +479,7 @@ func snapshot() -> Dictionary:
 		row["live"] = str(_live.get(stage["id"], ""))
 		row["typical_ms"] = TypedRead.int_of(_typical, stage["id"], TypedRead.int_of(DEFAULT_MS, stage["id"], 1000))
 		stages.append(row)
-	var shot: Dictionary = {"run": _run, "active": _active, "elapsed_ms": now if not _settled else _settled_ms,
+	var shot: Dictionary = {"run": _run, "only": _only, "active": _active, "elapsed_ms": now if not _settled else _settled_ms,
 		"loaded": _loaded, "loaded_ms": _loaded_ms, "settled": _settled, "settled_ms": _settled_ms, "error": _error,
 		"slow_frames": _slow_frames, "worst_ms": _worst_ms, "first_frame_ms": _first_frame_ms, "stages": stages}
 	_lock.unlock()

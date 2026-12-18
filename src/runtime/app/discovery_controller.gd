@@ -430,7 +430,12 @@ func settle_discovery_view() -> void:
 
 ## The room the profile's character entered last, by MUME's word, that this map has; "" for none.
 func latest_discovered() -> String:
-	if ports.map.catalogue() == null or ports.session.knowledge() == null or not DiscoveryPolicy.of(ports.map.catalogue()).enabled:
+	if ports.map.catalogue() == null or not DiscoveryPolicy.of(ports.map.catalogue()).enabled:
+		return ""
+	return latest_live()
+
+func latest_live() -> String:
+	if ports.map.catalogue() == null or ports.session.knowledge() == null:
 		return ""
 	var best: String = ""
 	var when: int = -1

@@ -377,8 +377,7 @@ once; shaders ask `OUTPUT_IS_SRGB`, sky shaders the global uniform `linear_outpu
 - A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
   device, view settings, shader cache files, pipeline cache present). A start whose stamp matches (`warm_by()`) holds
   nothing: every kind goes to the tail and the world is built at once (ADR 0242). A tail that grows the shader cache
-  deletes the stamp. Online Play waits for `ShaderWarmup.done()` through `MapContext.world_ready()` (ADR 0209 item 3);
-  offline never waits.
+  deletes the stamp. Online Play waits for `ShaderWarmup.done()` through `MapContext.world_ready()` (ADR 0209 item 3).
 - `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins, then Game > Graphics…, then
   `default_on()`, which is on for Mobile and Forward+ on every adapter.
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
@@ -394,6 +393,19 @@ once; shaders ask `OUTPUT_IS_SRGB`, sky shaders the global uniform `linear_outpu
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never
 hides a light (`IDLE_ENERGY`) and keeps fog on at zero density.
+
+**The start place** (PERF.154, fact `start.place`, the user 2026-12-18: "Offline chars start in BM. Online chars have
+their zone specified in account menu. Do not log a char BEFORE ready to show his place. keep loading progress."). The
+Loading's step `Building the start place` (StartupMonitor stage `rooms`) is the window's fill at the load's start room
+(`StartupWatch.loaded_room`: `--room`, the last live room, the latest discovered, else room 1 in the Blue Mountains);
+Play waits for it like every other step. A character enters through `StartupWatch.enter_at(room, entry)`: offline the
+load's start room, online the room `StartPlace.in_area()` takes from the account row's `area` (the character's last
+live room where it lies in that zone, else the zone's first inn room, RENT, else its first room). Where the window
+does not already stand built there, the body is relocated there before the login (`Navigator.confirm_room(room, true)`,
+so the fill takes the arrival budget), the step runs again on its own (`StartupMonitor.start_again("rooms")`: a run of
+its own whose other steps are skipped, "done in the load", its settle line marked `only`) with the loading line and its
+count, `MapContext.world_ready()` says no meanwhile, and `play NAME` is sent, or the offline character let in, only
+when the step ends. If the game then puts the character elsewhere, the ordinary arrival above applies.
 
 `StartupMonitor.follow_graphics()` counts pipelines on Forward+ and Mobile ("Compiling shaders · N so far"). The step
 ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.

@@ -40,6 +40,10 @@ var models_ahead := ModelPreload.new()
 
 var _distant_note: String = ""
 var _load_held: bool = false
+var loaded_room: String = ""
+var _entry: Callable = Callable()
+var _entry_room: String = ""
+var _rooms_from: int = 0
 
 func begin_load(path: String, visual_path: String = "") -> void:
 	if ports.map.loading(): return
@@ -195,6 +199,7 @@ func finish_load(result: Dictionary) -> void:
 	if first.is_empty(): first = live
 	if first.is_empty(): first = discovery.latest_discovered()
 	if first.is_empty(): first = "1" if ports.map.catalogue().rooms.has("1") else ports.map.catalogue().rooms.keys()[0]
+	loaded_room = first
 	var ground_held: Object = result.get("ground")
 	var ground_input: GroundInput = ground_held as GroundInput
 	ports.map.window().horizon.take_ground(ground_input)
@@ -265,6 +270,7 @@ func finish_load(result: Dictionary) -> void:
 	begin_settling()
 
 func begin_settling() -> void:
+	_rooms_from = 0
 	startup.begin("rooms")
 	startup.begin("distant")
 	_distant_note = "" if ports.map.window().horizon.building else "the level drawn made at once with the view"
@@ -304,7 +310,7 @@ func watch_startup() -> void:
 		models_ahead.follow(startup, startup.state_of("rooms") in ["done", "skipped"])
 		if startup.settling():
 			if startup.state_of("rooms") == "running":
-				var made: int = ports.map.window().created_count
+				var made: int = ports.map.window().created_count - _rooms_from
 				if ports.map.window().drawn_whole():
 					startup.end("rooms", {"done": made, "total": made})
 				else:
@@ -336,7 +342,36 @@ func watch_startup() -> void:
 			_load_held = false
 			Watchdog.done(&"load")
 		warmup.start_settled(ports.map.terrain == null or ports.map.terrain.land_bake == null or (ports.map.terrain.land_bake as LandBakeScript).idle())
+		if _entry.is_valid():
+			var entry: Callable = _entry
+			var room: String = _entry_room
+			_entry = Callable()
+			_entry_room = ""
+			if room.is_empty():
+				entry.call()
+			else:
+				enter_at(room, entry)
 	startup.poll()
+
+func enter_at(room: String, entry: Callable) -> void:
+	if ports.map.loading() or startup.is_active():
+		_entry = entry
+		_entry_room = room
+		return
+	var catalogue: MapCatalogue = ports.map.catalogue()
+	if catalogue == null or room.is_empty() or not catalogue.rooms.has(room) or placed_at(room):
+		entry.call()
+		return
+	_entry = entry
+	_rooms_from = ports.map.window().created_count
+	startup.start_again("rooms")
+	navigator.confirm_room(room, true)
+
+func placed_at(room: String) -> bool:
+	return ports.body_view.body_room == room and ports.map.window().drawn_whole()
+
+func entry_waiting() -> bool:
+	return _entry.is_valid()
 
 func mask_skipped() -> String:
 	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not ports.map.world_surface().fits(ports.map.catalogue()):

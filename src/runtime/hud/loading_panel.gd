@@ -277,7 +277,7 @@ func refresh() -> void:
 		_since_settled = -1.0
 		HudStyle.tint(line, &"text_dim")
 		var percent: int = int(floor(_shown * 100.0))
-		if loaded:
+		if loaded and str(shot.get("only", "")).is_empty():
 			title.text = "Settling · %d %% · you can move" % percent
 		else:
 			title.text = ("Starting Indemma · %d %%" if booted else "Loading the map · %d %%") % percent

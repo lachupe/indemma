@@ -61,6 +61,7 @@ var _class_ids: Array[String] = [RosterView.ALL]
 var may_send: Callable = func() -> bool: return true
 var profile_of: Callable
 var before_play: Callable
+var enter_at: Callable
 var entry_refusal: Callable
 var enter: Callable
 var _wait_shown: String = ""
@@ -930,6 +931,12 @@ func play_character(character: String) -> void:
 	play_now(character)
 
 func play_now(character: String) -> void:
+	if enter_at.is_valid():
+		enter_at.call(row_entry(character), func() -> void: send_play(character))
+		return
+	send_play(character)
+
+func send_play(character: String) -> void:
 	if send_line("play " + character, enter):
 		play_requested.emit(character)
 
