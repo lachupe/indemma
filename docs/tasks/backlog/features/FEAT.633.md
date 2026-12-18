@@ -157,6 +157,10 @@ Bree block pilot (stage 6), after its listed gaps. Recommended: yes, the Pony bl
 - The user, relayed by the Unfinished topics session (board 553e2ba2d88b): "Research - how to use antigravity and nana banana to create 4 views on the same character. And then how to use tripoAI user interface to create models. And also, how to use meshy or updated meshy to with multiview models to create static models. This is very important before we start working with the House kits or this weekends models (notify house kit session to write it down as requirement)".
 - Requirement: no house kit model is generated (Meshy, Tripo) before that research is done. It is done: indemma-knowledge `proposals/multiview-models/research-2026-12-17.md` (branch research/multiview-models-1217). For kit pieces it recommends a meshy-t2.5 shape from one high three-quarter view, then a Meshy retexture from all four views (our retexture needs multiview images added); the meshy-7.5 multi-image route needs the user's call on the no-remesh rule. Try both on one wall before ordering a set. Views: one checked master, every other view drawn from it.
 
+## Decisions
+
+- 2026-12-18, the user: "Btw, dunlending? huts will stay huts, right?" and "May be we should only do the inner of the dunlendings and hobbit homes". Meaning, as a later step: for Dunland huts and hobbit smials the kit builds only the insides, with a fit rule against the outer model or the hill. Not in slice 20.
+
 ## Handoff
 
 ### Slice 1 — stage 0 baseline (2026-12-16, branch feat/633-block-lab)
@@ -452,3 +456,14 @@ User, verbatim (2026-12-17): "But the buildings have to stand wall to the wall, 
   - Slits as extras: `parts.Kit.extras` names the narrow kit's slit; `town.window_sets` keeps a storey's front windows to at least one room window (standard or wide), and `town._front_faults` refuses a storey whose only front windows are slits, with a mutation test.
   - Elevation 3 drawn with floors and roof profiles (storage tmp, scratch only).
 - Not seen by eye: no capture taken; the town smoke draws the plots headless.
+
+### Slice 20 — the Bree body, part 1: jetties (2026-12-18, branch feat/lab-bree-body-1218 on feat/lab-plots-1217; tools only)
+
+- The user, 2026-12-18: "For bree I noticed - upper storeys do not sit straight on top of the lower storeys. Roofs are not two sides. Lots of little detail - how can we make our houses standout? Look different? Every house should be a bit individual?" and "continue work on getting the kit ready, get the bree look first."
+- Reach: `town.reach` gives each house per side how far it may stand out. The street front gets the street's allowance. A free back gets the least of the allowance, half the gap to the next house and the gap to another street (rounded down to the 0.25 grid). A touching side gets nothing. `town._abut` sets `abut` and `reach` together.
+- Jetty: `Fixture.jetty` holds one word per upper storey (none, small, large). The sizes come from `parts.Measures.jetty` (timber 0.25 and 0.5; none for dwarven). `plan.jettied` grows, by the summed steps, only room edges on the plot line of a side with reach. Floors, walls, posts, stairs and roof follow the jettied storey. `vary` draws a word per storey and keeps the largest set that builds; the room's words fix it (a fixed jetty that does not build is refused). The overhang rests on joist ends and brackets (`plan.overhangs`, the doc's `jetty.overhangs`).
+- Roof: `roof.derive_ranges` now anchors its span lines on the ground plot, not on the outermost room edge. Before, a one-sided jetty moved the anchor and split the roof into a range plus a sliver whose flush end overreached the plot line. An overhang now widens its edge band.
+- Checks: `plan_faults` past_reach refuses drawn pieces, eaves included, past a side's allowance. `checks.jetty_faults` (run_all "jetty") refuses a joist end or bracket over a door swing or approach, an overhang with no joists, a joist gap wider than the family's spacing allows, and an overhang on no bracket. Plan diagnostics: jetty_unknown, jetty_storeys, jetty_without_reach, reach_side, jetty_family. Mutation and rule tests are in `tests/test_lab_town.py` (Jetties). Fact row `lab.house_jetty`.
+- Elevations (storage tmp, scratch only; front of h1 to h5, side of h2 and h5): h2 shows a large jetty under its top storey, with joist ends and brackets, and h5 a small one. Compared with the Bree row reference: there, every storey and the gable steps out, and all gables face the street. Here most houses draw no jetty, because the eave (0.75 to 0.8) plus even a small step is more than the 1 m street allowance on a side where the eave faces the street.
+- Left for part 2 (roofs, in the one RoofBuilder): front gable or along the street drawn per house (a front gable puts the verge, not the eave, over the street, so jetties fit), a cross gable over a bay, 0 to 2 dormers, half-hipped ends, a slight ridge sag, and the jettied gable. The far model, its checks and the slice-18 flush sides must still hold.
+- Not seen by eye: no capture taken.
