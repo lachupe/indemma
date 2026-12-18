@@ -1,5 +1,6 @@
 ---
 name: indemma-task-records
+disable-model-invocation: true
 description: >-
   Create, find, update and stage Indemma tickets (FEAT, FIX, MAPEDIT, PERF records in docs/tasks/backlog,
   task_index.py, pipeline stages, the user's acceptance page) and record the user's decisions as ADRs. Use for "make a
