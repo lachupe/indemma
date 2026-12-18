@@ -1,11 +1,15 @@
 ---
 id: "FIX.812"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "ed7966f6c531 2026-12-17"
+stage: "shots"
+branch: "fix/812-test-config-1217"
+stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.812 — MMapper test TestClient::defaultCharacterEncodingIsUtf8 reads the real user config (~/.config/MUME); a test must not
@@ -25,6 +29,8 @@ Fact and owner: none (a test isolation fix in MMapper's tests).
 ## Validation
 
 ctest offscreen on the test machine: 23 of 23.
+
+Named checks: the MMapper unit test (ctest in the MMapper checkout) TestClient::defaultCharacterEncodingIsUtf8 uses isolated settings and passes on a machine whose real config saves another encoding.
 
 ## Decisions and evidence
 
@@ -46,3 +52,18 @@ FIX.718 (superseded here) asks the same, and adds: check whether other MMapper t
 ## Branch notes 2026-12-16 (branch cleanup)
 
 Notes from branch chore/record-718 copied 2026-12-16; branch deleted. FIX.718 (superseded by this ticket) was worked in MMapper on branch `fix/test-config-718` (lachupe/MMapper, still on the remote; its tip was 2984d7a, spelled out here without an `MMapper:` line on purpose: land.sh would push that branch to the MMapper target when this record lands; put the full line in when the MMapper change is meant to land): tests/CMakeLists.txt gives every registered test `XDG_CONFIG_HOME=<build>/tests/test-config`, emptied by the setup fixture `TestConfigReset` (FIXTURES_REQUIRED on every test, so a test added later gets it too). Other tests that read getConfig(): TestGroup, TestMainWindow and those that save the configuration (they wrote the user's file); all covered by the one rule. Validation then (arch, RelWithDebInfo, QT_QPA_PLATFORM=offscreen): ctest 24/24 with and without XDG_CONFIG_HOME in the caller's environment; the user's ~/.config/MUME/MMapper2.conf unchanged (sha256 before and after). Linux only by design: QSettings on Windows and macOS use the registry and plist, not XDG. Next action: land the MMapper branch (fast-forward lachupe/indemma), then the user's MMapper/libs rebuild.
+
+## Fix 2026-12-17 (old bugs batch 16)
+
+Still open on MMapper `mume3d`: nothing in tests/CMakeLists.txt isolates the settings, and FIX.718's commit
+sat unmerged on `fix/test-config-718` (based on the older `indemma` line). The test machine's
+~/.config/MUME/MMapper2.conf saves `Character%20encoding=0`; TestClient run on it fails
+defaultCharacterEncodingIsUtf8 ("Compared values are not the same").
+Carried onto `mume3d` unchanged as branch `fix/812-test-config-1217` (one commit, tests/CMakeLists.txt: every registered
+test gets XDG_CONFIG_HOME=<build>/tests/test-config, emptied by the setup fixture TestConfigReset, FIXTURES_REQUIRED on
+every test). Validation on the test machine, RelWithDebInfo -j 12, QT_QPA_PLATFORM=offscreen: ctest 24/24; the user's
+MMapper2.conf unchanged by sha256; the tests' own settings written under build/tests/test-config. Land with
+`--mmapper=fix/812-test-config-1217` (fast-forward of `mume3d`). No bake, no Godot change. The user's mapper needs no
+rebuild for this (tests only).
+
+MMapper: https://github.com/lachupe/MMapper.git fix/812-test-config-1217 a7ca8abe3975aceb1a4910d34cebf04503a709a2

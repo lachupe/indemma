@@ -1,8 +1,6 @@
 ---
 name: indemma-map-editor
-description: >-
-  Carries out one Indemma map edit (MAPEDIT ticket or a hand spec) in a given worktree and hands it over. Start it with
-  `tools/context_pack.py map-editor ID`, the worktree path and the user's exact words for the layout.
+description: "Carries out one Indemma map edit (MAPEDIT ticket or a hand spec) in a given worktree and hands it over. Start it with `tools/context_pack.py map-editor ID`, the worktree path and the user's exact words for the layout."
 tools: Bash, Read, Edit, Write, Glob, Grep
 omitClaudeMd: true
 autoCompactWindow: 120000

@@ -23,6 +23,8 @@ Fact and owner: the way's look at a space's way in (wayin.drawn / the portal's e
 
 A census of the 8 ways; one look after the bake.
 
+Named checks: a new test: test_tree_way_trunk_door.py (to be written by the fix: a way into a tree drawn as a miniature carries a trunk with its door at the way).
+
 ## Decisions and evidence
 
 Night plan 12-03 Q2; the user's words above.
@@ -48,3 +50,20 @@ root draws the bake's entrance piece round its front room, door to the way (no b
 drawn_word `model`; Python test on a made-up portal + Godot smoke on a made-up miniature; look after the bake.
 Blockers / unverified: how a trunk wraps a miniature the player walks into (cutaway/lid) needs a look; 110637 S (cobblestone
 street), 119419 E (musical garden), 98070 N (intertwined paths) may be no trees: check their words first.
+
+## Capture
+
+Capture rooms: 1891
+Look from the north at the way into the tree.
+## State 2026-12-17 (old bugs batch 19)
+
+Still open: no `trunk` piece exists (bake/edges, bake/ways, bake/rooms), and LocalSpaceRoot's miniature branch still stands no
+front model. Census of today's edges (main 5db47d5c9, edges.json.gz, portals with piece `window` and entrance_model `tree`): 7 ways,
+not the 12-04 list: 21052 N (instance_bee_hollow_trunk), 21107 N (houses_treehouse), 21591 N (houses_treehouse), 98025 E
+(mapedits_b_tree_trunk_giant_chamber), 98070 N (houses_treehouse), 101437 W (houses_treehouse, space:musical-garden), 110562 N
+(instance_bee_hollow_trunk, space:cobblestone-street). 1891 N is no longer one; FIX.380 (2026-12-16) changed the auto display rule,
+so which of the 7 are still drawn as miniatures must be counted again (tools/miniature_census.gd) before building. The models are
+there (no model request needed): instance_bee_hollow_trunk, houses_treehouse, mapedits_b_tree_trunk_giant_chamber,
+single_tree_hollow_old. The work is the plan above (DoorLook piece `trunk`, the miniature's root stands the entrance piece round its
+front room with its door at the way and fades as a roof when inside): a feature-size job for one fresh worker, with a bake and a
+look; musical-garden and cobblestone-street may be no trees (check their words first).

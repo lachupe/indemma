@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.458"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -94,6 +94,10 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 Room 11424 On the Rolling Plains, south side: a hand side line (data/overlays/sides_hand.json, mapedit458-rolling-plains-south) is on main; the walls look of 2026-11-22 read closed. Take a picture of 11424 looking south.
 
-## Question for the user
+## Answer 2026-12-17
 
-Landed and never pictured: is it right when you look at room 11424 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)
+The question: Landed and never pictured: is it right when you look at room 11424 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)
+
+The user's words (status board answer 4d5c98c9e620, 2026-12-17 23:06):
+
+> its ok, close

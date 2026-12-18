@@ -250,7 +250,7 @@ func _apply(time: float) -> void:
 	var camera: Camera3D = _camera()
 	var world: float
 	if camera != null:
-		world = pixels_at(time) * world_per_pixel(camera, point)
+		world = pixels_at(time) * LabelKinds.world_per_pixel(camera, point)
 	else:
 		world = lerpf(actor_height, target_height, progress(time)) * FIGURE_SHARE
 	scale = Vector3.ONE * maxf(world * factor / WORLD_SIZE, 0.001)
@@ -321,7 +321,7 @@ func head_point(view: Node3D, height: float, pixels: float) -> Vector3:
 	if camera == null or pixels <= 0.0:
 		return anchor + Vector3.UP * (0.12 + height * grown * FIGURE_SHARE * 0.5)
 	var size: float = pixels * (COMBAT_SHRINK if combat else 1.0)
-	return anchor + camera.global_transform.basis.y * world_per_pixel(camera, anchor) * (PLATE_CLEAR_PIXELS + size * 0.5)
+	return anchor + camera.global_transform.basis.y * LabelKinds.world_per_pixel(camera, anchor) * (PLATE_CLEAR_PIXELS + size * 0.5)
 
 ## A point on the screen as a point in the world, as deep as the actor stands (or six units).
 func screen_point(screen: Vector2) -> Vector3:
@@ -382,16 +382,6 @@ func _figure_pixels(view: Node3D, height: float) -> float:
 		return MIN_PIXELS
 	var drawn: float = camera.unproject_position(feet).distance_to(camera.unproject_position(head))
 	return clampf(drawn * FIGURE_SHARE, MIN_PIXELS, MAX_PIXELS)
-
-## Room units per screen pixel at `point`, in either projection.
-static func world_per_pixel(camera: Camera3D, point: Vector3) -> float:
-	var height: float = float(camera.get_viewport().get_visible_rect().size.y)
-	if height < 1.0:
-		return 0.01
-	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
-		return camera.size / height
-	var depth: float = maxf(-(camera.global_transform.affine_inverse() * point).z, camera.near)
-	return 2.0 * tan(deg_to_rad(camera.fov) / 2.0) * depth / height
 
 func _camera() -> Camera3D:
 	if not is_inside_tree():
@@ -456,7 +446,7 @@ func _apply_trail(time: float) -> void:
 		var share: float = float(index) / float(TRAIL_DOTS - 1)
 		var point: Vector3 = arc_point(start, end, lift, along * share, up)
 		var size: float = (COMBAT_TRAIL_PIXELS if combat else TRAIL_PIXELS)
-		size *= world_per_pixel(camera, point) if camera != null else 0.012
+		size *= LabelKinds.world_per_pixel(camera, point) if camera != null else 0.012
 		dots.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3.ONE * size), point))
 		trail_width = size
 		var tint: Color = PARCHMENT if index % 2 == 0 else dark
