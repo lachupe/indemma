@@ -165,7 +165,6 @@ func _init() -> void:
 	add_child(place_cover); add_child(place_particles)
 	add_child(place_envelope)
 	add_child(map_filler)
-	sides.async = true
 	sides.attach(self)
 	add_child(sides)
 	edges.name = "Edges"; add_child(edges)

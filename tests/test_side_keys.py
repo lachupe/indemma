@@ -278,7 +278,7 @@ class BakeCallUnderTheStore(unittest.TestCase):
 
         def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=None):
             seen.append(memo)
-            return "a\nb\nreport line\n"
+            return "a\nb\nreport line\n", b""
         with tempfile.TemporaryDirectory() as tmp:
             open(os.path.join(tmp, "sides.json"), "w").close()
             path = os.path.join(tmp, "pieces.sqlite")

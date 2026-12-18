@@ -30,11 +30,12 @@ func drawn_edges(draw: SideDraw) -> Dictionary[int, bool]:
 	for tile: Vector4i in draw.built:
 		if not draw.built[tile].is_visible_in_tree():
 			continue
-		var span: Vector2i = draw.span_of(tile)
-		for at: int in range(span.x, span.x + span.y):
-			var edge: int = draw.pieces.data.decode_u32(at * SidePieces.RECORD + 17)
-			if not draw.pieces.shell_gap(edge, tile.x) and not draw.pieces.shell_wall(at) and draw.shows(edge):
-				out[edge] = true
+		var posed: Dictionary = draw.posed_of(tile)
+		var edges := PackedInt32Array(posed["edges"])
+		var mask: PackedByteArray = draw.mask_of(tile, posed)
+		for k: int in edges.size():
+			if mask[k] & SideDraw.ROWS_SHOWN:
+				out[edges[k]] = true
 	return out
 
 func edge_of(window: MapWindow, id: String, side: int) -> int:
@@ -66,9 +67,9 @@ func edges_drawn(draw: SideDraw, near: bool) -> Dictionary[int, bool]:
 	for tile: Vector4i in draw.drawn_keys():
 		if near and not draw.within_reach(tile):
 			continue
-		var span: Vector2i = draw.span_of(tile)
-		for at: int in range(span.x, span.x + span.y):
-			found[draw.pieces.data.decode_u32(at * SidePieces.RECORD + 17)] = true
+		for edge: int in PackedInt32Array(draw.posed_of(tile)["edges"]):
+			if edge >= 0:
+				found[edge] = true
 	return found
 
 func walls_left_out(draw: SideDraw, map: MapCatalogue, body: String) -> Array[String]:
@@ -76,13 +77,9 @@ func walls_left_out(draw: SideDraw, map: MapCatalogue, body: String) -> Array[St
 	for tile: Vector4i in draw.built:
 		if not draw.built[tile].is_visible_in_tree():
 			continue
-		var span: Vector2i = draw.span_of(tile)
-		var seen: Dictionary[int, bool] = {}
-		for at: int in range(span.x, span.x + span.y):
-			var edge: int = draw.pieces.data.decode_u32(at * SidePieces.RECORD + 17)
-			if seen.has(edge):
+		for edge: int in PackedInt32Array(draw.posed_of(tile)["edges"]):
+			if edge < 0:
 				continue
-			seen[edge] = true
 			var rooms: Array[String] = [draw.pieces.room_a[edge], draw.pieces.room_b[edge]]
 			if rooms.any(func(room: String) -> bool: return not room.is_empty() and StoreyRead.drawn_with(map.layout, room, body)):
 				continue
