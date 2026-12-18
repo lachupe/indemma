@@ -5,16 +5,12 @@
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
 Counts: fixing 0, gate 15, package 0, baking 0, shots 22, live 36, user 19 (92 in flight).
-Counts: fixing 0, gate 6, package 0, baking 0, shots 22, live 36, user 19 (83 in flight).
-Counts: fixing 0, gate 5, package 0, baking 0, shots 22, live 36, user 19 (82 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
 ## gate (15) — branch waiting for or in the quick gate
-## gate (6) — branch waiting for or in the quick gate
-## gate (5) — branch waiting for or in the quick gate
 
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
 - [FIX.943](../../docs/tasks/backlog/fixes/FIX.943.md) Nine river FLOW pairs rise downstream in the solve's final heights: t… (open, P1) — fix/943-river-flow-1216 — no note
