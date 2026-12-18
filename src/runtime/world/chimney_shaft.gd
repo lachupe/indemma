@@ -263,9 +263,23 @@ static func build_walls(catalogue: MapCatalogue, found: Dictionary, origin: Vect
 	node.name = "Walls"
 	node.mesh = GpuReadback.made(tool)
 	DrawReach.none(node)
-	# Out of the fog: the fog by depth would turn the dark under the level its own colour, not black.
-	node.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG | MaterialLibrary.MATTE)
+	node.material_override = walls_material()
 	return node
+
+static func walls_material() -> Material:
+	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG | MaterialLibrary.MATTE)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for at: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.DOWN]:
+		tool.set_color(ROCK)
+		tool.add_vertex(at)
+	tool.generate_normals()
+	var walls := MeshInstance3D.new()
+	walls.mesh = GpuReadback.made(tool)
+	walls.material_override = walls_material()
+	return [{"piece": build_tower({"floor": 0.0, "middle": Vector2.ZERO}, Vector3i.ZERO)}, {"piece": walls}]
 
 ## The outward normal of a closed loop (interior on the left) at its point `i`, in cells.
 static func outward(points: PackedVector2Array, i: int) -> Vector2:

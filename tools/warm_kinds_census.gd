@@ -80,12 +80,12 @@ func held_set(under: Node, walked: Array[Dictionary], walk: int) -> String:
 	figures()
 	catalogues()
 	drawn_by_owners()
+	put_over()
 	for kind: Dictionary in walked:
 		if unseen_too_long(kind, walk):
 			expired.append(ShaderWarmup.kind_id(kind))
 		else:
 			take(kind, WALK)
-	put_over()
 	warm.free()
 	return document()
 
