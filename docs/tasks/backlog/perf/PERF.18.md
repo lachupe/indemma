@@ -47,7 +47,7 @@ Updated: 2026-11-21
 Commit: ticket only
 Implemented: nothing yet
 Validation: none
-Next action: refine, then measure with the tour
+Next action: read the load test results (hand-over 2026-12-18 below); 0 drawn-but-not-held and no compile in play closes this ticket, else name the gaps.
 Track: Shaders, docs/plan/shader-track.md (2026-12-17)
 Blockers / unverified: the tour (PERF.1)
 
@@ -106,3 +106,16 @@ Review round 2026-12-16 (LAND-WITH-NOTES): the water shaders' kinds carry the Wa
 plain ones off on "low"/"high"); warm_kinds_smoke and the 17-file ceiling warn instead of failing, and quick_gate runs
 warm_kinds_smoke when a model, kit, weapon or render file changes and prints "WARN warm_kinds: ... run
 tools/warm_kinds.sh". The rest of the review's notes: PERF.126.
+
+### 2026-12-18 hand-over (mume-59)
+
+Landed on main by 0d0c5365d3: PERF.126 + PERF.133 (ADR 0419, 0420), the hidden LET ME IN (ADR 0429), the LandBake wait line, start_pick_smoke fix. Running: the cold load test, <storage>/perf/loadtest-1218/ (job loadtest1218, started 2026-12-18 ~13:00 on the test machine, main 0d0c5365d3: cold perf_tour Forward+ minimum/laptop/full, Mobile minimum; script <storage>/perf/loadtest-1218.sh). Read per run: warm-up time before entry, worst frame in play, `LandBake: waited X ms ...; its shader variants compiled in Y ms`, the drawn-but-not-held count (goal 0). Numbers go here and into docs/plan/shader-track.md. The laptop (Mobile, iGPU) needs the same check.
+
+### 2026-12-18 load test result (loadtest1218, main 0d0c5365d3, <storage>/perf/loadtest-1218)
+
+Cold, the test machine busy (load average about 24, swap 1.5-3.4 GB), so times are not comparable with 2026-12-17's.
+- Forward+ laptop: 236 of 236 kinds, 831 pipelines in 255 s, longest frame 2.6 s; LandBake waited 12.4 s, own 17.0 s; 1 drawn but not held.
+- Forward+ full: 914 pipelines in 173 s, longest frame 1.2 s; LandBake waited 7.3 s, own 7.1 s; 1 drawn but not held.
+- Mobile minimum: 744 pipelines in 149 s, longest frame 1.4 s; 0 drawn but not held.
+- Forward+ minimum: no warm-up line in its logs (the probe finished, Godot hung at exit and was killed); re-run.
+Next: name the 1 kind drawn but not held on Forward+ (godot.log of tour-fp-laptop), re-run minimum and all presets on a quiet machine.

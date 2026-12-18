@@ -1,7 +1,7 @@
 ---
 id: "PERF.133"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -84,7 +84,7 @@ GraphicsSettings.hold (kept in the project settings); FeatureWarm compiles the f
 Review fixes: held rows show the compiling note while another compile runs; fill_lighting resets the water and
 clouds notes so the note clears; lighting_smoke holds water and clouds too; the registry page regenerated.
 Validation: warm_pick_smoke, warm_kinds_smoke, graphics_settings_smoke, shader_warmup_smoke, lighting_smoke pass headless.
-Next action: review
+Next action: the load test (PERF.18 hand-over 2026-12-18); on screen: switch water/clouds/atmosphere on Forward+ and Mobile and check deep_check (review F6).
 Track: Shaders, docs/plan/shader-track.md (2026-12-17)
 Blockers / unverified: no on-screen proof that the hidden pieces compile every pipeline (headless compiles nothing);
 the proof tour is a separate step (deep check on Forward+ and Mobile).

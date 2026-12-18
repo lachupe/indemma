@@ -37,5 +37,5 @@ Updated: 2026-12-18
 Commit: ticket only
 Implemented: nothing yet
 Validation: none
-Next action: after perf/hide-let-me-in-1217 lands, add the smoke.
+Next action: add the smoke; ADR 0429's hidden button is on main (0d0c5365d3).
 Blockers / unverified: the hiding branch landed first.
