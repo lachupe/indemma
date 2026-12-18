@@ -5,6 +5,7 @@ extends "res://tests/test_support.gd"
 func run() -> void:
 	check_kinds()
 	check_warnings()
+	check_glows()
 	PropPrefabs.choose(false)
 	end_test(0)
 
@@ -63,6 +64,17 @@ func check_warnings() -> void:
 	check(not signs[0].get_child(0).transform.is_equal_approx(signs[5].get_child(0).transform), "each still leans its own way")
 	for sign: Node3D in signs:
 		sign.free()
+
+func check_glows() -> void:
+	var fires: Array[FireView] = [FireView.new(), FireView.new()]
+	var orbs: Array[Node3D] = [Node3D.new(), Node3D.new()]
+	for i: int in 2:
+		fires[i].add_glow(0.8, 0.3, 1.0)
+		PropLights.add_glow_orb(orbs[i], Vector3.ZERO, 0.11, Color.ORANGE, true, 1.0)
+	check((fires[0].get_child(0) as MeshInstance3D).mesh == (fires[1].get_child(0) as MeshInstance3D).mesh, "two fires' glows of a size share one mesh")
+	check((orbs[0].get_child(0) as MeshInstance3D).mesh == (orbs[1].get_child(0) as MeshInstance3D).mesh, "two lamps' glows of a size share one mesh")
+	for node: Node in fires + orbs:
+		node.free()
 
 func drawn(view: Node) -> Array[MeshInstance3D]:
 	var found: Array[MeshInstance3D] = []
