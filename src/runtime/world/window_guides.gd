@@ -87,9 +87,18 @@ func fill() -> void:
 
 func material() -> StandardMaterial3D:
 	if _material == null:
-		_material = MaterialLibrary.standard(Color(0.78, 0.79, 0.7, ALPHA), Chamber.PLAIN_ROUGHNESS,
-			MaterialLibrary.UNSHADED | MaterialLibrary.ALPHA | MaterialLibrary.CULL_OFF).duplicate() as StandardMaterial3D
+		_material = shared_material().duplicate() as StandardMaterial3D
 	return _material
+
+static func shared_material() -> StandardMaterial3D:
+	return MaterialLibrary.standard(Color(0.78, 0.79, 0.7, ALPHA), Chamber.PLAIN_ROUGHNESS,
+		MaterialLibrary.UNSHADED | MaterialLibrary.ALPHA | MaterialLibrary.CULL_OFF)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var dash := MeshInstance3D.new()
+	dash.mesh = dash_mesh()
+	dash.material_override = shared_material()
+	return [{"piece": dash}]
 
 static func dash_mesh() -> Mesh:
 	var surface := SurfaceTool.new()
