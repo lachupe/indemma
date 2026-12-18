@@ -11,9 +11,6 @@ topic_plan: "docs/plan/bree-art.md"
 fast_check: "Compare a compact house and extended frontage for aligned openings, posts, eaves and roof joins"
 deep_check: "Check one house in three roles, then walk the full-size inn, compare hill and street views and measure frame cost"
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-stage: "gate"
-branch: "feat/lab-bree-roofs-1218"
-assignment: {"session": "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f", "machine": "archalpha", "started": "2026-12-18T02:20:43Z"}
 ---
 
 # FEAT.633 — Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree
@@ -22,6 +19,68 @@ assignment: {"session": "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f", "machine": "arch
 [Implementation spec, stages 0–12 and handoff](../../../plan/city-house-implementation.md) · [ADR 0386, blocks first](../../../adr/0386-prove-city-houses-in-blocks-before-the-bree-art-and-regional-rollout.md)
 
 Start with baseline evidence and the isolated procedural block lab. Show a street of block houses before the Bree pilot. Production art follows the pilot and place study. The linked regional and cultural trials are follow-up scopes.
+
+## Topic handover, 2026-12-18 (House kit session, for the next owner)
+
+Read this section first. It replaces reading the slice log below; the log is history and lookup only.
+
+**The goal.** The user, 2026-12-18: "Keep working, you final great goal is to have a prototype of bree streets in the POC". Also: "continue work on getting the kit ready, get the bree look first." The POC is the house lab, not the game. The Pony block bake in the game comes after.
+
+**Where things stand.** The house lab (`tools/house_lab/`; open it with `./run.sh --path . tools/house_lab/town_lab.tscn`; keys: C looks, M detail, R roofs, X section) builds a town of procedural houses from fixtures. Every choice is offered only where it fits, drawn once, and guarded by a check that cannot be reached. The user has rejected generate-and-filter three times; keep it out. What exists:
+- families with their own measures: timber, narrow (Bree split plots), stone base, dwarven, castle;
+- houses wall to wall, with the touched stretches derived (`town.touch`) and the flush side closed;
+- split plots of 2 to 3 houses a cell, 5 to 8 m each;
+- window columns aligned across storeys;
+- storey jetties of 0.3 or 0.6 m over street-facing sides only;
+- jettied gables with a soffit;
+- ridge across or along the street;
+- gable, half-hip, hip and mono ends, with the families' allowed roofs in `parts.ROOF_LOOKS` (Bree: thatch or shingle);
+- a far model built from the same roof solids;
+- stairs, split levels, interiors, murals and colonnades.
+
+Each fact has a row in `docs/contracts/facts.json` (`lab.*`).
+
+**Branches.**
+
+| Branch | State |
+|---|---|
+| joints, party, plots, labfollowups | landed |
+| `feat/lab-bree-roofs-1218` @ 4fa51f67e9 | PLEASE LAND sent; contains `feat/lab-bree-body-1218`; review LAND (`<storage>/reviews/claude/feat-lab-bree-roofs-1218-4fa51f67e9.md`) |
+| `feat/lab-materials-1217` @ b94a1f9506 (slice 19: looks a/b/c, `house_plain` and `house_relief` shaders, marks as decals) | needs captures of looks a, b and c (commands in its own FEAT.633 Slice 19 block), a review, then the store pack `house_materials` before hand-over |
+| `feat/lab-mural-pictures-1217` @ 7ec52dd693 (FIX.1231, 172 mural pictures in the game) | reviewed; waits for its store push and a package with a bake. The pictures are in `keep/image-batches/murals-2026-12-17/` |
+
+**The studies (read before designing anything Bree).** Both are in the knowledge repository:
+- `readings/towns-houses-2026-12-17/house-design.md`: the design reference and the kit gap list.
+- `readings/looksmax-2026-12-18-summary.md`: the three-town summary. It links the Bree, Fornost and Tharbad readings (streets, houses with a D/A/F design brief, layout with 32 Bree fixes, insides) and 18 pictures.
+
+These were on branch `readings/looksmax-1218` at hand-over; they are not yet on the knowledge main.
+
+**Next, in order (each one problem for one fresh Opus worker; review each by a fresh reviewer before PLEASE LAND):**
+1. **The Bree face.** Framing patterns per bay (posts, braces, the White Timber House's double crosses), infill and paint per bay (plank, clay, mud brick, red brick), and window sets (shuttered small, rich multi-pane). Every house a bit different: the user, "Every house should be a bit individual?". Also fix the blank upper street fronts of h5-up and h9-up: `_front_faults` checks only split plots.
+2. **Roof details.** Dormers 0 to 2 seated on the roof plane, and a cross gable over a bay. Then the ridge sag on old houses, whose design is in the part 2e note: an `old` word, and two field halves per side under a tilted split ridge.
+3. **The Bree streets fixture.** Build the lab town from Bree's real rooms around the Prancing Pony: map cells, exits, room words, street widths from `streets.md`, house types from `houses.md`. Decide the study's open single-room questions yourself and record why (the user: do not ask about obscure rooms).
+4. Then the materials trial captures (slice 19) and a look by the user.
+
+**Follow-ups already recorded.**
+- `roof.py:146`: the eave is cut along a whole side on a partial touch.
+- Review F7: a vary failure on a moved window.
+- FIX.1234: the four-way joint needs a column.
+- FIX.1235: wall depth and projection are kept in two places.
+- `column_slack` ignores a door's clear approach. Today the guard covers it.
+- `reach` recomputes the room layout per candidate. This is speed only.
+- The far roof drops the near verge.
+- FIX.1231 game follow-ups: the frame, split-floor bays, Tharbad and evil fillers, and one test-case table shared by lab and game.
+
+**Decided, do not reopen.**
+- 2 to 3 houses a split cell.
+- Each house keeps its own walls ("Houses may be of different material").
+- Jetties over street-facing sides only, 0.3 or 0.6 m.
+- Bree roofs are thatch or shingle, never flat, slab or slate.
+- Dunland huts and hobbit smials: the kit builds only their insides, later.
+
+All of these are in "User direction" and "Decisions" below.
+
+**Practice.** Tools only and no bake by workers. Captures only when no package runs (ask the coordinator). Draw elevations (`<storage>/tmp/*.png`) and look at them before any hand-over. Keep test files under the 300 s limit: `test_lab_town` is about 135 s, and `test_lab_plots` was split out.
 
 ## Goal and scope
 
