@@ -362,7 +362,7 @@ def wave_of(row, hand_spaces=None):
 
 
 def load_census():
-    spec = importlib.util.spec_from_file_location("houses_census", os.path.join(ROOT, "docs", "tasks", "houses", "census.py"))
+    spec = importlib.util.spec_from_file_location("houses_census", os.path.join(ROOT, "tools", "house_census.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
