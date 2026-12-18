@@ -10,6 +10,9 @@ verification: {"test": "Player and mob context menus include a Group action that
 topic_plan: "self"
 fast_check: "Focused GDScript context menu smoke test"
 deep_check: "quick_gate.sh"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 2 parallel stabilization batch (2026-12-19)"
 ---
 
 # FEAT.668 — Add group action to player and mob context menus
