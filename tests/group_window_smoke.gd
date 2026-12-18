@@ -81,8 +81,32 @@ func run() -> void:
 	check(view.settings() == GroupView.clean({}), "Reset gives the shipped settings back")
 	window.close()
 	check(not window.visible, "and it closes")
+	numeric_label_member_through_link(window, state)
 	window.queue_free()
 	view.queue_free()
 	state.queue_free()
 	await settle()
 	end_test(1 if failed else 0)
+
+func numeric_label_member_through_link(window: GroupWindow, state: GroupState) -> void:
+	var link := MumeLink.new()
+	state.clear()
+	state.listen(link)
+	link.receive(Protocol.GROUP_SET + ' [{"id": 1, "name": "Tester", "type": "you", "mapid": 117080}]')
+	link.receive(Protocol.GROUP_ADD + ' {"id": 42, "name": "Gandalf", "label": 1, "type": "ally", "hp": 180, "maxhp": 220, "hp-string": "hurt", "mana": 90, "maxmana": 100, "mp": 120, "maxmp": 140, "mapid": 117080, "room": "Lodging Foyer"}')
+	link.receive(Protocol.GROUP_UPDATE + ' {"id": 42, "position": "standing", "mapid": 117080}')
+	check(link.decoder.drops.get(ProtocolDecoder.DROP_BAD_SHAPE, 0) == 0,
+		"numeric label in Group.Add is not dropped: %s" % str(link.decoder.drops))
+	check(state.members.has(42) and GroupState.label_of(state.members[42]) == "Gandalf"
+		and GroupState.label_word(state.members[42]) == "1"
+		and GroupState.pool_word(state.members[42], "hp") == "hurt",
+		"member keeps real name, numeric label and stats: %s" % str(state.members.get(42, {})))
+	window.open(42)
+	var picker: OptionButton = window.controls.get("member:42")
+	check(picker != null, "member 42 has a row in the Group window")
+	if picker != null:
+		var row: SettingsWindow.Row = picker.get_parent().get_parent().get_parent() as SettingsWindow.Row
+		check(row != null and row.words.text == "Gandalf" and row.note != null and row.note.text == "hurt",
+			"Group window shows member name and stats, not someone: %s / %s" % [row.words.text if row != null else "", row.note.text if row != null and row.note != null else ""])
+	window.close()
+	link.free()
