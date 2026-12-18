@@ -113,10 +113,12 @@ class KeptWorld(unittest.TestCase):
         outputs = {name: {"sha256": "x"} for name in manifest.OUTPUTS if name != "manifest.json" and name not in drop}
         return {"key": "K1", "outputs": outputs}
 
-    def edges(self, schema):
+    def edges(self, schema, plan=None):
         import gzip
+        from bake.side_pieces import side_compose
         with gzip.open(os.path.join(self.world, "edges.json.gz"), "wt", encoding="utf-8") as handle:
             json.dump({"schema": schema, "edges": []}, handle)
+        self.put(self.world, "sides.json", json.dumps({"schema": side_compose.SCHEMA if plan is None else plan, "off": []}).encode())
 
     def test_a_kept_world_with_every_output_this_code_writes_has_no_layout_change(self):
         from bake.edges import edge_pieces
@@ -164,6 +166,20 @@ class KeptWorld(unittest.TestCase):
         changes = preflight.layout_changes(self.world, self.complete_record())
         self.assertEqual(len(changes), 1)
         self.assertTrue(changes[0].startswith("edges.json.gz"))
+
+    def test_a_side_plan_of_another_schema_is_a_layout_change_and_the_side_stage_never_runs(self):
+        from bake.edges import edge_pieces
+        from bake.side_pieces import side_compose
+        self.edges(edge_pieces.SCHEMA, plan=side_compose.SCHEMA - 1)
+        record = self.complete_record()
+        changes = preflight.layout_changes(self.world, record)
+        self.assertEqual(changes, ["sides.json of schema %d (this code's side plan writes %d)" % (side_compose.SCHEMA - 1, side_compose.SCHEMA)])
+        self.put(self.world, "manifest.json", json.dumps(record).encode())
+        with mock.patch.object(preflight, "kept_world", return_value=[]), mock.patch("builtins.print") as said, \
+                mock.patch.object(preflight, "side_rules") as rules:
+            self.assertEqual(preflight.sides_probe("map.xml", self.world, self.tmp), preflight.LAYOUT)
+        rules.assert_not_called()
+        self.assertIn("sides.json of schema", " ".join(str(c) for c in said.call_args_list))
 
 
 if __name__ == "__main__":

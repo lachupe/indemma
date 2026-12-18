@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/957-storey-off-land-1217"
+assignment: {"session": "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485", "machine": "archalpha", "started": "2026-12-18T05:03:27Z"}
 ---
 
 # FIX.957 — Open sides of model-building rooms whose kit pieces stand on another floor (storeys, cellars, towers)
