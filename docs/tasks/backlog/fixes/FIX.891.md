@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Coordinator"
+stage: "package"
+branch: "fix/FIX.891-remote-gate-checkout-1217@2962eaa83f"
+stage_note: "gated 2026-12-17 (batch 19); no bake"
 ---
 
 # FIX.891 — tools/remote_gate.sh cannot run on the test machine: its test checkout ~/mume/indemma-tests does not exist
@@ -25,3 +28,7 @@ Fact and owner: where a remote gate runs: tools/remote_gate.sh (machine.conf key
 ## Handoff / resume
 
 Updated: 2026-12-04 CET
+
+## Validation
+
+Named checks: tests/test_remote_gate.py asserts that remote_gate.sh finds or creates its test checkout on a fresh test machine, or the tool is gone with its mentions.

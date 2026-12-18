@@ -36,3 +36,11 @@ Codex still lists `.agents/skills` descriptions; it reads the same index. Refine
 ## Sources
 FEAT.654; AGENTS.md; docs/agents/skills.md; docs/agents/worker-card.md; .claude/agents/; tools/context_pack.py;
 github.com/deksden/deksden-flow (.memory-bank/mbb).
+
+## Amendment 2026-12-17: three worker sizes
+The user (relayed by Performance, then answered in Orga): "May be have a 3 sizes of workers? You can anticipate the "size" of the
+upcoming problem, assign right workers to each task"; the limits chosen: "120k 250k 400k". Every worker type comes in three sizes by
+its compaction window: small 120k (a bounded bug, a reading, a review), medium 250k (a change over a few files), large 400k (a
+multi-file change hard to split, e.g. a bake pipeline or runtime rework). A ticket records its size estimate; the context pack and
+the dispatcher start the worker of that size; a worker that outgrows its size hands over WIP and the next round starts one size up.
+Implementation: FEAT.663 (on the neutral type definitions of FEAT.656).

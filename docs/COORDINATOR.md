@@ -54,11 +54,16 @@ only for the specific local evidence needed.
   with its own proof (for the bake: one cold and one warm release bake).
 - **A wide round lands as two builds, the no-bake one first** (R6): the tickets that need no bake in one gated package
   without a bake, then the bake tickets in one package after the pre-bake probes. Client fixes never wait behind a bake.
-- Send wide lanes' gates out only when no package is in its gate phases; stagger them by hand until gate tokens exist (R5).
+- Send wide lanes' gates out only when no package is in its gate phases; gate tokens (FIX.899, `GATE_TOKENS`) hold the rest to one at a time while a package runs.
 - On a red, at any phase (the release verify too): fix forward and `tools/land_package.sh --resume NAME` the SAME package
   (skill indemma-run-batch step 6; the release replays from the piece store what did not move). Drop a branch (a new package without it,
   `landing_queue.py add` for the rest) only when it cannot be fixed within the hour; tell its worker. The user,
   2026-11-30: "focus on fixing without rebaking and then actually landing things".
+- **A red ticket is fixed, never thrown out, and the waiting bake tickets bake together.** The user, 2026-12-18 01:50:
+  "If it fails again, fix the bugged ticket, do not just throw it out. Take all other tickets waiting for the bake and
+  bake together." When a package goes red, fix the causing branch and resume the kept run; fold in every gated bake branch
+  that waits, rather than starting a separate bake per queued line. A ticket its owner has parked as unsolved, with the
+  reason in its Blockers, waits until that is solved; it is not a reason to hold the rest.
 - The changelog comes from the branches' `Changelog:` trailers. Do not write changelog files for packages.
 - Branches need not carry `props.json.gz`; the package bakes the layer.
 queue it normally with `--bake`.

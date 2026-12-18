@@ -29,6 +29,8 @@ Fact and owner: the step folder rule, `bake/step_folders.py` (`try`); the previe
 Reproduce: on main 21aa0421be (worktree mume3d-1174 at 3e3bfb8624), `tools/preview_bake.sh --steps=edges,sides` ended `VERDICT: FAILED (people (exit 1 ...))`. The step log the preview folder's steps/2p/step.log (storage's scratch, preview-mume3d-1174) says "step 2p broke its folder rule" for every file it wrote, all inside that steps/2p folder (out/people.json, out/people.var, tmp/record.json, step.log, .before.json) and the preview's own logs/people.log. Command run: `env MUME_BAKE_STORE=<preview>/pieces.sqlite python3 -m bake.step_folders try 2p --work=<preview>/steps --map=data/map`.
 Checks: a Python test of the folder rule with a work folder outside the repository (the preview's) that accepts the step's own files and refuses one outside.
 
+Named checks: tests/test_step_folders.py and tests/test_preview_bake.py assert that the folder rule accepts the step's own files in a preview work folder outside the repository and refuses a file written outside.
+
 ## Decisions and evidence
 
 Likely cause (unchecked): the rule compares written paths against a folder resolved from the repository or the scratch root, not from `--work`, or it counts the preview's log beside the steps. Not investigated further; FIX.1174 was checked on the kept failed run instead.

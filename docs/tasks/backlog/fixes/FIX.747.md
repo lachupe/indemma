@@ -29,6 +29,8 @@ the shell's floor material in the game.
 
 python3 tools/materials_census.py on the trial bake; a look at 119136, 119135 and 2454; the quick gate.
 
+Named checks: tests/test_materials_census.py asserts that a shell room whose words state a built floor draws it (materials_floor_not_drawn for the shell falls to 0).
+
 ## Decisions and evidence
 
 The band: it failed at 157 against 155 after FIX.738 re-read the rooms for the new map (54ad464b8): 119135,
@@ -44,3 +46,22 @@ Implemented: nothing; filed by the Caves track
 Validation: none yet
 Next action: take after B6 and the scaling set (the Caves track's order, the coordinator 2026-12-01)
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 119136, 119135, 2454
+Look from the south at the floor of the cave room.
+## State 2026-12-17 (old bugs batch 13): still open, needs the bake and a design step
+
+Re-measured on today's world (python3 -m bake.tools.materials_census --world=<main's data/world>): the shell's part of
+`stated_not_drawn:floor` is 124 rooms (flagstones 65, planks 29, rushes 19, marble 7, tiles 4); the band row
+materials_floor_not_drawn counts 160 against 150 (warns every package). 119135 Branching Tunnel and 119136 Stone Staircase
+still draw shell rock; 2454 In a Dusty Hobbit Hole is now met (built, INDOORS: no longer a shell room).
+Cause unchanged: bake/rooms/room_floors.py decide() returns ("", "shell") for every room cave_shell.rooms.floor_rooms()
+owns, and the shell's floor is one batch (src/runtime/world/cave_shell_draw.gd `cave|floor`) with no per-room material.
+Too big for one worker slice (bake + shell floor material + game shader + a bake to prove). Options, recommended first:
+1. the shell carries the room's stated floor kind into its floor vertices and the floor shader paints that kind (the floor
+   stays on the shell's own surface, its bumps kept, no second surface);
+2. room_floors lays the stated floor as a plate over the shell floor for the hewn finishes only (rough, finished), natural
+   caves keep rock (needs surface.rank for plate over shell floor and fails on a lumpy natural floor).
+Pictures wanted after the fix: 119136 (eyes, looking at the steps), 119135 (eyes), one natural-finish room of the list.

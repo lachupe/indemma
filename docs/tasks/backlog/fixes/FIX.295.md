@@ -33,6 +33,8 @@ Rule: water outlines wander like a natural shore; no cell corners, no stacked fl
 
 Proof bake: world_bake.py --from-stage fine_field on the combined trial's land run (bake-runs/20261025-174740-release-land, inputs release-bake.cSrLNP) into storage/tmp/fix294-295h/world; `world_bake.py --verify` clean (30 ok, no fail). Captures, before (main 6daf329da) and after: storage/tmp/page-2026-10-25-water/{before-main-6daf329da,after-h}/png/{mirror16465W,mirror16466W,curve110836,curve110836S}.png. Unit: `PYTHONHASHSEED=0 python3 -m unittest tests.test_shores`.
 
+Named checks: tests/test_water_bake.py and water_shore_smoke assert that a room of water's outline has no run of cell corners and no flat core rectangle.
+
 ## Decisions and evidence
 
 Census (water.bin outline off the sea, tools in the scratch: straight runs of 6+ points along a row or column; square 3x3 corners): main
@@ -61,3 +63,9 @@ Proposed TODO / changelog text: River and lake outlines wander like shores; fewe
 ## Review 2026-11-02
 
 The user's look (tools/verify_tickets.py review page): reject. It appears to me on the screenshots there are still some rectangulars and totally straight lines sticking out at the waterfall edge for example
+
+## Capture
+
+Capture rooms: 110836
+Capture views: far
+Look from the south at the Silverlode's water outline and the banks.
