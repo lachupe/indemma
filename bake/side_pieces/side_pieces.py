@@ -1065,9 +1065,9 @@ def candidates(c, key, given=()):
     retried = False
     while True:
         rec, g = out["rec"], out["g"]
-        small = None if key in trimmed or key in taken else sm.lay(sys.modules[__name__], world, by_key.get(key) or {"key": key, "a": key.split(":")[0]}, g, rec, ground, corridors_near(index, *box_of(g)), counts, failures, world.get("models") or frozenset(), kit_clear := [], out["small_gaps"], out["over_ways"], yielded)
+        small = None if key in trimmed or key in taken else sm.lay(sys.modules[__name__], world, by_key.get(key) or {"key": key, "a": key.split(":")[0]}, g, rec, c.support, corridors_near(index, *box_of(g)), counts, failures, world.get("models") or frozenset(), kit_clear := [], out["small_gaps"], out["over_ways"], yielded)
         if small is not None:
-            laid, how = sm.settle(sys.modules[__name__], g, rec, small[0], small[1], ground, counts)
+            laid, how = sm.settle(sys.modules[__name__], g, rec, small[0], small[1], c.support, counts)
             laid = off_given(laid, yielded, sk.tiled_roles(rec) if small[1] == sk.KIT else ()); kit_clear += yielded
             out["stones"], out["wall_extra"] = laid, sw.wet_spans(g, ground) + kit_clear; by_kind[small[1]] += len(laid); by_role.update(p.role for p in laid)
             landed.update({key} if how == "land" else ()); held.update({key: how} if how == "water" else {}); why.update({key: how} if how == "small_room" else {})
@@ -1312,8 +1312,8 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     stands (city_ring.place_rings()) and the owner of every stretch (owners_before(): side_stretches.plan() on the candidates' cover); then each
     owner's stones are written (commit()), a key that cedes part of its line laid by candidates() round that part. Nothing laid is taken away.
     `memo`: a bake.side_pieces.side_keys.Memo: each key's candidates from the piece store where nothing it reads changed (the same stones, computed once).
-    `support`: what the pieces stand on where it is not `ground` (side_frames.lay_storey() of a storey-0 room off its land, support.lower()): stand()
-    and side_kits.seat() read it, the layout `ground`."""
+    `support`: what the pieces stand on where it is not `ground` (side_frames.lay_storey() of a storey-0 room off its land, support.lower()): stand(),
+    side_kits.seat() and a small room's side (side_small.lay(), on Scaled support) read it, the layout `ground`."""
     c = prepare(world, edges, doc, ground, flat, bridges, support)
     edges, by_key, sides, geos, pieces, held, why, counts = c.edges, c.by_key, c.sides, c.geos, c.pieces, c.held, c.why, c.counts
     c.over_ways, c.small_gaps = {"over": {}, "twin": {}}, {}

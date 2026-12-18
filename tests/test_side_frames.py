@@ -852,6 +852,23 @@ class WorldStoreys(unittest.TestCase):
         for key in r["kit"]:
             self.assertEqual(max(round(p.z + p.h, 3) for p in r["pieces"][key]), max(round(p.z + p.h, 3) for p in before["pieces"][key]), key)
 
+    def test_a_small_storey_0_room_drawn_a_storey_over_its_land_stands_on_the_support(self):
+        world, edges, _ = self.world()
+        world["rooms"]["cel"].update(z=0, floor=14.6)
+        world["rooms"]["cel2"] = dict(fact("FIELD"), x=11, y=5, z=0, floor=14.6)
+        pw.drawn_at(world["rooms"]["cel2"], [10.75, 4.75, 0.5, 0.5, 0, 0.5])
+        heights = {"land": {"floor": 10.0}, "cel": {"floor": 10.0, "stand": 14.6}, "cel2": {"floor": 10.0, "stand": 14.6}}
+        storeys = spaces.off_storeys(heights)
+        small = ["cel2:north|", "cel2:south|"]
+        mine = [e for e in edges if e["a"] == "cel"] + [closed("cel2", s) for s in ("north", "south")]
+        aloft = sf.world_storeys(world, storeys, mine, level_support(100.0))
+        framed = sf.world_storeys(world, storeys, mine, level_support(10.0))
+        self.assertEqual(sf.failures(framed), [])
+        self.assertTrue(any(p.z > 10.0 + SLACK for k in small for p in aloft[0]["result"]["pieces"][k]))
+        for k in small:
+            ps = framed[0]["result"]["pieces"][k]
+            self.assertTrue(ps and all(p.z <= 10.0 + SLACK for p in ps), k)
+
     def test_a_tree_room_and_a_side_taken_lay_no_storey_wall_a_small_room_its_own_at_its_scale(self):
         world, edges, storeys = self.world()
         world.update(aloft={"att"})
