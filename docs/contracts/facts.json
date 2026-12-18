@@ -575,7 +575,7 @@
   },
   {
    "id": "land.pictures",
-   "sees": "the land's baked pictures in play: country, regions' rock, owned cells, plate cuts and palette read from the bake's land_inputs.bin (LandInputsFile) on the loader's thread (BakedMapLoad.Options.land_prep, layout-free: no stamp) and shown by WorldTerrain.show_country(), show_owned() and configure(); nothing in the game or its tools computes them again. The place labels' candidates are made on the committed map, never on the loader",
+   "sees": "the land's baked pictures in play: country, regions' rock, owned cells, plate cuts and palette read from the bake's land_inputs.bin (LandInputsFile) on the loader's thread (BakedMapLoad.Options.land_prep, layout-free: no stamp) and shown by WorldTerrain.show_country(), show_owned() and configure(); nothing in the game or its tools computes them again. The place labels' candidates and the Zone rows are made on the loader for the layout the map commits with (StartupWatch.prepared(), PERF.144: equal to the committed map's on the shipped map, 313 of 313) and made again on the committed map when the commit moved the layout (StartupWatch.prepared_fits())",
    "stage": "game runtime",
    "owner": "src/runtime/world/world_terrain.gd:land_pictures",
    "record": "",
@@ -586,16 +586,6 @@
    ],
    "mirrors": [],
    "forbid": [
-    {
-     "pattern": "PlaceLabels\\.candidates\\(",
-     "paths": [
-      "src/runtime/app/startup_watch.gd",
-      "src/runtime/app/baked_map_load.gd"
-     ],
-     "allow": [],
-     "known": [],
-     "removed_by": "PERF.54"
-    },
     {
      "pattern": "country_image\\(|region_rock_image\\(|palette_for\\(|plate_cut\\(|cut_at\\(|RegionRock\\.",
      "paths": [

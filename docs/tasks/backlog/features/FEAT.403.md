@@ -1,7 +1,7 @@
 ---
 id: "FEAT.403"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "editor/props"
 renamed_from: []
@@ -59,6 +59,10 @@ Validation: tests/editor_kind_search_smoke.gd green; off-screen pictures before/
 Next action: verify the pictures, then land
 Blockers / unverified: none; tooltips are not pictured (a hover cannot be made off-screen), their text is printed by the capture
 
-## Question for the user
+## Answer 2026-12-17
 
-Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
+The question: Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
+
+The user's words (status board answer 41c5e150e383, 2026-12-17 23:06):
+
+> close

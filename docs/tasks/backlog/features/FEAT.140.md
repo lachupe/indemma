@@ -260,3 +260,8 @@ State: study and proof of concept done; no code in Indemma.
 Next action: the user walks round 3's preview (FEAT.153 decides the route); stage 5 with the user (residuals, the three contradictions, anchors); round 3 (ceiling and void fixes, snapping by hall and corridor); then chimney_shaft_smoke as a rule test on the derived layout. Earlier plan: stage 2 (the lore anchors with the user), then stage 3, round 2 (edge lengths from "long/short", hall
 blocks, "along" stairs).
 Blockers: none. Depends on FEAT.137's frame relief (P7) for drawing the heights inside the instance.
+
+## User idea, 2026-12-17: the Endless Stair
+
+The user: "Another idea! Sorry. The endless stairs in moria!" and "We have an idea and implementation in the game, but it's not flawless."
+The map has 18 rooms named Durin's Chimney in Moria (for example 37452, 37453): a shaft from the deepest dungeons to Zirakzigil around a slender central tower, "A great winding stairway once encircled the tower, and a multitude of catwalks and bridges would allow one access to any of the various levels of Khazad-dum. Most of this was destroyed". The house kit (FEAT.633) has dwarven stairs, landings, balustrades and arches that could dress the stair, its broken stubs and the surviving bridges. First step: a reading of the 18 chimney rooms (level, exits up and down, which are bridges). A concept picture: keep/image-batches/house-ideas-2026-12-17/endless-stair-chimney.png.

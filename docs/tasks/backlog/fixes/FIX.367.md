@@ -1,7 +1,7 @@
 ---
 id: "FIX.367"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -66,3 +66,11 @@ On 2026-11-04 you said "let it show, we will fix it later". Should this door sho
   look or place (a ticket of its own), not hiding it.
 - Or: no, hide it while you stand in 111710 (say why: wrong place, wrong model, or no door there in the words).
 Picture: pending (111710 looking at the door).
+
+## Answer 2026-12-17
+
+The question: At Blackened Outpost (111710) a door shows in view. It is not a neighbour's piece leaking: found.json puts 111710 and 111718 Ledge above a Plateau in one place (space:blackened-outpost), and the door is that place's own way out into Emyn-nu-Fuin, standing at 111718. It is drawn only while you are inside the outpost's frame, never from anywhere else. On 2026-11-04 you said "let it show, we will fix it later". Should this door show? - Recommended: yes, keep it, since it is the outpost's real way into Emyn-nu-Fuin; if it looks wrong, the fix is its look or place (a ticket of its own), not hiding it. - Or: no, hide it while you stand in 111710 (say why: wrong place, wrong model, or no door there in the words). Picture: pending (111710 looking at the door).
+
+The user's words (tools/accept.py, 2026-12-17-2313.json):
+
+> done, close
