@@ -1,7 +1,7 @@
 ---
 id: "PERF.126"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "docs/plan/shader-track.md"
 fast_check: "warm_kinds_smoke, warm_pick_smoke, shader_warmup_smoke, main_thread_writes_smoke"
 deep_check: "the coordinator's warm-cache Bree tour against PERF.112's run"
 implementers: ["2eb98d2d-f630-56c4-9051-db246642b678"]
-stage: "gate"
+landed: "1a7423ac75cc 2026-12-18"
+stage: "live"
 branch: "perf/126-unheld-1217"
-assignment: {"session": "2eb98d2d-f630-56c4-9051-db246642b678", "machine": "archalpha", "started": "2026-12-17T15:01:56Z"}
+stage_note: "Coordinator \u00b7 scenario \u00b7 tools/warm_kinds.sh --check prints 0 spatial shader files on no format; a walk kind unseen in 3 walks is gone after the next walk; a start reads and writes no user://warm_kinds.json and logs a drawn-but-not-held kind once with its count"
 ---
 
 # PERF.126 — Warm-up held set: hold the 17 unheld shader files, expire walk kinds, stop the per-machine record feeding

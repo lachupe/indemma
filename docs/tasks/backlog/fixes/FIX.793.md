@@ -1,11 +1,14 @@
 ---
 id: "FIX.793"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "71de9c00796a 2026-12-18"
+stage: "shots"
+stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.793 — One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; root cause 2026-12-02)

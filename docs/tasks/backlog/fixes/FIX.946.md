@@ -1,11 +1,14 @@
 ---
 id: "FIX.946"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bake reshaping"
+owner: "unassigned"
+landed: "26aacfad8089 2026-12-18"
+stage: "shots"
+stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.946 — A hand lift pins a room before the step clamps; apply it after them
