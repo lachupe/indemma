@@ -1,14 +1,13 @@
 ---
 id: "FIX.1129"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4912b33eea58 2026-12-13"
 asked_user: "2026-12-16 4912b33eea58 c34d2df77d1acec8 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # FIX.1129 — Looting does not work (ground loot / click / dialog)
