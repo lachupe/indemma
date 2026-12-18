@@ -57,7 +57,7 @@
 		{"m":"res://src/runtime/world/shaders/body_shell.gdshader","f":3095,"p":3,"i":true,"s":"walk"},
 		{"m":"res://src/runtime/world/shaders/body_shell.gdshader","f":3127,"p":3,"i":true,"s":"walk"},
 		{"m":"res://src/runtime/world/shaders/cave_formation.gdshader","f":31,"p":3,"i":false,"s":"walk"},
-		{"m":"res://src/runtime/world/shaders/cave_shell_top.gdshader","f":207,"p":3,"i":false,"s":"walk"},
+		{"m":"res://src/runtime/world/shaders/cave_shell_top.gdshader","f":463,"p":3,"i":false,"s":"walk"},
 		{"m":"res://src/runtime/world/shaders/cover_clutter.gdshader","f":15,"p":3,"i":false,"s":"walk"},
 		{"m":"res://src/runtime/world/shaders/fire.gdshader","f":23,"p":3,"i":false,"s":"walk"},
 		{"m":"res://src/runtime/world/shaders/fx_beam.gdshader","f":17,"p":3,"i":false,"s":"walk"},
