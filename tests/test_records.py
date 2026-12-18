@@ -271,8 +271,11 @@ class RecordsBranchTest(unittest.TestCase):
             (self.a / "TODO.md").write_text("a view, never carried\n")
         self.old_branch(add)
         (self.a / "docs/tasks/backlog/fixes/FIX.4.md").write_text(record("FIX.4"))
+        (self.a / "docs/tasks/pipeline.md").write_text("a view\n")
         self.carried()
         self.assertEqual(self.kept("docs/tasks/backlog/fixes/FIX.4.md"), [record("FIX.4")])
+        self.assertEqual(self.kept("docs/tasks/pipeline.md"), [])
+        self.assertNotIn("pipeline.md", self.said)
         self.assertIn('id: "FIX.3"', self.on_branch("docs/tasks/backlog/fixes/FIX.3.md"))
         self.assertNotIn("a view", git(self.a, "show", f"{records.REF}:TODO.md") if "TODO.md" in git(
             self.a, "ls-tree", "--name-only", records.REF) else "")

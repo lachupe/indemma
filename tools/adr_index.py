@@ -223,7 +223,7 @@ def main(argv):
             return 1
         return 0
     if mode == "dupes":
-        subprocess.run(["git", "fetch", "-q", "origin", "+refs/heads/ledger:refs/remotes/origin/ledger"], capture_output=True)
+        subprocess.run(["git", "fetch", "-q", "--no-write-fetch-head", "origin", "+refs/heads/ledger:refs/remotes/origin/ledger"], capture_output=True)
         dupes = duplicates(origin_files() + branch_files())
         for num, files in sorted(dupes.items()):
             print(f"adr_index: ADR {num:04d} is taken twice: {', '.join(files)}; renumber yours "

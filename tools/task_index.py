@@ -106,7 +106,7 @@ def remote_record_names(root: Path = ROOT, fetch: bool = False, remote: str = "o
     best-effort `git fetch`): the one place that knows which numbers an unlanded branch already holds. [] without git."""
     try:
         if fetch:
-            subprocess.run(["git", "fetch", "-q", remote], cwd=root, capture_output=True, timeout=60)
+            subprocess.run(["git", "fetch", "-q", "--no-write-fetch-head", remote], cwd=root, capture_output=True, timeout=60)
         refs = subprocess.run(["git", "for-each-ref", "--format=%(refname)", f"refs/remotes/{remote}"], cwd=root,
                               capture_output=True, text=True, timeout=30)
         if refs.returncode != 0:
@@ -167,7 +167,7 @@ def reserve(prefix: str, rows: list[dict], root: Path = ROOT, remote: str = "ori
     reservation's), so two clones never get the same N; the loser tries N+1. The commit is a child of origin/main
     with its tree, so the push sends one commit object. Raises Offline when `remote` cannot be reached."""
     try:
-        subprocess.run(["git", "fetch", "-q", remote, "main"], cwd=root, capture_output=True, timeout=60)
+        subprocess.run(["git", "fetch", "-q", "--no-write-fetch-head", remote, "main"], cwd=root, capture_output=True, timeout=60)
     except (OSError, subprocess.SubprocessError):
         pass
     for attempt in range(50):

@@ -80,7 +80,8 @@ def has_ref(cwd: Path, ref: str) -> bool:
 
 
 def fetch(cwd: Path) -> bool:
-    return git(cwd, "fetch", "-q", REMOTE, f"+refs/heads/{BRANCH}:refs/remotes/{REF}", check=False).returncode == 0
+    return git(cwd, "fetch", "-q", "--no-write-fetch-head", REMOTE, f"+refs/heads/{BRANCH}:refs/remotes/{REF}",
+               check=False).returncode == 0
 
 
 def link_target(root: Path, name: str) -> str:
@@ -580,7 +581,8 @@ def drop_records(root: Path) -> list[str]:
     track (an unsaved record) is kept in .records.kept first and said."""
     root = Path(root)
     listed = [p for p in git(root, "ls-files", "-z", "--", *LINKS).stdout.decode().split("\0") if p]
-    loose = [p for p in git(root, "ls-files", "-z", "--others", "--", *LINKS).stdout.decode().split("\0") if p]
+    loose = [p for p in git(root, "ls-files", "-z", "--others", "--", *LINKS).stdout.decode().split("\0")
+             if p and not is_view(p)]
     for path in loose:
         if not (root / path).is_symlink() and (root / path).is_file():
             print(f"records: {path} was not committed; kept in {keep_aside(root, path, (root / path).read_bytes())}",

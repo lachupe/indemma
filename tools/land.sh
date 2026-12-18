@@ -360,12 +360,11 @@ mm_after() {
 [[ -n "$branch_base" || -z "$mmapper_flag" ]] || mm_stop "--mmapper needs origin/main to compare against"
 if [[ -n "$branch_base" ]]; then
   # FEAT.648: a branch made before the records left main carries its record changes to the records branch, and drops them.
-  if ! carried="$(python3 tools/records.py carry --onto=FETCH_HEAD)"; then
+  if ! carried="$(python3 tools/records.py carry "--onto=$(git rev-parse FETCH_HEAD)")"; then
     note "the branch's record changes could not be carried to the records branch (tools/records.py carry, above); nothing landed, run land.sh again" >&2
     exit 4
   fi
-  case "$carried" in *" 0 record paths"*) ;; *) note "$carried; the branch's records left it in one commit"
-    branch_base="$(git merge-base FETCH_HEAD HEAD)" ;; esac
+  case "$carried" in *" 0 record paths"*) ;; *) note "$carried; the branch's records left it in one commit" ;; esac
   unknown_ids="$(python3 tools/land_stages.py unknown "--base=$branch_base")" && unknown_rc=0 || unknown_rc=$?
   if (( unknown_rc == 1 )); then
     note "the branch's Fixes: trailers name tickets no record holds: $(paste -sd' ' <<< "$unknown_ids"); nothing landed" >&2
