@@ -12,36 +12,43 @@ verification: {}
 # PERF.154 — Blank-screen stalls at login and when leaving the Blue Mountains instance for the real world
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-18 (laptop), the ticket's title, then on what it looks like: "shadowy look on the screen,
+minimap without a map i think and avatar image drawn etc. But not main map". At login and when leaving the Blue
+Mountains instance for the real world.
+Outcome: arriving at a place (login, relocation, leaving an instance) shows the place within about a second; while
+anything is still built the screen says so with progress, never an unexplained dark screen.
+Depends on: FEAT.664 (rooms prepared in Loading, kept in RAM), FEAT.655 (lands first); PERF.137, PERF.95 (arrival ring).
+Constraints: PERF.148's arrival hold (fact view.arrival_hold, MapWindow.note_building: the view held through a camera
+of cull mask 0, sky only) stays the one hold owner; ADR 0404 (prepare at Loading).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: view.arrival_hold -> src/runtime/world/map_window.gd:note_building
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Login and the Blue Mountains exit on the laptop (balanced profile): the held time under 1 s, from the "Built the land:
+  N rooms in T ms" line.
+- While a hold lasts, a visible line with the rooms built of N (the loading panel's line), not only the log.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The perf tour's arrival legs (held time per arrival) on the test machine and the laptop; the user's login.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+2026-12-18 laptop runs (perf/main-thread-pcores-1218 @ 4fd80bbcb1, main 1d87574a6b): every login "Building the land:
+112 rooms, the view held until they are built"; "Built the land: 112 rooms in 4861 / 5265 / 5269 / 8624 ms over 55-92
+frames, 0 of them with the view shown". Held frames (44 sampled): 59 ms each, main thread busy 53 ms, GPU 3.3 ms (sky
+only): all building work for the new place: fill.ladder 5.8, land 3.8, grass.settle 3.7, cover.settle 3.3,
+dress.lay.mesh 2.5, props.nodes 2.1, minimap 1.7, side_draw.near 1.7 ms a frame; owners body_room, fill.ahead,
+exit_lines.prepare. So the dark screen is about 5 s of single-threaded building of 112 rooms (about 45 ms a room) on
+arrival. Fix 1 (the cause): rooms ready before arrival (FEAT.664). Fix 2 (until then): the hold's progress on screen.
+Evidence: ~/mume/storage/perf/pcores-1218/run*-stdout.log on the edit machine; the user's frames.jsonl.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-18 (Europe; laptop performance session)
+Commit: ticket only
+Implemented: nothing yet
+Validation: none
+Next action: fix 2 (hold progress on screen) on a branch; fix 1 with FEAT.664 after FEAT.655 lands.
+Blockers / unverified: the Blue Mountains exit not measured yet (only logins).
