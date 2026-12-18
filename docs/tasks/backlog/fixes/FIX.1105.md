@@ -21,9 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 - <Compatibility requirement when relevant.>
 
 ## Validation
-
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Named checks: a new test: mob_rest_off_stairs_smoke.gd (to be written by the fix: no mob at rest stands in a stairwell).
 
 ## Decisions and evidence
 
@@ -46,3 +44,9 @@ Blockers / unverified: <explicit, or none>
     ERROR: FAIL: a goblin in 7829 (behind) stands stairwell at rest, at 112.259033203125
 
 Log: <storage>/tmp/indemma-gate-2266057/main-map/figures_ground_smoke.log. pkg29's landing gate did not run this test.
+
+## Capture
+
+Capture rooms: 7829
+Capture set-up: #mobs theory
+Look from the south at the stairwell.

@@ -1,14 +1,13 @@
 ---
 id: "FIX.1121"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c834b757cf84 2026-12-13"
 asked_user: "2026-12-16 c834b757cf84 445b64ebb3befc60 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # FIX.1121 — Up in a Tree (1379) has two ground levels: the deck and a dark see-through sheet under it

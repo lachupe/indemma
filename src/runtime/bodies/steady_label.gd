@@ -67,7 +67,7 @@ func steady() -> void:
 	var camera: Camera3D = viewport.get_camera_3d() if viewport != null else null
 	if camera == null:
 		return
-	var wanted: float = correction(camera, camera.global_position.distance_to(global_position))
+	var wanted: float = correction(camera, global_position)
 	var share: float = LabelKinds.share(kind, global_position)
 	hidden_by_kind = share <= 0.0
 	_drawn = wanted * LabelKinds.size_factor(kind) * share
@@ -81,18 +81,12 @@ func steady() -> void:
 	if not scale.is_equal_approx(local):
 		scale = local
 
-## The scale, in the world, at which one line of the label measures target_pixels on the screen.
-func correction(camera: Camera3D, distance: float) -> float:
-	var height: float = float(get_viewport().get_visible_rect().size.y)
+func correction(camera: Camera3D, point: Vector3) -> float:
+	var world: float = LabelKinds.world_per_pixel(camera, point)
 	var world_height: float = float(font_size) * pixel_size
-	if height < 1.0 or world_height <= 0.0:
+	if world <= 0.0 or world_height <= 0.0:
 		return 1.0
-	var wanted: float
-	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
-		wanted = target_pixels * camera.size / (world_height * height)
-	else:
-		wanted = target_pixels * 2.0 * tan(deg_to_rad(camera.fov) * 0.5) * distance / (world_height * height)
-	return clampf(wanted, MIN_SCALE, max_scale)
+	return clampf(target_pixels * world / world_height, MIN_SCALE, max_scale)
 
 ## The label's box on `camera`'s screen as drawn without the crowding (LabelKinds.WORDS), empty while it is hidden.
 func word_box(camera: Camera3D) -> Rect2:

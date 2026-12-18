@@ -1,0 +1,46 @@
+---
+id: "FEAT.660"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+---
+
+# FEAT.660 — No code-built stand-in models left: every model made in code is pictured and judged; the good ones are kept, the rest are replaced by real models
+## Goal and scope
+
+Request: The user, 2026-12-17, adding to the unfinished topics: "And get rid of all (almost?) procedurally generated models. Wheby i recall being surprised that some of them looked great."
+Outcome: every model the game makes in code (built wall and way pieces, generated archways and placeholders, code-built props, town and
+palisade pieces ...) is listed and pictured; the user marks which look great and stay; the rest are replaced by real models, then their
+code is deleted.
+Depends on: FEAT.659 (one census of models), FEAT.633 (the house kit replaces building pieces), FEAT.143 and FEAT.151 (generated
+archways and ruins first, Meshy after).
+Constraints: the user decides which stay ("some of them looked great"); one drawer per place; no straight lines in nature.
+
+Fact and owner: to name in refinement.
+
+## Acceptance
+
+- A list of every code-built model with where it is drawn and one picture each, on one page for the user.
+- The user's verdict per model (keep / replace), recorded here.
+- Each "replace" is drawn by a real model in all its places, and its building code is deleted.
+
+## Validation
+
+The list and pictures; the user's verdicts; pictures of the replaced places on the whole room.
+
+## Decisions and evidence
+
+- No earlier ticket for this (search 2026-12-17). Related: FEAT.143, FEAT.151, WallPieces' built looks, TownModel, PalisadeRing.
+
+## Handoff / resume
+
+Updated: 2026-12-17 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: the list of code-built models with a picture each
+Blockers / unverified: none

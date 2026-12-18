@@ -44,7 +44,7 @@ remote_main() {
         { tail -n 15 "$log/make.log" >&2; fail "could not make the test checkout $dir from $main"; }
       echo "remote_gate: made the test checkout $dir (a detached worktree of $main)"
       (cd "$dir" && tools/worktree_setup.sh) > "$log/setup.log" 2>&1 ||
-        { tail -n 15 "$log/setup.log" >&2; git -C "$main" worktree remove --force "$dir" > /dev/null 2>&1
+        { tail -n 15 "$log/setup.log" >&2; python3 -B "$main/tools/worktree_remove.py" --force "$dir" > /dev/null 2>&1
           fail "tools/worktree_setup.sh failed in the new test checkout ($log/setup.log); it was removed, the next gate makes it again"; }
     fi
     exec 8>&-

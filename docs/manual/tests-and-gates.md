@@ -61,7 +61,14 @@ tools/quick_gate.sh --auto                   # the picked tests; a bake change s
 | 0 | gate passed. Report any shared reds and checks waiting for the package bake (ADR 0285). |
 | 1 | something failed (the failing tests and up to 8 error lines are listed) |
 | 5 | usage or refusal: unknown test name (no cap on changed files since 2026-11-30) |
-| 75 | no Godot slot, or the worktree is not ready: **neither pass nor failure**, run it again |
+| 75 | no Godot slot, no gate token, or the worktree is not ready: **neither pass nor failure**, run it again |
+
+**Gate tokens** (FIX.899): at most `GATE_TOKENS` worker gates (machine.conf, default 3) run their tests at once on a
+machine, one while a package runs (`tools/godot_slot.sh --package-status`); the others wait first come, first served,
+saying `waiting for a gate token: N gate(s) ahead`. A gate takes its token before its Python and Godot tests and keeps it to
+its end (its compile check too), so its place in the queue is never lost. A killed gate's token no longer counts.
+A landing tool's gate (GATE_PHASE, GATE_MAIN_REF, a package's own jobs) takes none. No token within `GATE_TOKEN_WAIT`
+seconds (7200): exit 75. Code: `tools/lib/gate_tokens.sh`.
 
 **Lint**: the gate also runs gdlint on the changed `.gd` files (no Godot), failing only on findings beyond
 `tools/gdlint_baseline.json`, and reports gdformat's view without failing: [profiling.md](profiling.md#gdlint-and-gdformat-in-the-quick-gate).

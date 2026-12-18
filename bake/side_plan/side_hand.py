@@ -119,7 +119,7 @@ FIELD = "side_line"          # the receipts' field of a hand line's side (bake/i
 def fate_of(rid, side, kind, keys, sides, pieces, held, city):
     """(verdict, why) of one hand line's side (bake/inputs/hand_receipts.py VERDICTS): `taken` where the record is the hand's and stands (its pieces, or
     another drawer shows the line, `held`), `moved` where its family's kind stands in its stead (why: that kind and the reason), else `waiting`
-    with why: UNLAID (FIX.843), "city" (a town draws it), "<by>: <kind>" (another rule decided: a way's side), "laid nothing (<kind>)", "held
+    with why: UNLAID (FIX.1228), "city" (a town draws it), "<by>: <kind>" (another rule decided: a way's side), "laid nothing (<kind>)", "held
     <reason>" or "no record"."""
     why = "no record"
     for key in sorted(keys):
