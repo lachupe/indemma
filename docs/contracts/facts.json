@@ -749,7 +749,12 @@
      ],
      "allow": [],
      "known": [],
-     "removed_by": "FEAT.664"
+     "removed_by": "FEAT.664",
+     "sample": [
+      "const PREPARE_WORLD_ENV: String = \"INDEMMA_PREPARE_WORLD\"",
+      "static func prepare_world_in(path: String = CFG) -> bool:",
+      "static func live_prepare_world() -> bool:"
+     ]
     }
    ],
    "guards": [
