@@ -274,6 +274,7 @@ func setup_link() -> void:
 		readers.char_moments.say(CharMoments.ACHIEVEMENT, MessagePlaces.GOT, XmlStream.text(element)))
 	ports.ui.add_node(combat_feed)
 	combat_feed.listen(ports.session.link_now())
+	hud.notices.follow_combat(combat_feed)
 	if room_event_feed != null:
 		ports.ui.add_node(room_event_feed)
 		room_event_feed.listen(ports.session.link_now())
