@@ -1,14 +1,13 @@
 ---
 id: "FIX.997"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/997-capture-views-1217"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T20:06:21Z"}
+landed: "57a53fc3e0e7 2026-12-18"
+proven: "564af682932b 2026-12-18 test_verify_tickets.py"
 ---
 
 
