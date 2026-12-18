@@ -785,8 +785,9 @@ def inside_gap(g, p, a, b):
     return p
 
 
-def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False):
-    """T0 on one side: fillers into every gap of 0.9 or more, up to FILL_ROUNDS times. Returns (pieces, widest gap left)."""
+def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, support=None):
+    """T0 on one side: fillers into every gap of 0.9 or more, up to FILL_ROUNDS times, stood on `support` (else `ground`). Returns (pieces, widest
+    gap left)."""
     kind = sparse.closer_of(kind)
     for attempt in range(FILL_ROUNDS):
         free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, attempt >= 2, whole)
@@ -809,7 +810,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False):
                 piece.h = max(piece.h, FILL_H)
                 add.append(rubble_of(rng, piece) if fk == "ruined_wall" else piece)
         add, _ = clear_ways(add, ways, ground)
-        add, _ = stand(ground, sw.over_water(add, ground))
+        add, _ = stand(ground if support is None else support, sw.over_water(add, ground))
         for p in add:
             p.h = max(p.h, FILL_H) if p.mesh != "block" else p.h
         add, _ = clear_ways(add, ways, ground)
@@ -899,7 +900,7 @@ def built(rec):
     return bool((SPEC.get(kind) or (False,) * 6)[5])
 
 
-def prepare(world, edges, doc, ground, flat=(), bridges=()):
+def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None):
     sides, runs = dict(doc["sides"]), doc.get("runs") or {}
     fallen.load(sys.modules[__name__], world, edges)
     edges = side_miniature.unbodied(world, [dict(e, kind="closed") if e.get("kind") == "void" else e for e in edges])
@@ -1038,7 +1039,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
     return types.SimpleNamespace(
         bodies=bodies, bridge_sides=bridge_sides, bridges=bridges, buildings=buildings, by_key=by_key, by_kind=by_kind, by_role=by_role,
         city=city, closed_lines=closed_lines, counts=counts, deck=deck, doc=doc, edges=edges, entered=entered, failures=failures,
-        flat=flat, framed_lines=framed_lines, gate_yield=gate_yield, gem_lines=gem_lines, gems=gems, geos=geos, ground=ground,
+        flat=flat, framed_lines=framed_lines, gate_yield=gate_yield, gem_lines=gem_lines, gems=gems, geos=geos, ground=ground, support=ground if support is None else support,
         handed=handed, held=held, index=index, inside=inside, interface=interface, joined=joined, knobs=knobs, laid_inside=laid_inside,
         landed=landed, lone=lone, made_fine=made_fine, materials=materials, model_boxes=model_boxes, mouth_laid=mouth_laid, over=over,
         over_wall=over_wall, pieces=pieces, plot_spans=plot_spans, plots=plots, runs=runs, seated=seated, sides=sides, taken=taken,
@@ -1133,7 +1134,7 @@ def candidates(c, key, given=()):
         ps = sw.nudge_dry(g, ps, ground, counts)
         ps, cleared = clear_ways(ps, near, ground, by)
         counts["cleared_for_ways"] += cleared
-        ps, dropped = stand_across(g, ground, ps, counts)
+        ps, dropped = stand_across(g, c.support, ps, counts)
         counts["dropped_by_footing"] += dropped
         ps, cleared = clear_ways(ps, near, ground, by)
         counts["cleared_for_ways"] += cleared
@@ -1149,7 +1150,7 @@ def candidates(c, key, given=()):
             out["bridge"][key] = by["bridge"]
             if (rec.get("by") or (rec.get("enclosure") or {}).get("by")) in ("words", "closure"):
                 counts["bridge_readings_ignored"] += 1
-        ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, rec.get("by") == "hand" or bool(fine_land and fine and fine == rec.get("fine_open"))) if (not land_closed or land_part) and not fr.free_arch(rec) else (ps, 0.0)
+        ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, rec.get("by") == "hand" or bool(fine_land and fine and fine == rec.get("fine_open")), c.support) if (not land_closed or land_part) and not fr.free_arch(rec) else (ps, 0.0)
         ps = stack_walls(g, ps)
         ps, wet = sw.out_of_water(ps, ground)
         counts["dropped_in_water"] += wet
@@ -1164,7 +1165,7 @@ def candidates(c, key, given=()):
             out["unframed"] = True; counts["frames_unstood"] += 1
         elif framing:
             fp, tags = fr.frame_pieces(sys.modules[__name__], g, rng, fr.as_laid(rec, by_key[key].get("door"), main_kind), main_kind)
-            fp, _ = stand(ground, fp)
+            fp, _ = stand(c.support, fp)
             fp, _ = clear_ways(fp, [w for w in near if w["key"] != key], ground)
             fp, _ = sw.out_of_water(fp, ground)
             ps = ps + fp
@@ -1300,7 +1301,7 @@ def commit(c, key, out):
     c.made_fine.update(out["made_fine"]); c.bodies.update(out["bodies"]); c.bridge_sides.update(out["bridge"])
 
 
-def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=None):
+def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=None, support=None):
     """The whole pass. Returns a result dict: pieces (list of Piece with .edge), counts, failures (T0/T1/T3/T7/T8), and `sides`, the records laid.
     `flat`: edge keys closed_sides opened after the composition (opened_keys(): the final land shows no face there, and still no exit crosses):
     each is re-composed on the flat (side_compose.on_flat(): no face kind) and laid like any other, counted in counts["flat_recomposed"] (S4 B1).
@@ -1310,8 +1311,10 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     stone written), the rings' too (city_ring.plan_ring(): its gate towers' footprints known before, tower_spans()); then where each ring
     stands (city_ring.place_rings()) and the owner of every stretch (owners_before(): side_stretches.plan() on the candidates' cover); then each
     owner's stones are written (commit()), a key that cedes part of its line laid by candidates() round that part. Nothing laid is taken away.
-    `memo`: a bake.side_pieces.side_keys.Memo: each key's candidates from the piece store where nothing it reads changed (the same stones, computed once)."""
-    c = prepare(world, edges, doc, ground, flat, bridges)
+    `memo`: a bake.side_pieces.side_keys.Memo: each key's candidates from the piece store where nothing it reads changed (the same stones, computed once).
+    `support`: what the pieces stand on where it is not `ground` (side_frames.lay_storey() of a storey-0 room off its land, support.lower()): stand()
+    and side_kits.seat() read it, the layout `ground`."""
+    c = prepare(world, edges, doc, ground, flat, bridges, support)
     edges, by_key, sides, geos, pieces, held, why, counts = c.edges, c.by_key, c.sides, c.geos, c.pieces, c.held, c.why, c.counts
     c.over_ways, c.small_gaps = {"over": {}, "twin": {}}, {}
     R = city_ring.plan_ring(sys.modules[__name__], world, edges, by_key, geos, ground, c.index, held, counts)
@@ -1343,7 +1346,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
         if key in first and first[key]["stones"] and not pieces.get(key) and key not in whole:
             why.setdefault(key, "gate tower")
     sb.lay_lips(sys.modules[__name__], lips, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role); sb.lay_steps(sys.modules[__name__], steps, ground, counts, pieces, geos, c.by_kind, c.by_role, c.index); sk.lay_posts(sys.modules[__name__], sides, geos, ground, c.index, pieces, c.by_kind, c.by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}, given); cd.lay(sys.modules[__name__], world, edges, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role)
-    counts["kit_drawn_to_support"] += sk.seat(pieces, ground)
+    counts["kit_drawn_to_support"] += sk.seat(pieces, c.support)
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
     inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}
     c.failures["T0"] += [(key, "ceded %.2f-%.2f, its owner laid nothing" % span) for key, span in stretches.unclosed(world["rooms"], plan_edges, pieces, inside_pass, c.ways, c.joined)]
@@ -1445,8 +1448,8 @@ def own_treads(piece_key, way_key):
     return piece_key == "steps:" + way_key
 
 
-def verify(result, world, edges, doc, ground):
-    """T1, T3, T7, T8 over the placed pieces; appends to result["failures"] and result["warnings"]."""
+def verify(result, world, edges, doc, ground, support=None):
+    """T1, T3, T7, T8 over the placed pieces; appends to result["failures"] and result["warnings"]. T1 reads `support` where run() was given one."""
     fails, warn = result["failures"], result.setdefault("warnings", Counter())
     keys, ps, c = flat(result); edge_of = {e["key"]: e for e in edges}
     laid_by, together = stretches.edges_of(edge_of, result["pieces"]), stretches.drawn_together(world, result.get("inside"))
@@ -1459,7 +1462,7 @@ def verify(result, world, edges, doc, ground):
         if why:
             fails.setdefault("T11", []).append((key, why))
     if len(ps):
-        off, hero, hang = piece_footing.check_footing(ground, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"], c["yaw"],
+        off, hero, hang = piece_footing.check_footing(ground if support is None else support, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"], c["yaw"],
                                             np.array([p.role.startswith("kit_") for p in ps], bool))
         for name, idx in (("band", off), ("hero_bury", hero), ("overhang", hang)):
             for i in idx:

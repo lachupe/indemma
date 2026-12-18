@@ -22,3 +22,26 @@ def of_folder(world_dir):
 
 STACK_GAP = 0.15
 SLACK = 0.05
+
+
+def lower(floor, support):
+    """What a storey-0 room off its land (spaces.off_storeys(), FIX.957) stands its pieces on: at each point of its floor's ground `floor`
+    (side_frames.flat_ground()) the lower of that floor and the `support` (of_folder()), so a room drawn over its land stands on the land and one
+    sunk under it keeps its floor (side_kits.seat()'s rule: a base never over the support). A quad the support's cuts split where the support is
+    the lower is cut. A side_pieces.Ground on the floor's grid."""
+    import numpy as np
+    from bake.side_pieces import side_pieces as sp
+    rows, cols = floor.fine.shape
+    east = floor.west - 0.5 + (np.arange(cols) + 0.5) / floor.per
+    north = floor.north + 0.5 - (np.arange(rows) + 0.5) / floor.per
+    land = np.asarray(support.at(*np.meshgrid(east * sp.CELL, north * sp.CELL)), np.float32)
+    ground = sp.Ground(np.fmin(floor.fine, land), floor.west, floor.north, floor.wide, floor.deep, floor.per)
+    if support.cuts is not None:
+        mid_x, mid_y = np.meshgrid((east[:-1] + 0.5 / floor.per) * sp.CELL, (north[:-1] - 0.5 / floor.per) * sp.CELL)
+        below = np.minimum.reduce([land[:-1, :-1], land[:-1, 1:], land[1:, :-1], land[1:, 1:]]) < np.minimum.reduce(
+            [floor.fine[:-1, :-1], floor.fine[:-1, 1:], floor.fine[1:, :-1], floor.fine[1:, 1:]])
+        cuts = np.zeros(floor.fine.shape, np.uint8)
+        cuts[:-1, :-1] = np.where(below & support.cut_at(mid_x, mid_y), 3, 0)
+        ground.cuts = cuts
+    ground.closed = floor.closed
+    return ground

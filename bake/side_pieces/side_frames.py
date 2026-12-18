@@ -54,7 +54,7 @@ from bake.side_pieces import side_bodies as sb
 
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from bake.side_pieces import closer_band
-from bake.side_pieces.support import SLACK
+from bake.side_pieces import support as on_land
 SIDES = ("west", "north", "east", "south")
 COURSE = "-"
 RING = "r"
@@ -431,12 +431,14 @@ def seat_way(world, e, frame_rooms):
     return sp.leaf_way(world, e) and way_left(e, frame_rooms) != RING_HELD
 
 
-def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), land=None):
+def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), land=None, support=None):
     """One deck of one storey of a frame (storey_decks(): rooms stacked in one cell a wall's height apart each have their own sides, laid on their own
     floor): compose and lay its course sides and its kit walls. None where it has neither, else the side_pieces result, its
     pieces only on those edges, with `course` (course keys, a stone side's field wall among them), `kit` (kit wall keys: closed sides and ways
     through them), `client` (kit-faced keys another pass lays: the faced room is in another storey, frame or the land; no record here), `ways` (ways through courses framed, D1) and `plank` (face keys of a plank
-    door's wall, plank_pieces()). `city`: keys the land's pass lists as a city's interface (no piece). `models`: the frame's way-in models."""
+    door's wall, plank_pieces()). `city`: keys the land's pass lists as a city's interface (no piece). `models`: the frame's way-in models.
+    `support`: the world's support under a storey-0 room off its land (world_storeys()): its pieces are laid on their floor and stand on the lower
+    of floor and support (support.lower(), side_pieces.run()'s `support`)."""
     from bake.side_pieces import side_pieces as sp
     world = storey_world(base, frame_rooms, rids, models)
     world["town_edge"] = base.get("town_edge")
@@ -484,7 +486,8 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     composed = sc.compose(world, chosen)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
     ground = flat_ground(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0)
-    result = sp.run(world, chosen, doc, ground)
+    footing = None if support is None else on_land.lower(ground, support)
+    result = sp.run(world, chosen, doc, ground, support=footing)
     edge_of = {e["key"]: e for e in chosen}
     drops = drop_keys(course, doc["sides"], edge_of, here, set(result["interface"]), result["held"])
     beside = drops & (side_city.near_keys(world, chosen) - side_city.city_keys(world, chosen))
@@ -493,7 +496,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     result["failures"] = {t: [f for f in fs if f[0] in kept and f[0] not in drops] for t, fs in result["failures"].items()}
     for key, (ps, _look) in planks.items():
         result["pieces"][key] = ps
-    result = sp.verify(result, world, [e for e in chosen if result["pieces"].get(e["key"]) or e.get("kind") not in WAY_KINDS + ("open",)], doc, ground)
+    result = sp.verify(result, world, [e for e in chosen if result["pieces"].get(e["key"]) or e.get("kind") not in WAY_KINDS + ("open",)], doc, ground, footing)
     result["entrances"] = {k: v for k, v in (result.get("entrances") or {}).items() if k in kit | ways and result["pieces"].get(k)}
     for key, (_ps, look) in planks.items():
         result["entrances"][key] = [0.0, round(2.0 * PLANK_GAP, 3), "door", "", look]
@@ -607,7 +610,7 @@ def world_storeys(world, storeys, edges, support, taken=frozenset()):
     than its cell at its `scale`, FEAT.210 step 2); `storeys` {room: storey} (spaces.off_storeys()); `taken`: keys another drawer has (the land
     pass's pieces and lists, a city's interface). Rooms up a tree are the land pass's canopy. Courses are not laid here (no room of the
     world's has a frame's course letter): a course side off storey 0 keeps its reason. `support` (bake/side_pieces/support.py): what the world's storey 0
-    stands on; a storey-0 room off its land is laid on its own floor and then held to it (on_support())."""
+    stands on; a storey-0 room off its land is laid on its own floor and its pieces stand on the support where that is lower (lay_storey())."""
     from bake.side_pieces import side_pieces as sp
     aloft = world.get("aloft")
     aloft = sp.cn.aloft_rooms() if aloft is None else aloft
@@ -627,34 +630,8 @@ def world_storeys(world, storeys, edges, support, taken=frozenset()):
     for rid, row in rooms.items():
         by_storey[row[4]].append(rid)
     jobs = [("", storey, deck, by_storey[storey]) for storey in sorted(by_storey) for deck in storey_decks(world, rooms, by_storey[storey])]
-    common = {"rooms": {"": rooms}, "models": {"": world.get("models") or ()}, "edges_of": edges_of, "city": frozenset(taken)}
-    return on_support(lay_storeys(world, common, jobs), support)
-
-
-def on_support(out, support):
-    """The world frame's storey-0 results of world_storeys() `out` held to the `support` the game's storey 0 stands on (FIX.792): a storey-0 room off
-    its land (spaces.off_land(), FIX.957) is laid on its own floor, so where that floor is over the land its kit walls are seated (side_kits.seat():
-    drawn down to the support, their tops kept on the floor) and its other pieces stood on the support (side_pieces.stand(); one it cannot carry is
-    dropped). A piece under the land (a cellar's) keeps its floor. Returns `out`."""
-    from bake.side_pieces import side_pieces as sp
-    from bake.side_pieces import piece_footing
-    for f in out:
-        if f["frame"] or f["storey"]:
-            continue
-        pieces = f["result"]["pieces"]
-        sk.seat(pieces, support)
-        for key in sorted(pieces):
-            loose = [p for p in pieces[key] if not p.role.startswith("kit_") and p.kind != "canopy"]
-            if not loose:
-                continue
-            x, y, r = np.array([p.x for p in loose]), np.array([p.y for p in loose]), np.array([p.r for p in loose])
-            under = np.asarray(support.at(x[:, None] + r[:, None] * piece_footing.RING_X[None, :], y[:, None] + r[:, None] * piece_footing.RING_Y[None, :]), float).min(axis=1)
-            over = {id(p) for p, z in zip(loose, under) if p.z - z > SLACK}
-            if over:
-                stood, _ = sp.stand(support, [p for p in loose if id(p) in over])
-                kept = {id(p) for p in stood}
-                pieces[key] = [p for p in pieces[key] if id(p) not in over or id(p) in kept]
-    return out
+    common = {"rooms": {"": rooms}, "models": {"": world.get("models") or ()}, "edges_of": edges_of, "city": frozenset(taken), "support": support}
+    return lay_storeys(world, common, jobs)
 
 
 def lay_storeys(base, common, jobs, memo=None):
@@ -714,9 +691,9 @@ def storey_view(shared, job, frames=None):
 
 
 def _storey_job(shared, job):
-    fid, _, deck, rids = job
+    fid, storey, deck, rids = job
     return lay_storey(shared["base"], shared["rooms"][fid], rids, shared["edges_of"], shared["city"], deck, shared["models"][fid],
-                      land=(shared.get("lands") or {}).get(fid))
+                      land=(shared.get("lands") or {}).get(fid), support=shared.get("support") if fid == "" and storey == 0 else None)
 
 
 def storey_alone(shared, job):
