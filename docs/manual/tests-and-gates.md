@@ -61,7 +61,14 @@ tools/quick_gate.sh --auto                   # the picked tests; a bake change s
 | 0 | gate passed. Report any shared reds and checks waiting for the package bake (ADR 0285). |
 | 1 | something failed (the failing tests and up to 8 error lines are listed) |
 | 5 | usage or refusal: unknown test name (no cap on changed files since 2026-11-30) |
-| 75 | no Godot slot, or the worktree is not ready: **neither pass nor failure**, run it again |
+| 75 | no Godot slot, no gate token, or the worktree is not ready: **neither pass nor failure**, run it again |
+
+**Gate tokens** (FIX.899): at most `GATE_TOKENS` worker gates (machine.conf, default 3) run their tests at once on a
+machine, one while a package runs (`tools/godot_slot.sh --package-status`); the others wait first come, first served,
+saying `waiting for a gate token: N gate(s) ahead`. A gate takes its token before its Python and Godot tests and keeps it to
+its end (its compile check too), so its place in the queue is never lost. A killed gate's token no longer counts.
+A landing tool's gate (GATE_PHASE, GATE_MAIN_REF, a package's own jobs) takes none. No token within `GATE_TOKEN_WAIT`
+seconds (7200): exit 75. Code: `tools/lib/gate_tokens.sh`.
 
 **Lint**: the gate also runs gdlint on the changed `.gd` files (no Godot), failing only on findings beyond
 `tools/gdlint_baseline.json`, and reports gdformat's view without failing: [profiling.md](profiling.md#gdlint-and-gdformat-in-the-quick-gate).
@@ -192,7 +199,9 @@ tools/remote_gate.sh --record-main                 # keep main's map-tier result
 `quick_gate`, then prints the gate line, the reds and which are red on main too. Exit as quick_gate; 1 also for a refused
 checkout. **Traps**: `origin/BRANCH` must contain `origin/main` (merge main on the branch and push; never merge in the
 test checkout); one gate at a time (a flock waits up to `REMOTE_GATE_WAIT` seconds); settings `REMOTE_GATE_SSH`,
-`REMOTE_GATE_DIR`.
+`REMOTE_GATE_DIR`, `REMOTE_GATE_MAIN`. Where the test checkout is missing, the first gate makes it: a detached worktree
+of the test machine's main checkout (`REMOTE_GATE_MAIN`, default the main checkout's folder under `~/mume`), readied by
+`tools/worktree_setup.sh`, so no folder is made by hand (FIX.891).
 
 ## verifier.sh
 

@@ -24,6 +24,8 @@ Fact and owner: release export (tools/release/build.sh, export_presets.cfg); own
 
 Reproduce: a stale lock file for display 99 and a server on :100 without a lock; build.sh's export must start or say the display failed.
 
+Named checks: tests/test_release_step_arguments.py asserts that the export's display does not depend on xvfb-run's lock-only probe, and a display that cannot start is reported as such.
+
 ## Decisions and evidence
 
 2026-12-14 v0.2.2 attempts 2-3 (storage/releases/v0.2.2.build.failed3.log, v0.2.2.export.failed3.log). Workaround: the stale :99 lock removed. The orphaned Xvfb :100 (pid 1329959) is still running; nobody claimed it.

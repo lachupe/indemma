@@ -5,6 +5,7 @@
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
 Counts: fixing 0, gate 8, package 2, baking 0, shots 20, live 35, user 19 (84 in flight).
+Counts: fixing 0, gate 5, package 0, baking 0, shots 22, live 35, user 19 (81 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -21,16 +22,15 @@ none
 - [FIX.977](../../docs/tasks/backlog/fixes/FIX.977.md) A front stair at a face: the plate should reach the face, the stair d… (open, P2) — fix/977-face-rooms-1217 — no note
 - [FIX.473](../../docs/tasks/backlog/fixes/FIX.473.md) MMapper carries hunger and thirst in the effects list beside MMapper.… (open, P3) — indemma-libs:fix/473-needs-not-affects-1217@5464e68 — libs branch waits for its merge into indemma-libs main; then the client need filter goes
 
-## package (2) — gated, waiting for the next landing package
+## package (0) — gated, waiting for the next landing package
 
-- [FIX.891](../../docs/tasks/backlog/fixes/FIX.891.md) tools/remote_gate.sh cannot run on the test machine: its test checkou… (open, P2) — fix/FIX.891-remote-gate-checkout-1217@2962eaa83f — gated 2026-12-17 (batch 19); no bake
-- [FIX.899](../../docs/tasks/backlog/fixes/FIX.899.md) Gate tokens: a FIFO in quick_gate.sh, at most 3 worktrees gating at o… (open, P2) — fix/FIX.899-gate-tokens-1217@f95d00e103 — gated 2026-12-17 (batch 19); lands alone (R3); then a live round of 4 gates
+none
 
 ## baking (0) — in a running package
 
 none
 
-## shots (20) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (22) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.928](../../docs/tasks/backlog/fixes/FIX.928.md) A door needs both faces (or a one-way's one face): a door flagged on… (needs-verification, P1) — fix/928-door-faces-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1118](../../docs/tasks/backlog/fixes/FIX.1118.md) A cave crystal formation stands on open ground at Rocky Hills (113543… (needs-verification, P1) — fix/1118-crystals-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
@@ -49,9 +49,11 @@ none
 - [FIX.745](../../docs/tasks/backlog/fixes/FIX.745.md) tools/blender/meshy_finish.py defaults to flat shading and 256 px tex… (needs-verification, P2) — fix/FIX.745-finish-defaults-1217 — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.812](../../docs/tasks/backlog/fixes/FIX.812.md) MMapper test TestClient::defaultCharacterEncodingIsUtf8 reads the rea… (needs-verification, P2) — fix/812-test-config-1217 — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.813](../../docs/tasks/backlog/fixes/FIX.813.md) Platform over the Fiery Pit (752) is not drawn as a platform over lav… (needs-verification, P2) — fix/813-pit-platform-1217 — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [FIX.899](../../docs/tasks/backlog/fixes/FIX.899.md) Gate tokens: a FIFO in quick_gate.sh, at most 3 worktrees gating at o… (needs-verification, P2) — fix/FIX.899-gate-tokens-1217@f95d00e103 — landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1024](../../docs/tasks/backlog/fixes/FIX.1024.md) Two ways on the real map point the wrong way at their ends (aim_bad 2… (needs-verification, P2) — no branch — landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (needs-verification, P2) — records/landed-trailers-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.361](../../docs/tasks/backlog/fixes/FIX.361.md) No test keeps the mapper's social lines in step with data/socials/soc… (needs-verification, P3) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [FIX.846](../../docs/tasks/backlog/fixes/FIX.846.md) A hand prop's settle handler outlives a freed figure (lambda capture… (needs-verification, P3) — no branch — landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 
 ## live (35) — awaiting a scenario, measurement, live check, review or user decision
 

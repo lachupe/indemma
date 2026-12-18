@@ -24,6 +24,8 @@ Fact and owner: hand.model (owner tools/place_by_hand.py:write_layer); a new row
 
 test_fact_owners HandModels widened; quick_gate; the H1 proofs.
 
+Named checks: tests/test_fact_owners.py asserts that no hand line's words name a rule (HandModels widened to every line, not only model lines).
+
 ## Decisions and evidence
 
 Risk R4 of the H1 plan (<storage>/houses-sides-1202/h1/PLAN.md); out of H1's scope (models only).

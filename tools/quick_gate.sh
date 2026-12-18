@@ -2,6 +2,10 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh
+source tools/lib/gate_tokens.sh
+trap gate_token_give EXIT
+token_free=0
+[[ -z "${GATE_PHASE:-}${GATE_MAIN_REF:-}${GODOT_SLOT_PACKAGE:-}" ]] || token_free=1
 base="" map="" nocache=() named=() extra=() fetch=1 auto=0 dry=0 record_main=0 landing=0
 for argument in "$@"; do
   case "$argument" in
@@ -68,10 +72,21 @@ gate_jobs() {
   fi
   echo "$jobs"
 }
+take_token() {
+  (( token_free )) && return 0
+  gate_token_take
+  local code=$?
+  (( code == 0 )) && return 0
+  [[ -n "${lint_pid:-}" ]] && finish_checks
+  if (( code == 75 )); then echo "quick_gate: NO GATE TOKEN within ${GATE_TOKEN_WAIT:-7200} s (not a failure; run it again)"; exit 75; fi
+  echo "quick_gate: FAILED: could not take a gate token" >&2
+  exit 1
+}
 if (( record_main )); then
   [[ -z "$(git status --porcelain --untracked-files=no)" ]] || { echo "quick_gate: --record-main needs a clean tree" >&2; exit 5; }
   [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] || { echo "quick_gate: --record-main runs at origin/main; HEAD is $(git rev-parse --short HEAD), origin/main $(git rev-parse --short origin/main)" >&2; exit 5; }
   tested="$(git rev-parse HEAD)"
+  take_token
   tests/run_all.sh --tier=map --jobs="$(gate_jobs)" "--out=$out/main-map" ${map:+"$map"} --no-cache > "$out/main-map.log" 2>&1
   code=$?
   (( code == 75 )) && { echo "quick_gate: NO SLOT (not a failure; run it again)"; exit 75; }
@@ -227,30 +242,6 @@ if (( ${#named[@]} == 0 )) && [[ -s "$out/changed.txt" ]]; then
     sed 's/^/quick_gate:   /' "$out/python-pick.log"
   fi
 fi
-rm -f "$out/godot.done"
-py_batch() {
-  (( ${#nocache[@]} )) && export PY_TEST_REUSE=0
-  tools/py_tests.sh "$@"
-}
-if (( ${#modules[@]} )); then
-  besides=() after=()
-  for m in "${modules[@]}"; do
-    file="tests/${m#tests.}"; file="${file%.py}.py"
-    if grep -q -m 1 -E '^# runs: godot$' "$file" 2>/dev/null; then after+=("$m"); else besides+=("$m"); fi
-  done
-  (
-    code=0
-    if (( ${#besides[@]} )); then py_batch "$out/python" "${besides[@]}" || code=1; else mkdir -p "$out/python"; fi
-    if (( ${#after[@]} )); then
-      while [[ ! -e "$out/godot.done" ]] && kill -0 "$$" 2>/dev/null; do sleep 2; done
-      py_batch "$out/python-godot" "${after[@]}" || code=1
-      for f in failed.txt killed.txt times.txt; do cat "$out/python-godot/$f" >> "$out/python/$f" 2>/dev/null; done
-      cp "$out"/python-godot/test_*.py.log "$out/python/" 2>/dev/null
-    fi
-    exit "$code"
-  ) > "$out/python-runner.log" 2>&1 &
-  python_pid=$!
-fi
 
 tests=("${named[@]}")
 nightly_left=() landing_left=()
@@ -296,6 +287,31 @@ done
 for name in "${nightly_left[@]}"; do
   printf '%s\n' "${tests[@]}" | grep -qxF "$name" || echo "quick_gate: $name is in the nightly, live, capture or parked tier: not run unless named"
 done
+(( ${#modules[@]} + ${#tests[@]} == 0 )) || take_token
+rm -f "$out/godot.done"
+py_batch() {
+  (( ${#nocache[@]} )) && export PY_TEST_REUSE=0
+  tools/py_tests.sh "$@"
+}
+if (( ${#modules[@]} )); then
+  besides=() after=()
+  for m in "${modules[@]}"; do
+    file="tests/${m#tests.}"; file="${file%.py}.py"
+    if grep -q -m 1 -E '^# runs: godot$' "$file" 2>/dev/null; then after+=("$m"); else besides+=("$m"); fi
+  done
+  (
+    code=0
+    if (( ${#besides[@]} )); then py_batch "$out/python" "${besides[@]}" || code=1; else mkdir -p "$out/python"; fi
+    if (( ${#after[@]} )); then
+      while [[ ! -e "$out/godot.done" ]] && kill -0 "$$" 2>/dev/null; do sleep 2; done
+      py_batch "$out/python-godot" "${after[@]}" || code=1
+      for f in failed.txt killed.txt times.txt; do cat "$out/python-godot/$f" >> "$out/python/$f" 2>/dev/null; done
+      cp "$out"/python-godot/test_*.py.log "$out/python/" 2>/dev/null
+    fi
+    exit "$code"
+  ) > "$out/python-runner.log" 2>&1 &
+  python_pid=$!
+fi
 godot_code=0 tests_line=""
 if (( ${#tests[@]} )); then
   jobs="$(gate_jobs)"

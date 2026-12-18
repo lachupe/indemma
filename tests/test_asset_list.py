@@ -117,7 +117,21 @@ class FromOutputs(Fixture):
         self.assertEqual(p["spare"]["status"], "unused")
         self.assertEqual(al.status_of([], [], {"rules kind never": {"kind": "rule", "n": 1}}), "rule-only")
         self.assertEqual(al.status_of([], [], {"code x": {"kind": "code", "n": 1}, "rules kind y": {"kind": "rule", "n": 1}}), "named")
+        self.assertEqual(al.status_of([], [], {"model_doors:models": {"kind": "data", "n": 1}, "model_stand_ins:models": {"kind": "data", "n": 1}}), "unused")
+        self.assertEqual(al.status_of([], [], {"model_doors:models": {"kind": "data", "n": 1}, "rules kind y": {"kind": "rule", "n": 1}}), "rule-only")
+        self.assertEqual(al.status_of([], [], {"model_doors:models": {"kind": "data", "n": 1}, "code x": {"kind": "code", "n": 1}}), "named")
         self.assertEqual(sum(data["counts"].values()), len(PIECES))
+
+    def test_a_piece_an_attribute_picker_may_return_is_never_unused(self):
+        way = {"kind": "stairs", "materials": ["stone"], "slope": 0.6}
+        pieces = {"made_stair": {"way": way}, "made_slope": {"way": {"kind": "slope", "materials": ["rock"]}},
+                  "made_house": {"entrance": {"looks": ["cottage"]}},
+                  "hand_stair": {"way": dict(way, hand_only=True)}, "flat_stair": {"way": dict(way, slope=0)},
+                  "no_look": {"entrance": {"looks": []}}}
+        named = {name: {"model_doors:models": {"kind": "data", "n": 1}} for name in pieces}
+        got = {name: row["status"] for name, row in al.assemble(al.Uses(pieces), named)["pieces"].items()}
+        self.assertEqual(got, {"made_stair": "named", "made_slope": "named", "made_house": "named",
+                               "hand_stair": "unused", "flat_stair": "unused", "no_look": "unused"})
 
 
 class Change(unittest.TestCase):

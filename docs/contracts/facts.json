@@ -3864,6 +3864,27 @@
    "state": "settled"
   },
   {
+   "id": "figure.room_scale",
+   "sees": "the size figures standing in a room are drawn at: the room's drawn scale (1, less in a miniature) times its play scale; the body at the door, the crowd, the camera, and the passage tools/model_door_check.gd measures through a model-drawn way (its heights, reach and width at that size, FIX.935: 18 seat ways in miniatures were measured with full-size rays and found walled)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/play_scale.gd:figure",
+   "record": "",
+   "readers": [
+    "src/runtime/app/navigator.gd",
+    "src/runtime/app/walker.gd",
+    "src/runtime/rooms/zone_dressing.gd",
+    "tools/model_door_check.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/model_door_passage_smoke.gd"
+   ],
+   "drawn_check": "tools/model_door_check.gd --seat-only (each model-drawn way's passage in its room as drawn, at that room's figure size)",
+   "ticket": "FIX.935",
+   "state": "open"
+  },
+  {
    "id": "figure.model",
    "sees": "which model a mob or notable is drawn with: the model made for it where data/mobs/made_for.json binds it (before any hand model, notable model, name match, archetype pool or zone model; the generic body with one warning when the file does not load), else the hand's, the notable's or the catalogue's choice (FEAT.507)",
    "stage": "game runtime",
@@ -8907,7 +8928,7 @@
   },
   {
    "id": "sound.stinger",
-   "sees": "which occasional single sounds the ambience bed brings and when one sounds: the rows of the room's bed, or of the first bed along its catalogue fallbacks that has rows or a file (a shore plays the hills' file and keeps its own gulls; a mine with no rows has the cave's; BedStingers.owner), those for the time of day (any, by day, at night by the daylight), each heard about every every_s seconds and never within its gap_s of the last, at a random bearing between its near and far metres from the listener, held there as the listener turns, for its span_s of a looped file faded in and out or the whole one-shot, at its gain_db over the sound's own; none starts once its bed is no longer the one that plays (while it fades out), none while ambience or all sound is off; played as calls of the room sounds' voices (two at once) on the Ambience bus; silent in an agent's or a test's game run",
+   "sees": "which occasional single sounds the ambience bed brings and when one sounds: the rows of the room's bed, or of the first bed along its catalogue fallbacks that has rows or a file (a shore plays the hills' file and keeps its own gulls; a mine with no rows has the cave's; BedStingers.owner), those for the time of day (any, by day, at night by the daylight), the weather (any, dry: not under rain, storm or snow, wet) and the season (WorldClock.season; a row without seasons or an unknown season keeps it), less those the player switched off (Settings > Sound > Occasional sounds, the layer and each sound; #audio mute occasional or a sound id), each heard about every every_s seconds and never within its gap_s of the last, at a random bearing between its near and far metres from the listener, held there as the listener turns, for its span_s of a looped file faded in and out or the whole one-shot, at its gain_db over the sound's own; none starts once its bed is no longer the one that plays (while it fades out), none while ambience or all sound is off; played as calls of the room sounds' voices (two at once) on the Ambience bus; silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/bed_stingers.gd:of",
    "record": "data/audio/sound_catalogue.json bed.* stingers (sound, every_s, gap_s, near, far, span_s, when, gain_db); assets/sounds/points (store pack sounds)",
@@ -9054,7 +9075,7 @@
   },
   {
    "id": "sound.skill",
-   "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
+   "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>: hiding a rustle of leaves, tracking a scuff of the ground, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
    "stage": "game runtime",
    "owner": "src/runtime/audio/skill_sounds.gd:skill_shot",
    "record": "data/audio/sound_catalogue.json skill.* (on); assets/sounds/skill (store pack sounds)",
@@ -9103,7 +9124,7 @@
   },
   {
    "id": "sound.place_bed",
-   "sees": "which place bed a room plays over its land bed: the sound of what the place is (street, inn, shop, smithy, kitchen, camp fire, temple, prison or slave pen, den, hive), read from the room readings into data/audio/room_sounds.json.gz `places` (tools/readings_sound.py place_of: the place kind and the words of the room's name; a place the words call abandoned or ruined has none); the room's own place whole, otherwise the nearest place one audible exit away at up to three tenths, tapering from one grid cell to two; on the Ambience bus, faded like the beds, quieter by night by the sound's night_db; a room whose words state the same sound as a point (a forge heard in a smithy, a tavern in an inn) keeps the point and has no place bed, so it is heard once",
+   "sees": "which place bed a room plays over its land bed: the sound of what the place is (street, inn, shop, smithy, kitchen, camp fire, temple, prison or slave pen, den, hive), read from the room readings into data/audio/room_sounds.json.gz `places` (tools/readings_sound.py place_of: the place kind and the words of the room's name, else in a room indoors its MUME flags in the map seed (RENT an inn, the shop flags a shop, STABLE and PET_SHOP a stable, the guild flags a guild) and anywhere FERRY a quay; a place the words call abandoned or ruined has none; a wanted place with no recording yet (stable, barracks, guild, quay, graveyard) is silent); the room's own place whole, otherwise the nearest place one audible exit away at up to three tenths, tapering from one grid cell to two; on the Ambience bus, faded like the beds, quieter by night by the sound's night_db; a room whose words state the same sound as a point (a forge heard in a smithy, a tavern in an inn) keeps the point and has no place bed, so it is heard once",
    "stage": "game runtime",
    "owner": "src/runtime/audio/place_bed.gd:heard",
    "record": "data/audio/room_sounds.json.gz",
@@ -9131,7 +9152,7 @@
   },
   {
    "id": "sound.mob_voice",
-   "sees": "which voice a mob cries with on its swing, when a blow lands on it and when it dies: its race in the mob database (data/mobs/mobs.json) looked up in data/audio/mob_cries.json, a kind or a kind and a voice; the event mob.<moment>.<voice> finds its catalogue row by the longest prefix, so a voice without a cry takes its kind's; a race the table lacks, a name the database lacks and the player's own character are silent; a mob rests between cries (attack 4 s, hurt 1.5 s, death never); played at the mob by FightSounds (sound.world_source)",
+   "sees": "which voice a mob cries with on its swing, when a blow lands on it and when it dies: its race in the mob database (data/mobs/mobs.json) looked up in data/audio/mob_cries.json, a kind or a kind and a voice; the event mob.<moment>.<voice> finds its catalogue row by the longest prefix, so a voice without a cry takes its kind's; a race the table lacks, a name the database lacks and the player's own character are silent; a mob rests between cries (attack 4 s, hurt 1.5 s, death never), except that a blow at the hard-blow threshold always cries as mob.hurt.<voice>.heavy (the hurt cry louder and lower where the voice has no heavy take); played at the mob by FightSounds (sound.world_source)",
    "stage": "game runtime",
    "owner": "src/runtime/audio/mob_voices.gd:voice_of",
    "record": "data/audio/mob_cries.json",
@@ -12892,6 +12913,129 @@
    ],
    "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py ceiling_faults() and column_faults() check the vault pieces and the columns under them",
    "ticket": "FEAT.633 slice 16",
+   "state": "open"
+  },
+  {
+   "id": "agent.types",
+   "sees": "the worker types (fixer, reviewer, reader, map-editor) and their limits: description, tools, compaction window, model tier and card, the same for every agent harness (Claude Code, Codex, Antigravity)",
+   "stage": "machine tools",
+   "owner": "tools/agent_types.py:load",
+   "record": "docs/agents/types/TYPE.md",
+   "readers": [
+    "tools/agent_types.py:outputs",
+    "tools/context_pack.py:types",
+    "tools/status_providers.py:typed_command"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_agent_types.py"
+   ],
+   "drawn_check": "tests/test_agent_types.py test_every_harness_file_is_the_generators_output (each harness's file is the generator's output from the source)",
+   "ticket": "FEAT.656",
+   "state": "settled"
+  },
+  {
+   "id": "worker.environment",
+   "sees": "a worker the board or the typed launcher starts: its own session identity (the launching session's removed), its provider's account settings, and the INDEMMA_WAKE=adapter mark that keeps the hooks from asking it for a board waiter",
+   "stage": "machine tools",
+   "owner": "tools/status_providers.py:worker_environment",
+   "record": "the started process's environment",
+   "readers": [
+    "tools/status_providers.py:start",
+    "tools/status_worker_run.py:run",
+    "tools/status_wake.py:controller_wakes"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_agent_types.py"
+   ],
+   "drawn_check": "tests/test_agent_types.py test_a_started_worker_is_its_own_session_that_the_controller_wakes (a launched worker carries its own session and the wake mark the hooks read)",
+   "ticket": "FEAT.656",
+   "state": "settled"
+  },
+  {
+   "id": "lab.joint_size",
+   "sees": "how big a house lab joint post or pier stands and how big a free column stands: each kit family's own measures; a dwarven or castle pier is as deep as its wall and stands flush with it, a timber post stands its set projection proud, a narrow town house's slim post is as deep as its wall and stands flush with it, a free column keeps its own size; two opening surrounds on one wall run keep at least the family's surround gap (one post width) clear between them",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/parts.py:MEASURES",
+   "record": "",
+   "readers": [
+    "tools/house_lab/footprint.py",
+    "tools/house_lab/wall_fit.py",
+    "tools/house_lab/plan.py",
+    "tools/house_lab/checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_town.py"
+   ],
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py joint_faults() refuses a joint post wider than its walls plus its kit's projection; tools/house_lab/wall_fit.py _reserve() refuses surrounds closer than the family's surround gap",
+   "ticket": "FEAT.633 slice 17",
+   "state": "open"
+  },
+  {
+   "id": "lab.house_adjacency",
+   "sees": "which house lab houses in the town stand wall to wall: touching is read from the laid plots, each touching house keeps its own walls and materials, its roof ends flush on the shared plot line with its wall closed up to the roof edge, and nothing of one house stands over the other's plot; a window on a touching stretch moves to a free front of its room (the opposite front first, then the nearer side front, then the farther; on each front first to a spot where another storey's opening stands, so it joins that column) and the move and the front that took it are recorded in the doc; a window no spot takes is dropped and recorded, and a variation that shifts a dropped window is a town fault; a real room with no free front left for its last window is refused, and a door on a touching stretch is refused",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/town.py:_abut",
+   "record": "",
+   "readers": [
+    "tools/house_lab/roof.py",
+    "tools/house_lab/plan.py",
+    "tools/house_lab/far.py",
+    "tools/house_lab/town_dump.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_town.py"
+   ],
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/town.py frontage_faults() and neighbour_faults() refuse a gap in a wall-to-wall row, shared volume and any piece over the neighbour's plot; flush_faults() refuses an abutting side whose wall face does not stand on the plot line from the floor to the flush roof edge; opening_faults() refuses any opening on a touching stretch, and any variation shift naming a dropped window, and plan.py stranded_wrong() refuses a real room left without its last window",
+   "ticket": "FEAT.633 slice 18",
+   "state": "open"
+  },
+  {
+   "id": "lab.frontage_split",
+   "sees": "a town frontage split into narrow plots wall to wall (\"fake, real, fake\"): a split holds two or three plots (town.PLOT_COUNT, the user's 2-3 max) of widths in the family's plot range (parts.Measures.plot, 5 to 8 for the narrow house) and no two neighbours equal; the variation places the one real plot, which holds the room, its door on the room's exit side and its table on free floor; the other plots are sealed decorative houses with windows only on free fronts and no furnishing; every plot's front shows one to three openings per storey from the narrow kit's standard and wide windows, with the slit (parts.Kit.extras) only as an extra beside a room window, never a storey's only front window (town.window_sets opens a slit only on storeys a room window can share and adds one to a row that would show only slits; town.storey_layouts offers only layouts that can) (the real plot's door among them, at any column, so off the middle too), standing in columns: on a house of more than one storey each opening has another storey's opening at its place; no two plots of a row share a face (storeys, roof and the front's openings storey by storey); no plot is ever under the kit's narrowest (the narrow door between two slim posts, and for the real plot also its table), and the plots fill the frontage with no gap; a frontage no two or three plots fill (under 10.25 m or over 23.75 m for the narrow house) is refused by design; every plot is built to pass: its stone base and its window parts are offered only where the timber frame, worked out from the measures (town.front_share), holds the family's frame share (town.plot_bases, town.column_sets, town.front_layouts); the openings per storey (town.FRONT_OPENINGS), the least storeys a column opens on (town.COLUMN_STOREYS) and the plots per split (town.PLOT_COUNT) are owned once in town.py",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/town.py:split_frontage",
+   "record": "",
+   "readers": [
+    "tools/house_lab/parts.py",
+    "tools/house_lab/plan.py",
+    "tools/house_lab/wall_fit.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_town.py"
+   ],
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps, the split cell's plots among them; tools/house_lab/town.py split_faults() reads the laid plots and their built docs and refuses a split with other than one real plot, a real plot with no exit door or no table, a decorative plot with a real room, door, climb, furnishing or a window on a touching stretch, a plot under the kit's narrowest, a plot under its family's least or over its most width, a split of other than two to three plots, equal neighbours, a storey front with other than one to three openings, an opening in no column, two plots sharing a face, and a gap or overlap between plots or a frontage the plots do not fill",
+   "ticket": "FEAT.633 slice 18 part B",
+   "state": "open"
+  },
+  {
+   "id": "lab.timber_front",
+   "sees": "how much of a house lab timber front is frame and how much plaster, and which house shows the post line at a touching side: each family's measures set the frame width round an opening (parts.Measures.trim), the half-width of an outer post's timber face (Measures.face) and the most the frame may take of a front (Measures.frame_share, half), and every storey's plaster front carries a trim-high timber sill beam at its foot (plan.Builder.wall_bands); a timber front shows its corner posts trim wide and a rail across every storey (checks.frame_gaps); an opening's jambs, lintel and sill are trim wide and plaster field fills the rest of its surround; an outer post shows only its face, plaster fills the rest of its box; of two houses touching wall to wall on the same lift only one shows the post line on the shared side, the one standing west or north, the other's outer posts yield only where the neighbour shows its own post at the same point and storey (plan.yields, from the corners town.shown reads off the neighbours and town._abut records in plan.Fixture.shown), so a corner beyond a partial touch, above a lower neighbour or beside a house without a timber frame keeps its post, and two houses on different lifts (plan.lift) each keep their own posts side by side, as the neighbour's post stands at another height; the split builds only fronts whose frame holds the share (town.front_share), and checks.front_faults stays a guard (town.split_frontage)",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/parts.py:MEASURES",
+   "record": "",
+   "readers": [
+    "tools/house_lab/checks.py",
+    "tools/house_lab/plan.py",
+    "tools/house_lab/town.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_town.py",
+    "tests/test_house_lab.py"
+   ],
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py front_faults() refuses an exterior front whose visible frame area outgrows its family's frame share of the plaster, frame_gaps() refuses a front whose end posts show no trim-wide timber face, a storey with no timber rail across its front, and vertex_faults() refuses a yielding corner that still shows a post; tools/house_lab/town.py exposed_corner_faults() reads the neighbours' built docs and refuses a corner that yields where no neighbour shows a post at that point and storey",
+   "ticket": "FEAT.633 slice 18 part B",
    "state": "open"
   }
  ],

@@ -504,3 +504,12 @@ against a flat picture; both now draw Rock050. Whether two courses also stand th
 Left of S5: `MaterialRule.surface_of()` as the one resolver for WallPieces' earth and timber looks and WayMaterial (pictures at a
 stated texel density), a place of few rooms taking one stone, and T5's check that no wall or way builder makes a bare-colour
 StandardMaterial3D. Building rooms' surfaces wait for the house kit (FEAT.633).
+
+## Validation
+
+Named checks: a new test: test_one_course_per_stretch.py (to be written by the fix: no closed stretch carries two courses, and a whole-wall kit is laid once).
+
+## Capture
+
+Capture rooms: 15929, 18106, 2463
+Look from the west at the old barn's west wall, then from the east at the inn.

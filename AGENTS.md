@@ -58,8 +58,9 @@ rules only. Procedures are skills, commands are the manual, and task state lives
    at once only what breaks main. Reason: every task exploded in tokens, time and workers.
 4. **Keep a job one problem long.** A worker whose job outgrows its brief commits WIP plus a short state note and a fresh
    one continues. Reason: each step re-reads the whole context, so cost grows with the square of the job.
-   Start a worker as one of the agent types in `.claude/agents/` (fixer, reviewer, reader, map-editor) with
-   `tools/context_pack.py TYPE ID` as its prompt: it starts without this file and holds the worker card (ADR 0412).
+   Start a worker as one of the agent types in `docs/agents/types/` (fixer, reviewer, reader, map-editor) with
+   `tools/status_providers.py start PROVIDER TYPE ID` (the context pack as its prompt): it starts without this file and
+   holds the worker card (ADR 0412). `tools/agent_types.py` writes each harness's form; never edit those by hand.
 5. **Stop on any conflict a script did not resolve.** After a merge, if any path other than generated task views conflicts,
    stop and resolve by hand before adding anything; never chain `git add` or `git commit -a` after a merge, and check
    `git diff --name-only --diff-filter=U` is empty first. Reason: conflict markers were committed three times.
