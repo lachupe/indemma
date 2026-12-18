@@ -5183,7 +5183,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\b(?:drawn_by_bake|boundary_styles)\\b",
+     "pattern": "\\b(?:drawn_by_bake|boundary_styles)\\b", "sample": ["boundary_styles"],
      "paths": [
       "src/runtime/rooms/room_arches.gd"
      ],
@@ -5192,7 +5192,7 @@
      "removed_by": "FIX.1241"
     },
     {
-     "pattern": "\\b(?:ArchBearing|face_loose|find_said|doorway_tally)\\b",
+     "pattern": "\\b(?:ArchBearing|face_loose|find_said|doorway_tally)\\b", "sample": ["ArchBearing"],
      "paths": [
       "bake/props/*.py",
       "src/runtime/rooms/*.gd",
