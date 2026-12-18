@@ -73,3 +73,16 @@ Full map before login: not possible at runtime. 30,057 rooms; a built room takes
 (5.6 GB holds about 5,213), so about 33 GB (the laptop has 30 GB), and about 20 min at 45 ms a room. Possible: the
 start place (112-200 rooms, about 5 s) in Loading before login; and the scattered things moved into the bake
 (FEAT.655 side pieces, FEAT.664 rooms; grass, cover, dressing and props next) so an arrival only uploads.
+
+### 2026-12-18 step 2 (the start place built in Loading) — WIP, on hold (the user: "I guss put this one on hold")
+
+Branch perf/start-place-loading-1218 @ 2526593197 (pushed; contains perf/arrival-no-hold-1218 @ 234346f70b, step 1).
+Implemented, never run: StartPlace.in_area (account row's area -> the character's last live room in that zone, else the
+zone's first RENT room, else its first room); StartupMonitor stage rooms renamed "Building the start place" and
+start_again(id) (a run of its own, other steps skipped, settle line marked only); StartupWatch.enter_at(room, entry)
+(relocate, run the step again, enter when it settles; offline uses loaded_room, room 1 in the Blue Mountains);
+AccountScreen.play_now waits through StartController.enter_online, offline play through enter_offline; fact start.place;
+world-streaming doc; tests/start_place_smoke.gd (map tier).
+Next action: on the test machine tools/worktree_setup.sh (the .uid of start_place.gd and the smoke), run start_place_smoke,
+start_screen_smoke, arrival_hold_smoke, offline_start_smoke, account_screen_smoke; write the ADR (the user's words of
+2026-12-18); quick_gate --landing, handover_check, PLEASE LAND; report the start place's time from the smoke's line.
