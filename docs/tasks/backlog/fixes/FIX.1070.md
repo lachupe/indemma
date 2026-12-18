@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "package"
+branch: "fix/1070-frame-land-floor-1217@5d37c188b7"
+stage_note: "needs bake: next bake window"
 ---
 
 # FIX.1070 — Frame land under a house model: InstanceSurround cuts a modelled room's rect by layout membership while the window hides its Ground (the body outside), so the frame's land shows a hole
