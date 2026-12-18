@@ -195,3 +195,23 @@ class FoundStatusTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RulesLedgerIsTheGodotOne(unittest.TestCase):
+    def test_the_python_stamp_reads_the_version_and_code_rules_hash_gd_holds(self):
+        from bake.layout_py import rule_settings
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "rules_hash.gd")
+            with open(path, "w") as handle:
+                handle.write('const RULES_VERSION: int = 99\n\nconst RULES_CODE: String = "%s"\n' % ("ab" * 16))
+            self.assertEqual(rule_settings.ledger(path), (99, "ab" * 16))
+        self.assertEqual((rule_settings.RULES_VERSION, rule_settings.RULES_CODE), rule_settings.ledger(rule_settings.RULES_HASH_GD))
+
+    def test_a_ledger_without_the_lines_is_refused(self):
+        from bake.layout_py import rule_settings
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "rules_hash.gd")
+            with open(path, "w") as handle:
+                handle.write("const RULES_VERSION: int = 1\n")
+            with self.assertRaises(ValueError):
+                rule_settings.ledger(path)
