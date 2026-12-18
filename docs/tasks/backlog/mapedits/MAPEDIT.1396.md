@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1396"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,6 @@ request_id: "8afc76b67de638ae4eebdc0519b63e75"
 requested_at: "2026-12-08T21:36:01Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 52605b136df2807a the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1396 — north has a door. possibly secret, i dont remember

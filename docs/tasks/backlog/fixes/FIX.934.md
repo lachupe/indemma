@@ -271,3 +271,18 @@ The question: Cellar or underground sky: 6562 Numenorean_Tower_Ruined_Shell, 133
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > also broken miniatures
+
+## State 2026-12-17 (old bugs batch 20)
+
+Measured on main 708a8646f0 (one headless Godot, `tools/model_door_check.gd --seat-only`, log `<storage>/ticket-analysis-1216/b20/mdc-seat.log`):
+- The table and its one measurer, the drawer from the table, and the one-leaf rule hold: 39 ways the bake gives to a model's own leaf;
+  every one has a leaf the door state moves (0 "no leaf"); the one-leaf pass found no WayObject leaf in a model wall with the model's
+  own leaves too. `python3 -m pytest tests/test_door_fit.py tests/test_way_sides_carried.py`: 46 passed; tests/door_fit_ratchet.json
+  misfits 0 (9083's and 101674's unowned leaves gone since 2026-12-11).
+- The user's 2026-12-09 rule ("Then don't put them, if it does not fit"): none of the 27 rule-chosen rooms of the 12-08 questions
+  (3029, 6562, 6563, 7810, 9212, 12591, 13235, 13394-13397, 15690, 17770, 18071, 18762, 79965, 96013, 101675, 102652, 105039, 107566,
+  110628, 110999, 119050, 119764, 119959, 119961) stands a model in today's data/world/edges.json.gz `models`.
+- Still failing: the passage. 18 of the 39 are walled, 15 of them from face a's room by that room's own space as drawn (space:fields-of-combe
+  4, trail-to-a-farm 2, field-of-pipe-weed 2, cobblestone-street 2, a-ruined-cottage 2, rushey, broken-hilltop, between-the-gates,
+  a-space-in-dunland-3, an-overgrown-courtyard) and 3 by a neighbour's roof (Roof_2217, Roof_2219, Roof_17700). That is FIX.935's class
+  (a space's drawn geometry across a way), not this ticket's fact; this ticket's last acceptance line closes when FIX.935 does.

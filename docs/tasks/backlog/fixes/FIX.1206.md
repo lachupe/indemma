@@ -30,6 +30,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 Name the actual checks for this ticket and any required visual or live follow-up.
 For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
 
+Named checks: a new test: test_wall_yields_to_ceded_span.py (to be written by the fix: house-row and city-ring walls yield to a ceded span by its centre and are not tiled up to it).
+
 ## Decisions and evidence
 
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
