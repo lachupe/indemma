@@ -181,9 +181,8 @@ every room of the world (two rounds, discovery off and half visited). Proof (`<s
 - RAM static at the first leg: on 5,493-5,673 MB, off 3,794-3,857 MB (all prepared parts).
 - Pictures, pixels over 8/255, on vs off: spawn (halls, indoor) 0.18-0.44 %, Bree (roofs) 0.07-1.59 %, forest
   0.08-0.22 % (one 4.4 % canopy shimmer in h-p1-ab against all runs); noise 0.12-1.79 %. Within the noise.
-Next action: rock faces as a pure arrays step (`FaceInput` from catalogue, overlay and the fill's floors; `face_rows` /
-`cliff_rows` without nodes; knowledge and the walls' heights as variants picked at attach; made by the fill on workers;
-a parity probe against the build), then the doorway parts (arches, fronts, scrambles: 180 ms a forest leg). The walls'
+Next action: the doorway parts (arches, fronts, scrambles: 180 ms a forest leg); the rock faces of sides cut in pieces
+(9 of 195 Bree faces still made in the build, see Slice 6). The walls'
 facts are a switch, default Off (session 4); a bake step calling ShellFacts.of with the asks recorded would make them
 free. Then props (slice 4) and the ring (slice 5).
 Slice 5.1 (session 5, per-part timing): `RoomSides.build_side`'s unread BuildClock laps became FrameBudget scopes inside
@@ -215,5 +214,20 @@ unchanged within noise (tiles done 31.6-56.8 s off vs 33.0-54.1 s on); the fill'
 main-thread slices (80,424 pieces); RAM static +15-20 MB. Pictures off vs on within the noise (0.04-0.24 % against
 0.20-1.76 %). Rock faces (the brief's step 2) are not done: 102-132 ms a Bree leg (worst 3.2-16.8 ms), 5 ms in the
 forest; what the split needs and the plan are in notes.md ("Step 2").
+Slice 6 (session 6, rock faces as a pure arrays step): `RoomFaces.face_rows` / `RoomCliffs.cliff_rows` read only a
+`FaceInput` (id, catalogue, side steps, ground facts, cave field, floor mesh, ground segment, piece) and return
+`FaceRows` (mesh arrays, holder metas, hips, face-rock inputs); `RoomFaces.attach` wraps the ArrayMesh, sets the material
+and adds the holder. The side steps come from one static `MapRoomView.steps_of`, the floor from one
+`DrawnGround.relief_floor`. Knowledge enters as the step's content (`RoomSides.unseen`: a hidden climb;
+`RoomSides.held_by_wall`: walled, set only when true); the fill makes each variant that can occur and the build picks
+its own by `RoomFill.face_key`. New switch `prepare_faces` ("Make the rock faces at start", `INDEMMA_PREPARE_FACES`,
+default Off, with prepare_world): on, `RoomFill.faces_of` makes every room's rows on FanOut workers; off, the build runs
+the same `face_rows`. Measured (`<storage>/room-chunks-1217/proof7/`, series u, prepare_world/pieces/cover on, faces off
+vs on): side.face a Bree leg 107-123 ms (worst 3.9-5.7) -> 35-37 ms (worst 2.2-2.5; 67 in a run whose fill was still
+going), forest 5 ms unchanged (no face built there). 3,798 rows, arrays 38 MB, RAM static +30-70 MB; the fill's faces
+take 84-142 ms of main-thread slices, Loading within the run-to-run swing. Parity: every built view's faces recomputed
+and compared with the fill's rows, 174/174 equal; pictures off vs on within the noise (Bree 0.09-1.61 % against
+0.23-1.76 %; spawn's only difference is the loading bar). Sides cut in pieces are keyed by their piece frame and still
+made in the build (9 misses a Bree leg). Validation: room_tiles_smoke (faces switch), cliff_face_smoke.
 Blockers / unverified: not measured on the laptop. The landing gate's only reds are FEAT.655's bake-waiting ones
 (side_draw_smoke, side_one_drawer_smoke, variance_smoke).
