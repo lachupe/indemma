@@ -10,6 +10,10 @@ verification: {"visual": "Complete and modular houses share convincing detail at
 topic_plan: "docs/plan/bree-art.md"
 fast_check: "Compare a compact house and extended frontage for aligned openings, posts, eaves and roof joins"
 deep_check: "Check one house in three roles, then walk the full-size inn, compare hill and street views and measure frame cost"
+implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+stage: "gate"
+branch: "feat/lab-bree-roofs-1218"
+assignment: {"session": "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f", "machine": "archalpha", "started": "2026-12-18T02:20:43Z"}
 ---
 
 # FEAT.633 — Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree
@@ -476,3 +480,12 @@ User, verbatim (2026-12-17): "But the buildings have to stand wall to the wall, 
 - Tests in `tests/test_lab_town.py`: RidgeWords, StreetAllowance and CellarJetty. Mutation checks: making ridge_axis return the fixture axis fails three ridge tests, and a cellar taking a step fails CellarJetty. The Roofs and Jetties tests now state their rule per roof field, and per side against the same house without a jetty, rather than today's axis.
 - Left for part 2b, in the one RoofBuilder: a cross gable, 0 to 2 dormers, half-hipped, hipped and mono-pitch ends, a ridge sag on old houses, and a gable that juts with the top storey.
 - Not seen by eye: no capture taken. Elevations exist only as scratch drawings in storage tmp.
+
+### Slice 20 — the Bree body, part 2b: the jettied gable (2026-12-18, branch feat/lab-bree-roofs-1218; tools only; WIP)
+
+- Jettied gable: `Fixture.gable_jetty` holds one word (none, small, large; plan.JETTY_WORDS). `RoofBuilder.stepped` steps a gable end out by the family's jetty size only when the range is a gable, the end is free, it is on the plot line and that side has reach. `extent` adds the step to the verge, so the fields, ridge and far model follow it, and the gable prism moves out with it. The step rests on joist ends and brackets placed by `plan._jetty` (the storey jetty's code, now shared), and its overhang rows go into the doc's `jetty.overhangs`, so `jetty_faults` covers them. `past_reach` refuses a step past the street allowance.
+- Words and variation: plan diagnostics gable_jetty_unknown, gable_jetty_without_jetty (no stepped storey) and gable_jetty_no_end (no free gable end on a reach side, e.g. ridge along). `vary._gable` draws a word for a house with a stepped jetty and keeps the largest that builds; a named word that does not build is refused. Today h5, h6 and h14 draw large and h11 small.
+- Check: `checks.gable_step_faults` (in roof_faults) refuses a gable face or verge not at the step its words and reach call for, a wanted step missing from the roof's steps, and a listed step on no reach side. Tests: JettiedGables in `tests/test_lab_town.py` (moved gable, short verge, popped reach side, cleared steps, removed joists, wrong words, vary). Fact row `lab.house_gable_jetty`.
+- Empty upper fronts (bree-roofs-lane-front.png): that drawing looks from the north, at the backs of the lane houses, and blind backs are right. The real gap is fixture data: h5 (h5-up) and h9 (h9-up) give their upper storeys no openings on the street, and `_front_faults` checks only split plots. Not a roof or jetty cause; left for a fixture pass.
+- Left, and why: hipped and half-hipped ends and a ridge sag cannot be built from the box and prism unions that the far model and far_faults use; they need a new far shape first. Then cross gables, 0 to 2 dormers and mono-pitch drawn by vary.
+- Not seen by eye: no capture taken. Scratch elevations (bree-roofs2-*.png in storage tmp) show the h5 and h6 gables stepping out on joists and brackets. No soffit or floor closes the underside of the gable step, so one can see up between the joists.

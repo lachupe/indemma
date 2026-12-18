@@ -1800,7 +1800,7 @@ class Jetties(unittest.TestCase):
             past = checks.reach_past(doc)
             for side, allow in f.reach:
                 self.assertLessEqual(past[side], float(allow) + plan.TOUCH, (h.key, side))
-            flat = checks.reach_past(plan.build(replace(f, jetty=()), 0))
+            flat = checks.reach_past(plan.build(replace(f, jetty=(), gable_jetty=""), 0))
             for side in set(plan.SIDES) - sides:
                 self.assertLessEqual(past[side], flat[side] + plan.TOUCH if side not in f.abut else plan.TOUCH, (h.key, side))
             self.assertEqual(checks.jetty_faults(doc), [], h.key)
@@ -1863,6 +1863,79 @@ class Jetties(unittest.TestCase):
         tight = replace(self.town, houses=tuple(replace(x, fixture=self.mages, allow=P.q(0)) if x.key == "mages" else x
                                                 for x in self.town.houses))
         self.assertTrue(any(r.startswith("mages") for r in town.town_faults(tight)["streets"]), h.key)
+
+
+class JettiedGables(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.town = town.build_town()
+        cls.gabled = replace(next(h for h in cls.town.houses if h.key == "h16").fixture, gable_jetty="small")
+        cls.doc = plan.build(cls.gabled, 0)
+
+    def codes(self, fixture):
+        return {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}
+
+    def changed(self, change):
+        doc = json.loads(json.dumps(self.doc))
+        change(doc)
+        return checks.gable_step_faults(doc)
+
+    def test_a_jettied_gable_steps_out_by_the_family_size_on_its_reach_sides_and_passes_every_check(self):
+        self.assertEqual(checks.run_all(self.gabled, headings=(0, 90)), {})
+        steps = self.doc["roof"]["steps"]
+        self.assertTrue(steps)
+        size = float(P.jetty_size(P.MEASURES[self.gabled.family], "small"))
+        for st in steps:
+            self.assertIn(st["side"], dict(self.gabled.reach), st["key"])
+            self.assertEqual(st["depth"], size, st["key"])
+        joisted = {p["source"]["room"] for p in self.doc["placements"] if p["part"] == "joist_end"}
+        self.assertLessEqual({st["key"] for st in steps}, joisted)
+        self.assertEqual(checks.jetty_faults(self.doc), [])
+
+    def test_a_gable_that_does_not_step_out_with_its_word_is_refused(self):
+        key = self.doc["roof"]["steps"][0]["key"]
+
+        def back(doc):
+            p = next(p for p in doc["placements"] if p["key"] == key)
+            st = doc["roof"]["steps"][0]
+            axis = 0 if st["side"] in ("west", "east") else 2
+            p["local"]["origin"][axis] -= {"north": -1, "west": -1, "south": 1, "east": 1}[st["side"]] * st["depth"]
+        self.assertTrue(any("face stands" in f for f in self.changed(back)))
+
+    def test_a_verge_that_does_not_follow_the_gable_step_is_refused(self):
+        st = self.doc["roof"]["steps"][0]
+
+        def short(doc):
+            axis = {"west": 0, "east": 1, "north": 2, "south": 3}[st["side"]]
+            for f in doc["roof"]["fields"]:
+                if f["range"] == st["range"]:
+                    f["plan"][axis] -= {"north": -1, "west": -1, "south": 1, "east": 1}[st["side"]] * st["depth"]
+        self.assertTrue(any("verge reaches" in f for f in self.changed(short)))
+
+    def test_a_gable_step_off_the_reach_sides_or_without_joists_is_refused(self):
+        side = self.doc["roof"]["steps"][0]["side"]
+        self.assertTrue(any("no reach side" in f for f in self.changed(lambda doc: doc["jetty"]["reach"].pop(side))))
+        self.assertTrue(any("lists no such step" in f for f in self.changed(lambda doc: doc["roof"]["steps"].clear())))
+        self.assertTrue(any("no joists" in f for f in checks.jetty_faults(
+            dict(self.doc, placements=[p for p in self.doc["placements"] if p["source"].get("room") not in
+                                       {st["key"] for st in self.doc["roof"]["steps"]}]))))
+
+    def test_wrong_gable_jetty_words_are_refused(self):
+        self.assertIn("gable_jetty_unknown", self.codes(replace(self.gabled, gable_jetty="huge")))
+        self.assertIn("gable_jetty_without_jetty", self.codes(replace(self.gabled, jetty=("none",))))
+        self.assertIn("gable_jetty_no_end", self.codes(replace(self.gabled, ridge="along")))
+
+    def test_the_rooms_word_fixes_the_gable_jetty_and_the_draw_only_steps_a_jettied_house(self):
+        self.assertEqual(vary.vary(self.gabled, vary.Variation(seed=3, amount=1.0)).gable_jetty, "small")
+        with self.assertRaises(ValueError):
+            vary.vary(replace(self.gabled, ridge="along"), vary.Variation(amount=1.0))
+        plain = replace(self.gabled, gable_jetty="")
+        drawn = {vary.vary(plain, vary.Variation(seed=seed, amount=1.0)).gable_jetty for seed in range(8)}
+        self.assertLessEqual(drawn, set(P.JETTY_WORDS[1:]) | {""})
+        self.assertTrue(drawn - {""})
+        self.assertEqual(vary.vary(plain, vary.Variation()).gable_jetty, "")
+        flat = replace(plain, jetty=("none",))
+        self.assertEqual({vary.vary(flat, vary.Variation(seed=seed, amount=1.0)).gable_jetty for seed in range(4)}, {""})
 
 
 class RoofFormsAndFoundations(unittest.TestCase):

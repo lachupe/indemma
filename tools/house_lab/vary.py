@@ -94,7 +94,7 @@ def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
             out = trial
         elif shift and v.chimney is not None:
             raise ValueError(f"{fixture.key}: the chimney cannot move by {shift}")
-    return _jetty(rng, _ridge(rng, out, v), v)
+    return _gable(rng, _jetty(rng, _ridge(rng, out, v), v), v)
 
 
 def _ridge(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
@@ -126,5 +126,20 @@ def _jetty(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixt
     for t in trials:
         trial = replace(fixture, jetty=tuple(P.JETTY_WORDS[i] for i in t))
         if not any(t) or _builds(trial):
+            return trial
+    return fixture
+
+
+def _gable(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
+    if fixture.gable_jetty:
+        if not _builds(fixture):
+            raise ValueError(f"{fixture.key}: the gable jetty {fixture.gable_jetty} does not build")
+        return fixture
+    if not v.amount or not any(w != "none" for w in fixture.jetty):
+        return fixture
+    drawn = rng.randrange(len(P.JETTY_WORDS))
+    for i in range(drawn, 0, -1):
+        trial = replace(fixture, gable_jetty=P.JETTY_WORDS[i])
+        if _builds(trial):
             return trial
     return fixture

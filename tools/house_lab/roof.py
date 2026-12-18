@@ -8,6 +8,8 @@ from tools.house_lab import parts as P
 from tools.house_lab.footprint import EPS, Room
 from tools.house_lab.wall_fit import Diagnostic
 
+SIDE_NAMES = ("north", "south", "east", "west")
+
 
 @dataclass
 class Range:
@@ -55,6 +57,9 @@ class Frame:
         if self.axis == "x":
             return {"west": ("u", 0), "east": ("u", 1), "north": ("v", -1), "south": ("v", 1)}[name]
         return {"south": ("u", 0), "north": ("u", 1), "west": ("v", -1), "east": ("v", 1)}[name]
+
+    def name(self, side: tuple[str, int]) -> str:
+        return next(n for n in SIDE_NAMES if self.side(n) == side)
 
 
 def _height_at(rooms: list[Room], frame: Frame, u: Fraction, v: Fraction) -> int:
@@ -146,6 +151,10 @@ class RoofBuilder:
         self.plot = {("u", 0): min(b[0] for b in boxes), ("u", 1): max(b[1] for b in boxes),
                      ("v", -1): min(b[2] for b in boxes), ("v", 1): max(b[3] for b in boxes)}
         self.abut = {self.frame.side(name) for name in b.fixture.abut}
+        word = b.fixture.gable_jetty
+        self.step = float(P.jetty_size(b.m, word)) if word in P.JETTY_WORDS[1:] and b.m.jetty is not None else 0.0
+        self.reach = {self.frame.side(name) for name, _ in b.fixture.reach if name in SIDE_NAMES}
+        self.steps: list[dict] = []
         self.nominal = math.tan(math.radians(pitch))
         for r in self.ranges:
             if form == "flat" or (form == "mono" and r.kind == "gable"):
@@ -161,9 +170,15 @@ class RoofBuilder:
     def flush(self, axis: str, end: int, at) -> bool:
         return (axis, end) in self.abut and at == self.plot[(axis, end)]
 
+    def stepped(self, r: Range, idx: int) -> float:
+        at = r.u0 if idx == 0 else r.u1
+        if r.kind != "gable" or r.ends[idx] != "free" or ("u", idx) not in self.reach or float(at) != self.plot[("u", idx)]:
+            return 0.0
+        return self.step
+
     def extent(self, r: Range) -> tuple[float, float]:
-        lo = float(r.u0) - (self.verge if r.ends[0] in ("free", "lower") and not self.flush("u", 0, r.u0) else 0.0)
-        hi = float(r.u1) + (self.verge if r.ends[1] in ("free", "lower") and not self.flush("u", 1, r.u1) else 0.0)
+        lo = float(r.u0) - (self.verge + self.stepped(r, 0) if r.ends[0] in ("free", "lower") and not self.flush("u", 0, r.u0) else 0.0)
+        hi = float(r.u1) + (self.verge + self.stepped(r, 1) if r.ends[1] in ("free", "lower") and not self.flush("u", 1, r.u1) else 0.0)
         return lo, hi
 
     def slope(self, r: Range) -> tuple[float, float, float]:
@@ -220,6 +235,9 @@ class RoofBuilder:
         for r in self.ranges:
             self.range_roof(r)
         self.find_valleys()
+        if self.step and not self.steps:
+            self.wrong.append(Diagnostic("gable_jetty_no_end", self.b.fixture.key, P.q(0), P.q(0), "jetty",
+                                         "no gable ends on a side the house may step out on"))
         if self.chimney is not None:
             self.place_chimney()
 
@@ -265,13 +283,18 @@ class RoofBuilder:
                 inward = 1 if idx == 0 else -1
                 apex = high_apex(r)
                 key = f"roof/{r.key}/gable-{'lo' if idx == 0 else 'hi'}"
-                uc = u + inward * float(P.WALL_DEPTH) / 2
+                step = self.stepped(r, idx)
+                uc = u - inward * step + inward * float(P.WALL_DEPTH) / 2
                 self.place(key, "gable", "prism", {"rule": "gable closes the end", "range": r.key}, uc, r.top + rise / 2,
                            float(r.v0) + span / 2, (span, rise, float(P.WALL_DEPTH)), 90.0, storey=storey, apex=apex,
                            material=self.wall_material(r))
                 x, z = self.frame.xz(u, float(r.v0) + span / 2)
                 self.gables.append({"key": key, "range": r.key, "line": "u", "at": u, "base": r.top, "rise": rise,
-                                    "span": span, "xz": [x, z]})
+                                    "span": span, "xz": [x, z], "step": step})
+                if step:
+                    self.steps.append({"key": key, "range": r.key, "side": self.frame.name(("u", idx)),
+                                       "line": u if self.frame.axis == "x" else -u, "depth": step,
+                                       "span": [float(r.v0), float(r.v1)], "top": r.top, "storey": storey})
             elif r.ends[idx] == "taller":
                 u_in = u + (0.05 if idx == 0 else -0.05)
                 self.place(f"roof/{r.key}/flashing-{'lo' if idx == 0 else 'hi'}", "flashing", "prism",
@@ -429,5 +452,5 @@ class RoofBuilder:
                             "height": r.height, "top": r.top, "kind": r.kind, "free": r.free, "high": r.high,
                             "ends": list(r.ends)}
                            for r in self.ranges],
-                "fields": self.fields, "valleys": self.valleys, "gables": self.gables, "parapets": self.parapets,
+                "fields": self.fields, "valleys": self.valleys, "gables": self.gables, "steps": self.steps, "parapets": self.parapets,
                 "walls": self.walls}

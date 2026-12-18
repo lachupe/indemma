@@ -97,6 +97,7 @@ class Fixture:
     moved: tuple[tuple[str, str, str, str, str], ...] = ()
     jetty: tuple[str, ...] = ()
     reach: tuple[tuple[str, Fraction], ...] = ()
+    gable_jetty: str = ""
     ridge: str = ""
     street: str = ""
 
@@ -129,6 +130,16 @@ def jetty_wrong(fixture: Fixture) -> list[Diagnostic]:
             out.append(Diagnostic("reach_side", fixture.key, P.q(0), P.q(0), "jetty",
                                   f"{side} is no free side of the house to step out on"))
     return out
+
+
+def gable_jetty_wrong(fixture: Fixture) -> list[Diagnostic]:
+    if fixture.gable_jetty and fixture.gable_jetty not in P.JETTY_WORDS:
+        return [Diagnostic("gable_jetty_unknown", fixture.key, P.q(0), P.q(0), "jetty",
+                           f"gable jetty {fixture.gable_jetty} is none of {', '.join(P.JETTY_WORDS)}")]
+    if fixture.gable_jetty not in ("", "none") and not any(w != "none" for w in fixture.jetty):
+        return [Diagnostic("gable_jetty_without_jetty", fixture.key, P.q(0), P.q(0), "jetty",
+                           "a gable steps out only over a jettied storey")]
+    return []
 
 
 def jetty_steps(fixture: Fixture) -> dict[int, Fraction]:
@@ -178,36 +189,41 @@ def overhangs(rooms: list[Room]) -> list[tuple[Room, str, Fraction, Fraction, Fr
 
 
 def _jetties(b: "Builder", rooms: list[Room]) -> None:
-    spacing, wide, deep = (float(v) for v in b.m.joist)
-    every, thick = float(b.m.bracket[0]), float(b.m.bracket[1])
+    thick = float(b.m.bracket[1])
     doors = [(o.side, o.room, float(o.at), float(o.span)) for o in b.fixture.openings if o.kind == "door"]
     by_key = {r.key: r for r in rooms}
     for r, side, wall, depth, a, c in overhangs(rooms):
-        o, a, c, line = float(depth), float(a), float(c), float(wall)
-        top = (r.storey - 1) * float(P.LEVEL) + float(P.STOREY)
-        out = {"north": -1.0, "west": -1.0, "south": 1.0, "east": 1.0}[side]
-        along = side in ("north", "south")
         shut = [(at - span / 2 - thick, at + span / 2 + thick) for s, k, at, span in doors
                 if s == side and by_key[k].storey == r.storey - 1]
-        free = [t for t in _ticks(a, c, spacing, wide / 2) if not any(lo < t < hi for lo, hi in shut)]
-        for i, t in enumerate(free):
-            centre = (t, top - deep / 2, line + out * o / 2) if along else (line + out * o / 2, top - deep / 2, t)
-            size = (wide, deep, o) if along else (o, deep, wide)
-            b.add(f"jetty/{r.key}/{side}/joist{i}", "joist_end", "box", "frame", "frame",
-                  {"rule": "the joists of a jettied storey stand out under it", "room": r.key, "side": side},
-                  centre, size, storey=r.storey - 1)
-        theta = math.atan(2.0)
-        length = (o - thick * math.sin(theta)) / math.cos(theta)
-        if length <= 0:
-            continue
-        rise = length * math.sin(theta) + thick * math.cos(theta)
-        yaw = {"north": 0.0, "south": 180.0, "west": 90.0, "east": 270.0}[side]
-        for i, t in enumerate(t for t in _ticks(a, c, every, thick / 2) if not any(lo < t < hi for lo, hi in shut)):
-            y = top - deep - rise / 2
-            centre = (t, y, line + out * o / 2) if along else (line + out * o / 2, y, t)
-            b.add(f"jetty/{r.key}/{side}/bracket{i}", "jetty_bracket", "box", "frame", "frame",
-                  {"rule": "a bracket under a jettied storey carries it to the wall below", "room": r.key, "side": side},
-                  centre, (thick, thick, length), yaw, math.degrees(theta), storey=r.storey - 1)
+        _jetty(b, r.key, side, float(wall), float(depth), float(a), float(c),
+               (r.storey - 1) * float(P.LEVEL) + float(P.STOREY), r.storey - 1, shut)
+
+
+def _jetty(b: "Builder", room: str, side: str, line: float, o: float, a: float, c: float, top: float, storey: int,
+           shut: list[tuple[float, float]]) -> None:
+    spacing, wide, deep = (float(v) for v in b.m.joist)
+    every, thick = float(b.m.bracket[0]), float(b.m.bracket[1])
+    out = {"north": -1.0, "west": -1.0, "south": 1.0, "east": 1.0}[side]
+    along = side in ("north", "south")
+    free = [t for t in _ticks(a, c, spacing, wide / 2) if not any(lo < t < hi for lo, hi in shut)]
+    for i, t in enumerate(free):
+        centre = (t, top - deep / 2, line + out * o / 2) if along else (line + out * o / 2, top - deep / 2, t)
+        size = (wide, deep, o) if along else (o, deep, wide)
+        b.add(f"jetty/{room}/{side}/joist{i}", "joist_end", "box", "frame", "frame",
+              {"rule": "the joists of a jettied storey stand out under it", "room": room, "side": side},
+              centre, size, storey=storey)
+    theta = math.atan(2.0)
+    length = (o - thick * math.sin(theta)) / math.cos(theta)
+    if length <= 0:
+        return
+    rise = length * math.sin(theta) + thick * math.cos(theta)
+    yaw = {"north": 0.0, "south": 180.0, "west": 90.0, "east": 270.0}[side]
+    for i, t in enumerate(t for t in _ticks(a, c, every, thick / 2) if not any(lo < t < hi for lo, hi in shut)):
+        y = top - deep - rise / 2
+        centre = (t, y, line + out * o / 2) if along else (line + out * o / 2, y, t)
+        b.add(f"jetty/{room}/{side}/bracket{i}", "jetty_bracket", "box", "frame", "frame",
+              {"rule": "a bracket under a jettied storey carries it to the wall below", "room": room, "side": side},
+              centre, (thick, thick, length), yaw, math.degrees(theta), storey=storey)
 
 
 def _ticks(a: float, c: float, every: float, inset: float) -> list[float]:
@@ -1796,7 +1812,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                                     f"({float(P.LEVEL):g}); give the house a storey below"))
     fits = _fits(lines, fixture.family)
     roofing, roof_wrong = roof_look(fixture)
-    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs) + battlement_wrong(fixture, rooms, table) + roof_wrong + stranded_wrong(fixture) + jetty_wrong(fixture) + ridge_wrong(fixture)
+    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs) + battlement_wrong(fixture, rooms, table) + roof_wrong + stranded_wrong(fixture) + jetty_wrong(fixture) + gable_jetty_wrong(fixture) + ridge_wrong(fixture)
     if fixture.roof and fixture.roof != BATTLEMENTS:
         wrong += [Diagnostic("tall_room_under_a_roof", r.key, r.x0, r.x1, "hall", f"{r.key} is {r.levels} storeys tall under a "
                              "roof the roof builder does not raise") for r in rooms if r.levels > 1]
@@ -1856,6 +1872,9 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                                roofing.high, roofing.pitch, roofing.eave, roofing.covering)
             roof.build()
             diagnostics.extend(d.row() for d in roof.wrong)
+            for st in roof.steps:
+                _jetty(b, st["key"], st["side"], st["line"], st["depth"], st["span"][0], st["span"][1], st["top"],
+                       st["storey"], [])
         _porch(b, by_name, fits)
         _detail(b, by_name)
     b.markers.append({"key": "pivot", "kind": "pivot", "at": b.world(float(fixture.pivot[0]), 0.0, float(fixture.pivot[1]))})
@@ -1872,10 +1891,12 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                    "columns": r.columns, "vault": r.vault, "drop": float(r.drop), "floor": b.floor(r.key)} for r in rooms],
         "holes": [[float(v) for v in h] for h in fixture.holes],
         "ridge": {"words": fixture.ridge, "street": fixture.street},
-        "jetty": {"words": list(fixture.jetty), "reach": {side: float(v) for side, v in fixture.reach},
+        "jetty": {"words": list(fixture.jetty), "gable": fixture.gable_jetty, "reach": {side: float(v) for side, v in fixture.reach},
                   "plot": [float(fixture.size[0]), float(fixture.size[1])],
                   "overhangs": [{"room": r.key, "side": side, "line": float(line), "depth": float(depth), "span": [float(a), float(c)]}
-                                for r, side, line, depth, a, c in overhangs(rooms)]},
+                                for r, side, line, depth, a, c in overhangs(rooms)]
+                  + [{"room": st["key"], "side": st["side"], "line": st["line"], "depth": st["depth"], "span": st["span"]}
+                     for st in (roof.steps if roof else [])]},
         "colonnades": colonnade_rows, "stairs": b.stairs, "terraces": b.terraces, "murals": [], "plain_bays": [], "art": fixture.art,
         "runs": run_rows, "vertices": [_vertex_row(b, v) for _, v in sorted(table.items())], "doors": door_rows, "climbs": climb_rows, "roof": roof.rows() if roof else None,
         "pivot_local": [float(fixture.pivot[0]), 0.0, float(fixture.pivot[1])],

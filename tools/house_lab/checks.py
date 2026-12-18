@@ -1560,7 +1560,51 @@ def roof_form_faults(doc: dict) -> list[str]:
 
 def roof_faults(doc: dict) -> list[str]:
     return (roof_cover_faults(doc) + seam_faults(doc) + valley_faults(doc) + seat_faults(doc) + clash_faults(doc)
-            + roof_form_faults(doc) + ridge_faults(doc))
+            + roof_form_faults(doc) + ridge_faults(doc) + gable_step_faults(doc))
+
+
+def gable_step_faults(doc: dict) -> list[str]:
+    roof, jetty, out = doc["roof"], doc["jetty"], []
+    word = jetty.get("gable", "")
+    frame = Frame(roof["axis"])
+    rects = [r["rect"] for r in doc["rooms"]]
+    plot = ([min(r[0] for r in rects), max(r[2] for r in rects)] if frame.axis == "x"
+            else [-max(r[3] for r in rects), -min(r[1] for r in rects)])
+    size = (float(P.jetty_size(P.MEASURES[doc["inputs"]["family"]], word))
+            if word in P.JETTY_WORDS and any(w != "none" for w in jetty["words"]) else 0.0)
+    verge = doc["inputs"]["stand_ins"]["roof"]["verge"]
+    ranges = {r["key"]: r for r in roof["ranges"]}
+    placed = {p["key"]: p for p in doc["placements"]}
+    steps = {s["key"]: s for s in roof.get("steps", [])}
+    for g in roof["gables"]:
+        rng = ranges[g["range"]]
+        idx = 0 if abs(g["at"] - rng["u"][0]) < 1e-9 else 1
+        side = frame.name(("u", idx))
+        on_plot = abs(g["at"] - plot[idx]) < 1e-9 and rng["kind"] == "gable" and rng["ends"][idx] == "free"
+        want = size if on_plot and side in jetty["reach"] else 0.0
+        out_dir = {"north": -1, "west": -1, "south": 1, "east": 1}[side]
+        line = g["at"] if frame.axis == "x" else -g["at"]
+        axis = 0 if side in ("west", "east") else 2
+        drawn = placed.get(g["key"])
+        if drawn is not None:
+            lo, hi = _extent(drawn)
+            face = hi[axis] if out_dir > 0 else lo[axis]
+            if abs(face - (line + out_dir * want)) > 1e-6:
+                out.append(f"{g['key']}: the gable's {side} face stands at {face:.3f}, not {line + out_dir * want:.3f} "
+                           f"for a gable step of {want:g}")
+        fields = [f for f in roof["fields"] if f["range"] == g["range"]]
+        if fields and want:
+            ends = [f["plan"][1 if out_dir > 0 else 0] if axis == 0 else f["plan"][3 if out_dir > 0 else 2] for f in fields]
+            reach = max(ends) if out_dir > 0 else min(ends)
+            if abs(reach - (line + out_dir * (want + verge))) > 1e-6:
+                out.append(f"{g['key']}: the verge reaches {reach:.3f}, not {line + out_dir * (want + verge):.3f} past a "
+                           f"gable step of {want:g}")
+        step = steps.get(g["key"])
+        if want and (step is None or step["side"] != side or abs(step["depth"] - want) > 1e-9):
+            out.append(f"{g['key']}: steps out {want:g} on {side} but lists no such step for its joists")
+        if not want and step is not None:
+            out.append(f"{g['key']} steps out on {step['side']}, which is no reach side of a jettied gable end")
+    return out
 
 
 def ridge_faults(doc: dict) -> list[str]:

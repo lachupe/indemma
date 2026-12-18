@@ -12722,6 +12722,26 @@
    "state": "open"
   },
   {
+   "id": "lab.house_gable_jetty",
+   "sees": "whether a house lab house's gable end steps out over its top storey: the room's word (Fixture.gable_jetty, plan.JETTY_WORDS) fixes it, the variation draws a word for a house with a stepped jetty and keeps the largest that builds; the step (the family's jetty size) applies only to a gable end that is free, on the plot line and on a side with reach, the verge, roof fields, ridge and far model follow it, and it rests on joist ends and brackets like a storey jetty",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/roof.py:stepped",
+   "record": "",
+   "readers": [
+    "tools/house_lab/plan.py",
+    "tools/house_lab/vary.py",
+    "tools/house_lab/checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_town.py"
+   ],
+   "drawn_check": "tools/house_lab/checks.py gable_step_faults() reads the built gable prisms and roof fields and refuses a gable face or verge not at the step its words and reach call for, a wanted step missing from the roof's steps and a listed step on no reach side; jetty_faults() refuses the step's overhang with no joists or brackets; plan.py plan_faults() refuses a step past a side's allowance",
+   "ticket": "FEAT.633 slice 20",
+   "state": "open"
+  },
+  {
    "id": "lab.house_ridge",
    "sees": "which way a house lab house's main ridge runs: the room's words fix it relative to the house's street front (across: the gable ends face the street; along: the eaves face it; plan.RIDGE_WORDS, an unknown word does not build), the variation draws across for most houses (vary.ACROSS_SHARE) and keeps the other word when the drawn one does not build; a house with no street front, no roof or battlements keeps its fixture's axis",
    "stage": "shared rule",
