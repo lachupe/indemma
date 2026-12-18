@@ -114,12 +114,18 @@ func fill_stats() -> void:
 	if not rows.is_empty():
 		var grid: GridContainer = HudStyle.fact_rows(rows)
 		grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for cell: Node in grid.get_children():
-			var label := cell as Label
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var cells: Array[Node] = grid.get_children()
+		for index: int in range(cells.size()):
+			var label := cells[index] as Label
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-			if cell.name == &"Value":
+			if index % 2 == 0:
+				label.autowrap_mode = TextServer.AUTOWRAP_OFF
+				label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			else:
+				label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+				label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				label.custom_minimum_size.x = INFO_WIDTH - 110.0
 		stats_box.add_child(grid)
 	for warning: String in HoverCard.values_of(sources, "warning"):
