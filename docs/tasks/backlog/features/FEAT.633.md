@@ -24,6 +24,8 @@ Start with baseline evidence and the isolated procedural block lab. Show a stree
 
 Read this section first. It replaces reading the slice log below; the log is history and lookup only.
 
+Track: [House kit track](../../../plan/house-kit-track.md), goal 9 (the user, 2026-12-18). It lists the studies and the belonging tickets.
+
 **The goal.** The user, 2026-12-18: "Keep working, you final great goal is to have a prototype of bree streets in the POC". Also: "continue work on getting the kit ready, get the bree look first." The POC is the house lab, not the game. The Pony block bake in the game comes after.
 
 **Where things stand.** The house lab (`tools/house_lab/`; open it with `./run.sh --path . tools/house_lab/town_lab.tscn`; keys: C looks, M detail, R roofs, X section) builds a town of procedural houses from fixtures. Every choice is offered only where it fits, drawn once, and guarded by a check that cannot be reached. The user has rejected generate-and-filter three times; keep it out. What exists:

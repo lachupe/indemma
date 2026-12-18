@@ -168,6 +168,7 @@ The [Prancing Pony](../adr/0382-build-the-prancing-pony-at-bree-scale-and-use-it
 keeps its five playable rooms at Bree scale. Its model guides the appearance of the
 [city house kit](../adr/0384-city-house-kit.md). Combine complete roofed houses and reusable parts
 so a house can serve as an instance entrance, a miniature or a placeholder.
+The kit has its own goal, the [House kit track](../plan/house-kit-track.md) (the user, 2026-12-18): a prototype of Bree's streets in the house lab first, with the Bree, Fornost and Tharbad studies linked there.
 
 A way whose words name a ladder, a rope or a climb is always drawn as that climbed kind: against its support ([0228](../adr/0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md)), else standing free, never turned into stairs, a slope, a hole or a trapdoor ([0408](../adr/0408-a-ladder-named-in-the-words-is-always-drawn-as-a-ladder.md), the user 2026-12-17, FIX.1207).
 
