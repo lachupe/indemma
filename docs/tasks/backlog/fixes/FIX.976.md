@@ -87,7 +87,7 @@ SEAT_LIMIT off the land keeps it; a seated one is laid and left_off stays empty;
 seated, the land kept where not; the real closed_sides on the stamped land; held land;
 no door threshold buried), tests/test_land_mask.py, tests/test_land_lay.py; no bake run.
 Next action: the package bake runs tests/test_footprint_levels_baked.py (`left_off` empty) and the four reds' checks
-Blockers / unverified: left_off and the moved land unproven until the bake; HS.56 on the world (16292 free under the row, the land
+Blockers / unverified: left_off judges every laid footprint of every rule (ADR 0423), not rule 3 alone as main did; on the release letters and land the coordinator's probe counts 51 laid footprints left off (47 by "front open"), 41 in bake1217zk, so tests/test_footprint_levels_baked.py (`left_off` empty) is expected red after the bake: the stamp alone does not make closed_sides close those sides; the moved land unproven until the bake; HS.56 on the world (16292 free under the row, the land
 beside the east gate following it) unproven until the bake: the kept run keeps no surface inputs, so no solve-only probe
 
 ## Old bugs check 2026-12-17
