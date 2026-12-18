@@ -108,7 +108,6 @@ data/mapedit_requests/
 /data/world/room_land.json.gz
 /data/world/room_rows.bin
 /data/world/room_tiles.bin
-/data/world/side_chunks.bin
 /data/world/rooms.json.gz
 /data/world/rooms.var
 /data/world/sea_mask.bin
@@ -116,6 +115,7 @@ data/mapedit_requests/
 /data/world/sea_mask.var
 /data/world/side_banks.json
 /data/world/side_banks.var
+/data/world/side_chunks.bin
 /data/world/side_pieces.bin
 /data/world/side_probes.json
 /data/world/side_ways.json.gz
