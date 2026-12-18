@@ -24,7 +24,7 @@ class Handover(unittest.TestCase):
                     "GIT_COMMITTER_EMAIL": "t@t", "MUME_GATE_STORAGE": str(self.tmp / "store")}
         self.repo = self.tmp / "repo"
         (self.repo / "tools").mkdir(parents=True)
-        for name in ("handover_check.py", "gate_results.py", "uid_check.py", "merge_task_views.py", "status_store.py"):
+        for name in ("handover_check.py", "gate_results.py", "uid_check.py", "records.py", "status_store.py"):
             shutil.copy2(REAL / "tools" / name, self.repo / "tools" / name)
         copy_status_tools(self.repo / "tools")
         (self.repo / "bake" / "shared").mkdir(parents=True)
@@ -167,7 +167,6 @@ class Handover(unittest.TestCase):
         self.record()
         self.git("checkout", "-q", "main")
         (self.repo / "work.txt").write_text("main's own\n")
-        (self.repo / "TODO.md").write_text("main's view\n")
         self.commit("main touches the same file")
         self.git("push", "-q", "origin", "main")
         self.git("checkout", "-q", "feat/x")
@@ -175,47 +174,16 @@ class Handover(unittest.TestCase):
         self.assertEqual(code, 1, said)
         self.assertIn("conflicts with origin/main in work.txt", said)
 
-    def test_a_conflict_the_landing_resolves_by_script_is_no_refusal(self):
-        (self.repo / "TODO.md").write_text("the branch's view\n")
-        self.commit("the generated view")
-        self.record()
-        self.git("checkout", "-q", "main")
-        (self.repo / "TODO.md").write_text("main's view\n")
-        self.commit("main's view")
-        self.git("push", "-q", "origin", "main")
-        self.git("checkout", "-q", "feat/x")
-        code, said = self.check()
-        self.assertEqual(code, 0, said)
-
-    def test_an_adr_index_conflict_is_no_refusal(self):
-        index = self.repo / "docs" / "adr" / "INDEX.md"
-        index.parent.mkdir(parents=True, exist_ok=True)
-        index.write_text("- the branch's ADR\n")
-        self.commit("the branch's ADR row")
-        self.record()
-        self.git("checkout", "-q", "main")
-        index.parent.mkdir(parents=True, exist_ok=True)
-        index.write_text("- main's ADR\n")
-        self.commit("main's ADR row")
-        self.git("push", "-q", "origin", "main")
-        self.git("checkout", "-q", "feat/x")
-        code, said = self.check()
-        self.assertEqual(code, 0, said)
-
-    def test_a_ticket_record_conflict_is_no_refusal(self):
+    def test_a_branch_carrying_records_is_refused(self):
         record = self.repo / "docs" / "tasks" / "backlog" / "fixes" / "FIX.1.md"
         record.parent.mkdir(parents=True, exist_ok=True)
         record.write_text("---\nid: FIX.1\n---\nthe branch's note\n")
-        self.commit("the branch's ticket block")
+        self.git("add", "-f", str(record))
+        self.git("commit", "-q", "-m", "a record on the branch")
         self.record()
-        self.git("checkout", "-q", "main")
-        record.parent.mkdir(parents=True, exist_ok=True)
-        record.write_text("---\nid: FIX.1\n---\nmain's note\n")
-        self.commit("main's ticket block")
-        self.git("push", "-q", "origin", "main")
-        self.git("checkout", "-q", "feat/x")
         code, said = self.check()
-        self.assertEqual(code, 0, said)
+        self.assertEqual(code, 1, said)
+        self.assertIn("the branch carries records (docs/tasks/backlog/fixes/FIX.1.md)", said)
 
     def test_a_branch_inside_this_one_and_a_pending_bake_are_said(self):
         self.git("checkout", "-q", "-b", "fix/doors", "main")

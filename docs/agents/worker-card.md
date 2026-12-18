@@ -12,6 +12,9 @@ covering tests into the first prompt: do not read them again.
 - Godot, tests and imports only through `run.sh` / `tools/godot_slot.sh`, `--headless`. Workers never bake.
 - Work only in your worktree; never stash, reset, `git add -A` or touch another session's files or locks.
   Commit named files as the project identity (`git config user.email`).
+- Records (docs/tasks, docs/adr, docs/plan, docs/decisions) are never on your branch: tools publish them on the records
+  branch at once, a hand edit with `python3 tools/records.py commit -m MSG PATH...`. Name the ticket a commit closes with
+  a `Fixes: ID` trailer (ADR 0400).
 - A blocking bug outside your ticket: write it in your report (file, line, how it fails) and stop; never fix it out of
   scope. The coordinator files it.
 - Write findings to a file as you find them; hand back a short index, not the findings.

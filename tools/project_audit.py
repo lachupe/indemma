@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import code_map  # noqa: E402
+import records  # noqa: E402
 
 
 def git(*args: str) -> bytes:
@@ -76,7 +77,7 @@ def broken_links(root: Path, md_files: list[str]) -> list[dict]:
                 if not path:
                     continue
                 base = root if path.startswith("/") else file.parent
-                if not (base / path.lstrip("/")).exists():
+                if not Path(os.path.normpath(base / path.lstrip("/"))).exists():
                     missing.append({"file": rel, "line": number, "target": target,
                                     "_path": os.path.relpath(base / path.lstrip("/"), root)})
     # a generated view that is not committed (gitignored, made by its tool: AGT.1's backlog READMEs) is not broken
@@ -123,6 +124,7 @@ CITE_EXEMPT = (
     ("tools/project_audit.py", "*"),                                       # this list
     ("tests/test_quick_gate_cache.py", "docs/x.md"),
     ("tests/test_test_cache_inputs.py", "docs/task.md"),
+    ("tests/test_records.py", "docs/adr/0001-x.md"),
 )
 
 
@@ -428,6 +430,7 @@ def ratchet_violations(counts: dict[str, int], allowed: dict[str, int]) -> list[
 def git_ignored(paths: set[str]) -> set[str]:
     if not paths:
         return set()
+    paths = {p for p in paths if not p.startswith(tuple(f"{link}/" for link in records.LINKS))}
     out = subprocess.run(["git", "check-ignore", "--stdin", "-z"], cwd=ROOT, input="\0".join(sorted(paths)).encode(),
                          capture_output=True).stdout
     return {p.decode() for p in out.split(b"\0") if p}
@@ -440,9 +443,23 @@ def load_ratchet() -> dict:
     return {"home": data.get("home", {}), "missing": data.get("missing", {}), "citations": data.get("citations", {})}
 
 
+def records_files() -> list[str]:
+    """The records of this checkout's records copy (tools/records.py, ADR 0400), by the paths the checkout links them at."""
+    copy = ROOT / ".records"
+    if not (copy / ".git").exists():
+        return []
+    listed = subprocess.check_output(["git", "ls-files", "-z", "--", *records.RECORD_PATHS], cwd=copy)
+    views = [view for view in records.VIEWS if (ROOT / view).is_file()]
+    return [p.decode("utf-8", "surrogateescape") for p in listed.split(b"\0") if p] + views
+
+
+def tracked_files() -> list[str]:
+    """main's tracked files and the records copy's, by the paths this checkout names them."""
+    return [p.decode("utf-8", "surrogateescape") for p in git("ls-files", "-z").split(b"\0") if p] + records_files()
+
+
 def inventory() -> dict:
-    tracked = [p.decode("utf-8", "surrogateescape")
-               for p in git("ls-files", "-z").split(b"\0") if p]
+    tracked = tracked_files()
     paths = set(tracked)
     code = {"src": [], "tools": [], "tests": []}
     identical = collections.defaultdict(list)

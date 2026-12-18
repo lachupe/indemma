@@ -29,8 +29,16 @@ tests/*.png.import
 # Only what a review accepts is kept, in data/overlays/found.json.
 .found/
 
-# The category READMEs are views task_index.py rebuild writes (TODO.md links to them); never committed (AGT.1).
-/docs/tasks/backlog/*/README.md
+# The records live on the records branch (tools/records.py, ADR 0400): each checkout holds its copy in .records and links
+# these paths to it.
+/.records
+/.records.lock
+/.records.fetched
+/docs/tasks
+/docs/adr
+/docs/plan
+/docs/decisions
+/TODO.md
 
 # Live in-client requests. Imported task records retain their captured context.
 data/mapedit_requests/

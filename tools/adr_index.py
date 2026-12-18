@@ -5,13 +5,12 @@
     tools/adr_index.py check     check tags and coverage of current and archived records
     tools/adr_index.py reserve "title"   the next ADR number, reserved on origin for everyone (refs/tickets/ADR.NNNN, the tickets'
                                  own atomic counter: a number pushed once is never handed out again); prints NNNN-kebab-title.md
-    tools/adr_index.py dupes     exit 1 when two ADR files share a number across origin/main and this checkout (the gate's check)
-    tools/adr_index.py merge     in a repository mid-merge with INDEX.md unmerged: three-way merge it (tools/land.sh and
-                                 tools/land_package.sh call this; the caller does `git add`)
+    tools/adr_index.py dupes     exit 1 when two ADR files share a number across the records branch and this records copy
 
-Parallel branches each add an entry and tag numbers; git cannot merge those lines. merge takes the text around the lists
-three-way (git merge-file), the entry lines three-way by ADR number (each in its section; a new one goes before the first
-entry with a greater number), and rebuilds the tag lists. Exit 0 merged, 1 something needs a hand (nothing written).
+The ADRs live on the records branch (tools/records.py, ADR 0400). Parallel writers each add an entry and tag numbers; git
+cannot merge those lines. merge_texts() (records.py's merge for INDEX.md) takes the text around the lists three-way (git
+merge-file), the entry lines three-way by ADR number (each in its section; a new one goes before the first entry with a
+greater number), and rebuilds the tag lists; ValueError when something needs a hand.
 """
 import re
 import subprocess
@@ -114,11 +113,6 @@ def merge_texts(base, ours, theirs):
     return render(merged.stdout.split("\n"), result)
 
 
-def stage(n):
-    out = subprocess.run(["git", "show", f":{n}:{INDEX}"], capture_output=True, text=True)
-    return out.stdout if out.returncode == 0 else None
-
-
 ADR_FILE = re.compile(r"^(\d{4})-[\w.-]+\.md$")
 
 
@@ -165,20 +159,16 @@ def successors(line):
     return re.findall(r"\b\d{4}\b", status.partition(" by ")[2])
 
 
-def origin_files(ref="origin/main"):
+def origin_files(ref="origin/ledger"):
     out = subprocess.run(["git", "ls-tree", "-r", "--name-only", f"{ref}:docs/adr"], capture_output=True, text=True)
     return [Path(name).name for name in out.stdout.splitlines()] if out.returncode == 0 else []
 
 
-def branch_files(ref="origin/main"):
-    """The ADR files this checkout adds over `ref`: added since the merge base (committed or not) and untracked. Files main renamed
-    since the branch left it are not the branch's, so they never count as a clash."""
-    base = subprocess.run(["git", "merge-base", "HEAD", ref], capture_output=True, text=True).stdout.strip()
-    added = subprocess.run(["git", "diff", "--name-only", "--diff-filter=A", base, "--", "docs/adr"], capture_output=True,
-                           text=True).stdout.split() if base else []
-    untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--", "docs/adr"], capture_output=True,
-                               text=True).stdout.split()
-    return [Path(p).name for p in added + untracked]
+def branch_files(copy=Path(".records")):
+    """The ADR files the records copy holds that are not published yet (written by hand, untracked)."""
+    untracked = subprocess.run(["git", "-C", str(copy), "ls-files", "--others", "--exclude-standard", "--", "docs/adr"],
+                               capture_output=True, text=True).stdout.split()
+    return [Path(p).name for p in untracked]
 
 
 def duplicates(names):
@@ -233,28 +223,12 @@ def main(argv):
             return 1
         return 0
     if mode == "dupes":
-        subprocess.run(["git", "fetch", "-q", "origin", "main"], capture_output=True)
+        subprocess.run(["git", "fetch", "-q", "origin", "+refs/heads/ledger:refs/remotes/origin/ledger"], capture_output=True)
         dupes = duplicates(origin_files() + branch_files())
         for num, files in sorted(dupes.items()):
             print(f"adr_index: ADR {num:04d} is taken twice: {', '.join(files)}; renumber yours "
                   f"(python3 tools/adr_index.py reserve \"title\")", file=sys.stderr)
         return 1 if dupes else 0
-    if mode == "merge":
-        unmerged = subprocess.run(["git", "diff", "--name-only", "--diff-filter=U"], capture_output=True, text=True).stdout.split()
-        if INDEX not in unmerged:
-            print(f"adr_index: {INDEX} is not unmerged; nothing to do")
-            return 0
-        base, ours, theirs = stage(1) or "", stage(2), stage(3)
-        if ours is None or theirs is None:
-            print(f"adr_index: {INDEX} is deleted on one side; resolve it by hand", file=sys.stderr)
-            return 1
-        try:
-            path.write_text(merge_texts(base, ours, theirs))
-        except ValueError as error:
-            print(f"adr_index: {error}; resolve {INDEX} by hand", file=sys.stderr)
-            return 1
-        print(f"adr_index: {INDEX} merged")
-        return 0
     print(__doc__)
     return 2
 

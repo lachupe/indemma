@@ -172,7 +172,7 @@ class Delivery(unittest.TestCase):
             save("A", "done")
             commit()
             sha = git("rev-parse", "HEAD")
-            git("update-ref", "refs/remotes/origin/main", sha)
+            git("update-ref", "refs/remotes/origin/ledger", sha)
             end = store.now().timestamp() + 5
             result = efficiency.history(root, end - 120, end)
             self.assertEqual(result, dict(main=sha[:10], done=["A", "D", "E"], from_user=["A"],

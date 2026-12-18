@@ -5,7 +5,7 @@ verifier passed), its last hand-over note and the buttons Accept and Not yet (wi
 blocked on a decision, shows its text, the recommended option and an input with the buttons You decide, Submit and
 Do not understand, let's talk. A click is an event of the state store (`answered`, `delegated`, `talk`, `verdict`) that
 the ticket's owner reads with `tools/status.py answers`. Accept and Not yet also write a results file for
-`tools/accept.py apply` (the one path that changes a record, on a branch the coordinator lands); the page never edits a
+`tools/accept.py apply` (the one path that changes a record, published on the records branch at once, ADR 0400); the page never edits a
 record.
 """
 import datetime

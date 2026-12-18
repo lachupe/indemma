@@ -103,18 +103,18 @@ class ProveTest(Scratch):
         git(self.root, "commit", "-qam", "visible fix")
         git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
         with self.assertRaisesRegex(ValueError, "prove_by"):
-            verify_tickets.prove("FIX.1", self.root, runner=lambda *_: True)
+            verify_tickets.prove("FIX.1", self.root, published="HEAD", runner=lambda *_: True)
         self.assertEqual(self.record("FIX.1")["stage"], "shots")
 
     def test_local_changes_cannot_shorten_the_required_checks(self):
         path = self.root / self.record("FIX.4")["path"]
         path.write_text(path.read_text().replace("badges_smoke and ", "").replace("badges_smoke,", ""))
-        with self.assertRaisesRegex(ValueError, "committed ticket"):
-            verify_tickets.prove("FIX.4", self.root, runner=lambda *_: True)
+        with self.assertRaisesRegex(ValueError, "published ticket"):
+            verify_tickets.prove("FIX.4", self.root, published="HEAD", runner=lambda *_: True)
 
     def test_named_tests_green_on_main_prove_it_and_close_it(self):
         ran = []
-        said = verify_tickets.prove("FIX.4", self.root, runner=lambda t, root: ran.append(t) or True, day="2026-12-02")
+        said = verify_tickets.prove("FIX.4", self.root, published="HEAD", runner=lambda t, root: ran.append(t) or True, day="2026-12-02")
         self.assertEqual(ran, ["badges_smoke", "test_x.py"])
         head = git(self.root, "rev-parse", "HEAD")[:12]
         self.assertEqual(self.record("FIX.4")["proven"], f"{head} 2026-12-02 badges_smoke,test_x.py")
@@ -131,29 +131,29 @@ class ProveTest(Scratch):
         self.landed_for_proof("FIX.1")
         self.landed_for_proof("FIX.6")
         git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
-        verify_tickets.prove("FIX.4", self.root, runner=lambda t, root: True)
-        verify_tickets.prove("FIX.1", self.root, runner=lambda t, root: True)
+        verify_tickets.prove("FIX.4", self.root, published="HEAD", runner=lambda t, root: True)
+        verify_tickets.prove("FIX.1", self.root, published="HEAD", runner=lambda t, root: True)
         self.assertEqual((self.record("FIX.4")["status"], self.record("FIX.1")["status"]), ("done", "done"))
         (self.root / "code.py").write_text("x = 1\n")
         git(self.root, "add", "code.py")
         with self.assertRaisesRegex(ValueError, "dirty"):
-            verify_tickets.prove("FIX.6", self.root, runner=lambda t, root: True)
+            verify_tickets.prove("FIX.6", self.root, published="HEAD", runner=lambda t, root: True)
 
     def test_a_red_test_writes_nothing(self):
         with self.assertRaisesRegex(ValueError, "red on origin/main"):
-            verify_tickets.prove("FIX.4", self.root, runner=lambda t, root: t != "test_x.py")
+            verify_tickets.prove("FIX.4", self.root, published="HEAD", runner=lambda t, root: t != "test_x.py")
         self.assertNotIn("proven", self.record("FIX.4"))
 
     def test_a_map_edit_is_never_proven_by_tests(self):
         with self.assertRaisesRegex(ValueError, "map edit"):
-            verify_tickets.prove("MAPEDIT.5", self.root, runner=lambda t, root: True)
+            verify_tickets.prove("MAPEDIT.5", self.root, published="HEAD", runner=lambda t, root: True)
 
     def test_a_record_naming_no_test_and_a_checkout_off_main_are_refused(self):
         with self.assertRaisesRegex(ValueError, "names no test"):
-            verify_tickets.prove("FIX.1", self.root, runner=lambda t, root: True)
+            verify_tickets.prove("FIX.1", self.root, published="HEAD", runner=lambda t, root: True)
         git(self.root, "commit", "-q", "--allow-empty", "-m", "a branch commit")
         with self.assertRaisesRegex(ValueError, "clean checkout at origin/main"):
-            verify_tickets.prove("FIX.4", self.root, runner=lambda t, root: True)
+            verify_tickets.prove("FIX.4", self.root, published="HEAD", runner=lambda t, root: True)
 
 
 class HistoricEvidenceTest(Scratch):

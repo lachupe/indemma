@@ -1,4 +1,4 @@
-"""The board (FEAT.583): what the state store, origin's branches and the task records on origin/main say together.
+"""The board (FEAT.583): what the state store, origin's branches and the task records on the records branch say together.
 
 `collect` reads; everything else is a function of what it read, so each rule of the lost-items report is tested alone.
 """
@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import accept  # noqa: E402
 import finds  # noqa: E402
+import records  # noqa: E402
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
 import status_reconcile
@@ -100,7 +101,7 @@ def record_row(text: str, names: dict[str, str]) -> dict | None:
     return row
 
 
-def records_at(root, ref: str = "origin/main") -> list[dict]:
+def records_at(root, ref: str = records.REF) -> list[dict]:
     global _PARSED
     listed = []
     for line in status_store.git(root, "ls-tree", "-r", ref, RECORDS).stdout.splitlines():
@@ -142,7 +143,7 @@ def goal_of(text: str, ident: str) -> tuple[str, list[str]]:
     return (first if len(first) <= GOAL_CHARS else first[: GOAL_CHARS - 1] + "…"), mentions
 
 
-def created_at(root, ref: str = "origin/main") -> dict[str, int]:
+def created_at(root, ref: str = records.REF) -> dict[str, int]:
     log = status_store.git(root, "log", ref, "--diff-filter=A", "--format=@%ct", "--name-only", "--", RECORDS, timeout=120).stdout
     found: dict[str, int] = {}
     unix = 0
@@ -177,8 +178,8 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
             notes.append(f"the state store is not in step with origin: {said}")
     return status_reconcile.project({"main": status_store.git(root, "rev-parse", "--short", "origin/main").stdout.strip(), "notes": notes,
             "records": records_at(root), "branches": branches_at(root), "local_branches": branches_at(root, local=True),
-            "goals": status_store.git(root, "show", f"origin/main:{GOALS}").stdout, "landings": landings_at(root),
-            "bake_track": status_store.git(root, "show", f"origin/main:{BAKE_TRACK}").stdout,
+            "goals": status_store.git(root, "show", f"{records.REF}:{GOALS}").stdout, "landings": landings_at(root),
+            "bake_track": status_store.git(root, "show", f"{records.REF}:{BAKE_TRACK}").stdout,
             "created": created_at(root),
             "events": status_store.read_events(store) if ready else [],
             "machines": status_store.read_machines(store) if ready else []})

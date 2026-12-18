@@ -88,7 +88,7 @@ def main_file(sha: str) -> Path:
     return storage() / "main" / f"{sha}.json"
 
 
-TEXT_ENTRIES = ("docs", ".claude", "AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTEXT.md", "README.md", "TODO.md")
+TEXT_ENTRIES = ("docs", ".claude", "AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTEXT.md", "README.md")
 ANCESTORS = 200
 
 

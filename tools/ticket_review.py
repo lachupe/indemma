@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 import land_stages
+import records
 import status_store
 import task_index
 import verification_routes as routes
@@ -133,6 +134,15 @@ def main():
     review.add_argument("--model", required=True)
     args = parser.parse_args()
     root = task_index.ROOT
+    if args.action in ("list", "prepare"):
+        records.fresh(root)
+        act(args, root)
+        return
+    with records.write(f"ticket_review.py {args.action} {getattr(args, 'id', '') or getattr(args, 'file', '')}", root):
+        act(args, root, parser)
+
+
+def act(args, root: Path, parser: argparse.ArgumentParser | None = None) -> None:
     rows = {r["id"]: r for r in task_index.load(root)}
     try:
         if args.action == "list":
@@ -152,8 +162,9 @@ def main():
             print(observe(root, rows[args.id], args.method, args.landed, args.evidence, args.failed))
         else:
             print("\n".join(apply(root, rows, json.loads(args.file.read_text()), args.model)))
-        task_index.write_indexes(task_index.load(), root, todo=task_index.on_main())
     except (ValueError, KeyError, OSError) as error:
+        if parser is None:
+            raise
         parser.error(str(error))
 
 

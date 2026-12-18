@@ -18,5 +18,5 @@ The list: docs/plan/goals.md. Only the user adds, drops or reorders a goal; you 
    number did not move since the last update.
 3. Next: the one action that moves the goal, and who owns it.
 4. A goal whose "Done looks like" holds: propose to the user to close it, with the evidence; never close it yourself.
-5. Answer the user in game terms (skill indemma-report's format when they ask for a report). Commit the updated file on a docs
-   branch and hand it over (text only, `land.sh --no-tests`).
+5. Answer the user in game terms (skill indemma-report's format when they ask for a report). Publish the updated file at once:
+   `python3 tools/records.py commit -m "goals: ..." docs/plan/goals.md` (the records branch, ADR 0400).

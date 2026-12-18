@@ -42,7 +42,8 @@ only for the specific local evidence needed.
   for a branch you want to be able to drop by itself.
 - A package of one or two baked branches is fine when nothing else is gated; never hold a green batch to collect more,
   never start a second bake for a branch that could have ridden the first.
-- Text only (docs, ticket records; ADR 0057): `tools/land.sh --no-tests` now, outside a package. Client-only and other
+- Records (tickets, ADRs, plans, decisions) never land: they are written on the records branch at once (ADR 0400).
+  Text only (other docs; ADR 0057): `tools/land.sh --no-tests` now, outside a package. Client-only and other
   tool branches ride with the batch. While a package is live nothing else takes the landing queue except text: never
   queue a gated single landing then (the 12-04 starvation; Fable review exits3 R2). land.sh refuses any other landing
   with tests while a package is live (exit 2; `--after-package=MIN` waits outside the queue, through packages that follow each other, for its own MIN).

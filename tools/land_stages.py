@@ -3,8 +3,10 @@
 
     python3 tools/land_stages.py --base=REV [--head=HEAD] [--stage=shots] [--dry-run]
 
-land.sh runs it under the lock, after the gate passed and beside the CHANGELOG entry, with --base the main it merged
-(so base..head are the landed commits). FIX.791: the ONE source of "landed" is a `Fixes:` trailer in a landed commit,
+land.sh runs it right after its push to main, with --base the main it merged (so base..head are the landed commits); the
+changes are one commit on the records branch (tools/records.py, ADR 0400), never on main. `unknown --base=REV` lists the
+ids a trailer names that no record holds: land.sh refuses such a landing before its merge; `records --base=REV` prints
+the paths of the records the trailers name (land.sh reads their MMapper lines). FIX.791: the ONE source of "landed" is a `Fixes:` trailer in a landed commit,
 
     Fixes: MAPEDIT.1119, MAPEDIT.795
 
@@ -30,6 +32,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import records
 import task_index
 import verification_routes as routes
 import trailers  # noqa: E402
@@ -329,10 +332,48 @@ def queue_landing(ids: list[str], sha: str, day: str, folder: Path | None = None
     return path
 
 
+def unknown(root: Path, base: str, head: str = "HEAD") -> list[str]:
+    """The ids a `Fixes:` trailer of base..head names that no record holds: such a landing is refused."""
+    known = {r["id"] for r in task_index.load(root)}
+    return sorted(i for i in fixes(root, base, head) if i not in known)
+
+
+def main_unknown(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="land_stages.py unknown")
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--head", default="HEAD")
+    parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    records.sync(Path(args.root))
+    missing = unknown(Path(args.root), args.base, args.head)
+    for ident in missing:
+        print(ident)
+    return 1 if missing else 0
+
+
+def main_records(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="land_stages.py records")
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--head", default="HEAD")
+    parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    root = Path(args.root)
+    records.sync(root)
+    named = fixes(root, args.base, args.head)
+    for row in task_index.load(root):
+        if row["id"] in named:
+            print(row["path"])
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["feed"]:
         return main_feed(argv[1:])
+    if argv[:1] == ["unknown"]:
+        return main_unknown(argv[1:])
+    if argv[:1] == ["records"]:
+        return main_records(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--base", required=True, help="the main that was merged (base..head are the landed commits)")
     parser.add_argument("--head", default="HEAD")
@@ -341,16 +382,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     root = Path(args.root)
-    moved = move(root, args.base, args.head, args.stage, args.dry_run)
-    for row in moved:
-        print(row["id"], row["path"])
-    if not args.dry_run and args.head == "HEAD" and args.stage == "shots":
-        import status_reconcile
-        try:
-            for row in status_reconcile.clear_released(root, task_index.load(root)):
-                print(row["id"], row["path"], "released")
-        except (OSError, ValueError, KeyError) as error:
-            print(f"Assignment sync deferred: {error}", file=sys.stderr)
+    if args.dry_run:
+        records.sync(root)
+        for row in move(root, args.base, args.head, args.stage, True):
+            print(row["id"], row["path"])
+        return 0
+    landed = task_index.git_out(root, "rev-parse", "--short", args.head).stdout.strip()
+    with records.write(f"Pipeline: the tickets landed by {landed} (Fixes: trailers of {args.base[:12]}..{landed})", root):
+        for row in move(root, args.base, args.head, args.stage, False):
+            print(row["id"], row["path"])
+        if args.head == "HEAD" and args.stage == "shots":
+            import status_reconcile
+            try:
+                for row in status_reconcile.clear_released(root, task_index.load(root)):
+                    print(row["id"], row["path"], "released")
+            except (OSError, ValueError, KeyError) as error:
+                print(f"Assignment sync deferred: {error}", file=sys.stderr)
     return 0
 
 
@@ -364,10 +411,16 @@ def main_feed(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     doc = json.loads(args.judged.read_text())
     root = Path(args.root)
-    result = feed(root, doc.get("tied", {}), doc["head"], dry=args.dry_run)
-    for key in ("staged", "already", "unchanged", "gone"):
-        print(f"{key}: {len(result[key])}" + (f" {' '.join(result[key])}" if result[key] else ""))
-    if not args.dry_run:
+    if args.dry_run:
+        records.sync(root)
+        result = feed(root, doc.get("tied", {}), doc["head"], dry=True)
+        for key in ("staged", "already", "unchanged", "gone"):
+            print(f"{key}: {len(result[key])}" + (f" {' '.join(result[key])}" if result[key] else ""))
+        return 0
+    with records.write(f"Pipeline: tied tickets whose rooms changed in the landing of {doc['head'][:12]} (feed)", root):
+        result = feed(root, doc.get("tied", {}), doc["head"], dry=False)
+        for key in ("staged", "already", "unchanged", "gone"):
+            print(f"{key}: {len(result[key])}" + (f" {' '.join(result[key])}" if result[key] else ""))
         import room_changes  # noqa: PLC0415
         for line in room_changes.apply_standing_trials(root, {**doc.get("fixes", {}), **doc.get("tied", {})}):
             print(line)

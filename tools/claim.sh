@@ -33,9 +33,9 @@ case "$mode" in
   claim)
     [[ -n "$session" && ${#paths[@]} -gt 0 ]] || { echo "claim.sh: --session=... and at least one path" >&2; exit 2; }
     # Files every session appends to are never claimed whole (a claim on them made every other landing warn, 2026-10-01).
-    # CHANGELOG.md is written by land.sh (AGT.2), TODO.md is generated.
+    # CHANGELOG.md is written by land.sh (AGT.2).
     for path in "${paths[@]}"; do
-      case "$path" in CHANGELOG.md|TODO.md|docs/tasks/pipeline.md)
+      case "$path" in CHANGELOG.md)
         echo "claim.sh: $path is shared by every session and is not claimed; propose it in the hand-over or a Changelog: trailer" >&2; exit 2 ;; esac
     done
     [[ -f "$file" ]] || printf '# branch: %s\n# session: %s\n# since: %s\n' "$branch" "$session" "$(date '+%Y-%m-%d %H:%M')" > "$file"

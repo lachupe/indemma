@@ -178,9 +178,13 @@ def write_new_record(clone, ident, title, status="open", body="", **fields):
 
 
 class Scratch:
-    """A bare origin and a seed clone carrying the tool, the templates, .gitattributes and one record."""
+    """A bare origin whose main carries the tools and whose records branch (tools/records.py) carries the templates and
+    one record; the seed clone holds a records copy."""
 
-    def __init__(self, tmp, attributes=True):
+    TOOLS = ("task_index.py", "status_store.py", "verification_routes.py", "accept.py", "records.py", "adr_index.py",
+             "move_paths.py")
+
+    def __init__(self, tmp):
         self.tmp = Path(tmp)
         self.origin = self.tmp / "origin.git"
         git(self.tmp, "init", "-q", "--bare", "-b", "main", str(self.origin))
@@ -188,7 +192,7 @@ class Scratch:
         git(self.tmp, "clone", "-q", str(self.origin), str(seed))
         git(seed, "checkout", "-q", "-b", "main")
         (seed / "tools").mkdir()
-        for name in ("task_index.py", "status_store.py", "verification_routes.py", "accept.py"):
+        for name in self.TOOLS:
             shutil.copy(ROOT / "tools" / name, seed / "tools" / name)
         copy_status_tools(seed / "tools")
         (seed / "docs/tasks").mkdir(parents=True)
@@ -197,25 +201,41 @@ class Scratch:
         for sub in ("fixes", "features", "mapedits"):
             (seed / "docs/tasks/backlog" / sub).mkdir(parents=True)
         shutil.copy(ROOT / ".gitignore", seed / ".gitignore")
-        if attributes:
-            shutil.copy(ROOT / ".gitattributes", seed / ".gitattributes")
         write_record(seed, "FIX.1", "First")
-        self.tool(seed, "rebuild")
-        git(seed, "add", ".")
-        git(seed, "commit", "-qm", "seed")
+        git(seed, "add", "-f", ".")
+        git(seed, "commit", "-qm", "seed with records")
         git(seed, "push", "-q", "origin", "main")
+        self.records("seed", "--from=HEAD", root=seed)
+        git(seed, "rm", "-rq", "--cached", "docs")
+        shutil.rmtree(seed / "docs")
+        git(seed, "commit", "-qm", "records leave main")
+        git(seed, "push", "-q", "origin", "main")
+        self.records("ensure", root=seed)
         self.seed = seed
+
+    @staticmethod
+    def records(*args, root):
+        return subprocess.run([sys.executable, str(Path(root, "tools/records.py")), f"--root={root}", *args], cwd=root,
+                              capture_output=True, text=True, check=True, env={**os.environ, **AUTHOR})
+
+    def publish(self, *paths, root=None):
+        """Hand-written records of `root` (the seed) published on the records branch."""
+        self.records("commit", "-m", "records by hand", *paths, root=root or self.seed)
 
     def clone(self, name, branch):
         path = self.tmp / name
         git(self.tmp, "clone", "-q", str(self.origin), str(path))
         git(path, "checkout", "-q", "-b", branch)
+        self.records("ensure", root=path)
         return path
 
     @staticmethod
     def tool(clone, *args, check=True):
         return subprocess.run([sys.executable, str(Path(clone, "tools/task_index.py")), *args], cwd=clone,
-                              capture_output=True, text=True, check=check)
+                              capture_output=True, text=True, check=check, env={**os.environ, **AUTHOR})
+
+
+AUTHOR = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
 
 
 class ReservationTest(unittest.TestCase):
@@ -227,31 +247,21 @@ class ReservationTest(unittest.TestCase):
     def new(self, clone, title):
         return Path(self.scratch.tool(clone, "new", "--kind=fix", f"--title={title}").stdout.strip())
 
-    def test_two_clones_get_different_ids_and_merge_without_conflict(self):
+    def test_two_clones_get_different_ids_and_both_land_on_the_records_branch(self):
         a, b = self.scratch.clone("a", "feat/a"), self.scratch.clone("b", "feat/b")
         pa, pb = self.new(a, "Alpha fix"), self.new(b, "Beta fix")
         self.assertNotEqual(pa.name, pb.name)
         self.assertEqual({pa.name, pb.name}, {"FIX.2.md", "FIX.3.md"})
-        for clone, title in ((a, "alpha"), (b, "beta")):
-            self.assertEqual(git(clone, "status", "--short", "--", "TODO.md").stdout, "")  # a branch leaves TODO.md alone
-            git(clone, "add", "docs/tasks/backlog")
-            git(clone, "commit", "-qm", title)
-        git(a, "fetch", "-q", "origin")
-        git(a, "fetch", "-q", str(b), "feat/b")
-        merged = git(a, "merge", "--no-edit", "FETCH_HEAD", check=False)
-        self.assertEqual(merged.returncode, 0, merged.stdout + merged.stderr)
-        self.scratch.tool(a, "rebuild")
-        todo = (a / "TODO.md").read_text()
-        self.assertIn("Accounting: 3 records", todo)
+        for clone in (a, b):
+            self.assertEqual(git(clone, "status", "--short").stdout, "")
+        self.scratch.records("sync", root=a)
         listed = self.scratch.tool(a, "list", "--kind=fix").stdout
         for ident in ("FIX.1", "FIX.2", "FIX.3"):
             self.assertIn(ident + "\t", listed)
+        self.assertIn("Accounting: 3 records", (a / "TODO.md").read_text())
         self.assertEqual(self.scratch.tool(a, "check").returncode, 0)
-        # the committed tree has no derivative but TODO.md
-        git(a, "add", "-A")
-        tracked = git(a, "ls-files", "docs/tasks/backlog").stdout.split()
-        self.assertEqual([t for t in tracked if not t.endswith(".md")], [])
-        self.assertFalse([t for t in tracked if t.endswith("README.md")])
+        tracked = git(a, "ls-tree", "-r", "--name-only", "origin/ledger", "docs/tasks/backlog").stdout.split()
+        self.assertEqual([t for t in tracked if not t.endswith(".md") or t.endswith("README.md")], [])
 
     def test_existing_reservation_moves_the_number_on(self):
         git(self.scratch.seed, "push", "-q", "origin", "HEAD:refs/tickets/FIX.6")
@@ -277,29 +287,12 @@ class ReservationTest(unittest.TestCase):
         finally:
             task_index.reserved_numbers = real
 
-    def test_offline_refuses_unless_provisional_and_assign_numbers_it(self):
+    def test_offline_refuses_and_writes_nothing(self):
         clone = self.scratch.clone("e", "feat/e")
         git(clone, "remote", "set-url", "origin", str(self.tmp.name) + "/nowhere.git")
         refused = self.scratch.tool(clone, "new", "--kind=fix", "--title=Offline thing", check=False)
         self.assertNotEqual(refused.returncode, 0)
-        self.assertIn("--provisional", refused.stderr)
-        self.assertEqual(sorted(p.name for p in (clone / "docs/tasks/backlog/fixes").glob("*.md")), ["FIX.1.md"])
-        made = Path(self.scratch.tool(clone, "new", "--kind=fix", "--title=Offline thing", "--provisional").stdout.strip())
-        self.assertEqual(made.name, "FIX.p-offline-thing.md")
-        (clone / "notes.md").write_text("see FIX.p-offline-thing and FIX.p-offline-thing-other\n")
-        git(clone, "add", "-A")
-        git(clone, "commit", "-qm", "offline")
-        landing = self.scratch.tool(clone, "check", "--landing", check=False)
-        self.assertNotEqual(landing.returncode, 0)
-        self.assertIn("FIX.p-offline-thing", landing.stderr)
-        git(clone, "remote", "set-url", "origin", str(self.scratch.origin))
-        out = self.scratch.tool(clone, "assign", "FIX.p-offline-thing").stdout
-        self.assertIn("FIX.p-offline-thing -> FIX.2", out)
-        self.assertTrue((clone / "docs/tasks/backlog/fixes/FIX.2.md").exists())
-        self.assertIn('id: "FIX.2"', (clone / "docs/tasks/backlog/fixes/FIX.2.md").read_text())
-        self.assertIn("see FIX.2 and FIX.p-offline-thing-other", (clone / "notes.md").read_text())
-        self.scratch.tool(clone, "rebuild")
-        self.assertEqual(self.scratch.tool(clone, "check", "--landing", "--strict", check=False).returncode, 0)
+        self.assertEqual(sorted(p.name for p in (clone / "docs/tasks/backlog/fixes").glob("FIX.*.md")), ["FIX.1.md"])
 
 
 class CheckRulesTest(unittest.TestCase):
@@ -334,10 +327,8 @@ class CheckRulesTest(unittest.TestCase):
         write_record(self.clone, "FIX.2", "Missing route")
         self.assertIn("new tickets require verification", self.check().stderr)
         path = write_new_record(self.scratch.seed, "FIX.3", "Registered")
-        git(self.scratch.seed, "add", ".")
-        git(self.scratch.seed, "commit", "-qm", "register")
-        git(self.scratch.seed, "push", "-q", "origin", "main")
-        git(self.clone, "pull", "-q", "origin", "main")
+        self.scratch.publish(path.relative_to(self.scratch.seed).as_posix())
+        self.scratch.records("sync", root=self.clone)
         target = self.clone / path.relative_to(self.scratch.seed)
         target.write_text("\n".join(line for line in target.read_text().splitlines() if not line.startswith("verification:")))
         self.assertIn("FIX.3.md: new tickets require verification", self.check().stderr)
@@ -362,24 +353,16 @@ class CheckRulesTest(unittest.TestCase):
         self.assertIn("owner", out.stderr)
 
     def test_old_records_are_grandfathered_unless_strict(self):
-        old = write_record(self.scratch.seed, "FIX.2", "Old", body="\nStatus: done\n")
-        self.scratch.tool(self.scratch.seed, "rebuild")
-        git(self.scratch.seed, "add", ".")
-        git(self.scratch.seed, "commit", "-qm", "old record")
-        git(self.scratch.seed, "push", "-q", "origin", "main")
-        git(self.clone, "pull", "-q", "origin", "main")
+        write_record(self.scratch.seed, "FIX.2", "Old", body="\nStatus: done\n")
+        self.scratch.publish("docs/tasks/backlog/fixes/FIX.2.md")
+        self.scratch.records("sync", root=self.clone)
         self.assertEqual(self.check().returncode, 0)
         self.assertNotEqual(self.check("--strict").returncode, 0)
 
     def test_a_record_only_rewritten_by_a_folder_move_stays_grandfathered(self):
-        seed = self.scratch.seed
-        shutil.copy(ROOT / "tools/move_paths.py", seed / "tools/move_paths.py")
-        write_record(seed, "FIX.2", "Old", status="done", owner="session x", body="\nsee src/map/a.gd\n")
-        self.scratch.tool(seed, "rebuild")
-        git(seed, "add", ".")
-        git(seed, "commit", "-qm", "old record")
-        git(seed, "push", "-q", "origin", "main")
-        git(self.clone, "pull", "-q", "origin", "main")
+        write_record(self.scratch.seed, "FIX.2", "Old", status="done", owner="session x", body="\nsee src/map/a.gd\n")
+        self.scratch.publish("docs/tasks/backlog/fixes/FIX.2.md")
+        self.scratch.records("sync", root=self.clone)
         (self.clone / "tools/moved_paths.json").write_text('{"src/map/a.gd": "src/shared/map/a.gd"}\n')
         record = self.clone / "docs/tasks/backlog/fixes/FIX.2.md"
         record.write_text(record.read_text().replace("src/map/a.gd", "src/shared/map/a.gd"))
@@ -410,20 +393,17 @@ class PipelineStageTest(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
-        (self.root / "tools").mkdir()
-        for name in ("task_index.py", "status_store.py", "verification_routes.py"):
-            shutil.copy(ROOT / "tools" / name, self.root / "tools" / name)
-        copy_status_tools(self.root / "tools")
+        self.scratch = Scratch(self.tmp.name)
         for n, status in enumerate(("open", "open", "open", "done"), 1):
-            write_record(self.root, f"FIX.{n}", f"Title {n}", status=status)
+            write_record(self.scratch.seed, f"FIX.{n}", f"Title {n}", status=status)
+        self.scratch.publish(*(f"docs/tasks/backlog/fixes/FIX.{n}.md" for n in range(1, 5)))
+        self.root = self.scratch.clone("work", "feat/work")
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def tool(self, *args, check=True):
-        ran = subprocess.run([sys.executable, str(self.root / "tools/task_index.py"), *args], cwd=self.root,
-                             capture_output=True, text=True)
+        ran = self.scratch.tool(self.root, *args, check=False)
         if check:
             self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
         return ran
@@ -435,7 +415,8 @@ class PipelineStageTest(unittest.TestCase):
         self.assertEqual(list(task_index.STAGES), ["fixing", "gate", "package", "baking", "shots", "live", "user"])
         self.assertNotIn("blocked", task_index.STAGES)
 
-    def land(self, ident, value="abc1234 2026-12-02"):
+    def land(self, ident, value=None):
+        value = value or git(self.root, "rev-parse", "--short=12", "HEAD").stdout.strip() + " 2026-12-02"
         task_index.set_landed(self.root, next(r for r in task_index.load(self.root) if r["id"] == ident), value)
 
     def test_set_several_ids_then_clear(self):
@@ -485,18 +466,12 @@ class PipelineStageTest(unittest.TestCase):
         self.land("FIX.2")
         self.assertEqual(self.tool("check", "--strict", check=False).stderr.count("FIX.2"), 0)
 
-    def test_check_binds_the_evidence_rule_to_records_the_branch_moved(self):
-        # A sweep-staged record (shots, no landed) on main: appending an outcome passes, moving one to shots does not.
-        path = self.root / "docs/tasks/backlog/fixes/FIX.2.md"
+    def test_check_binds_the_evidence_rule_to_records_edited_here(self):
+        path = self.scratch.seed / "docs/tasks/backlog/fixes/FIX.2.md"
         path.write_text(path.read_text().replace('owner: "unassigned"\n', 'owner: "unassigned"\nstage: "shots"\n'))
-        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
-        for key, value in (("user.email", "t@example.invalid"), ("user.name", "t")):
-            subprocess.run(["git", "-C", str(self.root), "config", key, value], check=True)
-        self.tool("rebuild")
-        subprocess.run(["git", "-C", str(self.root), "add", "-A"], check=True)
-        subprocess.run(["git", "-C", str(self.root), "commit", "-qm", "main"], check=True)
-        subprocess.run(["git", "-C", str(self.root), "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
-        with path.open("a") as file:
+        self.scratch.publish("docs/tasks/backlog/fixes/FIX.2.md")
+        self.scratch.records("sync", root=self.root)
+        with (self.root / "docs/tasks/backlog/fixes/FIX.2.md").open("a") as file:
             file.write("\n## Outcome\n\nA worker's note.\n")
         ran = self.tool("check", check=False)
         self.assertEqual(ran.returncode, 0, ran.stderr)
@@ -509,13 +484,8 @@ class PipelineStageTest(unittest.TestCase):
         self.assertNotIn("FIX.2", ran.stderr)
 
     def test_landed_must_name_an_ancestor_inside_a_checkout(self):
-        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
-        for key, value in (("user.email", "t@example.invalid"), ("user.name", "t")):
-            subprocess.run(["git", "-C", str(self.root), "config", key, value], check=True)
-        subprocess.run(["git", "-C", str(self.root), "add", "-A"], check=True)
-        subprocess.run(["git", "-C", str(self.root), "commit", "-qm", "records"], check=True)
-        head = subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout
-        self.land("FIX.1", "0123456789ab 2026-12-02")    # no such commit
+        head = git(self.root, "rev-parse", "HEAD").stdout
+        self.land("FIX.1", "0123456789ab 2026-12-02")
         self.assertIn("names no ancestor of HEAD", self.tool("stage", "FIX.1", "shots", check=False).stderr)
         self.land("FIX.1", f"{head[:12]} 2026-12-02")
         self.tool("stage", "FIX.1", "shots")
@@ -562,47 +532,14 @@ class PipelineStageTest(unittest.TestCase):
         self.assertIn("fix/c@1234567", view)
         self.assertIn("look at the gate", view)
 
-    def test_rebuild_writes_the_view_and_check_notices_when_it_is_stale(self):
-        self.tool("stage", "FIX.1", "baking", "--rebuild")
+    def test_a_write_publishes_the_stage_and_rebuilds_the_views(self):
+        self.tool("stage", "FIX.1", "fixing")
         text = (self.root / "docs/tasks/pipeline.md").read_text()
         self.assertEqual(text, task_index.pipeline_view(task_index.load(self.root)))
         self.assertIn("pipeline.md", (self.root / "TODO.md").read_text())
-        self.assertEqual(self.tool("check", "--strict").returncode, 0)
-        self.tool("stage", "FIX.1", "none")
-        self.assertNotEqual(self.tool("check", "--strict", check=False).returncode, 0)
-
-
-class LandingMergeTest(unittest.TestCase):
-    """land.sh's finish_conflicted_merge + rebuild_todo, cut out of the script, on a merge that conflicts only in TODO.md."""
-
-    def test_todo_conflict_finishes_with_a_rebuilt_todo(self):
-        text = (ROOT / "tools/land.sh").read_text()
-        start = text.index("finish_conflicted_merge() {")
-        end = text.index("# The tests the merge's changes against main need")
-        functions = text[start:end]
-        with tempfile.TemporaryDirectory() as tmp:
-            scratch = Scratch(tmp, attributes=False)  # no union driver: TODO.md conflicts as it did before AGT.1
-            a, b = scratch.clone("a", "feat/a"), scratch.clone("b", "main2")
-            write_new_record(a, "FIX.2", "Alpha")
-            write_new_record(b, "FIX.3", "Beta")
-            for clone in (a, b):
-                scratch.tool(clone, "rebuild")
-                git(clone, "add", "-A")
-                git(clone, "commit", "-qm", "record")
-            git(b, "push", "-q", "origin", "HEAD:main")
-            git(a, "fetch", "-q", "origin")
-            script = Path(tmp, "land_part.sh")
-            script.write_text("note() { echo \"$*\"; }\n" + functions +
-                              "git merge --no-edit -q origin/main || finish_conflicted_merge || exit 3\nrebuild_todo\n")
-            ran = subprocess.run(["bash", str(script)], cwd=a, capture_output=True, text=True,
-                                 env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
-                                      "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"})
-            self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
-            self.assertEqual(git(a, "diff", "--name-only", "--diff-filter=U").stdout, "")
-            todo = (a / "TODO.md").read_text()
-            self.assertIn("Accounting: 3 records", todo)
-            self.assertNotIn("<<<<<<<", todo)
-            self.assertEqual(scratch.tool(a, "check", "--strict").returncode, 0)
+        published = git(self.root, "show", "origin/ledger:docs/tasks/backlog/fixes/FIX.1.md").stdout
+        self.assertIn('stage: "fixing"', published)
+        self.assertEqual(git(self.root, "status", "--short").stdout, "")
 
 
 if __name__ == "__main__":

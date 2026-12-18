@@ -86,40 +86,19 @@ class BuildTest(unittest.TestCase):
             adr_index.merge_texts(INDEX, ours, theirs)
 
 
-class GitMergeTest(unittest.TestCase):
-    """Two real branches add 0158 and 0159 with a shared tag; git conflicts; `adr_index.py merge` finishes it."""
+class RecordsMergeTest(unittest.TestCase):
+    """Two writers add 0158 and 0159 with a shared tag; the records branch's merge (tools/records.py) keeps both."""
 
-    def git(self, *args):
-        return subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *args], cwd=self.repo, capture_output=True, text=True)
-
-    def test_two_branches_adding_an_adr_merge_cleanly(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.repo = Path(tmp.name)
-        path = self.repo / adr_index.INDEX
-        path.parent.mkdir(parents=True)
-        self.git("init", "-q", "-b", "main")
-        path.write_text(INDEX)
-        self.git("add", "-A")
-        self.git("commit", "-qm", "base")
-        for branch, num, tags in (("a", "0158", "tests, caves"), ("b", "0159", "tests, doors")):
-            self.git("checkout", "-q", "-b", branch, "main")
-            path.write_text(add_entry(INDEX, "- [0003", num, tags))
-            self.git("commit", "-qam", branch)
-        self.git("checkout", "-q", "a")
-        self.assertNotEqual(self.git("merge", "-q", "--no-edit", "b").returncode, 0)
-        self.assertIn(adr_index.INDEX, self.git("diff", "--name-only", "--diff-filter=U").stdout)
-        done = subprocess.run([sys.executable, str(ROOT / "tools/adr_index.py"), "merge"], cwd=self.repo, capture_output=True, text=True)
-        self.assertEqual(done.returncode, 0, done.stderr)
-        text = path.read_text()
+    def test_two_writers_adding_an_adr_merge_cleanly(self):
+        import records  # noqa: PLC0415
+        ours = add_entry(INDEX, "- [0003", "0158", "tests, caves")
+        theirs = add_entry(INDEX, "- [0003", "0159", "tests, doors")
+        text = records.merge3(adr_index.INDEX, INDEX.encode(), ours.encode(), theirs.encode()).decode()
         self.assertNotIn("<<<<<<<", text)
-        self.assertNotIn(">>>>>>>", text)
         self.assertIn("0158", text)
         self.assertIn("0159", text)
         self.assertIn("- **tests**: 0001, 0003, 0158, 0159", text.split("\n"))
         self.assertEqual(adr_index.rebuild(text), text)
-        self.assertEqual(self.git("add", adr_index.INDEX).returncode, 0)
-        self.assertEqual(self.git("commit", "-q", "--no-edit").returncode, 0)
 
 
 if __name__ == "__main__":
@@ -128,13 +107,13 @@ if __name__ == "__main__":
 
 class AdrNumbersTest(unittest.TestCase):
     """One shared ADR counter (the user, 2026-11-29: 0169 and 0171 were each taken twice): `reserve` hands out numbers through
-    origin, and the gate fails when two ADR files share a number across origin/main and the branch."""
+    origin, and the check fails when two ADR files share a number across the records branch and this copy."""
 
     def test_duplicates(self):
         self.assertEqual(adr_index.duplicates(["0169-a.md", "0169-a.md", "0170-b.md", "INDEX.md"]), {})
         self.assertEqual(adr_index.duplicates(["0169-a.md", "0169-b.md"]), {169: ["0169-a.md", "0169-b.md"]})
 
-    def test_no_adr_number_is_taken_twice_against_origin_main(self):
+    def test_no_adr_number_is_taken_twice_against_the_records_branch(self):
         done = subprocess.run([sys.executable, "tools/adr_index.py", "dupes"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
 

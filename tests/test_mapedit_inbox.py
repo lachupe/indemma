@@ -56,10 +56,7 @@ class Intake(unittest.TestCase):
         before = ticket
         self.assertEqual(inbox.import_requests(self.root, [value], write=True), [])
         self.assertEqual((self.root / row["path"]).read_text(), before)
-        rows = task_index.load(self.root)
-        for path, expected in {**task_index.indexes(rows), **task_index.local_indexes(rows)}.items():
-            self.assertEqual((self.root / path).read_text(), expected)
-        self.assertFalse((self.root / "docs/tasks/backlog/index.json").exists())
+        self.assertFalse((self.root / "TODO.md").exists())
 
     def test_number_follows_existing_records_and_duplicates_only_import_once(self):
         path = self.root / "docs/tasks/backlog/mapedits/MAPEDIT.28.md"
@@ -135,19 +132,6 @@ class Intake(unittest.TestCase):
         del bad["context"]["overlay_path"]
         with self.assertRaises(ValueError):
             inbox.validate(bad)
-
-    def test_index_failure_can_retry_without_duplicate_or_request_loss(self):
-        real_write = inbox.atomic_write
-        def fail_index(path, text, **kwargs):
-            if path.name == "TODO.md":
-                raise OSError("interrupted index")
-            real_write(path, text, **kwargs)
-        with mock.patch.object(inbox, "atomic_write", side_effect=fail_index):
-            with self.assertRaisesRegex(OSError, "interrupted index"):
-                inbox.import_requests(self.root, [request()], write=True)
-        self.assertEqual(len(task_index.load(self.root)), 1)
-        self.assertEqual(inbox.import_requests(self.root, [request()], write=True), [])
-        self.assertTrue((self.root / "TODO.md").exists())
 
     def test_atomic_exclusive_write_never_replaces_ticket(self):
         path = self.root / "ticket.md"

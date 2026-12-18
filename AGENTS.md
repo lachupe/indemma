@@ -123,6 +123,11 @@ rules only. Procedures are skills, commands are the manual, and task state lives
   [the checklist](docs/COORDINATOR.md) after every compaction).
 - No ticket reaches the user unchecked. Judge room changes on the WHOLE room. New tools-only changes need proof and independent review under ADRs 0222 and 0371 (skill
   indemma-verify-tickets). Every ticket in flight has a pipeline stage ([pipeline](docs/tasks/pipeline.md)).
+- Records (tickets in docs/tasks, ADRs in docs/adr, docs/plan, docs/decisions, TODO.md) live on the branch `ledger`, apart
+  from main ([ADR 0400](docs/adr/0400-ticket-records-live-on-their-own-branch-apart-from-main.md)); the checkout's paths
+  link to its copy in `.records`. Tools publish a record change at once; publish a hand edit with
+  `python3 tools/records.py commit -m MSG PATH...`. Never put a record on a branch for main: a commit names the ticket it
+  closes with a `Fixes: ID` trailer, and the landing writes that ticket's stage on the records branch.
 - Check the project Git identity with `git config user.email` before committing. The CHANGELOG entry comes from a `Changelog:` trailer via `land.sh`; never edit
   `CHANGELOG.md` on a branch.
 - `data/overlays/found.json` has one designated writer; never write `data/world_overlay.json` from a worktree.

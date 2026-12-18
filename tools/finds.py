@@ -69,6 +69,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import mapedit_inbox  # noqa: E402
+import records as ledger  # noqa: E402
 import request_picture_reader  # noqa: E402
 import service_addresses  # noqa: E402
 import task_index  # noqa: E402
@@ -446,8 +447,11 @@ def accept(worker: Worker, records: list[dict], out: Path, write: bool, root: Pa
     if write and any(has_picture(record) for record in records):
         keep_pictures = keeps_pictures() if keep_pictures is None else keep_pictures
         sections = read_pictures(worker, records, shots or shots_dir(), keep_pictures, reader or request_picture_reader.read)
-    imported = mapedit_inbox.import_requests(root, [as_mrequest(record) for record in records], write=write, pictures=sections)
-    if write:
+    requests = [as_mrequest(record) for record in records]
+    if not write:
+        return mapedit_inbox.import_requests(root, requests, write=False, pictures=sections)
+    with ledger.write(f"finds.py accept: {len(records)} map-edit request(s) filed", root):
+        imported = mapedit_inbox.import_requests(root, requests, write=True, pictures=sections)
         tickets = filed(root)
         done = [record for record in records if record["id"] in tickets]
         rows = {row["id"]: row for row in task_index.load(root)}
@@ -455,8 +459,8 @@ def accept(worker: Worker, records: list[dict], out: Path, write: bool, root: Pa
             shot = shot_path(shots or shots_dir(), record["id"])
             if has_picture(record) and shot.is_file():
                 keep_picture(root, rows[tickets[record["id"]]], shot, kept or pictures_dir())
-        log(out, done, "filed", **{record["id"]: {"ticket": tickets[record["id"]]} for record in done})
-        worker.done([record["id"] for record in done])
+    log(out, done, "filed", **{record["id"]: {"ticket": tickets[record["id"]]} for record in done})
+    worker.done([record["id"] for record in done])
     return imported
 
 

@@ -54,7 +54,7 @@ for a specific non-picture check, review or dated decision. Only a genuine live-
 | visual | Capture the requested room. Judge the original view and the whole room. Ask for a retake if unclear. |
 | judgement | Identify the subjective question. Only the user decides it. |
 
-Record each scenario, measurement or live outcome in order on a records branch. Use the exact short revision
+Record each scenario, measurement or live outcome in order; ticket_review.py publishes it on the records branch at once (ADR 0400). Use the exact short revision
 from `landed`. Add `--failed` to return a failed check to the open backlog. The tools never execute text supplied by a ticket.
 
 ```sh

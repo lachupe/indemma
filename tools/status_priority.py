@@ -34,7 +34,7 @@ def words(ticket: str, wanted: str, was: str) -> str:
     if wanted == was:
         return f"The user withdraws the priority request on {ticket}: it stays {was}."
     return (f"The user sets {ticket} to {wanted} (the record says {was}): pick it up in that order. "
-            f"`tools/status.py priorities --apply` writes it into the record on a branch; hand that over as records only.")
+            f"`tools/status.py priorities --apply` writes it into the record on the records branch.")
 
 
 def request(data, records: list[dict], events: list[dict], write) -> tuple[int, str]:

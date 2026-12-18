@@ -19,6 +19,8 @@ Fails (exit 1, every failed check named) unless:
      branch's own expected red, named in the line, never "beyond main's" (FIX.728);
   6. every script this branch adds or renames (*.gd, *.gdshader) has its .uid committed (tools/uid_check.py);
   7. this branch holds no file claim (tools/claim.sh --release);
+  9. the branch carries no records (docs/tasks, docs/adr, docs/plan, docs/decisions, TODO.md): they live on the records
+     branch (tools/records.py, ADR 0400);
   8. one fact, one writer (FIX.800, ADR 0212, tools/facts.py refusals()): the branch changes no side of a registered
      mirror alone (else a commit line `Mirror-checked: <fact id>: <why>`), and patches no `known` copy of an owned fact
      instead of deleting it (else `Duplicate-touched: <fact id>: <reason>`); either refusal names the owner.
@@ -62,17 +64,21 @@ def check_clean(root: Path) -> str | None:
 
 
 def scripted(path: str) -> bool:
-    """A conflict tools/land_package.sh resolves by itself: task views and ticket records by tools/merge_task_views.py (the one
-    rule of what a landing merges by script for them), the hand layers, the ADR index (tools/adr_index.py merge)."""
-    import merge_task_views  # noqa: PLC0415
+    """A conflict tools/land_package.sh resolves by itself: the fact registry, the hand layers."""
     try:
         import facts  # noqa: PLC0415  (the registry merges by row, its page is regenerated: FIX.800)
         by_facts = facts.merged_by_script(path)
     except ImportError:
         by_facts = False
-    return (by_facts or merge_task_views.is_view(path) or merge_task_views.is_record(path)
-            or path == "docs/adr/INDEX.md"
-            or (path.startswith("data/overlays/") and path.endswith("_hand.json")))
+    return by_facts or (path.startswith("data/overlays/") and path.endswith("_hand.json"))
+
+
+def check_records(root: Path) -> str | None:
+    """The records live on the records branch (ADR 0400): a branch for main carries none."""
+    import records  # noqa: PLC0415
+    touched = git("diff", "--name-only", "origin/main...HEAD", "--", *records.LINKS, root=root).split()
+    return (f"the branch carries records ({', '.join(touched[:5])}): they live on the records branch; publish them with "
+            "tools/records.py commit and drop them from the branch") if touched else None
 
 
 def check_main_merged(root: Path, max_behind: int, fetch: bool, max_clean: int = 60) -> tuple[str | None, str]:
@@ -194,7 +200,7 @@ def main() -> int:
     root = Path(args.root)
     gate_fault, record = check_gate(root)
     main_fault, main_note = check_main_merged(root, args.max_behind, not args.no_fetch, args.max_behind_clean)
-    faults = [f for f in (check_clean(root), main_fault, check_store(root), check_import(root), gate_fault, check_uids(root), check_claims(root), check_facts(root)) if f]
+    faults = [f for f in (check_clean(root), main_fault, check_store(root), check_import(root), gate_fault, check_uids(root), check_claims(root), check_facts(root), check_records(root)) if f]
     if status_store.live(root) and status_store.ready(status_store.store_root()):
         import status_followup
         faults.extend(status_followup.review_holds(status_store.read_events(), status_store.place(root).get("branch")))

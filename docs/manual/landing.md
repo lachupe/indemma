@@ -76,10 +76,8 @@ every step and every module it names is the merged tree's (pkg26, 2026-12-11: ma
 **What a package is**: the lock on `godot-slots/package.live`, held by `godot_slot.sh --package` for the whole run; `godot-slots/package`
 beside it only names it. Every check (`--package-status`, `--package-wait`, the slot rules, job.sh's queue, `tools/package_status.py`)
 reads that lock, never a pid, and no reader removes it (a session in its own pid namespace once deleted a live package's record).
-A conflict only in generated task views (`TODO.md`, `docs/tasks/pipeline.md`, the category
-READMEs) or in ticket records does not drop a branch: the views are rebuilt (`task_index.py rebuild`); a record keeps both sides
-(`tools/merge_task_views.py record`, FIX.791): in the frontmatter every key of both, status and stage from the further status,
-main's `landed:` and other fields where both have one; in the body both sides' lines, main's first. Any other conflict still drops it.
+Records never ride on a branch for main (ADR 0400): a conflict in the hand layers or the fact registry is merged by script; any
+other conflict drops the branch. The tied tickets the package's room prints moved are written on the records branch at once.
 While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and on the board) Light jobs whose command
 has run (since it got its slot, not since it joined the line) longer than `GODOT_SLOT_TIMEOUT_MAX` (900 s) and `--exclusive` waiters that hold slots. A Light job's timeout is capped at that value
 (a package's own jobs and `GODOT_SLOT_UNCAPPED=1`, the release bake, are exempt); an `--exclusive` waiter takes all slots at once or none. The next line of `<storage>/landing-queue.txt` starts as it ends.
@@ -197,18 +195,23 @@ python3 tools/task_index.py list --kind=mapedit --priority=P0  # filtered, tab s
 python3 tools/task_index.py find "Bree"                        # id, status, path: ids, former ids, titles, bodies
 python3 tools/task_index.py new --kind=mapedit --title="Bree gate, closer to the road"   # WRITES a record; reserves the ID on origin
 python3 tools/task_index.py set FIX.12 needs-verification      # status (clears the owner of a finished record)
-python3 tools/accept.py [IDS...]                               # the user's Done/Broken/Skip page (stage `user` only); then `accept.py apply RESULTS.json` on a branch; a ticket with a `## Cases to check` table opens at any stage and lists its rooms
+python3 tools/accept.py [IDS...]                               # the user's Done/Broken/Skip page (stage `user` only); then `accept.py apply RESULTS.json` (written on the records branch at once); a ticket with a `## Cases to check` table opens at any stage and lists its rooms
 python3 tools/accept.py --questions                    # only the open `## Question for the user` sections (also listed above the tickets on the plain page); answers land under `## Answer DATE` with apply
-python3 tools/task_index.py rebuild                            # after editing any record: TODO.md (+ ignored views)
-python3 tools/task_index.py check                              # "Task indexes current: N records", else what breaks a rule
+python3 tools/records.py commit -m MSG PATH...                 # publish records edited by hand (docs/tasks, docs/adr, docs/plan, docs/decisions)
+python3 tools/task_index.py check                              # "Records checked: N records", else what breaks a rule (hand edits first)
 ```
 
 **Traps**
-- Edit the record's metadata (status, priority) and `rebuild`; never edit `TODO.md` or an index.
-- `new` reserves its number through origin (`refs/tickets/<ID>`, one push, refused if taken): any branch, any machine,
-  no renumbering at integration. Offline it refuses; `--provisional` files `FIX.p-<slug>`, `assign` numbers it before
-  landing. A branch need not commit `TODO.md`; `land.sh` rebuilds it after the merge (and drops a conflicting
-  one). The category READMEs and `index.json` are no longer committed.
+- The records live on the branch `ledger`, apart from main (ADR 0400, tools/records.py). Each checkout holds a copy in
+  `.records` and links `docs/tasks`, `docs/adr`, `docs/plan`, `docs/decisions` and `TODO.md` to it. Every tool that
+  changes a record (task_index.py, land_stages.py, accept.py, verify_tickets.py, ticket_review.py, finds.py) publishes it
+  there at once: one commit and a push, no branch, no gate, no landing, never the landing lock. A hand edit is published
+  with `tools/records.py commit`. A writer behind the branch merges line by line, then by ticket blocks; only the same
+  lines changed twice are refused (sync and write again), never lost. `TODO.md` and the pipeline view are written into
+  the copy after each sync and write, never committed.
+- `new` reserves its number through origin (`refs/tickets/<ID>`, one push, refused if taken). Offline it refuses.
+- A branch for main carries no records (`tools/handover_check.sh` refuses one); its commits name the ticket they close
+  with a `Fixes: ID` trailer, and land.sh refuses a trailer naming a ticket no record holds.
 - A task's remaining scope and status say what is left; set `needs-verification` for done-but-unseen, not `done`.
 
 ## Screenshot check

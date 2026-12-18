@@ -15,21 +15,21 @@ Runs: this session ([agent workflow, "Fresh agents and models"](../../../docs/ag
 Commands and traps: docs/manual/landing.md, "Task records"; the tracker: docs/agents/issue-tracker.md; stages: docs/manual/landing.md "Coordinator rules and lessons" and docs/tasks/pipeline.md.
 
 1. `python3 tools/task_index.py show ID`, `find "words"`, `list --kind=mapedit --priority=P0`. Never load the whole backlog.
-2. New: `python3 tools/task_index.py new --kind=feature|fix|mapedit|perf --title="..."` reserves the number on origin (offline: `--provisional`, then `assign` before landing). Write the user's words, the rooms, what done looks like. Words that ask for a model: indemma-request-model adds its row, linked both ways.
-3. Edit a record's metadata, then `rebuild` and `check`. Never edit `TODO.md` or an index; a branch need not commit `TODO.md`.
+2. New: `python3 tools/task_index.py new --kind=feature|fix|mapedit|perf --title="..."` reserves the number on origin (offline it refuses) and publishes the record on the records branch at once. Write the user's words, the rooms, what done looks like. Words that ask for a model: indemma-request-model adds its row, linked both ways.
+3. Records (docs/tasks, docs/adr, docs/plan, docs/decisions) live on the records branch `ledger`, never on a branch for main (ADR 0400). Every tool that changes one publishes it at once. After a hand edit run `check`, then `python3 tools/records.py commit -m "what" PATH...`; it pushes in seconds, whatever lands or bakes. Never edit `TODO.md` or an index.
 4. Follow [evidence and closure](../../../docs/agents/issue-tracker.md#evidence-and-closure).
    For a new ticket follow [indemma-refine](../indemma-refine/SKILL.md) and record its route.
    At pickup or handover, record the active session with `stage ID fixing`, then `stage ID gate --branch=BRANCH` before the final commit.
    For tools-only proof, the landing writes `prove_by` when needed. New work needs [indemma-review](../indemma-review/SKILL.md) before closure (ADR 0371).
    Visual work waits for a verifier and the user's acceptance. Only an explicit dated instruction permits
    `stage ID ask-user --why="..."` for a landed ticket (ADR 0294).
-5. A user decision that changes how something is built or judged: an ADR in docs/adr (INDEX.md, "How to add an ADR") in the same landing; its number from `python3 tools/adr_index.py reserve "Title"` (one shared counter; the gate refuses a number taken twice).
+5. A user decision that changes how something is built or judged: an ADR in docs/adr (INDEX.md, "How to add an ADR"), published with `tools/records.py commit` beside the code's hand-over; its number from `python3 tools/adr_index.py reserve "Title"` (one shared counter; the gate refuses a number taken twice).
 6. Follow the workflow for delegated design calls. When Fable decides, record "decided by Fable, DATE" in the ticket.
 7. Use the board Acceptance tab or a standalone round for selected IDs (indemma-acceptance).
-   The coordinator runs `python3 tools/accept.py apply RESULTS.json` on a branch.
+   The coordinator runs `python3 tools/accept.py apply RESULTS.json`; it writes on the records branch at once.
 8. For a required decision run `python3 tools/task_index.py block ID --question="..."`. A single sentence or
    question bullets under `## Question for the user` appear in the acceptance tool. Add optional
    `Pictures: <storage>/...png`. Keep the answer under `## Answer DATE`.
-9. The board reads records from origin/main. Branch events can appear sooner. Hand a records-only branch over at once (records and docs land without tests, `land.sh --no-tests`), never with the code days later (2026-12-12: PERF.102-109 sat on a plan branch and the board could not show them).
-10. A ticket of a goal or track goes into that row's Tickets column in [docs/plan/goals.md](../../../docs/plan/goals.md) in the same commit; the board's Tracks and topics tab lists a track's tickets from that column.
+9. The board reads records from the records branch (each checkout syncs its copy at most every minute; `tools/records.py sync` at once). A code commit names the ticket it closes with a `Fixes: ID` trailer; the landing writes that ticket's stage on the records branch. Never put records on a code branch (the hand-over check refuses it).
+10. A ticket of a goal or track goes into that row's Tickets column in [docs/plan/goals.md](../../../docs/plan/goals.md), published in the same `records.py commit`; the board's Tracks and topics tab lists a track's tickets from that column.
 11. Once the user answers a blocked ticket, `unblock ID` and give it a builder in the same step; an answered question left at `blocked_on: user` stays on the user's page (FEAT.483, answered 2026-12-03, still waiting there 2026-12-12).

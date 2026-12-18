@@ -11,7 +11,7 @@ description: >-
 Runs in a fresh session outside the implementation. Check `tools/status.py capacity` first. Use an available capable
 model. A fresh Codex reviewer is valid when Codex is the only option. If none can run, leave the review pending.
 
-1. Work on a records branch containing the landing and evidence. Use `tools/ticket_review.py list` and
+1. Work in a checkout whose main holds the landing (the records are the records branch, ADR 0400). Use `tools/ticket_review.py list` and
    `tools/ticket_review.py prepare ID [ID...] > REVIEW.json` in scratch. Include only ready, related tickets.
 2. Read each request, later answers and applicable decisions. Inspect the actual implementation diff and callers.
    Reconstruct what must remain true before reading the builder's verdict. Challenge the highest-risk regression.
@@ -22,6 +22,6 @@ model. A fresh Codex reviewer is valid when Codex is the only option. If none ca
    all shared outcomes in full. An unverified required result stays pending or fails. Inspect the pictures yourself
    using [visual verification](../indemma-verify-tickets/SKILL.md) when applicable.
 4. Run `tools/ticket_review.py apply REVIEW.json --model=MODEL` from your own session. The tool records the session,
-   model and per-ticket findings. Do not impersonate a reviewer. Hand over the records branch through the board.
+   model and per-ticket findings. Do not impersonate a reviewer. The findings are published on the records branch at once.
    Record failures in the open backlog. The next worker claims the ticket at pickup. Test-only proof can close after this review. A visual pass goes to the user.
    Other player-visible results still need the dated no-picture decision under ADR 0294.

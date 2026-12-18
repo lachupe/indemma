@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import finds
 import mapedit_inbox
 import task_index
+from tests.records_support import AUTHOR, ledger_checkout
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_mapedit_inbox import request as mrequest
@@ -53,8 +54,10 @@ class Queue(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.root = Path(self.tmp.name) / "repo"
-        self.root.mkdir()
+        patch = mock.patch.dict("os.environ", AUTHOR)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.root = ledger_checkout(Path(self.tmp.name), "repo")
         self.out = Path(self.tmp.name) / "keep"
         self.fake = FakeWorker([record(1), record(2, "examine"), record(3), record(4, "look")])
         self.worker = finds.Worker("http://w", "t", fetch=self.fake)
@@ -144,8 +147,10 @@ class Pictures(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.root = Path(self.tmp.name) / "repo"
-        self.root.mkdir()
+        patch = mock.patch.dict("os.environ", AUTHOR)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.root = ledger_checkout(Path(self.tmp.name), "repo")
         self.out = Path(self.tmp.name) / "keep"
         self.shots = Path(self.tmp.name) / "storage" / "request-shots"
         with_picture = record(1, picture={"format": "webp", "width": 1920, "height": 1080, "bytes": len(WEBP),

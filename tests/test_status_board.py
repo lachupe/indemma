@@ -216,7 +216,7 @@ class Sessions(unittest.TestCase):
 
 
 class Records(unittest.TestCase):
-    def test_records_are_read_from_the_named_commit_not_from_the_folder(self):
+    def test_records_are_read_from_the_records_branch_not_from_the_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
 
@@ -232,7 +232,7 @@ class Records(unittest.TestCase):
             (folder / "README.md").write_text("generated\n")
             git("add", ".")
             git("commit", "-qm", "one")
-            git("update-ref", "refs/remotes/origin/main", "HEAD")
+            git("update-ref", f"refs/remotes/{status_board.records.REF}", "HEAD")
             (folder / "FIX.7.md").write_text(front.replace("gate", "user") + "# FIX.7 — a door\n")
             rows = status_board.records_at(root)
         self.assertEqual([(r["id"], r["stage"], r["questions"], r["title"]) for r in rows],
@@ -249,7 +249,7 @@ class Records(unittest.TestCase):
             def commit(message):
                 git("add", "-A")
                 git("commit", "-qm", message)
-                git("update-ref", "refs/remotes/origin/main", "HEAD")
+                git("update-ref", f"refs/remotes/{status_board.records.REF}", "HEAD")
                 return [(r["id"], r["stage"], r["title"]) for r in status_board.records_at(root)]
 
             git("init", "-q", "-b", "main")

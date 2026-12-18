@@ -194,22 +194,21 @@ class RuleCitationsTest(unittest.TestCase):
         self.assertEqual([r["files"] for r in found], [["AGENTS.md", "docs/manual/landing.md"]])
 
     def test_the_repository_has_no_rule_citation_in_the_docs_and_none_rises_in_code(self):
-        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8", "surrogateescape").split("\0")
-        found = project_audit.citation_problems(ROOT, [p for p in tracked if p])
+        tracked = project_audit.tracked_files()
+        found = project_audit.citation_problems(ROOT, tracked)
         self.assertEqual([m for m in found if not m["file"].startswith(("src/", "bake/", "tools/", "tests/"))], [])
         counts = {}
         for m in found:
             counts[m["file"]] = counts.get(m["file"], 0) + 1
         self.assertEqual(project_audit.ratchet_violations(counts, project_audit.load_ratchet()["citations"]), [])
-        self.assertEqual(project_audit.repeated_sentences(ROOT, [p for p in tracked if p]), [])
+        self.assertEqual(project_audit.repeated_sentences(ROOT, tracked), [])
         stale = [f for f, n in project_audit.load_ratchet()["citations"].items() if counts.get(f, 0) < n]
         self.assertEqual(stale, [], "lower the citations ratchet: tools/project_audit.py --lower-ratchet")
 
 
 class StandingDocumentsTest(unittest.TestCase):
     def tracked(self):
-        listing = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8", "surrogateescape")
-        return [p for p in listing.split("\0") if p]
+        return project_audit.tracked_files()
 
     def test_code_cites_no_missing_doc(self):
         self.assertEqual(project_audit.stale_citations(ROOT, self.tracked()), [])
