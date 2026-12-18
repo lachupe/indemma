@@ -286,7 +286,7 @@ static func warning_sign(kind: String, seed: int = 0) -> Node3D:
 	var deadly: bool = kind == DEATH
 	var skull_turn: float = snappedf(rng.randf_range(-0.2, 0.2), SKULL_TURN_STEP) if deadly else 0.0
 	if PropPrefabs.on():
-		MaterialLibrary.prefabs().shape(sign, "warning|%s|%.1f" % [kind, skull_turn], warning_board.bind(sign, kind, skull_turn))
+		PropPrefabs.held().shape(sign, "warning|%s|%.1f" % [kind, skull_turn], warning_board.bind(sign, kind, skull_turn))
 	else:
 		warning_board(sign, kind, skull_turn)
 	sign.rotation = Vector3(rng.randf_range(-0.03, 0.03), rng.randf_range(-0.1, 0.1), rng.randf_range(-0.03, 0.03))

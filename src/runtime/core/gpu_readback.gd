@@ -417,6 +417,10 @@ static func count() -> Dictionary:
 	_lock.unlock()
 	return result
 
+static func append_arrays(tool: SurfaceTool, arrays: Array, place: Transform3D) -> void:
+	var held: Array[Array] = [arrays]
+	tool.append_from(CpuMesh.new(held, PackedInt32Array([Mesh.PRIMITIVE_TRIANGLES])), 0, place)
+
 static func append(tool: SurfaceTool, mesh: Mesh, surface: int, place: Transform3D) -> void:
 	var at: int = Time.get_ticks_usec()
 	var held: Array[Array] = [_cpu_arrays(mesh, surface)]

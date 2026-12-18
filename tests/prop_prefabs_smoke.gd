@@ -19,7 +19,7 @@ func check_kinds() -> void:
 		for look: String in TypedRead.dict_of(spec.get("appearances", {})):
 			looks.append(look)
 		for look: String in looks:
-			for kind: String in PropPrefabs.procedural_of(spec, look):
+			for kind: String in PropsAhead.procedural_of(spec, look):
 				tried += 1
 				whole += int(check_kind(kind, look))
 	check(tried > 20, "the kind table names made-in-code props: %d" % tried)
@@ -29,7 +29,7 @@ func check_kind(kind: String, look: String) -> bool:
 	PropPrefabs.choose(false)
 	var plain: RoomObjectView = built(kind, look, 3)
 	PropPrefabs.choose(true)
-	var held: PropPrefabs = MaterialLibrary.prefabs()
+	var held: PropPrefabs = PropPrefabs.held()
 	var first: RoomObjectView = built(kind, look, 3)
 	var laid: int = held.laid
 	var second: RoomObjectView = built(kind, look, 3)
@@ -54,7 +54,7 @@ func built(kind: String, look: String, variety: int) -> RoomObjectView:
 
 func check_warnings() -> void:
 	PropPrefabs.choose(true)
-	var held: PropPrefabs = MaterialLibrary.prefabs()
+	var held: PropPrefabs = PropPrefabs.held()
 	var made: int = held.size()
 	var signs: Array[Node3D] = []
 	for i: int in range(6):

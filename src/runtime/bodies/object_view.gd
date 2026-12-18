@@ -2,6 +2,7 @@ class_name RoomObjectView
 extends Node3D
 
 const COMPONENT_SIZE: StringName = &"prop_component_size"
+const DETAIL_PIECE: float = 0.4
 const READ_VARIETY: int = 1
 const READ_TURN: int = 2
 const READ_OPENINGS: int = 4

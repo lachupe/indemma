@@ -5,9 +5,15 @@ const VARIETIES: int = 8
 const PART: String = "Prefab"
 const NORMAL_STEP: float = 0.0001
 
+class Part:
+	extends RefCounted
+	var mesh: Mesh
+	var look: Material
+	var small: float = -1.0
+
 class Prefab:
 	extends RefCounted
-	var parts: Array[MeshInstance3D] = []
+	var parts: Array[Part] = []
 	var whole: bool = false
 	var place: Transform3D = Transform3D.IDENTITY
 	var meta: Dictionary = {}
@@ -15,8 +21,9 @@ class Prefab:
 	var appearance: String = ""
 	var pieces: int = 0
 
-static var _on: int = -1
+const HELD: String = "prop_prefabs"
 
+var enabled: int = -1
 var _prefabs: Dictionary[String, Prefab] = {}
 var _reads: Dictionary[String, int] = {}
 var preparing: bool = false
@@ -27,24 +34,22 @@ var folded: int = 0
 var pieces_folded: int = 0
 var parts_made: int = 0
 var bytes: int = 0
-var _rooms: PackedStringArray = []
-var _wanted: Dictionary[String, Array] = {}
-var _to_make: Array = []
-var instances: int = 0
-var _kinds_seen: Dictionary[String, bool] = {}
-var _models: Dictionary[String, bool] = {}
-var _to_model: PackedStringArray = []
-var models_made: int = 0
-var _catalogue: WeakRef = null
-var _overlay: MapOverlay = null
+
+static func held() -> PropPrefabs:
+	var found := MaterialLibrary.held(HELD) as PropPrefabs
+	if found == null:
+		found = PropPrefabs.new()
+		MaterialLibrary.hold(HELD, found)
+	return found
 
 static func on() -> bool:
-	if _on < 0:
-		_on = 1 if PerformanceSwitches.live(PerformanceSwitches.PREPARE_PROPS) else 0
-	return _on == 1
+	var prefabs: PropPrefabs = held()
+	if prefabs.enabled < 0:
+		prefabs.enabled = 1 if PerformanceSwitches.live(PerformanceSwitches.PREPARE_PROPS) else 0
+	return prefabs.enabled == 1
 
 static func choose(value: bool) -> void:
-	_on = 1 if value else 0
+	held().enabled = 1 if value else 0
 
 static func variety_of(seed: int) -> int:
 	return posmod(seed, VARIETIES)
@@ -53,7 +58,7 @@ static func build(view: RoomObjectView, kind: String, appearance: String) -> voi
 	if not on():
 		view.build(kind, appearance)
 		return
-	MaterialLibrary.prefabs().shape(view, "%s|%s" % [kind, appearance], view.build.bind(kind, appearance))
+	held().shape(view, "%s|%s" % [kind, appearance], view.build.bind(kind, appearance))
 
 func shape(view: RoomObjectView, base: String, make: Callable) -> void:
 	if _reads.has(base):
@@ -96,8 +101,8 @@ func lay(view: RoomObjectView, prefab: Prefab) -> void:
 	view.transform = prefab.place
 	for key: StringName in prefab.meta:
 		view.set_meta(key, prefab.meta[key])
-	for part: MeshInstance3D in prefab.parts:
-		view.add_child(_copy(part))
+	for part: Part in prefab.parts:
+		view.add_child(_drawn(part))
 
 func swap(view: RoomObjectView, prefab: Prefab) -> void:
 	var pieces: Array = []
@@ -106,8 +111,8 @@ func swap(view: RoomObjectView, prefab: Prefab) -> void:
 	for node: Node in gone:
 		node.get_parent().remove_child(node)
 		node.free()
-	for part: MeshInstance3D in prefab.parts:
-		view.add_child(_copy(part))
+	for part: Part in prefab.parts:
+		view.add_child(_drawn(part))
 
 func fold(view: RoomObjectView) -> Prefab:
 	var prefab := Prefab.new()
@@ -123,7 +128,7 @@ func fold(view: RoomObjectView) -> Prefab:
 		var component: Vector3 = piece.get_meta(RoomObjectView.COMPONENT_SIZE, Vector3.ZERO)
 		var bounds: AABB = place * (AABB(Vector3.ZERO, component) if piece.has_meta(RoomObjectView.COMPONENT_SIZE) else piece.get_aabb())
 		var across: float = maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
-		var tiny: bool = across <= PropDetail.PIECE
+		var tiny: bool = across <= RoomObjectView.DETAIL_PIECE
 		for surface: int in piece.mesh.get_surface_count():
 			var look: Material = piece.material_override if piece.material_override != null else piece.mesh.surface_get_material(surface)
 			var arrays: Array = GpuReadback.arrays(piece.mesh, surface)
@@ -142,12 +147,10 @@ func fold(view: RoomObjectView) -> Prefab:
 		node.get_parent().remove_child(node)
 		node.free()
 	for group: String in groups:
-		var part := MeshInstance3D.new()
-		part.name = PART
+		var part := Part.new()
 		part.mesh = _merged(groups[group])
-		part.material_override = looks[group]
-		if small.has(group):
-			part.set_meta(RoomObjectView.COMPONENT_SIZE, Vector3.ONE * small[group])
+		part.look = looks[group]
+		part.small = small.get(group, -1.0)
 		prefab.parts.append(part)
 		parts_made += 1
 		bytes += _bytes(part.mesh)
@@ -157,17 +160,17 @@ func fold(view: RoomObjectView) -> Prefab:
 	prefab.appearance = view.appearance
 	for key: StringName in view.get_meta_list():
 		prefab.meta[key] = view.get_meta(key)
-	for part: MeshInstance3D in prefab.parts:
-		view.add_child(_copy(part))
+	for part: Part in prefab.parts:
+		view.add_child(_drawn(part))
 	return prefab
 
-func _copy(part: MeshInstance3D) -> MeshInstance3D:
+func _drawn(part: Part) -> MeshInstance3D:
 	var drawn := MeshInstance3D.new()
 	drawn.name = PART
 	drawn.mesh = part.mesh
-	drawn.material_override = part.material_override
-	if part.has_meta(RoomObjectView.COMPONENT_SIZE):
-		drawn.set_meta(RoomObjectView.COMPONENT_SIZE, part.get_meta(RoomObjectView.COMPONENT_SIZE))
+	drawn.material_override = part.look
+	if part.small >= 0.0:
+		drawn.set_meta(RoomObjectView.COMPONENT_SIZE, Vector3.ONE * part.small)
 	return drawn
 
 static func _format(arrays: Array) -> String:
@@ -206,7 +209,7 @@ static func _merged(entries: Array) -> ArrayMesh:
 		if _even(place.basis):
 			GpuReadback.append(tool, shape, surface, place)
 		else:
-			tool.append_from(CpuMesh.new([_placed(arrays, place)] as Array[Array], PackedInt32Array([Mesh.PRIMITIVE_TRIANGLES])), 0, Transform3D.IDENTITY)
+			GpuReadback.append_arrays(tool, _placed(arrays, place), Transform3D.IDENTITY)
 	return GpuReadback.made(tool)
 
 static func _even(basis: Basis) -> bool:
@@ -300,129 +303,13 @@ static func _piece(node: Node) -> bool:
 			return false
 	return shape.get_surface_count() > 0
 
-func plan(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	_rooms = PackedStringArray(catalogue.rooms.keys())
-	_rooms.reverse()
-	_catalogue = weakref(catalogue)
-	_overlay = overlay
-
-func planning() -> bool:
-	return not _rooms.is_empty() or not _to_make.is_empty() or not _to_model.is_empty()
-
-func prepare_some(until: int) -> bool:
-	var held: Object = _catalogue.get_ref() if _catalogue != null else null
-	var catalogue: MapCatalogue = held as MapCatalogue
-	while not _rooms.is_empty() and catalogue != null and _overlay != null:
-		_want_room(catalogue, _rooms[_rooms.size() - 1])
-		_rooms.resize(_rooms.size() - 1)
-		if _rooms.is_empty():
-			for key: String in _wanted:
-				_to_make.append(_wanted[key])
-			_to_make.reverse()
-			_to_model = PackedStringArray(_models.keys())
-		if until >= 0 and Time.get_ticks_usec() >= until:
-			return false
-	_rooms.clear()
-	preparing = true
-	while not _to_make.is_empty():
-		var wanted: Array = _to_make.pop_back()
-		var view := RoomObjectView.new()
-		var variety: int = wanted[2]
-		view.variety = variety
-		var base: String = "%s|%s" % [wanted[0], wanted[1]]
-		shape(view, base, view.build.bind(str(wanted[0]), str(wanted[1])))
-		view.free()
-		var reads: int = _reads.get(base, 0)
-		if variety == 0 and reads & RoomObjectView.READ_VARIETY:
-			for other: int in range(VARIETIES - 1, 0, -1):
-				_to_make.append([wanted[0], wanted[1], other])
-		if until >= 0 and Time.get_ticks_usec() >= until:
-			preparing = false
-			return false
-	preparing = false
-	while not _to_model.is_empty():
-		var model: String = _to_model[_to_model.size() - 1]
-		_to_model.resize(_to_model.size() - 1)
-		if NatureMeshes.mesh(model) != null:
-			models_made += 1
-		if until >= 0 and Time.get_ticks_usec() >= until:
-			return false
-	_overlay = null
-	return true
-
-func wanted() -> int:
-	return _wanted.size()
-
-func _want_room(catalogue: MapCatalogue, id: String) -> void:
-	for item: Dictionary in _overlay.room_items(catalogue, id, false):
-		var name: String = str(item.get("prop", ""))
-		var spec: Dictionary = TypedRead.dict_of(PropNames.kinds().get(PropNames.kind_of(name), {}))
-		if spec.is_empty():
-			continue
-		if not _kinds_seen.has(PropNames.kind_of(name)):
-			_kinds_seen[PropNames.kind_of(name)] = true
-			_name_models(spec)
-		var looks: Array[String] = [PropNames.appearance_of(name)]
-		for look: String in TypedRead.dict_of(spec.get("appearances", {})):
-			if not look in looks:
-				looks.append(look)
-		for look: String in looks:
-			for kind: String in procedural_of(spec, look):
-				instances += int(look == looks[0])
-				var key: String = "%s|%s" % [kind, look]
-				if not _wanted.has(key):
-					_wanted[key] = [kind, look, 0]
-
-func _name_models(value: Variant) -> void:
-	if value is Dictionary:
-		var found: Dictionary = value
-		for key: Variant in found:
-			if str(key) == "piece" and found[key] is String and NatureKit.has(str(found[key])):
-				_models[str(found[key])] = true
-			elif str(key) == "any" and found[key] is Array:
-				for model: Variant in TypedRead.arr_of(found[key]):
-					var named: String = PropLooks.model_name(model)
-					if NatureKit.has(named):
-						_models[named] = true
-			else:
-				_name_models(found[key])
-	elif value is Array:
-		for each: Variant in TypedRead.arr_of(value):
-			_name_models(each)
-
-static func procedural_of(spec: Dictionary, appearance: String) -> Array[String]:
-	var swaps: Dictionary = TypedRead.dict_of(TypedRead.dict_of(spec.get("appearances", {})).get(appearance, {}))
-	var pieces: Array = TypedRead.arr_of(spec.get("pieces", []))
-	if swaps.get("pieces") is Array:
-		pieces = TypedRead.arr_of(swaps["pieces"])
-		swaps = {}
-	if swaps.get("add") is Array:
-		pieces = pieces + TypedRead.arr_of(swaps["add"])
-	var found: Array[String] = []
-	for entry: Variant in pieces:
-		if not entry is Dictionary:
-			continue
-		var given: Dictionary = entry
-		var piece: Dictionary = given.duplicate()
-		piece.merge(swaps, true)
-		if swaps.get("of") is Dictionary:
-			piece.merge(TypedRead.dict_of(TypedRead.dict_of(swaps["of"]).get(str(given.get("piece", "")), {})), true)
-		if swaps.has("piece"):
-			continue
-		if piece.has("procedural") and not str(piece["procedural"]) in found:
-			found.append(str(piece["procedural"]))
-	return found
-
-static func said() -> String:
-	if not on():
-		return ""
-	var held: PropPrefabs = MaterialLibrary.prefabs()
-	return "; %d prop prefabs, %d parts, %.1f MB (%d made late), %d prop models" % [held.size(), held.parts_made, held.bytes / 1048576.0, held.made_late, held.models_made]
-
 func counts() -> Dictionary:
-	return {"prefabs": size(), "wanted": _wanted.size(), "instances": instances, "made": made, "made_late": made_late, "laid": laid,
-		"folded": folded, "pieces_folded": pieces_folded, "parts": parts_made, "mb": snappedf(bytes / 1048576.0, 0.01), "models": _models.size(), "models_made": models_made,
-		"whole": _wholes()}
+	return {"prefabs": size(), "made": made, "made_late": made_late, "laid": laid, "folded": folded, "pieces_folded": pieces_folded,
+		"parts": parts_made, "mb": snappedf(bytes / 1048576.0, 0.01), "whole": _wholes()}
+
+func reads_variety(base: String) -> bool:
+	var reads: int = _reads.get(base, 0)
+	return reads & RoomObjectView.READ_VARIETY != 0
 
 func _wholes() -> int:
 	var found: int = 0
