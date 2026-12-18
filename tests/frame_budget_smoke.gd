@@ -33,7 +33,6 @@ func run() -> void:
 	check_adaptive_play()
 	check_quiet_budget()
 	check_hold()
-	await check_view_hold()
 	await check_text_turn()
 	await check_watched()
 	await check_forced()
@@ -254,32 +253,6 @@ func check_hold() -> void:
 	budget.begin_frame(FrameBudget.Mode.HOLD)
 	check(budget.frame_target() == 3000 + FrameBudget.FILL_MOST_USEC - 3000, "only the hold raises it (%d)" % budget.frame_target())
 	Engine.max_fps = previous
-
-func check_view_hold() -> void:
-	var stage := Node3D.new()
-	root.add_child(stage)
-	var own := Camera3D.new()
-	own.cull_mask = 5
-	stage.add_child(own)
-	own.make_current()
-	var hold := ViewHold.new()
-	var took: bool = hold.cover(stage)
-	check(took and not hold.cover(stage), "cover() takes the view once and says so")
-	check(not ViewHold.new().cover(Node3D.new()), "a node outside the tree takes no view")
-	await process_frame
-	var seen: Camera3D = root.get_viewport().get_camera_3d()
-	check(hold.holding() and seen != own and seen != null and seen.cull_mask == 0 and own.cull_mask == 5,
-		"held, the view draws through a camera that sees nothing; the game's camera keeps its own mask")
-	var other := Camera3D.new()
-	stage.add_child(other)
-	other.make_current()
-	RenderingServer.frame_pre_draw.emit()
-	check(root.get_viewport().get_camera_3d() == seen, "a camera made current meanwhile does not show the held view")
-	hold.lift()
-	check(not hold.holding() and root.get_viewport().get_camera_3d() == other,
-		"lifted, the camera last made current shows the view")
-	stage.queue_free()
-	await process_frame
 
 func check_adaptive_play() -> void:
 	var budget := fresh()

@@ -699,7 +699,7 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	QuitClock.mark("the window leaves the tree (its children, the cached frames' among them, have)")
-	view_hold.lift()
+	arriving = false
 	barrier_preload.drain()
 	KitLoad.history().save()
 	KitLoad.settle(false)
@@ -712,7 +712,7 @@ func _exit_tree() -> void:
 	QuitClock.mark("the window's frame log written")
 
 func frame_mode(stepped: bool) -> FrameBudget.Mode:
-	if view_hold.holding():
+	if arriving:
 		return FrameBudget.Mode.HOLD
 	if stepped:
 		return FrameBudget.Mode.STEP
@@ -1247,7 +1247,7 @@ var _building_rooms: int = 0
 var _building_started: int = 0
 var _pace_frames: int = 0
 var _pace_shown: int = 0
-var view_hold := ViewHold.new()
+var arriving: bool = false
 var _pace_used: int = 0
 var _pace_allowed: int = 0
 var _pace_short: int = 0
@@ -1288,35 +1288,36 @@ func note_building(fresh: bool, hold: bool) -> void:
 		_pace_short = 0
 		_pace_waiting_most = 0
 		hold_cut = ""
-		if hold and not view_hold.holding() and view_hold.cover(self):
+		if hold and not arriving:
+			arriving = true
 			_held_at = _building_started
 		print("Building %s: %d rooms%s" % [_building, _building_rooms,
-			", the view held until they are built..." if view_hold.holding() else ", over the next frames..."])
+			", at the arrival budget, the view shown..." if arriving else ", over the next frames..."])
 		building_place.emit(_building, _building_rooms)
 
 func frames_shown() -> int:
 	return _pace_shown
 
 func follow_hold(now_msec: int) -> void:
-	if view_hold.holding():
+	if arriving:
 		var why: String = hold_release(budget.pacing.online, budget.pacing.reason, now_msec - _held_at)
 		if not why.is_empty():
 			release_hold(why)
 
 func release_hold(why: String) -> void:
-	if not view_hold.holding():
+	if not arriving:
 		return
-	view_hold.lift()
+	arriving = false
 	hold_cut = why
-	print("The view of %s shown before it was built: %s, after %d ms." % [_building, why, Time.get_ticks_msec() - _held_at])
+	print("The arrival budget for %s ended before it was built: %s, after %d ms." % [_building, why, Time.get_ticks_msec() - _held_at])
 
 func note_built() -> void:
 	if _building.is_empty():
 		return
 	var took: int = Time.get_ticks_msec() - _building_started
-	view_hold.lift()
-	print("Built %s: %d rooms in %d ms over %d frames, %d of them with the view shown%s; the fill ran %d ms of the %d ms it was allowed; %d frames stopped with nothing ready to build (at most %d rooms waiting for their plans)."
-		% [_building, _building_rooms, took, _pace_frames, _pace_shown, " (the hold ended by %s)" % hold_cut if not hold_cut.is_empty() else "", roundi(_pace_used / 1000.0), roundi(_pace_allowed / 1000.0), _pace_short, _pace_waiting_most])
+	arriving = false
+	print("Built %s: %d rooms in %d ms over %d frames, %d of them past the arrival budget%s; the fill ran %d ms of the %d ms it was allowed; %d frames stopped with nothing ready to build (at most %d rooms waiting for their plans)."
+		% [_building, _building_rooms, took, _pace_frames, _pace_shown, " (the arrival budget ended by %s)" % hold_cut if not hold_cut.is_empty() else "", roundi(_pace_used / 1000.0), roundi(_pace_allowed / 1000.0), _pace_short, _pace_waiting_most])
 	place_built.emit(_building, _building_rooms, took)
 	_building = ""
 
@@ -1328,7 +1329,7 @@ func note_pace(since: int, allowed: int) -> void:
 		return
 	var used: int = Time.get_ticks_usec() - since
 	_pace_frames += 1
-	if not view_hold.holding():
+	if not arriving:
 		_pace_shown += 1
 	_pace_used += used
 	_pace_allowed += allowed

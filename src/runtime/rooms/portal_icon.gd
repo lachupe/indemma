@@ -284,6 +284,24 @@ func way_in() -> Dictionary:
 func outside_room() -> String:
 	return str(way_in().get("room", ""))
 
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for piece: String in NatureKit.PIECES.keys() + ImportedPieces.rows().keys():
+		var path: String = NatureKit.path_of(str(piece))
+		if not NatureKit.entry_of(str(piece)).has("entrance") or path.is_empty() or not ResourceLoader.exists(path):
+			continue
+		var root: Node = KitLoad.scene(path).instantiate()
+		var found: Array[Array] = []
+		model_meshes(root, Transform3D.IDENTITY, found)
+		root.free()
+		for each: Array in found:
+			for nearest: bool in [false, true]:
+				var view := MeshInstance3D.new()
+				view.mesh = each[0]
+				view.material_override = MaterialLibrary.see_through(each[2], FADE_OPACITY, true, nearest)
+				drawn.append({"piece": view})
+	return drawn
+
 static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) -> void:
 	var here: Transform3D = frame * (node as Node3D).transform if node is Node3D else frame
 	var view := node as MeshInstance3D

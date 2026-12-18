@@ -80,12 +80,12 @@ func held_set(under: Node, walked: Array[Dictionary], walk: int) -> String:
 	figures()
 	catalogues()
 	drawn_by_owners()
+	put_over()
 	for kind: Dictionary in walked:
 		if unseen_too_long(kind, walk):
 			expired.append(ShaderWarmup.kind_id(kind))
 		else:
 			take(kind, WALK)
-	put_over()
 	warm.free()
 	return document()
 
@@ -132,16 +132,18 @@ func catalogues() -> void:
 	weapons()
 
 
-static func owner_scripts(folder: String) -> Array[Script]:
+static func owner_scripts(folder: String, broken: PackedStringArray = []) -> Array[Script]:
 	var found: Array[Script] = []
 	for file: String in DirAccess.get_files_at(folder):
 		var name: String = file.trim_suffix(".remap")
 		if name.ends_with(".gd"):
 			var script := load(folder.path_join(name)) as Script
-			if script != null and asks(script):
+			if script == null:
+				broken.append(folder.path_join(name))
+			elif asks(script):
 				found.append(script)
 	for under: String in DirAccess.get_directories_at(folder):
-		found.append_array(owner_scripts(folder.path_join(under)))
+		found.append_array(owner_scripts(folder.path_join(under), broken))
 	return found
 
 
@@ -153,7 +155,11 @@ static func asks(script: Script) -> bool:
 
 
 func drawn_by_owners() -> void:
-	for script: Script in owner_scripts(OWNERS_UNDER):
+	var broken: PackedStringArray = []
+	var asked: Array[Script] = owner_scripts(OWNERS_UNDER, broken)
+	for path: String in broken:
+		unread.append("%s does not load, so its %s is not asked" % [path, ASK])
+	for script: Script in asked:
 		owners.append(script.resource_path)
 		for entry: Dictionary in script.call(ASK):
 			var piece: Node = entry.get("piece")
@@ -316,6 +322,19 @@ func counts() -> String:
 	for source: String in ORDER:
 		words.append("%s %d" % [source, by.get(source, 0)])
 	return ", ".join(words)
+
+
+func walk_only() -> PackedStringArray:
+	var sources: Dictionary[String, bool] = {}
+	for id: String in found:
+		var material: String = str(found[id]["m"])
+		sources[material] = sources.get(material, false) or found[id]["s"] != WALK
+	var alone: PackedStringArray = []
+	for material: String in sources:
+		if not sources[material]:
+			alone.append(material)
+	alone.sort()
+	return alone
 
 
 func shader_files_unheld() -> PackedStringArray:

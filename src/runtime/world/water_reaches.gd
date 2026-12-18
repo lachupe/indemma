@@ -351,22 +351,9 @@ func build_chunk(key: Vector2i) -> void:
 				indices.append_array(PackedInt32Array([corner[0], corner[1], corner[2], corner[0], corner[2], corner[3]]))
 				quads += 1
 	if quads > 0:
-		var arrays: Array = []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = vertices
-		var normals := PackedVector3Array()
-		normals.resize(vertices.size())
-		normals.fill(Vector3.UP)
-		arrays[Mesh.ARRAY_NORMAL] = normals
-		arrays[Mesh.ARRAY_COLOR] = colours
-		arrays[Mesh.ARRAY_TEX_UV] = uvs
-		arrays[Mesh.ARRAY_TEX_UV2] = uv2s
-		arrays[Mesh.ARRAY_INDEX] = indices
-		var mesh := ArrayMesh.new()
-		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var view := MeshInstance3D.new()
 		view.name = "Sheets"
-		view.mesh = mesh
+		view.mesh = sheets_mesh(vertices, colours, uvs, uv2s, indices)
 		view.material_override = material
 		DrawReach.none(view)
 		view.set_meta("decorative", true)
@@ -503,11 +490,8 @@ func build_falls(key: Vector2i, holder: Node3D, base: Vector2, labels: PackedInt
 						var grown: float = spread * maxf(ts[corner], 0.0)
 						var x: float = spans[column] + (-grown if column == 0 else (grown if column == tops.size() - 1 else 0.0))
 						var along_water: float = ROLL_BACK * (1.0 + ts[corner]) if ts[corner] < 0.0 else ROLL_BACK + top - quad[corner].y
-						tool.set_color(FALL_TINT)
-						tool.set_uv(Vector2(x, along_water))
-						tool.set_uv2(Vector2(half + grown, drop + FALL_SINK + ROLL_BACK))
-						tool.set_normal(-ways[n] if ts[corner] >= 0.0 else Vector3.UP)
-						tool.add_vertex(quad[corner])
+						fall_vertex(tool, Vector2(x, along_water), Vector2(half + grown, drop + FALL_SINK + ROLL_BACK),
+							-ways[n] if ts[corner] >= 0.0 else Vector3.UP, quad[corner])
 			var mid: Vector3 = (tops[1] + tops[tops.size() - 2]) * 0.5
 			var foot: Vector3 = fall_point(mid, ways[0], 1.0, drop, horizontal)
 			foot.y = bottom
@@ -535,6 +519,50 @@ func build_falls(key: Vector2i, holder: Node3D, base: Vector2, labels: PackedInt
 			view.extra_cull_margin = CRASH_MARGIN
 		holder.add_child(view)
 	return made
+
+static func sheets_mesh(vertices: PackedVector3Array, colours: PackedColorArray, uvs: PackedVector2Array, uv2s: PackedVector2Array,
+		indices: PackedInt32Array) -> ArrayMesh:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	var normals := PackedVector3Array()
+	normals.resize(vertices.size())
+	normals.fill(Vector3.UP)
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colours
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = uv2s
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+static func fall_vertex(tool: SurfaceTool, uv: Vector2, uv2: Vector2, normal: Vector3, at: Vector3) -> void:
+	tool.set_color(FALL_TINT)
+	tool.set_uv(uv)
+	tool.set_uv2(uv2)
+	tool.set_normal(normal)
+	tool.add_vertex(at)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var fall := SurfaceTool.new()
+	fall.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for at: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.DOWN]:
+		fall_vertex(fall, Vector2.ZERO, Vector2.ZERO, Vector3.BACK, at)
+	var crash := SurfaceTool.new()
+	crash.begin(Mesh.PRIMITIVE_TRIANGLES)
+	WaterCrash.add(crash, Vector3.ZERO, Vector3.BACK, UNIT, 1.0, 0)
+	var sheets := MeshInstance3D.new()
+	sheets.mesh = sheets_mesh(PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]), PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE]),
+		PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]), PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]), PackedInt32Array([0, 1, 2]))
+	sheets.material_override = MaterialLibrary.shaded(WaterShaders.REACH_PLAIN)
+	var drawn: Array[Dictionary] = [{"piece": sheets, "needs": {"feature": FeatureGroups.WATER_PLAIN}}]
+	for pair: Array in [[fall, MaterialLibrary.shaded(FALL_SHADER)], [crash, MaterialLibrary.shaded(CRASH_SHADER)]]:
+		var view := MeshInstance3D.new()
+		view.mesh = GpuReadback.shown(pair[0] as SurfaceTool)
+		view.material_override = pair[1]
+		drawn.append({"piece": view})
+	return drawn
 
 func cascade_foam(key: Vector2i, crash: SurfaceTool, base: Vector2) -> int:
 	var made: int = 0

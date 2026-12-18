@@ -336,6 +336,12 @@ func start_rooms(job: Dictionary) -> void:
 	job["minimum"] = Vector3.INF
 	job["maximum"] = -Vector3.INF
 
+static func warm_drawn() -> Array[Dictionary]:
+	var piece := MultiMeshInstance3D.new()
+	piece.multimesh = new_batch(1)
+	piece.material_override = MaterialLibrary.shaded(SHADER)
+	return [{"piece": piece}]
+
 static func new_batch(count: int) -> MultiMesh:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
