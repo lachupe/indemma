@@ -31,6 +31,10 @@ var _rooms: PackedStringArray = []
 var _wanted: Dictionary[String, Array] = {}
 var _to_make: Array = []
 var instances: int = 0
+var _kinds_seen: Dictionary[String, bool] = {}
+var _models: Dictionary[String, bool] = {}
+var _to_model: PackedStringArray = []
+var models_made: int = 0
 var _catalogue: WeakRef = null
 var _overlay: MapOverlay = null
 
@@ -303,7 +307,7 @@ func plan(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	_overlay = overlay
 
 func planning() -> bool:
-	return not _rooms.is_empty() or not _to_make.is_empty()
+	return not _rooms.is_empty() or not _to_make.is_empty() or not _to_model.is_empty()
 
 func prepare_some(until: int) -> bool:
 	var held: Object = _catalogue.get_ref() if _catalogue != null else null
@@ -315,6 +319,7 @@ func prepare_some(until: int) -> bool:
 			for key: String in _wanted:
 				_to_make.append(_wanted[key])
 			_to_make.reverse()
+			_to_model = PackedStringArray(_models.keys())
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			return false
 	_rooms.clear()
@@ -335,6 +340,13 @@ func prepare_some(until: int) -> bool:
 			preparing = false
 			return false
 	preparing = false
+	while not _to_model.is_empty():
+		var model: String = _to_model[_to_model.size() - 1]
+		_to_model.resize(_to_model.size() - 1)
+		if NatureMeshes.mesh(model) != null:
+			models_made += 1
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			return false
 	_overlay = null
 	return true
 
@@ -347,6 +359,9 @@ func _want_room(catalogue: MapCatalogue, id: String) -> void:
 		var spec: Dictionary = TypedRead.dict_of(PropNames.kinds().get(PropNames.kind_of(name), {}))
 		if spec.is_empty():
 			continue
+		if not _kinds_seen.has(PropNames.kind_of(name)):
+			_kinds_seen[PropNames.kind_of(name)] = true
+			_name_models(spec)
 		var looks: Array[String] = [PropNames.appearance_of(name)]
 		for look: String in TypedRead.dict_of(spec.get("appearances", {})):
 			if not look in looks:
@@ -357,6 +372,23 @@ func _want_room(catalogue: MapCatalogue, id: String) -> void:
 				var key: String = "%s|%s" % [kind, look]
 				if not _wanted.has(key):
 					_wanted[key] = [kind, look, 0]
+
+func _name_models(value: Variant) -> void:
+	if value is Dictionary:
+		var found: Dictionary = value
+		for key: Variant in found:
+			if str(key) == "piece" and found[key] is String and NatureKit.has(str(found[key])):
+				_models[str(found[key])] = true
+			elif str(key) == "any" and found[key] is Array:
+				for model: Variant in TypedRead.arr_of(found[key]):
+					var named: String = PropLooks.model_name(model)
+					if NatureKit.has(named):
+						_models[named] = true
+			else:
+				_name_models(found[key])
+	elif value is Array:
+		for each: Variant in TypedRead.arr_of(value):
+			_name_models(each)
 
 static func procedural_of(spec: Dictionary, appearance: String) -> Array[String]:
 	var swaps: Dictionary = TypedRead.dict_of(TypedRead.dict_of(spec.get("appearances", {})).get(appearance, {}))
@@ -385,11 +417,11 @@ static func said() -> String:
 	if not on():
 		return ""
 	var held: PropPrefabs = MaterialLibrary.prefabs()
-	return "; %d prop prefabs, %d parts, %.1f MB (%d made late)" % [held.size(), held.parts_made, held.bytes / 1048576.0, held.made_late]
+	return "; %d prop prefabs, %d parts, %.1f MB (%d made late), %d prop models" % [held.size(), held.parts_made, held.bytes / 1048576.0, held.made_late, held.models_made]
 
 func counts() -> Dictionary:
 	return {"prefabs": size(), "wanted": _wanted.size(), "instances": instances, "made": made, "made_late": made_late, "laid": laid,
-		"folded": folded, "pieces_folded": pieces_folded, "parts": parts_made, "mb": snappedf(bytes / 1048576.0, 0.01),
+		"folded": folded, "pieces_folded": pieces_folded, "parts": parts_made, "mb": snappedf(bytes / 1048576.0, 0.01), "models": _models.size(), "models_made": models_made,
 		"whole": _wholes()}
 
 func _wholes() -> int:

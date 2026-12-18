@@ -14,8 +14,9 @@ const SWITCHES: Array[Dictionary] = [
 		"words": "Works out what every room's walls are made of while the loading screen stands, and keeps it (about 485 MB,"
 			+ " 13-22 s more loading); saves about 0.4 ms a room when it is built. Takes effect at the next start."},
 	{"key": PREPARE_PROPS, "name": "Prepare the props at start", "default": false, "env": "INDEMMA_PREPARE_PROPS",
-		"words": "Makes every made-in-code prop (signs, fingerposts, racks, bridges and the like) once while the loading screen"
-			+ " stands, each as a few merged meshes, and places copies of them in the rooms. Takes effect at the next start."},
+		"words": "Makes every prop the world names once while the loading screen stands: each made-in-code prop (signs,"
+			+ " fingerposts, racks, bridges) as a few merged meshes, and each prop model's mesh (about 30 MB and 5 s more"
+			+ " loading); rooms then place copies. Takes effect at the next start."},
 ]
 
 static func row(key: String) -> Dictionary:
