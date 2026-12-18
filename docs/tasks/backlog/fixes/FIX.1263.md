@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix1263 session (laptop)"
 verification: {}
 ---
 
@@ -41,9 +41,15 @@ held/drawn bookkeeping (_held, _drawn_at, read_measures) against a pass that did
 
 ## Handoff / resume
 
-Updated: 2026-12-18 (Europe; laptop performance session)
-Commit: ticket only
-Implemented: nothing yet
-Validation: none
-Next action: read LandBake's pass-to-held path; reproduce with a pass that skips its render.
-Blockers / unverified: room id not known; the picture is from the PERF.153 build @ 4fd80bbcb1 (main 1d87574a6b).
+Updated: 2026-12-18 (Europe; fix1263 session, laptop)
+Branch: fix/land-tile-unfilled-1218 @ 5fb60751e4
+Implemented: LandBake keeps a render state per pass (asked / drew / blank). At frame_post_draw the pass viewport's
+visible draw calls, as the renderer reports them, answer each asked pass. No pass is planned and no tile copied while a
+pass waits for a drawn frame; a tile is copied and held only when all five passes drew; one blank pass drops the flight
+and queues its chunks again (bare if unheld, stale if they still hold an older bake). blank_tiles joins the all-baked line.
+Cause: LandBake copied the pass viewports on the next process frame without knowing a frame had been drawn. Process
+frames run without drawing while the window is dimmed (no keyboard, pointer outside: UnseenWindow draws at the dim rate),
+unseen or minimised; the copy then took render targets never drawn (a freshly resized one is uninitialised memory).
+The warm-up lead is not the cause: Godot 4.7.2 waits for the ubershader pipeline on that draw (render_forward_mobile.cpp).
+Validation: land_bake_held_smoke (fast tier, 14 checks) passes on the test machine; quick_gate --landing: see report.
+Next action: land; then the laptop walk with the window in the background while the land bakes (acceptance 2).
