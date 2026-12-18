@@ -45,6 +45,7 @@ var prepare_walls: bool = false
 var prepare_pieces: bool = false
 var _to_piece: Array[Callable] = []
 var pieces_made: int = 0
+var _formations: Dictionary[String, Array] = {}
 var _dressed_of: Array[PackedInt32Array] = []
 var _dressings: Dictionary[int, ReadyDressing] = {}
 var _dressing_key: Array = []
@@ -142,7 +143,7 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 		_to_piece.append_array(WallPieces.prepare())
 		var caves: TileStore = TileStore.of(catalogue)
 		for kind: Variant in caves.formation_kinds if caves != null else []:
-			_to_piece.append(CaveFormations.made.bind(str(kind)))
+			_to_piece.append(formation.bind(str(kind)))
 		_to_piece.append_array(WayObject.prepare(catalogue))
 		_to_piece.reverse()
 	if prepare_walls:
@@ -252,6 +253,14 @@ func step(until: int, block: bool = false) -> void:
 	_dressed_of.clear()
 	stage = READY
 	took_ms = Time.get_ticks_msec() - started_ms
+
+func formation(kind: String) -> Array:
+	if _formations.has(kind):
+		return _formations[kind]
+	var shape: Array = CaveFormations.make(kind)
+	if CaveFormations.kept(kind):
+		_formations[kind] = shape
+	return shape
 
 func _spend(part: StringName, at: int) -> int:
 	var now: int = Time.get_ticks_usec()

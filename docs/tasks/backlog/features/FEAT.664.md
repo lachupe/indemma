@@ -194,14 +194,14 @@ rest 55/116; cover.settle forest 725.5 ms (worst 96.2), grass.settle 328.4 (wors
 Slice 5.2 (session 5, side pieces made once): new switch `prepare_pieces` ("Make the side pieces at start",
 `INDEMMA_PREPARE_PIECES`, default Off). On, `RoomFill` makes in its main-thread slices, after the models are in, every
 `WallPieces` piece and course of every look (`WallPieces.prepare`), every cave formation shape of the shell store
-(`CaveFormations.made`, kept for the session; `CaveFormationDraw` takes them from there) and, per way row and face, the kit
+(`RoomFill.formation`, kept with the fill; `CaveFormationDraw` takes them from there) and, per way row and face, the kit
 cover cut to its window, the gate leaf and the cloth sheet (`WayObject.prepare`, the same `cover_cut` and `gate_leaf` the
 room's build calls) plus the woven and web materials. Gate leaves (`leaf_model`, `gate_mesh`) are now made once per size
 (they were made again for every leaf). Off, the same functions make each piece when a room first asks.
 Validation: room_tiles_smoke fill_makes_the_pieces.
 Slice 5.3 (session 5, ground cover off the main thread): `CoverSettle` (src/runtime/world/cover_settle.gd) works out a
 planned cover row's place (ground, slope, water, paths, footprints), look and pose from the layout and the surface's
-images alone; the look table (models checked on disk once per detail preset, not once a row) is made once. New switch
+images alone; the look table (models checked on disk once per tree kit, not once a row) is made once by each cover layer. New switch
 `prepare_cover` ("Lay the ground cover on worker threads", `INDEMMA_PREPARE_COVER`, default Off): on, the plan job settles
 the whole chunk on its worker and makes the new clump arrays there; the main thread applies the budgets and hands the
 batches over. Off, the same `settle_row` runs on the main thread in the old slices. The arrival hold (PERF.148's

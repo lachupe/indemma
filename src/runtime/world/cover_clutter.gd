@@ -40,6 +40,8 @@ var _claims: Dictionary = {}
 var _claims_read: bool = false
 var _frames: int = 0
 var on_workers: bool = PerformanceSwitches.live(PerformanceSwitches.PREPARE_COVER)
+var _looks: Dictionary = {}
+var _looks_kit: String = ""
 
 const SOURCE: StringName = &"cover_clutter_source"
 const PLANS: StringName = &"cover_clutter_plans"
@@ -351,7 +353,7 @@ func settle_of(window: MapWindow, chunk: Vector2i) -> CoverSettle:
 		known[key] = true
 	return CoverSettle.new(layer, window.catalogue.layout, claims_of(window), _surface, paint, _origin,
 		Vector3(corner.position.x - _origin.x * Grid.SIZE, -_origin.z * Grid.LEVEL_HEIGHT, corner.position.y + _origin.y * Grid.SIZE),
-		DistanceDial.on(dial_of(window)), known)
+		DistanceDial.on(dial_of(window)), look_table(), known)
 
 func _renew_chunk(chunk: Vector2i, id: int) -> void:
 	var node: Node3D = chunks.get(chunk)
@@ -450,7 +452,7 @@ func free_chunk(chunk: Vector2i) -> void:
 	node.queue_free()
 
 func look_of(piece: String, tint: Color, pick: float = 0.0) -> Array:
-	var look: Array = CoverSettle.look_row(CoverSettle.look_table(), piece, tint, pick)
+	var look: Array = CoverSettle.look_row(look_table(), piece, tint, pick)
 	if look.is_empty():
 		return []
 	var key: String = look[0]
@@ -461,6 +463,13 @@ func look_of(piece: String, tint: Color, pick: float = 0.0) -> Array:
 	elif not _meshes.has(key):
 		_meshes[key] = clump_made([], look[4])
 	return look.slice(0, 4)
+
+func look_table() -> Dictionary:
+	var kit: String = str(GraphicsSettings.room_build()["trees"])
+	if _looks.is_empty() or _looks_kit != kit:
+		_looks = CoverSettle.look_table()
+		_looks_kit = kit
+	return _looks
 
 func clump_made(arrays: Array, made_of: Array) -> ArrayMesh:
 	if arrays.is_empty():

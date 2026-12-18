@@ -231,7 +231,7 @@ func fill_makes_the_pieces(store: TileStore, near: String) -> void:
 	var gate: Mesh = WayObject.gate_mesh(2.0, 1.5)
 	check(is_same(gate, WayObject.gate_mesh(2.0, 1.5)), "a gate leaf of one size is made once and kept")
 	for kind: String in CaveFormations.SHAPES:
-		check(is_same(CaveFormations.made(kind), CaveFormations.made(kind)), "the cave formation %s is made once and kept" % kind)
+		check(is_same(pieces.formation(kind), pieces.formation(kind)), "the cave formation %s is made once and kept" % kind)
 
 func switch_env(key: String, word: String) -> void:
 	OS.set_environment(str(PerformanceSwitches.row(key)["env"]), word)

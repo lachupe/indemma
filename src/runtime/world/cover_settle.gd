@@ -43,7 +43,7 @@ var known: Dictionary = {}
 var _cells: Dictionary[Vector2i, Array] = {}
 
 func _init(layer_name: String, map: MapLayout, claimed: Dictionary, surface: Object, painted: Array, at: Vector3i, corner: Vector3,
-		dialled: bool, made: Dictionary) -> void:
+		dialled: bool, table: Dictionary, made: Dictionary) -> void:
 	layer = layer_name
 	layout = map
 	claims = claimed
@@ -56,7 +56,7 @@ func _init(layer_name: String, map: MapLayout, claimed: Dictionary, surface: Obj
 	origin = at
 	base = corner
 	dial_on = dialled
-	looks = look_table()
+	looks = table
 	known = made
 
 func all(rows: Array) -> Array:
@@ -165,19 +165,11 @@ static func path_g(p: Vector2, west: int, north: int, paint: Image, paint_origin
 		return paint.get_pixel(fx, fy).g
 	return 1.0
 
-static var _looks: Dictionary = {}
-static var _looks_light: bool = false
-
 static func look_table() -> Dictionary:
-	var light: bool = GraphicsWords.light()
-	if not _looks.is_empty() and _looks_light == light:
-		return _looks
 	var table: Dictionary = {}
 	for piece: String in PiecePlacer.kinds():
 		table[piece] = look_facts(PiecePlacer.kind_row(piece))
-	_looks = table
-	_looks_light = light
-	return _looks
+	return table
 
 static func look_facts(spec: Dictionary) -> Dictionary:
 	if spec.is_empty():

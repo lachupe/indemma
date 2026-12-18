@@ -41,16 +41,16 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 			return
 		var started: int = Time.get_ticks_usec()
 		FrameBudget.begin(&"cave_formations.shapes")
-		make_shapes(started + left)
+		make_shapes(RoomFill.of(window.catalogue), started + left)
 		FrameBudget.end(&"cave_formations.shapes")
 		FrameBudget.charge(&"cave_formations.shapes", Time.get_ticks_usec() - started)
 	if _shapes.size() == file.formation_kinds.size() and not window.budget.yield_scenery():
 		ask_near(frame, storeys, at, window)
 
-func make_shapes(until: int) -> void:
+func make_shapes(fill: RoomFill, until: int) -> void:
 	var kinds: Array = file.formation_kinds
 	while _shapes.size() < kinds.size():
-		_shapes.append(CaveFormations.made(str(kinds[_shapes.size()])))
+		_shapes.append(fill.formation(str(kinds[_shapes.size()])))
 		if Time.get_ticks_usec() >= until:
 			return
 
