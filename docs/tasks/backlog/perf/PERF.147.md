@@ -1,7 +1,7 @@
 ---
 id: "PERF.147"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "unit test named in Validation"
 deep_check: "laptop run read back with the commit"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
-stage: "gate"
+landed: "8a59ba589c80 2026-12-18"
+stage: "live"
 branch: "fix/pointer-1217"
-assignment: {"session": "f0ffa217-da62-406a-9669-09db27bf1a09", "machine": "archalpha", "started": "2026-12-17T20:55:04Z"}
+stage_note: "Coordinator \u00b7 measurement \u00b7 numbers in the acceptance read back from the laptop log"
 ---
 
 # PERF.147 — The explorer pointer costs 12.5 ms in 437 of 449 frames on the laptop
