@@ -86,3 +86,12 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): block B9 (ground and rock materials from the words: no gravel floor for a creek bed). Not coded here; left open for the Caves session.
+
+## Handoff / resume
+
+Updated: 2026-12-18 CET (Unfinished topics, handed over)
+Commit: landed on main 034d6ad8f0 (gravel floors and creek beds from the words), in release bake bake1218b (b8e0ca24d7)
+Implemented: gravel and sand beds from the room words; notes <storage>/topics/gravel-notes.md
+Validation: the landing gate; review <storage>/reviews/claude/mapedit-1197-gravel.md
+Next action: a picture of 5939 "A Gravel-bedded Creek" (gravel bed through the water), then visual acceptance
+Blockers / unverified: review nits as follow-ups: the sand/gravel bed pair is decided twice in Python (room_floors.py BEDS, readings_materials.py BED_GROUND), make one owner; mume:5958209 lost its voted flagstones; two sand beds come only from "silt" (mume:3637593, mume:971771)

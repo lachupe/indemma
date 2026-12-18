@@ -225,12 +225,12 @@ finish, side_kits.modules() stops laying the other face's piece, side_pieces.ver
 
 ## Handoff / resume
 
-Updated: 2026-12-02 (coordinator)
-Commit: none (filed from the root-cause run; analyst notes storage/rootcause-2026-12-02/findings/walls.md)
-Implemented: nothing yet; this record is the analyst's ticket as written.
-Validation: none yet
-Next action: the coordinator assigns a session; the Covers map edits point here.
-Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+Updated: 2026-12-18 CET (Unfinished topics, handed over)
+Commit: S5a landed on main 71de9c0079 (fix/793-s5-c4-1217), in release bake bake1218b (b8e0ca24d7); earlier slices in the sections below
+Implemented: S5a, hewn rooms drawn once in Rock050 (see the slice notes below)
+Validation: the landing gate; the bake
+Next action: pictures of 116335 and 6859 (hewn rooms now in Rock050) to confirm one wall each; then the next slice listed below
+Blockers / unverified: the pictures; the analyst's title-only backlog additions still unchecked
 
 Slice S4a (Cities, 2026-12-03, fix/walls-s4-793): one course a stretch. bake/side_stretches.py owners() names one owner for every stretch
 two keys' courses stand on (twins on one rectangle, lone faces back to back, a room drawn inside another's rectangle, a frame's rest), run once

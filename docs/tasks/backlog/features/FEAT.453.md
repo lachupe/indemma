@@ -83,6 +83,14 @@ mixed hollow (the Troll Warrens 6858/6860, an ABR ice-and-rock run, a Moria hewn
   step brings its tunnel form and its dressing with its surface.
 ## Handoff / resume
 
+Updated: 2026-12-18 CET (Unfinished topics, handed over)
+Commit: step 4 landed on main e217ba0a04 (feat/453-step4-rocks-1217), in release bake bake1218b (b8e0ca24d7)
+Implemented: A, B1, step 3 (granite, marble, basalt) and step 4 (more rocks from the words); see the step sections below
+Validation: the landing gates of each step; review <storage>/reviews/claude/feat-453-step4-rocks.md
+Next action: step 5: rocks step 4 missed (119886, 9260, 115690, 115686, 109703, the slate rooms); then the roof cap's frame follow-up from the review
+Blockers / unverified: no picture of the step 4 rooms yet after bake1218b
+
+Earlier state (2026-12-01):
 Updated: 2026-12-01 CET
 Commit: feat/cave-surfaces-453 (A and B1; plan: storage caves/feat453-plan.md)
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
