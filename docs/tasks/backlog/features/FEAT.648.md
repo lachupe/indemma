@@ -102,7 +102,7 @@ Review fixes (HOLD of 7c631e0b85, storage/reviews/claude/feat-648-ledger.md): (1
 before the records write; only the closure is written under the lock. (2) No autostash: fast_forward merges unpublished
 edits onto the new tip with merge3; one that cannot merge goes to .records.kept and is said, the copy never holds
 markers. A refused write keeps its text in .records.kept, the copy back at the branch, the rest published. (3) Tickets
-merge field by field (merge_ticket): one side's change wins; a field both changed is settled by this (later) write,
+merge field by field (merge_ticket): one side's change wins; a field both changed is settled by this checkout's edit (not always the later one),
 except status, which never moves back; each such field is printed and named in the commit ("Settled on merge").
 SHOULDs: land.sh retries the stage write 3 times with --head=<landed sha> and prints the exact rerun; a records-branch
 read error in `land_stages.py unknown` is exit 2 and lets the code land with a RED note (exit 1 stays "unknown
@@ -111,6 +111,14 @@ tools/ticket_templates/; the tests reading the real records (ADR coverage, the a
 backlog size and evidence) are removed: `tools/adr_index.py check` and `tools/task_index.py check` check the records.
 Cutover note: if main changes docs/tasks/houses/census.py or the templates before cutover, carry them to tools/ by hand.
 house_waves still writes its dry-run tables into docs/tasks/houses (a report; publish with tools/records.py commit).
+
+Re-review fixes (feat-648-ledger-r2.md): prove checks the record again inside its write (provable: a ticket superseded,
+blocked or given other tests while the tests ran is not closed); fast_forward resolves origin/ledger to one SHA (another
+checkout's fetch cannot move it between the merge and the move); the edits wait in .records.kept/in-sync-* while the copy
+moves (a killed sync loses none); kept texts carry the moment in their name (a later one never overwrites) and a
+deletion ends `.deleted`; merge-file runs with 41-character markers (a heading rule in a body is no marker). land.sh tries
+the stage write once under the landing lock; on failure it releases the lock, retries after the post-push steps and, if
+all fail, tells the coordinator on the status board with the exact rerun.
 
 ## Handoff / resume
 

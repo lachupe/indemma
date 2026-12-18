@@ -41,8 +41,9 @@ summary (docs/decisions); TODO.md and the pipeline view are views generated from
 on main" above is superseded. The branch is `ledger` (`records/*` and `tickets/*` are taken by sessions' branch names, and git
 cannot hold `records` beside them). A records write is a commit on top of origin/ledger and a push, at once (tools/records.py,
 the one reader and writer): no hand-over, no gate, no landing queue, and no lock a bake or a landing holds; a lost push race
-fetches and builds the commit again; a record changed on both sides merges line by line, then by ticket blocks (ADR INDEX.md
-by entry), and only the same lines changed twice are refused, never lost. Everything code, the bake or a test reads stays on
+fetches and builds the commit again; a ticket changed on both sides merges field by field: a field both changed is settled by this checkout's
+edit (status never moves back) and the settlement is told; other records merge by lines (ADR INDEX.md by entry), and the
+same lines changed twice keep this side's text in .records.kept and publish the rest: nothing is lost. Everything code, the bake or a test reads stays on
 main (FEAT.648 lists it). A commit on main still names the ticket it closes (`Fixes: ID`); land.sh refuses a trailer naming a
 ticket no record holds and, after its push, writes the named tickets' stages on the records branch.
 
