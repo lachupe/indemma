@@ -237,6 +237,58 @@ class RecordsBranchTest(unittest.TestCase):
         git(self.a, "commit", "-q", "--no-edit")
         self.assertEqual(git(self.a, "ls-tree", "-r", "--name-only", "HEAD", "--", "docs"), "")
 
+    def old_branch(self, change) -> None:
+        git(self.a, "checkout", "-q", "-b", "old", self.main_sha)
+        change()
+        git(self.a, "add", "-A", "docs/tasks", "TODO.md")
+        git(self.a, "commit", "-qm", "ticket work on a branch made before the cutover")
+
+    def carried(self) -> None:
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            records.carry_branch(self.a, "origin/main")
+        self.said = said.getvalue()
+        self.assertEqual(git(self.a, "ls-tree", "-r", "--name-only", "HEAD", "--", *records.LINKS), "")
+        self.assertTrue((self.a / "docs/tasks").is_symlink())
+        merged = subprocess.run(["git", "-C", str(self.a), "merge", "-q", "--no-edit", "origin/main"],
+                                capture_output=True, text=True, env={**os.environ, **ENV})
+        self.assertEqual(merged.returncode, 0, merged.stdout + merged.stderr)
+        self.assertEqual(git(self.a, "ls-tree", "-r", "--name-only", "HEAD", "--", *records.LINKS), "")
+
+    def test_an_old_branch_editing_a_record_carries_it_to_the_records_branch(self):
+        path = "docs/tasks/backlog/fixes/FIX.1.md"
+        with records.write("b", self.b):
+            row = next(r for r in task_index.load(self.b) if r["id"] == "FIX.1")
+            task_index.set_stage(self.b, row, "gate")
+        self.old_branch(lambda: (self.a / path).write_text((self.a / path).read_text() + "branch note\n"))
+        self.carried()
+        text = self.on_branch(path)
+        self.assertIn("branch note", text)
+        self.assertIn('stage: "gate"', text)
+
+    def test_an_old_branch_adding_a_ticket_carries_it_to_the_records_branch(self):
+        def add():
+            (self.a / "docs/tasks/backlog/fixes/FIX.3.md").write_text(record("FIX.3"))
+            (self.a / "TODO.md").write_text("a view, never carried\n")
+        self.old_branch(add)
+        (self.a / "docs/tasks/backlog/fixes/FIX.4.md").write_text(record("FIX.4"))
+        self.carried()
+        self.assertEqual(self.kept("docs/tasks/backlog/fixes/FIX.4.md"), [record("FIX.4")])
+        self.assertIn('id: "FIX.3"', self.on_branch("docs/tasks/backlog/fixes/FIX.3.md"))
+        self.assertNotIn("a view", git(self.a, "show", f"{records.REF}:TODO.md") if "TODO.md" in git(
+            self.a, "ls-tree", "--name-only", records.REF) else "")
+
+    def test_a_field_an_old_branch_and_the_records_branch_both_changed_is_told(self):
+        path = "docs/tasks/backlog/fixes/FIX.1.md"
+        with records.write("b", self.b):
+            file = self.b / path
+            file.write_text(file.read_text().replace('priority: "P2"', 'priority: "P3"'))
+        self.old_branch(lambda: (self.a / path).write_text(
+            (self.a / path).read_text().replace('priority: "P2"', 'priority: "P1"')))
+        self.carried()
+        self.assertIn('priority: "P1"', self.on_branch(path))
+        self.assertIn("priority: both changed it", self.said)
+        self.assertIn("priority: both changed it", git(self.a, "log", "-1", "--format=%B", records.REF))
+
     def test_one_field_changed_on_both_sides_is_settled_by_the_rule_and_told(self):
         path = "docs/tasks/backlog/fixes/FIX.1.md"
         with records.write("b", self.b):

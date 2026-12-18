@@ -316,6 +316,26 @@ class LandShTest(LandBase):
         self.assertNotIn("docs/tasks", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
         self.assertIn("ticket stages written on the records branch: FIX.2", done.stdout)
 
+    def test_a_branch_made_before_the_cutover_carries_its_records_and_lands(self):
+        old = git(self.main, "log", "--format=%H", "--grep=seed with records", "origin/main").stdout.strip()
+        wt = Path(self.tmp.name, "old")
+        git(self.main, "worktree", "add", "-q", "-b", "old", str(wt), old)
+        git(wt, "checkout", "-q", "origin/main", "--", "tools", "bake", "tests", "run.sh")
+        git(wt, "commit", "-qm", "the tools of its day")
+        fix1 = wt / "docs/tasks/backlog/fixes/FIX.1.md"
+        fix1.write_text(fix1.read_text() + "a note from the old branch\n")
+        write_new_record(wt, "FIX.9", "Filed and fixed on the old branch")
+        git(wt, "add", "-f", "docs/tasks")
+        self.commit(wt, "old work\n\nChangelog: Old work (FIX.9)\nFixes: FIX.9", old_dot_txt="x")
+        done = self.land(wt, "--gate")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 0, said)
+        self.assertIn("record paths carried", said)
+        self.assertIn("a note from the old branch", self.ledger("docs/tasks/backlog/fixes/FIX.1.md"))
+        self.assertIn('stage: "shots"', self.ledger("docs/tasks/backlog/fixes/FIX.9.md"))
+        self.assertNotIn("docs/tasks", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
+        self.assertEqual(git(self.scratch.origin, "show", "main:old.txt").stdout, "x")
+
     def test_a_trailer_naming_an_unknown_ticket_is_refused_before_the_merge(self):
         wt = self.worktree("unknown")
         before = git(self.scratch.origin, "rev-parse", "main").stdout

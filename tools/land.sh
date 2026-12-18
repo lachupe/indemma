@@ -359,6 +359,13 @@ mm_after() {
 # AGT.12: the records' MMapper lines (and --mmapper) are checked now, before the queue, the merge and the gate.
 [[ -n "$branch_base" || -z "$mmapper_flag" ]] || mm_stop "--mmapper needs origin/main to compare against"
 if [[ -n "$branch_base" ]]; then
+  # FEAT.648: a branch made before the records left main carries its record changes to the records branch, and drops them.
+  if ! carried="$(python3 tools/records.py carry --onto=FETCH_HEAD)"; then
+    note "the branch's record changes could not be carried to the records branch (tools/records.py carry, above); nothing landed, run land.sh again" >&2
+    exit 4
+  fi
+  case "$carried" in *" 0 record paths"*) ;; *) note "$carried; the branch's records left it in one commit"
+    branch_base="$(git merge-base FETCH_HEAD HEAD)" ;; esac
   unknown_ids="$(python3 tools/land_stages.py unknown "--base=$branch_base")" && unknown_rc=0 || unknown_rc=$?
   if (( unknown_rc == 1 )); then
     note "the branch's Fixes: trailers name tickets no record holds: $(paste -sd' ' <<< "$unknown_ids"); nothing landed" >&2
@@ -489,6 +496,11 @@ finish_conflicted_merge() {
 
 # After a merge: the merge result's own checks.
 check_merge() {
+  if git ls-files -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | grep -q . \
+      && ! git ls-tree -r --name-only "${base:-HEAD}" -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | grep -q .; then
+    note "the merge result holds records ($(git ls-files -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | head -3 | paste -sd' ')); they live on the records branch; nothing pushed" >&2
+    return 1
+  fi
   # The fact registry on the merge result (FIX.900): two branches can each pass its unchecked-row ceiling and fail it together.
   # Only when the merge result differs from main in a registry file or in code a fact can name (the check costs ~25 s, and a
   # text landing cannot move a row's ceiling): $base is main as fetched this round.
@@ -555,11 +567,14 @@ for round in 1 2 3; do
   comm -12 <(git ls-files --others --exclude-standard -- '*.uid' | sort) \
            <(git ls-tree -r --name-only "$base" | grep '\.uid$' | sort) | xargs -r rm -f --
   before_merge="$(git rev-parse HEAD)"
-  if ! { git merge --no-edit -q "$base" && absorb_records HEAD^1 HEAD^2; } && ! finish_conflicted_merge; then
+  if ! git merge --no-edit -q "$base" && ! finish_conflicted_merge; then
     note "merge conflict with $remote/main; resolve it in $PWD and run land.sh again:" >&2
     git diff --name-only --diff-filter=U >&2
     exit 3
   fi
+  absorb_records HEAD^1 HEAD^2 || { git reset -q --hard "$before_merge"
+    note "the records $remote/main still holds could not go to the records branch (tools/records.py absorb, above); nothing landed" >&2
+    exit 1; }
   if (( bake )); then
     python3 tools/preflight.py map-lineage 9>&- || { note "map lineage check failed; nothing baked or pushed" >&2; exit 1; }
   fi
@@ -654,7 +669,10 @@ for round in 1 2 3; do
     overlap="$(comm -12 <(printf '%s\n' "${main_moved[@]}" | sort -u) <(printf '%s\n' "${touched[@]}" | sort -u))"
     if ! printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' || [[ -z "$overlap" ]]; then
       pre_moved_merge="$(git rev-parse HEAD)"
-      if { git merge --no-edit -q "$moved" && absorb_records HEAD^1 HEAD^2; } || finish_conflicted_merge; then
+      if git merge --no-edit -q "$moved" || finish_conflicted_merge; then
+        absorb_records HEAD^1 HEAD^2 || { git reset -q --hard "$pre_moved_merge"
+          note "the records the moved main still held could not go to the records branch (tools/records.py absorb, above); nothing pushed" >&2
+          release; exit 1; }
         # A refusal of the records or of the fact registry on the merge result (main brought rows while the tests ran) is a
         # refusal, not a conflict: nothing is pushed and the branch goes back to what was tested.
         check_merge || { git reset -q --hard "$pre_moved_merge"; release; exit 1; }

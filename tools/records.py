@@ -7,6 +7,7 @@
     python3 tools/records.py commit -m MESSAGE PATH... # publish hand edits of records (paths as in the checkout)
     python3 tools/records.py seed --from=REF           # make the records branch from REF's records, or catch it up
     python3 tools/records.py absorb --from=REF         # a merge brought REF's records back: seed, drop them, relink
+    python3 tools/records.py carry --onto=MAIN         # a branch made before the cutover: its records to ledger, then off it
 
 Each checkout holds a private copy of the records branch in `.records` (a detached worktree of the same repository) and
 links the record paths (RECORD_PATHS, TODO.md) to it, so readers keep their paths. A write is a commit on top of
@@ -372,15 +373,23 @@ def author_env(copy: Path) -> dict:
         "GIT_COMMITTER_NAME": "records", "GIT_COMMITTER_EMAIL": "records@localhost"}
 
 
-def publish(root: Path, paths: list[str], message: str) -> str | None:
+def publish(root: Path, paths: list[str], message: str, *, carried: dict | None = None,
+            keep: Path | None = None) -> str | None:
     """Commit what the copy holds at `paths` on top of origin/ledger and push it; on a lost race fetch and build again on
     the new tip. A field both sides changed is settled by merge_ticket's rule and said (and named in the commit). A path
     that cannot merge is kept in .records.kept, put back to the records branch's text in the copy, and raised as Conflict
-    after the rest is published. Returns the pushed commit (None when nothing differs)."""
+    after the rest is published. Returns the pushed commit (None when nothing differs). `carried` (path -> (base, text))
+    publishes texts from elsewhere (a branch's records, carry()) instead of the copy's, merged from their own base and kept
+    aside under `keep` when they cannot merge; the copy's own edits stay as they are."""
     root = Path(root)
     copy = copy_of(root)
     head = out(copy, "rev-parse", "HEAD")
-    wanted = {p: ((copy / p).read_bytes() if (copy / p).is_file() else None) for p in paths}
+    if carried is None:
+        wanted = {p: ((copy / p).read_bytes() if (copy / p).is_file() else None) for p in paths}
+        bases = {p: blob(copy, head, p) for p in paths}
+    else:
+        wanted = {p: text for p, (_, text) in carried.items()}
+        bases = {p: base for p, (base, _) in carried.items()}
     refused: dict[str, str] = {}
     for _ in range(ATTEMPTS):
         tip = out(copy, "rev-parse", REF)
@@ -390,9 +399,9 @@ def publish(root: Path, paths: list[str], message: str) -> str | None:
             if path in refused:
                 continue
             try:
-                results[path] = merge3(path, blob(copy, head, path), data, blob(copy, tip, path), notes)
+                results[path] = merge3(path, bases[path], data, blob(copy, tip, path), notes)
             except Conflict as error:
-                refused[path] = f"{error}; your text is kept in {keep_aside(root, path, data)}"
+                refused[path] = f"{error}; your text is kept in {keep_aside(root, path, data, keep)}"
         with tempfile.TemporaryDirectory() as scratch:
             env = {"GIT_INDEX_FILE": str(Path(scratch, "index"))}
             git(copy, "read-tree", tip, env=env)
@@ -414,7 +423,8 @@ def publish(root: Path, paths: list[str], message: str) -> str | None:
                                        "written, the edits stay in the copy")
                 continue
             git(copy, "update-ref", f"refs/remotes/{REF}", commit)
-        reset_paths(copy, wanted)
+        if carried is None:
+            reset_paths(copy, wanted)
         fast_forward(root)
         for note in notes:
             print(f"records: {note}", file=sys.stderr)
@@ -530,15 +540,51 @@ def seed(root: Path, source: str) -> str:
     return commit_sha
 
 
-def absorb(root: Path, source: str) -> list[str]:
-    """A merge that brought records back into this checkout's index (a branch made before the records left main, meeting a
-    main that still held them): the records branch takes `source`'s records (seed), the index drops them, the links come
-    back. Returns the paths dropped."""
+def tracked_records(root: Path, ref: str) -> list[str]:
+    """The record paths `ref` holds (RECORD_PATHS and TODO.md)."""
+    listed = git(root, "ls-tree", "-r", "-z", "--name-only", ref, "--", *LINKS).stdout.decode()
+    return [p for p in listed.split("\0") if p]
+
+
+def is_view(path: str) -> bool:
+    return path in VIEWS or bool(re.fullmatch(r"docs/tasks/backlog/[^/]+/README\.md", path))
+
+
+def carry(root: Path, base: str, head: str = "HEAD") -> list[str]:
+    """A branch made before the records left main, landing on a main that holds none: its record changes since `base` (the
+    merge base), merged onto the records branch like any write (merge3, field by field for tickets), pushed without force.
+    The generated views are left out. A record that cannot merge is kept under the repository's records-kept folder (it
+    outlives the landing's worktree), said, and the rest published. Returns the paths carried."""
+    root = Path(root)
+    ensure(root)
+    raw = git(root, "diff", "-z", "--no-renames", "--raw", base, head, "--", *LINKS).stdout.decode().split("\0")
+    changed = [path for info, path in zip(raw[0::2], raw[1::2])
+               if path and not is_view(path) and "120000" not in info.split()[:2]]
+    if not changed:
+        return []
+    carried = {p: (blob(root, base, p), blob(root, head, p)) for p in changed}
+    keep = Path(out(root, "rev-parse", "--path-format=absolute", "--git-common-dir")) / "records-kept"
+    subject = out(root, "log", "-1", "--format=%s", head)
+    with locked(root):
+        fetch(root)
+        try:
+            publish(root, changed, f"Records carried from a branch made before the records left main: {subject}",
+                    carried=carried, keep=keep)
+        except Conflict as error:
+            print(f"records: RED: {error}", file=sys.stderr)
+    return changed
+
+
+def drop_records(root: Path) -> list[str]:
+    """Take the record paths out of this checkout's index and tree, and put the links back. A file there that git does not
+    track (an unsaved record) is kept in .records.kept first and said."""
     root = Path(root)
     listed = [p for p in git(root, "ls-files", "-z", "--", *LINKS).stdout.decode().split("\0") if p]
-    if not listed:
-        return []
-    seed(root, source)
+    loose = [p for p in git(root, "ls-files", "-z", "--others", "--", *LINKS).stdout.decode().split("\0") if p]
+    for path in loose:
+        if not (root / path).is_symlink() and (root / path).is_file():
+            print(f"records: {path} was not committed; kept in {keep_aside(root, path, (root / path).read_bytes())}",
+                  file=sys.stderr)
     git(root, "rm", "-r", "-q", "--cached", "--ignore-unmatch", "--", *LINKS)
     for name in LINKS:
         path = root / name
@@ -551,6 +597,33 @@ def absorb(root: Path, source: str) -> list[str]:
     ensure(root)
     sync(root)
     return sorted(set(listed))
+
+
+def carry_branch(root: Path, onto: str) -> list[str]:
+    """land.sh's step for a branch that still holds records while `onto` (main) holds none: its record changes since the
+    merge base go to the records branch (carry), and one commit on the branch takes the records off it, so the merge with
+    main meets no record. Nothing when the branch holds no record or main still does."""
+    root = Path(root)
+    if not tracked_records(root, "HEAD") or tracked_records(root, onto):
+        return []
+    base = out(root, "merge-base", "HEAD", onto)
+    carried = carry(root, base)
+    drop_records(root)
+    git(root, "commit", "-q", "-m", "Records carried to the records branch (tools/records.py carry, FEAT.648)",
+        env=author_env(root))
+    return carried
+
+
+def absorb(root: Path, source: str) -> list[str]:
+    """A merge that brought records back into this checkout's index (a branch made before the records left main, meeting a
+    main that still held them): the records branch takes `source`'s records (seed), the index drops them, the links come
+    back. Returns the paths dropped."""
+    root = Path(root)
+    listed = [p for p in git(root, "ls-files", "-z", "--", *LINKS).stdout.decode().split("\0") if p]
+    if not listed:
+        return []
+    seed(root, source)
+    return drop_records(root)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -567,6 +640,8 @@ def main(argv: list[str] | None = None) -> int:
     grow.add_argument("--from", dest="source", required=True)
     take = sub.add_parser("absorb")
     take.add_argument("--from", dest="source", required=True)
+    move = sub.add_parser("carry")
+    move.add_argument("--onto", required=True)
     args = parser.parse_args(argv)
     root = Path(args.root)
     try:
@@ -583,6 +658,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"records: {pushed[:12]} pushed" if pushed else "records: nothing to publish")
         elif args.command == "seed":
             print(f"records: {seed(root, args.source)[:12]} on {REF}")
+        elif args.command == "carry":
+            print(f"records: {len(carry_branch(root, args.onto))} record paths carried to {REF}")
         elif args.command == "absorb":
             dropped = absorb(root, args.source)
             print(f"records: {len(dropped)} record paths of {args.source} moved to {REF} and out of the index")
