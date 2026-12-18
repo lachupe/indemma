@@ -181,7 +181,8 @@ ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layere
 - Keep the skull marker. Draw falls as pits and other death traps according to their description.
   Omit red plates, city textures and roads in death traps. A room under a bridge
   is below its deck at the river's level. Hobbit-hole architecture belongs to the
-  Shire; outside it use the place's own house type.
+  Shire; outside it use the place's own house type, except a room whose own name says it is a hobbit's home ("hobbit
+  hole", "smial"), which is hobbit-built anywhere (ADR 0422, the user 2026-12-17).
 
 Evidence: [archived geometry and instance choices](../history/todo-before-2026-10-12.md#1-geometry-and-editing-tools),
 Oct 11 direction-first landing (archive: history/changelog-through-2026-10-11.md#2026-10-11--direction-first-the-farm-house-the-fissure-bridge-fornosts-small-houses-the-exit-direction-check-the-stack-proposals-branch-farm-and-directions (git tag docs-archive-2026-10-21)),
