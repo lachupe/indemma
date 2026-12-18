@@ -69,11 +69,14 @@ func run() -> void:
 	loading.details_button.pressed.emit()
 	await settle()
 	check(not app.hud.top_status.visible, "and no status pills: frame times, link, capture and examine wait for the game")
+	loading.details_button.pressed.emit()
+	await settle()
 	app.startup.settle()
 	app.startup.poll()
 	await settle()
 	check(not screen.log_in_button.disabled and not screen.offline_button.disabled,
 		"once the world has loaded, Play online and Play offline open")
+	check(not loading.details.visible, "and the startup details close so they do not cover the start window")
 	var veil: LogoScreen = app.hud.gate.veil
 	check(veil.mouse_filter == Control.MOUSE_FILTER_STOP and veil.ground.mouse_filter == Control.MOUSE_FILTER_STOP,
 		"the backdrop takes the clicks, so none reaches the world behind it")
