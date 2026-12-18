@@ -21,6 +21,10 @@ as they stand before closed_sides, the floors as the planes stage ends and the l
 into the land under the footprint; closed_sides and the exits rule then measure that land, and their letters are final. meets() and
 left_off() only read those letters; nothing moves a level after the stamp (ADR 0288's order, the level after the final letters, is
 replaced: the land the letters are measured on now holds the level, so the letters follow the level and never the reverse).
+A footprint is laid into the land only where it is seated on it (seats(), FIX.976 round 3, the Stabilize session's revision of ADR
+0423 after the bake1217zk reds): its level within SEAT_LIMIT of the land the rooms and the hand shaped under its cells, and no land of
+that shaping more than SEAT_LIMIT above it (a cave under its hill, a gem's summit). An unseated footprint keeps that land; its level
+still stands in heights.json and its offset is reported (`on_the_land`). left_off() judges only the laid footprints.
 A footprint none of these reach has no level and is listed: a bake defect the rule test counts. Each level's rule is in the bake's report
 (`by`), never in the game's file.
 
@@ -40,6 +44,7 @@ from bake.side_plan import closed_sides
 from bake.inputs import miniature_levels
 from bake.side_plan import side_record as sr
 from bake.shared.grid import FINE, STEP_MAX as LAND_STEP
+from bake.land.room_heights import SEAT_LIMIT
 
 TOWARD = {"n": (0, 1), "e": (1, 0), "s": (0, -1), "w": (-1, 0)}
 SHUT = (sr.CLIFF_LETTER, sr.CLIMB_LETTER)
@@ -145,15 +150,15 @@ def levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at):
     return out, by, unlevelled
 
 
-def left_off(spec, rooms, blocks, box, storeys, out, by, lifts=None):
-    """{space id: {room: (floor - level, its side letter toward the footprint)}} of every footprint of `out` but a miniature's, each room that
+def left_off(spec, rooms, blocks, box, storeys, out, laid, lifts=None):
+    """{space id: {room: (floor - level, its side letter toward the footprint)}} of every footprint stamp() laid (`laid`), each room that
     would meet it (meets()) but stands more than LAND_STEP off its level with its side toward it open: a seam the land's own side rule left."""
     lifts = lifts or {}
     at = cells_of(blocks, box, storeys)
     found = {}
-    for sid in sorted(out):
+    for sid in sorted(set(out) & set(laid)):
         footprint = (spec.get(sid) or {}).get("footprint")
-        if by.get(sid) == "miniature" or not footprint:
+        if not footprint:
             continue
         open_, _shut = beside(footprint, rooms, at)
         level = out[sid]["level"]
@@ -184,14 +189,20 @@ def meets(spec, rooms, blocks, box, storeys, out, by, lifts=None):
     return found
 
 
+def seats(level, land):
+    """Whether a footprint of `level` is laid into the land: `land` (the land the planes stage shaped, before the stamp, at the points the
+    stamp would write) stands within SEAT_LIMIT of it on the mean and nowhere more than SEAT_LIMIT above it, no cover built over it."""
+    return abs(float(land.mean()) - level) <= SEAT_LIMIT and float(land.max()) - level <= SEAT_LIMIT
+
+
 def stamp(fine, box, spec, out, by, held):
-    """The level of every footprint of `out` but a miniature's laid into `fine` (in place) under its cells, but the points `held` (bool, the
-    rooms' blocks, the doors' thresholds, the water, the mouths' land), by land_mask.write() over the footprint's window with `held` kept.
-    Returns {space id: points laid}."""
+    """The level of every footprint of `out` but a miniature's laid into `fine` (in place) under its cells where seats() it on the land
+    `fine` holds, but the points `held` (bool, the rooms' blocks, the doors' thresholds, the water, the mouths' land), by land_mask.write()
+    over the footprint's window with `held` kept. Returns ({space id: points laid}, {space id unseated: mean land - level})."""
     import numpy as np
     from bake.shared import land_mask
     rows, columns = fine.shape
-    laid = {}
+    laid, on_the_land = {}, {}
     for sid in sorted(out):
         footprint = (spec.get(sid) or {}).get("footprint")
         if by.get(sid) == "miniature" or not footprint:
@@ -200,20 +211,26 @@ def stamp(fine, box, spec, out, by, held):
         for x, y in set(map(tuple, footprint)):
             i0, j0 = (x - box["west"]) * FINE, (box["north"] - y) * FINE
             under[max(j0, 0):max(min(j0 + FINE, rows), 0), max(i0, 0):max(min(i0 + FINE, columns), 0)] = True
-        if not under.any():
+        free = under & ~held
+        if not free.any():
             laid[sid] = 0
+            continue
+        level = out[sid]["level"]
+        if not seats(level, fine[free]):
+            on_the_land[sid] = round(float(fine[free].mean()) - level, 2)
             continue
         js, is_ = np.nonzero(under)
         j0, j1, i0, i1 = int(js.min()), int(js.max()) + 1, int(is_.min()), int(is_.max()) + 1
         keep = held[j0:j1, i0:i1]
-        laid[sid] = land_mask.write(fine, np.full((j1 - j0, i1 - i0), out[sid]["level"], fine.dtype), mask=under[j0:j1, i0:i1] & ~keep,
+        laid[sid] = land_mask.write(fine, np.full((j1 - j0, i1 - i0), level, fine.dtype), mask=under[j0:j1, i0:i1] & ~keep,
                                     win=(j0, j1, i0, i1), keep=keep)["written"]
-    return laid
+    return laid, on_the_land
 
 
 def decide(spec, rooms, miniatures, fine, cuts, box, storeys, held):
     """levels() on the letters and floors of heights.json `rooms` before closed_sides and on the land `fine` before the stamp, then stamp()
-    into `fine`: the one decision of each footprint's level. Returns ({space id: {"level"}}, by, unlevelled, laid, storeys)."""
+    into `fine` where seats() holds: the one decision of each footprint's level and of whether it is laid. Returns ({space id: {"level"}},
+    by, unlevelled, laid, on_the_land, storeys)."""
     from bake.shared import land_samples
     blocks = closed_sides.blocks_of(rooms, box)
     before = fine.copy()
@@ -225,20 +242,21 @@ def decide(spec, rooms, miniatures, fine, cuts, box, storeys, held):
         return land_samples.sample(before, box, east, north)
 
     out, by, unlevelled = levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at)
-    return out, by, unlevelled, stamp(fine, box, spec, out, by, held), storeys
+    laid, on_the_land = stamp(fine, box, spec, out, by, held)
+    return out, by, unlevelled, laid, on_the_land, storeys
 
 
 def final(rooms, spec, lifts, blocks, box, decided, settle_sides):
     """settle_sides(rooms) first, the last steps that write a side's letter (closed_sides on the stamped land, then the exits rule), then
     meets() and left_off() of the decided levels on those final letters; the levels stay as decided. Returns (heights.json `spaces` {id:
-    {"level", "meets"}}, what settle_sides returned, the report {"by", "unlevelled", "left_off", "laid"})."""
-    out, by, unlevelled, laid, storeys = decided
+    {"level", "meets"}}, what settle_sides returned, the report {"by", "unlevelled", "left_off", "laid", "on_the_land"})."""
+    out, by, unlevelled, laid, on_the_land, storeys = decided
     settled = settle_sides(rooms)
     spaces = {sid: dict(row) for sid, row in out.items()}
     for sid, ids in meets(spec, rooms, blocks, box, storeys, spaces, by, lifts).items():
         spaces[sid]["meets"] = ids
-    return spaces, settled, {"by": by, "unlevelled": unlevelled, "laid": laid,
-                             "left_off": left_off(spec, rooms, blocks, box, storeys, spaces, by, lifts)}
+    return spaces, settled, {"by": by, "unlevelled": unlevelled, "laid": laid, "on_the_land": on_the_land,
+                             "left_off": left_off(spec, rooms, blocks, box, storeys, spaces, laid, lifts)}
 
 
 def kept(shape, box, rooms, doors):

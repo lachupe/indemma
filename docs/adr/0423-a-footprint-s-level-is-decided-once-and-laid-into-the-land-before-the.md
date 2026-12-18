@@ -1,12 +1,19 @@
 # 0423 — A footprint's level is decided once and laid into the land before the side letters
 Status: accepted
-Date: 2026-12-17   Decided by: the Stabilize session (a technical order; option 1 of FIX.976's order question, not a visible decision of the user)
+Date: 2026-12-17, revised 2026-12-18   Decided by: the Stabilize session (a technical order; option 1 of FIX.976's order question, not a visible decision of the user)
 Tags: bake, land, spaces   Tickets: FIX.976, FIX.971   Revises: 0288 (the order of the level and the final side letters)
 
 ## Evidence
 FIX.976's old bugs check, 2026-12-17: the bake's planes_faces.json `footprint_levels.left_off` held 12 footprints (an open room more
 than a step off the level, a seam with no face), because the land under a footprint was never laid at its level, so closed_sides
 measured the rooms' sides against land the footprint does not stand on.
+
+Release bake bake1217zk (2026-12-18, the kept failed run against the last release's store) went red with the first decision, which laid
+every footprint's level whatever its distance from the land: the stamp cut the hill over gaping-mountain-chamber to its level 12.6
+(land 12.6..27.6 before; face behind 14265 east fell to 0), dug valley-cave to 25.0 under rooms at 39-42 (a 2.6 deep hollow), cut the
+summit of a-space-in-fornost-1 under its gem from 16.0 to 10.0 (LH.6) and flattened the rim of emyn-nu-fuin-2's mouth (112509 south, a
+cliff); left_off rose from 12 to 81. The land stage's old seat (bake/land/land_lay.py: a footprint more than SEAT_LIMIT off the land the
+rooms shape kept that land) had been removed with the early lay.
 
 ## Context
 ADR 0288 decided the level after the last side letters. Laying the level into the land makes that circular: the level changes the land
@@ -23,6 +30,15 @@ land under a footprint before the stamp is the rooms' blended land (the planes t
 the stamped land; their letters are final. footprint_levels reads those letters only for `meets` and `left_off` (final()) and never
 moves a level. One pass: no loop, no clamp.
 
+Revision of 2026-12-18 (the Stabilize session, after bake1217zk): the same decision also decides whether a footprint is laid. A footprint
+is seated (footprint_levels.seats(), the one rule, called by stamp() inside decide()) only when its level stands within SEAT_LIMIT
+(bake/land/room_heights.py, 4.6) of the mean of the land under its free cells and no point of that land stands more than SEAT_LIMIT above
+it: no roof or cover the shaping built over it (a cave under its hill, a summit under a gem). That land is the land as the planes stage
+shaped it before the stamp (the massifs, the hands' holds, the word cliffs and the join's mouths all run before it), so the seat reads
+the shaping that builds land over caves and the stamp never cuts it. An unseated footprint keeps the land; its level still stands in
+heights.json `spaces` and its offset is reported (`on_the_land`). The land stage still lays no footprint level: the seat is not an
+early lay.
+
 ## Why
 One decision per footprint; the side rule of the land decides the face or the opening on the land the footprint stands on, so an open
 room more than a step off the level is a defect of the land's own rule, not of the order.
@@ -30,7 +46,7 @@ room more than a step off the level is a defect of the land's own rule, not of t
 ## Consequences
 - 0288's order ("the level reads the final side letters") is replaced; its finding stands: no rule reads a letter after it was
   decided for the level, since the letters a level reads are those before the stamp and the stamp is what the final letters measure.
-- `left_off` covers every rule's footprint but a miniature's.
+- `left_off` covers every footprint the stamp laid (seated), of every rule; a miniature's and an unseated footprint's are not judged.
 - The game's land under a footprint is the level; a bake is needed before the levels and letters change on the map.
 
 ## Alternatives considered
@@ -38,4 +54,4 @@ Option 2 (loop until fixed) has no proved end and a bound would be a clamp; opti
 unlaid and shows a face where the land is flat.
 
 ## Sources
-FIX.976; FIX.971; ADR 0286, 0288; bake/planes/footprint_levels.py; bake/planes/planes_faces_stage.py.
+FIX.976; FIX.971; ADR 0286, 0288; the bake1217zk reds; bake/planes/footprint_levels.py; bake/planes/planes_faces_stage.py.

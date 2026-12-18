@@ -98,7 +98,7 @@ class FootprintLevels(unittest.TestCase):
         w = World().room("1", 0, 0, 10.0).room("2", 1, 0, 20.0).room("9", 5, 5, 18.0)
         spec = {"s": {"by": "cells", "display": "portal", "front": "9", "front_at": None, "footprint": FOOT}}
         out, by, _u = fl.levels(spec, w.rooms, w.blocks, BOX, w.storeys, {}, lambda r, s: 0.0, lambda e, n: 0.0)
-        self.assertEqual(fl.left_off(spec, w.rooms, w.blocks, BOX, w.storeys, out, by), {"s": {"1": (-10.0, "F")}})
+        self.assertEqual(fl.left_off(spec, w.rooms, w.blocks, BOX, w.storeys, out, {"s": 1}), {"s": {"1": (-10.0, "F")}})
 
     def meets(self, w, space, miniatures=None, lifts=None):
         spec = {"s": dict({"by": "cells", "display": "portal", "front": "", "front_at": None}, **space)}
@@ -123,8 +123,8 @@ class FootprintLevels(unittest.TestCase):
 
     def decided(self, w, spec, fine=None, held=None, box=BOX):
         out, by, unlevelled = fl.levels(spec, w.rooms, w.blocks, box, w.storeys, {}, lambda r, s: w.ends.get(r, 0.0), lambda e, n: 0.0)
-        laid = {} if fine is None else fl.stamp(fine, box, spec, out, by, held)
-        return out, by, unlevelled, laid, w.storeys
+        laid, on_the_land = ({sid: 1 for sid in out if by.get(sid) != "miniature"}, {}) if fine is None else fl.stamp(fine, box, spec, out, by, held)
+        return out, by, unlevelled, laid, on_the_land, w.storeys
 
     def test_each_level_is_decided_once_and_no_later_letter_moves_it(self):
         w = World().room("1", 0, 0, 10.0, end=7.0).room("2", 1, 0, 10.5)
@@ -146,16 +146,16 @@ class FootprintLevels(unittest.TestCase):
         w = World().room("1", 0, -2, 10.0).room("2", 1, -2, 20.0).room("9", 5, 5, 18.0)
         spec = {"s": {"by": "cells", "display": "portal", "front": "9", "front_at": None, "footprint": SOUTH},
                 "m": {"by": "cells", "display": "portal", "front": "", "front_at": None, "footprint": [(2, -1)]}}
-        fine = np.zeros((24, 24), np.float32)
+        fine = np.full((24, 24), 17.0, np.float32)
         held = np.zeros(fine.shape, bool)
         held[8:16, 0:2] = True
         out, by, _u = fl.levels(spec, w.rooms, w.blocks, box, w.storeys, {"m": 3.0}, lambda r, s: 0.0, lambda e, n: 0.0)
-        laid = fl.stamp(fine, box, spec, out, by, held)
+        laid, on_the_land = fl.stamp(fine, box, spec, out, by, held)
         level = out["s"]["level"]
         self.assertTrue((fine[8:16, 2:16] == level).all())
-        self.assertTrue((fine[held] == 0.0).all())
-        self.assertTrue((fine[8:16, 16:24] == 0.0).all() and (fine[:8] == 0.0).all() and (fine[16:] == 0.0).all())
-        self.assertEqual(laid, {"s": 8 * 14})
+        self.assertTrue((fine[held] == 17.0).all())
+        self.assertTrue((fine[8:16, 16:24] == 17.0).all() and (fine[:8] == 17.0).all() and (fine[16:] == 17.0).all())
+        self.assertEqual((laid, on_the_land), ({"s": 8 * 14}, {}))
 
     def test_letters_closed_sides_measures_on_the_stamped_land_leave_no_footprint_off_for_its_level(self):
         import numpy as np
@@ -170,10 +170,10 @@ class FootprintLevels(unittest.TestCase):
         spec = {"s": {"by": "cells", "display": "portal", "front": "1", "front_at": None, "footprint": [(2, 2)]}}
         fine = np.zeros((32, 32), np.float32)
         fine[:, 24:] = 10.0
-        fine[8:16, 16:24] = 5.0
+        fine[8:16, 16:24] = 4.0
         decided = fl.decide(spec, rooms, {}, fine, None, box, storeys, fl.kept(fine.shape, box, rooms, []))
         blocks = closed_sides.blocks_of(rooms, box)
-        self.assertEqual(fl.left_off(spec, rooms, blocks, box, storeys, decided[0], decided[1]), {"s": {"2": (10.0, "S")}})
+        self.assertEqual(fl.left_off(spec, rooms, blocks, box, storeys, decided[0], decided[3]), {"s": {"2": (10.0, "S")}})
 
         def measure_the_stamped_land(rows):
             closed_sides.apply(rows, fine, None, box, {}, set(), None, None, [])
@@ -191,21 +191,59 @@ class FootprintLevels(unittest.TestCase):
         doors = door_sites.doors_of([{"space": "s", "room": "r", "side": "east", "display": "portal", "icon": "house", "cells": [[3, 4]]}],
                                     {"r": (2.0, 4.5, 1.0, 1.0)})
         spec = {"s": {"footprint": [(3, 4), (4, 4), (3, 5), (4, 5)]}}
-        out, by = {"s": {"level": 20.0}}, {"s": "front open"}
+        out, by = {"s": {"level": 17.0}}, {"s": "front open"}
         for held, buried in ((np.zeros((80, 80), bool), True), (fl.kept((80, 80), box, rooms, doors), False)):
             fine = np.full((80, 80), 14.0, np.float32)
-            laid = fl.stamp(fine, box, spec, out, by, held)
+            laid, _on_the_land = fl.stamp(fine, box, spec, out, by, held)
             self.assertGreater(laid["s"], 0)
             self.assertEqual(bool(door_sites.faults(fine, box, doors, rooms)), buried)
 
     def test_left_off_reads_every_rule_but_a_miniatures(self):
         w = World().room("1", 0, 0, 10.0, end=0.0).room("2", 1, 0, 20.0)
         spec = {"s": {"by": "cells", "display": "portal", "front": "1", "front_at": None, "footprint": FOOT}}
-        out, by, _u, _l, _s = self.decided(w, spec)
+        out, by, _u, laid, _o, _s = self.decided(w, spec)
         self.assertEqual(by["s"], "front open")
-        self.assertEqual(fl.left_off(spec, w.rooms, w.blocks, BOX, w.storeys, out, by), {"s": {"2": (10.0, "F")}})
-        out, by, _u = fl.levels(spec, w.rooms, w.blocks, BOX, w.storeys, {"s": 0.0}, lambda r, s: 0.0, lambda e, n: 0.0)
-        self.assertEqual(fl.left_off(spec, w.rooms, w.blocks, BOX, w.storeys, out, by), {})
+        self.assertEqual(fl.left_off(spec, w.rooms, w.blocks, BOX, w.storeys, out, laid), {"s": {"2": (10.0, "F")}})
+        self.assertEqual(fl.left_off(spec, w.rooms, w.blocks, BOX, w.storeys, out, {}), {})
+
+    def stamped(self, land, level=10.0):
+        import numpy as np
+        box = {"west": 0, "east": 2, "south": 0, "north": 2}
+        spec = {"s": {"footprint": [(1, 1)]}}
+        fine = np.full((24, 24), 10.0, np.float32)
+        fine[8:16, 8:16] = land
+        laid, on_the_land = fl.stamp(fine, box, spec, {"s": {"level": level}}, {"s": "front open"}, np.zeros(fine.shape, bool))
+        return fine[8:16, 8:16], laid, on_the_land
+
+    def test_a_roofed_cave_footprint_is_never_stamped(self):
+        import numpy as np
+        hill = np.full((8, 8), 11.0, np.float32)
+        hill[2:6, 2:6] = 10.0 + fl.SEAT_LIMIT + 3.0
+        under, laid, on_the_land = self.stamped(hill)
+        self.assertEqual((laid, list(on_the_land)), ({}, ["s"]))
+        self.assertTrue((under == hill).all())
+
+    def test_a_footprint_more_than_seat_limit_off_the_land_keeps_the_land(self):
+        for land in (10.0 + fl.SEAT_LIMIT + 0.5, 10.0 - fl.SEAT_LIMIT - 0.5):
+            under, laid, on_the_land = self.stamped(land)
+            self.assertEqual((laid, on_the_land), ({}, {"s": round(land - 10.0, 2)}))
+            self.assertTrue((under == land).all())
+
+    def test_a_seated_footprint_is_laid_and_left_off_stays_empty_for_it(self):
+        import numpy as np
+        from bake.side_plan import closed_sides
+        box = {"west": 0, "east": 3, "south": 0, "north": 3}
+        rooms = {"1": {"floor": 10.0, "sides": "SSSS", "core": [10, 14, 10, 14], "inset": [2, 2, 2, 2]}}
+        spec = {"s": {"by": "cells", "display": "portal", "front": "1", "front_at": None, "footprint": [(2, 2)]}}
+        fine = np.full((32, 32), 10.0, np.float32)
+        fine[8:16, 16:24] = 10.0 + fl.SEAT_LIMIT - 0.5
+        decided = fl.decide(spec, rooms, {}, fine, None, box, {"1": 0}, fl.kept(fine.shape, box, rooms, []))
+        self.assertEqual(decided[1]["s"], "front open")
+        self.assertEqual((decided[3], decided[4]), ({"s": 64}, {}))
+        self.assertTrue((fine[8:16, 16:24] == 10.0).all())
+        blocks = closed_sides.blocks_of(rooms, box)
+        _out, _settled, report = fl.final(rooms, spec, {}, blocks, box, decided, lambda rows: None)
+        self.assertEqual(report["left_off"], {})
 
 
 if __name__ == "__main__":
