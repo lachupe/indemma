@@ -10,6 +10,9 @@ verification: {"test": "Clicking a player does not leak examine output into the 
 topic_plan: "self"
 fast_check: "Focused GDScript transcript/examine suppression smoke test"
 deep_check: "quick_gate.sh"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 2 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1265 — Transcript shows examine output when clicking on a player
