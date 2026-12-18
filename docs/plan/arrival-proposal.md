@@ -1,5 +1,5 @@
 ---
-status: proposal
+status: design
 checked: 2026-12-18
 ---
 # Arrival: the start place built in Loading, no hold in play, the placed things baked
