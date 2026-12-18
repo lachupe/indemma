@@ -1,14 +1,13 @@
 ---
 id: "FIX.1114"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "e14b7eb3093d 2026-12-12"
 asked_user: "2026-12-16 e14b7eb3093d 1da29511ed256407 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # FIX.1114 — Third person: the camera follows the mouse by default

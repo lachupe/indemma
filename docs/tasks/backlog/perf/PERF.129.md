@@ -39,6 +39,7 @@ Fact and owner: memory.room_budget; new: the disk level's validity (owner FrameC
 ## Decisions and evidence
 
 - Proposal accepted by the user 2026-12-16; disk size and format to settle in refinement with PERF.36's owner.
+- Runtime-built study 2026-12-17 (indemma-knowledge `studies/loading-1216/runtime-built.md`; the user: "I want everything to be loaded before we actually let player in"): what a region holds in the cache is 60-100 nodes and 0.15-0.3 MB of meshes a room; the whole world is about 5-7 GB and two million nodes (22,838 rooms), so the disk level is the only way to keep it and the ADR 0404 size (4-8 GB) matches. Forest tour: 219 rooms, 9,278 code-built nodes / 1,533 unique meshes / 31 MB plus 6,242 derived nodes / 59.5 MB; Bree 174 rooms; a relocation builds 20-60 rooms (arrival fill 9.6-18.1 s after Play today). The disk level reads rooms the ring needs at the PERF.141 hold, fed by PERF.36's tiles; the per-room share that stays live (doors' state, exit markers, discovery) is not stored.
 
 ## Handoff / resume
 

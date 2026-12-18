@@ -1,5 +1,6 @@
 ---
 name: indemma-report
+disable-model-invocation: true
 description: >-
   Give the user the standing status report of Indemma in its fixed format (where things stand; bugs and map edits
   closed, being worked, awaiting check, open; main topics; next plan; decisions made and open). Use when the user says
