@@ -46,3 +46,14 @@ Implemented: none (record only)
 Validation: none yet
 Next action: Read the arch frame 0 breakdown, then move what it builds into a Loading step.
 Blockers / unverified: none
+
+### 2026-12-18 re-scoped: frame 0 is the program start, not the first frame after Loading (laptop session)
+
+In every laptop run of 2026-12-18 the "Long frame 0" line comes right after MapExplorer's start lines (the main core
+line, the caches, the graphics) and long before "Start-up memory" (printed when loading settles): frame 0 is the first
+frame of the program, the HUD and its windows made behind the splash (2.1-2.6 s, before.other 1.7-2.1 s, +5,626 nodes,
++380-520 MB), inside the boot stage (11.2-12.4 s). Nothing the player sees freezes there; moving that work to a later
+Loading step only moves it. The cost the player waits for is the boot itself: about 11 s before Loading begins.
+New outcome: the program start (boot) under 5 s on the laptop: make the HUD's windows when first opened instead of all
+at start, and name what before.other holds (PERF.149) first. The original acceptance (frame 0 under 100 ms by moving its
+work into Loading) is dropped.
