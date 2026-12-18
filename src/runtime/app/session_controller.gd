@@ -895,9 +895,24 @@ func install_sink() -> void:
 			if readers != null and readers.skill_intel != null:
 				readers.skill_intel.note_command(text),
 		func(text: String) -> void:
+			note_group_tell_sent(text),
+		func(text: String) -> void:
 			if ui.hud != null:
 				ui.hud.line_sent(text)]
 	sink.on_unechoed = func(said: String) -> void: capture.capture.login_noted.emit(said)
+
+func note_group_tell_sent(text: String) -> void:
+	var body: String = CommsFeed.group_tell_command_text(text)
+	if body.is_empty():
+		return
+	if readers != null and readers.comms_feed != null:
+		readers.comms_feed.on_group_tell({"speaker": "you", "text": body})
+	var line: String = "You tell the group '%s'" % body
+	if important_log != null:
+		important_log.add_local_group_tell(line)
+	elif console != null:
+		console.write_log_note(line, "", {"plain": line, "text": line, "local": true, "route": "log",
+			"source": "group_tell", "tags": ["comm", "comm.gtell"]})
 
 func on_log_line(entry: Dictionary) -> void:
 	if str(entry.get("route", "log")) != "screen":
