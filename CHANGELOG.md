@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-18 — Ticket pictures can show a room's secret exits found or unfound.
+
+## 2026-12-18 — Ticket pictures can show a room's secret exits found or unfound.
+
 ## 2026-12-18 — the asset list no longer counts stairs and slopes the game picks by their row as unused
 
 ## 2026-12-18 — asset list counts pieces named only by catalogues as unused
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — Hover over FPS to see recent command, text and scenery delays. Local performance logs include combat signals and loading queues.
 
 ## 2026-12-15 — The README now covers installation and development requirements. The decision index separates proposals and archived rules, and session briefs follow replacements.
-
-## 2026-12-15 — The status board now carries project notices and topic handovers. Start with tools/status.py brief to find the current handover or ticket.
-
-## 2026-12-15 — Sessions can locate the assigned goal and original decisions with tools/status.py brief ID. The board distinguishes open and set-aside tickets and verification checks the landed work.
