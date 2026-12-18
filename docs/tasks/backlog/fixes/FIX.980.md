@@ -1,14 +1,13 @@
 ---
 id: "FIX.980"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/980-discovery-setup-1217"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T19:18:15Z"}
+landed: "73591239e5fd 2026-12-18"
+proven: "eda70d7284d8 2026-12-18 test_verify_tickets.py"
 ---
 
 # FIX.980 — Capture set-up for found and unfound secret exits: a profile line the capture console accepts
