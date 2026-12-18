@@ -31,6 +31,8 @@ Fact and owner: none (a bake cache, the bake's own).
 
 A rule test in tests/ for the fork case; the step-5 log of the second of two identical bakes says the shifts were read back.
 
+Named checks: tests/test_story_cache.py asserts that a fork whose child's code the record sees does not mark the record unseen, and a pass running code the record cannot see is still not kept.
+
 ## Decisions and evidence
 
 - 2026-12-07, the Bake reshaping coordinator through the laptop coordinator: file as P3, bake speed/safety (the warm read-back

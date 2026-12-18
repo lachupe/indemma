@@ -29,6 +29,8 @@ Fact and owner: to look up (tools/facts.py who) when work starts.
 
 The rule check; a picture of 120520 after landing.
 
+Named checks: a new test: test_rock_meshes_closed.py (to be written by the fix: the rock drawer's meshes are closed and every face points outward).
+
 ## Decisions and evidence
 
 Filed 2026-12-17 by the Stabilization session (request intake). Duplicate check: "black triangles", "120520": no hit.
@@ -41,3 +43,8 @@ Implemented: nothing
 Validation: none
 Next action: name the model (node picking on 120520's window) and look at its mesh
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 120520
+Look from the south at the rock in the upper part.

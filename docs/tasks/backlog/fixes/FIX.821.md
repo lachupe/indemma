@@ -28,6 +28,8 @@ select, then cut it.
 
 A smoke for the rule, and the user's look online.
 
+Named checks: a new test: base_footprint_smoke.gd (to be written by the fix: the game's memory at the character select stays under the footprint limit and the check warns on a rise).
+
 ## Decisions and evidence
 
 - Crash log and the session's lines: <storage>/crash-1203/godot-0053.log (main 932113188, 2026-12-03 00:53).

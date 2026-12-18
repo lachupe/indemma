@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1256"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "2e20bacc45867c6f4b95c07c1ec36b4f"
 requested_at: "2026-11-28T00:20:11Z"
 covered_by: "FIX.793"
+landed: "97fcf0ea9d09 2026-12-18"
+stage: "shots"
+stage_note: "landed 2026-12-18: its rooms changed in the package of FIX.793 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1256 — this probably is hewn stone, but it needs a better texture then

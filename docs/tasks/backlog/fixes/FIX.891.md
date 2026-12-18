@@ -1,14 +1,13 @@
 ---
 id: "FIX.891"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Coordinator"
-stage: "package"
-branch: "fix/FIX.891-remote-gate-checkout-1217@2962eaa83f"
-stage_note: "gated 2026-12-17 (batch 19); no bake"
+owner: "unassigned"
+landed: "2962eaa83ffd 2026-12-18"
+proven: "84f67997d190 2026-12-18 test_remote_gate.py"
 ---
 
 # FIX.891 — tools/remote_gate.sh cannot run on the test machine: its test checkout ~/mume/indemma-tests does not exist
@@ -28,3 +27,15 @@ Fact and owner: where a remote gate runs: tools/remote_gate.sh (machine.conf key
 ## Handoff / resume
 
 Updated: 2026-12-04 CET
+
+## Validation
+
+Named checks: tests/test_remote_gate.py asserts that remote_gate.sh finds or creates its test checkout on a fresh test machine, or the tool is gone with its mentions.
+
+## Fix 2026-12-17 (old bugs batch 19)
+
+Still real on 2026-12-17: the test machine had neither the test checkout nor any folder of that name. remote_gate.sh now makes
+a missing test checkout itself, as a detached worktree of the test machine's main checkout (REMOTE_GATE_MAIN, default the
+main checkout's folder name under ~/mume) under a lock in its git common dir, readies it with tools/worktree_setup.sh, then
+gates as before. tests/test_remote_gate.py: the made checkout (a worktree of the main one, setup once, then the usual
+sequence) and the refusal when neither checkout exists. Manual: docs/manual/tests-and-gates.md (remote_gate.sh). No bake.

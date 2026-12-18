@@ -36,6 +36,8 @@ Fact and owner: to look up (tools/facts.py who) when work starts; a new row if n
 
 The census named in the acceptance as a rule test; pictures of the covered rooms after the bake.
 
+Named checks: tests/test_way_pieces.py asserts that no way lacks an opening piece, no side is open without a way, and the opening is at least the way's width.
+
 ## Decisions and evidence
 
 Filed 2026-12-16 by the Stabilization session from a ticket analysis (<storage>/ticket-analysis-1216/clusters.md, its class table names every covered ticket with the user's words). Duplicate check: task_index.py find on about 20 phrasings, hits only the covered tickets.
@@ -48,3 +50,8 @@ Implemented: nothing
 Validation: none
 Next action: refine (indemma-refine) and find the drawer that writes the fault
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 9209, 6919, 986, 1021, 9211, 5606
+Look from the west at the opening of 6919 and 5606, from the north at 1021 and from the south at 9211.

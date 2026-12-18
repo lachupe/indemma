@@ -21,9 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 - <Compatibility requirement when relevant.>
 
 ## Validation
-
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Named checks: a new test: test_way_stays_in_its_rooms.py (to be written by the fix: a slope or stair way draws only between its own two rooms and never reaches into the next room).
 
 ## Decisions and evidence
 
@@ -46,3 +44,8 @@ Blockers / unverified: <explicit, or none>
 bake/tools/vertical_ways_census.py over pkg29's baked world: piece_into_neighbour 5 (ceiling 3; main has 0 of these). All in frame space:ost-in-edhil, from the temple batch:
 13253 up slope into 13250; 13254 up slope into 13251; 13255 up slope into 13252; 13294 up slope into 13295; 99129 up stairs into 13291.
 The user (2026-12-12): raise the ceiling 3 -> 5 to land pkg29 for the release; lower it back to 3 or below when these are fixed.
+
+## Capture
+
+Capture rooms: 13253, 13254, 13255, 13294, 99129
+Look from the south at the ways between the rooms.

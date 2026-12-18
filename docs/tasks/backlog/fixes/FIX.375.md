@@ -24,6 +24,8 @@ From the in-game requests MAPEDIT.345, MAPEDIT.349, MAPEDIT.369, MAPEDIT.382, MA
 
 Focused check for the rule; `tools/quick_gate.sh --auto`.
 
+Named checks: a new test: test_closed_sides_look.py (to be written by the fix: every side without an exit draws a closed side, as a rule over all rooms).
+
 ## Decisions and evidence
 
 Room ids and cells: the MAPEDIT tickets above.
@@ -45,3 +47,8 @@ FIX.1193 (an exit opens its side, a side with no exit shows a blocker, never a b
 (a closed side is natural land), 0052 (exits alone decide passage), 0053 (a closed side between different land is abrupt; inside one
 body of connected rooms the land stays smooth). The same-land case (the Greyflood field line, field against field with no exit)
 is not settled by 0053 rule 6 ("the side follows the words"). Next: FEAT.226's hills phase with a bake; no second system here.
+
+## Capture
+
+Capture rooms: 117097, 120267, 120799, 11482
+Look from the south at the north side of 117097, then from the north at the south side of 120799.

@@ -26,6 +26,8 @@ Fact and owner: way.side_drawn (src/runtime/rooms/way_object.gd:filling, what fi
 
 A view of 111448 facing south after the bake; door_fit unchanged.
 
+Named checks: a new test: test_leaf_reads_as_door.py (to be written by the fix: a leaf with no wall kit in a natural place gets a textured material and a frame or posts).
+
 ## Decisions and evidence
 
 Picture: <storage>/verify/new-1205b/pics/FIX_922_door_form__111448S-eyes.png. P3 (the Coordinator, 2026-12-05).
@@ -39,6 +41,10 @@ Validation: none
 Next action: read why this leaf gets no texture or posts (WayObject's leaf for a door with no kit wall) and whether it is the same for every forest door.
 Blockers / unverified: none
 
+## Capture
+
+Capture rooms: 111448
+Look from the south at the door.
 ## State 2026-12-17 (old bugs batch 21)
 
 The way has changed since the 12-05 picture: today's ways.json row 111448:south|111647:north stands in a cliff face's

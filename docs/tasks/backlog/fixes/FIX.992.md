@@ -40,6 +40,8 @@ Reproduce the headless budget probe in the linked study. Add the composition inv
 run the selected checks and required gate. Separately measure remaining indivisible rooms/chunks: correct accounting
 does not preempt a single expensive call or make the 15 ms goal pass by itself.
 
+Named checks: frame_budget_smoke asserts that a streaming operation consumes the same budget with or without named scopes, nested scopes charge once, and an exhausted cap leaves no time for later ordinary work.
+
 ## Decisions and evidence
 
 [Rendering proof, 2026-12-07](../../../perf/rendering-proof-2026-12-07.md), section 2. Against main 151fe3ff5b, the test

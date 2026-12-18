@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/957-storey-off-land-1217"
+assignment: {"session": "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485", "machine": "archalpha", "started": "2026-12-18T05:03:27Z"}
 ---
 
 # FIX.957 — Open sides of model-building rooms whose kit pieces stand on another floor (storeys, cellars, towers)
@@ -27,6 +30,8 @@ Fact and owner: find with `tools/facts.py who` (side pieces' floor vs the room's
 
 Rule test, quick_gate, a coordinator bake, side_closers_census shows no own_off_line on model rooms; views 6169:eyes:0,
 9175:eyes:0, 17768:eyes:0, 14410:eyes:0.
+
+Named checks: tests/test_side_closers_census.py asserts that no side of a room under a building model is open with its own kit pieces off the room's floor (own_off_line count 0).
 
 ## Decisions and evidence
 
@@ -52,5 +57,39 @@ Updated: 2026-12-17
 Commit: none
 Implemented: nothing (cause and plan above)
 Validation: none
+Next action: find the owner of the pieces' floor
+Blockers / unverified: none
+Updated: 2026-12-18 CET
+Commit: branch fix/957-storey-off-land-1217 (Refs: FIX.957)
+Implemented: the world's part. spaces.off_land() is the one answer to "is this room off the land?" (fact room.off_land): a story
+storey, or a drawn floor half a storey or more off its floor (a land room aside). The 27 storey-0 rooms of heights.json drawn a storey
+over or under their land (6169, 14411, 17767-17770 among them) are no longer laid by the land pass on height_fine;
+side_frames.world_storeys() lays their kit on their own floor (spaces.off_storeys()). The side plan reads the same rule from the
+found lifts (dry run: plan and final name the same 120 rooms). The storey-only side_frames.off_storey() is gone.
+Validation: rule tests in tests/test_side_frames.py; dry run over heights.json; quick_gate. No bake.
+Next action: coordinator bake, side_closers_census (own_off_line on 6169, 14411, 17767-17769), views 6169:eyes:0, 17768:eyes:0,
+14411:eyes:0. Then the frame rooms: 9175 and 14410 are not world rooms (no heights.json row), nor 18761 S and 18548 E; their
+own_off_line has another cause, not touched here.
+2026-12-18 (bake1218all preflight T7 8 "no record" on 5992, 5993, 6142, 6155): the plan and the pieces each computed the split's `off`,
+the kept plan by the old rule. The side plan now records its `off` in sides.json (schema 2) and side_pieces splits by it; the preflight
+names an older plan a layout change.
+Blockers / unverified: the bake and the census; the frame rooms above.
+
+## Capture
+
+Capture rooms: 6169, 9175, 17768, 14410
+Look from the south from inside the room.
 Next action: off_land()/off_storey() name storey-0 rooms whose stand is a storey off their level; check that the side plan agrees; coordinator bake; side_closers_census
 Blockers / unverified: needs a bake; the plan-stage rows lack stands
+Updated: 2026-12-17 CET
+Commit: branch fix/957-storey-off-land-1217 (Refs: FIX.957)
+Implemented: the world's part. spaces.off_land() is the one answer to "is this room off the land?" (fact room.off_land): a story
+storey, or a drawn floor half a storey or more off its floor (a land room aside). The 27 storey-0 rooms of heights.json drawn a storey
+over or under their land (6169, 14411, 17767-17770 among them) are no longer laid by the land pass on height_fine;
+side_frames.world_storeys() lays their kit on their own floor (spaces.off_storeys()). The side plan reads the same rule from the
+found lifts (dry run: plan and final name the same 120 rooms). The storey-only side_frames.off_storey() is gone.
+Validation: rule tests in tests/test_side_frames.py; dry run over heights.json; quick_gate. No bake.
+Next action: coordinator bake, side_closers_census (own_off_line on 6169, 14411, 17767-17769), views 6169:eyes:0, 17768:eyes:0,
+14411:eyes:0. Then the frame rooms: 9175 and 14410 are not world rooms (no heights.json row), nor 18761 S and 18548 E; their
+own_off_line has another cause, not touched here.
+Blockers / unverified: the bake and the census; the frame rooms above.

@@ -24,6 +24,8 @@ exit up. Likely block B5 (a closed side drawn as nothing) or B7 (the land of roo
 
 A before/after capture from the lower room looking west.
 
+Named checks: a new test: test_lower_level_land_seen_from_below.py (to be written by the fix: land of rooms on a higher level is drawn when seen from the lower room, and a closed side shows a face).
+
 ## Decisions and evidence
 
 Reported in chat; no capture yet.
@@ -39,6 +41,9 @@ Validation: none.
 Next action: find the room ids on the map.
 Blockers / unverified: room ids
 
+## Capture
+
+Room: unknown, ask the ticket's owner (the room a few south of the bridge into Ost-in-Edhil; look from it to the west).
 ## State 2026-12-17 (old-bugs batch 11): the rooms
 
 From the bridge: 12833 On a Plank Bridge, 12834 East of a Small Bridge, up to 12638 Ost-in-Edhil's Gate, south 13320 Remnants of the City

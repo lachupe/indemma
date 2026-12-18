@@ -33,6 +33,8 @@ Make the floor cheaper for the GPU without changing its look.
 
 render_probe as above, before/after on the same machine; arch pictures; tools/quick_gate.sh.
 
+Named checks: tests/test_shader_inputs.py and shader_compile_smoke keep passing; the floor's cost is measured with render_probe as in Acceptance.
+
 ## Decisions and evidence
 
 Evidence: sibling `storage/perf/laptop-7fps-2026-11-20.md` (raw runs in `storage/perf/laptop-7fps-2026-11-20/`), "Q2". Advised by Fable, 2026-11-20: first stub sections of terrain_body to find the dear loops; then a
@@ -47,3 +49,8 @@ Implemented: nothing
 Validation: none yet
 Next action: stub sections of terrain_body one at a time in an off-screen render_probe run and rank them
 Blockers / unverified: a steady GPU clock needs the user (rps min=max, root), else compare at equal MHz
+
+## Capture
+
+Capture rooms: 117098, 2492
+Look from the south at the floor, grass and road, before and after.

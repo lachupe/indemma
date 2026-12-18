@@ -29,6 +29,8 @@ Fact and owner: room.rect_python (bake/rect_points.py:rect_of, the drawn rectang
 
 tools/place_walls_census.py --stretches (one_floor, double, inside_apart); test_side_stretches; a view of 18762 facing south after the bake.
 
+Named checks: tests/test_side_stretches.py and tests/test_side_stretches_census.py assert that no room is drawn thinner than a closing course's depth on a side that lays one.
+
 ## Decisions and evidence
 
 FIX.934 slice 1d (w12b-STATE.md): the doubles 18762:north|/south| lay 0.1 cell apart (lines y -238.56/-238.66). Picture:
@@ -43,6 +45,10 @@ Validation: none
 Next action: find which layout step squeezes 18762 to 0.096 cell and list every room drawn thinner than a course's depth.
 Blockers / unverified: none
 
+## Capture
+
+Capture rooms: 18762
+Look from the south from inside the cellar.
 ## State 2026-12-17 (old bugs batch 21)
 
 18762 is no longer a squeezed miniature. FIX.380 (ADR 0406, the user 2026-12-16: a squeezed space entered up or down is

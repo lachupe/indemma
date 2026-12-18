@@ -37,6 +37,8 @@ Fact and owner: to find (`tools/facts.py who` on the instance's side drawer once
 Fast: a headless probe entering 102596 that reads the wall views drawn when the window first settles. Deep: two other instances
 entered cold and warm.
 
+Named checks: a new test: instance_walls_on_arrival_smoke.gd (to be written by the fix: entering an instance draws its walls on the first settled frame, cold and warm).
+
 ## Decisions and evidence
 
 None yet.
@@ -49,3 +51,8 @@ Implemented: nothing; filed at intake.
 Validation: none
 Next action: find the cause (read the code path first, then one headless probe).
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 102596
+Look from the south at the garden's walls on arrival.
