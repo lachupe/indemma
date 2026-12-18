@@ -10,6 +10,9 @@ verification: {"visual": "No unwanted crystal clusters appear in Felak Barazinkh
 topic_plan: "self"
 fast_check: "Focused prop/crystal placement rule test"
 deep_check: "quick_gate.sh + bake + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 3 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1274 — Crystal clusters still appear on floor in Felak Barazinkheled (33)
