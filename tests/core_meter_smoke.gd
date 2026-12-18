@@ -34,6 +34,9 @@ func cpu_lists() -> void:
 	check(CoreMeter.cpu_list("0-5\n") == PackedInt32Array([0, 1, 2, 3, 4, 5]), "a range lists every core in it")
 	check(CoreMeter.cpu_list("0,2-3,8") == PackedInt32Array([0, 2, 3, 8]), "single cores and ranges mix")
 	check(CoreMeter.cpu_list("").is_empty() and CoreMeter.cpu_list("x-3").is_empty(), "an empty or broken list gives none")
+	if OS.get_name() == "Linux":
+		check(not CoreMeter.read_text(CoreMeter.STAT_PATH).is_empty(), "a kernel file reads with its text though it says it is empty")
+		check(int(ProcessMemory.read()["rss_mb"]) > 0, "and the process's own status the same way")
 	var kinds: Dictionary[int, String] = CoreMeter.kinds_of("0-1", "2-3")
 	check(kinds.size() == 4 and kinds[0] == CoreMeter.P and kinds[3] == CoreMeter.E, "cpu_core lists the P cores, cpu_atom the E cores")
 	check(CoreMeter.kinds_of("0-7", "").is_empty(), "without both lists the kinds are unknown")
