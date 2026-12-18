@@ -83,6 +83,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0409 — Before PLEASE LAND a branch runs the landing selection once](0409-before-please-land-a-branch-runs-the-landing-selection-once.md) · accepted · process, tests, landing
 - [0411 — Board messages go to one session; no broadcasts](0411-board-messages-go-to-one-session-no-broadcasts.md) · accepted · process, sessions, tooling
 - [0412 — Skills and context load on demand; typed workers start small](0412-skills-and-context-load-on-demand-typed-workers-start-small.md) · accepted · process, sessions, tooling
+- [0417 — The game is alpha-ready when the backlog is at zero](0417-the-game-is-alpha-ready-when-the-backlog-is-at-zero.md) · accepted · goals, stabilize, verification, alpha
 
 ## Bake, data and map truth
 
@@ -140,6 +141,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0242 — A start proven warm by its stamp does not hold the world for the shader warm-up](0242-a-start-proven-warm-by-its-stamp-does-not-hold-the-world-for-the-shade.md) · accepted · start-up, render, perf
 - [0243 — A first start waits for the shipped kinds and its first view; kinds from earlier play compile after the view](0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) · accepted, revised in part by 0271 · start-up, render, perf
 - [0244 — The room cache's budget is what is left of the game's share, not a share of its own](0244-the-room-cache-s-budget-is-what-is-left-of-the-game-s-share-not-a-shar.md) · accepted, revised in part by 0404 · memory, perf, streaming
+- [0413 — Releases bake the Mobile renderer's shaders too](0413-releases-bake-the-mobile-renderer-s-shaders-too.md) · accepted · release, render, perf, start-up
 - [0410 — The Minimum preset warms the minimal shader set](0410-the-minimum-preset-warms-the-minimal-shader-set.md) · accepted · perf, shaders, start-up, graphics
 - [0316 — The Graphics presets carry the room cache's ceiling; the Laptop preset's is lower](0316-the-graphics-presets-carry-the-room-cache-s-ceiling-the-laptop-preset.md) · accepted, revised in part by 0404 ·
 - [0404 — The game requires a models cache and a constructed-rooms cache of 4 to 8 GB each, sized from free memory at start](0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md) · accepted · memory, perf, streaming, start-up memory, perf, streaming
@@ -185,7 +187,6 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0362 — Bake steps consume changed keys and restart independently](0362-bake-steps-consume-changed-keys-and-restart-independently.md) · accepted · bake, perf, architecture
 - [0363 — Judge streaming by play responsiveness and visible detail together](0363-judge-streaming-by-play-responsiveness-and-visible-detail-together.md) · accepted · perf, input, streaming
 - [0364 — Give commands and text first use of each frame and pace scenery for combat](0364-give-commands-and-text-first-use-of-each-frame-and-pace-scenery-for-co.md) · accepted · perf, input, streaming, combat
-- [0413 — Releases bake the Mobile renderer's shaders too](0413-releases-bake-the-mobile-renderer-s-shaders-too.md) · accepted · release, render, perf, start-up
 
 ## Land, layout and sides
 
@@ -238,6 +239,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Places: entrances, instances, caves and doors
 
+- [0414 — The coast stands back from every dry room; decks, bridges and rooms of water keep their water](0414-the-coast-stands-back-from-every-dry-room-decks-bridges-and-rooms-of-w.md) · accepted · land, water, bake
 - [0403 — One structural module a slot, the other room's side a lining of the same wall](0403-one-structural-module-a-slot-the-other-room-s-side-a-lining-of-the-sam.md) · accepted · bake, sides, walls, kits
 - [0334 — One building in an instance shares one roof, and its rooms meet](0334-one-building-in-an-instance-shares-one-roof-and-its-rooms-meet.md) · accepted · rooms, roofs, instances, layout
 - [0185 — A way up in a cave opens the rock ceiling over its footprint](0185-a-way-up-in-a-cave-opens-the-rock-ceiling-over-its-footprint.md) · accepted · caves, bake, ways
@@ -253,7 +255,6 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0046 — Instance entrances are first-class: research each one and let the bake embed it in the world](0046-instances-are-first-class.md) · accepted · instances, entrances, bake
 - [0059 — Hidden culverts and burrows may be crawl-size](0059-crawl-size-culverts.md) · accepted · entrances, instances
 - [0401 — A cave mouth with free land beyond gets a proper entrance; on flat land the small rock grows](0401-a-cave-mouth-with-free-land-beyond-gets-a-proper-entrance-on-flat-land.md) · accepted · caves, entrances, land
-- [0414 — The coast stands back from every dry room; decks, bridges and rooms of water keep their water](0414-the-coast-stands-back-from-every-dry-room-decks-bridges-and-rooms-of-w.md) · accepted · land, water, bake
 - [0402 — A facade is a finish of the wall that owns its stretch, never a separate layer](0402-a-facade-is-a-finish-of-the-wall-that-owns-its-stretch-never-a-separat.md) · accepted · walls, houses, town, kits
 - [0079 — Building doors are modelled shut and cut into real leaves; leaves swing outward](0079-building-doors-shut-leaves-outward.md) · accepted · doors, models, houses
 - [0081 — A death-trap fall is a drop into a cavern; no death trap gets a red plate, city texture or road](0081-deathtrap-hard-override.md) · accepted · deathtraps, rooms, land
@@ -423,6 +424,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **acceptance**: 0029, 0063, 0064, 0294, 0345, 0370
 - **accepted**: 0316
 - **agents**: 0160, 0206, 0253, 0371
+- **alpha**: 0417
 - **animation**: 0208
 - **architecture**: 0002, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0321, 0324, 0328, 0346, 0352, 0354, 0355, 0356, 0357, 0362
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385
@@ -466,6 +468,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **folk**: 0215
 - **fonts**: 0341
 - **gems**: 0318
+- **goals**: 0417
 - **graphics**: 0410
 - **ground**: 0067
 - **growth**: 0211
@@ -543,6 +546,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **spaces**: 0002, 0110, 0138, 0144, 0147, 0286, 0288
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
+- **stabilize**: 0417
 - **start-up**: 0209, 0242, 0243, 0269, 0271, 0292, 0298, 0307, 0309, 0319, 0333, 0410, 0413
 - **start-up memory**: 0404
 - **store**: 0024, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0350
@@ -559,6 +563,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **tripo**: 0112
 - **ui**: 0011, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0236, 0238, 0246, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333, 0338, 0341, 0342, 0344, 0347, 0359, 0381, 0393
 - **variety**: 0331
+- **verification**: 0417
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294, 0332, 0370
 - **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234, 0382, 0402, 0403
