@@ -132,3 +132,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1474.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Root cause (2026-12-19)
+
+Terrain tearing bug tracked in FIX.1276; this MAPEDIT covers making the room below 606 an instance.
