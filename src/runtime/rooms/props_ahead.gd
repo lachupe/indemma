@@ -75,6 +75,8 @@ func _want_room(catalogue: MapCatalogue, id: String) -> void:
 			_kinds_seen[PropNames.kind_of(name)] = true
 			_name_models(spec)
 		var looks: Array[String] = [PropNames.appearance_of(name)]
+		if PropNames.kind_of(name) in PropLooks.BRIDGE_KINDS:
+			looks[0] = _bridge_look(catalogue, id, PropNames.kind_of(name), looks[0])
 		for look: String in TypedRead.dict_of(spec.get("appearances", {})):
 			if not look in looks:
 				looks.append(look)
@@ -84,6 +86,15 @@ func _want_room(catalogue: MapCatalogue, id: String) -> void:
 				var key: String = "%s|%s" % [kind, look]
 				if not _wanted.has(key):
 					_wanted[key] = [kind, look, 0]
+
+func _bridge_look(catalogue: MapCatalogue, id: String, kind: String, said: String) -> String:
+	var look: String = PropLooks.bridge_look(catalogue, id, OverlayKeys.stable_key(catalogue, id), kind, said, {})
+	var model: String = BridgeModel.piece_of(look)
+	if look == "rope":
+		model = RopeBridgeModel.PIECE
+	if not model.is_empty() and NatureKit.has(model):
+		_models[model] = true
+	return look
 
 func _name_models(value: Variant) -> void:
 	if value is Dictionary:

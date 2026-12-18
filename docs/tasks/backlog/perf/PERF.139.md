@@ -64,6 +64,12 @@ instances, 94 (kind, appearance), 106 prefabs, 27 MB; forest props 8,4xx -> 5,6x
 fingerpost 80 -> 9 nodes; props.nodes a leg Bree 903-1,680 -> 494-523 ms, forest 597-934 -> 490-670 ms, its worst frame
 45-112 -> 24-48 ms; Loading time unchanged (the fill's 6-7 s of props slices run inside it), static RAM +250 MB; pictures
 on vs off within the noise.
+Bridges (the user 12-18 on the laptop: bridges came "very, very late", after running past): measured running 752 -> 184 at
+two steps a second (Mobile, preset Laptop): the bridge shows 80-320 ms after its room's view, the switch cutting it to
+82-190 ms and arrival-to-bridge 417 -> 224 ms in one pair; the room views themselves come at or after arrival when running
+(the window behind, step worst 3-12 s), while the far land already shows the river: the lateness is the room window's
+order and budget (FEAT.664's rooms ready in Loading), the props part only its tail. PropLooks.bridge_look() is now the one
+decision of a bridge's look; PropsAhead prepares each bridge room's own look and deck model in Loading.
 Next action: decide the switch's default with the user; explain props.slot rising 150-230 ms in the forest with the switch on
 (unexplained, machine loaded); the 30 ms frame target is not met in every run; ticket-1's "about 300 prop nodes" is out of
 reach while kit-model props are one node each (most of the remaining 5,600).

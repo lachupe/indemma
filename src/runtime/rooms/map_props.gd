@@ -198,12 +198,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		var appearance: String = "" if seeded else PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 		if not seeded and PropNames.appearance_of(name).is_empty() and spec.get("facets") is Dictionary:
 			appearance = PropLooks.facet_appearance(spec, room, catalogue, overlay, key)
-		if appearance.is_empty() and not seeded and kind in PropLooks.BRIDGE_KINDS:
-			appearance = PropLooks.banks_look(catalogue, room.id)
-		if not seeded and kind == "bridge":
-			appearance = PropLooks.catalogue_look(key, appearance, slot)
-		if not seeded and kind in PropLooks.BRIDGE_KINDS and PropLooks.natural_bridge(catalogue, room.id):
-			appearance = "natural_turf" if BakedRooms.word(catalogue, room.id, "text").containsn("grass") else "natural"
+		if not seeded and kind in PropLooks.BRIDGE_KINDS:
+			appearance = PropLooks.bridge_look(catalogue, room.id, key, kind, appearance, slot)
 		if bool(spec.get("square", false)) and not item.has("facing") and not fixed:
 			slot["yaw"] = snappedf(float(slot["yaw"]), PI / 2.0)
 		if place_kind == "span" and not room.deck_front.is_empty():
