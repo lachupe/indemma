@@ -220,8 +220,10 @@ def run(world, map_path, found_path):
         return terrain.get(rid) == "CITY" or bool(places.get(of.get(rid), {}).get("town"))
 
     # ---- in place
-    inplace = {p[6:] for p in places if p.startswith("house:")}
-    framed = {r for f in (table.get("frames") or {}).values() for r in f["rooms"]}
+    frames = table.get("frames") or {}
+    alone = {pid for pid, place in places.items() if pid not in frames and place["kind"] == "house"}
+    inplace = {rid for pid in alone for rid in places[pid]["rooms"]}
+    framed = {r for f in frames.values() for r in f["rooms"]}
     # A room whose own words say it is a building (names_itself()), on the land, with no model yet; not the doorstep of an INDOORS building (the field
     # "Abandoned Cottage" 104542 before its cottage: its words see the house from outside).
     doorstep = {rid for rid, m in rooms.items() for e in m.exits if e.dir in COMPASS for u in e.to if u in inplace}
@@ -300,7 +302,7 @@ def run(world, map_path, found_path):
             for e in rooms[m].exits:
                 if e.dir in COMPASS:
                     for u in e.to:
-                        if u in members or u in of and not of[u].startswith("house:"):
+                        if u in members or u in of and of[u] not in alone:
                             continue
                         other = (table["world"].get(u) or [rooms[u].x - 0.5, rooms[u].y - 0.5, 1.0, 1.0])[:4] if u in rooms else None
                         if other and rect_gap(rect, other) > APART:

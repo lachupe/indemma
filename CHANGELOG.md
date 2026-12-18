@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-18 — At start-up a tooltip no longer names things in the scene hidden behind the start screen.
+
+## 2026-12-18 — Sounds, zone music and guide pictures load during Loading instead of on first use.
+
+## 2026-12-18 — The exclusive slot test no longer fails under load.
+
 ## 2026-12-18 — The hand-over skill says how to publish the tickets a branch worked on now they live on the ledger branch.
 
 ## 2026-12-18 — Your own sounds and music: put files named after a sound id in your sounds folder (Settings > Sound > Open my sounds folder); #audio {reload} reads it again.
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — Ticket review rejects stale captures and changed requirements, tracks rework authors and respects wide retake requests.
 
 ## 2026-12-15 — Spell effects leave notifications clear and the normal mix returns immediately on disconnect.
-
-## 2026-12-15 — Queue workers from Topics, manage parallelism and usage in Workers, and read progress in Journal.
-
-## 2026-12-15 — A disposable agent trial tests 16 decisions about bake requirements, ownership, verification and recovery.
-
-## 2026-12-15 — The status board and CLI show local Codex usage, coverage, ticket completions and rework.
