@@ -4,8 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 15, package 0, baking 0, shots 22, live 35, user 19 (91 in flight).
-Counts: fixing 0, gate 5, package 0, baking 0, shots 22, live 36, user 19 (82 in flight).
+Counts: fixing 0, gate 15, package 0, baking 0, shots 22, live 36, user 19 (92 in flight).
 
 ## fixing (0) — a worker is on it
 
