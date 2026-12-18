@@ -1,0 +1,41 @@
+---
+id: "FEAT.663"
+kind: "feature"
+status: "open"
+priority: "P1"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+---
+
+# FEAT.663 — Three worker sizes (120k, 250k, 400k): the ticket estimates its size, the dispatcher and context pack pick the worker
+## Goal and scope
+
+Request: the user, 2026-12-17 (relayed by Performance): "May be have a 3 sizes of workers? You can anticipate the "size" of the
+upcoming problem, assign right workers to each task". Limits, the user's answer in Orga: "120k 250k 400k".
+Outcome: each worker type (fixer, reviewer, reader, map-editor) exists in three sizes by compaction window (small 120k, medium 250k,
+large 400k); a ticket records a size estimate; `tools/context_pack.py TYPE ID` and the dispatcher (tools/status_providers.py) start
+the worker of that size; a worker that outgrows its size hands over WIP and the next round goes one size up.
+Depends on: FEAT.656 (neutral type definitions; generated Claude/Codex/Antigravity forms).
+Constraints: ADR 0412 and its amendment 2026-12-17; one owner of the sizes (the neutral definitions); no comments in code.
+
+## Acceptance
+
+- Sizes defined once in the neutral type source; every harness form generated with its window (where a harness has no window
+  setting, record what it does instead).
+- A ticket field for the size estimate, read by context_pack and the dispatcher; default when absent: small.
+- The worker card says how to hand over when outgrowing a size, and the next round's size.
+
+## Validation
+
+Tests for the generator (three sizes per type), context_pack size choice and the dispatcher argv.
+
+## Decisions and evidence
+
+Evidence: PERF.146 needed four fresh 120k fixers in a row; FEAT.655 step B stopped at 120k after its first piece.
+
+## Handoff / resume
+
+Updated: 2026-12-17 CET
+Next action: implement after FEAT.656 lands

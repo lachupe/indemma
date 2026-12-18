@@ -89,9 +89,7 @@ var _looks: int = 0
 var tile_budget_usec: int = NEW_TILES_USEC
 var _placing: bool = false
 var _extent: Dictionary[int, Rect2i] = {}
-var _places: Array[Dictionary] = []
 var _entrances: Array[Dictionary] = []
-var registry: LandmarkRegistry = null
 var _written: Array[Dictionary] = []
 var _written_for: Array = []
 var _marked: Array[Dictionary] = []
@@ -380,15 +378,14 @@ func mark_stale() -> void:
 func layer(which: String) -> Node2D:
 	return _cache.get_node_or_null(which) as Node2D
 
-func show_map(map_data: MapCatalogue, visual_data: MapOverlay) -> void:
-	show_source(MinimapSource.new(map_data, visual_data) if map_data != null else null)
+func show_map(map_data: MapCatalogue, visual_data: MapOverlay, candidates: Array[Dictionary] = []) -> void:
+	show_source(MinimapSource.new(map_data, visual_data, candidates) if map_data != null else null)
 
 func show_source(grid: MinimapSource) -> void:
 	source = grid
 	_lines_into.clear()
 	_cells.clear()
 	_extent.clear()
-	_places.clear()
 	_entrances.clear()
 	_written_for.clear()
 	_marked_for.clear()
@@ -417,7 +414,6 @@ func ink(token: StringName) -> Color:
 func invalidate() -> void:
 	_cells.clear()
 	_extent.clear()
-	_places.clear()
 	_entrances.clear()
 	_written_for.clear()
 	_marked_for.clear()
@@ -1443,9 +1439,8 @@ func draw_entrances(canvas: CanvasItem) -> void:
 		canvas.draw_polyline(rim, Color(0, 0, 0, 0.9), 1.2, true)
 
 func places() -> Array[Dictionary]:
-	if _places.is_empty() and source != null:
-		_places = source.places(registry)
-	return _places
+	var none: Array[Dictionary] = []
+	return source.places() if source != null else none
 
 func space_shown(id: StringName) -> bool:
 	return source != null and source.space_shown(id, show_all)

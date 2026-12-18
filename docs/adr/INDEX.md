@@ -246,7 +246,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0167 — Bree sits at the foot of a gentle Bree-hill with a steep back, ringed by its dike and hedge](0167-bree-on-its-hill-gentle-town-side-steep-back-dike-and-hedge.md) · accepted · cities, icons, land, instances
 - [0023 — Prefer an Instance; a Miniature only where two or three rooms must fit one cell](0023-prefer-instance-over-miniature.md) · accepted · instances, miniatures, layout
 - [0036 — A city's walls, gates and entrances are drawn by the city itself](0036-city-draws-its-own-walls.md) · accepted · cities, sides, special-places
-- [0038 — An archway is drawn wherever it is named; a freestanding one gets a wall added](0038-archway-whenever-named.md) · accepted · doors, openings, entrances
+- [0038 — An archway is drawn wherever it is named; a freestanding one gets a wall added](0038-archway-whenever-named.md) · accepted, revised in part by 0427 · doors, openings, entrances
 - [0039 — A secret door stays concealed-looking; secret and hidden are one thing](0039-secret-doors-stay-concealed.md) · accepted, revised in part by 0145, 0297 · doors, secrets, discovery
 - [0042 — The bake decides how a door looks; the game decides only its state](0042-bake-decides-door-look.md) · accepted · doors, bake, architecture
 - [0043 — A cave mouth is a cliff, hill or under-rock opening facing its exit; the stone-ring funnel is an exception](0043-cave-mouth-faces-its-exit.md) · accepted · caves, entrances, land
@@ -294,6 +294,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0303 — A room's look says its door before a fallback kit does](0303-a-room-s-look-says-its-door-before-a-fallback-kit-does.md) · accepted · doors, bake, edges
 - [0406 — A squeezed space with ways up or down, or over storeys, is an instance; an instance is never split](0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md) · accepted · instances, miniatures, layout
 - [0408 — A ladder named in the words is always drawn as a ladder](0408-a-ladder-named-in-the-words-is-always-drawn-as-a-ladder.md) · accepted · ways, ladders, layout, bake
+- [0427 — Never a single archway anywhere](0427-never-a-single-archway-anywhere.md) · accepted · doors, openings, entrances
 
 ## Models, houses and kits
 
@@ -452,13 +453,13 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **distribution**: 0199
 - **docs**: 0057, 0094, 0096, 0141
 - **documentation**: 0367
-- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327, 0380, 0396
+- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327, 0380, 0396, 0427
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
 - **edges**: 0257, 0295, 0303
 - **effects**: 0264, 0268, 0275
 - **elven**: 0174
-- **entrances**: 0038, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158, 0249, 0401
+- **entrances**: 0038, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158, 0249, 0401, 0427
 - **exits**: 0014, 0044, 0045, 0052, 0053, 0097, 0098
 - **facts**: 0231
 - **figures**: 0090, 0112, 0113
@@ -502,7 +503,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **naming**: 0192
 - **native**: 0178, 0182, 0188, 0189, 0278, 0361
 - **network**: 0223
-- **openings**: 0038
+- **openings**: 0038, 0427
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301, 0342
 - **pandora**: 0005, 0008, 0020, 0118, 0119
