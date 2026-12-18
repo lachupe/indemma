@@ -34,3 +34,7 @@ Check the result against `python3 tools/package_status.py props1215a` while the 
 Both jobs returned zero. The package landed at c808784a56 and the feed at 0238aa04b3.
 The status command reported a second interrupted attempt and recommended resuming the package.
 The attempt parser starts a new attempt at the first feed step after LANDED.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.

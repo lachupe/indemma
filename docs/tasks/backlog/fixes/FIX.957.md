@@ -1,14 +1,11 @@
 ---
 id: "FIX.957"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/957-storey-off-land-1217"
-assignment: {"session": "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485", "machine": "archalpha", "started": "2026-12-18T05:03:27Z"}
 ---
 
 # FIX.957 — Open sides of model-building rooms whose kit pieces stand on another floor (storeys, cellars, towers)
@@ -93,3 +90,13 @@ Next action: coordinator bake, side_closers_census (own_off_line on 6169, 14411,
 14411:eyes:0. Then the frame rooms: 9175 and 14410 are not world rooms (no heights.json row), nor 18761 S and 18548 E; their
 own_off_line has another cause, not touched here.
 Blockers / unverified: the bake and the census; the frame rooms above.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Verification, not closed, and not complete. The world part (spaces.off_land(), fact room.off_land; sides.json schema 2 records `off`)
+is on origin/main 0d0c5365d3 and inside the release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53) (merges 23b97e3051 .. 57db34cd0e, branch fix/957-storey-off-land-1217 @ f14cde95f6; `Refs:` only, so no
+`landed:`: capture by id). Review: <storage>/ticket-analysis-1216/review-957.md.
+Look at: 6169, 14411 and 17768 eyes view, each storey's kit closed on its own floor; side_closers_census own_off_line 0 on 6169,
+14411, 17767-17769. Left open in this record: the frame rooms 9175, 14410, 18761 south and 18548 east have another cause, not touched;
+a pass on the world rooms does not close them.
+Capture rooms: 6169, 14411, 17768

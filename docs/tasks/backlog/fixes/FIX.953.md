@@ -1,7 +1,7 @@
 ---
 id: "FIX.953"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "houses/models"
 renamed_from: []
@@ -54,3 +54,9 @@ Look from the south at the north arch of 105224 and the building behind it.
 a233975447 (12-06, FIX.951-953) and the edges-in-Python slice 4e (12-07: a legend home's way and the look's leaf) changed
 its drawer after the pictures. The ticket's own blocker stands: recheck on a retake first.
 Pictures wanted on today's main: 105224:orbit:0:0.4:14 and 105224:eyes:0 (north arch, the building behind it).
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Verification. No fix of its own: 110118 now carries the kit elven_house and a233975447 and the edges slice 4e changed its drawer;
+bakes have run since (release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53)). A picture decides whether it is still real. Look at: 105224 orbit and eyes facing north, the building behind
+the north arch is no bare brown box. No `landed:`: capture by id.

@@ -50,3 +50,7 @@ Implemented: nothing
 Validation: none
 Next action: find the writer of the fact named above and confirm the cause on today's bake.
 Blockers / unverified: the pictures only; nothing measured yet.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.

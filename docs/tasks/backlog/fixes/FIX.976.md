@@ -127,3 +127,9 @@ Revision (the Stabilize session, 2026-12-18, after the bake1217zk reds): the dec
 footprint is laid only where it is seated on the land the rooms and the hand shaped (within SEAT_LIMIT, no cover over it); an unseated
 footprint keeps that land. The seat rule is named once (footprint_levels.seats()) and owned by decide(); left_off judges the laid
 footprints only, so the first acceptance line reads "every laid footprint". ADR 0423 revised.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Parked 2026-12-18: the closed_sides/left_off measure must change before it rides; branch fix/976-level-once-1217 @ 5726e16300
+(round 5). Its own probe expects 41-51 footprints left_off after a bake, so tests/test_footprint_levels_baked.py would turn a bake red.
+The coordinator keeps it out of every package. Status open, no stage. Orga's stopped attempt: <storage>/tmp/fix976b.

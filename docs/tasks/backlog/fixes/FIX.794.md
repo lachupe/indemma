@@ -369,3 +369,10 @@ Named checks: a new test: test_one_drawer_per_way.py (to be written by the fix: 
 
 Capture rooms: 4725, 116335
 Look from the north at the way that opens in the wall.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Unchanged status (open), noted. Landed and baked (release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53)): an opened leaf swings, never vanishes (fix/794-open-leaf-1216),
+and the leaf stands in its doorway's throat (cf32fe976b, fix/794-leaf-in-doorway-1217): requests 956ec68d and f9346ea3 of Kizdin
+Crafts are addressed and owe a picture of Kizdin Crafts 1 north, shut and open. Open in this record: (b) one door state from both
+rooms (MAPEDIT.1412, 1413), (c) the leaf-in-opening census; the troll doorway is FIX.1218.

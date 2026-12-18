@@ -79,3 +79,7 @@ fail-loud guard is missing: baked_rooms.gd answers the unbaked folder with push_
 count. About 110 tests/*.gd build maps with no BakedFixture/BakedMapLoad reference (region_smoke and room_sky_smoke among them).
 Turning the guard on now would fail an unknown set at once, so this is more than one problem. Next: a survey run with the guard on
 (a scratch branch), move the real readers in batches, then land the guard.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned. The seven fixture changes landed earlier (6b3ed9c501); the fail-loud guard is the part not started.

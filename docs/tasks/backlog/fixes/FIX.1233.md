@@ -62,3 +62,7 @@ Implemented: nothing
 Validation: none
 Next action: find where an arrow-only end could carry its opening (way_encode.py and way_records.gd), then the drawer.
 Blockers / unverified: whether the user wants the ladder's head seen through the opening or only the hole; needs a bake.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.

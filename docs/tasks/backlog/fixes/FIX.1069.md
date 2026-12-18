@@ -63,3 +63,7 @@ Where does a plate's cut live, given that the far tiles may draw rooms outside t
 - C: keep the permanent cut and accept a void/sunk patch before discovery and while streaming.
 
 Recommendation: A, after checking whether far tiles draw undiscovered rooms' plates; if they do not, A collapses into B.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.

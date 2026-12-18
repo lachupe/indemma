@@ -1,7 +1,7 @@
 ---
 id: "FIX.1192"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -92,3 +92,12 @@ Blockers / unverified: pictures of the user's rooms (none taken: workers do not 
 
 Capture rooms: 3029, 6859, 106590, 102652
 Look from the north at the way down or up, and from the west.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+Verification, not complete. Landed on origin/main 0d0c5365d3: an unfound secret way down shows nothing (ADR 0327; 8ef1ceedc7 .. 9983a0f6f3),
+inside the release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53); the covers' and the pier's halves are FIX.1199 and FIX.1200, both landed. `Refs:` only, so no `landed:`: capture by id.
+No independent review on file. Look at: 117087 (no upright board beside the cottage), 104838 (one arrow on the way down), 102652.
+Not done here: the release-world census test of acceptance line 1 (tests/test_way_pieces.py does not exist), the hatches on uneven land
+(FIX.1092), and 5615's way down as a dark opening (second intake): a picture of 5615 will show it still lit.
+Capture rooms: 117087, 104838, 102652, 5615

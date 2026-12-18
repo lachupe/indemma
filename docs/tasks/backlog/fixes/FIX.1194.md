@@ -6,10 +6,13 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 landed: "cdb4d3b3479e 2026-12-17"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1194 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+verification: {"visual": "the roof's lowest edge sits on the walls' top with no plank band in 3917, 11532, 114395, 3898, 113256, 8010, 106590, 118157"}
+topic_plan: "self"
+fast_check: "tests/lid_seat_smoke.gd"
+deep_check: "town_sides_smoke alone: 0 lids off their walls"
+stage: "shots"
+stage_note: "landed, baked in bake1218b; pictures of 3917, 11532, 114395, 3898, 113256, 8010, 106590, 118157 (lid on its walls)"
 ---
 
 # FIX.1194 — A lid sits on its walls at every scale and role (full size, squeezed, kit-built): no gap, no float, no plank, never missing while the house is entered
@@ -60,3 +63,11 @@ Blockers / unverified: (1) a squeezed house's full-storey way up now passes thro
 not lifted); whether that reads right needs a picture, else a design call (the way under the ridge: a ways change). (2) The
 lid still comes off whole while the body is inside (MapRoof.take_off()); keeping it with a cutaway is FEAT.293's design,
 waiting on the user's choice. (3) A lid whose rooms are not built yet keeps eave_height() (4.55) until they are.
+
+## Reconciled 2026-12-18 (Stabilize)
+
+To the screenshot list (stage shots). Landed cdb4d3b347 and 301b904895 (one lid seat, roof.seat), 768a3977c5
+(fix/1194-variance-lid-seat-1218), all inside the release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53). No independent review on file. Look at: 3917, 11532, 114395, 3898, 113256,
+8010, 106590, 118157: the roof's lowest edge on the walls' top, no plank band; a squeezed house's way up under or through the lid.
+Not decided here: the lid taken off whole while inside (FEAT.293, the user's choice).
+Capture rooms: 3917, 11532, 114395, 3898, 113256, 8010, 106590, 118157
