@@ -179,6 +179,7 @@ class Room:
     folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), folk_size()): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
     rock: str = ""
+    wear: str = ""
     tree: tuple = ("", "")         # (walls, floor) of a tree's hollow: wood inside a trunk, web walls on bark boughs (tone.trees_of_frame(), step 7)
     overlays: dict = field(default_factory=dict)   # {overlay: 0..1} its words lay over its rock (tone.overlays_of_text(), FEAT.453)
     tint: tuple = (1.0, 1.0, 1.0)  # its surface's colour over the frame's rock, in linear light (tone.tint_of(); set by step.py)
@@ -205,13 +206,19 @@ class Room:
     @property
     def form(self):
         """The shape of its hollow (field.FINISHES): its finish, a tree's round tube where its walls are wood or web (FEAT.453 step 7), a
-        burrow where earth or mud walls are dug rough or left natural (FEAT.453 B), basalt's columns where its rock is basalt left natural
-        or dug rough (FEAT.453 step 3)."""
+        burrow where earth or mud walls are dug rough or left natural (FEAT.453 B), fallen in where its words have it collapse and it is
+        dug rough or left natural, worn by water where they have water wear it and it is left natural (tone.wear_of_text(), FEAT.453
+        step 4), basalt's columns where its rock is basalt left natural or dug rough (FEAT.453 step 3)."""
+        dug = self.owner in ("natural", "rough")
         if self.tree[0] and self.owner != "finished":
             return "tree"
-        if self.owner in ("natural", "rough") and self.ground[0]:
+        if dug and self.ground[0]:
             return "burrow"
-        if self.owner in ("natural", "rough") and self.rock == "basalt" and not self.ground[0]:
+        if dug and self.wear == "collapsed":
+            return "collapsed"
+        if self.owner == "natural" and self.wear == "water-worn":
+            return "water-worn"
+        if dug and self.rock == "basalt":
             return "columnar"
         return self.owner
 
@@ -628,13 +635,14 @@ def room_across(rooms, room, side, at):
     return None
 
 
-def surround_gives_way(rows, shell):
-    """`at` (cells, the row's own frame) -> whether the runtime surround draws no rock there. The surround's mesh draws no face with a corner on
-    the shell plane's rock (SurroundMesh, SurroundField.shell_at(); the plane is shell_rock.shell_rock(): points nearer a room the shell draws
-    than any other room), its faces SURROUND_FACE cells across: so it gives way where a corner of the face round `at` is the shell's, and only
-    the shell's own mesh can close it there. `shell`: the rooms the shell draws."""
+def surround_gives_way(rows, shell, storey):
+    """`at` (cells, the row's own frame) -> whether the runtime surround draws no rock there on `storey`. The surround's mesh draws no face
+    with a corner on the shell plane's rock of its storey (SurroundMesh, SurroundField.shell_at(); the plane is shell_rock.shell_rock() over
+    the storey's rooms: points nearer a room the shell draws than any other room of that storey, frame_land.shell_plane()), its faces
+    SURROUND_FACE cells across: so it gives way where a corner of the face round `at` is the shell's, and only the shell's own mesh can close
+    it there. `shell`: the rooms the shell draws; a room of another storey neither owns nor keeps the rock here."""
     import numpy as np
-    order = sorted(rows, key=str)
+    order = sorted((k for k in rows if int(rows[k][4]) == storey), key=str)
     mine = [k for k in order if k in shell]
     rects = {k: shell_rock.lattice_rect(rows[k]) for k in order}
     h = SURROUND_FACE / 2
@@ -671,7 +679,7 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
     ruined = frozenset(RUINED_KITS.values())
     drawn = {r.storey for r in rooms.values() if r.shell}
     shell = {k for k, r in rooms.items() if r.shell}
-    gives_way = surround_gives_way(rows, shell)
+    gives_ways = {}
     ways = ways_by_side(edges, rows)
     out = []
     for k, room in sorted(rooms.items()):
@@ -679,6 +687,9 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
             continue
         letters = rows[k][7] if len(rows[k]) > 7 else ""
         shafts = open_over(room.storey) if open_over else []
+        if room.storey not in gives_ways:
+            gives_ways[room.storey] = surround_gives_way(rows, shell, room.storey)
+        gives_way = gives_ways[room.storey]
         for i, side in enumerate(SIDES):
             if i >= len(letters) or letters[i] != KIT_LETTER or side in ways.get(k, ()):
                 continue
@@ -803,11 +814,12 @@ def load_from(inputs) -> Place:
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))
         room.named_growth = bool(GROWTH_WORDS.search(names[k].get("desc", "") if k in names else ""))
         room.stone = tone.stone_of_text(names[k].get("desc", "") if k in names else "")
-        room.overlays = tone.overlays_of_text(names[k].get("desc", "") if k in names else "")
+        room.overlays = tone.overlays_of_text(names[k].get("desc", "") if k in names else "", names[k].get("name", "") if k in names else "")
         room.big = big_of(names[k].get("name", ""), names[k].get("desc", "")) if k in names else False
         room.folk = folk_of(names[k].get("name", ""), names[k].get("area", "")) if k in names else ""
         room.ground = tone.ground_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.rock = tone.rock_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
+        room.wear = tone.wear_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.art_sides = art.get(k, ())
     trees = tone.trees_of_frame({k: (names[k].get("name", ""), names[k].get("desc", "")) for k, r in rooms.items() if r.shell and k in names})
     for k, tree in trees.items():

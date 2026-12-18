@@ -241,23 +241,23 @@ static func declutter(camera: Camera3D, delta: float) -> void:
 	live.lifts = lifted
 	live.easing = moving
 
-## How many pixels of `camera`'s screen one font unit of `label` (Label3D, billboarded) covers where it stands now.
-static func pixels_per_unit(camera: Camera3D, label: Label3D) -> float:
-	var point: Vector3 = label.global_position
+static func world_per_pixel(camera: Camera3D, point: Vector3) -> float:
 	var height: float = float(camera.get_viewport().get_visible_rect().size.y)
-	var depth: float = -(camera.global_transform.affine_inverse() * point).z
-	var per: float = height / maxf(camera.size if camera.projection == Camera3D.PROJECTION_ORTHOGONAL \
-		else 2.0 * tan(deg_to_rad(camera.fov) * 0.5) * depth, 0.0001)
-	return label.pixel_size * label.global_transform.basis.get_scale().y * per
+	if height < 1.0:
+		return 0.0
+	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		return camera.size / height
+	var depth: float = maxf(-(camera.global_transform.affine_inverse() * point).z, camera.near)
+	return 2.0 * tan(deg_to_rad(camera.fov) * 0.5) * depth / height
 
-## Where a Label3D `label` stands on `camera`'s screen, its text's box in pixels (Rect2() behind the camera or past its visibility
-## range): its text measured in
-## its font (lines, alignment, offset) at its global scale, round the point it is drawn at (a billboard faces the screen).
+static func pixels_per_unit(camera: Camera3D, label: Label3D) -> float:
+	var per: float = world_per_pixel(camera, label.global_position)
+	return label.pixel_size * label.global_transform.basis.get_scale().y / per if per > 0.0 else 0.0
+
 static func screen_box(camera: Camera3D, label: Label3D) -> Rect2:
 	var point: Vector3 = label.global_position
 	if camera.is_position_behind(point) or label.text.is_empty():
 		return Rect2()
-	# Past its visibility range the engine draws it not at all (the exits' words' 65): it covers nothing.
 	if label.visibility_range_end > 0.0 and camera.global_position.distance_to(point) > label.visibility_range_end:
 		return Rect2()
 	var font: Font = label.font
@@ -274,11 +274,10 @@ static func screen_box(camera: Camera3D, label: Label3D) -> Rect2:
 		middle.y += text.y * 0.5
 	elif label.vertical_alignment == VERTICAL_ALIGNMENT_TOP:
 		middle.y -= text.y * 0.5
-	var height: float = float(camera.get_viewport().get_visible_rect().size.y)
-	var depth: float = -(camera.global_transform.affine_inverse() * point).z
-	var per: float = height / maxf(camera.size if camera.projection == Camera3D.PROJECTION_ORTHOGONAL \
-		else 2.0 * tan(deg_to_rad(camera.fov) * 0.5) * depth, 0.0001)
-	var scale: float = label.global_transform.basis.get_scale().y * per
+	var world: float = world_per_pixel(camera, point)
+	if world <= 0.0:
+		return Rect2()
+	var scale: float = label.global_transform.basis.get_scale().y / world
 	var size: Vector2 = text * scale
 	var centre: Vector2 = camera.unproject_position(point) + Vector2(middle.x, -middle.y) * scale
 	return Rect2(centre - size * 0.5, size)

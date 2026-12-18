@@ -355,15 +355,8 @@ static func watch_eyes(room: MapRoomView, rng: RandomNumberGenerator, chance: fl
 	if chance <= 0.0 or rng.randf() > chance:
 		return
 	var pairs: int = 1 if rng.randf() < 0.7 else 2
-	var instances := MultiMesh.new()
-	instances.transform_format = MultiMesh.TRANSFORM_3D
-	instances.use_custom_data = true
-	if _eye_mesh == null:
-		_eye_mesh = ShapeLibrary.make_sphere(0.035, 0.05, 6, 3)
-		_eye_material = ShaderMaterial.new()
-		_eye_material.shader = EYES_SHADER
-	instances.mesh = _eye_mesh
-	instances.instance_count = pairs * 2
+	var batch: MultiMeshInstance3D = eye_batch(pairs * 2)
+	var instances: MultiMesh = batch.multimesh
 	var eyes: Array = []
 	eyes.resize(pairs * 2)
 	for pair: int in range(pairs):
@@ -377,15 +370,30 @@ static func watch_eyes(room: MapRoomView, rng: RandomNumberGenerator, chance: fl
 			instances.set_instance_transform(index, Transform3D(Basis(), at + across * side))
 			eyes[index] = Transform3D(Basis(), at + across * side)
 			instances.set_instance_custom_data(index, Color(phase, 0.0, 0.0, 0.0))
-	var batch := MultiMeshInstance3D.new()
-	batch.name = "Terrain_eyes"
-	batch.multimesh = instances
 	BatchPoses.keep(batch, eyes)
-	batch.material_override = _eye_material
 	DrawReach.none(batch)
 	DrawReach.camera_end(batch, 60.0)
 	batch.set_meta("decorative", true)
 	room.add_child(batch)
+
+static func eye_batch(count: int) -> MultiMeshInstance3D:
+	var instances := MultiMesh.new()
+	instances.transform_format = MultiMesh.TRANSFORM_3D
+	instances.use_custom_data = true
+	if _eye_mesh == null:
+		_eye_mesh = ShapeLibrary.make_sphere(0.035, 0.05, 6, 3)
+		_eye_material = ShaderMaterial.new()
+		_eye_material.shader = EYES_SHADER
+	instances.mesh = _eye_mesh
+	instances.instance_count = count
+	var batch := MultiMeshInstance3D.new()
+	batch.name = "Terrain_eyes"
+	batch.multimesh = instances
+	batch.material_override = _eye_material
+	return batch
+
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"piece": eye_batch(1)}]
 
 static var _canopies: Dictionary[String, Mesh] = {}
 static func canopy_mesh(room: MapRoomView, mesh: Mesh, from_above: bool = true) -> Mesh:

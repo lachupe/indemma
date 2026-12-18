@@ -1,5 +1,6 @@
 # tier: fast
 import copy
+import dataclasses
 import unittest
 
 from tools.house_lab import far, plan, town
@@ -17,6 +18,15 @@ def _moved(model: dict, part: str, dy: float) -> dict:
     p = next(p for p in out["placements"] if p["part"] == part)
     p["local"]["origin"] = [p["local"]["origin"][0], p["local"]["origin"][1] + dy, p["local"]["origin"][2]]
     return out
+
+
+def _relative(hull: tuple, p: dict) -> tuple[list, list]:
+    points, faces = hull
+    return [[q[i] - p["local"]["origin"][i] for i in range(3)] for q in points], faces
+
+
+def _ends(end: str) -> plan.Fixture:
+    return dataclasses.replace(plan.fixtures()["cottage"], roof_ends=end)
 
 
 class FarModel(unittest.TestCase):
@@ -48,16 +58,54 @@ class FarModel(unittest.TestCase):
 
     def test_a_gap_between_walls_and_roof_is_caught(self):
         model = copy.deepcopy(self.models[("block2x2", 0)])
-        self.assertTrue(any(p["key"].endswith("-under") for p in model["placements"]))
-        model["placements"] = [p for p in model["placements"] if not p["key"].endswith("-under")]
+        roof = model["near"]["roof"]
+        for p in model["placements"]:
+            if p["part"] == "far_roof":
+                f = next(f for f in roof["fields"] if f["key"] == p["source"]["field"])
+                low = min(far.H.at(far.top_plane(roof, f), *q) for q in f["poly"])
+                p["points"], p["faces"] = _relative(far.field_solid(roof, f, low + 0.3), p)
         self.assertTrue(any("is open above" in f for f in far.far_faults(model)))
+
+    def test_one_roof_stands_on_one_floor_and_stops_at_its_gable_walls(self):
+        model = self.models[("mages", 0)]
+        roof = model["near"]["roof"]
+        for r in roof["ranges"]:
+            solids = [p for p in model["placements"] if p["part"] == "far_roof" and p["key"].startswith(f"far/{r['key']}/")]
+            self.assertEqual(len({round(min(q[1] + p["local"]["origin"][1] for q in p["points"]), 3) for p in solids}), 1)
+            self.assertTrue(far.gable_cuts(roof, r))
+
+    def test_a_step_at_the_ridge_is_caught(self):
+        model = copy.deepcopy(self.models[("mages", 0)])
+        roof = model["near"]["roof"]
+        p = next(p for p in model["placements"] if p["part"] == "far_roof")
+        f = next(f for f in roof["fields"] if f["key"] == p["source"]["field"])
+        p["points"], p["faces"] = _relative(far.field_solid(roof, f, far.range_floor(roof, f["range"]) - 0.3), p)
+        self.assertTrue(any("steps at the ridge" in f for f in far.far_faults(model)))
+
+    def test_a_far_roof_past_its_gable_wall_is_caught(self):
+        model = copy.deepcopy(self.models[("mages", 0)])
+        roof = model["near"]["roof"]
+        p = next(p for p in model["placements"] if p["part"] == "far_roof")
+        f = next(f for f in roof["fields"] if f["key"] == p["source"]["field"])
+        whole = far.H.column([tuple(q) for q in f["poly"]], (far.range_floor(roof, f["range"]), 0.0, 0.0), [far.top_plane(roof, f)])
+        p["points"], p["faces"] = _relative(whole, p)
+        self.assertTrue(any("past its gable wall" in f for f in far.far_faults(model)))
 
     def test_a_roof_reaching_past_the_house_is_caught(self):
         model = copy.deepcopy(self.models[("cottage", 0)])
-        for p in model["placements"]:
-            if p["part"] == "far_roof" and p["shape"] == "prism":
-                p["size"][2] += 4.0
+        p = next(p for p in model["placements"] if p["part"] == "far_roof")
+        p["local"]["origin"] = [p["local"]["origin"][0] + 20.0, *p["local"]["origin"][1:]]
         self.assertTrue(any("reaches past the house" in f for f in far.far_faults(model)))
+
+    def test_every_roof_end_has_its_far_solid(self):
+        for end in ("hip", "half"):
+            with self.subTest(end=end):
+                model = far.far_model(_ends(end))
+                self.assertEqual(far.far_faults(model), [])
+                ends = [p for p in model["placements"] if p["part"] == "far_roof" and f"/{end}-" in p["key"]]
+                self.assertTrue(ends)
+                model["placements"] = [p for p in model["placements"] if p not in ends]
+                self.assertTrue(any("has no far roof" in f for f in far.far_faults(model)))
 
     def test_a_flat_roof_off_its_parapet_is_caught(self):
         self.assertTrue(any("far roof" in f for f in far.far_faults(_moved(self.models[("fornost", 0)], "far_roof", 1.0))))

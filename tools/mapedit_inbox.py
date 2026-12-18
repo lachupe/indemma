@@ -204,9 +204,4 @@ def import_requests(root: Path, requests: list[dict], *, write: bool = False,
             seen.add(request["request_id"])
             if write:
                 link_follows(root, ident, request, time.strftime("%Y-%m-%d"))
-        if write:
-            # If index writing fails, requests remain and existing request_id metadata makes retry safe.
-            rows = task_index.load(root)
-            for path, text in {**task_index.indexes(rows), **task_index.local_indexes(rows)}.items():
-                atomic_write(root / path, text)
         return imported

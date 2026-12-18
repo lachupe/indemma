@@ -272,9 +272,9 @@ Priority: every ticket row (session backlogs, the tickets of a track or topic, A
 you) shows P0 P1 P2 P3 with the record's priority pressed. A click writes one `priority` event as the user, addressed to
 the ticket's owner (the coordinator when it has none), which the owner reads with `tools/status.py answers`; the asked
 priority is marked *pending* at once. The record stays the only source: a session runs `tools/status.py priorities
---apply` on a branch, which writes each pending request through `tools/task_index.py set ID --priority=PN`, commits the
-records and hands the branch over as records only (`land.sh --no-tests`). The mark stays while the record on main still
-says what it said at the click and goes once the landing moved it (to the asked priority or, by a later call, another);
+--apply`, which writes each pending request through `tools/task_index.py set ID --priority=PN`, published on the records
+branch at once (ADR 0400). The mark stays while the record on the records branch still says what it said at the click and
+goes once the write moved it (to the asked priority or, by a later call, another);
 a click on the record's own priority takes a pending request back. Pick order follows the record: `task_index.py list`
 and each session's backlog sort by it.
 

@@ -15,9 +15,15 @@ var _saved: Array = []
 var _hover_marks: BodyMarks = null
 var _cursor_active: bool = false
 
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"material": rim(), "on": [ShaderWarmup.ON_FIGURES, ShaderWarmup.ON_KITS]}]
+
+static func rim() -> ShaderMaterial:
+	return MaterialLibrary.shaded_with(SHADER, {"rim_color": Color.WHITE})
+
 func _init() -> void:
 	HeldNodes.own(self)
-	material = MaterialLibrary.shaded_with(SHADER, {"rim_color": Color.WHITE})
+	material = rim()
 	pill.name = "WorldHoverPill"
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pill.top_level = true
@@ -70,7 +76,7 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 		clear()
 		return
 	var context: Dictionary = {"point": pos}
-	var kind: String = commands.thing_at(pos, false, context)
+	var kind: String = commands.object_at(pos, false, context)
 	if kind not in ["mob", "player", "door", "item"]:
 		clear()
 		return

@@ -967,9 +967,21 @@ func profile_binds(input: String) -> bool:
 func mouse_binding(input: String) -> Array:
 	return bindings().mouse_binding(input)
 
-## What is under a point of the view, as a click's thing: "mob" or "player" (a figure), "door", "item" (a loot picture, the
-## heap or the herb patch, a container or a corpse), "room", or "" for nothing. Fills `context` with its variable and id.
+const OWN_FIGURE: String = "own"
+
 func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
+	var kind: String = object_at(point, looking, context)
+	if kind == OWN_FIGURE:
+		return ""
+	if not kind.is_empty():
+		return kind
+	var room: String = room_menu.room_at_screen(point) if not looking else ""
+	if not room.is_empty():
+		context["room"] = room
+		return "room"
+	return ""
+
+func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 	var camera: Camera3D = ports.ui.viewport().get_camera_3d()
 	var figure: int = ports.session.occupants.figure_at(point, camera) if camera != null else -1
 	if figure >= 0:
@@ -978,12 +990,9 @@ func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		context[kind] = ports.session.room_chars.exact_for(figure)
 		context["figure"] = figure
 		return kind
-	# FEAT.24: a little picture of the ground's loot, with its row (its word as $item), or the heap or the herb patch.
 	var loot: Dictionary = ground_loot.loot_at(point) if not looking else {}
-	# The player's own figure, after the pictures and before the heap and the room, picks nothing (FIX.347: at the Crown of
-	# Arnor Inn a click on the player's figure, beside the heap, opened "On the ground").
 	if camera != null and not looking and not loot.has("row") and own_figure_at(point, camera):
-		return ""
+		return OWN_FIGURE
 	if not loot.is_empty():
 		var row: Dictionary = loot.get("row", {})
 		context["item"] = str(row.get("target", ""))
@@ -994,16 +1003,11 @@ func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		context["item"] = str(thing_card.containers.contents.call("target_for", thing)) if thing_card.containers != null else ""
 		context["thing"] = thing
 		return "item"
-	# FEAT.366: a door of the room, by the leaf or doorway drawn under the pointer: its word is $door.
 	var door: Dictionary = door_at(point, camera) if not looking else {}
 	if not door.is_empty():
 		context["door"] = DoorRow.word_of(door)
 		context["dir"] = str(door["dir"])
 		return "door"
-	var room: String = room_menu.room_at_screen(point) if not looking else ""
-	if not room.is_empty():
-		context["room"] = room
-		return "room"
 	return ""
 
 ## The door of the body's room (the door row's doors: the ones the client may name) drawn under `point`: {dir, name, ...}
