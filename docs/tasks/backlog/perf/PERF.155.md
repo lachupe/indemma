@@ -44,26 +44,16 @@ its format changed with the bake (FEAT.453 step 4) and nothing noticed until the
 ## Handoff / resume
 
 Updated: 2026-12-18 (Europe; laptop PERF.155 session)
-Commit: branch perf/warm-owners-1218 @ 81647b4881 (contains perf/warm-missing-kinds-1218); WIP, not handed over
-Implemented: the rule: `warm_kinds_census.gd` walk_only(); `tools/warm_kinds.sh` lists every material held by the walk
-alone and `--check` fails on any; `tests/warm_kinds_smoke.gd` checks it (plus a unit check of walk_only). The census now
-pairs owners' overs before it takes the walk, so an over claims a kind a walk also holds. New warm_drawn owners, each
-through the code it draws with: CaveFormationDraw, CoverClutter, FireView, FxShow, MapHorizon, HorizonView,
-WayInlayLook, PropLights, OpeningDark, Palette (canopy, both, faded overs), SurroundSea, SurroundCover (tufts),
-SideDraw, SteadyLabel, RoomAttach (land and water ground), LocalSpaceRoot (footprint ground), WaterReaches (sheets,
-falls, crash), Waterfalls (sheet, spray, opening, face), WayMaterial (over the palette), RoomWindows, WorldTerrain
-(sampled_lit ring), MapTerrain (water sheet), BodyMarks (body_shell over figures), RoomObjectView (every procedural
-kind the prop rules and ContainerView name), ChimneyShaft, OneWayMark, PlaceCover. Walk-only materials 53 -> 14;
-every shader file and Label3D now has an owner.
-Validation: on the test machine tools/warm_kinds.sh: 203 kinds (figure 12, catalogue 155, walk 36), 14 materials
-walk-only; warm_kinds_smoke fails only on those 14 (every other check passes). No gate run yet.
-Next action: the 14 StandardMaterial3D left (all from MaterialLibrary): see-through twins (transparency 1 or 4, cull
-off; PortalIcon place_model faded_material, Chamber via MapRoof/WindowRoofs, MaterialLibrary.see_through) need an owner
-that declares the twin of each catalogue material it can be made of (an over on the source's std id, or
-see_through on the catalogue's sources); cull off + vertex colour on a skinned format 3087; plain unshaded (f 23),
-unshaded+emission (f 23), shaded+emission (f 23), shaded+vertex colour srgb (f 15), shaded+normal map (f 0, kept),
-cull-off unshaded on vertex-only meshes (f 1). The walk trace (which node drew each kind) is in the session notes:
-perf155-walk-trace.txt; re-run it with a temporary print in ShaderWarmup._examine and MaterialLibrary.keep.
-Then: gate (quick_gate --landing --add-test=warm_kinds_smoke --add-test=shader_warmup_smoke), PLEASE LAND.
-Not done from Acceptance: a walk that prints "drawn but not held" failing the tour.
-Blockers / unverified: the new owners' pieces were checked only through the census (no errors, no unread entries).
+Commit: branch perf/warm-owners-1218 @ 51a80773db (contains perf/warm-missing-kinds-1218); PLEASE LAND sent
+Implemented: the rule (warm_kinds.sh --check and warm_kinds_smoke fail on any material held by the walk alone, and on a
+script under src that does not load); owners' overs are paired before the walk; warm_drawn owners for every drawer the
+walk named (shaders, Label3D, the StandardMaterial3D of object views, chimney shaft, one-way marks, place cover, side
+pieces, waterfalls, window guides, portal icon twins, roof fascia and its twin, ContainerView stand-ins).
+Walk-only materials 53 -> 0. The last four no current code draws: they went unseen in three recorded walks and
+expired (an unshaded glow the material kinds no longer make; the deck planks' normal-mapped source, which RoomTrees
+draws only through Palette.shade; two cull-off variants), with cave_shell_top's stale format 207.
+Validation: test machine: tools/warm_kinds.sh --check current, 0 walk-only (figure 12, catalogue 176, walk 18);
+quick_gate --landing +warm_kinds_smoke +shader_warmup_smoke PASSED (6 of 6, python 267); handover_check ok.
+Next action: land. Still open from Acceptance: a walk printing "drawn but not held" failing the tour; the laptop
+cave/Bree/river walk without a compile freeze (needs the user's eye after landing).
+Blockers / unverified: none.
