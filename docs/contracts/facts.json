@@ -3834,7 +3834,7 @@
    "id": "label.screen_size",
    "sees": "how many pixels a word, icon or marker takes at a distance and zoom (S4; S10's exit words range, room_exits.gd and far_ways.gd, belongs here)",
    "stage": "game runtime",
-   "owner": "src/runtime/bodies/label_kinds.gd:pixels_per_unit",
+   "owner": "src/runtime/bodies/label_kinds.gd:world_per_pixel",
    "record": "",
    "readers": [
     "src/runtime/bodies/nameplate.gd",
@@ -3843,33 +3843,34 @@
     "src/runtime/bodies/social_billboard.gd",
     "src/runtime/bodies/cast_ring.gd",
     "src/runtime/bodies/ground_items_view.gd",
-    "src/runtime/world/place_label_view.gd"
+    "src/runtime/world/place_label_view.gd",
+    "src/runtime/bodies/floating_text.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
      "pattern": "tan\\(deg_to_rad\\(\\w+\\.fov\\)",
+     "paths": [
+      "src/**/*.gd"
+     ],
      "allow": [
       "src/runtime/bodies/label_kinds.gd",
       "src/runtime/world/camera_rig.gd",
       "src/runtime/world/wall_fade.gd"
      ],
-     "known": [
-      "src/runtime/bodies/cast_ring.gd",
-      "src/runtime/bodies/ground_items_view.gd",
-      "src/runtime/bodies/nameplate.gd",
-      "src/runtime/bodies/readable_size.gd",
-      "src/runtime/bodies/social_billboard.gd",
-      "src/runtime/bodies/steady_label.gd",
-      "tools/animlab/lab.gd"
-     ],
+     "known": [],
      "removed_by": "FIX.809 (one projection helper)"
     }
    ],
-   "guards": [],
-   "drawn_check": "",
+   "guards": [
+    "tests/room_chars_smoke.gd",
+    "tests/readable_size_smoke.gd",
+    "tests/label_kinds_smoke.gd",
+    "tests/socials_smoke.gd"
+   ],
+   "drawn_check": "tests/room_chars_smoke.gd drawn_size_checks() (a plate in the middle and near the edge of the screen: a line is drawn at its pixels by unproject_position, and the crowding box measures that same size)",
    "ticket": "FIX.809",
-   "state": "open"
+   "state": "settled"
   },
   {
    "id": "draw.reach",
@@ -12682,7 +12683,7 @@
   },
   {
    "id": "lab.frontage_split",
-   "sees": "a town frontage split into narrow plots wall to wall (\"fake, real, fake\"): the plot count follows from the family's plot range (parts.Measures.plot, 4 to 6 for the narrow house), the most plots that fill the frontage with every plot in the range and no two neighbours equal, so a 16 m cell takes three; the variation places the one real plot, which holds the room, its door on the room's exit side and its table on free floor; the other plots are sealed decorative houses with windows only on free fronts and no furnishing; every plot's front shows one to three openings per storey from the narrow kit's standard and wide windows, with the slit (parts.Kit.extras) only as an extra beside a room window, never a storey's only front window (the real plot's door among them, at any column, so off the middle too), standing in columns: on a house of more than one storey each opening has another storey's opening at its place; no two plots of a row share a face (storeys, roof and the front's openings storey by storey); no plot is ever under the kit's narrowest (the narrow door between two slim posts, and for the real plot also its table), and the plots fill the frontage with no gap",
+   "sees": "a town frontage split into narrow plots wall to wall (\"fake, real, fake\"): a split holds two or three plots (town.PLOT_COUNT, the user's 2-3 max) of widths in the family's plot range (parts.Measures.plot, 5 to 8 for the narrow house) and no two neighbours equal; the variation places the one real plot, which holds the room, its door on the room's exit side and its table on free floor; the other plots are sealed decorative houses with windows only on free fronts and no furnishing; every plot's front shows one to three openings per storey from the narrow kit's standard and wide windows, with the slit (parts.Kit.extras) only as an extra beside a room window, never a storey's only front window (town.window_sets opens a slit only on storeys a room window can share and adds one to a row that would show only slits; town.storey_layouts offers only layouts that can) (the real plot's door among them, at any column, so off the middle too), standing in columns: on a house of more than one storey each opening has another storey's opening at its place; no two plots of a row share a face (storeys, roof and the front's openings storey by storey); no plot is ever under the kit's narrowest (the narrow door between two slim posts, and for the real plot also its table), and the plots fill the frontage with no gap; a frontage no two or three plots fill (under 10.25 m or over 23.75 m for the narrow house) is refused by design; every plot is built to pass: its stone base and its window parts are offered only where the timber frame, worked out from the measures (town.front_share), holds the family's frame share (town.plot_bases, town.column_sets, town.front_layouts); the openings per storey (town.FRONT_OPENINGS), the least storeys a column opens on (town.COLUMN_STOREYS) and the plots per split (town.PLOT_COUNT) are owned once in town.py",
    "stage": "shared rule",
    "owner": "tools/house_lab/town.py:split_frontage",
    "record": "",
@@ -12696,7 +12697,7 @@
    "guards": [
     "tests/test_lab_town.py"
    ],
-   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps, the split cell's plots among them; tools/house_lab/town.py split_faults() reads the laid plots and their built docs and refuses a split with other than one real plot, a real plot with no exit door or no table, a decorative plot with a real room, door, climb, furnishing or a window on a touching stretch, a plot under the kit's narrowest, a plot count other than the most the frontage takes within the family's plot range, equal neighbours, a storey front with other than one to three openings, an opening in no column, two plots sharing a face, and a gap or overlap in the frontage",
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps, the split cell's plots among them; tools/house_lab/town.py split_faults() reads the laid plots and their built docs and refuses a split with other than one real plot, a real plot with no exit door or no table, a decorative plot with a real room, door, climb, furnishing or a window on a touching stretch, a plot under the kit's narrowest, a plot under its family's least or over its most width, a split of other than two to three plots, equal neighbours, a storey front with other than one to three openings, an opening in no column, two plots sharing a face, and a gap or overlap between plots or a frontage the plots do not fill",
    "ticket": "FEAT.633 slice 18 part B",
    "state": "open"
   },
@@ -12785,13 +12786,14 @@
   },
   {
    "id": "lab.timber_front",
-   "sees": "how much of a house lab timber front is frame and how much plaster, and which house shows the post line at a touching side: each family's measures set the frame width round an opening (parts.Measures.trim), the half-width of an outer post's timber face (Measures.face) and the most the frame may take of a front (Measures.frame_share, half), and every storey's plaster front carries a trim-high timber sill beam at its foot (plan.Builder.wall_bands); a timber front shows its corner posts trim wide and a rail across every storey (checks.frame_gaps); an opening's jambs, lintel and sill are trim wide and plaster field fills the rest of its surround; an outer post shows only its face, plaster fills the rest of its box; of two houses touching wall to wall only one shows the post line on the shared side, the one standing west or north, the other's outer posts there yield (plan.post_face)",
+   "sees": "how much of a house lab timber front is frame and how much plaster, and which house shows the post line at a touching side: each family's measures set the frame width round an opening (parts.Measures.trim), the half-width of an outer post's timber face (Measures.face) and the most the frame may take of a front (Measures.frame_share, half), and every storey's plaster front carries a trim-high timber sill beam at its foot (plan.Builder.wall_bands); a timber front shows its corner posts trim wide and a rail across every storey (checks.frame_gaps); an opening's jambs, lintel and sill are trim wide and plaster field fills the rest of its surround; an outer post shows only its face, plaster fills the rest of its box; of two houses touching wall to wall on the same lift only one shows the post line on the shared side, the one standing west or north, the other's outer posts yield only where the neighbour shows its own post at the same point and storey (plan.yields, from the corners town.shown reads off the neighbours and town._abut records in plan.Fixture.shown), so a corner beyond a partial touch, above a lower neighbour or beside a house without a timber frame keeps its post, and two houses on different lifts (plan.lift) each keep their own posts side by side, as the neighbour's post stands at another height; the split builds only fronts whose frame holds the share (town.front_share), and checks.front_faults stays a guard (town.split_frontage)",
    "stage": "shared rule",
    "owner": "tools/house_lab/parts.py:MEASURES",
    "record": "",
    "readers": [
+    "tools/house_lab/checks.py",
     "tools/house_lab/plan.py",
-    "tools/house_lab/checks.py"
+    "tools/house_lab/town.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -12799,7 +12801,7 @@
     "tests/test_lab_town.py",
     "tests/test_house_lab.py"
    ],
-   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py front_faults() refuses an exterior front whose visible frame area outgrows its family's frame share of the plaster, and vertex_faults() refuses a yielding corner that still shows a post",
+   "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py front_faults() refuses an exterior front whose visible frame area outgrows its family's frame share of the plaster, frame_gaps() refuses a front whose end posts show no trim-wide timber face, a storey with no timber rail across its front, and vertex_faults() refuses a yielding corner that still shows a post; tools/house_lab/town.py exposed_corner_faults() reads the neighbours' built docs and refuses a corner that yields where no neighbour shows a post at that point and storey",
    "ticket": "FEAT.633 slice 18 part B",
    "state": "open"
   }
@@ -12832,5 +12834,5 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 27
+ "unchecked_ceiling": 26
 }

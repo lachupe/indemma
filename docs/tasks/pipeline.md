@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 5, package 2, baking 0, shots 20, live 35, user 62 (124 in flight).
+Counts: fixing 0, gate 5, package 2, baking 0, shots 20, live 35, user 19 (81 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -88,7 +88,7 @@ none
 - [PERF.105](../../docs/tasks/backlog/perf/PERF.105.md) Repeated props drawn as one batch per kind and room (torches, lantern… (needs-verification, P2) — records/landed-trailers-1216 — Coordinator · scenario · Visibility, edit fallback and per-item detail survive batching.
 - [PERF.135](../../docs/tasks/backlog/perf/PERF.135.md) Releases bake the Mobile renderer's shaders as well as Forward+ (needs-verification, P2) — no branch — Coordinator · identify builder with ticket_review.py attribute PERF.135 --session=ID · Coordinator · blocked · set a verification method and pass condition with task_index.py route
 
-## user (62) — waiting for the user's own check
+## user (19) — waiting for the user's own check
 
 - [FEAT.492](../../docs/tasks/backlog/features/FEAT.492.md) Group manager window: core avatars, small bars, hidden, capacity, sca… (needs-verification, P1) — no branch — no note
 - [FIX.1081](../../docs/tasks/backlog/fixes/FIX.1081.md) Room info shows everything MUME sent about the room, placed or not (needs-verification, P1) — no branch — no note
@@ -97,58 +97,15 @@ none
 - [FIX.1158](../../docs/tasks/backlog/fixes/FIX.1158.md) Sound: keep the caster and target distinct for incoming spell directi… (needs-verification, P1) — fix/sound-pool-dec15 — no note
 - [FIX.1159](../../docs/tasks/backlog/fixes/FIX.1159.md) Sound: Protect tells and alerts from inaudible or lower priority effe… (needs-verification, P1) — fix/sound-pool-dec15 — no note
 - [FIX.1160](../../docs/tasks/backlog/fixes/FIX.1160.md) Sound: Route reaction sounds once per incoming message (needs-verification, P1) — fix/sound-reactions-dec15 — no note
-- [MAPEDIT.1390](../../docs/tasks/backlog/mapedits/MAPEDIT.1390.md) again, broken ground under the huts. This time in an instance (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1410](../../docs/tasks/backlog/mapedits/MAPEDIT.1410.md) wtf is this quare block again? The door is stickywebs (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1412](../../docs/tasks/backlog/mapedits/MAPEDIT.1412.md) when i stand in this room the door W N is drawn, see the screenshot a… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1413](../../docs/tasks/backlog/mapedits/MAPEDIT.1413.md) but when i move west, the door disappears (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1414](../../docs/tasks/backlog/mapedits/MAPEDIT.1414.md) please, remove this entrance icon. It is ugly (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1415](../../docs/tasks/backlog/mapedits/MAPEDIT.1415.md) i guess we need ambient for the normal river, right now a sea ambient… (needs-verification, P1) — fix/sea-on-rivers — no note
-- [MAPEDIT.1417](../../docs/tasks/backlog/mapedits/MAPEDIT.1417.md) exit out of the cave is full solid, there should be opening out (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1428](../../docs/tasks/backlog/mapedits/MAPEDIT.1428.md) this image on the ceiling is twisted (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1429](../../docs/tasks/backlog/mapedits/MAPEDIT.1429.md) what is this block to the west before curtain? (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1430](../../docs/tasks/backlog/mapedits/MAPEDIT.1430.md) I thought we rendered a metal stair (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1432](../../docs/tasks/backlog/mapedits/MAPEDIT.1432.md) What is it with the exit west? WHy is there no opening or something? (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1433](../../docs/tasks/backlog/mapedits/MAPEDIT.1433.md) there is a winding stair up and also this pathway saying winding stair (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1434](../../docs/tasks/backlog/mapedits/MAPEDIT.1434.md) there is the floot tile change? the plates? (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1436](../../docs/tasks/backlog/mapedits/MAPEDIT.1436.md) floot tiles? (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1437](../../docs/tasks/backlog/mapedits/MAPEDIT.1437.md) if we make this room smaller, there is no need to leave the gap to th… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1438](../../docs/tasks/backlog/mapedits/MAPEDIT.1438.md) and PLEASE remove the archway standing at the side. It is either an a… (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1439](../../docs/tasks/backlog/mapedits/MAPEDIT.1439.md) cannot drag torch to mobs (needs-verification, P1) — no branch — no note
 - [MAPEDIT.1441](../../docs/tasks/backlog/mapedits/MAPEDIT.1441.md) holding torch in a very wrong way (needs-verification, P1) — no branch — no note
-- [MAPEDIT.1442](../../docs/tasks/backlog/mapedits/MAPEDIT.1442.md) UX improve the info side of the chars. Most of the info above is alre… (needs-verification, P1) — no branch — no note
 - [FEAT.434](../../docs/tasks/backlog/features/FEAT.434.md) Inventory and character sheet laid out by task (dialogs review page 4) (needs-verification, P2) — no branch — no note
-- [FEAT.456](../../docs/tasks/backlog/features/FEAT.456.md) One line engine: recognise MUME's messages, the player's rules (#acti… (needs-verification, P2) — no branch — no note
-- [FEAT.481](../../docs/tasks/backlog/features/FEAT.481.md) Transcript mode: a full-screen transcript over the room view, the HUD… (needs-verification, P2) — no branch — no note
-- [FEAT.483](../../docs/tasks/backlog/features/FEAT.483.md) Rescue from a heard call: a 'Rescue X' pill when a group member or al… (needs-verification, P2) — feat/483-rescue-call-ux — no note
-- [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (needs-verification, P2) — feat/theme-493-s4 — no note
-- [FEAT.520](../../docs/tasks/backlog/features/FEAT.520.md) The fx seam and the first spell looks (client only) (needs-verification, P2) — feat/fx-520 — no note
 - [FEAT.521](../../docs/tasks/backlog/features/FEAT.521.md) The rest of the spell effects that already arrive (client only) (needs-verification, P2) — feat/fx-521 — no note
-- [FEAT.522](../../docs/tasks/backlog/features/FEAT.522.md) The MMapper batch for effect events (MMapper and client decoding) (needs-verification, P2) — no branch — no note
-- [FEAT.575](../../docs/tasks/backlog/features/FEAT.575.md) Config on disk: system, templates, core and characters as one folder… (needs-verification, P2) — feat/config-tree-575 — no note
 - [FEAT.577](../../docs/tasks/backlog/features/FEAT.577.md) Shipped templates: Mr. Azazello's, the class variations and a troll's (needs-verification, P2) — feat/templates-577 — no note
-- [FEAT.579](../../docs/tasks/backlog/features/FEAT.579.md) Player manual for the client language and the prompt that lets an AI… (needs-verification, P2) — no branch — no note
 - [FEAT.581](../../docs/tasks/backlog/features/FEAT.581.md) Spell sound touches on the buses: Elbereth cry, black breath ducking,… (needs-verification, P2) — no branch — no note
-- [FEAT.585](../../docs/tasks/backlog/features/FEAT.585.md) Guide: every slide rewritten from the user's review of 2026-12-09, ne… (needs-verification, P2) — no branch — no note
-- [FEAT.592](../../docs/tasks/backlog/features/FEAT.592.md) Fight panel: simplify it (needs-verification, P2) — no branch — no note
 - [FEAT.593](../../docs/tasks/backlog/features/FEAT.593.md) Lines like 'X gives you Y' appear in the inventory window (needs-verification, P2) — no branch — no note
-- [FEAT.596](../../docs/tasks/backlog/features/FEAT.596.md) High View: double-click a room to walk there by a discovery-safe path (needs-verification, P2) — feat/ux-track3b-highview-walk — no note
-- [FEAT.609](../../docs/tasks/backlog/features/FEAT.609.md) Visuals 1: Lighting and post-processing pass (AgX, subtle bloom, SSAO… (needs-verification, P2) — feat/visuals-poc — no note
-- [FEAT.610](../../docs/tasks/backlog/features/FEAT.610.md) Visuals 2: Warm town street lighting, torches, campfires, carried lig… (needs-verification, P2) — feat/visuals-610-warm-lights — no note
-- [FEAT.611](../../docs/tasks/backlog/features/FEAT.611.md) Visuals 3: PBR roughness and specular variation in palette.gdshader (needs-verification, P2) — feat/visuals-356 — no note
-- [FEAT.612](../../docs/tasks/backlog/features/FEAT.612.md) Visuals 4: Bree architectural silhouettes, hero props, curbs and wall… (needs-verification, P2) — feat/visuals-612-4c-props — no note
-- [FEAT.613](../../docs/tasks/backlog/features/FEAT.613.md) Visuals 5: Town ground macro-variation, organic road/plaza borders an… (needs-verification, P2) — feat/visuals-356 — no note
-- [FEAT.614](../../docs/tasks/backlog/features/FEAT.614.md) Visuals 6: Oblique 3/4 town camera framing and diagonal default yaw (needs-verification, P2) — feat/visuals-356 — no note
-- [FEAT.619](../../docs/tasks/backlog/features/FEAT.619.md) Ship neutral starter aliases and bindings, keep personal files import… (needs-verification, P2) — feat/player-defaults — no note
-- [FIX.245](../../docs/tasks/backlog/fixes/FIX.245.md) Props seeded from the map's frozen contents: loose objects left by pl… (needs-verification, P2) — no branch — no note
 - [FIX.919](../../docs/tasks/backlog/fixes/FIX.919.md) A map request held for the data collection question is sent without t… (needs-verification, P2) — no branch — no note
-- [FIX.1113](../../docs/tasks/backlog/fixes/FIX.1113.md) Character setup page: name the profile import, keys layout and discov… (needs-verification, P2) — no branch — no note
-- [FIX.1114](../../docs/tasks/backlog/fixes/FIX.1114.md) Third person: the camera follows the mouse by default (needs-verification, P2) — no branch — no note
 - [FIX.1161](../../docs/tasks/backlog/fixes/FIX.1161.md) Sound: Trigger spell touches from confirmed outcomes and reset the mix (needs-verification, P2) — fix/sound-touch-dec15 — no note
 - [FIX.1162](../../docs/tasks/backlog/fixes/FIX.1162.md) Sound: Finish failed sound loads and bound command playback (needs-verification, P2) — fix/sound-assets-dec15 — no note
 - [FIX.1163](../../docs/tasks/backlog/fixes/FIX.1163.md) Sound: Keep authored bearings and use consistent room audibility (needs-verification, P2) — fix/sound-space-dec15 — no note
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — no note
 - [MAPEDIT.877](../../docs/tasks/backlog/mapedits/MAPEDIT.877.md) probably double. The room is completelly covered by trees, which do n… (needs-verification, P2) — no branch — no note
-- [MAPEDIT.1046](../../docs/tasks/backlog/mapedits/MAPEDIT.1046.md) only the icon is not clear, may be this tunnel like cave? with two en… (needs-verification, P2) — no branch — no note
-- [MAPEDIT.1071](../../docs/tasks/backlog/mapedits/MAPEDIT.1071.md) east needs one proper icon, ocish camp icon likely (needs-verification, P2) — no branch — no note
-- [MAPEDIT.1181](../../docs/tasks/backlog/mapedits/MAPEDIT.1181.md) the stone is too small to cover the whole hole leading down (needs-verification, P2) — no branch — no note
-- [MAPEDIT.1267](../../docs/tasks/backlog/mapedits/MAPEDIT.1267.md) this is not a chrone, this is a chair! (needs-verification, P2) — no branch — no note
