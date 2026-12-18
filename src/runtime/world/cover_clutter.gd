@@ -289,6 +289,7 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 	var size: int = chunk_size()
 	var corner: Rect2 = CoverPlan.chunk_box(chunk, size)
 	var base := Vector3(corner.position.x - _origin.x * Grid.SIZE, -_origin.z * Grid.LEVEL_HEIGHT, corner.position.y + _origin.y * Grid.SIZE)
+	var drawn: Dictionary[String, bool] = {}
 	FrameBudget.begin(&"cover.rows")
 	while int(progress[0]) < rows.size():
 		if until > 0 and (int(progress[0]) & 31) == 0 and Time.get_ticks_usec() >= until:
@@ -300,12 +301,17 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 		if made.is_empty():
 			continue
 		var key: String = made[CoverSettle.KEY]
-		if key.begins_with("model|"):
-			if model_mesh(str(made[CoverSettle.MADE_OF])) == null:
-				_meshes.erase(key)
-				continue
-		elif not _meshes.has(key):
-			_meshes[key] = clump_made(clumps.get(key, []), made[CoverSettle.MADE_OF])
+		if not drawn.has(key):
+			if key.begins_with("model|"):
+				drawn[key] = model_mesh(str(made[CoverSettle.MADE_OF])) != null
+				if not drawn[key]:
+					_meshes.erase(key)
+			else:
+				if not _meshes.has(key):
+					_meshes[key] = clump_made(clumps.get(key, []), made[CoverSettle.MADE_OF])
+				drawn[key] = true
+		if not drawn[key]:
+			continue
 		var family: String = family_of(key)
 		var start: float = made[CoverSettle.START]
 		var counted: bool = made[CoverSettle.COUNTED]
