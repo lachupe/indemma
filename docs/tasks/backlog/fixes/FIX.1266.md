@@ -24,14 +24,12 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Group window/menu parses MUME group output and displays real member names and stats instead of only 'someone' with empty stats.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/group_manager_smoke.gd` (or focused group state/window smoke test)
+- `tools/quick_gate.sh --landing`
 
 ## Decisions and evidence
 
