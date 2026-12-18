@@ -41,6 +41,12 @@ Implemented: nothing; the state of each named test today:
   reading matches its place's rooms or is marked stale", so the stale mark belongs in the reading's own file (written by the tool that
   sees the map change), and the test keeps only the checker on made-up places.
 Validation: none
+Next action: pick it up as part of a test-cleanup track
+Blockers / unverified: none
+
+## Validation
+
+Named checks: redhorn_pass_smoke and room_mobs_smoke are rewritten as rules or deleted; each keeps passing on any correct map.
 Next action: a fresh worker takes redhorn_pass_smoke, ways_ends_smoke and test_place_reading.py (one branch each), then the two
 small pins in notables_smoke
 Blockers / unverified: the stale mark's home in test_place_reading needs the readings tool's owner (tools/facts.py who place reading)

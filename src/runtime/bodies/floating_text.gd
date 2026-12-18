@@ -51,7 +51,7 @@ func process_frame_work(delta: float) -> void:
 	position.y = _start_height + RISE * (age / life)
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera != null:
-		scale = Vector3.ONE * correction(camera, camera.global_position.distance_to(global_position)) * size
+		scale = Vector3.ONE * correction(camera, global_position) * size
 	var alpha: float = 1.0 if age < HOLD_SECONDS else 1.0 - (age - HOLD_SECONDS) / FADE_SECONDS
 	label.modulate = Color(_colour, _colour.a * alpha)
 	label.outline_modulate = Color(label.outline_modulate, 0.85 * alpha)

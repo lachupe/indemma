@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.672,
 		"max": 314.5,
-		"sha256": "65b3aca4a6973039a571e1e732de73801c3ae686b03cb1a69feacb93e7b0d36a",
-		"bytes": 52352293
+		"sha256": "014740b6700d8b123c26557e3319199015136a7f9b7bfc999131de18fc9eb87b",
+		"bytes": 52352276
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -7776,7 +7776,7 @@
 		"held": {
 			"doors": 535,
 			"held": 456,
-			"points_moved": 6862,
+			"points_moved": 6878,
 			"most": 45.34
 		}
 	},
@@ -7848,8 +7848,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "9fbef16d800d2ce5919dc8c820ab4fa31be7c9476fbc0570dbc29ef3169e9c36",
-				"bytes": 2737339
+				"sha256": "284e372f1d891312f768a1362dd21fca2450ec3e5bb507a75e55d1fa73d48ac5",
+				"bytes": 2737329
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7857,14 +7857,14 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "c2bbb46cab4d7712eb6ee6d3fd4d546375e98ec196da79a09cfccc21d4bc3d38",
-				"bytes": 4269723
+				"sha256": "78d76fb828d069e3b9b20a7198f23288aa5b6ecdf381009b977ab7a98c4c6bca",
+				"bytes": 4269726
 			},
 			"stats": {
 				"plate_affinity": 0.221,
-				"plate_edges": 356297,
+				"plate_edges": 356296,
 				"path_affinity": 0.679,
-				"path_edges": 420338
+				"path_edges": 420337
 			}
 		},
 		"water": {
@@ -7872,8 +7872,8 @@
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
 			"reaches": 3777,
-			"runs_count": 13923,
-			"steps": 1209
+			"runs_count": 14000,
+			"steps": 1207
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
@@ -7889,8 +7889,8 @@
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 35339,
-			"points": 144922,
+			"runs_count": 35546,
+			"points": 145389,
 			"falls": 131,
 			"codec": "deflate",
 			"readers": [
@@ -8570,11 +8570,11 @@
 					],
 					"sea_texels_before": 0,
 					"to": [
-						61.75,
-						-58.75
+						61.25,
+						-60.25
 					],
 					"way_cells": 1.77,
-					"carved_texels": 15,
+					"carved_texels": 16,
 					"evidence": "MAPEDIT.46 (the user, 2026-10-16: \"104364, 104363, 104361 - they need the same gulf treatement, to get rid of the rocky edge to the west\"; the layout batch of 2026-10-17): the cell holds no room and was land (sand) beside 104361's west side, which opens on the sea"
 				},
 				{
@@ -8584,13 +8584,13 @@
 						60,
 						-60
 					],
-					"sea_texels_before": 0,
+					"sea_texels_before": 1,
 					"to": [
 						59.75,
 						-59.25
 					],
 					"way_cells": 0.79,
-					"carved_texels": 8,
+					"carved_texels": 7,
 					"evidence": "MAPEDIT.46 (the user, 2026-10-16): the same, beside 104362's west side"
 				}
 			]
@@ -33352,7 +33352,7 @@
 							"110680",
 							"110692",
 							5.6,
-							6.68
+							6.75
 						],
 						[
 							"110681",
@@ -234289,6 +234289,11 @@
 			"forest": 289,
 			"water": 11
 		},
+		"coast_stands_back": {
+			"rooms": 84,
+			"texels": 325,
+			"raised": 15
+		},
 		"course_joins": [
 			{
 				"id": "RV.9",
@@ -234354,7 +234359,7 @@
 				"cells": 3.48
 			}
 		],
-		"river_texels_carved": 90354,
+		"river_texels_carved": 90356,
 		"river_sides_let_down": 148006,
 		"hand_rivers": {
 			"courses": [
@@ -238842,7 +238847,7 @@
 		"file": "land_cells.bin",
 		"width": 1322,
 		"height": 622,
-		"sha256": "4806584f738bc851ff72ffc41d4be85350ec0f72fdc4ccd1171c1edd8d82ea90",
-		"bytes": 10431
+		"sha256": "dd56fc286692109aa1dfab55ec4f3fdbd8fa902d643994d88c3b83f69b98f08b",
+		"bytes": 10436
 	}
 }

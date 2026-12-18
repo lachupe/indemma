@@ -71,7 +71,7 @@
 # Exit codes: 75 worktree not ready (tools/worktree_setup.sh --check; the setup ran once); 0 landed (or dry run done); 1 tests
 # failed; 2 lock not taken (or refused beside a live package, R2); 3 merge conflict (resolve it in the worktree, run again); 4 push refused or main kept moving;
 # 5 usage, state, ROLE not integrator (machine.conf), a refused gate record, CHANGELOG.md edited by the branch or a fresh data/world
-# no release verify stamped (store_check.py world-pending 4); 1 also when tools/facts.py check refuses the merge result; 6 under the disk
+# no release verify stamped (store_check.py world-pending 4); 1 also when tools/facts.py check or tools/store_check.py provenance (FIX.605) refuses the merge result; 6 under the disk
 # floor (DISK_FLOOR_GB: no landing worktree, no bake); 7 landed and pushed, but the shared checkout could not be brought along (its fast-forward or sync refused: the last lines say why and how to
 # finish; FIX.740). Each landing appends a line to
 # .git/landing.log, which also says how far the verifier is behind main. LAND_REMOTE (default origin) lets the script be
@@ -510,6 +510,10 @@ rebuild_todo() {
       && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^docs/contracts/facts\.json$|^(bake|tools|src)/.*\.(py|gd)$'; then
     python3 tools/facts.py check >&2 || { note "tools/facts.py check refused the merge result (above); nothing pushed" >&2; return 1; }
   fi
+  if [[ -f data/asset-provenance.json ]] \
+      && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^data/(asset-provenance|store)\.json$|^assets/'; then
+    python3 tools/store_check.py provenance >&2 || { note "a recorded provenance hash is not the installed file's (above; FIX.605): push the pack or tools/store.sh provenance --record; nothing pushed" >&2; return 1; }
+  fi
 }
 
 # The tests the merge's changes against main need (tools/pick_tests.py), or the whole fast tier (--all-fast), then
@@ -710,7 +714,7 @@ for round in 1 2 3; do
     if ff_said="$(git -C "$main_checkout" merge -q --ff-only origin/main 2>&1)"; then
       # The game in the shared checkout loads only what Godot has imported (a landed Meshy ranger drew as capsules,
       # 2026-10-05): pull, restore and import what the landing changed, the import in the background.
-      ( cd "$main_checkout" && tools/sync_checkout.sh "--from=$old_main" --background ) \
+      ( cd "$main_checkout" && tools/sync_checkout.sh "--from=$old_main" --background --workflow ) \
         || checkout_behind="tools/sync_checkout.sh in the shared checkout did not finish (its NOT FINISHED line above)"
     else
       # FIX.740: git's own words name the files in the way; never a quiet note (the user's checkout sat 10 commits behind).

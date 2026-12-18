@@ -1,15 +1,16 @@
-"""Finish a Meshy (or Tripo) GLB for Indemma: textures scaled down, flat shading, Meshy's own clips dropped.
+"""Finish a Meshy (or Tripo) GLB for Indemma: textures capped, smooth normals kept, Meshy's own clips dropped.
 
 Run headless, at low priority:
 
     $BLENDER_BIN -b --factory-startup -P tools/blender/meshy_finish.py -- \
-        --input soldier2_rigged.glb --output assets/creatures/meshy/Dunadan_Meshy.glb [--texture 256] [--smooth]
+        --input soldier2_rigged.glb --output assets/creatures/meshy/Dunadan_Meshy.glb [--texture 1024] [--no-smooth]
     ... -- --input sword_normalised.glb --output assets/weapons/meshy/Backsword.glb --flat 0.5
 
-Meshy hands out a 2048 px base-colour texture and smooth normals; the Standout 7 look the bodies share is a small
-texture and flat faces (docs/current/assets-and-models.md, "Meshy"), so the texture is scaled to --texture px and every face is
-marked flat. A rigged body keeps its skin and its 24 bones (RetargetedBody.MESHY_BONES); Meshy's own clip (a held
-pose called clip0) is dropped, since the library animates the body. A weapon goes through
+Meshy hands out a 2048 px base-colour texture and smooth normals. The house finish is smooth at 1024 px (the user,
+2026-10-22; docs/current/assets-and-models.md, "Meshy"; the class flags in tools/meshy/family.json), so by default the
+texture is capped at --texture 1024 px and Meshy's smooth normals stay. Flat faces only with --no-smooth, a smaller
+texture only with a smaller --texture. A rigged body keeps its skin and its 24 bones (RetargetedBody.MESHY_BONES);
+Meshy's own clip (a held pose called clip0) is dropped, since the library animates the body. A weapon goes through
 tools/blender/normalise_weapon.py --source meshy first and through this after it, for the texture only.
 
 Prints one line starting "MESHY " with a JSON object: triangles, bones, texture sizes before and after.
@@ -31,8 +32,9 @@ def arguments():
     p = argparse.ArgumentParser()
     p.add_argument("--input", required=True)
     p.add_argument("--output", required=True)
-    p.add_argument("--texture", type=int, default=256, help="the largest side of every texture, in px")
-    p.add_argument("--smooth", action="store_true", help="keep Meshy's smooth normals")
+    p.add_argument("--texture", type=int, default=1024, help="the largest side of every texture, in px")
+    p.add_argument("--smooth", action=argparse.BooleanOptionalAction, default=True,
+                   help="keep Meshy's smooth normals; --no-smooth marks every face flat")
     p.add_argument("--angle", type=float, default=0.0,
                    help="with --smooth: smooth only across edges flatter than this, degrees (30 for a wall piece: its big "
                         "faces shade evenly to their ends, so sections in a row match at the joints)")

@@ -6,8 +6,8 @@ from tools import variant_census as vc
 class VariantCensusTest(unittest.TestCase):
     def test_dead_means_nothing_draws_it(self):
         self.assertTrue(vc.is_dead({"status": "unused"}))
-        self.assertTrue(vc.is_dead({"status": "named", "named_by": ["model_doors:models"]}))
-        self.assertFalse(vc.is_dead({"status": "named", "named_by": ["model_doors:models", "gems_hand:gems"]}))
+        self.assertTrue(vc.is_dead({"status": "rule-only"}))
+        self.assertFalse(vc.is_dead({"status": "named", "named_by": ["gems_hand:gems"]}))
         self.assertFalse(vc.is_dead({"status": "may", "named_by": []}))
 
     def test_shares_count_a_repeated_model_twice(self):
