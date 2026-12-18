@@ -732,6 +732,26 @@ class LandOrFrame(unittest.TestCase):
         floors = spaces.land_floors(spaces.drawn_floors(rows), table["frames"], off, keep={"flet"})
         self.assertEqual(set(floors), {"land", "flet"})
 
+    def test_a_storey_0_room_drawn_a_storey_off_its_floor_is_not_on_the_land_but_a_land_room_or_a_small_lift_is(self):
+        table, facts = self.table()
+        rows = {"land": {"floor": 10.0}, "cellar": {"floor": 10.0, "stand": 5.4}, "loft": {"floor": 10.0, "stand": 14.6},
+                "step": {"floor": 10.0, "stand": 11.0}, "own": {"floor": 10.0, "stand": 14.6, "land": True},
+                "upper": {"floor": 10.0, "realised_storey": 1}}
+        off = spaces.off_land(rows)
+        self.assertEqual(off, {"cellar", "loft", "upper"})
+        self.assertEqual(spaces.off_storeys(rows), {"cellar": 0, "loft": 0, "upper": 1})
+        floors = spaces.land_floors(spaces.drawn_floors(rows), table["frames"], off)
+        self.assertEqual(set(floors), {"land", "step", "own"})
+
+    def test_the_plan_before_the_stands_names_the_rooms_off_the_land_from_their_lifts_as_the_stands_do(self):
+        levels = {"cellar": {"space": "s", "lift": -4.6, "storey": -1}, "loft": {"space": "s", "lift": 4.6},
+                  "step": {"space": "s", "lift": 1.0}, "own": {"space": "s", "lift": 4.6}}
+        plan = {"land": {"floor": 10.0}, "cellar": {"floor": 10.0}, "loft": {"floor": 10.0}, "step": {"floor": 10.0},
+                "own": {"floor": 10.0, "land": True}}
+        stood = {rid: dict(row, stand=spaces.drawn_floors(plan, levels)[rid]) for rid, row in plan.items()}
+        self.assertEqual(spaces.off_land(plan, levels), {"cellar", "loft"})
+        self.assertEqual(spaces.off_land(plan, levels), spaces.off_land(stood))
+
     def test_a_room_drawn_off_its_cell_has_its_sides_where_it_is_drawn(self):
         table, facts = self.table()
         world = self.land(table, facts)
@@ -793,6 +813,20 @@ class WorldStoreys(unittest.TestCase):
             roles = rec["role"][t[2]:t[2] + t[3]] & 0x7f        # the role index (FIX.505: CLOSES_BIT above it)
             self.assertEqual(t[4], 0)
             self.assertEqual(t[5] != 0, bool(np.isin(roles, kit).all()))
+
+    def test_a_storey_0_room_drawn_a_storey_off_its_land_has_its_kit_on_its_own_floor_at_storey_0(self):
+        world, edges, _ = self.world()
+        world["rooms"]["cel"].update(z=0, floor=5.4)
+        world["rooms"]["cel2"].update(z=0, floor=5.4)
+        heights = {"land": {"floor": 10.0}, "cel": {"floor": 10.0, "stand": 5.4}, "cel2": {"floor": 10.0, "stand": 5.4}}
+        framed = sf.world_storeys(world, spaces.off_storeys(heights), [e for e in edges if e["a"] != "att"])
+        self.assertEqual(sf.failures(framed), [])
+        self.assertEqual([(f["frame"], f["storey"]) for f in framed], [("", 0)])
+        r = framed[0]["result"]
+        self.assertTrue(r["kit"])
+        for key in r["kit"]:
+            self.assertTrue(r["pieces"][key] and all(p.role in sk.ROLES and abs(p.z - 5.4) < 1.0 and abs(p.z - 10.0) > 2.3
+                                                     for p in r["pieces"][key]), key)
 
     def test_a_tree_room_and_a_side_taken_lay_no_storey_wall_a_small_room_its_own_at_its_scale(self):
         world, edges, storeys = self.world()

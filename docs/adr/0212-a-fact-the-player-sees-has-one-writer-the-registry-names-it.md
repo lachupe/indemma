@@ -57,7 +57,9 @@ an answer. A comment in the other file is not such a list.
 ## Consequences
 - These checks enforce it:
   - `tests/test_fact_owners.py` runs in every quick gate (one writer per record, forbidden copies only shrink, every
-    mirror has its parity test, new undeclared mirrors are red);
+    mirror has its parity test, new undeclared mirrors are red). A forbid gives the removed form as `sample`, which its
+    pattern must match; a forbid that matches nothing in the tree and has no sample counts against `unmatched_ceiling`
+    in facts.json, which only falls (FIX.957, 2026-12-17);
   - `tools/handover_check.sh` refuses one side of a mirror changed alone, and a known copy patched instead of deleted;
   - an override trailer (`Mirror-checked:` / `Duplicate-touched:`) shows in the landing log.
 - Reviews: the coordinator reads the Owner block of every branch that touches a registry row. A branch that adds a new

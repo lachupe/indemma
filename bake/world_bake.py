@@ -93,7 +93,7 @@ from bake.shared import manifest, story_cache, tile_keep  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 from bake.inputs.rect_points import rect_of  # noqa: E402
 from bake.inputs.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
-                         spaces_of, drawn_floors, off_land, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
+                         spaces_of, drawn_floors, off_land, land_kept, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
 from bake.shared import game_rows, godot_variant, stage_clocks  # noqa: E402
 from bake.shared.common import flow_order  # noqa: E402,F401
 from bake.shared.ctx import configured_workers  # noqa: E402
@@ -501,7 +501,7 @@ def fine_field_stage(ctx):
               "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces), "room_cells": arda_cache.room_cells(rooms),
               "falls": water_falls.bake_water_falls(rooms, id_of_key if id_of_key is not None else overlay_ids(rooms, args.map)),
               "ledges": ledges_of(args)["kept"],
-              "land_rooms": {i: e for i, e in (spaces_source.get("land_rooms") or {}).items() if int((spaces_source.get("realised") or {}).get(i, (0, 0, 0, 0, 1))[4]) == 0},
+              "land_rooms": land_kept(spaces_source),
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}
     detail = float(heights.get("detail", 1.0))
     fine, fine_rooms, fine_overlaps, fine_report, fine_extra, for_surface = fine_stage(
@@ -514,7 +514,7 @@ def fine_field_stage(ctx):
     mark("fine_field")
     finished = story_finish(dict(story, storeys={}) if floors_only else story, rooms, fine, fine_rooms, box, fine_extra["fixed"]) if story else None
     if not args.story_shifts_only and os.path.exists(os.path.join(args.out, "edges.json.gz")):
-        log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", side_compose.side_plan, args.map, os.path.join(args.out, "edges.json.gz"), drawn_floors(side_rows := house_solve.without(story_rows(fine_rooms, story, finished, miniature_levels.off_storey_rows(spaces_source.get("realised") or {}, spaces_source.get("levels") or {}, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, spaces_source.get("realised") or {}))), solve["house_rooms"]), spaces_source.get("levels"), fine_extra["fixed"]), hand_layer_files.OVERLAYS, args.out, {k: v["landform"] for k, v in ((solve or {}).get("landform") or {}).items()}, off_land(side_rows)).splitlines()[2])
+        log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", side_compose.side_plan, args.map, os.path.join(args.out, "edges.json.gz"), drawn_floors(side_rows := house_solve.without(story_rows(fine_rooms, story, finished, miniature_levels.off_storey_rows(spaces_source.get("realised") or {}, spaces_source.get("levels") or {}, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, spaces_source.get("realised") or {})), land_kept(spaces_source)), solve["house_rooms"]), spaces_source.get("levels"), fine_extra["fixed"]), hand_layer_files.OVERLAYS, args.out, {k: v["landform"] for k, v in ((solve or {}).get("landform") or {}).items()}, off_land(side_rows, spaces_source.get("levels"))).splitlines()[2])
     if finished:
         height_report["story"]["checked"] = finished["summary"]
         log("  the story: %s" % json.dumps(finished["summary"]))
@@ -577,7 +577,7 @@ def write_stage(ctx):
         agreed = rect_agreement(rooms, in_spaces, spaces_source.get("realised", {}), settle_input.layout_rects(args.map), restoried)
         log("  the land's rects are 3l's: %d compared, %d laid by 3l and not stamped" % (agreed["compared"], agreed["layout_only"]))
     fine_values = (float(fine.min()), float(fine.max()))
-    land_of = {i: e for i, e in (spaces_source.get("land_rooms") or {}).items() if int((spaces_source.get("realised") or {}).get(i, (0, 0, 0, 0, 1))[4]) == 0}
+    land_of = land_kept(spaces_source)
     with open(os.path.join(args.out, "heights.json"), "w") as handle:
         document = {"schema": 1, "tool": "tools/world_bake.py",
                    "what": "SPEC docs/tasks/archive/height-field/SPEC.md sections 3 and 4: per stamped room of the world frame on storey 0, "

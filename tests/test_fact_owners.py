@@ -105,6 +105,19 @@ class Fixture(FactRegistry, unittest.TestCase):
         self.put("data/overlays/here.json", "{}")
         self.assertEqual(facts.problems(self.root, self.registry(row(record="data/overlays/here.json#rooms (a field)"))), [])
 
+    def test_a_forbid_pattern_that_matches_no_line_counts_under_its_ceiling_and_its_sample_must_match(self):
+        dead = dict(self.storey, pattern='int(row.get("storey") or 0) != 0', allow=[], known=[])
+        data = self.registry(row(forbid=[dead]))
+        data["unmatched_ceiling"] = 0
+        self.assertTrue(any("over the ceiling 0" in line for line in facts.problems(self.root, data)))
+        removed = 'if int(row.get("storey") or 0) != 0'
+        data = self.registry(row(forbid=[dict(dead, sample=[removed])]))
+        data["unmatched_ceiling"] = 0
+        self.assertTrue(any("does not match its sample" in line for line in facts.problems(self.root, data)))
+        data = self.registry(row(forbid=[dict(dead, pattern=r'get\("storey"\) or 0\) != 0', sample=[removed])]))
+        data["unmatched_ceiling"] = 0
+        self.assertEqual(facts.problems(self.root, data), [])
+
     def test_the_unchecked_ceiling_only_falls(self):
         data = self.registry(row(), row(id="room.key"))
         data["unchecked_ceiling"] = 1
