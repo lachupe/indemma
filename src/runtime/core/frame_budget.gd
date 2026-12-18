@@ -1,7 +1,7 @@
 class_name FrameBudget
 extends RefCounted
 
-enum Mode { REST, FILLING, STEP }
+enum Mode { REST, FILLING, STEP, HOLD }
 
 const PlayPacing = preload("res://src/runtime/core/play_pacing.gd")
 
@@ -10,10 +10,11 @@ const SLICE_CAP_USEC: int = 12000
 const BASE_WEIGHT: int = 8
 const LONG_FRAME_USEC: int = 25000
 const LONG_FRAME_SLACK_USEC: int = 8000
+const FILL_MOST_USEC: int = 50000
 const FLUSH_USEC: int = 2000000
 const LINES_PER_SECOND: int = 8
 const LOG_LIMIT_BYTES: int = 1 << 20
-const MODE_NAMES: PackedStringArray = ["rest", "filling", "step"]
+const MODE_NAMES: PackedStringArray = ["rest", "filling", "step", "hold"]
 const SHARED: StringName = &"MumeFrameBudget"
 const TOP_OWNERS: int = 6
 const TOLD_USEC: int = 250000
@@ -346,7 +347,11 @@ func begin_frame(frame_mode: Mode, standing_still: bool = false, nearby: int = 0
 
 func frame_target() -> int:
 	var fps: int = Engine.max_fps
-	if not pacing.online or pacing.reason != "clear" or fps <= 0:
+	if not pacing.online or pacing.reason != "clear":
+		return target_held_usec
+	if mode == Mode.HOLD:
+		return maxi(target_held_usec, base_held_usec + held_slice())
+	if fps <= 0:
 		return target_held_usec
 	@warning_ignore("integer_division")
 	var period: int = 1000000 / fps
@@ -369,11 +374,20 @@ func yield_scenery() -> bool:
 	return _turn_pending or (pacing.online and remaining() == 0)
 
 func stream_slice() -> int:
+	var paced: int = paced_slice()
+	if pacing.online and pacing.reason != "clear":
+		return paced
+	return maxi(paced, held_slice()) if mode == Mode.HOLD else paced
+
+func paced_slice() -> int:
 	if pacing.online:
 		return pacing.allowance(frame_target(), base_held_usec, still, SLICE_FLOOR_USEC, catch_up)
 	if still:
 		return SLICE_CAP_USEC
 	return clampi(target_held_usec - base_held_usec, SLICE_FLOOR_USEC, SLICE_CAP_USEC)
+
+func held_slice() -> int:
+	return clampi(FILL_MOST_USEC - base_held_usec, SLICE_FLOOR_USEC, FILL_MOST_USEC)
 
 func note_base(held: int, streamed: int) -> void:
 	if held < 0:
