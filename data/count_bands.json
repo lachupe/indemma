@@ -42,6 +42,7 @@
   "deck_ends_record": "a heights.json without the deck ends settle.deck_ends() held (FIX.798 step 5) is a world the read-back cannot check",
   "statements": "the hand's statements hold in the baked world",
   "house_pads": "a house the map gives a model that was laid no pad in the surface (a model file missing at the bake): a defect",
+  "dry_plates_sea": "a plate of a room that keeps no water (no water class, bridge or deck) holding a texel of the sea: a defect (FIX.673)",
   "gem_thresholds": "a gem's door threshold off its way's floor is a defect",
   "layout_pieces": "a room of the world's frame whose storey or rectangle in the edge table's world rows (the room steps' layout) is not the baked layout's pieces' (the game's) had its edges, sides and room facts decided on a layout the game never draws (the storey drop decided after the room steps, hunt 2026-12-09)",
   "gem_rims": "a gem bed's side that drops more than the land between can ease and is no owned stone cliff is a defect (FIX.688 R15)",

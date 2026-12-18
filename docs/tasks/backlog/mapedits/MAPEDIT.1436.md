@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1436"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,6 @@ request_id: "28f1c68841bbe01cc83ced89227e9715"
 requested_at: "2026-12-11T12:21:06Z"
 landed: "f9544b372113 2026-12-12"
 asked_user: "2026-12-16 f9544b372113 cc8e1531fe4e114c the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1436 — floot tiles?

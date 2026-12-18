@@ -77,6 +77,7 @@ Python tools call `store_paths.machine(KEY)`. An environment variable of the sam
 |---|---|---|
 | `GODOT_SLOTS` | most Godots at once, all sessions together (`tools/godot_slot.sh`) | 2 |
 | `GATE_JOBS` | tests a quick gate / `land.sh --gate` runs at once | min(GODOT_SLOTS, 6) |
+| `GATE_TOKENS` | worker quick gates that run at once on the machine, the others wait in a first-come queue (`tools/lib/gate_tokens.sh`); 1 while a package runs; a landing tool's gate takes none (FIX.899) | 3 |
 | `VERIFY_TIMEOUT` | seconds the one Godot of `tools/verify_capture.sh` may run (a slow laptop: 1500) | 600 |
 | `STAGGER` | seconds between two Godot starts (heat guard) | 0 |
 | `NICE` | niceness of tests, probes, builds, bakes (PLAYER_NICE takes over while the user's game runs) | 0 |

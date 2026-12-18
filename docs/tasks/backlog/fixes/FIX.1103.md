@@ -21,9 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 - <Compatibility requirement when relevant.>
 
 ## Validation
-
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Named checks: camera_keep_out_smoke and camera_keep_out_lines_smoke assert that the camera line never passes through the land at any pose of the 144-pose sweep.
 
 ## Decisions and evidence
 
@@ -43,3 +41,9 @@ Blockers / unverified: open
     ERROR: FAIL: At 8223 (Mountain Peak) the line from the camera to the body is clear of the land in every pose (2 of 144 through it, worst -0.03)
 
 Log: <storage>/tmp/indemma-gate-2266057/main-map/camera_keep_out_smoke.log. pkg29's landing gate did not run this test.
+
+## Capture
+
+Capture rooms: 8223
+Capture views: far
+Look from the south at the Mountain Peak.

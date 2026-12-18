@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1413"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,6 @@ request_id: "6c020847d8ed534a0d0682da443dfda2"
 requested_at: "2026-12-08T22:06:11Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 a3aa247ad08e7913 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1413 — but when i move west, the door disappears
@@ -123,3 +122,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1413.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance 2026-12-17: done
+
+The user's words (tools/accept.py, 2026-12-17-2223-2.json):
+
+> Its s

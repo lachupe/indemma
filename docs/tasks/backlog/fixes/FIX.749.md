@@ -26,6 +26,8 @@ square looks like a way-in's bare opening with no model or seat (B3).
 
 tools/entrance_report.py (the mouth at 14677); pictures at 14677 (orbit) and 14679 (eyes 180).
 
+Named checks: tests/test_entrance_report.py asserts that no way-in stands as a bare opening without a model or seat; a new test: test_no_floating_props_over_walk.py (to be written by the fix: no prop floats over a room's walk).
+
 ## Decisions and evidence
 
 Seen by the Caves track, 2026-12-01. Block B3 (way-in seats) for the square; B11 (models on sockets) for the floating
@@ -39,3 +41,19 @@ Implemented: nothing; filed by the Caves track
 Validation: none yet
 Next action: run the entrance report for 14677's mouth and read the props over 14679 from the bake's props layer
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 14677, 14679
+Look from the south at the cliff of 14677, and from the east from inside 14679.
+## State 2026-12-17 (old bugs batch 13): the black square is fixed at its cause; 14679 wants one picture
+
+- Black square at 14677: the dark 'recess' sheet bake/side_pieces/side_frame.py laid in a rock face's course
+  (14677:north|14679:south among 28), found and removed by fix/flying-doors (f252c7d4ed, landed with pkg27bake 39b91c9358,
+  2026-12-11; MAPEDIT.1346); tests/frame_pieces_ratchet.json holds unheld frame pieces at 0. The 2026-12-11 picture of
+  14677 (MAPEDIT.1346) shows rocks and no black square.
+- Rocks floating over 14679: the class is FIX.792's (side pieces laid at the higher room's floor; 392ad3baac, 2026-12-02,
+  done), and today's release verify passes its support rule. The tree stump is a prop, not a side piece, and is not
+  proved; 14676's ledge stands at least 8 over 14679 (heights_hand, MAPEDIT.1281), so rocks seen overhead may be on that ledge.
+Picture wanted of today's main: 14679 eyes 180 (looking up at 14676's ledge) and 14677 orbit looking north at the door.
+Close when both are clean.

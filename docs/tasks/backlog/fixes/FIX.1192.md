@@ -37,6 +37,8 @@ Fact and owner: to look up (tools/facts.py who) when work starts; a new row if n
 
 The census named in the acceptance as a rule test; pictures of the covered rooms after the bake.
 
+Named checks: tests/test_way_pieces.py asserts that no way up or down is drawn as a solid slab, block or plank over its opening, and that each way has one arrow.
+
 ## Decisions and evidence
 
 Filed 2026-12-16 by the Stabilization session from a ticket analysis (<storage>/ticket-analysis-1216/clusters.md, its class table names every covered ticket with the user's words). Duplicate check: task_index.py find on about 20 phrasings, hits only the covered tickets.
@@ -63,6 +65,14 @@ ADR 0327 (the user, 2026-12-08: "I'd go for not showing anything") had ordered r
 
 The picture is from before FIX.794's leaf drawer landed (35d10b9c55, 2026-12-16 23:19); the upright plain board matches WayObject's plain-block fallback (FIX.1199's cause). Check 117087's ways with the next slice.
 
+## Covers (added 2026-12-17, second intake)
+
+| Request | Room | Words (verbatim) | Picture | What the picture shows |
+|---|---|---|---|---|
+| bfdc2930e7edfabb8474c03c6917fbfb (2026-12-17 21:04, the user's install) | 5615 On a Landing | "Also the way down is a plain of some greenish grayish colour. Make it dark, inviting, as entrance with deep shades of the dark" | <keep>/finds/request-pictures/bfdc2930e7edfabb8474c03c6917fbfb.webp | the way down a flat, lit, greenish-grey rectangle around the stair model in the floor, with no dark depth |
+
+The opening of a way down reads as a dark depth (the "hole with a dark opening" of this ticket's outcome), not a lit flat plane.
+
 ## Handoff / resume
 
 Updated: 2026-12-16 CET
@@ -77,3 +87,8 @@ cover_of() + WayObject.cover_node()/leaf_node()), (2) a pier's way down a ladder
 WayRules.lean(), ADR 0228). Acceptance items 1 (census over the release world), 2 (hatches on uneven land: FIX.1092) and 4 (the
 user's rooms) are not all covered here.
 Blockers / unverified: pictures of the user's rooms (none taken: workers do not capture).
+
+## Capture
+
+Capture rooms: 3029, 6859, 106590, 102652
+Look from the north at the way down or up, and from the west.
