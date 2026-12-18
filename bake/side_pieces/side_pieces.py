@@ -1886,16 +1886,6 @@ def cut_of(row, entrances, pieces, depth, gate_cuts=None):
     return None
 
 
-def plan_of(out_dir):
-    """sides.json, side_compose's plan: a plan of another schema has no `off` to split by alike, so its world is baked again."""
-    path = os.path.join(out_dir, "sides.json")
-    with open(path, encoding="utf-8") as handle:
-        doc = json.load(handle)
-    if doc.get("schema") != sc.SCHEMA:
-        raise ValueError(f"{path}: side plan schema {doc.get('schema')}, this code splits by schema {sc.SCHEMA}'s `off`: bake the side plan again")
-    return doc
-
-
 def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None, given=None):
     """The side stage over a world folder `out_dir` (sides.json, edges.json.gz, the final height_fine.bin): (result, framed, report). The ONE
     path: the bake's extras() and the command line (main(), every trial) both run it, so a trial measures what the bake lays (exits3's release
@@ -1946,6 +1936,16 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     if memo is not None:
         memo.finish()
     return result, framed, whole_report(result, framed, table)
+
+
+def plan_of(out_dir):
+    """sides.json, side_compose's plan: a plan of another schema has no `off` to split by alike, so its world is baked again."""
+    path = os.path.join(out_dir, "sides.json")
+    with open(path, encoding="utf-8") as handle:
+        doc = json.load(handle)
+    if doc.get("schema") != sc.SCHEMA:
+        raise ValueError(f"{path}: side plan schema {doc.get('schema')}, this code splits by schema {sc.SCHEMA}'s `off`: bake the side plan again")
+    return doc
 
 
 def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=None, into=None, given=None):
