@@ -1,12 +1,15 @@
 ---
 id: "FEAT.648"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "2c9f1501d66b 2026-12-18"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FEAT.648 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FEAT.648 — Tickets on their own branch: ticket records leave main; commits still name the ticket they close
