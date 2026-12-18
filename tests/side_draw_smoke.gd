@@ -201,7 +201,7 @@ func check_worker_pose(draw: SideDraw, tile: Vector4i) -> void:
 	var job: Dictionary = draw.tile_job(tile)
 	var next: Dictionary = draw.tile_job(tile)
 	check(is_same(job.facts, next.facts) and is_same(job.dial, next.dial) and is_same(job.looks, next.looks), "successive jobs reuse stable input snapshots")
-	check(is_same(job.files, next.files) and job.files.is_read_only(), "model availability is shared read-only")
+	check(is_same(job.pieces, next.pieces) and not job.has("files") and job.facts.is_read_only(), "the model comes from the shared table's record: the job carries no model list of its own")
 	var learned: String = SideDraw.FACT_TREE + "test-missing"
 	draw.learn(PackedStringArray([learned]))
 	check(not job.facts.has(learned) and draw.shared_facts().has(learned), "new facts leave the earlier worker input intact")
@@ -323,11 +323,12 @@ func check_incremental_discovery() -> void:
 	streaming.async = true
 	streaming.build_near(SideDraw.centre_of(first), 0)
 	var initial: Dictionary = streaming.tile_job(first)
+	var held: Dictionary = initial.facts.duplicate(true)
 	streaming.take_pieces(null)
 	streaming.take_pieces(made)
 	streaming.follow_discovery()
 	var refreshed: Dictionary = streaming.tile_job(first)
-	check(not is_same(initial.files, refreshed.files) and initial.files == refreshed.files,
+	check(not is_same(initial.facts, refreshed.facts) and initial.facts.is_read_only() and initial.facts == held and is_same(initial.pieces, refreshed.pieces),
 		"model changes replace the snapshot without disturbing earlier jobs")
 	var spent := FrameBudget.new()
 	spent.spent(&"other", FrameBudget.SLICE_CAP_USEC)
