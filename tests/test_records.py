@@ -70,6 +70,10 @@ class RecordsBranchTest(unittest.TestCase):
         records.ensure(path)
         return path
 
+    def kept(self, path: str) -> list[str]:
+        name = Path(path)
+        return [f.read_text() for f in sorted((self.a / records.KEPT / name.parent).glob(name.name + ".*"))]
+
     def on_branch(self, path: str) -> str:
         git(self.a, "fetch", "-q", "origin")
         return git(self.a, "show", f"{records.REF}:{path}")
@@ -119,7 +123,7 @@ class RecordsBranchTest(unittest.TestCase):
         with self.assertRaises(records.Conflict):
             records.commit(self.a, ["docs/adr/0001-x.md"], "a")
         self.assertEqual(self.on_branch("docs/adr/0001-x.md"), "# 0001 b")
-        self.assertEqual((self.a / records.KEPT / "docs/adr/0001-x.md").read_text(), "# 0001 a\n")
+        self.assertEqual(self.kept("docs/adr/0001-x.md"), ["# 0001 a\n"])
         self.assertEqual((self.a / ".records/docs/adr/0001-x.md").read_text(), "# 0001 b\n")
         self.assertEqual(git(self.a / ".records", "status", "--porcelain"), "")
         with records.write("a again", self.a):
@@ -141,10 +145,71 @@ class RecordsBranchTest(unittest.TestCase):
         self.assertIn('priority: "P1"', mine.read_text())
         self.assertIn('area: "y"', mine.read_text())
         self.assertNotIn("<<<<<<<", (copy / "docs/adr/0001-x.md").read_text())
-        self.assertEqual((self.a / records.KEPT / "docs/adr/0001-x.md").read_text(), "# 0001 a\n")
+        self.assertEqual(self.kept("docs/adr/0001-x.md"), ["# 0001 a\n"])
         self.assertEqual(git(self.a, "stash", "list"), "")
         records.commit(self.a, ["docs/tasks/backlog/fixes/FIX.1.md"], "a")
         self.assertIn('area: "y"', self.on_branch("docs/tasks/backlog/fixes/FIX.1.md"))
+
+    def test_a_ref_moved_by_another_checkout_during_a_sync_loses_no_change(self):
+        path = "docs/tasks/backlog/fixes/FIX.1.md"
+        with records.write("b1", self.b):
+            file = self.b / path
+            file.write_text(file.read_text().replace('priority: "P2"', 'priority: "P1"'))
+        mine = self.a / ".records" / path
+        mine.write_text(mine.read_text().replace('area: "x"', 'area: "y"'))
+        real, moved = records.merge3, []
+
+        def racing(*args, **kwargs):
+            merged = real(*args, **kwargs)
+            if not moved:
+                moved.append(1)
+                with records.write("b2", self.b):
+                    row = next(r for r in task_index.load(self.b) if r["id"] == "FIX.1")
+                    task_index.set_stage(self.b, row, "gate", note="b")
+                records.fetch(self.a)
+            return merged
+        records.merge3 = racing
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                records.sync(self.a)
+        finally:
+            records.merge3 = real
+        records.commit(self.a, [path], "a")
+        text = self.on_branch(path)
+        self.assertIn('stage: "gate"', text)
+        self.assertIn('priority: "P1"', text)
+        self.assertIn('area: "y"', text)
+
+    def test_a_second_refused_edit_keeps_the_first_kept_text(self):
+        for side in ("b", "c"):
+            with records.write(side, self.b):
+                (self.b / "docs/adr/0001-x.md").write_text(f"# 0001 {side}\n")
+            (self.a / ".records/docs/adr/0001-x.md").write_text(f"# 0001 a{side}\n")
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(records.Conflict):
+                records.commit(self.a, ["docs/adr/0001-x.md"], "a")
+        self.assertEqual(self.kept("docs/adr/0001-x.md"), ["# 0001 ab\n", "# 0001 ac\n"])
+
+    def test_a_sync_killed_while_the_copy_moves_keeps_the_edits(self):
+        path = "docs/tasks/backlog/fixes/FIX.1.md"
+        with records.write("b", self.b):
+            (self.b / "docs/tasks/backlog/fixes/FIX.2.md").write_text(record("FIX.2", status="parked"))
+        mine = self.a / ".records" / path
+        mine.write_text(mine.read_text().replace('area: "x"', 'area: "y"'))
+        real = records.git
+
+        def killed(cwd, *args, **kwargs):
+            if args[:1] == ("merge",):
+                raise KeyboardInterrupt
+            return real(cwd, *args, **kwargs)
+        records.git = killed
+        try:
+            with self.assertRaises(KeyboardInterrupt):
+                records.sync(self.a)
+        finally:
+            records.git = real
+        saved = list((self.a / records.KEPT).glob(f"in-sync-*/{path}.*"))
+        self.assertEqual(len(saved), 1)
+        self.assertIn('area: "y"', saved[0].read_text())
 
     def test_one_field_changed_on_both_sides_is_settled_by_the_rule_and_told(self):
         path = "docs/tasks/backlog/fixes/FIX.1.md"
@@ -164,6 +229,13 @@ class RecordsBranchTest(unittest.TestCase):
         told = git(self.a, "log", "-1", "--format=%B", records.REF)
         self.assertIn("priority: both changed it", told)
         self.assertIn("stage: both changed it", told)
+
+    def test_a_body_with_a_heading_rule_merges_both_sides(self):
+        base, mine, theirs = (record("FIX.1") + f"Title\n=======\n\nline{end}\n" for end in ("", " mine", " theirs"))
+        merged = records.merge_ticket(base, mine, theirs, [])
+        self.assertIn("line theirs", merged)
+        self.assertIn("line mine", merged)
+        self.assertNotIn("<<<", merged)
 
     def test_status_never_moves_back_on_a_merge(self):
         path = "docs/tasks/backlog/fixes/FIX.1.md"

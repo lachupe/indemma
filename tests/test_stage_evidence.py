@@ -116,6 +116,26 @@ class ProveTest(Scratch):
         with self.assertRaisesRegex(ValueError, "published ticket"):
             verify_tickets.prove("FIX.4", self.root, published="HEAD", write=held, runner=lambda *_: True)
 
+    def test_a_record_changed_while_the_tests_ran_is_not_closed(self):
+        path = self.root / self.record("FIX.4")["path"]
+        original = path.read_text()
+        front = original.split("---", 2)[1]
+        changes = {"superseded": lambda t: t.replace(next(l for l in front.splitlines() if l.startswith("status:")),
+                                                       'status: "superseded"', 1),
+                   "blocked": lambda t: t.replace("\n---\n", '\nblocked_on: "user"\n---\n', 1),
+                   "other tests": lambda t: t.replace("test_x.py", "test_y.py")}
+        for name, change in changes.items():
+            with self.subTest(name):
+                path.write_text(original)
+
+                def runner(test, root):
+                    path.write_text(change(path.read_text()))
+                    return True
+                with self.assertRaises(ValueError):
+                    verify_tickets.prove("FIX.4", self.root, published="HEAD", write=held, runner=runner)
+                self.assertNotIn("proven", self.record("FIX.4"))
+        path.write_text(original)
+
     def test_the_records_are_written_only_after_the_tests_ran(self):
         order = []
 

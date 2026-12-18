@@ -22,6 +22,7 @@ import fcntl
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -44,6 +45,7 @@ IGNORED = "TODO.md\ndocs/tasks/pipeline.md\ndocs/tasks/backlog/*/README.md\n"
 ATTEMPTS = 20
 SEEDED = "Seeded-from"
 ADR_INDEX = "docs/adr/INDEX.md"
+MARKS = 41
 
 
 class RecordsError(RuntimeError):
@@ -136,11 +138,13 @@ def views(root: Path) -> None:
         print(f"records: views not rebuilt ({error})", file=sys.stderr)
 
 
-def keep_aside(root: Path, path: str, data: bytes | None) -> Path:
-    """Put this side's text of a record that could not merge where nothing reads it, and return where."""
-    kept = Path(root) / KEPT / path
+def keep_aside(root: Path, path: str, data: bytes | None, folder: Path | None = None) -> Path:
+    """Put this side's text of a record where nothing reads it, and return where: under .records.kept (or `folder`), named
+    by the path and the moment, so an earlier kept text is never overwritten; a deletion is kept as an empty `.deleted`."""
+    moment = time.strftime("%Y%m%d-%H%M%S") + f"-{time.time_ns() % 1_000_000_000:09d}"
+    kept = (folder or Path(root) / KEPT) / f"{path}.{moment}{'.deleted' if data is None else ''}"
     kept.parent.mkdir(parents=True, exist_ok=True)
-    kept.write_bytes(data if data is not None else b"")
+    kept.write_bytes(data or b"")
     return kept
 
 
@@ -154,22 +158,28 @@ def reset_paths(copy: Path, paths) -> None:
 
 
 def fast_forward(root: Path) -> None:
-    """Move the copy to origin/ledger. Unpublished edits are merged onto the new tip like a write (merge3); one that cannot
-    merge goes to .records.kept and is said. The copy is never left half-merged: no stash, no conflict markers."""
+    """Move the copy to origin/ledger as it is now (resolved once: other checkouts share the ref and may move it). This
+    checkout's unpublished edits are merged onto the new tip like a write (merge3); one that cannot merge goes to
+    .records.kept and is said. While the copy moves, every edit also waits in .records.kept/in-sync-*, removed once the
+    edits are back, so a killed sync loses none. The copy is never left half-merged: no stash, no conflict markers."""
     copy = copy_of(root)
     before = out(copy, "rev-parse", "HEAD")
-    if before == out(copy, "rev-parse", REF):
+    target = out(copy, "rev-parse", REF)
+    if before == target:
         return
     edits = {p: ((copy / p).read_bytes() if (copy / p).is_file() else None) for p in dirty(copy)}
     notes: list[str] = []
     merged = {}
     for path, data in edits.items():
         try:
-            merged[path] = merge3(path, blob(copy, before, path), data, blob(copy, REF, path), notes)
+            merged[path] = merge3(path, blob(copy, before, path), data, blob(copy, target, path), notes)
         except Conflict as error:
             print(f"records: {error}; your text is kept in {keep_aside(root, path, data)}", file=sys.stderr)
+    safe = Path(root) / KEPT / f"in-sync-{os.getpid()}-{time.time_ns()}"
+    for path, data in edits.items():
+        keep_aside(root, path, data, safe)
     reset_paths(copy, edits)
-    done = git(copy, "merge", "-q", "--ff-only", REF, check=False)
+    done = git(copy, "merge", "-q", "--ff-only", target, check=False)
     if done.returncode != 0:
         merged = edits
     for path, data in merged.items():
@@ -179,6 +189,7 @@ def fast_forward(root: Path) -> None:
         else:
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_bytes(data)
+    shutil.rmtree(safe, ignore_errors=True)
     for note in notes:
         print(f"records: unpublished edit {note}", file=sys.stderr)
     if done.returncode != 0:
@@ -266,19 +277,19 @@ def merge_body(base: str, mine: str, theirs: str) -> str:
         for name, data in (("theirs", theirs), ("base", base), ("mine", mine)):
             Path(scratch, name).write_text(data)
             files.append(str(Path(scratch, name)))
-        done = subprocess.run(["git", "merge-file", "-p", "--diff3", "-L", "records", "-L", "base", "-L", "this write",
+        done = subprocess.run(["git", "merge-file", "-p", "--diff3", f"--marker-size={MARKS}", "-L", "records", "-L", "base", "-L", "this write",
                                *files], capture_output=True, text=True)
     if done.returncode == 0:
         return done.stdout
     lines, result, i = done.stdout.split("\n"), [], 0
     while i < len(lines):
-        if not lines[i].startswith("<<<<<<< records"):
+        if not lines[i].startswith("<" * MARKS + " records"):
             result.append(lines[i])
             i += 1
             continue
-        parent = next(j for j in range(i + 1, len(lines)) if lines[j].startswith("||||||| base"))
-        middle = next(j for j in range(parent, len(lines)) if lines[j] == "=======")
-        close = next(j for j in range(middle, len(lines)) if lines[j].startswith(">>>>>>> this write"))
+        parent = next(j for j in range(i + 1, len(lines)) if lines[j].startswith("|" * MARKS + " base"))
+        middle = next(j for j in range(parent, len(lines)) if lines[j] == "=" * MARKS)
+        close = next(j for j in range(middle, len(lines)) if lines[j].startswith(">" * MARKS + " this write"))
         side_a, side_b = lines[i + 1:parent], lines[middle + 1:close]
         result += side_a if side_a == side_b else side_a + side_b
         i = close + 1
@@ -288,7 +299,8 @@ def merge_body(base: str, mine: str, theirs: str) -> str:
 def merge_ticket(base: str, mine: str, theirs: str, notes: list[str]) -> str | None:
     """A ticket changed here and on the records branch, merged field by field: a field one side changed takes that side's
     value; a field both changed to different values is a true conflict, settled by one rule and told in `notes`: this
-    (later) write wins, except `status`, which never moves back (the further status wins). A done or superseded ticket
+    checkout's edit wins (the write being published, or an unpublished edit carried onto a newer tip, which may be the
+    older of the two), except `status`, which never moves back (the further status wins). A done or superseded ticket
     keeps no stage fields. The bodies merge by lines, both sides' lines kept. None when a front matter is not plain."""
     sides = [split_ticket(text) for text in (base, mine, theirs)]
     if any(side is None for side in sides):

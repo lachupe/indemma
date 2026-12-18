@@ -668,19 +668,33 @@ def run_test(name: str, root: Path = ROOT) -> bool:
     return any(line.split()[:2] == [name, "0"] for line in lines if line.strip())
 
 
-def prove(ident: str, root: Path = ROOT, runner=run_test, day: str | None = None, ref: str = "origin/main",
-          published: str = records.REF, write=records.write) -> str:
-    """Run the ticket's tests, then publish its closure: the records are written only after the tests, never during."""
+def provable(root: Path, ident: str, head: str, tests: list[str] | None = None) -> tuple[dict, list[str]]:
+    """The active record of `ident` and its tests, when it is a landed test-only ticket at shots whose prove_by names them
+    (`tests`, when given, must be those); ValueError otherwise."""
     record = next((r for r in task_index.load(root) if r["id"] == ident), None)
     if record is None or record["status"] in task_index.FINAL:
         raise ValueError(f"{ident}: no active record")
     if record["kind"] == "mapedit":
         raise ValueError(f"{ident} is a map edit: its room is verified by pictures (capture, judge, apply), not by tests")
-    tests = land_stages.tests_of((root / record["path"]).read_text())
-    if not tests:
+    named = land_stages.tests_of((root / record["path"]).read_text())
+    if not named:
         raise ValueError(f"{ident} names no test (a *_smoke or test_*.py in its record): nothing to prove it by")
+    if tests is not None and named != tests:
+        raise ValueError(f"{ident}: its tests changed while they ran ({', '.join(named)}); nothing written")
+    if (record.get("stage") != "shots" or record.get("blocked_on") or not record.get("landed")
+            or task_index.landed_problem(root, record, head)
+            or record.get(land_stages.PROVE_FIELD) != ",".join(named)):
+        raise ValueError(f"{ident}: prove needs a landed test-only ticket at shots with matching prove_by evidence")
+    return record, named
+
+
+def prove(ident: str, root: Path = ROOT, runner=run_test, day: str | None = None, ref: str = "origin/main",
+          published: str = records.REF, write=records.write) -> str:
+    """Run the ticket's tests, then publish its closure: the records are written only after the tests, never during, and
+    the record is checked again inside the write (it may have changed while the tests ran)."""
     head = git("rev-parse", "HEAD").strip() if root == ROOT else subprocess.run(
         ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    record, tests = provable(root, ident, head)
     target = subprocess.run(["git", "-C", str(root), "rev-parse", ref], capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no", "--", ".",
                             *(f":!{path}" for path in records.LINKS)],
@@ -694,15 +708,12 @@ def prove(ident: str, root: Path = ROOT, runner=run_test, day: str | None = None
                                capture_output=True, text=True)
     if committed.returncode or committed.stdout != (root / record["path"]).read_text():
         raise ValueError(f"{ident}: prove needs the published ticket (tools/records.py status shows a hand edit)")
-    if (record.get("stage") != "shots" or record.get("blocked_on") or not record.get("landed")
-            or task_index.landed_problem(root, record, head)
-            or record.get(land_stages.PROVE_FIELD) != ",".join(tests)):
-        raise ValueError(f"{ident}: prove needs a landed test-only ticket at shots with matching prove_by evidence")
     failed = [t for t in tests if not runner(t, root)]
     if failed:
         raise ValueError(f"{ident}: red on {ref} {head[:12]}: {', '.join(failed)}; nothing written")
     day = day or time.strftime("%Y-%m-%d")
     with write(f"verify_tickets.py prove {ident}", root):
+        record, _ = provable(root, ident, head, tests)
         task_index.close_proven(root, record, f"{head[:12]} {day} {','.join(tests)}")
     if "verification" in record:
         return f"{ident}: proven on {head[:12]}, independent review required"

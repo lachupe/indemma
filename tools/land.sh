@@ -388,17 +388,23 @@ add_changelog() {
 # After the push, the landed tickets go to the pipeline stage `shots` on the records branch (tools/land_stages.py: the records
 # a landed commit's `Fixes:` trailer names get `landed: <sha> <day>`; a subject or body naming an id lands nothing, FIX.791).
 # The landing stands whatever happens here: a failure is noted, and the stage can be written again with the same call.
+stage_pending=""
 stage_landed() {
   local moved head attempt
   head="$(git rev-parse HEAD)"
   for attempt in 1 2 3; do
     if moved="$(python3 tools/land_stages.py --base="$1" --head="$head")"; then
       [[ -n "$moved" ]] && note "ticket stages written on the records branch: $(cut -d' ' -f1 <<< "$moved" | paste -sd' ')"
+      stage_pending=""
       return 0
     fi
+    stage_pending="python3 tools/land_stages.py --base=$1 --head=$head"
+    [[ "${2:-}" == once ]] && return 0
     (( attempt == 3 )) || sleep $(( attempt * 10 ))
   done
-  note "RED: tools/land_stages.py failed 3 times; no ticket moved to shots. From any checkout run: python3 tools/land_stages.py --base=$1 --head=$head" >&2
+  note "RED: tools/land_stages.py failed 3 times; no ticket moved to shots. From any checkout run: $stage_pending" >&2
+  python3 -B tools/status.py say --to=coordinator "Landing $(git rev-parse --short HEAD): its ticket stages were not written on the records branch. Run: $stage_pending" > /dev/null 2>&1 \
+    || note "RED: the status board could not be told either" >&2
   return 0
 }
 undo_changelog() {
@@ -679,7 +685,7 @@ for round in 1 2 3; do
   fi
   pushed=1
   landed="$(git rev-parse --short HEAD)"
-  stage_landed "$moved"
+  stage_landed "$moved" once
   if [[ "$remote" == origin && "$(git -C "$main_checkout" symbolic-ref --short -q HEAD)" == main && ! -e "$common/MERGE_HEAD" ]]; then
     old_main="$(git -C "$main_checkout" rev-parse HEAD)"
     git -C "$main_checkout" fetch -q origin
@@ -711,6 +717,7 @@ for round in 1 2 3; do
     python3 tools/asset_list.py build "--release=$landed" 2>&1 | sed 's/^/land.sh: /' \
       || note "the asset list was not written (above); the landing stands" >&2
   fi
+  if [[ -n "$stage_pending" ]]; then release; stage_landed "$moved"; fi
   if (( cleanup )); then
     git fetch -q "$remote" main 2>/dev/null
     if git merge-base --is-ancestor HEAD FETCH_HEAD 2>/dev/null; then
