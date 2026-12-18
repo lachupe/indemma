@@ -221,7 +221,7 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 			var any: bool = false
 			for child: Node in group.get_children():
 				var piece := child as MeshInstance3D
-				if piece == null or piece.mesh == null or piece.has_meta(RoomSides.RISEN) or piece.has_meta(RoomSides.OVER_FACE) \
+				if piece == null or piece.mesh == null or piece.has_meta(RoomSides.OVER_FACE) \
 						or str(piece.name).begins_with("Course"):
 					continue
 				var box: AABB = RoomCeiling.box_in(piece, view)
@@ -254,7 +254,7 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 					reach = baked_top + GroundHeight.room_lift_at(relief, Vector2(foot.x, foot.z))
 				for child: Node in group.get_children() if baked_top <= 0.0 else []:
 					var piece := child as MeshInstance3D
-					if piece == null or piece.mesh == null or (piece.has_meta(RoomSides.OVER_FACE) and not piece.has_meta(RoomSides.RISEN)):
+					if piece == null or piece.mesh == null or piece.has_meta(RoomSides.OVER_FACE):
 						continue
 					var box: AABB = RoomCeiling.box_in(piece, view)
 					if box.position.dot(axis) <= along and box.end.dot(axis) >= along:

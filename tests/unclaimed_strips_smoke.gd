@@ -104,13 +104,11 @@ func protected_boundaries() -> void:
 	view = build(map, overlay, 2)
 	check(str(view.long_sides[2][0][3]["kind"]) != "none", "Authored side kind remains closed")
 	view.free()
-	# Doorways and openings are protected even if their piece carries the marker.
-	view = MapRoomView.new()
-	view.id = "1"
+	var facts := ShellFacts.new()
+	facts.id = "1"
 	var doorway: Dictionary = {"kind": "stone", "opening": true, "door": true}
-	RoomSides.open_to_unclaimed(view, map, LayoutOrder.empty_overlay(), 2, {"unclaimed": true}, doorway)
+	facts.open_to_unclaimed(map, LayoutOrder.empty_overlay(), 2, {"unclaimed": true}, doorway)
 	check(str(doorway["kind"]) == "stone" and doorway["door"], "Doorway remains in its wall")
 	var town_edge: Dictionary = {"kind": "hedge", "opening": false, "door": false, "town_edge": true}
-	RoomSides.open_to_unclaimed(view, map, LayoutOrder.empty_overlay(), 2, {"unclaimed": true}, town_edge)
+	facts.open_to_unclaimed(map, LayoutOrder.empty_overlay(), 2, {"unclaimed": true}, town_edge)
 	check(str(town_edge["kind"]) == "hedge", "Regional town edge remains closed")
-	view.free()

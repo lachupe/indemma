@@ -72,7 +72,6 @@ func run() -> void:
 	check(wrong.is_empty(), "No course under a wall's foot repeats a kit's window, band or frieze: %s" % [wrong.slice(0, 12)])
 	end_test(1 if failed else 0)
 
-## The courses under walls' feet in the window as built (not a risen wall's, RoomSides.RISEN), each counted once.
 func collect() -> void:
 	var views: Dictionary[String, MapRoomView] = app.window.drawn_views()
 	for id: String in views:
@@ -81,7 +80,7 @@ func collect() -> void:
 			for holder: Node3D in [view.wall_groups[side], view.wall_shells[side]]:
 				for child: Node in holder.find_children("Course*", "MeshInstance3D", true, false):
 					var piece := child as MeshInstance3D
-					if piece.mesh == null or piece.has_meta(RoomSides.RISEN) or seen.has(piece.get_instance_id()):
+					if piece.mesh == null or seen.has(piece.get_instance_id()):
 						continue
 					seen[piece.get_instance_id()] = true
 					courses += 1

@@ -188,9 +188,32 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 			check(sink.floors[k] == again.floors[k], "%s: a floor is made once and kept" % id)
 			check(sink.floors[k].get_surface_count() <= 1, "%s: a floor is one surface at most" % id)
 	fill_makes_every_dressing(fill, chosen, policy)
+	fill_prepares_shell_facts(fill, chosen, policy)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
 	check(RoomFill.of(catalogue) != fill, "a new store gets a new fill")
 	catalogue.set_meta(RoomTiles.META, store)
+
+func flat_facts(facts: ShellFacts) -> String:
+	return var_to_str([facts.sides, facts.floor, facts.own, facts.known, facts.whole, facts.indoor, facts.sky, facts.wall_kit, facts.walls_roofed])
+
+func fill_prepares_shell_facts(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
+	check(fill.closures_made > 0, "switched on, the fill prepares the rooms' shell facts ahead")
+	for id: String in chosen:
+		if not catalogue.drawn(id):
+			continue
+		var used: int = fill.closures_used
+		var held: ShellFacts = fill.shell_facts(catalogue, overlay, id, null)
+		check_eq(fill.closures_used, used + 1, "%s: the room build takes the prepared shell facts" % id)
+		check_eq(flat_facts(held), flat_facts(ShellFacts.of(catalogue, overlay, id, null)), "%s: prepared shell facts equal the ones made on demand" % id)
+	var learnt: String = str(chosen.keys()[0])
+	policy.learn(learnt, "north")
+	var produced: int = fill.closures_produced
+	fill.shell_facts(catalogue, overlay, learnt, null)
+	check_eq(fill.closures_produced, produced + 1, "a secret found in a room makes its shell facts anew")
+	policy.configure(catalogue, {}, policy.enabled)
+	produced = fill.closures_produced
+	fill.shell_facts(catalogue, overlay, str(chosen.keys()[-1]), null)
+	check_eq(fill.closures_produced, produced + 1, "new knowledge makes every room's shell facts anew")
 
 func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
 	var key: Array = RoomFill.dressing_key(catalogue)

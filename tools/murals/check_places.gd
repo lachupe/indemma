@@ -54,7 +54,6 @@ func run() -> void:
 		root.add_child(view)
 		view.build_map_room(catalogue, overlay, id)
 		RoomMaterials.dress(view, catalogue, overlay)
-		RoomSides.raise_walls(view, catalogue, overlay, null)
 		MapProps.build(view, catalogue, overlay)
 		var faults: PackedStringArray = report(view, PropWallArt.wall_art(key))
 		if view.has_meta("ceiling_mural"):

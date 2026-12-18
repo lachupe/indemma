@@ -616,11 +616,15 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	var hole_count: int = (plan.get("holes", []) as Array).size()
 	check(hole_count == 3, "with holes for the drawn rooms only (the cavern's room and the tunnel's two): %d" % hole_count)
 	if view != null and is_instance_valid(view):
+		var facts := ShellFacts.new()
+		facts.id = view.id
+		facts.indoor = view.indoor
+		facts.sky = view.sky
 		var toward: Dictionary = {"opening": true, "kind": "rock"}
-		view.open_to_envelope(app.catalogue, app.overlay, ["13"], toward)
+		facts.open_to_envelope(app.catalogue, app.overlay, ["13"], toward)
 		check(str(toward["kind"]) == "rock" and not toward.has("envelope"), "The side toward a room not entered keeps its wall: %s" % [toward])
-		check(not view.open_wide(app.catalogue, app.overlay, {"opening": true}, ["11"])
-			and not view.open_wide(app.catalogue, app.overlay, {"opening": true}, ["13"]),
+		check(not facts.open_wide(app.catalogue, app.overlay, {"opening": true}, ["11"])
+			and not facts.open_wide(app.catalogue, app.overlay, {"opening": true}, ["13"]),
 			"Its sides toward the rooms not entered stay walled")
 	DiscoveryPolicy.of(app.catalogue).visit("13")
 	envelope_node.process_frame_work()
@@ -630,9 +634,13 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	ids.sort()
 	check(str(ids) == str(["10", "13"]), "Entering the next room builds the envelope again with it: %s" % [ids])
 	if view != null and is_instance_valid(view):
-		check(view.open_wide(app.catalogue, app.overlay, {"opening": true}, ["13"]), "and opens the side to it")
+		var facts := ShellFacts.new()
+		facts.id = view.id
+		facts.indoor = view.indoor
+		facts.sky = view.sky
+		check(facts.open_wide(app.catalogue, app.overlay, {"opening": true}, ["13"]), "and opens the side to it")
 		var joined: Dictionary = {"opening": true, "kind": "rock"}
-		view.open_to_envelope(app.catalogue, app.overlay, ["13"], joined)
+		facts.open_to_envelope(app.catalogue, app.overlay, ["13"], joined)
 		check(str(joined["kind"]) == "none" and str(joined.get("envelope", "")) == "joined", "as one floor: %s" % [joined])
 	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, false)
 	app.navigator.request_room("2", true)

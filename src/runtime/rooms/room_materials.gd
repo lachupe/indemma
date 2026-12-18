@@ -31,17 +31,32 @@ const SWAPPED: Array[String] = ["wall", "wall_half", "wall_detail", "gate"]
 const SHADES: Array[Color] = [Color(0.955, 0.95, 0.93), Color.WHITE, Color(1.04, 1.035, 1.01)]
 
 static func dress(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var own: Dictionary = materials_of(catalogue, overlay, view.id)
-	# With its wall kit and whether it is roofed, under keys no reading has (WEARS, ROOFED): what a face is built of.
-	if not view.wall_kit.is_empty() or view.walls_roofed:
+	var look: Dictionary = view.shell_facts.floor if view.shell_facts != null else floor_look(catalogue, overlay, view.id)
+	if not dress_floor(view, str(look[FLOOR])):
+		dress_street(view, str(look[STREET]))
+	dress_culture_floor(view, str(look[CULTURE]), str(look[VARIANT]), look[CLOSED] as Vector4)
+	dress_floor_walls(view, look[CLOSED] as Vector4)
+
+static func own_wear(catalogue: MapCatalogue, overlay: MapOverlay, id: String, wall_kit: String, roofed: bool) -> Dictionary:
+	var own: Dictionary = materials_of(catalogue, overlay, id)
+	if not wall_kit.is_empty() or roofed:
 		own = own.duplicate()
-		own[WEARS] = view.wall_kit
-		own[ROOFED] = view.walls_roofed
-	if not dress_floor(view, catalogue):
-		dress_street(view, str(overlay.resolve(catalogue, view.id).get("street_floor", "")))
-	dress_culture_floor(view, catalogue, str(own.get("floor_look", "")))
-	dress_floor_walls(view, catalogue)
-	dress_walls(view, catalogue, overlay, own)
+		own[WEARS] = wall_kit
+		own[ROOFED] = roofed
+	return own
+
+const FLOOR: String = "floor"
+const STREET: String = "street"
+const CULTURE: String = "culture"
+const VARIANT: String = "variant"
+const CLOSED: String = "closed"
+
+static func floor_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
+	var patch: Dictionary = overlay.resolve(catalogue, id)
+	var said: Variant = patch.get("materials")
+	return {FLOOR: RoomFloors.of(catalogue, id), STREET: str(patch.get("street_floor", "")),
+		CULTURE: BakedRooms.word(catalogue, id, "culture"),
+		VARIANT: str((said as Dictionary).get("floor_look", "")) if said is Dictionary else "", CLOSED: closed_sides(catalogue, id)}
 
 ## The room's `materials`, from its own entry, or {}.
 static func materials_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
@@ -90,17 +105,8 @@ static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Arra
 		found[ROOFED] = roofed
 	return found
 
-## The wall kit of what stands in a side of `view` and belongs to both rooms, its doorway and its end posts
-## (WallKits.side_kit()): from the room's own kit and that of the rooms `beside` it there. The same from either room.
-static func side_kit(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, beside: Array) -> String:
-	var across: Dictionary = wearing_of(catalogue, overlay, beside)
-	return WallKits.side_kit(view.wall_kit, view.walls_roofed, str(across.get(WEARS, "")), bool(across.get(ROOFED, false)))
 
-## The floor the bake decided from the room's words (RoomFloors, bake/rooms/room_floors.py), laid on the terrain shader: as paving
-## (terrain_type 3) with the floor's kind, on any terrain the bake recorded it for; a room's bottom under water (terrain_type 7)
-## keeps its water and takes the kind. The game decides nothing here: no record, no floor. Whether one was laid.
-static func dress_floor(view: MapRoomView, catalogue: MapCatalogue) -> bool:
-	var floor: String = RoomFloors.of(catalogue, view.id)
+static func dress_floor(view: MapRoomView, floor: String) -> bool:
 	if floor.is_empty():
 		return false
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
@@ -114,40 +120,34 @@ static func dress_floor(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 	view.set_meta("floor_kind", kind)
 	return true
 
-## A paved floor of a people with a floor of its own (CultureFloors.LOOKS: the Elves' paving, the dwarves' tiles) -- a street, a
-## square, a room indoors whose readings name no other floor -- lays that look in place of the flags (FEAT.313; the ground shader's
-## culture_floor), unless the renderer file turns it off (GraphicsSettings.culture_floors()). Whether it did.
-static func dress_culture_floor(view: MapRoomView, catalogue: MapCatalogue, variant: String = "") -> bool:
-	var look: int = CultureFloors.look_of(view.culture, variant)
+static func dress_culture_floor(view: MapRoomView, culture: String, variant: String, closed: Vector4) -> bool:
+	var look: int = CultureFloors.look_of(culture, variant)
 	if look == 0 or not GraphicsSettings.culture_floors():
 		return false
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
 	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
 	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundKinds.TYPES["CITY"]:
 		return false
-	# A floor the readings say is other than flags (planks, tiles, cobbles: dress_floor(), dress_street()) keeps its own.
 	var kind: Variant = material.get_shader_parameter("floor_kind")
 	if kind != null and int(kind) != 0:
 		return false
-	var picture: Texture2D = CultureFloors.picture_of(view.culture, variant)
+	var picture: Texture2D = CultureFloors.picture_of(culture, variant)
 	if picture != null:
 		material.set_shader_parameter("culture_floor_picture", picture)
-		var scale: Vector2 = CultureFloors.picture_scale(view.culture, variant)
+		var scale: Vector2 = CultureFloors.picture_scale(culture, variant)
 		material.set_shader_parameter("culture_floor_tile", scale.x)
 		material.set_shader_parameter("culture_floor_level", scale.y)
 	material.set_shader_parameter("culture_floor", look)
-	material.set_shader_parameter("floor_walls", closed_sides(catalogue, view.id))
+	material.set_shader_parameter("floor_walls", closed)
 	view.set_meta("culture_floor", look)
 	return true
 
-## The sides -- west, north, east, south -- of a room with no exit through them (1 closed, 0 an exit: open, door or gate), as the ground
-## shader's `floor_walls`: where a floor's border course runs (FEAT.317). Whoever draws the wall; one rule, from the room's exits.
-static func dress_floor_walls(view: MapRoomView, catalogue: MapCatalogue) -> void:
+static func dress_floor_walls(view: MapRoomView, closed: Vector4) -> void:
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
 	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
 	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundKinds.TYPES["CITY"]:
 		return
-	material.set_shader_parameter("wall_grime_sides", closed_sides(catalogue, view.id))
+	material.set_shader_parameter("wall_grime_sides", closed)
 
 static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 	var exits: Dictionary = catalogue.exits_of(id)
@@ -171,61 +171,35 @@ static func dress_street(view: MapRoomView, floor: String) -> int:
 	view.set_meta("floor_kind", kind)
 	return kind
 
-## Every face of the kit's wall pieces round the room in the walls of the room it looks into (see the header).
-static func dress_walls(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, own: Dictionary) -> void:
-	var layout: MapLayout = catalogue.layout
-	for side: int in range(mini(4, view.wall_groups.size())):
-		var group: Node3D = view.wall_groups[side]
-		if group == null:
+static func dress_made(view: MapRoomView, side: int, made: Node, across: Dictionary, nobody: bool) -> void:
+	if made == null or view.shell_facts == null:
+		return
+	var own: Dictionary = view.shell_facts.own
+	if own.is_empty() and across.is_empty():
+		return
+	var walls: Array[Node] = made.find_children("*", "MeshInstance3D", true, false)
+	if made is MeshInstance3D:
+		walls.push_front(made)
+	for node: Node in walls:
+		var wall := node as MeshInstance3D
+		var piece: String = CaveKit.piece_of(wall.mesh)
+		if not piece in SWAPPED or wall.name == "Mouth":
 			continue
-		var beside: Array = layout.beside(view.id, side)
-		# A long side's pieces each look across at the room in the cell across their middle (RoomSides.build_segments()).
-		var across_of: Dictionary = {}
-		if side < view.long_sides.size():
-			for entry: Variant in view.long_sides[side]:
-				var piece: Array = entry
-				across_of[piece[1]] = across_cell_rooms(layout, view.id, piece[2], beside)
-		var whole: Dictionary = across_materials(catalogue, overlay, beside)
-		if own.is_empty() and whole.is_empty() and across_of.is_empty():
-			continue
-		for node: Node in group.find_children("*", "MeshInstance3D", true, false):
-			var wall := node as MeshInstance3D
-			var piece: String = CaveKit.piece_of(wall.mesh)
-			if not piece in SWAPPED or wall.name == "Mouth":
+		var materials: Dictionary
+		if piece == "gate":
+			if not CaveKit.kit_of(wall.mesh).is_empty():
 				continue
-			var across: Dictionary = whole
-			var nobody: bool = beside.is_empty()
-			var holder: Node = wall.get_parent()
-			while holder != null and holder != group:
-				if across_of.has(holder):
-					across = across_materials(catalogue, overlay, across_of[holder])
-					nobody = (across_of[holder] as Array).is_empty()
-					break
-				holder = holder.get_parent()
-			var materials: Dictionary
-			if piece == "gate":
-				# A doorway straddles the side and is faced both ways: this room's look, or else the room across's.
-				# One built in a wall kit (the side's, MapRoomView.build_cave_boundary()) stays as built, with its own doors.
-				if not CaveKit.kit_of(wall.mesh).is_empty():
-					continue
-				materials = own if not str(own.get(LOOK, "")).is_empty() or str(across.get(LOOK, "")).is_empty() else across
-			else:
-				# Its carved face looks along its local -z, into the room it was built for: this room's where its +z (the
-				# back) points out along the side's normal.
-				# Its holders are not turned (a long side's piece is only scaled), so its own basis says.
-				var inward: bool = wall.transform.basis.z.dot(view.normals[side]) > 0.0
-				materials = own if inward else across
-				# The wall kit of the room the face looks into, as the room behind the wall lets it be (roofed or not).
-				var behind: Dictionary = across if inward else own
-				# With no room across, the wall is this room's alone: its outer face is its kit's too (a town's wall seen
-				# from the land outside the map's rooms).
-				# But not what the room's people daubed or hung on their own side (WallKits.outside_kit(), bare_outside()).
-				var bare: bool = false
-				if not inward and nobody and own.has(WEARS):
-					materials = {WEARS: WallKits.outside_kit(str(own[WEARS])), ROOFED: own.get(ROOFED, false)}
-					bare = WallKits.bare_outside(str(own[WEARS]))
-				dress_in_kit(wall, piece, WallKits.face_kit(str(materials.get(WEARS, "")), bool(behind.get(ROOFED, false))), bare)
-			dress_piece(view, wall, piece, materials)
+			materials = own if not str(own.get(LOOK, "")).is_empty() or str(across.get(LOOK, "")).is_empty() else across
+		else:
+			var inward: bool = wall.transform.basis.z.dot(view.normals[side]) > 0.0
+			materials = own if inward else across
+			var behind: Dictionary = across if inward else own
+			var bare: bool = false
+			if not inward and nobody and own.has(WEARS):
+				materials = {WEARS: WallKits.outside_kit(str(own[WEARS])), ROOFED: own.get(ROOFED, false)}
+				bare = WallKits.bare_outside(str(own[WEARS]))
+			dress_in_kit(wall, piece, WallKits.face_kit(str(materials.get(WEARS, "")), bool(behind.get(ROOFED, false))), bare)
+		dress_piece(view, wall, piece, materials)
 
 ## The rooms of the frame in the cell across a long side's piece, among those beside the side (MapLayout.beside()).
 static func across_cell_rooms(layout: MapLayout, id: String, cell: Vector3i, beside: Array) -> Array:
@@ -277,7 +251,6 @@ static func dress_piece(view: MapRoomView, wall: MeshInstance3D, piece: String, 
 		if built == null:
 			return
 		wall.mesh = built
-		# What the piece is, which its look's mesh no longer says (CaveKit.piece_of(); RoomSides.raise_walls()).
 		WallPieceFacts.set_kind(wall, piece)
 		RoomGroundFrame.refit_course(wall)
 		# A model keeps its texture, through the room's palette as a kit's piece (MapRoomView.shaded_material()).

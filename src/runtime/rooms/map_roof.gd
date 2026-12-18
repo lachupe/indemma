@@ -476,12 +476,12 @@ func in_lid_units(view: Node3D) -> float:
 		return 1.0
 	return view.global_transform.basis.get_scale().y / maxf(global_transform.basis.get_scale().y, 0.001)
 
-static func tallest_in(node: Node3D, room: Node3D, risen: bool = true, least: float = 0.0) -> float:
+static func tallest_in(node: Node3D, room: Node3D, least: float = 0.0) -> float:
 	var top: float = least
 	var into_room: Transform3D = room.global_transform.affine_inverse()
 	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
 		var mesh_view := child as MeshInstance3D
-		if mesh_view.mesh == null or over_face(mesh_view, node) or (not risen and mesh_view.has_meta(RoomSides.RISEN)):
+		if mesh_view.mesh == null or over_face(mesh_view, node):
 			continue
 		var box: AABB = (into_room * mesh_view.global_transform) * mesh_view.mesh.get_aabb()
 		top = maxf(top, box.end.y)

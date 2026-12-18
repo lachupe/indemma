@@ -469,7 +469,7 @@ func follow_fill() -> void:
 	if tiles.ready():
 		return
 	FrameBudget.begin(FILL_ROOMS)
-	tiles.start(catalogue, overlay, current)
+	tiles.start(catalogue, overlay, current, buildings)
 	tiles.step(Time.get_ticks_usec() + RoomFill.MAKE_USEC)
 	FrameBudget.end(FILL_ROOMS)
 
@@ -1522,7 +1522,6 @@ func rest_made(view: MapRoomView) -> void:
 func finish_shell(view: MapRoomView, queue_props: bool = true) -> void:
 	FrameBudget.begin(&"room.shell", view.id)
 	RoomMaterials.dress(view, catalogue, overlay)
-	RoomSides.raise_walls(view, catalogue, overlay, buildings)
 	view.build_vault_fill(catalogue, overlay)
 	view.overhead = over_head(view.id)
 	view.rung = RoomRung.SHELL

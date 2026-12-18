@@ -716,6 +716,29 @@
    "state": "open"
   },
   {
+   "id": "room_shell.facts",
+   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when prepare_world is on (RoomFill.close_some, the main thread waiting so the knowledge stands still), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/shell_facts.gd:ShellFacts",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_fill.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/room_sides.gd",
+    "src/runtime/rooms/room_materials.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_tiles_smoke.gd",
+    "tests/place_envelope_smoke.gd",
+    "tests/unclaimed_strips_smoke.gd"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd fill_prepares_shell_facts (switched on, the fill prepares the facts, the build takes them, they equal the ones made on demand, a secret found or new knowledge makes them anew)",
+   "ticket": "FEAT.664",
+   "state": "open"
+  },
+  {
    "id": "side_pieces.drawn_edges",
    "sees": "which edges of the bake's side pieces the game draws (SidePieces.closed): every edge the edge table calls no closed course, void, opening or drawn way left out, and a closed side off the land or an opening no single frame frames; judged on the main thread on the layout as it stands (its version), never on the loader's thread: there the file is only read ahead (SidePieces.read_ahead(), PERF.54, FIX.947)",
    "stage": "game runtime",
@@ -6170,7 +6193,7 @@
     "tools/found_gd/layout/space_nesting.gd",
     "src/runtime/world/map_window.gd",
     "src/runtime/world/local_space_root.gd",
-    "src/runtime/world/discovery_neighbours.gd",
+    "src/runtime/rooms/discovery_neighbours.gd",
     "tools/edit/map_measures.gd"
    ],
    "mirrors": [],
