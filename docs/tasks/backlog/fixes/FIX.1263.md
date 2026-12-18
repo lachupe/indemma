@@ -1,12 +1,15 @@
 ---
 id: "FIX.1263"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "fix1263 session (laptop)"
+owner: "unassigned"
 verification: {}
+landed: "99c79cffb0d5 2026-12-18"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1263 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FIX.1263 — A land tile shows garbage (black and colour noise) before its bake pass has drawn
