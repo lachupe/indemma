@@ -11469,6 +11469,27 @@
    "state": "settled"
   },
   {
+   "id": "water.bed",
+   "sees": "what a water room's bed is under its water: gravel where its words name gravel, pebbles or shingle, sand where they name sand, else the terrain's own silt (WATER, SHALLOW, RAPIDS), drawn through the shallow water",
+   "stage": "1 readings overlay",
+   "owner": "tools/readings_materials.py:floor_of",
+   "record": "data/overlays/readings_materials.json rooms.*.materials.floor of WATER, SHALLOW and RAPIDS rooms; data/world/room_floors.json how `bed`",
+   "readers": [
+    "bake/rooms/room_floors.py",
+    "src/runtime/rooms/room_materials.gd",
+    "src/runtime/world/shaders/terrain_body.gdshaderinc"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_readings_materials.py",
+    "tests/test_room_floors.py"
+   ],
+   "drawn_check": "tests/room_materials_smoke.gd beds_drawn (a made-up WATER room with gravel keeps its water and draws floor kind 10, a SHALLOW room with sand kind 8)",
+   "ticket": "MAPEDIT.1197",
+   "state": "settled"
+  },
+  {
    "id": "floor.culture_look",
    "sees": "the picture or pattern a paved room's floor is drawn in: a look the room's materials name (temple, temple_panels, ruby, homes, shrine, market) for a room of any people; else its people's own default (the Elves' paving, the dwarves' grand and common), none for a people with none",
    "stage": "6 game",

@@ -67,7 +67,7 @@ ITEM_KINDS = ("baked", "reading", "list", "hand", "seed", "exit", "spot", "slot"
 MASONRY = ("natural", "worked", "hewn")
 MATERIAL_WALLS = ("dressed_stone", "rough_stone", "hewn_rock", "living_rock", "marble", "brick", "timber", "wattle", "earth", "hide",
                   "living_wood")
-MATERIAL_FLOORS = ("flagstones", "cobbles", "tiles", "marble", "planks", "earth", "rushes", "carpet", "rock", "sand", "broken")
+MATERIAL_FLOORS = ("flagstones", "cobbles", "tiles", "marble", "planks", "earth", "rushes", "carpet", "rock", "sand", "gravel", "broken")
 MATERIAL_TONES = ("pale", "dark", "grey", "red", "warm", "green")
 MATERIAL_CULTURES = ("dwarven", "numenorean", "elven", "silvan", "mannish", "dunlending", "hobbit", "orcish", "trollish")
 MATERIAL_STATES = ("ruined", "forgotten", "abandoned", "neglected", "worn", "defiled")
@@ -77,7 +77,7 @@ FLOOR_LOOKS = ("grand", "common", "ruby", "homes", "shrine", "market", "temple",
 ENVIRONMENTS = ("interior", "outdoor")
 SKY_NAMES = ("open", "roofed", "underground")
 ROAD_STYLES = ("trail", "dirt", "gravel", "paved")
-STREET_FLOORS = ("earth", "sand", "cobbles", "broken", "paved")
+STREET_FLOORS = ("earth", "sand", "gravel", "cobbles", "broken", "paved")
 BOUNDARY_SIDES = ("west", "north", "east", "south")
 PATH_COURSES = ("straight",)
 BOUNDARY_KINDS = ("stone", "rock", "hedge", "none")
