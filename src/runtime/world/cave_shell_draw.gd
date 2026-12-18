@@ -138,9 +138,7 @@ static func warm_piece(one: Array) -> MeshInstance3D:
 	if int(one[0]) == DARK:
 		piece.material_override = CaveLight.lost_ceiling()
 	else:
-		var rock := ShaderMaterial.new()
-		rock.shader = TOP_SHADER
-		piece.material_override = rock
+		piece.material_override = MaterialLibrary.shaded(TOP_SHADER)
 	return piece
 
 static func batches_of(store: TileStore, row: Array) -> Array:
