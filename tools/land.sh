@@ -459,9 +459,17 @@ take_lock() {
 # A merge conflicting in tests/architecture_allowlist.json and architecture_smoke.gd is merged by tools/merge_allowlist.py
 # (counts three-way, the lower of two changes; both blocks of the smoke test kept). CHANGELOG.md never conflicts (the branch
 # does not edit it). Any other conflict stays for the session.
+absorb_records() {
+  local first="$1" from="$2"
+  git ls-tree -r --name-only "$first" -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | grep -q . && return 0
+  git ls-files -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | grep -q . || return 0
+  python3 tools/records.py absorb "--from=$from" | sed 's/^/land.sh: /' || return 1
+  [[ -e "$(git rev-parse --git-dir)/MERGE_HEAD" ]] || git commit -q --amend --no-edit
+}
 finish_conflicted_merge() {
   local git_dir unmerged; git_dir="$(git rev-parse --git-dir)"
   [[ -e "$git_dir/MERGE_HEAD" ]] || return 1
+  absorb_records HEAD MERGE_HEAD || return 1
   if git diff --name-only --diff-filter=U | grep -q -x -E 'tests/architecture_(allowlist\.json|smoke\.gd)'; then
     python3 tools/merge_allowlist.py \
       && git add -- tests/architecture_allowlist.json tests/architecture_smoke.gd && note "architecture allowlist merged by tools/merge_allowlist.py"
@@ -547,7 +555,7 @@ for round in 1 2 3; do
   comm -12 <(git ls-files --others --exclude-standard -- '*.uid' | sort) \
            <(git ls-tree -r --name-only "$base" | grep '\.uid$' | sort) | xargs -r rm -f --
   before_merge="$(git rev-parse HEAD)"
-  if ! git merge --no-edit -q "$base" && ! finish_conflicted_merge; then
+  if ! { git merge --no-edit -q "$base" && absorb_records HEAD^1 HEAD^2; } && ! finish_conflicted_merge; then
     note "merge conflict with $remote/main; resolve it in $PWD and run land.sh again:" >&2
     git diff --name-only --diff-filter=U >&2
     exit 3
@@ -646,7 +654,7 @@ for round in 1 2 3; do
     overlap="$(comm -12 <(printf '%s\n' "${main_moved[@]}" | sort -u) <(printf '%s\n' "${touched[@]}" | sort -u))"
     if ! printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' || [[ -z "$overlap" ]]; then
       pre_moved_merge="$(git rev-parse HEAD)"
-      if git merge --no-edit -q "$moved" || finish_conflicted_merge; then
+      if { git merge --no-edit -q "$moved" && absorb_records HEAD^1 HEAD^2; } || finish_conflicted_merge; then
         # A refusal of the records or of the fact registry on the merge result (main brought rows while the tests ran) is a
         # refusal, not a conflict: nothing is pushed and the branch goes back to what was tested.
         check_merge || { git reset -q --hard "$pre_moved_merge"; release; exit 1; }

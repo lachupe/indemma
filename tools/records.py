@@ -6,6 +6,7 @@
     python3 tools/records.py status                    # what this copy holds that is not on the records branch yet
     python3 tools/records.py commit -m MESSAGE PATH... # publish hand edits of records (paths as in the checkout)
     python3 tools/records.py seed --from=REF           # make the records branch from REF's records, or catch it up
+    python3 tools/records.py absorb --from=REF         # a merge brought REF's records back: seed, drop them, relink
 
 Each checkout holds a private copy of the records branch in `.records` (a detached worktree of the same repository) and
 links the record paths (RECORD_PATHS, TODO.md) to it, so readers keep their paths. A write is a commit on top of
@@ -529,6 +530,29 @@ def seed(root: Path, source: str) -> str:
     return commit_sha
 
 
+def absorb(root: Path, source: str) -> list[str]:
+    """A merge that brought records back into this checkout's index (a branch made before the records left main, meeting a
+    main that still held them): the records branch takes `source`'s records (seed), the index drops them, the links come
+    back. Returns the paths dropped."""
+    root = Path(root)
+    listed = [p for p in git(root, "ls-files", "-z", "--", *LINKS).stdout.decode().split("\0") if p]
+    if not listed:
+        return []
+    seed(root, source)
+    git(root, "rm", "-r", "-q", "--cached", "--ignore-unmatch", "--", *LINKS)
+    for name in LINKS:
+        path = root / name
+        if path.is_symlink():
+            continue
+        if path.is_dir():
+            shutil.rmtree(path)
+        elif path.exists():
+            path.unlink()
+    ensure(root)
+    sync(root)
+    return sorted(set(listed))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", default=str(ROOT), help=argparse.SUPPRESS)
@@ -541,6 +565,8 @@ def main(argv: list[str] | None = None) -> int:
     one.add_argument("paths", nargs="+")
     grow = sub.add_parser("seed")
     grow.add_argument("--from", dest="source", required=True)
+    take = sub.add_parser("absorb")
+    take.add_argument("--from", dest="source", required=True)
     args = parser.parse_args(argv)
     root = Path(args.root)
     try:
@@ -557,6 +583,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"records: {pushed[:12]} pushed" if pushed else "records: nothing to publish")
         elif args.command == "seed":
             print(f"records: {seed(root, args.source)[:12]} on {REF}")
+        elif args.command == "absorb":
+            dropped = absorb(root, args.source)
+            print(f"records: {len(dropped)} record paths of {args.source} moved to {REF} and out of the index")
     except RecordsError as error:
         print(f"records: {error}", file=sys.stderr)
         return 1

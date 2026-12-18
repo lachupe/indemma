@@ -5,6 +5,7 @@
 import contextlib
 import fcntl
 import io
+import shutil
 import os
 import subprocess
 import sys
@@ -210,6 +211,31 @@ class RecordsBranchTest(unittest.TestCase):
         saved = list((self.a / records.KEPT).glob(f"in-sync-*/{path}.*"))
         self.assertEqual(len(saved), 1)
         self.assertIn('area: "y"', saved[0].read_text())
+
+    def test_a_merge_of_a_main_that_still_holds_records_moves_them_to_the_branch(self):
+        git(self.a, "checkout", "-q", "-b", "old", self.main_sha)
+        (self.a / "docs/tasks/backlog/fixes/FIX.1.md").write_text(record("FIX.1", status="parked"))
+        (self.a / "docs/tasks/backlog/fixes/FIX.3.md").write_text(record("FIX.3"))
+        git(self.a, "add", "docs")
+        git(self.a, "commit", "-qm", "records changed on the old main")
+        git(self.a, "checkout", "-q", "main")
+        for name in records.LINKS:
+            path = self.a / name
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path)
+        records.ensure(self.a)
+        merged = subprocess.run(["git", "-C", str(self.a), "merge", "-q", "--no-edit", "old"], capture_output=True,
+                                env={**os.environ, **ENV})
+        self.assertNotEqual(merged.returncode, 0)
+        dropped = records.absorb(self.a, "old")
+        self.assertIn("docs/tasks/backlog/fixes/FIX.3.md", dropped)
+        self.assertEqual(git(self.a, "ls-files", "--", *records.LINKS), "")
+        self.assertEqual(git(self.a, "diff", "--name-only", "--diff-filter=U"), "")
+        self.assertTrue((self.a / "docs/tasks").is_symlink())
+        self.assertIn('"parked"', self.on_branch("docs/tasks/backlog/fixes/FIX.1.md"))
+        self.assertIn("FIX.3", self.on_branch("docs/tasks/backlog/fixes/FIX.3.md"))
+        git(self.a, "commit", "-q", "--no-edit")
+        self.assertEqual(git(self.a, "ls-tree", "-r", "--name-only", "HEAD", "--", "docs"), "")
 
     def test_one_field_changed_on_both_sides_is_settled_by_the_rule_and_told(self):
         path = "docs/tasks/backlog/fixes/FIX.1.md"
