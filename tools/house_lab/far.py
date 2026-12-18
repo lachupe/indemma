@@ -34,11 +34,27 @@ def top_plane(roof: dict, f: dict) -> tuple[float, float, float]:
     return (k + _thick(roof) * math.sqrt(1 + gx * gx + gz * gz), gx, gz)
 
 
-def field_solid(roof: dict, f: dict, floor: float | None = None) -> tuple[list, list]:
-    poly, top = [tuple(p) for p in f["poly"]], top_plane(roof, f)
-    if floor is None:
-        floor = min([f["top"]] + [H.at(top, x, z) for x, z in poly])
-    return H.column(poly, (floor, 0.0, 0.0), [top])
+def gable_cuts(roof: dict, r: dict) -> list[tuple[float, float, float]]:
+    (u0, u1), along = r["u"], roof["axis"] == "x"
+    cuts = [(-1.0, 0.0, u0) if along else (0.0, 1.0, u0), (1.0, 0.0, -u1) if along else (0.0, -1.0, -u1)]
+    return [c for c, end in zip(cuts, r["cover_ends"]) if end != "hip"]
+
+
+def field_poly(roof: dict, f: dict) -> list:
+    r = next(r for r in roof["ranges"] if r["key"] == f["range"])
+    poly = [tuple(p) for p in f["poly"]]
+    for a, b, c in gable_cuts(roof, r):
+        poly = H.clip(poly, a, b, c)
+    return poly
+
+
+def range_floor(roof: dict, key: str) -> float:
+    fields = [f for f in roof["fields"] if f["range"] == key]
+    return min(min([f["top"]] + [H.at(top_plane(roof, f), x, z) for x, z in field_poly(roof, f)]) for f in fields)
+
+
+def field_solid(roof: dict, f: dict, floor: float) -> tuple[list, list]:
+    return H.column(field_poly(roof, f), (floor, 0.0, 0.0), [top_plane(roof, f)])
 
 
 def _roof(b: plan.Builder, roof: dict, r: dict, rect) -> None:
@@ -52,10 +68,11 @@ def _roof(b: plan.Builder, roof: dict, r: dict, rect) -> None:
               ((x0 + x1) / 2, (r["top"] + top) / 2, (z0 + z1) / 2), (x1 - x0, top - r["top"], z1 - z0), group="lid",
               material=material)
         return
+    floor = range_floor(roof, r["key"]) if fields else 0.0
     for f in fields:
         b.add_hull(f"far/{r['key']}/{f['key'].rsplit('/', 1)[-1]}", "far_roof", FAR_ROLE, "far",
-                   {"rule": "one solid per roof field, down to the wall top", "field": f["key"]}, field_solid(roof, f),
-                   group="lid", material=material)
+                   {"rule": "one solid per roof field, down to its range's one floor, stopping at the gable walls",
+                    "field": f["key"]}, field_solid(roof, f, floor), group="lid", material=material)
 
 
 def _thick(roof: dict) -> float:
@@ -112,14 +129,15 @@ def _grid(x0: float, z0: float, x1: float, z1: float, step: float):
             yield x0 + (i + 0.5) * (x1 - x0) / nx, z0 + (j + 0.5) * (z1 - z0) / nz
 
 
-def _inside(f: dict, x: float, z: float) -> bool:
-    return H.contains([tuple(p) for p in f["poly"]], x, z, 1e-6)
+def _inside(roof: dict, f: dict, x: float, z: float) -> bool:
+    poly = field_poly(roof, f)
+    return len(poly) > 2 and H.contains(poly, x, z, 1e-6)
 
 
 def _near_roof_top(roof: dict, x: float, z: float) -> float | None:
     tops = []
     for f in roof["fields"]:
-        if not _inside(f, x, z):
+        if not _inside(roof, f, x, z):
             continue
         tops.append(H.at(top_plane(roof, f), x, z))
         if roof["form"] == "flat":
@@ -152,6 +170,25 @@ def _footprint(p: dict):
     ox, _, oz = p["local"]["origin"]
     sx, _, sz = p["size"]
     return ox - sx / 2, oz - sz / 2, ox + sx / 2, oz + sz / 2
+
+
+def _points(p: dict) -> list:
+    ox, oy, oz = p["local"]["origin"]
+    return [(q[0] + ox, q[1] + oy, q[2] + oz) for q in p["points"]]
+
+
+def _range_faults(roof: dict, roofs: list) -> list[str]:
+    out = []
+    for r in roof["ranges"]:
+        own = [p for p in roofs if p["shape"] == "hull" and p["key"].startswith(f"far/{r['key']}/")]
+        floors = sorted({round(min(q[1] for q in _points(p)), 3) for p in own})
+        if len(floors) > 1:
+            out.append(f"{r['key']}: the far roof steps at the ridge, its solids stand on {', '.join(f'{y:.3f}' for y in floors)}")
+        for p in own:
+            past = [max(a * x + b * z + c for x, _, z in _points(p)) for a, b, c in gable_cuts(roof, r)]
+            if any(d > 1e-3 for d in past):
+                out.append(f"{p['key']}: the far roof stands {max(past):.3f} past its gable wall")
+    return out
 
 
 def far_faults(far: dict, step: float = 1.0) -> list[str]:
@@ -188,13 +225,15 @@ def far_faults(far: dict, step: float = 1.0) -> list[str]:
                 break
     if roof is not None:
         for f in roof["fields"]:
-            for x, z in [q for q in _grid(f["plan"][0], f["plan"][2], f["plan"][1], f["plan"][3], step) if _inside(f, *q)]:
+            for x, z in [q for q in _grid(f["plan"][0], f["plan"][2], f["plan"][1], f["plan"][3], step) if _inside(roof, f, *q)]:
                 tops = [s[1] for s in (_spans(p, x, z) for p in roofs) if s is not None]
                 surface = _near_roof_top(roof, x, z)
                 if not tops:
                     out.append(f"{f['key']}: ({x:.2f}, {z:.2f}) has no far roof")
                 elif abs(max(tops) - surface) > FAR_ROOF_TOLERANCE:
                     out.append(f"{f['key']}: the far roof at ({x:.2f}, {z:.2f}) is {max(tops):.3f}, the roof {surface:.3f}")
+    if roof is not None and roof["form"] != "flat":
+        out += _range_faults(roof, roofs)
     for p in roofs:
         for x, z in _grid(*_footprint(p), step):
             if _spans(p, x, z) is None:

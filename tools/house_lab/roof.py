@@ -175,7 +175,7 @@ class RoofBuilder:
 
     def stepped(self, r: Range, idx: int) -> float:
         at = r.u0 if idx == 0 else r.u1
-        if r.kind != "gable" or r.ends[idx] != "free" or ("u", idx) not in self.reach or float(at) != self.plot[("u", idx)]:
+        if r.kind != "gable" or r.ends[idx] != "free" or ("u", idx) not in self.reach or at != self.plot[("u", idx)]:
             return 0.0
         return self.step
 

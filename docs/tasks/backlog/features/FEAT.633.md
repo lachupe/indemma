@@ -168,6 +168,8 @@ Bree block pilot (stage 6), after its listed gaps. Recommended: yes, the Pony bl
 
 ## Decisions
 
+- 2026-12-18, the House kit session, on the jetty sides and sizes. The Bree reading (knowledge repository `readings/bree-2026-12-18/houses.md`, rule 2): "Framed storeys jut 0.3-0.6 m over the street front only, never the sides". The user, 2026-12-18: "upper storeys do not sit straight on top of the lower storeys". Decision: a storey jetty juts only over sides that face a street. That is the front; a back or an end juts only on a through or corner plot, where it faces a street too, and never on a touching side (`town.reach`). Sizes: small 0.3 m, large up to 0.6 m (`parts.TIMBER_HOUSE.jetty`, inherited by the narrow house). Facts row `lab.house_jetty`.
+- 2026-12-18, the House kit session, on the Bree split-plot roofs (review F7 of slice 20): a narrow (Bree timber) house wears a steep gable of thatch, the main cover, with gable, half-hip or hip ends, or a gable of shingle; never flat, slab, slate or mono (`parts.ROOF_LOOKS`, `parts.wears`, refused as `roof_not_of_family`). A flat roof takes no ridge word (`ridge_on_flat_roof`). Facts row `lab.frontage_split`.
 - 2026-12-18, the user: "Btw, dunlending? huts will stay huts, right?" and "May be we should only do the inner of the dunlendings and hobbit homes". Meaning, as a later step: for Dunland huts and hobbit smials the kit builds only the insides, with a fit rule against the outer model or the hill. Not in slice 20.
 
 ## Handoff

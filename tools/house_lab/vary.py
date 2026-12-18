@@ -62,13 +62,14 @@ def columns(fixture: plan.Fixture) -> list[tuple]:
 
 
 def ridge_offers(fixture: plan.Fixture) -> list[str]:
-    if fixture.ridge or not fixture.street or not roofed(fixture):
+    if fixture.ridge or not fixture.street or not roofed(fixture) or fixture.roof_form == "flat":
         return []
     return [w for w in plan.RIDGE_WORDS if not plan.roof_fit(replace(fixture, ridge=w))]
 
 
 def mono_offers(fixture: plan.Fixture) -> list[str]:
-    if fixture.roof_form != "gable" or fixture.roof_high or not roofed(fixture):
+    if (fixture.roof_form != "gable" or fixture.roof_high or not roofed(fixture)
+            or not P.wears(fixture.family, "mono", fixture.look.covering, fixture.roof_ends)):
         return []
     return [s for s in plan.HIGH_SIDES.get(plan.ridge_axis(fixture), {})
             if not plan.roof_fit(replace(fixture, roof_form="mono", roof_high=s))]
@@ -89,7 +90,8 @@ def gable_offers(fixture: plan.Fixture) -> list[str]:
 def end_offers(fixture: plan.Fixture) -> list[str]:
     if fixture.roof_ends or fixture.roof_form not in ("gable", "low") or not roofed(fixture):
         return []
-    return [w for w in P.ROOF_ENDS[1:] if not plan.roof_fit(replace(fixture, roof_ends=w))]
+    return [w for w in P.ROOF_ENDS[1:] if P.wears(fixture.family, fixture.roof_form, fixture.look.covering, w)
+            and not plan.roof_fit(replace(fixture, roof_ends=w))]
 
 
 def eave_room(fixture: plan.Fixture, pitch: float, eave: Fraction) -> tuple[Fraction, Fraction]:

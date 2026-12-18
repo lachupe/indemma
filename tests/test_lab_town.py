@@ -1799,7 +1799,8 @@ class Jetties(unittest.TestCase):
     def setUpClass(cls):
         cls.town = town.build_town()
         cls.by_key = {h.key: h for h in cls.town.houses}
-        cls.mages = replace(cls.by_key["mages"].plain, jetty=("small",))
+        mages = cls.by_key["mages"].plain
+        cls.mages = replace(mages, jetty=("small",), look=replace(mages.look, eave=P.COVERINGS[mages.look.covering].eave[0]))
 
     def codes(self, fixture):
         return {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}
@@ -1823,12 +1824,13 @@ class Jetties(unittest.TestCase):
     def test_a_jettied_storey_stands_out_by_the_family_size_on_its_reach_sides_only(self):
         f = self.mages
         size = P.jetty_size(P.MEASURES[f.family], "small")
-        plot = {r.key: r for r in f.rooms}
+        plot, sides = {r.key: r for r in f.rooms}, {side for side, _ in f.reach}
+        self.assertTrue(sides)
         for r in plan.jettied(f):
             p = plot[r.key]
-            grow = size if r.storey else 0
-            self.assertEqual((p.z0 - r.z0, r.z1 - p.z1), (grow if p.z0 == 0 else 0, grow if p.z1 == f.size[1] else 0), r.key)
-            self.assertEqual((r.x0, r.x1), (p.x0, p.x1), r.key)
+            grow = {side: size if r.storey and side in sides else 0 for side in plan.SIDES}
+            self.assertEqual((p.z0 - r.z0, r.z1 - p.z1), (grow["north"] if p.z0 == 0 else 0, grow["south"] if p.z1 == f.size[1] else 0), r.key)
+            self.assertEqual((p.x0 - r.x0, r.x1 - p.x1), (grow["west"] if p.x0 == 0 else 0, grow["east"] if p.x1 == f.size[0] else 0), r.key)
 
     def test_a_jetty_builds_and_passes_every_check(self):
         self.assertEqual(checks.run_all(self.mages, headings=(0, 90)), {})
@@ -2307,6 +2309,27 @@ class VaryOffers(unittest.TestCase):
                     self.assertIn(drawn.roof_ends, vary.end_offers(replace(drawn, roof_ends="")), (f.key, seed))
                 self.assertEqual(plan.build(drawn, 0)["diagnostics"], [], (f.key, seed))
 
+    def test_a_flat_roof_is_offered_no_ridge_and_refuses_one(self):
+        flat = next(f for f in self.plains if f.roof_form == "flat")
+        self.assertEqual(vary.ridge_offers(replace(flat, ridge="")), [])
+        for word in plan.RIDGE_WORDS:
+            self.assertIn("ridge_on_flat_roof", {d.code for d in plan.ridge_wrong(replace(flat, ridge=word))})
+
+    def test_a_family_with_its_own_roofs_is_offered_and_wears_only_those(self):
+        for family, looks in P.ROOF_LOOKS.items():
+            plots = [f for f in self.plains if f.family == family]
+            self.assertTrue(plots, family)
+            for f in plots:
+                if not any(form == "mono" for form, _, _ in looks):
+                    self.assertEqual(vary.mono_offers(f), [], f.key)
+                for word in vary.end_offers(replace(f, roof_ends="")):
+                    self.assertTrue(P.wears(family, f.roof_form, f.look.covering, word), (f.key, word))
+                for form in P.ROOF_FORMS:
+                    for covering in P.COVERINGS:
+                        wrong = {d.code for d in plan.roof_look(replace(f, roof_form=form, roof_high="", look=plan.Look(covering=covering)))[1]}
+                        self.assertEqual("roof_not_of_family" in wrong, not any((form, covering) == (a, b) for a, b, _ in looks),
+                                         (f.key, form, covering))
+
     def test_without_the_roof_rules_the_build_guard_refuses_the_draw(self):
         house = self.fixtures["h15"]
         self.assertEqual(vary.end_offers(house), [])
@@ -2363,6 +2386,26 @@ class StreetAllowance(unittest.TestCase):
             a = town.allowance(h, streets[h.street])
             self.assertLessEqual(2 * a, town.street_width(streets[h.street]), h.key)
             self.assertEqual(a % town.REACH_STEP, 0, h.key)
+
+    def test_a_house_reaches_only_over_the_sides_that_face_a_street(self):
+        t = town.build_town()
+        streets = {s.key: s for s in t.streets}
+        reaching = [h for h in t.houses if h.fixture and h.fixture.reach]
+        self.assertTrue(reaching)
+        for h in reaching:
+            facing = {town.street_side(h, s) for s in streets.values()} - {None}
+            for side, allow in h.fixture.reach:
+                self.assertIn(side, facing, (h.key, side))
+                self.assertNotIn(side, h.fixture.abut, (h.key, side))
+                self.assertGreater(allow, 0, (h.key, side))
+
+    def test_a_house_with_a_street_only_in_front_reaches_no_further_than_its_front(self):
+        t = town.build_town()
+        streets = {s.key: s for s in t.streets}
+        h = next(h for h in t.houses if h.fixture and h.fixture.reach and h.fixture.street
+                 and town.OPPOSITE[h.fixture.street] not in h.fixture.abut
+                 and all(town.street_side(h, s) in (None, h.fixture.street) for s in streets.values()))
+        self.assertEqual({side for side, _ in town.reach(h, streets, h.fixture.abut)}, {h.fixture.street})
 
     def test_a_wider_street_lets_a_front_reach_further(self):
         t = town.build_town()

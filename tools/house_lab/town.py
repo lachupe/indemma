@@ -507,7 +507,6 @@ def _lay(key: str, members: list[House | Gap], street: Street, start, face: str 
     return out, Frontage(key, street.key, tuple(m if isinstance(m, Gap) else m.key for m in members))
 
 
-PLOT_LOOKS = (("gable", "thatch"), ("gable", "shingle"), ("low", "slate"), ("flat", "slab"), ("gable", "slate"))
 PLOT_STOREYS = (1, 2, 3)
 FRONT_OPENINGS = (1, 3)
 COLUMN_STOREYS = 2
@@ -733,7 +732,7 @@ def split_frontage(key: str, street: Street, exit: str, span=P.CELL, family: str
     houses, prior, faces = [], None, set()
     for i, (kind, width) in enumerate(zip(kinds, widths)):
         plot, real = f"{key}-{i}", kind == "real"
-        choices = [(n, look, base) for n in PLOT_STOREYS for look in PLOT_LOOKS for base in plot_bases(width, real, family)
+        choices = [(n, look, base) for n in PLOT_STOREYS for look in P.roof_covers(family) for base in plot_bases(width, real, family)
                    if storey_layouts(width, base, n, real, family) and (n, look) not in faces and (prior is None or (n != prior[0] and look != prior[1] and base != prior[2]))]
         if not choices:
             raise ValueError(f"{key}: plot {plot} finds no storeys, look and base its row does not already show")
@@ -875,21 +874,13 @@ def street_front(h: House, streets: dict[str, Street], abut: tuple[str, ...]) ->
     return "" if front is None or front in abut else front
 
 
-def reach(h: House, houses: list[House], streets: dict[str, Street], abut: tuple[str, ...]) -> tuple[tuple[str, Fraction], ...]:
-    front = street_front(h, streets, abut)
-    if not front:
-        return ()
-    allow = allowance(h, streets[h.street])
-    out = [(front, allow)]
-    back = OPPOSITE[front]
-    if back in abut:
-        return tuple(out)
-    gaps = [g / 2 for o in houses if o is not h for g in [_gap(h.extent(), back, o.extent())] if g is not None]
-    gaps += [g for s in streets.values() if s.key != h.street for g in [_gap(h.extent(), back, s.rect())] if g is not None]
-    room = min([allow] + [Fraction(g).limit_denominator(4) // REACH_STEP * REACH_STEP for g in gaps])
-    if room > 0:
-        out.append((back, room))
-    return tuple(sorted(out))
+def reach(h: House, streets: dict[str, Street], abut: tuple[str, ...]) -> tuple[tuple[str, Fraction], ...]:
+    out: dict[str, Fraction] = {}
+    for s in streets.values():
+        side = street_side(h, s)
+        if side is not None and side not in abut:
+            out[side] = min(out.get(side, allowance(h, s)), allowance(h, s))
+    return tuple(sorted((side, allow) for side, allow in out.items() if allow > 0))
 
 
 def touch(house: House, houses) -> tuple[tuple[str, Fraction, Fraction], ...]:
@@ -952,7 +943,7 @@ def _abut_one(h: House, houses: list[House], by_key: dict[str, Street]) -> House
     touched_local = touch(h, houses)
     sides = tuple(sorted({side for side, _, _ in touched_local}))
     posts = shown(h, houses)
-    reaches = reach(h, houses, by_key, sides)
+    reaches = reach(h, by_key, sides)
     front = street_front(h, by_key, sides)
     if (touched_local, posts, reaches, front) == (h.plain.touch, h.plain.shown, h.plain.reach, h.plain.street):
         return h
@@ -1378,6 +1369,9 @@ def split_faults(town: Town, docs: dict[str, dict | None] | None = None) -> list
                 out.append(f"{s.key}: plot {h.key} is {float(h.footprint[0]):g} wide, under the {s.family} least of {float(least):g}")
             if h.footprint[0] > most:
                 out.append(f"{s.key}: plot {h.key} is {float(h.footprint[0]):g} wide, over the {s.family} most of {float(most):g}")
+        out.extend(f"{s.key}: plot {h.key} wears a {h.fixture.roof_form} {h.fixture.look.covering} roof with {h.fixture.roof_ends} ends, "
+                   f"not one of the {s.family} roofs" for h in plots
+                   if not P.wears(s.family, h.fixture.roof_form, h.fixture.look.covering, h.fixture.roof_ends))
         if not PLOT_COUNT[0] <= len(plots) <= PLOT_COUNT[1]:
             out.append(f"{s.key}: holds {len(plots)} plots, a split holds {PLOT_COUNT[0]} to {PLOT_COUNT[1]}")
         out.extend(f"{s.key}: plots {a.key} and {b.key} are both {float(a.footprint[0]):g} wide"

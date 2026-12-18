@@ -62,7 +62,7 @@ TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
                         lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
                                                               owner="roof.numbers"), trim=q("0.3"), face=q("0.4"),
-                        jetty=(q("0.25"), q("0.5")))
+                        jetty=(q("0.3"), q("0.6")))
 DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), trim=None, face=None, jetty=None)
 CASTLE_WALL = replace(DWARVEN_HALL)
 NARROW_HOUSE = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth,
@@ -110,6 +110,20 @@ def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
     a, c = ROOF_FORMS[form]
     lo, hi = max(a, COVERINGS[covering].pitch[0]), min(c, COVERINGS[covering].pitch[1])
     return (lo, hi) if lo <= hi else None
+
+
+ROOF_LOOKS: dict[str, tuple[tuple[str, str, str], ...]] = {
+    NARROW_FAMILY: (("gable", "thatch", "gable"), ("gable", "thatch", "half"), ("gable", "thatch", "hip"),
+                    ("gable", "shingle", "gable")),
+}
+
+
+def roof_covers(family: str) -> tuple[tuple[str, str], ...]:
+    return tuple(dict.fromkeys((form, covering) for form, covering, _ in ROOF_LOOKS[family]))
+
+
+def wears(family: str, form: str, covering: str, ends: str) -> bool:
+    return family not in ROOF_LOOKS or (form, covering, ends or ROOF_ENDS[0]) in ROOF_LOOKS[family]
 
 
 MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE, "dwarven": DWARVEN_HALL, "castle": CASTLE_WALL,

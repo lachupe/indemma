@@ -233,7 +233,7 @@ class NarrowPlots(unittest.TestCase):
                     stone = town.STONE_BASES[base]
                     for columns, door in town.front_layouts(width, base, real, family)[::17]:
                         windows = town.WindowSet(columns, door, (tuple(range(len(columns))),) * 2)
-                        fixture = town._plot("share", width, 2, real, "north", town.PLOT_LOOKS[0], family, windows)
+                        fixture = town._plot("share", width, 2, real, "north", P.roof_covers(family)[0], family, windows)
                         doc = plan.build(town._house("share", fixture, "s", "playable", base, "small").fixture, 0)
                         built = {key: (frame, plaster) for key, frame, plaster in checks.front_shares(doc)}
                         rows = {"north": town.front_share(width, stone, tuple(p for i, (_, p) in enumerate(columns) if i != door),
@@ -287,7 +287,7 @@ class NarrowPlots(unittest.TestCase):
         family = P.NARROW_FAMILY
         base = town.plot_bases(width, True, family)[0]
         for windows in itertools.islice(town.window_sets(width, base, 1, True, family, random.Random(0)), 12):
-            doc = plan.build(town._plot("least", width, 1, True, "north", town.PLOT_LOOKS[0], family, windows), 0)
+            doc = plan.build(town._plot("least", width, 1, True, "north", P.roof_covers(family)[0], family, windows), 0)
             self.assertTrue(any(p["part"] == "furnishing" for p in doc["placements"]), windows)
 
 

@@ -1763,6 +1763,9 @@ def roof_ends_wrong(fixture: Fixture) -> list[Diagnostic]:
 
 
 def ridge_wrong(fixture: Fixture) -> list[Diagnostic]:
+    if fixture.ridge and fixture.roof_form == "flat":
+        return [Diagnostic("ridge_on_flat_roof", "roof", P.q(0), P.q(0), "roof",
+                           f"the ridge runs {fixture.ridge}; a flat roof has no ridge")]
     if not fixture.ridge or fixture.ridge in RIDGE_WORDS:
         return []
     return [Diagnostic("ridge_word_unknown", "roof", P.q(0), P.q(0), "roof",
@@ -1817,6 +1820,10 @@ def roof_look(fixture: Fixture) -> tuple[RoofLook, list[Diagnostic]]:
         wrong.append(Diagnostic("mono_without_its_high_side", "roof", P.q(0), P.q(0), "roof",
                                 f"a {form} roof along {axis} names the high side {fixture.roof_high or 'nowhere'}; "
                                 f"a one-sided roof names one of {', '.join(HIGH_SIDES.get(axis, {}))}"))
+    if not P.wears(fixture.family, form, look.covering, fixture.roof_ends):
+        wrong.append(Diagnostic("roof_not_of_family", "roof", P.q(0), P.q(0), "roof",
+                                f"a {fixture.family} wears none of {P.ROOF_LOOKS[fixture.family]}, "
+                                f"not a {form} {look.covering} roof with {fixture.roof_ends or P.ROOF_ENDS[0]} ends"))
     return RoofLook(form, covering, pitch, eave, high or -1, span), wrong
 
 
