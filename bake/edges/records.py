@@ -296,7 +296,7 @@ class Records:
         else:
             edge["a"], edge["dir_a"], edge["b"], edge["dir_b"] = other, back, rid, direction
         edge["key"] = "%s:%s|%s" % (edge["a"], edge["dir_a"], "%s:%s" % (edge["b"], edge["dir_b"]) if edge["b"] else "")
-        self.step.decide_closed(edge)
+        self.step.decide_closed(edge, self.doors)
         return edge
 
     def decided(self, made):

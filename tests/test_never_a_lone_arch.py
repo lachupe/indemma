@@ -1,0 +1,224 @@
+"""FIX.1241, ADR 0427 (the user, 2026-12-17: "Never put a single archway anywhere. Never"; 2026-12-18: "thats archway with a
+wall, not without it"): an arch stands only inside a wall on both its sides. The rules that keep it, over every arch kind, and the data that must meet them: the bake's decision never places an
+arch kind with no side (bake/props/decide.py, `no_wall`), the hand layers stand none loose, a way's frame with no course of its own
+never stands (bake/side_pieces/side_frame.py frame_stands()), no hand gem stands an arch model outside its curtain, no kind
+draws a ring of free arches, and the made world holds no more loose arches than the last bake left; over the drawn side pieces
+(side_pieces.bin) no arch frame or kit doorway piece stands without wall course on both sides of it beyond the ratchet."""
+import gzip
+import json
+import os
+import re
+import sys
+import unittest
+from collections import defaultdict
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tests'))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+sys.path.insert(0, ROOT)
+from bake.edges import kit_face as kf  # noqa: E402
+from bake.props import decide as pb  # noqa: E402
+from bake.props import registry as pr  # noqa: E402
+from bake.side_pieces import side_frame as fr  # noqa: E402
+from bake.side_pieces import side_pieces_file as spf  # noqa: E402
+from bake.side_pieces import side_kits as sk  # noqa: E402
+import test_props_bake as tb  # noqa: E402
+import test_side_kits as tk  # noqa: E402
+
+RULES = os.path.join(ROOT, 'data', 'props', 'rules.json')
+WORLD = os.path.join(ROOT, 'data', 'world', 'rooms.json.gz')
+LONE_MOST = 90
+SIDE_PIECES = os.path.join(ROOT, 'data', 'world', 'side_pieces.bin')
+LONE_PIECES_MOST = 1
+GEMS = os.path.join(ROOT, 'data', 'overlays', 'gems_hand.json')
+ARCH_MODEL = re.compile(r'(?:^|[_:-])arch(?:$|[_-])')
+CURTAIN_SLACK = 1.0
+
+
+def arch_kinds():
+    reg = pr.load()
+    with open(RULES, encoding='utf-8') as f:
+        kinds = json.load(f)['kinds']
+    opening = {k for k, row in reg.items() if row.get('builder') == 'opening' and ':' not in k}
+    return sorted(opening | {k for k, spec in kinds.items() if spec.get('along_way')})
+
+
+def loose(name, arches):
+    return pb.kind_of(name) in arches and '@' not in str(name)
+
+
+def arch_framed(row):
+    look = row[4] if len(row) > 4 and isinstance(row[4], dict) else {}
+    frame = look.get('frame', 'none')
+    return frame in fr.WALLED_FRAMES or row[2] in fr.ARCH_TYPES and frame != 'none'
+
+
+def lone_arch_pieces(head, rec):
+    at = spf.placed(head, rec)
+    roles = [head['roles'][r & 0x7f] for r in rec['role']]
+    by_edge = defaultdict(list)
+    for i, e in enumerate(rec['edge']):
+        by_edge[int(e)].append(i)
+    framed = {k for k, row in (head.get('entrances') or {}).items() if arch_framed(row)}
+    lone = []
+    for e, ii in sorted(by_edge.items()):
+        key = head['edges'][e]
+        arch = [i for i in ii if roles[i] == 'kit_door' or key in framed and roles[i] in fr.FRAME_ROLES]
+        if not arch:
+            continue
+        xs, ys = at['x'][ii], at['y'][ii]
+        axis = at['x'] if np.ptp(xs) >= np.ptp(ys) else at['y']
+        uc = float(np.mean([axis[i] for i in arch]))
+        course = [i for i in ii if roles[i] not in fr.OPENING_ROLES]
+        if not fr.walled_both_sides([type('P', (), {'u': float(axis[i]), 'role': roles[i]}) for i in course], uc):
+            lone.append(key)
+    return lone
+
+
+def side_file(pieces, entrances):
+    roles = ['core', 'frame', 'lintel', 'kit_wall', 'kit_door', 'kit_post']
+    edges = sorted({p[0] for p in pieces})
+    rec = np.zeros(len(pieces), spf.RECORD)
+    for n, (key, role, x, y) in enumerate(pieces):
+        rec[n]['role'], rec[n]['x'], rec[n]['y'], rec[n]['edge'] = roles.index(role), round(x / 64.0 * 65535), round(y / 64.0 * 65535), edges.index(key)
+    head = {'tile': 64.0, 'tiles': [[0, 0, 0, len(pieces), 0, 0]], 'roles': roles, 'edges': edges, 'entrances': entrances}
+    return head, rec
+
+
+class NeverALoneArch(unittest.TestCase):
+
+    def test_the_census_finds_an_arch_piece_without_wall_on_both_sides(self):
+        arch = [1.0, 3.0, 'archway', '', {'frame': 'arch'}]
+        head, rec = side_file([('a', 'core', 10.0, 5.0), ('a', 'frame', 12.0, 5.0), ('a', 'lintel', 12.5, 5.0), ('a', 'core', 15.0, 5.0),
+                               ('b', 'frame', 12.0, 20.0), ('b', 'core', 15.0, 20.0),
+                               ('c', 'kit_wall', 30.0, 10.0), ('c', 'kit_door', 30.0, 12.0), ('c', 'kit_wall', 30.0, 14.0),
+                               ('d', 'kit_door', 40.0, 12.0), ('d', 'kit_post', 40.0, 14.0)],
+                              {'a': arch, 'b': arch})
+        self.assertEqual(lone_arch_pieces(head, rec), ['b', 'd'])
+
+
+    def test_there_are_arch_kinds_to_guard(self):
+        self.assertTrue({'archway', 'portcullis', 'opening_grown_arch_living'} <= set(arch_kinds()))
+
+    def test_no_wall_is_a_decided_outcome(self):
+        self.assertIn('decided:no_wall', pb.OUTCOMES)
+
+    def test_the_bake_places_no_arch_kind_without_a_side(self):
+        for kind in arch_kinds():
+            for where, open_ in (('in the middle of the field', ()), ('to the east', ()), ('', ('north',))):
+                with self.subTest(kind=kind, where=where, open_=open_):
+                    entry, _, _ = tb.bake(props=[tb.prop(kind, 'a stone arch stands here', where=where)], open_=open_,
+                                          desc='A stone arch stands here.', rr7_items={'p0': {'kind': kind, 'n': 0}})
+                    self.assertEqual([n for n in tb.names(entry) if loose(n, arch_kinds())], [])
+
+    def test_an_archway_on_a_side_with_no_way_out_keeps_its_side(self):
+        entry, _, _ = tb.bake(props=[tb.prop('archway', 'a stone arch stands here', where='to the east')], open_=(),
+                              desc='A stone arch stands here.', rr7_items={'p0': {'kind': 'archway', 'n': 0}})
+        self.assertIn('archway@east', tb.names(entry))
+
+    def test_a_closed_side_with_a_standing_arch_gets_the_kits_gate_as_a_blind_arch(self):
+        house = dict(tk.stone('building', 'dwarven'), roofed=True)
+        rec = tk.closed('h', 'north', kit_a=house, side_kit='dwarven', doorway_prop={'kind': 'archway', 'dropped': False})
+        arch = kf.blind(rec)
+        self.assertEqual(arch['piece'], 'gate')
+        self.assertTrue(arch['file'])
+        self.assertEqual(kf.blind(dict(rec, doorway_prop={'kind': 'archway', 'dropped': True})), {})
+        self.assertEqual(kf.blind(dict(rec, doorway_prop={})), {})
+        self.assertEqual(kf.blind(dict(rec, kind='opening')), {})
+
+    def test_a_blind_arch_stands_in_its_wall_with_wall_across_its_gap(self):
+        sk.use({'edges': [], 'kit_table': tk.KIT_TABLE})
+        self.addCleanup(sk.use, {'edges': []})
+        rooms, edges = tk.house_map()
+        key = 'h:north|'
+        blind = {'piece': 'gate', 'file': 'dungeonkit/gate', 'family': 'worked', 'opening': dict(tk.OPENING)}
+        edges = [dict(e, blind=blind) if e['key'] == key else e for e in edges]
+        _, result = tk.laid(rooms, edges, tk.ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        ps, g = result['pieces'][key], result['geos'][key]
+        doors = [q for q in ps if q.role == 'kit_door']
+        self.assertEqual(len(doors), 1)
+        self.assertAlmostEqual(doors[0].u, g.L / 2.0)
+        course = [q for q in ps if q.role not in fr.OPENING_ROLES]
+        self.assertTrue(fr.walled_both_sides(course, doors[0].u))
+        self.assertTrue([q for q in course if abs(q.u - g.L / 2.0) < 1e-6])
+        self.assertNotIn(key, result['entrances'])
+
+    def test_no_hand_layer_stands_an_arch_loose(self):
+        arches = set(arch_kinds())
+        bad = []
+        for name in pb.HAND_LAYERS:
+            with open(os.path.join(ROOT, 'data', 'overlays', name), encoding='utf-8') as f:
+                rooms = json.load(f).get('rooms') or {}
+            for key, entry in rooms.items():
+                for field in ('hand', 'add', 'props'):
+                    items = entry.get(field) if isinstance(entry, dict) else None
+                    for it in items if isinstance(items, list) else ():
+                        prop = it.get('prop', '') if isinstance(it, dict) else it
+                        if loose(prop, arches):
+                            bad.append((name, key, field, prop))
+        self.assertEqual(bad, [])
+
+    def test_a_way_frame_with_no_course_never_stands(self):
+        for etype, frame in (('archway', 'arch'), ('archway', 'arch_open'), ('gate', 'posts')):
+            for free in (False, True):
+                rec = {'entrance': {'type': etype, 'frame': frame}, 'enclosure': {'run': {'to_corner': not free}}}
+                with self.subTest(etype=etype, free=free):
+                    self.assertFalse(fr.frame_stands(rec, [], 0.0))
+
+    def test_no_gem_stands_an_arch_model_outside_its_curtain(self):
+        with open(GEMS, encoding='utf-8') as f:
+            gems = json.load(f)['gems']
+        bad = []
+        for gem in gems:
+            if ARCH_MODEL.search(str(gem.get('piece', ''))) or ARCH_MODEL.search(str(gem.get('model', ''))):
+                bad.append((gem['id'], gem.get('piece') or gem.get('model')))
+            size = gem.get('size')
+            half = [v / 2 for v in size] if isinstance(size, list) else (0.0, 0.0)
+            for part in gem.get('parts') or ():
+                if not ARCH_MODEL.search(str(part.get('piece', ''))):
+                    continue
+                x, z = part.get('at') or (0.0, 0.0)
+                on_curtain = bool(gem.get('curtain')) and (abs(abs(x) - half[0]) <= CURTAIN_SLACK
+                                                           or abs(abs(z) - half[1]) <= CURTAIN_SLACK)
+                if not on_curtain:
+                    bad.append((gem['id'], part['piece']))
+        self.assertEqual(bad, [])
+
+    def test_the_arch_model_names_are_matched(self):
+        for name in ('urgent_stone_arch_elven', 'amonsul_arch_fragment', 'p1_gate_arch', 'prop:urgent-stone-arch-mannish'):
+            self.assertTrue(ARCH_MODEL.search(name), name)
+        self.assertIsNone(ARCH_MODEL.search('mapedit_models_dwarven_guard_tower_arched'))
+
+    def test_no_kind_draws_a_ring_of_free_arches(self):
+        with open(RULES, encoding='utf-8') as f:
+            rules = json.load(f)
+        self.assertNotIn('arch_ring', rules['kinds'])
+        self.assertEqual([r['id'] for r in rules['rules'] if 'arch_ring' in (r.get('props') or ())], [])
+        self.assertEqual(pr.final(pr.load(), 'arch_ring').get('kind'), 'archway')
+        for kind, spec in rules['kinds'].items():
+            pieces = [p.get('piece') for p in spec.get('pieces') or ()]
+            with self.subTest(kind=kind):
+                self.assertLess(pieces.count('arch'), 2)
+
+    @unittest.skipUnless(os.path.exists(WORLD), 'no made world here')
+    def test_the_made_world_holds_no_more_loose_arches(self):
+        arches = set(arch_kinds())
+        with gzip.open(WORLD, 'rt', encoding='utf-8') as f:
+            world = json.load(f)
+        rooms = world.get('rooms', world)
+        found = sorted(key for key, room in rooms.items() if isinstance(room, dict)
+                       for it in (room.get('look') or {}).get('baked_props') or () if loose(it.get('prop', ''), arches))
+        self.assertLessEqual(len(found), LONE_MOST, found[:20])
+
+
+    @unittest.skipUnless(os.path.exists(SIDE_PIECES), 'no made world here')
+    def test_the_drawn_world_holds_no_more_lone_arch_pieces(self):
+        head, rec = spf.read(SIDE_PIECES)
+        found = lone_arch_pieces(head, rec)
+        self.assertLessEqual(len(found), LONE_PIECES_MOST, found[:20])
+
+
+if __name__ == '__main__':
+    unittest.main()

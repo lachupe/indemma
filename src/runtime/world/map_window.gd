@@ -235,6 +235,10 @@ func places(id: String) -> Dictionary:
 func view_of(id: String) -> MapRoomView:
 	return views.get(id)
 
+func floor_drawn(id: String) -> bool:
+	var view: MapRoomView = view_of(id)
+	return view != null and view.floor_drawn()
+
 func room_of(node: Node) -> String:
 	var at: Node = node
 	while at != null and at != self:
