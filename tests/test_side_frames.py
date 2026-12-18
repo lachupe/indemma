@@ -869,6 +869,31 @@ class WorldStoreys(unittest.TestCase):
             ps = framed[0]["result"]["pieces"][k]
             self.assertTrue(ps and all(p.z <= 10.0 + SLACK for p in ps), k)
 
+    def test_a_storey_0_room_off_its_land_clears_or_lets_the_land_s_corridors_on_its_layer_and_the_file_holds_one_row(self):
+        from bake.side_pieces import way_clear
+        world, edges, _ = self.world()
+        world["rooms"]["cel"].update(z=0, floor=5.4)
+        world["rooms"]["cel2"].update(z=0, floor=5.4)
+        heights = {"land": {"floor": 10.0}, "cel": {"floor": 10.0, "stand": 5.4}, "cel2": {"floor": 10.0, "stand": 5.4}}
+        storeys, mine = spaces.off_storeys(heights), [e for e in edges if e["a"] != "att"]
+        wall = sf.world_storeys(world, storeys, mine, level_support(10.0))[0]["result"]["pieces"]["cel:north|"]
+        way = {"key": "land:south|", "cx": sum(p.x for p in wall) / len(wall), "cy": wall[0].y, "ax": 0.0, "ay": 1.0, "hw": 1.0,
+               "hl": sp.WAY_HALF_LEN, "u": 0.0, "w": 2.0, "to": "", "h": way_clear.CLEAR_H}
+        land = land_result()
+        land["way_checks"] = {way["key"]: sp.way_row(way, set())}
+        for beside, held in (((), False), ((way,), True)):
+            framed = sf.world_storeys(world, storeys, mine, level_support(10.0), beside=beside)
+            self.assertEqual(sf.failures(framed), [])
+            keys, ps, c = sp.flat(framed[0]["result"])
+            hits = way_clear.corridor_hits(c["x"], c["y"], c["wr"], c["h"], c["z"], way_clear.ANY_GROUND, way["cx"], way["cy"], way["ax"], way["ay"],
+                                           way["hw"], way["hl"], way["h"])
+            standing = {keys[c["edge"][i]] for i in hits if ps[i].role not in sp.NONBLOCK_ROLES}
+            rows = [r for r in sf.ways_doc(land, framed)["ways"] if r[0] == way["key"]]
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0][1:4], [0, 0, 0])
+            self.assertEqual(standing <= set(rows[0][-1]), held, (standing, rows))
+            self.assertTrue(standing or held)
+
     def test_a_tree_room_and_a_side_taken_lay_no_storey_wall_a_small_room_its_own_at_its_scale(self):
         world, edges, storeys = self.world()
         world.update(aloft={"att"})

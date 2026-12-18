@@ -900,14 +900,14 @@ def built(rec):
     return bool((SPEC.get(kind) or (False,) * 6)[5])
 
 
-def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None):
+def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside=()):
     sides, runs = dict(doc["sides"]), doc.get("runs") or {}
     fallen.load(sys.modules[__name__], world, edges)
     edges = side_miniature.unbodied(world, [dict(e, kind="closed") if e.get("kind") == "void" else e for e in edges])
     by_key = {e["key"]: e for e in edges}
     touch = sc.forest_touch(world, edges) if flat else set()
     geos, ways, index, counts = {}, {}, {}, Counter()
-    for b in bridges:
+    for b in list(bridges) + list(beside):
         index.setdefault((int(math.floor(b["cx"] / CELL)), int(math.floor(b["cy"] / CELL))), []).append(b)
     walls = wall_index(wall_lines(world, edges, sides))
     wall_extra, bridge_sides = {}, {}
@@ -1301,7 +1301,7 @@ def commit(c, key, out):
     c.made_fine.update(out["made_fine"]); c.bodies.update(out["bodies"]); c.bridge_sides.update(out["bridge"])
 
 
-def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=None, support=None):
+def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=None, support=None, beside=()):
     """The whole pass. Returns a result dict: pieces (list of Piece with .edge), counts, failures (T0/T1/T3/T7/T8), and `sides`, the records laid.
     `flat`: edge keys closed_sides opened after the composition (opened_keys(): the final land shows no face there, and still no exit crosses):
     each is re-composed on the flat (side_compose.on_flat(): no face kind) and laid like any other, counted in counts["flat_recomposed"] (S4 B1).
@@ -1313,8 +1313,10 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     owner's stones are written (commit()), a key that cedes part of its line laid by candidates() round that part. Nothing laid is taken away.
     `memo`: a bake.side_pieces.side_keys.Memo: each key's candidates from the piece store where nothing it reads changed (the same stones, computed once).
     `support`: what the pieces stand on where it is not `ground` (side_frames.lay_storey() of a storey-0 room off its land, support.lower()): stand(),
-    side_kits.seat() and a small room's side (side_small.lay(), on Scaled support) read it, the layout `ground`."""
-    c = prepare(world, edges, doc, ground, flat, bridges, support)
+    side_kits.seat() and a small room's side (side_small.lay(), on Scaled support) read it, the layout `ground`.
+    `beside`: corridors of another pass on this pass's layer of the drawn file (side_frames.lay_storey()'s): its pieces are cleared out of them
+    as out of its own (the index every candidate asks), and verify() holds them."""
+    c = prepare(world, edges, doc, ground, flat, bridges, support, beside)
     edges, by_key, sides, geos, pieces, held, why, counts = c.edges, c.by_key, c.sides, c.geos, c.pieces, c.held, c.why, c.counts
     c.over_ways, c.small_gaps = {"over": {}, "twin": {}}, {}
     R = city_ring.plan_ring(sys.modules[__name__], world, edges, by_key, geos, ground, c.index, held, counts)
@@ -1448,8 +1450,10 @@ def own_treads(piece_key, way_key):
     return piece_key == "steps:" + way_key
 
 
-def verify(result, world, edges, doc, ground, support=None):
-    """T1, T3, T7, T8 over the placed pieces; appends to result["failures"] and result["warnings"]. T1 reads `support` where run() was given one."""
+def verify(result, world, edges, doc, ground, support=None, beside=()):
+    """T1, T3, T7, T8 over the placed pieces; appends to result["failures"] and result["warnings"]. T1 reads `support` where run() was given one.
+    T3 holds `beside` too (run()'s: another pass's corridors on this layer), each row in result["beside_checks"] with the keys it lets stand
+    here (side_frames.ways_doc() joins them to that pass's row)."""
     fails, warn = result["failures"], result.setdefault("warnings", Counter())
     keys, ps, c = flat(result); edge_of = {e["key"]: e for e in edges}
     laid_by, together = stretches.edges_of(edge_of, result["pieces"]), stretches.drawn_together(world, result.get("inside"))
@@ -1471,11 +1475,13 @@ def verify(result, world, edges, doc, ground, support=None):
     order = np.argsort(cell, kind="stable")
     sc_ = cell[order]
     checked = result["way_checks"] = {}
+    besides = result["beside_checks"] = []
     land_bad = ways_land_bad(ground, result["ways"])
-    codes = [(i * 100003 + j) for w in result["ways"].values() for i in range(int(math.floor(w["cx"] / CELL)) - 1, int(math.floor(w["cx"] / CELL)) + 2)
+    held = list(result["ways"].items()) + [(w["key"], w) for w in beside]
+    codes = [(i * 100003 + j) for _, w in held for i in range(int(math.floor(w["cx"] / CELL)) - 1, int(math.floor(w["cx"] / CELL)) + 2)
              for j in range(int(math.floor(w["cy"] / CELL)) - 1, int(math.floor(w["cy"] / CELL)) + 2)]
     los, his = (np.searchsorted(sc_, np.array(codes, np.int64), side).tolist() for side in ("left", "right")) if codes else ([], [])
-    for n_way, (key, w) in enumerate(result["ways"].items()):
+    for n_way, (key, w) in enumerate(held):
         idx = []
         for c9 in range(n_way * 9, n_way * 9 + 9):
             if his[c9] > los[c9]:
@@ -1500,6 +1506,9 @@ def verify(result, world, edges, doc, ground, support=None):
             lets -= {keys[c["edge"][i]] for i in hits}
             if hits:
                 fails["T3"].append((key, "piece:" + ps[hits[0]].mesh))
+        if n_way >= len(result["ways"]):
+            besides.append([key] + way_row(w, lets))
+            continue
         checked[key] = way_row(w, lets)
         if land_bad[key]:
             why = side_land.class_reason(edge_of.get(key) or {})
