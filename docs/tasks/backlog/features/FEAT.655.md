@@ -141,3 +141,12 @@ Next action: land with a bake batch (8c/8ce write `side_chunks.bin`), then pictu
 part 2 lands.
 Blockers / unverified: NEEDS BAKE (8c/8ce): until the release holds `side_chunks.bin` nothing is side-drawn and the side smokes
 fail their "the bake folder holds side_chunks.bin" check.
+
+### 2026-12-18 main merged (laptop Performance session), branch @ d2a1879f08
+
+Main's FIX.963 (ADR 0331: the bake chooses each side piece's model, side_pieces.bin schema 2 with a variant byte) met
+this branch's chunk path, which still chose models in the game (spot_pick, linear_pick, model_facts, rows.LINEAR). Ported:
+rows.py copies the record's variant into the row's `pick` (a tree row keeps its seed), SideFill asks SideDraw.drawn_of,
+pose_chunk takes no model list, the game's picking is deleted; side_chunks.bin VERSION 2; tile_pieces reads through
+side_pieces_file.of_bytes. test_side_chunks checks the row carries the bake's variant. Gate: gate-feat655m on the test
+machine (main is red on architecture_smoke, tools/house_census.py, not this branch). Still lands alone with cold+warm bakes.

@@ -36,6 +36,10 @@ Room artwork sits under the minimap. The gear holds the room mode setting.
 
 [ADR 0424](../adr/0424-a-front-stair-at-a-face-the-room-s-flat-ground-reaches-its-foot.md) ("Flat runs to stair", the user 2026-12-17, FIX.977): a front stair at a face of the land or a frame front keeps its spot, and its room's flat ground reaches out to the stair plus the footing margin, past the room's block but never onto another room's core. It revises [ADR 0287](../adr/0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) in part.
 
+## Side tiles baked as chunks
+
+[ADR 0415](../adr/0415-side-tiles-become-baked-chunks-a-python-step-decides-model-free-rows-p.md) (FEAT.655): bake step 8c decides the side tiles' model-free rows per 64-unit tile from the tile pieces 7s puts in the store, again only where a tile's stamp moved; 8ce writes `side_chunks.bin` with an index for single-tile reads. The game fills ready buffers with the models' facts and masks rows by knowledge. A row carries the side piece's variant the bake chose (ADR 0331); the game picks no model.
+
 ## Streaming during play
 
 [ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)
