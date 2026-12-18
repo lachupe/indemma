@@ -3,8 +3,8 @@
 Research only, 2026-11-23, read against main `d669bd748` and the world baked by package s1123a. No game, bake or data
 file changed. Every number below comes from one read-only command, run from a worktree root:
 
-    python3 docs/tasks/houses/census.py                 # all of section 1 and the numbers quoted later
-    python3 docs/tasks/houses/census.py --near=11230,11344,11331,11360,11394,11404    # the pilot's rows
+    python3 tools/house_census.py                 # all of section 1 and the numbers quoted later
+    python3 tools/house_census.py --near=11230,11344,11331,11360,11394,11404    # the pilot's rows
     python3 tools/place_walls_census.py --buildings     # the wall census of FIX.616 (all building rooms, towns included)
 
 The census's header defines who counts and each fault's threshold.
