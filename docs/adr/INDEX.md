@@ -189,8 +189,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0363 — Judge streaming by play responsiveness and visible detail together](0363-judge-streaming-by-play-responsiveness-and-visible-detail-together.md) · accepted · perf, input, streaming
 - [0364 — Give commands and text first use of each frame and pace scenery for combat](0364-give-commands-and-text-first-use-of-each-frame-and-pace-scenery-for-co.md) · accepted · perf, input, streaming, combat
 - [0413 — Releases bake the Mobile renderer's shaders too](0413-releases-bake-the-mobile-renderer-s-shaders-too.md) · accepted · release, render, perf, start-up
-- [0419 — Every drawn shader kind compiles before the player enters; LET ME IN lets them in early](0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md) · accepted, revised in part by 0420 · perf, shaders, start-up
+- [0419 — Every drawn shader kind compiles before the player enters; LET ME IN lets them in early](0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md) · accepted, revised in part by 0420, 0429 · perf, shaders, start-up
 - [0420 — A Graphics row's choice is a feature: the chosen one compiles at start, another on Apply behind the old look](0420-a-graphics-row-s-choice-is-a-feature-the-chosen-one-compiles-at-start.md) · accepted · perf, shaders, start-up, render
+- [0429 — The LET ME IN button is hidden; every start waits for its warm-up](0429-the-let-me-in-button-is-hidden-every-start-waits-for-its-warm-up.md) · accepted, revises 0419 in part · perf, shaders, start-up
 
 ## Land, layout and sides
 
@@ -516,7 +517,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0020, 0130, 0232, 0255, 0416
 - **palette**: 0301, 0342
 - **pandora**: 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0271, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369, 0372, 0387, 0404, 0410, 0413, 0419, 0420
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0271, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0317, 0322, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0360, 0361, 0362, 0363, 0364, 0369, 0372, 0387, 0404, 0410, 0413, 0419, 0420, 0429
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -543,7 +544,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **security**: 0207
 - **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0368, 0379, 0388, 0389, 0390, 0391, 0392, 0397, 0399, 0405, 0411, 0412, 0418
 - **settings**: 0301, 0342, 0344, 0372, 0393
-- **shaders**: 0293, 0312, 0350, 0410, 0419, 0420
+- **shaders**: 0293, 0312, 0350, 0410, 0419, 0420, 0429
 - **sheet**: 0246
 - **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311, 0331, 0403
 - **sight**: 0311
@@ -554,7 +555,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
 - **stabilize**: 0417
-- **start-up**: 0209, 0242, 0243, 0269, 0271, 0292, 0298, 0307, 0309, 0319, 0333, 0410, 0413, 0419, 0420
+- **start-up**: 0209, 0242, 0243, 0269, 0271, 0292, 0298, 0307, 0309, 0319, 0333, 0410, 0413, 0419, 0420, 0429
 - **start-up memory**: 0404
 - **store**: 0024, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0350
 - **streaming**: 0244, 0313, 0317, 0325, 0329, 0363, 0364, 0369, 0387, 0404

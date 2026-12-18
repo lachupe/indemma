@@ -180,6 +180,9 @@ ticket_review.py prepare refused (stage gate, not live): verdicts recorded here;
 
 Criteria: table per row (partial: before only, after in prose); minimum/laptop scope kept (pass by tests/graphics_settings_smoke.gd check_warm_scope, no GPU cold start per preset yet); full start any row compiles nothing (fail: lighting rows only, finding 3); SSAO/SSR/SSIL/SDFGI on in play with dialog note (logic pass by GPU probe, note fails as specified, finding 2); MSAA rows (pass: no such rows); LET ME IN opens the world at once (fail during the view hold, finding 1; pass during the set, shader_warmup_smoke). Pictures of the button and note: pending.
 
+### 2026-12-17: the button hidden (ADR 0429)
+
+The user, 2026-12-17: "Disable the LET ME IN button, just hide it." After a start on the test machine where LET ME IN was pressed 2 s into the land step, the land's variants waited 35 359 ms behind the warm-up's tail. The loading panel no longer shows the button; the let-in path stays. Branch perf/hide-let-me-in-1217.
 ### Decisions and load test (2026-12-17)
 
 - The user, 2026-12-16, on LET ME IN: "Ignore the let me in for simplicity for now", then "Keep it, if its already there".

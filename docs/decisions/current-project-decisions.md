@@ -318,8 +318,9 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
 - The Minimum preset warms the minimal shader set; only the adapter rule for failing cards and the safe start
   write the warm-up off ([ADR 0410](../adr/0410-the-minimum-preset-warms-the-minimal-shader-set.md)).
 - Every drawn shader kind whose feature is on compiles before the player enters, on every scope and preset;
-  LET ME IN lets the player in early and the rest compile in the background
-  ([ADR 0419](../adr/0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md)).
+  every start waits for its warm-up: the LET ME IN button is hidden
+  ([ADR 0419](../adr/0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md),
+  [ADR 0429](../adr/0429-the-let-me-in-button-is-hidden-every-start-waits-for-its-warm-up.md)).
 - A Graphics row's choice (water, clouds, atmosphere) is a feature: the chosen one compiles at start on every scope,
   another compiles on Apply while the old look stays shown
   ([ADR 0420](../adr/0420-a-graphics-row-s-choice-is-a-feature-the-chosen-one-compiles-at-start.md)).

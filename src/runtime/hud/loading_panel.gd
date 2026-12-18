@@ -289,7 +289,6 @@ func refresh() -> void:
 		why.text = str(lead["why"])
 		why.visible = not why.text.is_empty()
 	line.tooltip_text = line.text
-	let_in_button.visible = not settled and let_in_offered.is_valid() and bool(let_in_offered.call())
 	for step: Dictionary in shot["stages"]:
 		var parts: Dictionary = rows.get(str(step["id"]), {})
 		if parts.is_empty():
