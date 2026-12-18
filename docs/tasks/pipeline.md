@@ -4,21 +4,25 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 8, package 2, baking 0, shots 20, live 35, user 19 (84 in flight).
+Counts: fixing 0, gate 12, package 2, baking 0, shots 20, live 35, user 19 (88 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
-## gate (8) — branch waiting for or in the quick gate
+## gate (12) — branch waiting for or in the quick gate
 
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
 - [FIX.943](../../docs/tasks/backlog/fixes/FIX.943.md) Nine river FLOW pairs rise downstream in the solve's final heights: t… (open, P1) — fix/943-river-flow-1216 — no note
+- [FIX.1020](../../docs/tasks/backlog/fixes/FIX.1020.md) Door 18534 south: its leaf reaches 4.05 into the lid of its building (open, P1) — fix/1020-found-built-face-1217 — no note
 - [PERF.127](../../docs/tasks/backlog/perf/PERF.127.md) A Loading models step at start fills a never-released models cache wi… (open, P1) — fix/loading-next-1217 — no note
+- [FEAT.657](../../docs/tasks/backlog/features/FEAT.657.md) Rooms inside a tree trunk are round wooden hollows of the cave shell,… (open, P2) — feat/tree-hollows-1217 — no note
 - [FIX.484](../../docs/tasks/backlog/fixes/FIX.484.md) Instance culture mannish picks a town house for mud huts (12864) and… (open, P2) — fix/484-hut-culture-1217@e51bb5e6fe — people fix gated (Refs, needs a bake); the model rule remainder stays open after it lands
 - [FIX.962](../../docs/tasks/backlog/fixes/FIX.962.md) Bree: an open stepped hollow with a dark blue floor north of Old East… (needs-verification, P2) — fix/962-dim-hobbit-hole-1217 — no note
+- [FIX.963](../../docs/tasks/backlog/fixes/FIX.963.md) Side meshes draw one model each: a side's variant is chosen by a rule… (open, P2) — fix/963-side-variant-rule-1217 — no note
 - [FIX.974](../../docs/tasks/backlog/fixes/FIX.974.md) The cave shell's plane of who owns the rock is storey-blind: kept roo… (open, P2) — fix/974-shell-plane-storeys-1217 — no note
 - [FIX.977](../../docs/tasks/backlog/fixes/FIX.977.md) A front stair at a face: the plate should reach the face, the stair d… (open, P2) — fix/977-face-rooms-1217 — no note
+- [MAPEDIT.1197](../../docs/tasks/backlog/mapedits/MAPEDIT.1197.md) hmmm, gravel! we missed this floor type (open, P2) — fix/gravel-floor-1217 — no note
 - [FIX.473](../../docs/tasks/backlog/fixes/FIX.473.md) MMapper carries hunger and thirst in the effects list beside MMapper.… (open, P3) — indemma-libs:fix/473-needs-not-affects-1217@5464e68 — libs branch waits for its merge into indemma-libs main; then the client need filter goes
 
 ## package (2) — gated, waiting for the next landing package
