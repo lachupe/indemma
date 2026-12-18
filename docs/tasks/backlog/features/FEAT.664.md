@@ -115,13 +115,39 @@ Fact and owner: new: `room_chunks.ready` (the RAM level of room tiles and the me
   FrameCache builds nothing itself: every window it keeps was built by the room build, which takes the prepared parts
   when the switch is on. Once slice 5 hands static families to the renderer per chunk, FrameCache holds only the live
   layer (ADR 0428's consequence for ADR 0404 items 1, 2, 5) and its budget shrinks; until then it stays as it is.
+- 2026-12-18, the user's decision (through the coordinator), on the walls' facts prepared at start (about 0.4 ms a room
+  saved for 485 MB and 13-22 s more fill) and the recommendation to not prepare them and let the fill use most of each
+  frame on the loading screen: "Let's implement it, also with a switch. Lets add performance tab in settings, where you
+  can switch things on and off, of may be start with just config file switch." Done (session 4): one `[performance]`
+  section of the renderer file, owner `PerformanceSwitches` (facts row `performance.switches`), one table of switches
+  (key, name, words, default, environment word) that a settings tab can list later; no tab yet. `prepare_world` moved
+  there from the graphics settings (its Graphics dialog row removed; `INDEMMA_PREPARE_WORLD` or `--prepare-world=on`
+  still override); `prepare_wall_facts` new, default Off (`INDEMMA_PREPARE_WALL_FACTS`, `--prepare-wall-facts=on`):
+  On, every drawn room's ShellFacts are made at Loading and kept; Off, the room's build makes them (one function,
+  `ShellFacts.of`). The two switches are independent. While the start has not settled (the session waits for the world,
+  the loading line's steps run), the window's fill runs after the room stream and takes the frame up to 90 ms from the
+  window's turn (about ten frames a second, the window and the progress line keep moving); once settled it keeps the
+  6 ms slice before the stream.
 - Shader kinds: PERF.126 part 2 (`static func warm_drawn()`) has not landed on this branch's base; the kinds of each slice
   are recorded here as they are added. Slice 1 adds none (floors keep their materials).
 
 ## Handoff / resume
 
-Updated: 2026-12-18 Europe (session 3)
+Updated: 2026-12-18 Europe (session 4)
 Commit: see branch feat/room-chunks-1217
+Session 4 (the user's performance switches, Decisions 2026-12-18): `PerformanceSwitches` owns the `[performance]`
+section (`prepare_world` moved there, `prepare_wall_facts` new, default Off; environment words and `--prepare-world=on`
+style arguments override); no settings tab yet, the SWITCHES table carries name, words and default for one. The start's
+fill takes the frame up to 90 ms while the start has not settled, 6 ms after. Measured (`<storage>/room-chunks-1217/proof5/`,
+runs j-* and k-*, Full, Forward+, off screen; before = proof4 h-p1 runs, walls' facts on and 6 ms slices, before the main
+merge; the machine was loaded by other sessions during the j runs, load 11-16):
+- Whole-world fill, prepare_world on, walls' facts off: warm 20.6 s (k) / 39.7 s (j, loaded), cold 17.6 s (j) / 35.1 s
+  (k); before 67.4 s warm / 130.6 s cold. Walls' facts on: 34.7 s warm, 60.4 s cold (facts 12.4-18.2 s of it). Main-thread
+  slices 111-346 (before 2,292-3,329); the cold fill now waits on the models (kit_waits 60-78), not on frame pacing.
+- Time to Play (the session waits for the world: every start step but the shaders done), warm: prepare_world on 38.1 s
+  (k; rooms 31.8, models 32.2, tiles 38.1), off 32.9 s (k-p0, rooms and models the last); before ~81 s (settled 81.3,
+  the fill the last step). Cold off 44.7 s. Settled (shaders included) warm on 47.9 s, walls on 57.3 s.
+- RAM static at the first leg: on, walls off 4,933-4,993 MB; walls on 5,492-5,544; off 3,804-3,865.
 Implemented: slice 1 (session 1); session 2 the switch "Prepare the whole world at start" (`prepare_world`,
 `INDEMMA_PREPARE_WORLD`, default Off) with floors, dressing, dressing looks and cave shell meshes made at Loading.
 Session 3 (slice 3, the room shells' facts): each side builder is split. `ShellFacts.of` (rooms layer, no nodes, no
@@ -156,8 +182,7 @@ every room of the world (two rounds, discovery off and half visited). Proof (`<s
 - Pictures, pixels over 8/255, on vs off: spawn (halls, indoor) 0.18-0.44 %, Bree (roofs) 0.07-1.59 %, forest
   0.08-0.22 % (one 4.4 % canopy shimmer in h-p1-ab against all runs); noise 0.12-1.79 %. Within the noise.
 Next action: the main-thread room cost left is the nodes (room.sides 200-440 ms a leg: the boundary holders, RockMass
-faces, arches, signs, exit labels); faces and their meshes as a pure mesh step is the next cut. Decide whether the
-facts are worth 485 MB and 13-22 s of blocking fill slices for ~0.4 ms a room; a bake step calling ShellFacts.of with
-the asks recorded would remove both. Then props (slice 4) and the ring (slice 5).
+faces, arches, signs, exit labels); faces and their meshes as a pure mesh step is the next cut. The walls' facts
+are a switch, default Off (session 4); a bake step calling ShellFacts.of with the asks recorded would make them free. Then props (slice 4) and the ring (slice 5).
 Blockers / unverified: not measured on the laptop. The landing gate's only reds are FEAT.655's bake-waiting ones
 (side_draw_smoke, side_one_drawer_smoke, variance_smoke).
