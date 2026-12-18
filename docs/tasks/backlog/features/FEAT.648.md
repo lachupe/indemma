@@ -127,6 +127,13 @@ holds none, `tools/records.py absorb --from=<main>` seeds ledger from that main,
 After the landing main holds no records, so it cannot recur; the absorb only acts in the cutover window. AGENTS.md step 2
 says the ADR index is a record that step 1's brief links.
 
+Old branches (re-check S9): land.sh runs `tools/records.py carry --onto=<main>` before the trailer check. A branch that
+still holds records while main holds none sends its record changes since the merge base to ledger (merge3, field by field;
+pushed without force; a record that cannot merge is kept in the repository's records-kept folder, outside the landing
+worktree, and said), then drops them in one commit, so the merge meets no modify/delete; uncommitted record files are kept
+aside first. check_merge refuses a merge result that holds records while main holds none. A failed absorb resets the merge
+and says so (N7). Tests: three carry cases in test_records and the land.sh wiring in test_landing (N8).
+
 ## Handoff / resume
 
 Updated: 2026-12-18 CET
