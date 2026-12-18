@@ -25,9 +25,14 @@ Where each room's pieces come from (the bake's outputs; FEAT.398 step 1):
 What no output says (so named, never counted): the scenery NatureKit grows from the land (trees, cover plants), stairs (ways.json),
 murals by culture, the town kit and wall kits inside rooms (CaveKit), and every other model a system's code picks at run time. Those
 pieces get the files that name them (tools/model_census.py's scan: code, pick lists, hand lines) and status `named`.
+  pickers    a picker that chooses a piece by its catalogue row, never by its name, so no scan sees it (picked_by(), the one place):
+             `way` rows (NatureKit.way_pieces() and RoomWaysBuilder.pick_model(): kind and material, never a hand_only row, stairs only
+             with a slope) and `entrance.looks` (model_pool.pieces_of(), the bake's and the game's building pool). Such a piece is `named`
+             by "picker way KIND" or "picker entrance LOOK".
 
 Status per piece: drawn (a room draws it for certain) | may (only as one of several) | named (a game or bake file names it, no output
-counts it) | rule-only (only a rules kind no room holds names it) | unused (nothing names it). Built, not used = rule-only + unused.
+counts it) | rule-only (only a rules kind no room holds names it) | unused (nothing names it, or only a catalogue listing in
+CATALOGUE_ONLY, which places nothing). Built, not used = rule-only + unused.
 """
 from __future__ import annotations
 
@@ -51,6 +56,7 @@ PIECES = "data/props/imported_pieces.json"
 RULES = "data/props/rules.json"
 FAMILIES = "data/props/side_families.json"
 UNUSED = ("rule-only", "unused")
+CATALOGUE_ONLY = frozenset({"model_doors:models", "model_stand_ins:models", "tree_trial:_comment"})
 STATUSES = ("drawn", "may", "named", "rule-only", "unused")
 
 
@@ -235,6 +241,17 @@ def mouth_uses(uses, seats):
             uses.use(room, frame.get(field), True, "cave mouth " + field)
 
 
+def picked_by(row):
+    """{label: {"kind": "picker", "n": 1}} of every attribute picker that may return the piece of catalogue row `row` (see the header)."""
+    labels = {}
+    way = row.get("way") or {}
+    if way.get("kind") and way.get("materials") and not way.get("hand_only") and (way["kind"] != "stairs" or float(way.get("slope") or 0) > 0):
+        labels["picker way " + str(way["kind"])] = {"kind": "picker", "n": 1}
+    for look in (row.get("entrance") or {}).get("looks") or ():
+        labels["picker entrance " + str(look)] = {"kind": "picker", "n": 1}
+    return labels
+
+
 # ----------------------------------------------------------------------------------------------------------------------------------
 # the list
 # ----------------------------------------------------------------------------------------------------------------------------------
@@ -243,7 +260,7 @@ def status_of(exact_rooms, may_rooms, named):
         return "drawn"
     if may_rooms:
         return "may"
-    kinds = {v["kind"] for v in named.values()}
+    kinds = {v["kind"] for label, v in named.items() if label not in CATALOGUE_ONLY}
     if kinds - {"rule"}:
         return "named"
     return "rule-only" if kinds else "unused"
@@ -254,7 +271,7 @@ def assemble(uses, named, release="", made=""):
     for name, row in sorted(uses.pieces.items()):
         rooms = [r for r, got in uses.rooms.items() if name in got]
         exact = [r for r in rooms if uses.rooms[r][name]]
-        mine = named.get(name, {})
+        mine = {**named.get(name, {}), **picked_by(row)}
         pieces_out[name] = {
             "kit": row.get("kit", ""), "what": row.get("what", ""), "path": row.get("path", ""),
             "status": status_of(exact, rooms, mine), "rooms": len(exact), "may_rooms": len(rooms) - len(exact),

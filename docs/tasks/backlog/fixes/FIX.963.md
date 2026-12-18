@@ -28,6 +28,8 @@ Fact and owner: new: `side.variant` (which model a side piece draws), today deci
 
 python3 tools/variant_census.py (before and after, same world); a contract test that no mesh name is listed outside the one table; quick_gate; the landing's bake and a picture check by the verifier (not a worker bake).
 
+Named checks: a new test: test_side_variant_table.py (to be written by the fix: no side mesh name is listed outside the one table, and no family with 3+ installed models draws one model for more than 60% of its pieces without a named rule).
+
 ## Decisions and evidence
 
 Measured 2026-12-06 on the release bake: see `docs/tasks/backlog/fixes/FIX.964.md` for the unused models. Candidates for fence: rustic_fence_* (8 pieces, only the prop kind fence_run draws them), rustic_fence_broken, rustic_fence_picket_gate, dungeon_iron_fence_spiked_*, m1121l_*, next_post_rail_fence_run, EmaceArt EA03_Fence_* (released, no piece). The prop kind `fence_run` already follows ADR 0133 (any lists, culture and state tags); the sides do not. Do not widen MODEL_OF with more duplicates: that is a weighted default again.

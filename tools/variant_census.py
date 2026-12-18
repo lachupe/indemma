@@ -6,8 +6,8 @@
 Reads the asset list (tools/asset_list.py build) and, for the sides, the release bake's side_pieces.bin. Report only: exit 0
 whatever it finds (ADR 0152); 2 when an input is missing.
 
-dead     a piece nothing draws: status unused or rule-only, or `named` only by the catalogue listings (CATALOGUE_ONLY), which
-         place nothing. The asset list counts these as `named`, so its "built, not used" number is the small one.
+dead     a piece nothing draws: status unused or rule-only (the asset list's own rule, asset_list.status_of(), which counts a
+         piece `named` only by the catalogue listings (CATALOGUE_ONLY) as unused, as they place nothing).
 sides    per side mesh (data/props/side_families.json): the models its family holds and each one's share of the placed pieces,
          counted from the variant the bake wrote in each record (ADR 0331); a mesh of LOPSIDED_MODELS or more models drawing one
          for more than LOPSIDED_SHARE of its pieces is marked, unless its family row names why (`why`); the installed pieces
@@ -26,16 +26,13 @@ sys.path[:0] = [ROOT, HERE]
 
 from tools import asset_list  # noqa: E402
 
-CATALOGUE_ONLY = frozenset({"model_doors:models", "tree_trial:_comment"})
 UNDRAWN = frozenset({"unused", "rule-only"})
 LOPSIDED_MODELS = 3
 LOPSIDED_SHARE = 0.6
 
 
 def is_dead(piece):
-    if piece["status"] in UNDRAWN:
-        return True
-    return piece["status"] == "named" and set(piece.get("named_by", [])) <= CATALOGUE_ONLY
+    return piece["status"] in UNDRAWN
 
 
 def dead_by_kit(pieces):
