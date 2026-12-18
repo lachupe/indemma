@@ -120,16 +120,36 @@ Fact and owner: new: `room_chunks.ready` (the RAM level of room tiles and the me
 
 ## Handoff / resume
 
-Updated: 2026-12-18 Europe (session 1)
+Updated: 2026-12-18 Europe (session 2)
 Commit: see branch feat/room-chunks-1217
-Implemented: inventory (`<storage>/room-chunks-1217/notes.md`), ticket, ADR 0428; slice 1: `RoomFill`
-(`src/runtime/rooms/room_fill.gd`) reads every room tile on workers at Loading nearest the login room first and keeps it
-(records; placements as bytes), makes every baked floor once in 6 ms slices and keeps it; `RoomTiles` reads only through
-it (the 16-tile LRU and the main-thread unpack are gone); `RoomAttach.ground` takes the ready floor; Loading step
-"Filling the rooms' tiles"; facts row `room_chunks.ready`; `room_tiles_smoke` guards it.
-Validation: room_tiles_smoke, startup_monitor_smoke; proof above (no bake: the release's room_tiles.bin).
-Next action: slice 2, dressing as ready MultiMesh buffers per room and tree kit at Loading (the dressing job reads them).
-Blockers / unverified: not done of the ticket's acceptance: slices 2-5 (dressing, shells and their bake rows, props, the
-ring and live-layer-only room views); rooms whose asks differ from the player's knowledge are still produced on the main
-thread (`RoomFloor.produce`), which the acceptance forbids: slice 3 moves knowledge to per-piece masks or worker
-re-production. No Laptop-preset numbers yet.
+Implemented: slice 1 (session 1); session 2, on the user's change of plan (Decisions, 2026-12-18): the switch
+"Prepare the whole world at start" (graphics setting `prepare_world`, env `INDEMMA_PREPARE_WORLD`, default Off) and,
+with it on, made at Loading for every room: floors (slice 1), dressing (`ReadyDressing`: the stored rows laid out, only
+the laid MultiMesh buffers kept, per tree kit, tier and dial), the dressing's toned meshes and materials (`DressingLook.of`
+through `RoomTone`, shared by rooms of one tone), every cave shell tile's meshes (`cave_shell.bin`, `CaveShellDraw` takes
+them ready). Off makes each part when its room asks, through the same functions. The per-room decode of a tile's
+placements on the dressing job is gone; a room whose dressing is ready skips `DressingSite.of` (slim `laid_of`, same play
+area through `DressingSite.anchors_of`/`play_area_of`). FrameCache decision recorded above.
+Validation: room_tiles_smoke (both switch states, made once, another dial made again), tile_store_smoke (shells made
+ahead equal the asked ones), dressing_rows_smoke, graphics_settings_smoke, props_smoke, feature_dressing_smoke,
+foliage_clear_rules_smoke, gpu_readback_smoke; a probe over 62 rooms round 6321 and 117089: the same batches and play
+area with the switch on and off. Proof on the scratch world folder (`<storage>/room-chunks-1217/proof2/`, runs g-*,
+the tip, Full, Forward+, off screen, on/off alternating, a cold then b warm):
+- Whole-world preparation (switch on): 36.5 s warm / 92.0 s cold of Loading wall time beside the other steps (22,150
+  dressings, 1.94 M instances, 11,317 floors, 1,485 shell tiles; the main-thread parts in 6 ms slices); off 0.8-3.2 s.
+- RAM static at Play: on 4,927-4,982 MB, off 3,789-3,853 MB (+1.1 GB).
+- Time to settled (warm b): on 52.4 s, off 91.0 s (one pair; Loading times are noisy, cold a runs 55 vs 98 s to Loading).
+- Main thread a leg, on vs off (a / b runs): dressing family (room.dressing + dress.*) Bree 143/100 vs 206/291 ms,
+  forest 602/569 vs 1,135/1,471 ms; dress.lay.mesh Bree 0.6/0.5 vs 64/109, forest 4.1/2.1 vs 379/572 ms; its worst frame
+  Bree 5.1/3.5 vs 22.5/39.8 ms, forest 8.9/12.6 vs 34.6/84.7 ms. room.ground Bree 168/110 vs 267/309, forest 315/305 vs
+  429/354 ms (worst 5.7/3.3 vs 27.7-76 ms). room.sides and room.shell unchanged (not moved).
+- Pictures, pixels over 8/255: on vs off (same slot) spawn 0.21/0.10 %, Bree 0.27/0.02 %, forest 1.63/0.16 %; noise
+  1.22-1.74 % (forest off a/b 1.49 %). Within the noise.
+Next action: the shells of ordinary rooms need slice 3 (the bake's rows, or each builder split into a pure arrays step);
+then props (slice 4) and the ring (slice 5).
+Blockers / unverified: what stays on the main thread with the switch on: dress.gather 76-263 ms a leg (the play area's
+anchors, `RoomAnchors.resolve`, kept for equal props), dress.lay 12-238 ms (MultiMesh nodes and upload: slice 5's ring),
+dress.close 1-54 ms (dark-wood crowns, webs, eyes: made from the view's ground); rooms whose asks differ from the
+player's knowledge are still produced on the main thread. Room shells (room.sides 240-430 ms, room.shell 170-450 ms a leg)
+cannot be prepared with today's runtime code without building every room's nodes (notes). The 6 ms slices make the
+whole-world fill long; not measured on the laptop.
