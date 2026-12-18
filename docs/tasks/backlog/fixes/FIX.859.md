@@ -32,3 +32,13 @@ Fact and owner: way.vertical (bake/steps/bake_ways.gd) for the pair; the cave sh
 ## Validation
 
 `#cam way down` views (FEAT.499) of 105603 and 105602 on a trial bake.
+
+## State 2026-12-17 (old bugs batch 17): needs a picture of today's main
+
+The pair's records changed since the 12-03 trial: today's bake (ways.json.gz, 2026-12-17) has 105603 down and 105602 up as one shell
+pair at [2.4, 4.2] (`branch` shell, `shell_cut`, `shell_linked`, the down end `column` 105602), stairs 1.8 x 3.4 with an opening of
+3.7 x 2.4 (opening_off [-2.0, -1.2, 1.7, 1.2]); FIX.795's later slices (the mouth, one height per pair) landed. Whether the wide gap and
+the missing top of the flight remain cannot be read from the records. Views of today's main wanted: `#cam way down` in 105603 Natural
+Staircase, an orbit close over 105603's way down (the 12-03 probes 105603-way-down and -orbit-close), and `#cam way up` in 105602
+Underground Camp Site. Then: a gap wider than the opening, or no steps drawn at the top, keeps this open (measure the shell's cut against
+105603's floor plate first, as the record says).

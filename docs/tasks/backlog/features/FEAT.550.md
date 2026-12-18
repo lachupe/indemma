@@ -104,3 +104,17 @@ Blockers / unverified: FEAT.532's ShotVoices pool; typed events for items/shop/d
 ## Current work 2026-12-15
 
 Sound confirmed the steps and interface changes in `ab0fc5b8ec`, `c3d53b5e57` and `4dfaaa4ecd`. Remaining work includes item, shop, door, character and interface cues, group switches and listening checks.
+
+## Slice 2026-12-17 (branch feat/sound-content-1217)
+
+The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-content features: FEAT.550, 551, 553, 564 and
+584. ... COntinue work on thise". This slice wires only what the installed sounds pack holds.
+
+- Wired: nothing new can sound here. The installed pack holds no take for item handling, buying and selling, doors or a
+  falling scream; no audio was made for this slice. Settings > Sound no longer promises door and level sounds (Effects:
+  "Fights, spells and skills"; Notifications: "Tells and alerts").
+- Remaining: items by kind, worn and wielded, buy and sell, doors by kind, the deathtrap scream (`you.fall_scream`), a
+  body falling, mount and dismount, climbing, group switches. Each is listed with its trigger, place and kind of recording
+  in [docs/plan/sound.md, Recordings still needed (2026-12-17)](../../../plan/sound.md#recordings-still-needed-2026-12-17),
+  with the CC0 candidates already in keep (Kenney RPG Audio doors, coins, cloth). The routes from CharItems' typed item
+  events and the door state are built when their takes are chosen.

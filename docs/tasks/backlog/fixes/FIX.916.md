@@ -70,3 +70,11 @@ Implemented: nothing yet
 Validation: none
 Next action: add the deck-end kind to story.guarantees and guarantee_faults(), with the rule test first
 Blockers / unverified: whether the user is fine with banks rising under low ford bridges (the review's test note; visible on every one)
+
+## State 2026-12-17 (old bugs batch 20)
+
+(a) and (c) are on main (settle.deck_banks(), heights.json `deck_ends` {pairs, unmet}, bake/verification/checks.py verify_deck_ends,
+rule deck_ends_record). Still open: (b) the bank's other level sides, and renaming bake/land/settle.py deck_ends() apart from
+bake/planes/deck_ends.py. Waiting on purpose: branch fix/462-unheld-deck-clearance-1217 (c022637c39, FIX.462, in package bake1217y)
+rewrites settle_surface() around the deck_ends() call and adds checks in bake/verification/checks.py; the rename and (b) start after it
+lands, on its settle.py.

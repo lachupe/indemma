@@ -2216,6 +2216,11 @@
 			"curated": true,
 			"note": "read from the room's words: a wooden bridge, axis unclear, over a chasm. L-shaped deck: the wooden platform runs from the east exit and bends to the south exit; floorboards missing."
 		},
+		"mm:752": {
+			"add": ["bridge"],
+			"curated": true,
+			"note": "read from the room's words: a frail-looking platform suspended above a large and deep pit, the lava filling its bottom several yards below; a plank deck over the lava, no axis (every way off it a drop). FIX.813: the span reading chose rooms by bridge, causeway, walkway or gangway and missed this platform."
+		},
 		"mume:14416943": {
 			"environment": "interior",
 			"curated": true,

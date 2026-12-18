@@ -7,6 +7,7 @@ const HURT: String = "mob.hurt"
 const DEATH: String = "mob.death"
 const MOMENTS: Array[String] = [ATTACK, HURT, DEATH]
 const RESTS: Dictionary[String, float] = {ATTACK: 4.0, HURT: 1.5, DEATH: 0.0}
+const HEAVY: String = "heavy"
 
 var races: Dictionary = {}
 var race_of: Callable
@@ -26,11 +27,11 @@ func voice_of(mob: String) -> String:
 	var race: String = str(race_of.call(mob))
 	return str(races[race]) if races.has(race) else ""
 
-func said(moment: String, mob: String, now: float) -> String:
+func said(moment: String, mob: String, now: float, heavy: bool = false) -> String:
 	var voice: String = voice_of(mob)
-	if voice.is_empty() or now - spoke.get(mob, -INF) < RESTS[moment]:
+	if voice.is_empty() or (not heavy and now - spoke.get(mob, -INF) < RESTS[moment]):
 		return ""
-	return moment + SoundCatalogue.PART + voice
+	return moment + SoundCatalogue.PART + voice + (SoundCatalogue.PART + HEAVY if heavy else "")
 
 func spoken(mob: String, now: float) -> void:
 	spoke[mob] = now

@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "package"
+branch: "fix/FIX.899-gate-tokens-1217@f95d00e103"
+stage_note: "gated 2026-12-17 (batch 19); lands alone (R3); then a live round of 4 gates"
 ---
 
 # FIX.899 — Gate tokens: a FIFO in quick_gate.sh, at most 3 worktrees gating at once, 1 while a package gates
