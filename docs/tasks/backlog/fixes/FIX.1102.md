@@ -21,9 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 - <Compatibility requirement when relevant.>
 
 ## Validation
-
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Named checks: ring0_tiles_smoke and land_rings_smoke assert that ring 0 land of every cut quad stays on its height within a set tolerance, as a rule over the baked world.
 
 ## Decisions and evidence
 

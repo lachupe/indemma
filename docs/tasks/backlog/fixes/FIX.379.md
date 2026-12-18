@@ -24,6 +24,8 @@ From the in-game requests MAPEDIT.405 (triage 2026-11-07, docs/tasks/mapedit-bat
 
 Focused check for the rule; `tools/quick_gate.sh --auto`.
 
+Named checks: a new test: test_water_held_updown.py (to be written by the fix: two rooms joined up or down keep their step even when water holds both floors; heights.json lists no `water` reason in unmet).
+
 ## Decisions and evidence
 
 Room ids and cells: the MAPEDIT tickets above.
@@ -53,3 +55,8 @@ Today's bake (heights.json, landing worktree, 2026-12-17) still lists 11251 -> 1
 rows map-wide (4332, 4950, 6786, 7457, 11251, 12353, 16426, 16454, 16473, 18522, 21473, 21858). The 2026-12-01 finding holds: the
 water level holds both floors and wins over the up/down step in the height story (bake/story.py why_of). Needs one rule worker on
 the water/story solve and a bake; not a small fix.
+
+## Capture
+
+Capture rooms: 11251, 11252
+Look from the west at the dam and the water on both sides; look down at the room below.

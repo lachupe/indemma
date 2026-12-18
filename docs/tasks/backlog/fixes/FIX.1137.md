@@ -27,6 +27,8 @@ Fact and owner: none new; the layout is the bake's (Python layout steps).
 
 The geo smokes in the quick gate; one geo run on the shipped map, its time recorded here.
 
+Named checks: geo_tool_smoke asserts that geo_tool.gd names no LayoutPipeline and has no laid_live(), and runs on the baked world.
+
 ## Decisions and evidence
 
 Bake reshaping, 2026-12-14: geo stays live in batch 3a; the review of 3a (80ee42422e) asked that this be tied to batch 4/5.

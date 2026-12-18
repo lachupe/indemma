@@ -1,0 +1,47 @@
+---
+id: "FIX.1230"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+verification: {"test": "test_asset_list.py and stairs_smoke read one way-picker fixture"}
+topic_plan: "self"
+fast_check: "test_asset_list.py"
+deep_check: "stairs_smoke"
+---
+
+# FIX.1230 — The asset list's picker rule has no parity test with the game's way and entrance pickers
+## Goal and scope
+
+Request: the independent review of FIX.964 (2026-12-17, <storage>/ticket-analysis-1216/review-964.md), filed by the Stabilize session.
+Outcome: tools/asset_list.py picked_by() repeats two of the game's pickers to tell which installed pieces a drawer can
+choose by their row: the way pieces (src/shared/rooms/nature_kit.gd way_pieces(), src/runtime/rooms/room_ways_builder.gd
+model_pieces() and pick_model()) and the building pool (entrance.looks). Nothing ties the copy to the game, so a new or
+looser picker in the game would make drawable pieces show as `unused`, the list the per-kit reject step works from.
+Make the way half share one fixture with the game, as building.pool_pick does (tests/fixtures/pool_pick.json), read by
+tests/test_asset_list.py and tests/stairs_smoke.gd; make the entrance half call bake/room_rules/model_pool.py pieces_of
+instead of repeating its `look in looks` check.
+Depends on: FIX.964 (fix/964-catalogue-only-unused-1217).
+Constraints: ADR 0152 (the asset list is a report); one rule, one owner (AGENTS.md principle 1).
+
+Fact and owner: none yet for the stair model choice; add `new: way.pick` beside building.pool_pick if the fixture becomes a parity contract.
+
+## Acceptance
+
+- One fixture lists made-up way rows and the pieces the game's picker returns; both the Python and the GDScript test read it.
+- The entrance half of picked_by calls model_pool.pieces_of; no second `look in looks` check remains.
+
+## Validation
+
+Named checks: tests/test_asset_list.py and stairs_smoke read the same fixture; tests/test_model_pool.py (if present) stays green.
+
+## Decisions and evidence
+
+Review of FIX.964 rework @ af79715cab: drift goes one way (a looser game picker makes pieces look unused); picked_by
+errs safe today (ignores terrains, tags and the slope fit, so it never marks a drawable piece unused).
+
+## Handoff / resume
+
+Updated: 2026-12-17. Not started.

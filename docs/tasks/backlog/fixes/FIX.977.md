@@ -37,9 +37,17 @@ tests/test_front_stair_plates.py rule tests; the census on the package's bake.
 
 ## Handoff / resume
 
-Updated: 2026-12-07
+Updated: 2026-12-17
 Commit: none
 Implemented: none
 Validation: none
-Next action: design how a core reaches its face past the block bound
-Blockers / unverified: lands after FIX.969
+Next action: design how a core reaches its face past the block bound (bake/planes/planes_region.py core_may_become), then a bake and the census
+Blockers / unverified: a planes design; needs a bake to judge
+
+## Old bugs check 2026-12-17
+
+Still real on origin/main. The stair_bounds census of the current bake lists 16 rooms "at a face" (field 8, forest 2,
+hills 2, rock 3, city 1; 320 unheld in all). The cause: core_may_become in bake/planes/planes_region.py returns None
+for a cell outside `within` (the block bound), so a front stair's plate stops at the block's edge and never reaches the
+face. Changing that changes how cores grow across the whole planes stage; it is a design step of its own, not a
+one-problem fix, so no code was started. Pictures after a fix: any of the 16 census rooms, the stair's side.

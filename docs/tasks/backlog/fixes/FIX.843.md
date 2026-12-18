@@ -1,14 +1,11 @@
 ---
 id: "FIX.843"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/843-hand-frame-1216"
-assignment: {"session": "01ab0d71-576f-5153-9bbd-647eddb114b5", "machine": "archalpha", "started": "2026-12-16T15:58:25Z"}
 ---
 
 # FIX.843 — A hand side line on a land room's face that a way from a local frame crosses is not applied (12379 N)
@@ -71,3 +68,11 @@ ways_over_hand_walls). Test: tests/test_side_hand.py OverWall (the frame's way i
 Kept: the `hand_unlaid` hold (bake/side_pieces/hold_proofs.py, HOLD_TICKETS) for 1618 W / 1619 E. This fix does not seat
 their family (the old branch's trial still read 1619 E "not": no rock kind fits its band), so the hold still proves a real
 case; it goes when that case is solved. Next: the batch bake's side report reads 12379 north taken; 1618 W / 1619 E's family.
+
+## Closed 2026-12-17 (old bugs batch 16)
+
+Landed on main: 001c5b2186 through land/bake1216c (merge bf5534fda9). Every release bake since answers the hand line: the
+kept run 20261217-131323-world (step 11's hand_receipts.json) reads `sides_hand.json mapedit470-forglanduin-north 12379 north
+side_line taken` (acceptance 1 and 2). The other case this record carried, 1618 W / 1619 E (mapedit1119-havens-rocky-crag,
+`waiting: unlaid: nothing of its family fits`), was never its acceptance: it moves to FIX.1228, and the side stage's
+`hand_unlaid` hold names FIX.1228 (bake/side_pieces/hold_proofs.py HOLD_TICKETS; tests/test_side_holds.py).

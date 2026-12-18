@@ -45,4 +45,5 @@ Commit: ticket only
 Implemented: nothing yet
 Validation: none
 Next action: refine
+Track: Shaders, docs/plan/shader-track.md (2026-12-17)
 Blockers / unverified: none
