@@ -136,7 +136,7 @@
 			"res://src/runtime/rooms/terrain_dressing.gd": 5,
 			"res://src/runtime/rooms/map_terrain.gd": 1,
 			"res://src/runtime/world/maze_mist.gd": 1,
-			"res://src/runtime/ground/palette.gd": 4,
+			"res://src/runtime/ground/palette.gd": 5,
 			"res://src/runtime/rooms/portal_icon.gd": 1,
 			"res://src/runtime/rooms/room_ceiling.gd": 2,
 			"res://src/runtime/render/sky_dome.gd": 1,
@@ -549,6 +549,7 @@
 			"res://src/runtime/hud/system_buttons.gd": 1,
 			"res://src/runtime/map/zone_book.gd": 1,
 			"res://src/runtime/profile/avatar_catalogue.gd": 1,
+			"res://src/runtime/render/feature_warm.gd": 1,
 			"res://src/runtime/render/full_textures.gd": 1,
 			"res://src/runtime/render/material_library.gd": 2,
 			"res://src/runtime/render/shader_warmup.gd": 2,
@@ -624,6 +625,7 @@
 			"res://src/shared/map/prop_names.gd": "Not a space: a prop's record and the `side` of the room it stands by."
 		},
 		"material_new": {
+			"res://src/runtime/ground/palette.gd": "warm_drawn() (PERF.133): the one made-up cut-out source, a throwaway StandardMaterial3D that shade() reads to give the census the cut-out kind of the palette; the ground layer cannot ask MaterialLibrary (render) for it.",
 			"res://src/runtime/world/fx_show.gd": "One ShaderMaterial per piece of a pooled spell effect (FEAT.520; the user, 2026-12-05: 'Allow, with reason'): its colour, strength and shape uniforms change every frame, which MaterialLibrary forbids, and per-instance uniforms were ruled out for Compatibility. Made once per show of FxPlayer's pool, never per hit: at most 12 shows (the Forward+ budget) of five pieces each, as CastRing and FireView make theirs.",
 			"res://src/runtime/world/land_bake.gd": "The land bake's three pass materials (the laptop's frame cost, 2026-10-23): each a copy of ring 0's, refreshed from it before every chunk with its own bake_pass, which MaterialLibrary.shaded() forbids; and the two variants' own materials for their hidden pieces while they compile (warm_step()), which LandBake alone owns (FIX.996 S10).",
 			"res://src/runtime/world/water_reaches.gd": "The reaches' water sheet (bake/water/water_bake.py, 2026-10-18): one material, bound to the world surface (box, heights, origin) per window as the land's rings are, which MaterialLibrary.shaded() forbids.",
@@ -881,6 +883,7 @@
 			"res://src/runtime/hud/system_buttons.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/map/zone_book.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/profile/avatar_catalogue.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
+			"res://src/runtime/render/feature_warm.gd": "PERF.133: piece_of() reads the shader a chosen Graphics feature's kind names, on the player's change of a row, to compile it before the row shows it; the shaders are already in memory by their owners' preloads, so the read is a cache hit.",
 			"res://src/runtime/render/full_textures.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/render/material_library.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/render/shader_warmup.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",

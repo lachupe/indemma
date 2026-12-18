@@ -193,6 +193,25 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 
 const RING0_SUB: int = 4
 
+static func ring_mesh(index: int, sub: int) -> ArrayMesh:
+	var spacing: float = LandRingsScript.spacing(index)
+	var grid: int = LandRingsScript.grid(index)
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(grid, spacing, sub) if index == 0 else LandRingsScript.arrays(grid, spacing, LandRingsScript.hole(index)))
+	var extent: float = spacing * grid
+	mesh.custom_aabb = AABB(Vector3(-extent / 2.0, -REACH, -extent / 2.0), Vector3(extent, REACH * 2.0, extent))
+	return mesh
+
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	var material: ShaderMaterial = MaterialLibrary.shaded(SHADER)
+	for index: int in [0, LandRingsScript.LEVELS - 1]:
+		var ring := MeshInstance3D.new()
+		ring.mesh = ring_mesh(index, RING0_SUB)
+		ring.material_override = material
+		drawn.append({"piece": ring, "needs": {"heavy": true}})
+	return drawn
+
 static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Array:
 	var half: float = spacing * grid * 0.5
 	var side: int = grid * sub + 1
@@ -262,11 +281,8 @@ func build_rings() -> void:
 	_ring0_sub = ring0_sub_of(GraphicsSettings.live_land_mesh())
 	for index: int in range(LandRingsScript.LEVELS):
 		var spacing: float = LandRingsScript.spacing(index)
-		var grid: int = LandRingsScript.grid(index)
-		var mesh := ArrayMesh.new()
-		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(grid, spacing, _ring0_sub) if index == 0 else LandRingsScript.arrays(grid, spacing, LandRingsScript.hole(index)))
-		var extent: float = spacing * grid
-		mesh.custom_aabb = AABB(Vector3(-extent / 2.0, -REACH, -extent / 2.0), Vector3(extent, REACH * 2.0, extent))
+		var mesh: ArrayMesh = ring_mesh(index, _ring0_sub)
+		var extent: float = spacing * LandRingsScript.grid(index)
 		var material := ShaderMaterial.new()
 		material.shader = SHADER
 		material.set_shader_parameter("atlas_amount", atlas_amount)

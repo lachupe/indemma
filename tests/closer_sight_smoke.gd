@@ -57,8 +57,8 @@ func side_meshes() -> void:
 		if not SideDraw.modelled(piece):
 			print("closer_sight_smoke: %s has no model in this checkout, its meshes not checked" % piece)
 			continue
-		var closing: Mesh = side.mesh_of(piece + SideDraw.VARIANT + str(SideDraw.CLOSED_MODEL.get(piece, 0)) + SideDraw.CLOSING)
-		var open: Mesh = side.mesh_of(piece + SideDraw.VARIANT + str(SideDraw.CLOSED_MODEL.get(piece, 0)))
+		var closing: Mesh = side.mesh_of(piece + SideDraw.VARIANT + str(int(SideDraw.family(piece).get("closed", 0))) + SideDraw.CLOSING)
+		var open: Mesh = side.mesh_of(piece + SideDraw.VARIANT + str(int(SideDraw.family(piece).get("closed", 0))))
 		check(closing != null and open != null and closing != open, "A closing %s and one that closes nothing are two meshes" % piece)
 		check(is_equal_approx(leaf_rule(closing), Palette.FADE_OPACITY), "Every leaf of a closing %s fades as walls do" % piece)
 		check(leaf_rule(open) == 0.0, "Every leaf of a %s that closes nothing is left out in the cone" % piece)

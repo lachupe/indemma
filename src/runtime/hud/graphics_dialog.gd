@@ -297,10 +297,7 @@ func refresh() -> void:
 	notes["fine"].text = NOTE_FINE if LandBakeScript.available() else NOTE_FINE_COMPATIBILITY
 	notes["land"].text = NOTE_LAND if LandBakeScript.available() else NOTE_LAND_COMPATIBILITY
 	fill("clouds", GraphicsSettings.SKY_CLOUDS_CHOICES, ["Flat", "Volumetric"], GraphicsSettings.sky_clouds_in(path))
-	notes["clouds"].text = NOTE_CLOUDS if RenderingServer.get_current_rendering_method() != "gl_compatibility" \
-		else NOTE_CLOUDS_COMPATIBILITY
 	fill("water", GraphicsSettings.WATER_CHOICES, ["Plain", "Low", "High"], GraphicsSettings.water_in(path))
-	notes["water"].text = NOTE_WATER_COMPATIBILITY if RenderPath.method() == "gl_compatibility" else NOTE_WATER
 	fill_lighting()
 	for key: String in notes:
 		notes[key].visible = not notes[key].text.is_empty()
@@ -315,6 +312,8 @@ func fill_lighting(method: String = RenderPath.method()) -> void:
 	fill("land_light", GraphicsSettings.LAND_LIGHT_CHOICES, ["Map", "Natural"], lighting["land_light"])
 	notes["atmosphere"].text = NOTE_ATMOSPHERE_COMPATIBILITY if compatible else NOTE_ATMOSPHERE
 	notes["land_light"].text = NOTE_LAND_LIGHT_COMPATIBILITY if compatible else NOTE_LAND_LIGHT
+	notes["clouds"].text = NOTE_CLOUDS_COMPATIBILITY if compatible else NOTE_CLOUDS
+	notes["water"].text = NOTE_WATER_COMPATIBILITY if compatible else NOTE_WATER
 	for key: String in ["atmosphere", "land_light"]:
 		pickers[key].disabled = compatible
 		setting_rows[key].set_enabled(not compatible)
@@ -471,6 +470,8 @@ func picked(key: String, index: int) -> void:
 		"clouds":
 			GraphicsSettings.write_sky_clouds(str(value), path)
 			said.emit("Sky clouds: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
+			lighting_chosen.emit()
+			show_feature_notes()
 		"land_light":
 			GraphicsSettings.write_land_light(str(value), path)
 			said.emit("Terrain lighting: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
@@ -479,6 +480,8 @@ func picked(key: String, index: int) -> void:
 		"water":
 			GraphicsSettings.write_water(str(value), path)
 			said.emit("Water: %s" % pickers[key].get_item_text(index))
+			lighting_chosen.emit()
+			show_feature_notes()
 	refresh()
 
 func choose_preset(name: String) -> void:

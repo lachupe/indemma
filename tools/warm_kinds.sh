@@ -15,11 +15,11 @@ if (( walk )); then
   work="$(mktemp -d "$SCRATCH/warm-walk.XXXXXX")"
   XDG_DATA_HOME="$work" tools/godot_slot.sh ./run.sh --headless --script tools/long_frames_probe.gd -- --map="$map" --live \
     --crowd=8 --warm-record --places=bree,fornost,havens,moria,rivendell,weathertop
-  record="$(find "$work" -name warm_kinds.json -print -quit)"
-  if [[ -z "$record" ]]; then
-    echo "warm_kinds: the walk left no record under $work" >&2
+  walked="$(find "$work" -name warm_walk.json -print -quit)"
+  if [[ -z "$walked" ]]; then
+    echo "warm_kinds: the walk left no file under $work" >&2
     exit 1
   fi
-  args+=("--walk=$record")
+  args+=("--walk=$walked")
 fi
 exec tools/godot_slot.sh ./run.sh --headless --script tools/warm_kinds.gd -- "${args[@]}"

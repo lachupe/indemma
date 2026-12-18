@@ -63,6 +63,11 @@ const TileShader: Shader = preload("res://src/runtime/world/shaders/horizon.gdsh
 const ReliefShader: Shader = preload("res://src/runtime/world/shaders/horizon_relief.gdshader")
 const TILE_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_wedge.gdshader")
 const RELIEF_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_relief_wedge.gdshader")
+
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"material": MaterialLibrary.shaded(TILE_WEDGE_SHADER), "on": [TileShader.resource_path]},
+		{"material": MaterialLibrary.shaded(RELIEF_WEDGE_SHADER), "on": [ReliefShader.resource_path]}]
+
 const CACHE_MOST: int = 16
 const JOB_OWNER: StringName = &"surround"
 
@@ -520,7 +525,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 		look["earthworks"] = works
 	var frame_land: FrameLandFile = FrameLandFile.of(catalogue)
 	if bool(state["land"]) and not frame_land.cap_of(space).is_empty(): look["land_cap"] = {"file": frame_land, "frame": str(space), "origin": origin}
-	if not frame_land.shell_plane(space).is_empty(): look["shell_plane"] = {"file": frame_land, "frame": str(space), "origin": origin}
+	if not frame_land.shell_plane(space, storey).is_empty(): look["shell_plane"] = {"file": frame_land, "frame": str(space), "storey": storey, "origin": origin}
 	if bool(state["has_sea"]) and not bool(state["land"]):
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
 		if not is_nan(level):

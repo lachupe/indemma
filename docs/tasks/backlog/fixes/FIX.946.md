@@ -46,12 +46,21 @@ Evidence: `<storage>/bake-model/R2-C.md` section 6.
 
 ## Handoff / resume
 
-Updated: 2026-12-05 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: after the round-2 merge, move the hand-lift application after clamp_steps in bake/room_heights.py
-Blockers / unverified: depends on feat/r2-C
+Updated: 2026-12-17 Europe/Berlin
+Commit: fix/946-hand-lift-after-clamps-1217
+Implemented: bake/land/room_heights.py adds a hand lift (heights.lifts) after the step clamps and the hills' faces, not
+before them: the room is solved and clamped as if unlifted, then raised by its lift and held while one more clamp lets
+the walked rooms round it take a step's excess. The lifts stay in `named` for the readings, the area solves and the silent
+rooms as before. The dependency (feat/r2-C, the solve in regions) is on main.
+Validation: tests/test_world_bake.py HandLifts (a made field with a spike at the lifted room: +1 ends the room exactly 1
+over its unlifted end, no other room moves more than the lift, and every moved room stands a step's limit under a
+neighbour; on main's code the room ended 6.86 higher and 36 rooms moved); the old hand-lift test passes; test_world_bake,
+test_floor_guarantees, test_landform_field pass.
+Baseline: data/world/bake.json heights.lifts is empty on main (2026-12-17), so no room of today's map moves; the list of
+lifted rooms and their changes is empty and no pictures are wanted. 118647's +1 was worker C's experiment, never landed.
+Next action: none beyond landing. A bake input changed (bake/land/room_heights.py), but the result is the same while no
+hand lift is listed.
+Blockers / unverified: none
 
 ## Capture
 

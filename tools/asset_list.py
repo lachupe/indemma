@@ -16,8 +16,8 @@ Where each room's pieces come from (the bake's outputs; FEAT.398 step 1):
              `pieces`, their `any` lists and the kind's `appearances`). A kind's lone piece is `drawn`; one of an `any` list, or a piece of
              an appearance the room's look does not name (a culture's, a facet's), is `may`: the game picks it by a hash of the room and
              slot, the room's culture and the item's state (PropLooks.any_piece()), which no output records.
-  sides      side_pieces.bin (every composed side's pieces, by edge): a kit piece by its file (exact); a stone, log, fence... by
-             SideDraw.MODEL_OF (src/runtime/world/side_draw.gd, read from the source), `may` where it names several models.
+  sides      side_pieces.bin (every composed side's pieces, by edge): a kit piece by its file (exact); a stone, log, fence... by its
+             record's variant in its mesh's family (data/props/side_families.json, the bake's choice: exact).
   portals    edges.json.gz: each portal's model (the bake decides the entrance's look), counted in the room of its face; `models`, the
              house and room models stood over rooms; `doorway.file`, the kit doorways.
   sockets    surface.json `sockets`: each gem's piece and its parts on its rooms (laid and drawn only).
@@ -42,7 +42,6 @@ import datetime
 import gzip
 import json
 import os
-import re
 import shutil
 import sys
 
@@ -55,7 +54,7 @@ from bake.props import released as props_released  # noqa: E402
 SCHEMA = 1
 PIECES = "data/props/imported_pieces.json"
 RULES = "data/props/rules.json"
-SIDE_DRAW = "src/runtime/world/side_draw.gd"
+FAMILIES = "data/props/side_families.json"
 UNUSED = ("rule-only", "unused")
 CATALOGUE_ONLY = frozenset({"model_doors:models", "model_stand_ins:models", "tree_trial:_comment"})
 STATUSES = ("drawn", "may", "named", "rule-only", "unused")
@@ -72,22 +71,12 @@ def read(path, default=None):
         return json.load(handle)
 
 
-def model_of(source):
-    """SideDraw.MODEL_OF from the GDScript source: mesh name -> [piece, ...] (the client's table, read, not copied)."""
-    start = source.find("const MODEL_OF")
-    if start < 0:
-        return {}
-    end = source.find("\n}", start)
-    block = re.sub(r"#[^\n]*", "", source[start:end])
-    return {name: re.findall(r'"([^"]+)"', models) for name, models in re.findall(r'"(\w+)"\s*:\s*\[([^\]]*)\]', block)}
-
-
 def side_records(path):
-    """(header, [(mesh index, edge index)]) of side_pieces.bin, through its one reader (bake/side_pieces/side_pieces_file.py)."""
+    """(header, [(mesh index, edge index, variant)]) of side_pieces.bin, through its one reader (bake/side_pieces/side_pieces_file.py)."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from bake.side_pieces import side_pieces_file  # noqa: PLC0415
     head, rec = side_pieces_file.read(path)
-    return head, list(zip(rec["mesh"].tolist(), rec["edge"].tolist()))
+    return head, list(zip(rec["mesh"].tolist(), rec["edge"].tolist(), rec["variant"].tolist()))
 
 
 def edge_rooms(key):
@@ -204,17 +193,17 @@ def props_uses(uses, props, rules, key_to_id):
 def side_uses(uses, head, records, models):
     meshes, kits, edges = head.get("meshes", []), (head.get("kits") or {}).get("meshes", {}), head.get("edges", [])
     seen = set()
-    for mesh, edge in records:
-        if (mesh, edge) in seen or mesh >= len(meshes) or edge >= len(edges):
+    for mesh, edge, variant in records:
+        if (mesh, edge, variant) in seen or mesh >= len(meshes) or edge >= len(edges):
             continue
-        seen.add((mesh, edge))
+        seen.add((mesh, edge, variant))
         name = meshes[mesh]
         if name.startswith("kit:"):
             path = str((kits.get(name) or {}).get("path", ""))
             targets, exact, label = [path], True, "sides kit"
         else:
-            targets = list(dict.fromkeys(models.get(name, [])))
-            exact, label = len(targets) == 1, "sides " + name
+            family = (models.get(name) or {}).get("models") or []
+            targets, exact, label = family[variant:variant + 1], True, "sides " + name
         for room in edge_rooms(edges[edge]):
             for target in targets:
                 uses.use(room, target, exact, label)
@@ -309,9 +298,7 @@ def generate(world, map_path=None, root=ROOT, release="", scan=True):
     props_uses(uses, {"rooms": props_released.rooms(world)}, read(os.path.join(root, RULES), {}), key_to_id)
     sides = os.path.join(world, "side_pieces.bin")
     if os.path.exists(sides):
-        with open(os.path.join(root, SIDE_DRAW), encoding="utf-8") as handle:
-            models = model_of(handle.read())
-        side_uses(uses, *side_records(sides), models)
+        side_uses(uses, *side_records(sides), read(os.path.join(root, FAMILIES))["families"])
     edge_uses(uses, read(os.path.join(world, "edges.json.gz"), {}))
     socket_uses(uses, read(os.path.join(world, "surface.json"), {}))
     mouth_uses(uses, read(os.path.join(world, "mouth_seats.json"), {}))

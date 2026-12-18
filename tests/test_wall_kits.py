@@ -1,3 +1,4 @@
+import glob
 import os
 import re
 import sys
@@ -8,6 +9,8 @@ sys.path[:0] = [ROOT]
 from bake.rooms import transform_rooms
 from bake.room_rules import wall_kits
 from bake.shared import keyed_table, manifest  # noqa: E402
+
+FLAT_PICTURE = 10.0
 
 RULE_DATA = re.compile(r'"(data/(?:props|vocab)/[A-Za-z0-9_./]+\.json)"')
 
@@ -66,6 +69,22 @@ class TheKitTable(unittest.TestCase):
     def test_an_unknown_kit_has_nothing(self):
         self.assertEqual((wall_kits.base("no_such"), wall_kits.has_piece("no_such", "wall"), wall_kits.leaf_of("no_such")), ("", False, None))
 
+
+class TheKitsSurface(unittest.TestCase):
+    def test_a_kit_whose_wall_picture_has_no_grain_is_drawn_in_a_stone(self):
+        from PIL import Image, ImageStat
+
+        read = 0
+        for kit in wall_kits.kits():
+            wall = wall_kits.row(kit)["files"]["wall"]
+            base = os.path.normpath(os.path.join(ROOT, "assets", "wallkits", wall))
+            for picture in glob.glob(base + "_Image_*.jpg") + glob.glob(base + "_Image_*.png"):
+                read += 1
+                spread = ImageStat.Stat(Image.open(picture).convert("L")).stddev[0]
+                if spread < FLAT_PICTURE:
+                    self.assertTrue(wall_kits.row(kit).get("stone"), "%s: %s is flat (%.1f)" % (kit, picture, spread))
+        if not read:
+            self.skipTest("no wall kit pictures in this checkout")
 
 class TheRoomsStepsKey(unittest.TestCase):
     def test_every_rule_data_file_its_code_names_is_in_its_key(self):

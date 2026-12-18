@@ -340,3 +340,6 @@ func pulsing() -> bool:
 
 func overlaid() -> bool:
 	return not _overlaid.is_empty()
+
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"material": MaterialLibrary.shaded(EntityView.SPIRIT_SHADER), "on": [ShaderWarmup.ON_FIGURES]}]

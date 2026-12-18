@@ -132,7 +132,7 @@ const MASONRY: Array[String] = ["natural", "worked", "hewn"]
 const MATERIAL_WALLS: Array[String] = ["dressed_stone", "rough_stone", "hewn_rock", "living_rock", "marble", "brick",
 	"timber", "wattle", "earth", "hide", "living_wood"]
 const MATERIAL_FLOORS: Array[String] = ["flagstones", "cobbles", "tiles", "marble", "planks", "earth", "rushes", "carpet",
-	"rock", "sand", "broken"]
+	"rock", "sand", "gravel", "broken"]
 const MATERIAL_TONES: Array[String] = ["pale", "dark", "grey", "red", "warm", "green"]
 const MATERIAL_CULTURES: Array[String] = ["dwarven", "numenorean", "elven", "silvan", "mannish", "dunlending", "hobbit",
 	"orcish", "trollish"]
@@ -142,7 +142,7 @@ const MATERIAL_ROOFS: Array[String] = ["timber", "stone"]
 const ENVIRONMENTS: Array[String] = ["interior", "outdoor"]
 const SKY_NAMES: Array[String] = ["open", "roofed", "underground"]
 const ROAD_STYLES: Array[String] = ["trail", "dirt", "gravel", "paved"]
-const STREET_FLOORS: Array[String] = ["earth", "sand", "cobbles", "broken", "paved"]
+const STREET_FLOORS: Array[String] = ["earth", "sand", "gravel", "cobbles", "broken", "paved"]
 const BOUNDARY_SIDES: Array[String] = ["west", "north", "east", "south"]
 const PATH_COURSES: Array[String] = ["straight"]
 const BOUNDARY_KINDS: Array[String] = ["stone", "rock", "hedge", "none"]

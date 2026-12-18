@@ -18,6 +18,7 @@ extends RefCounted
 
 const SHADER: Shader = preload("res://src/runtime/world/shaders/palette.gdshader")
 const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
+const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
 const CANOPY_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_canopy.gdshader")
 const BOTH_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_both.gdshader")
 ## Cut-out cards (a source material with an alpha scissor: the MegaKit's flowering bush, NatureKit "bush_flowering"):
@@ -280,6 +281,9 @@ static func for_room(patch: Dictionary) -> Array:
 ## Its own shader rather than an alpha on this one: a spatial shader that writes ALPHA is
 ## compiled into the transparent pass whether or not anything is actually transparent, and
 ## every wall and tree in the world is drawn with this.
+static func fades(material: ShaderMaterial) -> bool:
+	return material != null and material.shader in [SHADER, ROCK_SHADER]
+
 static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
 	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
 	if _faded.has(key):
@@ -371,3 +375,9 @@ static func both(material: ShaderMaterial) -> ShaderMaterial:
 ## custom data there: DialRanks.palette_drawn()).
 static func is_palette(shader: Shader) -> bool:
 	return shader in [SHADER, FADE_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
+
+static func warm_drawn() -> Array[Dictionary]:
+	var cut := StandardMaterial3D.new()
+	cut.albedo_texture = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
+	cut.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	return [{"material": shade(cut, Color.WHITE), "on": [SHADER.resource_path]}]

@@ -287,6 +287,16 @@ def unsaid_models(layer):
             if names_a_model(line) and who_chose(line) is None]
 
 
+RULE_FIELDS = {"rooms": ("house_in_place",)}
+
+
+def rule_fields(layer):
+    """["rooms KEY FIELD"] of the lines of `layer` holding a field only a rule writes (RULE_FIELDS: a building's in-place flag,
+    tools/house_spaces.py place_in_place())."""
+    return ["%s %s %s" % (section, key, field) for section, fields in RULE_FIELDS.items() for key, line in sorted((layer.get(section) or {}).items())
+            if isinstance(line, dict) for field in fields if field in line]
+
+
 def adds_fields(before, after):
     """Whether `before` holds a dict key that `after` lacks, at any depth."""
     if not isinstance(before, dict):
@@ -424,11 +434,16 @@ def kept_blocks():
 
 def write_layer(layer):
     """As the file is kept: tabs, sections and entries sorted, one field of an entry a line; an entry this tool did
-    not change keeps its text."""
+    not change keeps its text. Refused: a model line with no person's choice (unsaid_models()) and a rule's field (rule_fields()); both go in
+    the house census (tools/house_waves.py write_census(), ADR 0232, ADR 0416)."""
     unsaid = unsaid_models(layer)
-    if unsaid:      # FIX.797 H1: a rule's model goes in the census (tools/house_waves.py write_census()), never here
+    if unsaid:
         raise SystemExit("place_by_hand: refused: these hand lines name a model and not a person's choice (a MAPEDIT or FIX id, the user's "
                          "words, `by`): %s" % ", ".join(unsaid[:10]))
+    ruled = rule_fields(layer)
+    if ruled:
+        raise SystemExit("place_by_hand: refused: these hand lines hold a field only a rule writes (it goes in the house census "
+                         "through tools/house_waves.py write_census()): %s" % ", ".join(ruled[:10]))
     kept = kept_blocks()
     out = ["{"]
     keys = sorted(layer)

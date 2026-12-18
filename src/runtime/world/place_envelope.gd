@@ -998,14 +998,8 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 	dressings[place] = batches
 	var mist: Dictionary = result.get("mist", {})
 	if not (mist.get("points", PackedVector3Array()) as PackedVector3Array).is_empty():
-		var arrays: Array = []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = mist["points"]
-		arrays[Mesh.ARRAY_TEX_UV] = mist["uvs"]
-		arrays[Mesh.ARRAY_COLOR] = mist["colours"]
-		arrays[Mesh.ARRAY_INDEX] = mist["indices"]
 		var mesh := ArrayMesh.new()
-		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		MazeMistScript.sheets(mesh, mist["points"], mist["uvs"], mist["colours"], mist["indices"])
 		var veils := MeshInstance3D.new()
 		veils.name = "Mist"
 		veils.mesh = mesh

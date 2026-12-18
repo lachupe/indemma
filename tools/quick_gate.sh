@@ -267,7 +267,7 @@ if (( ${#named[@]} == 0 )); then
       tests+=(overlay_source_smoke)
     fi
   fi
-  if grep -qE '^(assets/|data/(creature_catalogue|weapons)\.json$|data/props/wall_kits\.json$|data/render/|src/runtime/(bodies|rooms|ground|render|features)/|src/shared/(rooms|map/wall_kits)|tools/warm_kinds)' "$out/changed.txt"; then
+  if grep -qE '^(assets/|data/(creature_catalogue|weapons)\.json$|data/props/wall_kits\.json$|data/render/|src/runtime/(bodies|rooms|ground|render|features|world)/|src/shared/(rooms|map/wall_kits)|tools/warm_kinds)' "$out/changed.txt"; then
     tests+=(warm_kinds_smoke)
   fi
   if grep -qxF data/props/rules.json "$out/changed.txt"; then

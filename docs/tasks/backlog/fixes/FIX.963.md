@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/963-side-variant-rule-1217"
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T16:59:44Z"}
 ---
 
 # FIX.963 — Side meshes draw one model each: a side's variant is chosen by a rule (words, culture, state, hand), not a single list
@@ -56,3 +59,15 @@ Blockers / unverified: needs a coordinator bake for the column
 ## Decision 2026-12-11: the carrier is a variant column in the bake (ADR 0331)
 
 The user, 2026-12-11 (trackc-decide-1211), chose: the bake decides each side piece's variant and writes it as a column of `side_pieces.bin`; the game only draws it; one table of mesh families (not new mesh names per family). Fence is the first family. Next action: implement per the Goal and scope; needs a coordinator package's bake. The design blocker is lifted.
+
+## Handoff 2026-12-17 (stabilize): all three steps on fix/963-side-variant-rule-1217
+
+Updated: 2026-12-17
+Commit: fix/963-side-variant-rule-1217
+Implemented:
+1. One family table, `data/props/side_families.json` (`families`: models, linear, rule, closed; `rules.fence`). The bake (`bake/side_pieces/side_variants.py`), `side_draw.gd` (preload), `tools/variant_census.py`, `tools/side_closers_census.py` and `tools/asset_list.py` read it. Deleted: MODEL_OF, CLOSED_MODEL, LINEAR, variant_from, model_facts in side_draw.gd, and the censuses' own lists. `tests/test_side_families.py` and the facts row's forbid keep them out.
+2. side_pieces.bin schema 2: the record is 22 bytes and the last byte is the variant. `side_frames.encode` writes it from `side_variants.column`; `side_pieces.gd` and `side_pieces_file.py` read it. The game's hash is gone with no fallback; a schema 1 file raises OldSidePieces.
+3. The fence rule in `side_variants.choose`: a hand line's `model` (sides_hand.json) wins, then the worst desolation of the edge's rooms, then the people of either room (place.people), then the course kind (field_fence), else the plain set. crc32 of the edge key picks within the set, so a course draws one model and a rebake draws the same. New facts row `side.variant`.
+Validation: tests.test_side_variants, tests.test_side_families, tests.test_variant_census, tests.test_side_closers_census, tests.test_fact_owners, tests.test_side_pieces. Dry run of the rule over the shipped 708704 pieces (people from the store, desolation from the record, kinds from a preflight plan): fence split_rail 25.6%, post-rail run 26.2%, three-post 16.0%, wattle 15.7%, low braced 8.5%, rail heavy 5.9%, broken 2.1%; rock 32/35/33%. Fence reasons: plain 4708, people 2791, kind 1898, desolation 576.
+Next action: land in a package with a bake (schema 2). Then take pictures of a hobbit farm fence and a ruined orc yard fence, room view and side view.
+Blockers / unverified: the drawn result is unverified until a bake. Five shipped-bin tests (test_side_rows.Shipped, test_side_bare_edges.Ratchet, test_side_small x2, test_open_world_kits.Baked) raise OldSidePieces until then. The thicket draws its closed model on 99% of its pieces; that is the existing rule (2 models, under the 3-candidate line).

@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.rooms import room_floors as RF  # noqa: E402
 
-TABLES = {"FLOOR_KINDS": {"planks": 1, "earth": 2, "rushes": 3, "cobbles": 4, "tiles": 5, "marble": 6, "rock": 7, "sand": 8, "broken": 9}}
+TABLES = {"FLOOR_KINDS": {"planks": 1, "earth": 2, "rushes": 3, "cobbles": 4, "tiles": 5, "marble": 6, "rock": 7, "sand": 8, "broken": 9, "gravel": 10}}
 SHELL = ("natural", "rough", "finished")
 
 
@@ -32,6 +32,30 @@ class Decide(unittest.TestCase):
         self.assertEqual(laid("rock", "INDOORS"), ("rock", "floor"))
         self.assertEqual(laid("earth", "FIELD"), ("", ""))     # the terrain's paint says it already
         self.assertEqual(laid("rock", "FIELD"), ("", ""))
+
+    def test_gravel_is_laid_as_sand_is(self):
+        self.assertEqual(laid("gravel", "CITY"), ("gravel", "floor"))
+        self.assertEqual(laid("gravel", "INDOORS"), ("gravel", "floor"))
+        self.assertEqual(laid("gravel", "UNDERWATER"), ("gravel", "floor"))
+        self.assertEqual(laid("gravel", "FIELD"), ("", ""))
+        self.assertEqual(laid("gravel", "INDOORS", tables={"FLOOR_KINDS": {}}), ("", "no_texture"))
+
+    def test_a_water_room_keeps_a_bed_of_gravel_or_sand_only(self):
+        for terrain in ("WATER", "SHALLOW", "RAPIDS"):
+            self.assertEqual(laid("gravel", terrain), ("gravel", "bed"), terrain)
+            self.assertEqual(laid("sand", terrain), ("sand", "bed"), terrain)
+            for floor in ("cobbles", "planks", "flagstones"):
+                self.assertEqual(laid(floor, terrain), ("", "water"), (floor, terrain))
+            for floor in ("earth", "rock"):
+                self.assertEqual(laid(floor, terrain), ("", ""), (floor, terrain))
+            self.assertEqual(laid("gravel", terrain, tables={"FLOOR_KINDS": {}}), ("", "water"), terrain)
+
+    def test_every_floor_the_words_name_has_a_texture_or_is_carpet(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import readings_materials as rm
+        kinds = RF.game_tables()["FLOOR_KINDS"]
+        missing = [f for f in rm.FLOORS if f != "carpet" and not RF.has_texture(f, {"FLOOR_KINDS": kinds})]
+        self.assertEqual(missing, [])
 
     def test_the_shell_water_and_the_hand_are_left_alone(self):
         self.assertEqual(laid("planks", "CAVERN", "natural"), ("", "shell"))

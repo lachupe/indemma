@@ -32,6 +32,10 @@ Room artwork sits under the minimap. The gear holds the room mode setting.
 
 [ADR 0395](../adr/0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md) ("Lamps first", 2026-12-16): prop kinds with a `spacing`, the street lamps, choose their slot before a room's other loose props, in the window and in the bake's prop plan alike.
 
+## Front stairs at a face
+
+[ADR 0424](../adr/0424-a-front-stair-at-a-face-the-room-s-flat-ground-reaches-its-foot.md) ("Flat runs to stair", the user 2026-12-17, FIX.977): a front stair at a face of the land or a frame front keeps its spot, and its room's flat ground reaches out to the stair plus the footing margin, past the room's block but never onto another room's core. It revises [ADR 0287](../adr/0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) in part.
+
 ## Streaming during play
 
 [ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)
@@ -197,7 +201,8 @@ ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layere
 - Keep the skull marker. Draw falls as pits and other death traps according to their description.
   Omit red plates, city textures and roads in death traps. A room under a bridge
   is below its deck at the river's level. Hobbit-hole architecture belongs to the
-  Shire; outside it use the place's own house type.
+  Shire; outside it use the place's own house type, except a room whose own name says it is a hobbit's home ("hobbit
+  hole", "smial"), which is hobbit-built anywhere (ADR 0422, the user 2026-12-17).
 
 Evidence: [archived geometry and instance choices](../history/todo-before-2026-10-12.md#1-geometry-and-editing-tools),
 Oct 11 direction-first landing (archive: history/changelog-through-2026-10-11.md#2026-10-11--direction-first-the-farm-house-the-fissure-bridge-fornosts-small-houses-the-exit-direction-check-the-stack-proposals-branch-farm-and-directions (git tag docs-archive-2026-10-21)),
@@ -312,6 +317,12 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   settings. Default model texture detail is High.
 - The Minimum preset warms the minimal shader set; only the adapter rule for failing cards and the safe start
   write the warm-up off ([ADR 0410](../adr/0410-the-minimum-preset-warms-the-minimal-shader-set.md)).
+- Every drawn shader kind whose feature is on compiles before the player enters, on every scope and preset;
+  LET ME IN lets the player in early and the rest compile in the background
+  ([ADR 0419](../adr/0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md)).
+- A Graphics row's choice (water, clouds, atmosphere) is a feature: the chosen one compiles at start on every scope,
+  another compiles on Apply while the old look stays shown
+  ([ADR 0420](../adr/0420-a-graphics-row-s-choice-is-a-feature-the-chosen-one-compiles-at-start.md)).
 
 Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-every-item-respects),
 [visual checks](../current/testing-and-tools.md#visual-checks),

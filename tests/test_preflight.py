@@ -160,9 +160,27 @@ class MapBound(unittest.TestCase):
     def problems(self):
         return {rel: text for rel, text in preflight.map_bound(MAP, self.root, self.tier)}
 
-    def test_a_relief_reading_stamped_with_another_map_is_not_named(self):
-        self.edit(preflight.RELIEF, lambda d: d["inputs"]["map"].update(sha1="0" * 40))
+    def test_a_relief_reading_of_a_room_this_map_stands_elsewhere_is_named(self):
+        def move(data):
+            room = data["rooms"][sorted(data["rooms"])[0]]
+            room["at"] = [room["at"][0] + 1, room["at"][1]]
+        self.edit(preflight.RELIEF, move)
+        self.assertIn("where this map has them not", self.problems().get(preflight.RELIEF, ""))
+
+    def test_a_relief_reading_read_where_the_client_stands_a_room_is_checked_on_mmappers_cell(self):
+        first = {}
+
+        def client(shift):
+            def edit(data):
+                room = data["rooms"][sorted(data["rooms"])[0]]
+                first.setdefault("at", list(room["at"]))
+                room["mmapper"] = [first["at"][0] + shift, first["at"][1]]
+                room["at"] = [first["at"][0] + 1, first["at"][1] - 2]
+            return edit
+        self.edit(preflight.RELIEF, client(0))
         self.assertNotIn(preflight.RELIEF, self.problems())
+        self.edit(preflight.RELIEF, client(1))
+        self.assertIn("where this map has them not", self.problems().get(preflight.RELIEF, ""))
 
     def test_a_room_key_of_no_room_is_named(self):
         self.edit("data/door_reads.json", lambda d: d["rooms"].update({"fp:000000000000": {"east": ["door", "", ""]}}))

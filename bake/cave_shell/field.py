@@ -58,31 +58,36 @@ def column_ribs(px, py, size=COLUMN_SIZE):
 
 @dataclass(frozen=True)
 class Finish:
-    wander: float       # share of face_line's wander
-    fine: float         # units of the finer noise
-    corner: float       # share of the half width a corner is rounded by
-    chamber: float      # share of a room's half a chamber's hollow takes
-    passage: float      # the same for a passage
-    jitter: float       # share of the natural offset and size change of a room
-    melt: float         # how far a way flares into a room
-    soft: float         # share of the outline's smoothing it takes
-    rise: float = 1.0   # how much its roof rises away from the walls (mesh.roof_field()): a burrow's hangs nearly flat, sagging between lumps
-    lump: float = 1.0   # how big its roof's lumps are
+    """A form of hollow (FINISHES): `wander` the share of face_line's wander, `fine` units of the finer noise, `corner` the share of the half
+    width a corner is rounded by, `chamber` and `passage` the share of a room's half a chamber's or a passage's hollow takes, `jitter` the
+    share of the natural offset and size change of a room, `melt` how far a way flares into a room, `soft` the share of the outline's
+    smoothing it takes; `rise` how much its roof rises away from the walls and `lump` how big its lumps are (mesh.roof_field()), `column`
+    how deep basalt's columns stand (column_ribs()), `notch` how deep water's lines are cut along its walls (mesh.water_lines()), `slab`
+    how high its broken roof's slabs have fallen out (mesh.roof_field())."""
+    wander: float
+    fine: float
+    corner: float
+    chamber: float
+    passage: float
+    jitter: float
+    melt: float
+    soft: float
+    rise: float = 1.0
+    lump: float = 1.0
     column: float = 0.0
+    notch: float = 0.0
+    slab: float = 0.0
 
 
 FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
             "rough": Finish(0.12, 0.25, 0.30, 0.62, 0.40, 0.25, 0.7, 0.35),
             "finished": Finish(0.03, 0.06, 0.12, 0.70, 0.40, 0.05, 0.3, 0.10),
-            # FEAT.453 B: a burrow dug through earth (the user: "Hewn, dirt earth tunnel etc?"; "different forms of the tunnels"): rounded in plan
-            # (not wholly: a room holding a way up or down fills its cell, and a round one lost a fifth of it, 6858),
-            # lumpy, its roof low-domed and sagging, the earth slumped at its foot.
             "burrow": Finish(0.30, 0.75, 0.55, 0.70, 0.46, 0.60, 1.6, 1.00, rise=0.2, lump=1.7),
-            # FEAT.453 step 7: a tree's hollow, inside a trunk or woven of web among boughs (the user: "they are WOOD TRUNK tunnels"): a round
-            # tube, its plan rounder than a cave's and its wall smooth (grown, not broken), its roof a high round vault, no lumps.
             "tree": Finish(0.35, 0.40, 0.95, 0.66, 0.42, 0.50, 1.8, 1.00, rise=1.6, lump=0.35),
-            "columnar": Finish(0.10, 0.12, 0.25, 0.66, 0.42, 0.30, 1.0, 0.15, rise=1.3, lump=0.3, column=0.7)}
-ROUND_FORMS = ("natural", "burrow", "tree", "columnar")     # forms whose ways are round tubes, not squared (way())
+            "columnar": Finish(0.10, 0.12, 0.25, 0.66, 0.42, 0.30, 1.0, 0.15, rise=1.3, lump=0.3, column=0.7),
+            "water-worn": Finish(0.70, 0.15, 0.95, 0.68, 0.48, 0.70, 2.4, 1.00, rise=0.8, lump=0.2, notch=0.45),
+            "collapsed": Finish(0.60, 1.60, 0.30, 0.70, 0.42, 1.30, 1.4, 1.00, rise=0.9, lump=1.5, slab=0.9)}
+ROUND_FORMS = ("natural", "burrow", "tree", "columnar", "water-worn", "collapsed")
 PLAN_MOST = 0.95                # the most of its cell's half a hollow takes, whatever its folk: a rib stays beside it
 WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers
 WAY_NARROW = 2.6                # radius of any other way

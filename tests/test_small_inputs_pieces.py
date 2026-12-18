@@ -127,17 +127,18 @@ class SmallInputsPieces(unittest.TestCase):
     def test_load_relief_reads_from_store_and_exits_cleanly_without_store(self):
         from unittest import mock
         from bake.land import knowledge
-        doc = {"area": "hills", "with": [], "inputs": {"map": {"file": "m", "sha1": "abc"}},
-               "rooms": {"mume:1": {"height": 5.0}}, "ring": [], "climbs": [], "cues": []}
+        doc = {"area": "hills", "with": [], "inputs": {"map": {"file": "m"}},
+               "rooms": {"mume:1": {"height": 5.0, "at": [1, 2], "name": "a", "terrain": "HILLS"}}, "ring": [], "climbs": [], "cues": []}
+        rooms = {"1": {"x": 1, "y": 2, "name": "a", "terrain": "HILLS"}}
         with self.store.tx() as tx:
             step_pieces.put_sections(tx, step_pieces.RELIEF, {"hills": doc}, "relief")
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
-            got = knowledge.load_relief("hills", "abc", {"mume:1": "1"})
+            got = knowledge.load_relief("hills", {"mume:1": "1"}, rooms)
             self.assertEqual(got["heights"], {"1": 5.0})
             self.assertEqual(got["file"], "store:relief")
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path + ".missing"}):
             with self.assertRaises(SystemExit):
-                knowledge.load_relief("hills", "abc", {"mume:1": "1"})
+                knowledge.load_relief("hills", {"mume:1": "1"}, rooms)
 
     def test_story_cache_base_parts_moves_when_the_settle_input_moves(self):
         import argparse

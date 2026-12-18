@@ -3,17 +3,27 @@ extends RefCounted
 const Avatars = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const ContainerView = preload("res://src/runtime/features/container_view.gd")
 const WeaponProps = preload("res://src/runtime/bodies/weapon_props.gd")
-const FIGURE: String = "figure"
-const CATALOGUE: String = "catalogue"
-const WALK: String = "walk"
+const FIGURE: String = ShaderWarmup.ON_FIGURES
+const CATALOGUE: String = ShaderWarmup.ON_KITS
+const WALK: String = ShaderWarmup.ON_WALKED
 const ORDER: PackedStringArray = [FIGURE, CATALOGUE, WALK]
-const VERSION: int = 2
+const VERSION: int = 3
+const UNSEEN_MOST: int = 3
+const OWNERS_UNDER: String = "res://src"
+const ASK: String = "warm_drawn"
 
 var root: Node
 var warm: ShaderWarmup
 var found: Dictionary[String, Dictionary] = {}
 var dropped: PackedStringArray = []
 var needs_dropped: PackedStringArray = []
+var expired: PackedStringArray = []
+var walks: int = 0
+var owners: PackedStringArray = []
+var _overs: Array[Dictionary] = []
+var _owned_needs: Dictionary = {}
+var _owned: Dictionary = {}
+var unread: PackedStringArray = []
 
 
 static func shipped_of(source: String) -> Array[Dictionary]:
@@ -21,11 +31,34 @@ static func shipped_of(source: String) -> Array[Dictionary]:
 	var parsed: Variant = JsonFile.read(ShaderWarmup.SHIPPED)
 	if not parsed is Dictionary:
 		return kinds
+	var walk: int = int((parsed as Dictionary).get("walks", 0))
 	for entry: Variant in (parsed as Dictionary).get("kinds", []):
 		if entry is Dictionary and str((entry as Dictionary).get("s", WALK)) == source:
 			var kind: Dictionary = entry
 			kinds.append({"m": str(kind["m"]), "f": int(kind.get("f", 0)), "p": int(kind.get("p", Mesh.PRIMITIVE_TRIANGLES)),
-				"i": bool(kind.get("i", false))})
+				"i": bool(kind.get("i", false)), "w": int(kind.get("w", walk))})
+	return kinds
+
+
+static func walks_shipped() -> int:
+	var parsed: Variant = JsonFile.read(ShaderWarmup.SHIPPED)
+	return int((parsed as Dictionary).get("walks", 0)) if parsed is Dictionary else 0
+
+
+static func unseen_too_long(kind: Dictionary, walk: int) -> bool:
+	return walk - int(kind.get("w", walk)) >= UNSEEN_MOST
+
+
+static func walked_again(held: Array[Dictionary], seen: Array[Dictionary], walk: int) -> Array[Dictionary]:
+	var last: Dictionary[String, Dictionary] = {}
+	for kind: Dictionary in held:
+		last[ShaderWarmup.kind_id(kind)] = kind
+	for kind: Dictionary in seen:
+		var again: Dictionary = kind.duplicate()
+		again["w"] = walk
+		last[ShaderWarmup.kind_id(kind)] = again
+	var kinds: Array[Dictionary] = []
+	kinds.assign(last.values())
 	return kinds
 
 
@@ -40,13 +73,19 @@ static func unmakeable(kind: Dictionary) -> String:
 	return ""
 
 
-func held_set(under: Node, walked: Array[Dictionary]) -> String:
+func held_set(under: Node, walked: Array[Dictionary], walk: int) -> String:
 	root = under
+	walks = walk
 	warm = ShaderWarmup.new()
 	figures()
 	catalogues()
+	drawn_by_owners()
 	for kind: Dictionary in walked:
-		take(kind, WALK)
+		if unseen_too_long(kind, walk):
+			expired.append(ShaderWarmup.kind_id(kind))
+		else:
+			take(kind, WALK)
+	put_over()
 	warm.free()
 	return document()
 
@@ -91,6 +130,79 @@ func catalogues() -> void:
 		if file.get_extension() == "fbx":
 			kit_mesh(ContainerView.model_mesh(file.get_basename()))
 	weapons()
+
+
+static func owner_scripts(folder: String) -> Array[Script]:
+	var found: Array[Script] = []
+	for file: String in DirAccess.get_files_at(folder):
+		var name: String = file.trim_suffix(".remap")
+		if name.ends_with(".gd"):
+			var script := load(folder.path_join(name)) as Script
+			if script != null and asks(script):
+				found.append(script)
+	for under: String in DirAccess.get_directories_at(folder):
+		found.append_array(owner_scripts(folder.path_join(under)))
+	return found
+
+
+static func asks(script: Script) -> bool:
+	for method: Dictionary in script.get_script_method_list():
+		if str(method["name"]) == ASK and int(method["flags"]) & METHOD_FLAG_STATIC:
+			return true
+	return false
+
+
+func drawn_by_owners() -> void:
+	for script: Script in owner_scripts(OWNERS_UNDER):
+		owners.append(script.resource_path)
+		for entry: Dictionary in script.call(ASK):
+			var piece: Node = entry.get("piece")
+			if piece != null:
+				root.add_child(piece)
+				var pieces: Array[Node] = piece.find_children("*", "GeometryInstance3D", true, false)
+				if piece is GeometryInstance3D:
+					pieces.append(piece)
+				for shape: Node in pieces:
+					for kind: Dictionary in warm.kinds_of(shape as GeometryInstance3D):
+						take(kind, CATALOGUE)
+						own_need(script, str(kind["m"]), entry)
+				piece.free()
+			elif entry.get("material") is Material and not PackedStringArray(entry.get("on", [])).is_empty():
+				_overs.append(entry)
+				own_need(script, ShaderWarmup.id_of(entry["material"]), entry)
+			else:
+				unread.append("%s: %s" % [script.resource_path, entry])
+
+
+func own_need(script: Script, id: String, entry: Dictionary) -> void:
+	_owned[id] = true
+	if not entry.has("needs"):
+		return
+	if not entry["needs"] is Dictionary:
+		unread.append("%s: needs of %s is not a table" % [script.resource_path, id])
+		return
+	var need: Dictionary = entry["needs"]
+	if _owned_needs.has(id) and _owned_needs[id] != need:
+		unread.append("%s: needs of %s differ from another owner's" % [script.resource_path, id])
+		return
+	_owned_needs[id] = need
+
+
+func put_over() -> void:
+	var formats: Dictionary[String, Dictionary] = {}
+	for entry: Dictionary in _overs:
+		var on := PackedStringArray(entry["on"])
+		var id: String = ShaderWarmup.id_of(entry["material"])
+		var paired: bool = false
+		for kind: Dictionary in found.values():
+			if (on.has(str(kind["s"])) or on.has(str(kind["m"]))) and not str(kind["m"]).begins_with(ShaderWarmup.NODE):
+				var over: Dictionary = {"m": id, "f": kind["f"], "p": kind["p"], "i": kind["i"]}
+				formats[ShaderWarmup.kind_id(over)] = over
+				paired = true
+		if not paired:
+			unread.append("%s on %s: drawn over nothing found" % [id, ", ".join(PackedStringArray(entry["on"]))])
+	for over: Dictionary in formats.values():
+		take(over, CATALOGUE)
 
 
 func sorted(keys: Array) -> PackedStringArray:
@@ -150,11 +262,16 @@ func take(kind: Dictionary, source: String) -> void:
 			dropped.append(line)
 		return
 	found[id] = {"m": str(kind["m"]), "f": int(kind["f"]), "p": int(kind["p"]), "i": bool(kind["i"]), "s": source}
+	if source == WALK:
+		found[id]["w"] = int(kind.get("w", walks))
 
 
 func needs() -> Dictionary:
 	var kept: Dictionary = {}
 	var table: Dictionary = ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)
+	for id: String in _owned:
+		table.erase(id)
+	table.merge(_owned_needs, true)
 	var names: Array = table.keys()
 	names.sort()
 	for path: Variant in names:
@@ -163,6 +280,13 @@ func needs() -> Dictionary:
 		else:
 			needs_dropped.append(str(path))
 	return kept
+
+
+func owned_needs() -> Dictionary:
+	var each: Dictionary = {}
+	for id: String in _owned:
+		each[id] = _owned_needs.get(id)
+	return each
 
 
 func document() -> String:
@@ -179,8 +303,8 @@ func document() -> String:
 		ids.sort()
 		for id: String in ids:
 			lines.append("\t\t" + JSON.stringify(found[id], "", false))
-	return "{\n\t\"version\": %d,\n\t\"needs\": {\n%s\n\t},\n\t\"kinds\": [\n%s\n\t]\n}\n" % [VERSION, ",\n".join(need_lines),
-		",\n".join(lines)]
+	return "{\n\t\"version\": %d,\n\t\"walks\": %d,\n\t\"needs\": {\n%s\n\t},\n\t\"kinds\": [\n%s\n\t]\n}\n" % [VERSION, walks,
+		",\n".join(need_lines), ",\n".join(lines)]
 
 
 func counts() -> String:

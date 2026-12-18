@@ -55,10 +55,44 @@ func begin(groups: PackedStringArray, base: Environment) -> void:
 	add_child(_view)
 	var eye := Camera3D.new()
 	eye.cull_mask = 0
-	eye.environment = FeatureGroups.with_groups(base, groups)
+	eye.environment = environment_of(base, groups)
 	_view.add_child(eye)
 	eye.current = true
+	for kind: Dictionary in ShaderWarmup.kinds_of_features(groups):
+		var piece: MeshInstance3D = piece_of(kind)
+		if piece != null:
+			_view.add_child(piece)
 	set_process(true)
+
+
+static func environment_of(base: Environment, groups: PackedStringArray) -> Environment:
+	var made: Environment = base.duplicate() as Environment if base != null else Environment.new()
+	if FeatureGroups.NORMAL_ROUGHNESS in groups:
+		made.ssao_enabled = true
+	if FeatureGroups.SDFGI in groups:
+		made.sdfgi_enabled = true
+	for clouds: Array in [[FeatureGroups.CLOUDS_FLAT, SkyDome.SHADER], [FeatureGroups.CLOUDS_VOLUMETRIC, SkyDome.VOLUME_SHADER]]:
+		if clouds[0] in groups:
+			made.sky = Sky.new()
+			made.sky.sky_material = MaterialLibrary.shaded(clouds[1])
+			made.background_mode = Environment.BG_SKY
+	for atmosphere: String in [FeatureGroups.ATMOSPHERE_CLASSIC, FeatureGroups.ATMOSPHERE_ENHANCED]:
+		if atmosphere in groups:
+			GraphicsSettings.apply_atmosphere(made, atmosphere == FeatureGroups.ATMOSPHERE_ENHANCED)
+	return made
+
+
+static func piece_of(kind: Dictionary) -> MeshInstance3D:
+	var path: String = str(kind["m"])
+	var shader := load(path) as Shader if path.begins_with("res://") and ResourceLoader.exists(path) else null
+	var mesh: ArrayMesh = ShaderWarmup.make_mesh(int(kind["f"]), int(kind["p"]))
+	if shader == null or shader.get_mode() != Shader.MODE_SPATIAL or mesh == null:
+		return null
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	piece.material_override = MaterialLibrary.shaded(shader)
+	piece.visible = false
+	return piece
 
 
 func _ready() -> void:

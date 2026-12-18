@@ -25,7 +25,7 @@ const ROWS_HEAD: int = 16
 const GROUP_HEAD: int = 8
 const NO_ROOM: int = 0xFFFF
 const NO_ROOM_ID: int = 0xFFFFFFFF
-const MOST_LAYERS: int = 8
+const MOST_LAYERS: int = 12
 const HAS_UV: int = 1
 const HAS_UV2: int = 2
 const TILTED: int = 1
@@ -416,9 +416,8 @@ static func batch_arrays(raw: PackedByteArray, at: int, points: int, count_indic
 	arrays[Mesh.ARRAY_COLOR] = tones(raw, at + points * 8, points)
 	if layer_count > 0:
 		var surfaces: Array[PackedByteArray] = layer_bytes(raw, at + points * 11, points, layer_count)
-		arrays[Mesh.ARRAY_CUSTOM0] = surfaces[0]
-		if layer_count > 4:
-			arrays[Mesh.ARRAY_CUSTOM1] = surfaces[1]
+		for part: int in surfaces.size():
+			arrays[Mesh.ARRAY_CUSTOM0 + part] = surfaces[part]
 	if with_uv:
 		arrays[Mesh.ARRAY_TEX_UV] = uvs(raw, at + points * (11 + layer_count), points, uv_base, UV_STEPS)
 	if with_uv2:
@@ -474,21 +473,19 @@ static func tones(raw: PackedByteArray, at: int, points: int) -> PackedColorArra
 	return out
 
 static func layer_bytes(raw: PackedByteArray, at: int, points: int, count: int) -> Array[PackedByteArray]:
-	var first := PackedByteArray()
-	var second := PackedByteArray()
-	first.resize(points * 4)
-	second.resize(points * 4 if count > 4 else 0)
-	var run := PackedInt32Array()
-	run.resize(MOST_LAYERS)
-	for k: int in range(points):
-		for c: int in range(count):
-			run[c] = (run[c] + raw[at + points * c + k]) & 0xFF
-		for c: int in range(4):
-			first[k * 4 + c] = run[c]
-		if count > 4:
-			for c: int in range(4):
-				second[k * 4 + c] = run[4 + c]
-	return [first, second]
+	var out: Array[PackedByteArray] = []
+	for part: int in range((count + 3) >> 2):
+		var bytes := PackedByteArray()
+		bytes.resize(points * 4)
+		for c: int in range(part * 4, mini(part * 4 + 4, count)):
+			var run: int = 0
+			var from: int = at + points * c
+			var to: int = c & 3
+			for k: int in range(points):
+				run = (run + raw[from + k]) & 0xFF
+				bytes[k * 4 + to] = run
+		out.append(bytes)
+	return out
 
 static func uvs(raw: PackedByteArray, at: int, points: int, base: Vector2i, steps: float) -> PackedVector2Array:
 	var u: PackedInt32Array = planes(raw, at, points, 2)

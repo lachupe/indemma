@@ -1,5 +1,5 @@
 # 0271 — The held set is generated from the game's catalogues; a kind drawn but not held is logged, not recorded
-Status: accepted (items 1 and 2 implemented; item 3 open, PERF.18)
+Status: accepted (items 1, 2 and 3 implemented; item 3 by PERF.126, 2026-12-17)
 Date: 2026-12-06   Decided by: Fable, as lead and decision maker (the user, 2026-12-06: "Let fable be the lead, judge and designer. Use as advisor, reviewer and decision maker."); the user may overrule it
 Tags: start-up, render, perf   Tickets: PERF.18
 Revises: [0243](0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) item 2 (moot: no shader is made in code), and item 1's feed from earlier play once item 3 lands

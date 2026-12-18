@@ -1,0 +1,70 @@
+"""FIX.963 (ADR 0331): one table of side mesh families, data/props/side_families.json, read by the bake (side_variants), the
+game (side_draw.gd) and the censuses; no second list of a mesh's models or of the meshes laid along their yaw.
+
+    python3 -m unittest tests.test_side_families
+"""
+import json
+import os
+import re
+import unittest
+
+from bake.side_pieces import side_fallen
+from bake.side_pieces import side_pieces as sp
+from bake.side_pieces import side_pieces_file
+from bake.side_pieces import side_variants
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OLD_LISTS = re.compile(r"\b(MODEL_OF|CLOSED_MODEL|variant_from|model_facts)\b|^\s*(const\s+)?LINEAR\s*(:[^=]*)?=", re.M)
+READERS = ("src/runtime/world/side_draw.gd", "tools/variant_census.py", "tools/side_closers_census.py", "tools/asset_list.py")
+
+
+def load(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+class OneTable(unittest.TestCase):
+    def test_no_reader_keeps_its_own_list(self):
+        for path in READERS:
+            with open(os.path.join(ROOT, path), encoding="utf-8") as handle:
+                found = [m.group(0).strip() for m in OLD_LISTS.finditer(handle.read())]
+            self.assertEqual(found, [], "%s keeps a list of its own; read data/props/side_families.json" % path)
+
+    def test_every_drawn_mesh_has_a_family(self):
+        families = side_variants.families()
+        self.assertEqual([m for m in sp.MESHES if not m.startswith("kit:") and m not in families], [])
+
+    def test_every_model_is_installed(self):
+        pieces = load("data/props/imported_pieces.json")["pieces"]
+        models = {m for row in side_variants.families().values() for m in row["models"]}
+        self.assertEqual(sorted(m for m in models if m not in pieces), [])
+
+    def test_a_variant_fits_its_byte(self):
+        self.assertIn("variant", side_pieces_file.RECORD.names)
+        self.assertTrue(all(len(row["models"]) <= 256 for row in side_variants.families().values()))
+
+    def test_a_closed_model_is_in_its_family(self):
+        for mesh, row in side_variants.families().items():
+            if "closed" in row:
+                self.assertLess(int(row["closed"]), len(row["models"]), mesh)
+
+
+class FenceRule(unittest.TestCase):
+    def setUp(self):
+        self.rule = side_variants.table()["rules"]["fence"]
+        self.fences = set(side_variants.families()["fence"]["models"])
+
+    def test_every_set_names_fence_models(self):
+        sets = [self.rule["plain"]] + [s for part in ("desolation", "people", "kind") for s in self.rule[part].values()]
+        for chosen in sets:
+            self.assertTrue(chosen and set(chosen) <= self.fences, chosen)
+
+    def test_its_keys_are_known_words(self):
+        from bake.surface import desolation
+        self.assertLessEqual(set(self.rule["desolation"]), set(desolation.STATES))
+        self.assertLessEqual(set(self.rule["people"]), set(load("data/folk_sizes.json")["folks"]))
+        self.assertLessEqual(set(self.rule["kind"]), set(side_fallen.FENCE_KINDS))
+
+
+if __name__ == "__main__":
+    unittest.main()

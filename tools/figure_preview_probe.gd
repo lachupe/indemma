@@ -112,8 +112,8 @@ func run() -> void:
 		say("OUTSIDE %s" % id)
 	if warm.record_all:
 		await settle()
-		warm.save_record()
-		say("RECORD %s kinds %d" % [ProjectSettings.globalize_path(warm.record_path), warm.recorded.size()])
+		warm.save_walk()
+		say("RECORD %s kinds %d" % [ProjectSettings.globalize_path(warm.walk_path), warm.met.size()])
 		warm.queue_free()
 	else:
 		warm.free()

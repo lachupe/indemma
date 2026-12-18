@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 const ADAPTER: String = "AMD Radeon Pro 5300M"
 const ADAPTER_OPENGL: String = "AMD Radeon Pro 5300M OpenGL Engine"
 const OTHER: String = "Some Card Of 2031"
-const WARMS: Array[String] = [StartLadder.WARM_FULL, StartLadder.WARM_HELD_LIGHT, StartLadder.WARM_NONE, StartLadder.WARM_FORCED]
+const WARMS: Array[String] = [StartLadder.WARM_ON, StartLadder.WARM_NONE, StartLadder.WARM_FORCED]
 
 var failed: bool = false
 var path: String = test_path("start-ladder.cfg")
@@ -23,7 +23,6 @@ func run() -> void:
 	check_stage_record()
 	check_killed_at_each_stage()
 	check_clean_start()
-	check_warm_proof()
 	check_land_rule()
 	check_land_record()
 	check_launcher_stage()
@@ -41,7 +40,7 @@ func text() -> String:
 	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
 
 
-func settings(method: String = "forward_plus", minimum: bool = false, warm: String = StartLadder.WARM_FULL,
+func settings(method: String = "forward_plus", minimum: bool = false, warm: String = StartLadder.WARM_ON,
 		land: String = "medium", from: String = "") -> Dictionary:
 	return {"method": method, "minimum": minimum, "warm": warm, "land": land, "from": from}
 
@@ -116,13 +115,11 @@ func check_never_twice_the_same() -> void:
 
 func check_stage_rules() -> void:
 	var rows: Array = [
-		[StartLadder.RENDERER, settings("mobile", false, StartLadder.WARM_FULL, "medium", "forward_plus"), StartLadder.BACK,
+		[StartLadder.RENDERER, settings("mobile", false, StartLadder.WARM_ON, "medium", "forward_plus"), StartLadder.BACK,
 			"the renderer a restart came from, where the one it went to died coming up"],
 		[StartLadder.RENDERER, settings("forward_plus"), StartLadder.MOBILE, "Forward+ died coming up: Mobile"],
 		[StartLadder.RENDERER, settings("mobile"), StartLadder.COMPATIBILITY, "Mobile died coming up: Compatibility"],
-		[StartLadder.WARM_PASS, settings(), StartLadder.WARM_LIGHT, "the pass died with its heavy kinds: without them"],
-		[StartLadder.WARM_PASS, settings("forward_plus", false, StartLadder.WARM_HELD_LIGHT), StartLadder.WARM_OFF,
-			"the pass died without its heavy kinds: no warm-up"],
+		[StartLadder.WARM_PASS, settings(), StartLadder.WARM_OFF, "the pass died: no warm-up"],
 		[StartLadder.WARM_PASS, settings("forward_plus", false, StartLadder.WARM_FORCED), StartLadder.MINIMUM,
 			"a pass forced on the command line is not the setting's to switch off: Minimum"],
 		[StartLadder.WARM_PASS, settings("forward_plus", true, StartLadder.WARM_FORCED, "off"), StartLadder.MOBILE,
@@ -210,10 +207,10 @@ func check_rows_written() -> void:
 	var last: Dictionary = StartLadder.settle("auto", seen(ADAPTER, "gl_compatibility"), path, record)
 	check(text() == at_bottom and str(last["note"]).contains("safest"), "a death on Compatibility changes nothing: %s" % last["note"])
 	fresh()
-	leave_death(StartLadder.WARM_PASS, settings("forward_plus", false, StartLadder.WARM_HELD_LIGHT))
+	leave_death(StartLadder.WARM_PASS, settings())
 	StartLadder.settle("auto", seen(), path, record)
 	check(GraphicsSettings.warm_up_in(path) == "off" and GraphicsSettings.land_detail_in(path) == GraphicsSettings.LAND_DETAIL_DEFAULT,
-		"a death in the warm-up without its heavy kinds writes the warm-up off and nothing else")
+		"a death in the warm-up writes the warm-up off and nothing else")
 	fresh()
 	GraphicsSettings.store(StartLadder.KEY, StartLadder.OFF, path)
 	var before: String = text()
@@ -251,8 +248,8 @@ func check_players_choice_kept() -> void:
 func check_stage_record() -> void:
 	var open: Dictionary = StartLadder.entry(StartLadder.WORLD_FRAME, StartLadder.BY_GAME, seen(), settings())
 	check(StartLadder.stage_stopped(open) == StartLadder.WORLD_FRAME, "a start is heading for its first world frame")
-	open = StartLadder.entered(open, StartLadder.WARM_PASS, {"warm": StartLadder.WARM_HELD_LIGHT, "device": "d", "flags": "f"})
-	check(StartLadder.stage_stopped(open) == StartLadder.WARM_PASS and open["settings"]["warm"] == StartLadder.WARM_HELD_LIGHT
+	open = StartLadder.entered(open, StartLadder.WARM_PASS, {"warm": StartLadder.WARM_FORCED, "device": "d", "flags": "f"})
+	check(StartLadder.stage_stopped(open) == StartLadder.WARM_PASS and open["settings"]["warm"] == StartLadder.WARM_FORCED
 		and open["device"] == "d", "a stage entered is the one that stops, with what its owner says of the settings")
 	open = StartLadder.moved_on(open, StartLadder.WORLD_FRAME, StartLadder.FIRST_MINUTE)
 	open = StartLadder.entered(open, StartLadder.LAND_VARIANTS, {"land": "high"})
@@ -283,7 +280,6 @@ func start(method: String = "forward_plus") -> void:
 func warmed(device: String) -> ShaderWarmup:
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = ""
-	warmup.record_path = ""
 	warmup.ladder_path = record
 	warmup.sentinel_key = device
 	warmup.device_facts = {"method": "forward_plus", "vendor": "AMD", "adapter": ADAPTER, "driver": "1.2 abc"}
@@ -301,7 +297,7 @@ func check_killed_at_each_stage() -> void:
 			StartLadder.RENDERER:
 				StartLadder.begin(StartLadder.RENDERER, StartLadder.BY_RESTART, seen(), path, record, "mobile")
 			StartLadder.WARM_PASS:
-				StartLadder.enter(stage, {"warm": StartLadder.WARM_FULL, "device": "forward_plus|AMD|%s|1.2 abc" % ADAPTER, "flags": "f"},
+				StartLadder.enter(stage, {"warm": StartLadder.WARM_ON, "device": "forward_plus|AMD|%s|1.2 abc" % ADAPTER, "flags": "f"},
 					record)
 			StartLadder.LAND_VARIANTS, StartLadder.LAND_DRAW:
 				StartLadder.move(StartLadder.WORLD_FRAME, StartLadder.FIRST_MINUTE, record)
@@ -314,12 +310,9 @@ func check_killed_at_each_stage() -> void:
 		var next: Dictionary = StartLadder.settle("auto", seen(), path, record)
 		check(next["died"] and next["stage"] == stage and str(next["note"]).contains(StartLadder.STAGE_WORDS[stage]),
 			"the start after it names the stage: %s" % next["note"])
-		check(text() != before or next["rung"] == StartLadder.WARM_LIGHT, "and comes up on other settings (%s)" % next["rung"])
+		check(text() != before, "and comes up on other settings (%s)" % next["rung"])
 		check(not StartLadder.unfinished(record) and StartLadder.read(record)["last"]["stage"] == stage,
 			"the record is closed and keeps what it found")
-		if stage == StartLadder.WARM_PASS:
-			check(not StartLadder.proven("forward_plus|AMD|%s|1.2 abc" % ADAPTER, record),
-				"a death in the pass leaves the device not proven: its heavy kinds stay out of the hold")
 		if stage == StartLadder.RENDERER:
 			check(next["choice"] == "forward_plus", "a restart's renderer that died coming up: back on the one that worked")
 
@@ -336,7 +329,7 @@ func check_clean_start() -> void:
 		"the load's beginning opens the row: heading for the first world frame, in the warm-up's pass")
 	check(StartLadder.stage_stopped(StartLadder.read(record)["open"]) == StartLadder.WARM_PASS
 		and StartLadder.read(record)["open"]["device"] == device, "the warm-up's pass is a stage of the start's record")
-	StartLadder.warm_through(device, true, record)
+	StartLadder.leave(StartLadder.WARM_PASS, record)
 	warmup.start_settled(true, 1000)
 	check(StartLadder.stage_stopped(StartLadder.read(record)["open"]) == StartLadder.FIRST_MINUTE, "loaded: the first minute begins")
 	warmup.start_settled(true, 1000 + StartLadder.STABLE_MS - 1)
@@ -372,25 +365,6 @@ func check_clean_start() -> void:
 	root.remove_child(warmup)
 	warmup.free()
 	check(not FileAccess.file_exists(record) and StartLadder.land_allowed("high", record), "a run that never began a record writes none")
-
-
-func check_warm_proof() -> void:
-	var warm: Dictionary = StartLadder.warm_after({}, "a", false)
-	check(warm == {"a": StartLadder.WARM_THROUGH}, "a pass gone through proves its device")
-	warm = StartLadder.marked(warm, "a", StartLadder.WARM_DIED)
-	check(StartLadder.warm_after(warm, "a", false)["a"] == StartLadder.WARM_DIED, "after a death a pass from the caches proves nothing")
-	check(StartLadder.warm_after(warm, "a", true)["a"] == StartLadder.WARM_THROUGH, "a cold pass gone through proves it again")
-	for index: int in range(StartLadder.KEPT_MOST + 3):
-		warm = StartLadder.warm_after(warm, "device %d" % index, true)
-	check(warm.size() == StartLadder.KEPT_MOST and not warm.has("a"), "the newest devices are kept")
-	fresh()
-	start()
-	StartLadder.enter(StartLadder.WARM_PASS, {"warm": StartLadder.WARM_HELD_LIGHT, "device": "d", "flags": "f"}, record)
-	check(not StartLadder.proven("d", record), "not proven while the pass runs")
-	StartLadder.warm_through("d", true, record)
-	check(StartLadder.proven("d", record)
-		and StartLadder.stage_stopped(StartLadder.read(record)["open"]) == StartLadder.WORLD_FRAME,
-		"the pass gone through leaves its stage and proves the device, on the disk")
 
 
 func check_land_rule() -> void:

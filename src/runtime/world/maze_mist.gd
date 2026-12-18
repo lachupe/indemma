@@ -122,6 +122,16 @@ var _mist: Dictionary[String, Dictionary] = {}
 
 const SHADER: Shader = preload("res://src/runtime/world/shaders/maze_mist.gdshader")
 const EDGE_THIN_SHADER: Shader = preload("res://src/runtime/world/shaders/mist_edge_thin.gdshader")
+const Drawn = preload("res://src/runtime/world/maze_mist.gd")
+
+static func warm_drawn() -> Array[Dictionary]:
+	var piece: Drawn = Drawn.new()
+	piece.lay_warm_sheets()
+	return [{"piece": piece}]
+
+func lay_warm_sheets() -> void:
+	one_sheet(_mesh)
+	one_sheet(_place_mesh)
 
 func _init() -> void:
 	name = "MazeMist"
@@ -418,6 +428,10 @@ func draw_sides(window: MapWindow, entries: Array[Dictionary], mesh: ArrayMesh) 
 			var b: int = a + 3
 			# The outer sheet (feet outside to crest) and the inner one (crest to feet inside).
 			indices.append_array([a, b, a + 1, a + 1, b, b + 1, a + 1, b + 1, a + 2, a + 2, b + 1, b + 2])
+	sheets(mesh, points, uvs, colours, indices)
+
+static func sheets(mesh: ArrayMesh, points: PackedVector3Array, uvs: PackedVector2Array, colours: PackedColorArray,
+		indices: PackedInt32Array) -> void:
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
@@ -425,6 +439,10 @@ func draw_sides(window: MapWindow, entries: Array[Dictionary], mesh: ArrayMesh) 
 	arrays[Mesh.ARRAY_COLOR] = colours
 	arrays[Mesh.ARRAY_INDEX] = indices
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+
+static func one_sheet(mesh: ArrayMesh) -> void:
+	sheets(mesh, PackedVector3Array([Vector3.ZERO, Vector3.UP, Vector3.RIGHT]), PackedVector2Array([Vector2.ZERO, Vector2.UP, Vector2.RIGHT]),
+		PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE]), PackedInt32Array([0, 1, 2]))
 
 ## Three smooth values in -1..1 for a point on the ground, the same wherever it is asked from.
 static func wobble_at(point: Vector3) -> Vector3:

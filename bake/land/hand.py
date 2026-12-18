@@ -18,14 +18,14 @@ from bake.land.land_blend import wander
 from bake.land.sea_rules import sea_shore_floors
 from bake.land.water_falls import fall_pairs
 from bake.land.water_levels import water_levels
+from bake.land.water_rules import water_room
 from bake.inputs import hand_layers
 from bake.inputs.hand_readers import read_hand_summits
 from bake.shared.world_io import read_coarse
-from bake.shared.common import WATER_TERRAINS, f16_at_least, f16_at_most, flow_order
-from bake.shared.surface_recipe import MARSH_WORDS
+from bake.shared.common import f16_at_least, f16_at_most, flow_order
 from bake.land.fine import natural_places, water_of_the_land
 from bake.shared.grid import east_cells, north_cells, rects_touch
-from bake.land.room_heights import RIVER_TOLERANCE
+from bake.land.room_heights import rising_flows
 from bake.inputs.rect_points import rect_of
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_TOLERANCE
 
@@ -171,7 +171,7 @@ def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, 
         room = rooms.get(i)
         if room is None or i in on_storey0 or i in deathtraps:
             continue
-        if natural.get(i, room["terrain"]) not in WATER_TERRAINS or MARSH_WORDS.search(room.get("name", "")):
+        if not water_room(room):
             continue
         w, s_, ww, hh = spec["rect"]
         water[i] = {"rect": tuple(spec["rect"]), "cx": w + ww / 2.0, "cy": s_ + hh / 2.0, "name": room.get("name", ""), "terrain": room["terrain"],
@@ -484,8 +484,8 @@ def carve_rivers(surface, width, rows, water, below, deepest=6.0):
     return result, changed
 
 
-def rivers_rising(folder, flagged, rooms):
-    """The FLOW exits (`flagged`: (up, down)) that still rise by more than RIVER_TOLERANCE on the world written in `folder`, read as the
+def rivers_rising(folder, flows, rooms):
+    """The channel's pairs (`flows`: solve["flows"], (up, down)) that still rise by more than RIVER_TOLERANCE on the world written in `folder`, read as the
     client reads them (the retired world_surface_smoke's river_level()): a room's heights.json floor, else the mean of its cell in height.bin.
     Run on the world as shipped, after every pass that changes the floors (the planes-and-faces stage), so that the list world.json
     gives (heights.rivers.on_the_land.rising) is what the client sees, not what the land was before the stage."""
@@ -501,26 +501,20 @@ def rivers_rising(folder, flagged, rooms):
             return floors[i]
         i0, j0 = (rooms[i]["x"] - box["west"]) * texels, (box["north"] - rooms[i]["y"]) * texels
         return float(coarse[j0:j0 + texels, i0:i0 + texels].astype(np.float64).mean())
-    out = []
-    for up, down in flagged:
-        rise = level(down) - level(up)
-        if rise > RIVER_TOLERANCE:
-            out.append({"from": up, "to": down, "names": [rooms[up]["name"], rooms[down]["name"]], "by": round(rise, 3),
-                        "cells": [[rooms[up]["x"], rooms[up]["y"]], [rooms[down]["x"], rooms[down]["y"]]]})
-    return sorted(out, key=lambda row: -row["by"])
+    return rising_flows(flows, rooms, level)
 
 
-def relist_rising(folder, flagged, rooms):
+def relist_rising(folder, flows, rooms):
     """world.json's heights.rivers.on_the_land.rising made again from the world as shipped (rivers_rising()); the list before is kept
     beside it as `rising_before_the_stage`. Returns the new list."""
     path = os.path.join(folder, "world.json")
     meta = json.load(open(path))
     land = meta["heights"]["rivers"]["on_the_land"]
-    rising = rivers_rising(folder, flagged, rooms)
+    rising = rivers_rising(folder, flows, rooms)
     if "rising_before_the_stage" not in land:
         land["rising_before_the_stage"] = land.get("rising", [])
     land["rising"] = rising
-    land["what"] = ("MMapper's FLOW exits read on the land as shipped, as the client reads them (a room's heights.json floor, else the mean of "
+    land["what"] = ("The river's channel (FLOW exits water to water) read on the land as shipped, as the client reads them (a room's heights.json floor, else the mean of "
                     "its cell in height.bin), after every pass that changes the floors: how many exits still lead to a room standing higher "
                     "by more than the tolerance, each listed")
     with open(path, "w") as handle:

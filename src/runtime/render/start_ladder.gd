@@ -24,34 +24,30 @@ const STAGE_WORDS: Dictionary[String, String] = {RENDERER: "while the renderer c
 	FIRST_MINUTE: "in its first minute"}
 
 const BACK: String = "back"
-const WARM_LIGHT: String = "warm_light"
 const WARM_OFF: String = "warm_off"
 const LAND_OFF: String = "land_off"
 const MINIMUM: String = "minimum"
 const MOBILE: String = "mobile"
 const COMPATIBILITY: String = "compatibility"
-const RUNGS: Array[String] = [BACK, WARM_LIGHT, WARM_OFF, LAND_OFF, MINIMUM, MOBILE, COMPATIBILITY]
-const RUNG_WORDS: Dictionary[String, String] = {BACK: "the renderer that worked before", WARM_LIGHT: "the shader warm-up without its heavy shaders",
+const RUNGS: Array[String] = [BACK, WARM_OFF, LAND_OFF, MINIMUM, MOBILE, COMPATIBILITY]
+const RUNG_WORDS: Dictionary[String, String] = {BACK: "the renderer that worked before",
 	WARM_OFF: "no shader warm-up", LAND_OFF: "Land detail off", MINIMUM: "the Minimum graphics preset",
 	MOBILE: "the Mobile renderer", COMPATIBILITY: "the Compatibility renderer"}
 const RUNG_METHODS: Dictionary[String, String] = {MOBILE: "mobile", COMPATIBILITY: "gl_compatibility"}
 const FALLBACK: Array[String] = [MINIMUM, MOBILE, COMPATIBILITY]
 const LADDERS: Dictionary[String, Array] = {
 	RENDERER: [BACK, MOBILE, COMPATIBILITY],
-	WARM_PASS: [WARM_LIGHT, WARM_OFF, MINIMUM, MOBILE, COMPATIBILITY],
+	WARM_PASS: [WARM_OFF, MINIMUM, MOBILE, COMPATIBILITY],
 	LAND_VARIANTS: [LAND_OFF, MINIMUM, MOBILE, COMPATIBILITY],
 	LAND_DRAW: [LAND_OFF, MINIMUM, MOBILE, COMPATIBILITY],
 	WORLD_FRAME: FALLBACK,
 	FIRST_MINUTE: FALLBACK,
 }
 
-const WARM_FULL: String = "full"
-const WARM_HELD_LIGHT: String = "light"
+const WARM_ON: String = "on"
 const WARM_NONE: String = "off"
 const WARM_FORCED: String = "forced"
-const WARM_WORDS: Array[String] = [WARM_FULL, WARM_HELD_LIGHT, WARM_NONE, WARM_FORCED]
-const WARM_THROUGH: String = "through"
-const WARM_DIED: String = "died"
+const WARM_WORDS: Array[String] = [WARM_ON, WARM_NONE, WARM_FORCED]
 const KEPT_MOST: int = 8
 const STABLE_MS: int = 30000
 const STABLE_MOST_MS: int = 180000
@@ -90,10 +86,10 @@ static func same_adapter(first: String, second: String) -> bool:
 
 
 static func normal(parsed: Variant) -> Dictionary:
-	var found: Dictionary = {"version": VERSION, "watch": {}, "open": {}, "last": {}, "warm": {}, "clean": [], "land": {}}
+	var found: Dictionary = {"version": VERSION, "watch": {}, "open": {}, "last": {}, "clean": [], "land": {}}
 	if not parsed is Dictionary:
 		return found
-	for key: String in ["watch", "open", "last", "warm", "land"]:
+	for key: String in ["watch", "open", "last", "land"]:
 		if (parsed as Dictionary).get(key) is Dictionary:
 			found[key] = ((parsed as Dictionary)[key] as Dictionary).duplicate(true)
 	if (parsed as Dictionary).get("clean") is Array:
@@ -120,22 +116,20 @@ static func stage_stopped(open: Dictionary) -> String:
 
 static func settings_of(given: Variant) -> Dictionary:
 	var from: Dictionary = given if given is Dictionary else {}
-	var warm: String = str(from.get("warm", WARM_HELD_LIGHT))
+	var warm: String = str(from.get("warm", WARM_ON))
 	var method: String = str(from.get("method", ""))
 	var came_from: String = str(from.get("from", ""))
 	return {"method": method if method in RendererChoice.METHODS else "forward_plus",
 		"from": came_from if came_from in RendererChoice.METHODS else "", "minimum": bool(from.get("minimum", false)),
-		"warm": warm if warm in WARM_WORDS else WARM_HELD_LIGHT, "land": str(from.get("land", GraphicsSettings.LAND_DETAIL_DEFAULT))}
+		"warm": warm if warm in WARM_WORDS else WARM_ON, "land": str(from.get("land", GraphicsSettings.LAND_DETAIL_DEFAULT))}
 
 
 static func moves(rung: String, settings: Dictionary) -> bool:
 	match rung:
 		BACK:
 			return not str(settings["from"]).is_empty() and settings["from"] != settings["method"]
-		WARM_LIGHT:
-			return settings["warm"] == WARM_FULL
 		WARM_OFF:
-			return settings["warm"] in [WARM_FULL, WARM_HELD_LIGHT]
+			return settings["warm"] == WARM_ON
 		LAND_OFF:
 			return settings["land"] != "off"
 		MINIMUM:
@@ -153,8 +147,6 @@ static func after(rung: String, settings: Dictionary) -> Dictionary:
 		BACK:
 			out["method"] = settings["from"]
 			out["from"] = ""
-		WARM_LIGHT:
-			out["warm"] = WARM_HELD_LIGHT
 		WARM_OFF:
 			out["warm"] = WARM_NONE
 		LAND_OFF:
@@ -196,9 +188,6 @@ static func decide(record: Dictionary, seen: Dictionary, mode: String) -> Dictio
 	var settings: Dictionary = settings_of(open.get("settings"))
 	var next: Dictionary = record.duplicate(true)
 	next["open"] = {}
-	var device: String = str(open.get("device", ""))
-	if stage == WARM_PASS and not device.is_empty():
-		next["warm"] = kept(marked(next.get("warm", {}), device, WARM_DIED))
 	found["record"] = next
 	found["died"] = true
 	found["stage"] = stage
@@ -233,30 +222,6 @@ static func decide(record: Dictionary, seen: Dictionary, mode: String) -> Dictio
 	found["sentence"] = "Indemma: the last start stopped %s, so this one uses %s; Game > Graphics can change it back." % [
 		STAGE_WORDS[stage], RUNG_WORDS[rung]]
 	return found
-
-
-static func marked(warm: Variant, device: String, word: String) -> Dictionary:
-	var out: Dictionary = (warm as Dictionary).duplicate() if warm is Dictionary else {}
-	out.erase(device)
-	out[device] = word
-	return out
-
-
-static func kept(warm: Dictionary) -> Dictionary:
-	var out: Dictionary = {}
-	var keys: Array = warm.keys()
-	for key: Variant in keys.slice(maxi(0, keys.size() - KEPT_MOST)):
-		out[key] = warm[key]
-	return out
-
-
-static func warm_after(warm: Variant, device: String, cold: bool) -> Dictionary:
-	var out: Dictionary = (warm as Dictionary).duplicate() if warm is Dictionary else {}
-	if device.is_empty() or (str(out.get(device, "")) == WARM_DIED and not cold):
-		return out
-	if str(out.get(device, "")) == WARM_THROUGH:
-		return out
-	return kept(marked(out, device, WARM_THROUGH))
 
 
 static func cleaned(clean: Variant, adapter: String) -> Array:
@@ -361,17 +326,13 @@ static func clean_on(adapter_name: String, path: String = RECORD) -> bool:
 	return false
 
 
-static func proven(device: String, path: String = RECORD) -> bool:
-	return not device.is_empty() and str((read(path)["warm"] as Dictionary).get(device, "")) == WARM_THROUGH
-
-
 static func unfinished(path: String = RECORD) -> bool:
 	return not (read(path)["open"] as Dictionary).is_empty()
 
 
 static func settings_in(cfg: String, method: String) -> Dictionary:
 	return settings_of({"method": method, "minimum": GraphicsSettings.preset_of(GraphicsSettings.preset_rows(cfg)) == PRESET,
-		"warm": WARM_NONE if GraphicsSettings.warm_up_in(cfg) == "off" else WARM_HELD_LIGHT,
+		"warm": WARM_NONE if GraphicsSettings.warm_up_in(cfg) == "off" else WARM_ON,
 		"land": GraphicsSettings.land_detail_in(cfg)})
 
 
@@ -477,15 +438,6 @@ static func leave(stage: String, path: String = RECORD) -> void:
 	if not watched(record) or not stage in stages_of(record["open"]):
 		return
 	record["open"] = left(record["open"], stage)
-	write(path, record)
-
-
-static func warm_through(device: String, cold: bool, path: String = RECORD) -> void:
-	var record: Dictionary = read(path)
-	if not watched(record):
-		return
-	record["warm"] = warm_after(record["warm"], device, cold)
-	record["open"] = left(record["open"], WARM_PASS)
 	write(path, record)
 
 
