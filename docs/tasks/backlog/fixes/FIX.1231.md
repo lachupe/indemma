@@ -33,12 +33,15 @@ A runtime rule test over the wall-art places: no repeated texture along one run,
 ## Decisions and evidence
 
 - 2026-12-17: filed by the house kit session from the code reading above.
+- 2026-12-18 review HOLD (F1-F4, F6). The game now applies the lab's bay rule (`tools/house_lab/murals.py` `lay`): `PropWallArt.choose_art()` hangs each bay the picture of best fit, then the least used, never one held within `neighbour_reach` (the plan distance between bays), and leaves a bay plain when no free picture is at least `least_picture` both ways; bays are ordered centre first (the bay facing the entrance, else the middle one). A picture the words name hangs once a wall; the other bays of that wall stay plain. A reading with no picture draws from its look through `PropLooks.facet_appearance()` (one path, the area facets apply): the look's `any` fillers, or its `piece` once a wall, as the lab's `picture_set`. 37874 keeps its pilasters (an empty picture draws nothing). The culture `any` lists in rules.json hold only the rooms file's fillers; tharbad and evil have no fillers yet, so they keep their piece.
+- 13353: the old check (one mural over 12 m wide) held only for the tiled picture; with one 1:1 picture a wall it cannot hold. murals_smoke now asserts the mural fills its wall's whole floor-to-ceiling band at its own shape. The coordinator's call whether that stands.
+- Follow-ups, not in this ticket: a frame for the game's panels; split-floor bays across terraces (lab I10); fillers for the tharbad and evil sets.
 
 ## Handoff / resume
 
-Updated: 2026-12-17
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: wait for FEAT.633 slice 15's mural rule, then apply it here.
-Blockers / unverified: the slice's rule.
+Updated: 2026-12-18
+Branch: feat/lab-mural-pictures-1217
+Implemented: as in the decisions above; `murals_smoke` runs every room of `data/props/murals.json` on the map and asserts no picture twice within reach, nothing over a way or window, the aspect kept and nothing under `least_picture`, on walls and on rock (448 rooms, 499 wall pictures, 117 on rock, 22 items plain); pure `choose_art` cases; the lab's mixed-shapes test asserts it checked something.
+Validation: murals_smoke (2794 checks), props_smoke (69119), house_lab_town_smoke (1069), tests/test_lab_town.py (155); quick_gate on the branch.
+Next action: re-review; push the store pack `murals` before landing (assets/murals is untracked).
+Blockers / unverified: no in-game capture; F5 (small art size) to judge in pictures.
