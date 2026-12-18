@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused GDScript examine window smoke test"
 deep_check: "quick_gate.sh + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 1 parallel stabilization batch (2026-12-19)"
+stage: "gate"
+branch: "fix/1264-examine-windows-1219@a4463354da6236dcd034a5c0ec289becc7e284ae"
+stage_note: "quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-18T23:45:41Z"}
 ---
 
 # FIX.1264 — Clicking a mob opens two examine windows and big window distorts right-side text vertically
