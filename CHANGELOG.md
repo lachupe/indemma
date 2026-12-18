@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-18 — Test probes stop at once, naming the broken file, when the game's scripts do not compile.
+
 ## 2026-12-18 — At start-up a tooltip no longer names things in the scene hidden behind the start screen.
 
 ## 2026-12-18 — Sounds, zone music and guide pictures load during Loading instead of on first use.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — Graphics groups lighting and shadows, explains their costs and lets you switch contact shadows and surface reflections independently.
 
 ## 2026-12-15 — Ticket review rejects stale captures and changed requirements, tracks rework authors and respects wide retake requests.
-
-## 2026-12-15 — Spell effects leave notifications clear and the normal mix returns immediately on disconnect.
