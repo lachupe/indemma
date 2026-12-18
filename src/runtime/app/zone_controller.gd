@@ -38,6 +38,7 @@ var _task: int = -1
 var _pending: ZoneMap = null
 var _pending_key: String = ""
 var _pending_revision: int = 0
+var _rows: Rows = null
 ## How far the tip stands from the pointer.
 const TIP_OFFSET := Vector2(14.0, 18.0)
 
@@ -65,35 +66,62 @@ static func map_key(catalogue: MapCatalogue) -> String:
 	return "%d|%d|%d|%s|%d" % [catalogue.get_instance_id(), catalogue.layout.get_instance_id(), catalogue.layout.version,
 		policy.enabled, policy.configured_at if policy.enabled else 0]
 
-## The rooms of `ids` as ZoneMap.add() takes them: their rectangles and their Zones' numbers, a room not discovered
-## left out (number 0) in Discovery mode.
-static func rows(catalogue: MapCatalogue, ids: PackedStringArray, zones: ZoneBook) -> Array:
-	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+class Rows extends RefCounted:
+	var catalogue: MapCatalogue
+	var layout: MapLayout
+	var version: int = -1
+	var ids := PackedStringArray()
 	var rects := PackedVector2Array()
 	var numbers := PackedByteArray()
-	rects.resize(ids.size() * 2)
-	numbers.resize(ids.size())
+	var row_of: Dictionary[String, int] = {}
+
+	func fits(on: MapCatalogue) -> bool:
+		return on != null and is_same(catalogue, on) and is_same(layout, on.layout) and on.layout != null and version == on.layout.version
+
+static func lay(catalogue: MapCatalogue, ids: PackedStringArray, zones: ZoneBook) -> Rows:
+	var made := Rows.new()
+	made.catalogue = catalogue
+	made.layout = catalogue.layout
+	made.version = catalogue.layout.version
+	made.ids = ids
+	made.rects.resize(ids.size() * 2)
+	made.numbers.resize(ids.size())
 	for row: int in range(ids.size()):
 		var id: String = ids[row]
-		if policy.enabled and not policy.visited.has(id):
-			continue
+		made.row_of[id] = row
 		var rect: Rect2 = catalogue.layout.rect_of(id)
-		rects[row * 2] = rect.position
-		rects[row * 2 + 1] = rect.size
-		numbers[row] = zones.number_of(ZoneBook.key_of(catalogue.field(id, "area", "")))
-	return [rects, numbers]
+		made.rects[row * 2] = rect.position
+		made.rects[row * 2 + 1] = rect.size
+		made.numbers[row] = zones.number_of(ZoneBook.key_of(catalogue.field(id, "area", "")))
+	return made
 
-## Works a whole map out from rows, on whatever thread calls it.
-static func build(box: Rect2i, laid: Array) -> ZoneMap:
+static func world_rooms(catalogue: MapCatalogue) -> PackedStringArray:
+	var levels: Dictionary[int, PackedStringArray] = MapHorizon.level_rooms_of(catalogue)
+	var none := PackedStringArray()
+	return levels[0] if levels.has(0) else none
+
+static func laid(rows: Rows, visited: Dictionary[String, bool], discovery_on: bool) -> Array:
+	if not discovery_on:
+		return [rows.rects, rows.numbers]
+	var numbers := PackedByteArray()
+	numbers.resize(rows.ids.size())
+	for row: int in range(rows.ids.size()):
+		if visited.has(rows.ids[row]):
+			numbers[row] = rows.numbers[row]
+	return [rows.rects, numbers]
+
+static func build(box: Rect2i, laid_rows: Array) -> ZoneMap:
 	var made := ZoneMap.new(box.position.x, box.position.y, box.size.x, box.size.y)
-	var laid_rects: PackedVector2Array = laid[0]
-	var laid_numbers: PackedByteArray = laid[1]
+	var laid_rects: PackedVector2Array = laid_rows[0]
+	var laid_numbers: PackedByteArray = laid_rows[1]
 	made.add(laid_rects, laid_numbers)
 	return made
 
-## Keeps the map up with the map, its layout, the mode and the rooms discovered (each frame the tint shows): a whole map
-## asked of a worker where it is for something else, the discoveries since added here, a map from the worker taken up.
-func keep_map(catalogue: MapCatalogue, rooms: PackedStringArray, surface: WorldSurfaceScript) -> void:
+func prepare(catalogue: MapCatalogue, rows: Rows, surface: WorldSurfaceScript) -> void:
+	_rows = rows
+	keep_map(catalogue, surface)
+
+func keep_map(catalogue: MapCatalogue, surface: WorldSurfaceScript) -> void:
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
@@ -105,17 +133,21 @@ func keep_map(catalogue: MapCatalogue, rooms: PackedStringArray, surface: WorldS
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if key == _built_key and map != null:
 		if policy.enabled and policy.map_revision > _built_revision:
-			add_discovered(catalogue, rooms, policy.changes_since(_built_revision))
+			add_discovered(policy.changes_since(_built_revision))
 			_built_revision = policy.map_revision
 		return
 	if _task >= 0 or key == _pending_key and _pending != null:
 		return
+	if _rows == null or not _rows.fits(catalogue):
+		_rows = lay(catalogue, world_rooms(catalogue), book)
 	var box := Rect2i(surface.west, surface.north, surface.width, surface.height)
-	var laid: Array = rows(catalogue, rooms, book)
+	var rows: Rows = _rows
+	var visited: Dictionary[String, bool] = policy.visited.duplicate()
+	var discovery_on: bool = policy.enabled
 	_pending_key = key
 	_pending_revision = policy.map_revision
 	_pending = null
-	_task = Workers.start(func() -> void: _pending = build(box, laid), null, true, "zone map")
+	_task = Workers.start(func() -> void: _pending = build(box, laid(rows, visited, discovery_on)), null, true, "zone map")
 
 ## The map being worked out on a worker waited for (the explorer leaving the tree), and dropped.
 func finish() -> void:
@@ -133,22 +165,19 @@ func adopt(made: ZoneMap, key: String, revision: int) -> void:
 	_built_revision = revision
 	upload()
 
-## The rooms discovered since the map was worked out, laid into it (a few at a time; the land's rooms only).
-func add_discovered(catalogue: MapCatalogue, rooms: PackedStringArray, changes: Array[Array]) -> void:
-	var ids := PackedStringArray()
+func add_discovered(changes: Array[Array]) -> void:
+	var rects := PackedVector2Array()
+	var numbers := PackedByteArray()
 	for change: Array in changes:
-		if str(change[1]) == "visit":
-			ids.append(str(change[2]))
-	if ids.is_empty():
-		return
-	var on_land := PackedStringArray()
-	for id: String in ids:
-		if rooms.has(id):
-			on_land.append(id)
-	var laid: Array = rows(catalogue, on_land, book)
-	var laid_rects: PackedVector2Array = laid[0]
-	var laid_numbers: PackedByteArray = laid[1]
-	if map.add(laid_rects, laid_numbers) > 0:
+		if str(change[1]) != "visit":
+			continue
+		var row: int = _rows.row_of.get(str(change[2]), -1)
+		if row < 0:
+			continue
+		rects.append(_rows.rects[row * 2])
+		rects.append(_rows.rects[row * 2 + 1])
+		numbers.append(_rows.numbers[row])
+	if not numbers.is_empty() and map.add(rects, numbers) > 0:
 		upload()
 
 func upload() -> void:
@@ -244,7 +273,7 @@ func frame(amount: float) -> void:
 			hover(Vector2.INF, 0.0, Vector2.ZERO)
 		return
 	var catalogue: MapCatalogue = ports.map.catalogue()
-	keep_map(catalogue, ports.map.window().horizon.rooms_on(catalogue, 0), ports.map.terrain.surface)
+	keep_map(catalogue, ports.map.terrain.surface)
 	var viewport: Viewport = ports.ui.viewport()
 	var pointer: Vector2 = viewport.get_mouse_position()
 	var free: bool = not CommandRunner.over_gui(viewport) and not ports.ui.pickers_open()

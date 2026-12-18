@@ -41,3 +41,10 @@ Implemented: nothing
 Validation: none
 Next action: find the owner of the fact and fix the cause
 Blockers / unverified: the pictures predate nb1206a (bc898b161); recheck on a retake first
+
+## State 2026-12-17 (old bugs batch 21)
+
+110118 (Chamber of Lightning) now carries the kit `elven_house` in today's rooms.json (105224 the kit `elven`), and
+a233975447 (12-06, FIX.951-953) and the edges-in-Python slice 4e (12-07: a legend home's way and the look's leaf) changed
+its drawer after the pictures. The ticket's own blocker stands: recheck on a retake first.
+Pictures wanted on today's main: 105224:orbit:0:0.4:14 and 105224:eyes:0 (north arch, the building behind it).

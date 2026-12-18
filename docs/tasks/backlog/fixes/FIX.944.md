@@ -1,7 +1,7 @@
 ---
 id: "FIX.944"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/layout"
 renamed_from: []
@@ -42,3 +42,13 @@ Implemented: nothing yet
 Validation: none
 Next action: find which layout step squeezes 18762 to 0.096 cell and list every room drawn thinner than a course's depth.
 Blockers / unverified: none
+
+## State 2026-12-17 (old bugs batch 21)
+
+18762 is no longer a squeezed miniature. FIX.380 (ADR 0406, the user 2026-12-16: a squeezed space entered up or down is
+an instance) made the Decaying Barn an instance frame (`space:decaying-barn`): place_walls_census on today's main draws
+18762 on a full cell, rect [365, -238, 366, -237] in the frame, and closes all four sides with its kit's wall, gap 0
+(`--rooms=18762,18761`). `--stretches` finds no 18762 pair (double 0 over the map). The class (other miniatures drawn
+thinner than a course) is left by the same decision: no general rule over the 200+ miniatures, too-small ones (Fornost,
+possibly Hobbiton) stay open under FIX.380.
+Picture wanted on today's main: 18762 eyes facing south (and north): closed on every side, floor clear of stones.
