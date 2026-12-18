@@ -12638,6 +12638,46 @@
    "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py ceiling_faults() and column_faults() check the vault pieces and the columns under them",
    "ticket": "FEAT.633 slice 16",
    "state": "open"
+  },
+  {
+   "id": "agent.types",
+   "sees": "the worker types (fixer, reviewer, reader, map-editor) and their limits: description, tools, compaction window, model tier and card, the same for every agent harness (Claude Code, Codex, Antigravity)",
+   "stage": "machine tools",
+   "owner": "tools/agent_types.py:load",
+   "record": "docs/agents/types/TYPE.md",
+   "readers": [
+    "tools/agent_types.py:outputs",
+    "tools/context_pack.py:types",
+    "tools/status_providers.py:typed_command"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_agent_types.py"
+   ],
+   "drawn_check": "tests/test_agent_types.py test_every_harness_file_is_the_generators_output (each harness's file is the generator's output from the source)",
+   "ticket": "FEAT.656",
+   "state": "settled"
+  },
+  {
+   "id": "worker.environment",
+   "sees": "a worker the board or the typed launcher starts: its own session identity (the launching session's removed), its provider's account settings, and the INDEMMA_WAKE=adapter mark that keeps the hooks from asking it for a board waiter",
+   "stage": "machine tools",
+   "owner": "tools/status_providers.py:worker_environment",
+   "record": "the started process's environment",
+   "readers": [
+    "tools/status_providers.py:start",
+    "tools/status_worker_run.py:run",
+    "tools/status_wake.py:controller_wakes"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_agent_types.py"
+   ],
+   "drawn_check": "tests/test_agent_types.py test_a_started_worker_is_its_own_session_that_the_controller_wakes (a launched worker carries its own session and the wake mark the hooks read)",
+   "ticket": "FEAT.656",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

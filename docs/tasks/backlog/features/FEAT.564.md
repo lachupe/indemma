@@ -48,12 +48,19 @@ Rule tests for the place reading; quick_gate once; a listen by the user (sound t
 
 ## Handoff / resume
 
-Updated: 2026-12-08
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: refine the place list and its reading with the user's sound plan in FEAT.454
-Blockers / unverified: FEAT.530 beds must be in place first
+Updated: 2026-12-18 CET
+Commit: d7da66baed (landed 2026-12-18)
+Implemented: the place beds and their reading (slice 1 below); the sound content branch feat/sound-content-1217
+Validation: review LAND, <storage>/reviews/claude/feat-sound-content-1217.md
+Next action: the three SHOULD findings of that review, as one change in tools/readings_sound.py and a test:
+1. guild and ferry flags alone make places: FLAG_PLACES' guild row (guildmaster mob flags) marks 'Troll Crusher Cave', 'A Damp Cave',
+   'The Great Library', 'Top of the Eastern Tower' as guilds, FERRY marks 'Forest of Oaks', 'Road to Standelf', 'The Causeway' as quays:
+   take a guild or a quay from a flag only with a word or kind that says so (hall, guild, training; water, landing, quay).
+2. a name word naming a neighbour makes the room that place ('Trail by the Barracks', 'East of a Cemetery', 'Near a Dock', 'Tunnel
+   under the Cemetery'): skip a place word after by, near, of, under, over, beside, east of ..., or take it only from the reading's kind.
+3. nothing checks data/audio/room_sounds.json.gz against data/map (flags, room keys): a fast Python test that recomputes
+   place_flags_sha256 from data/map and compares it with the table's inputs.
+Blockers / unverified: the four review NITs (sound_page.gd:39, bed_player/bed_stingers, mob_voices, two smokes) are in the review file.
 
 ## Built, slice 1 (2026-12-09, branch feat/place-ambience-564)
 
