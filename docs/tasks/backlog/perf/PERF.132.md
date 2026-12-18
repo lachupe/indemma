@@ -163,7 +163,7 @@ Updated: 2026-12-16 CET
 Commit: perf/132-let-me-in
 Implemented: outcomes 1-4 on perf/132-let-me-in (probe, scopes, FeatureWarm on Apply, SDFGI after restart, LET ME IN)
 Validation: shader_warmup_smoke 92, graphics_settings_smoke 626, lighting_smoke 362 checks green; GPU probe runs in <storage>/tmp/feature-probe-1216/
-Next action: quick gate, hand over; then a picture of the loading panel's button and a cold-start time per preset (acceptance)
+Next action: the load test (PERF.18 hand-over 2026-12-18): cold-start time per preset without LET ME IN (ADR 0429).
 Blockers / unverified: none
 
 ### Review 2026-12-16 (claude-opus, independent; branch @ 2e57a46dab): HOLD

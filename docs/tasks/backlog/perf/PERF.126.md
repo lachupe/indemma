@@ -127,7 +127,7 @@ Implemented: parts 1 (0 unheld files, owner API), 2 (walk expiry, N=3), 3 (no pe
 and ADR 0419 (every drawn kind before entry, no tail split, LET ME IN continues in the background)
 Validation: warm_kinds_smoke, warm_pick_smoke, shader_warmup_smoke, main_thread_writes_smoke, lava, maze_mist,
 place_envelope and ceilings smokes pass; quick_gate on the branch head
-Next action: the coordinator's warm-cache Bree tour (unheld count). Follow-up to file: ShaderMaker, CompileWait
+Next action: the load test (PERF.18 hand-over 2026-12-18) reads the unheld count. Follow-up still to file: ShaderMaker, CompileWait pacing, ResourceMemo, RISE.
 pacing, ResourceMemo and the tour's RISE lines (start-time pacing, not the held set).
 Track: Shaders, docs/plan/shader-track.md (2026-12-17)
 Blockers / unverified: a cold start's load now waits for the 106 kinds that were in the tail (LET ME IN lets the
