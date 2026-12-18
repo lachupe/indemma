@@ -74,8 +74,6 @@ func run() -> void:
 	print("PASS: doorway openings, %d pieces measured against their table rows" % measured if not failed else "FAIL: doorway openings")
 	end_test(1 if failed else 0)
 
-## The drawn mesh `mesh` of doorway file `file` against its table row `opening`: open just inside the jambs and under the crown (an open
-## piece, no lintel, has no crown), closed just beyond the jambs and over the crown; its depth the row's.
 func agrees(file: String, mesh: Mesh, opening: Dictionary) -> void:
 	var faces: PackedVector3Array = mesh.get_faces()
 	var box: AABB = mesh.get_aabb()
@@ -89,4 +87,31 @@ func agrees(file: String, mesh: Mesh, opening: Dictionary) -> void:
 	check(not covered(faces, middle, top - MEASURE), "%s is open under its crown (%s, foot %.2f)" % [file, opening, box.position.y])
 	if str(opening["shape"]) != DoorwayOpenings.OPEN:
 		check(covered(faces, middle, top + MEASURE), "%s is closed just over its crown (%s, foot %.2f)" % [file, opening, box.position.y])
-	check(absf(box.size.z - float(opening["depth"])) < MEASURE, "%s: the opening's depth is the piece's: %.2f, %s" % [file, box.size.z, opening])
+	var depth: float = float(opening["depth"])
+	check(depth <= box.size.z + MEASURE, "%s: the opening's depth is within the piece's %.2f: %s" % [file, box.size.z, opening])
+	if absf(box.size.z - depth) < MEASURE or str(opening["shape"]) == DoorwayOpenings.OPEN:
+		return
+	var ys: Array[float] = []
+	for share: float in [0.15, 0.25, 0.35, 0.45]:
+		ys.append(box.position.y + float(opening["height"]) * share)
+	for face: float in [-1.0, 1.0]:
+		var z: float = face * (depth * 0.5 - MEASURE * 0.5)
+		var clear: Array[float] = []
+		for y: float in ys:
+			clear.append(across(faces, middle, y, z))
+		clear.sort()
+		check(clear[1] <= float(opening["width"]) + 2.0 * MEASURE,
+			"%s: a leaf at the opening's face (z %.2f) stands between its jambs, not in a splay: %.2f across, %s" % [file, z, clear[1], opening])
+
+func across(faces: PackedVector3Array, x: float, y: float, z: float) -> float:
+	var from := Vector3(x, y, z)
+	var right: float = INF
+	var left: float = INF
+	for i: int in range(0, faces.size(), 3):
+		var hit: Variant = Geometry3D.ray_intersects_triangle(from, Vector3.RIGHT, faces[i], faces[i + 1], faces[i + 2])
+		if hit != null:
+			right = minf(right, (hit as Vector3).x - x)
+		hit = Geometry3D.ray_intersects_triangle(from, Vector3.LEFT, faces[i], faces[i + 1], faces[i + 2])
+		if hit != null:
+			left = minf(left, x - (hit as Vector3).x)
+	return left + right
