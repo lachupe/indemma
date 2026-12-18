@@ -1,0 +1,134 @@
+---
+id: "MAPEDIT.1460"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "4d6ce1f63087d4016c50ae310e469c54"
+requested_at: "2026-12-17T21:21:21Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+follows: "MAPEDIT.1409"
+---
+
+# MAPEDIT.1460 — move the pier more to the south, to the ground (almost) and room down shall be squeezed in with it t
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "110713",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "110713"
+  },
+  "created_at": "2026-12-17T21:21:21Z",
+  "description": "move the pier more to the south, to the ground (almost) and room down shall be squeezed in with it to the north",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 55198,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0.6,
+      "looking_down_degrees": 57.4,
+      "position": [
+        398.59,
+        35.66,
+        863.55
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "4d6ce1f63087d4016c50ae310e469c54",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          51,
+          -87
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 1
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          51,
+          -87,
+          0.797173917293549
+        ]
+      },
+      "key": "mume:12784833",
+      "map_id": "110713",
+      "mmapper_cell": [
+        49,
+        -94,
+        0
+      ],
+      "name": "Narrow Pier"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-17T21:21:26.942Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera looks almost straight north (heading 0.6°) and tilts 57.4° down, at about 36 units high. The viewed room is Narrow Pier (map id 110713), which is the current room. The pier is the main subject at upper centre.
+
+**2. What is drawn:**
+- **Pier:** A brown, striped plank deck runs roughly east-west across the upper-middle of the view, above water. Its deck is raised on round wooden posts, with the posts standing in the water.
+- **Figure:** A dark figure stands near the centre of the deck, with a cyan ring under it.
+- **Water:** Blue water surrounds the pier to the north, west and east.
+- **Ground:** Pale sand lies south of the pier and along the south and east edges of the view. The shoreline runs under the pier's south side.
+- **Props:** Dark barrels or rocks sit at the pier's south-west corner and on the east side. Wooden crates lie under the west end. A grey stone slab floats on the water to the north-west.
+- **Other buildings:** Low stone walls and small white-roofed pavilions are on the sand to the south-east. A boat sits on the sand at bottom-left, and another shape lies at bottom-centre.
+- **Outline:** Thin yellow lines form a triangle at the pier's east end, over the water.
+
+**3. What looks wrong against the request:**
+- The request asks for the pier to move south onto the ground. Currently the pier's southern posts stand in the water at the shoreline, so the deck is still over water and not resting on land.
+- The request asks for the room "down" to be squeezed in to the north. No room labelled "down" is captured or visible, so the picture cannot confirm this.
+
+Also seen:
+- The yellow triangle outline at the east end appears to be a marker, not pier geometry.
+- The grey stone slab north-west of the pier seems detached and floating.
+
+**4. Likely target:** The request most likely points at Narrow Pier (110713). I am fairly sure of this, since it is the only captured room. The "room down" that should be squeezed in is not in the context, so I cannot give its name or id.
+
+_Read at intake on 2026-12-17 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1460.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

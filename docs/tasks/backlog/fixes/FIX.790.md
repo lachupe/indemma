@@ -38,9 +38,7 @@ moves unnoticed).
 - <Compatibility requirement when relevant.>
 
 ## Validation
-
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Named checks: a new test: test_cross_frame_beside.py (to be written by the fix: every one-face side across a frame border names its map neighbour).
 
 ## Decisions and evidence
 
@@ -58,6 +56,10 @@ Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
 
+## Capture
+
+Capture rooms: 3933, 3934, 3935
+Look from the west at the east side: the city wall, and the gate at 3933.
 State 2026-12-17 (old-bugs batch 14, main c52e8a20d8): still open. In the world of 2026-12-17 (edges.json.gz) `3934:east|` and
 `3935:east|` are one-face closed sides with no room across, no `beside`, closure kind none, while 3903 and 18841 stand across on
 MMapper's grid (their `3903:west|` and `18841:west|` are stone, one-face too); the way `3902:west|3933:east` is closure kind

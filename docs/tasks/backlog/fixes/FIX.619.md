@@ -1,7 +1,7 @@
 ---
 id: "FIX.619"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -70,3 +70,9 @@ Closed/marked by the wide round 2026-12-03: bake/side_compose.py:63,830 'fall_ai
 ## Question for the user
 
 Landed and never pictured: is it right when you look in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)
+
+## Acceptance 2026-12-17: done
+
+The user's words (tools/accept.py, 2026-12-17-2319b-answers.json):
+
+> agree (board answer 75103c846c82, 23:19)

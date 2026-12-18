@@ -88,9 +88,9 @@ func run() -> void:
 	minimap.size = Vector2(170.0, 170.0)
 	root.add_child(minimap)
 	# FEAT.137 P5: one registry place, a tier-1 name at room 1, where the hut's name (a tier-4 one) would lie across it.
-	minimap.registry = LandmarkRegistry.new([{"id": "LM.gate", "name": "Gate Place", "tier": 1, "kind": "settlement", "rooms": ["1"],
+	var registry := LandmarkRegistry.new([{"id": "LM.gate", "name": "Gate Place", "tier": 1, "kind": "settlement", "rooms": ["1"],
 		"facts": [{"kind": "label", "at": {"room": "1"}}]}])
-	minimap.show_map(map, null)
+	minimap.show_map(map, null, StartupWatch.place_candidates(map, registry))
 	minimap.centre_on("1", "1")
 
 	check(Minimap.RADIUS == 8, "the minimap shows eight rooms each way: %d" % Minimap.RADIUS)

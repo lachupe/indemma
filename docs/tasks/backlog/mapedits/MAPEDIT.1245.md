@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1245"
 kind: "mapedit"
-status: "needs-verification"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,7 @@ request_id: "28d9140959b78216dfddaaccb4b61422"
 requested_at: "2026-11-26T22:03:36Z"
 landed: "eaf99d000b17 2026-12-10"
 asked_user: "2026-12-16 eaf99d000b17 c9a1e7acd32034bf the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
+superseded_by: "MAPEDIT.1465"
 ---
 
 # MAPEDIT.1245 — this and room 1e flicker, but BELOW the pier. the pier is ok
@@ -87,3 +87,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Superseded 2026-12-17 by MAPEDIT.1465
+
+A fresh request on the same room (MAPEDIT.1465, 2026-12-17) carries its ask; the page shows the new one only (FIX.791 step 6).

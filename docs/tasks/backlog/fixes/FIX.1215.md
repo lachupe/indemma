@@ -30,6 +30,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 Name the actual checks for this ticket and any required visual or live follow-up.
 For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
 
+Named checks: a new test: test_outdoor_climb_not_rope.py (to be written by the fix: a free-standing climb up outdoors is not drawn as a rope hanging from ceiling height).
+
 ## Decisions and evidence
 
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
@@ -45,3 +47,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Capture
+
+Room: unknown, ask the ticket's owner (an outdoor room with a free-standing way up).

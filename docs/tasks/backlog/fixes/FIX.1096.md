@@ -31,6 +31,8 @@ Fact and owner: `bake.piece_kind_owner` (`bake/bake_store_driver.py:recipe_write
 
 Temporary stores: a step that stops writing a kind loses it at its end, its other kinds stay. No bake from a worker.
 
+Named checks: tests/test_piece_store.py asserts that a kind whose writer is a step but is no longer in its record kinds is dropped at the step's end, and a kind the step still writes is kept.
+
 ## Decisions and evidence
 
 Split from FIX.990 by the coordinator on 2026-12-11 so that pkg29 is not held: "Do NOT extend this branch with (2): pkg29 is

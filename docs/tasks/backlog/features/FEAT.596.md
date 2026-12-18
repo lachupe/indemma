@@ -1,15 +1,13 @@
 ---
 id: "FEAT.596"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "e8c86636d2e1 2026-12-13"
 asked_user: "2026-12-16 e8c86636d2e1 2c2b6705cfd540e1 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
-stage: "user"
-branch: "feat/ux-track3b-highview-walk"
 ---
 
 # FEAT.596 — High View: double-click a room to walk there by a discovery-safe path

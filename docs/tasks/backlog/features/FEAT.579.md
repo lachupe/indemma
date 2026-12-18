@@ -1,14 +1,13 @@
 ---
 id: "FEAT.579"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "0760357d5de6 2026-12-13"
 asked_user: "2026-12-16 0760357d5de6 34bb4b530c25619e the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
-stage: "user"
 ---
 
 # FEAT.579 — Player manual for the client language and the prompt that lets an AI convert another client's config

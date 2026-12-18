@@ -1,7 +1,7 @@
 ---
 id: "FIX.639"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -64,3 +64,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Question for the user
 
 Landed and never pictured: is it right when you look at room 60221 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)
+
+## Acceptance 2026-12-17: broken
+
+The user's words (tools/accept.py, 2026-12-17-2319-answers.json):
+
+> No, it is not. Cave system applied here broke it, becaise there must be a huge cavern in the middle - the chasm. Right now its a tunnel with rare windows. Added a ticket as well (board answer d38dbff825fb, 23:19)

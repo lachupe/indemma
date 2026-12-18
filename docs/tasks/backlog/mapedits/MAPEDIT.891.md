@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.891"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "27496b4ca2a9318206e32b9f102715a6"
 requested_at: "2026-11-16T21:18:07Z"
 landed: "c808784a56b8 2026-12-15"
-asked_user: "2026-12-16 c808784a56b8 d6ac8fac0b1ee260 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.891 — actually a hollow trunk icon
@@ -110,3 +108,9 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-875 gone (2026-12-01)
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Acceptance 2026-12-17: broken
+
+The user's words (tools/accept.py, 2026-12-17-2252.json):
+
+> waiting for the caves-based replacement. not yet done

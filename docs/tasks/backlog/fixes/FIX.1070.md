@@ -43,3 +43,12 @@ Implemented: nothing (filed)
 Validation: none
 Next action: move InstanceSurround.claimed_cut() onto the ground owner record's floor condition
 Blockers / unverified: none
+
+## Check 2026-12-17
+
+Verdict: still real. Today's ground owner record holds 122 rooms in surround frames with `floor:<room>`. On main,
+InstanceSurround.claimed_cut() still cuts by layout membership and the shell predicate. No runtime file lists the frame's held rooms
+(land_inputs.bin `held_rooms` is world-only). The surround key (key_of) has no floor-drawn state, and MapWindow.update_owners()
+does not rebuild the surround. The acceptance settles what the player sees, but the fix is more than one problem: a baked list of
+frame held rooms (a bake contract, a bake needed), claimed_cut reading it with its own decider deleted, the surround key and a
+rebuild on floor toggles, and the drawn_ground_smoke frame part. Left for a planned branch; nothing started.

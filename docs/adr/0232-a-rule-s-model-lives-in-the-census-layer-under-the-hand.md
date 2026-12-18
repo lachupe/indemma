@@ -1,5 +1,5 @@
 # 0232 — A rule's model lives in the census layer, under the hand
-Status: accepted
+Status: accepted, revised in part by 0416
 Date: 2026-12-03   Decided by: the user via the coordinator (Fable decides while the user is away)
 Tags: houses, models, hand, overlays   Tickets: FIX.797, FIX.849, FIX.850, FIX.851
 
@@ -21,7 +21,7 @@ write_apart()) sat there too, under the user's "legendhome" words, which asked f
 - A model a rule chose lives in data/overlays/house_census.json (OverlaySchema.HOUSE_CENSUS_LAYER), in MapOverlay.DEFAULTS right under the
   hand layer and over readings.json, with the hand layer's field names: a hand's model wins field by field, the census's wins over the one
   chooser (DoorLook.building_model() answers only where neither says).
-- tools/house_waves.py write_census() is its one writer; the census only shrinks (a line goes when the chooser reaches its look, a hand names
+- (Revised by ADR 0416: tools/house_spaces.py writes census lines too, through write_census(), and the census may grow.) tools/house_waves.py write_census() is its one writer; the census only shrinks (a line goes when the chooser reaches its look, a hand names
   a model, or its building becomes a place of its own).
 - The hand layer holds the user's model lines only: tools/place_by_hand.py who_chose() answers from a closed list (`by`, a MAPEDIT or FIX id,
   the user's words; a rule's words never), and write_layer() refuses a model line with no answer.

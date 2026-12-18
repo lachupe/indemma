@@ -44,3 +44,18 @@ Implemented: nothing yet
 Validation: none
 Next action: probe 117667's built view (one Godot) for the node that holds the arch and its builder; then put the closing rule at that owner
 Blockers / unverified: which code draws the arch
+
+## State 2026-12-17 (old bugs batch 19): the arch is the words' archway prop, not a way's frame
+
+Probe of today's main (5db47d5c9; tools/room_nodes_probe.gd --room=117667, headless; log <storage>/ticket-analysis-1216/probe-896.log):
+the north side (beside 119463, the portal into space:grand-hall-of-eriador) holds no gate, arch or frame piece; the room's only
+arch is `Props/archway` (kind archway, procedural, 2.38 x 3.4 x 0.7) at (-4.7, 0.25, 4.7) turned 180, the south-west quarter by
+the road south (Hill Road Passage 117666). It is the word rule `archway-desc` (data/props/rules.json): the room's words are
+"A large wooden archway marks the entrance to the Westhill". So the lone arch of the 12-04 picture was the room's own archway
+prop, placed along a way (`along_way`, `place: quadrant`), not a way's frame on an open side; and since 2026-12-09 ("Sides: a
+city's walls, gates and entrances are the bake's as any side") the side stage is the one drawer of city sides.
+Still to see: one picture of today's main at 117667 from above, facing north (the whole room and its four sides): no frame on the
+north side; where the archway stands. Two look questions the picture may raise, outside this ticket's class: the words say
+"wooden" while the `worked` appearance draws stone (the archway kind has no timber appearance), and the archway stands in a
+corner rather than over the entrance it "marks". If the picture shows no frame on an open side, close FIX.896 as not this bug
+and file the archway's look as its own ticket if wanted.

@@ -158,7 +158,6 @@ MAP_HASH_IN_CODE = re.compile(
     r"""|file_hash\s*\([^,()]+,\s*['"]sha(?:1|256)['"]"""
 )
 KNOWN_MAP_HASH_CODE = {
-    "bake/land/knowledge.py",
     "bake/cave_shell/masonry.py",
     "bake/inputs/pandora_match.py",
     "bake/inputs/room_reading.py",
@@ -175,7 +174,6 @@ KNOWN_MAP_HASH_CODE = {
     "tools/room_mobs.gd",
     "tools/room_scout.py",
     "tools/special_places.py",
-    "bake/facts/terrain_facts.py",
     "bake/world_bake.py",
     "tools/zone_models.gd",
 }

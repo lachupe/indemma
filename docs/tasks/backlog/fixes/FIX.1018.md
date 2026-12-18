@@ -34,6 +34,14 @@ tests/main_thread_waits_smoke.gd with the two lists emptied; a start of the Demo
 
 Audit of 2026-12-09 (read only, nothing measured): `mainthread.md` in the storage folder's hunt notes, finding freeze.md, "Still spawning from the game process"; row 20. Branch fix/main-thread-io built the audit's "cheap and certain" list.
 
+## Check 2026-12-17
+
+Verdict: still real. On main 65f370d5d1 the game still spawns from its own process: OS.create_process in
+src/runtime/features/demo_entry.gd, OS.shell_open in src/runtime/hud/live_capture.gd and
+src/runtime/app/command_runner.gd (log_settings_dialog.gd no longer calls it); tests/main_thread_waits_smoke.gd still
+lists them. The fix is a native posix_spawn helper in the GDExtension with Windows and macOS paths, more than one
+bounded problem; as the record says, build it in its own session. Not started here.
+
 ## Handoff / resume
 
 Updated: 2026-12-09

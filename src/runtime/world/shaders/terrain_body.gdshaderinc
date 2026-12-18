@@ -1,6 +1,4 @@
-// The body of the rooms' floor shader: terrain.gdshader includes it as it is, and terrain_cliff.gdshader with CLIFF
-// defined, which adds the cliff's cut and its two bands (round 10). One source for both: nothing here is written twice.
-// terrain_land.gdshader (and terrain_cliff.gdshader) define LAND_FLOOR: a floor of land (terrain_type 0 to 3,
+// terrain_land.gdshader defines LAND_FLOOR: a floor of land (terrain_type 0 to 3,
 // RoomFloor.lay()), which compiles none of a river's or a room of shallows' own water -- what the grounds
 // round it blend in (a marsh across a side) it keeps. On the laptop's Intel GPU the whole shader is 40,348
 // instructions with 223 register spills, the land's 22,207 with 3 (INTEL_DEBUG=fs, 2026-10-09, TODO P.16).
@@ -27,18 +25,16 @@ global uniform bool ground_fine;
 #ifdef LAND_FLOOR
 #define OWN_RIVER false
 #define OWN_SHALLOWS false
+#define OWN_BED false
 #else
 #define OWN_RIVER (terrain_type == 4 || terrain_type == 6)
 #define OWN_SHALLOWS (terrain_type == 5)
+#define OWN_BED ((terrain_type == 4 || terrain_type == 5 || terrain_type == 6) && (floor_kind == 8 || floor_kind == 10))
 #endif
 
 uniform vec4 ground_color : source_color = vec4(0.32, 0.40, 0.23, 1.0);
 uniform vec2 map_origin = vec2(0.0);
 uniform int terrain_type = 0; // 0 grass, 1 forest, 2 rocky, 3 stone, 4 water, 5 shallow, 6 rapids, 7 underwater
-// What a floor laid as paving (terrain_type 3) is made of where the readings say (TODO Y.21, RoomMaterials.dress_floor(),
-// MaterialRule.FLOOR_KINDS): 0 today's flags, 1 planks, 2 earth, 3 rushes (earth strewn with straw), 4 cobbles, 5 tiles,
-// 6 marble, 7 rock, 8 sand, 9 broken paving (FIX.116). The room's own floor only (built_floor()); never darker than the flags it
-// replaces.
 uniform int floor_kind = 0;
 // A people's paved floor (FEAT.313, one rule): a paved room of a culture the table has (CultureFloors.LOOKS, RoomMaterials.dress_culture_floor())
 // lays that people's look in place of paving()'s flags: 1 the Elves' paving picture, 2 the dwarves' tiles (drawn here). One shared, small,
@@ -182,25 +178,6 @@ uniform vec4 land_spans[4];
 // sides the land lies across by, as the land's mask draws the corner of a footprint's hole; 0 for a room's floor,
 // whose corners stay as they were.
 uniform float land_round = 0.0;
-// The cliff between two rooms (GroundEdges.cliff_sides(), cliff_spans(); docs/relief/cliff-second-route.md): only in
-// the shader's CLIFF variant (terrain_cliff.gdshader defines it before it includes this body), which a room with a
-// cliff side is drawn with (RoomFloor.lay()); every other floor is drawn with terrain.gdshader, which has none
-// of this. Round 10: it was a uniform gate, `cliff_on`, in the one shader, and cost every floor of the game 11 to 17
-// ms a frame on an integrated GPU with the gate off (the laptop's round 7). cliff_sides, west,
-// north, east, south: 1 where this room is the UPPER room of a cliff, whose floor is cut back along the cliff's
-// wandering line (cut_reach()); -1 where it is the LOWER, on whose floor the cliff's foot lies. cliff_spans: the
-// stretch of each such side the cliff stands along (an upper room's) or its foot lies along (a lower room's), (from,
-// to) in the room's own units along it as land_spans. A cliff is not land: land_sides and land_spans keep their
-// meaning. cliff_rock: the cliff's rock, which the upper floor turns to over its last CLIFF_ROCK units before the
-// cut, and the lower floor, as scree, under the cliff's foot and for CLIFF_SCREE beyond its toe, so that the rock
-// does not end on the floor's own colour along a line.
-#ifdef CLIFF
-uniform vec4 cliff_sides = vec4(0.0);
-uniform vec4 cliff_spans[4];
-uniform vec4 cliff_rock : source_color = vec4(0.459, 0.451, 0.424, 1.0);
-const float CLIFF_ROCK = 1.5;
-const float CLIFF_SCREE = 2.0;
-#endif
 // What lies on the ground, each 0 to 1: snow, frost, ice on water, and the wet of rain.
 // GroundCover sets it from what MUME says; all zero is the ground as it always was.
 uniform vec4 cover = vec4(0.0);
@@ -630,9 +607,19 @@ vec3 rushes(vec2 p, float pixel) {
 	float fade = 1.0 - smoothstep(0.05, 0.2, pixel);
 	return mix(mix(earth_floor(p, pixel), straw, 0.45), straw, strew * fade);
 }
-// A room's own floor where the readings say what it is made of (floor_kind), over its colour as land() lays it: the
-// pattern takes a larger share than the flags' 0.38 where it is the floor's whole look, and each is pitched no darker
-// than the flags (a cobble's mean is lifted to theirs).
+vec3 gravel_floor(vec2 p, vec3 ground, float pixel) {
+	vec3 bed = mix(ground, mix(vec3(0.5, 0.48, 0.43), vec3(0.6, 0.57, 0.51), road_fbm(p * 3.0, pixel)), 0.55);
+	for (int layer = 0; layer < 2; layer++) {
+		vec3 stone = road_stones(p + float(layer) * 17.3, layer == 0 ? 0.3 : 0.14, layer == 0 ? 0.55 : 0.75, pixel);
+		vec3 pebble = mix(vec3(0.44, 0.42, 0.38), vec3(0.64, 0.61, 0.55), stone.z) * (0.85 + stone.y * 0.3);
+		bed = mix(bed, pebble, stone.x * 0.85);
+	}
+	return bed;
+}
+const vec3 BED_SILT = vec3(0.285, 0.27, 0.21);
+const vec3 BED_WET = vec3(0.78, 0.8, 0.8);
+const float BED_TINT = 0.35;
+const float BED_CLEAR_REACH = 8.0;
 vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) {
 	stones_out = vec3(0.0, 0.0, 0.6);
 	vec3 ground = color * (0.82 + noise(p * 0.11) * 0.26 + noise(p * 5.0) * 0.06);
@@ -645,12 +632,10 @@ vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) 
 	} else if (floor_kind == 4) {
 		return cobbles(p, sp, ROAD_STONES_COBBLES, street_stone_srgb(ROAD_STONES_COBBLES) * street_mottle(p), pixel, stones_out);
 	} else if (floor_kind == 5) {
-		// tiles: small flags, kept, laid close (at the point times 1.8)
 		vec3 tiles = street_stones(p * 1.8, sp * 1.8, ROAD_STONES_FLAGS, TILE_WEAR, mix(ground, FLAG_COLOUR, 0.38), pixel * 1.8, stones_out);
 		stones_out.xy *= 1.8;
 		return tiles;
 	} else if (floor_kind == 6) {
-		// marble: large pale flags, kept, their stones' shading softer
 		vec3 marble_ground = mix(ground, mix(FLAG_COLOUR, vec3(0.66, 0.65, 0.62), 0.6), 0.45);
 		vec3 marble = street_stones(p * 0.8, sp * 0.8, ROAD_STONES_FLAGS, TILE_WEAR, marble_ground, pixel * 0.8, stones_out);
 		stones_out.xy *= 0.8 * 0.6;
@@ -661,6 +646,8 @@ vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) 
 		return mix(ground, mix(vec3(0.55, 0.51, 0.41), vec3(0.62, 0.58, 0.47), road_fbm(p * 2.5, pixel)), 0.5);
 	} else if (floor_kind == 9) {
 		return broken_paving(p, sp, mix(ground, FLAG_COLOUR, 0.45), pixel, stones_out);
+	} else if (floor_kind == 10) {
+		return gravel_floor(p, ground, pixel);
 	}
 	return land(p, sp, color, 3, pixel, stones_out);
 }
@@ -1066,6 +1053,10 @@ vec3 peat_water(vec2 p, vec3 ripple) {
 // stream's channel the pebbles of its bed barely showing through and the seams of its current (`lines`), `wet` of it open.
 vec3 stream_sheet(vec2 p, vec3 ripple, float lines, float share, float channel, float wet, float pixel) {
 	vec3 sheet = peat_water(p, ripple);
+	if (OWN_BED) {
+		vec3 bed_relief;
+		sheet = mix(built_floor(p, p, BED_SILT, pixel, bed_relief) * BED_WET, sheet, BED_TINT);
+	}
 	vec3 pebble = road_stones(p, 0.34, 0.35 * (1.0 - share) * channel, pixel);
 	sheet = mix(sheet, mix(vec3(0.25, 0.24, 0.21), vec3(0.36, 0.34, 0.30), pebble.z) * (0.8 + pebble.y * 0.3), pebble.x * 0.5);
 	return mix(sheet, vec3(0.50, 0.53, 0.52), smoothstep(0.6, 0.7, lines) * (1.0 - share) * 0.25 * wet);
@@ -1445,13 +1436,13 @@ vec3 floor_material_weights() {
 	if (floor_kind == 2) {
 		return vec3(1.0, 0.0, 0.0);
 	}
-	if (floor_kind == 8) {
+	if (floor_kind == 8 || floor_kind == 10) {
 		return vec3(0.0, 1.0, 0.0);
 	}
 	return vec3(0.0, 0.0, (floor_kind == 0 || floor_kind == 4 || floor_kind == 9) ? 1.0 : 0.0);
 }
 
-#if defined(LAND_FLOOR) && !defined(CLIFF) && CURRENT_RENDERER != RENDERER_COMPATIBILITY
+#if defined(LAND_FLOOR) && CURRENT_RENDERER != RENDERER_COMPATIBILITY
 #define ROOM_GRAIN
 uniform bool floor_grain_on = false;
 uniform sampler2DArray gs_albedo_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
@@ -1517,40 +1508,6 @@ void fragment() {
 			discard;
 		}
 	}
-#ifdef CLIFF
-	// A cliff side (cliff_sides): the upper room's floor is cut back along the cliff's own wandering line, the road on
-	// it too -- the rock stands there (MapRoomView.build_cliff()). From the side, and round the end of the stretch.
-	// How much of the point is the cliff's rock (the upper floor's last CLIFF_ROCK units before the cut) and its scree
-	// (the lower floor under the cliff's foot and CLIFF_SCREE beyond its toe): both along frayed lines.
-	float cliff_band = 0.0;
-	float scree_band = 0.0;
-	{
-		vec4 from_cliff = vec4(local_point + 8.0, 8.0 - local_point);
-		// The three wandering lines, read once a pixel whatever the sides are.
-		float land_reach = edge_reach(p);
-		float own_reach = cliff_reach(p);
-		float toe = toe_reach(p);
-		float fray = (edge_noise(p * 0.33 + vec2(41.0, 3.0)) - 0.5) * 1.2;
-		for (int side = 0; side < 4; side++) {
-			if (body_pick4(cliff_sides, side) != 0.0) {
-				float along = side % 2 == 0 ? local_point.y : local_point.x;
-				vec2 span = cliff_spans[side].xy;
-				float away = length(vec2(body_pick4(from_cliff, side), max(max(span.x - along, along - span.y), 0.0)));
-				float inside = min(along - span.x, span.y - along);
-				if (body_pick4(cliff_sides, side) > 0.5) {
-					float gap = away - cut_reach(land_reach, own_reach, inside);
-					if (gap < 0.0) {
-						discard;
-					}
-					cliff_band = max(cliff_band, 1.0 - smoothstep(0.0, CLIFF_ROCK, gap + fray));
-				} else {
-					float gap = away - toe * smoothstep(0.0, CLIFF_CLOSE, inside);
-					scree_band = max(scree_band, 1.0 - smoothstep(0.0, CLIFF_SCREE, gap + fray));
-				}
-			}
-		}
-	}
-#endif
 	// How much ground one pixel covers here, for the road's grain to give way to its mean.
 	float pixel = max(length(fwidth(p)), 0.0005);
 	bool river = OWN_RIVER;
@@ -1981,11 +1938,15 @@ void fragment() {
 		vec3 tint = blending ? water_blend(grid_point + warp, colour_srgb, rapids) : colour_srgb;
 		vec3 swell = flowing(p, flow, 0.55, 2.6, TIME);
 		vec3 chop = flowing(p + vec2(3.1, 8.7), flow * 1.25, 1.7, 1.5, TIME + 0.7);
-		// Beside a marsh the shallows are its peaty water, run on from its pools, and deepen more slowly.
-		float depth = smoothstep(0.0, mix(3.4, 5.5, marshy), margin);
+		float clear = OWN_BED ? 1.0 : 0.0;
+		float depth = smoothstep(0.0, mix(mix(3.4, 5.5, marshy), BED_CLEAR_REACH, clear), margin);
 		vec3 bed = mix(vec3(0.25, 0.24, 0.185), vec3(0.32, 0.30, 0.235), noise(p * 0.62));
+		if (OWN_BED) {
+			vec3 bed_relief;
+			bed = built_floor(p, p, BED_SILT, pixel, bed_relief) * BED_WET;
+		}
 		vec3 deep = tint * vec3(0.50, 0.58, 0.61);
-		vec3 shallow = mix(mix(bed, tint, 0.55), peat_water(p, swell), marshy);
+		vec3 shallow = mix(mix(bed, tint, mix(0.55, BED_TINT, clear)), peat_water(p, swell), marshy);
 #ifndef LAND_FLOOR
 		if (open_sea > 0.5 || any(equal(sea_ring_a, vec4(1.0))) || any(equal(sea_ring_b, vec4(1.0)))) {
 			sea = sea_share(real, p);
@@ -2181,14 +2142,6 @@ void fragment() {
 		albedo = mix(albedo, vec3(0.32, 0.265, 0.19), silt);
 		albedo *= mix(vec3(1.0), vec3(0.76, 0.78, 0.73), wall_grime * 0.65);
 	}
-#ifdef CLIFF
-	// The cliff's rock on the upper floor's edge and its scree round its foot (cliff_band, scree_band above).
-	{
-		vec3 rock = srgb_in(cliff_rock.rgb) * (0.86 + 0.2 * edge_noise(p * 1.7 + vec2(9.0, 27.0)));
-		albedo = mix(albedo, rock * 0.9, scree_band * 0.75);
-		albedo = mix(albedo, rock, cliff_band);
-	}
-#endif
 	// How much of this point is the open surface of water: glossy, holding no puddles, and snowed
 	// on only once frozen hard.
 	float open_water = water_cover * (1.0 - road);

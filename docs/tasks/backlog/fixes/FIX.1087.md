@@ -1,15 +1,12 @@
 ---
 id: "FIX.1087"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "622ea7723c0f 2026-12-12"
-asked_user: "2026-12-16 622ea7723c0f 3098b74ab4d7fd26 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
-branch: "fix/release-map-shape"
 ---
 
 # FIX.1087 — A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which climbs a full storey (3917, 11532, 114395, 3898, 113256)
@@ -74,3 +71,9 @@ room's wall_scale for a room way, 1 for a way over the ground.
 Validation: town_sides_smoke alone on the branch: PASS, lids off their walls 0 of 347 (the run log in storage).
 Next action: none.
 Blockers / unverified: no picture of a squeezed house's stair; the up way of 3898 and 113256 not probed, the test shows them seated.
+
+## Acceptance 2026-12-16: broken
+
+The user's words (tools/accept.py, 2026-12-16-1743.json):
+
+> Well, added a new ticket just now. The lids do not quite float, but the solution seems to be a strange square plank

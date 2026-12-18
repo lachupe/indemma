@@ -1,5 +1,5 @@
 # 0038 — An archway is drawn wherever it is named; a freestanding one gets a wall added
-Status: accepted
+Status: accepted, revised in part by [0427](0427-never-a-single-archway-anywhere.md)
 Date: 2026-11-08   Decided by: the user
 Tags: doors, openings, entrances   Tickets: FEAT.144
 

@@ -37,6 +37,8 @@ repository. Run the same failure directly and through the runner. Compare the pa
 before and after. Exercise the positive notification path with `test_gate_results.py` and the runner with
 `test_py_tests.py`. Use temporary stores for both sides.
 
+Named checks: tests/test_quick_gate_gate.py and tests/test_landing.py run directly leave a configured parent board with no events, triggers or identity changes; tests/test_gate_results.py keeps the positive notification path.
+
 ## Decisions and evidence
 
 The earlier runner fix landed in `677e43bdc576`. The gate fixture still copies the caller's environment

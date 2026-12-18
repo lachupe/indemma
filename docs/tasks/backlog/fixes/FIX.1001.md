@@ -7,9 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "6b36b691cf23 2026-12-10"
-stage: "shots"
-branch: "fix/1001-no-readbacks"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1001 — GPU readbacks left after FIX.994: meshes made without a kept CPU copy, and MultiMesh buffer reads

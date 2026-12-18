@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1381"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,6 @@ request_id: "39329a2247a5f48438d5cf02810df37d"
 requested_at: "2026-12-08T21:14:16Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 5b2b89563e2b7a8f the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1381 — broken ladder, souther room has exit up. it draws a ladder going all the way north, then up, then so

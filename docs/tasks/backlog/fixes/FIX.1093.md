@@ -1,15 +1,13 @@
 ---
 id: "FIX.1093"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 asked_user: "2026-12-16 8ea165195dbc c3b76e05f89bd073 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
 landed: "d4307cc19c4f 2026-12-16"
-stage: "shots"
-stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1093 — A cave mouth the bake calls water_rock for water before a land room's side floats at the room's floor with no foot (space:a-deep-valley, 8466 north)

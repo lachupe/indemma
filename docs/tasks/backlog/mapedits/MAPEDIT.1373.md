@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1373"
 kind: "mapedit"
-status: "superseded"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -138,3 +138,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Superseded 2026-12-16 by MAPEDIT.1452
 
 A fresh request on the same room (MAPEDIT.1452, 2026-12-16) carries its ask; the page shows the new one only (FIX.791 step 6).
+
+## Acceptance 2026-12-16: done
+
+The user's words (tools/accept.py, 2026-12-16-1802.json):
+
+> I added a new ticket, closing this one

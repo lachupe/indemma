@@ -1,7 +1,7 @@
 ---
 id: "FEAT.597"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -61,6 +61,10 @@ Verify the current Client Settings dialog, disabled actions without a character,
 reload behaviour for copy, reset and wipe with disposable settings. Check the reset include question
 above against the current design before closure.
 
-## Question for the user
+## Answer 2026-12-17
 
-Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
+The question: Landed and never pictured: is it right when you try it in the game? (The user, 2026-12-16: "Yes, do as you said, close and put stuff on acceptance tab.")
+
+The user's words (tools/accept.py, 2026-12-17-2313.json):
+
+> done, close

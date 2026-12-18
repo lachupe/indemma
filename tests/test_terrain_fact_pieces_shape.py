@@ -40,8 +40,6 @@ def problems(data):
             out.append("%s: source %r (never the hand)" % (fid, f.get("source")))
         if not str(f.get("evidence", "")).strip():
             out.append("%s: no evidence" % fid)
-        if not f.get("rev"):
-            out.append("%s: no rev" % fid)
         if not str(f.get("a", "")).startswith(KEY_PREFIXES):
             out.append("%s: a is not an overlay key" % fid)
         two = f.get("kind") in ("rise", "storey")
@@ -67,14 +65,14 @@ class Shape(unittest.TestCase):
                    {"upper": "5", "lower": "4", "group_kind": "shaft", "word": "slope", "step": 4.6, "found": "hole", "where": "x"}]
         hand = {"schema": 1, "facts": [], "veto": [], "height": {}}
         data, _ = terrain_facts.generate(mm, k, masks, [{"name": "tiny", "step": 2.0}], hand,
-                                         os.path.join(ROOT, "data/world/bake.json"), records, "a" * 40)
+                                         os.path.join(ROOT, "data/world/bake.json"), records)
         with tempfile.TemporaryDirectory() as tmp:
             store_file = os.path.join(tmp, "pieces.sqlite")
-            terrain_facts.write_store(data, "a" * 40, store_file)
+            terrain_facts.write_store(data, store_file)
             got = step_pieces.terrain_facts(store_file, require_step=True)
         self.assertTrue(got["facts"])
         self.assertEqual(problems(got), [])
-        self.assertEqual(got["map"], {"sha1": "a" * 40})
+        self.assertNotIn("map", got)
 
     def test_the_stores_real_pieces_when_step_1t_has_run(self):
         try:

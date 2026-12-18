@@ -1,14 +1,13 @@
 ---
 id: "FIX.1116"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "60d2868e3448 2026-12-12"
 asked_user: "2026-12-16 60d2868e3448 476a38b555ce51a7 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # FIX.1116 — Footsteps not heard on the Road to the Grey Havens (1871) with the footstep sounds switched on

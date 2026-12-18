@@ -337,7 +337,7 @@ pathlib.Path('made.txt').write_text('door')
 print(json.dumps(dict(type='item.completed',item=dict(type='agent_message',text='Ready <test>'))))
 print(json.dumps(dict(type='turn.completed',usage=dict(input_tokens=20,cached_input_tokens=5,output_tokens=9))))"""
         with patch.object(status_store, "ROOT", self.root), patch.object(status_store, "read_events", return_value=events), \
-                patch.object(runner, "arguments", return_value=[sys.executable, "-c", script]), \
+                patch.object(runner, "arguments", side_effect=lambda job, text: ([sys.executable, "-c", script], text)), \
                 patch.object(status_store, "append", side_effect=lambda kind, fields: events.append(dict(kind=kind, at=status_store.stamp(), **fields))):
             runner.run(job["id"])
         job = workers.read()["jobs"][0]

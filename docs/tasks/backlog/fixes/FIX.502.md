@@ -34,6 +34,8 @@ A rule test on a synthetic map (two places far apart; a display change on one do
 for any map, not today's room lists; `tools/found_refresh.sh --dry-run` on main with the batch-2 pin taken out shows 0
 flagged for the Fornost road; `tools/quick_gate.sh`.
 
+Named checks: a new test: test_found_merge_local.py (to be written by the fix: a hand edit to a space sharing no room, way or front with a place leaves its found pieces, rooms and ids unchanged, on a synthetic map).
+
 ## Decisions and evidence
 
 Found by the map-edit batch 2 worker (2026-11-14, Road to Fornost, branch `mapedit/batch2-fornost-road`), by bisecting

@@ -24,6 +24,8 @@ Fact and owner: release export (tools/release/build.sh, export_presets.cfg); own
 
 tools/release/build.sh in a worktree after tools/worktree_setup.sh, with the stamps present; tests/test_export_presets* if one exists, else a check that the release presets exclude them.
 
+Named checks: tests/test_export_filters.py asserts that no release preset packs a file under native/ that the game does not load, the .so.key stamps included.
+
 ## Decisions and evidence
 
 2026-12-14 v0.2.2 build attempt 1 (storage/releases/v0.2.2.export.failed1.log). Workaround used: the stamps moved out of the build worktree before the build.

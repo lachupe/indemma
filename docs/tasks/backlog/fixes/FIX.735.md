@@ -37,6 +37,8 @@ A rule test on `lining()`'s output (the lip's outline is not four axis-aligned b
 Quick gate. Captures of 518 (and another way down in the land) day and night at the play camera, before and after.
 Client-built: no bake unless the ways are baked.
 
+Named checks: a new test: test_lining_ragged_lip.py (to be written by the fix: the lip over a way down cut in the land is not four axis-aligned boxes and no lip vertex lies inside the cut).
+
 ## Decisions and evidence
 
 - Split from FIX.715 by the Coordinator's read of the depth sheets on 2026-11-30 (cities track hand-over,
@@ -51,6 +53,12 @@ Validation: none
 Next action: design the lip in lining() (stones from the bank rocks or an irregular earth ring)
 Blockers / unverified: none
 
+## Capture
+
+Capture rooms: 518
+Capture set-up: #hour 12.5
+Capture set-up: #hour 22
+Look from the south at the shaft in the boulder ring, by day and by night.
 ## Superseded 2026-12-17 (old-bugs batch 12): FIX.795's way mouth draws it
 
 - The ask (a ragged lip of the surrounding stuff over a way down cut in the land, general for every such way) is what

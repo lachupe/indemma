@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/936-input-stamps-1216"
-assignment: {"session": "01ab0d71-576f-5153-9bbd-647eddb114b5", "machine": "archalpha", "started": "2026-12-16T08:43:39Z"}
 ---
 
 # FIX.936 — No input stamps on stored results: place readings' bundle_hash, the readings layers' input sums, people.json inputs, props digest (a pure key rename made each look stale)
@@ -64,3 +61,12 @@ data/world/relief.json `inputs.map.sha1` (bake/land/relief.py writes, bake/land/
 `map_sha256` in data/mobs/room_mobs.json, zone_models.json and readings/cloud/map-report.json; 18 drafts' `map.sha1`;
 found.json `layout_inputs`/`rule_inputs`; room_sounds.json.gz `groups_sha256`/`inputs`; data/world/manifest.json `inputs`
 (bake/needs.py's own record: decide (a) or keep as the store's).
+
+## State 2026-12-17 (old bugs batch 20)
+
+Slice 1 landed (efdcfb195d; relief note cee47c3301); the stage `gate` on fix/936-input-stamps-1216 is stale and cleared. Counts on
+main 708a8646f0 equal the ceilings of tests/test_stored_input_stamps.py: bundle_hash 560, map.sha1 18 (drafts), map_sha256 4,
+map.sha256 1 (world.json), groups_sha256 1 and room_sounds inputs 1, found.json layout_inputs 1 and rule_inputs 1, manifest.json and
+relief.json inputs 1 each. FIX.937 slice F3a (fix/937-land-map-hash-1217) stops the bake reading relief.json's inputs.map.sha1 and new
+relief readings writing it; relief.json keeps its old inputs block until the next reading, so no ceiling moves there.
+Next slice: option (b) for the place readings' bundle_hash (the largest ceiling): a record of the room facts read, no key spelling.

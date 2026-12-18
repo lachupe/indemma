@@ -211,13 +211,16 @@ static func class_of_kind(kind: String) -> String:
 ## or "" for a blow that says nothing about the weapon ("hit"). Smite is a heavy blow, most often a
 ## two-hander's; where only the verb is known it is taken for a crushing one.
 static func class_of_verb(verb: String) -> String:
+	var root: String = verb_root(verb)
+	return VERB_CLASSES[root] if not root.is_empty() else ""
+
+static func verb_root(verb: String) -> String:
 	var word: String = verb.strip_edges().to_lower()
 	if VERB_CLASSES.has(word):
-		return VERB_CLASSES[word]
-	# MUME writes the verb for someone else with an s: "slashes", "pierces".
+		return word
 	for ending: String in ["es", "s"]:
 		if word.ends_with(ending) and VERB_CLASSES.has(word.trim_suffix(ending)):
-			return VERB_CLASSES[word.trim_suffix(ending)]
+			return word.trim_suffix(ending)
 	return ""
 
 ## The kind a class is shown as (CLASS_KINDS), or "".

@@ -8,7 +8,7 @@ legacy_id: "FEAT.104"
 owner: "unassigned"
 ---
 
-# FEAT.104 — World scale: a landscape scale outdoors, scale classes underground, the walk unchanged
+# FEAT.104 — World scale underground: scale classes for caves, mines and halls, the walk unchanged (the outdoor landscape scale was replaced on 2026-11-16 by FEAT.291-300)
 ## Goal and scope
 
 The user, 2026-10-23: "We have indoor rooms, we have outdoor rooms. We have indoor moria rooms, which are sometimes

@@ -7,9 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "a73e244b86fa 2026-12-04"
-stage: "fixing"
-branch: "fix/hewn-816-s3"
-stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.816 — Hewn rooms drawn as the owner says: straight lines, rough flat floor, rough ceiling; one wall per side

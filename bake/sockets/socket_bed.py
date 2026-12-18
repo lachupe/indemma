@@ -27,18 +27,16 @@ entrances' doors and the solve; they move no water and read no side.
 """
 from __future__ import annotations
 
-import json
 import math
-import os
 import zlib
 
 import numpy as np
 
 from bake.shared import exit_rule
+from bake.shared import keyed_table
 from bake.sockets import bed_outline
 from bake.sockets import curtain_walls, gem_layout
 from bake.inputs import ditch_spec, hand_layers
-from bake.shared.common import PROJECT
 from bake.shared.surface_recipe import CLASS_OF
 
 UP_WAY = 2.0            # units: a way up from a room stands this over it (surface_io.UP_WAY, planes_faces.STEP_DEFAULT)
@@ -47,7 +45,7 @@ BORDER = 0.5            # units: the bed's apron round the gem's footprint, each
 ROUND = 1.0             # units: the bed's corners rounded by this (no square corner cut into the land)
 MOUNTAIN_SHARE = 0.8    # the most of its cells a gem takes in the mountains (the user, 2026-11-15)
 MOUNTAIN_CLASSES = ("mountains", "rock")
-PIECES = os.path.join(PROJECT, "data", "props", "imported_pieces.json")
+PIECES = keyed_table.path_of(keyed_table.PIECES)
 
 
 # =============================================================================================================================
@@ -260,12 +258,11 @@ def gem_pieces(path=PIECES):
     """{piece: its `gem` block} of the installed pieces (data/props/imported_pieces.json; tools/meshy_kit/install.py writes the block from
     the kit's item): the bake's only knowledge of a gem model."""
     try:
-        with open(path, encoding="utf-8") as handle:
-            pieces = json.load(handle).get("pieces") or {}
+        pieces = keyed_table.load(path)
     except OSError:
         return {}
-    return {name: dict(e["gem"], model_height=float(e.get("height") or 0.0)) for name, e in pieces.items()
-            if isinstance(e, dict) and isinstance(e.get("gem"), dict)}
+    return {name: dict(gem, model_height=float(pieces[name].get("height") or 0.0))
+            for name, gem in keyed_table.column(pieces, "gem").items() if isinstance(gem, dict)}
 
 
 PLUG_PIECE = "urgent_palisade_run_village"   # the plug's piece when the row names none: a 4 m run of pointed palisade logs (not a gate

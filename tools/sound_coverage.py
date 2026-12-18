@@ -177,7 +177,7 @@ def main():
         table = json.load(source)
     paths = readings_sound.reading_files(ROOT)
     if paths:
-        made = readings_sound.table(paths, ROOT / readings_sound.GROUPS)
+        made = readings_sound.table(paths, ROOT / readings_sound.GROUPS, ROOT / readings_sound.SEED)
         if made != table:
             errors.append('Room audio table differs from its readings')
     if errors:

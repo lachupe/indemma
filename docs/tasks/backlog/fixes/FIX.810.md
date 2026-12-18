@@ -67,3 +67,18 @@ Implemented: nothing yet; the registry row tree.size lists the copies.
 Validation: none
 Next action: a session takes the ticket, reads the owner and the listed copies, and moves them one at a time (delete the copy, drop its `known` line).
 Blockers / unverified: the counts and line numbers are from the read-only sweep at fdebc2276; re-read before editing.
+
+## State 2026-12-17 (old-bugs batch 15)
+
+Re-read against main df13338e84: nothing moved; the owner is still "planned". The tree.size forbid knows 7 files today
+(paths changed since the sweep): src/shared/rooms/terrain_placing.gd MAX_TREE_HEIGHT 7.5; src/shared/rooms/canopy_stand.gd
+TALL closed 9-13 / shaded 8-12 and LONE_TALL 11-14; src/runtime/rooms/band_growth.gd BAND_TALLEST 3.6, BAND_TREES 3.6-5.4;
+bake/side_pieces/side_pieces.py forest_edge (tree 5.5) and lone_tree (7.0); bake/side_pieces/side_compose.py and
+bake/side_pieces/canyon_dress.py (match the pattern by the names forest_edge/lone_tree as keys of other tables: footprint and
+class, not heights; the pattern should be narrowed for them); tools/feature_catalogue.py lone_tree h 8.0.
+The real remainder is one size table per growth class read by the game's dressers and the bake's side pieces. It touches the
+bake (side_pieces.py) and changes how tall trees stand where today's ranges disagree (the canopy's 9-14 against the cap 7.5 and
+the band's 3.6-5.4), so it needs a design call on the heights (Fable's look 2026-11-14 vs the cap), a package bake and pictures.
+Not done in this batch (a sprawling change, owned with FIX.798's size half).
+Pictures wanted on today's main: a closed wood room beside its own side band (does it read as one wood?), a lone big tree room,
+and a forest edge side piece, from the landscape view.

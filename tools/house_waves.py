@@ -772,16 +772,16 @@ def kept_answers(rows, path):
     return out
 
 
-# --- The house census layer (FIX.797 H1, ADR 0232) -----------------------------------------------------------------------------------
-# data/overlays/house_census.json (OverlaySchema.HOUSE_CENSUS_LAYER): the models this tool's rules chose for buildings no hand line names a
-# model for, frozen where the one chooser (DoorLook.building_model()) does not yet reach them. Under the hand layer, over the chooser: a hand's
-# line wins field by field. This module is its one writer (write_census()); a rule never writes a model into the hand layer.
+# --- The house census layer (FIX.797 H1, ADR 0232, ADR 0416) -------------------------------------------------------------------------
+# data/overlays/house_census.json (OverlaySchema.HOUSE_CENSUS_LAYER): what this tool's and tools/house_spaces.py's rules chose for buildings
+# (a model no hand line names, a room's `house_in_place` flag). Under the hand layer, over the chooser: a hand's line wins field by field.
+# write_census() is the file's one writer; a rule never writes its output into the hand layer.
 CENSUS = os.path.join(ROOT, "data", "overlays", "house_census.json")
-CENSUS_COMMENT = ["FIX.797 H1 (ADR 0232): the models the house census (tools/house_waves.py, FEAT.271) chose for buildings no hand line names a "
-                  "model for, kept where the one chooser (DoorLook.building_model()) does not yet reach them.",
-                  "Written only by tools/house_waves.py write_census(); it only shrinks: a line goes when the chooser reaches its look, a hand "
-                  "line names a model, or its building becomes a place of its own. Never edited by hand: a hand's model goes in "
-                  "data/overlays/layout_hand.json and wins."]
+CENSUS_COMMENT = ["FIX.797 H1, FIX.850 (ADR 0232, ADR 0416): what the house rules (tools/house_waves.py, tools/house_spaces.py, FEAT.271) chose "
+                  "for buildings: a model no hand line names, kept where the one chooser (DoorLook.building_model()) does not yet reach it, and the "
+                  "rooms' `house_in_place` flags of buildings drawn where they stand.",
+                  "Written only through tools/house_waves.py write_census(). Never edited by hand: a person's line goes in "
+                  "data/overlays/layout_hand.json and wins field by field."]
 # The step-2 migration's room whose hand note is the user's ask about something else (house_inside, "no stone enclosure round the
 # room"), while its model is the census's: moved by its key, the note stays on the hand line.
 CENSUS_TOO = {"mume:3790258": "FEAT.271 census (tools/house_waves.py type_of): 707 A Hunting Cabin's model; the user's words on its hand "
@@ -822,7 +822,7 @@ def merged_spaces(hand_spaces, census=None):
 def census_move(layer, census, spec, drop=(), apart=()):
     """FIX.797 H1: the models a rule chose out of the hand `layer` into the `census`, in place (pictures do not move: the same model, one layer
     lower, under no hand line). Rooms: a `house_model` whose line's own words name the census's rule (the step-2 note, place_by_hand.who_chose() None)
-    or CENSUS_TOO. Spaces: a `model` whose evidence names the waves' rule, or an `apart` legend home's (house_waves.json `apart`, the model
+    or CENSUS_TOO, and every `house_in_place` flag (a rule's field only, FIX.850), field by field. Spaces: a `model` whose evidence names the waves' rule, or an `apart` legend home's (house_waves.json `apart`, the model
     write_apart() wrote under the user's words); those of `drop` (the chooser picks the same model) lose it and go nowhere. `spec`: houses.json,
     whose `model` keys go too (an apply would put them back). Returns {moved rooms, moved spaces, dropped spaces}. Safe to run again."""
     import place_by_hand as hand
@@ -841,8 +841,12 @@ def census_move(layer, census, spec, drop=(), apart=()):
         else:
             continue
         moved_rooms.append(key)
+    for key, line in sorted((layer.get("rooms") or {}).items()):
+        if isinstance(line, dict) and "house_in_place" in line:
+            census.setdefault("rooms", {}).setdefault(key, {})["house_in_place"] = line.pop("house_in_place")
+            moved_rooms.append(key)
     for key in moved_rooms:
-        if not layer["rooms"][key]:
+        if key in layer["rooms"] and not layer["rooms"][key]:
             del layer["rooms"][key]
     for sid, line in sorted((layer.get("spaces") or {}).items()):
         if not isinstance(line, dict) or not line.get("model"):
@@ -861,7 +865,7 @@ def census_move(layer, census, spec, drop=(), apart=()):
         entry = (spec.get("spaces") or {}).get(sid)
         if isinstance(entry, dict):
             entry.pop("model", None)
-    return {"rooms": moved_rooms, "spaces": moved_spaces, "dropped": dropped}
+    return {"rooms": sorted(set(moved_rooms)), "spaces": moved_spaces, "dropped": dropped}
 
 
 def run_census_move(drop_file=None):
@@ -888,7 +892,7 @@ def run_census_move(drop_file=None):
         with open(spec_path, "w", encoding="utf-8") as handle:
             json.dump(spec, handle, indent=1, ensure_ascii=False)
             handle.write("\n")
-    print("house_waves: census move: %d room models, %d space models moved, %d dropped" % (len(done["rooms"]), len(done["spaces"]), len(done["dropped"])))
+    print("house_waves: census move: %d room lines, %d space models moved, %d dropped" % (len(done["rooms"]), len(done["spaces"]), len(done["dropped"])))
     return done
 
 
@@ -898,7 +902,7 @@ def main():
     ap.add_argument("--data", default=DATA)
     ap.add_argument("--table", default=TABLE)
     ap.add_argument("--shire", action="store_true", help="the dry run of the Shire wave only (house_shire.json, shire-wave-dry-run.md)")
-    ap.add_argument("--census-move", action="store_true", help="FIX.797 H1: move the models a rule chose out of the hand layer into the census")
+    ap.add_argument("--census-move", action="store_true", help="FIX.797 H1, FIX.850: move what a rule chose (models, in-place flags) out of the hand layer into the census")
     ap.add_argument("--drop", default=None, help="with --census-move: a JSON list (or {drop: ...}) of space ids whose rule model the chooser picks alike")
     a = ap.parse_args()
     if a.census_move:

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1403"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "01e0e776f70495badc3046ad64a9e80b"
 requested_at: "2026-12-08T21:47:02Z"
 landed: "62ba87491e16 2026-12-09"
-asked_user: "2026-12-16 62ba87491e16 0cc6fd319c15a1e3 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1403 — this exit north is problematic to recognise from south. 9209 should not draw any walls for open exit
@@ -132,3 +130,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1403.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance 2026-12-17: broken
+
+The user's words (tools/accept.py, 2026-12-17-2218-2.json):
+
+> Still exactly the same

@@ -21,9 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 - <Compatibility requirement when relevant.>
 
 ## Validation
-
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Named checks: tests/test_texture_imports.py asserts that every texture variant carries a valid image UID (Temple_Column_3 low variant included).
 
 ## Decisions and evidence
 

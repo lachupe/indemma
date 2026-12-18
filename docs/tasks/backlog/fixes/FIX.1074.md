@@ -47,6 +47,8 @@ Fact and owner: new: machine.package_live (tools/godot_slot.sh), machine.package
 Tests seen failing on the old code first (land_package 3 of 4, godot_slot 2 of 4, landing 2, preflight 5+1). Gate: quick_gate plain,
 GATE_JOBS=1, then handover_check. No package, bake or landing runs from this branch.
 
+Named checks: tests/test_land_package.py asserts that every step of a package runs from the landing worktree's own tools after the merge; tests/test_godot_slot.py asserts that a package is live while its lock is held and a reader removes nothing.
+
 ## Decisions and evidence
 
 - ADR 0323. Findings: `<storage>/bake-model/switch/landtools/FINDINGS.md`.
@@ -62,3 +64,9 @@ Implemented: see Acceptance.
 Validation: pending gate.
 Next action: gate, hand over; the coordinator lands it alone between packages.
 Blockers / unverified: none
+
+## Check 2026-12-17
+
+Verdict: done. Landed by merge 66caa829b6 (commits 96bb4d38f4..10fd62c599): package_live in tools/godot_slot.sh, LAYOUT CHANGED in
+preflight.py, --after-package waits in land.sh, phases and the merged tree's own tool exec in land_package.sh. Its six covering test
+modules pass on main (158 tests). The open follow-up is FIX.1168.

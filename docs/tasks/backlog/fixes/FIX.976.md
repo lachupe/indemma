@@ -49,9 +49,30 @@ the level is in the land.
 
 ## Handoff / resume
 
-Updated: 2026-12-07
-Commit: none
-Implemented: none
-Validation: none
-Next action: design the stamp step (where the fine stamp takes a footprint level)
-Blockers / unverified: lands after FIX.971
+Updated: 2026-12-17
+Commit: none for the first acceptance line; the second is on main
+Implemented: room_planes' levels reach footprint_levels from solve()'s result (bake/planes/planes_faces_stage.py takes them from it; no module global is read)
+Validation: none for left_off
+Next action: decide the order question below, then lay the level into the fine stamp
+Blockers / unverified: the order decision; a bake to judge
+
+## Old bugs check 2026-12-17
+
+The second acceptance line is done: planes_faces_stage.py takes the levels from solve()'s result. The first is still
+real: the current bake's planes_faces.json `footprint_levels.left_off` holds 12 footprints (among them
+a-shabby-stone-well at 21260, 21261 and 21266, entrance-to-the-ruins, in-a-cramped-tunnel at 16353, 16361 and 16439,
+and house-7360 at 7371). No code was started: the recorded design question comes first.
+
+## Question: the order of the footprint level and the side letters
+
+Laid into the land, the level changes the land the letters are measured on, while footprint_levels decides the level
+from the final letters. Options:
+
+1. (recommended) Decide each footprint's level once, from the letters before the stamp; stamp it; then closed_sides
+   measures the stamped land and its letters are final. footprint_levels only reads them for `meets` and `left_off`,
+   and never moves the level again. One pass, no loop; a level differs from today's where the stamped land changes a
+   letter rule 3 used.
+2. Keep "the final letter wins": stamp, measure, decide again, until the levels stop changing. Exact, but it is a loop
+   whose end is not proved, and a bound on it would be a clamp.
+3. No stamp: closed_sides closes a room's side toward a footprint whenever the room stands more than a step off the
+   level. Smallest change, but the player sees a face where today there is a seam and the land itself stays unlaid.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1383"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "bd41b2c41028103e60b6abe26f1af824"
 requested_at: "2026-12-08T21:15:51Z"
 landed: "62ba87491e16 2026-12-09"
-asked_user: "2026-12-16 62ba87491e16 cca982c09e1053d9 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1383 — and what is this set of walls? Thick, double. whitish
@@ -127,3 +125,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1383.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance 2026-12-16: broken
+
+The user's words (tools/accept.py, 2026-12-16-1807.json):
+
+> Still the same, added additional ticket with a photo
