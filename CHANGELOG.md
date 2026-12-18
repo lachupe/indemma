@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads.
+
+## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads (the forest's cover took a third of its former main-thread time).
+
 ## 2026-12-18 — Arriving at a new place no longer darkens the screen: you see the place being built and can move at once
 
 ## 2026-12-18 — The shader warm-up holds every kind the drawers declare, so a changed mesh format can no longer cause a compile freeze
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — The Journal names acceptance decisions, team waits stay out of Issues and resumed sessions clear old blockers.
 
 ## 2026-12-15 — The board shows running and waiting jobs, slot availability and usage for four CLI profiles with separate worker and coordinator priorities.
-
-## 2026-12-15 — A stale board tab can submit a decision after a restart without losing the note.
-
-## 2026-12-15 — Bells keep their direction, closed doors quiet nearby rooms, and distance and echo follow the listener as you move or peek.
