@@ -12,36 +12,34 @@ verification: {}
 # FIX.1277 — Launcher: release notes do not appear after restarting the launcher
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-19: "Launcher: release notes did not appear after restarting the launcher"
+Outcome: Keep showing the installed/current release's "What's new" notes in the launcher after restarting the launcher (including after a self-restart following an update, or when reopening the launcher while already up to date), instead of clearing the panel to `"Release notes appear here once an update is checked."`.
+Depends on: FEAT.558 (done)
+Constraints: ADR 0296 (`release.notes`). Keep notes sourced from the signed manifest (`LauncherPlan.release_notes` / installed manifest), never an unsigned side fetch.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: release.notes (owner `tools/release/notes.py:problems`; launcher reads via `src/runtime/launcher/launcher_plan.gd:release_notes` and `src/runtime/launcher/launcher_run.gd:notes`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- When the launcher restarts after installing an update (or starts while already on the latest release) and checks the remote manifest, `LauncherRun.notes` carries the release's notes from `result.plan.release_notes` (or the installed manifest when offline) and `LauncherWindow` displays them in the "What's New" panel.
+- When a release is offered (`Step.AVAILABLE`), downloading (`Step.FETCHING`), or already current (`Step.READY`), the notes panel shows the notes rather than the empty placeholder.
+- When a check fails (`Step.FAILED`), the error message still takes precedence as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast: `tests/launcher_install_smoke.gd` — add a regression case where `result.pending` is false and `result.plan.fetches` is empty (up-to-date / post-restart check) and verify `LauncherRun.notes` keeps `result.plan.release_notes`.
+- Deep: `tools/quick_gate.sh` and `tools/handover_check.sh` on the test machine.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Root cause observed in `src/runtime/launcher/launcher_run.gd` lines 182-183: `var fetched: bool = result.plan != null and (result.pending or not result.plan.fetches.is_empty())` followed by `notes = result.plan.release_notes if fetched else ""`. After a launcher restart (once the update is already installed), `result.pending` is `false` and `result.plan.fetches` is empty, so `fetched` is `false` and `notes` is wiped to `""`.
+- Also check whether the installed manifest preserves `notes` for offline starts when `result.plan` is null.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19 00:46 CET
+Commit: none (filed, ready for refinement/pickup)
+Implemented: none
+Validation: none
+Next action: Fix `LauncherRun.notes` population in `src/runtime/launcher/launcher_run.gd` (and installed-manifest fallback if needed) with regression test in `tests/launcher_install_smoke.gd`.
+Blockers / unverified: none
