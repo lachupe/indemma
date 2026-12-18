@@ -46,9 +46,21 @@ Fact and owner: how a prop kind is drawn: `MapProps.place`/`dress`, `RoomObjectV
 
 ## Handoff / resume
 
-Updated: 2026-12-17 (CET)
-Commit: ticket only (records/runtime-built-1217)
-Implemented: nothing yet
-Validation: none
-Next action: choose the variety set for the sign kit with the sign kit's owner, then build the prefab cache beside the Loading step
-Blockers / unverified: none
+Updated: 2026-12-18 (CET)
+Commit: perf/props-prefabs-1218 (off feat/room-chunks-1217 @ 88163885ca; FEAT.664's slice 4 as its own branch)
+Implemented: switch prepare_props (PerformanceSwitches, default off). PropPrefabs (src/runtime/bodies/prop_prefabs.gd, held in
+MaterialLibrary, facts row props.prefab) folds a made-in-code prop's plain mesh pieces into one merged mesh per material,
+vertex format and detail band; key = kind, appearance and the inputs the build read (RoomObjectView getters: variety, turn,
+openings); a key with no live part is laid without building. Fingerpost variety is a fixed set of 8 and a deathtrap's skull
+turn snaps to 0.1 rad, in both switch states. RoomFill plans every room's items at Loading and makes their prefabs and every
+prop model mesh they name (548) once models are in; the tiles stage's note counts them. Fire glows, lamp glows and room
+windows ask ShapeLibrary for one shared mesh a size (both switch states).
+Validation: tests/prop_prefabs_smoke.gd. Proof <storage>/props-1218/notes.md and proof/: whole map 3,415 made-in-code prop
+instances, 94 (kind, appearance), 106 prefabs, 27 MB; forest props 8,4xx -> 5,6xx nodes, unique meshes 607 -> 463, a
+fingerpost 80 -> 9 nodes; props.nodes a leg Bree 903-1,680 -> 494-523 ms, forest 597-934 -> 490-670 ms, its worst frame
+45-112 -> 24-48 ms; Loading time unchanged (the fill's 6-7 s of props slices run inside it), static RAM +250 MB; pictures
+on vs off within the noise.
+Next action: decide the switch's default with the user; explain props.slot rising 150-230 ms in the forest with the switch on
+(unexplained, machine loaded); the 30 ms frame target is not met in every run; ticket-1's "about 300 prop nodes" is out of
+reach while kit-model props are one node each (most of the remaining 5,600).
+Blockers / unverified: the warm-up-compiling forest walk (failure case) was not run on the laptop.

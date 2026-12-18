@@ -707,6 +707,25 @@
    "state": "open"
   },
   {
+   "id": "props.prefab",
+   "sees": "each made-in-code prop (RoomObjectView kinds: signs, fingerposts, warnings, racks, bridges...) drawn as one merged mesh per material, vertex format and detail band, keyed by kind, appearance and the inputs its build read (variety in a fixed set of eight, turn, openings); a prefab with no live part is laid without building, live parts (fires, lights, labels, scripted or marked nodes) stay nodes; every made-in-code prop and every prop model mesh the world's items name made in the Loading step when the performance switch prepare_props is on, else built as before",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/prop_prefabs.gd:PropPrefabs",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/bodies/sign_kit.gd",
+    "src/runtime/rooms/room_fill.gd",
+    "src/runtime/render/material_library.gd",
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/render/performance_switches.gd"
+   ],
+   "mirrors": [],
+   "drawn_check": "tests/prop_prefabs_smoke.gd (every made-in-code kind and appearance of the kind table drawn from its prefab: no more nodes, every triangle, the same looks, marks and place, within the pieces' bounds; whole prefabs share their meshes; six warnings of a kind one prefab; fire and lamp glows share one mesh a size)",
+   "ticket": "PERF.139",
+   "state": "open"
+  },
+  {
    "id": "room_shell.facts",
    "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, the main thread waiting so the knowledge stands still), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again",
    "stage": "game runtime",
