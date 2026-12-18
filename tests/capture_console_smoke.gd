@@ -102,6 +102,7 @@ func run() -> void:
 			"#cam pose takes the recorded position and angles and refuses a short line: %s" % [replies[19].get("error", "")])
 		check(is_equal_approx(rad_to_deg(app.rig.pitch), 45.8) and is_equal_approx(rad_to_deg(-app.rig.yaw), 90.0),
 			"#cam pose sets the orbit's heading and pitch as recorded")
+	await check_discovery(console)
 	var goto_at: int = events.find("goto_done")
 	var rooms_at: int = events.find("rooms_ready")
 	check(goto_at >= 0 and rooms_at > goto_at, "The goto's events in order, goto_done before rooms_ready: %s" % [events])
@@ -113,3 +114,34 @@ func run() -> void:
 		DirAccess.remove_absolute(dir)
 	print("Capture console smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func check_discovery(console: CaptureConsole) -> void:
+	var secrets: int = 0
+	for id: String in app.catalogue.rooms:
+		for direction: String in TypedRead.dict(app.catalogue.rooms[id], "exits"):
+			secrets += 1 if DiscoveryPolicy.secret_of(app.catalogue, id, direction) else 0
+	check(bool((await console.run("#cam third"))["ok"]), "#cam third ends ok")
+	var kept: Dictionary = app.settings.saved(Settings.CHARACTER, {})
+	check(bool((await console.run("#discovery unfound"))["ok"]), "#discovery unfound ends ok")
+	check(app.discovery.discovery_enabled() and found_exits() == 0 and app.knowledge.room_count() == app.catalogue.rooms.size(),
+		"#discovery unfound: Discovery mode on, every room entered, no secret exit found: %d found" % found_exits())
+	check(bool((await console.run("#discovery found"))["ok"]), "#discovery found ends ok")
+	check(app.discovery.discovery_enabled() and found_exits() == secrets,
+		"#discovery found: Discovery mode on and every secret exit found: %d of %d" % [found_exits(), secrets])
+	check(app.view_mode == CameraController.THIRD_PERSON and app.settings.saved(Settings.CHARACTER, {}) == kept,
+		"#discovery keeps the view and every character setting: %s" % [app.settings.saved(Settings.CHARACTER, {})])
+	check(not "Playing as" in app.console.transcript.get_parsed_text() + app.console.status.text,
+		"#discovery writes no profile notice where a picture shows it")
+	check(bool((await console.run("#discovery off"))["ok"]) and not app.discovery.discovery_enabled(),
+		"#discovery off ends Discovery mode after it was on")
+	check(app.view_mode == CameraController.THIRD_PERSON and app.settings.saved(Settings.CHARACTER, {}) == kept,
+		"#discovery off leaves the view and the character settings as they were")
+	var refused: Dictionary = await console.run("#discovery maybe")
+	check(not bool(refused["ok"]), "#discovery refuses another word: %s" % [refused.get("error", "")])
+
+func found_exits() -> int:
+	var count: int = 0
+	for exits: Variant in TypedRead.dict(app.knowledge.data, "exits").values():
+		for record: Variant in (exits as Dictionary).values():
+			count += 1 if (record as Dictionary).has("found") else 0
+	return count

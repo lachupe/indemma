@@ -20,10 +20,13 @@ var _seed: MapCatalogue
 var overlay: MapOverlay
 ## marks() by level, worked out when first asked for.
 var _marks_of: Dictionary[int, Array] = {}
+var _places: Array[Dictionary] = []
 
-func _init(seed_map: MapCatalogue, visual_data: MapOverlay = null) -> void:
+func _init(seed_map: MapCatalogue, visual_data: MapOverlay = null, candidates: Array[Dictionary] = []) -> void:
 	_seed = seed_map
 	overlay = visual_data
+	if _seed != null and _seed.layout != null:
+		_places = PlaceLabels.regions_first(candidates)
 
 ## Whether there is a map to draw at all.
 func ready() -> bool:
@@ -118,12 +121,8 @@ func room_of_server(mapid: int) -> String:
 	var room: String = str(_seed.server_ids.get(str(mapid), ""))
 	return room if has(room) else ""
 
-## The places' names to choose from (PlaceLabels.candidates()), regions first; none before the map is laid out.
-func places(registry: LandmarkRegistry) -> Array[Dictionary]:
-	var none: Array[Dictionary] = []
-	if _seed == null or _seed.layout == null:
-		return none
-	return PlaceLabels.regions_first(PlaceLabels.candidates(registry if registry != null else LandmarkRegistry.new(), _seed))
+func places() -> Array[Dictionary]:
+	return _places
 
 ## The ways into instances, caves and towns (PlaceLabels.entrances()); none before the map is laid out.
 func entrances() -> Array[Dictionary]:

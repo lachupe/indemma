@@ -750,23 +750,27 @@ func rooms_on(catalogue: MapCatalogue, z: int) -> PackedStringArray:
 	if not is_same(catalogue, _level_rooms_of) or catalogue.layout.version != _level_rooms_version \
 			or (_level_rooms_partial and z != 0):
 		_level_rooms_partial = false
-		_level_rooms.clear()
 		_level_rooms_of = catalogue
 		_level_rooms_version = catalogue.layout.version
-		var layout: MapLayout = catalogue.layout
-		var sorted: Dictionary[int, Array] = {}
-		for candidate: String in catalogue.rooms:
-			if layout.frame_of(candidate) != MapLayout.WORLD or layout.deathtrap(candidate):
-				continue
-			if layout.storey_in_space(candidate) != 0:
-				continue
-			var storey: int = layout.storey_of(candidate)
-			if not sorted.has(storey):
-				sorted[storey] = []
-			sorted[storey].append(candidate)
-		for z_level: int in sorted:
-			_level_rooms[z_level] = PackedStringArray(sorted[z_level])
+		_level_rooms = level_rooms_of(catalogue)
 	return _level_rooms.get(z, PackedStringArray())
+
+static func level_rooms_of(catalogue: MapCatalogue) -> Dictionary[int, PackedStringArray]:
+	var layout: MapLayout = catalogue.layout
+	var sorted: Dictionary[int, Array] = {}
+	for candidate: String in catalogue.rooms:
+		if layout.frame_of(candidate) != MapLayout.WORLD or layout.deathtrap(candidate):
+			continue
+		if layout.storey_in_space(candidate) != 0:
+			continue
+		var storey: int = layout.storey_of(candidate)
+		if not sorted.has(storey):
+			sorted[storey] = []
+		sorted[storey].append(candidate)
+	var levels: Dictionary[int, PackedStringArray] = {}
+	for z_level: int in sorted:
+		levels[z_level] = PackedStringArray(sorted[z_level])
+	return levels
 
 var _level_rooms_partial: bool = false
 

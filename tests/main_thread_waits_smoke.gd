@@ -12,7 +12,7 @@ const RULES: Array[Dictionary] = [
 		"why": "forks and waits: only the launcher, a small process of its own, never the game"},
 	{"call": "OS.create_process(", "only": ["res://src/runtime/features/demo_entry.gd", "res://src/runtime/launcher/launcher_run.gd"], "why": CLICK},
 	{"call": "OS.shell_open(", "only": ["res://src/runtime/hud/log_settings_dialog.gd", "res://src/runtime/hud/live_capture.gd",
-		"res://src/runtime/app/command_runner.gd", "res://src/runtime/launcher/launcher_window.gd"], "why": CLICK},
+		"res://src/runtime/app/command_runner.gd", "res://src/runtime/launcher/launcher_window.gd", "res://src/runtime/hud/sound_page.gd"], "why": CLICK},
 ]
 
 var failed: bool = false

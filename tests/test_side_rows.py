@@ -16,7 +16,6 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RECORD = 21
 SIDES = ("north", "east", "south", "west")
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 DECIDED = ("closed", "void", "opening", "drawn")
@@ -24,16 +23,10 @@ DECIDED = ("closed", "void", "opening", "drawn")
 
 def header_rows(raw):
     """(the header's edge keys with a row: a piece, land, city, interface or held) of side_pieces.bin's bytes."""
-    if raw[:1] == b"Z":
-        from compression import zstd
-        raw = zstd.decompress(raw[1:])
-    elif raw[:1] == b"D":
-        import zlib
-        raw = zlib.decompress(raw[1:])
-    size = struct.unpack_from("<I", raw, 4)[0]
-    header = json.loads(raw[8:8 + size])
-    body = raw[8 + size:]
-    drawn = {struct.unpack_from("<I", body, at * RECORD + 17)[0] for at in range(header.get("count", len(body) // RECORD))}
+    sys.path.insert(0, ROOT)
+    from bake.side_pieces import side_pieces_file
+    header, rec = side_pieces_file.of_bytes(raw)
+    drawn = set(rec["edge"].tolist())
     rows = {key for i, key in enumerate(header["edges"]) if i in drawn}
     for name in ("land", "city", "interface", "held"):
         rows |= set(header.get(name) or ())
@@ -63,10 +56,12 @@ class Rule(unittest.TestCase):
         self.assertEqual(unrecorded(edges, rows), ["2:west", "3:north"])
 
     def test_every_list_of_the_header_is_a_row(self):
-        header = {"edges": ["a:east|", "b:east|", "c:east|", "d:east|", "e:east|"], "land": ["b:east|"], "city": ["c:east|"],
-                  "held": {"d:east|": "open"}}
+        sys.path.insert(0, ROOT)
+        from bake.side_pieces import side_pieces_file
+        header = {"schema": side_pieces_file.SCHEMA, "count": 1, "edges": ["a:east|", "b:east|", "c:east|", "d:east|", "e:east|"],
+                  "land": ["b:east|"], "city": ["c:east|"], "held": {"d:east|": "open"}}
         head = json.dumps(header).encode()
-        raw = b"SIDP" + struct.pack("<I", len(head)) + head + bytes(17) + struct.pack("<I", 0)
+        raw = b"SIDP" + struct.pack("<I", len(head)) + head + side_pieces_file.RECORD.itemsize * b"\0"
         self.assertEqual(header_rows(raw), {"a:east|", "b:east|", "c:east|", "d:east|"})
 
 

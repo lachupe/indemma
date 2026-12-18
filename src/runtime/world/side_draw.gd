@@ -7,20 +7,7 @@ const KIND_OF: Dictionary[String, String] = {
 	"mouth": "", "scree": "rock", "thicket": "mound", "lip_crag": "rock", "crown": "", "limb": "", "block": "",
 	"wall_broken": "wall", "fence_fallen": "fence_post_rail", "ruin_run": "wall", "ruin_breach": "wall", "ruin_run_numenorean": "wall",
 }
-const MODEL_OF: Dictionary[String, Array] = {
-	"lip_crag": ["urgent_crest_overhang_crag"], "thicket": ["m1121_thicket_dense", "m1121_thicket_open"],
-	"step": ["urgent_trail_step_module"],
-	"tuft": ["m1121_tussock"], "log": ["m1121_log_fallen"],
-	"rock": ["m1121_boulder", "m1121_rock_angular", "m1121_rock_slab"], "stone": ["m1121_stones"], "rubble": ["m1121_stones"],
-	"scree": ["m1121_scree"],
-	"ice": ["mapedit_ice_mound", "mapedit_ice_mound"],
-	"fence": ["m1121_fence_split_rail", "m1121_fence_split_rail", "m1121_fence_split_rail", "m1121_fence_wattle"],
-	"wall_broken": ["desolation_models_dry_stone_field_wall_broken"], "fence_fallen": ["desolation_models_post_rail_fence_fallen"],
-	"ruin_run": ["desolation_models_ruin_wall_mannish_run"], "ruin_breach": ["desolation_models_ruin_wall_mannish_breach"],
-	"ruin_run_numenorean": ["desolation_models_ruin_wall_numenorean_run"],
-	"wall": ["urgent_town_wall_stone_module"],
-}
-const CLOSED_MODEL: Dictionary[String, int] = {"thicket": 0}
+const FAMILIES: JSON = preload("res://data/props/side_families.json")
 const VARIANT: String = "#"
 const MODEL_TRIAL_ENV: String = "INDEMMA_SIDE_MODELS"
 const LEAFY: PackedStringArray = ["thicket"]
@@ -30,7 +17,6 @@ const TREES: Array[String] = ["tree_broadleaf", "tree_broadleaf_b", "tree_broadl
 const UNDERGROWTH: PackedStringArray = ["tuft", "thicket"]
 const UNDERGROWTH_VALUE: float = 0.46
 const UNDERGROWTH_SATURATION: float = 0.32
-const LINEAR: PackedStringArray = ["wall", "fence", "log", "limb", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"]
 const THIN: Dictionary[String, float] = {"lintel": 0.35, "limb": 0.38}
 const CANOPY_PIECES: PackedStringArray = ["crown", "limb"]
 const DEEPER: Dictionary[String, float] = {"ruin_run": 1.6, "ruin_breach": 1.6, "ruin_run_numenorean": 1.4, "ice": 0.6}
@@ -68,7 +54,6 @@ var _source: Object = null
 var _origin := Vector3i(1 << 30, 0, 0)
 var _meshes: Dictionary[String, Mesh] = {}
 var _facts: Dictionary = {}
-var _files: Dictionary[String, Dictionary] = {}
 var _dial: Dictionary = {}
 var _dial_source: Dictionary = {}
 var async: bool = false
@@ -217,7 +202,6 @@ func _reset_models() -> void:
 	clear()
 	_meshes.clear()
 	_facts = {}
-	_files = {}
 
 func take_pieces(wanted: SidePieces) -> void:
 	if is_same(wanted, pieces):
@@ -581,13 +565,7 @@ func tile_job(tile: Vector4i) -> Dictionary:
 			if not pieces.shell_wall(at):
 				kits.append(at)
 			continue
-		if mesh_name != "tree" and not _files.has(mesh_name):
-			if _files.is_read_only():
-				_files = _files.duplicate()
-			_files[mesh_name] = model_facts(mesh_name)
 		records.append(at)
-	if not _files.is_read_only():
-		_files.make_read_only()
 	var ground: GroundHeight = catalogue.layout.ground if catalogue != null and catalogue.layout != null else null
 	if ground == null or not ground.has_land() or tile.x != 0 or tile.y != 0:
 		ground = null
@@ -598,7 +576,7 @@ func tile_job(tile: Vector4i) -> Dictionary:
 		_dial_source = source
 		_dial = source.duplicate(true)
 		_dial.make_read_only()
-	return {"tile": tile, "pieces": pieces, "records": records, "kits": kits, "banks": bank_records(tile), "facts": shared_facts(), "files": _files, "dial": _dial,
+	return {"tile": tile, "pieces": pieces, "records": records, "kits": kits, "banks": bank_records(tile), "facts": shared_facts(), "dial": _dial,
 		"looks": _looks, "ground": ground}
 
 func shared_facts() -> Dictionary:
@@ -617,7 +595,7 @@ func learn(names: PackedStringArray) -> void:
 		else:
 			var shape: Mesh = mesh_of(fact)
 			var base: String = base_of(fact)
-			var own: bool = NatureKit.is_tree(base) or modelled(base)
+			var own: bool = NatureKit.is_tree(base) or modelled(fact)
 			_facts[fact] = {"shape": shape != null, "foot": shape.get_aabb().position.y if shape != null else 0.0,
 				"fit": fit_of(base, shape) if shape != null else Vector2.ONE, "own": own,
 				"palette": shape != null and DialRanks.palette_drawn(shape, null)}
@@ -626,7 +604,6 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 	var tile: Vector4i = job["tile"]
 	var table: SidePieces = job["pieces"]
 	var facts: Dictionary = job["facts"]
-	var files: Dictionary = job["files"]
 	var dial: Dictionary = job["dial"]
 	var looks: Dictionary = job["looks"]
 	var ground: GroundHeight = job["ground"]
@@ -658,8 +635,7 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 			basis = Basis(Vector3.UP, float(one["yaw"])).scaled(Vector3(rise, rise, rise))
 			local.y -= ForestBand.SINK
 		else:
-			var file: Dictionary = files[mesh_name]
-			drawn = variant_from(mesh_name, edge, float(one["x"]), float(one["y"]), bool(one.get("closes", false)), file)
+			drawn = drawn_of(mesh_name, int(one["variant"]))
 			var layer: Dictionary = facts.get(drawn, {})
 			if layer.is_empty():
 				missing[drawn] = true
@@ -672,7 +648,7 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 			if not low_tone(drawn).is_empty():
 				high = minf(across, high)
 			basis = Basis(Vector3.UP, float(one["yaw"])) * Basis.from_scale(Vector3(across, high, deep_of(mesh_name, drawn, across, fit.x)))
-			if bool(file["modelled"]):
+			if bool(layer["own"]):
 				local.y -= float(layer["foot"]) * high
 			elif mesh_name in UNDERGROWTH:
 				colour = lifted_colour(colour)
@@ -775,27 +751,8 @@ static func ranged(key: String) -> bool:
 static func base_of(key: String) -> String:
 	return key.trim_suffix(CLOSING).get_slice(VARIANT, 0)
 
-static func variant_of(mesh_name: String, edge: int, x: float, y: float, closes: bool = false) -> String:
-	return variant_from(mesh_name, edge, x, y, closes, model_facts(mesh_name))
-
-static func model_facts(mesh_name: String) -> Dictionary:
-	var installed: Array = models_of(mesh_name).map(func(model: Variant) -> bool: return NatureKit.has(str(model)))
-	installed.make_read_only()
-	var closed: int = CLOSED_MODEL.get(mesh_name, -1)
-	var result := {"models": installed, "modelled": not installed.is_empty() and bool(installed[0]),
-		"closed": closed >= 0 and closed < installed.size() and bool(installed[closed])}
-	result.make_read_only()
-	return result
-
-static func variant_from(mesh_name: String, edge: int, x: float, y: float, closes: bool, file: Dictionary) -> String:
-	var installed: Array = file["models"]
-	if installed.size() < 2 or not bool(file["modelled"]):
-		return mesh_name
-	if closes and bool(file["closed"]):
-		return mesh_name + VARIANT + str(CLOSED_MODEL[mesh_name])
-	var n: int = edge * 2654435761 if mesh_name in LINEAR else int(floor(x * 4.0)) * 73856093 ^ int(floor(y * 4.0)) * 19349663
-	var at: int = posmod(n ^ (n >> 13), installed.size())
-	return mesh_name + VARIANT + str(at) if bool(installed[at]) else mesh_name
+static func drawn_of(mesh_name: String, variant: int) -> String:
+	return mesh_name + VARIANT + str(variant) if models_of(mesh_name).size() > 1 else mesh_name
 
 func build_tile(tile: Vector4i) -> void:
 	FrameBudget.begin(&"side_draw.poses")
@@ -968,7 +925,7 @@ func course_piece(mesh_name: String, wide: float) -> Dictionary:
 		return {}
 	var base: String = base_of(mesh_name)
 	var fit: Vector2 = fit_of(base, mesh)
-	return {"mesh": mesh, "depth": mesh.get_aabb().size.z * deep_of(base, mesh_name, wide * fit.x, fit.x), "modelled": modelled(base)}
+	return {"mesh": mesh, "depth": mesh.get_aabb().size.z * deep_of(base, mesh_name, wide * fit.x, fit.x), "modelled": modelled(mesh_name)}
 
 static func piece_mesh(key: String) -> Mesh:
 	var mesh_name: String = key.trim_suffix(CLOSING)
@@ -977,10 +934,8 @@ static func piece_mesh(key: String) -> Mesh:
 		made = null
 	elif NatureKit.is_tree(mesh_name):
 		made = tree_mesh(mesh_name)
-	elif modelled(base_of(mesh_name)):
-		var models: Array = models_of(base_of(mesh_name))
-		var at: int = int(mesh_name.get_slice(VARIANT, 1)) if mesh_name.contains(VARIANT) else 0
-		made = NatureMeshes.mesh(str(models[clampi(at, 0, models.size() - 1)]))
+	elif modelled(mesh_name):
+		made = NatureMeshes.mesh(model_of(mesh_name))
 		if made != null and base_of(mesh_name) in LEAFY:
 			made = leaves(made, key.ends_with(CLOSING))
 		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty()):
@@ -1005,18 +960,29 @@ static func part_node(node: Node3D, part: Vector2i) -> Node3D:
 		node.add_child(found)
 	return found
 
-static func modelled(mesh_name: String) -> bool:
-	return not model_of(mesh_name).is_empty() and NatureKit.has(model_of(mesh_name))
+static func modelled(key: String) -> bool:
+	return not model_of(key).is_empty() and NatureKit.has(model_of(key))
 
-static func model_of(mesh_name: String) -> String:
-	var models: Array = models_of(mesh_name)
-	return "" if models.is_empty() else str(models[0])
+static func model_of(key: String) -> String:
+	var models: Array = models_of(base_of(key))
+	var at: int = variant_in(key)
+	return str(models[at]) if at < models.size() else ""
+
+static func variant_in(key: String) -> int:
+	var drawn: String = key.trim_suffix(CLOSING)
+	return int(drawn.get_slice(VARIANT, 1)) if drawn.contains(VARIANT) else 0
+
+static func family(mesh_name: String) -> Dictionary:
+	return ((FAMILIES.data as Dictionary).get("families", {}) as Dictionary).get(mesh_name, {}) as Dictionary
+
+static func linear(mesh_name: String) -> bool:
+	return bool(family(mesh_name).get("linear", false))
 
 static func models_of(mesh_name: String) -> Array:
 	for pair: String in OS.get_environment(MODEL_TRIAL_ENV).split(",", false):
 		if pair.get_slice("=", 0) == mesh_name:
 			return [pair.get_slice("=", 1)]
-	return MODEL_OF.get(mesh_name, [])
+	return family(mesh_name).get("models", []) as Array
 
 static func deep_of(mesh_name: String, drawn: String, across: float, fit_x: float) -> float:
 	var deep: float = float(THIN.get(mesh_name, 0.0)) * fit_x
@@ -1026,16 +992,16 @@ static func deep_of(mesh_name: String, drawn: String, across: float, fit_x: floa
 
 static func low_tone(drawn: String) -> Array:
 	var looks: Dictionary = LOW_LOOK.get(base_of(drawn), {})
-	var at: int = int(drawn.get_slice(VARIANT, 1)) if drawn.contains(VARIANT) else 0
+	var at: int = variant_in(drawn)
 	return [looks[at]] if looks.has(at) else []
 
 static func fit_of(mesh_name: String, shape: Mesh) -> Vector2:
 	var facts: Dictionary = (shape as StandInMesh.Shape).facts if shape is StandInMesh.Shape else {}
 	if facts.is_empty():
 		var box: AABB = shape.get_aabb() if shape != null else AABB(Vector3.ZERO, Vector3.ONE)
-		var long: float = box.size.x if mesh_name in LINEAR else maxf(box.size.x, box.size.z)
+		var long: float = box.size.x if linear(mesh_name) else maxf(box.size.x, box.size.z)
 		return Vector2(1.0 / maxf(long, 0.001), 1.0 / maxf(box.size.y, 0.001))
-	var length: float = (facts["extent"] as Vector3).x if mesh_name in LINEAR else 2.0 * float(facts["radius"])
+	var length: float = (facts["extent"] as Vector3).x if linear(mesh_name) else 2.0 * float(facts["radius"])
 	return Vector2(1.0 / maxf(length, 0.001), 1.0 / maxf(float(facts["height"]), 0.001))
 
 static func leaves(source: Mesh, closes: bool = false) -> Mesh:

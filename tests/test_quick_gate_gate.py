@@ -62,6 +62,29 @@ class Gate(Scratch):
         self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
         self.assertIn("not a full gate", refused.stdout)
 
+    def test_a_gate_waits_for_its_token_and_a_package_member_takes_none(self):
+        tokens = self.tmp / "tokens"
+        tokens.mkdir()
+        ahead = subprocess.Popen(["sleep", "60"])
+        self.addCleanup(ahead.wait)
+        self.addCleanup(ahead.kill)
+        born = Path(f"/proc/{ahead.pid}/stat").read_text().rsplit(") ", 1)[1].split()[19]
+        (tokens / f"{1:016d}{ahead.pid:08d}").write_text(f"{ahead.pid} {born}\n")
+        wait = dict(GATE_TOKEN_DIR=str(tokens), GATE_TOKENS="1", GATE_TOKEN_WAIT="1", GATE_TOKEN_POLL="0.05")
+        done = self.run_in("tools/quick_gate.sh", "alpha_smoke", **wait)
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NO GATE TOKEN", done.stdout)
+        self.assertEqual(self.engine_ran(), [])
+        self.assertEqual(len(list(tokens.iterdir())), 1)
+        done = self.run_in("tools/quick_gate.sh", "alpha_smoke", GODOT_SLOT_PACKAGE="1", **wait)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.engine_ran(), ["alpha_smoke"])
+        ahead.kill()
+        ahead.wait()
+        done = self.run_in("tools/quick_gate.sh", "alpha_smoke", **wait)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(list(tokens.iterdir()), [], "the stale token is removed and the gate's own given back")
+
     def test_full_gate_can_add_tests_for_landing(self):
         (self.repo / "tests/beta_smoke.gd").write_text("changed\n")
         head = self.commit("changed test")
