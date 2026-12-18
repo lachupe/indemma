@@ -133,7 +133,7 @@ Fact and owner: new: `room_chunks.ready` (the RAM level of room tiles and the me
 
 ## Handoff / resume
 
-Updated: 2026-12-18 Europe (session 4)
+Updated: 2026-12-18 Europe (session 5)
 Commit: see branch feat/room-chunks-1217
 Session 4 (the user's performance switches, Decisions 2026-12-18): `PerformanceSwitches` owns the `[performance]`
 section (`prepare_world` moved there, `prepare_wall_facts` new, default Off; environment words and `--prepare-world=on`
@@ -181,9 +181,11 @@ every room of the world (two rounds, discovery off and half visited). Proof (`<s
 - RAM static at the first leg: on 5,493-5,673 MB, off 3,794-3,857 MB (all prepared parts).
 - Pictures, pixels over 8/255, on vs off: spawn (halls, indoor) 0.18-0.44 %, Bree (roofs) 0.07-1.59 %, forest
   0.08-0.22 % (one 4.4 % canopy shimmer in h-p1-ab against all runs); noise 0.12-1.79 %. Within the noise.
-Next action: the main-thread room cost left is the nodes (room.sides 200-440 ms a leg: the boundary holders, RockMass
-faces, arches, signs, exit labels); faces and their meshes as a pure mesh step is the next cut. The walls' facts
-are a switch, default Off (session 4); a bake step calling ShellFacts.of with the asks recorded would make them free. Then props (slice 4) and the ring (slice 5).
+Next action: rock faces as a pure arrays step (`FaceInput` from catalogue, overlay and the fill's floors; `face_rows` /
+`cliff_rows` without nodes; knowledge and the walls' heights as variants picked at attach; made by the fill on workers;
+a parity probe against the build), then the doorway parts (arches, fronts, scrambles: 180 ms a forest leg). The walls'
+facts are a switch, default Off (session 4); a bake step calling ShellFacts.of with the asks recorded would make them
+free. Then props (slice 4) and the ring (slice 5).
 Slice 5.1 (session 5, per-part timing): `RoomSides.build_side`'s unread BuildClock laps became FrameBudget scopes inside
 `room.sides`: `side.shaft`, `side.seacliff`, `side.face` (faces and cliffs), `side.lips`, `side.scramble`, `side.arches`,
 `side.fronts`. Cold run, prepare_world on (`<storage>/room-chunks-1217/proof6/`, s1): side.face Bree 131.7 ms a leg
@@ -197,5 +199,21 @@ cover cut to its window, the gate leaf and the cloth sheet (`WayObject.prepare`,
 room's build calls) plus the woven and web materials. Gate leaves (`leaf_model`, `gate_mesh`) are now made once per size
 (they were made again for every leaf). Off, the same functions make each piece when a room first asks.
 Validation: room_tiles_smoke fill_makes_the_pieces.
+Slice 5.3 (session 5, ground cover off the main thread): `CoverSettle` (src/runtime/world/cover_settle.gd) works out a
+planned cover row's place (ground, slope, water, paths, footprints), look and pose from the layout and the surface's
+images alone; the look table (models checked on disk once per detail preset, not once a row) is made once. New switch
+`prepare_cover` ("Lay the ground cover on worker threads", `INDEMMA_PREPARE_COVER`, default Off): on, the plan job settles
+the whole chunk on its worker and makes the new clump arrays there; the main thread applies the budgets and hands the
+batches over. Off, the same `settle_row` runs on the main thread in the old slices. The arrival hold (PERF.148's
+ViewHold) is not in this branch, so the arrival chunks are not held for.
+Measured slices 5.2 and 5.3 (`<storage>/room-chunks-1217/proof6/`, series t, prepare_world on in both, the two new
+switches off vs on, cold a and warm b, c alternating; notes.md "Session 5"): forest leg cover.settle 512-585 -> 244-320
+ms (worst 36-69 -> 27-46), its rows on the main thread 615-719 -> 198-227 ms, grass.settle 269-318 -> 70-83 ms (worst
+13 -> 3-7); before this session the cover took 725-1,084 ms a forest leg with frames of 92-148 ms. Cave formation shapes
+in the Bree leg 130-343 ms (worst 36-227 ms in one frame) -> 0. Faces, arches, fronts unchanged (not moved). Loading
+unchanged within noise (tiles done 31.6-56.8 s off vs 33.0-54.1 s on); the fill's pieces take 1.6-1.8 s of its
+main-thread slices (80,424 pieces); RAM static +15-20 MB. Pictures off vs on within the noise (0.04-0.24 % against
+0.20-1.76 %). Rock faces (the brief's step 2) are not done: 102-132 ms a Bree leg (worst 3.2-16.8 ms), 5 ms in the
+forest; what the split needs and the plan are in notes.md ("Step 2").
 Blockers / unverified: not measured on the laptop. The landing gate's only reds are FEAT.655's bake-waiting ones
 (side_draw_smoke, side_one_drawer_smoke, variance_smoke).
