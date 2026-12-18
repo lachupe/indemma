@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
 """The worker types of ADR 0412 for every agent we run (FEAT.656): one neutral source per type in docs/agents/types,
-and the native form Claude Code, Codex and Antigravity read, generated from it.
+and the native form Claude Code, Codex and Antigravity read, generated from it; and the skills' discovery links (FEAT.665).
 
-    tools/agent_types.py            # write each harness's files
-    tools/agent_types.py --check    # exit 1 when a generated file is missing, stale, edited by hand or left over
+    tools/agent_types.py            # write each harness's files and skill links
+    tools/agent_types.py --check    # exit 1 when a generated file or link is missing, stale, edited by hand or left over
 
 A source is front matter (description, tools in neutral words, compact: the compaction window in tokens, tier: the
 model tier) and the card text. Claude Code reads .claude/agents/indemma-TYPE.md, Antigravity .agents/agents/indemma-TYPE.md,
 Codex .codex/agents/indemma-TYPE.toml (a role for spawned agents; `codex exec` takes the same limits as flags, see
 tools/status_providers.py typed_command).
+
+A skill's one body is skills/GROUP/NAME/SKILL.md, GROUP a group of docs/agents/skills.md. Claude Code finds skills only at
+.claude/skills/NAME and Codex at .agents/skills/NAME: each is a relative link to the body. A real folder there is reported,
+never removed.
 """
 import argparse
 import json
+import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +30,8 @@ AGY_TOOLS = {"shell": ["run_command", "command_status", "send_command_input"], "
              "search": ["grep_search", "find_by_name"], "edit": ["replace_file_content", "multi_replace_file_content"],
              "write": ["write_to_file"], "web": ["search_web", "read_url_content"]}
 FORMS = {".claude/agents": ".md", ".agents/agents": ".md", ".codex/agents": ".toml"}
+SKILLS = "skills"
+SKILL_LINKS = (".claude/skills", ".agents/skills")
 
 
 @dataclass(frozen=True)
@@ -124,13 +131,72 @@ def leftovers(root: Path, files: dict[Path, str]) -> list[Path]:
                   if path not in files)
 
 
+def skill_bodies(root: Path = ROOT) -> dict[str, Path]:
+    bodies = {}
+    for body in sorted((root / SKILLS).glob("*/*/SKILL.md")):
+        name = body.parent.name
+        if name in bodies:
+            raise ValueError(f"{SKILLS}: skill {name} is in two groups, {bodies[name].parent.name} and {body.parent.parent.name}")
+        bodies[name] = body.parent
+    return bodies
+
+
+def skill_links(root: Path = ROOT) -> dict[Path, str]:
+    return {root / folder / name: os.path.relpath(body, root / folder)
+            for folder in SKILL_LINKS for name, body in skill_bodies(root).items()}
+
+
+def stale_links(root: Path, links: dict[Path, str]) -> list[Path]:
+    return sorted(path for folder in SKILL_LINKS if (root / folder).is_dir()
+                  for path in (root / folder).iterdir() if path not in links)
+
+
+def link_problems(root: Path = ROOT) -> list[str]:
+    links = skill_links(root)
+    found = []
+    for path, target in links.items():
+        place = path.relative_to(root)
+        if path.is_symlink():
+            if os.readlink(path) != target:
+                found.append(f"{place}: points to {os.readlink(path)}, not {target}")
+        elif path.exists():
+            found.append(f"{place}: a real folder, not a link (one body only, in {SKILLS}/)")
+        else:
+            found.append(f"{place}: missing")
+    found += [f"{path.relative_to(root)}: no skill in {SKILLS}/" for path in stale_links(root, links)]
+    return found
+
+
+def write_links(root: Path = ROOT) -> list[str]:
+    links = skill_links(root)
+    changed = []
+    for path, target in links.items():
+        if path.is_symlink() and os.readlink(path) == target:
+            continue
+        if path.exists() and not path.is_symlink():
+            changed.append(f"kept {path.relative_to(root)}: a real folder, not a link (move it into {SKILLS}/)")
+            continue
+        if path.is_symlink():
+            path.unlink()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.symlink_to(target)
+        changed.append(f"linked {path.relative_to(root)} -> {target}")
+    for path in stale_links(root, links):
+        if path.is_symlink():
+            path.unlink()
+            changed.append(f"removed {path.relative_to(root)}")
+        else:
+            changed.append(f"kept {path.relative_to(root)}: a real folder with no skill in {SKILLS}/")
+    return changed
+
+
 def problems(root: Path = ROOT) -> list[str]:
     files = outputs(root)
     found = [f"{path.relative_to(root)}: missing" for path in files if not path.is_file()]
     found += [f"{path.relative_to(root)}: differs from docs/agents/types (stale or edited by hand)"
               for path, text in files.items() if path.is_file() and path.read_text(encoding="utf-8") != text]
     found += [f"{path.relative_to(root)}: no source in docs/agents/types" for path in leftovers(root, files)]
-    return found
+    return found + link_problems(root)
 
 
 def write(root: Path = ROOT) -> list[str]:
@@ -144,7 +210,7 @@ def write(root: Path = ROOT) -> list[str]:
     for path in leftovers(root, files):
         path.unlink()
         changed.append(f"removed {path.relative_to(root)}")
-    return changed
+    return changed + write_links(root)
 
 
 def main() -> int:

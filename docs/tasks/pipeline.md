@@ -4,18 +4,19 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 10, package 0, baking 0, shots 31, live 39, user 19 (99 in flight).
+Counts: fixing 0, gate 11, package 0, baking 0, shots 31, live 39, user 19 (100 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
-## gate (10) — branch waiting for or in the quick gate
+## gate (11) — branch waiting for or in the quick gate
 
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
 - [FIX.1020](../../docs/tasks/backlog/fixes/FIX.1020.md) Door 18534 south: its leaf reaches 4.05 into the lid of its building (open, P1) — fix/1020-found-built-face-1217 — no note
 - [PERF.127](../../docs/tasks/backlog/perf/PERF.127.md) A Loading models step at start fills a never-released models cache wi… (open, P1) — fix/loading-next-1217 — no note
 - [FEAT.657](../../docs/tasks/backlog/features/FEAT.657.md) Rooms inside a tree trunk are round wooden hollows of the cave shell,… (open, P2) — feat/tree-hollows-1217 — no note
+- [FEAT.665](../../docs/tasks/backlog/features/FEAT.665.md) Skills in folders by group, a knowledge push tool and knowledge skills (open, P2) — feat/skill-folders-1218 — no note
 - [FIX.484](../../docs/tasks/backlog/fixes/FIX.484.md) Instance culture mannish picks a town house for mud huts (12864) and… (open, P2) — fix/484-hut-culture-1217@e51bb5e6fe — people fix gated (Refs, needs a bake); the model rule remainder stays open after it lands
 - [FIX.957](../../docs/tasks/backlog/fixes/FIX.957.md) Open sides of model-building rooms whose kit pieces stand on another… (open, P2) — fix/957-storey-off-land-1217 — no note
 - [FIX.974](../../docs/tasks/backlog/fixes/FIX.974.md) The cave shell's plane of who owns the rock is storey-blind: kept roo… (open, P2) — fix/974-shell-plane-storeys-1217 — no note
