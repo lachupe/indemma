@@ -39,6 +39,13 @@ Fact and owner: none; measurement only.
 
 - Study "Unsure": the laptop factors (2-3x CPU, 8x for a place build) are estimates.
 
+
+### Laptop run 2026-12-17 (evidence)
+
+The user, 2026-12-17, about this laptop run: "Basically it was lagging a lot, still. Took some 10-20 seconds untol every detail loaded. Froze quite a bit".
+Report: storage/perf/laptop-run-2026-12-17-2123.md (laptop, main 65f370d5d1, Godot 4.7.2, Intel ARL iGPU, render scale 0.7, BALANCED power mode, ~10 fps, GPU-bound: gpu p50 88 ms, frame p50 98 / p99 639).
+graphics stage 49.9 s, rooms 54.9 s, distant 56.2 s, models 69.0 s (1909 models, 6.6 GB RSS); boot 12.1 s, view 2.1 s. Frame 131 took 43 376 ms (draw 42 981 ms, main thread blocked 43 159 ms on futex), the bulk of the graphics stage. Frame 0 3166 ms (before.other 2310). Frame 703 1386 ms was a disk wait. Waits over the sample: drm_syncobj 9.7 s, futex 4.5 s. Land fill 4.7 s of 2.0 s allowed: PERF.148.
+
 ## Handoff / resume
 
 Updated: 2026-12-16 (CET)
