@@ -351,22 +351,9 @@ func build_chunk(key: Vector2i) -> void:
 				indices.append_array(PackedInt32Array([corner[0], corner[1], corner[2], corner[0], corner[2], corner[3]]))
 				quads += 1
 	if quads > 0:
-		var arrays: Array = []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = vertices
-		var normals := PackedVector3Array()
-		normals.resize(vertices.size())
-		normals.fill(Vector3.UP)
-		arrays[Mesh.ARRAY_NORMAL] = normals
-		arrays[Mesh.ARRAY_COLOR] = colours
-		arrays[Mesh.ARRAY_TEX_UV] = uvs
-		arrays[Mesh.ARRAY_TEX_UV2] = uv2s
-		arrays[Mesh.ARRAY_INDEX] = indices
-		var mesh := ArrayMesh.new()
-		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var view := MeshInstance3D.new()
 		view.name = "Sheets"
-		view.mesh = mesh
+		view.mesh = sheets_mesh(vertices, colours, uvs, uv2s, indices)
 		view.material_override = material
 		DrawReach.none(view)
 		view.set_meta("decorative", true)
@@ -533,6 +520,23 @@ func build_falls(key: Vector2i, holder: Node3D, base: Vector2, labels: PackedInt
 		holder.add_child(view)
 	return made
 
+static func sheets_mesh(vertices: PackedVector3Array, colours: PackedColorArray, uvs: PackedVector2Array, uv2s: PackedVector2Array,
+		indices: PackedInt32Array) -> ArrayMesh:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	var normals := PackedVector3Array()
+	normals.resize(vertices.size())
+	normals.fill(Vector3.UP)
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colours
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = uv2s
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
 static func fall_vertex(tool: SurfaceTool, uv: Vector2, uv2: Vector2, normal: Vector3, at: Vector3) -> void:
 	tool.set_color(FALL_TINT)
 	tool.set_uv(uv)
@@ -548,7 +552,11 @@ static func warm_drawn() -> Array[Dictionary]:
 	var crash := SurfaceTool.new()
 	crash.begin(Mesh.PRIMITIVE_TRIANGLES)
 	WaterCrash.add(crash, Vector3.ZERO, Vector3.BACK, UNIT, 1.0, 0)
-	var drawn: Array[Dictionary] = []
+	var sheets := MeshInstance3D.new()
+	sheets.mesh = sheets_mesh(PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]), PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE]),
+		PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]), PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]), PackedInt32Array([0, 1, 2]))
+	sheets.material_override = MaterialLibrary.shaded(WaterShaders.REACH_PLAIN)
+	var drawn: Array[Dictionary] = [{"piece": sheets, "needs": {"feature": FeatureGroups.WATER_PLAIN}}]
 	for pair: Array in [[fall, MaterialLibrary.shaded(FALL_SHADER)], [crash, MaterialLibrary.shaded(CRASH_SHADER)]]:
 		var view := MeshInstance3D.new()
 		view.mesh = GpuReadback.shown(pair[0] as SurfaceTool)
