@@ -563,7 +563,7 @@ func waiting() -> Array[Vector4i]:
 		for x: int in range(first.x, last.x + 1):
 			for y: int in range(first.y, last.y + 1):
 				var tile := Vector4i(_frame, storey, x, y)
-				if not built.has(tile) and has_pieces(tile) and within_reach(tile):
+				if (not built.has(tile) or (tile == _steps_tile and not _steps.is_empty())) and has_pieces(tile) and within_reach(tile):
 					missing.append(tile)
 	missing.sort_custom(func(a: Vector4i, b: Vector4i) -> bool: return centre_of(a).distance_squared_to(_here) < centre_of(b).distance_squared_to(_here))
 	return missing

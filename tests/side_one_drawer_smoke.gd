@@ -84,7 +84,7 @@ func walls_left_out(draw: SideDraw, map: MapCatalogue, body: String) -> Array[St
 			if rooms.any(func(room: String) -> bool: return not room.is_empty() and StoreyRead.drawn_with(map.layout, room, body)):
 				continue
 			var holder: Node = draw.built[tile].get_node_or_null(SideKitDraw.EDGE_PREFIX + draw.pieces.edges[edge].replace(":", "_").replace("|", "__"))
-			if holder != null and (holder as Node3D).is_visible_in_tree():
+			if holder != null and (holder as Node3D).is_visible_in_tree() and holder.get_children().any(func(layer: Node) -> bool: return (layer as Node3D).visible):
 				found.append(draw.pieces.edges[edge])
 	return found
 
