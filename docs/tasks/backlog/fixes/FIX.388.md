@@ -24,6 +24,8 @@ Interim by hand (batch e3-shire): HS.640 sets 114593 to 1.5234 (what the rule gi
 
 Release bake (water stage), then captures of 114593 from the water and the bank; `tools/quick_gate.sh`; list water.json docks before/after (9 -> 10 expected, no other room newly caught). No bake in batch e3-shire.
 
+Named checks: tests/test_dock_water.py asserts that a dock-worded room beside water gets the deck rule also in a hand space.
+
 ## Decisions and evidence
 
 Evidence: MAPEDIT.328 and its Outcome; data/world/water.json (arch bake 2026-11-07 22:09) rooms 2465, docks; surface.json plates 114593 (f 1.7628, part [16,8], class city), 2465 (water 1.2227); found.json space:road-to-the-hill (rooms 2433, 114593).
@@ -50,3 +52,8 @@ The Water 2465 now stands at 0.2705 while HS.640 holds the pier at 1.5234 (set f
 miniature: hand display or footprint wins (candidate for a hand change)": drawn full size, 114593 would not be realised and the
 dock rule would apply with no code change. Either that hand change (the user's) or a rule worker on realised docks (deck floor,
 verifier R4, dock_wet) with a bake; HS.640 must go in the same change.
+
+## Capture
+
+Capture rooms: 114593
+Look from the west at the pier over the water, then from the east at the bank.

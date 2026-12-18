@@ -1,8 +1,6 @@
 ---
 name: indemma-reviewer
-description: >-
-  Reviews one Indemma branch or a batch of tickets read-only and returns verdicts. Start it with
-  `tools/context_pack.py reviewer ID` and the branch @ SHA.
+description: "Reviews one Indemma branch or a batch of tickets read-only and returns verdicts. Start it with `tools/context_pack.py reviewer ID` and the branch @ SHA."
 tools: Bash, Read, Glob, Grep, Write
 omitClaudeMd: true
 autoCompactWindow: 120000

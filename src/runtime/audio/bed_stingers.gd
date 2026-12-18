@@ -5,6 +5,11 @@ const FIELD: String = "stingers"
 const DAY: String = "day"
 const NIGHT: String = "night"
 const DUSK: float = 0.5
+const WEATHER: String = "weather"
+const SEASONS: String = "seasons"
+const DRY: String = "dry"
+const WET: String = "wet"
+const FALLING: Array[String] = ["rain", "storm", "snow"]
 const SPAN: float = 4294967296.0
 
 class Stinger:
@@ -20,30 +25,49 @@ class Stinger:
 	func wait(rng: RandomNumberGenerator) -> float:
 		return gap + (every - gap) * -log(BedStingers.open_unit(rng))
 
+class Moment:
+	var daylight: float = 1.0
+	var sky: String = ""
+	var season: String = ""
+	var off: PackedStringArray = []
+	var layer_on: bool = true
+
+	func key(bed: String) -> String:
+		return "|".join([bed, str(daylight >= BedStingers.DUSK), str(BedStingers.wet(sky)), season, str(layer_on), ",".join(off)])
+
 var catalogue: SoundCatalogue
-var held_bed: String = ""
-var held_day: bool = true
+var held_key: String = ""
 var held: Array[Stinger] = []
 
 func _init(sounds: SoundCatalogue) -> void:
 	catalogue = sounds
 
-func at(bed: String, daylight: float) -> Array[Stinger]:
-	var day: bool = daylight >= DUSK
-	if bed != held_bed or day != held_day:
-		held_bed = bed
-		held_day = day
-		held = BedStingers.of(catalogue, bed, daylight)
+func at(bed: String, moment: Moment) -> Array[Stinger]:
+	var key: String = moment.key(bed)
+	if key != held_key:
+		held_key = key
+		held = BedStingers.of(catalogue, bed, moment)
 	return held
 
-static func of(catalogue: SoundCatalogue, bed: String, daylight: float) -> Array[Stinger]:
+static func moment_of(daylight: float, sky: String = "", season: String = "", settings: SoundSettings = null) -> Moment:
+	var made := Moment.new()
+	made.daylight = daylight
+	made.sky = sky
+	made.season = season
+	if settings != null:
+		made.layer_on = settings.on(SoundSettings.STINGERS_ON)
+		made.off = settings.list(SoundSettings.STINGERS_OFF)
+	return made
+
+static func of(catalogue: SoundCatalogue, bed: String, moment: Moment) -> Array[Stinger]:
 	var out: Array[Stinger] = []
-	if bed.is_empty():
+	if bed.is_empty() or not moment.layer_on:
 		return out
 	var rows: Array = TypedRead.arr(catalogue.entry(bed), FIELD)
 	for index: int in rows.size():
 		var row: Dictionary = TypedRead.dict_of(rows[index])
-		if not heard_at(TypedRead.text(row, "when"), daylight):
+		if not heard_at(TypedRead.text(row, "when"), moment.daylight) or not heard_in(TypedRead.text(row, WEATHER), moment.sky) \
+				or not heard_by(TypedRead.strings(row, SEASONS), moment.season) or moment.off.has(TypedRead.text(row, "sound")):
 			continue
 		var made := Stinger.new()
 		made.key = "%s#%d" % [bed, index]
@@ -69,6 +93,30 @@ static func owner(catalogue: SoundCatalogue, wanted: String) -> String:
 
 static func open_unit(rng: RandomNumberGenerator) -> float:
 	return (float(rng.randi()) + 1.0) / SPAN
+
+static func sounds_of(sounds: SoundCatalogue) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for id: String in sounds.sounds:
+		for row: Variant in TypedRead.arr(sounds.entry(id), FIELD):
+			var sound: String = TypedRead.text(TypedRead.dict_of(row), "sound")
+			if not sound.is_empty() and not out.has(sound):
+				out.append(sound)
+	out.sort()
+	return out
+
+static func wet(sky: String) -> bool:
+	return sky in FALLING
+
+static func heard_in(weather: String, sky: String) -> bool:
+	match weather:
+		DRY:
+			return not wet(sky)
+		WET:
+			return wet(sky)
+	return true
+
+static func heard_by(seasons: PackedStringArray, season: String) -> bool:
+	return seasons.is_empty() or season.is_empty() or seasons.has(season)
 
 static func heard_at(when: String, daylight: float) -> bool:
 	match when:

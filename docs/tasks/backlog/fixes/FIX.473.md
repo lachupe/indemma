@@ -30,6 +30,8 @@ Owned (to confirm): MMapper's affects tracker (src/parser or src/frontend CharAf
 
 MMapper unit test on the rule; ctest.
 
+Named checks: char_affects_smoke asserts that the affects list never carries hunger or thirst; the MMapper unit test (ctest in the MMapper checkout) asserts the same for MMapper.Char.Affects.
+
 ## Decisions and evidence
 
 Evidence: storage-notes/live-checks-2026-11-12/41-after-void-look.png ("Hunger lost" beside "Hungry").

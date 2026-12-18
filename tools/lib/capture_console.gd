@@ -693,11 +693,30 @@ func _ground_objects(text: String) -> String:
 	return ""
 
 func _discovery(args: PackedStringArray) -> String:
-	if args.is_empty() or not args[0] in ["on", "off"]:
-		return "#discovery takes on or off"
-	if app.discovery.discovery_enabled() != (args[0] == "on"):
+	if args.is_empty() or not args[0] in ["on", "off", "found", "unfound"]:
+		return "#discovery takes on, off, found or unfound"
+	if args[0] in ["found", "unfound"]:
+		var error: String = _secrets_known(args[0] == "found")
+		if not error.is_empty():
+			return error
+	elif app.discovery.discovery_enabled() != (args[0] == "on"):
 		app.discovery.toggle_discovery()
 	events.mark()
+	return ""
+
+func _secrets_known(found: bool) -> String:
+	var fields: Dictionary = {"mode": "explorer", "prefs": app.settings.saved(Settings.CHARACTER, {})}
+	var chosen: Dictionary = app.profiles.create_as(fields, "Capture", "capture-discovery")
+	if chosen.is_empty():
+		return "no capture profile: %s" % app.profiles.error
+	app.profiles_controller.apply_profile(chosen)
+	for id: String in app.catalogue.rooms:
+		app.knowledge.record_visit(app.catalogue, id, "live")
+		if found:
+			for direction: String in TypedRead.dict(app.catalogue.rooms[id], "exits"):
+				app.knowledge.record_secret(app.catalogue, id, direction, "listed")
+	app.discovery.refresh_discovery(true)
+	events.ui_changed()
 	return ""
 
 ## #profile NAME (a profile of this run's user://profiles) or FOLDER (copied there first): that profile played, as
