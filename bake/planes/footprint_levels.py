@@ -24,7 +24,9 @@ replaced: the land the letters are measured on now holds the level, so the lette
 A footprint is laid into the land only where it is seated on it (seats(), FIX.976 round 3, the Stabilize session's revision of ADR
 0423 after the bake1217zk reds): its level within SEAT_LIMIT of the land the rooms and the hand shaped under its cells, and no land of
 that shaping more than SEAT_LIMIT above it (a cave under its hill, a gem's summit). An unseated footprint keeps that land; its level
-still stands in heights.json and its offset is reported (`on_the_land`). left_off() judges only the laid footprints.
+still stands in heights.json and its offset is reported (`on_the_land`). left_off() judges only the laid footprints. A miniature's
+footprint is a footprint like any other (FIX.976 round 4, the Stabilize session's decision): its level of FIX.366 is laid by the same
+stamp under the same seat rule; no stage lays it before.
 A footprint none of these reach has no level and is listed: a bake defect the rule test counts. Each level's rule is in the bake's report
 (`by`), never in the game's file.
 
@@ -195,17 +197,17 @@ def seats(level, land):
     return abs(float(land.mean()) - level) <= SEAT_LIMIT and float(land.max()) - level <= SEAT_LIMIT
 
 
-def stamp(fine, box, spec, out, by, held):
-    """The level of every footprint of `out` but a miniature's laid into `fine` (in place) under its cells where seats() it on the land
-    `fine` holds, but the points `held` (bool, the rooms' blocks, the doors' thresholds, the water, the mouths' land), by land_mask.write()
-    over the footprint's window with `held` kept. Returns ({space id: points laid}, {space id unseated: mean land - level})."""
+def stamp(fine, box, spec, out, held):
+    """The level of every footprint of `out`, a miniature's as any other, laid into `fine` (in place) under its cells where seats() it on
+    the land `fine` holds, but the points `held` (bool, the rooms' blocks, the doors' thresholds, the water, the mouths' land), by
+    land_mask.write() over the footprint's window with `held` kept. Returns ({space id: points laid}, {space id unseated: mean land - level})."""
     import numpy as np
     from bake.shared import land_mask
     rows, columns = fine.shape
     laid, on_the_land = {}, {}
     for sid in sorted(out):
         footprint = (spec.get(sid) or {}).get("footprint")
-        if by.get(sid) == "miniature" or not footprint:
+        if not footprint:
             continue
         under = np.zeros(fine.shape, bool)
         for x, y in set(map(tuple, footprint)):
@@ -242,7 +244,7 @@ def decide(spec, rooms, miniatures, fine, cuts, box, storeys, held):
         return land_samples.sample(before, box, east, north)
 
     out, by, unlevelled = levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at)
-    laid, on_the_land = stamp(fine, box, spec, out, by, held)
+    laid, on_the_land = stamp(fine, box, spec, out, held)
     return out, by, unlevelled, laid, on_the_land, storeys
 
 

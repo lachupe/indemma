@@ -39,6 +39,11 @@ the shaping that builds land over caves and the stamp never cuts it. An unseated
 heights.json `spaces` and its offset is reported (`on_the_land`). The land stage still lays no footprint level: the seat is not an
 early lay.
 
+Revision of 2026-12-18, round 4 (the Stabilize session, HS.56): "a miniature's footprint is a footprint like any other". The one
+decider decides its level (its FIX.366 level, for a space by its front room that room's floor) and the same seat rule judges whether
+it is laid; stamp() lays it, no miniature exception in the decider or the stamp, and land_lay lays nothing before. A miniature's
+footprint still meets no room (the game's rule, GroundEdges).
+
 ## Why
 One decision per footprint; the side rule of the land decides the face or the opening on the land the footprint stands on, so an open
 room more than a step off the level is a defect of the land's own rule, not of the order.
@@ -46,7 +51,7 @@ room more than a step off the level is a defect of the land's own rule, not of t
 ## Consequences
 - 0288's order ("the level reads the final side letters") is replaced; its finding stands: no rule reads a letter after it was
   decided for the level, since the letters a level reads are those before the stamp and the stamp is what the final letters measure.
-- `left_off` covers every footprint the stamp laid (seated), of every rule; a miniature's and an unseated footprint's are not judged.
+- `left_off` covers every footprint the stamp laid (seated), of every rule, a miniature's too; an unseated footprint's is not judged.
 - The game's land under a footprint is the level; a bake is needed before the levels and letters change on the map.
 
 ## Alternatives considered

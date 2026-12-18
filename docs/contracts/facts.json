@@ -3416,7 +3416,7 @@
    "sees": "how high a space standing in the world draws its ground and stands: a miniature on its FIX.366 level, a space by its front room on that room's floor, a footprint with a hand's ground room (a non-front Portal with stands room) on that room's floor, else a footprint on the land where rooms meet it openly (the front room's floor where it is open toward it, else the open rooms' median where they agree within a step), never a mean of the land across a face; decided once, on the letters before closed_sides, and laid into the land under the footprint where seats() seats it (within SEAT_LIMIT of the land shaped under it, no cover over it; else the footprint keeps that land), which the letters closed_sides then measures never move (ADR 0423)",
    "stage": "planes",
    "owner": "bake/planes/footprint_levels.py:levels",
-   "record": "heights.json `spaces` {space id: {\"level\"}}; height_fine.bin under each seated footprint but a miniature's (footprint_levels.seats()), written by bake/planes/footprint_levels.py:stamp through land_mask.write() (the rooms' blocks, the doors' whole thresholds, the water and the mouths' land kept)",
+   "record": "heights.json `spaces` {space id: {\"level\"}}; height_fine.bin under each seated footprint, a miniature's as any other (footprint_levels.seats()), written by bake/planes/footprint_levels.py:stamp through land_mask.write() (the rooms' blocks, the doors' whole thresholds, the water and the mouths' land kept)",
    "readers": [
     "tools/found_gd/ground/layout_land.gd:space_level",
     "src/shared/map/world_surface.gd:load_fine"
