@@ -11,9 +11,9 @@ topic_plan: "self"
 fast_check: "tests/test_godot_slot.py"
 deep_check: "stress: many parallel copies beside busy loops"
 implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
-stage: "gate"
+stage: "package"
 branch: "fix/slot-exclusive-race-1218"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-18T12:03:29Z"}
+stage_note: "set by Orga after FEAT.648 (see ~/mume/HANDOVER-ORGA.md)"
 ---
 
 # FIX.1261 — godot_slot.sh grants a slot while an --exclusive run holds the machine (test_exclusive_waits_for_all_and_keeps_others_out red under load)
