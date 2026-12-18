@@ -10,6 +10,9 @@ verification: {"visual": "Global reader spans viewport height with sane top/bott
 topic_plan: "self"
 fast_check: "Focused GDScript HUD/news reader smoke test"
 deep_check: "quick_gate.sh + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 1 parallel stabilization batch (2026-12-19)"
 ---
 
 # FEAT.667 — Global reader full vertical height with margins and auto-load default option

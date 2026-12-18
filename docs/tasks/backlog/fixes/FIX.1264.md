@@ -10,6 +10,9 @@ verification: {"test": "Clicking a mob opens one examine window with properly wr
 topic_plan: "self"
 fast_check: "Focused GDScript examine window smoke test"
 deep_check: "quick_gate.sh + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 1 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1264 — Clicking a mob opens two examine windows and big window distorts right-side text vertically

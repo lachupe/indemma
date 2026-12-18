@@ -10,6 +10,9 @@ verification: {"measurement": "Moving down from room 614 completes without sever
 topic_plan: "self"
 fast_check: "Focused vertical-exit transition / animation perf smoke test"
 deep_check: "quick_gate.sh"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 1 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1270 — Severe animation stutter when moving down from Passage through the Trees (614)

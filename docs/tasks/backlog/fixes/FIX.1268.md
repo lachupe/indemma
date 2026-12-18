@@ -10,6 +10,9 @@ verification: {"test": "Incoming and outgoing group tells appear in both the mai
 topic_plan: "self"
 fast_check: "Focused GDScript comms/group-tell routing smoke test"
 deep_check: "quick_gate.sh"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 1 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1268 — Group tells do not appear in log or communications group tab

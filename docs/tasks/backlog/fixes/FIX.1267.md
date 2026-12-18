@@ -10,6 +10,9 @@ verification: {"test": "Effects cast on the player trigger lower-right effect no
 topic_plan: "self"
 fast_check: "Focused GDScript lower-right HUD effect notice smoke test"
 deep_check: "quick_gate.sh"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 1 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1267 — Lower-right effect notifications do not recognize effects cast on player

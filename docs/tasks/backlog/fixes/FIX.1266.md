@@ -10,6 +10,9 @@ verification: {"test": "Group panel parses and displays real member names and st
 topic_plan: "self"
 fast_check: "Focused GDScript/C++ group manager smoke test"
 deep_check: "quick_gate.sh"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 1 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1266 — Group menu shows only 'someone' and no stats
