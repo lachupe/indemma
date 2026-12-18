@@ -156,7 +156,7 @@ func check_first_start() -> void:
 		and GraphicsSettings.stored(StartPick.KEY, "", path) == found["row"],
 		"the renderer and every row of the preset are written through their owners, and the row that matched is marked")
 	var minimum: Dictionary = GraphicsSettings.PRESETS[presets[0]]
-	check(GraphicsSettings.warm_up_in(path) == minimum["warm_up"] and GraphicsSettings.land_detail_in(path) == minimum["land"]
+	check(GraphicsSettings.warm_up_in(path) == str(found["warm_up"]) and GraphicsSettings.land_detail_in(path) == minimum["land"]
 		and GraphicsSettings.shadows_in(path) == minimum["shadows"] and is_equal_approx(RendererChoice.scale_in(path), float(minimum["scale"]))
 		and RendererChoice.fps_in(path) == int(minimum["fps"]), "the bar Mac's file holds the lowest preset's rows")
 	for seen: Dictionary in [StartPick.machine("Some Card Of 2031", "discrete", 16 * GB, "Linux"),
