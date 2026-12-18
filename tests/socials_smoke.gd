@@ -393,7 +393,7 @@ func arc_checks() -> void:
 	board._apply(held)
 	var figure_px: float = camera.unproject_position(sam.global_position).distance_to(
 		camera.unproject_position(sam.global_position + Vector3.UP * 1.25))
-	var board_px: float = board.scale.y * SocialBillboard.WORLD_SIZE / SocialBillboard.world_per_pixel(camera, board.global_position)
+	var board_px: float = board.scale.y * SocialBillboard.WORLD_SIZE / LabelKinds.world_per_pixel(camera, board.global_position)
 	check(absf(board_px - figure_px / 3.0) < figure_px * 0.05, "a third of the figure's height: %.0f px of %.0f" % [board_px, figure_px])
 	# The pulse on landing and the pop at the start.
 	check(board.pulse_factor(board.landing_time() + board.pulse_seconds() * 0.5) > 1.2, "it pulses once on landing")
@@ -404,15 +404,15 @@ func arc_checks() -> void:
 	fight.age = 0.02
 	fight._apply(0.02)
 	var calm_px: float = SocialBillboard.FIGURE_SHARE * figure_px
-	var fight_px: float = fight.scale.y * SocialBillboard.WORLD_SIZE / SocialBillboard.world_per_pixel(camera, fight.global_position)
+	var fight_px: float = fight.scale.y * SocialBillboard.WORLD_SIZE / LabelKinds.world_per_pixel(camera, fight.global_position)
 	check(absf(fight_px - calm_px * SocialBillboard.COMBAT_SHRINK) < calm_px * 0.06, "in a fight, shrunk: %.0f px against %.0f" % [fight_px, calm_px])
 	check(fight.pop_factor(0.02) == 1.0 and fight.flight_seconds() < board.flight_seconds(), "with no pop, and a faster flight")
 	board.age = board.launch_time() + 0.2
 	board._apply(board.age)
 	fight.age = fight.launch_time() + 0.1
 	fight._apply(fight.age)
-	var calm_dot: float = board.trail_width / SocialBillboard.world_per_pixel(camera, board.global_position)
-	var fight_dot: float = fight.trail_width / SocialBillboard.world_per_pixel(camera, fight.global_position)
+	var calm_dot: float = board.trail_width / LabelKinds.world_per_pixel(camera, board.global_position)
+	var fight_dot: float = fight.trail_width / LabelKinds.world_per_pixel(camera, fight.global_position)
 	check(board._trail.visible and fight_dot < calm_dot * 0.7, "on a thinner trail: %.1f px against %.1f" % [fight_dot, calm_dot])
 	# At you: to the screen point the director gives, held a beat longer.
 	var edge := Vector2(512.0, 576.0)

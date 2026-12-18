@@ -50,7 +50,7 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
-	models_ahead.begin(monitor)
+	models_ahead.begin(monitor, PackedStringArray(), played_files())
 	Watchdog.busy(&"load", "loading a map and warming the shaders", Watchdog.LOAD_MOST_S)
 	_load_held = true
 	var opts := BakedMapLoad.Options.new()
@@ -87,6 +87,13 @@ static func load_result(catalogue: MapCatalogue, overlay: MapOverlay, map_path: 
 		surface: WorldSurfaceScript = null, ground: RefCounted = null, land_pictures: Dictionary = {}) -> Dictionary:
 	return {"catalogue": catalogue, "overlay": overlay, "map_path": map_path, "overlay_path": overlay_path,
 		"surface": surface, "ground": ground, "land_pictures": land_pictures, "landmarks": LandmarkRegistry.read()}
+
+static func played_files() -> PackedStringArray:
+	var out := PackedStringArray()
+	for path: String in SoundCatalogue.shipped().every_file(ZoneBook.load_from()):
+		if path.begins_with("res://"):
+			out.append(path)
+	return out
 
 static func prepared(result: Dictionary, book: ZoneBook) -> Dictionary:
 	var catalogue: MapCatalogue = result["catalogue"]
@@ -188,8 +195,6 @@ func finish_load(result: Dictionary) -> void:
 	if first.is_empty(): first = live
 	if first.is_empty(): first = discovery.latest_discovered()
 	if first.is_empty(): first = "1" if ports.map.catalogue().rooms.has("1") else ports.map.catalogue().rooms.keys()[0]
-	warmup.start_place(ShaderWarmup.UNDERGROUND if BakedRooms.look_sky(ports.map.catalogue(), first) == BakedRooms.UNDERGROUND
-		else ShaderWarmup.OUTDOORS)
 	var ground_held: Object = result.get("ground")
 	var ground_input: GroundInput = ground_held as GroundInput
 	ports.map.window().horizon.take_ground(ground_input)

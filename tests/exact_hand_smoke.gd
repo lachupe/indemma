@@ -18,7 +18,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, co
 ## Two catalogue pieces the test may draw: the first of data/props/imported_pieces.json whose model loads, and another.
 func drawable_pieces() -> Array[String]:
 	var found: Array[String] = []
-	for name: String in NatureKit.imported_pieces():
+	for name: String in ImportedPieces.rows():
 		if NatureMeshes.mesh(name) != null and NatureKit.height_of(name) > 0.0:
 			found.append(name)
 			if found.size() == 2:

@@ -103,12 +103,13 @@ func tower_checks(layout: MapLayout) -> void:
 	check(tower.shell.find_children("ShellGround", "", true, false).is_empty(), "The model lays no ground of its own")
 	var parent_frame: StringName = layout.parent_of(tower_id)
 	var claims: Dictionary = SpaceRead.footprints(layout, parent_frame)
+	var left: Dictionary[String, bool] = InstanceSurround.left_to_land(app.window, parent_frame)
 	for cell: Vector3i in claims:
 		if StringName(str(claims[cell])) != tower_id:
 			continue
-		check(InstanceSurround.claimed_cut(layout, parent_frame, cell, tower_id, &"").is_empty(),
+		check(InstanceSurround.claimed_cut(layout, parent_frame, cell, tower_id, &"", left).is_empty(),
 			"While the model stands, the ground round it is not cut at %s: no flat plate of the model's own, nothing left to the backdrop" % [cell])
-		check(not InstanceSurround.claimed_cut(layout, parent_frame, cell, tower_id, tower_id).is_empty(),
+		check(not InstanceSurround.claimed_cut(layout, parent_frame, cell, tower_id, tower_id, left).is_empty(),
 			"With the body under the model, the ground gives way at %s to the rooms' floors" % [cell])
 	var guard: String = "117641"
 	check(app.window.view_of(guard) != null and layout.space_of(guard) == tower_id, "The Watering Hole is a room of the tower")

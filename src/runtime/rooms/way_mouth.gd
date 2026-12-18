@@ -29,6 +29,7 @@ const FINISHED: String = WayShape.FINISHED
 const FINISH: String = "way_finish"
 const SEED: String = "mouth_seed"
 const TOPS: String = "mouth_tops"
+const OPEN_AIR: String = "open_air"
 ## How many ring variants there are (a way's is a hash of its room and direction): meshes are shared among the ways that match.
 const SEEDS: int = 8
 
@@ -86,7 +87,26 @@ static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) ->
 	var out: Dictionary = anchor.duplicate()
 	out[FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
 	out[SEED] = seed_of(view.id, direction)
+	out[OPEN_AIR] = open_air(view.catalogue_of(), view.id, direction)
 	return out
+
+static func open_air(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	if catalogue == null or BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN:
+		return false
+	var far: String = KnownWays.far_end(catalogue, id, direction, DiscoveryPolicy.of(catalogue))
+	if far.is_empty():
+		return true
+	if BakedRooms.look_sky(catalogue, far) != BakedRooms.OPEN:
+		return false
+	for key: String in WayShape.overhead_marks():
+		var mark: Variant = BakedRooms.value(catalogue, far, key)
+		if TypedRead.flag_of(mark) or (typeof(mark) == TYPE_STRING and not TypedRead.text_of(mark).is_empty()):
+			return false
+	return true
+
+static func rock_faced(kind: String, direction: String, anchor: Dictionary) -> bool:
+	return direction == "up" and bool(anchor.get(OPEN_AIR, false)) and kind in WayShape.open_air_faced() \
+		and str(anchor.get("way_model", "")).is_empty()
 
 static func cover(anchor: Dictionary, direction: String) -> Dictionary:
 	var place: Dictionary = WayShape.hatch(anchor, direction)

@@ -16,7 +16,9 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	var app: Node3D = load("res://scenes/world.tscn").instantiate()
+	var app: Node3D = HeadlessWorld.open_world(self, "side_closure_census")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

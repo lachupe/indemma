@@ -15,12 +15,7 @@ const FIELDS: Dictionary[String, String] = {"VmRSS": "rss_mb", "VmSwap": "swap_m
 ## {rss_mb, swap_mb, peak_mb}: resident, swapped and the resident peak, in MB; -1 each where there is no /proc
 ## (Windows, macOS) or the field is missing.
 static func read() -> Dictionary:
-	var file := FileAccess.open(STATUS_PATH, FileAccess.READ)
-	var lines: PackedStringArray = []
-	# Read by lines: the kernel's files say they are empty, so get_as_text() gives nothing.
-	while file != null and not file.eof_reached():
-		lines.append(file.get_line())
-	return parse("\n".join(lines))
+	return parse(KernelText.read(STATUS_PATH))
 
 ## read() from the text of a status file (the tests give their own).
 static func parse(text: String) -> Dictionary:

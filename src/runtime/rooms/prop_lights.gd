@@ -136,6 +136,11 @@ static func attach_porch(parent: Node3D, at: Vector3) -> void:
 	add_glow_orb(parent, at, 0.11, COLOR_PORCH, true, 1.0)
 	add_prop_lamp(parent, at + Vector3.DOWN * 0.1, COLOR_PORCH, 1.8, 9.5, 1.65, true)
 
+static func warm_drawn() -> Array[Dictionary]:
+	var holder := Node3D.new()
+	add_glow_orb(holder, Vector3.ZERO, 1.0, Color.WHITE, false, 1.0)
+	return [{"piece": holder}]
+
 static func add_glow_orb(parent: Node3D, at: Vector3, radius: float, color: Color, night_only: bool, strength: float) -> MeshInstance3D:
 	var orb := MeshInstance3D.new()
 	orb.name = "LampGlow"

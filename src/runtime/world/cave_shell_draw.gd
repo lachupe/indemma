@@ -101,11 +101,45 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3) -> void:
 
 static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
 	var format: int = 0
-	if arrays[Mesh.ARRAY_CUSTOM0] != null:
-		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
-	if arrays[Mesh.ARRAY_CUSTOM1] != null:
-		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
+	for part: int in CUSTOM_PARTS:
+		if arrays[Mesh.ARRAY_CUSTOM0 + part] != null:
+			format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << (Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT + part * Mesh.ARRAY_FORMAT_CUSTOM_BITS)
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var store: TileStore = TileStore.read(BakeFolder.folder().path_join(TileStore.NAME))
+	var shapes: Dictionary[String, bool] = {}
+	var drawn: Array[Dictionary] = []
+	for frame: String in store.frames:
+		var storeys: Dictionary = (store.frames[frame] as Dictionary).get("storeys", {})
+		for storey: String in storeys:
+			var cells: Dictionary = storeys[storey]
+			for cell: String in cells:
+				for one: Array in batches_of(store, cells[cell]):
+					var shape: String = shape_of(one)
+					if shapes.has(shape):
+						continue
+					shapes[shape] = true
+					drawn.append({"piece": warm_piece(one)})
+	return drawn
+
+static func shape_of(one: Array) -> String:
+	var arrays: Array = one[1]
+	var present := PackedStringArray()
+	for slot: int in arrays.size():
+		present.append("1" if arrays[slot] != null else "0")
+	return "%s|%s" % ["dark" if int(one[0]) == DARK else "rock", "".join(present)]
+
+static func warm_piece(one: Array) -> MeshInstance3D:
+	var mesh := ArrayMesh.new()
+	add_batch(mesh, one[1])
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	if int(one[0]) == DARK:
+		piece.material_override = CaveLight.lost_ceiling()
+	else:
+		piece.material_override = MaterialLibrary.shaded(TOP_SHADER)
+	return piece
 
 static func batches_of(store: TileStore, row: Array) -> Array:
 	var out: Array = []
@@ -256,7 +290,9 @@ const CAVE_STONES: Dictionary[String, String] = {
 	"stone_maps": "res://assets/mountain/cave_stones_albedo_height.png",
 	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
 }
-const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt"]
+const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt",
+	"limestone", "chalk", "sandstone", "slate", "obsidian"]
+const CUSTOM_PARTS: int = 3
 
 static func stone_arrays(layers: Array) -> Dictionary:
 	if layers.size() > CAVE_STONE_LAYERS.size():

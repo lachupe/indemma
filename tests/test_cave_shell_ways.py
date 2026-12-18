@@ -457,6 +457,52 @@ class SeatKeepsInRoom(unittest.TestCase):
         self.assertEqual(tuple(p.way_spots[("1", "up")]["at"]), (0.0, 0.0))
 
 
+class WallEast:
+    """A storey's field whose rock stands east of plan x = `wall`, with a framed side's neck band (StoreyField.neck_rock()) 0.8 either
+    side of plan x = `neck` where one is given."""
+
+    def __init__(self, wall, neck=None):
+        self.wall, self.neck = wall, neck
+        self.necks = [] if neck is None else [neck]
+
+    def __call__(self, x, y):
+        return np.asarray(x, float) - self.wall
+
+    def neck_rock(self, x, y):
+        return 0.8 - np.abs(np.asarray(x, float) - self.neck)
+
+
+class LeanKeepsTheSeat(unittest.TestCase):
+    """bake1218b: lean_back() leant a seated column (a way up under a linked way down) toward its rock until the way down's opening stood
+    in a framed side's neck; the neck's rock stood in the hole, its lining was left open and the hollow did not close. The lean keeps
+    every end as clear of the necks, as far in its room and as deep in the hollow as the seat found it."""
+
+    def column(self, neck):
+        upper = R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        lower = R.Room("2", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, -1, 0.0, "", "natural", True)
+        p = R.Place("test", {"1": upper, "2": lower})
+        p.vertical += [("1", "down", "2", "climb"), ("2", "up", "1", "climb")]
+        up = record("up", "climb", at=(1.0, 0.0), support={"kind": "face", "at": [6.0, 0.0], "normal": [-1.0, 0.0]})
+        doc = {"schema": 1, "ends": {"1": {"down": record("down", "climb", at=(1.0, 0.0), shell_linked=True)}, "2": {"up": up}}}
+        R.spot_ways(p, doc, set())
+        cx = lower.centre[0]
+        fields = {-1: WallEast(cx + 4.5), 0: WallEast(cx + 50.0, None if neck is None else cx + neck)}
+        ways.seat(fields, p)
+        return p, fields
+
+    def test_a_column_leans_to_its_rock_where_nothing_stands_in_the_way(self):
+        p, _fields = self.column(None)
+        up = p.way_spots[("2", "up")]
+        self.assertTrue(up["support"]["seated"])
+        self.assertGreater(up["at"][0], 1.0)
+
+    def test_a_column_never_leans_its_way_down_into_a_neck(self):
+        p, fields = self.column(3.0)
+        down = p.way_spots[("1", "down")]
+        self.assertEqual(down["at"], p.way_spots[("2", "up")]["at"])
+        self.assertGreaterEqual(ways.off_necks(fields[0], p.rooms["1"], down), 0.0, down["at"])
+
+
 class WaysSeatedOnOpenFloor(unittest.TestCase):
     """FIX.954 B: every way, up or down, hidden or not, placed by any rule, is seated so that its spot and its mouth (where its arrow lies)
     stand on the hollow's open floor inside its own room; the rock never answers to a way."""

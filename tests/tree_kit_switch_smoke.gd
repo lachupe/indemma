@@ -61,7 +61,7 @@ func judge(kit: String, when: String) -> void:
 	var judged: int = 0
 	for batch: Node in (app.window.views[ROOM] as Node).find_children("Terrain_*", "MultiMeshInstance3D", true, false):
 		var kind: String = str(batch.name).trim_prefix("Terrain_")
-		var entry: Dictionary = NatureKit.imported_pieces().get(kind, {})
+		var entry: Dictionary = ImportedPieces.rows().get(kind, {})
 		if not light_of.has(kind) or not bool(entry.get("tree", false)):
 			continue
 		var drawn: int = triangles((batch as MultiMeshInstance3D).multimesh.mesh)
@@ -77,7 +77,7 @@ func judge(kit: String, when: String) -> void:
 func path_in(kind: String, kit_light: bool) -> String:
 	var entry: Dictionary = ModelSet.entry_in(kind, kit_light)
 	if entry.is_empty():
-		entry = NatureKit.imported_pieces().get(kind, {})
+		entry = ImportedPieces.rows().get(kind, {})
 	return str(entry.get("path", ""))
 
 func triangles(mesh: Mesh) -> int:

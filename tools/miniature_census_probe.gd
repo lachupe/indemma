@@ -14,7 +14,9 @@ const MiniatureCensus = preload("res://tools/miniature_census.gd")
 func run() -> void:
 	var out: String = ""
 	out = HeadlessWorld.argument("out", out)
-	var world: Node = load("res://scenes/world.tscn").instantiate()
+	var world: Node = HeadlessWorld.open_world(self, "miniature_census_probe")
+	if world == null:
+		return
 	world.auto_load = false
 	world.persist_settings = false
 	root.add_child(world)

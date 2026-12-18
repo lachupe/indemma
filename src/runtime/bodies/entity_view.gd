@@ -1144,12 +1144,6 @@ func set_carried_light(look: Dictionary) -> void:
 	_worn.assign(_worn.filter(func(on: Dictionary) -> bool: return not TypedRead.flag(TypedRead.dict(on, "params"), "carried")))
 	var old: Node = skeleton.get_node_or_null(BodyProps.CARRIED_MOUNT) if skeleton != null else null
 	if old != null:
-		for prop: Node in old.get_children():
-			var held: Variant = TypedRead.meta(prop, &"settle")
-			if held is Callable:
-				var settle: Callable = held
-				if skeleton.skeleton_updated.is_connected(settle):
-					skeleton.skeleton_updated.disconnect(settle)
 		skeleton.remove_child(old)
 		old.queue_free()
 	if not look.is_empty():

@@ -19,6 +19,7 @@ const BUDGET_CEILING_MS: float = 250.0
 const BUDGET_HARD_MS: float = 1000.0
 const MEASURE_FRAMES: int = 12
 const WARM_LEAST_MS: int = 300
+enum Render {UNASKED, ASKED, DREW, BLANK}
 
 class Level:
 	var units: float
@@ -46,10 +47,11 @@ var levels: Array[Level] = []
 var _bake_shader: Shader
 var _sampled_shader: Shader
 var _names: PackedStringArray = []
-var _viewports: Array[SubViewport] = []
+var pass_viewports: Array[SubViewport] = []
 var _bake_materials: Array[ShaderMaterial] = []
-var _flight: LandBakePlan.Plan = null
+var flight: LandBakePlan.Plan = null
 var _flight_stale: bool = false
+var _renders := PackedInt32Array()
 var _measures: Array[LandBakePlan.Plan] = []
 var _drawn_at: PackedInt64Array = []
 var _read_frame: int = -1
@@ -62,8 +64,8 @@ var _format: RDTextureFormat
 var _unorm: int = -1
 var _arrays: Array[Texture2DArrayRD] = []
 var _array_rids: Array[RID] = []
-var _held := PackedInt32Array()
-var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "changed_local": 0, "requeued": 0, "stale_chunks": 0,
+var held_bits := PackedInt32Array()
+var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "changed_local": 0, "requeued": 0, "stale_chunks": 0, "blank_tiles": 0,
 	"levels": [], "stopped": "",
 	"late_frames": 0, "late_worst": 0, "whole_frames": 0, "fill_from_frame": -1, "offset": -1, "relearned": 0,
 	"fill_from_msec": 0}
@@ -71,6 +73,7 @@ var first_fill: bool = true
 var warm_stage: int = 0
 var _warm_since_ms: int = 0
 var _warm_began_ms: int = 0
+var _variants_shown_ms: int = 0
 var _clock: WorkerClock
 var _ring_mesh: Mesh
 var _warm_pieces: Array[MeshInstance3D] = []
@@ -199,8 +202,8 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 	_bake_shader.get_rid()
 	_sampled_shader.get_rid()
 	_clock = WorkerClock.new()
-	_held.resize(LEVEL_UNITS.size() * HELD_ROWS)
-	_held.fill(0)
+	held_bits.resize(LEVEL_UNITS.size() * HELD_ROWS)
+	held_bits.fill(0)
 	RenderingServer.frame_post_draw.connect(read_measures)
 	_warm_began_ms = Time.get_ticks_msec()
 	_warm_since_ms = _warm_began_ms
@@ -221,15 +224,21 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 		viewport.size = Vector2i(CHUNK, CHUNK)
 		add_child(viewport)
 		RenderingServer.viewport_set_measure_render_time(viewport.get_viewport_rid(), true)
-		_viewports.append(viewport)
+		pass_viewports.append(viewport)
 		_bake_materials.append(material)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var piece := MeshInstance3D.new()
+	piece.mesh = LandBind.pass_quad(float(CHUNK), 2)
+	piece.material_override = VARIANT_MATERIALS["LAND_BAKE"]
+	return [{"piece": piece, "needs": {"heavy": true}}]
 
 func warmed() -> bool:
 	return not stopped and warm_stage >= 2 and not levels.is_empty() and levels.all(func(level: Level) -> bool:
 		return level.origin != Vector2(INF, INF))
 
 func idle() -> bool:
-	return stopped or (warmed() and _flight == null and levels.all(func(level: Level) -> bool: return level.queue.is_empty()))
+	return stopped or (warmed() and flight == null and levels.all(func(level: Level) -> bool: return level.queue.is_empty()))
 
 func changed() -> void:
 	stats["changed"] += 1
@@ -237,7 +246,7 @@ func changed() -> void:
 		for slot: Vector2i in level.held:
 			stale(level, level.held[slot])
 		stats["requeued"] += level.held.size()
-	_flight_stale = _flight != null
+	_flight_stale = flight != null
 
 func changed_in(region: Array[Rect2]) -> void:
 	stats["changed"] += 1
@@ -251,7 +260,7 @@ func changed_in(region: Array[Rect2]) -> void:
 				region, LandBakePlan.CHANGE_REACH):
 			stale(level, chunk)
 			stats["requeued"] += 1
-	if _flight != null and LandBakePlan.tile_touched(_flight.origin, _flight.size, levels[_flight.level].chunk_units(),
+	if flight != null and LandBakePlan.tile_touched(flight.origin, flight.size, levels[flight.level].chunk_units(),
 			region, LandBakePlan.CHANGE_REACH):
 		_flight_stale = true
 
@@ -265,13 +274,14 @@ func update(centre: Vector2) -> void:
 		return
 	if stopped:
 		return
-	if _flight != null and _flight.last_pass() == PASSES - 1:
-		copy_pending()
+	if flight != null and not renders_out() and (flight.last_pass() == PASSES - 1 or _renders.has(Render.BLANK)):
+		land_flight()
 	for index: int in range(levels.size()):
 		follow(index, centre)
 	follow_field(centre)
-	draw_next(centre)
-	if not _reported and _flight == null and _measures.is_empty() and levels.all(func(level: Level) -> bool:
+	if not renders_out():
+		draw_next(centre)
+	if not _reported and flight == null and _measures.is_empty() and levels.all(func(level: Level) -> bool:
 			return level.queue.is_empty()):
 		_reported = true
 		if first_fill:
@@ -315,6 +325,7 @@ func warm_step() -> void:
 			DrawReach.none(piece)
 			add_child(piece)
 			_warm_pieces.append(piece)
+		_variants_shown_ms = now
 		warm_stage = 1
 		return
 	for piece: MeshInstance3D in _warm_pieces:
@@ -323,7 +334,10 @@ func warm_step() -> void:
 	warm_stage = 2
 	StartLadder.leave(StartLadder.LAND_VARIANTS)
 	stats["warm_ms"] = now - _warm_began_ms
-	print("LandBake: the shader variants compiled in %d ms" % (now - _warm_began_ms))
+	stats["warm_wait_ms"] = _variants_shown_ms - _warm_began_ms
+	stats["warm_own_ms"] = now - _variants_shown_ms
+	print("LandBake: waited %d ms for other compiles; its shader variants compiled in %d ms" % [
+		_variants_shown_ms - _warm_began_ms, now - _variants_shown_ms])
 
 func _finish_marker() -> void:
 	if _marker >= 0:
@@ -383,7 +397,7 @@ func follow_field(centre: Vector2) -> void:
 	field.follow(levels[NEAR_LEVELS - 1].origin, origin)
 	if field.tiles.renamed:
 		field.tiles.renamed = false
-		_flight_stale = _flight_stale or _flight != null
+		_flight_stale = _flight_stale or flight != null
 	field.tiles.step(field.near_tile(centre, origin))
 
 func waiting_for_field(index: int, chunk: Vector2i) -> bool:
@@ -393,7 +407,7 @@ func waiting_for_field(index: int, chunk: Vector2i) -> bool:
 	return not field.holds(Rect2(Vector2(chunk) * step, Vector2(step, step)), world_origin())
 
 func draw_next(centre: Vector2) -> void:
-	var next: LandBakePlan.Plan = LandBakePlan.plan(_flight, plan_levels(centre), bake_order(levels.size()), BUDGET_TARGET_MS,
+	var next: LandBakePlan.Plan = LandBakePlan.plan(flight, plan_levels(centre), bake_order(levels.size()), BUDGET_TARGET_MS,
 		BUDGET_CEILING_MS, BUDGET_HARD_MS)
 	if next == null:
 		return
@@ -416,7 +430,7 @@ func draw_next(centre: Vector2) -> void:
 		if stats["chunks"] == 1:
 			StartLadder.enter(StartLadder.LAND_DRAW, {"land": GraphicsSettings.live_land_detail()})
 	draw_pass(next)
-	_flight = next
+	flight = next
 
 func plan_level(index: int, queue: Dictionary, centre: Vector2) -> LandBakePlan.LevelState:
 	var level: Level = levels[index]
@@ -429,6 +443,7 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 	var middle := (Vector2(tile.origin) + Vector2(tile.size, tile.size) * 0.5) * level.chunk_units()
 	var plane: PlaneMesh = LandBind.pass_quad(step, tile.size * chunk_segments(tile.level, texels))
 	var pixels := Vector2i(tile.size * CHUNK, tile.size * CHUNK)
+	begin_renders()
 	for bake_pass: int in range(PASSES):
 		var material: ShaderMaterial = _bake_materials[bake_pass]
 		for name: String in _names:
@@ -440,13 +455,14 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 			field.bind(material)
 		material.set_shader_parameter("spacing", level_spacing(tile.level, texels))
 		material.set_shader_parameter("bake_pass", bake_pass)
-		LandBind.pass_aim(_viewports[bake_pass], plane, middle, pixels)
+		LandBind.pass_aim(pass_viewports[bake_pass], plane, middle, pixels)
 
 func draw_pass(tile: LandBakePlan.Plan) -> void:
 	if tile.passes == PASSES:
 		stats["whole_frames"] += 1
 	for bake_pass: int in range(tile.pass_index, tile.last_pass() + 1):
-		_viewports[bake_pass].render_target_update_mode = SubViewport.UPDATE_ONCE
+		pass_viewports[bake_pass].render_target_update_mode = SubViewport.UPDATE_ONCE
+		_renders[bake_pass] = Render.ASKED
 		var drawn := LandBakePlan.Plan.new()
 		drawn.level = tile.level
 		drawn.size = tile.size
@@ -458,6 +474,7 @@ func draw_pass(tile: LandBakePlan.Plan) -> void:
 func read_measures() -> void:
 	if stopped or levels.is_empty():
 		return
+	took_renders(pass_draw_calls())
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
 	if measuring and rd != null and rd.get_captured_timestamps_frame() != _read_frame:
 		_read_frame = rd.get_captured_timestamps_frame()
@@ -467,8 +484,8 @@ func read_measures() -> void:
 			if name.begins_with("vp_"):
 				stamps[name] = rd.get_captured_timestamp_gpu_time(index)
 		var times: Dictionary[int, float] = {}
-		for bake_pass: int in range(_viewports.size()):
-			var id: int = _viewports[bake_pass].get_viewport_rid().get_id()
+		for bake_pass: int in range(pass_viewports.size()):
+			var id: int = pass_viewports[bake_pass].get_viewport_rid().get_id()
 			var begin: String = "vp_begin_%d" % id
 			var end: String = "vp_end_%d" % id
 			if stamps.has(begin) and stamps.has(end):
@@ -510,9 +527,47 @@ func take(captured: int, times: Dictionary[int, float]) -> void:
 		_measures.remove_at(k)
 		_drawn_at.remove_at(k)
 
+func begin_renders() -> void:
+	_renders.resize(PASSES)
+	_renders.fill(Render.UNASKED)
+
+func renders_out() -> bool:
+	return _renders.has(Render.ASKED)
+
+func pass_draw_calls() -> PackedInt32Array:
+	var calls := PackedInt32Array()
+	for viewport: SubViewport in pass_viewports:
+		calls.append(RenderingServer.viewport_get_render_info(viewport.get_viewport_rid(),
+			RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME))
+	return calls
+
+func took_renders(draw_calls: PackedInt32Array) -> void:
+	for bake_pass: int in range(_renders.size()):
+		if _renders[bake_pass] == Render.ASKED:
+			_renders[bake_pass] = Render.DREW if draw_calls[bake_pass] > 0 else Render.BLANK
+
+func land_flight() -> void:
+	if _renders.size() == PASSES and _renders.count(Render.DREW) == PASSES:
+		copy_pending()
+	else:
+		drop_flight()
+
+func drop_flight() -> void:
+	var tile: LandBakePlan.Plan = flight
+	flight = null
+	_flight_stale = false
+	stats["blank_tiles"] += 1
+	var level: Level = levels[tile.level]
+	var first: Vector2i = first_chunk(level)
+	for chunk: Vector2i in LandBakePlan.tile_chunks(tile.origin, tile.size):
+		if chunk.x < first.x or chunk.y < first.y or chunk.x >= first.x + level.chunks or chunk.y >= first.y + level.chunks:
+			continue
+		level.queue[chunk] = not level.holds(chunk)
+		stats["requeued"] += 1
+
 func pass_viewport_ids() -> Array[int]:
 	var ids: Array[int] = []
-	for viewport: SubViewport in _viewports:
+	for viewport: SubViewport in pass_viewports:
 		ids.append(viewport.get_viewport_rid().get_id())
 	return ids
 
@@ -551,9 +606,9 @@ func cost_words() -> String:
 	var read: int = 0
 	for cost: LandBakePlan.Cost in stats["levels"]:
 		read += cost.draws
-	words.append("late_frames_mean=%.1f late_frames_worst=%d whole_tile_frames=%d stamp_offset=%d relearned=%d" % [
+	words.append("late_frames_mean=%.1f late_frames_worst=%d whole_tile_frames=%d stamp_offset=%d relearned=%d blank_tiles=%d" % [
 		float(stats["late_frames"]) / float(maxi(read, 1)), stats["late_worst"], stats["whole_frames"], stats["offset"],
-		stats["relearned"]])
+		stats["relearned"], stats["blank_tiles"]])
 	return " ".join(words)
 
 func stop(why: LandBakePlan.Plan) -> void:
@@ -561,7 +616,8 @@ func stop(why: LandBakePlan.Plan) -> void:
 	StartLadder.leave(StartLadder.LAND_DRAW)
 	StartLadder.land_tripped(GraphicsSettings.live_land_detail())
 	stats["stopped"] = why.stop
-	_flight = null
+	flight = null
+	_renders.clear()
 	_measures.clear()
 	_drawn_at.clear()
 	var verb: String = "is predicted to take %.1f GPU ms" % why.ms
@@ -572,8 +628,8 @@ func stop(why: LandBakePlan.Plan) -> void:
 		why.level, why.size * CHUNK, verb, BUDGET_CEILING_MS, cost_words()])
 
 func copy_pending() -> void:
-	var tile: LandBakePlan.Plan = _flight
-	_flight = null
+	var tile: LandBakePlan.Plan = flight
+	flight = null
 	var index: int = tile.level
 	var level: Level = levels[index]
 	var first: Vector2i = first_chunk(level)
@@ -583,7 +639,7 @@ func copy_pending() -> void:
 		bind()
 	var sources: Array[RID] = []
 	for bake_pass: int in range(PASSES):
-		sources.append(RenderingServer.texture_get_rd_texture(_viewports[bake_pass].get_texture().get_rid()))
+		sources.append(RenderingServer.texture_get_rd_texture(pass_viewports[bake_pass].get_texture().get_rid()))
 	var again: bool = _flight_stale
 	_flight_stale = false
 	var copied: bool = false
@@ -611,16 +667,16 @@ static func held_bit(index: int, chunks: int, chunk: Vector2i) -> Vector2i:
 func hold(index: int, slot: Vector2i, on: bool) -> void:
 	var at: Vector2i = held_bit(index, levels[index].chunks, slot)
 	var bit: int = 1 << at.y
-	_held[at.x] = (_held[at.x] | bit) if on else (_held[at.x] & ~bit)
+	held_bits[at.x] = (held_bits[at.x] | bit) if on else (held_bits[at.x] & ~bit)
 
 func push_held() -> void:
 	for material: ShaderMaterial in materials:
-		material.set_shader_parameter("bake_held", _held)
+		material.set_shader_parameter("bake_held", held_bits)
 
 func make_arrays() -> void:
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
 	if _format == null:
-		var source: RID = RenderingServer.texture_get_rd_texture(_viewports[0].get_texture().get_rid())
+		var source: RID = RenderingServer.texture_get_rd_texture(pass_viewports[0].get_texture().get_rid())
 		_format = rd.texture_get_format(source)
 		_unorm = RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM if _format.format == RenderingDevice.DATA_FORMAT_R8G8B8A8_SRGB else -1
 		print("LandBake: the viewports' format %d (%s)" % [_format.format,
@@ -669,7 +725,7 @@ func bind() -> void:
 		material.set_shader_parameter("bake_layer", layer)
 		material.set_shader_parameter("bake_row", row)
 		material.set_shader_parameter("bake_chunks", chunks)
-		material.set_shader_parameter("bake_held", _held)
+		material.set_shader_parameter("bake_held", held_bits)
 
 func release() -> void:
 	if field != null:

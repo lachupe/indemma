@@ -51,9 +51,9 @@ def whole(map_path, project, out, readings=READINGS):
     transform_people.dump(transform_people.document(people, built["unseated"]), os.path.join(out, FILES[0]))
     mp = pandora_survey.load_mmapper(map_path)
     keys = room_keys.overlay_keys(mp)
-    facts, _info = tf.reading_facts(set(keys.values()), mp, keys, load_readings(mp, readings), "", tf.EVERYWHERE)
+    facts, _info = tf.reading_facts(set(keys.values()), mp, keys, load_readings(mp, readings), tf.EVERYWHERE)
     with open(os.path.join(out, FILES[1]), "w", encoding="utf-8") as handle:
-        json.dump(transform_facts.document(transform_facts.unstamped(facts)), handle, sort_keys=True)
+        json.dump(transform_facts.document(facts), handle, sort_keys=True)
 
 
 BAKE_ORDER = ((transform_facts, FILES[1]), (transform_people, FILES[0]))    # bake/recipe.py inputs()

@@ -2,7 +2,8 @@ class_name SidePieces
 extends RefCounted
 
 const FILE: String = BakeFolder.SIDE_PIECES
-const RECORD: int = 21
+const RECORD: int = 22
+const SCHEMA: int = 2
 const CLOSES_BIT: int = 0x80
 const ROLE_MASK: int = 0x7f
 const TILE: float = 64.0
@@ -38,6 +39,7 @@ var room_b: PackedStringArray = []
 var _lit: PackedByteArray = PackedByteArray()
 var entrances: Dictionary = {}
 var tower_ways: Dictionary = {}
+var arches: Dictionary = {}
 var inside_only: Dictionary = {}
 var together: Dictionary[String, PackedStringArray] = {}
 var tiles: Dictionary[Vector2i, Vector2i] = {}
@@ -319,7 +321,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 		return false
 	var head_size: int = raw.decode_u32(4)
 	var head: Variant = JSON.parse_string(raw.slice(8, 8 + head_size).get_string_from_utf8())
-	if not head is Dictionary or int((head as Dictionary).get("schema", 0)) != 1:
+	if not head is Dictionary or int((head as Dictionary).get("schema", 0)) != SCHEMA:
 		reason = "unknown header or schema"
 		return false
 	var header: Dictionary = head
@@ -349,6 +351,9 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	tower_ways.clear()
 	for key: Variant in header.get("tower_ways", []):
 		tower_ways[str(key)] = true
+	arches.clear()
+	for key: Variant in header.get("arches", []):
+		arches[str(key)] = true
 	interface = PackedStringArray(header.get("interface", []))
 	interface_edges.clear()
 	for key: String in interface:
@@ -566,7 +571,8 @@ func piece(tile: Vector2i, at: int) -> Dictionary:
 		"y": tile.y * TILE + data.decode_u16(offset + 4) / 65535.0 * TILE,
 		"z": data.decode_s16(offset + 6) / 100.0, "yaw": data.decode_u16(offset + 8) / 65535.0 * TAU,
 		"w": data.decode_u16(offset + 10) / 100.0, "h": data.decode_u16(offset + 12) / 100.0,
-		"colour": Color8(data[offset + 14], data[offset + 15], data[offset + 16]), "edge": edges[data.decode_u32(offset + 17)]}
+		"colour": Color8(data[offset + 14], data[offset + 15], data[offset + 16]), "edge": edges[data.decode_u32(offset + 17)],
+		"variant": data[offset + 21]}
 
 func entrance_of(ways: BakedEdges, id: String, side: int) -> Vector2:
 	var key: String = key_of(ways, id, side)
@@ -581,3 +587,7 @@ func entrance_of(ways: BakedEdges, id: String, side: int) -> Vector2:
 func under_tower(ways: BakedEdges, id: String, side: int) -> bool:
 	var key: String = key_of(ways, id, side)
 	return not key.is_empty() and tower_ways.has(key)
+
+func arch_stands(ways: BakedEdges, id: String, side: int) -> bool:
+	var key: String = key_of(ways, id, side)
+	return not key.is_empty() and arches.has(key)

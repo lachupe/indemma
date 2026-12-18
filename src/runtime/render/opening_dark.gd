@@ -55,6 +55,18 @@ static func made(values: Dictionary) -> ShaderMaterial:
 ## abutment, CaveMouth.build_abutment_opening(), FIX.904): straight sides under a round top, `half` wide either side of its foot's
 ## middle `base`, `high` tall, facing `out` (horizontal), its outline wandering by a hash of where it stands (as Waterfalls.hashed()). A fan drawn with fan(): its
 ## vertex colour's red 0 at its foot, the middle of its sill, 1 round its outline.
+static func warm_drawn() -> Array[Dictionary]:
+	var fanned := MeshInstance3D.new()
+	fanned.mesh = arch_fan(Vector3.ZERO, Vector3.BACK, 1.0, 2.0)
+	fanned.material_override = fan()
+	var floor_quad := MeshInstance3D.new()
+	floor_quad.mesh = QuadMesh.new()
+	floor_quad.material_override = flat()
+	var box := MeshInstance3D.new()
+	box.mesh = BoxMesh.new()
+	box.material_override = volume(box.mesh, Vector3.BACK)
+	return [{"piece": fanned}, {"piece": floor_quad}, {"piece": box}]
+
 static func arch_fan(base: Vector3, out: Vector3, half: float, high: float) -> ArrayMesh:
 	var along := Vector3(-out.z, 0.0, out.x)
 	var shoulder: float = high * 0.55

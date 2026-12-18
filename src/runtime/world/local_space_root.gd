@@ -112,7 +112,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 			room * WayShape.point(place)) if not place.is_empty() else to_parent * RectIndex.footprint_transform(map.layout, id)
 		var shown: Dictionary = record.duplicate()
 		shown["stairwell"] = {"way": way, "size": WayShape.size_of(place), "hole": WayShape.hole(place),
-			"kind": str(place.get("way", ""))}
+			"kind": str(place.get("way", "")), WayMouth.OPEN_AIR: WayMouth.open_air(map, outside_room(), way)}
 		shown["icon"] = SpaceSchema.LEGEND_DOOR if SpaceSchema.door_only(record) else stairwell_model(record, str(place.get("way", "")))
 		shown.erase("model")
 		var head: String = "" if SpaceSchema.door_only(record) else str(record.get("stairwell_model", ""))
@@ -1143,6 +1143,12 @@ static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
+
+static func warm_drawn() -> Array[Dictionary]:
+	var rim := PackedFloat32Array()
+	rim.resize((RIM_STEPS + 1) * (RIM_STEPS + 1))
+	return [{"piece": ground_piece(Vector3i.ZERO, Color.WHITE, 0, Vector4.ZERO, Vector4.ZERO)},
+		{"piece": ground_piece(Vector3i.ZERO, Color.WHITE, 0, Vector4.ZERO, Vector4.ZERO, Rect2(), Vector4.ZERO, rim)}]
 
 static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths: Vector4, styles: Vector4,
 		part: Rect2 = Rect2(), sides: Vector4 = Vector4.ZERO, rim: PackedFloat32Array = PackedFloat32Array(),

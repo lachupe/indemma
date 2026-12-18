@@ -32,6 +32,7 @@ func run() -> void:
 	check_ground_cover_turns()
 	check_adaptive_play()
 	check_quiet_budget()
+	check_hold()
 	await check_text_turn()
 	await check_watched()
 	await check_forced()
@@ -216,6 +217,41 @@ func check_quiet_budget() -> void:
 	budget.pacing.update(2400000, true, true, false, true, budget.delays)
 	budget.begin_frame(FrameBudget.Mode.REST, true, 80)
 	check(not budget.catch_up and budget.cap() == 1000 and budget.frame_target() == 12000, "danger cancels catch-up immediately")
+	Engine.max_fps = previous
+
+func check_hold() -> void:
+	var budget := fresh()
+	budget.target_held_usec = 12000
+	budget.base_held_usec = 10000
+	budget.begin_frame(FrameBudget.Mode.HOLD)
+	check(budget.cap() == FrameBudget.FILL_MOST_USEC - 10000,
+		"with the view held the stream may fill the frame up to FILL_MOST_USEC less its base (%d)" % budget.cap())
+	budget.base_held_usec = 60000
+	budget.begin_frame(FrameBudget.Mode.HOLD)
+	check(budget.cap() == FrameBudget.SLICE_FLOOR_USEC, "a held frame already past FILL_MOST_USEC streams at the floor (%d)" % budget.cap())
+	budget.base_held_usec = 10000
+	for tick: int in 24:
+		budget.pacing.update(100000 * tick, true, false, false, true, budget.delays)
+	budget.begin_frame(FrameBudget.Mode.HOLD)
+	check(budget.cap() == FrameBudget.FILL_MOST_USEC - 10000 and budget.frame_target() >= FrameBudget.FILL_MOST_USEC,
+		"online and clear, a held view fills the same (%d, target %d)" % [budget.cap(), budget.frame_target()])
+	budget.pacing.update(2500000, true, false, true, true, budget.delays)
+	budget.begin_frame(FrameBudget.Mode.HOLD)
+	check(budget.cap() == budget.paced_slice() and budget.cap() <= FrameBudget.PlayPacing.FIGHT_USEC,
+		"a fight keeps its small allowance while the view is held (%d)" % budget.cap())
+	budget.begin_frame(FrameBudget.Mode.REST)
+	check(budget.cap() == budget.paced_slice(), "the view shown again, the paced slice is back")
+	var previous: int = Engine.max_fps
+	Engine.max_fps = 120
+	for tick: int in 24:
+		budget.pacing.update(5000000 + 100000 * tick, true, false, false, true, budget.delays)
+	budget.base_held_usec = 3000
+	for walking: FrameBudget.Mode in [FrameBudget.Mode.STEP, FrameBudget.Mode.REST, FrameBudget.Mode.FILLING]:
+		budget.begin_frame(walking)
+		check(budget.frame_target() == 1000000 / 120,
+			"at 120 fps a frame not held keeps the frame's period as its target (%d)" % budget.frame_target())
+	budget.begin_frame(FrameBudget.Mode.HOLD)
+	check(budget.frame_target() == 3000 + FrameBudget.FILL_MOST_USEC - 3000, "only the hold raises it (%d)" % budget.frame_target())
 	Engine.max_fps = previous
 
 func check_adaptive_play() -> void:
@@ -423,7 +459,11 @@ func check_long_frames() -> void:
 	threaded.flush_in_background()
 	check(threaded._lines.is_empty() and threaded._writer != null, "the periodic write leaves the main thread")
 	threaded.finish_writing()
-	check(read_lines(threaded.log_path).size() == 2, "and its lines reach the file (%d)" % read_lines(threaded.log_path).size())
+	var written: PackedStringArray = read_lines(threaded.log_path)
+	check(written.size() == 3, "and its lines reach the file (%d)" % written.size())
+	var first: Variant = JSON.parse_string(written[0]) if not written.is_empty() else null
+	check(first is Dictionary and bool((first as Dictionary).get("header", false)) and (first as Dictionary).has("p_count"),
+		"PERF.152: watching opens the log with a header naming the core kinds (%s)" % [written[0] if not written.is_empty() else ""])
 	threaded.unwatch()
 	if lines.size() != 1:
 		return

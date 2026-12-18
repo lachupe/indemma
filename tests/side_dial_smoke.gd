@@ -154,7 +154,7 @@ func check_tile() -> void:
 	print("Side dial: the densest tile's pieces on the dial %s" % by_class)
 	for name: String in by_class:
 		var drawn: String = name.get_slice(" ", 0)
-		if SideDraw.modelled(SideDraw.base_of(drawn)):
+		if SideDraw.modelled(drawn):
 			var shape: Mesh = draw.mesh_of(drawn)
 			check(shape != null and DialRanks.palette_drawn(shape, null), "a side's model on the dial draws the dial (%s)" % drawn)
 	check(lined > 0 or not map.layout.ground.has_land(), "the densest tile has pieces on the dial (%d)" % lined)

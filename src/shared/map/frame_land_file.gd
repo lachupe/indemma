@@ -10,7 +10,8 @@ extends RefCounted
 ## else 1 + the family's index in the header's `families`), water u8 (0 dry, else a body's id), storey i8 (the storey of the room the point took
 ## its height from, the frame's lowest where none: FrameLand cuts the land at the storey shown with it; schema 2). Schema 3 (FIX.652): the kind
 ## SHELL, the points the cave shell's rock owns, and the header's `shells`, the same points of a shell frame with no land, a bit each
-## (shell_plane()).
+## (shell_plane()). Schema 5 (FIX.974): `shells` holds a plane for each storey the frame has rooms on, by that storey's rooms alone
+## ({"west", "north", "wide", "deep", "count", "storeys": {storey: offset}}); a file of another schema is refused.
 
 const OPEN: int = 0
 const ROOM: int = 1
@@ -19,8 +20,8 @@ const WATER: int = 3
 ## A land's point the cave shell's rock owns (bake/side_pieces/frame_land.py shell_rock(), less a room's own and the strip past a mouth): the land draws
 ## none there (as_rock()); the surround reads the shell's rock from shell_plane() (FIX.652 option C).
 const SHELL: int = 4
-const SCHEMA: int = 4
-const SCHEMA_OLDEST: int = 4
+const SCHEMA: int = 5
+const SCHEMA_OLDEST: int = 5
 ## The storey plane's index (plane_at_index()'s planes: 1 kind, 2 face, 3 water, 4 storey).
 const STOREY_PLANE: int = 4
 
@@ -175,21 +176,24 @@ static func as_rock(kinds: PackedByteArray) -> void:
 		if kinds[k] == SHELL:
 			kinds[k] = ROCK
 
-## Who owns the rock at each point of a frame the cave shell draws (FIX.652 option C; the bake decides, bake/side_pieces/frame_land.py shell_points()):
-## {"west", "north", "per", "wide", "deep" (points), "plane": PackedByteArray, 1 where the shell's rock stands (no surround there)}, from the
-## header's `shells` (bake/side_pieces/frame_land.py shell_plane(), every frame of the shell, land or none); {} for a frame the shell does not draw. Past the plane a shell frame's surround is open: the bake's plane reaches `shell_reach` cells past kept rooms. The one reader
-## of the shell's rock for the surround (SurroundField). Worked out once a frame.
-func shell_plane(frame: StringName) -> Dictionary:
-	var key: String = "shell|%s|%d" % [frame, get_instance_id()]
+## Who owns the rock at each point of storey `storey` of a frame the cave shell draws (FIX.652 option C; the bake decides by the storey's
+## rooms alone, FIX.974): {"west", "north", "per", "wide", "deep" (points), "plane": PackedByteArray, 1 where the shell's rock stands (no
+## surround there)}, from the header's `shells` (bake/side_pieces/frame_land.py shell_plane(), every frame of the shell, land or none, a
+## plane each storey it has rooms on); {} for a frame the shell does not draw or a storey it has no rooms on. Past the plane a shell
+## frame's surround is open: the bake's plane reaches `shell_reach` cells past kept rooms. The one reader of the shell's rock for the
+## surround (SurroundField). Worked out once a frame and storey.
+func shell_plane(frame: StringName, storey: int) -> Dictionary:
+	var key: String = "shell|%s|%d|%d" % [frame, storey, get_instance_id()]
 	if _caps.has(key):
 		return _caps[key]
 	var said: Dictionary = {}
 	var per: int = int(header.get("per", 8))
 	var only: Variant = (header.get("shells", {}) as Dictionary).get(str(frame)) if loaded else null
-	if only is Dictionary:
+	if only is Dictionary and ((only as Dictionary)["storeys"] as Dictionary).has(str(storey)):
 		var s: Dictionary = only
 		var count: int = int(s["count"])
-		var bits: PackedByteArray = body.slice(int(s["offset"]), int(s["offset"]) + (count + 7) / 8)
+		var at: int = int((s["storeys"] as Dictionary)[str(storey)])
+		var bits: PackedByteArray = body.slice(at, at + (count + 7) / 8)
 		var plane := PackedByteArray()
 		plane.resize(count)
 		for k: int in range(count):

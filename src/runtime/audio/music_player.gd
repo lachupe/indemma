@@ -20,7 +20,18 @@ static func track_of(catalogue: MapCatalogue, id: String) -> String:
 	return ZoneBook.key_of(catalogue.field(id, "area"))
 
 func path_of(key: String) -> String:
-	return ports.map.zones.music_path(key) if ports.map.zones != null else ""
+	var game: String = ports.map.zones.music_path(key) if ports.map.zones != null else ""
+	if engine.settings.choice(SoundSettings.MUSIC_SOURCE) != SoundSettings.MUSIC_MINE:
+		return game
+	var own: PlayerSounds = engine.catalogue().own
+	if not own.zone_path(key).is_empty():
+		return own.zone_path(key)
+	return game if not game.is_empty() else own.default_path()
+
+func wanted(here: String) -> String:
+	if engine.settings.choice(SoundSettings.MUSIC_SOURCE) == SoundSettings.MUSIC_NONE:
+		return ""
+	return track_of(map, here)
 
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"audio.music")
@@ -35,6 +46,6 @@ func tick(delta: float) -> void:
 	if here != room or catalogue != map:
 		room = here
 		map = catalogue
-		track.fade.want(track_of(catalogue, here))
+		track.fade.want(wanted(here))
 	var off: bool = not engine.settings.on(SoundSettings.MUSIC_ON) or engine.settings.on(SoundSettings.MUTE)
 	track.tick(delta, engine.settings.level(SoundSettings.MUSIC_FADE), 1.0, off)

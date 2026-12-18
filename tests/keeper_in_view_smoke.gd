@@ -1,17 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A keeper in plain view (FIX.347, the Crown of Arnor Inn #3926: the innkeeper stood under the hotbar, the ground's heap
-# a metre from the player with its pictures over their head, and a click on the player's figure opened "On the
-# ground"). Synthetic: the world scene on a small catalogue made here with one room flagged RENT, a link that says it
-# is attached, and things lying in the room. Rules, whatever the room: the innkeeper stands where no panel covers him
-# (Hud.free_rect); nobody stands on the heap or before it on the camera's side (GroundItemsView.taken()); a click on
-# him picks him; he keeps off the room's only way in (FIX.364, FigureFloor.allows()); a click on each of the heap's
-# pictures picks it; the pictures are not over the player's own figure;
-# a click on the player's own figure picks nothing.
-#
-#   ./run.sh --headless --script tests/keeper_in_view_smoke.gd
-
 const INN: Array = [{"id": 51, "name": "an old innkeeper", "type": "npc", "desc": "An old innkeeper stands here, talking to some guests."},
 	{"id": 52, "name": "an insolent scholar", "type": "npc", "desc": "An insolent scholar is here, pondering."}]
 
@@ -64,7 +53,6 @@ static func thing(index: int, line: String, name: String) -> Dictionary:
 	return {"index": index, "line": line, "name": name, "count": 1, "container": false, "keyword": null, "target": null,
 		"state": {"open": null, "locked": null, "pickproof": null, "empty": null, "known": 0}}
 
-## Until nobody's place on the screen, nor the player's, has moved for ten frames.
 func still() -> void:
 	var state: Dictionary = {"at": PackedVector2Array(), "still": 0}
 	await await_until(func() -> bool:
@@ -87,7 +75,6 @@ func checks() -> void:
 	var foot: Vector2 = camera.unproject_position(keeper.global_position)
 	var head: Vector2 = camera.unproject_position(keeper.global_position + Vector3.UP * keeper.figure_height())
 	check(free.has_point(foot) and free.has_point(head), "the innkeeper stands where no panel covers him: %s..%s in %s" % [foot, head, free])
-	# The one floor rule (FigureFloor.allows(), figure.spot): the keeper keeps off the room's only way in (FIX.364).
 	var inn: MapRoomView = app.window.view_of("5")
 	var doors: Array[Vector3] = FigureFloor.doorways(inn) if inn != null else ([] as Array[Vector3])
 	check(not doors.is_empty(), "the inn has its way in")
@@ -104,11 +91,38 @@ func checks() -> void:
 	var chest: Vector2 = camera.unproject_position(keeper.global_position + Vector3(0.0, 1.0, 0.0))
 	check(app.commands.thing_at(chest, false, context) == "mob" and context.get("figure", -1) == 51,
 		"a click on the innkeeper's figure picks him, not the ground's heap: %s" % [context])
+	same_pick(chest, "the innkeeper")
 	for icon: Node3D in app.objects_view.icons():
 		context = {}
 		var middle: Vector2 = app.objects_view.icon_rect(icon, camera).get_center()
 		check(app.commands.thing_at(middle, false, context) == "item" and context.has("loot"), "a click on a heap's picture at %s picks it: %s" % [middle, context])
+		same_pick(middle, "a heap's picture at %s" % [middle])
 	var own: Vector2 = camera.unproject_position(app.actor.global_position + Vector3(0.0, 1.0, 0.0))
 	check(app.objects_view.loot_at(own, camera).is_empty(), "the heap's pictures are not over the player's own figure")
 	context = {}
 	check(app.commands.thing_at(own, false, context).is_empty() and context.is_empty(), "a click on the player's own figure picks nothing: %s" % [context])
+	check_eq(app.commands.object_at(own, false, {}), CommandRunner.OWN_FIGURE, "the pointer's pick on the player's own figure is the own figure")
+	var ground: Vector2 = bare_ground()
+	check(ground.x >= 0.0, "some point of the screen is bare ground of a room")
+	if ground.x < 0.0:
+		return
+	context = {}
+	check_eq(app.commands.object_at(ground, false, context), "", "the pointer's pick on bare ground at %s is nothing" % [ground])
+	check(not context.has("room"), "the pointer's pick does not look up the room under it: %s" % [context])
+
+func same_pick(point: Vector2, what: String) -> void:
+	var clicked: Dictionary = {}
+	var pointed: Dictionary = {}
+	var kind: String = app.commands.thing_at(point, false, clicked)
+	check_eq(app.commands.object_at(point, false, pointed), kind, "the pointer and the click pick the same kind on %s" % what)
+	check_eq(pointed, clicked, "the pointer and the click pick the same thing on %s" % what)
+
+func bare_ground() -> Vector2:
+	var free: Rect2 = app.hud.free_rect
+	for row: int in range(1, 12):
+		for column: int in range(1, 16):
+			var point: Vector2 = free.position + free.size * Vector2(column / 16.0, row / 12.0)
+			var context: Dictionary = {}
+			if app.commands.thing_at(point, false, context) == "room" and context.has("room"):
+				return point
+	return Vector2(-1.0, -1.0)
