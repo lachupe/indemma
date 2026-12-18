@@ -32,6 +32,8 @@ plate rect), bake/surface_paint.py (paint_tile plate loop), and whichever stage 
 Census over a real bake's surface.json + paint.bin: plates whose centre is outside their rect, or whose painted share falls off
 before the rect's far edges. Unit test of the rule. Then the coordinator's bake.
 
+Named checks: tests/test_plate_centre_paint.py asserts that every plate's centre lies inside its rect and its painted floor covers the rect, as a rule over all plates.
+
 ## Decisions and evidence
 
 Laptop, 2026-11-29 (the coordinator asked to file it, no code tonight). Proof data: the laptop's storage/tmp/s1129d-paint-proof/
@@ -47,6 +49,11 @@ Validation: none
 Next action: run the census on the current shipped world; if 0, close as not reproducible after planes
 Blockers / unverified: whether the planes stage moves 2219 into agreement
 
+## Capture
+
+Capture rooms: 2219
+Capture views: far
+Look from the south at the field room's painted floor.
 ## Closed 2026-12-17 (old-bugs batch 11): not reproducible on the shipped world
 
 The record's own next action ("run the census on the current shipped world; if 0, close as not reproducible after planes"), run on

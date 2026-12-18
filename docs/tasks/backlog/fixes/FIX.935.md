@@ -36,6 +36,8 @@ Fact and owner: <to find: the owner of a space's drawn placement at its way in (
 
 Godot: tools/model_door_check.gd --keys=<the five> on the baked world (one Godot); the smokes of the rule's owner.
 
+Named checks: a new test: test_way_window_clear.py (to be written by the fix: a way into a space has its window clear of the space's drawn rooms and shell at a body's height).
+
 ## Decisions and evidence
 
 - Evidence: <storage>/wide-1203/doorfit-r2b/seat.json and seat.log (FIX.922 slice 5b).
@@ -50,6 +52,10 @@ Validation: none.
 Next action: look at the five from both rooms (the check's JSON gives the window's place) and name the placement rule.
 Blockers / unverified: whether 2224's hit is a wall of 2223 standing on the line or a stray mesh.
 
+## Capture
+
+Capture rooms: 101675, 106718, 15689, 17235
+Look from the south at the way into the space.
 ## State 2026-12-17 (old bugs batch 20)
 
 Still real and wider than the five of 2026-12-05. On main 708a8646f0 (one headless Godot each; logs in

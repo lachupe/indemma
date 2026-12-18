@@ -39,6 +39,8 @@ Fact and owner: none new; the tests read the bake's facts through their owners (
 
 The seven by name, alone (tests/run_all.sh --no-cache --no-shared NAME); tools/quick_gate.sh naming them.
 
+Named checks: hut_frontage_smoke, place_mist_smoke, maze_mist_smoke, save_thread_smoke, way_object_rows_smoke, under_bridge_smoke and vertical_entrance_smoke read their map through the one fixture path (bake_made_up or open_baked_map).
+
 ## Decisions and evidence
 
 - Findings: <storage>/hunt/release-fixture-1211.md.

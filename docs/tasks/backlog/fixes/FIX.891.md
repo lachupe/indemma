@@ -28,3 +28,7 @@ Fact and owner: where a remote gate runs: tools/remote_gate.sh (machine.conf key
 ## Handoff / resume
 
 Updated: 2026-12-04 CET
+
+## Validation
+
+Named checks: tests/test_remote_gate.py asserts that remote_gate.sh finds or creates its test checkout on a fresh test machine, or the tool is gone with its mentions.

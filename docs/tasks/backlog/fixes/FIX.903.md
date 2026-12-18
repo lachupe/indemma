@@ -23,6 +23,8 @@ Fact and owner: the way's look at a space's way in (wayin.drawn / the portal's e
 
 A census of the 8 ways; one look after the bake.
 
+Named checks: a new test: test_tree_way_trunk_door.py (to be written by the fix: a way into a tree drawn as a miniature carries a trunk with its door at the way).
+
 ## Decisions and evidence
 
 Night plan 12-03 Q2; the user's words above.
@@ -49,6 +51,10 @@ drawn_word `model`; Python test on a made-up portal + Godot smoke on a made-up m
 Blockers / unverified: how a trunk wraps a miniature the player walks into (cutaway/lid) needs a look; 110637 S (cobblestone
 street), 119419 E (musical garden), 98070 N (intertwined paths) may be no trees: check their words first.
 
+## Capture
+
+Capture rooms: 1891
+Look from the north at the way into the tree.
 ## State 2026-12-17 (old bugs batch 19)
 
 Still open: no `trunk` piece exists (bake/edges, bake/ways, bake/rooms), and LocalSpaceRoot's miniature branch still stands no

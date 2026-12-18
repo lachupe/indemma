@@ -25,6 +25,8 @@ Fact and owner: none.
 
 tools/quick_gate.sh; no bake.
 
+Named checks: tests/test_project_audit.py keeps passing; the manual lines in docs/manual/tests-and-gates.md and docs/manual/landing.md are read after the change (docs only).
+
 ## Decisions and evidence
 
 Filed from fix/prebake-probes-r4 (ADR 0241), 2026-12-04.

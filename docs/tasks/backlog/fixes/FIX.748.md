@@ -24,6 +24,8 @@ texture, no hexagon, no widening, no bench round it.
 
 Pictures at 102813 (eyes and orbit); the quick gate.
 
+Named checks: a new test: test_column_from_words.py (to be written by the fix: a room whose words name a hexagonal column widening to the ceiling gets that column shape, with a bench round it).
+
 ## Decisions and evidence
 
 Seen by the Caves track, 2026-12-01, from the s1130j after-shots (nothing touching this room landed since). Probably a
@@ -39,6 +41,10 @@ Validation: none yet
 Next action: find which drawer places the column (a hand spec, a prop kind or a kit pillar) and why its texture stretches
 Blockers / unverified: none
 
+## Capture
+
+Capture rooms: 102813
+Look from the south at the column in the middle of the room.
 ## State 2026-12-17 (old bugs batch 13): still open; shape needs a model, the stretch needs a picture
 
 Today's room record (data/world/room_records/angmar.jsonl.gz, fp:bf75e690aeb0, room notes): the column is drawn as the
