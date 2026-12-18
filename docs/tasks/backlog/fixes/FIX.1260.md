@@ -6,7 +6,14 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "At start-up with the mouse never moved, no prop tooltip shows behind the start screen; a pointer moved over the world and rested still names the prop"}
+topic_plan: "self"
+fast_check: "prop_tooltip_pointer_smoke"
+deep_check: "live start-up with a still mouse"
+implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
+stage: "gate"
+branch: "fix/start-tooltip-1218"
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-18T11:20:03Z"}
 ---
 
 # FIX.1260 — At start, with no mouse movement, a hover tooltip of the hidden scene behind shows (a mural)
@@ -16,36 +23,34 @@ The user, 2026-12-18, verbatim: "Small issue - when game just starts up and ther
 
 At start-up, before the mouse has moved, the hover pick still runs and names an object of the scene hidden behind the start screen (a mural). A tooltip must come only from a real pointer over the visible world: no pick while the scene is hidden or covered by the start UI, and no pick from a pointer position the user never moved to. Fix it at the one place hover tooltips are decided.
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: the prop tooltip names something only under a pointer the user has moved, over no covering control; a cover
+(the start screen's veil) shown or taken away under a resting pointer re-reads what the pointer is over. No timers.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At start-up with no mouse movement no prop tooltip shows, whatever the scene behind the start screen holds.
+- A pointer moved over the start screen or any covering control names nothing behind it; the veil coming back under a
+  resting pointer puts the label away.
+- In play, a pointer moved over the world and rested still names the prop under it after the usual wait.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/prop_tooltip_pointer_smoke.gd (fast; fails on the old prop_tooltip.gd at "a pointer never moved names nothing").
+Live follow-up: start the game, leave the mouse still on the start screen for a while: no tooltip.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause: PropTooltip.update() took viewport.get_mouse_position() as the pointer without any motion and judged cover by
+gui_get_hovered_control(), which Godot updates only on a mouse motion event; at start-up it is null under the full-screen
+veil (MapGate), so after the rest the pick named the hidden scene's props. Fix: PropTooltip counts the pointer only after
+a real motion (not the engine's internal one) and checks it every frame; MapGate calls
+Viewport.update_mouse_cursor_state() when the veil changes so the hovered control is current under a still pointer.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-18
+Commit: see branch fix/start-tooltip-1218
+Implemented: pointer rule in PropTooltip, hover refresh on veil change in MapGate, smoke test.
+Validation: prop_tooltip_pointer_smoke, far_ways_smoke, login_dialog_smoke, start_service_window_fit_smoke pass headless.
+Next action: land.
+Blockers / unverified: not seen live on a real display; the figure hover card (hover_card.gd) has its own pointer read, not changed.
