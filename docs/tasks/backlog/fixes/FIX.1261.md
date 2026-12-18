@@ -1,7 +1,7 @@
 ---
 id: "FIX.1261"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "tests/test_godot_slot.py"
 deep_check: "stress: many parallel copies beside busy loops"
 implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
-stage: "package"
+landed: "bcd475529c3f 2026-12-18"
+proven: "851e7994f0ad 2026-12-18 test_godot_slot.py"
+proof_landing: "bcd475529c3f 2026-12-18"
+stage: "live"
 branch: "fix/slot-exclusive-race-1218"
-stage_note: "set by Orga after FEAT.648 (see ~/mume/HANDOVER-ORGA.md)"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1261"
 ---
 
 # FIX.1261 — godot_slot.sh grants a slot while an --exclusive run holds the machine (test_exclusive_waits_for_all_and_keeps_others_out red under load)
