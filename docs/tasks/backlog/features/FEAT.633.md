@@ -11,9 +11,6 @@ topic_plan: "docs/plan/bree-art.md"
 fast_check: "Compare a compact house and extended frontage for aligned openings, posts, eaves and roof joins"
 deep_check: "Check one house in three roles, then walk the full-size inn, compare hill and street views and measure frame cost"
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-stage: "gate"
-branch: "feat/lab-bree-roofs-1218"
-assignment: {"session": "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f", "machine": "archalpha", "started": "2026-12-18T02:20:43Z"}
 ---
 
 # FEAT.633 — Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree
