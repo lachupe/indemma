@@ -9,6 +9,7 @@ var ticks: Dictionary[StringName, CheckBox] = {}
 var sliders: Dictionary[StringName, HSlider] = {}
 var readouts: Dictionary[StringName, Label] = {}
 var choices: Dictionary[StringName, OptionButton] = {}
+var stingers: Dictionary[String, CheckBox] = {}
 
 func _init() -> void:
 	name = "SoundPage"
@@ -36,11 +37,16 @@ func bind(source: SoundSettings) -> void:
 	section("Ambience")
 	tick(SoundSettings.AMBIENCE_ON, "Ambience", "The sound of the land and the room")
 	slider(SoundSettings.AMBIENCE, "Ambience volume")
+	tick(SoundSettings.STINGERS_ON, "Occasional sounds", "Single sounds over the land: birds, drips, a far dog, falling stones")
+	var sounds: SoundCatalogue = SoundCatalogue.shipped()
+	for id: String in BedStingers.sounds_of(sounds):
+		var what: String = TypedRead.text(sounds.entry(id), "what")
+		stinger_tick(id, what.left(1).to_upper() + what.substr(1))
 	section("Effects")
-	tick(SoundSettings.EFFECTS_ON, "Effects", "Fights, spells and doors")
-	slider(SoundSettings.EFFECTS, "Effects volume", "Fights, spells and doors, from where they happen")
+	tick(SoundSettings.EFFECTS_ON, "Effects", "Fights, spells and skills")
+	slider(SoundSettings.EFFECTS, "Effects volume", "Fights, spells and skills, from where they happen")
 	tick(SoundSettings.STEPS_ON, "Footsteps", "Steps by the ground, hooves, wading and swimming")
-	tick(SoundSettings.NOTIFY_ON, "Notifications", "Tells, levels and effects on you")
+	tick(SoundSettings.NOTIFY_ON, "Notifications", "Tells and alerts")
 	slider(SoundSettings.NOTIFY, "Notifications volume")
 	tick(SoundSettings.UI_ON, "Interface sounds", "Clicks, windows opening and closing, pages and alerts")
 	choice(SoundSettings.TELL, "Tell sound", ["When idle", "Always", "Never"],
@@ -62,6 +68,15 @@ func tick(key: StringName, words: String, note: String = "") -> void:
 	box.toggled.connect(func(pressed: bool) -> void: settings.set_value(key, pressed))
 	add_child(SettingsWindow.row(words, box, note))
 	ticks[key] = box
+
+func stinger_tick(id: String, words: String) -> void:
+	var box := CheckBox.new()
+	box.name = id
+	box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(box)
+	box.toggled.connect(func(pressed: bool) -> void: settings.listed(SoundSettings.STINGERS_OFF, id, not pressed))
+	add_child(SettingsWindow.row(words, box, "#audio {mute} %s switches it too" % id))
+	stingers[id] = box
 
 static func slider_text(key: StringName, at: float) -> String:
 	return "%d s" % roundi(at) if key == SoundSettings.MUSIC_FADE else "%d%%" % roundi(at * 100.0)
@@ -123,5 +138,9 @@ func refresh() -> void:
 		sliders[key].set_value_no_signal(at)
 		if readouts.has(key):
 			readouts[key].text = slider_text(key, at)
+	var quiet: PackedStringArray = settings.list(SoundSettings.STINGERS_OFF)
+	for id: String in stingers:
+		stingers[id].set_pressed_no_signal(not quiet.has(id))
+		stingers[id].disabled = not settings.on(SoundSettings.STINGERS_ON)
 	for key: StringName in choices:
 		choices[key].select(SoundSettings.choices_of(key).find(settings.choice(key)))

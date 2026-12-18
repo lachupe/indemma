@@ -762,3 +762,4 @@ auto_display_smoke fast
 side_door_frame_smoke fast
 found_run_apart_smoke fast
 player_sounds_smoke fast
+model_door_passage_smoke fast

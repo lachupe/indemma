@@ -18,7 +18,7 @@ def _house(t: town.Town, h: town.House) -> dict:
         "key": h.key, "about": h.about, "street": h.street, "role": h.role, "base": h.base, "size_class": h.size_class,
         "design": h.design, "scale": float(h.scale), "at": [float(h.at[0]), float(h.at[1])],
         "footprint": [float(h.footprint[0]), float(h.footprint[1])], "extent": list(h.extent()),
-        "party": list(h.party), "hidden": list(h.hidden), "rows": list(h.rows),
+        "abut": list(h.plain.abut if h.plain else ()), "hidden": list(h.hidden), "rows": list(h.rows),
         "outer": h.street not in street_keys, "real": h.fixture is not None, "fixture": fixture.key,
         "origin": [float(h.at[0] + fixture.pivot[0]), 0.0, float(h.at[1] + fixture.pivot[1])],
         "door_foot": list(scale.door_foot(doc)),

@@ -53,3 +53,28 @@ the long frame only one way of landing there. Correct the goal: the ground read 
 the deck's walk (the owner of what a figure stands on: GroundField.stand_y(), fact ground.under_point); the test's sampled lowest is then
 steady. Next action: probe ground_under() along the path from 5024 onto 5012 every 0.05 units, both ways, and find the strip.
 
+
+## State 2026-12-17 (old bugs batch 18): the dip is the bank's drawn ground at its seam with the deck's cell, a bake matter
+
+Probe of today's main (a traced copy of under_bridge_smoke, not committed; log `<storage>/ticket-analysis-1216/oldbugs-18-fix887-probe.log`):
+GroundField.stand_y() every 0.1 along five lines (z -1..+1) from the deck onto 5024. Deck 4.188, 5024's floor 4.061, river 0.83.
+- x 3.0-7.9 from the bridge's centre: kind deck, 4.188. x 8.0 (the cell's seam): room 5024, shaped ground 3.978; it rises linearly to
+  4.168 at x 9.0, then 4.12-4.17 on to 5024's spot. The same on every z: the bank's drawn relief falls 0.19 in its last unit before the
+  seam, 0.21 under the deck and 0.08 under its own floor. The walk reads that drawn ground correctly (on_drawn_ground -> stand_y ->
+  ShapedGround.surface_room, room 5024).
+- Why the test was red 1 run in 4: the path from walk_through() always crosses that notch; walk_low() samples the figure once a frame and
+  a headless walk is about 12 frames, so the lowest it sees lies anywhere between the notch's bottom and the bank's top. In bake1204's world
+  the notch's bottom (3.37) lay under the check's floor (3.39); runs whose frames missed it passed. In today's world the bottom (3.978)
+  is over the check's floor (min(4.188, 4.061) - 0.1 = 3.961), so the test is green whatever the frames: a run today saw 4.062.
+- Not the walker: its height follows where it is. The walker's frame-independence holds (move_path tweens fixed points).
+- The cause is the bank's relief edge towards a deck's cell: bake/layout_py/ground_edges.py cell_room() asks facing_in(layout, "", there)
+  for the neighbour cell's ground, which in a bridge cell over water is the river ("On, the bridge's cell is the river's ground"), while the
+  bank itself meets the deck (facing_in(layout, EAST, there) == BRIDGE). The baked record (GroundHeight "cr") then blends the bank's last
+  unit towards that ground. bridge.deck_end (owner bake/land/settle.py:deck_ends, open) brings only the bank's FLOOR within a step of the
+  deck, never its drawn seam.
+
+Next action (a bake branch, its own worker): make the bank's drawn edge towards the cell of a deck it meets stand at the deck's end
+(cell_room() / the relief edge, and the fact bridge.deck_end extended to the drawn seam), with a rule test over every bridge's banks:
+the drawn ground within a unit of a deck's end is never under min(deck, bank floor) - clearance; and make under_bridge_smoke read the
+ground along the walk's path (deterministic) instead of the frames it happens to sample. Needs a bake and a near picture of 5012's east end
+on today's main (the step at the deck's end, from the road of 5024). Not a client-only fix.

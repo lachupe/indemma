@@ -150,6 +150,13 @@ The independent review (records branch review/perf-132-1216, HOLD) and what chan
 5. Pieces on the stage carry their kind; `let_in()` puts them in the tail too; test: no kind dropped.
 6. lighting_smoke's check now requires the FeatureWarm path on Forward+ and the dialog's note.
 
+
+### Laptop run 2026-12-17 (evidence)
+
+The user, 2026-12-17, about this laptop run: "Basically it was lagging a lot, still. Took some 10-20 seconds untol every detail loaded. Froze quite a bit".
+Report: storage/perf/laptop-run-2026-12-17-2123.md (laptop, main 65f370d5d1, Godot 4.7.2, Intel ARL iGPU, render scale 0.7, BALANCED power mode, ~10 fps, GPU-bound: gpu p50 88 ms, frame p50 98 / p99 639).
+the one 43 376 ms frame (131: draw 42 981 ms, main thread blocked 43 159 ms on futex) and frames 126 (2460 ms, draw 2094) look like pipeline or shader compiles; the graphics stage ran 49.9 s. Run with warm-up default (hold=hidden, chunk=64). Check this frame's draw time after the fix on the laptop.
+
 ## Handoff / resume
 
 Updated: 2026-12-16 CET

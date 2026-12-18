@@ -25,3 +25,11 @@ hand, MMapper's auto-map mode in the sandbox saves server ids, names, descriptio
 
 - The Halls of Mandos room exists in the map with its server id; the client no longer falls back to #1187 there.
 - A way to list fallback rooms from play is decided (or ticketed).
+
+## Validation
+
+Named checks: a new test: test_fallback_rooms_listed.py (to be written by the fix: a room the client cannot find in the map is listed once with its server id when the client falls back).
+
+## Capture
+
+Room: unknown, ask the ticket's owner (the Halls of Mandos is not in the map yet).

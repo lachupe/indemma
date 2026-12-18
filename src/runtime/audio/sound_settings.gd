@@ -24,6 +24,8 @@ const MUSIC_MINE: String = "mine"
 const MUSIC_NONE: String = "none"
 const OWN_EFFECTS: String = "effects"
 const OWN_NOTIFY: String = "notify"
+const STINGERS_ON: StringName = &"sound_stingers_on"
+const STINGERS_OFF: StringName = &"sound_stingers_off"
 const TELL_IDLE: String = "idle"
 const TELL_ALWAYS: String = "always"
 const TELL_NEVER: String = "never"
@@ -31,7 +33,7 @@ const LEVELS: Array[StringName] = [MASTER, MUSIC, AMBIENCE, EFFECTS, NOTIFY]
 const DEFAULTS: Dictionary[StringName, Variant] = {
 	MASTER: 0.7, MUSIC: 0.5, AMBIENCE: 0.6, EFFECTS: 0.8, NOTIFY: 0.7,
 	MUTE: false, MUSIC_ON: true, AMBIENCE_ON: true, EFFECTS_ON: true, NOTIFY_ON: true, MUSIC_FADE: 25.0,
-	TELL: TELL_IDLE, STEPS_ON: true, UI_ON: true, MUSIC_SOURCE: MUSIC_MINE, OWN_BUS: OWN_EFFECTS,
+	TELL: TELL_IDLE, STEPS_ON: true, UI_ON: true, MUSIC_SOURCE: MUSIC_MINE, OWN_BUS: OWN_EFFECTS, STINGERS_ON: true, STINGERS_OFF: [],
 }
 const TELLS: PackedStringArray = [TELL_IDLE, TELL_ALWAYS, TELL_NEVER]
 const MUSIC_SOURCES: PackedStringArray = [MUSIC_GAME, MUSIC_MINE, MUSIC_NONE]
@@ -62,6 +64,20 @@ func on(key: StringName) -> bool:
 func choice(key: StringName) -> String:
 	return str(value(key))
 
+func list(key: StringName) -> PackedStringArray:
+	return PackedStringArray(TypedRead.arr_of(value(key)))
+
+func listed(key: StringName, item: String, wanted: bool) -> void:
+	var now: PackedStringArray = list(key)
+	if now.has(item) == wanted:
+		return
+	if wanted:
+		now.append(item)
+		now.sort()
+	else:
+		now.remove_at(now.find(item))
+	set_value(key, now)
+
 func set_value(key: StringName, wanted: Variant, keep: bool = true) -> void:
 	if not DEFAULTS.has(key):
 		return
@@ -80,6 +96,8 @@ func store(key: StringName) -> void:
 func _typed(key: StringName, raw: Variant) -> Variant:
 	if DEFAULTS[key] is bool:
 		return TypedRead.flag_of(raw)
+	if DEFAULTS[key] is Array:
+		return PackedStringArray(TypedRead.arr_of(raw))
 	if DEFAULTS[key] is String:
 		return str(raw) if choices_of(key).has(str(raw)) else DEFAULTS[key]
 	var span: Vector2 = range_of(key)
