@@ -1,7 +1,7 @@
 ---
 id: "FEAT.593"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
