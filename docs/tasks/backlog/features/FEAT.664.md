@@ -133,6 +133,13 @@ Fact and owner: new: `room_chunks.ready` (the RAM level of room tiles and the me
 
 ## Handoff / resume
 
+Updated: 2026-12-18 evening (laptop session, stopped for tokens)
+Commit: feat/room-chunks-1217 @ 0a90e5e6df (pushed): merged origin/feat/world-chunks-1217 @ d2a1879f08 (3d39be194a) and origin/main @ 22f72fed86. Records took main's deletion; the ADR 0428 line missing from the standing summary was published on the ledger (b80f7813bb20). Hand resolutions: CaveShellMeshes takes main's CUSTOM_PARTS; RoomMaterials keeps dress_floor(view, floor) with KEEPS_ITS_WATER; RoomTone.kit_surface takes main's stone path (MapRoomView.in_stone); CaveShellDraw keeps main's PERF.18 warm_drawn/shape_of/warm_piece over CaveShellMeshes.
+Gate (test machine, detached worktree ~/mume/mume3d-roomchunks-l, quick_gate --landing, logs <storage>/tmp/indemma-gate-3452825): tests 18 of 21 (only the 3 FEAT.655 bake-waiting smokes: side_draw, side_one_drawer, variance; test_lab_town passed). Python red: test_fact_owners (210 forbid patterns match no line, ceiling 209: a pattern this branch emptied needs its `sample` or removal; likely performance.switches PREPARE_WORLD_ENV/prepare_world_in/live_prepare_world or room.static_geometry), test_project_audit (a rule citation in bake/planes/land_features.py; test_code_cites_no_missing_doc), test_agent_eval and test_session_brief (unknown-column tickets: check whether `records.py ensure` was run in that worktree first; may be environment, not branch).
+Review: a fresh reviewer was started on the diff; its findings, if it finished, are in the laptop notes folder review-feat664.md (not acted on).
+Next action: run `python3 tools/records.py ensure` in the test-machine worktree, rerun ONE --landing gate, fix the remaining python reds at the root, act on the review, then hand over "PLEASE LAND feat/room-chunks-1217 @ SHA, NEEDS FEAT.655 first". PERF.139 not started on the new tip.
+Testing by hand: the switches are in user://renderer.cfg [performance] or the env words INDEMMA_PREPARE_WORLD/_WALL_FACTS/_PIECES/_COVER/_FACES; side pieces need FEAT.655's bake.
+
 Updated: 2026-12-18 Europe (session 5)
 Commit: see branch feat/room-chunks-1217
 Session 4 (the user's performance switches, Decisions 2026-12-18): `PerformanceSwitches` owns the `[performance]`
