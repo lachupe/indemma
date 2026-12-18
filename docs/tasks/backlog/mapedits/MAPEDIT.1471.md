@@ -1,0 +1,129 @@
+---
+id: "MAPEDIT.1471"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "e3226f29ee0ab6f57ba619a2231fa277"
+requested_at: "2026-12-17T21:12:47Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1471 — ground is still broken. And also there is just one house to the west. But there are two rooms and ac
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "13228",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "13228"
+  },
+  "created_at": "2026-12-17T21:12:47Z",
+  "description": "ground is still broken. And also there is just one house to the west. But there are two rooms and actually two huts.",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 85098,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 192.4,
+      "looking_down_degrees": 14.3,
+      "position": [
+        5012.28,
+        9.36,
+        2366.86
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "e3226f29ee0ab6f57ba619a2231fa277",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          339,
+          -185
+        ],
+        "frame": "space:dunlending-hut",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:dunlending-hut",
+        "position": [
+          339,
+          -185,
+          0
+        ]
+      },
+      "key": "mume:15742969",
+      "map_id": "13228",
+      "mmapper_cell": [
+        339,
+        -185,
+        0
+      ],
+      "name": "Entrance to a Village"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-17T21:12:53.217Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera stands south of the village, looking roughly south (heading 192°, slightly west of south), from a high angle (about 14° down). The player's marker stands in the middle of the tan courtyard, probably in room 13228, "Entrance to a Village", which is the only captured room.
+
+**2. What is drawn:**
+- **Ground:** A tan, sandy rectangle fills the centre. Dark slate-blue flat areas surround the huts and run along the right side and behind the far hut. Grass-green ground lies beyond the palisade on the left and along the bottom.
+- **Huts:** Two round, thatched huts with stone bases. The far one sits north of centre with a dark doorway. The large near one is on the right, which is west from this heading, with a small window.
+- **Walls:** Wooden palisade fences enclose the area. On the left, a low fence with posts and a rail runs across the middle. A semi-transparent grey wall section with gate-like posts sits at the front centre.
+- **Props:** A haystack-like mound and rocks on the left, a stone well or post near the far hut, a stone trough or slab near the right of the figure, a small campfire on the left, and a flat grey plate in the courtyard.
+- **Figure:** A dark robed figure stands on a cyan ring in the centre.
+- **Label:** A faint label near the top centre, hard to read.
+
+**3. What looks wrong against the request:**
+- **Ground:** The tan floor does not reach the huts' bases. The dark blue areas look like an unfinished or wrong ground surface, which fits "ground is still broken".
+- **Huts and rooms:** Two huts are drawn, but only one room (13228) is captured. The request says there should be two rooms, one per hut. The large west hut is probably the one the request means.
+- **Also seen:** The translucent front wall and gate look like a floating or ghosted piece. A grey slab and the grey plate in the courtyard look stray. The dark ground patches may be overlapping floor pieces.
+
+**4. Likely target:** Room 13228 "Entrance to a Village" (map id 13228), with high confidence, since it is the viewed room. The ground problem is most likely the dark blue patches. The missing second room is probably the far north hut, which is not in the captured rooms (medium confidence, as the picture cannot show its room id).
+
+_Read at intake on 2026-12-17 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1471.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

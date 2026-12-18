@@ -151,6 +151,8 @@ so a house can serve as an instance entrance, a miniature or a placeholder.
 
 A way whose words name a ladder, a rope or a climb is always drawn as that climbed kind: against its support ([0228](../adr/0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md)), else standing free, never turned into stairs, a slope, a hole or a trapdoor ([0408](../adr/0408-a-ladder-named-in-the-words-is-always-drawn-as-a-ladder.md), the user 2026-12-17, FIX.1207).
 
+Never a single archway anywhere: an arch or doorway frame is drawn only inside a wall standing on both its sides; where none stands, no arch piece is placed ([0427](../adr/0427-never-a-single-archway-anywhere.md), the user 2026-12-17, FIX.1241; revises [0038](../adr/0038-archway-whenever-named.md) in part).
+
 ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layered-places-follow-exits.md), [0023](../adr/0023-prefer-instance-over-miniature.md), [0044](../adr/0044-underground-places-are-instances.md), [0406](../adr/0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md), [0046](../adr/0046-instances-are-first-class.md), [0043](../adr/0043-cave-mouth-faces-its-exit.md), [0083](../adr/0083-cave-hints-become-shape.md), [0086](../adr/0086-shire-houses-follow-shire-culture.md), [0081](../adr/0081-deathtrap-hard-override.md).
 
 - **Direction first.** Check an exit's declared direction before other hints. An up

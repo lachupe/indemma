@@ -1,15 +1,12 @@
 ---
 id: "FIX.1092"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "8b82c1d93467 2026-12-12"
-asked_user: "2026-12-16 8b82c1d93467 4a2bd275f19df0ff the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
-branch: "fix/release-map-shape-2"
 ---
 
 # FIX.1092 — The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the land downhill (10972)
@@ -45,3 +42,9 @@ Implemented: RoomExits.lay_lid(), Placement.lay_on_land(); lay_point() deleted; 
 Validation: catacomb_entrance_smoke alone: PASS (10972 foot -1.69, land -1.22).
 Next action: none.
 Blockers / unverified: on very steep land (13612) the lean is capped, so the uphill edge goes deeper into the land than before.
+
+## Acceptance 2026-12-16: broken
+
+The user's words (tools/accept.py, 2026-12-16-1745.json):
+
+> The foliage is not lying where the entrance is. It is at the edge of the model covering the exit down
