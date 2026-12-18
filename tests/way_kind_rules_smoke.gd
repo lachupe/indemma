@@ -122,6 +122,13 @@ func run() -> void:
 			"a winding stair is of the material any sentence naming it says, not only the best placed one, from either end: %s" % end)
 	var rail: String = pair(map, "INDOORS", "INDOORS", "A wooden staircase with an iron rail leads up.")
 	check_eq(str(RoomWays.way_of(map, overlay, rail, "up")["material"]), "wood", "the material nearest the stair's own word is the stair's")
+	const BURROWED: String = "There are lots of small holes burrowed in the ground here."
+	var burrowed_up: Dictionary = RoomWays.way_of(map, overlay, pair(map, "HILLS", "HILLS", BURROWED), "up")
+	check(not (burrowed_up["kind"] == "hole" and burrowed_up["origin"] == "words"), "holes in the ground are never a hole up: %s" % burrowed_up)
+	var burrowed_down: Dictionary = RoomWays.way_of(map, overlay, upper_of(pair(map, "HILLS", "HILLS", "", BURROWED)), "down")
+	check(burrowed_down["kind"] == "hole" and burrowed_down["origin"] == "words", "holes in the ground are a way down: %s" % burrowed_down)
+	check_eq(str(RoomWays.way_of(map, overlay, pair(map, "HILLS", "HILLS", "A narrow hole in the rock is the only way on."), "up")["kind"]), "hole",
+		"a hole said with no side is still a hole up")
 	WayRules.use_rules(false)
 	if failed:
 		end_test(1)
