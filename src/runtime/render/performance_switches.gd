@@ -6,6 +6,7 @@ const SECTION: String = "performance"
 const PREPARE_WORLD: String = "prepare_world"
 const PREPARE_WALL_FACTS: String = "prepare_wall_facts"
 const PREPARE_PIECES: String = "prepare_pieces"
+const PREPARE_COVER: String = "prepare_cover"
 const SWITCHES: Array[Dictionary] = [
 	{"key": PREPARE_WORLD, "name": "Prepare the whole world at start", "default": false, "env": "INDEMMA_PREPARE_WORLD",
 		"words": "Makes every room's floors, dressing and cave shells once while the loading screen stands, and keeps them"
@@ -16,6 +17,9 @@ const SWITCHES: Array[Dictionary] = [
 	{"key": PREPARE_PIECES, "name": "Make the side pieces at start", "default": false, "env": "INDEMMA_PREPARE_PIECES",
 		"words": "Makes every wall piece, cave formation, door leaf, door cover and cloth once while the loading screen stands,"
 			+ " instead of when a room first shows one. Takes effect at the next start."},
+	{"key": PREPARE_COVER, "name": "Lay the ground cover on worker threads", "default": false, "env": "INDEMMA_PREPARE_COVER",
+		"words": "Works out where every tuft, stone and plant of the ground cover stands, and its shape, on worker threads"
+			+ " ahead of the player; the main thread only hands the finished batches to the renderer. Takes effect at the next start."},
 ]
 
 static func row(key: String) -> Dictionary:
