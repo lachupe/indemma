@@ -26,6 +26,8 @@ Fact and owner: see Decisions and evidence (cleanup of an existing fact; no new 
 
 The named tests of the change plus tools/quick_gate.sh; bake-touching changes go through the coordinator's package (workers do not bake).
 
+Named checks: bake_folder_smoke asserts that the fixture key does not vary with the environment (no MUME_CUTS).
+
 ## Decisions and evidence
 
 - Python: bake/layout_py/world_surface.py:704 `load_cuts` returns early when `MUME_CUTS=off`.

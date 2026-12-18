@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1375"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -127,6 +127,10 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Room 8554 Mountain Stream, west side: a hand rock side line (data/overlays/sides_hand.json, the gorge line of MAPEDIT.322 lists 8554 west) is on main. Take a picture of 8554 looking west.
 
-## Question for the user
+## Answer 2026-12-17
 
-Landed and never pictured: is it right when you look at room 8554 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)
+The question: Landed and never pictured: is it right when you look at room 8554 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)
+
+The user's words (tools/accept.py, 2026-12-17-2300.json):
+
+> Close, this is done

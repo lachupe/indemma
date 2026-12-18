@@ -1,7 +1,7 @@
 ---
 id: "FIX.979"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -30,9 +30,32 @@ Capture 10991 and 10995 in both states (FIX.980's set-up), judge the whole room.
 
 ## Handoff / resume
 
-Updated: 2026-12-07
-Next action: a worker finds why the east side is an open gap in both states.
-Blockers / unverified: none
+Updated: 2026-12-17
+Next action: after the next bake (it carries FIX.1199), capture 10991 and 10995 found and unfound with FIX.980's set-up
+Blockers / unverified: the next bake; the drawn result; the found state's sky from inside is not explained by reading
+
+## Old bugs check 2026-12-17
+
+Map: 10991 A Dirty Cabin (indoors) has exit east to 10995 A Small Footpath, hidden and a door; 10995's exit west is
+hidden too. The way row 10991:east|10995:west in the bake this check read is drawn by the house model, with the kit
+gate frame and a plank leaf on face a. Face a (10991) had wall "kit" and an old-style cover `of: "wall"` with no kit,
+which draws nothing (the open gap from inside in both states); face b (10995) had wall "none" and the leaf as its
+cover, so the closed door shows from outside in both states. That matches the report.
+
+FIX.1199 (landed 2026-12-17, 749fa49ab8) moved the cover's choice into bake/side_pieces/side_pieces.py and says the old
+`of: "wall"` covers draw nothing until the next bake; under it a model-held wall takes the leaf cover a secret's way
+draws. Whether that gives "unfound = a wall, found = the door" from both sides, or the leaf in both states, is the
+open design question of FIX.1211 (a doorway with a cut cover, or the plain wall until found); it is not decided here.
+
+The fireplace: unfound, KnownExits.closure_on treats the unknown secret side as a wall, so the hearth prop ("uncleaned
+fireplace; wall") may stand on the east side. Once that side draws a wall it is a fireplace on a wall, not in a gap.
+
+Pictures that judge it, after the next bake: 10991 from inside facing east, and 10995 facing west, each with
+`Capture set-up: #discovery found` and `#discovery unfound` (FIX.980).
+
+Capture set-up: #discovery found
+Capture set-up: #discovery unfound
+Capture rooms: 10991, 10995
 
 ## Current work 2026-12-15
 

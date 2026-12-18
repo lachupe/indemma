@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1406"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,6 @@ request_id: "00c3969e5e9295a8c32846b819b809fe"
 requested_at: "2026-12-08T21:50:46Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 67fecc91703d9e4f the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1406 — huge door west. would be ok, but it doesnt even open

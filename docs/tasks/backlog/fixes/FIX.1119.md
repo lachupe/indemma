@@ -1,14 +1,12 @@
 ---
 id: "FIX.1119"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0164239f6cfa 2026-12-12"
-asked_user: "2026-12-16 0164239f6cfa e0e3bcda3b96bd58 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # FIX.1119 — Grass cover drawn in square blocks over the fields at Far Downs (2043), new
@@ -58,3 +56,8 @@ ground field's tall_grass weight round 2043 is smooth (decoded ground_field.bin)
 cell box, so neither makes the gaps; next a full-map probe tagging the grass instances at 2043 by source (room dressing scatter in
 RoomArea.dressing_of, the player-area rule 7ec46680da, PERF.36 dressing rows 95ff6270e8).
 
+## Acceptance 2026-12-16: broken
+
+The user's words (tools/accept.py, 2026-12-16-1754-2.json):
+
+> obviously still in blocks

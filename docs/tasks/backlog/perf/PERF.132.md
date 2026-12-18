@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "tests/graphics_settings_smoke.gd tests/lighting_smoke.gd tests/shader_warmup_smoke.gd"
 deep_check: "tools/feature_probe.gd --at=feature_warm on the GPU"
 implementers: ["2eb98d2d-f630-56c4-9051-db246642b678"]
-landed: "283eed1e0705 2026-12-17"
+landed: "f1de3e2ca282 2026-12-18"
 stage: "live"
 branch: "perf/132-let-me-in"
 stage_note: "Coordinator \u00b7 scenario \u00b7 A cold start shows Let me in on the loading panel; pressed, the world opens; switching SSAO on in play shows the compiling note and no long frame; SDFGI says after a restart"
@@ -150,6 +150,13 @@ The independent review (records branch review/perf-132-1216, HOLD) and what chan
 5. Pieces on the stage carry their kind; `let_in()` puts them in the tail too; test: no kind dropped.
 6. lighting_smoke's check now requires the FeatureWarm path on Forward+ and the dialog's note.
 
+
+### Laptop run 2026-12-17 (evidence)
+
+The user, 2026-12-17, about this laptop run: "Basically it was lagging a lot, still. Took some 10-20 seconds untol every detail loaded. Froze quite a bit".
+Report: storage/perf/laptop-run-2026-12-17-2123.md (laptop, main 65f370d5d1, Godot 4.7.2, Intel ARL iGPU, render scale 0.7, BALANCED power mode, ~10 fps, GPU-bound: gpu p50 88 ms, frame p50 98 / p99 639).
+the one 43 376 ms frame (131: draw 42 981 ms, main thread blocked 43 159 ms on futex) and frames 126 (2460 ms, draw 2094) look like pipeline or shader compiles; the graphics stage ran 49.9 s. Run with warm-up default (hold=hidden, chunk=64). Check this frame's draw time after the fix on the laptop.
+
 ## Handoff / resume
 
 Updated: 2026-12-16 CET
@@ -173,6 +180,9 @@ ticket_review.py prepare refused (stage gate, not live): verdicts recorded here;
 
 Criteria: table per row (partial: before only, after in prose); minimum/laptop scope kept (pass by tests/graphics_settings_smoke.gd check_warm_scope, no GPU cold start per preset yet); full start any row compiles nothing (fail: lighting rows only, finding 3); SSAO/SSR/SSIL/SDFGI on in play with dialog note (logic pass by GPU probe, note fails as specified, finding 2); MSAA rows (pass: no such rows); LET ME IN opens the world at once (fail during the view hold, finding 1; pass during the set, shader_warmup_smoke). Pictures of the button and note: pending.
 
+### 2026-12-17: the button hidden (ADR 0429)
+
+The user, 2026-12-17: "Disable the LET ME IN button, just hide it." After a start on the test machine where LET ME IN was pressed 2 s into the land step, the land's variants waited 35 359 ms behind the warm-up's tail. The loading panel no longer shows the button; the let-in path stays. Branch perf/hide-let-me-in-1217.
 ### Decisions and load test (2026-12-17)
 
 - The user, 2026-12-16, on LET ME IN: "Ignore the let me in for simplicity for now", then "Keep it, if its already there".

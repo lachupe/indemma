@@ -1,11 +1,14 @@
 ---
 id: "FIX.1024"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "dbfbb860bea3 2026-12-18"
+stage: "shots"
+stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1024 — Two ways on the real map point the wrong way at their ends (aim_bad 2, ruled 0)
@@ -53,6 +56,11 @@ Cause: GroundHeight.edge_point() cast its ray from the plate's centre (`plate.c`
 Fix at the owner: with a target, edge_point() takes the point on the line from the room's middle to the target's middle, as far as the rect and the plate's rim allow (rim_reach_along()); with no target it is as before. Both ends of the pair now stand on x 7456.0. A planner census over every up/down exit of the map: 1332 ways, none over 30 degrees (worst 22). Fact row way.end_point added.
 
 NEEDS BAKE: ways_ends_smoke reads the recorded ways (data/world/ways.json.gz), which hold the old ends; it stays red (aim_bad 2, and ends_bad where the recorded ends differ from the planner's) until the package's bake regenerates them. Red on origin/main: aim_bad 2 (ruled 0); on this branch before the bake the same 2 plus the stale-record ends_bad.
+
+## Check 2026-12-17
+
+Verdict: done. The fix (GroundHeight.edge_point() along the middle-to-middle line, fact row way.end_point) is on
+main, and ways_ends_smoke is green by name on the 12-17 bake (main bbc42442a4, 13366101c3, 9a80923a78). Nothing left.
 
 ## Handoff / resume
 

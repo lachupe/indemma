@@ -26,6 +26,8 @@ land paint of the gap's way; FEAT.67.
 
 Captures of 566 (An Animal Track, south) and two more hedge gaps on a slope; the side tests.
 
+Named checks: a new test: test_hedge_gap_path_paint.py (to be written by the fix: a gap without door or gate words gets land paint along its way and no placed pieces).
+
 ## Decisions and evidence
 
 - Raised by the FEAT.67 entrance-rules step, 2026-11-08. Undo of the patches: the s33b2 commit on feat/67-entrances.
@@ -47,6 +49,10 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed on main: e17f76eda (2026-11-08) names it; nothing reopened it (ticket cleanup 2026-12-01)
 
+## Capture
+
+Capture rooms: 566
+Look from the south at the gap in the hedge.
 ## Closed (2026-12-17)
 
 Solved another way (old-bugs batch 5, checked on main de7b45025a and the shipped world). The surface paint paints every walked pair

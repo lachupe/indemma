@@ -1,0 +1,128 @@
+---
+id: "MAPEDIT.1461"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "709df79b7b0dfa261cd81f372aeadfd9"
+requested_at: "2026-12-17T21:23:03Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1461 — When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "2430",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "2430"
+  },
+  "created_at": "2026-12-17T21:23:03Z",
+  "description": "When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 37754,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 358.6,
+      "looking_down_degrees": 51.1,
+      "position": [
+        2180.17,
+        11.16,
+        665.76
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "709df79b7b0dfa261cd81f372aeadfd9",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          161,
+          -61
+        ],
+        "frame": "space:small-street",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          162,
+          -76,
+          0.511630415916443
+        ]
+      },
+      "key": "mume:9917856",
+      "map_id": "2430",
+      "mmapper_cell": [
+        161,
+        -61,
+        0
+      ],
+      "name": "In a Small Hobbit Hole"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-17T21:23:09.609Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks almost straight down, tilted about 51° from horizontal, with heading about 358.6° (north is up on the map). It is high above the scene. The viewed room is 2430, "In a Small Hobbit Hole". The player figure stands on open ground just outside the south-east corner of the enclosure, under a warm lamp glow.
+
+**What is drawn:**
+- **Ground:** flat dull brown-olive dirt, darker toward the edges, with scattered small dark tufts.
+- **Enclosure:** a large rectangular wooden wall with plank panels, posts and cross-bracing. The north wall runs across the top, the west wall down the left side, the east wall down the right, and the south wall along the bottom. The interior is open, lighter ground with no floor, furniture or room detail.
+- **Openings:** the south wall has a gap or walkway near its centre-right, and the north-east corner is partly open.
+- **Detached piece:** a stepped wooden block sits alone on the far south-east, outside the wall line.
+- **Props and outside items:** a small box or crate south of the wall. Pale stone pillars and blocks stand far to the north-west. Boulders, white rocks and yellow-green shrubs fill the north-east corner. Thin yellowish dotted lines run diagonally at the south-west and south-east.
+- **Labels:** none visible.
+
+**What looks wrong against the request:** The request says the hobbit hole interior is "all broken miniature", and this view shows that. The walls are at outdoor, fence-like scale and read as a free-standing palisade rather than an enclosed hole with rooms. The walls overlap at corners, and the stepped piece on the south-east sits apart from the wall. The request also asks for three instances, but only one room (2430) is captured, so the other two cannot be checked here.
+
+**Also seen:** a gap in the south wall, a floating or detached stepped piece south-east, overlapping wall sections at the corners, and stone blocks far outside the enclosure.
+
+**Likely target:** room 2430, "In a Small Hobbit Hole" (map id 2430). I am fairly confident (about 75%) because it is the only viewed room. The wall pieces are the most likely culprits, but I cannot tell from the picture alone which of the three instances the request means.
+
+_Read at intake on 2026-12-17 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1461.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

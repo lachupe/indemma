@@ -30,9 +30,36 @@ Fact and owner: the kind of a way and its drawing, `vertical_ways` / the way rec
 
 The shots session's low side views of 10037 (north, east, west) after the fix; a rule test on the way records.
 
+Named checks: a new test: test_no_frame_without_ceiling.py (to be written by the fix: no opening's frame is drawn without a ceiling to hold it, and a climb on a rock face draws as a rock face with a way up).
+
 ## Decisions and evidence
 
 - Pictures: `<storage>/fix969/redo/10037-side-*.png`. Related: FIX.969 (its diagnosis: 10037 draws a rock column with a plank frame and no steps, the climb being a rope), FIX.795.
+
+## Check 2026-12-17
+
+Verdict: still real (both halves), not fixed here: the fix needs a design call (the Question below).
+
+- Map: 10037 (data/map/rooms/010.txt) has `exit up` to 10353, a mossy boulder in the hills. Its words: "a massive
+  blue rock juts up like a fortress through the ground ... its face quite steep ... lots of small holes burrowed in
+  the ground here".
+- Reading: the "holes burrowed" words name the up way's kind `hole`; the climb words do not match "its face quite
+  steep", so no climb reading wins. "in the ground" is not read as a down word.
+- Drawing: RoomWaysBuilder's climb/hole branch for a way up draws WayMouth.climbing_rope() hanging from the reach
+  height (h - 0.05) whatever stands over it; in open air nothing holds it. That is the "frame in the air".
+
+## Question
+
+How should a climb up with nothing overhead be drawn, and how should 10037 read?
+
+1. A rock face with a way up (holds and a worn path on the rock, no rope, no frame) for every climb/hole up with no
+   ceiling over it; the rope stays only under a ceiling or an opening that holds it.
+2. Read "its face quite steep" (and like steep-face words) as a climb, so 10037 is a climb; drawing unchanged.
+3. Read "holes ... in the ground" as a down word, so it never names an up way's kind.
+
+Recommendation: 1 and 3 together (the record's own words: "a rock face with a way up", "never a frame in the air",
+"the rule for every way up in open air"); 2 is then not needed for the drawing. 1 changes what the player sees on
+every open-air climb up, so it waits for the user's word.
 
 ## Handoff / resume (2026-12-10, fix/flying-doors)
 
@@ -40,3 +67,8 @@ On main 2da5f9ba54 (10037-a/b.png): the way up (end record way "hole", up, in an
 top. Drawer: RoomWaysBuilder "climb"/"hole" up and WayMouth.climbing_rope(), which hangs the rope from the reach h with nothing over it in open
 air. Not a side door piece; not changed in fix/flying-doors. Next: the rule "a way up with no ceiling over it draws no piece that hangs from one"
 at way.kind / way.mouth, and the reading of "hole" for this rock climb.
+
+## Capture
+
+Capture rooms: 10037
+Look from the north at the rock face with the way up, then from the east.

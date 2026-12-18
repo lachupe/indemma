@@ -1,0 +1,48 @@
+---
+id: "FEAT.659"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+verification: {}
+---
+
+# FEAT.659 — No low-poly models left: every low-poly model the game draws (old kits, trees, bushes, bodies) replaced by a model of today's look, then deleted
+## Goal and scope
+
+Request: The user, 2026-12-17, adding to the unfinished topics: "And another ticket - get rid of all lowpoly models".
+Outcome: no low-poly model is drawn or shipped: each is replaced by a model of today's look (or by the cave shell or kit that already
+draws its place), then deleted with a test that forbids its folder. Umbrella over: FEAT.399 (retire the Kenney and Quaternius kits:
+step A landed, steps B-E paused; moved here from the release track), FEAT.113 (bushes), FEAT.321 (smooth, blobby tree kit), FIX.1201
+(low-poly trees kept in cached rooms), FIX.1112 and FEAT.110 (old low-poly bodies), FEAT.507 (asset usage audit).
+Depends on: FEAT.633 for building pieces (worked-stone walls and doors wait for the house kit's stages, FEAT.399's note of 2026-12-17).
+Constraints: reuse first; the release set and catalogues stay true (skill indemma-manage-assets); never drop a hand-chosen model without
+a seated replacement.
+
+Fact and owner: the release set (data/release/) and the catalogues; to name in refinement.
+
+## Acceptance
+
+- A census: every model the game can draw, by folder, with its triangle count and source, the low-poly ones marked (FEAT.507's table).
+- Each low-poly model has a replacement drawn in its places, or its place is drawn by another owner; then its files are deleted and a
+  test forbids the folder.
+- data/release/ names no low-poly file.
+
+## Validation
+
+The census before and after; the forbidding test; pictures of the replaced places on the whole room.
+
+## Decisions and evidence
+
+- Found 2026-12-17 by ticket search: FEAT.399, FEAT.113, FEAT.321, FIX.1201, FIX.1112, FEAT.110, FEAT.507.
+
+## Handoff / resume
+
+Updated: 2026-12-17 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: the census (FEAT.507's table, low-poly marked)
+Blockers / unverified: none

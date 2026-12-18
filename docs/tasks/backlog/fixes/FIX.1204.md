@@ -29,6 +29,8 @@ Fact and owner: to look up (tools/facts.py who) when work starts.
 
 The rule check; a picture of 120512 after landing.
 
+Named checks: a new test: test_dressing_field_variety.py (to be written by the fix: a dressing field never repeats one model past a stated share unless the words name it).
+
 ## Decisions and evidence
 
 Filed 2026-12-17 by the Stabilization session (request intake). Duplicate check: "same cones", "identical props repeated", "120512": no hit.
@@ -41,3 +43,8 @@ Implemented: nothing
 Validation: none
 Next action: name the drawer (headless room_nodes_probe on 120512)
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 120512
+Look from the south at the field of grey cones.

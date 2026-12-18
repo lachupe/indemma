@@ -31,6 +31,8 @@ default.
 
 A unit test of the argument defaults; the plain quick gate.
 
+Named checks: a new test: test_meshy_finish_defaults.py (to be written by the fix: meshy_finish.py without flags keeps smooth normals and a 1024 px texture cap).
+
 ## Decisions and evidence
 
 - Found by the pre-public audit's skill review, 2026-11-30; filed by the Asset reshaping session on the Laptop

@@ -1,7 +1,7 @@
 ---
 id: "FIX.982"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "bake"
 renamed_from: []
@@ -31,6 +31,8 @@ Fact and owner: none (a bake cache, the bake's own).
 
 A rule test in tests/ for the fork case; the step-5 log of the second of two identical bakes says the shifts were read back.
 
+Named checks: tests/test_story_cache.py asserts that a fork whose child's code the record sees does not mark the record unseen, and a pass running code the record cannot see is still not kept.
+
 ## Decisions and evidence
 
 - 2026-12-07, the Bake reshaping coordinator through the laptop coordinator: file as P3, bake speed/safety (the warm read-back
@@ -38,12 +40,20 @@ A rule test in tests/ for the fork case; the step-5 log of the second of two ide
 
 ## Handoff / resume
 
-Updated: 2026-12-07
-Commit: none
-Implemented: none
-Validation: none
-Next action: decide how a forked window worker's code reaches the record (record in the child and merge, or key the windows' code)
+Updated: 2026-12-17
+Commit: on main (bake/shared/reads.py `_before_fork`, os.register_at_fork)
+Implemented: a forked worker's code reaches the pass's record
+Validation: tests/test_story_cache.py (test_a_forked_workers_code_is_recorded, test_a_pass_that_forks_a_worker_is_kept_and_its_replay_runs_no_pass), tests/test_code_ran.py; bake logs
+Next action: none; the old branches fix/story-cache-keeps and fix/982-codex can be deleted
 Blockers / unverified: none
+
+## Old bugs check 2026-12-17
+
+Checked against origin/main: bake/shared/reads.py records a forked child's code through os.register_at_fork
+(`_before_fork`), so a fork whose code the record sees no longer marks it unseen, and a pass running unseen code is
+still not kept (tests/test_story_cache.py, tests/test_code_ran.py). The bakes' step-5 logs say the shifts were read
+back from the story cache (the 2026-12-15 20:56 queue bake and the 2026-12-17 19:19 world bake: "the shifts kept").
+Done by code, tests and bake logs.
 
 ## Branch notes 2026-12-16 (branch cleanup)
 

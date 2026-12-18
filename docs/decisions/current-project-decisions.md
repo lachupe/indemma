@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-16
+checked: 2026-12-17
 ---
 # Current project decisions
 
@@ -9,6 +9,15 @@ This page summarizes [accepted decisions](../adr/INDEX.md). Follow amendments at
 
 Check open work in the [ticket tracker](../agents/issue-tracker.md) and implementation boundaries
 in [contracts](../contracts/README.md). Preserve task IDs when recording a change.
+
+## Alpha-ready: the clean sheet (2026-12-17)
+
+[ADR 0417](../adr/0417-the-game-is-alpha-ready-when-the-backlog-is-at-zero.md): stabilization ends at zero open FIX
+tickets, then zero open MAPEDIT tickets, each fixed at its cause, tested, verified and closed; meanwhile the unfinished
+topics are finished, all PERF tickets implemented and all required models made and installed. That is "ready for alpha
+testing"; the user then tests from a clean sheet. Every ticket worked gets a camera view or a named test; one picture run
+covers the tickets waiting on pictures; a change nothing on screen shows closes on its test, a visible fix on the
+verifier's before/after pictures, and the user looks at the doubtful ones in batches.
 
 ## Spatial sound
 
@@ -22,6 +31,10 @@ Room artwork sits under the minimap. The gear holds the room mode setting.
 ## Prop order
 
 [ADR 0395](../adr/0395-prop-kinds-with-a-spacing-choose-their-slot-before-a-room-s-other-loos.md) ("Lamps first", 2026-12-16): prop kinds with a `spacing`, the street lamps, choose their slot before a room's other loose props, in the window and in the bake's prop plan alike.
+
+## Front stairs at a face
+
+[ADR 0424](../adr/0424-a-front-stair-at-a-face-the-room-s-flat-ground-reaches-its-foot.md) ("Flat runs to stair", the user 2026-12-17, FIX.977): a front stair at a face of the land or a frame front keeps its spot, and its room's flat ground reaches out to the stair plus the footing margin, past the room's block but never onto another room's core. It revises [ADR 0287](../adr/0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) in part.
 
 ## Streaming during play
 
@@ -40,6 +53,12 @@ by the user ("Skip the 4Gb, just make sure we always preload all models"): the m
 are all in (shaders may finish after). A read after the step is counted and warned of. Revises in part ADRs 0244 and
 0316. Plan: [loading track](../plan/loading-track.md).
 
+## Bake windows (2026-12-17)
+
+Bakes run in two daily windows, cut-offs 13:00 and 22:00 (ADR 0421): one package per window holds every gated bake branch
+handed over before the cut-off. Between windows only branches that need no bake land; a late branch waits for the next
+window. A red is fixed at once and the same package continues; nothing is thrown away or baked again.
+
 ## Durable coordinator and status (2026-12-15)
 
 [ADR 0368](../adr/0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md): the persistent board service
@@ -51,6 +70,7 @@ The service follows up on stalled work and requests separate worker and reviewer
 The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
 [ADR 0399](../adr/0399-board-workers-off-the-user-provides-sessions.md), 2026-12-16: managed workers are off for now (limit 0); the user provides the sessions and the coordinator keeps running from the service.
 [ADR 0405](../adr/0405-board-started-claude-workers-run-with-a-shell-the-run-time-is-their-li.md), 2026-12-16: a board-started Claude worker runs in auto mode with Bash; the 30-minute run time is its limit, no turn cap.
+[ADR 0418](../adr/0418-worker-types-are-defined-once-and-written-for-every-agent-harness.md), 2026-12-17: the worker types (ADR 0412) are defined once in docs/agents/types and written for Claude, Codex and Antigravity; `tools/status_providers.py start` starts one on any provider; `tools/workspace_links.py` links the workspace to the workflow checkout, which follows main.
 [ADR 0388](../adr/0388-per-account-worker-allowances-on-arch.md) adds per-account limits for managed worker starts, topics, parallel work and quota reserves.
 [ADR 0389](../adr/0389-optional-token-limits-for-managed-workers.md) makes local token limits opt-in. Provider reserves and timeouts still apply.
 [ADR 0390](../adr/0390-topic-cards-separate-current-work-from-report-history.md) groups topics by current activity and keeps historical blockers in report history.
@@ -148,8 +168,11 @@ The [Prancing Pony](../adr/0382-build-the-prancing-pony-at-bree-scale-and-use-it
 keeps its five playable rooms at Bree scale. Its model guides the appearance of the
 [city house kit](../adr/0384-city-house-kit.md). Combine complete roofed houses and reusable parts
 so a house can serve as an instance entrance, a miniature or a placeholder.
+The kit has its own goal, the [House kit track](../plan/house-kit-track.md) (the user, 2026-12-18): a prototype of Bree's streets in the house lab first, with the Bree, Fornost and Tharbad studies linked there.
 
 A way whose words name a ladder, a rope or a climb is always drawn as that climbed kind: against its support ([0228](../adr/0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md)), else standing free, never turned into stairs, a slope, a hole or a trapdoor ([0408](../adr/0408-a-ladder-named-in-the-words-is-always-drawn-as-a-ladder.md), the user 2026-12-17, FIX.1207).
+
+Never a single archway anywhere: an arch or doorway frame is drawn only inside a wall standing on both its sides; where none stands, no arch piece is placed ([0427](../adr/0427-never-a-single-archway-anywhere.md), the user 2026-12-17, FIX.1241; revises [0038](../adr/0038-archway-whenever-named.md) in part).
 
 ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layered-places-follow-exits.md), [0023](../adr/0023-prefer-instance-over-miniature.md), [0044](../adr/0044-underground-places-are-instances.md), [0406](../adr/0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md), [0046](../adr/0046-instances-are-first-class.md), [0043](../adr/0043-cave-mouth-faces-its-exit.md), [0083](../adr/0083-cave-hints-become-shape.md), [0086](../adr/0086-shire-houses-follow-shire-culture.md), [0081](../adr/0081-deathtrap-hard-override.md).
 
@@ -179,7 +202,8 @@ ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layere
 - Keep the skull marker. Draw falls as pits and other death traps according to their description.
   Omit red plates, city textures and roads in death traps. A room under a bridge
   is below its deck at the river's level. Hobbit-hole architecture belongs to the
-  Shire; outside it use the place's own house type.
+  Shire; outside it use the place's own house type, except a room whose own name says it is a hobbit's home ("hobbit
+  hole", "smial"), which is hobbit-built anywhere (ADR 0422, the user 2026-12-17).
 
 Evidence: [archived geometry and instance choices](../history/todo-before-2026-10-12.md#1-geometry-and-editing-tools),
 Oct 11 direction-first landing (archive: history/changelog-through-2026-10-11.md#2026-10-11--direction-first-the-farm-house-the-fissure-bridge-fornosts-small-houses-the-exit-direction-check-the-stack-proposals-branch-farm-and-directions (git tag docs-archive-2026-10-21)),
@@ -294,6 +318,13 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   settings. Default model texture detail is High.
 - The Minimum preset warms the minimal shader set; only the adapter rule for failing cards and the safe start
   write the warm-up off ([ADR 0410](../adr/0410-the-minimum-preset-warms-the-minimal-shader-set.md)).
+- Every drawn shader kind whose feature is on compiles before the player enters, on every scope and preset;
+  every start waits for its warm-up: the LET ME IN button is hidden
+  ([ADR 0419](../adr/0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md),
+  [ADR 0429](../adr/0429-the-let-me-in-button-is-hidden-every-start-waits-for-its-warm-up.md)).
+- A Graphics row's choice (water, clouds, atmosphere) is a feature: the chosen one compiles at start on every scope,
+  another compiles on Apply while the old look stays shown
+  ([ADR 0420](../adr/0420-a-graphics-row-s-choice-is-a-feature-the-chosen-one-compiles-at-start.md)).
 
 Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-every-item-respects),
 [visual checks](../current/testing-and-tools.md#visual-checks),

@@ -230,3 +230,7 @@ The two `known` entries of room.rect_python are gone. bake/side_pieces/city_ring
 name (the lattice box west, south, east, north from the room's `rect` or its cell): deleted, its five calls read pw.drawn_rect().
 bake/tools/place_walls_census.py cell_of(rect) was the unit cell of rect_points.drawn_at(): deleted, the one call reads drawn_at() and
 rect_points.rect_of() (same answer on 20,000 random rects). Both forbid rules now list no known file. Step 8 is done.
+
+## Validation
+
+Named checks: a new test: test_one_writer_registry.py (to be written by the fix: every visible fact in the registry has one writer, and no second writer or copy of its rule is found).

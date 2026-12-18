@@ -23,6 +23,8 @@ opening, so that inside one sees the valley through the mouth one came in by, no
 
 Capture 13237 eyes towards the west after the change.
 
+Named checks: tests/test_cave_shell_ways.py covers the shell's way openings; a new test: test_cave_shell_mouth_opposite.py (to be written by the fix: the shell wall towards the outside bank opens where the mouth stands outside).
+
 ## Decisions and evidence
 
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
@@ -39,6 +41,10 @@ Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
 
+## Capture
+
+Capture rooms: 13237
+Look from the east at the west wall of the cave, towards the river.
 ## State 2026-12-17 (old-bugs batch 10): premise changed, needs a picture of today's main
 
 On today's layout (store of main c52e8a20d8) space:cave-in-the-cliff is no longer a portal: its display is `miniature` (icon cave),

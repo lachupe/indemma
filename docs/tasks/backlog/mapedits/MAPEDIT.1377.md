@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1377"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,6 @@ request_id: "e1b5202e8632727ed738243af133de08"
 requested_at: "2026-12-08T20:49:52Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 7382477be36b09c7 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # MAPEDIT.1377 — i think this will be a duplicate. This room is also south. Move likely better make it an instance

@@ -26,6 +26,8 @@ Fact and owner: see Decisions and evidence (cleanup of an existing fact; no new 
 
 The named tests of the change plus tools/quick_gate.sh; bake-touching changes go through the coordinator's package (workers do not bake).
 
+Named checks: a new test: test_land_surface_one_attribute.py (to be written by the fix: land_cells and side_banks live once on the land surface, with no cells or banks alias, and a missing piece refuses).
+
 ## Decisions and evidence
 
 - bake/layout_py/world_surface.py:362-363 copies `self.cells = getattr(land, "land_cells", None)` and `self.banks = getattr(land, "side_banks", None)` off `land`.

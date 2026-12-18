@@ -82,3 +82,24 @@ filter, the season, a switch per sound in Settings.
 ## Current work 2026-12-15
 
 Sound confirmed the bed and land stingers in `2908d7a25b` and `5d26c1af02`. Weather, season, individual switches, owl and frog recordings and listening remain. The bell and wolf stay excluded.
+
+## Slice 2026-12-17 (branch feat/sound-content-1217)
+
+The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-content features: FEAT.550, 551, 553, 564 and
+584. ... COntinue work on thise".
+
+- Wired: the weather filter, the season and the switches. A stinger row may carry `weather` (any; dry: not under rain,
+  storm or snow; wet) and `seasons` (WorldClock.season from MMapper.Time.State; an unknown season keeps every row).
+  BedStingers.of filters by a Moment (daylight, sky, season, switches) and re-reads the rows only when one of them
+  changes. Settings > Sound > Ambience has "Occasional sounds" for the layer and one switch per stinger sound (the sounds
+  any bed stings with); `#audio mute occasional` and `#audio mute pt.crow` do the same (SoundSettings STINGERS_ON,
+  STINGERS_OFF).
+- Content: birds (forest and field), crickets, the cicada and the marsh insects are quiet under rain, storm and snow;
+  crickets and marsh insects sing spring to autumn, the cicada in summer. Gulls, crows, sheep, the far dog, drips,
+  rockfall and creaking keep any weather and season.
+- Takes: the installed stinger takes; no new files.
+- Remaining: owl and frogs (no CC0 recording: only CC-BY/SA owls were seen; `opengameart/frogs` holds pictures only),
+  the town bell and far wolf (dropped by the user), the user's listen. See
+  [Recordings still needed (2026-12-17)](../../../plan/sound.md#recordings-still-needed-2026-12-17).
+- Tests: tests/bed_stingers_smoke.gd (weather, season, each switch, the layer switch, re-reading), tests/test_bed_stingers.py
+  (the new columns are valid), tests/audio_command_smoke.gd (`#audio mute` of the layer and of one sound, shown on the page).

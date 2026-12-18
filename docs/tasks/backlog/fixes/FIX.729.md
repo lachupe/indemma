@@ -26,6 +26,8 @@ height; no lid or rim may hang over a side passage's mouth.
 
 cave_shell_census on a baked world; a look at 118889 (eyes).
 
+Named checks: tests/test_cave_shell_census.py asserts that no way's mouth stands under a lid or overhang, map-wide.
+
 ## Decisions and evidence
 
 Routed to Caves by BM via the Coordinator, 2026-11-30. BM's FIX.537 fix touches the shell in the same package: check for clashes.
@@ -52,6 +54,10 @@ Look at: an eye-level view standing in 118889 toward the side passage on the lef
 
 Pictures:
 
+## Capture
+
+Capture rooms: 118889
+Look from the south from inside the room at the side passage.
 ## State 2026-12-17 (old-bugs batch 12): the rule is on main and the census is clean; an eye-level picture wanted
 
 - The rule is on main: bake/cave_shell/rooms.py walking_path() and way_leg(): a way between two adjacent shell rooms runs

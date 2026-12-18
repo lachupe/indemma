@@ -6,8 +6,6 @@ priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.343"]
 owner: "unassigned"
-stage: "gate"
-branch: "perf/15-land-placer"
 ---
 
 # PERF.15 — the floor's shader on the GPU

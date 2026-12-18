@@ -94,6 +94,14 @@ rooms'; new: a fact row for the models cache's membership (owner KitLoad).
   its default time (30 s) corrected.
   - Kept models in swap are not measured (all runs swap 0); PERF.128 and PERF.2 hold it.
 
+
+### Laptop run 2026-12-17 (evidence)
+
+The user, 2026-12-17, about this laptop run: "Basically it was lagging a lot, still. Took some 10-20 seconds untol every detail loaded. Froze quite a bit".
+Report: storage/perf/laptop-run-2026-12-17-2123.md (laptop, main 65f370d5d1, Godot 4.7.2, Intel ARL iGPU, render scale 0.7, BALANCED power mode, ~10 fps, GPU-bound: gpu p50 88 ms, frame p50 98 / p99 639).
+models stage ends at 69.0 s on the laptop with 1909 models and 6.6 GB RSS (balanced mode). Sound beds and points are still read after the step (FIX.1236); four Quaternius _Arms outfits have no import on the laptop (FIX.1237).
+- Decided by the user, 2026-12-17: "Laptop has 32Gb, throw in more preloads, i guess." RAM may be traded for preloading on both machines (the laptop run used 6.6 GB RSS; storage/perf/laptop-run-2026-12-17-2123.md). Related: PERF.149, PERF.150.
+
 ## Handoff / resume
 
 Updated: 2026-12-17 (CET)

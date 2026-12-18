@@ -1,7 +1,7 @@
 ---
 id: "FEAT.455"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -65,3 +65,8 @@ The question: Troll height: A (a step about 2 m deeper under storeys holding tro
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > shoud be ok
+
+## Decision (the user, 2026-12-17)
+
+Asked whether the 2026-12-08 answer "shoud be ok" to "A or leave it at 4.3 m" means keeping the fixed storey and closing this ticket,
+the user chose "Close, keep 4.3 m". Storeys keep one fixed height; no storey height by culture.

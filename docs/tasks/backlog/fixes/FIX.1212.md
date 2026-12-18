@@ -31,6 +31,8 @@ Fact and owner: the landing package's merge (tools/land_package.sh); no facts ro
 
 Fast: a Python test of the package merge step on a scratch repository (two branches, both lists). Deep: the next real multi-branch package lands with no merge-artifact red.
 
+Named checks: tests/test_land_package.py asserts that a package merge regenerates the shared lists, so tests/test_tiers_declared.py and tests/test_fact_owners.py pass on the merge, and a resume merges origin/main first.
+
 ## Decisions and evidence
 
 Night 2026-12-16/17: 3 of 12 failed package tries were merge artifacts or a stale resume (bake1217f: facts table, tiers.txt dropped FIX.793's line, resume without bake1217h's code), each fixed forward by hand.

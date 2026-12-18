@@ -1,14 +1,12 @@
 ---
 id: "FIX.1120"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c834b757cf84 2026-12-13"
-asked_user: "2026-12-16 c834b757cf84 4f8125fd43de13c7 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
 ---
 
 # FIX.1120 — A tree's canopy stretched flat and floating over Sandy Ground (1158): the flying platform
@@ -51,3 +49,9 @@ Blockers / unverified: <explicit, or none>
 | 05102f786e267069f47e6a8f43737688 | 1158 Sandy Ground | "This flighing platform has to go" | `<keep>/finds/request-pictures/05102f786e267069f47e6a8f43737688.webp` |
 
 Arrived 2026-12-12T10:30:35Z, install 10947ad3, client 0.2.0. Picture: a tree whose canopy is stretched into a long flat slab, far wider than tall, held level in the air beside its trunk, a branch running through it.
+
+## Acceptance 2026-12-17: broken
+
+The user's words (tools/accept.py, 2026-12-17-2210.json):
+
+> The canopy is still where it was

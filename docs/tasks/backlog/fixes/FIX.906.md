@@ -40,3 +40,17 @@ Implemented: nothing yet
 Validation: none
 Next action: measure one stretched room's leaned way against its drawn wall (a probe), then give WayRules the frame's scale
 Blockers / unverified: the size of the effect outside the cave shell
+
+## State 2026-12-17 (old bugs batch 19)
+
+Still open in today's code: the rules moved to Python with the ways port (W6b, 2026-12-11) and kept the class. bake/ways/room_slots.py
+place_in_corner() and place_against() and bake/ways/way_lean.py side_support() / moved_against() lay `at` as
+GRID_SIZE/2 - wall depth - shape size/2 in the room's frame, with no room dims or drawn scale (rg stretch|dims|scale|RoomFrame in
+those files: none), while the game draws `at` stretched by the room's dims and the shape at its own size times the room's scale
+(FIX.905 notes: plan spot = centre + dims*at, shape = scale*off). Back on the wall in plan wants
+at = half - (wall depth in plan + scale*size/2) / dims per axis; how the wall's depth is drawn in a stretched room (stretched with
+the view or turned back like a prop) is the one fact still to measure, then fits()/stairwell_rect() take the same frame.
+Not fixed in batch 19: a multi-file change of the bake's way placement that moves ways in every stretched room (needs a bake and a
+look); one fresh worker: measure one stretched room's leaned way and its wall (tools/room_nodes_probe.gd on a census room, e.g.
+104839 or 118326), then give place_against/place_in_corner/side_support the bake's RoomFrame (bake/way_records.py) and a contract
+test on synthetic 2x1 and 1x2 rooms; then the sides rows' window `at`.

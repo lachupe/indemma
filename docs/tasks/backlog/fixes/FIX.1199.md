@@ -70,3 +70,16 @@ test_way_sides_carried, test_leaf_seat updated.
 Next action: the landing package's bake (edges, side stage, ways); then pictures of the four rooms with Discovery on, and found.
 Blockers / unverified: needs a bake. Until then the shipped rows' old `of: "wall"` covers draw nothing (no slab, no block). Whether the
 side stage should lay the plain wall until found (reversing FIX.512/FIX.793 S3) is the coordinator's separate ticket, on pictures.
+
+## Covers
+
+| Item | Room | What |
+|---|---|---|
+| request 5f6d1301c6de5ccdc1522e4ee6f7df4a | 891 Dark Alcove | the scree cover does not fill its doorway |
+
+The user, 2026-12-17 20:28 UTC, from their install 86c4c606 (request 5f6d1301c6de5ccdc1522e4ee6f7df4a, Dark Alcove 891),
+verbatim: "The door (scree) is not really covering the exit"
+
+The picture (`<keep>/finds/request-pictures/5f6d1301c6de5ccdc1522e4ee6f7df4a.webp`), from inside the cave room facing the
+doorway: a low pale rock lump fills only the bottom third of the cut opening; above it the opening is open and black. The
+verifier checks 891's scree cover after this ticket's bake reached the user's install.

@@ -48,6 +48,7 @@ Commit: ticket only
 Implemented: nothing yet
 Validation: none
 Next action: refine, then measure with the tour
+Track: Shaders, docs/plan/shader-track.md (2026-12-17)
 Blockers / unverified: the tour (PERF.1)
 
 ## Later findings (2026-11-27, Godot features study)

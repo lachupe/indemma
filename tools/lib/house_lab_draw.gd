@@ -93,6 +93,41 @@ static func shape(kind: String, size: Vector3, apex: float) -> Mesh:
 	return box
 
 
+static func hull(points: Array, faces: Array) -> Mesh:
+	var at: Array[Vector3] = []
+	var centre := Vector3.ZERO
+	for p: Variant in points:
+		at.append(vec(p))
+		centre += vec(p)
+	centre /= maxf(1.0, float(at.size()))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for entry: Variant in faces:
+		var face: Array = entry as Array
+		var mid := Vector3.ZERO
+		for i: Variant in face:
+			mid += at[int(i)]
+		mid /= float(face.size())
+		var first: Vector3 = at[int(face[0])]
+		for k: int in range(1, face.size() - 1):
+			var b: Vector3 = at[int(face[k])]
+			var c: Vector3 = at[int(face[k + 1])]
+			var normal: Vector3 = (b - first).cross(c - first)
+			if normal.length() < 1e-9:
+				continue
+			normal = normal.normalized()
+			var outward: bool = normal.dot(mid - centre) > 0.0
+			if not outward:
+				normal = -normal
+			tool.set_normal(normal)
+			tool.add_vertex(first)
+			tool.set_normal(normal)
+			tool.add_vertex(c if outward else b)
+			tool.set_normal(normal)
+			tool.add_vertex(b if outward else c)
+	return tool.commit()
+
+
 static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 	var look: String = str(options.get("look", "debug"))
 	var clean: bool = look != "debug"
@@ -114,7 +149,7 @@ static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 		if underside and str(p.get("group", "")) != "lid":
 			continue
 		var node := MeshInstance3D.new()
-		node.mesh = shape(str(p["shape"]), vec(p["size"]), float(p.get("apex", 0.5)))
+		node.mesh = hull(p["points"] as Array, p["faces"] as Array) if str(p["shape"]) == "hull" else shape(str(p["shape"]), vec(p["size"]), float(p.get("apex", 0.5)))
 		var painted: String = str(p.get("colour", ""))
 		var kind: String = str(p.get("material", ""))
 		var made: Material = Looks.material(kind, look) if textured and painted == "" else null

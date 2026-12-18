@@ -29,6 +29,8 @@ Fact and owner: not looked up (`tools/facts.py who drips`, `who particles`)
 
 `tools/quick_gate.sh` plus targeted particle/room-reading tests and a visual check in Trail along the Stream (`108`).
 
+Named checks: a new test: test_trickling_not_ceiling_drips.py (to be written by the fix: an open-sky outdoor room describing trickling water gets no ceiling-drip particles, and a cave describing overhead dripping keeps them).
+
 ## Decisions and evidence
 
 - 2026-12-13, UX & UI track (Neon): filed from the user's Cloudflare Worker request `5cc8a92d469a6fcc388b220857616197` (arrived `2026-12-13T01:10:02Z`, install `86c4c606`).
@@ -41,3 +43,8 @@ Implemented: ticket filed and request picture saved to `<keep>/finds/request-pic
 Validation: `tools/task_index.py check`
 Next action: inspect all callers of `ground_families.json` `particles.words.drips` and runtime drip-particle emitters, remove `"trickl"` from overhead drips (and gate overhead drips to roofed/cave rooms), and verify in room `108`.
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 108
+Look from the south at the stream.

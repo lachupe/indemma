@@ -47,3 +47,19 @@ Implemented: nothing (filed)
 Validation: none
 Next action: design where a plate's cut lives (the window's detail mask near the body, the permanent cut only for far tiles)
 Blockers / unverified: whether the far tiles draw undiscovered rooms' plates at all (if not, the permanent cut has no reader there)
+
+## Check 2026-12-17
+
+Verdict: still real. bake/land_inputs/land_inputs.py plates_of() still cuts the land for good (owned image, `plate_cuts`) under every
+world storey-0 `seen:<room>` plate, while the window builds a plate only once it is discovered and streamed in. Only the held
+rooms (`floor:`) follow the drawn floor (GroundTextures.left_to_land()). No fix: where the cut lives is the open design below.
+
+## Question
+
+Where does a plate's cut live, given that the far tiles may draw rooms outside the window?
+- A: near the body the window's detail mask follows the drawn floor for every plate (the held-room reader widened to plates); the
+  permanent cut stays only in far tiles, and only if far tiles draw undiscovered plates.
+- B: every plate becomes a held room (one reader, no permanent cut at all); far tiles show uncut land under plates they draw.
+- C: keep the permanent cut and accept a void/sunk patch before discovery and while streaming.
+
+Recommendation: A, after checking whether far tiles draw undiscovered rooms' plates; if they do not, A collapses into B.
