@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused GDScript lower-right HUD effect notice smoke test"
 deep_check: "quick_gate.sh"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 1 parallel stabilization batch (2026-12-19)"
+stage: "gate"
+branch: "fix/1267-effect-notices-1219@fe4a66cf833751fc82a3fe072ac844dc3a2b3fac"
+stage_note: "quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-18T23:42:00Z"}
 ---
 
 # FIX.1267 — Lower-right effect notifications do not recognize effects cast on player
