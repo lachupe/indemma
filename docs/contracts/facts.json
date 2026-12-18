@@ -7183,7 +7183,7 @@
   },
   {
    "id": "frame.land_rock",
-   "sees": "whether the ground of an instance's frame past its rooms is open land (to the far plane at its border) or rock: in a frame the cave shell draws, a point whose land comes from a room on a storey with no room under the open sky is rock; a storey with one is a surface place, whatever cellars the shell draws beside it; the shell's own points are its rock (SHELL). In a frame with land the surround's rock stands exactly where these kinds say, past the land's border as its border says; only a frame with no land is the surround's nearer-of-rock-and-ground rule",
+   "sees": "whether the ground of an instance's frame past its rooms is open land (to the far plane at its border) or rock: in a frame the cave shell draws, a point whose land comes from a room on a storey with no room under the open sky is rock; a storey with one is a surface place, whatever cellars the shell draws beside it; the shell's own points are its rock (SHELL), on the storey of the room the land comes from (frame_land.storey_rock(), the shell plane's own rule), so a cave a storey over or under never takes a footing room's land. In a frame with land the surround's rock stands exactly where these kinds say, past the land's border as its border says; only a frame with no land is the surround's nearer-of-rock-and-ground rule",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/frame_land.py:inside_rock",
    "record": "data/world/frame_land.bin#frames (kind plane)",
@@ -7199,6 +7199,31 @@
    ],
    "drawn_check": "tests/frame_land_made_up_smoke.gd check_rock_kinds (the surround's sampled rock follows the kinds on a made-up land)",
    "ticket": "FIX.1065 (Fornost's town ringed by jagged rock for one shelled cellar)",
+   "state": "settled"
+  },
+  {
+   "id": "frame.shell_rock",
+   "sees": "which rock round a frame the cave shell draws is the shell's own (its mesh stands there) and which the runtime surround draws: one plane a storey the frame has rooms on, by that storey's rooms alone: a point is the shell's where it is nearer a shell room of the storey than any other room of the storey, less the outside cell of a way out on that storey; a room on another storey never owns nor cuts it, and a storey with no shell room owns none; the same per-storey rock (frame_land.storey_rock()) is the land's SHELL kind where the land comes from a room of that storey (FIX.974: Moria's rock past a cave owned or cut by a room a storey over or under, a hole or a doubled wall)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/frame_land.py:storey_rock",
+   "record": "data/world/frame_land.bin#shells (one plane a storey)",
+   "readers": [
+    "bake/side_pieces/shell_rock.py:shell_rock",
+    "bake/cave_shell/rooms.py:surround_gives_way",
+    "bake/tools/cave_owner_census.py",
+    "src/shared/map/frame_land_file.gd:shell_plane",
+    "src/runtime/world/instance_surround.gd",
+    "src/runtime/world/surround_field.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_frame_land.py",
+    "tests/test_cave_shell.py",
+    "tests/test_cave_owner_census.py"
+   ],
+   "drawn_check": "tests/rules_build_smoke.gd check_shell_surrounds (the surround draws no face on any storey's shell plane rock)",
+   "ticket": "FIX.974",
    "state": "settled"
   },
   {

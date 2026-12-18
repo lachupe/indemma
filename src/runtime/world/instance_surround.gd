@@ -520,7 +520,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 		look["earthworks"] = works
 	var frame_land: FrameLandFile = FrameLandFile.of(catalogue)
 	if bool(state["land"]) and not frame_land.cap_of(space).is_empty(): look["land_cap"] = {"file": frame_land, "frame": str(space), "origin": origin}
-	if not frame_land.shell_plane(space).is_empty(): look["shell_plane"] = {"file": frame_land, "frame": str(space), "origin": origin}
+	if not frame_land.shell_plane(space, storey).is_empty(): look["shell_plane"] = {"file": frame_land, "frame": str(space), "storey": storey, "origin": origin}
 	if bool(state["has_sea"]) and not bool(state["land"]):
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
 		if not is_nan(level):
