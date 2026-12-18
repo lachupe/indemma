@@ -84,7 +84,7 @@ func side_of(catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIndex,
 	var kind: String = boundary[KIND]
 	if (bridge or spiral) and not boundary[DOOR]:
 		kind = "none"
-	return {SEGMENTED: false, BOUNDARY: boundary, KIND: kind, CAVE: BakedRooms.cave_masonry(catalogue, id, side),
+	return {SEGMENTED: false, KIND: kind, CAVE: BakedRooms.cave_masonry(catalogue, id, side),
 		KIT: side_kit(catalogue, overlay, beside), OPENING: bool(boundary[OPENING]), MOUTH: bool(boundary.get(MOUTH, false)),
 		BUILDING: neighbouring_building(catalogue, index, side), WIDE: open_wide(catalogue, overlay, boundary, beside),
 		DOOR: bool(boundary[DOOR]), ENTRY: KnownExits.entry_on(catalogue, id, side),

@@ -120,37 +120,44 @@ Fact and owner: new: `room_chunks.ready` (the RAM level of room tiles and the me
 
 ## Handoff / resume
 
-Updated: 2026-12-18 Europe (session 2)
+Updated: 2026-12-18 Europe (session 3)
 Commit: see branch feat/room-chunks-1217
-Implemented: slice 1 (session 1); session 2, on the user's change of plan (Decisions, 2026-12-18): the switch
-"Prepare the whole world at start" (graphics setting `prepare_world`, env `INDEMMA_PREPARE_WORLD`, default Off) and,
-with it on, made at Loading for every room: floors (slice 1), dressing (`ReadyDressing`: the stored rows laid out, only
-the laid MultiMesh buffers kept, per tree kit, tier and dial), the dressing's toned meshes and materials (`DressingLook.of`
-through `RoomTone`, shared by rooms of one tone), every cave shell tile's meshes (`cave_shell.bin`, `CaveShellDraw` takes
-them ready; the pure tile reading and mesh making live in `CaveShellMeshes`, rooms layer). Off makes each part when its room asks, through the same functions. The per-room decode of a tile's
-placements on the dressing job is gone; a room whose dressing is ready skips `DressingSite.of` (slim `laid_of`, same play
-area through `DressingSite.anchors_of`/`play_area_of`). FrameCache decision recorded above.
-Validation: room_tiles_smoke (both switch states, made once, another dial made again), tile_store_smoke (shells made
-ahead equal the asked ones), dressing_rows_smoke, graphics_settings_smoke, props_smoke, feature_dressing_smoke,
-foliage_clear_rules_smoke, gpu_readback_smoke; a probe over 62 rooms round 6321 and 117089: the same batches and play
-area with the switch on and off. Proof on the scratch world folder (`<storage>/room-chunks-1217/proof2/`, runs g-*,
-the tip, Full, Forward+, off screen, on/off alternating, a cold then b warm):
-- Whole-world preparation (switch on): 36.5 s warm / 92.0 s cold of Loading wall time beside the other steps (22,150
-  dressings, 1.94 M instances, 11,317 floors, 1,485 shell tiles; the main-thread parts in 6 ms slices); off 0.8-3.2 s.
-- RAM static at Play: on 4,927-4,982 MB, off 3,789-3,853 MB (+1.1 GB).
-- Time to settled (warm b): on 52.4 s, off 91.0 s (one pair; Loading times are noisy, cold a runs 55 vs 98 s to Loading).
-- Main thread a leg, on vs off (a / b runs): dressing family (room.dressing + dress.*) Bree 143/100 vs 206/291 ms,
-  forest 602/569 vs 1,135/1,471 ms; dress.lay.mesh Bree 0.6/0.5 vs 64/109, forest 4.1/2.1 vs 379/572 ms; its worst frame
-  Bree 5.1/3.5 vs 22.5/39.8 ms, forest 8.9/12.6 vs 34.6/84.7 ms. room.ground Bree 168/110 vs 267/309, forest 315/305 vs
-  429/354 ms (worst 5.7/3.3 vs 27.7-76 ms). room.sides and room.shell unchanged (not moved).
-- Pictures, pixels over 8/255: on vs off (same slot) spawn 0.21/0.10 %, Bree 0.27/0.02 %, forest 1.63/0.16 %; noise
-  1.22-1.74 % (forest off a/b 1.49 %). Within the noise.
-Next action: the shells of ordinary rooms need slice 3 (the bake's rows, or each builder split into a pure arrays step);
-then props (slice 4) and the ring (slice 5).
-Blockers / unverified: what stays on the main thread with the switch on: dress.gather 76-263 ms a leg (the play area's
-anchors, `RoomAnchors.resolve`, kept for equal props), dress.lay 12-238 ms (MultiMesh nodes and upload: slice 5's ring),
-dress.close 1-54 ms (dark-wood crowns, webs, eyes: made from the view's ground); rooms whose asks differ from the
-player's knowledge are still produced on the main thread. Room shells (room.sides 240-430 ms, room.shell 170-450 ms a leg)
-cannot be prepared with today's runtime code without building every room's nodes (notes). The 6 ms slices make the
-whole-world fill long; not measured on the laptop. The landing gate's only reds are FEAT.655's bake-waiting ones
+Implemented: slice 1 (session 1); session 2 the switch "Prepare the whole world at start" (`prepare_world`,
+`INDEMMA_PREPARE_WORLD`, default Off) with floors, dressing, dressing looks and cave shell meshes made at Loading.
+Session 3 (slice 3, the room shells' facts): each side builder is split. `ShellFacts.of` (rooms layer, no nodes, no
+runtime-only state, so a bake step can call it) reads the layout, the overlay and the knowledge and holds per side the
+closure, opening, door, mouth, kit, building, wide, entry and faces flags or each long-side piece's, with the five wear
+keys across, plus the room's own wear and floor look. `MapRoomView.build_side_piece` and `RoomSides.build_segments`
+only attach; `RoomMaterials.dress` is floor only, from the facts' floor look; the swapped pieces (a whole-world census:
+31 in 21 rooms, arches and place fronts only) are dressed at build by `dress_made`. With the switch on, `RoomFill`
+makes every drawn room's facts at Loading on worker threads (`close_some`, chunks sized to the fill's slice, the main
+thread waiting so the knowledge stands still; the `DiscoveryPolicy` exits memo is locked); a room whose knowledge
+changed and its neighbours are made again (`DiscoveryNeighbours` moved to the rooms layer). Off, the same function
+runs at build. Deleted as dead: `RoomSides.raise_walls` (raised 0 walls over all 29,987 rooms) with its RISEN marks,
+`drawn_through`, `under_place_dark`. Fixed: the swapped pieces got a (0,0,0,0) culture tone because dress ran after the
+build had cleared the view's catalogue.
+Validation: room_tiles_smoke fill_prepares_shell_facts (prepared, taken, equal to the on-demand facts, made again on a
+secret found and on new knowledge), place_envelope_smoke, unclaimed_strips_smoke, ceilings_smoke, murals_smoke,
+architecture_smoke; a parity probe over 1,275 rooms round 117089, 6321 and 1 (base 2099b89 against the branch): side
+arrays, long sides and floor parameters identical, only the 44 tone lines of the fix differ; workers equal serial for
+every room of the world (two rounds, discovery off and half visited). Proof (`<storage>/room-chunks-1217/proof3/`,
+`proof4/` runs h-*, Full, Forward+, off screen, on/off alternating, three pairs):
+- Facts cost: 770 us a room serial (928 with discovery on), 23.1 s for the world; on 12 busy threads 10.9 s. Side_of
+  is 81 % of it. Memory 485 MB for the world (651 before the wear dictionaries were slimmed).
+- Fill with the switch on: 130.6 s cold, 67.4 s warm; read 5.4-11.3 s; main-thread slices 2,292-3,329, of which facts
+  12.7-22.2 s, looks 3.8-9.1, floors 0.3-0.6, shells 0.4-0.5. The rest of the wall time is frame pacing (the fill takes
+  its 6 ms slice of ~30-36 ms frames), not disk or decoding.
+- Time to Loading done: equal (cold 60.3 on vs 50.1 off; warm 16.6/13.8 on vs 15.8/13.7 off).
+- Main thread a leg, clean warm pair c (fill done before the tour): fill.ladder, which holds begin_build, Bree 423 on vs
+  538 off, forest 1,066 vs 1,285 ms (-0.4 ms a room). room.sides unchanged (214/276 on vs 202/266 off: the facts were
+  never in it); room.shell 17-59 ms in every run, down from 170-450 before this slice (the dress walk is gone).
+  Pair b (fill still running on workers during the legs) was slower on: the blocking chunks compete.
+- RAM static at the first leg: on 5,493-5,673 MB, off 3,794-3,857 MB (all prepared parts).
+- Pictures, pixels over 8/255, on vs off: spawn (halls, indoor) 0.18-0.44 %, Bree (roofs) 0.07-1.59 %, forest
+  0.08-0.22 % (one 4.4 % canopy shimmer in h-p1-ab against all runs); noise 0.12-1.79 %. Within the noise.
+Next action: the main-thread room cost left is the nodes (room.sides 200-440 ms a leg: the boundary holders, RockMass
+faces, arches, signs, exit labels); faces and their meshes as a pure mesh step is the next cut. Decide whether the
+facts are worth 485 MB and 13-22 s of blocking fill slices for ~0.4 ms a room; a bake step calling ShellFacts.of with
+the asks recorded would remove both. Then props (slice 4) and the ring (slice 5).
+Blockers / unverified: not measured on the laptop. The landing gate's only reds are FEAT.655's bake-waiting ones
 (side_draw_smoke, side_one_drawer_smoke, variance_smoke).

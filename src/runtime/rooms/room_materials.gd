@@ -38,9 +38,8 @@ static func dress(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	dress_floor_walls(view, look[CLOSED] as Vector4)
 
 static func own_wear(catalogue: MapCatalogue, overlay: MapOverlay, id: String, wall_kit: String, roofed: bool) -> Dictionary:
-	var own: Dictionary = materials_of(catalogue, overlay, id)
+	var own: Dictionary = with_look(catalogue, id, {}) if overlay.resolve(catalogue, id).get("materials") is Dictionary else {}
 	if not wall_kit.is_empty() or roofed:
-		own = own.duplicate()
 		own[WEARS] = wall_kit
 		own[ROOFED] = roofed
 	return own
@@ -93,8 +92,7 @@ static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Arra
 			continue
 		var patch: Dictionary = overlay.resolve(catalogue, id)
 		if found.is_empty() and patch.get("materials") is Dictionary:
-			found = with_look(catalogue, id, (patch["materials"] as Dictionary).duplicate())
-		# What it wears and whether it is roofed, as the room's own view reads it (KitFace.room_kit(), the one owner).
+			found = with_look(catalogue, id, {})
 		var wears: Dictionary = BakedRooms.kit(catalogue, id)
 		var covered: bool = bool(wears["roofed"])
 		if kit.is_empty():
